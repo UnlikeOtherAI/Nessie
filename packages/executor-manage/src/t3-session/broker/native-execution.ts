@@ -4,6 +4,7 @@ import { canonicalExecutorJson } from '../../executor-canonical-json.js'
 import { consumeT3NativeExecutionAdmission, consumeT3NativeExecutionReceipt }
   from '../authorization/native-execution-admission.js'
 import { consumeT3NativeExecutionFrameAdmission } from '../authorization/native-execution-frames.js'
+import { consumeT3NativeExecutionSecretReadAdmission } from '../authorization/native-execution-secret-reads.js'
 import { consumeT3ExecutionIssuerOffer, consumeT3ExecutionIssuerProof, pendingT3ExecutionIssuerChallenges }
   from '../authorization/native-execution-issuer.js'
 import { lockT3BrokerAuthorities } from './authority.js'
@@ -11,6 +12,7 @@ import { relayOperation, t3RelayKey, type T3BrokerDeps } from './exchange.js'
 import { T3NativeExecutionIntakeSchema } from './native-execution-codec.js'
 import { signT3NativeExecutionAdmission, type T3NativeExecutionSigner } from './native-execution-signing.js'
 import { signT3NativeExecutionFrameAdmission } from './native-frame-signing.js'
+import { signT3NativeExecutionSecretReadAdmission } from './native-secret-read-signing.js'
 import { requireT3 } from './validation.js'
 
 export type T3NativeExecutionDeps = T3BrokerDeps & { publicOrigin: string }
@@ -65,6 +67,11 @@ export async function exchangeT3NativeExecution(deps: T3NativeExecutionDeps,
       await authority.consume(tx)
       requireT3(authority.purpose === 'command' && authority.initiation && authority.provenance,
         'T3_EXECUTION_INITIATION_REQUIRED')
+      if (input.operation === 'execution.secretRead') {
+        const admission = await consumeT3NativeExecutionSecretReadAdmission(tx, authority.admission, input.input)
+        await authority.consume(tx)
+        return signT3NativeExecutionSecretReadAdmission(issuer, admission)
+      }
       if (input.operation === 'execution.frame') {
         // Selector is only reservation + protected FRAME_PREPARATION receipt.
         // The owning consumer reconstructs binding and actual serializer bytes;

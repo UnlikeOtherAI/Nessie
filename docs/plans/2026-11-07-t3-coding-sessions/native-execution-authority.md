@@ -302,6 +302,8 @@ exports `T3NativeExecutionSecretReadInputSchema` (only `{preparationReceipt}`),
 `consumeT3NativeExecutionSecretReadAdmission(tx, opaqueOperation, input)` and
 `captureT3NativeExecutionSecretReadAdmission(opaque)`. Capture returns the exact
 persisted payload string and rejects forged or expired process-local seals.
+The input schema/type are imported and reexported from the public shared
+native-execution intake module, so the consumer and daemon wire use one shape.
 The consumer uses `consumeT3NativeExecutionContext`, verifies the enrolled-key
 preparation signature and full binding/custody/graph nonce, and bounds expiry by
 the observation and current source/operation/graph/relay/issuer deadlines. A
@@ -309,12 +311,26 @@ concurrent identical issuance returns the stored nonce/bytes; a different read
 for that logical slot is rejected. It never requires or fabricates reservation,
 provider-session or native IDs. Internal evidence validation alone is not authority.
 
-The broker must use its existing authenticated machine preflight, full opaque
-batch prelocks before executor/source locks, same in-transaction verifier, exact
-saved relay restore and final reconsumption. Its owner adds the signed route and
-transport only after parent admission of these exports. No route, signer or
-manifest hunk is added by this backend tranche; this is a machine-only boundary
-inside the existing original launch flow, not a user secret API.
+The broker's existing signed native-execution endpoint now accepts the finite
+`execution.secretRead` operation with only `{preparationReceipt}`. It uses the
+same authenticated machine preflight, full opaque batch prelocks before
+executor/source locks, in-transaction verifier, exact saved relay restore and
+final reconsumption. `signT3NativeExecutionSecretReadAdmission` accepts only the
+actual consumer's opaque result and signs the exact persisted payload with the
+production RSA key (at least 2048 bits) under `T3_EXECUTION_SECRET_READ_DOMAIN`.
+It does not recreate payloads, extend deadlines or mint replacement nonces.
+This remains a machine-only boundary within the original launch flow.
+
+The public `T3NativeExecutionTransport.secretRead(input, signal)` method is bound
+to the original offered operation and graph. It uses the existing 64 KiB,
+no-redirect daemon API and caps its HTTP deadline by the remaining native
+observation window. It checks the full observed metadata and receipt byte digest
+on the reply, rejects a shifted recipient/tool/slot or extended expiry, and
+returns only the exact signed envelope. Parsing is not signature authority;
+the service independently verifies its enrolled backend before use. Refusal,
+timeout, abort, uncertain delivery or a changed identity yields no success and
+causes no automatic retry. Protected-child registration and the private sink
+remain runtime-owned composition, with no machine state or keys in the graph.
 
 Native source reconstructs the original held plan and selects only a protected
 manifest tool record. The actual read receipt producer, fixed child creator and

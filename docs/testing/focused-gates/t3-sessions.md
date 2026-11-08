@@ -353,3 +353,13 @@ expired acknowledgements and response bounds. Synthetic envelopes assert only
 transport behavior. Run through the existing focused Turbo gate after parent
 integration; no native authority or installed execution is established by these
 fixtures. The source checkpoint authored these cases without running them.
+
+The same native transport gate includes `execution.secretRead` refusal cases:
+strict preparation-only input, original relay/signature, remaining observation
+deadline, no HTTP after expiry/graph mismatch, and rejection of reply deadline,
+recipient, digest or issuer substitution. The private
+`test/t3-native-execution-intake.test.ts` covers unsealed signer refusal before
+key access plus wrong machine purpose and missing-relay denial. These fixtures
+are authored/unrun at the transport source checkpoint. The protected-child
+registration, native no-prompt proof and live producer remain separate required
+integration and qualification work; these tests assert no successful read.

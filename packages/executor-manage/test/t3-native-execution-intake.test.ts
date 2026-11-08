@@ -8,8 +8,13 @@ import { t3BrokerFixture } from './t3-broker.fixture.js'
 import { signT3NativeExecutionInspection } from '../src/t3-session/broker/inspection-signing.js'
 import type { T3NativeExecutionInspection } from '../src/t3-session/authorization/native-execution-inspection.js'
 import { parseT3LaneExchange } from '../src/t3-session/broker/lane-codec.js'
-import { T3_EXECUTION_FRAME_PREPARATION_DOMAIN, T3_SOURCE_COMMIT } from '@nessie/schemas/t3-session'
+import { T3_EXECUTION_FRAME_PREPARATION_DOMAIN, T3_EXECUTION_SECRET_READ_PREPARATION_DOMAIN,
+  T3NativeExecutionSecretReadInputSchema,
+  T3_SOURCE_COMMIT } from '@nessie/schemas/t3-session'
 import { signT3NativeExecutionFrameAdmission } from '../src/t3-session/broker/native-frame-signing.js'
+import { signT3NativeExecutionSecretReadAdmission } from '../src/t3-session/broker/native-secret-read-signing.js'
+import { T3NativeExecutionSecretReadInputSchema as ConsumerSecretReadInputSchema }
+  from '../src/t3-session/authorization/native-execution-secret-reads.js'
 
 const envelope = { executorId: '11111111-1111-4111-8111-111111111111', connectionEpoch: '1',
   observedAt: '2026-11-08T10:00:00.000Z', signature: 'a'.repeat(86) }
@@ -19,6 +24,30 @@ const selection = { ...envelope, environmentId: 'original/environment', correlat
 const frameInput = { reservationId: 'b'.repeat(64), frameReceipt: {
   domain: T3_EXECUTION_FRAME_PREPARATION_DOMAIN, payload: '{}', keyId: 'c'.repeat(64), signature: 'a'.repeat(86),
 } }
+const secretReadInput = { preparationReceipt: { domain: T3_EXECUTION_SECRET_READ_PREPARATION_DOMAIN,
+  payload: '{}', keyId: 'c'.repeat(64), signature: 'a'.repeat(86) } }
+
+test('secret read intake accepts only the preparation envelope, never a tool or recipient assertion', () => {
+  assert.equal(ConsumerSecretReadInputSchema, T3NativeExecutionSecretReadInputSchema)
+  const input = { ...selection, operation: 'execution.secretRead', input: secretReadInput }
+  // Wire parsing only. This empty unverified receipt cannot authorize a read.
+  assert.equal(T3NativeExecutionIntakeSchema.safeParse(input).success, true)
+  for (const field of ['binding', 'recipient', 'slot', 'reference', 'tool', 'readId', 'planId', 'account',
+    'publicKey', 'value', 'bytes', 'nonce', 'expiresAtMs', 'environment', 'actor']) {
+    assert.equal(T3NativeExecutionIntakeSchema.safeParse({ ...input, [field]: 'invented' }).success, false, field)
+    assert.equal(T3NativeExecutionIntakeSchema.safeParse({ ...input,
+      input: { ...secretReadInput, [field]: 'invented' } }).success, false, field)
+  }
+})
+
+test('secret read signer rejects DTOs before accessing production signing material', () => {
+  let keyRead = false
+  const signer = { kid: 'fixture', get privateKeyPem() { keyRead = true; throw new Error('Key reached') } }
+  const forged = { readId: 'a'.repeat(64), expiresAt: new Date(Date.now() + 5000).toISOString(), payload: '{}' }
+  assert.throws(() => signT3NativeExecutionSecretReadAdmission(signer,
+    forged as unknown as Parameters<typeof signT3NativeExecutionSecretReadAdmission>[1]))
+  assert.equal(keyRead, false)
+})
 
 test('native intake selects protected state and rejects caller-authored authority', () => {
   assert.equal(T3NativeExecutionIntakeSchema.safeParse(selection).success, true)
@@ -127,5 +156,10 @@ databaseTest('native machine intake verifies the enrolled daemon key and purpose
   await assert.rejects(exchangeT3NativeExecution(deps, signer, f.signed('t3_effect_authority', frame)),
     { code: 'EXECUTOR_DAEMON_PROOF_INVALID' })
   await assert.rejects(exchangeT3NativeExecution(deps, signer, f.signed('t3_native_execution', frame)),
+    { code: 'T3_EXECUTION_RELAY_UNAVAILABLE' })
+  const secretRead = { ...frame, operation: 'execution.secretRead', input: secretReadInput }
+  await assert.rejects(exchangeT3NativeExecution(deps, signer, f.signed('t3_effect_authority', secretRead)),
+    { code: 'EXECUTOR_DAEMON_PROOF_INVALID' })
+  await assert.rejects(exchangeT3NativeExecution(deps, signer, f.signed('t3_native_execution', secretRead)),
     { code: 'T3_EXECUTION_RELAY_UNAVAILABLE' })
 })
