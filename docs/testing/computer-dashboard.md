@@ -5,6 +5,14 @@ the **Computer dashboard** menu row opens `/dev/dashboard` on every viewport.
 Each computer row opens `/dev/computers/:executorId`, reusing the same dashboard
 for that computer and retaining its full process table. Admin owns configuration.
 
+Failing CI has a separate home at `/dev/failing-ci`, reached from the **Failing CI**
+row in the Computers menu on desktop and phone. Back returns to Computers.
+Neither the fleet dashboard nor an individual computer monitor renders CI.
+The page reads the same entitled computer inventory and owner-only monitor
+reports, deduplicates pull requests by URL, and links to GitHub. Missing or
+incomplete reports never count as a clean CI result. The existing super-admin
+Computers rollout gate also covers direct links; API permissions are unchanged.
+
 The URL `layout` choice selects SysMon's 1a gauges, 1b bars or 1c numerals/history.
 The last choice is also saved on the person's device. Account quotas stay beside
 the computers on desktop in all three layouts; phone sections stack. CPU/GPU
@@ -56,12 +64,21 @@ The public executor has its own Node 22 Turbo gate described in its guide.
 
 Run `pnpm --filter @nessie/admin test:e2e:computer-dashboard` locally and headless.
 It clicks the actual menu doorway, selects all layouts at 1280/390/1920, verifies
-side placement, account/CI deduplication, selected-computer scope and process
+side placement, account deduplication, selected-computer scope and process
 memory, reload persistence, covered-screen silence, phone-root silence,
 access-denial retirement and retry. The fixture covers first-time, stale, offline,
 unavailable, signed-out and private-account states. Evidence goes outside the
 checkout under `~/.nessie/testing/computers-dashboard/after`, overridable with
 `DASHBOARD_EVIDENCE_DIR`. No browser tests run in CI.
+
+Run `pnpm --filter @nessie/admin test:e2e:failing-ci` locally and headless for the
+CI menu doorway, Back on phone, direct entry/reload, PR deduplication and URL,
+access-denial retirement and retry, empty/private/unavailable/clear/signed-out,
+truncated and incomplete reports. It also checks CI is absent from both monitor
+surfaces at 1280, 390 and 1920 px. `CI_PAGE_BASELINE=1` captures those same fleet
+and computer states on the base revision. Evidence lives outside the repository
+under `~/.nessie/testing/failing-ci/{before,after}` (`CI_PAGE_EVIDENCE_DIR` overrides
+the output directory). The new CI page has no prior equivalent.
 Captures wait for the rendered layout and the shared selection indicator to
 align, then finish finite animations. Windows performance-counter instance
 suffixes are hidden in process names; process memory uses MiB below one GiB,
