@@ -8,6 +8,8 @@ import { projectFinanceRecords } from '../src/components/features/finance/financ
 import { financeInventory } from '../src/components/features/finance/finance-inventory'
 import { withRetailRoute } from '../src/components/features/finance/retail-route'
 import { selectFinanceReportSnapshot } from '../src/components/features/finance/report-model'
+import { newManualReceipt } from '../src/components/features/finance/receipt-model'
+import { updateRetail } from '../src/components/features/finance/retail-record'
 import type { MockNode, MockScreen } from '../src/components/features/finance/mock-types'
 
 const initial = (): FinanceSession => ({ records: initialFinanceRecords(), fields: {}, savedFields: {}, state: {},
@@ -69,6 +71,24 @@ test('configured empty lists explain the next step and replace that message afte
   const saved = account(session, 'Shop float', 'GBP', '0.00')
   assert.equal(project(saved, 'retail_accounts').some(node => node.id === 'retail-accounts-empty'), false)
   assert.ok(project(saved, 'retail_accounts').some(node => node.id.startsWith('retail-account:')))
+})
+
+test('ready receipt facts use the route-carried committed record rather than another selection or a stale draft', () => {
+  let session = configured()
+  const first = { ...newManualReceipt('retail-first'), status: 'Ready' as const,
+    values: { ...newManualReceipt('retail-first').values, supplier: 'Parking shop', reference: 'parking.png',
+      date: '2026-11-05', currency: 'GBP', category: 'Travel', total: '5.00' } }
+  const second = { ...first, id: 'retail-second', values: { ...first.values, supplier: 'Other shop', total: '99.00' } }
+  const domain = session.records.home.retail.receipts
+  session = updateRetail(session, { receipts: { ...domain, byId: { [first.id]: first, [second.id]: second },
+    selectedId: second.id, drafts: { [first.id]: { values: { ...first.values, total: '999.00' }, errors: {} } } } })
+  const scoped = withRetailRoute(session, undefined, first.id)
+  const facts = project(scoped, 'retail_receipt_ready').find(node => node.id === 'retail-receipt-values')!
+  assert.equal(facts.presentation?.kind, 'facts')
+  assert.deepEqual(facts.props?.rows, [{ labelKey: 'home.supplier', value: 'Parking shop' },
+    { labelKey: 'home.date', value: '2026-11-05' }, { labelKey: 'home.category', value: 'Travel' },
+    { labelKey: 'home.currency', value: 'GBP' }, { labelKey: 'home.total', value: '£5.00' }])
+  assert.equal(session.records.home.retail.receipts.selectedId, second.id)
 })
 
 test('overview metric composition retains its decisions and does not mutate committed choices or reports', () => {
