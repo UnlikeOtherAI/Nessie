@@ -4,6 +4,11 @@ Shared UOA team archive: [authority, source withdrawal and signed-out recovery c
 
 Public executor extraction: [source pins, portable builds and consumer checks](executor-public-source.md).
 
+Remember Git preparation: run `pnpm --filter @remember-ninja/learning test:install`
+in Remember, then the focused `@nessie/memory` `test:remember-protocol` Turbo gate
+with `DATABASE_URL` exported. Production image checks verify the compiler-free
+app, admin and web install stages; see [private Git dependencies](../standards/build-and-release.md#private-git-dependencies).
+
 Photo input, private-source recovery and read-only CRM hours follow [photo and CRM gates](focused-gates/photo-and-crm.md).
 
 Finance mock workspace: [source parity and headless desktop/phone journeys](finance-mock.md#local-verification).
@@ -566,7 +571,7 @@ identity-snapshot migration, in-memory entitlement retirement, route dispatch, k
 Local-only `test:ui:admin-architecture` covers scoped Knowledge selection,
 policy command refusal/invalidation, cache retirement and avatar presentation.
 The unit-only ordinary admin test command remains unchanged.
-[Navigation gates](admin-homes-navigation.md) cover route admission, shared Agents tabs and the Workflows menu.
+[Navigation gates](admin-homes-navigation.md) cover route admission, shared Agents tabs, Advanced tabs and the Workflows menu.
 
 `test:e2e:admin-architecture` runs the actual team settings and Ops routes with
 controlled HTTP at desktop/phone widths: parsed externally managed teams,

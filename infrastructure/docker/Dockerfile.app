@@ -31,14 +31,10 @@ COPY . .
 
 RUN --mount=type=secret,id=deep_agent_read_token,required=true \
   --mount=type=secret,id=remember_read_token,required=true \
-  apt-get update \
-  && apt-get install -y --no-install-recommends python3 make g++ \
-  && DEEP_AGENT_READ_TOKEN="$(cat /run/secrets/deep_agent_read_token)" \
+  DEEP_AGENT_READ_TOKEN="$(cat /run/secrets/deep_agent_read_token)" \
   REMEMBER_READ_TOKEN="$(cat /run/secrets/remember_read_token)" \
   scripts/with-private-package-tokens.sh pnpm install --frozen-lockfile \
-    --filter='!@nessie/mobile' --filter='!@nessie/desktop' --filter='!@nessie/gateway' \
-  && apt-get purge -y --auto-remove python3 make g++ \
-  && rm -rf /var/lib/apt/lists/*
+    --filter='!@nessie/mobile' --filter='!@nessie/desktop' --filter='!@nessie/gateway'
 
 # Generate the Prisma client into node_modules before building any package that
 # imports it (@nessie/db → @prisma/client).
