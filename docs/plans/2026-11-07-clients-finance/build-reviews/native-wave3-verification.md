@@ -78,3 +78,10 @@ adds native-legal-lifecycle-r2 with only CASE expression parentheses; that revis
 is unaccepted until the next real probe. No native canonical migration or DB suite
 pass is claimed. Evidence directories at the same revision are integrated-source-14
 and native-sql-probe-15 under D:/BuildArtifacts/nessie/clients-finance-build.
+
+SQL probe 16 at 285b85743abcefd73f11686abe89679fe0b5654e passed the revised legal
+file, then PostgreSQL refused the original artifacts candidate at position 898 with
+42601: its first function has a single-dollar quote pair. All candidate DDL rolled
+back and the cluster stopped; clients_finance_native_285b85743abc_16 remains preserved.
+The parent artifacts-r2 candidate restores only the matching dollar-quote pair. Its
+new hash and all nine files still require an actual subsequent probe.
