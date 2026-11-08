@@ -41,7 +41,7 @@ export const FinanceDraftEditor = ({ id }: { id: string }) => {
   }
   const change = (path: string, value: string) => update(current => ({ ...current,
     edits: { ...current.edits, [path]: value } }))
-  const validation = useDraftValidation(buffer, editor.active && !editor.recoveryOnly, setTab)
+  const validation = useDraftValidation(buffer, editor.active && !editor.recoveryOnly, tab, setTab)
   const fields = { buffer, disabled, change, errors: validation.errors, fieldId: validation.fieldId }
   const cover = async () => { await draft.flush({ requireLocal: true }); setLocalError(false) }
   const choose = (slot: typeof picking) => {
