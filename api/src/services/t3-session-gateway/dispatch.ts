@@ -35,6 +35,7 @@ export const prepareT3RpcRequest = async (
   binding: T3GatewayBinding, method: ExecutorT3Method, input: unknown,
   operationId: string | undefined, signal: AbortSignal,
 ): Promise<ExecutorT3Request> => {
+  signal = AbortSignal.any([signal, binding.invalidated])
   signal.throwIfAborted()
   const routing = await binding.current(signal)
   signal.throwIfAborted()
@@ -52,6 +53,7 @@ export const dispatchT3Http = async (
   binding: T3GatewayBinding, endpoint: ExecutorT3HttpEndpoint,
   input: { params?: unknown; query?: unknown; headers: unknown }, signal: AbortSignal,
 ) => {
+  signal = AbortSignal.any([signal, binding.invalidated])
   signal.throwIfAborted()
   const routing = await binding.current(signal)
   signal.throwIfAborted()
@@ -90,6 +92,9 @@ export const dispatchT3Http = async (
 export const dispatchT3Finite = async (
   binding: T3GatewayBinding, request: T3FiniteRequest, signal: AbortSignal,
 ) => {
+  signal = AbortSignal.any([signal, binding.invalidated])
+  signal.throwIfAborted()
+  await requireCurrentRouting(binding, request, signal)
   signal.throwIfAborted()
   const reply = await binding.finite(request, signal)
   signal.throwIfAborted()
@@ -106,6 +111,10 @@ export const dispatchT3Finite = async (
 export async function* dispatchT3Stream(
   binding: T3GatewayBinding, request: T3StreamRequest, signal: AbortSignal,
 ): AsyncGenerator<T3StreamReply> {
+  signal = AbortSignal.any([signal, binding.invalidated])
+  signal.throwIfAborted()
+  await requireCurrentRouting(binding, request, signal)
+  signal.throwIfAborted()
   let ordinal = -1
   for await (const reply of binding.stream(request, signal)) {
     signal.throwIfAborted()
