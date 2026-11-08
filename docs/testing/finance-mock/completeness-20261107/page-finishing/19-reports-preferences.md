@@ -35,6 +35,9 @@ transactions use the existing shared DataTable presentation, with numeric lanes
 and labelled narrow rows. No new table, renderer, pagination or data store is
 introduced. Every authored page remains addressable.
 
+Connections also drops an internal implementation sentence in immutable authored
+copy preparation. Customer projections never pass through that cleanup.
+
 ## Verification status
 
 Implementation is awaiting the final clean-tree browser replay and scoped type,
@@ -59,6 +62,8 @@ per-page/L19 dispositions, image pairs and limitations.
 4. `FinanceReportChart.tsx`: honor the explicit legend choice for all chart
    types and label no-series tooltips without a meaningless separator.
 5. Seven `finance.json` locale files: add only `tags.create` and `tags.save`.
+6. `finance-presentation-copy.ts`: exclude only authored `paragraph_1562`, the
+   internal connection-surface implementation sentence, before domain projection.
 
 New owning files are FinanceTags, its render-free session regression tests,
 this report, and the group 19 browser/type runner. Integrate these hunks together;
