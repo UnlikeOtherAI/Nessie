@@ -2,8 +2,8 @@
 
 All 16 page families have accepted local headless browser receipts at 1280×900
 and 390×900 on Maxis. The 348 historical finding rows retain their IDs and
-item/family dispositions in the delivery ledger. The single final PR, embedded
-screenshot pairs and required CI checks remain delivery work.
+item/family dispositions in the delivery ledger. [Delivery PR #1652](https://github.com/UnlikeOtherAI/Nessie/pull/1652)
+records the embedded screenshot pairs, required CI checks and merge state.
 
 ## Revision and verification boundary
 
@@ -20,7 +20,8 @@ rendered Finance behavior.
 The focused Turbo gate passes 391 units without failures/skips or database
 coverage. Strict Finance types, scoped lint and seven-language translation checks
 pass. Browser receipts report no runtime errors or financial API calls. Final
-root guards and CI are checked separately from these local receipts.
+root guards pass in `final-merged-root-lint.log`. CI is checked separately from
+these local receipts on the linked delivery PR.
 
 All evidence is outside Git under
 `D:/BuildArtifacts/nessie/finance-completeness-20261107`. Family paths below are
