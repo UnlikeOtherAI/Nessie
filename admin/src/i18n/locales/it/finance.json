@@ -272,7 +272,17 @@
     "date": "Data",
     "total": "Totale in valuta originale",
     "currency": "Valuta originale",
-    "category": "Categoria"
+    "category": "Categoria",
+    "accountName": "Nome del conto",
+    "accountCurrency": "Valuta del conto",
+    "openingBalance": "Saldo iniziale",
+    "noAccounts": "Retail non ha ancora conti. Aggiungi il primo conto per questo team.",
+    "noReceipts": "Retail non ha ancora ricevute. Aggiungi un originale da verificare.",
+    "noTransactions": "Retail non ha ancora transazioni.",
+    "noInvoices": "Retail non ha ancora fatture.",
+    "noSuppliers": "Retail non ha ancora fornitori.",
+    "noSchedules": "Retail non ha ancora movimenti programmati.",
+    "noReports": "Retail non ha ancora report."
   },
   "cashJoins": {
     "cancelTask": "Annulla l’attività di transazione",
