@@ -125,7 +125,9 @@ try {
       const page = await context.newPage()
       const errors = []
       page.on('pageerror', (error) => errors.push(error.message))
-      await page.goto(`${ADMIN_URL}/admin/billing`, { waitUntil: 'domcontentloaded' })
+      await page.goto(`${ADMIN_URL}${scenario === 'first-time' ? '/admin' : '/admin/billing'}`,
+        { waitUntil: 'domcontentloaded' })
+      if (scenario === 'first-time') await page.getByRole('link', { name: 'Usage + Billing', exact: true }).click()
       if (scenario === 'capability-unavailable') {
         await page.getByRole('button', { name: 'Retry', exact: true }).waitFor()
         assert.deepEqual(financialReads, [], 'an unavailable authority admits no financial queries')
