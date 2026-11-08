@@ -10,6 +10,8 @@ Ship live CRM reuse before live accounting. Replace fictional customer informati
 
 The first useful release is a real client picker, canonical client links and a client-specific Finance doorway, with an honest empty state until financial records exist. The next release adds durable invoice drafts and evidence linking. Issuing, delivering, recording settlement and forecasting follow only when their own authority, recovery and verification contracts are ready.
 
+The [release acceptance audit](release-audit.md) accounts for all 117 cases, current evidence, disabled later capabilities and remaining release blockers.
+
 ## Scope and vocabulary
 
 The request is interpreted as Clients meaning the existing CRM; predictions meaning customer-related revenue and cash collection forecasts; and more data meaning mock data for unfinished Finance. Discovery must challenge those assumptions without blocking source inspection.
