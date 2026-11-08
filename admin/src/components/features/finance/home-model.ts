@@ -49,5 +49,6 @@ export const selectFinanceHome = (session: FinanceSession) => {
     invoices.filter(item => item.invoice.currency === currency).reduce((sum, item) => sum + item.due, 0)]))
   const supplier = selectSupplier(session, 'power')
   return { report, receipts, statements, invoices, due,
-    supplierDue: supplier ? { supplier, due: settlements(session, 'sp224').due } : undefined }
+    // SP-224 is the business domain's GBP obligation; a supplier preference cannot relabel it.
+    supplierDue: supplier ? { supplier, currency: 'GBP', due: settlements(session, 'sp224').due } : undefined }
 }

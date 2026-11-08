@@ -29,7 +29,7 @@ export const setBusinessField = (session: FinanceSession, screen: string, id: st
   setInvoiceField(session, screen, id, value) ?? setSupplierField(session, screen, id, value)
 
 /** Authored state bindings are read-only projections, never an alternate record authority. */
-const publishBusinessState = (session: FinanceSession): FinanceSession => {
+export const publishBusinessState = (session: FinanceSession): FinanceSession => {
   const b = session.records.business
   const balance = settlements(session, 'inv014')
   const record = b.invoices.inv015

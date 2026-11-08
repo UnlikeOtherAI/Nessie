@@ -5,6 +5,7 @@ import { commitReceipt, discardReceiptDraft, editReceiptField, receiptDraftValue
 import { getReceipt, updateReceiptDomain } from './receipt-model'
 import { invoiceEditorScreens, invoiceFieldValues, reduceInvoiceEditor, setInvoiceField } from './invoice-editor'
 import { updateBusiness } from './business-model'
+import { publishBusinessState } from './business-record'
 import { mapFinanceScreen, replaceFinanceBody } from './finance-records'
 import type { MockNode, MockScreen } from './mock-types'
 
@@ -59,7 +60,7 @@ export const reduceHomeRecovery = (command: FinanceCommand, result: FinanceTrans
   } else if (save || discard) {
     const result = reduceInvoiceEditor({ screen: target.screen, nodeId: save ? 'button_942' : 'finance-discard-invoice',
       actions: [] }, { session: updateBusiness(session, { error: undefined }), destination: target.screen })
-    session = result.session
+    session = publishBusinessState(result.session)
     if (session.records.business.error) return { session, destination: screen === 'offline' ? 'offline' : target.screen }
   }
   destination = keep ? target.screen : screen === 'team_switch' ? 'team_other' : 'receipt_saved'
