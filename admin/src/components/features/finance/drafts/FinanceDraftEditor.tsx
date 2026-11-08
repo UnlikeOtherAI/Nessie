@@ -3,7 +3,8 @@ import { DraftEvidence } from './DraftEvidence'
 import { DraftInitialParty } from './DraftInitialParty'
 import { useDraftValidation } from './useDraftValidation'
 import { DraftPreviousWords } from './DraftPreviousWords'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
+import type { FinanceDraftRecord } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { useDraftEditor } from '../../../../facades/finance-drafts/useDraftEditor'
 import { buildDraftContent, fieldText, replaceParty, type DraftBuffer } from '../../../../facades/finance-drafts/model'
@@ -24,7 +25,8 @@ import { FinanceDraftClientPicker } from './FinanceDraftClientPicker'
 import { FinanceDraftState } from './FinanceDraftState'
 
 const tabs = ['parties', 'document', 'lines', 'files'] as const
-export const FinanceDraftEditor = ({ id }: { id: string }) => {
+export const FinanceDraftEditor = ({ id, renderIssueAction }: { id: string;
+  renderIssueAction?: (record: FinanceDraftRecord) => ReactNode }) => {
   const { t } = useTranslation('finance')
   const editor = useDraftEditor(id)
   const { draft } = editor
@@ -84,6 +86,9 @@ export const FinanceDraftEditor = ({ id }: { id: string }) => {
         className="grid min-w-0 gap-6" data-nessie-private onBlur={validation.review}>
         <p>{t(editor.canEdit ? 'drafts.intro' : 'drafts.readOnlyIntro')}</p>
         <FinanceDraftState state={status} />
+        {accepted && !changed && status === 'saved' && !pending && !editor.recoveryOnly
+          && !editor.storageFailure && !localError && editor.record.canUse()
+          ? renderIssueAction?.(accepted) : null}
         {status === 'invalid' ? <button type="button"
           className="admin-button admin-button-secondary admin-button-wrap min-h-11 justify-self-start"
           onClick={validation.firstError}>{t('drafts.firstError')}</button> : null}

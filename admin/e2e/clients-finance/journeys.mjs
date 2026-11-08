@@ -8,18 +8,14 @@ export const chooseSection = async (page, name) => {
   await page.getByRole('option', { name, exact: true }).click()
 }
 const client = page => page.locator('[data-client-finance-context]:visible')
-const unavailable = page => page.getByText('Invoice drafts are available separately. Issued invoices, balances and forecasts are not available here.', { exact: true })
-const clickDoorway = async page => {
-  const button = page.getByRole('button', { name: 'Choose a real client', exact: true })
-  if (await button.isVisible()) return button.click()
-  await page.getByRole('link', { name: 'Choose a real client', exact: true }).click()
-}
+const unavailable = page => page.getByText('Finance records could not be read. Try again.', { exact: true })
+const clickDoorway = page => page.locator('[data-finance-live="home"]').getByRole('button',
+  { name: 'Choose client', exact: true }).click()
 
-export const mainJourney = async ({ page, fixture, adminUrl, take, width }) => {
+export const mainJourney = async ({ page, fixture, adminUrl, take }) => {
   await page.goto(adminUrl + '/finance')
-  // The phone root is its navigation list; desktop also presents the home body.
-  if (width === 390) await page.getByRole('link', { name: 'Choose a real client', exact: true }).waitFor()
-  else await page.locator('[data-finance-live="home"]').getByText('Choose a real client', { exact: true }).waitFor()
+  // The native home is the same real owning surface at phone and desktop widths.
+  await page.locator('[data-finance-live="home"]').getByRole('button', { name: 'Choose client', exact: true }).waitFor()
   const demoOverview = page.getByRole('link', { name: 'Overview', exact: true })
   if (await demoOverview.isVisible()) assert.equal(await demoOverview.getAttribute('aria-current'), null)
   await take('finance-home-menu')
