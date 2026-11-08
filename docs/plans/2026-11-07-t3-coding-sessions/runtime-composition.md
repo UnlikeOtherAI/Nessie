@@ -292,10 +292,10 @@ same assigned worktree. The indexed executor pin remains unchanged.
 to its callback. `lane` implements the existing `T3SessionLaneRuntime`:
 `describe(): Promise<readonly T3RuntimeAnnouncement[]>` and
 `open(request, signal, delivery): AsyncIterable<ExecutorT3LaneReply>`.
-Pass this port to the existing `serveExecutor` `options.t3Sessions` only inside
-the callback; observe its signal and drain the daemon lane before returning.
-No second transport or runtime graph is introduced. Tray snapshot consumption
-and daemon registration still need the owning entrypoint integration.
+The subsequent daemon handoff below attaches this port to the existing daemon's
+transient registry inside the callback. It replaces the pre-start
+`options.t3Sessions` injection, which could not acquire the already-registered
+source owner. No second transport or runtime graph is introduced.
 
 Public `runtime/retained-lane.ts` creates the incarnation only after the actual
 writer, original captured read graph, source and enrolled executor/epoch are held.
@@ -342,3 +342,83 @@ real local consent -> capture -> ordered publication -> finite signed read;
 multigrant refusal, expiry, changed enrollment/source, replay and drained release
 through UI/WebMCP/MCP. Native serializer correlation, actual execution authority
 and immutable Claude history entry remain separate unmet prerequisites.
+
+## Tray approval and existing daemon handoff
+
+Public checkpoint `a2f60adac138991d6494c5e2e002e772f5967747` is pushed on
+`t3/session-runtime-composition`, descending from exact authorized parent
+`5adb1c19361d6302b3e601b29dfafe378e0488db`. Private parent
+`eb66e16820f35ea3fdb5752cf5df55315a64300e` was merged and pushed in the
+same assigned worktree. The private indexed executor pin remains
+`7bfc7da24ecc5908004c367e6f21121ad3c83bd8`.
+
+The Windows Settings approval now forwards the actual native-held snapshot to
+the already-running daemon owned by this tray. The existing verified
+`managed-runtime -- serve` launch inherits stdin/stdout through the protected
+Windows launcher. The new opt-in `--parent-retained-stdio` requires
+`--parent-liveness-stdin`; no socket, generic command pipe, second daemon or
+persisted approval is introduced. Service-owned/external daemons and selected
+thread grants refuse this doorway. Receipt transport supplies no authority.
+
+`createRetainedDaemonRuntime(stateDirectory, state, wake, report)` owns one
+transient import in `serveExecutor`, after claim and machine-source registration.
+It invokes the real `withCapturedRetainedRuntime`, publishes through
+`graph.publish(local.bootstrapAuthority('publish'), state, runtime.signal)`
+inside the held callback, then attaches its exact lane and wakes the existing
+signed cadence. The same source, destination writer and original SQL/read graph
+remain held. Each read still consumes its own canonical operation lease and
+matching local native consent. The ceiling remains eight finite RPC/five HTTP
+reads; streams, execution/native authority and partial multi-grant replies refuse.
+
+`attachRetainedParentHandoff(input, output, accept, retire)` accepts only bounded
+version-1 `retained-import.begin` and `retained-import.cancel` JSON lines. Begin
+contains the exact challenge/receipt and finite expiry; cancel contains its
+challenge ID. Status frames contain no credentials. `ready` is channel readiness,
+`accepted` is scheduling, `published` follows publication, and `closed` follows
+complete producer teardown. `failed` does not prove native release. Exact retries
+observe the same operation; changed input cannot replace it or manufacture a
+terminal refusal. WebMCP/internal/external MCP continue through their existing
+canonical gateway and grants; no new local-approval tool bypass is registered.
+
+Cancellation withdraws intake immediately, joins capture/publication/read scope
+and source/native/server withdrawal, then acknowledges closure. The tray waits
+for correlated closure before releasing its native issuer pipe. Deadline/loss
+and failed cleanup remain explicit uncertainty; a failed producer refuses a
+replacement in that daemon. Neither old ceremony cleanup nor a queued acceptance
+can replace a newer review or undo cancellation. Daemon startup observes an EOF
+already consumed by the handoff. Shutdown drains retained work before global API
+cancellation/source release; automatic updates wait while it is busy.
+
+The tray requires nonblocking mode on its inherited write handle, refuses the
+doorway if that mode is unavailable, and retires an uncertain partial write
+without replay or false clearance. This Windows handle behavior is authored,
+not native-qualified. The existing `t3-retained` proposal/status CLI now returns
+its JSON to the tray runner instead of being discarded as Null.
+
+Public runtime/daemon/CLI files: `src/t3-session/runtime/{daemon-handoff,parent-handoff,retained-capture}.ts`,
+`src/{daemon-server,daemon,cli-arguments,executor-cli-command,cli}.ts`.
+Tray files: `tray-windows/src-tauri/src/{retained_parent,retained_import,user_connections,user_runtime,main}.rs`.
+Fixtures: `test/t3-session-runtime/parent-handoff.test.mjs`,
+`test/{daemon-liveness,index}.test.ts`, plus Rust fixtures in `retained_parent.rs`.
+Documentation: `docs/{retained-runtime-handoff,session-runtime,t3-source-consent}.md`
+and the public `AGENTS.md` signpost. No shared package/root/source manifests
+changed; CLI flag and tray module registration are the necessary scoped hooks.
+
+Source checks passed: eleven TS/MJS modules parsed using Node builtin
+`stripTypeScriptTypes`/`vm.SourceTextModule` at 192 MiB, without linking or
+evaluation; sixteen changed code files satisfy the 500-line cap; whitespace
+checks passed. Rust was counted, not parsed/compiled. Fixtures are authored and
+UNRUN. No install, compiler, Cargo, tests, SQL, server/browser/native launch,
+service change, signing or installation ran.
+
+The coordinator's combined qualification must include the existing public
+`pnpm exec turbo run test:t3-session-runtime --root-turbo-json=scripts/turbo.public.json --concurrency=1`
+gate, executor CLI/liveness fixtures and tray Rust checks. This report grants no
+heavy window. The signed isolated Windows journey remains pending: actual local
+consent -> capture -> ordered publication -> finite read through Sessions and
+WebMCP/MCP; stop during capture/publication/read; expiry, changed source/epoch,
+partial write/parent loss, rejected retries and failed-cleanup recovery. Verify
+one source/destination acquisition and no stale readiness. Source integration
+is not installed availability. Native SDK serialization/operation correlation,
+actual executing association authority and immutable Claude history entry remain
+separate unmet prerequisites.
