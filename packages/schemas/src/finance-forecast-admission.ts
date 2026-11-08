@@ -128,7 +128,7 @@ const Forecast = z.object({ kind: z.enum(['candidate', 'contractual', 'historica
   populationHash: Hash, labelHash: Hash, featureHash: Hash, currency: FinanceCurrencySchema,
   horizon: FinanceCashAmountHorizonSchema, rows: z.array(Prediction).min(1).max(200000),
 }).strict()
-/** Reported bounds are deliberately unsupported: parsing a confidence object proves no method or independence. */
+/** Legacy input annotations carry no computed evidence and never determine statistical support. */
 const Confidence = z.discriminatedUnion('status', [
   z.object({ status: z.literal('unavailable') }).strict(),
   z.object({ status: z.literal('unsupported'), methodHash: Hash, evidenceHash: Hash,
@@ -173,7 +173,8 @@ const Reason = z.enum(['invalid_protocol', 'invalid_boundary', 'scope_mismatch',
   'manifest_mismatch', 'label_not_mature', 'coverage_incomplete', 'future_features', 'insufficient_support',
   'point_threshold_failed', 'cohort_threshold_failed', 'zero_baseline_usefulness_unavailable',
   'interval_missing', 'interval_score_failed', 'confidence_unavailable', 'confidence_method_unsupported',
-  'calendar_unavailable', 'label_restatement_required', 'artifact_unavailable'])
+  'calendar_unavailable', 'label_restatement_required', 'artifact_unavailable', 'confidence_threshold_failed',
+  'interval_coverage_failed', 'dependence_block_too_short', 'statistics_budget_exceeded'])
 export type FinanceForecastWithholdReason = z.infer<typeof Reason>
 const Integer = z.string().max(100).regex(/^-?(0|[1-9][0-9]*)$(?![\s\S])/)
 const Metrics = z.object({ originCount: z.number().int().nonnegative(), invoiceCount: z.number().int().nonnegative(),
@@ -183,8 +184,20 @@ const Metrics = z.object({ originCount: z.number().int().nonnegative(), invoiceC
   maeDenominator: z.number().int().positive(),
   baselineImprovementPassed: z.boolean(), biasPassed: z.boolean(), supportPassed: z.boolean(),
 }).strict()
+const PairedBound = z.object({ lowerImprovementSumMinor: Integer, maeDenominator: z.number().int().positive(),
+  passed: z.boolean() }).strict()
+const Probability = z.number().finite().min(0).max(1)
+const Statistics = z.object({ status: z.enum(['computed', 'unavailable']), reasons: z.array(Reason),
+  methodHash: Hash, protocolHash: Hash, populationHash: Hash, predictionsHash: Hash, labelHash: Hash,
+  seed: z.number().int().nonnegative(), repetitions: z.number().int().nonnegative(),
+  debtorCount: z.number().int().nonnegative(), blockOrigins: z.number().int().positive(),
+  effectiveTimeBlocks: z.number().int().nonnegative(), resampleHash: Hash.nullable(), evidenceHash: Hash,
+  paired: z.object({ contractual: PairedBound, historical: PairedBound }).strict().nullable(),
+  coverage: z.object({ lower: Probability, upper: Probability, bootstrapLower: Probability, bootstrapUpper: Probability,
+    effectiveOrigins: z.number().int().positive(), passed: z.boolean() }).strict().nullable(),
+}).strict()
 const Assessment = z.object({ status: z.enum(['assessable', 'withheld']), reasons: z.array(Reason),
-  deterministicGatesPassed: z.boolean(), admission: z.literal('withheld') }).strict()
+  deterministicGatesPassed: z.boolean(), statisticalGatesPassed: z.boolean(), admission: z.literal('withheld') }).strict()
 export const FinanceForecastAssessmentSchema = z.object({ schemaVersion: z.literal(1),
   version: z.literal(FINANCE_FORECAST_ADMISSION_VERSION), protocolHash: Hash.nullable(),
   artifactHash: Hash.nullable(), boundaryHash: Hash.nullable(), supersedes: Hash.nullable(),
@@ -193,6 +206,7 @@ export const FinanceForecastAssessmentSchema = z.object({ schemaVersion: z.liter
   withdrawalRequired: z.boolean(),
   cells: z.array(z.object({ currency: FinanceCurrencySchema, horizon: FinanceCashAmountHorizonSchema,
     point: Assessment, interval80: Assessment, metrics: Metrics.nullable(),
+    statistics: Statistics.nullable(),
     intervalMetrics: z.object({ coveredOrigins: z.number().int().nonnegative(), origins: z.number().int().positive(),
       candidateScoreSumMinor: Integer, baselineScoreSumMinor: Integer, scorePassed: z.boolean(),
     }).strict().nullable(),

@@ -73,10 +73,6 @@ export function validateForecastCell(protocol: FinanceForecastProtocol, artifact
   uniqueForecast(cell.coverage.map(x => x.origin + ':' + x.sourceId))
   sameForecastSet(cell.coverage.map(x => x.origin + ':' + x.sourceId),
     frozen.origins.flatMap(origin => protocol.sources.map(x => origin + ':' + x.sourceId)))
-  for (const evidence of [cell.pointConfidence, cell.intervalConfidence]) {
-    if (evidence.status === 'unsupported') requireForecast(evidence.methodHash === protocol.dependence.methodHash,
-      'manifest_mismatch')
-  }
   const duration = FINANCE_CASH_AMOUNT_HORIZON_HOURS[population.horizon] * 3600000
   for (const coverage of cell.coverage) {
     const source = protocol.sources.find(x => x.sourceId === coverage.sourceId)!
