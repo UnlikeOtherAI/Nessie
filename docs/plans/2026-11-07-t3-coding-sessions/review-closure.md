@@ -65,6 +65,20 @@ required, unbound producers. Neither path possession nor current computer
 administration admits retained sessions. No capture, import or user-facing
 availability is qualified by this source assignment.
 
+T04's completed source handoff is public
+`e538dd9d4715c1bedbb81a5b365fa2342318b41f` and private
+`be3257337bec4df0b058d2ae6fa75af4dcf0824c`; both remain unintegrated pending
+review and qualification. Root reran the registered source-only Turbo gate on
+that exact public source: six cases passed, none skipped, on Maxis/Node 24.19.0
+with a 512 MiB heap and no dependency build. They exercise synthetic source
+schemas, real read-only WAL behavior and local journal/lease fixtures, not the
+original engine importer or a canonical ownership producer. All 407 public
+package records and 407 snapshots remain unchanged; reference and importer
+checks pass. A frozen install and private importer alignment remain pending.
+The integrated public checkout and pin were restored to `5688c25` after the
+bounded check. Updated engine types, normal importer gates, packed consumers,
+Node 22 capture and backend publication races are still unrun.
+
 | Source checkpoint | What is integrated | Remaining evidence |
 | --- | --- | --- |
 | T01 public `0f53775b804df5558e5a3be6b8a6d6c6f830f638`, private `f59f1c7cd65a291cd2d91fbaf63ee96c2f776cbc` | Original contracts, unbound transport ledger, session mapping/receipts and focused gates | Foundation corrections below; no gateway binding, provider operation or canonical secret broker |

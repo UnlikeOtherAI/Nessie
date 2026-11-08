@@ -81,10 +81,12 @@ replacement and environment-identity lease. Recheck that lease during the
 transaction and before completion. The authoritative v2 or sole-legacy role
 must follow verified configured storage and schema evidence.
 
-`RetainedOriginalOwnerPort.admitOriginalRead` requires original human/session/
+`RetainedOriginalOwnerPort.withReadScope` requires original human/session/
 source continuity and current same-person read admission. Its in-process lease
 binds the actor, executor, physical root, environment, original thread, capture
 generation, original ownership generation and `retained-history-read` purpose.
+Its canonical producer recognizes the physical producer's exact live recheck
+function; an arbitrary callback cannot establish resource admission.
 An admission reference and expiry are metadata, not sufficient bearer authority.
 Recheck the lease at history/capture page boundaries and before publication,
 honoring the canonical bounded read freshness of at most 60 seconds and current
