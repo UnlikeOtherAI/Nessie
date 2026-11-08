@@ -35,8 +35,8 @@ export const boundedCodingSessionToolResult = (value: unknown, commandId?: strin
  * The gateway must re-admit the actor, selected team, every original target and
  * current custody at dispatch/replay/resource-read, including the decoded input
  * policy's mutation admission and durable receipt. These adapters grant none
- * of those rights. There is deliberately no production implementation here:
- * the admitted broker and scoped resource owner are unbound at this revision.
+ * of those rights. The root-exported createT3CodingSessionToolGateway binds
+ * supported finite reads to the production broker; streams remain unbound.
  */
 export interface CodingSessionToolGateway {
   /** Bound finite implementations/projectors, never ledger rows or a snapshot of actor entitlement. */

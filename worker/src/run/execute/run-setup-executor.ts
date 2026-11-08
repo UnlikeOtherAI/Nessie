@@ -8,6 +8,7 @@ import type { RunExecuteJobPayload } from '@nessie/schemas'
 
 import { buildExecutorToolset, type ExecutorToolset } from '../executor-toolset.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
+import { attachRunT3Tools } from './run-t3-tools.js'
 
 type HostOutput = Parameters<typeof buildExecutorToolset>[1]['hostOutput']
 
@@ -76,7 +77,7 @@ export const prepareRunExecutorToolset = async (
   const computerAuthority = await prepareRunExecutorBindingAuthority(deps.prisma,
     { runId: context.run.id, actorContext: payload.actorContext }, deps.humanAuthorityAdmission)
   if (computerAuthority.status !== 'allowed') throw new HumanAuthorityDeferredError(computerAuthority.status)
-  return buildExecutorToolset(deps.prisma, {
+  const toolset = await buildExecutorToolset(deps.prisma, {
     actorContext: computerAuthority.actorContext,
     agentId: context.agent.id,
     agentToolPolicy: input.toolPolicy,
@@ -87,4 +88,6 @@ export const prepareRunExecutorToolset = async (
     ...(input.steeringWaiting ? { steeringWaiting: input.steeringWaiting } : {}),
     ticketWork: context.ticketWorkMachine?.coding ?? null,
   })
+  // Standing ticket work keeps its existing exact session allowlist.
+  return input.ticketWork ? toolset : attachRunT3Tools(deps, context, payload.actorContext, toolset)
 }
