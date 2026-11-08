@@ -1,6 +1,6 @@
 {
   "title": "Crédits et facturation",
-  "signInRequired": "Connectez-vous pour voir les crédits de l’équipe",
+  "signInRequired": "Connectez-vous pour consulter la facturation de l’organisation.",
   "checkout": {
     "title": "Paiement",
     "cancelled": "Vous êtes de retour du paiement. Nous vérifions son état.",
@@ -373,7 +373,7 @@
     "unavailable": "Impossible de vérifier l’accès à la facturation pour le moment.",
     "retry": "Réessayer",
     "back": "Revenir au travail",
-    "smsCreditsNotSent": "Message non envoyé : votre équipe n’avait pas assez de crédits.",
+    "smsCreditsNotSent": "Message non envoyé : votre organisation n’avait pas assez de crédits.",
     "smsBillingNotSent": "Message non envoyé : la facturation n’a pas pu être confirmée. Réessayez ou contactez l’assistance.",
     "smsManagerNext": "Ajoutez des crédits, puis renvoyez votre message.",
     "smsMemberNext": "Demandez à la personne responsable de la facturation d’ajouter des crédits, puis renvoyez votre message.",

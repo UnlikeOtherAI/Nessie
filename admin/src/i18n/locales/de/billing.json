@@ -1,6 +1,6 @@
 {
   "title": "Guthaben & Abrechnung",
-  "signInRequired": "Melden Sie sich an, um das Teamguthaben zu sehen",
+  "signInRequired": "Melden Sie sich an, um die Abrechnung der Organisation anzuzeigen.",
   "checkout": {
     "title": "Zahlung",
     "cancelled": "Sie sind vom Bezahlvorgang zurück. Wir prüfen den Status.",
@@ -373,7 +373,7 @@
     "unavailable": "Der Abrechnungszugriff kann gerade nicht geprüft werden.",
     "retry": "Erneut versuchen",
     "back": "Zurück zur Arbeit",
-    "smsCreditsNotSent": "Nachricht nicht gesendet: Dein Team hatte nicht genug Credits.",
+    "smsCreditsNotSent": "Nachricht nicht gesendet: Ihrer Organisation fehlten die nötigen Credits.",
     "smsBillingNotSent": "Nachricht nicht gesendet: Die Abrechnung konnte nicht bestätigt werden. Versuche es erneut oder kontaktiere den Support.",
     "smsManagerNext": "Lade Credits auf und sende deine Nachricht dann erneut.",
     "smsMemberNext": "Bitte die Abrechnungsverantwortlichen, Credits aufzuladen, und sende deine Nachricht dann erneut.",

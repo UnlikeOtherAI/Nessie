@@ -20,7 +20,7 @@ does not prove a provider payment or production behaviour.
   credit balance, and explain that refresh failure separately.
 - Offer the nonfinancial Ask control on member deep-link refusal and support
   contact in App Store shortage recovery.
-- Use organisation wording for attention, show the selected region/currency,
+- Use organisation wording for attention and SMS credit shortages, show the selected region/currency,
   distinguish the history heading, and label retained team cycles by provenance.
 - Format signed decimal credit counts without rounding or losing precision,
   including six fractional places and integers beyond JavaScript float precision.
