@@ -120,7 +120,7 @@ export const CrmRecordDetail = ({ below, kind }: {
       { value: 'people', roles: ['affiliation_location'] },
     )
   if (role === 'person' && catalog.data?.mapping?.objects.affiliation) panels.push({ value: 'affiliations', roles: ['affiliation_person'] })
-  if (financeSection.enabled && scope?.teamId === financeSection.teamId && scope.provider === 'deepcrm'
+  if (financeSection.enabled && scope && scope.teamId === financeSection.teamId && scope.provider === 'deepcrm'
     && (isPerson || kind === 'businesses' || role === 'business'))
     panels.push({ value: 'finance', label: finance('title') })
   panels.push({ value: 'relationships' })
