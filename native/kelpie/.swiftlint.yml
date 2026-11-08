@@ -1,5 +1,7 @@
 included:
   - apple
+  - ../../mobile/modules/nessie-kelpie/ios
+  - ../../mobile/plugins/ios
 strict: true
 disabled_rules:
   - blanket_disable_command
