@@ -55,6 +55,10 @@ The provider usage limit stopped those delegated runs and all four new integrity
 tranches before final handoff. Preserve pushed partial branches and dirty/clean
 worktrees; their incomplete verification is unclaimed. Root is continuing the
 authorized work without switching models or restarting failed delegates.
+Root has now recovered all sixteen page-family heads and the pushed receipt
+integrity work. The combined page source passes 336 units and strict UI types;
+its remaining rendered acceptance and preserved uncommitted domain work are
+tracked in [page-family recovery](../implementation/integration-page-finishing-recovery.md).
 
 ## Verification boundaries
 
