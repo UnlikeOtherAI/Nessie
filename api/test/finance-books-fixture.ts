@@ -40,7 +40,7 @@ export const createBooksFixture = async (nativeBooksId = randomUUID()) => {
     providerConnectionId: randomUUID(), updatedDateUtc: '2026-11-08T00:00:00Z', omitIdentity: false }
   const catalog = await prisma.mcpCatalogEntry.create({ data: { organizationId: org.id,
     ownerUserId: user.id, label: 'Synthetic Xero', displayName: 'Synthetic Xero', name: 'books-fixture-' + suffix,
-    slug: 'books-fixture-' + suffix, description: 'Synthetic books ownership fixture', authMethod: 'oauth2',
+    protocol: 'http', createdBy: user.id, slug: 'books-fixture-' + suffix, description: 'Synthetic books ownership fixture', authMethod: 'oauth2',
     defaultTransportConfig: { transport: 'first_party', provider: 'xero' }, authConfig: {},
     visibility: 'public', status: 'published', moderationState: 'approved' } })
   const connection = await prisma.mcpServerInstance.create({ data: { organizationId: org.id,

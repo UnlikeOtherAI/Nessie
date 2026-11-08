@@ -83,7 +83,9 @@ for (const mode of ['viewDenied', 'adminDenied', 'private', 'missing', 'provider
     try {
       await ui.render()
       await ui.waitFor(() => !ui.text().includes('Checking books and access'))
-      if (mode === 'expired') { await ui.click('Review ownership')
+      if (mode === 'expired') {
+        await ui.waitFor(() => ui.text().includes('Synthetic studio books'))
+        await ui.click('Review ownership')
         await ui.waitFor(() => ui.text().includes('This review expired')) }
       assert.equal(ui.dom.window.document.querySelector('input[type=checkbox]'), null)
       assert.equal(ui.state.calls.filter(c => c.method === 'PUT').length, 0)

@@ -36,9 +36,9 @@ try {
     page.on('pageerror', error => errors.push(String(error)))
     try {
       await page.goto(base)
-      await page.getByRole('tab', { name: 'Accounts', exact: true }).click()
+      await page.getByTestId('app-detail-tab-accounts').click()
       assert.equal(await page.getByTestId('finance-books-setup').count(), 0)
-      await page.getByRole('tab', { name: 'About', exact: true }).click()
+      await page.getByTestId('app-detail-tab-about').click()
       const setup = page.getByTestId('finance-books-setup')
       await setup.getByText('Synthetic studio books', { exact: false }).waitFor()
       assert.equal(await page.getByRole('heading', { name: 'Xero', exact: true }).count(), 1)
@@ -73,6 +73,8 @@ try {
       await page.getByRole('button', { name: /Apps/ }).first().click()
       await page.getByTestId('apps-home').waitFor()
       assert.deepEqual(errors, [])
+    } catch (error) {
+      await take(page, viewport.width, 'failed-main'); throw error
     } finally { await page.close() }
     const reasons = { viewDenied: 'viewDenied', adminDenied: 'adminDenied', private: 'connectionMissing',
       missing: 'credentialMissing', providerDenied: 'providerDenied', expired: 'preparationExpired' }
@@ -99,6 +101,8 @@ try {
           evidence.push({ width: viewport.width, name: mode + '-retry-recovered' })
         }
         assert.deepEqual(errors, [])
+      } catch (error) {
+        await take(state, viewport.width, mode + '-failed'); throw error
       } finally { await state.close() }
     }
   }

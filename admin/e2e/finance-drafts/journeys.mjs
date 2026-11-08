@@ -64,6 +64,12 @@ export const storageAndReceiptJourney = async ({ page, fixture, adminUrl, take }
     Storage.prototype.setItem = () => { throw new Error('controlled storage refusal') } })
   await terms.fill('Text held locally while storage refuses')
   await page.getByText(/This browser could not keep the recovery copy/).waitFor()
+  // The early local-write warning precedes the autosave attempt. Keep storage blocked
+  // until that immutable attempt exists and has finished its refused flush.
+  const check = page.getByRole('button', { name: 'Check outcome', exact: true })
+  await check.waitFor()
+  await page.waitForFunction(() => Array.from(document.querySelectorAll('button'))
+    .some(button => button.textContent === 'Check outcome' && !button.disabled))
   await take('local-storage-refusal', page.getByText(/This browser could not keep the recovery copy/))
   assert.equal(fixture.attempts.length, before)
   await page.evaluate(() => { Storage.prototype.setItem = window.__draftSetItem })

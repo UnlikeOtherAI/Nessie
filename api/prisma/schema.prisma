@@ -16651,5 +16651,6 @@ model FinanceBooksPreparation {
   team Team @relation(fields: [teamId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   binding FinanceBooksBinding?
   @@index([organizationId, teamId, actorId], map: "finance_books_preparations_scope_idx")
+  @@index([connectionId], map: "finance_books_preparations_connection_idx")
   @@map("finance_books_preparations")
 }
