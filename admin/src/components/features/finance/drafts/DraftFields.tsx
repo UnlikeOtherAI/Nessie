@@ -1,7 +1,7 @@
 import { draftFieldLabels } from './labels'
 import { useTranslation } from 'react-i18next'
 import type { DraftBuffer } from '../../../../facades/finance-drafts/model'
-import { addressKeys, commercialKeys, fieldText } from '../../../../facades/finance-drafts/model'
+import { addressFields, commercialFields, fieldText } from '../../../../facades/finance-drafts/model'
 import { FormField } from '../../../shared/FormField'
 import { Input } from '../../../shared/FormControls'
 import { Section } from '../../../shared/PageBody'
@@ -26,7 +26,7 @@ export const DraftAddress = (props: DraftFieldProps & { owner: string }) => {
       address?: { lines?: { value: string }[] }
     } | null
   return <div className="grid min-w-0 gap-4 sm:grid-cols-2">
-    {addressKeys.map(key => {
+    {addressFields.map(key => {
       const path = props.owner + '.address.' + key
       const line = key === 'line1' ? 0 : key === 'line2' ? 1 : null
       if (line !== null) return <FormField key={key} label={t(draftFieldLabels[key])}>
@@ -39,7 +39,7 @@ export const DraftAddress = (props: DraftFieldProps & { owner: string }) => {
 export const DraftCommercial = (props: DraftFieldProps & { owner: string; title: string }) => {
   const { t } = useTranslation('finance')
   return <Section title={props.title}>
-    <div className="grid gap-4 sm:grid-cols-2">{commercialKeys.map(key => <DraftTextField {...props}
+    <div className="grid gap-4 sm:grid-cols-2">{commercialFields.map(key => <DraftTextField {...props}
       key={key} path={props.owner + '.' + key} label={t(draftFieldLabels[key])} />)}</div>
     <DraftAddress {...props} />
   </Section>

@@ -4,6 +4,7 @@ import { useOptionalAuthSession } from '../providers/AuthSessionProvider'
 import { sectionFeatureEnabled } from '../navigation/section-feature-flags'
 import { readTeamContentContext, subscribeTeamContent, runInTeamContent, isCurrentTeamContent } from '../lib/team-content-context'
 import { useOverlayLayerCovered } from '../navigation/overlay-layer'
+import { financeClientKeys } from './finance-clients/keys'
 import { FINANCE_CLIENT_LEASE_MS, financeLeaseValid } from './finance-clients/model'
 
 export const useFinancePageAdmission = () => {
@@ -55,7 +56,7 @@ export const useFinancePageRead = <T>(key: readonly unknown[], load: () => Promi
     }
   }, [])
   const query = useQuery({
-    queryKey: ['finance-clients', admission.identity, ...key, boundary, cycle],
+    queryKey: financeClientKeys.page(admission.identity, key, boundary, cycle),
     enabled: admission.enabled && enabled && visible && !covered,
     gcTime: 0, staleTime: 0, retry: false, placeholderData: undefined,
     refetchOnWindowFocus: false, refetchOnReconnect: true,

@@ -55,7 +55,7 @@ render locally retained commercial content as though the detail authorised it.
 facades/finance-drafts/model.ts owns DraftBufferSchema, DraftAttemptSchema,
 DraftLineBufferSchema, emptyBuffer, emptyContent, entered, draftPath,
 draftFilterPath, sameAttempt, reviveBuffer, lineBuffer, newLine, fieldText,
-buildDraftContent, replaceParty, commercialKeys and addressKeys. The browser
+buildDraftContent, replaceParty, commercialFields and addressFields. The browser
 buffer retains incomplete amount/line/date/address text separately from strict
 server content. Building content succeeds for the complete proposed change or
 refuses it; no invalid line is dropped and no decimal becomes a number. All
