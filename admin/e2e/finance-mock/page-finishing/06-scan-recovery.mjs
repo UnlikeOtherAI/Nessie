@@ -29,7 +29,8 @@ const server = await startBusinessServer({ cacheName: `scan-recovery-${base ? 'b
     }
   } }] : [], immutableRevision: base ? baseRevision : undefined })
 let browser, active
-const captures = [], inspection = [], errors = [], requests = [], flows = []
+const captures = [], inspection = [], errors = [], requests = [], flows = [], baselineFailures = []
+let passed = false
 const changed = new Set(['damaged_manual', 'damaged_processing', 'damaged_review', 'damaged_saved', 'damaged_ready',
   'locked_manual', 'locked_review', 'locked_manual_review', 'locked_manual_ready', 'locked_ready',
   'damaged_replace', 'locked_replace', 'locked_transaction', 'scan_denied', 'scan_retake',
@@ -183,7 +184,15 @@ try {
       await page.setViewportSize({ width, height: 480 }); await capture(`${task}-short`)
       assert.ok(await page.getByRole('button', { name: 'Replace original', exact: true }).isVisible())
       await page.setViewportSize({ width, height: 900 })
-      await click('Cancel'); await wait(home)
+      await click('Cancel')
+      if (base) {
+        // At the required base, rejected submits overwrite sourceTask.returnRoute with the task itself.
+        // Record that result, then use the real owning doorway for the remaining replacement checks.
+        baselineFailures.push({ width, task, action: 'Cancel after invalid submit',
+          rendered: await visibleScreen().getAttribute('data-finance-screen') })
+        await start('receipts'); await openReceipt(reference)
+      }
+      await wait(home)
       await replace.click(); await wait(task)
       assert.equal(await page.getByText(replacement.name, { exact: false }).count(), 0)
       await file(replacement); await click('Replace original'); await wait('receipt_processing')
@@ -234,6 +243,7 @@ try {
   }
   assert.deepEqual(errors, [])
   assert.deepEqual(requests, [])
+  passed = true
 } catch (error) {
   if (active && !active.isClosed()) {
     await active.screenshot({ path: resolve(output, 'failure.png'), animations: 'disabled' }).catch(() => undefined)
@@ -245,6 +255,6 @@ try {
     revision: base ? baseRevision : git('rev-parse', 'HEAD'),
     tree: git('rev-parse', `${base ? baseRevision : 'HEAD'}^{tree}`),
     dirty: git('status', '--short'), immutableLoads: Object.fromEntries(immutableLoads),
-    captures, inspection, flows, errors, requests }, null, 2))
+    captures, inspection, flows, baselineFailures, errors, requests, passed }, null, 2))
   await browser?.close(); await server.close()
 }
