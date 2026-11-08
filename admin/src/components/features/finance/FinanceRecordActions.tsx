@@ -26,7 +26,8 @@ export const FinanceRecordActions = ({ screenId, session, field, command }: {
     : t(unlinked ? 'relinkPayment' : 'unlinkPayment')
   const allocationCommand = `finance-${unlinked ? 'relink' : 'unlink'}-${supplier ? 'supplier' : 'invoice'}-payment`
   return <>
-    {session.records.business.error && !Object.keys(invoiceFieldErrors(screenId, session)).length
+    {session.records.business.error && !(screenId === 'supplier_new' && session.records.business.error === 'supplier')
+      && !Object.keys(invoiceFieldErrors(screenId, session)).length
       ? <p role="alert">{t(`validation.${session.records.business.error}`)}</p> : null}
     {screenId === 'invoices' && session.records.business.invoices.inv015.deleted ? <button
       className="admin-button admin-button-secondary w-fit" type="button"

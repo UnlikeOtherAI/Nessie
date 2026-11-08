@@ -477,6 +477,15 @@
     "requestRetained": "Your exact request and reviewed context are retained here. No agent reply has been generated.",
     "noRequest": "No request has been recorded in this conversation."
   },
+  "supplierLayout": {
+    "documentTotals": "Document totals use original currencies; they do not show how much has been paid.",
+    "nameRequired": "Enter a supplier name.",
+    "emailInvalid": "Enter a valid billing email, or leave it empty.",
+    "mergeHelp": "Documents will belong to the retained supplier. Original supplier text, amounts and payments stay unchanged.",
+    "recordPayment": "Record a payment already made. This does not send money.",
+    "newPayment": "Create an expense entry only if the payment is not already in your accounts. Otherwise, link the existing entry.",
+    "noPayables": "No supplier invoices match this due filter."
+  },
   "supplierJoins": {
     "chooseSupplier": "Choose supplier",
     "useDefaults": "Use supplier defaults",
