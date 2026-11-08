@@ -27,12 +27,12 @@ export const useCreatePolicyRule = () => {
   const permitted = useIsOrganizationAdmin()
   return useMutation({
     mutationFn: (input: CreateRuleInput) => {
-      const teamDraftRule = input.resourceType === 'finance_draft'
-      if (!permitted || !me || (teamDraftRule && !me.context.teamId))
+      const teamFinanceRule = input.resourceType === 'finance_draft' || input.resourceType === 'finance_books'
+      if (!permitted || !me || (teamFinanceRule && !me.context.teamId))
         throw new ApiClientError('Access denied', 'FORBIDDEN', 403)
       return api.post('/api/policy/rules', {
-        scope: teamDraftRule ? 'team' : 'organization',
-        scopeId: teamDraftRule ? me.context.teamId : me.context.organizationId, ...input, priority: 100,
+        scope: teamFinanceRule ? 'team' : 'organization',
+        scopeId: teamFinanceRule ? me.context.teamId : me.context.organizationId, ...input, priority: 100,
       })
     },
     onSuccess: () => { void client.invalidateQueries({ queryKey: policyKeys.all }) },

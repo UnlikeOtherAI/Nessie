@@ -6,6 +6,7 @@ import { AppCapabilityList } from './AppCapabilityList'
 import { AppConnectTab } from './AppConnectTab'
 import { AppConnectionsList } from './AppConnectionsList'
 import { AppManageTab } from './AppManageTab'
+import { AppFinanceBooks } from './AppFinanceBooks'
 import { AppOverviewTab } from './AppOverviewTab'
 import type { AppConnectScopeChoice } from './app-connect-scope'
 import { appDetailTabs, type AppDetailTab, type AppDetailViewer } from './app-detail-view'
@@ -86,6 +87,7 @@ export const AppDetailTabs = ({
             {/* What it can do answers "is this worth connecting?", so it is
                 read before connecting as well as after. */}
             <AppCapabilityList app={app} />
+            <AppFinanceBooks app={app} />
           </div>
         ) : null}
         {activeTab === 'connect' ? <AppConnectTab app={app} onConnect={onConnect} /> : null}

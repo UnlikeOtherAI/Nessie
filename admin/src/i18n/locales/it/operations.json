@@ -295,6 +295,7 @@
     }
   },
   "policy": {
+    "financeBooksScope": "Si applica al team selezionato. La configurazione richiede Visualizza, Amministra e accesso separato alle app.",
     "financeDraftScope": "Si applica al team selezionato. Ogni azione sulle bozze richiede il permesso Visualizza; Revoca consente di eliminare le bozze. Per impostazione predefinita non viene concesso alcun permesso.",
     "title": "Regole dei criteri",
     "createTitle": "Crea regola",
@@ -331,7 +332,8 @@
       "session": "Sessione",
       "task": "Attività",
       "admin": "Amministrazione",
-      "finance_draft": "Bozze finanziarie"
+      "finance_draft": "Bozze finanziarie",
+      "finance_books": "Contabilità Finance"
     },
     "action": {
       "view": "Visualizza",
