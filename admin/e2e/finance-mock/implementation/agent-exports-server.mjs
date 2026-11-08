@@ -18,7 +18,8 @@ export const startAgentExportsServer = async base => {
       const path = relative(REPO_ROOT, id.split('?')[0]).replaceAll('\\', '/')
       if (path.startsWith('admin/src/components/features/finance/') && /\.tsx?$/.test(path)
         || /^admin\/src\/i18n\/locales\/[^/]+\/finance\.json$/.test(path)
-        || ['admin/src/pages/FinancePage.tsx', 'admin/src/navigation/finance-surfaces.ts'].includes(path)) {
+        || ['admin/src/pages/FinancePage.tsx', 'admin/src/navigation/finance-surfaces.ts',
+          'admin/src/components/shared/FormActions.tsx'].includes(path)) {
         return execFileSync('git', ['show', `${agentBaseRevision}:${path}`], { cwd: REPO_ROOT, encoding: 'utf8' })
       }
     } }] : [], server: { port: ADMIN_PORT, strictPort: true, host: '127.0.0.1' },
