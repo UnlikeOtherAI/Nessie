@@ -20,7 +20,7 @@ databaseTest('expired erased frames remain recorded and cannot enable another fi
     connectionEpoch: 1n, runtimeGeneration: 'runtime:1', stream: false, final: true, state: 'complete',
     requestCiphertext: null, responseCiphertext: null, authorityReference: { fixture: 'not-authority' },
     requestDigest: 'hmac-sha256:' + 'a'.repeat(64), fingerprintKeyVersion: 'fixture',
-    expiresAt: new Date(Date.now() - 1000) } })
+    createdAt: new Date(Date.now() - 2000), expiresAt: new Date(Date.now() - 1000) } })
   // Model the sweep's deletion on this synthetic row only; never run a global
   // maintenance pass against other tests' pending work in the shared database.
   await f.prisma.executorT3Relay.delete({ where: { executorId_environmentId_correlationId: {

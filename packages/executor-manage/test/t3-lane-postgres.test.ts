@@ -34,7 +34,8 @@ databaseTest('persisted catalog offer cannot issue or replay a lease from a call
   for (const saved of [false, true]) {
     const row = await f.prisma.executorT3Relay.create({ data: { executorId: f.executorId,
       environmentId: f.environmentId, correlationId: request.correlationId, connectionEpoch: 1n,
-      readerId: randomUUID(), runtimeGeneration: request.runtimeGeneration, state: saved ? 'offered' : 'queued',
+      readerId: randomUUID(), runtimeGeneration: request.runtimeGeneration, stream: false,
+      state: saved ? 'offered' : 'queued',
       authorityReference: { fixture: 'not-an-authority' }, requestDigest: digest.digest,
       fingerprintKeyVersion: digest.version, requestCiphertext: encryptExecutorCommandJson(deps.encryptionKeyRing,
         { request: encoded, ...(saved ? { catalogLeases: [{ token: 'made-up' }] } : {}) }),

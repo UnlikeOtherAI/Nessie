@@ -16,7 +16,8 @@ const routing = { transportVersion: 1, protocolVersion: 2,
   correlationId: randomUUID(), relayOrdinal: 0 }
 const readRequest = (endpoint: 'threadTranscript' | 'threadHistoryPage') =>
   Schema.decodeUnknownSync(Schema.toCodecJson(ExecutorT3HttpRequest))({ ...routing,
-    kind: 'http-request', endpoint, params: { threadId: 'thread:requested' }, headers: {},
+    kind: 'http-request', endpoint, params: { threadId: 'thread:requested' },
+    headers: { 'x-t3-orchestration-protocol': '2' },
     ...(endpoint === 'threadHistoryPage' ? { query: { cursor: 'opaque:cursor' } } : {}) })
 const projected = (sourceThreadId: string, itemThreadId = sourceThreadId) => ({
   position: 42, visibility: 'inherited', sourceThreadId, sourceItemId: 'item:source',
