@@ -148,7 +148,7 @@ test('issue, PDF and credit presentation read the addressed document after later
   for (const screen of ['invoice_issue', 'invoice_pdf_request', 'invoice_credit']) {
     const projected = projectFinanceRecords(screens[screen]!, screen, session)
     const heading = flatten(projected.content).find(node => node.component === 'heading' && node.props?.level === 1)
-    assert.equal(heading?.props?.textValues?.invoice, 'CLIENT-FIRST', screen)
+    assert.equal((heading?.props?.textValues as Record<string, unknown>)?.invoice, 'CLIENT-FIRST', screen)
   }
   const deleted = run(create(session), 'invoice_draft', 'finance-delete-draft-confirm', 'invoices').session
   const deletedId = invoiceEditorId(deleted)

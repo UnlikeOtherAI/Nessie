@@ -21,7 +21,7 @@ directory, tax-document approval, backend or provider behavior.
 
 On Maxis, the combined focused Turbo gate passes 360 unit cases, with no
 failures/skips and no database coverage. Scoped Finance/session-test ESLint,
-seven-language lint, navigation gates and source parity pass. Strict combined
-types and rendered acceptance are pending. The local mutex-protected browser
+seven-language lint, navigation gates, source parity and strict combined types
+pass. Rendered acceptance is pending. The local mutex-protected browser
 runner is `admin/e2e/finance-mock/post-fix/invoice-identity.ps1 -Mode before|after`;
 its immutable fixture uses the shared business server.
