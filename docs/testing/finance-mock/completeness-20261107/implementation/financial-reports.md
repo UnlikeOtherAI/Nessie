@@ -54,8 +54,9 @@ transaction date, not invoice accrual, statutory profit, VAT or tax due.
 
 `ReportRecords` owns retained report snapshots, a selected source category/return
 surface, analysis definitions, previews and saved immutable results. The authored Travel analysis is initialized as a saved immutable cash snapshot.
-Report entry commits the picker scope; retry/source return retains it. Rate correction refreshes
-the selected report from that same scope. Saved analyses keep their historical
+Report entry commits the picker scope; retry/source return retains it. Committed cash/account/rate changes replace the active report snapshot using
+that same scope, including edits made through a source row. Drafts and Cancel
+leave it unchanged. Rate correction uses that same refresh boundary. Saved analyses keep their historical
 snapshot until explicitly edited and previewed again.
 
 `buildFinanceAnalysis`, `selectFinanceAnalysis`, `analysisFieldChange` and
@@ -93,7 +94,7 @@ receipt authority, ledger reducer or business reducer was replaced. No root-owne
 ## Verification record
 
 At this implementation checkpoint, the focused unit-only Turbo gate passed
-145 tests, zero failures/skips, with an explicitly dummy `DATABASE_URL`; no
+146 tests, zero failures/skips, with an explicitly dummy `DATABASE_URL`; no
 DB coverage is claimed. All seven translation catalogs, source parity
 (547 desktop/547 phone screens) and navigation gates passed. Final focused
 lint/type/browser receipts and screenshot inspection are recorded below after
