@@ -197,3 +197,18 @@ headless runner is `node admin/e2e/finance-mock/implementation/financial-reports
 set `FINANCE_EVIDENCE_DIR` outside Git, `CHROMIUM_PATH` and a free
 `NAV_E2E_ADMIN_PORT`. Port 6665 is browser-restricted; use a permitted free port.
 It uses this worktree’s source dependencies and starts no API or database.
+
+## Local agent requests and generated files
+
+The authored Finance task controls retain exact reviewed requests, actor-scoped
+local access choices, receipt category decisions, message approvals and Xero
+request readback. Supported CSV/JSON files contain the selected committed
+receipts or canonical report snapshot and use the shared attachment viewer and
+download owner. No provider or email operation is performed. Contracts, C20
+dispositions, shared integration hunks and evidence are in
+[agent requests and exports](finance-mock/completeness-20261107/implementation/agent-exports.md).
+The local headless runner is
+`node admin/e2e/finance-mock/implementation/agent-exports.mjs`; set an external
+`FINANCE_EVIDENCE_DIR`, `CHROMIUM_PATH` and a permitted free
+`NAV_E2E_ADMIN_PORT`. `FINANCE_AGENT_BASE=1` reads the exact prepared base using
+`git show`. The focused unit gate discovers `finance-session-agent-exports.test.ts`.

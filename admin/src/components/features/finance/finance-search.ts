@@ -10,6 +10,7 @@ import { editCollectionBulk } from './collection-bulk'
 import { updateCollections, type CollectionHome } from './collection-model'
 import { collectionRowSelection } from './collection-presentation'
 import { financeMovement } from './ledger-model'
+import { agentFieldChange } from './agent-model'
 
 const pageSizes: Record<string, number> = { receipts: 5, transactions: 8, invoices: 3, suppliers: 3, schedules: 3 }
 const variants: Record<string, string[]> = {
@@ -26,7 +27,7 @@ export const financeSearchFields: Record<string, string> = { input_2: 'receipts'
 export const setFinanceSearch = (session: FinanceSession, screen: string,
   id: string, value: string): FinanceSession => {
   const settings = editCollectionFilter(session, screen, id, value) ?? editCollectionBulk(session, screen, id, value)
-    ?? settingsFieldChange(session, screen, id, value)
+    ?? agentFieldChange(session, screen, id, value) ?? settingsFieldChange(session, screen, id, value)
   if (settings) return settings
   const home = financeSearchFields[id]
   if (home === 'transactions' || home === 'receipts') return updateCollections(session, {

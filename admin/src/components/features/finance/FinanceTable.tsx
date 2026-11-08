@@ -1,14 +1,21 @@
 import { DataTable } from '../../shared/DataTable'
 import { KeyValueList } from '../../shared/KeyValueList'
 import { mockText, type MockNode } from './mock-types'
+import { useTranslation } from 'react-i18next'
 
 export const FinanceTable = ({ node, props }: { node: MockNode; props: Record<string, unknown> }) => {
-  const columns = props.columns as { key: string; label: string }[]
+  const { t } = useTranslation('finance')
+  const columns = (props.columns as { key: string; label: string; labelKey?: string }[])
+    .map(column => ({ ...column, label: column.labelKey ? t(column.labelKey) : column.label }))
   const rows = props.rows as Record<string, unknown>[]
   const presentation = node.presentation
   if (presentation?.kind === 'facts') return <KeyValueList className="finance-facts"
-    items={rows.map((row, index) => ({ label: mockText(row[presentation.label]),
-      value: <span className={presentation.numericRows?.includes(index) ? 'finance-number' : 'finance-value'}>
+    items={rows.map((row, index) => ({
+      label: row.labelKey ? t(mockText(row.labelKey)) : mockText(row[presentation.label]),
+      value: <span className={[
+        presentation.numericRows?.includes(index) ? 'finance-number' : 'finance-value',
+        props.preserveWhitespace ? 'whitespace-pre-wrap' : '',
+      ].join(' ')}>
         {mockText(row[presentation.value])}</span> }))} />
   const calendar = presentation?.kind === 'calendar'
   const numeric = presentation?.kind === 'table' ? presentation.numericColumns ?? [] : []

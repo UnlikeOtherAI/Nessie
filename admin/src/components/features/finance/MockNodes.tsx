@@ -22,10 +22,12 @@ export const MOCK_COMPONENTS = [
   'stack', 'stat', 'stepper', 'tab_bar', 'table', 'text', 'textarea', 'upload',
 ] as const
 
-const FinanceActions = ({ nodes, runtime }: { nodes: MockNode[]; runtime: MockRuntime }) => {
+const FinanceActions = ({ nodes, runtime, wrap = false }: {
+  nodes: MockNode[]; runtime: MockRuntime; wrap?: boolean
+}) => {
   const render = (items: MockNode[]) => items.map(node => <MockNodeView key={node.id} node={node} runtime={runtime} />)
   const destructive = nodes.filter(node => financeActionTone(node) === 'danger')
-  return <FormActions className="finance-form-actions" destructive={destructive.length ? render(destructive) : undefined}>
+  return <FormActions className="finance-form-actions" wrap={wrap} destructive={destructive.length ? render(destructive) : undefined}>
     {render([...nodes.filter(node => financeActionTone(node) === 'secondary'),
       ...nodes.filter(node => financeActionTone(node) === 'primary')])}
   </FormActions>
@@ -59,13 +61,14 @@ const MockNodeView = ({ node, runtime }: { node: MockNode; runtime: MockRuntime 
   const press = () => runtime.act(actions, node.id)
   const interactive = actions.length > 0
   const buttonClass = 'admin-button min-h-11 w-fit max-w-full justify-self-start '
+    + (props.wrapLabel ? 'shrink-0 ' : '')
     + (runtime.compactControls ? 'px-2 ' : '')
     + `admin-button-${financeActionTone(node)}`
   const fieldComponents = ['checkbox', 'input', 'select', 'textarea', 'upload']
   if (fieldComponents.includes(node.component)) return <MockFields node={node} props={props} runtime={runtime} />
   switch (node.component) {
     case 'button': return <button type="button" data-finance-node={node.id} className={buttonClass} disabled={Boolean(props.disabled)}
-      style={{ whiteSpace: 'normal' }}
+      style={{ whiteSpace: 'normal', ...props.wrapLabel ? { height: 'auto', minHeight: 44 } : {} }}
       onClick={event => { event.stopPropagation(); press() }}>
       {runtime.labels?.[node.id] ?? (props.labelKey ? t(mockText(props.labelKey),
         props.labelValues as Record<string, unknown> ?? {}) : mockText(props.label))}</button>
@@ -105,7 +108,9 @@ const MockNodeView = ({ node, runtime }: { node: MockNode; runtime: MockRuntime 
       const items = node.children ?? []
       if (items.length && items.every(item => item.component === 'stat')) return <div className="finance-metrics">{children}</div>
       if (items.length && items.every(item => item.component === 'button')
-        && items.some(item => ['primary', 'danger'].includes(financeActionTone(item)))) return <FinanceActions nodes={items} runtime={runtime} />
+        && items.some(item => ['primary', 'danger'].includes(financeActionTone(item)))) {
+        return <FinanceActions nodes={items} runtime={runtime} wrap={Boolean(props.wrapActions)} />
+      }
       if (items.length && items.every(item => fieldComponents.includes(item.component))) {
         return <div className="finance-field-row">{children}</div>
       }

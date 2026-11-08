@@ -2,7 +2,8 @@ import { financeMoney, type FinanceCommand, type FinanceSession, type FinanceTra
 import { financeAccount, financeMovement, commitLedgerMovement } from './ledger-model'
 import { movementLocked } from './ledger-transactions'
 import { movementAllocationBalance } from './business-model'
-import { getReceipt, putReceipt, receiptsForMovement, updateReceiptDomain, receiptMoney } from './receipt-model'
+import { getReceipt, receiptsForMovement, updateReceiptDomain, receiptMoney } from './receipt-model'
+import { commitReceiptCategory } from './receipt-category'
 import { updateCollections, type BulkTarget, type CollectionHome } from './collection-model'
 
 export const collectionSelectionPrefix = 'collection-select:'
@@ -128,10 +129,12 @@ export const reduceCollectionBulk = (command: FinanceCommand, result: FinanceTra
           ...record, category: category.name,
           history: [`${record.category} → ${category.name}`, ...record.history ?? []] })
       } else {
-        const record = getReceipt(session, target.id)!
-        if (record.values.category !== category.name) session = putReceipt(session, { ...record,
-          values: { ...record.values, category: category.name }, revision: record.revision + 1,
-          history: [{ title: 'Category saved', text: `${record.values.category} → ${category.name}` }, ...record.history] })
+        const result = commitReceiptCategory(session, target.id, category.name, target.revision)
+        session = result.session
+        if (!['applied', 'unchanged'].includes(result.outcome)) {
+          unchanged.push({ id: target.id, reason: result.outcome === 'retired' ? 'deleted' : 'changed' })
+          continue
+        }
       }
       updated.push(target.id)
     }

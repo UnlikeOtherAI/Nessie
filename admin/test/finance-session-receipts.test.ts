@@ -6,6 +6,7 @@ import { applyFinanceCommand, resolveFinanceDestination } from '../src/component
 import { editReceiptField, receiptFieldValues, projectReceiptRecord } from '../src/components/features/finance/receipt-record'
 import { editReceiptLineField } from '../src/components/features/finance/receipt-lines'
 import { setFinanceSearch } from '../src/components/features/finance/finance-search'
+import { agentFieldChange } from '../src/components/features/finance/agent-model'
 import { getReceipt, receiptMinor, receiptMoney, receiptsForMovement } from '../src/components/features/finance/receipt-model'
 import type { MockNode, MockScreen } from '../src/components/features/finance/mock-types'
 import { selectLedgerMovement } from '../src/components/features/finance/ledger-model'
@@ -289,6 +290,8 @@ test('C06-003: completed damaged/locked recovery reopens Ready and processing in
 
 test('C04-008: local delivery retains its reviewed snapshot/reference and repeats inspect the same outcome', () => {
   let session = run(initial(), 'receipt_review', 'button_4104').session
+  session = agentFieldChange(session, 'agent_access', 'checkbox_1730', 'true')!
+  session = run(session, 'agent_access', 'button_1731').session
   session = run(session, 'agent_xero', 'button_2517').session
   const delivery = getReceipt(session, 'office')!.delivery!
   assert.equal(delivery.status, 'created')

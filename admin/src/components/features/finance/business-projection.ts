@@ -188,7 +188,10 @@ const projectInvoices = (screen: MockScreen, id: string, session: FinanceSession
   if (delivery && ['agent_send', 'agent_sent', 'agent_reminder', 'reminder_sent', 'invoice_design_sent',
     'invoice_remainder_sent', 'invoice_delivery_uncertain', 'reminder_uncertain'].includes(id)) {
     rows.push(financeParagraph('business-delivery-readback', `${delivery.recipient} · ${delivery.subject}`
-      + `\n${delivery.message}\n${delivery.reference}.pdf · ${money(delivery.amount, delivery.currency)}\nSent`))
+        + `\n${delivery.message}\n${delivery.reference}.pdf · ${money(delivery.amount, delivery.currency)}`
+        + (delivery.localOnly ? '' : '\nSent')))
+      if (delivery.localOnly) rows.push({ id: 'business-delivery-local', component: 'paragraph',
+        props: { textKey: 'agentTasks.messageRecorded' } })
     actions = actions.filter(node => !['input_1715', 'input_2459', 'textarea_2939', 'button_1717', 'button_2462',
       'button_3443'].includes(node.id))
   }

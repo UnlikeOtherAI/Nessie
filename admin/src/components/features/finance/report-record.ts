@@ -1,8 +1,8 @@
-import { financeField, type FinanceCommand, type FinanceSession, type FinanceTransition } from './finance-records'
+import { type FinanceCommand, type FinanceSession, type FinanceTransition } from './finance-records'
 import { analysisDefinition, buildFinanceAnalysis, defaultAnalysis, selectFinanceAnalysis,
   validAnalysis, withReports } from './analysis-model'
 import { selectFinanceReportSnapshot } from './report-model'
-import { selectFinanceReportScope, withFinanceSettings } from './settings-model'
+import { withFinanceSettings } from './settings-model'
 import { projectReportPages } from './report-presentation'
 import { projectRateRecord } from './rate-record'
 import { projectCategoryRecord } from './category-record'
@@ -66,16 +66,6 @@ export const reduceReportRecord = (command: FinanceCommand, transition: FinanceT
   }
   if (['analysis_new', 'analysis_chart'].includes(screen) && destination === 'analysis') session = withReports(session,
     { analysisDraft: undefined, preview: undefined, analysisError: undefined })
-  if (nodeId === 'finance-send-report') {
-    const scope = session.records.reports.current?.scope ?? selectFinanceReportScope(session)
-    session = { ...session, state: { ...session.state, finance_actor: 'CFO',
-      finance_task: financeField(session, 'agent_report_request', 'input_3145',
-        'Explain the difference and include the source transactions.'),
-      finance_context: `Income and spending · Studio · ${scope.from}–${scope.to} · ${scope.currency}`
-        + ` · transaction-date cash · ${scope.timezone}`,
-    } }
-    destination = 'agent_received'
-  }
   return { session, destination }
 }
 export const projectReportRecord = (screen: MockScreen, id: string, session: FinanceSession): MockScreen =>

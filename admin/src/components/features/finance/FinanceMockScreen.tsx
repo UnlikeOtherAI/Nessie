@@ -47,6 +47,8 @@ import { collectionFieldValues } from './collection-presentation'
 import { retailReceiptSession, retainRetailReceipts } from './retail-record'
 import { retailNavigationPath, withRetailRoute } from './retail-route'
 import { useCashTaskRetirement } from './useCashTaskRetirement'
+import { actorForScreen, agentFieldValues } from './agent-model'
+import { handleFinanceExportFile } from './agent-file-actions'
 
 const loadScreens = async (phone: boolean) => {
   const [desktop, mobile] = await Promise.all([import('./data/desktop.json'),
@@ -75,6 +77,9 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
   useCashTaskRetirement(screenId, snapshot, active)
   const { openAttachment, attachmentViewer } = useAttachmentViewer(null, { blocking: Boolean(task) })
   const [downloadFailed, setDownloadFailed] = useState(false)
+  const exportSurface = useMemo(() => ({ screenId, active, epoch: snapshot.epoch, controller: new AbortController() }),
+    [screenId, active, snapshot.epoch])
+  useEffect(() => () => exportSurface.controller.abort(), [exportSurface])
   useEffect(() => {
     if (active && Object.hasOwn(navigation.destinations, screenId)) {
       updateFinanceMock(current => current.menuScreen === screenId ? current : { ...current, menuScreen: screenId })
@@ -98,6 +103,11 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
   const navigate = (route: string) => act([{ type: 'navigation', targetRoute: route }])
   const act = (actions: MockAction[], nodeId?: string, dismiss = false) => {
     if (teamContext.signal.aborted) return
+    if (handleFinanceExportFile(snapshot, nodeId, teamContext, openAttachment, updateFinanceMock,
+      route => { if (!exportSurface.controller.signal.aborted) {
+         const path = reportNavigationPath(receiptNavigationPath(route, snapshot), snapshot)
+         void open(retailNavigationPath(path, snapshot))
+      } })) return
     if (phone && nodeId !== 'finance-menu-doorway'
       && (navigation.controls as Record<string, string>)[nodeId ?? ''] === 'financeMenu') {
       void open('/finance')
@@ -170,7 +180,8 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
       ...ledgerFieldValues(screenId, snapshot),
       ...Object.fromEntries(Object.entries(snapshot.fields).filter(([key]) => key.startsWith(`${screenId}:`))
         .map(([key, value]) => [key.slice(screenId.length + 1), value])), ...settingsFieldValues(snapshot, screenId),
-      ...intakeFieldValues(snapshot, screenId), ...collectionFieldValues(snapshot, screenId) },
+      ...intakeFieldValues(snapshot, screenId), ...collectionFieldValues(snapshot, screenId),
+      ...agentFieldValues(snapshot, screenId) },
     act, navigate,
     files: fileScreens.has(screenId) || screenId === 'retail_capture' ? (_id, files) => {
       const epoch = snapshot.epoch
@@ -212,9 +223,10 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
   }
   const sourceTitle = (manifest.titles as Record<string, string>)[screenId]
   const content = presentation?.content ?? []
-  const heading = content[0]?.children?.find(node => node.component === 'heading')?.props?.text
-  const headingKey = content[0]?.children?.find(node => node.component === 'heading')?.props?.textKey
-  const title = typeof headingKey === 'string' ? t(headingKey)
+  const headingNode = content[0]?.children?.find(node => node.component === 'heading')
+  const heading = headingNode?.props?.text
+  const headingKey = headingNode?.props?.textKey
+  const title = typeof headingKey === 'string' ? t(headingKey, headingNode?.props?.textValues as Record<string, unknown> ?? {})
     : typeof heading === 'string' ? financePresentationText(heading)
     : sourceTitle ? financePresentationText(sourceTitle) : undefined
   const hasHeader = content[0]?.component === 'row'
@@ -226,7 +238,7 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
     icon: 'plus' as const, compact: phone,
     onSelect: () => act(node.interaction ?? [], node.id),
   }))
-  const actor = screenId === 'agent_personal' ? 'Personal assistant' : String(snapshot.state.finance_actor ?? 'CFO')
+  const actor = actorForScreen(snapshot, screenId)
   const fieldIssueKeys = Object.values(runtime.fieldErrors ?? {}).map(issue => typeof issue === 'string' ? issue : issue.key)
   const settingsNotice = settingsError(snapshot, screenId) && !fieldIssueKeys.some(key => key.startsWith('validation.'))
   const ledgerNotice = snapshot.records.ledger.error?.screen === screenId
