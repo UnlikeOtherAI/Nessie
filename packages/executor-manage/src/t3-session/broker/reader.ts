@@ -23,9 +23,8 @@ export async function readT3RelayFrame(deps: T3BrokerDeps, identity: ExecutorT3R
     requireT3(executor.status === 'online' && executor.activeConnectionEpoch === row.connectionEpoch
       && executor.lastSeenAt && executor.lastSeenAt.getTime() > Date.now() - T3_LANE_LIMITS.leaseMs
       && row.expiresAt > new Date() && ['queued', 'offered', 'responding'].includes(row.state), 'T3_LANE_CLOSED')
-    const expiresAt = new Date(Math.min(Date.now() + T3_LANE_LIMITS.leaseMs,
-      row.createdAt.getTime() + 24 * 60 * 60_000))
-    await tx.executorT3Relay.update({ where: t3RelayKey(row), data: { expiresAt } })
+    // Finite retained reads never renew their original admission/catalog lease.
+    // Polling is demand, not authority to prolong an expired descriptor.
     if (!row.responseCiphertext) return null
     const response = decryptExecutorCommandJson(deps.encryptionKeyRing, row.responseCiphertext)
     const reply = response.reply === null ? null : decodeExecutorT3LaneReply(response.reply)

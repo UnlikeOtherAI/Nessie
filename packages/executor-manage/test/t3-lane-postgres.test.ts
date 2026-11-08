@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { once } from 'node:events'
 import test from 'node:test'
 import { createUoaHumanAdmission } from '@nessie/runtime'
-import { T3_SOURCE_COMMIT } from '@nessie/schemas/t3-session'
+import { T3_SOURCE_COMMIT, decodeExecutorT3LaneOperation, encodeExecutorT3LaneOperation } from '@nessie/schemas/t3-session'
 import { t3BrokerFixture } from './t3-broker.fixture.js'
 import { createT3BrokerAuthorization } from '../src/t3-session/broker/authority.js'
 import { exchangeExecutorT3Operations } from '../src/t3-session/broker/exchange.js'
@@ -11,10 +11,45 @@ import { sweepT3Broker } from '../src/t3-session/broker/sweep.js'
 import { resolveT3BrokerRouting } from '../src/t3-session/broker/routing.js'
 import { createT3RuntimeLease } from '../src/t3-session/broker/runtime-lease.js'
 import { authorizeExecutorDaemonControlCallInTransaction } from '../src/executor-daemon.js'
+import { prepareT3CatalogOffer } from '../src/t3-session/broker/catalog-offer.js'
+import { encryptExecutorCommandJson } from '../src/executor-command-codec.js'
+import { t3RelayDigest } from '../src/t3-session/broker/crypto.js'
+import type { T3OperationAdmission } from '../src/t3-session/authorization/operation-admission.js'
 import { completeT3CatalogPublicationInTransaction, writeT3CatalogPageInTransaction }
   from '../src/t3-session/source-index/publication-store.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
+
+databaseTest('persisted catalog offer cannot issue or replay a lease from a caller-authored admission', async t => {
+  const f = await t3BrokerFixture(t)
+  const deps = { encryptionKeyRing: 'synthetic-encryption-key' }
+  const request = decodeExecutorT3LaneOperation({ transportVersion: 1, protocolVersion: 2,
+    sourceRevision: T3_SOURCE_COMMIT, executorId: f.executorId, environmentId: f.environmentId,
+    connectionEpoch: '1', runtimeGeneration: 'held:fixture', correlationId: randomUUID(), relayOrdinal: 0,
+    kind: 'request', method: 'orchestration.getThreadTitles', input: { threadIds: [f.threadId] } })
+  const encoded = encodeExecutorT3LaneOperation(request)
+  const digest = t3RelayDigest(deps.encryptionKeyRing, encoded)
+  const admission = { request, purpose: 'read',
+    deadline: new Date(Date.now() + 30_000).toISOString() } as T3OperationAdmission
+  for (const saved of [false, true]) {
+    const row = await f.prisma.executorT3Relay.create({ data: { executorId: f.executorId,
+      environmentId: f.environmentId, correlationId: request.correlationId, connectionEpoch: 1n,
+      readerId: randomUUID(), runtimeGeneration: request.runtimeGeneration, state: saved ? 'offered' : 'queued',
+      authorityReference: { fixture: 'not-an-authority' }, requestDigest: digest.digest,
+      fingerprintKeyVersion: digest.version, requestCiphertext: encryptExecutorCommandJson(deps.encryptionKeyRing,
+        { request: encoded, ...(saved ? { catalogLeases: [{ token: 'made-up' }] } : {}) }),
+      createdAt: f.now, expiresAt: new Date(f.now.getTime() + 30_000) } })
+    const key = { executorId_environmentId_correlationId: { executorId: row.executorId,
+      environmentId: row.environmentId, correlationId: row.correlationId } }
+    await assert.rejects(f.prisma.$transaction(tx => prepareT3CatalogOffer(tx, deps, row, admission, request)),
+      { code: 'T3_ENVIRONMENT_AUTHORITY_CHANGED' })
+    const after = await f.prisma.executorT3Relay.findUniqueOrThrow({ where: key })
+    assert.equal(after.requestCiphertext, row.requestCiphertext)
+    assert.deepEqual(after.expiresAt, row.expiresAt)
+    assert.equal(after.state, row.state)
+    await f.prisma.executorT3Relay.delete({ where: key })
+  }
+})
 
 databaseTest('caller-owned control transaction retains the actual machine signature and epoch fences', async t => {
   const f = await t3BrokerFixture(t)
