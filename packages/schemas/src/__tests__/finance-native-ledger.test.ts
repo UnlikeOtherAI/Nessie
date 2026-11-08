@@ -81,6 +81,9 @@ test('balance and reusable-source DTOs do not count a refund as a second invoice
     activeAllocated: money('120'), recordedRefunds: money('10'), available: money('20') }
   assert.ok(FinanceNativeSourceCapacitySchema.safeParse(capacity).success)
   assert.equal(FinanceNativeSourceCapacitySchema.safeParse({ ...capacity, available: money('30') }).success, false)
+  for (const field of ['original', 'activeAllocated', 'recordedRefunds', 'available'])
+    for (const amount of ['NaN', '1e2', '1,20', '1.001', '-1', 'invalid'])
+      assert.equal(FinanceNativeSourceCapacitySchema.safeParse({ ...capacity, [field]: money(amount) }).success, false)
 })
 
 test('committed receipts retain only stable attribution and pages pin ordered commit sequence', () => {

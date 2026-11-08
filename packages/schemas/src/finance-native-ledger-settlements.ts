@@ -79,6 +79,7 @@ export const FinanceNativeSourceCapacitySchema = z.object({ source: FinanceNativ
   available: FinanceNativeNonnegativeMoneySchema,
 }).strict().superRefine((value, ctx) => {
   const amounts = [value.original, value.activeAllocated, value.recordedRefunds, value.available]
+  if (amounts.some(money => !FinanceNativeNonnegativeMoneySchema.safeParse(money).success)) return
   const units = (amount: string) => {
     const [whole = '', fraction = ''] = amount.split('.')
     return BigInt(whole + fraction.padEnd(3, '0'))
