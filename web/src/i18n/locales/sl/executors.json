@@ -65,7 +65,7 @@
     },
     "pairing": {
       "heading": "Seznanitev dokaže stroj, osebo pa potrdi",
-      "twoSided": "Povezava je dvostranski dokaz. Nessie Computer od Nessieja zahteva osemmestno kodo za seznanitev, ki velja deset minut in deluje enkrat; Nessie hrani samo tisto, kar potrebuje, da najde ta poskus.",
+      "twoSided": "Povezava je dvostranski dokaz. Nessie Computer od Nessieja zahteva osemmestno kodo za seznanitev, ki velja pet minut in deluje enkrat; Nessie hrani samo tisto, kar potrebuje, da najde ta poskus.",
       "machine": "Na stroju Nessie Computer ustvari par ključev Ed25519, ga shrani v shrambo, zaščiteno z operacijskim sistemom in dostopno samo lastniku, in točno podpisano zahtevo zapiše na disk <em>preden</em> opravi kakršen koli omrežni klic — tako se lahko izgubljen odgovor ponovi z istim pripravljenim ključem in se ne poveže dvakrat tiho. Nessie shrani javni ključ in njegov prstni odtis. Zasebnega ključa nikoli ne shrani.",
       "confirm": "Prijavljena oseba nato vnese kodo v Nessie ali sledi povezavi aplikacije. Nessie ji prikaže ime in sistem računalnika ter zahteva <strong>Connect</strong>; pred tem pritiskom nič ne prevzame. Povezave ni mogoče nikoli dokončati iz klepetalnega besedila ali zapisa terminala: zahteva namerno človeško dejanje v spletnem ali namiznem vmesniku.",
       "lostKey": "Stroj, ki izgubi svoj ključ, ne more ponovno prevzeti svojega zapisa. Povezava se prekine in znova vzpostavi kot nov računalnik. Zamenjava ključa pa je ena transakcija, podpisana s starim in novim ključem."

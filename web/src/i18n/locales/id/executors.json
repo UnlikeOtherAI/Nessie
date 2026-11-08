@@ -65,7 +65,7 @@
     },
     "pairing": {
       "heading": "Menghubungkan membuktikan sebuah mesin, dan seseorang mengonfirmasinya",
-      "twoSided": "Menghubungkan adalah bukti dua sisi. Nessie Computer meminta kode pemasangan delapan digit dari Nessie; kode itu berlaku sepuluh menit dan hanya bisa dipakai sekali. Nessie hanya menyimpan yang diperlukan untuk menemukan percobaan itu.",
+      "twoSided": "Menghubungkan adalah bukti dua sisi. Nessie Computer meminta kode pemasangan delapan digit dari Nessie; kode itu berlaku lima menit dan hanya bisa dipakai sekali. Nessie hanya menyimpan yang diperlukan untuk menemukan percobaan itu.",
       "machine": "Di mesin, Nessie Computer membuat pasangan kunci Ed25519, menyimpannya di penyimpanan yang dilindungi OS dan hanya bisa diakses pemilik, lalu menulis permintaan bertanda tangan yang persis ke disk <em>sebelum</em> melakukan panggilan jaringan apa pun. Dengan begitu, respons yang hilang bisa dicoba ulang dengan kunci yang sudah disiapkan, bukan diam-diam terhubung dua kali. Nessie menyimpan kunci publik dan sidik jarinya. Nessie tidak pernah menyimpan kunci privat.",
       "confirm": "Orang yang sudah masuk kemudian memasukkan kode di Nessie, atau mengikuti tautan aplikasi. Nessie menampilkan nama dan sistem komputer kepadanya dan meminta <strong>Connect</strong>; tidak ada yang diklaim sebelum tombol itu ditekan. Pemasangan tidak pernah bisa diselesaikan dari teks obrolan atau transkrip terminal: harus ada tindakan manusia yang disengaja di antarmuka web atau desktop.",
       "lostKey": "Mesin yang kehilangan kuncinya tidak bisa mengklaim kembali rekamannya. Ia diputus dan dihubungkan lagi sebagai komputer baru. Rotasi kunci, sebaliknya, adalah satu transaksi yang ditandatangani oleh kunci lama dan kunci baru."

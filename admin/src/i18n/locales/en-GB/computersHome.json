@@ -213,7 +213,7 @@
       "next": "Continue"
     },
     "refusal": {
-      "invalid": "That code did not work. Codes last ten minutes and work once: choose Get a new code on the computer.",
+      "invalid": "That code did not work. Codes last five minutes and work once: choose Get a new code on the computer.",
       "tooMany": "Too many tries in a row. Wait a minute, then try again.",
       "noTeam": "Choose a team in Nessie first, then add the computer to it.",
       "unavailable": "Nessie could not check the code just now. Try again."

@@ -65,7 +65,7 @@
     },
     "pairing": {
       "heading": "Připojení ověří počítač a člověk to potvrdí",
-      "twoSided": "Připojení je dvoustranný důkaz. Nessie Computer žádá Nessie o osmimístný párovací kód, který platí deset minut a funguje jednou; Nessie si uchovává jen to, co potřebuje k dohledání tohoto pokusu.",
+      "twoSided": "Připojení je dvoustranný důkaz. Nessie Computer žádá Nessie o osmimístný párovací kód, který platí pět minut a funguje jednou; Nessie si uchovává jen to, co potřebuje k dohledání tohoto pokusu.",
       "machine": "Na počítači Nessie Computer vygeneruje pár klíčů Ed25519, uloží jej do úložiště chráněného operačním systémem a přístupného jen vlastníkovi, a přesný podepsaný požadavek zapíše na disk <em>dřív</em>, než provede jakékoli síťové volání. Ztracenou odpověď lze tak zopakovat se stejným připraveným klíčem a počítač se tiše nepřipojí dvakrát. Pak odešle identifikátor registrace, výzvu, svůj veřejný klíč a podpis důkazu. Nessie uloží veřejný klíč a jeho otisk. Soukromý klíč nikdy neuloží.",
       "confirm": "Přihlášená osoba pak zadá kód v Nessie, nebo otevře odkaz z aplikace. Nessie jí ukáže název a systém počítače a zeptá se na <strong>Připojit</strong>; nic se nepřevezme před tímto stisknutím. Připojení nelze nikdy dokončit z textu chatu ani z přepisu terminálu: vyžaduje záměrný lidský krok ve webovém nebo desktopovém rozhraní.",
       "lostKey": "Počítač, který ztratí svůj klíč, nemůže obnovit svůj záznam. Odpojí se a připojí znovu jako nový počítač. Rotace klíče je naproti tomu jediná transakce podepsaná starým i novým klíčem."

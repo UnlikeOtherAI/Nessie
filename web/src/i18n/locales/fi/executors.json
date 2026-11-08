@@ -65,7 +65,7 @@
     },
     "pairing": {
       "heading": "Yhdistäminen todistaa koneen, ja ihminen vahvistaa sen",
-      "twoSided": "Yhdistäminen on kaksipuolinen todistus. Nessie Computer pyytää Nessieltä kahdeksannumeroista parituskoodia, joka on voimassa kymmenen minuuttia ja toimii kerran; Nessie säilyttää vain sen, mitä tarvitaan kyseisen yrityksen löytämiseen.",
+      "twoSided": "Yhdistäminen on kaksipuolinen todistus. Nessie Computer pyytää Nessieltä kahdeksannumeroista parituskoodia, joka on voimassa viisi minuuttia ja toimii kerran; Nessie säilyttää vain sen, mitä tarvitaan kyseisen yrityksen löytämiseen.",
       "machine": "Koneella Nessie Computer luo Ed25519-avainparin, tallentaa sen käyttöjärjestelmän suojaamaan, vain omistajalle luettavaan tallennustilaan ja kirjoittaa tarkan allekirjoitetun pyynnön levylle <em>ennen</em> kuin tekee minkäänlaisen verkkokutsun — jotta kadonnut vastaus voidaan yrittää uudelleen samalla valmistellulla avaimella eikä yhdistää hiljaa kahdesti. Nessie tallentaa julkisen avaimen ja sen sormenjäljen. Yksityistä avainta se ei tallenna koskaan.",
       "confirm": "Kirjautunut ihminen syöttää sitten koodin Nessieen tai seuraa sovelluksen omaa linkkiä. Nessie näyttää hänelle tietokoneen nimen ja järjestelmän ja kysyy <strong>Connect</strong>; mitään ei väitetä ennen tätä painallusta. Yhdistämistä ei voi koskaan viimeistellä keskustelutekstistä tai päätteen tulosteesta: se vaatii tarkoituksellisen ihmistoiminnon web- tai työpöytäkäyttöliittymässä.",
       "lostKey": "Kone, joka menettää avaimensa, ei voi palauttaa tietuettaan. Se irrotetaan ja yhdistetään uudelleen uutena tietokoneena. Avaimen vaihto sen sijaan on yksi transaktio, jonka allekirjoittavat sekä vanha että uusi avain."

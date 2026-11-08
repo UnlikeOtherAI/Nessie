@@ -65,7 +65,7 @@
     },
     "pairing": {
       "heading": "A csatlakozás a gépet igazolja, egy személy pedig megerősíti",
-      "twoSided": "A csatlakozás kétoldalú igazolás. A Nessie Computer egy nyolcjegyű párosítókódot kér a Nessie-től; ez tíz percig érvényes, és egyszer használható. A Nessie csak azt tartja meg, ami a kísérlet megtalálásához kell.",
+      "twoSided": "A csatlakozás kétoldalú igazolás. A Nessie Computer egy nyolcjegyű párosítókódot kér a Nessie-től; ez öt percig érvényes, és egyszer használható. A Nessie csak azt tartja meg, ami a kísérlet megtalálásához kell.",
       "machine": "A gépen a Nessie Computer Ed25519 kulcspárt generál, azt csak a tulajdonos számára hozzáférhető, operációs rendszer által védett tárolóban őrzi, és a pontosan aláírt kérést lemezre írja, <em>mielőtt</em> bármilyen hálózati hívást indítana. Így egy elveszett válasz az előkészített kulccsal újrapróbálható, nem csatlakozik csendben kétszer. A Nessie a nyilvános kulcsot és annak ujjlenyomatát tárolja. A privát kulcsot soha nem tárolja.",
       "confirm": "A bejelentkezett személy ezután beírja a kódot a Nessie-be, vagy követi az alkalmazás saját linkjét. A Nessie megmutatja neki a számítógép nevét és rendszerét, és megkérdezi a <strong>Connect</strong> gombot; a gomb megnyomása előtt semmi nem igényelhető. A csatlakozás soha nem fejezhető be csevegőszövegből vagy terminálnaplóból: szándékos emberi műveletet igényel a webes vagy asztali felületen.",
       "lostKey": "Az a gép, amely elveszíti a kulcsát, nem tudja visszaszerezni a rekordját. Lecsatlakoztatják, majd újként csatlakoztatják újra. A kulcscsere ezzel szemben egyetlen tranzakció, amelyet a régi és az új kulccsal is alá kell írni."

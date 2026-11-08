@@ -65,7 +65,7 @@
     },
     "pairing": {
       "heading": "Ligar prova a máquina, e uma pessoa confirma-a",
-      "twoSided": "A ligação é uma prova de dois lados. O Nessie Computer pede ao Nessie um código de emparelhamento de oito dígitos, que dura dez minutos e funciona uma só vez; o Nessie guarda apenas o necessário para encontrar essa tentativa.",
+      "twoSided": "A ligação é uma prova de dois lados. O Nessie Computer pede ao Nessie um código de emparelhamento de oito dígitos, que dura cinco minutos e funciona uma só vez; o Nessie guarda apenas o necessário para encontrar essa tentativa.",
       "machine": "Na máquina, o Nessie Computer gera um par de chaves Ed25519, guarda-o num armazenamento protegido pelo sistema operativo e acessível apenas ao proprietário, e escreve em disco o pedido assinado exato <em>antes</em> de fazer qualquer chamada de rede — para que uma resposta perdida possa ser repetida com a mesma chave preparada, em vez de se ligar outra vez em silêncio. O Nessie guarda a chave pública e a respetiva impressão digital. Nunca guarda a chave privada.",
       "confirm": "Uma pessoa autenticada introduz então o código no Nessie, ou segue a ligação própria da aplicação. O Nessie mostra-lhe o nome e o sistema do computador e pede <strong>Connect</strong>; nada é reclamado antes desse clique. A ligação nunca pode ser concluída a partir de texto de conversa ou de uma transcrição de terminal: exige uma ação humana deliberada na interface web ou no desktop.",
       "lostKey": "Um computador que perde a chave não consegue recuperar o seu registo. É desligado e volta a ligar-se como um computador novo. A rotação de chaves, pelo contrário, é uma transação única assinada pela chave antiga e pela nova."

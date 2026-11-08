@@ -14,6 +14,10 @@ import {
 } from './executor-code-proof.js'
 import type { ExecutorLeaseRef } from './executor-conversation-lease.js'
 
+
+/** A pairing code lasts five minutes (contract §3.3), one use, never kept in history. */
+export const EXECUTOR_PAIRING_CODE_TTL_MS = 5 * 60_000
+
 export type PairingAudit = (tx: Prisma.TransactionClient, event: {
   action: 'executor.pairing.claimed' | 'executor.pairing.confirmed' | 'executor.pairing.rejected'
     | 'executor.pairing.replaced' | 'executor.pairing.expired' | 'executor.pairing.signed_off'
@@ -78,7 +82,7 @@ export const startExecutorCodePairing = async (
         organizationId: previous.organizationId, userId: previous.pairingOwnerUserId,
       })
     } else if (parsed.replacementSignature) pairingUnavailable()
-    const expiresAt = new Date(now.getTime() + 600_000)
+    const expiresAt = new Date(now.getTime() + EXECUTOR_PAIRING_CODE_TTL_MS)
     await tx.executorPairingCode.create({ data: {
       id: parsed.requestId, codeVerifier: pairingCodeVerifier(secret, code), codeNonce, requestDigest,
       machinePublicKey: parsed.machinePublicKey, fingerprint, machineName: parsed.machineName,

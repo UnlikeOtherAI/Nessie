@@ -94,7 +94,7 @@ meant — or you never entered the code — choose **Remove** there: the compute
 signs off and Nessie shows it as Disconnected (see below). Cancelling an open
 attempt on the machine after its code was entered does the same.
 
-The code lasts ten minutes and works once. Leading zeroes are part of the code.
+The code lasts five minutes and works once. Leading zeroes are part of the code.
 If it expires, start again on the machine. Anyone who learns a live code can
 attach the machine to their own team, so show it only to the person pairing;
 [the protocol](executor-protocol/code-pairing.md) records

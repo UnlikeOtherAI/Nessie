@@ -88,7 +88,7 @@ at any time, as below.
 4. Check that the executor is online, review its capabilities in Nessie and
    grant the intended agents access.
 
-Codes expire after ten minutes and work once. Repeat `login` or **Add team**
+Codes expire after five minutes and work once. Repeat `login` or **Add team**
 to pair another team. Each connection has its own machine key, folders,
 command rules and startup service.
 

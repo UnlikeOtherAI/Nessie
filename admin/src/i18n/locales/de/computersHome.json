@@ -213,7 +213,7 @@
       "next": "Weiter"
     },
     "refusal": {
-      "invalid": "Dieser Code hat nicht funktioniert. Codes gelten zehn Minuten und nur einmal: Wählen Sie auf dem Computer Neuen Code holen.",
+      "invalid": "Dieser Code hat nicht funktioniert. Codes gelten fünf Minuten und nur einmal: Wählen Sie auf dem Computer Neuen Code holen.",
       "tooMany": "Zu viele Versuche hintereinander. Warten Sie eine Minute und versuchen Sie es dann erneut.",
       "noTeam": "Wählen Sie zuerst in Nessie ein Team und fügen Sie den Computer dann diesem hinzu.",
       "unavailable": "Nessie konnte den Code gerade nicht prüfen. Versuchen Sie es erneut."

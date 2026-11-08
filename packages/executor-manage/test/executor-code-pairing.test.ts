@@ -77,6 +77,9 @@ dbTest('a code binds one machine, and the one claim on it activates that machine
     }, audit), /proof is invalid/)
     const started = await startExecutorCodePairing(prisma, secret, first.input, audit)
     assert.deepEqual(await startExecutorCodePairing(prisma, secret, first.input, audit), started)
+    // Five minutes from the machine's request (contract §3.3), the window every screen names.
+    const lifetimeMs = new Date(started.expiresAt).getTime() - new Date(first.input.timestamp).getTime()
+    assert.ok(lifetimeMs > 4 * 60_000 && lifetimeMs <= 5 * 60_000 + 5_000, `a code lasts five minutes, not ${lifetimeMs} ms`)
     assert.equal(await prisma.executor.count({ where: { organizationId } }), 0)
     const pollPayload = { pairingId: started.pairingId, timestamp: new Date().toISOString() }
     const poll = { ...pollPayload, signature: signature(first.key, 'nessie.executor.pairing.poll.v1', pollPayload) }

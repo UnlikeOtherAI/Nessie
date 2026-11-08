@@ -65,7 +65,7 @@
     },
     "pairing": {
       "heading": "Ühendamine tõestab masina ja inimene kinnitab selle",
-      "twoSided": "Ühendamine on kaheosaline tõend. Nessie Computer küsib Nessiest kaheksanumbrilist sidumiskoodi, mis kehtib kümme minutit ja töötab ühe korra; Nessie hoiab alles ainult selle katse leidmiseks vajaliku.",
+      "twoSided": "Ühendamine on kaheosaline tõend. Nessie Computer küsib Nessiest kaheksanumbrilist sidumiskoodi, mis kehtib viis minutit ja töötab ühe korra; Nessie hoiab alles ainult selle katse leidmiseks vajaliku.",
       "machine": "Masinas loob Nessie Computer Ed25519 võtmepaari, salvestab selle ainult omanikule ligipääsetavasse ja operatsioonisüsteemi kaitstud hoidlasse ning kirjutab täpse allkirjastatud päringu kettale <em>enne</em> mis tahes võrgukõnet — nii et kadunud vastust saab uuesti proovida sama ettevalmistatud võtmega, selle asemel et vaikselt kaks korda ühendada. Nessie salvestab avaliku võtme ja selle sõrmejälje. Privaatset võtit ta ei salvesta kunagi.",
       "confirm": "Sisselogitud inimene sisestab seejärel koodi Nessiesse või järgib rakenduse enda linki. Nessie näitab talle arvuti nime ja süsteemi ning küsib <strong>Connect</strong>; enne seda vajutust ei väideta midagi. Ühendamist ei saa kunagi lõpetada vestlustekstist ega terminali väljavõttest: see nõuab kavatsuslikku inimtegevust veebi- või töölaualiideses.",
       "lostKey": "Masin, mis kaotab oma võtme, ei saa oma kirjet tagasi. See ühendatakse lahti ja ühendatakse uuesti uue arvutina. Võtme vahetus seevastu on üks tehing, mille allkirjastavad nii vana kui ka uus võti."

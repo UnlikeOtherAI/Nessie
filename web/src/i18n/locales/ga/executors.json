@@ -65,7 +65,7 @@
     },
     "pairing": {
       "heading": "Cruthaíonn nascadh meaisín, agus deimhníonn duine é",
-      "twoSided": "Is cruthúnas dhá thaobh é nascadh. Iarrann Nessie Computer ar Nessie cód péireála ochtódach, a mhaireann deich nóiméad agus a oibríonn uair amháin; coinníonn Nessie an méid amháin is gá chun an iarracht sin a aimsiú.",
+      "twoSided": "Is cruthúnas dhá thaobh é nascadh. Iarrann Nessie Computer ar Nessie cód péireála ochtódach, a mhaireann cúig nóiméad agus a oibríonn uair amháin; coinníonn Nessie an méid amháin is gá chun an iarracht sin a aimsiú.",
       "machine": "Ar an meaisín, gineann Nessie Computer péire eochracha Ed25519, stóráiltear í i stóras atá faoi úinéireacht amháin agus cosanta ag an gcóras oibriúcháin, agus scríobhann sé an t-iarratas sínithe beacht ar an diosca <em>sula ndéanann sé aon ghlao líonra</em> — ionas gur féidir freagra caillte a athrialach leis an eochair ullmhaithe chéanna in ionad nascadh faoi cheilt faoi dhó. Stórálann Nessie an eochair phoiblí agus a méarloirg. Ní stórálann sé an eochair phríobháideach riamh.",
       "confirm": "Ansin cuireann duine logáilte isteach an cód in Nessie, nó leanann sé nasc na haipe féin. Taispeánann Nessie ainm agus córas an ríomhaire dó, agus iarrann sé <strong>Connect</strong>; ní éilítear aon rud roimh an bpreas sin. Ní féidir nascadh a chríochnú riamh ó théacs comhrá ná ó thrascríbhinn teirminéil: teastaíonn gníomh daonna d’aon ghnó sa chomhéadan gréasáin nó deisce.",
       "lostKey": "Ní féidir le meaisín a chaill a eochair a thaifead a aisghabháil. Dícheanglaítear é agus nasctar arís mar ríomhaire nua é. Is idirbheart amháin é athrú eochrach, ar a sínítear an tsean-eochair agus an eochair nua araon."

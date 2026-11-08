@@ -213,7 +213,7 @@
       "next": "Continua"
     },
     "refusal": {
-      "invalid": "Quel codice non ha funzionato. Un codice dura dieci minuti e vale una volta sola: scegli Ottieni un nuovo codice sul computer.",
+      "invalid": "Quel codice non ha funzionato. Un codice dura cinque minuti e vale una volta sola: scegli Ottieni un nuovo codice sul computer.",
       "tooMany": "Troppi tentativi di fila. Aspetta un minuto, poi riprova.",
       "noTeam": "Scegli prima un team in Nessie, poi aggiungici il computer.",
       "unavailable": "Nessie non è riuscito a verificare il codice in questo momento. Riprova."

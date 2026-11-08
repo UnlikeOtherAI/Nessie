@@ -216,7 +216,7 @@
       "next": "Pokračovat"
     },
     "refusal": {
-      "invalid": "Tento kód nefungoval. Kód platí deset minut a jen jednou: na počítači zvolte Získat nový kód.",
+      "invalid": "Tento kód nefungoval. Kód platí pět minut a jen jednou: na počítači zvolte Získat nový kód.",
       "tooMany": "Příliš mnoho pokusů za sebou. Počkejte minutu a zkuste to znovu.",
       "noTeam": "Nejprve si v Nessie vyberte tým, pak do něj počítač přidejte.",
       "unavailable": "Nessie teď nemohlo kód ověřit. Zkuste to znovu."

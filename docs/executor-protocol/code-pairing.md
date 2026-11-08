@@ -9,7 +9,7 @@ The person-facing guide is [executor pairing](../executor-pairing.md).
    before asking for a code. The private key and selected workspace stay local.
 2. A signed start request registers the machine before any organisation is
    chosen. The server returns **eight digits**, including any leading zero,
-   with a ten-minute lifetime. The code locates this attempt; it cannot
+   with a five-minute lifetime. The code locates this attempt; it cannot
    authenticate a daemon or replace the registered public key.
 3. In **Admin › Computers › Add a computer**, a signed-in person enters the
    code, or arrives with it: the app's **Open Nessie to finish** opens
@@ -54,15 +54,15 @@ told) and audit `executor.pairing.rejected`. From the person's side both mean
 "this computer said no to that team".
 
 **Security trade-off.** With no confirmation on the machine, anyone who learns
-a live code within its ten minutes can attach that machine to their own team:
+a live code within its five minutes can attach that machine to their own team:
 the code is the only thing that ties the person to the machine. What bounds
-it: a code lives ten minutes and works once; one key has at most one live
+it: a code lives five minutes and works once; one key has at most one live
 code; preview and claim are limited per account and per source address, and
 the limiter fails closed; the claimant must be a current member with authority
 over the scope they choose; and the machine says which organisation and team
 took it, selects that team, and offers **Remove**, which signs off and revokes
 the executor at once. What it does not bound: a code read over someone's
-shoulder or copied from a shared screen during those ten minutes. Show the code
+shoulder or copied from a shared screen during those five minutes. Show the code
 only to the person pairing.
 
 **Retention.** A code row lives until its expiry plus 24 hours, so a client
