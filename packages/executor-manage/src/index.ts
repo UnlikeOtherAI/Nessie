@@ -307,6 +307,8 @@ export type { T3BrokerAuthorization } from './t3-session/broker/authority.js'
 export { createT3BrokerAuthorization } from './t3-session/broker/authority.js'
 export { checkT3EffectAuthority } from './t3-session/broker/effect-authority.js'
 export { createT3BrokerBinding, createT3GatewayBinding, type T3BrokerLease } from './t3-session/broker/binding.js'
+export { createT3CodingSessionToolGateway,
+  type T3CodingSessionToolGatewayServices } from './t3-session/broker/tool-gateway.js'
 export { recordT3CatalogPublication } from './t3-session/source-index/publication-intake.js'
 export { readT3CatalogPageInTransaction } from './t3-session/source-index/publication-read.js'
 export { inspectRetainedT3ReadAdmission, type RetainedT3ReadAdmission,
@@ -320,12 +322,17 @@ export { reportRetainedIssuerPossession, startRetainedIssuerVerification,
   approveRetainedIssuerEnrollment } from './t3-session/ownership/import-issuer-approval.js'
 export { issueRetainedImportVerification, withdrawRetainedImportLocally } from './t3-session/ownership/import-verification.js'
 export { createRetainedImportReadLease, checkRetainedImportReadLease } from './t3-session/ownership/import-leases.js'
-export { consumeT3CatalogPublication, admitRetainedT3SessionMapping,
+export { consumeT3OperationCatalogLeases,
+  consumeT3OperationCatalogLeaseReplay } from './t3-session/ownership/import-operation-leases.js'
+export { consumeT3CatalogPublication, consumeT3CatalogCaptureTransition, admitRetainedT3SessionMapping,
   type T3CatalogPublicationAdmission } from './t3-session/ownership/import-publication.js'
 export { consumeRetainedT3ReadGrant, type RetainedT3ReadGrantInput } from './t3-session/ownership/import-read-grant.js'
 export { resolveRetainedT3ReadGrants } from './t3-session/ownership/import-resolution.js'
 export { retainedImportSessionAccessWhere } from './t3-session/ownership/import-session-access.js'
 export { selectEntitledRetainedImportThreads } from './t3-session/ownership/import-authority.js'
+export { executeRetainedImportTool } from './retained-import-tools.js'
+export { consumeCodingSessionActorGrant, readCodingSessionActorGrantStatus,
+  type CodingSessionActorGrantInput } from './coding-session-actor-grants.js'
 
 export {
   expireSessionActionSecrets, requestExecutorSessionAction, readExecutorSessionAction,

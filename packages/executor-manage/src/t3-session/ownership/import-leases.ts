@@ -1,12 +1,13 @@
-import { randomBytes, randomUUID } from 'node:crypto'
-import type { PrismaClient } from '@prisma/client'
-import { captureHumanAuthorityReference, type HumanAuthorityAdmission } from '@nessie/runtime'
-import { RetainedImportLeaseInputSchema, RetainedImportLeaseSchema, RetainedImportLeaseCheckSchema,
+import { Prisma, type PrismaClient } from '@prisma/client'
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
+import { RetainedImportLeaseInputSchema, RetainedImportLeaseCheckSchema,
   type AuthorizedActionContext, type RetainedImportLeaseInput, type RetainedImportLeaseCheck } from '@nessie/schemas'
 import { authorizeExecutorDaemonControlCall } from '../../executor-daemon.js'
-import { lockExecutorConnection } from '../../executor-daemon-proof.js'
 import { grantSelection, importDigest, importRefused, importSelectionContains, prepareImportHuman,
-  requireActiveImportGrant, selectEntitledRetainedImportThreads, retainedImportSelectionKey } from './import-authority.js'
+  requireActiveImportGrant, requireCurrentImportCapture, selectEntitledRetainedImportThreads,
+  retainedImportSelectionKey } from './import-authority.js'
+import { issueRetainedImportLease } from './import-lease-issuer.js'
+import { requireImportOperationBinding } from './import-operation-binding.js'
 import { requireRetainedIssuer } from './import-issuer-authority.js'
 import { consumeRetainedImportLiveProof } from './import-verification.js'
 
@@ -17,39 +18,7 @@ export async function createRetainedImportReadLease(db: PrismaClient, actor: Aut
   raw: RetainedImportLeaseInput) {
   const input = RetainedImportLeaseInputSchema.parse(raw)
   const enteredAt = Date.now()
-  return db.$transaction(async tx => {
-    const prior = await tx.executorT3ImportGrant.findUnique({ where: { id: input.grantId } })
-    if (!prior) importRefused()
-    await lockExecutorConnection(tx, prior.executorId)
-    const { grant, human, executor } = await requireActiveImportGrant(tx, actor, input.grantId)
-    if (grant.captureGeneration !== input.captureGeneration || executor.status !== 'online'
-      || (input.purpose === 'read' && input.threadIds.length === 0)) importRefused()
-    const originalSelection = grantSelection(grant)
-    if (input.purpose === 'capture' && originalSelection.kind !== 'whole_source') importRefused()
-    if (originalSelection.kind === 'threads'
-      && input.projectIds.some(id => !originalSelection.projectIds.includes(id))) importRefused()
-    await selectEntitledRetainedImportThreads(tx, actor, grant.id, input.threadIds)
-    const now = new Date()
-    const expiresAt = new Date(Math.min(enteredAt + 60_000, human.recheckBy.getTime(), grant.expiresAt.getTime()))
-    if (expiresAt.getTime() <= now.getTime()) importRefused()
-    const leaseId = randomUUID()
-    const token = randomBytes(32).toString('base64url')
-    await tx.executorT3ImportReadLease.create({ data: { id: leaseId, grantId: grant.id,
-      tokenDigest: importDigest(token), purpose: input.purpose, threadIds: input.threadIds,
-        projectIds: input.projectIds,
-      humanAuthority: captureHumanAuthorityReference(actor), connectionEpoch: executor.activeConnectionEpoch,
-      expiresAt, createdAt: now } })
-    const selection = originalSelection
-    return RetainedImportLeaseSchema.parse({ leaseId, token, grantId: grant.id, generation: grant.generation,
-      executorId: grant.executorId, environmentId: grant.environmentId, physicalRootKey: grant.physicalRootKey,
-      admittedRootKey: grant.admittedRootKey, databaseIdentity: grant.databaseIdentity,
-      environmentIdentity: grant.environmentIdentity, captureGeneration: grant.captureGeneration,
-      sourceOwnerGeneration: grant.sourceOwnerGeneration,
-      localApprovalId: grant.localApprovalId,
-      selection, selectionKey: retainedImportSelectionKey(grant, selection),
-      purpose: input.purpose, expiresAt: expiresAt.toISOString(), basis: 'prospective_import',
-      legacyCopyProvenance: grant.acceptedBaseline })
-  })
+  return db.$transaction(tx => issueRetainedImportLease(tx, actor, input, enteredAt + 60_000))
 }
 
 /** A fresh backend check at every host boundary; expiry never slides. Same
@@ -69,6 +38,9 @@ export async function checkRetainedImportReadLease(db: PrismaClient, admission: 
   })
   const actor = await prepareImportHuman(admission, original)
   return authorizeExecutorDaemonControlCall(db, control, async tx => {
+    // Hold revocation/generation cascades until this signed check commits. The
+    // enclosing daemon verifier already holds the executor lock; no family lock.
+    await tx.$queryRaw(Prisma.sql`SELECT id FROM executor_t3_import_grants WHERE id = ${input.grantId}::uuid FOR SHARE`)
     const { grant } = await requireActiveImportGrant(tx, actor, input.grantId)
     const lease = await tx.executorT3ImportReadLease.findFirst({ where: { id: input.leaseId,
       grantId: grant.id, tokenDigest: importDigest(input.token), revokedAt: null, expiresAt: { gt: new Date() } } })
@@ -80,9 +52,13 @@ export async function checkRetainedImportReadLease(db: PrismaClient, admission: 
           admittedRootKey: grant.admittedRootKey,
         databaseIdentity: grant.databaseIdentity, environmentIdentity: grant.environmentIdentity,
         captureGeneration: grant.captureGeneration })) importRefused()
+    await requireImportOperationBinding(tx, grant, lease, input.operationBinding)
+    if (lease.purpose === 'catalog' || lease.purpose === 'read') await requireCurrentImportCapture(tx, grant)
     const selection = grantSelection(grant)
     if (input.selectionKey !== retainedImportSelectionKey(grant, selection)) importRefused()
     if (input.threadId) {
+      if (input.operationBinding?.scope.kind === 'thread'
+        && input.threadId !== input.operationBinding.scope.threadId) importRefused()
       if (!importSelectionContains(grantSelection(grant), input.threadId)
         || lease.purpose === 'read' && !lease.threadIds.includes(input.threadId)) importRefused()
       await selectEntitledRetainedImportThreads(tx, actor, grant.id, [input.threadId])
@@ -91,8 +67,11 @@ export async function checkRetainedImportReadLease(db: PrismaClient, admission: 
     const checkedAt = await consumeRetainedImportLiveProof(tx, grant, issuer, input.liveProof, 'recheck', lease.id)
     await tx.executorT3ImportReadLease.updateMany({ where: { id: lease.id,
       OR: [{ localCheckedAt: null }, { localCheckedAt: { lt: checkedAt } }] }, data: { localCheckedAt: checkedAt } })
+    await requireImportOperationBinding(tx, grant, lease, input.operationBinding)
+    if (lease.expiresAt.getTime() <= Date.now()) importRefused()
     return { basis: 'prospective_import' as const, expiresAt: lease.expiresAt.toISOString(), selection,
       selectionKey: input.selectionKey, generation: grant.generation,
+      ...(input.operationBinding ? { operationBinding: input.operationBinding } : {}),
       legacyCopyProvenance: 'not_attested_by_original_source' as const }
   })
 }

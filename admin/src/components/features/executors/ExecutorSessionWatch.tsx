@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 
 import { Notice } from '../../primitives/Notice'
 import { Pill } from '../../primitives/Pill'
@@ -16,6 +16,8 @@ import { ExecutorSessionSharing } from './ExecutorSessionSharing'
 import { ExecutorConversation } from './ExecutorConversation'
 import { ExecutorTerminalScreen } from './ExecutorTerminalScreen'
 import { useSessionSiteAgent } from '../../../hooks/useSessionSiteAgent'
+import { useSessionDetail } from '../../../facades/executors/t3-session/use-detail'
+import { T3SessionDetail } from './session/T3SessionDetail'
 
 /**
  * One piece of coding work, watched. This is the whole screen, and both
@@ -38,7 +40,7 @@ type ExecutorSessionWatchProps = {
   onClosed?: () => void
 }
 
-export const ExecutorSessionWatch = ({
+const NativeExecutorSessionWatch = ({
   backLabel, executorId, onBack, onClosed, sessionId,
 }: ExecutorSessionWatchProps) => {
   const { t } = useTranslation('executors')
@@ -166,4 +168,25 @@ export const ExecutorSessionWatch = ({
       ) : null}
     </div>
   )
+}
+
+/** Both entry points resolve source from canonical server admission before mounting any source reader. */
+export const ExecutorSessionWatch = (props: ExecutorSessionWatchProps) => {
+  const [query] = useSearchParams()
+  const detail = useSessionDetail(props.executorId, props.sessionId, query.get('source'))
+  const { t } = useTranslation('executors')
+  const { t: common } = useTranslation('common')
+  if (detail.result?.state === 'native') return <NativeExecutorSessionWatch key={detail.key} {...props} />
+  return <div className="flex h-full min-h-0 flex-col">
+    <ScreenHeader backLabel={props.backLabel} onBack={props.onBack} title={t('session.title')} />
+    <div className="grid min-h-0 flex-1 content-start gap-3 overflow-y-auto px-[var(--page-gutter)] py-4">
+      {detail.result ? <T3SessionDetail key={detail.key} detail={detail} /> : detail.failed ? <>
+        <Notice role="alert" tone="danger">{t('session.error')}</Notice>
+        <button className="admin-button admin-button-secondary min-h-11 justify-self-start"
+          onClick={detail.retry} type="button">
+          {common('retry')}
+        </button>
+      </> : <p role="status">{t('session.loading')}</p>}
+    </div>
+  </div>
 }

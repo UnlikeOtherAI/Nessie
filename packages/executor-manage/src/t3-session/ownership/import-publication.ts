@@ -3,7 +3,7 @@ import { Prisma } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { lockExecutorConnection } from '../../executor-daemon-proof.js'
 import { importDigest, importRefused, importUnavailable, grantSelection, requireActiveImportGrant,
-  retainedImportSelectionKey,
+  retainedImportSelectionKey, requireCurrentImportCapture,
   selectEntitledRetainedImportThreads } from './import-authority.js'
 
 export interface T3CatalogPublicationAdmission {
@@ -23,8 +23,25 @@ export interface T3CatalogPublicationAdmission {
  */
 export async function consumeT3CatalogPublication(tx: Prisma.TransactionClient,
   input: T3CatalogPublicationAdmission, actor: AuthorizedActionContext) {
+  return consumePublication(tx, input, actor, false)
+}
+
+/** T07 may use this only at page zero/entry zero (or empty completion), while
+ * holding its exact source-root lock. It authorizes a new whole-source capture,
+ * never certifies readiness. Caller performs its generation CAS, then uses the
+ * strict publication consumer before mapping/page writes and final commit.
+ */
+export async function consumeT3CatalogCaptureTransition(tx: Prisma.TransactionClient,
+  input: T3CatalogPublicationAdmission, actor: AuthorizedActionContext) {
+  return consumePublication(tx, input, actor, true)
+}
+
+async function consumePublication(tx: Prisma.TransactionClient,
+  input: T3CatalogPublicationAdmission, actor: AuthorizedActionContext, transition: boolean) {
   await lockExecutorConnection(tx, input.executorId)
-  const locked = await tx.$queryRaw<{ id: string }[]>(Prisma.sql`
+  const locked = await tx.$queryRaw<{ id: string }[]>(transition ? Prisma.sql`
+    SELECT id FROM executor_t3_import_grants WHERE id = ${input.grantId}::uuid FOR UPDATE
+  ` : Prisma.sql`
     SELECT id FROM executor_t3_import_grants WHERE id = ${input.grantId}::uuid FOR SHARE
   `)
   if (locked.length !== 1 || input.purpose !== 'catalog-publish') importRefused()
@@ -38,6 +55,9 @@ export async function consumeT3CatalogPublication(tx: Prisma.TransactionClient,
     connectionEpoch: executor.activeConnectionEpoch, localCheckedAt: { gt: new Date(Date.now() - 60_000) } } })
   if (!lease || executor.status !== 'online') importUnavailable()
   const selection = grantSelection(grant)
+  if (transition) {
+    if (selection.kind !== 'whole_source') importRefused()
+  } else await requireCurrentImportCapture(tx, grant)
   return Object.freeze({ grantId: grant.id, generation: grant.generation, subject: grant.subject,
     organizationId: grant.organizationId, teamId: grant.teamId, userId: grant.userId,
     selectionKey: input.selectionKey, basis: 'prospective-import-grant' as const,
@@ -55,7 +75,7 @@ export async function consumeT3CatalogPublication(tx: Prisma.TransactionClient,
 export async function admitRetainedT3SessionMapping(tx: Prisma.TransactionClient,
   input: Omit<T3CatalogPublicationAdmission, 'threadIds'> & {
     threadId: string; title: string; sourceStorageKey: string; sourceSchemaVersion: number;
-    sourceMigrationRef: string; sourceState: 'active' | 'archived' | 'deleted'; projectRef: string | null;
+    sourceMigrationRef: string | null; sourceState: 'active' | 'archived' | 'deleted'; projectRef: string | null;
   }, actor: AuthorizedActionContext) {
   const admission = await consumeT3CatalogPublication(tx, { ...input, threadIds: [input.threadId] }, actor)
   const identity = { executorId: input.executorId, environmentId: input.environmentId, threadId: input.threadId }

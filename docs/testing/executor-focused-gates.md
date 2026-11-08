@@ -1,5 +1,13 @@
 # Executor focused gates
 
+- T03C byte transport adds `test/agent-byte-transport.test.ts` to the existing
+  public `test:executor-private-assignments` Turbo gate. It covers fragmented
+  UTF8, duplicate/mixed/incomplete frames, observed reply IDs, cancellation,
+  generic SDK stdin refusal, bounded queues and uncertain acknowledgement.
+  Fixtures are authored and unrun in the source-only window. See
+  [the byte contract](../../executor/docs/protected-provider-bytes.md) and
+  [the authority prerequisite](../reviews/2026-11-08-t03c-native-association-prerequisite.md).
+
 - T03C finite authority uses `test:executor-private-assignments` on executor-manage
   and public executor through Turbo, concurrency one, with a dedicated migrated
   `DATABASE_URL`. The registered `executor-session-boundary-postgres.test.ts`

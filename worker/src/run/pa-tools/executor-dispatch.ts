@@ -10,6 +10,8 @@ import {
   runExecutorWorkspacePromotionPrepareTool,
 } from './executors.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
+import { RETAINED_IMPORT_TOOL_OPERATIONS } from '@nessie/schemas'
+import { runRetainedImportTool } from './retained-import.js'
 
 type ExecutorToolThunk = () => Promise<ToolExecutionResult>
 
@@ -19,6 +21,9 @@ export const executorManagementTool = (
   args: Record<string, unknown>,
   context: BuiltinToolRuntimeContext,
 ): ExecutorToolThunk | null => {
+  if (RETAINED_IMPORT_TOOL_OPERATIONS.some(operation => operation.name === toolName)) {
+    return () => runRetainedImportTool(context, toolName, args)
+  }
   switch (toolName) {
     case 'executor_list':
       return () => runExecutorListTool(context)

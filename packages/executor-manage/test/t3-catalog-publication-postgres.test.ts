@@ -77,6 +77,38 @@ databaseTest('missing pages, unseen identities, stale watermarks and selection-o
   { code: 'T3_CATALOG_SOURCE_NOT_CAPTURED' })
 })
 
+databaseTest('failed first-page write rolls back capture advance and retained catalog invalidation', async t => {
+  const f = await t3BrokerFixture(t)
+  await f.prisma.executorT3SessionSource.updateMany({ where: { executorId: f.executorId },
+    data: { legacyHydratedGeneration: 'generation:1' } })
+  const header = publication(f, 1, 1)
+  const page = parseT3CatalogPage({ pageOrdinal: 0, firstEntry: 0, entries: [entry(f.threadId)] })
+  await f.prisma.$transaction(async tx => {
+    await writeT3CatalogPageInTransaction(tx, header, page)
+    await completeT3CatalogPublicationInTransaction(tx, header)
+  })
+  // This fixture exercises storage atomicity only. It does not manufacture the
+  // real native publish consent required by recordT3CatalogPublication.
+  await assert.rejects(f.prisma.$transaction(async tx => {
+    await advanceT3Capture(tx, { ...f.source,
+      previousGeneration: 'generation:1', captureGeneration: 'generation:2' })
+    await writeT3CatalogPageInTransaction(tx, { ...header, captureGeneration: 'generation:2' }, page)
+  }), { code: 'T3_CATALOG_SOURCE_NOT_CAPTURED' })
+  const read = await f.prisma.$transaction(tx => readT3CatalogPageInTransaction(tx,
+    { ...f.source, selectionKey: header.selectionKey, limit: 500 }))
+  assert.equal(read.state, 'current')
+  assert.equal(read.captureGeneration, 'generation:1')
+  assert.equal(read.entries[0]?.threadId, f.threadId)
+  const root = await f.prisma.executorT3SourceRoot.findUniqueOrThrow({ where: {
+    executorId_physicalRootKey: { executorId: f.executorId, physicalRootKey: f.source.physicalRootKey },
+  } })
+  assert.equal(root.catalogCompleteGeneration, 'generation:1')
+  assert.equal(root.legacyHydratedGeneration, 'generation:1')
+  await assert.rejects(f.prisma.$transaction(tx => advanceT3Capture(tx, { ...f.source,
+    previousGeneration: 'generation:2', captureGeneration: 'generation:3' })),
+  { code: 'T3_CAPTURE_GENERATION_CONFLICT' })
+})
+
 databaseTest('more than 5000 ordered identities survive bounded pages, nested groups and tied metadata', async t => {
   const f = await t3BrokerFixture(t)
   const ids = [f.threadId, ...Array.from({ length: 5100 }, (_, index) => `opaque:${String(5100 - index).padStart(5, '0')}`)]

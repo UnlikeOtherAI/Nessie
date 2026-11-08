@@ -189,7 +189,7 @@
       "terminal": "Terminal"
     },
     "source": "Quelle der Sitzungen",
-    "t3Unavailable": "Der T3-Verlauf ist nicht verfügbar. Die ursprüngliche Quelle und der Eigentümer wurden noch nicht bestätigt.",
+    "t3Unavailable": "Der T3-Verlauf ist nicht verfügbar. Es wurde noch kein autorisierter Quellkatalog veröffentlicht.",
     "reported": "Es werden nur gemeldete Sitzungen angezeigt. Ältere Unterhaltungen wurden möglicherweise noch nicht gemeldet.",
     "emptyReported": "Für diese Quelle wurden noch keine Sitzungen gemeldet.",
     "list": "{{source}}-Sitzungen",
@@ -260,6 +260,19 @@
     "recipientSubject": "Empfängerreferenz",
     "teamId": "Teamreferenz",
     "sourceRoot": "Quellstammreferenz",
-    "importUnavailable": "Der Import ist erst verfügbar, wenn die aktuelle Berechtigung dieser Quelle verifiziert werden kann."
+    "importUnavailable": "Der Import ist erst verfügbar, wenn die aktuelle Berechtigung dieser Quelle verifiziert werden kann.",
+    "noComputers": "In diesem Team sind keine Computer verfügbar.",
+    "chooseComputer": "{{computer}} auswählen",
+    "currentRecipient": "Sie, angemeldet mit UnlikeOtherAI",
+    "currentTeam": "Ihr ausgewähltes Team",
+    "noPermissions": "Es wurden noch keine Quellberechtigungen angefordert.",
+    "imports": "Importberechtigungen",
+    "codeExpired": "Dieser Code ist abgelaufen. Fordern Sie einen neuen an.",
+    "admittedRoot": "Referenz des zugelassenen Stammverzeichnisses",
+    "databaseIdentity": "Datenbankidentität",
+    "environmentIdentity": "Umgebungsidentität",
+    "originalThreads": "Ursprüngliche Gesprächs-IDs",
+    "originalProjects": "Ursprüngliche Projekt-IDs",
+    "invalidReview": "Dieser Link verweist auf mehrere Prüfungen. Öffnen Sie eine Berechtigung aus der Liste."
   }
 }
