@@ -70,6 +70,18 @@ export async function requireActiveImportGrant(db: ImportClient, actor: Authoriz
   return { grant, human, executor }
 }
 
+/** Read/credential consumption requires the currently admitted capture, not
+ * merely an unexpired grant for a newly requested or formerly ready generation.
+ * Publication has a distinct capture-admission transition owned by T07.
+ */
+export async function requireCurrentImportCapture(db: ImportClient, grant: ExecutorT3ImportGrant) {
+  const root = await db.executorT3SourceRoot.findFirst({ where: { executorId: grant.executorId,
+    environmentId: grant.environmentId, physicalRootKey: grant.physicalRootKey,
+    captureGeneration: grant.captureGeneration, availability: 'available',
+    environment: { is: { sourceConflict: false } } }, select: { physicalRootKey: true } })
+  if (!root) importRefused()
+}
+
 /** Root registration is product routing; the native held source is independently rechecked on the executor. */
 export async function requireImportRoot(db: ImportClient, target: {
   executorId: string; environmentId: string; physicalRootKey: string; admittedRootKey: string;
