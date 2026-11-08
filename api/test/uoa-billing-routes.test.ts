@@ -119,7 +119,7 @@ test('local roles never preempt UOA billing authority', async () => {
   try {
     const response = await app.inject({
       method: 'GET',
-      url: '/api/billing/statement?locale=en-GB',
+      url: '/api/billing/overview?locale=en-GB',
     })
     // The empty test deployment is unconfigured. Crucially, this is not a
     // local-role 403; UOA is the only billing-manager authority.

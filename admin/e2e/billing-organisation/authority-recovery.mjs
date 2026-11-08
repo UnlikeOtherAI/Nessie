@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { resolve } from 'node:path'
+import { writeFile } from 'node:fs/promises'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
 import { enforceHostedBillingPolicy } from '../billing-cycles/hosted-policy.mjs'
@@ -51,6 +52,7 @@ export const verifyAuthorityRecovery = async ({ browser, device, width, output, 
         return respondBillingShell(route, shell)
       })
       const page = await context.newPage()
+      if (scenario === 'authority-refresh') await page.clock.install()
       const errors = []
       page.on('pageerror', (error) => errors.push(error.message))
       await page.goto(`${ADMIN_URL}/admin/billing`, { waitUntil: 'domcontentloaded' })
@@ -58,11 +60,16 @@ export const verifyAuthorityRecovery = async ({ browser, device, width, output, 
       if (scenario === 'authority-refresh') {
         await refusal().waitFor()
         assert.deepEqual(reads, [], 'a successful member capability never admits finance reads')
-        await page.clock.install()
         const before = capabilityReads
         manager = true
         await page.clock.fastForward(61_000)
-        await page.getByTestId('remaining-credits').waitFor()
+        try { await page.getByTestId('remaining-credits').waitFor() }
+        catch (error) {
+          await writeFile(resolve(output, `${device}-authority-refresh-failed.json`), JSON.stringify({
+            capabilityReads, reads, body: await page.locator('body').innerText(),
+          }, null, 2))
+          throw error
+        }
         assert.ok(capabilityReads > before, 'a successful member verdict refreshes without a focus event')
         manager = false
         await page.clock.fastForward(61_000)

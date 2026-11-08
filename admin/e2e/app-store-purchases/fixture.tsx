@@ -79,6 +79,8 @@ overview.sections.subscription = { state: 'confirmed', message: 'Current organis
 } }
 const credit = billingCreditsV1ConformanceFixture
 if (!isManagerCredits(credit)) throw new Error('The purchase fixture requires manager funding options')
+overview.financial_scope.organisation_id = scope.organisationId
+overview.financial_scope.mode = credit.collection.stripe_mode === 'live' ? 'live' : 'sandbox'
 overview.sections.funding = { state: 'confirmed', message: 'Organisation funding options.', data: {
   capabilities: credit.capabilities, collection: credit.collection, funding_policy: credit.funding_policy,
   automatic_top_up: credit.automatic_top_up, conversion: credit.conversion,
