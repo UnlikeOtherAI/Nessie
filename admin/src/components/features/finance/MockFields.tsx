@@ -26,7 +26,11 @@ export const MockFields = ({ node, props, runtime }: {
       : props.help || props.hint ? mockText(props.help ?? props.hint) : undefined}>
     {node.component === 'select' ? <Select value={value}
       onChange={event => change(event.target.value)}>
-      {(props.options as unknown[]).map(option => <option key={mockText(option)}>{mockText(option)}</option>)}
+      {(props.options as unknown[]).map(option => {
+        const optionKey = (props.optionKeys as Record<string, string> | undefined)?.[mockText(option)]
+        return <option key={mockText(option)} value={mockText(option)}>
+          {optionKey ? t(optionKey) : mockText(option)}</option>
+      })}
     </Select> : node.component === 'textarea' ? <Textarea value={value}
       placeholder={mockText(props.placeholder)}
       rows={Number(props.rows ?? 4)} onChange={event => change(event.target.value)} />

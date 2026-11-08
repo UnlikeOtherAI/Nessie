@@ -184,6 +184,7 @@
     "evidenceDifference": "Los cambios del recibo no modifican el dinero. Revise una corrección con fecha si también debe cambiar el importe del movimiento.",
     "createTransaction": "Crear transacción",
     "chooseTransaction": "Elegir una transacción existente",
-    "manageEvidence": "Gestionar justificantes del movimiento"
+    "manageEvidence": "Gestionar justificantes del movimiento",
+    "refundType": "Reembolso de gasto"
   }
 }

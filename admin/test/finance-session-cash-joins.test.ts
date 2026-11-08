@@ -200,6 +200,8 @@ test('C10-007: calendar/tag payment aliases share allocation readback, correctio
 
 test('C06-006/C16-002: reviewed later correction retains original/statement/evidence and commits derived difference once', () => {
   let session = act(initial(), 'reconcile_match', 'button_2652').session
+  session = act(session, 'reconcile_ready', 'button_869').session
+  assert.equal(session.records.ledger.statements['statement-november']?.status, 'complete')
   const original = structuredClone(financeMovement(session, 'office'))
   const statement = structuredClone(session.records.ledger.statements['statement-november'])
   const sources = structuredClone(getReceipt(session, 'office')?.sources)
@@ -278,4 +280,29 @@ test('EUR correction remains on its original account and retained correction cas
   assert.deepEqual([movement.amount, movement.currency, movement.accountId], ['9.00', 'EUR', 'eur'])
   assert.equal(commitLedgerMovement(session, { ...movement, deleted: true }), session)
   assert.equal(commitLedgerMovement(session, { ...movement, amount: '11.00' }), session)
+})
+
+test('credit-note handoff creates a positive expense refund and keeps its source identity', () => {
+  let session = readyUnlinked(), receipt = getReceipt(session, 'office')!
+  session = putReceipt(session, { ...receipt, values: { ...receipt.values, type: 'Credit note', total: '12.00' } })
+  session = act(session, 'receipt_ready_unlinked', 'button_353').session
+  assert.equal(session.fields['transaction_new:select_617'], 'Refund')
+  session = act(session, 'transaction_new', 'button_634').session
+  const movement = financeMovement(session, session.records.ledger.selectedMovementId)!
+  assert.deepEqual([movement.amount, movement.kind, movement.category], ['12.00', 'refund', 'Office supplies'])
+  assert.equal(getReceipt(session, receipt.id)?.movementId, movement.id)
+  assert.deepEqual(getReceipt(session, receipt.id)?.sources, receipt.sources)
+})
+
+test('cash retirement unlinks only its receipt edges and committed movement arrays are snapshots', () => {
+  let session = initial()
+  const original = financeMovement(session, 'office')!
+  session = commitLedgerMovement(session, { ...original, deleted: true })
+  assert.equal(getReceipt(session, 'office')?.movementId, undefined)
+  assert.equal(getReceipt(session, 'harbour')?.movementId, 'harbour')
+  assert.deepEqual(getReceipt(session, 'office')?.sources, initial().records.receipts.byId.office?.sources)
+  const splits = [{ amount: '50.00', category: 'Travel' }]
+  session = additionalLedgerMovement(session, { ...original, id: 'snapshot', amount: '-50.00', splits })
+  splits[0]!.amount = '999.00'
+  assert.equal(financeMovement(session, 'snapshot')?.splits?.[0]?.amount, '50.00')
 })

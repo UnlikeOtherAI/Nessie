@@ -184,6 +184,7 @@
     "evidenceDifference": "Receipt changes do not change cash. Review a dated correction if the cash amount also needs to change.",
     "createTransaction": "Create transaction",
     "chooseTransaction": "Choose existing transaction",
-    "manageEvidence": "Manage receipt evidence"
+    "manageEvidence": "Manage receipt evidence",
+    "refundType": "Expense refund"
   }
 }

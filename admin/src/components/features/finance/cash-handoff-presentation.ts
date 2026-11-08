@@ -5,6 +5,8 @@ import { financeRecordNodes, replaceFinanceRecords } from './finance-collections
 import { getReceipt, receiptMoney, receiptsForMovement, type ReceiptRecord } from './receipt-model'
 import { receiptCashCandidate } from './cash-handoff'
 import { receiptForScreen } from './receipt-editor'
+import { ledgerDetailRoute, ledgerMovementForScreen, ledgerMovementRoutes } from './ledger-identity'
+import { receiptHome } from './receipt-record'
 import type { MockNode, MockScreen } from './mock-types'
 
 export const cashButton = (id: string, key: string, route: string): MockNode => ({
@@ -31,7 +33,16 @@ export const projectCashHandoff = (source: MockScreen, id: string, session: Fina
     screen = appendFinanceContent(screen, [cashButton('cash-receipt-create', 'createTransaction', 'transaction_new'),
       cashButton('cash-receipt-choose', 'chooseTransaction', 'receipt_match')])
   }
+  if (receipt.movementId && ['receipt_fx_ready', 'receipt_jpy_ready', 'receipt_kwd_ready', 'internet_ready',
+    'office_email_ready', 'damaged_ready', 'locked_ready', 'locked_manual_ready'].includes(id)) {
+    const cash = financeMovement(session, receipt.movementId)
+    if (cash) screen = appendFinanceContent(screen, [financeRecordRow('cash-receipt-movement',
+      `Linked transaction · ${cash.payee}`, `${cash.date} · ${cash.account}`, financeMoney(cash.amount, cash.currency),
+      ledgerDetailRoute(cash.id), cash.id)])
+  }
   if (id === 'transaction_new') {
+    if (evidence?.values.type === 'Credit note') screen = mapFinanceScreen(screen, node => node.id === 'select_617'
+      ? { ...node, props: { ...node.props, options: ['Refund'], optionKeys: { Refund: 'cashJoins.refundType' } } } : node)
     screen = mapFinanceScreen(screen, node => node.id === 'section_633' ? evidence && evidence.status !== 'Deleted'
       ? evidenceRow(evidence, node.id, 'new_transaction_evidence') : null : node)
     if (task?.mode === 'create') screen = appendFinanceContent(screen, [cashButton('cash-task-cancel',
@@ -76,12 +87,16 @@ export const projectCashHandoff = (source: MockScreen, id: string, session: Fina
       ...controls(screen).filter(node => selected || node.id !== 'button_539'),
     ])
   }
-  const selected = financeMovement(session, session.records.ledger.selectedMovementId)
+  const selected = ledgerMovementForScreen(session, id)
   const linked = selected && receiptsForMovement(session, selected.id)
-  if (id === 'transaction' && selected) {
-    screen = mapFinanceScreen(screen, node => ['section_610', 'section_3390'].includes(node.id) ? null : node)
+  if ((id === 'transaction' || Object.hasOwn(ledgerMovementRoutes, id) && id !== 'transaction_split') && selected) {
+    screen = mapFinanceScreen(screen, node => {
+      const route = node.interaction?.find(action => action.type === 'navigation')?.targetRoute ?? ''
+      return ['section_610', 'section_3390', 'ledger-harbour-evidence'].includes(node.id)
+        || node.component === 'section' && /^(receipt_|harbour_source)/.test(route) ? null : node
+    })
     screen = appendFinanceContent(screen, linked?.map(item => ({
-      ...evidenceRow(item, `receipt-target:${item.id}`, 'receipt_ready_linked'),
+      ...evidenceRow(item, `receipt-target:${item.id}`, receiptHome(item.id, session)),
     })) ?? [])
     screen = appendFinanceContent(screen, [cashButton('cash-manage-evidence', 'manageEvidence', 'transaction_evidence')])
   }
@@ -93,10 +108,14 @@ export const projectCashHandoff = (source: MockScreen, id: string, session: Fina
   }
   if (id === 'receipt_ready_linked') {
     const cash = receipt.movementId && financeMovement(session, receipt.movementId)
-    screen = mapFinanceScreen(screen, node => node.id === 'paragraph_1795' ? { ...node, props: { ...node.props,
-      text: `${receiptMoney(receipt.values.total, receipt.values.currency)} · `
-        + (cash ? `${cash.payee} · ${financeMoney(cash.amount, cash.currency)} · ${cash.date}` : '—'),
-    } } : node)
+    screen = mapFinanceScreen(screen, node => {
+      if (node.id === 'section_1794') return cash ? financeRecordRow(node.id, `Linked transaction · ${cash.payee}`,
+        `${cash.date} · ${cash.account} · ${cash.reference}`, financeMoney(cash.amount, cash.currency), 'transaction') : null
+      return node.id === 'paragraph_1795' ? { ...node, props: { ...node.props,
+        text: `${receiptMoney(receipt.values.total, receipt.values.currency)} · `
+          + (cash ? `${cash.payee} · ${financeMoney(cash.amount, cash.currency)} · ${cash.date}` : '—'),
+      } } : node
+    })
   }
   return screen
 }

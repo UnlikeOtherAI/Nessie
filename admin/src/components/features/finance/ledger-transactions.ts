@@ -59,7 +59,7 @@ export const reduceLedgerTransactions = (command: FinanceCommand, result: Financ
     if (!account) return ledgerFailure(session, screen, 'account')
     const amount = positive(field(session, screen, 'input_621', '120.00'), account.currency)
     if (amount === undefined) return ledgerFailure(session, screen, 'amount')
-    const income = field(session, screen, 'select_617', 'Expense') === 'Income'
+    const income = ['Income', 'Refund'].includes(field(session, screen, 'select_617', 'Expense'))
     session = updateLedger(session, { splitDraft: { id: ledgerDraftId(session, screen),
       payee: field(session, screen, 'input_618', 'OfficeLab'), date: field(session, screen, 'input_622', '2026-11-02'),
       accountId: account.id, account: account.name, currency: account.currency,
@@ -68,6 +68,9 @@ export const reduceLedgerTransactions = (command: FinanceCommand, result: Financ
   }
   if (screen === 'transaction_new' && nodeId === 'button_634') {
     const type = field(session, screen, 'select_617', 'Expense')
+    if (!['Expense', 'Income', 'Refund', 'Transfer', 'Balance adjustment'].includes(type)) {
+      return ledgerFailure(session, screen, 'review')
+    }
     const account = activeAccount(session, field(session, screen, 'select_619', ledgerAccountOption(session, 'main')))
     if (!account) return ledgerFailure(session, screen, 'account')
     const task = session.records.receipts.movementTask
@@ -108,9 +111,11 @@ export const reduceLedgerTransactions = (command: FinanceCommand, result: Financ
     if (amount === undefined) return ledgerFailure(session, screen, 'amount')
     if ((type === 'Income') !== (category === 'Client income')) return ledgerFailure(session, screen, 'review')
     const id = ledgerDraftId(session, screen)
-    movement = { id, payee, date, amount: ledgerAmount(type === 'Income' ? amount : -amount, account.currency),
+    movement = { id, payee, date,
+      amount: ledgerAmount(['Income', 'Refund'].includes(type) ? amount : -amount, account.currency),
       accountId: account.id, account: account.name, currency: account.currency, category,
-      kind: type === 'Income' ? 'income' : 'expense', reference: field(session, screen, 'input_625', 'OL-1082'),
+      kind: type === 'Income' ? 'income' : type === 'Refund' ? 'refund' : 'expense',
+      reference: field(session, screen, 'input_625', 'OL-1082'),
       note: field(session, screen, 'input_626'), tags: field(session, screen, 'input_627', 'November'),
       history: ['Recorded locally'] }
     if (ledger.splitDraft?.id === id && ledger.splitDraft.splits) {
