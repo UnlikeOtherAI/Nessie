@@ -88,7 +88,7 @@ try {
       assert.match(text, /337\.11/); assert.match(text, /2026-11-09/)
       assert.equal(await screen('card_payment_review').getByText('Resulting balance', { exact: true }).count(), 0)
     }
-    await page.getByRole('button', { name: 'Record linked transfer', exact: true }).click(); await wait('card_payment_recorded')
+    await page.getByRole('button', { name: 'Record card payment', exact: true }).click(); await wait('card_payment_recorded')
     await capture('card-payment-recorded', 'card_payment_recorded')
     if (!before) {
       const text = await screen('card_payment_recorded').innerText()
