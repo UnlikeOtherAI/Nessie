@@ -1,0 +1,106 @@
+{
+  "invoice": {
+    "inventory": "Invoices",
+    "detail": "Invoice",
+    "title": "Invoice {{number}}",
+    "gross": "Recorded gross",
+    "balance": "Recorded invoice balance",
+    "payments": "Allocated recorded receipts",
+    "credits": "Allocated credits",
+    "due": "Outstanding",
+    "balanceNote": "Only recorded native allocations reduce this balance. An unallocated credit does not pay an invoice."
+  },
+  "credit": {
+    "inventory": "Credit notes",
+    "detail": "Credit note",
+    "title": "Credit note {{number}}",
+    "gross": "Gross reduction",
+    "balance": "Recorded credit use",
+    "allocated": "Allocated to invoices",
+    "refunds": "Recorded refunds",
+    "available": "Available to allocate",
+    "balanceNote": "This is reusable credit, not cash received. A recorded refund uses credit without reducing invoice due again.",
+    "correction": "Correction",
+    "original": "Open original invoice",
+    "lineNote": "These are the accepted reductions. Original quantities are not new quantities being sold."
+  },
+  "filters": {
+    "all": "All permitted documents in the selected team",
+    "reviewed_association": "Chosen client · reviewed grouping",
+    "economic_debtor": "Chosen client · original economic debtor",
+    "clear": "Show all permitted documents"
+  },
+  "coverage": {
+    "recorded": "Native records only. External books and unrecorded activity are not assessed.",
+    "point": "Known through {{known}}; effective through {{effective}} (UTC).",
+    "page": "This bounded page is not a financial total or proof of complete external records."
+  },
+  "states": {
+    "pending": "Loading recorded information…",
+    "denied": "You cannot read this information. Ask for the relevant Finance access in this team.",
+    "notFound": "This record is not available in the selected team at this point in history.",
+    "invalidRoute": "This page reference or filter is no longer valid. Start the list again.",
+    "history": "The recorded history could not be reconciled. Retry or ask a Finance administrator to inspect it.",
+    "limit": "This history exceeds the supported reading limit. Choose an earlier cutoff or ask for help.",
+    "unavailable": "This information could not be read. Retry when the source is available."
+  },
+  "empty": {
+    "invoice": "No invoices are recorded in this view.",
+    "credit": "No credit notes are recorded in this view.",
+    "filtered": "No recorded documents match this exact client filter."
+  },
+  "retry": "Retry read",
+  "openDocument": "Open {{number}}",
+  "document": "Document and historical customer",
+  "documentDate": "Document date",
+  "dueDate": "Due date",
+  "missingDate": "Not recorded",
+  "missingName": "Name not recorded",
+  "missingDescription": "Description not recorded",
+  "onPage": "Rows on this page: {{count}}",
+  "page": "Page {{page}}",
+  "commercial": "Historical commercial evidence",
+  "historical": "These are the retained document details. Current CRM names and addresses may differ.",
+  "issuer": "Issuer",
+  "customer": "Original customer",
+  "registration": "Registration: {{value}}",
+  "taxIdentifier": "Tax identifier: {{value}}",
+  "documentPayer": "Payer named on the document",
+  "payerNote": "This does not prove that money was received from this payer.",
+  "associationChanged": "The reviewed client grouping differs from the original debtor. The original obligation has not moved.",
+  "lines": "Recorded lines",
+  "description": "Description",
+  "net": "Net",
+  "tax": "Tax",
+  "noTax": "No tax component recorded",
+  "totals": {
+    "netAmount": "Net total",
+    "taxAmount": "Tax total",
+    "grossAmount": "Gross total"
+  },
+  "artifacts": {
+    "title": "Frozen document",
+    "pdf": "Download PDF",
+    "html": "Open private printable copy",
+    "unavailable": "A frozen document is not available through this view.",
+    "pending": "Opening the retained document…",
+    "failed": "The document could not be opened. Your financial record is unchanged; you can try again.",
+    "note": "Opening or downloading an issuer copy does not establish customer availability or delivery."
+  },
+  "recovery": {
+    "title": "Recorded outcome",
+    "check": "Check original receipt",
+    "committed": "The original operation has a committed receipt in this history.",
+    "unknown": "No committed receipt is visible at this cutoff. The operation may still commit; retain the original attempt.",
+    "readOnly": "This checks the original operation only. It does not repeat a financial action or replace its receipt."
+  },
+  "help": {
+    "title": "Reading native documents",
+    "history": "Document names, addresses and accepted amounts are historical evidence. This view does not fetch current CRM profiles.",
+    "invoice": "Outstanding means recorded gross less active receipt and credit allocations. Reversed allocations are excluded at the chosen history cutoff.",
+    "credit": "A credit corrects an original invoice. Issuing a credit, allocating it and recording a refund are different steps.",
+    "association": "Reviewed grouping changes where a document is listed. It never transfers the original debt or reusable value to another client.",
+    "delivery": "Preparation, an issuer download and customer availability are different facts. These reads do not establish legal delivery or tax recognition.",
+    "recovery": "A missing or refused receipt read does not undo a committed operation. Keep the original key and use its supported recovery."
+  }
+}
