@@ -161,3 +161,12 @@ theme/state/viewport are still required for Dev home/sidebar and computer
 Sessions (including its new Dev-monitor doorway). None were captured in the
 source-only window. No UI, original T3, native provider, MCP or WebMCP journey
 is claimed as passed.
+
+The catalog MCP registration and shared WebMCP contract are described in
+[coding-session tools](../plans/2026-11-07-t3-coding-sessions/mcp-tools.md#fenced-t3-catalog-tools).
+Four named operations use the canonical catalog producer and original method
+grants. The tool envelope preserves source rows, Watch mappings and all fences;
+it refuses output above 131072 UTF-8 bytes without truncation. That is separate
+from the 8 MiB archive/family transport ceiling. Tool fixtures are authored and
+unrun; source/UI availability alone does not qualify tool delivery or full
+history accessibility above those finite limits.
