@@ -69,6 +69,33 @@ already accepted provider work.
 
 ## Required integration, still unavailable
 
+### Canonical checkpoints supplied by the coordinator
+
+These checkpoints have been inspected read-only. They are not ancestors of this
+WebMCP branch, and the executor pin remains unchanged. Full binding waits for the
+parent-integrated base; do not cherry-pick competing owner branches or reproduce
+their schemas locally.
+
+| Checkpoint | Canonical exports and entry point | Binding consequence |
+| --- | --- | --- |
+| Private `6de5604ee0b7c0f6d3a629b97c75f99da9625be2` | `listExecutorSessionCatalog(prisma, actor, query)`, `GET /api/executor-sessions/catalog`, `ExecutorSessionCatalogQuerySchema`, `ExecutorSessionCatalogSchema`, `nativeSessionCatalogKey`; browser `useDevTasks`, `mergeSessionCatalogPages`, `sessionCatalogPath` | Reuse these definitions and the rendered catalog owner's filter/order/paging. The inspected contract reports native sections as `reported` subsets and T3 as `unavailable` with `required_retained_read_producers`. Actual Codex/Claude source identity producers remain separately owned. |
+| Public `f05dac55dfc2c8edef47deb68b838ccee977516a` | `tool-catalog.ts`: `executorT3ToolOperations`, `executorT3ToolInputSchema`, `decodeExecutorT3ToolInput`; `tool-history.ts`: `executorT3HistoryTools`, exported through `@nessie/executor-protocol/t3-session` and the private schemas subpath | Reuse the exact named-method/command codecs and original identifiers. Keep the five HTTP history codecs separate from RPC codecs. This inventory is not a handler registry or proof of availability. |
+| Private `e4f6b3bba8346140abe25a3d38cb5efd532b90a3` | `@nessie/executor-manage/coding-session-tools`: `CodingSessionToolGateway`, `boundCodingSessionTools`, `callCodingSessionTool` | The inspected checkpoint defines the gateway interface but supplies no production implementation. Its common adapter exposes only genuinely bound finite operations; streams require their separate resource owner. A browser facade must reach that same admitted service, not instantiate a server authority callback in the browser. |
+
+The MCP owner owns migration `08000` and the existing consent flow for
+`coding_sessions_read` / `coding_sessions_execute`. WebMCP does not duplicate
+those scopes, migrate consent, or grant either scope through page registration.
+The detail owner has the `ExecutorSessionWatch` and `scopeKey` integration hunks.
+
+After the parent supplies the integrated base, reconcile each operation against
+its actual canonical handler and current page control. Add catalog discovery,
+filter and continuation tools using the canonical catalog contracts; retain
+source section order and original paging state. For T3 operations, reuse each
+named schema and require its concrete admitted backend binding. Keep HTTP
+history, sealed answers and resource streams unavailable until their respective
+handlers exist. Record UI/WebMCP/MCP execution evidence separately per operation;
+there is no collective "all session tools enabled" state.
+
 The current legacy view exposes a provider (`session.agent`), not an application
 source. Inspection therefore returns `source: null, sourceState: 'not_reported'`.
 Neither Codex nor Claude provider selection may be used to manufacture T3/native
@@ -77,9 +104,9 @@ source facade. No identity or transcript is merged by title, folder or provider.
 
 | Remaining capability | Required producer / contract |
 | --- | --- |
-| T3/Codex/Claude discovery, explicit source filter and order | T08/T18 integrated admitted catalog facade with exact source identities, T3 groups/order, archived/nested membership, source-bound cursors and completeness. No such facade exists at this base. |
+| T3/Codex/Claude discovery, explicit source filter and order | Integrate the canonical catalog checkpoint above, then its actual source identity producers and admitted T3 catalog. Preserve source-bound cursors, groups/order, archived/nested membership and honest completeness. The catalog checkpoint is not yet integrated into this branch. |
 | Complete retained/history pages and reconnect | T08/T09 admitted history transport using the original `@nessie/t3-session-source/contracts` request/results and reducers, not the current 200-message snapshot. |
-| Create, queue edit/reorder, lifecycle, lineage | T09/T12 admitted method-correlated operation facade and receipts from the existing protocol ledger. No generic callback binding is supplied here. |
+| Create, queue edit/reorder, lifecycle, lineage | Integrate the named operation/schema exports and the canonical gateway adapter above, then the actual T09/T12 admitted handlers and receipts. No generic callback binding is supplied here. |
 | Secret use/delivery | T13 canonical authorized session-save/use reference lane, original field ordinals and receipts. The existing legacy raw-secret action body is deliberately absent from tool schemas. No opaque-reference success is fabricated. |
 | Files, review and interactive resources | Integrated T14–T16 authorized resource operations and bounded handles, with producing/destination identity, revocation and expiry. Request diff/file descriptors do not implement these capabilities. |
 | Live subscriptions | T09 original finite/stream discrimination and admitted bounded resource handles with sequence resume, cancellation and generation fencing. No unbounded tool stream or second polling service is introduced. |
