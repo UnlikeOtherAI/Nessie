@@ -438,5 +438,11 @@
     "newSupplier": "Nuevo proveedor",
     "newTemplate": "Nueva plantilla",
     "newTransaction": "Nueva transacción"
+  },
+  "statementPresentation": {
+    "entry": "Movimiento",
+    "date": "Fecha",
+    "sourceRow": "Fila de origen excluida",
+    "reason": "Motivo"
   }
 }

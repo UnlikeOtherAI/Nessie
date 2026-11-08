@@ -438,5 +438,11 @@
     "newSupplier": "Nouveau fournisseur",
     "newTemplate": "Nouveau modèle",
     "newTransaction": "Nouvelle transaction"
+  },
+  "statementPresentation": {
+    "entry": "Écriture",
+    "date": "Date",
+    "sourceRow": "Ligne source exclue",
+    "reason": "Motif"
   }
 }

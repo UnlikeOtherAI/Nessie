@@ -6,6 +6,7 @@ import { selectedStatement, statementCandidates, statementSelectedIds, statement
   ledgerMatchIds, reconciliationAccountId } from './ledger-reconciliation'
 import { ledgerMovementRow } from './ledger-movement-presentation'
 import type { MockNode, MockScreen } from './mock-types'
+import { statementMatchingTable, statementRecordTableRow } from './ledger-statement-presentation'
 
 export const projectLedgerReconciliation = (source: MockScreen, id: string, session: FinanceSession): MockScreen => {
   if (!id.startsWith('reconcile') && !id.startsWith('statement')) return source
@@ -37,7 +38,7 @@ export const projectLedgerReconciliation = (source: MockScreen, id: string, sess
     screen = replaceFinanceRecords(screen, rows, true)
   }
   if (['statement', 'statement_october'].includes(id)) screen = replaceFinanceRecords(screen,
-    candidates.map(item => ledgerMovementRow(session, item)), true)
+    candidates.map(item => statementRecordTableRow(ledgerMovementRow(session, item))), true)
   if (id === 'reconcile_difference') screen = replaceFinanceRecords(screen, candidates.filter(item => !selected.includes(item.id))
     .map(item => ledgerMovementRow(session, item)), true)
   screen = mapFinanceScreen(screen, node => {
@@ -45,14 +46,15 @@ export const projectLedgerReconciliation = (source: MockScreen, id: string, sess
       props: { ...node.props, text: `Reopen statement to ${statement.date}?` } }
     if (['input_830', 'input_1855', 'input_1846'].includes(node.id)) return { ...node,
       props: { ...node.props, label: `Closing balance · ${account.currency}` } }
-    if (id === 'reconcile_match' && node.children?.some(child => child.component === 'checkbox')) {
+    if (id === 'reconcile_match' && node.component !== 'table' && node.children?.some(child => child.component === 'checkbox')) {
       const controls: MockNode[] = candidates.map(item => ({
         id: Object.keys(ledgerMatchIds).find(key => ledgerMatchIds[key] === item.id) ?? `ledger-match-${item.id}`,
         component: 'checkbox', props: { label: `${item.payee} · ${financeMoney(item.amount, item.currency)} · ${item.date}`,
           checked: selected.includes(item.id), disabled: statement.status === 'complete' },
       }))
       const first = node.children.find(child => child.component === 'checkbox')
-      return { ...node, children: node.children.flatMap(child => child === first ? controls
+      return { ...node, children: node.children.flatMap(child => child === first
+        ? [statementMatchingTable(candidates, controls, account.currency)]
         : child.component === 'checkbox' ? [] : [child]) }
     }
     if (['stat_2642', 'stat_864'].includes(node.id)) return { ...node, props: { ...node.props, value: close } }

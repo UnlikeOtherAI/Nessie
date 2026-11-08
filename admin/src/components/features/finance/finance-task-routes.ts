@@ -1,6 +1,8 @@
 /** Explicit presentation decisions for all 495 authored financial routes. No label/intent classification. */
 export type FinanceTaskRoute = {
   kind: 'dialog'; home: string; dismissId?: string; review: string
+  /** A picker can close without applying the workflow command attached to its authored Back target. */
+  dismissWithoutCommand?: boolean
 }
 export type FinanceRoutePresentation = FinanceTaskRoute | { kind: 'page'; review: string }
 
@@ -44,6 +46,20 @@ export const financeTaskRoutes: Readonly<Record<string, FinanceTaskRoute>> = {
   transaction_location: { kind: 'dialog', home: 'transaction', review: 'L09' },
   transaction_delete: { kind: 'dialog', home: 'transaction', dismissId: 'button_651', review: 'L09' },
   transfer_confirm: { kind: 'dialog', home: 'transfer_new', dismissId: 'button_691', review: 'L09' },
+  import_currency_error: { kind: 'dialog', home: 'import_debit_credit', review: 'L11' },
+  import_errors: { kind: 'dialog', home: 'import_preview', review: 'L11' },
+  import_eur: { kind: 'dialog', home: 'import_upload', review: 'L11' },
+  import_saved_mapping: { kind: 'dialog', home: 'import_mapping', dismissWithoutCommand: true, review: 'L11' },
+  import_sheet: { kind: 'dialog', home: 'import_upload', review: 'L11' },
+  import_template: { kind: 'dialog', home: 'import_mapping', dismissId: 'button_1225', review: 'L11' },
+  import_undo: { kind: 'dialog', home: 'import_result', dismissId: 'button_1295', review: 'L11' },
+  reconcile: { kind: 'dialog', home: 'account', review: 'L12' },
+  reconcile_card: { kind: 'dialog', home: 'account_card', review: 'L12' },
+  reconcile_eur: { kind: 'dialog', home: 'account_eur', review: 'L12' },
+  reconcile_ready: { kind: 'dialog', home: 'reconcile_match', review: 'L12' },
+  reconcile_card_ready: { kind: 'dialog', home: 'reconcile_card', review: 'L12' },
+  reconcile_eur_ready: { kind: 'dialog', home: 'reconcile_eur', review: 'L12' },
+  reconcile_reopen: { kind: 'dialog', home: 'statement', dismissId: 'button_904', review: 'L12' },
   invoice_filters: { kind: 'dialog', home: 'invoices', review: 'L13' },
   invoice_line_removed: { kind: 'dialog', home: 'invoice_lines', review: 'L13' },
   invoice_015_cancel: { kind: 'dialog', home: 'invoice_issued', dismissId: 'button_1865', review: 'L15' },
@@ -172,18 +188,17 @@ const pageRoutes: ReadonlyArray<{ review: string; ids: readonly string[] }> = [
     'travel_taxi', 'travel_train',
   ] },
   { review: 'L11', ids: [
-    'import_confirm', 'import_confirm_corrected', 'import_corrected', 'import_currency_error',
+    'import_confirm', 'import_confirm_corrected', 'import_corrected',
     'import_debit_credit', 'import_duplicate_done', 'import_duplicate_included', 'import_duplicates',
-    'import_errors', 'import_eur', 'import_eur_done', 'import_excluded_confirm',
+    'import_eur_done', 'import_excluded_confirm',
     'import_excluded_done', 'import_mapping', 'import_preview', 'import_result',
-    'import_result_corrected', 'import_row_excluded', 'import_saved_mapping', 'import_sheet',
-    'import_template', 'import_uncertain', 'import_undo', 'import_undo_result',
+    'import_result_corrected', 'import_row_excluded',
+    'import_uncertain', 'import_undo_result',
     'import_upload', 'imported_cleaner_locked',
   ] },
   { review: 'L12', ids: [
-    'reconcile', 'reconcile_card', 'reconcile_card_ready', 'reconcile_difference',
-    'reconcile_eur', 'reconcile_eur_ready', 'reconcile_match', 'reconcile_paused',
-    'reconcile_ready', 'reconcile_reopen', 'statement', 'statement_card',
+    'reconcile_difference', 'reconcile_match', 'reconcile_paused',
+    'statement', 'statement_card',
     'statement_eur', 'statement_october', 'statements',
   ] },
   { review: 'L13', ids: [

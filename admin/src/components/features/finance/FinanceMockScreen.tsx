@@ -264,6 +264,10 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
       ?? findFinanceTaskControl(content, task.dismissId) ?? back
     const close = () => {
       if (screenId === 'account_locale') languageEditor.current?.discard()
+      if (task.dismissWithoutCommand) {
+        open(`/finance/${task.home}`, undefined, undefined, true)
+        return
+      }
       act(dismiss?.interaction ?? [{ type: 'navigation', targetRoute: task.home }], dismiss?.id, true)
     }
     const compact = financeTaskContent(body, snapshot.state, dismiss?.id)

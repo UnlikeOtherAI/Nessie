@@ -438,5 +438,11 @@
     "newSupplier": "New supplier",
     "newTemplate": "New template",
     "newTransaction": "New transaction"
+  },
+  "statementPresentation": {
+    "entry": "Entry",
+    "date": "Date",
+    "sourceRow": "Excluded source row",
+    "reason": "Reason"
   }
 }

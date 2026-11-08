@@ -438,5 +438,11 @@
     "newSupplier": "Nový dodavatel",
     "newTemplate": "Nová šablona",
     "newTransaction": "Nová transakce"
+  },
+  "statementPresentation": {
+    "entry": "Položka",
+    "date": "Datum",
+    "sourceRow": "Vyloučený zdrojový řádek",
+    "reason": "Důvod"
   }
 }
