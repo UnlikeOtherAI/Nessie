@@ -55,6 +55,10 @@ try {
       await page.goto(`${ADMIN_URL}/e2e/finance-mock/index.html?${entry}${assistant ? '&assistant=1' : ''}`,
         { waitUntil: 'domcontentloaded' })
       if (expected) await wait(expected)
+      else {
+        await page.getByRole('navigation', { name: 'Finance', exact: true }).waitFor()
+        await page.evaluate(async () => (await import('/src/navigation/transition-state.ts')).whenStackSettled())
+      }
     }
     const capture = async name => {
       const active = page.locator('[data-finance-screen]:not([inert] *)').filter({ visible: true }).last()
