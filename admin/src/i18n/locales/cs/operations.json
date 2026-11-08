@@ -295,6 +295,7 @@
     }
   },
   "policy": {
+    "financeBooksScope": "Platí pro vybraný tým. Nastavení účetnictví vyžaduje Zobrazení, Správu a samostatný přístup k aplikacím.",
     "financeDraftScope": "Platí pro vybraný tým. Každá akce s konceptem vyžaduje oprávnění Zobrazit; Odebrat umožňuje mazání konceptů. Ve výchozím stavu nejsou udělena žádná oprávnění.",
     "title": "Pravidla zásad",
     "createTitle": "Vytvořit pravidlo",
@@ -331,7 +332,8 @@
       "session": "Relace",
       "task": "Úkol",
       "admin": "Správa",
-      "finance_draft": "Finanční koncepty"
+      "finance_draft": "Finanční koncepty",
+      "finance_books": "Účetnictví Finance"
     },
     "action": {
       "view": "Zobrazit",

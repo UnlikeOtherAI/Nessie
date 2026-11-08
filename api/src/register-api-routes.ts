@@ -1,3 +1,4 @@
+import { registerFinanceBooksRoutes } from './routes/finance-books.js'
 import { registerFinanceDraftRoutes } from './routes/finance-drafts.js'
 import { registerFinanceClientRoutes } from './routes/finance-clients.js'
 import { registerLocalUserDirectoryRoute } from './routes/user-directory.js'
@@ -278,6 +279,7 @@ export const registerApiRoutes = (
   registerCommsCrmRecordRoutes(app, deps)
   registerFinanceClientRoutes(app, deps)
   registerFinanceDraftRoutes(app, deps)
+  registerFinanceBooksRoutes(app, deps)
   registerCommsCustomerImportRoutes(app, deps)
   registerCommsImportSourceRoutes(app, deps, { apps: readImportSourceApps(process.env) })
   registerCommsContactRoutes(app, deps)

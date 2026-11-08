@@ -695,6 +695,7 @@ enum PolicyResourceType {
   knowledge_space
   knowledge_page
   finance_draft
+  finance_books
 }
 
 enum PolicyAction {
@@ -1689,6 +1690,8 @@ model UoaTeamSwitchIntent {
 
 model Organization {
   financeDrafts FinanceDraft[]
+  financeBooksBindings FinanceBooksBinding[]
+  financeBooksPreparations FinanceBooksPreparation[]
   financeClientBindings FinanceClientBinding[]
   commsCrmCreateAttempts CommsCrmCreateAttempt[]
   crmRecordWatches CommsCrmRecordWatch[]
@@ -2999,6 +3002,8 @@ model ProjectMember {
 
 model Team {
   financeDrafts FinanceDraft[]
+  financeBooksBindings FinanceBooksBinding[]
+  financeBooksPreparations FinanceBooksPreparation[]
   financeClientBindings FinanceClientBinding[]
   commsCrmCreateAttempts CommsCrmCreateAttempt[]
   crmRecordWatches CommsCrmRecordWatch[]
@@ -7147,6 +7152,7 @@ model McpServerInstance {
   transportConfig           Json                    @default("{}") @map("transport_config")
   discoveredTools           Json                    @default("[]") @map("discovered_tools")
   catalogueRevision         String?                 @map("catalogue_revision")
+  financeBooksVersion       String                  @default(uuid()) @map("finance_books_version") @db.Uuid
   /// This connection's tools are default-OFF and need an explicit per-agent
   /// grant (`worker` `isExposed`). Set when the App Store creates the
   /// connection, because installing an app and letting an agent use it are two
@@ -16596,4 +16602,54 @@ model FinanceDraftEvent {
   @@unique([draftId, revision])
   @@index([organizationId, teamId, sequence])
   @@map("finance_draft_events")
+}
+
+/// Immutable human declaration and source pins. No credential or UOA profile copies.
+model FinanceBooksBinding {
+  id                    String    @id @default(uuid()) @db.Uuid
+  organizationId        String    @map("organization_id") @db.Uuid
+  teamId                String    @map("team_id") @db.Uuid
+  provider              String    @default("xero")
+  nativeBooksId         String    @map("native_books_id") @db.Uuid
+  connectionId          String    @map("connection_id") @db.Uuid
+  connectionVersion     String    @map("connection_version") @db.Uuid
+  sourceIdentity        String    @map("source_identity")
+  credentialHash        String    @map("credential_hash")
+  preparationId         String    @unique @map("preparation_id") @db.Uuid
+  key                   String    @db.Uuid
+  actorId               String    @map("actor_id") @db.Uuid
+  actorSubject          String?   @map("actor_subject")
+  declarationVersion    Int       @default(1) @map("declaration_version")
+  acceptedAt            DateTime  @default(now()) @map("accepted_at")
+  retiredAt             DateTime? @map("retired_at")
+  retirementReason      String?   @map("retirement_reason")
+  retiredBy             String?   @map("retired_by") @db.Uuid
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  team Team @relation(fields: [teamId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  preparation FinanceBooksPreparation @relation(fields: [preparationId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  @@unique([organizationId, teamId, actorId, key])
+  @@index([connectionId, retiredAt], map: "finance_books_connection_history")
+  @@map("finance_books_bindings")
+}
+
+/// Short-lived observed source, bound to the original person and selected team. Never a grant.
+model FinanceBooksPreparation {
+  id                String   @id @default(uuid()) @db.Uuid
+  organizationId    String   @map("organization_id") @db.Uuid
+  teamId            String   @map("team_id") @db.Uuid
+  actorId           String   @map("actor_id") @db.Uuid
+  actorSubject      String?  @map("actor_subject")
+  connectionId      String   @map("connection_id") @db.Uuid
+  connectionVersion String   @map("connection_version") @db.Uuid
+  nativeBooksId     String   @map("native_books_id") @db.Uuid
+  sourceIdentity    String   @map("source_identity")
+  credentialHash    String   @map("credential_hash")
+  expectedGenerationId String? @map("expected_generation_id") @db.Uuid
+  createdAt         DateTime @default(now()) @map("created_at")
+  expiresAt         DateTime @map("expires_at")
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  team Team @relation(fields: [teamId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  binding FinanceBooksBinding?
+  @@index([organizationId, teamId, actorId], map: "finance_books_preparations_scope_idx")
+  @@map("finance_books_preparations")
 }

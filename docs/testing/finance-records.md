@@ -1,5 +1,13 @@
 # Authoritative receivables read boundary
 
+A later configuration-only tranche implements retained Xero books ownership
+metadata and its Apps setup flow; see [books ownership](finance-books.md). Its
+database and rendered verification remain pending. It does not supply invoice-read
+admission, contact mappings, canonical obligations or component observations,
+and does not enable this receivables boundary. The source findings below describe
+the original pinned base; configuration now has its own human routes and canonical
+connections call, while financial reads remain unavailable.
+
 W07a is **not complete**. At source base
 fe707fb5330d03f6545170323adc940454d15979, the existing connector can send a
 sales-invoice GET through its canonical transport, but the inspected source
