@@ -85,3 +85,10 @@ memory, preserves bookmark ETags and HTTP failures, refuses redirects and
 unlisted operations, and single-flights renewal through the main document with
 a 15-second deadline. Retiring it cancels transport and fences late responses.
 The desktop and Expo presentation adapters have not yet been connected to it.
+
+Verification on Maxis at 22b2776d: all 26 focused API tests passed through the
+Turbo test:kelpie gate with an isolated, fully migrated PostgreSQL 16/pgvector
+database, with no skips. Translation lint passed in all seven languages. On
+dictator, the Apple provider at a1d7a0fd typechecked against the independently
+importable public KelpieBrowser module at 219e7116. These checks do not establish
+production native window, sign-in or account-replacement behavior.
