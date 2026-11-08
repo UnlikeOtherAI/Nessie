@@ -39,9 +39,11 @@ entitlement and payer subscription are different facts.
 
 ## Findings requiring upstream proof or continued work
 
-Existing positive team funds are a release continuity blocker until their
-exposure and a reviewed continuity plan are established. No automatic pooling,
-transfer, adoption or promised migration date follows from this UI change.
+On 8 November 2026, the owner chose to keep legacy TEST team funds as history
+and start organisation wallets fresh at zero. This resolves disposition for the
+four positive TEST wallets found by the read-only count below. Preserve their
+records and balances; do not pool, transfer, adopt or delete them. The inspected
+LIVE wallets had no balance. Changed exposure still requires reassessment.
 Legacy team consent scheduling must refuse new charges after the organisation
 epoch while recovering already captured attempts on their original account.
 

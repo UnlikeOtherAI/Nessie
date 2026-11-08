@@ -58,6 +58,13 @@ separate. Existing team funds and subscriptions remain captured historical
 sources; the overview must disclose reconciliation rather than silently pool,
 adopt, copy or discard them.
 
+For the November 2026 cutover, the owner explicitly chose on 8 November to
+retain legacy TEST team wallet records and balances as history and start the
+organisation wallets fresh at zero. Those retained TEST credits do not become
+spendable organisation credits. This decision authorizes no transfer, deletion,
+or reuse of legacy consent. The inspected LIVE team wallets had zero balances;
+any changed exposure requires a new assessment before activation.
+
 ## Public contract
 
 The vendored MIT package is `@unlikeotherai/billing-statement-protocol` 6.3.0,
