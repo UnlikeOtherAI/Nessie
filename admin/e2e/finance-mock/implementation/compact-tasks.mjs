@@ -20,6 +20,7 @@ assert.ok(health.ok && (await health.text()).includes('@vite/client'))
 const browser = await launchBrowser()
 const receipts = []
 let currentPage
+let passed = false
 try {
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'en-GB' })
@@ -32,6 +33,8 @@ try {
     page.on('request', request => { if (request.url().includes('/api/')) requests.push(request.url()) })
     const screen = id => page.locator(`[data-finance-screen="${id}"]`).last()
     const button = name => page.getByRole('button', { name, exact: true })
+    const field = name => (base ? page : page.locator('[data-finance-task]').last())
+      .getByLabel(name, { exact: true })
     const wait = async id => {
       await screen(id).waitFor()
       await screen(id).getByText('Loading page…', { exact: true }).waitFor({ state: 'hidden' })
@@ -45,6 +48,9 @@ try {
     const click = async (name, id) => { await button(name).click(); await wait(id) }
     const capture = async name => {
       await page.evaluate(async () => (await import('/src/navigation/transition-state.ts')).whenStackSettled())
+      await page.evaluate(async () => Promise.all(document.getAnimations()
+        .filter(animation => animation.effect?.getTiming().iterations !== Infinity)
+        .map(animation => animation.finished.catch(() => undefined))))
       await page.screenshot({ path: resolve(output, `${name}-${width}.png`), animations: 'disabled' })
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
       receipts.push({ name, width, path: await page.locator('main[data-pathname]').getAttribute('data-pathname'),
@@ -70,19 +76,19 @@ try {
     await click('New supplier', 'supplier_new')
     await assertTask('supplier_new', 'suppliers')
     await capture('supplier-new')
-    await page.getByLabel('Supplier name', { exact: true }).fill('')
+    await field('Supplier name').fill('')
     await button('Save supplier').click()
     await page.getByRole('alert').waitFor()
     await capture('supplier-invalid')
     await click('Cancel', 'suppliers')
     if (!base) assert.equal(await button('New supplier').evaluate(node => document.activeElement === node), true)
     await click('New supplier', 'supplier_new')
-    await page.getByLabel('Supplier name', { exact: true }).fill('Compact vendor')
-    await page.getByLabel('Billing email', { exact: true }).fill('vendor@example.com')
+    await field('Supplier name').fill('Compact vendor')
+    await field('Billing email').fill('vendor@example.com')
     await click('Save supplier', 'supplier')
     assert.equal(Object.values((await records()).business.suppliers).filter(row => row.name === 'Compact vendor').length, 1)
     await click('Edit supplier', 'supplier_new')
-    await page.getByLabel('Supplier name', { exact: true }).fill('Do not save')
+    await field('Supplier name').fill('Do not save')
     await capture('supplier-edit')
     if (base) await click('Cancel', 'suppliers')
     else {
@@ -96,13 +102,13 @@ try {
     await click('Edit account', 'account_edit')
     await assertTask('account_edit', 'account')
     await capture('account-edit')
-    await page.getByLabel('Name', { exact: true }).fill('')
+    await field('Name').fill('')
     await button('Save account').click(); await page.getByRole('alert').waitFor()
     await capture('account-invalid')
     if (base) { await page.evaluate(() => window.__fixtureHistoryBack()); await wait('account') }
     else await click('Cancel', 'account')
     await click('Edit account', 'account_edit')
-    await page.getByLabel('Name', { exact: true }).fill('Reviewed Main')
+    await field('Name').fill('Reviewed Main')
     await click('Save account', 'account')
     assert.equal((await records()).ledger.accounts.main.name, 'Reviewed Main')
     await click('Edit account', 'account_edit')
@@ -115,13 +121,13 @@ try {
     await click('Add line', 'receipt_line_new')
     await assertTask('receipt_line_new', 'receipt_lines')
     await capture('receipt-line-new')
-    await page.getByLabel('Description', { exact: true }).fill('Temporary line')
+    await field('Description').fill('Temporary line')
     await click('Cancel', 'receipt_lines')
     assert.equal((await records()).receipts.byId.office.lines.length, 1)
     await click('Add line', 'receipt_line_new')
-    await page.getByLabel('Description', { exact: true }).fill('Reviewed line')
-    await page.getByLabel('Quantity', { exact: true }).fill('1')
-    await page.getByLabel('Unit price', { exact: true }).fill('5.00')
+    await field('Description').fill('Reviewed line')
+    await field('Quantity').fill('1')
+    await field('Unit price').fill('5.00')
     await click('Save line', 'receipt_lines')
     assert.equal((await records()).receipts.byId.office.lines.length, 2)
 
@@ -129,17 +135,17 @@ try {
     await click('Record payment', 'payment_new_013')
     await assertTask('payment_new_013', 'invoice_overdue')
     await capture('payment-new')
-    await page.getByLabel('Amount received · GBP', { exact: true }).fill('125.00')
+    await field('Amount received · GBP').fill('125.00')
     await click('Review new £300.00 entry', 'payment_review_013')
     await capture('payment-review')
     if (!base) {
       await assertTask('payment_review_013', 'invoice_overdue')
       await click('Back to payment details', 'payment_new_013')
-      assert.equal(await page.getByLabel('Amount received · GBP', { exact: true }).inputValue(), '125.00')
+      assert.equal(await field('Amount received · GBP').inputValue(), '125.00')
       await page.keyboard.press('Escape'); await wait('invoice_overdue')
       assert.equal((await records()).business.invoices.inv013.status, 'issued')
       await click('Record payment', 'payment_new_013')
-      await page.getByLabel('Amount received · GBP', { exact: true }).fill('125.00')
+      await field('Amount received · GBP').fill('125.00')
       await click('Review new £300.00 entry', 'payment_review_013')
       await page.locator('[data-finance-node="button_2929"]').click()
       await page.locator('[data-finance-task]').waitFor({ state: 'detached' })
@@ -158,7 +164,7 @@ try {
     await assertTask('category_new', 'categories')
     await capture('category-new')
     await page.setViewportSize({ width, height: 480 })
-    await page.getByLabel('Name', { exact: true }).fill('Compact category')
+    await field('Name').fill('Compact category')
     await capture('category-keyboard-height')
     assert.ok(await button('Save category').isVisible())
     await click('Save category', 'categories')
@@ -169,16 +175,16 @@ try {
     await start('exchange_rate_edit')
     await assertTask('exchange_rate_edit', 'exchange_rates')
     await capture('rate-deep-link')
-    await page.getByLabel('Rate: 1 EUR in GBP', { exact: true }).fill('0')
+    await field('Rate: 1 EUR in GBP').fill('0')
     await button('Save rate').click(); await page.getByRole('alert').waitFor()
     await capture('rate-invalid')
     await click('Cancel', 'exchange_rates')
     assert.equal((await records()).rates.length, 0)
     await start('supplier_new')
-    await page.getByLabel('Supplier name', { exact: true }).fill('Retired draft')
+    await field('Supplier name').fill('Retired draft')
     await page.evaluate(() => window.__financeFixtureRetireTeam())
     await wait('supplier_new')
-    assert.notEqual(await page.getByLabel('Supplier name', { exact: true }).inputValue(), 'Retired draft')
+    assert.notEqual(await field('Supplier name').inputValue(), 'Retired draft')
     await capture('team-retired')
 
     await page.goto(`${ADMIN_URL}/e2e/finance-mock/index.html?screen=suppliers&retained=${width === 390 ? '1' : 'split'}`,
@@ -219,7 +225,7 @@ try {
       const filled = await page.evaluate(async ref => window.__financeNativeTools.get('nessie_site_agent.page_fill')
         .execute({ fields: [{ ref, value: 'WebMCP compact supplier' }] }, { signal: new AbortController().signal }), supplier.ref)
       assert.equal(filled.status, 'dispatched')
-      assert.equal(await page.getByLabel('Supplier name', { exact: true }).inputValue(), 'WebMCP compact supplier')
+      assert.equal(await field('Supplier name').inputValue(), 'WebMCP compact supplier')
       receipts.push({ name: 'webmcp-dialog-controls', width, inventory, coverage })
     }
     assert.deepEqual(errors, [], 'runtime errors')
@@ -232,6 +238,7 @@ try {
     sourceMode: base ? 'git-show base overrides for all three modified existing product modules' : 'assigned worktree',
     host: process.env.COMPUTERNAME, browser: 'headless Chrome', receipts }, null, 2))
   console.log(`PASS ${receipts.length} compact-task receipts (${base ? 'base' : 'final'})`)
+  passed = true
 } catch (error) {
   if (currentPage && !currentPage.isClosed()) {
     await currentPage.screenshot({ path: resolve(output, 'failure.png') }).catch(() => undefined)
@@ -240,7 +247,7 @@ try {
   throw error
 } finally {
   await browser.close()
-  if (process.env.FINANCE_COMPACT_INSPECT === '1') {
+  if (passed && process.env.FINANCE_COMPACT_INSPECT === '1') {
     console.log('Inspection ready; browser closed, source server held. Send newline to stop.')
     await new Promise(resolve => process.stdin.once('data', resolve))
   }
