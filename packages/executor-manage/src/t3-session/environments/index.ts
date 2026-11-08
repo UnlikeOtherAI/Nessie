@@ -20,6 +20,7 @@ export { prepareT3OperationAdmission, consumeT3OperationAdmission, consumeT3Nati
   projectT3OperationResult, t3OperationPurpose,
   type T3OperationAdmission, type T3OperationRequest, type T3OperationReply, type T3OperationServices,
   prepareT3ActorOperationAdmission, refreshT3ActorOperationAdmission, captureT3OperationReference,
+  prepareT3UiOperationAdmission, admitT3UiOperationTarget,
   admitT3ActorOperationTarget, supportsT3ActorFiniteOperation, consumeT3OperationReadGrantLedger,
   lockT3OperationAdmissions, readT3OperationReferenceStatus,
   type T3ActorRoutingAdmission, type T3ActorOperationReference, type T3ActorInitiationReference,
