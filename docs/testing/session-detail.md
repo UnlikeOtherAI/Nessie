@@ -32,47 +32,49 @@ Read-only viewers do not restore owner drafts or expose recovered action control
 The detail header no longer displays turn totals or cost. Dev Back uses the shared
 navigation resolver, with the ordinary route dispatcher as its shell-free fallback.
 
-## T3 presentation boundary and blockers
+## Source resolution and original T3 detail
 
-The subsequent [source connection contract](session-detail-connection.md) assigns
-one type-only producer interface to T08 and browser client exports to T19. It
-records the catalog and WebMCP integration hunks without importing their unmerged
-implementations into this worktree. Full composition still waits for those
-parent-integrated prerequisites.
+Both existing doorways resolve the UUID route through the canonical detail
+producer before mounting a source reader. The catalog's `?source=` survives
+reload and becomes the backend `sourceHint` assertion. Unknown hints, denied
+access and identity mismatches show a retryable error and never fall through
+to the native view. Native source/provider behavior and WebMCP registration
+remain on the existing native component and shared session transport.
 
-`facades/executors/t3-session/original-types.ts` aliases the original projection,
-stream snapshot fields and item-read input/result from the generated
-`@nessie/schemas/t3-session` exports. No original record is converted into
-`ExecutorSessionConversation`.
+The browser producer uses the existing API client and the original connection
+codec; see [source connection](session-detail-connection.md). `useT3Thread`
+binds the requested T19 `BrowserThreadHost.open` seam to the admitted connection
+and original thread ID. The host owns the original supervisor, bounded snapshot
+loader, state/reducers, sequence replay, reconnect and history controller. The
+React adapter owns cancellation, admission deadline and display only. Host
+retirement clears the rendered state when `closed` resolves, before asynchronous
+cleanup finishes. Cleanup failure remains owned and retried by the host; no
+callback asserts that cleanup succeeded. Fresh Retry resolves and connects anew.
 
-`components/features/executors/session/T3SessionHistory.tsx` consumes an original
-projection after its source reducer has applied it. It preserves visible-row
-ordering, inherited source identities, opaque earlier-history cursors and lazy
-item reads. A lazy response must match both original thread and item IDs before
-rendering. Component keys also include computer, environment and viewed thread.
-Pending reads abort on row replacement/unmount; an old response cannot overwrite
-a newer row. It renders supported text, plans, command output and diffs, and says
-when an item needs an unbound viewer. It never dumps arbitrary tool/request JSON.
-There is no projection merger, stream cursor tracker or provider engine here.
+`T3SessionHistory` renders the original projection without native DTO conversion.
+It preserves original visible-row order and inherited source identities. Earlier
+history and collapsed-work reads use the original history controller; lazy item
+reads retain the original thread/item input and verify both response identities.
+No projection merger, stream cursor tracker or provider engine is implemented
+here. Supported text, plans, command output and diffs have readers; unsupported
+viewers and request actions remain explicit. No arbitrary tool/request JSON,
+cost, token, billing or operational statistics widget is added.
 
-**This renderer is not mounted in the product yet.** Private base
-`426cafa72642f6addd72712779e3da639bb26084`, public pin
-`7bfc7da24ecc5908004c367e6f21121ad3c83bd8` has no admitted source-resolved detail
-response or browser-safe original client-state export. The strict native view
-response contains no T3 source connection. Required original seams include
-`state/orchestrationV2Projection.ts`, `threadHistoryMerge.ts`, `threadState.ts`,
-`threads.ts` and `threadHistoryController.ts` from the pinned client runtime.
-The source owner must expose their actual dependency closure through
-`@nessie/t3-session-source`; the gateway/catalog owner must supply the admitted
-computer/environment/thread connection. Dependent composition starts from the
-parent-integrated prerequisite, not another worker's unreviewed branch.
+T08 currently issues `thread_read` detail connections, including for owners.
+There is no canonical execution grant in that response. Consequently T3 composer,
+queue changes, request answers, plan execution, family mutations and settings
+changes remain unavailable. Enabling them requires the canonical execute
+admission and original command/receipt/outbox path, not a locally inferred owner
+flag or a native-action fallback. Native experimental queue/push retain their
+existing limitations; this checkpoint does not establish full source parity.
 
-Full bounded/deferred/inherited history, live/replay/reconnect, T3 composer,
-queue/request/plan/family/settings controls and exact T3 cold routes are still
-open. The unmounted presentation is not evidence for P04/P08/P09/P11–P19/P23/P31
-or source parity. Native bounded history and experimental queue/push retain their
-existing limitations. Legacy native secret cards still need T13's canonical
-save/use/delivery integration; this checkpoint does not claim it.
+The exact parent public host revision
+`148d56ad15c64b4b3c2e8266b811197558a054c9` is merged into this worker's public
+branch as `082ea663724ace40ebc392f759128f3853ed2105`. The private indexed
+executor pin remains `7bfc7da24ecc5908004c367e6f21121ad3c83bd8`; only the parent
+advances it during integration. Combined compiler/runtime/browser qualification
+is still required. The authored consumer establishes no live original source,
+protected custody, human continuity or provider acceptance.
 
 ## Canonical operation handoff for WebMCP and MCP
 
@@ -81,9 +83,9 @@ save/use/delivery integration; this checkpoint does not claim it.
 | Native detail | `GET /api/executors/:executorId/coding-sessions/:sessionId/view?conversation=1`; `ExecutorSessionViewResponseSchema` | Finite; current selected-team session read | Existing view reads and realtime invalidation; no inferred T3 capability |
 | Native send/queue/push/interrupt | Existing `/actions` POST; `ExecutorSessionActionBodySchema` → `ExecutorSessionActionStatusSchema` | Finite; current canonical session interaction grant and supported native mode | Preserve exact UUID/body; API receipt is not provider completion |
 | Native delivery reconciliation | Existing `/actions/:id` GET; same status schema | Finite; same current actor/session authority | Read the retained ID; unknown/expiry is not permission to resend under a new ID |
-| T3 earlier history, pending composition | Original `threadHistoryPage` HTTP descriptor, exact cursor/thread and original page result | Finite; fresh/bounded canonical read, including inherited sources | Original history controller/reducer owns merge and non-advancing-cursor rejection |
-| T3 lazy body, pending composition | `orchestration.getTurnItem`; original `threadId`, `itemId`, optional revision → original `{ item }` | Finite; independently authorize the source thread/item | Cancel the wait on unmount; verify returned identity; no execution effect |
-| T3 live detail, pending composition | `orchestration.subscribeThread`; original input/stream schema | Stream; admitted exact environment/thread, current revocation | Original source sequence/reducer and bounded stream handles; no unbounded tool JSON |
+| T3 earlier/collapsed-work history | Original `threadHistoryPage` HTTP descriptor, exact cursor/thread and original page result | Finite; fresh/bounded canonical read, including inherited sources | Original history controller/reducer owns merge and non-advancing-cursor rejection |
+| T3 lazy body | `orchestration.getTurnItem`; original `threadId`, `itemId`, optional revision → original `{ item }` | Finite; independently authorize the source thread/item | Cancel the wait on unmount; verify returned identity; no execution effect |
+| T3 live detail | `orchestration.subscribeThread`; original input/stream schema | Stream; admitted exact environment/thread, current revocation | Original source sequence/reducer and bounded stream handles; no unbounded tool JSON |
 
 Dedicated tool owners register these same operations. Browser draft recovery is
 local presentation state, not an alternate MCP execution or authority path.
@@ -102,7 +104,8 @@ or artifacts. No native app changed and no native build is required.
   `pnpm exec turbo run test:session-detail --filter=@nessie/admin --concurrency=1`.
   Its prerequisite builds use this worktree's graph; the unit fixture itself uses
   no database. It covers exact key separation, multilingual retry payloads,
-  interrupt/draft separation and rejected persisted answers/malformed operations.
+  interrupt/draft separation, rejected persisted answers/malformed operations,
+  original connection decoding, identity/scope checks and in-flight retirement.
 - Run the scoped admin typecheck, `pnpm lint:translations`, and focused ESLint
   after this worktree's dependencies and schema declarations exist.
 - On an allocated unused admin port, run
@@ -110,6 +113,11 @@ or artifacts. No native app changed and no native build is required.
   existing Dev fixture and product components at 1280 and 390 pixels. It covers
   native reload/retry, offline drafts, blocked storage, Interrupt preserving text,
   unknown delivery across reload, read-only recovery refusal and cold Back.
+  T3 cases cover unavailable/offline/denied/source mismatch/connect denial and
+  reject native fallback. A separate render fixture uses original codecs and
+  reducers for lazy reads, inherited duplicate item IDs, earlier-history failure
+  recovery and replayed updates. This is presentation evidence only; it does
+  not exercise the real mounted HTTP/WebSocket handshake or admission.
   This synthetic fixture establishes neither original T3 nor native-provider acceptance.
 
 The Dev fixture's small additional content-context initializer supplies a synthetic
@@ -129,3 +137,25 @@ every enabled control. Capture matching base/after desktop and phone screenshots
 for changed states, outside Git, and embed them in the parent's final PR. No
 browser screenshots, signed runtime, source-human binding or provider journey was
 produced in this source checkpoint.
+
+## Source-only self-review
+
+The final source review checked native WebMCP hook/ref preservation, shared
+native submit/status transport, original source/provider separation, absent
+execution grants, exact-thread lazy-body limits, route/content cancellation and
+host retirement. History failures stay local to history. Connection failures no
+longer retain a connecting status. The UI callback captures only the original
+thread ID, not the bootstrap envelope. Bootstrap and cache retirement belong to
+the parent-integrated host.
+
+Builtin Node syntax checks cover the changed TypeScript without JSX and the
+journey runner. Seven locale JSON files parse and have identical detail keys;
+`git diff --check` passes. These checks execute no functional fixture and do not
+parse TSX, typecheck, lint translations or render a screen.
+
+Pending manual journeys: both real detail doorways at 1280/390; canonical
+source denial, revocation, expired grant and account/team switch; original
+mounted descriptor/OAuth/HTTP/WS synchronization, reconnect/replay and history;
+native same-ID send recovery; browser WebMCP plus internal/external MCP through
+the dedicated tool workers. Keep source ownership/physical custody unqualified
+until those producers and actual journeys are accepted.
