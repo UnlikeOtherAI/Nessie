@@ -46,6 +46,7 @@ try {
       const dialog = page.getByRole('dialog')
       for (let depth = 0; depth < 8 && await dialog.count(); depth++) {
         await dialog.last().getByRole('button', { name: 'Close', exact: true }).click()
+        await page.evaluate(async () => (await import('/src/navigation/transition-state.ts')).whenStackSettled())
       }
       assert.equal(await dialog.count(), 0, 'close nested tasks before using the underlying menu')
       if (width === 390 && !await page.getByRole('navigation', { name: 'Finance', exact: true }).isVisible()) await click('Finance menu')

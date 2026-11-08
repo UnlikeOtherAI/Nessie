@@ -15,6 +15,25 @@ const screens = JSON.parse(readFileSync(new URL('../src/components/features/fina
   'utf8')) as Record<string, MockScreen>
 const initial = (): FinanceSession => ({ state: {}, records: initialFinanceRecords(), fields: {}, savedFields: {},
   epoch: 0, menuScreen: 'overview' })
+
+test('same-supplier receipts retain separate list identities and exact-reference search', () => {
+  let session = initial()
+  const original = getReceipt(session, 'office')!
+  session = putReceipt(session, { ...original, id: 'another-office',
+    values: { ...original.values, reference: 'DISTINCT-SECOND' } })
+  const all = present(session, 'receipts', 0, 100)
+  assert.ok(financeRecordNodes(all.screen, session.state).some(node => node.id === 'receipt-open:office'))
+  assert.ok(financeRecordNodes(all.screen, session.state).some(node => node.id === 'receipt-open:another-office'))
+  session = setFinanceSearch(session, 'receipts', 'input_2', 'DISTINCT-SECOND')
+  const found = present(session, 'receipts')
+  assert.equal(found.pagination!.total, 1)
+  assert.equal(financeRecordNodes(found.screen, session.state)[0]!.id, 'receipt-open:another-office')
+  session = setFinanceSearch(session, 'receipts', 'input_2', 'NO-SUCH-REFERENCE')
+  const empty = nodes(present(session, 'receipts').screen.content).find(node => node.id === 'finance-search-empty')!
+  assert.equal(empty.component, 'empty_state')
+  assert.equal(empty.children?.[0]?.id, 'finance-clear-search')
+  assert.equal(run(session, 'receipts', 'finance-clear-search', 'receipts').session.records.collections.receipts.query, '')
+})
 const nodes = (items: MockNode[]): MockNode[] => items.flatMap(node => [node, ...nodes(node.children ?? [])])
 const run = (session: FinanceSession, screen: string, id: string, destination?: string) => applyFinanceCommand(session,
   { screen, nodeId: id, actions: nodes(screens[screen]?.content ?? []).find(node => node.id === id)?.interaction

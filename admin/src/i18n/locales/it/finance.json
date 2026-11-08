@@ -438,5 +438,14 @@
     "newSupplier": "Nuovo fornitore",
     "newTemplate": "Nuovo modello",
     "newTransaction": "Nuova transazione"
+  },
+  "transferReview": {
+    "from": "Conto di origine",
+    "to": "Conto di destinazione",
+    "sent": "Importo inviato",
+    "received": "Importo ricevuto",
+    "fee": "Commissione di trasferimento",
+    "date": "Data",
+    "recorded": "{{date}} · {{from}} −{{sent}} · {{to}} +{{received}}"
   }
 }

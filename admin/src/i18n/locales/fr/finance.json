@@ -438,5 +438,14 @@
     "newSupplier": "Nouveau fournisseur",
     "newTemplate": "Nouveau modèle",
     "newTransaction": "Nouvelle transaction"
+  },
+  "transferReview": {
+    "from": "Compte débité",
+    "to": "Compte crédité",
+    "sent": "Montant envoyé",
+    "received": "Montant reçu",
+    "fee": "Frais de virement",
+    "date": "Date",
+    "recorded": "{{date}} · {{from}} −{{sent}} · {{to}} +{{received}}"
   }
 }

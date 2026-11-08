@@ -438,5 +438,14 @@
     "newSupplier": "New supplier",
     "newTemplate": "New template",
     "newTransaction": "New transaction"
+  },
+  "transferReview": {
+    "from": "From account",
+    "to": "To account",
+    "sent": "Amount sent",
+    "received": "Amount received",
+    "fee": "Transfer fee",
+    "date": "Date",
+    "recorded": "{{date}} · {{from}} −{{sent}} · {{to}} +{{received}}"
   }
 }
