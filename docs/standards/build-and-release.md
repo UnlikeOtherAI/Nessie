@@ -362,6 +362,10 @@ Expo host (8.12), while Kotlin/Compose compilation remains scoped to the SDK.
 The Expo module and private browser Activity are under mobile/modules/nessie-kelpie.
 The host must verify the UOA owner before configuring that process’s SDK profile.
 Physical displays, installed app flows and Store review remain separate checks.
+The containing Android app must resolve transitive Java resources itself; the
+SDK AAR cannot propagate packaging rules. The Expo Kelpie plugin excludes the
+JAR-only META-INF/INDEX.LIST and merges Netty version/dependency metadata and
+LICENSE.md/NOTICE.md, retaining their contents in the final APK.
 
 Windows source paths passed to shell build tools use ordinary drive paths after
 canonical resolution; cmd.exe/pnpm.cmd cannot use the verbatim UNC spelling as
