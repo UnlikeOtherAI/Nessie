@@ -57,12 +57,12 @@ export const UoaOrganisationBillingOverview = () => {
     { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value))
   const status = { retry: refresh, refreshing: overview.isFetching }
   return <QueryState query={overview} errorLabel={t('overview.unavailable')} loadingLabel={t('credits.loading')}>
-    {() => data && <div className="grid min-w-0 gap-8" data-testid="organisation-billing-overview"
+    {() => data && <div className="grid min-w-0 grid-cols-1 gap-8" data-testid="organisation-billing-overview"
       key={`${data.financial_scope.organisation_id}:${data.financial_scope.epoch}:${data.financial_scope.revision}`}>
       <p className="text-sm text-[color:var(--tx2)]" data-testid="billing-mode">
         {t(`overview.${data.financial_scope.mode}`)} · {t('overview.organisation')}
       </p>
-      <div className="grid min-w-0 gap-8 md:grid-cols-2">
+      <div className="grid min-w-0 grid-cols-1 gap-8 md:grid-cols-2">
         <OverviewSection title={t('overview.billToday')} section={data.sections.accrued_bill} {...status}>
           {(bill) => <section className="grid content-start gap-2" data-testid="accrued-bill">
             <h2 className="admin-section-heading">{t('overview.billToday')}</h2>
