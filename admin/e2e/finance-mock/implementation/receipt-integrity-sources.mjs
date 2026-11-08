@@ -90,7 +90,7 @@ export const receiptIntegritySources = async ({ page, width, base, start, openOf
     await click('Keep both as separate purchases'); await field('Reason').fill('Separate purchases reviewed')
     await node('button_486')
     assert.equal((await data()).records.receipts.duplicate.kind, 'separate')
-    await menu('Receipts'); await field('Search receipts').fill('first upload')
+    await menu('Receipts'); await field('Search receipts').fill('OfficeLab')
     await page.getByRole('row').filter({ hasText: 'first upload' }).click(); await wait('receipt_review')
     await node(`receipt-original-open:office:${sourceId}`); await wait('receipt_source')
     await download('original-after-keep-separate.png', () => click('Download original'), buffer)
