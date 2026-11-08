@@ -87,7 +87,7 @@ source-only extraction/ports proof remains a D01 input.
 The 8 November integration includes T01's contract/receipt source, T02's corrected
 producer through `1ef64807`, V02's authority fixes through `6229d691`, C06's
 metadata filter and the second-wave synthesis. The public source pin is
-`ab997f81ba1d004b2a9c8aa20cf565d80d415119`. Integration supplies one base for the
+`0dc9f269bb11830436f1196fe2195bddaf6ca0e1`. Integration supplies one base for the
 next coding tranches; it does not approve the outstanding contract and privacy
 findings or enable a runtime capability. [Review closure](review-closure.md)
 records the exact checkpoints and blockers. The older
