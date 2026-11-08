@@ -20,6 +20,10 @@
       "types": "./src/t3-session/detail.ts",
       "default": "./dist/t3-session/detail.js"
     },
+    "./t3-session/finite-read": {
+      "types": "./src/t3-session/finite-read.ts",
+      "default": "./dist/t3-session/finite-read.js"
+    },
     "./t3-session/server": {
       "types": "./src/t3-session/receipts.ts",
       "default": "./dist/t3-session/receipts.js"

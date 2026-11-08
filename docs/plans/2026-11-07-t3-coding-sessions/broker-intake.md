@@ -212,3 +212,26 @@ executor-manage root exports/signature domains, API daemon registrar/rate-limit
 paths/maintenance timer, focused scripts/Turbo tasks, public API client/daemon
 cadence/protocol exports. The executor gitlink stays unstaged; `04000`, environment
 auth routes, gateway codecs, admin components and personal state are untouched.
+
+## Authenticated finite read doorway
+
+The browser-safe contract `@nessie/schemas/t3-session/finite-read` names
+`POST /api/executors/:executorId/t3/finite-reads`. Its body is
+`{environmentId, method, input}`. `T3FiniteReadBody` derives its correlated encoded
+input types from the original protocol; the server must decode `input` with the
+same original method codec. No actor, token, scope, epoch, runtime generation,
+command receipt or native key is accepted from the browser.
+
+The bounded contract admits only archived shell, thread family, thread titles,
+thread projection and thread search. The actual gateway must intersect its
+implemented finite receipt-none inventory and freshly admit the authenticated
+actor, selected team, every target and signed runtime. Conditional `vcs.listRefs`,
+commands, streams, HTTP forwarding and unsupported graph targets are excluded.
+Results use the same projected text envelope as MCP, capped at 128 KiB in UTF-8;
+retrying a read requires new admission.
+
+At this checkpoint the contract and three negative/serialization fixtures are
+authored; the route is not yet registered. Production composition awaits the
+parent-integrated opaque actor admission/lock producer and retained lease
+issuer/replay graph. Root owns the admin facade and WebMCP workers register the
+shared doorway. No HTTP, compiler, database or browser execution is claimed.
