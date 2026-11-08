@@ -34,10 +34,16 @@ export const useRetainedImport = (executorId: string, enrollmentId?: string, gra
     void client.invalidateQueries({ queryKey: executorKeys.catalogs })
   }
   const mutation = { retry: false as const, gcTime: 0, onSettled: changed }
-  const requestIssuer = useMutation({ ...mutation, mutationFn: transport.requestIssuer })
-  const revokeIssuer = useMutation({ ...mutation, mutationFn: transport.revokeIssuer })
-  const requestImport = useMutation({ ...mutation, mutationFn: transport.requestImport })
-  const revokeGrant = useMutation({ ...mutation, mutationFn: transport.revokeGrant })
+  const requestIssuer = useMutation({ ...mutation,
+    mutationFn: (input: Parameters<typeof transport.requestIssuer>[0]) =>
+      transport.requestIssuer(input, { signal: context.signal }) })
+  const revokeIssuer = useMutation({ ...mutation,
+    mutationFn: (id: string) => transport.revokeIssuer(id, { signal: context.signal }) })
+  const requestImport = useMutation({ ...mutation,
+    mutationFn: (input: Parameters<typeof transport.requestImport>[0]) =>
+      transport.requestImport(input, { signal: context.signal }) })
+  const revokeGrant = useMutation({ ...mutation,
+    mutationFn: (id: string) => transport.revokeGrant(id, { signal: context.signal }) })
   // Human-only: kept outside the transport offered to page tools. The backend
   // performs fresh UOA admission and actionDigest verification, never this hook.
   const verification = useMutation({ retry: false, gcTime: 0, mutationFn: async (id: string) => {

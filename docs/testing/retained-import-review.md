@@ -38,6 +38,14 @@ details. The baseline explicitly disclaims original authorship, original
 ownership, original-copy evidence and native-binary authenticity. Approval is
 prospective permission to export/read/publish this source.
 
+The four ordinary mutation callbacks pass only their declared input to the
+transport and explicitly supply the initiating team-content cancellation signal.
+React Query's mutation context is not a transport-options object. A team change
+during the transport's internal discovery/read therefore aborts before its write.
+The combined Maxis admin prerequisite build and scoped admin typecheck passed
+after this composition correction; rendered and genuine approval journeys remain
+separate gates.
+
 `ExecutorSsoVerificationFields` is extracted from the existing computer access
 review. Its existing caller still owns the actual verification request and
 response. The retained review consumes the same fields with the retained
