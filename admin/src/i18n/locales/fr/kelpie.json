@@ -65,9 +65,9 @@
   },
   "allow": "Autoriser la connexion",
   "allowNamed": "Autoriser la connexion de {{name}}",
-  "openBrowser": "Ouvrir le navigateur",
+  "openBrowser": "Ouvrir le navigateur sur cet appareil",
   "openingBrowser": "Ouverture du navigateur…",
   "openFailed": "Impossible d’ouvrir le navigateur. Réessayez.",
-  "nativeEmpty": "Ouvrez votre navigateur ici. Nessie vous connecte automatiquement.",
-  "signOutFailed": "Impossible de confirmer la déconnexion. Réessayez."
+  "nativeEmpty": "Ouvrez Kelpie dans Nessie sur cet appareil. Nessie vous connecte automatiquement.",
+  "signOutFailed": "Impossible de confirmer la déconnexion. L’accès au navigateur a été interrompu. Ouvrez le menu de votre compte et réessayez de vous déconnecter."
 }

@@ -65,9 +65,9 @@
   },
   "allow": "Consenti connessione",
   "allowNamed": "Consenti la connessione di {{name}}",
-  "openBrowser": "Apri il browser",
+  "openBrowser": "Apri il browser su questo dispositivo",
   "openingBrowser": "Apertura del browser…",
   "openFailed": "Impossibile aprire il browser. Riprova.",
-  "nativeEmpty": "Apri qui il tuo browser. Nessie ti connette automaticamente.",
-  "signOutFailed": "Impossibile confermare la disconnessione. Riprova."
+  "nativeEmpty": "Apri Kelpie in Nessie su questo dispositivo. Nessie ti fa accedere automaticamente.",
+  "signOutFailed": "Impossibile confermare la disconnessione. L’accesso al browser è stato interrotto. Apri il menu del tuo account e prova di nuovo a disconnetterti."
 }
