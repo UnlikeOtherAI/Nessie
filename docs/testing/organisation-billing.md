@@ -21,6 +21,8 @@ canonical attention and unavailable states, the billing doorway, and refusal
 without financial reads. It captures only the visibly changed warning states.
 `--headlines-only` captures the first-use and settled overview states with
 consistent source currency and current-period fixtures; it skips other journeys.
+`--payment-recovery-only` runs the original-context refusals and independent
+automatic top-up controls, including the active arrangement's update action.
 
 Run `@nessie/admin test:e2e:billing-recovery` and the existing SMS recovery
 journey locally for exact purchase returns, partial-projection failures, saved
