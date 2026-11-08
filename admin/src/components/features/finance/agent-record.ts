@@ -163,11 +163,12 @@ export const reduceAgentRecord = (command: FinanceCommand, transition: FinanceTr
         : screen === 'receipt_bulk' ? 'Only my selected receipts' : defaultExportDraft().scope } })
   }
   if (nodeId === 'button_1690') {
-    const file = selectedFinanceExport(session)
+    const file = selectedFinanceExport(session), context = agentConversation(session).context
     session = withAgent(session, { exportDraft: { ...defaultExportDraft(),
-      scope: file?.requestedScope ?? defaultExportDraft().scope, columns: file?.columns ?? 'All columns',
-      report: file?.snapshot.kind === 'report' ? file.snapshot.report : undefined,
-      origin: file?.origin ?? agentComposer(agents.actor) } })
+      scope: context.kind === 'receipts' ? 'Only my selected receipts' : context.report ? 'Current report'
+        : file?.requestedScope ?? defaultExportDraft().scope,
+      columns: file?.columns ?? 'All columns', report: context.report,
+      origin: context.kind === 'report' && agents.actor === 'CFO' ? 'agent_report_request' : agentComposer(agents.actor) } })
     destination = 'agent_export'
   }
   if (nodeId === 'button_1675') {

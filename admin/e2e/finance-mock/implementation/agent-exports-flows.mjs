@@ -122,6 +122,8 @@ export const runAgentExportsFlows = async ({ page, width, screen, wait, click, r
   await page.getByLabel('File format', { exact: true }).selectOption('JSON')
   await page.getByLabel('Columns', { exact: true }).selectOption('All columns')
   await click('Create file'); await wait('agent_export_done'); await click('Preview file'); await wait('agent_file')
+  saved = await data()
+  assert.equal(saved.records.agents.exports[saved.records.agents.selectedExportId].message, '')
   await capture('selected-receipt-file')
   const receiptJson = await download('selected-receipt-json'), exported = JSON.parse(receiptJson.text)
   assert.deepEqual(exported.receiptIds, ['eurotrain']); assert.equal(exported.rows[0].values.total, '49.00')
