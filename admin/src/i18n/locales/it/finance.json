@@ -447,7 +447,7 @@
     "reviewConnection": "Rivedi connessione della casella · {{invoice}}",
     "deliveryFailed": "La richiesta della casella non ha potuto proseguire. Verifica la connessione, poi torna al destinatario, al messaggio e alla fattura conservati. Qui non viene inviata alcuna email.",
     "deliveryUncertain": "Verifica l’approvazione conservata per {{invoice}} prima di preparare un’altra richiesta. La verifica dell’esito esistente non invia email.",
-    "connectionHelp": "Verifica la connessione esistente della casella in Applicazioni, poi torna alla richiesta conservata. Team, destinatario, messaggio e fattura restano associati. Questa pagina non riconnette un fornitore e non invia email.",
+    "connectionHelp": "Verifica la connessione esistente della casella in Applicazioni, poi torna alla richiesta conservata. Team, destinatario, messaggio e fattura restano associati.",
     "reviewConnectionAction": "Rivedi connessione della casella",
     "returnToRequest": "Torna alla richiesta conservata",
     "businessDetails": "Dati aziendali",

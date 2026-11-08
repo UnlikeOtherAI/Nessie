@@ -447,7 +447,7 @@
     "reviewConnection": "Review mailbox connection · {{invoice}}",
     "deliveryFailed": "The mailbox request could not continue. Review the connection, then return to the retained recipient, message and invoice. No email is sent here.",
     "deliveryUncertain": "Check the retained approval for {{invoice}} before preparing another request. Checking the existing outcome does not send an email.",
-    "connectionHelp": "Review the existing mailbox connection in Apps, then return to the retained request. The team, recipient, message and invoice stay attached. This page does not reconnect a provider or send an email.",
+    "connectionHelp": "Review the existing mailbox connection in Apps, then return to the retained request. The team, recipient, message and invoice stay attached.",
     "reviewConnectionAction": "Review mailbox connection",
     "returnToRequest": "Return to retained request",
     "businessDetails": "Business details",

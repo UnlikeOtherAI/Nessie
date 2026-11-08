@@ -447,7 +447,7 @@
     "reviewConnection": "Zkontrolovat připojení schránky · {{invoice}}",
     "deliveryFailed": "Požadavek pro schránku nemohl pokračovat. Zkontrolujte připojení a vraťte se k uchovanému příjemci, zprávě a faktuře. Zde se žádný e-mail neodesílá.",
     "deliveryUncertain": "Než připravíte další požadavek, ověřte uchované schválení pro {{invoice}}. Ověření stávajícího výsledku neodesílá e-mail.",
-    "connectionHelp": "Zkontrolujte stávající připojení schránky v Aplikacích a vraťte se k uchovanému požadavku. Tým, příjemce, zpráva a faktura zůstávají připojené. Tato stránka znovu nepřipojuje poskytovatele ani neodesílá e-mail.",
+    "connectionHelp": "Zkontrolujte stávající připojení schránky v Aplikacích a vraťte se k uchovanému požadavku. Tým, příjemce, zpráva a faktura zůstávají připojené.",
     "reviewConnectionAction": "Zkontrolovat připojení schránky",
     "returnToRequest": "Vrátit se k uchovanému požadavku",
     "businessDetails": "Firemní údaje",

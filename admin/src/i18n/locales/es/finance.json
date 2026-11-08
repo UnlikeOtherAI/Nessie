@@ -447,7 +447,7 @@
     "reviewConnection": "Revisar conexión del buzón · {{invoice}}",
     "deliveryFailed": "La solicitud del buzón no pudo continuar. Revise la conexión y vuelva al destinatario, mensaje y factura conservados. Aquí no se envía ningún correo.",
     "deliveryUncertain": "Compruebe la aprobación conservada de {{invoice}} antes de preparar otra solicitud. Comprobar el resultado existente no envía ningún correo.",
-    "connectionHelp": "Revise la conexión existente del buzón en Aplicaciones y vuelva a la solicitud conservada. El equipo, destinatario, mensaje y factura siguen asociados. Esta página no reconecta ningún proveedor ni envía correos.",
+    "connectionHelp": "Revise la conexión existente del buzón en Aplicaciones y vuelva a la solicitud conservada. El equipo, destinatario, mensaje y factura siguen asociados.",
     "reviewConnectionAction": "Revisar conexión del buzón",
     "returnToRequest": "Volver a la solicitud conservada",
     "businessDetails": "Datos de la empresa",

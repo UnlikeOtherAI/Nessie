@@ -82,6 +82,48 @@ work is already integrated and is not reimplemented or independently signed off
 here. C15-002/003/004/005/009 remain with canonical cash/lifecycle/domain owners.
 This report does not close benchmark or accountant-review findings by inference.
 
+## Every assigned page
+
+Each changed row names its paired capture stem. Each stem has matching
+`before/<stem>-1280-<segment>.png` / `after/<stem>-1280-<segment>.png` and the
+390px equivalents; the manifest records all necessary scroll segments.
+Unchanged pages receive a current source/DOM inspection, without extra screenshots.
+These are composition dispositions; rendered acceptance is recorded separately.
+
+| Assigned page | Disposition and concrete reason / paired state |
+| --- | --- |
+| `invoice` | Already conforming: canonical facts, numeric line table, payment disclosure and shared actions. |
+| `invoice_012` | Already conforming: short paid record, canonical dates/totals and natural-width customer doorway. |
+| `invoice_013_paid` | Already conforming: canonical INV-013 summary and payment rows; settlement owns paid mutations. |
+| `invoice_015_cancel` | Changed: compact danger decision and blank-reason error; `invoice_015_cancel`, `cancel-invalid-reason`. |
+| `invoice_015_cancelled` | Already conforming: committed cancellation reason, retained basis and scoped history doorway. |
+| `invoice_015_current` | Already conforming: resolver opens the current lifecycle/line variant through the one record renderer. |
+| `invoice_015_paid` | Already conforming: canonical paid lifecycle, allocations and history, without another calculation. |
+| `invoice_cancel` | Changed: explanation and readable paid amount before the credit doorway; `invoice_cancel`. |
+| `invoice_credit` | Changed: decision context, inline rejection, recorded guard and agent action; `invoice_credit`, `invoice_credit-invalid`. |
+| `invoice_credit_review` | Changed: reviewed amount/reason, explanation and separate Edit/dismissal; `invoice_credit_review`, `credit-review-100`. |
+| `invoice_credited` | Already conforming: canonical invoice alias supplies credit, due/refundable facts and refund/history actions. |
+| `invoice_delivery_failed` | Changed: warning first, retained request and emphasized connection action; `invoice_delivery_failed`. |
+| `invoice_delivery_uncertain` | Changed: check explanation and immutable approval facts before the check action; `invoice_delivery_uncertain`. |
+| `invoice_history` | Already conforming: bounded invoice-scoped history, canonical basis and allocations; no paging needed. |
+| `invoice_issue` | Changed: complete numeric basis and issue consequence inside the roomy dialog; `invoice_issue`, `issue-from-preview`. |
+| `invoice_issued` | Already conforming: committed facts/lines and payment/cancel/preview/history doorways. |
+| `invoice_issued_pdf_ready` | Changed: INV-015 result and retained issuer/payment facts; `invoice_issued_pdf_ready`. No file bytes claimed. |
+| `invoice_issued_pdf_request` | Changed: compact request and committed issued basis; `invoice_issued_pdf_request`. |
+| `invoice_issued_preview` | Already conforming: substantial read-only document with numeric lines, issuer facts and PDF doorway. |
+| `invoice_mailbox_reconnect` | Changed: connection-review explanation and honest return label; `invoice_mailbox_reconnect`. |
+| `invoice_overdue` | Already conforming: canonical balance, line table and reminder/payment/customer actions. |
+| `invoice_paid` | Already conforming: canonical alias preserves paid/credited/refunded branches without a duplicate outcome. |
+| `invoice_payment` | Already conforming: current allocation/cash readback, shared actions and scoped allocation controls. No competing cash repair. |
+| `invoice_pdf_ready` | Changed: correct INV-015 identity, basis and issuer/payment context; `invoice_pdf_ready`. No file bytes claimed. |
+| `invoice_pdf_request` | Changed: correct identity and compact explanation; `invoice_pdf_request`, `pdf-request-from-preview`. |
+| `invoice_preview` | Already conforming: substantial preview with numeric lines, issuer facts and separate issue/PDF doorways. |
+| `invoice_settings` | Changed: groups, multiline values and inline validation; `invoice_settings`, `invoice_settings-invalid`, `settings-multiline`. |
+| `reminder_failed` | Changed: warning-first recovery with every control preserved; `reminder_failed`. |
+| `reminder_mailbox_reconnect` | Changed: connection review and retained-request return; `reminder_mailbox_reconnect`. |
+| `reminder_sent` | Already conforming: existing agent projection supplies the local approval and immutable content without an external-sent claim. |
+| `reminder_uncertain` | Changed: warning/check context and retained request facts; `reminder_uncertain`. |
+
 ## Verification
 
 The local runner is

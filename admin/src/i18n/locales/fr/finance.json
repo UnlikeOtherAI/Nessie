@@ -447,7 +447,7 @@
     "reviewConnection": "Vérifier la connexion de messagerie · {{invoice}}",
     "deliveryFailed": "La demande de messagerie n’a pas pu continuer. Vérifiez la connexion, puis revenez au destinataire, au message et à la facture conservés. Aucun e-mail n’est envoyé ici.",
     "deliveryUncertain": "Vérifiez l’approbation conservée pour {{invoice}} avant de préparer une autre demande. Vérifier le résultat existant n’envoie aucun e-mail.",
-    "connectionHelp": "Vérifiez la connexion de messagerie existante dans Applications, puis revenez à la demande conservée. L’équipe, le destinataire, le message et la facture restent associés. Cette page ne reconnecte aucun fournisseur et n’envoie aucun e-mail.",
+    "connectionHelp": "Vérifiez la connexion de messagerie existante dans Applications, puis revenez à la demande conservée. L’équipe, le destinataire, le message et la facture restent associés.",
     "reviewConnectionAction": "Vérifier la connexion de messagerie",
     "returnToRequest": "Revenir à la demande conservée",
     "businessDetails": "Coordonnées de l’entreprise",
