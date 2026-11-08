@@ -4,6 +4,7 @@ import {
 } from '@nessie/schemas'
 import { financeMoneyToMinorUnits } from '../finance-money/index.js'
 import { forecastRowKey } from './protocol.js'
+import { assessForecastStatistics } from './statistics.js'
 import { type ForecastActuals } from './validation.js'
 
 type CellAssessment = FinanceForecastAssessment['cells'][number]
@@ -47,14 +48,6 @@ function intervalMetrics(cell: FinanceForecastCellArtifact, actuals: ForecastAct
     baselineScoreSumMinor: result[baseline]!.score.toString(),
     scorePassed: result.candidate!.score <= result[baseline]!.score }
 }
-function confidenceReasons(protocol: FinanceForecastProtocol,
-  evidence: FinanceForecastCellArtifact['pointConfidence']): FinanceForecastWithholdReason[] {
-  if (evidence.status === 'unavailable') return ['confidence_unavailable']
-  const insufficient = evidence.repetitions < protocol.dependence.repetitions
-    || evidence.independentDebtors < protocol.dependence.minimumIndependentDebtors
-    || evidence.independentTimeBlocks < protocol.dependence.minimumIndependentTimeBlocks
-  return insufficient ? ['confidence_method_unsupported', 'insufficient_support'] : ['confidence_method_unsupported']
-}
 export function assessForecastCellMetrics(protocol: FinanceForecastProtocol, cell: FinanceForecastCellArtifact,
   actuals: ForecastActuals): CellAssessment {
   const rows = cell.population.exposure
@@ -84,23 +77,30 @@ export function assessForecastCellMetrics(protocol: FinanceForecastProtocol, cel
       status: material ? 'assessable' : 'insufficient_evidence', regressionPassed: material ? passed : null }
   })
   const cohortPassed = cohorts.every(x => !x.material || x.regressionPassed)
+  const statistics = assessForecastStatistics(protocol, cell, actuals)
+  const statisticalPoint = statistics.paired !== null
+    && statistics.paired.contractual.passed && statistics.paired.historical.passed
+  const confidenceReasons: FinanceForecastWithholdReason[] = statistics.status === 'unavailable'
+    ? statistics.reasons : statisticalPoint ? [] : ['confidence_threshold_failed']
   const pointReasons: FinanceForecastWithholdReason[] = [
     ...(!supportPassed ? ['insufficient_support' as const] : []),
     ...(!baselineImprovementPassed || !biasPassed ? ['point_threshold_failed' as const] : []),
     ...(!cohortPassed ? ['cohort_threshold_failed' as const] : []),
     ...(zeroBaseline ? ['zero_baseline_usefulness_unavailable' as const] : []),
-    ...confidenceReasons(protocol, cell.pointConfidence),
+    ...confidenceReasons,
   ]
   const intervals = intervalMetrics(cell, actuals, protocol.baselines.interval)
   const pointGates = supportPassed && baselineImprovementPassed && biasPassed && cohortPassed && !zeroBaseline
   return { currency: cell.population.currency, horizon: cell.population.horizon,
     point: { status: supportPassed ? 'assessable' : 'withheld', reasons: [...new Set(pointReasons)],
-      deterministicGatesPassed: pointGates, admission: 'withheld' },
+      deterministicGatesPassed: pointGates, statisticalGatesPassed: statisticalPoint, admission: 'withheld' },
     interval80: { status: supportPassed && intervals !== null ? 'assessable' : 'withheld',
-      reasons: [...(!supportPassed ? ['insufficient_support' as const] : []),
+      reasons: [...pointReasons,
         ...(intervals === null ? ['interval_missing' as const] : !intervals.scorePassed ? ['interval_score_failed' as const] : []),
-        ...confidenceReasons(protocol, cell.intervalConfidence)],
-      deterministicGatesPassed: pointGates && intervals !== null && intervals.scorePassed, admission: 'withheld' },
+        ...(statistics.coverage !== null && !statistics.coverage.passed ? ['interval_coverage_failed' as const] : [])],
+      deterministicGatesPassed: pointGates && intervals !== null && intervals.scorePassed,
+      statisticalGatesPassed: statisticalPoint && statistics.coverage !== null && statistics.coverage.passed,
+      admission: 'withheld' },
     metrics: { originCount: summary.origins, invoiceCount, debtorCount, actualMinor: summary.actual.toString(),
       predictedMinor: summary.predicted.toString(), signedBiasMinor: signedBias.toString(),
       cumulativeAbsoluteErrorMinor: abs(signedBias).toString(),
@@ -108,5 +108,5 @@ export function assessForecastCellMetrics(protocol: FinanceForecastProtocol, cel
         contractual: summary.error.contractual.toString(),
         historical: summary.error.historical.toString() },
       maeDenominator: summary.origins,
-      baselineImprovementPassed, biasPassed, supportPassed }, intervalMetrics: intervals, cohorts }
+      baselineImprovementPassed, biasPassed, supportPassed }, intervalMetrics: intervals, statistics, cohorts }
 }
