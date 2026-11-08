@@ -183,4 +183,3 @@ also passed against Git object `25bf84ab07f53f141c20239c63e383823a9d5ea0`.
 The no-adapter CLI returned `missing-producer`, Node exit code 2, as required.
 No original-codec package, engine, browser, provider or live-source gate ran.
 These results qualify the bounded harness fixtures only, not live session parity.
-

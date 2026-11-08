@@ -115,7 +115,6 @@ export const ComputerDetailContent = ({ teamId, teamName, viewerUserId }: Comput
   }
   const pending = [prepare, preparePromotion, setAgent, share, closeSession, endLease]
     .some((mutation) => mutation.isPending)
-  const list = data.hostSessions
   if (!data.computer) return (
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader backLabel={t('back')} onBack={onBack} title={t('fallbackTitle')} />
