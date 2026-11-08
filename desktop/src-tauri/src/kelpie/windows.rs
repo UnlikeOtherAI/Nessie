@@ -43,21 +43,14 @@ pub async fn receive(app: &AppHandle, data: String, nonce: String) -> Result<(),
             .get("action")
             .and_then(|value| value.as_str())
             .ok_or("Invalid browser action")?;
+        if !super::document_is_current(&app, &nonce) {
+            return Err("Native browser document changed".into());
+        }
         if action == "retire" {
-            retire(&app);
+            retire_nonce(&app, Some(&nonce));
             return Ok(());
         }
         let state = app.state::<KelpieState>();
-        if state
-            .binding
-            .lock()
-            .ok()
-            .and_then(|value| value.clone())
-            .as_deref()
-            != Some(&nonce)
-        {
-            return Err("Native browser document changed".into());
-        }
         let subject = value
             .pointer("/grant/subject")
             .and_then(|value| value.as_str());
@@ -100,14 +93,7 @@ pub async fn receive(app: &AppHandle, data: String, nonce: String) -> Result<(),
                 .ok_or("Native browser unavailable")?
                 .clone()
         };
-        if state
-            .binding
-            .lock()
-            .ok()
-            .and_then(|value| value.clone())
-            .as_deref()
-            != Some(&nonce)
-        {
+        if !super::document_is_current(&app, &nonce) {
             helper.stop();
             return Err("Native browser document changed".into());
         }
@@ -118,10 +104,18 @@ pub async fn receive(app: &AppHandle, data: String, nonce: String) -> Result<(),
 }
 
 pub fn retire(app: &AppHandle) {
+    retire_nonce(app, None);
+}
+
+fn retire_nonce(app: &AppHandle, nonce: Option<&str>) {
     let state = app.state::<KelpieState>();
-    let current = state.helper.lock().ok().and_then(|mut value| value.take());
+    let current = state.helper.lock().ok().and_then(|mut value| {
+        if nonce.is_some_and(|nonce| value.as_ref().is_some_and(|helper| helper.nonce != nonce)) {
+            return None;
+        }
+        value.take()
+    });
     if let Some(current) = current {
-        // Pipe writes and the graceful CEF close never block the containing window's UI thread.
-        tauri::async_runtime::spawn_blocking(move || current.stop());
+        current.stop();
     }
 }

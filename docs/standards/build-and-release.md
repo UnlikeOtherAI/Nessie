@@ -339,3 +339,26 @@ SDK source and its Git revision, excluding generated build trees.
 
 This integration is still being verified; these build inputs do not establish
 installed native browser flows or App Store acceptance.
+
+Windows Cargo invokes scripts/prepare-kelpie-windows.ps1 with PowerShell 7,
+CMake, Ninja and the Visual Studio x64 toolchain. It verifies the SDK pin,
+reuses the pinned sandboxed CEF SDK/wrapper and builds a Nessie-owned browser DLL
+and matching bootstrap. Generated PE files, CEF data/locales and licenses stage
+under the ignored resources/kelpie-windows directory and bundle as kelpie/.
+Trusted releases reuse NESSIE_WINDOWS_SIGN_COMMAND to sign the staged PE files
+before Tauri bundles them. The helper refuses to advertise without valid signatures
+from the compiled Artifact Signing profile; CEF also requires matching leaf
+certificates on its bootstrap, client DLL and chrome_elf.dll. Unsigned CI bundles
+are compilation/installer inputs, not authenticated browser acceptance evidence.
+
+The Windows helper uses inherited private pipes and an app-owned kill-on-close
+job. It accepts no launch arguments or arbitrary network endpoints. Its verified
+UOA subject selects a separate profile; the containing app owns grant renewal
+and retirement. Windows SDK/pipeline inputs select Windows CI and desktop edge
+publication without selecting the standalone executor or Linux browser.
+
+Android consumes core/android as a Gradle included build. Its AGP matches the
+Expo host (8.12), while Kotlin/Compose compilation remains scoped to the SDK.
+The Expo module and private browser Activity are under mobile/modules/nessie-kelpie.
+The host must verify the UOA owner before configuring that process’s SDK profile.
+Physical displays, installed app flows and Store review remain separate checks.

@@ -150,6 +150,26 @@ pub fn shutdown(app: &tauri::AppHandle) {
     let _ = app;
 }
 
+fn document_is_current(app: &tauri::AppHandle, nonce: &str) -> bool {
+    let Some(window) = app.get_webview_window("main") else {
+        return false;
+    };
+    let state = app.state::<KelpieState>();
+    let current = state.binding.lock().ok().and_then(|value| value.clone());
+    window
+        .url()
+        .map(|url| {
+            authorizes_document(
+                window.label(),
+                &url,
+                &state.origin,
+                current.as_deref(),
+                Some(nonce),
+            )
+        })
+        .unwrap_or(false)
+}
+
 /// Both native renderers share the same containing-document authority boundary.
 fn emit_request(app: &tauri::AppHandle, value: serde_json::Value) {
     let Some(window) = app.get_webview_window("main") else {
