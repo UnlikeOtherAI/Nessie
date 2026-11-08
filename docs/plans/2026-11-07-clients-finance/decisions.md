@@ -172,5 +172,5 @@ The user selected the UK and Czech Republic as the first native invoicing countr
 - [ ] Verify whether UOA exposes an appropriate current owner-country field and define the multiple-owner case without copying identity data.
 - [ ] Provide an editable country choice; verify initial suggestion, missing country, unsupported country and explicit override.
 - [ ] Version issuer country/currency changes and verify that existing issued documents keep their original rules and commercial evidence.
-- [ ] Inspect existing receipt export formats and document their exact countries and limits before proposing reuse. Export compatibility does not establish issuance, tax, numbering or correction compliance.
+- [x] Inspect existing receipt export formats and document their exact countries and limits before proposing reuse: [source evidence and reuse boundaries](countries.md). This completes source inspection only; runtime export and native issuance verification remain pending.
 - [ ] Establish and test UK and Czech tax, numbering, correction and retention rules before enabling issuance. The empty supported-ruleset registry remains intentional until that evidence exists.
