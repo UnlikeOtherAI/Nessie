@@ -1,5 +1,15 @@
 # Executor focused gates
 
+- T03C finite authority uses `test:executor-private-assignments` on executor-manage
+  and public executor through Turbo, concurrency one, with a dedicated migrated
+  `DATABASE_URL`. The registered `executor-session-boundary-postgres.test.ts`
+  exercises signed command/view checks with real captured admissions, A1 after
+  A0 collection, replaced demand and epoch withdrawal. The public render-free
+  tests cover strict scopes, digest projection and pre-sidecar result rejection.
+  API's existing custody-route gate includes the owning viewer and signed
+  authority routes. These registrations are not qualification; original native
+  catalog admission/order and installed host execution remain separate evidence.
+
 - DeepTest native inference grammar, grant revocation, model pins and CLI tool proposals use `test:local-openai` through Turbo on `@nessie/executor`; see [native adapters](../standards/deeptest-native-adapter.md#inference-grant-and-protocol). These are hermetic tests with no paid provider calls.
 
 - Personal ChatGPT source pins, original-reservation receipt settlement and every auxiliary disclosure consumer follow [the control-plane audit](executor-chatgpt-controlplane-audit.md); incomplete rows block activation.
@@ -26,6 +36,11 @@
   Phase names identify a timed-out wait. These checks do not require an installer.
 
 - Direct machine access from private agent chat and its self-reminders follows [executor sharing](../standards/executor-sharing.md); named internal links, owning-project channel references and the `nessie_link` tool follow [agent voice](../standards/agent-voice.md).
+  Human private assignments use `test:executor-private-assignments` through Turbo on executor-manage, team-admin, API and worker, with an exclusive migrated `DATABASE_URL`, `TZ=UTC`, the CI fixture encryption ring, and `--concurrency=1`. It covers real empty-mirror UOA grants, exact subject references, fresh actor/target admission, revocation, transaction locks, immutable-trigger upgrade SQL, the People HTTP doorway, local assignments and the assistant's local review-card flow. The bound assistant transport and live UOA/browser acceptance remain separate. See [assignment cutover](../standards/executor-sharing.md#human-assignment-authority).
+  The same executor-manage gate registers `executor-original-custody-postgres.test.ts` and `executor-original-session-paths-postgres.test.ts`. Eight cases cover opaque purpose-bound original-owner receipts, unknown inventory denial, signed enrollment/binding/start-result association, A0/A1 reads after original custody expiry/GC, read-only subject-pinned session shares, successful computer regrant, queued daemon delivery/new B bindings, exact-family renewal and team delete/recreate fences. Private custody, prepared-confirmation and placement/concurrency cases passed on Maxis; exact run counts and remaining API/upgrade qualification are recorded in [T03C qualification](../reviews/2026-11-08-t03c-custody-recovery-qualification.md). Native/external original history still requires the T04/T05 association producer described in [original session custody](../standards/executor-original-session-custody.md).
+  API adds four cases in `executor-original-custody-routes-postgres.test.ts`: real session/realtime entry points for A0/A1, committed People and SSO prepared-confirmation B regrant, audited exact-family renewal after expiry, and truthful legacy-unknown refusal. The fixture uses the existing signed UOA/factor transport, actual custody, Prisma and rate limiter. Worker adds `test/db/executor-original-custody.test.ts` for actual binding-generation/custody offers. The worker gate passed all four cases. API and old-schema upgrade cases remain pending; see [T03C qualification](../reviews/2026-11-08-t03c-custody-recovery-qualification.md) for evidence and limitations.
+  `executor-private-reference-postgres.test.ts` adds four real PostgreSQL cases for held `FOR SHARE` references versus actual DELETE contention, null-team `executor_id` placement moves/restoration, project move/delete cascades and the last current administrator versus a departed former target. These cases passed in the real private PostgreSQL gate; that result does not establish installed host or catalog qualification.
+  API's `executor-original-custody-upgrade-postgres.test.ts` reproduces the committed `03000` DELETE defect in a deliberately isolated old schema, applies the actual additive correction and checks retained IDs/paths/keys plus no owner/session/subject backfill. It also requires the dedicated public target to have all 749 normal migrations. This eighteenth new PostgreSQL case is authored but unrun; the old-schema reproduction alone cannot qualify the normal Prisma/API cutover.
 
 Run Stop/Pause cancel dispatched executor commands through signed control checks;
 the protocol, old-daemon TTL behavior and focused `test:executor-cancellation`

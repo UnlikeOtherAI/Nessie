@@ -152,6 +152,7 @@ export const buildExecutorToolset = async (
         // Who the binding was made for, and whose machine it is: the coding
         // tools are offered only to a private executor's pairing owner.
         candidateHandleDigest: true,
+        originalOwnerGeneration: true,
         executorId: true,
         executor: { select: { label: true, pairingOwnerUserId: true, scopeKind: true } },
         id: true,
@@ -186,6 +187,7 @@ export const buildExecutorToolset = async (
     prisma,
     bindings,
     mcpCallToolId !== undefined && input.agentToolPolicy?.[mcpCallToolId] === true,
+    input.actorContext,
   )
   const codingOperationKeys = new Set(['coding.launch', 'coding.observe', 'workspace.review', 'sandbox.stop'])
   const browserBindings = bindings.filter((binding) => (

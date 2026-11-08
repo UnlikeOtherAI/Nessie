@@ -1,7 +1,8 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import { agentBrowserScope, browserTeamForChannel } from '@nessie/browser-cloud'
-import { resolveExecutorAvailability } from '@nessie/executor-manage'
+import { resolveExecutorAvailability, executorHumanAssignmentWhere,
+  executorHumanOrganizationRole, executorInSelectedTeamWhere } from '@nessie/executor-manage'
 import {
   fingerprintMcpToolDescriptor,
   isMcpRegistryRowExposed,
@@ -70,13 +71,17 @@ const verifyExecutor = async (
   const operationKey = block.grantOperationKey
   if (!operationKey || !IMPLEMENTED_EXECUTOR_OPERATION_KEYS.some((key) => key === operationKey)) return false
   const { viewer } = await requireOutcomeJob(tx, context, outcomeJobId)
+  if (!await executorHumanOrganizationRole(tx, context.tenant.organizationId, context.actor.actorId, context)) {
+    return false
+  }
   const [executor, agent, logicalTool, projectEntitled] = await Promise.all([
     tx.executor.findFirst({ where: { id: block.resourceId,
-      organizationId: context.tenant.organizationId, removedAt: null },
+      organizationId: context.tenant.organizationId, removedAt: null,
+      AND: [await executorInSelectedTeamWhere(tx, context.tenant)] },
     include: { capabilityRevisions: { orderBy: { revision: 'desc' }, take: 1 },
       operationGrants: { where: { agentId: block.agentId, operationKey }, take: 1 },
       privateAssignments: { where: { OR: [
-        { principalKind: 'user', userId: context.actor.actorId },
+        executorHumanAssignmentWhere(context.actor.actorId, context),
         { principalKind: 'agent', agentId: block.agentId },
       ] } } } }),
     tx.agent.findUnique({ where: { id: block.agentId }, select: { toolPolicy: true } }),

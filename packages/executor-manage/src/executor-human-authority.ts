@@ -15,7 +15,8 @@ export const executorHumanOrganizationRole = async (
     where: { id: organizationId }, select: { externalOrgId: true },
   })
   if (!organization) return null
-  if (organization.externalOrgId) {
+  if (organization.externalOrgId !== null) {
+    if (!organization.externalOrgId || organization.externalOrgId !== organization.externalOrgId.trim()) return null
     const humanId = actor?.actor.actorType === 'user' ? actor.actor.actorId : actor?.actionContext.effectiveUserId
     if (!actor || humanId !== userId
       || actor.tenant.organizationId !== organizationId || !actor.tenant.teamId) return null
@@ -23,12 +24,12 @@ export const executorHumanOrganizationRole = async (
     return decision.status === 'allowed' && decision.entitlements.kind === 'uoa'
       ? organizationRole(decision.entitlements.organizationRole) : null
   }
-  const [principal, membership] = await Promise.all([
-    prisma.user.findUnique({ where: { id: userId }, select: { uoaSub: true } }),
-    prisma.organizationMember.findUnique({ where: { organizationId_userId: { organizationId, userId } },
-      select: { deactivatedAt: true, role: true } }),
-  ])
-  return !actor?.actionContext.uoaIdentity && principal?.uoaSub === null && membership && !membership.deactivatedAt
+  const principal = await prisma.user.findUnique({ where: { id: userId }, select: { uoaSub: true } })
+  if (actor?.actionContext.uoaIdentity || principal?.uoaSub !== null) return null
+  const membership = await prisma.organizationMember.findUnique({
+    where: { organizationId_userId: { organizationId, userId } },
+    select: { deactivatedAt: true, role: true } })
+  return membership && !membership.deactivatedAt
     ? organizationRole(membership.role) : null
 }
 
