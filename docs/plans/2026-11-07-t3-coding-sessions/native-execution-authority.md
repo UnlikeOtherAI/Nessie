@@ -191,10 +191,48 @@ unavailable until their own held-operation evidence exists.
 Runtime's pinned-source audit identifies `ProviderInstanceRegistry.readInstanceSecrets`
 before `SecretResolver.read`, `driver.create` and provider-session allocation.
 The original codecs select ordered non-string environment entries and then
-`secretReferencesInSettings` config slots. The original resolver is not a pure
+`secretReferencesInSettings` config slots. Runtime's pinned `25bf84ab` codec audit
+finds no `SettingsSecretValue` fields in either `CodexSettings` or `ClaudeSettings`:
+their config-slot plan is empty and the initial native producer must refuse any
+candidate config slot for these drivers. Only environment references are eligible.
+The original resolver is not a pure
 read: its only registered driver is OnePassword, with process spawning, lifetime
 caching, batch template writes, `op inject`, individual fallback and a 45-second
 timeout. A generic permission for that resolver is therefore excluded.
+
+The codec agreement preserves the original wire representation and digest inputs:
+
+- `ProviderInstanceConfig` contains `driver`, optional trimmed `displayName` and
+  `accentColor`, optional `environment` and `enabled`, and optional raw `config`.
+  The enclosing `ServerSettings` codec does not insert driver config defaults.
+  `providerConfigDigest` hashes the sorted `canonicalExecutorJson` of the original
+  `Schema.encodeSync(ProviderInstanceConfig)(decodedEntry)`, with a `sha256:` prefix.
+- Environment wire entries have `name`, `value` (default empty string), `sensitive`
+  (default false), optional `valueRedacted`, and optional `{provider, reference}`
+  `secret`. Decode replaces `value` with that reference and forces `sensitive=true`;
+  encoding a reference emits `value:''`, `secret` and `sensitive=true`. Slot indices
+  retain their position in the full environment array. Duplicate references are
+  separate slots; neither grouping nor deduplication changes the plan.
+- `secretProvidersDigest` uses the same original encode, sorted canonical JSON
+  and prefixed SHA-256 convention for the `SecretProviderConfig` record map.
+  Entries contain `kind`, trimmed nonempty `label` and optional raw `config`;
+  the enclosing settings default is an empty map.
+- The only admitted secret-provider kind is `one_password`. Its original config
+  contains only `account`, matching `^[A-Za-z0-9][A-Za-z0-9._-]*$` with at most
+  253 characters. References must satisfy the exact original `op://` grammar
+  (maximum 1024 characters) in
+  `packages/secret-provider-onepassword/src/shared/definition.ts`.
+  There is no original profile/environment config to promote into authority.
+  Native process profile/environment restrictions come from protected tool
+  installation and creator policy, not additional candidate fields.
+
+These are runtime's source-audited encoding requirements, not an attestation of a
+native implementation. Native must reconstruct them from held settings bytes;
+a candidate digest cannot replace codec validation. Runtime keeps the sink
+installer private. Dedicated per-slot delivery must resolve the exact immutable
+sink from the held plan and recipient generation, never an exported callback,
+caller-selected destination or raw secret-string return. The framing/receiver
+ABI still requires a concrete native/runtime contract before backend issuance.
 
 The native producer contract is `HoldPlan` → `PrepareRead` → `ConsumeRead`:
 
