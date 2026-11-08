@@ -1,8 +1,13 @@
 import type { PrismaClient } from '@prisma/client'
-import type { AuthorizedActionContext, FinanceDraftContent } from '@nessie/schemas'
+import { AttachmentRecordSchema, type AuthorizedActionContext, type FinanceDraftContent } from '@nessie/schemas'
 import type { FileService } from '@nessie/runtime'
 import { canAccessAttachment } from '@nessie/dashboard'
 import { draftFailure } from './errors.js'
+
+// Reuse the canonical attachment fields; never expose storage or source-holder internals.
+export const FinanceDraftFileMetadataSchema = AttachmentRecordSchema.pick({
+  id: true, filename: true, mime: true, sizeBytes: true,
+}).strict()
 
 export const requireFinanceDraftFile = async (prisma: PrismaClient, actor: AuthorizedActionContext, id: string) => {
   const attachment = await prisma.attachment.findFirst({ where: { id,
@@ -14,6 +19,12 @@ export const requireFinanceDraftFile = async (prisma: PrismaClient, actor: Autho
     uoaIdentity: actor.actionContext.uoaIdentity, uoaTeamRoles: actor.actionContext.uoaTeamRoles, sourceActor: actor,
   })) draftFailure(404, 'FINANCE_DRAFT_FILE_NOT_FOUND')
   return attachment!
+}
+export const readFinanceDraftFileMetadata = async (prisma: PrismaClient,
+  actor: AuthorizedActionContext, id: string) => {
+  const attachment = await requireFinanceDraftFile(prisma, actor, id)
+  return FinanceDraftFileMetadataSchema.parse({ id: attachment.id, filename: attachment.filename,
+    mime: attachment.mime, sizeBytes: attachment.sizeBytes.toString() })
 }
 export const validateFinanceDraftFiles = async (prisma: PrismaClient, actor: AuthorizedActionContext,
   content: FinanceDraftContent) => {

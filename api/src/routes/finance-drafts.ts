@@ -8,6 +8,7 @@ import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { createFinanceDraftService } from '../services/finance-drafts/service.js'
 import { FinanceMoneyError } from '../services/finance-money/index.js'
 import { FinanceDraftError } from '../services/finance-drafts/errors.js'
+import { FinanceDraftFileMetadataSchema } from '../services/finance-drafts/files.js'
 import { createFinanceClientService } from '../services/finance-clients/service.js'
 import { FinanceClientError } from '../services/finance-clients/errors.js'
 import { deepCrmConnectionFor } from '../services/comms/customer-provider-resolution.js'
@@ -91,6 +92,14 @@ export const registerFinanceDraftRoutes = (app: FastifyInstance, deps: RouteDeps
     if (!params || !input) return reply
     if (params.draftId !== input.draftId) return sendApiError(reply, 400, 'FINANCE_DRAFT_ID_MISMATCH', 'FINANCE_DRAFT_ID_MISMATCH')
     return answer(reply, async () => FinanceDraftMutationResultSchema.parse(await service.delete(actor, input)))
+  })
+  app.get(Base + '/:draftId/files/:attachmentId/metadata', async (request, reply) => {
+    const actor = await actorFor(request, reply)
+    if (!actor || !parseInput(Empty, request.query, reply, 'query')) return reply
+    const params = parseInput(Params.extend({ attachmentId: Id }).strict(), request.params, reply, 'params')
+    if (!params) return reply
+    return answer(reply, async () => FinanceDraftFileMetadataSchema.parse(
+      await service.fileMetadata(actor, params.draftId, params.attachmentId)))
   })
   app.get(Base + '/:draftId/files/:attachmentId', async (request, reply) => {
     const actor = await actorFor(request, reply)
