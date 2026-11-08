@@ -5,6 +5,31 @@ owns a private coding session, its terminal output, input, bridge or provider
 context. The existing Computers Sessions tab, Dev viewer and private-agent
 tools remain the owning surfaces and doorways; this change adds no UI.
 
+## Bridge target correction in progress
+
+The independent [T03C source review](../reviews/2026-11-08-t03c-original-custody-source-review.md)
+found that computer-generation checks still allowed the MCP bridge to read
+unknown external or same-key managed history. Raw results were persisted before
+the start-only admission hook. The cutover remains blocked on that boundary.
+
+Public checkpoint `f5462b8ac8f3c2c359ac1f3bfcc2d7cc608e32d2` on the isolated
+`t3/original-session-target-authority` branch defines strict managed-start
+evidence and bounded operation/purpose scopes. It is not the private gitlink or
+a qualified runtime. The authenticated claim source names an actual accepted
+enrollment/code pairing and machine key; legacy/missing references cannot select
+unbound compatibility. Private source now derives that reference from actual
+accepted rows. The public bridge independently reads its persisted claim source
+and actual immutable new managed-start metadata. Its retained start journal
+handles uncertain/raced retries without retargeting history or restarting hosts.
+
+The protocol carries exact executor/generation/namespace/command/operation,
+read/control purpose, connection/revision, filter, up to 32 duplicate-free
+admitted identities and a maximum 30-second lifetime. The structural evidence
+digest is not a MAC or bearer permission. Fresh canonical DB admission and
+original custody remain necessary. Private stamping/delivery, result/sidecar
+publication, viewer leases and complete actual public/private regressions are
+still pending; source syntax checks do not qualify this checkpoint.
+
 ## Original evidence and current admission
 
 `executor-manage` prepares an `OriginalOwnerReceipt` with an explicit `read` or
