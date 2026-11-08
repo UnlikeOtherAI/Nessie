@@ -98,7 +98,7 @@ Use the existing page assistant and conversations. The same canonical applicatio
 | P2 drafts and evidence | Persisted native invoice draft, accepted client reference and files | Issuing, settlement and unimplemented provider operations | Recovery survives reload, duplicate attempts and CRM outages |
 | P3 receivables | Validated issuance or imported authoritative invoice state, delivery state, credits and allocations | Any unsupported money movement remains absent or demo-only | Exact money, audit, permissions and provider reconciliation pass |
 | P4 predictions | Deterministic contractual receivable schedule and explicit user assumptions | Statistical model until enough validated history exists | Inputs, exclusions and reproducible expected totals proven |
-| P5 learned forecasts | Evaluated collection timing/risk model with uncertainty | Unsupported segments explicitly unavailable | Temporal holdout evaluation beats declared baselines under stated coverage |
+| P5 learned forecasts | Evaluated horizon cash-amount model with separately gated amount uncertainty | Unsupported segments explicitly unavailable | Temporal holdout evaluation beats declared baselines under stated coverage |
 
 Demo and live state use separate data sources, routes or explicit modes, cache namespaces and operation dispatch. Live source failure never falls back to demo values. Switching modes clears incompatible selection and pending actions. Reset mock data cannot affect real CRM or Finance records. The existing mock source-parity gate remains valid for its unchanged inventory; a live region must not claim the old no-network test as proof of backend behavior.
 
@@ -112,7 +112,7 @@ Start with a contractual dated receivables schedule based on open obligations an
 
 A forecast records source coverage, as-of/cutoff time, horizon, timezone, target currency, FX version, input versions, model/rules version and assumptions. Show a range only when its meaning is defined; scenario bounds are not calibrated prediction intervals. Explain every contribution and exclusion with authorised source links.
 
-Learned collection models require historical issued, due, paid, reversed, credited and dispute events, including unpaid/censored items. Use rolling-origin validation with no future information, preserve training cutoff, and compare against due-date and recent-payment-delay baselines. Measure money error and timing error separately, interval coverage, segment support and drift. Low-volume clients use declared pooled estimates or no estimate, never a confident invented individual score.
+Learned collection models require historical issued, due, paid, reversed, credited and dispute events, including unpaid/censored items. Use rolling-origin validation with no future information, preserve training cutoff, and compare against due-date and recent-payment-delay baselines. Admit horizon cash amounts only under the initial P5 gate; learned timing/risk outputs need a separate target and evaluation contract. Measure cash error, amount-interval coverage, segment support and drift. Low-volume clients use declared pooled estimates or no estimate, never a confident invented individual score.
 
 Changing a scenario changes only a hypothetical projection. It never modifies the invoice, CRM record or official due date. Suggested collection follow-ups create a reviewable proposal; they do not automatically message a customer.
 
