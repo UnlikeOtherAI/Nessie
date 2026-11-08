@@ -1,5 +1,7 @@
+import { chooseSupplierForNewUpload } from './supplier-joins-intake.mjs'
+
 /** Reach the same changed states against the actual immutable base, retaining its observed gaps. */
-export const supplierJoinBase = async ({ page, button, ready, direct, start, capture }) => {
+export const supplierJoinBase = async ({ page, button, ready, direct, start, capture, data }) => {
   const node = id => page.locator(`[data-finance-node="${id}"]`)
   const menu = async name => {
     if (page.viewportSize().width === 390) await button('Finance menu').click()
@@ -22,6 +24,8 @@ export const supplierJoinBase = async ({ page, button, ready, direct, start, cap
   await button('Save defaults').click()
   await ready('supplier')
   await capture('defaults-saved-profile')
+  await chooseSupplierForNewUpload({ page, button, ready, data })
+  await capture('uploaded-receipt-defaults')
 
   await direct('supplier_picker')
   await page.locator('#finance-input_1113').fill('zz-no-match')

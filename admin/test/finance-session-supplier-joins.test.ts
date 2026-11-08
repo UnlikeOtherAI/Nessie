@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { initialFinanceRecords, type FinanceSession } from '../src/components/features/finance/finance-records'
 import { applyFinanceCommand, resolveFinanceDestination } from '../src/components/features/finance/finance-transition'
 import { editReceiptField, receiptDraftValues, receiptDirty } from '../src/components/features/finance/receipt-editor'
-import { getReceipt, putReceipt, updateReceiptDomain } from '../src/components/features/finance/receipt-model'
+import { getReceipt, newManualReceipt, putReceipt, updateReceiptDomain } from '../src/components/features/finance/receipt-model'
 import { emptySupplier, selectSupplier, updateBusiness } from '../src/components/features/finance/business-model'
 import { presentFinanceList } from '../src/components/features/finance/finance-search'
 import { businessFieldValues, setBusinessField } from '../src/components/features/finance/business-record'
@@ -126,6 +126,14 @@ test('new receipts consume saved defaults while existing documents require an ex
   assert.equal(values.category, 'Travel')
   assert.equal(values.taxTreatment, 'Exempt')
   assert.equal(getReceipt(session, 'office')!.values.category, 'Office supplies')
+  const uploaded = newManualReceipt('upload-file-1')
+  session = updateReceiptDomain(putReceipt(session, uploaded), { selectedId: uploaded.id })
+  session = choose(picker(session), 'office').session
+  assert.equal(receiptDraftValues('receipt_review', session).supplierId, 'office')
+  assert.equal(receiptDraftValues('receipt_review', session).category, 'Travel')
+  assert.equal(receiptDraftValues('receipt_review', session).currency, 'EUR')
+  assert.equal(receiptDraftValues('receipt_review', session).taxTreatment, 'Exempt')
+  assert.equal(getReceipt(session, uploaded.id)!.values.supplierId, '')
 })
 
 test('archived default categories resolve through the existing settings replacement selector', () => {

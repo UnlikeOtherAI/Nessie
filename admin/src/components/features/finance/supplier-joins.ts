@@ -30,7 +30,8 @@ export const chooseReceiptSupplier = (session: FinanceSession, receiptId: string
   const values = { ...session.records.receipts.drafts[receiptId]?.values ?? receipt.values,
     supplierId: supplier.id }
   if (!useDefaults) values.supplier = supplier.name
-  if (useDefaults || !saved) {
+  const unassigned = !saved || !saved.values.supplierId && !saved.values.supplier.trim()
+  if (useDefaults || unassigned) {
     const defaults = supplierDefaults(session, supplier.id)!
     values.category = defaults.category
     if (defaults.currency !== 'Any currency') values.currency = defaults.currency
