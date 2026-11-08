@@ -52,7 +52,8 @@ export const useNativeKelpie = (adminUrl: string, runScript: (script: string) =>
         + '; window.dispatchEvent(new Event("nessie:native-shell-info")); })();')
     },
     receive: (value: unknown, sourceUrl: string): boolean => {
-      if (!value || typeof value !== 'object' || !('type' in value) || value.type !== 'nessie:kelpie') return false
+      if (!value || typeof value !== 'object' || !('type' in value)
+        || value.type !== 'nessie:kelpie') return false
       const parsed = NativeKelpieMessageSchema.safeParse(value)
       if (!nativeKelpie || !trusted(sourceUrl, origin) || !parsed.success || parsed.data.nonce !== binding.current) return true
       const message = parsed.data

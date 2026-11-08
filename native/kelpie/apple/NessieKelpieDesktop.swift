@@ -2,8 +2,8 @@
 import Foundation
 import KelpieBrowser
 
-typealias NessieKelpieEmit = @convention(c) (UnsafePointer<CChar>?) -> Void
-typealias NessieKelpieComplete = @convention(c) (UnsafeMutableRawPointer?, Int32) -> Void
+public typealias NessieKelpieEmit = @convention(c) (UnsafePointer<CChar>?) -> Void
+public typealias NessieKelpieComplete = @convention(c) (UnsafeMutableRawPointer?, Int32) -> Void
 
 @MainActor
 private enum NessieKelpieDesktop {
@@ -43,7 +43,7 @@ private final class NessieKelpieCall {
 }
 
 @_cdecl("nessie_kelpie_prepare")
-func nessieKelpiePrepare(_ nonce: UnsafePointer<CChar>?, _ emit: NessieKelpieEmit?) -> Int32 {
+public func nessieKelpiePrepare(_ nonce: UnsafePointer<CChar>?, _ emit: NessieKelpieEmit?) -> Int32 {
     guard Thread.isMainThread, let nonce, let value = UUID(uuidString: String(cString: nonce)), let emit else { return 400 }
     return MainActor.assumeIsolated {
         NessieKelpieDesktop.prepare(nonce: value, emit: emit)
@@ -52,7 +52,7 @@ func nessieKelpiePrepare(_ nonce: UnsafePointer<CChar>?, _ emit: NessieKelpieEmi
 }
 
 @_cdecl("nessie_kelpie_receive")
-func nessieKelpieReceive(_ json: UnsafePointer<CChar>?, _ context: UnsafeMutableRawPointer?, _ complete: NessieKelpieComplete?) {
+public func nessieKelpieReceive(_ json: UnsafePointer<CChar>?, _ context: UnsafeMutableRawPointer?, _ complete: NessieKelpieComplete?) {
     guard Thread.isMainThread, let json, let complete else { complete?(context, 400); return }
     let data = Data(String(cString: json).utf8)
     MainActor.assumeIsolated {
@@ -81,7 +81,7 @@ func nessieKelpieReceive(_ json: UnsafePointer<CChar>?, _ context: UnsafeMutable
 }
 
 @_cdecl("nessie_kelpie_retire")
-func nessieKelpieRetire() {
+public func nessieKelpieRetire() {
     guard Thread.isMainThread else { return }
     MainActor.assumeIsolated {
         NessieKelpieDesktop.controller?.retire()
