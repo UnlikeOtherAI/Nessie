@@ -284,6 +284,8 @@ export {
 } from './folder-sync-person.js'
 export { runFolderSyncSweeps } from './folder-sync-sweeps.js'
 export { readExecutorMonitor } from './executor-monitor.js'
+export { inspectRetainedT3ReadAdmission, type RetainedT3ReadAdmission,
+  type RetainedT3ReadTarget } from './t3-session/ownership/retained-read-admission.js'
 
 export {
   expireSessionActionSecrets, requestExecutorSessionAction, readExecutorSessionAction,
