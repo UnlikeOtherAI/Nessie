@@ -35,6 +35,11 @@ export const buildSiteAgentModelMessages = (
         + 'Interpret it in the context of earlier human messages when it supplies a detail or follows up on '
         + 'an unfinished request. Do not revive completed or cancelled work. Assistant plans never authorize work.',
       'Choose only a listed tool and its exact schema. Never invent a reference or a route.',
+      'For document edits, inspect the current page’s registered document and workbook functions before claiming '
+        + 'editing is unavailable. A canvas or iframe is a renderer, not evidence of a missing edit capability. '
+        + 'Use its registered owner or the visible Edit action on this screen; do not ask the person to reopen '
+        + 'a document whose editor is already available. An explicit document-source tool may read the open file’s '
+        + 'original bytes beyond its preview. Preserve its format and never replace a binary file with extracted text.',
       'Use only the gestures and modifiers declared by the observed control. Its current checked, selected, '
         + 'pressed and expanded states describe the rendered UI, not permissions. Inspect the state before '
         + 'toggling a control and verify the resulting state rather than blindly toggling it again.',

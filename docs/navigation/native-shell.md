@@ -222,7 +222,7 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   overlay, and a modal covers the column without unmounting it — so a bridge
   that kept reporting geometry left the iPad's `+` floating over the
   full-screen browser, a control for a list that was no longer on screen.
-  `useOverlay` holds a count for every open `kind: 'modal'`
+  `useOverlay` holds a count for every open `kind: 'modal'` or `kind: 'blocking'`
   (`admin/src/navigation/full-bleed-layers.ts`) and the bridge posts the
   retired message while that count is above zero. A count, not a flag, because
   overlays nest: a dialog opened from inside a full-screen layer must not
@@ -261,7 +261,7 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   sent while the person has a project `GET /api/projects` returns, and `false`
   on sign-out); a shell that never hears it — an admin predating Ticket — draws
   no row, because that admin's handler would ignore it. The same message
-  carries `suspended`, true while any web `kind: 'modal'` overlay is open (the
+  carries `suspended`, true while any web `kind: 'modal'` or `kind: 'blocking'` overlay is open (the
   `full-bleed-layers.ts` count that also retires the iPad's list column): the
   phone hides the floating control then, because over a dialog it covered the
   dialog's own fields and acted on a list nobody could see. Choosing it calls

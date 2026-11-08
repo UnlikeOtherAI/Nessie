@@ -224,7 +224,7 @@ test('native provider rejects a file version whose downloaded base is stale', as
       pageId,
     }),
     (error) => error instanceof KnowledgeConflictError
-      && error.message === 'The file changed after this Markdown editor opened',
+      && error.message === 'The file changed after this editor opened',
   )
 })
 

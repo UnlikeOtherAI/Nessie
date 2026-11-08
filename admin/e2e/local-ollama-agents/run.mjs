@@ -210,11 +210,26 @@ try {
     }, { state })
     assert.equal(await markers.count(), 2)
   }
+  const assertAvatarBadge = async () => {
+    const position = await page.getByTestId('local-channels-menu').locator('[data-local-model-state]')
+      .evaluate(marker => {
+        const avatar = marker.closest('.sidebar-menu-lead')?.querySelector('[aria-hidden="true"]')
+        if (!avatar) return null
+        const picture = avatar.getBoundingClientRect()
+        const dot = marker.getBoundingClientRect()
+        return { bottom: dot.bottom - picture.bottom, right: dot.right - picture.right }
+      })
+    assert.ok(position, 'local readiness belongs to the avatar, outside the agent label')
+    assert.ok(Math.abs(position.bottom - 1) < 0.5, 'the dot sits at the avatar bottom')
+    assert.ok(Math.abs(position.right - 1) < 0.5, 'the dot sits at the avatar right')
+  }
   await assertMarkers('online')
+  await assertAvatarBadge()
   await surfaces.getByRole('heading', { name: 'Maxis', exact: true }).waitFor()
   await page.screenshot({ fullPage: true, path: resolve(screenshots, 'local-model-online-header-and-menu.png') })
   await surfaces.getByRole('button', { name: 'Set model offline', exact: true }).click()
   await assertMarkers('offline')
+  await assertAvatarBadge()
   const redColors = await markers.locator('span[aria-hidden]').evaluateAll(nodes => nodes.map(node => getComputedStyle(node).backgroundColor))
   assert.equal(new Set(redColors).size, 1)
   assert.notEqual(redColors[0], 'rgba(0, 0, 0, 0)')

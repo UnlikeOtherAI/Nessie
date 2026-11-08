@@ -40,14 +40,14 @@ The rules below are the standing implementation contract.
   key changes fence the binding and every older host epoch; the live
   local-model setting is enforced at every use.
 
-The executor's owner-configured OpenAI-compatible extension is specified in
-[Executor OpenAI endpoints](../plans/2026-10-09-executor-openai-endpoints.md).
-Its identity is explicitly an owner configuration pin, not an observed Ollama
-weight manifest. The local/ollama provider ID remains the existing signed
+The executor serves whatever model server answers at the address its owner
+gives it: Ollama, or an OpenAI-compatible server that describes its own models,
+as specified in [Executor OpenAI endpoints](../plans/2026-10-09-executor-openai-endpoints.md).
+An OpenAI-compatible model's identity pins what its server reported, not an
+observed Ollama weight manifest. The local/ollama provider ID remains the existing signed
 local-device lane identifier; it does not select the executor transport.
 
-Owner-configured OpenAI endpoints declare vision in their configuration, and
-Ollama reports it per model. Either way the binding mirrors the reported
+OpenAI-compatible servers and Ollama both report vision per model. Either way the binding mirrors the reported
 capability and only admitted inline image bytes reach the model. Endpoint
 configuration and verification are in [Images](../plans/2026-10-09-executor-openai-endpoints.md#images).
 
@@ -131,8 +131,8 @@ re-pins anything.
   chosen, because local inference keeps prompts on the computer.
 - **Context is what the provider reports for that model, or what its owner
   enters.** Ollama's report is the model's own `context_length`, or a lower
-  `num_ctx` its owner set for the model in Ollama; an owner-configured endpoint
-  reports its configured window; a personal plan reports its plan's. Never a
+  `num_ctx` its owner set for the model in Ollama; an OpenAI-compatible
+  server reports its served window, bounded by the model's training context; a personal plan reports its plan's. Never a
   provider- or protocol-wide maximum. When the provider reports nothing, the
   computer's owner enters the context once for that model on that computer
   (`PUT /api/local-inference/hosts/:hostId/model-context`,
@@ -142,7 +142,7 @@ re-pins anything.
   Save and the heartbeat both apply this rule.
 - **Images reach any local model that reports vision.** Worker image
   preparation follows the binding's mirrored capabilities; the Ollama and
-  owner-configured transports both deliver admitted inline image bytes.
+  OpenAI-compatible transports both deliver admitted inline image bytes.
 - **There is no machine-side approval.** Picking a model on one's own paired
   computer and pressing **Save** pins it. Owner-host-only is enforced on the
   server, twice: `POST /api/agents/:agentId/local-inference/prepare` creates
@@ -270,7 +270,7 @@ re-pins anything.
   never ask, so a bounded `num_predict` is never spent on hidden thinking.
   Ollama's per-model thinking levels are not used: nothing discovers which
   models accept them ([inference-reasoning.md](inference-reasoning.md)). An
-  owner-configured OpenAI endpoint declared as a thinking model is different:
+  OpenAI-compatible model whose chat template takes `enable_thinking` is different:
   a shown turn carries the agent's effort as `reasoning_effort` and a silent
   one switches thinking off through `chat_template_kwargs`, because such a
   server thinks at its own default (Strata's is `xhigh`) unless told.

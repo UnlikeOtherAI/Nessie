@@ -2,56 +2,38 @@ import { useCallback, useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useProjectShortcuts } from '../facades/projects/shortcuts'
 import { useAuthedObjectUrl } from '../hooks/useAuthedFile'
-import { useDataUrl } from '../hooks/useDataUrl'
 import type { ProjectRecord } from '../lib/api-client'
 import { useSectionFeatures } from '../providers/useSectionFeatures'
+import { renderProjectTabIcon } from '../lib/project-icon'
+import { readNativeShellInfo } from '../lib/native-shell'
+import { useTheme } from '../providers/ThemeProvider'
+import { useFocusMode } from '../providers/FocusModeProvider'
 
 const stamp = (project: ProjectRecord) => `${project.avatarAttachmentId}:${project.avatarEmoji}`
-const emojiImage = (emoji: string | null | undefined): string | null => {
-  if (!emoji) return null
-  const canvas = document.createElement('canvas')
-  canvas.width = 72; canvas.height = 72
-  const context = canvas.getContext('2d')
-  if (!context) return null
-  context.font = '56px system-ui'
-  context.textAlign = 'center'; context.textBaseline = 'middle'
-  context.fillText(emoji, 36, 38)
-  return canvas.toDataURL('image/png')
-}
-
 const Picture = ({ project, token, onPicture }: {
   project: ProjectRecord; token: string | null
   onPicture: (id: string, stamp: string, image: string | null) => void
 }) => {
   const url = useAuthedObjectUrl(project.avatarAttachmentId ?? null, token)
-  const image = useDataUrl(url)
+  const { theme, organizationTheme, brand, signInTheme } = useTheme()
+  const { focusModeEnabled } = useFocusMode()
   useEffect(() => {
-    const fallback = emojiImage(project.avatarEmoji)
-    onPicture(project.id, stamp(project), fallback)
-    if (!image) return
     let cancelled = false
-    const bitmap = new Image()
-    bitmap.onload = () => {
-      if (cancelled) return
-      const canvas = document.createElement('canvas')
-      canvas.width = 72; canvas.height = 72
-      const context = canvas.getContext('2d')
-      if (!context) return
-      const scale = Math.max(72 / bitmap.naturalWidth, 72 / bitmap.naturalHeight)
-      const width = bitmap.naturalWidth * scale; const height = bitmap.naturalHeight * scale
-      context.drawImage(bitmap, (72 - width) / 2, (72 - height) / 2, width, height)
-      onPicture(project.id, stamp(project), canvas.toDataURL('image/png'))
-    }
-    bitmap.src = image
+    const emoji = project.avatarEmoji ?? null
+    void renderProjectTabIcon(url, emoji).catch(() => renderProjectTabIcon(null, emoji))
+      .then(image => { if (!cancelled) onPicture(project.id, stamp(project), image) })
+      .catch(() => { if (!cancelled) onPicture(project.id, stamp(project), null) })
     return () => { cancelled = true }
-  }, [image, onPicture, project])
+  }, [url, onPicture, project, theme, organizationTheme, brand, signInTheme, focusModeEnabled])
   return null
 }
 
 /** The native bar receives bytes, never authenticated or document-local blob URLs. */
 export const NativeProjectShortcuts = () => {
   const { projects, token } = useProjectShortcuts()
-  const directIds = useSectionFeatures().items.slice(0, 4).map(item => item.id)
+  const { items } = useSectionFeatures()
+  const count = readNativeShellInfo()?.platform === 'android' && items.length <= 6 ? 6 : 4
+  const directIds = items.slice(0, count).map(item => item.id)
   const visibleProjects = projects.filter(project => directIds.includes(`project:${project.id}`))
   const { pathname } = useLocation()
   // Only directly visible tabs need native picture bytes. Overflow uses
