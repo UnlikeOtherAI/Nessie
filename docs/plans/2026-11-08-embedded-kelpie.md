@@ -239,3 +239,8 @@ prebuild completed and produced no App-Bound Domains key; CocoaPods installed
 126 pods from 113 dependencies. The iOS simulator candidate is compiling from
 2eeb1cb346. Its ignored Firebase input was copied from the installed Nessie
 bundle after verifying the bundle identity, then converted to XML for Expo.
+
+The first iOS compile found the Objective-C spelling of WebKit’s HTML
+convenience API: `responseHTMLString:` rather than Swift’s `responseHTML:`. The
+adapter now uses the public selector declared by the installed SDK. The failed
+build is retained as evidence; installed startup is still unclaimed.

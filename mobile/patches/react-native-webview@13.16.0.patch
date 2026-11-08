@@ -1,5 +1,5 @@
 diff --git a/apple/RNCWebViewImpl.m b/apple/RNCWebViewImpl.m
-index 7f5c24d6e2..b4542390cc 100644
+index 7f5c24d6e2..b8285c434d 100644
 --- a/apple/RNCWebViewImpl.m
 +++ b/apple/RNCWebViewImpl.m
 @@ -126,6 +126,7 @@ RCTAutoInsetsProtocol>
@@ -40,7 +40,7 @@ index 7f5c24d6e2..b4542390cc 100644
 +  request.mainDocumentURL = url;
 +  self.nessieCacheNavigationToken = NSUUID.UUID.UUIDString;
 +  [request setValue:self.nessieCacheNavigationToken forHTTPHeaderField:@"X-Nessie-Simulated-Admin"];
-+  [_webView loadSimulatedRequest:request responseHTML:html];
++  [_webView loadSimulatedRequest:request responseHTMLString:html];
 +  return YES;
 +}
 +
