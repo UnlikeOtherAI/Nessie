@@ -20,7 +20,8 @@ const matrix = {
   finance_forecast: ['view', 'create'],
 } as const
 const mount = async (role = 'owner') => {
-  const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'http://localhost:5455/admin/advanced/access-rules' })
+  const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'http://localhost:5455/admin/advanced/access-rules',
+    pretendToBeVisual: true })
   const previous = new Map<string, PropertyDescriptor | undefined>()
   for (const [key, value] of Object.entries({ window: dom.window, document: dom.window.document,
     HTMLElement: dom.window.HTMLElement, IS_REACT_ACT_ENVIRONMENT: true })) {

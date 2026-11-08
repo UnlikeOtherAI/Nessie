@@ -16,8 +16,8 @@ const expected = resources.flatMap(resourceType =>
   matrix[resourceType].map(action => ({ resourceType, action }))) as FinanceNativeRequirement[]
 const actor = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: 'human', roles: ['owner'] },
   tenant: { organizationId: '00000000-0000-4000-8000-000000000001',
-    teamId: '00000000-0000-4000-8000-000000000002', projectId: 'ambient-project' },
-  actionContext: { requestId: 'native-policy', channelId: 'ambient-channel', agentId: 'ambient-agent', toolId: 'ambient-tool' } })
+    teamId: '00000000-0000-4000-8000-000000000002', projectId: '00000000-0000-4000-8000-000000000011' },
+  actionContext: { requestId: 'native-policy', channelId: '00000000-0000-4000-8000-000000000012', agentId: '00000000-0000-4000-8000-000000000013', toolId: '00000000-0000-4000-8000-000000000014' } })
 type Row = PolicyRuleRow & { organizationId: string }
 const row = (patch: Partial<Row> = {}): Row => ({ id: 'exact-grant', organizationId: actor.tenant.organizationId,
   resourceType: 'finance_invoice', action: 'create', scope: 'team', scopeId: actor.tenant.teamId!,
@@ -54,19 +54,19 @@ test('effective discovery includes exactly thirteen supported native pairs with 
 })
 
 test('native discovery uses only explicit org/team/principal policy scopes and does not mutate the original', async () => {
-  const f = fixture([row(), row({ scope: 'project', scopeId: 'ambient-project', effect: 'deny' }),
-    row({ scope: 'channel', scopeId: 'ambient-channel', effect: 'deny' }),
-    row({ scope: 'agent', scopeId: 'ambient-agent', effect: 'deny' }),
-    row({ scope: 'tool', scopeId: 'ambient-tool', effect: 'deny' }),
+  const f = fixture([row(), row({ scope: 'project', scopeId: '00000000-0000-4000-8000-000000000011', effect: 'deny' }),
+    row({ scope: 'channel', scopeId: '00000000-0000-4000-8000-000000000012', effect: 'deny' }),
+    row({ scope: 'agent', scopeId: '00000000-0000-4000-8000-000000000013', effect: 'deny' }),
+    row({ scope: 'tool', scopeId: '00000000-0000-4000-8000-000000000014', effect: 'deny' }),
     row({ scopeId: 'sibling-team', effect: 'deny' }), row({ organizationId: 'foreign-org', effect: 'deny' })])
   const before = structuredClone(actor)
   const result = (await nativeDecisions(f.prisma)).find(d => d.resourceType === 'finance_invoice' && d.action === 'create')!
   assert.deepEqual(result.decision, { allowed: true, policyRuleId: 'exact-grant',
     policySource: 'team:' + actor.tenant.teamId + '/allow', reasonCode: 'ALLOWED' })
   assert.deepEqual(actor, before)
-  for (const id of ['ambient-project', 'ambient-channel', 'ambient-agent', 'ambient-tool', 'sibling-team'])
+  for (const id of ['00000000-0000-4000-8000-000000000011', '00000000-0000-4000-8000-000000000012', '00000000-0000-4000-8000-000000000013', '00000000-0000-4000-8000-000000000014', 'sibling-team'])
     assert.ok(!f.queries[0]!.values.includes(id), id)
-  const projectOnly = fixture([row({ scope: 'project', scopeId: 'ambient-project' })])
+  const projectOnly = fixture([row({ scope: 'project', scopeId: '00000000-0000-4000-8000-000000000011' })])
   assert.equal((await nativeDecisions(projectOnly.prisma)).some(d => d.decision.allowed), false)
 })
 
@@ -116,11 +116,11 @@ test('missing team, invalid pairs and empty filters never produce a native allow
 })
 
 test('ordinary resource and existing draft/books discovery retain their previous scope and action set', async () => {
-  const f = fixture([row({ resourceType: 'agent', scope: 'project', scopeId: 'ambient-project' }),
-    row({ resourceType: 'finance_draft', scope: 'project', scopeId: 'ambient-project' }),
-    row({ resourceType: 'finance_books', scope: 'project', scopeId: 'ambient-project', action: 'admin' })])
+  const f = fixture([row({ resourceType: 'agent', scope: 'project', scopeId: '00000000-0000-4000-8000-000000000011' }),
+    row({ resourceType: 'finance_draft', scope: 'project', scopeId: '00000000-0000-4000-8000-000000000011' }),
+    row({ resourceType: 'finance_books', scope: 'project', scopeId: '00000000-0000-4000-8000-000000000011', action: 'admin' })])
   const result = (await getEffectivePolicy(f.prisma, actor, ['agent', 'finance_draft', 'finance_books'])).decisions
   assert.equal(result.length, 33)
   assert.equal(result.filter(d => d.decision.allowed).length, 3)
-  assert.ok(f.queries[0]!.values.includes('ambient-project'))
+  assert.ok(f.queries[0]!.values.includes('00000000-0000-4000-8000-000000000011'))
 })
