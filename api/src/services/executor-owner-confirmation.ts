@@ -1,7 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { UoaOrgRequestDeps } from '@nessie/runtime'
-import { writeAuditEntryInTransaction } from '@nessie/db'
-import { ExecutorError, EXECUTOR_ERROR_CODES, lockExecutorMutation, assertExecutorOwnerRenewal } from '@nessie/executor-manage'
+import { ExecutorError, EXECUTOR_ERROR_CODES, renewExecutorOwnerInTransaction } from '@nessie/executor-manage'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { UoaSessionIdentitySchema } from '@nessie/schemas'
 import { pairingAuthorityForActor } from './executor-pairing-identity.js'
@@ -63,10 +62,7 @@ export const confirmExecutorOwner = async (
   const organization = await prisma.organization.findUnique({ where: { id: executor.organizationId },
     select: { externalOrgId: true } })
   if (organization?.externalOrgId === null && !actor.actionContext.uoaIdentity) {
-    await prisma.$transaction(async tx => {
-      await lockExecutorMutation(tx, executorId)
-      await assertExecutorOwnerRenewal(tx, actor, executorId)
-    })
+    await prisma.$transaction(tx => renewExecutorOwnerInTransaction(tx, actor, executorId))
     return { confirmed: true }
   }
   const identity = actor.actionContext.uoaIdentity
@@ -77,20 +73,6 @@ export const confirmExecutorOwner = async (
     throw new ExecutorError(EXECUTOR_ERROR_CODES.SCOPE_ENTITLEMENT_DENIED,
       'Switch to the team this computer is paired to, then confirm.')
   }
-  await prisma.$transaction(async (tx) => {
-    await lockExecutorMutation(tx, executorId)
-    const current = await tx.executor.findUnique({ where: { id: executorId } })
-    if (!current || current.pairingOwnerUserId !== userId || current.removedAt || current.status === 'revoked') {
-      notFound()
-    }
-    await assertExecutorOwnerRenewal(tx, authority.actorContext, executorId)
-    if (!await executorOwnerConfirmationNeeded(tx, current)) return
-    await tx.executor.update({ where: { id: executorId }, data: { pairingUoaIdentity: identity } })
-    await writeAuditEntryInTransaction(tx, {
-      action: 'executor.owner_confirmed', actorId: userId, actorType: 'user',
-      organizationId: actor.tenant.organizationId, outcome: 'success',
-      requestId: actor.actionContext.requestId, resourceType: 'executor', resourceId: executorId,
-    })
-  })
+  await prisma.$transaction(tx => renewExecutorOwnerInTransaction(tx, authority.actorContext, executorId))
   return { confirmed: true }
 }

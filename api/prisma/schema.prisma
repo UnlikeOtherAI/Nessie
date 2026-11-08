@@ -7672,6 +7672,8 @@ model ExecutorHostSession {
   root             String
   status           String
   reportedAt       DateTime @map("reported_at")
+  /// Server observation time, used only to reject adoption of pre-existing unknown rows.
+  firstObservedAt  DateTime? @map("first_observed_at")
   requestedUntil   DateTime @map("requested_until")
   capturedAt       DateTime? @map("captured_at")
   screenCiphertext String?  @map("screen_ciphertext")

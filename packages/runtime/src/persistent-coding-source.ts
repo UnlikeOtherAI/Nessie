@@ -28,5 +28,6 @@ export const capturePersistentCodingSource = async (
   await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(
     hashtextextended(${`coding-source:${input.executorId}:${input.ownerKey}`}, 0))`)
   await tx.executorCodingSessionSource.createMany({ data: [{ executorId: input.executorId,
-    ownerKey: input.ownerKey, originalOwnerGeneration: input.originalOwnerGeneration ?? null, ...source }], skipDuplicates: true })
+    ownerKey: input.ownerKey, originalOwnerGeneration: input.originalOwnerGeneration ?? null, ...source }],
+  skipDuplicates: true })
 }

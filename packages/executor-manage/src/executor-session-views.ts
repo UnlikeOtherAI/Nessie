@@ -84,6 +84,7 @@ export const exchangeExecutorSessionViews = async (
       // A UUID's owner is immutable; an unrelated report cannot redirect an existing share.
       await tx.executorHostSession.createMany({
         data: [{ executorId: input.executorId, sessionId, ownerKey, ...metadata, ...inventory,
+          firstObservedAt: now,
           requestedUntil: new Date(0) }],
         skipDuplicates: true,
       })

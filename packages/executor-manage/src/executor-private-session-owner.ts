@@ -71,7 +71,8 @@ const loadOriginalOwner = async (db: Client, actor: AuthorizedActionContext, exe
   const [principal, team] = await Promise.all([
     db.user.findUnique({ where: { id: userId }, select: { uoaSub: true } }),
     db.team.findFirst({ where: { id: teamId, systemManaged: false,
-      project: { organizationId: executor.organizationId } }, select: { id: true, externalOrgId: true, externalTeamId: true } }),
+      project: { organizationId: executor.organizationId } },
+    select: { id: true, externalOrgId: true, externalTeamId: true } }),
   ])
   if (!principal || !team) return null
   const scope: ExecutorPrivateOwnerScope = { executorId, userId, organizationId: executor.organizationId,
@@ -89,7 +90,8 @@ const loadOriginalOwner = async (db: Client, actor: AuthorizedActionContext, exe
   if (!owner || owner.invalidatedAt || !exact(executor.organization.externalOrgId)
     || owner.organizationId !== executor.organizationId || owner.externalOrgId !== executor.organization.externalOrgId
     || owner.ownerUserId !== userId || owner.ownerUoaSubject !== principal.uoaSub
-    || owner.teamId !== teamId || owner.externalOrgId !== team.externalOrgId || owner.externalTeamId !== team.externalTeamId
+    || owner.teamId !== teamId || owner.externalOrgId !== team.externalOrgId
+    || owner.externalTeamId !== team.externalTeamId
     || (executor.pairingTeamId !== owner.teamId && executor.pairingTeamId !== owner.externalTeamId)
     || identity?.subject !== owner.ownerUoaSubject || identity.organizationId !== owner.externalOrgId
     || identity.teamId !== owner.externalTeamId) return null
@@ -103,7 +105,8 @@ const loadOriginalOwner = async (db: Client, actor: AuthorizedActionContext, exe
       || current.data.subject !== owner.ownerUoaSubject || current.data.organizationId !== owner.externalOrgId
       || current.data.teamId !== owner.externalTeamId || !await originalExecutorOwnerEvidence(db, owner)) return null
     const custody = await db.uoaAssuranceCredential.findUnique({ where: { id: current.data.assuranceCredentialId },
-      select: { subject: true, organizationId: true, teamId: true, tokenVersion: true, expiresAt: true, revokedAt: true } })
+      select: { subject: true, organizationId: true, teamId: true,
+        tokenVersion: true, expiresAt: true, revokedAt: true } })
     if (!custody || custody.revokedAt || custody.expiresAt.getTime() <= Date.now()
       || custody.subject !== owner.ownerUoaSubject || custody.organizationId !== owner.externalOrgId
       || custody.teamId !== owner.externalTeamId || custody.tokenVersion !== current.data.tokenVersion) return null
@@ -173,7 +176,8 @@ export const establishExecutorPrivateSessionOwner = async (
     || proof.organizationId !== identity.organizationId || proof.teamId !== identity.teamId
     || proof.tokenVersion !== identity.tokenVersion) throw new Error('EXECUTOR_ORIGINAL_OWNER_CUSTODY_UNAVAILABLE')
   await tx.executorPrivateSessionOwner.create({ data: { executorId, ownerUserId: actor.actor.actorId,
-    ownerUoaSubject: identity.subject, organizationId: actor.tenant.organizationId, externalOrgId: identity.organizationId,
+    ownerUoaSubject: identity.subject, organizationId: actor.tenant.organizationId,
+    externalOrgId: identity.organizationId,
     teamId: actor.tenant.teamId, externalTeamId: identity.teamId,
     originalAssuranceCredentialId: proof.id, originalCustodyDigest: executorOriginalCustodyDigest(proof) } })
 }

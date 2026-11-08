@@ -58,10 +58,14 @@ type ExecutorOwnership = {
 
 type OwnerClient = PrismaClient | Prisma.TransactionClient
 
+type OriginalOwnerAuthority = {
+  actor: AuthorizedActionContext; receipt: PreparedExecutorPrivateSessionOwner | null; executorId: string
+}
 export const executorCodingSessionsAllowed = (executor: ExecutorOwnership, actorUserId: string,
-  original?: { actor: AuthorizedActionContext; receipt: PreparedExecutorPrivateSessionOwner | null; executorId: string },
+  original?: OriginalOwnerAuthority,
 ): boolean => executor.scopeKind === 'private' && executor.pairingOwnerUserId === actorUserId
-  && Boolean(original && executorPrivateOwnerReceiptMatches(original.receipt, original.actor, original.executorId, actorUserId))
+  && Boolean(original && executorPrivateOwnerReceiptMatches(
+    original.receipt, original.actor, original.executorId, actorUserId))
 
 /** The reviewed bridge's server name, when the bound revision offers it. */
 export const reviewedCodingSessionsServer = (descriptor: unknown): string | null => {
@@ -96,7 +100,7 @@ const sameOwner = (stamped: unknown, expected: ExecutorCodingSessionOwner | unde
 }
 
 export type ExecutorMcpCallAuthority = {
-  originalOwner?: { actor: AuthorizedActionContext; receipt: PreparedExecutorPrivateSessionOwner | null; executorId: string }
+  originalOwner?: OriginalOwnerAuthority
   codingSessionsServer: string | null
   executor: ExecutorOwnership
   operationKey: string
@@ -124,7 +128,8 @@ export const assertExecutorMcpCallAllowed = (
   const server = isRecord(payload.args) && typeof payload.args.server === 'string' ? payload.args.server : null
   const bridge = server !== null
     && (server === EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME || server === authority.codingSessionsServer)
-  if (bridge && !executorCodingSessionsAllowed(authority.executor, authority.owner.actorUserId, authority.originalOwner)) {
+  if (bridge && !executorCodingSessionsAllowed(
+    authority.executor, authority.owner.actorUserId, authority.originalOwner)) {
     throw ownerOnlyRefusal(authority.executor)
   }
   const expected = authority.operationKey === 'mcp.call' && server !== null && server === authority.codingSessionsServer
@@ -183,12 +188,15 @@ export const assertExecutorMcpCallPayload = async (
   const contextId = await standingBindingContextId(prisma, binding)
   const refusal = await standingStartRefusal(prisma, binding, payload)
   if (refusal) throw new ExecutorError(EXECUTOR_ERROR_CODES.COMMAND_PAYLOAD_INVALID, refusal)
-  const receipt = actorContext ? await prepareExecutorPrivateSessionOwner(prisma, actorContext, binding.executorId) : null
+  const receipt = actorContext
+    ? await prepareExecutorPrivateSessionOwner(prisma, actorContext, binding.executorId) : null
   const original = actorContext
     ? await consumeExecutorPrivateSessionOwner(prisma, actorContext, binding.executorId, receipt) : null
   const serverName = isRecord(payload.args) ? payload.args.server : null
   if ((serverName === EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME || serverName === codingSessionsServer)
-    && (!original || original.generationId !== binding.originalOwnerGeneration)) throw ownerOnlyRefusal(binding.executor)
+    && (!original || original.generationId !== binding.originalOwnerGeneration)) {
+    throw ownerOnlyRefusal(binding.executor)
+  }
   assertExecutorMcpCallAllowed({
     ...(actorContext ? { originalOwner: { actor: actorContext, receipt, executorId: binding.executorId } } : {}),
     codingSessionsServer,

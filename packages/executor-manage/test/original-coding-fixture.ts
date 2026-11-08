@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { createHash, generateKeyPairSync, randomUUID, sign } from 'node:crypto'
-import type { ExecutorCodingSessionSummary } from '@nessie/schemas'
+import type { ExecutorCodingSessionSummary, ExecutorSessionViewExchange } from '@nessie/schemas'
 import { privateAssignmentFixture } from './private-assignment-fixture.js'
 import { CODING_SESSIONS_FACTS, LOCAL_APPS, localAppsDescriptor } from './lease-fixture.js'
 import { canonicalExecutorJson, canonicalExecutorPayload } from '../src/executor-canonical-json.js'
@@ -97,9 +97,9 @@ export const originalCodingFixture = async () => {
         ...(state === 'result_acknowledged' ? { result: answer } : {}) }, new Date(), { humanAuthority: f.admission })
     }
   }
-  const report = async (sessions: ExecutorCodingSessionSummary[]) => {
+  const report = async (sessions: ExecutorCodingSessionSummary[], frames: ExecutorSessionViewExchange['frames'] = []) => {
     const payload = { connectionEpoch: epoch, executorId: f.executorId, observedAt: new Date().toISOString(),
-      frames: [], sessions }
+      frames, sessions }
     return exchangeExecutorSessionViews(f.prisma, f.encryption, { ...payload,
       signature: signature('nessie.executor.daemon.session_view.v1', payload) }, new Date(), f.admission)
   }

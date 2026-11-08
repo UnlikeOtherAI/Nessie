@@ -177,7 +177,8 @@ export const claimExecutorCodePairing = async (
       if (!executor || executor.pairingOwnerUserId !== authority.userId
         || executor.status === 'revoked' || digest !== pairing.claimDigest) pairingUnavailable()
       if (org.externalOrgId !== null && executor.scopeKind === 'private'
-        && (!authority.actorContext || !await executorPrivateSessionOwnerScope(tx, authority.actorContext, executor.id))) {
+        && (!authority.actorContext
+          || !await executorPrivateSessionOwnerScope(tx, authority.actorContext, executor.id))) {
         pairingUnavailable()
       }
       return { executorId: executor.id, pairingId: pairing.id, status: 'confirmed' }

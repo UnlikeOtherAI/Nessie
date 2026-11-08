@@ -100,7 +100,8 @@ export const recordAuthorizedExecutorCommandReceipt = async (
   }
   await authorizeExecutorDaemonControlCall(prisma, control, async () => undefined, now)
   const prepared = input.receipt.state === 'result_acknowledged'
-    ? await prepareExecutorSessionStartAdmission(prisma, input.executorId, input.receipt.commandId, deps.humanAuthority) : null
+    ? await prepareExecutorSessionStartAdmission(
+      prisma, input.executorId, input.receipt.commandId, deps.humanAuthority) : null
   await authorizeExecutorDaemonControlCall(prisma, control,
     tx => recordExecutorCommandReceiptInTransaction(tx, encryptionSecret, input.executorId,
       input.receipt, input.result, prepared), now)
