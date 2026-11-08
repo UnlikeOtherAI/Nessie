@@ -11,6 +11,7 @@ import {
   COMPUTER_SYNC_TONES, computerSyncApplying, computerSyncPending, computerSyncState, openSyncConflicts,
 } from './computer-sync-state'
 import { ComputerSyncConflicts } from './ComputerSyncConflicts'
+import { OpenNessieComputer } from './OpenNessieComputer'
 
 type ComputerSyncTabProps = {
   actions: ComputerSyncActions
@@ -54,6 +55,9 @@ export const ComputerSyncTab = ({ actions, name, now, sync }: ComputerSyncTabPro
   const turnOff = sync.canDisable && !['disabled', 'not_requested'].includes(sync.status)
   const held = sync.heldDeletes
   const conflicts = openSyncConflicts(sync).concat(sync.conflicts?.items.filter((row) => row.state === 'resolving') ?? [])
+  // The states whose remedy is on the computer: its owner is sent to its Documents.
+  const remedyThere = owner && (['not_requested', 'disabled', 'root_missing'].includes(state)
+    || sync.health?.reason === 'engine_error')
   // Choices are carried out by the computer, so they are offered only while it syncs.
   const deciding = !['not_requested', 'requested', 'disabled'].includes(sync.status)
   return (
@@ -101,6 +105,7 @@ export const ComputerSyncTab = ({ actions, name, now, sync }: ComputerSyncTabPro
             ) : null}
           </div>
         ) : null}
+        {remedyThere ? <OpenNessieComputer executorId={sync.executorId} section="documents" /> : null}
         {owner ? null : <p className="text-sm text-[color:var(--tx3)]">{t('sync.ownerOnly', { name })}</p>}
       </Section>
       {held && deciding ? (

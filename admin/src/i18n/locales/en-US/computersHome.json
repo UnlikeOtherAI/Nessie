@@ -75,14 +75,14 @@
       "title": "What agents can do on a computer",
       "read": "Read files in the folders you share",
       "edit": "Edit a copy of a folder, which you approve before the real files change",
-      "run": "Run the programs you allow",
+      "run": "Run apps from UnlikeOtherAI, Claude Code, Codex and T3 Code; any other program asks you first",
       "browse": "Use the websites you allow, in a browser of its own",
       "code": "Run coding assistants (Claude Code, Codex) that you can watch",
-      "apps": "Use apps on that computer that you allow"
+      "apps": "Use the local apps installed on that computer, unless you switch them off"
     },
     "decides": {
       "title": "Who decides",
-      "body": "You do, on the computer: which folders, programs and websites agents may use is set in Nessie Computer on that machine, and only there. Here you choose which agents and which people may use the computer at all."
+      "body": "You do, on the computer. Nessie Computer there sets which folders, programs, websites and local apps agents may use. Here you choose which agents and people may use the computer at all."
     },
     "connects": {
       "title": "How it connects",
@@ -121,7 +121,7 @@
     "syncing": "Keeps your documents in a folder"
   },
   "connectRow": {
-    "body": "Open <strong>Nessie Computer</strong> on that machine and choose <strong>Add team</strong>. When it asks for Nessie’s web address, enter <addr/>. It then shows an eight-digit code: press Add a computer here and type the code in.",
+    "body": "Open <strong>Nessie Computer</strong> on that machine and choose <strong>Connect a team</strong>. It shows an eight-digit code: press <strong>Open Nessie to finish</strong> there, or press Add a computer here and type it in. On your organization’s own Nessie server, its address is <addr/>.",
     "then": "Then connect it",
     "step2": "Step 2 · Connect it to Nessie"
   },
@@ -159,7 +159,7 @@
     "intro": {
       "lead": "An agent in Nessie has no computer of its own. To open files, run programs or use a website, it needs one of yours.",
       "app": "Install <strong>Nessie Computer</strong> on the Mac, PC or Linux machine the agent should use — every computer needs its own copy. It is a separate app from Nessie itself: look for the icon with the plus.",
-      "choose": "You choose which folders, programs and websites it may use, on that computer. Nothing changes until you approve it."
+      "choose": "On that computer you choose its folders and websites. Apps from UnlikeOtherAI, Claude Code, Codex and T3 Code run by default; any other program asks you first."
     },
     "phone": "On a phone? Do the install on the computer itself. Come back here afterwards to type in its code.",
     "anotherComputer": "Install on another computer",

@@ -75,14 +75,14 @@
       "title": "Lo que pueden hacer los agentes en un ordenador",
       "read": "Leer archivos de las carpetas que compartes",
       "edit": "Editar una copia de una carpeta, que apruebas antes de que cambien los archivos reales",
-      "run": "Ejecutar los programas que permites",
+      "run": "Ejecutar apps de UnlikeOtherAI, Claude Code, Codex y T3 Code; cualquier otro programa te pregunta antes",
       "browse": "Usar los sitios web que permites, en un navegador propio",
       "code": "Ejecutar asistentes de programación (Claude Code, Codex) que puedes observar",
-      "apps": "Usar las aplicaciones de ese ordenador que permites"
+      "apps": "Usar las apps locales instaladas en ese ordenador, salvo que las desactives"
     },
     "decides": {
       "title": "Quién decide",
-      "body": "Tú, en el ordenador: qué carpetas, programas y sitios web pueden usar los agentes se configura en Nessie Computer en ese equipo, y solo allí. Aquí eliges qué agentes y qué personas pueden usar el ordenador."
+      "body": "Tú, en el ordenador. Allí Nessie Computer define qué carpetas, programas, sitios web y apps locales pueden usar los agentes. Aquí eliges qué agentes y personas pueden usar el ordenador."
     },
     "connects": {
       "title": "Cómo se conecta",
@@ -121,7 +121,7 @@
     "syncing": "Guarda tus documentos en una carpeta"
   },
   "connectRow": {
-    "body": "Abre <strong>Nessie Computer</strong> en ese equipo y elige <strong>Añadir equipo</strong>. Cuando pida la dirección web de Nessie, introduce <addr/>. Luego muestra un código de ocho dígitos: pulsa aquí Añadir un ordenador e introduce el código.",
+    "body": "Abre <strong>Nessie Computer</strong> en ese equipo y elige <strong>Conectar un equipo</strong>. Muestra un código de ocho dígitos: pulsa allí <strong>Abrir Nessie para terminar</strong>, o pulsa aquí Añadir un ordenador e introdúcelo. En el servidor de Nessie de tu organización, su dirección es <addr/>.",
     "then": "Después, conéctalo",
     "step2": "Paso 2 · Conéctalo a Nessie"
   },
@@ -159,7 +159,7 @@
     "intro": {
       "lead": "Un agente en Nessie no tiene ordenador propio. Para abrir archivos, ejecutar programas o usar un sitio web, necesita uno de los tuyos.",
       "app": "Instala <strong>Nessie Computer</strong> en el Mac, PC o equipo Linux que deba usar el agente — cada ordenador necesita su propia copia. Es una aplicación distinta de Nessie: busca el icono con el más.",
-      "choose": "Tú eliges, en ese ordenador, qué carpetas, programas y sitios web puede usar. Nada cambia hasta que lo apruebes."
+      "choose": "En ese ordenador eliges sus carpetas y sitios web. Las apps de UnlikeOtherAI, Claude Code, Codex y T3 Code funcionan de forma predeterminada; cualquier otro programa te pregunta antes."
     },
     "phone": "¿Estás en un teléfono? Haz la instalación en el propio ordenador. Después vuelve aquí para introducir su código.",
     "anotherComputer": "Instalar en otro ordenador",

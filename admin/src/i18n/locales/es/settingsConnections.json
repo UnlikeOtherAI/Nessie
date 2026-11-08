@@ -291,13 +291,13 @@
   },
   "localOllama": {
     "title": "Local Ollamá",
-    "description": "Ejecuta tus agentes con un modelo instalado en tu ordenador. Nessie Desktop o un ejecutor vinculado detectará Ollama cuando autorices ese ordenador. Este navegador nunca explora tu dispositivo.",
+    "description": "Ejecuta tus propios agentes con un modelo instalado en tu ordenador. Nessie Desktop o Nessie Computer encuentra Ollama allí cuando das permiso a ese ordenador; este navegador nunca examina tu dispositivo.",
     "looking": "Buscando modelos locales de Ollama en este ordenador. Mantén abiertos Nessie Desktop y Ollama. La conexión aparecerá cuando se verifique un modelo de chat local.",
     "finding": "Buscando Ollama…",
     "find": "Buscar Ollama en este ordenador",
-    "pairedExecutors": "Abrir ejecutores vinculados",
+    "pairedExecutors": "Abrir tus ordenadores",
     "prepareFailed": "Nessie no pudo preparar esta computadora.",
-    "notConnected": "Aún no hay ningún ordenador local conectado. Configura Nessie Desktop en este ordenador o abre el ejecutor vinculado en otro. Cuando se detecte un modelo local, selecciónalo en la sección Modelo de un agente.",
+    "notConnected": "Aún no hay ningún ordenador conectado. En este ordenador, configura Nessie Desktop; en otro, abre allí Nessie Computer. Cuando informe de un modelo local, elígelo en la sección Modelo de un agente.",
     "desktopLabel": "Nessie Desktop"
   },
   "googleCapability": {
@@ -456,7 +456,7 @@
       "terminationUncertain": "Comprueba en este ordenador que la solicitud anterior a Ollama se haya detenido antes de reanudar los modelos locales.",
       "paused": "En pausa: reanuda cuando este ordenador pueda aceptar una solicitud de agente.",
       "unknown": "Estado desconocido: Nessie no puede verificar esta conexión ahora mismo.",
-      "offline": "Sin conexión: inicia Nessie Desktop o su ejecutor en este ordenador.",
+      "offline": "Sin conexión: abre Nessie Desktop o Nessie Computer en este ordenador.",
       "onlineNoModels": "En línea: aún no se ha publicado ningún modelo de chat local verificado.",
       "onlineReady": "En línea: listo para el modelo local seleccionado.",
       "onlineLabel": "En línea",
@@ -470,7 +470,7 @@
       "resume": "Reanudar modelos locales",
       "pause": "Pausar modelos locales",
       "disconnect": "Desconectar modelos locales",
-      "disconnectBody": "Los agentes dejarán de usar los modelos locales de este ordenador. El vínculo con el ejecutor y los demás permisos de la máquina seguirán activos.",
+      "disconnectBody": "Los agentes dejarán de usar los modelos locales de este ordenador. El ordenador sigue conectado a Nessie con sus demás permisos.",
       "disconnectConfirm": "Desconectar",
       "disconnectTitle": "¿Desconectar los modelos locales?"
     },
@@ -478,7 +478,7 @@
       "modelUnavailable": "Este modelo local ya no está disponible. Actualiza Cuentas conectadas y vuelve a elegirlo."
     },
     "chatgpt": {
-      "setup": "Inicia sesión en ChatGPT localmente en un ordenador conectado compatible y luego elígelo para tus agentes privados.",
+      "setup": "Añade un plan de ChatGPT en Nessie Computer en uno de tus ordenadores, en IA, y luego elígelo para tus agentes privados.",
       "unavailableHere": "Los planes de ChatGPT no se pueden conectar a este servicio de Nessie. Aquí los agentes usan los modelos de IA del equipo o tus otros planes de IA.",
       "terminationUncertain": "La solicitud anterior puede seguir ejecutándose en OpenAI. Compruébala en este ordenador antes de reanudar.",
       "actionFailed": "No se pudo actualizar tu conexión de ChatGPT. Inténtalo de nuevo.",
@@ -490,7 +490,7 @@
       "disconnect": "Desconectar ChatGPT de Nessie",
       "disconnectBody": "Tus agentes privados dejarán de usar esta conexión. Cierra sesión en el ordenador para eliminar su inicio de sesión local en ChatGPT.",
       "disconnectTitle": "¿Desconectar ChatGPT de Nessie?",
-      "title": "ChatGPT"
+      "title": "Planes de ChatGPT"
     },
     "openComputer": "Abrir ordenador",
     "advanced": "Avanzado",

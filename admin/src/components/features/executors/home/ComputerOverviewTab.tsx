@@ -8,6 +8,7 @@ import type { ComputerDetail, ComputerPageActions } from './computer-page-model'
 import { useComputerStatus } from './computer-page-words'
 import { useComputerWords } from './computer-presentation'
 import { presenceIsConnected } from './computers-home-model'
+import { OpenNessieComputer } from './OpenNessieComputer'
 
 type ComputerOverviewTabProps = {
   actions: ComputerPageActions
@@ -133,6 +134,8 @@ export const ComputerOverviewTab = ({
               <AllowedList icon="apps" items={allowed.apps} label={t('overview.apps')} none={t('overview.appsNone')} />
             </div>
           )}
+          {/* What it allows is changed there, by its owner: the doorway goes to that screen. */}
+          {computer.access?.kind === 'yours' ? <OpenNessieComputer executorId={computer.id} section="access" /> : null}
           {computer.models ? (
             <AllowedList
               action={actions.onManageModels ? (

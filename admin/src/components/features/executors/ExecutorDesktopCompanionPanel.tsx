@@ -30,13 +30,13 @@ const failureMessage = (cause: unknown): string => {
 type CompanionAction = 'forget' | 'menuBar' | 'start' | 'stop'
 
 /**
- * Nessie Desktop ships the Nessie Executor menu bar app inside its own bundle,
+ * Nessie Desktop ships the Nessie Computer menu bar app inside its own bundle,
  * so a Mac needs no second download to run an executor. Once that app is
  * supervising the daemon it owns this Mac: Desktop says so and offers the way
  * across rather than a start button that would race it for the daemon lease.
  */
 const MENU_BAR_SUPERVISING_COPY =
-  'Nessie Executor is running this Mac. Use its menu bar icon to start or stop it.'
+  'Nessie Computer is running this Mac. Use its menu bar icon to pause or resume it.'
 
 /** Availability states that still put pairing and daemon controls on screen. */
 const offersControls = (availability: ExecutorCompanionAvailability): boolean =>
@@ -87,12 +87,12 @@ const MenuBarSection = ({
       onClick={onOpen}
       type="button"
     >
-      {busy === 'menuBar' ? 'Opening…' : 'Open Nessie Executor'}
+      {busy === 'menuBar' ? 'Opening…' : 'Open Nessie Computer'}
     </button>
     <p className="text-xs text-[color:var(--tx3)]">
       {menuBar.supervising
         ? MENU_BAR_SUPERVISING_COPY
-        : 'Choose folders and permitted programs in Nessie Executor.'}
+        : 'Choose folders and programs in Nessie Computer.'}
     </p>
   </div>
 )
@@ -172,7 +172,7 @@ export const ExecutorDesktopCompanionPanel = ({
         {availabilityCard}
         {menuBarSection ? (
           <section className="grid gap-3">
-            <h2 className="text-sm font-semibold text-[color:var(--tx)]">Nessie Executor on this Mac</h2>
+            <h2 className="text-sm font-semibold text-[color:var(--tx)]">Nessie Computer on this Mac</h2>
             {menuBarSection}
           </section>
         ) : null}
@@ -238,7 +238,7 @@ export const ExecutorDesktopCompanionPanel = ({
             </p>
             {status.daemonStatus === 'awaiting_confirmation' ? (
               <p className="text-xs text-[color:var(--tx3)]">
-                Finish pairing in Nessie Executor on this computer before starting it.
+                Finish connecting in Nessie Computer on this computer before starting it.
               </p>
             ) : null}
             <div className="flex flex-wrap gap-2">
@@ -253,7 +253,7 @@ export const ExecutorDesktopCompanionPanel = ({
               )}
             </div>
             <p className="text-xs text-[color:var(--tx3)]">
-              Folder and command permissions are controlled only in the local Nessie Executor app or CLI.
+              Folders and programs are set only in Nessie Computer on this computer.
               Nessie manages who may use this computer.
             </p>
             <div className="grid gap-1 border-t border-[color:var(--sep)] pt-3">

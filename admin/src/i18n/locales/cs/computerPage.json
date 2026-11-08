@@ -9,7 +9,7 @@
   "modelsNone": "Tento počítač nespouští žádné vlastní modely AI.",
   "deviceDialog": "Na tomto zařízení",
   "ownerConfirmation": {
-    "body": "Nessie nemůže ověřit, že tento počítač stále patří vám, takže nezobrazí jeho tým ani nepoužije vaše osobní plány AI. Potvrďte ho a bude to v pořádku.",
+    "body": "Nessie nemůže ověřit, že tento počítač stále patří vám, takže nezobrazí jeho tým ani nepoužije jeho plány ChatGPT. Potvrďte ho a bude to v pořádku.",
     "action": "Potvrdit, že je můj",
     "failed": "Počítač se nepodařilo potvrdit."
   },
