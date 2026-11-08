@@ -16,6 +16,10 @@ requesting financial data. The provider boundary is synthetic; this proves the
 Nessie doorway, not UOA team creation. It also verifies saved automatic top-up
 can be disabled with empty offers/options and collection disabled.
 
+The same command with `--overview-doorways-only` exercises Admin Overview's
+canonical attention and unavailable states, the billing doorway, and refusal
+without financial reads. It captures only the visibly changed warning states.
+
 Run `@nessie/admin test:e2e:billing-recovery` and the existing SMS recovery
 journey locally for exact purchase returns, partial-projection failures, saved
 conversation replies, and the member Ask action with zero financial reads.
