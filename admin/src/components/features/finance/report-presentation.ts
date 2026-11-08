@@ -52,7 +52,7 @@ const sourceRows = (session: FinanceSession, snapshot: FinanceReportSnapshot, ca
 const sourceTable = (sources: ReportSource[], currency: string): MockNode => table('analysis-source-table',
   ['Date', 'Entry', 'Account', 'Original', 'Converted / exclusion'], sources.map(item => [item.date, item.payee,
     item.account, financeMoney(item.originalAmount, item.currency),
-    item.exclusion ?? money(item.convertedMinor!, currency)]))
+    item.exclusion ? '—' : money(item.convertedMinor!, currency)]))
 
 export const projectReportPages = (screen: MockScreen, id: string, session: FinanceSession): MockScreen => {
   const snapshot = session.records.reports.current ?? selectFinanceReportSnapshot(session)
@@ -138,7 +138,7 @@ export const projectReportPages = (screen: MockScreen, id: string, session: Fina
         ? [...conversions(result.snapshot), ...exclusions(result.snapshot)] : [],
       financeButton('button_2124', 'Save analysis', 'analysis'), financeButton('button_2125', 'Edit analysis', 'analysis_new'),
       control('button_2126', 'reports.transactions', 'analysis_sources'), control('analysis-cancel', 'reports.cancel', 'analysis'))
-    else body.push(sourceTable(result.snapshot.sources, result.snapshot.scope.currency),
+    else body.push(sourceTable(result.snapshot.sources, result.snapshot.scope.currency), ...exclusions(result.snapshot),
       financeButton('button_2767', 'Back to analysis', 'analysis_chart'))
     return replaceFinanceBody(screen, body)
   }

@@ -41,7 +41,8 @@ keyed overrides/additions. Receipts and invoice obligations do not contribute
 additional cash. Positive supplier refunds reduce spending; outgoing customer
 refunds reduce income. Transfers/adjustments are excluded from income/spending,
 retained in counts/balances, and transfer fees remain spending. A split contributes
-its category shares once; conversion rounding remainder stays on the last share.
+its category shares once; conversion rounds half minor units away from zero symmetrically and keeps its
+rounding remainder on the last share.
 
 `applicableReportRate` requires the exact pair and transaction date, a finite
 positive decimal and a source. No implicit rate, nearest date, inverse or cross
@@ -91,7 +92,7 @@ receipt authority, ledger reducer or business reducer was replaced. No root-owne
 ## Verification record
 
 At this implementation checkpoint, the focused unit-only Turbo gate passed
-144 tests, zero failures/skips, with an explicitly dummy `DATABASE_URL`; no
+145 tests, zero failures/skips, with an explicitly dummy `DATABASE_URL`; no
 DB coverage is claimed. All seven translation catalogs, source parity
 (547 desktop/547 phone screens) and navigation gates passed. Final focused
 lint/type/browser receipts and screenshot inspection are recorded below after
