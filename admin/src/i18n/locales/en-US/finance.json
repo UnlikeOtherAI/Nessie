@@ -193,6 +193,13 @@
     "resultCount_one": "{{count}} available file",
     "resultCount_other": "{{count}} available files",
     "checking": "Checking this file’s access…",
-    "selectionFailed": "This file is no longer available. Check the source and try again."
+    "selectionFailed": "This file is no longer available. Check the source and try again.",
+    "chooseFile": "Choose existing file",
+    "chooseTicket": "Choose a ticket",
+    "ticketHint": "Choose a ticket you can read, then select one of its stored files.",
+    "noTickets": "No tickets found.",
+    "noTicketFiles": "This ticket has no stored files you can link.",
+    "ticketBatch": "{{title}} · files {{start}}–{{end}}",
+    "removeLink": "Remove link"
   }
 }

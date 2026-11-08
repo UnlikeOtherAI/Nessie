@@ -132,7 +132,10 @@ export const FinanceDraftEditor = ({ id }: { id: string }) => {
                 className="flex flex-wrap justify-between gap-3"><dt>{t(draftAmountLabels[key])}</dt>
                 <dd>{accepted.preview!.currency} {accepted.preview![key]}</dd></div>)}</dl>
             </Section> : null}
-          </> : tab === 'files' ? <DraftEvidence draftId={id} files={buffer.base?.evidence ?? []} /> : <p>{t('drafts.chooseFirst')}</p>}
+          </> : tab === 'files' ? <DraftEvidence draftId={id} files={buffer.base?.evidence ?? []} disabled={disabled || !buffer.base}
+            savedIds={editor.record.data?.content.evidence.map(file => file.attachmentId) ?? []} beforeCover={cover}
+            onChange={evidence => update(current => current.base
+              ? { ...current, base: { ...current.base, evidence } } : current)} /> : <p>{t('drafts.chooseFirst')}</p>}
         </> : null}
       </div>}
     </PageBody>

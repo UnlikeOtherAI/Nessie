@@ -166,3 +166,13 @@ used the actual type-stripped schema source with the shared installed Zod v3
 compatibility export. Eight source-projection assertions passed. All seven
 locale key/interpolation probes passed. These are not pinned package suite,
 translation-lint, typecheck, database, component or browser results.
+
+## Integrated ticket doorway
+
+The draft editor’s Linked evidence tab now offers Choose existing file. The next dialog reuses TicketSearchPicker and the canonical selected-team GET /api/tasks/search reader, including archived tickets and all boards/types. Existing board and epic callers keep their explicit filters. The shared picker can mark its portalled body private without changing ordinary callers.
+
+After a person chooses a ticket, the host reads its current canonical task detail and attachment list through the shared private Finance page-read lifecycle. Only stored, unremoved attachment references enter the evidence query. Large sources expose explicit batches of at most 100 references, labelled by their current ticket title and range. Search and result counts refer to the selected batch. The host accepts a reference only after a new one-ID query with exact current actor/team/org/source/request checks. Hidden/covered/renewed sources and unmounted or changed contexts retire old selection callbacks and clear pending state.
+
+The editor stores at most 20 evidence references and offers Remove link without deleting source bytes. Unsaved links wait for the ordinary durable draft save before exposing the existing linked-file metadata and download route. Directory metadata is not persisted. Current message, email, Clients-message and computer source readers still need their own host selection adapters; this doorway offers tickets only.
+
+The local headless draft runner includes desktop and phone source selection, same-name exact selection, refused selection and retry, accepted save/remove, hidden late-success retirement and actual page_inspect privacy checks. These authored journeys and the schema/API/component suites remain unexecuted at this integration checkpoint. The focused task registrations and native-input audit include finance-draft-evidence; native app source/build inputs remain unchanged.

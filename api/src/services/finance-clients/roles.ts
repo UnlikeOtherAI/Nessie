@@ -20,12 +20,13 @@ export const financeClientObjectId = (role: FinanceClientRole, authority: CommsC
 export const readFinanceClientRole = async (provider: CrmAuthorityProvider, catalog: CrmAuthorityCatalog,
   objectId: string) => {
   const object = catalog.objects.find(item => item.id === objectId)
-  const records = await provider.record(objectId)
-  const schema = await records.schema().catch((error: unknown) => {
+  const schemaReadFailure = (error: unknown): never => {
     if (error instanceof CrmRecordError && error.status === 404)
       throw new FinanceClientError(409, 'schema_mismatch', 'FINANCE_CLIENT_SCHEMA_MISMATCH')
     throw error
-  })
+  }
+  const records = await provider.record(objectId).catch(schemaReadFailure)
+  const schema = await records.schema().catch(schemaReadFailure)
   const name = schema.fields.find(field => field.key === schema.nameField)
   if (!object || schema.objectId !== objectId || schema.objectType !== object.key
     || !name || name.multiple || !['text', 'personal_name'].includes(name.type))

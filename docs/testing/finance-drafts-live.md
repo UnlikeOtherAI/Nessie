@@ -123,13 +123,14 @@ DraftEvidence uses the shared private page-read facade and checks the exact
 attachment ID. Downloads use downloadAuthedPath with the authenticated draft
 byte path and metadata filename, never a permanent storage URL.
 
-The canonical AttachmentViewer's downloadPath override can support these bytes,
-but its portalled filename/content needs a canonical private marker before this
-surface may expose protected previews safely. That narrow upstream seam was
-reported to the coordinator; downloads remain available in this source handoff.
-There is no proven eligible-file selection doorway for the supported existing
-message/email/Clients-message/ticket/executor-holder attachments. The coordinator
-owns that canonical interface. No Knowledge copier, bare-upload action, invented
+The canonical AttachmentViewer supports the downloadPath override and privateContent
+marker for protected portalled filename/content. That seam passed the separate
+ordinary/private portal journey. This draft surface currently offers authenticated
+downloads; any preview must reuse that canonical private viewer.
+The integrated [evidence doorway](finance-draft-evidence.md) chooses a ticket
+through its canonical human reader and accepts a current stored-file reference
+after a fresh one-ID ACL query. Other supported holder types still need host
+selection adapters. No Knowledge copier, bare-upload action, invented
 teamId, raw attachment-ID form or disabled placeholder was added. The backend
 continues to enforce original source-file access independently of Finance View.
 Already delivered bytes cannot be recalled.

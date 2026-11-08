@@ -49,7 +49,7 @@
     "test:finance-money": "node --test --import tsx src/__tests__/finance-money.test.ts",
     "test:finance-clients": "node --test --import tsx src/__tests__/finance-clients.test.ts",
     "test:finance-schedule": "node --test --import tsx src/__tests__/finance-schedule.test.ts",
-    "test:finance-drafts": "node --test --import tsx src/__tests__/finance-drafts.test.ts",
+    "test:finance-drafts": "node --test --import tsx src/__tests__/finance-drafts.test.ts src/__tests__/finance-draft-evidence.test.ts",
     "test:finance-forecast-admission": "node --test --import tsx src/__tests__/finance-forecast-admission.test.ts"
   },
   "dependencies": {

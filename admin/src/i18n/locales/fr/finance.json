@@ -191,9 +191,15 @@
     "fileDetails": "{{mime}} · {{bytes}} octets",
     "chooseNamed": "Choisir {{name}} ({{mime}}, {{bytes}} octets)",
     "resultCount_one": "{{count}} fichier disponible",
-    "resultCount_many": "{{count}} fichiers disponibles",
     "resultCount_other": "{{count}} fichiers disponibles",
     "checking": "Vérification de l’accès au fichier…",
-    "selectionFailed": "Ce fichier n’est plus disponible. Vérifiez la source et réessayez."
+    "selectionFailed": "Ce fichier n’est plus disponible. Vérifiez la source et réessayez.",
+    "chooseFile": "Choisir un fichier existant",
+    "chooseTicket": "Choisir un ticket",
+    "ticketHint": "Choisissez un ticket auquel vous avez accès, puis un de ses fichiers enregistrés.",
+    "noTickets": "Aucun ticket trouvé.",
+    "noTicketFiles": "Ce ticket ne contient aucun fichier enregistré que vous pouvez lier.",
+    "ticketBatch": "{{title}} · fichiers {{start}}–{{end}}",
+    "removeLink": "Retirer le lien"
   }
 }

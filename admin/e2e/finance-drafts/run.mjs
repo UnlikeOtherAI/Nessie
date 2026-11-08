@@ -9,6 +9,7 @@ import { createCommsPage } from '../comms/page.mjs'
 import { settled } from '../deepcrm-tools/helpers.mjs'
 import { inspectFinancePrivacy } from '../clients-finance/privacy.mjs'
 import { createFinanceDraftFixture, fixtureContent, fixtureDraftId } from './fixtures.mjs'
+import { ticketEvidenceJourney } from './evidence-journey.mjs'
 import { mainDraftJourney, storageAndReceiptJourney, newIntentJourney, conflictJourney } from './journeys.mjs'
 process.env.NESSIE_CRM_PERSON_E2E_FIXTURE = '1'
 process.env.NESSIE_DEEPCRM_TOOLS_E2E_FIXTURE = '1'
@@ -47,6 +48,21 @@ try {
       await conflictJourney({ page, context, fixture, adminUrl, take })
       assert.deepEqual(errors, []); assert.deepEqual(fixture.unhandled, [], 'Unknown reads must fail')
     } finally { fixture.release(); fixture.releaseDraftReads(); await context.close() }
+  }
+  for (const width of [1280, 390]) {
+    const fixture = createFinanceDraftFixture()
+    const { page, context } = await createCommsPage(browser, fixture, width, 900)
+    const take = async (name, locator) => {
+      await locator.waitFor(); await settled(page)
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
+      await page.screenshot({ path: resolve(shots, width + '-' + name + '.png'), fullPage: true })
+      evidence.push({ width, name, url: page.url() })
+    }
+    try {
+      await ticketEvidenceJourney({ page, fixture, adminUrl, take, privacySource: '/@fs/'
+        + repo.replaceAll('\\', '/') + '/packages/site-agent-browser/src/index.ts' })
+      assert.deepEqual(fixture.unhandled, [])
+    } finally { fixture.releaseEvidenceSelection(); await context.close() }
   }
   // One inventory component owns team paging and the complete explicit native client filter.
   {
@@ -127,7 +143,7 @@ try {
       evidence.push({ name: 'original-source-file-metadata-denial' })
       fixture.denyMetadata(false)
       await page.evaluate(() => window.dispatchEvent(new Event('focus')))
-      const download = page.getByRole('button', { name: /Download linked evidence/ })
+      const download = page.getByRole('button', { name: 'Download', exact: true })
       await download.waitFor(); fixture.denyFiles(true); await download.click()
       await page.getByText(/linked file could not be downloaded/).waitFor()
       evidence.push({ name: 'original-source-file-byte-denial-after-permitted-metadata' })

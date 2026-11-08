@@ -4,6 +4,8 @@ const answer = (route, data) => route.fulfill({ status: 200, contentType: 'appli
 const refuse = (route, status, code) => route.fulfill({ status, contentType: 'application/json',
   body: JSON.stringify({ error: { code, message: 'Fixture refusal' } }) })
 const field = value => ({ value, source: { kind: 'entered' } })
+export const evidenceTicketId = '77777777-7777-4777-8777-777777777777'
+export const evidenceFileIds = ['66666666-6666-4666-8666-666666666666', '88888888-8888-4888-8888-888888888888']
 export const fixtureDraftId = '44444444-4444-4444-8444-444444444444'
 export const fixtureContent = reference => ({ schemaVersion: 1,
   billTo: { role: 'business', reference, commercial: { legalName: field('Retained legal debtor') } },
@@ -18,6 +20,20 @@ export const createFinanceDraftFixture = () => {
   let view = true; let actions = { create: true, edit: true, revoke: true }
   let lose = false; let refuseStorageAttempt = false; let filesDenied = false; let metadataDenied = false
   let hold = null; let release = () => {}; let heldReady = Promise.resolve(); let notify = () => {}
+  const evidenceQueries = []; let selectionDenied = false
+  let evidenceHold = null; let evidenceRelease = () => {}
+  let evidenceReady = Promise.resolve(); let evidenceNotify = () => {}
+  const ticket = { id: evidenceTicketId, organizationId: base.binding.organizationId, projectId: null,
+    boardId: null, iterationId: null, storyPoints: null, fieldValues: {}, externalLink: null, agentId: null,
+    parentTaskId: null, runId: null, status: 'pending', priority: 'medium', dueDate: null, archivedAt: null,
+    title: 'Supporting work evidence', purpose: null, detail: null, assigneeUserId: null, assigneeAgentId: null,
+    assigneeName: null, ownerUserId: null, ownerName: null, createdByUserId: null, labels: [],
+    commentCount: 0, attachmentCount: 2, viewerCanEdit: false, boardPlacement: null,
+    createdAt: '2026-11-08T00:00:00Z', updatedAt: '2026-11-08T00:00:00Z' }
+  const sourceFiles = evidenceFileIds.map((id, i) => ({ id, taskId: evidenceTicketId, commentId: null,
+    filename: 'same-evidence.txt', mime: 'text/plain', kind: 'file', sizeBytes: i ? '34' : '12', width: null,
+    height: null, hasThumbnail: false, uploaderUserId: null, downloadPath: '/api/attachments/' + id,
+    thumbnailPath: null, inline: false, external: null, removed: null, createdAt: '2026-11-08T00:00:00Z' }))
   const delivered = []
   const receipt = (id, key, revision, action) => ({ operationId: key, key, contractVersion: 1,
     inputHash: 'a'.repeat(64), draftId: id, revision, action, outcome: 'committed',
@@ -36,23 +52,48 @@ export const createFinanceDraftFixture = () => {
     rows.set(id, record(id, content)); return id
   }
   seed()
-  return { ...base, rows, receipts, attempts, delivered, seed,
+  return { ...base, rows, receipts, attempts, delivered, seed, evidenceQueries,
+    denyEvidenceSelection: value => { selectionDenied = value },
+    holdEvidenceSelection: () => { evidenceHold = new Promise(done => { evidenceRelease = done });
+      evidenceReady = new Promise(done => { evidenceNotify = done }) },
+    waitForEvidenceSelection: () => evidenceReady,
+    releaseEvidenceSelection: () => { evidenceHold = null; evidenceRelease() },
     setActions: next => { actions = { ...actions, ...next } }, setView: value => { view = value },
     loseNextResponse: () => { lose = true }, refuseNextWrite: () => { refuseStorageAttempt = true },
     denyFiles: value => { filesDenied = value }, denyMetadata: value => { metadataDenied = value },
     competingSave: id => { const row = rows.get(id); row.revision++; row.content.terms = field('Other tab accepted words') },
     tombstone: id => { const row = rows.get(id); row.revision++; row.deletedAt = '2026-11-08T01:00:00Z' },
-    holdDraftReads: () => { hold = new Promise(done => { release = done }); heldReady = new Promise(done => { notify = done }) },
+    holdDraftReads: () => { hold = new Promise(done => { release = done });
+      heldReady = new Promise(done => { notify = done }) },
     waitForDraftRead: () => heldReady,
     releaseDraftReads: () => { hold = null; release() },
     async respond(route, request) {
       const url = new URL(request.url()); const path = url.pathname; const method = request.method()
+      if (path === '/api/tasks/search' && method === 'GET') return answer(route, [ticket])
+      if (path === '/api/tasks/' + evidenceTicketId && method === 'GET') return answer(route, ticket)
+      if (path === '/api/tasks/' + evidenceTicketId + '/attachments' && method === 'GET')
+        return answer(route, { attachments: sourceFiles })
       if (!path.startsWith('/api/finance/drafts')) return base.respond(route, request)
       base.calls.push({ pathname: path, query: Object.fromEntries(url.searchParams), method })
       if (!view) return refuse(route, 403, 'FINANCE_DRAFT_FORBIDDEN')
       if (path === '/api/finance/drafts/capabilities' && method === 'GET')
         return answer(route, { contractVersion: 1, organizationId: base.binding.organizationId,
           teamId: base.binding.teamId, actions: { ...actions } })
+      if (path === '/api/finance/drafts/evidence/query' && method === 'POST') {
+        const input = request.postDataJSON(); evidenceQueries.push(structuredClone(input))
+        const accepted = input.source.kind === 'ticket' && input.source.id === evidenceTicketId
+        const files = accepted && !(selectionDenied && input.attachmentIds.length === 1) ? sourceFiles
+          .filter(file => input.attachmentIds.includes(file.id) && file.filename.includes(input.search))
+          .map(({ id, filename, mime, sizeBytes }) => ({ id, filename, mime, sizeBytes })) : []
+        const body = { requestId: input.requestId, scope: { organizationId: base.binding.organizationId,
+          teamId: base.binding.teamId, actorId: base.ids.user }, source: input.source,
+          search: input.search, page: input.page, pageSize: input.pageSize, total: files.length,
+          files: files.slice(input.page * input.pageSize, (input.page + 1) * input.pageSize),
+          coverage: 'provided_source_files' }
+        const barrier = input.attachmentIds.length === 1 ? evidenceHold : null
+        if (barrier) { evidenceNotify(); await barrier }
+        return answer(route, body)
+      }
       const recovery = path.match(/^\/api\/finance\/drafts\/receipts\/([^/]+)$/)
       if (recovery && method === 'GET') return answer(route, { receipt: receipts.get(recovery[1])?.receipt ?? null })
       if (path === '/api/finance/drafts' && method === 'GET') {
@@ -69,7 +110,9 @@ export const createFinanceDraftFixture = () => {
       const metadata = path.match(/^\/api\/finance\/drafts\/([^/]+)\/files\/([^/]+)\/metadata$/)
       if (metadata && method === 'GET') {
         if (metadataDenied) return refuse(route, 403, 'FINANCE_DRAFT_FILE_FORBIDDEN')
-        return answer(route, { id: metadata[2], filename: 'Original evidence.txt', mime: 'text/plain', sizeBytes: '27' })
+        const found = sourceFiles.find(file => file.id === metadata[2])
+        return answer(route, { id: metadata[2], filename: found?.filename ?? 'Original evidence.txt',
+          mime: 'text/plain', sizeBytes: found?.sizeBytes ?? '27' })
       }
       const file = path.match(/^\/api\/finance\/drafts\/([^/]+)\/files\/([^/]+)$/)
       if (file && method === 'GET') {

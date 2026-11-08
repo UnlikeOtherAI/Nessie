@@ -193,6 +193,13 @@
     "resultCount_one": "{{count}} verfügbare Datei",
     "resultCount_other": "{{count}} verfügbare Dateien",
     "checking": "Dateizugriff wird geprüft…",
-    "selectionFailed": "Diese Datei ist nicht mehr verfügbar. Prüfen Sie die Quelle und versuchen Sie es erneut."
+    "selectionFailed": "Diese Datei ist nicht mehr verfügbar. Prüfen Sie die Quelle und versuchen Sie es erneut.",
+    "chooseFile": "Vorhandene Datei auswählen",
+    "chooseTicket": "Ticket auswählen",
+    "ticketHint": "Wählen Sie ein Ticket, auf das Sie Zugriff haben, und dann eine seiner gespeicherten Dateien.",
+    "noTickets": "Keine Tickets gefunden.",
+    "noTicketFiles": "Dieses Ticket enthält keine gespeicherten Dateien, die Sie verknüpfen können.",
+    "ticketBatch": "{{title}} · Dateien {{start}}–{{end}}",
+    "removeLink": "Verknüpfung entfernen"
   }
 }

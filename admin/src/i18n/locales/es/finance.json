@@ -191,9 +191,15 @@
     "fileDetails": "{{mime}} · {{bytes}} bytes",
     "chooseNamed": "Elegir {{name}} ({{mime}}, {{bytes}} bytes)",
     "resultCount_one": "{{count}} archivo disponible",
-    "resultCount_many": "{{count}} archivos disponibles",
     "resultCount_other": "{{count}} archivos disponibles",
     "checking": "Comprobando el acceso al archivo…",
-    "selectionFailed": "Este archivo ya no está disponible. Comprueba la fuente e inténtalo de nuevo."
+    "selectionFailed": "Este archivo ya no está disponible. Comprueba la fuente e inténtalo de nuevo.",
+    "chooseFile": "Elegir archivo existente",
+    "chooseTicket": "Elegir un ticket",
+    "ticketHint": "Elige un ticket al que tengas acceso y después uno de sus archivos guardados.",
+    "noTickets": "No se encontraron tickets.",
+    "noTicketFiles": "Este ticket no tiene archivos guardados que puedas vincular.",
+    "ticketBatch": "{{title}} · archivos {{start}}–{{end}}",
+    "removeLink": "Quitar enlace"
   }
 }
