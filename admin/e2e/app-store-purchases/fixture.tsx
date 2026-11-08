@@ -14,6 +14,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { BillingRecoveryNotice } from '../../src/components/features/billing/BillingRecoveryNotice'
 import { UoaOrganisationBillingOverview } from '../../src/components/features/billing/UoaOrganisationBillingOverview'
 import { billingCapabilityKey } from '../../src/facades/billing/hooks'
+import { isManagerCredits } from '../../src/facades/billing/credit-offers'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import '../../src/styles.css'
 
@@ -77,6 +78,7 @@ overview.sections.subscription = { state: 'confirmed', message: 'Current organis
   capabilities: statement.capabilities, actions: statement.actions,
 } }
 const credit = billingCreditsV1ConformanceFixture
+if (!isManagerCredits(credit)) throw new Error('The purchase fixture requires manager funding options')
 overview.sections.funding = { state: 'confirmed', message: 'Organisation funding options.', data: {
   capabilities: credit.capabilities, collection: credit.collection, funding_policy: credit.funding_policy,
   automatic_top_up: credit.automatic_top_up, conversion: credit.conversion,
