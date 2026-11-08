@@ -76,7 +76,7 @@ try {
     }
     const click = async label => page.getByRole('button', { name: label, exact: true }).click()
     const row = async text => page.getByRole('row').filter({ hasText: new RegExp(text) })
-      .or(page.getByRole('button', { name: new RegExp(text) })).first().click()
+      .or(page.locator('button[data-finance-node]').filter({ hasText: new RegExp(text) })).first().click()
     const back = async () => page.getByRole('button', { name: /^Back/ }).first().click()
 
     await start('overview', true)
