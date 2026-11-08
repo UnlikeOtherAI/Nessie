@@ -44,7 +44,12 @@ public final class NessieKelpieIOSHost {
         try await controller.receive(data)
     }
 
-    public func retire() {
+    public func retire(binding: String) {
+        guard nonce?.uuidString.lowercased() == binding else { return }
+        retire()
+    }
+
+    private func retire() {
         nonce = nil
         controller?.retire()
         controller = nil
