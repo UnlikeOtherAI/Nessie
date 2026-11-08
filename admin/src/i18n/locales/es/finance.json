@@ -477,6 +477,15 @@
     "requestRetained": "Tu solicitud exacta y el contexto revisado se conservan aquí. No se ha generado una respuesta del agente.",
     "noRequest": "No se ha registrado ninguna solicitud en esta conversación."
   },
+  "supplierLayout": {
+    "documentTotals": "Los totales de los documentos usan las monedas originales; no muestran cuánto se ha pagado.",
+    "nameRequired": "Introduce el nombre del proveedor.",
+    "emailInvalid": "Introduce un correo de facturación válido o deja el campo vacío.",
+    "mergeHelp": "Los documentos pertenecerán al proveedor que se conserve. El texto original del proveedor, los importes y los pagos no cambiarán.",
+    "recordPayment": "Registra un pago ya realizado. Esto no envía dinero.",
+    "newPayment": "Crea un gasto solo si el pago aún no figura en tus cuentas. Si ya figura, vincula el movimiento existente.",
+    "noPayables": "Ninguna factura de proveedor coincide con este filtro de vencimiento."
+  },
   "supplierJoins": {
     "chooseSupplier": "Elegir proveedor",
     "useDefaults": "Usar valores predeterminados del proveedor",

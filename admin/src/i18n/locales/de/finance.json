@@ -477,6 +477,15 @@
     "requestRetained": "Ihre genaue Anfrage und der geprüfte Kontext sind hier gespeichert. Es wurde keine Agentenantwort erzeugt.",
     "noRequest": "In diesem Gespräch wurde keine Anfrage festgehalten."
   },
+  "supplierLayout": {
+    "documentTotals": "Belegsummen werden in den ursprünglichen Währungen angezeigt; sie zeigen nicht, wie viel bereits bezahlt wurde.",
+    "nameRequired": "Gib einen Lieferantennamen ein.",
+    "emailInvalid": "Gib eine gültige Rechnungs-E-Mail-Adresse ein oder lass das Feld leer.",
+    "mergeHelp": "Die Belege gehören künftig zum beibehaltenen Lieferanten. Der ursprüngliche Lieferantentext, die Beträge und die Zahlungen bleiben unverändert.",
+    "recordPayment": "Erfasse eine bereits geleistete Zahlung. Dabei wird kein Geld gesendet.",
+    "newPayment": "Erstelle nur dann einen Ausgabeneintrag, wenn die Zahlung noch nicht in deinen Konten erfasst ist. Verknüpfe andernfalls den bestehenden Eintrag.",
+    "noPayables": "Keine Lieferantenrechnungen entsprechen diesem Fälligkeitsfilter."
+  },
   "supplierJoins": {
     "chooseSupplier": "Lieferanten auswählen",
     "useDefaults": "Lieferantenvorgaben verwenden",
