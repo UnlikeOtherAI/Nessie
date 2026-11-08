@@ -238,12 +238,83 @@ association. They own the actual signed route/receipt and per-target admission;
 T03C owns the carrier and native receiver binding. Integration must retain the
 original request types. No T3 producer is claimed by this intermediate commit.
 
-The runtime's `ProviderCredentialReferences.resolve(namespace, bindingId)` must
-resolve its opaque provider-owned grouping key from that explicit association.
-The key grants no credential or human authority. No parallel credential store,
-human identity copy or provider-session-to-human inference is permitted.
+The runtime subsequently confirmed that
+`ProviderCredentialReferences.resolve(namespace, bindingId)` has no original
+native caller or authoritative association mapping. It stays unbound. Cursor
+uses the original host credential seam; the separate T3-owned Codex ChatGPT
+token store is excluded. No grouping hash, native-ID substitution, parallel
+credential store or human identity inference is permitted.
 
 No native start or heavy lane is granted. The installed `e799a7aa...` service
 security reconciliation remains necessary before a concrete compatible signed
 candidate can be reviewed. Nothing in the new transport interfaces authorizes
 replacing the daily service, downgrading it, signing or installing now.
+
+### Signed T3 producer agreement
+
+Broker commit `14d3958334208a6c632554767c34326cc9c22d9a` supplies
+`T3EffectGrantReferenceSchema`/`T3EffectGrantReference` through
+`@nessie/executor-protocol/t3-session` and `VerifiedT3EffectGrant`,
+`assertVerifiedT3EffectGrant`, `createT3EffectAuthorityClient` in
+`src/t3-effect-authority-client.ts`. The client takes `()=>ExecutorLocalState`;
+`issue(selection, signal?)` and `request(reference, signal?)` return verified
+finite grants with immutable `.reference`, `.issuerOrigin` and `.consume()`.
+The exact committed sources were read via GitHub's contents API. No sibling
+commit was cherry-picked, copied into this checkout or treated as integrated.
+
+T03C now authors `requestT3EffectAuthority(directory, verifiedGrant, signal?)`,
+the managed/T3 carrier union, exact target/operation comparisons, issuer-origin
+binding and native receiver support against those exports. It reconsumes from
+the protected directory's current enrollment, checks state again after the
+response, and never takes a caller-selected backend factory. A raw inherited
+reference can only prepare a carrier that still needs signed consumption.
+The native private channel binds issuer origin in each wire digest; its managed
+host performs the protected-state comparison and actual owning-route request.
+
+The grant binds the signed offer's `hmac-sha256` request digest, not a locally
+invented digest of the input. Original IDs and all four native association
+fields remain separate. `session-requests.ts` and `host-effect-intent.ts` reject
+T3 carriers, so the managed queue cannot replace the original request lane.
+The actual private issuer's T08 admission composition, paired offered lane and
+original adapter runtime still require parent integration and qualification.
+
+`t3-session-effect.test.ts` adds forged-object/callback refusal, identity and
+native-association substitution, issuer changes, expiry and revoked/late
+permit cases to the existing public custody gate. Native target-matching cases
+are scoped under `session_effect::scope::tests`. Both are authored and unrun.
+The only additional shared registration is that test file in the existing
+public `package.json` task. No private manifest or executor pin changed.
+
+Public carrier/receiver commit:
+`54a05caf625d6d080c402a6968099759c0511843`, pushed on the same task branch.
+It depends on the broker exports above; successful compilation is not claimed
+in this checkout before parent integration. The private start-replay fixture
+now explicitly parses its managed scope after `SessionEffectAuthority.scope`
+became a managed/T3 union. That fixture is also unrun.
+
+The next requested serial tranche, after parent dependency integration and
+its explicit lane grant, is the public custody gate from this checkout's
+`executor/` directory:
+
+```powershell
+$env:NODE_OPTIONS = '--max-old-space-size=512'
+$env:TURBO_CONCURRENCY = '1'
+pnpm exec turbo run test:executor-private-assignments --config=scripts/turbo.public.json --concurrency=1
+```
+
+The task retains its build prerequisites. `scripts/compile.mjs` explicitly caps
+the compiler child at 5120 MiB; test Node remains at 512 MiB. This requires this
+checkout's own frozen, script-disabled dependencies and the ordinary source
+preparation first, in a separately granted preparation window if absent. Never
+borrow sibling `node_modules` or generated outputs. Use the assigned dedicated
+`DATABASE_URL` for package qualification; this public fixture set itself does
+not access a database. Leave the protected UOA and PG ports untouched.
+
+Request the native `session_effect::` filter separately using the already
+documented `cargo test --locked --release --jobs 1 --manifest-path
+executor/native/Cargo.toml session_effect:: -- --test-threads=1` command and this
+checkout's ignored target directory. It covers both target matching and issuer
+frame continuity, not a signed launch. Reserve no idle lane. Maxis must have
+at least 12 GiB free at actual start, with one heavy job. The leased/unleased
+process, live-session and actual signed private-route gates follow only after
+their own prerequisites and bounded windows are granted.
