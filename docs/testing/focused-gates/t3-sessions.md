@@ -39,6 +39,18 @@ journeys must be qualified together after parent integration. All remain unrun
 under SOURCE/TINY.
 ## Gateway wire
 
+The admin `test:coding-session-mcp` gate includes
+`t3-finite-read-transport.test.ts`. It exercises the authenticated ApiClient
+envelope, exact encoded input, cancellation before dispatch, account/team and
+route retirement, late response suppression, and bounded shared result decoding.
+These five fixtures are authored and unrun. The transport is
+`createT3FiniteReadTransport(api, executorId, context?)` in
+`admin/src/facades/executors/t3-session/finite-read.ts`; `read(body, { signal })`
+requires the caller's route/source lifetime and captures the selected-team
+context when constructed. It stores no credentials or grants and does not
+register page tools. The canonical human endpoint and current page readiness
+must be integrated before a mounted WebMCP journey can be qualified.
+
 `@nessie/api` declares `test:t3-session-wire`, covering the actual mounted Fastify
 HTTP/RPC registrations and original Effect codecs/framing with synthetic broker
 fixtures, plus real production-ingress rejection before service access. The application
