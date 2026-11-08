@@ -260,13 +260,28 @@ Secret values and their content digests never become backend receipts, daemon
 DTOs or logs. Duplicate slots each require a separate one-use read.
 
 The initial contract has one absolute deadline: no later than five seconds from
-backend issuance, the observation deadline or any current operation, source,
+native preparation observation, the observation deadline or any current operation, source,
 graph, relay or issuer deadline. Acceptance, child execution, clearance and value
 delivery must all finish before it. Native expiration terminates/cleans up the
 child and releases no value. Timeout or uncertain delivery consumes the read
 permanently; replay cannot extend expiry, retry the child or switch slots. This
 does not inherit the original resolver's 45-second timeout. Longer execution
 would require a separately agreed execution/release protocol.
+
+The agreed protocol names are `T3ExecutionSecretReadPreparationPayloadSchema`
+(`T3ExecutionSecretReadPreparation`) and `T3ExecutionSecretReadAdmissionSchema`
+(`T3ExecutionSecretReadAdmission`), under distinct
+`nessie.t3.execution.secret-read-preparation.v1` and
+`nessie.t3.execution.secret-read.v1` domains. These names describe the pending
+shared source contract; they are not backend exports or a readiness claim.
+Preparation binds action `selected-provider-secret-read`, the full original
+binding/custody, accepted graph nonce, native plan/read identities and digest,
+held resource/settings/config evidence, environment slot and graph-local sink
+identity, recipient generation, trusted tool installation/image/version/process,
+and exact account/reference. `maxValueBytes` is fixed at 65536. Preparation's
+nonce is its read ID; backend admission gets a separate nonce and the SHA-256
+of the exact preparation receipt payload. Evidence is preserved exactly, and
+backend issuance cannot restart the observation's five-second window.
 
 Backend implementation will consume the existing sealed normal operation and
 current graph/relay through `consumeT3NativeExecutionContext`, verify the
