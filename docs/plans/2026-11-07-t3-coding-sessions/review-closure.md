@@ -369,9 +369,21 @@ The structural tuple digest supplies correlation, not bearer authority. Target,
 tool, purpose, command, generation and result checks must precede content access
 and publication, including replay and failure paths. Lists enumerate only
 explicit admitted managed identities with bounded pagination. Unknown native
-or legacy sessions cannot be stamped retroactively. The committed codecs,
-paired-mode proof, uncertain-start recovery and positive/negative functional
-qualification remain pending; this direction is not wire approval or closure.
+or legacy sessions cannot be stamped retroactively. This direction is not
+wire approval or closure.
+
+The first public source checkpoint, `f5462b8ac8f3c2c359ac1f3bfcc2d7cc608e32d2`,
+is inspected but unintegrated; the executor pin remains `5688c25`. Its strict
+protocol describes managed-start evidence, a bounded operation/purpose/target
+scope and authenticated accepted-pairing source references. The source adds
+before-read checks and explicit managed lists. Result/sidecar publication,
+private creation/delivery stamping, viewer leases and complete replay/control
+wiring remain unfinished. Replay must distinguish metadata-only crash states
+from the durable original start outcome, and exclusive metadata conflicts must
+fail before requests or host startup. Current epoch/revision and authority
+freshness also need execution/publication checks. Its tests are authored but
+unrun; neither the passive engine's prior qualification nor this source
+inspection establishes the new bridge's security or runtime correctness.
 
 The independent [T03C source review](../../reviews/2026-11-08-t03c-original-custody-source-review.md)
 at `4bc8492d7a507996659bb481d63cd633383a8e0b` is integrated through
