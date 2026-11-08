@@ -5,7 +5,9 @@ import { useFolderSyncComputers } from '../../../../facades/executors/folder-syn
 import {
   useExecutorList, useExecutors, useMyExecutorWorkspaceReviews, type ExecutorListRecord,
 } from '../../../../facades/executors/hooks'
-import type { ComputerAccess, ComputerPresence, ComputerSummary, ComputersHomeData } from './computers-home-model'
+import {
+  withOwnerPause, type ComputerAccess, type ComputerPresence, type ComputerSummary, type ComputersHomeData,
+} from './computers-home-model'
 
 /**
  * The seven server states, in the five words a person reads. Not finished
@@ -50,7 +52,7 @@ export const useComputerSummaries = () => {
     id: record.id,
     name: record.label,
     ...(record.platformFacts ? { os: record.platformFacts.platform.os } : {}),
-    presence: PRESENCE[record.status],
+    presence: withOwnerPause(PRESENCE[record.status], record),
     ...(record.lastSeenAt ? { lastSeenAt: record.lastSeenAt } : {}),
     running: running.data?.get(record.id) ?? 0,
     ...(live.has(record.id) ? { syncing: true } : {}),

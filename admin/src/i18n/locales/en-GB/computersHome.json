@@ -42,6 +42,10 @@
     "error": {
       "label": "Problem",
       "title": "It reported a problem. Open it to see what happened."
+    },
+    "ownerPaused": {
+      "label": "Paused on the computer",
+      "title": "Its owner paused it in Nessie Computer. Work waits until they resume it there."
     }
   },
   "ago": {
@@ -86,6 +90,7 @@
     "words": {
       "title": "What the words mean",
       "online": "connected, agents can use it now.",
+      "ownerPaused": "connected, but its owner paused it in Nessie Computer; work waits until they resume it.",
       "offline": "asleep or Nessie Computer is not running; work waits.",
       "paused": "paused here in Nessie until someone turns it back on.",
       "disconnected": "its connection to Nessie was ended; add it again to use it.",

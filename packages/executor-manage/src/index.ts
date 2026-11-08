@@ -111,6 +111,7 @@ export {
 export {
   EXECUTOR_HEARTBEAT_FRESHNESS_MS,
   executorHeartbeatCutoff,
+  executorTakesWork,
   expireStaleExecutorHeartbeats,
 } from './executor-liveness.js'
 export { canonicalExecutorPayload } from './executor-canonical-json.js'

@@ -109,6 +109,7 @@ export const requireDaemonExecutor = async (
       monitorObservedAt: true,
       monitorRequestedUntil: true,
       machinePublicKey: true,
+      ownerPausedAt: true,
       status: true,
     },
   })

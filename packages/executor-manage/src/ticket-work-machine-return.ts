@@ -1,7 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { StandingPolicyPinnedTermsSchema, type ExecutorStandingPolicySuspendedReason } from '@nessie/schemas'
 
-import { executorHeartbeatCutoff } from './executor-liveness.js'
+import { executorTakesWork } from './executor-liveness.js'
 import { loadStandingPolicyAgentPin } from './executor-standing-policy-agent.js'
 import { standingPolicyMachineRevision } from './executor-standing-policy-machines.js'
 import {
@@ -40,7 +40,7 @@ import { releaseTicketWorkSessionsInTransaction } from './ticket-work-session-re
 
 type Waiting = {
   agentId: string
-  executor: { lastSeenAt: Date | null; removedAt: Date | null; status: string } | null
+  executor: { lastSeenAt: Date | null; ownerPausedAt: Date | null; removedAt: Date | null; status: string } | null
   executorId: string | null
   id: string
   organizationId: string
@@ -57,16 +57,9 @@ type Waiting = {
 const WAITING_SELECT = {
   agentId: true, executorId: true, id: true, organizationId: true, policyId: true, sessionIds: true, startedAt: true,
   stateReason: true, status: true, taskId: true, triggerId: true,
-  executor: { select: { lastSeenAt: true, removedAt: true, status: true } },
+  executor: { select: { lastSeenAt: true, ownerPausedAt: true, removedAt: true, status: true } },
   policy: { select: { status: true } },
 } as const
-
-/** Whether a machine is heard from now: online, and a heartbeat inside the freshness window. */
-export const ticketWorkMachineOnline = (
-  executor: { lastSeenAt: Date | null; removedAt: Date | null; status: string } | null,
-  now: Date,
-): boolean => Boolean(executor && !executor.removedAt && executor.status === 'online'
-  && executor.lastSeenAt && executor.lastSeenAt >= executorHeartbeatCutoff(now))
 
 const loadWaiting = async (tx: Prisma.TransactionClient, workId: string): Promise<Waiting | null> => {
   const work = await tx.agentTicketWork.findUnique({ where: { id: workId }, select: WAITING_SELECT })
@@ -125,7 +118,7 @@ export const resumeTicketWorkOnItsMachineInTransaction = async (
   const now = input.now ?? new Date()
   const work = await loadWaiting(tx, input.workId)
   if (!work) return 'not_waiting'
-  if (!ticketWorkMachineOnline(work.executor, now)) return 'still_offline'
+  if (!executorTakesWork(work.executor, now)) return 'still_offline'
   // Handed to a policy whose pool does not name this machine: it was never
   // the new policy's to bind, so the work queues for one that is.
   if (work.policy?.status === 'live' && work.policyId && await tx.executorStandingPolicyExecutor.count({
@@ -178,7 +171,7 @@ export const requeueStrandedTicketWorkInTransaction = async (
 ): Promise<boolean> => {
   const now = input.now ?? new Date()
   const work = await loadWaiting(tx, input.workId)
-  if (!work?.policyId || work.policy?.status !== 'live' || ticketWorkMachineOnline(work.executor, now)) {
+  if (!work?.policyId || work.policy?.status !== 'live' || executorTakesWork(work.executor, now)) {
     return false
   }
   const since = await waitingSince(tx, work)

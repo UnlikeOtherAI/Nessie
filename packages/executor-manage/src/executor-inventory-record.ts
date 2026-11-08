@@ -16,6 +16,7 @@ type ExecutorRow = {
   status: 'pending_pairing' | 'online' | 'offline' | 'paused' | 'draining' | 'revoked' | 'error'
   authorizationRevision: number
   lastSeenAt: Date | null
+  ownerPausedAt: Date | null
   statusDetail: string | null
   createdAt: Date
   updatedAt: Date
@@ -39,6 +40,8 @@ export type ExecutorRecord = {
   status: ExecutorRow['status']
   authorizationRevision: number
   lastSeenAt?: string
+  /** Present while its owner has paused it on the computer: "Paused on the computer". */
+  ownerPausedAt?: string
   statusDetail?: string
   createdAt: string
   updatedAt: string
@@ -66,6 +69,7 @@ export const recordFromRow = (row: ExecutorRow, viewerUserId?: string): Executor
   status: row.status,
   authorizationRevision: row.authorizationRevision,
   ...(row.lastSeenAt ? { lastSeenAt: row.lastSeenAt.toISOString() } : {}),
+  ...(row.ownerPausedAt ? { ownerPausedAt: row.ownerPausedAt.toISOString() } : {}),
   ...(row.statusDetail ? { statusDetail: row.statusDetail } : {}),
   createdAt: row.createdAt.toISOString(),
   updatedAt: row.updatedAt.toISOString(),

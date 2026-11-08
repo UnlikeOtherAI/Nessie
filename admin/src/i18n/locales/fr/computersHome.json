@@ -42,6 +42,10 @@
     "error": {
       "label": "Problème",
       "title": "Il a signalé un problème. Ouvrez-le pour voir ce qui s’est passé."
+    },
+    "ownerPaused": {
+      "label": "En pause sur l’ordinateur",
+      "title": "Son propriétaire l’a mis en pause dans Nessie Computer. Le travail attend qu’il le reprenne là-bas."
     }
   },
   "ago": {
@@ -86,6 +90,7 @@
     "words": {
       "title": "Ce que les mots veulent dire",
       "online": "connecté, les agents peuvent l’utiliser maintenant.",
+      "ownerPaused": "connecté, mais son propriétaire l’a mis en pause dans Nessie Computer ; le travail attend qu’il le reprenne.",
       "offline": "en veille ou Nessie Computer ne tourne pas ; le travail attend.",
       "paused": "mis en pause ici dans Nessie jusqu’à ce que quelqu’un le réactive.",
       "disconnected": "sa connexion à Nessie a été coupée ; ajoutez-le de nouveau pour l’utiliser.",

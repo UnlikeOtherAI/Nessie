@@ -21,7 +21,7 @@ import {
   ExecutorAvailabilityRequestSchema,
   ExecutorAvailabilityResponseSchema as ExecutorAvailabilityResponseContractSchema,
   ExecutorPairingInvitationResponseSchema,
-  ExecutorRecordResponseSchema,
+  ExecutorComputerRecordSchema,
   ExecutorRunBindRequestSchema,
   ExecutorRunBindResponseSchema,
   ExecutorRunLaunchRequestSchema,
@@ -40,7 +40,8 @@ import { z } from 'zod'
 
 import { NonEmptyStringSchema } from './shared.js'
 
-export const ExecutorRecordSchema = ExecutorRecordResponseSchema
+// The wire record plus the owner's pause on the computer (`ExecutorComputerRecordSchema`).
+export const ExecutorRecordSchema = ExecutorComputerRecordSchema
 export type ExecutorRecord = z.infer<typeof ExecutorRecordSchema>
 
 export const ExecutorAvailabilityRequestBodySchema = ExecutorAvailabilityRequestSchema
