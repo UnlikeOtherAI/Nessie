@@ -20,11 +20,14 @@ const mobile = JSON.parse(readFileSync(new URL('mobile.json', data), 'utf8')) as
 const defaults = JSON.parse(readFileSync(new URL('manifest.json', data), 'utf8')).defaults
 const initial = (): FinanceSession => ({ records: initialFinanceRecords(), fields: {}, savedFields: {},
   state: { ...defaults }, epoch: 0, menuScreen: 'overview' })
-const rows = (screen: string, menu = screen) => financeMenuModel(screen, menu, key => key, 'Clients').groups[0]!.items.items!
+const rows = (screen: string, menu = screen, frame: 'aside' | 'pane' = 'aside') =>
+  financeMenuModel(screen, menu, key => key, 'Clients', frame).groups[0]!.items.items!
 
 test('one flat scenario model preserves every authored destination without duplicate read-only addresses', () => {
   assert.equal(rows('finance_menu').length, 9)
-  assert.equal(rows('retail_menu').length, 8)
+  assert.equal(rows('retail_menu', 'retail_menu', 'pane').length, 8)
+  assert.equal(rows('retail_menu').length, 9)
+  assert.equal(rows('retail_menu')[0]!.id, 'overview')
   assert.deepEqual(rows('readonly_menu').map(item => 'to' in item ? item.to : undefined),
     ['/finance/readonly_finance', '/finance/readonly_receipts'])
   assert.deepEqual(rows('access_lost').map(item => 'to' in item ? item.to : undefined), ['/finance/clients_finance_off'])
