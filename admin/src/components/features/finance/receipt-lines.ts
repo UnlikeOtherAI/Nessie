@@ -1,6 +1,7 @@
 import { financeField, type FinanceCommand, type FinanceSession, type FinanceTransition } from './finance-records'
 import { receiptDraftValues, receiptForScreen } from './receipt-editor'
-import { putReceipt, receiptLineTotals, receiptMinor, setReceiptLineEditor, type ReceiptLine } from './receipt-model'
+import { currencyPrecision, putReceipt, receiptLineTotals, receiptMinor, setReceiptLineEditor, type ReceiptLine } from './receipt-model'
+import { receiptDecimal, receiptMinorText } from './receipt-decimal'
 
 const newLineTax = (session: FinanceSession): string => {
   const choice = receiptDraftValues('receipt_review', session).taxTreatment
@@ -18,9 +19,8 @@ export const receiptLineValues = (screen: string, session: FinanceSession): Reco
     input_338: line?.price ?? '', select_340: line?.tax === '20%' ? 'Standard VAT' : line?.tax ?? 'Standard VAT' }
   const totals = line && receiptLineTotals(line, receipt.values.currency)
   return { input_324: line?.quantity ?? '', input_325: line?.price ?? '',
-    input_327: editor?.net ?? (totals ? (totals.net / 10 ** (receipt.values.currency.startsWith('KWD') ? 3
-      : receipt.values.currency.startsWith('JPY') ? 0 : 2)).toFixed(receipt.values.currency.startsWith('KWD') ? 3
-      : receipt.values.currency.startsWith('JPY') ? 0 : 2) : ''), input_328: line?.tax ?? '' }
+    input_327: editor?.net ?? (totals ? receiptMinorText(totals.net, currencyPrecision(receipt.values.currency)) : ''),
+    input_328: line?.tax ?? '' }
 }
 export const editReceiptLineField = (session: FinanceSession, screen: string,
   id: string, value: string): FinanceSession | undefined => {
@@ -65,8 +65,9 @@ export const reduceReceiptLines = (command: FinanceCommand, transition: FinanceT
       quantity: read('input_324'), price: read('input_325'), tax: read('input_328') }
     const errors: Record<string, string> = {}, totals = receiptLineTotals(line, receipt.values.currency)
     if (!line.description.trim()) errors.input_336 = 'required'
-    if (!/^\d+(?:\.\d{1,6})?$/.test(line.quantity) || !Number.isFinite(Number(line.quantity))
-      || Number(line.quantity) <= 0) errors[screen === 'receipt_lines' ? 'input_324' : 'input_337'] = 'quantity'
+    if (!receiptDecimal(line.quantity, 6)?.numerator) {
+      errors[screen === 'receipt_lines' ? 'input_324' : 'input_337'] = 'quantity'
+    }
     if (receiptMinor(line.price, receipt.values.currency) === undefined || !totals) {
       errors[screen === 'receipt_lines' ? 'input_325' : 'input_338'] = 'amount'
     }
