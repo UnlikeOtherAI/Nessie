@@ -48,7 +48,12 @@ try {
     })
     const open = async (extra = '') => {
       await page.goto(ADMIN_URL + '/e2e/computers-home/index.html?page=computer&tab=overview&software=available' + extra)
-      await page.getByTestId('computer-software').getByText('Nessie Computer ' + beforeVersion, { exact: true }).waitFor()
+      try {
+        await page.getByTestId('computer-software').getByText('Nessie Computer ' + beforeVersion, { exact: true }).waitFor()
+      } catch (error) {
+        await page.screenshot({ path: resolve(output, 'load-failed-' + width + '.png'), fullPage: true })
+        throw new Error('Software panel did not load: ' + await page.locator('body').innerText() + '\n' + errors.join('\n'), { cause: error })
+      }
     }
     const panel = page.getByTestId('computer-software')
     const picture = name => page.screenshot({ animations: 'disabled', path: resolve(output, name + '-' + width + '.png') })
