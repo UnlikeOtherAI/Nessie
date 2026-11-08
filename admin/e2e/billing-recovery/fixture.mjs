@@ -56,6 +56,9 @@ export const fixtureContext = async (browser, {
     creditReadTimes: [],
     purchases: 0,
     billingRequests: [],
+    financialReads: [],
+    retiredReads: [],
+    notifications: [],
   }
   await context.route('**/api/**', async (route) => {
     const url = new URL(route.request().url())
@@ -68,25 +71,34 @@ export const fixtureContext = async (browser, {
       if (state.capabilityError) return route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE' } } })
       return json({ canManageBilling: canManage, canReadStatement: canManage, scope })
     }
+    if (path === '/api/billing/credits/funding-request') {
+      state.notifications.push(route.request().postDataJSON())
+      return json({ delivered: true })
+    }
+    if (['/api/billing/credits', '/api/billing/statement'].includes(path)) {
+      state.retiredReads.push(path)
+      return route.fulfill({ status: 410, json: { error: { code: 'RETIRED_FIXTURE' } } })
+    }
+    if (path.startsWith('/api/billing/')) {
+      state.financialReads.push(path)
+      if (!canManage) return route.fulfill({ status: 403, json: { error: { code: 'BILLING_MANAGER_REQUIRED' } } })
+    }
+    if (path === '/api/billing/region') return json({ region: 'US', currency: 'USD', can_set: false,
+      suggested_region: null, suggested_currency: null, suggested_from: null })
     if (path === '/api/designer/chat') return route.fulfill({
       contentType: 'text/event-stream',
       body: 'event: error\ndata: {"code":"CREDITS_EXHAUSTED"}\n\n',
     })
     if (path === '/api/inference/model-tiers') return json({ enabled: false, tiers: [] })
-    if (path === '/api/billing/credits') {
-      state.reads += 1
-      state.creditReadTimes.push(Date.now())
-      if (state.creditsFailure) return route.fulfill({
-        status: 503, json: { error: { code: 'UOA_BILLING_UPSTREAM_REJECTED' } },
-      })
-      const locale = url.searchParams.get('locale')
-      assert.ok(sourceFixtures[locale], 'credits must request a supported selected language')
-      return json(locale === initialLocale ? state.credits : sourceFixtures[locale][canManage ? 'credits-manager' : 'credits-member'])
-    }
     if (path === '/api/billing/overview') {
       state.reads += 1
       state.creditReadTimes.push(Date.now())
-      const overview = organisationOverview({ credits: state.credits, statement: state.statement,
+      const locale = url.searchParams.get('locale')
+      assert.ok(sourceFixtures[locale], 'overview must use a supported selected language')
+      const source = locale === initialLocale ? state : {
+        credits: sourceFixtures[locale]['credits-manager'], statement: sourceFixtures[locale].statement,
+      }
+      const overview = organisationOverview({ credits: source.credits, statement: source.statement, locale,
         subject: { product: 'nessie', organisation_id: ids.org, team_id: ids.team, user_id: ids.user } })
       if (state.creditsFailure) overview.sections.credits = {
         state: 'unavailable', code: 'UOA_BILLING_UPSTREAM_REJECTED', message: 'Credits are unavailable.',
@@ -117,8 +129,6 @@ export const fixtureContext = async (browser, {
         } : {}),
       })
     }
-    if (path === '/api/billing/statement') return json(url.searchParams.get('locale') === initialLocale
-      ? state.statement : sourceFixtures[url.searchParams.get('locale')].statement)
     if (path === '/api/billing/recurring-addons') return json(url.searchParams.get('locale') === initialLocale
       ? state.addons : sourceFixtures[url.searchParams.get('locale')].addons)
     if (path.startsWith('/api/billing/credits/top-ups/')) {

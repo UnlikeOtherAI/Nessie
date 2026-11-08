@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises'
+import { organisationPresentation } from './presentation.mjs'
 
 const source = JSON.parse(await readFile(new URL(
   '../../../packages/billing-statement-protocol/fixtures/billing-organisation-v1.example.json', import.meta.url), 'utf8'))
@@ -35,8 +36,15 @@ export const disableAutomaticTopUpFixture = (automatic) => {
 }
 
 /** Synthetic canonical organisation responses for the real browser boundary. */
-export const organisationOverview = ({ credits, statement, subject, billingContext }) => {
+export const organisationOverview = ({ credits, statement, subject, billingContext, locale = 'en-GB' }) => {
   const overview = structuredClone(source.overview)
+  const [confirmed, pending, balance, balancePending] = organisationPresentation[locale]
+  overview.sections.accrued_bill.message = pending
+  overview.sections.credits.message = balance
+  overview.sections.credits.data.billing_status.message = balancePending
+  for (const section of [overview.sections.funding, overview.sections.subscription, overview.sections.history]) {
+    section.message = confirmed
+  }
   overview.subject = { ...subject }
   overview.financial_scope.organisation_id = subject.organisation_id
   const mode = credits?.collection.stripe_mode ?? statement?.collection.stripe_mode

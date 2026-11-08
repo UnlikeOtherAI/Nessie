@@ -997,3 +997,10 @@ launch for owners, admins and members, without restoring a removed team or
 requesting financial data. The provider boundary is synthetic; this proves the
 Nessie doorway, not UOA team creation. It also verifies saved automatic top-up
 can be disabled with empty offers/options and collection disabled.
+
+Run `@nessie/admin test:e2e:billing-recovery` and the existing SMS recovery
+journey locally for exact purchase returns, partial-projection failures, saved
+conversation replies, and the member Ask action with zero financial reads.
+Their HTTP/provider boundaries remain synthetic. The responsive recovery checks
+cover customer billing; operator budget admission retains its separate
+`test:e2e:billing-budget-admission` gate.
