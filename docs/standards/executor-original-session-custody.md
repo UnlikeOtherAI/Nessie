@@ -100,6 +100,8 @@ command cancellation, ended conversation leases, stopped control-plane sessions
 and durable coding-session close requests. SQL invalidation performs those
 effects rather than merely denying future lookups. System withdrawal is
 separate from human Close and still works after the former owner loses admission.
+Scope changes to a renewed current carrier fence accepted work independently of
+the original evidence row; they do not relabel that historical owner.
 The daemon's signed poll/reconnect observes the fence. A close request or stopped
 database status is not proof of native/provider exit; later daemon observation
 and actual installed-host checks establish that separately.
