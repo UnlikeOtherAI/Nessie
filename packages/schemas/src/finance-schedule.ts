@@ -123,7 +123,7 @@ export type FinanceScheduleContribution = z.infer<typeof FinanceScheduleContribu
 export const FinanceScheduleExclusionSchema = z.object({
   documentId: Id, eventId: Id.nullable(), reason: z.enum(['not_known_at_cutoff', 'not_effective_at_cutoff',
     'after_origin_sequence', 'superseded_revision', 'draft', 'void', 'evidence_only', 'client_filter',
-    'reversed_allocation', 'allocation_reversal']),
+    'reversed_allocation', 'allocation_reversal', 'association_unresolved']),
 }).strict()
 export type FinanceScheduleExclusion = z.infer<typeof FinanceScheduleExclusionSchema>
 export const FinanceScheduleCurrencyTotalSchema = FinanceSchedulePartitionSchema.extend({

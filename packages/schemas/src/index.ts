@@ -216,19 +216,7 @@ export * from './hubspot-sync.js'
 
 export { buildNessieResourcePath } from './resource-links.js'
 export * from './comms-crm-records.js'
-export {
-  FinanceClientRoleSchema, FinanceClientRefSchema, FinanceClientBindingSchema,
-  FinanceClientFailureStateSchema, FinanceClientErrorDetailsSchema, FinanceClientRoleCapabilitySchema,
-  FinanceClientProvenanceSchema,
-  FinanceClientCapabilitiesSchema, FinanceClientContactFieldSchema, FinanceClientRecordSchema,
-  FinanceClientPageSchema, FinanceClientResolutionSchema, FinanceClientSearchQuerySchema,
-  FinanceClientResolveQuerySchema, FinanceClientNamespaceTransitionSchema, FinanceClientNamespaceSchema,
-  type FinanceClientRef, type FinanceClientBinding, type FinanceClientRole, type FinanceClientFailureState,
-  type FinanceClientRoleCapability, type FinanceClientCapabilities, type FinanceClientRecord,
-  type FinanceClientSearchQuery, type FinanceClientPage, type FinanceClientResolution,
-  type FinanceClientProvenance, type FinanceClientContactField, type FinanceClientErrorDetails,
-  type FinanceClientNamespaceTransition,
-} from './finance-clients.js'
+export * from './finance-clients.js'
 
 export * from './comms-customer-imports.js'
 export * from './comms-contact-lists.js'
@@ -341,41 +329,4 @@ export * from './finance-issuer.js'
 export * from './finance-capabilities.js'
 export * from './finance-money.js'
 
-export {
-  FINANCE_SCHEDULE_POLICY_VERSION,
-  FINANCE_SCHEDULE_CORRECTION_VERSION,
-  FINANCE_SCHEDULE_DISPUTE_VERSION,
-  FINANCE_SCHEDULE_LIMITS,
-  FINANCE_SCHEDULE_CAPABILITIES,
-  FinanceScheduleSequenceSchema,
-  FinanceScheduleDateSchema,
-  FinanceScheduleInstantSchema,
-  FinanceScheduleCapabilitySchema,
-  FinanceScheduleBucketSchema,
-  FinanceScheduleCoverageSchema,
-  FinanceScheduleSourceSchema,
-  FinanceSchedulePopulationSchema,
-  FinanceScheduleDocumentSchema,
-  FinanceScheduleEventSchema,
-  FinanceScheduleScenarioSchema,
-  FinanceScheduleInputSchema,
-  FinanceSchedulePartitionSchema,
-  FinanceScheduleContributionSchema,
-  FinanceScheduleExclusionSchema,
-  FinanceScheduleCurrencyTotalSchema,
-  FinanceScheduleOutputSchema,
-  type FinanceScheduleCapability,
-  type FinanceScheduleBucket,
-  type FinanceSchedulePopulation,
-  type FinanceScheduleSource,
-  type FinanceScheduleDocument,
-  type FinanceScheduleEvent,
-  type FinanceScheduleInput,
-  type FinanceScheduleScenario,
-  type FinanceScheduleCoverage,
-  type FinanceSchedulePartition,
-  type FinanceScheduleContribution,
-  type FinanceScheduleExclusion,
-  type FinanceScheduleCurrencyTotal,
-  type FinanceScheduleOutput,
-} from './finance-schedule.js'
+export * from './finance-schedule.js'

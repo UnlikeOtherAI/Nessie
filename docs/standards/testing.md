@@ -27,8 +27,8 @@ applies to package tests and their workspace dependencies.
 The Site Agent route catalog and chat contract in
 `packages/schemas/src/site-agent-{routes,chat}.ts` belong to the API and admin;
 `packages/schemas/src/landing-teams.ts` belongs to the API and public website.
-`packages/schemas/src/{clients-profile-model,crm-journal,crm-record-watch}.ts` and the Finance issuer, capability and money contracts belong to the API
-and admin. The audited `@nessie/schemas/finance-money` subpath follows the same boundary. Changes limited to exports of these audited browser contracts in
+`packages/schemas/src/{clients-profile-model,crm-journal,crm-record-watch}.ts` and the Finance issuer, capability, money, client-reference and schedule contracts belong to the API
+and admin. The audited `@nessie/schemas/finance-money` and `@nessie/schemas/finance-schedule` subpaths follow the same boundary. Changes limited to exports of these audited browser contracts in
 the schema barrel also skip native packaging. Other barrel changes remain
 native inputs.
 These browser-only contracts skip native packaging and edge publication. The native-input
