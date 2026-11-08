@@ -23,13 +23,16 @@ export const FinancePage = () => {
   const { t } = useTranslation('finance')
   const admission = useFinanceClientAdmission()
   const open = useOpenRoute()
-  const drafts = useFinanceDraftCapabilities(pathname === '/finance')
+  const drafts = useFinanceDraftCapabilities(pathname === '/finance' || pathname === '/finance/live/drafts')
   const live = pathname === '/finance/live' || pathname.startsWith('/finance/live/')
   // Reserve the live family before the authored renderer, including malformed segments.
   if (!live && params.screen) return <FinanceMockScreen key={params.screen} screenId={params.screen} />
   const draftInventory = pathname === '/finance/live/drafts'
   const draftDetail = pathname.startsWith('/finance/live/drafts/') && pathname.split('/').length === 5
-  if (draftInventory || draftDetail) return <FinanceHelpLayout screenId="drafts" help={<p>{t('drafts.help')}</p>}>
+  const inventoryHelp = drafts.data?.actions.create && drafts.data?.actions.edit
+    ? 'drafts.inventoryHelp' : 'drafts.inventoryHelpReadOnly'
+  if (draftInventory || draftDetail) return <FinanceHelpLayout screenId="drafts"
+    help={<p>{t(draftInventory ? inventoryHelp : 'drafts.help')}</p>}>
     {draftInventory ? <FinanceDraftInventory key={admission.identity} />
       : z.string().uuid().safeParse(params.draftId).success ? <FinanceDraftEditor
         key={admission.identity + params.draftId} id={params.draftId!} />
@@ -43,10 +46,10 @@ export const FinancePage = () => {
   return <FinanceHelpLayout screenId="live-clients" help={<p>{t('live.help')}</p>}>
     <div className="flex h-full min-h-0 min-w-0 flex-col" data-finance-live={home ? 'home' : picker ? 'picker' : 'context'}>
       <ScreenHeader title={t(home ? 'title' : picker ? 'live.chooseClient' : 'live.clientFinance')}
-        leading={<Icon name="credits" size="lg" />} wrapTitle
+        leading={<Icon name="credits" size="lg" />}
         onBack={home ? undefined : () => { void open(picker ? '/finance' : '/finance/live/clients') }} />
-      <PageBody>
-        {!admission.enabled ? <p role="status">{t('live.unavailable')}</p> : home ? <div className="grid gap-4">
+      <PageBody className="[overflow-wrap:anywhere]">
+        {!admission.enabled ? <p role="status">{t('live.unavailable')}</p> : home ? <div className="grid min-w-0 gap-4">
           <p>{t('live.intro')}</p>
           <RowList label={t('title')}>
             {drafts.data && drafts.canUse() ? <Row title={t('drafts.title')} wrapTitle

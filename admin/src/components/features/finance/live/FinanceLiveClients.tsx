@@ -49,14 +49,16 @@ export const FinanceLiveClients = () => {
         : query.isError ? financeFailureState(query.error) : page && !matches ? 'source_changed' : !page ? 'pending' : null
   const canUse = () => capabilities.canUse() && query.canUse()
   const setCursors = (next: string[]) => setSelection({ fence, search, cursors: next })
-  return <div className="grid gap-3" data-nessie-private>
+  return <div className="grid min-w-0 gap-3 [overflow-wrap:anywhere]" data-nessie-private>
     <p>{t('live.searchHint')}</p>
     <CrmRecordPicker control={{ objectId: role, disabled: !selection.fence,
+      objectLabel: t('live.recordType'), searchLabel: t('live.searchClients'), navigable: true,
+      empty: t(search.trim() ? 'live.searchEmpty' : 'live.empty'),
       objects: [{ id: 'business', label: t('live.roles.business') }, { id: 'person', label: t('live.roles.person') }],
       onObjectChange: value => {
         setSelection({ fence, search: '', cursors: [] }); setRole(value as typeof role)
       }, search, onSearchChange: value => { setSelection({ fence, search: value.slice(0, 200), cursors: [] }) },
-      status: state ? <FinanceClientState state={state}
+      status: state ? <FinanceClientState state={state} recovery="source"
         retry={() => { setCursors([]); capabilities.refetch() }} /> : undefined,
       rows: matches && !state ? page.records.map(record => ({ id: record.reference.nativeRecordId,
         title: record.displayName ?? t('live.unnamedClient'),

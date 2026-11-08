@@ -11,7 +11,7 @@ export const mainDraftJourney = async ({ page, fixture, adminUrl, take }) => {
   const retained = [...fixture.rows]
   fixture.rows.clear()
   await page.goto(adminUrl + '/finance/live/drafts')
-  await take('empty-inventory', page.getByText('No invoice drafts in this view.', { exact: true }))
+  await take('empty-inventory', page.getByText('No invoice drafts yet. Create an invoice draft to begin.', { exact: true }))
   for (const [id, record] of retained) fixture.rows.set(id, record)
   await page.goto(adminUrl + '/finance')
   const button = page.getByRole('button', { name: 'Invoice drafts', exact: true })
@@ -100,15 +100,21 @@ export const newIntentJourney = async ({ page, fixture, adminUrl, take }) => {
   await page.goto(adminUrl + '/finance/live/drafts')
   await page.getByRole('button', { name: 'New invoice draft', exact: true }).click()
   await take('new-draft-before-client', page.getByText('No client selected.', { exact: true }).first())
-  await page.getByRole('button', { name: 'Choose client', exact: true }).first().click()
+  await page.getByRole('button', { name: 'Choose who to bill', exact: true }).click()
+  await page.getByRole('dialog', { name: 'Choose who to bill', exact: true }).waitFor()
+  await page.getByRole('combobox', { name: 'Record type', exact: true }).waitFor()
+  await page.getByRole('searchbox', { name: 'Search clients', exact: true }).waitFor()
   await take('bill-to-picker', page.getByRole('button').filter({ hasText: 'one@example.invalid' }))
+  assert.match(await page.getByRole('button').filter({ hasText: 'one@example.invalid' }).innerText(), /CRM record ID: record-1/)
+  assert.match(await page.getByRole('button').filter({ hasText: 'two@example.invalid' }).innerText(), /CRM record ID: record-2/)
   assert.equal(await page.getByRole('dialog').getByRole('button', { name: 'Next page', exact: true }).count(), 0,
     'A complete one-page client source must not offer or announce a second page')
   await page.getByRole('button').filter({ hasText: 'one@example.invalid' }).click()
   await page.getByText('Saved to Finance.', { exact: true }).waitFor()
   const created = new URL(page.url()).pathname.split('/').at(-1)
   assert.notEqual(created, fixtureDraftId)
-  await page.getByRole('button', { name: 'Choose client', exact: true }).nth(1).click()
+  await page.getByRole('button', { name: 'Choose payer', exact: true }).click()
+  await page.getByRole('dialog', { name: 'Choose payer', exact: true }).waitFor()
   await page.getByRole('dialog').getByRole('combobox').first().selectOption('person')
   await Promise.all([
     page.waitForResponse(response => response.request().method() === 'PUT'
@@ -121,6 +127,22 @@ export const newIntentJourney = async ({ page, fixture, adminUrl, take }) => {
   assert.equal(fixture.rows.get(created).content.payer.role, 'person')
   assert.equal(fixture.rows.get(created).content.deliveryContact, null)
   await take('separate-parties', page.getByText('Current Clients record: Casey Morgan', { exact: true }))
+  const delivery = page.getByRole('button', { name: 'Choose delivery contact', exact: true })
+  await delivery.scrollIntoViewIfNeeded(); await delivery.click()
+  await page.getByRole('dialog', { name: 'Choose delivery contact', exact: true }).waitFor()
+  const recordType = page.getByRole('combobox', { name: 'Record type', exact: true })
+  assert.equal(await recordType.inputValue(), 'person')
+  await Promise.all([
+    page.waitForResponse(response => response.request().method() === 'PUT'
+      && new URL(response.url()).pathname === '/api/finance/drafts/' + created
+      && response.request().postDataJSON().content?.deliveryContact?.reference.nativeRecordId === 'record-1'),
+    page.getByRole('dialog').getByRole('button').filter({ hasText: 'one@example.invalid' }).click(),
+  ])
+  await page.getByText('Saved to Finance.', { exact: true }).waitFor()
+  assert.equal(fixture.rows.get(created).content.billTo.reference.nativeRecordId, 'record-1')
+  assert.equal(fixture.rows.get(created).content.payer.reference.nativeRecordId, 'record-2')
+  await delivery.scrollIntoViewIfNeeded()
+  await take('delivery-contact-selected', delivery)
   await page.reload(); await page.getByText('Saved to Finance.', { exact: true }).waitFor()
   assert.ok(page.url().includes(created))
 }

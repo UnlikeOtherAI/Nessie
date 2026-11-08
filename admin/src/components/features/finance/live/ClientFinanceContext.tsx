@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { FinanceClientCapabilities, FinanceClientRef } from '@nessie/schemas'
 import { useFinanceClientCapabilities, useFinanceClientResolution,
   financeFailureState, useFinanceClientAdmission } from '../../../../facades/finance-clients/hooks'
-import { referenceFromCrm, financeClientPath, sameFinanceBinding, sameFinanceReference } from '../../../../facades/finance-clients/model'
+import { referenceFromCrm, financeClientPath, currentFinanceClient } from '../../../../facades/finance-clients/model'
 import { crmRecordPath } from '../../../../facades/comms-crm/paths'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { FinanceClientState } from './FinanceClientState'
@@ -13,33 +13,33 @@ export type ClientFinanceSource = { provider: string; teamId: string; authorityI
 
 /** One protected client context for Finance and business/person Clients sections. No financial facts are inferred. */
 type ContextProps = { reference: FinanceClientRef } | { crm: ClientFinanceSource }
-export const ClientFinanceContext = (props: ContextProps) => <div className="grid gap-4">
-  <ClientDraftDoorway reference={'reference' in props ? props.reference : undefined} />
-  <CurrentClientFinanceContext {...props} />
-</div>
-const CurrentClientFinanceContext = (props: ContextProps) => {
+export const ClientFinanceContext = (props: ContextProps) => {
   const admission = useFinanceClientAdmission()
   const capabilities = useFinanceClientCapabilities()
-  if (!capabilities.data) return <FinanceClientState state={capabilities.isError
-    ? financeFailureState(capabilities.error) : 'pending'} retry={capabilities.refetch} />
-  if (capabilities.data.state !== 'ready') return <FinanceClientState state={capabilities.data.state}
-    retry={capabilities.refetch} />
+  const savedReference = 'reference' in props ? props.reference : undefined
+  const failure = (state: Parameters<typeof FinanceClientState>[0]['state'], retiredLink = false) =>
+    <div className="grid min-w-0 gap-4 [overflow-wrap:anywhere]" data-nessie-private>
+      <FinanceClientState state={state} recovery={retiredLink ? 'link' : 'source'} retry={capabilities.refetch} />
+      <ClientDraftDoorway reference={savedReference} />
+    </div>
+  if (!capabilities.data) return failure(capabilities.isError ? financeFailureState(capabilities.error) : 'pending')
+  if (capabilities.data.state !== 'ready') return failure(capabilities.data.state)
   const source = capabilities.data
   if (source.binding.teamId !== admission.teamId || source.binding.organizationId !== admission.organizationId)
-    return <FinanceClientState state="invalid_route" />
+    return failure('invalid_route')
   if ('crm' in props) {
     const crm = props.crm
     if (crm.provider !== source.binding.provider || crm.teamId !== source.binding.teamId
       || crm.authorityId !== source.binding.authorityId)
-      return <FinanceClientState state="source_changed" retry={capabilities.refetch} />
+      return failure('source_changed')
     const role = source.roles.find(item => item.role === crm.role)
-    if (role && role.state !== 'ready') return <FinanceClientState state={role.state} retry={capabilities.refetch} />
+    if (role && role.state !== 'ready') return failure(role.state)
   }
   const reference = 'reference' in props ? props.reference : referenceFromCrm(source.binding, source.roles, props.crm)
-  if (!reference) return <FinanceClientState state="source_changed" retry={capabilities.refetch} />
+  if (!reference) return failure('source_changed')
   if (reference.authorityBindingId !== source.binding.authorityBindingId
     || reference.organizationId !== source.binding.organizationId || reference.teamId !== source.binding.teamId)
-    return <FinanceClientState state="binding_changed" />
+    return failure('binding_changed', true)
   const fence = JSON.stringify([source.binding, source.roles, source.provenance.authorityVersion,
     source.provenance.catalogSchemaVersion])
   return <ResolvedClientFinanceContext key={JSON.stringify([reference, fence])} reference={reference}
@@ -53,33 +53,27 @@ const ResolvedClientFinanceContext = ({ reference, source, fence, inClients, ref
   const { t } = useTranslation('finance')
   const open = useOpenRoute()
   const query = useFinanceClientResolution(reference, fence)
-  if (!query.data) return <FinanceClientState state={query.isError
-    ? financeFailureState(query.error) : 'pending'} retry={refreshSource} />
-  const { client, binding, provenance } = query.data
-  const role = source.roles.find(role => role.state === 'ready' && role.nativeObjectId === reference.nativeObjectId)
-  if (!sameFinanceBinding(binding, source.binding) || !sameFinanceReference(client.reference, reference)
-    || provenance.authorityVersion !== source.provenance.authorityVersion
-    || provenance.catalogSchemaVersion !== source.provenance.catalogSchemaVersion
-    || !role || role.state !== 'ready' || role.schemaVersion !== client.schemaVersion)
-    return <FinanceClientState state="source_changed" retry={refreshSource} />
+  const state = !query.data ? query.isError ? financeFailureState(query.error) : 'pending'
+    : !currentFinanceClient(reference, source, query.data) ? 'source_changed' : null
+  if (state || !query.data) return <div className="grid min-w-0 gap-4 [overflow-wrap:anywhere]" data-nessie-private>
+    <FinanceClientState state={state ?? 'pending'} retry={refreshSource} />
+    <ClientDraftDoorway reference={reference} />
+  </div>
+  const { client } = query.data
   const path = crmRecordPath({ kind: 'objects', provider: reference.provider,
     teamId: reference.teamId, objectId: reference.nativeObjectId }, reference.nativeRecordId)
-  return <section className="grid min-w-0 gap-4" data-client-finance-context data-nessie-private>
-    <h2 className="break-words text-lg font-semibold">{client.displayName ?? t('live.unnamedClient')}</h2>
-    {inClients ? <ClientDraftDoorway reference={reference} /> : null}
-    <dl className="grid gap-2 break-words text-sm">
-      {client.contactFields.map(field => <div key={field.key}>
+  return <section className="grid min-w-0 max-w-full gap-4 [overflow-wrap:anywhere]" data-client-finance-context data-nessie-private>
+    <h2 className="min-w-0 text-lg font-semibold">{client.displayName ?? t('live.unnamedClient')}</h2>
+    <ClientDraftDoorway reference={reference} />
+    <dl className="grid min-w-0 gap-2 text-sm">
+      {client.contactFields.map(field => <div className="min-w-0" key={field.key}>
         <dt className="text-[color:var(--tx3)]">{field.label}</dt>
         <dd>{Array.isArray(field.value) ? field.value.join(', ') : field.value}</dd>
       </div>)}
     </dl>
     <p role="status">{t('drafts.contextHint')}</p>
-    <div className="flex flex-wrap gap-3">
-      <button className="admin-button admin-button-secondary" type="button"
-        onClick={() => { if (query.canUse()) void open(path) }}>{t('live.openClient')}</button>
-      <button className="admin-button admin-button-secondary" type="button"
-        onClick={() => { if (query.canUse()) void open(inClients ? financeClientPath(reference) : path + '?section=finance') }}>
-        {t(inClients ? 'live.openFinance' : 'live.clientFinance')}</button>
-    </div>
+    <button className="admin-button admin-button-secondary admin-button-wrap min-h-11 justify-self-start" type="button"
+      onClick={() => { if (query.canUse()) void open(inClients ? financeClientPath(reference) : path) }}>
+      {t(inClients ? 'live.openFinance' : 'live.openClient')}</button>
   </section>
 }
