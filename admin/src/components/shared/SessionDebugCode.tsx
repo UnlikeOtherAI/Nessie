@@ -12,7 +12,7 @@ export const SessionDebugCode = ({ open, onClose }: {
   const scope = `${me?.session.sessionId}:${me?.user.id}:${me?.context.organizationId}:${me?.context.teamId}`
   const scopeRef = useRef(scope)
   scopeRef.current = scope
-  const canIssue = me?.auth.providerType === 'uoa'
+  const canIssue = me?.user.superAdmin && me.auth.providerType === 'uoa'
   const [value, setValue] = useState('')
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -35,7 +35,7 @@ export const SessionDebugCode = ({ open, onClose }: {
     setError(null)
     try {
       const previousToken = value ? (JSON.parse(value) as { token: string }).token : undefined
-      const issued = await issueSessionDebugCode(previousToken)
+      const issued = await issueSessionDebugCode(previousToken, 'admin')
       if (scopeRef.current === issuingScope) { setValue(issued); setCopied(false) }
     } catch {
       if (scopeRef.current === issuingScope) setError(t('sessionDebug.importFailed'))

@@ -73,8 +73,6 @@ test('organisation controls stay owner-scoped while private metering is instance
   for (const path of [
     '/admin/usage',
     '/admin/security',
-    '/admin/advanced/tools',
-    '/admin/advanced/access-rules',
   ]) {
     assert.equal(
       isAdminNavItemVisible(navItem(path), viewer({ isOwner: true })),
@@ -90,7 +88,7 @@ test('organisation controls stay owner-scoped while private metering is instance
   // Reviewing public Agent Store submissions is the instance's, like pricing and telemetry.
   for (const path of [
     '/admin/advanced/pricing', '/admin/advanced/telemetry', '/admin/advanced/agent-store-review',
-    '/admin/advanced/tool-feedback', '/admin/advanced/skills',
+    '/admin/advanced/tool-feedback', '/admin/advanced/skills', '/admin/advanced/access-rules',
   ]) {
     assert.equal(isAdminNavItemVisible(navItem(path), viewer({ isOwner: true })), false, path)
     assert.equal(isAdminNavItemVisible(navItem(path), viewer({ isSuperAdmin: true })), true, path)
@@ -102,6 +100,7 @@ test('Advanced holds the rarely used controls, folded, for owners and instance o
     advanced().items.map((item) => [item.path, item.label]),
     [
       ['/admin/advanced/tools', 'Tool registry'],
+      ['/admin/advanced/super-users', 'Super users'],
       ['/admin/advanced/skills', 'Skills'],
       ['/admin/advanced/access-rules', 'Access rules'],
       ['/admin/advanced/pricing', 'Model pricing'],
@@ -113,7 +112,6 @@ test('Advanced holds the rarely used controls, folded, for owners and instance o
       ['/admin/advanced/agent-store-review', 'Agent Store review'],
       ['/admin/advanced/push', 'Mobile push setup'],
       ['/admin/advanced/debug', 'Session debug'],
-      ['/admin/advanced/danger', 'Danger'],
     ],
   )
   assert.equal(advanced().collapsedByDefault, true)
@@ -121,22 +119,17 @@ test('Advanced holds the rarely used controls, folded, for owners and instance o
   assert.equal(isAdminNavGroupVisible(advanced(), viewer({ isSuperAdmin: true })), true)
   assert.equal(isAdminNavGroupVisible(advanced(), viewer({ canManageOrganization: true, isAdmin: true })), true)
   assert.equal(isAdminNavGroupVisible(advanced(), viewer()), false)
-  // Session debug is the one item both audiences share.
+  // Session debugging is platform administration, regardless of organisation role.
   const debug = navItem('/admin/advanced/debug')
-  assert.equal(isAdminNavItemVisible(debug, viewer({ isOwner: true })), true)
+  assert.equal(isAdminNavItemVisible(debug, viewer({ isOwner: true })), false)
   assert.equal(isAdminNavItemVisible(debug, viewer({ isSuperAdmin: true })), true)
-  assert.equal(isAdminNavItemVisible(debug, viewer({ isAdmin: true })), true)
+  assert.equal(isAdminNavItemVisible(debug, viewer({ isAdmin: true })), false)
 })
 
-test('Danger is last, red, and available only to a UOA organisation owner or admin', () => {
-  const danger = navItem('/admin/advanced/danger')
-  assert.equal(advanced().items.at(-1), danger)
-  assert.equal(danger.tone, 'danger')
-  assert.equal(isAdminNavItemVisible(danger, viewer({ isUoaSession: true, isOwner: true })), true)
-  assert.equal(isAdminNavItemVisible(danger, viewer({ isUoaSession: true, isAdmin: true })), true)
-  assert.equal(isAdminNavItemVisible(danger, viewer({ isUoaSession: true })), false)
-  assert.equal(isAdminNavItemVisible(danger, viewer({ isUoaSession: true, isSuperAdmin: true })), false)
-  assert.equal(isAdminNavItemVisible(danger, viewer({ isOwner: true })), false)
+test('team admins and platform operators can reach Advanced with its independently gated contents', () => {
+  assert.equal(isAdminNavItemVisible(navItem('/admin/advanced/tools'), viewer({ isSuperAdmin: true })), true)
+  assert.equal(isAdminNavGroupVisible(advanced(), viewer({ canSeeTeamDanger: true })), true)
+  assert.equal(isAdminNavGroupVisible(advanced(), viewer()), false)
 })
 
 test('the organisation page is also reachable by an organisation admin', () => {

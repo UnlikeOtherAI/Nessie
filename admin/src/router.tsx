@@ -12,6 +12,7 @@ import { RedirectRoute } from './navigation/RedirectRoute'
 import { KnowledgePageRedirect } from './navigation/KnowledgePageRedirect'
 import type { SkeletonVariant } from './components/primitives/Skeleton'
 import { RouteLoading } from './components/shared/RouteLoading'
+import { SuperAdminRoute } from './components/shared/SuperAdminRoute'
 import { BootstrapPage } from './pages/BootstrapPage'
 import { ChannelsPage } from './pages/ChannelsPage'
 import { LoginRoute } from './pages/LoginRoute'
@@ -93,7 +94,7 @@ import {
   SecretsPage,
   SecurityPage,
   SessionDebugPage,
-  TeamDangerPage,
+  SuperUsersPage,
   SettingsProfilePage,
   StatusDetailPage,
   StatusesPage,
@@ -136,11 +137,12 @@ import {
 // would read the Skeleton (e2e/navigation/lib/freeze.mjs).
 const routeLoading = (variant: SkeletonVariant): ReactElement => <RouteLoading variant={variant} />
 
-const lazyElement = (Component: ComponentType, variant: SkeletonVariant): ReactElement => (
-  <Suspense fallback={routeLoading(variant)}>
+const lazyElement = (Component: ComponentType, variant: SkeletonVariant, superAdminOnly = false): ReactElement => {
+  const page = <Suspense fallback={routeLoading(variant)}>
     <Component />
   </Suspense>
-)
+  return superAdminOnly ? <SuperAdminRoute>{page}</SuperAdminRoute> : page
+}
 
 
 const RootRouteRedirect = () => {
@@ -407,25 +409,25 @@ export const createAppRouter = (basename = '/') => createBrowserRouter([
       // Advanced — folded shut, for owners and instance operators.
       { path: '/admin/advanced/tools', element: lazyElement(ToolsPage, 'list') },
       { path: '/admin/advanced/tools/:toolId', element: lazyElement(ToolDetailPage, 'detail') },
-      { path: '/admin/advanced/access-rules', element: lazyElement(PolicyPage, 'detail') },
-      { path: '/admin/advanced/announcements', element: lazyElement(AnnouncementsPage, 'detail') },
-      { path: '/admin/advanced/pricing', element: lazyElement(ModelPricingPage, 'detail') },
-      { path: '/admin/advanced/model-levels', element: lazyElement(ModelLevelsPage, 'detail') },
-      { path: '/admin/advanced/telemetry', element: lazyElement(TelemetryPage, 'detail') },
-      { path: '/admin/advanced/skills', element: lazyElement(PlatformSkillsPage, 'list') },
-      { path: '/admin/advanced/skills/:skillId', element: lazyElement(PlatformSkillsPage, 'detail') },
-      { path: '/admin/advanced/skills/:skillId/pages/:pageId', element: lazyElement(PlatformSkillsPage, 'detail') },
-      { path: '/admin/advanced/health', element: lazyElement(OpsHealthPage, 'detail') },
-      { path: '/admin/advanced/tool-feedback', element: lazyElement(ToolFeedbackPage, 'list') },
-      { path: '/admin/advanced/tool-feedback/:reportId', element: lazyElement(ToolFeedbackPage, 'detail') },
-      { path: '/admin/advanced/agent-store-review', element: lazyElement(AgentStoreReviewPage, 'list') },
+      { path: '/admin/advanced/super-users', element: lazyElement(SuperUsersPage, 'list', true) },
+      { path: '/admin/advanced/access-rules', element: lazyElement(PolicyPage, 'detail', true) },
+      { path: '/admin/advanced/announcements', element: lazyElement(AnnouncementsPage, 'detail', true) },
+      { path: '/admin/advanced/pricing', element: lazyElement(ModelPricingPage, 'detail', true) },
+      { path: '/admin/advanced/model-levels', element: lazyElement(ModelLevelsPage, 'detail', true) },
+      { path: '/admin/advanced/telemetry', element: lazyElement(TelemetryPage, 'detail', true) },
+      { path: '/admin/advanced/skills', element: lazyElement(PlatformSkillsPage, 'list', true) },
+      { path: '/admin/advanced/skills/:skillId', element: lazyElement(PlatformSkillsPage, 'detail', true) },
+      { path: '/admin/advanced/skills/:skillId/pages/:pageId', element: lazyElement(PlatformSkillsPage, 'detail', true) },
+      { path: '/admin/advanced/health', element: lazyElement(OpsHealthPage, 'detail', true) },
+      { path: '/admin/advanced/tool-feedback', element: lazyElement(ToolFeedbackPage, 'list', true) },
+      { path: '/admin/advanced/tool-feedback/:reportId', element: lazyElement(ToolFeedbackPage, 'detail', true) },
+      { path: '/admin/advanced/agent-store-review', element: lazyElement(AgentStoreReviewPage, 'list', true) },
       {
         path: '/admin/advanced/agent-store-review/:versionId',
-        element: lazyElement(AgentStoreSubmissionPage, 'detail'),
+        element: lazyElement(AgentStoreSubmissionPage, 'detail', true),
       },
-      { path: '/admin/advanced/push', element: lazyElement(PushCredentialsPage, 'list') },
-      { path: '/admin/advanced/debug', element: lazyElement(SessionDebugPage, 'detail') },
-      { path: '/admin/advanced/danger', element: lazyElement(TeamDangerPage, 'detail') },
+      { path: '/admin/advanced/push', element: lazyElement(PushCredentialsPage, 'list', true) },
+      { path: '/admin/advanced/debug', element: lazyElement(SessionDebugPage, 'detail', true) },
 
       // Personal settings reuse the same pages within the Admin sidebar.
       { path: '/admin/personal/profile', element: lazyElement(SettingsProfilePage, 'detail') },

@@ -1,4 +1,4 @@
-import { useIsOrganizationAdmin } from '../facades/auth/hooks'
+import { useIsSuperAdmin } from '../facades/auth/hooks'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pill } from '../components/primitives/Pill'
@@ -12,7 +12,7 @@ import { SettingsPanel } from '../components/shared/SettingsPanel'
 import { PaginationFooter } from '../components/shared/PaginationFooter'
 import { QueryState } from '../components/shared/QueryState'
 import { DataTable } from '../components/shared/DataTable'
-import { OrganizationAdminGate } from '../components/shared/OrganizationAdminGate'
+import { SuperAdminGate } from '../components/shared/SuperAdminGate'
 import { EMPTY_FORM_ERRORS, toFormErrors } from '../facades/forms/form-errors'
 
 import { usePolicyRules, useCreatePolicyRule, useDeletePolicyRule, type PolicyRule } from '../facades/policy/hooks'
@@ -34,7 +34,7 @@ const bindingPhrase = (rule: PolicyRule, rolePhrase: Record<string, string>, nob
 
 export const PolicyPage = () => {
   const { t } = useTranslation('operations')
-  const isOrganizationAdmin = useIsOrganizationAdmin()
+  const isSuperAdmin = useIsSuperAdmin()
   const [createOpen, setCreateOpen] = useState(false)
   const [newResourceType, setNewResourceType] = useState('agent')
   const [newAction, setNewAction] = useState('view')
@@ -77,10 +77,10 @@ export const PolicyPage = () => {
       {/* The header is always rendered: a refusal is a state of this screen,
           not a screen of its own, so Back never disappears with it. */}
       <SettingsPanel
-        actions={isOrganizationAdmin ? [{ id: 'create-rule', label: t('policy.createTitle'), priority: 100, primary: true,
+        actions={isSuperAdmin ? [{ id: 'create-rule', label: t('policy.createTitle'), priority: 100, primary: true,
           onSelect: () => { createRule.reset(); setCreateOpen(true) } }] : []}
         eyebrow={t('rootPages.advanced')}
-        footer={isOrganizationAdmin ? (
+        footer={isSuperAdmin ? (
           <PaginationFooter
                     canNext={rows.canNext}
                     canPrevious={rows.canPrevious}
@@ -94,7 +94,7 @@ export const PolicyPage = () => {
         ) : undefined}
         title={t('rootPages.accessRulesTitle')}
       >
-      <OrganizationAdminGate>
+      <SuperAdminGate>
 
           <Section
             description={t('policy.defaultRulesDescription')}
@@ -219,7 +219,7 @@ export const PolicyPage = () => {
           pending={deleteRule.isPending}
           title={t('rootPages.deleteAccessRuleTitle')}
         />
-      </OrganizationAdminGate>
+      </SuperAdminGate>
       </SettingsPanel>
     </section>
   )

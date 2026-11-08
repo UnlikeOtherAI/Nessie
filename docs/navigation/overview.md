@@ -85,10 +85,14 @@ Security, Access keys, Apps and connections, Preferences, Appearance, People,
 AI models, Client tools, Phone numbers and Email addresses (owners and admins) and Advanced. Each home has one stable shared-library
 icon. Its other destinations are vertical sections in the owning home body,
 with headings, short descriptions, and actions; they do not become a second
-route-tab strip. Advanced separates Tool registry and its existing settings
-doorways into URL-backed Tool registry and Advanced tabs on
-`/admin/advanced/tools`; registry filters and pagination appear only on Tool registry.
-Existing child destinations and their permission gates are preserved.
+route-tab strip. Advanced owns the tool registry, its separate Danger tab and a Super users doorway at
+`/admin/advanced/super-users`. Super users owns the other former lower-list controls;
+its entire route family, including existing nested addresses, requires the live
+app-wide super-user flag. Organisation ownership or administration never grants
+that access. The registry and archive action keep their organisation permissions.
+Danger uses `/admin/advanced/tools?source=danger`; the old standalone route is removed.
+Only admins of the selected team or organisation see its tab.
+Selecting Danger hides the registry controls and makes no registry request.
 Agents has shared route-backed Agents, Site agents (owners and
 admins only) and Agent Store tabs. Their existing URLs remain valid; switching
 tabs replaces the current entry, and each tab returns to Admin rather than
@@ -112,7 +116,7 @@ destinations. Skills owns `/admin/advanced/skills`: category and pagination are 
 with nested skill bundles and document routes. Its Markdown editor is a nested
 stage; history uses a dialog and a scoped cursor trail. Folder, category and
 document navigation use the shared Back resolver, including linked references.
-Tool feedback opens from the Advanced home and uses one nested
+Tool feedback opens from the Super users home and uses one nested
 report route; the list's query, tool, indexing state, sort, pagination and
 similarity anchor are URL state, so reload and the navigation ledger's Back
 restore the selected view. Retired HubSpot settings addresses redirect to

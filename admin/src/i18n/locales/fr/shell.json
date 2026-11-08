@@ -81,7 +81,8 @@
       "backContactForms": "Retour aux formulaires de contact",
       "backTemplates": "Retour aux modèles",
       "backOutreach": "Retour à Outreach",
-      "backFinance": "Retour aux Finances"
+      "backFinance": "Retour aux Finances",
+      "superUsers": "Super-utilisateurs"
     },
     "projectsRail": "Projets",
     "helpAndFeedback": "Aide et commentaires",
@@ -233,7 +234,8 @@
         "emailAddresses": "Adresses e-mail",
         "skills": "Compétences",
         "toolFeedback": "Retours sur les outils système",
-        "danger": "Danger"
+        "danger": "Danger",
+        "superUsers": "Super-utilisateurs"
       },
       "scopeLabel": "Portée",
       "moreInSection": "Autres options dans cette section",

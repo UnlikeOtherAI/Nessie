@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Keep platform administration in Super users",
+  "changes": [
+    "Advanced now links to a separate Super users page instead of a second tab. Its pages require app-wide super-user access, including when opened directly by URL.",
+    "Organisation owners and admins cannot open these pages or use their protected policy or session-debug actions without the platform super-user flag.",
+    "Danger stays in Advanced as a separate tab and is visible only to selected-team admins or organisation owners/admins."
+  ]
+}
