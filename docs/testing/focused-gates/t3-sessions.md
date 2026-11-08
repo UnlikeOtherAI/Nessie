@@ -327,3 +327,10 @@ or projector authority and are unrun. After Auth3 and Worker21 integration,
 exercise actual internal/external MCP first dispatch, repeated original command,
 source/tool revocation, expired graph and acknowledged/erased result. Confirm no
 second execution or reader reopening and truthful unknown outcomes.
+
+The native intake fixture also covers the distinct `execution.frame` envelope,
+rejection of body-supplied serializer/binding fields, forged opaque frame grants
+before signing-key access, wrong daemon domains and missing relays. Authored
+only: run the broker gate after the frame schema and authority producer land.
+The installed verification must inspect exact serializer bytes, expiry, changed
+receipt/frame identity and replayed nonce at the native write boundary.
