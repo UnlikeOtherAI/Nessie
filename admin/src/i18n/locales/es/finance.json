@@ -59,7 +59,11 @@
     "retailFile": "Elige un archivo PDF, PNG o JPEG válido de hasta 25 MiB.",
     "retailChecking": "Espera a que se compruebe el archivo seleccionado.",
     "supplierDefaults": "Elige una categoría activa, una moneda compatible y un tratamiento fiscal.",
-    "supplierMerge": "Elige dos proveedores diferentes antes de fusionarlos."
+    "supplierMerge": "Elige dos proveedores diferentes antes de fusionarlos.",
+    "nameRequired": "Introduzca un nombre para la plantilla.",
+    "amountInvalid": "Introduzca un importe positivo con los decimales admitidos por esta moneda.",
+    "transferAccounts": "Elija una cuenta de destino distinta de la cuenta de origen.",
+    "activeAccount": "Elija una cuenta activa."
   },
   "list": {
     "records": "Registros",
@@ -438,5 +442,31 @@
     "newSupplier": "Nuevo proveedor",
     "newTemplate": "Nueva plantilla",
     "newTransaction": "Nueva transacción"
+  },
+  "schedulePresentation": {
+    "reviewTemplate": "Revisar plantilla",
+    "defaultAmount": "Importe predeterminado",
+    "amount": "Importe",
+    "account": "Cuenta",
+    "category": "Categoría",
+    "repeats": "Repetición",
+    "starts": "Primera fecha",
+    "ends": "Finaliza",
+    "missingDay": "Si el día no existe",
+    "timezone": "Zona horaria",
+    "followingEntry": "Asiento posterior",
+    "nextEntry": "Próximo asiento",
+    "monthly": "Mensualmente · día {{day}}",
+    "yearly": "Anualmente · día {{day}}, mes {{month}}",
+    "weekly": "Intervalo en semanas · {{interval}}",
+    "weekdays": "Días de la semana",
+    "mondayWednesday": "Lunes, miércoles",
+    "monday": "Lunes",
+    "wednesday": "Miércoles",
+    "never": "Nunca",
+    "afterCount": "Límite de asientos · {{count}}",
+    "missedHelp": "Los asientos omitidos no se crean automáticamente. Revise cada fecha omitida antes de registrarla.",
+    "customDays": "Intervalo en días · {{interval}}",
+    "customMonths": "Intervalo en meses · {{interval}}"
   }
 }

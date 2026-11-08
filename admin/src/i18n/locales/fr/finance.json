@@ -59,7 +59,11 @@
     "retailFile": "Choisissez un fichier PDF, PNG ou JPEG valide de 25 Mio maximum.",
     "retailChecking": "Attendez la fin de la vérification du fichier sélectionné.",
     "supplierDefaults": "Choisissez une catégorie active, une devise prise en charge et un traitement fiscal.",
-    "supplierMerge": "Choisissez deux fournisseurs différents avant de les fusionner."
+    "supplierMerge": "Choisissez deux fournisseurs différents avant de les fusionner.",
+    "nameRequired": "Saisissez un nom de modèle.",
+    "amountInvalid": "Saisissez un montant positif avec le nombre de décimales autorisé pour cette devise.",
+    "transferAccounts": "Choisissez un compte de destination différent du compte source.",
+    "activeAccount": "Choisissez un compte actif."
   },
   "list": {
     "records": "Enregistrements",
@@ -438,5 +442,31 @@
     "newSupplier": "Nouveau fournisseur",
     "newTemplate": "Nouveau modèle",
     "newTransaction": "Nouvelle transaction"
+  },
+  "schedulePresentation": {
+    "reviewTemplate": "Vérifier le modèle",
+    "defaultAmount": "Montant par défaut",
+    "amount": "Montant",
+    "account": "Compte",
+    "category": "Catégorie",
+    "repeats": "Répétition",
+    "starts": "Première occurrence",
+    "ends": "Fin",
+    "missingDay": "Si le jour n’existe pas",
+    "timezone": "Fuseau horaire",
+    "followingEntry": "Écriture suivante",
+    "nextEntry": "Prochaine écriture",
+    "monthly": "Chaque mois · jour {{day}}",
+    "yearly": "Chaque année · jour {{day}}, mois {{month}}",
+    "weekly": "Intervalle en semaines · {{interval}}",
+    "weekdays": "Jours de la semaine",
+    "mondayWednesday": "Lundi, mercredi",
+    "monday": "Lundi",
+    "wednesday": "Mercredi",
+    "never": "Jamais",
+    "afterCount": "Limite d’écritures · {{count}}",
+    "missedHelp": "Les écritures manquées ne sont pas créées automatiquement. Vérifiez chaque occurrence manquée avant de l’enregistrer.",
+    "customDays": "Intervalle en jours · {{interval}}",
+    "customMonths": "Intervalle en mois · {{interval}}"
   }
 }

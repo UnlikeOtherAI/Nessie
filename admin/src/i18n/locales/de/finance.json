@@ -59,7 +59,11 @@
     "retailFile": "Eine gültige PDF-, PNG- oder JPEG-Datei bis 25 MiB auswählen.",
     "retailChecking": "Warten, bis die ausgewählte Datei geprüft wurde.",
     "supplierDefaults": "Wählen Sie eine aktive Kategorie, eine unterstützte Währung und eine steuerliche Behandlung.",
-    "supplierMerge": "Wählen Sie vor dem Zusammenführen zwei verschiedene Lieferanten."
+    "supplierMerge": "Wählen Sie vor dem Zusammenführen zwei verschiedene Lieferanten.",
+    "nameRequired": "Geben Sie einen Vorlagennamen ein.",
+    "amountInvalid": "Geben Sie einen positiven Betrag mit den für diese Währung zulässigen Dezimalstellen ein.",
+    "transferAccounts": "Wählen Sie ein anderes Zielkonto als das Quellkonto.",
+    "activeAccount": "Wählen Sie ein aktives Konto."
   },
   "list": {
     "records": "Einträge",
@@ -438,5 +442,31 @@
     "newSupplier": "Neuer Lieferant",
     "newTemplate": "Neue Vorlage",
     "newTransaction": "Neue Transaktion"
+  },
+  "schedulePresentation": {
+    "reviewTemplate": "Vorlage prüfen",
+    "defaultAmount": "Standardbetrag",
+    "amount": "Betrag",
+    "account": "Konto",
+    "category": "Kategorie",
+    "repeats": "Wiederholung",
+    "starts": "Erster Termin",
+    "ends": "Endet",
+    "missingDay": "Wenn der Tag fehlt",
+    "timezone": "Zeitzone",
+    "followingEntry": "Folgender Eintrag",
+    "nextEntry": "Nächster Eintrag",
+    "monthly": "Monatlich · Tag {{day}}",
+    "yearly": "Jährlich · Tag {{day}}, Monat {{month}}",
+    "weekly": "Intervall in Wochen · {{interval}}",
+    "weekdays": "Wochentage",
+    "mondayWednesday": "Montag, Mittwoch",
+    "monday": "Montag",
+    "wednesday": "Mittwoch",
+    "never": "Nie",
+    "afterCount": "Maximale Einträge · {{count}}",
+    "missedHelp": "Ausgelassene Einträge werden nicht automatisch erstellt. Prüfen Sie jeden ausgelassenen Termin vor dem Erfassen.",
+    "customDays": "Intervall in Tagen · {{interval}}",
+    "customMonths": "Intervall in Monaten · {{interval}}"
   }
 }

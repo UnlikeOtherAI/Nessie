@@ -15,6 +15,7 @@ export const scheduleFields: Record<string, Record<string, string>> = {
     select_2143: 'unit', input_2144: 'start', select_2178: 'ending', input_2179: 'count', input_2180: 'end' },
 }
 scheduleFields.software_schedule_edit = scheduleFields.schedule_new!
+scheduleFields.schedule_invalid = scheduleFields.schedule_custom!
 export const scheduleEditorRoute = (kind: ScheduleKind, id?: string): string => kind === 'Monthly'
   ? id === 'software' ? 'software_schedule_edit' : 'schedule_new'
   : `schedule_${kind === 'Custom interval' ? 'custom' : kind.toLowerCase()}`
@@ -23,7 +24,8 @@ export const scheduleDetailRoute = (record: ScheduleRecord): string => record.id
     : record.status === 'attention' ? 'schedule_failed' : 'software_schedule_fixed'
   : record.status === 'paused' ? 'schedule_paused' : record.kind === 'Monthly' ? 'schedule'
     : `${scheduleEditorRoute(record.kind)}_saved`
-export const scheduleRouteId = (screen: string): string => screen.startsWith('software_') || screen === 'schedule_failed'
+export const scheduleRouteId = (screen: string): string => screen === 'schedule_invalid' ? 'custom'
+  : screen.startsWith('software_') || screen === 'schedule_failed'
   ? 'software' : screen.includes('weekly') ? 'weekly' : screen.includes('yearly') ? 'yearly'
     : screen.includes('custom') ? 'custom' : 'rent'
 export const scheduleValues = (record: ScheduleRecord): Record<string, string> => ({
@@ -35,15 +37,18 @@ export const scheduleEditor = (session: FinanceSession, screen: string): Setting
   const settings = session.records.settings
   const id = screen === 'software_schedule_edit' ? 'software' : settings.selectedScheduleId ?? scheduleRouteId(screen)
   const kind = screen === 'schedule_weekly' ? 'Weekly' : screen === 'schedule_yearly' ? 'Yearly'
-    : screen === 'schedule_custom' ? 'Custom interval' : 'Monthly'
+    : ['schedule_custom', 'schedule_invalid'].includes(screen) ? 'Custom interval' : 'Monthly'
   const original = settings.schedules[id] ?? scheduleSeed(id, kind)
   const record = { ...original, account: original.account.startsWith('Old ') ? 'Euro account · EUR' : original.account }
-  const values = settings.scheduleEditor?.recordId === id ? settings.scheduleEditor.values : scheduleValues(record)
+  const existing = settings.scheduleEditor?.recordId === id ? settings.scheduleEditor : undefined
+  const values = existing?.values ?? { ...scheduleValues(record), ...screen === 'schedule_invalid'
+    ? { interval: '0', ending: 'On a date', end: '2026-11-01' } : {} }
   const merged = { ...values }
   for (const [field, key] of Object.entries(scheduleFields[screen] ?? {})) {
     merged[key] = financeField(session, screen, field, merged[key])
   }
-  return { recordId: id, values: merged, error: settings.scheduleEditor?.error }
+  return { recordId: id, values: merged, error: existing?.error
+    ?? (!existing && screen === 'schedule_invalid' ? 'scheduleInterval' : undefined) }
 }
 export const scheduleFromEditor = (editor: SettingsEditor, previous?: ScheduleRecord): ScheduleRecord => {
   const v = editor.values

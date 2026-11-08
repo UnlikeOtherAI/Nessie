@@ -15,6 +15,15 @@ const fields: Record<string, Record<string, string>> = {
 }
 const templateRoute = (kind: string) => kind === 'Income' ? 'template_income' : kind === 'Transfer'
   ? 'template_transfer' : 'template_edit'
+/** The save rule and the rejected controls share one validation result. */
+export const templateIssues = (values: Record<string, string>): Record<string, string> => ({
+  ...!values.name?.trim() ? { name: 'nameRequired' } : {},
+  ...!['Expense', 'Income', 'Transfer'].includes(values.kind ?? '') ? { kind: 'settingsTemplate' } : {},
+  ...values.amount && !validFinanceAmount(values.amount, accountCurrency(values.account ?? ''))
+    ? { amount: 'amountInvalid' } : {},
+  ...values.kind === 'Transfer' && (!values.destination || values.destination === values.account)
+    ? { destination: 'transferAccounts' } : {},
+})
 export const templateEditor = (session: FinanceSession, screen: string): SettingsEditor => {
   const settings = session.records.settings
   const id = settings.selectedTemplateId ?? (screen === 'template_income'
@@ -93,9 +102,7 @@ export const reduceTemplateRecord = (command: FinanceCommand, transition: Financ
         kind: v.kind as TemplateRecord['kind'],
         payee: v.payee ?? '', account: v.account!, destination: v.destination ?? '', category: v.category
           ?? '', amount: v.amount ?? '' }
-      const valid = record.name && ['Expense', 'Income', 'Transfer'].includes(record.kind)
-        && (!record.amount || validFinanceAmount(record.amount, accountCurrency(record.account)))
-        && (record.kind !== 'Transfer' || record.destination && record.destination !== record.account)
+      const valid = !Object.keys(templateIssues({ ...record })).length
       if (!valid) { session = withFinanceSettings(session, { templateEditor: { ...editor, error: 'settingsTemplate' } })
         destination = screen }
       else if (['button_1201', 'button_2202', 'button_2216'].includes(nodeId)) return applyFinanceTemplate(session, record)
@@ -109,16 +116,28 @@ export const projectTemplateRecord = (screen: MockScreen, id: string, session: F
   if (id !== 'templates') return screen
   const records = selectFinanceTemplates(session)
   return replaceFinanceRecords(screen, records.map(record =>
-    financeRecordRow(`finance-template-edit-${record.id}`, record.name,
-      `${record.kind} · ${record.account} · ${record.category}`, 'Use template',
-      templateRoute(record.kind))))
+    {
+      const row = financeRecordRow(`finance-template-edit-${record.id}`, record.name,
+        [record.kind, record.account, record.kind === 'Transfer' ? record.destination : record.payee,
+          record.category].filter(Boolean).join(' · '), '', templateRoute(record.kind))
+      return { ...row, presentation: { kind: 'record' as const, numericValue: false }, children: row.children?.map(node =>
+        node.id === `${row.id}-value` ? { ...node, props: { textKey: 'schedulePresentation.reviewTemplate' } } : node) }
+    }))
 }
 
-export const projectTemplateFields = (screen: MockScreen, id: string, session: FinanceSession): MockScreen =>
-  mapFinanceScreen(screen, node => {
+export const projectTemplateFields = (screen: MockScreen, id: string, session: FinanceSession): MockScreen => {
+  if (!fields[id]) return screen
+  const editor = templateEditor(session, id), issues = editor.error ? templateIssues(editor.values) : {}
+  return mapFinanceScreen(screen, node => {
     const value = templateFieldValues(session, id)[node.id]
     if (value === undefined) return node
+    const key = fields[id]![node.id]!
     const options = node.props?.options as string[] | undefined
-    return { ...node, props: { ...node.props, value, ...options ? { options: [...new Set([...options,
+    return { ...node, props: { ...node.props, value,
+      ...key === 'amount' ? { labelKey: 'schedulePresentation.defaultAmount',
+        labelSuffix: ` · ${accountCurrency(editor.values.account!)}` } : {},
+      ...issues[key] ? { errorKey: `validation.${issues[key]}` } : {},
+      ...options ? { options: [...new Set([...options,
       value])] } : {} } }
   })
+}

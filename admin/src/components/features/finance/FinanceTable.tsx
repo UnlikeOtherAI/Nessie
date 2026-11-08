@@ -16,7 +16,8 @@ export const FinanceTable = ({ node, props }: { node: MockNode; props: Record<st
         presentation.numericRows?.includes(index) ? 'finance-number' : 'finance-value',
         props.preserveWhitespace ? 'whitespace-pre-wrap' : '',
       ].join(' ')}>
-        {mockText(row[presentation.value])}</span> }))} />
+        {row.valueKey ? t(mockText(row.valueKey), row.valueValues as Record<string, unknown> ?? {})
+          : mockText(row[presentation.value])}</span> }))} />
   const calendar = presentation?.kind === 'calendar'
   const numeric = presentation?.kind === 'table' ? presentation.numericColumns ?? [] : []
   return <DataTable<Record<string, unknown>> label={columns.map(column => column.label).join(' · ')} expandable={false}
