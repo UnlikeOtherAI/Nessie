@@ -13,7 +13,7 @@ export function createIntlFinanceScheduleCalendar(): FinanceScheduleCalendar {
   return Object.freeze({ tzdbVersion, businessDateAt(instant: string, timeZone: string) {
     try {
       const formatter = new Intl.DateTimeFormat('en-GB', {
-        timeZone, calendar: 'iso8601', numberingSystem: 'latn', era: 'short', year: 'numeric', month: '2-digit', day: '2-digit',
+        timeZone, calendar: 'gregory', numberingSystem: 'latn', era: 'short', year: 'numeric', month: '2-digit', day: '2-digit',
       })
       const parts = formatter.formatToParts(new Date(instant))
       const part = (type: Intl.DateTimeFormatPartTypes) => parts.find(item => item.type === type)?.value ?? ''
