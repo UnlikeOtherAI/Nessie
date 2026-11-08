@@ -1,8 +1,11 @@
-import { useNativeShellInfo } from '../../../navigation/mobile-shell'
+import { useSyncExternalStore } from 'react'
 import { nativeKelpieNonce } from '../../../lib/native-kelpie'
 
-/** Refresh each shared browser surface when its native host publishes a document capability. */
-export const useNativeKelpieAvailable = (): boolean => {
-  useNativeShellInfo()
-  return nativeKelpieNonce() !== null
+const subscribe = (changed: () => void): (() => void) => {
+  window.addEventListener('nessie:native-shell-info', changed)
+  return () => window.removeEventListener('nessie:native-shell-info', changed)
 }
+
+/** The browser capability can arrive after the shell's other metadata has stopped changing. */
+export const useNativeKelpieAvailable = (): boolean =>
+  useSyncExternalStore(subscribe, nativeKelpieNonce, () => null) !== null

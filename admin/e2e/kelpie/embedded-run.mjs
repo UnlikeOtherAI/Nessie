@@ -54,6 +54,16 @@ try {
     }, action)
     await load()
     const open = page.getByRole('button', { name: 'Open browser', exact: true })
+    await page.evaluate(() => {
+      delete window.__nessieNativeKelpie
+      window.dispatchEvent(new Event('nessie:native-shell-info'))
+    })
+    await open.waitFor({ state: 'hidden' })
+    await page.evaluate(() => {
+      window.__nessieNativeKelpie = { protocolVersion: 1, nonce: 'dddddddd-0000-4000-8000-000000000099' }
+      window.dispatchEvent(new Event('nessie:native-shell-info'))
+    })
+    await open.waitFor({ state: 'visible' })
     assert.ok((await open.boundingBox()).height >= 44)
     await open.click()
     await page.waitForFunction(() => window.__kelpieFixture.grants === 2)
