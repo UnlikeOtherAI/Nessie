@@ -18,12 +18,23 @@ export const pollExecutorCommandCancellation = async (
   tx: Prisma.TransactionClient,
   executorId: string,
   target: ExecutorCommandCancellationTarget,
-): Promise<ExecutorCommandCancellation | null> => {
-  const command = await tx.executorCommand.findFirst({
-    where: {
-      id: target.commandId,
-      binding: { executorId },
-    },
+): Promise<ExecutorCommandCancellation | null> =>
+  (await pollExecutorCommandCancellations(tx, executorId, [target]))[0] ?? null
+
+/**
+ * The cancellations for the commands a poll names as held, in one read: each
+ * is the target exactly as named plus when it was asked for, and only for a
+ * command whose every delivered field still matches (the daemon ignores any
+ * other).
+ */
+export const pollExecutorCommandCancellations = async (
+  tx: Prisma.TransactionClient,
+  executorId: string,
+  targets: readonly ExecutorCommandCancellationTarget[],
+): Promise<ExecutorCommandCancellation[]> => {
+  if (targets.length === 0) return []
+  const commands = await tx.executorCommand.findMany({
+    where: { id: { in: targets.map((target) => target.commandId) }, binding: { executorId } },
     select: {
       id: true, argumentDigest: true, bindingId: true, cancelRequestedAt: true, payloadExpiresAt: true,
       state: true, toolCallId: true,
@@ -33,16 +44,22 @@ export const pollExecutorCommandCancellation = async (
       } },
     },
   })
-  if (!command || command.state === 'result_acknowledged') return null
-  if (command.argumentDigest !== target.argumentDigest || command.bindingId !== target.bindingId
-    || command.toolCallId !== target.idempotencyKey || command.payloadExpiresAt?.toISOString() !== target.expiresAt
-    || command.binding.fence.toString() !== target.bindingFence
-    || command.binding.capabilityRevision.revision !== target.capabilityRevision) return null
-  const requestedAt = command.cancelRequestedAt
-    ?? command.binding.run.cancelRequestedAt ?? command.binding.run.pauseRequestedAt
-  if (!requestedAt) return null
-  // The worker may have died, or lost its database write, after the run's
-  // durable Stop/Pause flag was seen. Recover that exact request here too.
-  if (!command.cancelRequestedAt) await requestExecutorCommandCancellation(tx, command.id, requestedAt)
-  return { ...target, requestedAt: requestedAt.toISOString() }
+  const byId = new Map(commands.map((command) => [command.id, command]))
+  const cancellations: ExecutorCommandCancellation[] = []
+  for (const target of targets) {
+    const command = byId.get(target.commandId)
+    if (!command || command.state === 'result_acknowledged') continue
+    if (command.argumentDigest !== target.argumentDigest || command.bindingId !== target.bindingId
+      || command.toolCallId !== target.idempotencyKey || command.payloadExpiresAt?.toISOString() !== target.expiresAt
+      || command.binding.fence.toString() !== target.bindingFence
+      || command.binding.capabilityRevision.revision !== target.capabilityRevision) continue
+    const requestedAt = command.cancelRequestedAt
+      ?? command.binding.run.cancelRequestedAt ?? command.binding.run.pauseRequestedAt
+    if (!requestedAt) continue
+    // The worker may have died, or lost its database write, after the run's
+    // durable Stop/Pause flag was seen. Recover that exact request here too.
+    if (!command.cancelRequestedAt) await requestExecutorCommandCancellation(tx, command.id, requestedAt)
+    cancellations.push({ ...target, requestedAt: requestedAt.toISOString() })
+  }
+  return cancellations
 }

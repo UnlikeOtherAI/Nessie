@@ -18,10 +18,15 @@ import {
 import {
   createExecutorCommandDispatch,
   EXECUTOR_COMMAND_TOPIC,
+  settledExecutorOutcome,
   executorDispatchResult,
   type ExecutorCommandTarget,
 } from './executor-command-dispatch.js'
-import { executorToolTimeouts, ExecutorUnknownOutcomeError } from './executor-command-timing.js'
+import { executorToolTimeoutMs, executorToolTimeouts, ExecutorUnknownOutcomeError } from './executor-command-timing.js'
+import {
+  COMPUTER_WAIT_TOOL_NAME, COMPUTER_WAIT_TOOL_TIMEOUT_MS, computerWaitDescriptor, executeComputerWait,
+  executorCommandHandleResult,
+} from './executor-command-wait.js'
 import { HOST_OUTPUT_OPERATION_KEYS, type ExecutorHostOutputDisclosure } from './executor-host-output.js'
 import { createExecutorMcpCatalogs, type ExecutorMcpCatalogAnswer } from './executor-mcp-catalog.js'
 import { descriptorFor, executorToolName } from './executor-tool-descriptors.js'
@@ -84,7 +89,12 @@ export type ExecutorToolset = {
   codingSessions: ExecutorCodingSessions | null
   descriptors: ToolSchemaDescriptor[]
   dispatch: (toolName: string, args: Record<string, unknown>, providerToolCallId: string,
-    options?: { signal?: AbortSignal; expiresBy?: Date }) => Promise<AgenticToolResult>
+    options?: {
+      signal?: AbortSignal; expiresBy?: Date
+      /** Agent-loop calls: answer with a handle when the work outlasts this (`executor-command-wait.ts`). */
+      answerWithinMs?: number
+      onProgress?: (toolName: string, line: string) => Promise<void>
+    }) => Promise<AgenticToolResult>
   handledNames: Set<string>
   /**
    * A local program's whole catalog, walked page by page through `mcp.tools`
@@ -342,13 +352,13 @@ export const buildExecutorToolset = async (
   // a standing bind pins even though the generic tool is not offered.
   const baseCodingSessions = codingOffer
     ? createExecutorCodingSessions({
-      call: (toolName, args, providerToolCallId, options) => dispatchCommand({
+      call: async (toolName, args, providerToolCallId, options) => settledExecutorOutcome(await dispatchCommand({
         bindingId: codingOffer.bindingId,
         codingSessionsServer: codingOffer.facts.serverName,
         operationKey: 'mcp.call',
         sessionId: null,
         sessionProfile: null,
-      }, toolName, args, providerToolCallId, options),
+      }, toolName, args, providerToolCallId, options)),
       endRecord: endRecord('A status read of the coding session.'),
       facts: codingOffer.facts,
       ...(ticketWork
@@ -399,6 +409,10 @@ export const buildExecutorToolset = async (
     if (codingSessions && isCodingSessionToolName(toolName)) {
       return codingSessions.execute(toolName, modelArgs, providerToolCallId, { signal: options?.signal })
     }
+    if (toolName === COMPUTER_WAIT_TOOL_NAME) {
+      return executeComputerWait({ encryptionSecret, prisma, runId: input.runId, onProgress: options?.onProgress },
+        modelArgs, options?.signal)
+    }
     const entry = entryByName.get(toolName)
     if (!entry && standing) {
       return {
@@ -422,6 +436,7 @@ export const buildExecutorToolset = async (
     }
     const outcome = await dispatchCommand(entry, toolName, args, providerToolCallId, options)
     if (outcome.kind === 'expired') throw new ExecutorUnknownOutcomeError(outcome.toolCallRecordId)
+    if (outcome.kind === 'pending') return executorCommandHandleResult(prisma, outcome, args)
     return outcome.result
   }
 
@@ -440,12 +455,14 @@ export const buildExecutorToolset = async (
     codingSessions,
     descriptors: [...entries.filter((entry) => !browserControl || !entry.operationKey.startsWith('browser.'))
       .map((entry) => entry.descriptor),
-    ...(browserControl ? [browserControl.descriptor] : []), ...(codingSessions?.descriptors ?? [])],
+    ...(browserControl ? [browserControl.descriptor] : []), ...(codingSessions?.descriptors ?? []),
+    ...(entries.length ? [computerWaitDescriptor] : [])],
     dispatch,
     handledNames: new Set([
       ...entries.map((entry) => entry.toolName),
       ...(browserControl ? [EXECUTOR_BROWSER_CONTROL_TOOL_NAME] : []),
       ...(codingSessions?.descriptors ?? []).map((descriptor) => descriptor.toolName),
+      ...(entries.length ? [COMPUTER_WAIT_TOOL_NAME] : []),
     ]),
     mcpCatalog: async (server, providerToolCallId, _executorId, signal) => (reachesBridge(entryByName.get(executorToolName('mcp.tools')), server)
       ? { failure: bridgeViaGenericPair({ server }) }
@@ -457,6 +474,10 @@ export const buildExecutorToolset = async (
     // A wait is ten minutes of reads; its own deadline ends it inside this.
     timeoutMsFor: (toolName) => (codingSessions && toolName === CODING_SESSION_TOOL_NAMES.wait
       ? ticketWork ? TICKET_WORK_CODING_WAIT_TOOL_TIMEOUT_MS : CODING_WAIT_TOOL_TIMEOUT_MS
-      : timeouts.timeoutMsFor(toolName)),
+      : toolName === COMPUTER_WAIT_TOOL_NAME && entries.length ? COMPUTER_WAIT_TOOL_TIMEOUT_MS
+        // A terminal start may wait for the computer's owner before it runs.
+        : codingSessions && toolName === CODING_SESSION_TOOL_NAMES.terminalStart
+          ? executorToolTimeoutMs('mcp.call', true)
+          : timeouts.timeoutMsFor(toolName)),
   }
 }

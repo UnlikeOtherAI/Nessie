@@ -9,10 +9,13 @@ import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
 import { assertExecutorCommandBindingCurrent } from './executor-command-fence.js'
 import { readExecutorCommandAuthority, prepareExecutorCommandAuthority,
   type ExecutorCommandAuthorityDeps } from './executor-command-authority.js'
+import { EXECUTOR_SESSION_STOPPED_RESULT } from './executor-run-sessions.js'
 
 export type ExecutorCommandCreateInput = {
   actorContext?: AuthorizedActionContext
   bindingId: string
+  /** The run's session on the computer (`executor-run-sessions.ts`). */
+  runSessionId: string
   commandId: string
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput
   expiresAt: Date
@@ -52,6 +55,7 @@ export const createExecutorCommand = async (
       id: input.commandId,
       payloadExpiresAt: input.expiresAt,
       queueJobId: input.queueJobId,
+      runSessionId: input.runSessionId,
       toolCallId: input.toolCallId,
     },
   })
@@ -82,6 +86,30 @@ const settleUndeliveredCommand = async (
   })
 }
 
+/** The answer a command never delivered gets when its session closed first. */
+const closedSessionResult = (closeReason: string | null): Record<string, unknown> =>
+  closeReason === 'owner_stopped' ? { ...EXECUTOR_SESSION_STOPPED_RESULT } : { ...EXECUTOR_COMMAND_CANCELLED_RESULT }
+
+/**
+ * Commands still waiting for delivery whose session has closed: they are
+ * answered now, never sent to a daemon that would refuse them.
+ */
+export const settleClosedSessionCommands = async (
+  tx: Prisma.TransactionClient,
+  encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput,
+  executorId: string,
+  now: Date,
+): Promise<void> => {
+  const stranded = await tx.executorCommand.findMany({
+    where: { binding: { executorId }, state: 'leased', runSession: { closedAt: { not: null } } },
+    select: { id: true, runSession: { select: { closeReason: true } } },
+    take: 256,
+  })
+  for (const command of stranded) {
+    await settleUndeliveredCommand(tx, encryptionSecret, command.id, closedSessionResult(command.runSession?.closeReason ?? null), now)
+  }
+}
+
 /**
  * Daemons see at most one leased command at a time. The linked queue row must
  * already be processing: a queued command is not deliverable merely because a
@@ -108,12 +136,17 @@ export const pollExecutorCommandInTransaction = async (
             capabilityRevision: { select: { revision: true } },
           },
         },
+        runSession: { select: { closedAt: true, closeReason: true } },
       },
       orderBy: { createdAt: 'asc' },
     })
     if (!command?.deliveryPayloadCiphertext || !command.payloadExpiresAt) return null
     if (command.cancelRequestedAt) {
       await settleUndeliveredCommand(tx, encryptionSecret, command.id, EXECUTOR_COMMAND_CANCELLED_RESULT, now)
+      return null
+    }
+    if (command.runSession?.closedAt) {
+      await settleUndeliveredCommand(tx, encryptionSecret, command.id, closedSessionResult(command.runSession.closeReason), now)
       return null
     }
     try {

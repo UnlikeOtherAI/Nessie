@@ -5,8 +5,11 @@ import {
   assertExecutorCommandBindingCurrent,
   createExecutorCommand,
   EXECUTOR_ERROR_CODES,
+  EXECUTOR_SESSION_STOPPED_RESULT,
   ExecutorError,
+  openExecutorRunSession,
   requestExecutorCommandCancellation,
+  waitForExecutorCommandAnswer,
   waitForExecutorCommandResult,
   type ExecutorCommandBindingFacts,
 } from '@nessie/executor-manage'
@@ -20,6 +23,7 @@ import { summarizeToolInput } from './tool-util.js'
 import type { AgenticToolResult } from './tools.js'
 import { RunInterruption, runInterruptionOf } from './execute/run-control.js'
 import { INTERRUPTED_CALL_OUTPUT } from './tool-call-guard.js'
+import { notifyQueueTopic } from '@nessie/db'
 
 /**
  * One executor command, from the binding check to its result: the ToolCall
@@ -46,6 +50,16 @@ export type ExecutorCommandOutcome =
   | { kind: 'result'; result: AgenticToolResult }
   /** `capped`: the expiry was the caller's own deadline, shorter than the command's TTL. */
   | { capped: boolean; kind: 'expired'; toolCallRecordId: string }
+  /** Still on the computer when its answer window closed: the caller holds `commandId` as a handle. */
+  | { commandId: string; kind: 'pending'; toolCallRecordId: string }
+
+/** What a caller that never asks for a handle gets back. */
+export type ExecutorSettledOutcome = Exclude<ExecutorCommandOutcome, { kind: 'pending' }>
+
+export const settledExecutorOutcome = (outcome: ExecutorCommandOutcome): ExecutorSettledOutcome => {
+  if (outcome.kind === 'pending') throw new Error('A command answered with a handle its caller never asked for.')
+  return outcome
+}
 
 /**
  * What dispatch answers for a terminal result: the raw document, verbatim.
@@ -79,6 +93,14 @@ const executorCommandPayload = (
   return { args, ...(bridgeCall ? { owner: binding.owner } : {}), runId }
 }
 
+/** An `mcp.call` that starts a terminal through the coding-sessions bridge: a program launch the owner may be asked about. */
+const startsTerminal = (target: ExecutorCommandTarget, args: Record<string, unknown>): boolean => {
+  const inner = args.arguments
+  return target.operationKey === 'mcp.call' && target.codingSessionsServer !== null
+    && args.server === target.codingSessionsServer && args.tool === 'session_start'
+    && typeof inner === 'object' && inner !== null && (inner as { agent?: unknown }).agent === 'terminal'
+}
+
 export type ExecutorCommandDispatchOptions = {
   signal?: AbortSignal
   /** A deadline the command must expire by, when the caller's is shorter than its TTL. */
@@ -88,6 +110,11 @@ export type ExecutorCommandDispatchOptions = {
    * wait's own row — so the run's tool-call views show that call once.
    */
   parentToolCallId?: string
+  /**
+   * How long to wait for the answer before handing back a handle instead
+   * (`computer_wait`); absent waits for the answer or the command's expiry.
+   */
+  answerWithinMs?: number
 }
 
 export type ExecutorCommandDispatch = (
@@ -134,6 +161,13 @@ export const createExecutorCommandDispatch = (input: {
     })
     if (binding.runId !== input.runId) throw new Error('Executor binding run mismatch.')
     if (binding.sessionId !== target.sessionId) throw new Error('Executor binding session mismatch.')
+    // The run's session on this computer (docs/sessions-and-concurrency.md).
+    // One the owner stopped there keeps this run off it.
+    const session = await openExecutorRunSession(tx, {
+      executorId: binding.executorId, runId: input.runId, leaseId: binding.leaseId,
+      actorUserId: input.actorContext?.actor.actorType === 'user' ? input.actorContext.actor.actorId : null,
+    })
+    if (session.stopped) return { refused: { ...EXECUTOR_SESSION_STOPPED_RESULT } }
     if (
       target.operationKey === 'browser.open'
       || target.operationKey === 'coding.launch'
@@ -213,7 +247,9 @@ export const createExecutorCommandDispatch = (input: {
       },
       select: { id: true },
     })
-    const ttlExpiry = new Date(startedAt.getTime() + executorCommandTtlMs(target.operationKey))
+    // A lane claims the job, which makes the command deliverable, at commit.
+    await notifyQueueTopic(tx, EXECUTOR_COMMAND_TOPIC)
+    const ttlExpiry = new Date(startedAt.getTime() + executorCommandTtlMs(target.operationKey, startsTerminal(target, args)))
     const capped = options.expiresBy !== undefined && options.expiresBy < ttlExpiry
     const expiresAt = capped ? options.expiresBy! : ttlExpiry
     await createExecutorCommand(tx, {
@@ -224,6 +260,7 @@ export const createExecutorCommandDispatch = (input: {
       expiresAt,
       payload: executorCommandPayload(target, args, input.runId, binding),
       queueJobId: queueJob.id,
+      runSessionId: session.sessionId,
       toolCallId: toolCall.id,
     })
     return { capped, expiresAt, toolCallId: toolCall.id }
@@ -261,10 +298,16 @@ export const createExecutorCommandDispatch = (input: {
   options.signal?.addEventListener('abort', cancel, { once: true })
   let result: Record<string, unknown> | null
   let interruption: RunInterruption | null = null
+  let pendingAfter = false
   try {
     // Abort may have happened while the creation transaction was committing.
     if (options.signal?.aborted) cancel()
-    result = await waitForExecutorCommandResult(prisma, encryptionSecret, commandId, created.expiresAt, options.signal)
+    const answerBy = options.answerWithinMs === undefined ? created.expiresAt
+      : new Date(Math.min(created.expiresAt.getTime(), Date.now() + options.answerWithinMs))
+    pendingAfter = answerBy < created.expiresAt
+    result = pendingAfter
+      ? await waitForExecutorCommandAnswer(prisma, encryptionSecret, commandId, answerBy, options.signal)
+      : await waitForExecutorCommandResult(prisma, encryptionSecret, commandId, created.expiresAt, options.signal)
     if (result?.code === EXECUTOR_COMMAND_CANCELLED_RESULT.code) {
       // The API can recover Stop/Pause before the worker's one-second watch
       // fires. That receipt is still an interruption, not a completed failed
@@ -291,6 +334,7 @@ export const createExecutorCommandDispatch = (input: {
       })
     }
   }
+  if (!result && pendingAfter) return { commandId, kind: 'pending', toolCallRecordId: created.toolCallId }
   if (!result) return { capped: created.capped, kind: 'expired', toolCallRecordId: created.toolCallId }
   return {
     kind: 'result',

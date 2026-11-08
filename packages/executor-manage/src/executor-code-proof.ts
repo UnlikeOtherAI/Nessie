@@ -1,5 +1,6 @@
 import { createHash, createHmac, createPublicKey, verify } from 'node:crypto'
 import { Prisma } from '@prisma/client'
+import { closeExecutorRunSessions } from './executor-run-sessions.js'
 import {
   ExecutorPairingStartPayloadSchema,
   type ExecutorPairingStartRequest,
@@ -78,6 +79,7 @@ export const revokePairingExecutor = async (
   await tx.executorSession.updateMany({
     where: { executorId, status: { in: ['pending', 'active'] } }, data: { status: 'stopped' },
   })
+  await closeExecutorRunSessions(tx, { executorId }, 'disconnected')
   const ended = await endExecutorConversationLeasesInTransaction(tx, {
     actor: { actorId: 'executor-pairing', actorType: 'system', requestId: `executor-pairing:${executorId}` },
     endedByUserId: null,

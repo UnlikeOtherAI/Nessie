@@ -77,8 +77,10 @@ export {
   markExecutorCommandUnknownOutcome,
   readExecutorCommandResult,
   recordExecutorCommandReceipt,
+  waitForExecutorCommandAnswer,
   waitForExecutorCommandResult,
 } from './executor-command-results.js'
+export { decryptExecutorCommandJson } from './executor-command-codec.js'
 export {
   pollAuthorizedExecutorCommand,
   pollAuthorizedExecutorControl,
@@ -288,3 +290,6 @@ export { readExecutorMonitor } from './executor-monitor.js'
 export {
   expireSessionActionSecrets, requestExecutorSessionAction, readExecutorSessionAction,
 } from './executor-session-actions.js'
+export * from './executor-run-sessions.js'
+export * from './executor-concurrent-poll.js'
+export * from './executor-command-capacity.js'

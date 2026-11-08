@@ -14,13 +14,21 @@ const BROWSER_COMMAND_TTL_MS = 3 * 60 * 1_000
 // Command execution is bounded at five minutes locally; keep its delivery
 // lease long enough for that runtime and VM startup, not the session teardown.
 const COMMAND_RUN_TTL_MS = 6 * 60 * 1_000
+/**
+ * How long a launch may wait for the computer's owner to allow it before its
+ * own run time starts (docs/sessions-and-concurrency.md, "Program requests"):
+ * a launch's expiry is at least this plus its run time, or the wait is cut short.
+ */
+export const EXECUTOR_OWNER_ANSWER_WINDOW_MS = 15 * 60 * 1_000
 
 /**
  * How long a command for this operation may take, measured from the moment
  * the worker creates it. When it expires without a result the command is an
  * unknown outcome.
  */
-export const executorCommandTtlMs = (operationKey: string): number => {
+export const executorCommandTtlMs = (operationKey: string, startsTerminal = false): number => {
+  // A terminal the coding-sessions bridge starts is a program launch too.
+  if (startsTerminal) return EXECUTOR_MCP_COMMAND_TTL_MS + EXECUTOR_OWNER_ANSWER_WINDOW_MS
   switch (operationKey) {
     case 'browser.open':
     case 'browser.observe':
@@ -28,7 +36,7 @@ export const executorCommandTtlMs = (operationKey: string): number => {
     case 'coding.launch':
       return BROWSER_COMMAND_TTL_MS
     case 'command.run':
-      return COMMAND_RUN_TTL_MS
+      return COMMAND_RUN_TTL_MS + EXECUTOR_OWNER_ANSWER_WINDOW_MS
     // A local program's start, its call and its uploads, plus the lane's own
     // hops; the sum and its inequality live in `@nessie/schemas`.
     case 'mcp.tools':
@@ -44,8 +52,8 @@ export const executorCommandTtlMs = (operationKey: string): number => {
  * command's TTL, so the TTL is what normally ends a slow command and this is
  * only the backstop for a dispatch that stops making progress at all.
  */
-export const executorToolTimeoutMs = (operationKey: string): number =>
-  executorCommandTtlMs(operationKey) + EXECUTOR_TOOL_TIMEOUT_MARGIN_MS
+export const executorToolTimeoutMs = (operationKey: string, startsTerminal = false): number =>
+  executorCommandTtlMs(operationKey, startsTerminal) + EXECUTOR_TOOL_TIMEOUT_MARGIN_MS
 
 /**
  * An executor command nobody saw finish: its TTL expired, or the batch's

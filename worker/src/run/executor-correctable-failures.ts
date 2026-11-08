@@ -1,3 +1,5 @@
+import { isExecutorOwnerOutcome } from './executor-owner-outcomes.js'
+
 /**
  * Executor failures the model fixes by changing its call.
  *
@@ -33,6 +35,8 @@ const firstText = (content: unknown): string | null => {
 
 export const isCorrectableExecutorFailure = (result: Record<string, unknown>): boolean => {
   if (result.success === true) return false
+  // The computer's owner decided; the program and the call are fine.
+  if (isExecutorOwnerOutcome(result)) return true
   if (typeof result.code === 'string' && CORRECTABLE_CODES.has(result.code)) return true
   if (result.code !== 'EXECUTOR_MCP_CALL_FAILED' || result.isError !== true) return false
   const text = firstText(result.content)

@@ -9,6 +9,7 @@ import {
   recordExecutorCommandReceiptInTransaction,
 } from './executor-command-results.js'
 import { authorizeExecutorDaemonControlCall } from './executor-daemon.js'
+import { pollAuthorizedExecutorConcurrent, type ExecutorConcurrentPollInput } from './executor-concurrent-poll.js'
 import { readExecutorCommandAuthority, prepareExecutorCommandAuthority,
   type ExecutorCommandAuthorityDeps } from './executor-command-authority.js'
 
@@ -19,6 +20,7 @@ type DaemonControlIdentity = {
 }
 
 type DaemonPollInput = DaemonControlIdentity & { activeCommand?: ExecutorCommandCancellationTarget; observedAt: string }
+  & Partial<Omit<ExecutorConcurrentPollInput, keyof DaemonControlIdentity | 'observedAt'>>
 
 type DaemonReceiptInput = DaemonControlIdentity & {
   receipt: {
@@ -57,7 +59,12 @@ export const pollAuthorizedExecutorCommand = async (
     tx => pollExecutorCommandInTransaction(tx, encryptionSecret, input.executorId, preparedAt, prepared), preparedAt)
 }
 
-/** Optional active-command polls opt in to cancellation without changing an old daemon's response. */
+/**
+ * The command poll in all three shapes: a concurrent daemon's
+ * (`concurrency: 1`, `docs/sessions-and-concurrency.md`), and the
+ * one-command poll every daemon has sent, with or without the active command
+ * whose cancellation it asks about. An old daemon's answer never changes.
+ */
 export const pollAuthorizedExecutorControl = async (
   prisma: PrismaClient,
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput,
@@ -65,6 +72,12 @@ export const pollAuthorizedExecutorControl = async (
   now = new Date(),
   deps: ExecutorCommandAuthorityDeps = {},
 ): Promise<ExecutorDaemonCommandPollResponse> => {
+  if (input.concurrency !== undefined) {
+    if (!input.capacity || !input.activeCommands) throw new Error('A concurrent poll sends capacity and activeCommands.')
+    return pollAuthorizedExecutorConcurrent(prisma, encryptionSecret, {
+      ...input, activeCommands: input.activeCommands, capacity: input.capacity, concurrency: input.concurrency,
+    }, now, deps)
+  }
   if (!input.activeCommand) {
     return { command: await pollAuthorizedExecutorCommand(prisma, encryptionSecret, input, now, deps) }
   }

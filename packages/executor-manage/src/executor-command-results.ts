@@ -13,6 +13,7 @@ import {
   executorCommandDigest,
 } from './executor-command-codec.js'
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
+import { closeExecutorRunSessionIfDone } from './executor-run-sessions.js'
 
 const MAX_RESULT_BYTES = 65_536
 
@@ -117,8 +118,12 @@ export const recordExecutorCommandReceiptInTransaction = async (
           }
         : {}),
       state: receipt.state,
+      ...(receipt.state === 'result_acknowledged' ? { daemonWaitingFor: null } : {}),
     },
   })
+  if (receipt.state === 'result_acknowledged' && command.runSessionId) {
+    await closeExecutorRunSessionIfDone(tx, command.runSessionId, occurredAt)
+  }
   let terminalSessionState: 'attention' | 'failed' | 'stopped' | null = null
   const sessionId = command.binding.sessionId
   if (receipt.state === 'result_acknowledged' && sessionId) {
@@ -247,13 +252,40 @@ export const waitForExecutorCommandResult = async (
   commandId: string,
   expiresAt: Date,
   signal?: AbortSignal,
+  intervalMs = 250,
 ): Promise<Record<string, unknown> | null> => {
   while (new Date() < expiresAt) {
     signal?.throwIfAborted()
     const result = await readExecutorCommandResult(prisma, encryptionSecret, commandId)
     if (result) return result
-    await delay(250, undefined, { signal })
+    await delay(Math.min(intervalMs, Math.max(1, expiresAt.getTime() - Date.now())), undefined, { signal })
   }
   signal?.throwIfAborted()
   return readResultOrMarkUnknownOutcome(prisma, encryptionSecret, commandId)
+}
+
+/**
+ * A command's answer if it comes by `until`, without deciding anything when it
+ * does not: the command keeps running and its caller holds a handle
+ * (`computer_wait`). A command the daemon says waits for its owner answers at
+ * once, since that wait can last minutes.
+ */
+export const waitForExecutorCommandAnswer = async (
+  prisma: PrismaClient,
+  encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput,
+  commandId: string,
+  until: Date,
+  signal?: AbortSignal,
+): Promise<Record<string, unknown> | null> => {
+  for (;;) {
+    signal?.throwIfAborted()
+    const command = await prisma.executorCommand.findUnique({
+      where: { id: commandId }, select: { daemonWaitingFor: true, resultCiphertext: true, state: true },
+    })
+    if (command?.state === 'result_acknowledged' && command.resultCiphertext) {
+      return decryptExecutorCommandJson(encryptionSecret, command.resultCiphertext)
+    }
+    if (command?.daemonWaitingFor === 'owner' || new Date() >= until) return null
+    await delay(250, undefined, { signal })
+  }
 }

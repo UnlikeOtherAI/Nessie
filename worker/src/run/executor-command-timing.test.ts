@@ -35,7 +35,7 @@ test('every other operation keeps the TTL it had', () => {
   assert.equal(executorCommandTtlMs('sandbox.stop'), 25_000)
   assert.equal(executorCommandTtlMs('browser.open'), 180_000)
   assert.equal(executorCommandTtlMs('coding.launch'), 180_000)
-  assert.equal(executorCommandTtlMs('command.run'), 360_000)
+  assert.equal(executorCommandTtlMs('command.run'), 360_000 + 15 * 60_000)
 })
 
 test('the tool timeout sits a margin past the TTL, so the TTL fires first', () => {

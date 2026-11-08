@@ -5,7 +5,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { ExecutorCodingSessionsFacts } from '@nessie/schemas'
 
 import { CODING_SESSION_TOOL_NAMES } from './coding-session-tools.js'
-import type { ExecutorCommandOutcome } from './executor-command-dispatch.js'
+import type { ExecutorSettledOutcome } from './executor-command-dispatch.js'
 import { ExecutorUnknownOutcomeError } from './executor-command-timing.js'
 import {
   codingSessionsOffer,
@@ -62,7 +62,7 @@ type Sent = {
   signal?: AbortSignal
 }
 
-const answer = (body: Record<string, unknown>, toolCallRecordId: string): ExecutorCommandOutcome => ({
+const answer = (body: Record<string, unknown>, toolCallRecordId: string): ExecutorSettledOutcome => ({
   kind: 'result',
   result: {
     inputSummary: '',
@@ -72,7 +72,7 @@ const answer = (body: Record<string, unknown>, toolCallRecordId: string): Execut
   },
 })
 
-const harness = (reply: (sent: Sent, index: number) => ExecutorCommandOutcome, checks: {
+const harness = (reply: (sent: Sent, index: number) => ExecutorSettledOutcome, checks: {
   personWrote?: () => Promise<boolean>
 } = {}) => {
   const sent: Sent[] = []
@@ -253,7 +253,7 @@ test('a wait that saw nothing move says so, for the loop detector', async () => 
 })
 
 test('the bridge’s own refusals are stated as ours, and the ones a model fixes are correctable', async () => {
-  const refusal = (code: string, message: string): ExecutorCommandOutcome => ({
+  const refusal = (code: string, message: string): ExecutorSettledOutcome => ({
     kind: 'result',
     result: {
       inputSummary: '',

@@ -46,6 +46,8 @@ const booleanRecord = (value: unknown): Record<string, boolean> =>
  */
 export type ExecutorCommandBindingFacts = {
   executorId: string
+  /** The conversation lease the binding was made under, when one bounds it. */
+  leaseId: string | null
   owner: ExecutorCodingSessionOwner
   runId: string
   sessionId: string | null
@@ -369,6 +371,7 @@ export const assertExecutorCommandBindingCurrent = async (
   }
   return {
     executorId: executor.id,
+    leaseId: lockedBinding.leaseId,
     owner: {
       actorUserId: candidate.actorUserId,
       agentId: candidate.agentId,

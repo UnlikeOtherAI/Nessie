@@ -11,12 +11,26 @@ import { reserveRunToolImageAttachment } from '../tool-image-attachments.js'
 import { untrustedBrowserData } from '../browser-cloud/browser-tool-access.js'
 import { executorToolName, type ExecutorToolset } from '../executor-toolset.js'
 import {
+  COMPUTER_WAIT_TOOL_NAME, EXECUTOR_COMMAND_ANSWER_WITHIN_MS, executorWaitLine,
+} from '../executor-command-wait.js'
+import {
   presentExecutorResultForModel,
 } from '../executor-result-presentation.js'
 import { resolveExecutorResultImages } from '../executor-result-images.js'
 import type { AgenticToolResult } from '../tools.js'
 import { emitWorkerAuditEvent } from './policy.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
+
+/** A handle Nessie answered with (`executorCommandHandleResult`), or null for the program's own answer. */
+const executorHandleOf = (result: AgenticToolResult): { program: string | null; status: string } | null => {
+  if (!result.success || !result.output.startsWith('{"handle":')) return null
+  try {
+    const parsed = JSON.parse(result.output) as { program?: unknown; status?: unknown }
+    return { program: typeof parsed.program === 'string' ? parsed.program : null, status: String(parsed.status) }
+  } catch {
+    return null
+  }
+}
 
 const operationKeyOf = (toolName: string): string | undefined =>
   IMPLEMENTED_EXECUTOR_OPERATION_KEYS.find((operationKey) => executorToolName(operationKey) === toolName)
@@ -47,7 +61,16 @@ export const createExecutorToolExecution = (
     const callSignal = signal && hooks.signal ? AbortSignal.any([signal, hooks.signal]) : signal ?? hooks.signal
     return toolset.codingSessions.execute(toolName, args, toolCallId, { ...hooks, signal: callSignal })
   }
-  const result = await toolset.dispatch(toolName, args, toolCallId, { signal, expiresBy })
+  if (toolName === COMPUTER_WAIT_TOOL_NAME && toolset.handledNames.has(toolName)) {
+    return toolset.dispatch(toolName, args, toolCallId, { signal, expiresBy, onProgress: hooks.onProgress })
+  }
+  // The agent loop's computer calls answer within a few seconds or with a handle.
+  const result = await toolset.dispatch(toolName, args, toolCallId,
+    { signal, expiresBy, answerWithinMs: EXECUTOR_COMMAND_ANSWER_WITHIN_MS })
+  const handle = executorHandleOf(result)
+  if (handle?.status === 'waiting_for_owner') {
+    await hooks.onProgress?.(toolName, executorWaitLine([{ progress: 'waiting_for_owner', program: handle.program }]))
+  }
   const common = toolName.endsWith(EXECUTOR_BROWSER_CONTROL_TOOL_NAME) ? commonBrowserRequest(args) : null
   const browserAction = toolName === executorToolName('browser.act') || common && commonBrowserWrites(args)
   if (browserAction || toolName === executorToolName('command.run')) {
@@ -73,6 +96,8 @@ export const createExecutorToolExecution = (
       resourceType: 'executor_command',
     })
   }
+  // A handle is Nessie's own words, never framed as what the program said.
+  if (handle) return result
   if (result.success && common?.method === 'tab.screenshot') {
     if (!toolCallId) throw new Error('A browser screenshot needs a durable tool invocation.')
     const response = JSON.parse(result.output) as { value: BrowserImage }

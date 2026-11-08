@@ -6,6 +6,7 @@ import {
 import { retainToolOriginalOutput } from './tool-original-output.js'
 import { toolImageLabel, type ToolImageRef } from './tool-images.js'
 import type { AgenticToolResult } from './tools.js'
+import { describeExecutorOwnerOutcome } from './executor-owner-outcomes.js'
 
 /**
  * What the model sees of an executor result.
@@ -254,6 +255,9 @@ export const presentExecutorResultForModel = (
 ): AgenticToolResult => {
   const document = parseDocument(result.output)
   if (!document) return result
+  // The owner's answer is Nessie's sentence, never output framed as the program's.
+  const ownerOutcome = describeExecutorOwnerOutcome(document, args)
+  if (ownerOutcome) return { ...result, correctable: true, output: ownerOutcome }
   if (operationKey === 'browser.observe' || operationKey === 'command.run') {
     return { ...result, output: [FRAME_OPEN, SANDBOX_BANNER, result.output, FRAME_CLOSE].join('\n') }
   }

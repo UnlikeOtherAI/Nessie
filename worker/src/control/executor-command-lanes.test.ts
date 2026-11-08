@@ -26,7 +26,7 @@ test('the worker holds four executor commands at once, each on its own claim loo
     { signal: controller.signal },
   )
 
-  assert.equal(EXECUTOR_COMMAND_SUBSCRIPTION_CONCURRENCY, 4)
+  assert.equal(EXECUTOR_COMMAND_SUBSCRIPTION_CONCURRENCY, 32)
   assert.equal(subscriptions.length, EXECUTOR_COMMAND_SUBSCRIPTION_CONCURRENCY)
   for (const subscription of subscriptions) {
     assert.equal(subscription.topic, EXECUTOR_COMMAND_TOPIC)

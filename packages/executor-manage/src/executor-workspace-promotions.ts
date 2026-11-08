@@ -8,6 +8,7 @@ import { lockExecutorMutation } from './executor-access-mutations.js'
 import { bindExecutorCandidateInTransaction } from './executor-binding.js'
 import { readExecutorCommandResult } from './executor-command-results.js'
 import { createExecutorCommand } from './executor-commands.js'
+import { openExecutorRunSession } from './executor-run-sessions.js'
 import {
   EXECUTOR_CONTINUATION_TTL_MS,
   executorContinuationSubjectDigest,
@@ -17,6 +18,7 @@ import {
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
 import { closeExecutorReviewCards, type ClosedExecutorReviewCard } from './executor-review-cards.js'
 import { parseExecutorWorkspaceReviewResult } from './executor-workspace-reviews.js'
+import { notifyQueueTopic } from '@nessie/db'
 
 const PROMOTION_COMMAND_TTL_MS = 2 * 60 * 1_000
 
@@ -372,6 +374,8 @@ export const confirmExecutorWorkspacePromotion = async (
       },
       select: { id: true },
     })
+    // A lane claims the job, which makes the command deliverable, at commit.
+    await notifyQueueTopic(tx, 'executor.command')
     const toolCall = await tx.toolCall.create({
       data: {
         agentId: promotion.agentId,
@@ -383,9 +387,18 @@ export const confirmExecutorWorkspacePromotion = async (
       },
       select: { id: true },
     })
+    // A person's approval after the run: the run's session, reopened when the
+    // run has ended, which closes again once the promotion answers.
+    const session = await openExecutorRunSession(tx, {
+      executorId: executor.id, runId: promotion.runId, actorUserId, leaseId: null,
+    })
+    if (session.stopped) {
+      throw new ExecutorError(EXECUTOR_ERROR_CODES.PROMOTION_STALE,
+        'The computer\'s owner stopped this agent\'s work on the computer.')
+    }
     await createExecutorCommand(tx, {
       actorContext, bindingId: binding.bindingId,
-      commandId,
+      commandId, runSessionId: session.sessionId,
       encryptionSecret: input.encryptionSecret,
       expiresAt: new Date(startedAt.getTime() + PROMOTION_COMMAND_TTL_MS),
       payload: {

@@ -21,6 +21,7 @@ import { takeExecutorCodingSessionClosesInTransaction } from './executor-coding-
 import { enforceTicketWorkLimitsInTransaction } from './executor-standing-policy-limits.js'
 import { recordTicketWorkHeartbeatCostsInTransaction } from './ticket-work-heartbeat-costs.js'
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
+import { closeExecutorRunSessions } from './executor-run-sessions.js'
 import {
   EXECUTOR_HEARTBEAT_FRESHNESS_MS,
   expireStaleExecutorHeartbeats,
@@ -226,6 +227,11 @@ export const reportExecutorHeartbeat = async (
       },
       select: { activeConnectionEpoch: true, status: true },
     })
+    // Pausing on the computer ends every run's session there: Pause refuses
+    // new work in every session, and their terminals and browsers end.
+    if (input.ownerPaused === true && executor.ownerPausedAt === null) {
+      await closeExecutorRunSessions(tx, { executorId: executor.id }, 'team_paused', observedAt)
+    }
     // The sync summary keeps Nessie's Sync tab live between reports. Only an
     // existing row takes it: the handshake is the one path that creates one.
     if (input.folderSync !== undefined) {

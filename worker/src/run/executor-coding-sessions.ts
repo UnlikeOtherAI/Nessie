@@ -18,7 +18,7 @@ import {
   type CodingSessionToolName,
 } from './coding-session-tools.js'
 import { runCodingSessionWait, type CodingWaitOutcome, type CodingWaitTiming } from './coding-session-wait.js'
-import type { ExecutorCommandDispatchOptions, ExecutorCommandOutcome } from './executor-command-dispatch.js'
+import type { ExecutorCommandDispatchOptions, ExecutorSettledOutcome } from './executor-command-dispatch.js'
 import { ExecutorUnknownOutcomeError } from './executor-command-timing.js'
 import { coerceToolArgumentsToSchema } from './tool-argument-coercion.js'
 import type { WatchState } from './tool-loop-detection.js'
@@ -117,7 +117,7 @@ export const createExecutorCodingSessions = (input: {
     args: Record<string, unknown>,
     providerToolCallId: string,
     options?: ExecutorCommandDispatchOptions,
-  ) => Promise<ExecutorCommandOutcome>
+  ) => Promise<ExecutorSettledOutcome>
   /** Ends a ToolCall row the call's own answer will not end. */
   endRecord: (toolCallRecordId: string, result: AgenticToolResult, durationMs: number) => Promise<void>
   /** Descriptors in place of the ordinary seven: a `ticket.work` run's (`ticket-work-coding-sessions.ts`). */

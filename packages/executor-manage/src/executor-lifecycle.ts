@@ -20,6 +20,7 @@ import {
   type ExecutorLeaseEndReason,
 } from './executor-conversation-lease.js'
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
+import { closeExecutorRunSessions } from './executor-run-sessions.js'
 import { endStandingPoliciesForExecutorInTransaction } from './executor-standing-policy-fences.js'
 import { offersReviewedCodingSessions } from './executor-standing-policy-machines.js'
 
@@ -168,6 +169,11 @@ export const transitionExecutorLifecycleInTransaction = async (
     where: { executorId: executor.id, status: { in: ['pending', 'active'] } },
     data: { status: 'stopped' },
   })
+  // And every run's session on it (docs/sessions-and-concurrency.md).
+  if (input.action !== 'resume') {
+    await closeExecutorRunSessions(tx, { executorId: executor.id },
+      input.action === 'pause' || input.action === 'drain' ? 'team_paused' : 'disconnected')
+  }
   // The same fence ends every conversation lease on the machine: a paused,
   // draining or revoked executor carries nobody's follow-ups. Resuming ends
   // nothing — pausing already ended them all, and it does not bring one back:

@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { closeExecutorRunSessions } from './executor-run-sessions.js'
 import { writeAuditEntryInTransaction } from '@nessie/db'
 import type {
   AuthorizedActionContext,
@@ -179,6 +180,8 @@ export const endExecutorConversationLeasesInTransaction = async (
       data: { endedAt: now, endedByUserId, endedReason: reason },
     })
     if (ended.count !== 1) continue
+    // The runs the lease bounded lose their sessions on the computer too.
+    await closeExecutorRunSessions(tx, { leaseId: lease.id }, 'lease_ended', now)
     endedLeases.push({
       actorUserId: lease.actorUserId, id: lease.id, organizationId: lease.organizationId, threadId: lease.threadId,
     })

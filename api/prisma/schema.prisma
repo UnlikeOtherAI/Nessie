@@ -1428,6 +1428,7 @@ model User {
   reviewedExecutorCapabilityRevisions   ExecutorCapabilityRevision[]           @relation("ExecutorCapabilityReviewer")
   executorOperationGrantUpdates         ExecutorAgentOperationGrant[]          @relation("ExecutorAgentOperationGrantUpdater")
   executorSessionControlLeases          ExecutorSession[]                      @relation("ExecutorSessionControlLease")
+  executorRunSessions                   ExecutorRunSession[]                   @relation("ExecutorRunSessionActor")
   executorContinuations                 ExecutorContinuation[]                 @relation("ExecutorContinuationActor")
   executorAvailabilityCandidates        ExecutorAvailabilityCandidate[]        @relation("ExecutorAvailabilityCandidateActor")
   executorConversationLeases            ExecutorConversationLease[]            @relation("ExecutorConversationLeaseActor")
@@ -5094,6 +5095,7 @@ model Run {
   documentSessions                   RunDocumentSession[]
   basisScopes                         RunBasisScope[]
   executorSessions                    ExecutorSession[]
+  executorRunSessions                 ExecutorRunSession[]
   executorBindings                    ExecutorBinding[]
   executorConversationLeases          ExecutorConversationLease[]     @relation("ExecutorConversationLeaseLaunch")
   createdReminders                    AgentReminder[]                 @relation("AgentReminderCreatedByRun")
@@ -7601,6 +7603,7 @@ model Executor {
   projectAccess          ExecutorProjectAccess[]
   operationGrants        ExecutorAgentOperationGrant[]
   sessions               ExecutorSession[]
+  runSessions            ExecutorRunSession[]
   bindings               ExecutorBinding[]
   standingPolicyPools    ExecutorStandingPolicyExecutor[]
   ticketWork             AgentTicketWork[]
@@ -8045,6 +8048,7 @@ model ExecutorConversationLease {
   thread            Thread            @relation(fields: [threadId], references: [id], onDelete: Cascade)
   rootMessage       Message           @relation("ExecutorConversationLeaseRoot", fields: [rootMessageId], references: [id], onDelete: Cascade)
   launchRun         Run               @relation("ExecutorConversationLeaseLaunch", fields: [launchRunId], references: [id], onDelete: Cascade)
+  runSessions       ExecutorRunSession[]
   bindings          ExecutorBinding[]
 
   @@index([threadId, agentId, actorUserId])
@@ -8247,12 +8251,55 @@ model ExecutorCommand {
   cancelRequestedAt         DateTime?                   @map("cancel_requested_at")
   createdAt                 DateTime                    @default(now()) @map("created_at")
   updatedAt                 DateTime                    @updatedAt @map("updated_at")
+  /// The run's session on this computer (docs/sessions-and-concurrency.md);
+  /// null on a command dispatched before sessions existed.
+  runSessionId              String?                     @map("run_session_id") @db.Uuid
+  /// What the daemon's last concurrent poll said this held command waits
+  /// for — `start` (a slot or its resource) or `owner` (a program request) —
+  /// and null while it runs or before a concurrent daemon has held it.
+  daemonWaitingFor          String?                     @map("daemon_waiting_for")
   binding                   ExecutorBinding             @relation(fields: [bindingId], references: [id], onDelete: Restrict)
   queueJob                  QueueJob                    @relation(fields: [queueJobId], references: [id], onDelete: Restrict)
   toolCall                  ToolCall                    @relation(fields: [toolCallId], references: [id], onDelete: Restrict)
+  runSession                ExecutorRunSession?         @relation(fields: [runSessionId], references: [id], onDelete: SetNull)
 
   @@index([bindingId, state])
+  @@index([runSessionId])
   @@map("executor_commands")
+}
+
+/// One agent run's work on one computer (contract §11.1,
+/// docs/sessions-and-concurrency.md): opened by the run's first command
+/// there, closed when the run ends, the owner presses Stop on the computer,
+/// the lease ends, or the team is paused or disconnected. Its id is the
+/// `sessionId` every concurrent command carries. A run has at most one open
+/// session per computer; one the owner stopped keeps that run off the
+/// computer.
+model ExecutorRunSession {
+  id               String                     @id @default(uuid()) @db.Uuid
+  executorId       String                     @map("executor_id") @db.Uuid
+  runId            String                     @map("run_id") @db.Uuid
+  /// The person the run acts for, when one does; a reference, never a copy.
+  actorUserId      String?                    @map("actor_user_id") @db.Uuid
+  /// The conversation's computer lease the run's bindings were made under.
+  leaseId          String?                    @map("lease_id") @db.Uuid
+  openedAt         DateTime                   @default(now()) @map("opened_at")
+  closedAt         DateTime?                  @map("closed_at")
+  /// `run_ended`, `owner_stopped`, `lease_ended`, `team_paused` or `disconnected`.
+  closeReason      String?                    @map("close_reason")
+  /// When a poll answer first carried its `sessionClose`. Closes are repeated
+  /// for a short while after, since an answer can be lost.
+  closeDeliveredAt DateTime?                  @map("close_delivered_at")
+  executor         Executor                   @relation(fields: [executorId], references: [id], onDelete: Cascade)
+  run              Run                        @relation(fields: [runId], references: [id], onDelete: Cascade)
+  actor            User?                      @relation("ExecutorRunSessionActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+  lease            ExecutorConversationLease? @relation(fields: [leaseId], references: [id], onDelete: SetNull)
+  commands         ExecutorCommand[]
+
+  @@index([executorId, closedAt])
+  @@index([runId])
+  @@index([leaseId])
+  @@map("executor_run_sessions")
 }
 
 model ExecutorContinuation {

@@ -16,11 +16,14 @@ export const ExecutorCommandJobPayloadSchema = z.object({ commandId: z.string().
  * Each subscription is an independent claim loop. The claim is one
  * `UPDATE … WHERE id = (SELECT … FOR UPDATE SKIP LOCKED LIMIT 1)`
  * (`PgQueueProvider.claimNextJob`), the same statement several worker processes
- * already race on, so no two claimers ever take one job. Each daemon is still
- * delivered at most one leased command at a time
- * (`pollExecutorCommandInTransaction`).
+ * already race on, so no two claimers ever take one job. A command is
+ * deliverable only while its job is held, and a concurrent daemon runs many at
+ * once (docs/sessions-and-concurrency.md) — a launch can wait fifteen minutes
+ * for its owner — so a worker holds many, each checking its command every
+ * `EXECUTOR_COMMAND_LANE_CHECK_MS` rather than the run's quarter second.
  */
-export const EXECUTOR_COMMAND_SUBSCRIPTION_CONCURRENCY = 4
+export const EXECUTOR_COMMAND_SUBSCRIPTION_CONCURRENCY = 32
+export const EXECUTOR_COMMAND_LANE_CHECK_MS = 2_000
 
 export const subscribeExecutorCommandLanes = (
   subscribe: (topic: string, handler: QueueHandler, options: { signal?: AbortSignal }) => unknown,
@@ -45,7 +48,8 @@ export const executeExecutorCommandJob = async (
   })
   if (!command || command.state === 'result_acknowledged' || command.state === 'unknown_outcome') return
   const expiresAt = command.payloadExpiresAt ?? new Date()
-  const result = await waitForExecutorCommandResult(prisma, encryptionSecret, commandId, expiresAt)
+  const result = await waitForExecutorCommandResult(prisma, encryptionSecret, commandId, expiresAt, undefined,
+    EXECUTOR_COMMAND_LANE_CHECK_MS)
   if (!result) {
     throw new Error('Executor command outcome is unknown.')
   }
