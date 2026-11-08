@@ -187,6 +187,19 @@ test('report source identity travels with its address and a normal menu address 
   assert.equal(withReportRoute(session, 'retired-selection').records.reports.source, undefined)
 })
 
+test('committed source edits refresh the active report scope while Cancel and saved analyses keep their snapshots', () => {
+  let session = command(initial(), 'reports', 'section_1311', 'report_income').session
+  const before = session.records.reports.current!, saved = session.records.reports.analyses.travel
+  session = fields(session, 'transaction_edit', { input_638: '121.00' })
+  const cancelled = command(session, 'transaction_edit', 'button_646', 'transaction').session
+  assert.equal(cancelled.records.reports.current, before)
+  session = fields(cancelled, 'transaction_edit', { input_638: '121.00' })
+  session = command(session, 'transaction_edit', 'button_645', 'transaction').session
+  assert.equal(session.records.reports.current!.totals.spendingMinor, before.totals.spendingMinor + 100)
+  assert.equal(before.totals.spendingMinor, 114800)
+  assert.equal(session.records.reports.analyses.travel, saved)
+})
+
 test('saved analysis and original source facts survive later edits/deletion and archived account history', () => {
   let session = initial()
   const saved = selectFinanceAnalysis(session)
