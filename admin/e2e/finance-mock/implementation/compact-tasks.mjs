@@ -142,6 +142,10 @@ try {
     await capture('payment-review')
     if (!base) {
       await assertTask('payment_review_013', 'invoice_overdue')
+      await click('Cancel', 'invoice_overdue')
+      await click('Record payment', 'payment_new_013')
+      await field('Amount received · GBP').fill('125.00')
+      await click('Review new £300.00 entry', 'payment_review_013')
       await click('Back to payment details', 'payment_new_013')
       assert.equal(await field('Amount received · GBP').inputValue(), '125.00')
       await page.keyboard.press('Escape'); await wait('invoice_overdue')
