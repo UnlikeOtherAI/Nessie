@@ -10,7 +10,11 @@ section has its navigation icon and name, up/down buttons, and a trailing
 three-bar pointer/touch/keyboard drag handle. Search participates in the desktop
 rail as well as the tabs. Projects can be added through the custom searchable
 dropdown in Add project, moved alongside sections and removed as shortcuts.
-Shortcuts have a distinct icon. Removing one never deletes the project.
+The table, picker and navigation use the saved project picture or emoji. A small
+6 px corner arrow marks shortcuts; an unconfigured project uses the standard folder.
+Shortcuts show the project's picture or emoji, or a folder when neither is set.
+Project settings → General offers the same personal shortcut choice through its
+Add to sidebar/tab bar switch. Removing one never deletes the project.
 
 The account holds only product preferences: `navigationSections[teamId]` is an
 ordered list of section keys and `project:<uuid>` references. Each person has
@@ -66,6 +70,20 @@ requires an exclusive migrated database named `appearance_navigation_live`.
 The shared table's existing rendering checks run locally through
 `node scripts/run-tests.mjs ui test/admin-data-table-interactions.test.tsx` in admin.
 No browser or React rendering tests run in CI.
+
+`pnpm --filter @nessie/admin test:e2e:project-navigation-icons` checks the configured
+emoji, uploaded picture, default mark, picker and phone More menu at 1280/390 px.
+It changes an emoji through Project settings, checks immediate navigation updates
+and reload, refuses an image read and checks iOS/Android bridge image updates.
+Use `PROJECT_ICONS_EVIDENCE_DIR` for captures and `PROJECT_ICONS_BASELINE=1` with
+`PROJECT_ICONS_SOURCE_ROOT` pointing to the actual base for matching Before images.
+`PROJECT_ICONS_NATIVE_FIXTURE=1` selects the same projects in the native fixture;
+`mobile/test/appearance-native/NativeProjectIconsTests.swift` opens the picture
+project and captures the real iPhone tab bar.
+When switching native fixture builds, list the previous static bundle roots in
+`TABLET_NATIVE_ARCHIVE_DIRS` (the host's path delimiter). This retains immutable
+objects for an already accepted release, matching hosting. Accept the fixture's
+Update prompt before capturing the new build; do not clear the app's saved cache.
 
 Screenshot evidence is written beneath `~/.nessie/testing/appearance-navigation`
 (or `APPEARANCE_EVIDENCE_DIR`) and attached to the PR rather than committed.
@@ -148,3 +166,60 @@ Existing theme-label clipping and shared card/table headings were left unchanged
 The final review inspected all 19 images and found no blockers. Platform-specific
 shortcut symbols and the shared autosave spacing remain as captured. Long browser
 tab labels already use ellipsis and cause the bar to offer More when needed.
+
+## Project picture follow-up
+
+At `625c755d0b`, Maxis passed the 50-task admin/mobile lint, typecheck and focused
+navigation gate, the bounded project-image parser tests, translations and the
+navigation-surface gate. Headless Chromium checked saved emoji, uploaded pictures,
+default folders, picker options and More at 1280/390 px; changing an emoji through
+Project settings refreshed navigation immediately and after reload. A refused
+picture read fell back to the folder. The existing project-shortcut journey also
+passed on desktop, tablet, browser phone and both native bridge variants.
+The final palette adjustment at `e4187a342b` passed admin/mobile lint and
+typechecks. Both native bridge variants also republished the default folder PNG
+when System appearance changed from light to dark.
+
+The iPhone 16 Pro Max simulator on dictator (iOS 26.5) passed the local XCTest
+journey with the final admin bundle, including selecting the picture project.
+Its native container was built locally in Release from `9e84cb017b`; its native
+inputs, including the original-colour UIImage patch, match the integrated main.
+Executable SHA-256: `e015216b30aef84c4aa0d098771e21070e8eff419151082450ed0f5004a3c4a4`.
+Mobile JavaScript SHA-256: `3d376eddfa0cd49caf097f9b7c19d771407b91aa8cef2c250f11e335f2b520a2`.
+The saved fixture release recovered after its immutable objects were retained;
+the supported Update action loaded the new release without clearing app data.
+
+Maxis's existing Android 15 emulator also displayed the final emoji, uploaded
+picture and default folder with small arrows. Selecting Design system opened
+the project and kept its picture in colour. The compatible native container
+came from `02b5acd90951e867053bda5105be6adb29d6b9b5`; the final local APK SHA-256
+was `737cef4dde8aed32f610fb61c7f88e626bba881cd93680858c58eb0b4f9376f9`.
+Its JavaScript SHA-256 was `bf80fd97275164246da1ef85ffccad9c35e29fda566f51fcc08c2a5d504ad5ba`.
+The existing Android signing certificate was verified. A cached-fixture Update
+attempt timed out, so the final comparison used independent loopback origins;
+Android update recovery is not claimed. No emulator restart or app-data reset
+was used to obtain the captures.
+
+The final Sections-table baseline correction passed the browser journey and
+the iOS XCTest journey at `2c20565aec`. Android's icon code is unchanged from
+the verified candidate, but its cached-fixture update timed out again, so a
+final Android table-alignment recapture is not claimed. The PR uses matching
+web and iOS pairs. A repeat Android bundle preparation/install command was
+blocked by automatic approval review; the supported Update flow was tried
+instead. The previous iOS simulator app was restored after verification.
+
+Before captures use actual main `fb8e7bf570` with matching fixture projects,
+themes and viewports. The visual review prompted normal-sized More icons,
+larger navigation emoji and darker default folders. The link arrow remains 6 px
+as requested. Picker options have no shortcut arrow until added to navigation.
+The shared icon library owns the 6px badge geometry. Its guard and the project
+avatar guard are included in the 26-test Appearance gate. The library migration
+preserved the reviewed web pixels; the desktop picker comparison differed only
+by one RGB level on its focus border. Native bridge journeys sample the emitted
+PNG's badge background and arrow against the active theme tokens after choosing
+System light/dark and an uploaded custom palette on both iOS and Android.
+Shared geometry lives in a data-only library module, below both renderers.
+Repository lint passed all 50 tasks, including the import-layer guards; the
+focused gate and typecheck passed all 31 tasks after this extraction.
+These are local fixture candidates, not distributable releases. Physical devices
+and release installations were not tested.

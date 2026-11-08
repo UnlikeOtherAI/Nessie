@@ -5,12 +5,26 @@
     "retry": "Intentar de nuevo"
   },
   "adminUpdate": {
+    "currentVersion": "Versión actual",
+    "newVersion": "Nueva versión",
+    "earlierVersion": "Versión anterior",
+    "apiFailure": "No se pudo cargar parte del contenido. Hay una versión más reciente de Nessie disponible. Actualizar vuelve a cargar Nessie. «Ahora no» conserva tu versión actual.",
     "title": "¿Actualizar Nessie?",
-    "description": "Hay una nueva versión disponible. La actualización vuelve a cargar Nessie. Cancelar conserva tu versión actual.",
+    "description": "Hay una nueva versión disponible. Actualizar vuelve a cargar Nessie. «Ahora no» conserva tu versión actual.",
     "update": "Actualizar",
-    "cancel": "Cancelar",
     "updating": "Actualizando…",
-    "failed": "No se ha podido completar la actualización. Tu versión actual sigue disponible. Inténtalo de nuevo."
+    "failed": "La actualización no se completó. Tu versión actual no ha cambiado. Inténtalo de nuevo o elige Ahora no para seguir usándola.",
+    "notNow": "Ahora no",
+    "showReleaseNotes": "Mostrar notas de la versión",
+    "hideReleaseNotes": "Ocultar notas de la versión",
+    "releaseNotes": "Notas de la versión",
+    "notesEnglish": "Las notas de la versión están escritas en inglés.",
+    "notesLoading": "Cargando notas de la versión…",
+    "notesFailed": "No se pudieron cargar las notas de la versión. Inténtalo de nuevo.",
+    "notesEmpty": "No hay notas nuevas para esta actualización.",
+    "notesUnavailable": "Las notas no están disponibles para esta versión.",
+    "notesRetry": "Intentar de nuevo",
+    "notesMore": "Cargar más"
   },
   "desktopUpdate": {
     "title": "¿Actualizar Nessie?",

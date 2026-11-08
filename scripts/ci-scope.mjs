@@ -162,6 +162,8 @@ export function isImageInput(name, file) {
     || (name === 'admin' && file === 'scripts/dev-ports.mjs')
     || file === `infrastructure/docker/Dockerfile.${name}`
     || file === `infrastructure/docker/${name}-nginx.conf`
+      || (name === 'admin' && ['infrastructure/docker/publish-admin-archive.sh',
+        'infrastructure/docker/number-admin-release.sh'].includes(file))
     || file.endsWith('/package.json') || matchesPrefix(file, prefixes));
 }
 

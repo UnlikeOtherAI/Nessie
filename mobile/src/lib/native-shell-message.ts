@@ -19,6 +19,7 @@ export type ScreenType = 'root' | 'detail' | 'nested' | 'tabHost' | 'flow'
 
 /** Messages emitted by the hosted admin across the persistent WebView bridge. */
 export type NativeShellMessage = {
+  shortcuts?: unknown
   tabs?: unknown
   accent?: string
   direction?: string

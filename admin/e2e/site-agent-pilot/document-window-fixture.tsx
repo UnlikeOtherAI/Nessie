@@ -9,7 +9,8 @@ import { DocumentWindowPage } from '../../src/pages/DocumentWindowPage'
 import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import type { KnowledgePageRecord, KnowledgeSpaceRecord } from '../../src/facades/knowledge/hooks'
-import type { MeResponse } from '@nessie/schemas'
+import { applyPackageDelta, PackageDeltaSchema, starterWireframe, type MeResponse } from '@nessie/schemas'
+import { createPageTools, siteAgentHostRoots } from '@nessie/site-agent-browser'
 import '../../src/styles.css'
 
 const identity = { userId: '78000000-0000-4000-8000-000000000004',
@@ -38,10 +39,34 @@ const page: KnowledgePageRecord = {
   sourceRef: 'fixture:document-window', visibilityReason: 'Selected team', policyChainTrace: [],
   createdAt: now, updatedAt: now,
 }
+const documentKind = new URLSearchParams(location.search).get('documentKind')
+if (documentKind === 'file') {
+  page.kind = 'file'
+  page.title = new URLSearchParams(location.search).get('filename') ?? 'Source.txt'
+  page.latestVersion = { ...version, body: null, attachmentId: '78000000-0000-4000-8000-000000000034' }
+  page.publishedVersion = page.latestVersion
+}
+if (documentKind === 'package') {
+  page.kind = 'package'
+  page.latestVersion = { ...version, body: JSON.stringify(starterWireframe({
+    title: 'Window website', home: 'Home', about: 'About', footer: 'Footer',
+  })) }
+  page.publishedVersion = page.latestVersion
+}
 activateTeamContent({ apiOrigin: location.origin, ...identity })
-Object.assign(window, { __documentWindowFixture: { retireTeamContent } })
-const summary = { ...page, latestVersion: { ...version, body: null, bodyRef: null, changeComment: null },
-  publishedVersion: { ...version, body: null, bodyRef: null, changeComment: null } }
+let epoch = crypto.randomUUID()
+const tools = createPageTools({ document, roots: () => siteAgentHostRoots(document), epoch: () => epoch,
+  onCapabilitiesChanged: () => { epoch = crypto.randomUUID() }, back: () => undefined, showHelp: () => false })
+Object.assign(window, { __documentWindowFixture: { retireTeamContent, tools,
+  saved: (id: string) => {
+    page.latestVersion = { ...page.latestVersion!, id, versionNumber: (page.latestVersion?.versionNumber ?? 0) + 1 }
+    page.revision = (page.revision ?? 0) + 1
+    return structuredClone(page.latestVersion)
+  },
+} })
+const summary = () => ({ ...page,
+  latestVersion: { ...page.latestVersion, body: null, bodyRef: null, changeComment: null },
+  publishedVersion: { ...page.publishedVersion, body: null, bodyRef: null, changeComment: null } })
 const api = { get: async (path: string) => {
   const route = path.split('?')[0] ?? path
   if (route === '/api/site-agent/pilot') return { enabled: true, canTeach: true,
@@ -49,12 +74,24 @@ const api = { get: async (path: string) => {
   if (route === '/api/users') return [{ id: identity.userId, displayName: 'Window owner', email: 'owner@example.test', roleIds: ['owner'] }]
   if (route === '/api/agents') return []
   if (route === `/api/knowledge-base/spaces/${spaceId}`) return space
-  if (route === `/api/knowledge-base/spaces/${spaceId}/page-summaries`) return [summary]
-  if (route === `/api/knowledge-base/pages/${pageId}`) return page
-  if (route === `/api/knowledge-base/pages/${pageId}/versions`) return [version]
+  if (route === `/api/knowledge-base/spaces/${spaceId}/page-summaries`) return [summary()]
+  if (route === `/api/knowledge-base/pages/${pageId}`) return structuredClone(page)
+  if (route === `/api/knowledge-base/directory/pages/${pageId}`) return { page: summary(),
+    listInSpace: true, shared: null, home: { spaceId, spaceName: space.name, rootKind: 'project',
+      projectId: page.projectId, projectName: 'Fixture project', ownerAgentId: null, parentPath: [] } }
+  if (route === `/api/knowledge-base/pages/${pageId}/versions`) return [page.latestVersion!, version]
   if (route.startsWith(`/api/knowledge-base/pages/${pageId}/`)
     && /\/(comments|attachments|backlinks|annotations|notes)$/.test(route)) return []
   throw new Error(`Unexpected document-window fixture read: ${path}`)
+}, patch: async (path: string, input: unknown) => {
+  if (path !== `/api/knowledge-base/pages/${pageId}/package`) throw new Error('Unexpected document-window fixture write')
+  const delta = PackageDeltaSchema.parse(input)
+  if (delta.revision !== page.revision) throw new Error('Package revision conflict')
+  const content = JSON.parse(page.latestVersion!.body!)
+  page.latestVersion = { ...page.latestVersion!, id: crypto.randomUUID(),
+    body: JSON.stringify(applyPackageDelta(content, delta)) }
+  page.revision = delta.revision + 1
+  return structuredClone(page)
 }, post: createApiClient({ baseUrl: location.origin, token: 'fixture-grant-source-token' }).post,
 } as unknown as ApiClient
 const session = { token: 'document-window-session', sessionState: 'authenticated', readCurrentAccountSlot: () => null,

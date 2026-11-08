@@ -21,7 +21,9 @@ import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const REPO_ROOT = path.resolve(fileURLToPath(new URL('..', import.meta.url)))
-export const DECLARED_ROUTER_FILES = ['admin/src/router.tsx', 'admin/src/router-clients-routes.tsx']
+export const DECLARED_ROUTER_FILES = [
+  'admin/src/router.tsx', 'admin/src/router-clients-routes.tsx', 'admin/src/router-public-routes.tsx',
+]
 const SURFACE_FILES = [
   'admin/src/navigation/surfaces.ts',
   'admin/src/navigation/knowledge-surfaces.ts',

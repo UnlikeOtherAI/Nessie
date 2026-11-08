@@ -11,7 +11,9 @@ An overlay is one of four kinds — **Modal**, **Sheet**, **Popover**, **Card**
 modal, or the attachment viewer opened from inside one — a screenshot in the
 thought-process dialog, or a file in the ticket dialog's Attachments or its
 comments, `useAttachmentViewer(token, { blocking: true })` — since two modals
-tie on layer and Back and the one beneath would win). Each
+tie on layer and Back and the one beneath would win). App update decisions
+also use blocking so the shared Help/assistant rail cannot sit above their
+scrim or intercept the update decision. Each
 kind has one layer, one Back precedence and one motion, declared
 once in `navigation/overlay.ts` and mirrored as tokens:
 
@@ -204,10 +206,18 @@ one element switched by CSS breakpoints that no `single`/`split` branch can
 express, and the design-assistant panel, which is docked in flow rather than
 edge-anchored over a scrim.
 
+`Dialog.dismissDisabled` also disables and dims the close button and removes
+it from keyboard navigation; the scrim, Escape and Back remain refused through
+the same overlay gate. If a focused control becomes disabled or is removed,
+the focus trap returns focus to its panel when the browser drops it onto the
+page body. A newer overlay that already owns focus keeps it. `ConfirmDialog` can separately disable its confirm action
+while keeping Cancel available, and can opt into stacked phone actions for long
+translated labels. These options do not change ordinary confirmation layouts.
+
 **`Popover`** (`components/overlays/Popover.tsx`) is the anchored primitive on
 the same hook: `anchorRef` (or an `anchorRect`, for a text caret), `placement`,
 `label`, `role` (`menu | listbox | dialog | tooltip`), outside press on
-`mousedown`/`touchstart`, Escape from the hook, and the popover layer — no CSS
+capture-phase `pointerdown`, Escape from the hook, and the popover layer — no CSS
 transition of its own. It places itself through **one** `placePopover`
 (`components/overlays/placePopover.ts`): given an anchor rect, the panel's
 measured size, a preferred placement (`bottom-start | bottom-end | top-start |
@@ -222,6 +232,17 @@ overflow menus, the alerts bell, the reaction "who reacted" popover, the status
 and composer emoji pickers, the assignee picker, the model combobox and the
 wikilink suggestion list. Rail tooltips stay as they are: `RailTooltip` is a
 hover hint, not a dismissible anchored surface.
+
+An outside mouse, pen or touch press closes only the highest open popover and
+consumes that gesture, including its release and compatibility click after the
+menu unmounts. The first tap never opens a row, focuses a field or switches
+menus underneath; a second tap performs that action. The trigger still toggles
+its own menu, and choices inside it remain active. A higher dialog keeps its
+controls; a menu inside a dialog dismisses before controls in that dialog can
+act. Covered popovers own no outside-press listener. This applies to anchored
+menus and pickers, including the inline top-bar search and recent-channel
+menus through the same outside-press hook, not the persistent Help/Chat rail. Native select popups keep
+the browser/OS dismissal behavior.
 
 The rail's Create menu passes `anchorOrigin` to `Popover`. After the shared
 placement step, the primitive passes the trigger's position relative to the

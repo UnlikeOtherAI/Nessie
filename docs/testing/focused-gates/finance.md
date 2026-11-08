@@ -1,5 +1,24 @@
 # Finance verification gates
 
+Finance compact tasks: `DATABASE_URL=… pnpm exec turbo run test:finance-session
+--filter=@nessie/admin --concurrency=2` covers the explicit 495-route disposition
+and existing domain reducers (pure browser-local units, no database coverage).
+Local-only `node admin/e2e/finance-mock/implementation/compact-tasks.mjs` checks
+representative dialogs, ordinary doorways, validation/cancel/Back, deep links and
+shared Help/WebMCP at 1280/390. Set the owned ports, `CHROMIUM_PATH` and an external
+`FINANCE_EVIDENCE_DIR`; `FINANCE_COMPACT_BASE=1` serves the actual immutable base
+modules through the source fixture without changing checkouts. See the
+[implementation report](../finance-mock/completeness-20261107/implementation/compact-tasks.md).
+The additional local-only `node admin/e2e/finance-mock/implementation/compact-task-decisions.mjs`
+checks the short checklist/team/location/filter/issue/template/delete families
+and blocking line-removal cancellation, with paired base/final captures.
+Import/reconciliation page finishing uses the same focused Turbo gate plus local
+headless `admin/e2e/finance-mock/page-finishing/statements-verify.ps1` on Maxis.
+Its `before|after|types|unit|gates` modes own ports 6816/6817 and the Finance
+verification mutex; the [family report](../finance-mock/completeness-20261107/page-finishing/11-12-statements.md)
+records immutable-base pairs, ordinary entries, validation, dismissal, retained
+snapshots and shared Help/WebMCP coverage. It starts no API or database.
+
 Finance mock workspace: [source parity and headless desktop/phone journeys](../finance-mock.md#local-verification).
 Finance joined accountant export: `test:finance-session` through Turbo and local-only
 `admin/e2e/finance-mock/post-fix/accountant-handoff.ps1 -Mode types|before|after`.

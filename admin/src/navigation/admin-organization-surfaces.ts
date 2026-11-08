@@ -245,7 +245,7 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
   {
     fillsViewport: true,
     depth: 1,
-    intent: { state: ['status', 'source', 'search', 'instance', 'deepWaterInstance'] },
+    intent: { state: ['tab', 'status', 'source', 'search', 'instance', 'deepWaterInstance'] },
     parentOf: toAdmin,
     pattern: /^\/admin\/advanced\/tools$/,
     root: adminRoot,
@@ -268,7 +268,7 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
     fillsViewport: true,
     depth: 1,
     parentOf: toAdmin,
-    pattern: /^\/admin\/advanced\/(?:access-rules|announcements|pricing|model-levels|health|push|debug)$/,
+    pattern: /^\/admin\/advanced\/(?:access-rules|announcements|pricing|model-levels|health|push|debug|danger)$/,
     root: adminRoot,
     section: 'admin',
     type: 'detail',

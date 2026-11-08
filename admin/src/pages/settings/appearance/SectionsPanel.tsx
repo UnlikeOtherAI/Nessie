@@ -14,6 +14,7 @@ import { isReactNativeWebView, readNativeShellInfo } from '../../../lib/native-s
 import { Notice } from '../../../components/primitives/Notice'
 import { ProjectShortcutDialog } from './ProjectShortcutDialog'
 import { SectionDragHandle, SortableSectionRow } from './SortableSectionRow'
+import { NavigationItemIcon } from '../../../components/shared/NavigationItemIcon'
 
 const controlClass = 'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded text-[color:var(--tx3)] '
   + 'hover:bg-[color:var(--main-hover)] disabled:opacity-30'
@@ -77,9 +78,8 @@ export const SectionsPanel = () => {
       <SortableContext items={ids} strategy={verticalListSortingStrategy}>
         <DataTable columns={[
           { key: 'section', header: t('appearance.sections.section'), render: row => {
-            const Icon = row.icon
             return <div className="flex min-w-0 items-center gap-3">
-              <span className="shrink-0 text-[color:var(--tx2)]"><Icon /></span>
+              <span className="flex shrink-0 text-[color:var(--tx2)]"><NavigationItemIcon item={row} /></span>
               <span className="min-w-0 break-words">{label(row.id, row.label)}</span></div>
           } },
           { key: 'order', header: t('appearance.sections.order'), headerSrOnly: true, align: 'right', compact: true, width: '1px',

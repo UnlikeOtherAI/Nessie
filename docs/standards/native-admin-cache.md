@@ -12,6 +12,11 @@ release, offer its update dialog or reload to enforce its accepted version.
 
 ## Release and activation
 
+Human-facing versions follow [admin release versions](admin-releases.md).
+Deployment allocates SemVer numbers in the durable archive; the content hash
+continues to own cache selection and integrity. The dialog shows both release
+numbers and can offer an update after failed API reads when the client is stale.
+
 `admin/scripts/native-admin-bundle.mjs` inventories the final Vite output before
 precompression. It includes the entry document, public boot scripts, all lazy
 screens, locale catalogs, fonts, images, workers and WASM. Preview fixtures,
@@ -84,9 +89,15 @@ cache is fully reconstructed, including screens not opened during recovery.
 ## The person's decision
 
 The update dialog is shared by all native wrappers and is available on signed-in
-and sign-in routes. It offers Update and Cancel:
+and sign-in routes. Both this dialog and the direct desktop app update prompt
+use the shared blocking overlay layer. Their scrim covers the whole window,
+including the Help/assistant rail, its drawer and any open document or menu.
+Keyboard focus and Back stay with the update decision until it is dismissed;
+controls behind it become available again afterwards. It offers Update, Not now
+and Show release notes; [release notes](release-notes.md) defines lazy English
+content, translated controls and the 80% viewport cap:
 
-- Cancel persists dismissal of that candidate and keeps the accepted version
+- Not now persists dismissal of that candidate and keeps the accepted version
   across process restarts. A deliberate Full refresh or Cmd/Ctrl+R checks again
   and can reopen the dismissed update.
 - Update downloads and verifies the selected release, commits it, then reloads

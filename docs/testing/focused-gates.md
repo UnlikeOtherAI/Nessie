@@ -1,6 +1,13 @@
 # Focused verification gates
 
+Shared UOA team archive: [authority, source withdrawal and signed-out recovery checks](team-archives.md#focused-checks).
+
 Public executor extraction: [source pins, portable builds and consumer checks](executor-public-source.md).
+
+Remember Git preparation: run `pnpm --filter @remember-ninja/learning test:install`
+in Remember, then the focused `@nessie/memory` `test:remember-protocol` Turbo gate
+with `DATABASE_URL` exported. Production image checks verify the compiler-free
+app, admin and web install stages; see [private Git dependencies](../standards/build-and-release.md#private-git-dependencies).
 
 Photo input, private-source recovery and read-only CRM hours follow [photo and CRM gates](focused-gates/photo-and-crm.md).
 
@@ -89,10 +96,18 @@ reach from an unbound visibility flag. Existing ticket publication, canonical
 creation lock-order and version-writer tests run in the same gate. No browser or
 native build is needed for this machine-only adapter.
 
-## Sidebar name resizing
+## Channel agent readiness
+
+`pnpm --filter @nessie/admin test:e2e:local-ollama-agents` checks server-derived
+readiness in conversation headers and the Channels menu, including bottom-right
+avatar placement for online and offline agents. Run it locally and headless;
+see [local model availability](local-ollama-agents.md).
+
+## Sidebar rows
 
 See [Docs browsing gates](focused-gates/docs-browsing.md) for filename, category,
 resize-pill and headless shrink/grow checks.
+Starred row menus use `@nessie/admin test:e2e:sidebar-menu-component` locally and headless on desktop and phone.
 
 ## Page loading
 
@@ -214,6 +229,11 @@ the request names the current team even when UOA's active team ID differs from
 the local session context, and a roster for another team still sends to that
 named team at desktop and phone widths. See
 [member management](member-management-e2e.md).
+
+## Admin release versions and native updates
+
+Release versions, cached updates, per-PR notes and their focused and headless checks
+follow [admin release gates](focused-gates/admin-release-notes.md).
 
 ## Native build and release scope
 
@@ -545,7 +565,7 @@ identity-snapshot migration, in-memory entitlement retirement, route dispatch, k
 Local-only `test:ui:admin-architecture` covers scoped Knowledge selection,
 policy command refusal/invalidation, cache retirement and avatar presentation.
 The unit-only ordinary admin test command remains unchanged.
-[Navigation gates](admin-homes-navigation.md) cover route admission, shared Agents tabs and the Workflows menu.
+[Navigation gates](admin-homes-navigation.md) cover route admission, shared Agents tabs, Advanced tabs and the Workflows menu.
 
 `test:e2e:admin-architecture` runs the actual team settings and Ops routes with
 controlled HTTP at desktop/phone widths: parsed externally managed teams,
@@ -764,6 +784,10 @@ race suites plus the confidential original-proof wire fixtures. Export
 substitution, original revocation during I/O, legacy no-proof refusal to upgrade,
 exact ordinary selected scope/version, stable custody IDs and interaction-required
 source-family preservation. Provider HTTP is synthetic; no live sign-in is issued.
+## Document editing through agents
+
+The focused Turbo gates and desktop/phone journeys are in [document agent gates](focused-gates/document-agents.md).
+
 ## Page Help and chat
 
 The local-only `@nessie/admin test:e2e:help-header` journey audits Dashboard,
@@ -915,12 +939,8 @@ For shared source changes also run Turbo lint/typecheck for
 
 ### Team rename from General settings
 
-Run `pnpm exec turbo run test:team-rename --filter=@nessie/api --concurrency=2`
-with `DATABASE_URL` exported. The two route suites cover the team profile and
-legacy project settings doorway, the signed upstream PUT and normalized name,
-provider refusals and outages, missing identity, selected-team isolation,
-organisation administration, unchanged names and ordinary local project edits.
-No admin rendering or native inputs change in this backend gate. The local headless [profile forms journey](team-organization-profile.md) covers layout and rename controls.
+Team rename uses the focused Turbo gate with an isolated `DATABASE_URL`;
+[profile forms](team-organization-profile.md) lists the backend and rendered checks.
 
 The knowledge `test:live-directory` gate also covers spreadsheet inference
 provenance: separate CSV imports into project folders with nullable visibility
@@ -964,21 +984,6 @@ desktop and phone, native overflow and Clients doorway, and denied direct links.
 Set `FINANCE_EVIDENCE_DIR` outside the worktree. The fixture mounts the real
 section gate and navigation controls; unrelated backend reads are synthetic.
 
-Finance compact tasks: `DATABASE_URL=… pnpm exec turbo run test:finance-session
---filter=@nessie/admin --concurrency=2` covers the explicit 495-route disposition
-and existing domain reducers (pure browser-local units, no database coverage).
-Local-only `node admin/e2e/finance-mock/implementation/compact-tasks.mjs` checks
-representative dialogs, ordinary doorways, validation/cancel/Back, deep links and
-shared Help/WebMCP at 1280/390. Set the owned ports, `CHROMIUM_PATH` and an external
-`FINANCE_EVIDENCE_DIR`; `FINANCE_COMPACT_BASE=1` serves the actual immutable base
-modules through the source fixture without changing checkouts. See the
-[implementation report](finance-mock/completeness-20261107/implementation/compact-tasks.md).
-The additional local-only `node admin/e2e/finance-mock/implementation/compact-task-decisions.mjs`
-checks the short checklist/team/location/filter/issue/template/delete families
-and blocking line-removal cancellation, with paired base/final captures.
-Import/reconciliation page finishing uses the same focused Turbo gate plus local
-headless `admin/e2e/finance-mock/page-finishing/statements-verify.ps1` on Maxis.
-Its `before|after|types|unit|gates` modes own ports 6816/6817 and the Finance
-verification mutex; the [family report](finance-mock/completeness-20261107/page-finishing/11-12-statements.md)
-records immutable-base pairs, ordinary entries, validation, dismissal, retained
-snapshots and shared Help/WebMCP coverage. It starts no API or database.
+Personal project sidebar/tab shortcuts: [settings, bridge and focused checks](project-shortcuts.md).
+
+[Popover outside-press checks](popover-dismiss.md) cover mouse and touch dismissal, nested menus, search, history and dialog ownership.

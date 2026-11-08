@@ -32,7 +32,7 @@ export const checkComputerCache = async (browser, output) => {
     for (const [id, state] of [[STUDIO, 'online'], [THINKPAD, 'offline']]) {
       await press(row(page, id))
       await page.locator(`main [data-computer-presence="${state}"]:visible`).first().waitFor()
-      await page.locator('main').getByText(state === 'online' ? 'Top processes' : 'Readings appear when',
+      await page.locator('main').getByText(state === 'online' ? 'Top processes' : 'Not answering',
         { exact: false }).first().waitFor()
       assert.equal(await row(page, id).getAttribute('aria-current'), 'page')
       await computerScreenshot(page, resolve(output, `computer-${state}-${width}.png`))
