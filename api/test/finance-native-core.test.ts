@@ -24,10 +24,10 @@ test('commitment refuses values that cannot preserve exact JSON intent', () => {
 })
 test('operation attribution keeps stable subject and delegated agent, never copied role/profile fields', () => {
   const actor = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: id(1), roles: ['owner'] },
-    tenant: { organizationId: id(2), teamId: id(3) }, actionContext: {
+    tenant: { organizationId: id(2), teamId: id(3) }, actionContext: { requestId: id(5),
       uoaIdentity: { subject: 'uoa-stable-subject', organizationId: 'org', teamId: 'team', tokenVersion: 1 }, agentId: id(4) } })
   assert.deepEqual(financeNativeAttribution(actor), { humanSubject: 'uoa-stable-subject', agentId: id(4) })
-  const local = { ...actor, actionContext: {} }
+  const local = { ...actor, actionContext: { requestId: actor.actionContext.requestId } }
   assert.deepEqual(financeNativeAttribution(local), { humanSubject: id(1), agentId: null })
 })
 

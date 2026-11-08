@@ -78,7 +78,7 @@ const snapshotFixture = () => {
 test('full commit parsing refuses incomplete/extra authority fields before database or source I/O', async () => {
   const f = snapshotFixture()
   const actor = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: randomUUID() },
-    tenant: f.scope, actionContext: {} })
+    tenant: f.scope, actionContext: { requestId: randomUUID() } })
   const db = new Proxy({} as PrismaClient, { get: () => { assert.fail('Invalid input must not reach database') } })
   for (const command of [{ ...f.command, facts: {} }, { ...f.command, issueReady: true },
     { ...f.command, facts: { ...f.command.facts, accountingResponsibility: { approved: true } } }]) {

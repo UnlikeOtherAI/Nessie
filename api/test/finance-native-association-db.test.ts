@@ -210,7 +210,7 @@ dbTest('copied actor claims cannot reach CRM and another currently authorised hu
   const original = await f.remap(command)
   const user = await f.prisma.user.create({ data: { uoaSub: 'association-successor-' + randomUUID(), superAdmin: true } })
   const source = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: user.id },
-    tenant: f.actor.tenant, actionContext: { uoaIdentity: { subject: user.uoaSub!, tokenVersion: 1,
+    tenant: f.actor.tenant, actionContext: { requestId: randomUUID(), uoaIdentity: { subject: user.uoaSub!, tokenVersion: 1,
       organizationId: f.org.externalOrgId!, teamId: f.team.externalTeamId! } } })
   const human = await createFinanceHumanAuthority(f.prisma, source, [f.team.externalTeamId!]); t.after(human.close)
   const successor = await human.admit()
