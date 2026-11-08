@@ -419,7 +419,7 @@
     "sandbox": "Sandbox · testovací platby",
     "asOf": "Stav k {{time}}",
     "reserved": "{{amount}} rezervováno pro čekající úlohy",
-    "managerOnly": "Fakturaci mohou zobrazit pouze správci organizace a týmů.",
+    "managerOnly": "Fakturaci organizace mohou zobrazit pouze její vlastníci a správci.",
     "unavailable": "Fakturaci organizace se nepodařilo načíst. Zkuste to znovu.",
     "attentionUnavailable": "Oznámení k fakturaci se nepodařilo ověřit. Otevřete fakturaci a zkontrolujte aktuální zůstatek a možnosti platby.",
     "history": "Historie fakturace"

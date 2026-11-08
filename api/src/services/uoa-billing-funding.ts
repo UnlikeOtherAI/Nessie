@@ -139,7 +139,7 @@ export const getUoaBillingRecurringAddons = async (
   const capability = await loadUoaBillingOrganisationCapabilities(client)
   if (!capability.capabilities.can_manage_billing || !capability.capabilities.can_view_billing
     || !capability.financial_scope) {
-    throw new UoaBillingError('UOA_BILLING_FORBIDDEN', 'Only organisation and team admins can view billing.', 403)
+    throw new UoaBillingError('UOA_BILLING_FORBIDDEN', 'Only organisation owners and admins can view billing.', 403)
   }
   const current = capability.financial_scope
   const mode = displayedScope.mode === 'live' ? 'live' : 'test'
@@ -165,7 +165,7 @@ const managerAddons = (
   addons: Financial['addons_response'],
 ): Extract<Financial['addons_response'], { viewer: { role: 'billing_manager' } }> => {
   if (!isManagerAddons(addons)) {
-    throw new UoaBillingError('UOA_BILLING_FORBIDDEN', 'Only organisation and team admins can view billing.', 403)
+    throw new UoaBillingError('UOA_BILLING_FORBIDDEN', 'Only organisation owners and admins can view billing.', 403)
   }
   return addons
 }

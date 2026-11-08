@@ -418,7 +418,7 @@
     "sandbox": "Sandbox · pagamenti di prova",
     "asOf": "Aggiornato al {{time}}",
     "reserved": "{{amount}} riservati per le attività in sospeso",
-    "managerOnly": "Solo gli amministratori dell’organizzazione e dei team possono vedere la fatturazione.",
+    "managerOnly": "Solo i proprietari e gli amministratori dell’organizzazione possono consultarne la fatturazione.",
     "unavailable": "Impossibile caricare la fatturazione dell’organizzazione. Riprova.",
     "attentionUnavailable": "Impossibile verificare le notifiche di fatturazione. Apri la fatturazione per controllare il saldo attuale e le opzioni di pagamento.",
     "history": "Cronologia della fatturazione"

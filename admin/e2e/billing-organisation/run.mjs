@@ -165,7 +165,7 @@ try {
         await page.getByRole('button', { name: 'Retry', exact: true }).click()
       }
       if (member) {
-        await page.getByText('Only organisation admins and team admins can view billing.', { exact: true }).waitFor()
+        await page.getByText('Only organisation owners and admins can view organisation billing.', { exact: true }).waitFor()
         assert.deepEqual(financialReads, [], 'a local owner cannot override the upstream member refusal')
         assert.equal(await page.getByTestId('organisation-billing-overview').count(), 0)
         await captureBillingState(page, resolve(output, `${device}-${scenario}.png`))

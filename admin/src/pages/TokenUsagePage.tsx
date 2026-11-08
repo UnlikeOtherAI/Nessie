@@ -24,7 +24,7 @@ import { isAppStoreApp } from '../lib/app-store-app'
 import { RedirectRoute } from '../navigation/RedirectRoute'
 
 /**
- * One organisation billing home. UOA admits current organisation/team managers;
+ * One organisation billing home. UOA admits current organisation owners/admins;
  * the selected team identifies the actor, never the financial aggregation.
  * Legacy personal addresses reach this same gate and disclose no member finances.
  */

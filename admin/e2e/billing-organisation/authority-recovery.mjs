@@ -56,7 +56,7 @@ export const verifyAuthorityRecovery = async ({ browser, device, width, output, 
       const errors = []
       page.on('pageerror', (error) => errors.push(error.message))
       await page.goto(`${ADMIN_URL}/admin/billing`, { waitUntil: 'domcontentloaded' })
-      const refusal = () => page.getByText('Only organisation admins and team admins can view billing.', { exact: true })
+      const refusal = () => page.getByText('Only organisation owners and admins can view organisation billing.', { exact: true })
       if (scenario === 'authority-refresh') {
         await refusal().waitFor()
         assert.deepEqual(reads, [], 'a successful member capability never admits finance reads')
