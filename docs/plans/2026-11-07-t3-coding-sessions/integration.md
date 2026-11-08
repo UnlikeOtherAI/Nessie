@@ -43,6 +43,13 @@ actor entitlement or live readiness. Actor policy prelocks and operation-bound
 catalog leases remain prerequisites. The authenticated UI endpoint and typed
 page facade must use the same admission path.
 
+Internal agent grants use the existing protected tool policy and registry.
+Consume the exact named operation plus its independent read/execute permission
+under the canonical policy lock before executor/source locks. The unlocked
+status predicate is a liveness snapshot, never authority. See
+[coding-session tools](mcp-tools.md) for the transaction contract and unrun
+policy, registry and PostgreSQL revocation fixtures.
+
 Protected provider byte transport is integrated as source. Generic SDK stdin
 still refuses, and the execution-purpose signer, prospective launch reservation
 and service-attested native identity remain absent. See the

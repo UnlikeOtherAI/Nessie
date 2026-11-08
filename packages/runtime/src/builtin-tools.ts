@@ -47,6 +47,7 @@ import { MAIL_PRESENT_TOOL_DEFINITION } from './builtin-mail-presentation-tools.
 import { CONNECTOR_TOOL_DEFINITIONS } from './builtin-connector-tools.js'
 import { EXECUTOR_TOOL_DEFINITIONS } from './builtin-executor-tools.js'
 import { RETAINED_IMPORT_TOOL_DEFINITIONS } from './builtin-retained-import-tools.js'
+import { CODING_SESSION_GRANT_DEFINITIONS } from './coding-session-grant-definitions.js'
 import { INTEGRATION_TOOL_DEFINITIONS } from './builtin-integration-tools.js'
 import { KB_COMMENT_TOOL_DEFINITIONS } from './builtin-kb-comment-tools.js'
 import { KB_TOOL_DEFINITIONS } from './builtin-kb-tools.js'
@@ -479,6 +480,7 @@ export const SYSTEM_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   ...BUILTIN_TOOL_DEFINITIONS,
   ...WORKFLOW_TOOL_DEFINITIONS.filter((tool) => !BUILTIN_TOOL_IDS.has(tool.id)),
   ...CAPABILITY_GRANT_DEFINITIONS,
+  ...CODING_SESSION_GRANT_DEFINITIONS,
 ]
 
 /** The verbs the `project_operator` grant opens (`BuiltinToolDefinition.projectOperator`). */
