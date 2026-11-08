@@ -136,6 +136,7 @@ try {
     await page.goto(`${ADMIN_URL}/e2e/finance-mock/entry.html`, { timeout: 180000 })
     await page.getByRole('navigation', { name: 'Main navigation', exact: true })
       .getByRole(width === 1280 ? 'link' : 'button', { name: 'Finance', exact: true }).click()
+    await page.locator('main[data-pathname="/finance"]').waitFor()
     for (const [id, name] of Object.entries({ overview: 'Overview', receipts: 'Receipts', transactions: 'Transactions',
       accounts: 'Accounts', invoices: 'Invoices', suppliers: 'Suppliers', schedules: 'Scheduled entries',
       reports: 'Reports', preferences: 'Preferences' })) {
@@ -143,6 +144,7 @@ try {
       await menu.getByRole('link', { name, exact: true }).click()
       await wait(id)
       await page.evaluate(() => window.__fixtureHistoryBack())
+      await page.locator('main[data-pathname="/finance"]').waitFor()
       await menu.getByRole('link', { name, exact: true }).waitFor()
       receipts.push({ width, flow: `ordinary Finance menu → ${id} → shared history Back` })
     }
@@ -152,6 +154,7 @@ try {
       await screen(scenario).getByRole('navigation', { name: 'Finance', exact: true }).getByRole('link').first().waitFor()
       await page.getByRole('navigation', { name: 'Main navigation', exact: true })
         .getByRole(width === 1280 ? 'link' : 'button', { name: 'Finance', exact: true }).click()
+      await page.locator('main[data-pathname="/finance"]').waitFor()
       const menu = width === 1280 ? page.locator('aside').getByRole('navigation', { name: 'Finance', exact: true })
         : page.getByRole('navigation', { name: 'Finance', exact: true })
       const names = scenario === 'readonly_menu' ? { overview: 'Current access', receipts: 'Shared receipts' }
@@ -163,6 +166,7 @@ try {
         await menu.getByRole('link', { name, exact: true }).click()
         await wait(target)
         await page.evaluate(() => window.__fixtureHistoryBack())
+        await page.locator('main[data-pathname="/finance"]').waitFor()
         await menu.getByRole('link', { name, exact: true }).waitFor()
         receipts.push({ width, flow: `ordinary ${scenario} root → ${target} → shared Back` })
       }
