@@ -13,7 +13,7 @@ combined qualification.
 
 | Check | Observed result | Scope |
 | --- | --- | --- |
-| Strict original engine build | Passed | Combined runtime extraction including immutable Codex serialization; manifest `525d2973f1ec5d44892bcff5e958e79684fe15e426255fad03c0eaf0c90be635` |
+| Strict original engine build | Passed through public `b75e7d7` | Shared portable contract declarations, selected original Codex adapter and immutable serialization; manifest `a374fe2b145222844305c7798f49f2688644f474335eef1e3ba937b8a3b975fa` |
 | Engine and client focused Turbo suites | 11 engine and 20 client tests passed; zero skips | Original SQLite migrations, history paging, replay, pruning, reopen, package consumers and browser client behavior |
 | Windows service `cargo check --locked` | Passed | Public `a8c282ad3d8666396262c2383391c6ce60eae88c`, including SYSTEM session host, provider homes and finite frame/effect producer |
 | Native helper `cargo check --locked` | Passed | Same public revision; original immutable serializer hook and installed journeys remain pending |
@@ -70,9 +70,23 @@ actual-source fixtures with zero skips. The fixture date uses the original
 `DateTime.Utc` value rather than an ISO string. Public frozen `remark-math`
 dependencies and the declaration repair are integrated; the private lock adds
 only the required math records and passes the frozen offline metadata check.
-Built-engine
-runtime policy fixtures, full compilation and installed journeys remain
+Built-engine runtime policy fixtures, full compilation and installed journeys remain
 unqualified; production `open` and native secret reads stay unavailable.
+
+The combined producer through public `b75e7d7` passed strict checking, five
+original-type invariants, declaration emission, bundling and notice generation.
+Root corrected JSON declaration emission and exported the existing original
+Codex raw-client interface by name. All ten families replay with 272 extraction
+and 36 privacy operations, combined SHA-256
+`a374fe2b145222844305c7798f49f2688644f474335eef1e3ba937b8a3b975fa`.
+The 15 producer, 14 privacy and 34 actual-source fixtures passed again, with
+zero skips. Four package-source fixtures passed, including structural command
+inventory refusal. Protocol generation now verifies provenance-bound inventory
+metadata instead of reading removed implementation source; it classified the
+same 212 RPCs, 53 HTTP endpoints, 20 raw routes, 73 commands and eight resources,
+retaining 78 ordinary transport descriptors. The omitted `remark-math` notice
+is retained from the exact npm release's upstream commit and hash-checked.
+The combined server/CLI build and built-package suites continue separately.
 
 The broader `test:ui:site-agents` run passed 18 of 22 cases. Three sign-in
 fixtures still expect the retired “Sign in with SSO” page and one selector
