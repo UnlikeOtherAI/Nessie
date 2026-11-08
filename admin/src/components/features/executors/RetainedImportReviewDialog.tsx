@@ -22,7 +22,7 @@ export type RetainedImportReview = {
 }
 
 export const RetainedImportReviewDialog = ({ review, pending, canConfirm, error, verification, confirmLabel,
-  onConfirm, onClose }: {
+  children, secondaryActions, onConfirm, onClose }: {
   review: RetainedImportReview
   pending: boolean
   /** A live canonical approval/readiness result, never local permission inference. */
@@ -31,6 +31,8 @@ export const RetainedImportReviewDialog = ({ review, pending, canConfirm, error,
   /** The existing canonical human-presence challenge controls, when required. */
   verification?: ReactNode
   confirmLabel?: string
+  children?: ReactNode
+  secondaryActions?: ReactNode
   onConfirm: () => void
   onClose: () => void
 }) => {
@@ -41,9 +43,11 @@ export const RetainedImportReviewDialog = ({ review, pending, canConfirm, error,
   const expiry = Number.isFinite(expires.getTime())
     ? new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' }).format(expires) : null
   return <Dialog open title={t(`retainedImport.review.${review.kind}`)} initialFocusRef={cancelRef}
-    dismissDisabled={pending} onClose={onClose} footer={<FormActions>
+    dismissDisabled={pending} onClose={onClose}
+    footer={<FormActions className="px-4 pb-4 [&>div]:flex-wrap [&>div]:justify-end">
       <button ref={cancelRef} className="admin-button admin-button-secondary" disabled={pending}
         onClick={onClose} type="button">{common('cancel')}</button>
+      {secondaryActions}
       <button className={`admin-button ${review.kind === 'revoke' ? 'admin-button-danger' : 'admin-button-primary'}`}
         data-nessie-private={review.kind === 'issuer' ? 'human-approval' : undefined}
         disabled={pending || !canConfirm || (review.kind !== 'revoke' && !expiry)} onClick={onConfirm} type="button">
@@ -65,7 +69,7 @@ export const RetainedImportReviewDialog = ({ review, pending, canConfirm, error,
         {review.scope.titles.map((title, index) => <li className="break-words" key={index}>{title}</li>)}
       </ul> : null}
       {review.kind !== 'revoke' ? <Notice tone="info">{t('retainedImport.baseline')}</Notice> : null}
-      {review.kind === 'import' ? <p className="text-sm text-[color:var(--tx2)]">
+      {review.kind === 'import' ? <p className="text-sm text-[color:var(--tx2)]" data-nessie-private="native-owner-handoff">
         {t('retainedImport.localConfirmation', { computer: review.computer })}
       </p> : null}
       <details className="text-sm">
@@ -78,6 +82,7 @@ export const RetainedImportReviewDialog = ({ review, pending, canConfirm, error,
         </dl>
       </details>
       {verification ? <div data-nessie-private="human-verification">{verification}</div> : null}
+      {children}
       <FormError>{error}</FormError>
     </div>
   </Dialog>

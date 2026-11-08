@@ -6,6 +6,8 @@ When designing or building UI in the admin or Nessie, consult [the UI design ski
 
 Raw T3 HTTP/RPC registration, required canonical ingress/broker bindings and source-only wire qualification follow [the gateway contract](docs/plans/2026-11-07-t3-coding-sessions/gateway.md). Signed resource admission and file byte routes follow [session files](docs/plans/2026-11-07-t3-coding-sessions/files.md). T3 signed receipt intake, source-unavailable reports and pending catalog publication contracts follow [broker intake](docs/plans/2026-11-07-t3-coding-sessions/broker-intake.md). Prospective retained T3 issuer enrollment, human-only approval and shared WebMCP/MCP boundaries follow [retained import authority](docs/plans/2026-11-07-t3-coding-sessions/retained-import-authority.md).
 
+Computer Sessions retained-import review, human-only verification controls and scoped local checks follow [retained import review](docs/testing/retained-import-review.md).
+
 Use the internal [Unslop skill](https://github.com/UnlikeOtherAI/nessie-skills/blob/main/skills/unslop/SKILL.md) for all copy and composition.
 
 ## Rule zero — a capability is not done until a person can reach it

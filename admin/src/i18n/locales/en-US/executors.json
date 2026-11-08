@@ -189,7 +189,7 @@
       "terminal": "Terminal"
     },
     "source": "Session source",
-    "t3Unavailable": "T3 history is unavailable. The original source and owner have not been verified.",
+    "t3Unavailable": "T3 history is unavailable. An authorized source catalog has not been published.",
     "reported": "Only reported sessions are shown. Older conversations may not have been reported yet.",
     "emptyReported": "No sessions have been reported for this source.",
     "list": "{{source}} sessions",
@@ -260,6 +260,19 @@
     "recipientSubject": "Recipient reference",
     "teamId": "Team reference",
     "sourceRoot": "Source root reference",
-    "importUnavailable": "Import is unavailable until this source’s current permission can be verified."
+    "importUnavailable": "Import is unavailable until this source’s current permission can be verified.",
+    "noComputers": "No computers are available in this team.",
+    "chooseComputer": "Choose {{computer}}",
+    "currentRecipient": "You, signed in with UnlikeOtherAI",
+    "currentTeam": "Your selected team",
+    "noPermissions": "No source permissions have been requested.",
+    "imports": "Import permissions",
+    "codeExpired": "This code has expired. Request a new code.",
+    "admittedRoot": "Admitted root reference",
+    "databaseIdentity": "Database identity",
+    "environmentIdentity": "Environment identity",
+    "originalThreads": "Original conversation IDs",
+    "originalProjects": "Original project IDs",
+    "invalidReview": "This link names more than one review. Open one permission from the list."
   }
 }
