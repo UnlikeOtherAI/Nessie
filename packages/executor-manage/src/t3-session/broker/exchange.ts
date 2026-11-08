@@ -1,7 +1,8 @@
 import type { ExecutorT3Relay, Prisma, PrismaClient } from '@prisma/client'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import { decodeExecutorT3LaneOperation, decodeExecutorT3LaneReply, encodeExecutorT3LaneReply,
-  T3_LANE_LIMITS, isRetainedT3LaneOperation, type T3LaneExchangeResult } from '@nessie/schemas/t3-session'
+  T3_LANE_LIMITS, isRetainedT3LaneOperation, isT3NativeLaunchOperation,
+  type T3LaneExchangeResult } from '@nessie/schemas/t3-session'
 import { authorizeExecutorDaemonControlCall, authorizeExecutorDaemonControlCallInTransaction }
   from '../../executor-daemon.js'
 import { decryptExecutorCommandJson, encryptExecutorCommandJson } from '../../executor-command-codec.js'
@@ -14,9 +15,13 @@ import { T3EnvironmentError } from '../authorization/errors.js'
 import { retireT3Relay } from './retire.js'
 import { prepareT3CatalogOffer } from './catalog-offer.js'
 import { ExecutorError } from '../../executor-errors.js'
+import { prepareT3BrokerInspections, exchangeT3BrokerInspections } from './inspection-exchange.js'
+import type { T3NativeExecutionSigner } from './native-execution-signing.js'
+import { prepareT3ExecutionOffer } from './execution-offer.js'
 
 export type T3BrokerDeps = {
   prisma: PrismaClient; encryptionKeyRing: EncryptionKeyRingInput; authorization: T3BrokerAuthorization;
+  executionSigner?: T3NativeExecutionSigner;
 }
 export const t3RelayKey = (row: Pick<ExecutorT3Relay, 'executorId' | 'environmentId' | 'correlationId'>) => ({
   executorId_environmentId_correlationId: { executorId: row.executorId,
@@ -58,19 +63,22 @@ export async function exchangeExecutorT3Operations(deps: T3BrokerDeps, input: un
       if (!(error instanceof T3EnvironmentError) && !(error instanceof T3BrokerError)) throw error
     }
   }))
+  const inspections = await prepareT3BrokerInspections(deps, parsed, T3_LANE_LIMITS.active - prepared.size)
   return deps.prisma.$transaction(async tx => {
-    await lockT3BrokerAuthorities(tx, [...prepared.values()])
+    await lockT3BrokerAuthorities(tx, [...prepared.values(), ...inspections.map(item => item.authority)])
     return authorizeExecutorDaemonControlCallInTransaction(tx, control,
       tx => exchangePrepared(tx), new Date())
   })
 
   async function exchangePrepared(tx: Prisma.TransactionClient) {
-    const result: T3LaneExchangeResult = { acknowledged: [], offers: [], controls: [] }
+    const result: T3LaneExchangeResult = { acknowledged: [], offers: [], controls: [],
+      ...await exchangeT3BrokerInspections(tx, parsed, inspections, deps.executionSigner) }
     const consume = async (tx: Prisma.TransactionClient, row: ExecutorT3Relay) => {
       const authority = prepared.get(JSON.stringify([row.environmentId, row.correlationId]))
       try {
         requireT3(authority, 'T3_LANE_AUTHORITY_EXPIRED')
-        requireT3(isRetainedT3LaneOperation(authority.admission.request), 'T3_OPERATION_UNBOUND')
+        requireT3(isRetainedT3LaneOperation(authority.admission.request)
+          || isT3NativeLaunchOperation(authority.admission.request), 'T3_OPERATION_UNBOUND')
         await authority.consume(tx)
         const routing = await resolveT3BrokerRouting(tx, {
           ...row, connectionEpoch: row.connectionEpoch.toString(),
@@ -153,13 +161,15 @@ export async function exchangeExecutorT3Operations(deps: T3BrokerDeps, input: un
         continue
       }
       if (row.state === 'queued' || row.state === 'offered' && !active.has(JSON.stringify([row.environmentId, row.correlationId]))) {
-        if (result.offers.length >= T3_LANE_LIMITS.exchangeFrames) continue
+        if (result.offers.length + (result.inspections?.length ?? 0) >= T3_LANE_LIMITS.exchangeFrames) continue
         // Reserve the maximum descriptor/request bytes before issuing a lease;
         // a full batch must not mint unsent descriptors or stall on its own size.
-        if (Buffer.byteLength(JSON.stringify(result.offers)) + T3_LANE_LIMITS.requestBytes
+        if (Buffer.byteLength(JSON.stringify([result.offers, result.inspections])) + T3_LANE_LIMITS.requestBytes
           + T3_LANE_LIMITS.controlBytes > T3_LANE_LIMITS.frameBytes) continue
         try {
-          result.offers.push(await prepareT3CatalogOffer(tx, deps, row, authority.admission, relayOperation(deps, row)))
+          result.offers.push(isT3NativeLaunchOperation(authority.admission.request)
+            ? await prepareT3ExecutionOffer(tx, deps, row, authority.admission)
+            : await prepareT3CatalogOffer(tx, deps, row, authority.admission, relayOperation(deps, row)))
         } catch (error) {
           if (!(error instanceof T3EnvironmentError) && !(error instanceof T3BrokerError)
             && !(error instanceof ExecutorError)) throw error

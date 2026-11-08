@@ -5,6 +5,9 @@ import { signT3NativeExecutionAdmission } from '../src/t3-session/broker/native-
 import type { T3NativeExecutionAdmission } from '../src/t3-session/authorization/native-execution-admission.js'
 import { exchangeT3NativeExecution, type T3NativeExecutionDeps } from '../src/t3-session/broker/native-execution.js'
 import { t3BrokerFixture } from './t3-broker.fixture.js'
+import { signT3NativeExecutionInspection } from '../src/t3-session/broker/inspection-signing.js'
+import type { T3NativeExecutionInspection } from '../src/t3-session/authorization/native-execution-inspection.js'
+import { parseT3LaneExchange } from '../src/t3-session/broker/lane-codec.js'
 
 const envelope = { executorId: '11111111-1111-4111-8111-111111111111', connectionEpoch: '1',
   observedAt: '2026-11-08T10:00:00.000Z', signature: 'a'.repeat(86) }
@@ -39,6 +42,23 @@ test('application signer cannot sign a DTO cast to an opaque native admission', 
 })
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
+test('nonexecuting inspection signer also rejects caller-created payloads before accessing its key', () => {
+  let read = false
+  const issuer = { kid: 'fixture', get privateKeyPem() { read = true; throw new Error('Private key reached') } }
+  assert.throws(() => signT3NativeExecutionInspection(issuer,
+    { inspectionId: 'b'.repeat(64), expiresAt: Date.now() + 5000 } as unknown as T3NativeExecutionInspection))
+  assert.equal(read, false)
+})
+
+test('inspection availability cannot name an unannounced runtime or smuggle a non-graph receipt', () => {
+  const input = { ...envelope, operation: 't3.operations.exchange', frames: [], active: [], runtimes: [] }
+  assert.throws(() => parseT3LaneExchange({ ...input,
+    inspectionRuntimes: [{ environmentId: 'invented', runtimeGeneration: 'retained-is-not-executing' }] }))
+  assert.throws(() => parseT3LaneExchange({ ...input, inspectionReceipts: [{ inspectionId: 'b'.repeat(64),
+    receipt: { domain: 'nessie.t3.execution.reservation.v1', payload: '{}', keyId: 'a'.repeat(64),
+      signature: 'a'.repeat(86) } }] }))
+})
+
 databaseTest('native machine intake verifies the enrolled daemon key and purpose before authority reads', async t => {
   const f = await t3BrokerFixture(t)
   // Missing authority and signing services are intentional: denied machine
