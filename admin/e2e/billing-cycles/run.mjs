@@ -53,7 +53,7 @@ try {
   browser = await launchBrowser()
   await mkdir(proofDir, { recursive: true })
   for (const viewport of [
-    { name: 'desktop', width: 1440, height: 900 },
+    { name: 'desktop', width: 1280, height: 900 },
     { name: 'mobile', width: 390, height: 844 },
   ]) {
     for (const [label, theme] of [['light', 'daylight'], ['dark', 'midnight']]) {

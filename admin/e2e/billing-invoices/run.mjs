@@ -75,7 +75,7 @@ try {
   await mkdir(proofDir, { recursive: true })
   const results = []
   for (const viewport of [
-    { name: 'desktop', width: 1440, height: 900 },
+    { name: 'desktop', width: 1280, height: 900 },
     { name: 'mobile', width: 390, height: 844 },
   ]) {
     for (const [palette, theme] of [['light', 'daylight'], ['dark', 'midnight']]) {
