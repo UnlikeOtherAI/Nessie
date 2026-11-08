@@ -218,7 +218,7 @@ const AddComputerFlow = ({
           <div className="grid gap-4">
             <Heading text={t('add.code.text')} title={t('add.code.title')} />
             <ol className="grid gap-2 text-sm text-[color:var(--tx2)]">
-              {/* Nessie Computer asks for Nessie's own server unless told otherwise; another one is the one step more. */}
+              {/* Nessie Computer asks for Nessie's own server unless told otherwise; another is one step more. */}
               {(nessieAddress === NESSIE_COMPUTER_DEFAULT_SERVER
                 ? ['open', 'addTeam', 'copy'] as const : ['open', 'addTeam', 'address', 'copy'] as const).map((key, index) => (
                 <li className="flex gap-2" key={key}>

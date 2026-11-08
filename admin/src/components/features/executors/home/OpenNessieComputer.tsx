@@ -13,7 +13,9 @@ export type NessieComputerSection = 'access' | 'ai' | 'documents' | 'overview' |
  * here), or its Connect a team dialog. Links only navigate; they never change
  * anything on the computer.
  */
-export const nessieComputerLink = (target: { connect: true } | { executorId?: string; section: NessieComputerSection }) =>
+export const nessieComputerLink = (
+  target: { connect: true } | { executorId?: string; section: NessieComputerSection },
+): string =>
   'connect' in target
     ? 'nessie-computer://connect'
     : `nessie-computer://open?section=${target.section}${target.executorId
