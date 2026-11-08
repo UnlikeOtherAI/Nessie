@@ -1,0 +1,20 @@
+# Native Finance foundation verification
+
+Maxis executed the source tree at 46099012d4cf71731a0abdc2bfacebb6671b39ef with PostgreSQL 16.15, an exclusive clients_finance_native_46099012d4cf_5 database, exported database/UTC/encryption settings and compiler concurrency one. Evidence is retained outside the worktree at D:/BuildArtifacts/nessie/clients-finance-build/46099012d4cf71731a0abdc2bfacebb6671b39ef/native-foundations-5.
+
+Frozen dependency installation, all 750 canonical migrations, both candidate SQL files, all thirteen native tables and Prisma generation passed. The pristine baseline and post-candidate Prisma drift outputs are byte-identical: SHA-256 e57b7f0452e236d76567c2a6673ba10f10a950670f799fa68bba7aa40cc30a1f. This establishes no additional candidate drift; it does not assert that the pre-existing schema has no drift.
+
+The ledger candidate hash was 938a9ce22bc081c71873a16950b61d835ffd95192d9b33c320479b6f45124451. The policy enum candidate hash was b6bfd128b5d1c42ca2e5f771a6468803d8bc88139c217174d00d3ada1f7abd1d. Neither candidate is a canonical migration or a live deployment. The owned database cluster stopped successfully in the controller's finalizer.
+
+| Executed suite | Result |
+| --- | --- |
+| Schema ledger contracts | 6 passed |
+| Schema country rules | 6 passed |
+| Schema frozen statistical assessment | 5 passed |
+| API ledger PostgreSQL invariants | 9 passed |
+| API frozen statistical assessment | 40 passed |
+| API document renderer | 25 passed, 2 failed |
+
+The renderer action-safety evaluation scanned compressed font bytes as syntax and matched arbitrary binary tokens. It now inspects actual dictionary structure and includes adversarial catalogue-entry checks. Its pagination fixture also exceeded the 500-character draft description limit before reaching rendering. The fixture now uses valid bounded multiline descriptions and explicitly checks schema admission before the page-limit assertion. No renderer behavior was relaxed. Scoped ESLint and whitespace checks passed after these source changes; the corrected supported package rerun remains pending.
+
+The failed Turbo invocation did not establish API access/rules completion, and the subsequent local draft unit/UI invocation did not run. Actual PDF visual inspection, authenticated document delivery, kernel/writer integration, service races and user-facing native financial workflows remain unverified. No central acceptance box is completed by this record.
