@@ -13,9 +13,11 @@ try {
   }
   Get-CimInstance Win32_Processor | ForEach-Object { Write-Output ('CPU load: {0}%' -f $_.LoadPercentage) }
   $env:NODE_OPTIONS = '--max-old-space-size=5120'
-  if ($Mode -eq 'type') {
+  if ($Mode -ne 'before') {
     pnpm exec tsc --project admin/e2e/finance-mock/page-finishing/19/tsconfig.json
-  } else {
+    if ($LASTEXITCODE -ne 0) { throw "Finance group 19 type check exited $LASTEXITCODE" }
+  }
+  if ($Mode -ne 'type') {
     if (Get-NetTCPConnection -LocalPort 6829 -State Listen -ErrorAction SilentlyContinue) {
       throw 'Port 6829 is occupied; no existing process was stopped.'
     }
