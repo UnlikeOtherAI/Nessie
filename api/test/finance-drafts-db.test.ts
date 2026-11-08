@@ -100,3 +100,24 @@ dbTest('evidence needs Finance and original source rights at every delivery; no 
   assert.equal((await f.app.inject({ url: '/api/finance/drafts/' + body.draftId })).statusCode, 200,
     'file denial does not erase retained commercial evidence')
 })
+
+dbTest('draft action visibility uses current explicit grants and survives CRM denial without widening scope', async t => {
+  const f = await createFinanceDraftFixture(); t.after(f.close)
+  const path = '/api/finance/drafts/capabilities'
+  const before = f.calls.length
+  f.state.mode = 'denied'
+  const allowed = await f.app.inject({ url: path })
+  assert.equal(allowed.statusCode, 200)
+  assert.deepEqual(allowed.json().data, { contractVersion: 1, organizationId: f.org.id, teamId: f.team.id,
+    actions: { create: true, edit: true, revoke: true } })
+  await f.prisma.policyRule.updateMany({ where: { id: { in: f.grants.filter(rule =>
+    ['create', 'edit', 'revoke'].includes(rule.action)).map(rule => rule.id) } }, data: { effect: 'deny' } })
+  const viewOnly = await f.app.inject({ url: path })
+  assert.equal(viewOnly.statusCode, 200)
+  assert.deepEqual(viewOnly.json().data.actions, { create: false, edit: false, revoke: false },
+    'Admin does not imply document actions')
+  await f.prisma.policyRule.update({ where: { id: f.grants.find(rule => rule.action === 'view')!.id },
+    data: { effect: 'deny' } })
+  assert.equal((await f.app.inject({ url: path })).statusCode, 403)
+  assert.equal(f.calls.length, before, 'draft permission visibility does not read current CRM')
+})
