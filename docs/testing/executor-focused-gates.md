@@ -57,4 +57,15 @@ Run Stop/Pause cancel dispatched executor commands through signed control checks
 the protocol, old-daemon TTL behavior and focused `test:executor-cancellation`
 Turbo gate are in [command cancellation](../executor-protocol/command-cancellation.md).
 
+T03C provider acknowledgement changes add `agent-process-input.test.ts` to the
+existing public `test:executor-private-assignments` Turbo gate. It covers delayed
+pipe acknowledgement, exit before acknowledgement, late callback refusal,
+expired queued carriers, automatic-reply grammar and uncertain withdrawal.
+`test:personal-inference` covers mandatory leased/unleased child clearance;
+`test:live-sessions` covers the asynchronous withdrawal callers. Source syntax
+checks do not qualify these tests. The approved serial window must use this
+checkout's own dependencies and `--concurrency=1`, a 512 MiB test heap and a
+compiler heap no larger than 5120 MiB. The protected candidate prerequisites in
+the T03C continuation record still apply.
+
 Computers menu and monitor checks: [headless fixture and focused gates](dev-computers.md).
