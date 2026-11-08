@@ -79,6 +79,40 @@ An amount model grants no learned date, within-week timing, risk or pipeline out
 
 FinanceDataStateSchema supplies the vocabulary complete, complete_zero, partial, stale, unavailable, denied, unconfigured and unsupported. It does not replace W02's provenance/completeness response or calculate any value. complete_zero requires a successful authoritative read over the declared permitted population with proved coverage and zero contributions. An available invoice reader does not prove that records exist or that economic components are complete. Missing Finance storage, denied access, failed pagination and an upstream outage never become zero, an empty-success ledger or demo values. A partial principal/payment/credit read cannot support an exact outstanding or complete schedule claim.
 
+## Native operation admission
+
+[finance-native-access.ts](../../api/src/services/finance-native-access.ts) adds an internal admission contract for native services. It does not enable a route, tool, writer or source reader. P1 draft/books APIs and signatures remain unchanged. Native operations have no Xero connection, books declaration, external mapping or finance_books prerequisite.
+
+Use these independent existing PolicyAction values with the registered native resources:
+
+| Resource | Action | Operation |
+| --- | --- | --- |
+| finance_issuer | view | Read native issuer configuration |
+| finance_issuer | admin | Save supported native issuer configuration |
+| finance_invoice | view | Read native invoices and their permitted evidence |
+| finance_invoice | create | Issue a native invoice |
+| finance_invoice | assign | Accept a reviewed association change |
+| finance_credit | view | Read native credit evidence |
+| finance_credit | create | Issue a supported credit/correction |
+| finance_settlement | view | Read recorded settlement/allocation evidence |
+| finance_settlement | create | Record a settlement; no money movement |
+| finance_settlement | link | Allocate compatible settlement/credit |
+| finance_settlement | revoke | Reverse an allocation under its supported contract |
+| finance_forecast | view | Read a permitted saved forecast/schedule |
+| finance_forecast | create | Run/save a supported forecast/scenario |
+
+No action implies another, including view. A writer that reads existing source records separately requires those source permissions. No native grant is seeded. Owner/admin bindings retain their existing equal role semantics in the canonical deny-overrides evaluator; neither role bypasses selected-team membership, the platform-superAdmin Finance rollout or an operation grant. No payment, send, model or jurisdiction authority follows from this matrix.
+
+prepareFinanceNativeAccess(db, originalActor, requirement, runtime?) prepares before source I/O and locks through the original actor's carried application factory. It returns selected organizationId/teamId, sponsorUserId, the frozen requirement, consume(dbOrTx) and recheckDelivery(dbOrTx). Consume uses the original actor receipt and the canonical human guard; it performs no remote refresh. Call it after owning lock waits, before effects and before commit. The owning service queries records with the returned organization/team, enforces source/capacity/version/receipt invariants and commits its effect with its durable operation receipt. A failed delivery never means a committed effect was not applied; retain the receipt and recover it through an independently admitted attempt.
+
+A supported delegated call supplies the actual runtime actor, including agentId/threadId/channelId/toolId, and the trusted adapter's runtime.runId. A live running, uncancelled persisted run must match that exact actor's immutable authorizationOrigin, selected-team channel and live agent. The sponsor needs the exact current native policy action and pilot standing. The actual agent independently needs the exact resource/action policy plus its current explicit tool grant through isExplicitToolGranted. Agent evaluation carries no borrowed sponsor roles. The service returns the original actor identity; the internal policy projection never becomes an authority carrier. Configured machine origins without an effective human and paired external-agent credentials are not supported by this contract. No latest login, inferred agent owner or invented service identity supplies a sponsor.
+
+Policy conditions that require approval remain approval_required. A public approval field or raw proof does not satisfy them. The owning operation must use the existing verified consent/approval path; this admission API accepts no approvalSatisfied boolean and creates no second approval queue.
+
+withFinanceNativeRead(db, originalActor, resourceType, work, runtime?) wraps a human view read with admission and success/error delivery checks. Structured agent Finance reads remain unavailable before work runs: the existing sink cannot represent the exact Finance policy source or retire retained Finance context. recheckDelivery refuses agent source output with disclosure_unrepresentable even when business admission succeeds. Never use consume alone to release a record, amount, name, filename, summary, preview, diagnostic or source-bearing operation receipt into agent context. A team-only stamp, empty sink or caller-supplied representable flag cannot lift that refusal. Existing legitimate requested shares remain governed by the shared disclosure framework.
+
+The five resources also need the coordinator-owned Prisma enum/forward migration and regenerated client before runtime policy use; this scoped change registers only the public governance schema. Root owns policy-form/effective-policy integration and focused Turbo gate wiring. See [native access verification](../testing/finance-native-access.md) for exact handoff and limits.
+
 ## Source disclosure handoff
 
 Use the existing [disclosure standard](disclosure-boundaries.md) and ConsumedSourceSink. The sink's supported basis vocabulary is user, channel, team, project, organization and agent. It has no Finance-document scope. A team-only basis cannot express a document restricted to a subset of that team.
