@@ -79,8 +79,8 @@ try {
       await capture('credit-line-review'); await click('Confirm credit note', 'invoice')
       await click('View credit CN-001', 'invoice_history'); await capture('credit-line-history')
     } else {
-      const line = (lineId, name) => page.locator('[data-finance-node="credit-line-' + lineId + '"]')
-        .getByLabel(name, { exact: true })
+      const line = (lineId, name) => screen('invoice_credit').locator('[id="finance-credit-'
+        + (name === 'Net reduction' ? 'net' : 'tax') + (lineId === 'design' ? '' : ':' + lineId) + '"]')
       await line('design', 'Net reduction').fill('50.00'); await line('design', 'Tax reduction').fill('10.00')
       await line('handbook', 'Net reduction').fill('60.00')
       await field('Tax document format').selectOption('standard'); await field('Tax jurisdiction').selectOption('CZ')
