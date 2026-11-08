@@ -19,9 +19,29 @@ Its existing Edit, Preview, Issue, payment, credit and History controls retain
 the address through review, Cancel, Back and reopen. This adds no customer
 directory, tax-document approval, backend or provider behavior.
 
-On Maxis, the combined focused Turbo gate passes 360 unit cases, with no
+On Maxis, the combined focused Turbo gate passes 361 unit cases, with no
 failures/skips and no database coverage. Scoped Finance/session-test ESLint,
 seven-language lint, navigation gates, source parity and strict combined types
-pass. Rendered acceptance is pending. The local mutex-protected browser
+pass.
+
+Rendered acceptance passed at clean `3de5f1851519664a758f821d153540472336b3c3`
+on Maxis, 1280/390: 24 captured states, four flow observations, no runtime errors
+and no API requests. It covers two independent issued documents, clash recovery
+through the shared WebMCP field, save/edit/Discard, Keep as draft, payment and
+credit validation, partial paid credit review/Edit/commit, history and reopening
+the first document unchanged. The paid seed opens the amount/reason editor.
+Desktop issue/credit review and phone review/invalid-credit images were inspected.
+The browser found duplicate payment feedback, now rendered once at its amount
+field; date/capacity failures retain the generic notice. The default credit
+amount also reads the addressed total, covered by a focused regression.
+
+The matching baseline loaded `dd698b89b23f20b625c31f68298fd201045b7304`
+and captured six states reproducing the reused New invoice and full-only paid
+credit doorway at both widths. Its observations do not count as acceptance.
+Evidence remains outside Git under
+`D:/BuildArtifacts/nessie/finance-completeness-20261107/integration-invoice-recovery/{before,after}`.
+Independent numbered credit documents and the tax/export contracts remain open.
+
+The local mutex-protected browser
 runner is `admin/e2e/finance-mock/post-fix/invoice-identity.ps1 -Mode before|after`;
 its immutable fixture uses the shared business server.
