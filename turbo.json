@@ -1037,6 +1037,9 @@
     "test:computer-data": {
       "dependsOn": ["^build"], "outputs": [], "cache": false, "env": ["DATABASE_URL"]
     },
+    "test:session-catalog": {
+      "dependsOn": ["^build"], "outputs": [], "cache": false, "env": ["DATABASE_URL", "TZ"]
+    },
     "test:terminal": {
       "dependsOn": ["^build"],
       "cache": false,
