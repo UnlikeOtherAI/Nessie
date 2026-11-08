@@ -1,5 +1,34 @@
 # T3 session verification gates
 
+## Session files (T14)
+
+Source-only checkpoint: the gates below are authored, not executed. Their
+synthetic admission fixtures do not establish original-human or native resource
+authority. The production signed broker remains unbound. See [the file contract](../../plans/2026-11-07-t3-coding-sessions/files.md).
+
+After an explicit serial heavy window, use lifecycle-disabled frozen dependencies
+in the owned worktree, export `DATABASE_URL` and `TURBO_CONCURRENCY=1`, and run:
+
+```text
+pnpm exec turbo run test:t3-session-files --filter=@nessie/executor --concurrency=1
+pnpm exec turbo run test:t3-session-files --filter=@nessie/executor-manage --filter=@nessie/api --concurrency=1
+```
+
+The public-only equivalent is `pnpm exec turbo run test:t3-session-files
+--root-turbo-json=scripts/turbo.public.json --concurrency=1` from `executor/`.
+Normal engine and executor build prerequisites must succeed first; no sibling
+outputs are accepted. Compiler heaps stay at 5 GiB, test heaps at 512 MiB, with
+at least 12 GiB free before a Maxis heavy start. These fixtures use no PostgreSQL
+and never access protected UOA/DB services. Private checks cover original codec
+validation, opaque handles and the real production route's unbound refusal.
+
+Run the normal engine source/type/consumer gate after the added patch family.
+No browser/native journey is claimed until the signed broker and UI are joined;
+then exercise upload, queue edit, question attachment, generated file/image,
+Range, cancel/retry, cross-source denial, expiry/revocation and native export.
+
+## Retained capture and other source gates
+
 Retained capture has a build-free `test:t3-session-import-source` gate on
 `@nessie/executor` with explicit `T3_SESSION_IMPORT_REFERENCE`, concurrency one
 and a 512 MiB process. `test:t3-session-import` depends on the actual executor

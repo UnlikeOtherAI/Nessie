@@ -10,6 +10,7 @@
     }
   },
   "scripts": {
+    "test:t3-session-files": "node --max-old-space-size=512 --experimental-test-isolation=none --test --test-concurrency=1 --import tsx test/t3-session-files.test.ts",
     "test:executor-session-authority": "node --test --test-concurrency=1 --import tsx test/executor-session-authority-postgres.test.ts test/executor-session-views.test.ts test/executor-session-pagination.test.ts test/executor-human-authority.test.ts test/executor-team-boundary.test.ts",
     "test:native-withdrawal": "node --test --test-concurrency=1 --import tsx test/native-withdrawal-postgres.test.ts test/executor-coding-session-owner.test.ts test/executor-coding-session-closes.test.ts test/executor-human-authority.test.ts test/executor-commands.test.ts test/executor-binding-authority.test.ts",
     "test:executor-identity": "node --test --test-concurrency=1 --import tsx test/executor-viewer-access.test.ts test/executor-human-authority.test.ts test/executor-commands.test.ts test/executor-control-atomicity.test.ts test/executor-proof-revocation-postgres.test.ts test/executor-binding-authority.test.ts test/executor-lease-carry.test.ts",
@@ -24,6 +25,7 @@
     "test:computer-data": "node --test --test-concurrency=1 --import tsx test/executor-computer-data.test.ts test/executor-session-views.test.ts test/executor-live-sessions.test.ts test/executor-live-session-answers.test.ts test/executor-session-alert-reasons.test.ts"
   },
   "dependencies": {
+    "effect": "4.1.2",
     "@nessie/db": "workspace:*",
     "@nessie/knowledge": "workspace:*",
     "@nessie/runtime": "workspace:*",

@@ -55,6 +55,7 @@ import { requireFreshExecutorVerification } from './executor-fresh-verification.
 import { sendExecutorError } from './executor-route-errors.js'
 import { registerExecutorCodingSessionRoutes } from './executor-coding-sessions.js'
 import { registerExecutorSessionViewRoutes } from './executor-session-views.js'
+import { registerExecutorSessionFileRoutes } from './executor-session-files.js'
 import { registerExecutorDaemonRoutes } from './executor-daemon-routes.js'
 import { registerExecutorDaemonSyncRoutes } from './executor-daemon-sync-routes.js'
 import { notifyExecutorLeaseChanges, registerExecutorLeaseRoutes } from './executor-leases.js'
@@ -90,6 +91,7 @@ export const registerExecutorRoutes = (
   registerExecutorLeaseRoutes(app, deps)
   registerExecutorCodingSessionRoutes(app, deps)
   registerExecutorSessionViewRoutes(app, deps)
+  registerExecutorSessionFileRoutes(app, deps)
   const {
     buildChannelRealtimeScopes,
     config,
