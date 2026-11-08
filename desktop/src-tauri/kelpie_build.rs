@@ -96,6 +96,13 @@ pub fn prepare(manifest: &Path) {
     );
     let stage = manifest.join("resources/kelpie");
     fs::create_dir_all(&stage).expect("create browser framework staging directory");
+    let stage = stage
+        .canonicalize()
+        .expect("canonical browser staging directory");
+    assert!(
+        stage.starts_with(&manifest),
+        "browser staging must stay inside the native worktree"
+    );
     let marker = stage.join("generated.txt");
     let destination = stage.join("NessieKelpie.framework");
     if destination.exists() {

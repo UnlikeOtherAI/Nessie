@@ -10,7 +10,7 @@ final class NessieKelpieSession {
     private(set) var grant: NessieKelpieGrant
     private var retired = false
     private var epoch = UUID()
-    private let transport = NessieKelpieTransport()
+    private let transport: any NessieKelpieAccountTransport
     private let requestHost: HostRequest
     private var refreshTask: Task<NessieKelpieGrant, Error>?
     private var pending: (id: UUID, continuation: CheckedContinuation<NessieKelpieGrant, Error>)?
@@ -31,17 +31,20 @@ final class NessieKelpieSession {
         signOut: { [weak self] in self?.requestAccountAction(.signOut) }
     )
 
-    init(grant: NessieKelpieGrant, requestHost: @escaping HostRequest) {
+    init(grant: NessieKelpieGrant, transport: any NessieKelpieAccountTransport = NessieKelpieTransport(), requestHost: @escaping HostRequest) {
+        self.transport = transport
         self.grant = grant
         self.requestHost = requestHost
     }
 
     /// Only the containing app's validated main-document bridge calls this method.
-    func accept(_ replacement: NessieKelpieGrant, requestID: UUID) throws {
+    func accept(_ replacement: NessieKelpieGrant, requestID: UUID) async throws {
         guard !retired, let pending, pending.id == requestID,
               replacement.issuer == grant.issuer, replacement.subject == grant.subject else {
             throw KelpieUOASession.Failure(status: 401)
         }
+        try await verifyOwner(replacement)
+        guard self.pending?.id == requestID else { throw KelpieUOASession.Failure(status: 401) }
         let changedProof = replacement.session != grant.session
         grant = replacement
         self.pending = nil
@@ -54,10 +57,11 @@ final class NessieKelpieSession {
         pending.continuation.resume(returning: replacement)
     }
 
-    func updateFromHost(_ replacement: NessieKelpieGrant) throws {
+    func updateFromHost(_ replacement: NessieKelpieGrant) async throws {
         guard !retired, replacement.issuer == grant.issuer, replacement.subject == grant.subject else {
             throw KelpieUOASession.Failure(status: 401)
         }
+        try await verifyOwner(replacement)
         let changedProof = replacement.session != grant.session
         grant = replacement
         if changedProof {
@@ -73,6 +77,18 @@ final class NessieKelpieSession {
         timeout?.cancel()
         timeout = nil
         pending.continuation.resume(throwing: KelpieUOASession.Failure(status: status))
+    }
+
+    /// UOA authenticates the bearer before its asserted subject can select private local data.
+    func verifyOwner() async throws { try await verifyOwner(grant) }
+
+    private func verifyOwner(_ candidate: NessieKelpieGrant) async throws {
+        guard !retired else { throw KelpieUOASession.Failure(status: 401) }
+        let attempt = epoch
+        let response = try await transport.request("/oauth/me", method: "GET", body: nil, version: nil, grant: candidate)
+        struct Owner: Decodable { let sub: String }
+        let owner = try JSONDecoder().decode(Owner.self, from: response.data)
+        guard !retired, epoch == attempt, owner.sub == candidate.subject else { throw KelpieUOASession.Failure(status: 401) }
     }
 
     func retire() {

@@ -14,11 +14,15 @@ final class NessieKelpieController {
     private let nonce: UUID
     private let emit: ([String: Any]) -> Void
     private let presentation: NessieKelpiePresentation
+    private let transportFactory: () -> any NessieKelpieAccountTransport
     private var provider: NessieKelpieSession?
     private var browser: KelpieBrowserSession?
     private var generation = UUID()
 
-    init(nonce: UUID, presentation: NessieKelpiePresentation, emit: @escaping ([String: Any]) -> Void) {
+    init(nonce: UUID, presentation: NessieKelpiePresentation,
+         transport: @escaping () -> any NessieKelpieAccountTransport = { NessieKelpieTransport() },
+         emit: @escaping ([String: Any]) -> Void) {
+        transportFactory = transport
         self.nonce = nonce
         self.presentation = presentation
         self.emit = emit
@@ -42,7 +46,7 @@ final class NessieKelpieController {
             let replacement = try NessieKelpieGrant.decode(JSONSerialization.data(withJSONObject: grant))
             if action == "session" {
                 guard let provider else { throw KelpieUOASession.Failure(status: 401) }
-                try provider.accept(replacement, requestID: requestID)
+                try await provider.accept(replacement, requestID: requestID)
             } else {
                 try await open(replacement)
             }
@@ -68,7 +72,7 @@ final class NessieKelpieController {
 
     private func open(_ grant: NessieKelpieGrant) async throws {
         if let provider, let browser, provider.grant.subject == grant.subject, provider.grant.issuer == grant.issuer {
-            try provider.updateFromHost(grant)
+            try await provider.updateFromHost(grant)
             let attempt = generation
             try await presentation.show(browser)
             guard generation == attempt else { throw KelpieUOASession.Failure(status: 401) }
@@ -76,15 +80,22 @@ final class NessieKelpieController {
         }
         retire()
         let attempt = generation
-        try await KelpieBrowserProfile.activate(issuer: grant.issuer, subject: grant.subject)
-        guard generation == attempt else { throw KelpieUOASession.Failure(status: 401) }
-        let provider = NessieKelpieSession(grant: grant) { [weak self] action, requestID, session in
+        let provider = NessieKelpieSession(grant: grant, transport: transportFactory()) { [weak self] action, requestID, session in
             guard let self, self.generation == attempt else { return }
             self.emit(["protocolVersion": 1, "nonce": self.nonce.uuidString.lowercased(),
                        "requestId": requestID.uuidString.lowercased(), "session": session, "action": action.rawValue])
         }
-        let browser = KelpieBrowserSession(uoaSession: provider.uoaSession, localControlEnabled: false)
         self.provider = provider
+        do {
+            try await provider.verifyOwner()
+            guard generation == attempt else { throw KelpieUOASession.Failure(status: 401) }
+            try await KelpieBrowserProfile.activate(issuer: grant.issuer, subject: grant.subject)
+            guard generation == attempt else { throw KelpieUOASession.Failure(status: 401) }
+        } catch {
+            if generation == attempt { retire() }
+            throw error
+        }
+        let browser = KelpieBrowserSession(uoaSession: provider.uoaSession, localControlEnabled: false)
         self.browser = browser
         do {
             try await presentation.show(browser)
