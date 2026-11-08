@@ -24,9 +24,10 @@ enrollment is the trust anchor; a signature is not remote binary attestation.
 Replacement enrollment revokes prior approved delegations for that same
 recipient/source. Revocation permanently cascades to grants and finite leases.
 
-A request derives the source tuple from that enrollment and allocates a new
-product capture generation. This is not a ready-state claim: the original
-importer must materialize it. The native approval signs the complete challenge
+A request derives the source tuple from that enrollment. Whole-source import
+allocates a new product capture generation; selected-thread import requires the
+current admitted generation and fails if none exists. A new generation is not a
+ready-state claim: the original importer must materialize it. The native approval signs the complete challenge
 and online receipt. Consumption also needs a server-issued one-use nonce and
 an enrolled-key-signed live native transition. The backend verifies and consumes
 both within the same transaction as grant activation. A daemon signature only
@@ -106,6 +107,16 @@ selection, expectedThreadCount and selectedThreadIds (bounded at 64). Completion
 must verify durable distinct entries cover that exact set; only whole_source
 may certify root completeness. The caller keeps the transaction open through
 publication and checks the returned deadline before final commit.
+
+`consumeT3CatalogCaptureTransition` has the same input/result and requires a
+whole_source selection plus every current issuer/human/native publish check.
+It deliberately permits a new target generation before root admission. T07 may
+call it only for page zero/entry zero or empty completion, under its root lock,
+then CAS the root generation and call the strict publication consumer again
+before mapping/page writes. The migration revokes **pending and active** grants
+whose generation differs; restoring an old root generation cannot revive them.
+The ordinary read and publication consumers require the exact current root
+generation independently of that permanent SQL fence.
 
 `admitRetainedT3SessionMapping` writes the initial HostSession with immutable
 importGrantId and an ownerKey derived from product grant/source identity, never
