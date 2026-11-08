@@ -38,15 +38,18 @@ export async function recordT3CatalogPublication(deps: { prisma: PrismaClient; h
           executorId_environmentId_threadId: identity,
         } })
         requireT3(previous?.sourceState !== 'deleted' || entry.sourceState === 'deleted', 'T3_TOMBSTONE_IMMUTABLE')
-        await admitRetainedT3SessionMapping(tx, { ...target, ...entry.mapping,
+        const mapping = await admitRetainedT3SessionMapping(tx, { ...target, ...entry.mapping,
           threadId: entry.threadId, sourceState: entry.sourceState }, actor)
         // Capture publication follows the real held producer's hydrated snapshot.
         // This metadata stores no transcript and grants no native writer takeover.
         await tx.executorT3SessionSource.update({ where: { executorId_environmentId_threadId: identity }, data: {
           captureGeneration: publication.captureGeneration, captureDigest: publication.snapshotDigest,
           sourceHighWater: BigInt(publication.sourceHighWater), legacyHydratedGeneration: publication.captureGeneration,
-          importState: 'history_ready',
+          importState: 'history_ready', sourceState: entry.sourceState, projectRef: entry.mapping.projectRef,
         } })
+        await tx.executorHostSession.update({ where: { executorId_sessionId: {
+          executorId: input.executorId, sessionId: mapping.sessionId,
+        } }, data: { title: entry.mapping.title } })
       }
       const page = parseT3CatalogPage({ pageOrdinal: input.page.pageOrdinal, firstEntry: input.page.firstEntry,
         entries: input.page.entries.map(({ mapping: _mapping, ...entry }) => entry) })
@@ -55,6 +58,8 @@ export async function recordT3CatalogPublication(deps: { prisma: PrismaClient; h
       return receipt
     }
     if (grant.selectionScope === 'threads') {
+      requireT3(Array.isArray(grant.selectedThreadIds) && typeof grant.expectedThreadCount === 'number',
+        'T3_CATALOG_SCOPE_DENIED')
       const stored = await tx.executorT3CatalogPublication.findUnique({ where: {
         executorId_environmentId_physicalRootKey_captureGeneration_selectionKey: {
           executorId: input.executorId, environmentId: publication.environmentId,
