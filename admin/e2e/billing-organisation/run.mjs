@@ -32,8 +32,9 @@ try {
       report.push(...await verifyOverviewDoorways({ browser, device, width, output, credits, statement, subject }))
       continue
     }
-    for (const scenario of ['first-time', 'confirmed', 'held', 'metering-unavailable', 'funding-unavailable',
-      'attention', 'addons', 'addons-unavailable', 'member', 'local-owner-refused', 'capability-unavailable']) {
+    for (const scenario of process.argv.includes('--headlines-only') ? ['first-time', 'confirmed']
+      : ['first-time', 'confirmed', 'held', 'metering-unavailable', 'funding-unavailable',
+        'attention', 'addons', 'addons-unavailable', 'member', 'local-owner-refused', 'capability-unavailable']) {
       const member = scenario === 'member' || scenario === 'local-owner-refused'
       const context = await browser.newContext({ viewport: { width, height: device === 'phone' ? 844 : 900 },
         hasTouch: width < 500, locale: 'en-GB' })
@@ -55,6 +56,9 @@ try {
         for (const request of [overview.sections.history.data.cycles_request,
           overview.sections.history.data.invoices_request]) request.body.billing_mode = 'live'
         overview.sections.credits.data.billing_status = { settlement_state: 'current', message: 'Credits are up to date.' }
+        // This synthetic settled case has a USD tariff and USD invoice sources.
+        Object.assign(overview.sections.subscription.data.plan.monthly_subscription,
+          { currency: 'USD', display: 'US$20.00' })
       }
       const subscribe = overview.sections.subscription.data.actions.find((action) => action.id === 'upgrade')
       assert.ok(subscribe)
@@ -72,7 +76,9 @@ try {
         disableAutomaticTopUpFixture(overview.sections.funding.data.automatic_top_up)
       }
       if (scenario === 'confirmed') overview.sections.accrued_bill = { state: 'confirmed', message: 'Confirmed organisation bill.',
-        data: { as_of: '2026-11-07T22:00:00.000Z', period: cycle.period, totals: cycle.totals, lines: [] } }
+        data: { as_of: '2026-11-07T22:00:00.000Z', period: { month: '2026-11',
+          starts_at: '2026-11-01T00:00:00.000Z', ends_at: '2026-12-01T00:00:00.000Z' },
+        totals: cycle.totals, lines: [] } }
       if (scenario === 'metering-unavailable') overview.sections.accrued_bill = { state: 'unavailable',
         code: 'LEDGER_METERING_PORTFOLIO_RESPONSE_INVALID', message: 'Usage could not be confirmed. Retry to check again.' }
       if (scenario === 'funding-unavailable') overview.sections.funding = { state: 'unavailable',
@@ -228,6 +234,7 @@ try {
       report.push({ device, scenario, financialReads, writes })
       await context.close()
     }
+    if (process.argv.includes('--headlines-only')) continue
     report.push(...await verifyPaymentRecovery({ browser, device, width, output, credits, statement, subject }))
     report.push(...await verifyAuthorityRecovery({ browser, device, width, output, credits, statement, subject }))
     report.push(...await verifyEmptyTeamRecovery({ browser, device, width, output }))
