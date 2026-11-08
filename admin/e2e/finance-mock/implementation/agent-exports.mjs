@@ -147,7 +147,7 @@ try {
       await wait('receipt_ready_linked'); await capture('receipt-xero-local-readback', 'Base local authored delivery; no provider call')
       await menu('Reports'); await page.getByLabel('From', { exact: true }).fill('2026-11-01')
       await page.getByLabel('To', { exact: true }).fill('2026-11-04'); await row('Income and spending')
-      await wait('report_income'); await click('Resolve missing rate'); await wait('exchange_rates')
+      await wait('report_income'); await click('Review rates'); await wait('exchange_rates')
       await click('Add or correct a dated rate'); await wait('exchange_rate_edit')
       await page.getByLabel('Rate: 1 EUR in GBP', { exact: true }).fill('0.90')
       await click('Save rate'); await wait('report_income'); await click('Ask agent about this report')
