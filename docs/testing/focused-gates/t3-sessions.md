@@ -1,5 +1,9 @@
 # T3 session verification gates
 
+Catalog WebMCP shares `test:site-agents` and the local-only `test:ui:site-agents`
+gate. Its registered-dispatch fixtures, original-catalog coverage and hosted/native
+journey follow [catalog page tools](../t3-catalog-webmcp.md).
+
 Human execution-key enrollment uses the existing `test:session-catalog` admin
 unit gate and local-only `test:ui:execution-issuer` and `test:e2e:execution-issuer`
 journeys. Contracts, serial qualification commands, private automation fences

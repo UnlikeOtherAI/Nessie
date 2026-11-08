@@ -5,6 +5,7 @@ Initialize the public `executor/` submodule with `git submodule update --init --
 When designing or building UI in the admin or Nessie, consult [the UI design skill](skills/ui-design/SKILL.md).
 
 Human execution-key enrollment stays outside page tools and follows [the enrollment UI contract](docs/testing/t3-execution-issuer-ui.md).
+Original catalog WebMCP uses the existing directory and shared method table under [catalog page tools](docs/testing/t3-catalog-webmcp.md).
 
 Use the internal [Unslop skill](https://github.com/UnlikeOtherAI/nessie-skills/blob/main/skills/unslop/SKILL.md) for all copy and composition.
 
