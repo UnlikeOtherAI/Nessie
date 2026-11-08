@@ -2,7 +2,8 @@ import { useTranslation } from 'react-i18next'
 import type { KelpieAccountDevice } from '@nessie/schemas'
 import { DataTable } from '../../shared/DataTable'
 
-export const KelpieDeviceList = ({ devices, loading, selectedId, onSelect, onDisconnect, onAllow, emptyMessage, pending = false }: {
+export const KelpieDeviceList = ({ devices, loading, selectedId, onSelect, onDisconnect, onAllow,
+  emptyMessage, pending = false }: {
   devices: KelpieAccountDevice[]; loading?: boolean; selectedId?: string | null; emptyMessage?: string
   onSelect?: (device: KelpieAccountDevice) => void
   onDisconnect?: (device: KelpieAccountDevice) => void; pending?: boolean
