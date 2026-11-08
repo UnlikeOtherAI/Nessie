@@ -1,4 +1,8 @@
 import { SectionFeatureGate } from '../../src/navigation/SectionFeatureGate'
+import { retireTeamContent } from '../../src/lib/team-content-context'
+import { updateFinanceMock } from '../../src/components/features/finance/mock-store'
+import { applyFinanceCommand } from '../../src/components/features/finance/finance-transition'
+import { receiptNavigationPath } from '../../src/components/features/finance/receipt-route'
 import { NativeTabMenu } from '../../src/layouts/admin-shell/NativeTabMenu'
 import { createRoot } from 'react-dom/client'
 import { createMemoryRouter, RouterProvider, useLocation } from 'react-router-dom'
@@ -68,6 +72,25 @@ const Entry = () => {
 const router = createMemoryRouter([{ element: <SectionFeatureGate><NavigationFixtureFrame /></SectionFeatureGate>,
   children: [{ path: '/finance/:screen', element: <Entry /> }, { path: '*', element: <Entry /> }] }],
 { initialEntries: [params.get('path') ?? '/comms'] })
+Object.assign(window, { __financeFixtureRetireTeam: retireTeamContent })
+// One explicit local-fixture failure before a receipt/invoice Save reaches its commit.
+// Normal product code has no network dependency or test failure flag for local saves.
+let failSave = params.get('saveFailure') === 'once'
+document.addEventListener('click', event => {
+  const node = event.target instanceof Element ? event.target.closest('[data-finance-node]') : null
+  if (!failSave || !['button_301', 'button_942'].includes(node?.getAttribute('data-finance-node') ?? '')) return
+  failSave = false
+  event.preventDefault(); event.stopImmediatePropagation()
+  const screen = router.state.location.pathname.split('/').at(-1)!
+  let path = ''
+  updateFinanceMock(current => {
+    const result = applyFinanceCommand(current, { screen, nodeId: 'fixture-save-failed',
+      actions: [{ type: 'navigation', targetRoute: 'offline' }] })
+    path = receiptNavigationPath('offline', result.session)
+    return result.session
+  })
+  void router.navigate(path)
+}, true)
 await initializeLocalization()
 createRoot(document.getElementById('root')!).render(<AuthSessionContext.Provider value={session}>
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>

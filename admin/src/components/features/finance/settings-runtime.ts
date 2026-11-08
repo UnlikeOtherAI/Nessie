@@ -6,15 +6,21 @@ import { rateFieldChange, rateFieldValues } from './rate-record'
 import { missedEntryFieldValues, scheduleFieldChange, scheduleFieldDestination } from './schedule-record'
 import { scheduleEditor, scheduleFields } from './schedule-model'
 import { templateFieldChange, templateFieldDestination, templateFieldValues } from './template-record'
+import { homeFieldChange, homeFieldValues } from './home-model'
+import { retailFieldChange, retailFieldValues } from './retail-record'
+import { recoveryFieldChange, recoveryFieldValues } from './home-recovery'
 
 export const settingsFieldChange = (session: FinanceSession, screen: string, id: string,
   value: string): FinanceSession | undefined =>
-  analysisFieldChange(session, screen, id, value) ?? scheduleFieldChange(session, screen, id, value)
+  homeFieldChange(session, screen, id, value) ?? retailFieldChange(session, screen, id, value)
+    ?? recoveryFieldChange(session, screen, id, value)
+    ?? analysisFieldChange(session, screen, id, value) ?? scheduleFieldChange(session, screen, id, value)
     ?? categoryFieldChange(session, screen, id, value)
     ?? templateFieldChange(session, screen, id, value) ?? rateFieldChange(session, screen, id, value)
     ?? preferenceFieldChange(session, screen, id, value)
 
 export const settingsFieldValues = (session: FinanceSession, screen: string): Record<string, string> => ({
+  ...homeFieldValues(session, screen), ...retailFieldValues(session, screen), ...recoveryFieldValues(session, screen),
   ...analysisFieldValues(session, screen), ...categoryFieldValues(session, screen),
   ...templateFieldValues(session, screen), ...rateFieldValues(session, screen),
   ...preferenceFieldValues(session, screen),
@@ -26,6 +32,7 @@ export const settingsFieldDestination = (screen: string, id: string, value: stri
   scheduleFieldDestination(screen, id, value) ?? templateFieldDestination(screen, id, value)
 
 export const settingsError = (session: FinanceSession, screen: string): string | undefined => {
+  if (session.records.home.retail.error?.screen === screen) return session.records.home.retail.error.key
   const settings = session.records.settings
   if (scheduleFields[screen]) return settings.scheduleEditor?.error
   if (screen === 'software_missed_entry') return settings.occurrenceEditor?.error

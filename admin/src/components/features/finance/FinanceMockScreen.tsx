@@ -40,6 +40,7 @@ import { ledgerMovementForScreen } from './ledger-identity'
 import { beginFileSelection, finishFileSelection, fileScreens, inspectReceiptFile } from './receipt-files'
 import { editIntakeField, intakeFieldValues } from './intake-rules'
 import { isReceiptSourceScreen, receiptOriginal } from './receipt-source'
+import { retailReceiptSession, retainRetailReceipts } from './retail-record'
 
 const loadScreens = async (phone: boolean) => {
   const [desktop, mobile] = await Promise.all([import('./data/desktop.json'),
@@ -93,13 +94,15 @@ export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId, reportS
       return
     }
     const target = actions.find(action => action.type === 'navigation')?.targetRoute?.replace(/^m_/, '')
-    if ((target?.endsWith('_download') || ['receipt-original-view', 'receipt-original-download'].includes(nodeId ?? ''))
-      && isReceiptSourceScreen(screenId) && loaded) {
-      const original = receiptOriginal(snapshot, screenId, loaded.screens)
+    const retailOriginal = ['retail-original-view', 'retail-original-download'].includes(nodeId ?? '')
+    if ((target?.endsWith('_download') || ['receipt-original-view', 'receipt-original-download'].includes(nodeId ?? '') || retailOriginal)
+      && (isReceiptSourceScreen(screenId) || retailOriginal) && loaded) {
+      const original = receiptOriginal(retailOriginal ? retailReceiptSession(snapshot) : snapshot,
+        retailOriginal ? 'receipt_source' : screenId, loaded.screens)
       if (original.blob) {
         const { blob, filename } = original
         setDownloadFailed(false)
-        if (nodeId === 'receipt-original-view') {
+        if (nodeId === 'receipt-original-view' || nodeId === 'retail-original-view') {
           openAttachment({ id: `finance-${original.source?.id}-${original.page}`, filename,
             mime: original.source?.mime ?? blob.type, localBlob: blob })
         } else void saveDownloadBlob(blob, filename, teamContext).catch(() => {
@@ -153,20 +156,24 @@ export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId, reportS
         .map(([key, value]) => [key.slice(screenId.length + 1), value])), ...settingsFieldValues(snapshot, screenId),
       ...intakeFieldValues(snapshot, screenId) },
     act, navigate,
-    files: fileScreens.has(screenId) ? (_id, files) => {
+    files: fileScreens.has(screenId) || screenId === 'retail_capture' ? (_id, files) => {
       const epoch = snapshot.epoch
       let sourceStart = 0
+      const scoped = (current: typeof snapshot) => screenId === 'retail_capture'
+        ? retailReceiptSession(current) : withReceiptRoute(current, receiptId)
+      const retain = (current: typeof snapshot, next: typeof snapshot) => screenId === 'retail_capture'
+        ? retainRetailReceipts(current, next) : next
       updateFinanceMock(current => {
-        sourceStart = current.records.receipts.intake.nextSource
-        return beginFileSelection(withReceiptRoute(current, receiptId), screenId, files.length)
+        sourceStart = scoped(current).records.receipts.intake.nextSource
+        return retain(current, beginFileSelection(scoped(current), screenId, files.length))
       })
       void Promise.all(files.map((file, index) => inspectReceiptFile(file, `file-${sourceStart + index}`)))
         .then(choices => {
           if (!teamContext.signal.aborted) updateFinanceMock(current => current.epoch === epoch
-            ? finishFileSelection(withReceiptRoute(current, receiptId), screenId, choices, sourceStart) : current)
+            ? retain(current, finishFileSelection(scoped(current), screenId, choices, sourceStart)) : current)
         }).catch(() => {
           if (!teamContext.signal.aborted) updateFinanceMock(current => current.epoch === epoch
-            ? finishFileSelection(withReceiptRoute(current, receiptId), screenId, [], sourceStart) : current)
+            ? retain(current, finishFileSelection(scoped(current), screenId, [], sourceStart)) : current)
         })
     } : undefined,
     field: (id, value) => {

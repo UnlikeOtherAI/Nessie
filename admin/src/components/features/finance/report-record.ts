@@ -16,7 +16,8 @@ export const reduceReportRecord = (command: FinanceCommand, transition: FinanceT
     || session.records.ledger.accounts !== previous.records.ledger.accounts
     || session.records.rates !== previous.records.rates)) session = withReports(session, {
       current: selectFinanceReportSnapshot(session, session.records.reports.current.scope) })
-  if (screen === 'reports' && destination && (destination.startsWith('report_') || destination === 'agent_export')) {
+  if (['reports', 'overview'].includes(screen) && destination
+    && (destination.startsWith('report_') || destination === 'agent_export')) {
     try { session = withReports(session, { current: selectFinanceReportSnapshot(session), source: undefined }) }
     catch { session = withFinanceSettings(session, { reportError: 'settingsPeriod' }); destination = 'reports' }
   }
