@@ -105,8 +105,6 @@ export const projectHomeRecovery = (screen: MockScreen, id: string, session: Fin
     const visit = (nodes: MockNode[]): MockNode[] => nodes.flatMap(node => node.pane ? []
       : ['input', 'select', 'textarea'].includes(node.component) ? [node] : visit(node.children ?? []))
     body.push(...visit(screens[target.screen]?.content ?? []))
-    if (session.records.business.error) body.push({ id: 'home-offline-invalid', component: 'alert', props: {
-      textKey: `validation.${session.records.business.error}`, variant: 'error' } })
   }
   body.push({ ...control('button_2409', 'home.retrySave', target.screen), props: { labelKey: 'home.retrySave', variant: 'primary' } },
     control('button_2410', 'receipts.keepEditing', target.screen))
