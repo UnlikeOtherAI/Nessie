@@ -29,3 +29,13 @@ designer are visited to verify the doorway, without screenshots of their
 unchanged content. Reports record the source revision and visited addresses.
 `ADMIN_HOMES_DENIED_ONLY=1` captures only the two member refusal views and writes
 `denied-report.json`, leaving the main journey report intact.
+
+The local headless `pnpm --filter @nessie/admin test:e2e:advanced-tabs` journey
+uses the same evidence directory and phase variables for Advanced at 1280 and
+390 px. It enters from the Admin menu, switches Tool registry/Advanced tabs,
+reloads the selected tab, opens Access rules and returns through browser Back,
+and recovers from a tool search with no matches. It checks owner/member access,
+super-admin-only links, preserved registry filters and unchanged tab history length.
+Controlled HTTP supplies a tool record; no database or native build is needed.
+Screenshots cover only the changed registry and settings-list states, with the
+base revision's lower settings list as the Before equivalent of the new tab.

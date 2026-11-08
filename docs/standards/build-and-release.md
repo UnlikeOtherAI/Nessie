@@ -183,6 +183,13 @@ A missing secret stops the install before any fetch: the action reports
 variable. A frozen install resolves every pinned Git entry in the lockfile, so
 every image needs both tokens even when its filter skips the packages.
 
+The app, admin and web install stages also provide `python3`, `make` and `g++`.
+Preparing the pinned Remember package installs `better-sqlite3`; when no binary
+exists for the selected Node release, node-gyp compiles it. This preparation
+also runs during filtered admin/web installs, so their slim builder images need
+the same compiler tools as the backend. Keep these tools before `pnpm install`;
+the final admin/web nginx images do not copy them.
+
 Frozen installs also read every registered `patchedDependencies` file before
 applying workspace filters. Keep both `packages/knowledge/patches/` and
 `mobile/patches/` in Docker contexts and copy them before `pnpm install`, including
