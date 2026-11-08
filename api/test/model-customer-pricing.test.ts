@@ -79,7 +79,8 @@ test('the real billing transport signs model prices for the lifecycle key and ex
 
 test('model prices refuse a missing lifecycle key before sending any request', async () => {
   let sent = 0
-  const realClient = await createUoaBillingClient(prisma() as never, actorContext as never, { env,
+  const realClient = await createUoaBillingClient(prisma() as never, actorContext as never, {
+    env: { ...env, UOA_SMS_CUSTOMER_LIFECYCLE_APP_KEY_NESSIE: undefined },
     fetchImpl: (async () => { sent += 1; return Response.json(response) }) as typeof fetch,
   })
   await assert.rejects(quoteModelCustomerPrices({ client: realClient, models: [pair], cards: [card], now }),

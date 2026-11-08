@@ -1,5 +1,9 @@
 # Organisation billing verification
 
+The focused API gate also checks model-price and SMS purpose-key isolation.
+Missing-key fixtures explicitly remove their required keys, independently of
+the shared positive billing configuration, and assert that no request is sent.
+
 Run `test:billing-organisation` through Turbo on `@nessie/api` with `DATABASE_URL` exported, plus the affected API/team-admin billing gates. Run local headless `@nessie/admin test:e2e:billing-organisation`, `test:e2e:billing-cycles` and `test:e2e:billing-invoices` under the production CSP at desktop/phone widths. Synthetic boundaries prove rendering, authority/error handling and original-action forwarding, not a Stripe payment. Details and integration limits: [organisation billing](../standards/organisation-billing.md).
 
 Cycle detail checks include schema-valid fractional credits, negative fractional
