@@ -889,14 +889,9 @@ before changing these contracts.
 
 ## Settings — one cascade, and a lock a person can see
 
-A setting that exists at more than one level resolves through `ScopedSetting`
-(`@nessie/runtime` `scoped-settings.ts`): organisation → team → person, most
-specific wins, stopping at the first level marked `locked`. A lock may carry no
-value, pinning whatever resolved above it, and the level that locked it comes
-back with the answer so the surface greys the control and names it rather than
-accepting an edit the server would refuse.
-Read [`docs/standards/scoped-settings.md`](docs/standards/scoped-settings.md)
-before writing code here.
+Use the single `ScopedSetting` organisation → team → person cascade, including
+value-free locks and visible lock ownership; read [scoped settings](docs/standards/scoped-settings.md)
+before changing this boundary.
 
 ## Message reply threads (#233)
 
