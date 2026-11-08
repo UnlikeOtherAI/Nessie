@@ -121,3 +121,35 @@ Native admission must check the protected enrolled issuer origin, and runtime
 selection must carry the backend offer's signed HMAC request digest. Neither
 can be substituted with a local hash or raw DTO. The parent integrates these
 prerequisites before final runtime composition; no sibling branch was adopted.
+
+## Held runtime announcement dependency
+
+Public `f845c7f928e26a1865448874a6319c44794e80d4` adds the real local
+incarnation producer: `withOwnedSessionState` supplies `SessionStateOwner`
+with `runtimeGeneration` and `assertCurrent`. Each actual exclusive writer and
+database-file acquisition mints one UUID; a successor gets another. Observed
+lock/database loss is sticky, and the closed owner refuses currentness checks.
+The UUID changes no original source/capture/provider identity and grants no
+execution or native authority. Publish only after the full graph acquires.
+
+The remaining exact `describe()` prerequisite is the producer binding that
+same held graph to its recognized physical source, original environment,
+current source-owner lease and journal-published capture generation. Current
+interfaces supplying those facts are `source.withReadonlySource` and its exact
+recheck, the canonical source-owner read scope, and
+`T3CaptureJournal.requirePublished(physicalRootKey, captureGeneration)`.
+Executing readiness also checks `SessionEngineLifecycle.phase` and
+`SessionStateOwner.assertCurrent`. They are not instantiated together on this
+worker's base. No guessed `ready` announcement or source tuple was added.
+
+T07 receives at most 64 actual held announcements through its sole signed lane;
+its 60-second readiness lease is not effect authority. `open` receives the
+backend offer's request digest as its third argument. T03C's now-committed
+`requestT3EffectAuthority` consumes that already-selected runtime identity; it
+cannot create the missing graph/source binding. These dependency details were
+sent directly to T07 and the coordinator.
+
+Three builtin syntax checks and diff checks passed for the incarnation change.
+The authored real writer fixture remains unrun. It requires an approved private
+`T3_RUNTIME_FIXTURE_ROOT` outside checkout and durable user state, actual SQLite
+and existing native permission support. No heavy/native lane was granted.
