@@ -4,6 +4,7 @@ import { financeAccount, financeAccounts, financeMovement, financeMovements, led
   ledgerFailure, ledgerMinor,
   updateLedger, commitLedgerMovement, clearLedgerFields, ledgerMappingDefaults, type LedgerImport } from './ledger-model'
 import { ledgerAccountFromOption, ledgerAccountOption } from './ledger-transactions'
+import { receiptsForMovement } from './receipt-model'
 
 export { ledgerMappingDefaults } from './ledger-model'
 export const ledgerImportFields = (screen: string, session: FinanceSession): Record<string, string> => {
@@ -151,6 +152,7 @@ export const reduceLedgerImports = (command: FinanceCommand, result: FinanceTran
       for (const id of batch.movementIds) {
         const movement = financeMovement(session, id), original = batch.rows.find(row => row.id === id)
         if (movement && !movement.locked && !movement.evidenceId && movement.revision === 1
+          && !receiptsForMovement(session, id).length
           && original && !Object.values(ledger.statements).some(statement => statement.status === 'complete'
             && statement.snapshot.some(item => item.id === id))) {
           session = commitLedgerMovement(session, { ...movement, deleted: true })

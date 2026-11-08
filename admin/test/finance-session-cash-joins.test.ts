@@ -387,3 +387,20 @@ test('refund allocation recovery targets the credit note and never the ambient i
   assert.equal(session.records.business.error, undefined)
   assert.equal(session.records.business.allocations['office-refund-link']?.linked, true)
 })
+
+test('import Undo preserves cash linked through the canonical receipt association', () => {
+  let session = imported(readyUnlinked())
+  const row = financeMovement(session, 'unrelated-import')!
+  session.records.ledger.imports['batch-other'] = { id: 'batch-other', source: 'statement.csv', accountId: 'main',
+    status: 'committed', rows: [structuredClone(row)], movementIds: [row.id], removedIds: [],
+    resultRoute: 'import_result', mapping: {}, exclusions: [] }
+  session.records.ledger.selectedImportId = 'batch-other'
+  session = act(session, 'receipt_ready_unlinked', 'button_352').session
+  session = act(session, 'receipt_match', `movement-${row.id}`).session
+  session = act(session, 'receipt_match_confirm', 'button_539').session
+  assert.equal(getReceipt(session, 'office')?.movementId, row.id)
+  session = act(session, 'import_undo', 'button_1294').session
+  assert.deepEqual(financeMovement(session, row.id), row)
+  assert.equal(getReceipt(session, 'office')?.movementId, row.id)
+  assert.deepEqual(session.records.ledger.imports['batch-other']?.removedIds, [])
+})
