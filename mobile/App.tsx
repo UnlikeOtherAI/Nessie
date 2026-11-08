@@ -426,6 +426,8 @@ const Shell = (): React.JSX.Element => {
           formFactor={nativeFormFactor}
           initialPushPathResolved={initialPushPathResolved}
           nativeAppForeground={nativeAppForeground}
+          onCacheFailure={bootRecovery.noteLoadFailure}
+          onCachePreparing={bootRecovery.noteDocumentPreparing}
           onError={(event) => {
             if (!isCancelledNativeLoad(event.nativeEvent.code)) bootRecovery.noteLoadFailure()
           }}

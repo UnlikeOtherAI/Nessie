@@ -95,6 +95,7 @@ export const openAcceptedAdmin = async () => {
   const entry = files.find(file => file.path === '/index.html')
   const html = resources.html(new TextDecoder().decode(entry.bytes))
   document.open(); document.write(html); document.close()
+  globalThis.__nessieNativeAdminDocumentReady?.()
   // The same cache owner survives document replacement and supports old and new
   // accepted client commands. Authority and credential storage are unchanged.
   void client.controller.collect().catch(() => undefined)

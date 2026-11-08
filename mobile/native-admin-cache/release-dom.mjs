@@ -10,11 +10,7 @@ export const installReleaseDOM = release => {
   const map = function (key, value) {
     if (key === 'style') return release.css(String(value))
     if (key === 'srcdoc') return release.html(String(value), false)
-    if (key === 'type' && this.tagName === 'SCRIPT' && value === 'module') return release.moduleType
-    if (key === 'rel' && this.tagName === 'LINK' && value === 'modulepreload') return release.moduleType === 'module' ? 'modulepreload' : 'modulepreload-shim'
     if (key !== 'src' && key !== 'href' && key !== 'poster') return value
-    if (this.tagName === 'SCRIPT' && this.type === 'module-shim'
-      || this.tagName === 'LINK' && this.rel === 'modulepreload-shim') return value
     return release.assetURL(String(value))
   }
   const setAttribute = Element.prototype.setAttribute
@@ -22,7 +18,7 @@ export const installReleaseDOM = release => {
     return setAttribute.call(this, key, map.call(this, key.toLowerCase(), value))
   }
   for (const [name, properties] of Object.entries({
-    HTMLImageElement:['src'], HTMLScriptElement:['src','type'], HTMLLinkElement:['href','rel'],
+    HTMLImageElement:['src'], HTMLScriptElement:['src'], HTMLLinkElement:['href'],
     HTMLSourceElement:['src'], HTMLMediaElement:['src'], HTMLVideoElement:['poster'],
     HTMLIFrameElement:['src','srcdoc'], HTMLObjectElement:['data'],
   })) {

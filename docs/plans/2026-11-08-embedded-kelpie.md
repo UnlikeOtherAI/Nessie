@@ -93,8 +93,10 @@ SDK extraction or a successful native build does not establish approval.
 
 The existing accepted-release service-worker cache requires WKAppBoundDomains.
 WebKit applies its arbitrary-site script/message restrictions across the app,
-including the embedded browser. The host therefore returns no Kelpie capability
-when that key is present. No accepted-release or cache setting has been changed.
+including the embedded browser. Older builds therefore return no embedded
+capability while that key is present. The current iOS candidate replaces the
+worker transport with the packaged HTTPS document adapter described below;
+installed-flow verification remains open.
 
 The required outcome is to retain accepted/offline releases and enable arbitrary
 website browsing and automation. The user confirmed this on 8 November; no
@@ -217,5 +219,15 @@ Application strings remain unchanged; known static URLs resolve where the DOM,
 fetch, worker and worklet request them. Emitted worker/worklet modules retain
 their self-contained build contract. The document cache adapter reuses the
 existing transaction controller and accepts its worker command protocol for
-older accepted admin releases. Production startup remains unconnected until
-cache/restart and native loading checks pass.
+older accepted admin releases. The iOS startup candidate is now connected to the packaged bootstrap and
+existing native loading recovery; native build and installed-flow verification
+remain required.
+
+At 55263cd572, Maxis passed the document-resource journey, including native
+module-cycle semantics, unchanged dynamic-import keys, WASM and an audio
+worklet. The six persistent document-cache journeys passed first adoption with
+HttpOnly cookie requests, offline process restart after refusal, an unvisited
+screen, the older MessageChannel protocol, failed repair, exact-release repair
+and explicit acceptance before an offline restart. The expanded iPad probe
+using that resource bundle also reported every resource and persistence field
+as expected; this does not establish production authentication.
