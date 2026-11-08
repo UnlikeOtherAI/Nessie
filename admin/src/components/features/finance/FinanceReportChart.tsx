@@ -30,7 +30,8 @@ export const FinanceReportChart = ({ chart }: { chart: ReportChartData }) => {
       <div className="h-72 min-w-0"><ResponsiveContainer width="100%" height="100%">
         {pie ? <PieChart><Pie data={pieRows} dataKey="value" nameKey="name" isAnimationActive={false}>
           {pieRows.map((point, index) => <Cell key={`${point.name}-${index}`} fill={colours[index % colours.length]} />)}
-        </Pie><Tooltip formatter={value => format(Number(value))} /></PieChart>
+        </Pie><Tooltip formatter={value => format(Number(value))} />
+          <Legend wrapperStyle={{ fontSize: 12, lineHeight: '18px' }} /></PieChart>
           : chart.kind === 'Line' ? <LineChart data={rows}>{shared}{series.map((name, index) => <Line
             key={name} dataKey={`s${index}`} name={name} stroke={colours[index % colours.length]}
             isAnimationActive={false} />)}</LineChart>
