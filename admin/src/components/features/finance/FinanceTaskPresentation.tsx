@@ -38,8 +38,8 @@ export const FinanceTaskPresentation = ({ address, render }: {
   const open: FinanceScreenPresentation['open'] = (path, options, triggerId, dismiss = false) => {
     const origin = task ? background : { ...address, triggerId, epoch: session.epoch, generation }
     const destination = new URL(path, 'https://nessie.invalid').pathname.split('/')[2] ?? ''
-    const state = financeTaskRouteState(destination, origin)
-    const exit = Boolean(task && !state && dismiss)
+    const exit = Boolean(task && dismiss)
+    const state = exit ? undefined : financeTaskRouteState(destination, origin)
     void navigate(exit ? originPath(origin) : path, {
       ...options, replace: Boolean(task) || options?.replace,
       state: state ?? (task ? { financeTaskFocus: origin } : options?.state),
