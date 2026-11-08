@@ -54,8 +54,8 @@ test('registered routes expose offline discovery and fail closed without current
       status: 'idle', reportedAt: new Date(), requestedUntil: new Date(0) } })
     const native = await app.inject(`/api/executors/${world.executorId}/coding-sessions/${nativeId}/detail?sourceHint=claude`)
     assert.equal(native.statusCode, 200)
-    assert.deepEqual(native.json(), { state: 'native', identity: { executorId: world.executorId,
-      sessionId: nativeId, source: 'claude' } })
+    assert.deepEqual(native.json(), { data: { state: 'native', identity: { executorId: world.executorId,
+      sessionId: nativeId, source: 'claude' } } })
     const mount = `/t3/environments/${world.routeKey}`
     const session = await app.inject(`${mount}/api/auth/session`)
     assert.equal(session.statusCode, 200)
