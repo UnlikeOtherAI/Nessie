@@ -202,6 +202,23 @@ uses caller-supplied scope arrays as authority. An internal grant's null expiry
 means no intrinsic policy expiry; source/UOA admission still bounds the operation
 and every dispatch/pull reconsumes the policy.
 
+The browser finite-read route uses separate trusted exports
+`prepareT3UiOperationAdmission(services,{actor,request},signal)` and
+`admitT3UiOperationTarget(services,actor,input,signal)`. Both reject non-user,
+agent credential/agent ID, machine, task/tool and other-human delegation fields.
+They permit only the five implemented finite reads and freshly prepare canonical
+human authority. The actual user/source grants are the authority for these reads;
+no agent ID, credential or tool-policy grant is invented. Generic MCP admission
+continues to refuse a human without its actual internal/external agent grant.
+Only the server's UI route selects this producer, never a body `entrypoint`.
+The broker's internal `{kind:'ui',actor}` discriminant is not a wire credential.
+Protected references retain `initiation.entrypoint:'gateway'` for this branch;
+MCP retains `mcp`. Refresh, unlocked status, batch prelocks and source/result
+consumption all preserve that branch. UI reads carry no command provenance and
+cannot launch native execution, mutations or streams.
+Protected scope/operation comparisons use exact fields, not JSON object key
+order, so PostgreSQL JSONB round-trips preserve the captured authority.
+
 `admitT3ActorOperationTarget(services,actor,input,signal)` takes exact
 executor/environment, **all** `targets`, purpose and `operation:{method,command?}`.
 It returns a sealed routing admission with epoch and deadline, without asserting
@@ -214,7 +231,7 @@ Empty/global inputs require an actual whole-source grant.
 
 `captureT3OperationReference(admission)` validates the process-local seal and
 fingerprint before returning protected relay metadata. Actor references retain
-stable actor/agent/credential IDs, MCP initiation, exact method/command, selected
+stable actor/agent/credential IDs, original UI/MCP initiation, exact method/command, selected
 team, all source fences and the original deadline. They contain no profile or
 membership copy. Refresh cannot extend that reference deadline or replace its
 source scope. The broker stores `{version:1,credential:reference,initiation}` and

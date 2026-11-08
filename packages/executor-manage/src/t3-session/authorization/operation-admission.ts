@@ -15,8 +15,9 @@ import { T3EnvironmentError } from './errors.js'
 import { captureT3InitiationReference, consumeT3OperationInitiation, restoreT3OperationInitiation,
   type T3OperationInitiation, type T3InitiationReference,
   type T3ThreadManagementProvenance } from './operation-initiation.js'
-import { admitT3ActorOperationTarget, actorOperationSource, prepareT3ActorReference, consumeT3ActorReference,
-  t3ActorTargetScopes,
+import { admitT3ActorOperationTarget, admitT3UiOperationTarget, actorOperationSource,
+  prepareT3ActorReference, consumeT3ActorReference,
+  t3ActorTargetScopes, matchesT3SourceScope,
   type T3ActorOperationReference, type T3ActorInitiationReference } from './actor-operation-authority.js'
 import type { T3OperationSourceAccess } from './operation-source.js'
 import { requireT3OperationLocks } from './operation-locks.js'
@@ -24,7 +25,7 @@ import type { T3ActorToolOperation } from './actor-tool-grant.js'
 import { captureActorAuthorityReference } from '@nessie/schemas'
 import { lockT3HumanAuthorityRows } from './authority-locks.js'
 export { projectT3OperationResult, type T3OperationReply } from './operation-results.js'
-export { admitT3ActorOperationTarget, type T3ActorRoutingAdmission,
+export { admitT3ActorOperationTarget, admitT3UiOperationTarget, type T3ActorRoutingAdmission,
   type T3ActorOperationReference, type T3ActorInitiationReference } from './actor-operation-authority.js'
 export { supportsT3ActorFiniteOperation } from './read-result-policy.js'
 export { lockT3OperationAdmissions } from './operation-locks.js'
@@ -121,11 +122,26 @@ export const prepareT3OperationAdmission = async (
 /** Actual authorized tool actor; no browser principal/token or copied authority store. */
 export const prepareT3ActorOperationAdmission = async (
   services: T3OperationServices, input: { actor: AuthorizedActionContext; request: T3OperationRequest }, signal: AbortSignal,
+): Promise<T3OperationAdmission> => prepareActorOperation(services, input, signal, 'mcp')
+
+/** Actual user UI middleware calls this server-only entrypoint. The body cannot
+ * select an actor or origin, and MCP cannot acquire this branch by omitting its agent.
+ */
+export const prepareT3UiOperationAdmission = async (
+  services: T3OperationServices, input: { actor: AuthorizedActionContext; request: T3OperationRequest }, signal: AbortSignal,
+): Promise<T3OperationAdmission> => prepareActorOperation(services, input, signal, 'gateway')
+
+const prepareActorOperation = async (
+  services: T3OperationServices, input: { actor: AuthorizedActionContext; request: T3OperationRequest }, signal: AbortSignal,
+  entrypoint: 'mcp' | 'gateway',
 ): Promise<T3OperationAdmission> => {
   const request = snapshotRequest(input.request)
-  const routing = await admitT3ActorOperationTarget(services, input.actor, { executorId: request.executorId,
+  const target = { executorId: request.executorId,
     environmentId: request.environmentId, targets: targetsOf(request), purpose: t3OperationPurpose(request),
-    operation: actorOperation(request) }, signal)
+    operation: actorOperation(request) }
+  const routing = entrypoint === 'gateway'
+    ? await admitT3UiOperationTarget(services, input.actor, target, signal)
+    : await admitT3ActorOperationTarget(services, input.actor, target, signal)
   const origin = actorOperationSource(routing)
   return sealActorOperation(services, request, origin.reference,
     { actor: origin.actor, human: origin.source.actor }, signal)
@@ -146,7 +162,8 @@ const sealActorOperation = async (services: T3OperationServices, request: T3Oper
   signal: AbortSignal,
 ): Promise<T3OperationAdmission> => {
   const purpose = t3OperationPurpose(request)
-  if (JSON.stringify(actorOperation(request)) !== JSON.stringify(reference.operation)
+  const operation = actorOperation(request)
+  if (operation.method !== reference.operation.method || operation.command !== reference.operation.command
     || purpose !== reference.purpose || request.executorId !== reference.target.executorId
     || request.environmentId !== reference.target.environmentId
     || reference.target.sources.some(source => source.connectionEpoch !== request.connectionEpoch)
@@ -157,7 +174,8 @@ const sealActorOperation = async (services: T3OperationServices, request: T3Oper
   const targets = targetsOf(request)
   const expectedScopes = t3ActorTargetScopes({ executorId: request.executorId,
     environmentId: request.environmentId, targets, purpose })
-  if (JSON.stringify(expectedScopes) !== JSON.stringify(reference.target.sources.map(source => source.scope))) {
+  if (expectedScopes.length !== reference.target.sources.length
+    || expectedScopes.some((scope, index) => !matchesT3SourceScope(scope, reference.target.sources[index]!.scope))) {
     throw new T3EnvironmentError('T3_ENVIRONMENT_SCOPE_DENIED')
   }
   const source = await services.prisma.$transaction(async tx => {
@@ -171,7 +189,8 @@ const sealActorOperation = async (services: T3OperationServices, request: T3Oper
       ...source.admissions.map(row => Date.parse(row.expiresAt)))).toISOString(),
     requestDigest: digest(request), request, targets, purpose, initiation: structuredClone(reference.initiation),
     provenance: purpose === 'command' ? Object.freeze({ createdBy: reference.initiation.actorType,
-      creationSource: 'mcp' as const }) : null, [admissionSeal]: true as const })
+      creationSource: reference.initiation.entrypoint === 'gateway' ? 'web' as const : 'mcp' as const }) : null,
+    [admissionSeal]: true as const })
   admissions.set(admission, { authority: { kind: 'actor', prepared }, fingerprint: fingerprint(admission) })
   return admission
 }
