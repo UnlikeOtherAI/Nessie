@@ -458,5 +458,13 @@
     "date": "Date",
     "recorded": "{{date}} · {{from}} −{{sent}} · {{to}} +{{received}}",
     "reviewCard": "Vérifier le règlement de la carte"
+  },
+  "accountPresentation": {
+    "currencyFixed": "Devise : {{currency}}. Les transactions existantes conservent cette devise.",
+    "parentAccount": "Compte parent",
+    "recordedBalance": "Solde enregistré",
+    "childBalances": "Soldes des sous-comptes",
+    "currency": "Devise",
+    "parentBalances": "Compte parent · soldes par devise."
   }
 }

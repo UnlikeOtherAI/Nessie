@@ -458,5 +458,13 @@
     "date": "Data",
     "recorded": "{{date}} · {{from}} −{{sent}} · {{to}} +{{received}}",
     "reviewCard": "Verifica il pagamento della carta"
+  },
+  "accountPresentation": {
+    "currencyFixed": "Valuta: {{currency}}. Le transazioni esistenti mantengono questa valuta.",
+    "parentAccount": "Conto principale",
+    "recordedBalance": "Saldo registrato",
+    "childBalances": "Saldi dei sottoconti",
+    "currency": "Valuta",
+    "parentBalances": "Conto principale · saldi per valuta."
   }
 }

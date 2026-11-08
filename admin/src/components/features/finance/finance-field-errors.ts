@@ -27,6 +27,11 @@ export const sharedFinanceFieldErrors = (screen: string,
     transaction_edit: { amount: ['input_638'], date: ['input_639'], account: ['select_642'] },
     transfer_new: { date: ['input_684'], account: ['select_677', 'select_678'] },
     card_payment: { amount: ['input_2913'], date: ['input_2914'] },
+    account_new: { required: ['input_727'], amount: ['input_731'], date: ['input_732'] },
+    child_account_new: { required: ['input_3360'], amount: ['input_3363'] },
+    account_edit: { required: ['input_800'] },
+    account_card_edit: { required: ['input_2908'], amount: ['input_2909'] },
+    balance_adjust: { required: ['input_824'], amount: ['input_823'] },
     office_split: { split: ['input_654', 'input_657'] }, transaction_split: { split: ['input_654', 'input_657'] },
   }
   for (const id of fields[screen]?.[ledger.key] ?? []) errors[id] = `ledgerValidation.${ledger.key}`
