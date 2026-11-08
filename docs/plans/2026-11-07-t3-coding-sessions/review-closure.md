@@ -1,0 +1,110 @@
+# Integrated source and blocking review findings
+
+Status: 8 November 2026. These are feature-branch source checkpoints. They do not
+provide an available coding-session runtime or establish end-to-end parity.
+No final pull request is ready. [P01–P38](parity.md) and the
+[second-wave owner actions](gap-audit.md) remain the delivery contract.
+
+## Integration boundary
+
+The private integration before this record is
+`729b7b6057dbdbd6c8fa57c4e432b5a6d5d3b9cc`; its next pin checkpoint uses public
+executor `f57a43dc9564b04ccd4d2a254c474773aaee875e`.
+
+| Source checkpoint | What is integrated | Remaining evidence |
+| --- | --- | --- |
+| T01 public `0f53775b804df5558e5a3be6b8a6d6c6f830f638`, private `f59f1c7cd65a291cd2d91fbaf63ee96c2f776cbc` | Original contracts, unbound transport ledger, session mapping/receipts and focused gates | Foundation corrections below; no gateway binding, provider operation or canonical secret broker |
+| T02 public `1ef6480778c6589224fce060e36e1ea93b86c9fe` | Real read/legacy/history/stream factories, required higher host ports, corrected default-module exclusion and full/read tag adaptation | Corrected-privacy co-build, packaged Node 22, actual resource/provider owners and lifecycle |
+| C05 public `db4bd5972777bcfae2df4f00f0292581bc17fb97` | Request patch sources and their fixtures, staged for correction | Three reproduced privacy/bounds defects below; this tuple is not approved for sensitive admission |
+| V02 private `6229d6913a84b9d09b55eff77558647ea44b2865` | Stale-binding denial, original opaque card-source consumption and owner/scope consistency | New authority regressions unrun; full API typecheck stopped in a prerequisite |
+| C06 private `9d19954991ce31d4fcf5e4090bd26ac721f83b55` | Canonical batch filtering of both legacy metadata readers | Package/API/DB verification and user-facing access/revocation flows |
+| D03 private `5f8ff3e0239351a69ecd38d5c87bf4e09049257b` | All twenty second-wave audits reconciled into owner actions | Its checkpoint table describes its earlier cutoff; this record supersedes integration status |
+
+T02 reports real esbuild qualification with the exact committed T01 input plugin
+in both orders: first-party and pinned-source Schema namespaces and aliased
+codecs share one Effect graph. The producer now preserves plugin metadata and
+requires the selected absolute dependency root. This closes the reproduced
+alternating-marker recursion at the producer seam. The final corrected contract
+and privacy tuple must repeat that check. The earlier `6dbf5e39` engine and
+169-operation privacy composition are historical artifacts.
+
+T02 also reports an actual default-module import smoke, ordinary strict Bundler
+and NodeNext consumers, and the file-backed eighty-migration SQLite history,
+replay, snapshot and reopen proof. No provider or effect consumer ran. Node 24
+results do not qualify the packaged Node 22 runtime or native credential custody.
+
+## Foundation correction tranche
+
+The independent review of the original T01 checkpoint found these open issues:
+
+1. Map the schema subpaths to the real built declarations in the API compiler
+   boundary: `dist/t3-session/index.d.ts` and `dist/t3-session/receipts.d.ts`.
+   Exercise the existing declaration-boundary gate.
+2. Extract `workspaceRoot` as a separately admitted path for original project
+   create/update operations. An admitted project alone cannot admit another root.
+3. Preserve several original app-thread associations with one proven native
+   continuation home. Add a new migration; never rewrite the committed foundation
+   migration or merge app histories to satisfy a uniqueness constraint. Resolve
+   admitted source roots, same-computer divergent clones, capture generations and
+   ambiguous continuation ownership before T04/T07 consume the mapping.
+4. Classify scheduled-webhook rotation, delivery inspection and trigger endpoints
+   as required operations with pending owners. Their sensitive implementations
+   remain withheld until scoped token, receipt and canonical-use ports exist.
+5. Retry an interrupted pinned-source fetch when the repository exists but the
+   exact object is absent. Keep source verification and recover without deleting
+   the cache or the failed work item.
+
+Preserve the producer's shared `nessieSharedEffect` and
+`nessieSharedEffectRoot` metadata when updating the contract alias plugin. Both
+plugins must select the same dependency directory. Runtime handlers remain
+unbound throughout this correction.
+
+## Privacy correction tranche
+
+The independent review executed the committed privacy code with synthetic
+canaries and reproduced these defects:
+
+1. A Codex `item/tool/call` for the registered `request_secret` tool redacts its
+   arguments but misses the enclosing request ID. Its later
+   `{id, result: {contentItems}}` response remains uncorrelated. Bind both the
+   protocol request ID and native call ID; cover responses, errors and replay.
+2. Allowlisted MCP metadata is copied without scalar validation. A nested object
+   under a nominal `status` field can retain a canary. Validate metadata shapes
+   and project only explicitly supported structures.
+3. Primitive members escape the traversal budget and loops continue after
+   exhaustion. Charge all visited members, stop traversal immediately, and bound
+   correlation state by bytes as well as count.
+
+The replacement must run actual pinned logger, factory, publication and codec
+fixtures, regenerate the exact patch manifest, and qualify one final
+contracts/engine/privacy artifact. Source redaction still does not establish SDK
+transcript privacy, historical erasure, canonical persistence or P17 completion.
+Native masked fields remain refused until the real canonical port is bound.
+
+## Authority verification and critical path
+
+V02 completed a frozen script-disabled dependency install, Prisma generation,
+separate API/worker migrations and the subject-migration gate with one passing
+case and no skips. Scoped lint, discovery and migration-integrity checks passed.
+Its new three-file authority regressions have not run. The supported Turbo API
+typecheck stopped before reaching API because `@nessie/memory` could not resolve
+the lock-pinned `@remember-ninja/learning` declarations.
+
+Synthetic pnpm Git preparation canaries ran unrelated root/native hooks despite
+the proposed selective settings. Those settings were rejected and were not used
+on the real private packages. Restore legitimate pinned package outputs through
+a supported, provenance-bound preparation path or valid Turbo artifacts; do not
+copy another worktree's outputs, fake declarations, enable unrelated lifecycle
+scripts, or claim a prerequisite failure as an API pass.
+
+After dependency preparation, run the registered three-file vault authority
+gate and the C06 executor-session authority/API checks against separately
+migrated disposable targets. Preserve the V01 PostgreSQL service while consumers
+need it. Installed/live UOA, vault, browser and provider proof remains separate.
+
+The next usable milestone is one disposable original-client coding journey
+through Nessie admission, executor transport and an admitted provider. It needs
+the corrected foundation, canonical authorized idempotent save/use/delivery,
+runtime ownership/custody and recovery, directory/gateway binding and a reachable
+shared session surface. A contract export, refused operation or synthetic engine
+proof cannot substitute for that journey. Broader parity remains P01–P38.
