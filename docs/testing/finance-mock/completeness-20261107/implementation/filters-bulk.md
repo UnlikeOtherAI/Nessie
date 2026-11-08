@@ -5,8 +5,8 @@ Filter drafts, applied queries, selected identities and reviewed bulk decisions
 have explicit browser-local state. This report concerns C10-001/002/003/006 and
 the C02-003/004 joins; it does not close another domain or the delivery ledger.
 
-The transfer projection passed its clean 80-state replay. Canonical receipt
-Source provenance is unit-verified and awaits the clean 82-state replay.
+The final clean replay passed 82 browser states, including canonical receipt
+source provenance, matching transfer legs and separately searchable fees.
 
 ## Source and ownership
 
@@ -15,16 +15,17 @@ Source provenance is unit-verified and awaits the clean 82-state replay.
 - Branch: `t3/finance-filters-bulk`.
 - Confirmed clean starting HEAD and coordinator base:
   `f1aaa86f7885b083d7985d2f318b73110f2dbf4f`.
-- Last complete browser-checkpoint revision:
-  `6ef7b2d61b2b93fc71c6087409e288b20dc73328`.
-- Exact checkpoint product tree: `faeb80462b208d6129fbec973d81c0947747b429`.
-  `verified/results.json` records empty working status/diff at this revision.
+- Final exercised source revision:
+  `63013991c7a3c4b023a23f7c0073b5a90fb091e8`.
+- Exact exercised product tree: `4bf07107e4360c2df68c554a7205164068542e53`.
+  `delivery/results.json` records empty working status/diff at this revision.
 - Source commits, each pushed immediately:
   `aa8164c22c97eea31ef99237558363f926fb57d4`,
   `84bc07e7bdd73ef3d409cb2ab70584f913a90f2e`,
   `e700974f4f2a60bf915fc954bfe9115b8844e6e8`,
   `1b914a69e0269ee0d4a7ba347ed42badaaad4b89`,
-  `6ef7b2d61b2b93fc71c6087409e288b20dc73328`.
+  `6ef7b2d61b2b93fc71c6087409e288b20dc73328`,
+  `63013991c7a3c4b023a23f7c0073b5a90fb091e8`.
   The later handoff commit changes this report only; its hash/tree are supplied
   in the final handback.
 - Maxis, Windows, Node 24.19.0, pnpm 10.22.0; own frozen dependency installation
@@ -108,9 +109,10 @@ Keep each domain's existing reducers, fields and ordering when integrating:
    canonical receipt predicates and selected-receipt selector. This removes the
    old hardcoded Eurotrain skip and default-checked positional selection.
 6. `receipt-model.ts`: retain every existing field; extend conflict field typing
-   and seed Eurotrain's actual latest tag revision. ReceiptSource origin adds upload/email
-   provenance beside the existing picked/capture values; receipt-capture.ts sets
-   capture origin when creating a scan. Source predicates read this metadata,
+   and seed Eurotrain's actual latest tag revision. `ReceiptSource.origin` adds
+   upload/email provenance beside existing picked/capture values. The only
+   `receipt-capture.ts` edit sets capture origin when creating a scan.
+   Source predicates read this metadata,
    never record IDs or filename guesses.
 7. `finance-record-presentation.ts`: compose owned collection/tag projections.
 8. `FinanceMockScreen.tsx`: collection field values and retired-team field fence.
@@ -140,8 +142,8 @@ pnpm exec turbo run test:finance-session --filter=@nessie/admin --only --concurr
 Current scoped checks: **150 unit cases passed, zero failures/skips**, no database
 coverage. Finance-source ESLint, all seven translation catalogs, navigation
 classification/tests and source parity (547 desktop/547 phone) pass. The strict
-pure transition/presentation/search TypeScript graph passed again after the final
-date/action-order edits. No full admin bundle,
+pure transition/presentation/search TypeScript graph passed at the final
+exercised source revision. No full admin bundle,
 whole-workspace typecheck or unchanged native build is claimed.
 
 The opt-in headless journey is
@@ -154,7 +156,7 @@ Heavy compiler/browser jobs acquire `Local\NessieFinanceVerification` in
 45-second intervals and release it in `finally`. Initial Maxis load was 42%
 with about 13.8 GiB free RAM; later runs checked current load/headroom again.
 
-Final local acceptance passed **80 states/images**, 40 each at **1280×900** and
+Final local acceptance passed **82 states/images**, 41 each at **1280×900** and
 **390×900**, on Maxis with **headless Chrome 156.0.8078.80**, Node v24.19.0.
 It exercised the clean product revision/tree above, with **zero page exceptions,
 console errors, fetch/XHR requests and document overflow assertions**. The strict
@@ -171,6 +173,8 @@ Observed regular-user flows at both widths:
 - Filtered-row selection → in-context bulk doorway; Search zero/multiple match
   recovery and shared paging; Next/Previous retained selected IDs. Clear search
   retained the other records, and Clear filters restored the collection.
+- Euro account / Transfer / October / EUR returned the matching incoming €115
+  leg. A separate Transfer fee search returned the actual −£2.50 fee row.
 - Bulk category review consumed Other expenses; Cancel left all movements
   unchanged. A controlled category archive between review and Apply was refused
   with an empty category choice and field error; explicitly choosing Travel
@@ -185,6 +189,7 @@ Observed regular-user flows at both widths:
   Source filenames distinguish receipt choices and the pending duplicate is absent.
 - Receipt filters returned the canonical OfficeLab row, an absent supplier gave
   zero, and Clear recovered while retaining the saved Harbour classification.
+  Email / EUR / Travel returned only Eurotrain from canonical source provenance.
   The legacy no-match Search accepted a real query, recovered two OfficeLab
   movements and cleared without an orphan selector. Fixture content retirement
   reset selection/results and restored seed cash; a cold confirmation returned
@@ -204,7 +209,7 @@ Final captures use the same theme and viewports. Their receipt records the
 exercised revision/tree and whether the working tree was dirty.
 
 For each width, pair `before/<state>-<width>.png` with
-`final/<state>-<width>.png` for these visibly changed pages/states:
+`delivery/<state>-<width>.png` for these visibly changed pages/states:
 
 - `transactions`, `transaction-filters`, `transactions-filtered`,
   `transactions-no-matches`.
@@ -228,10 +233,11 @@ fixture-label corrections. A later no-match replay found that an empty replaceme
 group inherited a movement ID and received an orphan selection checkbox; selection
 now attaches only to actual navigable record rows, with a unit regression. Failed
 attempts remain in their logs rather than being reported as passes.
-The earlier `after/` directory records the clean `e700974f4f` checkpoint; use
-`final/` for the final source-identity revision. Final receipt choices, confirmation
-dates/refusals, no-match recovery, phone controls and the contact sheets were
-visually inspected. Shared table width/Help-rail geometry and compact task layout
+The `after/`, `final/` and `verified/` directories retain earlier clean checkpoints;
+`delivery/` is the final acceptance set. Checkpoint contact sheets and the final
+source-identity, transfer-account, fee-search and receipt-source-filter frames
+were visually inspected, along with confirmation dates/refusals, no-match
+recovery and phone controls. Shared table width/Help-rail geometry and compact task layout
 remain with their presentation owners; this does not close those layout IDs.
 
 ## Limits
