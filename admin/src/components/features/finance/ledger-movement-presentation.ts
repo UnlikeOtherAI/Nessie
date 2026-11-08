@@ -183,12 +183,22 @@ const projectTransfer = (screen: MockScreen, id: string, session: FinanceSession
   }
   if (!transfer) return screen
   const from = financeAccount(session, transfer.fromId)!, to = financeAccount(session, transfer.toId)!
-  const rows = [{ c0: from.name, c1: `−${financeMoney(transfer.sent, from.currency)}` },
-    { c0: to.name, c1: `+${financeMoney(transfer.received, to.currency)}` },
-    { c0: 'Transfer fee', c1: financeMoney(transfer.fee, from.currency) }, { c0: 'Date', c1: transfer.date }]
+  const rows = [
+    { c0: 'From account', labelKey: 'transferReview.from', c1: from.name },
+    { c0: 'To account', labelKey: 'transferReview.to', c1: to.name },
+    { c0: 'Amount sent', labelKey: 'transferReview.sent', c1: financeMoney(transfer.sent, from.currency) },
+    { c0: 'Amount received', labelKey: 'transferReview.received', c1: financeMoney(transfer.received, to.currency) },
+    { c0: 'Transfer fee', labelKey: 'transferReview.fee', c1: financeMoney(transfer.fee, from.currency) },
+    { c0: 'Date', labelKey: 'transferReview.date', c1: transfer.date },
+  ]
   const heading = screen.content[0]?.children?.find(node => node.component === 'heading')?.id
   return mapFinanceScreen(screen, node => {
-    if (node.component === 'table') return { ...node, props: { ...node.props, rows } }
+    if (node.component === 'table') return { ...node,
+      presentation: { kind: 'facts', label: 'c0', value: 'c1', numericRows: [2, 3, 4] },
+      props: { ...node.props, rows, columns: [{ key: 'c0', label: 'Field' }, { key: 'c1', label: 'Value' }] } }
+    if (node.id === 'paragraph_2923') return { ...node, props: { textKey: 'transferReview.recorded',
+      textValues: { date: transfer.date, from: from.name, to: to.name,
+        sent: financeMoney(transfer.sent, from.currency), received: financeMoney(transfer.received, to.currency) } } }
     if (node.id === heading && id === 'transfer') return { ...node, props: { ...node.props, text: `${from.name} → ${to.name}` } }
     if (node.id === 'badge_693') return { ...node, props: { ...node.props, text: `Linked transfer · ${transfer.date}` } }
     if (['paragraph_695', 'paragraph_2924'].includes(node.id)) return { ...node, props: { ...node.props,

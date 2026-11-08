@@ -16,6 +16,23 @@ import type { MockNode, MockScreen } from '../src/components/features/finance/mo
 const data = new URL('../src/components/features/finance/data/', import.meta.url)
 const screens = JSON.parse(readFileSync(new URL('desktop.json', data), 'utf8')) as Record<string, MockScreen>
 const defaults = JSON.parse(readFileSync(new URL('manifest.json', data), 'utf8')).defaults
+
+test('card review and completion display the same retained amount and date', () => {
+  let session = fields(initial(), 'card_payment', { input_2913: '337.11', input_2914: '2026-11-09' })
+  session = execute(session, 'card_payment', 'button_2916').session
+  const table = nodes(projectLedgerRecord(screens.card_payment_review!, 'card_payment_review', session).content)
+    .find(node => node.id === 'table_2917')!
+  assert.equal(table.presentation?.kind, 'facts')
+  assert.equal((table.props!.columns as unknown[]).length, 2)
+  assert.match(JSON.stringify(table.props!.rows), /337\.11/)
+  assert.match(JSON.stringify(table.props!.rows), /2026-11-09/)
+  session = execute(session, 'card_payment_review', 'button_2919').session
+  const result = nodes(projectLedgerRecord(screens.card_payment_recorded!, 'card_payment_recorded', session).content)
+    .find(node => node.id === 'paragraph_2923')!
+  assert.equal(result.props!.textKey, 'transferReview.recorded')
+  assert.deepEqual(result.props!.textValues, { date: '2026-11-09', from: 'Main account', to: 'Company card',
+    sent: '£337.11', received: '£337.11' })
+})
 const initial = (): FinanceSession => ({ state: { ...defaults }, records: initialFinanceRecords(),
   fields: {}, savedFields: {}, epoch: 0, menuScreen: 'overview' })
 const nodes = (items: MockNode[]): MockNode[] => items.flatMap(node => [node, ...nodes(node.children ?? [])])

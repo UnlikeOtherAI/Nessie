@@ -1,6 +1,7 @@
 import { FinanceReportChart } from './FinanceReportChart'
 import type { ReportChartData } from './report-chart'
 import { FinanceTable } from './FinanceTable'
+import { EmptyState } from '../../shared/EmptyState'
 import { Section } from '../../shared/PageBody'
 import { TabBar } from '../../primitives/TabBar'
 import { Icon } from '../../primitives/icons'
@@ -159,8 +160,9 @@ const MockNodeView = ({ node, runtime }: { node: MockNode; runtime: MockRuntime 
       </li>)}</ol>
     case 'progress': return <label className="grid gap-2 text-sm">{mockText(props.label)}
       <progress className="w-full" max={100} value={props.indeterminate ? undefined : Number(props.value)} /></label>
-    case 'empty_state': return <div className="grid gap-3 py-8 text-center">
-      <h2 className="text-lg font-semibold">{mockText(props.title)}</h2><p>{text}</p>{children}</div>
+    case 'empty_state': return <EmptyState
+      title={props.title ? <h2>{mockText(props.title)}</h2> : undefined}
+      action={node.children?.length ? children : undefined}>{text}</EmptyState>
     case 'skeleton': return <div aria-busy="true" className="grid gap-3">{Array.from({ length: Number(props.lines ?? 3) }, (_, index) =>
       <SkeletonBlock key={index} className="h-6" />)}</div>
     case 'image': return props.reportChart ? <FinanceReportChart chart={props.reportChart as ReportChartData} /> : typeof props.src === 'string' && props.src.startsWith('data:image/')

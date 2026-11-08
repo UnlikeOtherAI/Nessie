@@ -438,5 +438,14 @@
     "newSupplier": "Nový dodavatel",
     "newTemplate": "Nová šablona",
     "newTransaction": "Nová transakce"
+  },
+  "transferReview": {
+    "from": "Z účtu",
+    "to": "Na účet",
+    "sent": "Odeslaná částka",
+    "received": "Přijatá částka",
+    "fee": "Poplatek za převod",
+    "date": "Datum",
+    "recorded": "{{date}} · {{from}} −{{sent}} · {{to}} +{{received}}"
   }
 }

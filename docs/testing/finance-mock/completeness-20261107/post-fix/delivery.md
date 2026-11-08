@@ -43,13 +43,18 @@ identity and the card-payment review/result readback. The latter currently
 combines a three-column authored table with two-key projected rows and retains
 fixed payment prose. It must read the existing reviewed/committed transfer
 identity and match its table/fact structure; no new balance store is needed.
-Matching before captures are queued through the shared verification mutex.
+These shared repairs are implemented with 256 focused unit cases passing;
+current rendered acceptance remains pending in [shared finishing](../implementation/shared-finishing.md).
 
 Sixteen isolated page-family tranches cover all 495 financial pages. They own
 remaining family composition and current rendered evidence, not a replacement
 financial authority or another report-only audit. Findings shared across those
 families stay with the shared/domain owner above. Final integrated flow checks,
 actual-base/final changed-state pairs and the single green PR remain root-owned.
+The provider usage limit stopped those delegated runs and all four new integrity
+tranches before final handoff. Preserve pushed partial branches and dirty/clean
+worktrees; their incomplete verification is unclaimed. Root is continuing the
+authorized work without switching models or restarting failed delegates.
 
 ## Verification boundaries
 

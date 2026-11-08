@@ -63,6 +63,7 @@ export const presentFinanceList = (screen: MockScreen, id: string, session: Fina
     const route = node.interaction?.find(action => action.type === 'navigation')?.targetRoute?.replace(/^m_/, '')
     const text = financeNodeText(node, session.state)
     const identity = node.id.startsWith('movement-') || node.id.startsWith('business-supplier-')
+      || node.id.startsWith('receipt-open:')
       ? node.id : `${route}:${text.split(' · ')[0]}`
     if (seen.has(identity)) return false
     seen.add(identity)
@@ -95,19 +96,20 @@ export const presentFinanceList = (screen: MockScreen, id: string, session: Fina
     if (['text', 'paragraph'].includes(node.component) && /^\d+[–-]\d+ of \d+/.test(String(node.props?.text))) return null
     return node
   })
-  if (!matches.length) result = appendFinanceContent(result, [financeParagraph('finance-search-empty', labels.empty)])
+  const clear = { ...financeButton('finance-clear-search', labels.clear, home), interaction: [
+    ...home === 'transactions' || home === 'receipts' ? []
+      : [{ type: 'set_state' as const, stateKey: `finance_search_${home}`, value: '' }],
+    { type: 'navigation' as const, targetRoute: home },
+  ] }
+  if (!matches.length) result = appendFinanceContent(result, [{ id: 'finance-search-empty', component: 'empty_state',
+    props: { text: labels.empty }, children: query ? [clear] : [] }])
   if ((home === 'transactions' || home === 'receipts')
     && ['transactions_filtered', 'transactions_no_matches', 'receipt_filtered'].includes(id)
     && session.records.collections.selected[home].length) result = appendFinanceContent(result, [{
     ...financeButton('collection-edit-selected', '', home === 'transactions' ? 'transaction_bulk' : 'receipt_bulk'),
     props: { labelKey: 'collections.editSelected', variant: 'secondary' },
   }])
-  if (query) result = appendFinanceContent(result, [financeParagraph('finance-search-count', labels.count(matches.length)), {
-    ...financeButton('finance-clear-search', labels.clear, home), interaction: [
-      ...home === 'transactions' || home === 'receipts' ? []
-        : [{ type: 'set_state' as const, stateKey: `finance_search_${home}`, value: '' }],
-      { type: 'navigation', targetRoute: home },
-    ],
-  }])
+  if (query && matches.length) result = appendFinanceContent(result,
+    [financeParagraph('finance-search-count', labels.count(matches.length)), clear])
   return { screen: result, pagination: { home, page, pageSize, pageCount, total: matches.length } }
 }

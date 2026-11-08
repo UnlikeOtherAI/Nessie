@@ -74,6 +74,7 @@ try {
     }
     // Ordinary shell menu -> New supplier, invalid Save, cancellation, retained Save/edit.
     await page.goto(`${ADMIN_URL}/e2e/finance-mock/index.html?entry=menu`, { waitUntil: 'domcontentloaded' })
+    await page.getByRole('navigation', { name: 'Finance', exact: true }).waitFor({ timeout: 120000 })
     await page.getByRole('navigation', { name: 'Finance', exact: true }).getByRole('link',
       { name: 'Suppliers', exact: true }).click()
     await wait('suppliers')

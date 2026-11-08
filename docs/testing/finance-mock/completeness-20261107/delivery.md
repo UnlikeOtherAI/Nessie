@@ -8,9 +8,10 @@ and excludes 52 review-index pages. There are 179 reported findings below.
 The completed post-fix benchmark/Czech/UK code reviews and their deduplicated
 repair owners are tracked in [post-fix delivery](post-fix/delivery.md). Their
 new residuals and jurisdiction additions are not a blanket reopening or closure
-of the historical items below. Sixteen page-family implementation tranches and
-four new financial-integrity tranches are active; final integrated acceptance
-and the single final PR remain open.
+of the historical items below. The sixteen page-family and four new integrity
+tranches hit the provider usage limit before final handoff. Pushed partial work
+is preserved for root recovery; final integrated acceptance and the single PR
+remain open.
 
 The user requested the reviews again, with the rerun focused on functional CODE
 comparison against Receipts in Order and ezBookkeeping. The next reviewers must
