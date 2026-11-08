@@ -104,7 +104,7 @@ export const projectHomeRecovery = (screen: MockScreen, id: string, session: Fin
   else {
     const visit = (nodes: MockNode[]): MockNode[] => nodes.flatMap(node => node.pane ? []
       : ['input', 'select', 'textarea'].includes(node.component) ? [node] : visit(node.children ?? []))
-    body.push(...visit(screens[target.screen]?.content ?? []))
+    body.push(...visit((screens[target.screen] ?? screens[`m_${target.screen}`])?.content ?? []))
   }
   body.push({ ...control('button_2409', 'home.retrySave', target.screen), props: { labelKey: 'home.retrySave', variant: 'primary' } },
     control('button_2410', 'receipts.keepEditing', target.screen))
