@@ -12,6 +12,7 @@ import { financePageIcon } from '../../../src/components/features/finance/financ
 const output = process.env.FINANCE_EVIDENCE_DIR
 if (!output) throw new Error('Set FINANCE_EVIDENCE_DIR outside Git')
 const base = process.env.FINANCE_CHROME_BASE === '1'
+const flowsOnly = process.env.FINANCE_CHROME_FLOWS_ONLY === '1'
 const executionRevision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
 const executionTree = execFileSync('git', ['rev-parse', 'HEAD^{tree}'], { encoding: 'utf8' }).trim()
 const startingWorkingTree = execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' })
@@ -33,6 +34,7 @@ if (process.argv.includes('--serve')) {
 await mkdir(output, { recursive: true })
 const sourceDir = resolve(REPO_ROOT, 'admin/src/components/features/finance/data')
 const desktop = JSON.parse(await readFile(resolve(sourceDir, 'desktop.json'), 'utf8'))
+const mobile = JSON.parse(await readFile(resolve(sourceDir, 'mobile.json'), 'utf8'))
 const navigation = JSON.parse(await readFile(resolve(sourceDir, 'navigation.json'), 'utf8'))
 const baseline = execFileSync('git', ['show', `${CHROME_BASE}:admin/src/components/features/finance/finance-navigation.ts`],
   { cwd: REPO_ROOT, encoding: 'utf8' })
@@ -43,7 +45,7 @@ const changedIcons = Object.entries(desktop).filter(([id, screen]) => !id.starts
   .map(([id]) => id)
 // The business foundation intentionally normalizes this legacy result address to its canonical bill.
 const normalizedAliases = { supplier_bill_paid: 'supplier_bill' }
-const captures = [...new Set([...changedIcons, 'finance_menu', 'retail_menu', 'readonly_menu', 'readonly_finance',
+const captures = flowsOnly ? [] : [...new Set([...changedIcons, 'finance_menu', 'retail_menu', 'readonly_menu', 'readonly_finance',
   'readonly_receipts', 'readonly_source', 'readonly_source_2', 'readonly_source_download', 'readonly_source_2_download',
   'readonly_agent', 'clients_customer', 'invoice_settings', 'invoice_preview', 'invoice_issued_preview',
   'retail_switch', 'rollout_review', 'account_locale', 'receipts', 'overview', 'statements',
@@ -152,9 +154,16 @@ try {
       await page.goto(`${ADMIN_URL}/e2e/finance-mock/entry.html?path=/finance/${scenario}`, { timeout: 180000 })
       await wait(scenario)
       await screen(scenario).getByRole('navigation', { name: 'Finance', exact: true }).getByRole('link').first().waitFor()
-      await page.getByRole('navigation', { name: 'Main navigation', exact: true })
-        .getByRole(width === 1280 ? 'link' : 'button', { name: 'Finance', exact: true }).click()
-      await page.locator('main[data-pathname="/finance"]').waitFor()
+      const origin = width === 1280 ? `/finance/${scenario}` : '/finance'
+      if (width === 390) {
+        const home = scenario === 'retail_menu' ? 'retail_empty' : 'readonly_finance'
+        await screen(scenario).getByRole('button', { name: /Back/ }).first().click()
+        await wait(home)
+        const doorway = mobile[`m_${home}`].context.find(node => navigation.controls[node.id] === 'financeMenu')
+        assert.ok(doorway, `${home} must retain its contextual Finance doorway`)
+        await screen(home).locator(`[data-finance-node="${doorway.id}"]`).click()
+        await page.locator('main[data-pathname="/finance"]').waitFor()
+      }
       const menu = width === 1280 ? page.locator('aside').getByRole('navigation', { name: 'Finance', exact: true })
         : page.getByRole('navigation', { name: 'Finance', exact: true })
       const names = scenario === 'readonly_menu' ? { overview: 'Current access', receipts: 'Shared receipts' }
@@ -166,7 +175,7 @@ try {
         await menu.getByRole('link', { name, exact: true }).click()
         await wait(target)
         await page.evaluate(() => window.__fixtureHistoryBack())
-        await page.locator('main[data-pathname="/finance"]').waitFor()
+        await page.locator(`main[data-pathname="${origin}"]`).waitFor()
         await menu.getByRole('link', { name, exact: true }).waitFor()
         receipts.push({ width, flow: `ordinary ${scenario} root → ${target} → shared Back` })
       }
@@ -326,7 +335,7 @@ try {
   assert.deepEqual(consoleErrors, [])
   const endingRevision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
   if (!base) assert.equal(endingRevision, executionRevision, 'Source revision changed during browser verification')
-  await writeFile(resolve(output, 'results.json'), JSON.stringify({ base, sourceRevision: base ? CHROME_BASE
+  await writeFile(resolve(output, 'results.json'), JSON.stringify({ base, flowsOnly, sourceRevision: base ? CHROME_BASE
     : executionRevision, executionRevision, endingRevision,
   tree: base ? execFileSync('git', ['rev-parse', `${CHROME_BASE}^{tree}`], { encoding: 'utf8' }).trim() : executionTree,
   workingTree: startingWorkingTree, endingWorkingTree: execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }),
