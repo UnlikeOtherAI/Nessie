@@ -312,6 +312,7 @@ export { sweepT3Broker } from './t3-session/broker/sweep.js'
 export type { T3BrokerAuthorization } from './t3-session/broker/authority.js'
 export { createT3BrokerAuthorization } from './t3-session/broker/authority.js'
 export { checkT3EffectAuthority } from './t3-session/broker/effect-authority.js'
+export { exchangeT3NativeExecution, type T3NativeExecutionDeps } from './t3-session/broker/native-execution.js'
 export { createT3BrokerBinding, createT3GatewayBinding, type T3BrokerLease } from './t3-session/broker/binding.js'
 export { createT3CodingSessionToolGateway, createT3FiniteReadGateway,
   type T3CodingSessionToolGatewayServices } from './t3-session/broker/tool-gateway.js'
