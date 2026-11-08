@@ -10,6 +10,7 @@ import { insertT3Credential, lockT3CredentialFamily, pruneT3Credentials, recordT
 import { consumeT3CredentialAuthority, type T3CredentialTarget } from './credential-authority.js'
 import { verifyT3Dpop } from './proof.js'
 import { t3EnvironmentEndpoint } from '../environments/public-url.js'
+import { lockT3HumanAuthorityRows } from './authority-locks.js'
 
 export type T3ConnectInput = { routeKey: string; expectedEnvironmentId: string;
   scope?: T3EnvironmentScope; access?: 'read' | 'execute'; proof?: string
@@ -28,6 +29,7 @@ export const connectT3Environment = async (
     publicUrl: new URL(`/api/t3/environments/${encodeURIComponent(input.routeKey)}/connect`, publicOrigin).href }) : undefined
   await pruneT3Credentials(prisma)
   return prisma.$transaction(async tx => {
+    await lockT3HumanAuthorityRows(tx, [human])
     const now = new Date()
     const admitted = await consumeT3EnvironmentScope(tx, human, publicOrigin, { ...input,
       scope, purpose: access === 'execute' ? 'command' : 'read' }, now)
@@ -69,6 +71,7 @@ export const renewT3EnvironmentCredential = async (
       target.publicOrigin).href }) : undefined
   if (snapshot.proofKeyThumbprint && !proof) throw new T3EnvironmentError('T3_ENVIRONMENT_PROOF_MISMATCH')
   return prisma.$transaction(async tx => {
+    await lockT3HumanAuthorityRows(tx, [human])
     const now = new Date()
     const family = await lockT3CredentialFamily(tx, snapshot.id, now)
     const admitted = await consumeT3CredentialAuthority(tx, human, family, target,
@@ -88,6 +91,7 @@ export const revokeT3EnvironmentCredential = async (
 ): Promise<{ revoked: boolean }> => {
   const human = await requireT3EnvironmentHuman(prisma, actor, true)
   return prisma.$transaction(async tx => {
+    await lockT3HumanAuthorityRows(tx, [human])
     await tx.$queryRaw`SELECT id FROM executor_t3_credential_families WHERE id = ${target.familyId}::uuid FOR UPDATE`
     const family = await tx.executorT3CredentialFamily.findUnique({ where: { id: target.familyId } })
     if (!family || !matchesCapturedHumanAuthority(family.humanAuthority, human)

@@ -5,6 +5,7 @@ import { insertT3Credential, lockT3CredentialFamily, recordT3Proof } from './cre
 import { consumeT3CredentialAuthority, prepareT3CredentialHuman,
   type T3CredentialServices, type T3CredentialTarget } from './credential-authority.js'
 import { decodeT3TokenExchange, encodeT3AccessToken, t3CredentialPermissions } from './original-auth.js'
+import { lockT3HumanAuthorityRows } from './authority-locks.js'
 
 export const requireT3LiveCredential = (
   credential: ExecutorT3Credential | null, kind: 'bootstrap' | 'access' | 'socket', now: Date,
@@ -40,6 +41,7 @@ export const exchangeT3EnvironmentBootstrap = async (
     publicUrl: `${family.publicBaseUrl}oauth/token`, expectedThumbprint: family.proofKeyThumbprint }) : undefined
   if (family.proofKeyThumbprint && !proof) throw new T3EnvironmentError('T3_ENVIRONMENT_PROOF_MISMATCH')
   return services.prisma.$transaction(async tx => {
+    await lockT3HumanAuthorityRows(tx, [actor])
     const now = new Date()
     let current = await lockT3CredentialFamily(tx, family.id, now)
     await consumeT3CredentialAuthority(tx, actor, current, target, current.access === 'execute' ? 'command' : 'read', now)
