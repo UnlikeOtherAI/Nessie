@@ -163,12 +163,12 @@ try {
     try {
       const copy = JSON.parse(await readFile(resolve(repo, 'admin/src/i18n/locales', locale, 'finance.json'), 'utf8'))
       await page.goto(adminUrl + fixture.path())
-      await page.getByText(copy.live.recordsUnavailable, { exact: true }).waitFor()
+      await page.getByText(copy.drafts.contextHint, { exact: true }).waitFor()
       await page.evaluate(() => { document.documentElement.style.zoom = '2' })
       const action = page.getByRole('button', { name: copy.live.openClient, exact: true })
       await action.scrollIntoViewIfNeeded(); await action.focus()
       assert.equal(await action.evaluate(element => element === document.activeElement), true)
-      assert.equal((await page.locator('body').innerText()).includes('live.recordsUnavailable'), false)
+      assert.equal((await page.locator('body').innerText()).includes('drafts.contextHint'), false)
       await page.screenshot({ path: resolve(shots, '390-zoom-' + locale + '.png'), fullPage: true })
       evidence.push({ width: 390, name: 'zoom-' + locale, url: page.url() })
     } finally { await context.close() }
