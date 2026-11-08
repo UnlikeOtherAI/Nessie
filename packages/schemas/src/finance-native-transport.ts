@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { FinanceClientRefSchema } from './finance-clients.js'
 import { FinanceNativeIdSchema, FinanceNativeEventSchema,
-  FinanceNativeEventPageSchema } from './finance-native-ledger.js'
+  FinanceNativeEventPageSchema, FinanceNativeReceiptSchema } from './finance-native-ledger.js'
 import { FinanceNativeDocumentSchema, FinanceNativeDocumentPageSchema, FinanceNativeInvoiceBalanceSchema } from './finance-native-ledger-documents.js'
 import { FinanceNativeAllocationSchema, FinanceNativeAllocationReversalSchema, FinanceNativeRefundSchema,
   FinanceNativeSettlementSchema, FinanceNativeSourceCapacitySchema,
@@ -76,6 +76,8 @@ export const FinanceNativeTransportCapacitySchema = z.object({
   compatibility: z.object({ authority: FinanceNativeAuthoritySchema, economicDebtor: FinanceClientRefSchema,
     currency: z.string().length(3), basis: z.literal('immutable_economic_anchors') }).strict(),
 }).strict()
+export const FinanceNativeTransportOperationSchema = z.object({ receipt: FinanceNativeReceiptSchema.nullable(),
+  snapshot: FinanceNativeTransportPointSchema, absence: z.literal('no_committed_receipt_in_snapshot').nullable() }).strict()
 export const FinanceNativeTransportSettlementsSchema = FinanceNativeSettlementInventorySchema
 export const FinanceNativeTransportSettlementSchema = FinanceNativeSettlementDetailSchema
 export type FinanceNativeTransportRequirement = z.infer<typeof FinanceNativeTransportRequirementSchema>

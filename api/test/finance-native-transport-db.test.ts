@@ -130,3 +130,35 @@ dbTest('current pilot refusal and approval-required policy stay distinct from na
   const pilot = await app.inject('/api/finance/native/context')
   assert.equal(pilot.statusCode, 403); assert.equal(pilot.json().error.code, 'FINANCE_NATIVE_PILOT_DENIED')
 })
+
+dbTest('operation-id read uses its own action view and preserves exact snapshot absence, never key substitution', async t => {
+  const f = await createFinanceNativeCoreFixture(); t.after(f.close)
+  const accepted = await f.configure()
+  const app = appFor(f); t.after(() => app.close())
+  const path = '/api/finance/native/operation-ids/' + accepted.receipt.id + '?ledgerId=' + f.ledgerId
+  assert.equal((await app.inject(path)).statusCode, 403)
+  await f.grant({ resourceType: 'finance_issuer', action: 'view' })
+  const current = await app.inject(path)
+  assert.equal(current.statusCode, 200)
+  assert.deepEqual(current.json().data.receipt, accepted.receipt)
+  assert.equal(current.json().data.absence, null)
+  const before = await app.inject(path + '&throughSequence=0')
+  assert.equal(before.statusCode, 200)
+  assert.equal(before.json().data.receipt, null)
+  assert.equal(before.json().data.absence, 'no_committed_receipt_in_snapshot')
+  const wrongIdentity = await app.inject('/api/finance/native/operation-ids/' + f.setup.key + '?ledgerId=' + f.ledgerId)
+  assert.equal(wrongIdentity.statusCode, 404, 'an attempt key is not an operation id')
+})
+
+dbTest('canonical bounded series inventory uses current issuer view independently of configuration authority', async t => {
+  const f = await createFinanceNativeCoreFixture(); t.after(f.close); await f.initialize()
+  const app = appFor(f); t.after(() => app.close())
+  const path = '/api/finance/native/series?ledgerId=' + f.ledgerId
+  assert.equal((await app.inject(path)).statusCode, 403)
+  await f.grant({ resourceType: 'finance_issuer', action: 'view' })
+  const read = await app.inject(path)
+  assert.equal(read.statusCode, 200)
+  assert.equal(read.json().data.length, 1)
+  assert.equal(read.json().data[0].id, f.series.seriesId)
+  assert.equal(read.json().data[0].nextNumber, '1')
+})

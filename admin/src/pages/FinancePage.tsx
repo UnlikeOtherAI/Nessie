@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { ConnectedFinanceNativeProvider } from '../components/features/finance/native-summary/ConnectedFinanceNativeProvider'
 import { FinanceDraftInventory } from '../components/features/finance/drafts/FinanceDraftInventory'
 import { FinanceDraftEditor } from '../components/features/finance/drafts/FinanceDraftEditor'
 import { useFinanceDraftCapabilities } from '../facades/finance-drafts/reads'
@@ -19,7 +20,7 @@ import { FinanceNativeIssueDoorway } from '../components/features/finance/native
 import { Icon } from '../components/primitives/icons'
 import { useOpenRoute } from '../navigation/useOpenRoute'
 
-export const FinancePage = () => {
+const FinancePageContent = () => {
   const params = useParams()
   const { pathname } = useLocation()
   const { t } = useTranslation('finance')
@@ -61,3 +62,5 @@ export const FinancePage = () => {
     </div>
   </FinanceHelpLayout>
 }
+
+export const FinancePage = () => <ConnectedFinanceNativeProvider><FinancePageContent /></ConnectedFinanceNativeProvider>

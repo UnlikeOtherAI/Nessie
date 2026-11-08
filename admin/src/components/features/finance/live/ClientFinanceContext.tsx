@@ -1,3 +1,4 @@
+import { ConnectedFinanceNativeProvider } from '../native-summary/ConnectedFinanceNativeProvider'
 import { FinanceNativeSummary } from '../native-summary/FinanceNativeSummary'
 import { FinanceNativeTeamDoorway } from '../native-summary/FinanceNativeTeamDoorway'
 import { ClientDraftDoorway } from '../drafts/ClientDraftDoorway'
@@ -15,7 +16,7 @@ export type ClientFinanceSource = { provider: string; teamId: string; authorityI
 
 /** One protected client context for Finance and business/person Clients sections. No financial facts are inferred. */
 type ContextProps = { reference: FinanceClientRef } | { crm: ClientFinanceSource }
-export const ClientFinanceContext = (props: ContextProps) => {
+const ClientFinanceContextContent = (props: ContextProps) => {
   const admission = useFinanceClientAdmission()
   const capabilities = useFinanceClientCapabilities()
   const savedReference = 'reference' in props ? props.reference : undefined
@@ -81,3 +82,7 @@ const ResolvedClientFinanceContext = ({ reference, source, fence, inClients, ref
       {t(inClients ? 'live.openFinance' : 'live.openClient')}</button>
   </section>
 }
+
+export const ClientFinanceContext = (props: ContextProps) => <ConnectedFinanceNativeProvider>
+  <ClientFinanceContextContent {...props} />
+</ConnectedFinanceNativeProvider>
