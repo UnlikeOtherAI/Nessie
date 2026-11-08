@@ -45,7 +45,11 @@ verification to actionDigest, never a browser-generated consent token.
 
 SOURCE/TINY: fixtures and journeys are authored but unrun. Builtin non-evaluating
 syntax probes do not qualify TSX, types, authority or installed execution.
-Canonical owner-list producers and HTTP routes require parent admission.
+The parent-integrated GET routes now call the canonical owner-list producers.
+Both refresh the current actor before the selected-team/private-owner checks;
+offer discovery also checks the configured public origin. Server and browser use
+the same shared enrollment and approval input schemas. Authentication and strict
+query-boundary fixtures include both list routes; execution remains unqualified.
 
 Use the serial Maxis lane with at least 12 GiB free, concurrency 1, compiler
 heaps at most 5120 MiB and test heaps at most 512 MiB. Export the dedicated

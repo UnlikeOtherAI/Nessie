@@ -40,12 +40,24 @@ test('execution issuer enrollment requires authenticated human ingress on every 
       assert.equal(response.statusCode, status, response.body)
       assert.match(response.headers['cache-control'] ?? '', /no-store/u)
     }
+    for (const resource of ['issuer-offers', 'issuer-enrollments']) {
+      const response = await app.inject({ method: 'GET',
+        url: `/api/t3/execution/${resource}?executorId=${actorId}` })
+      assert.equal(response.statusCode, status, response.body)
+      assert.match(response.headers['cache-control'] ?? '', /no-store/u)
+    }
   }
 })
 
 test('human enrollment refuses supplied identity, key and local approval assertions', async t => {
   const app = fixture(human)
   t.after(() => app.close())
+  for (const resource of ['issuer-offers', 'issuer-enrollments']) {
+    for (const query of ['', '?executorId=invalid', `?executorId=${actorId}&actor=${actorId}`]) {
+      const response = await app.inject({ method: 'GET', url: `/api/t3/execution/${resource}${query}` })
+      assert.equal(response.statusCode, 400, response.body)
+    }
+  }
   for (const field of ['actor', 'descriptor', 'publicKey', 'approved', 'localApproval', 'executorId']) {
     const response = await app.inject({ method: 'POST', url: path,
       payload: { offerId: id, requestId: actorId, [field]: 'caller-assertion' } })
