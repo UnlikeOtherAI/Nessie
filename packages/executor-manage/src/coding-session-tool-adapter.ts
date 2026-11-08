@@ -37,7 +37,8 @@ export const boundedCodingSessionToolResult = (value: unknown, commandId?: strin
  * policy's mutation admission and durable receipt. These adapters grant none
  * of those rights. The root-exported createT3CodingSessionToolGateway binds
  * supported finite reads and launchThread to the production broker; streams
- * remain unbound. A launch retry keeps its original command and transport IDs.
+ * remain unbound. Every launch first reconciles persisted attempts; only an
+ * unrecorded attempt can enter the broker's atomic first-dispatch guard.
  */
 export interface CodingSessionToolGateway {
   /** Bound finite implementations/projectors, never ledger rows or a snapshot of actor entitlement. */
@@ -74,6 +75,10 @@ export const codingSessionToolDescription = (operation: ExecutorT3ToolOperation)
     : operation.receipt === 'none'
     ? 'Read entitlement is checked on every call. '
     : 'Retain commandId on retry; unknown delivery is not permission to start a replacement operation. ')
+  + (operation.method === 'orchestration.launchThread'
+    ? 'Repeat the exact original input and commandId to reconcile a recorded attempt without dispatching again. '
+      + 'Receipt observation and an optional status read do not prove launch success. '
+    : '')
   + 'A native Codex or Claude conversation is a separate source, even when T3 uses that provider.'
 
 /** Shared discovery for internal catalog groups and external MCP registration. */

@@ -2,8 +2,10 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { decodeExecutorT3Routing, decodeExecutorT3ToolInput, executorT3ToolOperations,
   decodeExecutorT3LaneReply, requestTargets, T3_SOURCE_COMMIT, type ExecutorT3ToolRequest } from '@nessie/schemas/t3-session'
-import { snapshotT3ToolRequest, t3CodingSessionToolResult } from '../src/t3-session/broker/tool-codec.js'
+import { snapshotT3ToolRequest, t3CodingSessionToolResult,
+  t3LaunchReconciliationToolResult } from '../src/t3-session/broker/tool-codec.js'
 import { t3ToolLaunchIdentity } from '../src/t3-session/broker/tool-launch-identity.js'
+import { unknownT3Launch } from '../src/t3-session/broker/launch-receipt-evidence.js'
 import { codingSessionToolScope } from '../src/coding-session-tool-adapter.js'
 import { createT3CodingSessionToolGateway, createT3FiniteReadGateway, type T3CodingSessionToolGatewayServices }
   from '../src/t3-session/broker/tool-gateway.js'
@@ -131,10 +133,57 @@ test('launch uses original codec, execute policy and complete original target ex
   ])
   for (const invalid of [
     { ...args, commandId: undefined }, { ...args, commandId: 'different-command' },
+    { ...args, retry: false }, { ...args, disposition: 'unrecorded' },
+    { ...args, readerId: routing.executorId }, { ...args, correlationId: 'replacement-attempt' },
     { ...args, origin: 'human' }, { ...args, runtimeGeneration: 'caller-runtime' },
     { ...args, input: { ...args.input, provenance: { actorId: 'pretend-owner' } } },
     { ...args, input: { ...args.input, publicKey: 'pretend-native-key' } },
   ]) assert.throws(() => decodeExecutorT3ToolInput(launchOperation, invalid), /T3_TOOL_INPUT_REJECTED/)
+})
+
+test('recorded launch serialization preserves unknown evidence and status reads without claiming completion', () => {
+  const decoded = snapshotT3ToolRequest(launchOperation,
+    decodeExecutorT3ToolInput(launchOperation, launchArgs()), routing)
+  assert.ok(decoded.method === 'orchestration.launchThread')
+  const evidence = { state: 'provider_observed' as const, sourceSequence: '9007199254740991',
+    providerObservationRef: 'provider:observation/原文' }
+  for (const unknown of [unknownT3Launch(decoded, 'pending', evidence),
+    unknownT3Launch(decoded, 'transport_unavailable')]) {
+    const reply = t3LaunchReconciliationToolResult(unknown)
+    assert.equal(reply.isError, true)
+    const result = JSON.parse(reply.content[0]!.text)
+    assert.equal(result.outcome, 'unknown')
+    assert.equal(result.error, 'CODING_SESSION_OUTCOME_UNKNOWN')
+    assert.equal(result.commandId, decoded.commandId)
+    assert.equal(result.correlationId, decoded.correlationId)
+    assert.deepEqual(result.evidence, unknown.outcome === 'unknown' ? unknown.evidence : null)
+    assert.deepEqual(result.statusRead, { method: 'orchestration.getThreadProjection',
+      input: { threadId: 'thread:原文' } })
+    assert.equal(result.retry, 'reconcile_same_command')
+    assert.equal('reply' in result, false)
+  }
+  const noThread = unknownT3Launch({ ...decoded, input: { ...decoded.input, threadId: undefined } }, 'reply_unavailable')
+  assert.equal(JSON.parse(t3LaunchReconciliationToolResult(noThread).content[0]!.text).statusRead, null)
+  const oversized = unknownT3Launch({ ...decoded,
+    input: { ...decoded.input, threadId: '字'.repeat(50_000) } }, 'reply_unavailable')
+  const bounded = t3LaunchReconciliationToolResult(oversized)
+  assert.equal(bounded.isError, true)
+  assert.equal(JSON.parse(bounded.content[0]!.text).commandId, decoded.commandId)
+  assert.equal(bounded.content[0]!.text.includes('字'), false, 'refuse instead of truncating a status target')
+})
+
+test('terminal reconciliation reuses the original finite reply serializer and error semantics', () => {
+  // Serialization only: this original error fixture is not source/runtime admission.
+  const commandId = launchArgs().commandId
+  const reply = decodeExecutorT3LaneReply({ ...routing, kind: 'error', method: 'orchestration.launchThread',
+    error: { _tag: 'OrchestrationV2ThreadLaunchError', commandId, projectId: 'project:原文',
+      message: 'Původní odmítnutí' } })
+  assert.ok(reply.kind === 'error' && reply.method === 'orchestration.launchThread')
+  const result = t3LaunchReconciliationToolResult({ outcome: 'terminal', commandId,
+    correlationId: routing.correlationId, reply })
+  assert.deepEqual(result, t3CodingSessionToolResult(reply, commandId))
+  assert.equal(result.isError, true)
+  assert.equal(JSON.parse(result.content[0]!.text).error._tag, 'OrchestrationV2ThreadLaunchError')
 })
 
 test('launch transport identity survives retries but never authorizes changed input', () => {
