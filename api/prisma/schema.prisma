@@ -16543,10 +16543,10 @@ model FinanceDraft {
   createdAt DateTime @default(now()) @map("created_at")
   savedAt DateTime @default(now()) @map("saved_at")
   deletedAt DateTime? @map("deleted_at")
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  team Team @relation(fields: [teamId], references: [id], onDelete: Restrict)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  team Team @relation(fields: [teamId], references: [id], onDelete: Restrict, onUpdate: NoAction)
   operations FinanceDraftOperation[] @relation("FinanceDraftOperations")
-  lastReceipt FinanceDraftOperation @relation("FinanceDraftLastReceipt", fields: [lastReceiptId], references: [id], onDelete: Restrict, map: "finance_draft_last_receipt_fk")
+  lastReceipt FinanceDraftOperation @relation("FinanceDraftLastReceipt", fields: [lastReceiptId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "finance_draft_last_receipt_fk")
   events FinanceDraftEvent[]
   @@index([organizationId, teamId, id])
   @@index([organizationId, teamId, authorityBindingId, nativeObjectId, nativeRecordId, id], map: "finance_draft_client_idx")
@@ -16568,7 +16568,7 @@ model FinanceDraftOperation {
   outcome String
   revision Int
   committedAt DateTime @default(now()) @map("committed_at")
-  draft FinanceDraft @relation("FinanceDraftOperations", fields: [draftId], references: [id], onDelete: Restrict)
+  draft FinanceDraft @relation("FinanceDraftOperations", fields: [draftId], references: [id], onDelete: Restrict, onUpdate: NoAction)
   lastSavedFor FinanceDraft? @relation("FinanceDraftLastReceipt")
   event FinanceDraftEvent?
   @@unique([organizationId, teamId, actorId, key], map: "finance_draft_operation_key")
@@ -16591,8 +16591,8 @@ model FinanceDraftEvent {
   contentHash String @map("content_hash")
   effectiveAt DateTime @default(now()) @map("effective_at")
   knownAt DateTime @default(now()) @map("known_at")
-  draft FinanceDraft @relation(fields: [draftId], references: [id], onDelete: Restrict)
-  operation FinanceDraftOperation @relation(fields: [operationId], references: [id], onDelete: Restrict)
+  draft FinanceDraft @relation(fields: [draftId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  operation FinanceDraftOperation @relation(fields: [operationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
   @@unique([draftId, revision])
   @@index([organizationId, teamId, sequence])
   @@map("finance_draft_events")
