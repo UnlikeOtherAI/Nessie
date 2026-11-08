@@ -10,6 +10,12 @@ At d5133d3a33, complete root/scoped lint passed (45 tasks), including seven-lang
 
 All local verification jobs and owned services have ended. Databases, logs and images remain outside worktrees. The current 157-image index is under b76869a170/final-check-17 in the external evidence root. Required Opus visual review and authenticated deployed CRM create-return remain open; the preview profile was signed out and the owned tab was closed. No central case is checked, no Nessie PR is open, and unfinished worktrees/branches remain preserved. The [release audit](release-audit.md) accounts for every one of the 117 cases and remaining release steps.
 
+## Current external blockers
+
+The third Opus attempt, requested from 381b438d56d51a305733e7efda1739970c4e7726 against the final b76869a170 157-image index, also terminated immediately with Claude API rate limit reached. The delegated task is terminal failed, with no returned inspection/report/commit or acceptance. All three failed attempts are retained; no reviewer is currently running. The UI design skill explicitly requires an Opus screenshot review, so that gate remains open until the provider can complete it or the user changes the requirement. No immediate replacement is started.
+
+Authenticated CRM create-return/recovery still requires an existing signed-in human environment; the earlier question asking which browser or installation to use remains unanswered. The production preview profile was signed out. Local source, tests, builds, screenshots, the 117-case audit and PR comparison assets are pushed or preserved outside Git as appropriate. No further local runtime check is justified by this provider-only failure. No PR/merge/cleanup is claimed; current worktrees and branches remain preserved for completion.
+
 ## Previous verification checkpoint
 
 At 579a305837b798e483649ac82e90623069a13f9d on Maxis, the focused shared Site Agent unit gate passed 102/102 with zero skips and the admin semantic graph passed 16/16 tasks. The local headless modal Help journey completed all 9 entries at 1280/390 px: background Help remains beneath new dialogs, explicit dialog Help owns keyboard focus, Escape retains the parent form/text, nested confirmation wins, and later dialogs do not inherit earlier ownership. The draft/evidence journey completed 60 entries with zero failures, including header-driven cancel/confirm/delete/reload, current access denial after expiry, file refusals, explicit filters and seven locales. Evidence is retained in followup-11 under the exact revision outside Git.
