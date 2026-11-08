@@ -131,3 +131,14 @@ The coordinator consolidated the overview to use the central checklist rather th
 ## Round 5 experience disposition
 
 [Experience review](reviews/round-5-experience.md), original 767141cb3a68e34ec7028e0e26c8583bed431ad4, substantiated no new defect. It confirmed that W13's pipeline cases are independent of P1–P5 and that current case ownership does not claim downstream execution. Runtime verification remains unexecuted; the other four perspectives are pending.
+
+## Round 5 authority, accounting and forecasting dispositions
+
+| Review or finding | Decision | Evaluation |
+| --- | --- | --- |
+| Authority review | No new defect; confirmed selected-team source chain and authority/version distinction; namespace/correction implementation evidence still required | Existing reference/access cases remain unchecked |
+| R5-ACCOUNTING-01 | Accepted: immutable economic debtor/issuer/ledger compatibility; remapping never transfers credit; payer and beneficiary remain separate | Extended MONEY-015 |
+| R5-FORECASTING-01 | Accepted: unsupported-pipeline refusal belongs to W11 alongside the first live answer interface, not deferred W13; positive conversion remains W13 | Reassigned/refined FORECAST-007 |
+| R5-FORECASTING-02 | Accepted: initial P5 admits horizon cash amount only; no learned dates/risk without separately frozen output-specific protocol | Refined FORECAST-012/013 contract |
+
+The security perspective remains pending. These refinements preserve all 116 existing case IDs and their unchecked status. W13 still does not block P1–P5, but missing pipeline semantics are tested immediately where live forecast answers are exposed.
