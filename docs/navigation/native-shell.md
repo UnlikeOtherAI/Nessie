@@ -785,7 +785,7 @@ the app's own Back stack. Identity replacement, sign-out and trusted-document
 retirement terminate the browser rather than hiding it. Windows Close hides its retained native window and pauses agent work; terminal
 retirement remains a separate host operation.
 
-The additive `localBrowser: true` capability admits `openLocal` with the cached
+The nonce-matched `__nessieNativeKelpieLocalBrowser` descriptor admits `openLocal` with the cached
 UOA subject reference and a document-local session fence. `authorize` carries a
 separately verified short-lived UOA grant; `deauthorize` removes remote authority
 while retaining local tabs. Native adapters advertise the capability only after

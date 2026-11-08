@@ -14,7 +14,9 @@ try {
     const context = await browser.newContext({ viewport: { width, height: 900 } })
     await context.addInitScript(() => {
       window.__nessieNativeKelpie = { protocolVersion: 1, nonce: 'dddddddd-0000-4000-8000-000000000099' }
-      if (new URLSearchParams(location.search).has('local-browser')) window.__nessieNativeKelpie.localBrowser = true
+      if (new URLSearchParams(location.search).has('local-browser')) {
+        window.__nessieNativeKelpieLocalBrowser = { ...window.__nessieNativeKelpie }
+      }
       window.__kelpieMessages = []
       window.ReactNativeWebView = { postMessage: text => {
         const message = JSON.parse(text)

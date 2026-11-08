@@ -32,7 +32,7 @@ class NessieKelpieModule : Module() {
                     retire()
                     if (!supported()) null else {
                         nonce = UUID.randomUUID().toString()
-                        mapOf("protocolVersion" to 1, "nonce" to nonce)
+                        mapOf("protocolVersion" to 1, "nonce" to nonce, "localBrowser" to true)
                     }
                 }
             }

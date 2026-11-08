@@ -13,7 +13,7 @@ public final class NessieKelpieModule: Module {
                     self?.sendEvent("onHostRequest", ["message": message])
                 }
                 self.binding = nonce
-                promise.resolve(nonce.map { ["protocolVersion": 1, "nonce": $0] })
+                promise.resolve(nonce.map { ["protocolVersion": 1, "nonce": $0, "localBrowser": true] })
             }
         }.runOnQueue(.main)
         AsyncFunction("receive") { (text: String, promise: Promise) in

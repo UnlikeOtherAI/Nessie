@@ -23,7 +23,7 @@ export const NativeKelpieLocalProfileSchema = z.object({
 export type NativeKelpieLocalProfile = z.infer<typeof NativeKelpieLocalProfileSchema>
 
 export const NativeKelpieCapabilitySchema = z.object({
-  protocolVersion: z.literal(1), nonce: z.string().uuid(), localBrowser: z.literal(true).optional(),
+  protocolVersion: z.literal(1), nonce: z.string().uuid(),
 }).strict()
 
 const envelope = z.object({

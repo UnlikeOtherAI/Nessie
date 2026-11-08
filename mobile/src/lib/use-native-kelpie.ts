@@ -44,11 +44,16 @@ export const useNativeKelpie = (adminUrl: string, runScript: (script: string) =>
     loaded: async (url: string): Promise<void> => {
       if (!nativeKelpie || !trusted(url, origin)) return
       const attempt = generation.current
-      const capability = NativeKelpieCapabilitySchema.safeParse(await nativeKelpie.prepare())
+      const prepared = await nativeKelpie.prepare()
+      const capability = NativeKelpieCapabilitySchema.safeParse(prepared && {
+        protocolVersion: prepared.protocolVersion, nonce: prepared.nonce,
+      })
       if (generation.current !== attempt || !capability.success) return
       binding.current = capability.data.nonce
       scripts.current('(() => { if (window.top !== window || location.origin !== ' + JSON.stringify(origin)
         + ') return; window.__nessieNativeKelpie = ' + JSON.stringify(capability.data)
+        + '; window.__nessieNativeKelpieLocalBrowser = '
+        + JSON.stringify(prepared?.localBrowser === true ? capability.data : null)
         + '; window.dispatchEvent(new Event("nessie:native-shell-info")); })();')
     },
     receive: (value: unknown, sourceUrl: string): boolean => {
