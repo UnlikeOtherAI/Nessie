@@ -21,6 +21,7 @@ if (!target || !isAbsolute(target) || !outside)
 const shots = resolve(target)
 const revision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repo, encoding: 'utf8' }).trim()
 const evidence = []
+let completed = false
 await mkdir(shots, { recursive: true })
 const admin = await startAdmin()
 const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
@@ -170,6 +171,10 @@ try {
       evidence.push({ width: 390, name: 'zoom-' + locale, url: page.url() })
     } finally { await context.close() }
   }
-  await writeFile(resolve(shots, 'evidence.json'), JSON.stringify({ revision, host: process.env.COMPUTERNAME,
-    fixture: 'clients-finance-v1', evidence }, null, 2))
-} finally { await browser.close(); await admin.stop() }
+  completed = true
+} finally {
+  try {
+    await writeFile(resolve(shots, 'evidence.json'), JSON.stringify({ revision, host: process.env.COMPUTERNAME,
+      fixture: 'clients-finance-v1', completed, evidence }, null, 2))
+  } finally { await browser.close(); await admin.stop() }
+}

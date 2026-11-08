@@ -104,10 +104,13 @@ export const failureJourney = async ({ page, fixture, adminUrl, take }) => {
   await page.goto(adminUrl + '/finance/live/clients')
   await page.getByText('No records found.', { exact: true }).waitFor()
   await take('live-clients-empty'); fixture.setEmpty(false)
-  for (const state of ['denied', 'unavailable', 'not_found', 'source_changed']) {
+  for (const [state, copy] of [['denied', 'You do not have access to these customer records.'],
+    ['unavailable', 'Customer records could not be loaded. Try again.'],
+    ['not_found', 'This client is unavailable or you do not have access.'],
+    ['source_changed', 'Customer record settings changed. Check access again.']]) {
     fixture.setFailure(state); await page.goto(adminUrl + fixture.path())
     const retry = page.getByRole('button', { name: 'Retry', exact: true })
-    await page.locator('[role="alert"]').filter({ hasText: /records|client/ }).first().waitFor()
+    await page.getByText(copy, { exact: true }).waitFor()
     assert.equal(await page.locator('[data-client-finance-context]').count(), 0)
     await take('resolve-' + state)
     fixture.setFailure(null)
