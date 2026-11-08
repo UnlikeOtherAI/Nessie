@@ -95,8 +95,11 @@ try {
     const record = await nessieNativeAdminStore.read('release:' + version)
     await (await caches.open(record.cacheName)).delete('/admin-assets/unvisited.js')
   }, a.version)
+  const protocol = await browser.newCDPSession(page)
+  await protocol.send('Network.clearBrowserCache')
+  await protocol.detach()
   await restart()
-  assert.ok(await page.evaluate(() => nativeDocumentError))
+  assert.ok(await page.evaluate(() => globalThis.nativeDocumentError))
   assert.equal(await page.evaluate(() => globalThis.nativeRelease), undefined)
   check('an incomplete offline release refuses execution without selecting a newer deployment')
   offline = false
