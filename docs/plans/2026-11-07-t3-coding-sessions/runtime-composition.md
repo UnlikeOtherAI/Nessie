@@ -345,7 +345,7 @@ and immutable Claude history entry remain separate unmet prerequisites.
 
 ## Tray approval and existing daemon handoff
 
-Public checkpoint `a2f60adac138991d6494c5e2e002e772f5967747` is pushed on
+Public checkpoint `4f2b7108ad24308178b6a26ecf05d41e2d40c95d` is pushed on
 `t3/session-runtime-composition`, descending from exact authorized parent
 `5adb1c19361d6302b3e601b29dfafe378e0488db`. Private parent
 `eb66e16820f35ea3fdb5752cf5df55315a64300e` was merged and pushed in the
@@ -422,3 +422,11 @@ one source/destination acquisition and no stale readiness. Source integration
 is not installed availability. Native SDK serialization/operation correlation,
 actual executing association authority and immutable Claude history entry remain
 separate unmet prerequisites.
+
+The final public follow-up preserves offer/enrollment issuer lifetime through
+the actual server submission: `NativeReview` releases only its exact original
+ceremony when that action returns. Approval continues to use the held handoff
+lifetime. This corrects the earlier checkpoint
+`a2f60adac138991d6494c5e2e002e772f5967747` without changing the daemon ABI.
+The Rust follow-up received line-count and whitespace checks only; compilation
+and its native journey remain unrun.
