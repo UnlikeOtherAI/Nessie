@@ -16,6 +16,19 @@ try {
       window.__nessieNativeKelpie = { protocolVersion: 1, nonce: 'dddddddd-0000-4000-8000-000000000099' }
       if (new URLSearchParams(location.search).has('local-browser')) {
         window.__nessieNativeKelpieLocalBrowser = { ...window.__nessieNativeKelpie }
+        window.__nessieNativeKelpiePresentation = { ...window.__nessieNativeKelpie }
+      }
+      if (new URLSearchParams(location.search).has('assistant')) {
+        window.__fixtureSockets = []
+        window.WebSocket = class extends EventTarget {
+          static CONNECTING = 0; static OPEN = 1; static CLOSING = 2; static CLOSED = 3
+          readyState = 1
+          constructor() { super(); window.__fixtureSockets.push(this); setTimeout(() => this.dispatchEvent(new Event('open')), 0) }
+          send() { setTimeout(() => this.dispatchEvent(new MessageEvent('message', { data: JSON.stringify({
+            type: 'subscribed', scopes: [], snapshot: { agents: [] },
+          }) })), 0) }
+          close() { this.readyState = 3 }
+        }
       }
       window.__kelpieMessages = []
       window.ReactNativeWebView = { postMessage: text => {
@@ -41,7 +54,13 @@ try {
         } else if (message.action === 'session') {
           ack(true)
           window.__kelpieOpenAck?.(true)
-        } else ack(true)
+        } else {
+          if (message.action === 'openLocal') window.dispatchEvent(new CustomEvent('nessie:kelpie-host-request', { detail: {
+            protocolVersion: 1, nonce: message.nonce, requestId: message.requestId,
+            session: message.profile.session, action: 'connection', installationId: 'bbbbbbbb-0000-4000-8000-000000000088',
+          } }))
+          ack(true)
+        }
       } }
     })
     const page = await context.newPage()
@@ -171,6 +190,37 @@ try {
       return opens[0].profile.session === opens[1].profile.session}), true, 'reopening retains the profile binding')
     await page.evaluate(() => window.__kelpieFixture.team('another-team'))
     await page.waitForFunction(() => window.__kelpieMessages.at(-1)?.action === 'deauthorize')
+    await load('?local-browser=1&assistant=1')
+    await page.waitForFunction(() => window.__kelpieFixture.acknowledged)
+    assert.equal(await page.evaluate(() => window.__kelpieFixture.acknowledgements.length), 2)
+    assert.equal(await page.evaluate(() => window.__kelpieFixture.acknowledgements[0].installationId),
+      'bbbbbbbb-0000-4000-8000-000000000088')
+    assert.deepEqual((await actions()).filter(value => value !== 'retire'), ['openLocal', 'authorize'])
+    await load('?local-browser=1&assistant=1&state=grant-delayed')
+    await page.waitForFunction(() => window.__kelpieFixture.grants === 1)
+    assert.equal(await page.evaluate(() => window.__kelpieFixture.acknowledgements.length), 0)
+    await page.evaluate(() => window.__kelpieFixture.release())
+    await page.waitForFunction(() => window.__kelpieFixture.acknowledged)
+    await load('?local-browser=1&assistant=1&state=grant-error')
+    await page.waitForFunction(() => window.__kelpieFixture.acknowledged)
+    assert.equal(await page.evaluate(() => window.__kelpieFixture.acknowledgements[0].status), 'failed')
+    assert.equal((await actions()).includes('authorize'), false)
+    await load('?local-browser=1&assistant=1&hold-presentation=1')
+    await page.waitForFunction(() => window.__kelpieFixture.presentationClient)
+    const announce = (clientId, threadId) => page.evaluate(({clientId,threadId}) => {
+      for(const socket of window.__fixtureSockets) socket.dispatchEvent(new MessageEvent('message', { data: JSON.stringify({
+        type: 'event', event: 'kelpie.presentation', data: { clientId, threadId }, ts: new Date().toISOString(),
+      }) }))
+    }, {clientId,threadId})
+    await page.evaluate(() => { window.__kelpieFixture.presentationEnabled = true })
+    await announce('dddddddd-0000-4000-8000-000000000098', 'dddddddd-0000-4000-8000-000000000001')
+    assert.equal((await actions()).includes('openLocal'), false)
+    const clientId = await page.evaluate(() => window.__kelpieFixture.presentationClient)
+    await announce(clientId, 'dddddddd-0000-4000-8000-000000000001')
+    await page.waitForFunction(() => window.__kelpieFixture.acknowledged)
+    assert.equal((await actions()).filter(value => value === 'openLocal').length, 1)
+    await announce(clientId, 'dddddddd-0000-4000-8000-000000000001')
+    assert.equal((await actions()).filter(value => value === 'openLocal').length, 1)
     assert.deepEqual(errors, [])
     await context.close()
   }
