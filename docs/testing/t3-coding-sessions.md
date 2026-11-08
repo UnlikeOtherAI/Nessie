@@ -154,7 +154,9 @@ supersedes the prior tuple's read/refresh contract. The registered public
 fences, unchanged-sequence resume rejection, V2 frozen-legacy mutation refusal
 and fresh legacy-54 backdated/equal-timestamp ordering. Its execution status is
 recorded separately; prior green counts do not qualify new source. Historical
-question codecs that erased all mask markers remain an ALL-session blocker.
+question codecs that erased mask markers now have a synthetically qualified
+[explicit unknown-value representation](../reviews/2026-11-08-t04-historical-privacy.md);
+real source admission and all-machine coverage remain open.
 
 Independent [T04 qualification](../reviews/2026-11-08-t04-retained-qualification.md)
 now passes the real synthetic original-engine capture/privacy/replay/refresh
@@ -194,3 +196,24 @@ supported read path with no delivery/visited side effects and qualified privacy
 before traversing all personal transcripts. No new pairing, secret access,
 provider start/stop, message send or local DB copy was attempted. Full P03–P05,
 P08–P09, P15–P17, P19, P22–P25, P28 and P36–P38 acceptance remains open.
+
+## Historical privacy comparison candidate
+
+The [historical-question correction](../../executor/docs/historical-question-privacy.md)
+passed the registered original-engine gate (32/32) and source gate (15/15),
+zero failures/skips, on Maxis/Node 22.23.1. This does not establish live admission. Compare exact
+session identities, catalog/item/question ordering and graph edges first. Allow
+only its enumerated field-level privacy differences, distinguishing explicit
+`[REDACTED]` from `[WITHHELD:UNKNOWN_QUESTION_PRIVACY]`. Neither marker authorizes
+skipping a session or declaring full-fidelity history. Permitted question IDs, headers/text and option labels/descriptions stay exact,
+including Claude IDs equal to question text; no wording concealment is claimed.
+The typed known-public question/answer values remain exact; mixed opaque tool/message copies have the
+documented aggregate redaction. Inert attachment IDs/types/sizes/order remain,
+with byte delivery still independently unbound.
+
+The registered public importer gate adds `historical-questions.test.mjs` to its
+existing actual-engine destination/replay/cache/export/refresh cases. The [qualification receipt](../reviews/2026-11-08-t04-historical-privacy.md)
+binds executed tests and exact source/output hashes; parser checks alone are not
+qualification. Currentness,
+source fingerprints, frozen-legacy behavior and original-human/physical-source
+admission requirements remain unchanged.

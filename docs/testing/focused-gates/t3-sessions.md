@@ -69,3 +69,12 @@ interfaces. Its source-only checkpoint has not run either updated gate. Run the
 normal package/strict consumer gate as well; historical package hashes do not
 qualify the new `RequestPrivacy` export. See the [handoff](../../plans/2026-11-07-t3-coding-sessions/retained-import.md#privacy-correction-handoff).
 
+
+Historical unknown-question correction adds `historical-questions.test.mjs` to
+`test:t3-session-import`: actual original codec storage, copied message/tool and
+attachment/context values, legacy copies, identity conflicts and textual Claude
+question IDs. The same gate retains currentness and complete-order regressions.
+The source gate adds duplicate-ID and bounded-correlation cases. A later explicit PRIMARY window passed normal build/typecheck, all 15 source
+cases and all 32 original-engine cases, zero failures/skips. The initial memory
+refusal and launcher error remain preserved; see
+[the exact checkpoint and resource evidence](../../reviews/2026-11-08-t04-historical-privacy.md).
