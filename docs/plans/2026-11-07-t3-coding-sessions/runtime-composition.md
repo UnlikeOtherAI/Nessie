@@ -460,3 +460,49 @@ thirteen TS/MJS modules passed builtin syntax parsing without linking/evaluation
 (maximum 256 MiB). Fixture execution, compiler, SQL, native/provider processes,
 browser, install and the real manual journey are UNRUN. Root retains the serial
 qualification lane. The private indexed executor pin stays `7bfc7da`.
+
+The next public checkpoint, `a55fd95` (merged with authorized `e6f0353` as
+`b3de7491bd093231ee531ac6d3bdc118d7570271`), composes the actual original provider
+session manager, event ingestor, checkpoint capture and finalization over the
+same state/allocator/adapter/output layers. Original provider directory and
+native/resource owners remain required. Only telemetry decorators/completion
+analytics are removed. Two more original-layer fixtures trap project enrichment,
+Scratch probing and transcript-dependent reuse; they also cover retained ID and
+escaped-scope refusal. The fixtures are UNRUN. Ten changed source modules parsed
+without evaluation; a bounded static import inventory parsed 204 modules with
+no excluded application/telemetry inputs. These are not compiler/runtime checks.
+
+Inspection now reads `ProjectStore.getShell`; it does not call the original
+`ProjectService.getById`, which queues enrichment. Scratch normalization remains
+inside authorized launch because its original helper invokes Git. Empty-thread
+reuse without an accepted receipt refuses inspection because original validation
+may hydrate a legacy transcript. This closes hidden target effects before any
+inspection binding is exposed. The cold inspection layer still needs isolation
+from higher engine construction; the fixed protected process entry is unbound.
+
+The authorized private parent `cad27e9` was merged as
+`a8b892b411ccebbd8b7c0c35a23a8344131ddcd9`, preserving indexed `7bfc7da`.
+Git merged the public generated manifests cleanly, but bounded replay exposed a
+semantic conflict in `session-control/boundary-patches.json`, operation
+`control-share-launch-input`. Its old before-hash no longer matches the parent's
+explicit original control return types. Earlier families replayed. The coordinator
+has the exact mismatch and owns serial regeneration; no generator was run here
+after that prerequisite merge and no merged build is claimed.
+
+The original app `providerSessionId` is allocated or derived by
+`Orchestrator.providerSessionIdFor` before `ProviderTurnStartService` forwards it
+through `ProviderSessionManager.open` into the original adapter's `openSession`.
+Native16 and Auth3 were given this exact ordering for service-signed preparation.
+The native ID remains separately observed from provider stdout. Credential
+references bind admitted home directory objects, never credential contents.
+
+Pending integrated producers are the physical owner's
+`withT3ExecutionResources` / `recognizeT3ExecutionResource` and native16's real
+SYSTEM creator, protected startup descriptor and `createT3ExecutionNativeClient`.
+The fixed graph CLI takes only `t3-session-runtime`; the protected descriptor must
+supply the actual enrolled state directory/executor, while an opaque configured
+root selector is checked by the resource producer. No generic command pipe or
+second daemon is proposed. Native16 also received the exact original immutable
+Claude history companion requirements. Actual SDK serialization, full executing
+entry/inspect/open, recovery/clearance and the installed user/tool journeys remain
+unqualified and incomplete; no native launch, upgrade or installation ran here.
