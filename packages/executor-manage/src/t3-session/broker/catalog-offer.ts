@@ -19,7 +19,7 @@ export async function prepareT3CatalogOffer(tx: Prisma.TransactionClient,
   requireT3(isRetainedT3LaneOperation(request) && admission.purpose === 'read', 'T3_OPERATION_UNBOUND')
   requireT3(row.requestCiphertext, 'T3_LANE_CLOSED')
   const spool = object(decryptExecutorCommandJson(deps.encryptionKeyRing, row.requestCiphertext),
-    ['request', 'catalogLeases'])
+    ['request', 'catalogLeases', 'finiteTransfer'])
   for (const encoded of [spool.request, encodeExecutorT3LaneOperation(request),
     encodeExecutorT3LaneOperation(admission.request)]) {
     requireT3(t3RelayDigest(deps.encryptionKeyRing, encoded, row.fingerprintKeyVersion).digest === row.requestDigest,
