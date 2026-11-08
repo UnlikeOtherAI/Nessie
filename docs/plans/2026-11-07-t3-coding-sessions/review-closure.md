@@ -96,10 +96,21 @@ the declaration closure is
 `3df975850bb39c1cde6acb0bfd7484707018bae37b80d575e5cd9d27a70cd9b4`.
 Both real plugin orders also share Schema and codec identity. The fourteen source
 and twenty-seven full fixture passes precede two added assertions. Their final
-rerun, an independent rebuild and Node 22 execution remain open: memory guards
-refused those launches. Preparing and verifying Node 22.23.1, then running only
-`--version`, does not establish engine compatibility. The full protocol gate
-still needs the primary compiler lane.
+rerun and the full protocol gate still need resources; the latter requires the
+primary compiler lane.
+
+V05's independent owned build reproduces that exact runtime, type closure,
+provenance and licence bytes. Its independently verified official Node 22.23.1
+ran the same artifact through import/privacy smoke and the real SQLite history
+proof: all eighty migrations, 162 catalog threads, 360 history rows over nine
+pages, fork/family reads, replay/live handoff without duplicates, authoritative
+snapshots, pruning/reopen and repeat hydration passed. The dormant effect stayed
+unchanged; no provider or effect consumer started. Node 22 exposes boolean
+`isTransaction` but no `setAuthorizer`; the unchanged upstream adapter warned
+that its checkpoint worker was unavailable and used the main connection. No
+shim was introduced. This is synthetic portable execution evidence, not
+packaged or native eligibility. V05's ordinary consumers, second fresh build
+comparison, final request aggregate and plugin rerun remain resource-blocked.
 
 No normal workspace export currently exposes the generated engine runtime and
 portable types. T04 cannot consume a verifier's artifact path. After the producer
