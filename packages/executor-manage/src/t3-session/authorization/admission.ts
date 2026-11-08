@@ -58,12 +58,11 @@ export const consumeT3EnvironmentScope = async (
   const human = await requireT3EnvironmentHuman(prisma, actor)
   if (!input.expectedEnvironmentId || !input.routeKey
     || (input.scope.kind === 'thread' && !input.scope.threadId)) return t3EnvironmentNotFound()
-  if (input.purpose === 'bootstrap' && input.scope.kind !== 'environment') return t3EnvironmentNotFound()
   const route = await prisma.executorT3Environment.findUnique({ where: { routeKey: input.routeKey },
     select: { executorId: true } })
   if (!route) return t3EnvironmentNotFound()
   await lockExecutorMutation(prisma, route.executorId)
-  const ownerOnly = input.purpose !== 'read' || input.scope.kind === 'environment'
+  const ownerOnly = input.purpose === 'command'
   const executorWhere = ownerOnly ? await t3EnvironmentOwnerWhere(prisma, human) : {
     organizationId: human.tenant.organizationId, removedAt: null, status: { not: 'revoked' as const },
     AND: [await executorInSelectedTeamWhere(prisma, human.tenant)],

@@ -20,3 +20,6 @@ export { prepareT3OperationAdmission, consumeT3OperationAdmission, consumeT3Nati
   projectT3OperationResult, t3OperationPurpose,
   type T3OperationAdmission, type T3OperationRequest, type T3OperationReply, type T3OperationServices,
 } from '../authorization/operation-admission.js'
+export { createT3GatewayInitiation, createT3McpInitiation, captureT3InitiationReference,
+  restoreT3OperationInitiation, type T3OperationInitiation, type T3InitiationReference,
+  type T3ThreadManagementProvenance } from '../authorization/operation-initiation.js'

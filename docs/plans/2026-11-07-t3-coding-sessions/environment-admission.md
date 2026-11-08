@@ -5,8 +5,10 @@ database, server, browser or native job has run for this continuation.
 
 ## Authority and prerequisites
 
-The directory uses current canonical UOA selected-team admission and the existing
-private executor owner/admin predicate. Offline entries stay visible. Exact
+The directory uses current canonical UOA selected-team admission and actual
+whole-source recipient grants. Pairing ownership does not narrow a recipient
+who also has current computer access. Command admission retains its separate
+private owner/admin check. Offline granted entries stay visible. Exact
 original environment IDs and route keys are retained. It exposes discovery
 metadata only: no profiles, memberships, transcripts, statistics or provider
 credentials. The owning surface is the Dev/computer Sessions view; UI and tool
@@ -160,6 +162,37 @@ has been qualified in this worktree.
 
 ## Qualification
 
+### Initiating actor and first-command provenance
+
+`authorization/operation-initiation.ts` exports `createT3GatewayInitiation(principal)`
+for the authenticated original web-client entry point and
+`createT3McpInitiation(db, actualAuthorizedActor, principal)` for the tool entry
+point. The latter consumes current canonical human authority while retaining the
+original user/agent actor kind. Neither accepts a requested creation source.
+The process-local `T3OperationInitiation` is sealed in a WeakMap.
+
+`captureT3InitiationReference` produces protected broker metadata containing only
+version, entrypoint, actor kind/ID and the captured credential reference.
+`restoreT3OperationInitiation(reference, verifiedPrincipal)` checks the exact
+credential family, ID, kind and original human. It is for protected relay state,
+never a public origin assertion. Renewal invalidates the old credential reference.
+No profile or membership data is copied.
+
+`prepareT3OperationAdmission` accepts optional `initiation` (sealed or captured);
+commands require it. Its `initiation` and `provenance` properties are nullable for
+reads. Provenance is the exact original `Threads.ThreadManagementProvenance`.
+The admission fingerprint binds provenance, initiation, credential reference and
+request digest. **requestDigest remains the original request digest**; the broker
+must include captured initiation in its first-command idempotency fingerprint
+and authenticate the provenance alongside the request on its existing lane.
+Caller payload `creationSource` never supplies this provenance. Broker/gateway/MCP
+composition belongs to their owners and remains pending parent integration.
+
+The operation purpose now reuses `executorT3RpcInputPolicy`, including the shared
+`vcs.listRefs(refresh:true)` mutation rule. Nonthread target actions still await
+a signed source-graph inspection producer; T07 confirmed none exists in the lane.
+No project catalog row or provider alias substitutes for that producer.
+
 The authored test:t3-environment-authority gates include real-signature crypto
 negative cases, PostgreSQL hash-only/one-use/replay/revocation constraints,
 current UOA selected-team and exact-thread denial, offline discovery, URL
@@ -204,3 +237,15 @@ run. Besides T05 ownership modules, parent composition must supply the
 c6e094a detail schema export. Shared registration hunks are limited to the
 executor-manage package dependencies/test command, their lockfile importer,
 Prisma/backrelations/migrations and existing API auth route registration.
+
+## Committed retained-owner contract check
+
+The source imports were checked against T05 private
+d59ac0424cef270fe677079007575f30571ffffc and public
+0572735d6b0d169e29cdd1fb9e6b93fa108f36ee through Git objects. No sibling
+checkout was read or changed, and neither revision was merged here. The parent
+must integrate them before compilation. The wrapper also checks the current
+physical root, environment and capture generation after locked consumption;
+a whole-source grant for an older capture cannot admit a replacement.
+Discovery and consumer errors use the same typed denial/unavailability mapping.
+The source consent and manual journeys remain unqualified.
