@@ -981,3 +981,6 @@ shared Help/WebMCP at 1280/390. Set the owned ports, `CHROMIUM_PATH` and an exte
 `FINANCE_EVIDENCE_DIR`; `FINANCE_COMPACT_BASE=1` serves the actual immutable base
 modules through the source fixture without changing checkouts. See the
 [implementation report](finance-mock/completeness-20261107/implementation/compact-tasks.md).
+The additional local-only `node admin/e2e/finance-mock/implementation/compact-task-decisions.mjs`
+checks the short checklist/team/location/filter/issue/template/delete families
+and blocking line-removal cancellation, with paired base/final captures.
