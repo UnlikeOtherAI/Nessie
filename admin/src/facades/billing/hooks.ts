@@ -1,3 +1,4 @@
+import { ApiClientError } from '@nessie/client-core'
 import type { OrganisationCancellationPreview, OrganisationCancellationConfirmation } from './organisation-types'
 import type { RefObject } from 'react'
 import { useQuery,
@@ -166,20 +167,19 @@ export const useUoaBillingRecurringAddons = () => {
   return { ...query, data: canRead ? query.data : undefined }
 }
 
-const invalidateFunding = (
+const invalidateFunding = async (
   queryClient: ReturnType<typeof useQueryClient>,
-): void => {
-  void queryClient.invalidateQueries({ queryKey: billingKeys.credits })
-  void queryClient.invalidateQueries({ queryKey: billingKeys.recurringAddons })
-  void queryClient.invalidateQueries({ queryKey: billingKeys.statement })
-  void queryClient.invalidateQueries({ queryKey: billingKeys.overview })
-  void queryClient.invalidateQueries({ queryKey: billingKeys.capability })
+): Promise<void> => {
+  await Promise.all([billingKeys.credits, billingKeys.recurringAddons, billingKeys.statement,
+    billingKeys.overview, billingKeys.capability].map((queryKey) => queryClient.invalidateQueries({ queryKey })))
 }
 
 const useBillingActionRefusal = () => {
   const queryClient = useQueryClient()
-  return (error: unknown) => {
-    if (isBillingContextError(error)) invalidateFunding(queryClient)
+  return async (error: unknown) => {
+    if (isBillingContextError(error) || (error instanceof ApiClientError && error.status === 403)) {
+      await invalidateFunding(queryClient)
+    }
   }
 }
 

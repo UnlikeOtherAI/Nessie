@@ -8,7 +8,7 @@ import { visibleUserAlertWhere } from '../src/user-alerts.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
-runDatabaseTest('billing alerts stay inside their exact team and live recipient membership', async (t) => {
+runDatabaseTest('legacy team billing notices remain stored without being presented as organisation facts', async (t) => {
   const prisma = new PrismaClient()
   const suffix = randomUUID()
   const organization = await prisma.organization.create({ data: { name: `billing alert ${suffix}` } })
@@ -41,7 +41,7 @@ runDatabaseTest('billing alerts stay inside their exact team and live recipient 
     teamId,
     userId: user.id,
   })
-  assert.equal(await prisma.userAlert.count({ where: where(team.id) }), 1)
+  assert.equal(await prisma.userAlert.count({ where: where(team.id) }), 0)
   assert.equal(await prisma.userAlert.count({ where: where(randomUUID()) }), 0)
   await prisma.teamMember.delete({ where: { teamId_userId: { teamId: team.id, userId: user.id } } })
   assert.equal(await prisma.userAlert.count({ where: where(team.id) }), 0)
@@ -74,17 +74,26 @@ runDatabaseTest('org funding requests use fresh billing authority across teams w
       kind, eventKey: `${kind}:${suffix}`, ...(kind === 'billing_attention' ? { metadata: { kind: 'low_credits' } } : {}),
     } })
   }
+  const scopeKey = 'a'.repeat(64)
+  await prisma.userAlert.create({ data: { organizationId: organization.id, userId: user.id,
+    kind: 'billing_attention', eventKey: 'org-attention:' + suffix, billingTeamId: null,
+    metadata: { kind: 'low_credits', financial_scope: 'organisation', scope_key: scopeKey },
+  } })
   // This is the visibility-query seam: current UOA admission/capability is explicit
   // test input, not a local membership row or a claim to have exercised the issuer.
   const currentAuthority = { organizationId: organization.id, userId: user.id,
-    teamId: actorTeam.id, organizationRole: 'member', billingManager: true }
+    teamId: actorTeam.id, organizationRole: 'member', billingManager: true, billingScopeKey: scopeKey }
   const visible = (billingManager: boolean) => visibleUserAlertWhere({
     organizationId: organization.id, userId: user.id, teamId: actorTeam.id,
     currentAuthority: { ...currentAuthority, billingManager },
   })
   const alerts = await prisma.userAlert.findMany({ where: visible(true), select: { kind: true } })
-  assert.deepEqual(alerts.map(({ kind }) => kind), ['billing_funding_request'])
+  assert.deepEqual(alerts.map(({ kind }) => kind).sort(), ['billing_attention', 'billing_funding_request'])
   assert.equal(await prisma.userAlert.count({ where: visible(false) }), 0)
+  assert.equal(await prisma.userAlert.count({ where: visibleUserAlertWhere({
+    organizationId: organization.id, userId: user.id, teamId: actorTeam.id,
+    currentAuthority: { ...currentAuthority, billingScopeKey: 'b'.repeat(64) },
+  }) }), 1, 'a changed mode hides old financial attention but not a nonfinancial request')
   assert.equal(await prisma.userAlert.count({ where: visibleUserAlertWhere({
     organizationId: organization.id, userId: user.id, teamId: actorTeam.id,
     currentAuthority: { ...currentAuthority, organizationId: randomUUID() },

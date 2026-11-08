@@ -4,7 +4,7 @@ const source = JSON.parse(await readFile(new URL(
   '../../../packages/billing-statement-protocol/fixtures/billing-organisation-v1.example.json', import.meta.url), 'utf8'))
 
 /** Synthetic canonical organisation responses for the real browser boundary. */
-export const organisationOverview = ({ credits, statement, subject }) => {
+export const organisationOverview = ({ credits, statement, subject, billingContext }) => {
   const overview = structuredClone(source.overview)
   overview.subject = { ...subject }
   overview.financial_scope.organisation_id = subject.organisation_id
@@ -26,7 +26,8 @@ export const organisationOverview = ({ credits, statement, subject }) => {
   }
   const bind = (value) => {
     if (!value || typeof value !== 'object') return
-    if (value.request?.body) Object.assign(value.request.body, subject)
+    if (value.request?.body) Object.assign(value.request.body, subject,
+      billingContext ? { billing_context: billingContext } : {})
     for (const child of Object.values(value)) bind(child)
   }
   bind(overview)

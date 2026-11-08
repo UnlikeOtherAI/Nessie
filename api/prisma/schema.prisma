@@ -1387,6 +1387,7 @@ model User {
   userAlerts                            UserAlert[]
   newsletterSubscriberAlertPreferences NewsletterSubscriberAlertPreference[]
   billingAttentionReconciliations       BillingAttentionReconciliation[]
+  billingOrganizationAttentionReconciliations BillingOrganizationAttentionReconciliation[]
   disclosureGrants                      DisclosureGrant[]
   scopeDisclosureGrants                 ScopeDisclosureGrant[]
   messageDisclosureSources              MessageDisclosureSource[]
@@ -1789,6 +1790,7 @@ model Organization {
   userStatuses                          UserStatus[]
   userAlerts                            UserAlert[]
   billingAttentionReconciliations       BillingAttentionReconciliation[]
+  billingOrganizationAttentionReconciliations BillingOrganizationAttentionReconciliation[]
   feedback                              Feedback[]
   favorites                             Favorite[]
   productAccountLinks                   ProductAccountLink[]
@@ -3507,6 +3509,21 @@ model BillingAttentionReconciliation {
 
   @@id([organizationId, teamId, userId])
   @@map("billing_attention_reconciliations")
+}
+
+/// Orders organisation billing notifications across selected teams and API
+/// instances. This is a delivery fence, never a financial or membership store.
+model BillingOrganizationAttentionReconciliation {
+  organizationId String   @map("organization_id") @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  generation     BigInt   @default(0)
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade, map: "billing_org_attention_organization_fkey")
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade, map: "billing_org_attention_user_fkey")
+
+  @@id([organizationId, userId])
+  @@map("billing_organization_attention_reconciliations")
 }
 
 // A scoped notification entitlement, including UOA members who have never

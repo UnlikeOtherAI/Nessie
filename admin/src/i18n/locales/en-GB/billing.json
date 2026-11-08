@@ -77,7 +77,8 @@
     "fundingRequestNotDelivered": "The notice could not be delivered. Contact your team administrator.",
     "fundingRequestFailed": "Could not send the request. Try again.",
     "about": "about {{credits}} credits",
-    "askForCredits": "Ask for credits"
+    "askForCredits": "Ask for credits",
+    "reviewUpdatedOptions": "Review updated options"
   },
   "buy": {
     "redirecting": "Redirecting…",
@@ -415,6 +416,7 @@
     "asOf": "As of {{time}}",
     "reserved": "{{amount}} reserved for pending work",
     "managerOnly": "Only organisation admins and team admins can view billing.",
-    "unavailable": "Organisation billing could not be loaded. Try again."
+    "unavailable": "Organisation billing could not be loaded. Try again.",
+    "attentionUnavailable": "Billing notifications could not be checked. Open billing to review the current balance and payment options."
   }
 }

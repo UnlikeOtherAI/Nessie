@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createUoaOrganisationBillingClient } from '@nessie/team-admin/uoa-billing'
 import { actorContext, env, prisma, subjectBody } from './uoa-billing-statement-fixtures.js'
+import { NESSIE_UOA_BILLING_APP_KEY_ENV } from '../src/services/uoa-billing-client.js'
 
 const orgActor = () => ({ ...actorContext,
   tenant: { organizationId: actorContext.tenant.organizationId },
@@ -52,4 +53,15 @@ test('a mismatched organisation can never borrow an org-only financial actor', a
   } as never, orgActor() as never, { env,
     fetchImpl: async () => { throw new Error('a mismatched org must not reach upstream') },
   }), { code: 'UOA_BILLING_CONTEXT_MISMATCH' })
+})
+
+test('organisation finance has no legacy paid-key prerequisite', async () => {
+  const client = await createUoaOrganisationBillingClient(prisma() as never, actorContext as never, {
+    env: { ...env, [NESSIE_UOA_BILLING_APP_KEY_ENV]: undefined },
+    fetchImpl: (async (_input, init) => {
+      assert.equal(new Headers(init?.headers).get('x-uoa-app-key'), env.UOA_SMS_CUSTOMER_LIFECYCLE_APP_KEY_NESSIE)
+      return Response.json({ checked: true })
+    }) as typeof fetch,
+  })
+  assert.deepEqual(await client.post('/billing/v1/organisation/capabilities', subjectBody), { checked: true })
 })

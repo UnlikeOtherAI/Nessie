@@ -12,9 +12,10 @@ export type OrganisationBillingPrisma = BillingTeamPrisma & Pick<PrismaClient, '
 export const createUoaOrganisationBillingClient = async (
   prisma: OrganisationBillingPrisma, actor: AuthorizedActionContext, deps: UoaBillingClientDeps = {},
 ): Promise<UoaOrganisationBillingClient> => {
-  const settings = loadBillingSettings(deps.env ?? process.env)
+  const settings = loadBillingSettings(deps.env ?? process.env, 'customer_lifecycle')
   const identity = actor.actionContext.uoaIdentity
-  if (actor.actor.actorType !== 'user' || !identity || identity.tokenVersion === null) {
+  if (actor.actor.actorType !== 'user' || !identity || identity.tokenVersion === null
+    || identity.tokenVersion === undefined) {
     throw new UoaBillingError('UOA_BILLING_SSO_REQUIRED', 'Sign in with UnlikeOtherAI to view billing.', 409)
   }
   let subject: UoaOrganisationBillingSubject

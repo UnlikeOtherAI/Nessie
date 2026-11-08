@@ -46,9 +46,9 @@ adopt, copy or discard them.
 
 ## Public contract
 
-The vendored MIT package is `@unlikeotherai/billing-statement-protocol` 6.2.0,
-organisation protocol 1.2.0, at upstream immutable commit
-`e968ac99aa2469e7e0bd64763a8e8ab6dd0b4120`. Its SHA-256 manifest and
+The vendored MIT package is `@unlikeotherai/billing-statement-protocol` 6.3.0,
+organisation protocol 1.3.0, at upstream immutable commit
+`cae2fc86f58d1ba45112088ebbd2833d768b79bc`. Its SHA-256 manifest and
 `scripts/verify-billing-protocol-vendor.mjs` protect every upstream file.
 The [public guide](../../packages/billing-statement-protocol/ORGANISATION-BILLING.md)
 defines the strict schemas, types and independent section states.
@@ -60,8 +60,8 @@ financial action use the same registered Nessie customer-lifecycle app key,
 `UOA_SMS_CUSTOMER_LIFECYCLE_APP_KEY_NESSIE`, and an exact endpoint-bound 45-second
 RS256 actor assertion. Legacy team execution paths retain their existing keys.
 
-The overview sections are accrued bill, credits, funding, subscription and
-history. Each is confirmed, pending reconciliation or unavailable. An unconfirmed
+The overview sections are accrued bill, credits, funding, subscription, history
+and optional attention. Each is confirmed, pending reconciliation or unavailable. An unconfirmed
 section carries a source message/code and no data. Missing bill data is never
 rendered as zero. Confirmed credits and permitted funding remain usable when
 metering or the monthly bill is held. Nessie never derives a bill from a plan
@@ -81,6 +81,9 @@ Availability refresh checks the current canonical funding/subscription section.
 It never replaces the displayed opaque `billing_context`, or its original
 absence. Context refusal preserves the session, refreshes the display and
 requires a deliberate new click. No money action retries automatically.
+An open top-up or automatic top-up dialog keeps its original displayed offers,
+terms and binding through background refreshes. A context refusal disables its
+money buttons; Review updated options closes it before a fresh choice is opened.
 Cancellation confirmation preserves the opaque persisted intent and exact
 subject. A checkout return or newly loaded balance never proves payment;
 Nessie verifies the exact opaque purchase reference with UOA.
@@ -110,6 +113,16 @@ at read time and are visible across the organisation; their origin team is not
 an access filter. An authority outage hides those alerts while the rest of the
 bell remains usable. Missing product references produce an honest undelivered
 result and a retryable Ask control.
+
+The shell, overview and embedded funding recovery read the organisation overview,
+not the legacy team credits projection. UOA alone supplies attention facts;
+Nessie does not infer warnings from balances or thresholds. Confirmed attention
+`data: []` reconciles notices only for the exact organisation/mode/epoch/revision.
+Omitted, unavailable or pending sections retain the last confirmed notices.
+Publication is ordered across instances and actor teams by a per-recipient,
+organisation database generation. It never moves notice read state between mode
+revisions. Fresh lightweight manager authority and exact financial scope also
+gate notice reads; retained team notices are never relabelled as current org money.
 
 ## Verification
 

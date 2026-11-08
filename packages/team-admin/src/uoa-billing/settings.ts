@@ -89,13 +89,16 @@ const parsePrivateActorKey = (value: string): {
 
 export const loadBillingSettings = (
   env: NodeJS.ProcessEnv,
+  realm: 'billing' | 'customer_lifecycle' = 'billing',
 ): BillingSettings => {
-  const appKey = envValue(env, NESSIE_UOA_BILLING_APP_KEY_ENV)
+  const keyName = realm === 'customer_lifecycle'
+    ? 'UOA_SMS_CUSTOMER_LIFECYCLE_APP_KEY_NESSIE' : NESSIE_UOA_BILLING_APP_KEY_ENV
+  const appKey = envValue(env, keyName)
   const privateJwk = envValue(env, NESSIE_UOA_BILLING_ACTOR_KEY_ENV)
   if (!appKey || !/^uoa_app_[A-Za-z0-9_-]{16,}$/.test(appKey) || !privateJwk) {
     throw new UoaBillingError(
       'UOA_BILLING_UNCONFIGURED',
-      `Billing requires ${NESSIE_UOA_BILLING_APP_KEY_ENV} and ${NESSIE_UOA_BILLING_ACTOR_KEY_ENV}.`,
+      `Billing requires ${keyName} and ${NESSIE_UOA_BILLING_ACTOR_KEY_ENV}.`,
       503,
     )
   }

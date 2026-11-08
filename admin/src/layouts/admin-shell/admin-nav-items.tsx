@@ -146,7 +146,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         leading: { icon: 'credits' }, scopeHint: 'organisation' },
       {
         path: '/admin/usage', label: 'Operations usage',
-        visibleTo: ownerOrAdmin,
+        visibleTo: (viewer) => ownerOrAdmin(viewer) || viewer.canManageBilling === true,
         leading: { icon: 'barChart' }, scopeHint: 'organisation',
       },
     ],

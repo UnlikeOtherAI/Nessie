@@ -78,7 +78,8 @@
     "fundingRequestNotDelivered": "Upozornění se nepodařilo doručit. Kontaktujte správce týmu.",
     "fundingRequestFailed": "Žádost se nepodařilo odeslat. Zkuste to znovu.",
     "about": "asi {{credits}} kreditů",
-    "askForCredits": "Požádat o kredity"
+    "askForCredits": "Požádat o kredity",
+    "reviewUpdatedOptions": "Zkontrolovat aktuální možnosti"
   },
   "buy": {
     "redirecting": "Přesměrování…",
@@ -416,6 +417,7 @@
     "asOf": "Stav k {{time}}",
     "reserved": "{{amount}} rezervováno pro čekající úlohy",
     "managerOnly": "Fakturaci mohou zobrazit pouze správci organizace a týmů.",
-    "unavailable": "Fakturaci organizace se nepodařilo načíst. Zkuste to znovu."
+    "unavailable": "Fakturaci organizace se nepodařilo načíst. Zkuste to znovu.",
+    "attentionUnavailable": "Oznámení k fakturaci se nepodařilo ověřit. Otevřete fakturaci a zkontrolujte aktuální zůstatek a možnosti platby."
   }
 }

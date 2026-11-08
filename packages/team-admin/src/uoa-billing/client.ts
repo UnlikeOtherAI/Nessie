@@ -8,6 +8,7 @@ import { assertOrganisationFinancialPath } from './financial-paths.js'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
   BILLING_ORG_REGION_PATH,
+  BILLING_CREDIT_FUNDING_REQUEST_PATH,
   BILLING_SMS_PATHS,
   BILLING_VOICE_PATHS,
   type BillingCustomerLocale,
@@ -308,12 +309,10 @@ export const clientForSubject = <Subject extends BillingRequestSubject>(
   },
 })
 
-export const createUoaBillingClient = async (
+const selectedTeamSubject = async (
   prisma: BillingTeamPrisma,
   actorContext: AuthorizedActionContext,
-  deps: UoaBillingClientDeps = {},
-): Promise<UoaBillingClient> => {
-  const settings = loadBillingSettings(deps.env ?? process.env)
+): Promise<UoaBillingSubject> => {
   let team: Awaited<ReturnType<typeof resolveBillingTeam>>
   try {
     team = await resolveBillingTeam(prisma, actorContext)
@@ -321,14 +320,30 @@ export const createUoaBillingClient = async (
     if (error instanceof BillingTeamError) return billingTeamRefusal(error)
     throw error
   }
-  const subject = {
+  return {
     organizationId: team.sessionIdentity.organizationId,
     teamId: team.sessionIdentity.teamId,
     tokenVersion: team.sessionIdentity.tokenVersion,
     assuranceCredentialId: team.sessionIdentity.assuranceCredentialId,
     userId: team.sessionIdentity.subject,
   }
-  return clientForSubject(settings, subject, deps)
+}
+
+export const createUoaBillingClient = async (
+  prisma: BillingTeamPrisma, actorContext: AuthorizedActionContext, deps: UoaBillingClientDeps = {},
+): Promise<UoaBillingClient> => {
+  const settings = loadBillingSettings(deps.env ?? process.env)
+  return clientForSubject(settings, await selectedTeamSubject(prisma, actorContext), deps)
+}
+
+/** One nonfinancial member notification: no general client or financial actor is exposed. */
+export const requestUoaBillingFunding = async (
+  prisma: BillingTeamPrisma, actor: AuthorizedActionContext, deps: UoaBillingClientDeps = {},
+): Promise<unknown> => {
+  const settings = loadBillingSettings(deps.env ?? process.env, 'customer_lifecycle')
+  const subject = await selectedTeamSubject(prisma, actor)
+  return clientForSubject(settings, subject, deps).post(
+    BILLING_CREDIT_FUNDING_REQUEST_PATH, createUoaBillingSubjectBody(subject))
 }
 
 export const confirmUoaDirectServiceAccess = async (

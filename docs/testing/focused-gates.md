@@ -989,3 +989,5 @@ Personal project sidebar/tab shortcuts: [settings, bridge and focused checks](pr
 ## Organisation billing usability
 
 Run `test:billing-organisation` through Turbo on `@nessie/api` with `DATABASE_URL` exported, plus the affected API/team-admin billing gates. Run local headless `@nessie/admin test:e2e:billing-organisation`, `test:e2e:billing-cycles` and `test:e2e:billing-invoices` under the production CSP at desktop/phone widths. Synthetic boundaries prove rendering, authority/error handling and original-action forwarding, not a Stripe payment. Details and integration limits: [organisation billing](../standards/organisation-billing.md).
+
+Organisation attention also uses `test:alerts` on `@nessie/api` and `@nessie/db` with the isolated PostgreSQL URL exported. It covers cross-instance generation ordering, cross-team deduplication, exact mode/revision visibility, retained legacy notices and last-team removal. The organisation browser journey exercises foreground refresh inside open payment dialogs, stale refusal followed by deliberate review, Portal handoff and cancellation failure without an unhandled promise rejection.
