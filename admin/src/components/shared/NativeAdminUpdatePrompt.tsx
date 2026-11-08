@@ -17,8 +17,10 @@ const UpdatePrompt = ({ update }: { update: ReturnType<typeof nativeAdminUpdateS
       onClose={() => { void dismissNativeAdminUpdate() }} open title={t('adminUpdate.title')}
       footer={<div className="flex flex-wrap justify-end gap-2 border-t border-[color:var(--sep)] pt-4">
         <button className="admin-button admin-button-secondary min-h-11 min-w-11" disabled={update.updating}
+          style={{ minHeight: 44, minWidth: 44 }}
           onClick={() => { void dismissNativeAdminUpdate() }} type="button">{t('adminUpdate.notNow')}</button>
         <button className="admin-button admin-button-primary min-h-11 min-w-11" disabled={update.updating}
+          style={{ minHeight: 44, minWidth: 44 }}
           onClick={() => { void acceptNativeAdminUpdate() }} type="button">
           {update.updating ? t('adminUpdate.updating') : t('adminUpdate.update')}
         </button>
@@ -34,6 +36,7 @@ const UpdatePrompt = ({ update }: { update: ReturnType<typeof nativeAdminUpdateS
           {t('adminUpdate.failed')}
         </p> : null}
         <button aria-expanded={showNotes} className="admin-button admin-button-secondary min-h-11 self-start"
+          style={{ minHeight: 44, minWidth: 44 }}
           onClick={() => { setShowNotes((value) => !value) }} type="button">
           {t(showNotes ? 'adminUpdate.hideReleaseNotes' : 'adminUpdate.showReleaseNotes')}
         </button>

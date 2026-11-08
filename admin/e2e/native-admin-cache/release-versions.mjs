@@ -114,6 +114,10 @@ for (const [device, options] of Object.entries({
       const action = await popup().getByRole('button', { name: decline, exact: true }).boundingBox()
       assert(action.y + action.height <= panel.y + panel.height, 'decision buttons remain in the panel')
       await shot('notes-expanded')
+      for (const button of await popup().getByRole('button').all()) {
+        const bounds = await button.boundingBox()
+        assert(bounds && bounds.height >= 44 && bounds.width >= 44, 'dialog controls retain 44-pixel touch targets')
+      }
       await popup().getByRole('button', { name: 'Load more', exact: true }).click()
       await popup().getByRole('heading', { name: 'A clearer update prompt 1', exact: true }).waitFor()
       assert.equal(await popup().locator('article').count(), 12)
