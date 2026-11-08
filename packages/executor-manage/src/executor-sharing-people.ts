@@ -1,7 +1,7 @@
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { ExecutorError, EXECUTOR_ERROR_CODES } from './executor-errors.js'
 
-type Person = { userId: string; name: string | null }
+type Person = { userId: string; name: string | null; uoaSub?: string; email?: string | null }
 const binding = (actor: AuthorizedActionContext) => JSON.stringify([
   actor.actor.actorType, actor.actor.actorId, actor.tenant.organizationId, actor.tenant.teamId,
   actor.actionContext.effectiveUserId, actor.actionContext.uoaIdentity,

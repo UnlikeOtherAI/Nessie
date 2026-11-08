@@ -23,6 +23,8 @@ import {
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
 import { EXECUTOR_HEARTBEAT_FRESHNESS_MS } from './executor-liveness.js'
 import { getExecutorForManagement } from './executor-records.js'
+import { prepareExecutorPrivateSessionOwner, consumeExecutorPrivateSessionOwner } from './executor-private-session-owner.js'
+import { requireHostSession } from './executor-session-access.js'
 
 /**
  * The control plane's half of coding-session teardown
@@ -110,7 +112,9 @@ export const requestExecutorCodingSessionClosesInTransaction = async (
     select: { localMcp: true, pairingOwnerUserId: true, scopeKind: true },
   })
   if (!executor) return
-  const allowed = closes.filter((close) => executorCodingSessionsAllowed(executor, close.owner.actorUserId))
+  // System withdrawal must still stop the original namespace after its human loses admission.
+  const allowed = closes.filter((close) => executor.scopeKind === 'private'
+    && executor.pairingOwnerUserId === close.owner.actorUserId)
   if (allowed.length === 0 || !await executorMayHoldCodingSessions(tx, executorId, executor.localMcp)) return
   await writeCloseRequests(tx, executorId, allowed.map((close) => ({
     ownerKey: executorCodingSessionOwnerKey(executorId, close.owner),
@@ -144,7 +148,7 @@ export const requestExecutorCodingSessionCloseForSessionsInTransaction = async (
     where: { id: input.executorId },
     select: { localMcp: true, pairingOwnerUserId: true, scopeKind: true },
   })
-  if (!executor || !executorCodingSessionsAllowed(executor, input.owner.actorUserId)) return
+  if (!executor || executor.scopeKind !== 'private' || executor.pairingOwnerUserId !== input.owner.actorUserId) return
   if (!await executorMayHoldCodingSessions(tx, input.executorId, executor.localMcp)) return
   const ownerKey = executorCodingSessionOwnerKey(input.executorId, input.owner)
   await writeCloseRequests(tx, input.executorId, [...new Set(input.sessionIds)].map((sessionId) => ({
@@ -261,18 +265,24 @@ export const requestExecutorCodingSessionClose = async (
   const actorUserId = requireHumanActor(actorContext)
   const managed = actorUserId ? await getExecutorForManagement(prisma, actorContext, input.executorId) : null
   if (!managed || !actorUserId) throw new ExecutorError(EXECUTOR_ERROR_CODES.NOT_FOUND, 'Executor not found.')
+  const receipt = await prepareExecutorPrivateSessionOwner(prisma, actorContext, input.executorId)
   return prisma.$transaction(async (tx) => {
     const executor = await tx.executor.findUniqueOrThrow({
       where: { id: input.executorId },
       select: { localMcp: true, organizationId: true, pairingOwnerUserId: true, scopeKind: true },
     })
-    if (!executorCodingSessionsAllowed(executor, actorUserId)) {
+    const original = await consumeExecutorPrivateSessionOwner(tx, actorContext, input.executorId, receipt)
+    if (!original || !executorCodingSessionsAllowed(executor, actorUserId,
+      { actor: actorContext, receipt, executorId: input.executorId })) {
       throw new ExecutorError(
         EXECUTOR_ERROR_CODES.CODING_SESSIONS_OWNER_ONLY,
         executor.scopeKind === 'private'
           ? 'Coding sessions on this machine act as the person who paired it, so only they can close one.'
           : 'Coding sessions run only on a private executor, as the person who paired it; this executor is shared.',
       )
+    }
+    if (!(await requireHostSession(tx, actorContext, input)).canInteract) {
+      throw new ExecutorError(EXECUTOR_ERROR_CODES.CODING_SESSIONS_OWNER_ONLY, 'Original session ownership is unavailable.')
     }
     const listed = reportedExecutorCodingSessions(executor.localMcp).some((session) => (
       session.ownerKey !== EXISTING_CODING_SESSION_OWNER_KEY

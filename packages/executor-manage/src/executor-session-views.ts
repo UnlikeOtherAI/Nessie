@@ -23,7 +23,7 @@ export const readExecutorSessionView = async (
   prisma: PrismaClient, encryptionSecret: EncryptionKeyRingInput, actor: AuthorizedActionContext,
   input: HostSessionId, now = new Date(),
 ) => {
-  const { row, canShare } = await requireHostSession(prisma, actor, input)
+  const { row, canShare, canInteract } = await requireHostSession(prisma, actor, input)
   await prisma.executorHostSession.update({
     where: { executorId_sessionId: input }, data: { requestedUntil: new Date(now.getTime() + VIEW_TTL_MS) },
   })
@@ -32,7 +32,7 @@ export const readExecutorSessionView = async (
     online: row.executor.status === 'online' && Boolean(row.executor.lastSeenAt
       && now.getTime() - row.executor.lastSeenAt.getTime() < 60_000),
     session: sessionSummary(row), canShare, executorLabel: row.executor.label,
-    canInteract: row.executor.pairingOwnerUserId === actor.actor.actorId,
+    canInteract,
     conversation: fresh && row.conversationCiphertext
       ? ExecutorSessionConversationSchema.parse(
         decryptExecutorCommandJson(encryptionSecret, row.conversationCiphertext))
@@ -64,6 +64,9 @@ export const exchangeExecutorSessionViews = async (
     ? await prepareSessionActions(prisma, input.executorId, admission, now) : []
   let changes: ExecutorSessionTransition[] = []
   const offers = await authorizeExecutorDaemonControlCall(prisma, control, async (tx) => {
+    // Compare first indexing with command creation on one authority's clock, never the daemon's clock.
+    const [clock] = await tx.$queryRaw<{ at: Date }[]>`SELECT CURRENT_TIMESTAMP::timestamp(3) AS at`
+    if (!clock) throw new Error('Executor session observation clock unavailable')
     const reportedIds = (input.sessions ?? []).map((session) => session.sessionId)
     const before = await snapshotExecutorSessions(tx, input.executorId, reportedIds)
     for (const session of input.sessions ?? []) {
@@ -84,6 +87,7 @@ export const exchangeExecutorSessionViews = async (
       // A UUID's owner is immutable; an unrelated report cannot redirect an existing share.
       await tx.executorHostSession.createMany({
         data: [{ executorId: input.executorId, sessionId, ownerKey, ...metadata, ...inventory,
+          firstObservedAt: clock.at,
           requestedUntil: new Date(0) }],
         skipDuplicates: true,
       })
