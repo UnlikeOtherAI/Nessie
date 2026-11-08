@@ -5,6 +5,7 @@ import { T3EnvironmentError } from './errors.js'
 import { lockT3HumanAuthorityRows } from './authority-locks.js'
 import { consumeT3ActorToolGrant } from './actor-tool-grant.js'
 import { executorT3ToolOperations } from '@nessie/schemas/t3-session'
+import { acquireAgentToolPolicyLock } from '@nessie/runtime'
 
 const locked = new WeakMap<object, Set<T3OperationAdmission>>()
 
@@ -44,11 +45,12 @@ export const lockT3OperationAdmissions = async (
     }
   }
   for (const id of [...agents].sort()) {
-    await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${`${id}:tool_policy`}, 0))`)
+    await acquireAgentToolPolicyLock(tx, id)
     await tx.$queryRaw(Prisma.sql`SELECT id FROM agents WHERE id = ${id}::uuid FOR SHARE`)
   }
   const registry = references.flatMap(reference => {
-    if (reference.kind !== 'actor' || reference.actor.actionContext.agentCredentialId) return []
+    if (reference.kind !== 'actor' || reference.initiation.entrypoint === 'gateway'
+      || reference.actor.actionContext.agentCredentialId) return []
     const operation = executorT3ToolOperations().find(item => item.kind === 'finite'
       && item.method === reference.operation.method && item.command === reference.operation.command)
     if (!operation) throw new T3EnvironmentError('T3_ENVIRONMENT_SCOPE_DENIED')
@@ -71,7 +73,7 @@ export const lockT3OperationAdmissions = async (
   // Invoke the canonical grant consumer before executor locks. Later consumption
   // reacquires only these already-held rows and repeats the persisted predicate.
   for (const reference of references) if (reference.kind === 'actor') {
-    await consumeT3ActorToolGrant(tx, reference.actor, reference.purpose, reference.operation)
+    await consumeT3ActorToolGrant(tx, reference.actor, reference.purpose, reference.operation, reference.initiation.entrypoint)
   }
   for (const id of [...families].sort()) {
     await tx.$queryRaw(Prisma.sql`SELECT id FROM executor_t3_credential_families WHERE id = ${id}::uuid FOR UPDATE`)

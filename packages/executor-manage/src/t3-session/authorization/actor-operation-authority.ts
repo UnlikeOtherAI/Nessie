@@ -10,11 +10,12 @@ import { requireT3EnvironmentHuman } from './human.js'
 import { consumeT3OperationTargets } from './operation-targets.js'
 import { consumeT3ActorToolGrant, type T3ActorToolOperation } from './actor-tool-grant.js'
 import { lockT3HumanAuthorityRows } from './authority-locks.js'
+import { isT3UiReadActor } from './ui-read-policy.js'
 import { T3EnvironmentError } from './errors.js'
 
 type Services = T3CredentialServices & { publicOrigin: string }
 export type T3ActorInitiationReference = Readonly<{
-  version: 1; entrypoint: 'mcp'; actorType: 'user' | 'agent'; actorId: string
+  version: 1; entrypoint: 'mcp' | 'gateway'; actorType: 'user' | 'agent'; actorId: string
 }>
 type SourceFence = Pick<T3EnvironmentAdmission, 'scope' | 'sourceBinding' | 'authorizationRevision' | 'connectionEpoch'>
 export type T3ActorOperationReference = Readonly<{
@@ -55,6 +56,8 @@ export const t3ActorTargetScopes = (input: Omit<T3ActorTargetInput, 'operation'>
 const fence = (admission: T3EnvironmentAdmission): SourceFence => ({ scope: admission.scope,
   sourceBinding: admission.sourceBinding, authorizationRevision: admission.authorizationRevision,
   connectionEpoch: admission.connectionEpoch })
+export const matchesT3SourceScope = (left: T3EnvironmentScope, right: T3EnvironmentScope): boolean =>
+  left.kind === right.kind && (left.kind !== 'thread' || right.kind === 'thread' && left.threadId === right.threadId)
 const denied = (): never => { throw new T3EnvironmentError('T3_ENVIRONMENT_AUTHORITY_CHANGED') }
 
 /** Prepares actual saved human authority before opening the operation transaction. */
@@ -70,11 +73,24 @@ const prepareActor = async (services: Services, actor: AuthorizedActionContext, 
 /** Routing admission contains no runtime generation. T07 resolves that through the signed live lane. */
 export const admitT3ActorOperationTarget = async (
   services: Services, actor: AuthorizedActionContext, input: T3ActorTargetInput, signal: AbortSignal,
+): Promise<T3ActorRoutingAdmission> => admitOperationTarget(services, actor, input, signal, 'mcp')
+
+/** Dedicated server UI entrypoint; callers cannot supply an origin in input. */
+export const admitT3UiOperationTarget = async (
+  services: Services, actor: AuthorizedActionContext, input: T3ActorTargetInput, signal: AbortSignal,
+): Promise<T3ActorRoutingAdmission> => admitOperationTarget(services, actor, input, signal, 'gateway')
+
+const admitOperationTarget = async (
+  services: Services, actor: AuthorizedActionContext, input: T3ActorTargetInput, signal: AbortSignal,
+  entrypoint: T3ActorInitiationReference['entrypoint'],
 ): Promise<T3ActorRoutingAdmission> => {
   signal.throwIfAborted()
+  if (entrypoint === 'gateway' && !isT3UiReadActor(actor, input.purpose ?? 'read', input.operation)) {
+    throw new T3EnvironmentError('T3_ENVIRONMENT_SCOPE_DENIED')
+  }
   // Require the real ingress's current authority before preparing its captured origin.
   await requireT3EnvironmentHuman(services.prisma, actor)
-  const prepared = await prepareActor(services, actor, input.purpose === 'command')
+  const prepared = await prepareActor(services, actor, entrypoint === 'gateway' || input.purpose === 'command')
   const scopes = t3ActorTargetScopes(input)
   const route = await services.prisma.executorT3Environment.findUnique({ where: {
     executorId_environmentId: { executorId: input.executorId, environmentId: input.environmentId },
@@ -83,7 +99,7 @@ export const admitT3ActorOperationTarget = async (
   const purpose = input.purpose ?? 'read'
   const admitted = await services.prisma.$transaction(async tx => {
     await lockT3HumanAuthorityRows(tx, [prepared.actor, prepared.human])
-    const toolDeadline = await consumeT3ActorToolGrant(tx, prepared.actor, purpose, input.operation)
+    const toolDeadline = await consumeT3ActorToolGrant(tx, prepared.actor, purpose, input.operation, entrypoint)
     const admissions: T3EnvironmentAdmission[] = []
     for (const scope of scopes) admissions.push(await consumeT3EnvironmentScope(tx, prepared.human,
       services.publicOrigin, { routeKey: route.routeKey, expectedEnvironmentId: input.environmentId, scope, purpose }))
@@ -100,7 +116,7 @@ export const admitT3ActorOperationTarget = async (
     version: 1, kind: 'actor', actor: { ...captureActorAuthorityReference(prepared.actor),
       actionContext: { ...captureActorAuthorityReference(prepared.actor).actionContext,
         ...(prepared.actor.actionContext.agentId ? { agentId: prepared.actor.actionContext.agentId } : {}) } },
-    initiation: { version: 1, entrypoint: 'mcp', actorType: prepared.actor.actor.actorType === 'agent' ? 'agent' : 'user',
+    initiation: { version: 1, entrypoint, actorType: prepared.actor.actor.actorType === 'agent' ? 'agent' : 'user',
       actorId: prepared.actor.actor.actorId },
     target: { executorId: first.executorId, environmentId: first.environmentId, routeKey: first.routeKey,
       publicOrigin: services.publicOrigin, sources: admitted.source.admissions.map(fence) },
@@ -125,10 +141,13 @@ export const prepareT3ActorReference = async (services: Services, reference: T3A
   if (reference.version !== 1 || reference.kind !== 'actor' || !parsed.success
     || Date.parse(reference.expiresAt) <= Date.now() || !Number.isFinite(Date.parse(reference.expiresAt))
     || reference.target.publicOrigin !== services.publicOrigin
-    || reference.initiation.version !== 1 || reference.initiation.entrypoint !== 'mcp'
+    || reference.initiation.version !== 1 || !['mcp', 'gateway'].includes(reference.initiation.entrypoint)
     || reference.initiation.actorId !== parsed.data.actor.actorId
     || reference.initiation.actorType !== parsed.data.actor.actorType) return denied()
-  return prepareActor(services, parsed.data, reference.purpose === 'command')
+  if (reference.initiation.entrypoint === 'gateway' && !isT3UiReadActor(parsed.data, reference.purpose, reference.operation)) {
+    return denied()
+  }
+  return prepareActor(services, parsed.data, reference.initiation.entrypoint === 'gateway' || reference.purpose === 'command')
 }
 
 export const consumeT3ActorReference = async (
@@ -139,14 +158,16 @@ export const consumeT3ActorReference = async (
     || reference.actor.actionContext.agentId !== prepared.actor.actionContext.agentId
     || Date.parse(reference.expiresAt) <= Date.now() || !reference.target.sources.length) return denied()
   await lockT3HumanAuthorityRows(tx, [prepared.actor, prepared.human])
-  await consumeT3ActorToolGrant(tx, prepared.actor, reference.purpose, reference.operation)
+  await consumeT3ActorToolGrant(tx, prepared.actor, reference.purpose, reference.operation, reference.initiation.entrypoint)
   const admissions: T3EnvironmentAdmission[] = []
   for (const original of reference.target.sources) {
     const current = await consumeT3EnvironmentScope(tx, prepared.human, reference.target.publicOrigin, {
       routeKey: reference.target.routeKey, expectedEnvironmentId: reference.target.environmentId,
       purpose: reference.purpose, scope: original.scope,
     })
-    if (current.executorId !== reference.target.executorId || JSON.stringify(fence(current)) !== JSON.stringify(original)) {
+    if (current.executorId !== reference.target.executorId || !matchesT3SourceScope(current.scope, original.scope)
+      || current.connectionEpoch !== original.connectionEpoch || current.sourceBinding !== original.sourceBinding
+      || current.authorizationRevision !== original.authorizationRevision) {
       return denied()
     }
     admissions.push(current)
