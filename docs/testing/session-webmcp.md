@@ -89,6 +89,27 @@ The MCP owner owns migration `08000` and the existing consent flow for
 those scopes, migrate consent, or grant either scope through page registration.
 The detail owner has the `ExecutorSessionWatch` and `scopeKey` integration hunks.
 
+Pushed private checkpoint `173442da5db7b1bf900176c2d1643d994abd4c21` adds the
+root `@nessie/executor-manage` constructor
+`createT3CodingSessionToolGateway({prisma,humanAuthority,publicOrigin,encryptionKeyRing})`.
+It was inspected read-only, not merged into this WebMCP branch. The process-wide
+`boundTools` set is a copied implementation registry, not an actor entitlement
+snapshot. Each execution re-admits the current actor, all original targets and
+the signed runtime before entering the canonical broker/projector. Only
+supported finite methods whose descriptor receipt is `none` are included;
+conditional `vcs.listRefs`, mutations and streams are not thereby advertised.
+Its ceilings are 30 seconds and 128 KiB; the page adapter's smaller result
+ceiling still applies. Public target extraction prerequisite is
+`ebef0de5e0d69047e537483048758a12d7e3830d`.
+
+Final registration waits for the parent's actor-admission and operation-catalog
+lease integration, including persisted tool-grant reconsumption. WebMCP also
+needs the canonical server-backed page facade to reach this constructor through
+the existing authenticated UI boundary. Browser code cannot import the server
+constructor or receive its encryption key ring, actor objects or runtime routing
+authority. No alternate RPC endpoint or generic HTTP tool is introduced here.
+The constructor checkpoint is source evidence, not a positive binding or journey.
+
 With the admitted base, reconcile each operation against
 its actual canonical handler and current page control. Add catalog discovery,
 filter and continuation tools using the canonical catalog contracts; retain
