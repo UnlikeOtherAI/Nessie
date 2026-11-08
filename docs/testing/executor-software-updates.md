@@ -75,33 +75,29 @@ TypeScript cases passed, 45 platform skips, zero failures. The transient Windows
 claim-file race and marker-dependent guest/state fixtures found at `b9838d6`
 were fixed before that pass.
 
-The signed a24bd9c 1.0.3 MSI failed real installation on Maxis in
-SecureUpdaterStateRoot (1722/1603). Its default major-upgrade schedule removed
-the old product before the failure. Reinstalling the existing signed published
-edge MSI recovered the service; Kelpie confirmed the same pairing, folder,
-provider and computer returned online. No state or journal was reset. This
-rejects that candidate as an A baseline. The isolated public installer recovery
-branch `2fcf592` adds READ_CONTROL for protected directory handles, evaluates
-only effective ACL entries, and places old-product removal inside the MSI
-transaction. Its signed 1.0.4 candidate passed a forced-error MSI rollback,
-automatically restoring edge 0.0.2179 and its running service. Normal setup still
-failed and rolled back safely. A SYSTEM-context diagnostic proved the MSI action
-runs in session 1, with matching runtime hashes and valid publisher signatures.
-The setup correction at `ae2c3b6` permits the real SYSTEM setup identity while
-retaining session 0 for updater execution. A further service setup fix requests
-SCM START access when configuring restart recovery. Signed 1.0.6 at `90dbf34`
-then installed normally with both services running and automatic. The actual
-limited desktop token still cannot authenticate its status connection: Windows
-refuses process query access to the SYSTEM broker. The public fix grants only
-read-only process/token inspection at verified broker startup; a real suspended
-process and private token regression passed on Maxis. Signed 1.0.7 at `3fefaf6`
-then installed normally and its limited desktop peer probe passed SYSTEM/session,
-publisher and protected-image checks. The authenticated exchange still reached
-its five-second response deadline. A real kernel pipe regression confirmed and
-corrected nonblocking accept-state handling at `487c80b`; 36 common, 31 native
-and five native integration tests passed. Candidate 1.0.8 is being prepared.
-Local controls, reconnection and a stable A-to-B baseline remain unverified;
-protected state and failed-run evidence are preserved.
+The original signed Windows candidate failed setup and removed the old product.
+Normal reinstall of the existing signed edge MSI recovered its pairing; a later
+forced-error MSI rollback restored edge 0.0.2179 automatically. The corrected
+public source retains owner/DACL and publisher checks, permits SYSTEM setup in
+the actual installing session, and keeps live updater execution in session 0.
+It fixes SCM restart rights, read-only peer metadata access, nonblocking pipe
+acceptance/reads, OS-resolved worker environment and the mandatory marker-lock read.
+Real Windows-common 38, native 32 and integration 5 tests passed on Maxis.
+
+Signed candidate 1.0.10 at `99a4cb88b2198791635ee882653587edac1406c3`
+installed normally on Maxis with both services running and automatic. Its MSI
+SHA-256 is `e5673c8ad33df831df0c670b958f4613e35463a0a4bb29942616130e7d7a832a`.
+The non-elevated desktop token passed exact version/source, stable/default-auto,
+off/readback/restore and Check controls. Its retained worker completed catalog
+checks, recorded zero failures and returned to idle without a state reset.
+The installed managed CLI still rejects launch; its custody-service peer is being
+diagnosed. The typed Windows CLI doorway remains on the separate feature branch.
+No candidate in this run is published, and none establishes A-to-B acceptance.
+
+Kelpie's existing connection on Dictator now returns UNAUTHORIZED. Desktop-session
+reuse and two supported local-browser launches did not restore control; the two
+task instances were closed. The original task tab is retained for recovery.
+Mac browser and post-upgrade Computers-page verification remain unclaimed.
 
 The signed catalog publisher also now has immutable-history and interrupted
 channel-upload recovery source tests. GitHub release immutability is enabled;
