@@ -2,7 +2,10 @@ import type { FinanceSession } from './finance-records'
 import type { ReceiptRecord } from './receipt-model'
 
 export const selectedReceiptIds = (session: FinanceSession): string[] =>
-  session.records.collections.selected.receipts.filter(id => session.records.receipts.byId[id]?.status !== 'Deleted')
+  session.records.collections.selected.receipts.filter(id => {
+    const receipt = session.records.receipts.byId[id]
+    return receipt && receipt.status !== 'Deleted'
+  })
 export const receiptMatchesFilter = (receipt: ReceiptRecord, session: FinanceSession): boolean => {
   const filter = session.records.receipts.filter
   if (!filter) return true

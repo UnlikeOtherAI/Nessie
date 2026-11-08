@@ -89,7 +89,10 @@ export const captureFinanceExport = (session: FinanceSession): { session: Financ
     const ids = selected ? selectedReceiptIds(session) : Object.values(session.records.receipts.byId)
       .filter(row => row.values.date >= scope.from && row.values.date <= scope.to && receiptMatchesFilter(row, session))
       .map(row => row.id)
-    const candidates = ids.map(id => session.records.receipts.byId[id]).filter(row => Boolean(row))
+    const candidates = ids.flatMap(id => {
+      const row = session.records.receipts.byId[id]
+      return row ? [row] : []
+    })
     const rows = candidates.filter(row => selected ? ['Ready', 'Needs review'].includes(row.status) : row.status === 'Ready')
     if (!rows.length) return fail('emptySelection')
     snapshot = { kind: 'receipts', scope: { from: scope.from, to: scope.to, filter: session.records.receipts.filter ?? null },
