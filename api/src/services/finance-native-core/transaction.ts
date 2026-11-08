@@ -62,10 +62,11 @@ export const executeFinanceNativeMutation = async <C extends Command>(db: Prisma
   source: AuthorizedActionContext, input: unknown, writer: FinanceNativeWriter<C>,
   runtime?: FinanceNativeRuntime): Promise<FinanceNativeMutationResult> => {
   const action = writer.action
-  let command = writer.schema.parse(input)
-  if (action === 'invoice.issue') command = FinanceNativeInvoiceCommitSchema.parse(command) as C
-  if (action === 'credit.issue') command = FinanceNativeCreditCommitSchema.parse(command) as C
-  command = freezeFinanceNativeIntent(command)
+  const command = writer.schema.parse(input)
+  // Validate the action's full strict payload without replacing the writer's already parsed intent.
+  if (action === 'invoice.issue') FinanceNativeInvoiceCommitSchema.parse(command)
+  if (action === 'credit.issue') FinanceNativeCreditCommitSchema.parse(command)
+  freezeFinanceNativeIntent(command)
   const inputHash = financeNativeInputCommitment(action, command)
   const access = await prepareFinanceNativeAccess(db, source, financeNativeRequirement(action), runtime)
   // Refuse unsupported agent output before any work. No independent view grant is added to an effect.

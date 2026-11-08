@@ -3,7 +3,7 @@ import type { z } from 'zod'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { createApiResponse, sendApiError } from '../lib/api.js'
 import { FinanceNativeAccessError, prepareFinanceNativeAccess,
-  type FinanceNativeRequirement } from '../services/finance-native-access.js'
+  type FinanceNativeRequirement, type PreparedFinanceNativeAccess } from '../services/finance-native-access.js'
 import { FinanceNativeIssueError } from '../services/finance-native-issue/errors.js'
 import { FinanceNativeSettlementError } from '../services/finance-native-settlement/errors.js'
 import { FinanceNativeAllocationError } from '../services/finance-native-allocation/errors.js'
@@ -73,7 +73,7 @@ export const createFinanceNativeRouteBoundary = (deps: RouteDeps) => {
       const actor = await actorFor(request, reply, json)
       if (!actor) return reply
       const protect = async <T>(requirements: readonly FinanceNativeRequirement[], action: () => Promise<T>) => {
-        const accesses = []
+        const accesses: PreparedFinanceNativeAccess[] = []
         for (const requirement of requirements)
           accesses.push(await prepareFinanceNativeAccess(deps.prisma, actor, requirement))
         const recheck = async () => { for (const access of accesses) await access.recheckDelivery(deps.prisma) }

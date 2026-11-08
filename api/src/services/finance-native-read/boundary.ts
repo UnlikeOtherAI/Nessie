@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { z } from 'zod'
-import { FinanceNativeIdSchema } from '@nessie/schemas'
+import { FinanceNativeIdSchema, FinanceNativeSequenceSchema } from '@nessie/schemas'
 import { FinanceNativeReadSnapshotSchema, FinanceNativeReadFilterSchema,
   FinanceNativeReadPointSchema } from '@nessie/schemas/finance-native-read'
 export { FinanceNativeReadSnapshotSchema, FinanceNativeReadFilterSchema }

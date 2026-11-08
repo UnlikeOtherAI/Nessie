@@ -80,3 +80,7 @@ The worker performs bounded syntax parsing, exact-config scoped ESLint, source/i
 Source self-review checked that there is no POST/effect dispatch, country-result invention, prepared-as-issued wording, checked-box authority, local tax-point/responsibility evidence ID entry, payer/debtor transfer, unscoped storage, raw server cause display, source-view recovery dependency, lost receipt replacement, central ownership edit or native build. Legal lifecycle, review transport, exact series/context discovery, same-prefix credit projection and real browser acceptance remain unresolved parent integration work.
 
 Bounded final source results on Minis: TypeScript 5.9.3 parsed all 16 owned TS/TSX files with no syntax diagnostics; scoped ESLint used the unmodified repository rules with imports resolved read-only from the existing installation and reported zero errors or warnings. The browser runner passed node --check. All seven owned catalogs have the same 164 leaf keys and interpolation variables, with no missing, empty or extra values. These are source checks only, not package typecheck, translation-lint registration, test execution or rendered-flow acceptance.
+
+Actual pure execution exposed object insertion-order comparison in the attempt journal.
+The journal now validates incoming attempts and compares canonical JSON values, keeping
+array order and all commitment fields while preserving monotone receipts and history.

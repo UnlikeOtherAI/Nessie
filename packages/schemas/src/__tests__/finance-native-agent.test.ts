@@ -22,9 +22,9 @@ test('committed source binds every receipt identity field and the original actio
   const requirement = financeNativeOperationRequirement('invoice.issue')
   assert.deepEqual(requirement, { resourceType: 'finance_invoice', action: 'create' })
   const source = { contractVersion: 1, admissionId: id,
-    binding: { organizationId: id, teamId: id, sponsorUserId: 'human', runId: id, agentId: id,
+    binding: { organizationId: id, teamId: id, sponsorUserId: id, runId: id, agentId: id,
       toolId: 'finance_native_issue', original: { actor: { actorType: 'agent', actorId: id },
-        tenant: { organizationId: id, teamId: id }, actionContext: { requestId: 'original', effectiveUserId: 'human' } },
+        tenant: { organizationId: id, teamId: id }, actionContext: { requestId: 'original', effectiveUserId: id } },
       destination: { kind: 'run_context', channelId: id, threadId: id } }, requirement,
     evidence: { kind: 'operation_receipt', ledgerId: id, key: id, action: 'invoice.issue', access: 'original_action',
       receipt: { contractVersion: 1, id, ledgerId: id, key: id, action: 'invoice.issue', inputHash: 'a'.repeat(64),

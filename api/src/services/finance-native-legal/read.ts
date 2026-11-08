@@ -36,7 +36,7 @@ export async function readFinanceNativeLegalEvidence(db: PrismaClient, actor: Au
       .slice(0, input.limit + 1)
     await requireSourceRead(db, current, page)
     return { target, records: page.slice(0, input.limit),
-      nextAfterId: page.length > input.limit ? page[input.limit - 1].id : null,
+      nextAfterId: page.length > input.limit ? page[input.limit - 1]!.id : null,
       coverage: 'recorded_legal_evidence_only' as const, customerAvailability: legalAvailability(facts),
       taxRecognition: 'not_determined' as const }
   }, runtime)

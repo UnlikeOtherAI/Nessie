@@ -50,3 +50,31 @@ zero skips. lint:translations refused 26 literal concatenation prefixes interpre
 as complete leaf keys. The parser now checks actual subtrees and retains static-leaf,
 missing-prefix and all-locale completeness checks; three regressions were added.
 The repair and complete translation gate await source run 14.
+
+## Maxis source run 14 and SQL probe 15
+
+Revision: 193b389e52ce5a9638a031943d6803dcf0b54a1b. Full continuation typecheck
+completed with exit 2 after 947498 ms: 82 of 85 tasks succeeded; API typecheck and
+worker build/typecheck refused branded runtime IDs, inferred access arrays, unsafe
+generic replacement casts, unchecked legal indexes/clock rows and a removed sequence
+validator import. Repairs preserve the original authority carrier and use actual ID
+parsers, explicit types and guarded indexes. Full source acceptance remains pending.
+
+The nine selected pure suites ran 67 cases: 61 passed, six failed, zero skipped.
+Failures exposed explicit undefined keys in partial issuer commands (including their
+strict JSON hashes), property-order comparison in the action journal, an invalid
+opaque-user fixture value where a UUID is required, and the stale operation-ID port
+expectation. Repairs omit missing issuer properties, compare canonical parsed journal
+values, fix the fixture and assert the new actual operation-ID URL.
+
+The complete lint:translations gate passed. All 23 translation-parser cases passed
+with zero skips. Navigation evidence remains the passing run recorded above.
+
+SQL probe 15 applied all 750 canonical migrations and checked pristine baseline drift
+in clients_finance_native_193b389e52ce_15, then failed the original legal-lifecycle
+candidate at position 9180 with PostgreSQL 42601. All native candidate DDL rolled back;
+the cluster stopped normally. The database and failed source remain intact. The parent
+adds native-legal-lifecycle-r2 with only CASE expression parentheses; that revised file
+is unaccepted until the next real probe. No native canonical migration or DB suite
+pass is claimed. Evidence directories at the same revision are integrated-source-14
+and native-sql-probe-15 under D:/BuildArtifacts/nessie/clients-finance-build.

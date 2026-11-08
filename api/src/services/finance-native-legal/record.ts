@@ -67,7 +67,9 @@ export async function recordFinanceNativeLegalEvidence(db: PrismaClient, actor: 
         const attempts = statement.kind === 'availability'
           ? await loadLegalAttemptFacts(context.tx, context.ledgerId, statement.attemptId) : previous
         const revision = validateLegalAttempt(attempts, statement, current.expectedAttemptRevision)
-        const [{ now }] = await context.tx.$queryRaw<Array<{ now: Date }>>`SELECT clock_timestamp() AS now`
+        const [clock] = await context.tx.$queryRaw<Array<{ now: Date }>>`SELECT clock_timestamp() AS now`
+        if (!clock) return refuse('source_unavailable')
+        const now = clock.now
         const occurred = statement.kind === 'responsibility' ? null : statement.occurredAt
         if (occurred && new Date(occurred) > now) return refuse('evidence_mismatch')
         if (statement.kind === 'availability') {

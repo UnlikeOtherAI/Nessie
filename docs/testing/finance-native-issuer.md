@@ -92,3 +92,7 @@ A held setup-reconciliation response rebases the latest local buffer, not the fo
 snapshot captured when the check began. The original key and proof remain immutable.
 A local-only mounted regression covers edits made while the rejection proof waits;
 its execution remains part of the UI gate and is not ordinary CI coverage.
+
+Actual unit execution found that explicitly present undefined business/address keys
+broke strict command hashing. Partial form mapping now omits absent keys before the
+strict schema parse, preserving JSON omission semantics without adding defaults.

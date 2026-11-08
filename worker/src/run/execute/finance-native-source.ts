@@ -1,6 +1,7 @@
 import { consumeFinanceNativeSourceDelivery, financeNativeSourceBinding, revalidateConsumedFinanceNativeSource,
   type FinanceNativeSourceDelivery } from '@nessie/runtime/finance-native-source'
-import type { AuthorizedActionContext, RunExecuteJobPayload } from '@nessie/schemas'
+import { AgentIdSchema, ChannelIdSchema, ThreadIdSchema,
+  type AuthorizedActionContext, type RunExecuteJobPayload } from '@nessie/schemas'
 import type { AdmittedSourceVersion } from './disclosure-basis.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
@@ -28,7 +29,8 @@ export const authorizeNativeFinanceSource = async (deps: Pick<ExecutionDependenc
   // The tool is the source's originally admitted tool, not a new provider-call tool or a grant.
   // Its live explicit policy is consumed by the original canonical Finance access closure.
   const actor = { ...payload.actorContext, actionContext: { ...payload.actorContext.actionContext,
-    agentId: context.agent.id, channelId: context.channel.id, threadId: context.run.threadId,
+    agentId: AgentIdSchema.parse(context.agent.id), channelId: ChannelIdSchema.parse(context.channel.id),
+    threadId: ThreadIdSchema.parse(context.run.threadId),
     toolId: source.financeNative.binding.toolId } }
   assertPlacement(actor, context)
   await revalidateConsumedFinanceNativeSource(deps.prisma, context.consumedSources, source,
