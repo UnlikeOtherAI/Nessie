@@ -1,4 +1,4 @@
-import { selectSupplier, settlements } from './business-model'
+import { selectSupplier, settlements, type Supplier } from './business-model'
 import { financeButton, financeMoney, financeRecordRow, mapFinanceScreen, replaceFinanceBody,
   type FinanceSession } from './finance-records'
 import { receiptDraftValues, receiptFields } from './receipt-editor'
@@ -6,7 +6,7 @@ import { receiptHome } from './receipt-record'
 import { currencyCode, receiptMoney } from './receipt-model'
 import { supplierRouteId } from './supplier-record'
 import { supplierCurrencyChoices, supplierDocuments, supplierDocumentTotals, supplierTaxChoices,
-  supplierTotalAmount, supplierDefaults } from './supplier-joins'
+  supplierTotalAmount, supplierDefaults, supplierAliases } from './supplier-joins'
 import { selectFinanceCategories } from './settings-model'
 import { visibleNode, type MockNode, type MockScreen } from './mock-types'
 
@@ -24,6 +24,11 @@ const facts = (id: string, rows: Record<string, string>[]): MockNode => ({ id, c
 const totalText = (session: FinanceSession, id: string) => Object.entries(supplierDocumentTotals(session, id))
   .map(([currency, minor]) => minor === undefined ? `— ${currency}`
     : `${financeMoney(supplierTotalAmount(minor, currency), currency)} ${currency}`).join(' · ')
+const supplierSummary = (session: FinanceSession, supplier: Supplier, picker: boolean): string => [
+  ...picker ? [supplier.taxNumber, supplier.email, supplier.address] : [],
+  `${supplierDefaults(session, supplier.id)?.category || '—'} · ${supplier.currency}`,
+  ...supplierAliases(session, supplier.id).map(alias => alias.name),
+].filter(Boolean).join(' · ')
 const documentRows = (session: FinanceSession, owner: string): MockNode[] => {
   const rows = supplierDocuments(session, owner).map(receipt => financeRecordRow(`receipt-open:${receipt.id}`,
     `${receipt.values.supplier} · ${receipt.values.reference}`,
@@ -45,12 +50,11 @@ export const projectSupplierJoins = (source: MockScreen, id: string,
     const query = String(session.fields['supplier_picker:input_1113'] ?? '').trim().toLocaleLowerCase('en-GB')
     const suppliers = Object.values(b.suppliers).filter(item => !item.mergedInto
       && (item.id !== 'office-duplicate' || b.suppliers.office?.mergedInto || picker)
-      && (!picker || `${item.name} ${item.taxNumber} ${item.email}`.toLocaleLowerCase('en-GB').includes(query)))
+      && (!picker || [item.name, item.taxNumber, item.email, item.address,
+        ...supplierAliases(session, item.id).map(alias => alias.name)].join(' ').toLocaleLowerCase('en-GB').includes(query)))
     const rows = suppliers.map(item => financeRecordRow(
       `${picker ? 'business-pick-supplier-' : 'business-supplier-'}${item.id}`, item.name,
-      picker ? [item.taxNumber, item.email, item.address,
-        `${supplierDefaults(session, item.id)?.category || '—'} · ${item.currency}`].filter(Boolean).join(' · ')
-        : `${supplierDefaults(session, item.id)?.category || '—'} · ${item.currency}`,
+      supplierSummary(session, item, picker),
       item.id === 'power' ? `${financeMoney(settlements(session, 'sp224').due / 100)} due`
         : totalText(session, item.id), picker ? b.supplierPicker?.returnRoute ?? 'receipt_review'
           : item.id === 'power' ? 'supplier_power' : item.id === 'eurotrain' ? 'supplier_eurotrain'
@@ -81,8 +85,7 @@ export const projectSupplierJoins = (source: MockScreen, id: string,
     if (!actions.some(node => node.id === 'button_1103')) {
       actions.push(action('button_1103', 'editSupplier', 'supplier_new'))
     }
-    const aliases = Object.values(b.suppliers).filter(item => item.mergedInto
-      && selectSupplier(session, item.id)?.id === owner)
+    const aliases = supplierAliases(session, owner)
     if (aliases.length) rows.push({ id: 'supplier-aliases', component: 'paragraph',
       props: { textKey: 'supplierJoins.aliases', textValues: { names: aliases.map(item => item.name).join(', ') } } })
     return replaceFinanceBody(source, [...rows, ...actions,

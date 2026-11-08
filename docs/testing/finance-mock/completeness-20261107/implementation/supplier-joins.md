@@ -39,6 +39,8 @@ are unchanged.
   protection. Raw profiles remain in the same supplier collection as history.
   A merge changes ownership reads, not historical receipt text, money, source
   bytes or an unrelated supplier. Replaying completion leaves the records equal.
+  `supplierAliases(session, id)` supplies former identities to profile/list
+  readback and picker search; retaining an old search does not hide the owner.
 - `supplierDocuments(session, supplierId)` reads the one receipt collection and
   canonical owner. `supplierDocumentTotals` returns minor units by original
   currency, preserving unknown totals and the separate GBP credit. These are
