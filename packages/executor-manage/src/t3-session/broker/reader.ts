@@ -10,7 +10,7 @@ import { eraseT3Attempt, retireT3Relay } from './retire.js'
 
 export async function readT3RelayFrame(deps: T3BrokerDeps, identity: ExecutorT3Relay) {
   const request = relayOperation(deps, identity)
-  const authority = await deps.authorization.prepare(request, identity.authorityReference)
+  const authority = await deps.authorization.restore(request, identity.authorityReference)
   return deps.prisma.$transaction(async tx => {
     await lockExecutorConnection(tx, identity.executorId)
     await authority.consume(tx)

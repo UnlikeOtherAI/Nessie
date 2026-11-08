@@ -6,6 +6,7 @@ import { executeT3Operation, openT3Subscription, exchangeT3Resource,
   type T3BrokerContext, type T3FiniteRequest, type T3StreamRequest } from './operations.js'
 import type { createT3CredentialLease } from '../authorization/credential-lease.js'
 import { captureT3CredentialReference } from '../authorization/credential-access.js'
+import { createT3GatewayInitiation } from '../authorization/operation-initiation.js'
 import { createT3RuntimeLease } from './runtime-lease.js'
 import { requireT3 } from './validation.js'
 import { cancelT3Reader } from './reader.js'
@@ -22,11 +23,13 @@ export async function createT3GatewayBinding(
   signal.throwIfAborted()
   const first = await lease.current('read')
   signal.throwIfAborted()
+  const initiation = createT3GatewayInitiation(first)
   const runtime = await createT3RuntimeLease(deps.prisma, first.admission,
     AbortSignal.any([signal, lease.invalidated])).catch(error => { lease.close(); throw error })
   runtime.invalidated.addEventListener('abort', () => { lease.close() }, { once: true })
   return createT3BrokerBinding(deps, {
     credential: captureT3CredentialReference(first),
+    initiation,
     invalidated: runtime.invalidated,
     current: async signal => {
       signal.throwIfAborted()
@@ -51,6 +54,7 @@ export function createT3BrokerBinding(deps: T3BrokerAuthorityServices & { encryp
   const closed = new AbortController()
   const invalidated = AbortSignal.any([lease.invalidated, closed.signal])
   const context: T3BrokerContext = { credential: lease.credential, readerId: randomUUID(), invalidated,
+    ...(lease.initiation ? { initiation: lease.initiation } : {}),
     current: signal => lease.current(AbortSignal.any([signal, invalidated])) }
   const broker = { prisma: deps.prisma, encryptionKeyRing: deps.encryptionKeyRing,
     authorization: createT3BrokerAuthorization(deps) }

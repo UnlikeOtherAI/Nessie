@@ -47,7 +47,7 @@ export async function exchangeExecutorT3Operations(deps: T3BrokerDeps, input: un
   const deadline = AbortSignal.timeout(5_000)
   await Promise.all(candidates.map(async row => {
     try {
-      const authority = await deps.authorization.prepare(relayOperation(deps, row), row.authorityReference, deadline)
+      const authority = await deps.authorization.restore(relayOperation(deps, row), row.authorityReference, deadline)
       prepared.set(JSON.stringify([row.environmentId, row.correlationId]), authority)
     } catch (error) {
       if (!(error instanceof T3EnvironmentError) && !(error instanceof T3BrokerError)) throw error
@@ -146,6 +146,7 @@ export async function exchangeExecutorT3Operations(deps: T3BrokerDeps, input: un
         // This decode protects against stale or substituted persisted envelopes.
         relayOperation(deps, row)
         result.offers.push({ request: request as T3LaneExchangeResult['offers'][number]['request'],
+          ...(authority.provenance ? { provenance: authority.provenance } : {}),
           requestDigest: row.requestDigest, expiresAt: row.expiresAt.toISOString() })
         await tx.executorT3Relay.update({ where: t3RelayKey(row), data: { state: 'offered' } })
         if (row.commandId) await tx.executorT3Delivery.updateMany({ where: {

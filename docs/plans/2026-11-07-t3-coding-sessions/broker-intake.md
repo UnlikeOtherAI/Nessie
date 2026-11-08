@@ -91,6 +91,26 @@ refresh mutations, rather than the mere presence of a caller command ID. The
 sweeper chooses the oldest due executor first and expires runtime observations
 as well as spool bytes, preventing busy executors from starving older cleanup.
 
+`createT3GatewayBinding(deps, lease, signal)` calls T08's
+`createT3GatewayInitiation` on its actual verified first principal. It needs no
+fourth argument. General `T3BrokerContext` instead accepts an optional sealed
+`initiation`; the MCP ingress obtains it from `createT3McpInitiation` with its
+actual authorized action and verified principal. Commands without it fail
+admission. The relay's protected authority JSON stores version, credential and
+captured initiation together. Refresh restores that captured origin through T08;
+raw request/tool fields cannot supply it. The first-command fingerprint includes
+the captured initiation, so a different initiating actor or entrypoint cannot
+reuse an admitted command. Correlation retries compare the protected context too.
+
+The request HMAC still covers only the original encoded request. Authenticated
+lane offers carry original `Threads.ThreadManagementProvenance` separately as
+`ExecutorT3LaneDelivery.provenance`; only those original actor/source fields cross
+the lane, never captured credential/human references. The executor decodes them
+with original actor/source schemas and rejects a changed delivery on active
+replay. Runtime control slots must require this prospective provenance; it is
+neither historical authorship nor native effect permission. These imports require
+parent integration of T08 `878e49fbb01ee028f2b54e74b0db695f8e5a445d`.
+
 `T3SessionLaneRuntime.describe()` must report the actual held graph incarnation
 and physical source/capture binding. The metadata registry expires after 60
 seconds and confers no human or native effect permission. `open` receives the
