@@ -40,6 +40,7 @@ const availableExecutor = (agentAssigned = true) => ({
   projectId: null,
   scopeKind: 'private',
   status: 'online',
+  ownerPausedAt: null,
   lastSeenAt: new Date('2026-08-12T11:59:30.000Z'),
 })
 

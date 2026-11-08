@@ -30,6 +30,8 @@ dbTest('the computer reads who can send work to it, signed, names resolved now a
     await prisma.teamMember.createMany({ data: [world.holderId, world.adminId].map((userId) => ({ teamId, userId })) })
     await prisma.user.update({ where: { id: world.holderId }, data: { displayName: 'Ondřej' } })
     await prisma.user.update({ where: { id: world.adminId }, data: { displayName: 'Admin' } })
+    // The fixture's agent works in the computer's team, as every ordinary agent does.
+    await prisma.agent.update({ where: { id: world.agentId }, data: { teamId } })
     await prisma.executorTeamAccess.create({ data: { executorId: world.executorId, teamId, everyone: true } })
     await prisma.executorProjectAccess.create({ data: { executorId: world.executorId, projectId: world.projectId } })
     const before = await prisma.executor.findUniqueOrThrow({ where: { id: world.executorId } })
@@ -42,6 +44,11 @@ dbTest('the computer reads who can send work to it, signed, names resolved now a
     assert.deepEqual(audience.people, [{ isOwner: true, name: 'Ondřej' }, { isOwner: false, name: 'Admin' }])
     assert.equal(audience.peopleCount, 2)
     assert.deepEqual(audience.projects.map((project) => project.id), [world.projectId])
+
+    // An agent outside the computer's team is never named, whatever grant it holds here.
+    await prisma.agent.update({ where: { id: world.agentId }, data: { teamId: null } })
+    assert.deepEqual(ExecutorDaemonAudienceResponseSchema.parse((await ask()).json().data).agents, [])
+    await prisma.agent.update({ where: { id: world.agentId }, data: { teamId } })
 
     // An agent whose grant was withdrawn can no longer send work here.
     await prisma.executorAgentOperationGrant.updateMany({ where: { executorId: world.executorId }, data: { state: 'denied' } })
