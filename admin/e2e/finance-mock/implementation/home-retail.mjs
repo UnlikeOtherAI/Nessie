@@ -225,7 +225,7 @@ try {
     await capture('retail-ready'); await menu('Receipts'); await wait('retail_receipts'); await capture('retail-receipts')
     await (base ? click('Inspect reviewed Retail receipt') : row('shop-selected.png')); await wait('retail_receipt_ready')
     if (!base) {
-      await page.getByRole('button', { name: 'Back', exact: true }).click(); await wait('retail_receipts')
+      await page.getByRole('button', { name: /^Back from/ }).click(); await wait('retail_receipts')
       await row('shop-selected.png'); await wait('retail_receipt_ready'); await click('View original')
       await page.getByRole('dialog').waitFor()
       await page.evaluate(() => window.__financeFixtureRetireTeam('retail-record-retirement'))
