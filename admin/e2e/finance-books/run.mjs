@@ -19,12 +19,22 @@ if (!output || !isAbsolute(output) || !external)
   throw Error('Set FINANCE_BOOKS_SHOTS_DIR to an absolute evidence directory outside this checkout')
 const revision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repo, encoding: 'utf8' }).trim()
 const copy = JSON.parse(await readFile(resolve(repo, 'admin/src/i18n/locales/en-GB/apps.json'), 'utf8')).books
+const tabsCopy = JSON.parse(await readFile(resolve(repo, 'admin/src/i18n/locales/en-GB/apps.json'), 'utf8')).detail
+const chooseAppTab = async (page, id) => {
+  const tab = page.getByTestId('app-detail-tab-' + id)
+  const collapsed = page.getByRole('button', { name: tabsCopy.tabsAria, exact: true })
+  await tab.or(collapsed).waitFor()
+  if (!await tab.isVisible()) await collapsed.click()
+  await tab.click()
+}
 const policyCopy = JSON.parse(await readFile(resolve(repo, 'admin/src/i18n/locales/en-GB/operations.json'), 'utf8')).policy
 const sourceUrl = '/@fs/' + repo.replaceAll('\\', '/') + '/packages/site-agent-browser/src/index.ts'
 const evidence = []; const failures = []
 let browser; let admin; let completed = false
 await mkdir(output, { recursive: true })
 const take = async (page, width, name) => {
+  const setup = page.getByTestId('finance-books-setup')
+  if (!await page.getByRole('dialog').count() && await setup.count()) await setup.scrollIntoViewIfNeeded()
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false,
     width + ' ' + name + ': horizontal overflow')
   await page.screenshot({ path: resolve(output, 'books-' + name + '-' + width + '.png'), fullPage: true })
@@ -39,9 +49,9 @@ try {
     page.on('pageerror', error => errors.push(String(error)))
     try {
       await page.goto(base)
-      await page.getByTestId('app-detail-tab-accounts').click()
+      await chooseAppTab(page, 'accounts')
       await page.getByTestId('finance-books-setup').waitFor({ state: 'detached' })
-      await page.getByTestId('app-detail-tab-about').click()
+      await chooseAppTab(page, 'about')
       const setup = page.getByTestId('finance-books-setup')
       await setup.getByText('Synthetic studio books', { exact: false }).waitFor()
       await page.getByRole('heading', { name: 'Xero', exact: true }).first().waitFor()

@@ -8,6 +8,11 @@ export const chooseDraftTab = async (page, name) => {
   await collapsed.click(); await page.getByRole('option', { name, exact: true }).click()
 }
 export const mainDraftJourney = async ({ page, fixture, adminUrl, take }) => {
+  const retained = [...fixture.rows]
+  fixture.rows.clear()
+  await page.goto(adminUrl + '/finance/live/drafts')
+  await take('empty-inventory', page.getByText('No invoice drafts in this view.', { exact: true }))
+  for (const [id, record] of retained) fixture.rows.set(id, record)
   await page.goto(adminUrl + '/finance')
   const button = page.getByRole('button', { name: 'Invoice drafts', exact: true })
   const menuLink = page.getByRole('link', { name: 'Invoice drafts', exact: true })
@@ -91,7 +96,9 @@ export const storageAndReceiptJourney = async ({ page, fixture, adminUrl, take }
 export const newIntentJourney = async ({ page, fixture, adminUrl, take }) => {
   await page.goto(adminUrl + '/finance/live/drafts')
   await page.getByRole('button', { name: 'New invoice draft', exact: true }).click()
+  await take('new-draft-before-client', page.getByText('No client selected.', { exact: true }).first())
   await page.getByRole('button', { name: 'Choose client', exact: true }).first().click()
+  await take('bill-to-picker', page.getByRole('button').filter({ hasText: 'one@example.invalid' }))
   await page.getByRole('button').filter({ hasText: 'one@example.invalid' }).click()
   await page.getByText('Saved to Finance.', { exact: true }).waitFor()
   const created = new URL(page.url()).pathname.split('/').at(-1)
