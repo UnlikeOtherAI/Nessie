@@ -170,7 +170,9 @@ this product entry can issue a new invoice. Those tests retain all committed
 records and failed history. Cleanup closes only their owned transports/connections;
 no candidate, receipt, event, operation or stuck item is deleted to hide a failure.
 
-Worker: C:/Users/ondre/.t3/worktrees/Nessie/t3-40115433, branch t3/40115433.
+Worker: C:/Users/ondre/.t3/worktrees/Nessie/t3-40115433. Initial verified branch:
+t3/40115433. Final branch: t3/native-invoice-writer; the branch name changed during
+the active turn without a worker rename. The checkout and base stayed unchanged.
 Initial clean HEAD: 37660de36560fa645cba1f03c2a42e2455a7389d. Host: Minis, Windows.
 ChatterBox is unavailable; no registration, resource reservation or inbox evidence
 is claimed. All writes stay inside this assigned worktree.
@@ -181,7 +183,7 @@ TypeScript program checked the five source modules and owned unit suite against
 actual Finance/actor schema sources, with typed declarations standing in for
 Prisma and external service/runtime implementations. It checked six roots/212
 source files with zero diagnostics. It is not generated-Prisma or package graph
-verification. Whitespace checks and final source self-review are also required
+verification. Staged git diff --check and final source self-review passed
 before the scoped commit. Read-only tooling is reached through an ignored local
 node_modules junction; no dependency installation ran.
 
