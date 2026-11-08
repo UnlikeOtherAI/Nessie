@@ -1,6 +1,6 @@
 # Nessie Agent Standards
 
-Initialize the public `executor/` submodule with `git submodule update --init --recursive`; edit its own repository and advance the pin here under [the extraction plan](docs/plans/2026-11-05-executor-public-repository.md). T3 architecture, authority, source composition and qualification follow [the integration guide](docs/plans/2026-11-07-t3-coding-sessions/integration.md); production MCP registration and per-call grants follow [coding-session tools](docs/plans/2026-11-07-t3-coding-sessions/mcp-tools.md).
+Initialize the public `executor/` submodule with `git submodule update --init --recursive`; edit its own repository and advance the pin here under [the extraction plan](docs/plans/2026-11-05-executor-public-repository.md). T3 architecture, authority, source composition and qualification follow [the integration guide](docs/plans/2026-11-07-t3-coding-sessions/integration.md); production MCP registration, fenced catalog tools and per-call grants follow [coding-session tools](docs/plans/2026-11-07-t3-coding-sessions/mcp-tools.md).
 
 When designing or building UI in the admin or Nessie, consult [the UI design skill](skills/ui-design/SKILL.md).
 

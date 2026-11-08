@@ -3,6 +3,13 @@ import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 
 /** Existing protected Access entries, never callable functions or runtime availability claims. */
 export const CODING_SESSION_GRANT_DEFINITIONS: BuiltinToolDefinition[] = [
+  {
+    id: 't3_session_http_orchestration_shellSnapshot', label: 'T3 orchestration.shellSnapshot',
+    summary: 'Permit the original T3 shell catalog read.',
+    description: 'Requires coding_sessions_read and current whole-source authority. '
+      + 'This protected grant is not a callable function or an execution grant.',
+    safe: true,
+  },
   ...(['coding_sessions_read', 'coding_sessions_execute'] as const).map(scope => ({
     id: scope, label: scope === 'coding_sessions_read' ? 'Read coding sessions' : 'Direct coding sessions',
     summary: scope === 'coding_sessions_read'

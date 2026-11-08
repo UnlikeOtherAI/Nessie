@@ -1016,12 +1016,12 @@ custody service. Retain launch failures when that prerequisite is absent.
 Source-only contract and adapter fixtures are described in
 [coding-session tools](../plans/2026-11-07-t3-coding-sessions/mcp-tools.md).
 The shared `test:coding-session-mcp` Turbo task declares `dependsOn: ["^build"]`,
-`cache: false` and `env: ["DATABASE_URL", "TZ"]` for the four owning-package
+`cache: false` and `env: ["DATABASE_URL", "TZ"]` for the five owning-package
 scripts. No dependency build may be skipped.
 
 With an allocated serial Maxis lane and `DATABASE_URL` exported, run
 `pnpm exec turbo run test:coding-session-mcp --filter=@nessie/executor-manage
---filter=@nessie/worker --filter=@nessie/api --filter=@nessie/admin --concurrency=1`.
+--filter=@nessie/worker --filter=@nessie/api --filter=@nessie/admin --filter=@nessie/schemas --concurrency=1`.
 Use `NODE_OPTIONS=--max-old-space-size=512` for the test phase, including the
 admin runner's child process. Build/typecheck prerequisites use
 at most 5120 MiB. The public schema fixture joins the existing
@@ -1039,6 +1039,15 @@ fixtures are authored and unrun. Root's serial lane must also rebuild the worker
 Live acceptance requires the five offered finite reads through external MCP and
 an ordinary internal agent run, then grant withdrawal and same-input recovery;
 record exact environment/source revisions and actual outputs.
+
+Catalog additions in those production endpoint/worker fixtures cover the actual
+canonical catalog service, exact method grants, revocation and same-input retry.
+`@nessie/schemas#test:coding-session-mcp` adds `t3-catalog-tools.test.ts` for the
+shared table, strict queries, original encoded replies/mappings/fences and the
+131072-byte UTF-8 envelope refusal. The executor-manage grant fixture checks the
+shell grant registration and all four table-to-canonical-key mappings. These
+additions are authored and unrun; include positive active/older/archive/family
+reads, cursor staleness and oversized-result refusal in the real tool journeys.
 
 The in-memory MCP SDK wire fixture proves registered adapter behavior against
 a synthetic gateway. It does not qualify live UOA authority, native custody,

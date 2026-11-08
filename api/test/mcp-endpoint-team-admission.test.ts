@@ -5,6 +5,7 @@ import Fastify from 'fastify'
 import type { AgentAccessScope, PrismaClient } from '@prisma/client'
 import { UoaAssuranceUnavailableError, UoaOrgRequestRejectedError, type PinnedFetch } from '@nessie/runtime'
 import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
+import { T3_CATALOG_TOOL_OPERATIONS } from '@nessie/schemas/t3-session/catalog'
 
 import { registerMcpEndpointRoutes } from '../src/routes/mcp-endpoint.js'
 import type { RouteDeps } from '../src/routes/types.js'
@@ -32,10 +33,12 @@ const fixture = async (multipleTeams = false) => {
   const custodyReads: string[] = []
   const upstreamReads: string[] = []
   const admitted: AuthorizedActionContext[] = []
+  const catalogReads: unknown[] = []
   let scopes: AgentAccessScope[] = ['boards_read']
   const teamRow = (id: string) => ({ id, externalOrgId: 'uoa-org', externalTeamId: identityFor(id).teamId,
     project: { deletedAt: null, organizationId: ORG } })
   const prisma = {
+    executorT3Environment: { findUnique: async (query: unknown) => { catalogReads.push(query); return null } },
     agentAccessCredentialTeam: { findMany: async () => multipleTeams
       ? [{ projectId: PROJECT, teamId: OTHER, uoaIdentity: identityFor(OTHER) }] : [] },
     organization: { findUnique: async () => ({ externalOrgId: 'uoa-org' }) },
@@ -108,7 +111,7 @@ const fixture = async (multipleTeams = false) => {
     const envelope = JSON.parse(data.slice(6))
     return JSON.parse(envelope.result.content[0].text) as { code?: string; error?: string }
   }
-  return { app, call, rpc, custodyReads, upstreamReads, admitted,
+  return { app, call, rpc, custodyReads, upstreamReads, admitted, catalogReads,
     setScopes: (value: AgentAccessScope[]) => { scopes = value },
     setCustody: (value: typeof custody) => { custody = value } }
 }
@@ -168,6 +171,42 @@ test('production MCP endpoint registers actual finite T3 gateway and rechecks sc
   f.setCustody('revoked')
   assert.match(JSON.stringify(await schema()), /AGENT_TEAM_REVOKED/)
   assert.match(JSON.stringify(await read()), /AGENT_TEAM_REVOKED/)
+  assert.ok(f.upstreamReads.every(team => team === identityFor(OTHER).teamId))
+})
+
+test('production MCP catalog registration uses real read service and current scope/team admission', async t => {
+  const f = await fixture(true)
+  t.after(() => f.app.close())
+  const listed = await f.rpc('tools/list') as { tools: Array<{ name: string; annotations?: { readOnlyHint?: boolean } }> }
+  const tools = listed.tools.filter(tool => tool.name.startsWith('nessie_t3_catalog_'))
+  assert.deepEqual(tools.map(tool => tool.name).sort(), T3_CATALOG_TOOL_OPERATIONS.map(op => `nessie_${op.name}`).sort())
+  assert.ok(tools.every(tool => tool.annotations?.readOnlyHint === true))
+  const read = () => f.rpc('tools/call', { name: 'nessie_t3_catalog_http_orchestration_shellSnapshot',
+    arguments: { teamId: OTHER, query: { executorId: PROJECT, environmentId: 'prostředí/原文' } } })
+  for (const scope of [[], ['coding_sessions_execute']] as AgentAccessScope[][]) {
+    f.setScopes(scope)
+    assert.match(JSON.stringify(await read()), /coding_sessions_read/)
+    assert.equal(f.catalogReads.length, 0)
+  }
+  f.setScopes(['coding_sessions_read'])
+  assert.match(JSON.stringify(await read()), /denied/, 'actual producer refuses an absent source')
+  assert.deepEqual(f.catalogReads, [{ where: { executorId_environmentId: {
+    executorId: PROJECT, environmentId: 'prostředí/原文',
+  } }, select: { routeKey: true } }])
+  for (const operation of T3_CATALOG_TOOL_OPERATIONS.slice(1)) {
+    const query = { executorId: PROJECT, environmentId: 'prostředí/原文',
+      ...(operation.method === 'orchestration.getThreadFamily' ? { threadId: 'rodina/原文' } : {}),
+      ...(operation.method === 'orchestration.getOlderSettledThreads' ? { cursor: 'unchanged-cursor' } : {}) }
+    const result = await f.rpc('tools/call', { name: `nessie_${operation.name}`, arguments: { teamId: OTHER, query } })
+    assert.equal(result.isError, true)
+    assert.match(JSON.stringify(result), /denied|stale/)
+  }
+  f.setScopes([])
+  assert.match(JSON.stringify(await read()), /coding_sessions_read/)
+  f.setScopes(['coding_sessions_read'])
+  f.setCustody('revoked')
+  assert.match(JSON.stringify(await read()), /AGENT_TEAM_REVOKED/)
+  assert.equal(f.catalogReads.length, 3)
   assert.ok(f.upstreamReads.every(team => team === identityFor(OTHER).teamId))
 })
 

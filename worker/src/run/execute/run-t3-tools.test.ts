@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { executorT3ToolOperations } from '@nessie/schemas/t3-session'
+import { T3_CATALOG_TOOL_OPERATIONS } from '@nessie/schemas/t3-session/catalog'
 import { createRunToolCatalog } from '../tool-catalog-adapter.js'
 import type { ExecutorToolset } from '../executor-toolset.js'
 import type { McpToolset } from '../mcp-toolset.js'
@@ -85,4 +86,50 @@ test('absent production dependencies add no ordinary T3 tools', async () => {
   assert.equal(await attachRunT3Tools({} as ExecutionDependencies, context, actor, native), native)
   const implemented = executorT3ToolOperations().find(operation => operation.name === name)
   assert.ok(implemented && implemented.kind === 'finite' && implemented.receipt === 'none')
+})
+
+test('catalog composition uses exact canonical grants and refuses revoked or absent source authority', async () => {
+  let policy: Record<string, boolean> = {}
+  let sourceReads = 0
+  let registryEnabled = true
+  const db = {
+    agent: { findUnique: async () => ({ organizationId: id, deletedAt: null, toolPolicy: policy }) },
+    toolRegistryEntry: { findMany: async (q: { where: { toolId: { in: string[] } } }) =>
+      registryEnabled ? q.where.toolId.in.map(toolId => ({ toolId })) : [] },
+    executorT3Environment: { findUnique: async () => { sourceReads++; return null } },
+  }
+  const deps = { prisma: { ...db, $transaction: async (fn: (tx: typeof db) => unknown) => fn(db) },
+    personalInferenceConfig: { mode: 'local', api: { publicUrl: 'https://api.example.test' } },
+    humanAuthorityAdmission: {}, executorCommandEncryptionSecret: 'synthetic-encryption-key',
+  } as unknown as ExecutionDependencies
+  for (const operation of T3_CATALOG_TOOL_OPERATIONS) {
+    const grant = { coding_sessions_read: true, [operation.grantKey]: true }
+    policy = grant
+    const toolset = await attachRunT3Tools(deps, context, actor, empty())
+    const catalog = createRunToolCatalog({ builtins: [], executorDescriptors: [],
+      mcpToolset: { entries: [] } as unknown as McpToolset, codingSessions: toolset.t3Tools?.catalog })
+    assert.ok(catalog.hasOperation(operation.name))
+    assert.ok(catalog.execute({ action: 'load', operationIds: [operation.name] }).success)
+    const execute = createExecutorToolExecution(deps, context, toolset)
+    const args = { executorId: other, environmentId: 'prostředí/原文',
+      ...(operation.method === 'orchestration.getThreadFamily' ? { threadId: 'rodina/原文' } : {}),
+      ...(operation.method === 'orchestration.getOlderSettledThreads' ? { cursor: 'unchanged-cursor' } : {}) }
+    const before = sourceReads
+    policy = { coding_sessions_execute: true, [operation.grantKey]: true }
+    assert.match((await execute(operation.name, args, 'same-call', actor)).output, /TOOL_NOT_GRANTED/)
+    policy = { coding_sessions_read: true, [operation.name]: true }
+    assert.match((await execute(operation.name, args, 'same-call', actor)).output, /TOOL_NOT_GRANTED/,
+      'the adapter name does not invent another canonical operation grant')
+    policy = grant
+    registryEnabled = false
+    assert.match((await execute(operation.name, args, 'same-call', actor)).output, /TOOL_NOT_GRANTED/)
+    assert.equal(sourceReads, before)
+    registryEnabled = true
+    const result = await execute(operation.name, args, 'same-call', actor)
+    assert.equal(result.success, false)
+    // An opaque cursor is interpreted only by the real service and may already be stale.
+    assert.match(result.output, /denied|stale/)
+    if (operation.method !== 'orchestration.getOlderSettledThreads') assert.equal(sourceReads, before + 1)
+    assert.equal((await toolset.dispatch(operation.name, args, 'bypass')).success, false)
+  }
 })
