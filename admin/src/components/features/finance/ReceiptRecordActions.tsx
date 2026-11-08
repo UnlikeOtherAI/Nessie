@@ -6,8 +6,8 @@ import { FormActions } from '../../shared/FormActions'
 import type { FinanceSession } from './finance-records'
 import { receiptForScreen } from './receipt-editor'
 
-export const ReceiptRecordActions = ({ screenId, session, command }: {
-  screenId: string; session: FinanceSession; command: (id: string, destination: string) => void
+export const ReceiptRecordActions = ({ screenId, session, command, blocking = false }: {
+  screenId: string; session: FinanceSession; command: (id: string, destination: string) => void; blocking?: boolean
 }) => {
   const { t } = useTranslation('finance')
   const [remove, setRemove] = useState<string | null>(null)
@@ -19,11 +19,11 @@ export const ReceiptRecordActions = ({ screenId, session, command }: {
     {screenId === 'receipt_line_new' && existing ? <button type="button"
       className="admin-button admin-button-danger w-fit" onClick={() => setRemove(line.line.id)}>
       {t('receipts.removeLine')}</button> : null}
-    <ConfirmDialog open={Boolean(remove && remove === line?.line.id)} destructive
+    <ConfirmDialog open={Boolean(remove && remove === line?.line.id)} destructive blocking={blocking}
       title={t('receipts.removeLineTitle')} body={line?.line.description ?? ''}
       confirmLabel={t('receipts.removeLine')} cancelLabel={t('cancel')} onCancel={() => setRemove(null)}
       onConfirm={() => { setRemove(null); command('receipt-line-remove', 'receipt_lines') }} />
-    <Dialog open={Boolean(pending)} title={t('receipts.leaveTitle')}
+    <Dialog open={Boolean(pending)} title={t('receipts.leaveTitle')} blocking={blocking}
       onClose={() => command('receipt-leave-keep', pending?.screen ?? screenId)}>
       <p>{t('receipts.leaveBody')}</p>
       <FormActions className="[&>div]:min-w-0 [&>div]:flex-wrap [&>div]:justify-end">

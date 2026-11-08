@@ -1,7 +1,6 @@
 import { reportNavigationPath, withReportRoute } from './report-route'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useViewport } from '../../../hooks/useViewport'
 import { ScreenHeader } from '../../shared/ScreenHeader'
 import { PageBody, PageFooter } from '../../shared/PageBody'
@@ -40,6 +39,9 @@ import { ledgerMovementForScreen } from './ledger-identity'
 import { beginFileSelection, finishFileSelection, fileScreens, inspectReceiptFile } from './receipt-files'
 import { editIntakeField, intakeFieldValues } from './intake-rules'
 import { isReceiptSourceScreen, receiptOriginal } from './receipt-source'
+import { FinanceTaskPresentation, type FinanceScreenAddress, type FinanceScreenPresentation } from './FinanceTaskPresentation'
+import { FinanceTaskDialog } from './FinanceTaskDialog'
+import { financeTaskContent, findFinanceTaskControl } from './finance-task-content'
 
 const loadScreens = async (phone: boolean) => {
   const [desktop, mobile] = await Promise.all([import('./data/desktop.json'),
@@ -49,11 +51,12 @@ const loadScreens = async (phone: boolean) => {
 }
 
 /** Native Nessie controls over the complete, authored Finance mock inventory. */
-export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId, reportSourceId }: {
-  screenId: string; page?: number; pageSize?: number; receiptId?: string; reportSourceId?: string
-}) => {
+export const FinanceMockScreen = (address: FinanceScreenAddress) => <FinanceTaskPresentation address={address}
+  render={props => <FinanceScreenContent {...props} />} />
+
+const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourceId, active, task,
+  open }: FinanceScreenPresentation) => {
   const { t } = useTranslation('finance')
-  const open = useOpenRoute()
   const phone = !useViewport().atLeast.md
   const [loaded, setLoaded] = useState<{ phone: boolean; screens: Record<string, MockScreen> } | null>(null)
   const stored = useFinanceMock()
@@ -62,13 +65,13 @@ export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId, reportS
     const scoped = withReportRoute(withReceiptRoute(stored, receiptId), reportSourceId)
     return { ...scoped, state: receiptViewState(scoped, screenId) }
   }, [stored, receiptId, screenId, reportSourceId])
-  const { openAttachment, attachmentViewer } = useAttachmentViewer(null)
+  const { openAttachment, attachmentViewer } = useAttachmentViewer(null, { blocking: Boolean(task) })
   const [downloadFailed, setDownloadFailed] = useState(false)
   useEffect(() => {
-    if (Object.hasOwn(navigation.destinations, screenId)) {
+    if (active && Object.hasOwn(navigation.destinations, screenId)) {
       updateFinanceMock(current => current.menuScreen === screenId ? current : { ...current, menuScreen: screenId })
     }
-  }, [screenId])
+  }, [active, screenId])
   useEffect(() => {
     let current = true
     void loadScreens(phone).then(screens => {
@@ -85,7 +88,7 @@ export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId, reportS
   const screen = view?.screen
   const presentation = useMemo(() => screen ? financePresentation(screen) : undefined, [screen])
   const navigate = (route: string) => act([{ type: 'navigation', targetRoute: route }])
-  const act = (actions: MockAction[], nodeId?: string) => {
+  const act = (actions: MockAction[], nodeId?: string, dismiss = false) => {
     if (teamContext.signal.aborted) return
     if (phone && nodeId !== 'finance-menu-doorway'
       && (navigation.controls as Record<string, string>)[nodeId ?? ''] === 'financeMenu') {
@@ -124,7 +127,8 @@ export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId, reportS
       nextSession = result.session
       return result.session
     })
-    if (destination) void open(reportNavigationPath(receiptNavigationPath(destination, nextSession), nextSession))
+    if (destination) open(reportNavigationPath(receiptNavigationPath(destination, nextSession), nextSession),
+      undefined, nodeId, dismiss || Boolean(task && nodeId === task.dismissId))
   }
   const runtime: MockRuntime = {
     screenId,
@@ -199,8 +203,31 @@ export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId, reportS
     onSelect: () => act(node.interaction ?? [], node.id),
   }))
   const actor = screenId === 'agent_personal' ? 'Personal assistant' : String(snapshot.state.finance_actor ?? 'CFO')
+  const body = hasHeader ? content.slice(content[1]?.component === 'divider' ? 2 : 1) : content
+  const recordActions = <>
+    {screen && active ? <FinanceRecordActions screenId={screenId} session={snapshot} field={runtime.field}
+      command={(id, targetRoute) => act([{ type: 'navigation', targetRoute }], id)} /> : null}
+    {screen && active ? <ReceiptRecordActions screenId={screenId} session={snapshot} blocking={Boolean(task)}
+      command={(id, targetRoute) => act([{ type: 'navigation', targetRoute }], id)} /> : null}
+  </>
+  if (task) {
+    const dismiss = findFinanceTaskControl(content, task.dismissId) ?? back
+    const close = () => act(dismiss?.interaction ?? [{ type: 'navigation', targetRoute: task.home }], dismiss?.id, true)
+    const compact = financeTaskContent(body, snapshot.state, dismiss?.id)
+    return <FinanceTaskDialog key={screenId} title={title ?? t('loading')} screenId={screenId} onClose={close}
+      dismissId={dismiss?.id} dismissLabel={task.dismissId ? mockText(dismiss?.props?.label) : undefined}
+      footer={<MockNodes nodes={compact.actions} runtime={runtime} />}
+      help={presentation?.help.length ? <MockNodes nodes={presentation.help} runtime={runtime} /> : undefined}>
+      {settingsError(snapshot, screenId) ? <Notice tone="danger" role="alert">
+        {t(`validation.${settingsError(snapshot, screenId)}`)}</Notice> : null}
+      {snapshot.records.ledger.error?.screen === screenId ? <Notice tone="danger" role="alert">
+        {t(`ledgerValidation.${snapshot.records.ledger.error.key}`)}</Notice> : null}
+      {screen ? <MockNodes nodes={compact.nodes} runtime={runtime} /> : <p role="status">{t('loading')}</p>}
+      {recordActions}{attachmentViewer}
+    </FinanceTaskDialog>
+  }
   const pageView = <div className="flex h-full min-h-0 min-w-0 flex-col" data-finance-screen={screenId}>
-    <ScreenHeader title={title ?? t('notFound')} wrapTitle flowOwnsBack={Boolean(back)}
+    <ScreenHeader active={active} role={active ? 'screen' : 'panel'} title={title ?? t('notFound')} wrapTitle flowOwnsBack={Boolean(back)}
       onBack={back ? () => act(back.interaction ?? [], back.id) : undefined}
       leading={screenId.startsWith('agent_') ? <IdentityTile size={24} imageUrl={null}
         label={actor} fallback={{ kind: 'initials', text: actor === 'Personal assistant' ? 'PA' : 'CFO' }} />
@@ -218,12 +245,9 @@ export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId, reportS
           <div className="flex flex-wrap items-center gap-2">
             <MockNodes nodes={screen.context} runtime={{ ...runtime, compactControls: true }} /></div>
           <MockNodes key={snapshot.epoch}
-          nodes={hasHeader ? content.slice(content[1]?.component === 'divider' ? 2 : 1) : content}
+          nodes={body}
           runtime={runtime} /></div>}
-      {screen ? <FinanceRecordActions screenId={screenId} session={snapshot} field={runtime.field}
-        command={(id, targetRoute) => act([{ type: 'navigation', targetRoute }], id)} /> : null}
-      {screen ? <ReceiptRecordActions screenId={screenId} session={snapshot}
-        command={(id, targetRoute) => act([{ type: 'navigation', targetRoute }], id)} /> : null}
+      {recordActions}
       </div>
     </PageBody>
     {view?.pagination ? <PageFooter><PaginationFooter canNext={view.pagination.page + 1 < view.pagination.pageCount}
@@ -239,6 +263,6 @@ export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId, reportS
     /></PageFooter> : null}
     {attachmentViewer}
   </div>
-  return presentation?.help.length ? <FinanceHelpLayout screenId={screenId}
+  return active && presentation?.help.length ? <FinanceHelpLayout screenId={screenId}
     help={<MockNodes nodes={presentation.help} runtime={runtime} />}>{pageView}</FinanceHelpLayout> : pageView
 }
