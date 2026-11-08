@@ -557,3 +557,20 @@ or activate passive retained state. The protected startup parser/creator and
 corrected resource loader still need parent integration. Fixed entry, full
 inspect/open registration, admitted SDK serialization, immutable history child,
 recovery/clearance and installed manual flows remain incomplete.
+
+Final public head for this source checkpoint:
+`171843aba08fe691287ce78700595e4cf7037b36` on `t3/session-runtime-composition`.
+`bd95514024845012e08db7641607c45a4bc92330` registers `core/EngineGraph.ts`
+in `packaging/session-engine/library-inputs.json`; that one authored-input entry
+is the additional shared manifest hunk. The last commit withholds original
+settings/provider decoder diagnostic values behind fixed refusal errors and
+adds one unrun fixture. Three modules passed another builtin syntax parse.
+
+A final source-only replay included both request-privacy and workspace families:
+148 patched TS/MJS/JS modules parsed without linking or evaluation at 256 MiB.
+Composed manifest SHA-256:
+`531d2fc2d9b85ff463620d044174dccaa75689e0d114251d1874ff6c73a92793`.
+This is source inventory, not compiler/runtime qualification. The source owner
+has pushed the agreed snapshot method at `9b71dc9844ee26b8a7cb758f8417c9db8b33097e`;
+runtime awaits its parent-integrated checkpoint together with the protected
+creator/parser before dependent entry and importer composition.
