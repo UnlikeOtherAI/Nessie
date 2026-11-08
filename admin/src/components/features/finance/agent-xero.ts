@@ -27,8 +27,12 @@ export const reduceXeroReview = (command: FinanceCommand, transition: FinanceTra
     || receipt.sourceId !== review.sourceId || JSON.stringify(receipt.values) !== JSON.stringify(review.values)) {
     return { session: withAgent(session, { error: { screen: 'agent_xero', key: 'sourceChanged' } }), destination: 'agent_xero' }
   }
-  if (nodeId === 'button_3184') return { session, destination: 'agent_xero' }
   const prior = receipt.delivery
+  if (nodeId === 'button_3184') return { session: prior ? putReceipt(session, { ...receipt,
+    delivery: freezeReport({ ...prior, connectionReviewed: true }) }) : session, destination: 'agent_xero' }
+  if (prior?.status === 'failed' && !prior.connectionReviewed && nodeId === 'button_2517') {
+    return { session, destination: 'xero_draft_reconnect' }
+  }
   if (prior?.status === 'created' && prior.sourceRevision === review.revision) return { session, destination: 'receipt_xero_sent' }
   if (prior && prior.sourceRevision !== review.revision && review.priorRequestId !== prior.id) return {
     session: withAgent(session,
@@ -39,7 +43,8 @@ export const reduceXeroReview = (command: FinanceCommand, transition: FinanceTra
     : `receipt-delivery-${receipt.id}-${receipt.revision}`,
     sourceRevision: review.revision, values: structuredClone(review.values), status,
     sourceId: review.sourceId, filename: review.filename, connectionId: review.connectionId,
-    actor: review.actor, localOnly: true as const })
+    actor: review.actor, localOnly: true as const,
+    ...prior?.connectionReviewed ? { connectionReviewed: true as const } : {} })
   session = putReceipt(session, { ...receipt, delivery, deliveryHistory: prior && prior.id !== delivery.id
     ? [...receipt.deliveryHistory ?? [], prior] : receipt.deliveryHistory })
   session = withAgent(session, { error: undefined })

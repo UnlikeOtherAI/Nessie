@@ -125,6 +125,10 @@ try {
     assert.deepEqual(errors, []); assert.deepEqual(requests, [])
     await context.close()
   }
+  if (!base && (execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim() !== revision
+    || execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).trim())) {
+    throw new Error('Source revision changed during the acceptance replay')
+  }
   await writeFile(resolve(output, 'receipt.json'), JSON.stringify({ revision, tree, dirty, base, host: process.env.COMPUTERNAME,
     receipts, downloads }, null, 2))
   console.log(JSON.stringify({ revision, tree, base, states: receipts.length, downloads: downloads.length }))
