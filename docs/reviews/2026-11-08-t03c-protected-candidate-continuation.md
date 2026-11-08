@@ -1,0 +1,191 @@
+# T03C continuation: protected candidate remains unqualified
+
+The preserved T03C implementation is recovered into an exclusive new checkout.
+Two further launch/lifetime corrections are authored. No compiler, test suite,
+provider, database, signing command or installation ran in this continuation.
+The parent has been asked for a bounded native qualification window.
+
+## Source and preservation
+
+- Assigned checkout: `C:/Users/ondre/.t3/worktrees/Nessie/t3-2b296112` on Maxis.
+- Private and public branches: `t3/t03c-custody-continuation`.
+- Private base: `426cafa72642f6addd72712779e3da639bb26084`.
+- Preserved private head: `ab86cafabb41be9284aa171bf65d132e19bd1535`,
+  with code at `d8967174b7ac2f8608790728331f7fb54bd35157`.
+- Preserved public head: `244ebb46dee2c4ea441173c2fb9a0eae25570d11`.
+- Private source merge: `025b7e250c9459d5477d95a88c6a0e30950205fb`.
+- Public source merge: `c336ce17bbda9a6361815646abf5a991cd900b17`.
+  It combines the preserved transport with the qualified
+  `7bfc7da24ecc5908004c367e6f21121ad3c83bd8` historical-capture base.
+  Both merges were conflict-free. No files in `packaging/session-engine` or
+  `packages/t3-session-source` changed in the public merge.
+- Public continuation code and regression fixtures:
+  `d5f6ab311ef477245e7126f7db97603074f37847`.
+- The private gitlink remains `7bfc7da24ecc5908004c367e6f21121ad3c83bd8`.
+  The parent owns pin advancement and final integration.
+
+The old recovery owner reported completed before this continuation. The old
+checkout was not edited. Its uncommitted
+`20261108004000_original_private_session_custody/migration.sql` was read only
+for its digest, which still equals
+`9a091bbed4f0e8b7a128f84415d9a419be56c758b0735fe9c6663b5a63a0976d`.
+It was not copied into migrations, frozen, executed or replaced. The recovery
+manifest, old dependency outputs and old database targets remain untouched.
+
+The historical [transport report](2026-11-08-t03c-effect-transport-qualification.md)
+retains its original results: public 7, private 35, API 8 and worker 4 passes;
+effects 18 passes and 4 failures; native receiver 4 passes. Those results are
+not reruns against this continuation.
+
+## Corrections and self-review
+
+`executor/src/coding-session/terminal-driver.ts` now uses the existing
+`executorChildCommand` for `terminal-session-process`. The previous raw packaged
+Node child was contained by the outer Job but was not registered by the managed
+creator. Its inner ConPTY helper therefore could not satisfy `HostAcquire`'s
+direct-parent generation and exact release check. The fixed helper retains the
+normal CLI entry, inherited pipes, original effect carrier and configured
+terminal program. No arbitrary loader or fixture entry joins managed custody.
+The existing child-command fixture now explicitly covers this terminal command
+on Windows and macOS. Actual terminal launch remains unrun.
+
+`executor/native/src/job_run.rs` explicitly terminates its existing Job after
+the program exits and before service host-lease release. The authorized relay
+owns a duplicate Job handle; dropping the main handle alone cannot trigger
+kill-on-close while that duplicate remains. The root's exit status is retained
+when termination succeeds. Failure stays a refusal, and the service still owes
+positive whole-job clearance. The new kernel regression keeps a duplicate
+handle alive while checking that explicit termination ends a suspended synthetic
+child. It is authored, not executed, and supplies no release or human authority.
+
+Static review checked that the terminal's inner launch still consumes the signed
+original operation and that service `Register` and `HostAcquire` retain their
+actual process/token, parent-generation, release and machine-fence checks. No
+service admission, personal-provider, original-human, capture or source-filter
+contract is relaxed. The changes leave the qualified historical projection and
+all exact original T3 identities untouched.
+
+## Observed installed prerequisites
+
+Read-only inspection on Maxis found the running `NessieExecutor` service under
+`NT SERVICE\NessieExecutor`, installed at `C:/Program Files/Nessie Executor`.
+Its manifest names version `1.0.13`, source
+`e799a7aa3dc53d8430a925ba3027b2039adca7ae`, Node `22.23.4`, format 1,
+managed guard 2 and launch-consumer protocol 2.
+
+| Installed file | SHA-256 |
+| --- | --- |
+| Native helper | `5db9257fd1b65bd5622461aede4a50ae2c7c0df553d7681aac1be9bf89b537a5` |
+| Service | `217dd62a435f92f66650d79c37b9f16affbb44000e4d39abccddee5b8270391f` |
+| Tray | `d5098d4fc528d2be4fbe741c8f7bcae69a8e734812222d7635cf302c67b3e63a` |
+
+All three match their manifest digests. `Get-AuthenticodeSignature` reported
+`Valid`, the exact UnlikeOtherAI legal publisher and a timestamp certificate.
+This inspection did not run SignTool, inspect the profile EKU, launch a native
+command, or establish this candidate's compatibility.
+
+The installed source and this branch have different service pipe/security,
+Windows common release, peer-inspection and update-admission implementations.
+The installed source has `peer_inspection.rs`, `pipe_io.rs` and
+`release_directory_tests.rs` which this assigned base lacks. Parent review must
+reconcile the approved protected candidate before any install. Neither an old
+manifest nor an installed launcher's signature proves the new source eligible.
+No extra source branches or installed artifacts were imported here.
+
+The existing Maxis signing README and `sign.ps1` were inspected. They provide
+the existing Azure publisher/profile via the machine's own interactive session,
+preserve unsigned input and old outputs, and verify signatures and hashes. No
+Azure token, cache or credential contents were read or copied. Signing has not
+been attempted.
+
+## Bounded qualification request
+
+All heavy stages require the parent's serial window, no overlapping job, a
+fresh 12 GiB free-memory floor, concurrency 1, compiler heaps at most 5120 MiB
+and test heaps at most 512 MiB. ChatterBox tools were unavailable; the request
+and concrete prerequisites were sent directly to the parent. No idle resource
+reservation or memory polling was started.
+
+The first requested tranche uses only this checkout's native source and target
+directory. It does not install dependencies from another checkout, sign or
+install a package:
+
+```powershell
+$env:PATH = "$env:USERPROFILE\.cargo\bin;$env:PATH"
+$env:CARGO_BUILD_JOBS = '1'
+$env:CARGO_INCREMENTAL = '0'
+$env:CARGO_TARGET_DIR = Join-Path (Get-Location) '.artifacts/t03c/native'
+cargo test --locked --release --jobs 1 --manifest-path executor/native/Cargo.toml job_run::imp::tests::explicit_job_termination_ends_children_while_the_relay_retains_a_handle -- --test-threads=1
+cargo test --locked --release --jobs 1 --manifest-path executor/native/Cargo.toml session_effect::tests -- --test-threads=1
+```
+
+Subsequent dependency/build and functional qualification needs a separate window:
+own frozen script-disabled installation, audited private Git producer preparation,
+Prisma generation and a parent-reviewed additive custody migration. The committed
+migrations currently do not create `ExecutorPrivateSessionOwner` or
+`ExecutorPrivateSessionAdmission`. Fresh database gates cannot truthfully run
+without that prerequisite. Do not silently borrow the old 749-migration target.
+Use the existing Turbo `test:executor-private-assignments` and
+`test:executor-session-effects` tasks, with an exported dedicated `DATABASE_URL`,
+`TZ=UTC`, the standard fixture encryption ring and `--concurrency=1` after the
+prerequisite is admitted. Preserve failures and zero-skip counts.
+
+For a protected candidate, first resolve the installed-source difference above.
+Build only the approved exact source and necessary launch consumers using the
+supported Node 22 preparation and native release producer. Record unsigned SHA,
+source SHA and build inputs before using Maxis' existing signer. Sign copies,
+verify publisher, profile EKU, timestamp and SignTool, then produce the manifest
+from those final bytes and seal the final launch-consumer hashes. The parent
+must approve the actual protected installation/service plan before it runs;
+the current assignment does not authorize changing the daily service or durable
+machine fences. No manual registry, custody-state or manifest substitution is
+an alternative to the supported package path.
+
+The signed journey must enter the fixed CLI through `managed-runtime`, then the
+normal admitted coding bridge and host. Configure only disposable synthetic
+provider programs and workspace/state; use real signed owning-route checks.
+Exercise native launch, revoked input, active deferred Codex input, crash before
+and after outcome, ConPTY, guard lifetime and descendant clearance. Record exact
+helper/manifest/service/runtime hashes and process generations. The existing
+development-Node TypeScript tests cannot be launched as a substitute fixed CLI
+bundle. No generic managed test loader or personal provider is authorized.
+
+## Tool-worker handoff
+
+This tranche adds no new public tool or user-visible operation. All surfaces
+must enter the existing admitted operation; the private signed authority route
+and native control pipes are internal enforcement, never callable tool bypasses.
+
+| Canonical operation | Input/result and mode | Authority and retry |
+| --- | --- | --- |
+| `session_start` | Existing managed bridge arguments; finite result with exact new session, immutable `startEvidence` and `request_and_host_created` phase | Fresh original control custody and accepted command; preserve command ID. Missing host outcome stays uncertain and cannot relaunch on replay. |
+| `session_send`, `session_interrupt`, `session_close`, `session_answer`, `session_review` | Existing method arguments and finite scoped result | Exact admitted session/generation, current control custody and signed execute/publish checks. Every deferred effect retains its own original carrier. Never substitute another command on timeout. |
+| `session_list`, `session_status`, `terminal_read` | Finite managed selection/result; list at most 32 admitted identities with explicit next cursor | Read purpose, exact original-session admission, selected-team/current caller checks. A cursor grants nothing. This managed provider filter is not the T3/Codex/Claude source filter or complete historical catalog. |
+| `session_view` / bridge `session_conversation` | Existing captured requester lease and bounded viewer frames | Read-only exact session; reconsume at collection and final publication. Not an unlimited JSON transcript result. |
+| `session_user_action` | Existing finite action; narrows to the exact send/interrupt/answer operation | Original action-bound control carrier; viewer/read admission cannot renew custody. |
+
+The public types are in `packages/protocol/src/executor-session-authority.ts`.
+Private preparation/consumption is in `executor-session-command-authority.ts`,
+`executor-session-authority-check.ts` and `executor-session-view-authority.ts`.
+`callSessionSurface`, `validateScopedCodingResult` and the effect broker preserve
+the same boundary for the existing transports. WebMCP and internal/external MCP
+registrations belong to their dedicated owners. None was added or executed here.
+
+The inherited private registration hunks are `api/package.json`,
+`packages/executor-manage/package.json`, `packages/team-admin/package.json`,
+`worker/package.json`, `turbo.json` and the custody signpost in `AGENTS.md`.
+The inherited public registrations are `package.json`,
+`scripts/turbo.public.json`, protocol exports and its `AGENTS.md` signpost.
+These came from the specifically assigned preserved commits. The continuation
+adds no new root task or package manifest hunk. Parent integration must reconcile
+those shared registrations with sibling work; do not overwrite an integrated
+registry with this branch's whole file.
+
+## Checks actually performed
+
+Git merge/source and manifest comparisons, old-draft SHA-256, scoped diff checks,
+Node 24.19.0 builtin TypeScript syntax checking with a 128 MiB heap, and Rustfmt
+on the changed native file. These are static checks only. No dependency install,
+Turbo, Cargo, database, signing, native launch, browser or provider journey ran.
+No new rendered UI is introduced. Keep this continuation unqualified until the
+requested native gates and actual protected synthetic journey have evidence.
