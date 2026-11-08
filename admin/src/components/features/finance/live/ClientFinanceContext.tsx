@@ -1,3 +1,5 @@
+import { FinanceNativeSummary } from '../native-summary/FinanceNativeSummary'
+import { FinanceNativeTeamDoorway } from '../native-summary/FinanceNativeTeamDoorway'
 import { ClientDraftDoorway } from '../drafts/ClientDraftDoorway'
 import { useTranslation } from 'react-i18next'
 import type { FinanceClientCapabilities, FinanceClientRef } from '@nessie/schemas'
@@ -21,6 +23,7 @@ export const ClientFinanceContext = (props: ContextProps) => {
     <div className="grid min-w-0 gap-4 [overflow-wrap:anywhere]" data-nessie-private>
       <FinanceClientState state={state} recovery={retiredLink ? 'link' : 'source'} retry={capabilities.refetch} />
       <ClientDraftDoorway reference={savedReference} />
+      {savedReference ? <FinanceNativeSummary reference={savedReference} /> : <FinanceNativeTeamDoorway />}
     </div>
   if (!capabilities.data) return failure(capabilities.isError ? financeFailureState(capabilities.error) : 'pending')
   if (capabilities.data.state !== 'ready') return failure(capabilities.data.state)
@@ -58,6 +61,7 @@ const ResolvedClientFinanceContext = ({ reference, source, fence, inClients, ref
   if (state || !query.data) return <div className="grid min-w-0 gap-4 [overflow-wrap:anywhere]" data-nessie-private>
     <FinanceClientState state={state ?? 'pending'} retry={refreshSource} />
     <ClientDraftDoorway reference={reference} />
+    <FinanceNativeSummary reference={reference} />
   </div>
   const { client } = query.data
   const path = crmRecordPath({ kind: 'objects', provider: reference.provider,
@@ -71,7 +75,7 @@ const ResolvedClientFinanceContext = ({ reference, source, fence, inClients, ref
         <dd>{Array.isArray(field.value) ? field.value.join(', ') : field.value}</dd>
       </div>)}
     </dl>
-    <p role="status">{t('drafts.contextHint')}</p>
+    <FinanceNativeSummary reference={reference} />
     <button className="admin-button admin-button-secondary admin-button-wrap min-h-11 justify-self-start" type="button"
       onClick={() => { if (query.canUse()) void open(inClients ? financeClientPath(reference) : path) }}>
       {t(inClients ? 'live.openFinance' : 'live.openClient')}</button>

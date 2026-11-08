@@ -61,6 +61,7 @@ const mount = async (options: { picker?: boolean; crm?: boolean; filter?: boolea
   const calls: string[] = []
   const api = { get: async (path: string) => {
     calls.push(path)
+    if (path === '/api/finance/native/context') throw new ApiClientError('Native not configured', 'UNAVAILABLE', 503)
     if (path.startsWith('/api/finance/clients/create-admission?'))
       throw new ApiClientError('Not admitted', 'FINANCE_CLIENT_UNSUPPORTED', 409, { state: 'unsupported' })
     if (path === '/api/comms/crm-authorities') return { catalogEntryId: 'deepcrm', authorities: [], teams: [{
@@ -130,13 +131,13 @@ test('same shared context shows only permitted CRM context and truthful unavaila
   try {
     await ui.render()
     await ui.waitFor(() => ui.text().includes('Permitted exact person'))
-    assert.ok(ui.text().includes('Invoice drafts are available separately. Issued invoices, balances and forecasts are not available here.'))
+    assert.ok(ui.text().includes('Finance records could not be read. Try again.'))
     assert.ok(ui.text().includes('permitted@example.invalid'))
     assert.ok(ui.dom.window.document.querySelector('[data-client-finance-context][data-nessie-private]'))
     assert.equal(ui.text().includes('private_email'), false)
     assert.equal(ui.text().includes('Zero outstanding'), false)
     assert.ok(ui.calls.every(path => path.startsWith('/api/finance/clients')
-      || path === '/api/finance/drafts/capabilities'))
+      || path === '/api/finance/drafts/capabilities' || path === '/api/finance/native/context'))
     assert.ok(ui.calls.find(path => path.includes('authorityBindingId=' + binding.authorityBindingId)))
   } finally { await ui.close() }
 })

@@ -116,7 +116,7 @@ try {
     await page.clock.install()
     try {
       await page.goto(adminUrl + fixture.path())
-      await page.getByText('Invoice drafts are available separately. Issued invoices, balances and forecasts are not available here.', { exact: true }).waitFor()
+      await page.getByText('Finance records could not be read. Try again.', { exact: true }).waitFor()
       fixture.hold()
       await page.evaluate(() => window.dispatchEvent(new Event('focus')))
       await fixture.waitForHeld()
@@ -149,7 +149,7 @@ try {
     })
     try {
       await page.goto(adminUrl + fixture.path())
-      await page.getByText('Invoice drafts are available separately. Issued invoices, balances and forecasts are not available here.', { exact: true }).waitFor()
+      await page.getByText('Finance records could not be read. Try again.', { exact: true }).waitFor()
       await page.waitForFunction(path => window.__financeBridge.some(message => message.type === 'nessie:screen'
         && message.path === path && message.section === 'comms' && message.hasBack), fixture.path())
       const bars = await page.evaluate(() => window.__financeBridge.filter(message => message.type === 'nessie:screen'))
@@ -163,7 +163,9 @@ try {
     try {
       const copy = JSON.parse(await readFile(resolve(repo, 'admin/src/i18n/locales', locale, 'finance.json'), 'utf8'))
       await page.goto(adminUrl + fixture.path())
-      await page.getByText(copy.drafts.contextHint, { exact: true }).waitFor()
+      const nativeCopy = JSON.parse(await readFile(resolve(repo, 'admin/src/i18n/locales', locale,
+        'financeNativeSummary.json'), 'utf8'))
+      await page.getByText(nativeCopy.state.unavailable, { exact: true }).waitFor()
       await page.evaluate(() => { document.documentElement.style.zoom = '2' })
       await page.locator('[data-client-finance-context] h2').scrollIntoViewIfNeeded()
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false,
