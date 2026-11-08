@@ -47,6 +47,7 @@ try {
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
     })
     const wait = async id => { await screen(id).waitFor(); await settled() }
+    const field = name => page.getByLabel(name, { exact: true }).and(page.locator(':not([inert] *)'))
     const click = async name => { await page.getByRole('button', { name, exact: true }).click(); await settled() }
     const node = async id => { await page.locator(`[data-finance-node="${id}"]:not([inert] *)`).click(); await settled() }
     const tab = async name => {
@@ -68,7 +69,7 @@ try {
       await wait('receipts')
     }
     const openOffice = async () => {
-      await page.getByLabel('Search receipts', { exact: true }).fill('OfficeLab')
+      await field('Search receipts').fill('OfficeLab')
       await page.getByRole('row').filter({ hasText: 'first upload' }).click()
       await wait('receipt_review')
     }
@@ -109,32 +110,32 @@ try {
 
     await start(); await openOffice(); await tab('Line items'); await wait('receipt_lines')
     await click('Add line'); await wait('receipt_line_new')
-    await page.getByLabel('Description', { exact: true }).fill('Fractional paper')
-    await page.getByLabel('Quantity', { exact: true }).fill('0')
-    await page.getByLabel('Unit price', { exact: true }).fill('1.00')
-    await page.getByLabel('Tax treatment', { exact: true }).selectOption('Zero rated')
-    await click('Save line'); assert.equal(await page.getByLabel('Quantity', { exact: true }).getAttribute('aria-invalid'), 'true')
-    await page.getByLabel('Quantity', { exact: true }).fill('0.145'); await click('Cancel'); await wait('receipt_lines')
+    await field('Description').fill('Fractional paper')
+    await field('Quantity').fill('0')
+    await field('Unit price').fill('1.00')
+    await field('Tax treatment').selectOption('Zero rated')
+    await click('Save line'); assert.equal(await field('Quantity').getAttribute('aria-invalid'), 'true')
+    await field('Quantity').fill('0.145'); await click('Cancel'); await wait('receipt_lines')
     assert.equal((await data()).records.receipts.byId.office.lines.length, 1)
-    await click('Add line'); await page.getByLabel('Description', { exact: true }).fill('Fractional paper')
-    await page.getByLabel('Quantity', { exact: true }).fill('0.145'); await page.getByLabel('Unit price', { exact: true }).fill('1.00')
-    await page.getByLabel('Tax treatment', { exact: true }).selectOption('Zero rated'); await click('Save line'); await wait('receipt_lines')
+    await click('Add line'); await field('Description').fill('Fractional paper')
+    await field('Quantity').fill('0.145'); await field('Unit price').fill('1.00')
+    await field('Tax treatment').selectOption('Zero rated'); await click('Save line'); await wait('receipt_lines')
     await capture('fractional-line-total')
     assert.match(await screen('receipt_lines').innerText(), base ? /£120\.14/ : /£120\.15/)
     await tab('Details'); await wait('receipt_review')
-    await page.getByLabel('Net amount', { exact: true }).fill('100.15'); await page.getByLabel('Total amount', { exact: true }).fill('120.15')
+    await field('Net amount').fill('100.15'); await field('Total amount').fill('120.15')
     await click('Mark ready')
     if (base) {
-      assert.equal(await page.getByLabel('Total amount', { exact: true }).getAttribute('aria-invalid'), 'true')
+      assert.equal(await field('Total amount').getAttribute('aria-invalid'), 'true')
       observations.push({ finding: 'PF01-002', width, observed: 'Exact 100.15 + 20.00 = 120.15 rejected as line mismatch' })
     } else await wait('receipt_ready_linked')
     await capture('rounded-document-outcome')
     if (!base) {
       await click('Edit receipt'); await tab('Line items')
       await page.getByRole('button', { name: /Fractional paper/ }).click(); await wait('receipt_line_new')
-      await page.getByLabel('Quantity', { exact: true }).fill('0.155'); await click('Cancel')
+      await field('Quantity').fill('0.155'); await click('Cancel')
       assert.equal((await data()).records.receipts.byId.office.lines[1].quantity, '0.145')
-      await page.getByRole('button', { name: /Fractional paper/ }).click(); await page.getByLabel('Quantity', { exact: true }).fill('0.155')
+      await page.getByRole('button', { name: /Fractional paper/ }).click(); await field('Quantity').fill('0.155')
       await click('Save line'); assert.equal((await data()).records.receipts.byId.office.lines.length, 2)
       await page.getByRole('button', { name: /Fractional paper/ }).click(); await click('Remove line')
       await page.getByRole('dialog', { name: 'Remove this line?', exact: true }).getByRole('button', { name: 'Cancel', exact: true }).click()
