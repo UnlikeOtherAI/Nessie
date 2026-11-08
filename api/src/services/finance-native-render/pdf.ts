@@ -3,7 +3,7 @@ import { createRequire } from 'node:module'
 import { PDFDocument, rgb, type PDFFont } from 'pdf-lib'
 import fontkit from '@pdf-lib/fontkit'
 import { FINANCE_NATIVE_RENDER_LIMITS, FINANCE_NATIVE_RENDER_VERSION, FinanceNativeRenderError,
-  type FinanceNativeRenderInput } from './contract.js'
+  type FinanceNativeRenderLayout } from './contract.js'
 import type { FinanceRenderBlock } from './content.js'
 import { financeRenderSha256 } from './printable.js'
 
@@ -81,7 +81,7 @@ function fontLayout(fonts: PDFFont[]) {
 }
 
 /** Draw text only: no HTML engine, URL annotations, attachments, scripts or resource fetches. */
-export async function financeNativePdf(input: FinanceNativeRenderInput, blocks: FinanceRenderBlock[]) {
+export async function financeNativePdf(input: FinanceNativeRenderLayout, blocks: FinanceRenderBlock[]) {
   const pdf = await PDFDocument.create()
   // PDF metadata is fixed and deliberately contains no commercial names, source refs or actor profiles.
   const date = new Date(input.document.issueDate + 'T00:00:00.000Z')

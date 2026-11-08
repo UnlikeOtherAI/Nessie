@@ -1,7 +1,7 @@
 import { canonicalExecutorJson } from '@nessie/schemas'
-import { FINANCE_NATIVE_RENDER_VERSION, FinanceNativeRenderError,
+import { FINANCE_NATIVE_RENDER_VERSION, FinanceNativeRenderInputSchema, FinanceNativeRenderError,
   type FinanceNativeRenderInput, type FinanceNativeRenderedDocument } from './contract.js'
-import { readFinanceNativeRenderInput } from './validate.js'
+import { financeNativeRenderLayout } from './source.js'
 import { financeRenderBlocks } from './content.js'
 import { financeNativePrintable, financeRenderSha256 } from './printable.js'
 
@@ -11,11 +11,12 @@ export type { FinanceNativeRenderInput, FinanceNativeRenderErrorCode, FinanceNat
   FinanceNativePrintable, FinanceNativeRenderedDocument } from './contract.js'
 
 function prepare(raw: FinanceNativeRenderInput) {
-  const input = readFinanceNativeRenderInput(raw)
+  const input = financeNativeRenderLayout(raw)
   const blocks = financeRenderBlocks(input)
   return { input, blocks, result: {
     renderVersion: FINANCE_NATIVE_RENDER_VERSION,
-    inputHash: financeRenderSha256(FINANCE_NATIVE_RENDER_VERSION + '\n' + canonicalExecutorJson(input)),
+    inputHash: financeRenderSha256(FINANCE_NATIVE_RENDER_VERSION + '\n'
+      + canonicalExecutorJson(FinanceNativeRenderInputSchema.parse(raw))),
     documentId: input.document.documentId, documentVersion: input.document.documentVersion,
     printable: financeNativePrintable(input, blocks),
   } }
@@ -39,3 +40,5 @@ export async function renderFinanceNativeDocument(
     throw new FinanceNativeRenderError('pdf_failed')
   }
 }
+
+export { financeNativeRenderLayout } from './source.js'

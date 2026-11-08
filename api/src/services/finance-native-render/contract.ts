@@ -1,8 +1,10 @@
 import { z } from 'zod'
+import { FinanceNativeDocumentSchema } from '@nessie/schemas'
+import { FinanceNativeDocumentEvidenceSchema } from '@nessie/schemas/finance-native-operations'
 import { FinanceDraftContentSchema, FinanceDraftPreviewSchema, FinanceIssuerConfigurationSchema,
   FinanceIssuerReferenceSchema } from '@nessie/schemas'
 
-export const FINANCE_NATIVE_RENDER_VERSION = 'finance-native-document-v1' as const
+export const FINANCE_NATIVE_RENDER_VERSION = 'finance-native-document-v2' as const
 export const FINANCE_NATIVE_RENDER_LIMITS = Object.freeze({
   inputBytes: 4 * 1024 * 1024, outputBytes: 16 * 1024 * 1024, pages: 250,
 })
@@ -15,11 +17,11 @@ const Identity = z.object({ documentId: z.string().uuid(), documentVersion: z.nu
   number: Text, issueDate: DateOnly }).strict()
 const Original = Identity.extend({ issuer: FinanceIssuerReferenceSchema,
   accepted: FinanceDraftPreviewSchema }).strict()
-const Correction = z.object({ original: Original, reason: z.string().min(1).max(2000),
+const Correction = z.object({ original: Original, eventDate: DateOnly, reason: z.string().min(1).max(2000),
   lines: z.array(z.object({ creditLineId: Text, originalLineId: Text }).strict()).min(1).max(1000) }).strict()
 
 /** Composition of frozen domain evidence, never a writable invoice or identity store. */
-export const FinanceNativeRenderInputSchema = z.object({
+export const FinanceNativeRenderLayoutSchema = z.object({
   renderVersion: z.literal(FINANCE_NATIVE_RENDER_VERSION),
   locale: z.enum(['en-GB', 'cs-CZ']),
   document: Identity.extend({ kind: z.enum(['invoice', 'credit_note']), supplyDate: DateOnly,
@@ -27,9 +29,19 @@ export const FinanceNativeRenderInputSchema = z.object({
   content: FinanceDraftContentSchema,
   accepted: FinanceDraftPreviewSchema,
   issuer: FinanceIssuerConfigurationSchema,
+  issuerCommercial: z.object({ issuerContact: Text, czechRegisterEntry: Text.nullable() }).strict(),
   // Country-rule wording/classification is accepted evidence, never inferred by this renderer.
   acceptedText: z.object({ title: Text.nullable(), statements: z.array(Text).max(20) }).strict(),
   correction: Correction.nullable(),
+}).strict()
+export type FinanceNativeRenderLayout = z.infer<typeof FinanceNativeRenderLayoutSchema>
+/** Only the core's full immutable legal source enters the public renderer. */
+export const FinanceNativeRenderInputSchema = z.object({
+  renderVersion: z.literal(FINANCE_NATIVE_RENDER_VERSION), locale: z.enum(['en-GB', 'cs-CZ']),
+  legalSource: z.object({ document: FinanceNativeDocumentSchema,
+    legalEvidence: FinanceNativeDocumentEvidenceSchema,
+    issuerCommercial: FinanceNativeRenderLayoutSchema.shape.issuerCommercial,
+    customerAvailability: z.literal('not_asserted') }).strict(),
 }).strict()
 export type FinanceNativeRenderInput = z.infer<typeof FinanceNativeRenderInputSchema>
 
