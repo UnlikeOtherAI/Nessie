@@ -3,6 +3,11 @@
 Root's observed compiler, migration and focused test results, with their exact
 limits, are recorded in [combined qualification](../t3-integration-qualification.md).
 
+API and worker dependency declaration boundaries use `turbo run
+test:build-declarations --filter=@nessie/api --concurrency=1`, with the isolated
+`DATABASE_URL` exported. The shared map covers every exported workspace subpath;
+implementation source must not replace a missing built declaration.
+
 Catalog WebMCP shares `test:site-agents` and the local-only `test:ui:site-agents`
 gate. Its registered-dispatch fixtures, original-catalog coverage and hosted/native
 journey follow [catalog page tools](../t3-catalog-webmcp.md).

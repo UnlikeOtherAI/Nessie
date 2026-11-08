@@ -32,7 +32,7 @@ combined qualification.
 | Packaged-runtime/personal-inference Turbo suite | 63 passed, zero skips | Real copied host runtime/CLI, both licence layouts, missing-authorizer refusal and personal process fences |
 | Private assignment/lifecycle Turbo suite | 43 passed, zero skips | Actual isolated PostgreSQL after `11004`; deletion/placement invalidation, change-and-restore rejection, no-op/reprepare/token rotation and canonical owner/admin lifecycle authority |
 | Public private-assignment/byte Turbo suite | 42 passed, zero skips | Synthetic ChildProcess uses its actual pipe array; dedicated secret-delivery MAC/ACK boundary; byte-stream EOF remains separate from native positive clearance |
-| Windows common Cargo suite | 58 passed, zero ignored | Actual Windows schemas, signatures, custody/handles and native secret plan checked against actual original codec digests and ordered duplicate slots |
+| Windows common Cargo suite | 59 passed, zero ignored | Actual Windows schemas, signatures, custody/handles, permanent graph/index claim identity and original codec digests with ordered duplicate slots |
 | Windows service Cargo suite | 69 passed, zero ignored | Directory share-accounting repair, actual home/ancestor replacement denial, finite write deadlines and held-pin cleanup; fixture finishes unrelated ACL setup before sticky watches |
 | Native helper Cargo suite | 75 unit and five Job integration tests passed; zero ignored | Actual source/SQLite/ACL/namespace boundaries; fixtures restore the saved DACL directly and send valid strict requests at every replacement boundary |
 | Selected Node runtime probe | Node 24.19.0 passed; installed Node 22.23.4 refused | Real SQLite denied-operation and transaction-state checks; no installation performed |
@@ -42,6 +42,25 @@ combined qualification.
 | Admin enrollment UI gate | Four passed, zero skips | Synthetic review dates are internally consistent; private human controls, expiry/code checks and revocation |
 | Admin catalog hook UI gate | One passed, zero skips | Actual hook and route/source/team retirement plus hidden/private/disabled targets, run independently |
 | Enrollment presentation browser runner | 18 states passed | Nine synthetic states at 1280/390px; phone touch targets and reachable actions; no real approval or native authority |
+| Native observation command, unprotected caller | Refused with exit 1 and `EXECUTOR_PERSONAL_STATE_RELEASE_REJECTED` | Actual unsigned debug helper on Maxis through public `62cd198`; no service observation, installation or read claimed |
+| Migration immutability lint | Passed; 743 baseline migrations intact, 20 new, zero warnings | Includes additive `11005`; no committed migration changed |
+
+The combined API/worker/CLI build through public `62cd198` completed 42 tasks,
+then the worker exceeded its unchanged 5120 MiB heap. The worker program loaded
+6,323 files, including 2,102 private dependency implementations. Sharing the
+API's existing dependency declaration map reduced this to 4,470 files and zero
+private implementations; the diagnostic compile used 4,214,406 KiB. It exposed
+78 original contract source modules beneath `t3-session-source/dist/source`,
+boundary violations in 77 modules, five TS7056 declaration-size errors
+and two nominal team-ID fixture errors. The fixtures now parse their team IDs;
+the portable contract declaration producer still needs repair. Worker rebuild,
+API compile and the new transitive declaration regression remain unqualified.
+
+Public `f075361` and private `d3beb92` integrate the later selected-provider
+tranche (`bb50ed0`). Its 260-operation extraction, derived Codex request privacy
+and frozen `remark-math` dependencies require regeneration and qualification.
+The exact original blocked-provider policy must also be retained by selected
+construction. Production `open` and native secret reads remain unavailable.
 
 The broader `test:ui:site-agents` run passed 18 of 22 cases. Three sign-in
 fixtures still expect the retired “Sign in with SSO” page and one selector

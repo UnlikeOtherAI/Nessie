@@ -234,10 +234,11 @@ live in `executor/windows-common`; run its tests as well as each native host.
   The root Turbo wrapper also defaults compile tasks to two outside CI (one when explicitly requested).
   The checksum-verified vendored billing protocol retains its upstream commands.
   Dependency generation and Turbo cache ordering remain unchanged.
-- **The API build compiles against its dependencies' declarations.** Workspace
+  - **API and worker compilers use their dependencies' declarations.** Workspace
   packages publish their `src` as `types`. A consumer that resolves them that
   way therefore type-checks every dependency's implementation again inside its
-  own program. `api/tsconfig.build.json` maps every workspace package, and each
+    own program. The shared `worker/tsconfig.workspace-declarations.json` maps
+    every workspace package, and each
   subpath export, to the declarations in that package's `dist`, which Turbo's
   normal `^build` prerequisite produces first. Measured cold on Node 22 on
   2026-10-14, the build went from 4,602 files, 2.79 M types and 4.6 GiB of heap
@@ -245,7 +246,7 @@ live in `executor/windows-common`; run its tests as well as each native host.
   dependency is still type-checked once, by its own `build` and `typecheck`.
   A package or subpath export that the `paths` miss falls back silently to its
   source. `api/test/build-declaration-boundary.test.ts` resolves every export
-  of every package the API reaches and fails when one does not land in that
+    of every package either server reaches and fails when one does not land in that
   package's `dist`, so a new package or subpath export needs its mapping. Keep
   explicit mappings for executor packages under `executor/packages/`; the
   private `packages/*` wildcard cannot locate them. Wildcard type exports are
@@ -254,6 +255,10 @@ live in `executor/windows-common`; run its tests as well as each native host.
   `executor/packages/t3-session-source/dist/types/{index,settings,relay}.d.ts`.
   The engine subpath resolves to that package's `dist/engine-types/index.d.ts`.
   These explicit entries precede the general workspace wildcard.
+    The worker build and typecheck both inherit this map; the API build inherits
+    the same file. Both typechecks retain `^typecheck` and require `^build` first.
+    Run `turbo run test:build-declarations --filter=@nessie/api --concurrency=1`
+    with the isolated `DATABASE_URL` exported to verify both dependency boundaries.
   Admin/web image contexts include the full frozen session producer, ordered T3
   patch families and executor licence because contracts and engine share one
   generation. Producer, patch and executor licence changes select the
