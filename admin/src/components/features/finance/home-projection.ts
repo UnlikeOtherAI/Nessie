@@ -37,7 +37,7 @@ export const projectHomeRecord = (screen: MockScreen, id: string, session: Finan
     String(home.statements.reduce((sum, item) => sum + item.candidates.length, 0)), 'reconcile'))
   if (choices.invoices) metrics.push(stat('stat_1033', 'Due from customers',
     Object.entries(home.due).map(([currency, minor]) => money(minor, currency)).join(' · ') || '—', 'invoices'),
-  stat('stat_2340', 'Due to suppliers', home.supplierDue ? money(home.supplierDue.due, home.supplierDue.supplier.currency) : '—',
+  stat('stat_2340', 'Due to suppliers', home.supplierDue ? money(home.supplierDue.due, home.supplierDue.currency) : '—',
     'payables'))
   if (metrics.length) body.push({ id: 'home-decisions', component: 'grid', props: { columns: 2 }, children: metrics })
   const attention: MockNode[] = []
