@@ -19,9 +19,9 @@ for (const phase of ['before-outcome', 'after-outcome', 'conflicting-outcome', '
       const digest = process.env.NESSIE_CODING_SESSIONS_CONFIG_DIGEST
       try {
         const configPath = join(f.directory, 'coding.json')
-        await writeFile(configPath, JSON.stringify({ roots: [{ name: 'nessie', path: f.folder }],
+        await writeFile(configPath, JSON.stringify({ codingSessions: { roots: [{ name: 'nessie', path: f.folder }],
           agents: { claude: { command: [process.execPath] } }, maxLiveSessionsPerOwner: 0,
-          agentEnv: { inheritUserSession: false } }))
+          agentEnv: { inheritUserSession: false } } }))
         const loaded = await loadCodingSessionsConfig(configPath)
         process.env.NESSIE_CODING_SESSIONS_CONFIG_DIGEST = loaded.digest
         const claim = await claimManagedStart(f.stateDir, f.effect.scope, f.effect)
