@@ -1,5 +1,9 @@
 # T03C effect correction: source checkpoint, not qualification
 
+Historical source-only handoff. The subsequent transport implementation and
+executed gate results are recorded in
+[transport qualification](2026-11-08-t03c-effect-transport-qualification.md).
+
 F2 now reconciles the exact immutable start before new-launch roots/quota.
 F1 propagates the original carrier through request persistence, secret writes,
 host launch, host requests and deferred Codex turns. Interrupt and close carry

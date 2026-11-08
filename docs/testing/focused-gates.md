@@ -1001,7 +1001,8 @@ requires this checkout's native ACL helper and its adjacent test Node. Missing
 prerequisites must fail, never skip. Fixtures stay under `.artifacts/t03c/` and
 use generated identities and isolated homes. No personal provider runs.
 
-The 8 November correction checkpoint has only source/parser verification.
-These tests are unrun and do not qualify installed protected custody. The
-transport blockers and remaining gates are recorded in
-[the correction handoff](../reviews/2026-11-08-t03c-effect-correction-handoff.md).
+The source-only checkpoint is superseded by the
+[transport qualification report](../reviews/2026-11-08-t03c-effect-transport-qualification.md).
+Development ACL checks do not establish protected launch custody: release Job
+and ConPTY fixtures also require the admitted signed runtime and compatible
+custody service. Retain launch failures when that prerequisite is absent.
