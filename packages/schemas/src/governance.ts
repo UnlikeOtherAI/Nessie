@@ -38,6 +38,7 @@ export const PolicyResourceTypeSchema = z.enum([
   'secret',
   'knowledge_space',
   'knowledge_page',
+  'finance_draft',
 ])
 export type PolicyResourceType = z.infer<typeof PolicyResourceTypeSchema>
 

@@ -55,7 +55,7 @@ export const getEffectivePolicy = async (
   const allResourceTypes: PolicyResourceType[] = resourceTypes ?? [
     'agent', 'channel', 'project', 'tool', 'session', 'task',
     'review', 'approval', 'admin', 'secret', 'knowledge_space',
-    'knowledge_page',
+    'knowledge_page', 'finance_draft',
   ]
   const allActions: PolicyAction[] = actions ?? [
     'view', 'invoke', 'create', 'edit', 'assign', 'approve',
