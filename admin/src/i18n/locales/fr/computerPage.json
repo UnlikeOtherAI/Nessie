@@ -354,5 +354,17 @@
       "change": "Ce changement n’a pas pu être fait. Réessayez.",
       "stale": "Cela a changé pendant que vous regardiez. L’écran montre maintenant l’état actuel ; choisissez à nouveau."
     }
+  },
+  "nowWorking": {
+    "title": "En cours",
+    "description": "Les agents qui travaillent maintenant sur {{name}}, et ce que chacun attend.",
+    "idle": "Rien en cours pour le moment",
+    "commandCount_one": "Une tâche en cours",
+    "commandCount_other": "{{count}} tâches en cours",
+    "progress": {
+      "running": "En cours",
+      "waiting_to_start": "Attend son tour",
+      "waiting_for_owner": "Attend que le propriétaire de l’ordinateur l’autorise"
+    }
   }
 }

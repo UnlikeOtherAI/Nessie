@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Pill } from '../../../primitives/Pill'
+import { ComputerNowWorking } from '../ComputerNowWorking'
 import { Section } from '../../../shared/PageBody'
 import { Row, RowList } from '../../../shared/RowList'
 import { isSessionRunning } from './computer-page-data'
@@ -65,8 +66,9 @@ type ComputerSessionsTabProps = {
 }
 
 /**
- * Sessions: the command windows and coding tools agents opened on this
- * computer, running first, then earlier ones; and, for its administrators,
+ * Sessions: what agents are doing on this computer now (`ComputerNowWorking`),
+ * the command windows and coding tools agents opened on it, running first,
+ * then earlier ones; and, for its administrators,
  * the agents using the computer's apps for someone right now. A person can
  * watch a session live and let named people watch too; only the agent types.
  */
@@ -78,6 +80,7 @@ export const ComputerSessionsTab = ({ actions, computer, now, pending }: Compute
     <SessionRow actions={actions} key={session.id} now={now} pending={pending} session={session} />
   return (
     <div className="grid gap-8">
+      <ComputerNowWorking computerName={computer.name} executorId={computer.id} />
       <Section description={t('sessions.description')} title={t('sessions.running')}>
         {running.length ? <RowList label={t('sessions.runningList')}>{running.map(row)}</RowList>
           : <p className="text-sm text-[color:var(--tx3)]">

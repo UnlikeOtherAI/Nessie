@@ -19,6 +19,7 @@ export const executorKeys = {
     ['executors', 'access-change', accessChangeId ?? 'none'] as const,
   /** The coding sessions open on one machine, for its administrators. */
   codingSessions: (executorId: string) => ['executors', executorId, 'coding-sessions'] as const,
+  runSessions: (executorId: string) => ['executors', executorId, 'run-sessions'] as const,
   sessionView: (executorId: string, sessionId: string) => ['executors', executorId, 'session-view', sessionId] as const,
   sessionAction: (executorId: string, sessionId: string, id?: string) =>
     ['executors', executorId, 'session-view', sessionId, 'action', id] as const,

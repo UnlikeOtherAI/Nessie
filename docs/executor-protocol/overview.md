@@ -20,6 +20,7 @@ this document.
 - [Host coding sessions: containment and teardown, per supervisor](host-coding-sessions-containment.md)
 - [Command attachments](command-attachments.md) — the images a result references, uploaded before its receipt
 - [Command cancellation](command-cancellation.md) — signed Stop/Pause delivery and process teardown
+- [Sessions and concurrent commands](sessions-and-concurrency.md) — run sessions, the concurrent poll, handles and `computer_wait`
 - [Managed runtime custody](managed-runtime-custody.md) — native process admission and installed release proof
 - [Personal inference sign-in](personal-inference-auth.md) — local OAuth, profile authority and credential custody
 - [Folder sync](folder-sync.md) — the signed `sync` lane that mirrors a private computer owner's Documents

@@ -354,5 +354,17 @@
       "change": "Die Änderung war nicht möglich. Versuchen Sie es erneut.",
       "stale": "Das hat sich inzwischen geändert. Die Ansicht zeigt jetzt den aktuellen Stand; wählen Sie erneut."
     }
+  },
+  "nowWorking": {
+    "title": "Arbeitet gerade",
+    "description": "Agenten, die gerade auf {{name}} arbeiten, und worauf jeder wartet.",
+    "idle": "Gerade läuft nichts",
+    "commandCount_one": "Eine Sache in Arbeit",
+    "commandCount_other": "{{count}} Sachen in Arbeit",
+    "progress": {
+      "running": "Läuft",
+      "waiting_to_start": "Wartet, bis es dran ist",
+      "waiting_for_owner": "Wartet darauf, dass der Besitzer des Computers es erlaubt"
+    }
   }
 }

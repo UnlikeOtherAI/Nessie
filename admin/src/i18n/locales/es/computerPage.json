@@ -354,5 +354,17 @@
       "change": "No se pudo hacer ese cambio. Inténtalo de nuevo.",
       "stale": "Esto cambió mientras mirabas. La pantalla muestra ahora el estado actual; vuelve a elegir."
     }
+  },
+  "nowWorking": {
+    "title": "Trabajando ahora",
+    "description": "Los agentes que trabajan ahora en {{name}} y qué espera cada uno.",
+    "idle": "Ahora no hay nada en marcha",
+    "commandCount_one": "Una tarea en curso",
+    "commandCount_other": "{{count}} tareas en curso",
+    "progress": {
+      "running": "En marcha",
+      "waiting_to_start": "Esperando su turno",
+      "waiting_for_owner": "Esperando a que el propietario del ordenador lo permita"
+    }
   }
 }

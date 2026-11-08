@@ -356,10 +356,13 @@ dispatch as the command it starts. Ordinary in-memory catalog operations retain
 the generic timeout. The shared root's remaining allowance and all transport
 deadlines still apply.
 
-Executor calls in one model batch are dispatched one after another, since the
-machine runs one command at a time and each command's TTL starts when the
-worker creates it; the worker runs four `executor.command` subscriptions so one
-machine's slow call never holds up another's. A person's **Stop** (on the
+Executor calls in one model batch are dispatched one after another, and each
+command's TTL starts when the worker creates it; a concurrent daemon runs them
+side by side, and a call still running after ten seconds answers with a handle
+the agent waits on with `computer_wait`
+([sessions and concurrency](../executor-protocol/sessions-and-concurrency.md)).
+The worker runs 32 `executor.command` subscriptions so one machine's slow call
+never holds up another's. A person's **Stop** (on the
 thinking bubble or the agent page) is read before each of those calls is sent,
 and every call still waiting answers "Not run: the person stopped this run"
 instead. The run-scoped abort releases a call already sent within about a

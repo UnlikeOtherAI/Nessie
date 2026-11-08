@@ -55,6 +55,7 @@ import { requireFreshExecutorVerification } from './executor-fresh-verification.
 import { sendExecutorError } from './executor-route-errors.js'
 import { registerExecutorCodingSessionRoutes } from './executor-coding-sessions.js'
 import { registerExecutorSessionViewRoutes } from './executor-session-views.js'
+import { registerExecutorRunSessionRoutes } from './executor-run-sessions.js'
 import { registerExecutorDaemonRoutes } from './executor-daemon-routes.js'
 import { registerExecutorDaemonSyncRoutes } from './executor-daemon-sync-routes.js'
 import { notifyExecutorLeaseChanges, registerExecutorLeaseRoutes } from './executor-leases.js'
@@ -326,6 +327,8 @@ export const registerExecutorRoutes = (
     }
     return createApiResponse(ExecutorAccessViewSchema.parse(access))
   })
+
+  registerExecutorRunSessionRoutes(app, deps)
 
   app.get('/api/executors/:executorId/workspace-reviews', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)

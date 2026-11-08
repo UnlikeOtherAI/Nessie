@@ -354,5 +354,17 @@
       "change": "Non è stato possibile fare questa modifica. Riprova.",
       "stale": "È cambiato mentre guardavi. La schermata ora mostra lo stato attuale; scegli di nuovo."
     }
+  },
+  "nowWorking": {
+    "title": "Al lavoro ora",
+    "description": "Gli agenti che lavorano ora su {{name}} e cosa aspetta ciascuno.",
+    "idle": "Al momento non è in corso niente",
+    "commandCount_one": "Un lavoro in corso",
+    "commandCount_other": "{{count}} lavori in corso",
+    "progress": {
+      "running": "In corso",
+      "waiting_to_start": "Aspetta il suo turno",
+      "waiting_for_owner": "Aspetta che il proprietario del computer lo consenta"
+    }
   }
 }

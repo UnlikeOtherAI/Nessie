@@ -133,6 +133,7 @@ export const seedAttachmentWorld = async (
     state: ExecutorCommandReceiptState = 'started',
     server = 'kelpie',
     operationKey = 'mcp.call',
+    runSessionId?: string,
   ) => {
     const bindingId = await bindingFor(operationKey)
     const toolCall = await prisma.toolCall.create({
@@ -150,6 +151,7 @@ export const seedAttachmentWorld = async (
         argumentDigest: `sha256:${'4'.repeat(64)}`, bindingId, queueJobId: queueJob.id, state,
         deliveryPayloadCiphertext: encryptExecutorCommandJson(ATTACHMENT_SECRET, payload),
         payloadExpiresAt: new Date(Date.now() + 60_000), toolCallId: toolCall.id,
+        ...(runSessionId ? { runSessionId } : {}),
       },
     })
     return command.id

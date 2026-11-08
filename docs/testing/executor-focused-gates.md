@@ -29,6 +29,10 @@ Run Stop/Pause cancel dispatched executor commands through signed control checks
 the protocol, old-daemon TTL behavior and focused `test:executor-cancellation`
 Turbo gate are in [command cancellation](../executor-protocol/command-cancellation.md).
 
+Run sessions and the concurrent command poll: `test/executor-command-capacity.test.ts`
+in `@nessie/executor-manage` and `test/executor-concurrent-poll.test.ts` in `@nessie/api`
+(exported `DATABASE_URL`), described in [sessions and concurrency](../executor-protocol/sessions-and-concurrency.md#verification).
+
 Computers menu and monitor checks: [headless fixture and focused gates](dev-computers.md).
 
 Nessie Computer's server side — the owner's pause on the computer

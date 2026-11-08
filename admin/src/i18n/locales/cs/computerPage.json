@@ -361,5 +361,18 @@
       "change": "Změnu se nepodařilo provést. Zkuste to znovu.",
       "stale": "Mezitím se to změnilo. Obrazovka teď ukazuje aktuální stav; vyberte znovu."
     }
+  },
+  "nowWorking": {
+    "title": "Právě pracují",
+    "description": "Agenti, kteří teď pracují na počítači {{name}}, a na co který čeká.",
+    "idle": "Teď nic neběží",
+    "commandCount_one": "Rozpracovaná je jedna věc",
+    "commandCount_few": "Rozpracované jsou {{count}} věci",
+    "commandCount_other": "Rozpracovaných je {{count}} věcí",
+    "progress": {
+      "running": "Běží",
+      "waiting_to_start": "Čeká, až na něj přijde řada",
+      "waiting_for_owner": "Čeká, až to vlastník počítače povolí"
+    }
   }
 }

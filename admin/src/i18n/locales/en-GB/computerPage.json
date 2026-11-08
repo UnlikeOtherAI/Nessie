@@ -354,5 +354,17 @@
       "change": "That change could not be made. Try again.",
       "stale": "This changed while you were looking. The screen now shows the latest; choose again."
     }
+  },
+  "nowWorking": {
+    "title": "Now working",
+    "description": "Agents doing work on {{name}} now, and what each one is waiting for.",
+    "idle": "Nothing running at the moment",
+    "commandCount_one": "One thing in progress",
+    "commandCount_other": "{{count}} things in progress",
+    "progress": {
+      "running": "Running",
+      "waiting_to_start": "Waiting for its turn",
+      "waiting_for_owner": "Waiting for the computer's owner to allow it"
+    }
   }
 }

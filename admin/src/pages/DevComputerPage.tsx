@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom'
 
 import { ComputersDashboard } from '../components/features/dev/dashboard/ComputersDashboard'
 import { ComputerStatusIcon } from '../components/features/dev/ComputerStatusIcon'
+import { ComputerNowWorking } from '../components/features/executors/ComputerNowWorking'
 import { OsGlyph } from '../components/features/executors/home/computer-glyphs'
 import { PageBody } from '../components/shared/PageBody'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
@@ -38,7 +39,10 @@ export const DevComputerPage = () => {
               </button>
             </div>
           ) : !computer ? <p>{t('monitor.notFound')}</p> : (
-            <ComputersDashboard computerId={executorId} />
+            <div className="grid gap-8">
+              <ComputersDashboard computerId={executorId} />
+              <ComputerNowWorking computerName={computer.label} executorId={executorId} />
+            </div>
           )}
       </PageBody>
     </div>
