@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
-import type { Prisma, PrismaClient } from '@prisma/client'
+import type { Prisma } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { financeNamespaceDbAvailable } from './finance-clients-fixture.js'
 import { createPolicyRule } from '../src/services/policy-rules.js'
