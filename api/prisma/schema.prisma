@@ -8069,6 +8069,8 @@ model ExecutorT3ImportReadLease {
   purpose String
   threadIds String[] @map("thread_ids")
   projectIds String[] @map("project_ids")
+  /// Immutable operation and broker spool binding; absent for bootstrap scopes.
+  operationBinding Json? @map("operation_binding")
   humanAuthority Json @map("human_authority")
   connectionEpoch BigInt @map("connection_epoch")
   expiresAt DateTime @map("expires_at") @db.Timestamptz(6)

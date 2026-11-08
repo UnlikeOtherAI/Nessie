@@ -320,6 +320,8 @@ export { reportRetainedIssuerPossession, startRetainedIssuerVerification,
   approveRetainedIssuerEnrollment } from './t3-session/ownership/import-issuer-approval.js'
 export { issueRetainedImportVerification, withdrawRetainedImportLocally } from './t3-session/ownership/import-verification.js'
 export { createRetainedImportReadLease, checkRetainedImportReadLease } from './t3-session/ownership/import-leases.js'
+export { consumeT3OperationCatalogLeases,
+  consumeT3OperationCatalogLeaseReplay } from './t3-session/ownership/import-operation-leases.js'
 export { consumeT3CatalogPublication, consumeT3CatalogCaptureTransition, admitRetainedT3SessionMapping,
   type T3CatalogPublicationAdmission } from './t3-session/ownership/import-publication.js'
 export { consumeRetainedT3ReadGrant, type RetainedT3ReadGrantInput } from './t3-session/ownership/import-read-grant.js'
