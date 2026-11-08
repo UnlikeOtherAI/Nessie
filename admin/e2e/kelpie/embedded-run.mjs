@@ -14,6 +14,7 @@ try {
     const context = await browser.newContext({ viewport: { width, height: 900 } })
     await context.addInitScript(() => {
       window.__nessieNativeKelpie = { protocolVersion: 1, nonce: 'dddddddd-0000-4000-8000-000000000099' }
+      if (new URLSearchParams(location.search).has('local-browser')) window.__nessieNativeKelpie.localBrowser = true
       window.__kelpieMessages = []
       window.ReactNativeWebView = { postMessage: text => {
         const message = JSON.parse(text)
@@ -51,10 +52,10 @@ try {
     }
     const actions = () => page.evaluate(() => window.__kelpieMessages.map(message => message.action))
     const accountAction = action => page.evaluate(action => {
-      const opened = window.__kelpieMessages.findLast(message => message.action === 'open')
+      const opened = window.__kelpieMessages.findLast(message => message.action === 'open' || message.action === 'openLocal')
       window.dispatchEvent(new CustomEvent('nessie:kelpie-host-request', { detail: {
         protocolVersion: 1, nonce: opened.nonce, requestId: crypto.randomUUID(),
-        session: opened.grant.session, action,
+        session: opened.profile?.session ?? opened.grant.session, action,
       } }))
     }, action)
     await load()
@@ -144,6 +145,30 @@ try {
     await page.getByText('Could not open the browser. Try again.', { exact: true }).waitFor()
     assert.equal((await actions()).includes('open'), false)
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
+    await load('?local-browser=1&state=grant-delayed')
+    await open.click()
+    await page.waitForFunction(() => window.__kelpieFixture.grants === 1)
+    assert.equal(await open.isEnabled(), true, 'local presentation must finish before a grant is available')
+    assert.deepEqual((await actions()).filter(value => value !== 'retire'), ['openLocal'])
+    assert.equal(await page.evaluate(() => window.__kelpieMessages.findLast(m => m.action === 'openLocal').profile.subject),
+      'fixture-person-uoa', 'local files use the upstream reference, never the Nessie user id')
+    await page.evaluate(() => window.__kelpieFixture.release())
+    await page.waitForFunction(() => window.__kelpieMessages.at(-1)?.action === 'authorize')
+    await accountAction('signOut')
+    await page.waitForURL('**/login')
+    await load('?local-browser=1&state=grant-error')
+    await open.click()
+    await page.waitForFunction(() => window.__kelpieMessages.at(-1)?.action === 'deauthorize')
+    assert.equal(await open.isEnabled(), true)
+    assert.equal(await page.getByText('Could not open the browser. Try again.', { exact: true }).count(), 0)
+    assert.equal((await actions()).includes('retire'), true, 'the initial identity still retires the prior document')
+    assert.deepEqual((await actions()).filter(value => value !== 'retire'), ['openLocal', 'deauthorize'])
+    await open.click()
+    await page.waitForFunction(() => window.__kelpieMessages.filter(m => m.action === 'openLocal').length === 2)
+    assert.equal(await page.evaluate(() => {const opens=window.__kelpieMessages.filter(m=>m.action==='openLocal');
+      return opens[0].profile.session === opens[1].profile.session}), true, 'reopening retains the profile binding')
+    await page.evaluate(() => window.__kelpieFixture.team('another-team'))
+    await page.waitForFunction(() => window.__kelpieMessages.at(-1)?.action === 'deauthorize')
     assert.deepEqual(errors, [])
     await context.close()
   }

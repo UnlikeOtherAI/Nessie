@@ -39,8 +39,11 @@ The native provider keeps it in memory. Gateway tickets use a distinct embedded
 token class and fixed Nessie resource; standalone native OAuth tokens retain
 their existing validation path.
 
-Native providers verify every grant with UOA /me before selecting a local profile.
-The returned subject must match the grant. Private website data is keyed by
+Native providers verify every grant with UOA /me before enabling remote authority.
+The returned subject must match both the grant and the selected local profile.
+An optional UOA subject reference projected by /me may be cached on the client to
+select that person's local files without network access; it is never a bearer or
+remote-control permission. Private website data is keyed by
 issuer and subject, so different people never share a browser profile; changing
 teams or renewing proof for the same person preserves their browser data.
 
@@ -284,3 +287,12 @@ remain unverified. The earlier failed startup candidate had a stale local-fixtur
 URL compiled into its bundle. The verified rebuild used an explicit Xcode
 `EXPO_PUBLIC_ADMIN_URL` setting and task-specific Metro temporary directory, and
 the emitted configuration was checked before installation.
+
+The additive native `localBrowser` capability now has a separate `openLocal`
+profile reference, `authorize` grant and `deauthorize` command. The web doorway
+can acknowledge local presentation before requesting a grant, preserving local
+use if the grant service is unavailable. The Apple controller implements that
+separation and keeps the same runtime after remote authority is cleared. The
+capability is not yet advertised by production adapters: local boundary and
+rendered tests, Android/Windows support and installed acceptance remain pending.
+A team change clears remote authority while retaining the person's local tabs.

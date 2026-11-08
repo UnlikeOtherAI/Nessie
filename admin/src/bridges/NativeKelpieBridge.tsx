@@ -8,7 +8,7 @@ import { useApiClient } from '../providers/ApiClientProvider'
 import { useAuthSession } from '../providers/AuthSessionProvider'
 import { useOpenRoute } from '../navigation/useOpenRoute'
 import {
-  NATIVE_KELPIE_OPEN_EVENT, NATIVE_KELPIE_REQUEST_EVENT, nativeKelpieNonce,
+  NATIVE_KELPIE_OPEN_EVENT, NATIVE_KELPIE_REQUEST_EVENT, nativeKelpieNonce, nativeKelpieSupportsLocalBrowser,
   publishNativeKelpieGrant, retireNativeKelpie, sendNativeKelpie,
 } from '../lib/native-kelpie'
 
@@ -21,17 +21,27 @@ export const NativeKelpieBridge = () => {
   const settingsPath = usePersonalSettingsPath()
   const navigate = () => openRoute(settingsPath('/settings/accounts'))
   const person = auth.me ? JSON.stringify([auth.me.user.id, auth.readCurrentAccountSlot()]) : null
-  const scope = JSON.stringify([person, auth.me?.context.organizationId, auth.me?.context.teamId])
+  const subject = auth.me?.auth.uoaSubject
+  const scope = JSON.stringify([person, subject, auth.me?.context.organizationId, auth.me?.context.teamId])
   const reportSignOutFailure = () => notifyMutationError(t('signOutFailed'))
-  const current = useRef({ api, auth, navigate, openRoute, reportSignOutFailure, person, scope })
-  current.current = { api, auth, navigate, openRoute, reportSignOutFailure, person, scope }
-  const opened = useRef<{ grant: KelpieHostSession; scope: string } | null>(null)
+  const current = useRef({ api, auth, navigate, openRoute, reportSignOutFailure, person, subject, scope })
+  current.current = { api, auth, navigate, openRoute, reportSignOutFailure, person, subject, scope }
+  const opened = useRef<{ session: string; scope: string; local: boolean; subject?: string } | null>(null)
 
   useEffect(() => {
     opened.current = null
     retireNativeKelpie()
     return () => { opened.current = null; retireNativeKelpie() }
-  }, [person])
+  }, [person, subject])
+
+  useEffect(() => {
+    const previous = opened.current
+    const nonce = nativeKelpieNonce()
+    if (!previous?.local || previous.scope === scope || !nonce) return
+    opened.current = { ...previous, scope }
+    void sendNativeKelpie({ type: 'nessie:kelpie', protocolVersion: 1, action: 'deauthorize',
+      nonce, requestId: crypto.randomUUID() }).catch(() => undefined)
+  }, [scope])
 
   useEffect(() => {
     const grant = async (): Promise<KelpieHostSession> => {
@@ -46,13 +56,15 @@ export const NativeKelpieBridge = () => {
       opened.current = null
       retireNativeKelpie()
     }
-    const publish = async (action: 'open' | 'session', value: KelpieHostSession, captured: string,
+    const publish = async (action: 'open' | 'session' | 'authorize', value: KelpieHostSession, captured: string,
       requestId?: string): Promise<void> => {
       if (captured !== current.current.scope) throw new Error('Nessie session changed')
-      const presentation = { grant: value, scope: captured }
+      const local = opened.current?.local === true ? opened.current : null
+      if (local && local.subject !== value.subject) throw new Error('Nessie session changed')
+      const presentation = local ?? { session: value.session, scope: captured, local: false }
       opened.current = presentation
       try { await publishNativeKelpieGrant(action, value, requestId) } catch (error) {
-        if (opened.current === presentation) { opened.current = null; retireNativeKelpie() }
+        if (!local && opened.current === presentation) { opened.current = null; retireNativeKelpie() }
         throw error
       }
     }
@@ -62,15 +74,41 @@ export const NativeKelpieBridge = () => {
       event.preventDefault()
       const captured = current.current.scope
       void (async () => {
-        const value = await grant()
-        await publish('open', value, captured)
+        const subject = current.current.subject
+        const nonce = nativeKelpieNonce()
+        if (subject && nonce && nativeKelpieSupportsLocalBrowser()) {
+          const existing = opened.current
+          const local = existing?.local && existing.scope === captured && existing.subject === subject ? existing : {
+            scope: captured, local: true, subject, session: (crypto.randomUUID() + crypto.randomUUID()).replaceAll('-', ''),
+          }
+          opened.current = local
+          try {
+            await sendNativeKelpie({ type: 'nessie:kelpie', protocolVersion: 1, action: 'openLocal', nonce,
+              requestId: crypto.randomUUID(), profile: { subject, session: local.session } })
+          } catch (error) {
+            if (opened.current === local) { opened.current = null; retireNativeKelpie() }
+            throw error
+          }
+          // Local use never waits for public services. Only verified grants enable agent control.
+          void grant().then(value => {
+            if (opened.current !== local) return
+            return publish('authorize', value, captured)
+          }).catch(() => {
+            if (opened.current !== local || current.current.scope !== captured) return
+            void sendNativeKelpie({ type: 'nessie:kelpie', protocolVersion: 1, action: 'deauthorize', nonce,
+              requestId: crypto.randomUUID() }).catch(() => undefined)
+          })
+        } else {
+          const value = await grant()
+          await publish('open', value, captured)
+        }
         if (captured !== current.current.scope) { retireScope(captured); throw new Error('Nessie session changed') }
       })().then(() => complete(), complete)
     }
     const request = (event: Event): void => {
       const parsed = NativeKelpieHostRequestSchema.safeParse((event as CustomEvent).detail)
       if (!parsed.success || parsed.data.nonce !== nativeKelpieNonce()
-        || parsed.data.session !== opened.current?.grant.session) return
+        || parsed.data.session !== opened.current?.session) return
       const message = parsed.data
       const requested = opened.current
       if (message.action === 'signIn') {

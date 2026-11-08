@@ -17,11 +17,12 @@ export const KelpieNativeFixtureProvider = ({ children }: { children: ReactNode 
   const [scenario] = useState(() => new URLSearchParams(location.search).get('state'))
   const [person, setPerson] = useState<string | null>('fixture-person')
   const [team, setTeam] = useState('fixture-team')
+  const localBrowser = new URLSearchParams(location.search).has('local-browser')
   useEffect(() => {
     window.__kelpieFixture = { grants: 0, person: setPerson, team: setTeam,
       release: () => undefined, logoutFails: scenario === 'logout-error' }
   }, [scenario])
-  const auth = { me: person ? { user: { id: person }, context: { organizationId: 'fixture-org', teamId: team } } : null,
+  const auth = { me: person ? { user: { id: person }, auth: { uoaSubject: localBrowser ? person + '-uoa' : undefined }, context: { organizationId: 'fixture-org', teamId: team } } : null,
     readCurrentAccountSlot: () => 'fixture-slot', logout: async () => {
       if (window.__kelpieFixture.logoutFails) throw new Error('Fixture logout unavailable')
       setPerson(null)
@@ -34,7 +35,7 @@ export const KelpieNativeFixtureProvider = ({ children }: { children: ReactNode 
     const state = scenario
     if (state === 'grant-error') throw new Error('Fixture grant unavailable')
     if (state === 'grant-delayed') await new Promise<void>(resolve => { window.__kelpieFixture.release = resolve })
-    return { issuer: 'https://authentication.unlikeotherai.com', subject: person,
+    return { issuer: 'https://authentication.unlikeotherai.com', subject: person + '-uoa',
       session: 'a'.repeat(64), accessToken: 'synthetic-browser-fixture', expiresAt: Date.now() + 120_000,
       resource: 'https://api.nessie.works/api/kelpie/connect' }
   } } as unknown as ApiClient

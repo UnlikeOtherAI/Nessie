@@ -49,7 +49,7 @@ struct SessionBoundary {
         transport.owner = "person-b"
         try await denied { try await session.verifyOwner() }
         try await denied { try await session.updateFromHost(grant(token: "untrusted-replacement")) }
-        precondition(session.grant.accessToken == initial.accessToken)
+        precondition(session.grant?.accessToken == initial.accessToken)
         session.retire()
         precondition(transport.closed)
 
@@ -65,6 +65,18 @@ struct SessionBoundary {
         retiring.retire()
         delayed.pending?.resume(returning: delayed.response())
         try await denied { try await request.value }
+
+        let localTransport = AccountTransport()
+        let localSession = NessieKelpieSession(subject: "person-a", binding: String(repeating: "b", count: 64),
+                                               transport: localTransport) { _, _, _ in }
+        precondition(localSession.grant == nil && localSession.uoaSession.subject == nil)
+        try await denied { try await localSession.verifyOwner() }
+        precondition(localTransport.requests == 0)
+        try await localSession.updateFromHost(initial)
+        precondition(localSession.uoaSession.subject == "person-a")
+        localSession.deauthorize()
+        precondition(localSession.grant == nil && localSession.uoaSession.subject == nil && !localTransport.closed)
+        localSession.retire()
 
         let presentation = Presentation()
         let wrongOwner = AccountTransport()
@@ -96,7 +108,20 @@ struct SessionBoundary {
         precondition(retainedPresentation.sessions.count == 2 && retainedPresentation.sessions[1] === original)
         retained.retire()
         precondition(retainedTransport.closed && retainedPresentation.closed >= 2)
-        print("PASS: verified owner, forged owner, replacement, retirement, document boundaries and retained browser runtime")
+        let localPresentation = Presentation()
+        let unavailable = AccountTransport()
+        let localController = NessieKelpieController(nonce: nonce, presentation: localPresentation, transport: { unavailable }) { _ in }
+        let localMessage: [String: Any] = ["type": "nessie:kelpie", "protocolVersion": 1, "nonce": nonce.uuidString,
+            "requestId": UUID().uuidString, "action": "openLocal",
+            "profile": ["subject": "person-a", "session": String(repeating: "b", count: 64)]]
+        let localOpen = try JSONSerialization.data(withJSONObject: localMessage)
+        try await localController.receive(localOpen)
+        precondition(unavailable.requests == 0 && localPresentation.sessions.count == 1)
+        localController.hide()
+        try await localController.receive(localOpen)
+        precondition(localPresentation.sessions[0] === localPresentation.sessions[1])
+        localController.retire()
+        print("PASS: local presentation without authority, grant verification, revocation, retained runtime and document boundaries")
     }
 
     static func grant(token: String = "synthetic-token") -> NessieKelpieGrant {
