@@ -116,9 +116,7 @@ Bulk document selection, ZIP downloads, move/delete and their focused checks fol
 - After every server start/restart, verify it is actually running: check the process is up, hit a health endpoint, or confirm the expected log output appears.
 - Package manager: **pnpm**.
 - Real-provider local CTO verification and temporary subscription credentials: see [docs/testing/local-cto.md](docs/testing/local-cto.md).
-- **Private Git package access and isolated preparation:** follow
-  [private Git dependencies](docs/standards/build-and-release.md#private-git-dependencies) for repository-scoped
-  `DEEP_AGENT_READ_TOKEN` / `REMEMBER_READ_TOKEN` and install prerequisites; never widen, commit or log credentials.
+- Private Git dependency credentials and isolated preparation follow [private Git dependencies](docs/standards/build-and-release.md#private-git-dependencies); never widen, commit or log credentials.
 - Run package tests through Turbo (`pnpm test`, or `pnpm exec turbo run test --filter=<pkg>`) **with `DATABASE_URL` exported for that run** — unset, every Postgres-backed suite silently skips and the run is green with zero database coverage. Turbo also builds the executor bridge fixture dependency for worker-only tests.
 - **The full testing standard** — why only the Turbo path is valid, the local worker-before-api ordering, the cross-platform isolated test runner and bounded `TURBO_CONCURRENCY` build limit, process/memory limits, the shared-database discipline (no global mutations, counts, or poller assumptions), Prisma-fake obligations, the mock-LLM harness, and the local SMTP/IMAP wire smoke: read [docs/standards/testing.md](docs/standards/testing.md) before writing or debugging any test.
 
@@ -269,7 +267,7 @@ Organisation owners and admins have identical product management permissions;
 real ownership, personal privacy, UOA authority, last-owner continuity and
 platform super-admin remain distinct. Read
 [organisation administration](docs/standards/organization-administration.md)
-before changing role gates or their UI and assistant mirrors.
+before changing role gates, UI or assistant mirrors; [Super users verification](docs/testing/admin-homes-navigation.md) covers app-wide access.
 
 Connected-mail inspection, exact-UID mark-as-read and quiet unattended mail outcomes follow
 [connected mailboxes](docs/standards/connected-mailboxes.md#unattended-mail-outcomes-and-read-disposition).

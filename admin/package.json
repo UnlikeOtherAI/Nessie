@@ -270,11 +270,11 @@
     "test:e2e:deepcrm-tools-real": "node --import tsx e2e/deepcrm-tools-real/run.mjs",
     "verify:spreadsheet-lazy": "node e2e/spreadsheet-shell/lazy-chunk.mjs",
     "test:finance-browser": "node --test e2e/secure-entry/mock-model.test.mjs",
+    "test:finance-session": "node --test --import tsx test/finance-session*.test.ts test/finance-mock.test.ts",
     "test:finance-core": "node --test --test-concurrency=1 --import tsx test/working-agent-composer.test.ts",
     "test:clients-lifecycle": "node scripts/run-tests.mjs unit test/clients-menu-model.test.ts test/comms-refresh.test.ts test/query-key-invariants.test.ts",
-    "test:admin-homes": "node scripts/run-tests.mjs unit test/admin-menu-model.test.ts test/agents-nav-designer.test.ts test/agents-list-state.test.ts test/instance-admin-nav.test.ts test/personal-settings-navigation.test.ts test/tab-param.test.ts",
+    "test:admin-homes": "node scripts/run-tests.mjs unit test/admin-menu-model.test.ts test/agents-nav-designer.test.ts test/agents-list-state.test.ts test/instance-admin-nav.test.ts test/personal-settings-navigation.test.ts test/tab-param.test.ts test/super-users-navigation.test.ts test/phone-navigation-routes.test.ts test/navigation-surfaces-total.test.ts test/route-back-labels.test.ts test/route-code-splitting.test.ts test/session-debug-surface.test.ts test/session-debug-import.test.ts test/query-key-invariants.test.ts",
     "test:e2e:admin-homes": "node e2e/admin-homes/run.mjs",
-    "test:e2e:advanced-tabs": "node e2e/admin-homes/advanced.mjs",
     "test": "node scripts/run-tests.mjs unit \"test/**/*.test.ts\" \"test/**/*.test.tsx\" && node --test scripts/native-admin-bundle.test.mjs scripts/native-admin-archive.test.mjs scripts/admin-release-number.test.mjs",
     "test:file-download": "node scripts/run-tests.mjs unit test/native-file-download.test.ts",
     "test:deepwater-research": "node --test --experimental-test-isolation=none --import tsx test/deep-water-research-stages.test.tsx test/deep-water-research-render.test.tsx test/deep-water-production-stages.test.tsx test/deep-water-facades.test.ts test/knowledge-rich-text-table.test.ts test/todo-progress-card.test.ts test/todo-thread-link.test.tsx test/agent-todo-realtime.test.ts test/knowledge-document-arrival.test.tsx test/knowledge-page-deep-link.test.ts test/knowledge-document-path.test.ts test/deep-water-brief-sent-action.test.ts test/document-stream-restricted.test.ts test/document-stream-entries.test.ts",
@@ -406,7 +406,8 @@
     "test:appearance-navigation": "node scripts/run-tests.mjs unit test/section-order.test.ts test/section-feature-flags.test.ts test/phone-navigation-ledger.test.ts test/icon-library.test.ts test/project-avatar.test.ts",
     "test:e2e:appearance": "node e2e/appearance/run.mjs",
     "test:e2e:appearance:live": "node e2e/appearance/live.mjs",
-    "test:e2e:project-navigation-icons": "node e2e/appearance/project-icons.mjs"
+    "test:e2e:project-navigation-icons": "node e2e/appearance/project-icons.mjs",
+    "test:e2e:super-users": "node e2e/admin-homes/super-users.mjs"
   },
   "dependencies": {
     "@aws-crypto/sha256-js": "5.2.0",

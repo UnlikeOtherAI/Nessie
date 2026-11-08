@@ -82,7 +82,8 @@
       "backContactForms": "Volver a formularios de contacto",
       "backTemplates": "Volver a las plantillas",
       "backOutreach": "Volver a Outreach",
-      "backFinance": "Volver a Finanzas"
+      "backFinance": "Volver a Finanzas",
+      "superUsers": "Superusuarios"
     },
     "projectsRail": "Proy.",
     "helpAndFeedback": "Ayuda y comentarios",
@@ -234,7 +235,8 @@
         "emailAddresses": "Direcciones de correo",
         "skills": "Habilidades",
         "toolFeedback": "Comentarios sobre herramientas del sistema",
-        "danger": "Peligro"
+        "danger": "Peligro",
+        "superUsers": "Superusuarios"
       },
       "scopeLabel": "Ámbito",
       "moreInSection": "Más en esta sección",

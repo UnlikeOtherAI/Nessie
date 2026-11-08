@@ -2,13 +2,12 @@ import { useState } from 'react'
 import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
-import { createMemoryRouter, RouterProvider } from 'react-router-dom'
+import { createMemoryRouter, Link, RouterProvider } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { TeamDangerSection } from '../../src/components/features/settings/TeamDangerSection'
 import { TeamArchivedNotice } from '../../src/components/features/settings/TeamArchivedNotice'
-import { TeamDangerPage } from '../../src/pages/admin/TeamDangerPage'
 import { TeamArchiveReceiptPage } from '../../src/pages/TeamArchiveReceiptPage'
-import { AdminSectionLinks } from '../../src/layouts/admin-shell/AdminSectionLinks'
+import { ToolsPage } from '../../src/pages/ToolsPage'
 import { TenantHostGate } from '../../src/layouts/tenant/TenantHostGate'
 import { SettingsPanel } from '../../src/components/shared/SettingsPanel'
 import { initializeLocalization } from '../../src/i18n/i18n'
@@ -44,6 +43,8 @@ const api = { get: async (url: string) => {
     effectiveDefault: 'daylight', canManageOrganization: true, canManageTeam: true }
   if (url === '/api/organizations/current') return { id: organizationId, name: 'Studio', theme: null,
     administration: { status: 'allowed' } }
+  if (url.endsWith('/archive/access')) return { visible: true, canArchive: true }
+  if (url === '/api/mcp/tools') return []
   if (url === '/api/billing/capability') return { canManageBilling: true }
   throw new Error(`Unexpected fixture read: ${url}`)
 }, post: async (url: string, body: { requestId: string }) => {
@@ -106,12 +107,12 @@ const DangerFixture = () => {
 }
 const HomeFixture = () => {
   return <SettingsPanel title="Advanced">
-    <AdminSectionLinks pathname="/admin/advanced/tools" />
+    <Link to="/admin/advanced/tools?source=danger">Danger</Link>
   </SettingsPanel>
 }
 const router = createMemoryRouter([
   { path: '/admin/advanced', element: <HomeFixture /> },
-  { path: '/admin/advanced/danger', element: integration ? <TeamDangerPage /> : <DangerFixture /> },
+  { path: '/admin/advanced/tools', element: integration ? <ToolsPage /> : <DangerFixture /> },
   { path: '/team-archived', element: <TeamArchiveReceiptPage /> },
   { path: '/login', element: <button type="button" onClick={() => { fixture.continued = true }}>Sign in</button> },
 ], { initialEntries: [params.get('entry') === 'receipt' ? '/team-archived' : '/admin/advanced'] })

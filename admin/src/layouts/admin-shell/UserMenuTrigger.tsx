@@ -170,7 +170,7 @@ export const UserMenuTrigger = ({
         token={token}
         user={me.user}
       />
-      <SessionDebugCode open={debugOpen} onClose={() => setDebugOpen(false)} />
+      {me.user.superAdmin ? <SessionDebugCode open={debugOpen} onClose={() => setDebugOpen(false)} /> : null}
       {newsOpen ? (
         <Dialog onClose={() => setNewsOpen(false)} open size="lg" title={t('overhaul.news', { ns: 'accountMenu' })}>
           <NewsContent />

@@ -27,7 +27,7 @@ try {
         waitUntil: 'domcontentloaded', timeout: 180_000,
       })
       await page.locator(`[data-finance-screen="${id}"]`).waitFor()
-      await page.getByRole('status').filter({ hasText: 'Loading mock screen' }).waitFor({ state: 'detached' })
+      await page.getByRole('status').filter({ hasText: 'Loading page' }).waitFor({ state: 'detached' })
       await page.evaluate(() => document.fonts.ready)
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 2), false)
       if (!base) {
