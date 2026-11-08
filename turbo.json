@@ -32,6 +32,7 @@
     "test:document-workflow": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:document-extraction": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:product-usage": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "@nessie/admin#test:ui:popover-dismiss": { "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "@nessie/admin#test:navigation-motion": { "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "@nessie/admin#test:admin-homes": {
       "dependsOn": ["@nessie/schemas#build", "@nessie/client-core#build"],
