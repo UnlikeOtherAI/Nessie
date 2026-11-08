@@ -59,6 +59,10 @@ try {
       await screen(id).waitFor()
       await page.getByRole('status').filter({ hasText: 'Loading page' }).waitFor({ state: 'detached' })
       await page.evaluate(() => document.fonts.ready)
+      await page.evaluate(async () => {
+        await (await import('/src/navigation/transition-state.ts')).whenStackSettled()
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      })
     }
     const click = async name => page.getByRole('button', { name, exact: true }).click()
     const node = id => page.locator(`[data-finance-node="${id}"]:not([inert] *)`)
@@ -99,7 +103,8 @@ try {
     await page.goto(`${ADMIN_URL}/e2e/finance-mock/entry.html`, { waitUntil: 'domcontentloaded' })
     await page.getByRole('navigation', { name: 'Main navigation', exact: true })
       .getByRole(width === 1280 ? 'link' : 'button', { name: 'Finance', exact: true }).click()
-    if (width === 390) await menu('Overview')
+    if (width === 390) await page.getByRole('navigation', { name: 'Finance', exact: true })
+      .getByRole('link', { name: 'Overview', exact: true }).click()
     await wait('overview')
     // Ordinary contextual doorway; actor selection remains inside the existing task dialog.
     await menu('Preferences'); await wait('preferences')
