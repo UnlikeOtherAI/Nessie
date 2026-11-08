@@ -380,3 +380,9 @@ uniqueness on ledgerId/documentId even though documentId is independently a prim
 The parent adds named preparation/finalization composite unique keys in schema and the
 unapplied parent integration candidate. The original owner candidates remain unchanged.
 This is schema validation repair, not SQL execution, drift or lifecycle acceptance.
+
+The integrated legal error now extends the kernel's structural core error. Rollback
+preserves its closed legal failure code rather than collapsing it into a transport
+uncertainty. The native boundary maps owned issue/credit/settlement/allocation/association/
+dispute/legal errors before the base core error and never exposes diagnostic causes.
+This preserves refusal vocabulary without claiming finalization admission.
