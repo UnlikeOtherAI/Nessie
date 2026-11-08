@@ -9,7 +9,7 @@ import { soleReaderOfChannel } from './disclosure-reply-basis.js'
 import { financeNativeSourceRequirement, loadFinanceNativeSourceEvidence, nativeSourceFailure,
   type FinanceNativeSourceDb } from './finance-native-source-evidence.js'
 
-export { FinanceNativeSourceError } from './finance-native-source-evidence.js'
+export { FinanceNativeSourceError, loadFinanceNativeSourceEvidence } from './finance-native-source-evidence.js'
 declare const deliveryBrand: unique symbol
 /** Process-local source evidence plus the original canonical business-admission closure. Never JSON authority. */
 export type FinanceNativeSourceDelivery = { readonly [deliveryBrand]: true }
@@ -80,6 +80,13 @@ export const createFinanceNativeSourceDelivery = async (db: FinanceNativeSourceD
   const evidence = await loadFinanceNativeSourceEvidence(db, {
     organizationId: binding.organizationId, teamId: binding.teamId,
   }, input.selection)
+  if (evidence.kind === 'operation_receipt' && evidence.access === 'original_action') {
+    const humanSubject = actor.actionContext.uoaIdentity?.subject
+      ?? (actor.actor.actorType === 'user' ? actor.actor.actorId : actor.actionContext.effectiveUserId)
+    const agentId = actor.actionContext.agentId ?? (actor.actor.actorType === 'agent' ? actor.actor.actorId : null)
+    if (evidence.receipt.actor.humanSubject !== humanSubject || evidence.receipt.actor.agentId !== agentId)
+      return nativeSourceFailure('mismatch')
+  }
   if (!same(input.requirement, financeNativeSourceRequirement(evidence))) return nativeSourceFailure('mismatch')
   const source = FinanceNativeSourceSchema.parse({ contractVersion: 1, admissionId: randomUUID(), binding,
     requirement: input.requirement, evidence })
@@ -91,7 +98,9 @@ export const createFinanceNativeSourceDelivery = async (db: FinanceNativeSourceD
 }
 const assertEvidence = async (db: FinanceNativeSourceDb, state: Delivery): Promise<void> => {
   const saved = state.source.evidence
-  const selection: FinanceNativeSourceSelection = saved.kind === 'document'
+  const selection: FinanceNativeSourceSelection = saved.kind === 'operation_receipt'
+    ? { kind: saved.kind, ledgerId: saved.ledgerId, key: saved.key, action: saved.action, access: saved.access }
+    : saved.kind === 'document'
     ? { kind: saved.kind, ledgerId: saved.ledgerId, documentId: saved.documentId }
     : saved.kind === 'issuer_configuration' ? { kind: saved.kind, ledgerId: saved.ledgerId,
       issuerId: saved.issuerId, version: saved.version }
