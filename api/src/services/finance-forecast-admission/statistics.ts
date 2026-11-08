@@ -8,6 +8,7 @@ import {
 } from './bootstrap.js'
 import { digestFinanceForecastValue, forecastCellKey, forecastRowKey } from './protocol.js'
 import { type ForecastActuals } from './validation.js'
+import { forecastCoverageFeasibility } from './feasibility.js'
 
 type Statistics = NonNullable<FinanceForecastAssessment['cells'][number]['statistics']>
 /** Freeze this exact descriptor/hash in a new campaign before any final-label or metric access. */
@@ -75,6 +76,12 @@ export function assessForecastStatistics(protocol: FinanceForecastProtocol, cell
     predictionsHash: frozen.predictionsHash, labelHash: cell.labelHash, seed: method.seed,
     repetitions: reasons.length ? 0 : method.repetitions, debtorCount: debtors.length,
     blockOrigins, effectiveTimeBlocks, resampleHash: null, paired: null, coverage: null,
+    coverageFeasibility: method.methodId === FINANCE_FORECAST_STATISTICAL_METHOD.id
+      && method.methodHash === FINANCE_FORECAST_STATISTICAL_METHOD_HASH
+      && !reasons.includes('dependence_block_too_short') && debtors.length >= method.minimumIndependentDebtors
+      ? forecastCoverageFeasibility(origins.length, blockOrigins, method.repetitions, debtors.length,
+        Math.max(method.minimumIndependentTimeBlocks, FINANCE_FORECAST_STATISTICAL_METHOD.minimumTimeBlocks),
+        FINANCE_FORECAST_STATISTICAL_METHOD.maximumWeightedTerms) : null,
   }
   if (!reasons.length) {
     const grid = observations(cell, actuals, origins, debtors)

@@ -79,6 +79,11 @@ test('complete structural artifacts accept negative cash predictions and refuse 
           lower: { currency: 'GBP', amount: '-20' }, upper: { currency: 'GBP', amount: '0' } }, fitKnownThrough: at(2) }] })),
       pointConfidence: { status: 'unavailable' }, intervalConfidence: { status: 'unavailable' } }] }
   assert.equal(FinanceForecastArtifactSchema.safeParse(value).success, true)
+  const empty = structuredClone(value)
+  empty.cells[0]!.population.exposure = []; empty.cells[0]!.labels = []
+  empty.cells[0]!.forecasts.forEach(x => { x.rows = [] })
+  // Service validation still requires the exact source/origin coverage grid.
+  assert.equal(FinanceForecastArtifactSchema.safeParse(empty).success, true)
   assert.equal(FinanceForecastArtifactSchema.safeParse({ ...value, available: true }).success, false)
   const claimed = structuredClone(value)
   Object.assign(claimed.cells[0]!.pointConfidence, { status: 'passed', lowerBound: 0.1 })
@@ -102,6 +107,7 @@ test('computed statistical evidence keeps monetary bounds integral and binds see
   const statistics = { status: 'computed', reasons: [], methodHash: hash, protocolHash: hash, populationHash: hash,
     predictionsHash: hash, labelHash: hash, seed: 0, repetitions: 2000, debtorCount: 30,
     blockOrigins: 1, effectiveTimeBlocks: 26, resampleHash: hash, evidenceHash: hash,
+    coverageFeasibility: null,
     paired: { contractual: { lowerImprovementSumMinor: '9007199254740993', maeDenominator: 26, passed: true },
       historical: { lowerImprovementSumMinor: '1', maeDenominator: 26, passed: true } },
     coverage: { lower: 0.76, upper: 0.84, bootstrapLower: 0.77, bootstrapUpper: 0.83,
@@ -114,6 +120,15 @@ test('computed statistical evidence keeps monetary bounds integral and binds see
     cells: [{ currency: 'GBP', horizon: '7d', point: assessment, interval80: assessment,
       metrics: null, intervalMetrics: null, cohorts: [], statistics }] }
   assert.equal(FinanceForecastAssessmentSchema.safeParse(value).success, true)
+  const infeasible = structuredClone(value)
+  Object.assign(infeasible.cells[0]!.statistics, { coverageFeasibility: { currentOrigins: 'impossible',
+    withinV1Limits: 'impossible', maximumOrigins: 520, maximumEffectiveTimeBlocks: 40,
+    maximumOriginsWithinBudget: 520, minimumFeasibleOrigins: null } })
+  assert.equal(FinanceForecastAssessmentSchema.safeParse(infeasible).success, true)
+  Object.assign(infeasible.cells[0]!.statistics, { coverageFeasibility: { currentOrigins: 'possible',
+    withinV1Limits: 'possible', maximumOrigins: 521, maximumEffectiveTimeBlocks: 521,
+    maximumOriginsWithinBudget: 521, minimumFeasibleOrigins: 521 } })
+  assert.equal(FinanceForecastAssessmentSchema.safeParse(infeasible).success, false)
   const fractionalMoney = structuredClone(value)
   fractionalMoney.cells[0]!.statistics.paired.contractual.lowerImprovementSumMinor = '0.1'
   assert.equal(FinanceForecastAssessmentSchema.safeParse(fractionalMoney).success, false)
