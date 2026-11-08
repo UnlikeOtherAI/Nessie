@@ -50,7 +50,9 @@ FinanceNativeIssueRuleInput {
       territory: country === 'GB' ? 'great_britain' : 'czech_republic',
       recipientKind: 'business', supplyKind: 'services',
       supplyStatus: 'completed', regime: 'ordinary', discountTreatment: 'none', earlierPaymentOrInvoice: false, supplyDate: date(0),
-      taxPointDate: vat ? date(0) : null, taxTreatment: vat ? 'domestic_standard' : 'non_registered_domestic',
+      taxPointDate: vat ? date(0) : null,
+      ukTaxPointBasis: country === 'GB' && vat ? { method: 'invoice_within_14_days',
+        validFrom: '2026-01-01', validThrough: null, evidenceReference: id(9) } : null, taxTreatment: vat ? 'domestic_standard' : 'non_registered_domestic',
       vatStatus: vat ? 'registered' : 'non_registered', vatStatusValidFrom: '2026-01-01', vatStatusValidThrough: null,
       issuerContact: 'billing@example.invalid', czechRegisterEntry: country === 'CZ' ? 'Fixture court, section C, file 1' : null,
       recipientTaxIdentifier: { status: 'not_allocated' }, dueDateBasis: 'agreed_date',
@@ -405,7 +407,7 @@ test('credit retention uses corrective periods; unknown UK recognition never inv
   const result = evaluateFinanceNativeCorrectionRules(cz); expectCredit(result)
   assert.equal(result.minimumRetainThrough, '2036-12-31')
   assert.equal(result.evidence.minimumRetainThrough, '2036-11-30')
-  assert.equal(result.taxRecognitionPeriodPending, false)
+  assert.equal(result.taxRecognitionPeriodPending, true)
   cz.vatPeriodEnd = null
   expectRefused(evaluateFinanceNativeCorrectionRules(cz), 'retention_period_invalid')
 })
@@ -432,4 +434,37 @@ test('field failures identify missing particulars and the unsupported foreign-VA
     assert.ok(result.failures.some(failure => JSON.stringify(failure.path) === JSON.stringify(path)))
   const fx = evaluateFinanceNativeIssueRules(fixture('GB', true, 'EUR'))
   expectRefused(fx, 'local_tax_fx_missing'); expectRefused(fx, 'vat_fx_policy_unsupported')
+})
+
+
+test('UK ordinary tax-point method needs dated evidence and never coerces elected-out facts', () => {
+  for (const basis of [null, { method: 'elected_basic' as const, validFrom: '2026-01-01',
+    validThrough: null, evidenceReference: id(9) }, { method: 'invoice_within_14_days' as const,
+    validFrom: date(1), validThrough: null, evidenceReference: id(9) },
+  { method: 'invoice_within_14_days' as const, validFrom: '2026-01-01',
+    validThrough: '2026-10-31', evidenceReference: id(9) }]) {
+    const value = fixture(); value.facts.ukTaxPointBasis = basis
+    const before = structuredClone(value)
+    expectRefused(evaluateFinanceNativeIssueRules(value), 'tax_point_basis_unsupported')
+    assert.deepEqual(value, before)
+  }
+  const elected = fixture(); elected.draft.issueDate = entered(date(9))
+  elected.facts.plannedAvailabilityDate = date(9)
+  elected.facts.ukTaxPointBasis!.method = 'elected_basic'
+  expectRefused(evaluateFinanceNativeIssueRules(elected), 'tax_point_basis_unsupported')
+  elected.facts.taxPointDate = date(9)
+  expectRefused(evaluateFinanceNativeIssueRules(elected), 'tax_point_basis_unsupported')
+})
+
+test('Czech corrective event retention never establishes recipient-effort recognition', () => {
+  const value = correction(fixture('CZ'))
+  value.eventDate = '2026-11-30'; value.issueDate = '2026-12-01'; value.vatPeriodEnd = '2026-11-30'
+  const result = evaluateFinanceNativeCorrectionRules(value); expectCredit(result)
+  assert.equal(result.correctionDate, '2026-11-30')
+  assert.equal(result.recognition, 'requires_recipient_availability_efforts')
+  assert.equal(result.taxRecognitionPeriodPending, true)
+  assert.equal(result.minimumRetainThrough, '2036-11-30')
+  for (const extra of [{ recipientEffortDate: '2026-12-02' }, { customerDownload: true },
+    { plannedAvailabilityDate: '2026-12-01' }, { recipientEffortOutcome: 'failed' }])
+    expectRefused(evaluateFinanceNativeCorrectionRules({ ...value, ...extra }), 'invalid_input')
 })
