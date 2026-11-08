@@ -259,6 +259,11 @@ live in `executor/windows-common`; run its tests as well as each native host.
   generation. Producer, patch and executor licence changes select the
   corresponding image checks; the licence also participates in the producer's
   build cache inputs.
+  After integrating lock records, the metadata-only
+  `corepack pnpm install --lockfile-only --frozen-lockfile --ignore-scripts --ignore-pnpmfile --offline`
+  checks the workspace lock with the pinned package manager, without fetching
+  dependencies or running hooks. Inspect any rewritten records and verify
+  complete snapshot references and resolution metadata before committing.
   The focused `test:build-declarations` Turbo gate builds prerequisites and runs
   this declaration-resolution check without connecting to Postgres. Keep
   the source-based package exports and the `^typecheck` chain: this boundary
