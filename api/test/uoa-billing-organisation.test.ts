@@ -4,6 +4,8 @@ import { getUoaBillingOrganisationOverview } from '../src/services/uoa-billing-o
 import { UoaBillingError } from '../src/services/uoa-billing-client.js'
 import { actorContext, env, prisma, subjectBody } from './uoa-billing-statement-fixtures.js'
 import { organisationOverview } from './uoa-billing-organisation-fixtures.js'
+import { parseOrganisationFinancial } from '../src/services/uoa-billing-organisation-protocol.js'
+import { billingCyclesListV2ConformanceFixture } from '@unlikeotherai/billing-statement-protocol'
 
 const read = (value: unknown) => getUoaBillingOrganisationOverview(prisma() as never, actorContext as never,
   undefined, { env, fetchImpl: (async (input, init) => {
@@ -42,4 +44,15 @@ test('the overview refuses financial scope, actor, history and held-total contam
     await assert.rejects(read(value), (error: unknown) => error instanceof UoaBillingError
       && error.code === 'UOA_BILLING_RESPONSE_INVALID' && error.statusCode === 502)
   }
+})
+
+test('server financial validators accept canonical history and reject malformed documents and oversized cursors', () => {
+  const fixture = structuredClone(billingCyclesListV2ConformanceFixture)
+  assert.deepEqual(parseOrganisationFinancial('cycles_list_response', fixture), fixture)
+  assert.doesNotThrow(() => parseOrganisationFinancial('cycles_list_response', { ...fixture, next_cursor: 'opaque-cursor' }))
+  for (const [key, value] of [
+    ['cycles_list_response', { cycles: [] }],
+    ['invoice_detail_response', { invoice_id: 'unknown' }],
+    ['cycles_list_response', { ...fixture, next_cursor: 'x'.repeat(2049) }],
+  ] as const) assert.throws(() => parseOrganisationFinancial(key, value), { code: 'UOA_BILLING_RESPONSE_INVALID' })
 })

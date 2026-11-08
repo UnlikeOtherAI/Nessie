@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useUoaBillingCredits } from '../../../facades/billing/hooks'
+import { useUoaOrganisationBilling } from '../../../facades/billing/organisation'
 import { NATIVE_APP_FOREGROUND_EVENT } from '../../../lib/native-app-foreground'
 import { isReactNativeWebView } from '../../../lib/native-shell'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
@@ -10,11 +10,11 @@ const readNativeForeground = (): boolean => !isReactNativeWebView()
   || (window as NativeForegroundWindow).__nessieNativeAppForeground === true
 
 const PollBillingAttention = () => {
-  useUoaBillingCredits({ pollForAttention: true })
+  useUoaOrganisationBilling({ pollForAttention: true })
   return null
 }
 
-/** Keep the existing scoped credits query current while a signed-in shell is active. */
+/** Poll the authoritative organisation projection only while the signed-in shell is active. */
 export const BillingAttentionRefresh = () => {
   const { me } = useAuthSession()
   const [nativeForeground, setNativeForeground] = useState(readNativeForeground)

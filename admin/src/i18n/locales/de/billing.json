@@ -77,7 +77,8 @@
     "fundingRequestNotDelivered": "Die Benachrichtigung konnte nicht zugestellt werden. Bitte wende dich an die Teamadministration.",
     "fundingRequestFailed": "Die Anfrage konnte nicht gesendet werden. Bitte versuche es erneut.",
     "about": "etwa {{credits}} Credits",
-    "askForCredits": "Credits anfragen"
+    "askForCredits": "Credits anfragen",
+    "reviewUpdatedOptions": "Aktualisierte Optionen prüfen"
   },
   "buy": {
     "redirecting": "Weiterleitung…",
@@ -415,6 +416,7 @@
     "asOf": "Stand: {{time}}",
     "reserved": "{{amount}} für ausstehende Aufgaben reserviert",
     "managerOnly": "Nur Organisations- und Teamadministratoren können die Abrechnung einsehen.",
-    "unavailable": "Die Organisationsabrechnung konnte nicht geladen werden. Versuchen Sie es erneut."
+    "unavailable": "Die Organisationsabrechnung konnte nicht geladen werden. Versuchen Sie es erneut.",
+    "attentionUnavailable": "Abrechnungshinweise konnten nicht geprüft werden. Öffnen Sie die Abrechnung, um den aktuellen Kontostand und die Zahlungsoptionen zu prüfen."
   }
 }

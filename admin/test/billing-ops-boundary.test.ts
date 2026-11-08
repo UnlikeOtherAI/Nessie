@@ -52,7 +52,7 @@ test('customer credit limits and private operational telemetry retain separate g
   assert.match(router, /path: '\/admin\/advanced\/pricing', element: lazyElement\(ModelPricingPage/)
   assert.match(navigation, /path: '\/admin\/advanced\/pricing',[\s\S]{0,150}isSuperAdmin/)
   assert.match(navigation, /path: '\/admin\/advanced\/telemetry',[\s\S]{0,150}isSuperAdmin/)
-  assert.match(navigation, /path: '\/admin\/usage',[\s\S]{0,150}ownerOrAdmin/)
+  assert.match(navigation, /path: '\/admin\/usage',[\s\S]{0,150}canManageBilling/)
 })
 
 test('local usage says what it is and never how it is built', () => {

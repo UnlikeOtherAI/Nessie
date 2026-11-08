@@ -419,7 +419,7 @@ export const markUserAlertsRead = async (
     ids?: string[]
     all?: boolean
     /** Fresh UOA capability; applies only to organisation funding-request notices. */
-    billingManager?: boolean
+    billingAuthority?: Pick<UserAlertReaderAuthority, 'billingManager' | 'billingScopeKey'>
     surface?: {
       kind: 'task_assigned' | 'knowledge_published'
       projectId: string
@@ -430,7 +430,7 @@ export const markUserAlertsRead = async (
   },
 ): Promise<MarkUserAlertsReadResult> => prisma.$transaction(async tx => {
   const admitted = await consumeAlertReaderAuthority(tx, input)
-  const currentAuthority = admitted ? { ...admitted, billingManager: input.billingManager === true } : undefined
+  const currentAuthority = admitted ? { ...admitted, ...input.billingAuthority } : undefined
   const surfaceWhere: Prisma.UserAlertWhereInput | null = input.surface
     ? {
         kind: input.surface.kind,

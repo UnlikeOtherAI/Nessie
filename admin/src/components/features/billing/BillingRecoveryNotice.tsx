@@ -1,18 +1,20 @@
 import { useRef, useState } from 'react'
-import { isManagerCredits } from '../../../facades/billing/credit-offers'
 import { UoaBillingBuyCreditsDialog } from './UoaBillingBuyCreditsDialog'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router-dom'
-import { useUoaBillingCapability, useUoaBillingCredits } from '../../../facades/billing/hooks'
+import { useUoaBillingCapability } from '../../../facades/billing/hooks'
+import { useUoaOrganisationBilling } from '../../../facades/billing/organisation'
 import { rememberBillingReturn } from '../../../navigation/billing-return'
 import { isAppStoreApp } from '../../../lib/app-store-app'
 import { Notice } from '../../primitives/Notice'
 import { BillingFundingRequest } from './BillingFundingRequest'
 
-const CreditLoadFailure = ({ retry, fetching }: { retry: () => void; fetching: boolean }) => {
+const CreditLoadFailure = ({ retry, fetching, message }: {
+  retry: () => void; fetching: boolean; message?: string
+}) => {
   const { t } = useTranslation('billing')
   return <>
-    <p>{t('recovery.unavailable')}</p>
+    <p>{message ?? t('recovery.unavailable')}</p>
     <button className="admin-button admin-button-secondary justify-self-start" type="button"
       disabled={fetching} onClick={retry}>{t('recovery.retry')}</button>
   </>
@@ -33,13 +35,16 @@ const MemberFunding = ({ sms }: { sms: boolean }) => {
 /** The embedded frame keeps the selected team and offers the same UOA-authorized purchase dialog. */
 const EmbeddedFunding = () => {
   const { t } = useTranslation('billing')
-  const credits = useUoaBillingCredits()
+  const overview = useUoaOrganisationBilling()
   const [open, setOpen] = useState(false)
   const checkout = useRef<Window | null>(null)
-  const data = credits.data
-  if (credits.isError) return <CreditLoadFailure fetching={credits.isFetching}
-    retry={() => { void credits.refetch() }} />
-  if (!data || !isManagerCredits(data)) return null
+  if (overview.isError) return <CreditLoadFailure fetching={overview.isFetching}
+    retry={() => { void overview.refetch() }} />
+  const funding = overview.data?.sections.funding
+  if (!funding) return null
+  if (funding.state !== 'confirmed') return <CreditLoadFailure fetching={overview.isFetching}
+    message={funding.message} retry={() => { void overview.refetch() }} />
+  const data = funding.data
   return <>
     {data.capabilities.can_top_up ? <button className="admin-button admin-button-primary min-h-11" type="button"
       onClick={() => setOpen(true)}>{t('recovery.addCredits')}</button> : <p>{t('buy.noAvailableOffers')}</p>}

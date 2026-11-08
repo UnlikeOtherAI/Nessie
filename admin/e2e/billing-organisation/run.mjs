@@ -8,6 +8,7 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
 import { enforceHostedBillingPolicy } from '../billing-cycles/hosted-policy.mjs'
 import { organisationOverview } from './fixtures.mjs'
+import { verifyPaymentRecovery } from './payment-recovery.mjs'
 
 const output = process.env.BILLING_ORGANISATION_PROOF_DIR
 assert.ok(output, 'Set BILLING_ORGANISATION_PROOF_DIR outside the checkout')
@@ -24,7 +25,7 @@ try {
   assert.match(await (await fetch(ADMIN_URL)).text(), /@vite\/client/)
   browser = await launchBrowser()
   for (const [device, width] of [['desktop', 1280], ['phone', 390]]) {
-    for (const scenario of ['confirmed', 'held', 'metering-unavailable', 'funding-unavailable', 'member', 'capability-unavailable']) {
+    for (const scenario of ['first-time', 'confirmed', 'held', 'metering-unavailable', 'funding-unavailable', 'member', 'capability-unavailable']) {
       const context = await browser.newContext({ viewport: { width, height: device === 'phone' ? 844 : 900 },
         hasTouch: width < 500, locale: 'en-GB' })
       await enforceHostedBillingPolicy(context, ADMIN_URL)
@@ -36,16 +37,43 @@ try {
         user: { ...account.user, roleIds: scenario === 'member' ? ['owner'] : ['member'],
           preferences: { ...account.user.preferences, theme: 'daylight' } },
       }) })
-      const overview = organisationOverview({ credits, statement, subject })
+      const overview = organisationOverview({ credits, statement, subject,
+        billingContext: 'fixture-original-displayed-context' })
       if (scenario === 'confirmed') {
         overview.financial_scope.mode = 'live'
         overview.sections.funding.data.collection.stripe_mode = 'live'
         overview.sections.subscription.data.collection.stripe_mode = 'live'
+        for (const request of [overview.sections.history.data.cycles_request,
+          overview.sections.history.data.invoices_request]) request.body.billing_mode = 'live'
+        overview.sections.credits.data.billing_status = { settlement_state: 'current', message: 'Credits are up to date.' }
       }
       const subscribe = overview.sections.subscription.data.actions.find((action) => action.id === 'upgrade')
       assert.ok(subscribe)
       subscribe.enabled = true
       subscribe.disabled_reason = null
+      if (scenario === 'first-time') {
+        const creditData = overview.sections.credits.data
+        for (const key of ['confirmed_balance', 'spendable_balance']) creditData[key] = {
+          credits: '0', display: '0 credits', usd_equivalent: { amount: '0', currency: 'USD', display: 'US$0' },
+        }
+        creditData.billing_status = { settlement_state: 'current', message: 'Credits are up to date.' }
+        overview.sections.subscription.data.subscription = null
+        overview.sections.subscription.data.actions = [subscribe]
+        subscribe.label = 'Subscribe'
+        const automatic = overview.sections.funding.data.automatic_top_up
+        Object.assign(automatic, { state: 'disabled', display_status: 'Automatic top-up is off',
+          description: 'Set up automatic top-up to keep this organisation funded.', threshold: null,
+          refill_offer_id: null, monthly_cap: null, remaining_monthly_cap: null,
+          payment_method: { status: 'missing', display: 'No payment method' },
+          consent: { status: 'missing', version: null, consented_at: null, consented_by: null,
+            description: 'Review the threshold, refill charge and monthly cap before consenting.' },
+          disable_action: null, recover_action: null })
+        for (const option of automatic.options) {
+          option.selected = false
+          Object.assign(option.setup_action, { enabled: true, disabled_reason: null })
+          Object.assign(option.update_action, { enabled: false, disabled_reason: 'Set up a payment method first.' })
+        }
+      }
       if (scenario === 'confirmed') overview.sections.accrued_bill = { state: 'confirmed', message: 'Confirmed organisation bill.',
         data: { as_of: '2026-11-07T22:00:00.000Z', period: cycle.period, totals: cycle.totals, lines: [] } }
       if (scenario === 'metering-unavailable') overview.sections.accrued_bill = { state: 'unavailable',
@@ -70,7 +98,8 @@ try {
         if (path === '/api/billing/credits') return json(credits)
         if (path === '/api/billing/region') return json({ region: 'US', currency: 'USD', can_set: false,
           suggested_region: null, suggested_currency: null, suggested_from: null })
-        if (path.startsWith('/api/billing/credits/top-ups/') || path === '/api/billing/actions/upgrade') {
+        if (path.startsWith('/api/billing/credits/top-ups/') || path === '/api/billing/actions/upgrade'
+          || (path.startsWith('/api/billing/credits/auto-top-up/options/') && path.endsWith('/setup'))) {
           writes.push({ path, body: route.request().postDataJSON() })
           return json({ redirect_url: 'https://checkout.stripe.com/c/pay/organisation-fixture' })
         }
@@ -92,7 +121,7 @@ try {
         assert.equal(await page.getByTestId('organisation-billing-overview').count(), 0)
       } else {
         await page.getByTestId('remaining-credits').waitFor()
-        assert.match(await page.getByTestId('remaining-credits').innerText(), /34,125/)
+        assert.match(await page.getByTestId('remaining-credits').innerText(), scenario === 'first-time' ? /0 credits/ : /34,125/)
         await page.getByText('All teams in this organisation', { exact: false }).waitFor()
         assert.equal(await page.getByRole('button', { name: 'View statement', exact: true }).count(), 0)
         if (scenario === 'confirmed') await page.getByTestId('accrued-bill').waitFor()
@@ -102,7 +131,7 @@ try {
         else {
           await page.getByRole('button', { name: 'Buy credits', exact: true }).click()
           await page.getByRole('dialog').waitFor()
-          if (scenario === 'confirmed') {
+          if (scenario === 'confirmed' || scenario === 'first-time') {
             await page.getByRole('dialog').getByRole('button', { name: /Buy .*credits/u }).click()
             await page.getByRole('heading', { name: 'Synthetic checkout' }).waitFor()
             assert.equal(writes.length, 1)
@@ -111,17 +140,24 @@ try {
           } else await page.keyboard.press('Escape')
           await page.getByRole('button', { name: 'Automatic top-up', exact: true }).click()
           await page.getByRole('dialog').waitFor()
-          await page.keyboard.press('Escape')
+          if (scenario === 'first-time') {
+            await page.getByRole('dialog').getByRole('button', { name: 'Set up automatic top-up', exact: true }).click()
+            await page.getByRole('heading', { name: 'Synthetic checkout' }).waitFor()
+            assert.equal(writes.length, 2)
+            await page.goBack({ waitUntil: 'domcontentloaded' })
+            await page.getByTestId('remaining-credits').waitFor()
+          } else await page.keyboard.press('Escape')
         }
         assert.ok(await page.getByTestId('uoa-billing-action-upgrade').isVisible(), 'subscription remains reachable')
         assert.ok(await page.getByRole('link', { name: 'View billing cycles', exact: true }).isVisible())
-        if (scenario === 'confirmed') {
+        if (scenario === 'confirmed' || scenario === 'first-time') {
           await page.getByTestId('uoa-billing-action-upgrade').click()
           await page.getByRole('heading', { name: 'Synthetic checkout' }).waitFor()
-          assert.equal(writes.length, 2)
+          assert.equal(writes.length, scenario === 'first-time' ? 3 : 2)
           await page.goBack({ waitUntil: 'domcontentloaded' })
           await page.getByTestId('remaining-credits').waitFor()
         }
+        for (const write of writes) assert.equal(write.body.billing_context, 'fixture-original-displayed-context')
       }
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
       assert.deepEqual(errors, [])
@@ -129,6 +165,7 @@ try {
       report.push({ device, scenario, financialReads, writes })
       await context.close()
     }
+    report.push(...await verifyPaymentRecovery({ browser, device, width, output, credits, statement, subject }))
   }
   await writeFile(resolve(output, 'evaluation.json'), JSON.stringify(report, null, 2))
   console.log(`Organisation billing passed ${report.length} desktop/phone cases: ${output}`)

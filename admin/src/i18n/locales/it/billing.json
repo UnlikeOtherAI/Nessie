@@ -77,7 +77,8 @@
     "fundingRequestNotDelivered": "Non è stato possibile consegnare la notifica. Contatta un amministratore del team.",
     "fundingRequestFailed": "Impossibile inviare la richiesta. Riprova.",
     "about": "circa {{credits}} crediti",
-    "askForCredits": "Chiedi crediti"
+    "askForCredits": "Chiedi crediti",
+    "reviewUpdatedOptions": "Controlla le opzioni aggiornate"
   },
   "buy": {
     "redirecting": "Reindirizzamento…",
@@ -415,6 +416,7 @@
     "asOf": "Aggiornato al {{time}}",
     "reserved": "{{amount}} riservati per le attività in sospeso",
     "managerOnly": "Solo gli amministratori dell’organizzazione e dei team possono vedere la fatturazione.",
-    "unavailable": "Impossibile caricare la fatturazione dell’organizzazione. Riprova."
+    "unavailable": "Impossibile caricare la fatturazione dell’organizzazione. Riprova.",
+    "attentionUnavailable": "Impossibile verificare le notifiche di fatturazione. Apri la fatturazione per controllare il saldo attuale e le opzioni di pagamento."
   }
 }

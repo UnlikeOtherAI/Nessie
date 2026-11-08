@@ -4,7 +4,6 @@ import {
   BILLING_CREDITS_AUTO_TOP_UP_RECOVER_PATH,
   BILLING_CREDITS_AUTO_TOP_UP_SETUP_PATH,
   BILLING_CREDITS_AUTO_TOP_UP_UPDATE_PATH,
-  BILLING_CREDIT_FUNDING_REQUEST_PATH,
   BILLING_CREDITS_READ_PATH,
   BILLING_CREDITS_TOP_UP_PATH,
   BILLING_RECURRING_ADDONS_CANCELLATION_CONFIRM_PATH,
@@ -29,6 +28,7 @@ import {
   createUoaBillingClient,
   createUoaOrganisationBillingClient,
   createUoaBillingSubjectBody,
+  requestUoaBillingFunding,
   invalidUoaBillingResponse,
   UoaBillingError,
   type UoaBillingClient,
@@ -119,11 +119,10 @@ export const createUoaBillingFundingRequest = async (
   actorContext: AuthorizedActionContext,
   deps?: UoaBillingClientDeps,
 ): Promise<{ delivered: boolean }> => {
-  const client = await createUoaBillingClient(prisma, actorContext, deps)
   // A notification is not a financial read or a frozen money action. UOA checks
   // current member admission and manager recipients directly on this POST.
   const result: BillingCreditFundingRequestV1 | null = parseBillingCreditFundingRequestV1(
-    await client.post(BILLING_CREDIT_FUNDING_REQUEST_PATH, createUoaBillingSubjectBody(client.subject)),
+    await requestUoaBillingFunding(prisma, actorContext, deps),
   )
   if (!result) return invalidUoaBillingResponse('an invalid funding-request response')
   return recordUoaBillingFundingRequest(prisma, actorContext, result)

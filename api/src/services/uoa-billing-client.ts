@@ -7,6 +7,7 @@ export {
   createUoaBillingClient,
   createUoaOrganisationBillingClient,
   createUoaBillingSubjectBody,
+  requestUoaBillingFunding,
   invalidUoaBillingResponse,
   loadUoaTelephoneServiceSettings,
   type UoaBillingClient,

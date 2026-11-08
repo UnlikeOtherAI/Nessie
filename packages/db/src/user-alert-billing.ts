@@ -1,16 +1,16 @@
 import type { Prisma } from '@prisma/client'
 import type { UserAlertVisibilityInput } from './user-alert-authority.js'
-import { NO_SELECTED_TEAM_ID } from './team-scope.js'
 
-/** Billing attention retains its captured team; nonfinancial Ask notices belong to the organisation. */
+/** Only current organisation notices are presented as organisation billing. Legacy team rows remain retained. */
 export const billingAlertVisibility = (input: UserAlertVisibilityInput): Prisma.UserAlertWhereInput[] => [
   {
     kind: 'billing_attention',
-    billingTeamId: input.teamId ?? NO_SELECTED_TEAM_ID,
-    billingTeam: { is: {
-      ...(input.currentAuthority ? { id: input.teamId } : { members: { some: { userId: input.userId } } }),
-      project: { is: { organizationId: input.organizationId } },
-    } },
+    billingTeamId: null,
+    AND: [
+      { metadata: { path: ['financial_scope'], equals: 'organisation' } },
+      input.currentAuthority?.billingManager && input.currentAuthority.billingScopeKey
+        ? { metadata: { path: ['scope_key'], equals: input.currentAuthority.billingScopeKey } } : { id: { in: [] } },
+    ],
   },
   {
     kind: 'billing_funding_request',
