@@ -56,40 +56,47 @@ export const fenceTransactionBoundary = (db: PrismaClient, hooks: {
 export const createFinanceNativeFenceFixture = async (asAgent = true) => {
   assert.ok(fenceDbAvailable, 'Use an exclusive migrated clients_finance database with the fence candidate')
   const db = new PrismaClient(), suffix = randomUUID()
-  const user = await db.user.create({ data: { uoaSub: 'native-fence-' + suffix, superAdmin: true } })
-  const org = await db.organization.create({ data: { externalOrgId: 'native-fence-' + suffix } })
-  const project = await db.project.create({ data: { organizationId: org.id, name: 'Before fence' } })
-  const team = await db.team.create({ data: { projectId: project.id, externalOrgId: org.externalOrgId,
-    externalTeamId: 'native-fence-team-' + suffix } })
-  const channel = await db.channel.create({ data: { organizationId: org.id, teamId: team.id,
-    projectId: project.id, label: 'Fence probe', visibility: 'public' } })
-  const thread = await db.thread.create({ data: { channelId: channel.id } })
-  const agent = await db.agent.create({ data: { organizationId: org.id, teamId: team.id, name: 'Fence probe',
-    visibility: 'team', toolPolicy: { native_fence_probe: true } } })
-  const source = AuthorizedActionContextSchema.parse({ actor: { actorType: asAgent ? 'agent' : 'user',
-    actorId: asAgent ? agent.id : user.id }, tenant: { organizationId: org.id, teamId: team.id },
-  actionContext: { requestId: suffix, effectiveUserId: user.id, agentId: agent.id, threadId: thread.id, channelId: channel.id,
-    toolId: 'native_fence_probe', uoaIdentity: { subject: user.uoaSub!, organizationId: org.externalOrgId!,
-      teamId: team.externalTeamId!, tokenVersion: 1 } } })
-  const human = await createFinanceHumanAuthority(db, source, [team.externalTeamId!])
-  const actor = await human.admit()
-  const run = await db.run.create({ data: { agentId: agent.id, threadId: thread.id, status: 'running',
-    authorityCapturePending: false,
-    authorizationOrigin: captureActorAuthorityReference(actor) as Prisma.InputJsonValue } })
-  const grant = (actorType: 'user' | 'agent', actorId: string) => createPolicyRule(db, {
-    organizationId: org.id, scope: 'team', scopeId: team.id, ...invoiceCreate, effect: 'allow', createdBy: user.id,
-    bindings: [{ actorType, actorId }] })
-  const sponsorGrant = await grant('user', user.id), agentGrant = await grant('agent', agent.id)
-  const runtime = { runId: run.id }
-  const access = await prepareFinanceNativeAccess(db, actor, invoiceCreate, runtime)
-  const close = async () => {
-    await human.close()
-    await db.organization.delete({ where: { id: org.id } })
-    await db.user.delete({ where: { id: user.id } })
+  try {
+    const user = await db.user.create({ data: { uoaSub: 'native-fence-' + suffix, superAdmin: true } })
+    const org = await db.organization.create({ data: { externalOrgId: 'native-fence-' + suffix } })
+    const project = await db.project.create({ data: { organizationId: org.id, name: 'Before fence' } })
+    const team = await db.team.create({ data: { projectId: project.id, externalOrgId: org.externalOrgId,
+      externalTeamId: 'native-fence-team-' + suffix } })
+    const channel = await db.channel.create({ data: { organizationId: org.id, teamId: team.id,
+      projectId: project.id, label: 'Fence probe', slug: 'native-fence-' + suffix, visibility: 'public' } })
+    const thread = await db.thread.create({ data: { channelId: channel.id } })
+    const agent = await db.agent.create({ data: { organizationId: org.id, teamId: team.id, name: 'Fence probe',
+      visibility: 'team', toolPolicy: { native_fence_probe: true } } })
+    const source = AuthorizedActionContextSchema.parse({ actor: { actorType: asAgent ? 'agent' : 'user',
+      actorId: asAgent ? agent.id : user.id }, tenant: { organizationId: org.id, teamId: team.id },
+    actionContext: { requestId: suffix, effectiveUserId: user.id, agentId: agent.id,
+      threadId: thread.id, channelId: channel.id,
+      toolId: 'native_fence_probe', uoaIdentity: { subject: user.uoaSub!, organizationId: org.externalOrgId!,
+        teamId: team.externalTeamId!, tokenVersion: 1 } } })
+    const human = await createFinanceHumanAuthority(db, source, [team.externalTeamId!])
+    const actor = await human.admit()
+    const run = await db.run.create({ data: { agentId: agent.id, threadId: thread.id, status: 'running',
+      authorityCapturePending: false,
+      authorizationOrigin: captureActorAuthorityReference(actor) as Prisma.InputJsonValue } })
+    const grant = (actorType: 'user' | 'agent', actorId: string) => createPolicyRule(db, {
+      organizationId: org.id, scope: 'team', scopeId: team.id, ...invoiceCreate, effect: 'allow', createdBy: user.id,
+      bindings: [{ actorType, actorId }] })
+    const sponsorGrant = await grant('user', user.id), agentGrant = await grant('agent', agent.id)
+    const runtime = { runId: run.id }
+    const access = await prepareFinanceNativeAccess(db, actor, invoiceCreate, runtime)
+    const close = async () => {
+      try {
+        await human.close()
+        await db.organization.delete({ where: { id: org.id } })
+        await db.user.delete({ where: { id: user.id } })
+      } finally { await db.$disconnect() }
+    }
+    return { db, user, org, project, team, channel, thread, agent, run, actor, human, runtime,
+      access, sponsorGrant, agentGrant, close }
+  } catch (error) {
     await db.$disconnect()
+    throw error
   }
-  return { db, user, org, project, team, channel, thread, agent, run, actor, human, runtime,
-    access, sponsorGrant, agentGrant, close }
 }
 
 /** Machine-only serialization probe, not a financial writer or a replacement for agent output admission. */
@@ -112,23 +119,29 @@ export const holdFinanceNativeFenceProbe = async (f: Pick<Awaited<ReturnType<typ
 export const createFinanceNativeLocalFenceFixture = async () => {
   assert.ok(fenceDbAvailable, 'Use an exclusive migrated clients_finance database with the fence candidate')
   const db = new PrismaClient()
-  const user = await db.user.create({ data: { superAdmin: true } })
-  const org = await db.organization.create({ data: {} })
-  const project = await db.project.create({ data: { organizationId: org.id, name: 'Before fence' } })
-  const team = await db.team.create({ data: { projectId: project.id } })
-  const member = await db.organizationMember.create({ data: {
-    organizationId: org.id, userId: user.id, role: 'member' } })
-  const teamMember = await db.teamMember.create({ data: { teamId: team.id, userId: user.id } })
-  const source = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: user.id },
-    tenant: { organizationId: org.id, teamId: team.id }, actionContext: { requestId: randomUUID() } })
-  const actor = await admitLocalFinanceHuman(db, source)
-  await createPolicyRule(db, { organizationId: org.id, scope: 'team', scopeId: team.id, ...invoiceCreate,
-    effect: 'allow', createdBy: user.id, bindings: [{ actorType: 'user', actorId: user.id }] })
-  const access = await prepareFinanceNativeAccess(db, actor, invoiceCreate)
-  const close = async () => {
-    await db.organization.delete({ where: { id: org.id } })
-    await db.user.delete({ where: { id: user.id } })
+  try {
+    const user = await db.user.create({ data: { superAdmin: true } })
+    const org = await db.organization.create({ data: {} })
+    const project = await db.project.create({ data: { organizationId: org.id, name: 'Before fence' } })
+    const team = await db.team.create({ data: { projectId: project.id } })
+    const member = await db.organizationMember.create({ data: {
+      organizationId: org.id, userId: user.id, role: 'member' } })
+    const teamMember = await db.teamMember.create({ data: { teamId: team.id, userId: user.id } })
+    const source = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: user.id },
+      tenant: { organizationId: org.id, teamId: team.id }, actionContext: { requestId: randomUUID() } })
+    const actor = await admitLocalFinanceHuman(db, source)
+    await createPolicyRule(db, { organizationId: org.id, scope: 'team', scopeId: team.id, ...invoiceCreate,
+      effect: 'allow', createdBy: user.id, bindings: [{ actorType: 'user', actorId: user.id }] })
+    const access = await prepareFinanceNativeAccess(db, actor, invoiceCreate)
+    const close = async () => {
+      try {
+        await db.organization.delete({ where: { id: org.id } })
+        await db.user.delete({ where: { id: user.id } })
+      } finally { await db.$disconnect() }
+    }
+    return { db, user, org, project, team, member, teamMember, actor, access, close }
+  } catch (error) {
     await db.$disconnect()
+    throw error
   }
-  return { db, user, org, project, team, member, teamMember, actor, access, close }
 }

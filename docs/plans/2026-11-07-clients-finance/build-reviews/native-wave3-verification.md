@@ -150,3 +150,20 @@ The parent adds trace IDs to those fixtures and the same stale constructors in
 the upcoming fence, association and issue suites; no authority or production
 validation changes. Rerun remains required. Evidence: native-setup-19 under the
 exact revision on Maxis.
+
+## Maxis authority run 20 and fixture lint 21
+
+Revision: 9232ac880faadc66b8e171f4e59c5be6d2caf2ad. The setup rerun passed all
+16 cases with zero skips. The commit-fence gate ran 65 cases: all 15 real issuer
+kernel races passed, while 50 runtime/local cases failed. The first 30 failed
+because the standard-channel fixture omitted its required slug; failed fixture
+construction then leaked Prisma clients and exhausted the 30-connection cluster
+for the remaining 20. No runtime fence acceptance follows from that run.
+
+The parent supplies the canonical channel slug and guarantees Prisma disconnect
+on failed fixture construction and failed teardown. It preserves failed data and
+keeps the existing connection ceiling and overlap assertions. Exact-config lint
+found three 124/126-character lines in the preceding trace-ID repair; those lines
+are split. Both the authority gate and focused lint require another execution.
+Evidence: native-authority-20 and native-fixture-lint-21 under the exact revision
+on Maxis. The retained test cluster stopped normally.
