@@ -151,6 +151,9 @@ export const DevComputerPage = lazy(() =>
 export const DevHomePage = lazy(() =>
   import('./pages/DevHomePage').then((m) => ({ default: m.DevHomePage })),
 )
+export const DevCiPage = lazy(() =>
+  import('./pages/DevCiPage').then((m) => ({ default: m.DevCiPage })),
+)
 export const DevDashboardPage = lazy(() =>
   import('./pages/DevHomePage').then((m) => ({ default: m.DevDashboardPage })),
 )

@@ -16,7 +16,7 @@ export const verifyFinanceJourneys = async (browser, origin, output) => {
     const start = async id => {
       await page.goto(`${origin}/e2e/finance-mock/index.html?screen=${id}`)
       await at(id)
-      await page.getByRole('status').filter({ hasText: 'Loading mock screen' }).waitFor({ state: 'detached' })
+      await page.getByRole('status').filter({ hasText: 'Loading page' }).waitFor({ state: 'detached' })
     }
     const click = async (label, destination) => {
       await page.getByRole('button', { name: label, exact: true }).click()
@@ -40,8 +40,8 @@ export const verifyFinanceJourneys = async (browser, origin, output) => {
     await click('Mark ready', 'receipt_ready_unlinked')
     await click('Back to all receipts', 'receipts')
     assert.ok(await page.getByText('Ready', { exact: false }).count())
-    await page.getByRole('button', { name: 'Reset mock data', exact: true }).click()
-    await page.getByRole('button', { name: 'All mock screens', exact: true }).click()
+    await page.reload()
+    await start('review_map')
     await at('review_map')
     await click('Finance menu', 'finance_menu')
     outcomes.push({ width, flow: 'Receipt edit, retained decision, reset and full review map' })
@@ -83,7 +83,7 @@ export const verifyFinanceJourneys = async (browser, origin, output) => {
     await start('upload')
     await page.locator('input[type="file"]').setInputFiles({ name: 'reset.pdf', mimeType: 'application/pdf',
       buffer: Buffer.from('%PDF mock fixture') })
-    await page.getByRole('button', { name: 'Reset mock data', exact: true }).click()
+    await page.reload()
     assert.equal(await page.locator('input[type="file"]').evaluate(input => input.files.length), 0)
 
     await start('account')

@@ -1,18 +1,16 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatRelativeTime } from '../../../../i18n/formatters'
-import { monitorAccessDenied, useExecutorMonitors } from '../../../../facades/executors/monitor'
 import { useComputerNavigation } from '../../../../facades/executors/navigation'
 import { useExecutors } from '../../../../facades/executors/hooks'
-import { useOverlayLayerCovered } from '../../../../navigation/overlay-layer'
 import { useTabParam } from '../../../../navigation/useTabParam'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { COMPUTERS_PATH } from '../../../../navigation/computers'
 import { TabBar } from '../../../primitives/TabBar'
-import { DASHBOARD_LAYOUTS, type DashboardLayout, type DashboardReading } from './dashboard-model'
+import { DASHBOARD_LAYOUTS, type DashboardLayout } from './dashboard-model'
 import { MachinePanel } from './MachinePanel'
 import { QuotaPanel } from './QuotaPanel'
-import { CiPanel } from './CiPanel'
+import { useComputerReadings } from './useComputerReadings'
 import { ComputerProcesses } from '../ComputerProcesses'
 import { ComputerReadingStatus } from './ComputerReadingStatus'
 import './dashboard.css'
@@ -30,27 +28,15 @@ export const ComputersDashboard = ({ computerId }: { computerId?: string }) => {
   const { i18n, t } = useTranslation('dev')
   const computers = useComputerNavigation()
   const inventory = useExecutors()
-  const covered = useOverlayLayerCovered()
   const openRoute = useOpenRoute()
   const [fallback] = useState(savedLayout)
   const [layout, selectLayout] = useTabParam('layout', DASHBOARD_LAYOUTS, fallback)
-  const selected = (computers.data ?? []).filter(computer => !computerId || computer.id === computerId)
-  const monitors = useExecutorMonitors(selected.map(computer => computer.id), !covered)
+  const readings = useComputerReadings(computerId)
   const [now, setNow] = useState(Date.now)
   useEffect(() => {
     const timer = setInterval(() => { if (!document.hidden) setNow(Date.now()) }, 1_000)
     return () => clearInterval(timer)
   }, [])
-  const readings: DashboardReading[] = selected.map((computer, index) => ({
-    computer, snapshot: monitors[index]?.data?.snapshot,
-    online: monitors[index]?.data?.online ?? ['online', 'draining'].includes(computer.status),
-    stale: (monitors[index]?.data?.stale ?? true) || Boolean(monitors[index]?.isError),
-    loading: monitors[index]?.isPending ?? true,
-    error: monitors[index]?.isError ?? false,
-    accessDenied: monitorAccessDenied(monitors[index]?.error),
-    subscriptionsVisible: monitors[index]?.data?.subscriptionsVisible ?? false,
-    retry: () => { void monitors[index]?.refetch() },
-  }))
   const locale = i18n.resolvedLanguage ?? i18n.language
   const failed = readings.filter(reading => reading.error)
   const failedNames = new Intl.ListFormat(locale, { type: 'conjunction' }).format(failed.map(reading => reading.computer.label))
@@ -97,7 +83,6 @@ export const ComputersDashboard = ({ computerId }: { computerId?: string }) => {
             reading={reading} layout={layout} detail={Boolean(computerId)} />)}
         </section>
         <QuotaPanel readings={readings} layout={layout} now={now} />
-        <CiPanel readings={readings} />
       </div> : null}
       {computerId && readings[0]?.snapshot ? <div className="mt-6">
         <ComputerProcesses processes={readings[0].snapshot.processes}

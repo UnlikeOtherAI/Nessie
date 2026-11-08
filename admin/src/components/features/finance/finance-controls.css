@@ -1,0 +1,62 @@
+/* Finance adapters compose shared primitives; none of these rules change the shell or other products. */
+.finance-number { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.admin-button[data-finance-node] { height: auto; min-height: 44px; padding-block: 8px; }
+[data-finance-screen] .admin-page-footer .admin-button { height: auto; min-height: 44px; padding-block: 8px; }
+[data-finance-screen] .admin-page-footer .admin-input { height: 44px; min-height: 44px; }
+.finance-metrics { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
+.finance-value { overflow-wrap: anywhere; }
+.finance-facts > div { flex-wrap: wrap; }
+.finance-facts dt { flex: 1 1 35%; overflow-wrap: anywhere; }
+.finance-facts dd { max-width: 100%; margin-left: auto; }
+.finance-form-actions { flex-wrap: wrap; min-width: 0; }
+.finance-form-actions > div { flex-wrap: wrap; max-width: 100%; justify-content: flex-end; }
+.finance-form-actions > div:last-child { margin-left: auto; }
+.finance-field-row { display: grid; min-width: 0; gap: 1rem; align-items: start; }
+.finance-field .admin-input { min-height: 44px; max-width: 100%; }
+.finance-field input[type='file'] { min-width: 0; width: 100%; }
+.finance-field [role='status'] { overflow-wrap: anywhere; }
+.finance-field input.admin-input:not([type='file']), .finance-field select.admin-input { height: 44px; }
+.finance-records .finder-row-sub { white-space: normal; overflow-wrap: anywhere; }
+.finance-records .finder-row-trailing { max-width: 55%; min-width: 0; }
+.finance-records .admin-table-row-open { width: 44px; height: 44px; }
+.finance-records, .finance-table { container-type: inline-size; --table-row-open-target: 44px; }
+.finance-records .admin-expandable-table__viewport > table > thead th { white-space: normal; }
+.finance-table .admin-expandable-table__viewport > table > thead th { white-space: normal; }
+.finance-calendar .admin-expandable-table__viewport > table th,
+.finance-calendar .admin-expandable-table__viewport > table td { padding: .5rem .25rem; vertical-align: top; }
+.finance-calendar .admin-expandable-table__viewport > table td { height: 64px; }
+.finance-calendar-days { display: grid; min-width: 0; gap: 4px; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.finance-calendar-days .admin-button { width: 100%; padding-inline: 0; min-width: 0; }
+.finance-calendar-days p { text-align: center; }
+@media (max-width: 639px) {
+  .finance-metrics > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+/* A sidebar/help rail can make a tablet's table as narrow as a phone. Reuse DataTable's labelled cells. */
+@container (max-width: 38rem) {
+  :is(.finance-records, .finance-table) .admin-expandable-table__viewport > table[data-stack='sm'],
+  :is(.finance-records, .finance-table) table[data-stack='sm'] > tbody { display: block; width: 100%; }
+  :is(.finance-records, .finance-table) table[data-stack='sm'] > thead {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  :is(.finance-records, .finance-table) table[data-stack='sm'] > tbody > tr {
+    display: grid; gap: .75rem; padding: .875rem 1rem; border-bottom: 1px solid var(--sep);
+  }
+  :is(.finance-records, .finance-table) table[data-stack='sm'] > tbody > tr:last-child { border-bottom: 0; }
+  :is(.finance-records, .finance-table) table[data-stack='sm'] > tbody > tr > td {
+    display: block; min-width: 0; height: auto; padding: 0; border-bottom: 0;
+  }
+  :is(.finance-records, .finance-table) table[data-stack='sm'] > tbody > tr > td > [class~='sm:hidden'] { display: block; }
+}
+@media (min-width: 640px) {
+  .finance-field-row { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: .375rem; --finance-field-rows: 2; --finance-help-row: 3; }
+  .finance-field-row:has(> .finance-field > .form-field-help),
+  .finance-field-row:has(> .finance-field > [role='alert']) { --finance-field-rows: 3; }
+  .finance-field-row:has(> .finance-field > .form-field-help):has(> .finance-field > [role='alert']) {
+    --finance-field-rows: 4; --finance-help-row: 4;
+  }
+  .finance-field-row > .finance-field { grid-row: span var(--finance-field-rows); grid-template-rows: subgrid; }
+  .finance-field-row > .finance-field > label { grid-row: 1; }
+  .finance-field-row > .finance-field > .admin-input { grid-row: 2; }
+  .finance-field-row > .finance-field > [role='alert'] { grid-row: 3; }
+  .finance-field-row > .finance-field > .form-field-help { grid-row: var(--finance-help-row); }
+}

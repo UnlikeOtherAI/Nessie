@@ -26,7 +26,7 @@ try {
       await page.goto(`${ADMIN_URL}/e2e/finance-mock/index.html?assistant=1&screen=${id}`,
         { timeout: 180_000, waitUntil: 'domcontentloaded' })
       await page.locator(`[data-finance-screen="${id}"]`).waitFor()
-      await page.getByText('Loading mock screen', { exact: true }).waitFor({ state: 'detached' })
+      await page.getByText('Loading page', { exact: true }).waitFor({ state: 'detached' })
       await page.locator('nav[aria-label="Finance"]').waitFor({ state: 'attached' })
       await page.waitForFunction(() => window.__financeNativeTools?.has('nessie_site_agent.page_inspect'))
       await page.locator('img').evaluateAll(images => Promise.all(images.map(image => image.decode())))
