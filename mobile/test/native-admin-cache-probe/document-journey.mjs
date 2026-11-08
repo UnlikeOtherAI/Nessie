@@ -3,11 +3,12 @@ import { createServer } from 'node:http'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { buildDocumentScript } from '../../native-admin-cache/build.mjs'
+import { buildDocumentScript, readNativeAdminContentPolicy } from '../../native-admin-cache/build.mjs'
 import { chromium } from 'playwright-core'
 
 // Local-only browser conformance. Never imported by a CI test command.
 const directory = dirname(fileURLToPath(import.meta.url))
+const policy = (await readNativeAdminContentPolicy(resolve(directory, '../../..'))).replaceAll('__NESSIE_NONCE__', 'native-fixture-nonce')
 const output = resolve(process.env.NATIVE_ADMIN_CACHE_EVIDENCE ?? resolve(directory, '../../../.nessie/testing/native-document'))
 await mkdir(output, {recursive:true})
 const bundle = await buildDocumentScript(resolve(directory, 'document-fixture.mjs'), 'NessieDocumentProbe')
@@ -24,7 +25,7 @@ await new Promise(done => server.listen(0, '127.0.0.1', done))
 const origin = 'http://127.0.0.1:' + server.address().port
 const browser = await chromium.launch({headless:true, executablePath:process.env.CHROMIUM_PATH || undefined})
 try {
- for (const mode of ['native']) {
+ for (const mode of ['native','content-policy']) {
   const requestStart = requests.length
   const page = await browser.newPage()
   page.on('console', message => process.stdout.write('BROWSER ' + message.type() + ' ' + message.text() + '\n'))
@@ -37,6 +38,9 @@ try {
     await cache.put('/probe-object', new Response('cache-storage-loaded'))
   })
   await page.addScriptTag({url:origin + '/probe.js'})
+  if (mode === 'content-policy') await page.evaluate(csp => {
+    globalThis.__nessieNativeAdminCachePolicy = {nonce:'native-fixture-nonce', csp}
+  }, policy)
   await page.context().setOffline(true)
   await page.evaluate(() => NessieDocumentProbe.runDocumentProbe())
   try {
