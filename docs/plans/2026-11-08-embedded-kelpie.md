@@ -113,8 +113,8 @@ UI journeys run locally and headless, never in CI. Screenshots stay outside Git.
 | Maxis, Nessie 22b2776d | 26 focused API tests passed through Turbo against an isolated migrated PostgreSQL 16/pgvector database; no skips | No installed native flow |
 | Maxis, Nessie 1462921ad3 | API/admin typechecking passed, 85 Turbo tasks | Later native adapters checked separately |
 | Maxis, Nessie c90f0fc0 | 48 build/release scope regressions passed | Does not launch an app |
-| Maxis, Nessie c5e06ad8 | Two Rust trusted-document/origin tests passed | Later helper shutdown changes require recheck |
-| Maxis, Nessie e6cc8acd | Desktop/phone doorway, late capability, renewal, refusal, account replacement and sign-out recovery journeys passed; seven-language lint passed | Synthetic API/native peer; not a production grant |
+| Maxis, Nessie 58b57f52 + SDK a3638da6 | Windows native helper rebuilt and two Rust trusted-document/origin tests passed after the shutdown changes | Signed, authenticated process lifecycle still unclaimed |
+| Maxis, Nessie 58b57f52 | Desktop/phone doorway, late capability, renewal, refusal, pending/acknowledged account replacement and sign-out recovery journeys passed; existing device journey, 17-task admin/mobile typecheck, focused lint and seven-language lint passed | Synthetic API/native peer; not a production grant |
 | dictator, SDK a3638da6 | Public WebKit SDK build/import and strict Swift lint passed; Developer ID signed consumer verified tab/window shortcuts, moves, focus/detach menu removal and fresh runtime after host close | Native Accessibility check; current menu screenshot capture needs an unapproved desktop permission |
 | dictator, SDK f24b22e7 | Independent iOS source-Pod consumer built/linked with browser resources | No host authentication flow |
 | dictator, Nessie 5e5103dc + SDK a45a4681 | Production Tauri binary linked with Store feature/configuration; earlier shared framework/public import passed at 607c41df + SDK 7757e2a7 | No signed current Nessie bundle flow; later Mac-only SDK shortcut fix checked independently |
@@ -126,5 +126,6 @@ signed-out/signed-in startup, two navigated tabs, agent connectivity, close with
 Nessie alive, account replacement, sign-out and recovery. Verify external-display
 handoff where hardware is available. Record exact revisions and concrete access,
 signing or hardware limits. A fixture, compile or process launch does not replace
-those flows. Android packaging, current Windows shutdown checks and current
-screenshots/review are still in progress.
+those flows. Android packaging and screenshot review remain in progress. The Opus reviewer
+is unavailable until its weekly limit resets on 10 November at 03:00 London;
+permission to use a Codex reviewer is pending.
