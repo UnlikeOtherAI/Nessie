@@ -26,10 +26,9 @@ const exactSubject = (body: { product: string; organisation_id: string; team_id:
   && body.organisation_id === subject.organizationId && body.team_id === subject.teamId
   && body.user_id === subject.userId
 
-export const getUoaBillingOrganisationCapabilities = async (
-  prisma: BillingPrisma, actorContext: AuthorizedActionContext, deps?: UoaBillingClientDeps,
+export const loadUoaBillingOrganisationCapabilities = async (
+  client: UoaOrganisationBillingClient,
 ): Promise<BillingOrganisationCapabilitiesV1> => {
-  const client = await createUoaOrganisationBillingClient(prisma, actorContext, deps)
   const result = await client.post(BILLING_ORGANISATION_CAPABILITIES_PATH, createUoaBillingSubjectBody(client.subject))
   if (!capabilityValidator(result) || !exactSubject(result.subject, client.subject)
     || (result.financial_scope && result.financial_scope.organisation_id !== client.subject.organizationId)) {
@@ -37,6 +36,12 @@ export const getUoaBillingOrganisationCapabilities = async (
   }
   return result
 }
+
+export const getUoaBillingOrganisationCapabilities = async (
+  prisma: BillingPrisma, actorContext: AuthorizedActionContext, deps?: UoaBillingClientDeps,
+): Promise<BillingOrganisationCapabilitiesV1> => loadUoaBillingOrganisationCapabilities(
+  await createUoaOrganisationBillingClient(prisma, actorContext, deps),
+)
 
 export const loadUoaBillingOrganisationOverview = async (
   client: UoaOrganisationBillingClient, billingMonth?: string,

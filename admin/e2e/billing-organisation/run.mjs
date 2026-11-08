@@ -9,6 +9,7 @@ import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
 import { enforceHostedBillingPolicy } from '../billing-cycles/hosted-policy.mjs'
 import { organisationOverview, organisationAddons } from './fixtures.mjs'
 import { verifyPaymentRecovery } from './payment-recovery.mjs'
+import { verifyAuthorityRecovery } from './authority-recovery.mjs'
 
 const output = process.env.BILLING_ORGANISATION_PROOF_DIR
 assert.ok(output, 'Set BILLING_ORGANISATION_PROOF_DIR outside the checkout')
@@ -200,6 +201,7 @@ try {
       await context.close()
     }
     report.push(...await verifyPaymentRecovery({ browser, device, width, output, credits, statement, subject }))
+    report.push(...await verifyAuthorityRecovery({ browser, device, width, output, credits, statement, subject }))
   }
   await writeFile(resolve(output, 'evaluation.json'), JSON.stringify(report, null, 2))
   console.log(`Organisation billing passed ${report.length} desktop/phone cases: ${output}`)

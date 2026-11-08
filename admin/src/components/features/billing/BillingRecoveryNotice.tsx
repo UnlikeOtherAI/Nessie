@@ -60,7 +60,7 @@ export const BillingRecoveryNotice = ({ message, sms = false, unconfirmedSms = f
   message?: string; sms?: boolean; unconfirmedSms?: boolean; embedded?: boolean
 } = {}) => {
   const { t } = useTranslation('billing')
-  const capability = useUoaBillingCapability()
+  const capability = useUoaBillingCapability({ pollForAttention: true })
   const location = useLocation()
   const canManage = capability.data?.canManageBilling === true
   return (

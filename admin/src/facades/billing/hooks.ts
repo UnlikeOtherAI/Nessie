@@ -111,10 +111,8 @@ export const useUoaBillingCapability = (options: {
     enabled: scope !== null && (!options.uoaSessionOnly || session?.me?.auth.providerType === 'uoa'),
     queryKey: billingCapabilityKey(scope),
     queryFn: () => apiClient.get('/api/billing/capability'),
-    refetchOnWindowFocus: options.pollForAttention === true,
-    refetchInterval: options.pollForAttention
-      ? (query) => query.state.status === 'error' ? 60_000 : false
-      : false,
+    refetchOnWindowFocus: true,
+    refetchInterval: options.pollForAttention ? 60_000 : false,
     refetchIntervalInBackground: false,
     retry: false,
     // About fifteen surfaces observe this one projection; with no stale window
@@ -151,8 +149,9 @@ export const useUoaBillingCredits =(options: { pollForAttention?: boolean } = {}
   return { ...query, data: canRead ? query.data : undefined }
 }
 
-export const useUoaBillingRecurringAddons = (financialScope?: BillingOrganisationFinancialScopeV1) => {
+export const useUoaBillingRecurringAddons = (financialScope: BillingOrganisationFinancialScopeV1) => {
   const apiClient = useApiClient()
+  const queryClient = useQueryClient()
   const capability = useUoaBillingCapability()
   const locale = useBillingLocale()
   const canRead = capability.isSuccess && capability.data.canManageBilling
@@ -161,7 +160,25 @@ export const useUoaBillingRecurringAddons = (financialScope?: BillingOrganisatio
     queryKey: billingRecurringAddonsKey(capability.data?.scope ?? {
       organisationId: 'pending', teamId: 'pending', tokenVersion: -1, userId: 'pending',
     }, locale, financialScope),
-    queryFn: () => apiClient.get(billingApiUrl('/api/billing/recurring-addons', locale)),
+    queryFn: async () => {
+      const params = new URLSearchParams({ billing_organisation_id: financialScope.organisation_id,
+        billing_mode: financialScope.mode, billing_epoch: financialScope.epoch,
+        billing_revision: String(financialScope.revision) })
+      try {
+        const result = await apiClient.get<OrganisationAddons>(billingApiUrl(`/api/billing/recurring-addons?${params}`, locale))
+        const expectedMode = financialScope.mode === 'live' ? 'live' : 'test'
+        if (result.collection.stripe_mode !== null && result.collection.stripe_mode !== expectedMode) {
+          throw new ApiClientError('Review the updated billing options.', 'BILLING_CONTEXT_STALE', 409)
+        }
+        return result
+      } catch (error) {
+        if (isBillingContextError(error)) await queryClient.invalidateQueries({ queryKey: billingKeys.overview })
+        if (error instanceof ApiClientError && error.status === 403) {
+          await queryClient.invalidateQueries({ queryKey: billingKeys.capability })
+        }
+        throw error
+      }
+    },
     refetchOnWindowFocus: false,
     retry: false,
     staleTime: 0,
