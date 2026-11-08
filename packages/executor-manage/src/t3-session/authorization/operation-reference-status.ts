@@ -18,7 +18,7 @@ const scope = z.discriminatedUnion('kind', [z.object({ kind: z.literal('environm
   z.object({ kind: z.literal('thread'), threadId: z.string().min(1) }).strict()])
 const actorReference = z.object({
   version: z.literal(1), kind: z.literal('actor'), actor: AuthorizedActionContextSchema,
-  initiation: z.object({ version: z.literal(1), entrypoint: z.literal('mcp'),
+  initiation: z.object({ version: z.literal(1), entrypoint: z.enum(['mcp', 'gateway']),
     actorType: z.enum(['user', 'agent']), actorId: z.string().uuid() }).strict(),
   target: z.object({ executorId: z.string().uuid(), environmentId: z.string().min(1), routeKey: z.string().min(1),
     publicOrigin: z.string().url(), sources: z.array(z.object({ scope, sourceBinding: z.string().min(1),
@@ -44,7 +44,7 @@ export const readT3OperationReferenceStatus = async (
     if (value.initiation.actorId !== value.actor.actor.actorId
       || value.initiation.actorType !== value.actor.actor.actorType
       || Date.parse(value.expiresAt) <= Date.now()) return absent()
-    const grant = await readT3ActorToolGrantStatus(tx, value.actor, value.purpose, value.operation)
+    const grant = await readT3ActorToolGrantStatus(tx, value.actor, value.purpose, value.operation, value.initiation.entrypoint)
     if (!grant.current) return absent()
     const expiresAt = new Date(Math.min(Date.parse(value.expiresAt), grant.expiresAt?.getTime() ?? Infinity))
     return { current: expiresAt.getTime() > Date.now(), expiresAt }

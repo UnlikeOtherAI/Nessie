@@ -264,6 +264,9 @@ No unrelated native build is authorized by this documentation or test command.
 The existing `test:t3-environment-authority` gate on `@nessie/executor-manage`
 includes authored malformed-reference, consumed-socket parent revocation,
 cross-team reference, forged admission, batch bound and all-target scope cases.
+UI producer cases reject unadmitted user DTOs, agent/machine delegation and
+non-read methods, preserve MCP's separate grant requirement, and check scope
+equality after JSONB object-key reordering. These cases are authored and unrun.
 Run it through Turbo with isolated migrated `DATABASE_URL`, `TZ=UTC` and
 `--concurrency=1` after the parent integrates actor grants, broker prelocks and
 operation catalog leases. The combined PostgreSQL qualification must exercise

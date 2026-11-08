@@ -1,12 +1,16 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import { decodeExecutorT3Request } from '@nessie/schemas/t3-session'
 import { consumeT3OperationAdmission, consumeT3NativeEffectAdmission, t3OperationPurpose,
   captureT3OperationReference, supportsT3ActorFiniteOperation,
   lockT3OperationAdmissions, readT3OperationReferenceStatus,
+  admitT3UiOperationTarget,
   type T3OperationAdmission } from '../src/t3-session/authorization/operation-admission.js'
-import { t3ActorTargetScopes } from '../src/t3-session/authorization/actor-operation-authority.js'
+import { t3ActorTargetScopes, matchesT3SourceScope } from '../src/t3-session/authorization/actor-operation-authority.js'
+import { consumeT3ActorToolGrant } from '../src/t3-session/authorization/actor-tool-grant.js'
+import { isT3UiReadActor } from '../src/t3-session/authorization/ui-read-policy.js'
 import { captureT3CredentialReference,
   type T3AuthenticatedCredential } from '../src/t3-session/authorization/credential-access.js'
 import type { T3CredentialDb } from '../src/t3-session/authorization/credential-store.js'
@@ -77,6 +81,10 @@ test('unlocked socket status follows the consumed ticket parent, family and capt
 })
 
 test('multiple actor thread targets remain separate exact scopes and never imply whole-source access', () => {
+  assert.equal(matchesT3SourceScope({ kind: 'thread', threadId: 'exact:a' },
+    { threadId: 'exact:a', kind: 'thread' }), true, 'JSONB object key order is not an authority change')
+  assert.equal(matchesT3SourceScope({ kind: 'thread', threadId: 'exact:a' },
+    { kind: 'environment' }), false)
   assert.deepEqual(t3ActorTargetScopes({ executorId: randomUUID(), environmentId: 'env:original', targets: [
     { kind: 'thread', id: 'thread:z', scope: 'existing' },
     { kind: 'thread', id: 'thread:a', scope: 'existing' },
@@ -104,4 +112,40 @@ test('finite actor policy support excludes streams, unresolved resource targets 
 test('caller-supplied provenance cannot establish trusted initiation', () => {
   assert.throws(() => captureT3InitiationReference({ provenance: { createdBy: 'user', creationSource: 'web' } } as T3OperationInitiation), { code: 'T3_ENVIRONMENT_AUTHORITY_CHANGED' })
   assert.throws(() => createT3GatewayInitiation({ actor: { actor: { actorType: 'user', actorId: 'claimed' } } } as T3AuthenticatedCredential), { code: 'T3_ENVIRONMENT_CREDENTIAL_INVALID' })
+})
+
+test('the UI structural read branch cannot waive MCP policy or admit delegated and command actors', async () => {
+  const actor: AuthorizedActionContext = { actor: { actorType: 'user', actorId: randomUUID() },
+    tenant: { organizationId: randomUUID(), teamId: randomUUID() }, actionContext: { requestId: randomUUID() } }
+  const operation = { method: 'orchestration.getThreadTitles' } as const
+  const noDb = {} as T3CredentialDb
+  assert.equal(isT3UiReadActor(actor, 'read', operation), true, 'structural restriction only, not source admission')
+  assert.equal(await consumeT3ActorToolGrant(noDb, actor, 'read', operation, 'gateway'), null)
+  await assert.rejects(consumeT3ActorToolGrant(noDb, actor, 'read', operation),
+    { code: 'CODING_SESSION_ACTOR_GRANT_REQUIRED' }, 'ordinary MCP cannot fall into UI authority')
+  for (const change of [{ agentId: randomUUID() }, { agentCredentialId: randomUUID() },
+    { effectiveUserId: randomUUID() }, { machinePurpose: 'agent.reminder' as const },
+    { ticketWorkId: randomUUID() }, { taskId: randomUUID() }, { toolId: 'claimed' }]) {
+    const delegated = { ...actor, actionContext: { ...actor.actionContext, ...change } }
+    assert.equal(isT3UiReadActor(delegated, 'read', operation), false)
+    await assert.rejects(consumeT3ActorToolGrant(noDb, delegated, 'read', operation, 'gateway'),
+      { code: 'T3_ENVIRONMENT_SCOPE_DENIED' })
+  }
+  assert.equal(isT3UiReadActor(actor, 'command', operation), false)
+  assert.equal(isT3UiReadActor(actor, 'read', { method: 'orchestration.subscribeThread' }), false)
+  assert.equal(isT3UiReadActor(actor, 'read', { method: 'orchestration.launchThread' }), false)
+  assert.equal(isT3UiReadActor(actor, 'read', { ...operation, command: 'thread.stop' }), false)
+})
+
+test('the actual UI routing producer refuses a user DTO without canonical human admission', async () => {
+  const actor: AuthorizedActionContext = { actor: { actorType: 'user', actorId: randomUUID() },
+    tenant: { organizationId: randomUUID(), teamId: randomUUID() }, actionContext: { requestId: randomUUID(),
+      uoaIdentity: { subject: 'unadmitted', organizationId: randomUUID(), teamId: randomUUID(),
+        tokenVersion: 1, assuranceCredentialId: randomUUID() } } }
+  const services = { prisma: {}, publicOrigin: 'https://api.nessie.test' }
+    as Parameters<typeof admitT3UiOperationTarget>[0]
+  await assert.rejects(admitT3UiOperationTarget(services, actor, { executorId: randomUUID(),
+    environmentId: 'original:environment', targets: [], purpose: 'read',
+    operation: { method: 'orchestration.getArchivedShellSnapshot' } }, AbortSignal.timeout(1000)),
+  { code: 'T3_ENVIRONMENT_AUTHORITY_UNAVAILABLE' })
 })
