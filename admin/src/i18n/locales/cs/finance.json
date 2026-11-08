@@ -228,7 +228,7 @@
   },
   "evidence": {
     "title": "Vybrat existující soubor",
-    "explanation": "Vyberte soubor ze zdroje, který si nyní můžete přečíst. Přidáním odkazu se původní přístupová práva nemění.",
+    "explanation": "Prohlédněte si soubor ze zdroje, ke kterému máte přístup, a pak připojte právě tento soubor. Jeho původní pravidla přístupu platí dál.",
     "source": "Zdroj",
     "chooseSource": "Vyberte zdroj",
     "search": "Hledat podle názvu souboru",
@@ -243,13 +243,21 @@
     "resultCount_few": "{{count}} dostupné soubory",
     "resultCount_other": "{{count}} dostupných souborů",
     "checking": "Ověřování přístupu k souboru…",
-    "selectionFailed": "Tento soubor již není dostupný. Zkontrolujte zdroj a zkuste to znovu.",
+    "selectionFailed": "Tento soubor už pro vás není dostupný. Otevřete zdroj a ověřte přístup nebo vyberte jiný soubor.",
     "chooseFile": "Vybrat existující soubor",
     "chooseTicket": "Vybrat úkol",
-    "ticketHint": "Vyberte úkol, ke kterému máte přístup, a pak jeden z jeho uložených souborů.",
+    "ticketHint": "Vyberte tiket, který můžete číst, a pak si prohlédněte některý z jeho uložených souborů.",
     "noTickets": "Nebyly nalezeny žádné úkoly.",
     "noTicketFiles": "Tento úkol nemá žádné uložené soubory, které můžete připojit.",
     "ticketBatch": "{{title}} · soubory {{start}}–{{end}}",
-    "removeLink": "Odebrat odkaz"
+    "removeLink": "Odebrat odkaz",
+    "previewFile": "Zobrazit soubor",
+    "previewNamed": "Zobrazit soubor {{name}} ({{mime}}, {{bytes}} bajtů)",
+    "linkFile": "Připojit tento soubor",
+    "openSource": "Otevřít zdroj",
+    "sourceLabel": "Zdroj: {{label}}",
+    "metadataDenied": "K tomuto připojenému souboru teď nemáte přístup. Odkaz zůstává v návrhu.",
+    "downloadFailed": "Soubor se nepodařilo stáhnout. Návrh i odkaz na soubor zůstávají beze změny.",
+    "previewRequired": "Před připojením si soubor prohlédněte. Pokud náhled není dostupný, otevřete zdroj nebo vyberte jiný soubor."
   }
 }

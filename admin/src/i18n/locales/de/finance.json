@@ -228,7 +228,7 @@
   },
   "evidence": {
     "title": "Vorhandene Datei auswählen",
-    "explanation": "Wählen Sie eine Datei aus einer Quelle, die Sie aktuell lesen dürfen. Ein Verweis ändert die ursprünglichen Zugriffsrechte nicht.",
+    "explanation": "Sehen Sie eine Datei aus einer für Sie zugänglichen Quelle an und verknüpfen Sie dann genau diese Datei. Ihre bisherigen Zugriffsregeln gelten weiter.",
     "source": "Quelle",
     "chooseSource": "Quelle auswählen",
     "search": "Dateinamen suchen",
@@ -242,13 +242,21 @@
     "resultCount_one": "{{count}} verfügbare Datei",
     "resultCount_other": "{{count}} verfügbare Dateien",
     "checking": "Dateizugriff wird geprüft…",
-    "selectionFailed": "Diese Datei ist nicht mehr verfügbar. Prüfen Sie die Quelle und versuchen Sie es erneut.",
+    "selectionFailed": "Diese Datei ist für Sie nicht mehr verfügbar. Öffnen Sie die Quelle, um den Zugriff zu prüfen, oder wählen Sie eine andere Datei.",
     "chooseFile": "Vorhandene Datei auswählen",
     "chooseTicket": "Ticket auswählen",
-    "ticketHint": "Wählen Sie ein Ticket, auf das Sie Zugriff haben, und dann eine seiner gespeicherten Dateien.",
+    "ticketHint": "Wählen Sie ein Ticket, das Sie lesen dürfen, und sehen Sie dann eine seiner gespeicherten Dateien an.",
     "noTickets": "Keine Tickets gefunden.",
     "noTicketFiles": "Dieses Ticket enthält keine gespeicherten Dateien, die Sie verknüpfen können.",
     "ticketBatch": "{{title}} · Dateien {{start}}–{{end}}",
-    "removeLink": "Verknüpfung entfernen"
+    "removeLink": "Verknüpfung entfernen",
+    "previewFile": "Datei ansehen",
+    "previewNamed": "Datei {{name}} ansehen ({{mime}}, {{bytes}} Bytes)",
+    "linkFile": "Diese Datei verknüpfen",
+    "openSource": "Quelle öffnen",
+    "sourceLabel": "Quelle: {{label}}",
+    "metadataDenied": "Sie haben derzeit keinen Zugriff auf diese verknüpfte Datei. Die Verknüpfung bleibt im Entwurf erhalten.",
+    "downloadFailed": "Die Datei konnte nicht heruntergeladen werden. Ihr Entwurf und die Dateiverknüpfung bleiben unverändert.",
+    "previewRequired": "Sehen Sie die Datei vor dem Verknüpfen an. Falls keine Vorschau möglich ist, öffnen Sie die Quelle oder wählen Sie eine andere Datei."
   }
 }

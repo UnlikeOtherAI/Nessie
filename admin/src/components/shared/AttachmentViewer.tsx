@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { attachmentPath, downloadAuthedPath, type AttachmentRecord } from '../../lib/uploads'
 import { useAuthedObjectUrlStateFromPath } from '../../hooks/useAuthedFile'
@@ -45,16 +45,26 @@ const PDF_MIME = 'application/pdf'
 export const canViewAttachment = (attachment: ViewableAttachment): boolean =>
   attachmentPreviewKind(attachment) !== 'unsupported'
 
-const AttachmentViewerDialog = ({
+export const AttachmentViewer = ({
   attachment,
   blocking,
   onClose,
   token,
+  actions,
+  description,
+  downloadErrorMessage,
+  onPreviewReady,
 }: {
   attachment: ViewableAttachment
   blocking: boolean
   onClose: () => void
   token: string | null
+  /** Optional source-owned controls; rendered inside the existing private panel. */
+  actions?: ReactNode
+  description?: ReactNode
+  downloadErrorMessage?: string
+  /** Delivery/render readiness only; never a file permission or completeness grant. */
+  onPreviewReady?: () => void
 }) => {
   const { t } = useTranslation('common')
   const close = useCallback(() => onClose(), [onClose])
@@ -146,6 +156,7 @@ const AttachmentViewerDialog = ({
               {attachment.filename}
             </h2>
             <div className="attachment-viewer-controls ml-auto flex shrink-0 flex-wrap items-center justify-end gap-1">
+              {actions}
               {attachment.messageId && !attachment.knowledgePageId && !attachment.downloadPath
                 ? <AttachmentSaveToDocs attachmentId={attachment.id} key={attachment.id} /> : null}
               <button
@@ -171,16 +182,21 @@ const AttachmentViewerDialog = ({
             </div>
           </header>
 
-          {downloadError ? <p className="px-5 py-2 text-sm text-[color:var(--danger)]" role="alert">{t(downloadError)}</p> : null}
+          {description ? <div className="grid gap-2 px-5 py-2 text-sm">{description}</div> : null}
+          {downloadError ? <p className="px-5 py-2 text-sm text-[color:var(--danger)]" role="alert">
+            {downloadError === 'attachment.downloadFailed' && downloadErrorMessage ? downloadErrorMessage : t(downloadError)}
+          </p> : null}
 
           <div
             className="flex min-h-0 flex-1 items-start justify-center overflow-auto bg-[var(--scrim)] p-2"
+            onLoadedMetadataCapture={onPreviewReady}
             data-testid="attachment-viewer-body"
           >
             {text ? (
               <RetryableTextFilePreview downloadPath={path} token={token}
                 render={({ text: content, truncated }) => (
                   <div className="w-full">
+                    <PreviewReady ready={onPreviewReady} />
                     {truncated ? <p className="px-4 text-sm text-[color:var(--tx2)]">{t('textPreview.truncated')}</p> : null}
                     <pre className="whitespace-pre-wrap break-words p-4 text-sm text-[color:var(--tx)]">{content}</pre>
                   </div>
@@ -192,7 +208,7 @@ const AttachmentViewerDialog = ({
                 fallback={unavailablePreview(t('textPreview.unavailable'))} />
             ) : (
               <MediaPreview attachment={attachment} key={`${path}:${previewAttempt}`} path={path} kind={kind}
-                retry={() => setPreviewAttempt((attempt) => attempt + 1)} token={token} />
+                retry={() => setPreviewAttempt((attempt) => attempt + 1)} token={token} ready={onPreviewReady} />
             )}
           </div>
         </div>
@@ -201,8 +217,14 @@ const AttachmentViewerDialog = ({
   )
 }
 
-const MediaPreview = ({ attachment, path, kind, retry, token }: {
-  attachment: ViewableAttachment; path: string; kind: string; retry: () => void; token: string | null
+const PreviewReady = ({ ready }: { ready?: () => void }) => {
+  useEffect(() => { ready?.() }, [ready])
+  return null
+}
+
+const MediaPreview = ({ attachment, path, kind, retry, token, ready }: {
+  attachment: ViewableAttachment; path: string; kind: string; retry: () => void
+  token: string | null; ready?: () => void
 }) => {
   const { t } = useTranslation('common')
   const source = useAuthedObjectUrlStateFromPath(path, token, kind === 'pdf' ? PDF_MIME : undefined)
@@ -212,10 +234,11 @@ const MediaPreview = ({ attachment, path, kind, retry, token }: {
       query={{ isError: source.error || imageFailed, isLoading: source.loading, refetch: retry }}>
       {() => kind === 'pdf' ? (
         <div className="h-[calc(100dvh-7rem)] w-full sm:h-[calc(100dvh-9rem)]">
+          <PreviewReady ready={ready} />
           <PdfPreview title={attachment.filename} url={source.url!} />
         </div>
       ) : <img alt={attachment.filename} className="max-h-[calc(100dvh-9rem)] max-w-full object-contain"
-        onError={() => setImageFailed(true)} src={source.url!} />}
+        onLoad={ready} onError={() => setImageFailed(true)} src={source.url!} />}
     </QueryState>
   )
 }
@@ -238,7 +261,7 @@ export const useAttachmentViewer = (
   return {
     openAttachment,
     attachmentViewer: attachment ? (
-      <AttachmentViewerDialog
+      <AttachmentViewer
         attachment={attachment}
         blocking={options.blocking ?? false}
         token={token}

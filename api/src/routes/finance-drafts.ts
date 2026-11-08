@@ -4,7 +4,7 @@ import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import { FinanceDraftWriteSchema, FinanceDraftDeleteSchema, FinanceDraftInventoryQuerySchema,
   FinanceDraftMutationResultSchema, FinanceDraftRecordSchema, FinanceDraftInventorySchema,
   FinanceDraftReceiptReadbackSchema, FinanceDraftCapabilitiesSchema,
-  FinanceDraftEvidenceQuerySchema, FinanceDraftEvidencePageSchema } from '@nessie/schemas'
+  FinanceDraftEvidenceQuerySchema, FinanceDraftEvidencePageSchema, FinanceDraftEvidenceSourceSchema } from '@nessie/schemas'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { createFinanceDraftService } from '../services/finance-drafts/service.js'
 import { FinanceMoneyError } from '../services/finance-money/index.js'
@@ -20,6 +20,8 @@ const Base = '/api/finance/drafts'
 const Id = z.string().uuid()
 const Params = z.object({ draftId: Id }).strict()
 const Empty = z.object({}).strict()
+// An opaque browser generation only prevents reuse of a previously delivered preview cache entry.
+const FileReadQuery = z.object({ requestId: Id.optional() }).strict()
 /** Machine-only native draft foundation. No issue/send/payment or assistant interface. */
 export const registerFinanceDraftRoutes = (app: FastifyInstance, deps: RouteDeps,
   service = createFinanceDraftService({ prisma: deps.prisma, fileService: deps.fileService,
@@ -56,6 +58,22 @@ export const registerFinanceDraftRoutes = (app: FastifyInstance, deps: RouteDeps
     const input = parseInput(FinanceDraftEvidenceQuerySchema, request.body, reply)
     if (!input) return reply
     return answer(reply, async () => FinanceDraftEvidencePageSchema.parse(await service.evidence(actor, input)))
+  })
+  app.get(Base + '/evidence/:sourceKind/:sourceId/files/:attachmentId', async (request, reply) => {
+    const actor = await actorFor(request, reply)
+    if (!actor || !parseInput(FileReadQuery, request.query, reply, 'query')) return reply
+    const params = parseInput(z.object({ sourceKind: FinanceDraftEvidenceSourceSchema.shape.kind,
+      sourceId: Id, attachmentId: Id }).strict(), request.params, reply, 'params')
+    if (!params) return reply
+    return answer(reply, async () => {
+      const { stream, attachment } = await service.evidenceFile(actor,
+        { kind: params.sourceKind, id: params.sourceId }, params.attachmentId)
+      if (!await deps.requireSuperAdmin(actor, reply)) { stream.destroy(); return undefined }
+      reply.header('Content-Type', attachment.mime)
+      reply.header('X-Content-Type-Options', 'nosniff')
+      reply.header('Content-Disposition', 'attachment')
+      return reply.send(stream)
+    })
   })
   app.get(Base + '/capabilities', async (request, reply) => {
     const actor = await actorFor(request, reply)
@@ -101,6 +119,14 @@ export const registerFinanceDraftRoutes = (app: FastifyInstance, deps: RouteDeps
     if (params.draftId !== input.draftId) return sendApiError(reply, 400, 'FINANCE_DRAFT_ID_MISMATCH', 'FINANCE_DRAFT_ID_MISMATCH')
     return answer(reply, async () => FinanceDraftMutationResultSchema.parse(await service.delete(actor, input)))
   })
+  app.get(Base + '/:draftId/files/:attachmentId/source', async (request, reply) => {
+    const actor = await actorFor(request, reply)
+    if (!actor || !parseInput(Empty, request.query, reply, 'query')) return reply
+    const params = parseInput(Params.extend({ attachmentId: Id }).strict(), request.params, reply, 'params')
+    if (!params) return reply
+    return answer(reply, async () => FinanceDraftEvidenceSourceSchema.parse(
+      await service.fileSource(actor, params.draftId, params.attachmentId)))
+  })
   app.get(Base + '/:draftId/files/:attachmentId/metadata', async (request, reply) => {
     const actor = await actorFor(request, reply)
     if (!actor || !parseInput(Empty, request.query, reply, 'query')) return reply
@@ -111,7 +137,7 @@ export const registerFinanceDraftRoutes = (app: FastifyInstance, deps: RouteDeps
   })
   app.get(Base + '/:draftId/files/:attachmentId', async (request, reply) => {
     const actor = await actorFor(request, reply)
-    if (!actor || !parseInput(Empty, request.query, reply, 'query')) return reply
+    if (!actor || !parseInput(FileReadQuery, request.query, reply, 'query')) return reply
     const params = parseInput(Params.extend({ attachmentId: Id }).strict(), request.params, reply, 'params')
     if (!params) return reply
     return answer(reply, async () => {

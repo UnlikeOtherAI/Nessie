@@ -25,10 +25,14 @@ export const canUseFinanceDraftFile = async (prisma: PrismaClient, actor: Author
       uoaIdentity: actor.actionContext.uoaIdentity, uoaTeamRoles: actor.actionContext.uoaTeamRoles, sourceActor: actor,
     }))
 
-export const requireFinanceDraftFile = async (prisma: PrismaClient, actor: AuthorizedActionContext, id: string) => {
+export const requireFinanceDraftFile = async (prisma: PrismaClient, actor: AuthorizedActionContext,
+  id: string, expectedSource?: FinanceDraftEvidenceSource) => {
   const attachment = await prisma.attachment.findFirst({ where: { id,
     organizationId: actor.tenant.organizationId } })
-  if (!attachment || !await canUseFinanceDraftFile(prisma, actor, attachment))
+  const source = attachment && financeDraftFileSource(attachment)
+  if (!attachment || (expectedSource?.kind === 'ticket' && attachment.removedAt !== null)
+    || (expectedSource && (source?.kind !== expectedSource.kind || source?.id !== expectedSource.id))
+    || !await canUseFinanceDraftFile(prisma, actor, attachment))
     draftFailure(404, 'FINANCE_DRAFT_FILE_NOT_FOUND')
   return attachment!
 }
@@ -48,11 +52,24 @@ export const validateFinanceDraftFiles = async (prisma: PrismaClient, actor: Aut
 }
 /** Always stream through FileService after current Finance and original file checks. No persistent URL. */
 export const openFinanceDraftFile = async (prisma: PrismaClient, files: FileService,
-  actor: AuthorizedActionContext, attachmentId: string) => {
-  await requireFinanceDraftFile(prisma, actor, attachmentId)
+  actor: AuthorizedActionContext, attachmentId: string, expectedSource?: FinanceDraftEvidenceSource) => {
+  const original = await requireFinanceDraftFile(prisma, actor, attachmentId, expectedSource)
   const result = await files.openStream(attachmentId, actor.tenant.organizationId)
   if (!result) draftFailure(404, 'FINANCE_DRAFT_FILE_NOT_FOUND')
-  try { await requireFinanceDraftFile(prisma, actor, attachmentId) }
+  try {
+    const current = await requireFinanceDraftFile(prisma, actor, attachmentId, expectedSource)
+    const source = financeDraftFileSource(original), openedSource = financeDraftFileSource(result!.attachment)
+    const currentSource = financeDraftFileSource(current)
+    if (result!.attachment.id !== attachmentId || result!.attachment.organizationId !== actor.tenant.organizationId
+      || currentSource?.kind !== source?.kind || currentSource?.id !== source?.id
+      || openedSource?.kind !== source?.kind || openedSource?.id !== source?.id
+      || current.storageKey !== original.storageKey || result!.attachment.storageKey !== original.storageKey
+      || current.filename !== original.filename || current.mime !== original.mime
+      || current.sizeBytes !== original.sizeBytes
+      || result!.attachment.filename !== original.filename || result!.attachment.mime !== original.mime
+      || result!.attachment.sizeBytes !== original.sizeBytes)
+      draftFailure(404, 'FINANCE_DRAFT_FILE_NOT_FOUND')
+  }
   catch (error) { result!.stream.destroy(); throw error }
   return result!
 }

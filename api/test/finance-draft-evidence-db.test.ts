@@ -192,3 +192,107 @@ dbTest('pilot and original authority expiry retire a held metadata response', as
     try { await pending } finally { f.human.state.now = null }
   }
 })
+
+const readStream = async (stream: Readable) => {
+  const chunks = []
+  for await (const chunk of stream) chunks.push(Buffer.from(chunk))
+  return Buffer.concat(chunks).toString('utf8')
+}
+dbTest('pre-link bytes require the exact current holder independently of a saved draft link', async t => {
+  const f = await createFinanceDraftFixture(); t.after(f.close)
+  const own = await f.linkedFile(), holder = queryFor(own.attachment).source
+  const path = '/api/finance/drafts/evidence/message/' + holder.id + '/files/' + own.attachment.id
+  const wrong = await f.app.inject({ method: 'GET', url: path.replace(holder.id, randomUUID()) })
+  assert.equal(wrong.statusCode, 404); assert.equal(f.byteReads(), 0)
+  const deniedLinked = await f.app.inject({ method: 'GET',
+    url: '/api/finance/drafts/' + randomUUID() + '/files/' + own.attachment.id })
+  assert.equal(deniedLinked.statusCode, 404); assert.equal(f.byteReads(), 0)
+  const response = await f.app.inject({ method: 'GET', url: path + '?requestId=' + randomUUID() })
+  assert.equal(response.statusCode, 200); assert.equal(response.body, 'document bytes')
+  assert.equal(response.headers['cache-control'], 'private, no-store')
+  assert.equal(response.headers.location, undefined)
+  assert.equal(response.headers['x-content-type-options'], 'nosniff')
+  const bad = await f.app.inject({ method: 'GET', url: path + '?requestId=not-a-uuid' })
+  assert.equal(bad.statusCode, 400)
+})
+
+dbTest('same-name files preview independently and reopen the exact saved link without another byte store', async t => {
+  const f = await createFinanceDraftFixture(); t.after(f.close)
+  const own = await f.linkedFile()
+  const other = await f.prisma.attachment.create({ data: { organizationId: f.org.id,
+    messageId: own.attachment.messageId, filename: own.attachment.filename, mime: 'text/plain',
+    kind: 'file', sizeBytes: 19n, storageKey: 'fixture/' + randomUUID() } })
+  const payloads = new Map([[own.attachment.id, 'first exact content'], [other.id, 'second exact content']])
+  const files = { openStream: async (id: string, organizationId: string) => ({
+    attachment: await f.prisma.attachment.findFirstOrThrow({ where: { id, organizationId } }),
+    stream: Readable.from([payloads.get(id)!]),
+  }) } as unknown as FileService
+  const service = createFinanceDraftService({ ...f.deps, fileService: files })
+  const holder = queryFor(own.attachment).source
+  for (const attachment of [own.attachment, other]) {
+    const preview = await service.evidenceFile(f.state.actor, holder, attachment.id)
+    assert.equal(await readStream(preview.stream), payloads.get(attachment.id))
+  }
+  const body = f.request(); body.content.evidence = [{ attachmentId: other.id, purpose: 'supporting' }]
+  await f.drafts.save(f.state.actor, body)
+  assert.deepEqual(await service.fileSource(f.state.actor, body.draftId, other.id), holder)
+  assert.equal((await service.fileMetadata(f.state.actor, body.draftId, other.id)).sizeBytes, '19')
+  const reopened = await service.file(f.state.actor, body.draftId, other.id)
+  assert.equal(await readStream(reopened.stream), 'second exact content')
+  await assert.rejects(service.fileSource(f.state.actor, body.draftId, own.attachment.id),
+    { code: 'FINANCE_DRAFT_FILE_NOT_FOUND' })
+})
+
+dbTest('pre-link acquisition refuses ACL withdrawal, holder replacement and wrong FileService identity', async t => {
+  for (const reason of ['acl', 'holder', 'identity'] as const) {
+    const f = await createFinanceDraftFixture(); t.after(f.close)
+    const own = await f.linkedFile(), other = await f.linkedFile(), holder = queryFor(own.attachment).source
+    const stream = Readable.from(['must not be delivered'])
+    const files = { openStream: async () => {
+      if (reason === 'acl') await f.prisma.channel.update({ where: { id: own.channel.id }, data: { visibility: 'private' } })
+      if (reason === 'holder') await f.prisma.attachment.update({ where: { id: own.attachment.id },
+        data: { messageId: other.attachment.messageId } })
+      return { attachment: reason === 'identity' ? other.attachment : own.attachment, stream }
+    } } as unknown as FileService
+    const service = createFinanceDraftService({ ...f.deps, fileService: files })
+    await assert.rejects(service.evidenceFile(f.state.actor, holder, own.attachment.id),
+      { code: 'FINANCE_DRAFT_FILE_NOT_FOUND' })
+    assert.equal(stream.destroyed, true, reason)
+  }
+})
+
+dbTest('byte or metadata refusal preserves the saved link and Finance document', async t => {
+  const f = await createFinanceDraftFixture(); t.after(f.close)
+  const own = await f.linkedFile(), body = f.request()
+  body.content.evidence = [{ attachmentId: own.attachment.id, purpose: 'supporting' }]
+  await f.drafts.save(f.state.actor, body)
+  const noBytes = createFinanceDraftService({ ...f.deps,
+    fileService: { openStream: async () => null } as unknown as FileService })
+  await assert.rejects(noBytes.file(f.state.actor, body.draftId, own.attachment.id),
+    { code: 'FINANCE_DRAFT_FILE_NOT_FOUND' })
+  assert.equal((await f.drafts.fileMetadata(f.state.actor, body.draftId, own.attachment.id)).id, own.attachment.id)
+  await f.prisma.channel.update({ where: { id: own.channel.id }, data: { visibility: 'private' } })
+  await assert.rejects(f.drafts.fileMetadata(f.state.actor, body.draftId, own.attachment.id),
+    { code: 'FINANCE_DRAFT_FILE_NOT_FOUND' })
+  await assert.rejects(f.drafts.fileSource(f.state.actor, body.draftId, own.attachment.id),
+    { code: 'FINANCE_DRAFT_FILE_NOT_FOUND' })
+  const retained = await f.drafts.get(f.state.actor, body.draftId)
+  assert.deepEqual(retained.content.evidence, body.content.evidence)
+  assert.equal(retained.revision, 1)
+})
+
+dbTest('current Finance withdrawal after byte acquisition destroys pre-link streams and keeps source evidence', async t => {
+  const f = await createFinanceDraftFixture(); t.after(f.close)
+  const own = await f.linkedFile(), stream = Readable.from(['must not be delivered'])
+  const files = { openStream: async () => {
+    await f.prisma.policyRule.update({ where: { id: f.grants.find(rule => rule.action === 'view')!.id },
+      data: { effect: 'deny' } })
+    return { attachment: own.attachment, stream }
+  } } as unknown as FileService
+  const service = createFinanceDraftService({ ...f.deps, fileService: files })
+  await assert.rejects(service.evidenceFile(f.state.actor, queryFor(own.attachment).source, own.attachment.id),
+    { code: 'FINANCE_DRAFT_POLICY_DENIED' })
+  assert.equal(stream.destroyed, true)
+  assert.equal((await f.prisma.attachment.findFirstOrThrow({ where: { id: own.attachment.id } })).storageKey,
+    own.attachment.storageKey)
+})
