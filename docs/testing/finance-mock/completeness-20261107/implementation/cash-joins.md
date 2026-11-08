@@ -47,6 +47,8 @@ this handoff scope.
   `intake.sourceView.movementId` scopes the existing source selection; selecting
   another linked receipt cannot read the first source by accident. Multiple
   linked receipts have explicit per-receipt unlink decisions.
+  Import Undo also consults the canonical receipt association, preserving cash
+  linked by a receipt task even when its old `evidenceId` field is empty.
 - `cash-handoff.ts` runs after all domain reducers. It never reads the override
   map as a complete ledger. `cash-handoff-presentation.ts` reuses the existing
   lists, forms, rows and route inventory for evidence and candidate selection.
@@ -85,7 +87,7 @@ their original assertions remain covered.
 
 ## Verification checkpoint
 
-- Focused Turbo `test:finance-session`: **153 pass**, zero failures/skips, with
+- Focused Turbo `test:finance-session`: **154 pass**, zero failures/skips, with
   exported dummy `DATABASE_URL`. These are pure frontend tests, **no DB coverage**.
 - Translation lint: all seven locales. Navigation declaration/action gate: pass,
   including seven root regression tests. Source parity retains all 547 desktop
