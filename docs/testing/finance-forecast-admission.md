@@ -111,3 +111,7 @@ The direct smoke loader transpiled only the source closure in memory, used the e
 | London 14-calendar-day lag, 1 ms before / exact local-clock boundary | spring false/true; autumn false/true; installed tzdb 2026b |
 
 The 25 API tests and four schema tests were written and typechecked but not executed as package suites. No install, dependency build, package/Turbo suite, DB/migration, server, browser, native app, CI or real-source/model evaluation ran. No screenshot is applicable to this machine-only change. Source checks and synthetic smokes do not complete FORECAST-009–014 or any other central case.
+
+## Integrated gate
+
+The coordinator registered test:finance-forecast-admission on @nessie/schemas and @nessie/api through Turbo. Use the [Clients–Finance catalog](focused-gates/clients-finance.md) with DATABASE_URL exported. The schema’s star export preserves every listed symbol and is covered by the native-consumer audit; no separate schema subpath is needed. This registration does not change unavailable promotion/inference or supply the missing confidence method. Integrated package execution remains pending.
