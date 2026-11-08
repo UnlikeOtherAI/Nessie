@@ -209,3 +209,9 @@ Field hints call out copied Clients values and transcribed file values. Ordinary
 The generic draft buffer is owned by admin/src/hooks/useDraft.ts; all composers and editors use that one unchanged implementation. Finance page admission is owned by providers/useFinancePageAdmission.ts, which combines the current viewer, selected-team generation, rollout and covering-layer observation. The public finance-page-read facade retains its exports and request-start lease fences; facades do not import the navigation framework.
 
 The party picker derives its page count from the actual next cursor. A complete one-page result uses the shared footer’s ordinary hidden state, rather than displaying Page 1 of 2 beside disabled controls. The existing new-intent browser journey verifies that state before selecting the exact client.
+
+## Native-start visual follow-up
+
+The [review disposition](../plans/2026-11-07-clients-finance/build-reviews/native-start-visual-disposition.md) tracks every finding without changing the original review. Canonical draft validation now supplies field-associated errors and first-error navigation. The same complete parse still gates every save; incomplete decimals, missing discount/tax and dates stay exact local input. Shared body buttons can wrap at phone widths.
+
+Storage failure is separate from the semantic editor state. A failed recovery-copy write leaves a conflict frozen; Try saving again verifies persistence before retrying the original immutable attempt or continuing from the current version. The previous-copy continuation appears before the long read-only fields. Known tombstones show Back to invoice drafts while preserving unresolved local evidence. Payment terms uses the shared multiline control. Fresh Maxis unit/component/browser and image review results remain pending.

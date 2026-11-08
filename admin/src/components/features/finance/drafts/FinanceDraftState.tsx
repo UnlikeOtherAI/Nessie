@@ -6,9 +6,9 @@ export const FinanceDraftState = ({ state, retry }: { state: string; retry?: () 
   const { t } = useTranslation('finance')
   const source = FinanceClientFailureStateSchema.safeParse(state.startsWith('client:') ? state.slice(7) : null)
   if (source.success) return <FinanceClientState state={source.data} retry={retry} />
-  return <div className="grid gap-3" role={state === 'pending' || state === 'saved' ? 'status' : 'alert'}>
+  return <div className="grid min-w-0 gap-3 [overflow-wrap:anywhere]" role={state === 'pending' || state === 'saved' ? 'status' : 'alert'}>
     <p>{t(draftStateLabels[state as keyof typeof draftStateLabels] ?? 'drafts.states.unavailable')}</p>
-    {retry ? <button className="admin-button admin-button-secondary justify-self-start min-h-11" type="button"
+    {retry ? <button className="admin-button admin-button-secondary admin-button-wrap justify-self-start min-h-11" type="button"
       onClick={() => { void retry() }}>{t('drafts.retry')}</button> : null}
   </div>
 }

@@ -16,8 +16,8 @@ export const DraftParty = (props: DraftFieldProps & { slot: Slot; choose: () => 
   const party = props.buffer.base?.[props.slot]
   return <Section title={t(draftPartyLabels[props.slot])} description={t(draftPartyHintLabels[props.slot])}
     actions={!props.disabled ? <div className="flex flex-wrap gap-2"><button type="button"
-      className="admin-button admin-button-secondary min-h-11" onClick={props.choose}>{t('drafts.chooseParty')}</button>
-      {party && props.remove ? <button type="button" className="admin-button admin-button-secondary min-h-11"
+      className="admin-button admin-button-secondary admin-button-wrap min-h-11" onClick={props.choose}>{t('drafts.chooseParty')}</button>
+      {party && props.remove ? <button type="button" className="admin-button admin-button-secondary admin-button-wrap min-h-11"
         onClick={props.remove}>{t('drafts.clearParty')}</button> : null}</div> : undefined}>
     {party ? <>
       <CurrentParty party={party} slot={props.slot} disabled={props.disabled} copy={props.copy} />
@@ -35,8 +35,10 @@ const CurrentParty = ({ party, slot, disabled, copy }: {
   const { t } = useTranslation('finance'); const open = useOpenRoute()
   const query = useFinanceClientResolution(party.reference, JSON.stringify(party.reference))
   const resolved = query.data
-  if (!resolved) return <FinanceClientState state={query.isError ? financeFailureState(query.error) : 'pending'}
-    retry={query.refetch} />
+  if (!resolved) return <div className="grid min-w-0 gap-3">
+    <FinanceClientState state={query.isError ? financeFailureState(query.error) : 'pending'} retry={query.refetch} />
+    {query.isError ? <p>{t('drafts.retainedHint')}</p> : null}
+  </div>
   if (!sameFinanceReference(resolved.client.reference, party.reference)
     || resolved.client.role !== party.role
     || resolved.binding.organizationId !== party.reference.organizationId
@@ -50,18 +52,18 @@ const CurrentParty = ({ party, slot, disabled, copy }: {
       fieldKey, authorityVersion: provenance.authorityVersion, schemaVersion: client.schemaVersion,
       recordVersion: client.recordVersion, observedAt: provenance.observedAt } })
   }
-  return <div className="grid gap-3" data-nessie-private>
+  return <div className="grid min-w-0 gap-3 [overflow-wrap:anywhere]" data-nessie-private>
     <p className="break-words">{t('drafts.currentClient')}: {client.displayName ?? t('live.unnamedClient')}</p>
-    <div className="flex flex-wrap gap-2"><button className="admin-button admin-button-secondary min-h-11" type="button"
+    <div className="flex flex-wrap gap-2"><button className="admin-button admin-button-secondary admin-button-wrap min-h-11" type="button"
       onClick={() => { if (query.canUse()) void open(crmRecordPath({ kind: 'objects', provider: party.reference.provider,
         teamId: party.reference.teamId, objectId: party.reference.nativeObjectId }, party.reference.nativeRecordId)) }}>
       {t('live.openClient')}</button>
-      {!disabled && client.displayName ? <button className="admin-button admin-button-secondary min-h-11" type="button"
+      {!disabled && client.displayName ? <button className="admin-button admin-button-secondary admin-button-wrap min-h-11" type="button"
         onClick={() => accept(slot === 'deliveryContact' ? 'deliveryContact.name' : slot + '.commercial.legalName',
           'displayName', client.displayName!)}>{t('drafts.copyName')}</button> : null}
       {slot === 'deliveryContact' && !disabled ? client.contactFields.flatMap(field =>
         (Array.isArray(field.value) ? field.value : [field.value]).map((value, i) => <button
-          className="admin-button admin-button-secondary min-h-11 break-all" type="button" key={field.key + ':' + i}
+          className="admin-button admin-button-secondary admin-button-wrap min-h-11 break-all" type="button" key={field.key + ':' + i}
           onClick={() => accept('deliveryContact.' + field.type, field.key, value)}>
           {t('drafts.copyContact', { value })}</button>)) : null}
     </div>

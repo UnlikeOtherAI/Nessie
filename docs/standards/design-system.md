@@ -685,6 +685,9 @@ rules.
 - **Buttons** are `.admin-button`: primary is the `--accent` fill, secondary
   is the page's own `--panel` with a `--sep` border and `--tx` text. Header
   actions (`.admin-page-action-*`) match them.
+  Body actions whose full label must fit at narrow widths add `.admin-button-wrap`;
+  it permits wrapping and constrains the button to its available inline size.
+
 - **Framed surfaces** — `.admin-card`, `.record-list-frame` (`RowList`),
   `.admin-table-frame` (`DataTable`), `.admin-form-surface`,
   `.settings-group-rows` and `.admin-empty-state` (`EmptyState`) — share

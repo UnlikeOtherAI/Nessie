@@ -1,0 +1,34 @@
+import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import type { DraftBuffer } from '../../../../facades/finance-drafts/model'
+import { draftFieldId, draftFieldIssues, draftFieldTab, draftValidationKeys,
+  type DraftFieldIssue } from '../../../../facades/finance-drafts/validation'
+
+export const useDraftValidation = (buffer: DraftBuffer, enabled: boolean,
+  setTab: (tab: 'parties' | 'document' | 'lines' | 'files') => void) => {
+  const { t } = useTranslation('finance')
+  const issues = useMemo(() => draftFieldIssues(buffer), [buffer])
+  const [reviewed, setReviewed] = useState<DraftFieldIssue[]>([])
+  const [focusPath, setFocusPath] = useState<string | null>(null)
+  // An autosave rejection or leaving a control reveals errors. Do not announce each keystroke.
+  useEffect(() => {
+    if (!enabled) return
+    const timer = window.setTimeout(() => setReviewed(issues), 1500)
+    return () => window.clearTimeout(timer)
+  }, [enabled, issues])
+  useEffect(() => {
+    if (!enabled || focusPath === null) return
+    const frame = window.requestAnimationFrame(() => {
+      const field = document.getElementById(draftFieldId(focusPath))
+      field?.focus(); field?.scrollIntoView({ block: 'center' }); setFocusPath(null)
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [enabled, focusPath])
+  const errors = Object.fromEntries(reviewed.filter(previous => issues.some(current => current.path === previous.path
+    && current.kind === previous.kind)).map(issue => [issue.path, t(draftValidationKeys[issue.kind])]))
+  return { errors, review: () => setReviewed(issues), firstError: () => {
+    setReviewed(issues)
+    const first = issues.find(issue => issue.path)
+    if (first) { setTab(draftFieldTab(first.path)); setFocusPath(first.path) }
+  } }
+}

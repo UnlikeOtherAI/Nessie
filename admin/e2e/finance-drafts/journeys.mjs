@@ -23,33 +23,43 @@ export const mainDraftJourney = async ({ page, fixture, adminUrl, take }) => {
   await page.getByRole('button', { name: 'Resume draft', exact: true }).first().waitFor()
   await take('inventory', page.getByText('Retained legal debtor', { exact: true }))
   await page.getByRole('button', { name: 'Resume draft', exact: true }).first().click()
-  await page.getByRole('textbox', { name: 'Legal name', exact: true }).first().waitFor()
+  await page.getByRole('textbox', { name: 'Name on this draft', exact: true }).first().waitFor()
   assert.ok(page.url().includes(fixtureDraftId))
-  await take('retained-editor', page.getByRole('textbox', { name: 'Legal name', exact: true }).first())
-  await page.getByRole('textbox', { name: 'Legal name', exact: true }).first().fill('Accepted historic correction')
+  await take('retained-editor', page.getByRole('textbox', { name: 'Name on this draft', exact: true }).first())
+  await page.getByRole('textbox', { name: 'Name on this draft', exact: true }).first().fill('Accepted historic correction')
   await page.getByText('Saved to Finance.', { exact: true }).waitFor()
   await page.reload()
-  await page.getByRole('textbox', { name: 'Legal name', exact: true }).first().waitFor()
-  assert.equal(await page.getByRole('textbox', { name: 'Legal name', exact: true }).first().inputValue(),
+  await page.getByRole('textbox', { name: 'Name on this draft', exact: true }).first().waitFor()
+  assert.equal(await page.getByRole('textbox', { name: 'Name on this draft', exact: true }).first().inputValue(),
     'Accepted historic correction')
   fixture.setBusinessName('Current renamed CRM business')
   await page.evaluate(() => window.dispatchEvent(new Event('focus')))
   await page.getByText('Current Clients record: Current renamed CRM business', { exact: true }).waitFor()
-  assert.equal(await page.getByRole('textbox', { name: 'Legal name', exact: true }).first().inputValue(),
+  assert.equal(await page.getByRole('textbox', { name: 'Name on this draft', exact: true }).first().inputValue(),
     'Accepted historic correction')
   await take('historic-vs-current', page.getByText('Current Clients record: Current renamed CRM business', { exact: true }))
-  await page.getByRole('button', { name: 'Use current name', exact: true }).first().click()
+  await page.getByRole('button', { name: 'Copy current name to this draft', exact: true }).first().click()
   await page.getByText('Saved to Finance.', { exact: true }).waitFor()
   await chooseDraftTab(page, 'Lines')
   await page.getByRole('button', { name: 'Add line', exact: true }).click()
   await page.getByRole('textbox', { name: 'Description', exact: true }).fill('práce za říjen, pls')
   await page.getByRole('textbox', { name: 'Quantity', exact: true }).fill('1')
   await page.getByRole('textbox', { name: 'Unit price', exact: true }).fill('12,50')
-  await page.getByText(/Some input is incomplete or invalid/).waitFor()
+  await page.getByText(/Not saved. Fix the highlighted fields/).waitFor()
   await page.reload()
   await page.getByRole('textbox', { name: 'Unit price', exact: true }).waitFor()
   assert.equal(await page.getByRole('textbox', { name: 'Unit price', exact: true }).inputValue(), '12,50')
-  await take('invalid-line-preserved', page.getByRole('textbox', { name: 'Unit price', exact: true }))
+  await chooseDraftTab(page, 'Document')
+  await page.getByRole('button', { name: 'Go to first error', exact: true }).click()
+  const price = page.getByRole('textbox', { name: 'Unit price', exact: true })
+  await page.waitForFunction(() => document.activeElement?.id === 'finance-draft-field-lines-0-unitPrice')
+  assert.equal(await price.getAttribute('aria-invalid'), 'true')
+  const errorId = await price.getAttribute('aria-describedby')
+  assert.ok(errorId)
+  assert.match(await page.locator('[id="' + errorId + '"]').innerText(), /Use a dot for decimals/)
+  assert.equal(await page.getByRole('textbox', { name: 'Discount (%)', exact: true }).getAttribute('aria-invalid'), 'true')
+  assert.equal(await page.getByRole('combobox', { name: 'Tax calculation', exact: true }).getAttribute('aria-invalid'), 'true')
+  await take('invalid-line-preserved', price)
   await page.getByRole('textbox', { name: 'Unit price', exact: true }).fill('120')
   await page.getByRole('textbox', { name: 'Discount (%)', exact: true }).fill('0')
   await page.getByRole('combobox', { name: 'Tax calculation', exact: true }).selectOption('none')
@@ -58,37 +68,30 @@ export const mainDraftJourney = async ({ page, fixture, adminUrl, take }) => {
   fixture.setFailure('denied'); fixture.setCapabilitiesState('denied')
   await page.goto(adminUrl + '/finance/live/drafts')
   await page.getByRole('button', { name: 'Resume draft', exact: true }).first().click()
-  await page.getByRole('textbox', { name: 'Legal name', exact: true }).first().waitFor()
-  assert.equal(await page.getByRole('textbox', { name: 'Legal name', exact: true }).first().inputValue(),
+  await page.getByRole('textbox', { name: 'Name on this draft', exact: true }).first().waitFor()
+  assert.equal(await page.getByRole('textbox', { name: 'Name on this draft', exact: true }).first().inputValue(),
     'Current renamed CRM business')
-  await take('retained-during-crm-denial', page.getByRole('textbox', { name: 'Legal name', exact: true }).first())
+  await take('retained-during-crm-denial', page.getByRole('textbox', { name: 'Name on this draft', exact: true }).first())
   fixture.setFailure(null); fixture.setCapabilitiesState(null)
 }
 export const storageAndReceiptJourney = async ({ page, fixture, adminUrl, take }) => {
   await page.goto(adminUrl + '/finance/live/drafts/' + fixtureDraftId + '?tab=document')
-  const terms = page.getByRole('textbox', { name: 'Terms', exact: true }); await terms.waitFor()
+  const terms = page.getByRole('textbox', { name: 'Payment terms', exact: true }); await terms.waitFor()
   const before = fixture.attempts.length
   await page.evaluate(() => { window.__draftSetItem = Storage.prototype.setItem;
     Storage.prototype.setItem = () => { throw new Error('controlled storage refusal') } })
   await terms.fill('Text held locally while storage refuses')
   await page.getByText(/This browser could not keep the recovery copy/).waitFor()
-  // The early local-write warning precedes the autosave attempt. Keep storage blocked
-  // until that immutable attempt exists and has finished its refused flush.
-  const check = page.getByRole('button', { name: 'Check outcome', exact: true })
-  await check.waitFor()
-  await page.waitForFunction(() => Array.from(document.querySelectorAll('button'))
-    .some(button => button.textContent === 'Check outcome' && !button.disabled))
+  const retry = page.getByRole('button', { name: 'Try saving again', exact: true })
+  await retry.waitFor()
   await take('local-storage-refusal', page.getByText(/This browser could not keep the recovery copy/))
   assert.equal(fixture.attempts.length, before)
   await page.evaluate(() => { Storage.prototype.setItem = window.__draftSetItem })
-  // This pending attempt is retried with the exact original body, even after later edits.
-  await page.getByRole('button', { name: 'Check outcome', exact: true }).click()
-  await page.getByText(/No receipt is available yet/).waitFor()
   fixture.loseNextResponse()
-  await page.getByRole('button', { name: 'Retry original attempt', exact: true }).click()
+  await retry.click()
   await page.getByText(/Finance could not complete the request/).waitFor()
   const attempt = fixture.attempts.at(-1)
-  await page.reload(); await page.getByRole('textbox', { name: 'Terms', exact: true }).waitFor()
+  await page.reload(); await page.getByRole('textbox', { name: 'Payment terms', exact: true }).waitFor()
   await page.getByText('Saved to Finance.', { exact: true }).waitFor()
   assert.equal(fixture.attempts.filter(item => item.body.key === attempt.body.key).length, 1)
   await take('receipt-recovered-after-reload', page.getByText('Saved to Finance.', { exact: true }))
@@ -126,21 +129,21 @@ export const conflictJourney = async ({ page, context, fixture, adminUrl, take }
   try {
     const route = adminUrl + '/finance/live/drafts/' + fixtureDraftId + '?tab=document'
     await page.goto(route); await second.goto(route)
-    await page.getByRole('textbox', { name: 'Terms', exact: true }).waitFor()
-    await second.getByRole('textbox', { name: 'Terms', exact: true }).waitFor()
+    await page.getByRole('textbox', { name: 'Payment terms', exact: true }).waitFor()
+    await second.getByRole('textbox', { name: 'Payment terms', exact: true }).waitFor()
     await Promise.all([
       page.waitForResponse(response => response.request().method() === 'PUT'
         && new URL(response.url()).pathname === '/api/finance/drafts/' + fixtureDraftId
         && response.request().postDataJSON().content?.terms?.value === 'First tab accepted'),
-      page.getByRole('textbox', { name: 'Terms', exact: true }).fill('First tab accepted'),
+      page.getByRole('textbox', { name: 'Payment terms', exact: true }).fill('First tab accepted'),
     ])
     await page.getByText('Saved to Finance.', { exact: true }).waitFor()
-    await second.getByRole('textbox', { name: 'Terms', exact: true }).fill('Second tab local words')
+    await second.getByRole('textbox', { name: 'Payment terms', exact: true }).fill('Second tab local words')
     await second.getByText(/This document changed elsewhere/).waitFor()
     assert.equal(fixture.rows.get(fixtureDraftId).content.terms.value, 'First tab accepted')
     await take('competing-tab-conflict', second.getByText(/This document changed elsewhere/), second)
     fixture.tombstone(fixtureDraftId)
-    await page.getByRole('textbox', { name: 'Terms', exact: true }).fill('Cannot revive this document')
+    await page.getByRole('textbox', { name: 'Payment terms', exact: true }).fill('Cannot revive this document')
     await page.getByText(/This draft was deleted/).waitFor()
     await take('permanent-tombstone', page.getByText(/This draft was deleted/))
   } finally { await second.close() }
@@ -149,7 +152,7 @@ export const conflictJourney = async ({ page, context, fixture, adminUrl, take }
 export const deleteDraftJourney = async ({ page, fixture, adminUrl, take }) => {
   await page.goto(adminUrl + '/finance/live/drafts')
   await page.getByRole('button', { name: 'Resume draft', exact: true }).first().click()
-  await page.getByRole('textbox', { name: 'Legal name', exact: true }).first().waitFor()
+  await page.getByRole('textbox', { name: 'Name on this draft', exact: true }).first().waitFor()
   const id = new URL(page.url()).pathname.split('/').at(-1)
   const openDelete = async () => {
     const actions = page.getByRole('button', { name: 'Actions', exact: true })

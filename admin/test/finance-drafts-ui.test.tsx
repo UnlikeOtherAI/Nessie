@@ -15,7 +15,7 @@ test('refused local storage preserves entered words and prevents mutation dispat
     store.setItem = () => { throw new Error('quota') }
     await editTerms(ui)
     await act(async () => { await ui.editor.synchronize() })
-    assert.equal(ui.writes.length, 0); assert.equal(ui.editor.state, 'storage')
+    assert.equal(ui.writes.length, 0); assert.equal(ui.editor.storageFailure, 'buffer')
     assert.equal(buildDraftContent(ui.editor.draft.draft)?.terms?.value, 'moje slova, prosím')
     assert.ok(ui.editor.draft.draft.attempt)
   } finally { store.setItem = original; await ui.close() }
@@ -153,4 +153,43 @@ test('a new party selection made during a pending attempt survives its old recei
     assert.deepEqual(buildDraftContent(ui.editor.draft.draft)?.billTo.commercial, {})
     assert.equal(ui.row.content.billTo.reference.nativeRecordId, 'client-a')
   } finally { await ui.close() }
+})
+
+test('storage retry verifies and reuses the original body while newer words remain separate', async () => {
+  const ui = await mountDraftEditor()
+  const store = Object.getPrototypeOf(ui.dom.window.localStorage) as Storage; const original = store.setItem
+  try {
+    store.setItem = () => { throw new Error('quota') }; await editTerms(ui, 'Original attempt')
+    await act(async () => { await ui.editor.synchronize() })
+    const exact = structuredClone(ui.editor.draft.draft.attempt)
+    await editTerms(ui, 'Newer local text')
+    store.setItem = original
+    await act(async () => { await ui.editor.retryStorage() })
+    assert.equal(ui.editor.storageFailure, null); assert.equal(ui.writes.length, 1)
+    assert.deepEqual(ui.writes[0], exact!.body)
+    assert.equal(ui.row.content.terms?.value, 'Original attempt')
+    assert.equal(buildDraftContent(ui.editor.draft.draft)?.terms?.value, 'Newer local text')
+  } finally { store.setItem = original; await ui.close() }
+})
+test('a failed recovery-copy write keeps conflict frozen until verified continuation succeeds', async () => {
+  const ui = await mountDraftEditor()
+  const store = Object.getPrototypeOf(ui.dom.window.localStorage) as Storage; const original = store.setItem
+  try {
+    await editTerms(ui, 'Local conflict text'); ui.compete()
+    await act(async () => { await ui.editor.synchronize() })
+    await ui.waitFor(() => Boolean(ui.editor.latest))
+    const before = ui.writes.length
+    store.setItem = () => { throw new Error('quota') }
+    await act(async () => { await ui.editor.continueCurrent() })
+    assert.equal(ui.editor.state, 'conflict'); assert.equal(ui.editor.storageFailure, 'continue')
+    await act(async () => { await new Promise(done => setTimeout(done, 1800)) })
+    assert.equal(ui.writes.length, before); assert.equal(ui.editor.state, 'conflict')
+    assert.equal(buildDraftContent(ui.editor.draft.draft)?.terms?.value, 'Local conflict text')
+    store.setItem = original
+    await act(async () => { await ui.editor.retryStorage() })
+    assert.equal(ui.editor.state, 'saved'); assert.equal(ui.editor.storageFailure, null)
+    assert.equal(buildDraftContent(ui.editor.draft.draft)?.terms?.value, 'Other tab accepted')
+    assert.equal(buildDraftContent(ui.editor.previousWords[0]!)?.terms?.value, 'Local conflict text')
+    assert.equal(ui.editor.previousWords.length, 1); assert.equal(ui.writes.length, before)
+  } finally { store.setItem = original; await ui.close() }
 })

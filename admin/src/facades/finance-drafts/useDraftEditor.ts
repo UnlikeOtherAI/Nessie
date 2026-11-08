@@ -21,6 +21,7 @@ export const useDraftEditor = (id: string) => {
     revive: value => reviveBuffer(value, id, admission.organizationId, admission.teamId) })
   const record = useFinanceDraftRecord(id, Boolean(capabilities.data))
   const [state, setState] = useState('')
+  const [storageFailure, setStorageFailure] = useState<'buffer' | 'continue' | null>(null)
   const [busy, setBusy] = useState(false)
   const [previousWords, setPreviousWords] = useState<DraftBuffer[]>(() => {
     const saved = z.array(DraftBufferSchema).max(100).safeParse(readStored(draftKey('finance-document-previous', id) ?? ''))
@@ -70,12 +71,12 @@ export const useDraftEditor = (id: string) => {
       revision: current.revision, isNew: false,
       edits: unchanged ? {} : buffer.edits, lines: unchanged ? null : buffer.lines, attempt: null }
     const storage = financeDraftStorageKey(id)
-    if (!storage || !writeStored(storage, settled)) { setState('storage'); return }
-    setDraft(settled)
+    if (!storage || !writeStored(storage, settled)) { setStorageFailure('buffer'); return }
+    setDraft(settled); setStorageFailure(null)
     if (guard()) { setLatest(current); setState('saved'); record.refetch() }
   }
   const perform = async (mode: 'check' | 'retry' | 'save' | 'delete') => {
-    if (lock.current || !active) return
+    if (lock.current || !active || (state === 'gone' && mode !== 'check')) return
     const identity = admission.identity; const context = readTeamContentContext(); const startedAt = Date.now()
     const guard = () => allowed(identity) && isCurrentTeamContent(context)
       && document.visibilityState !== 'hidden' && Date.now() - startedAt < 30_000
@@ -100,7 +101,7 @@ export const useDraftEditor = (id: string) => {
       }
       // Persist and read back the complete immutable attempt before *any* effect dispatch.
       if (mode !== 'check') {
-        try { await flush({ requireLocal: true }) } catch { if (guard()) setState('storage'); return }
+        try { await flush({ requireLocal: true }); if (guard()) setStorageFailure(null) } catch { if (guard()) setStorageFailure('buffer'); return }
       }
       if (!guard()) return
       const original = attempt
@@ -136,8 +137,8 @@ export const useDraftEditor = (id: string) => {
     const identity = admission.identity
     const timer = window.setTimeout(() => {
       void flush({ requireLocal: true }).then(() => {
-        if (allowed(identity)) setState(current => current === 'storage' ? '' : current)
-      }).catch(() => { if (allowed(identity)) setState('storage') })
+        if (allowed(identity)) setStorageFailure(current => current === 'buffer' ? null : current)
+      }).catch(() => { if (allowed(identity)) setStorageFailure(current => current === 'continue' ? current : 'buffer') })
     }, 350)
     return () => window.clearTimeout(timer)
   }, [active, admission.identity, allowed, draft.draft, flush])
@@ -162,20 +163,30 @@ export const useDraftEditor = (id: string) => {
   }, [active, draft.draft, latest?.content, record.data?.content, state])
   const actions = capabilities.data?.actions
   const canEdit = active && !recoveryOnly && (draft.draft.revision === 0 ? actions?.create : actions?.edit)
+  const continueCurrent = async () => {
+    if (!active || !latest || lock.current || state !== 'conflict') return
+    const previous = readDraft(); const key = draftKey('finance-document-previous', id)
+    const history = JSON.stringify(previousWords.at(-1)) === JSON.stringify(previous)
+      ? previousWords : [...previousWords, previous]
+    if (history.length > 100 || !key || !writeStored(key, history)) { setStorageFailure('continue'); return }
+    setPreviousWords(history)
+    // Start from current accepted content; old party evidence cannot follow a changed party.
+    const next = { ...emptyBuffer(id), revision: latest.revision, base: latest.content }
+    const storage = financeDraftStorageKey(id)
+    if (!storage || !writeStored(storage, next)) { setStorageFailure('continue'); return }
+    setDraft(next); setStorageFailure(null); setState('saved'); autoSignature.current = ''; record.refetch()
+  }
   return { draft, capabilities, record, active, recoveryOnly, canEdit, busy: busy && lock.current, state, latest,
-    valid: Boolean(buildDraftContent(draft.draft)), previousWords,
+    storageFailure, valid: Boolean(buildDraftContent(draft.draft)), previousWords,
     synchronize: () => perform('save'), check: () => perform('check'), retry: () => perform('retry'), remove: () => perform('delete'),
-    continueCurrent: async () => {
-      if (!active || !latest || lock.current || state !== 'conflict') return
-      const previous = readDraft(); const key = draftKey('finance-document-previous', id)
-      const history = [...previousWords, previous]
-      if (history.length > 100 || !key || !writeStored(key, history)) { setState('storage'); return }
-      setPreviousWords(history)
-      // Start from current accepted content; old party evidence cannot follow a changed party.
-      const next = { ...emptyBuffer(id), revision: latest.revision, base: latest.content }
-      const storage = financeDraftStorageKey(id)
-      if (!storage || !writeStored(storage, next)) { setState('storage'); return }
-      setDraft(next); setState('saved'); autoSignature.current = ''; record.refetch()
+    continueCurrent, retryStorage: async () => {
+      if (!active || lock.current) return
+      if (storageFailure === 'continue') return continueCurrent()
+      try { await flush({ requireLocal: true }) } catch { setStorageFailure('buffer'); return }
+      if (!allowed(admission.identity)) return
+      setStorageFailure(null)
+      if (state !== 'conflict' && state !== 'gone' && buildDraftContent(readDraft()))
+        await perform(readDraft().attempt ? 'retry' : 'save')
     },
   }
 }

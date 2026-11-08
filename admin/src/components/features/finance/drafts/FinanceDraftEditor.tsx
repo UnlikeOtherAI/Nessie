@@ -1,6 +1,8 @@
 import { draftFieldLabels, draftTabLabels, draftAmountLabels } from './labels'
 import { DraftEvidence } from './DraftEvidence'
 import { DraftInitialParty } from './DraftInitialParty'
+import { useDraftValidation } from './useDraftValidation'
+import { draftFieldId } from '../../../../facades/finance-drafts/validation'
 import { DraftPreviousWords } from './DraftPreviousWords'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -40,7 +42,8 @@ export const FinanceDraftEditor = ({ id }: { id: string }) => {
   }
   const change = (path: string, value: string) => update(current => ({ ...current,
     edits: { ...current.edits, [path]: value } }))
-  const fields = { buffer, disabled, change }
+  const validation = useDraftValidation(buffer, editor.active && !editor.recoveryOnly, setTab)
+  const fields = { buffer, disabled, change, errors: validation.errors }
   const cover = async () => { await draft.flush({ requireLocal: true }); setLocalError(false) }
   const choose = (slot: typeof picking) => {
     if (disabled) return
@@ -61,10 +64,11 @@ export const FinanceDraftEditor = ({ id }: { id: string }) => {
     : !editor.capabilities.data ? 'pending' : editor.record.isError && !newIntent && !buffer.attempt ? draftFailure(editor.record.error)
       : !editor.active ? 'pending' : null
   const pending = Boolean(buffer.attempt)
+  const knownGone = editor.state === 'gone' || draftFailure(editor.record.error) === 'gone'
   const accepted = editor.record.data ?? editor.latest
   const content = buildDraftContent(buffer)
   const changed = content && JSON.stringify(content) !== JSON.stringify(accepted?.content)
-  const status = editor.recoveryOnly ? draftFailure(editor.record.error) : pending ? editor.state || 'unknown' : editor.state && editor.state !== 'saved' ? editor.state
+  const status = knownGone ? 'gone' : editor.storageFailure ? 'storage' : editor.recoveryOnly ? draftFailure(editor.record.error) : pending ? editor.state || 'unknown' : editor.state && editor.state !== 'saved' ? editor.state
     : !editor.valid && buffer.base ? 'invalid' : changed || !buffer.base ? 'local' : 'saved'
   return <div className="flex h-full min-h-0 min-w-0 flex-col" data-finance-draft-editor>
     <ScreenHeader title={t('drafts.editorTitle')} wrapTitle leading={<Icon name="fileText" size="lg" />}
@@ -74,28 +78,40 @@ export const FinanceDraftEditor = ({ id }: { id: string }) => {
             onSelect: () => { void cover().then(() => setDeleting(true)).catch(() => setLocalError(true)) } }],
         }] : []} />
     <PageBody>
-      {failure ? <FinanceDraftState state={failure} retry={editor.capabilities.refetch} /> : <div
-        className="grid min-w-0 gap-6" data-nessie-private>
+      {knownGone ? <div className="grid gap-4"><FinanceDraftState state="gone" />
+        <button type="button" className="admin-button admin-button-secondary admin-button-wrap min-h-11 justify-self-start"
+          onClick={() => { void open('/finance/live/drafts') }}>{t('drafts.backToDrafts')}</button>
+      </div> : failure ? <FinanceDraftState state={failure} retry={editor.capabilities.refetch} /> : <div
+        className="grid min-w-0 gap-6" data-nessie-private onBlur={validation.review}>
         <p>{t('drafts.intro')}</p>
         <FinanceDraftState state={status} />
+        {status === 'invalid' ? <button type="button"
+          className="admin-button admin-button-secondary admin-button-wrap min-h-11 justify-self-start"
+          onClick={validation.firstError}>{t('drafts.firstError')}</button> : null}
+        {validation.errors[''] ? <p role="alert">{validation.errors['']}</p> : null}
+        {editor.canEdit === false && !editor.recoveryOnly ? <p>{t('drafts.viewOnly')}</p> : null}
         {localError ? <FinanceDraftState state="storage" /> : null}
-        {pending ? <div className="flex flex-wrap gap-2">
-          <button className="admin-button admin-button-secondary min-h-11" disabled={editor.busy} type="button"
+        {localError || editor.storageFailure ? <button type="button" disabled={editor.busy}
+          className="admin-button admin-button-secondary admin-button-wrap min-h-11 justify-self-start" onClick={() => {
+            void (localError ? cover() : editor.retryStorage()).catch(() => setLocalError(true))
+          }}>{t('drafts.retryStorage')}</button> : null}
+        {pending && !editor.storageFailure && !localError ? <div className="flex flex-wrap gap-2">
+          <button className="admin-button admin-button-secondary admin-button-wrap min-h-11" disabled={editor.busy} type="button"
             onClick={() => { void editor.check() }}>{t('drafts.check')}</button>
           {editor.state === 'retry' && editor.canEdit ? <button type="button" disabled={editor.busy}
-            className="admin-button admin-button-secondary min-h-11" onClick={() => { void editor.retry() }}>
+            className="admin-button admin-button-secondary admin-button-wrap min-h-11" onClick={() => { void editor.retry() }}>
             {t('drafts.retryExact')}</button> : null}
         </div> : null}
         {!editor.recoveryOnly && editor.state === 'conflict' && editor.latest ? <Section title={t('drafts.currentSaved')}>
           <p className="break-words">{editor.latest.content.billTo.commercial.legalName?.value ?? t('drafts.unnamed')}</p>
           {editor.latest.preview ? <p>{editor.latest.preview.currency} {editor.latest.preview.grossAmount}</p> : null}
           <p>{t('drafts.mergeHint')}</p>
-          <DraftPreviousWords buffer={buffer} />
-          <button type="button" className="admin-button admin-button-secondary min-h-11 justify-self-start"
+          <button type="button" className="admin-button admin-button-secondary admin-button-wrap min-h-11 justify-self-start"
             onClick={() => { void editor.continueCurrent() }}>{t('drafts.continueCurrent')}</button>
+          <DraftPreviousWords buffer={buffer} />
         </Section> : null}
         {!editor.recoveryOnly && editor.previousWords.length > 0 ? <><button type="button" aria-expanded={showPrevious}
-          className="admin-button admin-button-secondary min-h-11 justify-self-start"
+          className="admin-button admin-button-secondary admin-button-wrap min-h-11 justify-self-start"
           onClick={() => setShowPrevious(value => !value)}>{t('drafts.previousWords')}</button>
           {showPrevious ? editor.previousWords.map((previous, index) =>
             <DraftPreviousWords buffer={previous} key={index} />) : null}</> : null}
@@ -107,15 +123,15 @@ export const FinanceDraftEditor = ({ id }: { id: string }) => {
         {!editor.recoveryOnly && editor.state !== 'gone' ? <>
           <TabBar ariaLabel={t('drafts.editorTitle')} items={tabs.map(value => ({ value, label: t(draftTabLabels[value]) }))}
             value={tab} onChange={setTab} touchTarget />
-          {tab === 'parties' ? <div className="grid gap-8">
+          {tab === 'parties' ? <div className="grid min-w-0 gap-8">
             {(['billTo', 'payer', 'deliveryContact'] as const).map(slot => <DraftParty {...fields} key={slot} slot={slot}
               copy={copy} choose={() => choose(slot)} remove={slot === 'billTo' ? undefined
                 : () => update(current => replaceParty(current, slot, null))} />)}
             {buffer.base ? <Section title={t('drafts.serviceLocation')} description={t('drafts.serviceHint')}>
               <DraftAddress {...fields} owner="serviceLocation" /></Section> : null}
           </div> : tab === 'document' && buffer.base ? <div className="grid gap-8">
-            <Section title={t('drafts.document')}><div className="grid gap-4 sm:grid-cols-2">
-              <FormField label={t('drafts.fields.currency')}><Select disabled={disabled}
+            <Section title={t('drafts.document')}><div className="grid min-w-0 gap-4 sm:grid-cols-2">
+              <FormField label={t('drafts.fields.currency')} id={draftFieldId('currency')} error={validation.errors.currency}><Select disabled={disabled}
                 value={fieldText(buffer, 'currency')} onChange={event => change('currency', event.target.value)}>
                 <option value="">{t('drafts.currencyMissing')}</option>
                 {['GBP', 'EUR', 'USD', 'CZK', 'JPY', 'KWD'].map(code => <option key={code} value={code}>{code}</option>)}
@@ -125,7 +141,7 @@ export const FinanceDraftEditor = ({ id }: { id: string }) => {
             </div></Section>
             <DraftCommercial {...fields} owner="issuerIntent" title={t('drafts.issuer')} />
           </div> : tab === 'lines' && buffer.base ? <>
-            <DraftLines buffer={buffer} disabled={disabled}
+            <DraftLines buffer={buffer} disabled={disabled} errors={validation.errors}
               change={lines => update(current => ({ ...current, lines }))} />
             {accepted?.preview ? <Section title={t('drafts.acceptedPreview')} description={t('drafts.previewHint')}>
               <dl className="grid gap-2">{(['netAmount', 'taxAmount', 'grossAmount'] as const).map(key => <div key={key}

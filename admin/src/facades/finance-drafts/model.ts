@@ -80,12 +80,12 @@ const setPath = (root: Record<string, unknown>, path: string, value: unknown) =>
   else parent[last] = value
 }
 /** Build the whole intent or refuse it. Never omit an incomplete line to make a save pass. */
-export const buildDraftContent = (buffer: DraftBuffer): FinanceDraftContent | null => {
-  if (!buffer.base) return null
+export const inspectDraftContent = (buffer: DraftBuffer) => {
+  if (!buffer.base) return { content: null, issues: [] }
   const content = structuredClone(buffer.base)
   const root = content as unknown as Record<string, unknown>
   for (const [path, value] of Object.entries(buffer.edits)) {
-    if (!editablePaths.has(path)) return null
+    if (!editablePaths.has(path)) return { content: null, issues: [{ path: [], code: 'custom' as const }] }
     if (path.includes('.address.') || path.startsWith('serviceLocation.')) continue
     const old = pathValue(content, path)
     const retained = old && typeof old === 'object' && 'value' in old && old.value === value
@@ -125,8 +125,10 @@ export const buildDraftContent = (buffer: DraftBuffer): FinanceDraftContent | nu
       tax: keep('tax', tax) } as FinanceDraftContent['lines'][number]
   })
   const parsed = FinanceDraftContentSchema.safeParse(content)
-  return parsed.success ? parsed.data : null
+  return parsed.success ? { content: parsed.data, issues: [] } : { content: null, issues: parsed.error.issues }
 }
+export const buildDraftContent = (buffer: DraftBuffer): FinanceDraftContent | null =>
+  inspectDraftContent(buffer).content
 export const replaceParty = (buffer: DraftBuffer, slot: 'billTo' | 'payer' | 'deliveryContact',
   party: FinanceDraftContent['billTo'] | null): DraftBuffer => {
   if (!buffer.base) return slot === 'billTo' && party ? { ...buffer, base: emptyContent(party) } : buffer
