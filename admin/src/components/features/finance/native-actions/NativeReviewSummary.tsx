@@ -38,9 +38,8 @@ export const NativeReviewSummary = ({ context, review, buffer }: {
       {calculation.lines.map(line => <div key={line.lineId} className="grid min-w-0 gap-1">
         <p className="break-words font-medium">{content.lines.find(row => row.lineId === line.lineId)?.description.value
           ?? t('notRecorded')}</p>
-        <p>{t('reviewQuantity', { quantity: review.kind === 'credit'
-          ? review.command.lines.find(row => row.lineId === line.lineId)?.quantity ?? t('notRecorded')
-          : content.lines.find(row => row.lineId === line.lineId)?.quantity.value ?? t('notRecorded') })}</p>
+        <p>{t('reviewQuantity', { quantity: content.lines.find(row => row.lineId === line.lineId)?.quantity.value
+          ?? t('notRecorded') })}</p>
         <p>{t('lineNetGross', { currency: calculation.currency, net: line.netAmount, gross: line.grossAmount })}</p>
       </div>)}
       <dl className="grid gap-2">{(['netAmount', 'taxAmount', 'grossAmount'] as const).map(key =>

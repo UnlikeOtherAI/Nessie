@@ -12,7 +12,7 @@ export const nativeDocumentFailure = (error: unknown): NativeDocumentFailure => 
   if (error.status === 404) return 'notFound'
   if (error.code === 'FINANCE_NATIVE_READ_LIMIT_EXCEEDED') return 'limit'
   if (error.code === 'FINANCE_NATIVE_READ_INVALID_HISTORY') return 'history'
-  if (['FINANCE_NATIVE_READ_INVALID_REQUEST', 'FINANCE_NATIVE_READ_INVALID_CURSOR',
+  if (error.code && ['FINANCE_NATIVE_READ_INVALID_REQUEST', 'FINANCE_NATIVE_READ_INVALID_CURSOR',
     'FINANCE_NATIVE_READ_INVALID_BOUNDARY'].includes(error.code)) return 'invalidRoute'
   return 'unavailable'
 }

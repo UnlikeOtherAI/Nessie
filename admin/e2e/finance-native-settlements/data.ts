@@ -1,6 +1,6 @@
 import { FinanceNativeDocumentSchema, FinanceNativeSettlementSchema, type FinanceNativeReceipt,
   type FinanceNativeAllocation, type FinanceNativeAllocationReversal, type FinanceNativeRefund,
-  type FinanceNativeEvent, type FinanceNativeAllocationSource, type FinanceNativeSettlement } from '@nessie/schemas'
+  type FinanceNativeEvent, type FinanceNativeAllocationSource, type FinanceNativeSettlement, type FinanceClientRef } from '@nessie/schemas'
 import { FinanceNativeTransportDocumentsSchema } from '@nessie/schemas/finance-native-transport'
 import type { FinanceNativeSettlementAdapter, SettlementPoint } from '../../src/facades/finance-native-settlements/contracts'
 import { SettlementRefusal, attemptResultId, settlementInputCommitment, type SettlementAttempt } from '../../src/facades/finance-native-settlements/attempts'
@@ -92,10 +92,9 @@ export const makeSettlementFixture = (mode = 'ready') => {
       && state.refunds.some(row => row.value.evidence.sourceKey === attempt.command.evidence.sourceKey))
       throw new SettlementRefusal('source')
     const id = attemptResultId(attempt), sequence = String(++state.sequence)
-    const e = event(attempt.action, id, sequence)
     const date = 'receivedDate' in attempt.command ? attempt.command.receivedDate
       : 'refundedDate' in attempt.command ? attempt.command.refundedDate : attempt.command.effectiveDate
-    e.effectiveAt = date + 'T00:00:00.000Z'
+    const e = { ...event(attempt.action, id, sequence), effectiveAt: date + 'T00:00:00.000Z' }
     const receipt: FinanceNativeReceipt = { id: e.operationId, ledgerId, key: attempt.command.key, contractVersion: 1,
       action: attempt.action, inputHash: await settlementInputCommitment(attempt), resultId: id,
       actor: { humanSubject: 'synthetic-reader', agentId: null }, outcome: 'committed',
@@ -178,7 +177,7 @@ export const makeSettlementFixture = (mode = 'ready') => {
       labels: 'historical_document_evidence', coverage: coverage(p), nextCursor: null }) },
     reviewFinanceNativeSettlement: async command => {
       admit()
-      const party = (reference: typeof debtor) => ({ reference, role: 'business' as const,
+      const party = (reference: FinanceClientRef) => ({ reference, role: 'business' as const,
         authorityVersion: 'synthetic-authority-1', catalogSchemaVersion: 'synthetic-catalog-1',
         schemaVersion: 'synthetic-schema-1', recordVersion: 'synthetic-record-1' })
       return { debtor: party(command.debtor), payer: command.payer.reference ? party(command.payer.reference) : null,
