@@ -269,6 +269,25 @@
     "earlier_one": "{{count}} solicitud anterior",
     "earlier_other": "{{count}} solicitudes anteriores"
   },
+  "detail": {
+    "checkDelivery": "Comprobar entrega",
+    "draftNotSaved": "No se envió el mensaje porque no se pudo guardar su copia de recuperación. Permite el almacenamiento del sitio e introduce los secretos en sus campos específicos.",
+    "activity": "Actividad",
+    "inherited": "De trabajo anterior",
+    "loading": "Cargando…",
+    "loadItem": "Cargar elemento completo",
+    "earlier": "Cargar actividad anterior",
+    "historyFailed": "No se pudo cargar este historial. Inténtalo de nuevo.",
+    "historyUnavailable": "El historial anterior no está disponible mediante esta conexión.",
+    "bodyUnavailable": "El elemento completo no está disponible mediante esta conexión.",
+    "requestUnavailable": "La respuesta a esta solicitud de T3 aún no está conectada.",
+    "viewerUnavailable": "Este elemento necesita un visor compatible.",
+    "step": {
+      "pending": "Pendiente",
+      "running": "En curso",
+      "completed": "Completado"
+    }
+  },
   "notice": {
     "approval": "{{program}} necesita tu aprobación",
     "question": "{{program}} tiene una pregunta para ti",

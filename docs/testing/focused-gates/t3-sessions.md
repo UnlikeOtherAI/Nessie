@@ -1,5 +1,11 @@
 # T3 session verification gates
 
+Shared session detail: [native recovery checks, original presentation seams and unbound dependencies](../session-detail.md).
+Its [source connection contract](../session-detail-connection.md) adds source/mount/scope binding fixtures to the same gate.
+The focused `@nessie/admin#test:session-detail` gate uses Turbo dependency builds;
+the headless `@nessie/admin test:e2e:session-detail` journey is local-only. Both
+are authored but unrun in the detail worker's SOURCE/TINY checkpoint.
+
 Retained capture has a build-free `test:t3-session-import-source` gate on
 `@nessie/executor` with explicit `T3_SESSION_IMPORT_REFERENCE`, concurrency one
 and a 512 MiB process. `test:t3-session-import` depends on the actual executor
