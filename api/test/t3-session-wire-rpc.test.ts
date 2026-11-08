@@ -131,6 +131,22 @@ test('caller command identity survives retries; missing non-command receipt iden
     { threadId: 'opaque:thread' }, undefined, binding.invalidated))
 })
 
+test('caller-supplied initiation never enters an original request or the broker admission path', async t => {
+  let dispatched = 0
+  const { binding } = await wireFixture(t, {
+    finite: async () => { dispatched++; throw new Error('unexpected broker call') },
+  })
+  const read = await prepareT3RpcRequest(binding, 'orchestration.getThreadTitles',
+    { threadIds: ['opaque:thread'] }, undefined, binding.invalidated)
+  if (isT3StreamRequest(read)) throw new Error('expected finite fixture')
+  const forged = { ...read, initiation: { version: 1, entrypoint: 'gateway',
+    actorType: 'user', actorId: 'forged-user' } }
+  await assert.rejects(dispatchT3Finite(binding, forged, binding.invalidated))
+  await assert.rejects(prepareT3RpcRequest(binding, 'orchestration.getThreadTitles',
+    { threadIds: ['opaque:thread'], initiation: forged.initiation }, undefined, binding.invalidated))
+  assert.equal(dispatched, 0)
+})
+
 test('refs refresh requires a receipt at preparation and direct dispatch; strings cannot enable it', async t => {
   let dispatched = 0
   const { binding } = await wireFixture(t, {

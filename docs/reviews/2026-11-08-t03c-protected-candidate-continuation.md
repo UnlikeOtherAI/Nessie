@@ -1,5 +1,42 @@
 # T03C continuation: protected candidate remains unqualified
 
+Latest public source-only byte commit:
+`adc1a19ca0d3cacae51b9c4d36b3e7f29ef6b3c3`, pushed on
+`t3/t03c-custody-continuation`. Exact source files are
+`src/coding-session/agent-byte-frames.ts`, `agent-byte-transport.ts`,
+`agent-process.ts` and `agent-process-input.ts`; fixtures are
+`test/agent-byte-transport.test.ts`. Documentation adds
+`docs/protected-provider-bytes.md` and updates `docs/original-session-authority.md`.
+The only new shared registration hunk adds the fixture to public
+`package.json`'s existing `test:executor-private-assignments` task.
+
+Node builtin syntax probes (`--max-old-space-size=128
+--experimental-transform-types --check`) passed for those five TypeScript
+files; builtin package JSON parsing and both repositories' `git diff --check`
+also passed. No dependency install, typecheck/compiler, test suite, Cargo,
+database, server/browser/native launch, signing or service change ran. Static
+syntax success does not establish type compatibility or runtime correctness.
+
+After the coordinator grants a serial window and this checkout's own dependency
+preparation, the next concrete qualification command remains:
+
+```powershell
+$env:NODE_OPTIONS = '--max-old-space-size=512'
+$env:TURBO_CONCURRENCY = '1'
+pnpm exec turbo run test:executor-private-assignments --config=scripts/turbo.public.json --concurrency=1
+```
+
+Run from the assigned checkout's `executor/` only, with at least 12 GiB free at
+actual Maxis start and one heavy job. Build prerequisites remain; the compiler
+child must stay at or below 5120 MiB. This is a request for a bounded future
+tranche, not a granted lane or reservation. Signed native qualification also
+needs the missing authority/serializer producers and compatible candidate.
+
+The later byte continuation and exact missing native-association authority are
+recorded in [the prerequisite audit](2026-11-08-t03c-native-association-prerequisite.md)
+and [the byte contract](../../executor/docs/protected-provider-bytes.md). Generic
+SDK stdin remains closed. These source changes do not qualify protected launch.
+
 The preserved T03C implementation is recovered into an exclusive new checkout.
 Two further launch/lifetime corrections are authored. No compiler, test suite,
 provider, database, signing command or installation ran in this continuation.

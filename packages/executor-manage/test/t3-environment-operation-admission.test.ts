@@ -15,13 +15,12 @@ test('original vcs.listRefs refresh is classified as a command despite the histo
     sourceRevision: '25bf84ab07f53f141c20239c63e383823a9d5ea0', executorId: randomUUID(),
     environmentId: 'exact:environment', connectionEpoch: '9007199254740993', runtimeGeneration: 'synthetic',
     correlationId: randomUUID(), relayOrdinal: 0, kind: 'request', method: 'vcs.listRefs' }
-  assert.equal(t3OperationPurpose(decodeExecutorT3Request({ ...base, input: { cwd: '/synthetic', refresh: true } })), 'command')
+  assert.equal(t3OperationPurpose(decodeExecutorT3Request({ ...base, commandId: randomUUID(), input: { cwd: '/synthetic', refresh: true } })), 'command')
   assert.equal(t3OperationPurpose(decodeExecutorT3Request({ ...base, input: { cwd: '/synthetic', refresh: false } })), 'read')
 })
 
 test('serialized or caller-created objects cannot supply the in-process credential or operation brand', async () => {
-  assert.throws(() => captureT3CredentialReference({ familyId: randomUUID(), credentialId: randomUUID() }
-    as T3AuthenticatedCredential), { code: 'T3_ENVIRONMENT_CREDENTIAL_INVALID' })
+  assert.throws(() => captureT3CredentialReference({ familyId: randomUUID(), credentialId: randomUUID() } as T3AuthenticatedCredential), { code: 'T3_ENVIRONMENT_CREDENTIAL_INVALID' })
   const forged = { actor: {}, reference: {}, deadline: new Date(Date.now() + 60_000).toISOString(),
     requestDigest: 'a'.repeat(64), request: {}, targets: [], purpose: 'command' } as unknown as T3OperationAdmission
   const unusedDb = {} as T3CredentialDb
@@ -32,8 +31,6 @@ test('serialized or caller-created objects cannot supply the in-process credenti
 })
 
 test('caller-supplied provenance cannot establish trusted initiation', () => {
-  assert.throws(() => captureT3InitiationReference({ provenance: { createdBy: 'user', creationSource: 'web' } }
-    as T3OperationInitiation), { code: 'T3_ENVIRONMENT_AUTHORITY_CHANGED' })
-  assert.throws(() => createT3GatewayInitiation({ actor: { actor: { actorType: 'user', actorId: 'claimed' } } }
-    as T3AuthenticatedCredential), { code: 'T3_ENVIRONMENT_CREDENTIAL_INVALID' })
+  assert.throws(() => captureT3InitiationReference({ provenance: { createdBy: 'user', creationSource: 'web' } } as T3OperationInitiation), { code: 'T3_ENVIRONMENT_AUTHORITY_CHANGED' })
+  assert.throws(() => createT3GatewayInitiation({ actor: { actor: { actorType: 'user', actorId: 'claimed' } } } as T3AuthenticatedCredential), { code: 'T3_ENVIRONMENT_CREDENTIAL_INVALID' })
 })

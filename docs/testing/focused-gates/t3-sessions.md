@@ -1,5 +1,9 @@
 # T3 session verification gates
 
+Cancellation across authenticated mutation renewal is additionally covered by
+`pnpm exec turbo run test --filter=@nessie/client-core --concurrency=1` with the
+same isolated `DATABASE_URL`; the new cases remain unrun.
+
 The private Turbo registry includes the public catalog, control, workspace,
 physical-source, client and interactive focused gates, plus the shared coding
 session MCP gate. Browser/UI suites remain local-only and are not added to CI.
@@ -7,8 +11,8 @@ Long-capture qualification must cover the hard 60-second authority scope, new
 canonical scopes for recovery, five-minute native consent expiry and revoke
 races. Physical idle renewal extends neither authority deadline.
 
-Shared session detail: [native recovery checks, original presentation seams and unbound dependencies](../session-detail.md).
-Its [source connection contract](../session-detail-connection.md) adds source/mount/scope binding fixtures to the same gate.
+Shared session detail: [native recovery, original host composition and remaining qualification](../session-detail.md).
+Its [source connection contract](../session-detail-connection.md) adds source/mount/scope binding and canonical browser HTTP producer fixtures to the same gate.
 The focused `@nessie/admin#test:session-detail` gate uses Turbo dependency builds;
 the headless `@nessie/admin test:e2e:session-detail` journey is local-only. Both
 are authored but unrun in the detail worker's SOURCE/TINY checkpoint.
@@ -21,6 +25,9 @@ remain declared and require the allocated serial resource window. This source
 tranche has not run the gate. See [environment admission](../../plans/2026-11-07-t3-coding-sessions/environment-admission.md)
 for exact routes, fixtures, credential crypto/storage fixtures, unbound source-grant/broker prerequisites and the
 pending UI/WebMCP/internal/external MCP journey.
+The same gate now includes `t3-environment-read-projection.test.ts`: original
+history/stream codec fixtures, cross-thread and remote-environment refusal, and
+unchanged source cursor/count semantics. These tests are authored, not executed.
 
 The broker gate `@nessie/executor-manage#test:t3-session-broker` also includes
 `t3-tool-gateway.test.ts`: original multi-target extraction before routing,

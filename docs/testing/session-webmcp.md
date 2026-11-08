@@ -71,10 +71,12 @@ already accepted provider work.
 
 ### Canonical checkpoints supplied by the coordinator
 
-These checkpoints have been inspected read-only. They are not ancestors of this
-WebMCP branch, and the executor pin remains unchanged. Full binding waits for the
-parent-integrated base; do not cherry-pick competing owner branches or reproduce
-their schemas locally.
+These contracts are now present in admitted private base
+`e348c5e800b910a3567d651fea6ddd4e6430a811` and public checkout
+`c02b036a9f49058d4bcb4def352288515072d604`. The indexed executor pin remains
+unchanged. Presence of a contract does not establish a live handler; dependent
+owner changes still require parent integration, with no competing cherry-picks
+or locally reproduced schemas.
 
 | Checkpoint | Canonical exports and entry point | Binding consequence |
 | --- | --- | --- |
@@ -87,7 +89,28 @@ The MCP owner owns migration `08000` and the existing consent flow for
 those scopes, migrate consent, or grant either scope through page registration.
 The detail owner has the `ExecutorSessionWatch` and `scopeKey` integration hunks.
 
-After the parent supplies the integrated base, reconcile each operation against
+Pushed private checkpoint `173442da5db7b1bf900176c2d1643d994abd4c21` adds the
+root `@nessie/executor-manage` constructor
+`createT3CodingSessionToolGateway({prisma,humanAuthority,publicOrigin,encryptionKeyRing})`.
+It was inspected read-only, not merged into this WebMCP branch. The process-wide
+`boundTools` set is a copied implementation registry, not an actor entitlement
+snapshot. Each execution re-admits the current actor, all original targets and
+the signed runtime before entering the canonical broker/projector. Only
+supported finite methods whose descriptor receipt is `none` are included;
+conditional `vcs.listRefs`, mutations and streams are not thereby advertised.
+Its ceilings are 30 seconds and 128 KiB; the page adapter's smaller result
+ceiling still applies. Public target extraction prerequisite is
+`ebef0de5e0d69047e537483048758a12d7e3830d`.
+
+Final registration waits for the parent's actor-admission and operation-catalog
+lease integration, including persisted tool-grant reconsumption. WebMCP also
+needs the canonical server-backed page facade to reach this constructor through
+the existing authenticated UI boundary. Browser code cannot import the server
+constructor or receive its encryption key ring, actor objects or runtime routing
+authority. No alternate RPC endpoint or generic HTTP tool is introduced here.
+The constructor checkpoint is source evidence, not a positive binding or journey.
+
+With the admitted base, reconcile each operation against
 its actual canonical handler and current page control. Add catalog discovery,
 filter and continuation tools using the canonical catalog contracts; retain
 source section order and original paging state. For T3 operations, reuse each
@@ -98,54 +121,21 @@ there is no collective "all session tools enabled" state.
 
 ### Issuer enrollment and prospective import tools
 
-The coordinator assigned the WebMCP part of issuer enrollment/import to this
-tranche. The retained-owner worker owns the canonical API and schemas; the
-source-list worker owns the existing human review surface. Their dependent
-exports must be committed and parent-integrated before this browser binds them.
-No enrollment payload, consent token, grant schema or second review UI is
-defined in this tranche.
+The eight permitted issuer/import page tools now have a source adapter over the
+catalog owner's typed transport and the MCP owner's shared public tool table.
+The shared catalog hook is scoped to one computer, selected team, and T3/All;
+there is no sidebar registration or separate review UI. Parent composition of
+those two owner exports and all functional qualification remain pending. Exact
+operation coverage, result projection, request-ID retries, human-only exclusions
+and the authored browser journey are recorded in
+[retained import WebMCP](retained-import-webmcp.md).
 
-| Operation family | Tool boundary | Required canonical dependency |
-| --- | --- | --- |
-| Issuer discovery | Finite, metadata-only read under actual caller grants | Retained-owner discovery schema, safe field projection and current selected-team authorization |
-| Enrollment request | Request a review; never approve it | Canonical request input/result, durable operation identity and retry/status contract |
-| Enrollment status | Read the existing request/issuer state; never infer enrollment from a local key | Canonical status schema and current caller grant |
-| Issuer revoke | Revoke only within the caller's actual grant; reconcile uncertain delivery | Canonical revoke operation, generation fence and receipt/status contract |
-| Import challenge | Request the canonical challenge for the exact admitted source | Canonical challenge input/result and replay/expiry semantics; no fabricated source-owner confirmation |
-| Import grant status/revoke | Read or revoke the exact prospective grant within current authority | Canonical grant-status/revoke schemas, generation and idempotency rules |
-| Affirmative enrollment approval | **Human-only; no semantic tool or generic page automation** | Existing human review surface with fresh UOA approval bound to `actionDigest` |
-| Local source-owner confirmation | **Human-only; no semantic tool or generic page automation** | Actual native source-owner confirmation; independent native key-possession proof |
-
-Omitting an affirmative semantic tool is insufficient if `page_click` can still
-press its button. The UI owner must use the existing `data-nessie-private` fence
-on those human-only controls/containers so page inspection, fill, click and
-registered capabilities cannot operate them. Safe discovery/status controls can
-remain separately reachable. A DOM privacy marker is a browser fence, not proof
-of human approval: the canonical API must still require the fresh UOA
-`actionDigest`-bound action and independent native possession evidence.
-
-The exact enrollment/import export names, routes, safe result fields, grant
-checks and mutation retry contracts have been requested directly from the API
-owner. They are not yet committed dependencies in this branch; these rows do
-not advertise available tools. The UI owner has the narrow registration-hook
-request and owns the human-only control marking. MCP grant and consent ownership
-remains with the MCP worker.
-
-The API owner's pending challenge input accepts only `requestId`,
-`issuerEnrollmentId`, `selection`, `acceptedBaseline` and `grantExpiresAtMs`.
-The server derives source identity and capture metadata from the approved
-enrollment; a tool must not invent either. The returned full challenge retains
-its canonical `challengeId`, which is also the `grantId`. Grant reload uses the
-owner's review schema and executor-scoped list endpoint. These are dependency
-requirements, not a locally defined schema or evidence that the endpoints are
-integrated here.
-
-The existing native-session semantic adapter now calls
+The existing native-session semantic adapter also calls
 `sessionPageControlBlocked`, reusing the browser SDK's exported
-`isSiteAgentVisible` predicate. A private, hidden, inert, removed or disabled
-request/composer control cannot be operated through an outer page registration.
-The local rendered scope fixture covers those fences. This is a browser control
-check, not an issuer approval implementation or proof of canonical authorization.
+`isSiteAgentVisible` predicate. Private, hidden, inert, removed or disabled
+request/composer controls cannot be operated through an outer registration.
+The local rendered fixture covers those fences. The canonical API still
+requires actual current authority; DOM markers never prove human approval.
 
 ### Input-dependent VCS policy
 
@@ -170,9 +160,10 @@ the owner requirement. The named tool JSON schema carries the conditional
 required receipt ID after original-codec decoding. The common gateway remains
 responsible for actual scope admission.
 
-These Git objects were read without changing the submodule pin or binding them
-into this branch. Consume the shared exports after parent integration; do not
-duplicate the boolean rule in the browser or derive actual authority from the
+The policy is included in the admitted public checkout, with no indexed pin
+change. The common tool adapter consumes it; an actual production gateway is
+still required before browser RPC binding. Do not duplicate the boolean rule
+in the browser or derive actual authority from the
 combined descriptor hint. A `commandId` alone grants no authority. The existing
 page capability validator uses `@cfworker/json-schema` and retains complete
 schemas, including the conditional `allOf`/`if`/`then`; no simplified browser
@@ -186,7 +177,7 @@ source facade. No identity or transcript is merged by title, folder or provider.
 
 | Remaining capability | Required producer / contract |
 | --- | --- |
-| T3/Codex/Claude discovery, explicit source filter and order | Integrate the canonical catalog checkpoint above, then its actual source identity producers and admitted T3 catalog. Preserve source-bound cursors, groups/order, archived/nested membership and honest completeness. The catalog checkpoint is not yet integrated into this branch. |
+| T3/Codex/Claude discovery, explicit source filter and order | The canonical catalog is present in the admitted base. Its dedicated page-tool adapter and actual three-source qualification remain open. Preserve source-bound cursors, groups/order, archived/nested membership and honest completeness; issuer discovery is not session catalog discovery. |
 | Complete retained/history pages and reconnect | T08/T09 admitted history transport using the original `@nessie/t3-session-source/contracts` request/results and reducers, not the current 200-message snapshot. |
 | Create, queue edit/reorder, lifecycle, lineage | Integrate the named operation/schema exports and the canonical gateway adapter above, then the actual T09/T12 admitted handlers and receipts. No generic callback binding is supplied here. |
 | Secret use/delivery | T13 canonical authorized session-save/use reference lane, original field ordinals and receipts. The existing legacy raw-secret action body is deliberately absent from tool schemas. No opaque-reference success is fabricated. |
