@@ -166,14 +166,15 @@ int RunHost(HINSTANCE resources, HINSTANCE process, PWSTR, int show, void* sandb
       catch (...) { host.Result(id, 503); host.Retire(); }
     }
     if (browser) {
+      if (!host.retired && browser->IsClosing()) host.Retire();
       if (host.retired && !closing) { closing = true; browser->RequestClose(); }
       browser->Tick();
       if (browser->IsClosed()) { host.Retire(); browser.reset(); break; }
     } else if (host.retired) break;
     std::this_thread::sleep_for(std::chrono::milliseconds(10));
   }
-  host.Stop();
   pipe->Send({{"event", "closed"}});
+  host.Stop();
   return 0;
 }
 }

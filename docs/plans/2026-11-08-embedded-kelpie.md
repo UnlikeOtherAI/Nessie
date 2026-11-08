@@ -158,3 +158,9 @@ UOA owner before choosing a profile, rejects stale work after retirement, and
 uses the SDK’s existing fixed-origin account transport. Cargo prepares the pinned
 CEF/browser runtime; trusted releases sign its PE files before bundling. Native
 compile, signed helper launch and installed flows are still being checked.
+
+Windows observes the SDK’s closing gate and retires the UOA provider before
+waiting for browser shutdown. A closed browser reports that state to the parent
+before joining remaining account work, so reopening does not target a retired
+helper. The parent also retires the exact document nonce and marks the child
+closed before dispatching its asynchronous pipe/shutdown work.
