@@ -38,6 +38,10 @@ test('compact invoice decisions retain their specific explanation and original f
   const view = financePresentation(project('invoice_credit')).content
   const compact = financeTaskContent(view.slice(2), initial().state, 'button_7027')
   assert.ok(compact.actions.some(node => node.id === 'button_1027'))
+  const session = initial()
+  session.records.business.invoices.inv014.notes = 'Keep GB SAMPLE 001 exactly.'
+  assert.equal(node('business-invoice-notes', project('invoice_credit', session)).props?.text,
+    'Keep GB SAMPLE 001 exactly.')
 })
 
 test('credit rejection is attached to the amount or reason without consuming the decision', () => {
