@@ -13,7 +13,7 @@ import { dispatchT3Finite, dispatchT3Stream, isT3StreamRequest, prepareT3RpcRequ
   t3GatewayRequestPolicy } from '../src/services/t3-session-gateway/dispatch.js'
 import type { T3StreamRequest } from '../src/services/t3-session-gateway/contracts.js'
 import { T3EnvironmentError } from '@nessie/executor-manage'
-import { base, finiteResult, openWire, route, streamResult, wireFixture } from './support/t3-session-wire.js'
+import { base, finiteResult, openWire, openWireSocket, route, streamResult, wireFixture } from './support/t3-session-wire.js'
 
 const request = (id: string, tag: string, payload: unknown) =>
   JSON.stringify({ _tag: 'Request', id, tag, payload, headers: [] })
@@ -46,7 +46,7 @@ test('actual Effect client decodes a multipart original result through the mount
     assert.equal(message.method, 'orchestration.getThreadTitles')
     return finiteResult({ ...message, kind: 'result', result: { 'opaque:thread': title } })
   } })
-  const socket = await app.injectWS(`${base}/ws?orchestrationProtocol=2&frameParts=1`)
+  const socket = await openWireSocket(app, `${base}/ws?orchestrationProtocol=2&frameParts=1`)
   socket.on('close', () => socket.terminate())
   const parts: string[] = []
   socket.on('message', (data: Buffer) => parts.push(data.toString()))
