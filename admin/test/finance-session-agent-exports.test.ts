@@ -67,6 +67,28 @@ test('C20-002/005: export consumes the selected receipt IDs, corrected values an
   assert.equal(JSON.parse(await file.blob!.text()).rows[0].values.total, '49.00')
   assert.ok(Object.isFrozen(file.snapshot))
 })
+test('C20-009: another file uses the current receipt task without inheriting an earlier report question', () => {
+  let session = command(initial(), 'report_income', 'button_1342', 'agent_report_request').session
+  session = field(session, 'agent_report_request', 'input_3145', 'Keep this exact dated EUR conversion.')
+  session = command(session, 'agent_report_request', 'agent-report-export', 'agent_export').session
+  session = createExport(session).session
+  const reportFile = selectedFinanceExport(session)!
+  assert.equal(reportFile.message, 'Keep this exact dated EUR conversion.')
+  for (const id of ['checkbox_543', 'checkbox_544']) session = field(session, 'receipt_bulk', id, 'false')
+  session = command(session, 'receipt_bulk', 'ask-entry', 'agent_review').session
+  session = command(session, 'agent_review', 'button_1666', 'agent_request').session
+  session = command(session, 'agent_request', 'button_1617', 'agent_export').session
+  assert.equal(selectedFinanceExport(session), reportFile)
+  session = command(session, 'agent_export_done', 'button_1690', 'agent_export').session
+  assert.equal(session.records.agents.exportDraft!.origin, 'agent_request')
+  session = createExport(session).session
+  const receiptFile = selectedFinanceExport(session)!
+  assert.equal(receiptFile.message, ''); assert.equal(receiptFile.snapshot.kind, 'receipts')
+  assert.deepEqual(receiptFile.snapshot.kind === 'receipts' && receiptFile.snapshot.receiptIds, ['eurotrain'])
+  assert.notEqual(receiptFile.id, reportFile.id)
+  assert.equal(session.records.agents.exports[reportFile.id], reportFile)
+})
+
 test('C20-002: no selection, unsupported formats and forged options stay recoverable without a file', () => {
   let session = enterExport()
   for (const id of ['checkbox_543', 'checkbox_544', 'checkbox_545']) session = field(session, 'receipt_bulk', id, 'false')
