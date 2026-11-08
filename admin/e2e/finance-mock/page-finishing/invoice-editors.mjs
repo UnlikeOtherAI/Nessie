@@ -110,28 +110,35 @@ try {
         flows.push({ width, flow: `${name}-send-escape-reopen` })
       }
       await preview('button_3444', `${name}_send_pdf`, `${name}_send`)
-      await press('button_3443', `${name}_sent`)
-      await preview('button_3448', `${name}_sent_pdf`, `${name}_sent`)
-      await press('button_3447', `${name}_payment`)
+      if (base) {
+        await press('button_3443', `${name}_sent`)
+        await preview('button_3448', `${name}_sent_pdf`, `${name}_sent`)
+        await click('Record payment', `${name}_payment`)
+      } else {
+        await press('button_3443', 'agent_send_done')
+        await capture(`${name}_approval_recorded`)
+        await click('Return to invoice', `${name}_issued`)
+        await click('Record payment', `${name}_payment`)
+      }
       await capture(`${name}_payment`)
       if (!base) {
         const checkpoint = await records()
-        await click('Cancel', `${name}_sent`)
+        await click('Cancel', `${name}_issued`)
         assert.deepEqual(await records(), checkpoint)
-        await press('button_3447', `${name}_payment`)
+        await click('Record payment', `${name}_payment`)
       }
       await press('button_3452', `${name}_payment_review`)
       await capture(`${name}_payment_review`)
       if (!base) {
         const checkpoint = await records()
-        await click('Close', `${name}_sent`)
+        await click('Close', `${name}_payment`)
         assert.deepEqual(await records(), checkpoint)
-        await press('button_3447', `${name}_payment`)
         await press('button_3452', `${name}_payment_review`)
         flows.push({ width, flow: `${name}-payment-review-close-reopen` })
       }
       await press('button_3454', `${name}_paid`)
-      assert.equal((await records()).business.invoices.inv015.lines.length, 1)
+      const saved = await records()
+      assert.equal(saved.business.invoices[saved.business.selectedInvoiceId].lines.length, 1)
       flows.push({ width, flow: `${name}-issue-send-payment-lifecycle` })
     }
     if (!base) {
