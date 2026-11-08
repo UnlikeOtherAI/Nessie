@@ -135,7 +135,7 @@ export const useCrmDirectory = (
       role: options?.role,
     },
     path: `/api/comms/crm-records/${kind}`,
-    queryKey: commsCrmKeys.recordDirectory(identity, kind),
+    queryKey: [...commsCrmKeys.recordDirectory(identity, kind), options?.scope ?? ''],
     schema: CrmDirectorySchema,
   })
 }

@@ -533,3 +533,7 @@ no create. Its message tells the person to keep the window open and try again;
 it never claims those unsaved values will survive closing or shows an exception.
 
 Native schema errors use the same canonical DeepCRM payload classifier as record reads: policy denial remains denied, a missing native object remains not found, and unknown upstream failure remains an upstream error. Finance context does not reinterpret all schema errors as an outage.
+
+## Name search and primary-field redaction
+
+The canonical DeepCRM adapter queries the explicit scalar text or personal-name primary attribute with the native contains operator. That attribute participates in native query policy admission and record-set visibility. Unsupported primary types refuse search. Full-text index membership is not used for the CRM directory or its Finance consumers. Browsing keeps the native page/cursor contract. A primary-redacted record projects its permitted native ID as its derived label; protected primary values cannot reappear through display_name. The shared picker also masks cached labels/callbacks and fences catalog authority revisions.

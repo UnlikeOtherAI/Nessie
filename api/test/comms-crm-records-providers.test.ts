@@ -457,3 +457,17 @@ test('native schema refusal preserves canonical denied, missing and upstream err
     await assert.rejects(provider.schema(), { status, code })
   }
 })
+
+
+test('a primary-redacted native record uses only its permitted ID as the derived display label', async () => {
+  const raw = { ...record(), display_name: 'Hidden primary name',
+    data: { ...record().data, name: 'Hidden primary name' }, redacted_attributes: ['name', 'secret'] }
+  const provider = createDeepCrmRecordProvider({ objectType: 'company', protectedFields: [],
+    call: async tool => tool === 'crm_schema_get' ? ok(schema())
+      : tool === 'crm_records_query' ? ok({ records: [raw], next_cursor: null }) : ok({ record: raw }) })
+  const listed = await provider.list({ limit: 25 })
+  const selected = await provider.get(raw.id)
+  assert.equal(listed.records[0]?.displayName, raw.id)
+  assert.equal(selected.displayName, raw.id)
+  assert.equal(JSON.stringify([listed, selected]).includes('Hidden primary name'), false)
+})

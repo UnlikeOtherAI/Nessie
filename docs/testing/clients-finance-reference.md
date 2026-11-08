@@ -277,3 +277,9 @@ Self-review covers query scope, current actor, no-cache behavior, role allowlist
 redaction, cold-link binding checks, immutable history, replica locks and
 sanitized errors. PostgreSQL trigger/race results and all user journeys remain
 unclaimed. All 117 central acceptance boxes remain unchanged.
+
+## Canonical search security refinement
+
+Client query matches the native scalar primary name through an explicit attribute/contains filter; personal names use the supported full-name value shape. The same canonical CRM adapter serves both CRM and Finance. At the inspected DeepCRM revision, record-query.ts includes explicit filter attributes in preauthorization, and compileRecordSet applies attributeReadAccess to row membership. This avoids the broader text index whose content can include a protected primary name. Native attribute denial remains denied; no unfiltered or full-text fallback runs. This is a source-contract proof and controlled adapter regression, not a live-provider permission claim.
+
+Sources: [native query admission](https://github.com/UnlikeOtherAI/deepcrm.live/blob/7ab7ca7809fa13bff921edb739bbe0480c9219be/api/src/services/record-query.ts), [record-set compiler](https://github.com/UnlikeOtherAI/deepcrm.live/blob/7ab7ca7809fa13bff921edb739bbe0480c9219be/packages/schema-engine/src/query/compile.ts), and [row/attribute visibility](https://github.com/UnlikeOtherAI/deepcrm.live/blob/7ab7ca7809fa13bff921edb739bbe0480c9219be/packages/schema-engine/src/records/visibility.ts).

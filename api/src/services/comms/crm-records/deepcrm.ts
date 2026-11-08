@@ -217,7 +217,7 @@ export const createDeepCrmRecordProvider = (input: {
     for (const key of redactedKeys) delete values[key]
     return CrmRecordSchema.parse({
       id: parsed.id,
-      displayName: parsed.display_name,
+      displayName: redactedKeys.includes(current.nameField) ? parsed.id : parsed.display_name,
       version: String(parsed.version),
       values,
       redactedKeys,
@@ -310,14 +310,21 @@ export const createDeepCrmRecordProvider = (input: {
   return {
     schema,
     async list({ query, cursor, limit }) {
-      await schema()
+      const current = await schema()
+      const primary = current.attributes.find((attribute) => attribute.slug === current.nameField)
+      if (query && (!primary || primary.is_multi || !['text', 'personal_name'].includes(primary.type)))
+        throw new CrmRecordError(409, 'CRM_SEARCH_UNSUPPORTED')
+      // Explicit attributes participate in native policy admission and row membership.
+      // The global text index can contain names that this viewer cannot read.
+      const filter = query ? { attribute: current.nameField, op: 'contains',
+        value: primary?.type === 'personal_name' ? { full: query } : query } : undefined
       const page = Page.parse(
         payload(
           await input.call('crm_records_query', {
             object_type: input.objectType,
             limit,
             ...(cursor ? { cursor } : {}),
-            ...(query ? { filter: { text: query } } : {}),
+            ...(filter ? { filter } : {}),
           }),
         ),
       )
