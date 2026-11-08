@@ -46,7 +46,7 @@ test('C05-003: selected files own retained bytes, metadata and result; repeated 
   assert.doesNotMatch(JSON.stringify(projectFinanceRecords(screens.upload_progress!, 'upload_progress', session)), /Locked_invoice/)
   session = run(session, 'upload', 'receipt-files-save').session
   assert.equal(session.records.receipts.intake.batches.length, 1)
-  assert.equal(Object.keys(session.records.movements).length, 0)
+  assert.deepEqual(session.records.movements, initial().records.movements)
   const original = receiptOriginal({ ...session, records: { ...session.records,
     receipts: { ...session.records.receipts, selectedId: receipt.id } } }, 'receipt_source', screens)
   assert.equal(await original.blob!.text(), await file.text())
