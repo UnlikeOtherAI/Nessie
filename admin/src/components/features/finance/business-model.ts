@@ -45,8 +45,8 @@ const line = (id: string, description: string, price: string, tax = 'Zero rated'
   ({ id, description, quantity: '1', price, tax })
 export const defaultInvoiceSettings = (): Record<string, string> => ({
   input_2473: 'Northstar Studio Ltd', input_2474: '10 Example Street, London',
-  input_2475: 'GB SAMPLE 001', input_2476: 'Pay to Northstar Studio using the invoice reference.',
-  input_2477: 'SAMPLE ACCOUNT — not payable', input_2478: 'INV-', input_2479: '016',
+  input_2475: 'GB 123 4567 89', input_2476: 'Pay to Northstar Studio using the invoice reference.',
+  input_2477: 'Main account', input_2478: 'INV-', input_2479: '016',
 })
 const invoice = (id: InvoiceId, reference: string, amount: string, tax = 'Zero rated'): Invoice => ({
   id, customerId: 'oak', reference, issued: '2026-11-04', due: '2026-11-18', currency: 'GBP',

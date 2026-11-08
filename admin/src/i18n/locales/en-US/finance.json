@@ -11,7 +11,9 @@
     "suppliers": "Suppliers",
     "schedules": "Scheduled entries",
     "reports": "Reports",
-    "preferences": "Preferences"
+    "preferences": "Preferences",
+    "currentAccess": "Current access",
+    "sharedReceipts": "Shared receipts"
   },
   "switchTeam": "Switch team",
   "financeMenu": "Finance menu",
@@ -171,5 +173,18 @@
     "receiptEvidence": "Receipt evidence",
     "draftEvidenceHelp": "This evidence belongs to the transaction draft. Save the transaction to commit its association.",
     "evidenceHelp": "Original files for this receipt. Financial values are shown in the transaction."
+  },
+  "languageTitle": "Nessie language",
+  "languageHelp": "Choose the language for Nessie navigation and controls. Imported financial text keeps its original language.",
+  "headerActions": {
+    "newAccount": "New account",
+    "newInvoice": "New invoice",
+    "addReceipt": "Add receipt",
+    "addReceipts": "Add receipts",
+    "newSchedule": "New schedule",
+    "reconcile": "Reconcile statement",
+    "newSupplier": "New supplier",
+    "newTemplate": "New template",
+    "newTransaction": "New transaction"
   }
 }

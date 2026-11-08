@@ -127,6 +127,24 @@ uses Nessie's contextual root; authored menu screens stay in the review catalog.
 
 ## Local verification
 
+Finance chrome uses one scenario-scoped `FinanceMenu` model for the sidebar and
+the three authored menu pages. Repeated read-only destinations collapse to
+Current access and Shared receipts. Entity and action metadata supply the
+shared header's marks and translated labels. The language doorway uses the
+account menu's shared `LanguageSelect` and `LocalizationProvider.setLanguage`;
+its draft applies only on Save, and Cancel/Back leave the shared choice intact.
+Imported financial prose keeps its authored language.
+
+`node --import tsx admin/e2e/finance-mock/implementation/chrome.mjs` captures
+changed chrome at 1280/390 and exercises ordinary/scenario menus, Back, all seven
+language choices, cancellation, team retirement and shared-preference rollback.
+Set `FINANCE_CHROME_BASE=1` for actual-base captures through the pinned Git-object
+loader. `chrome-copy.mjs` records all 1,094 authored layouts, their responsive
+record projections and decoded SVG copy. Both use `FINANCE_EVIDENCE_DIR` outside
+Git. Maxis browser/compiler jobs take `Local\NessieFinanceVerification` before
+running. See the [chrome report](finance-mock/completeness-20261107/implementation/finance-chrome.md)
+for revisions, findings, screenshot pairs and limits.
+
 `node admin/e2e/finance-mock/recurrence-form.mjs` exercises all three recurrence
 ending choices and retained values, plus Help opening and phone dismissal for
 all three template editors, at 1280 and 390 pixels. Set the same evidence and

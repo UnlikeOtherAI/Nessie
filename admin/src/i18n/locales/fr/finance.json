@@ -11,7 +11,9 @@
     "suppliers": "Fournisseurs",
     "schedules": "Écritures planifiées",
     "reports": "Rapports",
-    "preferences": "Préférences"
+    "preferences": "Préférences",
+    "currentAccess": "Accès actuel",
+    "sharedReceipts": "Reçus partagés"
   },
   "switchTeam": "Changer d’équipe",
   "financeMenu": "Menu Finances",
@@ -171,5 +173,18 @@
     "receiptEvidence": "Justificatifs de la transaction",
     "draftEvidenceHelp": "Ces justificatifs appartiennent au brouillon de transaction. Enregistrez la transaction pour confirmer leur association.",
     "evidenceHelp": "Fichiers originaux de ce justificatif. Les montants figurent dans la transaction."
+  },
+  "languageTitle": "Langue de Nessie",
+  "languageHelp": "Choisissez la langue de la navigation et des commandes de Nessie. Les textes financiers importés conservent leur langue d’origine.",
+  "headerActions": {
+    "newAccount": "Nouveau compte",
+    "newInvoice": "Nouvelle facture",
+    "addReceipt": "Ajouter un reçu",
+    "addReceipts": "Ajouter des reçus",
+    "newSchedule": "Nouvelle planification",
+    "reconcile": "Rapprocher le relevé",
+    "newSupplier": "Nouveau fournisseur",
+    "newTemplate": "Nouveau modèle",
+    "newTransaction": "Nouvelle transaction"
   }
 }

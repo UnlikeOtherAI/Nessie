@@ -39,6 +39,10 @@ import { ledgerMovementForScreen } from './ledger-identity'
 import { beginFileSelection, finishFileSelection, fileScreens, inspectReceiptFile } from './receipt-files'
 import { editIntakeField, intakeFieldValues } from './intake-rules'
 import { isReceiptSourceScreen, receiptOriginal } from './receipt-source'
+import { FinanceMenu } from './FinanceMenu'
+import { financeAuthoredMenus } from './finance-menu'
+import { financeHeaderAction, financeHeaderAssistant } from './finance-header'
+import { FinanceLanguageSettings } from './FinanceLanguageSettings'
 
 const loadScreens = async (phone: boolean) => {
   const [desktop, mobile] = await Promise.all([import('./data/desktop.json'),
@@ -190,20 +194,26 @@ export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId }: {
     : sourceTitle ? financePresentationText(sourceTitle) : undefined
   const hasHeader = content[0]?.component === 'row'
   const header = visibleHeaderControls(hasHeader ? content[0]!.children ?? [] : [], snapshot.state)
-    .filter(node => !presentation?.helpControlIds.has(node.id))
+    .filter(node => !presentation?.helpControlIds.has(node.id) && !financeHeaderAssistant(node))
   const back = header.find(node => node.props?.label === 'Back')
-  const actions = header.filter(node => node.component === 'button' && node !== back).map(node => ({
-    id: node.id, label: mockText(node.props?.label), priority: 1, primary: node.props?.variant === 'primary',
-    icon: 'plus' as const, compact: phone,
-    onSelect: () => act(node.interaction ?? [], node.id),
-  }))
+  const actions = header.filter(node => node.component === 'button' && node !== back).map(node => {
+    const action = financeHeaderAction(node)
+    const label = action.labelKey ? t(`headerActions.${action.labelKey}`) : runtime.labels?.[node.id]
+      ?? (node.props?.labelKey ? t(mockText(node.props.labelKey)) : mockText(node.props?.label))
+    return { id: node.id, label, title: label, priority: 1, primary: node.props?.variant === 'primary',
+      icon: action.icon, compact: phone, onSelect: () => act(node.interaction ?? [], node.id) }
+  })
   const actor = screenId === 'agent_personal' ? 'Personal assistant' : String(snapshot.state.finance_actor ?? 'CFO')
   const pageView = <div className="flex h-full min-h-0 min-w-0 flex-col" data-finance-screen={screenId}>
-    <ScreenHeader title={title ?? t('notFound')} wrapTitle flowOwnsBack={Boolean(back)}
+    <ScreenHeader title={screenId === 'account_locale' ? t('languageTitle') : title ?? t('notFound')}
+      wrapTitle flowOwnsBack={Boolean(back)}
       onBack={back ? () => act(back.interaction ?? [], back.id) : undefined}
-      leading={screenId.startsWith('agent_') ? <IdentityTile size={24} imageUrl={null}
+      leading={screenId === 'clients_customer' ? <IdentityTile size={24} imageUrl={null}
+        label="Oak & Co" fallback={{ kind: 'initials', text: 'OC' }} />
+        : screenId.startsWith('agent_') || screenId === 'readonly_agent' ? <IdentityTile size={24} imageUrl={null}
         label={actor} fallback={{ kind: 'initials', text: actor === 'Personal assistant' ? 'PA' : 'CFO' }} />
-        : <Icon name={financePageIcon(screenId)} size="lg" />}
+        : <Icon name={financePageIcon(screenId,
+          mockText(content[0]?.children?.find(node => node.component === 'icon')?.props?.name))} size="lg" />}
       actions={actions} />
     <PageBody>
       <div className="grid min-w-0 gap-3">
@@ -215,10 +225,16 @@ export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId }: {
       {!title ? <p role="alert">{t('notFound')}</p> : !screen ? <p role="status">{t('loading')}</p>
         : <div className="grid min-w-0 gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            <MockNodes nodes={screen.context} runtime={{ ...runtime, compactControls: true }} /></div>
-          <MockNodes key={snapshot.epoch}
+            <MockNodes nodes={screen.context.filter(node => !financeAuthoredMenus.has(screenId)
+              || (navigation.controls as Record<string, string>)[node.id] !== 'financeMenu')}
+              runtime={{ ...runtime, compactControls: true }} /></div>
+          {financeAuthoredMenus.has(screenId)
+            ? <FinanceMenu screen={screenId} menuScreen={snapshot.menuScreen} frame="pane" />
+            : screenId === 'account_locale'
+              ? <FinanceLanguageSettings key={snapshot.epoch} onReturn={() => navigate('reporting_preferences')} />
+              : <MockNodes key={snapshot.epoch}
           nodes={hasHeader ? content.slice(content[1]?.component === 'divider' ? 2 : 1) : content}
-          runtime={runtime} /></div>}
+          runtime={runtime} />}</div>}
       {screen ? <FinanceRecordActions screenId={screenId} session={snapshot} field={runtime.field}
         command={(id, targetRoute) => act([{ type: 'navigation', targetRoute }], id)} /> : null}
       {screen ? <ReceiptRecordActions screenId={screenId} session={snapshot}

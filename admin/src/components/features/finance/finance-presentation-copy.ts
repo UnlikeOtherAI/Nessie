@@ -3,6 +3,8 @@ import { financeSourceImage } from './finance-source-assets'
 // Exact authored template copy, adapted at presentation time. The source inventory
 // stays intact for coverage checks; implementation notes do not belong in the UI.
 const copy: Record<string, string> = {
+  'Retail is the only currently available team in this recovery example.': 'Retail is the only currently available team.',
+  'Finance availability · proposal': 'Finance availability',
   'ready-receipts-november.xlsx · prototype preview': 'ready-receipts-november.xlsx',
   'Download sample file': 'Download file',
   'Sample file': 'File',

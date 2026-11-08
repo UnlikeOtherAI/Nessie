@@ -5,6 +5,8 @@ import { financePresentationValue } from './finance-presentation-copy'
 export const financePresentation = (screen: MockScreen) => {
   const panes: MockNode[] = []
   const removePanes = (nodes: MockNode[]): MockNode[] => nodes.flatMap((node, index) => {
+    // Availability is an explanation, not a second permission-control surface.
+    if (['alert_2447', 'button_2449', 'button_2450'].includes(node.id)) return []
     if (node.component === 'divider' && nodes[index + 1]?.props?.title === 'Prototype only: show another state') return []
     // These exact template sections are reviewer controls, not financial actions.
     if (node.props?.title === 'Prototype only: show another state'
@@ -32,5 +34,6 @@ export const financePresentation = (screen: MockScreen) => {
     }
   }
   visit(content)
-  return { content, help, helpControlIds }
+  return { content, help: help.map(node => ({ ...node,
+    props: financePresentationValue(node.props) as MockNode['props'] })), helpControlIds }
 }
