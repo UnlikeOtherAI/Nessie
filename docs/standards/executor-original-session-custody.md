@@ -167,12 +167,12 @@ identity. No deployment is authorized by this work. Existing migrations through
 `20261108003000_executor_private_assignment_subject_authority` remain immutable.
 The new correction has no evidence backfill.
 
-Source checkpoints preceded PRIMARY handoff. Normal migrated qualification now
-has the coordinator's sequential lane; its verdict remains pending. The authored
-PostgreSQL regressions, normal migrated API/worker gates, actual People and
-prepared-confirmation regrant, queued delivery, stream/host withdrawal, module
-linking and strict types have not passed yet. The historical T03B pure probe keeps its
-original revision and is not repair acceptance. See [focused gates](../testing/executor-focused-gates.md).
+The private PostgreSQL gate and worker gate passed on Maxis, including
+prepared-target restoration and reference contention. API/upgrade, final-source
+checks and installed host qualification remain pending. Exact counts,
+revisions and limitations are recorded in [T03C qualification](../reviews/2026-11-08-t03c-custody-recovery-qualification.md).
+The historical T03B pure probe keeps its original revision and is not repair
+acceptance. See [focused gates](../testing/executor-focused-gates.md).
 
 Current mobile control accepts the actual accepted execution-custody carrier.
 T05/T08 must supply a separately prepared/consumed original host/delegation
