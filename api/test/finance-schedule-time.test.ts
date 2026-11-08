@@ -201,6 +201,8 @@ test('calendar refuses dates outside the supported CE range without losing the e
   failure(() => calendar.businessDateAt('0001-01-01T00:00:00.000Z', 'America/New_York'), 'calendar_unavailable')
   failure(() => calendar.businessDateAt('9999-12-31T23:59:59.999Z', 'Pacific/Kiritimati'), 'calendar_unavailable')
   assert.equal(calendar.businessDateAt('0001-01-01T00:00:00.000Z', 'UTC'), '0001-01-01')
+  assert.equal(calendar.businessDateAt('0100-01-01T00:00:00.000Z', 'UTC'), '0100-01-01')
+  assert.equal(calendar.businessDateAt('1582-10-10T00:00:00.000Z', 'UTC'), '1582-10-10')
   assert.equal(calendar.businessDateAt('9999-12-31T00:00:00.000Z', 'UTC'), '9999-12-31')
   const input = oneInvoice()
   input.scheduleAsOfInstant = '0001-01-01T00:00:00.000Z'
