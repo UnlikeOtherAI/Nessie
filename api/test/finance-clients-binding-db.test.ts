@@ -87,7 +87,7 @@ dbTest('persisted endpoint A to B to A transitions retire links without reads; m
     data: { value: { namespaceId: priorNamespace, endpoint: FINANCE_TEST_ENDPOINT } } }))
   // A deliberate provider reset at the same endpoint must also retire identity.
   await transitionFinanceClientNamespace(f.prisma, { endpoint: FINANCE_TEST_ENDPOINT,
-    expectedNamespaceId: current.binding.namespaceId, actorId: f.state.actor.actor.actorId })
+    expectedNamespaceId: current.binding.namespaceId }, f.state.actor)
   await assert.rejects(f.service.resolve(f.state.actor, { ...oldCold,
     authorityBindingId: current.binding.authorityBindingId }), { code: 'FINANCE_CLIENT_BINDING_CHANGED' })
 })
@@ -111,8 +111,8 @@ dbTest('two replicas overlap on the authority lock and create one active generat
     await barrier
   }, { timeout: 15000 })
   await held
-  const first = financeClientBindingFor(f.prisma, f.authority, FINANCE_TEST_ENDPOINT)
-  const second = financeClientBindingFor(f.prisma, f.authority, FINANCE_TEST_ENDPOINT)
+  const first = financeClientBindingFor(f.prisma, f.authority, FINANCE_TEST_ENDPOINT, f.state.actor)
+  const second = financeClientBindingFor(f.prisma, f.authority, FINANCE_TEST_ENDPOINT, f.state.actor)
   try {
     let overlapping = false
     const deadline = Date.now() + 5000

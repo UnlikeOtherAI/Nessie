@@ -3,26 +3,39 @@ import type { AuthorizedActionContext, CrmRecord, FinanceClientCapabilities, Fin
 import { FinanceClientRefSchema, FinanceClientSearchQuerySchema } from '@nessie/schemas'
 import { createCrmAuthorityAccess, readProfileMapping, type CrmProfileDeps } from '../comms/crm-records/access.js'
 import { loadVisibleCustomerAuthority } from '../comms/customer-authority-access.js'
-import { visibleCommsTeamIds } from '../comms/access.js'
+import { prepareFinanceHumanAuthority, requireFinanceHumanAccess } from '../finance-authority.js'
 import { financeClientBindingFor } from './binding.js'
 import { canonicalFinanceCrmEndpoint, initializeFinanceClientNamespace,
   transitionFinanceClientNamespace } from './namespace.js'
-import { FinanceClientError, financeClientFailure } from './errors.js'
+import { FinanceClientError, financeClientFailure, financeClientAuthorityFailure } from './errors.js'
 import { financeClientObjectId, readFinanceClientRole, projectFinanceClientRecord } from './roles.js'
 import { financeClientCursorContext, readFinanceClientCursor, sealFinanceClientCursor } from './cursor.js'
 
-/** P1 human reads only. Route admission applies the existing live platform pilot guard.
+/** P1 original-human reads only. Services and transactions enforce the live platform pilot guard.
  * No cache, CRM profile persistence, provider writes, financial facts or agent impersonation.
  */
 export const createFinanceClientService = (deps: CrmProfileDeps) => {
   const access = createCrmAuthorityAccess(deps)
   const endpoint = () => canonicalFinanceCrmEndpoint(deps.deepCrm.mcpUrl)
+  // Reads can establish reference metadata. Refresh the same original before any effect locks.
+  const withAuthority = async <T>(source: AuthorizedActionContext,
+    work: (actor: AuthorizedActionContext) => Promise<T>): Promise<T> => {
+    try {
+      const prepared = await prepareFinanceHumanAuthority(source, true, financeClientAuthorityFailure)
+      const actor = await requireFinanceHumanAccess(deps.prisma, prepared, financeClientAuthorityFailure)
+      let result: T
+      try { result = await work(actor) }
+      catch (error) { await requireFinanceHumanAccess(deps.prisma, actor, financeClientAuthorityFailure); throw error }
+      await requireFinanceHumanAccess(deps.prisma, actor, financeClientAuthorityFailure)
+      return result
+    } catch (error) { throw financeClientFailure(error) }
+  }
   const authorityFor = async (actor: AuthorizedActionContext) => {
-    const teamId = actor.tenant.teamId
-    if (!teamId || actor.actor.actorType !== 'user'
-      || (actor.actionContext.effectiveUserId && actor.actionContext.effectiveUserId !== actor.actor.actorId))
-      throw new FinanceClientError(404, 'not_found', 'FINANCE_CLIENT_SCOPE_NOT_FOUND')
-    const authority = await loadVisibleCustomerAuthority(deps.prisma, actor, teamId)
+    const canonical = await requireFinanceHumanAccess(deps.prisma, actor, financeClientAuthorityFailure)
+    const teamId = canonical.tenant.teamId!
+    const authority = await loadVisibleCustomerAuthority(deps.prisma, canonical, teamId, async tx => {
+      await requireFinanceHumanAccess(tx, actor, financeClientAuthorityFailure)
+    })
     if (!authority) throw new FinanceClientError(404, 'not_found', 'FINANCE_CLIENT_SCOPE_NOT_FOUND')
     if (authority.provider !== 'deepcrm')
       throw new FinanceClientError(409, 'unsupported', 'FINANCE_CLIENT_PROVIDER_UNSUPPORTED')
@@ -41,8 +54,8 @@ export const createFinanceClientService = (deps: CrmProfileDeps) => {
     // This canonical factory binds the actual current viewer, not a stored sync/service identity.
     const provider = await access.providerFor(actor, authority)
     const targetEndpoint = endpoint()
-    await initializeFinanceClientNamespace(deps.prisma, targetEndpoint, actor.actor.actorId)
-    const binding = await financeClientBindingFor(deps.prisma, authority, targetEndpoint, expectedId)
+    await initializeFinanceClientNamespace(deps.prisma, targetEndpoint, actor)
+    const binding = await financeClientBindingFor(deps.prisma, authority, targetEndpoint, actor, expectedId)
     const catalog = await provider.catalog()
     const recordsState = catalog.capabilities.records.state
     if (recordsState !== 'ready') throw new FinanceClientError(recordsState === 'unauthorized' ? 403
@@ -60,7 +73,8 @@ export const createFinanceClientService = (deps: CrmProfileDeps) => {
     financialRecords: 'unavailable' as const })
   const finishRead = async (actor: AuthorizedActionContext, scope: Prepared) => {
     const current = await authorityFor(actor)
-    await financeClientBindingFor(deps.prisma, current, scope.targetEndpoint, scope.binding.authorityBindingId)
+    await financeClientBindingFor(deps.prisma, current, scope.targetEndpoint, actor,
+      scope.binding.authorityBindingId)
     if (current.updatedAt.getTime() !== scope.authority.updatedAt.getTime()
       || (await scope.provider.catalog()).schemaVersion !== scope.catalog.schemaVersion)
       throw new FinanceClientError(409, 'source_changed', 'FINANCE_CLIENT_SOURCE_CHANGED')
@@ -68,8 +82,8 @@ export const createFinanceClientService = (deps: CrmProfileDeps) => {
   const readRole = async (scope: Prepared, role: FinanceClientRole) => readFinanceClientRole(scope.provider,
     scope.catalog, financeClientObjectId(role, scope.authority, scope.mapping, scope.catalog))
   return {
-    async capabilities(actor: AuthorizedActionContext): Promise<FinanceClientCapabilities> {
-      try {
+    async capabilities(source: AuthorizedActionContext): Promise<FinanceClientCapabilities> {
+      try { return await withAuthority(source, async actor => {
         const scope = await prepare(actor)
         const roles: FinanceClientRoleCapability[] = []
         for (const role of ['business', 'person'] as const) {
@@ -81,65 +95,67 @@ export const createFinanceClientService = (deps: CrmProfileDeps) => {
             roles.push({ state: failure.state, role, code: failure.code }) }
         }
         await finishRead(actor, scope)
-        return { state: 'ready', binding: scope.binding, roles, provenance: provenance(scope) }
-      } catch (error) {
+        return { state: 'ready' as const, binding: scope.binding, roles, provenance: provenance(scope) }
+      }) } catch (error) {
         const failure = financeClientFailure(error)
         return { state: failure.state, code: failure.code,
           ...(failure.namespaceId ? { namespaceId: failure.namespaceId } : {}) }
       }
     },
-    async search(actor: AuthorizedActionContext, input: FinanceClientSearchQuery) {
-      const query = FinanceClientSearchQuerySchema.parse(input)
-      const scope = await prepare(actor, query.authorityBindingId)
-      const { schema, records } = await readRole(scope, query.role)
-      const context = financeClientCursorContext(actor, scope.binding, query,
-        scope.authority.updatedAt.toISOString(), schema.schemaVersion)
-      const cursor = readFinanceClientCursor(deps.encryptionKeyRing, query.cursor, context)
-      const page = await records.list({ query: query.query, cursor, limit: query.limit })
-      if (page.records.length > query.limit
-        || new Set(page.records.map(record => record.id)).size !== page.records.length)
-        throw new FinanceClientError(502, 'schema_mismatch', 'FINANCE_CLIENT_INVALID_PAGE')
-      await finishRead(actor, scope)
-      return { binding: scope.binding,
-        records: page.records.map(record => projectFinanceClientRecord(scope.binding, query.role, schema, record)),
-        nextCursor: sealFinanceClientCursor(deps.encryptionKeyRing, page.nextCursor, context),
-        coverage: page.nextCursor === null ? 'exhausted' as const : 'page' as const, provenance: provenance(scope) }
-    },
-    async resolve(actor: AuthorizedActionContext, input: FinanceClientRef) {
-      const reference = FinanceClientRefSchema.parse(input)
-      // Validate route scope before authority/namespace lookup or any foreign provider call.
-      if (reference.organizationId !== actor.tenant.organizationId || reference.teamId !== actor.tenant.teamId)
-        throw new FinanceClientError(404, 'not_found', 'FINANCE_CLIENT_SCOPE_NOT_FOUND')
-      const scope = await prepare(actor, reference.authorityBindingId)
-      const role = (['business', 'person'] as const).find(candidate => {
-        try { return financeClientObjectId(candidate, scope.authority, scope.mapping, scope.catalog)
-          === reference.nativeObjectId } catch (error) {
-          if (error instanceof FinanceClientError && error.state === 'unconfigured') return false
-          throw error
-        }
+    async search(source: AuthorizedActionContext, input: FinanceClientSearchQuery) {
+      return withAuthority(source, async actor => {
+        const query = FinanceClientSearchQuerySchema.parse(input)
+        const scope = await prepare(actor, query.authorityBindingId)
+        const { schema, records } = await readRole(scope, query.role)
+        const context = financeClientCursorContext(actor, scope.binding, query,
+          scope.authority.updatedAt.toISOString(), schema.schemaVersion)
+        const cursor = readFinanceClientCursor(deps.encryptionKeyRing, query.cursor, context)
+        const page = await records.list({ query: query.query, cursor, limit: query.limit })
+        if (page.records.length > query.limit
+          || new Set(page.records.map(record => record.id)).size !== page.records.length)
+          throw new FinanceClientError(502, 'schema_mismatch', 'FINANCE_CLIENT_INVALID_PAGE')
+        await finishRead(actor, scope)
+        return { binding: scope.binding,
+          records: page.records.map(record => projectFinanceClientRecord(scope.binding, query.role, schema, record)),
+          nextCursor: sealFinanceClientCursor(deps.encryptionKeyRing, page.nextCursor, context),
+          coverage: page.nextCursor === null ? 'exhausted' as const : 'page' as const, provenance: provenance(scope) }
       })
-      if (!role) throw new FinanceClientError(409, 'unsupported', 'FINANCE_CLIENT_ROLE_UNSUPPORTED')
-      const { schema, records } = await readRole(scope, role)
-      let record: CrmRecord
-      try { record = await records.get(reference.nativeRecordId) }
-      catch (error) {
-        const failure = financeClientFailure(error)
-        // Hidden and missing records share one non-enumerating response.
-        if (failure.state === 'not_found' || failure.state === 'denied')
-          throw new FinanceClientError(404, 'not_found', 'FINANCE_CLIENT_NOT_FOUND')
-        throw failure
-      }
-      if (record.id !== reference.nativeRecordId)
-        throw new FinanceClientError(409, 'source_changed', 'FINANCE_CLIENT_RECORD_CHANGED')
-      await finishRead(actor, scope)
-      return { client: projectFinanceClientRecord(scope.binding, role, schema, record),
-        binding: scope.binding, provenance: provenance(scope) }
     },
-    async transitionNamespace(actor: AuthorizedActionContext,
+    async resolve(source: AuthorizedActionContext, input: FinanceClientRef) {
+      return withAuthority(source, async actor => {
+        const reference = FinanceClientRefSchema.parse(input)
+        // Validate route scope before authority/namespace lookup or any foreign provider call.
+        if (reference.organizationId !== actor.tenant.organizationId || reference.teamId !== actor.tenant.teamId)
+          throw new FinanceClientError(404, 'not_found', 'FINANCE_CLIENT_SCOPE_NOT_FOUND')
+        const scope = await prepare(actor, reference.authorityBindingId)
+        const role = (['business', 'person'] as const).find(candidate => {
+          try { return financeClientObjectId(candidate, scope.authority, scope.mapping, scope.catalog)
+            === reference.nativeObjectId } catch (error) {
+            if (error instanceof FinanceClientError && error.state === 'unconfigured') return false
+            throw error
+          }
+        })
+        if (!role) throw new FinanceClientError(409, 'unsupported', 'FINANCE_CLIENT_ROLE_UNSUPPORTED')
+        const { schema, records } = await readRole(scope, role)
+        let record: CrmRecord
+        try { record = await records.get(reference.nativeRecordId) }
+        catch (error) {
+          const failure = financeClientFailure(error)
+          // Hidden and missing records share one non-enumerating response.
+          if (failure.state === 'not_found' || failure.state === 'denied')
+            throw new FinanceClientError(404, 'not_found', 'FINANCE_CLIENT_NOT_FOUND')
+          throw failure
+        }
+        if (record.id !== reference.nativeRecordId)
+          throw new FinanceClientError(409, 'source_changed', 'FINANCE_CLIENT_RECORD_CHANGED')
+        await finishRead(actor, scope)
+        return { client: projectFinanceClientRecord(scope.binding, role, schema, record),
+          binding: scope.binding, provenance: provenance(scope) }
+      })
+    },
+    async transitionNamespace(source: AuthorizedActionContext,
       input: { endpoint: string; expectedNamespaceId: string }) {
-      if (actor.actor.actorType !== 'user' || !(await visibleCommsTeamIds(deps.prisma, actor)).length)
-        throw new FinanceClientError(404, 'not_found', 'FINANCE_CLIENT_SCOPE_NOT_FOUND')
-      return transitionFinanceClientNamespace(deps.prisma, { ...input, actorId: actor.actor.actorId })
+      return withAuthority(source, actor => transitionFinanceClientNamespace(deps.prisma, input, actor))
     },
   }
 }
