@@ -210,10 +210,12 @@ of cookies, localStorage and CacheStorage on Maxis Chromium and the existing
 iPad simulator (iOS 26.5, compiled with the iOS 27.1 SDK). The direct import-map
 proof establishes the transport; it is not production startup acceptance.
 
-The source in `mobile/native-admin-cache` uses native module maps where supported and the pinned ES Module
-Shims loader for older WebKit, so the existing iOS 16.0 minimum does not acquire
-an import-map 16.4 requirement. It leaves application strings unchanged and resolves known static
-URLs where the DOM, fetch, worker and worklet request them. The document cache
-adapter reuses the existing transaction controller and accepts its worker
-command protocol for older accepted admin releases. Production startup remains
-unconnected until cache/restart and native loading checks pass.
+The source in `mobile/native-admin-cache` uses native module maps. This iOS
+build requires 16.4 or later; the same hardware supported by 16.0 can run 16.4.
+A compatibility loader failed a valid cyclic-module check and is excluded.
+Application strings remain unchanged; known static URLs resolve where the DOM,
+fetch, worker and worklet request them. Emitted worker/worklet modules retain
+their self-contained build contract. The document cache adapter reuses the
+existing transaction controller and accepts its worker command protocol for
+older accepted admin releases. Production startup remains unconnected until
+cache/restart and native loading checks pass.
