@@ -176,5 +176,24 @@
       "invalidRoute": "L’indirizzo della bozza o il filtro cliente è incompleto o non valido.",
       "fileDenied": "Il file collegato non è stato scaricato con i tuoi diritti attuali."
     }
+  },
+  "evidence": {
+    "title": "Scegli un file esistente",
+    "explanation": "Scegli un file da una fonte che puoi leggere attualmente. Aggiungere un riferimento conserva i permessi di accesso originali.",
+    "source": "Fonte",
+    "chooseSource": "Scegli una fonte",
+    "search": "Cerca per nome del file",
+    "loading": "Verifica dei file disponibili…",
+    "error": "Impossibile caricare i file.",
+    "empty": "Nessun file disponibile corrisponde in questa fonte.",
+    "noSource": "Scegli prima un messaggio, un’email, un ticket o un risultato del computer nella relativa vista.",
+    "withheld": "Vengono verificati solo i file della fonte scelta. I file non supportati o non accessibili vengono omessi. I caricamenti e Documenti non sono disponibili qui.",
+    "fileDetails": "{{mime}} · {{bytes}} byte",
+    "chooseNamed": "Scegli {{name}} ({{mime}}, {{bytes}} byte)",
+    "resultCount_one": "{{count}} file disponibile",
+    "resultCount_many": "{{count}} file disponibili",
+    "resultCount_other": "{{count}} file disponibili",
+    "checking": "Verifica dell’accesso al file…",
+    "selectionFailed": "Questo file non è più disponibile. Controlla la fonte e riprova."
   }
 }

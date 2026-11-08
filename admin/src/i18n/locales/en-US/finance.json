@@ -176,5 +176,23 @@
       "invalidRoute": "This draft address or client filter is incomplete or invalid.",
       "fileDenied": "The linked file could not be downloaded with your current access."
     }
+  },
+  "evidence": {
+    "title": "Choose an existing file",
+    "explanation": "Choose a file from a source you can currently read. Adding a reference keeps its original access rules.",
+    "source": "Source",
+    "chooseSource": "Choose a source",
+    "search": "Search filenames",
+    "loading": "Checking available files…",
+    "error": "Files could not be loaded.",
+    "empty": "No available files match in this source.",
+    "noSource": "First choose a message, email, ticket or computer result through its existing view.",
+    "withheld": "Only files from the chosen source are checked. Unsupported or inaccessible files are omitted. Uploads and Documents are not available here.",
+    "fileDetails": "{{mime}} · {{bytes}} bytes",
+    "chooseNamed": "Choose {{name}} ({{mime}}, {{bytes}} bytes)",
+    "resultCount_one": "{{count}} available file",
+    "resultCount_other": "{{count}} available files",
+    "checking": "Checking this file’s access…",
+    "selectionFailed": "This file is no longer available. Check the source and try again."
   }
 }
