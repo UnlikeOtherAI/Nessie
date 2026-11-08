@@ -4,7 +4,7 @@ Initialize the public `executor/` submodule with `git submodule update --init --
 
 When designing or building UI in the admin or Nessie, consult [the UI design skill](skills/ui-design/SKILL.md). Session page-tool coverage and outstanding qualification follow [session WebMCP](docs/testing/session-webmcp.md).
 
-Raw T3 HTTP/RPC registration, required canonical ingress/broker bindings and source-only wire qualification follow [the gateway contract](docs/plans/2026-11-07-t3-coding-sessions/gateway.md).
+Raw T3 HTTP/RPC registration, required canonical ingress/broker bindings and source-only wire qualification follow [the gateway contract](docs/plans/2026-11-07-t3-coding-sessions/gateway.md). Signed resource admission and file byte routes follow [session files](docs/plans/2026-11-07-t3-coding-sessions/files.md).
 
 Use the internal [Unslop skill](https://github.com/UnlikeOtherAI/nessie-skills/blob/main/skills/unslop/SKILL.md)
 for all copy and composition.

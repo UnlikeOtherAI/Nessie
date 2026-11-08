@@ -1,4 +1,5 @@
 import type { SubscriptionSecretStore } from '@nessie/model-subscriptions'
+import type { SessionFilesTransport } from '@nessie/executor-manage'
 import type { PrismaClient } from '@prisma/client'
 import type {
   DeepCrmMcpIdentityService,
@@ -35,6 +36,8 @@ export type ThoughtService = ReturnType<typeof createThoughtService>
  * inlined in `index.ts`. Behaviour is unchanged.
  */
 export type RouteDeps = ServerContext & {
+  /** Unbound until the canonical signed T3 resource broker is integrated. */
+  sessionFilesTransport?: SessionFilesTransport
   prisma: PrismaClient
   deepCrmRosterTransport?: DeepCrmAnnounceDeps['rosterTransport']
   personDisplays: LivePersonDisplayResolver
