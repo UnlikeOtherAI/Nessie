@@ -18,6 +18,7 @@ standard hosted encryption fixture inputs. Registration does not claim it passed
 Public executor extraction: [source pins, portable builds and consumer checks](executor-public-source.md).
 
 T3 sessions: [contracts, source preparation, request privacy and PostgreSQL mapping](focused-gates/t3-sessions.md).
+T13 answer and canonical-vault source: [scoped qualification and current blockers](secret-session-answers.md).
 
 Photo input, private-source recovery and read-only CRM hours follow [photo and CRM gates](focused-gates/photo-and-crm.md).
 
@@ -981,6 +982,9 @@ Appearance tabs, personal team navigation and shortcuts: [Appearance navigation]
 See [computer and conversation gates](focused-gates/live-computers.md) for the
 focused Turbo command, local browser journey and native verification scope.
 
+Retained T3 permission review uses the local-only `test:ui:retained-import`
+Turbo gate and genuine-human journey in [retained import review](retained-import-review.md).
+
 ## Superuser section rollout
 
 `pnpm exec turbo run test:section-features --filter=@nessie/admin` checks the
@@ -990,3 +994,71 @@ against the Finance entry fixture: member, owner, admin and superuser navigation
 desktop and phone, native overflow and Clients doorway, and denied direct links.
 Set `FINANCE_EVIDENCE_DIR` outside the worktree. The fixture mounts the real
 section gate and navigation controls; unrelated backend reads are synthetic.
+## T03C finite session effects
+
+`@nessie/api#test:executor-session-effects` runs the signed custody HTTP fixture
+against the public request, secret, host-spawn, answer and Codex driver owners,
+plus actual managed start-handler replay. Export a dedicated migrated
+`DATABASE_URL`, `TZ=UTC` and the test encryption ring; run through Turbo with
+`--concurrency=1`. The task uses `executor/scripts/run-tests.mjs`; Windows
+requires this checkout's native ACL helper and its adjacent test Node. Missing
+prerequisites must fail, never skip. Fixtures stay under `.artifacts/t03c/` and
+use generated identities and isolated homes. No personal provider runs.
+
+The source-only checkpoint is superseded by the
+[transport qualification report](../reviews/2026-11-08-t03c-effect-transport-qualification.md).
+Development ACL checks do not establish protected launch custody: release Job
+and ConPTY fixtures also require the admitted signed runtime and compatible
+custody service. Retain launch failures when that prerequisite is absent.
+
+## Coding session MCP adapters
+
+Source-only contract and adapter fixtures are described in
+[coding-session tools](../plans/2026-11-07-t3-coding-sessions/mcp-tools.md).
+The parent must register `test:coding-session-mcp` in the shared Turbo graph
+with `dependsOn: ["^build"]`, `cache: false` and `env: ["DATABASE_URL"]` before
+running the four owning-package scripts. No dependency build may be skipped.
+
+With an allocated serial Maxis lane and `DATABASE_URL` exported, run
+`pnpm exec turbo run test:coding-session-mcp --filter=@nessie/executor-manage
+--filter=@nessie/worker --filter=@nessie/api --filter=@nessie/admin --concurrency=1`.
+Use `NODE_OPTIONS=--max-old-space-size=512` for the test phase, including the
+admin runner's child process. Build/typecheck prerequisites use
+at most 5120 MiB. The public schema fixture joins the existing
+`test:t3-session-contracts --filter=@nessie/executor-protocol --concurrency=1`
+gate; its build consumes the original source package.
+
+The in-memory MCP SDK wire fixture proves registered adapter behavior against
+a synthetic gateway. It does not qualify live UOA authority, native custody,
+the broker's receipt transaction, retained source continuity or a real provider.
+Public policy and both private dispatch fixtures cover `vcs.listRefs`: false/
+omitted refresh needs read, only true needs execution and a durable command ID,
+the combined method advertises `readOnlyHint: false`, and withdrawal blocks retry.
+The API task also covers OAuth scope parsing, each scope's real consent/token
+exchange/rotation/revoke, and device intersection without upgrading old requests.
+The admin task is render-free and checks all seven consent translations and
+independent read/execute summaries. Apply migration `20261108008000` and regenerate
+Prisma through the normal prerequisite graph before running the DB fixtures.
+
+The local-only `pnpm --filter @nessie/admin test:e2e:coding-session-consent`
+mounts the real existing decision panel and selection hook. Set
+`CODING_CONSENT_EVIDENCE_DIR` outside the checkout; it checks desktop/phone,
+both permissions initially off, independent selection, and an execute-only
+request without a read checkbox. It captures the two changed consent states.
+The fixture does not prove an authenticated OAuth/device journey; that manual
+flow and matching base/final screenshot evidence remain required. Run
+`pnpm lint:translations` in the combined qualification lane too.
+
+All gates and the browser journey are authored and unrun in the MCP worker source
+checkpoint. Installed apps are unchanged and require no native build. The new
+consent choices need browser verification before this tranche can be qualified.
+
+## Session page WebMCP
+
+The existing admin `test:site-agents` Turbo gate includes the registered-dispatch
+session tests. Local-only `test:ui:site-agents` checks same-schema session/team
+registration retirement; `test:e2e:session-webmcp` checks the rendered Dev session
+page through hosted and optional native WebMCP at desktop/phone sizes. These new
+checks are authored, unrun pending the serial qualification lane. Exact commands,
+operation coverage, resource bounds and missing prerequisites are recorded in
+[session WebMCP](session-webmcp.md). No native app build is selected.

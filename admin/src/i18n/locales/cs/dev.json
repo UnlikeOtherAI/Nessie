@@ -274,6 +274,25 @@
     "earlier_few": "{{count}} starší žádosti",
     "earlier_other": "{{count}} starších žádostí"
   },
+  "detail": {
+    "checkDelivery": "Ověřit doručení",
+    "draftNotSaved": "Zpráva nebyla odeslána, protože se nepodařilo uložit kopii pro obnovení. Povolte úložiště webu a tajné údaje zadávejte do samostatných polí.",
+    "activity": "Aktivita",
+    "inherited": "Z předchozí práce",
+    "loading": "Načítání…",
+    "loadItem": "Načíst celou položku",
+    "earlier": "Načíst starší aktivitu",
+    "historyFailed": "Historii se nepodařilo načíst. Zkuste to znovu.",
+    "historyUnavailable": "Starší historie není přes toto připojení dostupná.",
+    "bodyUnavailable": "Celá položka není přes toto připojení dostupná.",
+    "requestUnavailable": "Odpovídání na tento požadavek T3 zatím není připojeno.",
+    "viewerUnavailable": "Tato položka vyžaduje podporovaný prohlížeč.",
+    "step": {
+      "pending": "Čeká",
+      "running": "Probíhá",
+      "completed": "Dokončeno"
+    }
+  },
   "notice": {
     "approval": "{{program}} čeká na vaše schválení",
     "question": "{{program}} má pro vás otázku",

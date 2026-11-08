@@ -20,7 +20,7 @@ export const DevSessionPage = () => {
     <ExecutorSessionWatch
       backLabel={t('watch.back')}
       executorId={executorId}
-      onBack={() => navigation?.performBack()}
+      onBack={() => navigation ? navigation.performBack() : void navigate('/dev', { replace: true })}
       onClosed={() => void navigate('/dev', { replace: true })}
       sessionId={sessionId}
     />

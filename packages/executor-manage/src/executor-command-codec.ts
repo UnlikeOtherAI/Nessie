@@ -6,12 +6,15 @@ import {
   toEncryptionKeyRing,
   AT_REST_SECRET_PURPOSE,
 } from '@nessie/runtime'
-import { canonicalExecutorJson } from '@nessie/schemas'
+import { canonicalExecutorJson, executorSessionCommandArgumentProjection } from '@nessie/schemas'
 
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
 
 export const executorCommandDigest = (value: unknown): string =>
   `sha256:${createHash('sha256').update(canonicalExecutorJson(value)).digest('hex')}`
+
+export const executorCommandArgumentDigest = (payload: Record<string, unknown>): string =>
+  executorCommandDigest(executorSessionCommandArgumentProjection(payload))
 
 export const encryptExecutorCommandJson = (
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput,

@@ -21,6 +21,7 @@ import {
 import { canonicalExecutorJson, canonicalExecutorPayload } from './executor-canonical-json.js'
 import { getExecutorForManagement } from './executor-records.js'
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
+import { prepareExecutorPrivateSessionOwner, consumeExecutorPrivateSessionOwner } from './executor-private-session-owner.js'
 
 const ED25519_SPKI_PREFIX = Buffer.from('302a300506032b6570032100', 'hex')
 
@@ -213,6 +214,11 @@ export const confirmExecutorEnrollment = async (
   if (!managed) {
     throw new ExecutorError(EXECUTOR_ERROR_CODES.NOT_FOUND, 'Executor not found.')
   }
+  const organization = await prisma.organization.findUnique({ where: { id: actorContext.tenant.organizationId },
+    select: { externalOrgId: true } })
+  const needsOriginal = managed.executor.scope.kind === 'private' && organization?.externalOrgId !== null
+  const original = needsOriginal
+    ? await prepareExecutorPrivateSessionOwner(prisma, actorContext, input.executorId) : null
   await prisma.$transaction(async (tx) => {
     await tx.$executeRaw(Prisma.sql`
       SELECT pg_advisory_xact_lock(hashtextextended(${`executor:${input.executorId}`}, 0))
@@ -237,6 +243,10 @@ export const confirmExecutorEnrollment = async (
       : null
     if (!executor || !access || !canManageExecutor(executor, access)) {
       throw new ExecutorError(EXECUTOR_ERROR_CODES.NOT_FOUND, 'Executor not found.')
+    }
+    if (needsOriginal && !await consumeExecutorPrivateSessionOwner(tx, actorContext, input.executorId, original)) {
+      throw new ExecutorError(EXECUTOR_ERROR_CODES.FRESH_VERIFICATION_REQUIRED,
+        'Original computer ownership cannot be verified. Pair a new connection to continue.')
     }
     const enrollment = await tx.executorEnrollment.findFirst({
       where: {

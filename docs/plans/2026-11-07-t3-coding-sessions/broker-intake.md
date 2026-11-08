@@ -1,0 +1,116 @@
+# T3 broker, ordered catalog and signed lane
+
+Status: implemented source checkpoint, not qualified. Migration `20261108005000`
+is authored and unexecuted. T08 and T05 producer imports require parent integration;
+no sibling source is copied or independently cherry-picked. Native association,
+most result projection and the actual held graph/source binding remain unbound.
+
+## Canonical operations and tool contracts
+
+| Operation | Input and authority | Result, delivery and recovery |
+| --- | --- | --- |
+| `executeT3Operation` | Original finite `ExecutorT3Request`; actual T08 credential lease, every decoded target and command purpose. | Original correlated result/error; durable original command identity and HMAC, transient encrypted delivery. Ambiguous delivery remains unknown; cancellation never claims provider stop. |
+| `openT3Subscription` | Original stream request and same current credential/target admission. | Original correlated stream/error, one credit per pull. Abort/return erases demand; reconnect uses original source cursors, never relay ordinals. |
+| `exchangeT3Resource` | Original `ExecutorT3HttpRequest`, current resource/target authority. | Original HTTP status/headers/body union. No native conversation DTO conversion. Raw attachment byte transfers remain the resource owner's boundary. |
+| `createT3GatewayBinding` | `{prisma,humanAuthority,publicOrigin,encryptionKeyRing}`, actual T08 credential lease, AbortSignal. | Exact gateway `invalidated/current/http/finite/stream/close`. Routing comes from a current signed held-runtime report and source readiness. |
+| `exchangeExecutorT3Operations` | Machine-only POST `/api/executor-daemon/t3/operations`, signature domain `t3_operations`, current enrollment/epoch. | Finite offers, frame acknowledgements and credit/hold/cancel controls. Original envelopes, exact frame replay and reader correlation. Not a person/tool endpoint. |
+| `checkT3EffectAuthority` | Machine-only POST `/api/executor-daemon/t3/effect-authority`, domain `t3_effect_authority`, exact live offered relay and T08 operation/native consumption. | Five-second RS256 grant using the existing Nessie application JWKS identity. Exact executor/environment/thread/provider session, command/HMAC, epoch/generation and native association. Native consumption currently refuses as unbound. |
+| `t3.catalog.page`, `t3.catalog.complete` | Machine-only POST `/api/executor-daemon/t3/catalog`, domain `t3_catalog`; T05 refreshed saved human and native-verified publish lease. | Immutable publication/page receipt, original ordinal cursor/counts and completion. Replayed pages must match all metadata; a read lease cannot publish. |
+| `t3.receipt.reconcile` | Machine-only POST `/api/executor-daemon/t3/receipt`, domain `t3_receipt`; exact server-offered command/attempt/epoch/generation/ordinal. | Retained admitted/provider-observed/unknown/rejected evidence. Never creates a receipt from caller assertions. Conflicting sequence/provider evidence fails. |
+| `t3.catalog.unavailable` | Machine-only POST `/api/executor-daemon/t3/source-unavailable`, domain `t3_catalog`, exact current source generation. | Unavailable state; preserves identities, aliases, watermarks and tombstones. Cannot restore readiness. |
+| `sweepT3Broker` | Existing API maintenance scheduler and sweep lock, 15-second interval. | At most 20 executors and 100 due relay/delivery rows each per tick. Erases ciphertext; unknown offered outcomes and committed receipts survive. |
+
+WebMCP and internal/external MCP register the canonical finite/stream/resource
+facades above, preserving original operation IDs, inputs/results, command IDs,
+scopes and receipts. Machine publication, signing and receipt routes stay private.
+UI/tool registration is owned by its dedicated workers. No server capability is
+claimed user-reachable by this source checkpoint.
+
+## Ordered publication
+
+The additive schema stores immutable publication executor/environment/root,
+capture generation, original selection, watermark, snapshot digest, grant
+reference/generation and explicitly unattested prospective provenance. Pages
+record ordinal, first row, count and digest of the entire ordered metadata page.
+Entries retain original thread ID, group path and group/row/global ordinals.
+There is no transcript, UUID sort, timestamp sort or hidden catalog truncation.
+
+Each page is bounded to 500 rows and the signed route to 2 MiB. Completion checks
+gaps/counts/current mappings, hydration, source watermark and root generation.
+The catalog can exceed 5,000 identities; an authored 5,101-row PG fixture reads
+back through unrelated 173-row client pages. Exact-thread grants must account
+for their whole protected selection. Only a canonical `whole_source` grant can
+certify root completion; client `scope` cannot upgrade it. Omissions never
+mean deletion. Current tombstones override older membership. Capture changes
+invalidate completion but retain previous ordered catalogs with explicit stale
+state. Conflicting sources remain explicit and cannot become ready.
+
+`recordT3CatalogPublication` calls actual T05
+`prepareRetainedImportGrantActor`, `consumeT3CatalogPublication` and
+`admitRetainedT3SessionMapping`. The grant is prospective import/export policy,
+not historical authorship or original-copy attestation. Read and publish are
+separate native-verified lease purposes. Existing native `sessionGrantWhere`
+excludes T3-mapped rows, closing pairing-owner and legacy native-share disclosure.
+
+Public `createT3CatalogPublicationTransport` implements signed page/completion
+transport. The retained owner must bind `T3CatalogPublicationPort` to an actual
+held original-order iterator. A local catalog reference is not server-readable
+and no substitute source reader is introduced here.
+
+## Runtime lane and authority
+
+The existing daemon session cadence/wake socket drives one signed lane. There
+are at most 64 demands, eight frames per exchange, one outstanding response
+credit, 8 MiB per response and 32 MiB buffered responses. Encrypted request and
+response bytes expire; relay metadata is not a second transcript. Current
+credential references are refreshed through T08 and consumed inside the same
+connection lock before delivery and publication. Command fingerprints use
+versioned, domain-separated HMAC keys; no plaintext prompt fingerprint is stored.
+Receipt creation follows T08's admitted command purpose, including conditional
+refresh mutations, rather than the mere presence of a caller command ID. The
+sweeper chooses the oldest due executor first and expires runtime observations
+as well as spool bytes, preventing busy executors from starving older cleanup.
+
+`T3SessionLaneRuntime.describe()` must report the actual held graph incarnation
+and physical source/capture binding. The metadata registry expires after 60
+seconds and confers no human or native effect permission. `open` receives the
+original envelope plus its opaque broker request HMAC. Source continuity and
+runtime incarnation are distinct. The runtime owner produces incarnation only
+after actual exclusive writer/database-file acquisition; a UUID in a request
+cannot assert readiness.
+
+The finite effect client verifies the response signature against the existing
+JWKS at the enrolled HTTPS origin, fresh nonce/proof digest, immutable selection
+and expiry. Its process-local grant cannot be forged by JSON or constructor
+access. T03C compares the issuer origin with protected enrolled state and
+reconsumes before native effects. Current `consumeT3NativeEffectAdmission`
+explicitly refuses an unbound native association. Alias rows and import grants
+never replace that gate. T08 currently projects only original thread-title
+results; other result owners remain fail-closed, including HTTP/streams.
+
+## Qualification and integration
+
+Only bounded builtin syntax probes and Git whitespace checks ran. All authored
+PG, API, lane and signature tests are unrun. No install, compiler, database,
+server/browser, native package or provider session ran. Historical passive
+capture qualification does not qualify this code or bind its prerequisites.
+
+After the coordinator integrates the graph and grants the serial window, export
+an isolated migrated `DATABASE_URL` and `TZ=UTC`, then run:
+
+- `pnpm exec turbo run test:t3-session-broker --filter=@nessie/executor-manage --filter=@nessie/api --concurrency=1`
+- In the integrated public repository: `pnpm exec turbo run test:t3-session-broker --root-turbo-json=scripts/turbo.public.json --concurrency=1`
+
+Compilers remain at most 5 GiB, tests 512 MiB, concurrency one, with fresh Maxis
+headroom of at least 12 GiB. These commands are a qualification request, not an
+authorized lane or a claim that they ran. Pending manual journeys: actual held
+catalog publication through native consent; complete original order including
+archived/nested/tombstoned rows; finite/read/stream user and WebMCP/MCP entry
+points; dropped response, revoked grant, capture/epoch change and reconnect;
+actual independently admitted native effect after its producer exists.
+
+Shared registration hunks for parent integration: additive Prisma/migration05000,
+executor-manage root exports/signature domains, API daemon registrar/rate-limit
+paths/maintenance timer, focused scripts/Turbo tasks, public API client/daemon
+cadence/protocol exports. The executor gitlink stays unstaged; `04000`, environment
+auth routes, gateway codecs, admin components and personal state are untouched.

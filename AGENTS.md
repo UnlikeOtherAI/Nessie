@@ -1,11 +1,12 @@
 # Nessie Agent Standards
 
-Initialize the public `executor/` submodule with `git submodule update --init --recursive`; edit its own repository and advance the pin here under [the extraction plan](docs/plans/2026-11-05-executor-public-repository.md). T3 source contracts, admitted root mapping and render-free source/request/upgrade gates follow [the session foundation](docs/plans/2026-11-07-t3-coding-sessions/foundation.md); generated engine exports, shared types and frozen producer preparation follow [the public package contract](executor/docs/session-engine-package.md). Retained passive capture and its required unbound producers follow [T04](executor/docs/retained-t3-capture.md). T3 directory, hashed credentials, DPoP and selected-team source-grant prerequisites follow [environment admission](docs/plans/2026-11-07-t3-coding-sessions/environment-admission.md).
+Initialize the public `executor/` submodule with `git submodule update --init --recursive`; edit its own repository and advance the pin here under [the extraction plan](docs/plans/2026-11-05-executor-public-repository.md). T3 source contracts, admitted root mapping and render-free source/request/upgrade gates follow [the session foundation](docs/plans/2026-11-07-t3-coding-sessions/foundation.md); generated engine exports, shared types and frozen producer preparation follow [the public package contract](executor/docs/session-engine-package.md). Retained passive capture and its required unbound producers follow [T04](executor/docs/retained-t3-capture.md). T3 directory, hashed credentials, DPoP and selected-team source-grant prerequisites follow [environment admission](docs/plans/2026-11-07-t3-coding-sessions/environment-admission.md). Session MCP schemas, conditional receipts and explicit read/execute consent follow [coding-session tools](docs/plans/2026-11-07-t3-coding-sessions/mcp-tools.md). T3 runtime composition, scoped broker slots, required native/provider bindings and combined qualification follow [the runtime handoff](docs/plans/2026-11-07-t3-coding-sessions/runtime-composition.md).
 
-When designing or building UI in the admin or Nessie, consult [the UI design skill](skills/ui-design/SKILL.md).
+When designing or building UI in the admin or Nessie, consult [the UI design skill](skills/ui-design/SKILL.md). Session page-tool coverage and outstanding qualification follow [session WebMCP](docs/testing/session-webmcp.md).
 
-Use the internal [Unslop skill](https://github.com/UnlikeOtherAI/nessie-skills/blob/main/skills/unslop/SKILL.md)
-for all copy and composition.
+Raw T3 HTTP/RPC registration, required canonical ingress/broker bindings and source-only wire qualification follow [the gateway contract](docs/plans/2026-11-07-t3-coding-sessions/gateway.md). Signed resource admission and file byte routes follow [session files](docs/plans/2026-11-07-t3-coding-sessions/files.md). T3 signed receipt intake, source-unavailable reports and pending catalog publication contracts follow [broker intake](docs/plans/2026-11-07-t3-coding-sessions/broker-intake.md). Prospective retained T3 issuer enrollment, human-only approval and shared WebMCP/MCP boundaries follow [retained import authority](docs/plans/2026-11-07-t3-coding-sessions/retained-import-authority.md).
+
+Use the internal [Unslop skill](https://github.com/UnlikeOtherAI/nessie-skills/blob/main/skills/unslop/SKILL.md) for all copy and composition.
 
 ## Rule zero — a capability is not done until a person can reach it
 
@@ -154,7 +155,6 @@ before changing a port, a resolver or a dev script.
 - macOS personal custody packages use the native helper, immutable release and separate signed Installer payload described in [menu bar builds](docs/running-the-apps/executor-menu-bar-macos.md); unsigned candidates never enable credentials.
 - The opt-in `dev:chatgpt-installed-fixture` companion runs the real API/worker and installed CLI through private pipes; its isolated database/account and public controls are in [the installed Linux journey](docs/testing/executor-chatgpt-installed-linux.md).
 - Managed native launch creation, immutable releases, persistent Linux/Windows machine custody barriers and final signed Windows launcher manifests follow [runtime custody](docs/executor-protocol/managed-runtime-custody.md); compilation alone does not establish installed personal-login eligibility.
-
 
 - `pnpm --filter @nessie/admin build` produces the static admin bundle
   (`dist/`) with Brotli/gzip copies and fails over its entry-size budget
@@ -785,7 +785,7 @@ when one changes, the same turn updates it, not this section.
 - Executor terminal sessions are built in: the agent names the program, the computer's command rules decide whether it starts, and they use tmux on Mac/Linux and ConPTY on Windows; agent writes send exact text or a named key; read [the session guide](docs/executor-protocol/terminal-sessions.md) for the launch rules, sharing, agent tools and native verification.
 - Live coding sessions — the daemon doorbell socket and its wake triggers, `executor.session.changed` to a session's watchers, the owner's `executor_session` alerts and sealed request answers — follow [live sessions](docs/executor-protocol/live-sessions.md).
 - **Dev** is the section below Projects: every piece of coding work running on the computers a reader can reach, updated the moment a session changes. A session's owner can send it input and answer what it asks — approvals, questions and secrets — from cards on its page; people it is shared with only read. `/dev/:computer/:task` and `/admin/computers/:id/sessions/:sid` render one component. Read [the Dev section](docs/standards/dev-section.md) before changing it.
-- Executor sharing is direct: people receive use or admin access, projects and the current team receive use access; read [executor sharing](docs/standards/executor-sharing.md) before changing it.
+- Executor sharing grants people use/admin and projects/the selected team use; read [executor sharing](docs/standards/executor-sharing.md) and [original session custody](docs/standards/executor-original-session-custody.md) for exact-subject grants, signed finite `session-authority` checks, captured viewer leases and independent public bridge authority.
 - Folder sync mirrors a private computer owner's Documents to a local folder two ways, with the server as arbiter and every write revision-checked and receipted; read [folder sync](docs/standards/folder-sync.md) and its [focused verification gates](docs/testing/folder-sync-verification.md#focused-gates) before changing the journal, routes or engine.
 - Existing Codex/Claude session discovery and experimental Queue/Push use the
   existing executor authorization and one default-on local disable switch; see
