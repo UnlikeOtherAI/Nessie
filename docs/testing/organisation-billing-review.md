@@ -22,7 +22,9 @@ does not prove a provider payment or production behaviour.
   contact in App Store shortage recovery.
 - Use organisation wording for attention, show the selected region/currency,
   distinguish the history heading, and label retained team cycles by provenance.
-- Format integer credit counts without losing precision. Money displays remain
+- Format signed decimal credit counts without rounding or losing precision,
+  including six fractional places and integers beyond JavaScript float precision.
+  Money displays remain
   UOA-authored; Nessie does not recalculate amounts.
 - Reserve notification ordering state only after a fresh UOA manager verdict.
 - Keep billing refusals bounded even when their response body is unreadable or

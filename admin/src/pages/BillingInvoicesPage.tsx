@@ -1,6 +1,7 @@
 import type { OrganisationInvoices, OrganisationInvoice } from '../facades/billing/organisation-types'
 import { downloadBillingInvoiceDocument } from '../facades/billing/document-download'
 import { useBillingInvoiceReads } from '../facades/billing/document-reads'
+import { formatCreditCount } from '../facades/billing/credit-display'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -13,7 +14,7 @@ import { useTeamContentContext } from '../providers/useTeamContentContext'
 const currentMonth = () => new Date().toISOString().slice(0, 7)
 
 export const BillingInvoicesPage = () => {
-  const { t } = useTranslation('billing')
+  const { t, i18n } = useTranslation('billing')
   const { token } = useAuthSession()
   const teamContext = useTeamContentContext()
   const [month, setMonth] = useState(currentMonth)
@@ -150,7 +151,9 @@ export const BillingInvoicesPage = () => {
           <section><h3 className="font-semibold">{t('invoices.charges')}</h3>
             {invoice.charges.map((charge) => <div className="border-b border-[color:var(--bd)] py-3 text-sm" key={charge.line_id}>
               <p>{charge.label} · {charge.amount.display}</p>
-              {charge.credits_purchased !== null && <p className="text-[color:var(--tx2)]">{t('invoices.creditsPurchased', { amount: charge.credits_purchased })}</p>}
+              {charge.credits_purchased !== null && <p className="text-[color:var(--tx2)]">{t('invoices.creditsPurchased', {
+                amount: formatCreditCount(charge.credits_purchased, i18n.resolvedLanguage ?? i18n.language),
+              })}</p>}
             </div>)}
           </section>
           {invoice.document && invoice.document_available ? <button

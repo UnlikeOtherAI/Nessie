@@ -1,4 +1,4 @@
-import { respondBillingShell } from '../billing-organisation/shell.mjs'
+import { respondBillingShell, captureBillingState } from '../billing-organisation/shell.mjs'
 import assert from 'node:assert/strict'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -96,7 +96,8 @@ try {
       return respondBillingShell(route, shell)
     })
     const page = await context.newPage()
-    page.on('pageerror', (error) => console.error('pageerror', error.message))
+    const pageErrors = []
+    page.on('pageerror', (error) => pageErrors.push(error.message))
     page.on('console', (message) => { if (message.type() === 'error') console.error('browser', message.text()) })
     await page.goto(`${ADMIN_URL}/admin/billing`, { waitUntil: 'domcontentloaded' })
     try {
@@ -132,8 +133,7 @@ try {
           }).map((button) => button.textContent))
         assert.deepEqual(smallControls, [], 'billing cycle actions need usable touch targets')
       }
-      await page.screenshot({ fullPage: true,
-        path: resolve(proofDir, `${viewport.name}-${label}.png`) })
+      await captureBillingState(page, resolve(proofDir, `${viewport.name}-${label}.png`))
       await writeFile(resolve(proofDir, `${viewport.name}-${label}-content.txt`),
         await page.locator('body').innerText())
     for (const format of ['PDF', 'CSV']) {
@@ -144,6 +144,21 @@ try {
       assert.doesNotMatch(bytes.toString(), /tokens|provider.cost|markup/iu)
     }
     assert.equal(downloads.length, 2)
+    servedDetail = { ...detail, cycle_id: 'bcy_fractional',
+      usage_lines: detail.usage_lines.map((line) => ({ ...line, credits_consumed: '9007199254740993.000002' })),
+      credits: { ...detail.credits, consumed: '9007199254740993.000002',
+        opening_balance: '9007199254740993.000001', closing_balance: '-0.000001' } }
+    servedList = { ...list, next_cursor: null,
+      cycles: [{ ...summary, cycle_id: servedDetail.cycle_id }] }
+    await page.goto(`${ADMIN_URL}/admin/billing`, { waitUntil: 'domcontentloaded' })
+    await page.getByRole('link', { name: 'View billing cycles' }).click()
+    await page.getByRole('button', { name: 'View cycle' }).click()
+    await page.getByText(/Opening balance 9,007,199,254,740,993\.000001/u).waitFor()
+    const fractional = await page.locator('body').innerText()
+    assert.match(fractional, /Credits consumed 9,007,199,254,740,993\.000002/u)
+    assert.match(fractional, /Closing balance -0\.000001/u)
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
+    await captureBillingState(page, resolve(proofDir, `${viewport.name}-${label}-fractional.png`))
     servedDetail = { ...detail, state: 'voided', documents: [], document_available: false,
       totals: detail.totals.map((total) => ({ ...total,
         subscription: total.outstanding, usage_charge: total.outstanding,
@@ -158,11 +173,11 @@ try {
     assert.doesNotMatch(await page.getByRole('heading', { name: '2026-07 · Voided' }).locator('..').innerText(),
       /Subscription US\$0|Usage US\$0|Due US\$0|Outstanding US\$0/u)
     assert.equal(await page.getByText('No documents are available yet.').count(), 0)
-    await page.screenshot({ fullPage: true,
-      path: resolve(proofDir, `${viewport.name}-${label}-voided.png`) })
+    await captureBillingState(page, resolve(proofDir, `${viewport.name}-${label}-voided.png`))
     await page.getByRole('button', { name: 'All cycles' }).click()
     await verifyDocumentRecovery(page, { kind: 'cycles', proofDir, label: `${viewport.name}-${label}`,
       ready: () => page.getByRole('button', { name: 'View cycle' }).first().waitFor() })
+    assert.deepEqual(pageErrors, [], 'cycle entry, fractional detail and recovery must not crash the shell')
     await context.close()
     }
   }

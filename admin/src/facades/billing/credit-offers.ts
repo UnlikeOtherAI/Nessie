@@ -1,5 +1,6 @@
 import type { BillingCreditAmount, BillingCreditsManagerV1,
   BillingCreditsV1 } from '@unlikeotherai/billing-statement-protocol'
+import { formatCreditCount } from './credit-display'
 
 type CreditOffer = BillingCreditsManagerV1['funding_policy']['offers'][number]
 type ReloadOption = BillingCreditsManagerV1['automatic_top_up']['options'][number]
@@ -58,7 +59,7 @@ export const creditOfferRate = (offers: readonly Pick<CreditOffer, 'credit_rate'
 export const reloadOptionSentence = (option: Pick<ReloadOption, 'threshold' | 'threshold_value'
   | 'refill_payment_amount' | 'refill_credits_received' | 'credit_rate' | 'monthly_cap'>,
 t: Translate, locale?: string): string => t('autoTopUp.option', {
-  threshold: option.threshold_value?.display ?? new Intl.NumberFormat(locale).format(Number(option.threshold.credits)),
+  threshold: option.threshold_value?.display ?? formatCreditCount(option.threshold.credits, locale),
   price: option.refill_payment_amount.display,
   credits: creditsFigure(option.refill_credits_received, Boolean(option.credit_rate), t, locale),
   cap: option.monthly_cap.display,

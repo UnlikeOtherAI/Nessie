@@ -54,6 +54,9 @@ export const verifyEmptyTeamRecovery = async ({ browser, device, width, output }
       await page.goto(tenant, { waitUntil: 'domcontentloaded' })
       const doorway = page.getByRole('button', { name: 'Choose or create a team', exact: true })
       await doorway.waitFor()
+      const doorwayBox = await doorway.boundingBox()
+      assert.ok(doorwayBox && doorwayBox.width >= 44 && doorwayBox.height >= 44,
+        'the empty-organisation chooser needs a usable touch target')
       assert.equal(await page.locator('.admin-shell').count(), 0)
       if (role === 'owner') await captureBillingState(page, resolve(output, `${device}-empty-team.png`))
       await doorway.click()

@@ -1,4 +1,4 @@
-import { respondBillingShell } from '../billing-organisation/shell.mjs'
+import { respondBillingShell, captureBillingState } from '../billing-organisation/shell.mjs'
 import assert from 'node:assert/strict'
 import { enforceHostedBillingPolicy } from '../billing-cycles/hosted-policy.mjs'
 import { verifyDocumentRecovery } from '../billing-cycles/document-recovery.mjs'
@@ -51,13 +51,15 @@ const list = { ...billingCustomerInvoicesListV1ConformanceFixture, subject,
 const refunded = (amount, amountMinor) => ({ ...detail.totals.refunded_amount,
   amount, amount_minor: amountMinor, display: `US$${amount}` })
 const partialRefund = { ...detail, invoice_id: `${detail.invoice_id}_partial`,
+  number: 'UOA-2026-000003',
   status: 'partially_refunded', totals: { ...detail.totals, refunded_amount: refunded('10', '1000') } }
 const fullRefund = { ...detail, invoice_id: `${detail.invoice_id}_full`,
+  number: 'UOA-2026-000004',
   status: 'refunded', totals: { ...detail.totals, refunded_amount: refunded('50', '5000') } }
 const refundList = { ...list, invoices: [
   ...list.invoices,
   ...[partialRefund, fullRefund].map((invoice) => ({ ...list.invoices[0],
-    invoice_id: invoice.invoice_id, status: invoice.status, totals: invoice.totals })),
+    invoice_id: invoice.invoice_id, number: invoice.number, status: invoice.status, totals: invoice.totals })),
 ] }
 const noteList = { ...list, charge_month: creditNote.charge_month, next_cursor: null,
   invoices: [{ invoice_id: creditNote.invoice_id, kind: creditNote.kind,
@@ -149,12 +151,10 @@ try {
       }
       await page.getByText('Legal document pending').first().waitFor()
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
-      await page.screenshot({ path: resolve(proofDir, `${viewport.name}-${palette}-list.png`),
-        fullPage: true })
+      await captureBillingState(page, resolve(proofDir, `${viewport.name}-${palette}-list.png`))
       await page.getByRole('button', { name: 'View invoice' }).first().click()
-      await page.getByText('Credits purchased 50000').waitFor()
-      await page.screenshot({ path: resolve(proofDir, `${viewport.name}-${palette}-detail.png`),
-        fullPage: true })
+      await page.getByText('Credits purchased 50,000').waitFor()
+      await captureBillingState(page, resolve(proofDir, `${viewport.name}-${palette}-detail.png`))
       const downloadPromise = page.waitForEvent('download')
       await page.getByRole('button', { name: 'Download legal invoice PDF' }).click()
       const download = await downloadPromise
@@ -167,21 +167,18 @@ try {
       await page.getByRole('button', { name: 'View invoice' }).nth(2).click()
       await page.getByText('Partially refunded').waitFor()
       await page.getByText('Refunded US$10').waitFor()
-      await page.screenshot({ path: resolve(proofDir, `${viewport.name}-${palette}-partial-refund.png`),
-        fullPage: true })
+      await captureBillingState(page, resolve(proofDir, `${viewport.name}-${palette}-partial-refund.png`))
       await page.getByRole('button', { name: 'All invoices' }).click()
       await page.getByRole('button', { name: 'View invoice' }).nth(3).click()
       await page.getByText('Refunded US$50').waitFor()
-      await page.screenshot({ path: resolve(proofDir, `${viewport.name}-${palette}-full-refund.png`),
-        fullPage: true })
+      await captureBillingState(page, resolve(proofDir, `${viewport.name}-${palette}-full-refund.png`))
       await page.getByRole('button', { name: 'All invoices' }).click()
       await page.locator('input[type="month"]').fill(creditNote.charge_month)
       await page.getByRole('button', { name: 'View credit note' }).click()
       await page.getByText('Credit note amount $1.56').waitFor()
       await page.getByText('Credit owed $0.6').waitFor()
       assert.equal(await page.getByText('Full invoice gross').count(), 0)
-      await page.screenshot({ path: resolve(proofDir, `${viewport.name}-${palette}-credit-note.png`),
-        fullPage: true })
+      await captureBillingState(page, resolve(proofDir, `${viewport.name}-${palette}-credit-note.png`))
       const noteDownloadPromise = page.waitForEvent('download')
       await page.getByRole('button', { name: 'Download credit note PDF' }).click()
       const noteDownload = await noteDownloadPromise

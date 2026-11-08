@@ -1,6 +1,7 @@
 import type { OrganisationCycles, OrganisationCycle } from '../facades/billing/organisation-types'
 import { downloadBillingCycleDocument } from '../facades/billing/document-download'
 import { useBillingCycleReads } from '../facades/billing/document-reads'
+import { formatCreditCount } from '../facades/billing/credit-display'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -23,7 +24,7 @@ const stateKeys = {
 export const BillingCyclesPage = () => {
   const { t, i18n } = useTranslation('billing')
   const credits = (value: string | null) => value === null ? t('cycles.pending')
-    : new Intl.NumberFormat(i18n.resolvedLanguage ?? i18n.language).format(BigInt(value))
+    : formatCreditCount(value, i18n.resolvedLanguage ?? i18n.language)
   const utcDate = (value: string) => new Intl.DateTimeFormat(i18n.resolvedLanguage ?? i18n.language, {
     day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
   }).format(new Date(value))
