@@ -61,6 +61,15 @@ test('all offered movement predicates read committed records, categories, tags, 
   }
 })
 
+test('account/currency filters keep the matching transfer leg and separate fees remain searchable', () => {
+  let session = edit(draft(), 'transaction_filters', { select_591: 'Euro account', select_592: 'Transfer', select_3314: 'EUR' })
+  session = run(session, 'transaction_filters', 'button_600').session
+  assert.deepEqual(ids(session), ['movement-transfer-october-in'])
+  assert.match(JSON.stringify(present(session).screen), /€115.00/)
+  session = setFinanceSearch(initial(), 'transactions', 'input_559', 'Transfer fee')
+  assert.deepEqual(ids(session), ['movement-transfer-october-fee'])
+})
+
 test('invalid amounts, precision, dates, range order and unknown options cannot replace applied filters', () => {
   for (const values of [{ input_3312: 'NaN' }, { input_3312: '1e2' }, { input_3312: '-1' },
     { input_3312: '1.001', select_3314: 'GBP' }, { input_595: '2026-02-30' },
