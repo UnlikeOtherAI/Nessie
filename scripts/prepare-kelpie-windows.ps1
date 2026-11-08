@@ -50,7 +50,7 @@ if (!(Select-String -LiteralPath $wrapperCache -Pattern '^USE_SANDBOX:BOOL=ON$' 
     throw 'CEF wrapper must retain its sandbox and static runtime'
 }
 $build = Join-Path $out 'build'
-Run { cmake -S (Join-Path $root 'native/kelpie/windows') -B $build -G Ninja -DCMAKE_BUILD_TYPE=Release "-DCEF_ROOT=$CefRoot" "-DCEF_WRAPPER=$CefWrapper" }
+Run { cmake -S (Join-Path $root 'native/kelpie/windows') -B $build -G Ninja -DCMAKE_BUILD_TYPE=Release -DNESSIE_KELPIE_TESTS=OFF "-DCEF_ROOT=$CefRoot" "-DCEF_WRAPPER=$CefWrapper" }
 Run { cmake --build $build --target nessie_kelpie --parallel 2 }
 $stage = [IO.Path]::GetFullPath((Join-Path $root 'desktop/src-tauri/resources/kelpie-windows'))
 # Check every child component before recursively replacing this fixed generated directory.
@@ -70,7 +70,7 @@ if (Test-Path -LiteralPath $stage) {
 }
 New-Item -ItemType Directory -Force -Path $stage | Out-Null
 [IO.File]::WriteAllText((Join-Path $stage 'generated.txt'), ("Nessie Kelpie build output" + [char]10))
-Get-ChildItem -LiteralPath $build -File | Where-Object { $_.Extension -in @('.exe', '.dll', '.pak', '.dat', '.bin', '.json') } |
+Get-ChildItem -LiteralPath $build -File | Where-Object { $_.Name -eq 'nessie_kelpie.exe' -or $_.Extension -in @('.dll', '.pak', '.dat', '.bin', '.json') } |
     Copy-Item -Destination $stage
 Copy-Item -Recurse -LiteralPath (Join-Path $build 'locales') -Destination (Join-Path $stage 'locales')
 Copy-Item -LiteralPath (Join-Path $sdk 'LICENSE') -Destination (Join-Path $stage 'KELPIE-LICENSE.txt')

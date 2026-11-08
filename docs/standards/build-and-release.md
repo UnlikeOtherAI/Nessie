@@ -392,3 +392,8 @@ AppDelegate, and hosts the browser in a modal or connected-display scene. iOS 27
 registers a scene accessory; older iOS uses the noninteractive external role.
 The cache conflict and unclaimed native verification remain recorded in the
 [integration plan](../plans/2026-11-08-embedded-kelpie.md).
+
+The Windows embedded-browser preparation explicitly disables its CMake test
+targets and stages only the browser bootstrap EXE plus runtime resources. Native
+contract-test executables left in a reused build directory are verification
+artifacts and must not enter the app package.
