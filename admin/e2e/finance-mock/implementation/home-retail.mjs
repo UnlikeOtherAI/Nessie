@@ -130,7 +130,7 @@ try {
       await field('input_293', 'bad'); await click('Switch team'); await wait('team_switch')
       await click('Save and continue to Retail')
       await wait('receipt_review'); await page.getByText(/finite, non-negative amount/).first().waitFor()
-      await capture('receipt-switch-invalid'); await field('input_293', '127.00'); await click('Switch team')
+      await observe('receipt-switch-invalid'); await field('input_293', '127.00'); await click('Switch team')
       await wait('team_switch'); await click('Keep editing'); await wait('receipt_review')
       assert.equal(await page.locator('#finance-input_293').inputValue(), '127.00')
       await click('Switch team'); await wait('team_switch'); await click('Discard and continue to Retail')
@@ -145,7 +145,7 @@ try {
     else { await wait('receipt_saved') }
     if (!base) { await click('Keep editing'); await wait('receipt_review')
       assert.equal(await page.locator('#finance-input_293').inputValue(), '136.00')
-      await click('Save changes'); await wait('receipt_saved'); await capture('offline-kept-readback') }
+      await click('Save changes'); await wait('receipt_saved'); await observe('offline-kept-readback') }
     await start(); await menu('Invoices'); await click('New invoice'); await wait('invoice_new')
     await field('input_937', '425.00'); await click('Switch team'); await wait('team_switch'); await capture('invoice-switch')
     await click(base ? 'Save and switch to Retail' : 'Save and continue to Retail')
