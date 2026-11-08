@@ -1,7 +1,10 @@
 # Post-fix Finance delivery
 
-Status: implementation and rendered acceptance in progress. No final PR or
-statutory-readiness approval exists. The four post-fix reviews inspected
+Status: implementation and local rendered acceptance complete under
+[the integrated receipt matrix](implementation/12-integration-acceptance.md).
+[Delivery PR #1652](https://github.com/UnlikeOtherAI/Nessie/pull/1652) records
+the required checks and merge state. No statutory-readiness approval is claimed.
+The four post-fix reviews inspected
 `9d63a5afad76c23fcf645a61e331caa6f3c193d0`; their reports/probes are integrated.
 A passing characterization probe reproduces its observations, including defects;
 it is not a product acceptance pass.
