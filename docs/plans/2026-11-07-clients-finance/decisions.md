@@ -148,3 +148,7 @@ The security perspective is integrated below. These refinements preserve all 116
 R5-SECURITY-01 is accepted: W05/W11 must register native Finance source authority in the existing disclosure sink, including summaries, delegated return, streaming and checkpoints. Added SEC-017 for unequal room audiences, unattended sponsor limits and legitimate live requested sharing. Reading the governing disclosure standard also clarified SEC-016: its stale-context rule applies to protected unreleased material, while a legitimate requested share becomes the room's own content and follows room-history rights. No extra sharing approval or separate Finance approval inbox is introduced.
 
 Round 5 is complete: five reports integrated, four findings resolved. There are now 117 uniquely identified, owned and unchecked evaluations. The existing review process closes design decisions only. Round 6 will independently test these final allocation, prediction-output and audience changes before implementation begins.
+
+## Round 6 experience disposition
+
+[Experience review](reviews/round-6-experience.md), original 672b952efad49368a8611b7d0c1c0b5cb91de2b1, substantiated no new defect. It checked live/demo routes, copied bindings, drafts, recovery, settlement roles, unavailable prediction outputs and legitimate requested sharing. The other four final perspectives are pending; all 117 implementation cases remain unchecked.
