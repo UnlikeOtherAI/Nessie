@@ -5,12 +5,13 @@ import * as Layer from 'effect/Layer'
 import * as Schema from 'effect/Schema'
 import * as Socket from 'effect/socket/Socket'
 import { RpcClient, RpcSerialization } from 'effect/rpc'
-import { ExecutorT3Error } from '@nessie/executor-protocol/t3-session'
+import { ExecutorT3Error, ExecutorT3Request } from '@nessie/executor-protocol/t3-session'
 import { OrchestrationV2GetThreadProjectionError, ThreadId } from '@nessie/t3-session-source/contracts'
 import { SocketFrameParts } from '@nessie/t3-session-source/engine'
 import { T3GatewayRpcGroup } from '../src/services/t3-session-gateway/rpc.js'
-import { prepareT3RpcRequest } from '../src/services/t3-session-gateway/dispatch.js'
-import { base, finiteResult, openWire, streamResult, wireFixture } from './support/t3-session-wire.js'
+import { dispatchT3Finite, isT3StreamRequest, prepareT3RpcRequest, t3GatewayOperation,
+  t3GatewayRequestPolicy } from '../src/services/t3-session-gateway/dispatch.js'
+import { base, finiteResult, openWire, route, streamResult, wireFixture } from './support/t3-session-wire.js'
 
 const request = (id: string, tag: string, payload: unknown) =>
   JSON.stringify({ _tag: 'Request', id, tag, payload, headers: [] })
@@ -104,6 +105,59 @@ test('caller command identity survives retries; missing non-command receipt iden
     'other-operation', binding.invalidated))
   await assert.rejects(prepareT3RpcRequest(binding, 'orchestration.forceStopThread',
     { threadId: 'opaque:thread' }, undefined, binding.invalidated))
+})
+
+test('refs refresh requires a receipt at preparation and direct dispatch; strings cannot enable it', async t => {
+  let dispatched = 0
+  const { binding } = await wireFixture(t, {
+    finite: async () => { dispatched++; throw new Error('unexpected broker call') },
+  })
+  const input = { cwd: 'C:/synthetic/workspace', refresh: true }
+  await assert.rejects(prepareT3RpcRequest(binding, 'vcs.listRefs', input, undefined, binding.invalidated))
+  // The older generic source ledger accepts this. The shared gateway dispatch
+  // still refuses it, including callers that did not use prepareT3RpcRequest.
+  const unreceipted = Schema.decodeUnknownSync(ExecutorT3Request)({ ...route,
+    kind: 'request', method: 'vcs.listRefs', input })
+  assert.equal(isT3StreamRequest(unreceipted), false)
+  if (isT3StreamRequest(unreceipted)) throw new Error('expected finite fixture')
+  await assert.rejects(dispatchT3Finite(binding, unreceipted, binding.invalidated), /INVALID_REQUEST/)
+  await assert.rejects(prepareT3RpcRequest(binding, 'vcs.listRefs',
+    { cwd: input.cwd, refresh: 'true' }, 'refs:refresh', binding.invalidated))
+  assert.equal(dispatched, 0)
+})
+
+test('refs refresh retains its retry identity and demands mutation admission from the broker', async t => {
+  const { binding } = await wireFixture(t, { finite: async request => {
+    assert.equal(t3GatewayRequestPolicy(request).admission, 'mutation')
+    assert.equal(t3GatewayRequestPolicy(request).receipt, 'durable-command-or-delivery')
+    assert.equal(request.commandId, 'refs:refresh')
+    // A receipt ID does not prove a mutation grant. Preserve this refusal.
+    throw new Error('synthetic mutation admission denied')
+  } })
+  const input = { cwd: 'C:/synthetic/workspace', refresh: true }
+  const first = await prepareT3RpcRequest(binding, 'vcs.listRefs', input, 'refs:refresh', binding.invalidated)
+  const retry = await prepareT3RpcRequest(binding, 'vcs.listRefs', input, 'refs:refresh', binding.invalidated)
+  assert.equal(first.commandId, retry.commandId)
+  assert.notEqual(first.correlationId, retry.correlationId)
+  if (isT3StreamRequest(first)) throw new Error('expected finite fixture')
+  await assert.rejects(dispatchT3Finite(binding, first, binding.invalidated), /mutation admission denied/)
+})
+
+test('refs read keeps owner authority and needs no receipt; tool metadata declares the refresh condition', async t => {
+  const { binding } = await wireFixture(t)
+  for (const input of [{ cwd: 'C:/synthetic/workspace' }, { cwd: 'C:/synthetic/workspace', refresh: false }]) {
+    const request = await prepareT3RpcRequest(binding, 'vcs.listRefs', input, undefined, binding.invalidated)
+    assert.equal(request.commandId, undefined)
+    const policy = t3GatewayRequestPolicy(request)
+    assert.equal(policy.admission, 'read')
+    assert.equal(policy.authority, 'owner')
+    assert.equal(policy.receipt, 'none')
+  }
+  const descriptor = t3GatewayOperation('vcs.listRefs')
+  assert.equal(descriptor.receipt, 'conditional-refresh')
+  assert.equal(descriptor.annotations?.readOnlyHint, false)
+  assert.deepEqual(descriptor.inputPolicies, [{ when: { field: 'refresh', equals: true },
+    admission: 'mutation', receipt: 'durable-command-or-delivery' }])
 })
 
 test('executor-lane loss closes a healthy public socket and releases the binding', async t => {

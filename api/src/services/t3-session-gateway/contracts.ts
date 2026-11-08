@@ -26,7 +26,12 @@ export interface T3GatewayBinding {
   current(signal: AbortSignal): Promise<Omit<ExecutorT3Routing, 'correlationId' | 'relayOrdinal'>>
   /** Authorize every decoded target, filter every referenced result, fence before release. */
   http(request: ExecutorT3HttpRequest, signal: AbortSignal): Promise<T3HttpReply>
-  /** Claim/reconcile the existing command receipt; interruption cancels demand, not work. */
+  /**
+   * Claim/reconcile the existing receipt; interruption cancels demand, not work.
+   * Input-aware admission is mandatory: vcs.listRefs with refresh === true needs
+   * mutation admission and a durable-command-or-delivery receipt even though the
+   * generic source ledger says none. A commandId supplies no authority by itself.
+   */
   finite(request: T3FiniteRequest, signal: AbortSignal): Promise<T3FiniteReply>
   /** Pull-based bounded demand. return()/abort releases subscription and host credits. */
   stream(request: T3StreamRequest, signal: AbortSignal): AsyncIterable<T3StreamReply>

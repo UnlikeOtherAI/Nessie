@@ -5,7 +5,8 @@ import type { T3GatewayIngress } from './contracts.js'
 
 export * from './contracts.js'
 export { dispatchT3Http, dispatchT3Finite, dispatchT3Stream, prepareT3RpcRequest,
-  t3GatewayOperation, t3GatewayHttpOperation, isT3Method, isT3StreamRequest } from './dispatch.js'
+  t3GatewayOperation, t3GatewayRequestPolicy, t3GatewayHttpOperation,
+  isT3Method, isT3StreamRequest } from './dispatch.js'
 export { T3GatewayRpcGroup, type T3GatewayRpcHandler } from './rpc.js'
 
 /** Call only with the integrated canonical ingress/broker, never an allow-all adapter. */
