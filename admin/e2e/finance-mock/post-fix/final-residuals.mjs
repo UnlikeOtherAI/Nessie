@@ -201,12 +201,24 @@ try {
       assert.equal(await screen('agent_file').getByText(/manual-1|revision 2/).count(), 0)
       const tableGeometry = await screen('agent_file').locator('table').last().evaluate(table => {
         const viewport = table.closest('.admin-expandable-table__viewport') ?? table.parentElement
-        return { edge: table.querySelector('thead th:last-child').getBoundingClientRect().right,
-          viewport: viewport.getBoundingClientRect().right, scrollWidth: table.scrollWidth,
-          width: viewport.clientWidth }
+        const bounds = viewport.getBoundingClientRect(), heading = table.querySelector('thead')
+        const cells = [...table.querySelectorAll('tbody td'),
+          ...heading.getBoundingClientRect().height > 1 ? table.querySelectorAll('thead th') : []]
+        const clipped = cells.flatMap(cell => {
+          const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT), texts = []
+          while (walker.nextNode()) {
+            const text = walker.currentNode
+            if (!text.textContent.trim()) continue
+            const range = document.createRange(); range.selectNodeContents(text)
+            for (const rect of range.getClientRects()) if (rect.width > 0
+              && (rect.right > bounds.right + 1 || rect.left < bounds.left - 1)) texts.push(text.textContent)
+          }
+          return texts
+        })
+        return { clipped, scrollWidth: table.scrollWidth, viewportWidth: viewport.clientWidth }
       })
-      assert.ok(tableGeometry.edge <= tableGeometry.viewport + 1, 'All desktop export columns fit')
-      assert.ok(tableGeometry.scrollWidth <= tableGeometry.width + 1, 'No clipped export values')
+      assert.deepEqual(tableGeometry.clipped, [], 'Every export heading and value is visible')
+      results.flows.push({ width, flow: 'export heading/value geometry', tableGeometry })
     }
     const receiptFile = JSON.parse(await download('receipt-credit'))
     assert.equal(receiptFile.rows.find(row => row.values.reference === 'FINAL-CREDIT').documentSign, -1)
