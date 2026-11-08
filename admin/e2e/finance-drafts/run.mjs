@@ -141,12 +141,20 @@ try {
       fixture.holdDraftReads()
       await page.evaluate(() => window.dispatchEvent(new Event('focus')))
       await fixture.waitForDraftRead(); await page.clock.fastForward(31_001)
-      fixture.setView(false); fixture.releaseDraftReads()
+      await page.getByRole('textbox', { name: 'Legal name', exact: true }).first().waitFor({ state: 'detached' })
+      fixture.setView(false)
+      // Observe a new authoritative denial independently of the old held success.
+      await page.evaluate(() => window.dispatchEvent(new Event('focus')))
       await page.getByText(/You do not have current access/).waitFor()
+      fixture.releaseDraftReads(); await fixture.waitForDraftDelivery(); await settled(page)
       assert.equal(await page.getByRole('textbox', { name: 'Legal name', exact: true }).count(), 0)
       assert.equal(fixture.attempts.length, 0)
       await capture(page, 'view-revoked')
       evidence.push({ name: 'request-start-expiry-and-view-revocation', delivered: fixture.delivered })
+    } catch (error) {
+      await page.screenshot({ path: resolve(shots, '390-failed-expiry.png'), fullPage: true })
+      failures.push({ name: 'expiry', body: await page.locator('body').innerText(), error: String(error) })
+      throw error
     } finally { fixture.releaseDraftReads(); await context.close() }
   }
   // Source-file denial remains separate from retained document access.

@@ -37,6 +37,7 @@ export const createFinanceDraftFixture = () => {
     filename: 'same-evidence.txt', mime: 'text/plain', kind: 'file', sizeBytes: i ? '34' : '12', width: null,
     height: null, hasThumbnail: false, uploaderUserId: null, downloadPath: '/api/attachments/' + id,
     thumbnailPath: null, inline: false, external: null, removed: null, createdAt: '2026-11-08T00:00:00Z' })) }).attachments
+  let deliveryReady = Promise.resolve(); let deliveryNotify = () => {}
   const delivered = []
   const receipt = (id, key, revision, action) => ({ operationId: key, key, contractVersion: 1,
     inputHash: 'a'.repeat(64), draftId: id, revision, action, outcome: 'committed',
@@ -67,8 +68,10 @@ export const createFinanceDraftFixture = () => {
     competingSave: id => { const row = rows.get(id); row.revision++; row.content.terms = field('Other tab accepted words') },
     tombstone: id => { const row = rows.get(id); row.revision++; row.deletedAt = '2026-11-08T01:00:00Z' },
     holdDraftReads: () => { hold = new Promise(done => { release = done });
-      heldReady = new Promise(done => { notify = done }) },
+      heldReady = new Promise(done => { notify = done });
+      deliveryReady = new Promise(done => { deliveryNotify = done }) },
     waitForDraftRead: () => heldReady,
+    waitForDraftDelivery: () => deliveryReady,
     releaseDraftReads: () => { hold = null; release() },
     async respond(route, request) {
       const url = new URL(request.url()); const path = url.pathname; const method = request.method()
@@ -132,7 +135,7 @@ export const createFinanceDraftFixture = () => {
         const snapshot = structuredClone(row); const barrier = hold
         if (barrier) { notify(); await barrier }
         if (snapshot.deletedAt) return refuse(route, 410, 'FINANCE_DRAFT_GONE')
-        delivered.push({ id, revision: snapshot.revision }); return answer(route, snapshot)
+        delivered.push({ id, revision: snapshot.revision }); deliveryNotify(); return answer(route, snapshot)
       }
       const body = request.postDataJSON(); attempts.push({ method, body: structuredClone(body) })
       if (refuseStorageAttempt) { refuseStorageAttempt = false; return route.abort('failed') }
