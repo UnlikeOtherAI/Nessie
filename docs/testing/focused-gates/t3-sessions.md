@@ -10,6 +10,16 @@ constraints. They register no UI surface or installed runtime capability.
 The source-only cache and resolver gate is `test:t3-session-source` on
 `@nessie/t3-session-source`; its network-free Git retry fixtures need no database
 or build. The public executor graph is `--root-turbo-json=scripts/turbo.public.json`.
+The normal generated package gate is `test:t3-session-engine` on
+`@nessie/t3-session-source`, with `build` and its frozen `prepare:engine`
+prerequisite. It exercises ordinary package imports, actual consumer Effect/
+codec/tag identity, strict Bundler/NodeNext required-port and negative types,
+and the original synthetic SQLite migration/history/replay/prune/reopen assertions.
+It needs no PostgreSQL or provider. See [the package contract](../../../executor/docs/session-engine-package.md).
+The local-only `test:t3-session-engine-browser` task builds the three normal
+browser contract entries and imports the self-contained module in headless
+Chromium. It rejects engine, Node builtin and Node platform leakage through
+shared chunks. It runs no product UI build and stays outside ordinary test/CI.
 `test:t3-session-engine-plugins` on the public root accepts the verified capsule,
 full committed contract-helper revision and SHA-256 as task arguments; it runs
 both actual esbuild plugin orders. On Windows, invoke
