@@ -117,6 +117,8 @@ function assertNoPdfActions(pdf: PDFDocument) {
     else if (object instanceof PDFArray) object.asArray().forEach(inspect)
     else if (object instanceof PDFDict) {
       for (const [key, value] of object.entries()) {
+        const resolved = pdf.context.lookup(value)
+        if (key.decodeText() === 'Annots' && resolved instanceof PDFArray && resolved.size() === 0) continue
         assert.equal(forbidden.has(key.decodeText()), false, key.asString())
         inspect(value)
       }
@@ -126,6 +128,9 @@ function assertNoPdfActions(pdf: PDFDocument) {
 }
 
 test('PDF action inspection rejects actual catalogue actions and page annotations', async () => {
+  const plain = await PDFDocument.create()
+  plain.addPage().node.set(PDFName.of('Annots'), plain.context.obj([]))
+  assertNoPdfActions(plain)
   for (const name of ['JavaScript', 'URI', 'OpenAction', 'AA', 'EmbeddedFiles', 'Annots']) {
     const pdf = await PDFDocument.create()
     pdf.catalog.set(PDFName.of(name), pdf.context.obj({ S: 'JavaScript' }))
@@ -188,7 +193,7 @@ test('credit shows original versus credited components and exact cumulative-roun
   const result = await renderFinanceNativeDocument(input)
   const inspected = await inspectPdf(result.pdf.bytes)
   for (const expected of ['Dobropis', 'Původní faktura', 'SYN-2026-001', 'SYN-CREDIT-001',
-    'Původní základ', 'Opravený základ', 'Původní daň', 'Opravená daň', '0.03 CZK', '0.01 CZK', '0.02 CZK']) {
+    'Původní základ', 'Snížení základu', 'Původní daň', 'Snížení daně', '0.03 CZK', '0.01 CZK', '0.02 CZK']) {
     assert.ok(inspected.text.includes(expected), expected)
   }
 })

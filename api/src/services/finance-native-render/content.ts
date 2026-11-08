@@ -22,10 +22,10 @@ const words = {
     discount: 'Sleva', basis: 'Režim daně', inclusive: 'Včetně daně', exclusive: 'Bez daně', none: 'Daň se neuplatňuje',
     taxes: 'Složky daně', line: 'Položka', component: 'Složka', rate: 'Sazba', tax: 'Daň',
     totals: 'Součty', terms: 'Podmínky', original: 'Původní faktura', reason: 'Důvod opravy',
-    originalNet: 'Původní základ', creditNet: 'Opravený základ', originalTax: 'Původní daň', creditTax: 'Opravená daň',
+    originalNet: 'Původní základ', creditNet: 'Snížení základu', originalTax: 'Původní daň', creditTax: 'Snížení daně',
     policy: 'Přijatá pravidla výpočtu', catalogue: 'Katalog měn', rules: 'Pravidla dodavatele',
     statements: 'Přijatá sdělení dokladu', version: 'Verze dokladu', originalTotal: 'Původní celkem',
-    originalLine: 'Původní položka', creditLine: 'Opravená položka' },
+    originalLine: 'Původní položka', creditLine: 'Položka dobropisu' },
 } as const
 
 /** Whitespace layout only. Control and direction overrides must not disguise financial facts. */
