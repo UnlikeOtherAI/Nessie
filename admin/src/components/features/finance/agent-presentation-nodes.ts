@@ -27,8 +27,10 @@ export const agentBody = (source: MockScreen, body: MockNode[]): MockScreen => {
   const grouped: MockNode[] = []
   for (const node of body) {
     const last = grouped.at(-1)
-    if (node.component === 'button' && last?.id.startsWith('agent-actions-')) last.children!.push(node)
-    else if (node.component === 'button') grouped.push({ id: `agent-actions-${node.id}`, component: 'row', children: [node] })
+    const button = { ...node, props: { ...node.props, wrapLabel: true } }
+    if (node.component === 'button' && last?.id.startsWith('agent-actions-')) last.children!.push(button)
+    else if (node.component === 'button') grouped.push({ id: `agent-actions-${node.id}`, component: 'row',
+      props: { wrapActions: true }, children: [button] })
     else grouped.push(node)
   }
   return replaceFinanceBody(source, grouped)
