@@ -18,8 +18,9 @@ WORKDIR /app
 # slim base omits it (otherwise Prisma warns and falls back to the wrong engine).
 # git fetches the pinned private Deep.Agent and remember.ninja packages through
 # BuildKit secrets that never enter an image layer.
+# Python, make and g++ compile native dependencies when no prebuilt binary exists.
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends openssl ca-certificates git libarchive-tools \
+  && apt-get install -y --no-install-recommends openssl ca-certificates git libarchive-tools python3 make g++ \
   && rm -rf /var/lib/apt/lists/*
 
 RUN corepack enable

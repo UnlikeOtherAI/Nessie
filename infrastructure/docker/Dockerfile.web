@@ -8,7 +8,7 @@ WORKDIR /app
 # BuildKit secret, available only to the install command. The system CA bundle
 # lets Git validate GitHub's certificate.
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends ca-certificates git \
+  && apt-get install -y --no-install-recommends ca-certificates git python3 make g++ \
   && rm -rf /var/lib/apt/lists/*
 
 COPY pnpm-lock.yaml package.json pnpm-workspace.yaml tsconfig.base.json turbo.json eslint.config.js ./
