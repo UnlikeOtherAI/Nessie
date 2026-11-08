@@ -284,6 +284,10 @@ export {
 } from './folder-sync-person.js'
 export { runFolderSyncSweeps } from './folder-sync-sweeps.js'
 export { readExecutorMonitor } from './executor-monitor.js'
+export { recordT3ExecutorReceipt } from './t3-session/receipts/intake.js'
+export { expireT3Deliveries } from './t3-session/receipts/expiry.js'
+export { recordT3SourceUnavailable } from './t3-session/source-index/observation.js'
+export { T3BrokerError } from './t3-session/broker/validation.js'
 
 export {
   expireSessionActionSecrets, requestExecutorSessionAction, readExecutorSessionAction,

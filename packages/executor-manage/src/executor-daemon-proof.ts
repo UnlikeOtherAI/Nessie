@@ -34,6 +34,8 @@ const machineKey = (encoded: string) => {
  * (`attachment`) is not a receipt, and a receipt is not a poll.
  */
 export type ExecutorDaemonControlType =
+  | 't3_receipt'
+  | 't3_catalog'
   | 'session_view'
   | 'attachment'
   | 'browser_cookie_import.poll'

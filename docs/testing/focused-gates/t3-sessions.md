@@ -1,5 +1,22 @@
 # T3 session verification gates
 
+## Broker intake
+
+The authored `test:t3-session-broker` gate covers paired-machine signatures,
+offered-attempt correlation, concurrent receipt retries, immutable evidence,
+vault-persistence gating, bounded expiry, retained tombstones and capture locks.
+Its API leg uses the production daemon registrar and real database rows.
+It is not yet qualified; the [intake checkpoint and missing publication contracts](../../plans/2026-11-07-t3-coding-sessions/broker-intake.md)
+record its limits.
+
+After the coordinator grants a serial heavy window, install/build this worktree's
+own dependencies and migrate its isolated target. Export `DATABASE_URL` and
+`TZ=UTC`; run `pnpm exec turbo run test:t3-session-broker
+--filter=@nessie/executor-manage --filter=@nessie/api --concurrency=1`.
+The test scripts cap Node at 512 MiB; compiler prerequisites retain the existing
+5 GiB ceiling. No browser, native, live-provider or source-import job belongs to
+this gate. No database means skipped cases, not passing database coverage.
+
 Retained capture has a build-free `test:t3-session-import-source` gate on
 `@nessie/executor` with explicit `T3_SESSION_IMPORT_REFERENCE`, concurrency one
 and a 512 MiB process. `test:t3-session-import` depends on the actual executor

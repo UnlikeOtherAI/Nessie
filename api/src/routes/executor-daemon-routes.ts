@@ -37,6 +37,7 @@ import type { RouteDeps } from './types.js'
 import { notifyExecutorLeaseChanges } from './executor-leases.js'
 import { enqueueAttachmentThumbnail } from '@nessie/team-admin'
 import { registerExecutorDaemonSocketRoute } from './executor-daemon-socket-route.js'
+import { registerT3SessionBrokerIntake } from '../services/t3-session-broker.js'
 
 // The signed description, ids, epoch and signature beside the base64: well
 // under this, which leaves no room for a second image.
@@ -46,6 +47,7 @@ const ATTACHMENT_ENVELOPE_BYTES = 16 * 1024
 export const registerExecutorDaemonRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma } = deps
   registerExecutorDaemonSocketRoute(app, deps)
+  registerT3SessionBrokerIntake(app, deps)
   app.post(
     '/api/executor-daemon/challenge',
     { config: { public: true } },
