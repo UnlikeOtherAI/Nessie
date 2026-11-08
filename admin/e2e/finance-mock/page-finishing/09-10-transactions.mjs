@@ -49,9 +49,11 @@ try {
       await page.evaluate(() => Promise.all([...document.images].map(image => image.decode().catch(() => {}))))
       await page.evaluate(async () => (await import('/src/navigation/transition-state.ts')).whenStackSettled())
     }
-    const start = async (id, expected = id) => {
+    const start = async (id, expected = id, assistant = false) => {
       await createCasePage()
-      await page.goto(`${ADMIN_URL}/e2e/finance-mock/index.html?${id ? `screen=${id}` : 'entry=menu'}`, { waitUntil: 'domcontentloaded' })
+      const entry = id ? `screen=${id}` : 'entry=menu'
+      await page.goto(`${ADMIN_URL}/e2e/finance-mock/index.html?${entry}${assistant ? '&assistant=1' : ''}`,
+        { waitUntil: 'domcontentloaded' })
       if (expected) await wait(expected)
     }
     const capture = async name => {
