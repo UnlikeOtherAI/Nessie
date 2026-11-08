@@ -119,6 +119,16 @@ distinguishes what has been integrated, fetched or merely reported.
 
 ## Acceptance evidence and gates
 
+Real retained-history acceptance compares **all sessions on each individual
+computer**, not a sample or equal counts. Preserve exact environment, physical
+source, app and native identities and each original surface's order through all
+pages. Compare full redacted transcripts, inherited rows, attachments, pending
+requests and incremental events at a common source watermark; live changes are
+inconclusive until a bounded stable retry succeeds. Missing authorized historical
+sessions never become an acceptable subset. The [independent comparison gate](../../testing/t3-coding-sessions.md)
+records original ordering, executable checks, per-machine observations and exact
+missing producer interfaces. Its partial MCP baseline is not full parity.
+
 Each implementation record names criterion IDs, source SHA, public executor SHA,
 upstream engine SHA, exact installed artifact digest/version, host/OS/provider,
 entry point, sanitized command/run identities, steps, observed state and failures.
