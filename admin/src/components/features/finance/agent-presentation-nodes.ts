@@ -13,8 +13,9 @@ export const agentFacts = (id: string, values: [string, string][]): MockNode => 
     columns: [{ key: 'label', label: 'Field' }, { key: 'value', label: 'Value' }],
     rows: values.map(([key, value]) => ({ labelKey: `agentTasks.${key}`, value })) },
 })
-export const agentTable = (id: string, columns: string[], rows: string[][]): MockNode => ({ id, component: 'table',
-  presentation: { kind: 'table', stack: true },
+export const agentTable = (id: string, columns: string[], rows: string[][], numeric: string[] = []): MockNode => ({
+  id, component: 'table', presentation: { kind: 'table', stack: true,
+    numericColumns: columns.flatMap((key, index) => numeric.includes(key) ? [`c${index}`] : []) },
   props: { columns: columns.map((key, index) => ({ key: `c${index}`, labelKey: `agentTasks.${key}`, label: key })),
     rows: rows.map(row => Object.fromEntries(row.map((value, index) => [`c${index}`, value]))) },
 })

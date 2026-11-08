@@ -55,8 +55,14 @@ export const projectAgentRecord = (source: MockScreen, screen: string, session: 
         agentButton('button_1619', 'capabilities', 'agent_capabilities')] : [],
     ])
   }
-  if (!projected && screen === 'agent_picker') projected = agentBack(source,
-    agents.picker?.screen ?? agentComposer(agents.actor))
+  if (!projected && screen === 'agent_picker') {
+    const identities: Record<string, { label: string; initials: string }> = {
+      section_2497: { label: 'CFO', initials: 'CFO' },
+      section_2503: { label: 'Personal assistant', initials: 'PA' },
+    }
+    projected = mapFinanceScreen(agentBack(source, agents.picker?.screen ?? agentComposer(agents.actor)),
+      node => identities[node.id] ? { ...node, presentation: { kind: 'record', identity: identities[node.id] } } : node)
+  }
   if (!projected && screen === 'agent_chart') {
     const definition = selectFinanceAnalysis(session).definition
     projected = mapFinanceScreen(source, node => node.id === 'paragraph_1708' ? { ...node,
