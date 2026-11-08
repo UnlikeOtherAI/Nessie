@@ -106,6 +106,15 @@ for missing native continuity evidence.
 
 ## Native associations and original lifecycle
 
+The shared user-facing catalog distinguishes T3, native Codex and native Claude
+as sources independently of the provider used by a turn. Catalog keys, cursors,
+deep links and client caches must retain source plus admitted computer/root and
+exact original identity. A native alias is a relationship, not a replacement
+primary identity. A T3 thread remains in the T3 catalog when its native alias
+also appears under Codex or Claude; linking it never imports the other row's
+access rights or merges transcripts. See the
+[three-source scope](overview.md#session-sources).
+
 The alias primary key is `(executorId, environmentId, threadId, driver, nativeId,
 continuationHomeKey, historyHomeKey)`. A nonunique index on `(executorId,
 environmentId, driver, nativeId, continuationHomeKey)` returns every association.
