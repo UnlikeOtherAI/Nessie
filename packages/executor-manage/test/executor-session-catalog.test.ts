@@ -1,8 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { listExecutorSessionCatalog } from '../src/executor-session-catalog.js'
+import { listExecutorSessionCatalog as readCatalog } from '../src/executor-session-catalog.js'
 import { leaseTestPrisma, seedLeaseWorld } from './lease-fixture.js'
+
+const listExecutorSessionCatalog = (...args: [Parameters<typeof readCatalog>[0],
+  Parameters<typeof readCatalog>[1], Parameters<typeof readCatalog>[2]]) => readCatalog(...args, 'https://nessie.example')
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -27,7 +30,7 @@ dbTest('native catalog pages before filtering, excludes T3 using either provider
     const first = await listExecutorSessionCatalog(prisma, world.holderContext, query)
     assert.deepEqual(first.sections.map(section => section.source), ['t3', 'codex', 'claude', 'terminal'])
     const codex = first.sections[1]!
-    assert.equal(first.sections[0]?.availability, 'unavailable')
+    assert.equal(first.sections[0]?.availability, 'directory')
     assert.ok(codex.availability === 'reported' && codex.nextCursor)
     assert.deepEqual(codex.rows.map(row => row.sessionId), [ids[1]])
     assert.equal('totalCostUsd' in codex.rows[0]!, false)
@@ -43,7 +46,8 @@ dbTest('native catalog pages before filtering, excludes T3 using either provider
     await assert.rejects(listExecutorSessionCatalog(prisma, world.holderContext,
       { ...continuation, cursor: 'not-a-cursor' }), /another catalog/)
     const denied = await listExecutorSessionCatalog(prisma, world.memberContext, query)
-    assert.ok(denied.sections.every(section => section.availability === 'unavailable' || section.rows.length === 0))
+    assert.ok(denied.sections.every(section => section.availability === 'reported' ? section.rows.length === 0
+      : section.availability === 'directory' ? section.environments.length === 0 : true))
     // Ambient project is intentionally irrelevant to selected-team session access.
     const otherProject = { ...world.holderContext, tenant: { ...world.holderContext.tenant, projectId: randomUUID() } }
     assert.deepEqual(await listExecutorSessionCatalog(prisma, otherProject, query), first)

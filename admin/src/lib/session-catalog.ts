@@ -17,7 +17,8 @@ export const mergeSessionCatalogPages = (pages: readonly ExecutorSessionCatalog[
 }
 
 /** Keep the existing detail route; the source is explicit and survives reload. */
-export const sessionCatalogPath = (row: Pick<NativeSessionCatalogRow, 'source' | 'executorId' | 'sessionId'>,
+export const sessionCatalogPath = (row: Pick<NativeSessionCatalogRow, 'executorId' | 'sessionId'>
+  & { source: NativeSessionCatalogRow['source'] | 't3' },
   home: 'dev' | 'admin' = 'dev'): string => {
   const computer = encodeURIComponent(row.executorId)
   const session = encodeURIComponent(row.sessionId)

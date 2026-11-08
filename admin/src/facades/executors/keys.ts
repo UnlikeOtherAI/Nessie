@@ -25,6 +25,8 @@ export const executorKeys = {
   /** Dev's cross-machine list of the coding work this reader may watch. */
   devTasks: () => ['executors', 'dev-tasks'] as const,
   catalogs: ['executors', 'session-catalog'] as const,
+  t3Catalog: (context: string, executorId: string, environmentId: string, view: string, threadId?: string) =>
+    ['executors', 'session-catalog', context, 't3', executorId, environmentId, view, threadId ?? 'all'] as const,
   retained: (context: string, executorId: string) => ['executors', 'retained-import', context, executorId] as const,
   retainedRead: (context: string, executorId: string, kind: string, id?: string) =>
     ['executors', 'retained-import', context, executorId, kind, id ?? 'list'] as const,

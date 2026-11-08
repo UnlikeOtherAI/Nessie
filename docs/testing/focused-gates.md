@@ -1099,6 +1099,16 @@ composition prerequisites and controlled-versus-live evidence boundaries follow
 unrun; they do not perform UOA approval or a native source-owner ceremony.
 ### Retained T3 import operation leases
 
+The shared source catalog uses `test:session-catalog` through Turbo for schemas,
+executor-manage and admin, with the isolated `DATABASE_URL` exported. Its original
+codec/page fixtures include >5000 identities, equal-time rows, family membership,
+missing Watch mappings and mixed capture/publication/runtime fences. Run
+`test:t3-environment-authority` for HTTP shell/older-settled admission and the
+family whole-source requirement. The real local-only
+`test:e2e:session-catalog` journey and production limits are documented in
+[session source catalog](session-source-catalog.md). Source-only authoring does
+not qualify the UOA/native/source read or these unrun checks.
+
 `pnpm exec turbo run test:retained-t3-owner --filter=@nessie/executor-manage`
 covers historical-owner refusal, enrolled native proof consumption, operation
 binding negatives and PostgreSQL immutable/revocation fences. Export the isolated

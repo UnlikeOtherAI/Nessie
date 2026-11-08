@@ -32,7 +32,10 @@ export const consumeT3OperationTargets = async (
       throw new T3EnvironmentError('T3_ENVIRONMENT_SCOPE_DENIED')
     }
     const grant = await requireT3EnvironmentSourceGrant(tx, actor, { ...admission,
-      scope: { kind: 'thread', threadId: target.id } })
+      // Whole-source family reads already consumed the capture read lease.
+      // Keep that exact grant/selection instead of independently choosing a
+      // different exact-thread grant and joining unrelated source generations.
+      scope: admission.scope })
     const row = await tx.executorT3SessionSource.findFirst({ where: {
       executorId: admission.executorId, environmentId: admission.environmentId, threadId: target.id,
       physicalRootKey: grant.physicalRootKey, captureGeneration: grant.captureGeneration,
