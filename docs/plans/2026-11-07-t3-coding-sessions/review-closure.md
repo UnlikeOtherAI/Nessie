@@ -494,3 +494,23 @@ original-human admission producers, the server gateway and real-machine parity
 remain open. No live source is enabled by this acceptance, and no authority is
 inferred from fixture callbacks. T03C's separate runtime custody branch remains
 unintegrated pending positive protected Windows launch qualification.
+## Historical question value projection accepted
+
+Root accepted public `7bfc7da24ecc5908004c367e6f21121ad3c83bd8` and its private
+qualification records. The final public documentation commit preserves tested
+code `e6807fca397168348b630dea27b0e2d60b81dbf7`. Root inspected the source and
+original-codec fixtures and independently verified all 52 committed input hashes.
+The owner executed normal producer/build/typecheck (11 tasks), 15 source tests
+and 32 original-engine importer tests on Maxis/Node 22, with no failures or skips.
+See [the evidence](../../reviews/2026-11-08-t04-historical-privacy.md).
+
+Missing historical masks no longer automatically exclude an otherwise supported
+question history. Exact identities, order and permitted descriptors remain;
+unknown value payloads and structurally correlated copies are explicitly withheld.
+This is the established descriptor/value boundary, not whole-message secrecy:
+Claude textual question IDs remain visible. Conflicting identity, ambiguous
+mixed duplicate masks and exhausted bounds still refuse capture. The comparator
+must account for this documented projection and never claim byte-identical
+unredacted history. Unstructured echoes without provenance remain outside this
+structural guarantee. Physical-source and original-human producers, gateway,
+positive protected runtime execution and real-machine parity remain unfinished.
