@@ -1084,9 +1084,10 @@ operation coverage, resource bounds and missing prerequisites are recorded in
 The render-free `test:site-agents` task also includes
 `test/t3-finite-read-site-agent.test.ts`, which exercises the original-codec
 consumer through the canonical finite-read facade with controlled HTTP results.
-Production registration is blocked on the actual original-host scope port and
-human UI endpoint admission, not enabled by bootstrap. See
-[T3 finite-read WebMCP](t3-finite-read-webmcp.md) for the exact gaps and pending
+Production source composition now consumes the atomic original-host scope port
+and human UI endpoint; the retained finite runtime has no subscriptions and
+cannot enable the live-state-gated tools. See
+[T3 finite-read WebMCP](t3-finite-read-webmcp.md) for remaining limits and pending
 real browser journey. The tests are authored, unrun in the source-only lane.
 
 The same render-free `test:site-agents` gate includes

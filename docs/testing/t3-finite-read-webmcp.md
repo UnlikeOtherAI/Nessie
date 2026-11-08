@@ -2,8 +2,10 @@
 
 `admin/src/lib/t3-finite-read-site-agent.ts` exports
 `createT3FiniteReadSiteAgentCapabilities(transport, page)` for the canonical
-`T3FiniteReadTransport`. This is a consumer implementation with authored tests,
-not a mounted production registration or a positive source-admission claim.
+`T3FiniteReadTransport`. The existing `T3SessionDetail` now mounts this adapter
+through `useT3ThreadPageTools` and `useSiteAgentCapabilities`, using only its
+atomic original-host port. This is source composition with authored, unrun
+tests; it is not a positive source-admission or browser qualification claim.
 
 The admitted prerequisites were merged from private
 `ee5ce6c79ab1b9569ff392217e2ec08ccf05dac4` and public
@@ -46,38 +48,45 @@ diagnostics and invalid input are not echoed. A retry is a new explicit read
 with fresh server admission. It allocates no command receipt and never replays
 a mutation. Host, page or account cancellation withholds late results.
 
-## Exact registration gap
+## Atomic detail registration and remaining runtime limit
 
-The intended home is the existing `T3SessionDetail`, alongside its original
-history surface. `ExecutorSessionWatch` and its native WebMCP hooks are unchanged.
-At this admitted revision, `useT3Thread` returns
-`{...read,loadEarlier,readItem}`. Its actual host AbortSignal remains private in
-`host.current`, and no atomic host identity/scope accompanies the returned state.
-After a resolution change, the previous state can remain until the effect resets
-it. Combining that state with the new route resolution could incorrectly enable
-tools for another thread or capture.
+The home is the existing `T3SessionDetail`, alongside its original history.
+`ExecutorSessionWatch` and its native WebMCP hooks are unchanged. Authorized
+parent private `eb66e16820f35ea3fdb5752cf5df55315a64300e` and public
+`5adb1c19361d6302b3e601b29dfafe378e0488db` are merged. They include the actual
+human finite-read route, original host and consumer adapter. The human route
+keeps `createT3FiniteReadGateway`; MCP keeps `createT3CodingSessionToolGateway`
+and actual agent-grant checks. No page code borrows MCP authority.
 
-Detail6 must expose the actual original-host lifetime and bound identity/scope
-paired with its current original state. That scope must retire on host closure,
-route/source/account change and authority expiry. Bootstrap completion,
-`state:'connectable'`, a caller-written `ready` boolean or populated metadata
-cannot substitute for that port. This adapter defines no replacement readiness
-producer and mounts no hook while the port is missing.
+`useT3Thread` exposes `port?: T3ThreadPort` from `thread-port.ts`. Each port
+contains the checked source/computer/index-session/environment/thread/root/capture
+identity, route key, public credential scope, authorization deadline, unique
+host scope key, actual signal passed to the original host and corresponding
+original `EnvironmentThreadState`. There is no connection envelope, credential
+or readiness boolean. Publication requires both an original state callback and
+the returned original handle. A synchronous render fence rejects a previous
+opening before effects reset it, including reopening identical route IDs.
 
-The parent must also integrate the actual human UI admission and registered
-finite-read endpoint. The MCP actor path's rejection of a pure human actor must
-remain intact; the page cannot borrow MCP authority. Root's browser facade and
-the static method schema alone do not establish endpoint availability. No
-production tools are advertised by this tranche until both prerequisites land.
+`assertCurrent()` returns the latest original state for that same host or
+throws. Original history/item handlers bind to that handle and check before
+dispatch and after completion. Lazy bodies retain exact viewed-thread admission;
+inherited rows do not widen it. Layout cleanup aborts the old lifetime on
+route/source/account/team replacement. `closed` aborts the same signal and clears
+state before durable cleanup finishes. Expiry also retires state; Retry performs
+new canonical detail/connect admission and allocates a new scope key.
 
-The pushed T07 route source checkpoint is now
-`7c173f3fa455ef3e2b64dfadc06c5a88523a9529`, inspected through Git objects only.
-It mounts the shared path with genuine selected-team user admission through the
-distinct `createT3FiniteReadGateway`; MCP keeps
-`createT3CodingSessionToolGateway` and its actual agent-grant checks. This does
-not change the facade body or provide the missing original-host scope port.
-Parent integration and actual HTTP qualification are still pending here; no
-sibling commit is merged independently.
+The page advertises the existing finite definitions only for original `live`
+state with data and no error. Its transport checks the latest same-host state
+before and after each canonical HTTP read. Registration uses the same host
+scope key; changing it retires same-schema callbacks through the existing
+registry. Snapshot updates within one live host do not spuriously cancel reads.
+
+**The finite retained runtime supplies no subscriptions.** It cannot establish
+the original host's live state and therefore cannot enable these page tools.
+Bootstrap success, metadata, cached data and synchronizing state remain
+insufficient. No synthesized state, alternate reducer or readiness producer is
+installed to bypass this limitation. Runtime and browser qualification remain
+pending; source composition is not evidence of a successful mounted read.
 
 ## Authored qualification
 
@@ -88,6 +97,10 @@ original encoded IDs/order, rejected authority/receipt fields, wrong computer
 and environment, invalid original input, caller/host/team retirement, bounded
 projected replies, explicit same-input read retry and safe HTTP denial.
 Synthetic fixture scope is not original-host readiness or production admission.
+`session-detail-thread-port.test.ts` separately exercises synchronous opening
+separation, retired scopes, pre/post handler fences, exact-thread lazy refusal
+and original-state gating through the production port functions. It is part of
+`test:session-detail`; those fixtures are also authored and unrun.
 
 The file is registered in the existing `test:site-agents` Turbo task. It is
 render-free. No compiler, suite, dependency install, server, database, browser
@@ -100,11 +113,11 @@ focused build/typecheck/lint and `test:site-agents` gates with assigned isolated
 most 512 MiB. No dependency/output sharing with another checkout is permitted.
 
 The pending browser journey must open the actual Computer Sessions → T3 detail,
-observe original ready state, then discover and invoke the five finite tools
+observe original live state from a subscription-capable source, then invoke the finite tools
 through hosted and native WebMCP. Exercise denied access, every original target
 in a multi-target request, host closure, source/capture replacement, account/team
 switch during a read, result bounds and explicit retry. Confirm no tools appear
-from bootstrap alone and old registrations are retired. It cannot honestly run
-against this unmounted consumer; no alternative fixture readiness or browser
-API should be installed to make it pass. Record actual parent-integrated private
+from bootstrap alone and old registrations are retired. The finite retained
+source must instead demonstrate unavailable tools; no alternative fixture
+readiness or browser API should be installed to make it pass. Record actual parent-integrated private
 and public revisions and leave the native-session journey intact.
