@@ -278,6 +278,7 @@ test('latest tag comparison follows a newer canonical value and preserves the ot
 
 test('receipt filter cancellation, invalid date recovery and Clear preserve unrelated drafts and saved classification', () => {
   let session = edit(initial(), 'receipt_filters', { input_65: 'Harbour', input_66: '2026-02-30' })
+  session.records.receipts.errors.select_437 = 'choice'
   assert.equal(run(session, 'receipt_filters', 'button_73').destination, 'receipt_filters')
   session = edit(session, 'receipt_filters', { input_66: '2026-11-01' })
   session = run(session, 'receipt_filters', 'button_73').session
@@ -288,4 +289,5 @@ test('receipt filter cancellation, invalid date recovery and Clear preserve unre
   assert.deepEqual(session.records.collections.receipts.draft, applied)
   session = run(session, 'receipt_filtered', 'button_78').session
   assert.equal(session.fields['transaction_new:input_618'], 'Keep this payee')
+  assert.equal(session.records.receipts.errors.select_437, 'choice')
 })
