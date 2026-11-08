@@ -4,7 +4,7 @@
 // decides where the desktop wants it and which platform-only inputs it needs.
 import { spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { dirname, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { prepareExecutorRuntime, resolveWindowsPackagedNodeLicense } from '../../executor/scripts/prepare-runtime.mjs'

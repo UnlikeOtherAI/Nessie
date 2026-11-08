@@ -4,6 +4,7 @@
 #include <deque>
 #include <shellapi.h>
 #include <shlobj.h>
+#include <shobjidl.h>
 #include <thread>
 
 namespace nessie::kelpie {
