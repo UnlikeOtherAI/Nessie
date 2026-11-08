@@ -1,6 +1,7 @@
 import { useLayoutEffect, type ReactNode } from 'react'
 import { useLocation, type NavigateOptions } from 'react-router-dom'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
+import { whenStackSettled } from '../../../navigation/transition-state'
 import { readTeamContentContext } from '../../../lib/team-content-context'
 import { useFinanceMock } from './mock-store'
 import { financeTaskHome, financeTaskRoutes, type FinanceTaskRoute } from './finance-task-routes'
@@ -49,15 +50,18 @@ export const FinanceTaskPresentation = ({ address, render }: {
     const focus = readFinanceTaskOrigin({ financeTaskOrigin: location.state?.financeTaskFocus },
       session.epoch, generation)
     if (!focus?.triggerId || focus.screenId !== address.screenId) return
-    const frame = requestAnimationFrame(() => {
-      const root = document.querySelector(`[data-finance-screen="${CSS.escape(address.screenId)}"]`)
+    let cancelled = false
+    const frame = requestAnimationFrame(() => { void whenStackSettled().then(() => {
+      if (cancelled) return
+      const root = [...document.querySelectorAll(`[data-finance-screen="${CSS.escape(address.screenId)}"]`)]
+        .find(element => !element.closest('[hidden], [inert]'))
       const id = CSS.escape(focus.triggerId!)
       const control = root?.querySelector<HTMLElement>(`[data-finance-node="${id}"], [data-page-header-action="${id}"]`)
       const target = control?.matches('button, a, input, select, textarea') ? control
         : control?.querySelector<HTMLElement>('button, a, input, select, textarea')
       target?.focus({ preventScroll: true })
-    })
-    return () => cancelAnimationFrame(frame)
+    }) })
+    return () => { cancelled = true; cancelAnimationFrame(frame) }
   }, [address.screenId, generation, location.state, session.epoch, task])
   return <>
     <div key={`${page.screenId}:${page.receiptId ?? ''}:${session.epoch}`}
