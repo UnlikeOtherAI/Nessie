@@ -160,7 +160,7 @@ try {
     await wait('payment_link_confirm'); await click('Link payment'); await wait('invoice')
     await menu('Overview'); await wait('overview'); await capture('overview-after-payments')
     if (!base) assert.equal(await screen('overview').getByRole('button', { name: /^Due from customers/ }).innerText(),
-      'Due from customers\n—')
+      'Due from customers\n£0.00')
     await click(base ? 'Review missing rate' : 'Review missing rates'); await wait('exchange_rates')
     await click('Add or correct a dated rate'); await wait('exchange_rate_edit'); await field('input_1468', '0.90')
     await click('Save rate'); await wait('report_income'); await menu('Overview'); await wait('overview')

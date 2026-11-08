@@ -29,14 +29,18 @@ export const projectHomeRecord = (screen: MockScreen, id: string, session: Finan
   })
   if (id !== 'overview') return screen
   const home = selectFinanceHome(session), report = home.report, choices = session.records.home.overview
-  const body: MockNode[] = [financeParagraph('home-period', `${report.scope.from}–${report.scope.to}`
-    + ` · ${report.scope.currency} · ${report.scope.timezone}`), text('home-cash-basis', 'reports.basis')]
+  const cashVisible = choices.income || choices.categories || choices.difference
+  const body: MockNode[] = []
+  if (cashVisible || choices.balances || choices.activity) body.push(financeParagraph('home-period',
+    `${report.scope.from}–${report.scope.to} · ${report.scope.currency} · ${report.scope.timezone}`))
+  if (cashVisible) body.push(text('home-cash-basis', 'reports.basis'))
   const metrics: MockNode[] = []
   if (choices.receipts) metrics.push(stat('stat_1031', 'Needs review', String(home.receipts.length), 'review_queue'))
   if (choices.reconciliation) metrics.push(stat('stat_1032', 'To reconcile',
     String(home.statements.reduce((sum, item) => sum + item.candidates.length, 0)), 'reconcile'))
   if (choices.invoices) metrics.push(stat('stat_1033', 'Due from customers',
-    Object.entries(home.due).map(([currency, minor]) => money(minor, currency)).join(' · ') || '—', 'invoices'),
+    Object.entries(home.due).map(([currency, minor]) => money(minor, currency)).join(' · ')
+      || money(0, report.scope.currency), 'invoices'),
   stat('stat_2340', 'Due to suppliers', home.supplierDue ? money(home.supplierDue.due, home.supplierDue.currency) : '—',
     'payables'))
   if (metrics.length) body.push({ id: 'home-decisions', component: 'grid', props: { columns: 2 }, children: metrics })
@@ -48,7 +52,6 @@ export const projectHomeRecord = (screen: MockScreen, id: string, session: Finan
     `home-statement:${statement.id}`, session.records.ledger.accounts[statement.accountId]?.name ?? statement.accountId,
     `${statement.date} · ${candidates.length} entries`, statement.status, 'reconcile_match')))
   if (attention.length) body.push(section('attention', 'attention', [group('home-attention', attention)]))
-  const cashVisible = choices.income || choices.categories || choices.difference
   if (cashVisible && !report.totals.complete) body.push({ id: 'home-partial', component: 'alert', props: {
     textKey: 'reports.partialTotals', variant: 'warning' } })
   if (cashVisible) for (const item of report.sources.filter(source => source.exclusion === 'missing-rate')) body.push(
