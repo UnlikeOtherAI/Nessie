@@ -71,8 +71,12 @@ still refuses, and the execution-purpose signer, prospective launch reservation
 and service-attested native identity remain absent. See the
 [native association prerequisite](../../reviews/2026-11-08-t03c-native-association-prerequisite.md).
 
-- Hold the actual source/database callback through capture, ordered publication
-  and the read graph; connect the tray snapshot to this production path.
+- Qualify the integrated tray snapshot handoff through the existing daemon,
+  held source/database callback, capture, ordered publication and read graph.
+  Public merge `0fde72e02114b3789a4bf78245da6f286d2328bf` includes the
+  [retained runtime handoff](../../../executor/docs/retained-runtime-handoff.md).
+  Root repeated eleven non-evaluating TS/MJS syntax probes, code line caps and
+  whitespace checks. Rust compilation and all functional journeys remain unrun.
 - Publish only through the purpose-bound lease, with generation CAS and current
   actor/grant checks before and after writes. Qualify long-capture recovery
   across hard 60-second scopes and native consent of at most five minutes.
