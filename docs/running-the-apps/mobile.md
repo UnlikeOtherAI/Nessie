@@ -774,6 +774,7 @@ JavaScript lifecycle; a new mobile binary is needed for installed apps, and a
 physical-device offline/reconnect check remains distinct from this preview.
 Set `CHROMIUM_PATH` if Chromium is installed outside Playwright's browser cache.
 
-The iOS EAS post-install hook builds `@nessie/schemas` before Metro bundles the
-app, matching the local Android build prerequisite. A manual Xcode candidate
-also needs that generated workspace output from its exact source revision.
+The iOS EAS post-install hook and local Android build use Turbo to build
+`@nessie/schemas` and its workspace dependencies before Metro bundles the app.
+A manual Xcode candidate also needs that generated workspace output from its
+exact source revision; compiling schemas alone omits executor-protocol exports.

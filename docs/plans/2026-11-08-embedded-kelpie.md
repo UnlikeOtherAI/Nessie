@@ -252,3 +252,11 @@ existing Nessie task forward. SDK foreground handling pauses browser commands
 while hidden. Sign-out, person replacement and document destruction retain their
 terminal cleanup. Native compile and installed two-tab/Back acceptance for these
 changes remain pending; Windows still uses its existing terminal Close path.
+
+The a7245b22 resource fixture passed the current linked-HTTPS probe on the
+existing iPad simulator: cookies, localStorage, CacheStorage, modules/cycles,
+classic boot, lazy imports, worker, JSON, CSS, image, WASM, worklet and sandboxed
+frame/content-policy checks all reported the expected values. Native bundling
+then exposed the missing schema dependency closure; both mobile build paths
+now build that closure through Turbo before Metro. Installed Nessie startup
+remains unverified until the complete bundle succeeds.
