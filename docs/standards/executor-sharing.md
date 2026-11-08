@@ -108,14 +108,28 @@ to a separately authorized ticket policy's pinned terms suspend that policy.
 what its signed report in force allows — folders, programs and apps — with the
 AI models it runs and its local apps' last reported status. **Sessions** lists
 running and earlier sessions: everyone sees the ones they own or can view on
-this machine; its administrators see every session the computer reports, with
-Close for the person who paired it, and the conversation leases in use now
+this machine. Computer administration adds no coding-session read grant; the
+last-report summaries use the same current selected-team session entitlement
+as the retained index. Close belongs to the person who paired it. The tab also
+shows the conversation leases in use now
 (Apps in use). **Activity** keeps Waiting for your approval — the reader's own
 reviewed drafts from this computer, applied through the same password-confirmed
 promotion and shown to a reader who does not administer the machine too — and,
 for administrators, standing ticket access and recent work.
 A grant to use or manage an executor does not grant access to someone else's
 conversation or terminal contents. Existing session-sharing rules still apply.
+
+Both legacy management reads, `GET /api/executors/:executorId/coding-sessions`
+and the `localMcp` report in `GET /api/executors/:executorId/access`, admit
+coding metadata through `sessionAccessWhere` in one batch. An exact session id
+and owner key must match an admitted canonical index row. Unindexed legacy
+summaries and changed owner keys fail closed, including for the pairing owner;
+this filtering never deletes retained index history. Entitled offline snapshots
+remain last observations; a revoked connection discloses no coding summaries.
+Unrelated MCP availability, descriptors and computer-management facts retain
+their existing access rules. Counts derived from these arrays describe only
+the admitted summaries. A one-session share grants neither sibling metadata,
+computer management, Close/input nor private credentials.
 
 Turn off (pause), Turn on, Disconnect and Remove stay in the header's Turn off
 or remove menu. Destructive
