@@ -5,9 +5,11 @@ session runtime. It owns public `src/t3-session/{state,import,ownership}`, the
 focused `test/t3-session-import` fixtures, normal package privacy re-export and
 minimal dependency/gate registration. No private Prisma/schema, original-custody
 bridge/daemon/protocol, lifecycle, native payload, UI or server claim is bound.
-The pushed public source checkpoint is
-`e7f4e6682a0a5dc390c5a5a9305432c02a7a1dbe` on
-`t3/t04-retained-session-import`, from exact 5688c25. It is not a qualified payload.
+The pushed public branch `t3/t04-retained-session-import` is at
+`e538dd9d4715c1bedbb81a5b365fa2342318b41f`, from exact 5688c25. Runtime source
+landed at `e7f4e6682a0a5dc390c5a5a9305432c02a7a1dbe`; the follow-up adds family,
+orphan and native overlay/tombstone fixtures and documentation. It is not a
+qualified payload.
 
 The [public implementation contract](../../../executor/docs/retained-t3-capture.md)
 defines the exact local source, original-owner read, workspace, native-home and
@@ -57,7 +59,7 @@ checks. Bring root's `4291696474` Turbo-duplicate correction into the private ba
 before later actual gates. The PRIMARY lane remains T03C-owned; see the public
 contract for the explicit sequential preparation/build/gate handoff request.
 
-P03–P06 remain open overall. Complete original family/native-home fixtures and
+P03–P06 remain open overall. Run the authored original family/native-home fixtures and
 all integrated owner, gateway, provider and client bindings before claiming
 all-retained reachability or end-to-end completion. This tranche adds no UI;
 there are no changed rendered states or screenshots.
