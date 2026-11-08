@@ -116,7 +116,7 @@ try {
     await page.clock.install()
     try {
       await page.goto(adminUrl + fixture.path())
-      await page.getByText('Financial records are not available yet.', { exact: true }).waitFor()
+      await page.getByText('Invoice drafts are available separately. Issued invoices, balances and forecasts are not available here.', { exact: true }).waitFor()
       fixture.hold()
       await page.evaluate(() => window.dispatchEvent(new Event('focus')))
       await fixture.waitForHeld()
@@ -149,7 +149,7 @@ try {
     })
     try {
       await page.goto(adminUrl + fixture.path())
-      await page.getByText('Financial records are not available yet.', { exact: true }).waitFor()
+      await page.getByText('Invoice drafts are available separately. Issued invoices, balances and forecasts are not available here.', { exact: true }).waitFor()
       await page.waitForFunction(path => window.__financeBridge.some(message => message.type === 'nessie:screen'
         && message.path === path && message.section === 'comms' && message.hasBack), fixture.path())
       const bars = await page.evaluate(() => window.__financeBridge.filter(message => message.type === 'nessie:screen'))

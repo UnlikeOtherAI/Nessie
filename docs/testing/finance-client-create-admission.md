@@ -133,3 +133,9 @@ The implementation worker is limited to syntax, exact-config changed-file lint
 and direct pure source probes. Those checks do not establish PostgreSQL, signed
 network transport, deployed-tool or authenticated UI behavior. The parent owns
 those integrated checks, all shared gates and the central 117-case register.
+
+## Integrated draft entry
+
+The draft picker reads this endpoint through useFinanceClientCreateAdmission and the shared private page-read lifecycle. A current allowed or approval_required observation may open the canonical create dialog; denied, unsupported, malformed and unavailable replies withhold that action. The response must match the exact principal, binding, role, native object, object schema and authority/catalog observations. Old callbacks are retired when the selected source or role changes. The canonical form independently checks actual creation and handles approval and recovery.
+
+The local-only finance-client-create-ui.test.tsx suite runs through test:ui:clients-finance; it covers decisions, mismatched observations, unavailable reads and late callbacks. It never runs in CI. Native endpoint publication and real authenticated create-and-return still require separate evidence.

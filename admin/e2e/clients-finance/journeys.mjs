@@ -8,7 +8,7 @@ export const chooseSection = async (page, name) => {
   await page.getByRole('option', { name, exact: true }).click()
 }
 const client = page => page.locator('[data-client-finance-context]:visible')
-const unavailable = page => page.getByText('Financial records are not available yet.', { exact: true })
+const unavailable = page => page.getByText('Invoice drafts are available separately. Issued invoices, balances and forecasts are not available here.', { exact: true })
 const clickDoorway = async page => {
   const button = page.getByRole('button', { name: 'Choose a real client', exact: true })
   if (await button.isVisible()) return button.click()

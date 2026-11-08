@@ -88,6 +88,9 @@ export const createClientsFinanceFixture = () => {
         return json(route, { token: token(), me: currentMe })
       }
       calls.push({ pathname, query: Object.fromEntries(url.searchParams), method: request.method() })
+      if (pathname === '/api/finance/drafts/capabilities' && request.method() === 'GET')
+        return json(route, { contractVersion: 1, organizationId: binding.organizationId, teamId: binding.teamId,
+          actions: { create: false, edit: false, revoke: false } })
       if (pathname.startsWith('/api/finance/clients')) {
         if (request.method() !== 'GET') throw new Error('P1 must never write')
         if (pathname.endsWith('/capabilities')) return json(route, capabilitiesState

@@ -54,6 +54,9 @@ const mount = async (options: { picker?: boolean; crm?: boolean } = {}) => {
   const calls: string[] = []
   const api = { get: async (path: string) => {
     calls.push(path)
+    if (path === '/api/finance/drafts/capabilities') return { contractVersion: 1,
+      organizationId: me.context.organizationId, teamId: me.context.teamId,
+      actions: { create: false, edit: false, revoke: false } }
     const capability = path.endsWith('/capabilities')
     const role = new URL(path, 'http://localhost').searchParams.get('role') ?? 'business'
     const result = structuredClone(capability ? { state: 'ready', binding: currentBinding, roles: currentRoles, provenance }
@@ -110,12 +113,13 @@ test('same shared context shows only permitted CRM context and truthful unavaila
   try {
     await ui.render()
     await ui.waitFor(() => ui.text().includes('Permitted exact person'))
-    assert.ok(ui.text().includes('Financial records are not available yet.'))
+    assert.ok(ui.text().includes('Invoice drafts are available separately. Issued invoices, balances and forecasts are not available here.'))
     assert.ok(ui.text().includes('permitted@example.invalid'))
     assert.ok(ui.dom.window.document.querySelector('[data-client-finance-context][data-nessie-private]'))
     assert.equal(ui.text().includes('private_email'), false)
     assert.equal(ui.text().includes('Zero outstanding'), false)
-    assert.ok(ui.calls.every(path => path.startsWith('/api/finance/clients')))
+    assert.ok(ui.calls.every(path => path.startsWith('/api/finance/clients')
+      || path === '/api/finance/drafts/capabilities'))
     assert.ok(ui.calls.find(path => path.includes('authorityBindingId=' + binding.authorityBindingId)))
   } finally { await ui.close() }
 })

@@ -38,6 +38,8 @@ export const SITE_AGENT_ROUTE_TEMPLATES = [
   "/finance",
   "/finance/live/clients",
   "/finance/live/clients/:provider/:teamId/:bindingId/:objectId/:recordId",
+  "/finance/live/drafts",
+  "/finance/live/drafts/:draftId",
   "/finance/live/*",
   "/finance/:screen",
   "/knowledge-base",

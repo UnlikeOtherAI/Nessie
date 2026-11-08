@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { FinanceClientCapabilities, FinanceClientRecord, FinanceClientRef, FinanceClientRole } from '@nessie/schemas'
 import { useFinanceClientAdmission, useFinanceClientCapabilities, useFinanceClientSearch,
   useFinanceClientResolution, financeFailureState } from '../../../../facades/finance-clients/hooks'
+import { useFinanceClientCreateAdmission } from '../../../../facades/finance-clients/create-admission'
 import { sameFinanceBinding, sameFinanceReference } from '../../../../facades/finance-clients/model'
 import { readTeamContentContext, isCurrentTeamContent } from '../../../../lib/team-content-context'
 import { CrmRecordPicker } from '../../comms/crm-records/CrmRecordPicker'
@@ -12,11 +13,9 @@ import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { FinanceClientState } from '../live/FinanceClientState'
 
 type Ready = Extract<FinanceClientCapabilities, { state: 'ready' }>
-/** Parent supplies only canonical current native create admission; Finance permissions never imply it. */
-export type FinanceClientCreateAdmission = (source: Ready, role: FinanceClientRole) => boolean
-export const FinanceDraftClientPicker = ({ personOnly, beforeCover, onSelect, onClose, createAdmission }: {
+export const FinanceDraftClientPicker = ({ personOnly, beforeCover, onSelect, onClose }: {
   personOnly?: boolean; beforeCover: () => Promise<void>; onSelect: (client: FinanceClientRecord) => void;
-  onClose: () => void; createAdmission?: FinanceClientCreateAdmission
+  onClose: () => void
 }) => {
   const { t } = useTranslation('finance')
   const admission = useFinanceClientAdmission()
@@ -36,6 +35,7 @@ export const FinanceDraftClientPicker = ({ personOnly, beforeCover, onSelect, on
     && capabilities.data.binding.teamId === admission.teamId ? capabilities.data : null
   const fence = source ? JSON.stringify([source.binding, source.roles, source.provenance.authorityVersion,
     source.provenance.catalogSchemaVersion]) : ''
+  const createAdmission = useFinanceClientCreateAdmission(source, role)
   const capability = source?.roles.find(item => item.role === role)
   const page = useFinanceClientSearch({ authorityBindingId: source?.binding.authorityBindingId ?? '', role,
     query: search.trim() || undefined, cursor: cursors.at(-1), limit: 25 }, fence, capability?.state === 'ready')
@@ -72,7 +72,7 @@ export const FinanceDraftClientPicker = ({ personOnly, beforeCover, onSelect, on
       {candidate && source ? <ResolveSelection reference={candidate.reference} source={source}
         onSelect={client => { if (capabilities.canUse()) onSelect(client) }} /> : <CrmRecordPicker control={{
         objectId: role, objects: (personOnly ? ['person'] : ['business', 'person']).map(value => ({
-          id: value, label: t('live.roles.' + value) })),
+          id: value, label: value === 'person' ? t('live.roles.person') : t('live.roles.business') })),
         onObjectChange: value => { setRole(value as FinanceClientRole); setSearch(''); setCursors([]) },
         search, onSearchChange: value => { setSearch(value.slice(0, 200)); setCursors([]) },
         status: error ? <FinanceClientState state={error} retry={capabilities.refetch} /> : undefined,
@@ -95,11 +95,11 @@ export const FinanceDraftClientPicker = ({ personOnly, beforeCover, onSelect, on
             else if (page.data?.nextCursor) setCursors(value => [...value, page.data!.nextCursor!])
           }} /> : null,
       }} />}
-      {source && createAdmission?.(source, role) && capabilities.canUse() ? <button type="button"
+      {source && createAdmission.canCreate() && capabilities.canUse() ? <button type="button"
         className="admin-button admin-button-secondary min-h-11" onClick={() => {
-          if (!capabilities.canUse() || !createAdmission(source, role)) return
+          if (!capabilities.canUse() || !createAdmission.canCreate()) return
           void beforeCover().then(() => {
-            if (capabilities.canUse()) setCreating(source)
+            if (capabilities.canUse() && createAdmission.canCreate()) setCreating(source)
           }).catch(() => setStorageError(true))
         }}>{t('drafts.createClient')}</button> : null}
     </div>

@@ -102,10 +102,12 @@ explicit action. Historical/typed fields are never silently refreshed. Changing
 a party removes that party's old field edits and provenance.
 
 FinanceDraftClientPicker adapts the existing CrmRecordPicker control to the
-canonical Finance client capability/search/resolution API. Its optional
-FinanceClientCreateAdmission(source, role) must come from an authoritative,
-current native create-admission source. None is invented here. Until the
-coordinator supplies that source, there is no usable Create client action.
+canonical Finance client capability/search/resolution API. The integrated useFinanceClientCreateAdmission hook reads the canonical
+create-admission endpoint and validates current principal, binding, native object,
+role and source/schema observations. Allowed and approval-required observations
+may open the canonical form while the shared request-start lease is current.
+Denied, unsupported and unavailable responses withhold the action. The native
+CRM endpoint still needs publication and authenticated create-return verification.
 The prepared adapter hosts CreateCrmRecordDialog with explicit native scope,
 preserves Finance intent before covering it, explicitly closes on returned ID/
 scope and re-resolves the exact result through Finance under current binding.
@@ -159,10 +161,9 @@ UNEXECUTED through their supported package/UI interfaces:
   Unknown Finance reads throw; inherited shell unknowns stay in unhandled and
   fail the run. No screenshot belongs in Git.
 
-Parent wiring also owns existing P1 fixture adaptation: respond explicitly to
-GET /api/finance/drafts/capabilities and replace the obsolete no-financial-records
-expectation with drafts.contextHint on changed client context states. Preserve
-the parent's FinanceLiveClients search-admission fix on later integration.
+Existing P1 fixtures now answer GET /api/finance/drafts/capabilities explicitly
+and assert drafts.contextHint on changed client context states. The earlier
+FinanceLiveClients search-admission correction remains integrated.
 
 Required but not yet executed: package build/typecheck, translation/navigation
 and focused gates, all component/browser tests, exact new-create callback flows
