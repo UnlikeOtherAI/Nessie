@@ -7,6 +7,7 @@ import { createFinanceNativeSourceDelivery, financeNativeSourceBinding, hasConsu
   recheckFinanceNativeSourceDelivery, retireFinanceNativeSourceDelivery, type FinanceNativeSourceDelivery } from '@nessie/runtime/finance-native-source'
 import type { FinanceNativeSourceSelection } from '@nessie/schemas/finance-native-source'
 import { checkPolicy } from './policy.js'
+import { lockFinanceNativeCommitAuthority } from './finance-native-commit-fence.js'
 import { financePolicyActor, requireFinanceHumanAccess, type FinanceAuthorityReject } from './finance-authority.js'
 
 type Db = PrismaClient | Prisma.TransactionClient
@@ -66,6 +67,8 @@ export type PreparedFinanceNativeAccess = {
   readonly organizationId: string
   readonly teamId: string
   readonly sponsorUserId: string
+  /** Hold policy/run/tool/reference fences until transaction settlement; then consume the same original. */
+  lockForCommit(tx: Prisma.TransactionClient): Promise<void>
   /** Consume after owning locks and immediately before effects, then before commit. No network refresh. */
   consume(db: Db): Promise<AuthorizedActionContext>
   /** Recheck protected success/error delivery. Agent sources require an exact consumed original. */
@@ -138,6 +141,8 @@ export const prepareFinanceNativeAccess = async (db: PrismaClient, source: Autho
   }
   await consume(db)
   return Object.freeze({ requirement, ...selected, sponsorUserId: selected.userId, consume,
+    lockForCommit: (tx: Prisma.TransactionClient) => lockFinanceNativeCommitAuthority(tx, original,
+      { ...selected, sponsorUserId: selected.userId, requirement }, runId),
     recheckDelivery: async (client: Db, delivery = runtime?.sourceDelivery) => {
       try {
         if (!delivery) {
