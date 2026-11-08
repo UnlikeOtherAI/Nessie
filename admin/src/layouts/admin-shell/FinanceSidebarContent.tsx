@@ -1,3 +1,4 @@
+import { useFinanceDraftCapabilities } from '../../facades/finance-drafts/reads'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router-dom'
 import { nothingFolds, SidebarMenu } from '../../components/shared/sidebar-menu'
@@ -18,6 +19,7 @@ export const FinanceSidebarContent = () => {
   const { pathname } = useLocation()
   const snapshot = useFinanceMock()
   const live = pathname === '/finance' || pathname === '/finance/live' || pathname.startsWith('/finance/live/')
+  const drafts = useFinanceDraftCapabilities(live)
   const screen = pathname.split('/')[2] ?? snapshot.menuScreen
   const destinations = (navigation.destinations as Record<string, Record<string, string>>)[screen]
     ?? (navigation.destinations as Record<string, Record<string, string>>)[snapshot.menuScreen]!
@@ -29,7 +31,10 @@ export const FinanceSidebarContent = () => {
       { id: 'finance-home', kind: 'row', label: t('title'), to: '/finance', leading: { icon: 'credits' },
         selection: pathname === '/finance' ? 'current' : undefined },
       { id: 'finance-live-clients', kind: 'row', label: t('live.chooseClient'), to: '/finance/live/clients',
-        leading: { icon: 'contacts' }, selection: pathname.startsWith('/finance/live/') ? 'current' : undefined },
+        leading: { icon: 'contacts' }, selection: pathname.startsWith('/finance/live/clients') ? 'current' : undefined },
+      ...(drafts.data && drafts.canUse() ? [{ id: 'finance-live-drafts', kind: 'row' as const,
+        label: t('drafts.title'), to: '/finance/live/drafts', leading: { icon: 'fileText' as const },
+        selection: pathname.startsWith('/finance/live/drafts') ? 'current' as const : undefined }] : []),
       { id: 'finance-demo', kind: 'row', label: t('live.viewDemo'), to: '/finance/overview',
         leading: { icon: 'layers' } },
     ] } }, { id: 'finance-menu', header: { label: t('live.demoLabel'), collapsible: false }, items: { status: 'ready',
