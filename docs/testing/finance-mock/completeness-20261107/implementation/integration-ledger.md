@@ -27,7 +27,24 @@ unchanged cash maps or balance deltas instead of assuming an empty seed dataset.
 Import correction tests supply the required reviewed date and inspect retained
 batch members rather than assuming an obsolete ID prefix.
 
-Browser integration acceptance is still pending. The incoming file-handling
-branch, cross-domain evidence/draft joins, report aggregation, shared list filters
-and bulk actions, layout work and Czech/UK accountant-readiness review remain
-open. See the [ledger report](ledger.md) for contracts and scoped dispositions.
+Integrated ledger acceptance passed **98 browser receipts** at
+`cc091bdd6b81ce0540433955ad5a2b2cf0844f0f`: 68 captured desktop/phone states
+and 30 flow records. The first replay exposed a journey assumption that a
+transaction remained on page one; it now finds records through Search. The
+template journey opens the retained template editor and uses its explicit
+action before recording the resulting income draft. No runtime errors or
+Finance API requests occurred. Evidence is outside Git under
+`D:\BuildArtifacts\nessie\finance-completeness-20261107\integration-ledger-replay-2`.
+
+The settings replay exposed duplicate Note/Tags rows from the old schedule
+adapter. Ledger details now own that readback. A regression checks the actual
+responsive inventory at both widths, and all **131 combined unit cases** pass.
+The settings replay passed 42 states at `425585da9548f5874302c8b96ca5a02ca38b19e9`.
+Relevant images were inspected; facts still need the shared layout work.
+
+The file branch is integrated and verified in its own report. Cross-domain
+evidence/draft joins, allocation correction/deletion guards, report aggregation,
+shared list filters/bulk actions, remaining layout work and the Czech/UK
+accountant-readiness review remain open. No live SSO, provider, native or
+statutory readiness is claimed. See the [ledger report](ledger.md) for contracts
+and scoped dispositions.
