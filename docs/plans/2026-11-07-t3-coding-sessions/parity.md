@@ -89,6 +89,23 @@ Synthetic importer tests establish none of these rendered or live-inventory
 claims. Record the exercised revisions, source watermarks and actual outcomes
 for each machine and source before accepting this scope.
 
+## Agent-surface acceptance
+
+For every delivered capability above, record its shared admitted operation, UI
+entry, WebMCP descriptor, internal/external MCP tool or resource, and verification
+evidence. Exercise the real registrations and dispatchers, rather than calling
+only the underlying service. Preserve exact source identities, source selection,
+ordering and paging in reads; preserve operation IDs, receipts and ambiguous
+outcomes in writes. Test selected-team and per-session denial, revocation during
+an await, expired authority, reconnect and duplicate calls on both tool surfaces.
+Question and secret flows must preserve their structured choices and scoped
+secret references. No raw secret enters a tool result, transcript or log.
+
+The [page-assistant and agent scope](overview.md#page-assistant-and-agent-access)
+applies to T3, native Codex and native Claude according to their supported
+operations. A missing operation remains an explicit delivery gap; it must not
+be hidden by an empty tool catalog or a fabricated success response.
+
 ## Current mobile boundaries
 
 Preserve current mobile controls and backend compatibility for web/future forks.
