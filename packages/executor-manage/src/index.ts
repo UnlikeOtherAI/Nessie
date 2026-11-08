@@ -321,6 +321,11 @@ export { T3BrokerError } from './t3-session/broker/validation.js'
 export { exchangeExecutorT3Operations, type T3BrokerDeps } from './t3-session/broker/exchange.js'
 export { executeT3Operation, openT3Subscription, exchangeT3Resource,
   type T3BrokerContext } from './t3-session/broker/operations.js'
+export { reconcileT3LaunchOperation } from './t3-session/broker/launch-reconciliation.js'
+export { reconcileT3LaunchToolOperation,
+  type T3LaunchReconciliationServices } from './t3-session/broker/launch-tool-reconciliation.js'
+export type { T3LaunchRequest, T3LaunchReply, T3LaunchReceiptEvidence, T3LaunchReconciliation,
+  T3LaunchAttemptDisposition } from './t3-session/broker/launch-reconciliation-types.js'
 export { sweepT3Broker } from './t3-session/broker/sweep.js'
 export type { T3BrokerAuthorization } from './t3-session/broker/authority.js'
 export { createT3BrokerAuthorization } from './t3-session/broker/authority.js'

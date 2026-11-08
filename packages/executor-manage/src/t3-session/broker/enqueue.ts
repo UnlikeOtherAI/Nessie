@@ -1,12 +1,10 @@
 import { Prisma } from '@prisma/client'
-import { AuthorizedActionContextSchema, captureActorAuthorityReference, type AuthorizedActionContext } from '@nessie/schemas'
 import { encodeExecutorT3LaneOperation, decodeExecutorT3LaneOperation, isExecutorT3Stream, isRetainedT3LaneOperation,
   T3_LANE_LIMITS, type ExecutorT3LaneOperation } from '@nessie/schemas/t3-session'
 import { isT3NativeLaunchOperation } from '@nessie/schemas/t3-session'
-import { fingerprintT3Command, requireSameT3Command } from '@nessie/schemas/t3-session/server'
 import { encryptExecutorCommandJson } from '../../executor-command-codec.js'
 import { lockExecutorConnection, requireDaemonExecutor } from '../../executor-daemon-proof.js'
-import { t3FingerprintKey, t3RelayDigest } from './crypto.js'
+import { t3RelayDigest } from './crypto.js'
 import { requireT3 } from './validation.js'
 import { t3RelayKey, type T3BrokerDeps } from './exchange.js'
 import { lockT3BrokerAuthorities, type T3BrokerCredential } from './authority.js'
@@ -14,14 +12,7 @@ import type { T3OperationInitiation } from '../authorization/operation-initiatio
 import { resolveT3BrokerRouting } from './routing.js'
 import { canonicalExecutorJson } from '../../executor-canonical-json.js'
 import { prepareT3BrokerExecution } from './inspection-create.js'
-
-function principal(actor: AuthorizedActionContext) {
-  const identity = actor.actionContext.uoaIdentity
-  return JSON.stringify({ actor: actor.actor, tenant: actor.tenant,
-    effectiveUserId: actor.actionContext.effectiveUserId, agentCredentialId: actor.actionContext.agentCredentialId,
-    authorizerOrigin: actor.actionContext.authorizerOrigin, purpose: actor.actionContext.purpose,
-    uoa: identity ? { subject: identity.subject, organizationId: identity.organizationId, teamId: identity.teamId } : null })
-}
+import { t3InitiatedCommandIdentity } from './command-identity.js'
 
 /** Claim and offer preparation are one transaction; socket success is never an engine receipt. */
 export async function enqueueT3Operation(deps: T3BrokerDeps, credential: T3BrokerCredential,
@@ -36,7 +27,6 @@ export async function enqueueT3Operation(deps: T3BrokerDeps, credential: T3Broke
   const authority = promoted?.authority ?? await deps.authorization.prepare(request, credential, signal, initiation)
   signal.throwIfAborted()
   if (promoted) now = new Date()
-  const reference = captureActorAuthorityReference(authority.actor)
   return deps.prisma.$transaction(async tx => {
     await lockT3BrokerAuthorities(tx, [authority])
     await lockExecutorConnection(tx, request.executorId)
@@ -66,16 +56,11 @@ export async function enqueueT3Operation(deps: T3BrokerDeps, credential: T3Broke
     if (authority.purpose === 'command' && request.kind === 'request' && request.commandId) {
       const id = { executorId: request.executorId, environmentId: request.environmentId, commandId: request.commandId }
       const old = await tx.executorT3CommandReceipt.findUnique({ where: { executorId_environmentId_commandId: id } })
-      const captured = old ? AuthorizedActionContextSchema.parse(old.actorReference) : reference
-      requireT3(principal(captured) === principal(reference), 'T3_COMMAND_ID_CONFLICT')
-      const key = t3FingerprintKey(deps.encryptionKeyRing, old?.fingerprintKeyVersion)
-      const fingerprint = t3RelayDigest(deps.encryptionKeyRing, {
-        domain: 'nessie.t3.initiated-command.v1', initiation: authority.initiation,
-        command: fingerprintT3Command({ key: key.key, actor: captured, request }),
-      }, key.version).digest
-      if (old) requireSameT3Command(old.fingerprint, fingerprint)
-      else await tx.executorT3CommandReceipt.create({ data: { ...id,
-        actorReference: captured as Prisma.InputJsonObject, fingerprint, fingerprintKeyVersion: key.version } })
+      const identity = t3InitiatedCommandIdentity(deps.encryptionKeyRing,
+        authority.actor, request, authority.initiation, old)
+      if (!old) await tx.executorT3CommandReceipt.create({ data: { ...id,
+        actorReference: identity.captured as Prisma.InputJsonObject,
+        fingerprint: identity.fingerprint, fingerprintKeyVersion: identity.fingerprintKeyVersion } })
       await tx.executorT3Delivery.create({ data: { ...id, correlationId: request.correlationId,
         connectionEpoch: BigInt(request.connectionEpoch), runtimeGeneration: request.runtimeGeneration,
         relayOrdinal: BigInt(request.relayOrdinal), createdAt: now, expiresAt,
