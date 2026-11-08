@@ -249,6 +249,9 @@ live in `executor/windows-common`; run its tests as well as each native host.
   package's `dist`, so a new package or subpath export needs its mapping. Keep
   explicit mappings for executor packages under `executor/packages/`; the
   private `packages/*` wildcard cannot locate them. Wildcard type exports are
+  The original T3 contracts, settings and relay subpaths resolve to
+  `executor/packages/t3-session-source/dist/types/{index,settings,relay}.d.ts`.
+  These explicit entries precede the general workspace wildcard.
   checked through every matching concrete source module, never a literal `*`.
   The focused `test:build-declarations` Turbo gate builds prerequisites and runs
   this declaration-resolution check without connecting to Postgres. Keep
