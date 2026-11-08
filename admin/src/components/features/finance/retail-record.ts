@@ -145,6 +145,7 @@ export const reduceRetailRecord = (command: FinanceCommand, result: FinanceTrans
 
 export const retailDestination = (route: string, session: FinanceSession): string => {
   const retail = session.records.home.retail
+  if (!retail.currency && ['retail_configured', 'retail_account_new', 'retail_capture'].includes(route)) return 'retail_setup'
   if (route === 'retail_account' && !retail.accounts[retail.selectedAccountId ?? '']) return 'retail_accounts'
   if (['retail_receipt_review', 'retail_receipt_ready'].includes(route)) {
     const receipt = retail.receipts.byId[retail.receipts.selectedId]
