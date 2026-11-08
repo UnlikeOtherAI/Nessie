@@ -62,6 +62,7 @@
     "test:finance-core": "node --test --test-concurrency=1 --import tsx test/agent-card-choice.test.ts test/cfo-blueprint.test.ts",
     "test:executor-sessions": "node --test --test-concurrency=1 --import tsx \"test/standing-policy-*.test.ts\"",
     "test:board-source-authority": "node --test --test-concurrency=1 --import tsx test/board-source-authority-db.test.ts test/board-source-identity.test.ts",
+    "test:local-cli-engines": "node --test --import tsx test/local-cli-engine-host.test.ts",
     "test": "node --test --test-concurrency=2 --import tsx \"test/**/*.test.ts\"",
     "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
     "test:model-discovery": "node --test --test-concurrency=1 --import tsx test/global-agent-catalogue.test.ts test/agent-model-replacement-card.test.ts test/agent-model-funding-db.test.ts",

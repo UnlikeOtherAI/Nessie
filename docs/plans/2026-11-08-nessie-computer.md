@@ -32,6 +32,12 @@ owns in it.
 7. **Doorways into the app.** "Open Nessie Computer" (`nessie-computer://open?…`)
    where the web sends a person to the computer.
 8. **ChatGPT plans.** Copy says "ChatGPT plan", never "personal"; funding unchanged.
+9. **AI already on the computer (§12).** Claude Code and Codex a computer offers
+   are `local_cli` hosts, shown as "Claude Code on {computer}" wherever
+   computer-hosted models are offered, bound and shared like local weights,
+   funded by the owner's own plan, and refused in plain words when the computer
+   is offline, paused there, the engine is turned off there or signed out
+   ([CLI engines](../standards/local-ollama-agents.md#claude-code-and-codex-on-a-computer)).
 
 The executor submodule pin advances to the integrated `feat/nessie-computer`
 revision in the same PR.

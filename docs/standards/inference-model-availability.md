@@ -408,7 +408,11 @@ reads that one status (`useOrganizationAdministration`) and never re-derives
 it — a local admin sees and sets the policy exactly as the routes allow. A
 team's Overrides row into the policy follows the same answer: without the
 standing it is greyed, saying who holds it, rather than a doorway into a
-refusal.
+refusal. The same policy covers Claude Code and Codex already installed and
+signed in on a person's computer: they are computer-hosted models like local
+weights, offered only where it is on
+([local Ollama agents](local-ollama-agents.md#claude-code-and-codex-on-a-computer)),
+and spend the person's own plan, never this catalogue's credits.
 
 Registered in `admin/src/router-lazy-pages.ts`, `admin/src/router.tsx`,
 `admin/src/layouts/admin-shell/admin-nav-items.tsx` and

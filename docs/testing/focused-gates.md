@@ -99,6 +99,10 @@ readiness in conversation headers and the Channels menu, including bottom-right
 avatar placement for online and offline agents. Run it locally and headless;
 see [local model availability](local-ollama-agents.md).
 
+## Claude Code and Codex on a computer
+
+See [CLI engine gates](local-cli-engines.md) for `test:local-cli-engines`.
+
 ## Sidebar rows
 
 See [Docs browsing gates](focused-gates/docs-browsing.md) for filename, category,

@@ -107,6 +107,65 @@ re-pins anything.
   turn*). A request still not picked up after the five-minute pickup deadline
   ends with the existing *the computer never picked the request up* notice.
 
+## Claude Code and Codex on a computer
+
+A paired computer offers Claude Code and Codex, already installed and signed in
+there, with one **Make available** switch per team connection (on by default;
+only the owner's explicit Off stops them). Each engine and account is a host of
+role `local_cli` (`cli_engine`, `cli_profile_id`), one per executor, engine and
+account; after registration it speaks the unchanged host protocol above. The
+wire contract is the computer's
+[`docs/local-cli-engines.md`](../../executor/docs/local-cli-engines.md); this
+section is Nessie's side of it.
+
+- **Registration.** `POST /api/local-inference/daemon/executor-cli-host` is
+  signed by the machine key in `nessie.executor.daemon.local_inference.cli_host.v1`
+  and authorized like `executor-host` (live connection epoch, signature,
+  freshness). `available: true` finds or creates the host with the executor's
+  pairing owner as custodian and clears a withdrawal; a host revoked in Nessie
+  answers `409 LOCAL_HOST_REVOKED` and stays revoked. `available: false` stamps
+  `withdrawn_at`, advances the host's connection epoch and answers
+  `{ withdrawn: true }`, for an unknown host too. A withdrawn host takes no
+  challenge, claim or socket; receipts for finished work are still accepted.
+- **Models.** The host reports one model (`cli:<engine>` or
+  `cli:<engine>:<profileId>`). The picker names it "Claude Code on {computer}"
+  (`localCliEngine`, `localComputerLabel`) and says its prompts go to
+  Anthropic or OpenAI under that sign-in: it is never presented as staying on
+  the computer. A signed-out engine is listed greyed with the sentence that
+  fixes it; a withdrawn engine or a computer paused there is not offered.
+  Save plans with the agent's ordinary budget (`LOCAL_CLI_CONTEXT_TOKENS`, the
+  worker's default context window): the CLI reports no window and manages its
+  own, so the owner is never asked for one. `followRunningLocalModels` mirrors
+  the digest, which changes with the CLI's version or account.
+- **Binding, sharing and funding** are exactly the local-weights rules:
+  owner-host-only prepare and Save, the same team share
+  (`localInferenceTeamShareAllows` accepts `local_cli`), `local_device` usage
+  with no Ledger credits or organisation budget gate, no cloud fallback. The
+  ChatGPT-plan terminal restriction never applies. Usage rows name the engine
+  (`executor/claude-code`, `executor/codex`) and stay unpriced.
+- **Pause.** A CLI host's `paused` is the computer's own Pause, read from
+  `Executor.ownerPausedAt` and cleared when the computer resumes; the heartbeat
+  never stores it on the host. Nessie's own Pause/Resume and capacity (2 for a
+  new CLI host's resource) work as for any host.
+- **Attempts.** A CLI attempt carries no `maxOutputTokens` (the CLIs have no
+  per-call cap) and no `inferenceSource`; the agent's effort travels as
+  `reasoningEffort`. `sessionId` is not sent yet — the attempt counts under its
+  run on the computer — until Nessie opens §11 sessions for runs.
+- **Plain words.** Run admission refuses with what stops it, in this order:
+  turned off on the computer, paused on the computer, offline, no longer
+  installed, signed out ("Claude Code on {computer} is signed out. Run
+  `claude` on that computer to sign in."), with the `on-computer` remedy that
+  sends nobody to Settings. Availability answers `turned_off` and
+  `signed_out` (Nessie's `AgentAvailabilityViewSchema` over the computer
+  protocol's reasons) and `paused`. The host's refusal codes become notices:
+  `cli_signed_out`, `cli_not_installed`, `cli_unsupported` and
+  `session_stopped`/`cancelled` are `local_cli_signed_out`, `local_cli_missing`,
+  `local_cli_outdated` and `local_cli_stopped`; none is retried.
+- **Surfaces.** Home: the agent's Settings → Model picker. Doorways: the
+  agent's availability badge and the computer page's "AI that runs on this
+  computer", which lists each engine its owner made available with Pause,
+  capacity and Disconnect (a Nessie revoke the computer cannot undo).
+
 ## Selection and Save
 
 - Discovery is read-only, user-initiated and limited to canonical literal

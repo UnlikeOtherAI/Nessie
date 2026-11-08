@@ -904,6 +904,12 @@
       "outputs": [],
       "env": ["DATABASE_URL"]
     },
+    "test:local-cli-engines": {
+      "dependsOn": ["^build", "@nessie/local-inference-host#build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
     "test:model-discovery": {
       "dependsOn": ["^build"],
       "cache": false,

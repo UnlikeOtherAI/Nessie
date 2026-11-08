@@ -118,7 +118,11 @@ own topped-up or granted balance, and xAI Grok uses the
 device-code OAuth flow. OpenAI server-side Codex is retired; its legacy rows
 are repairable through a computer connection. Anthropic is deliberately excluded — subscription
 credentials are not licensed for third-party agent platforms, and Nessie
-already serves Claude through Ledger. The invariants (own grant never a CLI
+already serves Claude through Ledger. Claude Code and Codex installed and
+signed in on a person's own computer are a different thing: Nessie holds no
+grant at all, the installed program answers each turn with its own sign-in,
+and the run is funded like local weights (`local_device`, no Ledger credits);
+see [local Ollama agents](local-ollama-agents.md#claude-code-and-codex-on-a-computer). The invariants (own grant never a CLI
 import, vault-only token storage in a dedicated project, run-admission pinning
 with no Ledger fallback, budget gates skipped, structural `billingSource`, one
 shared validator, the refresh/epoch discipline): stated above.

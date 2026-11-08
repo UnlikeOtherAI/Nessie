@@ -19,12 +19,15 @@ export const decodeReceipt = (
   if (result.finishReason === 'error') {
     throw new LocalInferenceDispatchError('The local inference host reported an error.')
   }
+  // Claude Code or Codex answered on the computer; the usage row names which (still unpriced `local_device`).
+  const provider = binding.personalInference ? 'executor/chatgpt'
+    : binding.cliEngine ? `executor/${binding.cliEngine}` : 'openai-compatible'
   return {
     finishReason: result.finishReason,
     invocations: [{
       // The host's own model time; transport and queueing are the stage record's.
       invocationId, latencyMs: result.generationMs ?? 0, model: binding.modelName, operationType: 'chat',
-      provider: binding.personalInference ? 'executor/chatgpt' : 'openai-compatible', requestId: invocationId,
+      provider, requestId: invocationId,
       ...(binding.personalInference ? { metadata: { billingSource: 'personal_plan',
         inferenceSource: binding.personalInference.inferenceSource } } : {}),
       usage: {
@@ -33,7 +36,7 @@ export const decodeReceipt = (
       },
     }],
     model: binding.modelName, outputText: result.content ?? '',
-    provider: binding.personalInference ? 'executor/chatgpt' : 'openai-compatible',
+    provider,
     ...(result.reasoning ? { reasoningText: result.reasoning } : {}),
     ...(result.responsesContinuation ? { responsesContinuation: result.responsesContinuation } : {}),
     requestId: invocationId,

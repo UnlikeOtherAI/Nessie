@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Agents can run on Claude Code or Codex already installed and signed in on your computer",
+  "changes": [
+    "When Nessie Computer offers Claude Code or Codex from one of your computers, an agent's model picker lists it as \"Claude Code on {computer}\" or \"Codex on {computer}\". The agent's AI then runs through that program with its own sign-in and plan; Nessie spends no credits on it, and prompts go to Anthropic or OpenAI under that account.",
+    "Who may use it follows the computer's existing sharing: only you, or everyone in the team when the computer is shared with the team.",
+    "An agent on it says plainly when it cannot run: the computer is offline, paused on the computer, the program was turned off there, or it is signed out (run claude or codex there once to sign in). Nessie never moves the agent to another model instead.",
+    "The computer's page lists the Claude Code and Codex connections its owner made available, with Pause, how many requests run at once, and Disconnect."
+  ]
+}
