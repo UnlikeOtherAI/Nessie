@@ -294,5 +294,36 @@
     "originalThreads": "ID de las conversaciones originales",
     "originalProjects": "ID de los proyectos originales",
     "invalidReview": "Este enlace indica más de una revisión. Abre un permiso de la lista."
+  },
+  "executionIssuer": {
+    "doorway": "Permiso de ejecución de T3",
+    "title": "Permitir T3 en este ordenador",
+    "explanation": "Dé al servicio protegido de este ordenador permiso para ejecutar tareas de T3 por usted en el equipo seleccionado durante un máximo de 24 horas. El acceso se seguirá comprobando para cada tarea.",
+    "candidates": "Solicitudes disponibles",
+    "candidate": "Servicio protegido pendiente de su revisión",
+    "request": "Revisar solicitud",
+    "empty": "No hay ninguna solicitud vigente. Abra Nessie Computer en este ordenador y compruebe que el servicio protegido esté conectado.",
+    "permissions": "Sus permisos",
+    "noPermissions": "No ha solicitado ningún permiso de ejecución en este ordenador.",
+    "review": "Revisar permiso",
+    "loading": "Comprobando el permiso de ejecución de este ordenador…",
+    "unavailable": "No se pudo comprobar el permiso actual. La aprobación no estará disponible hasta que la comprobación se complete.",
+    "invalidReview": "Este enlace no identifica un único permiso válido. Ciérrelo y abra un permiso de la lista.",
+    "localStep": "Confirme la solicitud en el diálogo protegido de Nessie Computer en {{computer}} y actualice el estado aquí. Esta página no puede confirmarla por usted.",
+    "approve": "Aprobar para este equipo",
+    "revoke": "Revocar permiso",
+    "revokeTitle": "Revocar el permiso de ejecución de T3",
+    "confirmRevoke": "Confirmar revocación",
+    "revokeExplanation": "Esta clave ya no se aceptará en nuevas comprobaciones de ejecución. Revocarla no deshace el trabajo ya realizado.",
+    "origin": "Dirección del servicio conectado",
+    "release": "Referencia de la versión instalada",
+    "service": "Referencia del servicio protegido",
+    "status": {
+      "pending-local": "Esperando su confirmación en el ordenador.",
+      "pending-human": "Confirmación del ordenador recibida. Verifique su cuenta de UnlikeOtherAI para aprobar.",
+      "active": "Permiso aprobado. Esto no significa que una tarea o fuente esté lista para ejecutarse.",
+      "expired": "Esta solicitud o permiso ha caducado. Inicie una nueva solicitud.",
+      "revoked": "Permiso revocado. Esta clave ya no puede autorizar nuevas comprobaciones de ejecución."
+    }
   }
 }
