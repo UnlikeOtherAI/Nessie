@@ -3,21 +3,20 @@ import { createServer } from 'node:http'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { build } from 'esbuild'
+import { buildDocumentScript } from '../../native-admin-cache/build.mjs'
 import { chromium } from 'playwright-core'
 
 // Local-only browser conformance. Never imported by a CI test command.
 const directory = dirname(fileURLToPath(import.meta.url))
 const output = resolve(process.env.NATIVE_ADMIN_CACHE_EVIDENCE ?? resolve(directory, '../../../.nessie/testing/native-document'))
 await mkdir(output, {recursive:true})
-const bundle = await build({entryPoints:[resolve(directory, 'document-fixture.mjs')], bundle:true,
-  format:'iife', globalName:'NessieDocumentProbe', platform:'browser', write:false})
-await writeFile(resolve(output, 'document-probe.js'), bundle.outputFiles[0].text)
+const bundle = await buildDocumentScript(resolve(directory, 'document-fixture.mjs'), 'NessieDocumentProbe')
+await writeFile(resolve(output, 'document-probe.js'), bundle)
 const requests = []
 const server = createServer((request, response) => {
   requests.push(request.url)
   response.setHeader('content-type', request.url === '/probe.js' ? 'text/javascript' : 'text/html')
-  if (request.url === '/probe.js') response.end(bundle.outputFiles[0].text)
+  if (request.url === '/probe.js') response.end(bundle)
   else if (request.url === '/conversation') response.end('<!doctype html><title>Native document probe</title>')
   else { response.writeHead(404); response.end('Unexpected network resource') }
 })

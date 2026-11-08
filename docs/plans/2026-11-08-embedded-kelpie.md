@@ -204,9 +204,16 @@ A successful archive render therefore does not satisfy the authentication or
 persistence contract. The self-contained-script transport keeps the regular
 HTTPS document context and remains the direction being validated.
 
-The next transport candidate links verified saved modules to document-scoped Blob
-URLs with an import map in a regular HTTPS document. The source prototype lives
-in `mobile/native-admin-cache`; it is not wired into production startup. Its
-local-only browser journey covers cached modules, cyclic dependencies, dynamic
-imports, a module worker graph, CSS, an image, static JSON and existing storage.
-The simulator probe consumes the same compiled fixture after its archive check.
+At 8ef26b5778, the regular HTTPS document candidate passed cached modules, a
+cycle, dynamic imports, a worker dependency, CSS, an image, JSON and preservation
+of cookies, localStorage and CacheStorage on Maxis Chromium and the existing
+iPad simulator (iOS 26.5, compiled with the iOS 27.1 SDK). The direct import-map
+proof establishes the transport; it is not production startup acceptance.
+
+The source in `mobile/native-admin-cache` now uses the pinned ES Module Shims
+loader so the existing iOS 16.0 minimum does not acquire an import-map 16.4
+requirement. It leaves application strings unchanged and resolves known static
+URLs where the DOM, fetch, worker and worklet request them. The document cache
+adapter reuses the existing transaction controller and accepts its worker
+command protocol for older accepted admin releases. Production startup remains
+unconnected until cache/restart and native loading checks pass.
