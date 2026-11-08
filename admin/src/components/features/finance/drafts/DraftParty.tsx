@@ -36,7 +36,13 @@ const CurrentParty = ({ party, slot, disabled, copy }: {
   const resolved = query.data
   if (!resolved) return <FinanceClientState state={query.isError ? financeFailureState(query.error) : 'pending'}
     retry={query.refetch} />
-  if (!sameFinanceReference(resolved.client.reference, party.reference)) return <FinanceClientState state="source_changed" />
+  if (!sameFinanceReference(resolved.client.reference, party.reference)
+    || resolved.client.role !== party.role
+    || resolved.binding.organizationId !== party.reference.organizationId
+    || resolved.binding.teamId !== party.reference.teamId
+    || resolved.binding.provider !== party.reference.provider
+    || resolved.binding.authorityBindingId !== party.reference.authorityBindingId)
+    return <FinanceClientState state="source_changed" />
   const { client, provenance } = resolved
   const accept = (path: string, fieldKey: string, value: string) => {
     if (!disabled && query.canUse()) copy(path, { value, source: { kind: 'crm', reference: client.reference,
