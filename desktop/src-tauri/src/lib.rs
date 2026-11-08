@@ -150,10 +150,7 @@ pub fn run() {
 
             #[cfg(any(target_os = "macos", windows))]
             {
-                let origin = match &window_config.url {
-                    WebviewUrl::External(_) => admin_origin.clone(),
-                    _ => if cfg!(windows) { "http://tauri.localhost" } else { "tauri://localhost" }.to_owned(),
-                };
+                let origin = kelpie::configured_origin(&window_config, &app.config().build, tauri::is_dev());
                 app.manage(kelpie::KelpieState::new(origin));
             }
             let window_builder = WebviewWindowBuilder::from_config(app.handle(), &window_config)?

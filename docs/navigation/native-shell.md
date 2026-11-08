@@ -768,3 +768,9 @@ before another person opens the SDK. Browser files, preferences and WebView data
 are separate from Nessie and from other UOA subjects. The module requires Android
 28, a 64-bit process and WebView MULTI_PROFILE; it advertises no capability on
 older devices. The Android containing app keeps its existing minimum OS version.
+
+Desktop bridge origin selection follows Tauri’s resolved App URL: an explicit
+window URL, the dev server in dev mode, the hosted frontend in production, or
+the platform’s custom protocol for packaged assets. An App("index.html") value
+alone does not mean the document uses the custom protocol. The nonce and current
+window URL must still match at dispatch.

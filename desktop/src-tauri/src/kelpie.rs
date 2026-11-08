@@ -29,6 +29,39 @@ impl KelpieState {
     }
 }
 
+/// App URLs resolve through Tauri's dev server or hosted frontend before its custom protocol.
+pub fn configured_origin(
+    window: &tauri::utils::config::WindowConfig,
+    build: &tauri::utils::config::BuildConfig,
+    dev: bool,
+) -> String {
+    use tauri::utils::config::{FrontendDist, WebviewUrl};
+    if let WebviewUrl::External(url) = &window.url {
+        return document_origin(url);
+    }
+    let base = if dev {
+        build.dev_url.as_ref()
+    } else {
+        match build.frontend_dist.as_ref() {
+            Some(FrontendDist::Url(url)) => Some(url),
+            _ => None,
+        }
+    };
+    if let Some(url) = base {
+        return document_origin(url);
+    }
+    if cfg!(windows) {
+        if window.use_https_scheme {
+            "https://tauri.localhost"
+        } else {
+            "http://tauri.localhost"
+        }
+        .to_owned()
+    } else {
+        "tauri://localhost".to_owned()
+    }
+}
+
 fn document_origin(url: &tauri::Url) -> String {
     if url.scheme() == "tauri" && url.host_str() == Some("localhost") {
         "tauri://localhost".to_owned()
@@ -233,7 +266,41 @@ fn advertise(window: &WebviewWindow, nonce: &str) {
 
 #[cfg(test)]
 mod tests {
-    use super::{authorizes_document, nonce};
+    use super::{authorizes_document, configured_origin, nonce};
+
+    #[test]
+    fn app_documents_use_the_resolved_frontend_origin() {
+        use tauri::utils::config::{BuildConfig, FrontendDist, WebviewUrl, WindowConfig};
+        let mut window = WindowConfig::default();
+        let mut build = BuildConfig::default();
+        build.frontend_dist = Some(FrontendDist::Url(
+            "https://app.nessie.works".parse().unwrap(),
+        ));
+        build.dev_url = Some("http://localhost:5455".parse().unwrap());
+        assert_eq!(
+            configured_origin(&window, &build, false),
+            "https://app.nessie.works"
+        );
+        assert_eq!(
+            configured_origin(&window, &build, true),
+            "http://localhost:5455"
+        );
+        window.url = WebviewUrl::External("https://preview.nessie.works".parse().unwrap());
+        assert_eq!(
+            configured_origin(&window, &build, true),
+            "https://preview.nessie.works"
+        );
+        window.url = WebviewUrl::App("index.html".into());
+        build.frontend_dist = None;
+        assert_eq!(
+            configured_origin(&window, &build, false),
+            if cfg!(windows) {
+                "http://tauri.localhost"
+            } else {
+                "tauri://localhost"
+            }
+        );
+    }
 
     #[test]
     fn authority_requires_the_bound_main_document() {
