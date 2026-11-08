@@ -8,7 +8,8 @@ import {
   IMPLEMENTED_EXECUTOR_OPERATION_KEYS,
 } from '@nessie/schemas'
 import { type ExecutorLocalMcpReport } from '@nessie/schemas'
-import { descriptorRevisionViews, localMcpFor } from './executor-view-projections.js'
+import { descriptorRevisionViews } from './executor-view-projections.js'
+import { readExecutorSessionMetadata } from './executor-session-metadata.js'
 import type {
   AuthorizedActionContext,
   ExecutorCodingSessionsFacts,
@@ -399,6 +400,8 @@ export const getExecutorAccessView = async (
       select: { localMcp: true, localMcpObservedAt: true },
     }),
   ])
+  const localMcp = await readExecutorSessionMetadata(prisma, actorContext, found.executor.id,
+    localMcpRow?.localMcp, localMcpRow?.localMcpObservedAt ?? null)
   return {
     canManage: true,
     executorId: found.executor.id,
@@ -421,9 +424,8 @@ export const getExecutorAccessView = async (
         }
       : {}),
     descriptorRevisions: descriptorRevisionViews(descriptorRevisions),
-    // Echoed exactly as stored. An absent key says this executor has never
-    // reported; a stored empty array says it reports and names no server.
-    ...localMcpFor(localMcpRow?.localMcp, localMcpRow?.localMcpObservedAt ?? null),
+    // Preserve MCP facts, disclosing session summaries only through their own grants.
+    ...localMcp,
     operationGrants: operationGrants.map((grant) => ({
       agentId: grant.agentId,
       operationKey: grant.operationKey,
