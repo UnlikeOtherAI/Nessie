@@ -118,7 +118,16 @@ findings are addressed: the reminder says 24 hours, the automatic preference
 names its local Settings doorway and computer, and progress replaces the Update
 action. The shared local failure notice also names Check for updates. A separate
 reminder-success notice was omitted: the saved preference and dismissed offer
-are verified through the existing coordinator state and reload journey. No installed A-to-B journey has passed,
+are verified through the existing coordinator state and reload journey.
+
+The review fixes passed focused verification on Maxis at public `06526f0` and
+private `b36c7a0428`: 13 public Turbo tasks, 41 update tests plus one platform
+skip, 33 packaging tests plus one platform skip, Linux renders at 1280/640/390,
+15 shared Windows/Mac copy journeys and all seven locales, translations, admin
+lint/typecheck and the desktop/phone Computers update journey. Matching native
+Before screenshots read actual public base `434f80a`. Public source PR
+[#20](https://github.com/UnlikeOtherAI/nessie-executor/pull/20) embeds its 31 images;
+fresh installer and stable upgrade acceptance remain pending. No installed A-to-B journey has passed,
 and the update system is not complete. Ubuntu umac is excluded at the user’s request.
 
 ## Displayed date verification
