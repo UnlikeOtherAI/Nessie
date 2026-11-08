@@ -164,3 +164,18 @@ waiting for browser shutdown. A closed browser reports that state to the parent
 before joining remaining account work, so reopening does not target a retired
 helper. The parent also retires the exact document nonce and marks the child
 closed before dispatching its asynchronous pipe/shutdown work.
+
+The iOS Expo module now consumes the pinned KelpieBrowser source Pod and the same
+Nessie Apple provider as macOS. Its scene adapter keeps one React root and UOA
+authority, forwards cold/warm links and application lifecycle callbacks, and moves
+the complete browser controller between the main modal and connected-display
+scenes. iOS 27 uses a retained scene-accessory registration; earlier versions use
+the external-display scene role. Disconnecting a display retains tabs and returns
+the browser to Nessie. This source is awaiting native compile and installed-flow
+verification. While WKAppBoundDomains remains configured, iOS returns no embedded
+browser capability; enabling arbitrary-site automation still requires the pending
+cache decision. No cache policy or accepted-release behavior has been changed.
+
+On dictator, the SDK source Pod at f24b22e7 compiled and linked in an independent
+iOS Simulator consumer, with the browser resources inside the app bundle. This
+verifies source-Pod packaging, not production Nessie presentation or sign-in.
