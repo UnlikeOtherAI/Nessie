@@ -4,6 +4,7 @@ import type { T3CredentialDb } from './credential-store.js'
 import { T3EnvironmentError } from './errors.js'
 import { consumeCodingSessionActorGrant, readCodingSessionActorGrantStatus,
   type CodingSessionActorGrantInput } from '../../coding-session-actor-grants.js'
+import { isT3UiReadActor } from './ui-read-policy.js'
 
 export type T3ActorToolOperation = Omit<CodingSessionActorGrantInput, 'scope'>
 const grantInput = (purpose: 'read' | 'command', operation: T3ActorToolOperation): CodingSessionActorGrantInput => ({
@@ -16,7 +17,12 @@ const grantInput = (purpose: 'read' | 'command', operation: T3ActorToolOperation
 export const consumeT3ActorToolGrant = async (
   tx: T3CredentialDb, actor: AuthorizedActionContext, purpose: 'read' | 'command',
   operation: T3ActorToolOperation,
+  entrypoint: 'mcp' | 'gateway' = 'mcp',
 ): Promise<Date | null> => {
+  if (entrypoint === 'gateway') {
+    if (!isT3UiReadActor(actor, purpose, operation)) throw new T3EnvironmentError('T3_ENVIRONMENT_SCOPE_DENIED')
+    return null // UI human/source authority has no separate persisted agent tool grant.
+  }
   const credentialId = actor.actionContext.agentCredentialId
   if (!credentialId) return consumeCodingSessionActorGrant(tx, actor, grantInput(purpose, operation))
   await tx.$queryRaw(Prisma.sql`
@@ -34,7 +40,9 @@ export const consumeT3ActorToolGrant = async (
 /** Negative-only liveness; no locks and no receipt. Caller must still reconsume. */
 export const readT3ActorToolGrantStatus = async (
   tx: T3CredentialDb, actor: AuthorizedActionContext, purpose: 'read' | 'command', operation: T3ActorToolOperation,
+  entrypoint: 'mcp' | 'gateway' = 'mcp',
 ): Promise<{ current: boolean; expiresAt: Date | null }> => {
+  if (entrypoint === 'gateway') return { current: isT3UiReadActor(actor, purpose, operation), expiresAt: null }
   if (!actor.actionContext.agentCredentialId) return {
     current: await readCodingSessionActorGrantStatus(tx, actor, grantInput(purpose, operation)), expiresAt: null,
   }
