@@ -649,5 +649,9 @@
     "missedHelp": "Vynechané záznamy se nevytvářejí automaticky. Před zapsáním zkontrolujte každý vynechaný výskyt.",
     "customDays": "Interval ve dnech · {{interval}}",
     "customMonths": "Interval v měsících · {{interval}}"
+  },
+  "tags": {
+    "create": "Nový štítek",
+    "save": "Uložit štítek"
   }
 }

@@ -649,5 +649,9 @@
     "missedHelp": "Los asientos omitidos no se crean automáticamente. Revise cada fecha omitida antes de registrarla.",
     "customDays": "Intervalo en días · {{interval}}",
     "customMonths": "Intervalo en meses · {{interval}}"
+  },
+  "tags": {
+    "create": "Nueva etiqueta",
+    "save": "Guardar etiqueta"
   }
 }

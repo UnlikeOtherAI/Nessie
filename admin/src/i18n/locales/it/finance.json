@@ -649,5 +649,9 @@
     "missedHelp": "Le registrazioni saltate non vengono create automaticamente. Controlla ogni occorrenza saltata prima di registrarla.",
     "customDays": "Intervallo in giorni · {{interval}}",
     "customMonths": "Intervallo in mesi · {{interval}}"
+  },
+  "tags": {
+    "create": "Nuova etichetta",
+    "save": "Salva etichetta"
   }
 }
