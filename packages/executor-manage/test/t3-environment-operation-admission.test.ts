@@ -7,6 +7,8 @@ import { consumeT3OperationAdmission, consumeT3NativeEffectAdmission, t3Operatio
 import { captureT3CredentialReference,
   type T3AuthenticatedCredential } from '../src/t3-session/authorization/credential-access.js'
 import type { T3CredentialDb } from '../src/t3-session/authorization/credential-store.js'
+import { captureT3InitiationReference, createT3GatewayInitiation,
+  type T3OperationInitiation } from '../src/t3-session/authorization/operation-initiation.js'
 
 test('original vcs.listRefs refresh is classified as a command despite the historical ledger receipt field', () => {
   const base = { transportVersion: 1, protocolVersion: 2,
@@ -24,6 +26,14 @@ test('serialized or caller-created objects cannot supply the in-process credenti
     requestDigest: 'a'.repeat(64), request: {}, targets: [], purpose: 'command' } as unknown as T3OperationAdmission
   const unusedDb = {} as T3CredentialDb
   await assert.rejects(consumeT3OperationAdmission(unusedDb, forged), { code: 'T3_ENVIRONMENT_AUTHORITY_CHANGED' })
-  await assert.rejects(consumeT3NativeEffectAdmission(unusedDb, forged, { providerSessionId: 'claimed' }),
+  await assert.rejects(consumeT3NativeEffectAdmission(unusedDb, forged,
+    { providerSessionId: 'claimed' } as Parameters<typeof consumeT3NativeEffectAdmission>[2]),
     { code: 'T3_ENVIRONMENT_AUTHORITY_CHANGED' })
+})
+
+test('caller-supplied provenance cannot establish trusted initiation', () => {
+  assert.throws(() => captureT3InitiationReference({ provenance: { createdBy: 'user', creationSource: 'web' } }
+    as T3OperationInitiation), { code: 'T3_ENVIRONMENT_AUTHORITY_CHANGED' })
+  assert.throws(() => createT3GatewayInitiation({ actor: { actor: { actorType: 'user', actorId: 'claimed' } } }
+    as T3AuthenticatedCredential), { code: 'T3_ENVIRONMENT_CREDENTIAL_INVALID' })
 })

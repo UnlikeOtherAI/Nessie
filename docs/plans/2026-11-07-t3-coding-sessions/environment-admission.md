@@ -162,6 +162,37 @@ has been qualified in this worktree.
 
 ## Qualification
 
+### Initiating actor and first-command provenance
+
+`authorization/operation-initiation.ts` exports `createT3GatewayInitiation(principal)`
+for the authenticated original web-client entry point and
+`createT3McpInitiation(db, actualAuthorizedActor, principal)` for the tool entry
+point. The latter consumes current canonical human authority while retaining the
+original user/agent actor kind. Neither accepts a requested creation source.
+The process-local `T3OperationInitiation` is sealed in a WeakMap.
+
+`captureT3InitiationReference` produces protected broker metadata containing only
+version, entrypoint, actor kind/ID and the captured credential reference.
+`restoreT3OperationInitiation(reference, verifiedPrincipal)` checks the exact
+credential family, ID, kind and original human. It is for protected relay state,
+never a public origin assertion. Renewal invalidates the old credential reference.
+No profile or membership data is copied.
+
+`prepareT3OperationAdmission` accepts optional `initiation` (sealed or captured);
+commands require it. Its `initiation` and `provenance` properties are nullable for
+reads. Provenance is the exact original `Threads.ThreadManagementProvenance`.
+The admission fingerprint binds provenance, initiation, credential reference and
+request digest. **requestDigest remains the original request digest**; the broker
+must include captured initiation in its first-command idempotency fingerprint
+and authenticate the provenance alongside the request on its existing lane.
+Caller payload `creationSource` never supplies this provenance. Broker/gateway/MCP
+composition belongs to their owners and remains pending parent integration.
+
+The operation purpose now reuses `executorT3RpcInputPolicy`, including the shared
+`vcs.listRefs(refresh:true)` mutation rule. Nonthread target actions still await
+a signed source-graph inspection producer; T07 confirmed none exists in the lane.
+No project catalog row or provider alias substitutes for that producer.
+
 The authored test:t3-environment-authority gates include real-signature crypto
 negative cases, PostgreSQL hash-only/one-use/replay/revocation constraints,
 current UOA selected-team and exact-thread denial, offline discovery, URL
