@@ -6,6 +6,16 @@ import { uoaBillingRefusal } from '../src/services/uoa-billing-errors.js'
 const respond = (status: number, body: unknown) => new Response(typeof body === 'string' ? body : JSON.stringify(body),
   { status, headers: { 'content-type': 'application/json' } })
 
+test('an unreadable refusal body cannot turn the billing error relay into an unhandled exception', async () => {
+  for (const status of [302, 403, 503]) {
+    const response = respond(status, { code: 'PRIVATE_SOURCE_DETAIL' })
+    await response.body?.cancel()
+    const error = await uoaBillingRefusal(response, '/billing/v1/organisation/overview')
+    assert.equal(error.statusCode, status === 302 ? 502 : status)
+    assert.deepEqual(error.upstream, { statusCode: status, code: undefined })
+  }
+})
+
 test('upstream failures retain bounded diagnostic codes without exposing response bodies', async () => {
   const error = await uoaBillingRefusal(respond(502, {
     code: 'LEDGER_METERING_PORTFOLIO_RESPONSE_INVALID', message: 'private response details',
