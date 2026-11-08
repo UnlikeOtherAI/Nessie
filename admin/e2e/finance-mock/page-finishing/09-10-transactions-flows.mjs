@@ -185,6 +185,7 @@ export const transactionFinishingFlows = async ui => {
     await row(/Consulting payment/); await wait('template_income')
     await click('Use income template'); await wait('income_new')
   }
+  await field('Date').fill('2026-11-08')
   await field('Amount · GBP').fill('0'); await click('Record income')
   if (!base) assert.equal(await field('Amount · GBP').getAttribute('aria-invalid'), 'true')
   record('income-invalid', { images: await capture('income-invalid') })
