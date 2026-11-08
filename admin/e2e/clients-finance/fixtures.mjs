@@ -93,6 +93,7 @@ export const createClientsFinanceFixture = () => {
           actions: { create: false, edit: false, revoke: false } })
       if (pathname.startsWith('/api/finance/clients')) {
         if (request.method() !== 'GET') throw new Error('P1 must never write')
+        if (pathname === '/api/finance/clients/create-admission') return failure(route, 'unsupported')
         if (pathname.endsWith('/capabilities')) return json(route, capabilitiesState
           ? { state: capabilitiesState, code: 'FIXTURE_' + capabilitiesState.toUpperCase() }
           : { state: 'ready', binding, roles: roles.map(role => roleFailures.has(role.role)
