@@ -34,7 +34,8 @@ for (const base of [true, false]) {
       const start = async id => {
         await page.goto(`${ADMIN_URL}/e2e/finance-mock/index.html?screen=${id}`, { waitUntil: 'domcontentloaded' })
         await page.locator(`[data-finance-screen="${id}"]`).last().waitFor()
-        await page.getByText('Loading page…', { exact: true }).waitFor({ state: 'hidden' })
+        await page.locator(`[data-finance-screen="${id}"]`).last()
+          .getByText('Loading page…', { exact: true }).waitFor({ state: 'hidden' })
       }
       const capture = async id => {
         await page.evaluate(async () => {
