@@ -45,7 +45,7 @@ test('live report comparisons declare numeric lanes and preserve the committed s
     ['report_activity', 'report-activity', ['c1']], ['analysis_sources', 'analysis-source-table', ['c3', 'c4']]] as const) {
     const before = JSON.stringify(session)
     const table = nodes(projectReportPages(screens[id]!, id, session).content).find(node => node.id === tableId)!
-    assert.deepEqual(table.presentation, { kind: 'table', numericColumns: [...numeric], stack: true })
+    assert.deepEqual(table.presentation, { kind: 'table', numericColumns: [...numeric], stack: id !== 'report_activity' })
     assert.equal(JSON.stringify(session), before)
   }
 })

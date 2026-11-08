@@ -14,8 +14,8 @@ const exclusionKeys = { 'missing-rate': 'missingRate', 'invalid-amount': 'invali
   'invalid-date': 'invalidDate', 'invalid-split': 'invalidSplit', transfer: 'transfer', adjustment: 'adjustment' }
 const control = (id: string, key: string, route: string): MockNode => ({ ...financeButton(id, '', route),
   props: { labelKey: key } })
-const table = (id: string, labels: string[], rows: string[][], numeric: number[] = []): MockNode => ({ id, component: 'table',
-  presentation: { kind: 'table', numericColumns: numeric.map(index => `c${index}`), stack: true },
+const table = (id: string, labels: string[], rows: string[][], numeric: number[] = [], stack = true): MockNode => ({
+  id, component: 'table', presentation: { kind: 'table', numericColumns: numeric.map(index => `c${index}`), stack },
   props: { columns: labels.map((label, index) => ({ key: `c${index}`, label })),
     rows: rows.map(row => Object.fromEntries(row.map((value, index) => [`c${index}`, value]))) } })
 const recordGroup = (id: string, rows: MockNode[]): MockNode => ({ id, component: 'section',
@@ -95,7 +95,8 @@ export const projectReportPages = (screen: MockScreen, id: string, session: Fina
       + 'including transfers, fees and adjustments. Original currencies remain separate; archived accounts retain history.'),
     financeButton('button_1365', 'Review rates', 'exchange_rates')])
   if (id === 'report_activity') return replaceFinanceBody(screen, [...summary(snapshot, false),
-    table('report-activity', ['Date', 'Transaction count'], snapshot.activity.map(day => [day.date, String(day.count)]), [1]),
+    table('report-activity', ['Date', 'Transaction count'], snapshot.activity.map(day => [day.date, String(day.count)]),
+      [1], false),
     financeParagraph('report-activity-basis', 'Counts include transfers, fees and adjustments once per cash movement. '
       + 'Splits are one movement. Invoice obligations and receipt documents are not cash.'),
     financeButton('button_2867', 'Inspect transactions', 'transactions')])
