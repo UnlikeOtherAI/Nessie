@@ -62,7 +62,7 @@ is copied into Nessie. The existing mounted client URL patch is unchanged.
 
 The original eight-chunk window and terminal byte window are retained. The
 gateway additionally caps pending input at 1,000 frames / 8 MiB, active requests
-at 64, RPC concurrency at 32, and queued output and unacknowledged chunks at
+at 64, RPC concurrency at 64, and queued output and unacknowledged chunks at
 8 MiB, permitting one initial frame up to 32 MiB. Negotiated multipart frames
 are 48 KiB and are sent consecutively per complete RPC message. Capacity failure
 closes with retryable 1013; invalid/oversized input closes the socket. A slow
