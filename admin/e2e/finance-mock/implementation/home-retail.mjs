@@ -61,6 +61,11 @@ try {
     const row = text => page.getByRole('row').filter({ hasText: text })
       .or(page.locator('[data-finance-node]').filter({ hasText: text })).first().click()
     const menu = async label => {
+      const dialog = page.getByRole('dialog')
+      if (await dialog.count()) {
+        await dialog.last().getByRole('button', { name: 'Close', exact: true }).click()
+        await dialog.waitFor({ state: 'hidden' })
+      }
       const nav = page.getByRole('navigation', { name: 'Finance', exact: true })
       if (width === 390 && !await nav.isVisible()) await click('Finance menu')
       await nav.waitFor()
@@ -79,13 +84,17 @@ try {
           .getByRole('link', { name: 'Overview', exact: true }).waitFor()
       }
     }
+    const foregroundText = async () => {
+      const dialog = page.getByRole('dialog').last()
+      return (await dialog.isVisible() ? dialog : page.locator('main')).innerText()
+    }
     const capture = async name => {
       await settled()
       await page.mouse.move(0, 0)
       await page.locator('.admin-page-body').evaluateAll(nodes => nodes.forEach(node => { node.scrollTop = 0 }))
       const path = resolve(output, `${name}-${width}.png`)
       await page.screenshot({ path, animations: 'disabled' })
-      const text = await page.locator('main').innerText()
+      const text = await foregroundText()
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)
       assert.equal(overflow, false, name)
       const sha256 = createHash('sha256').update(await readFile(path)).digest('hex')
@@ -95,7 +104,7 @@ try {
         await page.screenshot({ path: resolve(output, `${name}-lower-${width}.png`), animations: 'disabled' })
       }
     }
-    const observe = async name => receipts.push({ name, width, text: await page.locator('main').innerText() })
+    const observe = async name => receipts.push({ name, width, text: await foregroundText() })
     await start(); await capture('overview')
     await click('Change overview'); await wait('overview_customise')
     for (const label of ['Receipts needing review', 'Unreconciled accounts', 'Invoices due']) {
