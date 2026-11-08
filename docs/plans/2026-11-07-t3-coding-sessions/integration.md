@@ -96,8 +96,11 @@ The actual endpoint and run-registration fixtures are authored; the combined
 build, worker rebuild and execution checks remain pending.
 
 Protected provider byte transport is integrated as source. Generic SDK stdin
-still refuses, and the execution-purpose signer, prospective launch reservation
-and service-attested native identity remain absent. See the
+still refuses. The execution-purpose signer, prospective launch reservation
+and receipt consumers are now integrated as source alongside inspection
+delivery, held execution resources and human enrollment. The SYSTEM process
+creator and original runtime binding still require completion and installed
+qualification. See the
 [native association prerequisite](../../reviews/2026-11-08-t03c-native-association-prerequisite.md).
 
 - Qualify the integrated tray snapshot handoff through the existing daemon,

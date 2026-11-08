@@ -2,9 +2,11 @@ import type { FastifyInstance, FastifyReply } from 'fastify'
 import { z } from 'zod'
 import { prepareActorHumanAuthority } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
+import { T3ExecutionIssuerListQuerySchema, T3ExecutionIssuerEnrollmentInputSchema,
+  T3ExecutionIssuerApproveInputSchema } from '@nessie/schemas/t3-session/execution-issuer'
 import { createT3ExecutionIssuerEnrollment, readT3ExecutionIssuerEnrollment,
   startT3ExecutionIssuerVerification, approveT3ExecutionIssuerEnrollment, revokeT3ExecutionIssuerEnrollment,
-  T3ExecutionIssuerEnrollmentInputSchema, T3ExecutionIssuerApproveInputSchema } from '@nessie/executor-manage'
+  listT3ExecutionIssuerOffers, listT3ExecutionIssuerEnrollments } from '@nessie/executor-manage'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { resolvePublicOrigin } from '../lib/public-origin.js'
 import { sendExecutorError } from './executor-route-errors.js'
@@ -38,6 +40,24 @@ async function currentActor(deps: RouteDeps, actor: AuthorizedActionContext, rep
  * by the canonical producer before a candidate key can issue execution proof.
  */
 export function registerT3ExecutionIssuerRoutes(app: FastifyInstance, deps: RouteDeps): void {
+  for (const resource of ['issuer-offers', 'issuer-enrollments'] as const) {
+    app.get('/api/t3/execution/' + resource, async (request, reply) => {
+      reply.header('Cache-Control', 'no-store')
+      const actor = deps.requireActorContext(request, reply)
+      if (!actor || !deps.requireUserActor(actor, reply)) return reply
+      const query = parseInput(T3ExecutionIssuerListQuerySchema, request.query, reply)
+      if (!query) return reply
+      try {
+        const current = await currentActor(deps, actor, reply)
+        if (!current) return reply
+        const result = resource === 'issuer-offers'
+          ? await listT3ExecutionIssuerOffers(deps.prisma, current, query.executorId,
+            resolvePublicOrigin(request, deps.config))
+          : await listT3ExecutionIssuerEnrollments(deps.prisma, current, query.executorId)
+        return createApiResponse(result)
+      } catch (error) { return sendError(reply, error) }
+    })
+  }
   app.post(path, { bodyLimit: 4096 }, async (request, reply) => {
     reply.header('Cache-Control', 'no-store')
     const actor = deps.requireActorContext(request, reply)

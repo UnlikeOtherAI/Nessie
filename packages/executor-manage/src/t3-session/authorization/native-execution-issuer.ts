@@ -1,9 +1,10 @@
 import { randomBytes } from 'node:crypto'
 import { Prisma, type PrismaClient, type ExecutorT3ExecutionIssuer } from '@prisma/client'
-import { z } from 'zod'
 import { captureHumanAuthorityReference, matchesCapturedHumanAuthority, verifyUoaHumanAction,
   type UoaAssuranceResolver } from '@nessie/runtime'
-import { ExecutorSsoVerificationSchema, type AuthorizedActionContext } from '@nessie/schemas'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import { T3ExecutionIssuerEnrollmentInputSchema, T3ExecutionIssuerApproveInputSchema }
+  from '@nessie/schemas/t3-session/execution-issuer'
 import { T3ExecutionIssuerDescriptorSchema, T3ExecutionIssuerChallengeSchema, T3ExecutionIssuerProofPayloadSchema,
   T3ExecutionReceiptSchema, T3_EXECUTION_ISSUER_DOMAIN } from '@nessie/schemas/t3-session'
 import { lockExecutorConnection } from '../../executor-daemon-proof.js'
@@ -15,12 +16,8 @@ import { requireT3ExecutionOwner, requireT3ExecutionOwnerActor,
 import { executionDigest, executionRefused, executionIssuerKeyId,
   verifyExecutionReceipt } from './native-execution-crypto.js'
 
-export const T3ExecutionIssuerEnrollmentInputSchema = z.object({
-  offerId: z.string().regex(/^[a-f0-9]{64}$/), requestId: z.string().uuid(),
-}).strict()
-export const T3ExecutionIssuerApproveInputSchema = z.object({
-  keyId: z.string().regex(/^[a-f0-9]{64}$/), ssoVerification: ExecutorSsoVerificationSchema,
-}).strict()
+export { T3ExecutionIssuerEnrollmentInputSchema, T3ExecutionIssuerApproveInputSchema }
+  from '@nessie/schemas/t3-session/execution-issuer'
 
 /** Signed daemon transport supplies executorId; a candidate remains untrusted. */
 export const consumeT3ExecutionIssuerOffer = async (tx: T3CredentialDb, executorId: string, raw: unknown) => {
