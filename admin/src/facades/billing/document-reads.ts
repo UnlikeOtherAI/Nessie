@@ -57,12 +57,13 @@ export const useBillingInvoiceReads = (month: string, cursor: string | null, sel
     return api.get<T>(path)
   }
   const list = useQuery<OrganisationInvoices>({
-    enabled: canRead,
+    enabled: canRead && selectedId === null,
     queryKey: billingKeys.invoices(scopeKey, month, cursor),
     queryFn: () => read(billingApiUrl(`/api/billing/invoices?${new URLSearchParams({
       charge_month: month, ...(billingMode ? { billing_mode: billingMode } : {}), ...(cursor ? { cursor } : {}),
     })}`, locale)),
     retry: false,
+    staleTime: 0,
   })
   const detail = useQuery<OrganisationInvoice>({
     enabled: canRead && selectedId !== null,
