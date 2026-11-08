@@ -1,8 +1,16 @@
 import type { Prisma } from '@prisma/client'
 import { decodeExecutorT3Routing, T3_LANE_LIMITS, T3_SOURCE_COMMIT,
+  isT3NativeLaunchOperation, type ExecutorT3LaneOperation,
   type T3RuntimeAnnouncement } from '@nessie/schemas/t3-session'
 import { lockT3Source, inspectT3SourceCurrentness } from '../source-index/currentness.js'
 import { requireT3 } from './validation.js'
+import { resolveT3InspectionRouting } from './inspection-routing.js'
+
+/** The decoded original method selects availability, never a caller role flag.
+ * Actual command admission and native phases remain independent prerequisites.
+ */
+export const resolveT3OperationRouting = (tx: Prisma.TransactionClient, request: ExecutorT3LaneOperation) =>
+  isT3NativeLaunchOperation(request) ? resolveT3InspectionRouting(tx, request) : resolveT3BrokerRouting(tx, request)
 
 /** Called only inside the existing signed daemon connection transaction. It
  * records a live graph descriptor, never native custody or human permission.

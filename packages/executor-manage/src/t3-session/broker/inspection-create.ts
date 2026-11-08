@@ -9,7 +9,7 @@ import { lockExecutorConnection, requireDaemonExecutor } from '../../executor-da
 import { lockT3BrokerAuthorities, type T3BrokerCredential, type T3BrokerAuthority } from './authority.js'
 import type { T3BrokerDeps } from './exchange.js'
 import { t3RelayDigest } from './crypto.js'
-import { resolveT3BrokerRouting } from './routing.js'
+import { resolveT3InspectionRouting } from './inspection-routing.js'
 import { requireT3 } from './validation.js'
 import { requireUnrecordedT3Launch } from './launch-attempt.js'
 
@@ -30,7 +30,7 @@ export async function prepareT3BrokerExecution(deps: T3BrokerDeps, credential: T
     requireT3(executor.status === 'online' && executor.activeConnectionEpoch.toString() === request.connectionEpoch,
       'T3_DELIVERY_FENCED')
     await authority.consumeInspection(tx)
-    const routing = await resolveT3BrokerRouting(tx, request)
+    const routing = await resolveT3InspectionRouting(tx, request)
     requireT3(routing.runtimeGeneration === request.runtimeGeneration, 'T3_DELIVERY_FENCED')
     requireT3(request.kind === 'request' && request.commandId, 'T3_COMMAND_ID_REQUIRED')
     await requireUnrecordedT3Launch(tx, { ...request, commandId: request.commandId })

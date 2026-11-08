@@ -9,7 +9,7 @@ import { requireT3 } from './validation.js'
 import { t3RelayKey, type T3BrokerDeps } from './exchange.js'
 import { lockT3BrokerAuthorities, type T3BrokerCredential } from './authority.js'
 import type { T3OperationInitiation } from '../authorization/operation-initiation.js'
-import { resolveT3BrokerRouting } from './routing.js'
+import { resolveT3OperationRouting } from './routing.js'
 import { canonicalExecutorJson } from '../../executor-canonical-json.js'
 import { prepareT3BrokerExecution } from './inspection-create.js'
 import { t3InitiatedCommandIdentity } from './command-identity.js'
@@ -36,7 +36,7 @@ export async function enqueueT3Operation(deps: T3BrokerDeps, credential: T3Broke
     requireT3(executor.lastSeenAt && executor.lastSeenAt.getTime() > now.getTime() - T3_LANE_LIMITS.leaseMs,
       'T3_LANE_OFFLINE')
     await authority.consume(tx)
-    const routing = await resolveT3BrokerRouting(tx, request)
+    const routing = await resolveT3OperationRouting(tx, request)
     requireT3(routing.runtimeGeneration === request.runtimeGeneration, 'T3_DELIVERY_FENCED')
     const existing = await tx.executorT3Relay.findUnique({ where: t3RelayKey(request) })
     if (existing) {

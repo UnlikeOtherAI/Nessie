@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { lockExecutorConnection } from '../../executor-daemon-proof.js'
 import { resolveT3BrokerRouting } from './routing.js'
+import { resolveT3InspectionRouting } from './inspection-routing.js'
 import { requireT3, T3BrokerError } from './validation.js'
 
 /** Socket liveness observes the same signed runtime registry as operations.
@@ -9,6 +10,17 @@ import { requireT3, T3BrokerError } from './validation.js'
  */
 export async function createT3RuntimeLease(prisma: PrismaClient,
   target: { executorId: string; environmentId: string; connectionEpoch: string }, signal: AbortSignal) {
+  return createRuntimeLease(prisma, target, signal, 'retained')
+}
+
+export async function createT3InspectionRuntimeLease(prisma: PrismaClient,
+  target: { executorId: string; environmentId: string; connectionEpoch: string }, signal: AbortSignal) {
+  return createRuntimeLease(prisma, target, signal, 'source-inspection')
+}
+
+async function createRuntimeLease(prisma: PrismaClient,
+  target: { executorId: string; environmentId: string; connectionEpoch: string }, signal: AbortSignal,
+  role: 'retained' | 'source-inspection') {
   const controller = new AbortController()
   const invalidated = AbortSignal.any([signal, controller.signal])
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -29,7 +41,8 @@ export async function createT3RuntimeLease(prisma: PrismaClient,
     deadline.unref()
     pending = prisma.$transaction(async tx => {
       await lockExecutorConnection(tx, target.executorId)
-      const routing = await resolveT3BrokerRouting(tx, target)
+      const routing = await (role === 'source-inspection'
+        ? resolveT3InspectionRouting(tx, target) : resolveT3BrokerRouting(tx, target))
       invalidated.throwIfAborted()
       requireT3(generation === undefined || routing.runtimeGeneration === generation, 'T3_DELIVERY_FENCED')
       generation = routing.runtimeGeneration

@@ -6,7 +6,7 @@ import { authorizeExecutorDaemonControlCall, authorizeExecutorDaemonControlCallI
   from '../../executor-daemon.js'
 import { relayOperation, t3RelayKey, type T3BrokerDeps } from './exchange.js'
 import { requireT3 } from './validation.js'
-import { resolveT3BrokerRouting } from './routing.js'
+import { resolveT3OperationRouting } from './routing.js'
 import { lockT3BrokerAuthorities } from './authority.js'
 
 /** Dedicated T3 grant, never the native managed-start session_authority route.
@@ -36,7 +36,7 @@ export async function checkT3EffectAuthority(deps: T3BrokerDeps,
       && row.connectionEpoch === BigInt(input.connectionEpoch)
       && row.runtimeGeneration === input.selection.runtimeGeneration, 'T3_EFFECT_INTENT_EXPIRED')
     await authority.consume(tx)
-    const routing = await resolveT3BrokerRouting(tx, input.selection)
+    const routing = await resolveT3OperationRouting(tx, request)
     requireT3(routing.runtimeGeneration === input.selection.runtimeGeneration, 'T3_EFFECT_BINDING_MISMATCH')
     // Needs real provider-session/native association authority. Alias identity,
     // import permission and pairing cannot replace this consumption.

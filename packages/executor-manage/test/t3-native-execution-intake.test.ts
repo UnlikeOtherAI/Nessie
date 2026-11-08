@@ -8,7 +8,7 @@ import { t3BrokerFixture } from './t3-broker.fixture.js'
 import { signT3NativeExecutionInspection } from '../src/t3-session/broker/inspection-signing.js'
 import type { T3NativeExecutionInspection } from '../src/t3-session/authorization/native-execution-inspection.js'
 import { parseT3LaneExchange } from '../src/t3-session/broker/lane-codec.js'
-import { T3_EXECUTION_FRAME_PREPARATION_DOMAIN } from '@nessie/schemas/t3-session'
+import { T3_EXECUTION_FRAME_PREPARATION_DOMAIN, T3_SOURCE_COMMIT } from '@nessie/schemas/t3-session'
 import { signT3NativeExecutionFrameAdmission } from '../src/t3-session/broker/native-frame-signing.js'
 
 const envelope = { executorId: '11111111-1111-4111-8111-111111111111', connectionEpoch: '1',
@@ -85,6 +85,21 @@ test('inspection availability cannot name an unannounced runtime or smuggle a no
   assert.throws(() => parseT3LaneExchange({ ...input, inspectionReceipts: [{ inspectionId: 'b'.repeat(64),
     receipt: { domain: 'nessie.t3.execution.reservation.v1', payload: '{}', keyId: 'a'.repeat(64),
       signature: 'a'.repeat(86) } }] }))
+})
+
+test('explicit cold inspection descriptor neither needs nor creates retained readiness', () => {
+  const descriptor = { role: 'source-inspection', environmentId: 'cold:source', runtimeGeneration: 'cold:writer',
+    sourceRevision: T3_SOURCE_COMMIT, physicalRootKey: 'root:original', captureGeneration: 'capture:original' }
+  const input = { ...envelope, operation: 't3.operations.exchange', frames: [], active: [], runtimes: [],
+    inspectionRuntimes: [descriptor] }
+  const parsed = parseT3LaneExchange(input)
+  assert.deepEqual(parsed.runtimes, [])
+  assert.deepEqual(parsed.inspectionRuntimes, [descriptor])
+  for (const change of [{ role: 'ready' }, { state: 'ready' }, { physicalRootKey: undefined },
+    { sourceRevision: '0'.repeat(40) }]) {
+    assert.throws(() => parseT3LaneExchange({ ...input, inspectionRuntimes: [{ ...descriptor, ...change }] }))
+  }
+  assert.throws(() => parseT3LaneExchange({ ...input, inspectionRuntimes: [descriptor, descriptor] }))
 })
 
 databaseTest('native machine intake verifies the enrolled daemon key and purpose before authority reads', async t => {
