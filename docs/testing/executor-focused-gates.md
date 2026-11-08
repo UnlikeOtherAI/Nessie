@@ -25,6 +25,7 @@
   Phase names identify a timed-out wait. These checks do not require an installer.
 
 - Direct machine access from private agent chat and its self-reminders follows [executor sharing](../standards/executor-sharing.md); named internal links, owning-project channel references and the `nessie_link` tool follow [agent voice](../standards/agent-voice.md).
+  Human private assignments use `test:executor-private-assignments` through Turbo on executor-manage, team-admin, API and worker, with an exclusive migrated `DATABASE_URL`, `TZ=UTC`, the CI fixture encryption ring, and `--concurrency=1`. It covers real empty-mirror UOA grants, exact subject references, fresh actor/target admission, revocation, transaction locks, immutable-trigger upgrade SQL, the People HTTP doorway, local assignments and the assistant's local review-card flow. The bound assistant transport and live UOA/browser acceptance remain separate. See [assignment cutover](../standards/executor-sharing.md#human-assignment-authority).
 
 Run Stop/Pause cancel dispatched executor commands through signed control checks;
 the protocol, old-daemon TTL behavior and focused `test:executor-cancellation`
