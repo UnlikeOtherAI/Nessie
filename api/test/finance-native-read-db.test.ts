@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { nativeReadDbAvailable, nativeReadFixture } from './finance-native-read.fixture.js'
+import { verifyFinanceNativeDocumentEvidence } from '../src/services/finance-native-core/evidence.js'
 import { createIntlFinanceScheduleCalendar } from '../src/services/finance-schedule/index.js'
 
 const dbTest = nativeReadDbAvailable ? test : test.skip
@@ -194,9 +195,9 @@ dbTest('committed receipts, operation readback and event pages retain original I
 })
 
 dbTest('schedule adapter reuses recorded history and exact currencies but withholds missing dispute coverage', async t => {
-  const n = await nativeReadFixture(t), a = await n.invoice(), payment = await n.settlement()
+  const n = await nativeReadFixture(t, false), a = await n.invoice(), payment = await n.settlement()
   const allocation = await n.allocate(a.id, payment.id, '50.00')
-  await n.invoice(['100.00', '20.00', '120.00'], 'record-2', 'EUR')
+  await n.invoice(['100.00', '0.00', '100.00'], 'record-2', 'EUR')
   await n.refund(payment.id, '30.00')
   const calendar = createIntlFinanceScheduleCalendar()
   const cutoff = new Date().toISOString(), date = cutoff.slice(0, 10)
@@ -223,4 +224,31 @@ dbTest('schedule adapter reuses recorded history and exact currencies but withho
   { code: 'source_unavailable' })
   await assert.rejects(n.reads.getSchedule(n.actor, { ...request,
     snapshot: { ...n.snapshot, knownThrough: '2026-01-01T00:00:00.000Z' } }, calendar), { code: 'invalid_boundary' })
+})
+
+
+dbTest('stored full evidence preserves supported facts, immutable issuer profile, hold and non-delivery state', async t => {
+  const n = await nativeReadFixture(t), invoice = await n.invoice()
+  const credit = await n.credit(invoice, ['16.67', '3.33', '20.00'])
+  for (const document of [invoice, credit]) {
+    const row = (await n.client.query('SELECT e.*,v.commercial_profile FROM finance_native_document_evidence e ' +
+      'JOIN finance_native_documents d ON d.ledger_id=e.ledger_id AND d.id=e.document_id ' +
+      'JOIN finance_native_issuer_versions v ON v.ledger_id=d.ledger_id AND v.issuer_id=d.issuer_id ' +
+      'AND v.version=d.issuer_version WHERE e.ledger_id=$1 AND e.document_id=$2', [n.ledgerId, document.id])).rows[0]
+    assert.deepEqual(row.rules, document.evidence.rules)
+    assert.deepEqual(row.commercial_profile, document.issuer.commercialProfile)
+    assert.deepEqual(verifyFinanceNativeDocumentEvidence({ documentId: row.document_id, operationId: row.operation_id,
+      rules: row.rules, evidenceHash: row.evidence_hash,
+      minimumRetainThrough: row.minimum_retain_through.toISOString().slice(0, 10),
+      legalHold: row.legal_hold, preparation: row.preparation }), document.evidence)
+    assert.equal(row.legal_hold, true)
+    assert.equal(row.preparation.customerAvailability, 'not_evidenced')
+    for (const statement of ['UPDATE finance_native_document_evidence SET legal_hold=false WHERE document_id=$1',
+      'DELETE FROM finance_native_document_evidence WHERE document_id=$1'])
+      await assert.rejects(n.client.query(statement, [document.id]), error => error instanceof Error
+        && 'code' in error && error.code === 'P0001')
+    const recovered = await n.reads.getReceipt(n.actor, { snapshot: n.snapshot, key: document.receipt.key })
+    assert.equal(recovered.receipt?.id, document.receipt.id)
+    assert.equal(recovered.receipt?.inputHash, document.receipt.inputHash)
+  }
 })
