@@ -81,3 +81,9 @@ Authored regressions cover two first-setup clients, unresolved versus rejected o
 admin withdrawal, foreign scope, proof/hash substitution, retained cross-namespace history and
 actual case-variant UUID lock waiters. Package/DB/mounted-browser execution remains pending
 Maxis integration; bounded source syntax and exact-config lint do not establish race acceptance.
+
+The native command/recovery transport compares UUID receipt identities using the
+shared sameFinanceNativeId helper. PostgreSQL returns canonical lower-case UUID text;
+that spelling must not turn a committed uppercase-UUID command into a delivery failure.
+The complete command hash remains exact, so changing UUID spelling under the same key
+is still an operation collision rather than a rewritten original intent.

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { FinanceNativeSeriesCreateSchema, FinanceNativeReceiptSchema, type FinanceNativeReceipt } from '@nessie/schemas'
+import { FinanceNativeSeriesCreateSchema, FinanceNativeReceiptSchema, sameFinanceNativeId, type FinanceNativeReceipt } from '@nessie/schemas'
 import { FinanceNativeIssuerSetupSchema } from '@nessie/schemas/finance-native-operations'
 import { FINANCE_NATIVE_NUMBERING_POLICY } from '@nessie/schemas/finance-native-rules'
 
@@ -28,8 +28,9 @@ export const validateIssuerReceipt = async (attempt: IssuerAttempt, input: unkno
   const receipt = FinanceNativeReceiptSchema.parse(input)
   const resultId = attempt.action === 'issuer.configure' ? attempt.command.configuration.reference.issuerId
     : attempt.command.seriesId
-  if (receipt.key !== attempt.command.key || receipt.ledgerId !== attempt.command.ledgerId
-    || receipt.action !== attempt.action || receipt.resultId !== resultId
+  if (!sameFinanceNativeId(receipt.key, attempt.command.key)
+    || !sameFinanceNativeId(receipt.ledgerId, attempt.command.ledgerId)
+    || receipt.action !== attempt.action || !sameFinanceNativeId(receipt.resultId, resultId)
     || receipt.inputHash !== await issuerAttemptHash(attempt))
     throw new Error('Finance receipt does not match the retained attempt')
   return receipt

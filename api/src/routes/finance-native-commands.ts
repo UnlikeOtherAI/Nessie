@@ -8,7 +8,8 @@ import { FINANCE_NATIVE_API_BASE as Base, FinanceNativeIssuerSetupSchema,
 import { FinanceNativeSettlementCommitSchema } from '@nessie/schemas/finance-native-settlement'
 import { financeNativeInputCommitment } from '../services/finance-native-core/index.js'
 import { financeNativeRequirement } from '../services/finance-native-core/transaction.js'
-import type { FinanceNativeAction, AuthorizedActionContext, FinanceNativeMutationResult } from '@nessie/schemas'
+import { sameFinanceNativeId, type FinanceNativeAction,
+  type AuthorizedActionContext, type FinanceNativeMutationResult } from '@nessie/schemas'
 import type { FinanceNativeTransportCommands, FinanceNativeTransportServices } from '../services/finance-native-transport/services.js'
 import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse,
   financeNativeTransportOutput as output, FinanceNativeTransportUnavailable } from './finance-native-boundary.js'
@@ -30,7 +31,8 @@ export const registerFinanceNativeCommandRoutes = (app: FastifyInstance, deps: R
       return protect([financeNativeRequirement(action)], async () => {
         if (!invoke) throw new FinanceNativeTransportUnavailable()
         const result = output(FinanceNativeMutationResultSchema, await invoke(actor, command))
-        if (result.receipt.ledgerId !== command.ledgerId || result.receipt.key !== command.key
+        if (!sameFinanceNativeId(result.receipt.ledgerId, command.ledgerId)
+          || !sameFinanceNativeId(result.receipt.key, command.key)
           || result.receipt.action !== action
           || result.receipt.inputHash !== financeNativeInputCommitment(action, command))
           throw new FinanceNativeTransportUnavailable()
