@@ -12,8 +12,9 @@ WORKDIR /app
 # entries, including when the installed workspace graph does not import them.
 # The system CA bundle validates GitHub's certificate and the read token is a
 # BuildKit secret supplied only to that install layer.
+# Private package preparation can compile SQLite even with a filtered install.
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends ca-certificates git \
+  && apt-get install -y --no-install-recommends ca-certificates git python3 make g++ \
   && rm -rf /var/lib/apt/lists/*
 
 ARG VITE_API_BASE_URL=""
