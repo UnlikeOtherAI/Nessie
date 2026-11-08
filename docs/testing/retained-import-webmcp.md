@@ -13,6 +13,9 @@ No sibling source is copied or cherry-picked. The admitted base is private
 `e348c5e800b910a3567d651fea6ddd4e6430a811` with public checkout
 `c02b036a9f49058d4bcb4def352288515072d604`; the indexed private gitlink remains
 `7bfc7da24ecc5908004c367e6f21121ad3c83bd8` for parent integration.
+The shared public tool/projection export signatures were read from pushed
+`bd48133a8b67fb05119aed985e3d28b6a190259b` using Git objects; they match the
+adapter. That checkpoint has not been independently merged into this checkout.
 
 ## Operation coverage
 
@@ -40,6 +43,8 @@ not supply that authority. Before mutations the adapter re-reads the actual
 issuer/offer/grant and binds it to the current computer; transport validation
 also checks returned identities. Revocation, denied access and expired state
 remain canonical outcomes, not a cached local permission decision.
+Mutation results must match the original complete source tuple, issuer key and
+canonical ordered input. A changed response is unknown, never successful consent.
 
 The adapter never obtains or submits UOA verification, approves an enrollment,
 confirms local ownership, reports native proofs, or creates a read lease.

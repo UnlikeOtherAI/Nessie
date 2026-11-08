@@ -1,6 +1,6 @@
 import {
   RETAINED_IMPORT_TOOL_OPERATIONS, projectRetainedImportToolResult,
-  RetainedIssuerEnrollmentInputSchema, RetainedImportChallengeInputSchema,
+  RetainedIssuerEnrollmentInputSchema, RetainedImportChallengeInputSchema, RetainedIssuerSourceSchema,
   type RetainedImportToolMethod,
 } from '@nessie/schemas'
 import { ApiClientError } from '@nessie/client-core'
@@ -20,6 +20,9 @@ type Owner = {
 class Refusal extends Error { constructor(readonly reason: string) { super(reason) } }
 const refuse = (reason: string): never => { throw new Refusal(reason) }
 const bytes = (value: unknown) => new TextEncoder().encode(JSON.stringify(value)).length
+const sourceKey = (source: Record<string, unknown>) => JSON.stringify(RetainedIssuerSourceSchema.parse(
+  Object.fromEntries(Object.keys(RetainedIssuerSourceSchema.shape).map(key => [key, source[key]])),
+))
 const digest = async (value: unknown) => Array.from(new Uint8Array(await crypto.subtle.digest(
   'SHA-256', new TextEncoder().encode(JSON.stringify(value)),
 )), byte => byte.toString(16).padStart(2, '0')).join('')
@@ -116,8 +119,9 @@ export const createRetainedImportSiteAgentCapabilities = (owner: Owner): SiteAge
               const result = await dispatch(() => owner.transport.requestIssuer(request))
               active(signal)
               sameComputer(result.challenge.executorId)
-              if (result.challenge.keyId !== offer.keyId || result.challenge.environmentId !== offer.environmentId
-                || result.challenge.physicalRootKey !== offer.physicalRootKey) refuse('issuer_changed')
+              if (result.challenge.keyId !== offer.keyId || sourceKey(result.challenge) !== sourceKey(offer)) {
+                refuse('issuer_changed')
+              }
               return result
             }
             case 'requestImport': {
@@ -127,7 +131,11 @@ export const createRetainedImportSiteAgentCapabilities = (owner: Owner): SiteAge
               const result = await dispatch(() => owner.transport.requestImport(request))
               active(signal)
               sameComputer(result.executorId)
-              if (result.requestId !== request.requestId || result.issuerEnrollmentId !== request.issuerEnrollmentId) {
+              const echoed = RetainedImportChallengeInputSchema.parse(Object.fromEntries(
+                Object.keys(request).map(key => [key, result[key as keyof typeof result]]),
+              ))
+              if (JSON.stringify(echoed) !== JSON.stringify(request)
+                || sourceKey(result) !== sourceKey(review.challenge) || result.issuerKeyId !== review.challenge.keyId) {
                 refuse('grant_changed')
               }
               return result
