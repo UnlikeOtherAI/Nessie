@@ -30,7 +30,7 @@ These fixtures use fictional customers/providers. They do not prove deployed aut
 - [x] Complete semantic/component gates and affected headless journeys: corrected draft 15/15 five times; generic document drafts 10, clients 13 and books 11; draft 60/client 71/books 34 completed entries with exact manifests and expected widths.
 - [x] Complete lint-gated admin/API production builds and the actual admin bundle budget; API/admin 44 tasks passed at d5133d3a33 and corrected admin build/budget passed at b76869a170. Native inputs were unchanged.
 - [ ] Establish the deployed native CRM admission endpoint through the original human and perform canonical create-return/recovery with independent draft receipt readback; never infer this from merged source or synthetic policy.
-- [ ] Obtain the required Opus first-time/returning-user inspection of every indexed image; adopt concrete findings or record justified exclusions, then verify changed behavior and pixels.
+- [ ] Obtain an independent first-time/returning-user inspection of every indexed image using an available agent that can inspect images; adopt concrete findings or record justified exclusions, then verify changed behavior and pixels.
 - [ ] Reconcile each current-tranche case against every clause of its expected result. Keep cases needing later effects, absent interfaces or missing live evidence unchecked.
 - [ ] Enumerate only visibly changed states, upload matching Before/After screenshots directly into the single integrated PR, obtain all required green checks and merge.
 - [ ] After accepted integration, inspect each owned worktree/branch and remove only safely merged completed work; preserve failed evidence, durable local state and anything still needed.

@@ -4,8 +4,8 @@ This is the P2 user-surface handoff, based on clean revision
 2a43cc50f9fdd876c4a41e88b7da7cec039c3309 in the exclusive worktree
 C:/Users/ondre/.t3/worktrees/Nessie/t3-3a6e2164, branch
 t3/finance-drafts-user-surface. The coordinator owns integrated acceptance,
-package checks, rendered journeys, screenshots, the UI skill's Opus review and
-manual use. No P2 completion or central acceptance case is claimed here.
+package checks, rendered journeys, screenshots, the UI skill's independent
+visual review and manual use. No P2 completion or central acceptance case is claimed here.
 The final child report supplies every scoped commit SHA and remote equality.
 
 ## Home and doorways
