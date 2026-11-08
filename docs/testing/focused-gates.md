@@ -97,10 +97,18 @@ reach from an unbound visibility flag. Existing ticket publication, canonical
 creation lock-order and version-writer tests run in the same gate. No browser or
 native build is needed for this machine-only adapter.
 
-## Sidebar name resizing
+## Channel agent readiness
+
+`pnpm --filter @nessie/admin test:e2e:local-ollama-agents` checks server-derived
+readiness in conversation headers and the Channels menu, including bottom-right
+avatar placement for online and offline agents. Run it locally and headless;
+see [local model availability](local-ollama-agents.md).
+
+## Sidebar rows
 
 See [Docs browsing gates](focused-gates/docs-browsing.md) for filename, category,
 resize-pill and headless shrink/grow checks.
+Starred row menus use `@nessie/admin test:e2e:sidebar-menu-component` locally and headless on desktop and phone.
 
 ## Page loading
 
@@ -225,20 +233,8 @@ named team at desktop and phone widths. See
 
 ## Admin release versions and native updates
 
-Run `pnpm exec turbo run test:native-admin-cache --filter=@nessie/admin
---concurrency=2` with `DATABASE_URL` exported. It covers bundle identity,
-archive publication, API error classification and deployment allocation. The
-allocator test requires Linux/POSIX `flock` (Windows explicitly skips that test).
-It checks concurrent replicas, patch/minor/major sequencing, restarts, rollback,
-interrupted metadata publication and corrupt-state refusal. Root scope checks
-include `node --test scripts/ci-scope.test.mjs`.
-
-For the rendered app, build the production fixture with normal admin build
-prerequisites, then run local headless `@nessie/admin test:e2e:admin-release-versions`
-with `NATIVE_ADMIN_CACHE_DIST` and an external `NATIVE_ADMIN_CACHE_EVIDENCE`
-directory. The real HTTP fixture covers desktop/phone version labels,
-API-failure recovery, Update/Cancel, integrity-failure retry and process restart.
-Browser suites remain outside CI. See [admin release versions](../standards/admin-releases.md).
+Release versions, cached updates, per-PR notes and their focused and headless checks
+follow [admin release gates](focused-gates/admin-release-notes.md).
 
 ## Native build and release scope
 
@@ -789,6 +785,10 @@ race suites plus the confidential original-proof wire fixtures. Export
 substitution, original revocation during I/O, legacy no-proof refusal to upgrade,
 exact ordinary selected scope/version, stable custody IDs and interaction-required
 source-family preservation. Provider HTTP is synthetic; no live sign-in is issued.
+## Document editing through agents
+
+The focused Turbo gates and desktop/phone journeys are in [document agent gates](focused-gates/document-agents.md).
+
 ## Page Help and chat
 
 The local-only `@nessie/admin test:e2e:help-header` journey audits Dashboard,
@@ -1004,3 +1004,5 @@ conversation replies, and the member Ask action with zero financial reads.
 Their HTTP/provider boundaries remain synthetic. The responsive recovery checks
 cover customer billing; operator budget admission retains its separate
 `test:e2e:billing-budget-admission` gate.
+
+[Popover outside-press checks](popover-dismiss.md) cover mouse and touch dismissal, nested menus, search, history and dialog ownership.

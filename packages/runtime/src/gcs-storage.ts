@@ -1,3 +1,5 @@
+import type { StorageByteRange } from './storage/base.js'
+
 export type GcsFile = {
   name: string
   metadata: Record<string, string>
@@ -10,7 +12,7 @@ export type GcsBucket = {
 
 export type GcsFileHandle = {
   save(data: Buffer | string, options?: { contentType?: string; metadata?: Record<string, string> }): Promise<void>
-  download(): Promise<[Buffer]>
+  download(options?: StorageByteRange): Promise<[Buffer]>
   delete(options?: { ignoreNotFound?: boolean }): Promise<void>
   exists(): Promise<[boolean]>
   getMetadata(): Promise<[{ name: string; size: string; contentType: string; updated: string }]>
@@ -33,7 +35,7 @@ export type ListResult = {
 
 export interface StorageProvider {
   delete(key: string): Promise<void>
-  get(key: string): Promise<Buffer | null>
+  get(key: string, range?: StorageByteRange): Promise<Buffer | null>
   list(prefix?: string): Promise<ListResult>
   put(key: string, data: Buffer | string, options?: { contentType?: string }): Promise<void>
 }
@@ -58,7 +60,7 @@ export class GcsStorageProvider implements StorageProvider {
     })
   }
 
-  async get(key: string): Promise<Buffer | null> {
+  async get(key: string, range?: StorageByteRange): Promise<Buffer | null> {
     const file = this.bucket.file(key)
 
     const [exists] = await file.exists()
@@ -66,7 +68,7 @@ export class GcsStorageProvider implements StorageProvider {
       return null
     }
 
-    const [contents] = await file.download()
+    const [contents] = await file.download(range)
     return contents
   }
 

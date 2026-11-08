@@ -1,4 +1,15 @@
 import type { NativeTabNavigationState } from './native-shell-layout'
+import { CustomThemeLogoDataUriSchema } from '@nessie/schemas/custom-theme'
+
+const projectIcon = (value: unknown): value is string => {
+  if (typeof value !== 'string' || value.length > 48 * 1024 || !CustomThemeLogoDataUriSchema.safeParse(value).success) return false
+  try {
+    const header = Uint8Array.from(atob(value.slice(value.indexOf(',') + 1, value.indexOf(',') + 45)), char => char.charCodeAt(0))
+    const view = new DataView(header.buffer)
+    return view.getUint32(8) === 13 && view.getUint32(12) === 0x49484452
+      && view.getUint32(16) > 0 && view.getUint32(16) <= 96 && view.getUint32(20) > 0 && view.getUint32(20) <= 96
+  } catch { return false }
+}
 
 export type ProjectShortcut = { id: string; title: string; path: string; image: string | null; selected: boolean }
 
@@ -11,8 +22,7 @@ export const parseProjectShortcuts = (value: unknown): ProjectShortcut[] => {
       || item.path !== `/projects/${item.id}` || typeof item.title !== 'string'
       || item.title.length > 200 || seen.has(item.id)) return []
     seen.add(item.id)
-    const image = typeof item.image === 'string' && item.image.length <= 128 * 1024
-      && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(item.image) ? item.image : null
+    const image = projectIcon(item.image) ? item.image : null
     return [{ id: item.id, title: item.title, path: item.path, image, selected: item.selected === true }]
   })
 }

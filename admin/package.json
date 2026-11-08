@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:document-agents": "node scripts/run-tests.mjs unit test/document-site-agent.test.ts test/workbook-site-agent.test.ts test/knowledge-page-editor.test.ts",
+    "test:e2e:document-agents": "node --max-old-space-size=5120 e2e/document-agents/run.mjs",
     "test:e2e:team-danger": "node e2e/team-danger/run.mjs",
     "test:ui:team-danger": "node scripts/run-tests.mjs ui test/confirm-dialog.test.ts test/dialog-shell.test.ts",
     "test:team-archive": "node scripts/run-tests.mjs unit test/team-archive-navigation.test.ts test/document-window.test.ts test/instance-admin-nav.test.ts test/navigation-surfaces-total.test.ts test/personal-settings-navigation.test.ts test/site-agent-pilot.test.ts",
@@ -14,7 +16,7 @@
     "test:e2e:channel-doc-cache": "node e2e/channel-doc-cache/loading.mjs && node e2e/channel-doc-cache/recovery.mjs && node e2e/channel-doc-cache/history-layout.mjs",
     "test:e2e:channel-history-loading": "node e2e/channel-doc-cache/history-layout.mjs",
     "test:ui:channel-history": "node scripts/run-tests.mjs ui test/chat-history-scroll.test.ts test/virtual-transcript-memory.test.ts",
-    "test:native-admin-cache": "node scripts/run-tests.mjs unit test/stale-build-recovery.test.ts test/service-worker-call-push.test.ts test/native-admin-api-recovery.test.ts && node --test scripts/native-admin-bundle.test.mjs scripts/native-admin-archive.test.mjs scripts/admin-release-number.test.mjs",
+    "test:native-admin-cache": "node scripts/run-tests.mjs unit test/stale-build-recovery.test.ts test/service-worker-call-push.test.ts test/native-admin-api-recovery.test.ts test/admin-release-notes.test.ts && node --test scripts/native-admin-bundle.test.mjs scripts/native-admin-archive.test.mjs scripts/admin-release-number.test.mjs",
     "test:e2e:admin-release-versions": "node e2e/native-admin-cache/release-versions.mjs",
     "test:agent-mentions": "node scripts/run-tests.mjs unit test/form-errors.test.ts test/channel-composer-invite-buttons.test.ts",
     "test:e2e:agent-memories": "node e2e/agent-setup/memories.mjs",
@@ -225,6 +227,8 @@
     "test:e2e:unread-badges": "node e2e/unread-badges/run.mjs",
     "test:e2e:read-cache": "node e2e/read-cache/run.mjs",
     "test:e2e:organization-theme": "node e2e/organization-theme/run.mjs",
+    "test:e2e:popover-dismiss": "node e2e/overlay-layer/outside-press.mjs",
+    "test:ui:popover-dismiss": "node scripts/run-tests.mjs ui test/popover.test.ts test/overlay-layer.test.ts test/dialog-shell.test.ts test/sheet.test.ts",
     "test:e2e:overlay-layer": "node e2e/overlay-layer/run.mjs",
     "test:e2e:page-header": "node e2e/page-header/run.mjs",
     "test:e2e:project-team-channel": "node e2e/project-usability/project-team-channel.mjs",
@@ -395,9 +399,10 @@
     "test:e2e:audio-preview": "node e2e/attachment-viewer/audio-preview-run.mjs",
     "test:project-archives": "node scripts/run-tests.mjs unit test/projects-menu-model.test.ts test/project-channel-parity.test.ts",
     "test:e2e:project-archives": "node e2e/project-archives/run.mjs",
-    "test:appearance-navigation": "node scripts/run-tests.mjs unit test/section-order.test.ts test/section-feature-flags.test.ts test/phone-navigation-ledger.test.ts",
+    "test:appearance-navigation": "node scripts/run-tests.mjs unit test/section-order.test.ts test/section-feature-flags.test.ts test/phone-navigation-ledger.test.ts test/icon-library.test.ts test/project-avatar.test.ts",
     "test:e2e:appearance": "node e2e/appearance/run.mjs",
-    "test:e2e:appearance:live": "node e2e/appearance/live.mjs"
+    "test:e2e:appearance:live": "node e2e/appearance/live.mjs",
+    "test:e2e:project-navigation-icons": "node e2e/appearance/project-icons.mjs"
   },
   "dependencies": {
     "@aws-crypto/sha256-js": "5.2.0",

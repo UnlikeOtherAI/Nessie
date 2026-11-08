@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { readdir, readFile, mkdir, writeFile } from 'node:fs/promises'
 import { dirname, extname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { compileReleaseNotes, readReleaseNotes, writeReleaseNotes } from './release-notes.mjs'
 
 const digest = (bytes) => createHash('sha256').update(bytes).digest('hex')
 const RELEASE_META = /\s*<meta name="nessie-admin-release" content="[a-f0-9]{64}">/g
@@ -23,9 +24,10 @@ const inventory = async (root, prefix = '') => {
 }
 
 /** Final-output inventory includes public files, lazy chunks, workers, fonts and WASM. */
-export const writeNativeAdminBundle = async (root, { versionBase } = {}) => {
+export const writeNativeAdminBundle = async (root, { versionBase, notesDirectory = fileURLToPath(new URL('../release-notes/', import.meta.url)) } = {}) => {
   const base = versionBase ?? JSON.parse(await readFile(new URL('../release-version.json', import.meta.url), 'utf8')).version
   if (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.0$/.test(base)) throw new Error('Admin release base must be MAJOR.MINOR.0')
+  const notes = compileReleaseNotes(await readReleaseNotes(notesDirectory))
   const locales = ['en-GB', 'en-US', 'cs', 'de', 'fr', 'it', 'es']
   const copies = Object.fromEntries(await Promise.all(locales.map(async (locale) => [locale,
     JSON.parse(await readFile(new URL(`../src/i18n/locales/${locale}/nativeShell.json`, import.meta.url), 'utf8')).adminCacheRecovery,
@@ -45,7 +47,7 @@ export const writeNativeAdminBundle = async (root, { versionBase } = {}) => {
     .replace('</head>', `<meta name="nessie-admin-release-base" content="${base}"></head>`)
   if (!html.includes('</head>')) throw new Error('Admin entry has no head')
   content.set('index.html', Buffer.from(html))
-  const version = digest(JSON.stringify({ runtime: paths.map((path) => [path, digest(content.get(path))]), controls: controlHashes }))
+  const version = digest(JSON.stringify({ runtime: paths.map((path) => [path, digest(content.get(path))]), controls: controlHashes, notes: notes.sha256 }))
   const entry = html.replace('</head>', `<meta name="nessie-admin-release" content="${version}"></head>`)
   content.set('index.html', Buffer.from(entry))
   const manifest = JSON.stringify({ schema: 1, version, files: paths.map((path) => ({
@@ -67,6 +69,7 @@ export const writeNativeAdminBundle = async (root, { versionBase } = {}) => {
       throw new Error(`Immutable admin object differs: ${object}`)
     }
   }
+  await writeReleaseNotes(archive, version, notes)
   await writeFile(join(root, 'index.html'), entry)
   await writeFile(join(archive, 'manifests', `${version}.json`), manifest)
   // Written last: every file described by this pointer is already present.

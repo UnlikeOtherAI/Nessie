@@ -98,7 +98,7 @@ try {
       await page.screenshot({ path: `${output}/${device}-image-after.png`, animations: 'disabled' })
       fixture.state.identity = 'folder'
       await page.reload()
-      await shortcut.locator('svg').waitFor()
+      await shortcut.locator('svg').first().waitFor()
     }
     fixture.state.fail = true
     await toggle.click()
