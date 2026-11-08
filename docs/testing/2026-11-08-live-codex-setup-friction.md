@@ -166,3 +166,10 @@ renderer is unchanged; API responses are fixture-backed, not live acceptance.
 The initial blank page was a missing client-core build in the fresh checkout;
 building the admin's shared dependencies through Turbo resolved it without
 producing a production admin bundle.
+
+PR #1650 at c86d414 failed both Lint and Build because the focused-gates index
+reached 1,006 lines after integration, above its 1,000-line limit. Build stopped
+at its lint prerequisite; these failures did not demonstrate a compilation error.
+The AI verification instructions now live in a linked focused-gate chapter,
+preserving the index anchor and all verification requirements. Markdown structure
+and release-note validation passed locally, including all three release-note tests.
