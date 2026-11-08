@@ -47,6 +47,10 @@ try {
       await newIntentJourney({ page, fixture, adminUrl, take })
       await conflictJourney({ page, context, fixture, adminUrl, take })
       assert.deepEqual(errors, []); assert.deepEqual(fixture.unhandled, [], 'Unknown reads must fail')
+    } catch (error) {
+      await page.screenshot({ path: resolve(shots, width + '-failed-main.png'), fullPage: true })
+      failures.push({ width, url: page.url(), body: await page.locator('body').innerText(),
+        unhandled: fixture.unhandled, error: String(error) }); throw error
     } finally { fixture.release(); fixture.releaseDraftReads(); await context.close() }
   }
   for (const width of [1280, 390]) {
@@ -62,6 +66,10 @@ try {
       await ticketEvidenceJourney({ page, fixture, adminUrl, take, privacySource: '/@fs/'
         + repo.replaceAll('\\', '/') + '/packages/site-agent-browser/src/index.ts' })
       assert.deepEqual(fixture.unhandled, [])
+    } catch (error) {
+      await page.screenshot({ path: resolve(shots, width + '-failed-evidence.png'), fullPage: true })
+      failures.push({ width, url: page.url(), body: await page.locator('body').innerText(),
+        unhandled: fixture.unhandled, error: String(error) }); throw error
     } finally { fixture.releaseEvidenceSelection(); await context.close() }
   }
   // One inventory component owns team paging and the complete explicit native client filter.

@@ -9,9 +9,12 @@ export const chooseDraftTab = async (page, name) => {
 }
 export const mainDraftJourney = async ({ page, fixture, adminUrl, take }) => {
   await page.goto(adminUrl + '/finance')
-  await page.getByRole('button', { name: 'Invoice drafts', exact: true }).waitFor()
-  await take('finance-home', page.getByRole('button', { name: 'Invoice drafts', exact: true }))
-  await page.getByRole('button', { name: 'Invoice drafts', exact: true }).click()
+  const button = page.getByRole('button', { name: 'Invoice drafts', exact: true })
+  const menuLink = page.getByRole('link', { name: 'Invoice drafts', exact: true })
+  await button.or(menuLink).first().waitFor()
+  const drafts = await button.isVisible() ? button : menuLink.first()
+  await take('finance-home', drafts)
+  await drafts.click()
   await page.getByRole('button', { name: 'Resume draft', exact: true }).first().waitFor()
   await take('inventory', page.getByText('Retained legal debtor', { exact: true }))
   await page.getByRole('button', { name: 'Resume draft', exact: true }).first().click()
