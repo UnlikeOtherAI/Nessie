@@ -69,6 +69,12 @@ then exercise upload, queue edit, question attachment, generated file/image,
 Range, cancel/retry, cross-source denial, expiry/revocation and native export.
 
 ## Retained capture and other source gates
+Runtime composition and single-writer state: [handoff and open prerequisites](../../plans/2026-11-07-t3-coding-sessions/runtime-composition.md).
+`test:t3-session-runtime` on `@nessie/executor` depends on its real build and
+checks checkout-state refusal. The normal `test:t3-session-engine` gate includes
+real SQLite lock contention/process-loss/reopen fixtures and required-runtime
+port checks. These additions are authored, not yet run; positive native/provider
+startup and shutdown require their separately integrated production owners.
 
 Retained capture has a build-free `test:t3-session-import-source` gate on
 `@nessie/executor` with explicit `T3_SESSION_IMPORT_REFERENCE`, concurrency one
@@ -148,3 +154,11 @@ The source gate adds duplicate-ID and bounded-correlation cases. A later explici
 cases and all 32 original-engine cases, zero failures/skips. The initial memory
 refusal and launcher error remain preserved; see
 [the exact checkpoint and resource evidence](../../reviews/2026-11-08-t04-historical-privacy.md).
+
+The runtime gate's real writer-incarnation fixture requires
+`T3_RUNTIME_FIXTURE_ROOT` naming an approved private artifact root outside all
+checkouts and durable user state. It checks the actual scoped writer/database,
+stable incarnation within one acquisition, successor identity and closed-owner
+refusal; it preserves its files. Missing setup fails rather than skips. This
+fixture is authored/unrun and joins the coordinator's single integrated engine
+qualification, not an independent worker install or native launch.
