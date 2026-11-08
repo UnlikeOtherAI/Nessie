@@ -1,4 +1,4 @@
-# Owner pause and audience
+# Owner pause
 
 Back to the [executor protocol overview](overview.md#43-phase-1-daemon-presence).
 The product contract is
@@ -21,20 +21,3 @@ for every new command); Nessie's side only stops offering it. Code:
 `availability.ts` (`owner_paused`), `executor-liveness.ts`
 (`executorTakesWork`), and the admin's `withOwnerPause`
 (`admin/src/components/features/executors/home/computers-home-model.ts`).
-
-## Who can send work here
-
-A connected daemon may also read **who can send work here**:
-`POST /api/executor-daemon/audience` (`ExecutorDaemonAudienceRequestSchema`,
-signed under `nessie.executor.daemon.audience.v1` over its epoch, id and
-time, admitted like every control call). Nessie answers
-`ExecutorDaemonAudienceResponseSchema` from the computer's grants inside its
-team — agents allowed to use it, team-wide sharing, people shared with
-directly and projects — resolving people's names now through the owner's
-captured UOA proof, and stores nothing. Without a usable proof the people are
-counted, not named.
-
-Code: `packages/executor-manage/src/executor-audience.ts` (the signed read
-under the connection lock), `api/src/services/executor-audience.ts` (names),
-`api/src/routes/executor-daemon-routes.ts` (the route, rate-limited with the
-other daemon session routes in `auth-rate-limit.ts`).

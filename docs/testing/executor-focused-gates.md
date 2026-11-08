@@ -33,9 +33,9 @@ Computers menu and monitor checks: [headless fixture and focused gates](dev-comp
 
 Nessie Computer's server side — the owner's pause on the computer
 (`packages/executor-manage/test/executor-owner-pause.test.ts`: heartbeat
-storage, signed field, `owner_paused` availability), who can send work
-(`api/test/executor-audience.test.ts`: signed audience read, names resolved
-now, nothing stored) and full-document folder sync
+storage, signed field, `owner_paused` availability), team names
+(`api/test/executor-team-names.test.ts`: signed batch read, UOA public lookup,
+person-free pairing claims, nothing stored) and full-document folder sync
 (`folder-sync-snapshot.test.ts`, `executor-folder-sync-routes.test.ts`) — runs
 with an exclusive migrated `DATABASE_URL` through
 `pnpm exec turbo run test --filter=@nessie/executor-manage --filter=@nessie/api`

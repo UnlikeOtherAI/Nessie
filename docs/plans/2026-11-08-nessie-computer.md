@@ -22,9 +22,12 @@ owns in it.
 4. **Paused on the computer.** Heartbeat `ownerPaused` is stored on the
    computer, shown as its own presence ("Paused on the computer"), distinct
    from Nessie's **Turned off**, and availability answers `owner_paused`.
-5. **Who can send work here.** `POST /api/executor-daemon/audience` (signed,
-   current connection epoch) answers `ExecutorDaemonAudienceResponseSchema`
-   from the computer's grants inside its team, names resolved at read time.
+5. **Team names without a person.** `POST /api/executor-daemon/teams` answers
+   each signed entry with its organisation and team names from UOA's public
+   team lookup (or local names), storing nothing; pairing claims stop replaying
+   the pairing owner's UOA identity for names
+   ([team names](../executor-protocol/team-names.md)). "Who can send work
+   here" was dropped (contract §13).
 6. **Documents sync everything.** Folder sync mirrors every document the owner
    can read in the team, sensitive and restricted included; the
    `includeSensitive` choice and its organisation/team lock go away; agent-private

@@ -165,9 +165,9 @@ deadline and is cancelled during daemon shutdown. A heartbeat still in flight
 suppresses the next interval, so network delay cannot accumulate overlapping
 liveness or reconnect requests.
 
-The owner's pause on the computer (heartbeat `ownerPaused`) and the
-computer's signed read of who can send work to it are in
-[owner pause and audience](owner-pause-and-audience.md).
+The owner's pause on the computer (heartbeat `ownerPaused`) is in
+[owner pause](owner-pause.md); the computer's connectionless read of its
+teams' names is in [team names](team-names.md).
 
 While it owns the current connection epoch, a daemon may submit a higher
 descriptor revision. The descriptor's own `nessie.executor.descriptor.v1`
