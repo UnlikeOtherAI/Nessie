@@ -153,3 +153,42 @@ Three builtin syntax checks and diff checks passed for the incarnation change.
 The authored real writer fixture remains unrun. It requires an approved private
 `T3_RUNTIME_FIXTURE_ROOT` outside checkout and durable user state, actual SQLite
 and existing native permission support. No heavy/native lane was granted.
+
+## Integrated source callback and lane demand
+
+The runtime worker merged authorized parent public `c02b036a9f49058d4bcb4def352288515072d604`
+into its existing branch at `ca4bc6b8162e2377d506b71319ffc2d1940ffe28` and pushed.
+The private indexed executor pin remains `7bfc7da24ecc5908004c367e6f21121ad3c83bd8`.
+This includes local-consent consumption and T07's updated lane interface.
+
+`withRetainedRuntimeSource` calls `withRetainedImportLocally` directly and
+keeps its exact database/source/recheck callback held. It rechecks every 20
+seconds during waits and before/after dependent awaits, aborts on first failure,
+and joins the callback before source release. Hard consent/server lease expiry
+does not slide. This is prospective local import/read composition, not writer,
+execution, historical ownership or native-association proof.
+
+`dispatchSessionRpc`, `dispatchRetainedHttp`, `bindRetainedCatalogHttp` and
+`sessionDispatchScope` provide original-codec dispatch and joined iterator
+cleanup for the one signed lane. There is no second transport or tool bypass.
+Original receipts remain with the engine/broker; an uncertain outcome must
+reconcile under the same command ID. Cancellation removes demand only.
+
+Final read composition awaits parent integration of the catalog owner's
+`withHeldRetainedCatalogGraph`, which acquires the captured stage/read graph
+once and supplies a fresh per-request authority service over those same
+services. Current public `c02b036` references
+`RetainedCatalogPublicationAuthorityPort` before its owning catalog definition
+has landed. The runtime worker does not invent that contract.
+
+Original control provenance is exactly `createdBy: user | agent | system`
+and `creationSource: web | mobile | mcp | provider | server`. T07 confirmed the
+current offer has no authenticated producer for those values. The admission
+owner must derive and persist them from the initiating principal/trusted
+entrypoint, bound to the same signed request digest. Controls and native
+associations remain unbound until that producer integrates.
+
+Nine focused fixtures are authored and unrun. Seven builtin syntax parses and
+diff checks passed; no imports were linked. No install, compiler, test suite,
+database, browser, provider or native launch ran. Actual retained, T3, Codex,
+Claude and WebMCP/MCP journeys remain pending combined qualification.
