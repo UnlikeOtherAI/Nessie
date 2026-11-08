@@ -114,7 +114,7 @@ Bulk document selection, ZIP downloads, move/delete and their focused checks fol
 - **Hosted admin error reporting:** the CI and Deploy admin images take the public `NESSIE_SENTRY_DSN` ingestion value from the repository Actions secret; a manual Compose build uses its host-only `.env`. See [build and release](docs/standards/build-and-release.md#hosted-admin-diagnostics) and [mobile crash reporting](docs/running-the-apps/mobile.md#native-crash-reporting-prerequisite).
 - Native mobile connection recovery and its local headless journey follow [mobile connection recovery](docs/running-the-apps/mobile.md#connection-recovery).
 - After every server start/restart, verify it is actually running: check the process is up, hit a health endpoint, or confirm the expected log output appears.
-- Package manager: **pnpm**.
+- Package manager: **pnpm**. Dependency patch/build steps stay serialized through `childConcurrency: 1`; see [installation races](docs/standards/build-and-release.md#private-git-dependencies).
 - Real-provider local CTO verification and temporary subscription credentials: see [docs/testing/local-cto.md](docs/testing/local-cto.md).
 - Private Git dependency credentials and isolated preparation follow [private Git dependencies](docs/standards/build-and-release.md#private-git-dependencies); never widen, commit or log credentials.
 - Run package tests through Turbo (`pnpm test`, or `pnpm exec turbo run test --filter=<pkg>`) **with `DATABASE_URL` exported for that run** — unset, every Postgres-backed suite silently skips and the run is green with zero database coverage. Turbo also builds the executor bridge fixture dependency for worker-only tests.

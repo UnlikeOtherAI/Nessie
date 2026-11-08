@@ -201,6 +201,18 @@ applying workspace filters. Keep both `packages/knowledge/patches/` and
 the standalone gateway image. Mobile source and dependencies remain excluded
 from server images; the patch files are install inputs even when mobile is not.
 
+Dependency patching and lifecycle builds use `childConcurrency: 1` in
+`pnpm-workspace.yaml`. The pinned pnpm 10 installer passes relative hoisted-copy
+paths to worker threads while patch application temporarily changes the process
+working directory. Concurrent patching and copying can fail with
+`ERR_PNPM_ENOENT` when renaming a package such as `mobile/node_modules/esbuild`.
+Serializing dependency builds prevents that overlap; dependency downloads and
+Turbo task concurrency keep their separate settings. This is the race described
+in [pnpm #13627](https://github.com/pnpm/pnpm/issues/13627), whose
+[upstream fix](https://github.com/pnpm/pnpm/pull/13646) resolves copy destinations
+before handing them to workers. Retain serialization while using the affected
+pnpm version.
+
 ## Lint gates and generation ordering
 
 The backend image pins Node 22's Debian Trixie slim variant for the local

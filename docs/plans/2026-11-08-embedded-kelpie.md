@@ -394,3 +394,10 @@ The completed Maxis replay at 8e1fb05c passed all 86 affected typecheck tasks,
 translations and 1280/390 doorway/handoff journey. These results exercise the
 web/native protocol fixtures; installed native acceptance remains blocked by
 disabled agent device access.
+
+The API and worker CI legs at 81c7391f failed before tests began, during a
+hoisted esbuild copy. The relative rename paths match pnpm 10’s patch/cwd race
+(pnpm #13627), and the pinned source passes those paths directly to workers.
+Dependency builds now serialize patching and post-build copies through the
+supported `childConcurrency: 1` workspace setting. The dependency versions and
+application behavior are unchanged.
