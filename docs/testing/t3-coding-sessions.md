@@ -148,10 +148,37 @@ search or rendered comparison is claimed. No live mismatch count is available.
 
 ## Blocking producer handoff
 
+The [currentness correction](../reviews/2026-11-08-t04-currentness-correction.md)
+supersedes the prior tuple's read/refresh contract. The registered public
+`test:t3-session-import` gate includes real projection/history/window generation
+fences, unchanged-sequence resume rejection, V2 frozen-legacy mutation refusal
+and fresh legacy-54 backdated/equal-timestamp ordering. Its execution status is
+recorded separately; prior green counts do not qualify new source. Historical
+question codecs that erased all mask markers remain an ALL-session blocker.
+
+Independent [T04 qualification](../reviews/2026-11-08-t04-retained-qualification.md)
+now passes the real synthetic original-engine capture/privacy/replay/refresh
+gate and the normal generated package on Node 22. Public delivery is
+`0ec63c9d23ae44e12210d372ab200333ff1e9dca`; the private historical pin remains
+unchanged pending coordinator acceptance. This closes the tested passive
+mask-projection defect, not the original-human/physical-source or gateway
+producer requirements below. No live machine comparison is established.
+
 T04 must provide admitted original-human/physical-source reads, complete retained
 and legacy hydration, exact provenance, safe privacy projection and capture
 generation/sequence. Its `e538dd9` mask-marker defect remains blocking; isolated
 `7567a431` does not qualify the importer. See the [source review](../reviews/2026-11-08-t04-retained-capture-source-review.md).
+
+The `t3/retained-session-privacy` source checkpoint classifies raw mask provenance
+before normalization and adds destination fixtures, but has not run its engine
+qualification. Capture's source descriptor carries `physicalRootKey`,
+`environmentId`, admitted root and layout/role; its watermark carries generation
+and captured source sequence. A future reviewed adapter maps the admitted
+physical root to `physicalSourceId` and retains that exact watermark on the target.
+Layout/version labels do not establish `upstreamRevision`; the physical-source
+producer must prove the actual revision independently. Unknown classification
+blocks the complete observation rather than dropping rows. No producer, gateway
+or parity comparator is implemented by this checkpoint.
 
 T07–T09 must provide the actual selected-team admitted Nessie mount and existing
 authorized read transport for `GET /api/orchestration/shell`, original archived

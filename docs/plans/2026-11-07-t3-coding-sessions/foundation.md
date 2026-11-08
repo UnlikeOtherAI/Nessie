@@ -40,9 +40,12 @@ required. The exact authored-input registry is the admission seam for T04's
 future import adapters. Package qualification does not bind the transport ledger.
 
 TypeScript 5.9.3 checks the original source with strict settings. Expanding several
-upstream inferred types into declarations exceeds TS7056. Declaration barrels
-therefore refer to the checked generated source, following upstream's source-type
-exports. A recorded mechanical transformation changes relative import suffixes
+upstream contract schema types into declarations exceeds TS7056. Contract barrels
+therefore refer to the checked generated contract source, following upstream's source-type
+exports. Engine implementations emit ordinary compiler declarations instead of
+copying implementation source into consumers; both entries share those original
+contract types and their declared array-library requirement. A recorded mechanical
+transformation changes relative import suffixes
 from `.ts` to `.js`; schema expressions and original exports are preserved. No
 toolchain upgrade, `noCheck`, DTO transcription or compiler-limit patch is used.
 
