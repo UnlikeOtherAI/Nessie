@@ -120,7 +120,7 @@ try {
       const input = route.request().postDataJSON()
       if (path.endsWith('/page')) return route.fulfill({ json: { data: { pageEpoch: input.pageEpoch } } })
       assert.ok(path.endsWith('/chat'))
-      if (!before && currentPageRequests > 0 && canManage && scenario !== 'ready') {
+      if (!before && !billingOnly && currentPageRequests > 0 && canManage && scenario !== 'ready') {
         assert.ok(input.messages.some((message) => message.role === 'assistant'
           && message.content === 'You can prepare a draft here.'), `Follow-ups must retain the preceding reply (${scenario})`)
       }
@@ -193,14 +193,14 @@ try {
     scenario = 'ready'; pending(); pending = undefined
     await frame.getByText('You can prepare a draft here.', { exact: true }).waitFor()
     await screenshot('answer')
-    if (!before) {
+    if (!before && !billingOnly) {
       const marker = await frame.evaluate(() => window.__frameFixtureId)
       await page.evaluate(() => window.__siteAgentGlobalFixture.renewSession())
       await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
       assert.equal(await frame.evaluate(() => window.__frameFixtureId), marker,
         'Renewing the host API client must preserve the frame and conversation')
     }
-    for (const next of ['connection', 'provider', 'service', 'billing-service']) {
+    for (const next of billingOnly ? [] : ['connection', 'provider', 'service', 'billing-service']) {
       await send(next)
       await frame.getByRole('alert').waitFor()
       if (!before) {
@@ -298,6 +298,7 @@ try {
       await frame.getByRole('button', { name: 'Ask for credits', exact: true }).waitFor()
       assert.equal(financialReads, beforeMemberReads)
       await screenshot('member-no-financial-read')
+      if (!billingOnly) {
       await send('access')
       await frame.getByRole('button', { name: 'Try again', exact: true }).waitFor()
       await screenshot('access')
@@ -327,6 +328,7 @@ try {
         await new Promise((resolve) => setTimeout(resolve, 50))
       }
       assert.ok(ended > priorEnds, 'Removing the frame must deliver its pagehide retirement request')
+      }
     } else {
       await screenshot('funding-requested')
       await screenshot('member-no-request')
