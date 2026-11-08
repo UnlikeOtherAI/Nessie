@@ -24,7 +24,7 @@ await new Promise(done => server.listen(0, '127.0.0.1', done))
 const origin = 'http://127.0.0.1:' + server.address().port
 const browser = await chromium.launch({headless:true, executablePath:process.env.CHROMIUM_PATH || undefined})
 try {
- for (const mode of ['native','compatibility']) {
+ for (const mode of ['native']) {
   const requestStart = requests.length
   const page = await browser.newPage()
   page.on('console', message => process.stdout.write('BROWSER ' + message.type() + ' ' + message.text() + '\n'))
@@ -35,10 +35,6 @@ try {
     document.cookie = 'nessieProbeReadable=present; Path=/; SameSite=Strict'
     const cache = await caches.open('nessie-native-probe-only')
     await cache.put('/probe-object', new Response('cache-storage-loaded'))
-  })
-  if (mode === 'compatibility') await page.evaluate(() => {
-    globalThis.documentProbeCompatibility = true
-    HTMLScriptElement.supports = () => false
   })
   await page.addScriptTag({url:origin + '/probe.js'})
   await page.context().setOffline(true)

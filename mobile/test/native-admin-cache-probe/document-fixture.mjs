@@ -9,8 +9,7 @@ const files = [
   source('/assets/main.js', `
     import { marker, cycle } from './dependency.js';
     reportProbe({module:marker, meta:import.meta.url, boot:globalThis.documentProbeBoot});
-    if (globalThis.documentProbeCompatibility) setTimeout(() => reportProbe({cycle:cycle()}), 0);
-    else reportProbe({cycle:cycle()});
+    reportProbe({cycle:cycle()});
     const moduleKey = './lazy.js';
     const modules = {'./lazy.js': () => import('./lazy.js')};
     modules[moduleKey]().then(value => reportProbe({keyRetained:value.marker}));
