@@ -50,7 +50,14 @@ for (const [device, options] of Object.entries({
   await traceCache(context)
   page.setDefaultTimeout(30_000)
   const popup = () => page.getByRole('dialog', { name: 'Update Nessie?', exact: true })
-  const shot = (state) => page.screenshot({ path: resolve(output, `${device}-${state}.png`) })
+  const shot = async (state) => {
+    if (state !== 'failure') await page.waitForFunction(([width, height]) => {
+      const panel = document.querySelector('[role="dialog"]')?.getBoundingClientRect()
+      return panel && Math.abs(panel.x + panel.width / 2 - width / 2) <= 1
+        && Math.abs(panel.y + panel.height / 2 - height / 2) <= 1
+    }, [options.viewport.width, options.viewport.height], { timeout: 5_000 })
+    return page.screenshot({ path: resolve(output, `${device}-${state}.png`) })
+  }
   const threadPath = `/api/threads/${conversation(agents[0], 0).id}/messages`
   const row = () => page.getByText('CTO conversation 1', { exact: true }).filter({ visible: true }).first()
   let clockNow = Date.now()
@@ -217,6 +224,14 @@ for (const [device, options] of Object.entries({
       replies: await page.evaluate(() => window.__cacheReplies),
       revision: await page.locator('meta[name="nessie-admin-release"]').getAttribute('content'),
       url: page.url(),
+      geometry: await page.evaluate(() => {
+        const panel = document.querySelector('[role="dialog"]')
+        return { panel: panel?.getBoundingClientRect().toJSON(),
+          scrim: panel?.parentElement?.getBoundingClientRect().toJSON(),
+          inset: panel?.parentElement && getComputedStyle(panel.parentElement).paddingBottom,
+          viewport: { height: visualViewport?.height, top: visualViewport?.offsetTop },
+          innerHeight, scrollY }
+      }),
       body: await page.locator('body').innerText(), requests: fixture.requests }, null, 2))
     throw error
   } finally { await context.close(); await fixture.close() }
