@@ -8,8 +8,8 @@ The database, package, component and headless tests below are authored and
 The other four receivables prerequisites remain unavailable:
 current Finance invoice-read admission, reviewed provider-contact/client
 mappings, canonical economic obligations/aliases, and versioned component
-observations. The existing getFinanceRecordsReadCapability() remains unchanged
-and unavailable, including its conservative prerequisite report. A saved
+observations. getFinanceRecordsReadCapability() remains unavailable; it reports books ownership
+as not evaluated and names the four missing reader contracts. A saved
 declaration does not activate amounts, schedules, forecasts, issuing, delivery,
 payments or an agent tool. See [the read boundary](finance-records.md).
 
@@ -262,3 +262,5 @@ source probes, not executions of the authored test files.
 The coordinator integrated worker f86833e64290da9294453d79266836534cebb4fc and e644f3eeb2aabed7bc0e6813d4a85cc22a026003 as 69844ca72c and e16a5fdb34. The user approved only the AS $ → AS $$ opener correction in the still-unapplied first migration. Corrective worker-branch commit 7bc7fa97497f242e9accd1fcca86d269dc93c37e is integrated as 5a98066534. No database deployment or books acceptance is established by that integration. Both forward migrations remain required.
 
 Source review replaced the separate response-completion freshness window with useFinancePageRead, the same private request-start lifecycle used by Clients and drafts. Books mutations now require a current mounted read at dispatch and delivery and reject expired, hidden, covered or replaced contexts. Two additional local component cases hold successful reads/preparations past 30 seconds and require no source label, checkbox or ownership PUT. These cases are authored and unexecuted. The focused schema, Xero identity, API and local-only component commands are registered in the [focused catalog](focused-gates/clients-finance.md); the browser-only finance-books schema and barrel export are included in the native consumer audit.
+
+The headless runner enters Books ownership through the actual Accounts → About tabs, waits for each exact refusal, exercises retry, and checks private confirmation content through the real page-inspection boundary. Output must be an absolute directory outside the checkout. Its manifest records revision, host, completion, failures and captured states even after a journey failure. These additions await execution.
