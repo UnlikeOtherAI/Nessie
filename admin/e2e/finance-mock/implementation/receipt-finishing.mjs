@@ -226,9 +226,12 @@ try {
     await context.close()
   }
   await writeFile(resolve(output, 'results.json'), JSON.stringify({ baseRevision, revision: base ? baseRevision : revision,
-    checkoutRevision: revision, tree, status, sourceMode: base ? 'all immutable Finance TS/TSX and locale modules via git show' : 'assigned checkout',
-    host: process.env.COMPUTERNAME, immutableModules: Object.fromEntries(immutableModules), results, captures }, null, 2))
-  console.log(`PASS receipt finishing: ${results.length} observations, ${captures.length} captures (${base ? 'base' : 'final'})`)
+    checkoutRevision: revision, tree, status,
+    sourceMode: base ? 'all immutable Finance TS/TSX and locale modules via git show' : 'assigned checkout',
+    host: process.env.COMPUTERNAME, immutableModules: Object.fromEntries(immutableModules),
+    results, captures }, null, 2))
+  console.log(`PASS receipt finishing: ${results.length} observations, ${captures.length} captures`
+    + ` (${base ? 'base' : 'final'})`)
 } catch (error) {
   if (currentPage && !currentPage.isClosed()) {
     await currentPage.screenshot({ path: resolve(output, 'failure.png') }).catch(() => undefined)
