@@ -296,5 +296,36 @@
     "originalThreads": "Původní ID konverzací",
     "originalProjects": "Původní ID projektů",
     "invalidReview": "Tento odkaz obsahuje více kontrol oprávnění. Otevřete jedno oprávnění ze seznamu."
+  },
+  "executionIssuer": {
+    "doorway": "Oprávnění ke spouštění T3",
+    "title": "Povolit T3 na tomto počítači",
+    "explanation": "Udělte chráněné službě tohoto počítače oprávnění spouštět za vás úlohy T3 ve vybraném týmu až na 24 hodin. Přístup se nadále ověřuje u každé úlohy.",
+    "candidates": "Dostupné žádosti",
+    "candidate": "Chráněná služba čeká na vaše posouzení",
+    "request": "Posoudit žádost",
+    "empty": "Žádná aktuální žádost není dostupná. Otevřete na tomto počítači Nessie Computer a zkontrolujte připojení chráněné služby.",
+    "permissions": "Vaše oprávnění",
+    "noPermissions": "Na tomto počítači jste zatím nepožádali o oprávnění ke spouštění.",
+    "review": "Zkontrolovat oprávnění",
+    "loading": "Ověřování oprávnění ke spouštění na tomto počítači…",
+    "unavailable": "Aktuální oprávnění se nepodařilo ověřit. Schválení bude dostupné až po úspěšné kontrole.",
+    "invalidReview": "Tento odkaz neoznačuje jedno platné oprávnění. Zavřete jej a otevřete oprávnění ze seznamu.",
+    "localStep": "Potvrďte žádost v chráněném dialogu Nessie Computer na počítači {{computer}} a poté zde obnovte stav. Tato stránka ji za vás potvrdit nemůže.",
+    "approve": "Schválit pro tento tým",
+    "revoke": "Odvolat oprávnění",
+    "revokeTitle": "Odvolat oprávnění ke spouštění T3",
+    "confirmRevoke": "Potvrdit odvolání",
+    "revokeExplanation": "Tento klíč již nebude přijímán při nových kontrolách spouštění. Odvolání nevrátí zpět již provedenou práci.",
+    "origin": "Adresa připojené služby",
+    "release": "Reference nainstalované verze",
+    "service": "Reference chráněné služby",
+    "status": {
+      "pending-local": "Čeká se na vaše potvrzení na počítači.",
+      "pending-human": "Potvrzení z počítače přijato. Pro schválení ověřte svůj účet UnlikeOtherAI.",
+      "active": "Oprávnění schváleno. Neznamená to, že úloha nebo zdroj jsou připraveny ke spuštění.",
+      "expired": "Tato žádost nebo oprávnění vypršely. Vytvořte novou žádost.",
+      "revoked": "Oprávnění odvoláno. Tento klíč již nemůže autorizovat nové kontroly spouštění."
+    }
   }
 }

@@ -293,5 +293,36 @@
     "originalThreads": "Original conversation IDs",
     "originalProjects": "Original project IDs",
     "invalidReview": "This link names more than one review. Open one permission from the list."
+  },
+  "executionIssuer": {
+    "doorway": "T3 execution permission",
+    "title": "Allow T3 to run on this computer",
+    "explanation": "Give this protected computer service permission to run T3 tasks for you in the selected team for up to 24 hours. Each task still needs its own current access checks.",
+    "candidates": "Available requests",
+    "candidate": "Protected service awaiting your review",
+    "request": "Review request",
+    "empty": "No current request is available. Open Nessie Computer on this computer and check that its protected service is connected.",
+    "permissions": "Your permissions",
+    "noPermissions": "You have not requested an execution permission on this computer.",
+    "review": "Review permission",
+    "loading": "Checking this computer’s execution permission…",
+    "unavailable": "The current permission could not be checked. Approval is unavailable until the check succeeds.",
+    "invalidReview": "This link does not name one valid permission. Close it and open a permission from the list.",
+    "localStep": "Confirm the request in the protected Nessie Computer dialog on {{computer}}, then refresh here. This page cannot confirm it for you.",
+    "approve": "Approve for this team",
+    "revoke": "Revoke permission",
+    "revokeTitle": "Revoke T3 execution permission",
+    "confirmRevoke": "Confirm revocation",
+    "revokeExplanation": "This key will no longer be accepted for new execution checks. Revoking it does not undo work that has already run.",
+    "origin": "Connected service address",
+    "release": "Installed release reference",
+    "service": "Protected service reference",
+    "status": {
+      "pending-local": "Waiting for your confirmation on the computer.",
+      "pending-human": "Computer confirmation received. Verify your UnlikeOtherAI account to approve.",
+      "active": "Permission approved. This does not mean a task or source is ready to run.",
+      "expired": "This request or permission has expired. Start a new request.",
+      "revoked": "Permission revoked. This key can no longer authorise new execution checks."
+    }
   }
 }

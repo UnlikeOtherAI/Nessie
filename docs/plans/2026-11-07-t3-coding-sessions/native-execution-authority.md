@@ -15,6 +15,11 @@ the native protected dialog and selected-team enrollment review are its doorways
 UI rendering and tool registration belong to their assigned surface owners.
 No new independent tool authorization path is introduced here.
 
+The human browser doorway is Computer → Sessions → T3 execution permission.
+Its shared browser contracts, current-owner discovery/list prerequisites,
+private automation fences and unrun UI/manual qualification are documented in
+[execution-key enrollment](../../testing/t3-execution-issuer-ui.md).
+
 | Operation | Production path / consumer | Result and retry |
 | --- | --- | --- |
 | Offer service descriptor | Signed daemon `POST /api/executor-daemon/t3/native-execution`, `execution.issuer.offer` | Pending offer; same descriptor and connection epoch keep the original five-minute expiry |

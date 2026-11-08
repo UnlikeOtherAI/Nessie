@@ -294,5 +294,36 @@
     "originalThreads": "ID delle conversazioni originali",
     "originalProjects": "ID dei progetti originali",
     "invalidReview": "Questo link indica più revisioni. Apri un’autorizzazione dall’elenco."
+  },
+  "executionIssuer": {
+    "doorway": "Autorizzazione di esecuzione T3",
+    "title": "Consenti T3 su questo computer",
+    "explanation": "Autorizza il servizio protetto di questo computer a eseguire attività T3 per te nel team selezionato per un massimo di 24 ore. L’accesso continua a essere verificato per ogni attività.",
+    "candidates": "Richieste disponibili",
+    "candidate": "Servizio protetto in attesa della tua verifica",
+    "request": "Esamina richiesta",
+    "empty": "Non sono disponibili richieste attuali. Apri Nessie Computer su questo computer e verifica che il servizio protetto sia connesso.",
+    "permissions": "Le tue autorizzazioni",
+    "noPermissions": "Non hai richiesto un’autorizzazione di esecuzione su questo computer.",
+    "review": "Esamina autorizzazione",
+    "loading": "Verifica dell’autorizzazione di esecuzione di questo computer…",
+    "unavailable": "Impossibile verificare l’autorizzazione attuale. L’approvazione non è disponibile finché la verifica non riesce.",
+    "invalidReview": "Questo collegamento non identifica una sola autorizzazione valida. Chiudilo e apri un’autorizzazione dall’elenco.",
+    "localStep": "Conferma la richiesta nella finestra protetta di Nessie Computer su {{computer}}, poi aggiorna lo stato qui. Questa pagina non può confermarla al posto tuo.",
+    "approve": "Approva per questo team",
+    "revoke": "Revoca autorizzazione",
+    "revokeTitle": "Revoca l’autorizzazione di esecuzione T3",
+    "confirmRevoke": "Conferma revoca",
+    "revokeExplanation": "Questa chiave non sarà più accettata per nuove verifiche di esecuzione. La revoca non annulla il lavoro già eseguito.",
+    "origin": "Indirizzo del servizio connesso",
+    "release": "Riferimento della versione installata",
+    "service": "Riferimento del servizio protetto",
+    "status": {
+      "pending-local": "In attesa della tua conferma sul computer.",
+      "pending-human": "Conferma del computer ricevuta. Verifica il tuo account UnlikeOtherAI per approvare.",
+      "active": "Autorizzazione approvata. Questo non significa che un’attività o una fonte sia pronta per l’esecuzione.",
+      "expired": "Questa richiesta o autorizzazione è scaduta. Avvia una nuova richiesta.",
+      "revoked": "Autorizzazione revocata. Questa chiave non può più autorizzare nuove verifiche di esecuzione."
+    }
   }
 }
