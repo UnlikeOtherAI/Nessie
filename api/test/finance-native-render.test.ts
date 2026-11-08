@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { PDFDocument, PDFName, PDFDict, PDFArray, PDFRawStream, decodePDFRawStream } from 'pdf-lib'
 import { FINANCE_NATIVE_RENDER_VERSION, FinanceNativeRenderError,
-  renderFinanceNativeDocument, renderFinanceNativePrintable,
+  FinanceNativeRenderInputSchema, renderFinanceNativeDocument, renderFinanceNativePrintable,
   type FinanceNativeRenderInput } from '../src/services/finance-native-render/index.js'
 
 const id = (value: number) => '10000000-0000-4000-8000-' + String(value).padStart(12, '0')
@@ -109,6 +109,30 @@ async function inspectPdf(bytes: Buffer) {
   return { pdf, pages, text: pages.map(page => page.text).join('') }
 }
 
+/** Read dictionary structure only; compressed font bytes can contain arbitrary PDF-like tokens. */
+function assertNoPdfActions(pdf: PDFDocument) {
+  const forbidden = new Set(['JavaScript', 'URI', 'OpenAction', 'AA', 'EmbeddedFiles', 'Annots'])
+  const inspect = (object: unknown): void => {
+    if (object instanceof PDFRawStream) inspect(object.dict)
+    else if (object instanceof PDFArray) object.asArray().forEach(inspect)
+    else if (object instanceof PDFDict) {
+      for (const [key, value] of object.entries()) {
+        assert.equal(forbidden.has(key.decodeText()), false, key.asString())
+        inspect(value)
+      }
+    }
+  }
+  pdf.context.enumerateIndirectObjects().forEach(([, object]) => inspect(object))
+}
+
+test('PDF action inspection rejects actual catalogue actions and page annotations', async () => {
+  for (const name of ['JavaScript', 'URI', 'OpenAction', 'AA', 'EmbeddedFiles', 'Annots']) {
+    const pdf = await PDFDocument.create()
+    pdf.catalog.set(PDFName.of(name), pdf.context.obj({ S: 'JavaScript' }))
+    assert.throws(() => assertNoPdfActions(pdf), new RegExp('/' + name))
+  }
+})
+
 test('real Czech PDF preserves Unicode, exact amounts, dates and document particulars', async () => {
   const input = invoice('cs-CZ')
   const result = await renderFinanceNativeDocument(input)
@@ -202,8 +226,7 @@ test('commercial markup stays escaped text; generated PDF has no actions or remo
   assert.match(html, /font-src &#39;none&#39;/)
   const inspected = await inspectPdf(result.pdf.bytes)
   assert.ok(inspected.text.includes('fetch("https://invalid.example/secret")'))
-  const objects = inspected.pdf.context.enumerateIndirectObjects().map(([, object]) => object.toString()).join('\n')
-  assert.doesNotMatch(objects, /\/(JavaScript|URI|OpenAction|AA|EmbeddedFiles|Annots)\b/)
+  assertNoPdfActions(inspected.pdf)
 })
 
 test('document values stay in content, while references, sources and arbitrary profile metadata never print', async () => {
@@ -307,13 +330,14 @@ test('bounded rendering refuses excessive pagination without altering issued evi
   }))
   input.content.lines = Array.from({ length: 500 }, (_, index) => ({
     ...structuredClone(input.content.lines[0]!), lineId: 'limit-line-' + index,
-    description: field('Syntetická dlouhá položka '.repeat(20)),
+    description: field('Česká položka\n'.repeat(30)),
     tax: field({ mode: 'exclusive' as const, components }),
   }))
   input.accepted.lines = input.content.lines.map(line => ({ lineId: line.lineId, netAmount: '100.00',
     taxComponents: components.map(component => ({ componentId: component.componentId, amount: '21.00' })),
     grossAmount: '310.00' }))
   Object.assign(input.accepted, { netAmount: '50000.00', taxAmount: '105000.00', grossAmount: '155000.00' })
+  assert.equal(FinanceNativeRenderInputSchema.safeParse(input).success, true)
   const before = JSON.stringify(input)
   await assert.rejects(renderFinanceNativeDocument(input), failure('render_limit_exceeded'))
   assert.equal(JSON.stringify(input), before)

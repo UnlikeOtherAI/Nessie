@@ -1,6 +1,6 @@
 # Native Finance dependent implementation wave
 
-All five source foundations are integrated. The Maxis native-foundations-5 controller verifies the exact 46099012d4cf71731a0abdc2bfacebb6671b39ef tree with pinned dependencies, pristine baseline drift before the candidates, post-candidate comparison, Prisma generation and the actual native ledger/access/rules/render/statistics Turbo gates. Results are still pending. No canonical native migration or live financial effect is admitted by this record.
+All five source foundations are integrated. The Maxis native-foundations-5 controller verifies the exact 46099012d4cf71731a0abdc2bfacebb6671b39ef tree with pinned dependencies, pristine baseline drift before the candidates, post-candidate comparison, Prisma generation and the actual native ledger/access/rules/render/statistics Turbo gates. SQL execution, drift comparison and generation passed; foundation tests stopped at two renderer evaluation defects. See [foundation verification](build-reviews/native-foundations-verification.md) for exact results and the remaining checks. No canonical native migration or live financial effect is admitted by this record.
 
 ## Coherent ownership
 
