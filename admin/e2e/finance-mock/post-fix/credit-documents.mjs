@@ -122,7 +122,9 @@ try {
     await capture('credit-history')
     if (!base) {
       await click('Open supporting receipt', 'receipt_source')
-      assert.match(page.url(), /source=office-original/)
+      const source = (await records()).receipts.intake.sourceView
+      assert.equal(source.receiptId, 'office'); assert.equal(source.sourceId, 'office-original')
+      assert.equal(source.returnRoute, 'invoice_history?invoice=inv014')
       await capture('credit-supporting-source')
       await click('Return to details', 'invoice_history')
       assert.deepEqual((await records()).movements, cash)
