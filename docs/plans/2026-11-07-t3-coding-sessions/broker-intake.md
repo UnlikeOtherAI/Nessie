@@ -351,12 +351,52 @@ serial build/sign/install and this installed journey.
 
 ### Inspection and original command promotion
 
+Cold source inspection has its own signed `role:'source-inspection'` descriptor
+and `ExecutorT3InspectionRuntime` availability registry (additive migration
+`20261108011003_t3_inspection_runtime`). It pins the actual source, capture,
+environment, epoch, revision and writer incarnation. It requires a current
+available source, but cannot claim retained catalog completeness. Descriptor
+withdrawal, heartbeat expiry, source loss and generation replacement fence
+routing. The existing retained-ready table and its publication requirements
+remain separate; reads never select a cold-only graph.
+
+`describeInspections()` supplies these descriptors independently of `describe()`.
+The actual original launch method selects `createT3InspectionRuntimeLease` and
+the inspection registry. After normal original admission, enqueue, signed lane
+delivery, reader/result consumption and native-effect routing select the same
+registry for that exact launch request. The choice is not a caller-controlled
+role field or grant. Normal source/actor/tool/target/graph and native authority
+are still required at their existing boundaries.
+
 The original `orchestration.launchThread` path now calls
 `prepareT3BrokerExecution` before enqueue. It obtains the canonical opaque
 inspection admission, takes the normal batch locks, checks current source and
 runtime, and persists the original encoded request, initiation, relay HMAC and
 fingerprint key version through `createT3NativeExecutionInspection`. There is
 no execution relay and no provider-session allocation at this stage.
+
+Each inspection offer also carries `retentionExpiresAt`, taken from the current
+opaque original admission deadline. This is the pending held-resource cap,
+distinct from the signed challenge's five-second first-acceptance window. It
+is passed into `inspect` delivery so a disconnected child can enforce its own
+hard bound. No callback or retention deadline can authorize a native effect.
+
+On a verified graph receipt, the existing exchange ACK carries the exact
+`{graphId,expiresAt}` returned by `consumeT3NativeExecutionGraph`, plus the
+canonical full-receipt SHA256 and original inspection, request SHA, relay HMAC,
+command/correlation, executor/environment/epoch/runtime and source identity.
+It never guesses the graph parent deadline from the five-second signature.
+Repeated receipt intake returns the immutable accepted graph expiry.
+
+The public pump validates that ACK against its existing held selection, calls
+the lifecycle-only `acceptInspection(request,accepted,sameSignal)`, and drops
+receipt work without aborting the graph parent. Acceptance can only shorten the
+original pending cap. Exact duplicate ACKs do not rearm timers or call lifecycle
+hooks again. The later original command reuses the same held graph and requires
+its own signed admissions; a command offer arriving before its acceptance ACK
+waits for another exchange. Source/writer loss, parent expiry, connection
+replacement or close aborts and joins `releaseInspection(inspectionId)` before
+the resource slot is released. Acceptance never publishes read/execution ready.
 
 Only the creator of a new inspection may continue to enqueue. Under the executor
 lock, any saved inspection (also under another correlation for that command),
