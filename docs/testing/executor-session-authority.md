@@ -20,6 +20,40 @@ a fresh one-session share through the canonical service. The session-only
 member separately proves that a share grants no whole-computer access. No
 local membership is inserted to make either read pass.
 
+## Original session storage migration
+
+`20261108011000_executor_original_session_authority` supplies the previously
+missing SQL for the existing Prisma owner/admission models and session authority
+columns. It adds no identity or membership mirror and backfills no ownership,
+subject, generation, first-observation time or view/action provenance. Legacy
+NULL rows remain stored and withheld by the existing canonical read predicates.
+
+The accepted pairing owner and accepted start association are immutable;
+only owner invalidation may advance. Direct deletion requires deletion of the
+executor itself. User subject, org/team binding or project-tenant reference loss
+permanently invalidates that generation, including change-and-restore and team
+deletion. Pairing retargets require a new executor. Command/binding/source
+retention cannot erase the original accepted session association.
+
+New bound shares require exact recipient/grantor subjects and the accepted
+session generation. The existing explicit share upsert may renew an invalidated
+recipient grant after canonical current actor/recipient checks; it cannot renew
+an invalidated owner. No database check substitutes for current UOA entitlement.
+Original custody credential expiry or garbage collection does not erase human
+read ownership. Current carrier scope changes/revocation/deletion fence execution,
+clear viewer demand and pending input, and queue normal owner-scope closes while
+retaining the original records. Live credential consumption remains necessary.
+
+The registered package gate includes `executor-original-session-migration-postgres.test.ts`:
+real original start/share, immutable records, rejected subject/generation swaps,
+change-and-restore denial, unknown historical observation and retained legacy
+share denial. Run `test:executor-private-assignments` too for actual current
+carrier renewal, token-version fencing, recipient regrant and team deletion.
+Qualification must apply the additive migration on both a fresh database and
+the predecessor schema with existing unknown rows. These fixtures are authored
+but unrun in the source-only worker; the coordinator owns PostgreSQL and compiler
+qualification. Actual UOA/browser/native journeys remain unclaimed.
+
 ## Reproduced computer-grant write boundary
 
 The first V03 run on Maxis reached 11/12 package authority checks with zero
