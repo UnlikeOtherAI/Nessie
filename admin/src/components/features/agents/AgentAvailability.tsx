@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { LOCAL_CLI_ENGINES, localCliEngineOfModelName } from '@nessie/schemas'
 import { useAgentAvailability } from '../../../facades/agents/hooks'
+import { agentAvailabilityLabel } from './agent-availability-label'
 import { PresenceBadge } from '../../primitives/PresenceBadge'
 
 type AgentAvailabilityProps = {
@@ -47,32 +47,10 @@ export const AgentAvailability = ({
 
   const state = availability.isError || !Number.isFinite(expiresAt) || expiresAt <= Math.max(now, Date.now())
     ? 'unknown' : value?.availability ?? 'unknown'
-  const effectiveProvider = value?.inference?.provider ?? provider
-  const chatgpt = effectiveProvider === 'executor/chatgpt'
-  // A binding whose saved proof no longer holds is not offline: the person chooses the model again.
-  // On a computer shared with the team the label says where it runs and when it is full.
-  const shown = state === 'offline' && value?.reason === 'needs_reauthorization' ? 'reselect'
-    : chatgpt ? state
-    : state === 'offline' && value?.reason === 'not_shared' ? 'notShared'
-    : state === 'online' && value?.reason === 'busy' ? 'busy'
-    : state === 'online' && value?.inference?.sharedWithTeam ? 'shared' : state
-  // Claude Code or Codex on a computer says which, and what stops it there.
-  const cliEngine = localCliEngineOfModelName(value?.inference?.modelName)
-  const cliShown = cliEngine && shown !== 'reselect' && shown !== 'notShared'
-    ? state === 'online' ? shown === 'busy' ? 'busy' : 'online'
-      : state === 'offline' && value?.reason && ['turned_off', 'signed_out', 'paused'].includes(value.reason)
-        ? value.reason : state
-    : null
-  const label = cliEngine && cliShown
-    ? t(`availability.cli.${cliShown}`, { computer: value?.inference?.computerLabel,
-      engine: LOCAL_CLI_ENGINES[cliEngine].label, program: LOCAL_CLI_ENGINES[cliEngine].program })
-    : t(chatgpt ? `availability.chatgpt.${shown}` : `availability.${shown}`,
-      { computer: value?.inference?.computerLabel })
+  const { label, shown, fixedOnComputer } = agentAvailabilityLabel({ state, value, provider }, t)
   // A built-in's local model is the reader's own private choice (the read is
   // scoped to them), so they repair it even though they cannot edit the agent.
-  // Sharing is the computer owner's switch, not something the agent's settings can repair,
-  // and neither is a CLI that is paused, turned off or signed out on its computer.
-  const fixedOnComputer = cliShown === 'turned_off' || cliShown === 'signed_out' || cliShown === 'paused'
+  // Sharing is the computer owner's switch, not something the agent's settings can repair.
   const repair = (!compact || repairInCompact) && state !== 'online' && (canRepair || systemManaged)
     && shown !== 'notShared' && !fixedOnComputer
 
