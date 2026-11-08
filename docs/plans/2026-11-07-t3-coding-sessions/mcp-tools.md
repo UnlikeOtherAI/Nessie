@@ -73,6 +73,51 @@ tool grant again. Production run composition and dispatch still need the actual
 gateway and canonical per-call grant reader; this checkpoint does not wire a
 model-supplied allowlist or give the PA implicit session access.
 
+### Transaction-scoped internal grants
+
+`packages/executor-manage/src/coding-session-actor-grants.ts` exports
+`consumeCodingSessionActorGrant(tx, actualActor, {scope, method, command?})`
+and `readCodingSessionActorGrantStatus` with the same arguments. Authorization
+modules import that source module relatively, avoiding a root barrel cycle.
+The consumer returns `Promise<Date | null>`; the current protected boolean
+policy has no intrinsic expiry, so success returns `null`. This never allows
+skipping a later consumption. The status reader returns `Promise<boolean>`;
+true is only a liveness snapshot, never admission, a receipt or a cached grant.
+
+The two scope keys and every canonical finite named operation are registered
+as grant-only `SYSTEM_TOOL_DEFINITIONS` entries. Existing organisation builtin
+registration and the protected Access controls issue them in `Agent.toolPolicy`.
+They are absent from `BUILTIN_TOOL_DEFINITIONS`, so registration neither offers
+a blanket function nor claims handler readiness. Generic agent policy edits
+cannot manufacture these grants. Both scope and exact operation key must be
+explicitly true, including for the PA. Registry rows must be current, enabled,
+active builtin entries in the actual actor's organisation. Deleted agents,
+cross-organisation rows, missing grants and substituted agent attribution fail.
+External credentials and bare human actors are outside this internal consumer.
+
+Consumption takes `acquireAgentToolPolicyLock` from runtime, the same
+`agentId:tool_policy` advisory transaction lock re-exported by team-admin's
+existing mutation module. It then takes agent/registry row share locks before
+reading. Admission must consume it **before executor/source locks**. Source-held
+lease checks use the unlocked status reader to avoid reversing that order;
+broker dispatch and every pull still use the locking consumer. Both readers
+share the same persisted predicate. Neither checks human identity or grants
+source access: canonical actor admission still does that for all exact targets.
+
+The caller must recompute scope from the decoded original operation input:
+`vcs.listRefs` false/omitted uses read, true uses execute. The consumer maps the
+exact original method/command to its canonical named key, never derives it
+from a caller tool name. It refuses unknown, mismatched and unsupported stream
+operations. It accepts no granted-scopes/tool-IDs snapshot or success callback.
+
+A synchronous process-wide `createT3CodingSessionToolGateway(deps)` is compatible
+with these consumers when `boundTools` describes actual finite implementation/
+projector availability and every execute admits the current actor, targets and
+signed runtime. The constructor is not actor readiness. Per-call factory
+admission is not required merely to assemble this implementation inventory;
+discovery must still filter it through actual current actor grants. Parent
+integration of the T07/auth/source producers precedes positive dispatch.
+
 The common adapter preserves the gateway's error bit, makes no automatic retry,
 and reports a thrown post-dispatch failure as unknown with the original command
 ID. Both callers enforce a 128 KiB UTF-8 finite-result ceiling. Oversized or
@@ -189,6 +234,13 @@ pending. Exercise request/get/revoke through both registered surfaces, then
 human review through the existing computer panel and protected native Settings,
 including expiry, changed selection with the same request ID, scope/policy
 withdrawal and transport loss after a committed request.
+
+Grant fixtures add registry/protected-key checks, locking-vs-unlocked predicate
+checks, independent scope and exact-command denial, plus a PostgreSQL transaction
+fixture for lock contention and post-revoke reconsumption. They are authored,
+unrun product-policy checks, not proof of human/source admission. The existing
+runtime summary invariant also led to shortening retained tool summaries while
+keeping their full descriptions.
 
 The next composition requires parent-integrated T09 ingress and T07 dispatch
 producers. `CodingSessionToolGateway.execute(actor, operation, request, {signal?})`
