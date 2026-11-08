@@ -194,6 +194,7 @@
     "test:finance-native-rules": "node --test --test-concurrency=1 --import tsx test/finance-native-rules.test.ts",
     "test:finance-native-access": "node --test --test-concurrency=1 --import tsx \"test/finance-native-access*.test.ts\"",
     "test:finance-native-policy": "node --test --test-concurrency=1 --import tsx \"test/finance-native-policy*.test.ts\"",
+    "test:finance-native-core": "node --test --test-concurrency=1 --import tsx \"test/finance-native-core*.test.ts\"",
     "test:finance-native-read": "node --test --test-concurrency=1 --import tsx \"test/finance-native-read*.test.ts\"",
     "test:finance-native-disclosure": "node --test --test-concurrency=1 --import tsx test/finance-native-disclosure-db.test.ts"
   },

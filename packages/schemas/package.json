@@ -4,6 +4,10 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./finance-native-operations": {
+      "types": "./src/finance-native-operations.ts",
+      "default": "./dist/finance-native-operations.js"
+    },
     "./finance-native-source": {
       "types": "./src/finance-native-source.ts",
       "default": "./dist/finance-native-source.js"
@@ -62,6 +66,7 @@
     "test:finance-books": "node --test --import tsx src/__tests__/finance-books.test.ts",
     "test:finance-native-ledger": "node --test --import tsx src/__tests__/finance-native-ledger.test.ts",
     "test:finance-native-rules": "node --test --import tsx src/__tests__/finance-native-rules.test.ts",
+    "test:finance-native-core": "node --test --import tsx src/__tests__/finance-native-operations.test.ts",
     "test:finance-native-disclosure": "node --test --import tsx src/__tests__/finance-native-source.test.ts"
   },
   "dependencies": {
