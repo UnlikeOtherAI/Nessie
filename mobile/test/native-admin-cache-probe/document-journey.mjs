@@ -39,13 +39,18 @@ try {
   await page.evaluate(() => NessieDocumentProbe.runDocumentProbe())
   try {
     await page.waitForFunction(() => documentProbeState.module && documentProbeState.lazyModule
-      && documentProbeState.worker && documentProbeState.css && documentProbeState.image, null, {timeout:10000})
+      && documentProbeState.worker && documentProbeState.css && documentProbeState.image
+      && documentProbeState.wasm && (documentProbeState.worklet || documentProbeState.workletError), null, {timeout:10000})
   } catch (error) {
     process.stdout.write(JSON.stringify(await page.evaluate(() => globalThis.documentProbeState)) + '\n')
     throw error
   }
   const result = await page.evaluate(() => documentProbeState)
   assert.equal(result.module, 'cached-module-loaded')
+  assert.equal(result.boot, 'classic-before-module')
+  assert.equal(result.keyRetained, 'cached-lazy-loaded')
+  assert.equal(result.wasm, true)
+  assert.equal(result.worklet, true)
   assert.equal(result.cycle, 'cycle-retained')
   assert.equal(result.lazyModule, 'cached-lazy-loaded')
   assert.equal(result.worker, 'cached-worker-loaded')
