@@ -139,3 +139,5 @@ was changed; UI-003/006/010/013 remain unclaimed by this worker.
 ## Integration security refinements
 
 The picker masks a primary-redacted record with its permitted native ID and strips explicitly redacted values from the selection callback. It admits rows only at the catalog authority revision and rejects an explicit scope at another revision. The directory cache key now includes its caller-supplied scope, so remounting at a new catalog/schema revision cannot reuse an earlier page. Added component cases cover masked DOM/callback data and a delayed same-authority revision read. These cases await Maxis execution.
+
+At94ab21e1eb on Maxis, the local shared-picker gate executed9 cases with8 passes and no skips. The legacy-host case expected Clear, while the existing translated control says Clear selection; its exact button assertion now matches that unchanged catalog. No production label or host behavior was changed. A successful focused rerun is still required.
