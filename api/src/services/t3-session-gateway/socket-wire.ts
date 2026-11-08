@@ -46,7 +46,7 @@ export class T3SocketWire {
       this.close(1009)
       return
     }
-    const bytes = Array.isArray(data) ? Buffer.concat(data) : Buffer.from(data)
+    const bytes = Array.isArray(data) ? Buffer.concat(data) : Buffer.isBuffer(data) ? data : Buffer.from(data)
     this.pending.push(bytes.toString('utf8'))
     this.pendingBytes += size
     this.wake?.()

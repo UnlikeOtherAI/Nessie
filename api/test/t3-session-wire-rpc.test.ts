@@ -210,6 +210,22 @@ test('executor-lane loss closes a healthy public socket and releases the binding
   assert.equal(fixture.closed(), 1)
 })
 
+test('canonical lease rejection closes an admitted socket before broker dispatch', async t => {
+  let revoked = false
+  let dispatched = 0
+  const fixture = await wireFixture(t, {
+    current: async () => { if (revoked) throw new Error('synthetic lease revoked'); return route },
+    finite: async () => { dispatched++; throw new Error('revoked request reached broker') },
+  })
+  const wire = await openWire(fixture.app)
+  const closed = new Promise<number>(resolve => wire.socket.once('close', resolve))
+  revoked = true
+  wire.socket.send(request('stale-lease', 'server.probe', {}))
+  assert.equal(await closed, 1013)
+  assert.equal(dispatched, 0)
+  assert.equal(wire.frames.length, 0)
+})
+
 test('protocol mismatch returns original 426 before consuming any ticket', async t => {
   let consumed = false
   const { app } = await wireFixture(t, {}, { rpc: async () => { consumed = true; throw new Error('unreachable') } })

@@ -65,6 +65,14 @@ notification/discard behavior stay in Effect. The package's new
 `terminal/OutputProtocol.ts` and `shared/socketFrameParts.ts`; no framing engine
 is copied into Nessie. The existing mounted client URL patch is unchanged.
 
+The original `RpcScopeAuthorization` service uses the socket's canonical
+credential/runtime lease before and after handler execution. Per-input, target
+and mutation authorization remains in the actual broker; lease freshness alone
+grants none of those permissions. Fresh rejection closes the socket with 1013.
+Handler types retain each original method's schema relation and name only the
+request `Scope` that `RpcServer` owns; dynamic invocation erases only the
+relation restored by the original request/reply codecs and correlation checks.
+
 The original eight-chunk window and terminal byte window are retained. The
 gateway additionally caps pending input at 1,000 frames / 8 MiB, active requests
 at 64, RPC concurrency at 64, and queued output and unacknowledged chunks at
