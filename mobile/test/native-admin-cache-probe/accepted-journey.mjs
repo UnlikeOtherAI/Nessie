@@ -46,7 +46,7 @@ const server = createServer(async (request, response) => {
   if (offline) {response.writeHead(503);response.end();return}
   const file = resolve(root, '.' + path)
   if (!file.startsWith(root + sep)) {response.writeHead(403);response.end();return}
-  try {response.writeHead(200, {'content-type':types[extname(path)] ?? 'application/octet-stream'});response.end(await readFile(file))}
+  try {const bytes = await readFile(file);response.writeHead(200, {'content-type':types[extname(path)] ?? 'application/octet-stream'});response.end(bytes)}
   catch {response.writeHead(404);response.end()}
 })
 await new Promise(done => server.listen(0, '127.0.0.1', done))
@@ -78,6 +78,7 @@ try {
   offline = true
   await restart(); await assertRelease('A')
   await page.locator('#lazy').click()
+  await page.waitForFunction(() => document.querySelector('#result')?.textContent === 'A')
   assert.equal(await page.locator('#result').textContent(), 'A')
   assert.equal((await command({action:'status'})).dismissed, b.version)
   check('offline process restart retains the declined release and an unvisited lazy screen')
