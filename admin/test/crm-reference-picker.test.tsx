@@ -12,6 +12,7 @@ import { AuthSessionContext, type AuthSessionContextValue } from '../src/provide
 import { CrmReferenceInput } from '../src/components/features/comms/crm-records/CrmReferenceInput'
 import { CrmRecordPicker, type CrmRecordSelection } from '../src/components/features/comms/crm-records/CrmRecordPicker'
 import type { CrmScope } from '../src/facades/comms-crm/records'
+import { CrmRecordPickerControl } from '../src/components/features/comms/crm-records/CrmRecordPickerControl'
 
 const me = makeMe('member')
 const scope: CrmScope = { kind: 'objects', provider: 'deepcrm', teamId: me.context.teamId }
@@ -292,5 +293,29 @@ test('same-authority revision changes cannot reuse or select cached directory ro
       { scope: { ...scope, authorityId: 'authority', authorityVersion: '1' } }))
     await ui.flush()
     assert.equal(ui.buttons('Current client').length, 0)
+  } finally { await ui.close() }
+})
+
+
+test('Finance labels remain visible with values and disclosure is reserved for navigable rows', async () => {
+  const ui = await mount()
+  const selected: string[] = []
+  const control = { objectId: 'person', objects: [{ id: 'person', label: 'People' }],
+    objectLabel: 'Record type', searchLabel: 'Search clients', search: 'Casey',
+    onObjectChange: () => undefined, onSearchChange: () => undefined,
+    rows: [{ id: 'exact-person', title: 'Casey', description: 'CRM record ID: exact-person',
+      onSelect: () => selected.push('exact-person') }] }
+  try {
+    await ui.render(h(CrmRecordPickerControl, { ...control, navigable: true }))
+    const labels = [...ui.dom.window.document.querySelectorAll('label')]
+    assert.deepEqual(labels.map(label => label.textContent), ['Record type', 'Search clients'])
+    for (const label of labels) assert.ok(ui.dom.window.document.getElementById(label.htmlFor))
+    assert.equal(ui.dom.window.document.querySelector<HTMLInputElement>('input')?.value, 'Casey')
+    assert.equal(ui.dom.window.document.querySelectorAll('[data-icon="chevronRight"]').length, 1)
+    await ui.click('CaseyCRM record ID: exact-person')
+    assert.deepEqual(selected, ['exact-person'])
+    await ui.render(h(CrmRecordPickerControl, control))
+    assert.equal(ui.dom.window.document.querySelectorAll('[data-icon="chevronRight"]').length, 0)
+    assert.equal(ui.requests.length, 0, 'Presentation options must not add source reads')
   } finally { await ui.close() }
 })

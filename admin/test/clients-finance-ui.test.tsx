@@ -3,12 +3,14 @@ import test from 'node:test'
 import { JSDOM } from 'jsdom'
 import { act, createElement as h } from 'react'
 import { createRoot } from 'react-dom/client'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, useLocation } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { AuthSessionContext, type AuthSessionContextValue } from '../src/providers/auth-session-context'
 import { FinanceLiveClients } from '../src/components/features/finance/live/FinanceLiveClients'
 import { ClientFinanceContext } from '../src/components/features/finance/live/ClientFinanceContext'
+import { FinanceDraftClientFilter } from '../src/components/features/finance/drafts/FinanceDraftClientFilter'
+import { FinanceDraftClientPicker } from '../src/components/features/finance/drafts/FinanceDraftClientPicker'
 import { parseUserId, type FinanceClientRoleCapability, type FinanceClientFailureState } from '@nessie/schemas'
 import { makeMe } from '../e2e/live-entitlements/data'
 
@@ -27,7 +29,9 @@ const resolution = { binding, provenance, client: { reference, role: 'person', d
   schemaVersion: '1', recordVersion: '1', redactedKeys: ['private_email'],
   contactFields: [{ key: 'email', label: 'Email', type: 'email', value: 'permitted@example.invalid' }] } }
 
-const mount = async (options: { picker?: boolean; crm?: boolean } = {}) => {
+const Location = () => { const location = useLocation(); return h('output', { 'data-location': true }, location.pathname + location.search) }
+const mount = async (options: { picker?: boolean; crm?: boolean; filter?: boolean;
+  party?: 'billTo' | 'payer' | 'deliveryContact' } = {}) => {
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'http://localhost:5455/finance/live/clients' })
   // React imported before a DOM uses the legacy input bridge in this Node fixture.
   Object.assign(dom.window.HTMLInputElement.prototype, { attachEvent: () => undefined, detachEvent: () => undefined })
@@ -51,15 +55,23 @@ const mount = async (options: { picker?: boolean; crm?: boolean } = {}) => {
   let hold = false
   let holdCapabilities = false
   let currentRoles = roles as FinanceClientRoleCapability[]
+  let capabilityFailure: FinanceClientFailureState | null = null
+  let canConfigure = false
+  let settingsTeam = binding.teamId
   const calls: string[] = []
   const api = { get: async (path: string) => {
     calls.push(path)
+    if (path.startsWith('/api/finance/clients/create-admission?'))
+      throw new ApiClientError('Not admitted', 'FINANCE_CLIENT_UNSUPPORTED', 409, { state: 'unsupported' })
+    if (path === '/api/comms/crm-authorities') return { catalogEntryId: 'deepcrm', authorities: [], teams: [{
+      id: settingsTeam, name: 'Selected team', externalOrgId: null, externalTeamId: null, canConfigure }] }
     if (path === '/api/finance/drafts/capabilities') return { contractVersion: 1,
       organizationId: me.context.organizationId, teamId: me.context.teamId,
       actions: { create: false, edit: false, revoke: false } }
     const capability = path.endsWith('/capabilities')
     const role = new URL(path, 'http://localhost').searchParams.get('role') ?? 'business'
-    const result = structuredClone(capability ? { state: 'ready', binding: currentBinding, roles: currentRoles, provenance }
+    const result = structuredClone(capability ? capabilityFailure ? { state: capabilityFailure, code: 'FIXTURE_FAILURE' }
+      : { state: 'ready', binding: currentBinding, roles: currentRoles, provenance }
       : path.includes('/resolve?') ? resolution : { binding: currentBinding, provenance,
           records: [{ ...resolution.client, role, displayName: 'Permitted exact ' + role,
             reference: { ...reference, nativeObjectId: 'native-' + role } }], nextCursor: null, coverage: 'exhausted' })
@@ -74,8 +86,11 @@ const mount = async (options: { picker?: boolean; crm?: boolean } = {}) => {
   const root = createRoot(dom.window.document.getElementById('root')!)
   const render = async (session = me) => act(async () => root.render(h(QueryClientProvider, { client },
     h(AuthSessionContext.Provider, { value: { me: session } as AuthSessionContextValue },
-      h(ApiClientProvider, { client: api }, h(MemoryRouter, null,
-        options.picker ? h(FinanceLiveClients) : options.crm
+      h(ApiClientProvider, { client: api }, h(MemoryRouter, null, h(Location),
+        options.party ? h(FinanceDraftClientPicker, { slot: options.party, personOnly: options.party === 'deliveryContact',
+          beforeCover: async () => undefined, onSelect: () => undefined, onClose: () => undefined })
+          : options.filter ? h(FinanceDraftClientFilter, { reference })
+          : options.picker ? h(FinanceLiveClients) : options.crm
           ? h(ClientFinanceContext, { crm: { provider: 'deepcrm', teamId: binding.teamId,
             authorityId: binding.authorityId, role: 'person', objectId: reference.nativeObjectId,
             recordId: reference.nativeRecordId } }) : h(ClientFinanceContext, { reference })))))))
@@ -87,6 +102,8 @@ const mount = async (options: { picker?: boolean; crm?: boolean } = {}) => {
   const text = () => dom.window.document.body.textContent ?? ''
   return { dom, client, calls, render, waitFor, flush, text,
     setFailure: (value: boolean) => { failed = value },
+    setCapabilityFailure: (value: FinanceClientFailureState) => { capabilityFailure = value },
+    setSettings: (allowed: boolean, team = binding.teamId) => { canConfigure = allowed; settingsTeam = team },
     replaceBinding: () => { currentBinding = { ...binding, authorityBindingId: binding.namespaceId } },
     hold: () => { hold = true },
     holdCapabilities: () => { holdCapabilities = true },
@@ -124,11 +141,87 @@ test('same shared context shows only permitted CRM context and truthful unavaila
   } finally { await ui.close() }
 })
 
+test('identity precedes one exact draft doorway and each host has only its reciprocal navigation', async () => {
+  for (const crm of [false, true]) {
+    const ui = await mount({ crm })
+    try {
+      await ui.render(); await ui.waitFor(() => ui.text().includes('Permitted exact person'))
+      const buttons = [...ui.dom.window.document.querySelectorAll<HTMLButtonElement>('button')]
+      const drafts = buttons.filter(button => button.textContent === 'View drafts')
+      assert.equal(drafts.length, 1)
+      assert.equal(buttons.some(button => button.textContent === 'All invoice drafts'), false)
+      const identity = ui.dom.window.document.querySelector('h2')!
+      assert.ok(identity.compareDocumentPosition(drafts[0]) & ui.dom.window.Node.DOCUMENT_POSITION_FOLLOWING)
+      const reciprocal = buttons.find(button => button.textContent === (crm ? 'View in Finance' : 'View client in Clients'))!
+      assert.ok(reciprocal)
+      assert.equal(buttons.some(button => button.textContent === (crm ? 'View client in Clients' : 'View in Finance')), false)
+      assert.equal(buttons.some(button => button.textContent === 'Client Finance'), false)
+      await act(async () => drafts[0]!.click())
+      const location = ui.dom.window.document.querySelector('[data-location]')!.textContent!
+      const url = new URL(location, 'http://localhost')
+      assert.equal(url.pathname, '/finance/live/drafts')
+      assert.equal(url.searchParams.get('authorityBindingId'), reference.authorityBindingId)
+      assert.equal(url.searchParams.get('nativeObjectId'), reference.nativeObjectId)
+      assert.equal(url.searchParams.get('nativeRecordId'), reference.nativeRecordId)
+    } finally { await ui.close() }
+  }
+})
+
+test('CRM refusal retains independent Finance reachability with accurate exact or team scope', async () => {
+  for (const crm of [false, true]) {
+    const ui = await mount({ crm })
+    try {
+      ui.setCapabilityFailure('denied'); await ui.render()
+      await ui.waitFor(() => ui.text().includes(crm ? 'All invoice drafts' : 'View drafts'))
+      assert.equal(ui.text().includes('Permitted exact person'), false)
+      const action = [...ui.dom.window.document.querySelectorAll<HTMLButtonElement>('button')]
+        .find(button => button.textContent === (crm ? 'All invoice drafts' : 'View drafts'))!
+      await act(async () => action.click())
+      const location = ui.dom.window.document.querySelector('[data-location]')!.textContent!
+      assert.equal(location.includes('nativeRecordId=person-2'), !crm)
+    } finally { await ui.close() }
+  }
+})
+
+test('source discovery repairs settings under current selected-team permission instead of looping to a chooser', async () => {
+  for (const [allowed, foreign] of [[true, false], [false, false], [true, true]]) {
+    const ui = await mount({ picker: true })
+    try {
+      ui.setCapabilityFailure('binding_changed')
+      ui.setSettings(allowed, foreign ? binding.namespaceId : binding.teamId)
+      await ui.render(); await ui.waitFor(() => ui.calls.includes('/api/comms/crm-authorities'))
+      await ui.flush(); await ui.flush()
+      assert.match(ui.text(), /This team’s customer record source changed/)
+      const buttons = [...ui.dom.window.document.querySelectorAll<HTMLButtonElement>('button')]
+      assert.equal(buttons.some(button => button.textContent === 'Choose client'), false)
+      const settings = buttons.find(button => button.textContent === 'Open Customer records settings')
+      assert.equal(Boolean(settings), allowed && !foreign)
+      if (settings) {
+        await act(async () => settings.click())
+        assert.equal(ui.dom.window.document.querySelector('[data-location]')!.textContent, '/comms/crm-settings')
+      }
+      assert.equal(ui.calls.some(path => path.includes('/resolve?')), false)
+    } finally { await ui.close() }
+  }
+})
+
+test('client-filter names use current permitted identity and disappear on denied renewal without hiding the filter', async () => {
+  const ui = await mount({ filter: true })
+  try {
+    await ui.render(); await ui.waitFor(() => ui.text().includes('Drafts for Permitted exact person'))
+    assert.match(ui.text(), /Bill-to names below are saved document content/)
+    ui.setFailure(true); await ui.cycle()
+    await ui.waitFor(() => ui.text().includes('Current client details are unavailable'))
+    assert.equal(ui.text().includes('Permitted exact person'), false)
+    assert.match(ui.text(), /Filtered to the client reference in this link/)
+  } finally { await ui.close() }
+})
+
 test('copied retired binding refuses before an exact-record read', async () => {
   const ui = await mount()
   try {
     ui.replaceBinding(); await ui.render()
-    await ui.waitFor(() => ui.text().includes('replaced customer record source'))
+    await ui.waitFor(() => ui.text().includes('previous customer record source'))
     assert.equal(ui.calls.some(path => path.includes('/resolve')), false)
     assert.equal(ui.text().includes('Permitted exact person'), false)
   } finally { await ui.close() }
@@ -220,4 +313,24 @@ test('an old successful response cannot repaint after a principal change while t
     assert.equal(ui.text().includes('Permitted exact person'), false)
     assert.equal(ui.text().includes('permitted@example.invalid'), false)
   } finally { await ui.close() }
+})
+
+
+test('each party chooser names its role and keeps labelled controls and exact record IDs without create admission', async () => {
+  for (const [party, title] of [['billTo', 'Choose who to bill'], ['payer', 'Choose payer'],
+    ['deliveryContact', 'Choose delivery contact']] as const) {
+    const ui = await mount({ party })
+    try {
+      await ui.render(); await ui.waitFor(() => ui.text().includes('CRM record ID: person-2'))
+      const dialog = ui.dom.window.document.querySelector('[role="dialog"]')!
+      assert.ok(dialog)
+      assert.match(dialog.textContent!, new RegExp(title))
+      const labels = [...dialog.querySelectorAll('label')]
+      assert.deepEqual(labels.map(label => label.textContent), ['Record type', 'Search clients'])
+      for (const label of labels) assert.ok(ui.dom.window.document.getElementById(label.htmlFor))
+      if (party === 'deliveryContact') assert.equal(dialog.querySelector('select')!.value, 'person')
+      assert.equal(dialog.querySelectorAll('[data-icon="chevronRight"]').length, 0)
+      assert.equal(ui.text().includes('Create client'), false)
+    } finally { await ui.close() }
+  }
 })

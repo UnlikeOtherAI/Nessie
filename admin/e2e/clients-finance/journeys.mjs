@@ -41,18 +41,23 @@ export const mainJourney = async ({ page, fixture, adminUrl, take, width }) => {
   await page.getByRole('searchbox').waitFor()
   assert.equal(await page.getByRole('searchbox').inputValue(), 'Live Harbour')
   await rows.nth(1).click(); await unavailable(page).waitFor()
-  await client(page).getByRole('button', { name: 'Client Finance', exact: true }).click()
-  await page.waitForURL(url => url.pathname.startsWith('/comms/records/') && url.searchParams.get('section') === 'finance')
+  assert.equal(await client(page).getByRole('button', { name: 'View drafts', exact: true }).count(), 1)
+  assert.equal(await client(page).getByRole('button', { name: 'Client Finance', exact: true }).count(), 0)
+  await client(page).getByRole('button', { name: 'View client in Clients', exact: true }).click()
+  await page.waitForURL(url => url.pathname.startsWith('/comms/records/') && !url.searchParams.has('section'))
+  await chooseSection(page, 'Finance')
   await unavailable(page).waitFor()
   await take('business-finance-section')
-  await client(page).getByRole('button', { name: 'Open in Finance', exact: true }).click()
+  assert.equal(await client(page).getByRole('button', { name: 'View drafts', exact: true }).count(), 1)
+  assert.equal(await client(page).getByRole('button', { name: 'View client in Clients', exact: true }).count(), 0)
+  await client(page).getByRole('button', { name: 'View in Finance', exact: true }).click()
   await unavailable(page).waitFor()
   assert.ok(page.url().endsWith('/obj-company/record-2'))
   // Real browser Back restores the origin's section rather than constructing a second ledger.
   await page.goBack()
   await page.waitForURL(url => url.searchParams.get('section') === 'finance')
   await page.reload(); await unavailable(page).waitFor()
-  await client(page).getByRole('button', { name: 'Open client in Clients', exact: true }).click()
+  await chooseSection(page, 'Details')
   await page.waitForURL(url => !url.searchParams.has('section'))
   await chooseSection(page, 'Finance'); await unavailable(page).waitFor()
   for (const path of ['/comms/customers/deepcrm/' + fixture.binding.teamId + '/record-1',
@@ -90,6 +95,11 @@ export const failureJourney = async ({ page, fixture, adminUrl, take }) => {
     await page.locator('[role="alert"]').filter({ hasText: /records|source/ }).first().waitFor()
     assert.equal(await page.locator('[data-client-finance-context]').count(), 0)
     await take('capability-' + state)
+    if (state === 'binding_changed') {
+      await page.getByRole('button', { name: 'Open Customer records settings', exact: true }).waitFor()
+      assert.equal(await page.getByRole('button', { name: 'Choose client', exact: true }).count(), 0)
+      assert.match(await page.locator('[role="alert"]').innerText(), /This team’s customer record source changed/)
+    }
   }
   fixture.setCapabilitiesState(null); fixture.setPaging(true); fixture.expireNextCursor()
   await page.goto(adminUrl + '/finance/live/clients')
@@ -102,11 +112,11 @@ export const failureJourney = async ({ page, fixture, adminUrl, take }) => {
   await page.getByRole('button', { name: 'Next page', exact: true }).click()
   await page.getByText('two@example.invalid', { exact: false }).first().waitFor()
   await page.getByRole('searchbox').fill('no permitted primary name')
-  await page.getByText('No records found.', { exact: true }).waitFor()
+  await page.getByText('No clients match your search. Try another name.', { exact: true }).waitFor()
   assert.equal(fixture.calls.filter(call => call.query.query === 'no permitted primary name').at(-1)?.query.cursor, undefined)
   fixture.setPaging(false); fixture.setEmpty(true)
   await page.goto(adminUrl + '/finance/live/clients')
-  await page.getByText('No records found.', { exact: true }).waitFor()
+  await page.getByText('No clients are available in this record type.', { exact: true }).waitFor()
   await take('live-clients-empty'); fixture.setEmpty(false)
   for (const [state, copy] of [['denied', 'You do not have access to these customer records.'],
     ['unavailable', 'Customer records could not be loaded. Try again.'],
@@ -133,7 +143,12 @@ export const failureJourney = async ({ page, fixture, adminUrl, take }) => {
     }
   }
   await page.goto(adminUrl + fixture.path('business', 'record-1', fixture.binding.namespaceId))
-  await page.getByText('This link belongs to a replaced customer record source. Choose the client again.', { exact: true }).waitFor()
+  await page.getByText('This link uses a previous customer record source. Choose the client from the current source.', { exact: true }).waitFor()
+  await page.getByRole('button', { name: 'Choose client', exact: true }).click()
+  await page.getByRole('searchbox', { name: 'Search clients', exact: true }).waitFor()
+  await page.getByRole('button').filter({ hasText: 'two@example.invalid' }).waitFor()
+  await page.goto(adminUrl + fixture.path('business', 'record-1', fixture.binding.namespaceId))
+  await page.getByText('This link uses a previous customer record source. Choose the client from the current source.', { exact: true }).waitFor()
   await take('copied-binding-retired')
   for (const path of ['/finance/live/unknown', '/finance/live/clients/bad',
     fixture.path().replace(fixture.binding.teamId, fixture.ids.otherTeam)]) {

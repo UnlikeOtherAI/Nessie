@@ -96,10 +96,24 @@ try {
       const ref = fixture.reference('business', 'record-2')
       const filter = new URLSearchParams({ authorityBindingId: ref.authorityBindingId,
         nativeObjectId: ref.nativeObjectId, nativeRecordId: ref.nativeRecordId })
-      await page.goto(adminUrl + '/finance/live/drafts?' + filter)
+      await page.goto(adminUrl + fixture.path('business', 'record-2'))
+      await page.locator('[data-client-finance-context]').getByRole('button', { name: 'View drafts', exact: true }).click()
+      await page.waitForURL(url => url.pathname === '/finance/live/drafts' && url.searchParams.toString() === filter.toString())
       await page.getByText('Other retained legal party', { exact: true }).waitFor()
+      await page.getByText('Drafts for Live Harbour Studio', { exact: true }).waitFor()
+      await page.getByText('Bill-to names below are saved document content.', { exact: true }).waitFor()
       assert.equal(await page.getByRole('button', { name: 'Resume draft', exact: true }).count(), 1)
       await capture(page, 'explicit-client-filter')
+      fixture.setCapabilitiesState('denied'); fixture.setFailure('denied')
+      await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+      await page.getByText('Filtered to the client reference in this link. Current client details are unavailable.',
+        { exact: true }).waitFor()
+      await page.getByText('Other retained legal party', { exact: true }).waitFor()
+      assert.equal(await page.getByText('Drafts for Live Harbour Studio', { exact: true }).count(), 0)
+      await capture(page, 'client-filter-crm-denied')
+      fixture.setCapabilitiesState(null); fixture.setFailure(null)
+      await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+      await page.getByText('Drafts for Live Harbour Studio', { exact: true }).waitFor()
       await page.getByRole('button', { name: 'New invoice draft', exact: true }).click()
       await page.getByText('Saved to Finance.', { exact: true }).waitFor()
       const createdId = new URL(page.url()).pathname.split('/').at(-1)
@@ -108,6 +122,13 @@ try {
       await page.goto(adminUrl + '/finance/live/drafts?authorityBindingId=' + ref.authorityBindingId)
       await page.getByText(/draft address or client filter is incomplete or invalid/).waitFor()
       await capture(page, 'invalid-client-filter')
+      assert.equal(await page.getByRole('button', { name: 'New invoice draft', exact: true }).count(), 0)
+      await page.getByRole('button', { name: 'Show all drafts', exact: true }).click()
+      await page.waitForURL(url => url.pathname === '/finance/live/drafts' && !url.search)
+      await page.getByRole('button', { name: 'Resume draft', exact: true }).first().waitFor()
+      await page.goto(adminUrl + '/finance/live/drafts?authorityBindingId=' + ref.authorityBindingId)
+      await page.getByRole('button', { name: 'Choose client', exact: true }).click()
+      await page.getByRole('searchbox', { name: 'Search clients', exact: true }).waitFor()
       await page.goto(adminUrl + '/finance/live/drafts/malformed')
       await page.getByText(/not valid|invalid|could not|unavailable/i).first().waitFor()
       assert.equal(await page.locator('[data-finance-mock]').count(), 0)
@@ -202,6 +223,22 @@ try {
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false,
         locale + ': enlarged draft must fit the phone width')
       await page.screenshot({ path: resolve(shots, '390-zoom-' + locale + '.png'), fullPage: true })
+      for (const [name, control] of [
+        ['copy-name', page.getByRole('button', { name: copy.drafts.copyName, exact: true }).first()],
+        ['saved-name', legal],
+        ['country', page.getByRole('textbox', { name: copy.drafts.fields.countryCode, exact: true }).first()],
+      ]) {
+        await control.scrollIntoViewIfNeeded(); await control.focus()
+        assert.equal(await control.evaluate(element => element === document.activeElement), true)
+        assert.ok(await control.evaluate(element => {
+          const box = element.getBoundingClientRect()
+          return box.left >= 0 && box.right <= innerWidth
+            && (element.tagName !== 'BUTTON' || element.scrollWidth <= element.clientWidth)
+        }), locale + ': enlarged lower ' + name + ' must fit')
+        if (name === 'country') await page.getByText(copy.drafts.countryHint, { exact: true }).first().scrollIntoViewIfNeeded()
+        await page.screenshot({ path: resolve(shots, '390-zoom-' + name + '-' + locale + '.png'), fullPage: true })
+        evidence.push({ name: 'locale-zoom-lower-' + name + '-' + locale, url: page.url() })
+      }
       evidence.push({ name: 'locale-keyboard-zoom-native-' + locale, bars: await page.evaluate(() => window.__draftBars) })
     } finally { await context.close() }
   }

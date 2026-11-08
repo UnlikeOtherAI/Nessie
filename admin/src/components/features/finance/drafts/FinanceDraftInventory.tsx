@@ -14,6 +14,7 @@ import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { Icon } from '../../../primitives/icons'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { FinanceDraftState } from './FinanceDraftState'
+import { FinanceDraftClientFilter } from './FinanceDraftClientFilter'
 
 export const FinanceDraftInventory = () => {
   const { t, i18n } = useTranslation('finance')
@@ -41,23 +42,34 @@ export const FinanceDraftInventory = () => {
     void open(draftPath(id))
   }
   const filtered = parsed.success && Boolean(parsed.data.authorityBindingId)
+  const reference = parsed.success && parsed.data.authorityBindingId
+    && parsed.data.nativeObjectId && parsed.data.nativeRecordId
+    && admission.organizationId && admission.teamId ? { provider: 'deepcrm' as const,
+      organizationId: admission.organizationId, teamId: admission.teamId,
+      authorityBindingId: parsed.data.authorityBindingId,
+      nativeObjectId: parsed.data.nativeObjectId, nativeRecordId: parsed.data.nativeRecordId } : null
   const state = !admission.enabled ? 'denied' : !parsed.success || !validTrail ? 'invalidRoute'
     : capabilities.isError ? draftFailure(capabilities.error) : !capabilities.data ? 'pending'
       : query.isError ? draftFailure(query.error) : !query.data ? 'pending' : null
   const page = query.data
   return <div className="flex h-full min-h-0 min-w-0 flex-col" data-finance-drafts>
     <ScreenHeader title={t('drafts.title')} leading={<Icon name="fileText" size="lg" />} wrapTitle
-      onBack={() => { void open('/finance') }} actions={capabilities.data?.actions.create && capabilities.canUse()
+      onBack={() => { void open('/finance') }} actions={parsed.success && validTrail && capabilities.data?.actions.create && capabilities.canUse()
         ? [{ id: 'new-finance-draft', label: t('drafts.new'), priority: 100, primary: true, onSelect: newDraft }] : []} />
-    <PageBody>
-      <p>{t('drafts.intro')}</p>
-      {filtered ? <div className="flex flex-wrap items-center gap-3"><p>{t('drafts.clientFilter')}</p>
-        <button className="admin-button admin-button-secondary min-h-11" type="button"
-          onClick={() => setParams({}, { replace: true })}>{t('drafts.all')}</button></div> : null}
+    <PageBody className="[overflow-wrap:anywhere]">
+      <p>{t('drafts.inventoryIntro')}</p>
+      {reference ? <FinanceDraftClientFilter reference={reference} /> : null}
+      {filtered || !parsed.success || !validTrail ? <div className="flex min-w-0 flex-wrap gap-3">
+        <button className="admin-button admin-button-secondary admin-button-wrap min-h-11" type="button"
+          onClick={() => { void open('/finance/live/drafts', { replace: true }) }}>{t('drafts.all')}</button>
+        <button className="admin-button admin-button-secondary admin-button-wrap min-h-11" type="button"
+          onClick={() => { void open('/finance/live/clients') }}>{t('live.chooseAgain')}</button>
+      </div> : null}
       {storageFailed ? <FinanceDraftState state="storage" /> : null}
       {state ? <FinanceDraftState state={state} retry={state === 'invalidRoute' ? undefined : capabilities.refetch} />
         : <div data-nessie-private><DataTable expandable={false} label={t('drafts.title')} stackBelowSm layout="fixed"
-          rows={page?.drafts ?? []} rowKey={row => row.id} empty={t('drafts.empty')}
+          rows={page?.drafts ?? []} rowKey={row => row.id}
+          empty={t(filtered ? 'drafts.emptyFiltered' : capabilities.data?.actions.create ? 'drafts.empty' : 'drafts.emptyReadOnly')}
           onRowClick={row => { if (query.canUse() && capabilities.canUse()) void open(draftPath(row.id)) }}
           rowActionLabel={() => t('drafts.resume')} columns={[
             { key: 'document', header: t('drafts.billTo'), render: row => <span className="break-words">

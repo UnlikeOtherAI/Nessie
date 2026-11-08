@@ -1,4 +1,5 @@
-import type { FinanceClientBinding, FinanceClientRef, FinanceClientRoleCapability } from '@nessie/schemas'
+import type { FinanceClientBinding, FinanceClientRef, FinanceClientRoleCapability,
+  FinanceClientCapabilities, FinanceClientResolution } from '@nessie/schemas'
 import { FinanceClientRefSchema } from '@nessie/schemas'
 
 export const financeClientPath = (ref: FinanceClientRef): string =>
@@ -37,3 +38,19 @@ export const referenceFromCrm = (binding: FinanceClientBinding, roles: FinanceCl
 export const FINANCE_CLIENT_LEASE_MS = 30_000
 export const financeLeaseValid = (receivedAt: number, now: number, minimum: number): boolean =>
   receivedAt >= minimum && now >= receivedAt && now - receivedAt < FINANCE_CLIENT_LEASE_MS
+
+/** Shared admission check for current CRM presentation; saved document names never enter it. */
+export const currentFinanceClient = (reference: FinanceClientRef,
+  source: Extract<FinanceClientCapabilities, { state: 'ready' }>, resolved: FinanceClientResolution): boolean => {
+  const role = source.roles.find(item => item.state === 'ready'
+    && item.nativeObjectId === reference.nativeObjectId)
+  return reference.organizationId === source.binding.organizationId && reference.teamId === source.binding.teamId
+    && reference.provider === source.binding.provider
+    && reference.authorityBindingId === source.binding.authorityBindingId
+    && sameFinanceBinding(resolved.binding, source.binding)
+    && sameFinanceReference(resolved.client.reference, reference)
+    && resolved.provenance.authorityVersion === source.provenance.authorityVersion
+    && resolved.provenance.catalogSchemaVersion === source.provenance.catalogSchemaVersion
+    && role?.state === 'ready' && role.role === resolved.client.role
+    && role.schemaVersion === resolved.client.schemaVersion
+}

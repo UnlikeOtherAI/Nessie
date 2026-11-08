@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { financeClientPath, financeRouteReference, referenceFromCrm, financeLeaseValid,
-  sameFinanceBinding, sameFinanceReference } from '../src/facades/finance-clients/model'
+  sameFinanceBinding, sameFinanceReference, currentFinanceClient } from '../src/facades/finance-clients/model'
+import type { FinanceClientCapabilities, FinanceClientResolution } from '@nessie/schemas'
 import { crmRecordPath } from '../src/facades/comms-crm/paths'
 
 const ref = { organizationId: '11111111-1111-4111-8111-111111111111',
@@ -59,4 +60,26 @@ test('reference identity excludes observations and namespace comparison is prope
     authorityBindingId: binding.authorityBindingId, provider: binding.provider,
     teamId: binding.teamId, organizationId: binding.organizationId }), true)
   assert.equal(sameFinanceBinding(binding, { ...binding, authorityBindingId: binding.namespaceId }), false)
+})
+
+test('current identity cannot relabel a saved filter with another homonym, retired binding or changed source revision', () => {
+  const provenance = { source: 'deepcrm' as const, authorityVersion: 'authority-1', catalogSchemaVersion: 'catalog-1',
+    observedAt: '2026-11-08T00:00:00Z', visibility: 'current_viewer' as const, financialRecords: 'unavailable' as const }
+  const source: Extract<FinanceClientCapabilities, { state: 'ready' }> = { state: 'ready', binding, provenance, roles: [{
+    state: 'ready', role: 'person', nativeObjectId: ref.nativeObjectId,
+    objectType: 'person', label: 'People', schemaVersion: '3' }] }
+  const resolved: FinanceClientResolution = { binding, provenance, client: { reference: ref, role: 'person',
+    displayName: 'Same name', schemaVersion: '3', recordVersion: '9', contactFields: [], redactedKeys: [] } }
+  assert.equal(currentFinanceClient(ref, source, resolved), true)
+  const retired = { ...ref, authorityBindingId: binding.namespaceId }
+  assert.equal(currentFinanceClient(retired, source, { ...resolved,
+    client: { ...resolved.client, reference: retired } }), false)
+  assert.equal(currentFinanceClient(ref, source, { ...resolved, client: { ...resolved.client,
+    reference: { ...ref, nativeRecordId: 'other-homonym' } } }), false)
+  assert.equal(currentFinanceClient(ref, source, { ...resolved,
+    binding: { ...binding, namespaceId: binding.authorityId } }), false)
+  assert.equal(currentFinanceClient(ref, source, { ...resolved,
+    provenance: { ...provenance, authorityVersion: 'authority-2' } }), false)
+  assert.equal(currentFinanceClient(ref, source, { ...resolved, client: { ...resolved.client, role: 'business' } }), false)
+  assert.equal(currentFinanceClient(ref, source, { ...resolved, client: { ...resolved.client, schemaVersion: '4' } }), false)
 })

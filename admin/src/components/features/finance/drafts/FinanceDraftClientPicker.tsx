@@ -4,7 +4,7 @@ import type { FinanceClientCapabilities, FinanceClientRecord, FinanceClientRef, 
 import { useFinanceClientAdmission, useFinanceClientCapabilities, useFinanceClientSearch,
   useFinanceClientResolution, financeFailureState } from '../../../../facades/finance-clients/hooks'
 import { useFinanceClientCreateAdmission } from '../../../../facades/finance-clients/create-admission'
-import { sameFinanceBinding, sameFinanceReference } from '../../../../facades/finance-clients/model'
+import { sameFinanceBinding, currentFinanceClient } from '../../../../facades/finance-clients/model'
 import { readTeamContentContext, isCurrentTeamContent } from '../../../../lib/team-content-context'
 import { CrmRecordPicker } from '../../comms/crm-records/CrmRecordPicker'
 import { CreateCrmRecordDialog } from '../../comms/crm-records/CreateCrmRecordDialog'
@@ -13,8 +13,10 @@ import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { FinanceClientState } from '../live/FinanceClientState'
 
 type Ready = Extract<FinanceClientCapabilities, { state: 'ready' }>
-export const FinanceDraftClientPicker = ({ personOnly, beforeCover, onSelect, onClose }: {
-  personOnly?: boolean; beforeCover: () => Promise<void>; onSelect: (client: FinanceClientRecord) => void;
+const partyChoices = { billTo: 'drafts.chooseBillTo', payer: 'drafts.choosePayer', deliveryContact: 'drafts.chooseDeliveryContact' } as const
+export const FinanceDraftClientPicker = ({ personOnly, slot, beforeCover, onSelect, onClose }: {
+  personOnly?: boolean; slot?: keyof typeof partyChoices; beforeCover: () => Promise<void>;
+  onSelect: (client: FinanceClientRecord) => void;
   onClose: () => void
 }) => {
   const { t } = useTranslation('finance')
@@ -66,16 +68,18 @@ export const FinanceDraftClientPicker = ({ personOnly, beforeCover, onSelect, on
             creating.roles, creating.provenance.authorityVersion, creating.provenance.catalogSchemaVersion]) })
       }} />
   }
-  return <Dialog title={t('drafts.chooseParty')} onClose={onClose} open size="lg">
-    <div className="grid gap-4" data-nessie-private>
+  return <Dialog title={t(partyChoices[slot ?? (personOnly ? 'deliveryContact' : 'billTo')])} onClose={onClose} open size="lg">
+    <div className="grid min-w-0 gap-4 [overflow-wrap:anywhere]" data-nessie-private>
       {storageError ? <p role="alert">{t('drafts.states.storage')}</p> : null}
       {candidate && source ? <ResolveSelection reference={candidate.reference} source={source}
         onSelect={client => { if (capabilities.canUse()) onSelect(client) }} /> : <CrmRecordPicker control={{
         objectId: role, objects: (personOnly ? ['person'] : ['business', 'person']).map(value => ({
           id: value, label: value === 'person' ? t('live.roles.person') : t('live.roles.business') })),
+        objectLabel: t('live.recordType'), searchLabel: t('live.searchClients'),
+        empty: t(search.trim() ? 'live.searchEmpty' : 'live.empty'),
         onObjectChange: value => { setRole(value as FinanceClientRole); setSearch(''); setCursors([]) },
         search, onSearchChange: value => { setSearch(value.slice(0, 200)); setCursors([]) },
-        status: error ? <FinanceClientState state={error} retry={capabilities.refetch} /> : undefined,
+        status: error ? <FinanceClientState state={error} recovery="source" retry={capabilities.refetch} /> : undefined,
         rows: current && !error ? page.data!.records.filter(client => client.role === role
           && client.reference.organizationId === source?.binding.organizationId
           && client.reference.teamId === source?.binding.teamId
@@ -83,7 +87,8 @@ export const FinanceDraftClientPicker = ({ personOnly, beforeCover, onSelect, on
           && capability?.state === 'ready' && client.reference.nativeObjectId === capability.nativeObjectId
           && client.schemaVersion === capability.schemaVersion).map(client => ({
           id: client.reference.nativeRecordId, title: client.displayName ?? t('live.unnamedClient'),
-          description: client.contactFields.flatMap(field => Array.isArray(field.value) ? field.value : [field.value]).join(' · '),
+          description: <>{client.contactFields.flatMap(field => Array.isArray(field.value) ? field.value : [field.value]).join(' · ')}
+            <span className="block break-all">{t('live.nativeId')}: {client.reference.nativeRecordId}</span></>,
           onSelect: () => { if (capabilities.canUse() && page.canUse())
             setCandidate({ reference: client.reference, fence }) },
         })) : [],
@@ -115,11 +120,7 @@ const ResolveSelection = ({ reference, source, onSelect }: {
   useEffect(() => {
     const data = resolved.data
     if (!data || !resolved.canUse() || sent.current) return
-    const role = source.roles.find(item => item.state === 'ready' && item.nativeObjectId === reference.nativeObjectId)
-    if (!sameFinanceReference(data.client.reference, reference) || !sameFinanceBinding(data.binding, source.binding)
-      || role?.state !== 'ready' || role.role !== data.client.role || role.schemaVersion !== data.client.schemaVersion
-      || data.provenance.authorityVersion !== source.provenance.authorityVersion
-      || data.provenance.catalogSchemaVersion !== source.provenance.catalogSchemaVersion) return
+    if (!currentFinanceClient(reference, source, data)) return
     sent.current = true; onSelect(data.client)
   }, [onSelect, reference, resolved, source])
   const mismatch = source.binding.authorityBindingId !== reference.authorityBindingId
