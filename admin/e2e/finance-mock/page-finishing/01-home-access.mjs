@@ -173,6 +173,14 @@ try {
       await menu('Receipts'); await wait('retail_receipts')
       assert.equal(await screen('retail_receipts').getByText('shop-selected.png', { exact: true }).count(), 0)
       record('Reporting preference Cancel and real team retirement preserve currency/fences')
+      await start('/finance/readonly_finance'); await wait('readonly_finance'); await click('Open shared receipt')
+      await wait('permission_readonly'); await click('View original'); await wait('readonly_source')
+      await click('View original'); await page.getByRole('dialog').waitFor()
+      await page.keyboard.press('Escape'); await page.getByRole('dialog').waitFor({ state: 'hidden' })
+      await click('Next page'); await wait('readonly_source_2')
+      assert.equal(await screen('readonly_source_2').getByRole('button', { name: 'Download original', exact: true }).count(), 0)
+      await click('Return to details'); await wait('permission_readonly')
+      record('Read-only original shared viewer, Escape, missing page and details return')
     }
     await context.close()
     if (!base) {
