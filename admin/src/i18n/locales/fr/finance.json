@@ -446,6 +446,7 @@
     "received": "Montant reçu",
     "fee": "Frais de virement",
     "date": "Date",
-    "recorded": "{{date}} · {{from}} −{{sent}} · {{to}} +{{received}}"
+    "recorded": "{{date}} · {{from}} −{{sent}} · {{to}} +{{received}}",
+    "reviewCard": "Vérifier le règlement de la carte"
   }
 }

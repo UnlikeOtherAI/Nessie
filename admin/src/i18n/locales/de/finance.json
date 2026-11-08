@@ -446,6 +446,7 @@
     "received": "Empfangener Betrag",
     "fee": "Überweisungsgebühr",
     "date": "Datum",
-    "recorded": "{{date}} · {{from}} −{{sent}} · {{to}} +{{received}}"
+    "recorded": "{{date}} · {{from}} −{{sent}} · {{to}} +{{received}}",
+    "reviewCard": "Kartenausgleich prüfen"
   }
 }
