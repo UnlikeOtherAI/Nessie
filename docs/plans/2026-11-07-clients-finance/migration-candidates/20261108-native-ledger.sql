@@ -225,7 +225,7 @@ DECLARE op UUID; parent finance_native_documents; receipt finance_native_operati
   IF TG_TABLE_NAME = 'finance_native_issuers' THEN RETURN NEW; END IF;
   IF TG_TABLE_NAME = 'finance_native_operations' THEN
     IF EXISTS (SELECT 1 FROM finance_native_operations WHERE ledger_id = NEW.ledger_id
-      AND xmin::text = pg_current_xact_id()::text) THEN
+      AND xmin = pg_current_xact_id()::xid) THEN
       RAISE EXCEPTION 'one native action per ledger transaction' USING ERRCODE = '23514'; END IF; RETURN NEW;
   END IF;
   IF TG_TABLE_NAME = 'finance_native_document_components' THEN
