@@ -34,10 +34,20 @@ const fixture = async (multipleTeams = false) => {
   const upstreamReads: string[] = []
   const admitted: AuthorizedActionContext[] = []
   const catalogReads: unknown[] = []
+  const protectedLaunchAccess: string[] = []
+  const forbiddenLaunchAccess = (table: string) => async () => {
+    protectedLaunchAccess.push(table)
+    throw new Error('Unadmitted launch must not inspect persisted attempts or runtime')
+  }
   let scopes: AgentAccessScope[] = ['boards_read']
   const teamRow = (id: string) => ({ id, externalOrgId: 'uoa-org', externalTeamId: identityFor(id).teamId,
     project: { deletedAt: null, organizationId: ORG } })
   const prisma = {
+    executorT3Relay: { findUnique: forbiddenLaunchAccess('relay') },
+    executorT3ExecutionInspection: { findUnique: forbiddenLaunchAccess('inspection') },
+    executorT3Delivery: { findUnique: forbiddenLaunchAccess('delivery') },
+    executorT3CommandReceipt: { findUnique: forbiddenLaunchAccess('receipt') },
+    executorT3Runtime: { findUnique: forbiddenLaunchAccess('runtime') },
     executorT3Environment: { findUnique: async (query: unknown) => { catalogReads.push(query); return null } },
     agentAccessCredentialTeam: { findMany: async () => multipleTeams
       ? [{ projectId: PROJECT, teamId: OTHER, uoaIdentity: identityFor(OTHER) }] : [] },
@@ -111,7 +121,7 @@ const fixture = async (multipleTeams = false) => {
     const envelope = JSON.parse(data.slice(6))
     return JSON.parse(envelope.result.content[0].text) as { code?: string; error?: string }
   }
-  return { app, call, rpc, custodyReads, upstreamReads, admitted, catalogReads,
+  return { app, call, rpc, custodyReads, upstreamReads, admitted, catalogReads, protectedLaunchAccess,
     setScopes: (value: AgentAccessScope[]) => { scopes = value },
     setCustody: (value: typeof custody) => { custody = value } }
 }
@@ -189,7 +199,8 @@ test('production MCP launch uses execute scope and retains same-command uncertai
     modelSelection: { instanceId: 'codex', model: 'fixture-model' }, runtimeMode: 'full-access',
     interactionMode: 'default', workspaceStrategy: { type: 'root' },
   } }
-  const launch = () => f.rpc('tools/call', { name, arguments: { teamId: OTHER, arguments: args } })
+  const launch = (input: Record<string, unknown> = args) =>
+    f.rpc('tools/call', { name, arguments: { teamId: OTHER, arguments: input } })
   f.setScopes(['coding_sessions_read'])
   assert.match(JSON.stringify(await schema()), /coding_sessions_execute/)
   assert.match(JSON.stringify(await launch()), /coding_sessions_execute/)
@@ -198,6 +209,13 @@ test('production MCP launch uses execute scope and retains same-command uncertai
   assert.notEqual(contract.isError, true)
   assert.match(JSON.stringify(contract), /durable-command-or-delivery/)
   assert.match(JSON.stringify(contract), /workspaceStrategy/)
+  for (const injected of [{ retry: false }, { disposition: 'unrecorded' },
+    { correlationId: 'replacement' }, { readerId: HOME }, { runtimeGeneration: 'caller-route' }]) {
+    const rejected = await launch({ ...args, ...injected })
+    assert.equal(rejected.isError, true)
+    assert.match(JSON.stringify(rejected), /CODING_SESSION_INPUT_REJECTED/,
+      'only canonical persisted disposition can select first dispatch or reconciliation')
+  }
   const first = await launch()
   const second = await launch()
   assert.equal(first.isError, true, 'actual gateway has no successful human/native authority fixture')
@@ -208,6 +226,7 @@ test('production MCP launch uses execute scope and retains same-command uncertai
   assert.equal(outcome.retry, 'reconcile_same_command')
   assert.match(outcome.correlationId, /^t3-tool-launch:[0-9a-f]{64}$/u)
   assert.deepEqual(JSON.parse(second.content[0].text), outcome)
+  assert.deepEqual(f.protectedLaunchAccess, [], 'fresh authority precedes recorded-attempt inspection and runtime')
   f.setScopes([])
   assert.match(JSON.stringify(await launch()), /coding_sessions_execute/)
   f.setScopes(['coding_sessions_execute'])
