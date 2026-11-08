@@ -8,6 +8,12 @@ test:build-declarations --filter=@nessie/api --concurrency=1`, with the isolated
 `DATABASE_URL` exported. The shared map covers every exported workspace subpath;
 implementation source must not replace a missing built declaration.
 
+The independent `test:t3-session-declarations` gate on
+`@nessie/t3-session-source` prepares pinned dependencies and checks the ordinary
+composite consumer without building the full engine. The engine gate separately
+checks that same declaration boundary in the complete package; see
+[portable declarations](../../../executor/docs/session-contract-declarations.md).
+
 Catalog WebMCP shares `test:site-agents` and the local-only `test:ui:site-agents`
 gate. Its registered-dispatch fixtures, original-catalog coverage and hosted/native
 journey follow [catalog page tools](../t3-catalog-webmcp.md).

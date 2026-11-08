@@ -84,6 +84,7 @@
         "../../src/t3-session/requests/**",
         "!../../packaging/session-engine/node_modules/**", "!../../packaging/session-engine/.artifacts/**"] },
     "test:t3-session-engine": { "dependsOn": ["build"], "cache": false },
+    "test:t3-session-declarations": { "dependsOn": ["prepare:engine"], "cache": false },
     "test:t3-session-engine-browser": { "dependsOn": ["build"], "cache": false,
       "env": ["T3_SESSION_BROWSER_EXECUTABLE"] },
     "@nessie/t3-session-source#test": { "dependsOn": ["build"], "cache": false },
@@ -96,7 +97,6 @@
     "@nessie/admin#test:native-admin-cache": {
       "dependsOn": ["@nessie/schemas#build"], "cache": false, "env": ["DATABASE_URL", "TZ"]
     },
-    "test:build-declarations": { "dependsOn": ["^build"], "cache": false },
     "test:thread-stream": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:wireframe-packages": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:document-link-share": { "cache": false, "env": ["DATABASE_URL", "TZ"] },
