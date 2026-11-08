@@ -35,7 +35,7 @@ const MockNodeView = ({ node, runtime }: { node: MockNode; runtime: MockRuntime 
   const actions = node.interaction ?? []
   const press = () => runtime.act(actions, node.id)
   const interactive = actions.length > 0
-  const buttonClass = 'admin-button min-h-11 w-fit max-w-full justify-self-start '
+  const buttonClass = 'admin-button min-h-11 w-fit max-w-full shrink-0 justify-self-start '
     + (runtime.compactControls ? 'px-2 ' : '')
     + (props.variant === 'primary' ? 'admin-button-primary'
       : props.variant === 'danger' ? 'admin-button-danger' : 'admin-button-secondary')
@@ -43,7 +43,7 @@ const MockNodeView = ({ node, runtime }: { node: MockNode; runtime: MockRuntime 
   if (fieldComponents.includes(node.component)) return <MockFields node={node} props={props} runtime={runtime} />
   switch (node.component) {
     case 'button': return <button type="button" data-finance-node={node.id} className={buttonClass}
-      style={{ whiteSpace: 'normal' }}
+      style={{ whiteSpace: 'normal', height: 'auto', minHeight: 44 }}
       onClick={event => { event.stopPropagation(); press() }}>
       {runtime.labels?.[node.id] ?? (props.labelKey ? t(mockText(props.labelKey)) : mockText(props.label))}</button>
     case 'heading': return Number(props.level) > 2 ? <h3 className="text-base font-semibold">{text}</h3>
@@ -81,7 +81,7 @@ const MockNodeView = ({ node, runtime }: { node: MockNode; runtime: MockRuntime 
     case 'row': {
       const items = node.children ?? []
       if (items.length && items.every(item => item.component === 'button')
-        && items.some(item => item.props?.variant === 'primary')) return <FormActions className="flex-wrap">
+        && items.some(item => item.props?.variant === 'primary')) return <FormActions wrap>
         <MockNodes nodes={[...items.filter(item => item.props?.variant !== 'primary'),
           ...items.filter(item => item.props?.variant === 'primary')]} runtime={runtime} />
       </FormActions>
