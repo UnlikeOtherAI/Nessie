@@ -48,7 +48,9 @@ export async function enqueueT3Operation(deps: T3BrokerDeps, credential: T3Broke
       state: { in: ['queued', 'offered', 'responding'] } } })
     requireT3(count < T3_LANE_LIMITS.active, 'T3_LANE_CAPACITY')
     const expiresAt = new Date(now.getTime() + T3_LANE_LIMITS.leaseMs)
-    if (request.kind === 'request' && request.commandId) {
+    if (authority.purpose === 'command') requireT3(request.kind === 'request' && request.commandId,
+      'T3_COMMAND_ID_REQUIRED')
+    if (authority.purpose === 'command' && request.kind === 'request' && request.commandId) {
       const id = { executorId: request.executorId, environmentId: request.environmentId, commandId: request.commandId }
       const old = await tx.executorT3CommandReceipt.findUnique({ where: { executorId_environmentId_commandId: id } })
       const captured = old ? AuthorizedActionContextSchema.parse(old.actorReference) : reference
@@ -66,7 +68,8 @@ export async function enqueueT3Operation(deps: T3BrokerDeps, credential: T3Broke
     const digest = t3RelayDigest(deps.encryptionKeyRing, encoded)
     return tx.executorT3Relay.create({ data: { executorId: request.executorId, environmentId: request.environmentId,
       correlationId: request.correlationId, readerId, connectionEpoch: BigInt(request.connectionEpoch),
-      runtimeGeneration: request.runtimeGeneration, commandId: request.kind === 'request' ? request.commandId : null,
+      runtimeGeneration: request.runtimeGeneration,
+      commandId: authority.purpose === 'command' && request.kind === 'request' ? request.commandId : null,
       authorityReference: authority.reference as unknown as Prisma.InputJsonObject, stream: isExecutorT3Stream(request),
       requestCiphertext: encryptExecutorCommandJson(deps.encryptionKeyRing, { request: encoded }),
       requestDigest: digest.digest, fingerprintKeyVersion: digest.version, createdAt: now, expiresAt,

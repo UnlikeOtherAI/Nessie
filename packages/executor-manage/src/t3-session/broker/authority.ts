@@ -16,7 +16,7 @@ export function createT3BrokerAuthorization(services: T3BrokerAuthorityServices)
       const admission = await prepareT3OperationAdmission(services,
         { request, credential: reference as T3BrokerCredential }, signal)
       return {
-        actor: admission.actor, reference: admission.reference, deadline: admission.deadline,
+        actor: admission.actor, reference: admission.reference, deadline: admission.deadline, purpose: admission.purpose,
         consume: (tx: Prisma.TransactionClient) => consumeT3OperationAdmission(tx, admission),
         project: async (reply: ExecutorT3LaneReply, tx: Prisma.TransactionClient): Promise<ExecutorT3LaneReply> => {
           await consumeT3OperationAdmission(tx, admission)

@@ -66,6 +66,10 @@ response bytes expire; relay metadata is not a second transcript. Current
 credential references are refreshed through T08 and consumed inside the same
 connection lock before delivery and publication. Command fingerprints use
 versioned, domain-separated HMAC keys; no plaintext prompt fingerprint is stored.
+Receipt creation follows T08's admitted command purpose, including conditional
+refresh mutations, rather than the mere presence of a caller command ID. The
+sweeper chooses the oldest due executor first and expires runtime observations
+as well as spool bytes, preventing busy executors from starving older cleanup.
 
 `T3SessionLaneRuntime.describe()` must report the actual held graph incarnation
 and physical source/capture binding. The metadata registry expires after 60
