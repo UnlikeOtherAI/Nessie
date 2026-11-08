@@ -41,7 +41,8 @@ export type Delivery = {
 }
 export type BusinessRecords = {
   invoices: Record<InvoiceId, Invoice> & Record<'inv012' | 'inv013' | 'inv014' | 'inv015', Invoice>; invoiceSequence: number; selectedInvoiceId?: string
-  invoiceEditors: Record<InvoiceId, { draft: Invoice; removedLines: InvoiceLine[]; preview?: Invoice }>
+  invoiceEditors: Record<InvoiceId, { draft: Invoice; removedLines: InvoiceLine[]
+    preview?: Invoice; previewOrigin?: string }>
   suppliers: Record<string, Supplier>; supplierDraft: Supplier; supplierSequence: number
   supplierObligations: Record<SupplierObligation['id'], SupplierObligation>
   supplierOrigin?: string; pickerOrigin?: string; settlement?: SettlementDraft
@@ -151,7 +152,7 @@ export const invoiceEditorId = (session: FinanceSession): InvoiceId =>
 export const selectInvoiceEditor = (session: FinanceSession, id = invoiceEditorId(session)) =>
   session.records.business.invoiceEditors[id]
     ?? { draft: session.records.business.invoices[id]!, removedLines: [] as InvoiceLine[],
-      preview: undefined as Invoice | undefined }
+      preview: undefined as Invoice | undefined, previewOrigin: undefined as string | undefined }
 export const updateInvoiceEditor = (session: FinanceSession,
   change: Partial<ReturnType<typeof selectInvoiceEditor>>, id = invoiceEditorId(session)): FinanceSession =>
   updateBusiness(session, { invoiceEditors: { ...session.records.business.invoiceEditors,

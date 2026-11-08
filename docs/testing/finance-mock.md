@@ -96,6 +96,10 @@ New invoices retain separate document IDs, editors and previews. Their addresses
 carry that identity through review, payment, credit and delivery; Save and Issue
 reject duplicate references. A paid invoice can open the amount/reason credit
 editor, and each deleted draft can be restored from the invoice list.
+Preview Back returns to the originating invoice editor with its unsaved header,
+notes and lines intact. Save, Issue, Discard, deletion and restoration clear that
+preview origin. Travel-tag transaction rows open their authored tag-context
+details; ordinary transaction lists retain their own detail doorway.
 Credits are separate numbered documents with retained original invoice facts,
 dates, reasons and signed differences; obligation balances derive from those
 documents. Reviewed net/tax reductions must add up to the credit total. An

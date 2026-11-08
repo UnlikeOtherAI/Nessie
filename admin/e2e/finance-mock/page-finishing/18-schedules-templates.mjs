@@ -220,7 +220,7 @@ try {
       await transfer.getByLabel('To', { exact: true }).selectOption('Euro account · EUR')
       await click('Save template', 'templates')
       await page.getByRole('button', { name: /Top up Euro account/ }).click(); await wait('template_transfer')
-      assert.equal(await transfer.getByLabel('To', { exact: true }).inputValue(), 'Euro account · EUR')
+      assert.equal(await transfer.getByLabel('To', { exact: true }).inputValue(), 'eur')
       await transfer.getByLabel('Name', { exact: true }).fill('Dismissed transfer')
       await page.keyboard.press('Escape'); await wait('templates')
       await page.getByRole('button', { name: /Top up Euro account/ }).click(); await wait('template_transfer')

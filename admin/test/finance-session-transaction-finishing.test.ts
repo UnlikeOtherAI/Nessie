@@ -19,6 +19,19 @@ const nodes = (items: MockNode[]): MockNode[] => items.flatMap(node => node.pane
 const view = (id: string, session = initial()) => nodes(
   projectFinanceRecords(screens[id]!, id, session, screens).content)
 
+test('travel-tag rows retain their authored detail doorway without changing ordinary transactions', () => {
+  for (const mode of ['train', 'bus', 'taxi']) {
+    const row = view('transactions_tag_travel').find(node => node.id === `movement-travel-${mode}`)!
+    assert.ok(row)
+    assert.ok(row.interaction?.some(action => action.type === 'set_state' && action.value === `travel-${mode}`))
+    assert.ok(row.interaction?.some(action => action.targetRoute === `travel_${mode}`))
+    const ordinary = view('transactions').find(node => node.id === `movement-travel-${mode}`)!
+    assert.ok(ordinary.interaction?.some(action => action.targetRoute === 'transaction'))
+    assert.ok(view(`travel_${mode}`).some(node => node.interaction?.some(action =>
+      action.targetRoute === 'transactions_tag_travel')))
+  }
+})
+
 test('every applied criterion has its field label, including independent bounds and flags', () => {
   const session = initial()
   session.records.collections = initialFinanceCollections()

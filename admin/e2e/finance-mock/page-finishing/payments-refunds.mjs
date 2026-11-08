@@ -112,6 +112,8 @@ try {
     await click('button_1871'); await wait('payment_pick'); await click('section_1881'); await wait('payment_link_confirm')
     await capture('existing-payment-review', width)
     await click('button_1887'); await wait('payment_pick'); await click('section_1881'); await wait('payment_link_confirm')
+    await page.keyboard.press('Escape'); await wait('payment_pick')
+    await page.keyboard.press('Escape'); await wait('payment_new')
     await page.keyboard.press('Escape'); await wait('invoice')
     await click('button_990'); await click('button_1871'); await click('section_1881'); await wait('payment_link_confirm')
     await click('button_1886'); await wait('invoice')

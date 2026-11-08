@@ -127,7 +127,10 @@ export const reduceBusinessRecord = (command: FinanceCommand, transition: Financ
     }
   }
   if (nodeId === 'button_943') result.session = updateInvoiceEditor(result.session,
-    { preview: structuredClone(selectInvoiceEditor(result.session).draft) })
+    { preview: structuredClone(selectInvoiceEditor(result.session).draft), previewOrigin: screen })
+  if (screen === 'invoice_preview' && result.destination === 'invoice_draft') {
+    result.destination = selectInvoiceEditor(result.session).previewOrigin ?? result.destination
+  }
   if (result.destination === 'invoice_filters' || screen === 'invoice_filters' && nodeId !== 'button_926') {
     const filter = result.session.records.business.filter
     result.session = { ...result.session, fields: { ...result.session.fields,
