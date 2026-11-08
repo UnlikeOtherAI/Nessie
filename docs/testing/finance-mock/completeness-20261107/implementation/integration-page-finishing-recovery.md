@@ -53,3 +53,10 @@ acceptance plus matching baseline evidence. Their scoped receipts are in the
 untouched. Dependent tax/credit documents, joined exports and the final
 integrated browser replay remain open.
 No final PR, merge, backend, provider, native or statutory acceptance is claimed.
+
+## Current accepted checkpoint
+
+All 16 families now have accepted desktop/phone receipts. The [current integrated
+acceptance](../post-fix/implementation/12-integration-acceptance.md) records exact revisions, flows, counts,
+superseded failures and scope limits. Earlier pending statements in this report
+describe its historical checkpoint. Final PR/CI delivery is tracked separately.

@@ -38,3 +38,10 @@ Focused Turbo verification passes 388 tests with no failures or skips; these are
 browser-local checks with no database coverage claimed. Strict Finance types,
 scoped lint and all seven translation catalogs pass. Updated browser and image
 acceptance are pending. No final PR or combined completion is claimed.
+
+## Current accepted checkpoint
+
+All 16 families now have accepted desktop/phone receipts. The [current integrated
+acceptance](12-integration-acceptance.md) records exact revisions, flows, counts,
+superseded failures and scope limits. Earlier pending statements in this report
+describe its historical checkpoint. Final PR/CI delivery is tracked separately.

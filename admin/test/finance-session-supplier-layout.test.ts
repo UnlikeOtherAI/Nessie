@@ -43,7 +43,7 @@ test('rejected supplier saves describe the field to repair and editing clears th
 test('supplier tasks keep their financial controls and review the exact settlement snapshot', () => {
   const session = initial()
   session.records.business.settlement = { id: 'review', recordId: 'sp224', kind: 'payment', amount: '50.00',
-    currency: 'GBP', date: '2026-11-06', account: 'Main account · GBP' }
+    currency: 'GBP', date: '2026-11-06', account: 'Main account', accountId: 'main' }
   const result = view('supplier_pay_new_confirm', session)
   const review = result.find(node => node.id === 'business-supplier-payment-review')!
   assert.deepEqual(review.presentation, { kind: 'facts', label: 'c0', value: 'c1', numericRows: [0] })
