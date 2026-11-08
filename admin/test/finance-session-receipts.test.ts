@@ -5,6 +5,7 @@ import { initialFinanceRecords, type FinanceSession } from '../src/components/fe
 import { applyFinanceCommand, resolveFinanceDestination } from '../src/components/features/finance/finance-transition'
 import { editReceiptField, receiptFieldValues, projectReceiptRecord } from '../src/components/features/finance/receipt-record'
 import { editReceiptLineField } from '../src/components/features/finance/receipt-lines'
+import { setFinanceSearch } from '../src/components/features/finance/finance-search'
 import { getReceipt, receiptMinor, receiptMoney, receiptsForMovement } from '../src/components/features/finance/receipt-model'
 import type { MockNode, MockScreen } from '../src/components/features/finance/mock-types'
 
@@ -19,7 +20,7 @@ const run = (session: FinanceSession, screen: string, id: string, destination?: 
 const edit = (session: FinanceSession, screen: string, values: Record<string, string>): FinanceSession => {
   for (const [id, value] of Object.entries(values)) session = editReceiptField(session, screen, id, value)
     ?? editReceiptLineField(session, screen, id, value)
-    ?? { ...session, fields: { ...session.fields, [`${screen}:${id}`]: value } }
+    ?? setFinanceSearch(session, screen, id, value)
   return session
 }
 const text = (screen: string, session: FinanceSession) =>
@@ -248,14 +249,16 @@ test('C02-008/C04-009/C07-005: delete retires only its document graph and preser
 
 test('C02-003: bulk category uses selected stable IDs and snapshots counts; empty selection cannot succeed', () => {
   let session = initial()
-  session.fields = { 'receipt_bulk:checkbox_543': 'true', 'receipt_bulk:checkbox_544': 'false',
-    'receipt_bulk:checkbox_545': 'false', 'bulk_category:select_551': 'Travel' }
+  session = setFinanceSearch(session, 'receipt_bulk', 'collection-select:receipts:harbour', 'true')
+  session = run(session, 'receipt_bulk', 'button_547').session
+  session = setFinanceSearch(session, 'bulk_category', 'select_551', 'Travel')
   session = run(session, 'bulk_category', 'button_552').session
-  assert.equal(getReceipt(session, 'office')!.values.category, 'Travel')
-  assert.equal(getReceipt(session, 'harbour')!.values.category, 'Meals')
-  assert.deepEqual(session.records.receipts.bulkResult?.updated, ['office'])
+  assert.equal(getReceipt(session, 'office')!.values.category, 'Office supplies')
+  assert.equal(getReceipt(session, 'harbour')!.values.category, 'Travel')
+  assert.deepEqual(session.records.receipts.bulkResult?.updated, ['harbour'])
   assert.match(text('bulk_result', session), /1 receipts updated to Travel/)
-  assert.equal(run(session, 'bulk_category', 'button_552').destination, 'receipt_bulk')
+  assert.equal(run(session, 'bulk_category', 'button_552').session.records.receipts.byId, session.records.receipts.byId)
+  assert.equal(run(initial(), 'bulk_category', 'button_552').destination, 'bulk_category')
 })
 
 test('C02-004: applied receipt filters consume values and reject reversed dates', () => {

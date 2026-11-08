@@ -53,14 +53,16 @@ test('record lane extraction excludes hidden titles and preserves visible suppor
   const title: MockNode = { id: 'title', component: 'text', props: { text: 'Long supplier name' } }
   const detail: MockNode = { id: 'detail', component: 'text', props: { text: 'Date · account · reference' } }
   const amount: MockNode = { id: 'amount', component: 'text', props: { text: '−£9,999,999,999.99' } }
+  const selection: MockNode = { id: 'select-row', component: 'checkbox', props: { label: 'Select this record' } }
   const row: MockNode = { id: 'stable-row', component: 'section', children: [
-    { id: 'label', component: 'stack', children: [hidden, title, detail] }, amount,
+    { id: 'label', component: 'stack', children: [hidden, title, detail] }, amount, selection,
     { id: 'open', component: 'icon' }], interaction: [{ type: 'navigation', targetRoute: 'transaction' }] }
   const parts = financeRecordParts(row, {})
   assert.equal(parts.node, row)
   assert.deepEqual(parts.title, [title])
   assert.deepEqual(parts.detail, [detail])
   assert.deepEqual(parts.value, [amount])
+  assert.deepEqual(parts.selection, [selection])
 })
 
 test('field association follows existing rejected submits and retires with the owning error', () => {

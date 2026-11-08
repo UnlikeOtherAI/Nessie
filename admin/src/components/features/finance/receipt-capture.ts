@@ -18,7 +18,7 @@ export const reduceReceiptCapture = (command: FinanceCommand, transition: Financ
     if (receipt.status === 'Deleted') return { session, destination: 'receipt_deleted' }
     const pages = session.records.receipts.captureDraft ?? accept[nodeId]!
     const id = `office-capture-${pages.join('-')}`
-    const source = { id, filename: 'OfficeLab scan', pages, available: true }
+    const source = { id, filename: 'OfficeLab scan', pages, available: true, origin: 'capture' as const }
     if (receipt.sourceId === id) return { session: updateReceiptDomain(session,
       { selectedId: 'office', captureDraft: undefined }), destination: receipt.status === 'Ready'
       ? receipt.movementId ? 'receipt_ready_linked' : 'receipt_ready_unlinked'

@@ -8,7 +8,7 @@ export type ReceiptFields = {
 export type ReceiptLine = { id: string; description: string; quantity: string; price: string; tax: string }
 export type ReceiptStatus = 'Needs review' | 'Ready' | 'Processing' | 'Failed' | 'Duplicate' | 'Deleted'
 export type ReceiptSource = { id: string; filename: string; pages: string[]; available: boolean
-  blob?: Blob; mime?: string; size?: number; lastModified?: number; origin?: 'picked' | 'capture'
+  blob?: Blob; mime?: string; size?: number; lastModified?: number; origin?: 'picked' | 'capture' | 'upload' | 'email'
 }
 export type ReceiptRecord = {
   id: string; values: ReceiptFields; status: ReceiptStatus; sources: ReceiptSource[]; sourceId?: string
@@ -26,7 +26,7 @@ export type ReceiptDomain = {
   lineEditors: Record<string, ReceiptLineEditor>
   pendingLeave?: { receiptId: string; screen: string; destination: string }
   captureDraft?: string[]
-  conflicts: Record<string, { field: 'total'; status: 'open' | 'selected' | 'resolved' }>
+  conflicts: Record<string, { field: 'total' | 'tags'; status: 'open' | 'selected' | 'resolved' }>
   errors: Record<string, string>
   filter?: { supplier: string; from: string; to: string; type: string
     source: string; currency: string; category: string }
@@ -38,8 +38,9 @@ const base: ReceiptFields = { type: 'Receipt', supplier: 'OfficeLab', reference:
   currency: 'GBP — British pound', net: '100.00', tax: '20.00', total: '120.00', category: 'Office supplies',
   tags: 'Studio, November', reason: '', due: '' }
 const record = (id: string, values: Partial<ReceiptFields>, status: ReceiptStatus = 'Needs review',
-  filename = `${id}.pdf`, pages = ['front']): ReceiptRecord => ({ id, values: { ...base, ...values }, status,
-  sources: [{ id: `${id}-original`, filename, pages, available: true }], sourceId: `${id}-original`,
+  filename = `${id}.pdf`, pages = ['front'], origin: ReceiptSource['origin'] = 'upload'): ReceiptRecord => ({
+  id, values: { ...base, ...values }, status,
+  sources: [{ id: `${id}-original`, filename, pages, available: true, origin }], sourceId: `${id}-original`,
   lines: [], revision: 0, history: [], reviewMethod: 'source' })
 
 export const initialReceiptDomain = (): ReceiptDomain => ({
@@ -47,11 +48,13 @@ export const initialReceiptDomain = (): ReceiptDomain => ({
   byId: {
     office: { ...record('office', {}, 'Needs review', 'OfficeLab.pdf', ['front', 'items']), movementId: 'office',
       lines: [{ id: 'office-paper', description: 'Paper', quantity: '2', price: '50.00', tax: '20%' }] },
-    'office-email': record('office-email', {}, 'Needs review', 'OfficeLab-email.pdf', ['front', 'items']),
+    'office-email': record('office-email', {}, 'Needs review', 'OfficeLab-email.pdf', ['front', 'items'], 'email'),
     harbour: { ...record('harbour', { supplier: 'Harbour Cafe', reference: 'HC-018', date: '2026-11-01',
-      net: '20.50', tax: '4.10', total: '24.60', category: 'Meals', tags: '' }, 'Ready'), movementId: 'harbour' },
-    eurotrain: record('eurotrain', { supplier: 'Eurotrain', reference: 'ET-432', date: '2026-11-01',
-      currency: 'EUR — Euro', net: '', tax: '', total: '49.00', category: 'Travel', tags: '' }),
+      net: '20.50', tax: '4.10', total: '24.60', category: 'Meals', tags: '' },
+    'Ready', 'harbour.pdf', ['front'], 'email'), movementId: 'harbour' },
+    eurotrain: { ...record('eurotrain', { supplier: 'Eurotrain', reference: 'ET-432', date: '2026-11-01',
+      currency: 'EUR — Euro', net: '', tax: '', total: '49.00', category: 'Travel', tags: 'Travel, Client visit' },
+    'Needs review', 'eurotrain.pdf', ['front'], 'email'), revision: 1 },
     tokyo: record('tokyo', { supplier: 'Tokyo Stationery', reference: '', currency: 'JPY — Japanese yen',
       net: '', tax: '', total: '1200', tags: '' }),
     kuwait: record('kuwait', { supplier: 'Kuwait Supplies', reference: '', currency: 'KWD — Kuwaiti dinar',
@@ -63,7 +66,7 @@ export const initialReceiptDomain = (): ReceiptDomain => ({
     locked: record('locked', { type: 'Supplier invoice', supplier: 'Riverside Repairs', reference: 'RR-023',
       net: '150.00', tax: '30.00', total: '180.00', due: '2026-11-20', tags: '' }, 'Failed', 'Locked_invoice.pdf'),
   }, drafts: {}, selectedId: 'office', nextId: 1, duplicate: { kind: 'pending', canonicalId: 'office', reason: '', revision: 0 },
-  conflicts: { office: { field: 'total', status: 'open' } }, errors: {}, lineEditors: {},
+  conflicts: { office: { field: 'total', status: 'open' }, eurotrain: { field: 'tags', status: 'open' } }, errors: {}, lineEditors: {},
 })
 export const getReceipt = (session: FinanceSession, id: string): ReceiptRecord | undefined =>
   session.records.receipts.byId[id]

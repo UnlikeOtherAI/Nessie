@@ -34,7 +34,12 @@ export const FinanceRecordRows = ({ nodes, runtime, render }: {
     rowActionLabel={row => [...row.title, ...row.detail, ...row.value]
       .map(node => financeNodeText(node, runtime.state)).join(' ')}
     columns={[
-      { key: 'record', header: t('list.record'), render: row => render(row.title) },
+      { key: 'record', header: t('list.record'), render: row => row.selection.length
+        ? <div className="flex items-center gap-2">
+          <div className="w-11 shrink-0 [&_label]:text-[0px] [&_label]:leading-none"
+            onClick={event => event.stopPropagation()}>{render(row.selection)}</div>
+          <div className="min-w-0">{render(row.title)}</div>
+        </div> : render(row.title) },
       { key: 'details', header: t('list.details'), render: row => render(row.detail) },
       { key: 'value', header: t('list.amountStatus'), align: 'right', render: value },
     ]} />

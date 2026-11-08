@@ -187,9 +187,9 @@ test('report source identity travels with its address and a normal menu address 
   assert.equal(withReportRoute(session, sourceId).records.reports.source!.category, 'Office supplies')
   assert.equal(withReportRoute(session).records.reports.source, undefined)
   assert.equal(withReportRoute(session, 'retired-selection').records.reports.source, undefined)
-  session.state.finance_search_transactions = 'An unrelated prior search'
+  session = setFinanceSearch(session, 'transactions', 'input_559', 'An unrelated prior search')
   session = command(session, 'report_income', 'button_1340', 'transactions').session
-  assert.equal(session.state.finance_search_transactions, '')
+  assert.equal(session.records.collections.transactions.query, '')
 })
 
 test('committed source edits refresh the active report scope while Cancel and saved analyses keep their snapshots', () => {

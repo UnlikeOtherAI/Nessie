@@ -8,7 +8,9 @@ export const financeRecordParts = (node: MockNode, state: MockState) => {
   const label = children.find(child => child.component === 'stack')
   const title = label?.children?.filter(child => visibleNode(child, state)) ?? children.filter(child => child.component === 'text')
   return { node, title: title.slice(0, 1), detail: label ? title.slice(1) : [],
-    value: children.filter(child => child !== label && child.component !== 'icon' && (label || child !== title[0])) }
+    selection: children.filter(child => child.component === 'checkbox'),
+    value: children.filter(child => child !== label && !['icon', 'checkbox'].includes(child.component)
+      && (label || child !== title[0])) }
 }
 export const financeNodeText = (node: MockNode, state: MockState): string =>
   [boundProps(node, state).text ?? '', ...node.children?.map(child => financeNodeText(child, state)) ?? []].join(' ')
