@@ -167,7 +167,7 @@ try {
       await close()
     }
 
-    await start('Preferences'); await row('Reporting preferences'); await ready('reporting_preferences')
+    await start('Preferences'); await row('Reporting currency, year and timezone'); await ready('reporting_preferences')
     await field('Financial year begins').selectOption('April'); await capture('financial-year-form')
     if (!base) {
       await webFill('Financial year start day', '31'); await click('Save preferences'); await ready('reporting_preferences')
@@ -175,12 +175,13 @@ try {
       await field('Financial year start day').fill('6')
     }
     await click('Save preferences'); await ready('preferences')
-    await row('Reporting preferences'); await ready('reporting_preferences')
+    await row('Reporting currency, year and timezone'); await ready('reporting_preferences')
     if (!base) {
       assert.equal(await field('Financial year start day').inputValue(), '6')
-      await field('Financial year start day').fill('1'); await close(); await ready('preferences')
-      await row('Reporting preferences'); assert.equal(await field('Financial year start day').inputValue(), '6'); await close()
-    } else await close()
+      await field('Financial year start day').fill('1'); await click('Cancel'); await ready('preferences')
+      await row('Reporting currency, year and timezone')
+      assert.equal(await field('Financial year start day').inputValue(), '6'); await click('Cancel')
+    } else await click('Cancel')
     await menu('Reports'); await field('From').fill('2026-04-06'); await field('To').fill('2027-04-05')
     await row('Income and spending'); await ready('report_income'); await capture('financial-year-report')
     if (!base) {
