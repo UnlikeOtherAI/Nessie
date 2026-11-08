@@ -53,6 +53,7 @@ import { FinanceMenu } from './FinanceMenu'
 import { financeAuthoredMenus } from './finance-menu'
 import { financeHeaderAction, financeHeaderAssistant } from './finance-header'
 import { FinanceLanguageSettings, type FinanceLanguageSettingsHandle } from './FinanceLanguageSettings'
+import { FinanceTags } from './FinanceTags'
 
 const loadScreens = async (phone: boolean) => {
   const [desktop, mobile] = await Promise.all([import('./data/desktop.json'),
@@ -319,7 +320,8 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
             ? <FinanceMenu screen={screenId} menuScreen={snapshot.menuScreen} frame="pane" />
             : screenId === 'account_locale' ? <FinanceLanguageSettings key={snapshot.epoch} editorRef={languageEditor}
               onReturn={() => navigate('reporting_preferences')} />
-              : <MockNodes key={snapshot.epoch} nodes={body} runtime={runtime} />}</div>}
+              : screenId === 'tags' ? <FinanceTags key={snapshot.epoch} nodes={body} runtime={runtime} />
+                : <MockNodes key={snapshot.epoch} nodes={body} runtime={runtime} />}</div>}
       {recordActions}
       </div>
     </PageBody>

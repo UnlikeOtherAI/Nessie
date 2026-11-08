@@ -1,4 +1,5 @@
 {
+  "tags": { "create": "Neues Tag", "save": "Tag speichern" },
   "title": "Finanzen",
   "loading": "Seite wird geladen…",
   "notFound": "Diese Seite existiert nicht.",

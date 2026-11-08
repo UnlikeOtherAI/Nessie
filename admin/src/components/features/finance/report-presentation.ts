@@ -14,7 +14,8 @@ const exclusionKeys = { 'missing-rate': 'missingRate', 'invalid-amount': 'invali
   'invalid-date': 'invalidDate', 'invalid-split': 'invalidSplit', transfer: 'transfer', adjustment: 'adjustment' }
 const control = (id: string, key: string, route: string): MockNode => ({ ...financeButton(id, '', route),
   props: { labelKey: key } })
-const table = (id: string, labels: string[], rows: string[][]): MockNode => ({ id, component: 'table',
+const table = (id: string, labels: string[], rows: string[][], numeric: number[] = []): MockNode => ({ id, component: 'table',
+  presentation: { kind: 'table', numericColumns: numeric.map(index => `c${index}`), stack: true },
   props: { columns: labels.map((label, index) => ({ key: `c${index}`, label })),
     rows: rows.map(row => Object.fromEntries(row.map((value, index) => [`c${index}`, value]))) } })
 const recordGroup = (id: string, rows: MockNode[]): MockNode => ({ id, component: 'section',
@@ -56,7 +57,7 @@ const sourceRows = (session: FinanceSession, snapshot: FinanceReportSnapshot, ca
 const sourceTable = (sources: ReportSource[], currency: string): MockNode => table('analysis-source-table',
   ['Date', 'Entry', 'Account', 'Original', 'Converted / exclusion'], sources.map(item => [item.date, item.payee,
     item.account, financeMoney(item.originalAmount, item.currency),
-    item.exclusion ? '—' : money(item.convertedMinor!, currency)]))
+    item.exclusion ? '—' : money(item.convertedMinor!, currency)]), [3, 4])
 
 export const projectReportPages = (screen: MockScreen, id: string, session: FinanceSession): MockScreen => {
   const snapshot = session.records.reports.current ?? selectFinanceReportSnapshot(session)
@@ -89,12 +90,12 @@ export const projectReportPages = (screen: MockScreen, id: string, session: Fina
     financeButton('button_1360', 'Ask agent to explain changes', 'agent_report_request')])
   if (id === 'report_balances') return replaceFinanceBody(screen, [...summary(snapshot, false),
     table('report-balances', ['Account', 'Currency', `Recorded balance · ${snapshot.scope.to}`],
-      snapshot.balances.map(item => [item.account, item.currency, money(item.minor, item.currency)])),
+      snapshot.balances.map(item => [item.account, item.currency, money(item.minor, item.currency)]), [2]),
     financeParagraph('report-balance-basis', 'Balances include opening amounts and all committed cash through the end date, '
       + 'including transfers, fees and adjustments. Original currencies remain separate; archived accounts retain history.'),
     financeButton('button_1365', 'Review rates', 'exchange_rates')])
   if (id === 'report_activity') return replaceFinanceBody(screen, [...summary(snapshot, false),
-    table('report-activity', ['Date', 'Transaction count'], snapshot.activity.map(day => [day.date, String(day.count)])),
+    table('report-activity', ['Date', 'Transaction count'], snapshot.activity.map(day => [day.date, String(day.count)]), [1]),
     financeParagraph('report-activity-basis', 'Counts include transfers, fees and adjustments once per cash movement. '
       + 'Splits are one movement. Invoice obligations and receipt documents are not cash.'),
     financeButton('button_2867', 'Inspect transactions', 'transactions')])
@@ -134,14 +135,18 @@ export const projectReportPages = (screen: MockScreen, id: string, session: Fina
   }
   if (['analysis_chart', 'analysis_sources'].includes(id)) {
     const result = selectFinanceAnalysis(session), definition = result.definition
+    const withSeries = definition.series !== 'None', withCurrency = definition.measure !== 'Transaction count'
+    const columns = [definition.group, ...withSeries ? [definition.series] : [],
+      ...withCurrency ? ['Currency'] : [], definition.measure]
     const scope = `${definition.name} · ${definition.from}–${definition.to} · ${definition.measure}`
       + ` · ${definition.accounts} · ${definition.category} · ${definition.tag || '—'} · ${definition.currencies}`
       + ` · ${result.snapshot.scope.timezone} · Financial year begins ${result.snapshot.scope.yearStart}`
     const body = [financeParagraph('analysis-scope', scope), textKey('analysis-basis', 'reports.basis')]
     if (id === 'analysis_chart') body.push(reportChartNode('analysis-result-chart', analysisReportChart(result)),
-      table('analysis-results', [definition.group, definition.series, 'Currency', definition.measure], result.points.map(point =>
-        [point.group, point.series, point.currency,
-          point.currency ? financeMoney(point.value, point.currency) : String(point.value)])),
+      table('analysis-results', columns, result.points.map(point =>
+        [point.group, ...withSeries ? [point.series] : [], ...withCurrency ? [point.currency] : [],
+          point.currency ? financeMoney(point.value, point.currency) : String(point.value)]),
+      [columns.length - 1]),
       ...definition.currencies === 'Convert using dated rates'
         ? [...conversions(result.snapshot), ...exclusions(result.snapshot)] : [],
       financeButton('button_2124', 'Save analysis', 'analysis'), financeButton('button_2125', 'Edit analysis', 'analysis_new'),

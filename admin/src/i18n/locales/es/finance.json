@@ -1,4 +1,5 @@
 {
+  "tags": { "create": "Nueva etiqueta", "save": "Guardar etiqueta" },
   "title": "Finanzas",
   "loading": "Cargando página…",
   "notFound": "Esta página no existe.",
