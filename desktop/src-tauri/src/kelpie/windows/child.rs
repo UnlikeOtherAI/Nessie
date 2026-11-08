@@ -214,7 +214,7 @@ impl Helper {
             {
                 *current = None;
             }
-        }
+        };
     }
 
     pub fn is_stopped(&self) -> bool {
