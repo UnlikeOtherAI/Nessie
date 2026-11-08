@@ -165,6 +165,25 @@ deadline and is cancelled during daemon shutdown. A heartbeat still in flight
 suppresses the next interval, so network delay cannot accumulate overlapping
 liveness or reconnect requests.
 
+A heartbeat also carries `ownerPaused: true` exactly while the computer's
+owner has paused that team in Nessie Computer; the field joins the signed
+payload only when present, so an unpaused daemon signs what an older one
+did. Nessie stores it as `Executor.ownerPausedAt` (from the first paused
+heartbeat, cleared by the first heartbeat without it), keeps the status
+`online`, answers availability with `owner_paused` and places no ticket work
+there (`executorTakesWork`), and shows **Paused on the computer** — distinct
+from its own `paused` status, **Turned off**.
+
+A connected daemon may also read **who can send work here**:
+`POST /api/executor-daemon/audience` (`ExecutorDaemonAudienceRequestSchema`,
+signed under `nessie.executor.daemon.audience.v1` over its epoch, id and
+time, admitted like every control call). Nessie answers
+`ExecutorDaemonAudienceResponseSchema` from the computer's grants inside its
+team — agents allowed to use it, team-wide sharing, people shared with
+directly and projects — resolving people's names now through the owner's
+captured UOA proof, and stores nothing. Without a usable proof the people are
+counted, not named.
+
 While it owns the current connection epoch, a daemon may submit a higher
 descriptor revision. The descriptor's own `nessie.executor.descriptor.v1`
 signature is verified against the paired raw Ed25519 key. Reusing a revision
@@ -944,7 +963,10 @@ pending_pairing → online ↔ offline
                        error
 ```
 
-`paused` is an online executor with command acceptance disabled. `draining`
+`paused` is an online executor with command acceptance disabled (Nessie's
+own pause, **Turned off**). The owner's pause on the computer is not a state:
+it is `ownerPausedAt` beside an `online` status, and availability answers
+`owner_paused`. `draining`
 accepts no new binding and sends cancellation to active commands. `revoked`
 invalidates client certificates and all candidate handles. `error` exposes a
 sanitized reason but no raw machine diagnostics.
