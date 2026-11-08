@@ -24,8 +24,8 @@ public final class NessieKelpieIOSHost {
         retire()
         // App-bound domains disable arbitrary-site WebKit automation process-wide.
         // Do not advertise a partial browser while the host still requires that policy.
-        let domains = Bundle.main.object(forInfoDictionaryKey: "WKAppBoundDomains") as? [String] ?? []
-        guard domains.isEmpty, presentation.mainWindow?.windowScene != nil else { return nil }
+        guard Bundle.main.object(forInfoDictionaryKey: "WKAppBoundDomains") == nil,
+              presentation.mainWindow?.windowScene != nil else { return nil }
         let nonce = UUID()
         self.nonce = nonce
         controller = NessieKelpieController(nonce: nonce, presentation: presentation) { [weak self] message in
