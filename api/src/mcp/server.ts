@@ -28,6 +28,8 @@ import { labelTools } from './tools/labels.js'
 import { projectTools } from './tools/projects.js'
 import { spreadsheetTools } from './tools/spreadsheets.js'
 import { sitePageTools } from './tools/site-pages.js'
+import { codingSessionTools } from './tools/coding-sessions.js'
+import { boundedCodingSessionToolResult, type CodingSessionToolGateway } from '@nessie/executor-manage/coding-session-tools'
 import { taskChecklistTools } from './tools/task-checklists.js'
 import { taskActivityTools } from './tools/task-activity.js'
 import { taskTypeTools } from './tools/task-types.js'
@@ -42,7 +44,8 @@ import type { McpToolDefinition, McpToolEffect } from './tool-context.js'
  * run behind more than one replica without pinning a session to one of them.
  */
 
-export const nessieMcpTools = (): McpToolDefinition[] => [
+export const nessieMcpTools = (codingSessions?: CodingSessionToolGateway): McpToolDefinition[] => [
+  ...codingSessionTools(codingSessions),
   ...projectTools(),
   ...boardTools(),
   ...taskAssignmentTools(),
@@ -98,7 +101,9 @@ export const toolAnnotations = (effect: McpToolEffect) =>
     ? { readOnlyHint: true }
     : { destructiveHint: effect === 'delete', readOnlyHint: false }
 
-export const buildNessieMcpServer = (connection: McpConnection): McpServer => {
+export const buildNessieMcpServer = (
+  connection: McpConnection, codingSessions?: CodingSessionToolGateway,
+): McpServer => {
   const multiTeam = connection.teams.length > 1
   const server = new McpServer(
     {
@@ -148,7 +153,7 @@ export const buildNessieMcpServer = (connection: McpConnection): McpServer => {
     async () => toolResult(teamList.run()),
   )
 
-  for (const tool of nessieMcpTools()) {
+  for (const tool of nessieMcpTools(codingSessions)) {
     server.registerTool(
       tool.name,
       {
@@ -165,7 +170,9 @@ export const buildNessieMcpServer = (connection: McpConnection): McpServer => {
         const toolInput = { ...input }
         delete toolInput.teamId
         try {
-          return toolResult(await tool.run(resolved.context, toolInput))
+          const payload = await tool.run(resolved.context, toolInput)
+          if (tool.returnsMcpResult) return boundedCodingSessionToolResult(payload)
+          return toolResult(payload)
         } catch (error) {
           if (error instanceof McpScopeError) {
             return toolResult({ error: error.message, scope: error.required }, true)

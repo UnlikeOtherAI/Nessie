@@ -10,10 +10,9 @@ import { SCOPE_ORDER, UNTICKED_SCOPES, formatCredentialDate } from './paired-age
 /**
  * The scopes a person grants, starting from the ordinary workspace scopes asked for.
  *
- * Messaging a customer and operating a website can act outside Nessie, so
- * those permissions start unticked
- * (`UNTICKED_SCOPES`). Publishing left this screen entirely and became an
- * approval per document.
+ * Messaging customers, operating websites and accessing coding conversations
+ * require an explicit choice (`UNTICKED_SCOPES`). Publishing left this screen
+ * entirely and became an approval per document.
  */
 export const useGrantedScopes = (requested: AgentAccessScope[]) => {
   const [granted, setGranted] = useState<AgentAccessScope[]>([])

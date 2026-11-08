@@ -37,15 +37,25 @@ test('a code goes only to https, or to http on this machine', () => {
 })
 
 test('a scope request names Nessie scopes, and foreign names are ignored, not fatal', () => {
-  const all = Object.keys(AgentAccessScope)
+  const defaults = Object.keys(AgentAccessScope).filter(scope =>
+    scope !== 'coding_sessions_read' && scope !== 'coding_sessions_execute')
   assert.deepEqual(requestedScopesOf('boards_read documents_write'), ['boards_read', 'documents_write'])
   // Clients add these on their own; refusing them would refuse the client.
   assert.deepEqual(requestedScopesOf('openid offline_access boards_read'), ['boards_read'])
-  // Naming none of ours asks for all of them, which the person narrows.
-  assert.deepEqual(requestedScopesOf(undefined), all)
-  assert.deepEqual(requestedScopesOf('openid'), all)
+  // Older clients keep their existing request; coding access is never implicit.
+  assert.deepEqual(requestedScopesOf(undefined), defaults)
+  assert.deepEqual(requestedScopesOf('openid'), defaults)
   // The retired scope is not resurrected by asking for it.
   assert.ok(!requestedScopesOf('documents_publish').includes('documents_publish' as never))
+})
+
+test('coding read and execution scopes must each be named explicitly', () => {
+  assert.deepEqual(requestedScopesOf('coding_sessions_read'), ['coding_sessions_read'])
+  assert.deepEqual(requestedScopesOf('coding_sessions_execute'), ['coding_sessions_execute'])
+  assert.deepEqual(requestedScopesOf('openid coding_sessions_execute unknown'), ['coding_sessions_execute'])
+  assert.deepEqual(requestedScopesOf('coding_sessions_execute coding_sessions_read coding_sessions_read'),
+    ['coding_sessions_read', 'coding_sessions_execute'])
+  assert.deepEqual(requestedScopesOf('coding_sessions'), requestedScopesOf(undefined))
 })
 
 test('a resource indicator must name this MCP server', () => {

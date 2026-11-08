@@ -6,6 +6,8 @@
   "scripts": {
     "test:session-detail": "node scripts/run-tests.mjs unit test/session-detail-drafts.test.ts test/session-detail-connection.test.ts",
     "test:e2e:session-detail": "node e2e/t3-session-surface/run.mjs",
+    "test:coding-session-mcp": "node scripts/run-tests.mjs unit test/coding-session-consent.test.ts",
+    "test:e2e:coding-session-consent": "node --max-old-space-size=512 e2e/your-guy/coding-consent.mjs",
     "test:section-features": "node scripts/run-tests.mjs unit test/section-feature-flags.test.ts",
     "test:e2e:section-features": "node e2e/finance-mock/section-features.mjs",
     "test:channel-doc-cache": "node scripts/run-tests.mjs unit test/channel-cache-retirement.test.ts test/knowledge-navigation-cache.test.ts test/directory-recovery.test.ts test/finder-root-column.test.ts test/read-cache-events.test.ts test/read-query-cache.test.ts test/read-cache-policy.test.ts test/navigation-read-cache.test.ts",
@@ -29,13 +31,14 @@
     "test:e2e:dev": "node e2e/dev/run.mjs",
     "test:e2e:session-catalog": "node e2e/session-catalog/run.mjs",
     "test:session-catalog": "node scripts/run-tests.mjs unit test/session-catalog.test.ts",
+    "test:e2e:session-webmcp": "node e2e/session-webmcp/run.mjs",
     "test:e2e:loading-stability": "node e2e/loading-stability/run.mjs",
     "test:e2e:computer-cache": "node e2e/dev/computer-cache-run.mjs",
     "test:e2e:monitor-demand": "node --import tsx e2e/dev/monitor-demand-run.mjs",
     "test:tenant-organization": "node scripts/run-tests.mjs unit test/tenant-sign-in-organization.test.ts test/team-reauthorization-navigation.test.ts test/external-auth-completion.test.ts test/team-authorization-retry.test.ts test/tenant-navigation.test.ts",
     "test:ui:team-reauthorization": "node scripts/run-tests.mjs ui test/team-reauthorization-source.test.ts",
-    "test:site-agents": "node scripts/run-tests.mjs unit test/site-agent-host-conversations.test.ts test/entry-document-csp.test.ts test/query-key-invariants.test.ts test/page-header-actions.test.ts test/site-agent-frame-refresh.test.ts test/site-agent-failure.test.ts test/site-agent-presentation.test.ts test/site-agent-pilot.test.ts test/site-agent-sign-in.test.ts test/workbook-site-agent.test.ts test/newsletter-site-agent.test.ts test/storage-session-mode.test.ts test/browser-sign-in-navigation.test.ts test/centred-modal-a11y.test.ts test/session-debug-import.test.ts test/session-debug-surface.test.ts test/auth-session-query-reset.test.ts",
-    "test:ui:site-agents": "node scripts/run-tests.mjs ui test/login-external-auth-recovery.test.ts test/tab-bar-render.test.ts test/site-agent-chat-render.test.ts",
+    "test:site-agents": "node scripts/run-tests.mjs unit test/session-site-agent.test.ts test/site-agent-host-conversations.test.ts test/entry-document-csp.test.ts test/query-key-invariants.test.ts test/page-header-actions.test.ts test/site-agent-frame-refresh.test.ts test/site-agent-failure.test.ts test/site-agent-presentation.test.ts test/site-agent-pilot.test.ts test/site-agent-sign-in.test.ts test/workbook-site-agent.test.ts test/newsletter-site-agent.test.ts test/storage-session-mode.test.ts test/browser-sign-in-navigation.test.ts test/centred-modal-a11y.test.ts test/session-debug-import.test.ts test/session-debug-surface.test.ts test/auth-session-query-reset.test.ts",
+    "test:ui:site-agents": "node scripts/run-tests.mjs ui test/session-capability-scope.test.ts test/login-external-auth-recovery.test.ts test/tab-bar-render.test.ts test/site-agent-chat-render.test.ts",
     "test:ui:your-guy": "node scripts/run-tests.mjs ui test/site-agent-chat-render.test.ts test/message-markdown.test.ts test/message-markdown-attachment-images.test.ts",
     "test:e2e:your-guy": "node --max-old-space-size=5120 e2e/your-guy/run.mjs",
     "test:e2e:help-header": "node e2e/help-header/run.mjs",
@@ -395,7 +398,8 @@
     "test:e2e:project-archives": "node e2e/project-archives/run.mjs",
     "test:appearance-navigation": "node scripts/run-tests.mjs unit test/section-order.test.ts test/section-feature-flags.test.ts test/phone-navigation-ledger.test.ts",
     "test:e2e:appearance": "node e2e/appearance/run.mjs",
-    "test:e2e:appearance:live": "node e2e/appearance/live.mjs"
+    "test:e2e:appearance:live": "node e2e/appearance/live.mjs",
+    "test:ui:retained-import": "node scripts/run-tests.mjs ui test/retained-import-review.test.tsx"
   },
   "dependencies": {
     "@aws-crypto/sha256-js": "5.2.0",

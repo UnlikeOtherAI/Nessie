@@ -1,5 +1,6 @@
 export type { SiteAgentCommand, SiteAgentResult } from './contract.js'
 export type { SiteSnapshot, ObservedControl } from './observer.js'
+export { isSiteAgentVisible } from './observer.js'
 export { createPageTools, PAGE_TOOL_NAMES } from './page-tools.js'
 export type { PageTools, PageToolDescriptor, PageToolName } from './page-tools.js'
 export { captureSiteAgentScreenshot, SITE_AGENT_SCREENSHOT_MAX_BYTES, SITE_AGENT_SCREENSHOT_MAX_HEIGHT,

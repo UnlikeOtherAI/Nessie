@@ -23,7 +23,7 @@ export class McpScopeError extends Error {
 }
 
 export const requireScope = (
-  held: AgentAccessScope[],
+  held: readonly AgentAccessScope[],
   required: AgentAccessScope,
 ): void => {
   if (!held.includes(required)) {

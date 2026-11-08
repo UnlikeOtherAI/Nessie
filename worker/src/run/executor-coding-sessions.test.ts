@@ -35,8 +35,8 @@ const binding = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 })
 
-test('the tools are offered on a private executor, to its pairing owner, for a revision with the bridge', async () => {
-  assert.deepEqual(await codingSessionsOffer(candidates(OWNER), [binding()], true), { bindingId: 'binding-call', facts })
+test('bare UUID ownership and reviewed bridge facts cannot offer tools without original owner authority', async () => {
+  assert.equal(await codingSessionsOffer(candidates(OWNER), [binding()], true), null)
   // Someone else on the owner's private machine.
   assert.equal(await codingSessionsOffer(candidates(OTHER), [binding()], true), null)
   // The owner on a shared machine.

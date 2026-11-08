@@ -16,8 +16,8 @@ export const prepareExecutorCommandAuthority = async (
   const bound = Boolean(command.binding.executor.organization.externalOrgId)
   const parsed = AuthorizedActionContextSchema.safeParse(command.humanAuthority)
   if (!parsed.success) return { commandId: command.id }
-  if (!admission) return bound ? null : { commandId: command.id }
-  const prepared = await prepareActorHumanAuthority(admission, parsed.data)
+  if (!admission) return bound ? null : { commandId: command.id, actorContext: parsed.data }
+  const prepared = await prepareActorHumanAuthority(admission, parsed.data, { fresh: true })
   // An outage leaves the exact pending command available for its next poll.
   if (prepared.decision.status === 'unavailable') return null
   return { commandId: command.id, actorContext: prepared.actorContext }

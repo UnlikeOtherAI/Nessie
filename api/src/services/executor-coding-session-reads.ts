@@ -7,6 +7,8 @@ import {
   executorCodingSessionOwnerAgentIds,
   executorCodingSessionOwnerKey,
   executorCodingSessionsAllowed,
+  prepareExecutorPrivateSessionOwner,
+  consumeExecutorPrivateSessionOwner,
   getExecutorForManagement,
   reportedExecutorCodingSessions,
   readExecutorSessionMetadata,
@@ -49,7 +51,9 @@ export const listExecutorCodingSessions = async (
     select: { localMcp: true, pairingOwnerUserId: true, scopeKind: true },
   })
   // Every session acts as the person who paired a private machine, and a shared one runs none.
-  const canClose = executorCodingSessionsAllowed(row, userId)
+  const receipt = await prepareExecutorPrivateSessionOwner(prisma, actor, executorId)
+  const original = await consumeExecutorPrivateSessionOwner(prisma, actor, executorId, receipt)
+  const canClose = Boolean(original) && executorCodingSessionsAllowed(row, userId, { actor, receipt, executorId })
   const sessions = reportedExecutorCodingSessions(row.localMcp).filter((session) => session.status !== 'closed')
   if (sessions.length === 0) return { canClose, sessions: [] }
   const [ownerAgentIds, open, tickets] = await Promise.all([
