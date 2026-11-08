@@ -48,7 +48,14 @@ try {
     page.on('pageerror', error => errors.push(String(error)))
     page.on('request', request => { if (request.url().includes('/api/')) requests.push(request.url()) })
     const screen = id => page.locator(`[data-finance-screen="${id}"]`)
-    const wait = async id => { await screen(id).waitFor(); await page.evaluate(() => document.fonts.ready) }
+    const settled = async () => {
+      await page.getByRole('status').filter({ hasText: 'Loading page' }).waitFor({ state: 'detached' })
+      await page.evaluate(async () => {
+        await document.fonts.ready
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      })
+    }
+    const wait = async id => { await screen(id).waitFor(); await settled() }
     const click = label => page.getByRole('button', { name: label, exact: true }).click()
     const field = (id, value) => page.locator(`#finance-${id}`).fill(value)
     const row = text => page.getByRole('row').filter({ hasText: text })
@@ -73,6 +80,7 @@ try {
       }
     }
     const capture = async name => {
+      await settled()
       await page.mouse.move(0, 0)
       await page.locator('.admin-page-body').evaluateAll(nodes => nodes.forEach(node => { node.scrollTop = 0 }))
       const path = resolve(output, `${name}-${width}.png`)
