@@ -273,6 +273,14 @@ No unrelated native build is authorized by this documentation or test command.
 
 ## Actor operation admission and lock composition
 
+The authenticated finite-read doorway adds `api/test/t3-finite-reads.test.ts`
+to `@nessie/api test:t3-session-broker`; shared browser boundary fixtures run in
+`@nessie/schemas test:t3-session-foundation`. The existing executor-manage broker
+gate includes the distinct UI/MCP constructor and catalog offer/replay negative
+PostgreSQL fixture. Run the same integrated Turbo graph with migrated isolated
+`DATABASE_URL` after serial authorization. These fixtures are authored/unrun;
+none supplies positive authority through an injected gateway or grant callback.
+
 The existing `test:t3-environment-authority` gate on `@nessie/executor-manage`
 includes authored malformed-reference, consumed-socket parent revocation,
 cross-team reference, forged admission, batch bound and all-target scope cases.

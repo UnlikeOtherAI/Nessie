@@ -307,7 +307,7 @@ export type { T3BrokerAuthorization } from './t3-session/broker/authority.js'
 export { createT3BrokerAuthorization } from './t3-session/broker/authority.js'
 export { checkT3EffectAuthority } from './t3-session/broker/effect-authority.js'
 export { createT3BrokerBinding, createT3GatewayBinding, type T3BrokerLease } from './t3-session/broker/binding.js'
-export { createT3CodingSessionToolGateway,
+export { createT3CodingSessionToolGateway, createT3FiniteReadGateway,
   type T3CodingSessionToolGatewayServices } from './t3-session/broker/tool-gateway.js'
 export { recordT3CatalogPublication } from './t3-session/source-index/publication-intake.js'
 export { readT3CatalogPageInTransaction } from './t3-session/source-index/publication-read.js'

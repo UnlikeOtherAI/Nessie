@@ -3,7 +3,7 @@ import test from 'node:test'
 import { decodeExecutorT3Routing, decodeExecutorT3ToolInput, executorT3ToolOperations,
   decodeExecutorT3LaneReply, requestTargets, T3_SOURCE_COMMIT, type ExecutorT3ToolRequest } from '@nessie/schemas/t3-session'
 import { snapshotT3ToolRequest, t3CodingSessionToolResult } from '../src/t3-session/broker/tool-codec.js'
-import { createT3CodingSessionToolGateway, type T3CodingSessionToolGatewayServices }
+import { createT3CodingSessionToolGateway, createT3FiniteReadGateway, type T3CodingSessionToolGatewayServices }
   from '../src/t3-session/broker/tool-gateway.js'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
@@ -76,4 +76,20 @@ test('production gateway cancels before service access and does not echo malform
     { ...request(), runtimeGeneration: 'private-should-not-echo' } as ExecutorT3ToolRequest, {})
   assert.equal(malformed.isError, true)
   assert.equal(malformed.content[0]!.text.includes('private-should-not-echo'), false)
+})
+
+test('UI constructor has the same finite inventory and cannot manufacture an MCP grant', async () => {
+  const services = {} as T3CodingSessionToolGatewayServices
+  const ui = createT3FiniteReadGateway(services)
+  const mcp = createT3CodingSessionToolGateway(services)
+  assert.deepEqual(ui.boundTools, mcp.boundTools)
+  const actor = { actor: { actorType: 'user', actorId: routing.executorId },
+    tenant: { teamId: routing.executorId }, actionContext: { agentCredentialId: routing.executorId } } as
+    unknown as AuthorizedActionContext
+  const denied = await ui.execute(actor, operation, request(), {})
+  assert.equal(denied.isError, true)
+  assert.equal(JSON.parse(denied.content[0]!.text).error, 'CODING_SESSION_READ_UNAVAILABLE')
+  // Neither constructor receives a successful injected authority or a DB stub.
+  const cancelled = await ui.execute(actor, operation, request(), { signal: AbortSignal.abort() })
+  assert.equal(JSON.parse(cancelled.content[0]!.text).error, 'CODING_SESSION_CALL_CANCELLED')
 })
