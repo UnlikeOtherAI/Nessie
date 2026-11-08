@@ -20,6 +20,7 @@ import {
   type PutStreamOptions,
   type SignedDownloadRequest,
   type StorageConfig,
+  type StorageByteRange,
   StreamingStorage,
 } from './base.js'
 
@@ -142,10 +143,11 @@ export class S3Storage extends StreamingStorage {
     return { bytesWritten: counter.bytes }
   }
 
-  async getStream(key: string): Promise<Readable | null> {
+  async getStream(key: string, range?: StorageByteRange): Promise<Readable | null> {
     try {
       const result = await this.client.send(
-        new GetObjectCommand({ Bucket: this.bucket, Key: key }),
+        new GetObjectCommand({ Bucket: this.bucket, Key: key,
+          ...(range ? { Range: `bytes=${range.start}-${range.end}` } : {}) }),
       )
       // In Node the SDK returns a Readable for Body.
       return (result.Body as Readable | undefined) ?? null

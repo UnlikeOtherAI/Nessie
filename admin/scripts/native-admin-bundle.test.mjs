@@ -8,6 +8,7 @@ import { writeNativeAdminBundle } from './native-admin-bundle.mjs'
 
 test('inventories the entire runtime and public files; regenerates the exact same release', async () => {
   const root = await mkdtemp(join(tmpdir(), 'nessie-native-admin-'))
+  const bundle = (versionBase = '1.0.0') => writeNativeAdminBundle(root, { versionBase })
   try {
     await mkdir(join(root, 'admin-assets'))
     await mkdir(join(root, 'e2e'))
@@ -19,11 +20,11 @@ test('inventories the entire runtime and public files; regenerates the exact sam
       'e2e/fixture.html': 'preview only', 'admin-assets/unvisited.js.map': 'source map',
       'admin-assets/unvisited.br.js': 'compressed copy',
     })) await writeFile(join(root, path), body)
-    const first = await writeNativeAdminBundle(root)
+    const first = await bundle()
     assert.equal(first.files, 7)
-    assert.deepEqual(await writeNativeAdminBundle(root), first)
+    assert.deepEqual(await bundle(), first)
     assert.equal(await readFile(join(root, '.nessie-native-admin/release-id'), 'utf8'), first.version)
-    assert.equal(await readFile(join(root, '.nessie-native-admin/release-base'), 'utf8'), '1.1.0')
+    assert.equal(await readFile(join(root, '.nessie-native-admin/release-base'), 'utf8'), '1.0.0')
     const descriptor = JSON.parse(await readFile(join(root, '.nessie-native-admin-version.json'), 'utf8'))
     const raw = await readFile(join(root, '.nessie-native-admin/manifests', `${first.version}.json`))
     assert.equal(createHash('sha256').update(raw).digest('hex'), descriptor.manifestSha256)
@@ -35,22 +36,23 @@ test('inventories the entire runtime and public files; regenerates the exact sam
         `${file.sha256}${extname(file.url) || '.bin'}`)), bytes)
     }
     await writeFile(join(root, 'admin-assets/unvisited.js'), 'export const screen = 2')
-    assert.notEqual((await writeNativeAdminBundle(root)).version, first.version)
+    assert.notEqual((await bundle()).version, first.version)
     const firstManifest = JSON.parse(await readFile(join(root, '.nessie-native-admin/manifests', `${first.version}.json`)))
     for (const file of firstManifest.files) {
       const bytes = await readFile(join(root, '.nessie-native-admin/objects', `${file.sha256}${extname(file.url) || '.bin'}`))
       assert.equal(createHash('sha256').update(bytes).digest('hex'), file.sha256, 'old releases remain repairable')
     }
-    const patch = await writeNativeAdminBundle(root)
+    const patch = await bundle()
     await writeFile(join(root, 'sw.js'), 'updated cache controller')
-    const controllerUpdate = await writeNativeAdminBundle(root)
+    const controllerUpdate = await bundle()
     assert.notEqual(controllerUpdate.version, patch.version, 'controller-only changes receive a new admin release')
     await writeFile(join(root, 'e2e/fixture.html'), 'changed preview only')
-    assert.deepEqual(await writeNativeAdminBundle(root), controllerUpdate, 'preview changes do not create a release')
-    const minor = await writeNativeAdminBundle(root, { versionBase: '1.2.0' })
+assert.deepEqual(await bundle(), controllerUpdate, 'preview changes do not create a release')
+    const minor = await bundle('1.1.0')
     assert.notEqual(minor.version, controllerUpdate.version, 'a changed release series is a distinct bundle')
-    assert.deepEqual(await writeNativeAdminBundle(root, { versionBase: '1.2.0' }), minor)
-    await assert.rejects(writeNativeAdminBundle(root, { versionBase: '1.1.1' }), /MAJOR.MINOR.0/)
+    assert.deepEqual(await bundle('1.1.0'), minor)
+    await assert.rejects(bundle('1.1.1'), /MAJOR.MINOR.0/)
+
   } finally { await rm(root, { recursive: true, force: true }) }
 })
 

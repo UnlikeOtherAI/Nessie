@@ -25,6 +25,8 @@ import { usePanePresent } from '../../../shared/presence/usePanePresent'
 import { KnowledgePane } from '../KnowledgePane'
 import { WireframeConversation } from './WireframeConversation'
 import { renderWireframePackage, wireframePreviewHtml } from './render'
+import { useSiteAgentCapabilities } from '../../../../hooks/useSiteAgentCapabilities'
+import { createWireframeSiteAgentCapabilities } from './wireframe-site-agent'
 
 export default function WireframePane({ page, canWrite, screen, hideNavigation, onBack, filesInMenu = false }: {
   filesInMenu?: boolean; page: KnowledgePageRecord; canWrite: boolean; screen?: boolean
@@ -72,6 +74,28 @@ export default function WireframePane({ page, canWrite, screen, hideNavigation, 
     } catch { return { html: '', error: true } }
   }, [project, pageId, path])
   const html = filePreview.html
+  const agentRoot = useRef<HTMLElement | null>(host)
+  agentRoot.current = host
+  const agentOwner = useRef({ present, canWrite, page: query.data, path, edit })
+  agentOwner.current = { present, canWrite, page: query.data, path, edit }
+  const agentCapabilities = useMemo(() => createWireframeSiteAgentCapabilities({
+    available: () => agentOwner.current.present && agentOwner.current.page?.id === page.id
+      && Boolean(agentRoot.current?.isConnected),
+    canWrite: () => agentOwner.current.canWrite && !agentOwner.current.edit.isPending,
+    read: () => {
+      const current = agentOwner.current
+      return current.page?.latestVersion?.body && current.page.revision !== undefined ? {
+        revision: current.page.revision,
+        body: current.page.latestVersion.body, path: current.path } : null
+    },
+    edit: async delta => {
+      const updated = await agentOwner.current.edit.mutateAsync(delta)
+      if (updated.revision === undefined) throw new Error('package_revision_missing')
+      return { revision: updated.revision }
+    },
+  }), [page.id])
+  useSiteAgentCapabilities(agentRoot,
+    agentCapabilities.filter(capability => canWrite || capability.annotations?.readOnlyHint))
   const presence = useCollaborationPresence({ resourceId: present ? page.id : undefined, surface: 'wireframe',
     canWrite, location: { mode: chatOpen ? 'editing' : 'viewing', anchor: path ? { kind: 'file', path } : null },
     lane: 'external', laneStatus })
