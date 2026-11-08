@@ -24,3 +24,14 @@ D:/BuildArtifacts/nessie/clients-finance-build/cbde88e52026ab6bdaa422da167852a8a
 Native apps were not built: their own source/build/dependency inputs remain unchanged
 under the recorded native input audit. No database suite, SQL candidate application,
 manual Finance flow or PDF visual acceptance is claimed by this source run.
+
+## Maxis source run 12
+
+Revision: 4d1d43351fdd0ea1e6c916dba3dedb12c5af0e03. The Node controller retained
+both streams and exact exit status: Turbo exited 2 after 296419 ms, with 56 successful
+tasks of 71 planned (20 cached). Admin had one remaining fixture import-resolution
+error: executor-protocol is not a direct admin dependency. The fixture now imports
+the branded ID schemas from the existing schemas re-export. No dependency or native
+build-input expansion is introduced. The full source graph has not passed.
+
+Evidence: D:/BuildArtifacts/nessie/clients-finance-build/4d1d43351fdd0ea1e6c916dba3dedb12c5af0e03/integrated-source-12.

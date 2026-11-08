@@ -1,4 +1,4 @@
-import { OrganizationIdSchema, TeamIdSchema } from '@nessie/executor-protocol/ids'
+import { OrganizationIdSchema, TeamIdSchema } from '@nessie/schemas'
 import { createRoot } from 'react-dom/client'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
