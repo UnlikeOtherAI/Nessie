@@ -63,6 +63,7 @@ try {
     await page.evaluate(() => window.__kelpieFixture.person(null))
     await page.waitForFunction(() => window.__kelpieMessages.at(-1)?.action === 'retire')
     await load('?state=empty')
+    await page.getByText('Open your browser here. Nessie signs you in automatically.', { exact: true }).waitFor()
     await open.click()
     await page.waitForFunction(() => window.__kelpieFixture.grants === 2)
     await page.screenshot({ path: resolve(screenshots, 'empty-' + width + '.png'), fullPage: true })

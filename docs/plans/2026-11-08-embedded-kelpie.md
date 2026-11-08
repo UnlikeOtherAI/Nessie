@@ -179,3 +179,10 @@ cache decision. No cache policy or accepted-release behavior has been changed.
 On dictator, the SDK source Pod at f24b22e7 compiled and linked in an independent
 iOS Simulator consumer, with the browser resources inside the app bundle. This
 verifies source-Pod packaging, not production Nessie presentation or sign-in.
+
+Android initializes its private WebView data-directory suffix through a private
+process-only ContentProvider before Application.onCreate. MULTI_PROFILE then
+isolates people inside that directory. Android requires this process boundary
+in addition to per-person profiles; see the
+[WebView API](https://developer.android.com/reference/android/webkit/WebView#setDataDirectorySuffix(java.lang.String)).
+The containing app keeps its existing WebView directory and cookies.
