@@ -62,12 +62,10 @@ try {
       }
     }
     const menu = async label => {
-      const tasks = page.locator('[role="dialog"]').filter({ has: page.locator('[data-finance-task]') })
-        .filter({ visible: true })
+      const tasks = page.locator('[data-finance-task]').filter({ visible: true })
       for (let depth = 0; depth < 8 && await tasks.count(); depth++) {
         await page.keyboard.press('Escape')
         await page.evaluate(async () => (await import('/src/navigation/transition-state.ts')).whenStackSettled())
-        await page.locator('[data-finance-task]').waitFor({ state: 'hidden' })
       }
       assert.equal(await tasks.count(), 0, 'Close the real task before using the background menu')
       const nav = page.getByRole('navigation', { name: 'Finance', exact: true })

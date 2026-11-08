@@ -1,4 +1,4 @@
-param([ValidateSet('before', 'after')][string]$Mode = 'after')
+param([ValidateSet('before', 'after')][string]$Mode = 'after', [switch]$Documents)
 $ErrorActionPreference = 'Stop'
 $mutex = [Threading.Mutex]::new($false, 'Local\NessieFinanceVerification')
 $acquired = $false
@@ -15,7 +15,9 @@ try {
   $env:NESSIE_UI_CATALOG_E2E_FIXTURE = '1'
   $env:CHROMIUM_PATH = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
   $env:FINANCE_RESIDUAL_BASE = if ($Mode -eq 'before') { '1' } else { '0' }
-  $env:FINANCE_EVIDENCE_DIR = "D:/BuildArtifacts/nessie/finance-completeness-20261107/integration-final-residuals/$Mode"
+  $env:FINANCE_RESIDUAL_DOCUMENTS = if ($Documents) { '1' } else { '0' }
+  $area = if ($Documents) { 'integration-final-documents' } else { 'integration-final-residuals' }
+  $env:FINANCE_EVIDENCE_DIR = "D:/BuildArtifacts/nessie/finance-completeness-20261107/$area/$Mode"
   node --import tsx admin/e2e/finance-mock/post-fix/final-residuals.mjs
   if ($LASTEXITCODE -ne 0) { throw "Final Finance residuals $Mode exited $LASTEXITCODE" }
 } finally {

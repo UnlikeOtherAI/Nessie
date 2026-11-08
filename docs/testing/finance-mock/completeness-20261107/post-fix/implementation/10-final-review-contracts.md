@@ -28,3 +28,17 @@ Evidence is outside Git at
 The broader family replay still has unresolved receipt, scan and statement
 checks, plus earlier unaccepted families. No combined acceptance or statutory
 readiness is claimed.
+
+The base replay completed both widths and reproduced the account-ID, transfer
+destination, false schedule replacement and stale report-period defects. The
+first current replay reached all those flows at both widths, then a phone
+assertion incorrectly asked for a desktop table-cell accessible name. Its image
+inspection also caught a real positive credit total in the summary beneath the
+signed table; that summary now uses the document sign. This run is not accepted.
+The journey's optional `-Documents` tranche covers reference rejection/recovery,
+unlink followed by export, and the Czech rate label through language settings.
+
+Recovery harness corrections follow existing product contracts: receipt
+net/tax/total mismatches mark Total; a locked-entry test first completes its
+statement; nested reconciliation Cancel returns to setup before account Cancel;
+the home journey retires the actual Finance tasks before using background menus.

@@ -153,6 +153,7 @@ export const statementFlows = async ({ page, width, start, at, click, records, p
     await click(name === 'Company card' ? 'Reconcile statement' : 'Reconcile', setup); await task(setup)
     await click('Review matched balance', ready); await task(ready)
     const before = await records()
+    await click('Cancel', setup)
     await click('Cancel', name === 'Company card' ? 'account_card' : 'account_eur')
     await assertNoCashChange(before)
     await click(name === 'Company card' ? 'Reconcile statement' : 'Reconcile', setup)

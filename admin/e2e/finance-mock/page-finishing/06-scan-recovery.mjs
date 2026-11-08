@@ -202,7 +202,14 @@ try {
       flows.push({ width, task, result: await visibleScreen().getAttribute('data-finance-screen'),
         checks: ['ordinary entry', 'empty', 'invalid type', 'select', 'cancel', 'reopen', 'replace', 'check outcome'] })
     }
-    await start('statement'); await click('Correct a reconciled entry'); await wait('locked_transaction')
+    await start('accounts')
+    await page.getByRole('button', { name: /Main account/ }).first().click(); await wait('account')
+    await click('Reconcile account'); await wait('reconcile')
+    await click('Start matching'); await wait('reconcile_match')
+    await click('Investigate difference'); await wait('reconcile_difference')
+    await click('Match this refund'); await wait('reconcile_ready')
+    await click('Finish reconciliation'); await wait('statement')
+    await click('Correct a reconciled entry'); await wait('locked_transaction')
     await capture('locked-entry-choice'); await click('Keep unchanged'); await wait('statement')
     await click('Correct a reconciled entry'); await wait('locked_transaction')
     await page.keyboard.press('Escape')
