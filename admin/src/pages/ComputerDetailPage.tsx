@@ -138,7 +138,7 @@ export const ComputerDetailContent = ({ teamId, teamName, viewerUserId }: Comput
         onBack={onBack}
         pending={pending}
         slots={{
-          software: <ComputerSoftwarePanel canManage={computer.canManage} executorId={executorId} />,
+          software: <ComputerSoftwarePanel canManage={computer.canManage} computerName={computer.name} executorId={executorId} />,
           activity: computer.canManage && data.record?.scope.kind === 'private'
             ? <ExecutorStandingAccessPanel executorId={executorId} /> : undefined,
           notice: <ComputerOwnerConfirmation executorId={executorId} owner={data.record?.pairedByViewer === true} />,

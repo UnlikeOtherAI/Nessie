@@ -58,7 +58,8 @@ try {
     const panel = page.getByTestId('computer-software')
     const picture = name => page.screenshot({ animations: 'disabled', path: resolve(output, name + '-' + width + '.png') })
     await open()
-    await panel.getByText('Automatic updates are off.', { exact: true }).waitFor()
+    await panel.getByText('Automatic updates are off.', { exact: false }).waitFor()
+    await panel.getByText('Change this in Settings in Nessie Computer on Studio Mac.', { exact: false }).waitFor()
     await picture('available')
     await panel.getByRole('button', { name: 'Update to ' + nextVersion, exact: true }).click()
     await panel.getByText('Update requested. Waiting for this computer.', { exact: true }).waitFor()
@@ -68,6 +69,7 @@ try {
     requested = false
     state = { ...state, phase: 'downloading', targetVersion: nextVersion }
     await panel.getByText('Downloading version ' + nextVersion + '…', { exact: true }).waitFor({ timeout: 20_000 })
+    assert.equal(await panel.getByRole('button').count(), 0, 'progress replaces the update action')
     await picture('downloading')
     state = { ...state, phase: 'installing' }
     await panel.getByText('Installing version ' + nextVersion + '…', { exact: true }).waitFor({ timeout: 20_000 })

@@ -11,7 +11,9 @@ const PHASE_WORDS = {
 } as const
 
 /** Installed version and the update action, reached from the computer's existing Overview. */
-export const ComputerSoftwarePanel = ({ executorId, canManage }: { executorId: string; canManage: boolean }) => {
+export const ComputerSoftwarePanel = ({ executorId, computerName, canManage }: {
+  executorId: string; computerName: string; canManage: boolean
+}) => {
   const { t } = useTranslation('computerPage')
   const record = useComputerSoftware(executorId)
   const request = useRequestComputerUpdate()
@@ -24,7 +26,7 @@ export const ComputerSoftwarePanel = ({ executorId, canManage }: { executorId: s
   const queued = record.data?.softwareUpdateRequested || Boolean(accepted && accepted.requestId !== software?.requestId)
   const progressing = software && ['checking', 'downloading', 'waiting', 'installing', 'restarting'].includes(software.phase)
   const available = software?.availableVersion && software.availableVersion !== software.installedVersion
-  const canUpdate = canManage && software?.canInstall && (available || software.phase === 'failed' || failed)
+  const canUpdate = canManage && software?.canInstall && !progressing && (available || software.phase === 'failed' || failed)
   const changed = attempt.current?.executorId === executorId && software
     && software.installedVersion !== attempt.current.fromVersion && software.phase === 'idle'
   const update = () => {
@@ -55,7 +57,8 @@ export const ComputerSoftwarePanel = ({ executorId, canManage }: { executorId: s
               {t('software.version', { version: software.installedVersion })}
             </p>
             <p className="text-sm text-[color:var(--tx2)]">
-              {t(software.automatic ? 'software.automaticOn' : 'software.automaticOff')}
+              {t(software.automatic ? 'software.automaticOn' : 'software.automaticOff')}{' '}
+              {t('software.automaticHint', { name: computerName })}
             </p>
           </> : null}
           <p className="text-sm text-[color:var(--tx2)]" role="status">{status}</p>

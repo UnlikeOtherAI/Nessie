@@ -220,7 +220,7 @@ const Fixture = () => {
       <main className="flex min-h-screen min-w-0 flex-1 flex-col">
         {page === 'computer' ? (
           <ComputerPage actions={noActions} computer={computer} now={NOW} onBack={() => undefined}
-            slots={{ software: params.has('software') ? <ComputerSoftwarePanel canManage={computer.canManage}
+            slots={{ software: params.has('software') ? <ComputerSoftwarePanel canManage={computer.canManage} computerName={computer.name}
               executorId="11111111-0000-4000-8000-000000000001" /> : undefined,
             notice: <ComputerOwnerConfirmation executorId={computer.id}
               owner={params.get('owner') === 'unconfirmed'} /> }}

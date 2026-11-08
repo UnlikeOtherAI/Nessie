@@ -372,6 +372,7 @@
     "version": "Nessie Computer {{version}}",
     "automaticOn": "Automatické aktualizace jsou zapnuté.",
     "automaticOff": "Automatické aktualizace jsou vypnuté.",
+    "automaticHint": "Toto nastavení změníte v Nastavení v aplikaci Nessie Computer na počítači {{name}}.",
     "loading": "Načítání verze softwaru…",
     "readFailed": "Stav softwaru se nepodařilo načíst.",
     "retryRead": "Zkusit znovu",

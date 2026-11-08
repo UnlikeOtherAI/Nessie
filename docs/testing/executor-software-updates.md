@@ -113,10 +113,12 @@ an upgrade or full machine restart. Public Windows recovery PR #19 merged at
 
 The signed catalog publisher also now has immutable-history and interrupted
 channel-upload recovery source tests. GitHub release immutability is enabled;
-no new immutable package release or catalog has been published. The original
-Opus screenshot review failed before reviewing images because of its weekly
-provider limit. The user authorized a Codex replacement; the same screenshot
-pairs remain available for that review. No installed A-to-B journey has passed,
+no new immutable package release or catalog has been published. The Codex replacement review inspected all 29 Nessie and Linux PNGs. Its three
+findings are addressed: the reminder says 24 hours, the automatic preference
+names its local Settings doorway and computer, and progress replaces the Update
+action. The shared local failure notice also names Check for updates. A separate
+reminder-success notice was omitted: the saved preference and dismissed offer
+are verified through the existing coordinator state and reload journey. No installed A-to-B journey has passed,
 and the update system is not complete. Ubuntu umac is excluded at the user’s request.
 
 ## Displayed date verification
@@ -126,7 +128,12 @@ last-seen time with its recorded event, including UTC conversion, browser locale
 relative-time boundaries and recovery after a restart. A fresh screenshot alone
 is not date evidence. At 06:00 UTC on 8 November, Maxis, Dictator and the live
 Kelpie page agreed within the read latency; the browser uses Europe/London.
-Event-to-label comparisons and reminder-day boundaries remain pending.
+The reviewed Software sections show no absolute dates or elapsed-time labels.
+The reminder was incorrectly labelled tomorrow; its policy waits exactly
+86,400,000 milliseconds. Shared console and CLI translations now say 24 hours.
+Focused state tests cover the London spring and autumn transitions, with
+notification suppressed until the exact expiry millisecond. Live event-to-label
+comparisons elsewhere in the computer view remain pending.
 
 ## Computer detail browser journey
 

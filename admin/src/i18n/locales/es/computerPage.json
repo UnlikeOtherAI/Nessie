@@ -365,6 +365,7 @@
     "version": "Nessie Computer {{version}}",
     "automaticOn": "Las actualizaciones automáticas están activadas.",
     "automaticOff": "Las actualizaciones automáticas están desactivadas.",
+    "automaticHint": "Cambia esta opción en los ajustes de Nessie Computer en {{name}}.",
     "loading": "Leyendo la versión del software…",
     "readFailed": "No se pudo consultar el estado del software.",
     "retryRead": "Reintentar",
