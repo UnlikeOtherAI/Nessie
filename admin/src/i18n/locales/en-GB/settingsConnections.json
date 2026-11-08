@@ -291,13 +291,13 @@
   },
   "localOllama": {
     "title": "Local Ollama",
-    "description": "Run your own agents on a model installed on your own computer. Nessie Desktop or a paired executor discovers Ollama there after you give that computer permission; this browser never scans your device.",
+    "description": "Run your own agents on a model installed on your own computer. Nessie Desktop or Nessie Computer finds Ollama there after you give that computer permission; this browser never scans your device.",
     "looking": "Looking for local Ollama models on this computer. Keep Nessie Desktop and Ollama open; this connection will appear when a local chat model is verified.",
     "finding": "Looking for Ollama…",
     "find": "Find Ollama on this computer",
-    "pairedExecutors": "Open paired executors",
+    "pairedExecutors": "Open your computers",
     "prepareFailed": "Nessie could not prepare this computer.",
-    "notConnected": "No local computer is connected yet. On this computer, prepare Nessie Desktop; on another computer, open its paired executor. Once it reports a local model, select it from an agent’s Model section.",
+    "notConnected": "No computer is connected yet. On this computer, set up Nessie Desktop; on another one, open Nessie Computer there. Once it reports a local model, choose it in an agent’s Model section.",
     "desktopLabel": "Nessie Desktop"
   },
   "googleCapability": {
@@ -456,7 +456,7 @@
       "terminationUncertain": "Confirm on this computer that the previous Ollama request has stopped before resuming local models.",
       "paused": "Paused — resume when this computer is ready to accept an agent request.",
       "unknown": "Unknown — Nessie cannot currently verify this connection.",
-      "offline": "Offline — start Nessie Desktop or its executor on this computer.",
+      "offline": "Offline: open Nessie Desktop or Nessie Computer on this computer.",
       "onlineNoModels": "Online — no verified local chat model has been published.",
       "onlineReady": "Online — ready for a selected local model.",
       "onlineLabel": "Online",
@@ -470,7 +470,7 @@
       "resume": "Resume local models",
       "pause": "Pause local models",
       "disconnect": "Disconnect local models",
-      "disconnectBody": "Agents will stop using this computer’s local models. The executor pairing and other machine permissions stay connected.",
+      "disconnectBody": "Agents will stop using this computer’s local models. The computer stays connected to Nessie with its other permissions.",
       "disconnectConfirm": "Disconnect",
       "disconnectTitle": "Disconnect local models?"
     },
@@ -478,7 +478,7 @@
       "modelUnavailable": "This local model is no longer available. Refresh Connected accounts and choose it again."
     },
     "chatgpt": {
-      "setup": "Sign in to ChatGPT locally on a supported paired computer, then choose it for your private agents.",
+      "setup": "Add a ChatGPT plan in Nessie Computer on one of your computers, under AI, then choose it for your private agents.",
       "unavailableHere": "ChatGPT plans can’t be connected to this Nessie service. Agents here use the team’s AI models or your other AI plans.",
       "terminationUncertain": "The previous request may still be running at OpenAI. Check it on this computer before resuming.",
       "actionFailed": "Could not update your ChatGPT connection. Try again.",
@@ -490,7 +490,7 @@
       "disconnect": "Disconnect ChatGPT from Nessie",
       "disconnectBody": "Your private agents will stop using this connection. Sign out on the computer to remove its local ChatGPT sign-in.",
       "disconnectTitle": "Disconnect ChatGPT from Nessie?",
-      "title": "ChatGPT"
+      "title": "ChatGPT plans"
     },
     "openComputer": "Open computer",
     "advanced": "Advanced",

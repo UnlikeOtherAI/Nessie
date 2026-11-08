@@ -75,14 +75,14 @@
       "title": "Co mohou agenti na počítači dělat",
       "read": "Číst soubory ve složkách, které sdílíte",
       "edit": "Upravovat kopii složky, kterou schválíte, než se změní skutečné soubory",
-      "run": "Spouštět programy, které povolíte",
+      "run": "Spouštět aplikace od UnlikeOtherAI, Claude Code, Codex a T3 Code; u jiného programu se vás nejdřív zeptá",
       "browse": "Používat weby, které povolíte, ve vlastním prohlížeči",
       "code": "Spouštět asistenty pro programování (Claude Code, Codex), které můžete sledovat",
-      "apps": "Používat aplikace na tom počítači, které povolíte"
+      "apps": "Používat místní aplikace nainstalované na tom počítači, pokud je nevypnete"
     },
     "decides": {
       "title": "Kdo rozhoduje",
-      "body": "Vy, na tom počítači: které složky, programy a weby smějí agenti používat, se nastavuje v Nessie Computer na daném stroji, a jen tam. Tady volíte, kteří agenti a kteří lidé smějí počítač vůbec používat."
+      "body": "Vy, na tom počítači. Nessie Computer tam určuje, které složky, programy, weby a místní aplikace smějí agenti používat. Tady volíte, kteří agenti a lidé smějí počítač vůbec používat."
     },
     "connects": {
       "title": "Jak se připojuje",
@@ -124,7 +124,7 @@
     "syncing": "Drží vaše dokumenty ve složce"
   },
   "connectRow": {
-    "body": "Na tom stroji otevřete <strong>Nessie Computer</strong> a zvolte <strong>Přidat tým</strong>. Až se zeptá na webovou adresu Nessie, zadejte <addr/>. Pak zobrazí osmimístný kód: tady stiskněte Přidat počítač a kód zadejte.",
+    "body": "Na tom stroji otevřete <strong>Nessie Computer</strong> a zvolte <strong>Připojit tým</strong>. Zobrazí osmimístný kód: tam stiskněte <strong>Otevřít Nessie a dokončit</strong>, nebo tady stiskněte Přidat počítač a kód zadejte. Na vlastním serveru Nessie vaší organizace je jeho adresa <addr/>.",
     "then": "Pak ho připojte",
     "step2": "Krok 2 · Připojte ho k Nessie"
   },
@@ -162,7 +162,7 @@
     "intro": {
       "lead": "Agent v Nessie nemá vlastní počítač. Aby mohl otevírat soubory, spouštět programy nebo používat web, potřebuje jeden z vašich.",
       "app": "Nainstalujte <strong>Nessie Computer</strong> na Mac, PC nebo linuxový stroj, který má agent používat — každý počítač potřebuje vlastní kopii. Je to samostatná aplikace, ne Nessie samotné: hledejte ikonu s plusem.",
-      "choose": "Na tom počítači volíte, které složky, programy a weby smí používat. Nic se nezmění, dokud to neschválíte."
+      "choose": "Na tom počítači volíte jeho složky a weby. Aplikace od UnlikeOtherAI, Claude Code, Codex a T3 Code běží automaticky; u jiného programu se vás nejdřív zeptá."
     },
     "phone": "Jste na telefonu? Instalaci proveďte přímo na počítači. Pak se sem vraťte a zadejte jeho kód.",
     "anotherComputer": "Instalovat na jiný počítač",

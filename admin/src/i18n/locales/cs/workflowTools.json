@@ -114,14 +114,14 @@
     "source": {
       "builtin": "Vestavěné",
       "custom": "Vlastní",
-      "executor": "Executor",
+      "executor": "Počítač",
       "mcp": "MCP",
       "session": "Relace"
     }
   },
   "transport": {
     "direct": "Přímo",
-    "executor": "Executor",
+    "executor": "Počítač",
     "mcp": "MCP",
     "http": "HTTP",
     "stdio": "stdio",
