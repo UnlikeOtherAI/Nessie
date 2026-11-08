@@ -13,7 +13,7 @@ combined qualification.
 
 | Check | Observed result | Scope |
 | --- | --- | --- |
-| Strict original engine build | Passed through public `b75e7d7` | Shared portable contract declarations, selected original Codex adapter and immutable serialization; manifest `a374fe2b145222844305c7798f49f2688644f474335eef1e3ba937b8a3b975fa` |
+| Strict original engine build | Passed with original command capture | Shared portable contract declarations, selected original Codex adapter and immutable serialization; current manifest `17a8f6147799aeba1284105572abc7d685eeb7cb26b11e9ef6646e39e04b2b9b` |
 | Engine and client focused Turbo suites | 13 engine and 20 client tests passed; zero skips | Original SQLite/history behavior, strict consumers, JSON declaration regression and browser client behavior through public `b75e7d7` |
 | Combined CLI/server compilation | Passed after integration fixes | Engine, protocol, executor and backend prerequisites; final worker/API serial rebuilds passed at the unchanged 5120 MiB limit |
 | Server declaration boundary Turbo suite | 236 passed, zero skips | API and worker exports and transitive declarations; explicit browser-client and billing-protocol mappings |
@@ -32,7 +32,7 @@ combined qualification.
 | Retained-owner Turbo suite | 19 passed, zero skips | Honest legacy diagnostic exclusion plus actual retained-import authority/SQL fixtures |
 | Original native session authority Turbo suite | 19 passed, zero skips | Actual accepted starts/shares, UOA grant guard, epoch fencing, local viewer and selected-team cases |
 | Public signed-lane/effect Turbo suite | 23 passed, zero skips | Actual effect signatures, exact correlation, finite fragments, cold inspection ACK lifecycle and finite native HTTP fetch boundaries |
-| Executor runtime Turbo suite | 73 passed, zero skips | Real external state/writer, original selection, inspection cleanup, Codex encoder/write ACK, correlated native relay, shared secret-plan codec, terminal slots and selected original provider/factory refusals |
+| Executor runtime Turbo suite | 82 passed, zero skips | Real external state/writer, original selection, inspection cleanup, Codex encoder/write ACK, correlated native relay, shared secret-plan codec, terminal slots, selected original provider/factory refusals and scoped original command capture |
 | Packaged-runtime/personal-inference Turbo suite | 63 passed, zero skips | Real copied host runtime/CLI, both licence layouts, missing-authorizer refusal and personal process fences |
 | Private assignment/lifecycle Turbo suite | 43 passed, zero skips | Actual isolated PostgreSQL after `11004`; deletion/placement invalidation, change-and-restore rejection, no-op/reprepare/token rotation and canonical owner/admin lifecycle authority |
 | Public private-assignment/byte Turbo suite | 42 passed, zero skips | Synthetic ChildProcess uses its actual pipe array; dedicated secret-delivery MAC/ACK boundary; byte-stream EOF remains separate from native positive clearance |
@@ -106,6 +106,31 @@ passed in this checkout, with 512 MiB test processes and 5120 MiB compiler child
 The unused root-owned Vite presentation fixture was stopped; its evidence and
 external state remain retained. No signed installation or provider execution is
 established by these results.
+
+Public `1b244b348c050f8db33c00085567cd5948460bc5` captures the original launch's actual parent/child/thread/message edge
+before the initial `message.dispatch`; refusal prevents dispatch and retains the
+original launch error type. The protected launch layer requires a real scoped
+recorder. The shared cold context owns an exact-parent dispatcher, so its memoized
+launch service cannot capture one reservation for later commands. Each recorder
+is registered only after real reserve/receipt acceptance, and closes terminally
+on source loss, substitution, interruption or reservation exit. Retired original
+parents cannot register again within that source owner. The Codex factory checks
+its recorded initial edge before preparation. None of this grants an effect,
+accepts a command, changes a run-event ID or enables recovery/outbox claims.
+
+All ten source families replayed with 277 extraction and 36 privacy operations,
+combined SHA-256 `17a8f6147799aeba1284105572abc7d685eeb7cb26b11e9ef6646e39e04b2b9b`.
+Maxis passed 15 producer, 14 privacy and 37 actual-source cases, then the strict
+producer/protocol/CLI builds and 13 engine/82 runtime cases, all zero skips. The
+470-file composite consumer still used 77 contract declarations and zero
+dependency implementations. Matching the existing pnpm store fixed a setup-only
+no-TTY install refusal; no dependency resolution or lock changed. Evidence is in
+`.artifacts/qualification/command-lineage-{source-tests,request-tests,build,cli-build,runtime-engine-tests}.log`.
+The final CLI build follows the successful unchanged dependency builds; the
+focused suites use Turbo `--only` against those exact built prerequisites.
+No native build, installed launch or production user journey was performed for
+this TypeScript tranche. Full activation and effect-command propagation remain
+unfinished; production `open` still refuses.
 
 The broader `test:ui:site-agents` run passed 18 of 22 cases. Three sign-in
 fixtures still expect the retired “Sign in with SSO” page and one selector
