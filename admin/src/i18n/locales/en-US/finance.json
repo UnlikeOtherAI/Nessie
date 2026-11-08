@@ -438,5 +438,20 @@
     "newSupplier": "New supplier",
     "newTemplate": "New template",
     "newTransaction": "New transaction"
+  },
+  "receiptLines": {
+    "edit": "Edit receipt line",
+    "add": "Add receipt line",
+    "net": "Line net",
+    "tax": "Line tax",
+    "total": "Line total",
+    "documentTotal": "Document total",
+    "returnToReceipt": "Back to receipt"
+  },
+  "receiptPrecision": {
+    "yen": "Enter a whole number of yen. JPY has no decimal places.",
+    "dinar": "Enter no more than three decimal places for KWD.",
+    "reviewAmount": "Review corrected amount",
+    "checkAmount": "Check amount"
   }
 }

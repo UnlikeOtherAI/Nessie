@@ -438,5 +438,20 @@
     "newSupplier": "Nuovo fornitore",
     "newTemplate": "Nuovo modello",
     "newTransaction": "Nuova transazione"
+  },
+  "receiptLines": {
+    "edit": "Modifica riga della ricevuta",
+    "add": "Aggiungi riga alla ricevuta",
+    "net": "Imponibile delle righe",
+    "tax": "Imposta delle righe",
+    "total": "Totale delle righe",
+    "documentTotal": "Totale del documento",
+    "returnToReceipt": "Torna alla ricevuta"
+  },
+  "receiptPrecision": {
+    "yen": "Inserisci un importo intero in yen. JPY non prevede decimali.",
+    "dinar": "Inserisci al massimo tre decimali per KWD.",
+    "reviewAmount": "Verifica importo corretto",
+    "checkAmount": "Verifica importo"
   }
 }
