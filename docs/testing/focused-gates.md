@@ -971,3 +971,13 @@ against the Finance entry fixture: member, owner, admin and superuser navigation
 desktop and phone, native overflow and Clients doorway, and denied direct links.
 Set `FINANCE_EVIDENCE_DIR` outside the worktree. The fixture mounts the real
 section gate and navigation controls; unrelated backend reads are synthetic.
+
+Finance compact tasks: `DATABASE_URL=… pnpm exec turbo run test:finance-session
+--filter=@nessie/admin --concurrency=2` covers the explicit 495-route disposition
+and existing domain reducers (pure browser-local units, no database coverage).
+Local-only `node admin/e2e/finance-mock/implementation/compact-tasks.mjs` checks
+representative dialogs, ordinary doorways, validation/cancel/Back, deep links and
+shared Help/WebMCP at 1280/390. Set the owned ports, `CHROMIUM_PATH` and an external
+`FINANCE_EVIDENCE_DIR`; `FINANCE_COMPACT_BASE=1` serves the actual immutable base
+modules through the source fixture without changing checkouts. See the
+[implementation report](finance-mock/completeness-20261107/implementation/compact-tasks.md).
