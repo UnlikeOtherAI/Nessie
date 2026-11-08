@@ -213,6 +213,7 @@ const EXECUTOR_DAEMON_SESSION_ROUTES = new Set([
   '/api/executor-daemon/t3/source-unavailable',
   '/api/executor-daemon/t3/operations',
   '/api/executor-daemon/t3/effect-authority',
+  '/api/executor-daemon/t3/native-execution',
   '/api/executor-daemon/t3/catalog',
   '/api/executor-daemon/browser-cookie-imports/pending',
   '/api/executor-daemon/browser-cookie-imports/upload',

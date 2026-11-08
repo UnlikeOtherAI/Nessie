@@ -4,7 +4,7 @@ import { captureT3OperationReference, type T3OperationAdmission } from './operat
 import { T3EnvironmentError } from './errors.js'
 import { lockT3HumanAuthorityRows } from './authority-locks.js'
 import { consumeT3ActorToolGrant } from './actor-tool-grant.js'
-import { executorT3ToolOperations } from '@nessie/schemas/t3-session'
+import { codingSessionActorGrantKeys } from '../../coding-session-actor-grants.js'
 import { acquireAgentToolPolicyLock } from '@nessie/runtime'
 
 const locked = new WeakMap<object, Set<T3OperationAdmission>>()
@@ -51,12 +51,11 @@ export const lockT3OperationAdmissions = async (
   const registry = references.flatMap(reference => {
     if (reference.kind !== 'actor' || reference.initiation.entrypoint === 'gateway'
       || reference.actor.actionContext.agentCredentialId) return []
-    const operation = executorT3ToolOperations().find(item => item.kind === 'finite'
-      && item.method === reference.operation.method && item.command === reference.operation.command)
-    if (!operation) throw new T3EnvironmentError('T3_ENVIRONMENT_SCOPE_DENIED')
+    const keys = codingSessionActorGrantKeys({ ...reference.operation,
+      scope: reference.purpose === 'command' ? 'coding_sessions_execute' : 'coding_sessions_read' })
+    if (!keys) throw new T3EnvironmentError('T3_ENVIRONMENT_SCOPE_DENIED')
     return [Prisma.sql`(organization_id = ${reference.actor.tenant.organizationId}::uuid
-      AND tool_id IN (${reference.purpose === 'command' ? 'coding_sessions_execute' : 'coding_sessions_read'},
-        ${operation.name}))`]
+      AND tool_id IN (${Prisma.join(keys)}))`]
   })
   if (registry.length) await tx.$queryRaw(Prisma.sql`
     SELECT id FROM tool_registry_entries WHERE scope_key = 'builtin' AND (${Prisma.join(registry, ' OR ')})

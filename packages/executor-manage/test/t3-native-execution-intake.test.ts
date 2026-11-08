@@ -1,0 +1,62 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { T3NativeExecutionIntakeSchema } from '../src/t3-session/broker/native-execution-codec.js'
+import { signT3NativeExecutionAdmission } from '../src/t3-session/broker/native-execution-signing.js'
+import type { T3NativeExecutionAdmission } from '../src/t3-session/authorization/native-execution-admission.js'
+import { exchangeT3NativeExecution, type T3NativeExecutionDeps } from '../src/t3-session/broker/native-execution.js'
+import { t3BrokerFixture } from './t3-broker.fixture.js'
+
+const envelope = { executorId: '11111111-1111-4111-8111-111111111111', connectionEpoch: '1',
+  observedAt: '2026-11-08T10:00:00.000Z', signature: 'a'.repeat(86) }
+const selection = { ...envelope, environmentId: 'original/environment', correlationId: 'original/correlation',
+  relayHmac: `hmac-sha256:${'a'.repeat(64)}`, operation: 'execution.phase',
+  input: { phase: 'reserve', graphId: 'b'.repeat(64) } }
+
+test('native intake selects protected state and rejects caller-authored authority', () => {
+  assert.equal(T3NativeExecutionIntakeSchema.safeParse(selection).success, true)
+  for (const field of ['actor', 'initiation', 'request', 'runtimeGeneration', 'launchDigest',
+    'sourceRootKey', 'credentialBindingId', 'publicKey', 'nativeId', 'providerSessionId']) {
+    assert.equal(T3NativeExecutionIntakeSchema.safeParse({ ...selection, [field]: 'invented' }).success, false, field)
+    assert.equal(T3NativeExecutionIntakeSchema.safeParse({ ...selection,
+      input: { ...selection.input, [field]: 'invented' } }).success, false, field)
+  }
+  assert.equal(T3NativeExecutionIntakeSchema.safeParse({ ...selection,
+    input: { phase: 'launch', reservationId: 'b'.repeat(64) } }).success, false)
+  assert.equal(T3NativeExecutionIntakeSchema.safeParse({ ...envelope,
+    operation: 'execution.issuer.pending', executorIds: [envelope.executorId] }).success, false)
+})
+
+test('application signer cannot sign a DTO cast to an opaque native admission', () => {
+  // There is deliberately no positive seal fixture or caller-supplied validator.
+  // Capture must reject before touching the (intentionally invalid) signing key.
+  let keyRead = false
+  const issuer = { kid: 'fixture', get privateKeyPem() {
+    keyRead = true; throw new Error('Signing key must not be read.')
+  } }
+  assert.throws(() => signT3NativeExecutionAdmission(issuer,
+    { phase: 'reserve', reservationId: 'b'.repeat(64) } as unknown as T3NativeExecutionAdmission))
+  assert.equal(keyRead, false)
+})
+
+const databaseTest = process.env.DATABASE_URL ? test : test.skip
+databaseTest('native machine intake verifies the enrolled daemon key and purpose before authority reads', async t => {
+  const f = await t3BrokerFixture(t)
+  // Missing authority and signing services are intentional: denied machine
+  // requests must never reach human refresh, phase issuance or private key use.
+  const deps = { prisma: f.prisma, publicOrigin: 'https://nessie.test' } as T3NativeExecutionDeps
+  const signer = { kid: 'fixture', privateKeyPem: 'not-a-key' }
+  const poll = { operation: 'execution.issuer.pending' }
+  const forged = { ...f.signed('t3_native_execution', poll), signature: 'a'.repeat(86) }
+  await assert.rejects(exchangeT3NativeExecution(deps, signer, forged), { code: 'EXECUTOR_DAEMON_PROOF_INVALID' })
+  for (const domain of ['retained_import', 't3_effect_authority', 't3_operations']) {
+    await assert.rejects(exchangeT3NativeExecution(deps, signer, f.signed(domain, poll)),
+      { code: 'EXECUTOR_DAEMON_PROOF_INVALID' })
+  }
+  const stale = f.signed('t3_native_execution', { ...poll, connectionEpoch: '2' })
+  await assert.rejects(exchangeT3NativeExecution(deps, signer, stale), { code: 'EXECUTOR_CONNECTION_FENCED' })
+  const missingRelay = f.signed('t3_native_execution', { operation: 'execution.phase',
+    environmentId: f.environmentId, correlationId: 'no-relay', relayHmac: `hmac-sha256:${'a'.repeat(64)}`,
+    input: { phase: 'reserve', graphId: 'b'.repeat(64) } })
+  await assert.rejects(exchangeT3NativeExecution(deps, signer, missingRelay),
+    { code: 'T3_EXECUTION_RELAY_UNAVAILABLE' })
+})

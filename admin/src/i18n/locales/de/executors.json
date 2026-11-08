@@ -196,7 +196,26 @@
     "more": "Weitere Sitzungen laden",
     "actions": "Aktionen",
     "computerView": "Computeransicht",
-    "monitor": "Überwachung"
+    "monitor": "Überwachung",
+    "t3": {
+      "noSources": "Noch sind keine T3-Quellen freigegeben. Fordern Sie über Verlauf importieren Zugriff an.",
+      "sourceDetails": "Quelldetails",
+      "views": "Verlaufsansicht",
+      "active": "Aktiv",
+      "archive": "Archiviert",
+      "back": "Zurück zur Liste",
+      "retry": "Erneut versuchen",
+      "unavailable": "Der Verlauf ist nicht verfügbar. Verbinden Sie diesen Computer erneut und versuchen Sie es noch einmal.",
+      "denied": "Der Zugriff auf diese Quelle wurde verweigert oder widerrufen.",
+      "offline": "Dieser Computer ist offline. Verbinden Sie ihn erneut und versuchen Sie es noch einmal.",
+      "stale": "Diese Quelle hat sich geändert. Laden Sie die Liste neu, bevor Sie fortfahren.",
+      "family": "Verwandte Threads",
+      "working": "In Arbeit",
+      "snoozed": "Zurückgestellt",
+      "settled": "Abgeschlossen",
+      "empty": "Keine Threads in dieser Ansicht.",
+      "older": "Ältere abgeschlossene Threads laden"
+    }
   },
   "retainedImport": {
     "review": {

@@ -7,6 +7,7 @@ export * from './executor-session-changes.js'
 export * from './executor-session-alerts.js'
 export * from './executor-session-shares.js'
 export * from './executor-session-catalog.js'
+export { readExecutorT3Catalog, readExecutorT3CatalogForTool } from './t3-session/catalog.js'
 export { canReadExecutorSession } from './executor-session-access.js'
 export { readExecutorSessionMetadata } from './executor-session-metadata.js'
 
@@ -295,6 +296,11 @@ export {
 export { runFolderSyncSweeps } from './folder-sync-sweeps.js'
 export { readExecutorMonitor } from './executor-monitor.js'
 export * from './t3-session/environments/index.js'
+export { T3ExecutionIssuerEnrollmentInputSchema, T3ExecutionIssuerApproveInputSchema,
+  consumeT3ExecutionIssuerOffer, pendingT3ExecutionIssuerChallenges, consumeT3ExecutionIssuerProof,
+  createT3ExecutionIssuerEnrollment, readT3ExecutionIssuerEnrollment, startT3ExecutionIssuerVerification,
+  approveT3ExecutionIssuerEnrollment,
+  revokeT3ExecutionIssuerEnrollment } from './t3-session/authorization/native-execution-issuer.js'
 export { recordT3ExecutorReceipt } from './t3-session/receipts/intake.js'
 export { expireT3Deliveries } from './t3-session/receipts/expiry.js'
 export { recordT3SourceUnavailable } from './t3-session/source-index/observation.js'
@@ -306,6 +312,7 @@ export { sweepT3Broker } from './t3-session/broker/sweep.js'
 export type { T3BrokerAuthorization } from './t3-session/broker/authority.js'
 export { createT3BrokerAuthorization } from './t3-session/broker/authority.js'
 export { checkT3EffectAuthority } from './t3-session/broker/effect-authority.js'
+export { exchangeT3NativeExecution, type T3NativeExecutionDeps } from './t3-session/broker/native-execution.js'
 export { createT3BrokerBinding, createT3GatewayBinding, type T3BrokerLease } from './t3-session/broker/binding.js'
 export { createT3CodingSessionToolGateway, createT3FiniteReadGateway,
   type T3CodingSessionToolGatewayServices } from './t3-session/broker/tool-gateway.js'

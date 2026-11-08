@@ -196,7 +196,26 @@
     "more": "Cargar más sesiones",
     "actions": "Acciones",
     "computerView": "Vista del ordenador",
-    "monitor": "Supervisión"
+    "monitor": "Supervisión",
+    "t3": {
+      "noSources": "Aún no hay fuentes T3 autorizadas. Solicita acceso con Importar historial.",
+      "sourceDetails": "Detalles de la fuente",
+      "views": "Vista del historial",
+      "active": "Activos",
+      "archive": "Archivados",
+      "back": "Volver a la lista",
+      "retry": "Reintentar",
+      "unavailable": "El historial no está disponible. Vuelve a conectar este ordenador e inténtalo de nuevo.",
+      "denied": "El acceso a esta fuente se ha denegado o revocado.",
+      "offline": "Este ordenador está desconectado. Conéctalo y vuelve a intentarlo.",
+      "stale": "Esta fuente ha cambiado. Recarga la lista antes de continuar.",
+      "family": "Hilos relacionados",
+      "working": "En curso",
+      "snoozed": "Pospuestos",
+      "settled": "Finalizados",
+      "empty": "No hay hilos en esta vista.",
+      "older": "Cargar hilos finalizados más antiguos"
+    }
   },
   "retainedImport": {
     "review": {

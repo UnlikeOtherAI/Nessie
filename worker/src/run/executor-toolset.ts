@@ -75,6 +75,8 @@ const codingBridgeNames = (descriptor: unknown): ReadonlySet<string> => {
 }
 
 export type ExecutorToolset = {
+  /** Original T3 finite tools use their own catalog group and current authorized actor. */
+  t3Tools?: import('./execute/run-t3-tools.js').RunT3Tools
   machines?: Array<{ executorId: string; label: string; toolNames: ReadonlySet<string> }>
   /**
    * The first-class coding-session tools, when this run is offered them
