@@ -169,6 +169,7 @@ try {
       const names = scenario === 'readonly_menu' ? { overview: 'Current access', receipts: 'Shared receipts' }
         : { overview: 'Overview', receipts: 'Receipts', transactions: 'Transactions', accounts: 'Accounts',
           invoices: 'Invoices', suppliers: 'Suppliers', schedules: 'Scheduled entries', reports: 'Reports', preferences: 'Preferences' }
+      await menu.getByRole('link', { name: Object.values(names)[0], exact: true }).waitFor()
       assert.equal(await menu.getByRole('link').count(), Object.keys(names).length)
       for (const [key, name] of Object.entries(names)) {
         const target = navigation.destinations[scenario][key]
