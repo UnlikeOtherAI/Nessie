@@ -46,12 +46,15 @@ export const originalCodingFixture = async () => {
   await f.prisma.$transaction(tx => setExecutorAgentAccessInTransaction(tx, f.owner,
     { executorId: f.executorId, agentId: agent.id, state: 'allowed' }))
   let epoch = ''
+  let sessionPairingSource: Awaited<ReturnType<typeof claimExecutorConnection>>['sessionPairingSource']
   const connect = async () => {
     const challenge = randomUUID()
     await recordExecutorDaemonChallenge(f.prisma, { challenge, executorId: f.executorId,
       expiresAt: new Date(Date.now() + 60_000) })
-    epoch = (await claimExecutorConnection(f.prisma, { challenge, executorId: f.executorId,
-      signature: signature('nessie.executor.daemon.claim.v1', { challenge, executorId: f.executorId }) })).connectionEpoch
+    const accepted = await claimExecutorConnection(f.prisma, { challenge, executorId: f.executorId,
+      signature: signature('nessie.executor.daemon.claim.v1', { challenge, executorId: f.executorId }) })
+    epoch = accepted.connectionEpoch
+    sessionPairingSource = accepted.sessionPairingSource
     return epoch
   }
   await connect()
@@ -70,7 +73,8 @@ export const originalCodingFixture = async () => {
     }))
     return { runId: run.id, bindingId: bindings.find(binding => binding.operationKey === 'mcp.call')!.bindingId }
   }
-  const command = async (binding: Awaited<ReturnType<typeof bind>>, actor = f.owner, tool = 'session_start') => {
+  const command = async (binding: Awaited<ReturnType<typeof bind>>, actor = f.owner, tool = 'session_start',
+    args?: Record<string, unknown>) => {
     const toolCall = await f.raw.toolCall.create({ data: { agentId: agent.id, runId: binding.runId,
       executorBindingId: binding.bindingId, inputSummary: 'Synthetic coding control', toolName: 'executor_mcp_call',
       startedAt: new Date() } })
@@ -80,7 +84,7 @@ export const originalCodingFixture = async () => {
     await f.prisma.$transaction(tx => createExecutorCommand(tx, { actorContext: actor, bindingId: binding.bindingId,
       commandId, encryptionSecret: f.encryption, expiresAt: new Date(Date.now() + 60_000), queueJobId: queue.id,
       toolCallId: toolCall.id, payload: { args: { server: 'coding-sessions', tool,
-        arguments: tool === 'session_start' ? { agent: 'claude', root: 'nessie', prompt: 'Synthetic fixture' } : {} },
+        arguments: args ?? (tool === 'session_start' ? { agent: 'claude', root: 'nessie', prompt: 'Synthetic fixture' } : {}) },
       owner: { actorUserId: actor.actor.actorId, agentId: agent.id } } }))
     return commandId
   }
@@ -147,5 +151,7 @@ export const originalCodingFixture = async () => {
   return { ...f, agentId: agent.id, threadId: thread.id, channelId: channel.id, ownerKey,
     connect, bind, command, poll, result, report, start, cleanup,
     currentEpoch: () => epoch,
+    acceptedSource: () => sessionPairingSource!, machinePublicKey,
+    machinePrivateKey: privateKey.export({ type: 'pkcs8', format: 'der' }).toString('base64url'),
     signControl: (type: string, payload: unknown) => signature(`nessie.executor.daemon.${type}.v1`, payload) }
 }
