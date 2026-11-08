@@ -55,7 +55,8 @@ try {
     })
     const capture = async state => {
       if (width === 1280) await page.getByRole('navigation', { name: 'Finance', exact: true }).waitFor()
-      if (width === 390 && ['picker-created-receipt-draft', 'receipt-explicit-defaults'].includes(state)) {
+      if (width === 390 && ['picker-created-receipt-draft', 'receipt-explicit-defaults',
+        'uploaded-receipt-defaults'].includes(state)) {
         await page.locator('#finance-input_286').scrollIntoViewIfNeeded()
       }
       await page.evaluate(async () => {
@@ -92,7 +93,7 @@ try {
     }
     if (baseline) {
       const { supplierJoinBase } = await import('./supplier-joins-base.mjs')
-      await supplierJoinBase({ page, button, ready, direct, start, capture })
+      await supplierJoinBase({ page, button, ready, direct, start, capture, data })
     } else {
       const { supplierJoinFlows } = await import('./supplier-joins-flows.mjs')
       await supplierJoinFlows({ page, button, ready, direct, start, data, capture })

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { chooseSupplierForNewUpload } from './supplier-joins-intake.mjs'
 
 export const supplierJoinFlows = async ({ page, button, ready, direct, start, data, capture }) => {
   const node = id => page.locator(`[data-finance-node="${id}"]`)
@@ -82,6 +83,19 @@ export const supplierJoinFlows = async ({ page, button, ready, direct, start, da
   assert.match(await page.locator('[data-finance-screen="supplier"]').innerText(), /€49.00 EUR/)
   assert.match(await page.locator('[data-finance-screen="supplier"]').innerText(), /£108.00 GBP/)
   await capture('supplier-mixed-currency-documents')
+  const uploaded = await chooseSupplierForNewUpload({ page, button, ready, data })
+  assert.equal((await draftReceipt(uploaded)).supplierId, 'office')
+  assert.equal((await draftReceipt(uploaded)).category, 'Travel')
+  assert.equal((await draftReceipt(uploaded)).currency, 'EUR')
+  assert.equal((await draftReceipt(uploaded)).taxTreatment, 'Exempt')
+  assert.equal((await savedReceipt(uploaded)).values.supplierId, '')
+  const source = (await savedReceipt(uploaded)).sources[0]
+  await capture('uploaded-receipt-defaults')
+  await button('Save changes').click()
+  assert.equal((await savedReceipt(uploaded)).values.supplierId, 'office')
+  assert.equal((await savedReceipt(uploaded)).values.category, 'Travel')
+  assert.equal((await savedReceipt(uploaded)).sources[0].id, source.id)
+  assert.equal((await savedReceipt(uploaded)).sources[0].size, source.size)
 
   await start('Receipts')
   await page.getByLabel('Search receipts', { exact: true }).fill('OfficeLab')

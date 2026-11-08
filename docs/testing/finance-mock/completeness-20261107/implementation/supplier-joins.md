@@ -13,7 +13,7 @@ financial API or identity authority was added.
 | C17-003, supplier overlap of 01-001 | Deleted and duplicate receipts are excluded by receipt ID. The retained email copy and Harbour remain independent of OfficeLab deletion. The foundation's Harbour retirement fix is preserved and regression-tested. |
 | C17-005, supplier overlap of 01-003 | Supplier document rows, original-currency totals, saved corrections and Ready doorways read canonical, nondeleted receipt records. The pending email copy is excluded; a confirmed canonical email copy replaces the first upload in membership and totals. CN-1082 remains the separate existing business credit. |
 | C17-006 | The merge chooser carries retained/source IDs, reviews the retained profile, commits an alias once and resolves every ownership read through `selectSupplier`. Either OfficeLab identity can be retained. Keep separate and Back discard the merge draft. Cold confirmation returns to review. |
-| C17-007 | Category ID, currency and tax defaults commit separately from receipts. New manual drafts consume them on supplier selection; existing documents change only through explicit Use supplier defaults and receipt Save. Archived categories use the settings replacement selector. Saved tax treatment seeds new line suggestions. |
+| C17-007 | Category ID, currency and tax defaults commit separately from receipts. New manual and unassigned uploaded drafts consume them on first supplier selection; classified saved documents change only through explicit Use supplier defaults and receipt Save. Archived categories use the settings replacement selector. Saved tax treatment seeds new line suggestions. |
 | C17-009, supplier portion of 04-004 | Picker search has a real empty result and Clear recovery. Selection and supplier creation return an ID to the explicit owning receipt draft and route. Picker Back, supplier Cancel and receipt Cancel preserve the saved association and other drafts. The legacy no-match search field uses the supplier list query. |
 | C17-004, retained foundation with scoped repairs | New/Edit profiles still validate and save all four fields. Cancel returns to the invoking supplier or picker. The empty-state route reads the created supplier. Same-name suppliers remain distinct IDs. |
 
@@ -49,8 +49,9 @@ are unchanged.
   List, profile, picker, merge preview and default-field category labels use
   that same selector, so an archived category cannot masquerade as active.
 - `chooseReceiptSupplier(session, receiptId, supplierId, useDefaults?)` writes
-  only that receipt's pending values. It refuses deleted receipts. New drafts
-  use saved defaults; the explicit defaults action changes only a draft. Receipt
+  only that receipt's pending values. It refuses deleted receipts. New drafts,
+  including retained uploads without a supplier, use saved defaults; the explicit
+  defaults action changes only a draft. Receipt
   Save remains the only receipt commit boundary.
 
 Shared changes to retain during integration:
@@ -81,7 +82,7 @@ Shared changes to retain during integration:
 
 The new owned modules are `supplier-joins.ts`, `supplier-projection.ts`, the
 extended `supplier-record.ts`, `finance-session-supplier-joins.test.ts` and the
-three `implementation/supplier-joins*.mjs` journey files. No native, backend,
+four `implementation/supplier-joins*.mjs` journey files. No native, backend,
 provider, source-inventory, overlay or assistant implementation changed.
 
 ## Source and verification
