@@ -982,6 +982,9 @@ Appearance tabs, personal team navigation and shortcuts: [Appearance navigation]
 See [computer and conversation gates](focused-gates/live-computers.md) for the
 focused Turbo command, local browser journey and native verification scope.
 
+Retained T3 permission review uses the local-only `test:ui:retained-import`
+Turbo gate and genuine-human journey in [retained import review](retained-import-review.md).
+
 ## Superuser section rollout
 
 `pnpm exec turbo run test:section-features --filter=@nessie/admin` checks the
