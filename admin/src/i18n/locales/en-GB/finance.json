@@ -714,5 +714,16 @@
     "sourceError": "Choose an available supporting receipt or leave it empty.",
     "supportingEvidence": "Supporting receipt",
     "openSource": "Open supporting receipt"
+  },
+  "taxTreatments": {
+    "teamDefault": "Use team default",
+    "rate20": "20% VAT",
+    "rate5": "5% VAT",
+    "rate21": "21% VAT",
+    "rate12": "12% VAT",
+    "zero": "Zero rated",
+    "exempt": "Exempt",
+    "outside": "Outside scope",
+    "reverse": "Reverse charge"
   }
 }

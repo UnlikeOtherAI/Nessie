@@ -1,3 +1,4 @@
+import { projectTaxTreatments } from './tax-treatment-presentation'
 import { projectCreditDocuments } from './credit-document-presentation'
 import { projectReceiptRecord } from './receipt-record'
 import { projectLedgerRecord } from './ledger-record'
@@ -39,5 +40,6 @@ export const projectFinanceRecords = (source: MockScreen, id: string, session: F
   screen = projectPaymentTask(screen, id, session, source)
   screen = projectSourceEvidence(screen, id, session)
   screen = projectScanRecovery(projectAgentRecord(screen, id, session), id, session)
-  return projectCreditDocuments(projectTransactionFamily(screen, id, session), id, session)
+  screen = projectCreditDocuments(projectTransactionFamily(screen, id, session), id, session)
+  return projectTaxTreatments(screen, id, session)
 }

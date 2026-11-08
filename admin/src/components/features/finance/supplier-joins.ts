@@ -1,10 +1,11 @@
+import { invoiceTaxChoices } from './tax-treatment'
 import { selectSupplier, settlements, type Supplier, type SupplierId } from './business-model'
 import type { FinanceSession } from './finance-records'
 import { currencyCode, currencyPrecision, getReceipt, newManualReceipt, receiptMinor, updateReceiptDomain,
   type ReceiptRecord } from './receipt-model'
 import { resolveFinanceCategoryForNewUse } from './settings-model'
 
-export const supplierTaxChoices = ['Use team default', '20% VAT', 'Zero rated', 'Exempt']
+export const supplierTaxChoices = ['Use team default', ...invoiceTaxChoices]
 export const supplierCurrencyChoices = ['GBP', 'EUR', 'USD', 'CZK', 'JPY', 'KWD', 'Any currency']
 export const supplierAliases = (session: FinanceSession, supplierId: SupplierId): Supplier[] => {
   const owner = selectSupplier(session, supplierId)

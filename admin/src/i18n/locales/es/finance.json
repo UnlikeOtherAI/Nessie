@@ -714,5 +714,16 @@
     "sourceError": "Elige un justificante disponible o deja el campo vacío.",
     "supportingEvidence": "Justificante",
     "openSource": "Abrir el justificante"
+  },
+  "taxTreatments": {
+    "teamDefault": "Usar el valor predeterminado del equipo",
+    "rate20": "IVA del 20 %",
+    "rate5": "IVA del 5 %",
+    "rate21": "IVA del 21 %",
+    "rate12": "IVA del 12 %",
+    "zero": "Tipo cero",
+    "exempt": "Exento",
+    "outside": "Fuera del ámbito",
+    "reverse": "Inversión del sujeto pasivo"
   }
 }

@@ -101,6 +101,9 @@ dates, reasons and signed differences; obligation balances derive from those
 documents. Reviewed net/tax reductions must add up to the credit total. An
 unreviewed tax breakdown remains explicit in review and History. A credit does
 not create a cash refund or establish statutory validity.
+Invoice and receipt lines share exact decimal tax arithmetic. Explicit 5%, 12%,
+20% and 21% choices coexist with distinct zero-rated, exempt, outside-scope and
+reverse-charge treatments; currency changes never select a tax policy.
 Transfers use an atomic paired writer, including fees and scheduled occurrences.
 Completed statements protect their account period from late writes; explicit
 reopening preserves completion history and reopens later statements in that

@@ -1,3 +1,4 @@
+import { invoiceTaxChoices, lineTaxMinor } from './tax-treatment'
 import { invoiceCreditMinor, type CreditDocument, type CreditDraft } from './credit-documents'
 import { financeMovement } from './ledger-model'
 import type { FinanceSession, FinanceMovement } from './finance-records'
@@ -105,7 +106,7 @@ export const lineTotals = (item: InvoiceLine): { net: number; tax: number; total
   const scale = 10n ** BigInt(quantity.split('.')[1]?.length ?? 0)
   const product = BigInt(price) * BigInt(quantity.replace('.', ''))
   const net = Number((product + scale / 2n) / scale)
-  const tax = item.taxAmount === undefined ? item.tax === '20% VAT' ? Math.round(net / 5) : 0
+  const tax = item.taxAmount === undefined ? lineTaxMinor(net, item.tax) ?? 0
     : minorUnits(item.taxAmount) ?? 0
   return { net, tax, total: net + tax }
 }
@@ -120,9 +121,10 @@ export const validateInvoice = (record: Invoice): string | undefined => {
   if (!['GBP', 'EUR', 'USD', 'CZK'].includes(record.currency) || !record.lines.length || record.lines.some(item =>
     !item.description.trim() || !/^\d+(\.\d{1,4})?$/.test(item.quantity) || Number(item.quantity) <= 0
     || minorUnits(item.price) === undefined || item.taxAmount !== undefined && minorUnits(item.taxAmount) === undefined
-    || !['20% VAT', 'Zero rated', 'Exempt'].includes(item.tax)
+    || !invoiceTaxChoices.includes(item.tax)
     || !Number.isSafeInteger(lineTotals(item).total))) return 'invoiceLine'
-  return invoiceTotals(record).total > 0 ? undefined : 'invoiceLine'
+  const totals = invoiceTotals(record)
+  return totals.total > 0 && Object.values(totals).every(Number.isSafeInteger) ? undefined : 'invoiceLine'
 }
 export const findInvoice = (session: FinanceSession, id: string): Invoice | undefined =>
   Object.hasOwn(session.records.business.invoices, id) ? session.records.business.invoices[id as InvoiceId] : undefined

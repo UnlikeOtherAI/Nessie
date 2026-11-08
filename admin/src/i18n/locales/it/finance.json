@@ -714,5 +714,16 @@
     "sourceError": "Scegli un documento giustificativo disponibile o lascia il campo vuoto.",
     "supportingEvidence": "Documento giustificativo",
     "openSource": "Apri il documento giustificativo"
+  },
+  "taxTreatments": {
+    "teamDefault": "Usa l’impostazione predefinita del team",
+    "rate20": "IVA al 20%",
+    "rate5": "IVA al 5%",
+    "rate21": "IVA al 21%",
+    "rate12": "IVA al 12%",
+    "zero": "Aliquota zero",
+    "exempt": "Esente",
+    "outside": "Fuori campo",
+    "reverse": "Inversione contabile"
   }
 }
