@@ -202,8 +202,9 @@ is source-only until the registered original-engine gate passes. Compare exact
 session identities, catalog/item/question ordering and graph edges first. Allow
 only its enumerated field-level privacy differences, distinguishing explicit
 `[REDACTED]` from `[WITHHELD:UNKNOWN_QUESTION_PRIVACY]`. Neither marker authorizes
-skipping a session or declaring full-fidelity history. The typed known-public
-question/answer fields remain exact; mixed opaque tool/message copies have the
+skipping a session or declaring full-fidelity history. Permitted question IDs, headers/text and option labels/descriptions stay exact,
+including Claude IDs equal to question text; no wording concealment is claimed.
+The typed known-public question/answer values remain exact; mixed opaque tool/message copies have the
 documented aggregate redaction. Inert attachment IDs/types/sizes/order remain,
 with byte delivery still independently unbound.
 
