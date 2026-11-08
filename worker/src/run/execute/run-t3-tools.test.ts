@@ -92,7 +92,17 @@ test('ordinary launch composition requires exact execute grant and preserves unc
   const launchName = 't3_session_rpc_orchestration_launchThread'
   let policy: Record<string, boolean> = {}
   let registryEnabled = true
+  const protectedLaunchAccess: string[] = []
+  const forbiddenAccess = (table: string) => async () => {
+    protectedLaunchAccess.push(table)
+    throw new Error('Missing source authority must prevent attempt/runtime access')
+  }
   const db = {
+    executorT3Relay: { findUnique: forbiddenAccess('relay') },
+    executorT3ExecutionInspection: { findUnique: forbiddenAccess('inspection') },
+    executorT3Delivery: { findUnique: forbiddenAccess('delivery') },
+    executorT3CommandReceipt: { findUnique: forbiddenAccess('receipt') },
+    executorT3Runtime: { findUnique: forbiddenAccess('runtime') },
     agent: { findUnique: async () => ({ organizationId: id, deletedAt: null, toolPolicy: policy }) },
     toolRegistryEntry: { findMany: async (q: { where: { toolId: { in: string[] } } }) =>
       registryEnabled ? q.where.toolId.in.map(toolId => ({ toolId })) : [] },
@@ -134,6 +144,14 @@ test('ordinary launch composition requires exact execute grant and preserves unc
   assert.match(first.output, /reconcile_same_command/)
   assert.ok(first.output.includes(commandId))
   assert.equal(second.output, first.output, 'tool call identity cannot create a fresh mutation attempt')
+  for (const injected of [{ retry: false }, { disposition: 'unrecorded' },
+    { readerId: id }, { correlationId: 'replacement' }, { runtimeGeneration: 'caller-route' }]) {
+    for (const callId of ['main-call', 'inline-call']) {
+      const rejected = await execute(launchName, { ...args, ...injected }, callId, actor)
+      assert.equal(rejected.success, false)
+      assert.match(rejected.output, /CODING_SESSION_INPUT_REJECTED/)
+    }
+  }
   const withdrawals: Array<Record<string, boolean>> = [
     {}, { coding_sessions_read: true, [launchName]: true }, { [launchName]: true },
   ]
@@ -148,6 +166,7 @@ test('ordinary launch composition requires exact execute grant and preserves unc
   const swapped = { ...actor, tenant: { ...actor.tenant, teamId: other } }
   assert.match((await execute(launchName, args, 'retry', swapped)).output, /TOOL_NOT_GRANTED/)
   assert.equal((await toolset.dispatch(launchName, args, 'no-actor')).success, false)
+  assert.deepEqual(protectedLaunchAccess, [], 'neither main nor inline can read attempts before current source admission')
 })
 
 test('catalog composition uses exact canonical grants and refuses revoked or absent source authority', async () => {

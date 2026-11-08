@@ -79,14 +79,25 @@ the current agent policy; external callers need that scope on their current
 credential. Read permission alone does not permit launch.
 
 The gateway requires matching outer and original input `commandId`, preserves
-the original input and all extracted targets, and calls
-`admitT3ActorInspectionTarget` with the actual actor and command purpose.
-This fresh UOA/private-owner/whole-source admission selects routing only.
-`createT3RuntimeLease` checks signed runtime liveness; `executeT3Operation`
-then uses canonical inspection, protected graph proof, exact saved authority
-restoration and normal command admission. Original result projection remains
-owned by the broker. No retained read grant widens to execution, and tools
-cannot enroll keys, affirm ownership or submit a human approval.
+the original input and all extracted targets, and invokes
+`reconcileT3LaunchToolOperation` before any runtime selection on every launch.
+The producer consumes fresh UOA/private-owner/whole-source and tool authority,
+restores original routing only from authenticated encrypted spool bytes, and
+compares exact saved input, command, reader and fingerprints. A recorded attempt
+returns reconciliation immediately: no runtime lease, dispatch, acknowledgement,
+cancellation, renewal or reader reopening. Erased request bytes remain recorded
+and unknown; callers cannot supply routing or a first-attempt/retry flag.
+
+Only explicit `disposition: unrecorded` proceeds to current
+`admitT3ActorInspectionTarget`, signed `createT3RuntimeLease` and
+`executeT3Operation`. That disposition is only a snapshot. Under the executor
+lock, the broker's `requireUnrecordedT3Launch` refuses any preexisting inspection,
+relay, delivery or receipt, including a changed correlation for the same command.
+Two concurrent snapshots cannot dispatch twice. The fresh inspection creator
+alone proceeds through protected graph proof and normal command admission.
+Original result projection remains owned by the broker. No retained read grant
+widens to execution, and tools cannot enroll keys, affirm ownership or submit a
+human approval.
 
 `t3ToolLaunchIdentity` derives transport identity from the exact JSON tuple
 `[executorId, environmentId, commandId]`. SHA-256 consumes domain, NUL and tuple;
@@ -104,8 +115,17 @@ There is no automatic mutation retry. Failures after entering execution return
 with unknown prior outcome. The exchange closes only a relay it acquired;
 the gateway does not cancel a prior attempt merely because a denied retry used
 the same reader. Closed, expired or ambiguous attempts cannot reopen a reader.
-Positive cross-call reconciliation still requires the broker owner's persisted
-relay/receipt producer; the retry marker does not claim that producer exists.
+`t3LaunchReconciliationToolResult` serializes a freshly projected terminal reply
+through the original finite-result serializer. Unknown returns only canonical
+safe receipt evidence, reason, original command/correlation and optional
+`statusRead`; its MCP error bit remains true. Neither `admitted` nor
+`provider_observed` is terminal success. `statusRead` names the separate original
+`getThreadProjection` operation only when the input supplied a thread ID; the
+caller still needs that read's current grants and source authority. The gateway
+does not perform the read, and a projection is not proof of command success.
+The persisted reconciliation producer is now composed in source. Positive live
+replay, erased-frame recovery and concurrent first-dispatch qualification remain
+pending; no runtime success is implied by this registration.
 The finite deadline and 128 KiB tool envelope limit still apply. Oversized
 mutation output is unknown, never a successful truncation or proof of no effect.
 
@@ -403,9 +423,14 @@ denial, withdrawn policy/registry/team, stable transport identity and same-ID
 unavailable retries. They never inject successful authority. These fixtures
 are authored and unrun. Positive launch needs the integrated signed inspection,
 native graph and SYSTEM creator, broker result projection, and a real provider
-journey. Terminal retry/reconciliation needs its concrete persisted producer;
-no positive replay is claimed. Root must run the focused gate and rebuild the
-worker before exercising main and inline agent calls.
+journey. Reconciliation serialization fixtures now cover original terminal-error
+semantics, observed-but-unknown receipts, erased evidence, exact status targets
+and oversized refusal. Actual MCP and main/inline worker fixtures reject caller
+retry/disposition/reader/routing fields and refuse attempt/runtime access before
+current authority. The broker's integrated PostgreSQL fixtures cover erased
+spools and racing first-dispatch snapshots. All new fixtures are authored and
+unrun here; no positive replay is claimed. Root must run both focused gates and
+rebuild the worker before exercising main and inline agent calls.
 
 After integration, exercise both real tool surfaces against all three sources:
 full source-filtered paging/history; a permitted create/send/queue/steer/stop;
