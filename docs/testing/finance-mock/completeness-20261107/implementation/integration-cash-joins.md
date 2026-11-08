@@ -20,8 +20,12 @@ repeated confirmation; it is not a claim of statutory accounting support.
 
 The combined focused Turbo gate passes 214 unit cases, zero failures/skips,
 with a dummy database URL and no database coverage. Scoped Finance/test/page
-ESLint passes. Combined strict UI types and home, cash and report browser
-replays are pending. Child evidence and scoped dispositions remain indexed in
+ESLint passes. At clean revision `75165a1453`, combined strict UI types, 82
+home/Retail receipts and 52 report receipts pass at 1280/390. The cash replay
+reached the later-correction cancellation, then stopped on a fixture assumption:
+the compact task has a real Close/Cancel command instead of a page Back button.
+The fixture now invokes that shared dialog dismissal. Its full replay remains
+pending; no complete cash browser pass is claimed. Child evidence and scoped dispositions remain indexed in
 [cash joins](cash-joins.md); those isolated receipts do not replace integrated
 rendered acceptance.
 
