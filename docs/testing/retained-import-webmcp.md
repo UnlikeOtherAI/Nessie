@@ -20,14 +20,20 @@ UI checkpoint `1ea2dfe14f8fd807d0c3a6a8ee154c16cde9a3cb` was also read through
 Git objects. Its transport types, generation-scoped keys and narrow doorway
 hunk match the agreed composition. It has not been independently merged here.
 
-Read-only review found an outstanding page-retirement race in that transport:
-each mutation performs its own asynchronous read after the adapter's dispatch
-check. The transport must accept the call's abort signal, check it immediately
-after that read and before POST/DELETE, and forward it to supported POST calls.
-The adapter must pass the same registry/caller signal. The authored regression
-`page retirement during the transport internal preflight` covers all four
-mutations; it is unrun and is expected to fail against the current transport.
-Parent/transport-owner correction is required before qualification.
+Read-only review found a page-retirement race in that transport: each mutation
+performs its own asynchronous read after the adapter's dispatch check. The
+parent owns the canonical correction: optional `{signal?: AbortSignal}` on all
+four mutations, checks before/after internal preflight, POST options forwarding,
+and normal third-argument request options on `ApiClient.delete`. This adapter
+now passes the existing combined registry/call signal on all four mutations.
+It does not create another fetch path or change canonical admission.
+
+The authored `page retirement during the transport internal preflight` regression
+covers all four mutations; the additional cancellation cases verify the signal
+reaches both POST and DELETE and cancellation after dispatch remains unknown.
+These cases are unrun and require the parent's canonical correction before
+qualification. The original `1ea2dfe` transport does not meet this additive
+signal contract; no passing result is claimed for that revision.
 
 ## Operation coverage
 

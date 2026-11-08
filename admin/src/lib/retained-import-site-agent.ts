@@ -116,7 +116,7 @@ export const createRetainedImportSiteAgentCapabilities = (owner: Owner): SiteAge
               const offer = discovery.offers.find(row => row.offerId === request.offerId)
               if (!offer) return refuse('offer_unavailable')
               sameComputer(offer.executorId)
-              const result = await dispatch(() => owner.transport.requestIssuer(request))
+              const result = await dispatch(() => owner.transport.requestIssuer(request, { signal }))
               active(signal)
               sameComputer(result.challenge.executorId)
               if (result.challenge.keyId !== offer.keyId || sourceKey(result.challenge) !== sourceKey(offer)) {
@@ -128,7 +128,7 @@ export const createRetainedImportSiteAgentCapabilities = (owner: Owner): SiteAge
               const request = RetainedImportChallengeInputSchema.parse(input)
               const review = await issuer(request.issuerEnrollmentId, signal)
               if (review.status !== 'active') return refuse('issuer_not_active')
-              const result = await dispatch(() => owner.transport.requestImport(request))
+              const result = await dispatch(() => owner.transport.requestImport(request, { signal }))
               active(signal)
               sameComputer(result.executorId)
               const echoed = RetainedImportChallengeInputSchema.parse(Object.fromEntries(
@@ -143,7 +143,7 @@ export const createRetainedImportSiteAgentCapabilities = (owner: Owner): SiteAge
             case 'revokeIssuer': {
               const id = String(input.enrollmentId)
               await issuer(id, signal)
-              const result = await dispatch(() => owner.transport.revokeIssuer(id))
+              const result = await dispatch(() => owner.transport.revokeIssuer(id, { signal }))
               active(signal)
               sameComputer(result.challenge.executorId)
               if (result.enrollmentId !== id || result.status !== 'revoked') refuse('issuer_changed')
@@ -152,7 +152,7 @@ export const createRetainedImportSiteAgentCapabilities = (owner: Owner): SiteAge
             case 'revokeGrant': {
               const id = String(input.grantId)
               await grant(id, signal)
-              const result = await dispatch(() => owner.transport.revokeGrant(id))
+              const result = await dispatch(() => owner.transport.revokeGrant(id, { signal }))
               active(signal)
               if (result.grantId !== id || result.status !== 'revoked') refuse('grant_changed')
               return result

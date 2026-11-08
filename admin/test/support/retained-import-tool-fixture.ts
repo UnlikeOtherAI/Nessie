@@ -38,6 +38,7 @@ export const retainedImportToolFixture = (executorId = ids.executor) => {
   let afterMutation: (() => void) | undefined
   let beforeRead: (() => void) | undefined
   const calls: { method: string; path: string; body?: unknown }[] = []
+  const mutationSignals: AbortSignal[] = []
   const base = '/api/retained-t3-import'
   const currentIssuer = () => ({ ...review, status: issuerStatus })
   const currentGrant = () => ({ ...grant, status: grantStatus })
@@ -66,9 +67,17 @@ export const retainedImportToolFixture = (executorId = ids.executor) => {
     if (loseNext) { loseNext = false; throw new Error('PRIVATE LOST RESPONSE') }
     return result
   }
-  const api = { get, post: (path: string, body: unknown) => mutate('POST', path, body),
-    delete: (path: string) => mutate('DELETE', path) } as unknown as ApiClient
-  return { api, calls, request, review, grant, offer, challenge,
+  const api = { get,
+    post: (path: string, body: unknown, _headers: unknown, _schema: unknown, options?: { signal?: AbortSignal }) => {
+      if (options?.signal) mutationSignals.push(options.signal)
+      return mutate('POST', path, body)
+    },
+    delete: (path: string, _body: unknown, options?: { signal?: AbortSignal }) => {
+      if (options?.signal) mutationSignals.push(options.signal)
+      return mutate('DELETE', path)
+    },
+  } as unknown as ApiClient
+  return { api, calls, mutationSignals, request, review, grant, offer, challenge,
     deny: () => { denied = true }, lose: () => { loseNext = true },
     pendingHuman: () => { issuerStatus = 'pending-human' },
     afterMutation: (callback: () => void) => { afterMutation = callback },
