@@ -22,7 +22,7 @@ export const createDevSurfaces = (devRoot: string): Surface[] => [
   {
     depth: 1,
     parentOf: () => ({ label: 'Back to Computers', pathname: devRoot }),
-    pattern: /^\/dev\/dashboard$/,
+    pattern: /^\/dev\/(?:dashboard|failing-ci)$/,
     root: devRoot,
     section: 'dev',
     type: 'detail',
