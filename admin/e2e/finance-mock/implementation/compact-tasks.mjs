@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process'
 import { launchBrowser } from '../../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../../navigation/lib/config.mjs'
 import { startCompactTaskServer, COMPACT_TASK_BASE } from './compact-tasks-server.mjs'
+import { assertAdvertisedCoverage } from '../../../../packages/site-agent-browser/e2e/capabilities/assert-advertised-coverage.mjs'
 
 const output = process.env.FINANCE_EVIDENCE_DIR
 if (!output) throw new Error('Set FINANCE_EVIDENCE_DIR outside Git')
@@ -187,10 +188,20 @@ try {
         if (!tool) throw new Error('Shared page_inspect WebMCP tool is not registered')
         return await tool.execute({ limit: 100 }, { signal: new AbortController().signal })
       })
-      receipts.push({ name: 'webmcp-dialog-controls', width, inventory })
+      assert.equal(inventory.status, 'observed')
+      const census = await page.evaluate(() => window.__financeControlInventory())
+      const coverage = await assertAdvertisedCoverage(page, inventory, `supplier dialog ${width}`, census)
+      const supplier = inventory.value.controls.find(control => control.name === 'Supplier name')
+      assert.ok(supplier)
+      const filled = await page.evaluate(async ref => window.__financeNativeTools.get('nessie_site_agent.page_fill')
+        .execute({ fields: [{ ref, value: 'WebMCP compact supplier' }] }, { signal: new AbortController().signal }), supplier.ref)
+      assert.equal(filled.status, 'dispatched')
+      assert.equal(await page.getByLabel('Supplier name', { exact: true }).inputValue(), 'WebMCP compact supplier')
+      receipts.push({ name: 'webmcp-dialog-controls', width, inventory, coverage })
     }
     assert.deepEqual(errors, [], 'runtime errors')
     assert.deepEqual(requests, [], 'Finance API requests')
+    receipts.push({ name: 'runtime-and-network', width, errors, requests })
     await context.close()
   }
   await writeFile(resolve(output, 'results.json'), JSON.stringify({ base: COMPACT_TASK_BASE,
