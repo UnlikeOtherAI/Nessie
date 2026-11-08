@@ -32,6 +32,7 @@ export type FinanceNodePresentation =
   | { kind: 'record'; numericValue?: boolean }
   | { kind: 'comparison' }
   | { kind: 'empty' }
+  | { kind: 'toolbar' }
 export type MockScreen = {
   id: string
   content: MockNode[]

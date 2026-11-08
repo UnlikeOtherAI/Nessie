@@ -510,5 +510,18 @@
     "paperReview": "Locked_invoice.pdf sigue cifrado; los datos se han comprobado con el documento en papel.",
     "currentSource": "Fuente actual: {{filename}}. Damaged_scan.pdf se conserva como fuente inicial de este documento en el historial; los nuevos intentos reutilizan el mismo documento y mantienen los valores introducidos.",
     "replacementSource": "Fuente actual: {{filename}}. {{original}} se conserva en el historial de fuentes de este documento. Comprueba manualmente los datos con el original."
+  },
+  "transactionPresentation": {
+    "filters": {
+      "account": "Cuenta",
+      "type": "Tipo",
+      "category": "Categoría",
+      "tags": "Etiquetas",
+      "from": "Desde",
+      "to": "Hasta",
+      "minimum": "Importe absoluto mínimo",
+      "maximum": "Importe absoluto máximo",
+      "currency": "Moneda original"
+    }
   }
 }
