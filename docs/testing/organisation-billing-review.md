@@ -39,6 +39,17 @@ entitlement and payer subscription are different facts.
 
 ## Findings requiring upstream proof or continued work
 
+Release is held for the owner's 8 November authority clarification: team-only
+admins may read only their own team's data. The current branch and the signed
+checks below still permit a team manager to manage organisation billing; those
+checks prove the earlier contract, not acceptance of the clarified requirement.
+UOA must supply the authoritative team-scoped read-only projection and admission
+contract before Nessie can expose it. Nessie must not filter organisation totals
+locally or treat the current broad capability as team-only read authority.
+Organisation owners/admins retain organisation billing management. Final
+verification must cover team-only read access, other-team and organisation-money
+denial, and mutation denial alongside organisation-manager access.
+
 On 8 November 2026, the owner chose to keep legacy TEST team funds as history
 and start organisation wallets fresh at zero. This resolves disposition for the
 four positive TEST wallets found by the read-only count below. Preserve their
