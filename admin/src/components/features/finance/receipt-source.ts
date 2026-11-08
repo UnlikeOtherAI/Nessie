@@ -141,6 +141,7 @@ export const projectReceiptSources = (source: MockScreen, screen: string, sessio
     if (owner.status === 'Deleted') return source
     const originals = owner.sources
     const active = originals.find(item => item.id === owner.sourceId)
+    let activeDoorway = false
     source = mapFinanceScreen(source, node => {
       if (active?.origin === 'picked' && ['paragraph_3063', 'paragraph_2976'].includes(node.id)) return {
         ...node, props: { ...node.props, textKey: 'intakeFiles.manualReviewHelp' },
@@ -148,10 +149,11 @@ export const projectReceiptSources = (source: MockScreen, screen: string, sessio
       if (active?.origin === 'picked' && node.id === 'paragraph_3917') return {
         ...node, props: { ...node.props, text: active.filename },
       }
-      if (node.id === 'section_284' && (active?.origin === 'picked' || owner.id !== 'office')) return {
-        ...node, props: {}, children: active ? [financeParagraph('receipt-current-file', active.filename),
+      if (node.id === 'section_284' && (active?.origin === 'picked' || owner.id !== 'office')) {
+        activeDoorway = Boolean(active)
+        return { ...node, props: {}, children: active ? [financeParagraph('receipt-current-file', active.filename),
           intakeButton(`receipt-original-open:${owner.id}:${active.id}`, 'viewOriginal', 'receipt_source')]
-          : [intakeText('receipt-current-file-missing', 'originalMissing')],
+          : [intakeText('receipt-current-file-missing', 'originalMissing')] }
       }
       if (evidence && node.component === 'heading' && node.props?.level === 1) return { ...node,
         props: { ...node.props, textKey: 'intakeFiles.receiptEvidence' } }
@@ -166,7 +168,8 @@ export const projectReceiptSources = (source: MockScreen, screen: string, sessio
     return appendFinanceContent(source, [
       ...originals.some(item => item.id === owner.sourceId && item.origin === 'picked')
         ? [intakeText('receipt-picked-review-help', 'manualReviewHelp')] : [],
-      ...originals.filter(item => !evidence || item.id !== owner.sourceId).map(item => sourceDoorway(owner.id, item)),
+      ...originals.filter(item => item.id !== owner.sourceId || !evidence && !activeDoorway)
+        .map(item => sourceDoorway(owner.id, item)),
       ...!originals.length ? [intakeText('receipt-original-none', 'originalMissing')] : [],
       ...!evidence ? [intakeButton('receipt-original-attach', 'attachOriginal', 'upload')] : [],
     ])

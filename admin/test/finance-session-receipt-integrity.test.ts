@@ -125,8 +125,8 @@ test('PF01-004: duplicate comparison and retained alternate use exact sources af
   separate = run(separate, 'duplicate_separate', 'button_486').session
   assert.equal(separate.records.receipts.duplicate.kind, 'separate')
   assert.equal(selectReceiptOriginal(separate, { receiptId: 'office', sourceId }, screens).blob, file)
-  assert.ok(nodes(projected(separate, 'receipt_review').content).some(node =>
-    node.id === `receipt-original-open:office:${sourceId}`))
+  assert.equal(nodes(projected(separate, 'receipt_review').content).filter(node =>
+    node.id === `receipt-original-open:office:${sourceId}`).length, 1)
 })
 
 test('PF01-004: page identity survives source navigation, task origins and missing-page recovery', () => {
