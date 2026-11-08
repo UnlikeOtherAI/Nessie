@@ -10,7 +10,10 @@ export const supplierJoinFlows = async ({ page, button, ready, direct, start, da
   }
   const menu = async name => {
     const dialog = page.getByRole('dialog')
-    if (await dialog.count()) await dialog.last().getByRole('button', { name: 'Close', exact: true }).click()
+    for (let depth = 0; depth < 8 && await dialog.count(); depth++) {
+      await dialog.last().getByRole('button', { name: 'Close', exact: true }).click()
+    }
+    assert.equal(await dialog.count(), 0, 'close nested tasks before using the underlying menu')
     if (page.viewportSize().width === 390) await button('Finance menu').click()
     await page.getByRole('navigation', { name: 'Finance', exact: true })
       .getByRole('link', { name, exact: true }).click()
