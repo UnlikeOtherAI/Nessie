@@ -1,0 +1,56 @@
+import assert from 'node:assert/strict'
+import { createServer } from 'node:http'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { resolve, dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { build } from 'esbuild'
+import { chromium } from 'playwright-core'
+
+// Local-only browser conformance. Never imported by a CI test command.
+const directory = dirname(fileURLToPath(import.meta.url))
+const output = resolve(process.env.NATIVE_ADMIN_CACHE_EVIDENCE ?? resolve(directory, '../../../.nessie/testing/native-document'))
+await mkdir(output, {recursive:true})
+const bundle = await build({entryPoints:[resolve(directory, 'document-fixture.mjs')], bundle:true,
+  format:'iife', globalName:'NessieDocumentProbe', platform:'browser', write:false})
+await writeFile(resolve(output, 'document-probe.js'), bundle.outputFiles[0].text)
+const requests = []
+const server = createServer((request, response) => {
+  requests.push(request.url)
+  response.setHeader('content-type', request.url === '/probe.js' ? 'text/javascript' : 'text/html')
+  if (request.url === '/probe.js') response.end(bundle.outputFiles[0].text)
+  else if (request.url === '/conversation') response.end('<!doctype html><title>Native document probe</title>')
+  else { response.writeHead(404); response.end('Unexpected network resource') }
+})
+await new Promise(done => server.listen(0, '127.0.0.1', done))
+const origin = 'http://127.0.0.1:' + server.address().port
+const browser = await chromium.launch({headless:true, executablePath:process.env.CHROMIUM_PATH || undefined})
+try {
+  const page = await browser.newPage()
+  await page.goto(origin + '/conversation')
+  await page.evaluate(async () => {
+    localStorage.setItem('nessie-probe-origin', 'persistent-origin')
+    document.cookie = 'nessieProbeReadable=present; Path=/; SameSite=Strict'
+    const cache = await caches.open('nessie-native-probe-only')
+    await cache.put('/probe-object', new Response('cache-storage-loaded'))
+  })
+  await page.addScriptTag({url:origin + '/probe.js'})
+  await page.context().setOffline(true)
+  await page.evaluate(() => NessieDocumentProbe.runDocumentProbe())
+  await page.waitForFunction(() => documentProbeState.module && documentProbeState.lazyModule
+    && documentProbeState.worker && documentProbeState.css && documentProbeState.image)
+  const result = await page.evaluate(() => documentProbeState)
+  assert.equal(result.module, 'cached-module-loaded')
+  assert.equal(result.cycle, 'cycle-retained')
+  assert.equal(result.lazyModule, 'cached-lazy-loaded')
+  assert.equal(result.worker, 'cached-worker-loaded')
+  assert.equal(result.jsonFetch, 'cached-json-loaded')
+  assert.equal(result.meta, origin + '/assets/main.js')
+  assert.equal(result.css, 'rgb(12, 34, 56)')
+  assert.equal(result.image, 8)
+  for (const field of ['cookiePreserved','localStoragePreserved','cachePreserved','secureContext']) assert.equal(result[field], true, field)
+  assert.equal(result.error, undefined)
+  assert.equal(result.rejection, undefined)
+  assert.deepEqual(requests.filter(path => path !== '/favicon.ico'), ['/conversation', '/probe.js'])
+  await writeFile(resolve(output, 'document-result.json'), JSON.stringify({result, requests}, null, 2))
+  process.stdout.write('PASS offline document modules, cycles, lazy import, worker graph, CSS, image, JSON and persistent stores\n')
+} finally { await browser.close(); await new Promise(done => server.close(done)) }

@@ -1,0 +1,58 @@
+import { createReleaseResources, installReleaseResources } from '../../native-admin-cache/release-resources.mjs'
+
+const text = value => new TextEncoder().encode(value)
+const source = (path, body, type = 'text/javascript') => ({ path, bytes: text(body), type })
+const files = [
+  source('/assets/main.js', `
+    import { marker, cycle } from './dependency.js';
+    reportProbe({module:marker, cycle:cycle(), meta:import.meta.url});
+    const lazyPath = './lazy.js';
+    import(lazyPath).then(value => reportProbe({lazyModule:value.marker}));
+    fetch('/data.json').then(response => response.json()).then(value => reportProbe({jsonFetch:value.marker}));
+    const workerURL = new URL('/assets/worker.js', location.href);
+    workerURL.searchParams.set('retry', '1');
+    const worker = new Worker(workerURL.href, {type:'module'});
+    worker.onmessage = event => {reportProbe({worker:event.data});worker.terminate();};
+    worker.onerror = event => reportProbe({workerError:event.message || 'worker-error'});
+    export const fromMain = () => 'cycle-retained';
+  `),
+  source('/assets/dependency.js', `
+    import { fromMain } from './main.js';
+    export const marker = 'cached-module-loaded';
+    export const cycle = () => fromMain();
+  `),
+  source('/assets/lazy.js', `export const marker = 'cached-lazy-loaded';`),
+  source('/assets/worker.js', `import { marker } from './worker-dependency.js'; postMessage(marker);`),
+  source('/assets/worker-dependency.js', `export const marker = 'cached-worker-loaded';`),
+  source('/data.json', '{"marker":"cached-json-loaded"}', 'application/json'),
+  source('/assets/image.svg', '<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><path fill="green" d="M0 0h8v8H0z"/></svg>', 'image/svg+xml'),
+  source('/assets/main.css', '#cached-style {color:rgb(12, 34, 56); background-image:url(/assets/image.svg)}', 'text/css'),
+]
+
+export const runDocumentProbe = async () => {
+  const cache = await caches.open('nessie-native-probe-only')
+  const response = await cache.match('/probe-object')
+  const cookie = document.cookie.includes('nessieProbeReadable=present')
+  const local = localStorage.getItem('nessie-probe-origin') === 'persistent-origin'
+  const stored = response && (await response.text()) === 'cache-storage-loaded'
+  const release = createReleaseResources(files)
+  installReleaseResources(release)
+  globalThis.documentProbeState = {mode:'linked-https', origin:location.origin, href:location.href,
+    secureContext:isSecureContext, cookiePreserved:cookie, localStoragePreserved:local, cachePreserved:Boolean(stored)}
+  globalThis.reportProbe = value => {
+    Object.assign(globalThis.documentProbeState, value)
+    const output = document.querySelector('#result')
+    if (output) output.textContent = JSON.stringify(globalThis.documentProbeState, null, 2)
+    globalThis.webkit?.messageHandlers?.cacheProbe?.postMessage(globalThis.documentProbeState)
+  }
+  addEventListener('error', event => reportProbe({error:event.message || 'resource-error'}))
+  addEventListener('unhandledrejection', event => reportProbe({rejection:String(event.reason)}))
+  const html = release.html(`<!doctype html><html><head><meta name="viewport" content="width=device-width">
+    <link rel="stylesheet" href="/assets/main.css"><script type="module" src="/assets/main.js"></script></head>
+    <body><h1 id="cached-style">Nessie document transport probe</h1><pre id="result">Checking…</pre>
+    <img id="cached-image" src="/assets/image.svg"></body></html>`)
+  document.open(); document.write(html); document.close()
+  reportProbe({documentReplaced:true})
+  setTimeout(() => reportProbe({css:getComputedStyle(document.querySelector('#cached-style')).color,
+    image:document.querySelector('#cached-image').naturalWidth}), 1000)
+}
