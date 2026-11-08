@@ -4,6 +4,11 @@ Shared UOA team archive: [authority, source withdrawal and signed-out recovery c
 
 Public executor extraction: [source pins, portable builds and consumer checks](executor-public-source.md).
 
+Remember Git preparation: run `pnpm --filter @remember-ninja/learning test:install`
+in Remember, then the focused `@nessie/memory` `test:remember-protocol` Turbo gate
+with `DATABASE_URL` exported. Production image checks verify the compiler-free
+app, admin and web install stages; see [private Git dependencies](../standards/build-and-release.md#private-git-dependencies).
+
 Photo input, private-source recovery and read-only CRM hours follow [photo and CRM gates](focused-gates/photo-and-crm.md).
 
 Finance mock workspace: [source parity and headless desktop/phone journeys](finance-mock.md#local-verification).
