@@ -181,7 +181,9 @@ expecting ticket-work metadata. It does not weaken C06 entitlement or create a
 human grant. The three declaration failures are the source package's
 `contracts`, `contracts/settings` and `contracts/relay` exports: their real built
 declarations exist, but the API's direct mappings are absent. The package owner
-owns that correction.
+supplied reviewed `22c6cba432253c13b99b00475999ec2894e70cd1`; that prerequisite
+is now merged into the V03 branch with all three exact declaration paths.
+The corrected declaration gate has not rerun.
 
 The SQL/fixture corrections have scoped lint and source review, but their
 registered gates have not rerun. The primary lane was explicitly released after
