@@ -64,7 +64,7 @@
     "eslint": "^10.2.0",
     "eslint-plugin-react-hooks": "^7.0.1",
     "typescript": "^5.9.3",
-    "acorn": "8.16.0",
-    "esbuild": "0.25.12"
+    "esbuild": "0.25.12",
+    "es-module-shims": "2.8.4"
   }
 }
