@@ -57,6 +57,7 @@ export const billingCreditsKey = (
 export const billingRecurringAddonsKey = (
   scope: UoaBillingCapability['scope'],
   locale: BillingCustomerLocale,
+  financialScope?: BillingOrganisationFinancialScopeV1,
 ) => [
   ...billingKeys.recurringAddons,
   scope.userId,
@@ -64,6 +65,7 @@ export const billingRecurringAddonsKey = (
   scope.teamId,
   scope.tokenVersion,
   locale,
+  ...(financialScope ? [financialScope.mode, financialScope.epoch, financialScope.revision] : []),
 ] as const
 
 export const billingStatementKey = (
@@ -156,9 +158,9 @@ export const useUoaBillingRecurringAddons = (financialScope?: BillingOrganisatio
   const canRead = capability.isSuccess && capability.data.canManageBilling
   const query = useQuery<OrganisationAddons>({
     enabled: canRead,
-    queryKey: [...billingRecurringAddonsKey(capability.data?.scope ?? {
+    queryKey: billingRecurringAddonsKey(capability.data?.scope ?? {
       organisationId: 'pending', teamId: 'pending', tokenVersion: -1, userId: 'pending',
-    }, locale), financialScope?.mode, financialScope?.epoch, financialScope?.revision],
+    }, locale, financialScope),
     queryFn: () => apiClient.get(billingApiUrl('/api/billing/recurring-addons', locale)),
     refetchOnWindowFocus: false,
     retry: false,
