@@ -37,7 +37,7 @@ test('ledger accepts only finite, safe currency minor units and real dates befor
     const session = fields(initial(), 'transaction_new', { input_621: value })
     const result = execute(session, 'transaction_new', 'button_634')
     assert.equal(result.destination, 'transaction_new')
-    assert.equal(Object.keys(result.session.records.movements).length, 0)
+    assert.deepEqual(result.session.records.movements, initial().records.movements)
   }
   assert.equal(ledgerMinor('1.234', 'KWD'), 1234)
   assert.equal(ledgerMinor('1.00', 'JPY'), undefined)
@@ -68,7 +68,7 @@ test('new transaction type handoffs carry their explicit account, amount and dat
   assert.equal(result.session.records.ledger.transferReview?.fromId, 'eur')
   assert.equal(result.session.records.ledger.transferReview?.sent, '20.00')
   assert.equal(result.session.records.ledger.transferReview?.date, '2026-11-06')
-  assert.equal(Object.keys(result.session.records.movements).length, 0)
+  assert.deepEqual(result.session.records.movements, initial().records.movements)
   session = fields(initial(), 'transaction_new', { select_617: 'Balance adjustment', select_619: 'Euro account · EUR',
     input_621: '2301.00', input_622: '2026-11-06', input_626: 'Recounted Euro balance' })
   result = execute(session, 'transaction_new', 'button_634')
@@ -95,7 +95,7 @@ test('editing saves the chosen movement and Cancel restores its committed defaul
   session = execute(session, 'transaction_edit', 'button_646').session
   assert.equal(ledgerFieldValues('transaction_edit', session).input_638, '135.25')
   assert.equal(session.fields['transaction_edit:input_638'], undefined)
-  assert.equal(accountBalanceMinor(session, 'main'), 1246567)
+  assert.equal(accountBalanceMinor(session, 'main'), accountBalanceMinor(initial(), 'main') + 12000)
 })
 
 test('split amounts are validated and committed only to their selected owner', () => {
@@ -167,7 +167,7 @@ test('card payments create one linked transfer and update both account balances'
   let session = fields(initial(), 'card_payment', { input_2913: '50.00', input_2914: '2026-11-06' })
   session = execute(session, 'card_payment', 'button_2916').session
   session = execute(session, 'card_payment_review', 'button_2919').session
-  assert.equal(accountBalanceMinor(session, 'main'), 1229567)
+  assert.equal(accountBalanceMinor(session, 'main'), accountBalanceMinor(initial(), 'main') - 5000)
   assert.equal(accountBalanceMinor(session, 'card'), -63520)
   assert.equal(financeMovements(session).filter(item => item.transferId === session.records.ledger.selectedTransferId
     && item.kind === 'transfer').length, 2)
@@ -207,12 +207,12 @@ test('balance corrections retain actual delta and reason and are unaffected by c
   session = execute(session, 'balance_adjust', 'button_826').session
   assert.equal(accountBalanceMinor(session, 'main'), 1200000)
   const adjustment = financeMovements(session).find(item => item.kind === 'adjustment')!
-  assert.equal(adjustment.amount, '-345.67')
+  assert.equal(adjustment.amount, ((1200000 - accountBalanceMinor(initial(), 'main')) / 100).toFixed(2))
   assert.equal(adjustment.note, 'Counted cash')
   session = fields(session, 'balance_adjust', { input_823: '1.00' })
   session = execute(session, 'balance_adjust', 'button_827').session
   assert.equal(accountBalanceMinor(session, 'main'), 1200000)
-  assert.equal(financeMovement(session, adjustment.id)?.amount, '-345.67')
+  assert.equal(financeMovement(session, adjustment.id)?.amount, ((1200000 - accountBalanceMinor(initial(), 'main')) / 100).toFixed(2))
 })
 
 test('income and child cash purchases consume inputs; a new doorway creates a distinct submission', () => {
@@ -319,7 +319,7 @@ test('splitting an unsaved transaction changes no existing movement before its o
   const savedSplit = execute(session, 'office_split', 'button_662')
   assert.equal(savedSplit.destination, 'transaction_new')
   session = savedSplit.session
-  assert.equal(Object.keys(session.records.movements).length, 0)
+  assert.deepEqual(session.records.movements, initial().records.movements)
   assert.equal(financeMovement(session, 'office')?.splits, undefined)
   session = execute(session, 'transaction_new', 'button_634').session
   assert.equal(financeMovement(session, session.records.ledger.selectedMovementId)?.splits?.[0]?.amount, '60.00')
@@ -359,7 +359,7 @@ test('the duplicate decision opens its chosen review without recording anything 
   const session = fields(initial(), 'import_duplicates', { select_1266: 'Treat as a separate transaction after review' })
   const result = execute(session, 'import_duplicates', 'button_1267')
   assert.equal(result.destination, 'import_duplicate_included')
-  assert.equal(Object.keys(result.session.records.movements).length, 0)
+  assert.deepEqual(result.session.records.movements, initial().records.movements)
   assert.ok(result.session.records.ledger.importReview?.rows.some(item => item.reference === 'OL-1082-B'))
 })
 

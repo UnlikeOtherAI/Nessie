@@ -1,3 +1,4 @@
+import { financeMovements } from '../src/components/features/finance/ledger-model'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
@@ -97,9 +98,11 @@ test('saved receipt lines appear on the owning line surface and cancel adds none
 })
 
 test('import confirmation makes all six reviewed records inspectable exactly once', () => {
-  let session = execute(initial(), 'import_confirm_corrected', 'button_3247').session
+  const prepared = initial()
+  prepared.fields['import_errors:input_1254'] = '2026-11-03'
+  let session = execute(prepared, 'import_confirm_corrected', 'button_3247').session
   session = execute(session, 'import_confirm_corrected', 'button_3247').session
-  assert.equal(Object.keys(session.records.movements).filter(id => id.startsWith('import-')).length, 6)
+  assert.equal(financeMovements(session).filter(row => row.importId).length, 6)
   const list = JSON.stringify(projectLedgerRecord(screens.transactions!, 'transactions', session))
   for (const payee of ['Studio Cleaners', 'Window Care', 'Desk Repairs', 'Printer Supplies',
     'Studio Insurance', 'Unknown payee']) assert.match(list, new RegExp(payee))

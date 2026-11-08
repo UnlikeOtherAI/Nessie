@@ -1,3 +1,4 @@
+import { financeMovement } from './ledger-model'
 import type { FinanceSession, FinanceMovement } from './finance-records'
 
 export type InvoiceId = 'inv012' | 'inv013' | 'inv014' | 'inv015'
@@ -74,9 +75,9 @@ export const initialBusinessRecords = (): BusinessRecords => {
     supplierDraft: emptySupplier(), supplierSequence: 1, allocations: {
       'inv012-original': { id: 'inv012-original', recordId: 'inv012', movementId: 'oak012',
         amount: 30000, kind: 'payment', linked: true },
-      'inv014-original': { id: 'inv014-original', recordId: 'inv014', movementId: 'oak014-original',
+      'inv014-original': { id: 'inv014-original', recordId: 'inv014', movementId: 'oak014',
         amount: 45000, kind: 'payment', linked: true },
-      'sp224-original': { id: 'sp224-original', recordId: 'sp224', movementId: 'power-sp224a',
+      'sp224-original': { id: 'sp224-original', recordId: 'sp224', movementId: 'power-original',
         amount: 10000, kind: 'payment', linked: true },
     }, deliveries: {}, settings: defaultInvoiceSettings(),
     filter: { status: 'All', currency: 'All' },
@@ -140,7 +141,7 @@ export const invoiceStatus = (session: FinanceSession, record: Invoice): string 
 export const updateBusiness = (session: FinanceSession, change: Partial<BusinessRecords>): FinanceSession =>
   ({ ...session, records: { ...session.records, business: { ...session.records.business, ...change } } })
 export const movementAllocationBalance = (session: FinanceSession, movementId: string) => {
-  const movement = session.records.movements[movementId]
+  const movement = financeMovement(session, movementId)
   const cash = movement ? Math.round(Math.abs(Number(movement.amount)) * 100) : 0
   const allocated = Object.values(session.records.business.allocations).filter(item => item.linked
     && item.movementId === movementId).reduce((sum, item) => sum + item.amount, 0)
@@ -150,11 +151,13 @@ export const movementAllocationBalance = (session: FinanceSession, movementId: s
 /** Existing candidate cash belongs in the canonical ledger before any allocation. */
 export const businessSeedMovements = (): Record<string, FinanceMovement> => Object.fromEntries([
   ['oak012', 'Oak & Co', 'INV-012', '300.00'],
-  ['oak014-original', 'Oak & Co', 'INV-014', '450.00'], ['oak014-existing', 'Oak & Co', 'INV-014 balance', '750.00'],
+  ['oak014', 'Oak & Co', 'INV-014', '450.00'], ['oak014-existing', 'Oak & Co', 'INV-014 balance', '750.00'],
   ['oak014-overage', 'Oak & Co', 'INV-014 receipt', '800.00'], ['oak013-existing', 'Oak & Co', 'INV-013', '300.00'],
-  ['power-sp224a', 'Studio Power', 'SP224A', '-100.00'], ['power-sp224b', 'Studio Power', 'SP224B', '-140.00'],
+  ['power-original', 'Studio Power', 'SP224A', '-100.00'], ['power-sp224b', 'Studio Power', 'SP224B', '-140.00'],
   ['oak-refund450', 'Oak & Co', 'INV-014 refund', '-450.00'],
   ['oak-refund1200', 'Oak & Co', 'INV-014 refund', '-1200.00'], ['office-refund', 'OfficeLab', 'CN-1082', '12.00'],
 ].map(([id, payee, reference, amount]) => [id, { id, payee, reference, amount,
-  date: id === 'oak014-original' ? '2026-11-01' : id === 'power-sp224a' ? '2026-11-03' : '2026-11-04',
-  currency: 'GBP', account: 'Main account', category: payee === 'Studio Power' ? 'Utilities' : 'Client income' }]))
+  date: id === 'oak014' ? '2026-11-01' : id === 'power-original' ? '2026-11-03' : '2026-11-04',
+  currency: 'GBP', account: 'Main account', category: id === 'office-refund' ? 'Office supplies'
+    : payee === 'Studio Power' ? 'Utilities' : 'Client income',
+  kind: id?.includes('refund') ? 'refund' : payee === 'Studio Power' ? 'expense' : 'income' }]))

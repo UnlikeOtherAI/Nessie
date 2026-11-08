@@ -134,7 +134,7 @@ test('settlement input, balance, currency and archived-account guards refuse fal
     assert.equal(settlements(result.session, 'inv014').paid, 45000)
   }
   const session = initial()
-  session.state.main_archived = true
+  session.records.ledger.accounts.main!.archived = true
   assert.equal(execute(session, 'payment_create', 'button_1894').session.records.business.error, 'account')
 })
 
@@ -261,14 +261,14 @@ test('invoice filter and supplier picker apply their selected values to actual r
 
 test('reallocation retains both IDs, validates its target, and cannot detach money already refunded', () => {
   let session = initial()
-  const cash = structuredClone(session.records.movements['oak014-original'])
+  const cash = structuredClone(session.records.movements['oak014'])
   assert.equal(reallocateBusinessPayment(session, 'inv014-original', 'inv013', '450.00')
     .records.business.error, 'settlement')
   session = reallocateBusinessPayment(session, 'inv014-original', 'inv013', '300.00')
   assert.equal(settlements(session, 'inv014').paid, 0)
   assert.equal(settlements(session, 'inv013').due, 0)
-  assert.equal(session.records.business.allocations['inv014-original']?.movementId, 'oak014-original')
-  assert.deepEqual(session.records.movements['oak014-original'], cash)
+  assert.equal(session.records.business.allocations['inv014-original']?.movementId, 'oak014')
+  assert.deepEqual(session.records.movements['oak014'], cash)
   const history = [...selectInvoice(session, 'inv013').history]
   session = reallocateBusinessPayment(session, 'inv014-original', 'inv013', '300.00')
   assert.deepEqual(selectInvoice(session, 'inv013').history, history)

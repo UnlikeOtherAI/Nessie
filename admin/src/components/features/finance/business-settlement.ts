@@ -1,3 +1,4 @@
+import { financeAccounts, financeMovement } from './ledger-model'
 import { additionalLedgerMovement } from './ledger-record'
 import { minorUnits, movementAllocationBalance, validDate, settlements, selectInvoice, updateBusiness,
   type SettlementDraft,
@@ -38,13 +39,14 @@ export const validateSettlement = (session: FinanceSession, draft: SettlementDra
   const allocated = minorUnits(draft.allocation ?? draft.amount)
   const record = draft.recordId === 'sp224' ? undefined : selectInvoice(session, draft.recordId)
   if (!amount || !allocated || !validDate(draft.date)) return 'settlement'
-  if (session.state.main_archived || draft.account !== 'Main account' || draft.currency !== 'GBP') return 'account'
+  const account = financeAccounts(session).find(item => item.name === draft.account && item.currency === draft.currency)
+  if (!account || account.archived || record && record.currency !== draft.currency) return 'account'
   if (record && (record.deleted || record.status !== 'issued')) return 'settlement'
   const balance = settlements(session, draft.recordId)
   const available = draft.kind === 'refund' ? balance.refundable : balance.due
   if (allocated > amount || allocated > available) return 'settlement'
   if (draft.movementId) {
-    const movement = session.records.movements[draft.movementId]
+    const movement = financeMovement(session, draft.movementId)
     if (!movement || movement.currency !== draft.currency || movement.account !== draft.account
       || Math.sign(Number(movement.amount)) !== (draft.recordId === 'sp224' || draft.kind === 'refund' ? -1 : 1)) {
       return 'settlement'
@@ -67,7 +69,7 @@ export const reallocateBusinessPayment = (session: FinanceSession, allocationId:
   recordId: InvoiceId, amount: string): FinanceSession => {
   const b = session.records.business
   const allocation = b.allocations[allocationId]
-  const movement = allocation && session.records.movements[allocation.movementId]
+  const movement = allocation && financeMovement(session, allocation.movementId)
   if (!allocation || !movement || allocation.kind !== 'payment' || allocation.recordId === 'sp224'
     || !b.invoices[recordId] || !canUnlink(session, allocation)) return updateBusiness(session, { error: 'settlement' })
   if (allocation.linked && allocation.recordId === recordId && allocation.amount === minorUnits(amount)) return session
@@ -103,6 +105,9 @@ export const commitSettlement = (session: FinanceSession, draft: SettlementDraft
     date: draft.date, account: draft.account, currency: draft.currency,
     amount: ((draft.recordId === 'sp224' || draft.kind === 'refund' ? -amount : amount) / 100).toFixed(2),
     category: draft.recordId === 'sp224' ? 'Utilities' : 'Client income',
+    accountId: financeAccounts(session)
+      .find(item => item.name === draft.account && item.currency === draft.currency)!.id,
+    kind: draft.kind === 'refund' ? 'refund' : draft.recordId === 'sp224' ? 'expense' : 'income',
   })
   const allocation: Allocation = { id: draft.id, recordId: draft.recordId, movementId,
     amount: minorUnits(draft.allocation ?? draft.amount)!, kind: draft.kind, linked: true }
@@ -115,7 +120,7 @@ export const commitSettlement = (session: FinanceSession, draft: SettlementDraft
 
 const existingDraft = (session: FinanceSession, recordId: SettlementDraft['recordId'], movementId: string,
   kind: SettlementDraft['kind'] = 'payment'): SettlementDraft => {
-  const movement = session.records.movements[movementId]!
+  const movement = financeMovement(session, movementId)!
   const balance = settlements(session, recordId)
   const available = movementAllocationBalance(session, movementId).unallocated
   const allocation = Math.min(available, kind === 'refund' ? balance.refundable : balance.due)

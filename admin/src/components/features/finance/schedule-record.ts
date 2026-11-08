@@ -139,8 +139,9 @@ export const reduceScheduleRecord = (command: FinanceCommand, transition: Financ
         const movementId = `schedule-${record.id}-${date}`
         session = additionalLedgerMovement(session, { id: movementId, payee, account: account.split(' · ')[0]!,
           amount: `${['Expense', 'Transfer'].includes(kind) ? '-' : ''}${amount}`, date: postedDate,
-          currency: accountCurrency(account), kind, note: field('input_626', ''),
-          tags: field('input_627', 'November').split(',').map(tag => tag.trim()).filter(Boolean),
+          currency: accountCurrency(account), kind: kind === 'Transfer' ? 'transfer' : kind === 'Income' ? 'income'
+            : kind === 'Balance adjustment' ? 'adjustment' : 'expense', note: field('input_626', ''),
+          tags: field('input_627', 'November'),
           category: kind === 'Transfer' ? 'Transfer' : field('select_624', record.category),
           reference: field('input_625', `Scheduled ${date}`) })
         const movementIds = [movementId]
