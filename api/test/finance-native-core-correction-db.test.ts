@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import type { Prisma } from '@prisma/client'
-import { FinanceNativeCreditIssueSchema } from '@nessie/schemas'
+import { FinanceNativeCreditCommitSchema } from '@nessie/schemas/finance-native-operations'
 import { FinanceNativeIssueRuleInputSchema, type FinanceNativeIssueRuleInput } from '@nessie/schemas/finance-native-rules'
 import { financeNamespaceDbAvailable } from './finance-clients-fixture.js'
 import { draftEntered } from './finance-drafts-fixture.js'
@@ -32,19 +32,21 @@ dbTest('GB credit retains original issuer particulars/input/hold after a new iss
   await createFinanceNativeSeries(f.prisma, f.actor, series)
   const command = { contractVersion: 1 as const, ledgerId: f.ledgerId, key: randomUUID(),
     originalInvoiceId: original.id, expectedCorrectionSequence: '0', issuer: reference, seriesId: series.seriesId,
-    issueDate: '2026-11-09', reason: 'Agreed reduction', lines: [{ lineId: 'line-1', netAmount: '10.00' }] }
-  const writer = { action: 'credit.issue' as const, schema: FinanceNativeCreditIssueSchema,
+    issueDate: '2026-11-09', reason: 'Agreed reduction',
+    correction: { correctionCase: 'agreed_price_reduction', eventDate: '2026-11-09', vatStatusUnchanged: true,
+      refundOrOffsetDate: null, accountingPeriodEnd: '2026-12-31', vatPeriodEnd: null,
+      retentionExtensionThrough: null, legalHold: false },
+    lines: [{ lineId: 'line-1', netAmount: '10.00', quantity: '1' }] }
+  const writer = { action: 'credit.issue' as const, schema: FinanceNativeCreditCommitSchema,
     prepare: async (context: FinanceNativeTransaction,
-      parsed: ReturnType<typeof FinanceNativeCreditIssueSchema.parse>) => {
+      parsed: ReturnType<typeof FinanceNativeCreditCommitSchema.parse>) => {
       const id = randomUUID()
       const evidence = await prepareFinanceNativeCorrectionEvidence(context, id, { contractVersion: 1,
         context: financeNativeRuleContext(context), original: originalInput,
         originalDocument: { id: original.id, revision: 1, number: original.number, issueDate: '2026-11-08' },
-        correctionCase: 'agreed_price_reduction', reason: parsed.reason, eventDate: '2026-11-09',
-        issueDate: parsed.issueDate, vatStatusUnchanged: true, refundOrOffsetDate: null,
-        accountingPeriodEnd: '2026-12-31', vatPeriodEnd: null, retentionExtensionThrough: null, legalHold: false,
+        ...parsed.correction, reason: parsed.reason, issueDate: parsed.issueDate,
         priorCredits: await readFinanceNativeCorrectionState(context, original.id),
-        lines: parsed.lines.map(line => ({ ...line, quantity: '1' })),
+        lines: parsed.lines,
         numbering: { seriesId: parsed.seriesId, issuerId: f.issuerId, policy: series.numberingPolicy } })
       assert.equal(evidence.rules.kind, 'credit')
       if (evidence.rules.kind !== 'credit') throw Error('Expected credit evidence')
@@ -78,6 +80,10 @@ dbTest('GB credit retains original issuer particulars/input/hold after a new iss
       } }
     } }
   const correction = await executeFinanceNativeMutation(f.prisma, f.actor, command, writer)
+  await assert.rejects(executeFinanceNativeMutation(f.prisma, f.actor, { ...command,
+    correction: { ...command.correction, legalHold: true } }, writer), { reason: 'operation_collision' })
+  await assert.rejects(executeFinanceNativeMutation(f.prisma, f.actor, { ...command, key: randomUUID() }, writer),
+    { reason: 'stale_correction' })
   const evidence = await f.prisma.financeNativeDocumentEvidence.findFirstOrThrow({
     where: { ledgerId: f.ledgerId, documentId: correction.receipt.resultId } })
   assert.equal(evidence.legalHold, true, 'original hold survives a corrective false value')
