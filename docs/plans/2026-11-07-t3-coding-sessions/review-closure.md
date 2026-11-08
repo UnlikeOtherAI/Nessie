@@ -33,9 +33,51 @@ and NodeNext consumers, and the file-backed eighty-migration SQLite history,
 replay, snapshot and reopen proof. No provider or effect consumer ran. Node 24
 results do not qualify the packaged Node 22 runtime or native credential custody.
 
-## Foundation correction tranche
+## Corrected source checkpoints
 
-The independent review of the original T01 checkpoint found these open issues:
+The public integration now includes F02 `4dbabb20e42ce9b6c8381f64d3e80d43bde912aa`
+and P02 `fdfdfed264be073a085a893ff3916fdd11c65f72`, merged at
+`ab997f81ba1d004b2a9c8aa20cf565d80d415119`. F02's committed input helper has
+SHA-256 `bff917e9ce29b6023c3c756ee395672b17545d7d5825a5321a264790f6a37c5e`.
+It preserves plugin metadata and the selected root. Both real plugin orders
+share the original Schema namespace and codec, with one Schema module and 306
+Effect source modules. The source cache/input Turbo gate reports two passing
+checks with no skips. Workspace-root target extraction and required pending
+webhook ownership are corrected; their runtime authorization remains unbound.
+API declaration mapping is integrated from private
+`b87287350b822d0819a138cf0c75991b9d03da74`: the two schema subpaths and the
+executor protocol subpath now point at their actual built declarations. Its
+existing declaration gate still awaits V03's completed prerequisite builds.
+Additive root/native-alias schema work continues.
+
+P02 reports 27 actual-source checks passing with no skips under a 512 MiB heap.
+They reproduce the rejected logger canaries and verify corrected correlation,
+metadata types, immediate traversal exhaustion, bounded identifier storage and
+no getter calls. The corrected privacy manifest is
+`85f076324103220a4dce9358684899de8f6cfa3eb4121fcf88a6dd8bfdf13a04`.
+One current four-family application contains 177 operations with freshly
+computed digest `39ce53a11d6b526e1b154fa54fd2e0e50777c3c916b996bb178a26b15ba69a7a`.
+The extraction family overlaps none of the five privacy paths. The rejected
+boundary and repeat application fail closed. This closes the three reproduced
+source defects below, not final combined engine qualification or canonical save.
+
+Final qualification must use the exact corrected committed F02 input and P02
+manifest together with the current producer, then run ordinary strict consumers,
+actual import/privacy fixtures and same-artifact history/recovery checks. It
+awaits an available bounded co-build lane; historical `db4` evidence is invalid
+for this final tuple.
+
+The separate operational request is complete: Maxis, Minis and Mac have their
+Labs gates enabled and all six managed peer directions passed identity/project
+reads before and after verification-client reconnect. See the
+[operational record](../../operations/t3-linked-development-computers.md).
+This proves connectivity, not forced relay-outage recovery or session parity.
+
+## Original foundation findings and remaining consumers
+
+The independent review of the original T01 checkpoint found these issues; the
+source corrections above close items 1, 2, 4 and 5 at their source boundary;
+their consumer and runtime evidence remains separately required:
 
 1. Map the schema subpaths to the real built declarations in the API compiler
    boundary: `dist/t3-session/index.d.ts` and `dist/t3-session/receipts.d.ts`.
@@ -59,7 +101,7 @@ Preserve the producer's shared `nessieSharedEffect` and
 plugins must select the same dependency directory. Runtime handlers remain
 unbound throughout this correction.
 
-## Privacy correction tranche
+## Original privacy findings
 
 The independent review executed the committed privacy code with synthetic
 canaries and reproduced these defects:
