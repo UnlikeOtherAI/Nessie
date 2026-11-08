@@ -111,7 +111,9 @@ try {
           await click('Keep archived', 'accounts_archived')
           await page.getByRole('button', { name: /Old cash box/ }).click()
           await wait('account_restore')
-          await click('Restore account', id)
+          await click('Restore account', 'accounts')
+          await page.getByRole('button', { name: /Old cash box/ }).click()
+          await wait(id)
           flows.push({ width, flow: 'archived-old-cash-doorway-cancel-reopen-restore', passed: true })
         }
       } else if (id === 'child_account') {
