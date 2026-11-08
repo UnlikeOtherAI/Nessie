@@ -238,8 +238,8 @@
       "scopeLabel": "Ámbito",
       "moreInSection": "Más en esta sección",
       "doorways": {
-        "billingTitle": "Facturación y operaciones",
-        "billingDescription": "Elige el uso personal, los créditos y la facturación de la organización o el uso operativo.",
+        "billingTitle": "Facturación y uso",
+        "billingDescription": "Gestiona la facturación de la organización o establece límites de uso.",
         "connectionsTitle": "Aplicaciones y conexiones",
         "connectionsDescription": "Gestiona las aplicaciones disponibles, las cuentas personales y las conexiones de empresa.",
         "preferencesTitle": "Perfil y comunicación",

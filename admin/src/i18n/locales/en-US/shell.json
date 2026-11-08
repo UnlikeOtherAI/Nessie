@@ -238,8 +238,8 @@
       "scopeLabel": "Scope",
       "moreInSection": "More in this area",
       "doorways": {
-        "billingTitle": "Billing and operations",
-        "billingDescription": "Choose personal usage, organisation credits and billing, or operational usage.",
+        "billingTitle": "Billing and usage",
+        "billingDescription": "Manage organization billing or set usage limits.",
         "connectionsTitle": "Apps and connections",
         "connectionsDescription": "Manage available apps, personal accounts, and company connections.",
         "preferencesTitle": "Profile and communication",

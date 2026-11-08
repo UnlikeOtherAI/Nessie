@@ -238,8 +238,8 @@
       "scopeLabel": "Bereich",
       "moreInSection": "Weitere in diesem Bereich",
       "doorways": {
-        "billingTitle": "Abrechnung und Betrieb",
-        "billingDescription": "Wählen Sie persönliche Nutzung, Organisationsguthaben und Abrechnung oder Betriebsnutzung.",
+        "billingTitle": "Abrechnung und Nutzung",
+        "billingDescription": "Verwalten Sie die Abrechnung der Organisation oder legen Sie Nutzungslimits fest.",
         "connectionsTitle": "Apps und Verbindungen",
         "connectionsDescription": "Verwalten Sie verfügbare Apps, persönliche Konten und Unternehmensverbindungen.",
         "preferencesTitle": "Profil und Kommunikation",
