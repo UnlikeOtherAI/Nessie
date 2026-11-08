@@ -70,7 +70,10 @@ runtime admission; real source ConPTY and Job tests use the Debug helper. At
 `9b02390`, 14 focused Turbo tasks passed on Maxis, including 59 Windows cases
 with six explicit platform skips. This resolves the earlier MCP shutdown,
 secret-file ACL and terminal fixture failures. Full Windows verification with
-state-test coverage restored is still running at `b9838d6`.
+state-test coverage restored passed at `9aee1db`: all 14 Turbo tasks; 1,326 root
+TypeScript cases passed, 45 platform skips, zero failures. The transient Windows
+claim-file race and marker-dependent guest/state fixtures found at `b9838d6`
+were fixed before that pass.
 
 The signed a24bd9c 1.0.3 MSI failed real installation on Maxis in
 SecureUpdaterStateRoot (1722/1603). Its default major-upgrade schedule removed
@@ -80,7 +83,13 @@ provider and computer returned online. No state or journal was reset. This
 rejects that candidate as an A baseline. The isolated public installer recovery
 branch `2fcf592` adds READ_CONTROL for protected directory handles, evaluates
 only effective ACL entries, and places old-product removal inside the MSI
-transaction. Its corrected signed 1.0.4 candidate still needs installation.
+transaction. Its signed 1.0.4 candidate passed a forced-error MSI rollback,
+automatically restoring edge 0.0.2179 and its running service. Normal setup still
+failed and rolled back safely. A SYSTEM-context diagnostic proved the MSI action
+runs in session 1, with matching runtime hashes and valid publisher signatures.
+The setup correction at `ae2c3b6` permits the real SYSTEM setup identity while
+retaining session 0 for updater execution. Its new 1.0.5 signed candidate is
+building; no successful stable Windows baseline is claimed.
 
 The signed catalog publisher also now has immutable-history and interrupted
 channel-upload recovery source tests. GitHub release immutability is enabled;
