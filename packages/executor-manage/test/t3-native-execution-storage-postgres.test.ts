@@ -54,10 +54,22 @@ test('execution evidence cannot be substituted, renewed or unrevoked', async () 
       prisma.executorT3ExecutionReservation.updateMany({ where: { id: reservation.id },
         data: { reservationReceipt: { storageFixture: value } } })))
     assert.equal(raced.filter(result => result.status === 'fulfilled').length, 1)
+    const frame = await prisma.executorT3ExecutionFrame.create({ data: { id: id(), reservationId: reservation.id,
+      frameReceipt: { storageFixture: true }, frameReceiptDigest: `sha256:${id()}`,
+      payload: 'synthetic-not-a-frame-admission', createdAt, expiresAt } })
+    for (const data of [{ payload: 'replacement' }, { frameReceipt: { substituted: true } },
+      { frameReceiptDigest: `sha256:${id()}` }, { expiresAt: new Date(expiresAt.getTime() + 1) },
+      { reservationId: id() }]) {
+      await assert.rejects(prisma.executorT3ExecutionFrame.update({ where: { id: frame.id }, data }))
+    }
+    await assert.rejects(prisma.executorT3ExecutionFrame.delete({ where: { id: frame.id } }))
+    await assert.rejects(prisma.executorT3ExecutionFrame.create({ data: { id: id(), reservationId: id(),
+      frameReceipt: {}, frameReceiptDigest: `sha256:${id()}`, payload: '{}', expiresAt } }))
     await prisma.executorT3ExecutionIssuer.update({ where: { id: issuer.id }, data: { revokedAt: new Date() } })
     await assert.rejects(prisma.executorT3ExecutionIssuer.update({ where: { id: issuer.id },
       data: { revokedAt: null } }))
     await prisma.executorT3ExecutionIssuer.delete({ where: { id: issuer.id } })
     assert.equal(await prisma.executorT3ExecutionReservation.count({ where: { id: reservation.id } }), 0)
+    assert.equal(await prisma.executorT3ExecutionFrame.count({ where: { id: frame.id } }), 0)
   } finally { await world.cleanup(); await prisma.$disconnect() }
 })

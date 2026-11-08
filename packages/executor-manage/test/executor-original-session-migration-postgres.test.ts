@@ -13,14 +13,16 @@ databaseTest('original session SQL permits real starts/shares and rejects proven
   try {
     const started = await f.start(), target = { executorId: f.executorId, sessionId: started.sessionId }
     const original = await f.raw.executorPrivateSessionOwner.findUniqueOrThrow({ where: { executorId: f.executorId } })
-    const admission = await f.raw.executorPrivateSessionAdmission.findUniqueOrThrow({ where: { commandId: started.commandId } })
+    const admission = await f.raw.executorPrivateSessionAdmission.findUniqueOrThrow({
+      where: { commandId: started.commandId } })
     assert.equal(admission.generationId, original.generationId)
     await changeExecutorSessionShare(f.prisma, f.owner, target, { userId: f.memberId }, await f.people(f.owner))
     assert.equal(await canReadExecutorSession(f.prisma, await f.actorFor(f.memberId), target), true)
     const shareKey = { executorId_sessionId_userId: { ...target, userId: f.memberId } }
     for (const data of [{ userUoaSubject: 'replacement' }, { grantedByUoaSubject: 'replacement' },
       { originalOwnerGeneration: randomUUID() }, { grantedByUserId: f.adminId }]) {
-      await assert.rejects(f.raw.executorHostSessionShare.update({ where: shareKey, data }), /exact recipient subjects/u)
+      await assert.rejects(f.raw.executorHostSessionShare.update({ where: shareKey, data }),
+        /exact recipient subjects/u)
     }
     await assert.rejects(f.raw.executorPrivateSessionOwner.update({ where: { executorId: f.executorId },
       data: { generationId: randomUUID() } }), /immutable/u)
@@ -28,7 +30,8 @@ databaseTest('original session SQL permits real starts/shares and rejects proven
       /new executor pairing/u)
     await assert.rejects(f.raw.executorPrivateSessionAdmission.update({ where: { commandId: started.commandId },
       data: { evidenceDigest: 'b'.repeat(64) } }), /immutable/u)
-    await assert.rejects(f.raw.executorPrivateSessionAdmission.delete({ where: { commandId: started.commandId } }), /immutable/u)
+    await assert.rejects(f.raw.executorPrivateSessionAdmission.delete({ where: { commandId: started.commandId } }),
+      /immutable/u)
     await assert.rejects(f.raw.executorBinding.update({ where: { id: started.binding.bindingId },
       data: { originalOwnerGeneration: null } }), /immutable/u)
     await assert.rejects(f.raw.executorCodingSessionSource.updateMany({ where: { executorId: f.executorId },
@@ -40,7 +43,8 @@ databaseTest('original session SQL permits real starts/shares and rejects proven
     // Source loss and restoration never reactivate the original generation.
     await f.raw.user.update({ where: { id: f.ownerId }, data: { uoaSub: `replacement/${f.ownerId}` } })
     await f.raw.user.update({ where: { id: f.ownerId }, data: { uoaSub: f.subjects.get(f.ownerId)! } })
-    const invalidated = await f.raw.executorPrivateSessionOwner.findUniqueOrThrow({ where: { executorId: f.executorId } })
+    const invalidated = await f.raw.executorPrivateSessionOwner.findUniqueOrThrow({
+      where: { executorId: f.executorId } })
     assert.ok(invalidated.invalidatedAt)
     assert.equal(invalidated.generationId, original.generationId)
     await assert.rejects(f.raw.executorPrivateSessionOwner.update({ where: { executorId: f.executorId },
@@ -53,7 +57,7 @@ databaseTest('original session SQL permits real starts/shares and rejects proven
   } finally { await f.cleanup() }
 })
 
-databaseTest('unknown legacy observations remain NULL and cannot become accepted starts or view/action authority', async () => {
+databaseTest('unknown legacy observations cannot become accepted starts or view/action authority', async () => {
   const f = await originalCodingFixture()
   const localOrganizationId = randomUUID()
   try {
@@ -100,13 +104,16 @@ databaseTest('unknown legacy observations remain NULL and cannot become accepted
       fingerprint: 'fixture-legacy-unknown', expiresAt: new Date(0) } })
     await assert.rejects(f.raw.executorSessionAction.update({ where: { id: actionId },
       data: { sessionAuthority: { invented: true } } }), /immutable/u)
-    await f.raw.executorSessionAction.update({ where: { id: actionId }, data: { state: 'expired', payloadCiphertext: null } })
-    assert.equal((await f.raw.executorSessionAction.findUniqueOrThrow({ where: { id: actionId } })).sessionAuthority, null)
+    await f.raw.executorSessionAction.update({ where: { id: actionId },
+      data: { state: 'expired', payloadCiphertext: null } })
+    assert.equal((await f.raw.executorSessionAction.findUniqueOrThrow({ where: { id: actionId } }))
+      .sessionAuthority, null)
     const preserved = await f.raw.executorHostSession.findUniqueOrThrow({ where: { executorId_sessionId: target } })
     assert.equal(preserved.firstObservedAt, null)
     assert.equal(preserved.title, original.title)
     assert.equal(preserved.ownerKey, original.ownerKey)
-    assert.equal(await f.raw.executorHostSession.count({ where: { ...target, viewAuthority: { equals: Prisma.DbNull } } }), 1)
+    assert.equal(await f.raw.executorHostSession.count({
+      where: { ...target, viewAuthority: { equals: Prisma.DbNull } } }), 1)
   } finally {
     await f.raw.executor.deleteMany({ where: { organizationId: localOrganizationId } })
     await f.raw.organization.deleteMany({ where: { id: localOrganizationId } })
