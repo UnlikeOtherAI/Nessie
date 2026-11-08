@@ -117,3 +117,9 @@ document insert and separately substitute description, quantity, tax, calculatio
 lines while preserving the sealed evidence. They require actual database refusal and rollback
 of the attempted document, receipt and numbering increment. These are authored cases, not
 executed database or legal-issuance evidence. The candidate remains unapplied and unaccepted.
+
+Maxis probe 16 rejected the original artifact candidate at position 898 (42601).
+Its first function had single-dollar delimiters. The parent artifacts-r2 candidate
+restores that matching dollar-quote pair only and must replace the original in the
+verified installation order. The original file and failed database are preserved.
+The revised candidate is unapplied and unaccepted pending a new actual probe.
