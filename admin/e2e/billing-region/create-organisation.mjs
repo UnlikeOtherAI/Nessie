@@ -86,7 +86,8 @@ try {
         }
         if (path === '/api/billing/capability' && owner(request)) return data({ canManageBilling: true,
 
-            canReadTeamUsage: false, canReadStatement: false, scope: { organisationId: newOrg.org, teamId: newOrg.team, tokenVersion: 3,
+            canReadTeamUsage: false, canReadStatement: false,
+            scope: { organisationId: newOrg.org, teamId: newOrg.team, tokenVersion: 3,
             userId: ids.user } })
         if (path === '/api/billing/credits') return data(credits)
         if (path === '/api/billing/recurring-addons') return data(addonsFixture.recurring_addons)
