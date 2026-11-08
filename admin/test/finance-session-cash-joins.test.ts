@@ -354,3 +354,21 @@ test('multiple evidence sources keep explicit receipt identity; deleted sources 
   session = putReceipt(session, { ...getReceipt(session, 'harbour')!, status: 'Deleted', movementId: undefined })
   assert.equal(resolveFinanceDestination('evidence_view', session), 'receipt_deleted')
 })
+
+test('GBP/EUR allocations use integer cash capacity for a 0.29 payment', () => {
+  for (const currency of ['GBP', 'EUR']) {
+    let session = initial()
+    const recordId = currency === 'EUR' ? 'inv015' : 'inv013', accountId = currency === 'EUR' ? 'eur' : 'main'
+    session.records.business.invoices[recordId].status = 'issued'
+    session.records.business.invoices[recordId].currency = currency
+    const account = session.records.ledger.accounts[accountId]!
+    session = additionalLedgerMovement(session, { id: `penny-${currency}`, amount: '0.29', currency, kind: 'income',
+      accountId, account: account.name, category: 'Client income', payee: 'Customer', reference: 'PENNY', date: '2026-11-07' })
+    const before = session.records.movements
+    session = commitSettlement(session, { id: `penny-allocation-${currency}`, recordId, amount: '0.29', date: '2026-11-07',
+      currency, accountId, account: account.name, kind: 'payment', movementId: `penny-${currency}` })
+    assert.equal(session.records.business.error, undefined)
+    assert.equal(movementAllocationBalance(session, `penny-${currency}`).allocated, 29)
+    assert.deepEqual(session.records.movements, before)
+  }
+})

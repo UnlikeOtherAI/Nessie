@@ -54,6 +54,8 @@ this handoff scope.
   decisions. Allocation recovery opens the owning existing payment surface.
   Unlink/reallocation use its existing confirmation; refund-supported allocations
   remain protected. Relink revalidates live cash, currency, sign and capacity.
+  Capacity uses integer ledger minor units: the retained GBP/EUR `0.29` case
+  cannot be rejected because binary floating arithmetic produces `28.999…`.
 - `CashCorrection` retains the original movement snapshot, prior effective total,
   reviewed corrected total, date, reason and stable correction movement ID.
   Review and Confirm are separate. Correction movements use `correctionOf`, the
@@ -80,7 +82,7 @@ their original assertions remain covered.
 
 ## Verification checkpoint
 
-- Focused Turbo `test:finance-session`: **151 pass**, zero failures/skips, with
+- Focused Turbo `test:finance-session`: **152 pass**, zero failures/skips, with
   exported dummy `DATABASE_URL`. These are pure frontend tests, **no DB coverage**.
 - Translation lint: all seven locales. Navigation declaration/action gate: pass,
   including seven root regression tests. Source parity retains all 547 desktop

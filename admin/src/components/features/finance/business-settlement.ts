@@ -1,4 +1,4 @@
-import { financeAccounts, financeMovement } from './ledger-model'
+import { financeAccounts, financeMovement, ledgerMinor } from './ledger-model'
 import { allocationCashValid, paymentAllocationId } from './cash-allocation-policy'
 import { additionalLedgerMovement } from './ledger-record'
 import { minorUnits, movementAllocationBalance, validDate, settlements, selectInvoice, updateBusiness,
@@ -64,7 +64,8 @@ export const validateSettlement = (session: FinanceSession, draft: SettlementDra
     }
     const used = Object.values(session.records.business.allocations).filter(item => item.linked
       && item.movementId === draft.movementId && item.id !== draft.id).reduce((sum, item) => sum + item.amount, 0)
-    if (used + allocated > Math.abs(Number(movement.amount) * 100)) return 'settlement'
+    const capacity = ledgerMinor(movement.amount, movement.currency)
+    if (capacity === undefined || used + allocated > Math.abs(capacity)) return 'settlement'
   }
   return undefined
 }
