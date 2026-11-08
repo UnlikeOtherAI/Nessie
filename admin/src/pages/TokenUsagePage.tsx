@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { UoaOrganisationBillingOverview } from '../components/features/billing/UoaOrganisationBillingOverview'
+import { BillingFundingRequest } from '../components/features/billing/BillingFundingRequest'
 import { Notice } from '../components/primitives/Notice'
 import { billingActionErrorMessage } from '../facades/billing/action-errors'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
@@ -114,8 +115,14 @@ export const BillingPage = () => {
               to={returnPath} onClick={clearBillingReturn}>{t('recovery.back')}</Link>
           )}
           {regionSection}
+          {regionView?.region && <p className="mb-4 text-sm text-[color:var(--tx2)]" data-testid="billing-region">
+            {t('region.title')}: {t(`region.names.${regionView.region}`)} · {regionView.currency}
+          </p>}
           <UoaOrganisationBillingOverview />
-          </> : <p role="alert">{t('overview.managerOnly')}</p>}
+          </> : <div className="grid justify-items-start gap-3">
+            <p role="alert">{t('overview.managerOnly')}</p>
+            <BillingFundingRequest primary />
+          </div>}
         </QueryState>
       </PageBody>
     </section>

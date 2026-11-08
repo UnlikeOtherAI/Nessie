@@ -8,6 +8,7 @@ import { rememberBillingReturn } from '../../../navigation/billing-return'
 import { isAppStoreApp } from '../../../lib/app-store-app'
 import { Notice } from '../../primitives/Notice'
 import { BillingFundingRequest } from './BillingFundingRequest'
+import { BillingSupportLink } from './BillingSupportLink'
 
 const CreditLoadFailure = ({ retry, fetching, message }: {
   retry: () => void; fetching: boolean; message?: string
@@ -54,7 +55,7 @@ const EmbeddedFunding = () => {
 
 /**
  * The same credit refusal in a chat and in the Designer, with UOA-owned authority. A billing manager in an App
- * Store app is told only that credits ran out: adding them is a purchase, which those apps do not offer.
+ * Store app can contact support; adding credits is a purchase, which those apps do not offer.
  */
 export const BillingRecoveryNotice = ({ message, sms = false, unconfirmedSms = false, embedded = false }: {
   message?: string; sms?: boolean; unconfirmedSms?: boolean; embedded?: boolean
@@ -68,8 +69,7 @@ export const BillingRecoveryNotice = ({ message, sms = false, unconfirmedSms = f
       <div className="grid gap-2" data-testid="billing-recovery">
         <p>{message ?? t(sms ? 'recovery.smsCreditsNotSent' : 'recovery.creditsExhausted')}</p>
         {unconfirmedSms ? (
-          <a className="admin-button admin-button-secondary max-w-full whitespace-normal justify-self-start"
-            href="mailto:support@nessie.works">{t('recovery.contactSupport')}</a>
+          <BillingSupportLink />
         ) : capability.isError ? (
           <>
             <p>{t('recovery.unavailable')}</p>
@@ -78,7 +78,7 @@ export const BillingRecoveryNotice = ({ message, sms = false, unconfirmedSms = f
               {t('recovery.retry')}
             </button>
           </>
-        ) : !capability.data ? null : canManage && isAppStoreApp() ? null
+        ) : !capability.data ? null : canManage && isAppStoreApp() ? <BillingSupportLink />
           : canManage && embedded ? <EmbeddedFunding /> : canManage ? (
           <>
             {sms && <p>{t('recovery.smsManagerNext')}</p>}

@@ -109,7 +109,7 @@ try {
     }
     await page.getByRole('heading', { name: 'Billing cycles' }).waitFor()
     await page.getByRole('button', { name: 'Load older cycles' }).click()
-    await page.getByText('2026-06 · Selected team').waitFor()
+    await page.getByText('2026-06 · Historical team billing').waitFor()
     assert.equal(await page.getByRole('button', { name: 'View cycle' }).count(), 2)
     await page.getByRole('button', { name: 'View cycle' }).first().click()
     await page.getByRole('button', { name: 'All cycles' }).click()
@@ -121,7 +121,7 @@ try {
     assert.doesNotMatch(visible, /T00:00:00\.000Z/u)
     assert.match(visible, /Jul 2026|July 2026/u)
     assert.match(visible, /Outstanding US\$0/u)
-    assert.match(visible, /Credits consumed 13000/u)
+    assert.match(visible, /Credits consumed 13,000/u)
       assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), theme)
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
       if (viewport.width < 1024) {

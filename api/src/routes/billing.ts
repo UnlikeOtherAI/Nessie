@@ -95,6 +95,7 @@ export const registerBillingRoutes = (
 
   app.post(
     '/api/billing/recurring-addons/offers/:offerId/subscribe',
+    { config: { sessionAuthority: 'billing' } },
     async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
       if (!actorContext) return reply
@@ -124,6 +125,7 @@ export const registerBillingRoutes = (
 
   app.post(
     '/api/billing/recurring-addons/subscriptions/:subscriptionId/cancellation/preview',
+    { config: { sessionAuthority: 'billing' } },
     async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
       if (!actorContext) return reply
@@ -158,6 +160,7 @@ export const registerBillingRoutes = (
 
   app.post(
     '/api/billing/recurring-addons/cancellation/confirm',
+    { config: { sessionAuthority: 'billing' } },
     async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
       if (!actorContext) return reply

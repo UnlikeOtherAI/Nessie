@@ -18,11 +18,14 @@ import { isAppStoreApp } from '../../../lib/app-store-app'
 import { Dialog } from '../../shared/Dialog'
 import { KeyValueList } from '../../shared/KeyValueList'
 import { Row } from '../../shared/RowList'
+import { useAuthSession } from '../../../providers/AuthSessionProvider'
+import { teamsFromMe } from '../../../lib/teams'
 
 export const UoaBillingRecurringAddonsPanel = ({ financialScope }: {
   financialScope: BillingOrganisationFinancialScopeV1
 }) => {
   const { t } = useTranslation('billing')
+  const { me } = useAuthSession()
   // Every billing read waits for the capability grant. When that read fails
   // the add-ons query never runs, so this list says why it is empty instead of
   // sitting under its heading with nothing in it.
@@ -36,6 +39,8 @@ export const UoaBillingRecurringAddonsPanel = ({ financialScope }: {
   const [confirmation, setConfirmation] =
     useState<OrganisationAddonCancellationConfirmation | null>(null)
   const data = addons.data
+  const targetTeam = data?.subject.team_id
+    ? teamsFromMe(me).find((team) => team.teamId === data.subject.team_id) : undefined
   // An App Store app sells nothing: it lists only the add-ons the team already
   // has, with cancelling as their one action, and no heading when there are none.
   const sells = !isAppStoreApp()
@@ -55,7 +60,7 @@ export const UoaBillingRecurringAddonsPanel = ({ financialScope }: {
   return (
     <section data-testid="uoa-billing-recurring-addons">
       <h2 className="admin-section-heading mb-3">
-        {t('addons.title')}
+        {targetTeam ? t('addons.forTeam', { name: targetTeam.label }) : t('addons.title')}
       </h2>
       {data?.description && <p className="mb-3 text-sm text-[color:var(--tx2)]">{data.description}</p>}
       <ul className="record-list-frame divide-y divide-[color:var(--sep)]" aria-label={t('addons.title')}>
@@ -101,7 +106,8 @@ export const UoaBillingRecurringAddonsPanel = ({ financialScope }: {
             )}
             {data.viewer.role === 'billing_manager' && (
               <div className="mt-3 flex flex-wrap gap-2">
-                {offer.actions.filter((action) => sells || action.id === 'cancel').map((action) => (
+                {offer.actions.filter((action) => (sells || action.id === 'cancel')
+                  && (action.id !== 'subscribe' || !offer.subscription || action.enabled)).map((action) => (
                   <button
                     className={`admin-button max-w-full whitespace-normal ${action.id === 'subscribe'
                       ? 'admin-button-primary' : 'admin-button-secondary'}`}

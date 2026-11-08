@@ -94,6 +94,11 @@ requires a deliberate new click. No money action retries automatically.
 An open top-up or automatic top-up dialog keeps its original displayed offers,
 terms and binding through background refreshes. A context refusal disables its
 money buttons; Review updated options closes it before a fresh choice is opened.
+Existing automatic top-up updates use the source update action rather than
+starting a second setup. The source capability gates the entry point and every
+dialog action. An unavailable quote must not erase a separately authorized
+disable action. Reconciliation holds show their source explanation; Retry is
+offered for unavailable sections, not as a promise to clear a financial hold.
 Cancellation confirmation preserves the opaque persisted intent and exact
 subject. A checkout return or newly loaded balance never proves payment;
 Nessie verifies the exact opaque purchase reference with UOA.
@@ -114,6 +119,9 @@ current managers, and names current organisation/team managers throughout the
 organisation. The null financial actor cannot use this nonfinancial endpoint.
 There is no wallet lookup, financial GET, mode-context negotiation or browser
 recipient selection before this request.
+The same Ask control is available on the billing refusal screen reached by an
+old member deep link. App Store manager recovery offers a support email without
+linking to an external purchase flow.
 
 Nessie maps only UOA-named subjects to stable product references. Its generic
 alert stores the opaque organisation request ID and origin team as provenance,
@@ -138,8 +146,15 @@ Publication is ordered across instances and actor teams by a per-recipient,
 organisation database generation. It never moves notice read state between mode
 revisions. Fresh lightweight manager authority and exact financial scope also
 gate notice reads; retained team notices are never relabelled as current org money.
+The overview verifies current UOA manager authority before reserving a local
+notification generation. Purchase confirmation remains distinct from projection
+refresh: an HTTP 200 overview with an unavailable credit section cannot establish
+that the confirmed balance refreshed successfully.
 
 ## Verification
+
+The [review findings](../testing/organisation-billing-review.md) distinguish
+consumer fixes, corrected audit inferences and remaining integration blockers.
 
 Run the focused API `test:billing-organisation` task through Turbo with
 `DATABASE_URL` exported. Service/HTTP fakes do not prove PostgreSQL or payment

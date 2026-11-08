@@ -1,4 +1,5 @@
 import type { OrganisationPurchaseStatus } from './organisation-types'
+import type { BillingOrganisationOverviewV1 } from '@unlikeotherai/billing-statement-protocol'
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
@@ -109,11 +110,16 @@ export const useBillingReturnRefresh = (checkoutSerial: number | null) => {
     let cancelled = false
     let timer: ReturnType<typeof setTimeout> | undefined
     let attempt = 0
-    const keys = [billingOrganisationOverviewKey(scope, locale)]
     const refreshFunding = async () => {
-      await Promise.all(keys.map((queryKey) => queryClient.refetchQueries(
-        { exact: true, queryKey, type: 'all' }, { throwOnError: true },
-      )))
+      const refreshed = await queryClient.fetchQuery<BillingOrganisationOverviewV1>({
+        queryKey: billingOrganisationOverviewKey(scope, locale),
+        queryFn: () => apiClient.get(billingApiUrl('/api/billing/overview', locale)),
+        retry: false,
+        staleTime: 0,
+      })
+      if (refreshed.sections.credits.state !== 'confirmed') {
+        throw new Error('The confirmed organisation credit balance could not be refreshed.')
+      }
     }
     const check = async () => {
       if (cancelled || !isCurrentTeamContent(context)) return

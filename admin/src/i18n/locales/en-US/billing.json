@@ -66,15 +66,15 @@
     "yourUsageTeamTotals": "Your usage and team totals",
     "summary": "{{added}} added · {{used}} used · {{pending}} pending",
     "attention": {
-      "low_credits": "Team credits are running low.",
-      "credits_exhausted": "Team credits are exhausted.",
-      "payment_action_required": "The team payment needs to be checked.",
-      "card_expired": "The team payment card has expired.",
+      "low_credits": "Organization credits are running low.",
+      "credits_exhausted": "Organization credits have run out.",
+      "payment_action_required": "A payment needs your attention.",
+      "card_expired": "The organization’s payment card has expired.",
       "auto_top_up_paused": "Automatic top-up has stopped."
     },
     "fundingRequestSending": "Sending…",
     "fundingRequestDelivered": "Your billing manager has been told.",
-    "fundingRequestNotDelivered": "The notice could not be delivered. Contact your team administrator.",
+    "fundingRequestNotDelivered": "We couldn’t reach your billing admins. Try again, or tell an admin directly.",
     "fundingRequestFailed": "Could not send the request. Try again.",
     "about": "about {{credits}} credits",
     "askForCredits": "Ask for credits",
@@ -136,7 +136,8 @@
     "keep": "Keep add-on",
     "confirming": "Confirming…",
     "confirmCancellation": "Confirm cancellation",
-    "capabilityUnavailable": "The billing service could not be reached, so credits, plans, and add-ons can’t be shown."
+    "capabilityUnavailable": "The billing service could not be reached, so credits, plans, and add-ons can’t be shown.",
+    "forTeam": "Add-ons for {{name}}"
   },
   "details": {
     "thisApp": "This app",
@@ -272,7 +273,7 @@
     "retry": "Try again",
     "empty": "No billing cycles are available yet.",
     "organisation": "Organisation subscription",
-    "team": "Selected team",
+    "team": "Historical team billing",
     "openPreview": "Open preview",
     "pendingReconciliation": "Reconciling usage",
     "finalized": "Finalized",
@@ -417,6 +418,7 @@
     "reserved": "{{amount}} reserved for pending work",
     "managerOnly": "Only organization admins and team admins can view billing.",
     "unavailable": "Organization billing could not be loaded. Try again.",
-    "attentionUnavailable": "Billing notifications could not be checked. Open billing to review the current balance and payment options."
+    "attentionUnavailable": "Billing notifications could not be checked. Open billing to review the current balance and payment options.",
+    "history": "Billing history"
   }
 }

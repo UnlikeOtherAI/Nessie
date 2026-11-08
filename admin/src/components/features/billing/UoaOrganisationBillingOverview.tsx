@@ -10,17 +10,19 @@ import { UoaBillingBuyCreditsDialog } from './UoaBillingBuyCreditsDialog'
 import { UoaBillingAutoTopUpDialog } from './UoaBillingAutoTopUpDialog'
 import { UoaBillingSubscriptionControls } from './UoaBillingSubscriptionControls'
 import { UoaBillingRecurringAddonsPanel } from './UoaBillingRecurringAddonsPanel'
+import { BillingSupportLink } from './BillingSupportLink'
 
 const Funding = ({ data }: { data: BillingOrganisationFundingV1 }) => {
   const { t } = useTranslation('billing')
   const [buy, setBuy] = useState(false)
   const [automatic, setAutomatic] = useState(false)
-  if (isAppStoreApp()) return null
+  if (isAppStoreApp()) return <BillingSupportLink />
   return <section className="grid gap-4">
     <div className="flex flex-wrap gap-3">
       <button className="admin-button admin-button-primary" disabled={!data.capabilities.can_top_up}
         onClick={() => setBuy(true)} type="button">{t('credits.buyCredits')}</button>
-      <button className="admin-button admin-button-secondary" onClick={() => setAutomatic(true)} type="button">
+      <button className="admin-button admin-button-secondary" disabled={!data.capabilities.can_manage_automatic_top_up}
+        onClick={() => setAutomatic(true)} type="button">
         {t('credits.autoTopUp')}
       </button>
     </div>
@@ -43,8 +45,8 @@ const OverviewSection = <T,>({ title, section, retry, refreshing, children }: {
   return <section className="grid gap-2" role={section.state === 'unavailable' ? 'alert' : 'status'}>
     <h2 className="admin-section-heading">{title}</h2>
     <p className="text-sm text-[color:var(--tx2)]">{section.message}</p>
-    <button className="admin-button admin-button-secondary justify-self-start" disabled={refreshing}
-      onClick={retry} type="button">{t('cycles.retry')}</button>
+    {section.state === 'unavailable' && <button className="admin-button admin-button-secondary justify-self-start"
+      disabled={refreshing} onClick={retry} type="button">{t('cycles.retry')}</button>}
   </section>
 }
 
@@ -112,8 +114,8 @@ export const UoaOrganisationBillingOverview = () => {
         {(subscription) => <UoaBillingSubscriptionControls subscription={subscription} />}
       </OverviewSection>
       <UoaBillingRecurringAddonsPanel financialScope={data.financial_scope} />
-      <OverviewSection title={t('invoices.title')} section={data.sections.history} {...status}>
-        {(history) => <SettingsGroup title={t('invoices.title')}>
+      <OverviewSection title={t('overview.history')} section={data.sections.history} {...status}>
+        {(history) => <SettingsGroup title={t('overview.history')}>
           <SettingsLinkRow title={t('cycles.view')} to={`/admin/billing/cycles?billing_mode=${data.financial_scope.mode}`} />
           <SettingsLinkRow title={t('invoices.view')} to={`/admin/billing/invoices?billing_mode=${data.financial_scope.mode}`} />
           {history.captured_sources?.filter((source) => source.mode !== data.financial_scope.mode).map((source) => (
