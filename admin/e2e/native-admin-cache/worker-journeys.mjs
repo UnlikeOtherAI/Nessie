@@ -272,6 +272,9 @@ try {
 
 } catch (error) {
   await page?.screenshot({ path: resolve(output, 'failure.png') }).catch(() => undefined)
-  await writeFile(resolve(output, 'failure.json'), JSON.stringify({ error: String(error), requests: fixture.requests }, null, 2))
+  await writeFile(
+    resolve(output, 'failure.json'),
+    JSON.stringify({ error: String(error), requests: fixture.requests }, null, 2),
+  )
   throw error
 } finally { await documentContext?.close(); await publicContext?.close(); await context?.close(); await fixture.close() }
