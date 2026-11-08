@@ -131,7 +131,9 @@ or claim provider, PDF-byte, Czech/UK statutory or database acceptance.
 Pending completion of the current runs. The owned local runner is
 `admin/e2e/finance-mock/page-finishing/invoice-editors.mjs`; invoke its PowerShell
 wrapper with `-Mode before`, `-Mode after`, or `-Mode types`. The wrapper owns no
-API, worker or database. It checks free ports, serves source aliases from this
+API, worker or database. `before` captures the base and then the current revision
+sequentially under one reservation; `after` runs only the current revision. It
+checks free ports, serves source aliases from this
 checkout, verifies HTTP and `@vite/client`, launches headless Chrome and stops its
 server/browser in `finally`.
 
