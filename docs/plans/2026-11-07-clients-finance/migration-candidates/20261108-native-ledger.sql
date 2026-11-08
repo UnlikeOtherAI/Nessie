@@ -22,6 +22,7 @@ CREATE TABLE "finance_native_series" (
 );
 CREATE TABLE "finance_native_operations" (
   "id" UUID NOT NULL, "ledger_id" UUID NOT NULL, "key" UUID NOT NULL,
+  "writer_transaction_id" TEXT NOT NULL DEFAULT (pg_current_xact_id())::text,
   "contract_version" INTEGER NOT NULL, "input_hash" TEXT NOT NULL, "human_subject" TEXT NOT NULL,
   "agent_id" UUID, "action" TEXT NOT NULL, "result_id" UUID NOT NULL,
   CONSTRAINT "finance_native_operations_pkey" PRIMARY KEY ("id")
@@ -84,6 +85,8 @@ CREATE UNIQUE INDEX "finance_native_series_ledger_id_id_key" ON "finance_native_
 CREATE UNIQUE INDEX "finance_native_series_ledger_id_issuer_id_prefix_key" ON "finance_native_series"("ledger_id", "issuer_id", "prefix");
 CREATE UNIQUE INDEX "finance_native_series_ledger_id_operation_id_key" ON "finance_native_series"("ledger_id", "operation_id");
 CREATE UNIQUE INDEX "finance_native_operations_ledger_id_id_key" ON "finance_native_operations"("ledger_id", "id");
+CREATE UNIQUE INDEX "finance_native_operations_ledger_id_writer_transaction_id_key"
+  ON "finance_native_operations"("ledger_id", "writer_transaction_id");
 CREATE UNIQUE INDEX "finance_native_operations_ledger_id_key_key" ON "finance_native_operations"("ledger_id", "key");
 CREATE INDEX "finance_native_documents_ledger_id_kind_id_idx" ON "finance_native_documents"("ledger_id", "kind", "id");
 CREATE INDEX "finance_native_documents_ledger_id_original_invoice_id_idx" ON "finance_native_documents"("ledger_id", "original_invoice_id");
@@ -224,8 +227,10 @@ DECLARE op UUID; parent finance_native_documents; receipt finance_native_operati
   PERFORM finance_native_lock(NEW.ledger_id);
   IF TG_TABLE_NAME = 'finance_native_issuers' THEN RETURN NEW; END IF;
   IF TG_TABLE_NAME = 'finance_native_operations' THEN
+    IF NEW.writer_transaction_id IS DISTINCT FROM pg_current_xact_id()::text THEN
+      RAISE EXCEPTION 'native transaction identity must be server-derived' USING ERRCODE = '23514'; END IF;
     IF EXISTS (SELECT 1 FROM finance_native_operations WHERE ledger_id = NEW.ledger_id
-      AND xmin = pg_current_xact_id()::xid) THEN
+      AND writer_transaction_id = NEW.writer_transaction_id) THEN
       RAISE EXCEPTION 'one native action per ledger transaction' USING ERRCODE = '23514'; END IF; RETURN NEW;
   END IF;
   IF TG_TABLE_NAME = 'finance_native_document_components' THEN
