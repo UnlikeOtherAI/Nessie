@@ -277,6 +277,15 @@ Current-custody backfill, rewritten owner keys or merged histories are not a
 substitute for continuity evidence. The final review and one coherent repair's
 real migrated verification remain required before this source is admitted.
 
+The final independent [assignment/custody review](../../reviews/2026-11-08-t03b-assignment-authority-review.md)
+is integrated with its bounded source probe. It also identifies a permanent
+invalidation gap: deleting and recreating an explicit pairing-team reference
+can revive an uninvalidated grant because the new trigger handles team UPDATE
+but not DELETE. This is source-path evidence, not an asserted HTTP or PostgreSQL
+exploit. The corrective owner must use an additional immutable migration and
+real delete/recreate/concurrency tests; neither this finding nor the original
+session-owner boundary is repaired by the roster import correction.
+
 The next usable milestone is one disposable original-client coding journey
 through Nessie admission, executor transport and an admitted provider. It needs
 the corrected foundation, canonical authorized idempotent save/use/delivery,
