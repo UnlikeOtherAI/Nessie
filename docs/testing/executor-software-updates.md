@@ -99,16 +99,24 @@ computer reconnect and machine-restart upgrade journeys are still unverified.
 The typed Windows CLI doorway remains on the separate feature branch.
 No candidate in this run is published, and none establishes A-to-B acceptance.
 
-Kelpie's existing connection on Dictator now returns UNAUTHORIZED. Desktop-session
-reuse and two supported local-browser launches did not restore control; the two
-task instances were closed. The original task tab is retained for recovery.
-Mac browser and post-upgrade Computers-page verification remain unclaimed.
+Kelpie access was restored on Dictator on 8 November through its visible VNC
+desktop. The previous CLI target used a separate development instance on port
+18434; the installed app listens on 8420. Its local approval prompt restored
+CLI control. The existing Google/UOA sign-in returned to UnlikeOtherAI → Nessie.
+The live Computers page initially showed Maxis offline. Opening its installed
+1.0.11 tray app through the existing limited-user startup task reconnected the
+same computer, retaining its pairing, shared folder and provider. Kelpie then
+showed Maxis, Minis and Dictator online, with Maxis coding sessions available.
+This verifies manual app launch and reconnect, not automatic recovery after
+an upgrade or full machine restart. Public Windows recovery PR #19 merged at
+`434f80abc34dde002b8752c13b64f6ea6070bb52` after all required checks passed.
 
 The signed catalog publisher also now has immutable-history and interrupted
 channel-upload recovery source tests. GitHub release immutability is enabled;
-no new immutable package release or catalog has been published. The required
+no new immutable package release or catalog has been published. The original
 Opus screenshot review failed before reviewing images because of its weekly
-provider limit; the screenshot pairs remain available. No installed A-to-B journey has passed, and the
+provider limit. The user authorized a Codex replacement; the same screenshot
+pairs remain available for that review. No installed A-to-B journey has passed, and the
 update system is not complete. Ubuntu umac is excluded at the user’s request.
 
 ## Computer detail browser journey
