@@ -187,6 +187,7 @@ pub fn shutdown(app: &tauri::AppHandle) {
     let _ = app;
 }
 
+#[cfg(windows)]
 fn document_is_current(app: &tauri::AppHandle, nonce: &str) -> bool {
     let Some(window) = app.get_webview_window("main") else {
         return false;
