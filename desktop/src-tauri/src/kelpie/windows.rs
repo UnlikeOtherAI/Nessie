@@ -133,17 +133,26 @@ fn retire_nonce(app: &AppHandle, nonce: Option<&str>) {
     // Navigation/Close never waits for signature checks, process startup or CEF shutdown on the UI thread.
     tauri::async_runtime::spawn_blocking(move || {
         let state = app.state::<KelpieState>();
-        let current = state.helper.lock().ok().and_then(|mut value| {
+        let current = state.helper.lock().ok().and_then(|value| {
             if value.as_ref().is_none_or(|helper| {
                 helper.generation >= generation
                     || nonce.as_ref().is_some_and(|nonce| helper.nonce != *nonce)
             }) {
                 return None;
             }
-            value.take()
+            value.clone()
         });
         if let Some(current) = current {
             current.stop();
+            let _ = current.wait_for_exit();
+            if let Ok(mut value) = state.helper.lock() {
+                if value
+                    .as_ref()
+                    .is_some_and(|helper| std::sync::Arc::ptr_eq(helper, &current))
+                {
+                    *value = None;
+                }
+            }
         }
     });
 }
