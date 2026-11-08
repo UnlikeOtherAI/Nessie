@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { RetainedImportLeaseInputSchema, RetainedImportLeaseCheckSchema,
   type AuthorizedActionContext, type RetainedImportLeaseInput, type RetainedImportLeaseCheck } from '@nessie/schemas'
@@ -38,6 +38,9 @@ export async function checkRetainedImportReadLease(db: PrismaClient, admission: 
   })
   const actor = await prepareImportHuman(admission, original)
   return authorizeExecutorDaemonControlCall(db, control, async tx => {
+    // Hold revocation/generation cascades until this signed check commits. The
+    // enclosing daemon verifier already holds the executor lock; no family lock.
+    await tx.$queryRaw(Prisma.sql`SELECT id FROM executor_t3_import_grants WHERE id = ${input.grantId}::uuid FOR SHARE`)
     const { grant } = await requireActiveImportGrant(tx, actor, input.grantId)
     const lease = await tx.executorT3ImportReadLease.findFirst({ where: { id: input.leaseId,
       grantId: grant.id, tokenDigest: importDigest(input.token), revokedAt: null, expiresAt: { gt: new Date() } } })
