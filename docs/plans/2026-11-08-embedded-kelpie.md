@@ -116,7 +116,7 @@ UI journeys run locally and headless, never in CI. Screenshots stay outside Git.
 | Maxis, Nessie 58b57f52 + SDK a3638da6 | Windows native helper rebuilt and two Rust trusted-document/origin tests passed after the shutdown changes | Signed, authenticated process lifecycle still unclaimed |
 | Maxis, Nessie 58b57f52 | Desktop/phone doorway, late capability, renewal, refusal, pending/acknowledged account replacement and sign-out recovery journeys passed; existing device journey, 17-task admin/mobile typecheck, focused lint and seven-language lint passed | Synthetic API/native peer; not a production grant |
 | Maxis, Nessie c066f5bc + SDK a3638da6 | Full x86_64 debug APK assembled and native adapter lint passed; inspected package identity, JNI library, native license assets and merged Netty metadata | Debug signing only; installed authenticated flow still unclaimed |
-| dictator, SDK a3638da6 | Public WebKit SDK build/import and strict Swift lint passed; Developer ID signed consumer verified tab/window shortcuts, moves, focus/detach menu removal and fresh runtime after host close | Native Accessibility check; current menu screenshot capture needs an unapproved desktop permission |
+| dictator, SDK a3638da6 | Public WebKit SDK build/import and strict Swift lint passed; Developer ID signed consumer verified tab/window shortcuts, moves, focus/detach menu removal and fresh runtime after host close | Native Accessibility check; Terminal screen/audio permission approved on 8 November; capture still fails with “could not create image from display” |
 | dictator, SDK f24b22e7 | Independent iOS source-Pod consumer built/linked with browser resources | No host authentication flow |
 | dictator, Nessie 5e5103dc + SDK a45a4681 | Production Tauri binary linked with Store feature/configuration; earlier shared framework/public import passed at 607c41df + SDK 7757e2a7 | No signed current Nessie bundle flow; later Mac-only SDK shortcut fix checked independently |
 | dictator, Nessie da852272 + SDK a45a4681 | Self-contained Release iOS Simulator app built, installed in place under com.unlikeotherai.nessie and launched on the existing iPad simulator | Simulator candidate only; Kelpie hidden by cache guard; external display not exercised |
@@ -129,4 +129,7 @@ handoff where hardware is available. Record exact revisions and concrete access,
 signing or hardware limits. A fixture, compile or process launch does not replace
 those flows. Installed native acceptance and screenshot review remain open. The Opus reviewer
 is unavailable until its weekly limit resets on 10 November at 03:00 London;
-permission to use a Codex reviewer is pending.
+the user approved a Codex screenshot reviewer on 8 November. Its report remains open.
+Terminal’s pending screen/audio permission was approved through the macOS prompt
+on 8 November. A fresh capture attempt still returned “could not create image
+from display”, so current Mac menu screenshot evidence remains unverified.
