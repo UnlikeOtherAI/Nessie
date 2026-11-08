@@ -1,9 +1,10 @@
 # Source-resolved detail connection contract
 
-Status: isolated source contract. T08 owns the production producer; T19 owns the
-browser-safe original `@nessie/t3-session-source/client` export. Neither is composed
-into this worker's base. No live connection, original-human continuity, capture
-admission or provider execution is established by these types or client checks.
+Status: source-only integration. Parent private `0c1df6d79e4af6e66d5b9a99efa85a917cb27b87`
+and public `05c68584af6fab489f7f3f8bc9f212333c64ef02` supply the canonical detail
+producer, standard HTTP envelope and original `/client` exports. The browser
+producer now uses those endpoints. No live connection, original-human continuity,
+capture admission or provider execution is established by source inspection.
 
 ## One definition, two producers
 
@@ -121,3 +122,36 @@ existing API error envelope and code. Original T3 auth and transport endpoints
 continue to return their original raw codecs. The route fixture checks the
 native detail envelope; the combined database/browser qualification remains pending.
 
+
+## Browser HTTP producer
+
+`createBrowserSessionDetailProducer(apiClient, contentContext)` implements both
+finite operations through the existing authenticated, selected-team API client:
+
+- GET `/api/executors/:executorId/coding-sessions/:sessionId/detail?sourceHint=`
+  returns the source resolution. The optional hint asserts the backend answer.
+- POST the same path plus `/connect`, body `{sourceHint?}`, returns unavailable
+  or the connected envelope. This is short-lived one-use bootstrap material,
+  not a thread state, execution receipt or reusable account credential.
+
+`detail-wire.ts` validates product metadata and decodes the nested connection
+with the exact original `RelayEnvironmentConnectResponse` JSON codec. Codec
+errors are sanitized so rejected credential input cannot enter API error details.
+`connectResolvedT3Detail` compares both admissions before the host consumes a
+credential, including an unavailable response's original identity. Structured
+canonical denial codes survive the shared API client unchanged.
+
+Both operations reject absent/retired team content. Route cancellation drops
+a late GET result; the existing GET interface has no per-request abort argument.
+POST combines the route and team abort signals. Neither operation uses TanStack
+query storage, localStorage, browser logs or tool results for bootstrap material.
+Automatic API bearer renewal remains owned by the existing ApiClient. A lost
+connect response is not retried as an execution action: a later explicit retry
+resolves and mints again under current admission; unused one-use material expires.
+
+`session-detail-producer.test.ts` is authored, syntax checked and unrun. It
+covers canonical envelopes, original decoding, exact source/route, replaced capture,
+retired in-flight reads/connects, structured denial and credential-safe decode
+errors. Registration adds only admin dependencies on the existing workspace
+source package and Effect 4.1.2, their lock importer records, and this unit test
+to the existing focused gate. No dependency installation ran.
