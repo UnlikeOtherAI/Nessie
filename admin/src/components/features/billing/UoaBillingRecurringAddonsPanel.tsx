@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { BillingOrganisationFinancialScopeV1 } from '@unlikeotherai/billing-statement-protocol'
 import type {
-  BillingRecurringAddonCancellationConfirmationV1,
-  BillingRecurringAddonCancellationPreviewV1,
-} from '@unlikeotherai/billing-statement-protocol'
+  OrganisationAddonCancellationConfirmation,
+  OrganisationAddonCancellationPreview,
+} from '../../../facades/billing/organisation-types'
 
 import {
   useUoaBillingCapability,
@@ -18,20 +19,22 @@ import { Dialog } from '../../shared/Dialog'
 import { KeyValueList } from '../../shared/KeyValueList'
 import { Row } from '../../shared/RowList'
 
-export const UoaBillingRecurringAddonsPanel = () => {
+export const UoaBillingRecurringAddonsPanel = ({ financialScope }: {
+  financialScope: BillingOrganisationFinancialScopeV1
+}) => {
   const { t } = useTranslation('billing')
   // Every billing read waits for the capability grant. When that read fails
   // the add-ons query never runs, so this list says why it is empty instead of
   // sitting under its heading with nothing in it.
   const capability = useUoaBillingCapability()
-  const addons = useUoaBillingRecurringAddons()
+  const addons = useUoaBillingRecurringAddons(financialScope)
   const checkout = useUoaBillingRecurringAddonCheckout()
   const cancellationPreview = useUoaBillingRecurringAddonCancellationPreview()
   const cancellationConfirm = useUoaBillingRecurringAddonCancellationConfirm()
   const [preview, setPreview] =
-    useState<BillingRecurringAddonCancellationPreviewV1 | null>(null)
+    useState<OrganisationAddonCancellationPreview | null>(null)
   const [confirmation, setConfirmation] =
-    useState<BillingRecurringAddonCancellationConfirmationV1 | null>(null)
+    useState<OrganisationAddonCancellationConfirmation | null>(null)
   const data = addons.data
   // An App Store app sells nothing: it lists only the add-ons the team already
   // has, with cancelling as their one action, and no heading when there are none.
@@ -47,6 +50,7 @@ export const UoaBillingRecurringAddonsPanel = () => {
   ].find((value): value is Error => value instanceof Error)
 
   if (!sells && data && offers.length === 0) return null
+  if (addons.isSuccess && offers.length === 0) return null
 
   return (
     <section data-testid="uoa-billing-recurring-addons">
@@ -170,12 +174,12 @@ const AddonCancellationDialog = ({
   pending,
   preview,
 }: {
-  confirmation: BillingRecurringAddonCancellationConfirmationV1 | null
+  confirmation: OrganisationAddonCancellationConfirmation | null
   error: string | null
   onClose: () => void
   onConfirm: () => void
   pending: boolean
-  preview: BillingRecurringAddonCancellationPreviewV1
+  preview: OrganisationAddonCancellationPreview
 }) => {
   const { t, i18n } = useTranslation('billing')
   return (

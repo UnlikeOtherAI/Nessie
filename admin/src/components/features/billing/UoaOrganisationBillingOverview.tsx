@@ -8,6 +8,7 @@ import { SettingsGroup, SettingsLinkRow } from '../../shared/SettingsRows'
 import { UoaBillingBuyCreditsDialog } from './UoaBillingBuyCreditsDialog'
 import { UoaBillingAutoTopUpDialog } from './UoaBillingAutoTopUpDialog'
 import { UoaBillingSubscriptionControls } from './UoaBillingSubscriptionControls'
+import { UoaBillingRecurringAddonsPanel } from './UoaBillingRecurringAddonsPanel'
 
 const Funding = ({ data }: { data: BillingOrganisationFundingV1 }) => {
   const { t } = useTranslation('billing')
@@ -100,6 +101,7 @@ export const UoaOrganisationBillingOverview = () => {
       <OverviewSection title={t('statement.yourPlan')} section={data.sections.subscription} {...status}>
         {(subscription) => <UoaBillingSubscriptionControls subscription={subscription} />}
       </OverviewSection>
+      <UoaBillingRecurringAddonsPanel financialScope={data.financial_scope} />
       <OverviewSection title={t('invoices.title')} section={data.sections.history} {...status}>
         {(history) => <SettingsGroup title={t('invoices.title')}>
           <SettingsLinkRow title={t('cycles.view')} to={`/admin/billing/cycles?billing_mode=${data.financial_scope.mode}`} />

@@ -7,7 +7,7 @@ import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
 import { enforceHostedBillingPolicy } from '../billing-cycles/hosted-policy.mjs'
-import { organisationOverview } from './fixtures.mjs'
+import { organisationOverview, organisationAddons } from './fixtures.mjs'
 import { verifyPaymentRecovery } from './payment-recovery.mjs'
 
 const output = process.env.BILLING_ORGANISATION_PROOF_DIR
@@ -25,7 +25,8 @@ try {
   assert.match(await (await fetch(ADMIN_URL)).text(), /@vite\/client/)
   browser = await launchBrowser()
   for (const [device, width] of [['desktop', 1280], ['phone', 390]]) {
-    for (const scenario of ['first-time', 'confirmed', 'held', 'metering-unavailable', 'funding-unavailable', 'member', 'capability-unavailable']) {
+    for (const scenario of ['first-time', 'confirmed', 'held', 'metering-unavailable', 'funding-unavailable',
+      'addons', 'addons-unavailable', 'member', 'capability-unavailable']) {
       const context = await browser.newContext({ viewport: { width, height: device === 'phone' ? 844 : 900 },
         hasTouch: width < 500, locale: 'en-GB' })
       await enforceHostedBillingPolicy(context, ADMIN_URL)
@@ -81,6 +82,8 @@ try {
       if (scenario === 'funding-unavailable') overview.sections.funding = { state: 'unavailable',
         code: 'BILLING_FUNDING_UNAVAILABLE', message: 'Payment options could not be loaded.' }
       let capabilityUnavailable = scenario === 'capability-unavailable'
+      const addon = organisationAddons(subject, overview.financial_scope.mode,
+        'fixture-original-displayed-context', scenario === 'addons')
       const financialReads = []
       const writes = []
       await context.route('https://checkout.stripe.com/**', (route) => route.fulfill({
@@ -95,11 +98,23 @@ try {
             scope: { organisationId: ids.org, teamId: ids.team, userId: ids.user, tokenVersion: 7 } })
         if (path.startsWith('/api/billing/')) financialReads.push(path)
         if (path === '/api/billing/overview') return json(overview)
+        if (path === '/api/billing/recurring-addons') return scenario === 'addons-unavailable'
+          ? route.fulfill({ status: 503, json: { error: { code: 'BILLING_ADDONS_UNAVAILABLE', message: 'Unavailable' } } })
+          : json(addon.recurring_addons)
+        if (path.endsWith('/recurring-addons/cancellation/preview')) {
+          writes.push({ path, body: route.request().postDataJSON() })
+          return json(addon.cancellation_preview)
+        }
+        if (path.endsWith('/recurring-addons/cancellation/confirm')) {
+          writes.push({ path, body: route.request().postDataJSON() })
+          return json(addon.cancellation_confirmation)
+        }
         if (path === '/api/billing/credits') return json(credits)
         if (path === '/api/billing/region') return json({ region: 'US', currency: 'USD', can_set: false,
           suggested_region: null, suggested_currency: null, suggested_from: null })
         if (path.startsWith('/api/billing/credits/top-ups/') || path === '/api/billing/actions/upgrade'
-          || (path.startsWith('/api/billing/credits/auto-top-up/options/') && path.endsWith('/setup'))) {
+          || (path.startsWith('/api/billing/credits/auto-top-up/options/') && path.endsWith('/setup'))
+          || (path.startsWith('/api/billing/recurring-addons/offers/') && path.endsWith('/subscribe'))) {
           writes.push({ path, body: route.request().postDataJSON() })
           return json({ redirect_url: 'https://checkout.stripe.com/c/pay/organisation-fixture' })
         }
@@ -157,7 +172,21 @@ try {
           await page.goBack({ waitUntil: 'domcontentloaded' })
           await page.getByTestId('remaining-credits').waitFor()
         }
-        for (const write of writes) assert.equal(write.body.billing_context, 'fixture-original-displayed-context')
+        if (scenario === 'addons') {
+          const panel = page.getByTestId('uoa-billing-recurring-addons')
+          await panel.getByRole('button', { name: 'Subscribe for $50.00/month', exact: true }).click()
+          await page.getByRole('heading', { name: 'Synthetic checkout' }).waitFor()
+          await page.goBack({ waitUntil: 'domcontentloaded' })
+          await panel.getByRole('button', { name: 'Cancel private research', exact: true }).click()
+          await page.getByRole('dialog').getByRole('button', { name: 'Confirm cancellation', exact: true }).click()
+          await page.getByRole('dialog').getByText('Cancellation scheduled', { exact: true }).waitFor()
+          await page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click()
+          assert.equal(writes.at(-1).body.preview_token, addon.cancellation_preview.preview_token)
+          assert.equal(writes.at(-1).body.idempotency_key, addon.cancellation_preview.idempotency_key)
+        }
+        for (const write of writes.filter((write) => !write.path.endsWith('/cancellation/confirm'))) {
+          assert.equal(write.body.billing_context, 'fixture-original-displayed-context')
+        }
       }
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
       assert.deepEqual(errors, [])
