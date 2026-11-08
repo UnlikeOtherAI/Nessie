@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { notifyMutationError } from '../providers/ToastProvider'
 import { usePersonalSettingsPath } from '../navigation/usePersonalSettingsPath'
 import { useEffect, useRef } from 'react'
 import { ApiClientError } from '@nessie/client-core'
@@ -12,6 +14,7 @@ import {
 
 /** Only the main Nessie document supplies UOA grants; browser pages receive no bridge. */
 export const NativeKelpieBridge = () => {
+  const { t } = useTranslation('kelpie')
   const api = useApiClient()
   const auth = useAuthSession()
   const openRoute = useOpenRoute()
@@ -19,8 +22,9 @@ export const NativeKelpieBridge = () => {
   const navigate = () => openRoute(settingsPath('/settings/accounts'))
   const person = auth.me ? JSON.stringify([auth.me.user.id, auth.readCurrentAccountSlot()]) : null
   const scope = JSON.stringify([person, auth.me?.context.organizationId, auth.me?.context.teamId])
-  const current = useRef({ api, auth, navigate, person, scope })
-  current.current = { api, auth, navigate, person, scope }
+  const reportSignOutFailure = () => notifyMutationError(t('signOutFailed'))
+  const current = useRef({ api, auth, navigate, openRoute, reportSignOutFailure, person, scope })
+  current.current = { api, auth, navigate, openRoute, reportSignOutFailure, person, scope }
   const opened = useRef<KelpieHostSession | null>(null)
 
   useEffect(() => {
@@ -64,7 +68,18 @@ export const NativeKelpieBridge = () => {
         current.current.navigate()
         return
       }
-      if (message.action === 'signOut') { void current.current.auth.logout().catch(() => undefined); return }
+      if (message.action === 'signOut') {
+        const captured = current.current.scope
+        opened.current = null
+        retireNativeKelpie()
+        current.current.navigate()
+        void current.current.auth.logout().then(outcome => {
+          current.current.openRoute(outcome === 'switched' ? '/channels' : '/login', { replace: true })
+        }, () => {
+          if (captured === current.current.scope) current.current.reportSignOutFailure()
+        })
+        return
+      }
       const captured = current.current.scope
       void (async () => {
         try {

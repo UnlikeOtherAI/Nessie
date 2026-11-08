@@ -4,6 +4,7 @@ pub use child::Helper;
 
 use super::{advertise, KelpieState};
 use std::path::PathBuf;
+use std::sync::atomic::Ordering;
 use tauri::{AppHandle, Manager, WebviewWindow};
 
 fn executable(app: &AppHandle) -> Result<PathBuf, String> {
@@ -35,20 +36,24 @@ pub fn prepare(window: WebviewWindow, nonce: String) {
 }
 
 pub async fn receive(app: &AppHandle, data: String, nonce: String) -> Result<(), String> {
+    let value: serde_json::Value =
+        serde_json::from_str(&data).map_err(|_| "Invalid browser message")?;
+    if value.get("action").and_then(|value| value.as_str()) == Some("retire") {
+        if !super::document_is_current(app, &nonce) {
+            return Err("Native browser document changed".into());
+        }
+        retire_nonce(app, Some(&nonce));
+        return Ok(());
+    }
+    let generation = app.state::<KelpieState>().generation.load(Ordering::SeqCst);
     let app = app.clone();
     tauri::async_runtime::spawn_blocking(move || {
-        let value: serde_json::Value =
-            serde_json::from_str(&data).map_err(|_| "Invalid browser message")?;
         let action = value
             .get("action")
             .and_then(|value| value.as_str())
             .ok_or("Invalid browser action")?;
         if !super::document_is_current(&app, &nonce) {
             return Err("Native browser document changed".into());
-        }
-        if action == "retire" {
-            retire_nonce(&app, Some(&nonce));
-            return Ok(());
         }
         let state = app.state::<KelpieState>();
         let subject = value
@@ -63,10 +68,14 @@ pub async fn receive(app: &AppHandle, data: String, nonce: String) -> Result<(),
                 .lock()
                 .map_err(|_| "Native browser state unavailable")?;
             if current.as_ref().is_some_and(|helper| {
-                helper.nonce != nonce || (action == "open" && subject != Some(&helper.subject))
+                helper.is_stopped()
+                    || helper.generation != generation
+                    || helper.nonce != nonce
+                    || (action == "open" && subject != Some(&helper.subject))
             }) {
                 if let Some(previous) = current.take() {
                     previous.stop();
+                    previous.wait_for_exit()?;
                 }
             }
             if current.is_none() {
@@ -86,6 +95,7 @@ pub async fn receive(app: &AppHandle, data: String, nonce: String) -> Result<(),
                     nonce.clone(),
                     subject.to_owned(),
                     fence.to_owned(),
+                    generation,
                 )?);
             }
             current
@@ -93,7 +103,9 @@ pub async fn receive(app: &AppHandle, data: String, nonce: String) -> Result<(),
                 .ok_or("Native browser unavailable")?
                 .clone()
         };
-        if !super::document_is_current(&app, &nonce) {
+        if !super::document_is_current(&app, &nonce)
+            || state.generation.load(Ordering::SeqCst) != generation
+        {
             helper.stop();
             return Err("Native browser document changed".into());
         }
@@ -108,14 +120,30 @@ pub fn retire(app: &AppHandle) {
 }
 
 fn retire_nonce(app: &AppHandle, nonce: Option<&str>) {
-    let state = app.state::<KelpieState>();
-    let current = state.helper.lock().ok().and_then(|mut value| {
-        if nonce.is_some_and(|nonce| value.as_ref().is_some_and(|helper| helper.nonce != nonce)) {
-            return None;
-        }
-        value.take()
-    });
-    if let Some(current) = current {
-        current.stop();
+    if nonce.is_some_and(|nonce| !super::document_is_current(app, nonce)) {
+        return;
     }
+    let generation = app
+        .state::<KelpieState>()
+        .generation
+        .fetch_add(1, Ordering::SeqCst)
+        + 1;
+    let app = app.clone();
+    let nonce = nonce.map(str::to_owned);
+    // Navigation/Close never waits for signature checks, process startup or CEF shutdown on the UI thread.
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<KelpieState>();
+        let current = state.helper.lock().ok().and_then(|mut value| {
+            if value.as_ref().is_none_or(|helper| {
+                helper.generation >= generation
+                    || nonce.as_ref().is_some_and(|nonce| helper.nonce != *nonce)
+            }) {
+                return None;
+            }
+            value.take()
+        });
+        if let Some(current) = current {
+            current.stop();
+        }
+    });
 }

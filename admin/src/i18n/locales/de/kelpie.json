@@ -68,5 +68,6 @@
   "openBrowser": "Browser öffnen",
   "openingBrowser": "Browser wird geöffnet…",
   "openFailed": "Der Browser konnte nicht geöffnet werden. Versuche es erneut.",
-  "nativeEmpty": "Öffne deinen Browser hier. Nessie meldet dich automatisch an."
+  "nativeEmpty": "Öffne deinen Browser hier. Nessie meldet dich automatisch an.",
+  "signOutFailed": "Die Abmeldung konnte nicht bestätigt werden. Versuche es erneut."
 }
