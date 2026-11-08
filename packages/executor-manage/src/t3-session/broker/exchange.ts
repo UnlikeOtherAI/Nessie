@@ -18,6 +18,7 @@ import { ExecutorError } from '../../executor-errors.js'
 import { prepareT3BrokerInspections, exchangeT3BrokerInspections } from './inspection-exchange.js'
 import type { T3NativeExecutionSigner } from './native-execution-signing.js'
 import { prepareT3ExecutionOffer } from './execution-offer.js'
+import { storeT3FiniteFragment, readT3FiniteTransfer } from './fragment-store.js'
 
 export type T3BrokerDeps = {
   prisma: PrismaClient; encryptionKeyRing: EncryptionKeyRingInput; authorization: T3BrokerAuthorization;
@@ -102,6 +103,11 @@ export async function exchangeExecutorT3Operations(deps: T3BrokerDeps, input: un
       }
       requireT3(row.connectionEpoch === BigInt(parsed.connectionEpoch)
         && row.runtimeGeneration === frame.runtimeGeneration, 'T3_DELIVERY_FENCED')
+      const authority = await consume(tx, row)
+      if (!authority) {
+        result.controls.push({ ...key, state: 'cancel', nextOrdinal: 0 })
+        continue
+      }
       const digest = t3RelayDigest(deps.encryptionKeyRing, frame, row.fingerprintKeyVersion).digest
       if (row.responseOrdinal === frame.ordinal) {
         requireT3(row.responseDigest === digest, 'T3_FRAME_REPLAY_CONFLICT')
@@ -111,14 +117,15 @@ export async function exchangeExecutorT3Operations(deps: T3BrokerDeps, input: un
       requireT3(row.state === 'offered' || row.state === 'responding', 'T3_DELIVERY_NOT_OFFERED')
       requireT3(row.responseCiphertext === null && frame.ordinal === row.responseOrdinal + 1
         && row.acknowledgedOrdinal === row.responseOrdinal, 'T3_LANE_CREDIT_REQUIRED')
-      const authority = await consume(tx, row)
-      if (!authority) {
-        result.controls.push({ ...key, state: 'cancel', nextOrdinal: 0 })
-        continue
-      }
       const request = relayOperation(deps, row)
       let reply = frame.reply
-      if (reply !== undefined) {
+      if (frame.fragment !== undefined) {
+        requireT3(authority.purpose === 'read', 'T3_FRAGMENT_OPERATION_UNBOUND')
+      } else {
+        requireT3(row.requestCiphertext && !readT3FiniteTransfer(
+          decryptExecutorCommandJson(deps.encryptionKeyRing, row.requestCiphertext)), 'T3_FRAGMENT_KIND_CHANGED')
+      }
+      if (frame.fragment === undefined && reply !== undefined) {
         const decoded = decodeExecutorT3LaneReply(reply)
         requireT3LaneCorrelation(request, decoded)
         requireT3(row.stream ? decoded.kind !== 'result' : decoded.kind !== 'stream', 'T3_REPLY_KIND_MISMATCH')
@@ -132,8 +139,9 @@ export async function exchangeExecutorT3Operations(deps: T3BrokerDeps, input: un
         }
         requireT3LaneCorrelation(request, projected)
         reply = projected === decoded ? reply : encodeExecutorT3LaneReply(projected)
-      } else requireT3(row.stream && frame.final, 'T3_EMPTY_FINITE_REPLY')
-      const response = { reply: reply ?? null, final: frame.final }
+      } else if (frame.fragment === undefined) requireT3(row.stream && frame.final, 'T3_EMPTY_FINITE_REPLY')
+      const response = frame.fragment === undefined ? { reply: reply ?? null, final: frame.final }
+        : await storeT3FiniteFragment(tx, deps, row, request, frame)
       const bytes = Buffer.byteLength(JSON.stringify(response))
       requireT3(bytes <= T3_LANE_LIMITS.frameBytes && buffered + bytes <= T3_LANE_LIMITS.bufferedBytes,
         'T3_LANE_CAPACITY')

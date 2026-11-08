@@ -8,6 +8,8 @@ import type { T3BrokerDeps } from './exchange.js'
 import type { T3BrokerCredential } from './authority.js'
 import type { T3OperationInitiation } from '../authorization/operation-initiation.js'
 import { requireT3, T3BrokerError } from './validation.js'
+import { createT3FiniteAssembly } from './finite-assembly.js'
+import { projectT3ReassembledReply } from './reassembled-reply.js'
 
 export type T3FiniteRequest = Extract<ExecutorT3Request, {
   method: Extract<ExecutorT3Result, { kind: 'result' }>['method'];
@@ -38,18 +40,32 @@ async function* exchange(deps: T3BrokerDeps, context: T3BrokerContext,
   await current(context, request, signal)
   const row = await enqueueT3Operation(deps, context.credential, context.readerId, request,
     new Date(), context.initiation, signal)
+  const assembly = createT3FiniteAssembly()
   try {
     for (;;) {
       await current(context, request, signal)
       const frame = await readT3RelayFrame(deps, row)
       await current(context, request, signal)
       if (!frame) { await delay(T3_LANE_LIMITS.pollMs, undefined, { signal }); continue }
+      if (frame.fragment) {
+        const bytes = assembly.accept(frame.fragment, frame.ordinal, frame.final)
+        if (bytes) {
+          const reply = await projectT3ReassembledReply(deps, row, bytes)
+          await current(context, request, signal)
+          if (reply.kind === 'transport-error') throw new T3BrokerError(`T3_TRANSPORT_${reply.code.toUpperCase()}`)
+          yield reply
+        }
+        await acknowledgeT3RelayFrame(deps, row, frame.ordinal)
+        if (frame.final) return
+        continue
+      }
+      requireT3(!assembly.active, 'T3_FRAGMENT_KIND_CHANGED')
       if (frame.reply?.kind === 'transport-error') throw new T3BrokerError(`T3_TRANSPORT_${frame.reply.code.toUpperCase()}`)
       if (frame.reply) yield frame.reply
       await acknowledgeT3RelayFrame(deps, row, frame.ordinal)
       if (frame.final) return
     }
-  } finally { await cancelT3Relay(deps, row) }
+  } finally { assembly.dispose(); await cancelT3Relay(deps, row) }
 }
 
 export async function executeT3Operation(deps: T3BrokerDeps, context: T3BrokerContext,
