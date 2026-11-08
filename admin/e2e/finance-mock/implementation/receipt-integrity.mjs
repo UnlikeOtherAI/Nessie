@@ -134,7 +134,7 @@ try {
       await click('Edit receipt'); await wait('linked_receipt_edit')
       await field('Reference').fill('OL-1082 reviewed')
       await click('Save for review'); await wait('receipt_saved')
-      await click('Continue reviewing'); await wait('receipt_review'); await tab('Line items')
+      await menu('Receipts'); await openOffice(); await tab('Line items')
       await page.getByRole('button', { name: /Fractional paper/ }).click(); await wait('receipt_line_new')
       await field('Quantity').fill('0.155'); await click('Cancel')
       assert.equal((await data()).records.receipts.byId.office.lines[1].quantity, '0.145')
