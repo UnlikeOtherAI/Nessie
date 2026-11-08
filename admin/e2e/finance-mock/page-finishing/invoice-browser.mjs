@@ -47,7 +47,8 @@ export const invoiceBrowser = async (page, output, receipts, width) => {
     assert.equal(new Set(ids).size, ids.length, `${name}: duplicate IDs`)
     assert.deepEqual(errors, [], `${name}: runtime errors`)
     assert.deepEqual(requests, [], `${name}: API requests`)
-    receipts.push({ name, width, paths, text: await page.locator('main').innerText(),
+    receipts.push({ name, width, paths,
+      text: await page.locator('[data-finance-screen]').filter({ visible: true }).last().innerText(),
       dialogs: await page.getByRole('dialog').count() })
     await scroll.evaluate(element => { element.scrollTop = 0 })
   }
