@@ -254,12 +254,14 @@ test('Admin route groups use vertical home doorways and preserve only true scope
           // A destination whose content is a section of the home itself is
           // not also a row under it.
           : section.items.filter((item) => item.path !== home.path && !item.embeddedInHome
+            && (item.parentPath ?? home.path) === home.path
             && (item.visibleTo ? item.visibleTo(viewer) : !item.organizationAdminOnly
               || viewer.isOwner || viewer.isAdmin)).map((item) => item.path),
         `${section.id} home links must match the visible nav destinations`)
       for (const destination of links?.destinations ?? []) {
-        assert.equal(getAdminHomeDoorways(destination.path, viewer), null,
-          `${destination.path} must not render its own siblings again`)
+        const nested = getAdminHomeDoorways(destination.path, viewer)
+        assert.ok((nested?.destinations ?? []).every((item) => item.parentPath === destination.path),
+          `${destination.path} may render only its own nested destinations`)
       }
     }
   }

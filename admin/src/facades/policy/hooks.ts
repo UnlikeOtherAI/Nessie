@@ -5,7 +5,7 @@ import { PolicyRuleResponseSchema } from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useMutation } from '../../providers/useContentMutation'
-import { useIsOrganizationAdmin } from '../auth/hooks'
+import { useIsSuperAdmin } from '../auth/hooks'
 import { usePagedList } from '../pagination/usePagedList'
 import { policyKeys } from './keys'
 
@@ -17,14 +17,14 @@ type CreateRuleInput = { resourceType: string; action: string; effect: string;
   bindings: Array<{ actorType: string; actorId: string }> }
 
 export const usePolicyRules = () => usePagedList<PolicyRule>({
-  preferenceKey: 'policy-rules', enabled: useIsOrganizationAdmin(),
+  preferenceKey: 'policy-rules', enabled: useIsSuperAdmin(),
   path: '/api/policy/rules', queryKey: policyKeys.page, schema: PolicyDirectoryRuleSchema.array(),
 })
 export const useCreatePolicyRule = () => {
   const api = useApiClient()
   const client = useQueryClient()
   const { me } = useAuthSession()
-  const permitted = useIsOrganizationAdmin()
+  const permitted = useIsSuperAdmin()
   return useMutation({
     mutationFn: (input: CreateRuleInput) => {
       if (!permitted || !me) throw new ApiClientError('Access denied', 'FORBIDDEN', 403)
@@ -38,7 +38,7 @@ export const useCreatePolicyRule = () => {
 export const useDeletePolicyRule = () => {
   const api = useApiClient()
   const client = useQueryClient()
-  const permitted = useIsOrganizationAdmin()
+  const permitted = useIsSuperAdmin()
   return useMutation({
     mutationFn: (id: string) => {
       if (!permitted) throw new ApiClientError('Access denied', 'FORBIDDEN', 403)
