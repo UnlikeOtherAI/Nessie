@@ -313,6 +313,8 @@
     "customerCreditDue": "Crédito pendiente para el cliente {{amount}}"
   },
   "invoices": {
+    "pendingReconciliation": "El historial de facturas se está conciliando. La lista completa aún no está disponible.",
+    "refreshHistory": "Actualizar historial",
     "view": "Facturas y pagos",
     "title": "Facturas y pagos",
     "intro": "Cargos y facturas de todos los equipos de esta organización. El uso y los saldos de créditos están en los periodos de facturación.",

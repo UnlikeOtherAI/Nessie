@@ -314,6 +314,8 @@
     "customerCreditDue": "Částka ve váš prospěch {{amount}}"
   },
   "invoices": {
+    "pendingReconciliation": "Historie faktur se ověřuje. Úplný seznam zatím není k dispozici.",
+    "refreshHistory": "Obnovit historii",
     "view": "Faktury a platby",
     "title": "Faktury a platby",
     "intro": "Platby a faktury za všechny týmy této organizace. Spotřeba a zůstatky kreditů jsou ve fakturačních obdobích.",

@@ -313,6 +313,8 @@
     "customerCreditDue": "Credito dovuto al cliente {{amount}}"
   },
   "invoices": {
+    "pendingReconciliation": "La cronologia delle fatture è in fase di riconciliazione. L’elenco completo non è ancora disponibile.",
+    "refreshHistory": "Aggiorna cronologia",
     "view": "Fatture e pagamenti",
     "title": "Fatture e pagamenti",
     "intro": "Addebiti e fatture per tutti i team di questa organizzazione. Utilizzo e saldi dei crediti sono nei periodi di fatturazione.",

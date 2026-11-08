@@ -313,6 +313,8 @@
     "customerCreditDue": "Customer credit owed {{amount}}"
   },
   "invoices": {
+    "pendingReconciliation": "Invoice history is being reconciled. The complete list is not available yet.",
+    "refreshHistory": "Refresh history",
     "view": "Invoices and payments",
     "title": "Invoices and payments",
     "intro": "Charges and legal invoices for all teams in this organisation. Usage and credit balances are in billing cycles.",
