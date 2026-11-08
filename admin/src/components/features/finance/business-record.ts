@@ -88,18 +88,11 @@ export const reduceBusinessRecord = (command: FinanceCommand, transition: Financ
   if (result.destination === 'invoices' && !['invoices', 'invoices_page_2'].includes(screen)
     && result.session.records.business.returnRoute) result.destination = result.session.records.business.returnRoute
   if (result.destination === 'team_switch') {
-    result.session = updateBusiness(result.session, { recoveryOrigin: invoiceForScreen(screen)
-      || screen.startsWith('supplier') ? screen : undefined })
+    result.session = updateBusiness(result.session, { recoveryOrigin: screen.startsWith('supplier') ? screen : undefined })
   }
   const origin = result.session.records.business.recoveryOrigin
   if (screen === 'team_switch' && origin && ['button_8439', 'button_1746', 'button_1747', 'button_2412'].includes(nodeId ?? '')) {
     if (previous) result.session = { ...result.session, fields: previous.fields }
-    if (nodeId === 'button_1747' && invoiceEditorScreens.includes(origin)) {
-      result.session = reduceInvoiceEditor({ screen: origin, nodeId: 'finance-discard-invoice', actions: [] }, result).session
-    }
-    if (nodeId === 'button_2412' && invoiceEditorScreens.includes(origin)) {
-      result = reduceInvoiceEditor({ screen: origin, nodeId: 'button_942', actions: [] }, result)
-    }
     if (nodeId === 'button_2412' && origin === 'supplier_new') {
       result = reduceSupplierRecord({ screen: origin, nodeId: 'button_1110', actions: [] }, result)
     }

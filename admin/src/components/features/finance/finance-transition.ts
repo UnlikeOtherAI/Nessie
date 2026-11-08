@@ -11,6 +11,8 @@ import { reduceRateRecord } from './rate-record'
 import { reducePreferencesRecord } from './preferences-record'
 import { reduceReceiptFiles } from './receipt-files'
 import { reduceIntakeRule } from './intake-rules'
+import { reduceHomeRecord } from './home-record'
+import { retailDestination } from './retail-record'
 
 /** One local transition commits authored state, record changes and its destination together. */
 export const applyFinanceCommand = (current: FinanceSession, command: FinanceCommand): FinanceTransition => {
@@ -37,6 +39,7 @@ export const applyFinanceCommand = (current: FinanceSession, command: FinanceCom
   result = reduceBusinessRecord(command, result, current)
   for (const reduce of [reduceScheduleRecord, reduceTemplateRecord, reduceCategoryRecord,
     reduceRateRecord, reducePreferencesRecord, reduceReceiptFiles, reduceIntakeRule]) result = reduce(command, result)
+  result = reduceHomeRecord(command, result, current)
   result = reduceReportRecord(command, result, current)
   if (result.destination) result.destination = resolveFinanceDestination(result.destination, result.session)
   return result
@@ -44,6 +47,6 @@ export const applyFinanceCommand = (current: FinanceSession, command: FinanceCom
 
 export const resolveFinanceDestination = (route: string, session: FinanceSession): string => {
   const id = route.replace(/^m_/, '')
-  return scheduleDestination(receiptDestination(ledgerDestination(businessDestination(id, session),
-    session), session), session)
+  return retailDestination(scheduleDestination(receiptDestination(ledgerDestination(businessDestination(id, session),
+    session), session), session), session)
 }
