@@ -92,7 +92,7 @@ try {
     await page.waitForFunction(() => document.querySelector('[data-testid=fixture-person]')?.textContent === '')
     await page.waitForFunction(() => window.__kelpieMessages.at(-1)?.action === 'retire')
     await load('?state=empty')
-    await page.getByText('Open Kelpie inside Nessie on this device. Nessie signs you in automatically.', { exact: true }).waitFor()
+    await page.getByText('Open the browser on this device. Your assistant can use its tabs.', { exact: true }).waitFor()
     await open.click()
     await page.waitForFunction(() => window.__kelpieFixture.grants === 2)
     await page.screenshot({ path: resolve(screenshots, 'empty-' + width + '.png'), fullPage: true, animations: 'disabled' })

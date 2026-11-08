@@ -175,3 +175,23 @@ identity display or local profile selection must never become remote authority;
 UOA-backed services reconcile when reachable and revocation remains authoritative.
 The current grant-before-open path and first-open runtime startup do not yet
 establish these requirements.
+
+## Current verification checkpoint
+
+The two screenshot copy findings were fixed at 85ea04bb94 and verified on Maxis
+with the 1280/390 doorway journey and every supported locale. The longer suggested
+sign-out text clipped in the shared two-line toast; the final text puts the retry
+action first and fits both widths. The existing empty-state explanation is used
+instead of repeated helper text in the returning list.
+
+At df92cc83d9 the shared cache controller passed eleven real-browser storage and
+worker journeys on Maxis, including direct document commands without a service
+worker, rejected origins, idempotent replay and operation ownership. The focused
+Turbo native-admin-cache gate passed 22 tests and 15 tasks; the unchanged POSIX
+release-numbering check skipped on Windows. This preserves the existing cache
+behavior; the production iOS document transport is still being implemented.
+
+Nessie’s web doorways now use Browser naming for the internal surface. The
+standalone connection instructions still identify the separate Kelpie product.
+These latest naming changes need their fresh rendered-flow check; native SDK
+branding and assistant-driven presentation remain part of the open acceptance.

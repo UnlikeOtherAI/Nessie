@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import type { KelpieAccountDevice, KelpieJobSummary } from '@nessie/schemas'
@@ -24,6 +25,7 @@ const initialJobs: KelpieJobSummary[] = [{
   createdAt: '2026-10-11T12:00:00.000Z', finishedAt: null, cancelling: false,
 }]
 const Fixture = () => {
+  const { t } = useTranslation('kelpie')
   const state = new URLSearchParams(window.location.search).get('state')
   const [open, setOpen] = useState(false)
   const [selected, setSelected] = useState<string | null>(null)
@@ -42,7 +44,7 @@ const Fixture = () => {
       <h2 className="font-semibold">Conversation</h2>
       <button type="button" data-testid="fixture-picker" className="admin-button admin-button-secondary min-h-11"
         onClick={() => setOpen(true)}>
-        Choose your Kelpie browser
+        {t('choose')}
       </button>
       <output className="block text-sm" data-testid="selection">{selected ? `Selected browser: ${rows.find(device => device.id === selected)?.label}` : 'No browser selected'}</output>
     </section>

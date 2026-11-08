@@ -18,7 +18,7 @@ export const KelpieHome = ({ devices, jobs, loading, jobsLoading, failed, action
   const nativeAvailable = useNativeKelpieAvailable()
   return <section className="space-y-4" aria-label={t('browsers')}>
     <div><h2 className="text-base font-semibold">{t('browsers')}</h2>
-      <p className="mt-1 text-sm text-[color:var(--tx3)]">{t('intro')}</p></div>
+      <p className="mt-1 text-sm text-[color:var(--tx3)]">{t(nativeAvailable ? 'nativeIntro' : 'intro')}</p></div>
     <OpenNativeKelpie />
     {failed ? <FormError>{t('loadFailed')}</FormError> : null}
     {actionError ? <FormError>{actionError}</FormError> : null}
