@@ -13,6 +13,7 @@ import { commitLedgerMovement, financeMovement, financeMovements } from '../src/
 import { beginFileSelection, finishFileSelection, inspectReceiptFile } from '../src/components/features/finance/receipt-files'
 import { retailReceiptSession, retainRetailReceipts } from '../src/components/features/finance/retail-record'
 import { receiptOriginal } from '../src/components/features/finance/receipt-source'
+import { retailNavigationPath, withRetailRoute } from '../src/components/features/finance/retail-route'
 import type { MockNode, MockScreen } from '../src/components/features/finance/mock-types'
 
 const initial = (): FinanceSession => ({ records: initialFinanceRecords(), fields: {}, savedFields: {}, state: {},
@@ -197,6 +198,19 @@ test('Retail accounts validate names/minor units, retain original currency and c
   assert.equal(Object.keys(session.records.home.retail.accounts).length, 1)
   assert.equal(financeMovements(session).some(row => row.accountId?.startsWith('retail-')), false)
   assert.deepEqual(session.records.ledger.accounts, initial().records.ledger.accounts)
+})
+test('Retail record routes retain explicit identity when another local record was selected', () => {
+  let session = configured()
+  for (const name of ['First till', 'Second till']) {
+    session = command(session, 'retail_accounts', 'add', 'retail_account_new').session
+    session = command(fields(session, 'retail_account_new', { input_3614: name }),
+      'retail_account_new', 'button_3617', 'retail_account').session
+  }
+  assert.equal(retailNavigationPath('/finance/retail_account', session), '/finance/retail_account?retailAccount=retail-account-2')
+  const scoped = withRetailRoute(session, 'retail-account-1')
+  assert.ok(JSON.stringify(projected(scoped, 'retail_account')).includes('First till'))
+  assert.equal(session.records.home.retail.selectedAccountId, 'retail-account-2')
+  assert.equal(resolveFinanceDestination('retail_account', withRetailRoute(session, 'retired')), 'retail_accounts')
 })
 test('Retail file validation, exact bytes, required review and stable Ready reopen reuse the receipt domain', async () => {
   let session = configured()
