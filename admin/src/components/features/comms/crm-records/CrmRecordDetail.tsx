@@ -211,7 +211,7 @@ export const CrmRecordDetail = ({ below, kind }: {
                         >
                           {section.value === 'finance' && financeSection.enabled && scope ? (
                             <ClientFinanceContext key={financeSection.identity} crm={{ provider: scope.provider,
-                              teamId: scope.teamId, authorityId: detail.schema.authorityId,
+                              teamId: scope.teamId, authorityId: detail.schema.authorityId, role: isPerson ? 'person' : 'business',
                               objectId: detail.schema.objectId, recordId: detail.record.id }} />
                           ) : section.value === 'overview' && isPerson ? (
                             <PersonOverview schema={detail.schema} record={detail.record} onSection={selectSection} />
