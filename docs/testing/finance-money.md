@@ -85,3 +85,23 @@ Normal package test discovery includes packages/schemas/src/__tests__/finance-mo
 Coverage fixtures include decimal syntax/scale/range; signed reporting; explicit unsupported bases; exact high-value extension; inclusive/exclusive/parallel/no-tax rounding and discount order; duplicate IDs; cumulative multi-component credits; exhausted taxable-line capacity; corrupt prior components; settlement/refund/reversal arithmetic; mixed currencies without summation and provider precision refusal. The bounded small-cent partition oracle checks every one-cent partial credit for net 1–12 cents and tax 0–6 cents.
 
 No browser, DB, provider or native behavior changes in this module. Those acceptance flows, jurisdiction admission, transaction races and DB/UI serialization integration remain downstream verification. Source-level manual checks must name the revision/host and report separately from unexecuted Turbo tests.
+
+## W05 delivery evidence
+
+On 8 November 2026, the worker exercised source revision ec7921ae4aa9b93c54f91328b44e7a14d896d1ce on Windows Minis, Node v24.17.0, in the dedicated t3/finance-money-foundation worktree. The source base was 802a91497cda6111eaefcaee78974f288d3742fe. Actor/interface: local implementation worker calling the exported pure TypeScript functions with fictional inputs. No application, customer/provider account or database was used.
+
+Observed source-interface results:
+
+- Three GBP exclusive 0.03 lines: net 0.09, tax 0.03, gross 0.12.
+- Three net 0.01 credits against accepted net 0.03/tax 0.01: tax 0.00, 0.01, 0.00.
+- Gross-220 fixture after full correction of taxable A: another A net 50 refused with capacity_exceeded.
+- Issued 120/payment 50/allocated credit 20: 50.00 due; with credit unallocated: 70.00 due and 20.00 separately available.
+- Receipt 150 allocated 120: source remaining 30.00 and destination remaining 0.00.
+- GBP 120 minus GBP 20 alongside EUR 100: separate GBP 100.00/EUR 100.00 groups.
+- Inclusive 120 with 10% discount and fixture 20% tax: 90.00 net, 18.00 tax, 108.00 gross. Parallel 20%/5% on net 100: gross 125.00. Discount 50% on net extension 0.05 before tax: 0.03 net/0.01 tax/0.04 gross.
+- Source credit 120 minus allocation 70 and refund 50: 0.00 available. Zero-net correction refused with unsupported_correction_basis.
+- Signed reporting -120 normalised to -120.00; KWD 1.001 retained all three places. Two-place representation refused with unsupported_precision. Cross-currency allocation refused with currency_mismatch. Trailing newline, grouping, exponent and negative-zero inputs failed schema validation. Compound and multiple-inclusive taxes failed schema validation.
+
+The bounded source check used Node registerHooks/stripTypeScriptTypes to load only owned TypeScript and the installed Zod 3.25.76 dependency. It did not consume another checkout's application build outputs. The supported packaged/dist export path remains unverified until the integration build. A strict no-emit TypeScript 5.9.3 check covered ten owned source/test files with the repository's strict/no-unused/no-unchecked-index settings: zero diagnostics. ESLint 10.2.0 used this worktree's repository configuration against those ten files and the changed schema barrel: zero warnings/errors. Each isolated check used a 256 MiB heap. git diff --check passed; every changed code file is below 500 lines.
+
+Unexecuted: the 25 committed package tests through Turbo, full package build/typecheck, database/transaction races, browser/UI, provider and native checks. The shared test:finance-money task still needs coordinator wiring. Heavy compilation/services/DB suites were not run without a resource reservation; Maxis access/recovery remains coordinated by the parent. This report establishes source arithmetic only. It checks no central acceptance box and claims no legal admission or financial concurrency guarantee.
