@@ -51,7 +51,8 @@ export const FinanceTaskPresentation = ({ address, render }: {
     retailReceiptId: background.retailReceiptId ?? address.retailReceiptId,
     movementId: background.movementId ?? address.movementId,
     scheduleId: background.scheduleId ?? address.scheduleId,
-    sourceId: background.sourceId ?? address.sourceId, sourcePage: background.sourcePage ?? address.sourcePage } : address
+    sourceId: background.sourceId ?? address.sourceId,
+    sourcePage: background.sourcePage ?? address.sourcePage } : address
   const open: FinanceScreenPresentation['open'] = (path, options, triggerId, dismiss = false) => {
     const origin = task ? background : { ...address, triggerId, epoch: session.epoch, generation }
     const destination = new URL(path, 'https://nessie.invalid').pathname.split('/')[2] ?? ''

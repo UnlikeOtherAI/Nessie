@@ -17,9 +17,11 @@ const screens = JSON.parse(readFileSync(new URL('../src/components/features/fina
 const initial = (): FinanceSession => ({ state: {}, fields: {}, savedFields: {}, records: initialFinanceRecords(),
   epoch: 0, menuScreen: 'overview' })
 const nodes = (items: MockNode[]): MockNode[] => items.flatMap(node => [node, ...nodes(node.children ?? [])])
-const projected = (session: FinanceSession, screen: string) => projectFinanceRecords(screens[screen]!, screen, session, screens)
+const projected = (session: FinanceSession, screen: string) =>
+  projectFinanceRecords(screens[screen]!, screen, session, screens)
 const run = (session: FinanceSession, screen: string, nodeId: string) => applyFinanceCommand(session, {
-  screen, nodeId, actions: nodes(projected(session, screen).content).find(node => node.id === nodeId)?.interaction ?? [],
+  screen, nodeId,
+  actions: nodes(projected(session, screen).content).find(node => node.id === nodeId)?.interaction ?? [],
 })
 const choose = async (session: FinanceSession, files: File[]) => {
   const selection = session.records.receipts.intake.nextSource
@@ -118,6 +120,13 @@ test('PF01-004: duplicate comparison and retained alternate use exact sources af
   assert.equal(selectReceiptOriginal(restored, { receiptId: 'office-email', sourceId }, screens).blob, undefined)
   const deleted = putReceipt(restored, { ...getReceipt(restored, 'office')!, status: 'Deleted' })
   assert.equal(selectReceiptOriginal(deleted, { receiptId: 'office', sourceId }, screens).blob, undefined)
+  let separate = run(restored, 'duplicate_compare', 'button_478').session
+  separate.fields['duplicate_separate:input_484'] = 'Separate purchase evidence'
+  separate = run(separate, 'duplicate_separate', 'button_486').session
+  assert.equal(separate.records.receipts.duplicate.kind, 'separate')
+  assert.equal(selectReceiptOriginal(separate, { receiptId: 'office', sourceId }, screens).blob, file)
+  assert.ok(nodes(projected(separate, 'receipt_review').content).some(node =>
+    node.id === `receipt-original-open:office:${sourceId}`))
 })
 
 test('PF01-004: page identity survives source navigation, task origins and missing-page recovery', () => {

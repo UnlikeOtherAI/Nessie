@@ -66,7 +66,8 @@ export const FinanceMockScreen = (address: FinanceScreenAddress) => <FinanceTask
   render={props => <FinanceScreenContent {...props} />} />
 
 const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourceId,
-  retailAccountId, retailReceiptId, movementId, scheduleId, sourceId, sourcePage, active, task, open }: FinanceScreenPresentation) => {
+  retailAccountId, retailReceiptId, movementId, scheduleId, sourceId, sourcePage,
+  active, task, open }: FinanceScreenPresentation) => {
   const { t } = useTranslation('finance')
   const { t: common } = useTranslation('common')
   const phone = !useViewport().atLeast.md
@@ -78,7 +79,8 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
     const scoped = withRetailRoute(withReportRoute(receiptScope, reportSourceId),
       retailAccountId, retailReceiptId)
     return { ...scoped, state: receiptViewState(scoped, screenId) }
-  }, [stored, receiptId, screenId, reportSourceId, retailAccountId, retailReceiptId, movementId, scheduleId, sourceId, sourcePage])
+  }, [stored, receiptId, screenId, reportSourceId, retailAccountId, retailReceiptId,
+    movementId, scheduleId, sourceId, sourcePage])
   useCashTaskRetirement(screenId, snapshot, active)
   const { openAttachment, attachmentViewer } = useAttachmentViewer(null, { blocking: Boolean(task) })
   const [downloadFailed, setDownloadFailed] = useState(false)
@@ -123,7 +125,8 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
     const retailOriginal = ['retail-original-view', 'retail-original-download'].includes(nodeId ?? '')
     const exactDownload = nodeId?.startsWith('receipt-original-download:') ? nodeId.split(':') : undefined
     if ((target?.endsWith('_download') || ['receipt-original-view', 'receipt-original-download'].includes(nodeId ?? '')
-      || retailOriginal || exactDownload) && (isReceiptSourceScreen(screenId) || retailOriginal || exactDownload) && loaded) {
+      || retailOriginal || exactDownload)
+      && (isReceiptSourceScreen(screenId) || retailOriginal || exactDownload) && loaded) {
       const original = exactDownload ? selectReceiptOriginal(snapshot,
         { receiptId: exactDownload[1]!, sourceId: exactDownload[2]! }, loaded.screens)
         : receiptOriginal(retailOriginal ? retailReceiptSession(snapshot) : snapshot,
@@ -197,7 +200,8 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
       const epoch = snapshot.epoch
       let sourceStart = 0
       const scoped = (current: typeof snapshot) => screenId === 'retail_capture'
-        ? retailReceiptSession(current) : withReceiptRoute(current, receiptId, movementId, scheduleId, sourceId, sourcePage)
+        ? retailReceiptSession(current)
+        : withReceiptRoute(current, receiptId, movementId, scheduleId, sourceId, sourcePage)
       const retain = (current: typeof snapshot, next: typeof snapshot) => screenId === 'retail_capture'
         ? retainRetailReceipts(current, next) : next
       updateFinanceMock(current => {
@@ -218,8 +222,10 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
       updateFinanceMock(stored => {
         const current = withRetailRoute(stored, retailAccountId, retailReceiptId)
         return editIntakeField(current, screenId, id, value)
-        ?? editReceiptField(withReceiptRoute(current, receiptId, movementId, scheduleId, sourceId, sourcePage), screenId, id, value)
-        ?? editReceiptLineField(withReceiptRoute(current, receiptId, movementId, scheduleId, sourceId, sourcePage), screenId, id, value)
+        ?? editReceiptField(withReceiptRoute(current, receiptId, movementId, scheduleId, sourceId, sourcePage),
+          screenId, id, value)
+        ?? editReceiptLineField(withReceiptRoute(current, receiptId, movementId, scheduleId, sourceId, sourcePage),
+          screenId, id, value)
         ?? setBusinessField(current, screenId, id, value)
         ?? setFinanceSearch(current, screenId, id, value)
       })

@@ -134,7 +134,8 @@ export const receiptLineTotals = (line: ReceiptLine,
   if (net === undefined) return undefined
   const rates: Record<string, string> = { 'Standard VAT': '20', 'Zero rated': '0', Exempt: '0' }
   const percent = /^(\d+(?:\.\d{1,4})?)%$/.exec(line.tax)
-  const rateText = percent?.[1] ?? rates[line.tax], rate = rateText === undefined ? undefined : receiptDecimal(rateText, 4)
+  const rateText = percent?.[1] ?? rates[line.tax]
+  const rate = rateText === undefined ? undefined : receiptDecimal(rateText, 4)
   if (!rate || rate.numerator > 100n * rate.denominator) return { net }
   const tax = roundReceiptMinor(BigInt(net) * rate.numerator, 100n * rate.denominator)
   if (tax === undefined) return undefined
