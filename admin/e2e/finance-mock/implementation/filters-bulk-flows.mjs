@@ -15,6 +15,11 @@ export const runFiltersBulkFlows = async ({ page, width, at, click, capture }) =
     } }))
   }, changes)
   const menu = async name => {
+    const dialog = page.getByRole('dialog')
+    if (await dialog.count()) {
+      await dialog.last().getByRole('button', { name: 'Close', exact: true }).click()
+      await dialog.waitFor({ state: 'hidden' })
+    }
     if (width === 390 && await page.getByRole('button', { name: 'Finance menu', exact: true }).isVisible()) {
       await click('Finance menu')
     }
