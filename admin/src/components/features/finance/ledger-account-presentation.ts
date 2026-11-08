@@ -1,4 +1,4 @@
-import { financeMoney, financeRecordRow, mapFinanceScreen, appendFinanceContent, financeParagraph,
+import { financeMoney, financeRecordRow, mapFinanceScreen, appendFinanceContent,
   type FinanceSession } from './finance-records'
 import { replaceFinanceRecords } from './finance-collections'
 import { financeAccount, financeAccounts, financeMovements, accountBalanceMinor, ledgerAmount } from './ledger-model'
@@ -12,7 +12,8 @@ const accountRow = (session: FinanceSession, accountId: string): MockNode => {
     `${account.type} · ${account.currency}${account.parentId ? ' · Business accounts' : ''}`
       + (accountUnreconciledCount(session, account.id) ? ` · ${accountUnreconciledCount(session, account.id)} not reconciled` : ''),
     financeMoney(ledgerAmount(accountBalanceMinor(session, account.id), account.currency), account.currency),
-    account.id.startsWith('ledger-child_account_new') ? 'child_account' : ledgerAccountRoute(account.id))
+    account.id === 'old-cash' && account.archived ? 'account_restore'
+      : account.id.startsWith('ledger-child_account_new') ? 'child_account' : ledgerAccountRoute(account.id))
   return { ...row, interaction: [{ type: 'set_state', stateKey: 'finance_account', value: account.id }, ...row.interaction ?? []] }
 }
 export const projectLedgerAccounts = (source: MockScreen, id: string, session: FinanceSession): MockScreen => {
@@ -51,6 +52,11 @@ export const projectLedgerAccounts = (source: MockScreen, id: string, session: F
     if (['button_4048', 'button_4050'].includes(node.id)) return { ...node,
       props: { ...node.props, label: `Restore ${account.name}` } }
     if (id === 'business_accounts' && node.id === 'paragraph_3708') return null
+    if (id === 'business_accounts' && node.id === 'paragraph_3346') return { ...node,
+      props: { ...node.props, text: undefined, textKey: 'accountPresentation.parentBalances' } }
+    if (id === 'account_edit' && node.id === 'paragraph_802') return { ...node,
+      props: { ...node.props, text: undefined, textKey: 'accountPresentation.currencyFixed',
+        textValues: { currency: account.currency } } }
     if (id === 'account' && node.component === 'badge') return { ...node, props: { ...node.props,
       text: `${account.type} · ${account.currency}${account.archived ? ' · Archived' : ''}` } }
     if (['account', 'account_card', 'account_eur', 'account_reserve', 'child_account'].includes(id) && node.id === headingId) {
@@ -87,6 +93,14 @@ export const projectLedgerAccounts = (source: MockScreen, id: string, session: F
     if (id === 'account' && !account.archived && node.id === 'stack_4061') return null
     if (id === 'account' && account.archived && node.id === 'button_4060') return { ...node,
       props: { ...node.props, label: `Restore ${account.name}` } }
+    if (id === 'child_account' && node.id === 'paragraph_3383') return {
+      id: node.id, component: 'table', presentation: { kind: 'facts', label: 'c0', value: 'c1', numericRows: [2] },
+      props: { columns: [{ key: 'c0', label: '' }, { key: 'c1', label: '' }], rows: [
+        { labelKey: 'accountPresentation.parentAccount', c1: 'Business accounts' },
+        { labelKey: 'accountPresentation.currency', c1: account.currency },
+        { labelKey: 'accountPresentation.recordedBalance', c1: balance },
+      ] },
+    }
     if (['child_account', 'child_transactions'].includes(id) && node.component === 'paragraph') {
       if (['paragraph_3377', 'paragraph_12418'].includes(node.id)) return { ...node, stateBindings: {},
         props: { ...node.props, text: `${account.name} · ${balance}` } }
@@ -103,8 +117,15 @@ export const projectLedgerAccounts = (source: MockScreen, id: string, session: F
     for (const child of financeAccounts(session).filter(item => !item.archived && item.parentId === 'business')) {
       totals.set(child.currency, (totals.get(child.currency) ?? 0) + accountBalanceMinor(session, child.id))
     }
-    screen = appendFinanceContent(screen, [financeParagraph('ledger-parent-balances', [...totals].map(([currency, minor]) =>
-      financeMoney(ledgerAmount(minor, currency), currency)).join(' · '))])
+    screen = appendFinanceContent(screen, [{ id: 'ledger-parent-balances', component: 'section', children: [
+      { id: 'ledger-parent-balances-heading', component: 'heading', props: {
+        level: 3, textKey: 'accountPresentation.childBalances' } },
+      { id: 'ledger-parent-balances-values', component: 'table',
+        presentation: { kind: 'facts', label: 'c0', value: 'c1', numericRows: [...totals.keys()].map((_, index) => index) },
+        props: { columns: [{ key: 'c0', label: '' }, { key: 'c1', label: '' }],
+          rows: [...totals].map(([currency, minor]) => ({ c0: currency,
+            c1: financeMoney(ledgerAmount(minor, currency), currency) })) } },
+    ] }])
   }
   return screen
 }

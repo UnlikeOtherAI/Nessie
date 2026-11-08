@@ -458,5 +458,13 @@
     "date": "Datum",
     "recorded": "{{date}} · {{from}} −{{sent}} · {{to}} +{{received}}",
     "reviewCard": "Zkontrolovat úhradu karty"
+  },
+  "accountPresentation": {
+    "currencyFixed": "Měna: {{currency}}. Stávající transakce si tuto měnu ponechají.",
+    "parentAccount": "Nadřazený účet",
+    "recordedBalance": "Evidovaný zůstatek",
+    "childBalances": "Zůstatky podúčtů",
+    "currency": "Měna",
+    "parentBalances": "Nadřazený účet · zůstatky podle měny."
   }
 }

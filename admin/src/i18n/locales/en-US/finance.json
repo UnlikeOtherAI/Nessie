@@ -458,5 +458,13 @@
     "date": "Date",
     "recorded": "{{date}} · {{from}} −{{sent}} · {{to}} +{{received}}",
     "reviewCard": "Review card payment"
+  },
+  "accountPresentation": {
+    "currencyFixed": "Currency: {{currency}}. Existing transactions keep this currency.",
+    "parentAccount": "Parent account",
+    "recordedBalance": "Recorded balance",
+    "childBalances": "Child account balances",
+    "currency": "Currency",
+    "parentBalances": "Parent account · balances by currency."
   }
 }
