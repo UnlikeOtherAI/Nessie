@@ -48,10 +48,11 @@ export function preparePrivateGitPackage({ root, cacheRoot, outputRoot, recipe, 
   within(root, realpathSync(outputRoot))
   within(root, realpathSync(cacheRoot))
   const repository = within(cacheRoot, join(cacheRoot, recipe.cache))
-  const git = (...args) => command('git', [`--git-dir=${repository}`, ...args])
+  const git = (...args) => command('git', ['--no-replace-objects', `--git-dir=${repository}`, ...args])
   if (!existsSync(repository)) git('init', '--bare')
   // Fetch only the immutable object; no checkout, install or lifecycle command runs.
-  const found = spawnSync('git', [`--git-dir=${repository}`, 'cat-file', '-e', `${recipe.commit}^{commit}`],
+  const found = spawnSync('git', ['--no-replace-objects', `--git-dir=${repository}`,
+    'cat-file', '-e', `${recipe.commit}^{commit}`],
     { windowsHide: true, stdio: 'ignore' })
   if (found.status !== 0) git('fetch', '--no-tags', recipe.repository, recipe.commit)
   assert.equal(git('rev-parse', `${recipe.commit}^{commit}`).toString().trim(), recipe.commit)
