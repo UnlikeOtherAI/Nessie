@@ -5,7 +5,8 @@ import { UoaRosterIdentityError } from './uoa-org-roster.js'
 import type { PrismaClient } from '@prisma/client'
 import type { TeamMemberRecord, UoaSessionIdentity } from '@nessie/schemas'
 import type { UoaAssuranceResolver } from '@nessie/runtime'
-import { listTeamMembers, withUoaRosterSubjectAssertion, type UoaRosterDeps } from './uoa-org-roster.js'
+import { withUoaRosterSubjectAssertion, type UoaRosterDeps } from './uoa-org-roster.js'
+import { listTeamMembers } from './uoa-org-roster-pages.js'
 
 /** One fresh subject-bound exact-team roster for computer grants, before effect locks. */
 type RosterInput = { externalOrgId: string; externalTeamId: string; identity: UoaSessionIdentity;
