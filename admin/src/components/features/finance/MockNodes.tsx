@@ -133,7 +133,8 @@ const MockNodeView = ({ node, runtime }: { node: MockNode; runtime: MockRuntime 
         : <MockNodeView key={child.id} node={child} runtime={runtime} />)}
     </div>
       return <div className={Number(props.columns) > 2 ? 'grid min-w-0 gap-1'
-      : Number(props.columns) > 1 ? 'grid min-w-0 gap-5 md:grid-cols-2' : 'grid min-w-0 gap-5'}
+      : Number(props.columns) > 1 ? `grid min-w-0 gap-5 md:grid-cols-2${node.presentation?.kind === 'comparison'
+        ? ' items-start' : ''}` : 'grid min-w-0 gap-5'}
       style={Number(props.columns) > 2
         ? { gridTemplateColumns: `repeat(${Number(props.columns)}, minmax(0, 1fr))` } : undefined}>{children}</div>
     case 'table': return <FinanceTable node={node} props={props} />
