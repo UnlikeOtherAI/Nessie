@@ -5,6 +5,11 @@ catalog consumers. Migration `20261108002000_t3_admitted_source_roots` extends
 the immutable foundation. It grants no read, writer, provider or handoff
 authority. Every transport slot remains unbound.
 
+The [T04 source checkpoint](retained-import.md) implements the separate local
+capture journal and normal-engine consumer. Its physical-resource and original
+human continuity producers, and T07's server claim/publication transaction, remain
+required and unbound; local completion never certifies this server catalog.
+
 ## Explicit source admission
 
 The executor must prove a physical source root through its admitted local
