@@ -16,7 +16,7 @@ export const receiptIntegritySources = async ({ page, width, base, start, openOf
     return canvas.toDataURL('image/png').split(',')[1]
   }), 'base64')
   const file = { name: 'Actual-replacement.png', mimeType: 'image/png', buffer }
-  await start(); await openOffice(); await click('View original'); await wait('receipt_source')
+  await start(); await openOffice(); await click('Open original'); await wait('receipt_source')
   await click('Replace original'); await wait('upload'); await click('Replace original')
   assert.equal((await data()).records.receipts.byId.office.sourceId, 'office-original')
   await select([file]); await click('Cancel'); await wait('receipt_source')
