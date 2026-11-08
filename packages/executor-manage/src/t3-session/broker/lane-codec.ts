@@ -3,6 +3,7 @@ import {
   T3_SOURCE_COMMIT, type ExecutorT3LaneOperation, type ExecutorT3LaneReply, type T3LaneExchange,
   T3ExecutionReceiptSchema, T3_EXECUTION_GRAPH_DOMAIN,
   T3FiniteFragmentSchema,
+  T3InspectionRuntimeAnnouncementSchema,
 } from '@nessie/schemas/t3-session'
 import { object, requireT3, signed, signedFields, text } from './validation.js'
 
@@ -64,12 +65,9 @@ export function parseT3LaneExchange(value: unknown): T3LaneExchange {
   requireT3(new Set(runtimes.map(runtime => runtime.environmentId)).size === runtimes.length, 'T3_DUPLICATE_RUNTIME')
   const inspectionRuntimes = row.inspectionRuntimes === undefined ? undefined : (() => {
     requireT3(Array.isArray(row.inspectionRuntimes) && row.inspectionRuntimes.length <= 64, 'T3_LANE_CAPACITY')
-    return row.inspectionRuntimes.map(value => {
-      const item = object(value, ['environmentId', 'runtimeGeneration'])
-      requireT3(runtimes.some(runtime => runtime.state === 'ready' && runtime.environmentId === item.environmentId
-        && runtime.runtimeGeneration === item.runtimeGeneration), 'T3_INVALID_RUNTIME')
-      return { environmentId: text(item.environmentId), runtimeGeneration: text(item.runtimeGeneration) }
-    })
+    const descriptors = row.inspectionRuntimes.map(value => T3InspectionRuntimeAnnouncementSchema.parse(value))
+    requireT3(new Set(descriptors.map(item => item.environmentId)).size === descriptors.length, 'T3_DUPLICATE_RUNTIME')
+    return descriptors
   })()
   const inspectionReceipts = row.inspectionReceipts === undefined ? undefined : (() => {
     requireT3(Array.isArray(row.inspectionReceipts) && row.inspectionReceipts.length <= 8, 'T3_LANE_CAPACITY')

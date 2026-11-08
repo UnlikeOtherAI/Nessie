@@ -8,7 +8,7 @@ import { admitT3ActorOperationTarget, admitT3UiOperationTarget, supportsT3ActorF
   from '../authorization/operation-admission.js'
 import { admitT3ActorInspectionTarget } from '../authorization/actor-operation-authority.js'
 import { createT3BrokerAuthorization, type T3BrokerAuthorityServices } from './authority.js'
-import { createT3RuntimeLease } from './runtime-lease.js'
+import { createT3RuntimeLease, createT3InspectionRuntimeLease } from './runtime-lease.js'
 import { executeT3Operation, type T3BrokerContext, type T3FiniteRequest } from './operations.js'
 import { cancelT3Reader } from './reader.js'
 import { snapshotT3ToolInput, snapshotT3ToolRequest, t3CodingSessionToolResult,
@@ -87,7 +87,8 @@ function createFiniteGateway(deps: T3CodingSessionToolGatewayServices,
         ? await admitT3UiOperationTarget(deps, actor, targetInput, signal)
         : await admitT3ActorOperationTarget(deps, actor, targetInput, signal)
       signal.throwIfAborted()
-      const runtime = await createT3RuntimeLease(deps.prisma, target, signal)
+      const runtime = await (launch ? createT3InspectionRuntimeLease(deps.prisma, target, signal)
+        : createT3RuntimeLease(deps.prisma, target, signal))
       const readerId = transport?.readerId ?? randomUUID()
       try {
         const routing = await runtime.current(signal)

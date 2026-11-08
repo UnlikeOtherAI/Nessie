@@ -7757,6 +7757,7 @@ model ExecutorT3Environment {
   roots ExecutorT3SourceRoot[]
   relays ExecutorT3Relay[]
   runtime ExecutorT3Runtime?
+  inspectionRuntime ExecutorT3InspectionRuntime?
 
   @@id([executorId, environmentId])
   @@map("executor_t3_environments")
@@ -7961,7 +7962,24 @@ model ExecutorT3CatalogEntry {
   @@map("executor_t3_catalog_entries")
 }
 
-/// Signed live graph readiness only; never a source, human or native effect grant.
+/// Signed availability of a cold source/writer graph. Never retained readiness or effect permission.
+model ExecutorT3InspectionRuntime {
+  executorId String @map("executor_id") @db.Uuid
+  environmentId String @map("environment_id")
+  connectionEpoch BigInt @map("connection_epoch")
+  runtimeGeneration String @map("runtime_generation")
+  sourceRevision String @map("source_revision")
+  physicalRootKey String @map("physical_root_key")
+  captureGeneration String @map("capture_generation")
+  expiresAt DateTime @map("expires_at")
+  environment ExecutorT3Environment @relation(fields: [executorId, environmentId], references: [executorId, environmentId], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([executorId, environmentId])
+  @@index([expiresAt], map: "executor_t3_inspection_runtimes_expiry_idx")
+  @@map("executor_t3_inspection_runtimes")
+}
+
+/// Signed retained graph readiness only; never a source, human or native effect grant.
 model ExecutorT3Runtime {
   executorId String @map("executor_id") @db.Uuid
   environmentId String @map("environment_id")

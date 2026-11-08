@@ -12,6 +12,7 @@ export async function sweepT3Broker(prisma: PrismaClient, now = new Date()) {
       UNION ALL SELECT executor_id, expires_at FROM executor_t3_deliveries
         WHERE expires_at <= ${now} AND state <> 'expired'
       UNION ALL SELECT executor_id, expires_at FROM executor_t3_runtimes WHERE expires_at <= ${now}
+      UNION ALL SELECT executor_id, expires_at FROM executor_t3_inspection_runtimes WHERE expires_at <= ${now}
     ) pending GROUP BY executor_id ORDER BY min(expires_at), executor_id LIMIT 20`)
   let erased = 0
   for (const { executorId } of due) {
@@ -32,6 +33,12 @@ export async function sweepT3Broker(prisma: PrismaClient, now = new Date()) {
         select: { environmentId: true }, orderBy: { expiresAt: 'asc' }, take: 100 })
       if (runtimes.length) await tx.executorT3Runtime.deleteMany({ where: {
         executorId, environmentId: { in: runtimes.map(row => row.environmentId) }, expiresAt: { lte: now },
+      } })
+      const inspections = await tx.executorT3InspectionRuntime.findMany({
+        where: { executorId, expiresAt: { lte: now } },
+        select: { environmentId: true }, orderBy: { expiresAt: 'asc' }, take: 100 })
+      if (inspections.length) await tx.executorT3InspectionRuntime.deleteMany({ where: {
+        executorId, environmentId: { in: inspections.map(row => row.environmentId) }, expiresAt: { lte: now },
       } })
       return rows.length
     })

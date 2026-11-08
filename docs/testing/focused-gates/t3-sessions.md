@@ -334,3 +334,13 @@ before signing-key access, wrong daemon domains and missing relays. Authored
 only: run the broker gate after the frame schema and authority producer land.
 The installed verification must inspect exact serializer bytes, expiry, changed
 receipt/frame identity and replayed nonce at the native write boundary.
+
+Cold inspection routing uses the same broker gate after additive migration
+11003. Storage fixtures cover separate retained/inspection registries, absent
+catalog completion, descriptor withdrawal and epoch/capture replacement.
+Public pump fixtures cover late ACK after signature freshness, exact fixed
+parent retention, substituted ACK fields, replay without extension and joined
+cleanup. These are authored/unrun in SOURCE/TINY. Parent qualification must
+exercise the actual single writer/SQL graph through inspection, accepted ACK,
+original reserve/open and source/custody loss, and verify that cold-only
+availability never exposes retained reads or execution without admission.

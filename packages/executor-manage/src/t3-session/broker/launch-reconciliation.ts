@@ -12,7 +12,7 @@ import { lockT3BrokerAuthorities } from './authority.js'
 import { t3RelayDigest } from './crypto.js'
 import { t3InitiatedCommandIdentity } from './command-identity.js'
 import { requireT3LaneCorrelation } from './lane-codec.js'
-import { resolveT3BrokerRouting } from './routing.js'
+import { resolveT3OperationRouting } from './routing.js'
 import { requireT3, T3BrokerError } from './validation.js'
 import { t3LaunchReceiptEvidence, unknownT3Launch } from './launch-receipt-evidence.js'
 import type { T3LaunchRequest, T3LaunchReconciliation } from './launch-reconciliation-types.js'
@@ -81,7 +81,7 @@ export async function reconcileT3LaunchOperation(deps: T3BrokerDeps, input: {
     // locks. In that case only safe receipt evidence remains releasable.
     try {
       const executor = await requireDaemonExecutor(tx, request.executorId)
-      const routing = await resolveT3BrokerRouting(tx, request)
+      const routing = await resolveT3OperationRouting(tx, request)
       requireT3(executor.status === 'online' && executor.activeConnectionEpoch === row.connectionEpoch
         && executor.lastSeenAt && executor.lastSeenAt.getTime() > Date.now() - T3_LANE_LIMITS.leaseMs
         && routing.runtimeGeneration === row.runtimeGeneration, 'T3_DELIVERY_FENCED')
