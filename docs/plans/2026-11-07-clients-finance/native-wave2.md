@@ -30,3 +30,7 @@ The bulk-work target remains twenty substantial owners where prerequisites and i
 - Pure country acceptance still does not grant issue. Actual correction, immutable evidence/retention and current service authority must be admitted before enabling a real action. Learned confidence outputs remain withheld without mature permitted native history and the frozen campaign.
 - Children run bounded source checks only on Minis. No child owns a Maxis server, database, compiler or browser job in this wave. The parent runs the reserved heavy graph with concurrency one and compiler heaps at most 5 GiB. Native builds follow actual changed build inputs, not blanket API/UI work.
 - No child edits central acceptance/progress/release audit, shared package/barrel/gate wiring or a canonical migration. Every scoped commit is pushed immediately, no child PR or merge. The parent reviews/integrates all results and runs the final real entry/recovery flows and screenshot review before the one final PR.
+
+## Source integration checkpoint
+
+All ten source tranches and both final core commits are integrated and pushed. The original-to-integration registry and dependent ownership are in [native-wave3.md](native-wave3.md). Fixed initial SQL and core evidence remain pending combined execution; native effects and central acceptance remain unavailable/unchecked. Earlier test results are pinned in [foundation verification](build-reviews/native-foundations-verification.md), including retained reproduced savepoint failure evidence.
