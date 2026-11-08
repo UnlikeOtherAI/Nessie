@@ -2,7 +2,8 @@ import { createHash } from 'node:crypto'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
   ExecutorT3HttpRequest, decodeExecutorT3Request, encodeExecutorT3Request, requestTargets,
-  executorT3RpcInputPolicy, type ExecutorT3Request, type ExecutorT3Target, type T3EffectSelection,
+  executorT3RpcInputPolicy, T3EffectSelectionSchema,
+  type ExecutorT3Request, type ExecutorT3Target, type T3EffectSelection,
 } from '@nessie/schemas/t3-session'
 import * as Schema from 'effect/Schema'
 import { captureT3CredentialReference, consumeT3CredentialReference, refreshT3CredentialReference,
@@ -116,8 +117,19 @@ export const consumeT3NativeEffectAdmission = async (
   tx: T3CredentialDb, admission: T3OperationAdmission, selection: T3EffectSelection,
 ): Promise<never> => {
   await consumeT3OperationAdmission(tx, admission)
-  if (admission.purpose !== 'command' || selection === undefined) {
+  const parsed = T3EffectSelectionSchema.safeParse(selection)
+  const request = admission.request
+  if (admission.purpose !== 'command' || !admission.provenance || !parsed.success || request.kind !== 'request') {
     throw new T3EnvironmentError('T3_ENVIRONMENT_SCOPE_DENIED')
   }
+  const target = parsed.data
+  if (target.executorId !== request.executorId || target.environmentId !== request.environmentId
+    || target.connectionEpoch !== request.connectionEpoch || target.runtimeGeneration !== request.runtimeGeneration
+    || target.correlationId !== request.correlationId || target.commandId !== request.commandId
+    || !admission.targets.some(item => item.kind === 'thread' && item.id === target.threadId)) {
+    throw new T3EnvironmentError('T3_ENVIRONMENT_SCOPE_DENIED')
+  }
+  // The broker separately binds selection.requestDigest to its stored HMAC receipt.
+  // Native alias/custody evidence must come from the protected association producer.
   throw new T3EnvironmentError('T3_ENVIRONMENT_NATIVE_AUTHORITY_UNBOUND')
 }
