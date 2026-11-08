@@ -269,7 +269,7 @@ Organisation owners and admins have identical product management permissions;
 real ownership, personal privacy, UOA authority, last-owner continuity and
 platform super-admin remain distinct. Read
 [organisation administration](docs/standards/organization-administration.md)
-before changing role gates or their UI and assistant mirrors.
+before changing role gates, UI or assistant mirrors; [Super users verification](docs/testing/admin-homes-navigation.md) covers app-wide access.
 
 Connected-mail inspection, exact-UID mark-as-read and quiet unattended mail outcomes follow
 [connected mailboxes](docs/standards/connected-mailboxes.md#unattended-mail-outcomes-and-read-disposition).

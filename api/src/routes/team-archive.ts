@@ -1,4 +1,7 @@
 import type { FastifyInstance } from 'fastify'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import { resolveSelectedTeamManagement, SelectedTeamManagementError,
+  UoaRosterIdentityError, UoaRosterRejectedError, UoaRosterUnavailableError } from '@nessie/team-admin'
 import { selectedTeamIdOf } from '@nessie/db'
 import { z } from 'zod'
 import { UoaOrgRequestRejectedError, UoaOrgRequestUnavailableError } from '@nessie/runtime'
@@ -12,10 +15,50 @@ const BodySchema = z.object({ ticket: z.string().min(1).max(4096) }).strict()
 const PrepareSchema = z.object({ requestId: z.string().uuid() }).strict()
 
 export const registerTeamArchiveRoutes = (app: FastifyInstance, deps: RouteDeps, rosterDeps: UoaRosterDeps): void => {
-  const { prisma, requireActorContext, requireOrgAdmin, authSecret } = deps
+  const { prisma, requireActorContext, authSecret } = deps
+  rosterDeps = { assuranceResolver: deps.uoaAssuranceResolver, ...rosterDeps }
+  const access = async (actor: AuthorizedActionContext) => {
+    if (actor.actor.actorType !== 'user' || actor.actionContext.agentCredentialId
+      || !actor.actionContext.uoaIdentity || !actor.tenant.teamId) return { visible: false, canArchive: false }
+    const team = await resolveUoaRosterTeam(prisma, { organizationId: actor.tenant.organizationId,
+      teamId: actor.tenant.teamId })
+    if (!team || team.externalOrgId !== actor.actionContext.uoaIdentity.organizationId
+      || team.externalTeamId !== actor.actionContext.uoaIdentity.teamId) return { visible: false, canArchive: false }
+    try {
+      const current = await resolveSelectedTeamManagement(prisma, actor, rosterDeps)
+      return { visible: current.isTeamMember && current.canManageTeam,
+        canArchive: current.isTeamMember && current.canManageOrganization }
+    } catch (error) {
+      if (error instanceof SelectedTeamManagementError || error instanceof UoaRosterIdentityError
+        || error instanceof UoaRosterRejectedError) return { visible: false, canArchive: false }
+      throw error
+    }
+  }
+  const requireArchiveAccess = async (actor: AuthorizedActionContext,
+    reply: Parameters<RouteDeps['requireActorContext']>[1]): Promise<boolean> => {
+    try {
+      if ((await access(actor)).canArchive) return true
+      sendApiError(reply, 403, 'TEAM_ARCHIVE_REFUSED', 'Organisation admin access required')
+    } catch (error) {
+      if (!(error instanceof UoaRosterUnavailableError)) throw error
+      sendApiError(reply, 503, 'TEAM_ARCHIVE_ACCESS_UNAVAILABLE', 'Could not verify team administration access')
+    }
+    return false
+  }
+  app.get('/api/teams/:teamId/archive/access', async (request, reply) => {
+    const actor = requireActorContext(request, reply)
+    if (!actor) return reply
+    const { teamId } = request.params as { teamId: string }
+    if (teamId !== selectedTeamIdOf(actor.tenant)) return sendApiError(reply, 404, 'NOT_FOUND', 'Team not found')
+    try { return reply.header('Cache-Control', 'no-store').send(createApiResponse(await access(actor))) }
+    catch (error) {
+      if (!(error instanceof UoaRosterUnavailableError)) throw error
+      return sendApiError(reply, 503, 'TEAM_ARCHIVE_ACCESS_UNAVAILABLE', 'Could not verify team administration access')
+    }
+  })
   app.post('/api/teams/:teamId/archive/prepare', async (request, reply) => {
     const actor = requireActorContext(request, reply)
-    if (!actor || !requireOrgAdmin(actor, reply)) return reply
+    if (!actor || !await requireArchiveAccess(actor, reply)) return reply
     if (actor.actor.actorType !== 'user' || actor.actionContext.agentCredentialId) {
       return sendApiError(reply, 403, 'TEAM_ARCHIVE_HUMAN_REQUIRED', 'A signed-in person must confirm the archive')
     }
@@ -37,7 +80,7 @@ export const registerTeamArchiveRoutes = (app: FastifyInstance, deps: RouteDeps,
 
   app.post('/api/teams/:teamId/archive', async (request, reply) => {
     const actor = requireActorContext(request, reply)
-    if (!actor || !requireOrgAdmin(actor, reply)) return reply
+    if (!actor || !await requireArchiveAccess(actor, reply)) return reply
     if (actor.actor.actorType !== 'user' || actor.actionContext.agentCredentialId) {
       return sendApiError(reply, 403, 'TEAM_ARCHIVE_HUMAN_REQUIRED', 'A signed-in person must confirm the archive')
     }

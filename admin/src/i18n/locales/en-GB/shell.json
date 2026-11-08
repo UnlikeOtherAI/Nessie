@@ -81,7 +81,8 @@
       "backContactForms": "Back to Contact forms",
       "backTemplates": "Back to Templates",
       "backOutreach": "Back to Outreach",
-      "backFinance": "Back to Finance"
+      "backFinance": "Back to Finance",
+      "superUsers": "Super users"
     },
     "projectsRail": "Projects",
     "helpAndFeedback": "Help and feedback",
@@ -233,7 +234,8 @@
         "emailAddresses": "Email addresses",
         "skills": "Skills",
         "toolFeedback": "System tool feedback",
-        "danger": "Danger"
+        "danger": "Danger",
+        "superUsers": "Super users"
       },
       "scopeLabel": "Scope",
       "moreInSection": "More in this area",

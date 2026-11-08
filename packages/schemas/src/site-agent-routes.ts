@@ -160,7 +160,7 @@ export const SITE_AGENT_ROUTE_TEMPLATES = [
   "/admin/advanced/agent-store-review/:versionId",
   "/admin/advanced/push",
   "/admin/advanced/debug",
-  "/admin/advanced/danger",
+  "/admin/advanced/super-users",
   "/admin/personal/profile",
   "/admin/personal/notifications",
   "/admin/personal/appearance",

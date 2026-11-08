@@ -144,7 +144,7 @@ export const UserMenuPopover = ({
         <CircleHelp aria-hidden="true" strokeWidth={2} />
         <span>{t('overhaul.sendFeedback')}</span>
       </Link>
-      <button
+      {user.superAdmin ? <button
         aria-haspopup="dialog"
         className="admin-account-menu-row"
         onClick={() => { onClose(); onDebug() }}
@@ -152,7 +152,7 @@ export const UserMenuPopover = ({
       >
         <Bug aria-hidden="true" strokeWidth={2} />
         <span>{tCommon('sessionDebug.shortTitle')}</span>
-      </button>
+      </button> : null}
 
       <div className="admin-account-menu-divider" />
 
