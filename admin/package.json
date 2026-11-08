@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:session-detail": "node scripts/run-tests.mjs unit test/session-detail-drafts.test.ts test/session-detail-connection.test.ts",
+    "test:session-detail": "node scripts/run-tests.mjs unit test/session-detail-drafts.test.ts test/session-detail-connection.test.ts test/session-detail-producer.test.ts",
     "test:e2e:session-detail": "node e2e/t3-session-surface/run.mjs",
     "test:coding-session-mcp": "node scripts/run-tests.mjs unit test/coding-session-consent.test.ts",
     "test:e2e:coding-session-consent": "node --max-old-space-size=512 e2e/your-guy/coding-consent.mjs",
@@ -462,7 +462,9 @@
     "zod": "^3.25.76",
     "ajv": "^8.18.0",
     "ajv-formats": "^3.0.1",
-    "@nessie/wireframes": "workspace:*"
+    "@nessie/wireframes": "workspace:*",
+    "@nessie/t3-session-source": "workspace:*",
+    "effect": "4.1.2"
   },
   "devDependencies": {
     "@nessie/mock-llm": "workspace:*",
