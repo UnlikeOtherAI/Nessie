@@ -31,7 +31,7 @@ Issue input is a strict object containing `contractVersion: 1`, `context`, exist
 Numbering contains seriesId, issuerId and the exact numbering-policy reference.
 There is no client-supplied ready flag or actual-service-readiness boolean.
 
-Context contains selected organizationId/teamId, an authorityReceiptId, and actor
+Context contains selected organizationId/teamId, an operationId, and actor
 {type: user or agent, id}. These are references supplied by the canonical current
 service admission. A UUID is not permission or freshness evidence. Validate the
 real receipt, current human/delegated authority and permitted source fields at
@@ -204,3 +204,7 @@ service/UI admission. No heavy Minis job, live issuance, payment, customer messa
 production deploy, PR, merge or cleanup was performed. Central build progress,
 release audit, evaluations, shared gates/barrels/native scope and other owners'
 source remain untouched.
+
+## Parent integration references
+
+The direct country subpath and barrel are registered with the focused Turbo gate. The date validator is named FinanceNativeRuleDateSchema to avoid colliding with the independently owned ledger date contract. Rule context now carries operationId: the trusted writer’s prospective/committed native operation reference. It is not a grant or a serialized human-authority receipt. Canonical human admission receipts are opaque process-local objects and cannot truthfully be represented as a fabricated UUID. The writer must consume the original authority under its transaction and persist its actual effect/actor reference alongside this evidence.

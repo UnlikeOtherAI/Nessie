@@ -30,7 +30,7 @@ FinanceNativeIssueRuleInput {
         components: [{ componentId: 'vat', ratePercent: country === 'GB' ? '20' : '21' }] } : { mode: 'none' as const }) }],
     evidence: [],
   }
-  return { contractVersion: 1, context: { organizationId: id(1), teamId: id(2), authorityReceiptId: id(4),
+  return { contractVersion: 1, context: { organizationId: id(1), teamId: id(2), operationId: id(4),
     actor: { type: 'user', id: id(5) } },
     issuer: { schemaVersion: 1,
       reference: { organizationId: id(1), teamId: id(2), issuerId: id(6), configurationVersion: 1 },
@@ -79,7 +79,7 @@ function expectRefused(result: FinanceNativeIssueRuleResult | FinanceNativeCorre
 }
 function correction(original = fixture()): FinanceNativeCorrectionRuleInput {
   return { contractVersion: 1,
-    context: { ...original.context, authorityReceiptId: id(20), actor: { type: 'agent', id: id(21) } },
+    context: { ...original.context, operationId: id(20), actor: { type: 'agent', id: id(21) } },
     original, originalDocument: { id: id(10), revision: 1, number: 'INV-2026-1', issueDate: date(0) },
     correctionCase: 'agreed_price_reduction', reason: 'Agreed reduction in completed services',
     eventDate: date(1), issueDate: date(2), vatStatusUnchanged: true, refundOrOffsetDate: null,
@@ -269,7 +269,7 @@ test('full and concordant partial corrections preserve originals, residuals and 
     const first = evaluateFinanceNativeCorrectionRules(request); expectCredit(first)
     assert.deepEqual(request, original)
     assert.equal(first.grossAmount, vat ? (country === 'GB' ? '24.00' : '24.20') : '20.00')
-    assert.equal(first.context.authorityReceiptId, id(20))
+    assert.equal(first.context.operationId, id(20))
     assert.equal(first.evidence.issueReadiness, 'unavailable')
     assert.equal(first.recognition, vat ? country === 'GB' ? 'requires_refund_or_offset' : 'requires_recipient_availability_efforts' : 'commercial_only')
     request.priorCredits = first.cumulativeCredits; request.lines[0]!.netAmount = '80'
@@ -344,12 +344,12 @@ test('accepted commitments bind exact issuer, draft, commercial facts and origin
   request.originalDocument.number = ' INV /2026/001 '
   const result = evaluateFinanceNativeCorrectionRules(request); expectCredit(result)
   assert.equal(result.originalDocument.number, request.originalDocument.number)
-  assert.equal(result.evidence.context.authorityReceiptId, id(4))
-  assert.equal(result.context.authorityReceiptId, id(20))
+  assert.equal(result.evidence.context.operationId, id(4))
+  assert.equal(result.context.operationId, id(20))
   assert.deepEqual(result.lineParticulars, [{ lineId: 'a', description: 'Completed consulting', quantity: '1' }])
   const replayCredit = evaluateFinanceNativeCorrectionRules(structuredClone(request)); expectCredit(replayCredit)
   assert.equal(result.inputHash, replayCredit.inputHash)
-  request.context.authorityReceiptId = id(30)
+  request.context.operationId = id(30)
   const successor = evaluateFinanceNativeCorrectionRules(request); expectCredit(successor)
   assert.notEqual(result.inputHash, successor.inputHash)
   assert.equal(result.evidence.inputHash, successor.evidence.inputHash)

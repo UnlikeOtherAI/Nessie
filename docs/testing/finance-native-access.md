@@ -61,3 +61,5 @@ Before runtime use, root must integrate:
 5. Real authenticated service/user flows for each dependent enabled capability, including denied/unavailable/not-found and held operation recovery. Preserve the existing platform rollout. Agent source delivery stays disabled until precise supported source mapping, context retirement and retained-result reopening are implemented and verified.
 
 All authored package/DB cases remain pending parent Turbo/DB execution. These internal APIs do not complete any of the central 117 acceptance cases.
+
+Parent wiring adds the five Prisma resource enum values through a separate unapplied SQL candidate, plus test:finance-native-access and the focused catalog entry. It seeds no grants. Integrated Prisma generation, actual policy-form discovery and the Turbo/PostgreSQL cases remain pending.

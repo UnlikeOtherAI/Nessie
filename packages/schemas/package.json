@@ -19,6 +19,10 @@
     "./finance-schedule": {
       "types": "./src/finance-schedule.ts",
       "default": "./dist/finance-schedule.js"
+    },
+    "./finance-native-rules": {
+      "types": "./src/finance-native-rules.ts",
+      "default": "./dist/finance-native-rules.js"
     }
   },
   "scripts": {
@@ -52,7 +56,8 @@
     "test:finance-drafts": "node --test --import tsx src/__tests__/finance-drafts.test.ts src/__tests__/finance-draft-evidence.test.ts",
     "test:finance-forecast-admission": "node --test --import tsx src/__tests__/finance-forecast-admission.test.ts",
     "test:finance-books": "node --test --import tsx src/__tests__/finance-books.test.ts",
-    "test:finance-native-ledger": "node --test --import tsx src/__tests__/finance-native-ledger.test.ts"
+    "test:finance-native-ledger": "node --test --import tsx src/__tests__/finance-native-ledger.test.ts",
+    "test:finance-native-rules": "node --test --import tsx src/__tests__/finance-native-rules.test.ts"
   },
   "dependencies": {
     "@unlikeotherai/kelpie-shared": "0.1.7",
