@@ -281,6 +281,9 @@ try {
       path: resolve(output, `designer-credit-${canManage ? 'manager' : 'member'}-phone.png`), fullPage: true,
     })
     await designer.page.reload()
+    // Reload preserves the chosen manual mode; return through its real tab
+    // before checking that the hidden conversation survived.
+    await designer.page.getByRole('tab', { name: 'Vytvořit', exact: true }).click()
     await designer.page.getByText('Pomoz mi připravovat krátké zprávy o novinkách.', { exact: true })
       .filter({ visible: true }).first().waitFor()
     report.push({ case: `Designer ${canManage ? 'manager' : 'member'} recovery, manual configuration and saved conversation`, passed: true })
