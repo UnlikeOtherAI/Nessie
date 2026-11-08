@@ -3,6 +3,7 @@ import { invoiceStatus, invoiceTotals, minorUnits, movementAllocationBalance, se
 import { financeButton, financeField, financeMoney, financeParagraph, mapFinanceScreen,
   replaceFinanceBody, type FinanceSession } from './finance-records'
 import { financeMovement, ledgerAmount } from './ledger-model'
+import { settlementFieldValues } from './business-settlement'
 import { visibleNode, type MockNode, type MockScreen } from './mock-types'
 
 const family = new Set(['customer_refund', 'customer_refund_done', 'customer_refund_existing',
@@ -30,6 +31,14 @@ const candidateIds: Record<string, string> = { payment_link_confirm: 'oak014-exi
   customer_refund_existing: 'oak-refund450', paid_refund_link: 'oak-refund1200', payment_overage: 'oak014-overage' }
 const formAmounts: Record<string, string> = { payment_create: 'input_1890', payment_new_013: 'input_2770',
   payment_new_015: 'input_1765', customer_refund: 'input_2426' }
+
+/** Reuse one field association for rendering and suppression of duplicate generic feedback. */
+export const paymentTaskFieldErrors = (screen: string, session: FinanceSession): Record<string, string> => {
+  const id = formAmounts[screen]
+  if (!session.records.business.error || !id) return {}
+  const value = financeField(session, screen, id, settlementFieldValues(screen, session)[id])
+  return minorUnits(value) ? {} : { [id]: 'paymentTasks.amountError' }
+}
 
 /** Presentation of the existing settlement snapshots. No financial writes or alternate totals live here. */
 export const projectPaymentTask = (source: MockScreen, id: string, session: FinanceSession,
@@ -129,10 +138,8 @@ export const projectPaymentTask = (source: MockScreen, id: string, session: Fina
     labelKey: 'paymentTasks.reviewPaymentTitle', labelValues: { reference: record.reference } } }
     : node.id === 'button_1769' ? { ...node, props: { ...node.props, labelKey: 'recordPayment' } } : node)
   // Reuse the domain's rejection and decimal contract; capacity failures keep their shared Notice.
-  if (session.records.business.error && formAmounts[id]) screen = mapFinanceScreen(screen, node => {
-    if (node.id !== formAmounts[id]) return node
-    const value = financeField(session, id, node.id, String(node.props?.value ?? ''))
-    return minorUnits(value) ? node : { ...node, props: { ...node.props, errorKey: 'paymentTasks.amountError' } }
-  })
+  const errors = paymentTaskFieldErrors(id, session)
+  screen = mapFinanceScreen(screen, node => errors[node.id]
+    ? { ...node, props: { ...node.props, errorKey: errors[node.id] } } : node)
   return screen
 }
