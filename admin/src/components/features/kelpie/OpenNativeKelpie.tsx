@@ -18,7 +18,7 @@ export const OpenNativeKelpie = () => {
   }
   return <div className="space-y-2">
     <button className="admin-button admin-button-secondary min-h-11" type="button" disabled={pending}
-      onClick={() => void open()}>{t(pending ? 'openingBrowser' : 'openBrowser')}</button>
+      style={{ minHeight: 44 }} onClick={() => void open()}>{t(pending ? 'openingBrowser' : 'openBrowser')}</button>
     {failed ? <FormError>{t('openFailed')}</FormError> : null}
   </div>
 }
