@@ -54,6 +54,18 @@ export function createFinanceNativeReadService(db: PrismaClient) {
         })
       }, runtime)
     },
+    getCommercialDocument(actor: AuthorizedActionContext,
+      input: { ledgerId: string; documentId: string; kind: 'invoice' | 'credit' }, runtime?: FinanceNativeRuntime) {
+      const query = parseRead(FinanceNativeReadDocumentSchema, { snapshot: { ledgerId: input.ledgerId },
+        kind: input.kind, documentId: input.documentId })
+      return admitNativeRead(db, actor, [query.kind === 'invoice' ? 'finance_invoice' : 'finance_credit'], current =>
+        withNativeSnapshot(db, current, query.snapshot, null, async (tx, point) => {
+          const result = await loadDocument(tx, point, query.kind, query.documentId)
+          const { association, ...commercial } = result.value
+          void association
+          return commercial
+        }), runtime, { kind: 'document', ledgerId: input.ledgerId, documentId: input.documentId })
+    },
     getDocument(actor: AuthorizedActionContext, input: FinanceNativeReadDocument, runtime?: FinanceNativeRuntime) {
       const query = parseRead(FinanceNativeReadDocumentSchema, input)
       return admitNativeRead(db, actor, [query.kind === 'invoice' ? 'finance_invoice' : 'finance_credit'], current =>

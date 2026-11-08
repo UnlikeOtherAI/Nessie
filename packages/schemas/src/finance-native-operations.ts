@@ -38,7 +38,8 @@ export const FinanceNativeIssuerStateSchema = z.object({
 }).strict()
 export type FinanceNativeIssuerState = z.infer<typeof FinanceNativeIssuerStateSchema>
 export const FinanceNativeIssuerQuerySchema = z.object({ ledgerId: FinanceNativeIdSchema,
-  version: z.number().int().positive().max(2147483647).optional() }).strict()
+  version: z.number().int().positive().max(2147483647).optional(),
+  issuerId: FinanceNativeIdSchema.optional() }).strict()
 export const FinanceNativeSeriesQuerySchema = z.object({ ledgerId: FinanceNativeIdSchema,
   seriesId: FinanceNativeIdSchema }).strict()
 export const FinanceNativeRecoveryQuerySchema = z.object({ ledgerId: FinanceNativeIdSchema,

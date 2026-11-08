@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { FinanceNativeRecoveredOperationSchema, FinanceNativeRecoveryQuerySchema } from '@nessie/schemas/finance-native-operations'
-import { FinanceNativeAccessError, prepareFinanceNativeAccess, type FinanceNativeRuntime } from '../finance-native-access.js'
+import { FinanceNativeAccessError, prepareFinanceNativeAccess, requireFinanceNativeReadSelection, type FinanceNativeRuntime } from '../finance-native-access.js'
 import { FinanceNativeCoreError, refuseFinanceNativeCore as refuse } from './errors.js'
 import { financeNativeReceipt, financeNativeRequirement, lockFinanceNativeLedger } from './transaction.js'
 
@@ -9,6 +9,7 @@ import { financeNativeReceipt, financeNativeRequirement, lockFinanceNativeLedger
 export const recoverFinanceNativeOperation = async (db: PrismaClient, actor: AuthorizedActionContext,
   input: unknown, runtime?: FinanceNativeRuntime) => {
   const query = FinanceNativeRecoveryQuerySchema.parse(input)
+  requireFinanceNativeReadSelection(actor, runtime, { kind: 'operation_receipt', ...query, access: 'view' })
   const access = await prepareFinanceNativeAccess(db, actor,
     { resourceType: financeNativeRequirement(query.action).resourceType, action: 'view' }, runtime)
   await access.recheckDelivery(db)

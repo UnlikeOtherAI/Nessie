@@ -79,12 +79,14 @@ export const readFinanceNativeIssuer = (db: PrismaClient, actor: AuthorizedActio
       organizationId: current.tenant.organizationId, teamId: current.tenant.teamId! }, select: { id: true } })
     if (!ledger) return refuse('scope_not_found')
     const version = await db.financeNativeIssuerVersion.findFirst({
-      where: { ledgerId: ledger.id, ...(query.version ? { version: query.version } : {}) }, orderBy: { version: 'desc' },
+      where: { ledgerId: ledger.id, ...(query.version ? { version: query.version } : {}),
+        ...(query.issuerId ? { issuerId: query.issuerId } : {}) }, orderBy: { version: 'desc' },
     })
     return version ? FinanceNativeIssuerStateSchema.parse({ configuration: version.configuration,
       commercialProfile: version.commercialProfile, configurationHash: version.configurationHash,
       operationId: version.operationId, issueReadiness: 'unavailable' }) : null
-  }, runtime)
+  }, runtime, query.version && query.issuerId ? { kind: 'issuer_configuration',
+    ledgerId: query.ledgerId, issuerId: query.issuerId, version: query.version } : undefined)
 }
 export const readFinanceNativeSeries = (db: PrismaClient, actor: AuthorizedActionContext,
   input: unknown, runtime?: FinanceNativeRuntime) => {

@@ -40,17 +40,13 @@ export const createFinanceNativeAgentAdapter = (db: PrismaClient): FinanceNative
         const current = { ...runtime, sourceDelivery: p.delivery }
         if (query.kind === 'issuer_configuration') {
           const issuer = await readFinanceNativeIssuer(db, actor,
-            { ledgerId: query.ledgerId, version: query.version }, current)
+            { ledgerId: query.ledgerId, issuerId: query.issuerId, version: query.version }, current)
           if (!issuer || issuer.configuration.reference.issuerId !== query.issuerId)
             throw new Error('FINANCE_NATIVE_SOURCE_CHANGED')
           return { kind: query.kind, issuer, labels: 'historical_issuer_configuration' }
         }
-        const result = await reader.getDocument(actor, { snapshot: { ledgerId: query.ledgerId },
+        const commercial = await reader.getCommercialDocument(actor, { ledgerId: query.ledgerId,
           kind: query.documentKind, documentId: query.documentId }, current)
-        // The document source covers immutable commercial evidence only. Current association, balances,
-        // coverage, CRM names and file bytes require separately admitted variants and are withheld.
-        const { association: omittedAssociation, ...commercial } = result.document.value
-        void omittedAssociation
         return { kind: query.kind, document: commercial, labels: 'historical_commercial_evidence',
           customerAvailability: 'not_asserted' }
       })

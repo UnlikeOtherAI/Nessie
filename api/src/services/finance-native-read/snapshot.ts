@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import type { FinanceNativeSourceSelection } from '@nessie/schemas/finance-native-source'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { FinanceMoneyError } from '../finance-money/index.js'
 import { withFinanceNativeRead, type FinanceNativeRequirement, type FinanceNativeRuntime,
@@ -13,10 +14,12 @@ export const financialReadResources = Object.freeze<ReadResource[]>([
 export const activityReadResources = Object.freeze<ReadResource[]>(['finance_issuer', ...financialReadResources])
 /** Reuse canonical admission/delivery for every included resource; never reuse a persisted actor receipt. */
 export function admitNativeRead<T>(db: PrismaClient, actor: AuthorizedActionContext, resources: readonly ReadResource[],
-  work: (current: AuthorizedActionContext) => Promise<T>, runtime?: FinanceNativeRuntime): Promise<T> {
+  work: (current: AuthorizedActionContext) => Promise<T>, runtime?: FinanceNativeRuntime,
+  selection?: FinanceNativeSourceSelection): Promise<T> {
   const visit = (index: number, current: AuthorizedActionContext): Promise<T> => {
     const resource = resources[index]
-    if (resource) return withFinanceNativeRead(db, current, resource, next => visit(index + 1, next), runtime)
+    if (resource) return withFinanceNativeRead(db, current, resource,
+      next => visit(index + 1, next), runtime, selection)
     return work(current).catch(error => {
       if (error instanceof FinanceMoneyError) return refuseRead('invalid_history')
       if (error instanceof FinanceNativeReadError || error instanceof FinanceNativeAccessError) throw error
