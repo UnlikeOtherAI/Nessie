@@ -295,7 +295,7 @@ dbTest('released savepoints cannot admit a second complete action in one ledger 
     return n.writeAction('series.create', id, async operationId => {
       await n.client.query('INSERT INTO finance_native_series(id,ledger_id,issuer_id,kind,prefix,first_number,' +
         'next_number,numbering_policy,operation_id) VALUES($1,$2,$3,\'invoice\',$4,1,1,$5,$6)',
-      [id, n.ledgerId, n.issuerId, 'SAVEPOINT/' + id, policy('fixture-numbering'), operationId])
+      [id, n.ledgerId, n.issuerId, 'SP/' + id.slice(0, 8), policy('fixture-numbering'), operationId])
     })
   }
   const read = () => n.client.query('SELECT o.id,o.action,o.result_id,o.xmin::text insert_transaction,' +
