@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { createHash } from 'node:crypto'
+import { fileURLToPath } from 'node:url'
 import { startBusinessServer } from '../../implementation/business-server.mjs'
 import { launchBrowser } from '../../../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../../../navigation/lib/config.mjs'
@@ -12,6 +13,10 @@ const phase = process.env.FINANCE_19_PHASE ?? 'after'
 const before = phase === 'before'
 const root = process.env.FINANCE_EVIDENCE_DIR
 if (!root) throw new Error('Set FINANCE_EVIDENCE_DIR outside Git')
+// One final invocation refreshes the immutable base, including horizontal table segments, before the clean final tree.
+if (!before) execFileSync(process.execPath, [fileURLToPath(import.meta.url)], {
+  env: { ...process.env, FINANCE_19_PHASE: 'before' }, stdio: 'inherit',
+})
 const output = resolve(root, phase)
 const git = (...args) => execFileSync('git', args, { cwd: REPO_ROOT, encoding: 'utf8' }).trim()
 const revision = before ? base : git('rev-parse', 'HEAD')
