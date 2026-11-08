@@ -4,7 +4,7 @@ import { isDesktopApp } from './desktop'
 import { isReactNativeWebView } from './native-shell'
 
 type KelpieWindow = Window & {
-  __nessieNativeKelpie?: { protocolVersion?: unknown; nonce?: unknown }
+  __nessieNativeKelpie?: { protocolVersion?: unknown; nonce?: unknown; localBrowser?: unknown }
   ReactNativeWebView?: { postMessage: (data: string) => void }
 }
 export const NATIVE_KELPIE_OPEN_EVENT = 'nessie:kelpie-open'
@@ -15,6 +15,11 @@ export const nativeKelpieNonce = (): string | null => {
   if (typeof window === 'undefined' || (!isDesktopApp() && !isReactNativeWebView())) return null
   const info = NativeKelpieCapabilitySchema.safeParse((window as KelpieWindow).__nessieNativeKelpie)
   return info.success ? info.data.nonce : null
+}
+
+export const nativeKelpieSupportsLocalBrowser = (): boolean => {
+  if (!nativeKelpieNonce()) return false
+  return NativeKelpieCapabilitySchema.parse((window as KelpieWindow).__nessieNativeKelpie).localBrowser === true
 }
 
 /** Acknowledgement means the native controller/window was actually presented. */
@@ -36,7 +41,7 @@ export const sendNativeKelpie = async (message: NativeKelpieMessage): Promise<vo
     target.postMessage(JSON.stringify(message))
   })
 }
-export const publishNativeKelpieGrant = (action: 'open' | 'session', grant: KelpieHostSession,
+export const publishNativeKelpieGrant = (action: 'open' | 'session' | 'authorize', grant: KelpieHostSession,
   requestId: string = crypto.randomUUID()): Promise<void> => {
   const nonce = nativeKelpieNonce()
   if (!nonce) return Promise.reject(new Error('Native browser unavailable'))

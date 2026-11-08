@@ -343,6 +343,8 @@ export const buildMeResponse = async (
       providerId: claims.providerId,
       providerType: claims.providerType,
       autoRedirectToSso: config.auth.autoRedirectToSso,
+      ...(claims.providerType === 'uoa' && claims.uoaIdentity
+        ? { uoaSubject: claims.uoaIdentity.subject } : {}),
     },
     features: { automaticMembership: config.automaticMembership.enabled },
     memberships,

@@ -784,3 +784,11 @@ to Nessie preserves its Activity and conversation without leaving Browser under
 the app's own Back stack. Identity replacement, sign-out and trusted-document
 retirement terminate the browser rather than hiding it. Windows Close remains
 terminal until its native host adopts the same lifecycle.
+
+The additive `localBrowser: true` capability admits `openLocal` with the cached
+UOA subject reference and a document-local session fence. `authorize` carries a
+separately verified short-lived UOA grant; `deauthorize` removes remote authority
+while retaining local tabs. Native adapters advertise the capability only after
+they implement these actions. Older shells keep the existing grant-before-open
+protocol. The subject reference comes from `/me.auth.uoaSubject`, not Nessie's
+product user id, and never authorizes a gateway connection.

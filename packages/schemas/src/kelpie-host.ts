@@ -16,15 +16,26 @@ export const KelpieHostSessionSchema = z.object({
 }).strict()
 export type KelpieHostSession = z.infer<typeof KelpieHostSessionSchema>
 
-export const NativeKelpieCapabilitySchema = z.object({ protocolVersion: z.literal(1), nonce: z.string().uuid() }).strict()
+/** Selects local files only. No bearer or remote permission is asserted by this reference. */
+export const NativeKelpieLocalProfileSchema = z.object({
+  subject: z.string().min(1).max(256), session: z.string().regex(/^[a-f0-9]{64}$/),
+}).strict()
+export type NativeKelpieLocalProfile = z.infer<typeof NativeKelpieLocalProfileSchema>
+
+export const NativeKelpieCapabilitySchema = z.object({
+  protocolVersion: z.literal(1), nonce: z.string().uuid(), localBrowser: z.literal(true).optional(),
+}).strict()
 
 const envelope = z.object({
   type: z.literal('nessie:kelpie'), protocolVersion: z.literal(1),
   nonce: z.string().uuid(), requestId: z.string().uuid(),
 })
 export const NativeKelpieMessageSchema = z.discriminatedUnion('action', [
+  envelope.extend({ action: z.literal('openLocal'), profile: NativeKelpieLocalProfileSchema }).strict(),
+  envelope.extend({ action: z.literal('authorize'), grant: KelpieHostSessionSchema }).strict(),
   envelope.extend({ action: z.literal('open'), grant: KelpieHostSessionSchema }).strict(),
   envelope.extend({ action: z.literal('session'), grant: KelpieHostSessionSchema }).strict(),
+  envelope.extend({ action: z.literal('deauthorize') }).strict(),
   envelope.extend({ action: z.literal('retire') }).strict(),
   envelope.extend({ action: z.literal('reject'), status: z.number().int().min(400).max(599) }).strict(),
 ])

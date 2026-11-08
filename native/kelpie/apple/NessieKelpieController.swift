@@ -40,7 +40,15 @@ final class NessieKelpieController {
               let action = message["action"] as? String else { throw KelpieUOASession.Failure(status: 400) }
         let base: Set<String> = ["type", "protocolVersion", "nonce", "requestId", "action"]
         switch action {
-        case "open", "session":
+        case "openLocal":
+            guard Set(message.keys) == base.union(["profile"]), let profile = message["profile"] as? [String: String],
+                  Set(profile.keys) == ["subject", "session"], let subject = profile["subject"], !subject.isEmpty,
+                  subject.utf8.count <= 256, let binding = profile["session"], binding.utf8.count == 64,
+                  binding.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) }) else {
+                throw KelpieUOASession.Failure(status: 400)
+            }
+            try await openLocal(subject: subject, binding: binding)
+        case "open", "session", "authorize":
             guard Set(message.keys) == base.union(["grant"]), let grant = message["grant"] as? [String: Any] else {
                 throw KelpieUOASession.Failure(status: 400)
             }
@@ -48,9 +56,15 @@ final class NessieKelpieController {
             if action == "session" {
                 guard let provider else { throw KelpieUOASession.Failure(status: 401) }
                 try await provider.accept(replacement, requestID: requestID)
+            } else if action == "authorize" {
+                guard let provider else { throw KelpieUOASession.Failure(status: 401) }
+                try await provider.updateFromHost(replacement)
             } else {
                 try await open(replacement)
             }
+        case "deauthorize":
+            guard Set(message.keys) == base else { throw KelpieUOASession.Failure(status: 400) }
+            provider?.deauthorize()
         case "retire":
             guard Set(message.keys) == base else { throw KelpieUOASession.Failure(status: 400) }
             retire()
@@ -74,8 +88,36 @@ final class NessieKelpieController {
         provider = nil
     }
 
+    private func openLocal(subject: String, binding: String) async throws {
+        if let provider, let browser, provider.subject == subject, provider.localBinding == binding {
+            let attempt = generation
+            try await presentation.show(browser)
+            guard generation == attempt else { throw KelpieUOASession.Failure(status: 401) }
+            return
+        }
+        retire()
+        let attempt = generation
+        let provider = NessieKelpieSession(subject: subject, binding: binding, transport: transportFactory()) { [weak self] action, requestID, session in
+            guard let self, self.generation == attempt else { return }
+            self.emit(["protocolVersion": 1, "nonce": self.nonce.uuidString.lowercased(),
+                       "requestId": requestID.uuidString.lowercased(), "session": session, "action": action.rawValue])
+        }
+        self.provider = provider
+        do {
+            try await KelpieBrowserProfile.activate(issuer: NessieKelpieGrant.issuer, subject: subject)
+            guard generation == attempt else { throw KelpieUOASession.Failure(status: 401) }
+            let browser = KelpieBrowserSession(uoaSession: provider.uoaSession, localControlEnabled: false)
+            self.browser = browser
+            try await presentation.show(browser)
+            guard generation == attempt else { throw KelpieUOASession.Failure(status: 401) }
+        } catch {
+            if generation == attempt { retire() }
+            throw error
+        }
+    }
+
     private func open(_ grant: NessieKelpieGrant) async throws {
-        if let provider, let browser, provider.grant.subject == grant.subject, provider.grant.issuer == grant.issuer {
+        if let provider, let browser, provider.subject == grant.subject {
             try await provider.updateFromHost(grant)
             let attempt = generation
             try await presentation.show(browser)
