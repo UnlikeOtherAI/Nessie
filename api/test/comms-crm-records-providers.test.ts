@@ -213,7 +213,7 @@ test('DeepCRM directory search uses the cursor query contract at the full page l
   const page = await provider.list({ query: 'Harbour', cursor: 'after-page', limit: 100 })
   assert.deepEqual(args, {
     object_type: 'company',
-    filter: { text: 'Harbour' },
+    filter: { attribute: 'name', op: 'contains', value: 'Harbour' },
     cursor: 'after-page',
     limit: 100,
   })
