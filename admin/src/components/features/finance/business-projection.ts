@@ -9,6 +9,7 @@ import { supplierRouteId } from './supplier-record'
 import { visibleNode, type MockNode, type MockScreen, type MockState } from './mock-types'
 import { paymentAllocationId } from './cash-allocation-policy'
 import { projectSupplierJoins } from './supplier-projection'
+import { financeRecordNodes } from './finance-collections'
 
 const allNodes = (nodes: MockNode[], state?: MockState): MockNode[] => nodes.flatMap(node => node.pane
   || state && !visibleNode(node, state) ? []
@@ -224,13 +225,22 @@ const projectSuppliers = (screen: MockScreen, id: string, session: FinanceSessio
   if (['supplier_bill', 'supplier_bill_paid', 'supplier_payment', 'power_payment', 'supplier_pay',
     'supplier_pay_confirm', 'supplier_pay_new', 'supplier_pay_new_confirm'].includes(id)) {
     const balance = settlements(session, 'sp224')
-    const rows = [financeParagraph('business-supplier-bill', `SP-224 · Studio Power · ${balance.due ? 'Unpaid' : 'Paid'}`),
+    const task = ['supplier_pay', 'supplier_pay_confirm', 'supplier_pay_new', 'supplier_pay_new_confirm'].includes(id)
+    const context = ['supplier_bill', 'supplier_bill_paid'].includes(id) ? allNodes(originalBody(screen))
+      .filter(node => ['badge_2027', 'badge_3928', 'paragraph_2029'].includes(node.id)) : []
+    const rows = [...context,
+      financeParagraph('business-supplier-bill', `SP-224 · Studio Power · ${balance.due ? 'Unpaid' : 'Paid'}`),
       table('business-bill-totals', [{ c0: 'Invoice total', c1: money(balance.total) },
         { c0: 'Paid', c1: money(balance.paid) }, { c0: 'Still due', c1: money(balance.due) }], undefined,
       { kind: 'facts', label: 'c0', value: 'c1', numericRows: [0, 1, 2] }),
-      ...allocationRows(session, 'sp224')]
-    if (b.settlement && id === 'supplier_pay_new_confirm') rows.push(financeParagraph('business-supplier-payment-review',
-      `${b.settlement.amount} ${b.settlement.currency} · ${b.settlement.date} · ${b.settlement.account}`))
+      ...task ? [] : allocationRows(session, 'sp224')]
+    if (task) rows.push({ id: 'supplier-payment-help', component: 'paragraph', props: {
+      textKey: `supplierLayout.${['supplier_pay_new', 'supplier_pay_new_confirm'].includes(id) ? 'newPayment' : 'recordPayment'}`,
+    } })
+    if (b.settlement && id === 'supplier_pay_new_confirm') rows.push(table('business-supplier-payment-review', [
+      { c0: 'Amount paid', c1: `${b.settlement.amount} ${b.settlement.currency}` },
+      { c0: 'Payment date', c1: b.settlement.date }, { c0: 'Account', c1: b.settlement.account },
+    ], undefined, { kind: 'facts', label: 'c0', value: 'c1', numericRows: [0] }))
     if (id === 'supplier_pay') rows.push(...candidateRows(session, 'power-sp224b', 'section_2058', 'supplier_pay_confirm'))
     if (id === 'supplier_pay_confirm') rows.push(...candidateRows(session, 'power-sp224b', 'business-reviewed-sp224b', id))
     if (id === 'supplier_payment' || id === 'power_payment') {
@@ -246,8 +256,12 @@ const projectSuppliers = (screen: MockScreen, id: string, session: FinanceSessio
   if (id === 'payables') {
     const due = String(session.fields['payables:select_2332'] ?? 'All unpaid')
     const balance = settlements(session, 'sp224')
-    return body(screen, [...controls(screen, session), ...balance.due && due !== 'Overdue' && due !== 'Due this week'
-      ? [financeRecordRow('business-payable-sp224', 'SP-224 · Studio Power', 'Due 2026-11-15', money(balance.due), 'supplier_bill')] : []])
+    const rows = balance.due && due !== 'Overdue' && due !== 'Due this week'
+      ? [financeRecordRow('business-payable-sp224', 'SP-224 · Studio Power', 'Due 2026-11-15', money(balance.due), 'supplier_bill')]
+      : [{ id: 'supplier-payables-empty', component: 'paragraph', props: { textKey: 'supplierLayout.noPayables' } } as MockNode]
+    const context = allNodes(originalBody(screen), session.state)
+      .filter(node => ['tab_bar_2331', 'paragraph_2339'].includes(node.id))
+    return body(screen, [...context, ...controls(screen, session), ...rows])
   }
   return undefined
 }
@@ -287,6 +301,10 @@ export const projectBusinessScreen = (screen: MockScreen, id: string, session: F
       text: session.records.business.suppliers[supplierRouteId(id, session)]?.name } }
     return node
   })
+  if (id === 'customer_picker' && !financeRecordNodes(result, session.state).length) {
+    result = appendFinanceContent(result, [{ id: 'supplier-customer-no-matches', component: 'paragraph',
+      props: { textKey: 'noMatches' } }])
+  }
   if (['credit_note', 'refund'].includes(id) && session.records.business.allocations['office-refund-link']?.linked) {
     result = appendFinanceContent(result, [financeParagraph('business-office-refund',
       'OfficeLab · CN-1082 · linked refund £12.00 · Main account · office-refund')])

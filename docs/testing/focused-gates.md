@@ -6,6 +6,7 @@ Photo input, private-source recovery and read-only CRM hours follow [photo and C
 
 Finance mock workspace: [source parity and headless desktop/phone journeys](finance-mock.md#local-verification).
 Finance shared rendering/control geometry: [local mutex-protected shared-pattern journey](finance-mock/completeness-20261107/implementation/shared-controls.md#verification-and-evidence).
+Finance supplier page finishing: `test:finance-session` and local `admin/e2e/finance-mock/page-finishing/suppliers.ps1`; see [scope and evidence](finance-mock/completeness-20261107/page-finishing/17-suppliers.md).
 Finance local agent requests and generated file bytes: the same `test:finance-session`
 Turbo unit gate plus local-only `node admin/e2e/finance-mock/implementation/agent-exports.mjs`;
 see [contracts and evidence](finance-mock/completeness-20261107/implementation/agent-exports.md).
