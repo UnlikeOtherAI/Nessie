@@ -18,8 +18,10 @@ public final class NessieKelpieModule: Module {
         }.runOnQueue(.main)
         AsyncFunction("receive") { (text: String, promise: Promise) in
             Task { @MainActor in
-                do { try await NessieKelpieIOSHost.shared.receive(text); promise.resolve(nil) }
-                catch { promise.reject("ERR_KELPIE", "Native browser unavailable") }
+                do {
+                    try await NessieKelpieIOSHost.shared.receive(text)
+                    promise.resolve(nil)
+                } catch { promise.reject("ERR_KELPIE", "Native browser unavailable") }
             }
         }.runOnQueue(.main)
         AsyncFunction("retire") { MainActor.assumeIsolated { self.retireBinding() } }.runOnQueue(.main)
