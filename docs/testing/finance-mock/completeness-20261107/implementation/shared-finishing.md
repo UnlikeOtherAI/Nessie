@@ -17,7 +17,10 @@ Root repaired three shared contracts after the page-family reports:
 The focused Turbo gate passes 256 unit cases, zero failures/skips, with no
 database coverage. Two regressions cover same-supplier exact-reference recovery
 and nondefault card amounts/dates from review through recorded readback.
-Strict UI and rendered paired acceptance remain pending.
+At clean `9a12e58ddf8ea74b2d90fa08e2a05b1519ffa0ae`, strict UI types and all
+14 desktop/phone states pass. Matching immutable-base and final receipts record
+zero runtime errors or API requests. The coordinator inspected desktop/phone
+empty recovery, card review and exact same-supplier reference readback.
 
 The local `shared-finishing.mjs` journey covers four collection no-match/Clear
 flows and a nondefault card payment at 1280/390. Before mode loads immutable
@@ -26,6 +29,10 @@ revision. Its first pinned attempt exceeded Node's default git-show output
 buffer on generated inventory JSON. The fixture now caches those Git objects
 with an explicit 64 MiB buffer; the failed capture is not acceptance evidence.
 Matching before/after receipts remain outside Git under `shared-finishing`.
+Both `before/receipt.json` and `after/receipt.json` identify source revision,
+tree, harness revision and each state. The ordinary manual-entry flow creates
+two same-supplier records, then searches for the second reference; the base
+misses it and the repaired list returns it. This closes PF01-001 locally.
 The first ordinary-page sweep also confirmed that Scheduled entries has no
 search field at this base despite its search adapter. That separate missing
 doorway remains open; the shared renderer journey does not fabricate that field
