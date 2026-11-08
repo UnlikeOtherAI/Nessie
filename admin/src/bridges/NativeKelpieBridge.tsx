@@ -37,6 +37,13 @@ export const NativeKelpieBridge = () => {
       if (captured !== current.current.scope) throw new Error('Nessie session changed')
       return value
     }
+    const publish = async (action: 'open' | 'session', value: KelpieHostSession, requestId?: string): Promise<void> => {
+      opened.current = value
+      try { await publishNativeKelpieGrant(action, value, requestId) } catch (error) {
+        if (opened.current === value) { opened.current = null; retireNativeKelpie() }
+        throw error
+      }
+    }
     const open = (event: Event): void => {
       const complete = (event as CustomEvent<{ complete?: (error?: unknown) => void }>).detail?.complete
       if (!nativeKelpieNonce() || typeof complete !== 'function') return
@@ -44,11 +51,7 @@ export const NativeKelpieBridge = () => {
       const captured = current.current.scope
       void (async () => {
         const value = await grant()
-        opened.current = value
-        try { await publishNativeKelpieGrant('open', value) } catch (error) {
-          if (opened.current === value) { opened.current = null; retireNativeKelpie() }
-          throw error
-        }
+        await publish('open', value)
         if (captured !== current.current.scope) { retireNativeKelpie(); throw new Error('Nessie session changed') }
       })().then(() => complete(), complete)
     }
@@ -66,9 +69,8 @@ export const NativeKelpieBridge = () => {
       void (async () => {
         try {
           const value = await grant()
-          await publishNativeKelpieGrant('session', value, message.requestId)
+          await publish('session', value, message.requestId)
           if (captured !== current.current.scope) { retireNativeKelpie(); return }
-          opened.current = value
         } catch (error) {
           const nonce = nativeKelpieNonce()
           if (nonce) await sendNativeKelpie({ type: 'nessie:kelpie', protocolVersion: 1, action: 'reject',
