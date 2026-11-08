@@ -45,7 +45,11 @@ if (!$CefWrapper) {
     $CefWrapper = Join-Path $wrapperDirectory 'libcef_dll_wrapper/libcef_dll_wrapper.lib'
 }
 $wrapperCache = Join-Path (Split-Path -Parent (Split-Path -Parent $CefWrapper)) 'CMakeCache.txt'
-if (!(Select-String -LiteralPath $wrapperCache -Pattern '^USE_SANDBOX:BOOL=ON
+if (!(Select-String -LiteralPath $wrapperCache -Pattern '^USE_SANDBOX:BOOL=ON$' -Quiet) -or
+    !(Select-String -LiteralPath $wrapperCache -Pattern '^CEF_RUNTIME_LIBRARY_FLAG:STRING=/MT$' -Quiet)) {
+    throw 'CEF wrapper must retain its sandbox and static runtime'
+}
+$build = Join-Path $out 'build'
 Run { cmake -S (Join-Path $root 'native/kelpie/windows') -B $build -G Ninja -DCMAKE_BUILD_TYPE=Release "-DCEF_ROOT=$CefRoot" "-DCEF_WRAPPER=$CefWrapper" }
 Run { cmake --build $build --target nessie_kelpie --parallel 2 }
 $stage = [IO.Path]::GetFullPath((Join-Path $root 'desktop/src-tauri/resources/kelpie-windows'))
@@ -76,69 +80,4 @@ Copy-Item -Recurse -LiteralPath (Join-Path $sdk 'core/native/licenses') -Destina
 foreach ($name in @('nessie_kelpie.exe', 'nessie_kelpie.dll', 'chrome_elf.dll')) {
     if (!(Test-Path -LiteralPath (Join-Path $stage $name))) { throw 'Incomplete browser runtime' }
 }
- -Quiet) -or
-    !(Select-String -LiteralPath $wrapperCache -Pattern '^CEF_RUNTIME_LIBRARY_FLAG:STRING=/MT
-Run { cmake -S (Join-Path $root 'native/kelpie/windows') -B $build -G Ninja -DCMAKE_BUILD_TYPE=Release "-DCEF_ROOT=$CefRoot" "-DCEF_WRAPPER=$CefWrapper" }
-Run { cmake --build $build --target nessie_kelpie --parallel 2 }
-$stage = Join-Path $root 'desktop/src-tauri/resources/kelpie-windows'
-# Check every child component before recursively replacing this fixed generated directory.
-$checked = Join-Path $root 'desktop'
-foreach ($part in @('src-tauri', 'resources', 'kelpie-windows')) {
-    $checked = Join-Path $checked $part
-    if ((Test-Path -LiteralPath $checked) -and ((Get-Item -LiteralPath $checked).Attributes -band [IO.FileAttributes]::ReparsePoint)) {
-        throw 'Browser staging must stay inside this worktree'
-    }
-}
-if (Test-Path -LiteralPath $stage) {
-    $resolved = (Resolve-Path -LiteralPath $stage).Path
-    if ($resolved -ne $stage -or (Get-Content -Raw -LiteralPath (Join-Path $stage 'generated.txt')) -ne ("Nessie Kelpie build output" + [char]10)) {
-        throw 'Refusing to replace an unowned browser runtime'
-    }
-    Remove-Item -Recurse -Force -LiteralPath $resolved
-}
-New-Item -ItemType Directory -Force -Path $stage | Out-Null
-[IO.File]::WriteAllText((Join-Path $stage 'generated.txt'), ("Nessie Kelpie build output" + [char]10))
-Get-ChildItem -LiteralPath $build -File | Where-Object { $_.Extension -in @('.exe', '.dll', '.pak', '.dat', '.bin', '.json') } |
-    Copy-Item -Destination $stage
-Copy-Item -Recurse -LiteralPath (Join-Path $build 'locales') -Destination (Join-Path $stage 'locales')
-[IO.File]::WriteAllText((Join-Path $stage 'revision.txt'), $revision)
-foreach ($name in @('nessie_kelpie.exe', 'nessie_kelpie.dll', 'chrome_elf.dll')) {
-    if (!(Test-Path -LiteralPath (Join-Path $stage $name))) { throw 'Incomplete browser runtime' }
-}
- -Quiet)) {
-    throw 'CEF wrapper must retain its sandbox and static runtime'
-}
-$build = Join-Path $out 'build'
-Run { cmake -S (Join-Path $root 'native/kelpie/windows') -B $build -G Ninja -DCMAKE_BUILD_TYPE=Release "-DCEF_ROOT=$CefRoot" "-DCEF_WRAPPER=$CefWrapper" }
-Run { cmake --build $build --target nessie_kelpie --parallel 2 }
-$stage = Join-Path $root 'desktop/src-tauri/resources/kelpie-windows'
-# Check every child component before recursively replacing this fixed generated directory.
-$checked = Join-Path $root 'desktop'
-foreach ($part in @('src-tauri', 'resources', 'kelpie-windows')) {
-    $checked = Join-Path $checked $part
-    if ((Test-Path -LiteralPath $checked) -and ((Get-Item -LiteralPath $checked).Attributes -band [IO.FileAttributes]::ReparsePoint)) {
-        throw 'Browser staging must stay inside this worktree'
-    }
-}
-if (Test-Path -LiteralPath $stage) {
-    $resolved = (Resolve-Path -LiteralPath $stage).Path
-    if ($resolved -ne $stage -or (Get-Content -Raw -LiteralPath (Join-Path $stage 'generated.txt')) -ne ("Nessie Kelpie build output" + [char]10)) {
-        throw 'Refusing to replace an unowned browser runtime'
-    }
-    Remove-Item -Recurse -Force -LiteralPath $resolved
-}
-New-Item -ItemType Directory -Force -Path $stage | Out-Null
-[IO.File]::WriteAllText((Join-Path $stage 'generated.txt'), ("Nessie Kelpie build output" + [char]10))
-Get-ChildItem -LiteralPath $build -File | Where-Object { $_.Extension -in @('.exe', '.dll', '.pak', '.dat', '.bin', '.json') } |
-    Copy-Item -Destination $stage
-Copy-Item -Recurse -LiteralPath (Join-Path $build 'locales') -Destination (Join-Path $stage 'locales')
-[IO.File]::WriteAllText((Join-Path $stage 'revision.txt'), $revision)
-foreach ($name in @('nessie_kelpie.exe', 'nessie_kelpie.dll', 'chrome_elf.dll')) {
-    if (!(Test-Path -LiteralPath (Join-Path $stage $name))) { throw 'Incomplete browser runtime' }
-}
-
-Copy-Item -LiteralPath (Join-Path $sdk 'LICENSE') -Destination (Join-Path $stage 'KELPIE-LICENSE.txt')
-Copy-Item -LiteralPath (Join-Path $CefRoot 'LICENSE.txt') -Destination (Join-Path $stage 'CEF-LICENSE.txt')
-Copy-Item -Recurse -LiteralPath (Join-Path $sdk 'core/native/licenses') -Destination (Join-Path $stage 'licenses')
-
 Run { node (Join-Path $root 'desktop/scripts/sign-kelpie-windows.mjs') $stage }
