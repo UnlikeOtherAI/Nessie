@@ -129,18 +129,22 @@ export const createReleaseResources = (files, origin = location.origin) => {
       node.removeAttribute('integrity')
     }
     for (const style of document.querySelectorAll('style')) style.textContent = css(style.textContent)
+    let importMap = ''
     if (main) {
-      const script = document.createElement('script')
-      script.type = 'importmap'; script.textContent = JSON.stringify({imports})
       const policy = globalThis.__nessieNativeAdminCachePolicy
       if (policy) {
-        script.nonce = policy.nonce
+        if (!/^[a-zA-Z0-9-]{1,80}$/.test(policy.nonce)) throw new Error('Invalid native cache nonce')
         const meta = document.createElement('meta')
         meta.httpEquiv = 'Content-Security-Policy'; meta.content = policy.csp
-        document.head.prepend(script); document.head.prepend(meta)
-      } else document.head.prepend(script)
+        document.head.prepend(meta)
+      }
+      // DOM nonce hiding must not erase the nonce when serializing the new document.
+      const marker = document.createComment('nessie-native-import-map')
+      document.head.insertBefore(marker, policy ? document.head.firstChild.nextSibling : document.head.firstChild)
+      importMap = '<script type="importmap"' + (policy ? ' nonce="' + policy.nonce + '"' : '') + '>'
+        + JSON.stringify({imports}).replaceAll('<', '\\u003c') + '</script>'
     }
-    return '<!doctype html>' + document.documentElement.outerHTML
+    return '<!doctype html>' + document.documentElement.outerHTML.replace('<!--nessie-native-import-map-->', importMap)
   }
   return {resources, urls, resolve, assetURL, css, fetchResource, workerURL, html, import:importModule, meta,
     dispose:() => { for (const url of temporary) URL.revokeObjectURL(url) }}
