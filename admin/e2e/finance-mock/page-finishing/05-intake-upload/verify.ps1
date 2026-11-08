@@ -1,4 +1,4 @@
-param([ValidateSet('before', 'after', 'before-compact', 'after-compact', 'type')][string]$Mode = 'after')
+param([ValidateSet('before', 'after', 'before-compact', 'after-compact', 'type', 'final')][string]$Mode = 'after')
 $ErrorActionPreference = 'Stop'
 $verificationLock = [Threading.Mutex]::new($false, 'Local\NessieFinanceVerification')
 $acquired = $false
@@ -23,10 +23,14 @@ try {
     $env:NAV_E2E_ADMIN_PORT = '6807'
     $env:NAV_E2E_API_PORT = '6806'
     $env:CHROMIUM_PATH = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
-    $env:FINANCE_FINISHING_BASE = if ($Mode.StartsWith('before')) { '1' } else { '0' }
-    $env:FINANCE_FINISHING_COMPACT = if ($Mode.EndsWith('compact')) { '1' } else { '0' }
     $env:FINANCE_EVIDENCE_DIR = 'D:/BuildArtifacts/nessie/finance-completeness-20261107/page-finishing/05-intake-upload'
-    node admin/e2e/finance-mock/page-finishing/05-intake-upload/run.mjs
+    $cases = if ($Mode -eq 'final') { @('after', 'before-compact', 'after-compact') } else { @($Mode) }
+    foreach ($case in $cases) {
+      $env:FINANCE_FINISHING_BASE = if ($case.StartsWith('before')) { '1' } else { '0' }
+      $env:FINANCE_FINISHING_COMPACT = if ($case.EndsWith('compact')) { '1' } else { '0' }
+      node admin/e2e/finance-mock/page-finishing/05-intake-upload/run.mjs
+      if ($LASTEXITCODE -ne 0) { throw "Finance finishing $case verification exited $LASTEXITCODE" }
+    }
   }
   if ($LASTEXITCODE -ne 0) { throw "Finance finishing $Mode verification exited $LASTEXITCODE" }
 } finally {
