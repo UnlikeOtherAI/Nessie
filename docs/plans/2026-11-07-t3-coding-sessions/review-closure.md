@@ -11,12 +11,29 @@ The private integration before this record is
 `729b7b6057dbdbd6c8fa57c4e432b5a6d5d3b9cc`; its next pin checkpoint uses public
 executor `f57a43dc9564b04ccd4d2a254c474773aaee875e`.
 
-The current qualified source checkpoint is public integration
+The frozen source checkpoint first landed at public integration
 `762d3fae6b983804fadc077bae091020f4d3f470`, with the exact same tree as T02C
 `20adc0bd1e1f673d716346d8ca81edee3c4bfe90`. It incorporates the reviewed V04/V05
-source and evidence plus the completed frozen qualification below. This pin is
-an extracted source/build foundation; the normal engine package export remains
-in implementation, and no available session runtime or native eligibility is
+source and evidence plus the completed frozen qualification below.
+
+The normal package is now integrated from public
+`5013e582cb4eba41769ab1950dcd6790e49ccad1` and private
+`1c8f5f40e0f4b29604d9a7b8e2104e326c8b9000`. Current public pin
+`5688c25c2d9cfa90cc9cf0d84de0403e95cbf0ed` adds only licence cache-input wiring
+and documentation to that package tree. The licence also selects all three
+owning image checks; the focused scope gate passes twenty cases. No runtime,
+type or generated-provenance input changed in that integration correction.
+
+`@nessie/t3-session-source/engine` is a concrete passive library export with
+portable types. Node 22 package checks pass six cases; strict ordinary and
+contained packed consumers, actual browser imports and original SQLite
+history/recovery pass. Two independent builds match all 396 distribution files
+and the 1,701,172-byte archive SHA-256
+`9e48fd3bf65fec76b0731b7d50bda6ef13f73610bed48ca0e0fc9481eb733914`.
+The [package record](../../../executor/docs/session-engine-package.md) contains
+the full runtime/type/notice identities and commands. Private declaration and
+Production Image app/admin/web checks remain unrun; Docker is unavailable on
+this host. No installed custody, executing lifecycle or end-to-end parity is
 claimed.
 
 | Source checkpoint | What is integrated | Remaining evidence |
@@ -254,8 +271,8 @@ now reports the held source qualification gates passed: fresh A/B reproduction,
 ordinary consumers, current fourteen/twenty-seven request checks, both plugin
 orders and the full protocol gate with eighteen passing cases and no skips.
 The protocol run corrected only stale fixture fields; production contracts and
-target extraction remain unchanged. Normal package wiring and its final
-consumer/runtime acceptance are still in progress.
+target extraction remain unchanged. The normal package's final packed/Node 22
+qualification and registry integration are now complete as recorded above.
 
 The separate assignment cutover `e97125e9498e5f6414a48e2b83cbd60e1a36a0fd`
 remains unintegrated and functionally unverified. Independent review found its
@@ -288,6 +305,17 @@ but not DELETE. This is source-path evidence, not an asserted HTTP or PostgreSQL
 exploit. The corrective owner must use an additional immutable migration and
 real delete/recreate/concurrency tests; neither this finding nor the original
 session-owner boundary is repaired by the roster import correction.
+
+T03C's corrective source remains isolated. Review of its first receipt draft
+found that comparing the current caller's proof ID to the pairing proof would
+deny the same owner on a separately signed-in phone. The owner is separating
+purpose-bound read, execution-control and custody-renewal checks. Historical
+ownership plus fresh same-person admission permits reads; a read receipt cannot
+renew or replace execution custody. Its revised source and new two-client,
+expiry/cleanup, regrant and command-delivery cases are authored but unrun. The
+correction migration remains a draft pending isolated PostgreSQL qualification.
+Native/external history still needs an actual owner-specific capture/import
+producer; inventory observation cannot establish that association.
 
 The next usable milestone is one disposable original-client coding journey
 through Nessie admission, executor transport and an admitted provider. It needs

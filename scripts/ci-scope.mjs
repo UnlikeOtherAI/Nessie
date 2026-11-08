@@ -95,7 +95,7 @@ const IMAGE_INPUTS = {
   admin: [...T3_CONTRACT_INPUTS, 'admin/', 'packages/', 'api/prisma/', 'executor/packages/protocol/'],
   web: [...T3_CONTRACT_INPUTS, 'web/', 'packages/', 'executor/packages/protocol/'],
 };
-const IMAGE_BUILD_FILES = ['.dockerignore', 'scripts/with-private-package-tokens.sh',
+const IMAGE_BUILD_FILES = ['.dockerignore', 'executor/LICENSE', 'scripts/with-private-package-tokens.sh',
   'scripts/turbo-scoped.mjs', 'scripts/verify-billing-protocol-vendor.mjs'];
 const IMAGE_BUILD_PREFIXES = ['scripts/lint-', 'scripts/report-raw-ui-strings'];
 
