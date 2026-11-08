@@ -24,7 +24,7 @@ export const FinanceReportChart = ({ chart }: { chart: ReportChartData }) => {
       value: point.value }))
     const shared = <><CartesianGrid stroke="var(--line)" strokeDasharray="3 3" />
       <XAxis dataKey="label" tick={{ fill: 'var(--tx2)', fontSize: 12 }} hide={rows.length > 8} />
-      <YAxis width={64} tick={{ fill: 'var(--tx2)', fontSize: 12 }} />
+      <YAxis width={64} allowDecimals={Boolean(currency)} tick={{ fill: 'var(--tx2)', fontSize: 12 }} />
       <Tooltip formatter={value => format(Number(value))} contentStyle={{ background: 'var(--main)', color: 'var(--tx)' }} />
       {chart.showSeriesLegend !== false ? <Legend /> : null}</>
     return <figure className="min-w-0" key={currency} aria-label={`${chart.title} · ${currency}`}>
