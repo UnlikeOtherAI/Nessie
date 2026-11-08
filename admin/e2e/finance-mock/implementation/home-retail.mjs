@@ -50,10 +50,9 @@ try {
     const screen = id => page.locator(`[data-finance-screen="${id}"]`)
     const wait = async id => { await screen(id).waitFor(); await page.evaluate(() => document.fonts.ready) }
     const click = label => page.getByRole('button', { name: label, exact: true }).click()
-    const node = id => page.locator(`[data-finance-node="${id}"]`).click()
     const field = (id, value) => page.locator(`#finance-${id}`).fill(value)
     const row = text => page.getByRole('row').filter({ hasText: text })
-      .or(page.getByRole('button', { name: new RegExp(text) })).first().click()
+      .or(page.locator('[data-finance-node]').filter({ hasText: text })).first().click()
     const menu = async label => {
       const nav = page.getByRole('navigation', { name: 'Finance', exact: true })
       if (width === 390 && !await nav.isVisible()) await click('Finance menu')
