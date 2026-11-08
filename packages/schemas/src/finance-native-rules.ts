@@ -55,15 +55,15 @@ const Id = z.string().uuid()
 const Text = z.string().trim().min(1).max(500)
 const DocumentNumber = z.string().min(1).max(500).refine(value => value.trim().length > 0, 'Empty document number')
 const Country = z.string().regex(/^[A-Z]{2}$(?![\s\S])/)
-export const FinanceNativeDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value => {
+export const FinanceNativeRuleDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value => {
   const date = new Date(value + 'T00:00:00.000Z')
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value
 }, 'Invalid calendar date')
-const DateValue = FinanceNativeDateSchema
+const DateValue = FinanceNativeRuleDateSchema
 
 /** A reference supplied by current service admission, never a caller grant or copied UOA profile. */
 export const FinanceNativeRuleContextSchema = z.object({
-  organizationId: Id, teamId: Id, authorityReceiptId: Id,
+  organizationId: Id, teamId: Id, operationId: Id,
   actor: z.object({ type: z.enum(['user', 'agent']), id: Id }).strict(),
 }).strict()
 export type FinanceNativeRuleContext = z.infer<typeof FinanceNativeRuleContextSchema>

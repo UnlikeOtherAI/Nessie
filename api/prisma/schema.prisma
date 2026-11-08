@@ -696,6 +696,11 @@ enum PolicyResourceType {
   knowledge_page
   finance_draft
   finance_books
+  finance_issuer
+  finance_invoice
+  finance_credit
+  finance_settlement
+  finance_forecast
 }
 
 enum PolicyAction {

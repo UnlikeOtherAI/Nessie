@@ -14,10 +14,12 @@ Use the repository-pinned pnpm on Maxis after a bounded resource reservation. Ru
 | test:finance-money --filter=@nessie/schemas --filter=@nessie/api | Exact currency/line/correction/allocation calculations; no ledger/concurrency claim |
 | test:finance-books --filter=@nessie/schemas --filter=@nessie/xero-connect --filter=@nessie/api | Books declaration contracts, current Xero connection identity, policy/custody fences and PostgreSQL races |
 | test:ui:finance-books --filter=@nessie/admin | Local-only books declaration, private metadata, request-start expiry and retirement; never CI |
+| test:finance-native-access --filter=@nessie/api | Independent native resource actions, current human/delegated authority, policy/tool/run and success/error delivery fences; exclusive PostgreSQL required |
+| test:finance-native-rules --filter=@nessie/schemas --filter=@nessie/api | Versioned GB/CZ particulars, exact supported VAT/rounding and full/partial credit refusals; pure admission only |
 | test:finance-native-ledger --filter=@nessie/schemas --filter=@nessie/api | Strict native issuer/document/settlement contracts and isolated PostgreSQL storage invariants; candidate must be executed before canonical migration installation |
-| test:finance-native-render --filter=@nessie/api | Local packaged-font native invoice/credit PDF and printable output, exact input, Unicode, pagination and content-isolation cases; renderer worker source integration pending |
+| test:finance-native-render --filter=@nessie/api | Local packaged-font native invoice/credit PDF and printable output, exact input, Unicode, pagination and content-isolation cases; integrated renderer; actual artifacts and delivery verification remain separate |
 | test:finance-records --filter=@nessie/api | Structural unavailable boundary; no provider, financial population, amounts or schedule evidence |
-| test:finance-forecast-admission --filter=@nessie/schemas --filter=@nessie/api | Frozen evidence, exact cash metric/support/maturity/campaign checks; all statistical admission and inference remain withheld |
+| test:finance-forecast-admission --filter=@nessie/schemas --filter=@nessie/api | Frozen evidence, exact cash metric/support/maturity/campaign checks; computed seeded statistical evidence; live admission, inference and promotion remain withheld |
 | test:finance-schedule --filter=@nessie/schemas --filter=@nessie/api | Point-in-time known/effective/sequence, exact per-currency schedule, coverage, scenarios and calendar; calculation only |
 | test:crm-profiles --filter=@nessie/api | Existing canonical CRM schema/record/provider regressions, including native policy-aware primary-name search |
 | test:ui:crm-reference-picker --filter=@nessie/admin | Local-only component selection/redaction/revision regressions; never CI |

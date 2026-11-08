@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
   FINANCE_NATIVE_ISSUER_RULESETS, FINANCE_NATIVE_RULE_SOURCES, FINANCE_NATIVE_RULES_VERSION,
-  FinanceNativeDateSchema, FinanceNativeRuleContextSchema, FinanceNativeRuleFailureSchema,
+  FinanceNativeRuleDateSchema, FinanceNativeRuleContextSchema, FinanceNativeRuleFailureSchema,
   FinanceNativeCommercialFactsSchema, FinanceNativePolicyEvidenceSchema,
   FinanceNativeIssueRuleInputSchema, FinanceNativeCorrectionRuleInputSchema,
 } from '../finance-native-rules.js'
@@ -39,18 +39,18 @@ test('source catalogue preserves official URLs, source versions and the access d
 
 test('real calendar dates refuse rollover, noncanonical text and numbers', () => {
   for (const value of ['2026-02-29', '2026-04-31', '2026-13-01', '2026-1-01', '2026-11-01\n', 20261101])
-    assert.equal(FinanceNativeDateSchema.safeParse(value).success, false)
-  for (const value of ['2026-11-01', '2028-02-29']) assert.equal(FinanceNativeDateSchema.safeParse(value).success, true)
+    assert.equal(FinanceNativeRuleDateSchema.safeParse(value).success, false)
+  for (const value of ['2026-11-01', '2028-02-29']) assert.equal(FinanceNativeRuleDateSchema.safeParse(value).success, true)
 })
 
 test('current admission context carries references only, rejecting copied profiles and readiness flags', () => {
-  const value = { organizationId: id, teamId: id, authorityReceiptId: id, actor: { type: 'user', id } }
+  const value = { organizationId: id, teamId: id, operationId: id, actor: { type: 'user', id } }
   assert.equal(FinanceNativeRuleContextSchema.safeParse(value).success, true)
   for (const extra of [{ ownerCountry: 'GB' }, { permissions: ['issue'] }, { ready: true }])
     assert.equal(FinanceNativeRuleContextSchema.safeParse({ ...value, ...extra }).success, false)
   assert.equal(FinanceNativeRuleContextSchema.safeParse({ ...value,
     actor: { type: 'user', id, email: 'operator@example.invalid' } }).success, false)
-  assert.equal(FinanceNativeRuleContextSchema.safeParse({ ...value, authorityReceiptId: null }).success, false)
+  assert.equal(FinanceNativeRuleContextSchema.safeParse({ ...value, operationId: null }).success, false)
 })
 
 test('tax and domestic facts are mandatory; amount shape and address cannot substitute for them', () => {
