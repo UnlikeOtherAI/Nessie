@@ -58,6 +58,7 @@ try {
   assert.equal(result.keyRetained, 'cached-lazy-loaded')
   assert.equal(result.wasm, true)
   assert.equal(result.frame, true)
+  assert.equal(result.policyPreserved, true)
   assert.equal(result.worklet, true)
   assert.equal(result.cycle, 'cycle-retained')
   assert.equal(result.lazyModule, 'cached-lazy-loaded')

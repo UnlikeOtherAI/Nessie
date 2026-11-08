@@ -1,3 +1,11 @@
+const exactScriptSource = (token, path, resolve) => {
+  try {
+    const url = new URL(token)
+    return ['https:', 'http:'].includes(url.protocol) && !url.username && !url.password && !url.search && !url.hash
+      && resolve(token) === path
+  } catch { return false }
+}
+
 /** Inline only verified classic runtime assets already allowed by the frame's own policy. */
 export const prepareReleaseFrame = (document, resources, resolve) => {
   const policies = [...document.querySelectorAll('meta[http-equiv]')]
@@ -10,8 +18,9 @@ export const prepareReleaseFrame = (document, resources, resolve) => {
     const allowed = directives.every(rules => {
       const rule = rules.find(parts => parts[0] === 'script-src') ?? rules.find(parts => parts[0] === 'default-src')
       if (!rule) return true
-      return rule.includes("'nonce-" + script.nonce + "'") || !rule.includes("'strict-dynamic'")
-        && rule.some(token => resolve(token) === path)
+      const validNonce = /^[a-zA-Z0-9+/_-]+={0,2}$/.test(script.nonce)
+      return validNonce && rule.includes("'nonce-" + script.nonce + "'") || !rule.includes("'strict-dynamic'")
+        && rule.some(token => exactScriptSource(token, path, resolve))
     })
     if (!allowed) continue
     const nonce = globalThis.__nessieNativeAdminCachePolicy?.nonce ?? crypto.randomUUID()
