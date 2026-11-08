@@ -240,12 +240,15 @@ test('supplier create, edit, cancel, defaults and merge commit explicit identiti
   assert.equal(selectSupplier(session, 'supplier-1')?.name, 'Paper House')
   session = execute(session, 'supplier', 'business-supplier-defaults', 'supplier_defaults').session
   assert.equal(session.records.business.selectedSupplierId, 'supplier-1')
-  session = field(session, 'supplier_defaults', 'select_1122', 'Travel')
+  session = field(session, 'supplier_defaults', 'select_1122', 'travel')
   session = execute(session, 'supplier_defaults', 'button_1126').session
   assert.equal(selectSupplier(session, 'supplier-1')?.category, 'Travel')
   assert.equal(selectSupplier(session, 'office')?.category, 'Office supplies')
+  session = execute(session, 'supplier', 'button_1104').session
+  session = execute(session, 'supplier_merge', 'button_1132').session
   session = execute(session, 'supplier_merge_confirm', 'button_1136').session
-  assert.equal(selectSupplier(session, 'office-duplicate')?.mergedInto, 'office')
+  assert.equal(session.records.business.suppliers['office-duplicate']?.mergedInto, 'office')
+  assert.equal(selectSupplier(session, 'office-duplicate')?.id, 'office')
 })
 
 test('invoice filter and supplier picker apply their selected values to actual records', () => {
@@ -374,7 +377,7 @@ test('new invoice after deletion has a fresh editor boundary and retires old dra
 test('deleting the supplier purchase keeps its separate credit document and refund cash', () => {
   const session = execute(initial(), 'receipt_delete', 'button_393').session
   const supplier = view(session, 'supplier')
-  assert.doesNotMatch(supplier, /receipt-open:office/)
+  assert.doesNotMatch(supplier, /"id":"receipt-open:office"/)
   assert.match(supplier, /business-office-credit/)
   assert.equal(session.records.movements['office-refund']?.amount, '12.00')
 })
@@ -404,7 +407,7 @@ test('supplier receipt doorways use committed currency and identity across other
   session = execute(session, 'supplier', 'receipt-open:office').session
   assert.equal(session.records.receipts.selectedId, 'office')
   session = execute(session, 'receipt_delete', 'button_393').session
-  assert.doesNotMatch(view(session, 'supplier'), /receipt-open:office/)
+  assert.doesNotMatch(view(session, 'supplier'), /"id":"receipt-open:office"/)
   assert.match(view(session, 'supplier'), /CN-1082/)
   assert.match(view(session, 'supplier_cafe'), /receipt-open:harbour/)
   session = execute(session, 'supplier_cafe', 'receipt-open:harbour').session

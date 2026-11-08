@@ -17,7 +17,7 @@ const variants: Record<string, string[]> = {
 export const financeListHome = (screen: string): string | undefined => Object.keys(variants)
   .find(home => variants[home]!.includes(screen))
 export const financeSearchFields: Record<string, string> = { input_2: 'receipts', input_559: 'transactions',
-  input_906: 'invoices', input_1073: 'suppliers', input_2296: 'schedules' }
+  input_906: 'invoices', input_1073: 'suppliers', input_2288: 'suppliers', input_2296: 'schedules' }
 export const setFinanceSearch = (session: FinanceSession, screen: string,
   id: string, value: string): FinanceSession => {
   const settings = settingsFieldChange(session, screen, id, value)
@@ -50,7 +50,8 @@ export const presentFinanceList = (screen: MockScreen, id: string, session: Fina
     }
     const route = node.interaction?.find(action => action.type === 'navigation')?.targetRoute?.replace(/^m_/, '')
     const text = financeNodeText(node, session.state)
-    const identity = node.id.startsWith('movement-') ? node.id : `${route}:${text.split(' · ')[0]}`
+    const identity = node.id.startsWith('movement-') || node.id.startsWith('business-supplier-')
+      ? node.id : `${route}:${text.split(' · ')[0]}`
     if (seen.has(identity)) return false
     seen.add(identity)
     return text.toLocaleLowerCase('en-GB').includes(query)

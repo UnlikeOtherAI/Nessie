@@ -1,9 +1,10 @@
 import { createServer } from 'vite'
-import { resolve } from 'node:path'
+import { relative, resolve } from 'node:path'
+import { execFileSync } from 'node:child_process'
 import { ADMIN_PORT, ADMIN_ROOT, REPO_ROOT } from '../../navigation/lib/config.mjs'
 
 /** Resolve this worktree's unbuilt browser dependencies from source; never borrow dist or node_modules. */
-export const startBusinessServer = async () => {
+export const startBusinessServer = async (immutableRevision) => {
   const protocol = resolve(REPO_ROOT, 'executor/packages/protocol/src').replaceAll('\\', '/')
   const aliases = {
     '@nessie/client-core': 'packages/client-core/src/index.ts',
@@ -19,7 +20,14 @@ export const startBusinessServer = async () => {
       replacement: resolve(REPO_ROOT, path) })), { find: /^@nessie\/executor-protocol\/(.+)$/,
       replacement: `${protocol}/$1.ts` }] },
     optimizeDeps: { entries: ['e2e/finance-mock/index.html'] },
-    server: { port: ADMIN_PORT, strictPort: true, host: '127.0.0.1' },
+    plugins: immutableRevision ? [{ name: 'immutable-finance-base', enforce: 'pre', load(id) {
+      const path = relative(REPO_ROOT, id.split('?')[0]).replaceAll('\\', '/')
+      if (path.startsWith('admin/src/components/features/finance/') && /\.tsx?$/.test(path)
+        || /^admin\/src\/i18n\/locales\/[^/]+\/finance\.json$/.test(path)) {
+        return execFileSync('git', ['show', `${immutableRevision}:${path}`], { cwd: REPO_ROOT, encoding: 'utf8' })
+      }
+    } }] : [],
+    server: { port: ADMIN_PORT, strictPort: true, host: '127.0.0.1', ...immutableRevision ? { watch: null } : {} },
   })
   await server.listen()
   return server

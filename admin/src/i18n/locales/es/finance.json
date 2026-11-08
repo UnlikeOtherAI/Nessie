@@ -49,7 +49,9 @@
     "supplier": "Introduzca el nombre del proveedor y un correo de facturación válido, o deje el correo vacío.",
     "credit": "Introduzca un abono positivo que no supere el total de la factura y un motivo.",
     "cancelPaid": "No se puede cancelar una factura con pagos asignados. Revise sus pagos o prepare un abono.",
-    "delivery": "Introduzca un asunto y un mensaje."
+    "delivery": "Introduzca un asunto y un mensaje.",
+    "supplierDefaults": "Elige una categoría activa, una moneda compatible y un tratamiento fiscal.",
+    "supplierMerge": "Elige dos proveedores diferentes antes de fusionarlos."
   },
   "list": {
     "records": "Registros",
@@ -78,7 +80,8 @@
       "lines": "Los importes de las líneas deben coincidir con los del recibo antes de marcarlo como listo.",
       "quantity": "Introduce una cantidad positiva y finita con un máximo de seis decimales.",
       "lineNet": "El neto debe ser igual a la cantidad multiplicada por el precio unitario.",
-      "choice": "Elige un valor antes de continuar."
+      "choice": "Elige un valor antes de continuar.",
+      "supplier": "Vuelve a elegir un proveedor existente."
     },
     "editReceipt": "Editar recibo"
   },
@@ -171,5 +174,15 @@
     "receiptEvidence": "Justificantes de la transacción",
     "draftEvidenceHelp": "Estos justificantes pertenecen al borrador de la transacción. Guarda la transacción para confirmar la asociación.",
     "evidenceHelp": "Archivos originales de este justificante. Los importes se muestran en la transacción."
+  },
+  "supplierJoins": {
+    "chooseSupplier": "Elegir proveedor",
+    "useDefaults": "Usar valores predeterminados del proveedor",
+    "taxTreatment": "Tratamiento fiscal sugerido",
+    "retainSupplier": "Conservar proveedor",
+    "editSupplier": "Editar proveedor",
+    "clearSearch": "Borrar búsqueda",
+    "supplierDefaults": "Valores predeterminados del proveedor",
+    "aliases": "También conocido como: {{names}}"
   }
 }

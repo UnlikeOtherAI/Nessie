@@ -49,7 +49,9 @@
     "supplier": "Enter a supplier name and a valid billing email, or leave the email empty.",
     "credit": "Enter a positive credit within the invoice total and a reason.",
     "cancelPaid": "An invoice with allocated payments cannot be canceled. Review its payments or prepare a credit.",
-    "delivery": "Enter a subject and a message."
+    "delivery": "Enter a subject and a message.",
+    "supplierDefaults": "Choose an active category, supported currency and tax treatment.",
+    "supplierMerge": "Choose two different suppliers before merging."
   },
   "list": {
     "records": "Records",
@@ -78,7 +80,8 @@
       "lines": "Line amounts must match the receipt amounts before marking Ready.",
       "quantity": "Enter a positive, finite quantity with up to six decimal places.",
       "lineNet": "Net must equal quantity multiplied by unit price.",
-      "choice": "Choose a value before continuing."
+      "choice": "Choose a value before continuing.",
+      "supplier": "Choose an existing supplier again."
     },
     "editReceipt": "Edit receipt"
   },
@@ -171,5 +174,15 @@
     "receiptEvidence": "Receipt evidence",
     "draftEvidenceHelp": "This evidence belongs to the transaction draft. Save the transaction to commit its association.",
     "evidenceHelp": "Original files for this receipt. Financial values are shown in the transaction."
+  },
+  "supplierJoins": {
+    "chooseSupplier": "Choose supplier",
+    "useDefaults": "Use supplier defaults",
+    "taxTreatment": "Suggested tax treatment",
+    "retainSupplier": "Retain supplier",
+    "editSupplier": "Edit supplier",
+    "clearSearch": "Clear search",
+    "supplierDefaults": "Supplier defaults",
+    "aliases": "Also known as: {{names}}"
   }
 }
