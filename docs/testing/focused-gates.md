@@ -993,9 +993,7 @@ Personal project sidebar/tab shortcuts: [settings, bridge and focused checks](pr
 
 ## Organisation billing usability
 
-See [organisation billing verification](organisation-billing.md) for the focused
-Turbo gates, local headless journeys and integration boundaries.
-The same API gate covers versioned team-reader admission; the browser suite's
-`--team-reader-only` mode verifies the selected-team read-only doorway and recovery.
+See [organisation billing verification](organisation-billing.md) for Turbo gates,
+headless journeys, team-reader admission and recovery, and integration boundaries.
 
 [Popover outside-press checks](popover-dismiss.md) cover mouse and touch dismissal, nested menus, search, history and dialog ownership.
