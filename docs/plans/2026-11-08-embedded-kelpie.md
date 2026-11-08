@@ -1,7 +1,8 @@
 # Kelpie inside Nessie
 
 Status: implementation in progress. The SDK is pinned under vendor/kelpie;
-production entry points and authenticated native adapters are not yet wired.
+the original-proof UOA grant and Nessie API adapter are implemented. Production
+entry points and native adapters are still being wired.
 
 ## Scope and ownership
 
@@ -61,3 +62,9 @@ scene where hardware is available and state any physical-display limitation.
 Browser UI journeys stay local and headless. Store acceptance remains a separate
 release check. No production integration or Store acceptance is claimed by the
 SDK extraction alone.
+
+The UOA adapter uses a distinct embedded account grant and gateway ticket, each
+valid for at most 120 seconds and bounded by the original independent session
+proof. Nessie derives it at POST /api/kelpie/session through its existing encrypted
+assurance resolver. Native providers hold only that scoped access grant in memory.
+UOA must deploy this contract before the Nessie backend/native rollout.
