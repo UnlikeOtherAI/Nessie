@@ -1,5 +1,13 @@
 # T3 session verification gates
 
+Retained capture has a build-free `test:t3-session-import-source` gate on
+`@nessie/executor` with explicit `T3_SESSION_IMPORT_REFERENCE`, concurrency one
+and a 512 MiB process. `test:t3-session-import` depends on the actual executor
+build and normal engine dependency graph. It is authored but unrun in T04's
+source lane; its compiler prerequisites require an explicit PRIMARY/aux handoff.
+See the [T04 boundary and unrun list](../../plans/2026-11-07-t3-coding-sessions/retained-import.md)
+and [public commands](../../../executor/docs/retained-t3-capture.md).
+
 T3 session foundation: [original contracts, ledger and storage](../../plans/2026-11-07-t3-coding-sessions/foundation.md).
 Export an isolated migrated `DATABASE_URL`, `TZ=UTC`, `TURBO_FORCE=true` and
 `TURBO_CONCURRENCY=1`; run `pnpm exec turbo run test:t3-session-contracts
