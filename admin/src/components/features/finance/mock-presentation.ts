@@ -1,17 +1,18 @@
 import type { MockNode, MockScreen } from './mock-types'
-import { financePresentationValue } from './finance-presentation-copy'
 import { financeStructure } from './finance-structure'
 
 /** Adapt authored chrome to Nessie's page help without changing the source inventory. */
 export const financePresentation = (screen: MockScreen) => {
   const panes: MockNode[] = []
   const removePanes = (nodes: MockNode[]): MockNode[] => nodes.flatMap((node, index) => {
+    // Availability is an explanation, not a second permission-control surface.
+    if (['alert_2447', 'button_2449', 'button_2450'].includes(node.id)) return []
     if (node.component === 'divider' && nodes[index + 1]?.props?.title === 'Prototype only: show another state') return []
     // These exact template sections are reviewer controls, not financial actions.
     if (node.props?.title === 'Prototype only: show another state'
       || node.props?.text === 'Clickable wireframes · fictional data · no live financial actions. Review the design before production implementation.') return []
     if (node.pane?.side === 'right') { panes.push(node); return [] }
-    return [financeStructure({ ...node, props: financePresentationValue(node.props) as MockNode['props'],
+    return [financeStructure({ ...node,
       ...(node.children ? { children: removePanes(node.children) } : {}) })]
   })
   const content = removePanes(screen.content)

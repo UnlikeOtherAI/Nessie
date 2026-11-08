@@ -11,7 +11,9 @@
     "suppliers": "Fournisseurs",
     "schedules": "Écritures planifiées",
     "reports": "Rapports",
-    "preferences": "Préférences"
+    "preferences": "Préférences",
+    "currentAccess": "Accès actuel",
+    "sharedReceipts": "Reçus partagés"
   },
   "switchTeam": "Changer d’équipe",
   "financeMenu": "Menu Finances",
@@ -423,5 +425,18 @@
     "supplierDefaults": "Valeurs par défaut du fournisseur",
     "aliases": "Également connu sous le nom de : {{names}}",
     "categorySuggestion": "Catégorie suggérée : {{category}}. Confirmez-la, puis vérifiez les montants sur le document original."
+  },
+  "languageTitle": "Langue de Nessie",
+  "languageHelp": "Choisissez la langue de la navigation et des commandes de Nessie. Les textes financiers importés conservent leur langue d’origine.",
+  "headerActions": {
+    "newAccount": "Nouveau compte",
+    "newInvoice": "Nouvelle facture",
+    "addReceipt": "Ajouter un reçu",
+    "addReceipts": "Ajouter des reçus",
+    "newSchedule": "Nouvelle planification",
+    "reconcile": "Rapprocher le relevé",
+    "newSupplier": "Nouveau fournisseur",
+    "newTemplate": "Nouveau modèle",
+    "newTransaction": "Nouvelle transaction"
   }
 }

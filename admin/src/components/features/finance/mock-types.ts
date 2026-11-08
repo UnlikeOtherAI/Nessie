@@ -15,6 +15,7 @@ export type MockNode = {
   presentation?: FinanceNodePresentation
   /** Owning projection's explicit dismissal command for the shared compact task footer. */
   taskDismiss?: boolean
+  headerAction?: 'create' | 'upload' | 'open' | 'download' | 'edit' | 'save' | 'archive' | 'delete' | 'retry'
   props?: Record<string, unknown>
   children?: MockNode[]
   layout?: { type?: string; columns?: number; gap?: number; separators?: string }

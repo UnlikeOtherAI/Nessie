@@ -1,8 +1,11 @@
 import { financeSourceImage } from './finance-source-assets'
+import type { MockNode, MockScreen } from './mock-types'
 
 // Exact authored template copy, adapted at presentation time. The source inventory
 // stays intact for coverage checks; implementation notes do not belong in the UI.
 const copy: Record<string, string> = {
+  'Retail is the only currently available team in this recovery example.': 'Retail is the only currently available team.',
+  'Finance availability · proposal': 'Finance availability',
   'ready-receipts-november.xlsx · prototype preview': 'ready-receipts-november.xlsx',
   'Download sample file': 'Download file',
   'Sample file': 'File',
@@ -56,4 +59,14 @@ export const financePresentationValue = (value: unknown): unknown => {
   if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value)
     .map(([key, item]) => [key, financePresentationValue(item)]))
   return value
+}
+
+/** Adapt only immutable authored inputs. Customer edits and projected record values never pass through this map. */
+export const financeAuthoredScreen = (screen: MockScreen): MockScreen => {
+  const nodes = (items: MockNode[]): MockNode[] => items.map(node => ({ ...node,
+    props: financePresentationValue(node.props) as MockNode['props'],
+    ...(node.children ? { children: nodes(node.children) } : {}),
+  }))
+  return { ...screen, content: nodes(screen.content), context: nodes(screen.context),
+    overlays: screen.overlays.map(overlay => ({ ...overlay, content: nodes(overlay.content) })) }
 }

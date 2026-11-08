@@ -11,7 +11,9 @@
     "suppliers": "Suppliers",
     "schedules": "Scheduled entries",
     "reports": "Reports",
-    "preferences": "Preferences"
+    "preferences": "Preferences",
+    "currentAccess": "Current access",
+    "sharedReceipts": "Shared receipts"
   },
   "switchTeam": "Switch team",
   "financeMenu": "Finance menu",
@@ -423,5 +425,18 @@
     "supplierDefaults": "Supplier defaults",
     "aliases": "Also known as: {{names}}",
     "categorySuggestion": "Suggested category: {{category}}. Confirm it, then check the amounts against the original."
+  },
+  "languageTitle": "Nessie language",
+  "languageHelp": "Choose the language for Nessie navigation and controls. Imported financial text keeps its original language.",
+  "headerActions": {
+    "newAccount": "New account",
+    "newInvoice": "New invoice",
+    "addReceipt": "Add receipt",
+    "addReceipts": "Add receipts",
+    "newSchedule": "New schedule",
+    "reconcile": "Reconcile statement",
+    "newSupplier": "New supplier",
+    "newTemplate": "New template",
+    "newTransaction": "New transaction"
   }
 }
