@@ -89,6 +89,32 @@ mutation must reconcile through the broker with the same command identity.
 Client operation-ID persistence for non-command mutations remains a composition
 dependency, not an implicit modification to the original client.
 
+`vcs.listRefs` has an input-dependent exception to its generic ledger entry:
+decoded `refresh === true` requires mutation admission and a
+`durable-command-or-delivery` receipt. Omitted/false `refresh` remains a read;
+the existing owner authority and workspace target checks apply to both.
+Preparation and direct finite dispatch reject refresh without the caller's
+retained operation ID. The static `t3GatewayOperation` descriptor advertises
+`receipt: conditional-refresh`, `annotations.readOnlyHint: false` and its exact
+structural `inputPolicies` condition; the combined method cannot advertise itself
+as read-only merely because refresh is optional.
+`t3GatewayRequestPolicy(decodedRequest)` resolves that condition for T07/T15 and
+WebMCP/internal/external MCP adapters. Its admission classification is policy
+metadata, never a grant: the canonical broker must obtain mutation admission,
+claim/reconcile the receipt and fence the workspace before releasing a refresh.
+The gateway does not implement those owners' authority or receipt transaction.
+
+The canonical environment services at private
+`8ae875fdec1f95ba0b278422d9c5b63a760af928` are a known dependency. That checkpoint's
+`requireT3EnvironmentTransport` still refuses transport, and it is not integrated
+into this worker's base. The credential/cryptography owner is adapting to
+`T3GatewayIngress`; T07 owns the single signed bounded lane and canonical request
+dispatch; source-local read/publication grants remain another required producer.
+Once those implementations are parent-integrated, final composition must mount
+`registerT3SessionGateway` through the real application registration. The exported
+factory alone is not final delivery. Do not import an unintegrated sibling branch
+or use structural proof-target validation as cryptographic proof.
+
 ## Verification and integration still required
 
 Authored fixtures use real Fastify registrations, Effect RPC client/server,

@@ -22,10 +22,32 @@ export const isT3Method = (method: string): method is ExecutorT3Method =>
 export const isT3StreamRequest = (request: ExecutorT3Request): request is T3StreamRequest =>
   RpcSchema.isStreamSchema(ExecutorT3Descriptors[request.method].successSchema)
 
-/** The generated ledger is also the tool workers' operation/grant/receipt inventory. */
+const refsRefreshPolicy = {
+  when: { field: 'refresh', equals: true },
+  admission: 'mutation', receipt: 'durable-command-or-delivery',
+} as const
+
+/** Input-dependent requirements accompany the original tool descriptor. */
 export const t3GatewayOperation = (method: ExecutorT3Method) => ({
   ...ledger.rpc[method], method, contract: ExecutorT3Descriptors[method],
+  ...(method === 'vcs.listRefs' ? { receipt: 'conditional-refresh', inputPolicies: [refsRefreshPolicy],
+    annotations: { readOnlyHint: false } } : {}),
 })
+
+/** Policy metadata, never proof of admission. The broker enforces it on the decoded input. */
+export const t3GatewayRequestPolicy = (request: ExecutorT3Request) => {
+  const operation = t3GatewayOperation(request.method)
+  if (request.method !== 'vcs.listRefs') return { ...operation, admission: 'ledger' as const }
+  return request.input.refresh === true
+    ? { ...operation, receipt: refsRefreshPolicy.receipt, admission: refsRefreshPolicy.admission }
+    : { ...operation, receipt: 'none' as const, admission: 'read' as const }
+}
+
+const requireInputReceipt = (request: ExecutorT3Request): void => {
+  if (t3GatewayRequestPolicy(request).receipt === 'durable-command-or-delivery' && !request.commandId) {
+    throw new T3GatewayTransportError('invalid_request')
+  }
+}
 
 export const t3GatewayHttpOperation = (endpoint: ExecutorT3HttpEndpoint) => ({
   ...ledger.http[`orchestration.${endpoint}`], endpoint, contract: ExecutorT3HttpEndpoints[endpoint],
@@ -44,8 +66,10 @@ export const prepareT3RpcRequest = async (
   const commandId = input && typeof input === 'object' && 'commandId' in input ? input.commandId : operationId
   if (operationId !== undefined && commandId !== operationId) throw new T3GatewayTransportError('invalid_request')
   try {
-    return requestType({ ...routing, correlationId: randomUUID(), relayOrdinal: 0,
+    const request = requestType({ ...routing, correlationId: randomUUID(), relayOrdinal: 0,
       kind: 'request', method, input, ...(commandId === undefined ? {} : { commandId }) })
+    requireInputReceipt(request)
+    return request
   } catch { throw new T3GatewayTransportError('invalid_request') }
 }
 
@@ -94,6 +118,12 @@ export const dispatchT3Finite = async (
 ) => {
   signal = AbortSignal.any([signal, binding.invalidated])
   signal.throwIfAborted()
+  // Tool adapters may already have a decoded request. Validate here too so they
+  // cannot skip conditional receipt checks by bypassing the preparation helper.
+  const checkedRequest = requestType(request)
+  if (isT3StreamRequest(checkedRequest)) throw new T3GatewayTransportError('invalid_request')
+  requireInputReceipt(checkedRequest)
+  request = checkedRequest
   await requireCurrentRouting(binding, request, signal)
   signal.throwIfAborted()
   const reply = await binding.finite(request, signal)
