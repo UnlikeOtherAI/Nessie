@@ -988,27 +988,7 @@ Personal project sidebar/tab shortcuts: [settings, bridge and focused checks](pr
 
 ## Organisation billing usability
 
-Run `test:billing-organisation` through Turbo on `@nessie/api` with `DATABASE_URL` exported, plus the affected API/team-admin billing gates. Run local headless `@nessie/admin test:e2e:billing-organisation`, `test:e2e:billing-cycles` and `test:e2e:billing-invoices` under the production CSP at desktop/phone widths. Synthetic boundaries prove rendering, authority/error handling and original-action forwarding, not a Stripe payment. Details and integration limits: [organisation billing](../standards/organisation-billing.md).
-
-Cycle detail checks include schema-valid fractional credits, negative fractional
-balances and integers above float precision. The ordinary admin unit gate covers
-their exact locale formatting and automatic top-up thresholds.
-Invoice checks retain confirmed rows/detail while add-on source recovery holds
-the complete list, then explicitly refresh only that read after recovery.
-
-Organisation attention also uses `test:alerts` on `@nessie/api` and `@nessie/db` with the isolated PostgreSQL URL exported. It covers cross-instance generation ordering, cross-team deduplication, exact mode/revision visibility, retained legacy notices and last-team removal. The organisation browser journey exercises foreground refresh inside open payment dialogs, stale refusal followed by deliberate review, Portal handoff and cancellation failure without an unhandled promise rejection.
-
-The same journey covers empty-team portal → exact-organisation UOA chooser
-launch for owners, admins and members, without restoring a removed team or
-requesting financial data. The provider boundary is synthetic; this proves the
-Nessie doorway, not UOA team creation. It also verifies saved automatic top-up
-can be disabled with empty offers/options and collection disabled.
-
-Run `@nessie/admin test:e2e:billing-recovery` and the existing SMS recovery
-journey locally for exact purchase returns, partial-projection failures, saved
-conversation replies, and the member Ask action with zero financial reads.
-Their HTTP/provider boundaries remain synthetic. The responsive recovery checks
-cover customer billing; operator budget admission retains its separate
-`test:e2e:billing-budget-admission` gate.
+See [organisation billing verification](organisation-billing.md) for the focused
+Turbo gates, local headless journeys and integration boundaries.
 
 [Popover outside-press checks](popover-dismiss.md) cover mouse and touch dismissal, nested menus, search, history and dialog ownership.
