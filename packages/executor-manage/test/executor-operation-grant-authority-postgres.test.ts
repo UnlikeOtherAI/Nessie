@@ -64,13 +64,19 @@ test('raw/serialized actors, wrong team, non-private admins and revoked current 
       change: { kind: 'agent_executor_grant', agentId: f.agentId, state: 'denied' } }))
     f.allowed.add(f.ownerId)
     const current = await f.actorFor(f.ownerId)
+    const beforeRevoke = await f.raw.executor.findUniqueOrThrow({ where: { id: f.executorId } })
+    assert.equal(beforeRevoke.authorizationRevision, before.authorizationRevision)
+    assert.equal(beforeRevoke.activeConnectionEpoch, before.activeConnectionEpoch)
     await f.raw.uoaAssuranceCredential.update({ where: { id: f.proofs.get(f.ownerId)! },
       data: { revokedAt: new Date() } })
+    const revoked = await f.raw.executor.findUniqueOrThrow({ where: { id: f.executorId } })
+    assert.equal(revoked.authorizationRevision, beforeRevoke.authorizationRevision + 1)
+    assert.equal(revoked.activeConnectionEpoch, beforeRevoke.activeConnectionEpoch + 1n)
     await assert.rejects(setExecutorAgentOperationGrant(f.prisma, current, input))
     await assert.rejects(setExecutorAgentWholeSuiteGrant(f.prisma, current, input))
     const after = await f.raw.executor.findUniqueOrThrow({ where: { id: f.executorId } })
-    assert.equal(after.authorizationRevision, before.authorizationRevision)
-    assert.equal(after.activeConnectionEpoch, before.activeConnectionEpoch)
+    assert.equal(after.authorizationRevision, revoked.authorizationRevision)
+    assert.equal(after.activeConnectionEpoch, revoked.activeConnectionEpoch)
     assert.equal(await f.raw.executorAgentOperationGrant.count({ where: {
       executorId: f.executorId, state: 'denied' } }), 0)
   } finally { await f.cleanup() }

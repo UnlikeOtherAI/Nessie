@@ -102,7 +102,7 @@ test('a genuine selected-team admin cannot revoke another team or organization, 
       label: 'Other team computer', scopeKind: 'private', pairingTeamId: teamId, pairingOwnerUserId: f.ownerId } })
     await f.raw.organization.create({ data: { id: foreignOrgId, externalOrgId: randomUUID() } })
     await f.raw.executor.create({ data: { id: foreignExecutorId, organizationId: foreignOrgId,
-      label: 'Foreign computer', scopeKind: 'organization' } })
+      label: 'Foreign computer', scopeKind: 'organization', pairingOwnerUserId: f.ownerId } })
     const actor = await f.actorFor(f.adminId)
     for (const executorId of [otherExecutorId, foreignExecutorId]) {
       await assert.rejects(prepareExecutorAccessChange(f.prisma, actor,
