@@ -81,11 +81,32 @@ for strict lint, with no production or helper identity change.
 Final qualification must use the exact corrected committed F02 input and P02
 manifest together with the current producer, then run ordinary strict consumers,
 actual import/privacy fixtures and same-artifact history/recovery checks. It
-is in progress in V04's bounded co-build lane; historical `db4` evidence is
-invalid for this final tuple. V04 reports the registered source fourteen and
-full fixture twenty-seven checks passing, and both real esbuild plugin orders
-sharing Schema and codec identity. Final strict library, combined-artifact
-history and packaged-runtime checks remain open.
+used V04's bounded co-build lane; historical `db4` evidence is invalid for this
+final tuple. V04's source `c845d2f9f2017e35e91af44827e2cb4c156efc35` and evidence
+`f4f865588cd0400e77b4caa16e926e6e121245c8` are pushed and reviewed, but await final
+qualification before pin advancement. They enable producer library checks and
+provide the retained state layer to the original command output hub.
+
+The corrected artifact passed strict checking over 929 files, ordinary Bundler
+and NodeNext consumers over 378 type files, actual import/privacy smoke and the
+real eighty-migration shared-layer SQLite history/recovery proof on Node 24.
+Its SHA-256 is
+`20ab998d8b6f0061f34df3e52367c9161bc700827b0a5c4c4aa5bb886cb84c91`;
+the declaration closure is
+`3df975850bb39c1cde6acb0bfd7484707018bae37b80d575e5cd9d27a70cd9b4`.
+Both real plugin orders also share Schema and codec identity. The fourteen source
+and twenty-seven full fixture passes precede two added assertions. Their final
+rerun, an independent rebuild and Node 22 execution remain open: memory guards
+refused those launches. Preparing and verifying Node 22.23.1, then running only
+`--version`, does not establish engine compatibility. The full protocol gate
+still needs the primary compiler lane.
+
+No normal workspace export currently exposes the generated engine runtime and
+portable types. T04 cannot consume a verifier's artifact path. After the producer
+is qualified, its package owner must register that export and its Turbo build
+prerequisite on the existing source namespace and Effect singleton. Any authored
+import adapter in the same graph also needs explicit graph registration. The
+existing contracts package and synthetic co-build probe are not that boundary.
 
 The separate operational request is complete: Maxis, Minis and Mac have their
 Labs gates enabled and all six managed peer directions passed identity/project
@@ -163,6 +184,17 @@ After dependency preparation, run the registered three-file vault authority
 gate and the C06 executor-session authority/API checks against separately
 migrated disposable targets. Preserve the V01 PostgreSQL service while consumers
 need it. Installed/live UOA, vault, browser and provider proof remains separate.
+
+V03's audited original-source compiler preparation is integrated through
+`2ee576788141e8746ab09cb0e39963ebe709c9f4`; eight compiler/provenance canaries pass,
+including refusal to trust Git replacement objects. Its first authority run
+passed the subject migration and eleven of twelve package cases. A C06 read
+fixture attempted a new private-computer assignment after removing local
+membership mirrors; the immutable legacy assignment trigger rejected it. This
+also exposes a real UOA-only grant-write gap, now assigned to T03B for fresh
+API-backed admission and an additive migration. A read-fixture correction does
+not close that write defect. Vault/API/declaration verdicts from the stopped run
+remain unclaimed; V03 continues their focused verification independently.
 
 The next usable milestone is one disposable original-client coding journey
 through Nessie admission, executor transport and an admitted provider. It needs

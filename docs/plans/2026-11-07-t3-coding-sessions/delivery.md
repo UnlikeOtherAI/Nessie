@@ -16,7 +16,9 @@ as refinements to this ownership, not twenty new audit assignments. At private
 `ddb0cd1f38`, C04 source/migration are integrated but authority-source verification
 is pending; C06 owns the separate legacy management-metadata repair. T01
 `0f53775b`/`f59f1c7c`, T02 `6dbf5e39` and C05 `db4bd597` are pushed/fetched,
-not integrated at this cutoff. All T01 implementation slots remain unbound.
+not integrated at this historical cutoff. See [current integration and remaining
+evidence](review-closure.md) for the later reviewed checkpoints. All T01
+implementation slots remain unbound.
 
 ## Foundations that must land first
 
@@ -66,6 +68,14 @@ their importer or writer-claim admission. Before T12/T18
 promise captured modes, coordinator resolves A10's dynamic-thread versus immutable
 per-turn guarantee. These are foundation agreements, not dependencies on a live
 provider or another twenty reports.
+
+T04 also waits for a normal generated engine runtime/type package export and its
+Turbo producer prerequisite. The current contracts exports and synthetic proof
+artifact do not provide one. Register this boundary after the corrected producer
+qualification, preserving the original service tags, source graph and one Effect
+dependency root; never consume a verifier's scratch artifact or invent another
+read-engine interface. Authored import adapters entering that graph need explicit
+registration by the same package owner.
 
 T02 is a substantial extraction/refactor, not installation of `t3@0.1.7` or a
 wrapper around `runServer`. Its required proof includes:
