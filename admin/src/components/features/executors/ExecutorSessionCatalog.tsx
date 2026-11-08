@@ -16,6 +16,7 @@ import { useRetainedImportSiteAgent } from '../../../hooks/useRetainedImportSite
 
 const SOURCES = ['all', 't3', 'codex', 'claude'] as const
 const T3CatalogDirectory = lazy(() => import('./T3CatalogDirectory'))
+const ExecutionIssuerDoorway = lazy(() => import('./ExecutionIssuerDoorway'))
 const CLEARS = ['cursor', 'pageSource', 'page'] as const
 export const useSessionSourceFilter = () => useTabParam('source', SOURCES, 'all', { clears: CLEARS })
 
@@ -47,6 +48,9 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
   </div>
   return <div ref={toolsRoot} className="grid min-w-0 gap-6" data-session-catalog={executorId ?? 'all'}>
     {filter}
+    {executorId && (source === 'all' || source === 't3') ? <Suspense fallback={<p>{t('sessions.loading')}</p>}>
+      <ExecutionIssuerDoorway executorId={executorId} />
+    </Suspense> : null}
     {source === 'all' || source === 't3'
       ? <RetainedImportDoorway executorId={executorId} onOpen={() => setSource('t3')} /> : null}
     <QueryState query={list.query} loadingLabel={t('sessions.loading')} errorLabel={t('sessions.error')}>

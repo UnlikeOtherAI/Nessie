@@ -1,5 +1,10 @@
 # T3 session verification gates
 
+Human execution-key enrollment uses the existing `test:session-catalog` admin
+unit gate and local-only `test:ui:execution-issuer` and `test:e2e:execution-issuer`
+journeys. Contracts, serial qualification commands, private automation fences
+and pending manual/native evidence are in [execution-key enrollment](../t3-execution-issuer-ui.md).
+
 Cancellation across authenticated mutation renewal is additionally covered by
 `pnpm exec turbo run test --filter=@nessie/client-core --concurrency=1` with the
 same isolated `DATABASE_URL`; the new cases remain unrun.

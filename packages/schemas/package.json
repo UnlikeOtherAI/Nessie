@@ -24,6 +24,10 @@
       "types": "./src/t3-session/catalog.ts",
       "default": "./dist/t3-session/catalog.js"
     },
+    "./t3-session/execution-issuer": {
+      "types": "./src/t3-session/execution-issuer.ts",
+      "default": "./dist/t3-session/execution-issuer.js"
+    },
     "./t3-session/finite-read": {
       "types": "./src/t3-session/finite-read.ts",
       "default": "./dist/t3-session/finite-read.js"

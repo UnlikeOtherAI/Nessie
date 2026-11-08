@@ -28,6 +28,9 @@ export const executorKeys = {
   t3Catalog: (context: string, executorId: string, environmentId: string, view: string, threadId?: string) =>
     ['executors', 'session-catalog', context, 't3', executorId, environmentId, view, threadId ?? 'all'] as const,
   retained: (context: string, executorId: string) => ['executors', 'retained-import', context, executorId] as const,
+  executionIssuers: (context: string, executorId: string) => ['executors', 'execution-issuer', context, executorId] as const,
+  executionIssuer: (context: string, executorId: string, kind: string) =>
+    ['executors', 'execution-issuer', context, executorId, kind] as const,
   retainedRead: (context: string, executorId: string, kind: string, id?: string) =>
     ['executors', 'retained-import', context, executorId, kind, id ?? 'list'] as const,
   catalog: (context: string, source: string, executorId?: string) =>

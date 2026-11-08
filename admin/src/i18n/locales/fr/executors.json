@@ -294,5 +294,36 @@
     "originalThreads": "ID des conversations d’origine",
     "originalProjects": "ID des projets d’origine",
     "invalidReview": "Ce lien désigne plusieurs examens. Ouvrez une autorisation dans la liste."
+  },
+  "executionIssuer": {
+    "doorway": "Autorisation d’exécution T3",
+    "title": "Autoriser T3 sur cet ordinateur",
+    "explanation": "Autorisez le service protégé de cet ordinateur à exécuter des tâches T3 pour vous dans l’équipe sélectionnée pendant 24 heures au maximum. L’accès reste vérifié séparément pour chaque tâche.",
+    "candidates": "Demandes disponibles",
+    "candidate": "Service protégé en attente de votre examen",
+    "request": "Examiner la demande",
+    "empty": "Aucune demande en cours n’est disponible. Ouvrez Nessie Computer sur cet ordinateur et vérifiez que son service protégé est connecté.",
+    "permissions": "Vos autorisations",
+    "noPermissions": "Vous n’avez pas demandé d’autorisation d’exécution sur cet ordinateur.",
+    "review": "Examiner l’autorisation",
+    "loading": "Vérification de l’autorisation d’exécution de cet ordinateur…",
+    "unavailable": "L’autorisation actuelle n’a pas pu être vérifiée. L’approbation reste indisponible tant que la vérification n’a pas abouti.",
+    "invalidReview": "Ce lien ne désigne pas une seule autorisation valide. Fermez-le et ouvrez une autorisation dans la liste.",
+    "localStep": "Confirmez la demande dans la boîte de dialogue protégée de Nessie Computer sur {{computer}}, puis actualisez ici. Cette page ne peut pas confirmer à votre place.",
+    "approve": "Approuver pour cette équipe",
+    "revoke": "Révoquer l’autorisation",
+    "revokeTitle": "Révoquer l’autorisation d’exécution T3",
+    "confirmRevoke": "Confirmer la révocation",
+    "revokeExplanation": "Cette clé ne sera plus acceptée lors de nouvelles vérifications d’exécution. La révocation n’annule pas le travail déjà effectué.",
+    "origin": "Adresse du service connecté",
+    "release": "Référence de la version installée",
+    "service": "Référence du service protégé",
+    "status": {
+      "pending-local": "En attente de votre confirmation sur l’ordinateur.",
+      "pending-human": "Confirmation de l’ordinateur reçue. Vérifiez votre compte UnlikeOtherAI pour approuver.",
+      "active": "Autorisation approuvée. Cela ne signifie pas qu’une tâche ou une source est prête à être exécutée.",
+      "expired": "Cette demande ou autorisation a expiré. Créez une nouvelle demande.",
+      "revoked": "Autorisation révoquée. Cette clé ne peut plus autoriser de nouvelles vérifications d’exécution."
+    }
   }
 }
