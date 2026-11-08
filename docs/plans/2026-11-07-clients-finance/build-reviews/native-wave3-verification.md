@@ -85,3 +85,20 @@ file, then PostgreSQL refused the original artifacts candidate at position 898 w
 back and the cluster stopped; clients_finance_native_285b85743abc_16 remains preserved.
 The parent artifacts-r2 candidate restores only the matching dollar-quote pair. Its
 new hash and all nine files still require an actual subsequent probe.
+
+## Passing Maxis source run 15
+
+Revision: 285b85743abcefd73f11686abe89679fe0b5654e. The complete continued source
+graph passed: 85/85 build/typecheck tasks, including the real generated-client API
+compilation and rebuilt worker. The nine selected pure suites passed all 67 cases
+with zero skips; Turbo reported 23/23 tasks. The full lint:translations gate passed,
+and all 23 parser cases passed with zero skips. Runtime: Windows Maxis, one compiler,
+maximum package heaps 5 GiB. Evidence: integrated-source-15 under the exact revision
+in D:/BuildArtifacts/nessie/clients-finance-build.
+
+At b638311f6ebe9309d6c1b88a0ed1305d2a8a3958, Git confirms api/src, admin/src,
+worker/src, shared schema/runtime source and the Prisma datamodel are unchanged from
+that passing revision. Later changes add retained SQL syntax revisions, a shared
+actual-waiter test fixture and the bounded setup gate. Those new database cases and
+revised SQL still need actual execution. This source pass establishes no SQL commit,
+database race, browser flow, PDF visual or legal-effect acceptance.
