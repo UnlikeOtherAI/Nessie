@@ -173,3 +173,11 @@ at its lint prerequisite; these failures did not demonstrate a compilation error
 The AI verification instructions now live in a linked focused-gate chapter,
 preserving the index anchor and all verification requirements. Markdown structure
 and release-note validation passed locally, including all three release-note tests.
+
+The same c86d414 run exposed a separate app-image failure: API ESLint rejected
+a 123-character owner-confirmation guard against its 120-character limit. The
+guard is now wrapped without changing behavior. Both API source files changed
+by this PR passed ESLint on Maxis using their current source through stdin.
+Passing the route source as an SSH command argument exceeded the Windows command
+length limit; sending the verification script through stdin resolved that tooling
+failure. The production image still requires a successful CI run.
