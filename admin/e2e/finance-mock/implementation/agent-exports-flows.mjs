@@ -233,8 +233,16 @@ export const runAgentExportsFlows = async ({ page, width, screen, wait, click, r
     await page.evaluate(async nodeId => {
       const { updateFinanceMock } = await import('/src/components/features/finance/mock-store.ts')
       const { applyFinanceCommand } = await import('/src/components/features/finance/finance-transition.ts')
-      updateFinanceMock(current => applyFinanceCommand(current, { screen: 'agent_xero', nodeId, actions: [] }).session)
+      const { receiptNavigationPath } = await import('/src/components/features/finance/receipt-route.ts')
+      let path
+      updateFinanceMock(current => {
+        const result = applyFinanceCommand(current, { screen: 'agent_xero', nodeId, actions: [] })
+        path = receiptNavigationPath(result.destination, result.session)
+        return result.session
+      })
+      await window.__fixtureOpenRoute(path)
     }, nodeId)
+    await wait(`xero_delivery_${outcome}`)
     saved = await data(); const retained = saved.records.receipts.byId.office.delivery
     assert.equal(retained.status, outcome)
     await capture(`xero-${outcome}`, 'Fixture-prepared finite local outcome; no provider request')
