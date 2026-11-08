@@ -50,7 +50,9 @@ databaseTest('capture advancement waits for hydration and invalidates the old ge
   release.resolve()
   await Promise.all([first, second])
   const source = await f.prisma.executorT3SessionSource.findUniqueOrThrow({ where: {
-    executorId_environmentId_threadId: { executorId: f.executorId, environmentId: f.environmentId, threadId: f.threadId },
+    executorId_environmentId_threadId: {
+      executorId: f.executorId, environmentId: f.environmentId, threadId: f.threadId,
+    },
   } })
   assert.equal(source.legacyHydratedGeneration, null)
   assert.equal(source.sourceState, 'archived')
