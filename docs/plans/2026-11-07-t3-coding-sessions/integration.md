@@ -36,6 +36,18 @@ qualification; source merges alone do not authorize advancing it.
 
 ## Remaining composition and verification
 
+The actor-based finite tool gateway uses the canonical broker and original
+target extraction; [broker intake](broker-intake.md) records its shared
+registration and receipt boundaries. Its implementation inventory is not
+actor entitlement or live readiness. Actor policy prelocks and operation-bound
+catalog leases remain prerequisites. The authenticated UI endpoint and typed
+page facade must use the same admission path.
+
+Protected provider byte transport is integrated as source. Generic SDK stdin
+still refuses, and the execution-purpose signer, prospective launch reservation
+and service-attested native identity remain absent. See the
+[native association prerequisite](../../reviews/2026-11-08-t03c-native-association-prerequisite.md).
+
 - Hold the actual source/database callback through capture, ordered publication
   and the read graph; connect the tray snapshot to this production path.
 - Publish only through the purpose-bound lease, with generation CAS and current

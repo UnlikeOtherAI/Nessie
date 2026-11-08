@@ -28,6 +28,15 @@ pending UI/WebMCP/internal/external MCP journey.
 The same gate now includes `t3-environment-read-projection.test.ts`: original
 history/stream codec fixtures, cross-thread and remote-environment refusal, and
 unchanged source cursor/count semantics. These tests are authored, not executed.
+
+The broker gate `@nessie/executor-manage#test:t3-session-broker` also includes
+`t3-tool-gateway.test.ts`: original multi-target extraction before routing,
+opaque ID preservation, descriptor/routing substitution refusal, UTF-8 result
+bounds and production gateway refusal/cancellation before service access. These
+negative and codec fixtures prove no positive UOA/native grant. Actor admission,
+operation-bound catalog leases, live executor dispatch and internal/external MCP
+journeys must be qualified together after parent integration. All remain unrun
+under SOURCE/TINY.
 ## Gateway wire
 
 `@nessie/api` declares `test:t3-session-wire`, covering the actual mounted Fastify
