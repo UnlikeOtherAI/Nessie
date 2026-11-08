@@ -95,6 +95,19 @@ try {
       assert.match(text, /337\.11/); assert.match(text, /2026-11-09/)
       assert.doesNotMatch(text, /4 November|£100\.00/)
     }
+    for (const [reference, total] of [['ROOT-SUPPLIER-FIRST', '19.00'], ['ROOT-SUPPLIER-SECOND', '29.00']]) {
+      await menu('Receipts'); await wait('receipts')
+      await page.getByRole('button', { name: 'Add receipt manually', exact: true }).click(); await wait('receipt_manual')
+      await page.locator('#finance-input_307').fill('Repeated supplier')
+      await page.locator('#finance-input_308').fill(reference)
+      await page.locator('#finance-input_309').fill('2026-11-09')
+      await page.locator('#finance-input_314').fill(total)
+      await page.getByRole('button', { name: 'Save for review', exact: true }).click(); await wait('receipt_saved')
+    }
+    await menu('Receipts'); await wait('receipts')
+    await page.getByLabel('Search receipts', { exact: true }).fill('ROOT-SUPPLIER-SECOND')
+    await settled(); await capture('same-supplier-reference', 'receipts')
+    if (!before) await page.getByRole('row').filter({ hasText: 'ROOT-SUPPLIER-SECOND' }).waitFor()
     await context.close()
   }
   assert.deepEqual(errors, []); assert.deepEqual(requests, [])
