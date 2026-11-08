@@ -12,9 +12,11 @@ try {
   Get-CimInstance Win32_OperatingSystem | Format-List FreePhysicalMemory
   Get-CimInstance Win32_Processor | Format-List LoadPercentage
   $env:NODE_OPTIONS = '--max-old-space-size=5120'
-  if ($Mode -eq 'type') {
+  if ($Mode -ne 'before') {
     node admin/e2e/finance-mock/page-finishing/02-types.mjs
-  } else {
+    if ($LASTEXITCODE -ne 0) { throw "Receipt strict UI types exited $LASTEXITCODE" }
+  }
+  if ($Mode -ne 'type') {
     if (Get-NetTCPConnection -LocalPort 6802,6803 -State Listen -ErrorAction SilentlyContinue) {
       throw 'An assigned receipt verification port is occupied; no other service was stopped.'
     }
