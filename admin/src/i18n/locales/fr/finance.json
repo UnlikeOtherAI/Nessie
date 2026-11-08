@@ -19,5 +19,39 @@
   },
   "switchTeam": "Changer d’équipe",
   "financeMenu": "Menu Finances",
-  "uploadNotice": "Les fichiers restent sur cet appareil. Cette démo utilise ensuite les fichiers exemples ci-dessous."
+  "uploadNotice": "Les fichiers restent sur cet appareil. Cette démo utilise ensuite les fichiers exemples ci-dessous.",
+  "live": {
+    "chooseClient": "Choisir un vrai client",
+    "viewDemo": "Voir la démonstration Finance",
+    "demoLabel": "Démonstration · données fictives",
+    "intro": "Choisissez un client de cette équipe pour ouvrir son contexte financier. La démonstration séparée utilise des données fictives.",
+    "help": "Les informations actuelles sur les clients sont gérées dans Clients via DeepCRM. Finance utilise le client exact que vous choisissez. Les données et actions financières ne sont pas encore disponibles ici. La démonstration séparée contient des exemples fictifs.",
+    "recordsUnavailable": "Les données financières ne sont pas encore disponibles.",
+    "unnamedClient": "Nom indisponible",
+    "nativeId": "Identifiant de fiche CRM",
+    "openClient": "Ouvrir dans Clients",
+    "openFinance": "Ouvrir dans Finance",
+    "clientFinance": "Finances du client",
+    "openSettings": "Ouvrir les paramètres des fiches clients",
+    "unavailable": "Finance n’est pas disponible pour ce compte.",
+    "roles": {
+      "business": "Entreprises",
+      "person": "Personnes"
+    },
+    "states": {
+      "pending": "Vérification de l’accès…",
+      "unconfigured": "Les fiches clients ne sont pas configurées pour cette équipe.",
+      "unsupported": "Cette source de fiches clients n’est pas prise en charge.",
+      "denied": "Vous n’avez pas accès à ces fiches clients.",
+      "unavailable": "Impossible de charger les fiches clients. Réessayez.",
+      "schema_mismatch": "La structure des fiches clients est incompatible. Vérifiez les paramètres.",
+      "binding_changed": "Ce lien appartient à une source de fiches clients remplacée. Choisissez à nouveau le client.",
+      "not_found": "Ce client est indisponible ou vous n’y avez pas accès.",
+      "source_changed": "Les paramètres des fiches clients ont changé. Vérifiez à nouveau l’accès.",
+      "invalid_cursor": "Cette page a expiré. Recommencez la navigation.",
+      "invalid_route": "Ce lien client est invalide ou appartient à une autre équipe sélectionnée."
+    },
+    "searchHint": "Recherchez le nom du client, puis choisissez la fiche exacte.",
+    "pageLabel": "Page {{page}}"
+  }
 }

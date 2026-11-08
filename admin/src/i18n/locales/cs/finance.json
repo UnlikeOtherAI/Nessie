@@ -19,5 +19,39 @@
   },
   "switchTeam": "Přepnout tým",
   "financeMenu": "Nabídka financí",
-  "uploadNotice": "Soubory zůstávají v tomto zařízení. Tato ukázka pokračuje s ukázkovými soubory uvedenými níže."
+  "uploadNotice": "Soubory zůstávají v tomto zařízení. Tato ukázka pokračuje s ukázkovými soubory uvedenými níže.",
+  "live": {
+    "chooseClient": "Vybrat skutečného klienta",
+    "viewDemo": "Otevřít ukázku Financí",
+    "demoLabel": "Ukázka · smyšlená data",
+    "intro": "Vyberte klienta z tohoto týmu a otevřete jeho finanční kontext. Samostatná ukázka používá smyšlená data.",
+    "help": "Aktuální údaje o zákaznících spravuje DeepCRM v sekci Klienti. Finance používají přesně vybraného klienta. Finanční záznamy ani finanční operace zde zatím nejsou dostupné. Samostatná ukázka obsahuje smyšlené příklady.",
+    "recordsUnavailable": "Finanční záznamy zatím nejsou dostupné.",
+    "unnamedClient": "Jméno není dostupné",
+    "nativeId": "ID záznamu v CRM",
+    "openClient": "Otevřít v Klientech",
+    "openFinance": "Otevřít ve Financích",
+    "clientFinance": "Finance klienta",
+    "openSettings": "Otevřít nastavení zákaznických záznamů",
+    "unavailable": "Finance nejsou pro tento účet dostupné.",
+    "roles": {
+      "business": "Firmy",
+      "person": "Lidé"
+    },
+    "states": {
+      "pending": "Ověřování přístupu…",
+      "unconfigured": "Zákaznické záznamy nejsou pro tento tým nastavené.",
+      "unsupported": "Tento zdroj zákaznických záznamů není podporován.",
+      "denied": "K těmto zákaznickým záznamům nemáte přístup.",
+      "unavailable": "Zákaznické záznamy se nepodařilo načíst. Zkuste to znovu.",
+      "schema_mismatch": "Struktura zákaznických záznamů není kompatibilní. Zkontrolujte jejich nastavení.",
+      "binding_changed": "Tento odkaz patří k nahrazenému zdroji zákaznických záznamů. Vyberte klienta znovu.",
+      "not_found": "Klient není dostupný nebo k němu nemáte přístup.",
+      "source_changed": "Nastavení zákaznických záznamů se změnilo. Ověřte přístup znovu.",
+      "invalid_cursor": "Platnost této stránky vypršela. Začněte procházet znovu.",
+      "invalid_route": "Odkaz na klienta je neplatný nebo patří k jinému vybranému týmu."
+    },
+    "searchHint": "Vyhledejte klienta podle jména a vyberte konkrétní záznam.",
+    "pageLabel": "Stránka {{page}}"
+  }
 }

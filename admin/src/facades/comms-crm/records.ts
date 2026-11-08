@@ -26,10 +26,7 @@ export type CrmScope = {
 }
 export const crmScopeBase = (scope: CrmScope) =>
   `/api/comms/crm-records/${scope.kind}/${scope.provider}/${encodeURIComponent(scope.teamId)}${scope.objectId ? `/objects/${encodeURIComponent(scope.objectId)}` : ''}`
-export const crmRecordPath = (scope: CrmScope, id: string) =>
-  scope.kind === 'objects' && scope.objectId
-    ? `/comms/records/${scope.provider}/${encodeURIComponent(scope.teamId)}/${encodeURIComponent(scope.objectId)}/${encodeURIComponent(id)}`
-    : `/comms/${scope.kind === 'businesses' ? 'businesses' : 'customers'}/${scope.provider}/${encodeURIComponent(scope.teamId)}/${encodeURIComponent(id)}`
+export { crmRecordPath } from './paths'
 export const crmFieldsPath = (kind: CrmRecordKind, teamId = '', objectId = '') => {
   const params = new URLSearchParams()
   if (teamId) params.set('team', teamId)
