@@ -13,7 +13,7 @@ import { z } from 'zod'
 import type { DeepCrmHumanCall } from '@nessie/mcp-manage'
 import { CrmRecordError, schemaFingerprint, type CrmRecordProvider } from './provider.js'
 
-import { deepCrmPayload as payload, deepCrmMutation } from './deepcrm-transport.js'
+import { deepCrmPayload as payload, deepCrmMutation, deepCrmCreateAdmission } from './deepcrm-transport.js'
 import { clientOpeningHoursJsonSchema, openingHoursJsonSchemaMatches } from './profile-definitions.js'
 import { CustomerProviderError } from '@nessie/team-admin'
 
@@ -309,6 +309,7 @@ export const createDeepCrmRecordProvider = (input: {
   }
   return {
     schema,
+    createAdmission: () => deepCrmCreateAdmission(input.call, input.objectType),
     async list({ query, cursor, limit }) {
       const current = await schema()
       const primary = current.attributes.find((attribute) => attribute.slug === current.nameField)

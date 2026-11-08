@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import { FinanceClientCapabilitiesSchema, FinanceClientSearchQuerySchema, FinanceClientResolveQuerySchema,
   FinanceClientPageSchema, FinanceClientResolutionSchema, FinanceClientNamespaceTransitionSchema,
-  FinanceClientNamespaceSchema } from '@nessie/schemas'
+  FinanceClientNamespaceSchema, FinanceClientCreateAdmissionQuerySchema, FinanceClientCreateAdmissionSchema } from '@nessie/schemas'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { createFinanceClientService } from '../services/finance-clients/service.js'
 import { financeClientFailure } from '../services/finance-clients/errors.js'
@@ -41,6 +41,17 @@ export const registerFinanceClientRoutes = (app: FastifyInstance, deps: RouteDep
       const result = await service.capabilities(actor)
       if (!await deps.requireSuperAdmin(actor, reply)) return undefined
       return FinanceClientCapabilitiesSchema.parse(result)
+    })
+  })
+  app.get(`${BASE}/create-admission`, async (request, reply) => {
+    const actor = await actorFor(request, reply)
+    if (!actor) return reply
+    const query = parseInput(FinanceClientCreateAdmissionQuerySchema, request.query, reply, 'query')
+    if (!query) return reply
+    return answer(reply, async () => {
+      const result = await service.createAdmission(actor, query)
+      if (!await deps.requireSuperAdmin(actor, reply)) return undefined
+      return FinanceClientCreateAdmissionSchema.parse(result)
     })
   })
   app.get(BASE, async (request, reply) => {

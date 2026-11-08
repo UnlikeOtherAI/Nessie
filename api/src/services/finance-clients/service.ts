@@ -1,6 +1,8 @@
 import type { AuthorizedActionContext, CrmRecord, FinanceClientCapabilities, FinanceClientRef,
   FinanceClientRole, FinanceClientRoleCapability, FinanceClientSearchQuery } from '@nessie/schemas'
-import { FinanceClientRefSchema, FinanceClientSearchQuerySchema } from '@nessie/schemas'
+import { FinanceClientRefSchema, FinanceClientSearchQuerySchema, FinanceClientCreateAdmissionQuerySchema,
+  FinanceClientCreateAdmissionSchema, type FinanceClientCreateAdmissionQuery,
+  type FinanceClientCreateAdmission } from '@nessie/schemas'
 import { createCrmAuthorityAccess, readProfileMapping, type CrmProfileDeps } from '../comms/crm-records/access.js'
 import { loadVisibleCustomerAuthority } from '../comms/customer-authority-access.js'
 import { prepareFinanceHumanAuthority, requireFinanceHumanAccess } from '../finance-authority.js'
@@ -72,11 +74,14 @@ export const createFinanceClientService = (deps: CrmProfileDeps) => {
     observedAt: new Date().toISOString(), visibility: 'current_viewer' as const,
     financialRecords: 'unavailable' as const })
   const finishRead = async (actor: AuthorizedActionContext, scope: Prepared) => {
+    await requireFinanceHumanAccess(deps.prisma, actor, financeClientAuthorityFailure)
+    const catalog = await scope.provider.catalog()
+    // Local authority/binding observations follow remote I/O, including a held final catalog read.
     const current = await authorityFor(actor)
     await financeClientBindingFor(deps.prisma, current, scope.targetEndpoint, actor,
       scope.binding.authorityBindingId)
     if (current.updatedAt.getTime() !== scope.authority.updatedAt.getTime()
-      || (await scope.provider.catalog()).schemaVersion !== scope.catalog.schemaVersion)
+      || catalog.schemaVersion !== scope.catalog.schemaVersion)
       throw new FinanceClientError(409, 'source_changed', 'FINANCE_CLIENT_SOURCE_CHANGED')
   }
   const readRole = async (scope: Prepared, role: FinanceClientRole) => readFinanceClientRole(scope.provider,
@@ -101,6 +106,42 @@ export const createFinanceClientService = (deps: CrmProfileDeps) => {
         return { state: failure.state, code: failure.code,
           ...(failure.namespaceId ? { namespaceId: failure.namespaceId } : {}) }
       }
+    },
+    async createAdmission(source: AuthorizedActionContext,
+      input: FinanceClientCreateAdmissionQuery): Promise<FinanceClientCreateAdmission> {
+      return withAuthority(source, async actor => {
+        const query = FinanceClientCreateAdmissionQuerySchema.parse(input)
+        const scope = await prepare(actor, query.authorityBindingId)
+        // Never dispatch admission for an arbitrary object, even one visible in this team's catalog.
+        const objectId = financeClientObjectId(query.role, scope.authority, scope.mapping, scope.catalog)
+        if (objectId !== query.nativeObjectId)
+          throw new FinanceClientError(409, 'source_changed', 'FINANCE_CLIENT_OBJECT_CHANGED')
+        const { schema, records } = await readRole(scope, query.role)
+        const observe = async () => {
+          if (!records.createAdmission)
+            throw new FinanceClientError(409, 'unsupported', 'FINANCE_CLIENT_CREATE_ADMISSION_UNSUPPORTED')
+          return records.createAdmission()
+        }
+        await requireFinanceHumanAccess(deps.prisma, actor, financeClientAuthorityFailure)
+        let admission: Awaited<ReturnType<typeof observe>>
+        try { admission = await observe() }
+        catch (error) { await finishRead(actor, scope); throw error }
+        await requireFinanceHumanAccess(deps.prisma, actor, financeClientAuthorityFailure)
+        if (admission.objectId !== schema.objectId
+          || String(admission.schemaVersion) !== scope.catalog.schemaVersion)
+          throw new FinanceClientError(409, 'source_changed', 'FINANCE_CLIENT_SOURCE_CHANGED')
+        // A new record reader observes schema again; the original reader memoises its first schema.
+        const current = await readRole(scope, query.role)
+        if (current.schema.objectId !== schema.objectId || current.schema.objectType !== schema.objectType
+          || current.schema.schemaVersion !== schema.schemaVersion)
+          throw new FinanceClientError(409, 'source_changed', 'FINANCE_CLIENT_SOURCE_CHANGED')
+        await finishRead(actor, scope)
+        return FinanceClientCreateAdmissionSchema.parse({ binding: scope.binding,
+          principalId: actor.actor.actorId, role: query.role, nativeObjectId: schema.objectId,
+          objectType: schema.objectType, schemaVersion: schema.schemaVersion,
+          nativeSchemaVersion: admission.schemaVersion, create: admission.create,
+          observedAt: admission.observedAt, provenance: provenance(scope) })
+      })
     },
     async search(source: AuthorizedActionContext, input: FinanceClientSearchQuery) {
       return withAuthority(source, async actor => {
