@@ -127,7 +127,7 @@ try {
     await start('receipts'); await menu('Preferences'); await ready('preferences')
     await page.getByRole('button').filter({ hasText: 'Receipt intake' }).click(); await ready('intake')
     await click('Copy address'); await ready('intake_copied'); await capture('copy-fallback', 'intake_copied')
-    const address = page.getByLabel('Receipt address', { exact: true })
+    const address = screen('intake_copied').getByLabel('Receipt address', { exact: true })
     assert.equal(await address.getAttribute('readonly'), '')
     assert.equal(await address.evaluate(input => input.selectionEnd - input.selectionStart), (await address.inputValue()).length)
     await click('Back to intake'); await ready('intake')
