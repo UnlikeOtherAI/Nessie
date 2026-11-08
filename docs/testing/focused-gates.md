@@ -1017,6 +1017,7 @@ node admin/e2e/kelpie/embedded-run.mjs. Use unused NAV_E2E_ADMIN_PORT and
 NAV_E2E_API_PORT values and KELPIE_EVIDENCE_DIR outside the checkout. It mounts
 the real NativeKelpieBridge and reused Open browser action with a synthetic API
 and native message peer. It exercises home/picker opening, renewal before Open
-acknowledgement, grant/native refusal, sign-out and account replacement during a
-pending grant at 1280/390. It never authorizes a production native provider and
+acknowledgement, capability publication after first paint, grant/native refusal,
+account replacement during a pending grant, and native sign-in/sign-out including
+failed upstream confirmation and reopening with a fresh grant, at 1280/390. It never authorizes a production native provider and
 does not replace installed native verification. Keep this browser suite out of CI.
