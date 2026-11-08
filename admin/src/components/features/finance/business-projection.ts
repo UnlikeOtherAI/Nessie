@@ -9,6 +9,7 @@ import { supplierRouteId } from './supplier-record'
 import { visibleNode, type MockNode, type MockScreen, type MockState } from './mock-types'
 import { paymentAllocationId } from './cash-allocation-policy'
 import { projectSupplierJoins } from './supplier-projection'
+import { projectInvoiceDelivery } from './invoice-delivery-presentation'
 
 const allNodes = (nodes: MockNode[], state?: MockState): MockNode[] => nodes.flatMap(node => node.pane
   || state && !visibleNode(node, state) ? []
@@ -51,6 +52,7 @@ export const invoiceForScreen = (id: string, session?: FinanceSession): InvoiceI
   if (id.startsWith('invoice_design') || id.startsWith('invoice_remainder') || ['invoice_new', 'invoice_lines',
     'invoice_line_removed', 'invoice_multiline_draft', 'invoice_draft', 'invoice_preview', 'invoice_issue',
     'invoice_issued', 'invoice_issued_preview', 'invoice_issued_pdf_request', 'invoice_issued_pdf_ready',
+    'invoice_pdf_request', 'invoice_pdf_ready',
     'invoice_015_current', 'invoice_015_cancel', 'invoice_015_cancelled', 'invoice_015_paid', 'payment_new_015',
     'agent_send', 'agent_sent', 'invoice_delivery_failed', 'invoice_delivery_uncertain', 'invoice_mailbox_reconnect'].includes(id)) return 'inv015'
   if (id === 'invoice' || id.startsWith('invoice_') && !['invoice_settings', 'invoice_filters',
@@ -301,5 +303,5 @@ export const projectBusinessScreen = (screen: MockScreen, id: string, session: F
         : item.recordId === 'cn1082' ? 'credit_note' : item.recordId === 'inv015' ? invoiceHome(session)
           : item.recordId === 'inv013' ? 'invoice_overdue' : 'invoice')))
   }
-  return result
+  return projectInvoiceDelivery(screen, result, id, session)
 }
