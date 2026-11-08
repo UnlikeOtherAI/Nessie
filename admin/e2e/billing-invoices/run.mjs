@@ -137,9 +137,12 @@ try {
         const blockedDevSocket = ['localhost', '127.0.0.1'].some((host) => message.text()
           .startsWith(`Connecting to 'ws://${host}:${new URL(ADMIN_URL).port}/?token=`))
           && message.text().includes('Content Security Policy directive: "connect-src ')
+        const expectedHistoryHold = message.text()
+          === 'Failed to load resource: the server responded with a status of 409 (Conflict)'
+          && new URL(message.location().url || ADMIN_URL).pathname === '/api/billing/invoices'
         if (message.type() === 'error' && !message.text().includes('/api/activity?token=')
           && !message.text().includes('WebSocket connection') && !message.text().startsWith('[vite]')
-          && !blockedDevSocket) {
+          && !blockedDevSocket && !expectedHistoryHold) {
           errors.push(message.text())
         }
       })
