@@ -165,24 +165,9 @@ deadline and is cancelled during daemon shutdown. A heartbeat still in flight
 suppresses the next interval, so network delay cannot accumulate overlapping
 liveness or reconnect requests.
 
-A heartbeat also carries `ownerPaused: true` exactly while the computer's
-owner has paused that team in Nessie Computer; the field joins the signed
-payload only when present, so an unpaused daemon signs what an older one
-did. Nessie stores it as `Executor.ownerPausedAt` (from the first paused
-heartbeat, cleared by the first heartbeat without it), keeps the status
-`online`, answers availability with `owner_paused` and places no ticket work
-there (`executorTakesWork`), and shows **Paused on the computer** — distinct
-from its own `paused` status, **Turned off**.
-
-A connected daemon may also read **who can send work here**:
-`POST /api/executor-daemon/audience` (`ExecutorDaemonAudienceRequestSchema`,
-signed under `nessie.executor.daemon.audience.v1` over its epoch, id and
-time, admitted like every control call). Nessie answers
-`ExecutorDaemonAudienceResponseSchema` from the computer's grants inside its
-team — agents allowed to use it, team-wide sharing, people shared with
-directly and projects — resolving people's names now through the owner's
-captured UOA proof, and stores nothing. Without a usable proof the people are
-counted, not named.
+The owner's pause on the computer (heartbeat `ownerPaused`) and the
+computer's signed read of who can send work to it are in
+[owner pause and audience](owner-pause-and-audience.md).
 
 While it owns the current connection epoch, a daemon may submit a higher
 descriptor revision. The descriptor's own `nessie.executor.descriptor.v1`
