@@ -7741,6 +7741,8 @@ model ExecutorT3Environment {
   sources ExecutorT3SessionSource[]
   receipts ExecutorT3CommandReceipt[]
   roots ExecutorT3SourceRoot[]
+  relays ExecutorT3Relay[]
+  runtime ExecutorT3Runtime?
 
   @@id([executorId, environmentId])
   @@map("executor_t3_environments")
@@ -7822,6 +7824,7 @@ model ExecutorT3SourceRoot {
   environment ExecutorT3Environment @relation(fields: [executorId, environmentId], references: [executorId, environmentId], onDelete: Cascade, map: "executor_t3_source_roots_environment_fkey")
   aliases ExecutorT3SourceRootAlias[]
   sources ExecutorT3SessionSource[]
+  catalogPublications ExecutorT3CatalogPublication[]
 
   @@id([executorId, physicalRootKey])
   @@unique([executorId, environmentId, physicalRootKey], map: "executor_t3_source_roots_environment_key")
@@ -7868,11 +7871,127 @@ model ExecutorT3SessionSource {
   environment ExecutorT3Environment @relation(fields: [executorId, environmentId], references: [executorId, environmentId], onDelete: Cascade)
   session ExecutorHostSession @relation(fields: [executorId, sessionId], references: [executorId, sessionId], onDelete: Cascade)
   aliases ExecutorT3NativeAlias[]
+  catalogEntries ExecutorT3CatalogEntry[]
   sourceRoot ExecutorT3SourceRoot? @relation(fields: [executorId, environmentId, physicalRootKey], references: [executorId, environmentId, physicalRootKey], onDelete: NoAction, onUpdate: NoAction, map: "executor_t3_session_sources_root_fkey")
 
   @@id([executorId, environmentId, threadId])
   @@unique([executorId, sessionId])
   @@map("executor_t3_session_sources")
+}
+
+/// Immutable ordered metadata for one original capture and selection, never transcript storage.
+model ExecutorT3CatalogPublication {
+  id String @id @default(uuid()) @db.Uuid
+  executorId String @map("executor_id") @db.Uuid
+  environmentId String @map("environment_id")
+  physicalRootKey String @map("physical_root_key")
+  captureGeneration String @map("capture_generation")
+  selectionKey String @map("selection_key")
+  sourceHighWater BigInt @map("source_high_water")
+  snapshotDigest String @map("snapshot_digest")
+  /// Product grant reference from the separate prospective/continuity authority owner.
+  publicationGrantRef String @map("publication_grant_ref")
+  provenance String
+  scope String
+  totalPages Int @map("total_pages")
+  totalEntries Int @map("total_entries")
+  nextPage Int @default(0) @map("next_page")
+  nextEntry Int @default(0) @map("next_entry")
+  state String @default("staging")
+  createdAt DateTime @default(now()) @map("created_at")
+  completedAt DateTime? @map("completed_at")
+  root ExecutorT3SourceRoot @relation(fields: [executorId, environmentId, physicalRootKey], references: [executorId, environmentId, physicalRootKey], onDelete: Cascade, onUpdate: NoAction, map: "t3_catalog_publication_root_fkey")
+  pages ExecutorT3CatalogPage[]
+  entries ExecutorT3CatalogEntry[]
+
+  @@unique([executorId, environmentId, physicalRootKey, captureGeneration, selectionKey], map: "t3_catalog_publication_capture_key")
+  @@unique([id, executorId, environmentId], map: "t3_catalog_publication_source_key")
+  @@map("executor_t3_catalog_publications")
+}
+
+model ExecutorT3CatalogPage {
+  publicationId String @map("publication_id") @db.Uuid
+  pageOrdinal Int @map("page_ordinal")
+  digest String
+  firstEntry Int @map("first_entry")
+  entryCount Int @map("entry_count")
+  publication ExecutorT3CatalogPublication @relation(fields: [publicationId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  entries ExecutorT3CatalogEntry[]
+
+  @@id([publicationId, pageOrdinal])
+  @@map("executor_t3_catalog_pages")
+}
+
+model ExecutorT3CatalogEntry {
+  publicationId String @map("publication_id") @db.Uuid
+  ordinal Int
+  pageOrdinal Int @map("page_ordinal")
+  executorId String @map("executor_id") @db.Uuid
+  environmentId String @map("environment_id")
+  threadId String @map("thread_id")
+  /// Exact original group keys, preserving nested group identity and order.
+  groupPath String[] @map("group_path")
+  groupOrdinal Int @map("group_ordinal")
+  rowOrdinal Int @map("row_ordinal")
+  sourceState String @map("source_state")
+  publication ExecutorT3CatalogPublication @relation(fields: [publicationId, executorId, environmentId], references: [id, executorId, environmentId], onDelete: Cascade, onUpdate: NoAction)
+  page ExecutorT3CatalogPage @relation(fields: [publicationId, pageOrdinal], references: [publicationId, pageOrdinal], onDelete: Cascade, onUpdate: NoAction)
+  source ExecutorT3SessionSource @relation(fields: [executorId, environmentId, threadId], references: [executorId, environmentId, threadId], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([publicationId, ordinal])
+  @@unique([publicationId, groupOrdinal, rowOrdinal], map: "t3_catalog_entry_position_key")
+  @@unique([publicationId, threadId], map: "t3_catalog_entry_identity_key")
+  @@index([executorId, environmentId, threadId], map: "executor_t3_catalog_entries_source_idx")
+  @@map("executor_t3_catalog_entries")
+}
+
+/// Signed live graph readiness only; never a source, human or native effect grant.
+model ExecutorT3Runtime {
+  executorId String @map("executor_id") @db.Uuid
+  environmentId String @map("environment_id")
+  connectionEpoch BigInt @map("connection_epoch")
+  runtimeGeneration String @map("runtime_generation")
+  sourceRevision String @map("source_revision")
+  physicalRootKey String @map("physical_root_key")
+  captureGeneration String @map("capture_generation")
+  state String
+  expiresAt DateTime @map("expires_at")
+  environment ExecutorT3Environment @relation(fields: [executorId, environmentId], references: [executorId, environmentId], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([executorId, environmentId])
+  @@index([expiresAt], map: "executor_t3_runtimes_expiry_idx")
+  @@map("executor_t3_runtimes")
+}
+
+/// Bounded encrypted transport mailbox; erased on acknowledgement, cancellation and scheduled expiry.
+model ExecutorT3Relay {
+  executorId String @map("executor_id") @db.Uuid
+  environmentId String @map("environment_id")
+  correlationId String @map("correlation_id")
+  readerId String @map("reader_id") @db.Uuid
+  connectionEpoch BigInt @map("connection_epoch")
+  runtimeGeneration String @map("runtime_generation")
+  commandId String? @map("command_id")
+  authorityReference Json @map("authority_reference")
+  requestCiphertext String? @map("request_ciphertext")
+  requestDigest String @map("request_digest")
+  fingerprintKeyVersion String @map("fingerprint_key_version")
+  responseCiphertext String? @map("response_ciphertext")
+  responseDigest String? @map("response_digest")
+  responseBytes Int @default(0) @map("response_bytes")
+  responseOrdinal Int @default(-1) @map("response_ordinal")
+  acknowledgedOrdinal Int @default(-1) @map("acknowledged_ordinal")
+  state String @default("queued")
+  stream Boolean
+  final Boolean @default(false)
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  environment ExecutorT3Environment @relation(fields: [executorId, environmentId], references: [executorId, environmentId], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([executorId, environmentId, correlationId])
+  @@index([executorId, state, expiresAt], map: "executor_t3_relays_executor_state_idx")
+  @@index([expiresAt], map: "executor_t3_relays_expiry_idx")
+  @@map("executor_t3_relays")
 }
 
 /// Explicit original native references only; home keys are opaque, not host paths or credentials.

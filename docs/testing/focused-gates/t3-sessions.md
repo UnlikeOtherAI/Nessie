@@ -68,13 +68,40 @@ No browser/native journey is claimed until the signed broker and UI are joined;
 then exercise upload, queue edit, question attachment, generated file/image,
 Range, cancel/retry, cross-source denial, expiry/revocation and native export.
 
-## Retained capture and other source gates
+## Runtime composition
+
 Runtime composition and single-writer state: [handoff and open prerequisites](../../plans/2026-11-07-t3-coding-sessions/runtime-composition.md).
 `test:t3-session-runtime` on `@nessie/executor` depends on its real build and
 checks checkout-state refusal. The normal `test:t3-session-engine` gate includes
 real SQLite lock contention/process-loss/reopen fixtures and required-runtime
 port checks. These additions are authored, not yet run; positive native/provider
 startup and shutdown require their separately integrated production owners.
+
+## Broker intake
+
+The authored `test:t3-session-broker` gate covers paired-machine signatures,
+offered-attempt correlation, concurrent receipt retries, immutable evidence,
+vault-persistence gating, bounded expiry, retained tombstones and capture locks.
+Its API leg uses the production daemon registrar and real database rows. The
+continuation adds ordered catalog replay/gaps/currentness and 5,101 identities,
+real relay credit/erasure constraints, native-list isolation, signed original
+lane retries and finite grant signature/forgery fixtures. All continuation cases
+are authored and unrun; T05/T08/runtime prerequisites need parent integration.
+It is not yet qualified; the [intake checkpoint and missing publication contracts](../../plans/2026-11-07-t3-coding-sessions/broker-intake.md)
+record its limits.
+
+After parent integration and a serial heavy window, build the combined graph
+and migrate its isolated target; do not prepare separate worker installs. Export `DATABASE_URL` and
+`TZ=UTC`; run `pnpm exec turbo run test:t3-session-broker
+--filter=@nessie/executor-manage --filter=@nessie/api --concurrency=1`.
+The test scripts cap Node at 512 MiB; compiler prerequisites retain the existing
+5 GiB ceiling. No browser, native, live-provider or source-import job belongs to
+this gate. No database means skipped cases, not passing database coverage.
+The public lane/signature leg uses the public root task of the same name with
+`--root-turbo-json=scripts/turbo.public.json --concurrency=1`; it depends on the
+normal public build and grants no native execution proof.
+
+## Retained capture and other source gates
 
 Retained capture has a build-free `test:t3-session-import-source` gate on
 `@nessie/executor` with explicit `T3_SESSION_IMPORT_REFERENCE`, concurrency one
