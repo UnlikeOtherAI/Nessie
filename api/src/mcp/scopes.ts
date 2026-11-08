@@ -1,4 +1,5 @@
 import type { AgentAccessScope } from '@prisma/client'
+import type { CodingSessionToolScope } from '@nessie/executor-manage/coding-session-tools'
 
 /**
  * The scope gate.
@@ -13,7 +14,7 @@ import type { AgentAccessScope } from '@prisma/client'
  * "there is nothing there".
  */
 export class McpScopeError extends Error {
-  constructor(readonly required: AgentAccessScope) {
+  constructor(readonly required: AgentAccessScope | CodingSessionToolScope) {
     super(
       `This agent credential does not carry the \`${required}\` scope. `
       + 'Ask the person who approved it to re-pair with that scope granted.',
@@ -23,8 +24,8 @@ export class McpScopeError extends Error {
 }
 
 export const requireScope = (
-  held: AgentAccessScope[],
-  required: AgentAccessScope,
+  held: readonly (AgentAccessScope | CodingSessionToolScope)[],
+  required: AgentAccessScope | CodingSessionToolScope,
 ): void => {
   if (!held.includes(required)) {
     throw new McpScopeError(required)

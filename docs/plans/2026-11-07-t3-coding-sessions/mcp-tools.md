@@ -1,0 +1,113 @@
+# Coding session MCP adapters
+
+Status: authored, unqualified source on the 8 November MCP worker branch.
+No production gateway is connected. No T3, native Codex or native Claude
+operation becomes available from these registrations alone.
+
+## Shared operation inventory
+
+`@nessie/executor-protocol/t3-session` exports `executorT3ToolOperations`,
+`executorT3ToolInputSchema` and `decodeExecutorT3ToolInput`. They reuse the
+original descriptors and command members from `@nessie/t3-session-source`.
+Each tool binds one RPC method or one allowed command discriminant. There is
+no arbitrary method, generic command-dispatch or plaintext-secret tool.
+
+The public adapter retains original method, command, environment and thread
+identities. It accepts the operation's command ID before a broker fence exists;
+the actual broker must supply and admit the connection epoch, generation and
+authority. The shared original input-policy filter still rejects mismatched
+command IDs, internal provenance, excluded settings and secret reloads.
+Decode failures have categorical messages without supplied values or causes.
+
+The five original HTTP history codecs remain separate in
+`executorT3HistoryTools`. That inventory includes shell, full projection,
+bounded projection, history page and transcript. It does not convert HTTP
+string flags to RPC booleans, invent a cursor, or claim an unlimited transcript.
+HTTP dispatch is still a gateway-owner dependency.
+
+## Private transport adapters
+
+`@nessie/executor-manage/coding-session-tools` exports `CodingSessionToolGateway`,
+`boundCodingSessionTools` and `callCodingSessionTool`. The interface is an
+integration contract, not an authority issuer. There is no implementation of
+that gateway in this checkpoint. Its eventual implementation must be the same
+canonical service used by the session routes and WebMCP, with fresh selected-team,
+source, ownership, sharing, custody, target and revocation admission on each call.
+Neither a bound-tool name nor an injected test callback establishes that proof.
+
+External registration is `codingSessionTools(gateway)` inside the existing
+`nessieMcpTools` / `buildNessieMcpServer`. With no gateway, it registers no
+session tools. With a bound finite operation, it registers a distinct
+`nessie_t3_session_*` tool and `nessie_coding_session_schema_get`. The MCP SDK's
+outer `arguments` record is checked by the original Effect codec; the schema
+lookup returns that codec's full JSON schema, including definitions. This
+avoids maintaining a second Zod transcription of original payloads.
+
+External calls require `coding_sessions_read` for receipt-free operations and
+`coding_sessions_execute` for mutating or conditionally mutating operations.
+Original owner/read/operate admission remains separate: a read scope cannot
+grant access to an owner-only file read. Read never implies execute.
+**The Prisma enum, credential issuance/consent schema and translated
+consent UI do not yet contain these scopes.** Their shared schema/UI owners must
+add explicit opt-in grants without upgrading existing credentials. The adapter's
+scope vocabulary does not itself make those grants issuable.
+
+Internal discovery joins `runCatalogMembers` through its optional
+`codingSessions` input. The two groups are `t3-read` and `t3-execute` under
+`coding-sessions`. `executeCodingSessionCatalogTool` requires the exact current
+tool grant again. Production run composition and dispatch still need the actual
+gateway and canonical per-call grant reader; this checkpoint does not wire a
+model-supplied allowlist or give the PA implicit session access.
+
+The common adapter preserves the gateway's error bit, makes no automatic retry,
+and reports a thrown post-dispatch failure as unknown with the original command
+ID. Both callers enforce a 128 KiB UTF-8 finite-result ceiling. Oversized or
+malformed output is unavailable/unknown, never a successful truncation or
+evidence that a mutation did not happen. The gateway must provide a bounded
+authorized resource for large output before such operations can be delivered.
+
+Streams are classified in the public inventory but deliberately excluded from
+the finite adapter. A future resource owner must supply scoped open/read/cancel,
+expiry, reconnect and per-read revocation before these tools can register.
+Cancelling observation must not stop the provider or erase a mutation receipt.
+
+## Capability and integration matrix
+
+| Capability | Source contract in this checkpoint | Required production binding |
+| --- | --- | --- |
+| T3 retained/archived/nested catalog, search and family | Original finite RPC inventory; five HTTP history descriptors | Admitted source/catalog publication and gateway, preserving groups/order/full paging |
+| All/T3/native Codex/native Claude source filter | No invented common catalog | Catalog owner's exact three-source schema/service; provider never substitutes for source |
+| Native Codex and native Claude reads/control | Existing native bridge remains unchanged | Native owners' admitted operations with exact source IDs and supported receipt semantics |
+| T3 create/send/queue/steer/stop/lifecycle | Per-command and per-method original input codecs | Canonical broker, lifecycle handlers and custody; no generic command tool |
+| Questions, plans and saved-secret delivery | Sealed answer operation excluded from ordinary tool catalog | T13 canonical save/use/reference broker and original request binding; no plaintext fields |
+| Files/workspace/review/lineage | Original supported RPC inventory and schemas | Respective resource owners and original encoded result projection |
+| Interactive apps and terminals | Finite inventory; streaming operations withheld | Producing-item/destination admission, secure form boundary and bounded resource service |
+| Read and execute grants | Distinct external scope checks and internal exact-name grant adapter | Shared scope migration, OAuth/device consent and live worker grant composition |
+| WebMCP | Shared public operation/schema exports available | Browser owner registers its controls through the same canonical gateway |
+
+Nothing here supplies original-human continuity, signs a launch manifest, copies
+UOA identity/membership data, elects a native owner or enables a runtime override.
+Native associations remain links; they cannot collapse T3 and native identities.
+
+## Authored verification and remaining journeys
+
+The public contract fixture covers named operation inventory, original IDs,
+same-ID parsing, wrong command/ID/fence rejection, categorical errors, original
+JSON schemas and HTTP history inventory. The private adapter fixture covers
+missing/withdrawn bindings, pre-dispatch cancellation, unchanged arguments,
+unknown outcomes and UTF-8 output bounds. Internal catalog/dispatch and actual
+MCP SDK in-memory wire fixtures cover explicit grants, read-versus-execute denial,
+withdrawal and same-ID forwarding. Their synthetic gateways test adapters only;
+they do not qualify UOA revocation, receipt deduplication or provider execution.
+
+No install, build, typecheck, test suite, database, server, browser or provider
+journey has run for this checkpoint. A serial qualification window was requested
+from the parent. The [focused gate entry](../../testing/focused-gates.md#coding-session-mcp-adapters)
+records the qualification commands and registration dependencies.
+
+After integration, exercise both real tool surfaces against all three sources:
+full source-filtered paging/history; a permitted create/send/queue/steer/stop;
+questions/plans/saved-secret references; file/review/lineage operations; loss after
+commit with the same operation ID; revoked owner/share/grant; and resource
+reconnect/expiry. Record exact environment/source revisions and distinguish
+admission, transport delivery, provider consumption and completion.
