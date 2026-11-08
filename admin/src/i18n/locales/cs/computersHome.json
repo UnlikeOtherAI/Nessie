@@ -42,6 +42,10 @@
     "error": {
       "label": "Problém",
       "title": "Nahlásil problém. Otevřete ho a uvidíte, co se stalo."
+    },
+    "ownerPaused": {
+      "label": "Pozastaveno na počítači",
+      "title": "Vlastník ho pozastavil v Nessie Computer. Práce počká, dokud ho tam znovu nespustí."
     }
   },
   "ago": {
@@ -86,6 +90,7 @@
     "words": {
       "title": "Co znamenají slova",
       "online": "připojený, agenti ho teď mohou používat.",
+      "ownerPaused": "připojeno, ale vlastník ho pozastavil v Nessie Computer; práce počká, dokud ho znovu nespustí.",
       "offline": "spí nebo neběží Nessie Computer; práce počká.",
       "paused": "pozastavený v Nessie, dokud ho někdo znovu nezapne.",
       "disconnected": "jeho připojení k Nessie bylo ukončeno; chcete-li ho používat, přidejte ho znovu.",

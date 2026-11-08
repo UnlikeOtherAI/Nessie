@@ -18,6 +18,7 @@ import { ComputerSyncTab } from './ComputerSyncTab'
 import type { ComputerDetail, ComputerPageActions } from './computer-page-model'
 import { useComputerStatus } from './computer-page-words'
 import { useComputerWords } from './computer-presentation'
+import { presenceIsConnected } from './computers-home-model'
 import { computerSyncBadge, computerSyncVisible } from './computer-sync-state'
 
 export const COMPUTER_TABS = ['overview', 'agents', 'people', 'sessions', 'activity', 'sync'] as const
@@ -91,7 +92,7 @@ export const ComputerPage = ({
             <span>
               {[
                 computer.os ? words.os(computer.os) : null,
-                computer.presence === 'online' ? null : t('status.lastSeen', { ago: words.ago(computer.lastSeenAt, now) }),
+                presenceIsConnected(computer.presence) ? null : t('status.lastSeen', { ago: words.ago(computer.lastSeenAt, now) }),
                 computer.access ? words.access(computer.access, teamName) : null,
               ].filter(Boolean).join(' · ')}
             </span>

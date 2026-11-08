@@ -13,7 +13,7 @@ import {
 } from '@nessie/schemas'
 
 import { EXECUTOR_LOCAL_APPS_OPERATION_KEYS } from './executor-conversation-lease.js'
-import { executorHeartbeatCutoff } from './executor-liveness.js'
+import { executorTakesWork } from './executor-liveness.js'
 import { jobServesTicketWork } from './executor-standing-policy-fence.js'
 import { loadTicketWorkLimitState, ticketWorkLimitBreachOf } from './executor-standing-policy-limits.js'
 import { loadStandingPolicyAgentPin } from './executor-standing-policy-agent.js'
@@ -158,7 +158,7 @@ const machineStillOffered = async (
   const executor = await prisma.executor.findFirst({
     where: { id: input.executorId, organizationId: input.organizationId, removedAt: null },
     select: {
-      lastSeenAt: true, pairingOwnerUserId: true, scopeKind: true, status: true,
+      lastSeenAt: true, ownerPausedAt: true, pairingOwnerUserId: true, scopeKind: true, status: true,
       operationGrants: {
         where: { agentId: input.agentId, operationKey: { in: [...EXECUTOR_LOCAL_APPS_OPERATION_KEYS] }, state: 'allowed' },
         select: { operationKey: true },
@@ -169,7 +169,7 @@ const machineStillOffered = async (
     },
   })
   return Boolean(executor
-    && executor.status === 'online' && executor.lastSeenAt && executor.lastSeenAt >= executorHeartbeatCutoff(input.now)
+    && executorTakesWork(executor, input.now)
     && executor.scopeKind === 'private' && executor.pairingOwnerUserId === input.authorUserId
     && executor.privateAssignments.length > 0
     && EXECUTOR_LOCAL_APPS_OPERATION_KEYS.every((key) => (

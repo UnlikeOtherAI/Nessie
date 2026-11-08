@@ -6,6 +6,7 @@ import {
   type ExecutorCodingSessionStatus,
   type ExecutorHostSessionListSchema,
   type ExecutorMachineLeaseRecord,
+  type ExecutorComputerRecord,
   type ExecutorRecordResponse,
   type ExecutorSessionSummaryResponse,
   type ExecutorSharingView,
@@ -16,7 +17,7 @@ import type { z } from 'zod'
 import type { ExecutorAccessViewWithLocalMcp } from '../../../../facades/executors/local-mcp'
 import { sessionReasonWords } from '../../../../lib/status-sentences'
 import { EXECUTOR_CODING_AGENT_LABELS } from '../executor-presentation'
-import type { ComputerAccess, ComputerPresence } from './computers-home-model'
+import { withOwnerPause, type ComputerAccess, type ComputerPresence } from './computers-home-model'
 import type {
   ComputerCondition, ComputerDetail, ComputerHistoryEntry, ComputerLifecycleAction, ComputerSession,
 } from './computer-page-model'
@@ -40,7 +41,7 @@ export type ComputerSources = {
   models: string[] | null
   /** A person's name, from the team directory. */
   personName: (userId: string) => string
-  record: ExecutorRecordResponse
+  record: ExecutorComputerRecord
   sharing: ExecutorSharingView | null
   /** A lease's expiry as the reader's clock says it. */
   until: (expiresAt: string) => string
@@ -170,7 +171,8 @@ const sessionsFor = (sources: ComputerSources): ComputerSession[] => {
 export const toComputerDetail = (sources: ComputerSources): ComputerDetail => {
   const { access, record, sharing } = sources
   const canManage = access.canManage
-  const [presence, condition] = PRESENCE[record.status]
+  const [serverPresence, condition] = PRESENCE[record.status]
+  const presence = withOwnerPause(serverPresence, record)
   const owner = sharing
     ? sharing.people.find((person) => person.userId === sharing.ownerUserId)?.name
       ?? sources.personName(sharing.ownerUserId)

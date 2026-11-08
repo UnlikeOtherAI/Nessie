@@ -7,11 +7,26 @@
 export type ComputerOs = 'linux' | 'macos' | 'windows'
 
 /**
- * Whether it can take work: connected now; not connected; turned off here in
- * Nessie; disconnected from Nessie for good (someone ended the connection);
- * or it reported a problem.
+ * Whether it can take work: connected now; connected but paused by its owner
+ * on the computer itself; not connected; turned off here in Nessie;
+ * disconnected from Nessie for good (someone ended the connection); or it
+ * reported a problem.
  */
-export type ComputerPresence = 'disconnected' | 'error' | 'offline' | 'online' | 'paused'
+export type ComputerPresence = 'disconnected' | 'error' | 'offline' | 'online' | 'ownerPaused' | 'paused'
+
+/** Connected now, so "last seen" says nothing: online, or paused on the computer while still connected. */
+export const presenceIsConnected = (presence: ComputerPresence): boolean =>
+  presence === 'online' || presence === 'ownerPaused'
+
+/**
+ * A connected computer whose owner paused it there reads "Paused on the
+ * computer"; every other state is what the server's status says. Nessie's own
+ * pause ("Turned off") and being offline win, because then the owner's pause
+ * is not what stops the work.
+ */
+export const withOwnerPause = (
+  presence: ComputerPresence, record: { ownerPausedAt?: string | undefined; status: string },
+): ComputerPresence => (presence === 'online' && record.status === 'online' && record.ownerPausedAt ? 'ownerPaused' : presence)
 
 /** How the reader reaches a computer: they set it up, or someone let them use it. */
 export type ComputerAccess =

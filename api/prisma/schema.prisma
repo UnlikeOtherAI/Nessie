@@ -7578,6 +7578,11 @@ model Executor {
   nextBindingFence       BigInt                          @default(0) @map("next_binding_fence")
   lastSeenAt             DateTime?                       @map("last_seen_at")
   statusDetail           String?                         @map("status_detail")
+  /// Set while the computer's owner has paused this team on the computer
+  /// itself (heartbeat `ownerPaused`): from the first paused heartbeat until
+  /// the first one without it. The computer's own decision, never written by a
+  /// person in Nessie, and distinct from the `paused` status ("Turned off").
+  ownerPausedAt          DateTime?                       @map("owner_paused_at")
   /// Set when a person deletes the executor. A removed executor is always
   /// revoked too, so every revoked-status guard still refuses it; the row
   /// stays because run bindings, leases and audit history point at it, and
@@ -7709,6 +7714,9 @@ model ExecutorFolderSync {
   humanAuthority             Json?     @map("human_authority")
   /// `basename(root)` only; a host path never leaves the machine.
   rootLabel                  String?   @map("root_label")
+  /// Retired: sync mirrors every document the owner can read, sensitive and
+  /// restricted included. Nothing reads or writes it; it stays only because
+  /// dropping a column is deploy-incompatible (docs/deployment/redeploying.md).
   includeSensitive           Boolean   @default(true) @map("include_sensitive")
   /// The last `FolderSyncReport`, held deletes included.
   lastReport                 Json?     @map("last_report")

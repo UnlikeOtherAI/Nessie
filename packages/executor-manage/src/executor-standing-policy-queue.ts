@@ -1,7 +1,7 @@
 import { Prisma } from '@prisma/client'
 import { TICKET_WORK_MACHINE_HOLDING_STATUSES } from '@nessie/schemas'
 
-import { executorHeartbeatCutoff } from './executor-liveness.js'
+import { executorTakesWork } from './executor-liveness.js'
 import { homeMachineOf } from './ticket-work-session-origins.js'
 
 /**
@@ -120,7 +120,8 @@ export const queuedTicketWorkOutranks = async (
   if (elsewhere.length === 0) return true
   const [machines, holders] = await Promise.all([
     tx.executor.findMany({
-      where: { id: { in: elsewhere } }, select: { id: true, lastSeenAt: true, removedAt: true, status: true },
+      where: { id: { in: elsewhere } },
+      select: { id: true, lastSeenAt: true, ownerPausedAt: true, removedAt: true, status: true },
     }),
     tx.agentTicketWork.findMany({
       where: { executorId: { in: elsewhere }, status: { in: [...TICKET_WORK_MACHINE_HOLDING_STATUSES] } },
@@ -129,13 +130,11 @@ export const queuedTicketWorkOutranks = async (
   ])
   const byId = new Map(machines.map((machine) => [machine.id, machine]))
   const held = new Set(holders.map((holder) => holder.executorId))
-  const cutoff = executorHeartbeatCutoff(now)
   return queued.some((record) => {
     const home = homes.get(record.id) ?? null
     if (!home || home === input.executorId) return true
     const own = byId.get(home)
-    const ownCouldTakeIt = own !== undefined && !own.removedAt && own.status === 'online' && own.lastSeenAt !== null
-      && own.lastSeenAt >= cutoff && !held.has(home)
+    const ownCouldTakeIt = own !== undefined && executorTakesWork(own, now) && !held.has(home)
     return !ownCouldTakeIt
   })
 }
