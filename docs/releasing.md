@@ -16,7 +16,7 @@ change keeps its current build and gains no new version.
 | Component | Rolling pre-release | Assets |
 | --- | --- | --- |
 | Nessie Desktop | [`desktop-edge`](https://github.com/UnlikeOtherAI/Nessie/releases/tag/desktop-edge) | `Nessie-Windows-Setup.exe`, `Nessie-Windows.msi` |
-| Nessie Executor | [`executor-edge`](https://github.com/UnlikeOtherAI/Nessie/releases/tag/executor-edge) | `Nessie-Executor-Windows.msi` |
+| Nessie Computer | [`executor-edge`](https://github.com/UnlikeOtherAI/Nessie/releases/tag/executor-edge) | `Nessie-Executor-Windows.msi` |
 
 Asset names are stable, so
 `https://github.com/UnlikeOtherAI/Nessie/releases/download/desktop-edge/Nessie-Windows-Setup.exe`

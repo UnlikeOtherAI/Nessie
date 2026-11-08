@@ -1,10 +1,10 @@
-# Nessie Executor for macOS
+# Nessie Computer for macOS
 
 Chapter of [Running the Native Apps](overview.md).
 
 ## Pairing and unpairing
 
-1. Install **Nessie Executor.app** in `/Applications` and open it. Normal
+1. Install **Nessie Computer.app** in `/Applications` and open it. Normal
    releases require Developer ID signing and notarization; another certificate
    or a development build requires an explicit operator decision.
 2. Open its menu bar panel, choose **Pair this Mac**, select **Nessie** and
@@ -38,7 +38,7 @@ remove that exact plist to prevent the next login from registering it again.
 
 ## Application and distribution
 
-The Nessie Executor menu bar app is how a Mac becomes an executor without
+The Nessie Computer menu bar app is how a Mac becomes an executor without
 anybody opening a terminal. It installs from a downloaded disk image, lives as
 an icon in the status bar, and from that icon a person reaches the three things
 that decide what the machine will do on an agent's behalf: its settings, **where
@@ -95,7 +95,7 @@ Nessie Desktop's Developer ID build carries a copy of this app inside its own
 bundle, at `Contents/Library/LoginItems/Nessie Executor.app` — the location
 macOS intends for a menu bar helper, and the only one `SMAppService` can
 register for launch at login. A Mac with that Desktop installed needs no second
-download: **Admin › Computers** has an **Open Nessie Executor** button, and
+download: **Admin › Computers** has an **Open Nessie Computer** button, and
 clicking it puts the icon in the status bar.
 
 The DMG above is still the right download for two Macs: one that runs only the
@@ -168,7 +168,7 @@ The app supervises the daemon it starts: it spawns
 `nessie-executor serve --parent-liveness-stdin` and holds the pipe, so quitting
 the app ends the daemon rather than leaving one running with no visible owner.
 Opening the app starts an already paired executor after checking its local
-state and daemon lease. **Open Nessie Executor when I log in** therefore starts
+state and daemon lease. **Open Nessie Computer when I log in** therefore starts
 the paired executor at login too. Stopping it from the menu keeps it stopped
 for that app session; status refreshes do not restart it. A daemon that exits
 without being stopped — killed, crashed — is started again after a short,

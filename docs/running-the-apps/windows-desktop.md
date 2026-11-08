@@ -9,7 +9,7 @@ The release tray verifies its publisher using the compiled
 Windows release workflow. This gate applies both to pairing commands and to
 starting existing user connections at login; a missing pin refuses either.
 
-The standalone **Nessie Executor** tray pairs new teams under your signed-in
+The standalone **Nessie Computer** tray pairs new teams under your signed-in
 Windows account, where your coding tools are installed and authenticated.
 Its console is identical to macOS's. **Paired teams → Add team** gets a code;
 **Folders** and **Commands** edit only the selected team's local permissions.
@@ -46,14 +46,14 @@ The tray refuses to silently duplicate an existing Desktop/CLI pairing.
 
 To unpair, **Disconnect** or **Delete** in Nessie first. Then stop the owning
 daemon. For the service, an administrator can run `Stop-Service NessieExecutor`
-and uninstall **Nessie Executor** through Installed apps. For Desktop, stop the
+and uninstall **Nessie Computer** through Installed apps. For Desktop, stop the
 local executor and use its local forget control after server revocation.
 Uninstalling either application alone does not revoke the server pairing.
 
 The explicitly requested 2026-09-24 LAN development install loads the hosted
 production UI and runs its user daemon at login through
 `%LOCALAPPDATA%\Nessie\executor-start.ps1`. Its two startup values are **Nessie**
-and **Nessie Executor (development)** under
+and **Nessie Computer (development)** under
 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`. Remove these values to
 disable that installation's automatic startup. Its executor state is under
 `%LOCALAPPDATA%\com.unlikeotherai.nessie.desktop\executors\<executor-id>`,
@@ -338,7 +338,7 @@ Get-WinEvent -FilterHashtable @{ LogName = 'System'; ProviderName = 'Service Con
   Where-Object { $_.Message -like '*NessieExecutor*' } | Select-Object -First 20
 ```
 
-### The standalone Nessie Executor package
+### The standalone Nessie Computer package
 
 `NessieExecutor_<version>_x64.msi` turns a Windows computer with no desktop app
 into an executor. It installs a **service** that owns the daemon and a **tray
@@ -369,7 +369,7 @@ afterwards would no longer match it.
 Every executable the package builds carries the executor's icon and a name.
 The tray gets them from Tauri. The service, the native helper and the Hyper-V
 bridge embed them through their crates' `build.rs`, so Task Manager lists
-**Nessie Executor Service**, **Nessie Executor Helper** and **Nessie Executor
+**Nessie Computer Service**, **Nessie Computer Helper** and **Nessie Computer
 Hyper-V Bridge** rather than bare file names beside the generic program icon.
 Those icons, the tray's four states and the Apps & features icon are drawn by
 `node executor/scripts/generate-icons.mjs` from
@@ -396,7 +396,7 @@ under Program Files while service state and copied credentials remain protected
 by their owner-only DACL. The guest's FAT32 boot disk is written by the executor
 itself, so nothing else is installed for it. Then it:
 
-- registers the **NessieExecutor** service ("Nessie Executor") to start
+- registers the **NessieExecutor** service ("Nessie Computer") to start
   automatically as the virtual account `NT SERVICE\NessieExecutor`: no
   password, no interactive logon, its own SID;
 - adds that account to the built-in **Hyper-V Administrators** alias
@@ -425,7 +425,7 @@ in place**. That is deliberate: a pairing is a machine key and a signed policy
 revision, and removing a program is not a request to destroy them. Reinstalling
 finds its pairings where it left them; delete the folder by hand to forget them.
 
-**Pair from the tray.** Open **Nessie Executor → Pair with Nessie**, choose the
+**Pair from the tray.** Open **Nessie Computer → Pair with Nessie**, choose the
 workspace folder, and approve Windows granting the service read access. The
 tray shows eight digit boxes and the remaining ten-minute lifetime. In Nessie,
 open **Admin › Computers › Add a computer** and enter that code. It joins
@@ -454,7 +454,7 @@ tampered release remains refused by the service: code pairing does not bypass
 the publisher or runtime-integrity checks.
 
 Running `nessie-executor pair` without an explicit state directory on Windows
-points to **Nessie Executor → Pair with Nessie**. It creates no separate pairing
+points to **Nessie Computer → Pair with Nessie**. It creates no separate pairing
 under the user's profile. Explicit operator state directories and the native
 JSON commands retain their configured behavior.
 

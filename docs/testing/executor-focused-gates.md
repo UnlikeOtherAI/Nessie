@@ -30,3 +30,17 @@ the protocol, old-daemon TTL behavior and focused `test:executor-cancellation`
 Turbo gate are in [command cancellation](../executor-protocol/command-cancellation.md).
 
 Computers menu and monitor checks: [headless fixture and focused gates](dev-computers.md).
+
+Nessie Computer's server side — the owner's pause on the computer
+(`packages/executor-manage/test/executor-owner-pause.test.ts`: heartbeat
+storage, signed field, `owner_paused` availability), who can send work
+(`api/test/executor-audience.test.ts`: signed audience read, names resolved
+now, nothing stored) and full-document folder sync
+(`folder-sync-snapshot.test.ts`, `executor-folder-sync-routes.test.ts`) — runs
+with an exclusive migrated `DATABASE_URL` through
+`pnpm exec turbo run test --filter=@nessie/executor-manage --filter=@nessie/api`
+(the Postgres-backed suites skip without it) and `test:folder-sync`. The
+Add-a-computer look-up, **Connect** confirmation and `?create=1&code=` link
+are pictured by the local headless `@nessie/admin test:e2e:computers-home`
+journey; set `COMPUTERS_HOME_SCREENSHOTS` (relative to the repository root,
+for example `.artifacts/computers-home/after`) to keep a before/after pair apart.

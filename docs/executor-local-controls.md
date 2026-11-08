@@ -141,7 +141,7 @@ uses the hosted Nessie (the app only shows that service); otherwise it opens
 the computers page in the browser. macOS finds the app by bundle identifier;
 Windows by the `nessie://` handler the app registers.
 
-**Settings → Open Nessie Executor when I log in** controls macOS's login item
+**Settings → Open Nessie Computer when I log in** controls macOS's login item
 or Windows's per-user Run registration.
 It starts the app and its paired connections; quitting stops app-owned daemons.
 
