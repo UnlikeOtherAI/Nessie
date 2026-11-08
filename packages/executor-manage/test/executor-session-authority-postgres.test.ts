@@ -126,20 +126,6 @@ databaseTest('bound session reads and grants need live UOA authority, with no du
     assert.deepEqual((await listExecutorHostSessions(prisma, member)).data.map(row => row.sessionId), [sessionId])
     assert.equal(await getExecutorForUser(prisma, member, world.executorId), null, 'no whole-computer read grant')
     assert.equal(await getExecutorAccessView(prisma, member, world.executorId), null)
-    await prisma.executorPrivateAssignment.create({ data: {
-      executorId: world.executorId, principalKind: 'user', userId: world.memberId, role: 'admin',
-    } })
-    assert.deepEqual(await metadata(member), [sessionId], 'one read share never exposes sibling or external summaries')
-    const revokedDuringRead = prisma.$extends({ query: { executor: { findUnique: async ({ args, query }) => {
-      const row = await query(args)
-      if (args.select?.localMcp) await prisma.uoaAssuranceCredential.update({
-        where: { id: proofs.get(world.memberId)! }, data: { revokedAt: new Date() },
-      })
-      return row
-    } } } })
-    assert.deepEqual(await metadata(member, revokedDuringRead as unknown as typeof prisma), [],
-      'UOA credential revocation during snapshot hydration defeats the earlier computer admission')
-    await prisma.uoaAssuranceCredential.update({ where: { id: proofs.get(world.memberId)! }, data: { revokedAt: null } })
     assert.equal(await canReadExecutorSession(prisma, member, { ...input, sessionId: siblingId }), false)
     await assert.rejects(requestExecutorSessionAction(prisma, encryption, member, input,
       { id: randomUUID(), kind: 'managed', text: 'Synthetic input' }), /Session not found/u)
@@ -151,6 +137,22 @@ databaseTest('bound session reads and grants need live UOA authority, with no du
     assert.deepEqual(await listExecutorSessionShares(prisma, owner, input), [
       { userId: world.memberId, displayName: null, email: '' },
     ], 'bound service returns stable references for post-admission live display hydration')
+    // Computer administration is an existing product grant; a session share alone grants no computer access.
+    const managementRecipient = await prepareExecutorSharingPeople(owner, async () => [
+      { userId: world.adminId, name: 'Current UOA administrator' },
+    ])
+    await changeExecutorSessionShare(prisma, owner, input, { userId: world.adminId }, managementRecipient)
+    assert.deepEqual(await metadata(admin), [sessionId], 'one read share never exposes sibling or external summaries')
+    const revokedDuringRead = prisma.$extends({ query: { executor: { findUnique: async ({ args, query }) => {
+      const row = await query(args)
+      if (args.select?.localMcp) await prisma.uoaAssuranceCredential.update({
+        where: { id: proofs.get(world.adminId)! }, data: { revokedAt: new Date() },
+      })
+      return row
+    } } } })
+    assert.deepEqual(await metadata(admin, revokedDuringRead as unknown as typeof prisma), [],
+      'UOA credential revocation during snapshot hydration defeats the earlier computer admission')
+    await prisma.uoaAssuranceCredential.update({ where: { id: proofs.get(world.adminId)! }, data: { revokedAt: null } })
     const revoking = prisma.$extends({ query: { executorHostSessionShare: { findMany: async ({ args, query }) => {
       const rows = await query(args)
       await prisma.executorHostSessionShare.deleteMany({ where: input })
@@ -158,8 +160,8 @@ databaseTest('bound session reads and grants need live UOA authority, with no du
     } } } })
     assert.equal(await canReadExecutorSession(revoking as unknown as typeof prisma, member, input), false,
       'revocation between grant discovery and the final content query wins')
-    await changeExecutorSessionShare(prisma, owner, input, { userId: world.memberId }, prepared)
-    assert.deepEqual(await metadata(member, revoking as unknown as typeof prisma), [],
+    await changeExecutorSessionShare(prisma, owner, input, { userId: world.adminId }, managementRecipient)
+    assert.deepEqual(await metadata(admin, revoking as unknown as typeof prisma), [],
       'management snapshot admission rechecks bound share provenance in its final query')
     await changeExecutorSessionShare(prisma, owner, input, { userId: world.memberId }, prepared)
     await assert.rejects(changeExecutorSessionShare(prisma, owner, { ...input, sessionId: externalId },
