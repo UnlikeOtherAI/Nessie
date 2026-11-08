@@ -2,6 +2,8 @@
 
 Initialize the public `executor/` submodule with `git submodule update --init --recursive`; edit its own repository and advance the pin here under [the extraction plan](docs/plans/2026-11-05-executor-public-repository.md). T3 source contracts, admitted root mapping and render-free source/request/upgrade gates follow [the session foundation](docs/plans/2026-11-07-t3-coding-sessions/foundation.md); generated engine exports, shared types and frozen producer preparation follow [the public package contract](executor/docs/session-engine-package.md). Retained passive capture and its required unbound producers follow [T04](executor/docs/retained-t3-capture.md).
 
+T3 signed receipt intake, source-unavailable reports and pending catalog publication contracts follow [broker intake](docs/plans/2026-11-07-t3-coding-sessions/broker-intake.md).
+
 When designing or building UI in the admin or Nessie, consult [the UI design skill](skills/ui-design/SKILL.md).
 
 Use the internal [Unslop skill](https://github.com/UnlikeOtherAI/nessie-skills/blob/main/skills/unslop/SKILL.md)
