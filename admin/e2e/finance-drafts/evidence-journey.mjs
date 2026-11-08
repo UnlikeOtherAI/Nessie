@@ -43,14 +43,20 @@ export const ticketEvidenceJourney = async ({ page, fixture, adminUrl, take, pri
     Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' })
     document.dispatchEvent(new Event('visibilitychange'))
   })
+  await page.getByRole('dialog').waitFor({ state: 'detached' })
   fixture.releaseEvidenceSelection()
   await page.evaluate(() => {
     Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' })
     document.dispatchEvent(new Event('visibilitychange'))
   })
-  await file.waitFor()
+  await open.waitFor()
+  assert.equal(await file.count(), 0, 'The retired dialog must not reopen with an old selection')
   assert.equal(fixture.rows.get(fixtureDraftId).content.evidence.length, 0,
     'The hidden old selection must not add a link after resuming')
+  await take('evidence-selection-retired-after-hidden', open)
+  await chooseTicket()
+  await take('evidence-source-reopened', file)
+  assert.equal(fixture.rows.get(fixtureDraftId).content.evidence.length, 0)
   await page.keyboard.press('Escape')
   await open.waitFor()
 }
