@@ -1,5 +1,73 @@
 # Runtime composition handoff
 
+## Selected original registry and Codex host checkpoint
+
+Public `bb50ed0a8e6c266bf9c3b81dabcaeb45de2f0cec` is pushed on
+`t3/session-runtime-composition`, after exact approved public
+`62cd198830189692db8eec6fdb03b2873043bf39`. Private parent is exactly
+`2ce5fc6437c66c2c2a065af35d80bddb55686ff9`; indexed executor remains
+`7bfc7da24ecc5908004c367e6f21121ad3c83bd8`.
+
+The source tranche shares original `ProviderInstanceRegistry.buildEntry` and
+`registryView` with a single-entry constructor. Global creation retains its
+original reader; selected creation starts no reconciliation, prefetch, cache or
+resolver. `createSessionSelectedProvider(plan, launch)` stays beside the private
+slot owner, rechecks the same target/source/settings, accepts empty plans only,
+and gives the original constructor its private literal environment. There is no
+value getter or installer callback. Construction is single-attempt; the original
+child scope closes its driver and the registry view drops retired instances.
+
+`SelectedCodexDriver` uses the original execution adapter and shares final
+instance assembly with `CodexDriver.create`. `SelectedCodexServices` deliberately
+requires actual original `ManagedServerProvider`, `ProviderTextGeneration` and
+installation compatibility implementations. No replacement snapshot, text
+generator, maintenance success or no-op host is provided. Managed/default homes
+and shadow-home setup refuse. Original FileSystem/config/MCP/allocator services
+are also required, not synthesized.
+
+The existing original `CodexAppServerClientFactory` tag is shared with the
+application. `makeSessionCodexClientFactory(launch)` is scoped and bound once to
+the captured reserved operation; it preserves the adapter's providerSessionId,
+original launch arguments/environment, and original implicit host cwd. Only
+explicit absolute Windows EXEs are supported. Native holds/canonicalizes the
+actual image/home before signing. The client uses the existing immutable
+before-Queue serializer with native preparation context. It joins its parser
+before returning from the native callback and awaiting positive Job clearance.
+Closed factories cannot escape their owner scope; failed preparation cannot
+retry. Production open remains refused.
+
+Root integration seams:
+
+- Extraction now has 260 operations. `selected-provider.mjs` changes the original
+  registry and its derived live implementation; `codex-host.mjs` shares the client
+  factory tag, protocol identity/home-selection helpers and instance assembly,
+  and derives `CodexAdapterV2.session-live.ts` without raw process construction.
+- The first ten-family replay mismatch is request-privacy
+  `codex-request-privacy-import` on original `CodexAdapterV2.ts`. Root must
+  regenerate downstream hashes **and apply the same privacy transformations to
+  the derived `CodexAdapterV2.session-live.ts`** before qualification. Merely
+  updating the original file's hashes would leave the derived adapter unpatched.
+- The adapter's generated-image Markdown path imports upstream `remark-math`
+  6.0.0. Both package manifests declare that exact version. Root owns resolution
+  of `packaging/session-engine/pnpm-lock.yaml` and public root `pnpm-lock.yaml`;
+  no install or lock generation ran here. No sibling family file was changed.
+- Real host services above, TurnStart/MCP/workspace and attachment authority,
+  actual parent-to-child command capture, association placement/post-association
+  writing and admission-bound recovery remain unbound. Claude immutable SDK and
+  separately admitted history/fork remain unfinished. No permission is inferred
+  from reserve, FRAME, selected construction or launchThread reuse.
+
+Source-only verification on local Node 24.19.0: nine derived and eight authored
+modules parsed without linking/evaluation; the static runtime dependency walk
+visited 170 modules with no forbidden application host or global secret resolver.
+Document sidecar lookup uses the existing extracted path module, not its parser
+process host. Changed authored code respects 500-line caps; diff checks passed.
+Five regression fixtures are authored UNRUN (selected original codec/disable and
+scope behavior, factory selection/resolution refusal, terminal preparation and
+escaped-factory refusal). No compiler, suite, DB, native/helper, installation or
+manual user flow ran. Root owns those qualification lanes; no execution-ready or
+positive native claim is made.
+
 ## Current finite secretRead relay checkpoint
 
 Public `349e0367980439339d04c4783837fc44405002c0` is pushed on
