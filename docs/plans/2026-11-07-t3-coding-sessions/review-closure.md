@@ -61,6 +61,12 @@ The extraction family overlaps none of the five privacy paths. The rejected
 boundary and repeat application fail closed. This closes the three reproduced
 source defects below, not final combined engine qualification or canonical save.
 
+F02 follow-up `b7402d7377054c890215cecc1bbf05e9ce0fbbbf`, integrated at public
+`0dc9f269bb11830436f1196fe2195bddaf6ca0e1`, registers the request source and
+fixture gates with explicit frozen, script-disabled Effect preparation. The
+registered source gate reports fourteen passing checks with no skips, including
+the current four-family composition. Its contract input hash is unchanged.
+
 Final qualification must use the exact corrected committed F02 input and P02
 manifest together with the current producer, then run ordinary strict consumers,
 actual import/privacy fixtures and same-artifact history/recovery checks. It
