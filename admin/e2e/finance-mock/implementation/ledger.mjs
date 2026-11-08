@@ -48,6 +48,8 @@ try {
       await at(label.toLowerCase())
     }
     const row = async text => {
+      const search = page.getByLabel('Search transactions', { exact: true })
+      if (await search.isVisible()) await search.fill(text)
       const button = page.getByRole('button', { name: new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) }).first()
       await button.click()
     }
