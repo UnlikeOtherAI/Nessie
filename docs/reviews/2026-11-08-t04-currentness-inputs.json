@@ -1,9 +1,9 @@
 {
   "format": 1,
-  "status": "source-checkpoint-runtime-unqualified",
-  "publicRevision": "71b374f2fcdc9a7849be69965ae988821c796b24",
+  "status": "synthetic-currentness-runtime-qualified-live-producers-unbound",
+  "publicRevision": "de04a67455297b1a5ade8fbcd87422f622ff156a",
   "sourceInputs": {
-    "docs/retained-t3-capture.md": "87f3f53beb33f211c4e9938ce0fc4ceba8853343e55de8f7bcd08ab086b3b7e4",
+    "docs/retained-t3-capture.md": "b74e4aaa639de01bc16e6bd9a6d797d76a27ade4f10715dcb34c2f57a04f18a1",
     "docs/session-engine-package.md": "fc03d21ebc329019e4c8564bc5160eb3e4cfc9dc6ddc505fd298ab0c6701ebc4",
     "docs/t3-session-request-privacy.md": "f5ee200f556df0389ebe63ce16d2fd0752ce8799622b030c5bae23efca42c45b",
     "package.json": "12b6d565dcd55171875639e6918f87606fb5aee04a5c04b8ec3607b0b4bcfc8f",
@@ -44,7 +44,7 @@
     "src/t3-session/ownership/continuity.ts": "da6a68555595c2414e42f3511bc8effac09d3c13e91b40a4d8036ee1cf7a8283",
     "src/t3-session/state/journal.ts": "cdce194b37a895eab8e251ca3733dcf28211fa92c3a0700fd02bb7553f8d9280",
     "src/t3-session/state/sqlite.ts": "d068691a4be1f6b8891ef291bbbfa3b893874ce315d79b4026806236d2c046b2",
-    "test/t3-session-import/currentness.test.mjs": "2d066981fc62911610b0e205b73133744552c4eb52873c98effa668425fff486",
+    "test/t3-session-import/currentness.test.mjs": "30ab729d17af3a5cd1fcc9c366022c3f79632bba4eebc7179a90a38a77cb52af",
     "test/t3-session-import/engine-fixture.mjs": "8f38678fb315fe54227a7f6a4b0d49a578573249f7b8678b8773947656e2c1b1",
     "test/t3-session-import/engine.test.mjs": "d24280bf71316cce3fe334be58f178d93728293eee4863930c58713e4df35aea",
     "test/t3-session-import/privacy-destination.test.mjs": "916297ac99d00a801fe66c0fd04ffc4698fd8a1418f02e6875389170f5a3a71d",
@@ -54,7 +54,7 @@
     "test/t3-session-import/tiny-source.mjs": "2df36f9d42d98d9271f4a36a6b528c7378d3f097219734bcf3c8943a042dc0ad",
     "test/t3-session-requests/privacy.test.mjs": "5a3f7ab386d16e403e4e4142fd705dd5ac9d446d522e90bca30d86f418dc2b83"
   },
-  "sourceInputsSha256": "c09a512e717a0aef0b3eb35764fe428d0d91c9997a35bd9088cb00add7bb4510",
+  "sourceInputsSha256": "46c735d37f6461e2965a2ad908b32f9acfeccf1a93583f2f7ba3af12009e15f3",
   "executed": {
     "source": {
       "passed": 11,
@@ -63,13 +63,29 @@
     },
     "lint": {
       "passed": true,
-      "log": ".artifacts/t04-qualification/currentness-lint-final-source.log"
+      "log": ".artifacts/t04-qualification/currentness-window-lint.log"
+    },
+    "buildTypecheck": {
+      "passed": true,
+      "buildRevision": "71b374f2fcdc9a7849be69965ae988821c796b24",
+      "productionInputsUnchangedThrough": "de04a67455297b1a5ade8fbcd87422f622ff156a",
+      "tasks": 11,
+      "cachedPrerequisites": 8,
+      "log": ".artifacts/t04-qualification/currentness-window-build.log"
+    },
+    "importer": {
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0,
+      "testedRevision": "2e1cf7e2a7d602c4a46502f081815e2bf3db456e",
+      "log": ".artifacts/t04-qualification/currentness-window-importer-final.log",
+      "ordinaryBuildPrerequisite": true
     }
   },
   "pending": [
-    "ordinary executor build/typecheck",
-    "registered real importer/currentness gate",
-    "exact new executor output hashes"
+    "authoritative physical/original-human producers",
+    "historical question classification or safe representation for ALL sessions",
+    "server gateway and real-machine parity"
   ],
   "unchangedEngineDependency": {
     "priorPublicRevision": "0ec63c9d23ae44e12210d372ab200333ff1e9dca",
@@ -80,5 +96,61 @@
     "engineProvenanceSha256": "e92026dde457c934a113eef00dac20fe821eb49f9329449cb3fbef473e1c6dd0",
     "distributionFilesSha256": "e1a03d84639d83cf25b104681aed44b0fe7312a3d1b0ea0e52ac42ff049071b6",
     "qualification": "prior exact-byte engine dependency evidence only; no new importer runtime qualification"
-  }
+  },
+  "executorOutputs": {
+    "root": "executor/dist/t3-session",
+    "files": {
+      "import/capture.d.ts": "c173d3afe7750c8145e7017ee01781b0586fe9ccb0b1cf18411f2efd0d159d66",
+      "import/capture.js": "79a77dcf1d3eaea75166dc2c340e9156f83ec1ccb04d6c0eaf59b0ae80ff2070",
+      "import/layout.d.ts": "c2b2e9a677619772249ed3fffd57481e1c3eac0dd6d3b1ee7a9f81b005180567",
+      "import/layout.js": "77efda174dc6642c1ddd32e6662e5ff443022cd9cb2d0a9eee8527d9a459493a",
+      "import/manifest.d.ts": "a494f60dbd94a9e1d02ff82709243358e713dc008aa7a74c3913f5a2ee31e4c5",
+      "import/manifest.js": "94c28ac645d4216bd216ff6f40b1cf7de7f175f901fe8d0bc787995371cb28f7",
+      "import/materialize.d.ts": "d658a6350174f4fa5088f0e846e0ad297a35757b13883bc18619bba98a15033c",
+      "import/materialize.js": "7583d23d23a492fe9971cfb86acb717d1fc4ef72012efa1beb15258c26ee76a2",
+      "import/migration-manifest.json": "39295ea67e9223fe05ffe591d38158b9f2c8f84b46fc8a3f1d4420ae20ade100",
+      "import/original-codecs.d.ts": "30383d3757bb71e2694b73b8a9dfa175f8d6453ac85fd97bc5ea2071f1d54bba",
+      "import/original-codecs.js": "837bd86bc27baed2acca237b4a892fe2d42d739f23011df6137aba405c617cfe",
+      "import/privacy.d.ts": "65884120a8de8d8f1d8fa21a7157e6eebf8211839844d1389d28fb15d8870b44",
+      "import/privacy.js": "7f69eb6163c91781f1e0fb10904e5f1059bb196cda7f4b4d4c408dc693f46349",
+      "import/questions.d.ts": "c58f22d4289c64172c7bbf5f928e5e7182ba155b899018ebd89e7c20fe321edd",
+      "import/questions.js": "74f16e547fb388170bd4ee0b6c08df7b13835a7197ff271098d75f217df6d203",
+      "import/reads.d.ts": "35cee9cb7cb4c0770e2d36ef6233414c0afaa435e603c3bd4d2048ef1fbc09c8",
+      "import/reads.js": "7419e2053db39dbcfc66ca367d46944f1e7485c0875cf573cc676e057c9f25fa",
+      "import/snapshot.d.ts": "bec0029ee1e9e6f100c13c3d0b604b7637892230a0aa55ff5523619cb4e3279b",
+      "import/snapshot.js": "3a78b05faf9f1abcb2c3594cdb7a974696264ca9f15f59ebaa7a3b97155bc9a3",
+      "ownership/continuity.d.ts": "ba361e45267ab4ea1e64665d5265b8b94dd72cc8e4e56b4d6b48dbf89aca7b96",
+      "ownership/continuity.js": "c64a40f139ba85680b211d5cf18408d4af9f6929f082317f7146ee353d2b21d2",
+      "state/journal.d.ts": "ac05e640bd45ee313d329fd2a9770a4ce8d6da24bfc991b7c3f167dfc2c56c03",
+      "state/journal.js": "55ee9acb6a54c342696f7e04f4c595fe3eb361e7908b0f9c0a58ae45ed0fc776",
+      "state/sqlite.d.ts": "31df989ae19d3b1deda0508facff520163b5ba6ebe7bcc8d48d2223de60447ae",
+      "state/sqlite.js": "2803d22c2c1c2cebe08dd7a91cf1aee4cea41f019bb21a5b07a5fb3e2eb7f5de"
+    },
+    "runtimeSha256": "033fe7e4b8d8d6df6ada0ee7af2f65edb9428bb809bb8160e619f43b5fe0b50d",
+    "declarationsSha256": "89b2c6205bb96137518007205a3f018e3720761af2cf861e5e10c53cc3dca50c",
+    "allFilesSha256": "4fb8dcfaaaaafab2fc545865ab62b7d5062b5cc007fdd97f4a03cf39e5aa0154"
+  },
+  "retainedFailures": [
+    {
+      "log": ".artifacts/t04-qualification/currentness-window-importer.log",
+      "passed": 21,
+      "failed": 6,
+      "skipped": 0
+    },
+    {
+      "log": ".artifacts/t04-qualification/currentness-window-importer-fixed.log",
+      "passed": 24,
+      "failed": 3,
+      "skipped": 0
+    }
+  ],
+  "logs": {
+    ".artifacts/t04-qualification/currentness-source-expanded.log": "dcbc1316d43687b1e0ff492276bda638119220cf7003689bdfd4687f02facd2d",
+    ".artifacts/t04-qualification/currentness-window-build.log": "97b902824e7f995c7f21c5411ba36c0a27bd214afe0f42ac96c9a1ae771326d7",
+    ".artifacts/t04-qualification/currentness-window-importer-final.log": "526f6aaba602715ed75dded864a3294de23af83811a709b7dd4e944f0ead8f47",
+    ".artifacts/t04-qualification/currentness-window-importer-fixed.log": "9755cbba7ff8b6a5bd636baef6be5c30935f3672350526ae8b78182d20b877b3",
+    ".artifacts/t04-qualification/currentness-window-importer.log": "e5c461fd5f0ef9d21da6ee6a8236f0d743fb3cf5bb3d6f70bd361945622cc4d9",
+    ".artifacts/t04-qualification/currentness-window-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "heavyWindow": "released immediately after final registered importer completion"
 }
