@@ -96,6 +96,78 @@ history, sealed answers and resource streams unavailable until their respective
 handlers exist. Record UI/WebMCP/MCP execution evidence separately per operation;
 there is no collective "all session tools enabled" state.
 
+### Issuer enrollment and prospective import tools
+
+The coordinator assigned the WebMCP part of issuer enrollment/import to this
+tranche. The retained-owner worker owns the canonical API and schemas; the
+source-list worker owns the existing human review surface. Their dependent
+exports must be committed and parent-integrated before this browser binds them.
+No enrollment payload, consent token, grant schema or second review UI is
+defined in this tranche.
+
+| Operation family | Tool boundary | Required canonical dependency |
+| --- | --- | --- |
+| Issuer discovery | Finite, metadata-only read under actual caller grants | Retained-owner discovery schema, safe field projection and current selected-team authorization |
+| Enrollment request | Request a review; never approve it | Canonical request input/result, durable operation identity and retry/status contract |
+| Enrollment status | Read the existing request/issuer state; never infer enrollment from a local key | Canonical status schema and current caller grant |
+| Issuer revoke | Revoke only within the caller's actual grant; reconcile uncertain delivery | Canonical revoke operation, generation fence and receipt/status contract |
+| Import challenge | Request the canonical challenge for the exact admitted source | Canonical challenge input/result and replay/expiry semantics; no fabricated source-owner confirmation |
+| Import grant status/revoke | Read or revoke the exact prospective grant within current authority | Canonical grant-status/revoke schemas, generation and idempotency rules |
+| Affirmative enrollment approval | **Human-only; no semantic tool or generic page automation** | Existing human review surface with fresh UOA approval bound to `actionDigest` |
+| Local source-owner confirmation | **Human-only; no semantic tool or generic page automation** | Actual native source-owner confirmation; independent native key-possession proof |
+
+Omitting an affirmative semantic tool is insufficient if `page_click` can still
+press its button. The UI owner must use the existing `data-nessie-private` fence
+on those human-only controls/containers so page inspection, fill, click and
+registered capabilities cannot operate them. Safe discovery/status controls can
+remain separately reachable. A DOM privacy marker is a browser fence, not proof
+of human approval: the canonical API must still require the fresh UOA
+`actionDigest`-bound action and independent native possession evidence.
+
+The exact enrollment/import export names, routes, safe result fields, grant
+checks and mutation retry contracts have been requested directly from the API
+owner. They are not yet committed dependencies in this branch; these rows do
+not advertise available tools. The UI owner has the narrow registration-hook
+request and owns the human-only control marking. MCP grant and consent ownership
+remains with the MCP worker.
+
+The API owner's pending challenge input accepts only `requestId`,
+`issuerEnrollmentId`, `selection`, `acceptedBaseline` and `grantExpiresAtMs`.
+The server derives source identity and capture metadata from the approved
+enrollment; a tool must not invent either. The returned full challenge retains
+its canonical `challengeId`, which is also the `grantId`. Grant reload uses the
+owner's review schema and executor-scoped list endpoint. These are dependency
+requirements, not a locally defined schema or evidence that the endpoints are
+integrated here.
+
+The existing native-session semantic adapter now calls
+`sessionPageControlBlocked`, reusing the browser SDK's exported
+`isSiteAgentVisible` predicate. A private, hidden, inert, removed or disabled
+request/composer control cannot be operated through an outer page registration.
+The local rendered scope fixture covers those fences. This is a browser control
+check, not an issuer approval implementation or proof of canonical authorization.
+
+### Input-dependent VCS policy
+
+Private gateway checkpoint `c614d8e63550767f57baba7d96990ac4b9e7e7bc` exports `t3GatewayOperation` and
+`t3GatewayRequestPolicy`. Its `vcs.listRefs` operation has a combined
+`readOnlyHint: false` descriptor and a conditional refresh policy:
+
+| Decoded `refresh` | Authorization | Receipt |
+| --- | --- | --- |
+| Omitted or `false` | Read | None |
+| Exactly `true` | Mutation | `durable-command-or-delivery`, with retained `commandId` |
+
+The protocol owner is extracting the same policy into
+`executorT3RpcOperationPolicy(method)` and
+`executorT3RpcInputPolicy(decodedRequest)`. The latter takes correlated
+`{method, input}` and does not require caller-supplied transport fences. The
+named tool JSON schema will carry the conditional `commandId` requirement, and
+the common adapter will enforce scope after original-codec decoding. Consume
+those shared exports after the public SHA and parent-integrated base arrive;
+do not duplicate the boolean rule in the browser or derive actual authority
+from the combined descriptor hint. A `commandId` alone grants no authority.
+
 The current legacy view exposes a provider (`session.agent`), not an application
 source. Inspection therefore returns `source: null, sourceState: 'not_reported'`.
 Neither Codex nor Claude provider selection may be used to manufacture T3/native
