@@ -90,7 +90,11 @@ Security, Access keys, Apps and connections, Preferences, Appearance, People,
 AI models, Client tools, Phone numbers and Email addresses (owners and admins) and Advanced. Each home has one stable shared-library
 icon. Its other destinations are vertical sections in the owning home body,
 with headings, short descriptions, and actions; they do not become a second
-route-tab strip. Agents has shared route-backed Agents, Site agents (owners and
+route-tab strip. Advanced separates Tool registry and its existing settings
+doorways into URL-backed Tool registry and Advanced tabs on
+`/admin/advanced/tools`; registry filters and pagination appear only on Tool registry.
+Existing child destinations and their permission gates are preserved.
+Agents has shared route-backed Agents, Site agents (owners and
 admins only) and Agent Store tabs. Their existing URLs remain valid; switching
 tabs replaces the current entry, and each tab returns to Admin rather than
 another tab. Mine, Shared and Built-in remain URL-backed list filters inside Agents.
@@ -141,6 +145,9 @@ and IDLE and FINISHED remain folded shelves. There is no truncation footer.
 Computer rows open `/dev/computers/:executorId`, owned by the Computers
 section, rather than the Admin configuration page. Switching computers replaces
 the selected monitor and its readings; session addresses remain unchanged.
+Failing CI opens `/dev/failing-ci` from its own Computers menu row on every
+viewport. It has the same section gate and Back parent as the dashboard, and
+shows owner-only GitHub reports separately from fleet and computer readings.
 The computer icon carries green presence for online/draining and red for other
 states, both in the menu and monitor header. The existing status text remains.
 Known computer names and last-known presence restore from the team's scoped

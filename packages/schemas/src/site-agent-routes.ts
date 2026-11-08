@@ -33,6 +33,8 @@ export const SITE_AGENT_ROUTE_TEMPLATES = [
   "/projects/:projectId/dashboards/:dashboardId/designer/replies/:rootMessageId",
   "/projects/:projectId/dashboards/:dashboardId/designer/tools/:toolId",
   "/dev",
+  "/dev/dashboard",
+  "/dev/failing-ci",
   "/dev/computers/:executorId",
   "/dev/:executorId/:sessionId",
   "/finance",
