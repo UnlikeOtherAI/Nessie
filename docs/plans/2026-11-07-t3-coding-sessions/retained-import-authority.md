@@ -24,9 +24,10 @@ enrollment is the trust anchor; a signature is not remote binary attestation.
 Replacement enrollment revokes prior approved delegations for that same
 recipient/source. Revocation permanently cascades to grants and finite leases.
 
-A request derives the source tuple from that enrollment and allocates a new
-product capture generation. This is not a ready-state claim: the original
-importer must materialize it. The native approval signs the complete challenge
+A request derives the source tuple from that enrollment. Whole-source import
+allocates a new product capture generation; selected-thread import requires the
+current admitted generation and fails if none exists. A new generation is not a
+ready-state claim: the original importer must materialize it. The native approval signs the complete challenge
 and online receipt. Consumption also needs a server-issued one-use nonce and
 an enrolled-key-signed live native transition. The backend verifies and consumes
 both within the same transaction as grant activation. A daemon signature only
@@ -107,6 +108,16 @@ must verify durable distinct entries cover that exact set; only whole_source
 may certify root completeness. The caller keeps the transaction open through
 publication and checks the returned deadline before final commit.
 
+`consumeT3CatalogCaptureTransition` has the same input/result and requires a
+whole_source selection plus every current issuer/human/native publish check.
+It deliberately permits a new target generation before root admission. T07 may
+call it only for page zero/entry zero or empty completion, under its root lock,
+then CAS the root generation and call the strict publication consumer again
+before mapping/page writes. The migration revokes **pending and active** grants
+whose generation differs; restoring an old root generation cannot revive them.
+The ordinary read and publication consumers require the exact current root
+generation independently of that permanent SQL fence.
+
 `admitRetainedT3SessionMapping` writes the initial HostSession with immutable
 importGrantId and an ownerKey derived from product grant/source identity, never
 the current pairing owner. `sessionGrantWhere` excludes imports from old native
@@ -151,3 +162,66 @@ qualification must exercise actual tray enrollment, UOA step-up, native online
 consume/revoke, source replacement, first-insert isolation and broker/catalog
 read flows. The tray-to-runtime callback registration and protected signer must
 be integrated before any positive import or manual-journey claim.
+# Operation-bound catalog issuance
+
+`ownership/import-operation-leases.ts` exports
+`consumeT3OperationCatalogLeases(tx, opaqueAdmission)` from executor-manage. It
+consumes T08's registered `consumeT3OperationReadGrantLedger` directly; callers
+cannot pass a structural actor, source binding or grant list. The broker calls it
+after the canonical relay exists and after its operation/policy prelocks, before
+publishing the signed offer. Each returned `RetainedImportLease` has purpose
+`catalog`, the exact consumed grant/generation/root/capture/selection, and an
+immutable `operationBinding`:
+
+```ts
+{ requestDigest: string, relayRequestDigest: `hmac-sha256:${string}`,
+  correlationId: string,
+  scope: { kind: 'environment' } | { kind: 'thread', threadId: string } }
+```
+
+The first digest is T08's canonical original-operation digest. The second is the
+actual relay's keyed spool digest. The issuer compares the protected relay
+authority wrapper `{version:1, credential:captureT3OperationReference(admission),
+initiation:admission.initiation}` and exact epoch/runtime. T07 stores descriptors
+inside the existing encrypted request spool. Same-operation retry reuses those
+descriptors verbatim; it does not mint new ones or extend their deadline. Each
+deadline is the minimum of 60 seconds, current human/grant/read-scope admission
+and relay expiry. Multi-grant support must retain separate scopes; it cannot
+borrow the tray recipient's consent or union authority implicitly.
+
+Both `verification.issue` and `lease.check` require the persisted operation
+binding for an operation lease. The immutable verification row binds its nonce
+to that lease; the existing native signature therefore authenticates that
+server-selected operation without adding a native signing opcode. Rechecks
+validate live relay state, the negative-only T08 reference-status reader, the
+current human/grant/root, exact native consent and fixed expiry. Source checks
+never acquire credential-family/policy locks; T08 and the broker independently
+consume actual authority in their canonical lock order.
+Signed lease checks hold the grant row for share under the executor lock until
+commit, fencing concurrent revocation and capture-generation cascades without
+taking a credential-family lock. The agreed T08 ledger returns an ISO outer
+expiry and `Date` source-grant expiries; its status input is protected JSON
+(`unknown`), never an asserted admission.
+
+Migration
+`20261108009001_t3_operation_import_leases` adds only immutable product lease
+metadata. It leaves committed 09000 intact and inherits its all-fields fence.
+
+`consent.commit` now returns `RetainedImportActivationSchema`, containing the
+existing grant result plus `bootstrapLeases`. These are issued in the same
+transaction only after genuine enrolled native consumption and refreshed UOA
+admission. Whole-source activation receives capture/publication; thread-only
+activation receives read/publication. Commit reconciliation may replace opaque
+bootstrap tokens but cannot extend consumedAt + 60 seconds or the initial native
+proof deadline. The held callback performs signed verification of both before
+exposing `local.bootstrapAuthority('capture'|'publish')`. A scoped read bootstrap
+does not read source rows or prove shared-history closure.
+
+No new HTTP or tool transport is added. These machine-only descriptors are carried
+by the existing signed retained-import and lane operations; affirmative UOA and
+OS-owner approval remain human-only. Tests for forged admissions, operation and
+epoch substitution, immutable binding and late native replies are authored under
+`test:retained-t3-owner`; original historical-owner refusal fixtures remain.
+SOURCE/TINY validation parses syntax only. Full compiler, database race fixtures,
+native consent and the UI → native → capture → publication → lane read journey
+remain unrun until parent-integrated qualification.

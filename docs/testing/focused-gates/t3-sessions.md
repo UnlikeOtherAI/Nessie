@@ -1,7 +1,18 @@
 # T3 session verification gates
 
-Shared session detail: [native recovery checks, original presentation seams and unbound dependencies](../session-detail.md).
-Its [source connection contract](../session-detail-connection.md) adds source/mount/scope binding fixtures to the same gate.
+Cancellation across authenticated mutation renewal is additionally covered by
+`pnpm exec turbo run test --filter=@nessie/client-core --concurrency=1` with the
+same isolated `DATABASE_URL`; the new cases remain unrun.
+
+The private Turbo registry includes the public catalog, control, workspace,
+physical-source, client and interactive focused gates, plus the shared coding
+session MCP gate. Browser/UI suites remain local-only and are not added to CI.
+Long-capture qualification must cover the hard 60-second authority scope, new
+canonical scopes for recovery, five-minute native consent expiry and revoke
+races. Physical idle renewal extends neither authority deadline.
+
+Shared session detail: [native recovery, original host composition and remaining qualification](../session-detail.md).
+Its [source connection contract](../session-detail-connection.md) adds source/mount/scope binding and canonical browser HTTP producer fixtures to the same gate.
 The focused `@nessie/admin#test:session-detail` gate uses Turbo dependency builds;
 the headless `@nessie/admin test:e2e:session-detail` journey is local-only. Both
 are authored but unrun in the detail worker's SOURCE/TINY checkpoint.
@@ -17,20 +28,29 @@ pending UI/WebMCP/internal/external MCP journey.
 The same gate now includes `t3-environment-read-projection.test.ts`: original
 history/stream codec fixtures, cross-thread and remote-environment refusal, and
 unchanged source cursor/count semantics. These tests are authored, not executed.
+
+The broker gate `@nessie/executor-manage#test:t3-session-broker` also includes
+`t3-tool-gateway.test.ts`: original multi-target extraction before routing,
+opaque ID preservation, descriptor/routing substitution refusal, UTF-8 result
+bounds and production gateway refusal/cancellation before service access. These
+negative and codec fixtures prove no positive UOA/native grant. Actor admission,
+operation-bound catalog leases, live executor dispatch and internal/external MCP
+journeys must be qualified together after parent integration. All remain unrun
+under SOURCE/TINY.
 ## Gateway wire
 
 `@nessie/api` declares `test:t3-session-wire`, covering the actual mounted Fastify
 HTTP/RPC registrations and original Effect codecs/framing with synthetic broker
-fixtures. The [gateway record](../../plans/2026-11-07-t3-coding-sessions/gateway.md)
+fixtures, plus real production-ingress rejection before service access. The application
+registration now mounts the actual credential/broker composition. The [gateway record](../../plans/2026-11-07-t3-coding-sessions/gateway.md)
 lists its production binding dependencies and unclaimed acceptance.
 The gate is authored but unrun under the source-only resource restriction.
 
-Parent integration must add `@nessie/api#test:t3-session-wire` to the root Turbo
-registry with `dependsOn: ["@nessie/executor-protocol#build",
-"@nessie/t3-session-source#build"]`, `env: ["DATABASE_URL"]` and `cache: false`.
-It must also reconcile the API lockfile importer for direct
-`@nessie/executor-protocol`, `@nessie/t3-session-source` and `effect@4.1.2`.
-No root lockfile or Turbo registry is edited by this worker.
+The integrated root registry supplies `@nessie/api#test:t3-session-wire` with
+`dependsOn: ["^build"]`, `env: ["DATABASE_URL", "TZ"]` and `cache: false`.
+The private lock includes the API protocol/source/Effect dependencies and the
+browser client hash dependency from the public lock. These source registrations
+have not yet passed frozen installation or a combined build.
 
 After the serial Maxis lane is granted and the owning prerequisites are built,
 export the allocated `DATABASE_URL` and run:
@@ -127,6 +147,20 @@ or reachable broker/tool/UI composition is supplied by this tranche. See the
 [evidence and required contract](../../plans/2026-11-07-t3-coding-sessions/retained-owner-admission.md).
 
 ## Existing capture and contract gates
+Original control adapters: [T12 source boundary and unrun acceptance](../../plans/2026-11-07-t3-coding-sessions/session-control.md).
+The public root `test:t3-session-control-source` gate requires
+`T3_SESSION_CONTROL_REFERENCE`, no build and a 256 MiB heap. The
+`test:t3-session-control` gate depends on the normal public root build, runs at
+512 MiB and covers original intake adapters, exact IDs, internal-command refusal,
+actual original SQLite receipts/reopen and required schedule binding. Run both
+through `scripts/turbo.public.json`, concurrency one, after an explicit serial
+resource grant. No PostgreSQL, native build, provider or browser is involved.
+These gates are authored and unrun; source registration is not qualification.
+Native Codex retained readers have a public `//#test:t3-native-codex` Turbo
+gate with the normal executor build prerequisite. It covers native index and
+history paging, exact home identities, aliases, completeness and privacy using
+synthetic sources; canonical native admission remains unbound. Follow the
+[commands and qualification limits](../../../executor/docs/native-codex-retained-source.md#verification).
 
 Retained capture has a build-free `test:t3-session-import-source` gate on
 `@nessie/executor` with explicit `T3_SESSION_IMPORT_REFERENCE`, concurrency one

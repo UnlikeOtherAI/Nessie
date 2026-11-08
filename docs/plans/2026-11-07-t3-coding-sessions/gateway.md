@@ -1,17 +1,17 @@
 # HTTP and RPC gateway adapter
 
-Status: source implementation, not qualified or mounted in the application.
-This tranche starts from private `426cafa72642f6addd72712779e3da639bb26084`
-and public `7bfc7da24ecc5908004c367e6f21121ad3c83bd8`. It implements the
+Status: production route composition authored and mounted in application source;
+not runtime-qualified. The admitted integration bases are private
+`e348c5e800b910a3567d651fea6ddd4e6430a811` and public
+`c02b036a9f49058d4bcb4def352288515072d604`. It implements the
 transport portion of T09/P02/P08–P10/P36; it does not establish live parity.
 
 `registerT3SessionGateway(app, ingress)` is the production registration export
 in `api/src/services/t3-session-gateway/index.ts`. It registers the five original
 `EnvironmentHttpApi.groups.orchestration` GET paths and `/ws` below
-`/t3/environments/:routeKey`. It has no default ingress. The parent composition
-must bind the real T08 directory/auth and T07 broker before calling it from
-`register-api-routes`; this source does not create alternate authority or advertise
-an unavailable environment. Descriptor, OAuth and ticket routes remain T08-owned.
+`/t3/environments/:routeKey`. `register-api-routes` calls it with the real
+`createT3SessionGatewayIngress(deps)`. Descriptor, OAuth and ticket routes remain
+T08-owned. Route existence does not advertise an available runtime or grant access.
 
 ## Required production binding
 
@@ -36,8 +36,13 @@ credential. It requires:
 
 These are consumer requirements, not a canonical admission producer. No callback,
 test fixture, route key or decoded payload can create the authority they require.
-Real broker and ingress symbol composition remains blocked pending parent
-integration. The gateway rechecks routing before releasing finite responses and
+`ingress.ts` composes `createT3GatewayCredentialIngress` with the integrated
+`createT3GatewayBinding({prisma, humanAuthority, publicOrigin, encryptionKeyRing}, lease, signal)`.
+The origin comes from `resolvePublicOrigin`, never raw forwarded headers. The
+binding resolves a current signed runtime before HTTP admission or socket upgrade;
+failed construction releases the binding and crypto lease. No placeholder
+principal, reference or runtime generation is created by the gateway.
+The gateway rechecks routing before releasing finite responses and
 every stream item; epochs and generations cannot change mid-response.
 
 ## Wire behavior
@@ -56,7 +61,7 @@ RPC uses Effect 4.1.2 `RpcServer` and `RpcSerialization.json`, with
 `RpcGroup.make(...Object.values(ExecutorT3Descriptors))`. It never serves the full
 `WsRpcGroup`. Original payload, success, failure, Chunk/Ack/Interrupt/Exit and
 notification/discard behavior stay in Effect. The package's new
-`RpcOutputProtocol` and `SocketFrameParts` namespaces export the original
+`TerminalOutputProtocol` and `SocketFrameParts` namespaces export the original
 `terminal/OutputProtocol.ts` and `shared/socketFrameParts.ts`; no framing engine
 is copied into Nessie. The existing mounted client URL patch is unchanged.
 
@@ -89,6 +94,24 @@ mutation must reconcile through the broker with the same command identity.
 Client operation-ID persistence for non-command mutations remains a composition
 dependency, not an implicit modification to the original client.
 
+Command initiation now has a committed authority producer at T08 checkpoint
+`878e49fbb01ee028f2b54e74b0db695f8e5a445d`, read through Git but not yet
+parent-integrated here. `createT3GatewayInitiation(actualPrincipal)` accepts an
+issued user credential and derives original web/user provenance. The gateway
+must never accept initiation from original payloads, metadata headers or tool
+arguments. Commands require initiation; reads may omit it. The original request
+digest remains request-only. The admission fingerprint binds initiation,
+provenance, credential reference and digest; the broker must include captured
+initiation in the first-command HMAC and authenticate offer provenance alongside
+the original request.
+
+The admitted `createT3GatewayBinding(deps, lease, signal)` already obtains the
+actual principal internally, but currently has no initiation handoff. T07 owns
+that gateway-specific factory and has been asked to construct initiation there
+or expose its exact typed handoff. No ignored extra argument or unused authority
+factory is installed at the API boundary. Final command composition awaits that
+parent-integrated consumer; the authority producer alone does not enable it.
+
 `vcs.listRefs` has an input-dependent exception to its generic ledger entry:
 decoded `refresh === true` requires mutation admission and a
 `durable-command-or-delivery` receipt. Omitted/false `refresh` remains a read;
@@ -104,27 +127,13 @@ metadata, never a grant: the canonical broker must obtain mutation admission,
 claim/reconcile the receipt and fence the workspace before releasing a refresh.
 The gateway does not implement those owners' authority or receipt transaction.
 
-The protocol owner is moving this input policy into the public shared export
-`executorT3RpcInputPolicy(method, decodedInput)` and descriptor metadata. Once
-parent-integrated, the gateway must consume that export instead of maintaining
-its local condition. Direct stream dispatch now validates the complete original
+The gateway consumes the integrated public shared exports
+`executorT3RpcInputPolicy(decodedRequest)` and `executorT3RpcOperationPolicy(method)`;
+there is no local refresh-condition implementation. Direct stream dispatch validates the complete original
 request and stream method kind before opening broker demand, just as finite
 dispatch validates its request. A finite refresh cannot enter via the stream API.
 
-The canonical environment services at private
-`8ae875fdec1f95ba0b278422d9c5b63a760af928` are a known dependency. That checkpoint's
-`requireT3EnvironmentTransport` still refuses transport, and it is not integrated
-into this worker's base. The credential/cryptography owner is adapting to
-`T3GatewayIngress`; T07 owns the single signed bounded lane and canonical request
-dispatch; source-local read/publication grants remain another required producer.
-Once those implementations are parent-integrated, final composition must mount
-`registerT3SessionGateway` through the real application registration. The exported
-factory alone is not final delivery. Do not import an unintegrated sibling branch
-or use structural proof-target validation as cryptographic proof.
-
-Credential checkpoint `70dfd4f9059a2d208f964b9cf652af16f9742dcf` has been read
-through Git, without integration here. Its actual
-`createT3GatewayCredentialIngress(deps)` yields a crypto lease with
+The integrated `createT3GatewayCredentialIngress(deps)` yields a crypto lease with
 `invalidated`, `current('read' | 'command')` and `close()`. Current returns the
 opaque `T3AuthenticatedCredential`, not executor routing. Followup
 `da8a461a9de6e94fed7d785e6ec4598629e90901` moves all environment error mapping
@@ -132,16 +141,11 @@ into the canonical `t3AuthFailure`: credential/proof/scope failures retain raw
 401/400 bodies; missing source/result/native grants, authority outages and
 offline/unbound transport return sanitized original 500s. Both HTTP and
 pre-upgrade RPC now call that canonical mapping directly. The local error-code
-classification has been removed. These imports require the parent-integrated
-followup before qualification.
+classification has been removed. The canonical signed-lane routing resolver owns
+`runtimeGeneration`; the gateway never derives it from credential metadata.
 
-T07's public signed lane checkpoint
-`14d3958334208a6c632554767c34326cc9c22d9a` has also been read through Git.
-Concrete composition still needs its private `createT3BrokerBinding` and the
-canonical signed-lane routing resolver (particularly `runtimeGeneration`).
 T08's `captureT3CredentialReference`, `prepareT3OperationAdmission`,
-`consumeT3OperationAdmission` and `projectT3OperationResult` are now committed
-at `da8a461a9de6e94fed7d785e6ec4598629e90901`, but not integrated here. The
+`consumeT3OperationAdmission` and `projectT3OperationResult` are integrated. The
 capture function checks the actual issued principal through a WeakSet; a
 serialized reference must be refreshed against current human, credential and
 source authority. The committed result projector only releases
@@ -152,6 +156,10 @@ remaining producers, not successful empty responses. A credential lease
 alone never authorizes dispatch. Neither actor-only persistence nor a generated
 runtime identity may fill the gap. Retained-read grants and the protected issuer
 must be real and current before these gates can admit a request.
+The admitted broker also needs bounded signed-runtime invalidation while a socket
+has no active operations; its current binding checks signed routing on demand,
+but idle crypto renewal alone does not prove lane liveness. This exact dependency
+has been sent to T07. No idle-lane revocation journey is claimed.
 
 ## Verification and integration still required
 
@@ -163,6 +171,11 @@ lane loss, stale epoch and receipt identity. They are not a UOA, custody,
 retained-history or durable broker acceptance proof.
 Additional authored fixtures cover actual credential-error mapping, spent-ticket
 rejection before upgrade, missing-grant failures and finite-via-stream rejection.
+Production-ingress fixtures call the real constructors and registration, refusing
+absent/malformed credentials and a missing configured origin before any service
+access. They create no successful synthetic principal or authority. There are
+22 authored wire fixtures, including forged top-level/payload initiation rejection;
+none has run at this source checkpoint.
 
 Only Node 24.19.0 builtin syntax checks (384 MiB maximum) and `git diff --check`
 have run. No dependency install, compiler, test suite, database, server/browser,
