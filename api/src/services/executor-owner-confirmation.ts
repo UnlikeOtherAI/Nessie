@@ -59,7 +59,9 @@ export const confirmExecutorOwner = async (
     id: executorId, organizationId: actor.tenant.organizationId, pairingOwnerUserId: userId,
     removedAt: null, status: { not: 'revoked' },
   } }) ?? notFound()
-  if (!await executorOwnerConfirmationNeeded(prisma, executor, actor.actionContext.uoaIdentity)) return { confirmed: true }
+  if (!await executorOwnerConfirmationNeeded(prisma, executor, actor.actionContext.uoaIdentity)) {
+    return { confirmed: true }
+  }
   const identity = actor.actionContext.uoaIdentity
   if (!identity || !await liveProof(prisma, identity)) signInAgain()
   // The same live UOA read a pairing claim makes, scoped to the selected team.
