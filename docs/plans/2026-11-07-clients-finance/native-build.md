@@ -44,3 +44,9 @@ Parent wiring checks on Minis: pinned pnpm 10.22.0 frozen lockfile validation pa
 ## Native ledger source integration
 
 The scoped ledger foundation 3f52d63e8114d1d8c3a0085e6ecdfac543121f48 is integrated as 79fff87f16. Parent review corrected malformed capacity readback and transaction-id comparison in 1dfa8be9f9. The three direct modules are exported through the shared schema barrel and test:finance-native-ledger is registered for schemas/API/Turbo and the focused catalog. Actual native-consumer auditing covers those browser/API contracts; the Prisma generator remains a separate build input. The SQL candidate remains outside canonical migrations, unapplied and unaccepted until isolated Maxis execution/drift/invariant checks. No issuance or UI capability is enabled.
+
+## Native candidate verification in progress
+
+The parent prepared the clean Maxis verification checkout at 18d6388c7d3ecb395e2ec49d9dc0b1267b62a881 on verify/native-finance-candidate-20261108. The SQL candidate digest is 938a9ce22bc081c71873a16950b61d835ffd95192d9b33c320479b6f45124451. It includes the one-issued-invoice-per-source-draft barrier across revisions. No canonical migration has been created or committed.
+
+Native-candidate-1 timed out because the Windows pg_ctl launcher waited on inherited output handles; PostgreSQL had briefly reached ready but no SQL ran. Native-candidate-2 fixed that launcher and stopped its owned cluster normally after the old controller’s postgres role proved wrong for this retained cluster. The retained cluster manifest/launcher identifies clients_finance_owner. Native-candidate-3 uses that verified role, a fresh exclusive clients_finance_native database, 750 canonical migrations, candidate transaction, drift inspection, owned Prisma generation and focused Turbo cases. Its results are pending; no PostgreSQL or storage acceptance is claimed. Earlier logs and external state remain preserved.
