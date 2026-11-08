@@ -51,8 +51,8 @@ retain their calendar day in the selected reporting timezone: this is cash by
 transaction date, not invoice accrual, statutory profit, VAT or tax due.
 
 `ReportRecords` owns retained report snapshots, a selected source category/return
-surface, analysis definitions, previews and saved immutable results. Report entry
-commits the picker scope; retry/source return retains it. Rate correction refreshes
+surface, analysis definitions, previews and saved immutable results. The authored Travel analysis is initialized as a saved immutable cash snapshot.
+Report entry commits the picker scope; retry/source return retains it. Rate correction refreshes
 the selected report from that same scope. Saved analyses keep their historical
 snapshot until explicitly edited and previewed again.
 
@@ -77,7 +77,10 @@ Preserve these small composition changes when integrating other branches:
    `FinanceReportChart`; ordinary source images keep their prior path.
 5. All seven Finance catalogs: `reports.*` controls/help and
    `validation.analysisInvalid`.
-6. Two old report assertions in `finance-session.test.ts` and
+6. `FinancePage.tsx`, `FinanceMockScreen.tsx`, `finance-surfaces.ts`: declared
+   `reportSource` query identity uses the shared route/Back ledger. Source
+   selection follows its address; ordinary menu links clear that view.
+7. Two old report assertions in `finance-session.test.ts` and
    `finance-session-settings.test.ts` now inspect canonical totals/chart data
    instead of the superseded baked SVG and incomplete seed-only total.
 
@@ -88,7 +91,7 @@ receipt authority, ledger reducer or business reducer was replaced. No root-owne
 ## Verification record
 
 At this implementation checkpoint, the focused unit-only Turbo gate passed
-142 tests, zero failures/skips, with an explicitly dummy `DATABASE_URL`; no
+144 tests, zero failures/skips, with an explicitly dummy `DATABASE_URL`; no
 DB coverage is claimed. All seven translation catalogs, source parity
 (547 desktop/547 phone screens) and navigation gates passed. Final focused
 lint/type/browser receipts and screenshot inspection are recorded below after

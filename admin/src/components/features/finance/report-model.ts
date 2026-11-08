@@ -6,6 +6,7 @@ import { selectFinanceReportScope, type ReportScope } from './settings-model'
 export type ReportQuery = ReportScope & {
   accountIds?: string[]; categories?: string[]; tags?: string[]; currencies?: string[]
   kinds?: NonNullable<FinanceMovement['kind']>[]
+  flow?: 'income' | 'spending'
 }
 export type ReportExclusion = 'missing-rate' | 'invalid-amount' | 'invalid-date' | 'invalid-split'
   | 'transfer' | 'adjustment'
@@ -88,6 +89,9 @@ export const selectFinanceReportSnapshot = (session: FinanceSession,
     && (!query.accountIds?.length || query.accountIds.includes(row.accountId ?? ''))
     && (!query.currencies?.length || query.currencies.includes(row.currency))
     && (!query.kinds?.length || query.kinds.includes(row.kind!))
+    && (!query.flow || (query.flow === 'income'
+      ? row.kind === 'income' || row.kind === 'refund' && Number(row.amount) < 0
+      : ['expense', 'fee'].includes(row.kind!) || row.kind === 'refund' && Number(row.amount) >= 0))
     && (!query.tags?.length || query.tags.every(tag => reportTags(row.tags).includes(tag))))
   const sources = rows.map(row => source(session, row, query)).filter(item => !query.categories?.length
     || item.allocations.some(part => query.categories!.includes(part.category)))

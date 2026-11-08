@@ -1,4 +1,4 @@
-import { initialReportRecords, type ReportRecords } from './analysis-model'
+import { buildFinanceAnalysis, defaultAnalysis, initialReportRecords, type ReportRecords } from './analysis-model'
 import type { MockFormState } from './mock-form-state'
 import type { MockAction, MockNode, MockScreen, MockState } from './mock-types'
 import { initialFinanceCategories, initialFinanceSettings, type FinanceSettings } from './settings-model'
@@ -35,14 +35,19 @@ export type FinanceSession = MockFormState & {
 export type FinanceTransition = { session: FinanceSession; destination?: string }
 export type FinanceCommand = { screen: string; nodeId?: string; actions: MockAction[]; businessListRoute?: string }
 
-export const initialFinanceRecords = (): FinanceRecords => ({
+export const initialFinanceRecords = (): FinanceRecords => {
+  const records: FinanceRecords = {
   reports: initialReportRecords(), receipts: initialReceiptDomain(), categories: initialFinanceCategories(),
   movements: Object.fromEntries(Object.entries(businessSeedMovements())
     .map(([id, row]) => [id, structuredClone(seededFinanceMovements.find(seed => seed.id === id) ?? row)])), rates: [],
   settings: initialFinanceSettings(),
   business: initialBusinessRecords(),
   ledger: initialLedgerRecords(),
-})
+  }
+  records.reports.analyses.travel = buildFinanceAnalysis({ records, fields: {}, savedFields: {}, state: {},
+    epoch: 0, menuScreen: 'overview' }, defaultAnalysis(), 'travel')
+  return records
+}
 
 export const financeField = (session: FinanceSession, screen: string, id: string, initial = ''): string =>
   session.fields[`${screen}:${id}`] ?? initial
