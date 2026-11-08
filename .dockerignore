@@ -8,6 +8,7 @@
 .git
 **/.git
 **/.artifacts
+executor/packaging/session-engine/.npmrc
 **/target
 .github
 .worktrees
