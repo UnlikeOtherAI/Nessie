@@ -37,6 +37,29 @@ user flow. Three-source listing and live T3 parity remain implementation work,
 not delivered behavior. The [acceptance criteria](parity.md#three-source-acceptance)
 define the required comparison.
 
+## Page-assistant and agent access
+
+Every delivered session capability must be reachable through WebMCP for the
+page assistant and MCP for internal and external agents, as explicitly requested
+on 8 November. This includes discovery and source filters, full history,
+creation, lifecycle, queue and run control, structured requests, secret delivery,
+files, review, lineage and supported interactive resources. UI, WebMCP and MCP
+must call the same admitted operations; no surface may bypass selected-team,
+source, ownership, sharing, custody or revocation checks.
+
+Reuse the existing site-agent capability registry and MCP tool-group machinery.
+Preserve original identities, operation IDs, receipts, paging, cancellation and
+uncertain outcomes across all callers. Sensitive input uses the canonical secret
+reference/file path; neither tool arguments nor results may expose raw secrets.
+Streaming resources need bounded supported resource handles, not unbounded JSON
+tool results. Unavailable capabilities return their real prerequisite state.
+
+Acceptance requires a capability-to-UI/WebMCP/MCP coverage inventory and actual
+execution through each applicable surface, including denied, revoked, retry and
+reconnect cases. Tool registration alone is not delivery. Follow the existing
+[site-agent toolbox](../../site-agent-toolbox.md) and
+[capability verification](../../testing/site-agent-capabilities.md).
+
 ## Table of Contents
 
 - [Protocol and ownership](protocol.md)
