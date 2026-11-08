@@ -6,6 +6,8 @@ import { buildFinanceAnalysis, defaultAnalysis, withReports } from '../src/compo
 import { projectReportPages } from '../src/components/features/finance/report-presentation'
 import type { ReportChartData } from '../src/components/features/finance/report-chart'
 import type { MockNode, MockScreen } from '../src/components/features/finance/mock-types'
+import { financeAuthoredScreen } from '../src/components/features/finance/finance-presentation-copy'
+import { appendFinanceContent } from '../src/components/features/finance/finance-records'
 
 const screens = JSON.parse(readFileSync(new URL('../src/components/features/finance/data/desktop.json', import.meta.url),
   'utf8')) as Record<string, MockScreen>
@@ -56,4 +58,12 @@ test('a transaction count has no empty currency column and keeps every count', (
   assert.deepEqual((table.props!.columns as { label: string }[]).map(column => column.label), ['Month', 'Transaction count'])
   assert.deepEqual((table.props!.rows as Record<string, string>[]).map(row => Number(row.c1)),
     preview.points.map(point => point.value))
+})
+
+test('connection implementation copy leaves only the immutable authored template, never a customer projection', () => {
+  const authored = financeAuthoredScreen(screens.connections!)
+  assert.equal(nodes(authored.content).some(node => node.id === 'paragraph_1562'), false)
+  const text = 'Existing Nessie connection surface. Finance reuses these accounts and tool grants.'
+  const projected = appendFinanceContent(authored, [{ id: 'customer-note', component: 'paragraph', props: { text } }])
+  assert.equal(nodes(projected.content).find(node => node.id === 'customer-note')!.props!.text, text)
 })

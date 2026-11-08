@@ -63,7 +63,7 @@ export const financePresentationValue = (value: unknown): unknown => {
 
 /** Adapt only immutable authored inputs. Customer edits and projected record values never pass through this map. */
 export const financeAuthoredScreen = (screen: MockScreen): MockScreen => {
-  const nodes = (items: MockNode[]): MockNode[] => items.map(node => ({ ...node,
+  const nodes = (items: MockNode[]): MockNode[] => items.filter(node => node.id !== 'paragraph_1562').map(node => ({ ...node,
     props: financePresentationValue(node.props) as MockNode['props'],
     ...(node.children ? { children: nodes(node.children) } : {}),
   }))
