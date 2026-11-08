@@ -1,3 +1,4 @@
+import { executorHumanAssignmentWhere } from './executor-private-assignment-authority.js'
 import { executorHumanOrganizationRole, executorHumanSharingScope } from './executor-human-authority.js'
 import { randomBytes } from 'node:crypto'
 
@@ -166,7 +167,7 @@ export const resolveExecutorAvailabilityCandidates = async (
         ...(context.projectId ? [{ projectId: context.projectId, scopeKind: 'project' as const }] : []),
         {
           privateAssignments: {
-            some: { principalKind: 'user', userId: actorUserId },
+            some: executorHumanAssignmentWhere(actorUserId, actorContext),
           },
           scopeKind: 'private',
         },
@@ -184,7 +185,7 @@ export const resolveExecutorAvailabilityCandidates = async (
       privateAssignments: {
         where: {
           OR: [
-            { principalKind: 'user', userId: actorUserId },
+            executorHumanAssignmentWhere(actorUserId, actorContext),
             { agentId: agent.id, principalKind: 'agent' },
           ],
         },

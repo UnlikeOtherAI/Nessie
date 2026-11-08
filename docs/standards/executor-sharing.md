@@ -95,6 +95,72 @@ shares. Sharing candidates belong to the connection's team. Private projects
 are offered only to their members. Removing access fences existing commands and
 ends affected use; sharing and its audit event commit together.
 
+## Human assignment authority
+
+The Computers **People** tab and its `GET/PUT /api/executors/:id/sharing`
+doorway own human whole-computer grants. Pairing and the assistant's prepared
+private-assignment tool use the same product writer. Organisation Owner/Admin
+roles grant no private-computer bypass; a computer administrator remains
+different from the person who paired it. Session shares remain separate read
+grants and confer no whole-computer access, Close or input authority.
+
+In a bound organisation, a grant requires the original local UUID **and**
+`ExecutorPrivateAssignment.userUoaSubject`, an exact, nonempty UOA subject.
+`invalidatedAt` fences a withdrawn reference. These two fields are product grant
+metadata, not a durable UOA roster or authorization verdict. Reads require a
+current application-owned human admission and exact selected-team placement;
+management rosters also filter recipients through a fresh subject-bound
+exact-team UOA roster. Project membership is product data, consulted only after
+current selected-team admission. No bound human path reads local organisation
+or team membership as authority or persists UOA profiles/memberships.
+
+Writes refresh the same original actor through the generic admission factory
+before transaction locks. Target preparation uses the existing subject-bound
+UOA roster APIs, validates active organisation/team roles, and only then obtains
+the canonical stable-subject-only foreign-key anchor. An opaque roster snapshot
+expires thirty seconds from the start of its read and cannot survive JSON or
+cross actor, custody or team boundaries. The applying transaction locks the
+computer, original actor/target UUIDs, organisation, team and owning project;
+it consumes original custody again and checks the exact target UUID/subject.
+Administrator continuity checks lock remaining administrator references too.
+Prepared human confirmations retain the original actor reference and target
+subject in their existing digest-protected continuation. A later login or a
+changed subject must prepare a new change. Explicit removal needs current
+manager standing, not the recipient's continued membership.
+
+Additive migration `20261108003000_executor_private_assignment_subject_authority`
+replaces the obsolete membership-mirror trigger without editing its immutable
+`20260812110000_executor_persistence` source. Its upgrade binds an existing grant
+only through its original `user_id` and exact `users.uoa_sub`; it joins no
+membership/profile table and never rewrites IDs. Unresolvable or malformed bound
+references remain retained, invalidated rows. The SQL guard requires a private
+machine, exact matching subject for a bound human, and the existing same-org
+agent structure. Only a genuinely unbound organisation uses local active
+membership. A non-null blank or whitespace binding never selects that branch.
+SQL does not call UOA; fresh membership and management entitlement belong to the
+application boundary, not to a caller-provided subject column.
+The existing deployment incompatibility manifest requires old API/worker replicas
+to drain before this migration: old readers ignore invalidation and old writers
+omit the subject pin. Do not run both authority generations during the cutover.
+
+Subject changes and bound computer owner, organisation, team or scope changes
+invalidate human grants. Bound team-reference or owning-project organisation
+changes do so too, including changes to an explicit legacy sharing-team placement.
+Restoring an earlier reference does not clear the timestamp.
+Local owner/team changes retain the unbound membership semantics. To reactivate
+a row, an explicitly authorized current manager must issue a new set operation:
+the writer validates the current exact recipient, pins its subject and clears
+`invalidatedAt` together. It never clears the fence on a read or a login. A
+computer without any surviving management entitlement needs a fresh pairing;
+an organisation administrator cannot recover it by bypassing private grants.
+
+Verification uses the [focused assignment gate](../testing/executor-focused-gates.md).
+The implementation checkpoint has not yet run database migrations, Turbo tests,
+typechecks or a live UOA/browser flow; those require the coordinator's resource
+handoff. Synthetic signed UOA transport proves the application contract only
+after those gates run. No provider, vault, native build or installation is part
+of this backend change.
+
 ## Machine capabilities and sessions
 
 A correctly signed capability report takes effect immediately. There is no
