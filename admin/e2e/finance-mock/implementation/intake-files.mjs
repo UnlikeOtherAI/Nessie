@@ -65,6 +65,7 @@ try {
         await page.getByLabel('Search receipts', { exact: true }).fill(text)
         await page.getByRole('row').filter({ hasText: text }).getByRole('button').first().click()
       } else if (await screen('transactions').isVisible()) {
+        await page.getByLabel('Search transactions', { exact: true }).fill(text)
         await page.getByRole('row').filter({ hasText: text }).getByRole('button').first().click()
       } else await page.getByRole('button').filter({ hasText: text }).first().click()
     }
@@ -300,7 +301,7 @@ try {
     dirty: Boolean(execFileSync('git', ['status', '--porcelain'], { cwd: REPO_ROOT, encoding: 'utf8' }).trim()),
     base, adminPort: ADMIN_PORT, widths: [1280, 390], errors: [], apiRequests: [], results, downloads,
   }, null, 2))
-  if (!base) {
+  if (!base && process.env.FINANCE_INTAKE_INTEGRATION !== '1') {
     const before = JSON.parse(await readFile(resolve(output, '../before/results.json'), 'utf8'))
     await writeFile(resolve(output, '../pairs.json'), JSON.stringify(results.map(item => ({
       name: item.name, width: item.width, after: `after/${item.name}-${item.width}.png`,
