@@ -162,3 +162,7 @@ packages, started a server, run package/SQL/UI suites or captured screenshots.
 Runtime, manual user-flow, physical-device and upstream-account verification
 remain unclaimed. The coordinator must record exact revision/host/outcomes after
 Maxis execution. No central evaluation or build-progress checkbox is changed.
+
+## Integration review safeguards
+
+Procedure identity matches specific routes before splats; /finance/live/* cannot shadow the exact client template. Periodic capability renewal now leaves the structural role/search controls mounted and focused while clearing protected rows/actions. Toggling source admission retires the dependent directory query generation; fresh capability admission cannot reuse a cached pre-renewal row. Result navigation and paging check both live leases. CRM hosts pass their known semantic person/business role so reciprocal sections retain the source’s actual denied, unsupported, unavailable or unconfigured state before resolution. Namespace/authority/native-object checks still refuse source substitution. Component regressions explicitly hold an old successful response across a new eligible principal and test renewal focus/cursor with a controlled clock. Browser evidence remains pending.

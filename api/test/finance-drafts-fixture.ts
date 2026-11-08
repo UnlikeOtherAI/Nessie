@@ -4,6 +4,7 @@ import type { FileService } from '@nessie/runtime'
 import { FinanceDraftContentSchema } from '@nessie/schemas'
 import { createFinanceClientFixture, FINANCE_TEST_ENDPOINT } from './finance-clients-fixture.js'
 import { createFinanceDraftService } from '../src/services/finance-drafts/service.js'
+import { createFinanceDraftHumanAuthority } from './finance-drafts-authority.fixture.js'
 import { registerFinanceDraftRoutes } from '../src/routes/finance-drafts.js'
 import { createPolicyRule } from '../src/services/policy-rules.js'
 import type { RouteDeps } from '../src/routes/types.js'
@@ -13,6 +14,7 @@ export const createFinanceDraftFixture = async () => {
   const f = await createFinanceClientFixture()
   const capability = await f.service.capabilities(f.state.actor)
   if (capability.state !== 'ready') throw Error('Fixture CRM binding is not ready')
+  const human = await createFinanceDraftHumanAuthority(f)
   const reference = { organizationId: f.org.id, teamId: f.team.id, provider: 'deepcrm' as const,
     authorityBindingId: capability.binding.authorityBindingId,
     nativeObjectId: f.state.companyObjectId, nativeRecordId: 'record-1' }
@@ -58,8 +60,8 @@ export const createFinanceDraftFixture = async () => {
     return { attachment, channel }
   }
   // Draft history has no legal retention/erasure policy yet. Do not bypass its SQL guards for test cleanup.
-  // The coordinator destroys this dedicated disposable database after the whole bounded gate.
-  const close = async () => { await f.app.close(); await f.prisma.$disconnect() }
-  return { ...f, reference, content, request, save, drafts, deps, grants, linkedFile, headers,
+  // Retain the dedicated database and failure history until the coordinator verifies a corrected rerun.
+  const close = async () => { await f.app.close(); await human.close(); await f.prisma.$disconnect() }
+  return { ...f, human, reference, content, request, save, drafts, deps, grants, linkedFile, headers,
     byteReads: () => byteReads, close }
 }

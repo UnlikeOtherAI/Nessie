@@ -50,23 +50,23 @@ dbTest('draft HTTP inventory and stable detail survive CRM denial with exact mon
 dbTest('principal grants and live selected team never inherit owner, admin or ambient project reach', async t => {
   const f = await createFinanceDraftFixture(); t.after(f.close)
   const body = f.request(); assert.equal((await f.save(body)).statusCode, 200)
-  const original = structuredClone(f.state.actor)
-  f.state.actor.actor.roles = ['owner']
-  f.state.actor.tenant.teamId = f.sibling.id
-  f.state.actor.actionContext.uoaTeamRoles = { [f.team.externalTeamId!]: 'member' }
+  const original = f.state.actor
+  f.state.actor = { ...original, actor: { ...original.actor, roles: ['owner'] },
+    tenant: { ...original.tenant, teamId: f.sibling.id },
+    actionContext: { ...original.actionContext, uoaTeamRoles: { [f.team.externalTeamId!]: 'member' } } }
   const before = f.calls.length
-  assert.equal((await f.app.inject({ url: '/api/finance/drafts/' + body.draftId })).statusCode, 404)
+  assert.equal((await f.app.inject({ url: '/api/finance/drafts/' + body.draftId })).statusCode, 403)
   assert.equal(f.calls.length, before)
-  assert.equal((await f.save(body)).statusCode, 404)
+  assert.equal((await f.save(body)).statusCode, 403)
   assert.equal(f.calls.length, before, 'foreign write scope performs no source read')
-  f.state.actor = structuredClone(original)
+  f.state.actor = original
   const other = await f.prisma.user.create({ data: { uoaSub: 'draft-other-' + randomUUID(), superAdmin: true } })
-  f.state.actor.actor.actorId = other.id; f.state.actor.actor.roles = ['admin']
-  f.state.actor.actionContext.uoaIdentity!.subject = other.uoaSub!
+  f.state.actor = { ...original, actor: { ...original.actor, actorId: other.id, roles: ['admin'] },
+    actionContext: { ...original.actionContext,
+      uoaIdentity: { ...original.actionContext.uoaIdentity!, subject: other.uoaSub! } } }
   assert.equal((await f.app.inject({ url: '/api/finance/drafts/' + body.draftId })).statusCode, 403)
   assert.equal((await f.app.inject({ url: '/api/finance/drafts/receipts/' + body.key })).statusCode, 403)
-  f.state.actor = original
-  f.state.actor.tenant.projectId = randomUUID()
+  f.state.actor = { ...original, tenant: { ...original.tenant, projectId: randomUUID() } }
   assert.equal((await f.app.inject({ url: '/api/finance/drafts/' + body.draftId })).statusCode, 200)
   const edit = f.grants.find(rule => rule.action === 'edit')!
   await f.prisma.policyRule.update({ where: { id: edit.id }, data: { effect: 'deny' } })

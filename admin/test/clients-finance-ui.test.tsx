@@ -7,8 +7,9 @@ import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { AuthSessionContext, type AuthSessionContextValue } from '../src/providers/auth-session-context'
+import { FinanceLiveClients } from '../src/components/features/finance/live/FinanceLiveClients'
 import { ClientFinanceContext } from '../src/components/features/finance/live/ClientFinanceContext'
-import { parseUserId } from '@nessie/schemas'
+import { parseUserId, type FinanceClientRoleCapability, type FinanceClientFailureState } from '@nessie/schemas'
 import { makeMe } from '../e2e/live-entitlements/data'
 
 const me = makeMe('member')
@@ -26,7 +27,7 @@ const resolution = { binding, provenance, client: { reference, role: 'person', d
   schemaVersion: '1', recordVersion: '1', redactedKeys: ['private_email'],
   contactFields: [{ key: 'email', label: 'Email', type: 'email', value: 'permitted@example.invalid' }] } }
 
-const mount = async () => {
+const mount = async (options: { picker?: boolean; crm?: boolean } = {}) => {
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'http://localhost:5455/finance/live/clients' })
   const previous = new Map<string, PropertyDescriptor | undefined>()
   for (const [key, value] of Object.entries({ window: dom.window, document: dom.window.document,
@@ -44,15 +45,24 @@ const mount = async () => {
   dom.window.clearInterval = id => { timers.delete(id) }
   let currentBinding = binding
   let failed = false
-  let finish: (() => void) | null = null
+  const finishes: Array<() => void> = []
   let hold = false
+  let holdCapabilities = false
+  let currentRoles = roles as FinanceClientRoleCapability[]
   const calls: string[] = []
   const api = { get: async (path: string) => {
     calls.push(path)
-    if (path.endsWith('/capabilities')) return { state: 'ready', binding: currentBinding, roles, provenance }
-    if (hold) await new Promise<void>(done => { finish = done })
-    if (failed) throw new ApiClientError('Denied', 'FINANCE_CLIENT_NOT_FOUND', 404, { state: 'not_found' })
-    return resolution
+    const capability = path.endsWith('/capabilities')
+    const role = new URL(path, 'http://localhost').searchParams.get('role') ?? 'business'
+    const result = structuredClone(capability ? { state: 'ready', binding: currentBinding, roles: currentRoles, provenance }
+      : path.includes('/resolve?') ? resolution : { binding: currentBinding, provenance,
+          records: [{ ...resolution.client, role, displayName: 'Permitted exact ' + role,
+            reference: { ...reference, nativeObjectId: 'native-' + role } }], nextCursor: null, coverage: 'exhausted' })
+    const failedAtStart = failed
+    if (capability ? holdCapabilities : hold) await new Promise<void>(done => { finishes.push(done) })
+    if (!capability && failedAtStart)
+      throw new ApiClientError('Denied', 'FINANCE_CLIENT_NOT_FOUND', 404, { state: 'not_found' })
+    return result
   } } as unknown as ApiClient
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity },
     mutations: { gcTime: Infinity } } })
@@ -60,7 +70,10 @@ const mount = async () => {
   const render = async (session = me) => act(async () => root.render(h(QueryClientProvider, { client },
     h(AuthSessionContext.Provider, { value: { me: session } as AuthSessionContextValue },
       h(ApiClientProvider, { client: api }, h(MemoryRouter, null,
-        h(ClientFinanceContext, { reference })))))))
+        options.picker ? h(FinanceLiveClients) : options.crm
+          ? h(ClientFinanceContext, { crm: { provider: 'deepcrm', teamId: binding.teamId,
+            authorityId: binding.authorityId, role: 'person', objectId: reference.nativeObjectId,
+            recordId: reference.nativeRecordId } }) : h(ClientFinanceContext, { reference })))))))
   const flush = async () => act(async () => { await new Promise(done => setTimeout(done, 0)) })
   const waitFor = async (check: () => boolean) => {
     for (let n = 0; n < 60 && !check(); n++) await flush()
@@ -71,7 +84,10 @@ const mount = async () => {
     setFailure: (value: boolean) => { failed = value },
     replaceBinding: () => { currentBinding = { ...binding, authorityBindingId: binding.namespaceId } },
     hold: () => { hold = true },
-    release: () => { hold = false; finish?.() },
+    holdCapabilities: () => { holdCapabilities = true },
+    setRoleFailure: (state: FinanceClientFailureState) => { currentRoles = currentRoles.map(role =>
+      role.role === 'person' ? { role: 'person', state, code: 'FIXTURE_' + state } : role) },
+    release: () => { hold = false; holdCapabilities = false; for (const done of finishes.splice(0)) done() },
     cycle: async () => act(async () => { for (const callback of [...timers.values()]) callback() }),
     visibility: async (value: string) => act(async () => {
       visible = value; dom.window.document.dispatchEvent(new dom.window.Event('visibilitychange'))
@@ -138,5 +154,58 @@ test('visible renewal failure and hidden-tab resume retire the previous protecte
     ui.hold(); await ui.visibility('visible')
     assert.equal(ui.text().includes('Permitted exact person'), false)
     ui.release(); await ui.waitFor(() => ui.text().includes('Permitted exact person'))
+  } finally { await ui.close() }
+})
+
+test('capability renewal retires rows while keeping focused picker controls and cursor mounted', async () => {
+  const realNow = Date.now
+  let now = realNow()
+  Date.now = () => now
+  const ui = await mount({ picker: true })
+  try {
+    await ui.render(); await ui.waitFor(() => ui.text().includes('Permitted exact business'))
+    const input = ui.dom.window.document.querySelector<HTMLInputElement>('input[type="search"]')!
+    const setter = Object.getOwnPropertyDescriptor(ui.dom.window.HTMLInputElement.prototype, 'value')!.set!
+    await act(async () => {
+      setter.call(input, 'Harbour'); input.dispatchEvent(new ui.dom.window.Event('input', { bubbles: true }))
+    })
+    await ui.waitFor(() => ui.calls.some(path => path.includes('query=Harbour')))
+    input.focus(); input.setSelectionRange(3, 3)
+    ui.holdCapabilities(); now += 25000; await ui.cycle(); await ui.flush()
+    assert.equal(ui.text().includes('Permitted exact business'), false)
+    assert.equal(ui.dom.window.document.querySelector('input[type="search"]'), input)
+    assert.equal(ui.dom.window.document.activeElement, input)
+    assert.equal(input.value, 'Harbour'); assert.equal(input.selectionStart, 3)
+    now += 6000; await ui.flush()
+    assert.equal(ui.text().includes('Permitted exact business'), false)
+    ui.release(); await ui.waitFor(() => ui.text().includes('Permitted exact business'))
+    assert.equal(ui.dom.window.document.activeElement, input)
+    assert.equal(input.selectionStart, 3)
+  } finally { Date.now = realNow; await ui.close() }
+})
+test('reciprocal semantic roles retain denied, unsupported and unavailable states without resolving a record', async () => {
+  for (const [state, copy] of [['denied', 'do not have access'], ['unsupported', 'not supported'],
+    ['unavailable', 'could not be loaded'], ['unconfigured', 'not configured']] as const) {
+    const ui = await mount({ crm: true })
+    try {
+      ui.setRoleFailure(state); await ui.render()
+      await ui.waitFor(() => ui.text().includes(copy))
+      assert.equal(ui.calls.some(path => path.includes('/resolve?')), false)
+      assert.equal(ui.text().includes('Permitted exact person'), false)
+    } finally { await ui.close() }
+  }
+})
+test('an old successful response cannot repaint after a principal change while the pilot remains enabled', async () => {
+  const ui = await mount()
+  try {
+    ui.hold(); await ui.render()
+    await ui.waitFor(() => ui.calls.some(path => path.includes('/resolve?')))
+    ui.setFailure(true)
+    await ui.render({ ...me, user: { ...me.user, id: parseUserId(binding.namespaceId), superAdmin: true } })
+    await ui.waitFor(() => ui.calls.filter(path => path.includes('/resolve?')).length === 2)
+    ui.release()
+    await ui.waitFor(() => ui.text().includes('unavailable or you do not have access'))
+    assert.equal(ui.text().includes('Permitted exact person'), false)
+    assert.equal(ui.text().includes('permitted@example.invalid'), false)
   } finally { await ui.close() }
 })

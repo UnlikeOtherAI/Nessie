@@ -30,7 +30,7 @@ const useFinanceRead = <T>(key: unknown[], load: () => Promise<T>, enabled: bool
   const generation = useRef({ value: 0 })
   const lifetime = useRef({ mounted: false })
   const minimum = useRef(Date.now())
-  const boundary = JSON.stringify([admission.identity, covered, visible])
+  const boundary = JSON.stringify([admission.identity, covered, visible, enabled])
   const previousBoundary = useRef(boundary)
   if (previousBoundary.current !== boundary) {
     previousBoundary.current = boundary
@@ -98,13 +98,13 @@ export const useFinanceClientCapabilities = () => {
   return useFinanceRead(['capabilities'], async () =>
     FinanceClientCapabilitiesSchema.parse(await api.get('/api/finance/clients/capabilities')), true)
 }
-export const useFinanceClientSearch = (query: FinanceClientSearchQuery, fence: string) => {
+export const useFinanceClientSearch = (query: FinanceClientSearchQuery, fence: string, enabled = true) => {
   const api = useApiClient()
   return useFinanceRead(['search', fence, query], async () => {
     const params = new URLSearchParams(Object.entries(query).filter(([, value]) => value !== undefined)
       .map(([name, value]) => [name, String(value)]))
     return FinanceClientPageSchema.parse(await api.get('/api/finance/clients?' + params))
-  }, true)
+  }, enabled)
 }
 export const useFinanceClientResolution = (reference: FinanceClientRef, fence: string) => {
   const api = useApiClient()

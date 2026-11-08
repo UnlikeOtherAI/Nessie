@@ -7,7 +7,7 @@ import { crmRecordPath } from '../../../../facades/comms-crm/paths'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { FinanceClientState } from './FinanceClientState'
 
-export type ClientFinanceSource = { provider: string; teamId: string; authorityId?: string;
+export type ClientFinanceSource = { provider: string; teamId: string; authorityId?: string; role?: 'business' | 'person';
   objectId: string; recordId: string }
 
 /** One protected client context for Finance and business/person Clients sections. No financial facts are inferred. */
@@ -21,6 +21,14 @@ export const ClientFinanceContext = (props: { reference: FinanceClientRef } | { 
   const source = capabilities.data
   if (source.binding.teamId !== admission.teamId || source.binding.organizationId !== admission.organizationId)
     return <FinanceClientState state="invalid_route" />
+  if ('crm' in props) {
+    const crm = props.crm
+    if (crm.provider !== source.binding.provider || crm.teamId !== source.binding.teamId
+      || crm.authorityId !== source.binding.authorityId)
+      return <FinanceClientState state="source_changed" retry={capabilities.refetch} />
+    const role = source.roles.find(item => item.role === crm.role)
+    if (role && role.state !== 'ready') return <FinanceClientState state={role.state} retry={capabilities.refetch} />
+  }
   const reference = 'reference' in props ? props.reference : referenceFromCrm(source.binding, source.roles, props.crm)
   if (!reference) return <FinanceClientState state="source_changed" retry={capabilities.refetch} />
   if (reference.authorityBindingId !== source.binding.authorityBindingId
