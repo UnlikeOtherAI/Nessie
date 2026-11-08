@@ -117,9 +117,10 @@ export const reduceReceiptRecord = (command: FinanceCommand, transition: Finance
     } else destination = pending.screen
     session = updateReceiptDomain(session, { pendingLeave: undefined })
   } else if (!saves.has(nodeId) && nodeId !== 'button_388' && destination && destination !== screen
+    && !(screen === 'receipt_precision_error' && destination === 'receipt_jpy'
+      || screen === 'kwd_precision_error' && destination === 'receipt_kwd')
     && receiptDirty(session, screen) && !['receipt_lines', 'receipt_history', 'receipt_source', 'linked_receipt_source',
-      'receipt_conflict', 'receipt_precision_error', 'kwd_precision_error', 'receipt_jpy', 'receipt_kwd',
-      'supplier_picker', 'supplier_defaults',
+      'receipt_conflict', 'receipt_precision_error', 'kwd_precision_error', 'supplier_picker', 'supplier_defaults',
       'receipt_invalid', 'team_switch', 'offline'].includes(destination)) {
     session = updateReceiptDomain(session, { pendingLeave: { receiptId: receiptIdForScreen(screen, session),
       screen, destination: destination === 'unsaved_receipt' ? 'receipts' : destination } })

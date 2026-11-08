@@ -1,6 +1,7 @@
 import { financeField, type FinanceCommand, type FinanceSession, type FinanceTransition } from './finance-records'
 import { receiptDraftValues, receiptForScreen } from './receipt-editor'
-import { currencyPrecision, putReceipt, receiptLineTotals, receiptMinor, setReceiptLineEditor, type ReceiptLine } from './receipt-model'
+import { currencyPrecision, putReceipt, receiptLineTotals, receiptMinor,
+  setReceiptLineEditor, type ReceiptLine } from './receipt-model'
 
 const newLineTax = (session: FinanceSession): string => {
   const choice = receiptDraftValues('receipt_review', session).taxTreatment
@@ -15,19 +16,19 @@ export const receiptLineValues = (screen: string, session: FinanceSession): Reco
   const line = editor ? editor.line
     : screen === 'receipt_lines' ? receipt.lines[0] : undefined
   const totals = line && receiptLineTotals(line, receipt.values.currency)
+  const precision = currencyPrecision(receipt.values.currency)
+  const net = editor?.net ?? (totals ? (totals.net / 10 ** precision).toFixed(precision) : '')
   if (screen === 'receipt_line_new') return { input_336: line?.description ?? '', input_337: line?.quantity ?? '1',
     input_338: line?.price ?? '', select_340: line?.tax === '20%' ? 'Standard VAT' : line?.tax ?? 'Standard VAT',
-    input_327: editor?.net ?? (totals ? (totals.net / 10 ** currencyPrecision(receipt.values.currency))
-      .toFixed(currencyPrecision(receipt.values.currency)) : ''), input_328: line?.tax ?? '' }
+    input_327: net, input_328: line?.tax ?? '' }
   return { input_324: line?.quantity ?? '', input_325: line?.price ?? '',
-    input_327: editor?.net ?? (totals ? (totals.net / 10 ** (receipt.values.currency.startsWith('KWD') ? 3
-      : receipt.values.currency.startsWith('JPY') ? 0 : 2)).toFixed(receipt.values.currency.startsWith('KWD') ? 3
-      : receipt.values.currency.startsWith('JPY') ? 0 : 2) : ''), input_328: line?.tax ?? '' }
+    input_327: net, input_328: line?.tax ?? '' }
 }
 export const editReceiptLineField = (session: FinanceSession, screen: string,
   id: string, value: string): FinanceSession | undefined => {
   const keys: Record<string, keyof ReceiptLine | 'net'> = screen === 'receipt_line_new'
-    ? { input_336: 'description', input_337: 'quantity', input_338: 'price', select_340: 'tax', input_327: 'net', input_328: 'tax' }
+    ? { input_336: 'description', input_337: 'quantity', input_338: 'price', select_340: 'tax',
+      input_327: 'net', input_328: 'tax' }
     : screen === 'receipt_lines' ? { input_324: 'quantity', input_325: 'price', input_327: 'net', input_328: 'tax' } : {}
   const key = keys[id]
   if (!key) return undefined
@@ -73,7 +74,8 @@ export const reduceReceiptLines = (command: FinanceCommand, transition: FinanceT
     if (receiptMinor(line.price, receipt.values.currency) === undefined || !totals) {
       errors[screen === 'receipt_lines' ? 'input_325' : 'input_338'] = 'amount'
     }
-    if ((screen === 'receipt_lines' || existing) && receiptMinor(read('input_327'), receipt.values.currency) !== totals?.net) {
+    if ((screen === 'receipt_lines' || existing)
+      && receiptMinor(read('input_327'), receipt.values.currency) !== totals?.net) {
       errors.input_327 = 'lineNet'
     }
     if (nodeId !== 'receipt-line-remove' && Object.keys(errors).length) return { destination: screen,
