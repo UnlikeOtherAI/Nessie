@@ -196,7 +196,26 @@
     "more": "Load more sessions",
     "actions": "Actions",
     "computerView": "Computer view",
-    "monitor": "Monitor"
+    "monitor": "Monitor",
+    "t3": {
+      "noSources": "No T3 sources are admitted yet. Use Import history to request access.",
+      "sourceDetails": "Source details",
+      "views": "History view",
+      "active": "Active",
+      "archive": "Archived",
+      "back": "Back to list",
+      "retry": "Retry",
+      "unavailable": "History is unavailable. Reconnect this computer and retry.",
+      "denied": "Access to this source was denied or revoked.",
+      "offline": "This computer is offline. Reconnect it and retry.",
+      "stale": "This source changed. Reload the list before continuing.",
+      "family": "Related threads",
+      "working": "Working",
+      "snoozed": "Snoozed",
+      "settled": "Settled",
+      "empty": "No threads in this view.",
+      "older": "Load older settled threads"
+    }
   },
   "retainedImport": {
     "review": {

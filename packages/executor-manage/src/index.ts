@@ -7,6 +7,7 @@ export * from './executor-session-changes.js'
 export * from './executor-session-alerts.js'
 export * from './executor-session-shares.js'
 export * from './executor-session-catalog.js'
+export { readExecutorT3Catalog, readExecutorT3CatalogForTool } from './t3-session/catalog.js'
 export { canReadExecutorSession } from './executor-session-access.js'
 export { readExecutorSessionMetadata } from './executor-session-metadata.js'
 
