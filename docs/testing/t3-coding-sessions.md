@@ -148,6 +148,14 @@ search or rendered comparison is claimed. No live mismatch count is available.
 
 ## Blocking producer handoff
 
+The [currentness correction](../reviews/2026-11-08-t04-currentness-correction.md)
+supersedes the prior tuple's read/refresh contract. The registered public
+`test:t3-session-import` gate includes real projection/history/window generation
+fences, unchanged-sequence resume rejection, V2 frozen-legacy mutation refusal
+and fresh legacy-54 backdated/equal-timestamp ordering. Its execution status is
+recorded separately; prior green counts do not qualify new source. Historical
+question codecs that erased all mask markers remain an ALL-session blocker.
+
 Independent [T04 qualification](../reviews/2026-11-08-t04-retained-qualification.md)
 now passes the real synthetic original-engine capture/privacy/replay/refresh
 gate and the normal generated package on Node 22. Public delivery is
