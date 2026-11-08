@@ -82,3 +82,16 @@ test('correction input cannot smuggle settlement, refund or replacement state in
   assert.equal(FinanceNativeRuleFailureSchema.safeParse({ path: ['lines'], code: 'invalid_input',
     suppliedValue: 'private commercial text' }).success, false)
 })
+
+
+test('UK tax-point basis is dated commercial evidence without copied identity or authority flags', () => {
+  const shape = FinanceNativeCommercialFactsSchema.shape.ukTaxPointBasis
+  const basis = { method: 'invoice_within_14_days', validFrom: '2026-01-01',
+    validThrough: null, evidenceReference: id }
+  assert.equal(shape.safeParse(null).success, true)
+  assert.equal(shape.safeParse(basis).success, true)
+  assert.equal(shape.safeParse({ ...basis, method: 'elected_basic' }).success, true)
+  for (const extra of [{ allowed: true }, { humanReceiptId: id }, { email: 'issuer@example.invalid' }])
+    assert.equal(shape.safeParse({ ...basis, ...extra }).success, false)
+  assert.equal(shape.safeParse({ ...basis, evidenceReference: null }).success, false)
+})

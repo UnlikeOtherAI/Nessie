@@ -35,12 +35,14 @@ export function evaluateFinanceNativeCorrectionRules(input: unknown): FinanceNat
     || (value.refundOrOffsetDate !== null && (value.refundOrOffsetDate < value.eventDate
       || value.refundOrOffsetDate > value.issueDate))) fail(['eventDate'], 'correction_dates_invalid')
   const vat = evidence.taxTreatment === 'domestic_standard'
-  const recognitionDate = vat ? (evidence.country === 'CZ' ? value.eventDate : value.refundOrOffsetDate) : null
+  // The Czech event period sets a retention floor, not proof of recipient-availability efforts.
+  const periodBasis = vat ? (evidence.country === 'CZ' ? value.eventDate : value.refundOrOffsetDate) : null
+  const recognitionDate = vat && evidence.country === 'GB' ? value.refundOrOffsetDate : null
   if (value.accountingPeriodEnd < value.issueDate || day(value.accountingPeriodEnd) - day(value.issueDate) > 366)
     fail(['accountingPeriodEnd'], 'retention_period_invalid')
-  if ((recognitionDate !== null && (!value.vatPeriodEnd || value.vatPeriodEnd < recognitionDate
-    || day(value.vatPeriodEnd) - day(recognitionDate) > 92))
-    || (recognitionDate === null && value.vatPeriodEnd !== null))
+  if ((periodBasis !== null && (!value.vatPeriodEnd || value.vatPeriodEnd < periodBasis
+    || day(value.vatPeriodEnd) - day(periodBasis) > 92))
+    || (periodBasis === null && value.vatPeriodEnd !== null))
     fail(['vatPeriodEnd'], 'retention_period_invalid')
   if (vat && (!value.vatStatusUnchanged || (value.original.facts.vatStatusValidThrough !== null
     && value.original.facts.vatStatusValidThrough < value.issueDate))) fail(['vatStatusUnchanged'], 'vat_status_unsupported')

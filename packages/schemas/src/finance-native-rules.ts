@@ -79,6 +79,9 @@ export const FinanceNativeCommercialFactsSchema = z.object({
   regime: z.enum(['ordinary', 'cash_accounting', 'flat_rate', 'margin', 'vat_group', 'self_billing', 'other']),
   discountTreatment: z.enum(['none', 'unconditional_before_tax', 'conditional', 'other']),
   earlierPaymentOrInvoice: z.boolean(), supplyDate: DateValue, taxPointDate: DateValue.nullable(),
+  // Dated issuer commercial policy, never an authority or delivery receipt. Null means unestablished.
+  ukTaxPointBasis: z.object({ method: z.enum(['invoice_within_14_days', 'elected_basic']),
+    validFrom: DateValue, validThrough: DateValue.nullable(), evidenceReference: Id }).strict().nullable(),
   taxTreatment: z.enum(['non_registered_domestic', 'domestic_standard', 'reduced', 'zero', 'exempt',
     'reverse_charge', 'out_of_scope', 'unknown']),
   vatStatus: z.enum(['non_registered', 'registered', 'identified_person', 'unknown']),
@@ -120,7 +123,7 @@ export const FinanceNativeRuleFailureSchema = z.object({
     'vat_status_unsupported', 'vat_status_dates_invalid', 'recipient_incomplete', 'line_particulars_incomplete', 'recipient_tax_identifier_missing',
     'domestic_facts_required', 'scenario_unsupported', 'tax_treatment_unsupported', 'tax_shape_mismatch',
     'date_outside_rules_version', 'issue_date_invalid', 'tax_point_mismatch', 'issue_deadline_unsupported',
-    'due_terms_required', 'due_terms_unsupported', 'electronic_agreement_required', 'availability_date_mismatch',
+    'due_terms_required', 'due_terms_unsupported', 'electronic_agreement_required', 'availability_date_mismatch', 'tax_point_basis_unsupported',
     'numbering_policy_mismatch', 'calculation_mismatch', 'calculation_invalid', 'tax_base_rounding_unsupported',
     'tax_group_rounding_unsupported', 'local_tax_fx_missing', 'vat_fx_policy_unsupported', 'unexpected_tax_fx',
     'retention_period_invalid', 'responsibility_reference_required', 'issuer_intent_mismatch',

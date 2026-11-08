@@ -208,3 +208,11 @@ source remain untouched.
 ## Parent integration references
 
 The direct country subpath and barrel are registered with the focused Turbo gate. The date validator is named FinanceNativeRuleDateSchema to avoid colliding with the independently owned ledger date contract. Rule context now carries operationId: the trusted writer’s prospective/committed native operation reference. It is not a grant or a serialized human-authority receipt. Canonical human admission receipts are opaque process-local objects and cannot truthfully be represented as a fabricated UUID. The writer must consume the original authority under its transaction and persist its actual effect/actor reference alongside this evidence.
+
+## Country review corrections before publication
+
+GB standard VAT requires explicit facts.ukTaxPointBasis commercial evidence: method invoice_within_14_days, dated validFrom/validThrough covering supply through issue, and a stable product evidenceReference. Null means unestablished. The elected_basic method is represented but explicitly refused by this bounded version with tax_point_basis_unsupported; the actual entered tax point is never changed. CZ and non-VAT facts carry null. A UUID proves no policy, human authority or delivery by itself; the native service must load and retain the accepted issuer policy evidence.
+
+Czech correction vatPeriodEnd remains the corrective taxable-event period used for a conservative retention floor. It never proves the period of reasonable recipient-availability efforts. Every CZ VAT correction preflight keeps taxRecognitionPeriodPending true until a separately supported recorded-evidence continuation establishes the actual trigger and extends retention as needed. A planned date, issuer download, arbitrary extra field or event date cannot settle it. UK actual refund/offset behavior remains separate. The rule performs no tax return or recognition effect.
+
+These fixes address independent review R01/R03 in an unpublished candidate. Focused schema/API tests must be rerun on Maxis; issuer-policy resolution, original legal evidence, responsibility records, typed rendering and actual customer-availability integration still block native issuance.

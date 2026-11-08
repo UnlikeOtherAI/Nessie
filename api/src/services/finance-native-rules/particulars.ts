@@ -94,6 +94,12 @@ export function validateParticulars(input: FinanceNativeIssueRuleInput, country:
   const lag = day(issueDate) - day(facts.supplyDate)
   if (lag < 0) fail(['draft', 'issueDate'], 'issue_date_invalid')
   const vat = facts.taxTreatment === 'domestic_standard'
+  const basis = facts.ukTaxPointBasis
+  if (country === 'GB' && vat) {
+    if (!basis || basis.method !== 'invoice_within_14_days' || basis.validFrom > facts.supplyDate
+      || (basis.validThrough !== null && basis.validThrough < issueDate))
+      fail(['facts', 'ukTaxPointBasis'], 'tax_point_basis_unsupported')
+  } else if (basis !== null) fail(['facts', 'ukTaxPointBasis'], 'tax_point_basis_unsupported')
   const expectedPoint = vat ? (country === 'GB' && lag <= 14 ? issueDate : facts.supplyDate) : null
   if (facts.taxPointDate !== expectedPoint) fail(['facts', 'taxPointDate'], 'tax_point_mismatch')
   // Conservative calendar-day cap. No weekend/holiday extension is asserted by this version.
