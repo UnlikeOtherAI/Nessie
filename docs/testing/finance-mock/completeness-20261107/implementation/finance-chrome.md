@@ -50,6 +50,10 @@ Cancel, Back and team retirement discard that editor value. This adds no
 language store or SSO mutation path. Shared preference failure retains the
 provider's existing rollback behavior. Financial prose is still authored
 English; this page no longer promises to reformat every imported amount.
+The typed edit uses the existing scoped `useDraft` primitive, without a server
+lane. Its handle lets the owning shared header discard before Back; Cancel,
+Save, team retirement and shared-authority changes clear the same draft. It
+never supplies the account's chosen language or grants authority.
 
 Business changes are limited to `defaultInvoiceSettings()` seed copy:
 `GB 123 4567 89` and `Main account`, matching the existing presentation facts.

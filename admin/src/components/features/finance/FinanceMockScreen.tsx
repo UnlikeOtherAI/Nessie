@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useViewport } from '../../../hooks/useViewport'
@@ -42,7 +42,7 @@ import { isReceiptSourceScreen, receiptOriginal } from './receipt-source'
 import { FinanceMenu } from './FinanceMenu'
 import { financeAuthoredMenus } from './finance-menu'
 import { financeHeaderAction, financeHeaderAssistant } from './finance-header'
-import { FinanceLanguageSettings } from './FinanceLanguageSettings'
+import { FinanceLanguageSettings, type FinanceLanguageSettingsHandle } from './FinanceLanguageSettings'
 
 const loadScreens = async (phone: boolean) => {
   const [desktop, mobile] = await Promise.all([import('./data/desktop.json'),
@@ -67,6 +67,7 @@ export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId }: {
   }, [stored, receiptId, screenId])
   const { openAttachment, attachmentViewer } = useAttachmentViewer(null)
   const [downloadFailed, setDownloadFailed] = useState(false)
+  const languageEditor = useRef<FinanceLanguageSettingsHandle>(null)
   useEffect(() => {
     if (Object.hasOwn(navigation.destinations, screenId)) {
       updateFinanceMock(current => current.menuScreen === screenId ? current : { ...current, menuScreen: screenId })
@@ -208,7 +209,10 @@ export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId }: {
     <ScreenHeader title={financeAuthoredMenus.has(screenId) ? t('financeMenu')
       : screenId === 'account_locale' ? t('languageTitle') : title ?? t('notFound')}
       wrapTitle flowOwnsBack={Boolean(back)}
-      onBack={back ? () => act(back.interaction ?? [], back.id) : undefined}
+      onBack={back ? () => {
+        if (screenId === 'account_locale') languageEditor.current?.discard()
+        act(back.interaction ?? [], back.id)
+      } : undefined}
       leading={screenId === 'clients_customer' ? <IdentityTile size={24} imageUrl={null}
         label="Oak & Co" fallback={{ kind: 'initials', text: 'OC' }} />
         : screenId.startsWith('agent_') || screenId === 'readonly_agent' ? <IdentityTile size={24} imageUrl={null}
@@ -232,7 +236,8 @@ export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId }: {
           {financeAuthoredMenus.has(screenId)
             ? <FinanceMenu screen={screenId} menuScreen={snapshot.menuScreen} frame="pane" />
             : screenId === 'account_locale'
-              ? <FinanceLanguageSettings key={snapshot.epoch} onReturn={() => navigate('reporting_preferences')} />
+              ? <FinanceLanguageSettings key={snapshot.epoch} editorRef={languageEditor}
+                onReturn={() => navigate('reporting_preferences')} />
               : <MockNodes key={snapshot.epoch}
           nodes={hasHeader ? content.slice(content[1]?.component === 'divider' ? 2 : 1) : content}
           runtime={runtime} />}</div>}
