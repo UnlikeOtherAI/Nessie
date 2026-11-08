@@ -711,6 +711,8 @@
     "referenceError": "Zadejte jedinečné číslo dobropisu.",
     "dateError": "Zadejte platné datum opravy, které není před datem vystavení původní faktury.",
     "breakdownError": "Zadejte nezáporné snížení základu a daně, jejichž součet odpovídá částce dobropisu.",
-    "sourceError": "Vyberte dostupný podpůrný doklad nebo ponechte pole prázdné."
+    "sourceError": "Vyberte dostupný podpůrný doklad nebo ponechte pole prázdné.",
+    "supportingEvidence": "Podpůrný doklad",
+    "openSource": "Otevřít podpůrný doklad"
   }
 }

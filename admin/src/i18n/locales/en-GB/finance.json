@@ -711,6 +711,8 @@
     "referenceError": "Enter a unique credit reference.",
     "dateError": "Enter a valid correction date on or after the original issue date.",
     "breakdownError": "Enter nonnegative net and tax reductions that add up to the credit amount.",
-    "sourceError": "Choose an available supporting receipt or leave it empty."
+    "sourceError": "Choose an available supporting receipt or leave it empty.",
+    "supportingEvidence": "Supporting receipt",
+    "openSource": "Open supporting receipt"
   }
 }

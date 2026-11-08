@@ -711,6 +711,8 @@
     "referenceError": "Introduce una referencia única para la nota de crédito.",
     "dateError": "Introduce una fecha de corrección válida, igual o posterior a la fecha de emisión original.",
     "breakdownError": "Introduce reducciones no negativas de la base y del impuesto cuya suma coincida con el importe de la nota de crédito.",
-    "sourceError": "Elige un justificante disponible o deja el campo vacío."
+    "sourceError": "Elige un justificante disponible o deja el campo vacío.",
+    "supportingEvidence": "Justificante",
+    "openSource": "Abrir el justificante"
   }
 }

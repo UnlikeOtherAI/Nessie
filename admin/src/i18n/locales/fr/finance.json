@@ -711,6 +711,8 @@
     "referenceError": "Saisissez une référence d’avoir unique.",
     "dateError": "Saisissez une date de correction valide, égale ou postérieure à la date d’émission d’origine.",
     "breakdownError": "Saisissez des réductions hors taxe et de taxe positives ou nulles dont la somme correspond au montant de l’avoir.",
-    "sourceError": "Choisissez un justificatif disponible ou laissez ce champ vide."
+    "sourceError": "Choisissez un justificatif disponible ou laissez ce champ vide.",
+    "supportingEvidence": "Justificatif",
+    "openSource": "Ouvrir le justificatif"
   }
 }

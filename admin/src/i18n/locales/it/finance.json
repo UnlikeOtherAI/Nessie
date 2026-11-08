@@ -711,6 +711,8 @@
     "referenceError": "Inserisci un numero univoco per la nota di credito.",
     "dateError": "Inserisci una data di rettifica valida, non precedente alla data di emissione originale.",
     "breakdownError": "Inserisci riduzioni non negative dell’imponibile e dell’imposta la cui somma corrisponda all’importo della nota di credito.",
-    "sourceError": "Scegli un documento giustificativo disponibile o lascia il campo vuoto."
+    "sourceError": "Scegli un documento giustificativo disponibile o lascia il campo vuoto.",
+    "supportingEvidence": "Documento giustificativo",
+    "openSource": "Apri il documento giustificativo"
   }
 }

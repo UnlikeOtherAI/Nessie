@@ -120,6 +120,13 @@ try {
       await page.getByRole('heading', { name: 'CN-002', exact: true }).waitFor()
     } else await click('View invoice history', 'invoice_history')
     await capture('credit-history')
+    if (!base) {
+      await click('Open supporting receipt', 'receipt_source')
+      assert.match(page.url(), /source=office-original/)
+      await capture('credit-supporting-source')
+      await click('Return to details', 'invoice_history')
+      assert.deepEqual((await records()).movements, cash)
+    }
     assert.deepEqual(errors, []); assert.deepEqual(requests, [])
     results.flows.push({ width, result: base ? 'one scalar credit; no numbered document readback'
       : 'validation, Edit/Cancel, two signed documents, immutable original/cash, explicit pending tax readback' })
