@@ -6,7 +6,8 @@
             android:authorities="${applicationId}.kelpie.webview" android:initOrder="200" />
         <service android:name=".KelpieBrowserService" android:exported="false" android:process=":kelpie" />
         <activity android:name=".KelpieBrowserActivity" android:exported="false" android:process=":kelpie"
-            android:launchMode="singleTop" android:theme="@android:style/Theme.Material.Light.NoActionBar"
+            android:launchMode="singleTask" android:taskAffinity="${applicationId}.browser"
+            android:excludeFromRecents="true" android:theme="@android:style/Theme.Material.Light.NoActionBar"
             android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|uiMode" />
     </application>
 </manifest>

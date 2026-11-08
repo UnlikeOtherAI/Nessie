@@ -774,3 +774,13 @@ window URL, the dev server in dev mode, the hosted frontend in production, or
 the platform’s custom protocol for packaged assets. An App("index.html") value
 alone does not mean the document uses the custom protocol. The nonce and current
 window URL must still match at dispatch.
+
+### Returning from the embedded Browser
+
+The Apple host Close action and Android Back return to the existing Nessie
+surface while retaining the browser runtime and tabs. Hidden browsing pauses
+remote commands. Android uses a private task excluded from Recents so returning
+to Nessie preserves its Activity and conversation without leaving Browser under
+the app's own Back stack. Identity replacement, sign-out and trusted-document
+retirement terminate the browser rather than hiding it. Windows Close remains
+terminal until its native host adopts the same lifecycle.

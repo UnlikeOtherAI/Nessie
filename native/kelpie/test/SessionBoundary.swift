@@ -29,8 +29,12 @@ private final class AccountTransport: NessieKelpieAccountTransport {
 @MainActor
 private final class Presentation: NessieKelpiePresentation {
     var shown = 0
-    func show(_ browser: KelpieBrowserSession) async throws { shown += 1 }
-    func close() {}
+    var sessions: [KelpieBrowserSession] = []
+    var closed = 0
+    func show(_ browser: KelpieBrowserSession) async throws { shown += 1; sessions.append(browser) }
+    var hidden = 0
+    func hide() { hidden += 1 }
+    func close() { closed += 1 }
 }
 
 @main
@@ -80,7 +84,19 @@ struct SessionBoundary {
             preconditionFailure("Foreign document accepted")
         } catch let error as KelpieUOASession.Failure { precondition(error.status == 400) }
         precondition(wrongOwner.requests == 1)
-        print("PASS: verified owner, forged owner, replacement, retirement, controller and document boundaries")
+        let retainedPresentation = Presentation()
+        let retainedTransport = AccountTransport()
+        let retained = NessieKelpieController(nonce: nonce, presentation: retainedPresentation, transport: { retainedTransport }) { _ in }
+        let open = try JSONSerialization.data(withJSONObject: message)
+        try await retained.receive(open)
+        let original = retainedPresentation.sessions[0]
+        retained.hide()
+        precondition(retainedPresentation.hidden == 1 && !retainedTransport.closed)
+        try await retained.receive(open)
+        precondition(retainedPresentation.sessions.count == 2 && retainedPresentation.sessions[1] === original)
+        retained.retire()
+        precondition(retainedTransport.closed && retainedPresentation.closed >= 2)
+        print("PASS: verified owner, forged owner, replacement, retirement, document boundaries and retained browser runtime")
     }
 
     static func grant(token: String = "synthetic-token") -> NessieKelpieGrant {

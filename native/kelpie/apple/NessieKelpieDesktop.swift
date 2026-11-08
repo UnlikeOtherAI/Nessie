@@ -17,7 +17,7 @@ private enum NessieKelpieDesktop {
                   let json = String(data: data, encoding: .utf8) else { return }
             json.withCString { emit($0) }
         }
-        presentation.onClose = { [weak controller] in controller?.retire() }
+        presentation.onClose = { [weak controller] in controller?.hide() }
         self.controller = controller
     }
 }

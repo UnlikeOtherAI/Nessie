@@ -244,3 +244,11 @@ The first iOS compile found the Objective-C spelling of WebKit’s HTML
 convenience API: `responseHTMLString:` rather than Swift’s `responseHTML:`. The
 adapter now uses the public selector declared by the installed SDK. The failed
 build is retained as evidence; installed startup is still unclaimed.
+
+The native Apple and Android hosts now distinguish returning to Nessie from
+terminal retirement. Apple hides and retains the same browser controller/window;
+Android keeps its private browser Activity in an excluded task and brings the
+existing Nessie task forward. SDK foreground handling pauses browser commands
+while hidden. Sign-out, person replacement and document destruction retain their
+terminal cleanup. Native compile and installed two-tab/Back acceptance for these
+changes remain pending; Windows still uses its existing terminal Close path.
