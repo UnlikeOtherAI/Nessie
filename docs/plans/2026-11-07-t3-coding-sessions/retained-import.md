@@ -2,8 +2,10 @@
 
 The next [historical-question privacy candidate](../../../executor/docs/historical-question-privacy.md)
 preserves structurally identified codec-erased questions with explicit unknown
-redactions instead of rejecting their sessions. It is source-only, awaiting
-original-engine qualification; no ALL-session or live acceptance follows.
+value redactions instead of rejecting their sessions. It now passes normal
+build/typecheck, 15 source and 32 original-engine cases, zero failures/skips;
+see [the exact qualification](../../reviews/2026-11-08-t04-historical-privacy.md).
+No ALL-session live acceptance or historical admission follows.
 
 Currentness correction follows the integrated final-source review. The current
 read wrappers require the requested generation to equal the available published
