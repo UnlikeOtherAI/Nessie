@@ -3,6 +3,7 @@ import type { EncryptionKeyRingInput, HumanAuthorityAdmission } from '@nessie/ru
 import {
   EXECUTOR_CODING_SESSION_OPEN_STATUSES, EXECUTOR_CODING_SESSION_REPORT_MAXIMUM, ExecutorSessionScreenSchema,
   ExecutorSessionConversationSchema,
+  canonicalExecutorJson, executorCodingSessionResultScope,
   type AuthorizedActionContext, type ExecutorSessionViewExchange,
 } from '@nessie/schemas'
 
@@ -11,6 +12,7 @@ import { authorizeExecutorDaemonControlCall } from './executor-daemon.js'
 import { requireHostSession, sessionSummary, type HostSessionId } from './executor-session-access.js'
 
 import { prepareSessionActions, exchangeSessionActions } from './executor-session-actions.js'
+import { captureSessionViewLease, prepareSessionViewLeases, consumeSessionViewLease } from './executor-session-view-authority.js'
 import { writeExecutorSessionAlerts } from './executor-session-alerts.js'
 import {
   diffExecutorSessions, snapshotExecutorSessions, type ExecutorSessionTransition,
@@ -23,9 +25,10 @@ export const readExecutorSessionView = async (
   prisma: PrismaClient, encryptionSecret: EncryptionKeyRingInput, actor: AuthorizedActionContext,
   input: HostSessionId, now = new Date(),
 ) => {
-  const { row, canShare, canInteract } = await requireHostSession(prisma, actor, input)
-  await prisma.executorHostSession.update({
-    where: { executorId_sessionId: input }, data: { requestedUntil: new Date(now.getTime() + VIEW_TTL_MS) },
+  const { row, canShare, canInteract } = await prisma.$transaction(async tx => {
+    const current = await requireHostSession(tx, actor, input)
+    await captureSessionViewLease(tx, actor, input, new Date(now.getTime() + VIEW_TTL_MS))
+    return current
   })
   const fresh = row.capturedAt && row.capturedAt.getTime() > now.getTime() - VIEW_TTL_MS
   return {
@@ -62,6 +65,7 @@ export const exchangeExecutorSessionViews = async (
   await authorizeExecutorDaemonControlCall(prisma, control, async () => undefined, now)
   const actions = input.conversationVersion === 1
     ? await prepareSessionActions(prisma, input.executorId, admission, now) : []
+  const viewers = await prepareSessionViewLeases(prisma, input.executorId, admission)
   let changes: ExecutorSessionTransition[] = []
   const offers = await authorizeExecutorDaemonControlCall(prisma, control, async (tx) => {
     // Compare first indexing with command creation on one authority's clock, never the daemon's clock.
@@ -130,7 +134,17 @@ export const exchangeExecutorSessionViews = async (
         OR: [{ screenCiphertext: { not: null } }, { conversationCiphertext: { not: null } }] },
       data: { screenCiphertext: null, conversationCiphertext: null, capturedAt: null },
     })
+    const requests = []
+    for (const viewer of viewers) {
+      const request = await consumeSessionViewLease(tx, viewer)
+      if (request) requests.push(request)
+    }
     for (const frame of input.frames) {
+      const request = requests.find(row => row.sessionId === frame.sessionId && row.ownerKey === frame.ownerKey)
+      if (!request || (request.codingSessionAuthority
+        ? !frame.codingSessionAuthority || canonicalExecutorJson(executorCodingSessionResultScope(request.codingSessionAuthority))
+          !== canonicalExecutorJson(executorCodingSessionResultScope(frame.codingSessionAuthority))
+        : frame.codingSessionAuthority !== undefined)) continue
       await tx.executorHostSession.updateMany({
         where: {
           executorId: input.executorId, sessionId: frame.sessionId, ownerKey: frame.ownerKey,
@@ -151,11 +165,7 @@ export const exchangeExecutorSessionViews = async (
     await writeExecutorSessionAlerts(tx, input.executorId, diff.moved, now)
     changes = diff.changed
     return { ...(input.conversationVersion === 1 ? { actions: actionOffers } : {}),
-      requests: await tx.executorHostSession.findMany({
-      where: { executorId: input.executorId, requestedUntil: { gt: now } },
-      select: { ownerKey: true, sessionId: true },
-      orderBy: { requestedUntil: 'desc' }, take: 8,
-    }) }
+      requests }
   }, now)
   if (changes.length && options.onSessionChanges) {
     await options.onSessionChanges(changes).catch((error: unknown) => {

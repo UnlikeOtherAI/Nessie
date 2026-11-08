@@ -178,6 +178,11 @@ const planExecutorCommandAttachment = async (
   if (command.binding.operationKey !== 'mcp.call') {
     throw refused('Only a local program\'s call returns images.')
   }
+  // The finite original-session lane publishes one validated text document, never image sidecars.
+  if (command.deliveryPayloadCiphertext
+    && decryptExecutorCommandJson(encryptionSecret, command.deliveryPayloadCiphertext).codingSessionAuthority !== undefined) {
+    throw refused('Original-session commands do not publish image attachments.')
+  }
   const kept = await keptImages(tx, command.id)
   if (kept.some((image) => image.contentDigest === attachment.digest)) return null
   if (!ACCEPTING_STATES.has(command.state)) {

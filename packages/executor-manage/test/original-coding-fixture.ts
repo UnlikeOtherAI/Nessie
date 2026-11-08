@@ -13,7 +13,9 @@ import { bindExecutorCandidateBundleInTransaction } from '../src/executor-bindin
 import { executorCodingSessionOwnerKey } from '../src/executor-coding-session-owner.js'
 import { createExecutorCommand } from '../src/executor-commands.js'
 import { pollAuthorizedExecutorCommand, recordAuthorizedExecutorCommandReceipt } from '../src/executor-daemon-control.js'
-import { executorCommandDigest } from '../src/executor-command-codec.js'
+import { executorCommandDigest, decryptExecutorCommandJson } from '../src/executor-command-codec.js'
+import { ExecutorCodingSessionAuthoritySchema, executorCodingSessionResultScope,
+  executorManagedSessionEvidenceInput } from '@nessie/schemas'
 import { exchangeExecutorSessionViews } from '../src/executor-session-views.js'
 
 /** A new real pairing and control-plane start; all external responses are signed synthetic fixture messages. */
@@ -88,7 +90,15 @@ export const originalCodingFixture = async () => {
       signature: signature('nessie.executor.daemon.poll.v1', payload) }, new Date(), { humanAuthority: f.admission })
   }
   const result = async (commandId: string, sessionId: string, replay = false) => {
-    const answer = { success: true, content: [{ type: 'text', text: JSON.stringify({ sessionId, status: 'starting', agent: 'claude' }) }] }
+    const stored = await f.prisma.executorCommand.findUniqueOrThrow({ where: { id: commandId } })
+    const scope = ExecutorCodingSessionAuthoritySchema.parse(
+      decryptExecutorCommandJson(f.encryption, stored.deliveryPayloadCiphertext!).codingSessionAuthority)
+    const proof = { kind: 'managed_start' as const, executorId: f.executorId,
+      originalOwnerGeneration: scope.originalOwnerGeneration, ownerKey, sessionId, startCommandId: commandId }
+    const answer = { success: true, content: [{ type: 'text', text: JSON.stringify({ sessionId,
+      status: 'starting', agent: 'claude', startPhase: 'request_and_host_created',
+      startEvidence: { ...proof, evidenceDigest: createHash('sha256').update(executorManagedSessionEvidenceInput(proof)).digest('hex') },
+      resultScope: executorCodingSessionResultScope(scope) }) }] }
     const states = replay ? ['result_acknowledged'] as const : ['accepted', 'started', 'result_acknowledged'] as const
     for (const state of states) {
       const receipt = { commandId, state, occurredAt: new Date().toISOString(),
@@ -100,6 +110,13 @@ export const originalCodingFixture = async () => {
     }
   }
   const report = async (sessions: ExecutorCodingSessionSummary[], frames: ExecutorSessionViewExchange['frames'] = []) => {
+    if (frames.length) {
+      const request = { connectionEpoch: epoch, executorId: f.executorId, observedAt: new Date().toISOString(), frames: [] }
+      const offers = await exchangeExecutorSessionViews(f.prisma, f.encryption, { ...request,
+        signature: signature('nessie.executor.daemon.session_view.v1', request) }, new Date(), f.admission)
+      frames = frames.map(frame => ({ ...frame, codingSessionAuthority: frame.codingSessionAuthority
+        ?? offers.requests.find(row => row.sessionId === frame.sessionId)?.codingSessionAuthority }))
+    }
     const payload = { connectionEpoch: epoch, executorId: f.executorId, observedAt: new Date().toISOString(),
       frames, sessions }
     return exchangeExecutorSessionViews(f.prisma, f.encryption, { ...payload,

@@ -296,3 +296,4 @@ export { readExecutorMonitor } from './executor-monitor.js'
 export {
   expireSessionActionSecrets, requestExecutorSessionAction, readExecutorSessionAction,
 } from './executor-session-actions.js'
+export { checkExecutorSessionAuthority } from './executor-session-authority-check.js'
