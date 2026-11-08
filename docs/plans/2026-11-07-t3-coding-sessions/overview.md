@@ -4,14 +4,6 @@ Status: implementation contract, 7 November 2026. Nothing in this plan establish
 shipped parity. Read [the wire and ownership contract](protocol.md),
 [acceptance criteria](parity.md), and [delivery dependencies](delivery.md) together.
 
-## Table of Contents
-
-- [Protocol and ownership](protocol.md)
-- [Parity criteria](parity.md)
-- [Delivery dependencies](delivery.md)
-- [Engine extraction](engine-extraction.md)
-- [Machine-only foundation](foundation.md)
-
 Nessie will provide the whole coding-session experience on the selected computer:
 create and continue work, read complete retained history, direct running work,
 answer requests, use files and tools, review changes, and follow related work.
@@ -27,6 +19,8 @@ are outside this work.
 - [Engine extraction and custody ports](engine-extraction.md)
 - [Question and secret acceptance](request-security.md)
 - [Second-wave synthesis and owner actions](gap-audit.md)
+- [Machine-only foundation](foundation.md)
+- [Integrated checkpoints and blocking review findings](review-closure.md)
 
 Coding-session questions retain their structured forms and delivery semantics.
 Every supplied secret goes through Nessie's existing internal security secret
@@ -90,15 +84,15 @@ source-only extraction/ports proof remains a D01 input.
 
 ## Revisions and evidence
 
-The current private integration for this synthesis is
-`ddb0cd1f381461c10b7fbddc293fac64d3def518`, with executor pin
-`d299129e499862fed79c8672dd53ed0b22df9055`. C04's stable-subject migration and
-UOA vault-authority source are integrated; the authority source still owes V02's
-package/type/DB/interface proof. T01 public `0f53775b` / private `f59f1c7c`, T02
-`6dbf5e39` and C05 `db4bd597` are pushed/fetched but were not integrated at this
-assignment's cutoff. [The checkpoint ledger](gap-audit.md#evidence-cutoff-and-resolved-repetitions)
-records exact revisions, reported checks and remaining boundaries. No consumer
-may treat a fetched checkpoint as a coordinator-approved integrated prerequisite.
+The 8 November integration includes T01's contract/receipt source, T02's corrected
+producer through `1ef64807`, V02's authority fixes through `6229d691`, C06's
+metadata filter and the second-wave synthesis. The public source pin is
+`f57a43dc9564b04ccd4d2a254c474773aaee875e`. Integration supplies one base for the
+next coding tranches; it does not approve the outstanding contract and privacy
+findings or enable a runtime capability. [Review closure](review-closure.md)
+records the exact checkpoints and blockers. The older
+[synthesis cutoff](gap-audit.md#evidence-cutoff-and-resolved-repetitions) remains
+a historical evidence record, not the current integration status.
 
 The design baseline is Nessie `edfd19611e5fc4f5a8ca204300c59ac8f636d802`, public
 executor `18f9051fbad098de9f39a99696b58ff88c334729`, and T3
