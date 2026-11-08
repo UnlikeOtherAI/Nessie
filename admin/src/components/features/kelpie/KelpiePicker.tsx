@@ -22,7 +22,7 @@ export const KelpiePicker = ({ open, onClose, devices, jobs, selectedId, onSelec
     <div className="space-y-4">
       <p className="text-sm text-[color:var(--tx3)]">{t('choiceHelp')}</p>
       <OpenNativeKelpie />
-    {failed ? <FormError>{t('loadFailed')}</FormError> : null}
+      {failed ? <FormError>{t('loadFailed')}</FormError> : null}
       {actionError ? <FormError>{actionError}</FormError> : null}
       <KelpieDeviceList emptyMessage={nativeAvailable ? t('nativeEmpty') : undefined} devices={devices} loading={loading} selectedId={selectedId} pending={pending}
         onSelect={device => { onSelect(device); onClose() }} />
