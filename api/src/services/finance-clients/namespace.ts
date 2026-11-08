@@ -12,6 +12,8 @@ export const canonicalFinanceCrmEndpoint = (value: string): string => {
     'FINANCE_CLIENT_NAMESPACE_UNPROVEN') }
   if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash)
     throw new FinanceClientError(503, 'unavailable', 'FINANCE_CLIENT_NAMESPACE_UNPROVEN')
+  if (url.href.length > 4096)
+    throw new FinanceClientError(503, 'unavailable', 'FINANCE_CLIENT_NAMESPACE_UNPROVEN')
   return url.href
 }
 export const lockFinanceClientNamespace = async (tx: Prisma.TransactionClient, shared: boolean) => {
@@ -44,11 +46,18 @@ export const initializeFinanceClientNamespace = async (prisma: PrismaClient, end
 export const transitionFinanceClientNamespace = async (prisma: PrismaClient, input: {
   endpoint: string; expectedNamespaceId: string; actorId: string
 }) => prisma.$transaction(async tx => {
+  // Direct SQL updates own this row before their trigger takes the advisory lock.
+  // Match that order; a missing setting cannot be transitioned or initialized here.
+  const rows = await tx.$queryRaw<Array<{ key: string }>>(Prisma.sql`
+    SELECT key FROM installation_settings WHERE key = ${FINANCE_CLIENT_NAMESPACE_KEY} FOR UPDATE`)
+  if (!rows.length) throw new FinanceClientError(503, 'unavailable', 'FINANCE_CLIENT_NAMESPACE_UNPROVEN')
   await lockFinanceClientNamespace(tx, false)
   const row = await tx.installationSetting.findUnique({ where: { key: FINANCE_CLIENT_NAMESPACE_KEY } })
-  const current = Namespace.safeParse(row?.value)
-  if (!current.success || current.data.namespaceId !== input.expectedNamespaceId)
-    throw new FinanceClientError(409, 'binding_changed', 'FINANCE_CLIENT_NAMESPACE_CHANGED')
+  const current = Namespace.pick({ namespaceId: true }).safeParse(row?.value)
+  if (!current.success)
+    throw new FinanceClientError(503, 'unavailable', 'FINANCE_CLIENT_NAMESPACE_UNPROVEN')
+  if (current.data.namespaceId !== input.expectedNamespaceId)
+    throw new FinanceClientError(409, 'binding_changed', 'FINANCE_CLIENT_NAMESPACE_CHANGED', current.data.namespaceId)
   const namespaceId = randomUUID()
   await tx.installationSetting.update({ where: { key: FINANCE_CLIENT_NAMESPACE_KEY },
     data: { value: { namespaceId, endpoint: canonicalFinanceCrmEndpoint(input.endpoint) },

@@ -177,7 +177,7 @@ try {
       const context = await browser.newContext({ viewport: { width, height: 900 },
         locale: 'en-GB', colorScheme: 'light', reducedMotion: 'reduce' })
       try {
-        const errors = [], blocked = [], mutations = [], apiReads = []
+        const errors = [], blocked = [], mutations = [], apiReads = [], heartbeats = []
         await context.addInitScript(() => {
           localStorage.setItem('nessie.admin.token', 'connected-mail-e2e-token')
           class QuietWebSocket extends EventTarget {
@@ -191,6 +191,11 @@ try {
             blocked.push(url.origin); return route.abort()
           }
           if (!url.pathname.startsWith('/api/')) return route.continue()
+          if (fixture && request.method() === 'POST'
+            && ['/api/presence/heartbeat', '/api/push-surfaces/heartbeat'].includes(url.pathname)) {
+            heartbeats.push(url.pathname)
+            return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ data: {} }) })
+          }
           if (!['GET', 'HEAD'].includes(request.method())) {
             mutations.push({ method: request.method(), path: url.pathname }); return route.abort()
           }
@@ -198,6 +203,10 @@ try {
           if (fixture && (url.pathname.endsWith('/watch') || url.pathname.endsWith('/watch/targets'))) {
             return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ data:
               url.pathname.endsWith('/targets') ? { agentIds: [] } : { watch: null } }) })
+          }
+          if (fixture && url.pathname === '/api/comms/outreach/batches') {
+            return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ data:
+              { rows: [], meta: { hasMore: false, nextCursor: null, prevCursor: null, total: 0 } } }) })
           }
           if (fixture) return fixture.respond(route, request)
           return route.abort()
@@ -225,7 +234,8 @@ try {
           if (width === 390) await page.getByRole('navigation', { name: 'Finance', exact: true }).waitFor()
           else {
             await page.locator('[data-finance-screen="overview"]').waitFor()
-            await page.getByRole('status').filter({ hasText: 'Loading mock screen' }).waitFor({ state: 'detached' })
+            await page.getByRole('button', { name: 'Add receipt', exact: true }).waitFor()
+            await page.locator('[data-finance-node]').first().waitFor()
           }
           await take('finance-home')
           assert.deepEqual(apiReads, [])
@@ -321,3 +331,7 @@ No product capability, source standard, build pipeline or public interface chang
 ## Coordinator capture composition correction
 
 The coordinator installed the frozen admin dependency subset and exercised the proposed capture composition on Maxis. The narrower record fixture did not cover watch and task reads made by the current person surface. The composition above now uses the existing complete person fixture and its nested task responses, with the established read-only watch/target responses. Failed attempts remain external and are not complete capture evidence. Record final manifest/revision in build-progress.md after a successful run.
+
+## Executed coordinator baseline
+
+On Maxis, exact base 802a91497cda6111eaefcaee78974f288d3742fe produced the four visually inspected CRM Details captures and Finance phone menu in external before-run5. Its desktop Finance image still showed loading and is excluded. A corrected Add receipt/rendered-node readiness check produced the visually inspected desktop Finance image in before-desktop-finance-verified. All six valid images use theme nessie, en-GB, height 900 and widths 1280/390. The script handles existing operational heartbeat fixture responses separately and admits no customer/financial mutation. These controlled component/router captures establish the base appearance only; they are not live SSO/CRM or product acceptance. Both browser reservations ended and listeners closed.

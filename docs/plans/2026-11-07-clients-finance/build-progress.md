@@ -48,3 +48,13 @@ Maxis baseline preparation completed at 802a91497cda6111eaefcaee78974f288d3742fe
 The next dependent owners start from the integrated foundation: live Finance/Clients UI, durable draft backend, and a pure point-in-time schedule kernel. Two independent source reviewers challenge the implemented security boundary and PostgreSQL lifecycle/concurrency. Draft UI, authoritative financial readers, writers and learned admission follow their prerequisites; they are not started against unlanded interfaces. No central acceptance case is checked by starting this work.
 
 The first baseline attempt exposed an unhandled existing CRM watch read in the capture-only composition. It produced one Finance image and no complete manifest; that attempt is not verification. The capture composition now reuses the existing fixture watch/target response contract and retries into a new external directory, preserving the incomplete attempt.
+
+## Implementation review fixes
+
+Independent source review found primary-name display/search and picker revision defects, plus namespace lock/recovery/history weaknesses. Commit e6037c888abca4ee934da2103bd89490392ae33a masks derived labels and callback values, keys directory data by scope/revision and replaces the canonical index query with a supported explicit primary-attribute predicate whose native policy admission and row-visibility chain were inspected at the pinned DeepCRM source. No second CRM reader or new upstream dependency was added. Focused adapter/component regressions await Maxis execution.
+
+Namespace hardening uses a forward migration, row-before-advisory lock order and current-generation stale-CAS errors without CRM dependence. Nine changed TS files passed bounded syntax parsing on Minis; semantic/package/SQL assertions remain pending.
+
+Maxis now has frozen admin and API dependency graphs at the base under pnpm 10.22.0. All installation/browser reservations ended. Four CRM Details images plus the phone Finance menu in before-run5 and the corrected desktop Finance image in before-desktop-finance-verified were visually inspected; the earlier loading image is excluded. These are fixture base captures only.
+
+Confirmed second-wave worktrees: UI t3-fc7421da / t3/finance-live-clients-ui; drafts t3-3b5c5ecb / t3/finance-draft-foundation; schedule t3-e3fbbb51 / t3/finance-schedule-kernel (b2cdd7028349c8d246aad1e8431d0a3312af53bd delivered, review pending); security review t3-a4a9e0cd / t3/clients-finance-security-review-1 (d2b4e0207b08e4d90ad1deea3f817bfc97426408 delivered); database review t3-cb5aba30 / t3/review-client-binding-concurrency (8bcbc3c52adc276ff242e6d2d84decce7c66c627 delivered).
