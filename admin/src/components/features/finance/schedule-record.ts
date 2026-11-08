@@ -8,7 +8,7 @@ import { financeAccounts, financeMovement, selectLedgerMovement } from './ledger
 
 const saves: Record<string, string[]> = { schedule_new: ['button_1172', 'button_4100'],
   software_schedule_edit: ['button_1172'], schedule_weekly: ['button_2152'],
-  schedule_yearly: ['button_2167'], schedule_custom: ['button_2182'] }
+  schedule_yearly: ['button_2167'], schedule_custom: ['button_2182'], schedule_invalid: ['button_2182'] }
 export const selectedSchedule = (session: FinanceSession, screen: string): ScheduleRecord => {
   const settings = session.records.settings
   const id = ['software_schedule_edit', 'schedule_failed', 'software_schedule_fixed',
@@ -33,6 +33,25 @@ export const missedEntryEditor = (session: FinanceSession): SettingsEditor => {
 }
 export const missedEntryFieldValues = (session: FinanceSession): Record<string, string> =>
   Object.fromEntries(Object.entries(missedFields).map(([id, key]) => [id, missedEntryEditor(session).values[key]!]))
+/** Identify rejected occurrence controls using the same rule that admits the local movement. */
+export const missedEntryIssues = (session: FinanceSession, editor: SettingsEditor): Record<string, string> => {
+  const v = editor.values
+  const active = (account: string) => financeAccounts(session)
+    .some(item => `${item.name} · ${item.currency}` === account && !item.archived)
+  return {
+    ...!['Expense', 'Income', 'Transfer', 'Balance adjustment'].includes(v.kind!)
+      ? { select_617: 'validation.settingsMovement' } : {},
+    ...!validFinanceAmount(v.kind === 'Balance adjustment' ? v.amount!.replace(/^-/, '') : v.amount!,
+      accountCurrency(v.account!)) ? { input_621: 'ledgerValidation.amount' } : {},
+    ...!active(v.account!) ? { select_619: 'validation.activeAccount' } : {},
+    ...v.kind === 'Transfer' && (v.account === v.destination || !active(v.destination!))
+      ? { select_678: v.account === v.destination ? 'validation.transferAccounts' : 'validation.activeAccount' } : {},
+    ...v.kind === 'Transfer' && !validFinanceAmount(v.received!, accountCurrency(v.destination!))
+      ? { input_681: 'ledgerValidation.amount' } : {},
+    ...!validFinanceDate(v.date!) ? { input_622: 'ledgerValidation.date' } : {},
+    ...!v.payee?.trim() ? { input_618: 'ledgerValidation.required' } : {},
+  }
+}
 export const scheduleFieldChange = (session: FinanceSession, screen: string, id: string,
   value: string): FinanceSession | undefined => {
   if (screen === 'software_missed_entry' && missedFields[id]) {
@@ -132,12 +151,7 @@ export const reduceScheduleRecord = (command: FinanceCommand, transition: Financ
         record.id === 'rent' ? 'Studio rent' : 'Software supplier')
       const from = financeAccounts(session).find(item => `${item.name} · ${item.currency}` === account && !item.archived)
       const to = financeAccounts(session).find(item => `${item.name} · ${item.currency}` === targetAccount && !item.archived)
-      if (!['Expense', 'Income', 'Transfer', 'Balance adjustment'].includes(kind)
-        || !validFinanceAmount(kind === 'Balance adjustment' ? amount.replace(/^-/, '') : amount,
-          accountCurrency(account))
-        || kind === 'Transfer' && (account === targetAccount || !validFinanceAmount(received,
-          accountCurrency(targetAccount)))
-        || !from || kind === 'Transfer' && !to || !validFinanceDate(postedDate) || !payee.trim()) {
+      if (Object.keys(missedEntryIssues(session, editor)).length) {
         session = withFinanceSettings(session, { occurrenceEditor: { ...editor,
           error: 'settingsMovement' } }); destination = screen
       } else {

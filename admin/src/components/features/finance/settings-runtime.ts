@@ -34,7 +34,7 @@ export const settingsFieldDestination = (screen: string, id: string, value: stri
 export const settingsError = (session: FinanceSession, screen: string): string | undefined => {
   if (session.records.home.retail.error?.screen === screen) return session.records.home.retail.error.key
   const settings = session.records.settings
-  if (scheduleFields[screen]) return settings.scheduleEditor?.error
+  if (scheduleFields[screen]) return scheduleEditor(session, screen).error
   if (screen === 'software_missed_entry') return settings.occurrenceEditor?.error
   if (screen.startsWith('category_')) return settings.categoryEditor?.error
   if (screen.startsWith('template_')) return settings.templateEditor?.error

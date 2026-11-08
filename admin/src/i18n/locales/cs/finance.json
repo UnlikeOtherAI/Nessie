@@ -59,7 +59,11 @@
     "retailFile": "Vyberte jeden platný soubor PDF, PNG nebo JPEG do 25 MiB.",
     "retailChecking": "Počkejte na kontrolu vybraného souboru.",
     "supplierDefaults": "Vyberte aktivní kategorii, podporovanou měnu a daňový režim.",
-    "supplierMerge": "Před sloučením vyberte dva různé dodavatele."
+    "supplierMerge": "Před sloučením vyberte dva různé dodavatele.",
+    "nameRequired": "Zadejte název šablony.",
+    "amountInvalid": "Zadejte kladnou částku s počtem desetinných míst podporovaným touto měnou.",
+    "transferAccounts": "Vyberte cílový účet odlišný od zdrojového účtu.",
+    "activeAccount": "Vyberte aktivní účet."
   },
   "list": {
     "records": "Záznamy",
@@ -438,5 +442,31 @@
     "newSupplier": "Nový dodavatel",
     "newTemplate": "Nová šablona",
     "newTransaction": "Nová transakce"
+  },
+  "schedulePresentation": {
+    "reviewTemplate": "Zkontrolovat šablonu",
+    "defaultAmount": "Výchozí částka",
+    "amount": "Částka",
+    "account": "Účet",
+    "category": "Kategorie",
+    "repeats": "Opakování",
+    "starts": "První výskyt",
+    "ends": "Konec",
+    "missingDay": "Pokud den neexistuje",
+    "timezone": "Časové pásmo",
+    "followingEntry": "Následující záznam",
+    "nextEntry": "Příští záznam",
+    "monthly": "Měsíčně · den {{day}}",
+    "yearly": "Ročně · den {{day}}, měsíc {{month}}",
+    "weekly": "Interval v týdnech · {{interval}}",
+    "weekdays": "Dny v týdnu",
+    "mondayWednesday": "Pondělí, středa",
+    "monday": "Pondělí",
+    "wednesday": "Středa",
+    "never": "Nikdy",
+    "afterCount": "Limit záznamů · {{count}}",
+    "missedHelp": "Vynechané záznamy se nevytvářejí automaticky. Před zapsáním zkontrolujte každý vynechaný výskyt.",
+    "customDays": "Interval ve dnech · {{interval}}",
+    "customMonths": "Interval v měsících · {{interval}}"
   }
 }
