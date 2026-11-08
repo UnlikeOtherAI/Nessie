@@ -99,14 +99,16 @@ databaseTest('bound session grants and canonical metadata use actual original st
     await assert.rejects(prisma.executorHostSessionShare.create({ data: { ...input,
       sessionId: externalId, userId: f.memberId } }), /exact recipient subjects/u)
     assert.equal(await canReadExecutorSession(prisma, member, { ...input, sessionId: externalId }), false)
-    assert.equal(await canReadExecutorSession(prisma, { ...member, tenant: { ...member.tenant, teamId: randomUUID() } }, input), false)
+    assert.equal(await canReadExecutorSession(prisma, { ...member, tenant: { ...member.tenant,
+      teamId: randomUUID() } }, input), false)
     for (const data of [{ pairingOwnerUserId: f.adminId }, { pairingTeamId: 'different-team' }, { scopeKind: 'organization' as const }]) {
       await assert.rejects(prisma.executor.update({ where: { id: f.executorId }, data }), /new executor pairing/u)
     }
     assert.equal(await canReadExecutorSession(prisma, member, input), true, 'refused retargeting does not erase a valid grant')
     f.allowed.delete(f.memberId)
     assert.equal((await prepareActorHumanAuthority(f.admission, f.sourceFor(f.memberId), { fresh: true })).decision.status, 'denied')
-    await f.raw.uoaAssuranceCredential.update({ where: { id: f.proofs.get(f.memberId)! }, data: { revokedAt: new Date() } })
+    await f.raw.uoaAssuranceCredential.update({ where: { id: f.proofs.get(f.memberId)! },
+      data: { revokedAt: new Date() } })
     assert.equal(await canReadExecutorSession(prisma, member, input), false)
     await changeExecutorSessionShare(prisma, owner, input, { removeUserId: f.memberId })
     assert.equal(await prisma.executorHostSessionShare.count({ where: input }), 0)

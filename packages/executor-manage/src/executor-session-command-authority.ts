@@ -12,7 +12,8 @@ const denied = () => new ExecutorError(EXECUTOR_ERROR_CODES.COMMAND_PAYLOAD_INVA
   'Original session authority is unavailable. Select an admitted session.')
 const record = (value: unknown): value is Record<string, unknown> =>
   Boolean(value) && typeof value === 'object' && !Array.isArray(value)
-const cursorSchema = z.tuple([z.literal(1), z.string().uuid(), z.string().uuid(), z.string(), z.string(), z.string().uuid()])
+const cursorSchema = z.tuple([z.literal(1), z.string().uuid(), z.string().uuid(), z.string(),
+  z.string(), z.string().uuid()])
 const filterSchema = z.object({ provider: z.enum(['claude', 'codex', 'terminal']).optional(),
   search: z.string().min(1).max(200).optional() }).strict()
 const readOperations = new Set(['session_list', 'session_status', 'terminal_read'])
@@ -38,7 +39,8 @@ export const stampExecutorSessionCommandAuthority = async (
   if (payload.codingSessionAuthority !== undefined) throw denied()
   if (binding.executor.organization.externalOrgId === null) return payload
   const owner = actor ? await executorPrivateSessionOwnerScope(db, actor, binding.executorId) : null
-  if (!owner?.generationId || binding.originalOwnerGeneration !== owner.generationId || !binding.codingSessionOwnerKey) {
+  if (!owner?.generationId || binding.originalOwnerGeneration !== owner.generationId
+    || !binding.codingSessionOwnerKey) {
     throw denied()
   }
   const args = payload.args as Record<string, unknown>

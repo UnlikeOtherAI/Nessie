@@ -33,8 +33,10 @@ export const checkExecutorSessionAuthority = async (
         || executorCommandDigest(executorCodingSessionResultScope(scope)) !== input.selectionDigest) throw denied()
       return { commandId: scope.commandId, selectionDigest: input.selectionDigest, phase: input.phase,
         requestNonce: input.requestNonce, requestDigest: executorCommandDigest(payload),
-        purpose: scope.purpose, connectionEpoch: scope.connectionEpoch, authorizationRevision: scope.authorizationRevision,
-        validUntil: new Date(Math.min(Date.now() + 5_000, Date.parse(scope.expiresAt))).toISOString(), authority: scope }
+        purpose: scope.purpose, connectionEpoch: scope.connectionEpoch,
+          authorizationRevision: scope.authorizationRevision,
+        validUntil: new Date(Math.min(Date.now() + 5_000,
+          Date.parse(scope.expiresAt))).toISOString(), authority: scope }
     })
   }
   if (input.kind === 'view') {
@@ -47,8 +49,10 @@ export const checkExecutorSessionAuthority = async (
           || executorCommandDigest(executorCodingSessionResultScope(scope)) !== input.selectionDigest) continue
         return { commandId: scope.commandId, selectionDigest: input.selectionDigest, phase: input.phase,
           requestNonce: input.requestNonce, requestDigest: executorCommandDigest(payload),
-          purpose: scope.purpose, connectionEpoch: scope.connectionEpoch, authorizationRevision: scope.authorizationRevision,
-          validUntil: new Date(Math.min(Date.now() + 5_000, Date.parse(scope.expiresAt))).toISOString(), authority: scope }
+          purpose: scope.purpose, connectionEpoch: scope.connectionEpoch,
+            authorizationRevision: scope.authorizationRevision,
+          validUntil: new Date(Math.min(Date.now() + 5_000,
+            Date.parse(scope.expiresAt))).toISOString(), authority: scope }
       }
       throw denied()
     })
@@ -66,15 +70,18 @@ export const checkExecutorSessionAuthority = async (
       binding: { executorId: input.executorId }, cancelRequestedAt: null,
       payloadExpiresAt: { gt: new Date() }, acceptedAt: { not: null },
       state: { in: ['accepted', 'started', 'unknown_outcome', 'result_acknowledged'] } } })
-    if (!command?.deliveryPayloadCiphertext || !matchesActorAuthorityReference(command.humanAuthority, source.data)) throw denied()
+    if (!command?.deliveryPayloadCiphertext
+      || !matchesActorAuthorityReference(command.humanAuthority, source.data)) throw denied()
     await assertExecutorCommandBindingCurrent(tx, command.bindingId, { actorContext: fresh.actorContext })
     const body = decryptExecutorCommandJson(encryption, command.deliveryPayloadCiphertext)
-    const scope = await verifyExecutorSessionCommandAuthority(tx, command.bindingId, command.id, body, fresh.actorContext)
+    const scope = await verifyExecutorSessionCommandAuthority(tx, command.bindingId, command.id,
+      body, fresh.actorContext)
     if (!scope || scope.connectionEpoch !== input.connectionEpoch
       || executorCommandDigest(executorCodingSessionResultScope(scope)) !== input.selectionDigest) throw denied()
     return { commandId: command.id, selectionDigest: input.selectionDigest, phase: input.phase,
       requestNonce: input.requestNonce, requestDigest: executorCommandDigest(payload),
-      purpose: scope.purpose, connectionEpoch: scope.connectionEpoch, authorizationRevision: scope.authorizationRevision,
+      purpose: scope.purpose, connectionEpoch: scope.connectionEpoch,
+        authorizationRevision: scope.authorizationRevision,
       validUntil: new Date(Math.min(Date.now() + 5_000, command.payloadExpiresAt!.getTime())).toISOString(),
       authority: { ...scope, issuedAt: new Date().toISOString(),
         expiresAt: new Date(Math.min(Date.now() + 30_000, command.payloadExpiresAt!.getTime())).toISOString() } }

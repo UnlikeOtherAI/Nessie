@@ -75,14 +75,16 @@ test('accepted real start associates exactly one session; A0/A1 readers work wit
   const f = await originalCodingFixture()
   try {
     const started = await f.start(), input = { executorId: f.executorId, sessionId: started.sessionId }
-    const association = await f.raw.executorPrivateSessionAdmission.findUniqueOrThrow({ where: { executorId_sessionId: input } })
+    const association = await f.raw.executorPrivateSessionAdmission.findUniqueOrThrow({
+      where: { executorId_sessionId: input } })
     assert.equal(association.commandId, started.commandId)
     assert.equal(association.ownerKey, f.ownerKey)
     assert.equal((await requireHostSession(f.prisma, f.owner, input)).canInteract, true)
     const pairingIdentity = (await f.raw.executor.findUniqueOrThrow({ where: { id: f.executorId } })).pairingUoaIdentity
     const phone = await mintPrivateAssignmentProof(f, f.ownerId, { sameFamily: false })
     assert.equal(await canReadExecutorSession(f.prisma, phone, input), true, 'the realtime final entitlement admits A1')
-    assert.deepEqual((await listExecutorHostSessions(f.prisma, phone)).data.map(row => row.sessionId), [started.sessionId])
+    assert.deepEqual((await listExecutorHostSessions(f.prisma,
+      phone)).data.map(row => row.sessionId), [started.sessionId])
     const view = await readExecutorSessionView(f.prisma, f.encryption, phone, input)
     assert.equal(view.session.sessionId, started.sessionId)
     assert.equal(view.canShare, true)
@@ -92,7 +94,8 @@ test('accepted real start associates exactly one session; A0/A1 readers work wit
     assert.ok(await consumeExecutorPrivateSessionOwner(f.prisma, phone, f.executorId, read, 'read'))
     assert.equal(await consumeExecutorPrivateSessionOwner(f.prisma, phone, f.executorId, read, 'control'), null)
     await assert.rejects(f.prisma.$transaction(tx => assertExecutorOwnerRenewal(tx, phone, f.executorId)))
-    assert.deepEqual((await f.raw.executor.findUniqueOrThrow({ where: { id: f.executorId } })).pairingUoaIdentity, pairingIdentity)
+    assert.deepEqual((await f.raw.executor.findUniqueOrThrow({
+      where: { id: f.executorId } })).pairingUoaIdentity, pairingIdentity)
     const original = await f.raw.executorPrivateSessionOwner.findUniqueOrThrow({ where: { executorId: f.executorId } })
     await f.raw.uoaAssuranceCredential.update({ where: { id: original.originalAssuranceCredentialId },
       data: { expiresAt: new Date(Date.now() - 1_000) } })
@@ -100,11 +103,13 @@ test('accepted real start associates exactly one session; A0/A1 readers work wit
     await f.raw.uoaAssuranceCredential.delete({ where: { id: original.originalAssuranceCredentialId } })
     assert.equal(await canReadExecutorSession(f.prisma, phone, input), true, 'custody GC does not erase accepted session associations')
     assert.equal(await prepareExecutorPrivateSessionOwner(f.prisma, phone, f.executorId, 'control'), null)
-    assert.equal((await f.raw.executorPrivateSessionAdmission.findUniqueOrThrow({ where: { executorId_sessionId: input } }))
+    assert.equal((await f.raw.executorPrivateSessionAdmission.findUniqueOrThrow({
+      where: { executorId_sessionId: input } }))
       .generationId, original.generationId)
     const unknown = randomUUID()
     await f.connect()
-    await f.report([started.summary, { ...started.summary, sessionId: unknown, ownerKey: EXISTING_CODING_SESSION_OWNER_KEY }])
+    await f.report([started.summary, { ...started.summary, sessionId: unknown,
+      ownerKey: EXISTING_CODING_SESSION_OWNER_KEY }])
     assert.equal(await canReadExecutorSession(f.prisma, phone, { executorId: f.executorId, sessionId: unknown }), false)
   } finally { await f.cleanup() }
 })
@@ -117,7 +122,8 @@ test('explicit original-owner read grants are read-only and recipient replacemen
     const reader = await f.actorFor(f.memberId)
     assert.equal(await canReadExecutorSession(f.prisma, reader, input), true)
     assert.equal((await readExecutorSessionView(f.prisma, f.encryption, reader, input)).canInteract, false)
-    await assert.rejects(changeExecutorSessionShare(f.prisma, reader, input, { userId: f.adminId }, await f.people(reader)))
+    await assert.rejects(changeExecutorSessionShare(f.prisma, reader, input, { userId: f.adminId },
+      await f.people(reader)))
     await assert.rejects(requestExecutorCodingSessionClose(f.prisma, reader, { ...input, ownerKey: f.ownerKey }))
     await assert.rejects(requestExecutorSessionAction(f.prisma, f.encryption, reader, input,
       { id: randomUUID(), kind: 'interrupt' }))

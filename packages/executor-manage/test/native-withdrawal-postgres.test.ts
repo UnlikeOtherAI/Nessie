@@ -69,15 +69,18 @@ dbTest('original private/ticket sources survive run retention and system withdra
       contextId: 'ticket:' + work.id + ':' + task.id })
     assert.equal(ticket.codingSessionOwnerKey, ticketKey)
     assert.ok(ticket.originalOwnerGeneration)
-    assert.deepEqual((captureHumanAuthorityReference(machine).actionContext as Record<string, unknown>).authorizerOrigin, origin)
+    assert.deepEqual((captureHumanAuthorityReference(machine).actionContext as Record<string,
+      unknown>).authorizerOrigin, origin)
     await f.raw.agentTicketWork.delete({ where: { id: work.id } }); works.length = 0
     await f.raw.agentTrigger.delete({ where: { id: trigger.id } }); triggers.length = 0
     await f.raw.task.delete({ where: { id: task.id } }); tasks.length = 0
     await f.raw.run.deleteMany({ where: { id: { in: [run.id, started.binding.runId] } } })
     assert.equal(await f.raw.executorBinding.count({ where: { runId: run.id } }), 0)
-    assert.ok(await f.raw.executorCodingSessionSource.findFirst({ where: { executorId: f.executorId, ownerKey: ticketKey } }))
+    assert.ok(await f.raw.executorCodingSessionSource.findFirst({ where: { executorId: f.executorId,
+      ownerKey: ticketKey } }))
     await f.prisma.$transaction(tx => revokeCapturedUoaCredentials(tx, [original.assuranceCredentialId!], new Date()))
-    const withdrawn = await f.raw.executorCodingSessionCloseRequest.findMany({ where: { executorId: f.executorId, resolvedAt: null } })
+    const withdrawn = await f.raw.executorCodingSessionCloseRequest.findMany({
+      where: { executorId: f.executorId, resolvedAt: null } })
     assert.ok(withdrawn.some(row => row.ownerKey === f.ownerKey))
     assert.ok(withdrawn.some(row => row.ownerKey === ticketKey), 'deleted mutable work cannot erase persistent withdrawal')
     f.allowed.delete(f.ownerId)

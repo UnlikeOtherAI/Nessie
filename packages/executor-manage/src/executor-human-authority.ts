@@ -26,7 +26,8 @@ export const executorHumanOrganizationRole = async (
   }
   const principal = await prisma.user.findUnique({ where: { id: userId }, select: { uoaSub: true } })
   if (actor?.actionContext.uoaIdentity || principal?.uoaSub !== null) return null
-  const membership = await prisma.organizationMember.findUnique({ where: { organizationId_userId: { organizationId, userId } },
+  const membership = await prisma.organizationMember.findUnique({
+    where: { organizationId_userId: { organizationId, userId } },
     select: { deactivatedAt: true, role: true } })
   return membership && !membership.deactivatedAt
     ? organizationRole(membership.role) : null

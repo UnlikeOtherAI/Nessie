@@ -28,7 +28,8 @@ export const executorSessionPairingSource = async (
   const owner = executor.privateSessionOwner
   if (!owner || owner.invalidatedAt || owner.ownerUserId !== executor.pairingOwnerUserId
     || owner.ownerUoaSubject !== executor.pairingOwner.uoaSub
-    || owner.organizationId !== executor.organizationId || owner.externalOrgId !== executor.organization.externalOrgId) {
+    || owner.organizationId !== executor.organizationId
+      || owner.externalOrgId !== executor.organization.externalOrgId) {
     return undefined
   }
   return { ...base, kind: 'bound', originalOwnerGeneration: owner.generationId }

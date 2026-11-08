@@ -45,7 +45,8 @@ test('original accepted pairing yields an opaque receipt; serialization, substit
       owner.generationId)
     assert.equal(await consumeExecutorPrivateSessionOwner(f.prisma, f.owner, f.executorId,
       JSON.parse(JSON.stringify(receipt))), null)
-    assert.equal(await consumeExecutorPrivateSessionOwner(f.prisma, await f.actorFor(f.memberId), f.executorId, receipt), null)
+    assert.equal(await consumeExecutorPrivateSessionOwner(f.prisma, await f.actorFor(f.memberId),
+      f.executorId, receipt), null)
     await f.raw.uoaAssuranceCredential.delete({ where: { id: owner.originalAssuranceCredentialId } })
     assert.equal(await prepareExecutorPrivateSessionOwner(f.prisma, f.owner, f.executorId), null)
     assert.equal((await f.raw.executorPrivateSessionOwner.findUniqueOrThrow({ where: { executorId: f.executorId } }))
@@ -63,7 +64,8 @@ test('inventory observations never adopt bound managed, external or newly indexe
         reportedAt: new Date(), requestedUntil: new Date(0) } })
       assert.equal(await canReadExecutorSession(f.prisma, f.owner, { executorId: f.executorId, sessionId }), false)
       await assert.rejects(requireHostSession(f.prisma, f.owner, { executorId: f.executorId, sessionId }))
-      assert.equal(await f.raw.executorPrivateSessionAdmission.count({ where: { executorId: f.executorId, sessionId } }), 0)
+      assert.equal(await f.raw.executorPrivateSessionAdmission.count({
+        where: { executorId: f.executorId, sessionId } }), 0)
       assert.equal((await f.raw.executorHostSession.findUniqueOrThrow({ where: { executorId_sessionId: {
         executorId: f.executorId, sessionId,
       } } })).ownerKey, ownerKey)
@@ -115,7 +117,8 @@ test('same caller original credential or exact live family continuity renews; sa
     assert.equal((await f.raw.executor.findUniqueOrThrow({ where: { id: f.executorId } })).pairingUoaIdentity
       && (await f.raw.executorPrivateSessionOwner.findUniqueOrThrow({ where: { executorId: f.executorId } }))
         .originalAssuranceCredentialId, originalId)
-    const legacy = await f.raw.executor.create({ data: { organizationId: f.organizationId, pairingOwnerUserId: f.ownerId,
+    const legacy = await f.raw.executor.create({ data: { organizationId: f.organizationId,
+      pairingOwnerUserId: f.ownerId,
       pairingTeamId: f.externalTeamId, pairingUoaIdentity: f.owner.actionContext.uoaIdentity,
       scopeKind: 'private', label: 'Unknown original generation' } })
     await assert.rejects(f.prisma.$transaction(tx => assertExecutorOwnerRenewal(tx, f.owner, legacy.id)))

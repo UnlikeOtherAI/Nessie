@@ -101,7 +101,8 @@ export const recordExecutorCommandReceiptInTransaction = async (
       )
     }
     if (receipt.state === 'result_acknowledged' && result) {
-      const safe = await validateExecutorSessionResult(tx, encryptionSecret, executorId, command.id, result, preparedAdmission)
+      const safe = await validateExecutorSessionResult(tx, encryptionSecret, executorId, command.id,
+        result, preparedAdmission)
       await admitExecutorSessionStart(tx, encryptionSecret, executorId, command.id, safe, preparedAdmission)
     }
     return
@@ -115,7 +116,8 @@ export const recordExecutorCommandReceiptInTransaction = async (
   // The images a result references were uploaded before it, as attachments of
   // this command; a reference to anything else names bytes Nessie never kept.
   const safeResult = receipt.state === 'result_acknowledged' && result
-    ? await validateExecutorSessionResult(tx, encryptionSecret, executorId, command.id, result, preparedAdmission) : result
+    ? await validateExecutorSessionResult(tx, encryptionSecret, executorId, command.id, result,
+      preparedAdmission) : result
   if (receipt.state === 'result_acknowledged') await assertExecutorResultImagesKept(tx, command.id, safeResult)
   const occurredAt = new Date(receipt.occurredAt)
   await tx.executorCommand.update({
@@ -206,7 +208,8 @@ export const readExecutorCommandResult = async (
 ): Promise<Record<string, unknown> | null> => {
   const command = await prisma.executorCommand.findUnique({
     where: { id: commandId },
-    select: { resultCiphertext: true, state: true, deliveryPayloadCiphertext: true, humanAuthority: true, bindingId: true,
+    select: { resultCiphertext: true, state: true, deliveryPayloadCiphertext: true,
+      humanAuthority: true, bindingId: true,
       binding: { select: { executorId: true, originalOwnerGeneration: true, operationKey: true } } },
   })
   if (command?.state !== 'result_acknowledged' || !command.resultCiphertext) return null
@@ -230,7 +233,8 @@ export const readExecutorCommandResult = async (
           if (!current || current.cancelRequestedAt || current.resultCiphertext !== command.resultCiphertext) {
             return WITHHELD_EXECUTOR_SESSION_RESULT
           }
-          const scope = await verifyExecutorSessionCommandAuthority(tx, command.bindingId, commandId, payload, fresh.actorContext)
+          const scope = await verifyExecutorSessionCommandAuthority(tx, command.bindingId, commandId,
+            payload, fresh.actorContext)
           if (!scope) return WITHHELD_EXECUTOR_SESSION_RESULT
           return decryptExecutorCommandJson(encryptionSecret, command.resultCiphertext!)
         } catch { return WITHHELD_EXECUTOR_SESSION_RESULT }
