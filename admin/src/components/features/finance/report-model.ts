@@ -67,13 +67,14 @@ const source = (session: FinanceSession, row: FinanceMovement, query: ReportQuer
   if (row.currency !== query.currency && !rate) return { ...result, exclusion: 'missing-rate' }
   const factor = (rate ? Number(rate.rate) : 1) * 10 ** (currencyPrecision(query.currency)
     - currencyPrecision(row.currency))
-  const convertedMinor = Math.round(originalMinor * factor)
+  const convert = (minor: number) => Math.sign(minor) * Math.round(Math.abs(minor) * factor)
+  const convertedMinor = convert(originalMinor)
   if (!Number.isSafeInteger(convertedMinor)) return { ...result, exclusion: 'invalid-amount' }
   result.convertedMinor = convertedMinor
   if (rate) result.conversion = { ...rate }
   let remainder = convertedMinor
   result.allocations = result.allocations.map((item, index, items) => {
-    const minor = index === items.length - 1 ? remainder : Math.round(item.originalMinor * factor)
+    const minor = index === items.length - 1 ? remainder : convert(item.originalMinor)
     remainder -= minor
     return { ...item, convertedMinor: minor }
   })

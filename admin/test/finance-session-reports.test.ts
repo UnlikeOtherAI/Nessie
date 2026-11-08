@@ -92,6 +92,19 @@ test('transfers and adjustments affect balances and counts, fees affect spending
     before.balances.find(item => item.accountId === 'main')!.minor - 5250)
   assert.equal(result.sources.length, before.sources.length + 3)
 })
+
+test('dated conversions round positive and negative half minor units symmetrically without mixing precision', () => {
+  let session = commitLedgerMovement(initial(), movement('kwd-expense', { accountId: 'kwd',
+    currency: 'KWD', amount: '-0.005' }))
+  session = commitLedgerMovement(session, movement('kwd-refund', { accountId: 'kwd', currency: 'KWD',
+    amount: '0.005', kind: 'refund' }))
+  session.records.ledger.accounts.kwd = { ...session.records.ledger.accounts.main!, id: 'kwd', name: 'KWD cash',
+    currency: 'KWD', opening: '0.000' }
+  session.records.rates = [{ from: 'KWD', to: 'GBP', date: '2026-11-02', rate: '1', source: 'Reviewed' }]
+  const result = snapshot(session)
+  assert.equal(result.sources.find(item => item.movementId === 'kwd-expense')!.convertedMinor, -1)
+  assert.equal(result.sources.find(item => item.movementId === 'kwd-refund')!.convertedMinor, 1)
+})
 test('date, account, category, tag and currency scope reject unrelated sources', () => {
   let session = commitLedgerMovement(initial(), movement('selected', { tags: 'Studio', category: 'Travel' }))
   session = commitLedgerMovement(session, movement('outside', { date: '2026-12-01', tags: 'Studio' }))
