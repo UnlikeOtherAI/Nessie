@@ -990,3 +990,25 @@ against the Finance entry fixture: member, owner, admin and superuser navigation
 desktop and phone, native overflow and Clients doorway, and denied direct links.
 Set `FINANCE_EVIDENCE_DIR` outside the worktree. The fixture mounts the real
 section gate and navigation controls; unrelated backend reads are synthetic.
+
+## Coding session MCP adapters
+
+Source-only contract and adapter fixtures are described in
+[coding-session tools](../plans/2026-11-07-t3-coding-sessions/mcp-tools.md).
+The parent must register `test:coding-session-mcp` in the shared Turbo graph
+with `dependsOn: ["^build"]`, `cache: false` and `env: ["DATABASE_URL"]` before
+running the three new owning-package scripts. No dependency build may be skipped.
+
+With an allocated serial Maxis lane and `DATABASE_URL` exported, run
+`pnpm exec turbo run test:coding-session-mcp --filter=@nessie/executor-manage
+--filter=@nessie/worker --filter=@nessie/api --concurrency=1`.
+Each script limits the test heap to 512 MiB. Build/typecheck prerequisites use
+at most 5120 MiB. The public schema fixture joins the existing
+`test:t3-session-contracts --filter=@nessie/executor-protocol --concurrency=1`
+gate; its build consumes the original source package.
+
+The in-memory MCP SDK wire fixture proves registered adapter behavior against
+a synthetic gateway. It does not qualify live UOA authority, native custody,
+the broker's receipt transaction, retained source continuity or a real provider.
+All gates are authored and unrun in the MCP worker source checkpoint. Installed
+apps and browser UI are unchanged; they require no build for this tranche.
