@@ -1170,6 +1170,14 @@ this gate. The coordinator qualifies the integrated graph and the protected
 owner-dialog/UOA enrollment journey described in
 [native execution authority](../plans/2026-11-07-t3-coding-sessions/native-execution-authority.md).
 
+The same task includes secret-read receipt signature/binding/recipient/deadline
+and unsealed-authority fixtures, plus PostgreSQL graph/environment-index race,
+expiry, substitution and immutability cases. These require additive migration
+`20261108011005_t3_execution_secret_reads` and regenerated Prisma. They exercise
+backend verification and storage only; they do not establish a live native
+secret-read producer or noninteractive tool execution. The initial worker
+checkpoint authored these fixtures without running them.
+
 ### T3 native execution intake
 
 `pnpm exec turbo run test:t3-session-broker --filter=@nessie/executor-manage --filter=@nessie/api --concurrency=1`
