@@ -13,7 +13,8 @@ const browserContracts = ['packages/schemas/src/site-agent-routes.ts',
   'packages/schemas/src/finance-capabilities.ts', 'packages/schemas/src/finance-money.ts',
   'packages/schemas/src/finance-clients.ts', 'packages/schemas/src/finance-schedule.ts',
   'packages/schemas/src/finance-books.ts', 'packages/schemas/src/finance-drafts.ts', 'packages/schemas/src/finance-draft-evidence.ts',
-  'packages/schemas/src/finance-forecast-admission.ts'];
+  'packages/schemas/src/finance-forecast-admission.ts', 'packages/schemas/src/finance-native-ledger.ts',
+  'packages/schemas/src/finance-native-ledger-documents.ts', 'packages/schemas/src/finance-native-ledger-settlements.ts'];
 const contractNames = browserContracts.flatMap(file => {
   const source = readFileSync(new URL(file, root), 'utf8');
   const names = [...source.matchAll(/^export (?:const|type|function|interface|enum|class) (\w+)/gm)]
@@ -25,7 +26,7 @@ const contractNames = browserContracts.flatMap(file => {
 // Inspect the actual excluded contracts, rather than treating every server
 // helper containing "SiteAgent" as a dependency on browser schemas.
 const browserContractUse = new RegExp(`\\b(?:${contractNames.join('|')})\\b`
-  + `|['"][^'"]*(?:site-agent-(?:routes|chat)|landing-teams|clients-profile-model|crm-journal|crm-record-watch|finance-(?:issuer|capabilities|money|clients|books|schedule|drafts|draft-evidence|forecast-admission))(?:\\.[jt]s)?['"]`);
+  + `|['"][^'"]*(?:site-agent-(?:routes|chat)|landing-teams|clients-profile-model|crm-journal|crm-record-watch|finance-(?:issuer|capabilities|money|clients|books|schedule|drafts|draft-evidence|forecast-admission|native-ledger(?:-documents|-settlements)?))(?:\\.[jt]s)?['"]`);
 
 test('server/browser contracts never select native packaging or releases', () => {
   for (const platform of ['linux', 'windows']) for (const release of [false, true]) {
@@ -49,6 +50,7 @@ test('native contract detection catches real exports and aliases without matchin
   assert.match('import { SiteAgentChatInputSchema as Input } from "@nessie/schemas"', browserContractUse);
   assert.match('import * as page from "@nessie/schemas/site-agent-chat"', browserContractUse);
   assert.match('const page: SiteAgentPage = input', browserContractUse);
+  assert.match('import { FinanceNativeDocumentSchema as Document } from "@nessie/schemas"', browserContractUse);
   assert.doesNotMatch('const conversableSiteAgentFilter = () => ({ isNot: { conversationEnabled: false } })',
     browserContractUse);
 });

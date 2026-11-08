@@ -189,7 +189,8 @@
     "test:finance-forecast-admission": "node --test --test-concurrency=1 --import tsx test/finance-forecast-admission.test.ts",
     "test:finance-records": "node --test --test-concurrency=1 --import tsx test/finance-records.test.ts",
     "test:finance-books": "node --test --test-concurrency=1 --import tsx \"test/finance-books*.test.ts\"",
-    "test:finance-native-render": "node --test --test-concurrency=1 --import tsx \"test/finance-native-render*.test.ts\""
+    "test:finance-native-render": "node --test --test-concurrency=1 --import tsx \"test/finance-native-render*.test.ts\"",
+    "test:finance-native-ledger": "node --test --test-concurrency=1 --import tsx test/finance-native-ledger-db.test.ts"
   },
   "dependencies": {
     "@aws-sdk/client-sns": "^3.1124.0",
