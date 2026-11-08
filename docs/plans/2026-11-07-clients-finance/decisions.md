@@ -127,3 +127,7 @@ Round 3 is complete with five integrated reports. Three new findings are resolve
 All four remaining reports found no new defect: [experience](reviews/round-4-experience.md), [accounting](reviews/round-4-accounting.md), [forecasting](reviews/round-4-forecasting.md), [security](reviews/round-4-security.md). Their concrete challenge sequences and limits are retained. No implementation box is checked.
 
 The coordinator consolidated the overview to use the central checklist rather than duplicate abbreviated cases, assigned one primary work-package owner to every case, and gave the explicitly deferred pipeline/contract capability its own W13 owner. W13 is independent of the initial P1–P5 receivables/collection releases, preventing its future positive-path tests from becoming accidental blockers. All 116 case IDs are uniquely owned. Round 4 is complete; rounds 5 and 6 will review this consolidated plan.
+
+## Round 5 experience disposition
+
+[Experience review](reviews/round-5-experience.md), original 767141cb3a68e34ec7028e0e26c8583bed431ad4, substantiated no new defect. It confirmed that W13's pipeline cases are independent of P1–P5 and that current case ownership does not claim downstream execution. Runtime verification remains unexecuted; the other four perspectives are pending.
