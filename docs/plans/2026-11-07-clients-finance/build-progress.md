@@ -8,7 +8,7 @@ Start independent foundations before dependent feature branches. Broader impleme
 
 | Owner | Scope | State |
 | --- | --- | --- |
-| Client reference/API | W01/W02: live selected-team reference schemas, immutable binding resolver, pilot-gated CRM context API | Delivered; integration review pending |
+| Client reference/API | W01/W02: live selected-team reference schemas, immutable binding resolver, pilot-gated CRM context API | Integrated: a7841ecbbb; SQL, package and HTTP flow checks pending |
 | Exact money | W05: bounded decimal calculations, currency/rounding and correction component oracles | Integrated: 2f82c1fb35, 94823dad49; Turbo tests pending |
 | Issuer/capability contracts | W05: strict issuer configuration and typed capability/availability contracts, no unproven legal issuance | Integrated: affff25672, a226a06442; Turbo tests pending |
 | Shared CRM picker | W03: cohesive extraction preserving existing CRM behavior for later Finance reuse | Integrated: 7eba7cdfc0; component/browser checks pending |
@@ -38,3 +38,5 @@ The coordinator owns focused package/Turbo/focused-gate registration and cross-b
 The coordinator registered its provider-supplied native session with the installed ChatterBox mailbox runtime. Directed inbox checks and bounded Maxis resource reservations are now available; the environment worker report preserves its earlier missing-identity result. No heavy reservation has started.
 
 Focused Turbo tasks now cover issuer/capability schemas, schema/API money calculations and the local-only CRM picker component suite. The central focused guide routes conversation billing to its own guide and is below the Markdown line cap. The canonical DeepCRM per-object schema adapter now preserves policy denial, unknown-object and upstream-error distinctions through its existing classifier; five adapter cases document that contract. Package tests remain unexecuted.
+
+The client API foundation landed as a7841ecbbb after source review of the strict contract, canonical viewer reads, immutable binding lifecycle, cursor scope and operator CAS transition. Package/SQL tests and actual HTTP use remain unexecuted. The adapter correction and focused client gate are integrated prerequisites, not acceptance evidence.
