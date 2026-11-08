@@ -143,11 +143,6 @@ const presentJob = async (context: BuiltinToolRuntimeContext, job: KelpieJob, wa
 const selectDevice = async (context: BuiltinToolRuntimeContext, owner: KelpieOwner, requested?: string,
   capability: 'browser.control.v1' | 'page.extract' = 'browser.control.v1') => {
   const devices = await listKelpieDevices(context.prisma, owner)
-  if (requested) {
-    const device = devices.find(value => value.id === requested)
-    if (!device) throw new Error('That Kelpie browser is not available on your account.')
-    return requireKelpieCapability(device, capability)
-  }
   const pinned = await context.prisma.$queryRaw<Array<{ device_id: string }>>(Prisma.sql`
     WITH RECURSIVE lineage AS (
       SELECT id, continuation_of_run_id FROM runs WHERE id = ${context.run.id}::uuid
@@ -162,7 +157,16 @@ const selectDevice = async (context: BuiltinToolRuntimeContext, owner: KelpieOwn
       WHERE j.owner_issuer = ${owner.issuer} AND j.owner_subject = ${owner.subject}
         AND j.thread_id = ${context.run.threadId}::uuid AND j.team_id = ${teamIdFor(context)}::uuid
     ) SELECT device_id FROM candidates ORDER BY created_at DESC LIMIT 1`)
-  if (!pinned[0] && await kelpieSendingClientId(context.prisma, context.run, requesterId(context))) {
+  const localClient = await kelpieSendingClientId(context.prisma, context.run, requesterId(context))
+  if (localClient && pinned[0] && requested && requested !== pinned[0].device_id) {
+    throw new Error('Keep Browser on the sending device for this task, or ask the person to select a different browser.')
+  }
+  if (requested) {
+    const device = devices.find(value => value.id === requested)
+    if (!device) throw new Error('That Kelpie browser is not available on your account.')
+    return requireKelpieCapability(device, capability)
+  }
+  if (!pinned[0] && localClient) {
     throw new Error('Open Browser on the sending device with kelpie_browsers action=open before using it.')
   }
   const device = pinned[0] ? devices.find(value => value.id === pinned[0]!.device_id)
