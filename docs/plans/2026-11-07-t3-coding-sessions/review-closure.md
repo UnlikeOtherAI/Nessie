@@ -219,18 +219,36 @@ Three failures remain concrete: the API session gate passed 119 of 120 cases,
 with one standing-policy fixture lacking a canonical session index; declaration
 checks passed 105 of 108, missing the three original-contract build mappings;
 and vault create/card routes reached the real metadata lock but Prisma could
-not deserialize the selected PostgreSQL advisory-lock void result. V03 owns
-the narrow SQL-result and fixture corrections. Package checkpoint
+not deserialize the selected PostgreSQL advisory-lock void result; its vault
+gate passed 34 of 41 cases without skips. V03 checkpoint
+`13010965fa1c39f140fb47210df07d4e7915123e` is integrated at
+`029653439cfa71c71e2d0709a1d845de48a4125a`: the lock now selects a scalar while
+retaining the original transaction lock/key, and the fixture proves unindexed
+denial before supplying its canonical session index. Package checkpoint
 `22c6cba432253c13b99b00475999ec2894e70cd1` is now integrated: contracts, settings
 and relay map to the existing generated `dist/types/index.d.ts`, `settings.d.ts`
-and `relay.d.ts` files. The corrected declaration gate remains unrun; these
-corrections and their rerun gates are not yet passes.
+and `relay.d.ts` files. All three corrected gates still need their actual rerun;
+source integration is not a passing result.
 
 The next coherent engine tranche first closes the held qualification gates in
 the released primary lane, then registers the normal generated runtime/type
 package and Turbo producer prerequisite. It retains the existing source/tag
 interfaces and single Effect graph. This joins qualification to the package T04
-actually needs, instead of starting another isolated proof-only tranche.
+actually needs, instead of starting another isolated proof-only tranche. T02C
+now reports the held source qualification gates passed: fresh A/B reproduction,
+ordinary consumers, current fourteen/twenty-seven request checks, both plugin
+orders and the full protocol gate with eighteen passing cases and no skips.
+The protocol run corrected only stale fixture fields; production contracts and
+target extraction remain unchanged. Normal package wiring and its final
+consumer/runtime acceptance are still in progress.
+
+The separate assignment cutover `e97125e9498e5f6414a48e2b83cbd60e1a36a0fd`
+remains unintegrated and functionally unverified. Independent review found its
+roster loader imported from a module that does not export it. Isolated correction
+`04f312a180e83165bdb579e990bdd25a7db3b745` imports the real paginated loader;
+syntax parsing and diff checks passed, but module linking/typechecks remain
+unrun. Review also tracks the owner's unconfirmed UUID-only bridge-ownership
+hypothesis separately from the assignment fix and its invalidation tests.
 
 The next usable milestone is one disposable original-client coding journey
 through Nessie admission, executor transport and an admitted provider. It needs
