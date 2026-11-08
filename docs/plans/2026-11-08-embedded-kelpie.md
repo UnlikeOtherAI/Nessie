@@ -143,3 +143,18 @@ Nessie bundle and its browser/account flows remain to be checked.
 The first Expo compile rejected mixed AGP 8.3/8.12 Android variants. The SDK
 consumer build now uses the host’s AGP 8.12 while keeping Kotlin/Compose compilation
 in its own included build. The standalone app retains its existing build pins.
+
+UOA PR 144 merged at 324de4cce7c1ad77449bf03225466e0b8e16c785 after both required
+checks passed. Production deployment remains a separate observation. On dictator,
+Nessie at f5fdd9b9 linked successfully with the Store feature/configuration using
+Rustup 1.96 and a macOS 15 deployment target. On Maxis, the Android Expo adapter
+compiled successfully at e9cfc58a with the SDK consumer’s AGP 8.12.
+
+Windows now has a separate Nessie-owned CEF helper, shared browser UI and an
+in-memory UOA provider. The parent supplies grants over inherited private pipes,
+checks the pinned publisher before launch and owns the CEF process tree through
+a kill-on-close job. Browser pages receive no Nessie IPC. The helper verifies the
+UOA owner before choosing a profile, rejects stale work after retirement, and
+uses the SDK’s existing fixed-origin account transport. Cargo prepares the pinned
+CEF/browser runtime; trusted releases sign its PE files before bundling. Native
+compile, signed helper launch and installed flows are still being checked.

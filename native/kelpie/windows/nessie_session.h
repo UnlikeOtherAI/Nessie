@@ -1,0 +1,42 @@
+#pragma once
+#include "account_transport.h"
+#include "host_session.h"
+#include "pipe.h"
+#include <condition_variable>
+#include <memory>
+#include <vector>
+
+namespace nessie::kelpie {
+using Json = nlohmann::json;
+struct Grant {
+  std::string subject, session, token;
+  long long expires_at = 0;
+  static Grant Decode(const Json& value);
+};
+
+class HostSession : public std::enable_shared_from_this<HostSession> {
+ public:
+  explicit HostSession(Grant grant, std::shared_ptr<Pipe> pipe, std::string nonce);
+  static void VerifyOwner(const Grant& grant);
+  std::shared_ptr<::kelpie::account::HostSession> Provider();
+  void Accept(Grant grant, const std::string& request);
+  void Reject(const std::string& request, int status);
+  void Retire();
+  std::string subject() const;
+ private:
+  Grant Current(bool force = false);
+  ::kelpie::account::AccountResponse Request(const std::string& path, const std::string& method,
+                                            const std::string& body, const std::string& version);
+  void Emit(const std::string& action);
+  mutable std::mutex mutex_;
+  std::condition_variable changed_;
+  Grant grant_;
+  bool retired_ = false;
+  unsigned generation_ = 0;
+  std::string pending_;
+  int rejected_ = 0;
+  std::shared_ptr<Pipe> pipe_;
+  const std::string nonce_;
+  std::vector<std::shared_ptr<::kelpie::account::AccountTransport>> active_;
+};
+}

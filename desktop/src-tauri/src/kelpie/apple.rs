@@ -35,42 +35,7 @@ extern "C" fn emit(json: *const c_char) {
     let Some(app) = APP.get() else {
         return;
     };
-    let Some(window) = app.get_webview_window("main") else {
-        return;
-    };
-    let state = app.state::<KelpieState>();
-    let supplied = value.get("nonce").and_then(|value| value.as_str());
-    let current = state
-        .binding
-        .lock()
-        .ok()
-        .and_then(|binding| binding.clone());
-    let allowed = window
-        .url()
-        .map(|url| {
-            super::authorizes_document(
-                window.label(),
-                &url,
-                &state.origin,
-                current.as_deref(),
-                supplied,
-            )
-        })
-        .unwrap_or(false);
-    if !allowed {
-        return;
-    }
-    if value.get("action").and_then(|value| value.as_str()) == Some("signIn") {
-        let _ = window.show();
-        let _ = window.unminimize();
-        let _ = window.set_focus();
-    }
-    let script = format!(
-        "(() => {{ if (window.top !== window || location.origin !== {} || window.__nessieNativeKelpie?.nonce !== {}) return; window.dispatchEvent(new CustomEvent('nessie:kelpie-host-request', {{detail:{}}})); }})()",
-        serde_json::to_string(&state.origin).unwrap_or_default(),
-        serde_json::to_string(&supplied).unwrap_or_default(), value,
-    );
-    let _ = window.eval(script);
+    super::emit_request(app, value);
 }
 
 pub fn prepare(window: WebviewWindow, nonce: String) {
@@ -79,16 +44,24 @@ pub fn prepare(window: WebviewWindow, nonce: String) {
     let runner = app.clone();
     let _ = runner.run_on_main_thread(move || {
         let state = app.state::<KelpieState>();
-        if state.binding.lock().ok().and_then(|binding| binding.clone()).as_deref() != Some(&nonce) { return; }
-        let Ok(c_nonce) = CString::new(nonce.as_bytes()) else { return; };
+        if state
+            .binding
+            .lock()
+            .ok()
+            .and_then(|binding| binding.clone())
+            .as_deref()
+            != Some(&nonce)
+        {
+            return;
+        }
+        let Ok(c_nonce) = CString::new(nonce.as_bytes()) else {
+            return;
+        };
         let status = unsafe { nessie_kelpie_prepare(c_nonce.as_ptr(), emit) };
-        if status != 0 { return; }
-        let script = format!(
-            "(() => {{ if (window.top !== window || location.origin !== {}) return; window.__nessieNativeKelpie = {{protocolVersion:1,nonce:{}}}; window.dispatchEvent(new Event('nessie:native-shell-info')); }})()",
-            serde_json::to_string(&state.origin).unwrap_or_default(),
-            serde_json::to_string(&nonce).unwrap_or_default(),
-        );
-        let _ = window.eval(script);
+        if status != 0 {
+            return;
+        }
+        super::advertise(&window, &nonce);
     });
 }
 
