@@ -73,7 +73,7 @@ export const projectAgentLocalInferenceAvailability = async (prisma: PrismaClien
       custodianUserId: ownerUserId! } : { role: { in: ['local_weights', 'local_cli'] } }) },
     select: { id: true, displayLabel: true, executorId: true, custodianUserId: true, inventory: true,
       inventoryObservedAt: true, lastSeenAt: true, pausedAt: true, revokedAt: true, inferenceResourceId: true,
-      role: true, cliEngine: true, organizationId: true, withdrawnAt: true } })
+      role: true, cliEngine: true, organizationId: true, withdrawnAt: true, withdrawnReason: true } })
   if (!host) return describe('offline', 'needs_reauthorization', revision)
   const ownerViewing = input.callerUserId === ownerUserId && host.custodianUserId === ownerUserId
   // A teammate sees where the model runs only while its owner shares that

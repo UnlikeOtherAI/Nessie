@@ -4,10 +4,11 @@ import { LOCAL_CLI_ENGINES, LocalCliEngineSchema, ObservedLocalModelSchema, type
 type Database = PrismaClient | Prisma.TransactionClient
 
 /**
- * Why Claude Code or Codex on a computer cannot answer now, in the order a
- * person fixes it (executor/docs/local-cli-engines.md → "Funding, sharing and
- * errors"): the computer is offline, its owner paused it there, turned the
- * engine off there, the CLI is gone, or it is signed out.
+ * Why Claude Code or Codex on a computer cannot answer now
+ * (executor/docs/local-cli-engines.md → "Register"): the computer withdrew it
+ * (switched off there, signed out, or not installed), its owner paused the
+ * computer there, the computer is offline, or its last report shows the CLI
+ * gone or signed out before the withdrawal arrived.
  */
 export type LocalCliHostRefusal = 'offline' | 'paused' | 'turned_off' | 'not_installed' | 'signed_out'
 
@@ -18,7 +19,18 @@ export type LocalCliHostFacts = {
   inventoryObservedAt: Date | null
   lastSeenAt: Date | null
   withdrawnAt: Date | null
+  /** Why the computer withdrew it: `switched_off`, `signed_out` or `not_installed`. */
+  withdrawnReason: string | null
 }
+
+/** A withdrawal names its stop; an older row without a reason was switched off. */
+const WITHDRAWN: Readonly<Record<string, LocalCliHostRefusal>> = {
+  switched_off: 'turned_off', signed_out: 'signed_out', not_installed: 'not_installed',
+}
+
+/** The stop a withdrawal names. */
+export const localCliWithdrawalRefusal = (reason: string | null): LocalCliHostRefusal =>
+  WITHDRAWN[reason ?? ''] ?? 'turned_off'
 
 export type LocalCliComputer = { label: string; ownerPausedAt: Date | null }
 
@@ -34,7 +46,7 @@ select: { label: true, ownerPausedAt: true } }) : null
 /** The first thing stopping a CLI engine host, or null while it can take a turn. */
 export const localCliHostRefusal = (host: LocalCliHostFacts, computer: LocalCliComputer | null,
   modelName: string, now = new Date()): LocalCliHostRefusal | null => {
-  if (host.withdrawnAt) return 'turned_off'
+  if (host.withdrawnAt) return localCliWithdrawalRefusal(host.withdrawnReason)
   if (computer?.ownerPausedAt) return 'paused'
   if (!computer || !host.lastSeenAt || host.lastSeenAt.getTime() + FRESH_MS <= now.getTime()) return 'offline'
   const models = ObservedLocalModelSchema.array().safeParse(host.inventory)

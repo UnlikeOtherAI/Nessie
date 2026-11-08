@@ -123,10 +123,15 @@ section is Nessie's side of it.
   and authorized like `executor-host` (live connection epoch, signature,
   freshness). `available: true` finds or creates the host with the executor's
   pairing owner as custodian and clears a withdrawal; a host revoked in Nessie
-  answers `409 LOCAL_HOST_REVOKED` and stays revoked. `available: false` stamps
-  `withdrawn_at`, advances the host's connection epoch and answers
-  `{ withdrawn: true }`, for an unknown host too. A withdrawn host takes no
-  challenge, claim or socket; receipts for finished work are still accepted.
+  answers `409 LOCAL_HOST_REVOKED` and stays revoked. `available: false`
+  carries its `reason` — `switched_off` (the owner's Off for this team),
+  `signed_out` or `not_installed` — and stamps `withdrawn_at` and
+  `withdrawn_reason` (the latest wins), advances the host's connection epoch
+  and answers `{ withdrawn: true }`, for an unknown host too. The computer
+  offers an installed, signed-in engine by default and withdraws it within a
+  minute of a sign-out. A withdrawn host takes no challenge, claim or socket;
+  receipts for finished work are still accepted. Older computers never
+  register these hosts.
 - **Models.** The host reports one model (`cli:<engine>` or
   `cli:<engine>:<profileId>`). The picker names it "Claude Code on {computer}"
   (`localCliEngine`, `localComputerLabel`) and says its prompts go to
@@ -152,12 +157,15 @@ section is Nessie's side of it.
   `reasoningEffort`. `sessionId` is not sent yet — the attempt counts under its
   run on the computer — until Nessie opens §11 sessions for runs.
 - **Plain words.** Run admission refuses with what stops it, in this order:
-  turned off on the computer, paused on the computer, offline, no longer
-  installed, signed out ("Claude Code on {computer} is signed out. Run
-  `claude` on that computer to sign in."), with the `on-computer` remedy that
-  sends nobody to Settings. Availability answers `turned_off` and
-  `signed_out` (Nessie's `AgentAvailabilityViewSchema` over the computer
-  protocol's reasons) and `paused`. The host's refusal codes become notices:
+  the withdrawal's reason (turned off on the computer, signed out — "Claude
+  Code on {computer} is signed out. Run `claude` on that computer to sign
+  in." — or no longer installed), paused on the computer, offline, then what
+  the last report shows, with the `on-computer` remedy that sends nobody to
+  Settings. Availability answers `turned_off` and `signed_out` (Nessie's
+  `AgentAvailabilityViewSchema` over the computer protocol's reasons),
+  `model_missing` for not installed, and `paused`.
+- **Time.** A CLI turn can take minutes (a real Codex turn took about 136 s);
+  attempts keep the day-long backstop and the idle limit, never a short total. The host's refusal codes become notices:
   `cli_signed_out`, `cli_not_installed`, `cli_unsupported` and
   `session_stopped`/`cancelled` are `local_cli_signed_out`, `local_cli_missing`,
   `local_cli_outdated` and `local_cli_stopped`; none is retried.

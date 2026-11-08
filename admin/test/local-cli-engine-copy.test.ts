@@ -29,13 +29,14 @@ test('the badge names the engine, the computer and the stop in every language', 
       await i18n.changeLanguage(language)
       const t = i18n.getFixedT(language, 'agents')
       for (const [state, reason] of [['offline', 'turned_off'], ['offline', 'signed_out'], ['offline', 'paused'],
-        ['online', 'ready'], ['online', 'busy'], ['offline', 'offline']] as const) {
+        ['offline', 'model_missing'], ['online', 'ready'], ['online', 'busy'], ['offline', 'offline']] as const) {
         const { label, fixedOnComputer } = agentAvailabilityLabel({ state, value: view(state, reason),
           provider: 'local/ollama' }, t)
         assert.doesNotMatch(label, /availability\.|\{\{/, `${language} ${reason}: ${label}`)
-        assert.equal(fixedOnComputer, ['turned_off', 'signed_out', 'paused'].includes(reason), `${language} ${reason}`)
+        assert.equal(fixedOnComputer, ['turned_off', 'signed_out', 'paused', 'model_missing'].includes(reason),
+          `${language} ${reason}`)
         if (reason !== 'paused') assert.match(label, /Mac mini/, `${language} ${reason}: ${label}`)
-        if (['turned_off', 'signed_out', 'ready', 'busy'].includes(reason)) {
+        if (['turned_off', 'signed_out', 'model_missing', 'ready', 'busy'].includes(reason)) {
           assert.match(label, /Claude Code/, `${language} ${reason}: ${label}`)
         }
         if (reason === 'signed_out') assert.match(label, /claude/, 'names the program to run')
@@ -55,6 +56,9 @@ test('an ordinary local model keeps its own words', async () => {
   const codex = agentAvailabilityLabel({ state: 'offline', value: view('offline', 'turned_off', 'cli:codex'),
     provider: 'local/ollama' }, t)
   assert.equal(codex.label, 'Codex turned off on Mac mini')
+  const gone = agentAvailabilityLabel({ state: 'offline', value: view('offline', 'model_missing', 'cli:codex'),
+    provider: 'local/ollama' }, t)
+  assert.equal(gone.label, 'Codex not installed on Mac mini')
 })
 
 test('the picker reads "Claude Code on Mac mini" in every language and says where prompts go', async () => {

@@ -12,13 +12,15 @@ pnpm exec turbo run test:local-cli-engines --filter=@nessie/api --filter=@nessie
 
 It covers:
 
-- the signed `executor-cli-host` registration: offer, withdraw, re-offer, one
-  host per engine and account, a revoked host refused, a forged key and a
-  fenced epoch refused, and a withdrawn host refused a new challenge;
+- the signed `executor-cli-host` registration: offer, withdraw with each
+  reason, re-offer, one host per engine and account, a reasonless withdrawal,
+  a revoked host, a forged key and a fenced epoch refused, and a withdrawn
+  host refused a new challenge;
 - the picker option ("Claude Code on {computer}", where prompts go), its
   signed-out (greyed) and paused-computer states, and Save's ordinary context
   budget with no context question;
-- agent availability `ready`, `signed_out`, `paused` and `turned_off`;
+- agent availability `ready`, `signed_out`, `paused`, `turned_off` and
+  `model_missing` (not installed);
 - the heartbeat never storing the computer's Pause on the host, and the
   owner's host list showing the engine until it is turned off;
 - a real worker dispatch to the CLI host with no output cap, the agent's

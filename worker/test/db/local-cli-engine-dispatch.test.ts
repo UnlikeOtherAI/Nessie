@@ -145,10 +145,13 @@ runDatabaseTest('turned off, paused or signed out on the computer refuses the ru
     'on-computer'])
   await f.prisma.executor.update({ where: { id: f.executor.id }, data: { ownerPausedAt: new Date() } })
   assert.match(String((await reason())[0]), /^Mac mini is paused on the computer/)
-  await f.prisma.localInferenceHost.update({ where: { id: f.host.id }, data: { withdrawnAt: new Date() } })
+  await f.prisma.localInferenceHost.update({ where: { id: f.host.id },
+    data: { withdrawnAt: new Date(), withdrawnReason: 'switched_off' } })
   assert.match(String((await reason())[0]), /^Claude Code is turned off on Mac mini\./)
+  await f.prisma.localInferenceHost.update({ where: { id: f.host.id }, data: { withdrawnReason: 'not_installed' } })
+  assert.match(String((await reason())[0]), /^Claude Code is no longer installed on Mac mini/)
   await f.prisma.localInferenceHost.update({ where: { id: f.host.id }, data: { withdrawnAt: null,
-    inventory: inventory('ready') } })
+    withdrawnReason: null, inventory: inventory('ready') } })
   await f.prisma.executor.update({ where: { id: f.executor.id }, data: { ownerPausedAt: null } })
   assert.equal((await f.resolve()).kind, 'local', 'the saved choice works again once fixed there')
 })

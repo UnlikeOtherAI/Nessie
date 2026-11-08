@@ -63,10 +63,12 @@ const seed = async (t: TestContext) => {
   registerLocalInferenceRoutes(app, { prisma, config: { mode: 'local' },
     requireActorContext: () => actor, requireUserActor: () => true } as unknown as RouteDeps)
   const register = (input: { engine?: string; profileId?: string | null; available: boolean; epoch?: string;
-    privateKey?: typeof keys.privateKey }) => {
+    privateKey?: typeof keys.privateKey; reason?: 'switched_off' | 'signed_out' | 'not_installed' }) => {
     const payload = { available: input.available, connectionEpoch: input.epoch ?? '1', engine: input.engine
       ?? 'claude-code', executorId: executor.id, observedAt: new Date().toISOString(),
-    profileId: input.profileId ?? null }
+    profileId: input.profileId ?? null,
+    // A withdrawal names its reason (executor/docs/local-cli-engines.md → "Register").
+    ...(input.available ? {} : { reason: input.reason ?? 'switched_off' }) }
     const signature = sign(null, Buffer.from(canonicalExecutorPayload(
       'nessie.executor.daemon.local_inference.cli_host.v1', payload)), input.privateKey ?? keys.privateKey)
       .toString('base64url')
@@ -123,6 +125,7 @@ dbTest('a computer offers, withdraws and offers again one host per engine and ac
   assert.deepEqual(off.json().data, { withdrawn: true })
   const withdrawn = await f.prisma.localInferenceHost.findUniqueOrThrow({ where: { id: host.hostId } })
   assert.ok(withdrawn.withdrawnAt, 'turned off on the computer')
+  assert.equal(withdrawn.withdrawnReason, 'switched_off')
   assert.equal(withdrawn.connectionEpoch, row.connectionEpoch + 1, 'an open socket of the old epoch is refused')
   assert.deepEqual((await f.register({ available: false, profileId: randomUUID() })).json().data,
     { withdrawn: true }, 'an unknown host has nothing to withdraw')
@@ -132,7 +135,15 @@ dbTest('a computer offers, withdraws and offers again one host per engine and ac
 
   const again = await f.register({ available: true })
   assert.equal(again.json().data.hostId, host.hostId)
-  assert.equal((await f.prisma.localInferenceHost.findUniqueOrThrow({ where: { id: host.hostId } })).withdrawnAt, null)
+  const reoffered = await f.prisma.localInferenceHost.findUniqueOrThrow({ where: { id: host.hostId } })
+  assert.deepEqual([reoffered.withdrawnAt, reoffered.withdrawnReason], [null, null])
+
+  // A withdrawal without its reason, or an offer with one, is not the contract.
+  const unsigned = { available: false, connectionEpoch: '1', engine: 'claude-code', executorId: f.executor.id,
+    observedAt: new Date().toISOString(), profileId: null, signature: 'a'.repeat(86) }
+  const reasonless = await f.app.inject({ method: 'POST', url: '/api/local-inference/daemon/executor-cli-host',
+    payload: unsigned })
+  assert.equal(reasonless.statusCode, 400, reasonless.body)
 
   await f.prisma.localInferenceHost.update({ where: { id: host.hostId }, data: { revokedAt: new Date() } })
   const revoked = await f.register({ available: true })
@@ -214,6 +225,10 @@ dbTest('an agent on Claude Code says turned off, signed out or paused on the com
 
   await f.register({ available: false })
   assert.deepEqual([(await read()).availability, (await read()).reason], ['offline', 'turned_off'])
+  await f.register({ available: false, reason: 'signed_out' })
+  assert.equal((await read()).reason, 'signed_out', 'the latest withdrawal reason is the one shown')
+  await f.register({ available: false, reason: 'not_installed' })
+  assert.equal((await read()).reason, 'model_missing')
 })
 
 dbTest('the computer\'s Pause never sticks to a CLI host, and the owner\'s list shows it', async t => {

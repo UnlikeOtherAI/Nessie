@@ -11697,8 +11697,10 @@ model LocalInferenceHost {
   cliEngine                String?                   @map("cli_engine")
   /// Null for the CLI's own default account; an account added in Nessie Computer otherwise.
   cliProfileId             String?                   @map("cli_profile_id") @db.Uuid
-  /// The computer's owner turned this engine off there ("Turned off on {computer}").
+  /// The computer withdrew this engine: switched off there, signed out, or not installed.
   withdrawnAt              DateTime?                 @map("withdrawn_at")
+  /// `switched_off` ("Turned off on {computer}"), `signed_out` or `not_installed`; set with `withdrawnAt`.
+  withdrawnReason          String?                   @map("withdrawn_reason")
   personalProfileId        String?                   @map("personal_profile_id") @db.Uuid
   personalTeamId           String?                   @map("personal_team_id")
   personalDelegationId     String?                   @unique @map("personal_delegation_id") @db.Uuid

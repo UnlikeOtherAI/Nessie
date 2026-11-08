@@ -26,12 +26,15 @@ export const agentAvailabilityLabel = (input: {
   const cli = engine && shown !== 'reselect' && shown !== 'notShared'
     ? state === 'online' ? shown === 'busy' ? 'busy' : 'online'
       : state === 'offline' && value?.reason && ['turned_off', 'signed_out', 'paused'].includes(value.reason)
-        ? value.reason : state
+        ? value.reason
+        // The computer reports no such CLI: it is not installed there (any more).
+        : state === 'offline' && value?.reason === 'model_missing' ? 'not_installed' : state
     : null
   const label = engine && cli
     ? t(`availability.cli.${cli}`, { computer: value?.inference?.computerLabel,
       engine: LOCAL_CLI_ENGINES[engine].label, program: LOCAL_CLI_ENGINES[engine].program })
     : t(chatgpt ? `availability.chatgpt.${shown}` : `availability.${shown}`,
       { computer: value?.inference?.computerLabel })
-  return { label, shown, fixedOnComputer: cli === 'turned_off' || cli === 'signed_out' || cli === 'paused' }
+  return { label, shown,
+    fixedOnComputer: cli === 'turned_off' || cli === 'signed_out' || cli === 'paused' || cli === 'not_installed' }
 }

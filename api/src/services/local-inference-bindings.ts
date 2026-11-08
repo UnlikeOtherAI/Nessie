@@ -1,7 +1,8 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
 import { prepareLocalInferenceSelectionAuthority, consumeLocalInferenceSelectionAuthority,
-  lockLocalInferenceSelectionAuthority, localCliHostEngine, localCliRefusalSentence, readLocalCliComputer,
+  lockLocalInferenceSelectionAuthority, localCliHostEngine, localCliRefusalSentence, localCliWithdrawalRefusal,
+  readLocalCliComputer,
   type PreparedLocalInferenceSelectionAuthority, type PersonalInferenceAuthorityDeps,
     personalInferenceCloudPolicyAllows,
   personalInferenceHostSourceIsCurrent } from '@nessie/team-admin'
@@ -127,7 +128,8 @@ export const prepareLocalInferenceBindingInTransaction = async (
       select: {
         authorizationRevision: true, connectionEpoch: true, custodianUserId: true,
         id: true, inventory: true, inventoryObservedAt: true, pausedAt: true,
-        role: true, personalProfileId: true, personalTeamId: true, withdrawnAt: true, executorId: true,
+        role: true, personalProfileId: true, personalTeamId: true, withdrawnAt: true, withdrawnReason: true,
+        executorId: true,
         organizationId: true,
       },
     }),
@@ -191,8 +193,10 @@ export const prepareLocalInferenceBindingInTransaction = async (
   const cliEngine = host.role === 'local_cli' ? localCliHostEngine(host) : null
   const computer = cliEngine ? await readLocalCliComputer(tx, host) : null
   if (cliEngine && (!computer || computer.ownerPausedAt || host.withdrawnAt)) {
-    const refusal = !computer ? 'offline' : host.withdrawnAt ? 'turned_off' : 'paused'
-    throw new LocalInferenceBindingError(refusal === 'turned_off' ? 'HOST_TURNED_OFF' : 'HOST_PAUSED',
+    const refusal = !computer ? 'offline' : host.withdrawnAt ? localCliWithdrawalRefusal(host.withdrawnReason)
+      : 'paused'
+    throw new LocalInferenceBindingError(refusal === 'turned_off' ? 'HOST_TURNED_OFF'
+      : refusal === 'signed_out' ? 'CLI_SIGNED_OUT' : refusal === 'not_installed' ? 'MODEL_NOT_LOCAL' : 'HOST_PAUSED',
       `${localCliRefusalSentence(refusal, cliEngine, computer?.label ?? host.id)}.`)
   }
   const resolved = await resolveScopedSetting<boolean>(tx, {

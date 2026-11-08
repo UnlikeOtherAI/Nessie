@@ -1,5 +1,6 @@
 import type { Prisma } from '@prisma/client'
-import { LOCAL_CLI_ENGINES, type LocalCliEngine, type LocalCliHostResponse } from '@nessie/schemas'
+import { LOCAL_CLI_ENGINES, type LocalCliEngine, type LocalCliHostResponse,
+  type LocalCliWithdrawReason } from '@nessie/schemas'
 
 /** A revoked engine connection stays revoked until its owner pairs the computer again. */
 export class LocalCliHostRevokedError extends Error {
@@ -15,6 +16,8 @@ export class LocalCliHostRevokedError extends Error {
  */
 export const registerLocalCliEngineHost = async (tx: Prisma.TransactionClient, input: {
   executorId: string; engine: LocalCliEngine; profileId: string | null; available: boolean
+  /** Present exactly when `available` is false (the request schema refuses anything else). */
+  reason?: LocalCliWithdrawReason
 }): Promise<LocalCliHostResponse> => {
   const executor = await tx.executor.findUnique({ where: { id: input.executorId },
     select: { id: true, organizationId: true, pairingOwnerUserId: true } })
@@ -24,12 +27,14 @@ export const registerLocalCliEngineHost = async (tx: Prisma.TransactionClient, i
     select: { connectionEpoch: true, custodianUserId: true, id: true, organizationId: true, revokedAt: true,
       withdrawnAt: true } })
   if (!input.available) {
-    // Turned off on the computer: the next socket of the old epoch is refused,
-    // and agents bound to it say so instead of "offline". An unknown host has
-    // nothing to withdraw, and a revoked one is already stopped.
+    // Switched off, signed out or gone on the computer: the next socket of the
+    // old epoch is refused, and agents bound to it say which instead of
+    // "offline". The latest reason is kept. An unknown host has nothing to
+    // withdraw, and a revoked one is already stopped.
     if (existing && !existing.revokedAt) {
       await tx.localInferenceHost.update({ where: { id: existing.id }, data: {
-        withdrawnAt: existing.withdrawnAt ?? new Date(), connectionEpoch: { increment: 1 }, lastSeenAt: null,
+        withdrawnAt: existing.withdrawnAt ?? new Date(), withdrawnReason: input.reason ?? 'switched_off',
+        connectionEpoch: { increment: 1 }, lastSeenAt: null,
       } })
     }
     return { withdrawn: true }
@@ -40,7 +45,8 @@ export const registerLocalCliEngineHost = async (tx: Prisma.TransactionClient, i
     if (existing.revokedAt || existing.organizationId !== executor.organizationId
       || existing.custodianUserId !== executor.pairingOwnerUserId) throw new LocalCliHostRevokedError()
     if (existing.withdrawnAt) {
-      await tx.localInferenceHost.update({ where: { id: existing.id }, data: { withdrawnAt: null } })
+      await tx.localInferenceHost.update({ where: { id: existing.id },
+        data: { withdrawnAt: null, withdrawnReason: null } })
     }
     return { connectionEpoch: String(existing.connectionEpoch), hostId: existing.id,
       organizationId: existing.organizationId }

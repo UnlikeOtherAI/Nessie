@@ -21,6 +21,7 @@
       "busy": "{{engine}} auf {{computer}} ausgelastet — neue Nachrichten warten, bis sie dran sind",
       "paused": "Auf dem Computer pausiert",
       "turned_off": "{{engine}} auf {{computer}} ausgeschaltet",
+      "not_installed": "{{engine}} auf {{computer}} nicht installiert",
       "signed_out": "{{engine}} auf {{computer}} ist abgemeldet. Starte dort {{program}}, um dich anzumelden."
     }
   },

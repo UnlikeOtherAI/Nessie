@@ -21,6 +21,7 @@
       "busy": "{{engine}} su {{computer}} occupato: i nuovi messaggi attendono il loro turno",
       "paused": "In pausa sul computer",
       "turned_off": "{{engine}} disattivato su {{computer}}",
+      "not_installed": "{{engine}} non installato su {{computer}}",
       "signed_out": "{{engine}} su {{computer}} non ha un accesso attivo. Avvia {{program}} lì per accedere."
     }
   },

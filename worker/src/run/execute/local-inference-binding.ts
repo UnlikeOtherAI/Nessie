@@ -127,7 +127,7 @@ const resolveLocalInferenceBinding = async (
         connectionEpoch: true, custodianUserId: true, id: true, inventory: true,
         inventoryObservedAt: true, lastSeenAt: true,
         pausedAt: true, revokedAt: true,
-        role: true, cliEngine: true, executorId: true, organizationId: true, withdrawnAt: true,
+        role: true, cliEngine: true, executorId: true, organizationId: true, withdrawnAt: true, withdrawnReason: true,
       },
     })
     : null

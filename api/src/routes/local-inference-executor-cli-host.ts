@@ -29,6 +29,7 @@ export const registerLocalInferenceExecutorCliHostRoute = (
         payload, signature, type: 'local_inference.cli_host',
       }, (tx) => registerLocalCliEngineHost(tx, {
         executorId: body.executorId, engine: body.engine, profileId: body.profileId, available: body.available,
+        ...(body.reason ? { reason: body.reason } : {}),
       }))
       return createApiResponse(LocalCliHostResponseSchema.parse(answer))
     } catch (error) {

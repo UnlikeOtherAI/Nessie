@@ -17,7 +17,7 @@ const model = (state: 'ready' | 'signed_out') => ({
 })
 const host = (overrides: Partial<Parameters<typeof localCliHostRefusal>[0]> = {}) => ({
   cliEngine: 'claude-code', executorId: 'executor', inventory: [model('ready')], inventoryObservedAt: fresh,
-  lastSeenAt: fresh, withdrawnAt: null, ...overrides,
+  lastSeenAt: fresh, withdrawnAt: null, withdrawnReason: null, ...overrides,
 })
 const computer = { label: 'Mac mini', ownerPausedAt: null }
 
@@ -26,8 +26,12 @@ test('a ready engine on a live computer can take a turn', () => {
 })
 
 test('each stop is told apart, and turned off wins over every other', () => {
-  assert.equal(localCliHostRefusal(host({ withdrawnAt: now, lastSeenAt: null }), computer, 'cli:claude-code', now),
-    'turned_off')
+  assert.equal(localCliHostRefusal(host({ withdrawnAt: now, withdrawnReason: 'switched_off', lastSeenAt: null }),
+    computer, 'cli:claude-code', now), 'turned_off')
+  assert.equal(localCliHostRefusal(host({ withdrawnAt: now, withdrawnReason: 'signed_out' }), computer,
+    'cli:claude-code', now), 'signed_out', 'the computer withdrew it because it signed out')
+  assert.equal(localCliHostRefusal(host({ withdrawnAt: now, withdrawnReason: 'not_installed' }), computer,
+    'cli:claude-code', now), 'not_installed')
   assert.equal(localCliHostRefusal(host(), { ...computer, ownerPausedAt: now }, 'cli:claude-code', now), 'paused')
   assert.equal(localCliHostRefusal(host({ lastSeenAt: new Date(now.getTime() - 120_000) }), computer,
     'cli:claude-code', now), 'offline')

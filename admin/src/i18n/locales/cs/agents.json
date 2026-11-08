@@ -21,6 +21,7 @@
       "busy": "{{engine}} na počítači {{computer}} je obsazený — nové zprávy počkají, až na ně přijde řada",
       "paused": "Pozastaveno na počítači",
       "turned_off": "{{engine}} je na počítači {{computer}} vypnutý",
+      "not_installed": "{{engine}} není na počítači {{computer}} nainstalovaný",
       "signed_out": "{{engine}} na počítači {{computer}} je odhlášený. Přihlaste se tam spuštěním {{program}}."
     }
   },
