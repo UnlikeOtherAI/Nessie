@@ -126,19 +126,29 @@ Credential checkpoint `70dfd4f9059a2d208f964b9cf652af16f9742dcf` has been read
 through Git, without integration here. Its actual
 `createT3GatewayCredentialIngress(deps)` yields a crypto lease with
 `invalidated`, `current('read' | 'command')` and `close()`. Current returns the
-opaque `T3AuthenticatedCredential`, not executor routing. The gateway error
-adapter now uses that checkpoint's exported `T3EnvironmentError` and
-`t3AuthFailure` for credential/proof/scope failures, preserving original raw
-401/400 bodies on HTTP and pre-upgrade RPC. It leaves missing source grants,
-authority outages and offline/unbound transport as sanitized original 500s.
-These imports require the parent-integrated auth checkpoint before qualification.
+opaque `T3AuthenticatedCredential`, not executor routing. Followup
+`da8a461a9de6e94fed7d785e6ec4598629e90901` moves all environment error mapping
+into the canonical `t3AuthFailure`: credential/proof/scope failures retain raw
+401/400 bodies; missing source/result/native grants, authority outages and
+offline/unbound transport return sanitized original 500s. Both HTTP and
+pre-upgrade RPC now call that canonical mapping directly. The local error-code
+classification has been removed. These imports require the parent-integrated
+followup before qualification.
 
 T07's public signed lane checkpoint
 `14d3958334208a6c632554767c34326cc9c22d9a` has also been read through Git.
-Concrete composition still needs its private `createT3BrokerBinding`, the
-canonical signed-lane routing resolver (particularly `runtimeGeneration`), and
-T08's committed `captureT3CredentialReference`, `prepareT3OperationAdmission`,
-`consumeT3OperationAdmission` and `projectT3OperationResult`. A credential lease
+Concrete composition still needs its private `createT3BrokerBinding` and the
+canonical signed-lane routing resolver (particularly `runtimeGeneration`).
+T08's `captureT3CredentialReference`, `prepareT3OperationAdmission`,
+`consumeT3OperationAdmission` and `projectT3OperationResult` are now committed
+at `da8a461a9de6e94fed7d785e6ec4598629e90901`, but not integrated here. The
+capture function checks the actual issued principal through a WeakSet; a
+serialized reference must be refreshed against current human, credential and
+source authority. The committed result projector only releases
+`orchestration.getThreadTitles`; HTTP/history/snapshot, other RPC and stream
+results still throw `T3_ENVIRONMENT_RESULT_AUTHORITY_UNBOUND`. Native effects
+still throw `T3_ENVIRONMENT_NATIVE_AUTHORITY_UNBOUND`. These are explicit
+remaining producers, not successful empty responses. A credential lease
 alone never authorizes dispatch. Neither actor-only persistence nor a generated
 runtime identity may fill the gap. Retained-read grants and the protected issuer
 must be real and current before these gates can admit a request.
