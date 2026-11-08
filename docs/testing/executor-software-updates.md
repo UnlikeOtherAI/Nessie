@@ -34,119 +34,99 @@ journeys when changing their entry points.
 
 ## Installed release acceptance
 
-Source checks do not establish installed automatic-update acceptance. The release
-still needs A-to-B journeys for signed Windows MSI on Maxis, Apple-silicon DMG on
-Dictator, DEB package coverage and RPM/GNOME on FedoraMaxis. The user has excluded umac
-from this run. Verify automatic installation,
-opt-out notification, Update now, remind later, CLI launch, interrupted-update and
-reboot recovery, retained pairing, reconnect and local provider requests. Keep
-actual environment, revisions and outcomes with the release evidence. Use Kelpie
-on Dictator for production browser checks.
+Immutable preview release [1.0.12](https://github.com/UnlikeOtherAI/nessie-executor/releases/tag/executor-v1.0.12)
+is published for Windows x64 MSI, Apple-silicon DMG and Linux x64 DEB/RPM, all
+built from public source `e799a7aa3dc53d8430a925ba3027b2039adca7ae`.
+Every anonymous package download and both Linux detached signatures matched
+its recorded size and SHA-256 on 8 November 2026. Windows publisher, profile
+EKU, timestamp and SignTool verification passed on Maxis. Mac app/DMG signing,
+notarization, stapling and Gatekeeper checks passed on Dictator. Linux packages
+and repository metadata use existing publisher fingerprint
+`C2CDA17E5C87A0F3A22D0A511EEA727FD300D4B9`.
 
-Current signed candidates 1.0.2/1.0.3 cover all four formats at public executor
-source `a24bd9c2bf40201693baa1ddca9ffb7713619d2c`. Windows packages passed
-publisher, profile EKU, timestamp and SignTool checks; Mac apps and DMGs passed
-Developer ID, notarization, stapling and Gatekeeper checks; Linux packages and
-repository metadata passed their existing publisher signatures and hashes.
-No candidate from this run is published. The Linux local-settings app and
-non-blocking CLI offer changes require rebuilding these candidates.
+Protected catalogue workflow [42459171973](https://github.com/UnlikeOtherAI/nessie-executor/actions/runs/42459171973)
+published preview sequence 2. Its Ed25519 signature verifies against the public
+trust root, and the moving catalogue matches its immutable archive exactly.
+It names all four targets, was issued at `2026-11-08T07:32:08.234Z` and expires
+at `2026-12-08T07:32:08.234Z`. The complete stable channel is not enabled;
+its legacy sequence-1 Mac-only catalogue remains unchanged. Deploy Nessie's
+software-reporting API and nullable migration before publishing complete stable.
 
-Fedora installed 1.0.0 and exposed a systemd/SELinux execution defect. Signed
-1.0.2 at `f0a6085` recovered the preserved service and passed a full VM reboot
-with SELinux enforcing. The new source GNOME window read that installed updater,
-saved automatic updates off, completed Check for updates, restored automatic
-updates on and retained the preference across an app restart. These are
-service and local-control checks, not an installed A-to-B pass.
+Version 1.0.13 candidates from the same source are signed for all four formats
+and uploaded to an unpublished draft. They are not installed upgrade acceptance.
+The user excluded umac; FedoraMaxis is the authorized Linux test host.
 
-The control-plane gate passed all 10 tests with PostgreSQL on Maxis, zero skips,
-and its lint/typecheck gate passed. The detail journey passed at Nessie
-`c1e28ea4a6` on Maxis at 1280 and 390 px; translation lint and admin lint/typecheck
-also passed. Matching overview captures use the actual base `a18ffeb1d8`.
+### Installed baseline checks
 
-Public local-entry focused gates passed 13 Turbo tasks on Maxis at `451544c`,
-and the Linux local-settings renderer passed at 1280, 640 and 390 px. Its two
-fixed-operation protocol tests passed on Fedora. The Windows source runner now separates native ACL transport from installed
-runtime admission; real source ConPTY and Job tests use the Debug helper. At
-`9b02390`, 14 focused Turbo tasks passed on Maxis, including 59 Windows cases
-with six explicit platform skips. This resolves the earlier MCP shutdown,
-secret-file ACL and terminal fixture failures. Full Windows verification with
-state-test coverage restored passed at `9aee1db`: all 14 Turbo tasks; 1,326 root
-TypeScript cases passed, 45 platform skips, zero failures. The transient Windows
-claim-file race and marker-dependent guest/state fixtures found at `b9838d6`
-were fixed before that pass.
+- **Windows, Maxis:** the original signed 1.0.12 MSI installed with exit 0;
+  executor and updater services run automatically. The new machine-PATH
+  `nessie-executor.cmd` resolved correctly in an ordinary desktop token,
+  reported the exact version/source, saved automatic off and restored on,
+  requested a check, and returned exit 1 for an invalid action. Evidence:
+  `D:/BuildArtifacts/nessie/executor-stable-20261107/installed-cli-e799a12`.
+- **FedoraMaxis:** the signed 1.0.12 RPM replaced 1.0.2 through DNF. The
+  updater is active with zero restarts and SELinux enforcing. Its installed
+  GNOME application entry opened the real Settings window, showed 1.0.12,
+  saved automatic off, requested a check and restored automatic on. CLI
+  readback and the updated check timestamp confirmed those operations.
+- **Dictator:** Finder installed the signed 1.0.12 application and it launched
+  from Applications. The protected factory correctly still reports 0.9.0 at
+  `879a601`; copying an app alone does not replace that factory. Preview
+  sequence 2 superseded its retained 0.9.1 transaction with 1.0.12. It remains
+  waiting for runtime clearance. Five current-boot custody records and the
+  legacy CTO runtime are retained. A restart has been requested from active
+  Mac peers; no work, pairing, journal or custody evidence was cleared.
 
-The original signed Windows candidate failed setup and removed the old product.
-Normal reinstall of the existing signed edge MSI recovered its pairing; a later
-forced-error MSI rollback restored edge 0.0.2179 automatically. The corrected
-public source retains owner/DACL and publisher checks, permits SYSTEM setup in
-the actual installing session, and keeps live updater execution in session 0.
-It fixes SCM restart rights, read-only peer metadata access, nonblocking pipe
-acceptance/reads, OS-resolved worker environment and the mandatory marker-lock read.
-Real Windows-common 38, native 32 and integration 5 tests passed on Maxis.
+Catalogue-driven A-to-B installation, opt-out notification, Update now, the
+24-hour reminder, CLI launch notification, interruption and reboot recovery,
+retained pairing/reconnect and post-upgrade provider requests remain required.
+Do not call the update system complete until those installed journeys pass.
+Use Kelpie on Dictator for production browser verification.
 
-Signed candidate 1.0.11 at `9d8fef9d0ef5106753cf84a0cdf8b45ae56299c4`
-installed normally on Maxis with both services running and automatic. Its MSI
-SHA-256 is `315c2e7307a46b65838321c48bcf6f4b5a1b87eb70e186e8827f568b598f5480`
-and size is 50,593,792 bytes. The non-elevated desktop token passed exact
-version/source, stable/default-auto, off/readback/restore and Check controls.
-The worker completed catalog checks and returned idle without a state reset.
-The managed CLI now passes under the same ordinary desktop token, including
-after a normal SCM service restart. Runtime admission has a separate fixed
-local pipe; pairing-control permissions and signed kernel custody proofs remain
-enforced. Native checks passed 39 common, 31 native, five integration and 58
-service tests; all four public CI checks passed on that source. The app update controls and machine-restart upgrade journeys are still
-unverified; the later manual app reconnect check is recorded below.
-The typed Windows CLI doorway remains on the separate feature branch.
-No candidate in this run is published, and none establishes A-to-B acceptance.
+### Source and browser checks
 
-Kelpie access was restored on Dictator on 8 November through its visible VNC
-desktop. The previous CLI target used a separate development instance on port
-18434; the installed app listens on 8420. Its local approval prompt restored
-CLI control. The existing Google/UOA sign-in returned to UnlikeOtherAI → Nessie.
-The live Computers page initially showed Maxis offline. Opening its installed
-1.0.11 tray app through the existing limited-user startup task reconnected the
-same computer, retaining its pairing, shared folder and provider. Kelpie then
-showed Maxis, Minis and Dictator online, with Maxis coding sessions available.
-This verifies manual app launch and reconnect, not automatic recovery after
-an upgrade or full machine restart. Public Windows recovery PR #19 merged at
-`434f80abc34dde002b8752c13b64f6ea6070bb52` after all required checks passed.
+Public source PRs [19](https://github.com/UnlikeOtherAI/nessie-executor/pull/19)
+and [20](https://github.com/UnlikeOtherAI/nessie-executor/pull/20) merged after
+all required checks passed. PR 20 received a code review with no findings and
+embeds all 31 required comparison images. Its focused source gates passed
+13 Turbo tasks, including 41 update tests and 33 packaging tests with one
+explicit platform skip each. London spring/autumn reminder boundaries cover
+exactly 86,400,000 milliseconds, including the millisecond before expiry.
+The Codex screenshot review's three findings are fixed: 24-hour wording,
+the selected computer's local Settings doorway, and progress replacing Update.
+All seven translations and Linux/Windows/Mac renderer journeys passed.
+Earlier full Windows source verification at `9aee1db` passed 1,326 TypeScript
+cases with 45 platform skips, zero failures; signed 1.0.11 controls and normal
+SCM restart recovery also passed before the current baseline.
 
-The signed catalog publisher also now has immutable-history and interrupted
-channel-upload recovery source tests. GitHub release immutability is enabled;
-no new immutable package release or catalog has been published. The Codex replacement review inspected all 29 Nessie and Linux PNGs. Its three
-findings are addressed: the reminder says 24 hours, the automatic preference
-names its local Settings doorway and computer, and progress replaces the Update
-action. The shared local failure notice also names Check for updates. A separate
-reminder-success notice was omitted: the saved preference and dismissed offer
-are verified through the existing coordinator state and reload journey.
-
-The review fixes passed focused verification on Maxis at public `06526f0` and
-private `b36c7a0428`: 13 public Turbo tasks, 41 update tests plus one platform
-skip, 33 packaging tests plus one platform skip, Linux renders at 1280/640/390,
-15 shared Windows/Mac copy journeys and all seven locales, translations, admin
-lint/typecheck and the desktop/phone Computers update journey. Matching native
-Before screenshots read actual public base `434f80a`. Public source PR
-[#20](https://github.com/UnlikeOtherAI/nessie-executor/pull/20) embeds its 31 images;
-fresh installer and stable upgrade acceptance remain pending. PR #20 merged at
-`e799a7aa3dc53d8430a925ba3027b2039adca7ae` after all four checks and a code
-review with no findings. Nessie now pins that revision. Version 1.0.12 and 1.0.13
-candidates are being built from it on Maxis, Dictator and FedoraMaxis; they are
-not published or accepted as installed upgrades. No installed A-to-B journey has passed,
-and the update system is not complete. Ubuntu umac is excluded at the user’s request.
+At private Nessie `b8a9079daa789b17ed123e729e13d645e713903e`, with executor
+pin `e799a7a`, the focused PostgreSQL gate passed all 10 tests with zero
+skips on Maxis. Package lint/typecheck, translations, admin lint/typecheck and
+the desktop/phone Computers journey passed on 8 November at 07:53 UTC.
+The first rerun failed because its retained isolated PostgreSQL instance was
+stopped; that log is retained. The instance was started and its TCP listener
+and ready state verified before the successful rerun. Evidence:
+`D:/BuildArtifacts/nessie/executor-stable-20261107/private-pin-b8a9079-retry-1`.
+These fixture and source checks do not claim installed update acceptance.
 
 ## Displayed date verification
 
-The installed acceptance must compare every displayed update, observation and
-last-seen time with its recorded event, including UTC conversion, browser locale,
-relative-time boundaries and recovery after a restart. A fresh screenshot alone
-is not date evidence. At 06:00 UTC on 8 November, Maxis, Dictator and the live
-Kelpie page agreed within the read latency; the browser uses Europe/London.
-The reviewed Software sections show no absolute dates or elapsed-time labels.
-The reminder was incorrectly labelled tomorrow; its policy waits exactly
-86,400,000 milliseconds. Shared console and CLI translations now say 24 hours.
-Focused state tests cover the London spring and autumn transitions, with
-notification suppressed until the exact expiry millisecond. Live event-to-label
-comparisons elsewhere in the computer view remain pending.
+The changed Software sections show no absolute date or elapsed-time labels.
+The former tomorrow wording was wrong: native policy waits 24 elapsed hours,
+including across daylight-saving changes. Console and CLI translations now
+state 24 hours; the exact boundary tests above passed.
+
+The live Kelpie Computers page was checked in Europe/London on 8 November.
+At `07:43:36.259Z`, its underlying observation title was
+`2026-11-08T07:38:55.241Z` and the displayed label was observed 5 min ago:
+281 elapsed seconds, matching the existing nearest-minute policy. At
+`07:45:43.046Z`, the same event displayed observed 7 min ago, matching
+407 elapsed seconds. Thus the label advanced with real time and used a valid
+UTC millisecond timestamp. Maxis, Minis and Dictator were online in that same
+live page. This does not establish reconnection after an upgrade or restart.
+Invalid/future timestamps and other elapsed-time surfaces were not exercised.
+The durable audit is `dist/release-publication/live-date-audit.json` outside Git;
+retain it outside the worktree before cleanup.
 
 ## Computer detail browser journey
 
