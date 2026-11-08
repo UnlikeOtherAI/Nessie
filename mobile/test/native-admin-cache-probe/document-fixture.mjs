@@ -56,8 +56,17 @@ export const runDocumentProbe = async () => {
   const stored = response && (await response.text()) === 'cache-storage-loaded'
   const release = createReleaseResources(files)
   installReleaseResources(release)
+  const rejectedPolicies = [
+    '<meta http-equiv="Content-Security-Policy" content="script-src /frame.js"><script src="/frame.js"></script>',
+    '<meta http-equiv="Content-Security-Policy" content="script-src &apos;nonce-bad!&apos;"><script nonce="bad!" src="/frame.js"></script>',
+  ]
+  const policyPreserved = rejectedPolicies.every(html => {
+    const parsed = new DOMParser().parseFromString(release.html(html, false), 'text/html')
+    const script = parsed.querySelector('script')
+    return script.hasAttribute('src') && script.textContent === ''
+  })
   globalThis.documentProbeState = {mode:'linked-https', origin:location.origin, href:location.href,
-    secureContext:isSecureContext, cookiePreserved:cookie, localStoragePreserved:local, cachePreserved:Boolean(stored)}
+    secureContext:isSecureContext, policyPreserved, cookiePreserved:cookie, localStoragePreserved:local, cachePreserved:Boolean(stored)}
   globalThis.reportProbe = value => {
     Object.assign(globalThis.documentProbeState, value)
     const output = document.querySelector('#result')

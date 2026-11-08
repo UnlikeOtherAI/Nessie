@@ -231,3 +231,11 @@ screen, the older MessageChannel protocol, failed repair, exact-release repair
 and explicit acceptance before an offline restart. The expanded iPad probe
 using that resource bundle also reported every resource and persistence field
 as expected; this does not establish production authentication.
+
+At 2eeb1cb346, Maxis passed both offline resource paths, including the native
+content policy and a sandboxed preview runtime, all six persistent cache
+journeys, and mobile lint. Mobile typechecking passed at 04c13b41c7. The Mac
+prebuild completed and produced no App-Bound Domains key; CocoaPods installed
+126 pods from 113 dependencies. The iOS simulator candidate is compiling from
+2eeb1cb346. Its ignored Firebase input was copied from the installed Nessie
+bundle after verifying the bundle identity, then converted to XML for Expo.

@@ -196,3 +196,8 @@ bound; the ordinary native blank-page watchdog starts after preparation. Errors
 use the existing native loading-recovery surface. First installation still
 requires an online load; cached installation selection survives native upgrades.
 Production installed-app acceptance remains open in the integration plan.
+
+Sandboxed previews retain their own content policy. A verified, self-contained
+classic runtime that the preview already authorizes can run inline with a nonce;
+the loader never authorizes an invalid source expression or nonce. This avoids
+opaque-frame access to parent Blob URLs without exposing the native bridge.
