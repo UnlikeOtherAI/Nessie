@@ -19,10 +19,15 @@ export const reduceReportRecord = (command: FinanceCommand, transition: FinanceT
     && session.records.reports.current) session = withReports(session, {
       current: selectFinanceReportSnapshot(session, session.records.reports.current.scope) })
   if (nodeId?.startsWith('report-category:')) session = withReports(session, {
-    source: { category: decodeURIComponent(nodeId.slice('report-category:'.length)), origin: 'report_categories' } })
+    source: { id: `report-source-${session.records.reports.nextSourceId}`,
+      category: decodeURIComponent(nodeId.slice('report-category:'.length)), origin: 'report_categories' },
+    nextSourceId: session.records.reports.nextSourceId + 1 })
   if (['button_1340', 'button_2867'].includes(nodeId ?? '')) session = withReports(session,
-    { source: { origin: screen } })
-  if (nodeId === 'finance-close-report-scope') session = withReports(session, { source: undefined })
+    { source: { id: `report-source-${session.records.reports.nextSourceId}`, origin: screen },
+      nextSourceId: session.records.reports.nextSourceId + 1 })
+  if (nodeId === 'finance-close-report-scope' || destination === session.records.reports.source?.origin) {
+    session = withReports(session, { source: undefined })
+  }
   if (['accounts', 'overview', 'reports'].includes(screen) && destination === 'transactions'
     || screen === 'accounts' && destination === 'account') session = withReports(session, { source: undefined })
   if (screen === 'analysis' && destination === 'analysis_new') session = withReports(session, {

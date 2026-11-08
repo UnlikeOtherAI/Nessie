@@ -176,3 +176,15 @@ expectation. It is not part of CI or the ordinary package test command.
 findings, including completed-step Back, phone identity, title wrapping, upload
 copy and prefilled message visibility. `visual-variants.mjs` additionally checks
 768/1024-pixel layouts and Midnight theme examples. All remain local-only.
+
+## Canonical report and analysis snapshots
+
+Reports and saved analyses read canonical cash through the public immutable
+`selectFinanceReportSnapshot` selector. Exact dated conversion, source identities,
+committed split allocations, cash-kind exclusions and report-source URL identity
+are documented in the [report implementation contract](finance-mock/completeness-20261107/implementation/financial-reports.md).
+The focused unit gate includes `finance-session-reports.test.ts`. The local-only
+headless runner is `node admin/e2e/finance-mock/implementation/financial-reports.mjs`;
+set `FINANCE_EVIDENCE_DIR` outside Git, `CHROMIUM_PATH` and a free
+`NAV_E2E_ADMIN_PORT`. Port 6665 is browser-restricted; use a permitted free port.
+It uses this worktree’s source dependencies and starts no API or database.

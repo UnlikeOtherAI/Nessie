@@ -13,7 +13,7 @@ export type AnalysisResult = {
 }
 export type ReportRecords = {
   current?: FinanceReportSnapshot
-  source?: { origin: string; category?: string }
+  source?: { id: string; origin: string; category?: string }; nextSourceId: number
   analyses: Record<string, AnalysisResult>; selectedAnalysisId: string; nextId: number
   analysisDraft?: AnalysisDefinition; preview?: AnalysisResult; analysisError?: string
 }
@@ -24,7 +24,8 @@ export const defaultAnalysis = (): AnalysisDefinition => ({ name: 'Monthly trave
   to: '2026-10-31', measure: 'Expense amount', group: 'Month', series: 'Account',
   accounts: 'Main account and Company card', category: 'Travel', tag: '', chart: 'Bar',
   currencies: 'Original currencies separately' })
-export const initialReportRecords = (): ReportRecords => ({ analyses: {}, selectedAnalysisId: 'travel', nextId: 1 })
+export const initialReportRecords = (): ReportRecords => ({ analyses: {}, selectedAnalysisId: 'travel',
+  nextId: 1, nextSourceId: 1 })
 export const withReports = (session: FinanceSession, patch: Partial<ReportRecords>): FinanceSession => ({ ...session,
   records: { ...session.records, reports: { ...session.records.reports, ...patch } } })
 export const analysisDefinition = (session: FinanceSession): AnalysisDefinition =>
@@ -47,8 +48,8 @@ export const buildFinanceAnalysis = (session: FinanceSession, definition: Analys
     ...definition.accounts !== 'All accounts' ? { accountIds: ['main', 'card'] } : {},
     ...definition.category !== 'All categories' ? { categories: [definition.category] } : {},
     ...definition.tag.trim() ? { tags: [definition.tag.trim()] } : {},
-    ...definition.measure === 'Expense amount' ? { kinds: ['expense', 'refund', 'fee'] }
-      : definition.measure === 'Income amount' ? { kinds: ['income', 'refund'] } : {},
+    ...definition.measure === 'Expense amount' ? { flow: 'spending' }
+      : definition.measure === 'Income amount' ? { flow: 'income' } : {},
   }
   const snapshot = selectFinanceReportSnapshot(session, query)
   const points = new Map<string, AnalysisResult['points'][number]>()
@@ -65,7 +66,8 @@ export const buildFinanceAnalysis = (session: FinanceSession, definition: Analys
       ? source.currency : query.currency
     const allocations = source.allocations.filter(item => !query.categories?.length
       || query.categories.includes(item.category))
-    const parts = count && definition.group !== 'Category' ? [allocations[0]] : allocations
+    const parts = !count ? allocations : definition.group !== 'Category' ? [allocations[0]]
+      : [...new Map(allocations.map(item => [item.category, item])).values()]
     for (const part of parts) {
       if (!part) continue
       const group = definition.group === 'Month' ? source.date.slice(0, 7)

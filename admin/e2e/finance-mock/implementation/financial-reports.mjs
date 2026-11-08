@@ -11,7 +11,7 @@ if (!output) throw new Error('Set FINANCE_EVIDENCE_DIR outside Git')
 const baseRevision = 'f1aaa86f7885b083d7985d2f318b73110f2dbf4f'
 const base = process.env.FINANCE_REPORTS_BASE === '1'
 const revision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: REPO_ROOT, encoding: 'utf8' }).trim()
-const tree = execFileSync('git', ['rev-parse', 'HEAD^{tree}'], { cwd: REPO_ROOT, encoding: 'utf8' }).trim()
+const tree = execFileSync('git', ['rev-parse', base ? `${baseRevision}^{tree}` : 'HEAD^{tree}'], { cwd: REPO_ROOT, encoding: 'utf8' }).trim()
 const dirty = execFileSync('git', ['status', '--porcelain'], { cwd: REPO_ROOT, encoding: 'utf8' }).trim()
 const aliases = { '@nessie/client-core': 'packages/client-core/src/index.ts',
   '@nessie/schemas/custom-theme': 'packages/schemas/src/custom-theme.ts', '@nessie/schemas': 'packages/schemas/src/index.ts',
@@ -26,7 +26,8 @@ const server = await createServer({ root: ADMIN_ROOT, configFile: resolve(ADMIN_
   plugins: base ? [{ name: 'exact-report-base', enforce: 'pre', load(id) {
     const path = relative(REPO_ROOT, id.split('?')[0]).replaceAll('\\', '/')
     if (path.startsWith('admin/src/components/features/finance/') && /\.tsx?$/.test(path)
-      || /^admin\/src\/i18n\/locales\/[^/]+\/finance\.json$/.test(path)) {
+      || /^admin\/src\/i18n\/locales\/[^/]+\/finance\.json$/.test(path)
+      || ['admin/src/pages/FinancePage.tsx', 'admin/src/navigation/finance-surfaces.ts'].includes(path)) {
       return execFileSync('git', ['show', `${baseRevision}:${path}`], { cwd: REPO_ROOT, encoding: 'utf8' })
     }
   } }] : [], server: { port: ADMIN_PORT, strictPort: true, host: '127.0.0.1' },
@@ -62,7 +63,12 @@ try {
     const row = async text => page.getByRole('row').filter({ hasText: text })
       .or(page.getByRole('button', { name: new RegExp(text) })).first().click()
     const capture = async name => {
+      await page.locator('.admin-page-body').evaluateAll(nodes => nodes.forEach(node => { node.scrollTop = 0 }))
       await page.screenshot({ path: resolve(output, `${name}-${width}.png`), fullPage: false, animations: 'disabled' })
+      if (['analysis-editor', 'analysis-preview', 'activity', 'categories', 'november-income'].includes(name)) {
+        await page.locator('.admin-page-body').evaluateAll(nodes => nodes.forEach(node => { node.scrollTop = node.scrollHeight }))
+        await page.screenshot({ path: resolve(output, `${name}-lower-${width}.png`), animations: 'disabled' })
+      }
       const state = await page.locator('[data-finance-screen]').getAttribute('data-finance-screen')
       receipts.push({ name, width, state, text: await screen(state).innerText(), errors: [...errors], apiRequests: [...requests] })
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
@@ -79,7 +85,7 @@ try {
     await row('Income and spending'); await wait('report_income'); await capture('november-income')
     if (!base) await screen('report_income').getByText('£950.00', { exact: true }).waitFor()
     await click('Inspect source transactions'); await wait('transactions'); await capture('income-sources')
-    await menu('Reports'); await row('Spending by category'); await wait('report_categories'); await capture('categories')
+    await menu('Reports'); await row('Categories and suppliers'); await wait('report_categories'); await capture('categories')
     await row('Office supplies'); await wait('account'); await capture('category-sources')
     if (!base) {
       assert.equal(await screen('account').getByText('Studio rent', { exact: true }).count(), 0)
@@ -111,6 +117,32 @@ try {
       await page.getByRole('alert').filter({ hasText: 'valid dates' }).waitFor(); await capture('analysis-invalid')
       await click('Cancel'); await wait('analysis')
     }
+    await menu('Transactions'); await click('New transaction'); await wait('transaction_new')
+    await page.getByLabel('Payee or payer', { exact: true }).fill('Report paper')
+    await page.getByLabel('Amount · GBP', { exact: true }).fill('30.00')
+    await page.getByLabel('Date', { exact: true }).fill('2026-11-02')
+    await page.getByLabel('Tags', { exact: true }).fill('Studio')
+    await click('Save transaction'); await wait('transaction')
+    await menu('Reports'); await row('Income and spending'); await wait('report_income'); await capture('created-cash-report')
+    if (!base) await screen('report_income').getByText('£1,178.00', { exact: true }).waitFor()
+    await menu('Transactions'); await page.getByLabel('Search transactions', { exact: true }).fill('Report paper')
+    await row('Report paper'); await wait('transaction'); await click('Split categories'); await wait('office_split')
+    await page.getByLabel('Amount · GBP', { exact: true }).nth(0).fill('20.00')
+    await page.getByLabel('Amount · GBP', { exact: true }).nth(1).fill('10.00')
+    await page.getByLabel('Category', { exact: true }).nth(0).selectOption('Travel')
+    await page.getByLabel('Category', { exact: true }).nth(1).selectOption('Office supplies')
+    await click('Save split'); await wait('transaction')
+    await menu('Reports'); await row('Categories and suppliers'); await wait('report_categories'); await capture('split-category-report')
+    await row('Office supplies'); await wait('account'); await capture('split-category-sources')
+    if (!base) { await screen('account').getByText('£10.00', { exact: true }).or(screen('account').getByText('-£10.00', { exact: true })).waitFor() }
+    await menu('Transactions'); await page.getByLabel('Search transactions', { exact: true }).fill('Report paper')
+    await row('Report paper'); await click('Edit transaction'); await wait('transaction_edit')
+    await click('Remove transaction'); await wait('transaction_delete'); await click('Keep transaction'); await wait('transaction')
+    await click('Edit transaction'); await click('Remove transaction'); await wait('transaction_delete')
+    await click('Remove transaction'); await wait('transactions')
+    await page.getByLabel('Search transactions', { exact: true }).fill('')
+    await menu('Reports'); await row('Income and spending'); await wait('report_income'); await capture('deleted-cash-report')
+    if (!base) await screen('report_income').getByText('£1,148.00', { exact: true }).waitFor()
     await menu('Reports'); await row('Account balances'); await wait('report_balances'); await capture('balances')
     await menu('Reports'); await click('View activity heatmap'); await wait('report_activity'); await capture('activity')
     await menu('Reports'); await page.getByLabel('From', { exact: true }).fill('2026-11-01')
@@ -119,13 +151,22 @@ try {
     await click('Add or correct a dated rate'); await wait('exchange_rate_edit')
     await page.getByLabel('Rate: 1 EUR in GBP', { exact: true }).fill('0.90')
     await click('Save rate'); await wait('report_income'); await capture('rate-corrected-income')
-    await menu('Transactions'); await wait('transactions'); await row('Euro cloud services'); await wait('eur_cloud_transaction')
+    await menu('Transactions'); await wait('transactions');
+    await page.getByLabel('Search transactions', { exact: true }).fill('Euro cloud services'); await row('Euro cloud services'); await wait('eur_cloud_transaction')
     await capture('rate-corrected-source')
     if (!base) {
       await screen('eur_cloud_transaction').getByText(/1 EUR = 0.90 GBP/).waitFor()
       await menu('Reports'); await page.getByLabel('Reporting currency', { exact: true }).selectOption('EUR')
       await row('Income and spending'); await wait('report_income'); await capture('eur-report')
       await screen('report_income').getByText('€29.00', { exact: true }).first().waitFor()
+      await menu('Preferences'); await row('Reporting'); await wait('reporting_preferences')
+      await page.getByLabel('Reporting currency', { exact: true }).selectOption('CZK')
+      await page.getByLabel('Reporting timezone', { exact: true }).selectOption('Europe/Prague')
+      await page.getByLabel('Financial year begins', { exact: true }).selectOption('April')
+      await click('Save preferences'); await wait('preferences'); await menu('Reports'); await wait('reports')
+      assert.equal(await page.getByLabel('Reporting currency', { exact: true }).inputValue(), 'CZK')
+      await row('Income and spending'); await wait('report_income'); await capture('saved-preferences-report')
+      await screen('report_income').getByText('Europe/Prague', { exact: false }).first().waitFor()
       await page.evaluate(() => window.__financeFixtureRetireTeam('report-retirement'))
       await menu('Reports'); await row('Custom analysis'); await wait('analysis')
       assert.equal(await screen('analysis').getByText('Studio spending', { exact: true }).count(), 0)

@@ -10,6 +10,7 @@ import { buildFinanceAnalysis, defaultAnalysis, selectFinanceAnalysis } from '..
 import { projectReportPages } from '../src/components/features/finance/report-presentation'
 import { selectFinanceReportScope } from '../src/components/features/finance/settings-model'
 import type { MockScreen } from '../src/components/features/finance/mock-types'
+import { reportNavigationPath, withReportRoute } from '../src/components/features/finance/report-route'
 
 const initial = (): FinanceSession => ({ fields: {}, savedFields: {}, state: {}, epoch: 0,
   menuScreen: 'overview', records: initialFinanceRecords() })
@@ -122,7 +123,7 @@ test('all eleven analysis fields govern preview, Save is idempotent and Cancel p
   assert.ok(preview.points.every(point => point.series.includes('Studio') && point.currency === 'GBP'))
   session = command(session, 'analysis_chart', 'button_2124', 'analysis').session
   session = command(session, 'analysis_chart', 'button_2124', 'analysis').session
-  assert.equal(Object.keys(session.records.reports.analyses).length, 1)
+  assert.equal(Object.keys(session.records.reports.analyses).length, 2)
   session = command(session, 'analysis', `analysis-open:${preview.id}`, 'analysis_chart').session
   session = command(session, 'analysis_chart', 'button_2125', 'analysis_new').session
   session = fields(session, 'analysis_new', { input_2106: 'Discard me', input_2107: '2027-12-31' })
@@ -146,6 +147,7 @@ test('committed preference defaults and report snapshot survive draft changes an
   const committed = session.records.reports.current!
   assert.equal(committed.scope.timezone, 'Europe/Prague')
   assert.equal(committed.scope.yearStart, 'April')
+  assert.deepEqual(committed.financialYear, { from: '2026-04-01', to: '2027-03-31' })
   session = fields(session, 'reports', { input_1301: '2026-12-31', input_1302: '2026-11-01' })
   assert.equal(command(session, 'reports', 'section_1311', 'report_income').destination, 'reports')
   session = command(session, 'report_failed', 'button_1397', 'report_income').session
@@ -160,4 +162,27 @@ test('category drilldown projection excludes unrelated imports and uses retained
   assert.doesNotMatch(text, /unrelated/)
   assert.doesNotMatch(text, /Studio rent/)
   assert.match(text, /2026-11-01/)
+})
+
+test('report source identity travels with its address and a normal menu address retires the filter', () => {
+  let session = command(initial(), 'reports', 'section_1317', 'report_categories').session
+  session = command(session, 'report_categories', 'report-category:Office%20supplies', 'account').session
+  const sourceId = session.records.reports.source!.id
+  assert.equal(reportNavigationPath('/finance/account', session), `/finance/account?reportSource=${sourceId}`)
+  assert.equal(withReportRoute(session, sourceId).records.reports.source!.category, 'Office supplies')
+  assert.equal(withReportRoute(session).records.reports.source, undefined)
+  assert.equal(withReportRoute(session, 'retired-selection').records.reports.source, undefined)
+})
+
+test('saved analysis and original source facts survive later edits/deletion and archived account history', () => {
+  let session = initial()
+  const saved = selectFinanceAnalysis(session)
+  session = commitLedgerMovement(session, { ...financeMovement(session, 'travel-train')!, deleted: true })
+  session.records.ledger.accounts.main!.archived = true
+  assert.deepEqual(selectFinanceAnalysis(session), saved)
+  assert.equal(saved.points.reduce((sum, point) => sum + point.value, 0), 57)
+  const refreshed = buildFinanceAnalysis(session, defaultAnalysis(), 'new')
+  assert.equal(refreshed.points.reduce((sum, point) => sum + point.value, 0), 29)
+  assert.equal(snapshot(session).balances.find(account => account.accountId === 'main')!.archived, true)
+  assert.equal(saved.snapshot.sources.find(item => item.movementId === 'travel-train')!.originalAmount, '-28.00')
 })

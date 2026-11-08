@@ -1,3 +1,4 @@
+import { reportNavigationPath, withReportRoute } from './report-route'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
@@ -48,8 +49,8 @@ const loadScreens = async (phone: boolean) => {
 }
 
 /** Native Nessie controls over the complete, authored Finance mock inventory. */
-export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId }: {
-  screenId: string; page?: number; pageSize?: number; receiptId?: string
+export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId, reportSourceId }: {
+  screenId: string; page?: number; pageSize?: number; receiptId?: string; reportSourceId?: string
 }) => {
   const { t } = useTranslation('finance')
   const open = useOpenRoute()
@@ -58,9 +59,9 @@ export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId }: {
   const stored = useFinanceMock()
   const teamContext = readTeamContentContext()
   const snapshot = useMemo(() => {
-    const scoped = withReceiptRoute(stored, receiptId)
+    const scoped = withReportRoute(withReceiptRoute(stored, receiptId), reportSourceId)
     return { ...scoped, state: receiptViewState(scoped, screenId) }
-  }, [stored, receiptId, screenId])
+  }, [stored, receiptId, screenId, reportSourceId])
   const { openAttachment, attachmentViewer } = useAttachmentViewer(null)
   const [downloadFailed, setDownloadFailed] = useState(false)
   useEffect(() => {
@@ -117,13 +118,13 @@ export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId }: {
     updateFinanceMock(current => {
       const businessListRoute = ['invoices', 'invoices_page_2'].includes(screenId)
         ? `invoices?page=${(page ?? (screenId.endsWith('_page_2') ? 1 : 0)) + 1}&limit=${pageSize ?? 3}` : undefined
-      const result = applyFinanceCommand(withReceiptRoute(current, receiptId),
+      const result = applyFinanceCommand(withReportRoute(withReceiptRoute(current, receiptId), reportSourceId),
         { screen: screenId, nodeId, actions, businessListRoute })
       destination = result.destination
       nextSession = result.session
       return result.session
     })
-    if (destination) void open(receiptNavigationPath(destination, nextSession))
+    if (destination) void open(reportNavigationPath(receiptNavigationPath(destination, nextSession), nextSession))
   }
   const runtime: MockRuntime = {
     screenId,
@@ -177,7 +178,7 @@ export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId }: {
       const target = settingsFieldDestination(screenId, id, value)
       if (target) void open(receiptNavigationPath(target, snapshot))
       if (financeSearchFields[id] && (page || screenId.endsWith('_page_2'))) {
-        void open(`/finance/${financeSearchFields[id]}`, { replace: true })
+        void open(reportNavigationPath(`/finance/${financeSearchFields[id]}`, snapshot), { replace: true })
       }
     },
   }
@@ -231,9 +232,10 @@ export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId }: {
       label={t('list.range', { start: view.pagination.total ? view.pagination.page * view.pagination.pageSize + 1 : 0,
         end: Math.min((view.pagination.page + 1) * view.pagination.pageSize, view.pagination.total),
         total: view.pagination.total })}
-      onPageChange={next => { void open(`/finance/${view.pagination!.home}?page=${next + 1}`
-        + `&limit=${view.pagination!.pageSize}`, { replace: true }) }}
-      onPageSizeChange={next => { void open(`/finance/${view.pagination!.home}?page=1&limit=${next}`, { replace: true }) }}
+      onPageChange={next => { void open(reportNavigationPath(`/finance/${view.pagination!.home}?page=${next + 1}`
+        + `&limit=${view.pagination!.pageSize}`, snapshot), { replace: true }) }}
+      onPageSizeChange={next => { void open(reportNavigationPath(`/finance/${view.pagination!.home}?page=1&limit=${next}`, snapshot),
+        { replace: true }) }}
     /></PageFooter> : null}
     {attachmentViewer}
   </div>
