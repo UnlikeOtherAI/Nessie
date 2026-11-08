@@ -279,3 +279,66 @@ at 192 MiB and diff/line-cap checks passed; no imports were linked. No tests,
 compiler, install, database, native or browser execution ran. Existing fixtures
 and all actual user/tool journeys remain unrun. The private indexed executor
 pin remains `7bfc7da24ecc5908004c367e6f21121ad3c83bd8`.
+
+## Held describe/open adapter
+
+Runtime public `ae405140140d6e4c238de0cf3006351d36472593` is pushed on
+`t3/session-runtime-composition`, based on exact admitted public parent
+`0d92328de464355d6ef676db0230047edb5e1bdc`. Private parents through
+`bf4eaab52301d7d4e5de172b36fab7bb047e20a1` were merged and pushed in the
+same assigned worktree. The indexed executor pin remains unchanged.
+
+`withCapturedRetainedRuntime` now passes `{ held, graph, storage, lane, signal }`
+to its callback. `lane` implements the existing `T3SessionLaneRuntime`:
+`describe(): Promise<readonly T3RuntimeAnnouncement[]>` and
+`open(request, signal, delivery): AsyncIterable<ExecutorT3LaneReply>`.
+Pass this port to the existing `serveExecutor` `options.t3Sessions` only inside
+the callback; observe its signal and drain the daemon lane before returning.
+No second transport or runtime graph is introduced. Tray snapshot consumption
+and daemon registration still need the owning entrypoint integration.
+
+Public `runtime/retained-lane.ts` creates the incarnation only after the actual
+writer, original captured read graph, source and enrolled executor/epoch are held.
+`describe` rechecks source, local consent, journal, writer and enrollment before
+announcing finite retained readiness. Closed or lost ownership returns no
+announcement; the incarnation cannot revive. This does not claim original live
+streams, native association or executing lifecycle readiness.
+
+`open` enforces the integrated `isRetainedT3LaneOperation` ceiling: eight finite
+RPC reads and five HTTP reads with original contracts and receipt-none semantics.
+It snapshots the signed delivery, atomically requires exactly one lease, checks
+full original digest, spool HMAC, correlation, routing and capture, and consumes
+`local.authority(lease, retainedImportOperationBinding(...))` for that same actual
+local native grant. Fresh per-request read services share the held SQL/read graph.
+The original decoded request is preserved and rechecked after dependent awaits.
+Controls, streams and native effects refuse; no partial multi-grant answer exists.
+
+Fixed operation deadlines close idle/pending demand without sliding on credits
+or retries. At most 64 deadline owners exist. Finite iterators finish and scoped
+slots close before a result is exposed; final currentness checks still apply.
+Demand and in-flight descriptions drain before the catalog graph drains its
+authority promises, SQL and source close. `runSessionEffect` now centralizes the
+existing cancellation/error mapping. `sessionDispatchScope` preserves enclosing
+abort reasons without hiding failed finalizers.
+
+Public files: `runtime/retained-lane.ts`, `runtime/retained-capture.ts`,
+`runtime/dispatch.ts`, `runtime/dispatch-scope.ts`, `runtime/operation-scope.ts`,
+`test/t3-session-runtime/retained-lane.test.mjs`,
+`test/t3-session-runtime/dispatch-scope.test.mjs`, and `docs/session-runtime.md`.
+No shared root/package/source manifests or tool registrations changed; the
+existing runtime test glob includes the new fixtures. WebMCP/internal/external
+MCP keep their existing narrower actor/target/projector gates and canonical lane.
+
+Four new fixtures cover graph substitution/retirement refusal, actual Effect
+finalizer cancellation and teardown defects. Refusal fixtures do not claim
+positive native authority. All fixtures remain UNRUN. Seven changed modules
+passed builtin syntax parsing at 192 MiB; the final currentness edit received
+one repeated parse. Diff and line-cap checks passed. No imports were evaluated;
+no install, compiler, test/SQL execution, server, native or browser launch ran.
+
+The private issuer/replay spool is now integrated as source, per the parent,
+but no end-to-end availability is qualified. Remaining manual journeys include
+real local consent -> capture -> ordered publication -> finite signed read;
+multigrant refusal, expiry, changed enrollment/source, replay and drained release
+through UI/WebMCP/MCP. Native serializer correlation, actual execution authority
+and immutable Claude history entry remain separate unmet prerequisites.
