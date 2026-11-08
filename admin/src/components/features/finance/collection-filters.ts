@@ -70,7 +70,7 @@ export const reduceCollectionFilters = (command: FinanceCommand, result: Finance
     if (!['All', 'Any category', 'Uncategorised', ...session.records.categories.map(item => item.name)]
       .includes(draft.category)) errors.category = 'option'
     session = updateCollections(session, { receipts: { ...collections.receipts, draft, errors } })
-    if (!Object.keys(errors).length) session = updateReceiptDomain(session, { filter: { ...draft }, errors: {} })
+    if (!Object.keys(errors).length) session = updateReceiptDomain(session, { filter: { ...draft } })
     destination = Object.keys(errors).length ? screen : 'receipt_filtered'
   }
   if (['button_601', 'button_3323', 'button_2274'].includes(nodeId ?? '')) {
@@ -78,7 +78,7 @@ export const reduceCollectionFilters = (command: FinanceCommand, result: Finance
       draft: emptyMovementFilter(), errors: {} } })
   }
   if (['button_74', 'button_78'].includes(nodeId ?? '')) {
-    session = updateReceiptDomain(session, { filter: undefined, errors: {} })
+    session = updateReceiptDomain(session, { filter: undefined })
     session = updateCollections(session, { receipts: { query: '', draft: emptyReceiptFilter(), errors: {} } })
   }
   // Back/Cancel discards this filter draft only, leaving every other editor untouched.
