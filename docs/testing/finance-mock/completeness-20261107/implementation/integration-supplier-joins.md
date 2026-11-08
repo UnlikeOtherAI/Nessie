@@ -21,7 +21,11 @@ real dialog Close for Back, preserving the underlying record state.
 
 The integrated Turbo Finance gate passes 249 unit cases, zero failures/skips,
 with no database coverage. Scoped Finance/page/test ESLint and diff/script syntax
-checks pass. Combined strict UI/browser acceptance is pending; isolated supplier
+checks pass. Combined strict UI types pass at `9d63a5afad`. The supplier replay
+passed defaults, draft cancellation, manual supplier selection and saved defaults,
+then attempted menu navigation behind the retained receipt-saved dialog. Its menu
+helper now closes that real dialog before navigating, preserving saved records.
+Full supplier browser acceptance is pending; isolated supplier
 evidence and per-ID limits remain indexed in [supplier joins](supplier-joins.md).
 No C17 rendered closure is inferred from the unit result.
 

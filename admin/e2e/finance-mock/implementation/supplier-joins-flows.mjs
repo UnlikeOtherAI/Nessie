@@ -2,9 +2,15 @@ import assert from 'node:assert/strict'
 import { chooseSupplierForNewUpload } from './supplier-joins-intake.mjs'
 
 export const supplierJoinFlows = async ({ page, button, ready, direct, start, data, capture }) => {
-  const node = id => page.locator(`[data-finance-node="${id}"]`)
-  const back = () => page.getByRole('button', { name: /^Back from / }).click()
+  const node = id => page.locator(`[data-finance-node="${id}"]:not([inert] *)`)
+  const back = async () => {
+    const dialog = page.getByRole('dialog')
+    if (await dialog.count()) await dialog.last().getByRole('button', { name: 'Close', exact: true }).click()
+    else await page.getByRole('button', { name: /^Back/ }).first().click()
+  }
   const menu = async name => {
+    const dialog = page.getByRole('dialog')
+    if (await dialog.count()) await dialog.last().getByRole('button', { name: 'Close', exact: true }).click()
     if (page.viewportSize().width === 390) await button('Finance menu').click()
     await page.getByRole('navigation', { name: 'Finance', exact: true })
       .getByRole('link', { name, exact: true }).click()

@@ -27,8 +27,13 @@ controls, and dismisses a task through Close when exercising Back.
 The combined Turbo Finance gate passes 253 unit cases with zero failures/skips
 and no database coverage. Focused Finance/page/test/shared-language/sidebar lint,
 seven locales, navigation with seven cases, source parity and copy scan pass.
-Combined strict UI types and rendered supplier/chrome/export acceptance are
-pending. Worker evidence and exact scope remain indexed in
+At clean `9d63a5afad`, combined strict UI types, 102 chrome flow receipts and 52
+report receipts pass at desktop/phone widths with no recorded runtime or Finance
+API errors. The chrome replay includes shared menus, actor/entity marks,
+customer-copy preservation, assistant recovery and seven-language Save/Cancel,
+Back, retirement and preference-failure recovery. Supplier/export completion is
+still pending; their integration checkpoints record the remaining replay issues.
+Worker evidence and exact scope remain indexed in
 [Finance chrome](finance-chrome.md).
 
 L20-006 picker identities, remaining page-family composition, final actual-base
