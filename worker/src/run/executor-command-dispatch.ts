@@ -93,7 +93,10 @@ const executorCommandPayload = (
   return { args, ...(bridgeCall ? { owner: binding.owner } : {}), runId }
 }
 
-/** An `mcp.call` that starts a terminal through the coding-sessions bridge: a program launch the owner may be asked about. */
+/**
+ * An `mcp.call` that starts a terminal through the coding-sessions bridge: a
+ * program launch the owner may be asked about.
+ */
 const startsTerminal = (target: ExecutorCommandTarget, args: Record<string, unknown>): boolean => {
   const inner = args.arguments
   return target.operationKey === 'mcp.call' && target.codingSessionsServer !== null
@@ -167,7 +170,7 @@ export const createExecutorCommandDispatch = (input: {
       executorId: binding.executorId, runId: input.runId, leaseId: binding.leaseId,
       actorUserId: input.actorContext?.actor.actorType === 'user' ? input.actorContext.actor.actorId : null,
     })
-    if (session.stopped) return { refused: { ...EXECUTOR_SESSION_STOPPED_RESULT } }
+    if (session.stopped) return { refused: { ...EXECUTOR_SESSION_STOPPED_RESULT } as Record<string, unknown> }
     if (
       target.operationKey === 'browser.open'
       || target.operationKey === 'coding.launch'
@@ -249,7 +252,8 @@ export const createExecutorCommandDispatch = (input: {
     })
     // A lane claims the job, which makes the command deliverable, at commit.
     await notifyQueueTopic(tx, EXECUTOR_COMMAND_TOPIC)
-    const ttlExpiry = new Date(startedAt.getTime() + executorCommandTtlMs(target.operationKey, startsTerminal(target, args)))
+    const ttlMs = executorCommandTtlMs(target.operationKey, startsTerminal(target, args))
+    const ttlExpiry = new Date(startedAt.getTime() + ttlMs)
     const capped = options.expiresBy !== undefined && options.expiresBy < ttlExpiry
     const expiresAt = capped ? options.expiresBy! : ttlExpiry
     await createExecutorCommand(tx, {
@@ -268,7 +272,7 @@ export const createExecutorCommandDispatch = (input: {
     // The coding-sessions rule refused the call where its command is made:
     // the lane's own refusal, in words the model can pass on to the person.
     if (error instanceof ExecutorError && error.code === EXECUTOR_ERROR_CODES.CODING_SESSIONS_OWNER_ONLY) {
-      return { refused: { code: error.code, message: error.message, success: false } }
+      return { refused: { code: error.code, message: error.message, success: false } as Record<string, unknown> }
     }
     throw error
   })

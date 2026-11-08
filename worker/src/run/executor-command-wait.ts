@@ -1,12 +1,12 @@
 import { setTimeout as delay } from 'node:timers/promises'
 
 import { decryptExecutorCommandJson, executorRunChainRoot } from '@nessie/executor-manage'
+import type { ToolSchemaDescriptor } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 
 import { executorDispatchResult } from './executor-command-dispatch.js'
 import { presentExecutorResultForModel } from './executor-result-presentation.js'
-import type { ToolSchemaDescriptor } from './tool-schema.js'
 import { summarizeToolInput } from './tool-util.js'
 import type { AgenticToolResult } from './tools.js'
 
@@ -98,7 +98,9 @@ const STILL: Record<Exclude<ExecutorCommandProgress, 'done'>, (program: string |
 }
 
 /** The conversation's line for the work being waited on. */
-export const executorWaitLine = (states: ReadonlyArray<{ progress: ExecutorCommandProgress; program: string | null }>) => {
+export const executorWaitLine = (
+  states: ReadonlyArray<{ progress: ExecutorCommandProgress; program: string | null }>,
+): string => {
   const owner = states.find((entry) => entry.progress === 'waiting_for_owner')
   if (owner) return `Waiting for the computer's owner to allow ${owner.program ? `\`${owner.program}\`` : 'a program'}.`
   return 'Waiting for the computer.'
@@ -170,7 +172,8 @@ export const executeComputerWait = async (
     }
     const states = rows.map((row) => {
       if (!programs.has(row.id)) {
-        const payload = row.deliveryPayloadCiphertext ? decryptExecutorCommandJson(input.encryptionSecret, row.deliveryPayloadCiphertext) : {}
+        const payload = row.deliveryPayloadCiphertext
+          ? decryptExecutorCommandJson(input.encryptionSecret, row.deliveryPayloadCiphertext) : {}
         const args = payload.args && typeof payload.args === 'object' ? payload.args as Record<string, unknown> : {}
         programs.set(row.id, executorCommandProgram(args))
       }
