@@ -72,6 +72,11 @@ try {
       const text = await screen('invoice_issued').innerText()
       assert.match(text, /Unit price/); assert.match(text, /Tax treatment/)
       assert.match(text, /20% VAT/); assert.match(text, /Zero rated/)
+      assert.ok(await screen('invoice_issued').locator('.finance-table tbody .finance-number').evaluateAll(nodes =>
+        nodes.length > 0 && nodes.every(node => {
+          const box = node.getBoundingClientRect()
+          return box.width > 0 && box.left >= 0 && box.right <= innerWidth
+        })), 'Every retained line amount stays within the visible viewport')
     }
     const initialData = await records(), id = initialData.business.selectedInvoiceId
     const original = structuredClone(initialData.business.invoices[id]), cash = structuredClone(initialData.movements)
