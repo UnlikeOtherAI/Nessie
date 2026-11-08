@@ -6,8 +6,7 @@ import { executeT3Operation, openT3Subscription, exchangeT3Resource,
   type T3BrokerContext, type T3FiniteRequest, type T3StreamRequest } from './operations.js'
 import type { createT3CredentialLease } from '../authorization/credential-lease.js'
 import { captureT3CredentialReference } from '../authorization/credential-access.js'
-import { resolveT3BrokerRouting } from './routing.js'
-import { lockExecutorConnection } from '../../executor-daemon-proof.js'
+import { createT3RuntimeLease } from './runtime-lease.js'
 import { requireT3 } from './validation.js'
 import { cancelT3Reader } from './reader.js'
 
@@ -23,9 +22,12 @@ export async function createT3GatewayBinding(
   signal.throwIfAborted()
   const first = await lease.current('read')
   signal.throwIfAborted()
+  const runtime = await createT3RuntimeLease(deps.prisma, first.admission,
+    AbortSignal.any([signal, lease.invalidated])).catch(error => { lease.close(); throw error })
+  runtime.invalidated.addEventListener('abort', () => { lease.close() }, { once: true })
   return createT3BrokerBinding(deps, {
     credential: captureT3CredentialReference(first),
-    invalidated: AbortSignal.any([signal, lease.invalidated]),
+    invalidated: runtime.invalidated,
     current: async signal => {
       signal.throwIfAborted()
       const principal = await lease.current('read')
@@ -33,14 +35,11 @@ export async function createT3GatewayBinding(
       requireT3(principal.admission.executorId === first.admission.executorId
         && principal.admission.environmentId === first.admission.environmentId
         && principal.admission.connectionEpoch === first.admission.connectionEpoch, 'T3_DELIVERY_FENCED')
-      const routing = await deps.prisma.$transaction(async tx => {
-        await lockExecutorConnection(tx, principal.admission.executorId)
-        return resolveT3BrokerRouting(tx, principal.admission)
-      })
+      const routing = await runtime.current(signal)
       signal.throwIfAborted()
       return routing
     },
-    close: async () => { lease.close() },
+    close: async () => { runtime.close(); lease.close() },
   })
 }
 

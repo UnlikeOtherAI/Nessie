@@ -99,6 +99,14 @@ runtime incarnation are distinct. The runtime owner produces incarnation only
 after actual exclusive writer/database-file acquisition; a UUID in a request
 cannot assert readiness.
 
+Gateway binding opens a canonical runtime lease before returning. One serial
+registry check runs every five seconds, including while the public socket is
+idle. An expired/unavailable signed descriptor, replaced runtime incarnation,
+lost current source, or a check stalled for five seconds aborts the binding and
+closes its credential lease. Checks share one in-flight transaction; closing
+clears timers and does not renew the daemon observation. The PostgreSQL idle
+replacement/expired-readiness fixture is authored and unrun.
+
 The finite effect client verifies the response signature against the existing
 JWKS at the enrolled HTTPS origin, fresh nonce/proof digest, immutable selection
 and expiry. Its process-local grant cannot be forged by JSON or constructor
