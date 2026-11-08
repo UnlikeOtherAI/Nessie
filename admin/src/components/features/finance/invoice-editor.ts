@@ -1,5 +1,6 @@
 import { invoiceTotals, lineTotals, minorUnits, updateBusiness, validDate, validateInvoice,
-  type Invoice, type InvoiceLine } from './business-model'
+  findInvoice, invoiceEditorId, selectInvoiceEditor, updateInvoiceEditor, invoiceReferenceClash,
+  type Invoice, type InvoiceLine, type InvoiceId } from './business-model'
 import type { FinanceSession, FinanceCommand, FinanceTransition } from './finance-records'
 import { invoiceDeliveryFieldErrors } from './invoice-delivery-presentation'
 
@@ -18,7 +19,7 @@ const lines: Record<string, [string, LineField]> = {
 export const invoiceEditorScreens = ['invoice_new', 'invoice_lines', 'invoice_design_edit', 'invoice_remainder_edit']
 export const invoiceFieldValues = (screen: string, session: FinanceSession): Record<string, string> => {
   if (!invoiceEditorScreens.includes(screen)) return screen === 'invoice_settings' ? session.records.business.settings : {}
-  const draft = session.records.business.invoiceDraft
+  const draft = selectInvoiceEditor(session).draft
   return { ...Object.fromEntries(Object.entries(headerFields).map(([id, key]) => [id, String(draft[key])])),
     ...Object.fromEntries(Object.entries(lines).flatMap(([id, [lineId, key]]) => {
       const item = draft.lines.find(value => value.id === lineId)
@@ -28,9 +29,11 @@ export const invoiceFieldValues = (screen: string, session: FinanceSession): Rec
 export const invoiceFieldErrors = (screen: string, session: FinanceSession): Record<string, string> => {
   if (!invoiceEditorScreens.includes(screen)) return invoiceDeliveryFieldErrors(screen, session)
   if (!session.records.business.error) return {}
-  const record = session.records.business.invoiceDraft
+  const record = selectInvoiceEditor(session).draft
+
   const errors: Record<string, string> = {}
   if (!record.reference.trim()) errors.input_930 = 'invoiceHeader'
+  if (invoiceReferenceClash(session, record)) errors.input_930 = 'invoiceReferenceClash'
   if (!validDate(record.issued)) errors.input_931 = 'invoiceHeader'
   if (!validDate(record.due) || record.due < record.issued) errors.input_932 = 'invoiceHeader'
   for (const [id, [lineId, key]] of Object.entries(lines)) {
@@ -48,7 +51,9 @@ export const invoiceFieldErrors = (screen: string, session: FinanceSession): Rec
 export const setInvoiceField = (session: FinanceSession, screen: string, id: string,
   value: string): FinanceSession | undefined => {
   if (!invoiceEditorScreens.includes(screen)) return undefined
-  let draft = session.records.business.invoiceDraft
+  const committed = session.records.business.invoices[invoiceEditorId(session)]
+  if (!committed || committed.deleted || committed.status !== 'draft') return session
+  let draft = selectInvoiceEditor(session).draft
   if (headerFields[id]) draft = { ...draft, [headerFields[id]]: value }
   else if (lines[id]) {
     const [lineId, key] = lines[id]!
@@ -58,7 +63,7 @@ export const setInvoiceField = (session: FinanceSession, screen: string, id: str
       ...(screen === 'invoice_design_edit' ? { quantity: '1' } : {}),
     }) }
   } else return undefined
-  return updateBusiness(session, { invoiceDraft: draft, error: undefined })
+  return updateBusiness(updateInvoiceEditor(session, { draft }), { error: undefined })
 }
 
 const clearEditorFields = (session: FinanceSession): FinanceSession => ({ ...session,
@@ -73,8 +78,9 @@ const captureFields = (session: FinanceSession, screen: string): FinanceSession 
 }
 export const invoiceVariant = (record: Invoice): string => record.lines.length > 1 ? 'standard'
   : record.lines[0]?.id === 'handbook' ? 'remaining' : 'design'
-export const invoiceHome = (session: FinanceSession): string => {
-  const record = session.records.business.invoices.inv015
+export const invoiceHome = (session: FinanceSession, id = invoiceEditorId(session)): string => {
+  const record = findInvoice(session, id)
+  if (!record) return 'invoices'
   if (record.deleted) return 'invoices'
   if (record.status === 'cancelled') return 'invoice_015_cancelled'
   const paid = Object.values(session.records.business.allocations)
@@ -91,63 +97,77 @@ export const reduceInvoiceEditor = (command: FinanceCommand, transition: Finance
   const { screen, nodeId } = command
   const b = session.records.business
   if (invoiceEditorScreens.includes(screen)) session = captureFields(session, screen)
-  if (destination === 'invoice_new' && ['invoices', 'invoices_empty', 'clients_customer'].includes(screen)
-    && b.invoices.inv015.deleted) {
-    const draft = { ...b.invoices.inv015, deleted: false, status: 'draft' as const,
-      credit: 0, creditReason: '', history: [], cancellationReason: '' }
-    session = updateBusiness(clearEditorFields(session), { invoiceDraft: draft, error: undefined })
+  if (destination === 'invoice_new' && ['invoices', 'invoices_empty', 'invoices_page_2', 'clients_customer'].includes(screen)) {
+    const id: InvoiceId = ('inv-local-' + session.epoch + '-' + b.invoiceSequence) as InvoiceId
+    let number = Number(b.settings.input_2479)
+    let reference = ''
+    do {
+      if (!Number.isSafeInteger(number) || number < 1) return {
+        session: updateBusiness(session, { error: 'invoiceHeader' }), destination: screen }
+      reference = b.settings.input_2478 + String(number++).padStart(b.settings.input_2479!.length, '0')
+    } while (Object.values(b.invoices)
+      .some(record => record.reference.trim().toUpperCase() === reference.toUpperCase()))
+    const draft: Invoice = { id, customerId: 'oak', reference, issued: '2026-11-04', due: '2026-11-18',
+      currency: 'GBP', issuer: { ...b.settings }, status: 'draft', deleted: false,
+      credit: 0, creditReason: '', lastCreditId: undefined, cancellationReason: '', notes: '', history: [],
+      lines: [{ id: 'design', description: 'Design services', quantity: '1', price: '450.00', tax: '20% VAT' },
+        { id: 'handbook', description: 'Printed handbook', quantity: '1', price: '60.00', tax: 'Zero rated' }] }
+    session = updateBusiness(clearEditorFields(session), { selectedInvoiceId: id,
+      invoiceSequence: b.invoiceSequence + 1,
+      invoices: { ...b.invoices, [id]: structuredClone(draft) },
+      invoiceEditors: { ...b.invoiceEditors, [id]: { draft, removedLines: [] } }, error: undefined })
   }
-  if (destination === 'invoice_new' && ['invoices', 'invoices_empty', 'clients_customer'].includes(screen)
-    && (b.settings.input_2478 !== 'INV-' || b.settings.input_2479 !== '016')) {
-    session = updateBusiness(clearEditorFields(session), { invoiceDraft: { ...session.records.business.invoiceDraft,
-      reference: `${b.settings.input_2478}${b.settings.input_2479}` }, error: undefined })
-  }
-  if (nodeId === 'finance-discard-invoice') session = updateBusiness(clearEditorFields(session), {
-    invoiceDraft: structuredClone(b.invoices.inv015), removedLines: [], error: undefined, preview: undefined,
-  })
+  const id = invoiceEditorId(session)
+  const editor = selectInvoiceEditor(session)
+  if (nodeId === 'finance-discard-invoice') session = updateBusiness(updateInvoiceEditor(clearEditorFields(session), {
+    draft: structuredClone(b.invoices[id]), removedLines: [], preview: undefined,
+  }), { error: undefined })
   if (nodeId === 'button_2081' || nodeId === 'button_2088') {
     const removedId = nodeId === 'button_2081' ? 'design' : 'handbook'
-    const draft = session.records.business.invoiceDraft
+    const draft = selectInvoiceEditor(session).draft
     const removed = draft.lines.filter(item => item.id === removedId)
     if (draft.lines.length <= 1) return { session: updateBusiness(session, { error: 'invoiceLine' }), destination: screen }
-    session = updateBusiness(session, {
-      invoiceDraft: { ...draft, lines: draft.lines.filter(item => item.id !== removedId) },
-      removedLines: [...b.removedLines.filter(item => item.id !== removedId), ...removed] })
+    session = updateInvoiceEditor(session, {
+      draft: { ...draft, lines: draft.lines.filter(item => item.id !== removedId) },
+      removedLines: [...editor.removedLines.filter(item => item.id !== removedId), ...removed] })
   }
   if (nodeId === 'button_3422' || nodeId === 'button_3459') {
-    const draft = session.records.business.invoiceDraft
-    session = updateBusiness(session, { invoiceDraft: { ...draft, lines: [...draft.lines,
-      ...b.removedLines.filter(item => !draft.lines.some(value => value.id === item.id))]
+    const draft = selectInvoiceEditor(session).draft
+    session = updateInvoiceEditor(session, { draft: { ...draft, lines: [...draft.lines,
+      ...editor.removedLines.filter(item => !draft.lines.some(value => value.id === item.id))]
       .sort((left, right) => left.id.localeCompare(right.id)) }, removedLines: [] })
   }
   const save = ['button_942', 'button_2091', 'button_3427', 'button_3464', 'button_3421', 'button_3472'].includes(nodeId ?? '')
   const issue = ['button_969', 'button_3434'].includes(nodeId ?? '')
   if (save || issue) {
     const current = session.records.business
-    const source = issue ? current.invoices.inv015 : current.invoiceDraft
-    if (issue && (source.status !== 'draft' || source.deleted) || save && current.invoices.inv015.status !== 'draft'
-      && !current.invoices.inv015.deleted) return { session, destination: invoiceHome(session) }
-    const error = validateInvoice(source)
+    const committed = findInvoice(session, id)
+    if (!committed) return { session, destination: 'invoices' }
+    const source = issue ? committed : selectInvoiceEditor(session).draft
+    if (issue && (source.status !== 'draft' || source.deleted) || save && committed.status !== 'draft'
+      && !committed.deleted) return { session, destination: invoiceHome(session) }
+    const error = validateInvoice(source) ?? (invoiceReferenceClash(session, source) ? 'invoiceReferenceClash' : undefined)
     if (error) return { session: updateBusiness(session, { error }), destination: issue ? 'invoice_new' : screen }
-    const record = { ...source, deleted: false, status: issue ? 'issued' as const : 'draft' as const,
+    const record = { ...structuredClone(source), reference: source.reference.trim(), deleted: false,
+      status: issue ? 'issued' as const : 'draft' as const,
       issuer: { ...current.settings },
       history: issue ? [...source.history, 'Invoice issued'] : source.history }
-    session = updateBusiness(clearEditorFields(session), { invoices: { ...current.invoices, inv015: record },
-      invoiceDraft: structuredClone(record), error: undefined, preview: undefined })
+    session = updateBusiness(updateInvoiceEditor(clearEditorFields(session), {
+      draft: structuredClone(record), preview: undefined }),
+    { invoices: { ...current.invoices, [id]: record }, error: undefined })
     if (issue && source.reference === `${current.settings.input_2478}${current.settings.input_2479}`) {
       session = updateBusiness(session, { settings: { ...current.settings,
         input_2479: String(Number(current.settings.input_2479) + 1).padStart(current.settings.input_2479!.length, '0') } })
     }
     destination = invoiceHome(session)
   }
-  if (nodeId === 'finance-delete-draft-confirm' && b.invoices.inv015.status === 'draft') {
-    session = updateBusiness(session, { invoices: { ...b.invoices, inv015: { ...b.invoices.inv015, deleted: true } },
-      invoiceDraft: { ...b.invoices.inv015, deleted: true }, preview: undefined })
-    destination = 'invoices'
-  }
-  if (nodeId === 'finance-restore-draft' && b.invoices.inv015.status === 'draft') {
-    session = updateBusiness(session, { invoices: { ...b.invoices, inv015: { ...b.invoices.inv015, deleted: false } },
-      invoiceDraft: structuredClone({ ...b.invoices.inv015, deleted: false }), error: undefined })
+  if (['finance-delete-draft-confirm', 'finance-restore-draft'].includes(nodeId ?? '') && b.invoices[id]?.status === 'draft') {
+    const deleted = nodeId === 'finance-delete-draft-confirm'
+    const record = { ...b.invoices[id], deleted }
+    session = updateBusiness(updateInvoiceEditor(clearEditorFields(session), {
+      draft: structuredClone(record), preview: undefined, removedLines: [],
+    }), { invoices: { ...b.invoices, [id]: record }, error: undefined })
+    destination = deleted ? 'invoices' : invoiceHome(session)
   }
   if (nodeId === 'button_2482') {
     const settings = Object.fromEntries(Object.entries(b.settings).map(([id, value]) =>

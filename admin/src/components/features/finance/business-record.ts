@@ -1,9 +1,10 @@
 import { financeField, financeMoney, type FinanceCommand, type FinanceSession,
   type FinanceTransition } from './finance-records'
-import { invoiceStatus, invoiceTotals, settlements, updateBusiness } from './business-model'
+import { invoiceStatus, invoiceTotals, settlements, updateBusiness, selectInvoice } from './business-model'
 import { invoiceEditorScreens, invoiceFieldValues, invoiceHome, invoiceVariant,
   reduceInvoiceEditor, setInvoiceField } from './invoice-editor'
-import { invoiceForScreen } from './business-projection'
+import { invoiceForScreen } from './invoice-identity'
+import { invoiceEditorId, selectInvoiceEditor, updateInvoiceEditor, type InvoiceId } from './business-model'
 import { reduceInvoiceLifecycle } from './invoice-lifecycle'
 import { reduceBusinessSettlement, settlementFieldValues } from './business-settlement'
 import { selectLedgerMovement } from './ledger-model'
@@ -20,35 +21,39 @@ export const invoiceAllocation = (session: FinanceSession): { paid: number; rema
 export const businessFieldValues = (screen: string, session: FinanceSession): Record<string, string> => ({
   ...invoiceFieldValues(screen, session), ...supplierFieldValues(screen, session),
   ...settlementFieldValues(screen, session),
-  ...screen === 'agent_send' ? { input_1715: `Please find invoice ${session.records.business.invoices.inv015.reference}`
-    + ` attached, due ${session.records.business.invoices.inv015.due}.` } : {},
-  ...screen === 'invoice_credit' ? { input_1023: ((invoiceTotals(session.records.business.invoices.inv014).total
-    - session.records.business.invoices.inv014.credit) / 100).toFixed(2) } : {},
+  ...screen === 'agent_send' ? { input_1715: `Please find invoice ${selectInvoice(session, invoiceEditorId(session)).reference}`
+    + ` attached, due ${selectInvoice(session, invoiceEditorId(session)).due}.` } : {},
+  ...screen === 'invoice_credit' ? { input_1023: ((invoiceTotals(selectInvoice(session, invoiceForScreen(screen, session)!)).total
+    - selectInvoice(session, invoiceForScreen(screen, session)!).credit) / 100).toFixed(2) } : {},
 })
 export const setBusinessField = (session: FinanceSession, screen: string, id: string,
   value: string): FinanceSession | undefined =>
   setInvoiceField(session, screen, id, value) ?? setSupplierField(session, screen, id, value)
+    ?? (invoiceForScreen(screen) && session.records.business.selectedInvoiceId ? { ...session,
+      fields: { ...session.fields, [session.records.business.selectedInvoiceId + ':' + screen + ':' + id]: value } } : undefined)
 
 /** Authored state bindings are read-only projections, never an alternate record authority. */
 export const publishBusinessState = (session: FinanceSession): FinanceSession => {
   const b = session.records.business
-  const balance = settlements(session, 'inv014')
-  const record = b.invoices.inv015
+  const balanceId = b.selectedInvoiceId && Object.hasOwn(b.invoices, b.selectedInvoiceId)
+    ? b.selectedInvoiceId as InvoiceId : 'inv014'
+  const balance = settlements(session, balanceId)
+  const record = b.invoices[invoiceEditorId(session)] ?? b.invoices.inv015
   const status = invoiceStatus(session, record).toLocaleLowerCase('en-GB')
   return { ...session, state: { ...session.state,
     invoice_014_paid: balance.due === 0, invoice_014_credited: balance.credit > 0,
     invoice_014_refunded: balance.refunded > 0 && balance.refundable === 0,
     invoice_014_credit_kind: balance.paid >= balance.total ? 'full' : 'partial',
     paid_credit_recorded: balance.credit > 0 && balance.paid >= balance.total,
-    invoice_014_summary: `${invoiceStatus(session, b.invoices.inv014)} · `
+    invoice_014_summary: `${invoiceStatus(session, selectInvoice(session, balanceId))} · `
       + `${financeMoney(balance.due / 100)} remaining · ${financeMoney(balance.refundable / 100)} refundable`,
     invoice_014_standard_paid: balance.due === 0 && !b.allocations['allocation-oak014-overage']?.linked,
     invoice_014_overage: Boolean(b.allocations['allocation-oak014-overage']?.linked),
     invoice_013_paid: settlements(session, 'inv013').due === 0,
     invoice_015_status: status, invoice_015_variant: invoiceVariant(record),
     invoice_015_view: `${invoiceVariant(record)}_${status}`, draft_deleted: record.deleted,
-    invoice_015_sent: Boolean(b.deliveries['inv015-send']),
-    invoice_015_summary: `${invoiceStatus(session, record)} · ${financeMoney(settlements(session, 'inv015').due / 100, record.currency)} outstanding`,
+    invoice_015_sent: Boolean(b.deliveries[record.id + '-send']),
+    invoice_015_summary: `${invoiceStatus(session, record)} · ${financeMoney(settlements(session, record.id).due / 100, record.currency)} outstanding`,
     invoice_original_unlinked: !b.allocations['inv014-original']?.linked
       || b.allocations['inv014-original']?.recordId !== 'inv014',
     supplier_original_unlinked: !b.allocations['sp224-original']?.linked,
@@ -62,6 +67,19 @@ export const publishBusinessState = (session: FinanceSession): FinanceSession =>
 export const reduceBusinessRecord = (command: FinanceCommand, transition: FinanceTransition,
   previous?: FinanceSession): FinanceTransition => {
   let result = transition
+  const target = transition.destination ? new URL(transition.destination, 'https://nessie.invalid/') : undefined
+  if (target?.searchParams.has('invoice')) {
+    result = { ...result, destination: target.pathname.replace(/^\//, ''), session: updateBusiness(result.session,
+      { selectedInvoiceId: target.searchParams.get('invoice')! }) }
+  }
+  const addressed = invoiceForScreen(command.screen, result.session)
+  const explicit = result.session.records.business.selectedInvoiceId
+  if (explicit && (!Object.hasOwn(result.session.records.business.invoices, explicit)
+    || result.session.records.business.invoices[explicit as InvoiceId]?.deleted
+      && command.nodeId !== 'finance-restore-draft')) return { session: result.session, destination: 'invoices' }
+  if (addressed && command.nodeId?.startsWith('business-invoice-')) {
+    result.session = updateBusiness(result.session, { error: undefined })
+  }
   const { nodeId, screen } = command
   const selected = nodeId?.startsWith('business-allocation-') ? nodeId.slice('business-allocation-'.length)
     : ['invoice_payment', 'calendar_invoice_payment'].includes(transition.destination ?? '')
@@ -73,9 +91,9 @@ export const reduceBusinessRecord = (command: FinanceCommand, transition: Financ
   if (nodeId?.startsWith('business-history-')) {
     const id = nodeId.slice('business-history-'.length)
     if (Object.hasOwn(result.session.records.business.invoices, id)) result.session = updateBusiness(result.session,
-      { historyInvoiceId: id as 'inv012' | 'inv013' | 'inv014' | 'inv015' })
+      { historyInvoiceId: id as InvoiceId })
   } else if (result.destination === 'invoice_history') result.session = updateBusiness(result.session,
-    { historyInvoiceId: 'inv014' })
+    { historyInvoiceId: invoiceForScreen(screen, result.session) })
   if (nodeId === 'business-payment-cash') {
     const b = result.session.records.business
     const allocation = b.allocations[b.selectedAllocation ?? 'inv014-original']
@@ -107,8 +125,8 @@ export const reduceBusinessRecord = (command: FinanceCommand, transition: Financ
       result.destination = origin
     }
   }
-  if (nodeId === 'button_943') result.session = updateBusiness(result.session,
-    { preview: structuredClone(result.session.records.business.invoiceDraft) })
+  if (nodeId === 'button_943') result.session = updateInvoiceEditor(result.session,
+    { preview: structuredClone(selectInvoiceEditor(result.session).draft) })
   if (result.destination === 'invoice_filters' || screen === 'invoice_filters' && nodeId !== 'button_926') {
     const filter = result.session.records.business.filter
     result.session = { ...result.session, fields: { ...result.session.fields,
@@ -130,6 +148,9 @@ export const reduceBusinessRecord = (command: FinanceCommand, transition: Financ
 }
 
 export const businessDestination = (route: string, session: FinanceSession): string => {
+  const identity = invoiceForScreen(route, session)
+  const addressed = identity ? session.records.business.invoices[identity] : undefined
+  if (identity && (!Object.hasOwn(session.records.business.invoices, identity) || !addressed || addressed.deleted)) return 'invoices'
   const completed: Record<string, [string, string]> = {
     payment_link_confirm: ['allocation-oak014-existing', 'invoice'],
     payment_link_013: ['allocation-oak013-existing', 'invoice_013_paid'],
@@ -150,9 +171,9 @@ export const businessDestination = (route: string, session: FinanceSession): str
   if (route === 'invoice_015_current' || route === 'invoice_design_current' || route === 'invoice_remainder_current') return invoiceHome(session)
   const canonical = invoiceHome(session)
   const b = session.records.business
-  if (b.invoices.inv015.deleted && invoiceForScreen(route, session) === 'inv015') {
-    if (b.invoiceDraft.deleted || !invoiceEditorScreens.includes(route)
-      && !(route === 'invoice_preview' && b.preview && !b.preview.deleted)) return 'invoices'
+  if (b.invoices[invoiceEditorId(session)]?.deleted && invoiceForScreen(route, session) === invoiceEditorId(session)) {
+    if (selectInvoiceEditor(session).draft.deleted || !invoiceEditorScreens.includes(route)
+      && !(route === 'invoice_preview' && selectInvoiceEditor(session).preview && !selectInvoiceEditor(session).preview!.deleted)) return 'invoices'
     return route
   }
   if (['invoice_draft', 'invoice_multiline_draft', 'invoice_design_draft', 'invoice_remainder_draft',
@@ -160,9 +181,9 @@ export const businessDestination = (route: string, session: FinanceSession): str
     'invoice_design_paid', 'invoice_remainder_paid', 'invoice_015_cancelled'].includes(route)) return canonical
   if (['invoice_issue', 'invoice_design_issue', 'invoice_remainder_issue', 'invoice_015_cancel',
     'invoice_new', 'invoice_lines', 'invoice_design_edit', 'invoice_remainder_edit'].includes(route)) {
-    const record = session.records.business.invoices.inv015
-    if (record.deleted || record.status !== 'draft' && route !== 'invoice_015_cancel'
-      || route === 'invoice_015_cancel' && settlements(session, 'inv015').paid > 0) return canonical
+    const record = session.records.business.invoices[invoiceEditorId(session)]
+    if (!record || record.deleted || record.status !== 'draft' && route !== 'invoice_015_cancel'
+      || route === 'invoice_015_cancel' && settlements(session, invoiceEditorId(session)).paid > 0) return canonical
   }
   return route
 }

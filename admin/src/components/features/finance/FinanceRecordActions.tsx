@@ -1,3 +1,4 @@
+import { invoiceEditorId } from './business-model'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FormField } from '../../shared/FormField'
@@ -15,7 +16,7 @@ export const FinanceRecordActions = ({ screenId, session, field, command }: {
   const { t } = useTranslation('finance')
   const [confirmation, setConfirmation] = useState<'draft' | 'allocation' | 'reallocate' | null>(null)
   const draft = ['invoice_draft', 'invoice_multiline_draft', 'invoice_design_draft', 'invoice_remainder_draft'].includes(screenId)
-    && session.records.business.invoices.inv015.status === 'draft'
+    && session.records.business.invoices[invoiceEditorId(session)]?.status === 'draft'
   const payment = ['invoice_payment', 'calendar_invoice_payment', 'supplier_payment', 'power_payment',
     'calendar_power_payment', 'tag_studio_power_payment', 'refund', 'calendar_refund'].includes(screenId)
   const supplier = !['invoice_payment', 'calendar_invoice_payment'].includes(screenId)
@@ -29,9 +30,12 @@ export const FinanceRecordActions = ({ screenId, session, field, command }: {
     {session.records.business.error && !(screenId === 'supplier_new' && session.records.business.error === 'supplier')
       && !Object.keys(invoiceFieldErrors(screenId, session)).length
       ? <p role="alert">{t(`validation.${session.records.business.error}`)}</p> : null}
-    {screenId === 'invoices' && session.records.business.invoices.inv015.deleted ? <button
-      className="admin-button admin-button-secondary w-fit" type="button"
-      onClick={() => command('finance-restore-draft', 'invoice_draft')}>{t('restoreDraft')}</button> : null}
+    {screenId === 'invoices' ? Object.values(session.records.business.invoices)
+      .filter(record => record.deleted && record.status === 'draft').map(record => <button key={record.id}
+        className="admin-button admin-button-secondary w-fit" type="button"
+        onClick={() => command('finance-restore-draft', `invoice_draft?invoice=${record.id}`)}>
+        {t('restoreDraft')} · {record.reference}</button>) : null}
+
     {draft ? <button className="admin-button admin-button-danger w-fit" type="button"
       onClick={() => setConfirmation('draft')}>{t('deleteDraft')}</button> : null}
     {payment && allocation && !(unlinked && allocation.recordId === 'cn1082')

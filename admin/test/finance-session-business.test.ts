@@ -1,3 +1,4 @@
+import { invoiceEditorId, selectInvoiceEditor } from '../src/components/features/finance/business-model'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
@@ -70,12 +71,12 @@ test('preview deliberately snapshots the current draft while cancel and discard 
   assert.match(view(session, 'invoice_preview'), /Unsaved preview/)
   assert.equal(selectInvoice(session, 'inv015').notes, '')
   session = execute(session, 'invoice_new', 'finance-discard-invoice').session
-  assert.equal(session.records.business.invoiceDraft.notes, '')
+  assert.equal(selectInvoiceEditor(session).draft.notes, '')
 })
 
 test('remove, restore, retained-line save and deleted-draft recovery share one checkpoint', () => {
   let session = execute(initial(), 'invoice_lines', 'button_2081').session
-  assert.equal(session.records.business.invoiceDraft.lines.length, 1)
+  assert.equal(selectInvoiceEditor(session).draft.lines.length, 1)
   session = field(session, 'invoice_remainder_edit', 'input_3424', '2')
   session = execute(session, 'invoice_remainder_edit', 'button_3427').session
   assert.equal(invoiceTotals(selectInvoice(session, 'inv015')).total, 12000)
@@ -295,7 +296,7 @@ test('invoice team recovery keeps its origin and never discards another record d
   assert.equal(execute(session, 'team_switch', 'button_1746').destination, 'invoice_new')
   const discarded = execute(session, 'team_switch', 'button_1747').session
   assert.equal(discarded.fields['receipt_review:input_286'], 'Unrelated receipt edit')
-  assert.equal(discarded.records.business.invoiceDraft.reference, 'INV-015')
+  assert.equal(selectInvoiceEditor(discarded).draft.reference, 'INV-015')
   const saved = execute(session, 'team_switch', 'button_2412').session
   assert.equal(selectInvoice(saved, 'inv015').reference, 'Unsaved invoice')
 })
@@ -346,7 +347,7 @@ test('saved numbering seeds the next draft and issuing snapshots the issuer exac
   session = execute(session, 'invoice_settings', 'button_2482').session
   assert.equal(session.fields['invoice_settings:input_2479'], undefined)
   session = execute(session, 'invoices', 'button_6764').session
-  assert.equal(session.records.business.invoiceDraft.reference, 'BILL-090')
+  assert.equal(selectInvoiceEditor(session).draft.reference, 'BILL-090')
   assert.equal(selectInvoice(session, 'inv015').reference, 'INV-015')
   session = execute(session, 'invoice_new', 'button_942').session
   session = execute(session, 'invoice_issue', 'button_969').session
@@ -370,8 +371,9 @@ test('new invoice after deletion has a fresh editor boundary and retires old dra
   session = field(entry.session, 'invoice_new', 'input_930', 'INV-RECOVERED')
   session = execute(session, 'invoice_new', 'button_2075').session
   session = execute(session, 'invoice_lines', 'button_2091').session
-  assert.equal(selectInvoice(session, 'inv015').reference, 'INV-RECOVERED')
-  assert.equal(selectInvoice(session, 'inv015').deleted, false)
+  assert.equal(selectInvoice(session, invoiceEditorId(session)).reference, 'INV-RECOVERED')
+  assert.equal(selectInvoice(session, invoiceEditorId(session)).deleted, false)
+  assert.equal(selectInvoice(session, 'inv015').deleted, true)
   assert.match(view(session, 'invoices'), /INV-RECOVERED/)
 })
 

@@ -1,3 +1,4 @@
+import { invoiceForScreen } from './invoice-identity'
 import { financeMoney, financeParagraph, type FinanceSession } from './finance-records'
 import { agentComposer } from './agent-model'
 import { agentBack, agentBody, agentButton, agentFacts, agentTable, agentText, agentTitle } from './agent-presentation-nodes'
@@ -31,7 +32,7 @@ export const projectAgentApproval = (source: MockScreen, screen: string,
     return agentBody(agentBack(source, review.origin), body)
   }
   if (['agent_send', 'agent_sent', 'agent_reminder', 'reminder_sent'].includes(screen)) {
-    const reminder = screen === 'agent_reminder' || screen === 'reminder_sent', invoiceId = reminder ? 'inv013' : 'inv015'
+    const reminder = screen === 'agent_reminder' || screen === 'reminder_sent', invoiceId = invoiceForScreen(screen, session)!
     const delivery = session.records.business.deliveries[`${invoiceId}-${reminder ? 'reminder' : 'send'}`]
     const review = agents.messageReviews[invoiceId]
     const invoice = delivery?.invoice ?? review?.invoice ?? selectInvoice(session, invoiceId)

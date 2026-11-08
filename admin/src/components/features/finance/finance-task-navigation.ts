@@ -5,7 +5,7 @@ import { financeRoutePresentations, financeTaskHome, financeTaskRoutes } from '.
 export type FinanceTaskOrigin = {
   screenId: string; receiptId?: string; reportSourceId?: string; page?: number; pageSize?: number
   retailAccountId?: string; retailReceiptId?: string
-  movementId?: string; scheduleId?: string; sourceId?: string; sourcePage?: number
+  movementId?: string; scheduleId?: string; sourceId?: string; sourcePage?: number; invoiceId?: string
   triggerId?: string; epoch: number; generation: string
 }
 
@@ -17,6 +17,7 @@ export const readFinanceTaskOrigin = (state: unknown, epoch: number,
   const origin = value as Partial<FinanceTaskOrigin>
   if (origin.epoch !== epoch || origin.generation !== generation || typeof origin.screenId !== 'string'
     || financeRoutePresentations[origin.screenId]?.kind !== 'page') return undefined
+  if (origin.invoiceId !== undefined && typeof origin.invoiceId !== 'string') return undefined
   if (origin.receiptId !== undefined && typeof origin.receiptId !== 'string') return undefined
   if (origin.reportSourceId !== undefined && typeof origin.reportSourceId !== 'string') return undefined
   if (origin.retailAccountId !== undefined && typeof origin.retailAccountId !== 'string') return undefined

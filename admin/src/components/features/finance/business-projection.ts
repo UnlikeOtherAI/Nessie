@@ -1,8 +1,10 @@
+import { invoiceForScreen } from './invoice-identity'
+export { invoiceForScreen } from './invoice-identity'
 import { financeMovement } from './ledger-model'
 import { appendFinanceContent, financeButton, financeMoney, financeParagraph, financeRecordRow, mapFinanceScreen,
   type FinanceSession } from './finance-records'
 import { invoiceTotals, invoiceStatus, lineTotals, movementAllocationBalance, settlements, selectInvoice,
-  type InvoiceId,
+  selectInvoiceEditor, type InvoiceId,
   type Invoice } from './business-model'
 import { invoiceEditorScreens, invoiceHome } from './invoice-editor'
 import { supplierRouteId } from './supplier-record'
@@ -41,27 +43,7 @@ const summary = (session: FinanceSession, record: Invoice): string => {
   return `${invoiceStatus(session, record)} · ${money(balance.due, record.currency)} remaining`
     + (balance.refundable ? ` · ${money(balance.refundable, record.currency)} refundable` : '')
 }
-export const invoiceForScreen = (id: string, session?: FinanceSession): InvoiceId | undefined => {
-  if (id === 'invoice_history' && session?.records.business.historyInvoiceId) return session.records.business.historyInvoiceId
-  if (id === 'invoice_payment' && session) {
-    const target = session.records.business.allocations[session.records.business.selectedAllocation ?? 'inv014-original']?.recordId
-    if (target?.startsWith('inv')) return target as InvoiceId
-  }
-  if (id === 'invoice_012') return 'inv012'
-  if (['invoice_overdue', 'invoice_013_paid', 'payment_new_013', 'payment_review_013', 'payment_pick_013',
-    'payment_link_013', 'agent_reminder', 'reminder_sent', 'reminder_failed', 'reminder_uncertain',
-    'reminder_mailbox_reconnect'].includes(id)) return 'inv013'
-  if (id.startsWith('invoice_design') || id.startsWith('invoice_remainder') || ['invoice_new', 'invoice_lines',
-    'invoice_line_removed', 'invoice_multiline_draft', 'invoice_draft', 'invoice_preview', 'invoice_issue',
-    'invoice_issued', 'invoice_issued_preview', 'invoice_issued_pdf_request', 'invoice_issued_pdf_ready',
-    'invoice_pdf_request', 'invoice_pdf_ready',
-    'invoice_015_current', 'invoice_015_cancel', 'invoice_015_cancelled', 'invoice_015_paid', 'payment_new_015',
-    'agent_send', 'agent_sent', 'invoice_delivery_failed', 'invoice_delivery_uncertain', 'invoice_mailbox_reconnect'].includes(id)) return 'inv015'
-  if (id === 'invoice' || id.startsWith('invoice_') && !['invoice_settings', 'invoice_filters',
-    'invoice_invalid', 'invoice_line_invalid'].includes(id) || id.startsWith('payment_')
-    || id.startsWith('paid_') || id.startsWith('customer_refund')) return 'inv014'
-  return undefined
-}
+
 const invoiceTable = (record: Invoice): MockNode => table('business-invoice-lines', record.lines.map(item => {
   const totals = lineTotals(item)
   return { c0: `${item.quantity} × ${item.description}`, c1: money(totals.net, record.currency),
@@ -83,11 +65,15 @@ const candidateRows = (session: FinanceSession, movementId: string, id: string, 
   return available > 0 ? [financeRecordRow(id, `${movement.reference} · ${movement.payee}`,
     `${movement.date} · ${movement.account} · Unallocated`, money(available, movement.currency), route)] : []
 }
-const invoiceRow = (session: FinanceSession, record: Invoice): MockNode => financeRecordRow(
+const invoiceRow = (session: FinanceSession, record: Invoice): MockNode => {
+  const row = financeRecordRow(
   `business-invoice-${record.id}`, `${record.reference} · Oak & Co`, `${summary(session, record)} · due ${record.due}`,
-  money(invoiceTotals(record).total, record.currency), record.id === 'inv015' ? invoiceHome(session)
+  money(invoiceTotals(record).total, record.currency), !['inv012', 'inv013', 'inv014'].includes(record.id) ? invoiceHome(session, record.id)
     : record.id === 'inv013' ? settlements(session, 'inv013').due ? 'invoice_overdue' : 'invoice_013_paid'
       : record.id === 'inv012' ? 'invoice_012' : 'invoice')
+  return { ...row, interaction: row.interaction?.map(action => action.type === 'navigation'
+    ? { ...action, targetRoute: action.targetRoute + (action.targetRoute?.includes('?') ? '&' : '?') + 'invoice=' + record.id } : action) }
+}
 const filteredInvoices = (session: FinanceSession): Invoice[] => Object.values(session.records.business.invoices)
   .filter(record => !record.deleted && (session.records.business.filter.currency === 'All'
     || record.currency === session.records.business.filter.currency)
@@ -101,11 +87,14 @@ const projectInvoices = (screen: MockScreen, id: string, session: FinanceSession
     return body(screen, [...controls(screen, session), { id: 'business-invoices', component: 'section',
       layout: { separators: 'between' }, children: records.map(record => invoiceRow(session, record)) }])
   }
+  if (id === 'agent_credit') return undefined
   const recordId = invoiceForScreen(id, session)
   if (!recordId) return undefined
   const b = session.records.business
+  if (!b.invoices[recordId] || b.invoices[recordId].deleted) return body(screen, [])
+  const editor = selectInvoiceEditor(session, recordId)
   const record = invoiceEditorScreens.includes(id) || ['invoice_line_removed', 'invoice_design_only'].includes(id)
-    || id === 'invoice_preview' && b.preview ? b.preview && id === 'invoice_preview' ? b.preview : b.invoiceDraft
+    || id === 'invoice_preview' && editor.preview ? editor.preview && id === 'invoice_preview' ? editor.preview : editor.draft
       : selectInvoice(session, recordId)
   const balance = settlements(session, recordId)
   const totals = invoiceTotals(record)
@@ -126,7 +115,8 @@ const projectInvoices = (screen: MockScreen, id: string, session: FinanceSession
     ...record.notes ? [financeParagraph('business-invoice-notes', record.notes)] : [],
     ...record.creditReason ? [financeParagraph('business-credit-reason', record.creditReason)] : [],
     ...record.cancellationReason ? [financeParagraph('business-cancellation-reason', record.cancellationReason)] : []]
-  let actions = controls(screen, session)
+  let actions = controls(screen, session).map(node => node.id === 'button_3290' ? { ...node,
+    interaction: [{ type: 'navigation' as const, targetRoute: 'invoice_credit' }] } : node)
   const focusedTask = id.startsWith('payment_') || id.startsWith('customer_refund') || id.startsWith('paid_')
     || ['invoice_credit', 'invoice_credit_review', 'invoice_cancel', 'invoice_015_cancel',
       'agent_send', 'agent_sent', 'agent_reminder', 'reminder_sent'].includes(id)
@@ -134,7 +124,7 @@ const projectInvoices = (screen: MockScreen, id: string, session: FinanceSession
   if (id.includes('preview') || id.endsWith('_pdf')) rows.push(table('business-document-issuer',
     Object.entries(settingsLabels).map(([key, label]) => ({ c0: label,
       c1: (record.status === 'draft' ? b.settings : record.issuer)[key]! }))))
-  if (recordId === 'inv015' && !invoiceEditorScreens.includes(id) && record.status !== 'draft') {
+  if (!['inv012', 'inv013', 'inv014'].includes(recordId) && !invoiceEditorScreens.includes(id) && record.status !== 'draft') {
     actions = actions.filter(node => !['button_969', 'button_3434'].includes(node.id))
   }
   if (id === 'invoice_lines') actions = actions.filter(node => {
@@ -159,7 +149,7 @@ const projectInvoices = (screen: MockScreen, id: string, session: FinanceSession
   if (['invoice_issued', 'invoice_design_issued', 'invoice_remainder_issued'].includes(id)
     && balance.due > 0 && record.status === 'issued'
     && !actions.some(node => node.id === 'button_975')) {
-    rows.push(financeButton('business-record-invoice-payment', 'Record payment', recordId === 'inv015'
+    rows.push(financeButton('business-record-invoice-payment', 'Record payment', !['inv012', 'inv013', 'inv014'].includes(recordId)
       && record.lines.length === 1 ? id.replace('_issued', '_payment') : 'payment_new_015'))
   }
   if (id === 'payment_new') rows.push(financeButton('business-overage-entry', 'Allocate an incoming receipt', 'payment_overage'))
@@ -169,6 +159,16 @@ const projectInvoices = (screen: MockScreen, id: string, session: FinanceSession
   const existing: Record<string, string> = { payment_link_confirm: 'oak014-existing', payment_link_013: 'oak013-existing',
     customer_refund_existing: 'oak-refund450', paid_refund_link: 'oak-refund1200' }
   if (existing[id]) rows.push(...candidateRows(session, existing[id]!, `business-reviewed-${id}`, id))
+  if (record.status === 'issued' && invoiceTotals(record).total > record.credit
+    && ['invoice_issued', 'invoice_015_paid', 'invoice_013_paid', 'invoice_012', 'invoice_overdue',
+      'invoice_design_issued', 'invoice_design_paid', 'invoice_remainder_issued', 'invoice_remainder_paid'].includes(id)) {
+    rows.push({ ...financeButton('business-credit-entry', 'Credit invoice', 'invoice_credit'),
+      props: { labelKey: 'creditInvoice' } })
+  }
+  if (balance.refundable > 0 && id !== 'invoice' && ['invoice_015_paid', 'invoice_012', 'invoice_013_paid',
+    'invoice_design_paid', 'invoice_remainder_paid'].includes(id)) {
+    rows.push(financeButton('business-refund-entry', 'Record refund', 'customer_refund'))
+  }
   if (id === 'invoice_credit_review' && b.creditDraft) rows.push(financeParagraph('business-credit-review',
     `Credit ${money(b.creditDraft.amount, record.currency)} · ${b.creditDraft.reason}`))
   if (id === 'invoice_payment') {
@@ -178,7 +178,7 @@ const projectInvoices = (screen: MockScreen, id: string, session: FinanceSession
       `${movement.reference} · ${money(allocation.amount, movement.currency)} · ${movement.date} · ${movement.account}`
       + ` · ${allocation.linked ? 'Allocated' : 'Unallocated'} · ${allocation.movementId}`),
     financeButton('business-payment-cash', 'View account', 'transaction'),
-    financeButton('business-payment-invoice', 'View invoice', allocation.recordId === 'inv015' ? invoiceHome(session)
+    financeButton('business-payment-invoice', 'View invoice', !['inv012', 'inv013', 'inv014'].includes(allocation.recordId) ? invoiceHome(session, allocation.recordId as InvoiceId)
       : allocation.recordId === 'inv013' ? 'invoice_overdue' : 'invoice') ] : [])
     actions = actions.filter(node => node.id !== 'button_1013')
   }
@@ -277,7 +277,8 @@ export const projectBusinessScreen = (screen: MockScreen, id: string, session: F
     const b = session.records.business
     const origin = b.recoveryOrigin!
     const recordId = invoiceForScreen(origin, session)
-    const record = recordId ? invoiceEditorScreens.includes(origin) ? b.invoiceDraft : b.invoices[recordId] : undefined
+    const record = recordId ? invoiceEditorScreens.includes(origin)
+      ? selectInvoiceEditor(session, recordId).draft : b.invoices[recordId] : undefined
     result = body(screen, [financeParagraph('business-recovery-record', record
       ? `${record.reference} · ${money(invoiceTotals(record).total, record.currency)}`
       : origin === 'supplier_new' ? b.supplierDraft.name : b.suppliers[supplierRouteId(origin, session)]?.name ?? ''),
@@ -296,7 +297,7 @@ export const projectBusinessScreen = (screen: MockScreen, id: string, session: F
       props: { ...node.props, text: selectInvoice(session, invoiceForScreen(id, session)!).reference } }
     if (id === 'invoice_history' && node.interaction?.some(action => action.targetRoute === 'invoice')) {
       const target = invoiceForScreen(id, session)
-      return { ...node, interaction: [{ type: 'navigation', targetRoute: target === 'inv015' ? invoiceHome(session)
+      return { ...node, interaction: [{ type: 'navigation', targetRoute: target && !['inv012', 'inv013', 'inv014'].includes(target) ? invoiceHome(session, target)
         : target === 'inv013' ? 'invoice_overdue' : 'invoice' }] }
     }
     if (node.id === headerId && ['supplier', 'supplier_power', 'supplier_cafe', 'supplier_eurotrain',
@@ -319,7 +320,8 @@ export const projectBusinessScreen = (screen: MockScreen, id: string, session: F
       item.recordId === 'sp224' ? 'SP-224' : item.recordId === 'cn1082' ? 'CN-1082'
         : selectInvoice(session, item.recordId).reference,
       item.linked ? 'Allocated' : 'Unallocated', money(item.amount), item.recordId === 'sp224' ? 'supplier_bill'
-        : item.recordId === 'cn1082' ? 'credit_note' : item.recordId === 'inv015' ? invoiceHome(session)
+        : item.recordId === 'cn1082' ? 'credit_note' : !['inv012', 'inv013', 'inv014'].includes(item.recordId)
+          ? invoiceHome(session, item.recordId as InvoiceId)
           : item.recordId === 'inv013' ? 'invoice_overdue' : 'invoice')))
   }
   return projectInvoiceDelivery(screen, result, id, session)

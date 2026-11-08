@@ -108,7 +108,8 @@
     "amountInvalid": "Enter a positive amount with the decimal places supported by this currency.",
     "transferAccounts": "Choose a destination account different from the source account.",
     "activeAccount": "Choose an active account.",
-    "settingsYearStart": "Choose a valid annual start month and day. February 29 is not an annual start date."
+    "settingsYearStart": "Choose a valid annual start month and day. February 29 is not an annual start date.",
+    "invoiceReferenceClash": "This invoice reference is already used. Enter a different reference."
   },
   "list": {
     "records": "Records",
@@ -688,5 +689,6 @@
     "reopenHelp": "Reopening preserves the completed snapshot and requires matching again. Later completed statements in this account will also reopen ({{count}}). Reconcile them in date order.",
     "openingAnchor": "Opening anchor: {{amount}} {{currency}}. Earlier unmatched entries remain available for matching.",
     "chainReview": "An earlier statement needs reconciliation. Complete it first to confirm this opening balance."
-  }
+  },
+  "creditInvoice": "Credit invoice"
 }

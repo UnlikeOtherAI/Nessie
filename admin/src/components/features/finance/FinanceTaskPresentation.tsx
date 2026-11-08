@@ -12,7 +12,7 @@ import { resolveFinanceDestination } from './finance-transition'
 export type FinanceScreenAddress = {
   screenId: string; receiptId?: string; reportSourceId?: string; page?: number; pageSize?: number
   retailAccountId?: string; retailReceiptId?: string
-  movementId?: string; scheduleId?: string; sourceId?: string; sourcePage?: number
+  movementId?: string; scheduleId?: string; sourceId?: string; sourcePage?: number; invoiceId?: string
 }
 export type FinanceScreenPresentation = FinanceScreenAddress & {
   active: boolean; task?: FinanceTaskRoute
@@ -20,6 +20,7 @@ export type FinanceScreenPresentation = FinanceScreenAddress & {
 }
 const originPath = (origin: FinanceTaskOrigin): string => {
   const query = new URLSearchParams()
+  if (origin.invoiceId) query.set('invoice', origin.invoiceId)
   if (origin.receiptId) query.set('receipt', origin.receiptId)
   if (origin.reportSourceId) query.set('reportSource', origin.reportSourceId)
   if (origin.retailAccountId) query.set('retailAccount', origin.retailAccountId)
@@ -51,8 +52,10 @@ export const FinanceTaskPresentation = ({ address, render }: {
     retailReceiptId: background.retailReceiptId ?? address.retailReceiptId,
     movementId: background.movementId ?? address.movementId,
     scheduleId: background.scheduleId ?? address.scheduleId,
+    invoiceId: background.invoiceId ?? address.invoiceId,
     sourceId: background.sourceId ?? address.sourceId,
     sourcePage: background.sourcePage ?? address.sourcePage } : address
+
   const open: FinanceScreenPresentation['open'] = (path, options, triggerId, dismiss = false) => {
     const origin = task ? background : { ...address, triggerId, epoch: session.epoch, generation }
     const destination = new URL(path, 'https://nessie.invalid').pathname.split('/')[2] ?? ''
@@ -84,7 +87,8 @@ export const FinanceTaskPresentation = ({ address, render }: {
   }, [address.screenId, generation, location.state, session.epoch, task])
   return <>
     <div key={[page.screenId, page.receiptId, page.reportSourceId, page.retailAccountId,
-      page.retailReceiptId, page.movementId, page.scheduleId, page.sourceId, page.sourcePage, session.epoch].join(':')}
+      page.retailReceiptId, page.movementId, page.scheduleId, page.invoiceId, page.sourceId, page.sourcePage, session.epoch].join(':')}
+
       className="flex h-full min-h-0 min-w-0 flex-1 flex-col" inert={Boolean(task)}
       aria-hidden={task ? true : undefined} data-finance-background={task ? page.screenId : undefined}>
       {render({ ...page, active: !task, open })}

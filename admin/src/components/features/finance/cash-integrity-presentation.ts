@@ -1,3 +1,4 @@
+import { invoiceForScreen } from './invoice-identity'
 import { appendFinanceContent, financeMoney, financeParagraph, financeRecordRow, mapFinanceScreen,
   replaceFinanceBody, type FinanceSession } from './finance-records'
 import { financeAccounts, financeMovement, financeMovements, ledgerMinor } from './ledger-model'
@@ -20,7 +21,7 @@ export const projectCashIntegrity = (source: MockScreen, id: string, session: Fi
     ? 'supplier_payment'
         : item.recordId === 'cn1082' ? 'refund' : 'invoice_payment'),
       props: { labelKey: 'cashJoins.reviewAllocation', labelValues: { record: item.recordId === 'sp224' ? 'SP-224'
-        : item.recordId === 'cn1082' ? 'CN-1082' : session.records.business.invoices[item.recordId].reference } },
+        : item.recordId === 'cn1082' ? 'CN-1082' : session.records.business.invoices[item.recordId]?.reference ?? item.recordId } },
     })))
     if (paymentScreens.includes(id)) screen = appendFinanceContent(screen, [cashButton('cash-edit', 'editCash',
     'transaction_edit'),
@@ -90,9 +91,9 @@ export const projectCashIntegrity = (source: MockScreen, id: string, session: Fi
     }
   }
   // New business cash uses the same active account/currency choices as ledger entry creation.
-  const currencies: Record<string, string> = { payment_new_015: session.records.business.invoices.inv015.currency,
-    invoice_design_payment: session.records.business.invoices.inv015.currency,
-    invoice_remainder_payment: session.records.business.invoices.inv015.currency }
+  const currencies: Record<string, string> = { payment_new_015: session.records.business.invoices[invoiceForScreen(id, session) ?? 'inv015']?.currency ?? 'GBP',
+    invoice_design_payment: session.records.business.invoices[invoiceForScreen(id, session) ?? 'inv015']?.currency ?? 'GBP',
+    invoice_remainder_payment: session.records.business.invoices[invoiceForScreen(id, session) ?? 'inv015']?.currency ?? 'GBP' }
   const accountFields = ['select_1892', 'select_2772', 'select_1767', 'select_2062', 'select_2428']
   screen = mapFinanceScreen(screen, node => accountFields.includes(node.id) ? { ...node, props: { ...node.props,
     options: financeAccounts(session).filter(account => !account.archived

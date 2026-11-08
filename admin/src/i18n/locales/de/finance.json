@@ -108,7 +108,8 @@
     "amountInvalid": "Geben Sie einen positiven Betrag mit den für diese Währung zulässigen Dezimalstellen ein.",
     "transferAccounts": "Wählen Sie ein anderes Zielkonto als das Quellkonto.",
     "activeAccount": "Wählen Sie ein aktives Konto.",
-    "settingsYearStart": "Wählen Sie einen gültigen Monat und Tag für den jährlichen Beginn. Der 29. Februar ist kein jährlich gültiges Startdatum."
+    "settingsYearStart": "Wählen Sie einen gültigen Monat und Tag für den jährlichen Beginn. Der 29. Februar ist kein jährlich gültiges Startdatum.",
+    "invoiceReferenceClash": "Diese Rechnungsnummer wird bereits verwendet. Geben Sie eine andere Nummer ein."
   },
   "list": {
     "records": "Einträge",
@@ -688,5 +689,6 @@
     "reopenHelp": "Beim erneuten Öffnen bleibt der abgeschlossene Stand erhalten und ein neuer Abgleich ist erforderlich. Spätere abgeschlossene Auszüge dieses Kontos werden ebenfalls geöffnet ({{count}}). Gleichen Sie sie in Datumsreihenfolge ab.",
     "openingAnchor": "Anfangssaldo: {{amount}} {{currency}}. Frühere nicht zugeordnete Buchungen stehen weiterhin zum Abgleich bereit.",
     "chainReview": "Ein früherer Kontoauszug muss abgeglichen werden. Schließen Sie ihn zuerst ab, um diesen Anfangssaldo zu bestätigen."
-  }
+  },
+  "creditInvoice": "Rechnung gutschreiben"
 }

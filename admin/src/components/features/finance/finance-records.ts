@@ -1,3 +1,4 @@
+import { invoiceForScreen } from './invoice-identity'
 import { buildFinanceAnalysis, defaultAnalysis, initialReportRecords, type ReportRecords } from './analysis-model'
 import type { MockFormState } from './mock-form-state'
 import type { MockAction, MockNode, MockScreen, MockState } from './mock-types'
@@ -60,7 +61,8 @@ export const initialFinanceRecords = (): FinanceRecords => {
 }
 
 export const financeField = (session: FinanceSession, screen: string, id: string, initial = ''): string =>
-  session.fields[`${screen}:${id}`] ?? initial
+  session.fields[`${session.records.business.selectedInvoiceId && invoiceForScreen(screen)
+    ? session.records.business.selectedInvoiceId + ':' : ''}${screen}:${id}`] ?? initial
 
 export const mapFinanceNodes = (nodes: MockNode[], change: (node: MockNode) => MockNode | null): MockNode[] =>
   nodes.flatMap(node => {

@@ -108,7 +108,8 @@
     "amountInvalid": "Zadejte kladnou částku s počtem desetinných míst podporovaným touto měnou.",
     "transferAccounts": "Vyberte cílový účet odlišný od zdrojového účtu.",
     "activeAccount": "Vyberte aktivní účet.",
-    "settingsYearStart": "Zvolte platný měsíc a den každoročního začátku. Rok nemůže každoročně začínat 29. února."
+    "settingsYearStart": "Zvolte platný měsíc a den každoročního začátku. Rok nemůže každoročně začínat 29. února.",
+    "invoiceReferenceClash": "Toto číslo faktury se již používá. Zadejte jiné číslo."
   },
   "list": {
     "records": "Záznamy",
@@ -688,5 +689,6 @@
     "reopenHelp": "Při opětovném otevření se zachová dokončený snímek a bude nutné znovu provést párování. Znovu se otevřou i pozdější dokončené výpisy tohoto účtu ({{count}}). Odsouhlaste je v pořadí podle data.",
     "openingAnchor": "Počáteční zůstatek: {{amount}} {{currency}}. Dřívější nespárované pohyby zůstávají dostupné pro párování.",
     "chainReview": "Dřívější výpis je třeba odsouhlasit. Nejprve jej dokončete, aby byl potvrzen tento počáteční zůstatek."
-  }
+  },
+  "creditInvoice": "Dobropis k faktuře"
 }

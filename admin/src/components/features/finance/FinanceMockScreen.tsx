@@ -1,3 +1,4 @@
+import { withInvoiceRoute, invoiceNavigationPath } from './invoice-identity'
 import { reportNavigationPath, withReportRoute } from './report-route'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -23,7 +24,7 @@ import { editReceiptLineField } from './receipt-lines'
 import { receiptNavigationPath, withReceiptRoute } from './receipt-route'
 import { setFinanceSearch, presentFinanceList, financeSearchFields } from './finance-search'
 import { FinanceRecordActions } from './FinanceRecordActions'
-import { businessFieldValues, setBusinessField } from './business-record'
+import { businessFieldValues, setBusinessField, publishBusinessState } from './business-record'
 import { invoiceFieldErrors } from './invoice-editor'
 import { useAttachmentViewer } from '../../shared/AttachmentViewer'
 import { saveDownloadBlob } from '../../../lib/uploads'
@@ -68,8 +69,9 @@ export const FinanceMockScreen = (address: FinanceScreenAddress) => <FinanceTask
   render={props => <FinanceScreenContent {...props} />} />
 
 const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourceId,
-  retailAccountId, retailReceiptId, movementId, scheduleId, sourceId, sourcePage,
+  retailAccountId, retailReceiptId, movementId, scheduleId, sourceId, sourcePage, invoiceId,
   active, task, open }: FinanceScreenPresentation) => {
+
   const { t } = useTranslation('finance')
   const { t: common } = useTranslation('common')
   const phone = !useViewport().atLeast.md
@@ -77,12 +79,14 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
   const stored = useFinanceMock()
   const teamContext = readTeamContentContext()
   const snapshot = useMemo(() => {
-    const receiptScope = withReceiptRoute(stored, receiptId, movementId, scheduleId, sourceId, sourcePage)
+    const receiptScope = withReceiptRoute(withInvoiceRoute(stored, invoiceId), receiptId, movementId, scheduleId,
+      sourceId, sourcePage)
     const scoped = withRetailRoute(withReportRoute(receiptScope, reportSourceId),
       retailAccountId, retailReceiptId)
-    return { ...scoped, state: receiptViewState(scoped, screenId) }
+    return { ...scoped, state: receiptViewState(publishBusinessState(scoped), screenId) }
   }, [stored, receiptId, screenId, reportSourceId, retailAccountId, retailReceiptId,
-    movementId, scheduleId, sourceId, sourcePage])
+    movementId, scheduleId, sourceId, sourcePage, invoiceId])
+
   useCashTaskRetirement(screenId, snapshot, active)
   const { openAttachment, attachmentViewer } = useAttachmentViewer(null, { blocking: Boolean(task) })
   const [downloadFailed, setDownloadFailed] = useState(false)
@@ -116,7 +120,7 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
     if (handleFinanceExportFile(snapshot, nodeId, teamContext, openAttachment, updateFinanceMock,
       route => { if (!exportSurface.controller.signal.aborted) {
          const path = reportNavigationPath(receiptNavigationPath(route, snapshot), snapshot)
-         void open(retailNavigationPath(path, snapshot))
+         void open(invoiceNavigationPath(retailNavigationPath(path, snapshot), snapshot))
       } })) return
     if (phone && nodeId !== 'finance-menu-doorway'
       && (navigation.controls as Record<string, string>)[nodeId ?? ''] === 'financeMenu') {
@@ -155,7 +159,9 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
     updateFinanceMock(current => {
       const businessListRoute = ['invoices', 'invoices_page_2'].includes(screenId)
         ? `invoices?page=${(page ?? (screenId.endsWith('_page_2') ? 1 : 0)) + 1}&limit=${pageSize ?? 3}` : undefined
-      const receiptScope = withReceiptRoute(current, receiptId, movementId, scheduleId, sourceId, sourcePage)
+      const receiptScope = withReceiptRoute(withInvoiceRoute(current, invoiceId), receiptId, movementId, scheduleId,
+        sourceId, sourcePage)
+
       const scoped = withRetailRoute(withReportRoute(receiptScope, reportSourceId),
         retailAccountId, retailReceiptId)
       const result = applyFinanceCommand(scoped,
@@ -164,8 +170,8 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
       nextSession = result.session
       return result.session
     })
-    if (destination) open(retailNavigationPath(
-      reportNavigationPath(receiptNavigationPath(destination, nextSession), nextSession), nextSession),
+    if (destination) open(invoiceNavigationPath(retailNavigationPath(
+      reportNavigationPath(receiptNavigationPath(destination, nextSession), nextSession), nextSession), nextSession),
       undefined, nodeId, dismiss || Boolean(task && nodeId === task.dismissId))
   }
   const runtime: MockRuntime = {
@@ -176,7 +182,7 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
     labels: { 'business-record-invoice-payment': t('recordPayment'), 'business-overage-entry': t('allocateReceipt'),
       'business-supplier-defaults': t('supplierDefaults'), 'business-payment-cash': t('viewAccount'),
       'business-payment-invoice': t('viewInvoice'),
-      'business-refund-entry': t('recordRefund'), ...Object.fromEntries(['inv012', 'inv013', 'inv014', 'inv015']
+      'business-refund-entry': t('recordRefund'), ...Object.fromEntries(Object.keys(snapshot.records.business.invoices)
         .map(id => [`business-history-${id}`, t('history')])),
       button_2916: t('ledgerControls.reviewCardPayment'), button_2919: t('ledgerControls.recordCardPayment'),
       ...screenId === 'transaction_new' && snapshot.fields['transaction_new:select_617'] === 'Transfer'
@@ -196,14 +202,19 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
       ...Object.fromEntries(Object.entries(snapshot.fields).filter(([key]) => key.startsWith(`${screenId}:`))
         .map(([key, value]) => [key.slice(screenId.length + 1), value])), ...settingsFieldValues(snapshot, screenId),
       ...intakeFieldValues(snapshot, screenId), ...collectionFieldValues(snapshot, screenId),
-      ...agentFieldValues(snapshot, screenId) },
+      ...agentFieldValues(snapshot, screenId),
+      ...Object.fromEntries(Object.entries(snapshot.fields)
+        .filter(([key]) => invoiceId && key.startsWith(invoiceId + ':' + screenId + ':'))
+        .map(([key, value]) => [key.slice((invoiceId + ':' + screenId + ':').length), value])) },
     act, navigate,
     files: fileScreens.has(screenId) || screenId === 'retail_capture' ? (_id, files) => {
       const epoch = snapshot.epoch
       let sourceStart = 0
       const scoped = (current: typeof snapshot) => screenId === 'retail_capture'
         ? retailReceiptSession(current)
-        : withReceiptRoute(current, receiptId, movementId, scheduleId, sourceId, sourcePage)
+        : withReceiptRoute(withInvoiceRoute(current, invoiceId), receiptId, movementId, scheduleId,
+          sourceId, sourcePage)
+
       const retain = (current: typeof snapshot, next: typeof snapshot) => screenId === 'retail_capture'
         ? retainRetailReceipts(current, next) : next
       updateFinanceMock(current => {
@@ -222,12 +233,13 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
     field: (id, value) => {
       if (teamContext.signal.aborted) return
       updateFinanceMock(stored => {
-        const current = withRetailRoute(stored, retailAccountId, retailReceiptId)
+        const current = withInvoiceRoute(withRetailRoute(stored, retailAccountId, retailReceiptId), invoiceId)
         return editIntakeField(current, screenId, id, value)
         ?? editReceiptField(withReceiptRoute(current, receiptId, movementId, scheduleId, sourceId, sourcePage),
           screenId, id, value)
         ?? editReceiptLineField(withReceiptRoute(current, receiptId, movementId, scheduleId, sourceId, sourcePage),
           screenId, id, value)
+
         ?? setBusinessField(current, screenId, id, value)
         ?? setFinanceSearch(current, screenId, id, value)
       })
