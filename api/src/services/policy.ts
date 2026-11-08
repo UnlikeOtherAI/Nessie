@@ -59,7 +59,7 @@ export const getEffectivePolicy = async (
   ]
   const allActions: PolicyAction[] = actions ?? [
     'view', 'invoke', 'create', 'edit', 'assign', 'approve',
-    'review', 'search', 'admin', 'bind',
+    'review', 'search', 'admin', 'bind', 'revoke',
   ]
 
   const orgId = actorContext.tenant.organizationId

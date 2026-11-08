@@ -19,7 +19,8 @@ const SERVER_ADMIN_SCHEMA_FILES = ['packages/schemas/src/site-agent-routes.ts',
   'packages/schemas/src/clients-profile-model.ts', 'packages/schemas/src/crm-journal.ts',
   'packages/schemas/src/crm-record-watch.ts', 'packages/schemas/src/finance-issuer.ts',
   'packages/schemas/src/finance-capabilities.ts', 'packages/schemas/src/finance-money.ts',
-  'packages/schemas/src/finance-clients.ts', 'packages/schemas/src/finance-schedule.ts'];
+  'packages/schemas/src/finance-clients.ts', 'packages/schemas/src/finance-schedule.ts',
+  'packages/schemas/src/finance-drafts.ts'];
 const SERVER_ADMIN_SCHEMA_SUBPATHS = new Set(['./finance-money', './finance-schedule']);
 
 const normalized = (text) => text.split(/\r?\n/).filter((line) => line.trim()

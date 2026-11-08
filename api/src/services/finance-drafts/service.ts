@@ -47,7 +47,11 @@ export const createFinanceDraftService = (deps: FinanceDraftDeps) => {
     await requireFinanceDraftAccess(deps.prisma, actor, action)
     const hash = financeDraftHash({ action: deleting ? 'delete' : 'write', body: input })
     const priorOperation = await readFinanceDraftOperation(deps.prisma, actor, input.key)
-    if (priorOperation) return replayFinanceDraftOperation(deps.prisma, priorOperation, hash)
+    if (priorOperation) {
+      const replay = await replayFinanceDraftOperation(deps.prisma, priorOperation, hash)
+      await requireFinanceDraftAccess(deps.prisma, actor, action)
+      return replay
+    }
     const previous = await load(deps.prisma, actor, input.draftId)
     if (previous?.deletedAt) draftFailure(410, 'FINANCE_DRAFT_GONE', { revision: previous.revision })
     if ((previous?.revision ?? 0) !== input.expectedRevision)
@@ -76,7 +80,11 @@ export const createFinanceDraftService = (deps: FinanceDraftDeps) => {
         Array.from(resolutions.values()))
       await lockFinanceDraftTeam(tx, actor.tenant.organizationId, actor.tenant.teamId!)
       const existing = await findFinanceDraftOperation(tx, actor, input.key)
-      if (existing) return replayFinanceDraftOperation(tx, existing, hash)
+      if (existing) {
+        const replay = await replayFinanceDraftOperation(tx, existing, hash)
+        await requireFinanceDraftAccess(deps.prisma, actor, action)
+        return replay
+      }
       const row = await load(tx, actor, input.draftId)
       if (row?.deletedAt) draftFailure(410, 'FINANCE_DRAFT_GONE', { revision: row.revision })
       if ((row?.revision ?? 0) !== input.expectedRevision)
