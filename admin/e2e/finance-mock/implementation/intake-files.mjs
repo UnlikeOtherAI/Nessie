@@ -277,6 +277,21 @@ try {
       assert.equal(await page.getByRole('button', { name: 'Replace original', exact: true }).count(), 0)
       await click('Previous page'); await wait('readonly_source'); await click('Return to details'); await wait('permission_readonly')
     }
+    await start(); await row('OfficeLab credit note'); await wait('credit_note')
+    await click('View original'); await wait('credit_note_source'); await capture('credit-note-missing-original')
+    if (!base) {
+      assert.equal(await page.getByRole('button', { name: 'Download original credit note', exact: true }).count(), 0)
+      await click('Inspect original purchase separately'); await wait('receipt_review')
+    }
+    await page.goto(`${ADMIN_URL}/e2e/finance-mock/index.html?screen=receipt_source_2_download`,
+      { waitUntil: 'domcontentloaded', timeout: 120000 })
+    await wait('receipt_source_2_download')
+    await page.getByRole('link', { name: 'Receipts', exact: true, includeHidden: true }).waitFor({ state: 'attached' })
+    await capture('cold-missing-original')
+    if (!base) {
+      assert.equal(await page.getByRole('button', { name: 'Download original', exact: true }).count(), 0)
+      await click('Previous page'); await wait('receipt_source')
+    }
     assert.deepEqual(errors, []); assert.deepEqual(requests, [])
     await context.close()
   }
