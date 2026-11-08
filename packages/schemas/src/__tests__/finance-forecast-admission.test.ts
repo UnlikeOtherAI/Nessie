@@ -97,3 +97,33 @@ test('assessment cannot claim available production inference or unsupported timi
     assert.equal(FinanceForecastAssessmentSchema.safeParse({ ...base, [key]: 'available' }).success, false)
   }
 })
+
+test('computed statistical evidence keeps monetary bounds integral and binds seed, manifests and unavailable admission', () => {
+  const statistics = { status: 'computed', reasons: [], methodHash: hash, protocolHash: hash, populationHash: hash,
+    predictionsHash: hash, labelHash: hash, seed: 0, repetitions: 2000, debtorCount: 30,
+    blockOrigins: 1, effectiveTimeBlocks: 26, resampleHash: hash, evidenceHash: hash,
+    paired: { contractual: { lowerImprovementSumMinor: '9007199254740993', maeDenominator: 26, passed: true },
+      historical: { lowerImprovementSumMinor: '1', maeDenominator: 26, passed: true } },
+    coverage: { lower: 0.76, upper: 0.84, bootstrapLower: 0.77, bootstrapUpper: 0.83,
+      effectiveOrigins: 400, passed: true } }
+  const assessment = { status: 'assessable', reasons: [], deterministicGatesPassed: true,
+    statisticalGatesPassed: true, admission: 'withheld' }
+  const value = { schemaVersion: 1, version: 'cash-admission-v1', protocolHash: hash, artifactHash: hash,
+    boundaryHash: hash, supersedes: null, reasons: [], inference: 'unavailable', promotion: 'unavailable',
+    learnedDates: 'unsupported', learnedRisk: 'unsupported', pipeline: 'unsupported', withdrawalRequired: true,
+    cells: [{ currency: 'GBP', horizon: '7d', point: assessment, interval80: assessment,
+      metrics: null, intervalMetrics: null, cohorts: [], statistics }] }
+  assert.equal(FinanceForecastAssessmentSchema.safeParse(value).success, true)
+  const fractionalMoney = structuredClone(value)
+  fractionalMoney.cells[0]!.statistics.paired.contractual.lowerImprovementSumMinor = '0.1'
+  assert.equal(FinanceForecastAssessmentSchema.safeParse(fractionalMoney).success, false)
+  const invalidProbability = structuredClone(value)
+  invalidProbability.cells[0]!.statistics.coverage.lower = NaN
+  assert.equal(FinanceForecastAssessmentSchema.safeParse(invalidProbability).success, false)
+  const missingBinding = structuredClone(value)
+  Reflect.deleteProperty(missingBinding.cells[0]!.statistics, 'labelHash')
+  assert.equal(FinanceForecastAssessmentSchema.safeParse(missingBinding).success, false)
+  const admitted = structuredClone(value)
+  admitted.cells[0]!.point.admission = 'available'
+  assert.equal(FinanceForecastAssessmentSchema.safeParse(admitted).success, false)
+})

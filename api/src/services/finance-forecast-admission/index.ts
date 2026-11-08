@@ -12,6 +12,7 @@ import {
 import { validateForecastArtifact, validateForecastCell } from './validation.js'
 
 export { createIntlFinanceForecastCalendar, type FinanceForecastCalendar } from './calendar.js'
+export { FINANCE_FORECAST_STATISTICAL_METHOD, FINANCE_FORECAST_STATISTICAL_METHOD_HASH } from './statistics.js'
 export { digestFinanceForecastValue, FinanceForecastAdmissionError, freezeFinanceForecastProtocol } from './protocol.js'
 export interface FinanceForecastAssessmentInput {
   protocol: unknown
@@ -21,7 +22,7 @@ export interface FinanceForecastAssessmentInput {
   /** Must not read final labels or metrics until invoked after protocol/campaign/authority preflight. */
   readArtifact: (frozenProtocol: Readonly<FinanceForecastProtocol>) => unknown
 }
-/** Machine-only deterministic assessment. It cannot consume holdouts, verify authority or enable inference. */
+/** Machine-only frozen statistical assessment. It cannot consume holdouts, verify authority or enable inference. */
 export function assessFinanceForecastAdmission(input: FinanceForecastAssessmentInput): FinanceForecastAssessment {
   const result: FinanceForecastAssessment = { schemaVersion: 1, version: FINANCE_FORECAST_ADMISSION_VERSION,
     protocolHash: null, artifactHash: null, boundaryHash: null, supersedes: null, reasons: [],
@@ -53,9 +54,9 @@ export function assessFinanceForecastAdmission(input: FinanceForecastAssessmentI
       } catch (error) {
         if (!(error instanceof FinanceForecastAdmissionError)) throw error
         const withheld = { status: 'withheld' as const, reasons: [error.code],
-          deterministicGatesPassed: false, admission: 'withheld' as const }
+          deterministicGatesPassed: false, statisticalGatesPassed: false, admission: 'withheld' as const }
         result.cells.push({ currency: frozen.currency, horizon: frozen.horizon, point: withheld, interval80: withheld,
-          metrics: null, intervalMetrics: null, cohorts: [] })
+          metrics: null, intervalMetrics: null, statistics: null, cohorts: [] })
       }
     }
   } catch (error) {
