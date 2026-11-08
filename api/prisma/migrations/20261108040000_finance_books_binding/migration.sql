@@ -52,7 +52,7 @@ CREATE TRIGGER finance_books_preparation_immutable BEFORE UPDATE OR DELETE ON fi
 CREATE TRIGGER finance_books_binding_immutable BEFORE UPDATE OR DELETE ON finance_books_bindings
   FOR EACH ROW EXECUTE FUNCTION finance_books_immutable();
 
-CREATE FUNCTION finance_books_accept_guard() RETURNS trigger LANGUAGE plpgsql AS $
+CREATE FUNCTION finance_books_accept_guard() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   -- Also fence row-first SQL corruption probes against supported connection mutation.
   -- Integrity only: SQL privileges do not establish human authentication.
