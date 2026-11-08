@@ -73,3 +73,9 @@ never CI dependencies. Full ledger/storage cases still require test:finance-nati
 The core gate also selects finance-native-core-setup-db.test.ts and the case-variant UUID
 waiter regression. Reconciliation must prove a competing immutable namespace; an absent
 receipt never establishes permanent rejection.
+
+The bounded test:finance-native-setup --filter=@nessie/api gate selects core commitment,
+issuer/series, first-setup reconciliation and actual two-waiter UUID/team-scope cases.
+It excludes document/correction writers while their lifecycle protocol is incomplete;
+it does not replace the full core, ledger, authority or finalization gates. Use an
+exclusive migrated clients_finance database with all required candidates installed.

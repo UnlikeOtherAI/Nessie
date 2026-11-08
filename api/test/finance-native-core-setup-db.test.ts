@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
+import { holdNativeTeamSetup, waitForNativeBlockers } from './finance-native-race-barrier.fixture.js'
 import { financeNamespaceDbAvailable } from './finance-clients-fixture.js'
 import { createFinanceNativeCoreFixture } from './finance-native-core-fixture.js'
 import { configureFinanceNativeIssuer, reconcileFinanceNativeSetup, financeNativeInputCommitment } from '../src/services/finance-native-core/index.js'
@@ -12,8 +13,10 @@ dbTest('different first-setup namespaces retain one identity and prove only the 
     reference: { ...f.configuration.reference, issuerId: randomUUID() } } }
   assert.equal((await reconcileFinanceNativeSetup(f.prisma, f.actor, other)).status, 'unresolved')
   const attempts = [f.setup, other]
-  const results = await Promise.allSettled(attempts.map(command =>
-    configureFinanceNativeIssuer(f.prisma, f.actor, command)))
+  const blocker = await holdNativeTeamSetup(f.prisma, f.org.id, f.team.id)
+  const pending = Promise.allSettled(attempts.map(command => configureFinanceNativeIssuer(f.prisma, f.actor, command)))
+  try { await waitForNativeBlockers(f.prisma, blocker.pid, 2) } finally { await blocker.release() }
+  const results = await pending
   assert.equal(results.filter(value => value.status === 'fulfilled').length, 1)
   const winner = results.findIndex(value => value.status === 'fulfilled'), loser = 1 - winner
   const failure = results[loser]!
