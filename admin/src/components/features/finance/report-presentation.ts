@@ -150,7 +150,8 @@ export const projectReportPages = (screen: MockScreen, id: string, session: Fina
       [columns.length - 1]),
       ...definition.currencies === 'Convert using dated rates'
         ? [...conversions(result.snapshot), ...exclusions(result.snapshot)] : [],
-      financeButton('button_2124', 'Save analysis', 'analysis'), financeButton('button_2125', 'Edit analysis', 'analysis_new'),
+      { ...financeButton('button_2124', 'Save analysis', 'analysis'), props: { label: 'Save analysis', variant: 'primary' } },
+      financeButton('button_2125', 'Edit analysis', 'analysis_new'),
       control('button_2126', 'reports.transactions', 'analysis_sources'), control('analysis-cancel', 'reports.cancel', 'analysis'))
     else body.push(sourceTable(result.snapshot.sources, result.snapshot.scope.currency), ...exclusions(result.snapshot),
       financeButton('button_2767', 'Back to analysis', 'analysis_chart'))

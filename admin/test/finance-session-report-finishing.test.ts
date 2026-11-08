@@ -36,6 +36,8 @@ test('None removes only the presentation series; saved points, currency and sour
     assert.equal(chart.showLegend, series !== 'None')
     assert.deepEqual(chart.points.map(point => point.value), preview.points.map(point => point.value))
     assert.equal(JSON.stringify(preview), frozen)
+    assert.equal(view.find(node => node.id === 'button_2124')!.props!.variant, 'primary')
+    assert.equal(view.find(node => node.id === 'analysis-cancel')!.interaction![0]!.targetRoute, 'analysis')
   }
 })
 
