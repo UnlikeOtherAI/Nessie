@@ -13,7 +13,7 @@ databaseTest('signed T3 evidence requires the exact server-offered attempt', asy
   const valid = offered.body(evidence)
   await assert.rejects(recordT3ExecutorReceipt(f.prisma, { ...valid, signature: 'forged' }, f.now),
     { code: 'EXECUTOR_DAEMON_PROOF_INVALID' })
-  const { signature: _signature, ...payload } = valid
+  const payload = Object.fromEntries(Object.entries(valid).filter(([field]) => field !== 'signature'))
   await assert.rejects(recordT3ExecutorReceipt(f.prisma, f.signPayload('session_view', payload), f.now),
     { code: 'EXECUTOR_DAEMON_PROOF_INVALID' })
   for (const override of [{ runtimeGeneration: 'runtime:old' }, { relayOrdinal: '2' }]) {
