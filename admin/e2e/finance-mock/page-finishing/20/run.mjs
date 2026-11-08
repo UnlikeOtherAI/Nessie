@@ -146,6 +146,7 @@ try {
     await click('Cancel'); await wait('agent_request')
     await click('Request a file'); await wait('agent_export')
     await page.getByLabel('File format', { exact: true }).selectOption('CSV')
+    await page.getByRole('dialog').getByLabel('Records', { exact: true }).selectOption('Only my selected receipts')
     await click('Create file'); await wait('agent_export_done'); await click('Preview file'); await wait('agent_file')
     await capture('receipt-preview', 'agent_file')
     const align = await screen('agent_file').locator('thead th').evaluateAll(cells => cells.map(cell => ({

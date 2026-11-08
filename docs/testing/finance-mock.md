@@ -112,6 +112,10 @@ blank quantities remain monetary allowances and are never inferred from price.
 Invoice detail/preview shows retained unit prices and distinct tax treatments.
 Stackable Finance tables keep all amount cells within the narrow viewport;
 record lists take their available row width even inside wrapping action groups.
+Task acknowledgements and explicit recovery returns can declare
+`dismissToDestination` in the existing route registry. Continue reviewing opens
+the saved receipt; Keep reconciled returns to its retained statement. Ordinary
+Cancel still returns to the originating page or parent task.
 An explicitly reviewed GB/CZ domestic-tax denomination must match the chosen
 jurisdiction even when the original document already uses GBP/CZK.
 Invoice and receipt lines share exact decimal tax arithmetic. Explicit 5%, 12%,

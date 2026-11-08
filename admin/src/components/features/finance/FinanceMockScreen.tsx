@@ -172,7 +172,7 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
     })
     if (destination) open(invoiceNavigationPath(retailNavigationPath(
       reportNavigationPath(receiptNavigationPath(destination, nextSession), nextSession), nextSession), nextSession),
-      undefined, nodeId, dismiss || Boolean(task && nodeId === task.dismissId))
+      undefined, nodeId, !task?.dismissToDestination && (dismiss || Boolean(task && nodeId === task.dismissId)))
   }
   const runtime: MockRuntime = {
     screenId,
