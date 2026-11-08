@@ -18,14 +18,14 @@ import { isAppStoreApp } from '../../../lib/app-store-app'
 import { Dialog } from '../../shared/Dialog'
 import { KeyValueList } from '../../shared/KeyValueList'
 import { Row } from '../../shared/RowList'
-import { useAuthSession } from '../../../providers/AuthSessionProvider'
+import { useOptionalAuthSession } from '../../../providers/AuthSessionProvider'
 import { teamsFromMe } from '../../../lib/teams'
 
 export const UoaBillingRecurringAddonsPanel = ({ financialScope }: {
   financialScope: BillingOrganisationFinancialScopeV1
 }) => {
   const { t } = useTranslation('billing')
-  const { me } = useAuthSession()
+  const me = useOptionalAuthSession()?.me
   // Every billing read waits for the capability grant. When that read fails
   // the add-ons query never runs, so this list says why it is empty instead of
   // sitting under its heading with nothing in it.
@@ -40,7 +40,7 @@ export const UoaBillingRecurringAddonsPanel = ({ financialScope }: {
     useState<OrganisationAddonCancellationConfirmation | null>(null)
   const data = addons.data
   const targetTeam = data?.subject.team_id
-    ? teamsFromMe(me).find((team) => team.teamId === data.subject.team_id) : undefined
+    ? teamsFromMe(me ?? null).find((team) => team.teamId === data.subject.team_id) : undefined
   // An App Store app sells nothing: it lists only the add-ons the team already
   // has, with cancelling as their one action, and no heading when there are none.
   const sells = !isAppStoreApp()
