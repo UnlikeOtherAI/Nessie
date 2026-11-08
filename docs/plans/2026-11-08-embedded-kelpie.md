@@ -312,3 +312,14 @@ and rejects hidden commands while preserving the person's saved Pause choice.
 The SDK connection regression and native local-session test are added to the
 focused CMake gate. Native Windows compilation and installed acceptance remain
 pending, and no production adapter advertises `localBrowser` yet.
+
+At c89269ded5 Maxis passed the expanded 1280/390 doorway journey, including
+local presentation during a delayed grant, continued local use after grant
+failure, stable profile binding on reopen and team-scope deauthorization. Focused
+admin lint and the 17-task admin/mobile Turbo typecheck passed. Dictator passed
+strict Swift lint and the expanded Apple boundary test: local opening without a
+transport request, no remote identity before verification, deauthorization and
+retained runtime, plus the existing owner/document fences. At 004105b9d6 Maxis
+passed Android host Kotlin compilation and lint with SDK 1a17ca3e (161 Gradle
+tasks), and dictator built the full iOS simulator candidate. Those candidates
+have not established installed local-profile or authenticated browser acceptance.
