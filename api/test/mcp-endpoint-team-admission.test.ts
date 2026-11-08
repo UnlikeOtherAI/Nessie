@@ -144,7 +144,8 @@ test('production MCP endpoint registers actual finite T3 gateway and rechecks sc
   const listed = await f.rpc('tools/list') as { tools: Array<{ name: string }> }
   const names = listed.tools.filter(tool => tool.name.startsWith('nessie_t3_session_')).map(tool => tool.name)
   assert.deepEqual(names.sort(), [
-    'getArchivedShellSnapshot', 'getThreadFamily', 'getThreadProjection', 'getThreadTitles', 'searchThread',
+    'getArchivedShellSnapshot', 'getOlderSettledThreads', 'getThreadFamily', 'getThreadProjection',
+    'getThreadTitles', 'searchThread', 'launchThread',
   ].map(method => `nessie_t3_session_rpc_orchestration_${method}`).sort())
   const name = 'nessie_t3_session_rpc_orchestration_getThreadTitles'
   const schema = () => f.rpc('tools/call', { name: 'nessie_coding_session_schema_get',
@@ -171,6 +172,47 @@ test('production MCP endpoint registers actual finite T3 gateway and rechecks sc
   f.setCustody('revoked')
   assert.match(JSON.stringify(await schema()), /AGENT_TEAM_REVOKED/)
   assert.match(JSON.stringify(await read()), /AGENT_TEAM_REVOKED/)
+  assert.ok(f.upstreamReads.every(team => team === identityFor(OTHER).teamId))
+})
+
+test('production MCP launch uses execute scope and retains same-command uncertainty on retry', async t => {
+  const f = await fixture(true)
+  t.after(() => f.app.close())
+  const name = 'nessie_t3_session_rpc_orchestration_launchThread'
+  const listed = await f.rpc('tools/list') as { tools: Array<{ name: string; annotations?: { readOnlyHint?: boolean } }> }
+  assert.equal(listed.tools.find(tool => tool.name === name)?.annotations?.readOnlyHint, false)
+  const schema = () => f.rpc('tools/call', { name: 'nessie_coding_session_schema_get',
+    arguments: { teamId: OTHER, toolName: name.slice('nessie_'.length) } })
+  const commandId = 'command:spustit/原文'
+  const args = { executorId: PROJECT, environmentId: 'prostředí/原文', commandId, input: {
+    commandId, projectId: 'project:原文', threadId: 'thread:原文', title: 'Původní vlákno',
+    modelSelection: { instanceId: 'codex', model: 'fixture-model' }, runtimeMode: 'full-access',
+    interactionMode: 'default', workspaceStrategy: { type: 'root' },
+  } }
+  const launch = () => f.rpc('tools/call', { name, arguments: { teamId: OTHER, arguments: args } })
+  f.setScopes(['coding_sessions_read'])
+  assert.match(JSON.stringify(await schema()), /coding_sessions_execute/)
+  assert.match(JSON.stringify(await launch()), /coding_sessions_execute/)
+  f.setScopes(['coding_sessions_execute'])
+  const contract = await schema()
+  assert.notEqual(contract.isError, true)
+  assert.match(JSON.stringify(contract), /durable-command-or-delivery/)
+  assert.match(JSON.stringify(contract), /workspaceStrategy/)
+  const first = await launch()
+  const second = await launch()
+  assert.equal(first.isError, true, 'actual gateway has no successful human/native authority fixture')
+  const outcome = JSON.parse(first.content[0].text)
+  assert.equal(outcome.error, 'CODING_SESSION_EXECUTION_UNAVAILABLE')
+  assert.equal(outcome.outcome, 'unknown')
+  assert.equal(outcome.commandId, commandId)
+  assert.equal(outcome.retry, 'reconcile_same_command')
+  assert.match(outcome.correlationId, /^t3-tool-launch:[0-9a-f]{64}$/u)
+  assert.deepEqual(JSON.parse(second.content[0].text), outcome)
+  f.setScopes([])
+  assert.match(JSON.stringify(await launch()), /coding_sessions_execute/)
+  f.setScopes(['coding_sessions_execute'])
+  f.setCustody('revoked')
+  assert.match(JSON.stringify(await launch()), /AGENT_TEAM_REVOKED/)
   assert.ok(f.upstreamReads.every(team => team === identityFor(OTHER).teamId))
 })
 

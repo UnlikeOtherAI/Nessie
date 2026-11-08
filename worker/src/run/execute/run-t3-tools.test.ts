@@ -88,6 +88,68 @@ test('absent production dependencies add no ordinary T3 tools', async () => {
   assert.ok(implemented && implemented.kind === 'finite' && implemented.receipt === 'none')
 })
 
+test('ordinary launch composition requires exact execute grant and preserves uncertainty across tool call IDs', async () => {
+  const launchName = 't3_session_rpc_orchestration_launchThread'
+  let policy: Record<string, boolean> = {}
+  let registryEnabled = true
+  const db = {
+    agent: { findUnique: async () => ({ organizationId: id, deletedAt: null, toolPolicy: policy }) },
+    toolRegistryEntry: { findMany: async (q: { where: { toolId: { in: string[] } } }) =>
+      registryEnabled ? q.where.toolId.in.map(toolId => ({ toolId })) : [] },
+  }
+  const deps = { prisma: { ...db, $transaction: async (fn: (tx: typeof db) => unknown) => fn(db) },
+    personalInferenceConfig: { mode: 'local', api: { publicUrl: 'https://api.example.test' } },
+    humanAuthorityAdmission: {}, executorCommandEncryptionSecret: 'synthetic-encryption-key',
+  } as unknown as ExecutionDependencies
+  const withheld: Array<Record<string, boolean>> = [
+    { coding_sessions_read: true, [launchName]: true },
+    { coding_sessions_execute: true }, { [launchName]: true },
+    { coding_sessions_execute: true, t3_session_rpc_orchestration_dispatchCommand: true },
+  ]
+  for (const missing of withheld) {
+    policy = missing
+    const native = empty()
+    assert.equal(await attachRunT3Tools(deps, context, actor, native), native)
+  }
+  const grant = { coding_sessions_execute: true, [launchName]: true }
+  policy = grant
+  const toolset = await attachRunT3Tools(deps, context, actor, empty())
+  assert.deepEqual([...toolset.handledNames], [launchName])
+  const catalog = createRunToolCatalog({ builtins: [], executorDescriptors: toolset.descriptors,
+    mcpToolset: { entries: [] } as unknown as McpToolset, codingSessions: toolset.t3Tools?.catalog })
+  assert.ok(catalog.hasOperation(launchName))
+  assert.ok(catalog.execute({ action: 'load', operationIds: [launchName] }).success)
+  // Both ordinary main and inline execution use this actor-bearing entry point.
+  const execute = createExecutorToolExecution(deps, context, toolset)
+  const commandId = 'command:spustit/原文'
+  const args = { executorId: other, environmentId: 'prostředí/原文', commandId, input: {
+    commandId, projectId: 'project:原文', threadId: 'thread:原文', title: 'Původní vlákno',
+    modelSelection: { instanceId: 'codex', model: 'fixture-model' }, runtimeMode: 'full-access',
+    interactionMode: 'default', workspaceStrategy: { type: 'root' },
+  } }
+  const first = await execute(launchName, args, 'main-call', actor)
+  const second = await execute(launchName, args, 'inline-call', actor)
+  assert.equal(first.success, false)
+  assert.match(first.output, /CODING_SESSION_EXECUTION_UNAVAILABLE/)
+  assert.match(first.output, /reconcile_same_command/)
+  assert.ok(first.output.includes(commandId))
+  assert.equal(second.output, first.output, 'tool call identity cannot create a fresh mutation attempt')
+  const withdrawals: Array<Record<string, boolean>> = [
+    {}, { coding_sessions_read: true, [launchName]: true }, { [launchName]: true },
+  ]
+  for (const revoked of withdrawals) {
+    policy = revoked
+    assert.match((await execute(launchName, args, 'retry', actor)).output, /TOOL_NOT_GRANTED/)
+  }
+  policy = grant
+  registryEnabled = false
+  assert.match((await execute(launchName, args, 'retry', actor)).output, /TOOL_NOT_GRANTED/)
+  registryEnabled = true
+  const swapped = { ...actor, tenant: { ...actor.tenant, teamId: other } }
+  assert.match((await execute(launchName, args, 'retry', swapped)).output, /TOOL_NOT_GRANTED/)
+  assert.equal((await toolset.dispatch(launchName, args, 'no-actor')).success, false)
+})
+
 test('catalog composition uses exact canonical grants and refuses revoked or absent source authority', async () => {
   let policy: Record<string, boolean> = {}
   let sourceReads = 0

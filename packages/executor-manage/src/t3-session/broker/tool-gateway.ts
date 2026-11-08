@@ -6,12 +6,14 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { CodingSessionToolGateway, CodingSessionToolResult } from '../../coding-session-tool-adapter.js'
 import { admitT3ActorOperationTarget, admitT3UiOperationTarget, supportsT3ActorFiniteOperation }
   from '../authorization/operation-admission.js'
+import { admitT3ActorInspectionTarget } from '../authorization/actor-operation-authority.js'
 import { createT3BrokerAuthorization, type T3BrokerAuthorityServices } from './authority.js'
 import { createT3RuntimeLease } from './runtime-lease.js'
 import { executeT3Operation, type T3BrokerContext, type T3FiniteRequest } from './operations.js'
 import { cancelT3Reader } from './reader.js'
 import { snapshotT3ToolInput, snapshotT3ToolRequest, t3CodingSessionToolResult } from './tool-codec.js'
 import { requireT3 } from './validation.js'
+import { t3ToolLaunchIdentity } from './tool-launch-identity.js'
 
 export type T3CodingSessionToolGatewayServices = T3BrokerAuthorityServices & {
   encryptionKeyRing: EncryptionKeyRingInput;
@@ -22,7 +24,7 @@ const refused = (error: string): CodingSessionToolResult => ({
 })
 
 /** Production actor ingress to the same broker used by the original browser.
- * The registry names implemented finite read policies, not actor entitlement or
+ * The registry names implemented finite policies, not actor entitlement or
  * live source availability. Every invocation admits the current actor and all
  * decoded targets, then resolves the actual signed runtime before enqueueing.
  * Tool-grant owners must additionally enforce their normal per-call boundary.
@@ -41,42 +43,72 @@ export function createT3FiniteReadGateway(deps: T3CodingSessionToolGatewayServic
 function createFiniteGateway(deps: T3CodingSessionToolGatewayServices,
   entrypoint: 'mcp' | 'gateway'): CodingSessionToolGateway {
   const implemented = new Map(executorT3ToolOperations().filter(operation => operation.kind === 'finite'
-    && operation.receipt === 'none' && supportsT3ActorFiniteOperation(operation.method))
+    && (operation.receipt === 'none' && supportsT3ActorFiniteOperation(operation.method)
+      || entrypoint === 'mcp' && operation.method === 'orchestration.launchThread'
+        && operation.receipt === 'durable-command-or-delivery'))
     .map(operation => [operation.name, operation]))
   const broker = { prisma: deps.prisma, encryptionKeyRing: deps.encryptionKeyRing,
     authorization: createT3BrokerAuthorization(deps) }
 
   const dispatch = async (actor: AuthorizedActionContext, operation: ExecutorT3ToolOperation,
-    raw: ExecutorT3ToolRequest, caller?: AbortSignal) => {
+    raw: ExecutorT3ToolRequest, caller?: AbortSignal): Promise<CodingSessionToolResult> => {
+    let decoded: ExecutorT3ToolRequest | undefined
+    let transport: ReturnType<typeof t3ToolLaunchIdentity> | undefined
+    let dispatched = false
     const signal = AbortSignal.any([AbortSignal.timeout(30_000), ...(caller ? [caller] : [])])
-    signal.throwIfAborted()
-    requireT3(actor.tenant.teamId, 'T3_TOOL_SELECTED_TEAM_REQUIRED')
-    const canonical = implemented.get(operation.name)
-    requireT3(canonical && operation.method === canonical.method && operation.command === canonical.command,
-      'T3_TOOL_OPERATION_UNBOUND')
-    const input = snapshotT3ToolInput(canonical, raw)
-    requireT3(executorT3RpcInputPolicy(input).receipt === 'none', 'T3_TOOL_OPERATION_UNBOUND')
-    const targetInput = { executorId: input.executorId,
-      environmentId: input.environmentId, targets: requestTargets(input), purpose: 'read',
-      operation: { method: input.method, ...(canonical.command ? { command: canonical.command } : {}) } } as const
-    const target = entrypoint === 'gateway'
-      ? await admitT3UiOperationTarget(deps, actor, targetInput, signal)
-      : await admitT3ActorOperationTarget(deps, actor, targetInput, signal)
-    signal.throwIfAborted()
-    const runtime = await createT3RuntimeLease(deps.prisma, target, signal)
-    const readerId = randomUUID()
     try {
-      const routing = await runtime.current(signal)
-      const request = snapshotT3ToolRequest(canonical, input, { ...routing, correlationId: randomUUID(), relayOrdinal: 0 })
-      requireT3(!isExecutorT3Stream(request), 'T3_TOOL_OPERATION_UNBOUND')
-      const context: T3BrokerContext = { credential: { kind: entrypoint === 'gateway' ? 'ui' : 'actor', actor }, readerId,
-        invalidated: runtime.invalidated, current: currentSignal => runtime.current(currentSignal) }
-      const reply = await executeT3Operation(broker, context, request as T3FiniteRequest, signal)
       signal.throwIfAborted()
-      return t3CodingSessionToolResult(reply, request.commandId)
-    } finally {
-      runtime.close()
-      await cancelT3Reader(broker, readerId)
+      requireT3(actor.tenant.teamId, 'T3_TOOL_SELECTED_TEAM_REQUIRED')
+      const canonical = implemented.get(operation.name)
+      requireT3(canonical && operation.method === canonical.method && operation.command === canonical.command,
+        'T3_TOOL_OPERATION_UNBOUND')
+      const input = snapshotT3ToolInput(canonical, raw)
+      decoded = input
+      const policy = executorT3RpcInputPolicy(input)
+      const launch = input.method === 'orchestration.launchThread'
+      requireT3(launch ? entrypoint === 'mcp' && policy.receipt === 'durable-command-or-delivery'
+        : policy.receipt === 'none', 'T3_TOOL_OPERATION_UNBOUND')
+      if (launch) transport = t3ToolLaunchIdentity(input)
+      const targetInput = { executorId: input.executorId,
+        environmentId: input.environmentId, targets: requestTargets(input), purpose: launch ? 'command' : 'read',
+        operation: { method: input.method, ...(canonical.command ? { command: canonical.command } : {}) } } as const
+      const target = launch ? await admitT3ActorInspectionTarget(deps, actor, targetInput, signal)
+        : entrypoint === 'gateway'
+        ? await admitT3UiOperationTarget(deps, actor, targetInput, signal)
+        : await admitT3ActorOperationTarget(deps, actor, targetInput, signal)
+      signal.throwIfAborted()
+      const runtime = await createT3RuntimeLease(deps.prisma, target, signal)
+      const readerId = transport?.readerId ?? randomUUID()
+      try {
+        const routing = await runtime.current(signal)
+        const request = snapshotT3ToolRequest(canonical, input,
+          { ...routing, correlationId: transport?.correlationId ?? randomUUID(), relayOrdinal: 0 })
+        requireT3(!isExecutorT3Stream(request), 'T3_TOOL_OPERATION_UNBOUND')
+        const context: T3BrokerContext = { credential: { kind: entrypoint === 'gateway' ? 'ui' : 'actor', actor }, readerId,
+          invalidated: runtime.invalidated, current: currentSignal => runtime.current(currentSignal) }
+        // Launch enqueue performs inspection -> signed graph -> saved authority
+        // promotion -> normal command admission. Routing alone never grants execution.
+        dispatched = true
+        const reply = await executeT3Operation(broker, context, request as T3FiniteRequest, signal)
+        signal.throwIfAborted()
+        return t3CodingSessionToolResult(reply, request.commandId)
+      } finally {
+        runtime.close()
+        // The exchange closes only a relay it actually acquired. A denied launch
+        // with a deterministic reader must not cancel an earlier admitted attempt.
+        if (!launch) await cancelT3Reader(broker, readerId)
+      }
+    } catch {
+      if (implemented.get(operation.name)?.method !== 'orchestration.launchThread') {
+        return refused(caller?.aborted ? 'CODING_SESSION_CALL_CANCELLED' : 'CODING_SESSION_READ_UNAVAILABLE')
+      }
+      // A rejection of this invocation proves nothing about an earlier attempt
+      // with the same command ID. Never manufacture a failed-effect receipt.
+      return { content: [{ type: 'text', text: JSON.stringify({
+        error: dispatched ? 'CODING_SESSION_OUTCOME_UNKNOWN' : 'CODING_SESSION_EXECUTION_UNAVAILABLE',
+        outcome: 'unknown', commandId: decoded?.commandId ?? null,
+        correlationId: transport?.correlationId ?? null, retry: 'reconcile_same_command',
+      }) }], isError: true }
     }
   }
 
@@ -85,11 +117,7 @@ function createFiniteGateway(deps: T3CodingSessionToolGatewayServices,
     get boundTools() { return new Set(implemented.keys()) },
     async execute(actor, operation, request, options) {
       if (!implemented.has(operation.name)) return refused('CODING_SESSION_OPERATION_UNBOUND')
-      try { return await dispatch(actor, operation, request, options.signal) } catch {
-        // Original errors, target IDs and provider bodies may contain private
-        // material. Only the shared projection path can release their contents.
-        return refused(options.signal?.aborted ? 'CODING_SESSION_CALL_CANCELLED' : 'CODING_SESSION_READ_UNAVAILABLE')
-      }
+      return dispatch(actor, operation, request, options.signal)
     },
   }
 }
