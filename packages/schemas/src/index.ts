@@ -340,3 +340,17 @@ export * from '@nessie/executor-protocol'
 export * from './finance-issuer.js'
 export * from './finance-capabilities.js'
 export * from './finance-money.js'
+
+export { FINANCE_DRAFT_CONTRACT_VERSION, FinanceDraftSourceSchema, FinanceDraftTextFieldSchema,
+  FinanceDraftPartySchema, FinanceDraftContentSchema, FinanceDraftWriteSchema, FinanceDraftDeleteSchema,
+  FinanceDraftReceiptSchema, FinanceDraftValidationSchema, FinanceDraftPreviewSchema, FinanceDraftRecordSchema,
+  FinanceDraftInventoryQuerySchema, FinanceDraftInventorySchema,
+  type FinanceDraftSource, type FinanceDraftContent, type FinanceDraftWrite, type FinanceDraftDelete,
+  type FinanceDraftReceipt, type FinanceDraftRecord, type FinanceDraftInventoryQuery,
+  type FinanceDraftInventory } from './finance-drafts.js'
+
+export { FinanceDraftMutationResultSchema, FinanceDraftReceiptReadbackSchema,
+  type FinanceDraftMutationResult } from './finance-drafts.js'
+
+export { FinanceDraftReferenceObservationSchema,
+  type FinanceDraftReferenceObservation } from './finance-drafts.js'
