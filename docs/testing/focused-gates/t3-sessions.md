@@ -303,3 +303,10 @@ and external MCP: multi-thread titles with separate grants, atomic snapshot
 denial for ungranted lineage, offline recovery, expiry and revoke during a pull.
 The five finite actor method policies do not advertise a working native effect
 issuer or an unbound stream. See [the admission and lock contract](../../plans/2026-11-07-t3-coding-sessions/environment-admission.md).
+
+Finite fragmentation is covered by `test:t3-session-broker` on
+`@nessie/executor-manage` and the public `@nessie/executor`, with an isolated
+migrated `DATABASE_URL` for spool ordering checks. New fixtures are source-only,
+unrun. The parent-integrated manual journey must read a >8 MiB original unpaged
+catalog and exercise mid-transfer source/selection revocation, expiry and lost
+acknowledgements. See [large finite replies](../../plans/2026-11-07-t3-coding-sessions/broker-intake.md#bounded-large-finite-replies).
