@@ -410,3 +410,14 @@ test('import Undo preserves cash linked through the canonical receipt associatio
   assert.equal(getReceipt(session, 'office')?.movementId, row.id)
   assert.deepEqual(session.records.ledger.imports['batch-other']?.removedIds, [])
 })
+
+test('evidence pickers retain shared chrome and show each canonical receipt once', () => {
+  for (const id of ['new_transaction_evidence_pick', 'transaction_evidence_pick']) {
+    const screen = projected(initial(), id), candidates = nodes(screen.content)
+    assert.equal(screen.content[0]?.component, 'row')
+    assert.ok(!candidates.some(node => node.id === 'section_3400'))
+    assert.equal(candidates.filter(node => node.id === `${id.startsWith('new_')
+      ? 'cash-evidence-pick:' : 'cash-existing-evidence-pick:'}office`).length, 1)
+    assert.ok(candidates.some(node => node.id === 'button_3401'))
+  }
+})

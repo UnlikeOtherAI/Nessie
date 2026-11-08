@@ -99,7 +99,8 @@ export const appendFinanceContent = (screen: MockScreen, additions: MockNode[]):
 /** Replace one task's financial body while retaining the shared header, context and Help input. */
 export const replaceFinanceBody = (screen: MockScreen, body: MockNode[]): MockScreen => {
   const split = screen.content.find(node => node.component === 'split')
-  return { ...screen, content: [...screen.content.slice(0, 2), ...(split ? [{ ...split,
+  const headerSize = screen.content[0]?.component === 'row' ? screen.content[1]?.component === 'divider' ? 2 : 1 : 0
+  return { ...screen, content: [...screen.content.slice(0, headerSize), ...(split ? [{ ...split,
     children: split.children?.map((child, index) => index ? child : { ...child, children: body }),
   }] : body)] }
 }

@@ -200,6 +200,8 @@ try {
     await start('transaction_new')
     await click('Manage receipt evidence'); await wait('new_transaction_evidence')
     await click('Choose existing receipt'); await wait('new_transaction_evidence_pick')
+    if (!base) assert.equal(await page.locator('button[data-finance-node]')
+      .filter({ hasText: /OfficeLab.*OL-1082/ }).count(), 1)
     await capture('new-evidence-picker')
 
     await start('transaction_new')

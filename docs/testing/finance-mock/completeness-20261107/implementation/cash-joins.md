@@ -54,6 +54,8 @@ this handoff scope.
 - `cash-handoff.ts` runs after all domain reducers. It never reads the override
   map as a complete ledger. `cash-handoff-presentation.ts` reuses the existing
   lists, forms, rows and route inventory for evidence and candidate selection.
+  `replaceFinanceBody` retains only the actual header and optional divider;
+  divider-free evidence pickers cannot retain a second authored OfficeLab row.
 - `cash-allocation-policy.ts` guards the ledger commit primitive and editor
   decisions. Allocation recovery opens the owning existing payment surface.
   Unlink/reallocation use its existing confirmation; refund-supported allocations
@@ -89,7 +91,7 @@ their original assertions remain covered.
 
 ## Verification checkpoint
 
-- Focused Turbo `test:finance-session`: **154 pass**, zero failures/skips, with
+- Focused Turbo `test:finance-session`: **155 pass**, zero failures/skips, with
   exported dummy `DATABASE_URL`. These are pure frontend tests, **no DB coverage**.
 - Translation lint: all seven locales. Navigation declaration/action gate: pass,
   including seven root regression tests. Source parity retains all 547 desktop
