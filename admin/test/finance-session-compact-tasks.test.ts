@@ -3,15 +3,28 @@ import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { financeRoutePresentations, financeTaskHome, financeTaskRoutes } from '../src/components/features/finance/finance-task-routes'
 import { financeTaskBackground, financeTaskRouteState, readFinanceTaskOrigin } from '../src/components/features/finance/finance-task-navigation'
-import { financeTaskContent, findFinanceTaskControl } from '../src/components/features/finance/finance-task-content'
+import { financeTaskContent, findFinanceTaskControl, findFinanceTaskDismiss } from '../src/components/features/finance/finance-task-content'
 import { initialFinanceRecords } from '../src/components/features/finance/finance-records'
 import { financePresentation } from '../src/components/features/finance/mock-presentation'
 import type { MockNode, MockScreen } from '../src/components/features/finance/mock-types'
+import { projectFinanceRecords } from '../src/components/features/finance/finance-record-presentation'
 
 const read = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'))
 const assignments = read('../../docs/testing/finance-mock/completeness-20261107/layout/assignments.json')
 const desktop: Record<string, MockScreen> = read('../src/components/features/finance/data/desktop.json')
 const flatten = (nodes: MockNode[]): MockNode[] => nodes.flatMap(node => [node, ...flatten(node.children ?? [])])
+
+test('projected home and Retail Cancel commands supply exactly the shared dismissal action', () => {
+  const session = { state: {}, fields: {}, savedFields: {}, records: initialFinanceRecords(), epoch: 0, menuScreen: 'overview' }
+  for (const id of ['overview_customise', 'retail_setup', 'retail_account_new', 'retail_capture']) {
+    const content = financePresentation(projectFinanceRecords(desktop[id]!, id, session, desktop)).content
+    const dismiss = findFinanceTaskDismiss(content, session.state)
+    assert.ok(dismiss, id)
+    const compact = financeTaskContent(content.slice(2), session.state, dismiss.id)
+    assert.equal(compact.actions.filter(node => node.id === dismiss.id).length, 0, id)
+    assert.equal(flatten(compact.nodes).filter(node => node.id === dismiss.id).length, 0, id)
+  }
+})
 
 test('every financial route has exactly one explicit page/dialog disposition and a reachable page home', () => {
   const ids: string[] = assignments.groups.flatMap((group: { ids: string[] }) => group.ids)

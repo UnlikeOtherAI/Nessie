@@ -41,7 +41,7 @@ import { editIntakeField, intakeFieldValues } from './intake-rules'
 import { isReceiptSourceScreen, receiptOriginal } from './receipt-source'
 import { FinanceTaskPresentation, type FinanceScreenAddress, type FinanceScreenPresentation } from './FinanceTaskPresentation'
 import { FinanceTaskDialog } from './FinanceTaskDialog'
-import { financeTaskContent, findFinanceTaskControl } from './finance-task-content'
+import { financeTaskContent, findFinanceTaskControl, findFinanceTaskDismiss } from './finance-task-content'
 import { sharedFinanceFieldErrors } from './finance-field-errors'
 import { collectionFieldValues } from './collection-presentation'
 import { retailReceiptSession, retainRetailReceipts } from './retail-record'
@@ -233,7 +233,8 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
       command={(id, targetRoute) => act([{ type: 'navigation', targetRoute }], id)} /> : null}
   </>
   if (task) {
-    const dismiss = findFinanceTaskControl(content, task.dismissId) ?? back
+    const dismiss = findFinanceTaskDismiss(content, snapshot.state)
+      ?? findFinanceTaskControl(content, task.dismissId) ?? back
     const close = () => act(dismiss?.interaction ?? [{ type: 'navigation', targetRoute: task.home }], dismiss?.id, true)
     const compact = financeTaskContent(body, snapshot.state, dismiss?.id)
     return <FinanceTaskDialog key={screenId} title={title ?? t('loading')} screenId={screenId} onClose={close}

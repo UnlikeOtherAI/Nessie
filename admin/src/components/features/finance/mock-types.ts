@@ -13,6 +13,8 @@ export type MockNode = {
   component: string
   /** Rendering intent, supplied by the owning projection, never inferred from row count or values. */
   presentation?: FinanceNodePresentation
+  /** Owning projection's explicit dismissal command for the shared compact task footer. */
+  taskDismiss?: boolean
   props?: Record<string, unknown>
   children?: MockNode[]
   layout?: { type?: string; columns?: number; gap?: number; separators?: string }
