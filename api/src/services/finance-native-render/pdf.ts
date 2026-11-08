@@ -185,7 +185,6 @@ export async function financeNativePdf(input: FinanceNativeRenderInput, blocks: 
   const pageCount = pdf.getPageCount()
   for (const [index, target] of pdf.getPages().entries()) {
     page = target
-    draw(FINANCE_NATIVE_RENDER_VERSION, MARGIN, 25, 7)
     const count = (index + 1) + ' / ' + pageCount
     draw(count, WIDTH - MARGIN - layout.measure(count, 8), 25, 8)
   }

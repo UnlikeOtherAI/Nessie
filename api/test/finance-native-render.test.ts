@@ -109,7 +109,7 @@ async function inspectPdf(bytes: Buffer) {
   return { pdf, pages, text: pages.map(page => page.text).join('') }
 }
 
-test('real Czech PDF preserves Unicode, exact amounts, dates and accepted policy', async () => {
+test('real Czech PDF preserves Unicode, exact amounts, dates and document particulars', async () => {
   const input = invoice('cs-CZ')
   const result = await renderFinanceNativeDocument(input)
   assert.equal(result.pdf.bytes.subarray(0, 5).toString(), '%PDF-')
@@ -117,10 +117,11 @@ test('real Czech PDF preserves Unicode, exact amounts, dates and accepted policy
   assert.equal(result.printable.sha256, hash(result.printable.bytes))
   const inspected = await inspectPdf(result.pdf.bytes)
   for (const expected of ['Faktura', 'Žluťoučký kůň s.r.o.', 'Příliš žluťoučký kůň úpěl ďábelské ódy.',
-    '100.00 CZK', '21.00 CZK', '121.00 CZK', '08. 11. 2026', '07. 11. 2026',
-    'finance-line-half-up-v1', 'finance-currencies-v1', 'synthetic-cz-fixture']) {
+    '100.00 CZK', '21.00 CZK', '121.00 CZK', '08. 11. 2026', '07. 11. 2026']) {
     assert.ok(inspected.text.includes(expected), expected)
   }
+  for (const internal of ['finance-line-half-up-v1', 'finance-currencies-v1', 'synthetic-cz-fixture',
+    'line-1', 'finance-native-document-v1']) assert.equal(inspected.text.includes(internal), false, internal)
   assert.equal(inspected.pdf.getAuthor(), '')
   assert.equal(inspected.pdf.getCreationDate()?.toISOString(), '2026-11-08T00:00:00.000Z')
   assert.equal(result.pdf.pageCount, inspected.pdf.getPageCount())
@@ -294,8 +295,9 @@ test('GB issuer uses only supplied legal text and exact GBP evidence', async () 
   const result = await renderFinanceNativeDocument(input)
   const inspected = await inspectPdf(result.pdf.bytes)
   for (const expected of ['Synthetic invoice', 'Synthetic Example Ltd', '120.00 GBP', '08/11/2026',
-    'Supplied wording only. Do not pay.', 'synthetic-gb-fixture']) assert.ok(inspected.text.includes(expected), expected)
+    'Supplied wording only. Do not pay.']) assert.ok(inspected.text.includes(expected), expected)
   assert.ok(!inspected.text.includes('VAT invoice'))
+  assert.ok(!inspected.text.includes('synthetic-gb-fixture'))
 })
 
 test('bounded rendering refuses excessive pagination without altering issued evidence', async () => {
