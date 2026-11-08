@@ -9,7 +9,7 @@ export type ReceiptIntake = {
   ruleErrors: Record<string, string>
   fileDrafts: Record<string, { choices: FileChoice[]; checking: boolean; selection: number }>
   nextSource: number; batches: IntakeBatch[]; selectedBatchId?: string; fileErrors: Record<string, string>
-  sourceView?: { receiptId: string; sourceId: string; returnRoute: string; movementId?: string }
+  sourceView?: { receiptId: string; sourceId: string; returnRoute: string; movementId?: string; page?: number }
 }
 export const initialReceiptIntake = (): ReceiptIntake => ({
   address: 'studio.receipts@example.nessie.works', rules: [{ id: 'officelab', mailbox: 'Studio billing mailbox',

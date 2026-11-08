@@ -5,7 +5,7 @@ import { financeRoutePresentations, financeTaskHome, financeTaskRoutes } from '.
 export type FinanceTaskOrigin = {
   screenId: string; receiptId?: string; reportSourceId?: string; page?: number; pageSize?: number
   retailAccountId?: string; retailReceiptId?: string
-  movementId?: string; scheduleId?: string
+  movementId?: string; scheduleId?: string; sourceId?: string; sourcePage?: number
   triggerId?: string; epoch: number; generation: string
 }
 
@@ -23,8 +23,10 @@ export const readFinanceTaskOrigin = (state: unknown, epoch: number,
   if (origin.retailReceiptId !== undefined && typeof origin.retailReceiptId !== 'string') return undefined
   if (origin.movementId !== undefined && typeof origin.movementId !== 'string') return undefined
   if (origin.scheduleId !== undefined && typeof origin.scheduleId !== 'string') return undefined
+  if (origin.sourceId !== undefined && typeof origin.sourceId !== 'string') return undefined
   if (origin.triggerId !== undefined && typeof origin.triggerId !== 'string') return undefined
-  if ([origin.page, origin.pageSize].some(n => n !== undefined && (!Number.isInteger(n) || n < 0 || n > 1000000))) {
+  if ([origin.page, origin.pageSize, origin.sourcePage]
+    .some(n => n !== undefined && (!Number.isInteger(n) || n < 0 || n > 1000000))) {
     return undefined
   }
   return origin as FinanceTaskOrigin

@@ -33,7 +33,8 @@ export const reduceReceiptDecisions = (command: FinanceCommand, transition: Fina
       }
       session = updateReceiptDomain(session, { duplicate: { ...decision, revision: decision.revision + 1 } })
     }
-    session = updateReceiptDomain(session, { decisionDraft: undefined })
+    session = updateReceiptDomain(session, { decisionDraft: undefined,
+      ...kind === 'duplicate' ? { selectedId: canonicalId === 'office' ? 'office-email' : 'office' } : {} })
   }
   if (nodeId === 'button_438' || nodeId === 'button_439') {
     const choice = nodeId === 'button_439' ? 'Latest value: £126.00'
