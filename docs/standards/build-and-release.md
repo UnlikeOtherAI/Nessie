@@ -252,7 +252,13 @@ live in `executor/windows-common`; run its tests as well as each native host.
   checked through every matching concrete source module, never a literal `*`.
   The original T3 contracts, settings and relay subpaths resolve to
   `executor/packages/t3-session-source/dist/types/{index,settings,relay}.d.ts`.
+  The engine subpath resolves to that package's `dist/engine-types/index.d.ts`.
   These explicit entries precede the general workspace wildcard.
+  Admin/web image contexts include the full frozen session producer, ordered T3
+  patch families and executor licence because contracts and engine share one
+  generation. Producer, patch and executor licence changes select the
+  corresponding image checks; the licence also participates in the producer's
+  build cache inputs.
   The focused `test:build-declarations` Turbo gate builds prerequisites and runs
   this declaration-resolution check without connecting to Postgres. Keep
   the source-based package exports and the `^typecheck` chain: this boundary
