@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 
 import { FolderSyncError } from '../src/folder-sync-errors.js'
+import { folderSyncDescendantHash } from '../src/folder-sync-write-support.js'
 import { archiveFolderSyncPage, moveFolderSyncPage } from '../src/folder-sync-writes.js'
 import { dbTest, goLive, seedSyncWorld, syncPrisma, type SyncWorld } from './folder-sync-fixture.js'
 
@@ -63,7 +64,14 @@ dbTest('a folder holding a restricted child is archived with it when the compute
     const minutes = await world.page(world.spaces.project.id, {
       title: 'Minutes', body: '<p>y</p>', parentPageId: folder.id, sensitivityTier: 'restricted',
     })
-    const answer = await archive(prisma, world, folder.id, 1)
+    const row = await prisma.knowledgePage.findUniqueOrThrow({ where: { id: folder.id } })
+    const answer = await archiveFolderSyncPage(prisma, world.deps, folder.id, world.signed('archive', {
+      operationKey: randomUUID(), pageId: folder.id, baseRevision: row.revision, heldDeleteBatchId: null,
+      descendantCount: 1,
+      descendantHash: folderSyncDescendantHash([
+        await prisma.knowledgePage.findUniqueOrThrow({ where: { id: minutes.id } }),
+      ]),
+    }) as never)
     assert.deepEqual([...answer.archivedPageIds].sort(), [folder.id, minutes.id].sort())
   } finally {
     await world.teardown()
