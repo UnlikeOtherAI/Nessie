@@ -196,7 +196,14 @@ server-selected operation without adding a native signing opcode. Rechecks
 validate live relay state, the negative-only T08 reference-status reader, the
 current human/grant/root, exact native consent and fixed expiry. Source checks
 never acquire credential-family/policy locks; T08 and the broker independently
-consume actual authority in their canonical lock order. Migration
+consume actual authority in their canonical lock order.
+Signed lease checks hold the grant row for share under the executor lock until
+commit, fencing concurrent revocation and capture-generation cascades without
+taking a credential-family lock. The agreed T08 ledger returns an ISO outer
+expiry and `Date` source-grant expiries; its status input is protected JSON
+(`unknown`), never an asserted admission.
+
+Migration
 `20261108009001_t3_operation_import_leases` adds only immutable product lease
 metadata. It leaves committed 09000 intact and inherits its all-fields fence.
 
