@@ -452,6 +452,7 @@
     "yen": "Inserisci un importo intero in yen. JPY non prevede decimali.",
     "dinar": "Inserisci al massimo tre decimali per KWD.",
     "reviewAmount": "Verifica importo corretto",
-    "checkAmount": "Verifica importo"
+    "checkAmount": "Verifica importo",
+    "savedAmount": "Importo salvato: {{amount}}. Correggi l’importo inserito; non viene applicato alcun arrotondamento automatico."
   }
 }

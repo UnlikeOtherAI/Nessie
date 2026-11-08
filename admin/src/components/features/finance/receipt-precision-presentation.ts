@@ -1,5 +1,6 @@
 import { appendFinanceContent, financeButton, mapFinanceScreen, type FinanceSession } from './finance-records'
 import { receiptForScreen } from './receipt-editor'
+import { receiptMoney } from './receipt-model'
 import type { MockScreen } from './mock-types'
 
 const pages: Record<string, { input: string; help: string; recovery: string }> = {
@@ -19,11 +20,12 @@ export const projectReceiptPrecision = (source: MockScreen, id: string, session:
     if (id === page.recovery && node.component === 'button' && node.props?.label === 'Back') return { ...node,
       interaction: [{ type: 'navigation', targetRoute: page.help === 'yen' ? 'receipt_jpy' : 'receipt_kwd' }] }
     if (node.id === page.input) return { ...node, props: { ...node.props,
-      helpKey: `receiptPrecision.${page.help}`, ...error === 'amount'
+      helpKey: error === 'amount' ? undefined : `receiptPrecision.${page.help}`, ...error === 'amount'
         ? { errorKey: `receiptPrecision.${page.help}` } : {} } }
     if (['paragraph_2005', 'paragraph_2015'].includes(node.id)) return null
     if (['alert_3497', 'alert_2444'].includes(node.id)) return { ...node,
-      props: { ...node.props, textKey: `receiptPrecision.${page.help}` } }
+      props: { ...node.props, textKey: 'receiptPrecision.savedAmount',
+        textValues: { amount: receiptMoney(receipt.values.total, receipt.values.currency) } } }
     if (node.id === 'button_3499' || node.id === 'button_2446') return { ...node,
       props: { ...node.props, labelKey: 'receiptPrecision.reviewAmount' } }
     return node

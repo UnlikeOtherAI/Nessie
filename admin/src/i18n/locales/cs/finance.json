@@ -452,6 +452,7 @@
     "yen": "Zadejte částku v celých jenech. JPY nemá desetinná místa.",
     "dinar": "U KWD zadejte nejvýše tři desetinná místa.",
     "reviewAmount": "Zkontrolovat opravenou částku",
-    "checkAmount": "Zkontrolovat částku"
+    "checkAmount": "Zkontrolovat částku",
+    "savedAmount": "Uložená částka: {{amount}}. Opravte zadanou částku; nic se automaticky nezaokrouhluje."
   }
 }

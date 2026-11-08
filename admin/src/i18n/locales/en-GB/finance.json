@@ -452,6 +452,7 @@
     "yen": "Enter a whole number of yen. JPY has no decimal places.",
     "dinar": "Enter no more than three decimal places for KWD.",
     "reviewAmount": "Review corrected amount",
-    "checkAmount": "Check amount"
+    "checkAmount": "Check amount",
+    "savedAmount": "Saved amount: {{amount}}. Correct the entered amount; nothing is rounded automatically."
   }
 }

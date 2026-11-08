@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
-import { resolve } from 'node:path'
+import { relative, resolve } from 'node:path'
 import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { launchBrowser } from '../../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../../navigation/lib/config.mjs'
 import { startBusinessServer } from './business-server.mjs'
@@ -15,7 +16,16 @@ await mkdir(output, { recursive: true })
 const revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
 const tree = execFileSync('git', ['rev-parse', `${base ? baseRevision : 'HEAD'}^{tree}`], { encoding: 'utf8' }).trim()
 const status = execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).trim()
+const immutableModules = new Map()
 const server = await startBusinessServer({ cacheName: `receipt-finishing-${base ? 'base' : 'after'}`,
+  plugins: base ? [{ name: 'receipt-finishing-base-proof', enforce: 'pre', load(id) {
+    const path = relative(process.cwd(), id.split('?')[0]).replaceAll('\\', '/')
+    if (!(/^admin\/src\/components\/features\/finance\/.*\.tsx?$/.test(path)
+      || /^admin\/src\/i18n\/locales\/[^/]+\/finance\.json$/.test(path))) return
+    const content = execFileSync('git', ['show', `${baseRevision}:${path}`], { encoding: 'utf8' })
+    immutableModules.set(path, createHash('sha256').update(content).digest('hex'))
+    return content
+  } }] : [],
   immutableRevision: base ? baseRevision : undefined })
 const health = await fetch(`${ADMIN_URL}/e2e/finance-mock/index.html`)
 assert.ok(health.ok && (await health.text()).includes('@vite/client'))
@@ -217,7 +227,7 @@ try {
   }
   await writeFile(resolve(output, 'results.json'), JSON.stringify({ baseRevision, revision: base ? baseRevision : revision,
     checkoutRevision: revision, tree, status, sourceMode: base ? 'all immutable Finance TS/TSX and locale modules via git show' : 'assigned checkout',
-    host: process.env.COMPUTERNAME, results, captures }, null, 2))
+    host: process.env.COMPUTERNAME, immutableModules: Object.fromEntries(immutableModules), results, captures }, null, 2))
   console.log(`PASS receipt finishing: ${results.length} observations, ${captures.length} captures (${base ? 'base' : 'final'})`)
 } catch (error) {
   if (currentPage && !currentPage.isClosed()) {
