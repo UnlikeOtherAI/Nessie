@@ -1,6 +1,6 @@
 import { setTimeout } from 'node:timers/promises'
 import { createKelpiePresentation, readKelpiePresentation } from '@nessie/runtime/kelpie'
-import type { KelpieOwner } from '@nessie/schemas'
+import { WsScopeSchema, type KelpieOwner } from '@nessie/schemas'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
 /** Presentation is an explicit, bounded tool action on the sending document. */
@@ -10,6 +10,8 @@ export const presentKelpieOnSendingDevice = async (context: BuiltinToolRuntimeCo
   const { scope, request } = await createKelpiePresentation(context.prisma, { owner, requesterUserId, teamId,
     organizationId: context.channel.organizationId, threadId: context.run.threadId,
     messageId: context.run.messageId, runId: context.run.id, toolCallId: context.toolCallId })
+  const audience = WsScopeSchema.parse({ kind: 'user', userId: requesterUserId,
+    organizationId: scope.organizationId, teamId })
   let nextPublish = 0
   while (Date.now() < Date.parse(request.expiresAt)) {
     context.signal?.throwIfAborted()
@@ -17,8 +19,7 @@ export const presentKelpieOnSendingDevice = async (context: BuiltinToolRuntimeCo
     if (!row || row.status === 'failed') throw new Error('Browser could not open and connect on the sending device.')
     if (row.status === 'ready' && row.device_id) return { deviceId: row.device_id, status: 'ready' as const }
     if (Date.now() >= nextPublish) {
-      await context.realtimeTransport.publishWs([{ kind: 'user', userId: requesterUserId,
-        organizationId: scope.organizationId, teamId }], { event: 'kelpie.presentation',
+      await context.realtimeTransport.publishWs([audience], { event: 'kelpie.presentation',
         data: { clientId: scope.clientId, threadId: scope.threadId } })
       nextPublish = Date.now() + 2_000
     }
