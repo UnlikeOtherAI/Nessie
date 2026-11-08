@@ -112,6 +112,18 @@ try {
         await click('Add forwarding rule'); await ready('intake_rule'); await click('Cancel'); await ready('intake')
       }
       flows.push({ width, flow: '520px available height: invalid dialog scroll and reachable footer', base })
+      await page.setViewportSize({ width, height: 900 })
+      await start('receipts'); await click('Add receipts'); await ready('upload')
+      await page.locator('input[type=file]').setInputFiles([
+        { name: 'Cancel-retained.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n%%EOF') },
+        { name: 'Rejected.exe', mimeType: 'application/octet-stream', buffer: Buffer.from('MZ') },
+      ])
+      await page.getByText('Checking selected files…', { exact: true }).waitFor({ state: 'hidden' })
+      await click('Keep selected files'); await ready('upload_invalid')
+      await click('Cancel'); await ready('receipts'); await click('Add receipts'); await ready('upload')
+      await capture('validation-cancel-reopen', 'upload')
+      flows.push({ width, flow: 'validation Cancel -> Receipts -> Add receipts', base,
+        retainedChoiceAfterCancel: (await screen('upload').innerText()).includes('Cancel-retained.pdf') })
       await context.close(); continue
     }
     for (const id of ids) {
