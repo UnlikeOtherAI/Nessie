@@ -229,10 +229,13 @@ ordinary unit-only CI. The local dev-only fixture at
 admin/e2e/finance-books/index.html renders the actual AppDetailPage with the
 existing navigation fixture frame and synthetic transport.
 
-Root may adopt its reserved admin dev server for the headless
-admin/e2e/finance-books/run.mjs runner. It never installs/builds/starts servers.
-Set FINANCE_BOOKS_FIXTURE_URL if using a nondefault worktree port, and set
-FINANCE_BOOKS_SHOTS_DIR to a durable directory outside the repository. The
+The headless admin/e2e/finance-books/run.mjs runner uses the shared source-checked
+Vite lifecycle: it adopts this worktree’s existing dev server or starts and stops
+its own. It refuses a foreign server and never installs dependencies or builds.
+Set NAV_E2E_ADMIN_PORT (and, if needed, NAV_E2E_API_PORT) for a reserved nondefault
+worktree port. FINANCE_BOOKS_FIXTURE_URL can override the local fixture URL, but
+must use that same server. Set FINANCE_BOOKS_SHOTS_DIR to a durable absolute
+directory outside the repository. The
 runner covers desktop 1280 px and phone 390 px, explicit unchecked/confirm/save,
 retirement, contextual Access rules recovery, existing Back and pilot retirement.
 The Access rules Create rule dialog also visibly changes for the new Finance books

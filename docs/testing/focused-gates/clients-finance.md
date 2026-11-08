@@ -24,7 +24,7 @@ Invoke pnpm exec turbo run followed by the task/filter row and --concurrency=1. 
 
 Use [client references](../clients-finance-reference.md), [capability contracts](../../standards/finance-capabilities.md), [exact money](../finance-money.md), [schedule](../finance-schedule.md) and [picker](../crm-reference-picker.md) for exact fixtures and limits. Relevant existing local headless suites are test:e2e:crm-records, test:e2e:crm-profiles, test:e2e:crm-person and test:e2e:finance-mock. UI suites never run in CI. The new local headless test:e2e:clients-finance command owns live Finance/Clients router journeys. Set CLIENTS_FINANCE_SHOTS_DIR to an absolute external directory; see [live context](../clients-finance-live.md).
 
-The local headless test:e2e:finance-books command adopts an already reserved admin dev server and exercises Xero About → Review ownership → declaration → retirement, plus focused refusals; see [books ownership](../finance-books.md).
+The local headless test:e2e:finance-books command adopts a source-checked admin dev server or starts/stops its own and exercises Xero About → Review ownership → declaration → retirement, plus focused refusals; see [books ownership](../finance-books.md).
 
 The local headless test:e2e:finance-drafts command verifies the retained draft inventory/editor/recovery through the real router at desktop and phone widths. Set FINANCE_DRAFTS_SHOTS_DIR to an absolute external directory; see [draft surface](../finance-drafts-live.md).
 

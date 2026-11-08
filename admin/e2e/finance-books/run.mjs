@@ -5,9 +5,10 @@ import { hostname } from 'node:os'
 import { execFileSync } from 'node:child_process'
 import { chromium } from 'playwright-core'
 import { ADMIN_URL, chromiumPath } from '../navigation/lib/config.mjs'
+import { startAdmin } from '../connected-mail/servers.mjs'
 import { inspectFinancePrivacy } from '../clients-finance/privacy.mjs'
 
-// Adopts the reserved dev server; never installs, builds or starts services.
+// Reuse the canonical source-checked Vite lifecycle; never install or build.
 const repo = resolve(import.meta.dirname, '../../..')
 const base = process.env.FINANCE_BOOKS_FIXTURE_URL || ADMIN_URL + '/e2e/finance-books/index.html'
 assert.ok(['localhost', '127.0.0.1'].includes(new URL(base).hostname), 'Use the local synthetic fixture')
@@ -21,7 +22,7 @@ const copy = JSON.parse(await readFile(resolve(repo, 'admin/src/i18n/locales/en-
 const policyCopy = JSON.parse(await readFile(resolve(repo, 'admin/src/i18n/locales/en-GB/operations.json'), 'utf8')).policy
 const sourceUrl = '/@fs/' + repo.replaceAll('\\', '/') + '/packages/site-agent-browser/src/index.ts'
 const evidence = []; const failures = []
-let browser; let completed = false
+let browser; let admin; let completed = false
 await mkdir(output, { recursive: true })
 const take = async (page, width, name) => {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false,
@@ -30,6 +31,7 @@ const take = async (page, width, name) => {
   evidence.push({ width, name, url: page.url() })
 }
 try {
+  admin = await startAdmin()
   browser = await chromium.launch({ headless: true, executablePath: chromiumPath() })
   for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {
     const page = await browser.newPage({ viewport })
@@ -134,6 +136,7 @@ try {
 } catch (error) { failures.push(error.stack ?? String(error)); throw error }
 finally {
   await browser?.close()
+  await admin?.stop()
   await writeFile(resolve(output, 'manifest.json'), JSON.stringify({ revision, hostname: hostname(),
     completed, failures, evidence }, null, 2) + '\n')
 }

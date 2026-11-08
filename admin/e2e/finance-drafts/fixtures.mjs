@@ -1,3 +1,4 @@
+import { TaskDetailRecordSchema, TaskAttachmentListSchema, FinanceDraftEvidencePageSchema } from '@nessie/schemas'
 import { createClientsFinanceFixture } from '../clients-finance/fixtures.mjs'
 const answer = (route, data) => route.fulfill({ status: 200, contentType: 'application/json',
   body: JSON.stringify({ data }) })
@@ -23,17 +24,19 @@ export const createFinanceDraftFixture = () => {
   const evidenceQueries = []; let selectionDenied = false
   let evidenceHold = null; let evidenceRelease = () => {}
   let evidenceReady = Promise.resolve(); let evidenceNotify = () => {}
-  const ticket = { id: evidenceTicketId, organizationId: base.binding.organizationId, projectId: null,
+  const ticket = TaskDetailRecordSchema.parse({ id: evidenceTicketId,
+    organizationId: base.binding.organizationId, projectId: null,
     boardId: null, iterationId: null, storyPoints: null, fieldValues: {}, externalLink: null, agentId: null,
-    parentTaskId: null, runId: null, status: 'pending', priority: 'medium', dueDate: null, archivedAt: null,
+    parentTaskId: null, runId: null, status: 'inbox', priority: 'medium', dueDate: null, archivedAt: null,
     title: 'Supporting work evidence', purpose: null, detail: null, assigneeUserId: null, assigneeAgentId: null,
     assigneeName: null, ownerUserId: null, ownerName: null, createdByUserId: null, labels: [],
     commentCount: 0, attachmentCount: 2, viewerCanEdit: false, boardPlacement: null,
-    createdAt: '2026-11-08T00:00:00Z', updatedAt: '2026-11-08T00:00:00Z' }
-  const sourceFiles = evidenceFileIds.map((id, i) => ({ id, taskId: evidenceTicketId, commentId: null,
+    createdAt: '2026-11-08T00:00:00Z', updatedAt: '2026-11-08T00:00:00Z' })
+  const sourceFiles = TaskAttachmentListSchema.parse({ attachments: evidenceFileIds.map((id, i) => ({
+    id, taskId: evidenceTicketId, commentId: null,
     filename: 'same-evidence.txt', mime: 'text/plain', kind: 'file', sizeBytes: i ? '34' : '12', width: null,
     height: null, hasThumbnail: false, uploaderUserId: null, downloadPath: '/api/attachments/' + id,
-    thumbnailPath: null, inline: false, external: null, removed: null, createdAt: '2026-11-08T00:00:00Z' }))
+    thumbnailPath: null, inline: false, external: null, removed: null, createdAt: '2026-11-08T00:00:00Z' })) }).attachments
   const delivered = []
   const receipt = (id, key, revision, action) => ({ operationId: key, key, contractVersion: 1,
     inputHash: 'a'.repeat(64), draftId: id, revision, action, outcome: 'committed',
@@ -92,7 +95,7 @@ export const createFinanceDraftFixture = () => {
           coverage: 'provided_source_files' }
         const barrier = input.attachmentIds.length === 1 ? evidenceHold : null
         if (barrier) { evidenceNotify(); await barrier }
-        return answer(route, body)
+        return answer(route, FinanceDraftEvidencePageSchema.parse(body))
       }
       const recovery = path.match(/^\/api\/finance\/drafts\/receipts\/([^/]+)$/)
       if (recovery && method === 'GET') return answer(route, { receipt: receipts.get(recovery[1])?.receipt ?? null })
