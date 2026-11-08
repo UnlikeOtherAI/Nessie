@@ -29,6 +29,7 @@ const screens = JSON.parse(readFileSync(new URL('../src/components/features/fina
 test('canonical cash seeds, refunds and missing currency rate produce one coherent immutable snapshot', () => {
   const session = initial(), result = snapshot(session)
   assert.equal(result.totals.incomeMinor, 95000)
+  assert.equal(result.totals.complete, false)
   assert.equal(result.totals.spendingMinor, 114800)
   assert.deepEqual(result.exclusions, [{ movementId: 'eur-cloud', reason: 'missing-rate' }])
   assert.equal(result.categories.find(item => item.category === 'Office supplies')!.spendingMinor, 8340)
@@ -72,6 +73,7 @@ test('exact dated rates, correction and currency precision agree with original a
   session.records.rates.push({ from: 'EUR', to: 'GBP', date: '2026-11-02', rate: '0.87', source: 'Reviewed rate' })
   const corrected = snapshot(session)
   assert.equal(corrected.totals.spendingMinor, 117323)
+  assert.equal(corrected.totals.complete, true)
   assert.equal(corrected.sources.find(item => item.movementId === 'eur-cloud')!.conversion!.rate, '0.87')
   session.records.rates[1]!.rate = 'Infinity'
   assert.equal(snapshot(session).totals.spendingMinor, 114800)
