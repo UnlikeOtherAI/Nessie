@@ -1,0 +1,164 @@
+# Live client Finance context
+
+W04 source handoff, based on e6037c888abca4ee934da2103bd89490392ae33a.
+This records implementation and reproducible checks, not central acceptance.
+Package, database and rendered journeys remain pending until the coordinator
+runs them on its reserved Maxis environment.
+
+## Home and doorways
+
+Finance home opens **Choose a real client** and **View Finance demo**. Its shared
+menu exposes the same live doorway and labels authored scenarios **Demo ·
+fictional data**. Phones use that menu through the existing contextual root.
+All authored /finance/:screen demo destinations remain intact.
+
+The one surface registry and production router own:
+
+- /finance/live/clients: current-team business/person selection.
+- /finance/live/clients/:provider/:teamId/:bindingId/:objectId/:recordId:
+  exact client context; its cold parent is selection, then Finance.
+- /finance/live/*: unknown/malformed live routes refuse before the mock renderer.
+
+financeRouteReference takes organisation from authenticated context, requires
+the route team to equal the selection, validates the shared reference schema
+and preserves the copied binding. A foreign link never changes teams.
+
+Clients businesses and mapped people expose section=finance through the
+existing URL-backed TabBar. Generic mapped-person aliases use the same host.
+Standard native company aliases use the canonical company role when a profile
+mapping is absent. Communications contacts without a CRM assignment retain their
+existing link/create flow; they do not become bill-to records.
+
+The rollout predicate remains sectionFeatureEnabled('finance', user.superAdmin)
+with a selected authenticated team. Organisation roles do not enable the pilot.
+Ineligible reciprocal bookmarks use useRedirect to remove the section and show
+a translated availability notice before mounting a Finance read. Server
+admission remains authoritative.
+
+## Reusable interfaces
+
+- facades/comms-crm/paths.ts owns crmRecordPath; records.ts re-exports it for
+  every existing caller. Generic native-object links preserve exact identity.
+- CrmRecordPicker preserves its original props/callbacks. Its added
+  { control: CrmRecordPickerControlProps } variant adapts authorised data to
+  the same selector control. There is no new CRM reader. Canonical redacted-
+  primary masking, authorityVersion checks and directory scope keys remain.
+- facades/finance-clients/hooks.ts exports admission, capability, paged search,
+  exact resolution and typed failure classification. It calls only the
+  integrated Finance API. Name search uses the canonical explicit native
+  primary-attribute filter; no full-text reader or filter.text is added.
+- ClientFinanceContext accepts { reference: FinanceClientRef } or
+  { crm: { provider, teamId, authorityId, objectId, recordId } }. The CRM form
+  derives identity only from the validated binding and ready native role.
+  Both re-resolve the exact reference through the same API.
+- financeClientPath, financeRouteReference, referenceFromCrm,
+  sameFinanceReference, sameFinanceBinding and financeLeaseValid are pure
+  identity/freshness helpers. Observations remain outside durable identity.
+
+Context shows the current permitted name, returned email/phone fields and
+native identifier, with canonical Clients and reciprocal Finance links. Its
+financial statement is **Financial records are not available yet.** No amount,
+invoice count, risk, prediction, draft/create, issue, send, pay or provider-write
+control is supplied.
+
+Pending, empty, unconfigured, unsupported, denied, unavailable, incompatible
+schema, replaced binding, missing/inaccessible record, source change and
+expired cursor remain distinct. Retry starts a fresh authorised read; cursor
+expiry restarts paging. A replaced binding offers explicit new selection.
+Configuration failures use the existing Customer records settings doorway.
+
+## Freshness, demo and disclosure
+
+Reads reuse session/team content generations and retained-layer visibility.
+Keys include principal/session, selected org/team, binding, observed authority/
+schema revisions and exact record/query scope. They have no placeholder data,
+transport retry, inactive retention or persisted snapshot.
+
+Visible reads renew every 25 seconds and expire within 30 seconds of request
+start. Each cycle retires pending older responses. Hidden/covered layers remove
+protected content and stop reads. Visibility/focus resume starts fresh reads;
+failed renewal removes old labels. Action callbacks also check age, generation
+and current team content. Slow retired responses cannot restore data.
+This is a page-read fence, not another auth framework.
+
+Protected context and picker results use existing data-nessie-private observer
+and screenshot exclusion. The reciprocal Finance section marks its entire
+record host private, suppresses its ordinary profile intro and publishes a
+structural Client Finance title. Live Finance headers also use structural
+titles. ScreenHeader owns shared Help/Chat/native bars; FinanceHelpLayout
+supplies guidance. Protected CRM values are withheld from page observation
+until W11 disclosure parity. The coordinator owns structural Site Agent route
+templates; this change adds no agent Finance business tools.
+
+No live selection enters authored MockNodes, JSON, mock runtime or mock
+assistant context. Leaving live retires its reads; returning re-resolves.
+Demo reset only affects fictional state. Existing fixed-tab projection through
+Clients preserves Finance route/title/Back. No native rebuild is needed.
+All live copy is translated in the seven existing finance catalogs.
+
+## Focused verification source
+
+The coordinator owns package/Turbo/focused-guide registration. No new alias is
+claimed before that wiring lands. Proposed aliases: test:clients-finance-ui
+(render-free) and test:ui:clients-finance (local UI only). Export DATABASE_URL
+for package checks through Turbo, even though the browser helper has no DB calls.
+
+- admin/test/clients-finance.test.ts: exact cold links, forged scope/provider,
+  copied binding, eligible native roles, encoded paths and lease boundaries.
+- admin/test/clients-finance-ui.test.tsx: permitted context, stale binding,
+  rollout/late-principal retirement, failed renewal and hidden-tab resume.
+- Existing crm-reference-picker.test.tsx retains the root's redacted-primary
+  and authority-version regressions and every original caller contract.
+
+From admin/, individual diagnostic runner entries are:
+node scripts/run-tests.mjs unit test/clients-finance.test.ts
+and node scripts/run-tests.mjs ui test/clients-finance-ui.test.tsx.
+Wrap them in the focused Turbo tasks before recording package evidence.
+Also run existing local headless test:e2e:crm-records, test:e2e:crm-profiles,
+test:e2e:crm-person and test:e2e:finance-mock commands on @nessie/admin.
+
+The new real-router entry is node admin/e2e/clients-finance/run.mjs from repo root.
+Set NAV_E2E_ADMIN_PORT to the reserved admin port, CLIENTS_FINANCE_SHOTS_DIR to a
+new absolute external directory, and CHROMIUM_PATH when needed. It reuses the
+existing dev-server launcher, worktree/health checks and headless Chromium.
+It composes complete person/task/CRM and watch fixtures, explicitly handles
+outreach reads and supplies exact Finance responses. Unknown reads fail.
+
+The runner covers 1280/390 widths, actual menu/home entry, homonyms, name search,
+cursor reset, keyboard selection, reciprocal business/person/generic-person
+sections, browser Back/reload, demo/reset isolation, empty/failure states and
+Retry, malformed/foreign/copied-binding refusal, same-team read retirement,
+delayed reads, mounted pilot/team/principal renewal, fixed-tab native messages,
+long names, seven locales and 200% zoom/focus. It records actual revision, host,
+URLs and screenshots externally. Session changes use production refresh
+coordination with controlled HTTP responses. Fixtures do not prove live
+DeepCRM, legal issuance or physical-device behavior.
+
+Run translation, navigation, raw-string, scoped ESLint and mock source-parity
+checks after integration. UI suites remain local and headless, never CI.
+
+## Visibly changed states
+
+Capture matching base/final revision, viewport, theme and state for Finance
+home/menu and business/person record section strips. Include generic-person
+aliases only when materially different. New selection/context/error states have
+no base equivalent: say so in each Before cell. Runner names distinguish
+homonyms/empty, authorised context, capability/resolve failures, copied-binding
+retirement, renewal denial and long-name/translation/zoom states. Do not capture
+unchanged profile details for context. The coordinator owns actual base captures
+and final side-by-side PR evidence.
+
+## Worker evidence and limits
+
+Host: Minis/Windows, Node 24.17.0. Static checks passed: TypeScript 5.9.3
+syntax parsing of 20 changed code files; scoped ESLint; seven-locale translation
+lint; navigation totality (209 routes, 151 surface rows); whitespace checks; and
+the exported raw-copy checker on 9 changed UI files (zero candidates). Existing
+parser/lint dependencies were read from the main checkout without modifying it.
+The raw-copy CLI guard returned without executing on Windows, so its exported
+checker was invoked explicitly. These are lightweight source checks only.
+The worker has no heavy reservation and has not installed dependencies, built
+packages, started a server, run package/SQL/UI suites or captured screenshots.
+Runtime, manual user-flow, physical-device and upstream-account verification
+remain unclaimed. The coordinator must record exact revision/host/outcomes after
+Maxis execution. No central evaluation or build-progress checkbox is changed.

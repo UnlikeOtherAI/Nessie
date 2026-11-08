@@ -241,6 +241,10 @@ export const createAppRouter = (basename = '/') => createBrowserRouter([
       // Dev: the coding work running on the computers the reader can reach.
       // The column beside these two screens is the section (DevSidebarNav).
       { path: '/finance', element: lazyElement(FinancePage, 'list') },
+      { path: '/finance/live/clients', element: lazyElement(FinancePage, 'list') },
+      { path: '/finance/live/clients/:provider/:teamId/:bindingId/:objectId/:recordId',
+        element: lazyElement(FinancePage, 'detail') },
+      { path: '/finance/live/*', element: lazyElement(FinancePage, 'detail') },
       { path: '/finance/:screen', element: lazyElement(FinancePage, 'detail') },
       { path: '/dev/computers/:executorId', element: lazyElement(DevComputerPage, 'detail') },
       { path: '/dev', element: lazyElement(DevHomePage, 'list') },
