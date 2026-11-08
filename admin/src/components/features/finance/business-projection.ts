@@ -7,7 +7,7 @@ import { invoiceTotals, invoiceStatus, lineTotals, movementAllocationBalance, se
 import { invoiceEditorScreens, invoiceHome } from './invoice-editor'
 import { supplierRouteId } from './supplier-record'
 import { visibleNode, type MockNode, type MockScreen, type MockState } from './mock-types'
-import { currencyCode, getReceipt, receiptMinor, receiptMoney } from './receipt-model'
+import { projectSupplierJoins } from './supplier-projection'
 
 const allNodes = (nodes: MockNode[], state?: MockState): MockNode[] => nodes.flatMap(node => node.pane
   || state && !visibleNode(node, state) ? []
@@ -211,52 +211,8 @@ const projectInvoices = (screen: MockScreen, id: string, session: FinanceSession
 
 const projectSuppliers = (screen: MockScreen, id: string, session: FinanceSession): MockScreen | undefined => {
   const b = session.records.business
-  const officeReceipt = getReceipt(session, 'office')!
-  const office = officeReceipt.values
-  const officeAvailable = !['Deleted', 'Duplicate'].includes(officeReceipt.status)
-  const officeAmount = receiptMinor(office.total, office.currency)
-  if (['suppliers', 'suppliers_page_2', 'supplier_picker'].includes(id)) {
-    const query = String(session.fields['supplier_picker:input_1113'] ?? '').toLocaleLowerCase('en-GB')
-    const suppliers = Object.values(b.suppliers).filter(item => !item.mergedInto && item.id !== 'office-duplicate'
-      && (id !== 'supplier_picker' || item.name.toLocaleLowerCase('en-GB').includes(query)))
-    return body(screen, [...controls(screen, session), { id: 'business-suppliers', component: 'section',
-      layout: { separators: 'between' }, children: suppliers.map(item => financeRecordRow(
-        `${id === 'supplier_picker' ? 'business-pick-supplier-' : 'business-supplier-'}${item.id}`, item.name,
-        `${item.category} · ${item.currency}`, item.id === 'power' ? `${money(settlements(session, 'sp224').due)} due`
-          : item.id === 'office' ? !officeAvailable ? `${money(-1200)} after credits` : officeAmount === undefined ? '—'
-            : currencyCode(office.currency) === 'GBP' ? `${money(officeAmount - 1200)} after credits`
-              : `${receiptMoney(office.total, office.currency)} · credit £12.00 GBP` : '',
-        id === 'supplier_picker' ? b.pickerOrigin ?? 'receipt_review'
-          : item.id === 'power' ? 'supplier_power' : item.id === 'eurotrain' ? 'supplier_eurotrain'
-            : item.id === 'cafe' ? 'supplier_cafe' : 'supplier')) }])
-  }
-  if (['supplier', 'supplier_power', 'supplier_cafe', 'supplier_eurotrain'].includes(id)) {
-    const supplierId = supplierRouteId(id, session)
-    const record = b.suppliers[supplierId]!
-    const rows: MockNode[] = [table('business-supplier-profile', [
-      { c0: 'Supplier name', c1: record.name }, { c0: 'Tax number', c1: record.taxNumber },
-      { c0: 'Billing email', c1: record.email }, { c0: 'Address', c1: record.address },
-      { c0: 'Suggested category', c1: record.category }, { c0: 'Expected currency', c1: record.currency },
-      { c0: 'Suggested tax treatment', c1: record.tax },
-    ])]
-    if (supplierId === 'office' && officeAvailable) rows.push(financeRecordRow('receipt-open:office',
-      `${office.supplier} · ${office.reference}`, `${office.date} · ${office.category}`,
-      receiptMoney(office.total, office.currency),
-      officeReceipt.status === 'Ready' ? 'receipt_ready_linked' : 'receipt_review'))
-    if (supplierId === 'office') rows.push(financeRecordRow('business-office-credit',
-      'OfficeLab · CN-1082', 'Credit note', '-£12.00', 'credit_note'))
-    if (supplierId === 'power') rows.push(financeRecordRow('business-power-bill', 'SP-224', 'Studio Power',
-      `${money(settlements(session, 'sp224').due)} due`, 'supplier_bill'))
-    const cafe = getReceipt(session, 'harbour')!, eurotrain = getReceipt(session, 'eurotrain')!
-    if (supplierId === 'cafe' && cafe.status !== 'Deleted') rows.push(financeRecordRow('receipt-open:harbour',
-      cafe.values.reference, cafe.values.supplier, receiptMoney(cafe.values.total, cafe.values.currency), 'receipt_ready'))
-    if (supplierId === 'eurotrain' && eurotrain.status !== 'Deleted') rows.push(financeRecordRow('receipt-open:eurotrain',
-      eurotrain.values.reference, eurotrain.status, receiptMoney(eurotrain.values.total, eurotrain.values.currency),
-      eurotrain.status === 'Ready' ? 'receipt_fx_ready' : 'receipt_fx'))
-    return body(screen, [...rows, ...controls(screen, session).filter(node => node.id !== 'button_1104'
-      || supplierId === 'office' && !b.suppliers['office-duplicate']?.mergedInto),
-    financeButton('business-supplier-defaults', 'Supplier defaults', 'supplier_defaults')])
-  }
+  const joined = projectSupplierJoins(screen, id, session)
+  if (joined) return joined
   if (['supplier_bill', 'supplier_bill_paid', 'supplier_payment', 'power_payment', 'supplier_pay',
     'supplier_pay_confirm', 'supplier_pay_new', 'supplier_pay_new_confirm'].includes(id)) {
     const balance = settlements(session, 'sp224')

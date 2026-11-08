@@ -31,7 +31,8 @@ test('C02-001/C07-001: all ten linked-editor fields commit to one record and can
     input_382: '84.00', select_383: 'Travel', input_384: 'Changed tag' })
   session.fields['invoice_new:unrelated'] = 'keep'
   session = run(session, 'linked_receipt_edit', 'button_387').session
-  assert.deepEqual(Object.values(receiptFieldValues('receipt_review', session)), ['Credit note', 'Changed supplier',
+  assert.deepEqual(Object.entries(receiptFieldValues('receipt_review', session))
+    .filter(([id]) => id !== 'supplier-tax-treatment').map(([, value]) => value), ['Credit note', 'Changed supplier',
     'REV-02', '2026-11-03', 'EUR — Euro', '70.00', '14.00', '84.00', 'Travel', 'Changed tag'])
   for (const screen of ['receipts', 'ready_queue', 'receipt_ready_linked', 'receipt_history']) {
     if (screen !== 'ready_queue') assert.match(text(screen, session), /Changed supplier/)

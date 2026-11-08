@@ -10,12 +10,13 @@ import type { MockScreen } from './mock-types'
 import { projectReceiptIntake } from './intake-projection'
 import { projectReceiptSources } from './receipt-source'
 import { projectIntakeRule } from './intake-rules'
+import { projectReceiptSupplierControls } from './supplier-projection'
 
 export const projectFinanceRecords = (source: MockScreen, id: string, session: FinanceSession,
   screens: Record<string, MockScreen> = {}): MockScreen => {
   let screen = projectReceiptRecord(source, id, session)
   screen = projectLedgerRecord(screen, id, session)
-  screen = projectBusinessRecord(screen, id, session)
+  screen = projectReceiptSupplierControls(projectBusinessRecord(screen, id, session), id, session)
   screen = projectReportRecord(screen, id, session)
   screen = projectTemplateFields(projectTemplateRecord(screen, id, session), id, session)
   screen = projectScheduleForm(projectPreferencesRecord(screen, id, session), id, session)

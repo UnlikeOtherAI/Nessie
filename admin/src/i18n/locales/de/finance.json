@@ -49,7 +49,9 @@
     "supplier": "Geben Sie einen Lieferantennamen und eine gültige Rechnungs-E-Mail ein oder lassen Sie die E-Mail leer.",
     "credit": "Geben Sie einen positiven Gutschriftbetrag bis zur Rechnungssumme und einen Grund ein.",
     "cancelPaid": "Eine Rechnung mit zugeordneten Zahlungen kann nicht storniert werden. Prüfen Sie die Zahlungen oder erstellen Sie eine Gutschrift.",
-    "delivery": "Geben Sie einen Betreff und eine Nachricht ein."
+    "delivery": "Geben Sie einen Betreff und eine Nachricht ein.",
+    "supplierDefaults": "Wählen Sie eine aktive Kategorie, eine unterstützte Währung und eine steuerliche Behandlung.",
+    "supplierMerge": "Wählen Sie vor dem Zusammenführen zwei verschiedene Lieferanten."
   },
   "list": {
     "records": "Einträge",
@@ -78,7 +80,8 @@
       "lines": "Die Positionsbeträge müssen vor dem Markieren als bereit den Belegbeträgen entsprechen.",
       "quantity": "Geben Sie eine positive, endliche Menge mit höchstens sechs Nachkommastellen ein.",
       "lineNet": "Der Nettobetrag muss der Menge mal Einzelpreis entsprechen.",
-      "choice": "Wählen Sie einen Wert, bevor Sie fortfahren."
+      "choice": "Wählen Sie einen Wert, bevor Sie fortfahren.",
+      "supplier": "Wählen Sie erneut einen vorhandenen Lieferanten."
     },
     "editReceipt": "Beleg bearbeiten"
   },
@@ -171,5 +174,15 @@
     "receiptEvidence": "Transaktionsbelege",
     "draftEvidenceHelp": "Diese Belege gehören zum Transaktionsentwurf. Speichern Sie die Transaktion, um die Zuordnung zu bestätigen.",
     "evidenceHelp": "Originaldateien dieses Belegs. Die Finanzwerte stehen in der Transaktion."
+  },
+  "supplierJoins": {
+    "chooseSupplier": "Lieferanten auswählen",
+    "useDefaults": "Lieferantenvorgaben verwenden",
+    "taxTreatment": "Vorgeschlagene steuerliche Behandlung",
+    "retainSupplier": "Lieferanten beibehalten",
+    "editSupplier": "Lieferanten bearbeiten",
+    "clearSearch": "Suche löschen",
+    "supplierDefaults": "Lieferantenvorgaben",
+    "aliases": "Auch bekannt als: {{names}}"
   }
 }

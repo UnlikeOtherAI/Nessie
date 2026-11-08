@@ -49,7 +49,9 @@
     "supplier": "Saisissez le nom du fournisseur et une adresse de facturation valide, ou laissez l’adresse e-mail vide.",
     "credit": "Saisissez un avoir positif ne dépassant pas le total de la facture et un motif.",
     "cancelPaid": "Une facture avec des paiements affectés ne peut pas être annulée. Vérifiez ses paiements ou préparez un avoir.",
-    "delivery": "Saisissez un objet et un message."
+    "delivery": "Saisissez un objet et un message.",
+    "supplierDefaults": "Choisissez une catégorie active, une devise prise en charge et un traitement fiscal.",
+    "supplierMerge": "Choisissez deux fournisseurs différents avant de les fusionner."
   },
   "list": {
     "records": "Enregistrements",
@@ -78,7 +80,8 @@
       "lines": "Les montants des lignes doivent correspondre à ceux du reçu avant de le marquer comme prêt.",
       "quantity": "Saisissez une quantité finie et strictement positive avec au plus six décimales.",
       "lineNet": "Le montant net doit être égal à la quantité multipliée par le prix unitaire.",
-      "choice": "Choisissez une valeur avant de continuer."
+      "choice": "Choisissez une valeur avant de continuer.",
+      "supplier": "Choisissez à nouveau un fournisseur existant."
     },
     "editReceipt": "Modifier le reçu"
   },
@@ -171,5 +174,15 @@
     "receiptEvidence": "Justificatifs de la transaction",
     "draftEvidenceHelp": "Ces justificatifs appartiennent au brouillon de transaction. Enregistrez la transaction pour confirmer leur association.",
     "evidenceHelp": "Fichiers originaux de ce justificatif. Les montants figurent dans la transaction."
+  },
+  "supplierJoins": {
+    "chooseSupplier": "Choisir un fournisseur",
+    "useDefaults": "Utiliser les valeurs par défaut du fournisseur",
+    "taxTreatment": "Traitement fiscal suggéré",
+    "retainSupplier": "Conserver le fournisseur",
+    "editSupplier": "Modifier le fournisseur",
+    "clearSearch": "Effacer la recherche",
+    "supplierDefaults": "Valeurs par défaut du fournisseur",
+    "aliases": "Également connu sous le nom de : {{names}}"
   }
 }

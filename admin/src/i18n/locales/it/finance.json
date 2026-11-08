@@ -49,7 +49,9 @@
     "supplier": "Inserisci il nome del fornitore e un indirizzo di fatturazione valido, oppure lascia vuota l’e-mail.",
     "credit": "Inserisci un accredito positivo entro il totale della fattura e un motivo.",
     "cancelPaid": "Una fattura con pagamenti assegnati non può essere annullata. Verifica i pagamenti o prepara una nota di credito.",
-    "delivery": "Inserisci un oggetto e un messaggio."
+    "delivery": "Inserisci un oggetto e un messaggio.",
+    "supplierDefaults": "Scegli una categoria attiva, una valuta supportata e un trattamento fiscale.",
+    "supplierMerge": "Scegli due fornitori diversi prima di unirli."
   },
   "list": {
     "records": "Record",
@@ -78,7 +80,8 @@
       "lines": "Gli importi delle righe devono corrispondere a quelli della ricevuta prima di contrassegnarla come pronta.",
       "quantity": "Inserisci una quantità positiva e finita con al massimo sei decimali.",
       "lineNet": "Il netto deve essere uguale alla quantità moltiplicata per il prezzo unitario.",
-      "choice": "Scegli un valore prima di continuare."
+      "choice": "Scegli un valore prima di continuare.",
+      "supplier": "Scegli nuovamente un fornitore esistente."
     },
     "editReceipt": "Modifica la ricevuta"
   },
@@ -171,5 +174,15 @@
     "receiptEvidence": "Documenti della transazione",
     "draftEvidenceHelp": "Questi documenti appartengono alla bozza della transazione. Salva la transazione per confermare il collegamento.",
     "evidenceHelp": "File originali di questo documento. Gli importi sono indicati nella transazione."
+  },
+  "supplierJoins": {
+    "chooseSupplier": "Scegli fornitore",
+    "useDefaults": "Usa i valori predefiniti del fornitore",
+    "taxTreatment": "Trattamento fiscale suggerito",
+    "retainSupplier": "Mantieni fornitore",
+    "editSupplier": "Modifica fornitore",
+    "clearSearch": "Cancella ricerca",
+    "supplierDefaults": "Valori predefiniti del fornitore",
+    "aliases": "Conosciuto anche come: {{names}}"
   }
 }

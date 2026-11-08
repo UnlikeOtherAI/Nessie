@@ -49,7 +49,9 @@
     "supplier": "Zadejte název dodavatele a platný fakturační e-mail, nebo e-mail ponechte prázdný.",
     "credit": "Zadejte kladnou částku dobropisu do výše faktury a důvod.",
     "cancelPaid": "Fakturu s přiřazenými platbami nelze zrušit. Zkontrolujte platby nebo připravte dobropis.",
-    "delivery": "Zadejte předmět a zprávu."
+    "delivery": "Zadejte předmět a zprávu.",
+    "supplierDefaults": "Vyberte aktivní kategorii, podporovanou měnu a daňový režim.",
+    "supplierMerge": "Před sloučením vyberte dva různé dodavatele."
   },
   "list": {
     "records": "Záznamy",
@@ -78,7 +80,8 @@
       "lines": "Před označením za připravený musí částky položek odpovídat dokladu.",
       "quantity": "Zadejte kladné konečné množství s nejvýše šesti desetinnými místy.",
       "lineNet": "Základ musí odpovídat množství násobenému jednotkovou cenou.",
-      "choice": "Před pokračováním vyberte hodnotu."
+      "choice": "Před pokračováním vyberte hodnotu.",
+      "supplier": "Vyberte znovu existujícího dodavatele."
     },
     "editReceipt": "Upravit doklad"
   },
@@ -171,5 +174,15 @@
     "receiptEvidence": "Přílohy k transakci",
     "draftEvidenceHelp": "Tyto přílohy patří k rozpracované transakci. Jejich přiřazení potvrdíte uložením transakce.",
     "evidenceHelp": "Originální soubory tohoto dokladu. Finanční údaje najdete v transakci."
+  },
+  "supplierJoins": {
+    "chooseSupplier": "Vybrat dodavatele",
+    "useDefaults": "Použít výchozí hodnoty dodavatele",
+    "taxTreatment": "Navržený daňový režim",
+    "retainSupplier": "Ponechat dodavatele",
+    "editSupplier": "Upravit dodavatele",
+    "clearSearch": "Vymazat hledání",
+    "supplierDefaults": "Výchozí hodnoty dodavatele",
+    "aliases": "Také pod názvem: {{names}}"
   }
 }

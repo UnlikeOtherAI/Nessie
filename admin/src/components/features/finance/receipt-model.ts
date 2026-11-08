@@ -1,8 +1,10 @@
 import type { FinanceSession } from './finance-records'
 import { initialReceiptIntake, type ReceiptIntake } from './intake-model'
+import type { SupplierId } from './business-model'
 
 export type ReceiptFields = {
-  type: string; supplier: string; reference: string; date: string; currency: string
+  type: string; supplier: string; supplierId: SupplierId; taxTreatment: string
+  reference: string; date: string; currency: string
   net: string; tax: string; total: string; category: string; tags: string; reason: string; due: string
 }
 export type ReceiptLine = { id: string; description: string; quantity: string; price: string; tax: string }
@@ -35,6 +37,7 @@ export type ReceiptDomain = {
   sourceTask?: { receiptId: string; mode: 'attach' | 'replace'; returnRoute: string }
 }
 const base: ReceiptFields = { type: 'Receipt', supplier: 'OfficeLab', reference: 'OL-1082', date: '2026-11-02',
+  supplierId: 'office', taxTreatment: 'Use team default',
   currency: 'GBP — British pound', net: '100.00', tax: '20.00', total: '120.00', category: 'Office supplies',
   tags: 'Studio, November', reason: '', due: '' }
 const record = (id: string, values: Partial<ReceiptFields>, status: ReceiptStatus = 'Needs review',
@@ -48,19 +51,19 @@ export const initialReceiptDomain = (): ReceiptDomain => ({
     office: { ...record('office', {}, 'Needs review', 'OfficeLab.pdf', ['front', 'items']), movementId: 'office',
       lines: [{ id: 'office-paper', description: 'Paper', quantity: '2', price: '50.00', tax: '20%' }] },
     'office-email': record('office-email', {}, 'Needs review', 'OfficeLab-email.pdf', ['front', 'items']),
-    harbour: { ...record('harbour', { supplier: 'Harbour Cafe', reference: 'HC-018', date: '2026-11-01',
+    harbour: { ...record('harbour', { supplier: 'Harbour Cafe', supplierId: 'cafe', reference: 'HC-018', date: '2026-11-01',
       net: '20.50', tax: '4.10', total: '24.60', category: 'Meals', tags: '' }, 'Ready'), movementId: 'harbour' },
-    eurotrain: record('eurotrain', { supplier: 'Eurotrain', reference: 'ET-432', date: '2026-11-01',
+    eurotrain: record('eurotrain', { supplier: 'Eurotrain', supplierId: 'eurotrain', reference: 'ET-432', date: '2026-11-01',
       currency: 'EUR — Euro', net: '', tax: '', total: '49.00', category: 'Travel', tags: '' }),
-    tokyo: record('tokyo', { supplier: 'Tokyo Stationery', reference: '', currency: 'JPY — Japanese yen',
+    tokyo: record('tokyo', { supplier: 'Tokyo Stationery', supplierId: '', reference: '', currency: 'JPY — Japanese yen',
       net: '', tax: '', total: '1200', tags: '' }),
-    kuwait: record('kuwait', { supplier: 'Kuwait Supplies', reference: '', currency: 'KWD — Kuwaiti dinar',
+    kuwait: record('kuwait', { supplier: 'Kuwait Supplies', supplierId: '', reference: '', currency: 'KWD — Kuwaiti dinar',
       net: '', tax: '', total: '12.345', tags: '' }),
-    internet: record('internet', { supplier: 'Studio internet', reference: 'Internet', date: '2026-10-28',
+    internet: record('internet', { supplier: 'Studio internet', supplierId: '', reference: 'Internet', date: '2026-10-28',
       net: '40.00', tax: '8.00', total: '48.00', category: 'Utilities', tags: '' }),
-    damaged: record('damaged', { supplier: 'Paper Depot', reference: 'PD-493', date: '2026-10-29',
+    damaged: record('damaged', { supplier: 'Paper Depot', supplierId: '', reference: 'PD-493', date: '2026-10-29',
       net: '62.50', tax: '12.50', total: '75.00', tags: '' }, 'Failed', 'Damaged_scan.pdf'),
-    locked: record('locked', { type: 'Supplier invoice', supplier: 'Riverside Repairs', reference: 'RR-023',
+    locked: record('locked', { type: 'Supplier invoice', supplier: 'Riverside Repairs', supplierId: '', reference: 'RR-023',
       net: '150.00', tax: '30.00', total: '180.00', due: '2026-11-20', tags: '' }, 'Failed', 'Locked_invoice.pdf'),
   }, drafts: {}, selectedId: 'office', nextId: 1, duplicate: { kind: 'pending', canonicalId: 'office', reason: '', revision: 0 },
   conflicts: { office: { field: 'total', status: 'open' } }, errors: {}, lineEditors: {},
@@ -96,7 +99,7 @@ export const receiptSourceAvailable = (session: FinanceSession, receiptId: strin
   return Boolean(receipt && receipt.status !== 'Deleted'
     && receipt.sources.some(source => source.id === (sourceId ?? receipt.sourceId) && source.available))
 }
-export const newManualReceipt = (id: string): ReceiptRecord => ({ ...record(id, { supplier: '', reference: '',
+export const newManualReceipt = (id: string): ReceiptRecord => ({ ...record(id, { supplier: '', supplierId: '', reference: '',
   net: '', tax: '', total: '', tags: '' }), sources: [], sourceId: undefined, reviewMethod: 'manual' })
 export const currencyCode = (value: string): string => value.slice(0, 3)
 export const currencyPrecision = (currency: string): number => currencyCode(currency) === 'JPY' ? 0
