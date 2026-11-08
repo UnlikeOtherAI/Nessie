@@ -84,14 +84,19 @@ It fixes SCM restart rights, read-only peer metadata access, nonblocking pipe
 acceptance/reads, OS-resolved worker environment and the mandatory marker-lock read.
 Real Windows-common 38, native 32 and integration 5 tests passed on Maxis.
 
-Signed candidate 1.0.10 at `99a4cb88b2198791635ee882653587edac1406c3`
+Signed candidate 1.0.11 at `9d8fef9d0ef5106753cf84a0cdf8b45ae56299c4`
 installed normally on Maxis with both services running and automatic. Its MSI
-SHA-256 is `e5673c8ad33df831df0c670b958f4613e35463a0a4bb29942616130e7d7a832a`.
-The non-elevated desktop token passed exact version/source, stable/default-auto,
-off/readback/restore and Check controls. Its retained worker completed catalog
-checks, recorded zero failures and returned to idle without a state reset.
-The installed managed CLI still rejects launch; its custody-service peer is being
-diagnosed. The typed Windows CLI doorway remains on the separate feature branch.
+SHA-256 is `315c2e7307a46b65838321c48bcf6f4b5a1b87eb70e186e8827f568b598f5480`
+and size is 50,593,792 bytes. The non-elevated desktop token passed exact
+version/source, stable/default-auto, off/readback/restore and Check controls.
+The worker completed catalog checks and returned idle without a state reset.
+The managed CLI now passes under the same ordinary desktop token, including
+after a normal SCM service restart. Runtime admission has a separate fixed
+local pipe; pairing-control permissions and signed kernel custody proofs remain
+enforced. Native checks passed 39 common, 31 native, five integration and 58
+service tests; all four public CI checks passed on that source. The app GUI,
+computer reconnect and machine-restart upgrade journeys are still unverified.
+The typed Windows CLI doorway remains on the separate feature branch.
 No candidate in this run is published, and none establishes A-to-B acceptance.
 
 Kelpie's existing connection on Dictator now returns UNAUTHORIZED. Desktop-session
