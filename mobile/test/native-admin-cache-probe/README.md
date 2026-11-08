@@ -11,3 +11,9 @@ into the separate `.app` directory, and install it on an existing compatible
 simulator. Preserve the source revision and JSON result outside the worktree.
 This is a capability probe, not the production cache implementation or evidence
 for an authenticated Nessie flow.
+
+The probe also loads a complete WebKit archive and compares its cookie, local
+storage and CacheStorage context with the preceding regular HTTPS document.
+Check the final `mode` and all persistence fields, not just module or worker
+success. At ed7e993727, archived resources loaded but those stores were isolated;
+that result rules out using the archive as the current authentication context.
