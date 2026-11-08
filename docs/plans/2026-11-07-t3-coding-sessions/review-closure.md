@@ -112,12 +112,15 @@ shim was introduced. This is synthetic portable execution evidence, not
 packaged or native eligibility. V05's ordinary consumers, second fresh build
 comparison, final request aggregate and plugin rerun remain resource-blocked.
 
-No normal workspace export currently exposes the generated engine runtime and
-portable types. T04 cannot consume a verifier's artifact path. After the producer
-is qualified, its package owner must register that export and its Turbo build
-prerequisite on the existing source namespace and Effect singleton. Any authored
-import adapter in the same graph also needs explicit graph registration. The
-existing contracts package and synthetic co-build probe are not that boundary.
+T02C's [normal package boundary](../../../executor/docs/session-engine-package.md)
+adds `@nessie/t3-session-source/engine` and the frozen `prepare:engine` producer
+prerequisite after closing the held frozen-source gates. Engine/contracts share
+one patched snapshot and portable contract type source, with external Effect
+4.1.2 resolved by ordinary consumers. The exact authored-file registry admits
+future T04 adapters; none are implemented here. The package record owns final
+runtime/type/hash and portable Node 22 evidence. Synthetic probe artifacts remain
+non-distributable and cannot become T04 imports. This boundary does not provide
+installed custody, canonical secret delivery or an executing lifecycle.
 
 The separate operational request is complete: Maxis, Minis and Mac have their
 Labs gates enabled and all six managed peer directions passed identity/project
@@ -220,16 +223,21 @@ with one standing-policy fixture lacking a canonical session index; declaration
 checks passed 105 of 108, missing the three original-contract build mappings;
 and vault create/card routes reached the real metadata lock but Prisma could
 not deserialize the selected PostgreSQL advisory-lock void result. V03 owns
-the narrow SQL-result and fixture corrections. The package-registration owner
-will map contracts, settings and relay to the existing generated
-`dist/types/index.d.ts`, `settings.d.ts` and `relay.d.ts` files. These corrections
-and their rerun gates are not yet passes.
+the narrow SQL-result and fixture corrections. Private checkpoint
+`22c6cba432253c13b99b00475999ec2894e70cd1` maps contracts, settings and relay to
+`dist/types/index.d.ts`, `settings.d.ts` and `relay.d.ts`; the normal package adds
+the engine mapping. The full private declaration rerun remains with V03's own
+prepared prerequisites after T02C releases PRIMARY. Source mappings are not a
+claim that this deferred gate passed.
 
-The next coherent engine tranche first closes the held qualification gates in
-the released primary lane, then registers the normal generated runtime/type
-package and Turbo producer prerequisite. It retains the existing source/tag
-interfaces and single Effect graph. This joins qualification to the package T04
-actually needs, instead of starting another isolated proof-only tranche.
+T02C's public `20adc0bd1e1f673d716346d8ca81edee3c4bfe90` closes the held frozen
+qualification gates: new A/B exact reproduction, ordinary library-checking
+consumers, current 14/27 request checks, both plugin orders and 18 protocol tests.
+The project fixture correction uses the original `title` and input `commandId`;
+production codecs and target extraction remain unchanged. The following normal
+package implementation retains the original source/tag interfaces and one
+ordinary consumer Effect root. Its final qualification lives in the package
+record linked above.
 
 The next usable milestone is one disposable original-client coding journey
 through Nessie admission, executor transport and an admitted provider. It needs

@@ -18,7 +18,8 @@ external imports other than Effect. No installed T3 state is consulted.
 | `@nessie/t3-session-source/contracts` | `dist/contracts.js` | `dist/types/index.d.ts` |
 | `@nessie/t3-session-source/contracts/settings` | `dist/settings.js` | `dist/types/settings.d.ts` |
 | `@nessie/t3-session-source/contracts/relay` | `dist/relay.js` | `dist/types/relay.d.ts` |
-| `@nessie/t3-session-source/build` | `input.mjs` | Build-time Node ESM interface |
+| `@nessie/t3-session-source/engine` | `dist/engine.js` | `dist/engine-types/index.d.ts` |
+| `@nessie/t3-session-source/build` | `dist/build/input.mjs` | Build-time Node ESM interface |
 | `@nessie/executor-protocol/t3-session` | `dist/t3-session/index.js` | `dist/t3-session/index.d.ts` |
 | `@nessie/schemas/t3-session` | `dist/t3-session/index.js` | Private re-export subpath |
 | `@nessie/schemas/t3-session/server` | `dist/t3-session/receipts.js` | Node-only fingerprint/evidence primitives |
@@ -28,6 +29,15 @@ The root schema barrels remain unchanged. Browser entrypoints contain the origin
 They do not import the T3 server composition, provider SDKs or native credentials.
 The original MIT licence accompanies generated artifacts; first-party build and
 transport code retains the executor's FSL licence.
+
+The [engine package](../../../executor/docs/session-engine-package.md) now
+registers one split engine/contracts graph over the exact four-family snapshot.
+Both type closures share the patched contract source. Its declared `prepare:engine`
+prerequisite performs only the frozen public producer setup. Normal consumers
+resolve external Effect 4.1.2 through ordinary packages. Importing the engine or
+constructing its factories starts no lifecycle; higher execution ports remain
+required. The exact authored-input registry is the admission seam for T04's
+future import adapters. Package qualification does not bind the transport ledger.
 
 TypeScript 5.9.3 checks the original source with strict settings. Expanding several
 upstream inferred types into declarations exceeds TS7056. Declaration barrels

@@ -11,6 +11,7 @@
       "@nessie/t3-session-source/contracts": ["../executor/packages/t3-session-source/dist/types/index.d.ts"],
       "@nessie/t3-session-source/contracts/settings": ["../executor/packages/t3-session-source/dist/types/settings.d.ts"],
       "@nessie/t3-session-source/contracts/relay": ["../executor/packages/t3-session-source/dist/types/relay.d.ts"],
+      "@nessie/t3-session-source/engine": ["../executor/packages/t3-session-source/dist/engine-types/index.d.ts"],
       "@nessie/executor-support": ["../executor/packages/support/dist/index.d.ts"],
       "@nessie/executor-support/*": ["../executor/packages/support/dist/*.d.ts"],
       "@nessie/local-inference-host": ["../executor/packages/local-inference-host/dist/index.d.ts"],
