@@ -130,7 +130,8 @@ test('same shared context shows only permitted CRM context and truthful unavaila
   const ui = await mount()
   try {
     await ui.render()
-    await ui.waitFor(() => ui.text().includes('Permitted exact person'))
+    await ui.waitFor(() => ui.text().includes('Permitted exact person')
+      && ui.text().includes('Finance records could not be read. Try again.'))
     assert.ok(ui.text().includes('Finance records could not be read. Try again.'))
     assert.ok(ui.text().includes('permitted@example.invalid'))
     assert.ok(ui.dom.window.document.querySelector('[data-client-finance-context][data-nessie-private]'))
