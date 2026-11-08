@@ -165,12 +165,28 @@ try {
       await page.goto(adminUrl + fixture.path())
       await page.getByText(copy.drafts.contextHint, { exact: true }).waitFor()
       await page.evaluate(() => { document.documentElement.style.zoom = '2' })
+      await page.locator('[data-client-finance-context] h2').scrollIntoViewIfNeeded()
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false,
+        locale + ': enlarged client context must fit the phone width')
+      await page.screenshot({ path: resolve(shots, '390-zoom-top-' + locale + '.png'), fullPage: true })
+      const drafts = page.getByRole('button', { name: copy.drafts.clientDrafts, exact: true })
+      await drafts.scrollIntoViewIfNeeded(); await drafts.focus()
+      assert.equal(await drafts.evaluate(element => element === document.activeElement), true)
+      assert.ok(await drafts.evaluate(element => {
+        const box = element.getBoundingClientRect()
+        return box.left >= 0 && box.right <= innerWidth && element.scrollWidth <= element.clientWidth
+      }), locale + ': full draft action must remain inside the viewport')
+      await page.screenshot({ path: resolve(shots, '390-zoom-drafts-' + locale + '.png'), fullPage: true })
       const action = page.getByRole('button', { name: copy.live.openClient, exact: true })
       await action.scrollIntoViewIfNeeded(); await action.focus()
       assert.equal(await action.evaluate(element => element === document.activeElement), true)
+      assert.ok(await action.evaluate(element => {
+        const box = element.getBoundingClientRect()
+        return box.left >= 0 && box.right <= innerWidth && element.scrollWidth <= element.clientWidth
+      }), locale + ': lower reciprocal action must remain inside the viewport')
       assert.equal((await page.locator('body').innerText()).includes('drafts.contextHint'), false)
       await page.screenshot({ path: resolve(shots, '390-zoom-' + locale + '.png'), fullPage: true })
-      evidence.push({ width: 390, name: 'zoom-' + locale, url: page.url() })
+      evidence.push({ width: 390, name: 'zoom-' + locale, captures: ['top', 'drafts', 'lower'], url: page.url() })
     } finally { await context.close() }
   }
   completed = true

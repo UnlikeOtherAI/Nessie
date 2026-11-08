@@ -18,7 +18,7 @@ export const ClientDraftDoorway = ({ reference }: { reference?: FinanceClientRef
   if (!capabilities.data || !capabilities.canUse()) return null
   return <div className="grid min-w-0 gap-3 [overflow-wrap:anywhere]">
     <button className="admin-button admin-button-secondary admin-button-wrap min-h-11 justify-self-start" type="button"
-      onClick={() => { void navigate() }}>{t(reference ? 'drafts.clientDrafts' : 'drafts.title')}</button>
+      onClick={() => { void navigate() }}>{t(reference ? 'drafts.clientDrafts' : 'drafts.allDrafts')}</button>
     {failed ? <FinanceDraftState state="unavailable" /> : null}
   </div>
 }

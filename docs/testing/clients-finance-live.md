@@ -7,8 +7,9 @@ runs them on its reserved Maxis environment.
 
 ## Home and doorways
 
-Finance home opens **Choose a real client** and **View Finance demo**. Its shared
-menu exposes the same live doorway and labels authored scenarios **Demo ·
+Finance home opens **Invoice drafts**, **Choose a real client** and **View Finance demo**.
+The draft doorway requires independent current Finance View. Its shared
+menu exposes the same live doorways and labels authored scenarios **Demo ·
 fictional data**. Phones use that menu through the existing contextual root.
 All authored /finance/:screen demo destinations remain intact.
 
@@ -44,28 +45,44 @@ admission remains authoritative.
   the same selector control. There is no new CRM reader. Canonical redacted-
   primary masking, authorityVersion checks and directory scope keys remain.
 - facades/finance-clients/hooks.ts exports admission, capability, paged search,
-  exact resolution and typed failure classification. It calls only the
-  integrated Finance API. Name search uses the canonical explicit native
+  exact resolution and typed failure classification. Configuration repair reads
+  the existing /api/comms/crm-authorities entitlement through the same short-lived
+  page-read lease; it exposes settings only for the selected team's canConfigure.
+  Name search uses the canonical explicit native
   primary-attribute filter; no full-text reader or filter.text is added.
 - ClientFinanceContext accepts { reference: FinanceClientRef } or
   { crm: { provider, teamId, authorityId, objectId, recordId } }. The CRM form
   derives identity only from the validated binding and ready native role.
   Both re-resolve the exact reference through the same API.
 - financeClientPath, financeRouteReference, referenceFromCrm,
-  sameFinanceReference, sameFinanceBinding and financeLeaseValid are pure
+  sameFinanceReference, sameFinanceBinding, currentFinanceClient and financeLeaseValid are pure
   identity/freshness helpers. Observations remain outside durable identity.
 
-Context shows the current permitted name, returned email/phone fields and
-native identifier, with canonical Clients and reciprocal Finance links. Its
-financial statement is **Financial records are not available yet.** No amount,
-invoice count, risk, prediction, draft/create, issue, send, pay or provider-write
-control is supplied.
+Context puts the current permitted name first in the private body, followed by
+one **View drafts** action for that exact reference, returned contact fields and
+one reciprocal action: **View in Finance** from Clients, **View client in Clients**
+from Finance. Team-wide inventory stays in the Finance menu. A CRM-refused
+Clients host without an admitted exact binding retains an explicitly labelled
+**All invoice drafts** fallback under independent Finance View. An existing exact
+reference retains its filtered draft doorway during CRM refusal. No amount,
+invoice count, risk, prediction, issue, send, pay or provider-write action is added.
+Issued invoices, balances and forecasts remain unavailable on this surface.
 
 Pending, empty, unconfigured, unsupported, denied, unavailable, incompatible
 schema, replaced binding, missing/inaccessible record, source change and
 expired cursor remain distinct. Retry starts a fresh authorised read; cursor
-expiry restarts paging. A replaced binding offers explicit new selection.
-Configuration failures use the existing Customer records settings doorway.
+expiry restarts paging. A retired copied link offers explicit new selection.
+A capability-level binding change explains that the team's source changed and
+offers the existing Customer records settings doorway only under fresh current
+configuration permission. Retry can discover a repaired source; neither path
+automatically rebinds old references or retained drafts.
+
+The shared picker has persistent **Record type** and **Search clients** labels
+on Finance hosts. Navigable client rows use the shared chevron; party selection
+rows do not. Both preserve exact native IDs and permitted distinguishing fields.
+First-use empty results differ from a nonempty search with no match. The
+[navigation follow-up guide](clients-finance-navigation-followup.md) records the
+draft filter, role-specific chooser wiring and required fresh captures.
 
 ## Freshness, demo and disclosure
 
