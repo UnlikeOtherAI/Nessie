@@ -8,6 +8,7 @@ import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import '../../src/styles.css'
 import { KelpieComposerFixture } from './composer'
+import { KelpieNativeFixtureProvider } from './native-provider'
 
 const devices: KelpieAccountDevice[] = ['ready', 'paused', 'offline', 'revoked'].map((status, i) => ({
   id: `aaaaaaaa-0000-4000-8000-00000000000${i + 1}`, installationId: `bbbbbbbb-0000-4000-8000-00000000000${i + 1}`,
@@ -55,5 +56,5 @@ const root = document.querySelector('#root')
 if (!(root instanceof HTMLElement)) throw new Error('Kelpie fixture root missing.')
 document.documentElement.dataset.theme = 'nessie'
 void initializeLocalization().then(() => createRoot(root).render(
-  <BrowserRouter><LocalBackProvider><Fixture /></LocalBackProvider></BrowserRouter>,
+  <BrowserRouter><LocalBackProvider><KelpieNativeFixtureProvider><Fixture /></KelpieNativeFixtureProvider></LocalBackProvider></BrowserRouter>,
 ))
