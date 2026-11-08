@@ -150,6 +150,11 @@ try {
     assert.deepEqual((await records()).ledger, retainedBefore)
     await click('Undo this import', 'import_undo')
     await click('Remove 5 unchanged entries', 'import_undo_result')
+    const retainedRow = active('import_undo_result').getByRole('button', { name: /Studio Cleaners/ })
+    assert.ok(await retainedRow.evaluate(node => {
+      const box = node.getBoundingClientRect()
+      return box.width >= 200 && box.height < 200
+    }), 'The retained imported record has a readable, clickable layout')
     await page.getByRole('button', { name: /Studio Cleaners/ }).click(); await at('transaction')
     assert.ok((await active('transaction').innerText()).includes('65.00'))
     await click('Back', 'import_undo_result')
