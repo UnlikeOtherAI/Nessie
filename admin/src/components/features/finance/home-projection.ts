@@ -11,7 +11,7 @@ import type { MockNode, MockScreen } from './mock-types'
 const text = (id: string, key: string, values?: Record<string, unknown>): MockNode => ({ id, component: 'paragraph',
   props: { textKey: key, textValues: values } })
 const control = (id: string, key: string, route: string): MockNode => ({ ...financeButton(id, '', route),
-  props: { labelKey: key } })
+  props: { labelKey: key }, taskDismiss: key === 'cancel' })
 const group = (id: string, children: MockNode[]): MockNode => ({ id, component: 'section',
   layout: { separators: 'between' }, children })
 const money = (minor: number, currency: string) => financeMoney(ledgerAmount(minor, currency), currency)

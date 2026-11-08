@@ -1,5 +1,15 @@
 import { visibleNode, type MockNode, type MockState } from './mock-types'
 
+export const findFinanceTaskDismiss = (nodes: MockNode[], state: MockState): MockNode | undefined => {
+  for (const node of nodes) {
+    if (!visibleNode(node, state)) continue
+    if (node.component === 'button' && node.taskDismiss) return node
+    const nested = findFinanceTaskDismiss(node.children ?? [], state)
+    if (nested) return nested
+  }
+  return undefined
+}
+
 export const findFinanceTaskControl = (nodes: MockNode[], id?: string): MockNode | undefined => {
   if (!id) return undefined
   for (const node of nodes) {
