@@ -506,3 +506,54 @@ second daemon is proposed. Native16 also received the exact original immutable
 Claude history companion requirements. Actual SDK serialization, full executing
 entry/inspect/open, recovery/clearance and the installed user/tool journeys remain
 unqualified and incomplete; no native launch, upgrade or installation ran here.
+
+## Cold graph and held receipt checkpoint
+
+Public `83b6b94` separates original target selection from full launch construction.
+`ThreadLaunchSelectionInput` contains only command/thread/reuse/project/model
+selection. `SessionControl.prepareLaunchTarget(input)` has no provenance argument;
+`toAdmittedLaunchInput(input, provenance)` retains the original full authorized
+conversion. Inspection cannot invent an origin. Original launch still creates its
+full command with authenticated provenance and original receipt/digest semantics.
+It uses the same scope-owned target selection; the runtime opaque selection also
+rechecks the full original request and configured settings.
+
+`makeSessionEngineGraph` uses one Effect memo map and scope for cold inspection
+and later existing runtime activation. Separate phase builds share original
+stores/outbox/IDs/selection instead of constructing a second engine. Cold
+inspection builds no provider, orchestrator, thread-management live constructor,
+workspace probe or worker. Consumer fixtures retain actual SQL/settings needs
+and check absent provider/session/cleanup requirements. Three new runtime
+fixtures cover shared ID selection, scope retirement and provenance separation.
+
+Authorized public `7b7ad417588be5472179eb5e1474b76cececc528` was merged and pushed
+as `18343a936f73f42fab6b6b12cf9bf3790aec30c0`; private
+`a804e6103d648a3811d7b79d3c67867f633a05cf` was fast-forwarded and pushed.
+Shared extraction/files/control JSON manifests were regenerated from the combined
+original source. The coordinator retains serial manifest integration/qualification.
+
+Public `47e02b5` adds `prepareSessionExecutionGraph` and
+`recognizeSessionExecutionGraph`. The first consumes an actual physical
+`T3ExecutionResourceScope`, decodes original settings, selects exact issued HOME
+references and calls the concrete native graph-signing client. No signer callback
+or daemon DTO supplies proof. The exact verified receipt is held with the original
+selection in a scope-only opaque record; the second checks later admitted delivery
+against it and rechecks the source/configuration. Neither function grants reserve,
+workspace, provider, credential or launch effects. Two additional fixtures reject
+forged graph records and callback-asserted physical scopes.
+
+Source-only verification: 123 composed patched modules and 11 local modules parsed
+with builtin Node facilities at 256 MiB for the cold split; four more modules
+parsed for the resource/receipt binding. Whitespace and local line caps passed.
+No module linking/application evaluation, compiler, test suite, SQL, native
+process, browser, upgrade/install or user/tool journey ran. All new fixtures are
+UNRUN. The executor indexed pin remains exactly `7bfc7da24ecc5908004c367e6f21121ad3c83bd8`.
+
+Physical source is adding `withReadonlySourceSnapshot` on the same execution
+resource scope, owning the source transaction and fixed named reads; runtime owns
+the subsequent original privacy projection, destination baseline journal and
+isolated executing writer. It will not reopen the source, nest a source transaction
+or activate passive retained state. The protected startup parser/creator and
+corrected resource loader still need parent integration. Fixed entry, full
+inspect/open registration, admitted SDK serialization, immutable history child,
+recovery/clearance and installed manual flows remain incomplete.
