@@ -195,7 +195,8 @@ export const kelpieTool = (toolName: string, args: Record<string, unknown>, cont
       if (input.action === 'open') {
         if (selectedDeviceId) throw new Error('This message selected a connected browser. Use that selection directly.')
         context.consumedSources.add({ scopeType: 'user', scopeId: requesterUserId })
-        return { outputPreview: JSON.stringify(await presentKelpieOnSendingDevice(context, owner, requesterUserId, teamId)) }
+        const presented = await presentKelpieOnSendingDevice(context, owner, requesterUserId, teamId)
+        return { outputPreview: JSON.stringify(presented) }
       }
       context.consumedSources?.add({ scopeType: 'user', scopeId: requesterUserId })
       return { outputPreview: JSON.stringify({ selectedDeviceId,

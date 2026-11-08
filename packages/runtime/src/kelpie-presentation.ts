@@ -18,7 +18,8 @@ export const kelpieSendingClientId = async (db: PrismaClient, input: { messageId
     userId: requesterUserId, role: 'user', deletedAt: null }, select: { metadata: true } })
   const metadata = message?.metadata
   const client = metadata && typeof metadata === 'object' && !Array.isArray(metadata)
-    && metadata.authorship === PERSON_MESSAGE_AUTHORSHIP ? z.string().uuid().safeParse(metadata.nativeBrowserClientId) : null
+    && metadata.authorship === PERSON_MESSAGE_AUTHORSHIP
+    ? z.string().uuid().safeParse(metadata.nativeBrowserClientId) : null
   return client?.success ? client.data : null
 }
 

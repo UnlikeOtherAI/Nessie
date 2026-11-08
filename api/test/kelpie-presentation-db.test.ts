@@ -24,7 +24,8 @@ dbTest('the authenticated Browser interface binds readiness to the requesting do
     teamId: f.team.id, threadId: f.thread.id, messageId: message.id, runId: f.run.id, toolCallId: call.id })
   let actor = f.input.resumeState.actorContext
   const app = Fastify()
-  registerKelpiePresentationRoutes(app, { prisma: f.prisma, requireActorContext: () => actor } as unknown as RouteDeps, {
+  const deps = { prisma: f.prisma, requireActorContext: () => actor } as unknown as RouteDeps
+  registerKelpiePresentationRoutes(app, deps, {
     settings: { authBaseUrl: f.owner.issuer, clientSecret: 'test-only', sourceDomain: 'api.example.test',
       configUrl: 'https://api.example.test/config.jwt', kid: 'test',
       privateKeyPem: pair.privateKey.export({ format: 'pem', type: 'pkcs8' }).toString() },

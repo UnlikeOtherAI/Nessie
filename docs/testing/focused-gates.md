@@ -1058,3 +1058,10 @@ boundary: immutable document binding, replay deadline, requester/team/thread
 isolation, canonical gateway readiness, revocation, tool denial, cancellation,
 expiry and terminal failure. The embedded browser journey also checks the
 connection-reference event without treating a fixture as UOA authorization.
+
+The authenticated API `test:kelpie` gate also exercises presentation list and
+acknowledgement through the real Fastify routes, including a changed client or
+selected team. The local headless doorway journey mounts the production
+presentation subscriber with a synthetic native peer and real shared socket
+parser; it covers delayed grant readiness, authorization failure, document
+isolation and duplicate announcements at 1280/390.

@@ -33,7 +33,9 @@ export const useNativeKelpiePresentation = (threadId: string | undefined, client
           if (!current() || request.clientId !== clientId || request.threadId !== threadId
             || Date.parse(request.expiresAt) <= Date.now() || completed.has(request.id)) continue
           let installationId: string | null = null
-          try { installationId = await requestConnectNativeKelpie() } catch { /* Report failure to the waiting assistant. */ }
+          try { installationId = await requestConnectNativeKelpie() } catch {
+            // Report failure to the waiting assistant.
+          }
           if (!current()) return
           const body = installationId ? { clientId, status: 'ready', installationId } : { clientId, status: 'failed' }
           while (current() && Date.now() < Date.parse(request.expiresAt)) {

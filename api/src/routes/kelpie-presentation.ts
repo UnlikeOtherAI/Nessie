@@ -22,11 +22,13 @@ export const registerKelpiePresentationRoutes = (app: FastifyInstance, deps: Rou
       sendApiError(reply, 403, 'BROWSER_PERSON_REQUIRED', 'Browser requires the requesting person.'); return null
     }
     const teamId = selectedTeamIdOf(actor.tenant)
-    const thread = await findThreadForUser(deps.prisma, query.threadId, actor.actor.actorId, actor.tenant.organizationId,
+    const thread = await findThreadForUser(
+      deps.prisma, query.threadId, actor.actor.actorId, actor.tenant.organizationId,
       teamId, actor.actionContext.uoaIdentity, actor.actionContext.uoaTeamRoles, actor)
     if (!thread || !teamId) { sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found'); return null }
     const owner = await resolveKelpieOwner(deps.prisma, actor, accessDeps)
-    return { owner, requesterUserId: actor.actor.actorId, organizationId: actor.tenant.organizationId, teamId, ...query }
+    return { owner, requesterUserId: actor.actor.actorId,
+      organizationId: actor.tenant.organizationId, teamId, ...query }
   }
   const respond = async (reply: Parameters<RouteDeps['requireActorContext']>[1], action: () => Promise<unknown>) => {
     reply.header('Cache-Control', 'private, no-store')

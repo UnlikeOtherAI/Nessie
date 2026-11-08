@@ -72,6 +72,7 @@ dbTest('failed presentation is terminal and cannot acquire another ready device'
   await claimKelpieConnection(f.prisma, f.owner, { ...f.hello, capabilities: ['browser.control.v1'] })
   assert.equal(await completeKelpiePresentation(f.prisma, f.scope, f.request.id, f.hello.installationId), false)
   assert.equal((await readKelpiePresentation(f.prisma, f.scope, f.request.id))?.status, 'failed')
-  await f.prisma.message.update({ where: { id: f.message.id }, data: { metadata: { nativeBrowserClientId: f.clientId } } })
+  await f.prisma.message.update({ where: { id: f.message.id },
+    data: { metadata: { nativeBrowserClientId: f.clientId } } })
   await assert.rejects(createKelpiePresentation(f.prisma, f.input), /no built-in Browser/)
 })
