@@ -23,7 +23,7 @@ databaseTest('availability loss retains identities, aliases and tombstones witho
   const result = await f.prisma.$transaction(tx => inspectT3SourceCurrentness(tx, f.source))
   assert.equal(result.available, false)
   assert.equal(result.metadataComplete, false)
-  assert.equal(result.catalogOrder, 'required_unbound')
+  assert.equal(result.catalogOrder, 'incomplete')
   await assert.rejects(recordT3SourceUnavailable(f.prisma, f.signed('t3_catalog', {
     operation: 't3.catalog.unavailable', environmentId: f.environmentId,
     physicalRootKey: f.source.physicalRootKey, captureGeneration: 'generation:old',

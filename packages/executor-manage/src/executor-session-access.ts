@@ -81,6 +81,9 @@ export const sessionGrantWhere = async (
   const shared: Prisma.ExecutorHostSessionWhereInput = organization.externalOrgId
     ? boundShared : { shares: { some: { userId } } }
   return {
+    // Original T3 mappings use the prospective/continuity catalog authority.
+    // Pairing ownership and legacy native shares must never disclose them.
+    t3Source: { is: null },
     executor: {
       AND: [team],
       organizationId: viewer.organizationId, removedAt: null, scopeKind: 'private',

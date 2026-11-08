@@ -6,7 +6,8 @@ export type T3SourceIdentity = { executorId: string; environmentId: string; phys
 /** Take these locks for every source attachment, hydration, publication and
  * capture advance, including first insert. Trigger invalidation alone races it.
  */
-export async function lockT3Source(tx: Prisma.TransactionClient, input: T3SourceIdentity) {
+export async function lockT3Source(tx: Prisma.TransactionClient, input: T3SourceIdentity,
+  options: { allowConflict?: boolean } = {}) {
   await tx.$queryRaw(Prisma.sql`SELECT environment_id FROM executor_t3_environments
     WHERE executor_id = ${input.executorId}::uuid AND environment_id = ${input.environmentId} FOR UPDATE`)
   await tx.$queryRaw(Prisma.sql`SELECT physical_root_key FROM executor_t3_source_roots
@@ -19,8 +20,8 @@ export async function lockT3Source(tx: Prisma.TransactionClient, input: T3Source
     executorId_physicalRootKey: { executorId: input.executorId, physicalRootKey: input.physicalRootKey },
   } })
   requireT3(environment && root && root.environmentId === input.environmentId, 'T3_SOURCE_NOT_ADMITTED')
-  requireT3(!environment.sourceConflict, 'T3_SOURCE_CONFLICT')
-  return root
+  requireT3(options.allowConflict || !environment.sourceConflict, 'T3_SOURCE_CONFLICT')
+  return { ...root, sourceConflict: environment.sourceConflict }
 }
 
 /** Internal metadata predicate, never a user-facing catalogue or a read grant.
@@ -35,13 +36,15 @@ export async function inspectT3SourceCurrentness(tx: Prisma.TransactionClient, i
       { legacyHydratedGeneration: null }, { legacyHydratedGeneration: { not: generation ?? '' } },
       { importState: { not: 'history_ready' } }, { captureDigest: null }, { sourceHighWater: null }],
   } })
+  const ordered = generation !== null && await tx.executorT3CatalogPublication.count({ where: {
+    executorId: input.executorId, environmentId: input.environmentId, physicalRootKey: input.physicalRootKey,
+    captureGeneration: generation, scope: 'source', state: 'complete',
+  } }) > 0
   return { generation, available: root.availability === 'available',
     metadataComplete: root.availability === 'available' && generation !== null
       && root.catalogCompleteGeneration === generation && root.legacyHydratedGeneration === generation
       && incomplete === 0,
-    // Current schema cannot retain original source grouping/ordering. Never
-    // substitute the UUID session index order or mark this as display-ready.
-    catalogOrder: 'required_unbound' as const }
+    catalogOrder: ordered ? 'retained' as const : 'incomplete' as const }
 }
 
 /** Compare-and-set a new capture only after canonical admission created its
