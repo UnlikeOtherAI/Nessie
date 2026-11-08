@@ -2,9 +2,10 @@
 
 Research date and source access date: **8 November 2026**. Nessie source base:
 `608640bd52d970a72eee26ec3f23987dd696b4c2`. This annex informs W05, W07b and
-W07e. It supplies a proposed implementation contract and source evidence; it does
-not activate a ruleset, establish a taxpayer's liability or certify universal
-invoice compliance. The supported issuer-ruleset registry remains empty.
+W07e. It supplies source evidence and the bounded executable rules described below.
+It does not establish a taxpayer's liability or certify universal invoice
+compliance. The foundation effect registry remains empty; the separate native
+rules catalogue never enables issuance.
 
 ## Decisions and first admission envelope
 
@@ -114,6 +115,7 @@ legal freshness.
 | CZ-3 | [Accounting Act 563/1991 Sb., consolidation effective 1 January 2026](https://e-sbirka.gov.cz/sb/1991/563/2026-01-01): §§11, 31–33a accounting evidence, retention and responsibility records |
 | CZ-4 | [Financial Administration: VAT calculation and rounding from 1 October 2019](https://financnisprava.gov.cz/cs/financni-sprava/novinky/novinky-2019/vypocet-dph-a-zaokrouhlovani-od-1-10-2019): calculation and nearest-crown payment rounding; its historical 15%/10% rates are superseded |
 | CZ-5 | [Financial Administration: 2025 VAT amendment information](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/82973_Souhrnna-informace-k-novele-DPH-2025.pdf): correction changes, transitional context and post-registration example |
+| CZ-7 | [Tax Procedure Code 280/2009 Sb., §146(3)](https://e-sbirka.gov.cz/sb/2009/280/2026-01-01#par_146-odst_3): rate calculations and currency conversion use two decimal places without successive rounding; consolidation effective 1 January 2026 |
 | CZ-6 | [Financial Administration: VAT information, 2026](https://financnisprava.gov.cz/assets/cs/prilohy/fs-financni-sprava-cr/EtR_Dan_z_pridane_hodnoty_2026.pdf): 21%/12% rates and ten-year VAT records |
 | EU-1 | [European Commission: eInvoicing in Czech Republic](https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108881/eInvoicing+in+Czech+Republic), updated 19 October 2026: current mandate status and public-sector acceptance |
 | EU-2 | [Commission ViDA implementation programme announcement](https://taxation-customs.ec.europa.eu/news/vat-digital-age-2026-work-programme-available-2026-05-22_en), 22 May 2026; [ViDA legal-act links and timeline](https://taxation-customs.ec.europa.eu/taxation/vat/vat-digital-age-vida_en): adopted EU transition |
@@ -221,32 +223,79 @@ does not establish an MTD accounting integration. [UK-8, UK-9]
 | Currency/FX | The invoice may carry foreign-currency commercial amounts, but VAT is stated in CZK (§29(1)(l)). §4(8) uses the eligible CNB/ECB rate applicable to the person at the duty-to-declare date, with an additional CNB other-currency route where the principal rates are not published; ECB non-euro conversions use the currencies' euro legs. An accounting-policy fixed-rate choice needs explicit applicability proof. Retain date, method, rate denomination/units, source and CZK VAT result; an arbitrary card/forecast FX rate is insufficient. |
 | Calculation/rounding | §37 gives tax-exclusive base × rate or tax-inclusive amount minus amount ÷ 1.21/1.12. CZ-4 explains nearest-whole-crown payment rounding, including its treatment for noncash payments, without changing the VAT base for that qualifying rounding difference; larger rounding is not the same concession. Do not round every tax amount to whole crowns or use historical rounded VAT coefficients. The cited law does not itself establish Nessie's per-line half-up/discount order as a universally valid Czech rule. |
 
-### Czech rounding decision and unresolved proof
+### Implemented Czech rounding envelope
 
-Keep CZK accounting amounts at two decimal places where the product contract
-requires settlement precision; the absence of a circulating haléř coin does not
-remove fractional CZK from bank invoices. Start without a whole-crown payment
-rounding feature. If later supported, represent its adjustment separately from
-tax base/tax and do not allocate it across VAT buckets as invented taxable
-revenue. The 2019 official guidance's 15% and 10% examples are historical; current
-§37 has 1.21/1.12. [CZ-1, CZ-4, CZ-6]
+The executable policy is `2026-11-08.v1`, effective for the admitted supply and
+issue dates **2026-01-01 through 2026-12-31**. The official e-Sbírka metadata
+re-read on 8 November identifies the VAT consolidation with that exact validity
+interval. The Tax Procedure Code consolidation is also effective 1 January 2026.
+The source catalogue in `finance-native-rules.ts` pins URLs, relevant sections,
+source versions and access date; accepted evidence records that policy and its
+source IDs. Refresh the rules before admitting later dates.
 
-A versioned Czech policy still needs an explicit decision and evidence for:
+VAT Act §37(a) supplies the tax-exclusive base-times-rate calculation; §45(1)(h–j)
+requires differences between corrected and original base, tax and consideration.
+Tax Procedure Code §146(3) supplies two-decimal calculation and forbids successive
+rounding. It does not mandate Nessie's per-line rounding, percentage-discount
+order, or the generic proportional-credit algorithm. The Financial
+Administration's 14 October 2019 explanation supports noncash fractional CZK and
+distinguishes nearest-crown payment adjustment from tax. These sources resolve
+the relevant boundaries, rather than proving every generic preview lawful.
+[CZ-1, CZ-4, CZ-7]
 
-1. Whether tax is calculated on each rounded line or on a grouped tax base, and
-   which unrounded intermediate base/discount is used.
-2. Decimal precision and tie handling at the accepted tax calculation boundary,
-   including tax-inclusive division, foreign-currency VAT and final CZK display.
-3. A reproducible reconciliation between line, tax-category and document totals
-   without hidden residuals.
-4. Corrective-document VAT calculated under the original rate/FX rule, including
-   small partial credits and the last remainder.
+The implemented, deliberately bounded intersection is:
 
-This is a source-proof/implementation admission gap, not permission to let an
-agent choose a rounding policy per invoice. Until resolved, the Czech ruleset
-stays unsupported for native issue; exact-decimal arithmetic alone cannot close
-it. The first exclusive-price scope avoids tax-inclusive admission, but does
-not remove the line/group and FX questions.
+1. Ordinary tax-exclusive CZK, one 21% VAT component per line, no header/payment
+   residual, tax-inclusive division or FX. Exact quantity × unit price × agreed
+   unconditional percentage discount must already produce a cent-representable
+   net base. Otherwise preflight refuses `tax_base_rounding_unsupported`, retaining
+   the entered draft. It does not round a preliminary tax base and tax it again.
+2. Apply the versioned nearest-cent half-up product policy once to tax on each
+   accepted base. Sum accepted lines and require agreement with tax on the whole
+   single-rate base. A disagreement refuses `tax_group_rounding_unsupported`;
+   no residual is hidden or reassigned. Half-up is the declared bounded product
+   interpretation, not a claimed statutory exclusive tie rule. CZK 0.50 × 21%
+   accepts tax 0.11; three separate 0.03 lines have preview tax 0.03 but grouped
+   tax 0.02, so that draft remains unissuable under this policy.
+3. Preserve the existing generic preview calculation unchanged. This tranche
+   adds admission checks; it does not replace preview arithmetic or silently
+   convert a rejected calculation into a different invoice.
+
+Foreign VAT/local-display FX, inclusive prices, multi-category VAT, staged base
+rounding and nonconcordant lines remain unsupported. Non-VAT foreign-currency
+invoices are a distinct admitted case, across GBP/EUR/USD/CZK/JPY/KWD at their
+catalogue precision; currency never establishes place of supply.
+
+### Implemented partial-credit proof boundary
+
+The initial operations contract's cumulative proportional calculation remains
+unchanged. Native VAT credits admit only its intersection with original-rate
+calculation of the reduction and the tax on the remaining original base. Each
+prior cumulative state must satisfy its original component policy and the same
+country concordance checks. A new partial must agree in all three views:
+proportional cumulative tax, tax on this reduction, and original tax minus tax on
+the remaining base. Czech corrections additionally reconcile the remaining
+single-rate document category. Those checks implement the original rate and
+base/tax differences without asserting that conservation alone proves legality.
+[CZ-1 §§37,42(7),45; UK-3 §§17.5,18.2.5; UK-7]
+
+A full reduction consumes the exact remaining accepted components after checking
+prior state; it never recalculates history using current configuration, rate or
+FX. For CZK net 1.03/tax 0.22, a net 1.00 credit accepts tax 0.21; the final net
+0.03 credit accepts the remaining tax 0.01. A net 0.03/tax 0.01 original in either
+country refuses a net 0.01 partial: generic tax conservation is insufficient to
+justify that residual sequence. The full net 0.03/tax 0.01 credit remains
+supported. Non-VAT partials need no VAT apportionment and retain exact currency
+precision. These are explicit supported/refused branches, not a research-only
+placeholder or a claim that every lawful partial-credit variant is implemented.
+
+Each credit carries its own numbering-policy reference, original document number
+and issue date, original line references, supply description, explicit original
+quantity/extent, reason, event date and exact positive reduction magnitudes. The
+renderer must display a reduction. Increases, void/replacement, wrong-tax,
+bad-debt, legacy/transitional supplies and registration changes refuse. Credit
+issuance, allocation, refund and VAT recognition remain separate; none consumes
+or replenishes capacity through a side effect of these pure rules.
 
 ### Czech corrections, retention and electronic evidence
 
@@ -486,8 +535,8 @@ completion of the central 117-case register or permission to enable a writer.
 
 1. **W05 country and source contract:** accept the first legal-form/transaction
    envelope; define VAT status, registration/address validators, dated tax/terms,
-   local-VAT/FX and retention schemas. Resolve Czech rounding and both countries'
-   partial-credit tax calculations. UOA owns any country-source extension;
+   local-VAT/FX and retention schemas. The bounded executable rounding/partial-credit
+   intersection above is implemented; other variants remain unsupported. UOA owns any country-source extension;
    manual issuer configuration need not wait for an optional suggestion.
 2. **W06 durable commercial drafts:** keep unsupported cases editable without
    legal issuance claims; record permitted field provenance and accepted issuer
@@ -512,12 +561,13 @@ weekends/public holidays and exceptional extensions. The ordinary 14/15/30-day
 periods above do not by themselves prove that implementation detail.
 
 Source inspection established no canonical owner-country field/API, runtime
-availability, deployed grants or legal/accountant verification. Czech exact
-rounding and jurisdiction-specific partial-credit calculations remain explicit
-blockers to writer admission. Other implementation prerequisites above remain
-unimplemented, rather than being marked complete by this research.
+availability, deployed grants or legal/accountant verification. The executable intersection above now handles the admitted rounding/correction
+cases and refuses the remaining variants. Actual writer, correction doorway,
+current authority, retention storage and integrated runtime evidence still block
+issuance. Other implementation prerequisites above remain unchecked; rules
+preflight is not completion of those product flows.
 
-## Research verification record
+## Original research verification record
 
 The work was confined to the T3-assigned
 `C:/Users/ondre/.t3/worktrees/Nessie/t3-01a9cc54`,
@@ -534,3 +584,22 @@ existence, source URL inspection and scoped Git status/history/push readback.
 No application code or migration changed. No build, install, automated product
 test, DB, browser/server, live provider/UOA mutation, declaration or central
 acceptance/progress update was run or claimed.
+
+## Executable rules handoff — 8 November 2026
+
+Source starts from clean integration base
+`256bba323ffa2c94d6d797c0cce097d0b6ab335a` in the tool-prepared
+`C:/Users/ondre/.t3/worktrees/Nessie/t3-81b499e5`, branch
+`t3/native-issuer-rules`. Contracts live in
+[finance-native-rules.ts](../../../packages/schemas/src/finance-native-rules.ts);
+[the service](../../../api/src/services/finance-native-rules/index.ts) exports
+pure issue/correction preflight. [Focused checks and integration contracts](../../testing/finance-native-rules.md)
+state the exact envelope, refusals and remaining service obligations.
+
+Manual issuer selection is supported without an owner-country projection. No UOA
+profile/membership store, Xero prerequisite, persistence model, live issuance,
+customer message or payment is added. Country/default currency remain separate
+from actual invoice currency. The native catalogue describes executable rules;
+the default foundation registry is deliberately unchanged. The parent owns
+package/barrel/gate registration and integrated Maxis verification. This work
+checks no central acceptance case and enables no effect.
