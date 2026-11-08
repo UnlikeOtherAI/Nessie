@@ -121,10 +121,10 @@ Dialogs must fit or scroll with their buttons reachable.
    screenshot each state at 1280 and 390 px. Run the UI tests in a local or
    test environment; headless is the default, with desktop and phone visual
    verification.
-2. Hand every screenshot to an Opus subagent briefed as a naive first-time
-   user, in each state, and ask for ranked problems with exact replacement
-   wording. Adopt the wording and flow fixes; list what you did not adopt and
-   why.
+2. Have an independent agent that can inspect images review every screenshot.
+   Choose any available model or provider. Brief it as a naive first-time user
+   in each state, and ask for ranked problems with exact replacement wording.
+   Adopt the wording and flow fixes; list what you did not adopt and why.
 3. Share the pictures and a clickable preview, with any open decisions stated
    plainly. Continue routing, data wiring and translation (all seven locales)
    without waiting for UI approval, unless the user explicitly asks for an

@@ -100,3 +100,9 @@ The actual Clients navigation opened /unlikeotherai/comms/dashboard. Businesses 
 The actual Finance navigation opened /unlikeotherai/finance and displayed “Mock data · changes last until you reload. No real financial actions.” Its menu exposed the mock screens, without the integrated live client/draft entry. The settled /unlikeotherai/finance/live/clients route returned 404 Page not found. This environment therefore cannot establish the new Finance create-return or independent draft receipt journey. The deployed native admission tool remains unverified; canonical form visibility does not prove that tool.
 
 The observed admin entry asset was /admin-assets/index-Og_5i17R.js. A deployed source SHA was not established, and the unmerged integration revision is not attributed to production. The content-free receipt is C:/Users/ondre/.nessie/testing/clients-finance-build/4e8c3af9f307dc8eb785adc761982dd0a38086f7/mac-live-boundary/receipt.json. The owned tab was closed through MCP; the seven pre-existing tabs remained. No financial effect, central acceptance checkbox, production deployment or Opus inspection is claimed.
+
+## Agent-agnostic visual review requirement
+
+On 8 November 2026, the user changed the UI design skill to require an independent agent that can inspect images, using any available model or provider. The review must still cover every screenshot and state, rank concrete problems, propose exact replacement wording and record adopted fixes or justified exclusions. The three failed Opus requests remain historical failures without inspection evidence. Independent visual review remains pending; a particular provider is no longer a release prerequisite.
+
+The revised skill passed skill-creator quick_validate.py on the Mac using the exact edited bytes and a temporary PyYAML installation. Whitespace checks passed. No product source, screenshot or central acceptance result changed.
