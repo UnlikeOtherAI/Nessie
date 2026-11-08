@@ -8,21 +8,21 @@ Start independent foundations before dependent feature branches. Broader impleme
 
 | Owner | Scope | State |
 | --- | --- | --- |
-| Client reference/API | W01/W02: live selected-team reference schemas, immutable binding resolver, pilot-gated CRM context API | Starting |
-| Exact money | W05: bounded decimal calculations, currency/rounding and correction component oracles | Starting |
-| Issuer/capability contracts | W05: strict issuer configuration and typed capability/availability contracts, no unproven legal issuance | Starting |
-| Shared CRM picker | W03: cohesive extraction preserving existing CRM behavior for later Finance reuse | Starting |
-| Verification environment | Appropriate host access, isolated state/ports, baseline captures and reproducible focused checks | Starting |
+| Client reference/API | W01/W02: live selected-team reference schemas, immutable binding resolver, pilot-gated CRM context API | Delivered; integration review pending |
+| Exact money | W05: bounded decimal calculations, currency/rounding and correction component oracles | Integrated: 2f82c1fb35, 94823dad49; Turbo tests pending |
+| Issuer/capability contracts | W05: strict issuer configuration and typed capability/availability contracts, no unproven legal issuance | Integrated: affff25672, a226a06442; Turbo tests pending |
+| Shared CRM picker | W03: cohesive extraction preserving existing CRM behavior for later Finance reuse | Integrated: 7eba7cdfc0; component/browser checks pending |
+| Verification environment | Appropriate host access, isolated state/ports, baseline captures and reproducible focused checks | Integrated: 3b8f901cad; no installation or captures run |
 
 ## External prerequisites
 
 Native issuance country/default currency is requested asynchronously; no answer has arrived. This does not block live CRM or drafts. No actual money movement or model validity is claimed by building a disabled capability.
 
-Parent execution is on Minis. Maxis access is recovered through C:/Program Files/Git/usr/bin/ssh.exe and the documented IPv4 fallback; Windows OpenSSH remains unusable in this session. The coordinator owns Maxis verification worktree C:/Users/ondre/Projects/Nessie/.worktrees/clients-finance-verify-20261108 on verify/clients-finance-20261108, initially at 802a91497cda6111eaefcaee78974f288d3742fe. Its primary checkout has unrelated edits and is preserved. Maxis had about 15.4 GiB free RAM and 50% CPU at preflight, so heavy work remains unreserved pending resource/port checks. Do not send heavy jobs remotely to Minis or use Fedora as a development host.
+Parent execution is on Minis. Maxis access is recovered through C:/Program Files/Git/usr/bin/ssh.exe and the documented IPv4 fallback; Windows OpenSSH remains unusable in this session. The coordinator owns Maxis verification worktree C:/Users/ondre/Projects/Nessie/.worktrees/clients-finance-verify-20261108 on verify/clients-finance-20261108, initially at 802a91497cda6111eaefcaee78974f288d3742fe. Its primary checkout has unrelated edits and is preserved. The latest worker inventory recorded 11.6 GiB free RAM and 22% CPU; a fresh load and Resources check is required before each bounded heavy reservation. Do not send heavy jobs remotely to Minis or use Fedora as a development host.
 
 ## Verification status
 
-Discovery Markdown structure and seven-language translation checks passed. No product implementation evaluation is checked. Each later delivery must record exact revision, host, supported doorway, observed result and evidence. Screenshots and databases remain outside worktrees.
+Discovery Markdown structure and seven-language translation checks passed. The integrated native-input regression passed 17 cases on Minis; Markdown structure and test-discovery checks passed. These lightweight checks do not establish package, SQL or user-flow correctness. No product implementation evaluation is checked. Each later delivery must record exact revision, host, supported doorway, observed result and evidence. Screenshots and databases remain outside worktrees.
 
 ## Confirmed foundation interfaces and ownership
 
@@ -32,3 +32,9 @@ Discovery Markdown structure and seven-language translation checks passed. No pr
 - Picker: t3/crm-reference-picker in C:/Users/ondre/.t3/worktrees/Nessie/t3-126c7d2a. Extract CrmRecordPicker while preserving CrmReferenceInput public behavior; exact object/record/scope results, existing metadata-aware pagination and translations.
 
 The coordinator owns focused package/Turbo/focused-gate registration and cross-branch export integration. No heavy reservation is granted to these implementation workers.
+
+## Integration checks and coordination
+
+The coordinator registered its provider-supplied native session with the installed ChatterBox mailbox runtime. Directed inbox checks and bounded Maxis resource reservations are now available; the environment worker report preserves its earlier missing-identity result. No heavy reservation has started.
+
+Focused Turbo tasks now cover issuer/capability schemas, schema/API money calculations and the local-only CRM picker component suite. The central focused guide routes conversation billing to its own guide and is below the Markdown line cap. The canonical DeepCRM per-object schema adapter now preserves policy denial, unknown-object and upstream-error distinctions through its existing classifier; five adapter cases document that contract. Package tests remain unexecuted.

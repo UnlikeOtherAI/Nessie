@@ -86,7 +86,6 @@ export const createDeepCrmRecordProvider = (input: {
   const mutate = deepCrmMutation(input.call)
   const loadSchema = async () => {
     const result = await input.call('crm_schema_get', { object_type: input.objectType })
-    if (result.isError) throw new CrmRecordError(503, 'CRM_SCHEMA_UNAVAILABLE')
     const object = ObjectSchema.parse(payload(result))
     if (
       object.slug !== input.objectType ||
