@@ -197,7 +197,8 @@ try {
       }
       if (!before) {
         assert.equal(await page.getByRole('columnheader', { name: 'None', exact: true }).count(), 0)
-        assert.equal(await page.locator('.recharts-legend-wrapper').count(), 0)
+        assert.equal(await page.locator('.recharts-legend-wrapper').count(), kind === 'Pie' ? 1 : 0)
+        if (kind === 'Pie') assert.doesNotMatch(await page.locator('.recharts-legend-wrapper').innerText(), /·\s*—/)
         await click('Save analysis', 'analysis'); await row('Spending by supplier'); await wait('analysis_chart')
         assert.equal(await page.getByRole('columnheader', { name: 'None', exact: true }).count(), 0)
         await click('Edit analysis', 'analysis_new')

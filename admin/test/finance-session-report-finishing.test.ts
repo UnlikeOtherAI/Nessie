@@ -33,7 +33,7 @@ test('None removes only the presentation series; saved points, currency and sour
       if (series !== 'None') assert.equal(rows[index]!.c1, point.series)
     }
     const chart = view.find(node => node.id === 'analysis-result-chart')!.props!.reportChart as ReportChartData
-    assert.equal(chart.showLegend, series !== 'None')
+    assert.equal(chart.showSeriesLegend, series !== 'None')
     assert.deepEqual(chart.points.map(point => point.value), preview.points.map(point => point.value))
     assert.equal(JSON.stringify(preview), frozen)
     assert.equal(view.find(node => node.id === 'button_2124')!.props!.variant, 'primary')
