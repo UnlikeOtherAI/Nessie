@@ -72,7 +72,7 @@ compiler heap at most 5120 MiB and test heap at most 512 MiB:
 
 ```sh
 pnpm exec turbo run test:site-agents --filter=@nessie/admin --concurrency=1
-pnpm exec turbo run test:ui:site-agents --filter=@nessie/admin --concurrency=1
+pnpm exec turbo run test:ui:t3-catalog --filter=@nessie/admin --concurrency=1
 ```
 
 The existing catalog gate and admin typecheck also cover the factored UI GET.
