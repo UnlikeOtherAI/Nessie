@@ -78,6 +78,7 @@ dbTest('principal grants and live selected team never inherit owner, admin or am
 
 dbTest('evidence needs Finance and original source rights at every delivery; no persistent storage URLs', async t => {
   const f = await createFinanceDraftFixture(); t.after(f.close)
+  assert.notEqual(f.team.projectId, f.sibling.projectId, 'Source holders must have distinct owning teams')
   const own = await f.linkedFile(); const sibling = await f.linkedFile(f.sibling.id)
   const body = f.request()
   body.content.evidence = [{ attachmentId: sibling.attachment.id, purpose: 'supporting' }]
