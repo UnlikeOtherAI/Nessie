@@ -10,7 +10,7 @@ type CacheStatus = {
 }
 type UpdateState = {
   release: Release | null; updating: boolean; failed: boolean
-  currentReleaseVersion?: string | null; apiFailure?: boolean
+  currentVersion?: string | null; currentReleaseVersion?: string | null; apiFailure?: boolean
 }
 type Command = {
   action: string; version?: string; manifestSha256?: string; operationId?: string
@@ -42,7 +42,7 @@ class CacheError extends Error {
   constructor(readonly code: string) { super(code) }
 }
 const publish = (next: UpdateState): void => {
-  snapshot = { ...next, currentReleaseVersion,
+  snapshot = { ...next, currentVersion, currentReleaseVersion,
     apiFailure: next.apiFailure ?? (next.release?.version === snapshot.release?.version && snapshot.apiFailure) }
   listeners.forEach((listener) => listener())
 }

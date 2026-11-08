@@ -52,6 +52,7 @@ export type OverlayState = {
   // Open, but its screen is covered by one pushed over it (see above).
   covered: boolean
   panelRef: RefObject<HTMLDivElement | null>
+  layer: number
   layerStyle: { zIndex: string }
   requestClose: () => void
   scrimProps: ReturnType<typeof useOverlayDismiss>
@@ -215,6 +216,7 @@ export const useOverlay = ({
   return {
     closing,
     covered,
+    layer: OVERLAY_LAYER[layerKind],
     layerStyle: { zIndex: `var(--layer-${layerKind.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}, ${OVERLAY_LAYER[layerKind]})` },
     mounted: open || closing,
     panelRef,
