@@ -72,7 +72,7 @@ export const receiptIntegritySources = async ({ page, width, base, start, openOf
     assert.ok(controls.value.controls.some(control => control.name === 'Keep one document'))
   }
   await field('Keep one document').selectOption('Email copy')
-  await click('Continue'); await wait('duplicate_confirm'); await click('Cancel'); await wait('duplicate_compare')
+  await click('Continue'); await wait('duplicate_confirm'); await click('Change selection'); await wait('duplicate_compare')
   assert.equal((await data()).records.receipts.duplicate.kind, 'pending')
   await click('Continue'); await click('Confirm duplicate'); await wait('receipt_duplicate')
   assert.equal((await data()).records.receipts.byId.office.status, 'Duplicate')
@@ -85,7 +85,7 @@ export const receiptIntegritySources = async ({ page, width, base, start, openOf
     await click('Return to details'); await wait('receipt_duplicate')
     await click('View comparison'); await click('Keep both as separate purchases'); await wait('duplicate_separate')
     await field('Reason').fill('Separate purchases reviewed')
-    await click('Cancel'); await wait('duplicate_compare')
+    await click('Back to comparison'); await wait('duplicate_compare')
     assert.equal((await data()).records.receipts.duplicate.kind, 'duplicate')
     await click('Keep both as separate purchases'); await field('Reason').fill('Separate purchases reviewed')
     await node('button_486')
