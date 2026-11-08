@@ -119,7 +119,11 @@ test('PF02-01: scheduled transfer uses the canonical paired commit and exact occ
 })
 
 test('PF02-02/CZ-PF-01: exact -10 GBP Oct31 insertion requires explicit reopen and leaves October immutable', () => {
-  let session = fields(initial(), 'transaction_new', { input_618: 'Late October charge', input_621: '10.00',
+  const opened = applyFinanceCommand(initial(), { screen: 'transactions',
+    actions: [{ type: 'navigation', targetRoute: 'transaction_new' }] }).session
+  const task = structuredClone(opened.records.receipts.movementTask)
+  assert.ok(task)
+  let session = fields(opened, 'transaction_new', { input_618: 'Late October charge', input_621: '10.00',
     input_622: '2026-10-31' })
   const october = structuredClone(session.records.ledger.statements['statement-october'])
   const cash = structuredClone(session.records.movements)
@@ -130,6 +134,7 @@ test('PF02-02/CZ-PF-01: exact -10 GBP Oct31 insertion requires explicit reopen a
   assert.deepEqual(result.session.records.ledger.statements['statement-october'], october)
   assert.equal(statementOpeningMinor(result.session, selectedStatement(result.session)), 1287907)
   session = act(result.session, 'transaction_new', 'ledger-review-period').session
+  assert.deepEqual(session.records.receipts.movementTask, task)
   assert.equal(session.records.ledger.selectedStatementId, 'statement-october')
   const cancelled = act(session, 'reconcile_reopen', 'button_904')
   assert.equal(cancelled.destination, 'transaction_new')
@@ -140,6 +145,7 @@ test('PF02-02/CZ-PF-01: exact -10 GBP Oct31 insertion requires explicit reopen a
   const reopened = act(session, 'reconcile_reopen', 'button_903')
   assert.equal(reopened.destination, 'transaction_new')
   assert.equal(reopened.session.fields['transaction_new:input_621'], '10.00')
+  assert.deepEqual(reopened.session.records.receipts.movementTask, task)
   session = act(reopened.session, 'transaction_new', 'button_634').session
   const late = financeMovement(session, session.records.ledger.selectedMovementId)!
   assert.equal(late.amount, '-10.00'); assert.equal(late.date, '2026-10-31')

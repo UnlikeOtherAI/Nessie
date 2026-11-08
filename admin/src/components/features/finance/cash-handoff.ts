@@ -8,7 +8,7 @@ import { updateBusiness } from './business-model'
 
 const newFlow = new Set(['transaction_new', 'new_transaction_evidence', 'new_transaction_evidence_pick',
   'new_transaction_evidence_attach', 'evidence_view_new', 'evidence_view_new_2', 'office_split', 'templates',
-  'template_edit', 'template_income', 'template_transfer'])
+  'template_edit', 'template_income', 'template_transfer', 'reconcile_reopen'])
 export const receiptCashCandidate = (session: FinanceSession, receiptId: string, movementId: string): boolean => {
   const receipt = getReceipt(session, receiptId), movement = financeMovement(session, movementId)
   return Boolean(receipt && !['Deleted', 'Duplicate'].includes(receipt.status) && movement
