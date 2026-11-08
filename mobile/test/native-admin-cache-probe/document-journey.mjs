@@ -26,6 +26,8 @@ const origin = 'http://127.0.0.1:' + server.address().port
 const browser = await chromium.launch({headless:true, executablePath:process.env.CHROMIUM_PATH || undefined})
 try {
   const page = await browser.newPage()
+  page.on('console', message => process.stdout.write('BROWSER ' + message.type() + ' ' + message.text() + '\n'))
+  page.on('pageerror', error => process.stdout.write('PAGE ERROR ' + error.stack + '\n'))
   await page.goto(origin + '/conversation')
   await page.evaluate(async () => {
     localStorage.setItem('nessie-probe-origin', 'persistent-origin')
@@ -36,8 +38,13 @@ try {
   await page.addScriptTag({url:origin + '/probe.js'})
   await page.context().setOffline(true)
   await page.evaluate(() => NessieDocumentProbe.runDocumentProbe())
-  await page.waitForFunction(() => documentProbeState.module && documentProbeState.lazyModule
-    && documentProbeState.worker && documentProbeState.css && documentProbeState.image)
+  try {
+    await page.waitForFunction(() => documentProbeState.module && documentProbeState.lazyModule
+      && documentProbeState.worker && documentProbeState.css && documentProbeState.image, null, {timeout:10000})
+  } catch (error) {
+    process.stdout.write(JSON.stringify(await page.evaluate(() => globalThis.documentProbeState)) + '\n')
+    throw error
+  }
   const result = await page.evaluate(() => documentProbeState)
   assert.equal(result.module, 'cached-module-loaded')
   assert.equal(result.cycle, 'cycle-retained')
