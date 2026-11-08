@@ -42,7 +42,8 @@ databaseTest('encrypted finite transfer metadata rejects replacement and order c
   await f.prisma.$transaction(async tx => {
     const response = await storeT3FiniteFragment(tx, deps, row, request, frame)
     await tx.executorT3Relay.update({ where: key, data: { responseOrdinal: 0, acknowledgedOrdinal: 0,
-      responseCiphertext: encryptExecutorCommandJson(deps.encryptionKeyRing, response), state: 'responding' } })
+      responseCiphertext: encryptExecutorCommandJson(deps.encryptionKeyRing, response),
+      responseBytes: Buffer.byteLength(JSON.stringify(response)), state: 'responding' } })
   })
   row = await f.prisma.executorT3Relay.findUniqueOrThrow({ where: key })
   const spool = decryptExecutorCommandJson(deps.encryptionKeyRing, row.requestCiphertext!)
