@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
-import { draftKey, useDraft } from '../../../navigation/useDraft'
+import { draftKey, useDraft } from '../../../hooks/useDraft'
 import {
   useAddMessageReaction,
   useDeleteMessage,

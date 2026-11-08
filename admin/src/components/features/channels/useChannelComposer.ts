@@ -13,7 +13,7 @@ import {
 import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import type { ChannelRecord } from '../../../lib/api-client'
 import type { OptimisticMessage } from './channel-feed'
-import { useDraft } from '../../../navigation/useDraft'
+import { useDraft } from '../../../hooks/useDraft'
 import {
   composerAttachmentIdsMatch,
   composerDraftIsEmpty,

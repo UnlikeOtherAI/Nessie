@@ -15,7 +15,7 @@ import { WizardActions } from './WizardActions'
 import { ApplicationSummary } from './ApplicationSummary'
 import { smsReviewEnabled } from '../../../lib/sms-review'
 import { SmsOperation } from './SmsOperation'
-import { draftKey, useDraft } from '../../../navigation/useDraft'
+import { draftKey, useDraft } from '../../../hooks/useDraft'
 import { z } from 'zod'
 import { useSmsApplicationDraft } from './application-draft'
 

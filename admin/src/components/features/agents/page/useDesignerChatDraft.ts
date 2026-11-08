@@ -1,4 +1,4 @@
-import { draftKey, useDraft } from '../../../../navigation/useDraft'
+import { draftKey, useDraft } from '../../../../hooks/useDraft'
 import type { ChatMessage, DesignerChatDraft } from '../../../../facades/designer/hooks'
 
 const EMPTY_CHAT_DRAFT: DesignerChatDraft = { input: '', messages: [] }

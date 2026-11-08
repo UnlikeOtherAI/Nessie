@@ -9,7 +9,7 @@ import { smsDocumentContent, smsDocumentMatches } from '../../../facades/sms/doc
 import { smsReviewEnabled } from '../../../lib/sms-review'
 import { SmsError, SmsStatus } from './SmsPage'
 import { BusinessAddress, type SmsAddressSuggestion } from './BusinessAddress'
-import { draftKey, useDraft } from '../../../navigation/useDraft'
+import { draftKey, useDraft } from '../../../hooks/useDraft'
 import { z } from 'zod'
 import type { SmsApplicationDraft } from './application-draft'
 import { smsDocumentLabel, smsDocumentTypeName, smsRequirementHint,

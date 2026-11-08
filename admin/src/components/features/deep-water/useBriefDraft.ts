@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { DeepWaterBriefView } from '@nessie/schemas'
 import { useDeepWaterViewerScope } from '../../../facades/deep-water/hooks'
-import { draftKey, useDraft } from '../../../navigation/useDraft'
+import { draftKey, useDraft } from '../../../hooks/useDraft'
 import {
   NO_EDITS,
   briefAfterEdits,

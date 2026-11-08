@@ -25,7 +25,7 @@ import { NO_MENTION_INVITE } from '../components/features/channels/useMentionInv
 import { useSecretCapture } from '../components/features/channels/useSecretCapture'
 import { useAuthSession } from '../providers/AuthSessionProvider'
 import { formErrorMessage } from '../facades/forms/form-errors'
-import { useDraft } from '../navigation/useDraft'
+import { useDraft } from '../hooks/useDraft'
 import {
   channelConversationDraftIsEmpty,
   channelConversationDraftKey,

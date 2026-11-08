@@ -19,7 +19,7 @@ import {
   useTransitionTask,
   useUpdateTask,
 } from '../../../../facades/tasks/hooks'
-import { draftKey, useDraft } from '../../../../navigation/useDraft'
+import { draftKey, useDraft } from '../../../../hooks/useDraft'
 import { SaveStatus } from '../../../shared/SaveStatus'
 import { isArchivedStatus } from './kanban-config'
 import { TaskDialogActions } from './TaskDialogActions'

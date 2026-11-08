@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import { draftKey, useDraft, type UseDraftResult } from '../../../navigation/useDraft'
+import { draftKey, useDraft, type UseDraftResult } from '../../../hooks/useDraft'
 import { useDraftComposerAttachments } from '../channels/DraftComposerAttachments'
 import { composerAttachmentIdsMatch } from '../channels/composer-draft'
 import type { StagedAttachment } from '../channels/useComposerAttachments'
