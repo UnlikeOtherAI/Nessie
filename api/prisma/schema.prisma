@@ -1689,6 +1689,7 @@ model UoaTeamSwitchIntent {
 
 model Organization {
   t3CredentialFamilies ExecutorT3CredentialFamily[]
+  sessionSecretSaveClaims SessionSecretSaveClaim[]
   commsCrmCreateAttempts CommsCrmCreateAttempt[]
   crmRecordWatches CommsCrmRecordWatch[]
   emailSignatureTemplate EmailSignatureTemplate?
@@ -7871,6 +7872,34 @@ model ExecutorT3CommandReceipt {
 
   @@id([executorId, environmentId, commandId])
   @@map("executor_t3_command_receipts")
+}
+
+/// Retained save identity, not authority or a delivery receipt. No values/ciphertext.
+/// Only organization deletion removes claims; command/Secret cleanup cannot enable replay.
+model SessionSecretSaveClaim {
+  id String @id @db.Uuid
+  executorId String @map("executor_id") @db.Uuid
+  environmentId String @map("environment_id")
+  commandId String @map("command_id")
+  fieldId String @map("field_id")
+  answerIndex Int @map("answer_index")
+  target Json
+  organizationId String @map("organization_id") @db.Uuid
+  teamId String @map("team_id") @db.Uuid
+  actorId String @map("actor_id") @db.Uuid
+  subject String?
+  fingerprint String
+  reference String @unique
+  vaultReference String @unique @map("vault_reference")
+  secretId String @unique @map("secret_id") @db.Uuid
+  name String
+  state String @default("pending")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([executorId, environmentId, commandId, fieldId, answerIndex], map: "session_secret_save_claims_command_field_key")
+  @@index([organizationId])
+  @@map("session_secret_save_claims")
 }
 
 /// Bounded encrypted mutation spool. Answers use ExecutorSessionAction's existing one-use sealing.
