@@ -31,7 +31,8 @@ type FormActionsProps = {
 export const FormActions = ({ children, className, destructive, wrap = false }: FormActionsProps) => (
   <div
     className={[
-      'flex min-w-0 items-center gap-2 pt-1',
+      'flex items-center gap-2 pt-1',
+      wrap ? 'min-w-0' : '',
       destructive ? 'justify-between' : 'justify-end',
       className ?? '',
     ]
