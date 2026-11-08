@@ -6,7 +6,7 @@ import { currencyPrecision } from './ledger-model'
 export type ReportChartData = {
   kind: 'Bar' | 'Line' | 'Pie'; title: string
   emptyKey?: string
-  showLegend?: boolean; seriesLabel?: string
+  showSeriesLegend?: boolean; seriesLabel?: string
   points: { label: string; series: string; currency: string; value: number }[]
 }
 export const reportChartNode = (id: string, chart: ReportChartData): MockNode => ({ id, component: 'image',
@@ -28,7 +28,7 @@ export const incomeReportChart = (snapshot: FinanceReportSnapshot): ReportChartD
   }) })
 export const analysisReportChart = (analysis: AnalysisResult): ReportChartData => ({
   kind: analysis.definition.chart as ReportChartData['kind'], title: analysis.definition.name,
-  showLegend: analysis.definition.series !== 'None', seriesLabel: analysis.definition.measure,
+  showSeriesLegend: analysis.definition.series !== 'None', seriesLabel: analysis.definition.measure,
   emptyKey: analysis.definition.currencies === 'Convert using dated rates' && analysis.snapshot.sources.length
     ? 'reports.noConverted' : 'reports.noData',
   points: analysis.points.map(point => ({ ...point,
