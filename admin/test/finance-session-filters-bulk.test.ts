@@ -255,7 +255,7 @@ test('choosing the already committed category reports unchanged and adds no revi
 
 test('C02-004 join: receipt filters use current records, valid date/source/type/currency/category before paging', () => {
   let session = edit(initial(), 'receipt_filters', { input_65: 'Eurotrain', input_66: '2026-11-01', input_67: '2026-11-30',
-    select_69: 'Receipt', select_70: 'Upload', select_71: 'EUR', select_72: 'Travel' })
+    select_69: 'Receipt', select_70: 'Email', select_71: 'EUR', select_72: 'Travel' })
   session = run(session, 'receipt_filters', 'button_73').session
   assert.deepEqual(ids(session, 'receipt_filtered'), ['receipt-open:eurotrain'])
   session = edit(session, 'receipt_filters', { input_65: 'missing' })
@@ -263,6 +263,23 @@ test('C02-004 join: receipt filters use current records, valid date/source/type/
   assert.equal(present(session, 'receipt_filtered').pagination?.total, 0)
   session = run(session, 'receipt_filtered', 'button_78').session
   assert.equal(session.records.receipts.filter, undefined)
+})
+
+test('receipt Source uses canonical origin metadata rather than identity/filename heuristics', () => {
+  let session = edit(initial(), 'receipt_filters', { input_65: '', select_70: 'Email' })
+  session = run(session, 'receipt_filters', 'button_73').session
+  assert.deepEqual(ids(session, 'receipt_filtered').sort(), ['receipt-open:eurotrain', 'receipt-open:harbour'])
+  const office = getReceipt(session, 'office')!
+  session = putReceipt(session, { ...office,
+    sources: office.sources.map(source => ({ ...source, origin: 'capture' as const })) })
+  session = edit(session, 'receipt_filters', { select_70: 'Scan' })
+  session = run(session, 'receipt_filters', 'button_73').session
+  assert.deepEqual(ids(session, 'receipt_filtered'), ['receipt-open:office'])
+  session = putReceipt(session, { ...office,
+    sources: office.sources.map(source => ({ ...source, origin: undefined })) })
+  session = edit(session, 'receipt_filters', { input_65: 'OfficeLab', select_70: 'Upload' })
+  session = run(session, 'receipt_filters', 'button_73').session
+  assert.deepEqual(ids(session, 'receipt_filtered'), [])
 })
 
 test('C10-006: latest tags come from Eurotrain, resolve once, survive Ready and never touch OfficeLab', () => {
