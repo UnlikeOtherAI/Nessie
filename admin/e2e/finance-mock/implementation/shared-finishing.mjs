@@ -61,6 +61,7 @@ try {
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, name)
     }
     await page.goto(`${ADMIN_URL}/e2e/finance-mock/index.html?entry=menu`, { waitUntil: 'domcontentloaded' })
+    await page.getByRole('navigation', { name: 'Finance', exact: true }).waitFor({ timeout: 120000 })
     for (const [name, id, input] of [['Receipts', 'receipts', 'input_2'], ['Transactions', 'transactions', 'input_559'],
       ['Invoices', 'invoices', 'input_906'], ['Suppliers', 'suppliers', 'input_1073']]) {
       await menu(name); await wait(id)
