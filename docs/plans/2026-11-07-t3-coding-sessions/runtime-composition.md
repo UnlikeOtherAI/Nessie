@@ -102,3 +102,22 @@ Qualification is one coordinator-integrated producer install/build and focused
 engine/runtime gates. The earlier independent worker install proposal is
 superseded. No heavy lane was granted. Actual T3 plus native Codex/Claude,
 WebMCP/internal/external MCP and shutdown/recovery journeys remain pending.
+
+## Native reference dependency correction
+
+The pinned call-site audit found no legitimate mapping from the provisional
+`ProviderCredentialReferences.resolve(namespace, bindingId)` tuple to a native
+association. Cursor uses the original host credential method with `"cursor"`
+and `ProviderInstanceId`; Codex ChatGPT auth uses the excluded T3 credential
+store directly. Native Codex/Claude transports do not call that method. A
+provider instance ID, T3 storage hash, native session ID and native auth grouping
+key are distinct. Custody and the coordinator received this correction directly;
+the provisional resolver stays unbound rather than inventing a mapping.
+
+T07 public `14d3958334208a6c632554767c34326cc9c22d9a` supplies the verified
+finite-grant client/schema. T03C is composing
+`requestT3EffectAuthority(directory, grant: VerifiedT3EffectGrant, signal?)`.
+Native admission must check the protected enrolled issuer origin, and runtime
+selection must carry the backend offer's signed HMAC request digest. Neither
+can be substituted with a local hash or raw DTO. The parent integrates these
+prerequisites before final runtime composition; no sibling branch was adopted.
