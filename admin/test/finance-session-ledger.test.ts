@@ -412,7 +412,12 @@ test('the seeded October transfer requires reopening its own retained statement 
   session = execute(session, 'transfer_new', 'button_687').session
   session = execute(session, 'transfer_confirm', 'button_690').session
   assert.equal(statementDifference(session, session.records.ledger.statements['statement-october']), 500)
-  // November still has its separate £24.60 refund to match, plus the £5 earlier correction.
+  // The earlier reopening must be repaired before November may complete.
+  session = fields(session, 'reconcile', { input_829: '2026-10-31', input_830: '12874.07' })
+  session = execute(session, 'reconcile', 'button_834').session
+  session = execute(session, 'reconcile_ready', 'button_869').session
+  assert.equal(session.records.ledger.statements['statement-october']?.status, 'complete')
+  // November anchors to the repaired closing and retains its separate £24.60 refund.
   assert.equal(statementDifference(session, session.records.ledger.statements['statement-november']), 2960)
   assert.equal(session.records.ledger.statements['statement-october']?.history[0]?.snapshot
     .find(item => item.id === 'transfer-october-out')?.amount, '-100.00')

@@ -19,6 +19,7 @@ import { updateCollections } from './collection-model'
 import { reduceHomeRecord } from './home-record'
 import { retailDerivedStateKeys, retailDestination } from './retail-record'
 import { reduceCashHandoff } from './cash-handoff'
+import { finalizeLedgerMutation } from './ledger-mutation'
 
 /** One local transition commits authored state, record changes and its destination together. */
 export const applyFinanceCommand = (current: FinanceSession, command: FinanceCommand): FinanceTransition => {
@@ -52,6 +53,7 @@ export const applyFinanceCommand = (current: FinanceSession, command: FinanceCom
   result = reduceHomeRecord(command, result, current)
   result = reduceCashHandoff(command, result, current)
   result = reduceAgentRecord(command, result, current)
+  result = finalizeLedgerMutation(current, result, command)
   result = reduceReportRecord(command, result, current)
   if (result.destination) result.destination = resolveFinanceDestination(result.destination, result.session)
   return result

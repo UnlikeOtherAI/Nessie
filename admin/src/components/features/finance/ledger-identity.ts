@@ -1,5 +1,6 @@
 import { financeMovement, clearLedgerFields, updateLedger, selectLedgerMovement } from './ledger-model'
 import type { FinanceCommand, FinanceSession, FinanceTransition } from './finance-records'
+import { completedPeriod } from './ledger-mutation'
 
 /** Authored aliases name a record, never the last generic detail somebody opened. */
 export const ledgerMovementRoutes: Record<string, string> = {
@@ -59,8 +60,10 @@ export const transitionLedgerIdentity = (command: FinanceCommand, result: Financ
       ? undefined : ledgerAccountRoutes[destination]
   if (accountId) session = updateLedger(session, { selectedAccountId: accountId })
   if (destination === 'reconcile_reopen') {
-    const statement = Object.values(ledger.statements).find(item => item.status === 'complete'
-      && item.snapshot.some(row => row.id === ledger.selectedMovementId))
+    const movement = financeMovement(session, session.records.ledger.selectedMovementId)
+    const statement = ledger.statements[ledger.correctionRequest?.statementId ?? '']
+      ?? (command.screen.startsWith('statement') ? ledger.statements[ledger.selectedStatementId]
+        : movement && completedPeriod(session, movement))
     if (statement) session = updateLedger(session, { selectedStatementId: statement.id,
       selectedAccountId: statement.accountId })
   }
@@ -83,14 +86,14 @@ export const transitionLedgerIdentity = (command: FinanceCommand, result: Financ
     session = updateLedger(session, { selectedAccountId: childAccountId, childAccountId })
   }
   if (destination === 'transfer' && command.screen !== 'transfer_confirm' && command.screen !== 'card_payment_review') {
-    const transferId = explicit?.value && financeMovement(session, String(explicit.value))?.transferId
-    session = updateLedger(session, { selectedTransferId: transferId || 'transfer-october' })
+    const transferId = financeMovement(session, session.records.ledger.selectedMovementId)?.transferId
+    if (transferId) session = updateLedger(session, { selectedTransferId: transferId })
   }
   if (destination === 'income_saved' && command.screen !== 'income_new') {
     session = updateLedger(session, { selectedMovementId: 'harbour-income' })
   }
   if (newEditors.includes(destination) && command.screen !== destination
-    && !['transfer_confirm', 'card_payment_review', 'import_mapping', 'import_sheet'].includes(command.screen)
+    && !['transfer_confirm', 'card_payment_review', 'import_mapping', 'import_sheet', 'reconcile_reopen'].includes(command.screen)
     && !(destination === 'transaction_new' && ['new_transaction_evidence', 'new_transaction_evidence_unlinked',
       'new_transaction_evidence_pick', 'new_transaction_evidence_attach', 'evidence_view_new', 'evidence_view_new_2',
       'office_split', 'templates', 'template_edit', 'template_income', 'template_transfer'].includes(command.screen))) {

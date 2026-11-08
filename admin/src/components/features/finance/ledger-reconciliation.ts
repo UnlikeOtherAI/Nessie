@@ -2,6 +2,8 @@ import { financeField, type FinanceCommand, type FinanceMovement, type FinanceSe
   type FinanceTransition } from './finance-records'
 import { financeAccount, financeMovement, financeMovements, accountBalanceMinor, ledgerAmount, ledgerMinor,
   ledgerDate, ledgerFailure, updateLedger, clearLedgerFields, type LedgerStatement } from './ledger-model'
+import { statementOpeningMinor, statementContinuityBlocked, reopenedStatementChain } from './ledger-statement-chain'
+export { statementOpeningMinor, statementContinuityBlocked } from './ledger-statement-chain'
 
 export const ledgerMatchIds: Record<string, string> = { checkbox_2646: 'rent', checkbox_2647: 'oak014',
   checkbox_2648: 'paper-refund', checkbox_2649: 'office', checkbox_2650: 'office-refund', checkbox_2651: 'power-original' }
@@ -11,9 +13,9 @@ const statementRoute = (accountId: string): string => ['card', 'eur'].includes(a
   ? `statement_${accountId}` : 'statement'
 export const statementCandidates = (session: FinanceSession, statement: LedgerStatement): FinanceMovement[] =>
   statement.status === 'complete' ? statement.snapshot : financeMovements(session).filter(item =>
-    item.accountId === statement.accountId && item.date <= statement.date && item.date >= `${statement.date.slice(0, 7)}-01`
+    item.accountId === statement.accountId && item.date <= statement.date
     && !Object.values(session.records.ledger.statements).some(previous => previous.id !== statement.id
-      && previous.accountId === statement.accountId && previous.status === 'complete'
+      && previous.accountId === statement.accountId && previous.date < statement.date && previous.status === 'complete'
       && previous.snapshot.some(row => row.id === item.id)))
 export const selectedStatement = (session: FinanceSession, accountId?: string): LedgerStatement => {
   const ledger = session.records.ledger
@@ -28,8 +30,7 @@ export const selectedStatement = (session: FinanceSession, accountId?: string): 
     closing: ledgerAmount(accountBalanceMinor(session, account.id, date), account.currency),
     opening: '0.00', status: 'matching', selected: [], snapshot: [], history: [] }
   const candidates = statementCandidates(session, initial)
-  initial.opening = account.id === 'main' ? '12879.07' : ledgerAmount(accountBalanceMinor(session, account.id, initial.date)
-    - candidates.reduce((sum, item) => sum + ledgerMinor(item.amount, item.currency)!, 0), account.currency)
+  initial.opening = ledgerAmount(statementOpeningMinor(session, initial), account.currency)
   initial.selected = candidates.filter(item => item.id !== 'paper-refund').map(item => item.id)
   return initial
 }
@@ -47,12 +48,6 @@ export const statementDifference = (session: FinanceSession, statement = selecte
   const selected = statementSelectedIds(session, statement)
   return ledgerMinor(statement.closing, currency)! - statementOpeningMinor(session, statement)
     - statementCandidates(session, statement).filter(item => selected.includes(item.id))
-      .reduce((sum, item) => sum + ledgerMinor(item.amount, currency)!, 0)
-}
-const statementOpeningMinor = (session: FinanceSession, statement: LedgerStatement): number => {
-  const currency = financeAccount(session, statement.accountId)!.currency
-  return statement.status === 'complete' ? ledgerMinor(statement.opening, currency)!
-    : accountBalanceMinor(session, statement.accountId, statement.date) - statementCandidates(session, statement)
       .reduce((sum, item) => sum + ledgerMinor(item.amount, currency)!, 0)
 }
 export const ledgerReconciliationFields = (screen: string, session: FinanceSession): Record<string, string> => {
@@ -97,12 +92,17 @@ export const reduceLedgerReconciliation = (command: FinanceCommand, result: Fina
       return { session: updateLedger(session, { selectedStatementId: previous.id }),
         destination: statementRoute(account.id) }
     }
+    const covering = Object.values(session.records.ledger.statements).filter(item => item.accountId === account.id
+      && item.status === 'complete' && item.date >= date).sort((a, b) => a.date.localeCompare(b.date))[0]
+    if (covering) return { ...ledgerFailure(session, screen, 'closedPeriod'), session: updateLedger(session, {
+      error: { screen, key: 'closedPeriod' }, correctionRequest: { screen, statementId: covering.id } }) }
     const id = previous.status === 'complete' || previous.date !== date
       ? `statement-${account.id}-${session.records.ledger.nextId}` : previous.id
-    let statement: LedgerStatement = { ...previous, id, date, closing, status: 'matching', snapshot: [], selected: [] }
+    let statement: LedgerStatement = { ...previous, id, date, closing, status: 'matching',
+      snapshot: id === previous.id ? previous.snapshot : [],
+      history: id === previous.id ? previous.history : [], selected: [] }
     const candidates = statementCandidates(session, statement)
-    statement = { ...statement, opening: ledgerAmount(accountBalanceMinor(session, account.id, date)
-      - candidates.reduce((sum, item) => sum + ledgerMinor(item.amount, account.currency)!, 0), account.currency),
+    statement = { ...statement, opening: ledgerAmount(statementOpeningMinor(session, statement), account.currency),
     selected: candidates.filter(item => item.id !== 'paper-refund' || account.id !== 'main').map(item => item.id) }
     const clean = clearLedgerFields(session, 'reconcile_match')
     if (screen !== 'reconcile' && statementDifference(clean, statement) !== 0) {
@@ -132,6 +132,7 @@ export const reduceLedgerReconciliation = (command: FinanceCommand, result: Fina
   }
   if (['button_869', 'button_1858', 'button_1849'].includes(nodeId ?? '')) {
     if (statement.status === 'complete') return { session, destination: statementRoute(statement.accountId) }
+    if (statementContinuityBlocked(session, statement)) return ledgerFailure(session, screen, 'continuity')
     if (statementDifference(session, statement) !== 0) return ledgerFailure(session,
       screen === 'reconcile_card_ready' ? 'reconcile_card'
         : screen === 'reconcile_eur_ready' ? 'reconcile_eur' : 'reconcile_match', 'difference')
@@ -148,10 +149,14 @@ export const reduceLedgerReconciliation = (command: FinanceCommand, result: Fina
     const reason = financeField(session, screen, 'input_902', `Correct ${movement?.payee ?? 'the transaction'}`).trim()
     if (!reason) return ledgerFailure(session, screen, 'required')
     if (statement.status === 'complete') {
-      statement = { ...statement, status: 'matching', history: [...statement.history,
-        { date: new Date().toISOString(), reason, closing: statement.closing, actor: 'You',
-          snapshot: structuredClone(statement.snapshot) }] }
-      session = storeStatement(clearLedgerFields(session, 'reconcile_match'), statement)
+      session = updateLedger(clearLedgerFields(session, 'reconcile_match'), {
+        statements: reopenedStatementChain(session, statement, reason, new Date().toISOString()), error: undefined })
+    }
+    const request = session.records.ledger.correctionRequest
+    if (request) {
+      destination = request.screen
+      session = updateLedger(session, { correctionRequest: undefined })
+      return { session, destination }
     }
     if (nodeId === 'button_3237' && movement?.transferId) {
       const submissions = { ...session.records.ledger.submissions }

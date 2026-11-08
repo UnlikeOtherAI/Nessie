@@ -163,7 +163,10 @@
     "review": "Revisa este registro antes de contabilizarlo.",
     "mapping": "La asignación seleccionada no coincide con las columnas disponibles en el archivo de origen.",
     "allocations": "Desvincule o reduzca las asignaciones antes de reducir o eliminar este movimiento. Las correcciones registradas deben modificarse mediante una nueva corrección con fecha.",
-    "correction": "Introduzca una fecha posterior válida, un total diferente no negativo y un motivo. El gasto original debe seguir existiendo en una cuenta activa."
+    "correction": "Introduzca una fecha posterior válida, un total diferente no negativo y un motivo. El gasto original debe seguir existiendo en una cuenta activa.",
+    "pairedTransfer": "Una transferencia vinculada debe modificarse o eliminarse por completo.",
+    "closedPeriod": "Esta fecha pertenece a un extracto completado. Revíselo y vuelva a abrirlo antes de guardar este cambio.",
+    "continuity": "Concilie los extractos anteriores reabiertos antes de completar este."
   },
   "ledgerControls": {
     "reviewCardPayment": "Revisar el pago de la tarjeta",
@@ -675,5 +678,15 @@
       "November": "noviembre",
       "December": "diciembre"
     }
+  },
+  "ledgerIntegrity": {
+    "removeTransfer": "Eliminar transferencia vinculada",
+    "confirmRemoveTransfer": "Eliminar ambos movimientos y la comisión",
+    "removeTransferHelp": "Se eliminarán juntos los dos movimientos y la comisión. Primero deben revisarse los extractos completados y los movimientos asignados.",
+    "reviewPeriod": "Revisar y reabrir extracto",
+    "openTransfer": "Abrir transferencia vinculada",
+    "reopenHelp": "Al reabrir se conserva la instantánea completada y se requiere una nueva conciliación. También se reabrirán los extractos posteriores completados de esta cuenta ({{count}}). Concílielos por orden de fecha.",
+    "openingAnchor": "Saldo inicial de referencia: {{amount}} {{currency}}. Los movimientos anteriores sin conciliar siguen disponibles.",
+    "chainReview": "Hay un extracto anterior pendiente de conciliación. Complételo primero para confirmar este saldo inicial."
   }
 }

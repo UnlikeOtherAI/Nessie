@@ -25,8 +25,19 @@ The combined Turbo gate passes 345 cases with no failures or skips and no
 database coverage. Scoped Finance/session-test ESLint passes. Strict types pass
 over both the Finance UI graph and every Finance session test with Node and Vite
 types. This also repaired two recovered chart test calls that omitted analysis
-IDs and a nullable table-row assertion. Browser acceptance, matching screenshots
-and the final integration revision are pending.
+IDs and a nullable table-row assertion.
+
+The local Maxis browser run passed at
+`27f4443415d46543148becd0a6a9628cc6704c07`, with 34 capture/result records
+across desktop (1280) and phone (390), no runtime errors and no API requests.
+It exercised category creation/rename, account rename and missed-occurrence
+posting, dated GBP→CZK rate save/reopen/Cancel and report conversion, invalid
+annual days, a saved 6 April start, Back discard and spanning-date metadata.
+The matching baseline replay loaded
+`dd698b89b23f20b625c31f68298fd201045b7304` and recorded 24 observations.
+Screenshots and machine-readable results remain outside Git under
+`D:/BuildArtifacts/nessie/finance-completeness-20261107/integration-configuration-recovery/{before,after}`.
+Baseline observations characterize the old behavior; they are not acceptance.
 
 The owning doorways remain Transactions → New transaction/Income, Scheduled
 entries → a schedule → Edit/Review missed entry, Preferences → Categories,

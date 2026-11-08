@@ -5,6 +5,7 @@ import { initialFinanceRecords, type FinanceMovement, type FinanceSession } from
 import { applyFinanceCommand } from '../src/components/features/finance/finance-transition'
 import { setFinanceSearch } from '../src/components/features/finance/finance-search'
 import { commitLedgerMovement, financeMovement } from '../src/components/features/finance/ledger-model'
+import { commitLedgerTransferRecord } from '../src/components/features/finance/ledger-mutation'
 import { selectFinanceReportSnapshot } from '../src/components/features/finance/report-model'
 import { buildFinanceAnalysis, defaultAnalysis, selectFinanceAnalysis } from '../src/components/features/finance/analysis-model'
 import { projectReportPages } from '../src/components/features/finance/report-presentation'
@@ -85,23 +86,25 @@ test('exact dated rates, correction and currency precision agree with original a
 test('transfers and adjustments affect balances and counts, fees affect spending, obligations never double count cash', () => {
   let session = initial()
   const before = snapshot(session)
-  session = commitLedgerMovement(session, movement('transfer', { kind: 'transfer', amount: '-100.00' }))
+  session = commitLedgerTransferRecord(session, { id: 'report-transfer', fromId: 'main', toId: 'reserve',
+    sent: '100.00', received: '100.00', fee: '0.00', date: '2026-11-02', movementIds: [] })
   session = commitLedgerMovement(session, movement('adjustment', { kind: 'adjustment', amount: '50.00' }))
   session = commitLedgerMovement(session, movement('fee', { kind: 'fee', amount: '-2.50' }))
   const result = snapshot(session)
   assert.equal(result.totals.spendingMinor, before.totals.spendingMinor + 250)
   assert.equal(result.balances.find(item => item.accountId === 'main')!.minor,
     before.balances.find(item => item.accountId === 'main')!.minor - 5250)
-  assert.equal(result.sources.length, before.sources.length + 3)
+  assert.equal(result.sources.length, before.sources.length + 4)
 })
 
 test('dated conversions round positive and negative half minor units symmetrically without mixing precision', () => {
-  let session = commitLedgerMovement(initial(), movement('kwd-expense', { accountId: 'kwd',
+  let session = initial()
+  session.records.ledger.accounts.kwd = { ...session.records.ledger.accounts.main!, id: 'kwd', name: 'KWD cash',
+    currency: 'KWD', opening: '0.000' }
+  session = commitLedgerMovement(session, movement('kwd-expense', { accountId: 'kwd',
     currency: 'KWD', amount: '-0.005' }))
   session = commitLedgerMovement(session, movement('kwd-refund', { accountId: 'kwd', currency: 'KWD',
     amount: '0.005', kind: 'refund' }))
-  session.records.ledger.accounts.kwd = { ...session.records.ledger.accounts.main!, id: 'kwd', name: 'KWD cash',
-    currency: 'KWD', opening: '0.000' }
   session.records.rates = [{ from: 'KWD', to: 'GBP', date: '2026-11-02', rate: '1', source: 'Reviewed' }]
   const result = snapshot(session)
   assert.equal(result.sources.find(item => item.movementId === 'kwd-expense')!.convertedMinor, -1)
@@ -117,7 +120,10 @@ test('date, account, category, tag and currency scope reject unrelated sources',
 test('NaN, invalid dates, invalid split and inverted report periods cannot create finite-looking totals', () => {
   let session = initial()
   for (const [id, patch] of Object.entries({ nan: { amount: 'NaN' }, date: { date: '2026-02-30' },
-    split: { splits: [{ amount: '3.00', category: 'Travel' }] } })) session = commitLedgerMovement(session, movement(id, patch))
+    split: { splits: [{ amount: '3.00', category: 'Travel' }] } })) {
+    // Deliberately corrupt retained source data to test the report reader, bypassing the rejecting writer.
+    session.records.movements[id] = movement(id, patch)
+  }
   const result = snapshot(session)
   assert.equal(result.totals.spendingMinor, 114800)
   assert.equal(result.exclusions.length, 4)
@@ -208,6 +214,10 @@ test('committed source edits refresh the active report scope while Cancel and sa
 test('saved analysis and original source facts survive later edits/deletion and archived account history', () => {
   let session = initial()
   const saved = selectFinanceAnalysis(session)
+  session = command(session, 'statements', 'october', 'statement_october').session
+  session = command(session, 'statement_october', 'ledger-reopen-statement', 'reconcile_reopen').session
+  session = fields(session, 'reconcile_reopen', { input_902: 'Review retained travel deletion' })
+  session = command(session, 'reconcile_reopen', 'button_903', 'reconcile_match').session
   session = commitLedgerMovement(session, { ...financeMovement(session, 'travel-train')!, deleted: true })
   session.records.ledger.accounts.main!.archived = true
   assert.deepEqual(selectFinanceAnalysis(session), saved)

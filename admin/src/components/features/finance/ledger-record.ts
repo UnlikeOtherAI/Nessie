@@ -12,6 +12,7 @@ import { projectLedgerAccounts } from './ledger-account-presentation'
 import { projectLedgerImports } from './ledger-import-presentation'
 import { projectLedgerReconciliation } from './ledger-reconciliation-presentation'
 import { correctionFields, reduceCashCorrection } from './cash-correction'
+import { projectLedgerIntegrity } from './ledger-integrity-presentation'
 
 export { financeAccounts, financeAccount, financeMovements, financeMovement, accountBalanceMinor } from './ledger-model'
 export { transitionLedgerIdentity } from './ledger-identity'
@@ -44,6 +45,7 @@ export const ledgerDestination = (route: string, session: FinanceSession): strin
   if (route === 'schedule_failed' && session.state.software_fixed) return 'software_schedule_fixed'
   const movementRoute = route === 'transaction' || route === 'transaction_edit' || ledgerMovementRoutes[route]
   if (movementRoute && !financeMovement(session, ledgerMovementId(session, route))) return 'transactions'
+  if (movementRoute && financeMovement(session, ledgerMovementId(session, route))?.transferId) return 'transfer'
   if (route === 'transaction_edit' && movementLocked(session, ledgerMovementId(session, route))) return 'locked_transaction'
   if (route === 'reconcile_match'
     && selectedStatement(session, session.records.ledger.selectedAccountId).status === 'complete') return 'statement'
@@ -66,7 +68,7 @@ export const projectLedgerRecord = (screen: MockScreen, id: string, session: Fin
   let result = projectLedgerMovements(screen, id, session)
   result = projectLedgerAccounts(result, id, session)
   result = projectLedgerImports(result, id, session)
-  return projectLedgerReconciliation(result, id, session)
+  return projectLedgerIntegrity(projectLedgerReconciliation(result, id, session), id, session)
 }
 /** Create once by stable id. A replay cannot overwrite a correction or revive a retired cash entry. */
 export const additionalLedgerMovement = (session: FinanceSession, movement: FinanceMovement): FinanceSession => {
