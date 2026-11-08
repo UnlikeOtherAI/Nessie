@@ -30,3 +30,9 @@ Country review also identified Czech credit labels that described reduction magn
 The Maxis native-foundations-7 controller ran each gate independently against the retained exclusive database. Renderer 28/28, native access 25/25, native country rules 19/19, draft units 13/13 and local draft components 18/18 passed. This establishes the executed cases at that revision, not the later country/security findings or full product acceptance. The component process emitted a jsdom/React attachEvent error despite passing assertions; browser verification must establish actual focus behavior.
 
 Ledger had 9/10 passing cases. The new savepoint case stopped at an overlength synthetic series prefix before its first complete action. The fixture now uses a valid short unique prefix; the bypass has not yet been reproduced by that run. No false guard acceptance is assigned to this failure. The controller retained the database/logs and stopped the cluster.
+
+## Policy and series fixture run at 0d5845cdd0fff4ca507da0d04541277cc13c0bb3
+
+Maxis native-foundations-8 ran the new policy and optional-books gates. Optional Xero component cases passed 26/26; native policy render-free form cases passed 4/4. API policy stopped on non-UUID ambient identifiers in its parsed synthetic actor, and all five local policy component cases failed because the jsdom window lacked requestAnimationFrame. Their fixtures now use valid UUID references and a visual jsdom window. These failures do not establish runtime policy behavior.
+
+The savepoint case again stopped before its first action because the shortened UUID prefix contained lowercase letters, which the admitted series prefix alphabet excludes. The fixture now uses uppercase. No released-savepoint invariant is claimed from this run. Its database and logs remain retained, and the owned cluster stopped successfully. Fresh focused execution is required.
