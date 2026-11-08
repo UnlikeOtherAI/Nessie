@@ -9,6 +9,7 @@ import { supplierRouteId } from './supplier-record'
 import { visibleNode, type MockNode, type MockScreen, type MockState } from './mock-types'
 import { paymentAllocationId } from './cash-allocation-policy'
 import { projectSupplierJoins } from './supplier-projection'
+import { invoiceEditorPresentation } from './invoice-presentation'
 
 const allNodes = (nodes: MockNode[], state?: MockState): MockNode[] => nodes.flatMap(node => node.pane
   || state && !visibleNode(node, state) ? []
@@ -214,7 +215,7 @@ const projectInvoices = (screen: MockScreen, id: string, session: FinanceSession
         node.id === 'button_3434' ? totals.total : node.id === 'button_3283'
           ? Number(b.settlement?.allocation ?? '0') * 100 : amount, record.currency)) } } : node
   })
-  return body(screen, [...rows, ...actions])
+  return body(screen, invoiceEditorPresentation(id, session, record, rows, actions) ?? [...rows, ...actions])
 }
 
 const projectSuppliers = (screen: MockScreen, id: string, session: FinanceSession): MockScreen | undefined => {
