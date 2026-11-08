@@ -40,11 +40,13 @@ try {
     const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'en-GB' })
     let page = await context.newPage()
     const errors = [], requests = []
-    const screen = id => page.locator(`[data-finance-screen="${id}"]`).filter({ visible: true })
+    const screen = id => page.locator(`[data-finance-screen="${id}"]:not([inert] *)`).filter({ visible: true })
     const wait = async id => {
       await screen(id).waitFor()
       await screen(id).locator('p[role="status"]').filter({ hasText: /^Loading page/ }).waitFor({ state: 'hidden' })
-      if (width === 1280) await page.getByRole('navigation', { name: 'Finance', exact: true }).waitFor()
+      if (width === 1280 && !await page.getByRole('dialog').count()) {
+        await page.getByRole('navigation', { name: 'Finance', exact: true }).waitFor()
+      }
       await page.evaluate(() => document.fonts.ready)
     }
     const start = async (id, menu = false, retained = false) => {
@@ -63,14 +65,16 @@ try {
     }
     const capture = async (name, newState = false) => {
       await page.evaluate(() => document.fonts.ready)
-      await page.locator('[data-finance-screen]').evaluate(element => {
+      const foreground = page.locator('[data-finance-screen]:not([inert] *)').filter({ visible: true })
+      await foreground.evaluate(element => {
         for (const child of element.querySelectorAll('*')) if (child.scrollTop) child.scrollTop = 0
       })
       await page.screenshot({ path: resolve(output, `${name}-${width}.png`), animations: 'disabled' })
-      const text = await page.locator('main').innerText()
+      const dialog = page.getByRole('dialog').last()
+      const text = await (await dialog.isVisible() ? dialog : page.locator('main')).innerText()
       await writeFile(resolve(output, `${name}-${width}.txt`), text)
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), name)
-      results.push({ name, width, newState, screen: await page.locator('[data-finance-screen]').getAttribute('data-finance-screen'),
+      results.push({ name, width, newState, screen: await foreground.getAttribute('data-finance-screen'),
         errors: [...errors], apiRequests: [...requests] })
     }
     const menu = async label => {
