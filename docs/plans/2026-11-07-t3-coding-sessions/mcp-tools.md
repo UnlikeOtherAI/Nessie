@@ -25,7 +25,8 @@ The five original HTTP history codecs remain separate in
 `executorT3HistoryTools`. That inventory includes shell, full projection,
 bounded projection, history page and transcript. It does not convert HTTP
 string flags to RPC booleans, invent a cursor, or claim an unlimited transcript.
-HTTP dispatch is still a gateway-owner dependency.
+The catalog service binds the shell snapshot below; the other HTTP history
+descriptors still require their own production binding.
 
 ## Private transport adapters
 
@@ -53,7 +54,7 @@ actual selected-team actor for every call. The constructor captures no actor.
 External tool listing describes implementations, not entitlement or readiness;
 schema lookup and invocation require the current credential scope.
 
-The implemented intersection currently contains only
+The raw RPC implementation intersection currently contains only
 `orchestration.getArchivedShellSnapshot`, `orchestration.getThreadFamily`,
 `orchestration.getThreadTitles`, `orchestration.getThreadProjection` and
 `orchestration.searchThread`. Each has its original named tool and input codec,
@@ -61,6 +62,59 @@ requires read permission, has no mutation receipt, and may be read again.
 Calls are bounded to 30 seconds and 128 KiB of projected finite output. No
 conditional VCS method, mutation, stream or native operation is added by this
 composition; these require their own actual handler and authority producers.
+
+### Fenced T3 catalog tools
+
+`@nessie/schemas/t3-session/catalog` exports `T3_CATALOG_TOOL_OPERATIONS`,
+`T3CatalogToolOperation`, `T3CatalogToolName`, `T3CatalogToolResult`,
+`T3_CATALOG_TOOL_MAX_BYTES` and
+`projectT3CatalogToolResult(name, input: T3CatalogQuery, raw: unknown)`.
+The shared table carries each strict Zod input schema, original method, canonical
+grant key, read scope, finite kind, receipt-free retry rule and read-only hint.
+WebMCP uses this same table and projection over the existing human UI transport;
+it does not call MCP's distinct actor ingress or copy a grant/approval surface.
+
+| Tool name (external prefix `nessie_`) | Query | Canonical grant key |
+| --- | --- | --- |
+| `t3_catalog_http_orchestration_shellSnapshot` | active, no cursor | `t3_session_http_orchestration_shellSnapshot` |
+| `t3_catalog_rpc_orchestration_getOlderSettledThreads` | active, exact cursor required | `t3_session_rpc_orchestration_getOlderSettledThreads` |
+| `t3_catalog_rpc_orchestration_getArchivedShellSnapshot` | archive, no cursor | `t3_session_rpc_orchestration_getArchivedShellSnapshot` |
+| `t3_catalog_rpc_orchestration_getThreadFamily` | family, original thread ID required | `t3_session_rpc_orchestration_getThreadFamily` |
+
+Each schema requires exact selected executor/environment IDs, defaults only its
+fixed view, and rejects caller authority fields. External MCP wraps the shared
+schema in `query`, beside the existing selected `teamId`; internal tools accept
+that schema directly. Catalog names distinguish this envelope from raw RPC
+results without introducing another permission. The shell key joins existing
+protected grant-only runtime registry entries. All four require both their
+canonical method key and `coding_sessions_read`; execute grants no read access.
+
+The root-exported `callT3CatalogTool` calls the actual
+`readExecutorT3CatalogForTool(deps, actor, query, signal)`. `/mcp` supplies its
+existing deployment dependencies and freshly admitted selected-team actor.
+Worker setup adds the `t3-catalog` group to the existing coding-sessions catalog,
+and main/nested execution re-reads protected grants before canonical service
+dispatch. No HTTP proxy, callback authority or process-global actor is involved.
+The service currently requires whole-source authority even for family reads.
+
+The projection validates the returned executor/environment, original reply
+method, snapshot sequence and complete one-to-one Watch identity mappings.
+It preserves original encoded rows/order, cursor, publication ID, capture
+generation, selection key and runtime/source fence. It passes through canonical
+`denied`, `offline`, `stale` and `unavailable` states as errors, never empty success.
+Callers keep fences when joining pages; a stale cursor requires a fresh active
+snapshot, not an invented continuation. Calls have no mutation receipt or
+automatic retry and are bounded to 30 seconds.
+
+The tool ceiling is **131072 UTF-8 bytes including the MCP text envelope**.
+Larger output returns `{state:'unavailable', reason:'tool_result_too_large',
+limitBytes:131072}`. Nothing is truncated and no completeness is claimed.
+Older-settled paging uses the canonical service's original 50-row cursor pages;
+the adapter does not choose a smaller limit or synthesize a resource. Archive
+and family still have the underlying **8 MiB finite transport limit** and may
+hit the smaller tool ceiling first. Large active/archive/family results remain
+unavailable through tools until the source/resource owner supplies supported
+paging or a bounded authorized resource.
 
 External calls require `coding_sessions_read` for receipt-free operations and
 `coding_sessions_execute` for mutating or conditionally mutating operations.
@@ -217,7 +271,7 @@ a new ID. No tool starts verification or submits approval/local confirmation.
 
 | Capability | Source contract in this checkpoint | Required production binding |
 | --- | --- | --- |
-| T3 retained/archived/nested catalog, search and family | Five actual finite-read registrations through the canonical gateway; separate HTTP history inventory | Qualify live source/catalog publication and all-target projection, preserving groups/order/full paging |
+| T3 retained/archived/nested catalog, search and family | Five raw finite-read registrations plus four fenced catalog tools through canonical services | Qualify live source/catalog publication and all-target projection; oversized finite catalogs refuse without completeness claims |
 | All/T3/native Codex/native Claude source filter | Agreed canonical `listExecutorSessionCatalog(prisma, actor, {executorId?, source, cursor?, limit?})`, route `/api/executor-sessions/catalog` | Parent-integrated catalog and home identity admission; provider never substitutes for source |
 | Native Codex and native Claude reads/control | Existing native bridge remains unchanged | Native owners' admitted operations with exact source IDs and supported receipt semantics |
 | T3 create/send/queue/steer/stop/lifecycle | Per-command and per-method original input codecs | Canonical broker, lifecycle handlers and custody; no generic command tool |
@@ -286,6 +340,15 @@ database/transport fixtures, never a callback asserting successful gateway
 admission. These additions are authored and unrun. The parent owns their combined
 qualification and the required worker rebuild; a refused real gateway is not
 evidence of a working positive read.
+
+Catalog fixtures add shared strict-query/original-result checks, exact fence and
+identity preservation, oversized UTF-8 refusal, protected shell registration,
+real HTTP catalog registration and actual worker catalog dispatch with policy,
+scope and registry withdrawal. A missing source is read through the real service
+and remains denied; no fixture manufactures successful source or human authority.
+They are authored and unrun. Positive active/older/archive/family reads and
+same-cursor recovery after live revocation still require the root's integrated
+runtime and WebMCP browser journey.
 
 After integration, exercise both real tool surfaces against all three sources:
 full source-filtered paging/history; a permitted create/send/queue/steer/stop;

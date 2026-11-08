@@ -5,6 +5,7 @@ import { BUILTIN_TOOL_DEFINITIONS, SYSTEM_TOOL_DEFINITIONS,
   findProtectedExplicitToolPolicyKeys } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { executorT3ToolOperations } from '@nessie/schemas/t3-session'
+import { T3_CATALOG_TOOL_OPERATIONS } from '@nessie/schemas/t3-session/catalog'
 import { consumeCodingSessionActorGrant, readCodingSessionActorGrantStatus,
   codingSessionActorGrantKeys } from '../src/coding-session-actor-grants.js'
 
@@ -22,7 +23,8 @@ test('HTTP shell uses a distinct explicit read grant in both admission and broke
 })
 
 test('coding scopes and canonical named operations are registered protected grants, never blanket functions', async () => {
-  const keys = ['coding_sessions_read', 'coding_sessions_execute', operation.name]
+  const keys = ['coding_sessions_read', 'coding_sessions_execute', operation.name,
+    't3_session_http_orchestration_shellSnapshot']
   for (const key of keys) {
     assert.ok(SYSTEM_TOOL_DEFINITIONS.find(d => d.id === key)?.requiresExplicitGrant)
     assert.ok(!BUILTIN_TOOL_DEFINITIONS.some(d => d.id === key))
@@ -30,6 +32,14 @@ test('coding scopes and canonical named operations are registered protected gran
   const protectedKeys = await findProtectedExplicitToolPolicyKeys({} as never,
     Object.fromEntries(keys.map(key => [key, true])))
   assert.deepEqual([...protectedKeys].sort(), keys.sort())
+})
+
+test('catalog adapters reuse canonical named grants without creating another grant system', () => {
+  for (const entry of T3_CATALOG_TOOL_OPERATIONS) {
+    assert.deepEqual(codingSessionActorGrantKeys({ scope: entry.scope, method: entry.method }),
+      [entry.scope, entry.grantKey])
+    assert.ok(!SYSTEM_TOOL_DEFINITIONS.some(definition => definition.id === entry.name))
+  }
 })
 
 test('grant consumption locks before reading; status is an unlocked snapshot of the same predicate', async () => {
