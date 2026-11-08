@@ -180,7 +180,8 @@ MCP availability survives, then supplies the canonical session index row before
 expecting ticket-work metadata. It does not weaken C06 entitlement or create a
 human grant. The three declaration failures are the source package's
 `contracts`, `contracts/settings` and `contracts/relay` exports: their real built
-declarations exist, but the API's direct mappings are absent. The package owner
+declarations existed, but the API's direct mappings were absent in that run.
+The package owner
 supplied reviewed `22c6cba432253c13b99b00475999ec2894e70cd1`; that prerequisite
 is now merged into the V03 branch with all three exact declaration paths.
 The corrected declaration gate has not rerun.
@@ -203,6 +204,12 @@ pnpm exec turbo run test:secret-vault-authority \
 Migrate both owned targets from the chosen recheck revision first. A later
 T03B grant-invalidation checkpoint needs its canonical bound regrant service;
 never clear invalidation or stamp subject fields to preserve an old fixture.
+
+In the owned Windows worktree, restore the allocated owner-only environment
+with `. .artifacts/t3-test-db/v03authority-62f075ad.env.ps1` and set
+`$env:NODE_OPTIONS='--max-old-space-size=5120'` before the same Turbo command.
+The integrated run log's SHA-256 is
+`13e74dcf77564825351aad186c12815eb2364d32a826cbbe2013833b796a9e65`.
 
 No live UOA, live vault, browser or native behavior has been verified by these
 fixtures. Before final delivery, manually use Secrets
