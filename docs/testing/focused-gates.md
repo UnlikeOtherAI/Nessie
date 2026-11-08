@@ -987,3 +987,11 @@ section gate and navigation controls; unrelated backend reads are synthetic.
 Personal project sidebar/tab shortcuts: [settings, bridge and focused checks](project-shortcuts.md).
 
 [Popover outside-press checks](popover-dismiss.md) cover mouse and touch dismissal, nested menus, search, history and dialog ownership.
+
+## Embedded Kelpie host session
+
+The original-proof grant adapter and strict native/embedded gateway validation use
+DATABASE_URL=… pnpm exec turbo run test:kelpie --filter=@nessie/api --concurrency=1.
+The API gate includes kelpie-host-session.test.ts and kelpie-ticket.test.ts; native
+and rendered acceptance remain scoped to the adapters actually changed, as tracked
+in [the integration plan](../plans/2026-11-08-embedded-kelpie.md).

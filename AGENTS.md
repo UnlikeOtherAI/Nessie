@@ -364,7 +364,7 @@ when one changes, the same turn updates it, not this section.
   Read [`docs/standards/voice-calling.md`](docs/standards/voice-calling.md)
   before writing code here.
 - Personal Kelpie account connectivity, outbound gateway authentication, canonical
-  browser-control requests, exact-tab jobs and durable completion follow [Kelpie connectivity](docs/standards/kelpie-connectivity.md).
+  browser-control requests, exact-tab jobs and durable completion follow [Kelpie connectivity](docs/standards/kelpie-connectivity.md); native SDK ownership and UOA host grants follow [embedded Kelpie](docs/plans/2026-11-08-embedded-kelpie.md).
 - **Stack, agentic-loop run budgets and run lifecycle.** The stack itself, the
   advisory effort targets (metering, prompt suggestions, checkpoints, compaction), budget
   threshold alerts, and the active-run lifecycle controls.

@@ -72,12 +72,12 @@ An absent resource disables the native connection route. Kelpie requests a
 120-second `kelpie.connect` ticket from UOA's `/oauth/kelpie/connect`, then sends it
 only inside the first `hello` frame. Query credentials and binary frames are refused.
 
-Nessie calls UOA's `/oauth/kelpie/connect/validate` with its product domain credential.
+Nessie calls UOA's `/embedded/kelpie/connect/validate` with its product domain credential.
 Its query contains only `domain`; this OAuth route strictly rejects the organisation
 API's `config_url` discovery parameter. The shared signed transport omits that parameter
 explicitly for Kelpie validation while retaining it for ordinary organisation reads.
 UOA validates signature, audience, app, account epoch and active standing; Nessie pins
-the returned issuer, audience and Kelpie app id. Credentials never appear in URLs,
+the returned issuer and audience, plus the explicit native Kelpie app id or embedded source domain. Credentials never appear in URLs,
 logs or durable jobs. The native client refreshes before expiry with an `auth` frame.
 The gateway revalidates within 30 seconds and before dispatch; any invalid ticket,
 expiry, unavailable authority, changed identity or heartbeat timeout closes the socket.
@@ -197,3 +197,18 @@ returned hook consumes that same original custody under the wake locks. Missing 
 expiry, withdrawal or an authority outage leaves the terminal receipt and waiting run intact;
 housekeeping prepares the same source again after recovery. Neither a new login nor another account
 supplies replacement authority.
+
+## Embedded native hosts
+
+The complete SDK is pinned at vendor/kelpie. POST /api/kelpie/session derives an
+original-proof-bound, short-lived UOA access grant for the containing native host.
+Only the scoped access grant enters native memory; Nessie retains encrypted refresh
+and assurance custody. Account grants and gateway tickets have distinct signed
+classes and audiences. The combined UOA validator keeps the standalone native
+profile/consent checks and independently verifies the embedded source.
+
+Deploy the UOA contract before the Nessie consumer. Native window/scene adapters,
+entry-point ownership, per-person storage and the integration acceptance flows are
+tracked in [embedded Kelpie](../plans/2026-11-08-embedded-kelpie.md). The API adapter
+does not by itself establish a reachable native browser. Its focused test is part
+of the existing API test:kelpie Turbo gate with DATABASE_URL exported.
