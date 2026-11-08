@@ -29,6 +29,7 @@ import { projectTools } from './tools/projects.js'
 import { spreadsheetTools } from './tools/spreadsheets.js'
 import { sitePageTools } from './tools/site-pages.js'
 import { codingSessionTools } from './tools/coding-sessions.js'
+import { retainedImportTools } from './tools/retained-import.js'
 import { boundedCodingSessionToolResult, type CodingSessionToolGateway } from '@nessie/executor-manage/coding-session-tools'
 import { taskChecklistTools } from './tools/task-checklists.js'
 import { taskActivityTools } from './tools/task-activity.js'
@@ -46,6 +47,7 @@ import type { McpToolDefinition, McpToolEffect } from './tool-context.js'
 
 export const nessieMcpTools = (codingSessions?: CodingSessionToolGateway): McpToolDefinition[] => [
   ...codingSessionTools(codingSessions),
+  ...retainedImportTools(),
   ...projectTools(),
   ...boardTools(),
   ...taskAssignmentTools(),

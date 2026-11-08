@@ -84,6 +84,13 @@ export const sessionGrantWhere = async (
     ? await boundOwnerSessionGrant(prisma, viewer, subject, actor)
     : { executor: { pairingOwnerUserId: userId, pairingOwner: { uoaSub: null } } }
   return {
+    // Original T3 mappings use the prospective/continuity catalog authority.
+    // Pairing ownership and legacy native shares must never disclose them.
+    t3Source: { is: null },
+    // Prospective imports have their own canonical subject/scope predicate.
+    // This marker is written with the first HostSession insert, before any source
+    // mapping exists, so legacy pairing-owner and native-view paths cannot leak it.
+    importGrantId: null,
     executor: {
       AND: [team],
       organizationId: viewer.organizationId, removedAt: null, scopeKind: 'private',

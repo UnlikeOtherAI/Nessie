@@ -5,8 +5,10 @@ database, server, browser or native job has run for this continuation.
 
 ## Authority and prerequisites
 
-The directory uses current canonical UOA selected-team admission and the existing
-private executor owner/admin predicate. Offline entries stay visible. Exact
+The directory uses current canonical UOA selected-team admission and actual
+whole-source recipient grants. Pairing ownership does not narrow a recipient
+who also has current computer access. Command admission retains its separate
+private owner/admin check. Offline granted entries stay visible. Exact
 original environment IDs and route keys are retained. It exposes discovery
 metadata only: no profiles, memberships, transcripts, statistics or provider
 credentials. The owning surface is the Dev/computer Sessions view; UI and tool
@@ -126,7 +128,8 @@ the original RPC/HTTP request through its codec, binds its digest, actor,
 credential reference, target list, purpose and deadline in a process-local
 WeakMap, and checks all requestTargets. services includes prisma, humanAuthority
 and canonical publicOrigin. Every broker pull/effect calls
-consumeT3OperationAdmission(tx,admission) under its existing transaction. Existing
+consumeT3OperationAdmission(tx,admission) under its existing transaction, after
+the complete batch prelock described below. Existing
 thread targets resolve through current source grants and imported-session access.
 Remote environments are denied outside the credential's exact environment.
 Workspace/project/attachment/terminal/provider/create targets fail with
@@ -143,11 +146,35 @@ receipt/relay state. It is never accepted as public authentication.
 refreshT3CredentialReference reloads family, credential and original human and
 reconsumes current authority; consumeT3CredentialReference is its under-lock half.
 
-projectT3OperationResult preserves original typed results. The implemented
-thread-title policy releases only requested, re-admitted thread keys and removes
-extraneous transport properties through the original codec. Every other reply,
-including unclassified errors, fails with T3_ENVIRONMENT_RESULT_AUTHORITY_UNBOUND.
-No generic field-name walker claims to filter all referenced resources.
+projectT3OperationResult preserves original typed results. The thread-title policy
+releases only requested, re-admitted keys. The read policy now covers all five
+original HTTP read bodies, archived shell/family/older-settled/projection/search
+RPC results and the four original orchestration stream frame types. Shell and
+older-settled responses require whole-source scope. Each release consumes current
+source selection, root generation and canonical imported-session access, including
+typed thread/environment references in lineage, inherited rows, context, handoffs,
+transfers, subagents, provider-thread ownership and stream events. Thread/project
+pairs must match the current published source mapping. This is source metadata
+consistency, not a project/workspace action grant. Foreign environments remain
+denied outside the exact admitted environment.
+
+Cursor-bearing pages are atomic: any unauthorized reference rejects the page.
+No post-pagination row removal invents counts, order, positions or cursors.
+Exact-thread shares therefore refuse a snapshot containing ungranted lineage or
+inherited content. Original codec round-trips preserve date/ID-table/compact
+representations and remove extra properties; arbitrary source HTTP headers are
+discarded. Stored paths, attachment descriptors, provider IDs and opaque tool
+output remain admitted transcript content, never resource or native credentials.
+Byte access and command targets require their separate canonical owners.
+
+These are policies on the existing signed broker's original source responses,
+not a new source reader or callback assertion. Passive captures still cannot
+produce live streams; the real runtime/iterator must be bound before delivery.
+Turn-item and worktree methods remain blocked by their unresolved nonthread
+request targets despite having typed result policies. Unclassified original
+errors and unknown future event/context owners remain refused with
+T3_ENVIRONMENT_RESULT_AUTHORITY_UNBOUND. No generic field-name walker claims to
+authorize hidden identities inside arbitrary tool output.
 consumeT3NativeEffectAdmission reconsumes the operation then denies with
 T3_ENVIRONMENT_NATIVE_AUTHORITY_UNBOUND. ExecutorT3NativeAlias is not a custody
 grant; provider-session/runtime-generation DTOs cannot manufacture one.
@@ -158,7 +185,137 @@ No tool-only credential bypass exists. Tokens remain secret-reference material,
 never ordinary assistant text. Tool workers own registration; no such journey
 has been qualified in this worktree.
 
+### Actor tool ingress and operation lease ledger
+
+`authorization/operation-admission.ts` exports
+`prepareT3ActorOperationAdmission(services,{actor,request},signal)` and
+`refreshT3ActorOperationAdmission(services,{reference,request},signal)`.
+The first accepts the actual `AuthorizedActionContext` from the tool ingress.
+It preserves the initiating user/agent before deriving its current human source
+authority. It does not create a browser credential or a synthetic principal.
+Internal grants use `consumeCodingSessionActorGrant` from
+`coding-session-actor-grants.ts`: persisted read/execute and exact finite
+method/command policy, current active builtin registry entries, and the current
+agent. External MCP uses the existing persisted credential's expiry, revocation,
+scope, selected-team delegation and exact UOA proof reference. Neither branch
+uses caller-supplied scope arrays as authority. An internal grant's null expiry
+means no intrinsic policy expiry; source/UOA admission still bounds the operation
+and every dispatch/pull reconsumes the policy.
+
+The browser finite-read route uses separate trusted exports
+`prepareT3UiOperationAdmission(services,{actor,request},signal)` and
+`admitT3UiOperationTarget(services,actor,input,signal)`. Both reject non-user,
+agent credential/agent ID, machine, task/tool and other-human delegation fields.
+They permit only the five implemented finite reads and freshly prepare canonical
+human authority. The actual user/source grants are the authority for these reads;
+no agent ID, credential or tool-policy grant is invented. Generic MCP admission
+continues to refuse a human without its actual internal/external agent grant.
+Only the server's UI route selects this producer, never a body `entrypoint`.
+The broker's internal `{kind:'ui',actor}` discriminant is not a wire credential.
+Protected references retain `initiation.entrypoint:'gateway'` for this branch;
+MCP retains `mcp`. Refresh, unlocked status, batch prelocks and source/result
+consumption all preserve that branch. UI reads carry no command provenance and
+cannot launch native execution, mutations or streams.
+Protected scope/operation comparisons use exact fields, not JSON object key
+order, so PostgreSQL JSONB round-trips preserve the captured authority.
+
+`admitT3ActorOperationTarget(services,actor,input,signal)` takes exact
+executor/environment, **all** `targets`, purpose and `operation:{method,command?}`.
+It returns a sealed routing admission with epoch and deadline, without asserting
+runtime generation. The broker resolves the signed live lane. Full preparation
+derives operation metadata again from the decoded original request, including
+conditional refresh, and compares it with the protected reference. Each distinct
+thread receives its own exact scope. Several threads never imply whole-source
+access, and the first routing thread never substitutes for all-target admission.
+Empty/global inputs require an actual whole-source grant.
+
+`captureT3OperationReference(admission)` validates the process-local seal and
+fingerprint before returning protected relay metadata. Actor references retain
+stable actor/agent/credential IDs, original UI/MCP initiation, exact method/command, selected
+team, all source fences and the original deadline. They contain no profile or
+membership copy. Refresh cannot extend that reference deadline or replace its
+source scope. The broker stores `{version:1,credential:reference,initiation}` and
+binds initiation into its existing first-command fingerprint. `requestDigest`
+continues to cover the original request only.
+
+`consumeT3OperationReadGrantLedger(tx,admission)` reconsumes the opaque admission
+and returns current human actor, original request digest/correlation, runtime
+generation/source revision, ISO `expiresAt`, and ordered `scopes`. Each scope
+contains exact executor/environment/epoch, environment or thread scope, and
+`sourceGrant:{grantId,generation,selectionKey,physicalRootKey,captureGeneration,
+expiresAt}`. **The source grant expiry is a Date.** These fields come from the
+actual locked read consumer, never parsing `sourceBinding`. The retained owner
+issues one operation-bound catalog lease per scope; it must not merge grants or
+reuse tray consent. Replay retains the original descriptor/token and deadline.
+
+`readT3OperationReferenceStatus(tx,reference:unknown)` accepts protected database
+JSON, validates its structure internally, and returns `{current,expiresAt}`.
+It takes no locks and produces no receipt. Credential status checks family,
+child and consumed socket parent; actor status uses the same persisted grant
+predicate. It can invalidate a source-held lease without acquiring locks in
+reverse order. A positive snapshot cannot authorize a read, refresh a lease,
+or replace current UOA/source/native checks and final operation consumption.
+Database failures propagate rather than becoming revocation.
+
+`supportsT3ActorFiniteOperation` advertises implemented policy support only for
+getArchivedShellSnapshot, getThreadFamily, getThreadTitles, getThreadProjection
+and searchThread (all original orchestration methods). Actual grant, source and
+catalog-lease readiness remains a per-use check. Broker/tool owners register
+these finite operations through the same lane; this module registers no tools.
+
+### Transaction lock boundary
+
+Every broker enqueue, delivery, result projection and effect transaction calls
+`lockT3OperationAdmissions(tx,readonly opaqueAdmissions[])` **before** its
+executor/daemon/source locks. The maximum batch is 64. The helper validates
+actual admission seals and deadlines, then takes sorted UOA proof rows, internal
+agent policy/agent/registry rows, external credential/team rows and T3 credential
+family rows. It invokes the canonical tool grant consumer before returning.
+No source grant is read by the helper. Final consumption repeats the current
+predicates while reacquiring only already-held authority locks.
+
+A transaction must prelock its complete batch once. Later helper calls may use
+the same admissions or a subset; expanding the batch fails. A transaction-local
+marker refuses operation consumption without that prelock. Signed exchange and
+effect routes keep the existing authenticated preflight, prepare admissions
+outside locks, then prelock before invoking the same signed in-transaction daemon
+authorization core. There is no alternate verifier or callback trust.
+Standalone exchange, authentication, renewal and revocation also take UOA proof
+rows before family locks. This order still requires the combined PostgreSQL
+concurrency/revocation qualification; source inspection is not a deadlock test.
+
 ## Qualification
+
+### Initiating actor and first-command provenance
+
+`authorization/operation-initiation.ts` exports `createT3GatewayInitiation(principal)`
+for the authenticated original web-client entry point and
+`createT3McpInitiation(db, actualAuthorizedActor, principal)` for the tool entry
+point. The latter consumes current canonical human authority while retaining the
+original user/agent actor kind. Neither accepts a requested creation source.
+The process-local `T3OperationInitiation` is sealed in a WeakMap.
+
+`captureT3InitiationReference` produces protected broker metadata containing only
+version, entrypoint, actor kind/ID and the captured credential reference.
+`restoreT3OperationInitiation(reference, verifiedPrincipal)` checks the exact
+credential family, ID, kind and original human. It is for protected relay state,
+never a public origin assertion. Renewal invalidates the old credential reference.
+No profile or membership data is copied.
+
+`prepareT3OperationAdmission` accepts optional `initiation` (sealed or captured);
+commands require it. Its `initiation` and `provenance` properties are nullable for
+reads. Provenance is the exact original `Threads.ThreadManagementProvenance`.
+The admission fingerprint binds provenance, initiation, credential reference and
+request digest. **requestDigest remains the original request digest**; the broker
+must include captured initiation in its first-command idempotency fingerprint
+and authenticate the provenance alongside the request on its existing lane.
+Caller payload `creationSource` never supplies this provenance. Broker/gateway/MCP
+composition belongs to their owners and remains pending parent integration.
+
+The operation purpose now reuses `executorT3RpcInputPolicy`, including the shared
+`vcs.listRefs(refresh:true)` mutation rule. Nonthread target actions still await
+a signed source-graph inspection producer; T07 confirmed none exists in the lane.
+No project catalog row or provider alias substitutes for that producer.
 
 The authored test:t3-environment-authority gates include real-signature crypto
 negative cases, PostgreSQL hash-only/one-use/replay/revocation constraints,
@@ -166,7 +323,10 @@ current UOA selected-team and exact-thread denial, offline discovery, URL
 binding and registered Fastify routes. Synthetic rows in the storage fixture
 exercise persistence only; they do not claim a protected source-owner issuer.
 Operation fixtures cover refresh mutation and rejection of forged in-process
-brands. Positive production exchange, stream invalidation and renewal tests await the
+brands. Six additional authored read fixtures cover cursor preservation,
+inherited references, wrong transcript owner, exact-thread isolation, foreign
+environments, streamed search and unknown context refusal. They have not run.
+Positive production exchange, stream invalidation and renewal tests await the
 integrated source-owner producer and protected consent path.
 
 Combined parent qualification: export an isolated migrated DATABASE_URL,
@@ -204,3 +364,16 @@ run. Besides T05 ownership modules, parent composition must supply the
 c6e094a detail schema export. Shared registration hunks are limited to the
 executor-manage package dependencies/test command, their lockfile importer,
 Prisma/backrelations/migrations and existing API auth route registration.
+
+## Committed retained-owner contract check
+
+The source imports were checked against T05 private
+d59ac0424cef270fe677079007575f30571ffffc and public
+0572735d6b0d169e29cdd1fb9e6b93fa108f36ee through Git objects. No sibling
+checkout was read or changed. Both are now present through the authorized parent
+merge e348c5e8/public c02b036a. No competing sibling followup was cherry-picked.
+The wrapper also checks the current
+physical root, environment and capture generation after locked consumption;
+a whole-source grant for an older capture cannot admit a replacement.
+Discovery and consumer errors use the same typed denial/unavailability mapping.
+The source consent and manual journeys remain unqualified.
