@@ -88,7 +88,8 @@ export const FinanceDraftClientPicker = ({ personOnly, beforeCover, onSelect, on
             setCandidate({ reference: client.reference, fence }) },
         })) : [],
         pagination: current && !error ? <PaginationFooter canNext={Boolean(page.data?.nextCursor)}
-          canPrevious={cursors.length > 0} label="" page={cursors.length} pageCount={cursors.length + 2}
+          canPrevious={cursors.length > 0} label="" page={cursors.length}
+          pageCount={cursors.length + (page.data?.nextCursor ? 2 : 1)}
           pageSize={25} showPageSize={false} onPageSizeChange={() => undefined} onPageChange={next => {
             if (!page.canUse()) return
             if (next < cursors.length) setCursors(value => value.slice(0, -1))
