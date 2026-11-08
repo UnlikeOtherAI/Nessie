@@ -14,7 +14,11 @@ combined qualification.
 | Check | Observed result | Scope |
 | --- | --- | --- |
 | Strict original engine build | Passed through public `b75e7d7` | Shared portable contract declarations, selected original Codex adapter and immutable serialization; manifest `a374fe2b145222844305c7798f49f2688644f474335eef1e3ba937b8a3b975fa` |
-| Engine and client focused Turbo suites | 11 engine and 20 client tests passed; zero skips | Original SQLite migrations, history paging, replay, pruning, reopen, package consumers and browser client behavior |
+| Engine and client focused Turbo suites | 13 engine and 20 client tests passed; zero skips | Original SQLite/history behavior, strict consumers, JSON declaration regression and browser client behavior through public `b75e7d7` |
+| Combined CLI/server compilation | Passed after integration fixes | Engine, protocol, executor and backend prerequisites; final worker/API serial rebuilds passed at the unchanged 5120 MiB limit |
+| Server declaration boundary Turbo suite | 236 passed, zero skips | API and worker exports and transitive declarations; explicit browser-client and billing-protocol mappings |
+| Ordinary NodeNext composite consumer | Passed; 470 files, 77 contract declarations, zero dependency implementations | Full library checking, explicit rootDir, declaration emit and negative type fixtures |
+| Mounted gateway HTTP/RPC Turbo suite | 23 passed, zero skips | Real loopback WebSockets and original Effect client with synthetic broker bindings; multipart, ACK, interrupt, canonical-lease rejection and existing HTTP/ingress refusals |
 | Windows service `cargo check --locked` | Passed | Public `a8c282ad3d8666396262c2383391c6ce60eae88c`, including SYSTEM session host, provider homes and finite frame/effect producer |
 | Native helper `cargo check --locked` | Passed | Same public revision; original immutable serializer hook and installed journeys remain pending |
 | Translation lint | Passed in all seven locales | Integrated enrollment UI and catalog strings |
@@ -28,7 +32,7 @@ combined qualification.
 | Retained-owner Turbo suite | 19 passed, zero skips | Honest legacy diagnostic exclusion plus actual retained-import authority/SQL fixtures |
 | Original native session authority Turbo suite | 19 passed, zero skips | Actual accepted starts/shares, UOA grant guard, epoch fencing, local viewer and selected-team cases |
 | Public signed-lane/effect Turbo suite | 23 passed, zero skips | Actual effect signatures, exact correlation, finite fragments, cold inspection ACK lifecycle and finite native HTTP fetch boundaries |
-| Executor runtime Turbo suite | 62 passed, zero skips | Real external state/writer, original selection, inspection cleanup, Codex encoder before queue and write ACK, correlated native relay, shared original/native secret-plan codec fixture and terminal graph slot attempts |
+| Executor runtime Turbo suite | 73 passed, zero skips | Real external state/writer, original selection, inspection cleanup, Codex encoder/write ACK, correlated native relay, shared secret-plan codec, terminal slots and selected original provider/factory refusals |
 | Packaged-runtime/personal-inference Turbo suite | 63 passed, zero skips | Real copied host runtime/CLI, both licence layouts, missing-authorizer refusal and personal process fences |
 | Private assignment/lifecycle Turbo suite | 43 passed, zero skips | Actual isolated PostgreSQL after `11004`; deletion/placement invalidation, change-and-restore rejection, no-op/reprepare/token rotation and canonical owner/admin lifecycle authority |
 | Public private-assignment/byte Turbo suite | 42 passed, zero skips | Synthetic ChildProcess uses its actual pipe array; dedicated secret-delivery MAC/ACK boundary; byte-stream EOF remains separate from native positive clearance |
@@ -56,8 +60,10 @@ and two nominal team-ID fixture errors. The fixtures now parse their team IDs.
 Public `3413933` integrates the portable declaration repair: all contract entries
 share emitted `.d.ts` files, with five exact original constructor types checked
 against original inference before annotation. Its independent child gate passed;
-the combined worker rebuild, API compile and transitive declaration regression
-remain unqualified until the root compiler run.
+the integrated producer and both server builds subsequently passed in root's
+Maxis lane. The transitive declaration regression passed all 236 checks after
+adding the browser-client and billing-protocol mappings. No heap or TypeScript
+checking limit was relaxed.
 
 Public `f075361` and private `d3beb92` integrate the later selected-provider
 tranche (`bb50ed0`). Root retained the original blocked-provider policy and
@@ -70,8 +76,9 @@ actual-source fixtures with zero skips. The fixture date uses the original
 `DateTime.Utc` value rather than an ISO string. Public frozen `remark-math`
 dependencies and the declaration repair are integrated; the private lock adds
 only the required math records and passes the frozen offline metadata check.
-Built-engine runtime policy fixtures, full compilation and installed journeys remain
-unqualified; production `open` and native secret reads stay unavailable.
+The built-engine runtime policy fixtures and compiler checks subsequently passed;
+installed journeys remain unqualified. Production `open` and native secret reads
+stay unavailable.
 
 The combined producer through public `b75e7d7` passed strict checking, five
 original-type invariants, declaration emission, bundling and notice generation.
@@ -86,7 +93,19 @@ metadata instead of reading removed implementation source; it classified the
 same 212 RPCs, 53 HTTP endpoints, 20 raw routes, 73 commands and eight resources,
 retaining 78 ordinary transport descriptors. The omitted `remark-math` notice
 is retained from the exact npm release's upstream commit and hash-checked.
-The combined server/CLI build and built-package suites continue separately.
+The combined CLI/server compilation and built-package suites then passed. Root
+bound the original `RpcScopeAuthorization` middleware to the canonical live
+credential/runtime lease, retaining broker input/target/mutation admission and
+the original request Scope. No source-app identity store or grant was created.
+The initial wire failures came from `injectWS` supplying a request stub without
+IncomingMessage cancellation events. Successful RPC fixtures now use real
+loopback TCP sockets; all 23 wire cases passed without changing production event
+fences. Engine 13, client 20, runtime 73 and declaration 236 cases also passed,
+all with zero skips. Tests used Turbo `--only` after their exact prerequisites
+passed in this checkout, with 512 MiB test processes and 5120 MiB compiler children.
+The unused root-owned Vite presentation fixture was stopped; its evidence and
+external state remain retained. No signed installation or provider execution is
+established by these results.
 
 The broader `test:ui:site-agents` run passed 18 of 22 cases. Three sign-in
 fixtures still expect the retired “Sign in with SSO” page and one selector

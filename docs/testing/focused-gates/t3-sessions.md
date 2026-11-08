@@ -79,13 +79,15 @@ HTTP/RPC registrations and original Effect codecs/framing with synthetic broker
 fixtures, plus real production-ingress rejection before service access. The application
 registration now mounts the actual credential/broker composition. The [gateway record](../../plans/2026-11-07-t3-coding-sessions/gateway.md)
 lists its production binding dependencies and unclaimed acceptance.
-The gate is authored but unrun under the source-only resource restriction.
+The root Maxis lane passed all 23 cases after integration; broker bindings remain
+synthetic transport fixtures. Installed/native and production acceptance remain
+separate in [combined qualification](../t3-integration-qualification.md).
 
 The integrated root registry supplies `@nessie/api#test:t3-session-wire` with
 `dependsOn: ["^build"]`, `env: ["DATABASE_URL", "TZ"]` and `cache: false`.
 The private lock includes the API protocol/source/Effect dependencies and the
 browser client hash dependency from the public lock. These source registrations
-have not yet passed frozen installation or a combined build.
+passed frozen installation and the combined compiler checks in root's Maxis lane.
 
 After the serial Maxis lane is granted and the owning prerequisites are built,
 export the allocated `DATABASE_URL` and run:
@@ -98,6 +100,11 @@ pnpm exec turbo run test:t3-session-wire --filter=@nessie/api --concurrency=1
 Use `--only` only after the exact prerequisite builds passed in the same owning
 checkout. Compilers retain their separate 5 GiB limit; do not inherit the test
 heap for compilation. This gate has no PostgreSQL queries or native builds.
+
+Successful RPC fixtures use real loopback TCP WebSockets, including the original
+Effect client. Fastify's `injectWS` request stub lacks the abort/disconnect
+events used during production admission. Ordinary injected HTTP cases retain
+their pre-upgrade rejection checks; the production route keeps its event fences.
 
 ## Session files (T14)
 

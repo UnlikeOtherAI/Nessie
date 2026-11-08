@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import type { TestContext } from 'node:test'
 import Fastify from 'fastify'
 import websocket from '@fastify/websocket'
+import WebSocket from 'ws'
 import * as Schema from 'effect/Schema'
 import { ExecutorT3Routing, ExecutorT3Result } from '@nessie/executor-protocol/t3-session'
 import { registerT3EnvironmentHttp } from '../../src/routes/t3-environment-http.js'
@@ -53,7 +54,7 @@ export const wireFixture = async (
 }
 
 export const openWire = async (app: Awaited<ReturnType<typeof wireFixture>>['app']) => {
-  const socket = await app.injectWS(`${base}/ws?orchestrationProtocol=2&frameParts=1`)
+  const socket = await openWireSocket(app, `${base}/ws?orchestrationProtocol=2&frameParts=1`)
   const frames: string[] = []
   const waiters: Array<() => void> = []
   socket.on('message', (bytes: Buffer) => {
@@ -75,4 +76,20 @@ export const openWire = async (app: Awaited<ReturnType<typeof wireFixture>>['app
       }
     },
   }
+}
+
+/** A real IncomingMessage owns abort/disconnect events during admission.
+ * injectWS supplies a plain request stub without those production events. */
+export const openWireSocket = async (app: Awaited<ReturnType<typeof wireFixture>>['app'], path: string) => {
+  if (!app.server.listening) await app.listen({ host: '127.0.0.1', port: 0 })
+  const address = app.server.address()
+  if (!address || typeof address === 'string') throw new Error('Expected a loopback TCP fixture')
+  const socket = new WebSocket(`ws://127.0.0.1:${address.port}${path}`)
+  await new Promise<void>((resolve, reject) => {
+    const opened = () => { socket.off('error', failed); resolve() }
+    const failed = (error: Error) => { socket.off('open', opened); reject(error) }
+    socket.once('open', opened)
+    socket.once('error', failed)
+  })
+  return socket
 }
