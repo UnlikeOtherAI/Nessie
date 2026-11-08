@@ -455,3 +455,20 @@ Continuing delegated coding needs restored Codex capacity or the user's choice
 of another available provider; a provider switch is not assumed. Capture review,
 its full qualification, canonical secrets, runtime/gateway/client integration
 and the first real user journey remain outstanding.
+
+Root's subsequent Maxis [retained-capture source review](../../reviews/2026-11-08-t04-retained-capture-source-review.md)
+reproduced a further blocker at T04 `e538dd9`: original codec normalization
+removes an explicit native mask marker before preflight correlation, allowing
+a synthetic resolved masked answer through the row projection. The probe uses
+actual original Effect codecs and exact T04 modules; it does not run a full
+capture or assert a live provider leak. Classification must survive validation
+before secondary persistence, with real destination privacy fixtures.
+
+The shared projector's separate missing `initialAnswer` field is source-corrected
+and pushed as public `7567a431d3404a0c3a2610c23bebbc4e8eb6ff5f`. Registered Turbo
+source and fixture gates passed 14 and 27 checks respectively, with zero skips,
+on Maxis/Node 24.19.0. They overlap. New privacy and combined digests are
+`98310d02` and `8abd5bb0`; prior generated runtime hashes do not qualify them.
+This small correction remains isolated pending updated engine qualification.
+The integrated executor pin is still `5688c25`; neither the incomplete custody
+work nor T04's unqualified source has been admitted.
