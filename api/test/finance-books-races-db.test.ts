@@ -113,6 +113,12 @@ dbTest('stale CAS, immutable evidence and row-first override/instance lock order
       [f.connection.id, f.user.id]), (error: unknown) => error instanceof Error
         && 'code' in error && error.code === '55P03')
       assert.ok(Date.now() - started < 3000, 'row-first writer must refuse NOWAIT before a deadlock')
+      const catalogueStarted = Date.now()
+      await assert.rejects(pg.query("UPDATE mcp_catalog_entries SET auth_config = '{\"synthetic\":true}'::jsonb " +
+        'WHERE id = $1::uuid', [f.catalog.id]), (error: unknown) => error instanceof Error
+        && 'code' in error && error.code === '55P03')
+      assert.ok(Date.now() - catalogueStarted < 3000,
+        'catalogue-first source change must refuse the instance held by canonical probe completion')
     } finally { await holder.query('ROLLBACK') }
     assert.equal((await f.prisma.financeBooksBinding.findUniqueOrThrow({ where: {
       id: accepted.binding.generationId } })).retiredAt, null)
