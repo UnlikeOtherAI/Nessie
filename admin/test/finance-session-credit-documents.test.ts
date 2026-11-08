@@ -89,7 +89,9 @@ test('invalid references, dates, reviewed breakdowns and stale supporting source
 test('credit cancellation and changed original facts cannot commit a document or alter another invoice', () => {
   let session = field(initial(), 'input_1023', '120.00')
   session = review(session).session
-  const cancelled = command(session, 'invoice_credit_review', 'cancel-credit', 'invoice')
+  const returned = command(session, 'invoice_credit_review', 'cancel-credit', 'invoice_credit')
+  assert.deepEqual(returned.session.records.business.creditDraft, session.records.business.creditDraft)
+  const cancelled = command(returned.session, 'invoice_credit', 'cancel-credit', 'invoice_cancel')
   assert.equal(cancelled.session.records.business.creditDraft, undefined)
   assert.deepEqual(cancelled.session.records.business.credits, {})
   const draft = session.records.business.creditDraft!
