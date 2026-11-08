@@ -225,6 +225,13 @@ receipts or canonical report snapshot and use the shared attachment viewer and
 download owner. No provider or email operation is performed. Contracts, C20
 dispositions, shared integration hunks and evidence are in
 [agent requests and exports](finance-mock/completeness-20261107/implementation/agent-exports.md).
+The actor picker, file request, chart/credit proposals, reviewed tag rename and
+Xero draft proposal use the existing compact Dialog owner. Larger conversations,
+message editors, receipt reviews and generated-file readers stay pages. Closing
+a proposal returns to its calling page without approving its financial action.
+Picker rows use the same shared identity tiles as their actor headers, and
+generated previews explicitly align monetary columns. Focused checks and paired
+evidence are in [agent page finishing](finance-mock/completeness-20261107/page-finishing/20-agents-scenarios.md).
 The local headless runner is
 `node admin/e2e/finance-mock/implementation/agent-exports.mjs`; set an external
 `FINANCE_EVIDENCE_DIR`, `CHROMIUM_PATH` and a permitted free

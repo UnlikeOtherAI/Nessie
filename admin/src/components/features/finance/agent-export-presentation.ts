@@ -39,7 +39,8 @@ export const projectAgentExport = (source: MockScreen, screen: string,
       report.sources.map(row => file.columns === 'Reference only' ? [row.movementId]
         : [row.movementId, row.date, `${row.originalAmount} ${row.currency}`,
         row.convertedMinor === undefined ? '—'
-          : `${ledgerAmount(row.convertedMinor, report.scope.currency)} ${report.scope.currency}`])))
+          : `${ledgerAmount(row.convertedMinor, report.scope.currency)} ${report.scope.currency}`]),
+      ['original', 'converted']))
   } else {
     body.push(financeParagraph('agent-file-period', `${snapshot.scope.from}–${snapshot.scope.to}`),
       financeParagraph('agent-file-selection', snapshot.receiptIds.join(', ')),
@@ -48,7 +49,7 @@ export const projectAgentExport = (source: MockScreen, screen: string,
       ? ['source', 'reference'] : ['supplier', 'date', 'reference', 'net', 'tax', 'total', 'currency'], snapshot.rows.map(row =>
       file.columns === 'Reference only' ? [row.id, row.values.reference]
         : [row.values.supplier, row.values.date, row.values.reference, row.values.net || '—', row.values.tax || '—',
-          row.values.total || '—', row.values.currency.slice(0, 3)])),
+          row.values.total || '—', row.values.currency.slice(0, 3)]), ['net', 'tax', 'total']),
       ...snapshot.rows.map(row => financeParagraph(`agent-file-row-${row.id}`,
         `${row.id} · ${row.values.reference} · ${receiptMoney(row.values.total, row.values.currency)} · revision ${row.revision}`)))
   }

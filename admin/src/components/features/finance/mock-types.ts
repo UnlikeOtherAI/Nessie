@@ -30,7 +30,7 @@ export type FinanceNodePresentation =
   | { kind: 'table'; numericColumns?: string[]; stack?: boolean; rowKey?: string; controlColumn?: string
       rowActions?: Record<string, { id: string; actions: MockAction[] }> }
   | { kind: 'calendar' }
-  | { kind: 'record'; numericValue?: boolean; table?: boolean }
+  | { kind: 'record'; numericValue?: boolean; table?: boolean; identity?: { label: string; initials: string } }
   | { kind: 'comparison' }
   | { kind: 'empty' }
   | { kind: 'toolbar' }
