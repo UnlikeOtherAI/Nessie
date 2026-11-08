@@ -6,7 +6,8 @@ import { FormField } from '../../../shared/FormField'
 import { Input, Textarea } from '../../../shared/FormControls'
 import { Section } from '../../../shared/PageBody'
 export type DraftFieldProps = { buffer: DraftBuffer; disabled: boolean;
-  change: (path: string, value: string) => void; errors?: Record<string, string>; fieldId?: (path: string) => string }
+  change: (path: string, value: string) => void; errors?: Record<string, string>;
+  fieldId?: (path: string) => string; previousCopy?: boolean }
 export const DraftTextField = ({ buffer, disabled, change, errors, fieldId, path, label }: DraftFieldProps
   & { path: string; label: string }) => {
   const { t } = useTranslation('finance')
@@ -16,7 +17,7 @@ export const DraftTextField = ({ buffer, disabled, change, errors, fieldId, path
     ? (source.source as { kind: string }).kind : 'entered'
   const provenance = Object.hasOwn(buffer.edits, path) ? 'entered' : kind
   const Control = path === 'terms' ? Textarea : Input
-  const help = [path.endsWith('.countryCode') ? t('drafts.countryHint') : path.endsWith('.legalName')
+  const help = [path.endsWith('.countryCode') ? t('drafts.countryHint') : !disabled && path.endsWith('.legalName')
     ? t('drafts.nameHint') : null, provenance === 'crm' ? t('drafts.provenance.crm')
       : provenance === 'file' ? t('drafts.provenance.file') : null].filter(Boolean).join(' ')
   return <FormField label={label} id={fieldId?.(path)} error={errors?.[path]}
@@ -47,7 +48,7 @@ export const DraftCommercial = (props: DraftFieldProps & { owner: string; title:
   return <Section title={props.title}>
     <div className="grid min-w-0 gap-4 sm:grid-cols-2">{commercialFields.map(key => <DraftTextField {...props}
       key={key} path={props.owner + '.' + key} label={t(key === 'legalName' && props.owner !== 'issuerIntent'
-        ? 'drafts.nameOnDraft' : draftFieldLabels[key])} />)}</div>
+        ? props.previousCopy ? 'drafts.nameInUnsavedChanges' : 'drafts.nameOnDraft' : draftFieldLabels[key])} />)}</div>
     <DraftAddress {...props} />
   </Section>
 }

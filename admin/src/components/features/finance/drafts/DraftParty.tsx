@@ -1,4 +1,4 @@
-import { draftFieldLabels, draftPartyLabels, draftPartyHintLabels } from './labels'
+import { draftFieldLabels, draftPartyLabels, draftPartyHintLabels, draftReadOnlyPartyHintLabels } from './labels'
 import { useTranslation } from 'react-i18next'
 import type { FinanceDraftContent } from '@nessie/schemas'
 import { useFinanceClientResolution, financeFailureState } from '../../../../facades/finance-clients/hooks'
@@ -14,7 +14,8 @@ export const DraftParty = (props: DraftFieldProps & { slot: Slot; choose: () => 
   copy: (path: string, value: unknown) => void }) => {
   const { t } = useTranslation('finance')
   const party = props.buffer.base?.[props.slot]
-  return <Section title={t(draftPartyLabels[props.slot])} description={t(draftPartyHintLabels[props.slot])}
+  return <Section title={t(draftPartyLabels[props.slot])} description={props.disabled
+      ? t(draftReadOnlyPartyHintLabels[props.slot]) : t(draftPartyHintLabels[props.slot])}
     actions={!props.disabled ? <div className="flex flex-wrap gap-2"><button type="button"
       className="admin-button admin-button-secondary admin-button-wrap min-h-11" onClick={props.choose}>{t('drafts.chooseParty')}</button>
       {party && props.remove ? <button type="button" className="admin-button admin-button-secondary admin-button-wrap min-h-11"

@@ -107,13 +107,13 @@
     "deleteTitle": "Supprimer ce brouillon de facture ?",
     "deleteBody": "Le brouillon sera retiré des listes actives. Il ne pourra pas être restauré ; son historique sera conservé.",
     "cancel": "Annuler",
-    "check": "Vérifier le résultat",
+    "check": "Vérifier l’enregistrement",
     "retryExact": "Réessayer la tentative d’origine",
     "currentSaved": "Version actuellement enregistrée",
-    "mergeHint": "Une autre modification a été acceptée. Votre texte local reste ci-dessous. Reprenez la version enregistrée actuelle, puis recopiez uniquement les modifications souhaitées.",
-    "continueCurrent": "Reprendre la version enregistrée actuelle",
-    "previousWords": "Texte local précédent",
-    "previousHint": "Ce navigateur a conservé ce texte séparément. Il ne s’agit pas du document enregistré actuel et il n’est jamais envoyé automatiquement.",
+    "mergeHint": "Une autre version a été enregistrée. Vos modifications non enregistrées sont conservées ci-dessous. Repartez de la version enregistrée, puis recopiez les modifications à conserver.",
+    "continueCurrent": "Repartir de la version enregistrée",
+    "previousWords": "Vos modifications non enregistrées",
+    "previousHint": "Ces modifications restent sur cet appareil. Elles sont distinctes du brouillon enregistré et ne seront pas envoyées automatiquement.",
     "clientDrafts": "Voir les brouillons",
     "contextHint": "Les brouillons de factures sont accessibles séparément. Les factures émises, soldes et prévisions ne sont pas disponibles ici.",
     "fields": {
@@ -169,7 +169,7 @@
       "denied": "Vous n’avez pas actuellement accès à ces brouillons financiers.",
       "notFound": "Ce brouillon est indisponible ou vous n’y avez pas accès.",
       "gone": "Ce brouillon a été supprimé. Son historique est conservé.",
-      "conflict": "Ce document a été modifié ailleurs. Votre texte local n’a pas écrasé la version enregistrée.",
+      "conflict": "Ce brouillon a changé ailleurs. Vos modifications non enregistrées n’ont pas remplacé la version enregistrée.",
       "keyConflict": "La tentative d’origine ne correspond pas au résultat enregistré. Gardez cette page ouverte et vérifiez le résultat d’origine.",
       "clientUnavailable": "L’accès aux données actuelles du client n’a pas pu être confirmé. Le contenu financier conservé reste distinct.",
       "unavailable": "Finances n’a pas pu terminer la requête. Vérifiez le résultat précédent avant de réessayer.",
@@ -201,6 +201,13 @@
       "terms": "Utilisez au plus 2 000 caractères pour les conditions de paiement.",
       "text": "Utilisez au plus 500 caractères.",
       "document": "Ce brouillon contient des données incompatibles. Vérifiez les parties, les lignes et les fichiers liés."
+    },
+    "nameInUnsavedChanges": "Nom dans vos modifications non enregistrées",
+    "readOnlyIntro": "Consultez ce brouillon de facture et les éventuelles modifications conservées sur cet appareil.",
+    "readOnlyPartyHint": {
+      "billTo": "L’entreprise ou la personne indiquée sur ce brouillon.",
+      "payer": "Le payeur enregistré sur ce brouillon, le cas échéant.",
+      "deliveryContact": "Le contact de livraison enregistré sur ce brouillon. Cela ne confirme pas la livraison."
     }
   },
   "evidence": {

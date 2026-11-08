@@ -107,13 +107,13 @@
     "deleteTitle": "Eliminare questa bozza di fattura?",
     "deleteBody": "La bozza verrà rimossa dagli elenchi attivi. Non può essere ripristinata; la cronologia viene conservata.",
     "cancel": "Annulla",
-    "check": "Verifica esito",
+    "check": "Verifica lo stato del salvataggio",
     "retryExact": "Ripeti il tentativo originale",
     "currentSaved": "Versione attualmente salvata",
-    "mergeHint": "È stata accettata un’altra modifica. Il tuo testo locale è riportato sotto. Riparti dalla versione salvata attuale, poi ricopia solo le modifiche che desideri ancora.",
-    "continueCurrent": "Continua dalla versione salvata attuale",
-    "previousWords": "Testo locale precedente",
-    "previousHint": "Il browser ha conservato questo testo separatamente. Non è il documento salvato attuale e non viene mai inviato automaticamente.",
+    "mergeHint": "È stata salvata un’altra versione. Le tue modifiche non salvate sono conservate qui sotto. Continua dalla versione salvata, poi ricopia le modifiche da mantenere.",
+    "continueCurrent": "Continua dalla versione salvata",
+    "previousWords": "Le tue modifiche non salvate",
+    "previousHint": "Queste modifiche restano su questo dispositivo. Sono separate dalla bozza salvata e non verranno inviate automaticamente.",
     "clientDrafts": "Mostra bozze",
     "contextHint": "Le bozze di fattura sono disponibili separatamente. Fatture emesse, saldi e previsioni non sono disponibili qui.",
     "fields": {
@@ -169,7 +169,7 @@
       "denied": "Non hai attualmente accesso a queste bozze finanziarie.",
       "notFound": "Questa bozza non è disponibile o non hai accesso.",
       "gone": "Questa bozza è stata eliminata. La cronologia viene conservata.",
-      "conflict": "Questo documento è stato modificato altrove. Il testo locale non ha sovrascritto la versione salvata.",
+      "conflict": "Questa bozza è stata modificata altrove. Le tue modifiche non salvate non hanno sostituito la versione salvata.",
       "keyConflict": "Il tentativo originale non corrisponde all’esito registrato. Tieni aperta la pagina e verifica l’esito originale.",
       "clientUnavailable": "Non è stato possibile autorizzare l’accesso ai dati attuali del cliente. Il contenuto finanziario conservato resta separato.",
       "unavailable": "Finanza non ha completato la richiesta. Verifica l’esito precedente prima di riprovare.",
@@ -201,6 +201,13 @@
       "terms": "Usa un massimo di 2.000 caratteri per le condizioni di pagamento.",
       "text": "Usa un massimo di 500 caratteri.",
       "document": "Questa bozza contiene dati incompatibili. Controlla le parti, le righe e i file collegati."
+    },
+    "nameInUnsavedChanges": "Nome nelle tue modifiche non salvate",
+    "readOnlyIntro": "Consulta questa bozza di fattura e le eventuali modifiche conservate su questo dispositivo.",
+    "readOnlyPartyHint": {
+      "billTo": "L’azienda o la persona indicata su questa bozza.",
+      "payer": "Il pagatore salvato su questa bozza, se presente.",
+      "deliveryContact": "Il contatto di consegna salvato su questa bozza. Non è una conferma di consegna."
     }
   },
   "evidence": {

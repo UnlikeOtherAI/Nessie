@@ -28,3 +28,7 @@ The independent [review](native-start-visual-review.md) and its 157-entry covera
 ## Verification boundary
 
 The draft tranche changes field feedback, storage recovery, conflict action order, tombstones, View-only/retained details and body-action reflow. It adds no issuance, authority grant, CRM synchronization, currency default or tax treatment. Meaningful unit/component cases and the existing real-router journeys cover the changed behavior. They must run on Maxis at the committed revision with fresh desktop/phone screenshots; independent review of those new images remains required before delivery. Earlier screenshots and green gates do not accept this tranche.
+
+## Second image-review follow-up
+
+The [55-image follow-up](native-draft-visual-followup.md) is integrated unchanged. Adopt F01 conflict wording, F02 truthful read-only instructions and F03 top-aligned shared field controls. Their source fixes and seven-locale copy are now implemented; fresh runtime/screenshots remain pending. P-V05 same-name evidence choice remains a major open finding. Ten modal backgrounds and the original three protected masks remain unreviewable; do not unmask them. Lower enlarged-text controls and the four newly authored continuation states still require capture/review.

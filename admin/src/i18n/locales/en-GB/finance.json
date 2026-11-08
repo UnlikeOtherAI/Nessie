@@ -107,13 +107,13 @@
     "deleteTitle": "Delete this invoice draft?",
     "deleteBody": "This removes the draft from active lists. It cannot be restored; its history is retained.",
     "cancel": "Cancel",
-    "check": "Check outcome",
+    "check": "Check save status",
     "retryExact": "Retry original attempt",
     "currentSaved": "Current saved version",
-    "mergeHint": "Another edit was accepted. Your local words are shown below. Continue from the current saved version, then copy back only the changes you still want.",
-    "continueCurrent": "Continue from current saved version",
-    "previousWords": "Previous local words",
-    "previousHint": "This browser kept these words separately. They are not the current saved document and are never submitted automatically.",
+    "mergeHint": "Another version was saved. Your unsaved changes are kept below. Continue from the saved version, then copy back the changes you still want.",
+    "continueCurrent": "Continue from saved version",
+    "previousWords": "Your unsaved changes",
+    "previousHint": "These changes are kept on this device. They are separate from the saved draft and will not be submitted automatically.",
     "clientDrafts": "View drafts",
     "contextHint": "Invoice drafts are available separately. Issued invoices, balances and forecasts are not available here.",
     "fields": {
@@ -169,7 +169,7 @@
       "denied": "You do not have current access to these Finance drafts.",
       "notFound": "This draft is unavailable or you do not have access.",
       "gone": "This draft was deleted. Its history is retained.",
-      "conflict": "This document changed elsewhere. Your local words have not overwritten the saved version.",
+      "conflict": "This draft changed elsewhere. Your unsaved changes have not replaced the saved version.",
       "keyConflict": "The original attempt does not match its recorded outcome. Keep this page open and check the original outcome.",
       "clientUnavailable": "Current client details could not be authorised. Retained Finance content remains separate.",
       "unavailable": "Finance could not complete the request. Check the previous outcome before retrying.",
@@ -201,6 +201,13 @@
       "terms": "Use up to 2,000 characters for payment terms.",
       "text": "Use up to 500 characters.",
       "document": "This draft contains incompatible details. Review its parties, lines and linked files."
+    },
+    "nameInUnsavedChanges": "Name in your unsaved changes",
+    "readOnlyIntro": "Review this invoice draft and any changes kept on this device.",
+    "readOnlyPartyHint": {
+      "billTo": "The business or person named on this draft.",
+      "payer": "The payer named on this draft, if one was saved.",
+      "deliveryContact": "The delivery contact saved on this draft. This does not confirm delivery."
     }
   },
   "evidence": {
