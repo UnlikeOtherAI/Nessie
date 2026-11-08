@@ -1,6 +1,8 @@
+import { editReceiptTaxDocument, receiptTaxIssues } from './receipt-tax-document'
 import type { FinanceSession } from './finance-records'
 import { selectSupplier } from './business-model'
-import { getReceipt, newManualReceipt, putReceipt, receiptsForMovement, updateReceiptDomain, validateReceipt,
+import { getReceipt, newManualReceipt, putReceipt, receiptsForMovement, receiptMinor,
+  updateReceiptDomain, validateReceipt,
   type ReceiptFields, type ReceiptRecord } from './receipt-model'
 
 const review: Record<string, keyof ReceiptFields> = { select_285: 'type', input_286: 'supplier', input_287: 'reference', input_288: 'date',
@@ -81,6 +83,8 @@ export const receiptFieldValues = (screen: string, session: FinanceSession): Rec
 }
 export const editReceiptField = (session: FinanceSession, screen: string,
   id: string, value: string): FinanceSession | undefined => {
+  const tax = editReceiptTaxDocument(session, screen, id, value)
+  if (tax) return tax
   const key = receiptFields[screen]?.[id]
   if (!key) return undefined
   const receipt = receiptForScreen(screen, session)
@@ -88,7 +92,7 @@ export const editReceiptField = (session: FinanceSession, screen: string,
   const values = { ...receiptDraftValues(screen, session), [key]: value }
   if (key === 'supplier' && value !== receiptDraftValues(screen, session).supplier) values.supplierId = ''
   return updateReceiptDomain(session, { drafts: { ...session.records.receipts.drafts,
-    [receipt.id]: { values, errors: {} } } })
+    [receipt.id]: { ...session.records.receipts.drafts[receipt.id], values, errors: {}, documentErrors: {} } } })
 }
 export const discardReceiptDraft = (session: FinanceSession, id: string): FinanceSession => {
   const drafts = { ...session.records.receipts.drafts }
@@ -107,18 +111,26 @@ export const commitReceipt = (session: FinanceSession, screen: string,
   ready: boolean): { session: FinanceSession; ok: boolean } => {
   const receipt = receiptForScreen(screen, session), values = receiptDraftValues(screen, session)
   if (receipt.status === 'Deleted') return { session, ok: false }
+  const document = session.records.receipts.drafts[receipt.id]?.document ?? receipt.document
   const errors = validateReceipt(receipt, values, ready)
+  if (document?.regime === 'standard') for (const key of ['net', 'tax'] as const) {
+    if (receiptMinor(values[key], values.currency) === undefined) errors[key] = 'amount'
+  }
   if (values.supplierId && !selectSupplier(session, values.supplierId)) errors.supplier = 'supplier'
   if (values.supplierId && !errors.supplier) values.supplierId = selectSupplier(session, values.supplierId)!.id
-  if (Object.keys(errors).length) return { ok: false, session: updateReceiptDomain(session, {
-    drafts: { ...session.records.receipts.drafts, [receipt.id]: { values, errors } },
+  const documentErrors = receiptTaxIssues(session, screen, values)
+  if (Object.keys(errors).length || Object.keys(documentErrors).length) return { ok: false,
+    session: updateReceiptDomain(session, {
+    drafts: { ...session.records.receipts.drafts, [receipt.id]: {
+      ...session.records.receipts.drafts[receipt.id], values, errors, documentErrors } },
   }) }
   const changed = JSON.stringify(values) !== JSON.stringify(receipt.values)
+    || JSON.stringify(document) !== JSON.stringify(receipt.document)
   const status = ready ? 'Ready' : changed || receipt.status !== 'Ready' ? 'Needs review' : 'Ready'
   const history = changed || status !== receipt.status ? [{ title: ready ? 'Receipt reviewed' : 'Receipt saved',
     text: `${values.supplier} · ${values.reference} · ${values.category} · ${values.total} ${values.currency.slice(0, 3)}` },
   ...receipt.history] : receipt.history
-  const saved: ReceiptRecord = { ...receipt, values, status,
+  const saved: ReceiptRecord = { ...receipt, values, status, ...document ? { document: structuredClone(document) } : {},
     reviewMethod: screen.includes('manual') ? 'manual' : receipt.reviewMethod,
     revision: receipt.revision + (history !== receipt.history ? 1 : 0), history }
   const next = discardReceiptDraft(putReceipt(session, saved), receipt.id)
@@ -129,6 +141,9 @@ export const commitReceipt = (session: FinanceSession, screen: string,
     nextId: receipt.id.startsWith('manual-') && !getReceipt(session, receipt.id)
       ? session.records.receipts.nextId + 1 : session.records.receipts.nextId }) }
 }
-export const receiptDirty = (session: FinanceSession, screen: string): boolean =>
-  Boolean(receiptFields[screen]) && JSON.stringify(receiptDraftValues(screen, session))
-    !== JSON.stringify(receiptForScreen(screen, session).values)
+export const receiptDirty = (session: FinanceSession, screen: string): boolean => {
+  if (!receiptFields[screen]) return false
+  const receipt = receiptForScreen(screen, session), document = session.records.receipts.drafts[receipt.id]?.document
+  return JSON.stringify(receiptDraftValues(screen, session)) !== JSON.stringify(receipt.values)
+    || Boolean(document && JSON.stringify(document) !== JSON.stringify(receipt.document))
+}

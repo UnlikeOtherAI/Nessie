@@ -1,3 +1,4 @@
+import { taxDocumentIssues, type TaxDocumentReview } from './tax-document'
 import { invoiceTaxChoices, lineTaxMinor } from './tax-treatment'
 import { invoiceCreditMinor, type CreditDocument, type CreditDraft } from './credit-documents'
 import { financeMovement } from './ledger-model'
@@ -11,7 +12,7 @@ export type Invoice = {
   id: InvoiceId; customerId: 'oak'; reference: string; issued: string; due: string; currency: string
   lines: InvoiceLine[]; notes: string; status: 'draft' | 'issued' | 'cancelled'; deleted: boolean
   cancellationReason: string; history: string[]
-  issuer: Record<string, string>
+  issuer: Record<string, string>; document?: TaxDocumentReview
 }
 export type SupplierId = string
 export type Supplier = {
@@ -124,6 +125,8 @@ export const validateInvoice = (record: Invoice): string | undefined => {
     || !invoiceTaxChoices.includes(item.tax)
     || !Number.isSafeInteger(lineTotals(item).total))) return 'invoiceLine'
   const totals = invoiceTotals(record)
+  if (Object.keys(taxDocumentIssues(record.document, { issueDate: record.issued, currency: record.currency,
+    tax: (totals.tax / 100).toFixed(2) })).length) return 'taxDocument'
   return totals.total > 0 && Object.values(totals).every(Number.isSafeInteger) ? undefined : 'invoiceLine'
 }
 export const findInvoice = (session: FinanceSession, id: string): Invoice | undefined =>

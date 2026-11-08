@@ -40,7 +40,7 @@ export const chooseReceiptSupplier = (session: FinanceSession, receiptId: string
     values.taxTreatment = defaults.taxTreatment
   }
   return updateReceiptDomain(session, { selectedId: receiptId, drafts: { ...session.records.receipts.drafts,
-    [receiptId]: { values, errors: {} } } })
+    [receiptId]: { ...session.records.receipts.drafts[receiptId], values, errors: {} } } })
 }
 
 /** One document collection: pending email copies and resolved duplicates are never counted twice. */

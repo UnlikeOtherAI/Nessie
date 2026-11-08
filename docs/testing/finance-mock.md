@@ -104,6 +104,12 @@ not create a cash refund or establish statutory validity.
 Invoice and receipt lines share exact decimal tax arithmetic. Explicit 5%, 12%,
 20% and 21% choices coexist with distinct zero-rated, exempt, outside-scope and
 reverse-charge treatments; currency changes never select a tax policy.
+The existing document editors also retain an explicit tax-document format,
+jurisdiction, party snapshots, supply/tax/received dates and reviewed domestic
+tax evidence. Foreign-currency evidence uses a dated explicit rate/source, with
+an explanation for a reviewed amount override. Preview, Save/Discard and
+readback share the same per-document state; these fields do not establish
+statutory validity, a VAT claim or a filing service.
 Transfers use an atomic paired writer, including fees and scheduled occurrences.
 Completed statements protect their account period from late writes; explicit
 reopening preserves completion history and reopens later statements in that
