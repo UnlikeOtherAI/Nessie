@@ -1,5 +1,7 @@
+import { usePopoverOutsidePress } from '../../components/overlays/usePopoverOutsidePress'
+import { OVERLAY_LAYER } from '../../navigation/overlay'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 
 import { useTranslation } from 'react-i18next'
 
@@ -80,14 +82,9 @@ export const TopBarSearch = ({
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  useEffect(() => {
-    if (!open) return undefined
-    const onClick = (event: MouseEvent) => {
-      if (!containerRef.current?.contains(event.target as Node)) setOpen(false)
-    }
-    document.addEventListener('mousedown', onClick)
-    return () => document.removeEventListener('mousedown', onClick)
-  }, [open])
+  const closeDropdown = useCallback(() => setOpen(false), [])
+  usePopoverOutsidePress({ active: open, anchorRef: inputRef, panelRef: containerRef,
+    layer: OVERLAY_LAYER.popover, onClose: closeDropdown })
 
   const close = () => {
     setOpen(false)
@@ -152,6 +149,7 @@ export const TopBarSearch = ({
             setQuery(event.target.value)
             setOpen(true)
           }}
+          onClick={() => setOpen(true)}
           onFocus={() => setOpen(true)}
           onKeyDown={onKeyDown}
           placeholder={organization?.name
