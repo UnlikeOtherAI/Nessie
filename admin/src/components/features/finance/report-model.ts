@@ -16,6 +16,7 @@ export type ReportSource = {
   movementId: string; revision: number; date: string; accountId: string; account: string
   payee: string; currency: string; originalAmount: string; originalMinor?: number
   kind: NonNullable<FinanceMovement['kind']>; tags: string[]; categoryId?: string
+  reference?: string; correctionOf?: string; transferId?: string; receiptIds?: string[]; allocationIds?: string[]
   allocations: { category: string; originalMinor: number; convertedMinor?: number }[]
   conversion?: { from: string; to: string; date: string; rate: string; source: string }
   convertedMinor?: number; exclusion?: ReportExclusion
@@ -55,7 +56,13 @@ const source = (session: FinanceSession, row: FinanceMovement, query: ReportQuer
   const result: ReportSource = { movementId: row.id, revision: row.revision ?? 0, date: row.date,
     accountId: row.accountId ?? '', account: row.account, payee: row.payee, currency: row.currency,
     originalAmount: row.amount, originalMinor, kind: row.kind!, ...row.categoryId ? { categoryId: row.categoryId } : {},
-    tags: reportTags(row.tags), allocations: [] }
+    reference: row.reference, ...row.correctionOf ? { correctionOf: row.correctionOf } : {},
+    ...row.transferId ? { transferId: row.transferId } : {},
+    receiptIds: [...new Set([...(row.evidenceId ? [row.evidenceId] : []),
+      ...Object.values(session.records.receipts.byId).filter(receipt => receipt.movementId === row.id)
+        .map(receipt => receipt.id)])],
+    allocationIds: Object.values(session.records.business.allocations).filter(item => item.movementId === row.id)
+      .map(item => item.id), tags: reportTags(row.tags), allocations: [] }
   if (!ledgerDate(row.date)) return { ...result, exclusion: 'invalid-date' }
   if (originalMinor === undefined) return { ...result, exclusion: 'invalid-amount' }
   const allocations = row.splits?.length ? row.splits.map(item => ({ category: item.category,

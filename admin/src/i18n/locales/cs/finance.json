@@ -486,7 +486,10 @@
     "xeroReviewHelp": "Před zaznamenáním místního požadavku zkontrolujte doklad a číslo připojení.",
     "reportBasis": "Peněžní pohyby podle data transakce. Původní měny a přesné přepočty k danému dni jsou uchovány.",
     "requestRetained": "Přesný požadavek a zkontrolovaný kontext jsou zde uchovány. Odpověď agenta nebyla vytvořena.",
-    "noRequest": "V této konverzaci nebyl zaznamenán žádný požadavek."
+    "noRequest": "V této konverzaci nebyl zaznamenán žádný požadavek.",
+    "accountantHandoff": "Podklady pro účetní za toto období",
+    "handoffHelp": "Obsahuje uložené doklady, peněžní pohyby, dobropisy, přiřazení a výpisy za vybrané období i související záznamy mimo něj. Podrobnosti CSV a JSON zachovávají vazby. Původní soubory se stahují samostatně u jednotlivých dokladů.",
+    "recordType": "Typ záznamu"
   },
   "supplierLayout": {
     "documentTotals": "Součty dokladů jsou v původních měnách; neukazují, kolik bylo zaplaceno.",

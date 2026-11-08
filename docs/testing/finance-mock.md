@@ -171,6 +171,26 @@ uses Nessie's contextual root; authored menu screens stay in the review catalog.
 
 ## Local verification
 
+The existing Reports/receipt/agent export editor offers **Accountant handoff for
+this period** in CSV and JSON. It includes committed receipts, cash, invoices,
+credits, allocations, corrections, transfers, accounts, suppliers and statements
+for the selected dates, plus their linked records and earlier statement anchors.
+It uses the selected period across all accounts, without inheriting report
+category or account filters. CSV includes complete nested JSON details per typed
+record; JSON retains the same snapshot. Handoff always uses All columns.
+Receipt exports retain document type and an explicit credit sign, original
+positive entered amounts, due date, tags, treatment, cash/source IDs, lines,
+history and reviewed tax evidence. Report exports retain references, correction,
+transfer, receipt and allocation IDs alongside their existing cash exclusions.
+Original source bytes are downloaded separately through the existing receipt
+viewer; structured exports identify that omission. No archive, filing format or
+statutory-readiness claim follows from this handoff.
+
+The local mutex-protected `post-fix/accountant-handoff.ps1 -Mode types|before|after`
+journey covers the ordinary export editor, unsupported-format refusal, Cancel,
+shared file preview and byte-checked JSON/CSV downloads with download retry.
+Its baseline pins `d9c982071c`; current rendered acceptance remains pending.
+
 Finance chrome uses one scenario-scoped `FinanceMenu` model for the sidebar and
 the three authored menu pages. Repeated read-only destinations collapse to
 Current access and Shared receipts. Entity and action metadata supply the

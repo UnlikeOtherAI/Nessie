@@ -486,7 +486,10 @@
     "xeroReviewHelp": "Review the receipt and connection reference before recording this local request.",
     "reportBasis": "Cash movements by transaction date. Original currencies and exact dated conversions are retained.",
     "requestRetained": "Your exact request and reviewed context are retained here. No agent reply has been generated.",
-    "noRequest": "No request has been recorded in this conversation."
+    "noRequest": "No request has been recorded in this conversation.",
+    "accountantHandoff": "Accountant handoff for this period",
+    "handoffHelp": "Includes saved documents, cash, credits, allocations and statements for the selected period, plus linked records outside it. CSV details and JSON preserve the relationships. Original file bytes are downloaded separately from each receipt.",
+    "recordType": "Record type"
   },
   "supplierLayout": {
     "documentTotals": "Document totals use original currencies; they do not show how much has been paid.",

@@ -87,7 +87,9 @@ export const agentFieldChange = (session: FinanceSession, screen: string, id: st
   if (screen === 'agent_export' && ['select_1671', 'input_1672', 'agent-export-columns'].includes(id)) {
     const draft = session.records.agents.exportDraft ?? defaultExportDraft()
     return withAgent(session, { error: undefined, exportDraft: { ...draft,
-      [id === 'select_1671' ? 'scope' : id === 'input_1672' ? 'format' : 'columns']: value } })
+      [id === 'select_1671' ? 'scope' : id === 'input_1672' ? 'format' : 'columns']: value,
+      ...id === 'select_1671' && value === 'Accountant handoff' ? { columns: 'All columns' } : {},
+    } })
   }
   return undefined
 }
