@@ -80,7 +80,8 @@ native build inputs, resources and signing inputs change together. See
   WebView MULTI_PROFILE are required; other devices keep Nessie's existing flow.
 - Windows uses a Nessie-owned CEF helper, inherited private pipes, matching
   publisher verification and a kill-on-close job. The parent retains a closing
-  helper until OS process exit before reopening its profile. Generation fences
+  helper until OS process exit before reopening its profile. Queued opens recheck retirement under the helper
+  lock. Generation fences
   prevent delayed cleanup from stopping a newer helper. Trusted release packaging
   signs all helper PE inputs with the existing UnlikeOtherAI identity.
 
