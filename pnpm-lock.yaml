@@ -279,6 +279,15 @@ importers:
 
   api:
     dependencies:
+      '@nessie/executor-protocol':
+        specifier: workspace:*
+        version: link:../executor/packages/protocol
+      '@nessie/t3-session-source':
+        specifier: workspace:*
+        version: link:../executor/packages/t3-session-source
+      effect:
+        specifier: 4.1.2
+        version: 4.1.2
       '@aws-sdk/client-sns':
         specifier: ^3.1124.0
         version: 3.1124.0
@@ -594,6 +603,9 @@ importers:
 
   executor/packages/t3-session-source:
     dependencies:
+      '@noble/hashes':
+        specifier: 1.8.0
+        version: 1.8.0
       '@effect/platform-node':
         specifier: 4.1.2
         version: 4.1.2(effect@4.1.2)(redis@6.3.1)
@@ -1087,9 +1099,6 @@ importers:
 
   packages/executor-manage:
     dependencies:
-      effect:
-        specifier: 4.1.2
-        version: 4.1.2
       '@nessie/db':
         specifier: workspace:*
         version: link:../db
@@ -1775,6 +1784,10 @@ importers:
         version: 0.10.11
 
 packages:
+
+  '@noble/hashes@1.8.0':
+    resolution: {integrity: sha512-jCs9ldd7NwzpgXDIf6P3+NrHh9/sD6CQdxHyjQI+h/6rDNo88ypBxxz45UDuZHz9r3tNz7N/VInSVoVdtXEI4A==}
+    engines: {node: ^14.21.3 || >=16}
 
   '@antfu/install-pkg@2.1.0':
     resolution: {integrity: sha512-sdg9NxU3zR4Mnawfbc/x6GB5Wf17WYud5qOuEuxXjaKpYpMkISSJEjItGebXJ2bQ4DIcly4NYH23mtkGJjvKUw==}
@@ -10624,6 +10637,8 @@ packages:
     resolution: {integrity: sha512-bXE4cR/kVZhKZX/RjPEflHaKVhUVl85noU3v6b8apfQEc1x4A+zBxjZ4lN8LqGd6WZ3dl98pY4o717VFmoPp+A==}
 
 snapshots:
+
+  '@noble/hashes@1.8.0': {}
 
   '@antfu/install-pkg@2.1.0':
     dependencies:
