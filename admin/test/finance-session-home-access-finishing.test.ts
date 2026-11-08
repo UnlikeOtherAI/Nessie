@@ -72,6 +72,11 @@ test('configured empty lists explain the next step and replace that message afte
   const saved = account(session, 'Shop float', 'GBP', '0.00')
   assert.equal(project(saved, 'retail_accounts').some(node => node.id === 'retail-accounts-empty'), false)
   assert.ok(project(saved, 'retail_accounts').some(node => node.id.startsWith('retail-account:')))
+  for (const [id, key] of Object.entries({ retail_transactions: 'noTransactions', retail_invoices: 'noInvoices',
+    retail_suppliers: 'noSuppliers', retail_schedules: 'noSchedules', retail_reports: 'noReports' })) {
+    assert.equal(project(session, id).find(node => node.id === `retail-empty-${id}`)?.props?.textKey, `home.${key}`)
+    assert.equal(project(initial(), id).some(node => node.id === `retail-empty-${id}`), false)
+  }
 })
 
 test('ready receipt facts use the route-carried committed record rather than another selection or a stale draft', () => {

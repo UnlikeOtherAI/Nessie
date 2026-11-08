@@ -18,6 +18,8 @@ const facts = (id: string, rows: [string, string][], numericRows: number[] = [])
 const fields = { 'retail-supplier': ['supplier', 'home.supplier'], 'retail-date': ['date', 'home.date'],
   'retail-total': ['total', 'home.total'], 'retail-currency': ['currency', 'home.currency'],
   'retail-category': ['category', 'home.category'] } as const
+const configuredEmptyPages: Record<string, string> = { retail_transactions: 'noTransactions', retail_invoices: 'noInvoices',
+  retail_suppliers: 'noSuppliers', retail_schedules: 'noSchedules', retail_reports: 'noReports' }
 
 export const projectRetailRecord = (source: MockScreen, id: string, session: FinanceSession): MockScreen => {
   const retail = session.records.home.retail
@@ -57,6 +59,9 @@ export const projectRetailRecord = (source: MockScreen, id: string, session: Fin
   ])
   if (id === 'retail_preferences' && retail.currency) return replaceFinanceBody(screen, [
     text('retail-preference-currency', 'retailCurrency', { currency }), control('retail-edit-currency', 'home.editCurrency', 'retail_setup'),
+  ])
+  if (retail.currency && configuredEmptyPages[id]) return replaceFinanceBody(screen, [
+    text(`retail-empty-${id}`, configuredEmptyPages[id]),
   ])
   if (id === 'retail_accounts' && retail.currency) return replaceFinanceBody(screen, [
     ...Object.keys(retail.accounts).length

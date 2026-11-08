@@ -277,7 +277,12 @@
     "accountCurrency": "Kontowährung",
     "openingBalance": "Anfangssaldo",
     "noAccounts": "Retail hat noch keine Konten. Fügen Sie das erste Konto für dieses Team hinzu.",
-    "noReceipts": "Retail hat noch keine Belege. Fügen Sie ein Original zur Prüfung hinzu."
+    "noReceipts": "Retail hat noch keine Belege. Fügen Sie ein Original zur Prüfung hinzu.",
+    "noTransactions": "Retail hat noch keine Buchungen.",
+    "noInvoices": "Retail hat noch keine Rechnungen.",
+    "noSuppliers": "Retail hat noch keine Lieferanten.",
+    "noSchedules": "Retail hat noch keine geplanten Buchungen.",
+    "noReports": "Retail hat noch keine Berichte."
   },
   "cashJoins": {
     "cancelTask": "Transaktionsaufgabe abbrechen",

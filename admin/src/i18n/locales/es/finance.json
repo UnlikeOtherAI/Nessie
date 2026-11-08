@@ -277,7 +277,12 @@
     "accountCurrency": "Moneda de la cuenta",
     "openingBalance": "Saldo inicial",
     "noAccounts": "Retail aún no tiene cuentas. Añade la primera cuenta de este equipo.",
-    "noReceipts": "Retail aún no tiene recibos. Añade un original para revisarlo."
+    "noReceipts": "Retail aún no tiene recibos. Añade un original para revisarlo.",
+    "noTransactions": "Retail aún no tiene transacciones.",
+    "noInvoices": "Retail aún no tiene facturas.",
+    "noSuppliers": "Retail aún no tiene proveedores.",
+    "noSchedules": "Retail aún no tiene movimientos programados.",
+    "noReports": "Retail aún no tiene informes."
   },
   "cashJoins": {
     "cancelTask": "Cancelar la tarea de transacción",

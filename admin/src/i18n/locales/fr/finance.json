@@ -277,7 +277,12 @@
     "accountCurrency": "Devise du compte",
     "openingBalance": "Solde initial",
     "noAccounts": "Retail n’a pas encore de comptes. Ajoutez le premier compte de cette équipe.",
-    "noReceipts": "Retail n’a pas encore de reçus. Ajoutez un original pour le vérifier."
+    "noReceipts": "Retail n’a pas encore de reçus. Ajoutez un original pour le vérifier.",
+    "noTransactions": "Retail n’a pas encore de transactions.",
+    "noInvoices": "Retail n’a pas encore de factures.",
+    "noSuppliers": "Retail n’a pas encore de fournisseurs.",
+    "noSchedules": "Retail n’a pas encore d’écritures programmées.",
+    "noReports": "Retail n’a pas encore de rapports."
   },
   "cashJoins": {
     "cancelTask": "Annuler la tâche de transaction",
