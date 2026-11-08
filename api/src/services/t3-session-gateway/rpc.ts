@@ -7,7 +7,7 @@ import { RpcGroup, RpcSchema, RpcSerialization, RpcServer } from 'effect/rpc'
 import type * as Rpc from 'effect/rpc/Rpc'
 import type * as Headers from 'effect/http/Headers'
 import { ExecutorT3Descriptors, type ExecutorT3Descriptor, type ExecutorT3Method } from '@nessie/executor-protocol/t3-session'
-import { RpcOutputProtocol } from '@nessie/t3-session-source/engine'
+import { TerminalOutputProtocol } from '@nessie/t3-session-source/engine'
 import { T3GatewayTransportError, T3_OPERATION_ID_HEADER, type T3GatewayBinding,
   type T3StreamRequest } from './contracts.js'
 import { dispatchT3Finite, dispatchT3Stream, isT3StreamRequest, prepareT3RpcRequest } from './dispatch.js'
@@ -96,7 +96,7 @@ export const serveT3RpcSocket = (wire: T3SocketWire, binding: T3GatewayBinding):
     // occupy every permit while a finite request silently waits in another queue.
     yield* RpcServer.make(T3GatewayRpcGroup, { disableTracing: true, disableFatalDefects: true, concurrency: 64 }).pipe(
       Effect.provide(T3GatewayRpcGroup.toLayer(handlers(binding, wire))),
-      Effect.provideService(RpcServer.Protocol, RpcOutputProtocol.withOutputWindow(protocol)),
+      Effect.provideService(RpcServer.Protocol, TerminalOutputProtocol.withOutputWindow(protocol)),
     )
   }).pipe(Effect.scoped, Effect.provide(Logger.layer([])))
   return Effect.runPromise(program, { signal: wire.controller.signal }).then(() => undefined, () => {
