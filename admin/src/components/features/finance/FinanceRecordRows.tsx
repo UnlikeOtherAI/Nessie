@@ -21,7 +21,8 @@ export const FinanceRecordRows = ({ nodes, runtime, render }: {
     }
   }
   collect(nodes)
-  const table = ['receipts', 'receipt_filtered', 'receipts_page_2', 'review_queue', 'ready_queue',
+  const table = rows.some(row => row.node.presentation?.kind === 'record' && row.node.presentation.table)
+    || ['receipts', 'receipt_filtered', 'receipts_page_2', 'review_queue', 'ready_queue',
     'transactions', 'transactions_page_2', 'transactions_filtered', 'transactions_no_matches',
     'invoices', 'invoices_page_2', 'invoices_no_matches', 'suppliers', 'suppliers_page_2', 'suppliers_no_matches',
     'schedules', 'schedules_page_2', 'schedules_no_matches'].includes(runtime.screenId ?? '')

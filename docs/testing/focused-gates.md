@@ -1005,3 +1005,9 @@ modules through the source fixture without changing checkouts. See the
 The additional local-only `node admin/e2e/finance-mock/implementation/compact-task-decisions.mjs`
 checks the short checklist/team/location/filter/issue/template/delete families
 and blocking line-removal cancellation, with paired base/final captures.
+Import/reconciliation page finishing uses the same focused Turbo gate plus local
+headless `admin/e2e/finance-mock/page-finishing/statements-verify.ps1` on Maxis.
+Its `before|after|types|unit|gates` modes own ports 6816/6817 and the Finance
+verification mutex; the [family report](finance-mock/completeness-20261107/page-finishing/11-12-statements.md)
+records immutable-base pairs, ordinary entries, validation, dismissal, retained
+snapshots and shared Help/WebMCP coverage. It starts no API or database.

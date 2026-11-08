@@ -523,5 +523,11 @@
       "maximum": "Maximální absolutní částka",
       "currency": "Původní měna"
     }
+  },
+  "statementPresentation": {
+    "entry": "Položka",
+    "date": "Datum",
+    "sourceRow": "Vyloučený zdrojový řádek",
+    "reason": "Důvod"
   }
 }

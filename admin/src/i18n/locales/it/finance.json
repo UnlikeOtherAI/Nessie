@@ -523,5 +523,11 @@
       "maximum": "Importo assoluto massimo",
       "currency": "Valuta originale"
     }
+  },
+  "statementPresentation": {
+    "entry": "Movimento",
+    "date": "Data",
+    "sourceRow": "Riga di origine esclusa",
+    "reason": "Motivo"
   }
 }
