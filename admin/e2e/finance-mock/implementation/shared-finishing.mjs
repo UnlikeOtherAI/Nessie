@@ -10,11 +10,15 @@ const output = process.env.FINANCE_EVIDENCE_DIR
 if (!output) throw new Error('Set FINANCE_EVIDENCE_DIR outside Git')
 const before = process.env.FINANCE_SHARED_FINISHING_BEFORE === '1'
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
-const revision = git('rev-parse', 'HEAD'), tree = git('rev-parse', 'HEAD^{tree}')
+const baseRevision = '0de3bcb8b2d282f216cc551a5986dce6d2f2f76b'
+const checkoutRevision = git('rev-parse', 'HEAD')
+const revision = before ? baseRevision : checkoutRevision, tree = git('rev-parse', `${revision}^{tree}`)
 const dirty = git('status', '--porcelain')
 await mkdir(output, { recursive: true })
 const receipts = [], errors = [], requests = []
-const server = await startBusinessServer({ cacheName: 'shared-finishing' })
+console.log(`Shared Finance capture source: ${revision}; immutable=${before}`)
+const server = await startBusinessServer({ cacheName: `shared-finishing-${before ? 'before' : 'after'}`,
+  immutableRevision: before ? baseRevision : undefined })
 let browser, active
 try {
   const health = await fetch(`${ADMIN_URL}/e2e/finance-mock/index.html`)
@@ -94,7 +98,8 @@ try {
     await context.close()
   }
   assert.deepEqual(errors, []); assert.deepEqual(requests, [])
-  await writeFile(resolve(output, 'receipt.json'), JSON.stringify({ revision, tree, dirty, before,
+  await writeFile(resolve(output, 'receipt.json'), JSON.stringify({ revision, tree, checkoutRevision, dirty, before,
+    sourceMode: before ? 'immutable Git source overrides' : 'assigned worktree',
     host: process.env.COMPUTERNAME, receipts, errors, requests }, null, 2))
   console.log(`Shared Finance finishing: ${receipts.length} states, before=${before}, revision=${revision}`)
 } catch (error) {
