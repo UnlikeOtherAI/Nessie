@@ -4,7 +4,7 @@ import {
 } from '@nessie/schemas/t3-session'
 import * as Schema from 'effect/Schema'
 import type { T3CredentialDb } from './credential-store.js'
-import { consumeT3OperationAdmission, consumeT3OperationCredential,
+import { consumeT3OperationAdmission, consumeT3OperationSource,
   type T3OperationAdmission } from './operation-admission.js'
 import { T3EnvironmentError } from './errors.js'
 import { t3ReadResultPolicy } from './read-result-policy.js'
@@ -21,7 +21,7 @@ const httpCodec = Schema.toCodecJson(ExecutorT3HttpReply)
 export const projectT3OperationResult = async (
   tx: T3CredentialDb, admission: T3OperationAdmission, reply: T3OperationReply,
 ): Promise<T3OperationReply> => {
-  const credential = await consumeT3OperationCredential(tx, admission)
+  const source = await consumeT3OperationSource(tx, admission)
   if (reply.kind === 'error' || reply.kind === 'http-error') {
     // Unclassified original defects may contain paths or foreign identities.
     throw new T3EnvironmentError('T3_ENVIRONMENT_RESULT_AUTHORITY_UNBOUND')
@@ -48,7 +48,7 @@ export const projectT3OperationResult = async (
     ? Schema.decodeUnknownSync(httpCodec)(Schema.encodeSync(httpCodec)({ ...candidate, headers: {} }))
     : Schema.decodeUnknownSync(rpcCodec)(Schema.encodeSync(rpcCodec)(candidate))
   const policy = t3ReadResultPolicy(admission.request, projected)
-  await consumeT3ReadReferences(tx, credential, policy.references, policy.wholeSource)
+  await consumeT3ReadReferences(tx, source, policy.references, policy.wholeSource)
   await consumeT3OperationAdmission(tx, admission)
   return projected
 }

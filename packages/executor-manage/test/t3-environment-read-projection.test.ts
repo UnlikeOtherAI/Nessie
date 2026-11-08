@@ -7,7 +7,7 @@ import { ExecutorT3HttpReply, ExecutorT3HttpRequest, ExecutorT3Result,
 import { T3ReadReferences } from '../src/t3-session/authorization/read-references.js'
 import { t3ReadResultPolicy } from '../src/t3-session/authorization/read-result-policy.js'
 import { consumeT3ReadReferences } from '../src/t3-session/authorization/read-reference-authority.js'
-import type { T3AuthenticatedCredential } from '../src/t3-session/authorization/credential-access.js'
+import type { T3OperationSourceAccess } from '../src/t3-session/authorization/operation-source.js'
 import type { T3CredentialDb } from '../src/t3-session/authorization/credential-store.js'
 
 const routing = { transportVersion: 1, protocolVersion: 2,
@@ -47,8 +47,8 @@ test('transcript cannot substitute a different owner even within the same enviro
 })
 
 test('an exact-thread credential cannot release inherited foreign history or whole-source metadata', async () => {
-  const credential = { admission: { scope: { kind: 'thread', threadId: 'thread:requested' },
-    environmentId: routing.environmentId } } as T3AuthenticatedCredential
+  const credential = { admissions: [{ scope: { kind: 'thread', threadId: 'thread:requested' },
+    environmentId: routing.environmentId }] } as unknown as T3OperationSourceAccess
   const references = new T3ReadReferences()
   references.thread('thread:parent')
   const unused = {} as T3CredentialDb
@@ -59,8 +59,8 @@ test('an exact-thread credential cannot release inherited foreign history or who
 })
 
 test('remote environment references cannot borrow the local whole-source grant', async () => {
-  const credential = { admission: { scope: { kind: 'environment' },
-    environmentId: routing.environmentId } } as T3AuthenticatedCredential
+  const credential = { admissions: [{ scope: { kind: 'environment' },
+    environmentId: routing.environmentId }] } as unknown as T3OperationSourceAccess
   const references = new T3ReadReferences()
   references.environment('environment:foreign')
   await assert.rejects(consumeT3ReadReferences({} as T3CredentialDb, credential, references, false),

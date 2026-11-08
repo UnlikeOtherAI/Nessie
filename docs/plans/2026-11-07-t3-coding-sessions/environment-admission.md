@@ -128,7 +128,8 @@ the original RPC/HTTP request through its codec, binds its digest, actor,
 credential reference, target list, purpose and deadline in a process-local
 WeakMap, and checks all requestTargets. services includes prisma, humanAuthority
 and canonical publicOrigin. Every broker pull/effect calls
-consumeT3OperationAdmission(tx,admission) under its existing transaction. Existing
+consumeT3OperationAdmission(tx,admission) under its existing transaction, after
+the complete batch prelock described below. Existing
 thread targets resolve through current source grants and imported-session access.
 Remote environments are denied outside the credential's exact environment.
 Workspace/project/attachment/terminal/provider/create targets fail with
@@ -183,6 +184,88 @@ retain their explicit coding_sessions_read/coding_sessions_execute grants.
 No tool-only credential bypass exists. Tokens remain secret-reference material,
 never ordinary assistant text. Tool workers own registration; no such journey
 has been qualified in this worktree.
+
+### Actor tool ingress and operation lease ledger
+
+`authorization/operation-admission.ts` exports
+`prepareT3ActorOperationAdmission(services,{actor,request},signal)` and
+`refreshT3ActorOperationAdmission(services,{reference,request},signal)`.
+The first accepts the actual `AuthorizedActionContext` from the tool ingress.
+It preserves the initiating user/agent before deriving its current human source
+authority. It does not create a browser credential or a synthetic principal.
+Internal grants use `consumeCodingSessionActorGrant` from
+`coding-session-actor-grants.ts`: persisted read/execute and exact finite
+method/command policy, current active builtin registry entries, and the current
+agent. External MCP uses the existing persisted credential's expiry, revocation,
+scope, selected-team delegation and exact UOA proof reference. Neither branch
+uses caller-supplied scope arrays as authority. An internal grant's null expiry
+means no intrinsic policy expiry; source/UOA admission still bounds the operation
+and every dispatch/pull reconsumes the policy.
+
+`admitT3ActorOperationTarget(services,actor,input,signal)` takes exact
+executor/environment, **all** `targets`, purpose and `operation:{method,command?}`.
+It returns a sealed routing admission with epoch and deadline, without asserting
+runtime generation. The broker resolves the signed live lane. Full preparation
+derives operation metadata again from the decoded original request, including
+conditional refresh, and compares it with the protected reference. Each distinct
+thread receives its own exact scope. Several threads never imply whole-source
+access, and the first routing thread never substitutes for all-target admission.
+Empty/global inputs require an actual whole-source grant.
+
+`captureT3OperationReference(admission)` validates the process-local seal and
+fingerprint before returning protected relay metadata. Actor references retain
+stable actor/agent/credential IDs, MCP initiation, exact method/command, selected
+team, all source fences and the original deadline. They contain no profile or
+membership copy. Refresh cannot extend that reference deadline or replace its
+source scope. The broker stores `{version:1,credential:reference,initiation}` and
+binds initiation into its existing first-command fingerprint. `requestDigest`
+continues to cover the original request only.
+
+`consumeT3OperationReadGrantLedger(tx,admission)` reconsumes the opaque admission
+and returns current human actor, original request digest/correlation, runtime
+generation/source revision, ISO `expiresAt`, and ordered `scopes`. Each scope
+contains exact executor/environment/epoch, environment or thread scope, and
+`sourceGrant:{grantId,generation,selectionKey,physicalRootKey,captureGeneration,
+expiresAt}`. **The source grant expiry is a Date.** These fields come from the
+actual locked read consumer, never parsing `sourceBinding`. The retained owner
+issues one operation-bound catalog lease per scope; it must not merge grants or
+reuse tray consent. Replay retains the original descriptor/token and deadline.
+
+`readT3OperationReferenceStatus(tx,reference:unknown)` accepts protected database
+JSON, validates its structure internally, and returns `{current,expiresAt}`.
+It takes no locks and produces no receipt. Credential status checks family,
+child and consumed socket parent; actor status uses the same persisted grant
+predicate. It can invalidate a source-held lease without acquiring locks in
+reverse order. A positive snapshot cannot authorize a read, refresh a lease,
+or replace current UOA/source/native checks and final operation consumption.
+Database failures propagate rather than becoming revocation.
+
+`supportsT3ActorFiniteOperation` advertises implemented policy support only for
+getArchivedShellSnapshot, getThreadFamily, getThreadTitles, getThreadProjection
+and searchThread (all original orchestration methods). Actual grant, source and
+catalog-lease readiness remains a per-use check. Broker/tool owners register
+these finite operations through the same lane; this module registers no tools.
+
+### Transaction lock boundary
+
+Every broker enqueue, delivery, result projection and effect transaction calls
+`lockT3OperationAdmissions(tx,readonly opaqueAdmissions[])` **before** its
+executor/daemon/source locks. The maximum batch is 64. The helper validates
+actual admission seals and deadlines, then takes sorted UOA proof rows, internal
+agent policy/agent/registry rows, external credential/team rows and T3 credential
+family rows. It invokes the canonical tool grant consumer before returning.
+No source grant is read by the helper. Final consumption repeats the current
+predicates while reacquiring only already-held authority locks.
+
+A transaction must prelock its complete batch once. Later helper calls may use
+the same admissions or a subset; expanding the batch fails. A transaction-local
+marker refuses operation consumption without that prelock. Signed exchange and
+effect routes keep the existing authenticated preflight, prepare admissions
+outside locks, then prelock before invoking the same signed in-transaction daemon
+authorization core. There is no alternate verifier or callback trust.
+Standalone exchange, authentication, renewal and revocation also take UOA proof
+rows before family locks. This order still requires the combined PostgreSQL
+concurrency/revocation qualification; source inspection is not a deadlock test.
 
 ## Qualification
 
