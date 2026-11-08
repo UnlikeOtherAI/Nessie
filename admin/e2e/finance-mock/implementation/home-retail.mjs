@@ -166,7 +166,7 @@ try {
       'Due from customers\n£0.00')
     await click(base ? 'Review missing rate' : 'Review missing rates'); await wait('exchange_rates')
     await click('Add or correct a dated rate'); await wait('exchange_rate_edit'); await field('input_1468', '0.90')
-    await click('Save rate'); await wait('report_income'); await menu('Overview'); await wait('overview')
+    await click('Save rate'); await wait('exchange_rates'); await menu('Overview'); await wait('overview')
     await capture('overview-rate-corrected')
     if (!base) assert.equal(await screen('overview').getByText(/Euro cloud services.*excluded/).count(), 0)
     await click('Switch team'); await wait('team_switch')
