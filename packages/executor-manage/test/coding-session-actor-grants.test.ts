@@ -5,13 +5,21 @@ import { BUILTIN_TOOL_DEFINITIONS, SYSTEM_TOOL_DEFINITIONS,
   findProtectedExplicitToolPolicyKeys } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { executorT3ToolOperations } from '@nessie/schemas/t3-session'
-import { consumeCodingSessionActorGrant, readCodingSessionActorGrantStatus } from '../src/coding-session-actor-grants.js'
+import { consumeCodingSessionActorGrant, readCodingSessionActorGrantStatus,
+  codingSessionActorGrantKeys } from '../src/coding-session-actor-grants.js'
 
 const agentId = '11111111-1111-4111-8111-111111111111'
 const organizationId = '22222222-2222-4222-8222-222222222222'
 const actor = { actor: { actorType: 'agent', actorId: agentId }, tenant: { organizationId, teamId: organizationId },
   actionContext: { agentId, requestId: 'fixture' } } as AuthorizedActionContext
 const operation = executorT3ToolOperations().find(op => op.method === 'vcs.listRefs')!
+
+test('HTTP shell uses a distinct explicit read grant in both admission and broker lock selection', () => {
+  const input = { scope: 'coding_sessions_read', method: 'orchestration.shellSnapshot' } as const
+  assert.deepEqual(codingSessionActorGrantKeys(input), ['coding_sessions_read', 't3_session_http_orchestration_shellSnapshot'])
+  assert.equal(codingSessionActorGrantKeys({ ...input, scope: 'coding_sessions_execute' }), null)
+  assert.equal(codingSessionActorGrantKeys({ ...input, command: 'thread.stop' }), null)
+})
 
 test('coding scopes and canonical named operations are registered protected grants, never blanket functions', async () => {
   const keys = ['coding_sessions_read', 'coding_sessions_execute', operation.name]

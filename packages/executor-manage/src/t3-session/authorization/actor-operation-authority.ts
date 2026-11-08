@@ -38,7 +38,8 @@ type ActorSource = { actor: AuthorizedActionContext; source: T3OperationSourceAc
 const routingAdmissions = new WeakMap<T3ActorRoutingAdmission, ActorSource>()
 
 /** This list selects scope only. Every target is still resolved by the shared target consumer. */
-export const t3ActorTargetScopes = (input: Omit<T3ActorTargetInput, 'operation'>): readonly T3EnvironmentScope[] => {
+export const t3ActorTargetScopes = (input: Omit<T3ActorTargetInput, 'operation'>
+  & { operation?: T3ActorToolOperation }): readonly T3EnvironmentScope[] => {
   if (input.targets.some(target => target.environmentId && target.environmentId !== input.environmentId)) {
     throw new T3EnvironmentError('T3_ENVIRONMENT_SCOPE_DENIED')
   }
@@ -50,7 +51,10 @@ export const t3ActorTargetScopes = (input: Omit<T3ActorTargetInput, 'operation'>
       throw new T3EnvironmentError('T3_ENVIRONMENT_TARGET_AUTHORITY_UNBOUND')
     }
   }
-  if (!input.targets.length || input.targets.some(target => target.kind === 'environment')) return [{ kind: 'environment' }]
+  // The original family result includes siblings and descendants. An exact-thread
+  // grant cannot disclose that graph; consume whole-source authority instead.
+  if (input.operation?.method === 'orchestration.getThreadFamily'
+    || !input.targets.length || input.targets.some(target => target.kind === 'environment')) return [{ kind: 'environment' }]
   return [...new Set(input.targets.map(target => target.id))].sort().map(threadId => ({ kind: 'thread', threadId }))
 }
 const fence = (admission: T3EnvironmentAdmission): SourceFence => ({ scope: admission.scope,

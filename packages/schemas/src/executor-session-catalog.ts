@@ -44,10 +44,20 @@ export const T3SessionCatalogUnavailableSchema = z.object({
   reason: z.literal('required_retained_read_producers'),
 }).strict()
 
-// A ready T3 catalog must consume the original source contract and grouping
-// reducer. This base has no admitted producer; an empty rows array would lie.
+export const T3SessionCatalogDirectorySchema = z.object({
+  source: z.literal('t3'), availability: z.literal('directory'),
+  // Discovery is not a successful source read. Each environment opens the
+  // canonical finite catalog and consumes its actual read-purpose grant.
+  environments: z.array(z.object({ executorId: z.string().uuid(), environmentId: z.string(),
+    label: z.string(), availability: z.enum(['offline', 'source_conflict', 'source_unavailable',
+      'capture_incomplete', 'transport_unbound']) }).strict()),
+}).strict()
+
+// T3 discovery never asserts a ready history. Original finite payloads and their
+// codec live on the dedicated t3-session/catalog subpath, outside the main barrel.
 export const ExecutorSessionCatalogSchema = z.object({
-  sections: z.array(z.union([T3SessionCatalogUnavailableSchema, NativeSessionCatalogSectionSchema])).max(4),
+  sections: z.array(z.union([T3SessionCatalogUnavailableSchema, T3SessionCatalogDirectorySchema,
+    NativeSessionCatalogSectionSchema])).max(4),
 }).strict()
 export type ExecutorSessionCatalog = z.infer<typeof ExecutorSessionCatalogSchema>
 

@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react'
+import { lazy, Suspense, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { nativeSessionCatalogKey, type NativeSessionCatalogRow } from '@nessie/schemas'
 import { useDevTasks } from '../../../facades/executors/dev-tasks'
@@ -15,6 +15,7 @@ import { RetainedImportDoorway } from './RetainedImportDoorway'
 import { useRetainedImportSiteAgent } from '../../../hooks/useRetainedImportSiteAgent'
 
 const SOURCES = ['all', 't3', 'codex', 'claude'] as const
+const T3CatalogDirectory = lazy(() => import('./T3CatalogDirectory'))
 const CLEARS = ['cursor', 'pageSource', 'page'] as const
 export const useSessionSourceFilter = () => useTabParam('source', SOURCES, 'all', { clears: CLEARS })
 
@@ -39,6 +40,9 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
   if (sidebar) return <div className="flex min-h-0 flex-1 flex-col" data-session-catalog="sidebar">
     <div className="p-3">{filter}</div>
     <SessionCatalogSidebar host={sidebar} sections={list.sections} query={list.query}
+      renderT3={section => <Suspense fallback={<p>{t('sessions.loading')}</p>}>
+        <T3CatalogDirectory section={section} home="dev" compact />
+      </Suspense>}
       more={list.hasMore ? { busy: list.loadingMore, onPress: list.loadMore } : undefined} />
   </div>
   return <div ref={toolsRoot} className="grid min-w-0 gap-6" data-session-catalog={executorId ?? 'all'}>
@@ -49,7 +53,9 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
       {() => <>{list.sections.map(section => <Section key={section.source} title={t(`catalog.sources.${section.source}`)}>
         {section.availability === 'unavailable' ? <p role="status" className="text-sm text-[color:var(--tx2)]">
           {t('catalog.t3Unavailable')}
-        </p> : <>
+        </p> : section.availability === 'directory' ? <Suspense fallback={<p>{t('sessions.loading')}</p>}>
+          <T3CatalogDirectory section={section} home={home} />
+        </Suspense> : <>
           <p className="text-sm text-[color:var(--tx3)]">{t('catalog.reported')}</p>
           <DataTable<NativeSessionCatalogRow>
             columns={[
