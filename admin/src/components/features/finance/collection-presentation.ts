@@ -46,15 +46,6 @@ export const projectCollectionControls = (source: MockScreen, id: string, sessio
   let actionRow: MockNode | undefined
   let screen = mapFinanceScreen(source, node => {
     if (node.pane) return node
-    if (id === 'transaction_filters' && node.id === 'row_602') { actionRow = node; return null }
-    if (['transaction_bulk', 'receipt_bulk'].includes(id) && ['row_1941', 'row_549'].includes(node.id)) {
-      actionRow = node
-      return null
-    }
-    if (['transaction_bulk_confirm', 'bulk_category'].includes(id) && ['row_1945', 'row_554'].includes(node.id)) {
-      actionRow = node
-      return null
-    }
     const field = id === 'transaction_filters' ? movementFilterFields[node.id] : undefined
     if (field) {
       const error = collections.transactions.errors[field]
@@ -112,6 +103,14 @@ export const projectCollectionControls = (source: MockScreen, id: string, sessio
     if (node.id === 'button_1947' && !pending?.unchanged.length) return null
     if (node.id === 'button_546') return { ...node, props: { ...node.props, labelKey: 'collections.askSelected', label: '' } }
     return node
+  })
+  // Move the fully projected row, preserving its child labels, callbacks and future adapters.
+  const actionRows: Record<string, string> = { transaction_filters: 'row_602', transaction_bulk: 'row_1941',
+    receipt_bulk: 'row_549', transaction_bulk_confirm: 'row_1945', bulk_category: 'row_554' }
+  screen = mapFinanceScreen(screen, node => {
+    if (node.id !== actionRows[id]) return node
+    actionRow = node
+    return null
   })
   if (id === 'transaction_filters' && actionRow) screen = appendFinanceContent(screen, [actionRow])
   if (id === 'transactions_filtered') {

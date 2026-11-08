@@ -135,6 +135,8 @@ test('C10-003: review snapshots selected identities/category; later selection/dr
   const table = nodes(projectFinanceRecords(screens.transaction_bulk_confirm!, 'transaction_bulk_confirm', session).content)
     .find(node => node.id === 'table_3260')!
   assert.deepEqual((table.props!.rows as { c1: string }[]).map(row => row.c1), ['2026-11-01', '2026-11-02'])
+  assert.equal(nodes(projectFinanceRecords(screens.transaction_bulk_confirm!, 'transaction_bulk_confirm', session).content)
+    .find(node => node.id === 'button_1943')?.props?.labelKey, 'collections.apply')
   const before = financeMovement(session, 'office')
   session = run(session, 'transaction_bulk_confirm', 'button_1943').session
   assert.equal(financeMovement(session, 'rent')!.category, 'Other expenses')
