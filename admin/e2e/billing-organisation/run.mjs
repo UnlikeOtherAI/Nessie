@@ -11,6 +11,7 @@ import { organisationOverview, organisationAddons, disableAutomaticTopUpFixture 
 import { verifyPaymentRecovery } from './payment-recovery.mjs'
 import { verifyAuthorityRecovery } from './authority-recovery.mjs'
 import { verifyEmptyTeamRecovery } from './empty-team-recovery.mjs'
+import { verifyOverviewDoorways } from './overview-doorways.mjs'
 
 const output = process.env.BILLING_ORGANISATION_PROOF_DIR
 assert.ok(output, 'Set BILLING_ORGANISATION_PROOF_DIR outside the checkout')
@@ -27,6 +28,10 @@ try {
   assert.match(await (await fetch(ADMIN_URL)).text(), /@vite\/client/)
   browser = await launchBrowser()
   for (const [device, width] of [['desktop', 1280], ['phone', 390]]) {
+    if (process.argv.includes('--overview-doorways-only')) {
+      report.push(...await verifyOverviewDoorways({ browser, device, width, output, credits, statement, subject }))
+      continue
+    }
     for (const scenario of ['first-time', 'confirmed', 'held', 'metering-unavailable', 'funding-unavailable',
       'attention', 'addons', 'addons-unavailable', 'member', 'local-owner-refused', 'capability-unavailable']) {
       const member = scenario === 'member' || scenario === 'local-owner-refused'
@@ -226,6 +231,7 @@ try {
     report.push(...await verifyPaymentRecovery({ browser, device, width, output, credits, statement, subject }))
     report.push(...await verifyAuthorityRecovery({ browser, device, width, output, credits, statement, subject }))
     report.push(...await verifyEmptyTeamRecovery({ browser, device, width, output }))
+    report.push(...await verifyOverviewDoorways({ browser, device, width, output, credits, statement, subject }))
   }
   await writeFile(resolve(output, 'evaluation.json'), JSON.stringify(report, null, 2))
   console.log(`Organisation billing passed ${report.length} desktop/phone cases: ${output}`)
