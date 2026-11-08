@@ -7,6 +7,10 @@ Photo input, private-source recovery and read-only CRM hours follow [photo and C
 Finance mock workspace: [source parity and headless desktop/phone journeys](finance-mock.md#local-verification).
 Finance browser-local record transitions: `DATABASE_URL=… pnpm exec turbo run test:finance-session --filter=@nessie/admin`;
 this unit-only gate makes no database or provider calls. See [the delivery ledger](finance-mock/completeness-20261107/delivery.md).
+Finance home/Retail consumer acceptance runs locally and headless with
+`node admin/e2e/finance-mock/implementation/home-retail.mjs`; its exact-base mode,
+shared verification mutex, ordinary shell flows and external evidence are
+documented in [the home/Retail handoff](finance-mock/completeness-20261107/implementation/home-retail.md).
 Finance shared Help/assistant and native WebMCP: [local flows and complete control inventory](finance-mock.md#shared-help-assistant-and-webmcp).
 Finance WF prototype: `node docs/plans/2026-11-04-finance/verify-prototype.cjs`
 checks desktop/phone routes, actions and layout. `node docs/plans/2026-11-04-finance/verify-journeys.cjs`
