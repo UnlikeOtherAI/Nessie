@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useInfiniteQuery } from '@tanstack/react-query'
 import type { ExecutorSessionCatalog } from '@nessie/schemas'
-import { T3CatalogResultSchema, decodeT3CatalogReply, type T3CatalogQuery,
+import { decodeT3CatalogReply, type T3CatalogQuery,
   type T3CatalogResult } from '@nessie/schemas/t3-session/catalog'
 import { buildThreadListV2Items, buildThreadListV2ListItems, buildArchivedThreadGroups, Shell, SourceContracts }
   from '@nessie/t3-session-source/client'
@@ -10,6 +10,8 @@ import { useApiClient } from '../../../providers/ApiClientProvider'
 import { useTeamContentContext } from '../../../providers/useTeamContentContext'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { executorKeys } from '../../../facades/executors/keys'
+import { createT3CatalogTransport } from '../../../facades/executors/t3-session/catalog'
+import { useT3CatalogSiteAgent } from '../../../hooks/useT3CatalogSiteAgent'
 import { joinT3CatalogPages } from '../../../lib/t3-catalog-pages'
 import { sessionCatalogPath } from '../../../lib/session-catalog'
 import { TabBar } from '../../primitives/TabBar'
@@ -20,8 +22,10 @@ export default function T3CatalogDirectory({ section, home = 'dev', compact = fa
   section: Directory; home?: 'dev' | 'admin'; compact?: boolean;
 }) {
   const { t } = useTranslation('executors')
+  const root = useRef<HTMLDivElement>(null)
+  useT3CatalogSiteAgent(root, section.environments)
   if (!section.environments.length) return <p role="status">{t('catalog.t3.noSources')}</p>
-  return <div className="grid min-w-0 gap-3">{section.environments.map((environment, index) =>
+  return <div ref={root} className="grid min-w-0 gap-3">{section.environments.map((environment, index) =>
     <T3EnvironmentCatalog key={JSON.stringify([environment.executorId, environment.environmentId])}
       environment={environment} home={home} compact={compact} initiallyOpen={index === 0} />)}</div>
 }
@@ -33,7 +37,7 @@ function T3EnvironmentCatalog({ environment, home, compact, initiallyOpen }: {
   const [expanded, setExpanded] = useState(initiallyOpen)
   const [view, setView] = useState<'active' | 'archive'>('active')
   const [family, setFamily] = useState<string>()
-  return <section className="min-w-0" data-t3-environment={environment.environmentId}>
+  return <section className="min-w-0" data-t3-executor={environment.executorId} data-t3-environment={environment.environmentId}>
     <button type="button" className="admin-button admin-button-ghost w-full justify-start"
       aria-expanded={expanded} onClick={() => setExpanded(value => !value)}>{environment.label}</button>
     {expanded ? <div className="grid min-w-0 gap-2">
@@ -57,17 +61,15 @@ function T3EnvironmentRows({ environment, home, compact, view, threadId, onFamil
   const { t } = useTranslation('executors')
   const api = useApiClient()
   const context = useTeamContentContext()
+  const transport = useMemo(() => createT3CatalogTransport(api, context), [api, context])
   const navigate = useOpenRoute()
   const query = useInfiniteQuery({
     queryKey: executorKeys.t3Catalog(context.generation, environment.executorId, environment.environmentId, view, threadId),
     gcTime: 0, placeholderData: undefined, initialPageParam: undefined as string | undefined,
-    queryFn: ({ pageParam }) => {
-      const params = new URLSearchParams({ executorId: environment.executorId,
-        environmentId: environment.environmentId, view })
-      if (threadId) params.set('threadId', threadId)
-      if (pageParam) params.set('cursor', pageParam)
-      return api.get(`/api/executor-sessions/catalog/t3?${params}`, T3CatalogResultSchema)
-    },
+    enabled: context.key !== null,
+    queryFn: ({ pageParam, signal }) => transport.read({ executorId: environment.executorId,
+      environmentId: environment.environmentId, view, ...(threadId ? { threadId } : {}),
+      ...(pageParam ? { cursor: pageParam } : {}) }, { signal }),
     getNextPageParam: (page: T3CatalogResult) => page.state === 'available' ? page.nextCursor ?? undefined : undefined,
   })
   const retry = <button type="button" className="admin-button admin-button-secondary" disabled={query.isFetching}
