@@ -193,9 +193,10 @@ export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId, reportS
   }
   const sourceTitle = (manifest.titles as Record<string, string>)[screenId]
   const content = presentation?.content ?? []
-  const heading = content[0]?.children?.find(node => node.component === 'heading')?.props?.text
-  const headingKey = content[0]?.children?.find(node => node.component === 'heading')?.props?.textKey
-  const title = typeof headingKey === 'string' ? t(headingKey)
+  const headingNode = content[0]?.children?.find(node => node.component === 'heading')
+  const heading = headingNode?.props?.text
+  const headingKey = headingNode?.props?.textKey
+  const title = typeof headingKey === 'string' ? t(headingKey, headingNode?.props?.textValues as Record<string, unknown> ?? {})
     : typeof heading === 'string' ? financePresentationText(heading)
     : sourceTitle ? financePresentationText(sourceTitle) : undefined
   const hasHeader = content[0]?.component === 'row'

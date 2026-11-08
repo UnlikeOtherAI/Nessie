@@ -75,7 +75,7 @@ export const projectAgentRecord = (source: MockScreen, screen: string, session: 
           + ` · ${financeMoney(balance.paid / 100, invoice.currency)} paid`,
       } } : node)
   }
-  if (!projected && screen === 'agent_access') projected = mapFinanceScreen(source, node => {
+  if (!projected && screen === 'agent_access') projected = mapFinanceScreen(agentTitle(source, 'accessTitle', { actor }), node => {
     if (node.id === 'paragraph_2441') return agentText(node.id, 'accessHelp')
     return node
   })

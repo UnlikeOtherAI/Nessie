@@ -127,7 +127,13 @@ export const runAgentExportsFlows = async ({ page, width, screen, wait, click, r
   await capture('personal-composer'); await click('Record request'); await wait('agent_received'); await capture('personal-result')
   saved = await data(); request = saved.records.agents.requests[saved.records.agents.selectedRequestId]
   assert.equal(request.actor, 'Personal assistant'); assert.equal(request.message, '  PA: spiegami esto, pls?  ')
-  await click('Continue conversation'); await wait('agent_personal'); await click('Change agent')
+  await click('Continue conversation'); await wait('agent_personal')
+  await menu('Preferences'); await row('Agent access'); await wait('agent_access')
+  await page.getByRole('heading', { name: 'Personal assistant · Finance access', exact: true }).waitFor()
+  await capture('personal-access'); await checkbox('Create files').uncheck(); await click('Save access'); await wait('preferences')
+  await row('Agent access'); await click('Open conversation'); await wait('agent_personal')
+  assert.equal((await data()).records.agents.access.CFO.files, true)
+  await click('Change agent')
   await wait('agent_picker'); await row('CFO'); await wait('agent_request')
 
   await menu('Preferences'); await wait('preferences'); await row('Agent access'); await wait('agent_access')

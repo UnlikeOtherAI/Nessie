@@ -198,6 +198,7 @@
     "categories": "Kategorien",
     "tags": "Tags",
     "actor": "Agent",
+    "accessTitle": "{{actor}} · Finanzzugriff",
     "requestId": "Anfragereferenz",
     "filename": "Dateiname",
     "format": "Dateiformat",
