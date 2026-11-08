@@ -94,8 +94,13 @@ test('real credential errors use original auth codecs and missing grants remain 
     ['T3_ENVIRONMENT_SCOPE_DENIED', 400, 'EnvironmentRequestInvalidError'],
     ['T3_ENVIRONMENT_SOURCE_GRANT_UNBOUND', 500, 'EnvironmentInternalError'],
     ['T3_ENVIRONMENT_TRANSPORT_UNBOUND', 500, 'EnvironmentInternalError'],
+    ['T3_ENVIRONMENT_RESULT_AUTHORITY_UNBOUND', 500, 'EnvironmentInternalError'],
+    ['T3_ENVIRONMENT_NATIVE_AUTHORITY_UNBOUND', 500, 'EnvironmentInternalError'],
     ['T3_ENVIRONMENT_AUTHORITY_UNAVAILABLE', 500, 'EnvironmentInternalError'],
     ['T3_ENVIRONMENT_OFFLINE', 500, 'EnvironmentInternalError'],
+    ['T3_ENVIRONMENT_SOURCE_UNAVAILABLE', 500, 'EnvironmentInternalError'],
+    ['T3_ENVIRONMENT_SOURCE_CONFLICT', 500, 'EnvironmentInternalError'],
+    ['T3_ENVIRONMENT_CAPTURE_INCOMPLETE', 500, 'EnvironmentInternalError'],
   ] as const) {
     const { app } = await wireFixture(t, {}, {
       http: async () => { throw new T3EnvironmentError(code) },
