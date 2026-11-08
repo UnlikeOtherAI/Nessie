@@ -19,7 +19,8 @@ export const FinanceTable = ({ node, props, runtime, render }: {
         presentation.numericRows?.includes(index) ? 'finance-number' : 'finance-value',
         props.preserveWhitespace ? 'whitespace-pre-wrap' : '',
       ].join(' ')}>
-        {row.valueKey ? t(mockText(row.valueKey)) : mockText(row[presentation.value])}</span> }))} />
+        {row.valueKey ? t(mockText(row.valueKey), row.valueValues as Record<string, unknown> ?? {})
+          : mockText(row[presentation.value])}</span> }))} />
   const calendar = presentation?.kind === 'calendar'
   const numeric = presentation?.kind === 'table' ? presentation.numericColumns ?? [] : []
   const table = presentation?.kind === 'table' ? presentation : undefined
