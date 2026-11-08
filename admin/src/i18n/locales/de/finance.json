@@ -466,5 +466,21 @@
     "childBalances": "Kontostände der Unterkonten",
     "currency": "Währung",
     "parentBalances": "Übergeordnetes Konto · Kontostände nach Währung."
+  },
+  "receiptLines": {
+    "edit": "Belegposition bearbeiten",
+    "add": "Belegposition hinzufügen",
+    "net": "Nettobetrag der Positionen",
+    "tax": "Steuer der Positionen",
+    "total": "Positionssumme",
+    "documentTotal": "Belegsumme",
+    "returnToReceipt": "Zurück zum Beleg"
+  },
+  "receiptPrecision": {
+    "yen": "Geben Sie einen ganzen Yen-Betrag ein. JPY hat keine Nachkommastellen.",
+    "dinar": "Geben Sie für KWD höchstens drei Nachkommastellen ein.",
+    "reviewAmount": "Korrigierten Betrag prüfen",
+    "checkAmount": "Betrag prüfen",
+    "savedAmount": "Gespeicherter Betrag: {{amount}}. Korrigieren Sie den eingegebenen Betrag; es wird nichts automatisch gerundet."
   }
 }

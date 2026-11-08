@@ -466,5 +466,21 @@
     "childBalances": "Zůstatky podúčtů",
     "currency": "Měna",
     "parentBalances": "Nadřazený účet · zůstatky podle měny."
+  },
+  "receiptLines": {
+    "edit": "Upravit položku dokladu",
+    "add": "Přidat položku dokladu",
+    "net": "Základ položek",
+    "tax": "Daň z položek",
+    "total": "Položky celkem",
+    "documentTotal": "Doklad celkem",
+    "returnToReceipt": "Zpět na doklad"
+  },
+  "receiptPrecision": {
+    "yen": "Zadejte částku v celých jenech. JPY nemá desetinná místa.",
+    "dinar": "U KWD zadejte nejvýše tři desetinná místa.",
+    "reviewAmount": "Zkontrolovat opravenou částku",
+    "checkAmount": "Zkontrolovat částku",
+    "savedAmount": "Uložená částka: {{amount}}. Opravte zadanou částku; nic se automaticky nezaokrouhluje."
   }
 }
