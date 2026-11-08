@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 
 export const receiptIntegritySources = async ({ page, width, base, start, openOffice, tab, menu, click,
   node, wait, data, capture, download, observations }) => {
+  const field = name => page.getByLabel(name, { exact: true }).and(page.locator(':not([inert] *)'))
   const select = async files => {
     await page.locator('input[type=file]').setInputFiles(files)
     await page.getByText('Checking selected files…', { exact: true }).waitFor({ state: 'hidden' })
@@ -70,7 +71,7 @@ export const receiptIntegritySources = async ({ page, width, base, start, openOf
     controls = await inspect(); assert.equal(controls.status, 'observed')
     assert.ok(controls.value.controls.some(control => control.name === 'Keep one document'))
   }
-  await page.getByLabel('Keep one document', { exact: true }).selectOption('Email copy')
+  await field('Keep one document').selectOption('Email copy')
   await click('Continue'); await wait('duplicate_confirm'); await click('Cancel'); await wait('duplicate_compare')
   assert.equal((await data()).records.receipts.duplicate.kind, 'pending')
   await click('Continue'); await click('Confirm duplicate'); await wait('receipt_duplicate')
@@ -83,13 +84,13 @@ export const receiptIntegritySources = async ({ page, width, base, start, openOf
     await wait('receipt_source'); await download('alternate-after-cancel.png', () => click('Download original'), buffer)
     await click('Return to details'); await wait('receipt_duplicate')
     await click('View comparison'); await click('Keep both as separate purchases'); await wait('duplicate_separate')
-    await page.getByLabel('Reason', { exact: true }).fill('Separate purchases reviewed')
+    await field('Reason').fill('Separate purchases reviewed')
     await click('Cancel'); await wait('duplicate_compare')
     assert.equal((await data()).records.receipts.duplicate.kind, 'duplicate')
-    await click('Keep both as separate purchases'); await page.getByLabel('Reason', { exact: true }).fill('Separate purchases reviewed')
+    await click('Keep both as separate purchases'); await field('Reason').fill('Separate purchases reviewed')
     await node('button_486')
     assert.equal((await data()).records.receipts.duplicate.kind, 'separate')
-    await menu('Receipts'); await page.getByLabel('Search receipts', { exact: true }).fill('first upload')
+    await menu('Receipts'); await field('Search receipts').fill('first upload')
     await page.getByRole('row').filter({ hasText: 'first upload' }).click(); await wait('receipt_review')
     await node(`receipt-original-open:office:${sourceId}`); await wait('receipt_source')
     await download('original-after-keep-separate.png', () => click('Download original'), buffer)
