@@ -52,8 +52,9 @@ at `2026-12-08T07:32:08.234Z`. The complete stable channel is not enabled;
 its legacy sequence-1 Mac-only catalogue remains unchanged. Deploy Nessie's
 software-reporting API and nullable migration before publishing complete stable.
 
-Version 1.0.13 candidates from the same source are signed for all four formats
-and uploaded to an unpublished draft. They are not installed upgrade acceptance.
+Immutable preview release 1.0.13 from the same source is also published for all
+four formats. Anonymous hashes and preview catalogue sequence 3 were verified.
+The stable catalogue remains unchanged.
 The user excluded umac; FedoraMaxis is the authorized Linux test host.
 
 ### Installed baseline checks
@@ -62,7 +63,12 @@ The user excluded umac; FedoraMaxis is the authorized Linux test host.
   executor and updater services run automatically. The new machine-PATH
   `nessie-executor.cmd` resolved correctly in an ordinary desktop token,
   reported the exact version/source, saved automatic off and restored on,
-  requested a check, and returned exit 1 for an invalid action. Evidence:
+  requested a check, and returned exit 1 for an invalid action. With automatic
+  installation on, preview sequence 3 then completed 1.0.12-to-1.0.13 without an
+  install request. Status progressed through restarting to idle, confirmed the
+  new native runtime/source, and the 1.0.13 CLI ran successfully at 08:05 UTC.
+  The live Computers page remained online after a normal browser reload.
+  Provider request and full Windows reboot checks remain pending. Evidence:
   `D:/BuildArtifacts/nessie/executor-stable-20261107/installed-cli-e799a12`.
 - **FedoraMaxis:** the signed 1.0.12 RPM replaced 1.0.2 through DNF. The
   updater is active with zero restarts and SELinux enforcing. Its installed
@@ -77,11 +83,46 @@ The user excluded umac; FedoraMaxis is the authorized Linux test host.
   legacy CTO runtime are retained. A restart has been requested from active
   Mac peers; no work, pairing, journal or custody evidence was cleared.
 
-Catalogue-driven A-to-B installation, opt-out notification, Update now, the
-24-hour reminder, CLI launch notification, interruption and reboot recovery,
+Windows catalogue-driven automatic A-to-B passed. Platform-specific
+notification, Update now, the 24-hour reminder, CLI launch notification,
+interruption and reboot recovery,
 retained pairing/reconnect and post-upgrade provider requests remain required.
 Do not call the update system complete until those installed journeys pass.
 Use Kelpie on Dictator for production browser verification.
+
+### Linux opt-out, reminder and interruption
+
+Fedora's installed GNOME window showed the real 1.0.13 offer while automatic
+installation was off. Remind me in 24 hours saved a native reminder at
+`2026-11-08T08:06:26.966Z`, 62 milliseconds after the observed action, with
+expiry exactly `2026-11-09T08:06:26.966Z`. Closing/reopening Settings kept the
+offer dismissed; the preference and exact deadline also survived reboot.
+An ordinary TTY `nessie-executor teams` command completed in 1.269 seconds
+without waiting for its background check. It finished before any launch offer
+printed; the terminal offer itself is not claimed by that short-command run.
+
+The real Update to 1.0.13 action accepted request
+`68289484-fe2e-4e71-9a58-fd39f3f02919`. A normal guest reboot was requested
+while 736,640 of 67,686,560 RPM bytes were present. The boot ID changed, the
+same accepted catalogue digest/request survived, and custody inode 45465
+retained root ownership and mode 0644 with SELinux enforcing. Installation
+remains waiting: native custody inspection refuses unrelated 0775 homes for
+`sssd` and `gluster`, even though neither contains Nessie state. A separate
+protected-worker diagnostic reproduced the refusal; no journal or system-home
+permissions were edited.
+
+Public [PR 21](https://github.com/UnlikeOtherAI/nessie-executor/pull/21) fixes
+that shared Unix account boundary. All 41 Linux native tests and 50 macOS
+native tests passed at `7460bdefd8527f5d62e0bad69a1c7791192719d9`.
+Only a positively absent `.nessie` entry exempts an account; existing unsafe,
+unreadable or symlinked state retains the checks. Signed installed recovery
+through that source is pending. Keep the accepted transaction for that retry.
+
+Signed APT repository A12-to-B13 install/upgrade/removal passed in a bounded
+rootless Bookworm container on FedoraMaxis, including ordinary-user CLI,
+compiled version/source, immutable ownership, preserved user state and the
+custody inode. Initial fixture mode/path failures and the final passing log
+are retained. This container has no live systemd updater or GNOME acceptance.
 
 ### Source and browser checks
 
@@ -125,8 +166,9 @@ At `07:43:36.259Z`, its underlying observation title was
 UTC millisecond timestamp. Maxis, Minis and Dictator were online in that same
 live page. This does not establish reconnection after an upgrade or restart.
 Invalid/future timestamps and other elapsed-time surfaces were not exercised.
-The durable audit is `dist/release-publication/live-date-audit.json` outside Git;
-retain it outside the worktree before cleanup.
+The durable audit is under
+`C:/Users/ondre/BuildArtifacts/nessie/executor-stable-20261107/release-publication`
+outside the checkout.
 
 ## Computer detail browser journey
 
