@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { FinanceNativeSourceEvidenceSchema, FinanceNativeSourceSelectionSchema,
+import { FinanceNativeSourceEvidenceSchema, FinanceNativeSourceSelectionSchema, financeNativeOperationRequirement,
   type FinanceNativeSourceEvidence, type FinanceNativeSourceSelection } from '@nessie/schemas/finance-native-source'
 
 export type FinanceNativeSourceDb = PrismaClient | Prisma.TransactionClient
@@ -21,6 +21,18 @@ export const loadFinanceNativeSourceEvidence = async (db: FinanceNativeSourceDb,
     organizationId: scope.organizationId, teamId: scope.teamId },
     select: { id: true, lastSequence: true } })
   if (!ledger) return nativeSourceFailure('source_changed')
+  if (selected.kind === 'operation_receipt') {
+    const row = await db.financeNativeOperation.findFirst({ where: { ledgerId: ledger.id,
+      key: selected.key, action: selected.action }, include: { event: true } })
+    if (!row?.event || row.event.ledgerId !== ledger.id || row.event.operationId !== row.id
+      || row.event.kind !== row.action || row.event.entityId !== row.resultId)
+      return nativeSourceFailure('source_changed')
+    return FinanceNativeSourceEvidenceSchema.parse({ ...selected, receipt: { id: row.id, ledgerId: row.ledgerId,
+      key: row.key, contractVersion: row.contractVersion, action: row.action, inputHash: row.inputHash,
+      resultId: row.resultId, actor: { humanSubject: row.humanSubject, agentId: row.agentId },
+      outcome: 'committed', sequence: row.event.sequence.toString(), knownAt: row.event.knownAt.toISOString(),
+      effectiveAt: row.event.effectiveAt.toISOString() } })
+  }
   if (selected.kind === 'document') {
     const row = await db.financeNativeDocument.findFirst({ where: { ledgerId: ledger.id, id: selected.documentId },
       select: { id: true, kind: true, operationId: true, evidenceHash: true } })
@@ -44,9 +56,13 @@ export const loadFinanceNativeSourceEvidence = async (db: FinanceNativeSourceDb,
   if (through > 0n && !boundary) return nativeSourceFailure('source_changed')
   return FinanceNativeSourceEvidenceSchema.parse({ ...selected, boundaryOperationId: boundary?.operationId ?? null })
 }
-export const financeNativeSourceRequirement = (evidence: FinanceNativeSourceEvidence) => ({
-  resourceType: evidence.kind === 'document' ? evidence.documentKind === 'invoice' ? 'finance_invoice' as const
-    : 'finance_credit' as const : evidence.kind === 'issuer_configuration' ? 'finance_issuer' as const
-      : 'finance_forecast' as const,
-  action: 'view' as const,
-})
+export const financeNativeSourceRequirement = (evidence: FinanceNativeSourceEvidence) => {
+  if (evidence.kind === 'operation_receipt') {
+    const requirement = financeNativeOperationRequirement(evidence.action)
+    return evidence.access === 'original_action' ? requirement : { resourceType: requirement.resourceType, action: 'view' as const }
+  }
+  return { resourceType: evidence.kind === 'document'
+    ? evidence.documentKind === 'invoice' ? 'finance_invoice' as const : 'finance_credit' as const
+    : evidence.kind === 'issuer_configuration' ? 'finance_issuer' as const : 'finance_forecast' as const,
+  action: 'view' as const }
+}

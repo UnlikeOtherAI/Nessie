@@ -1,3 +1,4 @@
+import { dispatchFinanceNativeTool } from './finance-native-tools.js'
 import { dispatchFileTool } from './file-tool-dispatch.js'
 import { runScheduleMessageTool } from './schedule-message-tool.js'
 import { MEMORY_SAVE_TOOL_ID, MEMORY_SEARCH_TOOL_ID, MEMORY_READ_TOOL_ID } from '@nessie/runtime'
@@ -140,6 +141,8 @@ const executeBuiltinToolUncorrected = async (
   context: BuiltinToolRuntimeContext,
   dependencies: BuiltinToolDependencies = DEFAULT_BUILTIN_TOOL_DEPENDENCIES,
 ): Promise<AgenticToolResult> => {
+  const nativeFinance = dispatchFinanceNativeTool(toolName, args, context)
+  if (nativeFinance) return nativeFinance
   const inputSummary = summarizeToolInput(args)
   const platformSkillTool = dispatchPlatformSkillTool(toolName, args, context, inputSummary)
   if (platformSkillTool) return platformSkillTool
