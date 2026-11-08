@@ -124,12 +124,15 @@ closed those held gates in its primary lane: two fresh outputs match the exact
 runtime, type, ordered input, provenance and notice hashes above, and ordinary
 Bundler/NodeNext consumers pass with library checks.
 
-No normal workspace export currently exposes the generated engine runtime and
-portable types. T04 cannot consume a verifier's artifact path. With frozen source
-qualification complete, T02C is registering that export and its Turbo build
-prerequisite on the existing source namespace and Effect singleton. Any authored
-import adapter in the same graph also needs explicit graph registration. The
-existing contracts package and synthetic co-build probe are not that boundary.
+T02C's [normal package boundary](../../../executor/docs/session-engine-package.md)
+adds `@nessie/t3-session-source/engine` and the frozen `prepare:engine` producer
+prerequisite after closing the held frozen-source gates. Engine/contracts share
+one patched snapshot and portable contract type source, with external Effect
+4.1.2 resolved by ordinary consumers. The exact authored-file registry admits
+future T04 adapters; none are implemented here. The package record owns final
+runtime/type/hash and portable Node 22 evidence. Synthetic probe artifacts remain
+non-distributable and cannot become T04 imports. This boundary does not provide
+installed custody, canonical secret delivery or an executing lifecycle.
 
 The separate operational request is complete: Maxis, Minis and Mac have their
 Labs gates enabled and all six managed peer directions passed identity/project
