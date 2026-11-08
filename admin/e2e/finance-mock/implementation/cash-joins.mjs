@@ -293,7 +293,9 @@ try {
     await wait('invoice_payment')
     if (!base) {
       await click('Delete cash entry'); await wait('transaction_delete')
-      await click('Remove transaction'); await wait('transaction_deleted')
+      await click('Remove transaction'); await wait('transactions')
+      await page.getByLabel('Search transactions', { exact: true }).fill('INV-014')
+      assert.equal(await screen('transactions').getByText('Oak & Co · INV-014', { exact: true }).count(), 0)
       flows.push({ width, name: 'allocated cash deletion blocked, reviewed unlink, explicit deletion succeeds' })
       await page.evaluate(() => window.__financeFixtureRetireTeam('cash-joins-retirement'))
       await menu('Invoices'); await wait('invoices')
