@@ -1,0 +1,75 @@
+# T3 integration and qualification
+
+The combined source is not yet a qualified capability. The home is shared
+Computer Sessions and Dev session lists; source-aware Watch and retained-import
+review are the in-context doorways. Human verification and local owner approval
+remain outside WebMCP and MCP automation.
+
+T3 source contracts, admitted root mapping and render-free source/request/upgrade gates follow [the session foundation](../../../docs/plans/2026-11-07-t3-coding-sessions/foundation.md); generated engine exports, shared types, integrated focused gates and frozen producer preparation follow [the public package contract](../../../executor/docs/session-engine-package.md). Retained passive capture and its required unbound producers follow [T04](../../../executor/docs/retained-t3-capture.md). T3 directory, hashed credentials, DPoP and selected-team source-grant prerequisites follow [environment admission](../../../docs/plans/2026-11-07-t3-coding-sessions/environment-admission.md). Session MCP schemas, retained management tools, conditional receipts and explicit read/execute consent follow [coding-session tools](../../../docs/plans/2026-11-07-t3-coding-sessions/mcp-tools.md). T3 runtime composition, scoped broker slots, required native/provider bindings and combined qualification follow [the runtime handoff](../../../docs/plans/2026-11-07-t3-coding-sessions/runtime-composition.md).
+
+Raw T3 HTTP/RPC registration, required canonical ingress/broker bindings and source-only wire qualification follow [the gateway contract](../../../docs/plans/2026-11-07-t3-coding-sessions/gateway.md). Signed resource admission and file byte routes follow [session files](../../../docs/plans/2026-11-07-t3-coding-sessions/files.md). T3 signed receipt intake, source-unavailable reports and pending catalog publication contracts follow [broker intake](../../../docs/plans/2026-11-07-t3-coding-sessions/broker-intake.md). Prospective retained T3 issuer enrollment, human-only approval and shared WebMCP/MCP boundaries follow [retained import authority](../../../docs/plans/2026-11-07-t3-coding-sessions/retained-import-authority.md).
+
+Computer Sessions retained-import review, human-only verification controls and scoped local checks follow [retained import review](../../../docs/testing/retained-import-review.md).
+
+Session page-tool coverage and outstanding qualification follow [session WebMCP](../../../docs/testing/session-webmcp.md).
+
+Issuer/import page-tool checks and human-only exclusions follow
+[retained import WebMCP](../../testing/retained-import-webmcp.md).
+Mutation transports carry the registration/call signal through internal
+preflight and the shared authenticated POST/DELETE client. Retired calls are
+refused before dispatch, including after bearer renewal; cancellation after
+dispatch does not establish that the mutation was unapplied.
+
+## Combined source evidence
+
+The ten ordered engine patch families apply against pinned Git revision
+`25bf84ab07f53f141c20239c63e383823a9d5ea0`. The integrated bounded source probe
+parsed patched TypeScript in 134 distinct files and reproduced manifest digest
+`ee31451828ab5dc42b49ed53fc78f0bc38223908bb8e9069f3096115e8dc2303`.
+It did not compile, execute the engine or exercise a native process.
+
+The private lock and focused Turbo registrations include the browser hash
+dependency and API protocol/source/Effect imports. They still require the
+normal frozen dependency preparation and build in one owned checkout.
+The private executor pin remains at the qualified baseline until combined
+qualification; source merges alone do not authorize advancing it.
+
+## Remaining composition and verification
+
+The actor-based finite tool gateway uses the canonical broker and original
+target extraction; [broker intake](broker-intake.md) records its shared
+registration and receipt boundaries. Its implementation inventory is not
+actor entitlement or live readiness. Actor policy prelocks and operation-bound
+catalog leases remain prerequisites. The authenticated UI endpoint and typed
+page facade must use the same admission path.
+
+Internal agent grants use the existing protected tool policy and registry.
+Consume the exact named operation plus its independent read/execute permission
+under the canonical policy lock before executor/source locks. The unlocked
+status predicate is a liveness snapshot, never authority. See
+[coding-session tools](mcp-tools.md) for the transaction contract and unrun
+policy, registry and PostgreSQL revocation fixtures.
+
+Protected provider byte transport is integrated as source. Generic SDK stdin
+still refuses, and the execution-purpose signer, prospective launch reservation
+and service-attested native identity remain absent. See the
+[native association prerequisite](../../reviews/2026-11-08-t03c-native-association-prerequisite.md).
+
+- Hold the actual source/database callback through capture, ordered publication
+  and the read graph; connect the tray snapshot to this production path.
+- Publish only through the purpose-bound lease, with generation CAS and current
+  actor/grant checks before and after writes. Qualify long-capture recovery
+  across hard 60-second scopes and native consent of at most five minutes.
+- Finish canonical actor-based tool dispatch and original result/target
+  projection. Alias rows and request metadata never grant native execution.
+- Keep inherited parent bodies unavailable until their separate entitlement
+  and required source closure are established.
+- Complete the native process byte transport and independently authorized
+  native association producer before enabling provider effects.
+- Run focused builds, tests, translations and desktop/mobile browser journeys;
+  capture changed-state Before/After evidence. Exercise real UOA/local approval,
+  revoke races, account/team retirement, reconnect and negative paths.
+
+No real import, browser HTTP/WS session, native provider journey or final PR is
+claimed by this source checkpoint. Focused commands and remaining coverage are
+in [the gate catalogue](../../testing/focused-gates/t3-sessions.md).

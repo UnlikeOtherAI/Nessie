@@ -328,6 +328,9 @@ export { consumeRetainedT3ReadGrant, type RetainedT3ReadGrantInput } from './t3-
 export { resolveRetainedT3ReadGrants } from './t3-session/ownership/import-resolution.js'
 export { retainedImportSessionAccessWhere } from './t3-session/ownership/import-session-access.js'
 export { selectEntitledRetainedImportThreads } from './t3-session/ownership/import-authority.js'
+export { executeRetainedImportTool } from './retained-import-tools.js'
+export { consumeCodingSessionActorGrant, readCodingSessionActorGrantStatus,
+  type CodingSessionActorGrantInput } from './coding-session-actor-grants.js'
 
 export {
   expireSessionActionSecrets, requestExecutorSessionAction, readExecutorSessionAction,
