@@ -32,6 +32,10 @@ export const mainJourney = async ({ page, fixture, adminUrl, take }) => {
   await unavailable(page).waitFor()
   assert.ok(page.url().endsWith('/obj-company/record-2'))
   await take('live-client-context')
+  await page.goBack()
+  await page.getByRole('searchbox').waitFor()
+  assert.equal(await page.getByRole('searchbox').inputValue(), 'Live Harbour')
+  await rows.nth(1).click(); await unavailable(page).waitFor()
   await client(page).getByRole('button', { name: 'Client Finance', exact: true }).click()
   await page.waitForURL(url => url.pathname.startsWith('/comms/records/') && url.searchParams.get('section') === 'finance')
   await unavailable(page).waitFor()
@@ -82,7 +86,13 @@ export const failureJourney = async ({ page, fixture, adminUrl, take }) => {
     assert.equal(await page.locator('[data-client-finance-context]').count(), 0)
     await take('capability-' + state)
   }
-  fixture.setCapabilitiesState(null); fixture.setPaging(true)
+  fixture.setCapabilitiesState(null); fixture.setPaging(true); fixture.expireNextCursor()
+  await page.goto(adminUrl + '/finance/live/clients')
+  await page.getByRole('button', { name: 'Next page', exact: true }).click()
+  await page.getByText('This page has expired. Start browsing again.', { exact: true }).waitFor()
+  await page.getByRole('button', { name: 'Retry', exact: true }).click()
+  await page.getByText('one@example.invalid', { exact: false }).first().waitFor()
+  assert.equal(fixture.calls.filter(call => call.pathname === '/api/finance/clients').at(-1)?.query.cursor, undefined)
   await page.goto(adminUrl + '/finance/live/clients')
   await page.getByRole('button', { name: 'Next page', exact: true }).click()
   await page.getByText('two@example.invalid', { exact: false }).first().waitFor()
@@ -101,6 +111,18 @@ export const failureJourney = async ({ page, fixture, adminUrl, take }) => {
     await take('resolve-' + state)
     fixture.setFailure(null)
     if (await retry.isVisible()) { await retry.click(); await unavailable(page).waitFor() }
+  }
+  for (const [role, alias] of [['business', 'businesses'], ['person', 'customers']]) {
+    for (const [state, copy] of [['denied', 'You do not have access to these customer records.'],
+      ['unsupported', 'This customer record source is not supported.'],
+      ['unconfigured', 'Customer records are not configured for this team.'],
+      ['unavailable', 'Customer records could not be loaded. Try again.']]) {
+      fixture.setRoleFailure(role, state)
+      await page.goto(adminUrl + '/comms/' + alias + '/deepcrm/' + fixture.binding.teamId + '/record-1?section=finance')
+      await page.getByText(copy, { exact: true }).waitFor()
+      assert.equal(await page.locator('[data-client-finance-context]').count(), 0)
+      fixture.setRoleFailure(role, null)
+    }
   }
   await page.goto(adminUrl + fixture.path('business', 'record-1', fixture.binding.namespaceId))
   await page.getByText('This link belongs to a replaced customer record source. Choose the client again.', { exact: true }).waitFor()
