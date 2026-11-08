@@ -4,6 +4,7 @@ import { useApiClient } from '../providers/ApiClientProvider'
 import { useTeamContentContext } from '../providers/useTeamContentContext'
 import { isCurrentTeamContent } from '../lib/team-content-context'
 import { createSessionSiteAgentCapabilities } from '../lib/session-site-agent'
+import { sessionPageControlBlocked } from '../lib/session-page-controls'
 import { createExecutorSessionTransport, type ExecutorSessionToolView } from '../facades/executors/session-transport'
 import { executorKeys } from '../facades/executors/keys'
 import { useSiteAgentCapabilities } from './useSiteAgentCapabilities'
@@ -24,13 +25,7 @@ export const useSessionSiteAgent = (
       current: () => latest.current,
       active: () => lifetime.active && Boolean(root.current?.isConnected)
         && context.key !== null && isCurrentTeamContent(context),
-      blocked: (body) => {
-        const control = body.kind === 'answer'
-          ? [...root.current?.querySelectorAll('[data-session-request-id]') ?? []]
-            .find((element) => element.getAttribute('data-session-request-id') === body.answer?.requestId)
-          : root.current?.querySelector('[data-session-composer]')
-        return control?.getAttribute('data-session-action-blocked') !== 'false'
-      },
+      blocked: (body) => sessionPageControlBlocked(root.current, body),
       transport: createExecutorSessionTransport(api, executorId, sessionId),
       changed: () => {
         if (!isCurrentTeamContent(context)) return
