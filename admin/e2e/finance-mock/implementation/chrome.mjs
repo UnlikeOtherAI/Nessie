@@ -207,10 +207,17 @@ try {
       }
     }
     await start('access_lost')
-    const restricted = page.getByRole('navigation', { name: 'Finance', exact: true })
-    assert.equal(await restricted.getByRole('link').count(), 1)
-    await restricted.getByRole('link', { name: 'Clients', exact: true }).click()
-    await wait('clients_finance_off')
+    if (width === 1280) {
+      const restricted = page.getByRole('navigation', { name: 'Finance', exact: true })
+      assert.equal(await restricted.getByRole('link').count(), 1)
+      await restricted.getByRole('link', { name: 'Clients', exact: true }).click()
+      await wait('clients_finance_off')
+    } else {
+      assert.equal(await page.getByRole('navigation', { name: 'Finance', exact: true }).count(), 0)
+      await screen('access_lost').getByRole('button', { name: 'Choose another team', exact: true }).click()
+      await wait('permitted_teams')
+    }
+    receipts.push({ width, flow: 'retired access exposes its existing permitted recovery only' })
 
     await start('receipts')
     const footer = screen('receipts').locator('.admin-page-footer')
