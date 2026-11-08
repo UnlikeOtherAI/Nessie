@@ -32,6 +32,8 @@ export type ViewableAttachment = Pick<AttachmentRecord, 'filename' | 'id' | 'mim
   & Partial<Pick<AttachmentRecord, 'messageId' | 'knowledgePageId'>> & {
   /** Authorized byte route for provider-owned files that have no stored id. */
   downloadPath?: string
+  /** Keep the portalled filename/content out of page observation and assistant screenshots. */
+  privateContent?: boolean
 }
 
 // A blob: URL inherits the admin origin, so an uploaded text/html named "x.pdf"
@@ -59,7 +61,8 @@ const AttachmentViewerDialog = ({
   const overlay = useOverlay({
     id: 'attachment-viewer',
     kind: blocking ? 'blocking' : 'modal',
-    label: t('attachment.closeNamedPreview', { name: attachment.filename }),
+    label: attachment.privateContent ? t('attachment.closePreview')
+      : t('attachment.closeNamedPreview', { name: attachment.filename }),
     onClose: close,
     open: true,
   })
@@ -130,6 +133,7 @@ const AttachmentViewerDialog = ({
             'rounded-xl border border-[var(--sep)] bg-[var(--panel)] shadow-2xl',
           ].join(' ')}
           data-testid="attachment-viewer"
+          data-nessie-private={attachment.privateContent || undefined}
           ref={overlay.panelRef}
           role="dialog"
           tabIndex={-1}
