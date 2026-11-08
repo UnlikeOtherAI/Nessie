@@ -154,8 +154,10 @@ try {
     if (!base) { await screen('account').getByText('£10.00', { exact: true }).or(screen('account').getByText('-£10.00', { exact: true })).waitFor() }
     await menu('Transactions'); await page.getByLabel('Search transactions', { exact: true }).fill('Report paper')
     await row('Report paper'); await click('Edit transaction'); await wait('transaction_edit')
-    await click('Remove transaction'); await wait('transaction_delete'); await click('Keep transaction'); await wait('transaction')
-    await click('Edit transaction'); await click('Remove transaction'); await wait('transaction_delete')
+    await click('Remove transaction'); await wait('transaction_delete'); await click('Keep transaction')
+    await wait(base ? 'transaction' : 'transaction_edit')
+    if (base) await click('Edit transaction')
+    await click('Remove transaction'); await wait('transaction_delete')
     await click('Remove transaction'); await wait('transactions')
     await page.getByLabel('Search transactions', { exact: true }).fill('')
     await menu('Reports'); await row('Income and spending'); await wait('report_income'); await capture('deleted-cash-report')
