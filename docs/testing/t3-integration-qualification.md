@@ -13,7 +13,7 @@ combined qualification.
 
 | Check | Observed result | Scope |
 | --- | --- | --- |
-| Strict original engine build | Passed with original command capture | Shared portable contract declarations, selected original Codex adapter and immutable serialization; current manifest `17a8f6147799aeba1284105572abc7d685eeb7cb26b11e9ef6646e39e04b2b9b` |
+| Strict original engine build | Passed with original command capture and persisted effect metadata | Shared portable contract declarations, selected original Codex adapter and immutable serialization; current manifest `5fe4759931981dfcce7b7475647ff639b730f2032b2d457f6f0cfcbb059fdabc` |
 | Engine and client focused Turbo suites | 13 engine and 20 client tests passed; zero skips | Original SQLite/history behavior, strict consumers, JSON declaration regression and browser client behavior through public `b75e7d7` |
 | Combined CLI/server compilation | Passed after integration fixes | Engine, protocol, executor and backend prerequisites; final worker/API serial rebuilds passed at the unchanged 5120 MiB limit |
 | Server declaration boundary Turbo suite | 236 passed, zero skips | API and worker exports and transitive declarations; explicit browser-client and billing-protocol mappings |
@@ -32,7 +32,7 @@ combined qualification.
 | Retained-owner Turbo suite | 19 passed, zero skips | Honest legacy diagnostic exclusion plus actual retained-import authority/SQL fixtures |
 | Original native session authority Turbo suite | 19 passed, zero skips | Actual accepted starts/shares, UOA grant guard, epoch fencing, local viewer and selected-team cases |
 | Public signed-lane/effect Turbo suite | 23 passed, zero skips | Actual effect signatures, exact correlation, finite fragments, cold inspection ACK lifecycle and finite native HTTP fetch boundaries |
-| Executor runtime Turbo suite | 82 passed, zero skips | Real external state/writer, original selection, inspection cleanup, Codex encoder/write ACK, correlated native relay, shared secret-plan codec, terminal slots, selected original provider/factory refusals and scoped original command capture |
+| Executor runtime Turbo suite | 87 passed, zero skips | Real external state/writer, original selection, inspection cleanup, Codex encoder/write ACK, correlated native relay, shared secret-plan codec, terminal slots, selected original provider/factory refusals, scoped launch-command capture and fiber-local persisted effect metadata |
 | Packaged-runtime/personal-inference Turbo suite | 63 passed, zero skips | Real copied host runtime/CLI, both licence layouts, missing-authorizer refusal and personal process fences |
 | Private assignment/lifecycle Turbo suite | 43 passed, zero skips | Actual isolated PostgreSQL after `11004`; deletion/placement invalidation, change-and-restore rejection, no-op/reprepare/token rotation and canonical owner/admin lifecycle authority |
 | Public private-assignment/byte Turbo suite | 42 passed, zero skips | Synthetic ChildProcess uses its actual pipe array; dedicated secret-delivery MAC/ACK boundary; byte-stream EOF remains separate from native positive clearance |
@@ -131,6 +131,30 @@ focused suites use Turbo `--only` against those exact built prerequisites.
 No native build, installed launch or production user journey was performed for
 this TypeScript tranche. Full activation and effect-command propagation remain
 unfinished; production `open` still refuses.
+
+Public `46053af1586b5dd3b44ffff5a2aae4e8b4eedc21` supplies immutable fiber-scoped metadata from
+the actual outbox row: effect ID, original command, thread and effect type. Its
+existing provider input and RunExecution's separate event command are unchanged.
+Five tests invoke the actual original executor over synthetic transport services;
+metadata survives suspension, nesting, concurrent calls and failure/interrupted
+cleanup without leaking to callers. These tests neither run the worker nor claim
+outbox rows. Admission must still filter work before `claimNext` mutates its
+attempt/lease. Source inspection also confirmed that deferred launch dispatches
+`prepared-run.release`, whose command owns the resulting start effect. That
+actual predecessor remains to be captured and admitted; no suffix parsing or
+initial-message observation substitutes for it.
+
+The current manifest replays 280 extraction and 36 privacy operations, combined
+SHA-256 `5fe4759931981dfcce7b7475647ff639b730f2032b2d457f6f0cfcbb059fdabc`.
+The six-task producer/protocol/CLI build, 15 producer/14 privacy/37 source checks,
+and 13 engine/87 runtime tests passed on Maxis with zero skips, at the existing
+memory limits. The normal composite consumer remains 470 files with 77 contract
+declarations and zero dependency implementations. Focused tests used Turbo
+`--only` after that exact build. Logs are
+`.artifacts/qualification/effect-command-{source-tests,build,runtime-engine-tests}.log`.
+No backend authority, claim query, native source, migration, secret-read enablement
+or production registration changed. Installed/native/provider flows remain
+unfinished and unclaimed.
 
 The broader `test:ui:site-agents` run passed 18 of 22 cases. Three sign-in
 fixtures still expect the retired “Sign in with SSO” page and one selector
