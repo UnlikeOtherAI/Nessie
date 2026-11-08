@@ -9,6 +9,40 @@ import { prepareExecutorPrivateSessionOwner, consumeExecutorPrivateSessionOwner 
 
 if (!process.env.DATABASE_URL) throw new Error('PRIVATE_REFERENCE_REQUIRES_ISOLATED_DATABASE')
 
+test('concurrent real grant and revoke serialize; explicit regrant commits exact subject without changing original ownership', async () => {
+  const f = await privateAssignmentFixture()
+  try {
+    const assignment = { principalKind: 'user' as const, userId: f.memberId, role: 'use' as const }
+    const principal = { principalKind: 'user' as const, userId: f.memberId }
+    await setPrivateAssignment(f.prisma, f.owner, { executorId: f.executorId, assignment }, await f.people(f.owner))
+    const original = await f.raw.executorPrivateSessionOwner.findUniqueOrThrow({ where: { executorId: f.executorId } })
+    const [grantPeople, revokePeople] = await Promise.all([f.people(f.owner), f.people(f.owner)])
+    await Promise.all([
+      setPrivateAssignment(f.prisma, f.owner, { executorId: f.executorId, assignment }, grantPeople),
+      removePrivateAssignment(f.prisma, f.owner, { executorId: f.executorId, principal }, revokePeople),
+    ])
+    const current = await f.raw.executorPrivateAssignment.findMany({ where: {
+      executorId: f.executorId, userId: f.memberId,
+    } })
+    assert.ok(current.length <= 1)
+    for (const row of current) {
+      assert.equal(row.userUoaSubject, f.subjects.get(f.memberId))
+      assert.equal(row.invalidatedAt, null)
+    }
+    await removePrivateAssignment(f.prisma, f.owner, { executorId: f.executorId, principal }, await f.people(f.owner))
+    assert.equal(await f.raw.executorPrivateAssignment.count({ where: {
+      executorId: f.executorId, userId: f.memberId,
+    } }), 0)
+    await setPrivateAssignment(f.prisma, f.owner, { executorId: f.executorId, assignment }, await f.people(f.owner))
+    assert.equal(await f.raw.executorPrivateAssignment.count({ where: {
+      executorId: f.executorId, userId: f.memberId, userUoaSubject: f.subjects.get(f.memberId), invalidatedAt: null,
+    } }), 1)
+    assert.deepEqual(await f.raw.executorPrivateSessionOwner.findUniqueOrThrow({
+      where: { executorId: f.executorId },
+    }), original)
+  } finally { await f.cleanup() }
+})
+
 test('real owner consumption holds original team/user references until commit; concurrent deletion permanently fences later grants', async () => {
   const f = await privateAssignmentFixture()
   let replacement: string | undefined
