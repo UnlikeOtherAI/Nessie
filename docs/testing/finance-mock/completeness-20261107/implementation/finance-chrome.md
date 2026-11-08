@@ -58,6 +58,14 @@ uses exact authored strings/IDs, including Retail recovery wording and removal
 of the rollout page's review-only alert/access-preview controls. Generated
 inventory, scenario maps, financial names/IDs, byte sources and reducers remain.
 
+`financeAuthoredScreen` now adapts immutable inventory inputs before record
+projection, through `financeInventory`. `financePresentation` extracts chrome
+without rewriting projected values, and the shared title reads the projected
+heading unchanged. This boundary prevents even an exact template phrase in a
+saved issuer/payment instruction from being replaced. Consumers starting from
+raw compiled screens must prepare those authored inputs before projecting
+records; never run copy substitutions over committed customer text.
+
 Shared integration hunks to preserve:
 
 1. `FinanceMockScreen.tsx`: imports; filter generic header assistant controls;
@@ -76,6 +84,8 @@ Shared integration hunks to preserve:
 7. Finance verification guide and focused-gates signposts. No root delivery
    ledger, historical audit probe or another worker's domain was rewritten.
 8. `mock-types.ts`: one optional typed `headerAction` field for owning projections.
+9. `finance-inventory.ts`: preserve template-help/mobile-context composition,
+   then prepare immutable authored copy before any record projection.
 
 ## Findings and evidence
 

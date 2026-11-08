@@ -190,7 +190,7 @@ export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId }: {
   const heading = content[0]?.children?.find(node => node.component === 'heading')?.props?.text
   const headingKey = content[0]?.children?.find(node => node.component === 'heading')?.props?.textKey
   const title = typeof headingKey === 'string' ? t(headingKey)
-    : typeof heading === 'string' ? financePresentationText(heading)
+    : typeof heading === 'string' ? heading
     : sourceTitle ? financePresentationText(sourceTitle) : undefined
   const hasHeader = content[0]?.component === 'row'
   const header = visibleHeaderControls(hasHeader ? content[0]!.children ?? [] : [], snapshot.state)

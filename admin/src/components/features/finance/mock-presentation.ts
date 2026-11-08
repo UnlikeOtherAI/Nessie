@@ -1,5 +1,4 @@
 import type { MockNode, MockScreen } from './mock-types'
-import { financePresentationValue } from './finance-presentation-copy'
 
 /** Adapt authored chrome to Nessie's page help without changing the source inventory. */
 export const financePresentation = (screen: MockScreen) => {
@@ -12,7 +11,7 @@ export const financePresentation = (screen: MockScreen) => {
     if (node.props?.title === 'Prototype only: show another state'
       || node.props?.text === 'Clickable wireframes · fictional data · no live financial actions. Review the design before production implementation.') return []
     if (node.pane?.side === 'right') { panes.push(node); return [] }
-    return [{ ...node, props: financePresentationValue(node.props) as MockNode['props'],
+    return [{ ...node,
       ...(node.children ? { children: removePanes(node.children) } : {}) }]
   })
   const content = removePanes(screen.content)
@@ -34,6 +33,5 @@ export const financePresentation = (screen: MockScreen) => {
     }
   }
   visit(content)
-  return { content, help: help.map(node => ({ ...node,
-    props: financePresentationValue(node.props) as MockNode['props'] })), helpControlIds }
+  return { content, help, helpControlIds }
 }
