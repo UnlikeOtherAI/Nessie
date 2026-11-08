@@ -18,6 +18,8 @@ const clickDoorway = async page => {
 export const mainJourney = async ({ page, fixture, adminUrl, take }) => {
   await page.goto(adminUrl + '/finance')
   await page.locator('[data-finance-live="home"]').getByText('Choose a real client', { exact: true }).waitFor()
+  const demoOverview = page.getByRole('link', { name: 'Overview', exact: true })
+  if (await demoOverview.isVisible()) assert.equal(await demoOverview.getAttribute('aria-current'), null)
   await take('finance-home-menu')
   await clickDoorway(page)
   const rows = page.getByRole('button').filter({ hasText: 'Live Harbour Studio' })

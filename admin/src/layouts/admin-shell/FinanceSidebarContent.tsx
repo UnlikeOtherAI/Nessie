@@ -17,6 +17,7 @@ export const FinanceSidebarContent = () => {
   const { t: shell } = useTranslation('shell')
   const { pathname } = useLocation()
   const snapshot = useFinanceMock()
+  const live = pathname === '/finance' || pathname === '/finance/live' || pathname.startsWith('/finance/live/')
   const screen = pathname.split('/')[2] ?? snapshot.menuScreen
   const destinations = (navigation.destinations as Record<string, Record<string, string>>)[screen]
     ?? (navigation.destinations as Record<string, Record<string, string>>)[snapshot.menuScreen]!
@@ -36,6 +37,6 @@ export const FinanceSidebarContent = () => {
         leading: { icon: 'contacts' }, to: financeMockPath('clients_finance_off') }]
         : [...FINANCE_MENU, 'review_map' as const].map(id => ({ id, kind: 'row', label: t(`menu.${id}`),
           leading: { icon: menuIcons[id] },
-          to: financeMockPath(destinations[id] ?? id), selection: owner === id ? 'current' : undefined,
+          to: financeMockPath(destinations[id] ?? id), selection: !live && owner === id ? 'current' : undefined,
         })) } }] }} />
 }
