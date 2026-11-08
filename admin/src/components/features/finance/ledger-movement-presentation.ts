@@ -40,7 +40,12 @@ export const ledgerListMovements = (id: string, session: FinanceSession): Financ
     movements = movements.filter(item => item.tags?.split(',').map(value => value.trim()).includes(tag))
   }
   if (['transactions', 'transactions_page_2', 'transactions_filtered', 'transactions_no_matches'].includes(id)) {
-    movements = movements.filter(item => (!item.transferId || item.id.endsWith('-out')) && movementMatchesFilter(item, session))
+    const matches = movements.filter(item => movementMatchesFilter(item, session))
+    // A paired transfer has one row when both legs match; an account/currency scope keeps its matching leg.
+    // Fees are distinct cash movements, not another principal leg to collapse.
+    movements = matches.filter(item => !item.transferId || item.kind !== 'transfer' || Number(item.amount) < 0
+      || !matches.some(other => other.transferId === item.transferId && other.kind === 'transfer'
+        && Number(other.amount) < 0))
   }
   return movements.sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id))
 }

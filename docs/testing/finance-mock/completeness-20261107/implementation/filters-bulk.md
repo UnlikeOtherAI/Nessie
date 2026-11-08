@@ -5,6 +5,9 @@ Filter drafts, applied queries, selected identities and reviewed bulk decisions
 have explicit browser-local state. This report concerns C10-001/002/003/006 and
 the C02-003/004 joins; it does not close another domain or the delivery ledger.
 
+The transfer account/currency correction is unit-verified; its clean 80-state
+browser replay is pending. The 76-state checkpoint below predates that correction.
+
 ## Source and ownership
 
 - Prepared and only writable checkout:
@@ -12,8 +15,17 @@ the C02-003/004 joins; it does not close another domain or the delivery ledger.
 - Branch: `t3/finance-filters-bulk`.
 - Confirmed clean starting HEAD and coordinator base:
   `f1aaa86f7885b083d7985d2f318b73110f2dbf4f`.
-- Product and final verification revisions are recorded below after the clean
-  replay. The machine-readable receipts record Git HEAD, tree and working diff.
+- Last complete browser-checkpoint revision:
+  `1b914a69e0269ee0d4a7ba347ed42badaaad4b89`.
+- Exact checkpoint product tree: `305d6c80466e885a7f0656565f822ee245557f12`.
+  `final/results.json` records empty working status/diff at this revision.
+- Source commits, each pushed immediately:
+  `aa8164c22c97eea31ef99237558363f926fb57d4`,
+  `84bc07e7bdd73ef3d409cb2ab70584f913a90f2e`,
+  `e700974f4f2a60bf915fc954bfe9115b8844e6e8`,
+  `1b914a69e0269ee0d4a7ba347ed42badaaad4b89`.
+  The later handoff commit changes this report only; its hash/tree are supplied
+  in the final handback.
 - Maxis, Windows, Node 24.19.0, pnpm 10.22.0; own frozen dependency installation
   and initialized executor pin `18f9051fbad098de9f39a99696b58ff88c334729`.
   No checkout, dependency junction or borrowed `dist` was created.
@@ -28,15 +40,16 @@ the C02-003/004 joins; it does not close another domain or the delivery ledger.
 
 | Prior ID | Implemented change and scope |
 | --- | --- |
-| C10-001 | Account, type, category, tags, dates, absolute amount bounds, original currency, missing receipt and reconciliation predicates consume committed canonical movements before count/paging. The existing payee/reference/note/tag Search and authored status checkboxes consume the same canonical records. Amount precision, dates, ranges and unknown options are validated. The default returns OfficeLab alone; a filtered address invents no fixed OfficeLab record. |
+| C10-001 | Account, type, category, tags, dates, absolute amount bounds, original currency, missing receipt and reconciliation predicates consume committed canonical movements before count/paging. The existing payee/reference/note/tag Search and authored status checkboxes consume the same canonical records. Amount precision, dates, ranges and unknown options are validated. Paired transfers retain their matching account/currency leg; separate fees remain searchable. The default returns OfficeLab alone; a filtered address invents no fixed OfficeLab record. |
 | C10-002 | Both Transactions search fields edit one typed query. The legacy no-match page can render real recovered rows through the same DataTable and footer. Search Clear preserves applied criteria; Clear filters clears only this collection's query/filter draft and applied state. Other editor drafts and saved records survive. |
 | C10-003 | Stable movement IDs supply selection across search/page changes. Review snapshots the selected subjects, committed dates and category ID. Apply rechecks source fingerprints, existence, account/category eligibility, reconciliation, allocation, split and receipt-conflict gates; eligible targets commit once. Cancel/Back retire the review without changing records. Only category changes are offered; the unused mode control and account-transfer explanation are removed. Category edits never relabel currency or move cash. |
 | C10-006 | Eurotrain's canonical receipt supplies the latest retained tags and revision. Keep and Use latest commit distinct, record-scoped decisions; repeated decisions do nothing. Ordinary Ready readback retains the chosen tags. Resolved/deleted conflict routes retire. OfficeLab's fields and drafts remain independent. |
 | C02-003 join | Receipt selection uses stable receipt IDs rather than checkbox-position aliases. Category review snapshots the selected receipts; current active categories, concurrent changes/deletion, linked cash locks and open conflicts are checked again at Apply. Results describe actual targets. |
 | C02-004 join | The existing canonical receipt filter remains its applied authority. A typed editor supplies all seven fields, validates dates/options, restores the applied snapshot on Cancel/Back and clears only its own scope. Canonical rows are filtered before shared pagination. |
 
-Only those functional IDs are candidates for scoped closure after the recorded
-verification. The shared compact-task renderer, broader layout findings, supplier
+These six functional IDs are implemented and verified at the worker revision,
+within the canonical record/join boundaries above. Final integration/delivery
+status remains coordinator-owned. The shared compact-task renderer, broader layout findings, supplier
 picker, report scopes and aggregate/export consumers remain with their owners.
 The old authored bulk outcome is no longer forced: allocated Studio Power and
 an OfficeLab receipt conflict are refused according to current records. Eligible
@@ -60,7 +73,10 @@ rent/cloud records demonstrate a real successful bulk correction instead.
 - `bulkTarget` and `bulkRefusal` read current authorities. Every Apply checks the
   target again and uses `commitLedgerMovement` or `putReceipt` for eligible
   changes. Replays return the same result. Archived categories are removed from
-  new-use choices and refused if archived after review.
+  new-use choices and refused if archived after review. An already matching
+  category reports unchanged without adding a revision/history event. Receipt
+  choices identify their retained source filenames; the unresolved email
+  duplicate follows the ordinary list's exclusion until its decision is made.
 - Receipt `conflicts` accepts the existing `total` field and the new `tags`
   field. Eurotrain's canonical latest tags seed the authored competing-version
   scenario. `tagDecision` stores only the receipt reference, choice and revision;
@@ -79,8 +95,9 @@ Keep each domain's existing reducers, fields and ordering when integrating:
 2. `finance-search.ts`: owned collection field dispatch, typed queries, recovery
    insertion, stable row selection and filtered-list bulk doorway. Other list
    families retain their existing query implementation.
-3. `ledger-movement-presentation.ts`: one predicate on the ordinary transaction
-   collection, before sort/count/paging; account/day/tag projections stay owned
+3. `ledger-movement-presentation.ts`: predicates before paired-transfer
+   grouping, sort/count/paging. The matching account/currency leg survives, and
+   fee movements remain separate rows; account/day/tag projections stay owned
    by ledger and report/schedule consumers.
 4. `finance-transition.ts`: compose the three owned reducers after the existing
    domains, typed search Clear and guarded bulk/tag result admission. Existing
@@ -116,7 +133,7 @@ $env:DATABASE_URL='postgresql://unit:unit@127.0.0.1:1/finance_unit_only'
 pnpm exec turbo run test:finance-session --filter=@nessie/admin --only --concurrency=1
 ```
 
-Current scoped checks: **148 unit cases passed, zero failures/skips**, no database
+Current scoped checks: **149 unit cases passed, zero failures/skips**, no database
 coverage. Finance-source ESLint, all seven translation catalogs, navigation
 classification/tests and source parity (547 desktop/547 phone) pass. The strict
 pure transition/presentation/search TypeScript graph passed again after the final
@@ -133,14 +150,45 @@ Heavy compiler/browser jobs acquire `Local\NessieFinanceVerification` in
 45-second intervals and release it in `finally`. Initial Maxis load was 42%
 with about 13.8 GiB free RAM; later runs checked current load/headroom again.
 
-Browser verification is still in progress at this documentation checkpoint.
-The final section will record the clean product revision, observed flows,
-runtime/network results and any remaining limitations before handback.
+Final local acceptance passed **76 states/images**, 38 each at **1280×900** and
+**390×900**, on Maxis with **headless Chrome 156.0.8078.80**, Node v24.19.0.
+It exercised the clean product revision/tree above, with **zero page exceptions,
+console errors, fetch/XHR requests and document overflow assertions**. The strict
+TypeScript graph passed in the same mutex-protected run before Chrome launched.
+The fixture health returned HTTP 200 with `@vite/client`; its server/browser
+closed afterward and port 6671 no longer listened.
 
-The pre-commit replay passed 74 desktop/phone states with no page exceptions,
-console errors or fetch/XHR requests. Visual inspection then corrected the bulk
-Date column, moved refusal reasons above Apply and kept unknown receipt amounts
-unknown. A clean-revision replay is required for those final presentation edits.
+Observed regular-user flows at both widths:
+
+- Finance menu → Transactions → Filters: default OfficeLab-only result; invalid
+  amount and reversed-date rejection; correction to the real EUR cloud record;
+  all authored criteria, missing-receipt/not-reconciled predicates, and zero
+  matches. Back discarded filter edits and restored the applied snapshot.
+- Filtered-row selection → in-context bulk doorway; Search zero/multiple match
+  recovery and shared paging; Next/Previous retained selected IDs. Clear search
+  retained the other records, and Clear filters restored the collection.
+- Bulk category review consumed Other expenses; Cancel left all movements
+  unchanged. A controlled category archive between review and Apply was refused
+  with an empty category choice and field error; explicitly choosing Travel
+  recovered. Rent/cloud changed, while reconciled Train and allocated SP224A
+  stayed unchanged. Ordinary Search read back the saved category.
+- Receipt selection used Harbour/Eurotrain IDs and changed only Harbour; OfficeLab
+  stayed intact. Default triad pairs selected OfficeLab, Harbour and Eurotrain:
+  one update and two actual conflict refusals. A repeated matching-category task
+  reported zero updates and retained the exact receipt revision/history.
+- Eurotrain Use latest retained Travel/Client visit through Ready; Keep retained
+  Travel in its own decision. Both left OfficeLab's Studio/November tags intact.
+  Source filenames distinguish receipt choices and the pending duplicate is absent.
+- Receipt filters returned the canonical OfficeLab row, an absent supplier gave
+  zero, and Clear recovered while retaining the saved Harbour classification.
+  The legacy no-match Search accepted a real query, recovered two OfficeLab
+  movements and cleared without an orphan selector. Fixture content retirement
+  reset selection/results and restored seed cash; a cold confirmation returned
+  to zero-selection editing instead of claiming a completed update.
+
+The canonical note/tag search, source revision/deletion, stale epoch, no-op and
+idempotent command permutations also pass the focused unit gate. The injected
+archive is labelled as a controlled fixture race; it uses the real Apply callback.
 
 ## External evidence and screenshot pairs
 
@@ -152,7 +200,7 @@ Final captures use the same theme and viewports. Their receipt records the
 exercised revision/tree and whether the working tree was dirty.
 
 For each width, pair `before/<state>-<width>.png` with
-`after/<state>-<width>.png` for these visibly changed pages/states:
+`final/<state>-<width>.png` for these visibly changed pages/states:
 
 - `transactions`, `transaction-filters`, `transactions-filtered`,
   `transactions-no-matches`.
@@ -176,6 +224,11 @@ fixture-label corrections. A later no-match replay found that an empty replaceme
 group inherited a movement ID and received an orphan selection checkbox; selection
 now attaches only to actual navigable record rows, with a unit regression. Failed
 attempts remain in their logs rather than being reported as passes.
+The earlier `after/` directory records the clean `e700974f4f` checkpoint; use
+`final/` for the final source-identity revision. Final receipt choices, confirmation
+dates/refusals, no-match recovery, phone controls and the contact sheets were
+visually inspected. Shared table width/Help-rail geometry and compact task layout
+remain with their presentation owners; this does not close those layout IDs.
 
 ## Limits
 
