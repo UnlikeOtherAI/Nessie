@@ -11,14 +11,8 @@ app, admin and web install stages; see [private Git dependencies](../standards/b
 
 Photo input, private-source recovery and read-only CRM hours follow [photo and CRM gates](focused-gates/photo-and-crm.md).
 
-Finance mock workspace: [source parity and headless desktop/phone journeys](finance-mock.md#local-verification).
-Finance shared Help/assistant and native WebMCP: [local flows and complete control inventory](finance-mock.md#shared-help-assistant-and-webmcp).
-Finance WF prototype: `node docs/plans/2026-11-04-finance/verify-prototype.cjs`
-checks desktop/phone routes, actions and layout. `node docs/plans/2026-11-04-finance/verify-journeys.cjs`
-checks intake, evidence, financial outcomes and leave/reopen continuity.
-Use the local environment in the [proposal](../plans/2026-11-04-finance/README.md#reproduce-the-preview)
-and [journey audit](../plans/2026-11-04-finance/journey-audit.md). Neither runs in CI,
-builds Nessie applications, uses a database or verifies production Finance behavior.
+Finance mock workspace: [focused unit, source and local browser gates](focused-gates/finance.md).
+
 `test:web-gathering`: [public web gathering](web-gathering.md#verification-and-cost).
 `test:tool-results`: [tool-result bounds and retained originals](context-recovery-evaluation.md#deterministic-tool-result-gate).
 
@@ -989,6 +983,7 @@ against the Finance entry fixture: member, owner, admin and superuser navigation
 desktop and phone, native overflow and Clients doorway, and denied direct links.
 Set `FINANCE_EVIDENCE_DIR` outside the worktree. The fixture mounts the real
 section gate and navigation controls; unrelated backend reads are synthetic.
+
 Personal project sidebar/tab shortcuts: [settings, bridge and focused checks](project-shortcuts.md).
 
 ## Executor AI connections and owner confirmation

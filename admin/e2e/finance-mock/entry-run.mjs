@@ -49,7 +49,7 @@ try {
       if (width === 390) await page.getByRole('navigation', { name: 'Finance', exact: true })
         .getByRole('link', { name: 'Overview', exact: true }).click()
       await page.locator('[data-finance-screen="overview"]').waitFor()
-      await page.getByRole('status').filter({ hasText: 'Loading mock screen' }).waitFor({ state: 'detached' })
+      await page.getByRole('status').filter({ hasText: 'Loading page' }).waitFor({ state: 'detached' })
       await page.getByRole('navigation', { name: 'Finance', exact: true }).waitFor({ state: width === 1280 ? 'visible' : 'hidden' })
       await page.screenshot({ path: resolve(output, `finance-entry-${width}${native ? '-native' : ''}.png`), animations: 'disabled' })
     }

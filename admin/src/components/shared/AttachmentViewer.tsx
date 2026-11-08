@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { attachmentPath, downloadAuthedPath, type AttachmentRecord } from '../../lib/uploads'
+import { attachmentPath, downloadAuthedPath, saveDownloadBlob, type AttachmentRecord } from '../../lib/uploads'
+import { readTeamContentContext, subscribeTeamContent } from '../../lib/team-content-context'
 import { useAuthedObjectUrlStateFromPath } from '../../hooks/useAuthedFile'
 import { OverlayPortal } from '../overlays/OverlayPortal'
 import { useOverlay } from '../overlays/useOverlay'
@@ -10,6 +11,7 @@ import { RetryableTextFilePreview } from './TextFilePreview'
 import { QueryState } from './QueryState'
 import { attachmentPreviewKind } from './attachment-preview-kind'
 import { AttachmentSaveToDocs } from './AttachmentSaveToDocs'
+import { LocalAttachmentPreview } from './LocalAttachmentPreview'
 
 /**
  * Full-size view of one attachment: the ORIGINAL bytes, not the feed's
@@ -32,6 +34,8 @@ export type ViewableAttachment = Pick<AttachmentRecord, 'filename' | 'id' | 'mim
   & Partial<Pick<AttachmentRecord, 'messageId' | 'knowledgePageId'>> & {
   /** Authorized byte route for provider-owned files that have no stored id. */
   downloadPath?: string
+  /** Browser-local authored/generated or user-selected bytes, with no API route. */
+  localBlob?: Blob
 }
 
 // A blob: URL inherits the admin origin, so an uploaded text/html named "x.pdf"
@@ -65,6 +69,7 @@ const AttachmentViewerDialog = ({
   })
   const [downloading, setDownloading] = useState(false)
   const [downloadError, setDownloadError] = useState<string | null>(null)
+  const [sourceContext] = useState(readTeamContentContext)
 
   const kind = attachmentPreviewKind(attachment)
   const text = kind === 'text'
@@ -84,7 +89,8 @@ const AttachmentViewerDialog = ({
   const handleDownload = () => {
     setDownloadError(null)
     setDownloading(true)
-    void downloadAuthedPath(path, attachment.filename, token)
+    void (attachment.localBlob ? saveDownloadBlob(attachment.localBlob, attachment.filename, sourceContext)
+      : downloadAuthedPath(path, attachment.filename, token))
       .catch((error: unknown) => {
         const code = error && typeof error === 'object' && 'code' in error ? error.code : null
         setDownloadError(code === 'unsupported' ? 'attachment.downloadUnsupported'
@@ -142,7 +148,7 @@ const AttachmentViewerDialog = ({
               {attachment.filename}
             </h2>
             <div className="attachment-viewer-controls ml-auto flex shrink-0 flex-wrap items-center justify-end gap-1">
-              {attachment.messageId && !attachment.knowledgePageId && !attachment.downloadPath
+              {attachment.messageId && !attachment.knowledgePageId && !attachment.downloadPath && !attachment.localBlob
                 ? <AttachmentSaveToDocs attachmentId={attachment.id} key={attachment.id} /> : null}
               <button
                 aria-label={t('attachment.downloadNamed', { name: attachment.filename })}
@@ -173,7 +179,8 @@ const AttachmentViewerDialog = ({
             className="flex min-h-0 flex-1 items-start justify-center overflow-auto bg-[var(--scrim)] p-2"
             data-testid="attachment-viewer-body"
           >
-            {text ? (
+            {attachment.localBlob ? <LocalAttachmentPreview blob={attachment.localBlob} kind={kind}
+              filename={attachment.filename} fallback={unavailablePreview()} /> : text ? (
               <RetryableTextFilePreview downloadPath={path} token={token}
                 render={({ text: content, truncated }) => (
                   <div className="w-full">
@@ -226,6 +233,7 @@ export const useAttachmentViewer = (
   options: { blocking?: boolean } = {},
 ) => {
   const [attachment, setAttachment] = useState<ViewableAttachment | null>(null)
+  useEffect(() => subscribeTeamContent(() => setAttachment(null)), [])
   const openAttachment = useCallback(
     (next: ViewableAttachment) => setAttachment(next),
     [],
