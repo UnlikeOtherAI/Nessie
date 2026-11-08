@@ -1006,7 +1006,12 @@ window and account flows still require the native application check above.
 
 For the Windows browser host, configure native/kelpie/windows with the same pinned
 CEF inputs and -DNESSIE_KELPIE_TESTS=ON, build nessie_kelpie_account_test, and run
-ctest --test-dir <build> -R nessie_kelpie_account_test --output-on-failure. It checks
+ctest --test-dir <build> -R nessie_kelpie_ --output-on-failure. The local-session
+target checks grant-free profile selection, refusal of remote requests and
+wrong-owner grants, and retained profile references after deauthorization. The
+connect target reuses the SDK's real connection test, including foreground
+cancellation, hidden-command refusal and preservation of the person's Pause
+choice. The account target checks
 the real SDK host-session protocol, retirement fence and native transport scope.
 It is machine-only; the signed Nessie browser/window journey is a separate check.
 Build/release scope regressions run with node --test scripts/native-build-inputs.test.mjs

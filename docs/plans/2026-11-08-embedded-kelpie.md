@@ -303,3 +303,12 @@ remote grant, and revocation clears authority without destroying tabs. SDK
 signed-out provider need not assert a remote identity merely to open local files.
 Apple already supports that separation through profile activation. Production
 capability publication remains pending native compilation and acceptance.
+
+The Windows native host and private-pipe adapter now implement the local profile
+protocol. A failed authority update retains the local helper, and its local
+session fence survives grant renewal. Windows Close hides the same window; SDK
+4a354ae3 supplies a separate foreground signal that cancels current agent work
+and rejects hidden commands while preserving the person's saved Pause choice.
+The SDK connection regression and native local-session test are added to the
+focused CMake gate. Native Windows compilation and installed acceptance remain
+pending, and no production adapter advertises `localBrowser` yet.

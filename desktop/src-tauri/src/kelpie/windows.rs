@@ -56,11 +56,21 @@ pub async fn receive(app: &AppHandle, data: String, nonce: String) -> Result<(),
             return Err("Native browser document changed".into());
         }
         let state = app.state::<KelpieState>();
+        let opening = matches!(action, "open" | "openLocal");
+        let local = action == "openLocal";
         let subject = value
-            .pointer("/grant/subject")
+            .pointer(if local {
+                "/profile/subject"
+            } else {
+                "/grant/subject"
+            })
             .and_then(|value| value.as_str());
         let fence = value
-            .pointer("/grant/session")
+            .pointer(if local {
+                "/profile/session"
+            } else {
+                "/grant/session"
+            })
             .and_then(|value| value.as_str());
         let helper = {
             let mut current = state
@@ -75,7 +85,7 @@ pub async fn receive(app: &AppHandle, data: String, nonce: String) -> Result<(),
                 helper.is_stopped()
                     || helper.generation != generation
                     || helper.nonce != nonce
-                    || (action == "open" && subject != Some(&helper.subject))
+                    || (opening && subject != Some(&helper.subject))
             }) {
                 if let Some(previous) = current.take() {
                     previous.stop();
@@ -83,7 +93,7 @@ pub async fn receive(app: &AppHandle, data: String, nonce: String) -> Result<(),
                 }
             }
             if current.is_none() {
-                if action != "open" {
+                if !opening {
                     return Err("Native browser is closed".into());
                 }
                 let subject = subject
@@ -100,6 +110,7 @@ pub async fn receive(app: &AppHandle, data: String, nonce: String) -> Result<(),
                     subject.to_owned(),
                     fence.to_owned(),
                     generation,
+                    local,
                 )?);
             }
             current

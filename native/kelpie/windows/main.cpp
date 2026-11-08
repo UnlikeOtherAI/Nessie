@@ -1,6 +1,8 @@
 #include "kelpie/browser.h"
 #include "nessie_session.h"
+#include <algorithm>
 #include <atomic>
+#include <commctrl.h>
 #include <deque>
 #include <shellapi.h>
 #include <shlobj.h>
@@ -69,10 +71,11 @@ class Host {
         if (nonce.empty()) nonce = supplied;
         if (supplied != nonce) throw Failure(401);
         const auto action = message.at("action").get<std::string>();
-        const std::size_t count = action == "retire" ? 5 : 6;
+        const std::size_t count = action == "retire" || action == "deauthorize" ? 5 : 6;
         if (message.size() != count) throw Failure(400);
         if (action == "retire") { Retire(); Result(id, 0); break; }
-        if (action != "open" && action != "session" && action != "reject") throw Failure(400);
+        if (action == "deauthorize") { if (auto current = Owner()) current->Deauthorize(); Result(id, 0); continue; }
+        if (action != "open" && action != "openLocal" && action != "session" && action != "authorize" && action != "reject") throw Failure(400);
         { std::lock_guard lock(queue_mutex); if (commands.size() >= 8) throw Failure(429); commands.push_back(std::move(message)); }
         changed.notify_all();
       } catch (const Failure& error) { if (UUID(id)) Result(id, error.status); }
@@ -93,7 +96,22 @@ class Host {
       try {
         auto current = Owner();
         const auto action = message.at("action").get<std::string>();
-        if (action == "reject") {
+        if (action == "openLocal") {
+          const auto& profile = message.at("profile");
+          if (!profile.is_object() || profile.size() != 2 || !profile.contains("subject") || !profile.contains("session")) throw Failure(400);
+          const auto subject = profile.at("subject").get<std::string>();
+          const auto binding = profile.at("session").get<std::string>();
+          if (subject.empty() || subject.size() > 256 || binding.size() != 64 || !std::all_of(binding.begin(), binding.end(), [](char ch) {
+            return (ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'f');
+          })) throw Failure(400);
+          if (current) {
+            if (current->subject() != subject || current->local_binding() != binding) throw Failure(401);
+          } else {
+            current = std::make_shared<HostSession>(subject, binding, pipe, nonce);
+            std::lock_guard lock(owner_mutex); if (retired) throw Failure(401); owner = current;
+          }
+          std::lock_guard lock(queue_mutex); opens.push_back(id); continue;
+        } else if (action == "reject") {
           const auto status = message.at("status").get<int>();
           if (status < 400 || status > 599) throw Failure(400);
           if (current) current->Reject(id, status);
@@ -122,6 +140,18 @@ class Host {
   std::shared_ptr<HostSession> owner;
   std::thread reader, account_worker;
 };
+
+LRESULT CALLBACK BrowserWindowMessage(HWND window, UINT message, WPARAM wparam, LPARAM lparam,
+                                      UINT_PTR subclass, DWORD_PTR reference) {
+  auto* browser = reinterpret_cast<::kelpie::windows::BrowserSession*>(reference);
+  if (message == WM_CLOSE) {
+    browser->SetForeground(false);
+    ShowWindow(window, SW_HIDE);
+    return 0;
+  }
+  if (message == WM_NCDESTROY) RemoveWindowSubclass(window, BrowserWindowMessage, subclass);
+  return DefSubclassProc(window, message, wparam, lparam);
+}
 
 int RunHost(HINSTANCE resources, HINSTANCE process, PWSTR, int show, void* sandbox) {
   int count = 0;
@@ -158,6 +188,9 @@ int RunHost(HINSTANCE resources, HINSTANCE process, PWSTR, int show, void* sandb
           config.cef_process_instance = process;
           browser = std::make_unique<::kelpie::windows::BrowserSession>(resources, std::move(config));
           if (!browser->Start(show)) { host.Retire(); throw Failure(503); }
+          if (!SetWindowSubclass(browser->window(), BrowserWindowMessage, 1, reinterpret_cast<DWORD_PTR>(browser.get()))) {
+            host.Retire(); throw Failure(503);
+          }
         }
         if (host.retired) { host.Result(id, 401); continue; }
         ShowWindow(browser->window(), SW_RESTORE);
@@ -169,6 +202,8 @@ int RunHost(HINSTANCE resources, HINSTANCE process, PWSTR, int show, void* sandb
     if (browser) {
       if (!host.retired && browser->IsClosing()) host.Retire();
       if (host.retired && !closing) { closing = true; browser->RequestClose(); }
+      const auto owner = host.Owner();
+      browser->SetForeground(!host.retired && owner && owner->authorized() && IsWindowVisible(browser->window()));
       browser->Tick();
       if (browser->IsClosed()) { host.Retire(); browser.reset(); break; }
     } else if (host.retired) break;

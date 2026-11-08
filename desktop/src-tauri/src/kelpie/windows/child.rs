@@ -16,6 +16,7 @@ pub struct Helper {
     pub nonce: String,
     pub subject: String,
     pub generation: u64,
+    local_browser: bool,
     fence: Mutex<String>,
     input: Mutex<ChildStdin>,
     process: Mutex<Child>,
@@ -31,6 +32,7 @@ impl Helper {
         subject: String,
         fence: String,
         generation: u64,
+        local_browser: bool,
     ) -> Result<Arc<Self>, String> {
         let mut command = Command::new(executable);
         command
@@ -81,6 +83,7 @@ impl Helper {
             nonce,
             subject,
             generation,
+            local_browser,
             fence: Mutex::new(fence),
             input: Mutex::new(input),
             process: Mutex::new(process),
@@ -128,12 +131,14 @@ impl Helper {
             }
             pending.insert(id.clone(), sender);
         }
-        if let Some(fence) = value
-            .pointer("/grant/session")
-            .and_then(|value| value.as_str())
-        {
-            if let Ok(mut current) = self.fence.lock() {
-                *current = fence.to_owned();
+        if !self.local_browser {
+            if let Some(fence) = value
+                .pointer("/grant/session")
+                .and_then(|value| value.as_str())
+            {
+                if let Ok(mut current) = self.fence.lock() {
+                    *current = fence.to_owned();
+                }
             }
         }
         if self.write(&value).is_err() {
@@ -149,7 +154,13 @@ impl Helper {
         if status == 0 {
             Ok(())
         } else {
-            self.stop();
+            let authority_only = matches!(
+                value.get("action").and_then(|value| value.as_str()),
+                Some("authorize" | "session" | "deauthorize" | "reject")
+            );
+            if !self.local_browser || !authority_only {
+                self.stop();
+            }
             Err(format!("Native browser request failed ({status})"))
         }
     }
