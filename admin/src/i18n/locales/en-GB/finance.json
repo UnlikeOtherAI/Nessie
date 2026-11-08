@@ -1,4 +1,15 @@
 {
+  "invoicePresentation": {
+    "details": "Invoice details",
+    "lines": "Invoice lines",
+    "line": "Line {{number}}",
+    "editLines": "Edit invoice lines",
+    "removed": "{{name}} was removed from this draft. Save to keep the change.",
+    "restoreLine": "Restore line",
+    "editRemaining": "Edit remaining line",
+    "reviewDraft": "Review draft",
+    "saveDraft": "Save draft"
+  },
   "title": "Finance",
   "loading": "Loading page…",
   "notFound": "This page does not exist.",

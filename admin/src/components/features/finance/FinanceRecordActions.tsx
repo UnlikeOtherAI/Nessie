@@ -1,11 +1,10 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FormField } from '../../shared/FormField'
-import { Input, Select, Textarea } from '../../shared/FormControls'
-import { FormActions } from '../../shared/FormActions'
+import { Input, Select } from '../../shared/FormControls'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import type { FinanceSession } from './finance-records'
-import { invoiceEditorScreens, invoiceFieldErrors } from './invoice-editor'
+import { invoiceFieldErrors } from './invoice-editor'
 import { paymentAllocationId } from './cash-allocation-policy'
 
 export const FinanceRecordActions = ({ screenId, session, field, command }: {
@@ -15,7 +14,6 @@ export const FinanceRecordActions = ({ screenId, session, field, command }: {
 }) => {
   const { t } = useTranslation('finance')
   const [confirmation, setConfirmation] = useState<'draft' | 'allocation' | 'reallocate' | null>(null)
-  const editor = invoiceEditorScreens.includes(screenId)
   const draft = ['invoice_draft', 'invoice_multiline_draft', 'invoice_design_draft', 'invoice_remainder_draft'].includes(screenId)
     && session.records.business.invoices.inv015.status === 'draft'
   const payment = ['invoice_payment', 'calendar_invoice_payment', 'supplier_payment', 'power_payment',
@@ -33,14 +31,6 @@ export const FinanceRecordActions = ({ screenId, session, field, command }: {
     {screenId === 'invoices' && session.records.business.invoices.inv015.deleted ? <button
       className="admin-button admin-button-secondary w-fit" type="button"
       onClick={() => command('finance-restore-draft', 'invoice_draft')}>{t('restoreDraft')}</button> : null}
-    {editor ? <>
-      <FormField label={t('notes')} id="finance-invoice-notes">
-        <Textarea rows={3} value={session.records.business.invoiceDraft.notes}
-          onChange={event => field('finance-invoice-notes', event.target.value)} />
-      </FormField>
-      <FormActions><button className="admin-button admin-button-secondary" type="button"
-        onClick={() => command('finance-discard-invoice', screenId)}>{t('discardChanges')}</button></FormActions>
-    </> : null}
     {draft ? <button className="admin-button admin-button-danger w-fit" type="button"
       onClick={() => setConfirmation('draft')}>{t('deleteDraft')}</button> : null}
     {payment && allocation && !(unlinked && allocation.recordId === 'cn1082')

@@ -1,4 +1,15 @@
 {
+  "invoicePresentation": {
+    "details": "Détails de la facture",
+    "lines": "Lignes de la facture",
+    "line": "Ligne {{number}}",
+    "editLines": "Modifier les lignes de la facture",
+    "removed": "{{name}} a été retiré de ce brouillon. Enregistrez pour conserver la modification.",
+    "restoreLine": "Restaurer la ligne",
+    "editRemaining": "Modifier la ligne restante",
+    "reviewDraft": "Vérifier le brouillon",
+    "saveDraft": "Enregistrer le brouillon"
+  },
   "title": "Finances",
   "loading": "Chargement de la page…",
   "notFound": "Cette page n’existe pas.",
