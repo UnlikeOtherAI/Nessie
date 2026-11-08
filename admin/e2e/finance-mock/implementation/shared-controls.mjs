@@ -180,6 +180,14 @@ try {
         await button('Keep receipt').click(); await ready('receipt_edit_ready')
       }
       if (id === 'upload') {
+        if (!base) {
+          const save = page.locator('button[data-finance-node="receipt-files-save"]')
+          assert.equal(await save.evaluate(node => node.matches('.admin-button-primary')
+            && Boolean(node.closest('.finance-form-actions'))), true)
+          const cancel = page.locator('button[data-finance-node="receipt-files-cancel"]')
+          const [saveBox, cancelBox] = await Promise.all([save.boundingBox(), cancel.boundingBox()])
+          assert.ok(saveBox.x > cancelBox.x && Math.abs(saveBox.y - cancelBox.y) <= 1)
+        }
         const filename = `Travel-${'LongUnbrokenReference'.repeat(6)}.pdf`
         await page.locator('input[type="file"]').setInputFiles({ name: filename, mimeType: 'application/pdf',
           buffer: Buffer.from('%PDF-1.4\n1 0 obj <</Type/Catalog>> endobj\n%%EOF') })

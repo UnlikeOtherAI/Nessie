@@ -47,17 +47,22 @@ export const projectReceiptIntake = (source: MockScreen, screen: string, session
       session.records.receipts.byId[task.receiptId]?.values.reference ?? task.receiptId),
     intakeText('receipt-file-task-help', task.mode === 'replace' ? 'replacementHelp' : 'attachmentHelp')] : [],
     upload, ...choiceNodes, ...draft?.checking ? [intakeText('receipt-file-checking', 'checking')] : [], ...errors,
-    intakeButton('receipt-files-save', task ? task.mode === 'replace' ? 'replaceOriginal' : 'attachOriginal' : 'keepFiles', screen),
-    intakeButton('receipt-files-cancel', 'cancel', task?.returnRoute ?? 'receipts'),
-    ...screen === 'upload' && !task ? [intakeButton('receipt-files-scan', 'scanReceipt', 'scan'),
+    { id: 'receipt-files-actions', component: 'row', children: [
+      intakeButton('receipt-files-save', task ? task.mode === 'replace' ? 'replaceOriginal' : 'attachOriginal' : 'keepFiles', screen, 'primary'),
+      intakeButton('receipt-files-cancel', 'cancel', task?.returnRoute ?? 'receipts'),
+    ] },
+    ...screen === 'upload' && !task ? [{ id: 'receipt-file-alternatives', component: 'row', children: [
+      intakeButton('receipt-files-scan', 'scanReceipt', 'scan'),
       intakeButton('receipt-files-intake', 'teamInbox', 'intake'),
-      { ...intakeButton('button_2847', 'enterManually', 'receipt_manual') }, ...batches] : []]
+      intakeButton('button_2847', 'enterManually', 'receipt_manual'),
+    ] }, ...batches] : []]
     return replaceFinanceBody(mapFinanceScreen(source, node => node.props?.label === 'Back' ? { ...node,
       id: 'receipt-files-cancel', interaction: [{ type: 'navigation', targetRoute: task?.returnRoute ?? 'receipts' }] } : node), body)
   }
   if (screen === 'upload_invalid') return replaceFinanceBody(source, [
     ...choiceNodes, intakeText('receipt-files-validation-help', 'subsetHelp'),
-    ...draft?.choices.some(choice => !choice.error) ? [intakeButton('receipt-files-keep-subset', 'keepAccepted', 'upload_progress')] : [],
+    ...draft?.choices.some(choice => !choice.error)
+      ? [intakeButton('receipt-files-keep-subset', 'keepAccepted', 'upload_progress', 'primary')] : [],
     intakeButton('receipt-files-correct', 'chooseAgain', 'upload'),
     intakeButton('receipt-files-cancel', 'cancel', 'receipts'),
   ])
