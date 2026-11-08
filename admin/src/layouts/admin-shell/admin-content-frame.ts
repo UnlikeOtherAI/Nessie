@@ -16,7 +16,8 @@ const useAdminHome = (pathname: string): { path: string } | null => {
     !candidate.navigationMode
     && isAdminNavGroupVisible(candidate, viewer)
     && candidate.items.some((item) => item.path === pathname))
-  const home = group ? getAdminNavHome(group, viewer) : undefined
+  const item = group?.items.find((candidate) => candidate.path === pathname)
+  const home = item?.parentPath ? { path: item.parentPath } : group ? getAdminNavHome(group, viewer) : undefined
   return home && home.path !== pathname ? { path: home.path } : null
 }
 

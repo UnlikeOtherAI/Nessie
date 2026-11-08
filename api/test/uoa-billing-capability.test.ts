@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { billingCreditsV1ConformanceFixture } from '@unlikeotherai/billing-statement-protocol'
+import { billingAuthority } from './uoa-billing-authority-fixtures.js'
 
 import {
-  capabilityFromUoaCredits,
+  capabilityFromUoaOrganisation,
   getUoaBillingCapability,
 } from '../src/services/uoa-billing-capability.js'
 import {
@@ -13,26 +13,17 @@ import {
   prisma,
 } from './uoa-billing-statement-fixtures.js'
 
-const credits = (role: 'billing_manager' | 'member') => ({
-  ...billingCreditsV1ConformanceFixture,
-  storefront: { ...billingCreditsV1ConformanceFixture.storefront, identifier: 'nessie' },
-  subject: {
-    user_id: 'uoa-user',
-    organisation_id: 'uoa-org',
-    team_id: 'uoa-team',
-  },
-  viewer: {
-    ...billingCreditsV1ConformanceFixture.viewer,
-    role,
-  },
-})
-
 test('UOA billing role wins over the local OrganizationMember role', async () => {
-  const response = credits('billing_manager')
+  const response = billingAuthority()
   const capability = await getUoaBillingCapability(
     prisma() as never,
     { ...actorContext, actor: { ...actorContext.actor, roles: ['member'] } } as never,
-    { env, fetchImpl: (async () => new Response(JSON.stringify(response))) as typeof fetch },
+    { env, fetchImpl: (async (input, init) => {
+      assert.equal(new URL(String(input)).pathname, '/billing/v1/organisation/capabilities')
+      assert.equal(new Headers(init?.headers).get('x-uoa-billing-authority-protocol'), '1.0.0')
+      assert.equal(new Headers(init?.headers).get('x-uoa-app-key'), env.UOA_SMS_CUSTOMER_LIFECYCLE_APP_KEY_NESSIE)
+      return new Response(JSON.stringify(response))
+    }) as typeof fetch },
   )
   assert.equal(capability.canManageBilling, true)
   assert.equal(capability.canReadStatement, true)
@@ -40,14 +31,14 @@ test('UOA billing role wins over the local OrganizationMember role', async () =>
 })
 
 test('a local owner receives no management capability when UOA makes them a member', () => {
-  const capability = capabilityFromUoaCredits(
+  const capability = capabilityFromUoaOrganisation(
     {
       subject: {
         user_id: 'uoa-user',
         organisation_id: 'uoa-org',
         team_id: 'uoa-team-b',
       },
-      viewer: { role: 'member' },
+      access: 'none',
     } as never,
     7,
   )

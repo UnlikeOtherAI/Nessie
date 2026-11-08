@@ -68,7 +68,8 @@ export const verifyTeamPrepaid = async ({ page, origin, artifacts, control }) =>
     await page.screenshot({ path: join(artifacts, `team-prepaid-${width}.png`), fullPage: true })
     await page.unroute('**/api/sms/teams/*/numbers/*/prepaid')
     await page.route('**/api/billing/capability', (route) => route.fulfill({ json: { data: {
-      canManageBilling: true, canReadStatement: true, scope: { organisationId: 'sms-fixture-org',
+      canManageBilling: true,
+        canReadTeamUsage: false, canReadStatement: true, scope: { organisationId: 'sms-fixture-org',
         teamId, tokenVersion: 1, userId: 'sms-fixture-owner' },
     } } }))
     await page.route('**/api/sms/teams/*/numbers/*/prepaid', (route) => route.request().method() === 'POST'

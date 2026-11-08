@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SidebarMenu, nothingFolds } from '../../components/shared/sidebar-menu';
 import { useUoaBillingCapability } from '../../facades/billing/hooks';
+import { useTeamArchiveAccess } from '../../facades/auth/team-archive';
 import { useFailedWorkflowRuns } from '../../facades/workflows/hooks';
 import { isReactNativeWebView, requestNativeFullRefresh } from '../../lib/native-shell';
 import { buildAdminMenuModel } from './admin-menu/buildAdminMenuModel';
@@ -37,13 +38,17 @@ export const AdminSidebarNav = ({
 }: AdminSidebarNavProps) => {
   const { t } = useTranslation('shell');
   const billing = useUoaBillingCapability();
+  const archiveAccess = useTeamArchiveAccess();
   const viewer = useMemo<AdminNavViewer>(
     () => ({
       billingAvailable: billing.isSuccess,
       canManageBilling: billing.data?.canManageBilling === true,
+      canReadTeamUsage: billing.data?.canReadTeamUsage === true,
+      canSeeTeamDanger: archiveAccess.isSuccess && archiveAccess.data?.visible === true,
       canManageOrganization, isAdmin, isOwner, isSuperAdmin, isUoaSession,
     }),
-    [billing.isSuccess, billing.data?.canManageBilling,
+    [archiveAccess.isSuccess, archiveAccess.data?.visible, billing.isSuccess, billing.data?.canManageBilling,
+      billing.data?.canReadTeamUsage,
       canManageOrganization, isAdmin, isOwner, isSuperAdmin, isUoaSession],
   );
   // W29: the count is the entitlement-scoped failed-runs feed the triage

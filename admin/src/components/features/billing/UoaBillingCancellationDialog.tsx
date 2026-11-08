@@ -1,13 +1,10 @@
+import type { OrganisationCancellationPreview, OrganisationCancellationConfirmation } from '../../../facades/billing/organisation-types'
 import {
   useEffect,
   useState,
 } from 'react'
 import { useTranslation } from 'react-i18next'
-import type {
-  BillingCancellationConfirmationV1,
-  BillingCancellationPreviewV1,
-  BillingCancellationSelection,
-} from '@unlikeotherai/billing-statement-protocol'
+import type { BillingCancellationSelection } from '@unlikeotherai/billing-statement-protocol'
 import { OverlayPortal } from '../../overlays/OverlayPortal'
 import { useOverlay } from '../../overlays/useOverlay'
 
@@ -18,12 +15,12 @@ const PANEL_MAX_HEIGHT = [
 ].join(' ')
 
 type UoaBillingCancellationDialogProps = {
-  confirmation: BillingCancellationConfirmationV1 | null
+  confirmation: OrganisationCancellationConfirmation | null
   error: string | null
   onClose: () => void
   onConfirm: (selection: BillingCancellationSelection | null) => void
   pending: boolean
-  preview: BillingCancellationPreviewV1 | null
+  preview: OrganisationCancellationPreview | null
 }
 
 const CloseButton = ({

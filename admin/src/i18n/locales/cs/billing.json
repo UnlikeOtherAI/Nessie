@@ -1,6 +1,6 @@
 {
   "title": "Kredity a fakturace",
-  "signInRequired": "Přihlaste se, abyste viděli týmové kredity",
+  "signInRequired": "Přihlaste se pro zobrazení fakturace organizace.",
   "checkout": {
     "title": "Platba",
     "cancelled": "Jste zpět z platby. Ověřujeme její stav.",
@@ -67,18 +67,19 @@
     "yourUsageTeamTotals": "Vaše spotřeba a souhrn týmu",
     "summary": "Přidáno {{added}} · Spotřebováno {{used}} · Čeká {{pending}}",
     "attention": {
-      "low_credits": "Týmu docházejí kredity.",
-      "credits_exhausted": "Tým vyčerpal kredity.",
-      "payment_action_required": "Platbu týmu je potřeba zkontrolovat.",
-      "card_expired": "Platnost týmové platební karty skončila.",
+      "low_credits": "Organizaci docházejí kredity.",
+      "credits_exhausted": "Organizace vyčerpala kredity.",
+      "payment_action_required": "Platba vyžaduje vaši pozornost.",
+      "card_expired": "Platnost platební karty organizace skončila.",
       "auto_top_up_paused": "Automatické dobíjení se zastavilo."
     },
     "fundingRequestSending": "Odesílání…",
     "fundingRequestDelivered": "Dali jsme vědět správci fakturace.",
-    "fundingRequestNotDelivered": "Upozornění se nepodařilo doručit. Kontaktujte správce týmu.",
+    "fundingRequestNotDelivered": "Správce fakturace se nepodařilo kontaktovat. Zkuste to znovu nebo jim dejte vědět přímo.",
     "fundingRequestFailed": "Žádost se nepodařilo odeslat. Zkuste to znovu.",
     "about": "asi {{credits}} kreditů",
-    "askForCredits": "Požádat o kredity"
+    "askForCredits": "Požádat o kredity",
+    "reviewUpdatedOptions": "Zkontrolovat aktuální možnosti"
   },
   "buy": {
     "redirecting": "Přesměrování…",
@@ -136,7 +137,8 @@
     "keep": "Ponechat doplněk",
     "confirming": "Potvrzování…",
     "confirmCancellation": "Potvrdit zrušení",
-    "capabilityUnavailable": "Služba fakturace není dostupná, proto nelze zobrazit kredity, tarify ani doplňky."
+    "capabilityUnavailable": "Služba fakturace není dostupná, proto nelze zobrazit kredity, tarify ani doplňky.",
+    "forTeam": "Doplňky pro {{name}}"
   },
   "details": {
     "thisApp": "Tato aplikace",
@@ -264,7 +266,7 @@
   "cycles": {
     "view": "Zobrazit fakturační období",
     "title": "Fakturační období",
-    "intro": "Měsíční poplatky a doklady pro vybraný tým.",
+    "intro": "Měsíční poplatky a doklady za všechny týmy této organizace.",
     "managerOnly": "Fakturační období mohou zobrazit jen správci fakturace.",
     "loading": "Načítání fakturačních období…",
     "allCycles": "Všechna období",
@@ -272,7 +274,7 @@
     "retry": "Zkusit znovu",
     "empty": "Zatím nejsou k dispozici žádná fakturační období.",
     "organisation": "Předplatné organizace",
-    "team": "Vybraný tým",
+    "team": "Dřívější fakturace týmu",
     "openPreview": "Průběžný náhled",
     "pendingReconciliation": "Ověřování spotřeby",
     "finalized": "Uzavřeno",
@@ -312,9 +314,11 @@
     "customerCreditDue": "Částka ve váš prospěch {{amount}}"
   },
   "invoices": {
+    "pendingReconciliation": "Historie faktur se ověřuje. Úplný seznam zatím není k dispozici.",
+    "refreshHistory": "Obnovit historii",
     "view": "Faktury a platby",
     "title": "Faktury a platby",
-    "intro": "Skutečné platby a právní faktury pro vybraný tým. Spotřeba a zůstatky kreditů jsou ve fakturačních cyklech.",
+    "intro": "Platby a faktury za všechny týmy této organizace. Spotřeba a zůstatky kreditů jsou ve fakturačních obdobích.",
     "managerOnly": "Faktury mohou zobrazit jen správci fakturace.",
     "month": "Měsíc platby",
     "all": "Všechny faktury",
@@ -370,7 +374,7 @@
     "unavailable": "Přístup k fakturaci teď nemůžeme ověřit.",
     "retry": "Zkusit znovu",
     "back": "Zpět k práci",
-    "smsCreditsNotSent": "Zpráva nebyla odeslána: tým neměl dost kreditů.",
+    "smsCreditsNotSent": "Zpráva nebyla odeslána: organizace neměla dost kreditů.",
     "smsBillingNotSent": "Zpráva nebyla odeslána: fakturaci se nepodařilo ověřit. Zkuste to znovu nebo kontaktujte podporu.",
     "smsManagerNext": "Doplňte kredity a potom zprávu odešlete znovu.",
     "smsMemberNext": "Požádejte správce fakturace o doplnění kreditů a potom zprávu odešlete znovu.",
@@ -407,5 +411,26 @@
     "BILLING_CONTEXT_REQUIRED": "Tyto možnosti platby už nejsou platné. Zkontrolujte aktualizované možnosti a zkuste to znovu.",
     "BILLING_CONTEXT_STALE": "Tyto možnosti platby už nejsou platné. Zkontrolujte aktualizované možnosti a zkuste to znovu.",
     "BILLING_CONTEXT_INVALID": "Tyto možnosti platby už nejsou platné. Zkontrolujte aktualizované možnosti a zkuste to znovu."
+  },
+  "overview": {
+    "billToday": "Dosavadní útrata",
+    "organisation": "Všechny týmy této organizace",
+    "live": "Živé platby",
+    "sandbox": "Sandbox · testovací platby",
+    "asOf": "Stav k {{time}}",
+    "reserved": "{{amount}} rezervováno pro čekající úlohy",
+    "managerOnly": "Fakturaci organizace mohou zobrazit pouze její vlastníci a správci.",
+    "unavailable": "Fakturaci organizace se nepodařilo načíst. Zkuste to znovu.",
+    "attentionUnavailable": "Oznámení k fakturaci se nepodařilo ověřit. Otevřete fakturaci a zkontrolujte aktuální zůstatek a možnosti platby.",
+    "history": "Historie fakturace"
+  },
+  "teamUsage": {
+    "unavailable": "Využití týmu se nepodařilo načíst. Zkuste to znovu.",
+    "title": "Využití týmu",
+    "activity": "Zaznamenaná aktivita",
+    "recorded": "Zaznamenaná spotřeba kreditů",
+    "waived": "Prominutá spotřeba",
+    "retained": "Uchovaná historie týmových kreditů",
+    "empty": "Za toto období nejsou žádné záznamy."
   }
 }

@@ -200,14 +200,14 @@ test('Your settings is one list under a title that does not fold', () => {
   assert.equal(rows(group(superuserModel, 'settings')).some((item) => item.to === '/settings/hubspot'), false)
 })
 
-test('Usage is offered only where the billing service answers for this person', () => {
+test('Personal settings never expose a member financial projection', () => {
   const t = i18n.getFixedT('en-GB', 'shell')
   const paths = (billingAvailable: boolean) =>
     rows(group(buildSettingsMenuModel({ pathname: '/settings', t, viewer: { billingAvailable } }), 'settings'))
       .map((held) => held.to)
 
   assert.equal(paths(false).includes('/settings/usage'), false)
-  assert.equal(paths(true).includes('/settings/usage'), true)
+  assert.equal(paths(true).includes('/settings/usage'), false)
 })
 
 test('a settings page stays current on the records opened from it', () => {
@@ -254,12 +254,14 @@ test('Admin route groups use vertical home doorways and preserve only true scope
           // A destination whose content is a section of the home itself is
           // not also a row under it.
           : section.items.filter((item) => item.path !== home.path && !item.embeddedInHome
+            && (item.parentPath ?? home.path) === home.path
             && (item.visibleTo ? item.visibleTo(viewer) : !item.organizationAdminOnly
               || viewer.isOwner || viewer.isAdmin)).map((item) => item.path),
         `${section.id} home links must match the visible nav destinations`)
       for (const destination of links?.destinations ?? []) {
-        assert.equal(getAdminHomeDoorways(destination.path, viewer), null,
-          `${destination.path} must not render its own siblings again`)
+        const nested = getAdminHomeDoorways(destination.path, viewer)
+        assert.ok((nested?.destinations ?? []).every((item) => item.parentPath === destination.path),
+          `${destination.path} may render only its own nested destinations`)
       }
     }
   }

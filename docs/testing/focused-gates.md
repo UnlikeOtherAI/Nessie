@@ -4,16 +4,15 @@ Shared UOA team archive: [authority, source withdrawal and signed-out recovery c
 
 Public executor extraction: [source pins, portable builds and consumer checks](executor-public-source.md).
 
+Remember Git preparation: run `pnpm --filter @remember-ninja/learning test:install`
+in Remember, then the focused `@nessie/memory` `test:remember-protocol` Turbo gate
+with `DATABASE_URL` exported. Production image checks verify the compiler-free
+app, admin and web install stages; see [private Git dependencies](../standards/build-and-release.md#private-git-dependencies).
+
 Photo input, private-source recovery and read-only CRM hours follow [photo and CRM gates](focused-gates/photo-and-crm.md).
 
-Finance mock workspace: [source parity and headless desktop/phone journeys](finance-mock.md#local-verification).
-Finance shared Help/assistant and native WebMCP: [local flows and complete control inventory](finance-mock.md#shared-help-assistant-and-webmcp).
-Finance WF prototype: `node docs/plans/2026-11-04-finance/verify-prototype.cjs`
-checks desktop/phone routes, actions and layout. `node docs/plans/2026-11-04-finance/verify-journeys.cjs`
-checks intake, evidence, financial outcomes and leave/reopen continuity.
-Use the local environment in the [proposal](../plans/2026-11-04-finance/README.md#reproduce-the-preview)
-and [journey audit](../plans/2026-11-04-finance/journey-audit.md). Neither runs in CI,
-builds Nessie applications, uses a database or verifies production Finance behavior.
+Finance mock workspace: [focused unit, source and local browser gates](focused-gates/finance.md).
+
 `test:web-gathering`: [public web gathering](web-gathering.md#verification-and-cost).
 `test:tool-results`: [tool-result bounds and retained originals](context-recovery-evaluation.md#deterministic-tool-result-gate).
 
@@ -63,13 +62,9 @@ Whole-file preparation, research, source access, indexing recovery and bulk docu
 journey locally for desktop and phone viewer states; see
 [document preview evidence](document-preview/README.md). Bulk selection, ZIP download, move/delete and `test:e2e:documents-bulk` follow [bulk document actions](documents-bulk-actions.md).
 
-The per-feature Turbo gates and local headless journeys that used to sit in
-`AGENTS.md`, moved here verbatim on 2026-10-15 so that file carries only what
-every session needs. Each entry names what it covers, the gate to run and the
-document that owns the contract. Find every component your diff touches here
-before verifying; the general rules (Turbo only, `DATABASE_URL` exported, UI
-suites never in CI, Playwright headless) are in
-[the testing standard](../standards/testing.md) and `AGENTS.md`.
+Find each changed component's gate here before verifying. Follow
+[the testing standard](../standards/testing.md): use Turbo, export `DATABASE_URL`,
+and run UI suites locally with headless Playwright, never in CI.
 
 ## Worker receipts
 
@@ -566,7 +561,7 @@ identity-snapshot migration, in-memory entitlement retirement, route dispatch, k
 Local-only `test:ui:admin-architecture` covers scoped Knowledge selection,
 policy command refusal/invalidation, cache retirement and avatar presentation.
 The unit-only ordinary admin test command remains unchanged.
-[Navigation gates](admin-homes-navigation.md) cover route admission, shared Agents tabs and the Workflows menu.
+[Navigation gates](admin-homes-navigation.md) cover route admission, shared Agents tabs, Super users access and the Workflows menu.
 
 `test:e2e:admin-architecture` runs the actual team settings and Ops routes with
 controlled HTTP at desktop/phone widths: parsed externally managed teams,
@@ -984,84 +979,22 @@ against the Finance entry fixture: member, owner, admin and superuser navigation
 desktop and phone, native overflow and Clients doorway, and denied direct links.
 Set `FINANCE_EVIDENCE_DIR` outside the worktree. The fixture mounts the real
 section gate and navigation controls; unrelated backend reads are synthetic.
+
 Personal project sidebar/tab shortcuts: [settings, bridge and focused checks](project-shortcuts.md).
+
+## Organisation billing usability
+
+See [organisation billing verification](organisation-billing.md) for Turbo gates,
+headless journeys, team-reader admission and recovery, and integration boundaries.
+
+## Executor AI connections and owner confirmation
+
+See [Executor AI connection and owner-confirmation checks](focused-gates/executor-ai-connections.md)
+for public executor, shared console and API owner-recovery verification.
 
 [Popover outside-press checks](popover-dismiss.md) cover mouse and touch dismissal, nested menus, search, history and dialog ownership.
 
 ## Embedded Kelpie host session
 
-The original-proof grant adapter and strict native/embedded gateway validation use
-DATABASE_URL=… pnpm exec turbo run test:kelpie --filter=@nessie/api --concurrency=1.
-The API gate includes kelpie-host-session.test.ts, kelpie-ticket.test.ts and the
-UOA directory projection check for local browser profile references; native
-and rendered acceptance remain scoped to the adapters actually changed, as tracked
-in [the integration plan](../plans/2026-11-08-embedded-kelpie.md).
-
-The Apple authority boundary runs through scripts/test-kelpie-apple.sh with the
-absolute independently built SDK package and a new absolute output directory.
-It checks UOA subject verification, forged replacement refusal, retirement during
-a request, document nonce rejection and reuse of the same runtime after hiding
-without network credentials. Production
-window and account flows still require the native application check above.
-
-For the Windows browser host, configure native/kelpie/windows with the same pinned
-CEF inputs and -DNESSIE_KELPIE_TESTS=ON, build nessie_kelpie_account_test, and run
-ctest --test-dir <build> -R nessie_kelpie_ --output-on-failure. The local-session
-target checks grant-free profile selection, refusal of remote requests and
-wrong-owner grants, and retained profile references after deauthorization. The
-connect target reuses the SDK's real connection test, including foreground
-cancellation, hidden-command refusal and preservation of the person's Pause
-choice. The account target checks
-the real SDK host-session protocol, retirement fence and native transport scope.
-It is machine-only; the signed Nessie browser/window journey is a separate check.
-Build/release scope regressions run with node --test scripts/native-build-inputs.test.mjs
-scripts/ci-scope.test.mjs scripts/release-components.test.mjs (48 passed on Maxis at
-c90f0fc0). Mobile TypeScript passed at 5b81b48c and the Expo adapter compiled at
-e9cfc58a; these do not claim installed Android behavior.
-
-The local-only embedded doorway journey is
-node admin/e2e/kelpie/embedded-run.mjs. Use unused NAV_E2E_ADMIN_PORT and
-NAV_E2E_API_PORT values and KELPIE_EVIDENCE_DIR outside the checkout. It mounts
-the real NativeKelpieBridge and reused Open browser action with a synthetic API
-and native message peer. It exercises home/picker opening, renewal before Open
-acknowledgement, capability publication after first paint, grant/native refusal,
-account replacement during a pending grant or a late native acknowledgement, and
-native sign-in/sign-out including
-failed upstream confirmation and reopening with a fresh grant, at 1280/390. It never authorizes a production native provider and
-does not replace installed native verification. Keep this browser suite out of CI.
-
-### iOS native cache transport capability probe
-
-`mobile/test/native-admin-cache-probe` is an isolated simulator app with no
-App-Bound Domains key. Compile only that probe against the installed simulator
-SDK, install it on an existing compatible simulator, then inspect its own
-`Documents/cache-probe.json`. It checks the document origin, ESM imports, lazy
-chunks, static fetches and worker loading from a native URL scheme. Record the
-exact source revision and each observed result. It does not claim production
-cache, account, or browser-handoff acceptance and never runs in CI.
-
-### iOS accepted-release document transport
-
-Run `pnpm --filter @nessie/mobile test:e2e:native-admin-document` locally on
-Maxis with `NATIVE_ADMIN_CACHE_EVIDENCE` set outside the checkout. It exercises
-real Chromium module loading, CSS, workers, WASM and worklets while offline,
-then uses the shared IndexedDB/CacheStorage controller across process restarts
-for first adoption, refusal, an unvisited screen, corruption, exact-release
-repair and explicit acceptance. The command also covers the older accepted
-client MessageChannel interface and HttpOnly cookie requests. It stays outside
-CI. The isolated iOS probe consumes the generated `document-probe.js`; its
-results are additional WebKit transport evidence, not an installed Nessie
-authentication or assistant-handoff check.
-
-The runtime `test:kelpie` gate includes the real-PostgreSQL presentation
-boundary: immutable document binding, replay deadline, requester/team/thread
-isolation, canonical gateway readiness, revocation, tool denial, cancellation,
-expiry and terminal failure. The embedded browser journey also checks the
-connection-reference event without treating a fixture as UOA authorization.
-
-The authenticated API `test:kelpie` gate also exercises presentation list and
-acknowledgement through the real Fastify routes, including a changed client or
-selected team. The local headless doorway journey mounts the production
-presentation subscriber with a synthetic native peer and real shared socket
-parser; it covers delayed grant readiness, authorization failure, document
-isolation and duplicate announcements at 1280/390.
+See [embedded Browser verification](focused-gates/embedded-browser.md)
+for native sessions, API gates, browser journeys and iOS cache probes.

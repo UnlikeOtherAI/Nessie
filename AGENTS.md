@@ -26,7 +26,7 @@ Four checks, applied to every change that adds or alters a capability:
    The selected team is the data boundary: teams in one organisation are
    wholly independent, and nothing of another team's is shown — to an
    organisation owner or admin either
-   ([team model](docs/standards/team-model.md#the-team-is-the-data-boundary)).
+   ([team model](docs/standards/team-model.md#the-team-is-the-data-boundary); UOA-owned [organisation billing](docs/standards/customer-billing.md) is the financial exception).
    Inside that team, show what the caller is allowed to see, decided by the
    access rules. Do not narrow a list further by whatever else the session
    claim happens to say — a session's project is an accident of how the
@@ -116,9 +116,7 @@ Bulk document selection, ZIP downloads, move/delete and their focused checks fol
 - After every server start/restart, verify it is actually running: check the process is up, hit a health endpoint, or confirm the expected log output appears.
 - Package manager: **pnpm**.
 - Real-provider local CTO verification and temporary subscription credentials: see [docs/testing/local-cto.md](docs/testing/local-cto.md).
-- **Private Git package access.** CI and Docker use `DEEP_AGENT_READ_TOKEN` and
-  `REMEMBER_READ_TOKEN`, each a fine-grained Contents:Read token for its own repository,
-  never widened, committed or logged: [private Git dependencies](docs/standards/build-and-release.md#private-git-dependencies).
+- Private Git dependency credentials and isolated preparation follow [private Git dependencies](docs/standards/build-and-release.md#private-git-dependencies); never widen, commit or log credentials.
 - Run package tests through Turbo (`pnpm test`, or `pnpm exec turbo run test --filter=<pkg>`) **with `DATABASE_URL` exported for that run** — unset, every Postgres-backed suite silently skips and the run is green with zero database coverage. Turbo also builds the executor bridge fixture dependency for worker-only tests.
 - **The full testing standard** — why only the Turbo path is valid, the local worker-before-api ordering, the cross-platform isolated test runner and bounded `TURBO_CONCURRENCY` build limit, process/memory limits, the shared-database discipline (no global mutations, counts, or poller assumptions), Prisma-fake obligations, the mock-LLM harness, and the local SMTP/IMAP wire smoke: read [docs/standards/testing.md](docs/standards/testing.md) before writing or debugging any test.
 
@@ -269,7 +267,7 @@ Organisation owners and admins have identical product management permissions;
 real ownership, personal privacy, UOA authority, last-owner continuity and
 platform super-admin remain distinct. Read
 [organisation administration](docs/standards/organization-administration.md)
-before changing role gates or their UI and assistant mirrors.
+before changing role gates, UI or assistant mirrors; [Super users verification](docs/testing/admin-homes-navigation.md) covers app-wide access.
 
 Connected-mail inspection, exact-UID mark-as-read and quiet unattended mail outcomes follow
 [connected mailboxes](docs/standards/connected-mailboxes.md#unattended-mail-outcomes-and-read-disposition).
@@ -947,4 +945,4 @@ recovery and current acceptance gaps follow
 Telephone transfer, participant-scoped output history and the focused database concurrency gate follow [telephone lifecycle](docs/testing/telephone-lifecycle.md).
 Saved DeepCRM event watches and their checks follow [record watches](docs/standards/crm-record-watches.md) and [watch verification](docs/testing/crm-record-watches.md).
 
-Live computer readings, native history and human session input follow [the computer data contract](executor/docs/computer-data.md) and [focused checks](docs/testing/focused-gates.md#live-computers-and-conversations).
+Live computer readings, account pooling, the three layouts and the separate Failing CI page follow [the dashboard guide](docs/testing/computer-dashboard.md); native history and input follow [the computer data contract](executor/docs/computer-data.md) and [focused checks](docs/testing/focused-gates.md#live-computers-and-conversations).

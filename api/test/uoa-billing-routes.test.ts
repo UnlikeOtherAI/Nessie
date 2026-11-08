@@ -119,7 +119,7 @@ test('local roles never preempt UOA billing authority', async () => {
   try {
     const response = await app.inject({
       method: 'GET',
-      url: '/api/billing/statement?locale=en-GB',
+      url: '/api/billing/overview?locale=en-GB',
     })
     // The empty test deployment is unconfigured. Crucially, this is not a
     // local-role 403; UOA is the only billing-manager authority.
@@ -129,18 +129,15 @@ test('local roles never preempt UOA billing authority', async () => {
   }
 })
 
-test('active team members can request shared credits and add-on status', async () => {
-  const app = makeApp('member')
-  try {
-    for (const url of [
-      '/api/billing/credits?locale=en-GB',
-      '/api/billing/recurring-addons?locale=en-GB',
-    ]) {
-      const response = await app.inject({ method: 'GET', url })
-      assert.notEqual(response.statusCode, 403, url)
-    }
-  } finally {
-    await app.close()
+test('the retired team credit projection is unreachable for every local role', async () => {
+  for (const role of ['member', 'owner', 'admin'] as const) {
+    const app = makeApp(role)
+    try {
+      for (const url of ['/api/billing/credits?locale=en-GB', '/api/billing/statement?locale=en-GB']) {
+        const response = await app.inject({ method: 'GET', url })
+        assert.equal(response.statusCode, 404)
+      }
+    } finally { await app.close() }
   }
 })
 
@@ -148,20 +145,35 @@ test('customer billing queries require one supported locale and reject extra fie
   const app = makeApp('owner')
   try {
     for (const url of [
-      '/api/billing/credits?locale=cs-CZ',
-      '/api/billing/credits?locale=cs&extra=1',
-      '/api/billing/credits?locale=cs&locale=de',
+      '/api/billing/overview?locale=cs-CZ',
+      '/api/billing/overview?locale=cs&extra=1',
+      '/api/billing/overview?locale=cs&locale=de',
     ]) {
       const response = await app.inject({ method: 'GET', url })
       assert.equal(response.statusCode, 400, url)
     }
-    const valid = await app.inject({ method: 'GET', url: '/api/billing/credits?locale=cs' })
+    const valid = await app.inject({ method: 'GET', url: '/api/billing/overview?locale=cs' })
     assert.equal(valid.statusCode, 503, 'a supported locale reaches the unconfigured UOA service')
-    const legacy = await app.inject({ method: 'GET', url: '/api/billing/credits' })
+    const legacy = await app.inject({ method: 'GET', url: '/api/billing/overview' })
     assert.equal(legacy.statusCode, 503, 'an omitted locale preserves legacy English behavior')
   } finally {
     await app.close()
   }
+})
+
+test('add-on reads require the exact displayed organisation financial scope', async () => {
+  const app = makeApp('member')
+  const scope = new URLSearchParams({ billing_organisation_id: 'uoa-org', billing_mode: 'sandbox',
+    billing_epoch: '2026-11-07T00:00:00.000Z', billing_revision: '0' })
+  try {
+    for (const query of ['', `${scope}&extra=1`, String(scope).replace('billing_revision=0', 'billing_revision=-1'),
+      `${scope}&billing_revision=1`]) {
+      const response = await app.inject({ method: 'GET', url: `/api/billing/recurring-addons?${query}` })
+      assert.equal(response.statusCode, 400)
+    }
+    const valid = await app.inject({ method: 'GET', url: `/api/billing/recurring-addons?${scope}` })
+    assert.equal(valid.statusCode, 503, 'local membership never replaces the upstream manager verdict')
+  } finally { await app.close() }
 })
 
 test('purchase status requires an exact opaque id and supported locale', async () => {

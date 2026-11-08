@@ -1,5 +1,7 @@
 # Computers menu and monitor
 
+The fleet and individual monitors now reuse the [three-layout dashboard](computer-dashboard.md).
+
 On-demand collection and the real-host, signed-relay browser journey follow
 [computer monitoring](../executor-protocol/computer-monitoring.md).
 

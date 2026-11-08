@@ -13,7 +13,7 @@ declare module 'fastify' {
     cors?: FastifyCorsOptions
     public?: boolean
     /** Identity/organisation operations cannot carry selected product scope or read receipts. */
-    sessionAuthority?: 'organization' | 'selected-team'
+    sessionAuthority?: 'organization' | 'selected-team' | 'billing'
     /**
      * This route also accepts the voice-scoped device credential.
      *
