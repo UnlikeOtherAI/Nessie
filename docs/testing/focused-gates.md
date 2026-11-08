@@ -233,20 +233,8 @@ named team at desktop and phone widths. See
 
 ## Admin release versions and native updates
 
-Run `pnpm exec turbo run test:native-admin-cache --filter=@nessie/admin
---concurrency=2` with `DATABASE_URL` exported. It covers bundle identity,
-archive publication, API error classification and deployment allocation. The
-allocator test requires Linux/POSIX `flock` (Windows explicitly skips that test).
-It checks concurrent replicas, patch/minor/major sequencing, restarts, rollback,
-interrupted metadata publication and corrupt-state refusal. Root scope checks
-include `node --test scripts/ci-scope.test.mjs`.
-
-For the rendered app, build the production fixture with normal admin build
-prerequisites, then run local headless `@nessie/admin test:e2e:admin-release-versions`
-with `NATIVE_ADMIN_CACHE_DIST` and an external `NATIVE_ADMIN_CACHE_EVIDENCE`
-directory. The real HTTP fixture covers desktop/phone version labels,
-API-failure recovery, Update/Cancel, integrity-failure retry and process restart.
-Browser suites remain outside CI. See [admin release versions](../standards/admin-releases.md).
+Release versions, cached updates, per-PR notes and their focused and headless checks
+follow [admin release gates](focused-gates/admin-release-notes.md).
 
 ## Native build and release scope
 
