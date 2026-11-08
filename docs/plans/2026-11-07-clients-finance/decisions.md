@@ -164,3 +164,13 @@ The integration branch has incorporated current main before product implementati
 [Security review](reviews/round-6-security.md), original c89ba48d2607698c887d725f90a576cafc33a677, substantiated no new defect. It independently checked destination-limited unattended reads, legitimate requested sharing, protected context retirement, source registration, recovery and current-page versus worker identity.
 
 All six rounds are complete: five fresh Sol reviewers per round, 30 integrated reports, explicit dispositions for every finding. The final round found no new defects across all five perspectives. The approved implementation contract is the eight principal documents plus 117 uniquely owned, unchecked evaluations. Product implementation begins from the updated integration branch; design closure is not runtime verification.
+
+## Initial native invoicing countries
+
+The user selected the UK and Czech Republic as the first native invoicing countries on 8 November 2026. Suggest the organisation owner’s country at initial issuer setup, using the canonical UOA source when available, and let the authorised person change it. Missing or conflicting owner countries must leave the choice explicit. The saved issuer country is commercial configuration, not a duplicate owner profile; subsequent owner changes do not silently change it. GBP and CZK are proposed defaults for those countries, subject to explicit issuer configuration and supported money rules.
+
+- [ ] Verify whether UOA exposes an appropriate current owner-country field and define the multiple-owner case without copying identity data.
+- [ ] Provide an editable country choice; verify initial suggestion, missing country, unsupported country and explicit override.
+- [ ] Version issuer country/currency changes and verify that existing issued documents keep their original rules and commercial evidence.
+- [ ] Inspect existing receipt export formats and document their exact countries and limits before proposing reuse. Export compatibility does not establish issuance, tax, numbering or correction compliance.
+- [ ] Establish and test UK and Czech tax, numbering, correction and retention rules before enabling issuance. The empty supported-ruleset registry remains intentional until that evidence exists.
