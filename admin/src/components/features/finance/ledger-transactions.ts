@@ -1,3 +1,4 @@
+import { incomeCategoryField, newFinanceCategory } from './configuration-references'
 import { financeField, type FinanceCommand, type FinanceSession,
   type FinanceTransition } from './finance-records'
 import { financeAccount, financeAccounts, financeMovement, ledgerAmount, ledgerMinor, ledgerDate,
@@ -21,7 +22,7 @@ export const ledgerTransactionFields = (screen: string, session: FinanceSession)
   const movement = ledgerMovementForScreen(session, screen)
   if (!movement) return {}
   if (screen === 'transaction_edit') return { input_638: String(Math.abs(Number(movement.amount))),
-    input_639: movement.date, select_641: movement.category,
+    input_639: movement.date, select_641: movement.categoryId ?? movement.category,
     select_642: ledgerAccountOption(session, movement.accountId ?? 'main'), input_643: movement.note ?? '',
     input_644: movement.tags ?? '' }
   if (screen === 'transaction_location') return { input_665: movement.location ?? '' }
@@ -106,15 +107,17 @@ export const reduceLedgerTransactions = (command: FinanceCommand, result: Financ
     const payee = field(session, screen, 'input_618', 'OfficeLab').trim()
     const date = field(session, screen, 'input_622', '2026-11-02')
     const amount = positive(field(session, screen, 'input_621', '120.00'), account.currency)
-    const category = field(session, screen, 'select_624', type === 'Income' ? 'Client income' : 'Office supplies')
+    const category = newFinanceCategory(session, field(session, screen, 'select_624',
+      type === 'Income' ? 'income' : 'office'), type === 'Income' ? 'Income' : 'Expense')
     if (!payee) return ledgerFailure(session, screen, 'required')
     if (!ledgerDate(date)) return ledgerFailure(session, screen, 'date')
     if (amount === undefined) return ledgerFailure(session, screen, 'amount')
-    if ((type === 'Income') !== (category === 'Client income')) return ledgerFailure(session, screen, 'review')
+    if (!category) return ledgerFailure(session, screen, 'review')
     const id = ledgerDraftId(session, screen)
     movement = { id, payee, date,
       amount: ledgerAmount(['Income', 'Refund'].includes(type) ? amount : -amount, account.currency),
-      accountId: account.id, account: account.name, currency: account.currency, category,
+      accountId: account.id, account: account.name, currency: account.currency,
+      category: category.name, categoryId: category.id,
       kind: type === 'Income' ? 'income' : type === 'Refund' ? 'refund' : 'expense',
       reference: field(session, screen, 'input_625', 'OL-1082'),
       note: field(session, screen, 'input_626'), tags: field(session, screen, 'input_627', 'November'),
@@ -133,7 +136,8 @@ export const reduceLedgerTransactions = (command: FinanceCommand, result: Financ
   if (['income_new', 'child_transaction_new'].includes(screen)
     && ['button_2208', 'button_3372'].includes(nodeId ?? '')) {
     const income = screen === 'income_new'
-    const account = financeAccount(session, income ? 'main' : ledger.childAccountId ?? '')
+    const account = financeAccount(session, income ? field(session, screen, 'finance-income-account', 'main')
+      : ledger.childAccountId ?? '')
     if (!account || account.archived) return ledgerFailure(session, screen, 'account')
     const payee = field(session, screen, income ? 'input_2204' : 'input_3369', income ? 'Harbour Studio' : 'Corner Shop').trim()
     const amount = positive(field(session, screen, income ? 'input_2205' : 'input_3370', income ? '300.00' : '8.00'),
@@ -142,12 +146,15 @@ export const reduceLedgerTransactions = (command: FinanceCommand, result: Financ
     if (!payee) return ledgerFailure(session, screen, 'required')
     if (amount === undefined) return ledgerFailure(session, screen, 'amount')
     if (!ledgerDate(date)) return ledgerFailure(session, screen, 'date')
+    const category = income ? newFinanceCategory(session, field(session, screen, incomeCategoryField, 'income'), 'Income')
+      : newFinanceCategory(session, 'office', 'Expense')
+    if (!category) return ledgerFailure(session, screen, 'review')
     const id = ledgerDraftId(session, screen)
     if (!financeMovement(session, id, true)) session = commitLedgerMovement(session,
     { id, payee, date, accountId: account.id,
       account: account.name, currency: account.currency,
       amount: ledgerAmount(income ? amount : -amount, account.currency),
-      category: income ? 'Client income' : 'Office supplies', kind: income ? 'income' : 'expense', reference: '',
+      category: category.name, categoryId: category.id, kind: income ? 'income' : 'expense', reference: '',
       history: ['Recorded locally'] })
     session = finishLedgerDraft(updateLedger(session, { selectedMovementId: id }), screen, id)
     destination = income ? 'income_saved' : 'child_transactions'
@@ -161,9 +168,14 @@ export const reduceLedgerTransactions = (command: FinanceCommand, result: Financ
     const date = field(session, screen, 'input_639')
     if (amount === undefined) return ledgerFailure(session, screen, 'amount')
     if (!ledgerDate(date)) return ledgerFailure(session, screen, 'date')
+    const categoryValue = field(session, screen, 'select_641')
+    const unchangedCategory = categoryValue === (movement.categoryId ?? movement.category)
+    const category = newFinanceCategory(session, categoryValue, movement.kind === 'income' ? 'Income' : 'Expense')
+    if (!unchangedCategory && !category) return ledgerFailure(session, screen, 'review')
     const next = { ...movement, date,
       amount: ledgerAmount(Number(movement.amount) < 0 ? -amount : amount, account.currency),
-      accountId: account.id, account: account.name, category: field(session, screen, 'select_641'),
+      accountId: account.id, account: account.name, category: unchangedCategory ? movement.category : category!.name,
+      categoryId: unchangedCategory ? movement.categoryId : category!.id,
       note: field(session, screen, 'input_643'), tags: field(session, screen, 'input_644') }
     if (cashMutationBlocked(session, next)) return ledgerFailure(session, screen, 'allocations')
     if (next.splits && Math.abs(ledgerMinor(next.amount, next.currency)!)

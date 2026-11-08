@@ -74,7 +74,7 @@ test('correction review and result declare semantic facts while keeping original
   session = reduceCashCorrection({ screen: 'expense_correction', nodeId: 'button_3231', actions: [] }, { session }).session
   const review = view('expense_correction_review', session).find(node => node.id === 'cash-correction-facts')!
   assert.equal(review.presentation?.kind, 'facts')
-  assert.ok((review.props!.rows as Record<string, string>[]).some(row => row.c1.includes('£110.25')))
+  assert.ok((review.props!.rows as Record<string, string>[]).some(row => row.c1?.includes('£110.25')))
   assert.ok((review.props!.rows as Record<string, string>[]).some(row => row.c1 === 'Main account'))
   assert.ok((review.props!.rows as Record<string, string>[]).some(row => row.c1 === 'Office supplies'))
   session = reduceCashCorrection({ screen: 'expense_correction_review', nodeId: 'button_3234', actions: [] }, { session }).session

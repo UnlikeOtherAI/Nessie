@@ -1,8 +1,8 @@
-import type { FinanceCategory, FinanceSession } from './finance-records'
+import type { FinanceCategory, FinanceRate, FinanceSession } from './finance-records'
 
 export type ScheduleKind = 'Monthly' | 'Weekly' | 'Yearly' | 'Custom interval'
 export type ScheduleRecord = {
-  id: string; name: string; amount: string; account: string; category: string; kind: ScheduleKind
+  id: string; name: string; amount: string; accountId: string; categoryId: string; kind: ScheduleKind
   start: string; day: number; month: number; interval: number; unit: string; weekdays: number[]
   ending: string; count: number; end: string; missing: string; timezone: string
   status: 'active' | 'paused' | 'attention'
@@ -11,12 +11,14 @@ export type ScheduleRecord = {
 }
 export type TemplateRecord = {
   id: string; name: string; kind: 'Expense' | 'Income' | 'Transfer'; payee: string
-  account: string; destination: string; category: string; amount: string
+  accountId: string; destinationId: string; categoryId: string; amount: string
 }
 export type SettingsEditor = { recordId: string; values: Record<string, string>; error?: string }
-export type ReportScope = { from: string; to: string; currency: string; timezone: string; yearStart: string }
+export type ReportScope = {
+  from: string; to: string; currency: string; timezone: string; yearStart: string; yearStartDay?: number
+}
 export type FinancePreferences = {
-  currency: string; timezone: string; yearStart: string
+  currency: string; timezone: string; yearStart: string; yearStartDay: number
   requireCategory: boolean; checkTotals: boolean; taxTreatment: string
 }
 export type FinanceSettings = {
@@ -24,6 +26,7 @@ export type FinanceSettings = {
   preferences: FinancePreferences; tags: { id: string; name: string }[]; savedTagId?: string
   scheduleEditor?: SettingsEditor; templateEditor?: SettingsEditor; categoryEditor?: SettingsEditor
   rateEditor?: SettingsEditor; preferenceEditor?: SettingsEditor
+  selectedRate?: Pick<FinanceRate, 'from' | 'to' | 'date'>
   occurrenceEditor?: SettingsEditor
   selectedScheduleId?: string; selectedTemplateId?: string; selectedCategoryId?: string
   templateOrigin?: { screen: string; scheduleId?: string }; generatedScheduleId?: string
@@ -34,8 +37,8 @@ export type FinanceSettings = {
 export const scheduleSeed = (id: string, kind: ScheduleKind = 'Monthly'): ScheduleRecord => ({
   id, name: id === 'rent' ? 'Studio rent' : id === 'software' ? 'Software subscription' : `${kind} entry`,
   amount: id === 'rent' ? '800.00' : id === 'software' ? '29.00' : '50.00',
-  account: id === 'software' ? 'Old Euro account · EUR' : 'Main account · GBP',
-  category: id === 'rent' ? 'Rent' : 'Software', kind, start: kind === 'Monthly' ? '2026-12-01' : '2026-11-09',
+  accountId: id === 'software' ? 'old-eur' : 'main',
+  categoryId: id === 'rent' ? 'rent' : 'software', kind, start: kind === 'Monthly' ? '2026-12-01' : '2026-11-09',
   day: kind === 'Yearly' ? 28 : 1, month: 2, interval: kind === 'Custom interval' ? 14 : 1,
   unit: 'Days', weekdays: [1, 3], ending: 'Never', count: 12, end: '2027-12-31',
   missing: 'Use the last day of the month', timezone: 'Europe/London',
@@ -48,13 +51,13 @@ export const initialFinanceSettings = (): FinanceSettings => ({
       occurrences: { '2026-11-01': { disposition: 'recorded', movementId: 'rent', movementIds: ['rent'] } } } : record])),
   templates: {
     supplies: { id: 'supplies', name: 'Studio supplies', kind: 'Expense', payee: 'OfficeLab',
-      account: 'Main account · GBP', destination: '', category: 'Office supplies', amount: '' },
+      accountId: 'main', destinationId: '', categoryId: 'office', amount: '' },
     consulting: { id: 'consulting', name: 'Consulting payment', kind: 'Income', payee: 'Harbour Studio',
-      account: 'Main account · GBP', destination: '', category: 'Client income', amount: '' },
+      accountId: 'main', destinationId: '', categoryId: 'income', amount: '' },
     topup: { id: 'topup', name: 'Top up Euro account', kind: 'Transfer', payee: '',
-      account: 'Main account · GBP', destination: 'Euro account · EUR', category: '', amount: '' },
+      accountId: 'main', destinationId: 'eur', categoryId: '', amount: '' },
   },
-  preferences: { currency: 'GBP', timezone: 'Europe/London', yearStart: 'January', requireCategory: true,
+  preferences: { currency: 'GBP', timezone: 'Europe/London', yearStart: 'January', yearStartDay: 1, requireCategory: true,
     checkTotals: true, taxTreatment: 'No default — review each receipt' },
   tags: [{ id: 'studio', name: 'Studio' }, { id: 'november', name: 'November' }],
   mailboxConnection: 'expired',

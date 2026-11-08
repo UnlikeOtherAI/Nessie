@@ -1,3 +1,5 @@
+import { convertReportMinor, financeReportCurrencies, reportFinancialYear, validYearStart } from './reporting-configuration'
+import { selectFinanceRate, validFinanceRate } from './rate-record'
 import type { FinanceMovement, FinanceRate, FinanceSession } from './finance-records'
 import { accountBalanceMinor, currencyPrecision, financeAccounts, financeMovements, ledgerDate,
   ledgerMinor } from './ledger-model'
@@ -13,14 +15,14 @@ export type ReportExclusion = 'missing-rate' | 'invalid-amount' | 'invalid-date'
 export type ReportSource = {
   movementId: string; revision: number; date: string; accountId: string; account: string
   payee: string; currency: string; originalAmount: string; originalMinor?: number
-  kind: NonNullable<FinanceMovement['kind']>; tags: string[]
+  kind: NonNullable<FinanceMovement['kind']>; tags: string[]; categoryId?: string
   allocations: { category: string; originalMinor: number; convertedMinor?: number }[]
   conversion?: { from: string; to: string; date: string; rate: string; source: string }
   convertedMinor?: number; exclusion?: ReportExclusion
 }
 export type FinanceReportSnapshot = {
   version: 1; scope: ReportQuery; basis: 'transaction-date-cash'; sourceMovementIds: string[]
-  financialYear: { from: string; to: string }
+  financialYear: { from: string; to: string } | null
   sources: ReportSource[]; exclusions: { movementId: string; reason: ReportExclusion }[]
   totals: { incomeMinor: number; spendingMinor: number; differenceMinor: number; complete: boolean }
   categories: { category: string; spendingMinor: number; movementIds: string[] }[]
@@ -31,9 +33,10 @@ export type FinanceReportSnapshot = {
 }
 /** Exact dated pairs only. No nearest-date, inverse, cross-rate or implicit 1:1 conversion. */
 export const applicableReportRate = (session: FinanceSession, from: string, to: string,
-  date: string): FinanceRate | undefined => session.records.rates.find(rate => rate.from === from && rate.to === to
-  && rate.date === date && ledgerDate(date) && /^\d+(?:\.\d+)?$/.test(rate.rate)
-  && Number.isFinite(Number(rate.rate)) && Number(rate.rate) > 0 && Boolean(rate.source.trim()))
+  date: string): FinanceRate | undefined => {
+  const rate = selectFinanceRate(session, from, to, date)
+  return rate && validFinanceRate(rate) ? rate : undefined
+}
 export const reportTags = (value = ''): string[] => value.split(',').map(tag => tag.trim()).filter(Boolean)
 export const freezeReport = <T>(value: T): T => {
   if (value && typeof value === 'object') {
@@ -43,14 +46,16 @@ export const freezeReport = <T>(value: T): T => {
   return value
 }
 export const validReportQuery = (query: ReportQuery): boolean => ledgerDate(query.from) && ledgerDate(query.to)
-  && query.from <= query.to && ['GBP', 'EUR', 'USD', 'CZK', 'KWD', 'JPY'].includes(query.currency)
+  && query.from <= query.to && financeReportCurrencies.some(currency => currency === query.currency)
+  && validYearStart(query.yearStart, query.yearStartDay ?? 1)
   && ['Europe/London', 'Europe/Prague', 'UTC'].includes(query.timezone)
 
 const source = (session: FinanceSession, row: FinanceMovement, query: ReportQuery): ReportSource => {
   const originalMinor = ledgerMinor(row.amount, row.currency)
   const result: ReportSource = { movementId: row.id, revision: row.revision ?? 0, date: row.date,
     accountId: row.accountId ?? '', account: row.account, payee: row.payee, currency: row.currency,
-    originalAmount: row.amount, originalMinor, kind: row.kind!, tags: reportTags(row.tags), allocations: [] }
+    originalAmount: row.amount, originalMinor, kind: row.kind!, ...row.categoryId ? { categoryId: row.categoryId } : {},
+    tags: reportTags(row.tags), allocations: [] }
   if (!ledgerDate(row.date)) return { ...result, exclusion: 'invalid-date' }
   if (originalMinor === undefined) return { ...result, exclusion: 'invalid-amount' }
   const allocations = row.splits?.length ? row.splits.map(item => ({ category: item.category,
@@ -65,9 +70,8 @@ const source = (session: FinanceSession, row: FinanceMovement, query: ReportQuer
   const rate = row.currency === query.currency ? undefined : applicableReportRate(session, row.currency,
     query.currency, row.date)
   if (row.currency !== query.currency && !rate) return { ...result, exclusion: 'missing-rate' }
-  const factor = (rate ? Number(rate.rate) : 1) * 10 ** (currencyPrecision(query.currency)
-    - currencyPrecision(row.currency))
-  const convert = (minor: number) => Math.sign(minor) * Math.round(Math.abs(minor) * factor)
+  const convert = (minor: number) => convertReportMinor(minor, currencyPrecision(row.currency),
+    currencyPrecision(query.currency), rate?.rate ?? '1')
   const convertedMinor = convert(originalMinor)
   if (!Number.isSafeInteger(convertedMinor)) return { ...result, exclusion: 'invalid-amount' }
   result.convertedMinor = convertedMinor
@@ -117,12 +121,8 @@ export const selectFinanceReportSnapshot = (session: FinanceSession,
     throw new Error('Report total exceeds safe precision')
   }
   const dates = [...new Set(sources.filter(item => ledgerDate(item.date)).map(item => item.date))].sort()
-  const month = { January: '01', April: '04', July: '07', October: '10' }[query.yearStart] ?? '01'
-  const year = Number(query.to.slice(0, 4)) - (query.to.slice(5, 7) < month ? 1 : 0)
-  const yearEnd = new Date(`${year + 1}-${month}-01T00:00:00Z`)
-  yearEnd.setUTCDate(yearEnd.getUTCDate() - 1)
   return freezeReport({ version: 1, scope: structuredClone(query), basis: 'transaction-date-cash',
-    financialYear: { from: `${year}-${month}-01`, to: yearEnd.toISOString().slice(0, 10) },
+    financialYear: reportFinancialYear(query),
     sourceMovementIds: sources.map(item => item.movementId), sources,
     exclusions: sources.filter(item => item.exclusion).map(item => ({ movementId: item.movementId,
       reason: item.exclusion! })),

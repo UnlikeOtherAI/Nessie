@@ -23,7 +23,7 @@ const recordGroup = (id: string, rows: MockNode[]): MockNode => ({ id, component
 const money = (minor: number, currency: string) => financeMoney(ledgerAmount(minor, currency), currency)
 const scopeText = (snapshot: FinanceReportSnapshot): string => `${snapshot.scope.from}–${snapshot.scope.to}`
   + ` · ${snapshot.scope.currency} · transaction-date cash · ${snapshot.scope.timezone}`
-  + ` · Financial year ${snapshot.financialYear.from}–${snapshot.financialYear.to}`
+  + (snapshot.financialYear ? ` · Financial year ${snapshot.financialYear.from}–${snapshot.financialYear.to}` : '')
 const summary = (snapshot: FinanceReportSnapshot, converted = true): MockNode[] => [
   financeParagraph('report-scope', scopeText(snapshot)), textKey('report-basis', 'reports.basis'),
   ...!converted || snapshot.totals.complete ? [] : [{ id: 'report-partial', component: 'alert', props: { variant: 'warning',
@@ -141,7 +141,7 @@ export const projectReportPages = (screen: MockScreen, id: string, session: Fina
       ...withCurrency ? ['Currency'] : [], definition.measure]
     const scope = `${definition.name} · ${definition.from}–${definition.to} · ${definition.measure}`
       + ` · ${definition.accounts} · ${definition.category} · ${definition.tag || '—'} · ${definition.currencies}`
-      + ` · ${result.snapshot.scope.timezone} · Financial year begins ${result.snapshot.scope.yearStart}`
+      + ` · ${result.snapshot.scope.timezone} · Financial year begins ${result.snapshot.scope.yearStart} ${result.snapshot.scope.yearStartDay ?? 1}`
     const body = [financeParagraph('analysis-scope', scope), textKey('analysis-basis', 'reports.basis')]
     if (id === 'analysis_chart') body.push(reportChartNode('analysis-result-chart', analysisReportChart(result)),
       table('analysis-results', columns, result.points.map(point =>

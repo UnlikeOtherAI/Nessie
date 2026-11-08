@@ -107,7 +107,8 @@
     "nameRequired": "Saisissez un nom de modèle.",
     "amountInvalid": "Saisissez un montant positif avec le nombre de décimales autorisé pour cette devise.",
     "transferAccounts": "Choisissez un compte de destination différent du compte source.",
-    "activeAccount": "Choisissez un compte actif."
+    "activeAccount": "Choisissez un compte actif.",
+    "settingsYearStart": "Choisissez un mois et un jour valides pour le début annuel. Le 29 février ne peut pas être une date de début annuelle."
   },
   "list": {
     "records": "Enregistrements",
@@ -653,5 +654,26 @@
   "tags": {
     "create": "Nouvelle étiquette",
     "save": "Enregistrer l’étiquette"
+  },
+  "configuration": {
+    "incomeCategory": "Catégorie de revenu",
+    "incomeAccount": "Compte",
+    "yearStartDay": "Jour de début de l’exercice",
+    "yearStartHelp": "Ce paramètre sert uniquement aux rapports. Les rapports conservent les dates choisies ; aucun impôt n’est calculé.",
+    "rateHelp": "Saisissez la valeur d’une unité de la devise d’origine à cette date précise. Aucun taux inverse ni taux de la date la plus proche n’est utilisé.",
+    "months": {
+      "January": "janvier",
+      "February": "février",
+      "March": "mars",
+      "April": "avril",
+      "May": "mai",
+      "June": "juin",
+      "July": "juillet",
+      "August": "août",
+      "September": "septembre",
+      "October": "octobre",
+      "November": "novembre",
+      "December": "décembre"
+    }
   }
 }

@@ -18,7 +18,7 @@ const initial = (): FinanceSession => ({ state: {}, fields: {}, savedFields: {},
 test('None removes only the presentation series; saved points, currency and source snapshot remain intact', () => {
   for (const series of ['None', 'Account', 'Tag']) {
     const session = initial()
-    const preview = buildFinanceAnalysis(session, { ...defaultAnalysis(), series })
+    const preview = buildFinanceAnalysis(session, { ...defaultAnalysis(), series }, `presentation-${series}`)
     const scoped = withReports(session, { preview })
     const frozen = JSON.stringify(preview)
     const view = nodes(projectReportPages(screens.analysis_chart!, 'analysis_chart', scoped).content)
@@ -54,7 +54,8 @@ test('live report comparisons declare numeric lanes and preserve the committed s
 
 test('a transaction count has no empty currency column and keeps every count', () => {
   const session = initial()
-  const preview = buildFinanceAnalysis(session, { ...defaultAnalysis(), measure: 'Transaction count', series: 'None' })
+  const preview = buildFinanceAnalysis(session,
+    { ...defaultAnalysis(), measure: 'Transaction count', series: 'None' }, 'count')
   const view = nodes(projectReportPages(screens.analysis_chart!, 'analysis_chart', withReports(session, { preview })).content)
   const table = view.find(node => node.id === 'analysis-results')!
   assert.deepEqual((table.props!.columns as { label: string }[]).map(column => column.label), ['Month', 'Transaction count'])

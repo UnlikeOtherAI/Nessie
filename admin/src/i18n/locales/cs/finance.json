@@ -107,7 +107,8 @@
     "nameRequired": "Zadejte název šablony.",
     "amountInvalid": "Zadejte kladnou částku s počtem desetinných míst podporovaným touto měnou.",
     "transferAccounts": "Vyberte cílový účet odlišný od zdrojového účtu.",
-    "activeAccount": "Vyberte aktivní účet."
+    "activeAccount": "Vyberte aktivní účet.",
+    "settingsYearStart": "Zvolte platný měsíc a den každoročního začátku. Rok nemůže každoročně začínat 29. února."
   },
   "list": {
     "records": "Záznamy",
@@ -653,5 +654,26 @@
   "tags": {
     "create": "Nový štítek",
     "save": "Uložit štítek"
+  },
+  "configuration": {
+    "incomeCategory": "Kategorie příjmu",
+    "incomeAccount": "Účet",
+    "yearStartDay": "Den začátku účetního roku",
+    "yearStartHelp": "Pouze údaj pro přehledy. Přehledy zachovají zvolené období; daň se nevypočítává.",
+    "rateHelp": "Zadejte hodnotu jedné jednotky zdrojové měny k tomuto přesnému datu. Obrácený kurz ani kurz z nejbližšího data se nepoužije.",
+    "months": {
+      "January": "leden",
+      "February": "únor",
+      "March": "březen",
+      "April": "duben",
+      "May": "květen",
+      "June": "červen",
+      "July": "červenec",
+      "August": "srpen",
+      "September": "září",
+      "October": "říjen",
+      "November": "listopad",
+      "December": "prosinec"
+    }
   }
 }

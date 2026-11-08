@@ -1,3 +1,4 @@
+import { cashCategoryFields } from './configuration-references'
 import { appendFinanceContent, financeField, financeParagraph, financeRecordRow, mapFinanceScreen,
   type FinanceCommand, type FinanceSession, type FinanceTransition } from './finance-records'
 import { replaceFinanceRecords } from './finance-collections'
@@ -115,7 +116,7 @@ export const projectCategoryRecord = (screen: MockScreen, id: string, session: F
       && ['Save category', 'Archive category'].includes(String(node.props?.label))) {
       return null
     }
-    if (node.component === 'select' && node.props?.label === 'Category' && !id.startsWith('category_')) {
+    if (node.component === 'select' && node.props?.label === 'Category' && !id.startsWith('category_') && cashCategoryFields[id] !== node.id) {
       return { ...node, props: { ...node.props, options: [...new Set([
         ...(node.props.options as string[]).filter(name => !initialFinanceCategories().some(item => item.name === name)
           && !session.records.categories.some(item => item.name === name && item.archived)),

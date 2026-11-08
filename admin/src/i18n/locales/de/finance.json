@@ -107,7 +107,8 @@
     "nameRequired": "Geben Sie einen Vorlagennamen ein.",
     "amountInvalid": "Geben Sie einen positiven Betrag mit den für diese Währung zulässigen Dezimalstellen ein.",
     "transferAccounts": "Wählen Sie ein anderes Zielkonto als das Quellkonto.",
-    "activeAccount": "Wählen Sie ein aktives Konto."
+    "activeAccount": "Wählen Sie ein aktives Konto.",
+    "settingsYearStart": "Wählen Sie einen gültigen Monat und Tag für den jährlichen Beginn. Der 29. Februar ist kein jährlich gültiges Startdatum."
   },
   "list": {
     "records": "Einträge",
@@ -653,5 +654,26 @@
   "tags": {
     "create": "Neues Tag",
     "save": "Tag speichern"
+  },
+  "configuration": {
+    "incomeCategory": "Einnahmenkategorie",
+    "incomeAccount": "Konto",
+    "yearStartDay": "Starttag des Geschäftsjahres",
+    "yearStartHelp": "Nur eine Angabe für Berichte. Berichte behalten den gewählten Zeitraum bei; es erfolgt keine Steuerberechnung.",
+    "rateHelp": "Geben Sie den Wert einer Einheit der Ausgangswährung an diesem genauen Datum ein. Es wird weder ein inverser Kurs noch der Kurs des nächstgelegenen Datums verwendet.",
+    "months": {
+      "January": "Januar",
+      "February": "Februar",
+      "March": "März",
+      "April": "April",
+      "May": "Mai",
+      "June": "Juni",
+      "July": "Juli",
+      "August": "August",
+      "September": "September",
+      "October": "Oktober",
+      "November": "November",
+      "December": "Dezember"
+    }
   }
 }

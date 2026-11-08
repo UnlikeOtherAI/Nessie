@@ -107,7 +107,8 @@
     "nameRequired": "Enter a template name.",
     "amountInvalid": "Enter a positive amount with the decimal places supported by this currency.",
     "transferAccounts": "Choose a destination account different from the source account.",
-    "activeAccount": "Choose an active account."
+    "activeAccount": "Choose an active account.",
+    "settingsYearStart": "Choose a valid annual start month and day. February 29 is not an annual start date."
   },
   "list": {
     "records": "Records",
@@ -653,5 +654,26 @@
   "tags": {
     "create": "New tag",
     "save": "Save tag"
+  },
+  "configuration": {
+    "incomeCategory": "Income category",
+    "incomeAccount": "Account",
+    "yearStartDay": "Financial year start day",
+    "yearStartHelp": "Reporting metadata only. Reports keep the dates you select; no tax calculation is applied.",
+    "rateHelp": "Enter the value of one source currency unit on this exact date. No inverse or nearest-date rate is used.",
+    "months": {
+      "January": "January",
+      "February": "February",
+      "March": "March",
+      "April": "April",
+      "May": "May",
+      "June": "June",
+      "July": "July",
+      "August": "August",
+      "September": "September",
+      "October": "October",
+      "November": "November",
+      "December": "December"
+    }
   }
 }

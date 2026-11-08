@@ -133,6 +133,7 @@ test('schedule pause and repair survive ordinary owning-list routes', () => {
   assert.equal(resolveFinanceDestination('schedule', session), 'schedule_paused')
   session = execute(session, 'schedule_resume', 'button_1180').session
   assert.equal(resolveFinanceDestination('schedule', session), 'schedule')
+  session = setFinanceSearch(session, 'software_schedule_edit', 'select_1162', 'eur')
   session = execute(session, 'software_schedule_edit', 'button_1172').session
   assert.equal(resolveFinanceDestination('schedule_failed', session), 'software_schedule_fixed')
 })

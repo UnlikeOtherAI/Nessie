@@ -1,3 +1,5 @@
+import { financeCategoryOptions, incomeCategoryField, newFinanceCategory,
+  settingsAccountOptions } from './configuration-references'
 import { appendFinanceContent, financeField, financeMoney, financeRecordRow, mapFinanceScreen,
   type FinanceMovement, type FinanceSession } from './finance-records'
 import { replaceFinanceRecords, isFinanceRecord } from './finance-collections'
@@ -122,15 +124,23 @@ export const projectLedgerMovements = (source: MockScreen, id: string, session: 
     if (id === 'transaction_history' && node.id === 'list_671' && movement) return { ...node, props: { ...node.props,
       items: (movement.history ?? ['Existing entry']).map(text => ({ title: text, text: movement.id })) } }
     if (id === 'transaction_history' && node.id === 'button_672' && !movement?.importId) return null
+    if (id === 'income_new' && node.children?.some(child => child.id === 'input_2206')) return { ...node,
+      children: node.children.flatMap(child => child.id === 'input_2206' ? [child, { id: 'finance-income-account', component: 'select',
+        props: { labelKey: 'configuration.incomeAccount', value: 'main', options: settingsAccountOptions(session) } },
+      { id: incomeCategoryField, component: 'select',
+        props: { labelKey: 'configuration.incomeCategory', value: newFinanceCategory(session, 'income', 'Income')?.id ?? '',
+          options: financeCategoryOptions(session, 'Income') } }] : [child]) }
     if (id === 'income_saved' && node.id === 'paragraph_2209' && movement) return movementTable(movement)
     if (id === 'transaction_new' && node.id === 'select_624') {
       const income = financeField(session, id, 'select_617', 'Expense') === 'Income'
-      return { ...node, props: { ...node.props, options: income ? ['Client income'] : ['Office supplies', 'Meals', 'Travel'],
-        placeholder: income ? 'Client income' : 'Office supplies' } }
+      return { ...node, props: { ...node.props, options: financeCategoryOptions(session, income ? 'Income' : 'Expense'),
+        value: newFinanceCategory(session, financeField(session, id, 'select_624', income ? 'income' : 'office'),
+          income ? 'Income' : 'Expense')?.id ?? '' } }
     }
     if (id === 'transaction_edit' && node.id === 'select_641' && movement) return { ...node,
-      props: { ...node.props, options: movement.kind === 'income' ? [movement.category]
-        : [...new Set([movement.category, 'Office supplies', 'Software', 'Travel'])] } }
+      props: { ...node.props, options: [{ value: movement.categoryId ?? movement.category, label: movement.category },
+        ...financeCategoryOptions(session, movement.kind === 'income' ? 'Income' : 'Expense')
+          .filter(item => item.value !== (movement.categoryId ?? movement.category))] } }
     if (['select_619', 'select_642', 'select_677', 'select_678'].includes(node.id)) {
       const movementCurrency = id === 'transaction_edit' ? movement?.currency : undefined
       const transfer = id === 'transfer_new' ? session.records.ledger.transferReview : undefined
