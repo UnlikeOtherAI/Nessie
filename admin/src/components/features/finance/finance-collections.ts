@@ -2,6 +2,14 @@ import { boundProps, visibleNode, type MockNode, type MockScreen, type MockState
 
 export const isFinanceRecord = (node: MockNode): boolean => node.component === 'section'
   && Boolean(node.interaction?.some(action => action.type === 'navigation'))
+/** Keep authored title/detail/value lanes; a disclosure icon is decoration, never another value. */
+export const financeRecordParts = (node: MockNode, state: MockState) => {
+  const children = node.children?.filter(child => visibleNode(child, state)) ?? []
+  const label = children.find(child => child.component === 'stack')
+  const title = label?.children?.filter(child => visibleNode(child, state)) ?? children.filter(child => child.component === 'text')
+  return { node, title: title.slice(0, 1), detail: label ? title.slice(1) : [],
+    value: children.filter(child => child !== label && child.component !== 'icon' && (label || child !== title[0])) }
+}
 export const financeNodeText = (node: MockNode, state: MockState): string =>
   [boundProps(node, state).text ?? '', ...node.children?.map(child => financeNodeText(child, state)) ?? []].join(' ')
 

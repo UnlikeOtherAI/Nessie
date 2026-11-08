@@ -39,6 +39,7 @@ import { ledgerMovementForScreen } from './ledger-identity'
 import { beginFileSelection, finishFileSelection, fileScreens, inspectReceiptFile } from './receipt-files'
 import { editIntakeField, intakeFieldValues } from './intake-rules'
 import { isReceiptSourceScreen, receiptOriginal } from './receipt-source'
+import { sharedFinanceFieldErrors } from './finance-field-errors'
 
 const loadScreens = async (phone: boolean) => {
   const [desktop, mobile] = await Promise.all([import('./data/desktop.json'),
@@ -127,7 +128,7 @@ export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId }: {
   }
   const runtime: MockRuntime = {
     screenId,
-    fieldErrors: invoiceFieldErrors(screenId, snapshot),
+    fieldErrors: { ...sharedFinanceFieldErrors(screenId, snapshot), ...invoiceFieldErrors(screenId, snapshot) },
     state: snapshot.state,
     labels: { 'business-record-invoice-payment': t('recordPayment'), 'business-overage-entry': t('allocateReceipt'),
       'business-supplier-defaults': t('supplierDefaults'), 'business-payment-cash': t('viewAccount'),
@@ -208,9 +209,11 @@ export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId }: {
     <PageBody>
       <div className="grid min-w-0 gap-3">
       {downloadFailed ? <p role="alert">{t('downloadFailed')}</p> : null}
-      {settingsError(snapshot, screenId) ? <Notice tone="danger" role="alert">
+      {settingsError(snapshot, screenId) && !Object.values(runtime.fieldErrors ?? {}).some(issue =>
+        (typeof issue === 'string' ? issue : issue.key).startsWith('validation.')) ? <Notice tone="danger" role="alert">
         {t(`validation.${settingsError(snapshot, screenId)}`)}</Notice> : null}
-      {snapshot.records.ledger.error?.screen === screenId
+      {snapshot.records.ledger.error?.screen === screenId && !Object.values(runtime.fieldErrors ?? {}).some(issue =>
+        typeof issue === 'string' && issue.startsWith('ledgerValidation.'))
         ? <Notice tone="danger" role="alert">{t(`ledgerValidation.${snapshot.records.ledger.error.key}`)}</Notice> : null}
       {!title ? <p role="alert">{t('notFound')}</p> : !screen ? <p role="status">{t('loading')}</p>
         : <div className="grid min-w-0 gap-3">

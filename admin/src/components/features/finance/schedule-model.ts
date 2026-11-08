@@ -53,23 +53,36 @@ export const scheduleFromEditor = (editor: SettingsEditor, previous?: ScheduleRe
     weekdays: [v.monday === 'true' ? 1 : 0, v.wednesday === 'true' ? 3 : 0].filter(Boolean),
     ending: v.ending!, count: Number(v.count), end: v.end!, missing: v.missing!, timezone: v.timezone!, status: 'active' }
 }
-export const validateSchedule = (record: ScheduleRecord): string | undefined => {
-  if (!record.name || !validFinanceAmount(record.amount, accountCurrency(record.account))
-    || !validFinanceDate(record.start) || record.account.startsWith('Old ')) return 'settingsSchedule'
-  if (!Number.isInteger(record.interval) || record.interval < 1 || record.interval > 1000
-    || record.kind === 'Weekly' && !record.weekdays.length) return 'scheduleInterval'
-  if (!Number.isInteger(record.day) || record.day < 1 || record.day > 31
-    || !Number.isInteger(record.month) || record.month < 1 || record.month > 12) return 'settingsSchedule'
+export type ScheduleValidation = { key: string; fields: (keyof ScheduleRecord)[] }
+/** The existing rules also identify the rejected controls; readers must not recreate these rules. */
+export const scheduleValidation = (record: ScheduleRecord): ScheduleValidation | undefined => {
+  const required: (keyof ScheduleRecord)[] = []
+  if (!record.name) required.push('name')
+  if (!validFinanceAmount(record.amount, accountCurrency(record.account))) required.push('amount')
+  if (!validFinanceDate(record.start)) required.push('start')
+  if (record.account.startsWith('Old ')) required.push('account')
+  if (required.length) return { key: 'settingsSchedule', fields: required }
+  const interval: (keyof ScheduleRecord)[] = []
+  if (!Number.isInteger(record.interval) || record.interval < 1 || record.interval > 1000) interval.push('interval')
+  if (record.kind === 'Weekly' && !record.weekdays.length) interval.push('weekdays')
+  if (interval.length) return { key: 'scheduleInterval', fields: interval }
+  const date: (keyof ScheduleRecord)[] = []
+  if (!Number.isInteger(record.day) || record.day < 1 || record.day > 31) date.push('day')
+  if (!Number.isInteger(record.month) || record.month < 1 || record.month > 12) date.push('month')
+  if (date.length) return { key: 'settingsSchedule', fields: date }
   if (record.kind === 'Yearly' && record.day > new Date(Date.UTC(2028, record.month, 0)).getUTCDate()) {
-    return 'settingsSchedule'
+    return { key: 'settingsSchedule', fields: ['day'] }
   }
   if (record.ending === 'After a number of entries' && (!Number.isInteger(record.count) || record.count < 1)) {
-    return 'settingsSchedule'
+    return { key: 'settingsSchedule', fields: ['count'] }
   }
-  if (record.ending === 'On a date' && (!validFinanceDate(record.end) || record.end < record.start)) return 'scheduleEnd'
-  if (!previewSchedule(record).length) return 'settingsSchedule'
+  if (record.ending === 'On a date' && (!validFinanceDate(record.end) || record.end < record.start)) {
+    return { key: 'scheduleEnd', fields: ['end'] }
+  }
+  if (!previewSchedule(record).length) return { key: 'settingsSchedule', fields: ['start', 'ending', 'end'] }
   return undefined
 }
+export const validateSchedule = (record: ScheduleRecord): string | undefined => scheduleValidation(record)?.key
 
 /** Bounded local calendar preview; it never executes a clock or posts money. */
 export const previewSchedule = (record: ScheduleRecord, limit = 3): string[] => {

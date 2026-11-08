@@ -49,7 +49,8 @@
     "supplier": "Introduzca el nombre del proveedor y un correo de facturación válido, o deje el correo vacío.",
     "credit": "Introduzca un abono positivo que no supere el total de la factura y un motivo.",
     "cancelPaid": "No se puede cancelar una factura con pagos asignados. Revise sus pagos o prepare un abono.",
-    "delivery": "Introduzca un asunto y un mensaje."
+    "delivery": "Introduzca un asunto y un mensaje.",
+    "scheduleWeekdays": "Elija al menos un día de la semana."
   },
   "list": {
     "records": "Registros",

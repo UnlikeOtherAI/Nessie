@@ -63,6 +63,7 @@ export const financeButton = (id: string, label: string, route: string): MockNod
 export const financeRecordRow = (id: string, title: string, summary: string, value: string,
   route: string, movement?: string): MockNode => ({
   id, component: 'section', layout: { type: 'row', gap: 12 },
+  presentation: { kind: 'record', numericValue: true },
   interaction: [...movement ? [{ type: 'set_state' as const, stateKey: 'finance_movement', value: movement }] : [],
     { type: 'navigation', targetRoute: route }],
   children: [{ id: `${id}-label`, component: 'stack', children: [

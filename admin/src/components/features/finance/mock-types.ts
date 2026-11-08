@@ -11,6 +11,8 @@ export type MockAction = {
 export type MockNode = {
   id: string
   component: string
+  /** Rendering intent, supplied by the owning projection, never inferred from row count or values. */
+  presentation?: FinanceNodePresentation
   props?: Record<string, unknown>
   children?: MockNode[]
   layout?: { type?: string; columns?: number; gap?: number; separators?: string }
@@ -20,6 +22,11 @@ export type MockNode = {
   visibility?: { condition: { type: string; scope?: string; key?: string; equals?: MockValue } }
   interaction?: MockAction[]
 }
+export type FinanceNodePresentation =
+  | { kind: 'facts'; label: string; value: string; numericRows?: number[] }
+  | { kind: 'table'; numericColumns?: string[]; stack?: boolean }
+  | { kind: 'calendar' }
+  | { kind: 'record'; numericValue?: boolean }
 export type MockScreen = {
   id: string
   content: MockNode[]
@@ -30,7 +37,7 @@ export type MockRuntime = {
   screenId?: string
   state: MockState
   fields: Record<string, string>
-  fieldErrors?: Record<string, string>
+  fieldErrors?: Record<string, string | FinanceFieldIssue>
   act: (actions: MockAction[], nodeId?: string) => void
   labels?: Record<string, string>
   compactControls?: boolean
@@ -38,6 +45,8 @@ export type MockRuntime = {
   files?: (id: string, files: File[]) => void
   navigate: (route: string) => void
 }
+/** Multiple choices may describe one group error, announced once by its first visible control. */
+export type FinanceFieldIssue = { key: string; group: string; render: boolean }
 
 export const mockText = (value: unknown): string => value == null ? '' : String(value)
 

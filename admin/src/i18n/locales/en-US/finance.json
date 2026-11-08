@@ -49,7 +49,8 @@
     "supplier": "Enter a supplier name and a valid billing email, or leave the email empty.",
     "credit": "Enter a positive credit within the invoice total and a reason.",
     "cancelPaid": "An invoice with allocated payments cannot be canceled. Review its payments or prepare a credit.",
-    "delivery": "Enter a subject and a message."
+    "delivery": "Enter a subject and a message.",
+    "scheduleWeekdays": "Choose at least one weekday."
   },
   "list": {
     "records": "Records",
