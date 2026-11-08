@@ -48,7 +48,8 @@ try {
       && documentProbeState.worker && documentProbeState.css && documentProbeState.image
       && documentProbeState.wasm && documentProbeState.cycle && documentProbeState.frame && (documentProbeState.worklet || documentProbeState.workletError), null, {timeout:10000})
   } catch (error) {
-    process.stdout.write(JSON.stringify(await page.evaluate(() => globalThis.documentProbeState)) + '\n')
+    process.stdout.write(JSON.stringify(await page.evaluate(() => ({state:globalThis.documentProbeState,
+      frames:[...document.querySelectorAll('iframe')].map(frame => frame.srcdoc)}))) + '\n')
     throw error
   }
   const result = await page.evaluate(() => documentProbeState)
