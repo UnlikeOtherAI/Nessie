@@ -153,3 +153,8 @@ all five owner-confirmation tests then passed with no skips through Turbo.
 The dedicated database shut down cleanly. The gate documentation now states
 that database prerequisite explicitly. The API source exercised was 03331b8b9b;
 subsequent parent changes only advance the executor pin and verification docs.
+
+Executor PR #22 merged as 30ba47d5bef31b0960b77215b468d9ca7277c0d3
+after Verify and all Linux/macOS/Windows native CI checks passed. The Nessie
+parent pin now names that merged revision. This is source integration, not
+an installed release or completion of the live subscription task.
