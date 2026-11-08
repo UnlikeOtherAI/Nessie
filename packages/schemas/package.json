@@ -11,6 +11,10 @@
     "./custom-theme": {
       "types": "./src/custom-theme.ts",
       "default": "./dist/custom-theme.js"
+    },
+    "./finance-money": {
+      "types": "./src/finance-money.ts",
+      "default": "./dist/finance-money.js"
     }
   },
   "scripts": {
