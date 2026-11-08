@@ -101,7 +101,7 @@ try {
         if (path === '/api/billing/recurring-addons') return scenario === 'addons-unavailable'
           ? route.fulfill({ status: 503, json: { error: { code: 'BILLING_ADDONS_UNAVAILABLE', message: 'Unavailable' } } })
           : json(addon.recurring_addons)
-        if (path.endsWith('/recurring-addons/cancellation/preview')) {
+        if (path.startsWith('/api/billing/recurring-addons/subscriptions/') && path.endsWith('/cancellation/preview')) {
           writes.push({ path, body: route.request().postDataJSON() })
           return json(addon.cancellation_preview)
         }

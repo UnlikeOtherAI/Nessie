@@ -142,7 +142,7 @@ const managerAddons = (
   addons: Financial['addons_response'],
 ): Extract<Financial['addons_response'], { viewer: { role: 'billing_manager' } }> => {
   if (!isManagerAddons(addons)) {
-    throw new UoaBillingError('BILLING_MANAGER_REQUIRED', 'Only organisation and team admins can view billing.', 403)
+    throw new UoaBillingError('UOA_BILLING_FORBIDDEN', 'Only organisation and team admins can view billing.', 403)
   }
   return addons
 }
