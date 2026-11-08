@@ -38,15 +38,18 @@ try {
   browser = await launchBrowser()
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'en-GB' })
-    const page = await context.newPage(), errors = [], requests = []
-    currentPage = page
-    page.setDefaultTimeout(15000)
-    page.on('pageerror', error => errors.push(String(error)))
-    page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
-    page.on('request', request => { if (/\/api\//.test(request.url())) requests.push(request.url()) })
+    let page = await context.newPage()
+    const errors = [], requests = []
     const screen = id => page.locator(`[data-finance-screen="${id}"]`).filter({ visible: true })
     const wait = async id => { await screen(id).waitFor(); await page.evaluate(() => document.fonts.ready) }
     const start = async (id, menu = false, retained = false) => {
+      await page.close()
+      page = await context.newPage()
+      currentPage = page
+      page.setDefaultTimeout(15000)
+      page.on('pageerror', error => errors.push(String(error)))
+      page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
+      page.on('request', request => { if (/\/api\//.test(request.url())) requests.push(request.url()) })
       await page.goto(`${ADMIN_URL}/e2e/finance-mock/index.html?screen=${id}${menu ? '&entry=menu' : ''}`
         + (retained ? `&retained=${width === 1280 ? 'split' : '1'}` : ''),
         { waitUntil: 'domcontentloaded', timeout: 120000 })
