@@ -277,7 +277,12 @@
     "accountCurrency": "Měna účtu",
     "openingBalance": "Počáteční zůstatek",
     "noAccounts": "Retail zatím nemá žádné účty. Přidejte první účet tohoto týmu.",
-    "noReceipts": "Retail zatím nemá žádné účtenky. Přidejte originál, který chcete zkontrolovat."
+    "noReceipts": "Retail zatím nemá žádné účtenky. Přidejte originál, který chcete zkontrolovat.",
+    "noTransactions": "Retail zatím nemá žádné transakce.",
+    "noInvoices": "Retail zatím nemá žádné faktury.",
+    "noSuppliers": "Retail zatím nemá žádné dodavatele.",
+    "noSchedules": "Retail zatím nemá žádné plánované položky.",
+    "noReports": "Retail zatím nemá žádné přehledy."
   },
   "cashJoins": {
     "cancelTask": "Zrušit přiřazování transakce",

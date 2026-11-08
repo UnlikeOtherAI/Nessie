@@ -19,6 +19,11 @@ const sourceHashes = Object.fromEntries(await Promise.all(sourcePaths.map(async 
   createHash('sha256').update(base ? git('show', `${requiredBase}:${path}`) : await readFile(resolve(REPO_ROOT, path))).digest('hex')])) )
 const assigned = JSON.parse(await readFile(resolve(REPO_ROOT,
   'docs/testing/finance-mock/completeness-20261107/layout/assignments.json'), 'utf8')).groups.find(group => group.id === '01').ids
+// Run both immutable base and final in one owned mutex slot, with no overlapping servers or browsers.
+if (!base) execFileSync(process.execPath, [resolve(REPO_ROOT, 'admin/e2e/finance-mock/page-finishing/01-home-access.mjs')], {
+  cwd: REPO_ROOT, env: { ...process.env, FINANCE_HOME_ACCESS_BASE: '1', FINANCE_EVIDENCE_DIR: resolve(output, '../before') },
+  stdio: 'inherit',
+})
 await mkdir(output, { recursive: true })
 const server = await startBusinessServer({ cacheName: `home-access-${base ? 'before' : 'after'}`,
   immutableRevision: base ? requiredBase : undefined })
@@ -139,6 +144,11 @@ try {
       await page.getByRole('button', { name: /^Back from/ }).click(); await wait('retail_accounts')
       await row('Shop float'); await wait('retail_account'); await screen('retail_account').locator('dl').waitFor()
       record('Saved account facts and ordinary list/Back/reopen preserve account identity')
+    }
+    for (const [label, id] of [['Transactions', 'retail_transactions'], ['Invoices', 'retail_invoices'],
+      ['Suppliers', 'retail_suppliers'], ['Scheduled entries', 'retail_schedules'], ['Reports', 'retail_reports']]) {
+      await menu(label); await wait(id); await capture(`${id.replaceAll('_', '-')}-empty`, id)
+      if (!base) assert.match(await screen(id).innerText(), /No .* in Retail yet\./)
     }
     await menu('Receipts'); await wait('retail_receipts'); await capture('retail-receipts-empty', 'retail_receipts')
     await click('Add receipt'); await wait('retail_capture'); await click('Review receipt'); await wait('retail_capture')
