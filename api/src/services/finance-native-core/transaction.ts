@@ -1,0 +1,124 @@
+import { randomUUID } from 'node:crypto'
+import type { Prisma, PrismaClient } from '@prisma/client'
+import type { z } from 'zod'
+import { FinanceNativeReceiptSchema, type AuthorizedActionContext, type FinanceNativeAction,
+  type FinanceNativeAttribution, type FinanceNativeMutationResult } from '@nessie/schemas'
+import { FinanceNativeAccessError, prepareFinanceNativeAccess, type FinanceNativeRequirement,
+  type FinanceNativeRuntime } from '../finance-native-access.js'
+import { financeNativeInputCommitment, freezeFinanceNativeIntent } from './commitment.js'
+import { FinanceNativeCoreError, refuseFinanceNativeCore as refuse } from './errors.js'
+
+type Command = { contractVersion: 1; ledgerId: string; key: string }
+export type FinanceNativeTransaction = {
+  readonly tx: Prisma.TransactionClient
+  readonly organizationId: string
+  readonly teamId: string
+  readonly ledgerId: string
+  readonly operationId: string
+  readonly actor: AuthorizedActionContext
+}
+/** Trusted service code, never a request payload or runtime-provided callback. Validate locks/source/rules here. */
+export type FinanceNativeWriter<C extends Command> = {
+  readonly schema: z.ZodType<C>
+  readonly action: FinanceNativeAction
+  prepare(context: FinanceNativeTransaction, command: C): Promise<{
+    resultId: string
+    apply(): Promise<void>
+  }>
+}
+const requirements: Record<FinanceNativeAction, FinanceNativeRequirement> = {
+  'issuer.configure': { resourceType: 'finance_issuer', action: 'admin' },
+  'series.create': { resourceType: 'finance_issuer', action: 'admin' },
+  'invoice.issue': { resourceType: 'finance_invoice', action: 'create' },
+  'credit.issue': { resourceType: 'finance_credit', action: 'create' },
+  'settlement.record': { resourceType: 'finance_settlement', action: 'create' },
+  'allocation.create': { resourceType: 'finance_settlement', action: 'link' },
+  'allocation.reverse': { resourceType: 'finance_settlement', action: 'revoke' },
+  'refund.record': { resourceType: 'finance_settlement', action: 'create' },
+  'association.remap': { resourceType: 'finance_invoice', action: 'assign' },
+}
+export const financeNativeRequirement = (action: FinanceNativeAction): FinanceNativeRequirement =>
+  ({ ...requirements[action] })
+export const financeNativeAttribution = (actor: AuthorizedActionContext): FinanceNativeAttribution => {
+  const humanSubject = actor.actionContext.uoaIdentity?.subject
+    ?? (actor.actor.actorType === 'user' ? actor.actor.actorId : actor.actionContext.effectiveUserId)
+  if (!humanSubject) return refuse('scope_not_found')
+  return { humanSubject, agentId: actor.actionContext.agentId
+    ?? (actor.actor.actorType === 'agent' ? actor.actor.actorId : null) }
+}
+export const lockFinanceNativeLedger = async (tx: Prisma.TransactionClient, ledgerId: string): Promise<void> => {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${'finance-native:' + ledgerId}::text, 0))`
+}
+export const financeNativeReceipt = (row: Prisma.FinanceNativeOperationGetPayload<{ include: { event: true } }>) => {
+  if (!row.event) return refuse('transaction_failed')
+  return FinanceNativeReceiptSchema.parse({ id: row.id, ledgerId: row.ledgerId, key: row.key,
+    contractVersion: row.contractVersion, action: row.action, inputHash: row.inputHash, resultId: row.resultId,
+    actor: { humanSubject: row.humanSubject, agentId: row.agentId }, outcome: 'committed',
+    sequence: row.event.sequence.toString(), knownAt: row.event.knownAt.toISOString(),
+    effectiveAt: row.event.effectiveAt.toISOString() })
+}
+
+/** One original attempt; never refresh its authority inside locks, on replay or at response delivery. */
+export const executeFinanceNativeMutation = async <C extends Command>(db: PrismaClient,
+  source: AuthorizedActionContext, input: unknown, writer: FinanceNativeWriter<C>,
+  runtime?: FinanceNativeRuntime): Promise<FinanceNativeMutationResult> => {
+  const command = freezeFinanceNativeIntent(writer.schema.parse(input))
+  const inputHash = financeNativeInputCommitment(writer.action, command)
+  const access = await prepareFinanceNativeAccess(db, source, financeNativeRequirement(writer.action), runtime)
+  // Refuse unsupported agent output before any work. No independent view grant is added to an effect.
+  await access.recheckDelivery(db)
+  let result: FinanceNativeMutationResult
+  try {
+    result = await db.$transaction(async tx => {
+      if (writer.action === 'invoice.issue') await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(
+        ${'finance-drafts:' + access.organizationId + ':' + access.teamId}::text, 0))`
+      if (writer.action === 'issuer.configure') await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(
+        ${'finance-native-scope:' + access.organizationId + ':' + access.teamId}::text, 0))`
+      await lockFinanceNativeLedger(tx, command.ledgerId)
+      const actor = await access.consume(tx)
+      const scope = { id: command.ledgerId, organizationId: access.organizationId, teamId: access.teamId }
+      let ledger = await tx.financeNativeLedger.findFirst({ where: scope, select: { id: true } })
+      if (!ledger && writer.action === 'issuer.configure') {
+        await access.consume(tx)
+        await tx.financeNativeLedger.createMany({ data: scope, skipDuplicates: true })
+        ledger = await tx.financeNativeLedger.findFirst({ where: scope, select: { id: true } })
+      }
+      if (!ledger) return refuse('scope_not_found')
+      const original = await tx.financeNativeOperation.findFirst({
+        where: { ledgerId: command.ledgerId, key: command.key }, include: { event: true },
+      })
+      const attribution = financeNativeAttribution(actor)
+      if (original) {
+        if (original.action !== writer.action || original.contractVersion !== command.contractVersion
+          || original.inputHash !== inputHash || original.humanSubject !== attribution.humanSubject
+          || original.agentId !== attribution.agentId) return refuse('operation_collision')
+        await access.consume(tx)
+        return { receipt: financeNativeReceipt(original), replayed: true }
+      }
+      const operationId = randomUUID()
+      const context: FinanceNativeTransaction = { tx, organizationId: access.organizationId,
+        teamId: access.teamId, ledgerId: command.ledgerId, operationId, actor }
+      const effect = await writer.prepare(context, command)
+      await access.consume(tx)
+      await tx.financeNativeOperation.create({ data: { id: operationId, ledgerId: command.ledgerId,
+        key: command.key, contractVersion: 1, inputHash, ...attribution,
+        action: writer.action, resultId: effect.resultId } })
+      await effect.apply()
+      await tx.financeNativeEvent.create({ data: { ledgerId: command.ledgerId, sequence: 0n,
+        operationId, kind: writer.action, entityId: effect.resultId, effectiveAt: new Date(0) } })
+      const committed = await tx.financeNativeOperation.findFirstOrThrow({
+        where: { ledgerId: command.ledgerId, id: operationId }, include: { event: true },
+      })
+      const receipt = financeNativeReceipt(committed)
+      await access.consume(tx)
+      return { receipt, replayed: false }
+    }, { isolationLevel: 'ReadCommitted', maxWait: 5000, timeout: 15000 })
+  } catch (error) {
+    await access.recheckDelivery(db)
+    if (error instanceof FinanceNativeCoreError || error instanceof FinanceNativeAccessError) throw error
+    // A transaction/transport error is not evidence of non-acceptance; reconcile the original key.
+    throw new FinanceNativeCoreError('transaction_failed', error)
+  }
+  await access.recheckDelivery(db)
+  return result
+}

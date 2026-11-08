@@ -16701,6 +16701,7 @@ model FinanceNativeIssuerVersion {
   version Int
   configuration Json
   configurationHash String @map("configuration_hash")
+  commercialProfile Json? @map("commercial_profile")
   operationId String @map("operation_id") @db.Uuid
   issuer FinanceNativeIssuer @relation(fields: [ledgerId, issuerId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction)
   operation FinanceNativeOperation @relation(fields: [ledgerId, operationId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction)
@@ -16738,6 +16739,7 @@ model FinanceNativeOperation {
   key String @db.Uuid
   contractVersion Int @map("contract_version")
   inputHash String @map("input_hash")
+  writerTransactionId String @default(dbgenerated("(pg_current_xact_id())::text")) @map("writer_transaction_id")
   humanSubject String @map("human_subject")
   agentId String? @map("agent_id") @db.Uuid
   action String
@@ -16747,6 +16749,7 @@ model FinanceNativeOperation {
   issuerVersion FinanceNativeIssuerVersion?
   series FinanceNativeSeries?
   document FinanceNativeDocument?
+  documentEvidence FinanceNativeDocumentEvidence?
   association FinanceNativeAssociation?
   settlement FinanceNativeSettlement?
   allocation FinanceNativeAllocation?
@@ -16754,6 +16757,7 @@ model FinanceNativeOperation {
   refund FinanceNativeRefund?
   @@unique([ledgerId, id])
   @@unique([ledgerId, key])
+  @@unique([ledgerId, writerTransactionId])
   @@map("finance_native_operations")
 }
 
@@ -16792,6 +16796,7 @@ model FinanceNativeDocument {
   debtorBinding FinanceClientBinding @relation(fields: [debtorBindingId], references: [id], onDelete: Restrict, onUpdate: NoAction)
   operation FinanceNativeOperation @relation(fields: [ledgerId, operationId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction)
   components FinanceNativeDocumentComponent[]
+  legalEvidence FinanceNativeDocumentEvidence?
   associations FinanceNativeAssociation[]
   allocatedCredits FinanceNativeAllocation[] @relation("FinanceNativeCreditSource")
   receivedAllocations FinanceNativeAllocation[] @relation("FinanceNativeInvoiceDestination")
@@ -16941,4 +16946,21 @@ model FinanceNativeEvent {
   @@index([ledgerId, effectiveAt, sequence])
   @@unique([ledgerId, operationId])
   @@map("finance_native_events")
+}
+
+/// Full immutable country input/result and minimum retention floor. No customer delivery is asserted.
+model FinanceNativeDocumentEvidence {
+  ledgerId String @map("ledger_id") @db.Uuid
+  documentId String @map("document_id") @db.Uuid
+  operationId String @map("operation_id") @db.Uuid
+  rules Json
+  evidenceHash String @map("evidence_hash")
+  minimumRetainThrough DateTime @map("minimum_retain_through") @db.Date
+  legalHold Boolean @map("legal_hold")
+  preparation Json
+  document FinanceNativeDocument @relation(fields: [ledgerId, documentId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction)
+  operation FinanceNativeOperation @relation(fields: [ledgerId, operationId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction)
+  @@id([ledgerId, documentId])
+  @@unique([ledgerId, operationId])
+  @@map("finance_native_document_evidence")
 }
