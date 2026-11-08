@@ -44,7 +44,10 @@ try {
       .or(page.getByRole('button', { name: new RegExp(text) })).first().click()
     const menu = async name => {
       const dialog = page.getByRole('dialog')
-      if (await dialog.count()) await dialog.last().getByRole('button', { name: 'Close', exact: true }).click()
+      for (let depth = 0; depth < 8 && await dialog.count(); depth++) {
+        await dialog.last().getByRole('button', { name: 'Close', exact: true }).click()
+      }
+      assert.equal(await dialog.count(), 0, 'close nested tasks before using the underlying menu')
       if (width === 390 && !await page.getByRole('navigation', { name: 'Finance', exact: true }).isVisible()) await click('Finance menu')
       await page.getByRole('navigation', { name: 'Finance', exact: true }).getByRole('link', { name, exact: true }).click()
     }
