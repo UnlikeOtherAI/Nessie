@@ -13,8 +13,7 @@ try {
   Get-CimInstance Win32_Processor | Format-List LoadPercentage
   $env:NODE_OPTIONS = '--max-old-space-size=5120'
   if ($Mode -eq 'type') {
-    pnpm exec tsc --noEmit --strict --skipLibCheck --target ES2023 --module ESNext --moduleResolution Bundler `
-      --esModuleInterop --resolveJsonModule admin/test/finance-session-receipt-presentation.test.ts
+    node admin/e2e/finance-mock/page-finishing/02-types.mjs
   } else {
     if (Get-NetTCPConnection -LocalPort 6802,6803 -State Listen -ErrorAction SilentlyContinue) {
       throw 'An assigned receipt verification port is occupied; no other service was stopped.'

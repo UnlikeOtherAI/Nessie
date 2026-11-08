@@ -8,6 +8,7 @@ import { currencyCode, currencyPrecision, receiptLineTotals, receiptMoney, recei
 import { receiptHome } from './receipt-record'
 import type { MockNode, MockScreen } from './mock-types'
 import { selectedReceiptIds } from './receipt-collections'
+import { presentReceiptReview } from './receipt-review-presentation'
 
 const knownRows = new Set(['receipt_review', 'receipt_ready', 'receipt_ready_linked', 'receipt_ready_unlinked',
   'receipt_fx', 'receipt_fx_ready', 'duplicate_compare', 'receipt_duplicate', 'office_email_review', 'office_email_ready',
@@ -206,5 +207,5 @@ export const projectReceiptRecord = (source: MockScreen, id: string, session: Fi
   }])
   if ((id.includes('source') || id.startsWith('evidence_view')) && !sourceAvailable) result = appendFinanceContent(result,
     [{ ...financeParagraph('receipt-source-unavailable', ''), props: { textKey: 'receipts.sourceUnavailable' } }])
-  return result
+  return presentReceiptReview(result, id)
 }

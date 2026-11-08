@@ -8,6 +8,7 @@ import { Notice, type NoticeTone } from '../../primitives/Notice'
 import { Pill } from '../../primitives/Pill'
 import { SkeletonBlock } from '../../primitives/Skeleton'
 import { FormActions } from '../../shared/FormActions'
+import { EmptyState } from '../../shared/EmptyState'
 import { FinanceRecordRows } from './FinanceRecordRows'
 import { financeNodeText, isFinanceRecord, isFinanceRecordGroup } from './finance-collections'
 import { MockFields } from './MockFields'
@@ -132,7 +133,8 @@ const MockNodeView = ({ node, runtime }: { node: MockNode; runtime: MockRuntime 
         : <MockNodeView key={child.id} node={child} runtime={runtime} />)}
     </div>
       return <div className={Number(props.columns) > 2 ? 'grid min-w-0 gap-1'
-      : Number(props.columns) > 1 ? 'grid min-w-0 gap-5 md:grid-cols-2' : 'grid min-w-0 gap-5'}
+      : Number(props.columns) > 1 ? `grid min-w-0 gap-5 md:grid-cols-2${node.presentation?.kind === 'comparison'
+        ? ' items-start' : ''}` : 'grid min-w-0 gap-5'}
       style={Number(props.columns) > 2
         ? { gridTemplateColumns: `repeat(${Number(props.columns)}, minmax(0, 1fr))` } : undefined}>{children}</div>
     case 'table': return <FinanceTable node={node} props={props} />
@@ -159,7 +161,9 @@ const MockNodeView = ({ node, runtime }: { node: MockNode; runtime: MockRuntime 
       </li>)}</ol>
     case 'progress': return <label className="grid gap-2 text-sm">{mockText(props.label)}
       <progress className="w-full" max={100} value={props.indeterminate ? undefined : Number(props.value)} /></label>
-    case 'empty_state': return <div className="grid gap-3 py-8 text-center">
+    case 'empty_state': return node.presentation?.kind === 'empty'
+      ? <EmptyState title={mockText(props.title)} action={children}>{text}</EmptyState>
+      : <div className="grid gap-3 py-8 text-center">
       <h2 className="text-lg font-semibold">{mockText(props.title)}</h2><p>{text}</p>{children}</div>
     case 'skeleton': return <div aria-busy="true" className="grid gap-3">{Array.from({ length: Number(props.lines ?? 3) }, (_, index) =>
       <SkeletonBlock key={index} className="h-6" />)}</div>
