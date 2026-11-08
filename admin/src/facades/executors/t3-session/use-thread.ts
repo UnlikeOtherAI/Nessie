@@ -1,104 +1,119 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import * as Option from 'effect/Option'
 import type { BrowserThreadHost, ThreadState } from '@nessie/t3-session-source/client'
-import type { ExecutorT3DetailUnavailableReason } from '@nessie/schemas/t3-session/detail'
 import { getBaseUrl, getExecutorApiOrigin } from '../../../lib/api-client'
 import { t3DetailScopeKey } from './connection'
 import { connectResolvedT3Detail } from './producer'
 import type { useSessionDetail } from './use-detail'
-import type { T3ItemInput } from './original-types'
+import { assertT3ThreadLifetime, bindT3ThreadPort, selectT3ThreadRead,
+  type T3ThreadBinding, type T3ThreadRead } from './thread-port'
 
 type Host = Awaited<ReturnType<typeof BrowserThreadHost.open>>
-type Read = { state?: ThreadState.EnvironmentThreadState; failed?: boolean; historyFailed?: boolean;
-  unavailable?: ExecutorT3DetailUnavailableReason }
 
-/** React owns the view lifetime; the original client owns synchronization, history and reconnect. */
+/** React binds a view lifetime; the original host alone produces state, history and synchronization. */
 export const useT3Thread = (detail: ReturnType<typeof useSessionDetail>) => {
-  const { result: resolution, producer, request, context } = detail
-  const [read, setRead] = useState<Read>({})
-  const host = useRef<{ value: Host; signal: AbortSignal } | undefined>(undefined)
-  useEffect(() => {
-    if (resolution?.state !== 'connectable') return
+  const { result: resolution, producer, request, context, key } = detail
+  const binding = useMemo(() => resolution?.state === 'connectable'
+    ? { content: context, requestKey: key, producer, request, resolution } : undefined,
+  [context, key, producer, request, resolution])
+  const [read, setRead] = useState<T3ThreadRead>()
+  const active = useRef<T3ThreadBinding | undefined>(undefined)
+  // Layout cleanup retires the previous host before the owning page registers its replacement's tools.
+  useLayoutEffect(() => {
+    if (!binding || resolution?.state !== 'connectable') return
     const controller = new AbortController()
     const signal = AbortSignal.any([controller.signal, context.signal])
+    active.current = binding
     let handle: Host | undefined
+    let latestState: ThreadState.EnvironmentThreadState | undefined
     let expiry: ReturnType<typeof setTimeout> | undefined
-    setRead({})
+    setRead({ binding })
+    const failHistory = () => setRead(previous => previous?.binding === binding && !signal.aborted
+      ? { ...previous, historyFailed: true } : previous)
     const open = async () => {
-      // Vite may proxy /api while the original source transport uses the declared direct API origin.
       const apiOrigin = import.meta.env.VITE_API_PUBLIC_URL ? getExecutorApiOrigin()
         : new URL(getBaseUrl() || window.location.origin, window.location.origin).origin
       const connected = await connectResolvedT3Detail(producer, request, resolution, apiOrigin, signal)
+      signal.throwIfAborted()
       if (connected.state === 'unavailable') {
-        setRead({ unavailable: connected.reason })
+        setRead({ binding, unavailable: connected.reason })
         return
       }
-      // A grant is not a live state. Only the original supervisor/state stream may publish one.
       const { BrowserThreadHost } = await import('@nessie/t3-session-source/client')
       signal.throwIfAborted()
-      const remaining = Date.parse(connected.authorizationExpiresAt) - Date.now()
-      if (remaining <= 0) throw new Error('T3_DETAIL_EXPIRED')
-      const originalThreadId = connected.identity.threadId
-      expiry = setTimeout(() => {
-        if (!signal.aborted) setRead({ unavailable: 'authority_expired' })
-        controller.abort()
-      }, Math.min(remaining, 2_147_483_647))
+      // No port, handler or callback retains the connected envelope or its bootstrap material.
+      const metadata = { identity: Object.freeze({ ...connected.identity }),
+        credentialScope: Object.freeze({ ...connected.credentialScope }), routeKey: connected.routeKey,
+        authorizationExpiresAt: connected.authorizationExpiresAt }
+      const scope = Object.freeze({ ...metadata,
+        scopeKey: t3DetailScopeKey(context.generation, { ...metadata, state: 'connectable' })
+          + ':' + crypto.randomUUID(),
+      })
+      const assertCurrent = () => {
+        assertT3ThreadLifetime(binding, active.current, signal, scope.authorizationExpiresAt)
+        if (!handle || !latestState) throw new Error('T3_DETAIL_STATE_UNAVAILABLE')
+        const projection = Option.getOrNull(latestState.data)
+        if (projection && projection.thread.id !== scope.identity.threadId) {
+          throw new Error('T3_DETAIL_IDENTITY_CHANGED')
+        }
+        return latestState
+      }
+      const publish = () => {
+        // Original callbacks can precede open's return. Publish only when its real handle also exists.
+        if (!handle || !latestState || signal.aborted || active.current !== binding) return
+        const port = bindT3ThreadPort({ ...scope, signal }, handle, assertCurrent, failHistory)
+        setRead({ binding, port })
+      }
+      const armExpiry = () => {
+        if (signal.aborted) return
+        const remaining = Date.parse(scope.authorizationExpiresAt) - Date.now()
+        if (!Number.isFinite(remaining) || remaining <= 0) {
+          latestState = undefined
+          setRead({ binding, unavailable: 'authority_expired' })
+          controller.abort()
+        } else expiry = setTimeout(armExpiry, Math.min(remaining, 2_147_483_647))
+      }
+      armExpiry()
+      signal.throwIfAborted()
       handle = await BrowserThreadHost.open({ connection: connected.connection,
-        threadId: originalThreadId,
-        scopeKey: t3DetailScopeKey(context.generation, resolution),
-        authorizationExpiresAt: connected.authorizationExpiresAt, signal,
-        onState: (state) => {
-          if (signal.aborted) return
+        threadId: scope.identity.threadId, scopeKey: scope.scopeKey,
+        authorizationExpiresAt: scope.authorizationExpiresAt, signal,
+        onState: state => {
+          if (signal.aborted || active.current !== binding) return
           const projection = Option.getOrNull(state.data)
-          if (projection && projection.thread.id !== originalThreadId) {
-            setRead({ failed: true })
+          if (projection && projection.thread.id !== scope.identity.threadId) {
+            setRead({ binding, failed: true })
             controller.abort()
             return
           }
-          setRead({ state })
+          latestState = state
+          publish()
         },
       })
       if (signal.aborted) { await handle.dispose(); return }
-      host.current = { value: handle, signal }
       void handle.closed.then(() => {
         if (expiry) clearTimeout(expiry)
+        latestState = undefined
         if (!signal.aborted) {
-          setRead({ unavailable: 'source_unavailable' })
+          setRead({ binding, unavailable: 'source_unavailable' })
           controller.abort()
         }
       })
+      publish()
     }
     void open().catch(() => {
-      if (!signal.aborted) { setRead({ failed: true }); controller.abort() }
+      if (!signal.aborted) { setRead({ binding, failed: true }); controller.abort() }
     })
     return () => {
       controller.abort()
+      latestState = undefined
+      if (active.current === binding) active.current = undefined
       if (expiry) clearTimeout(expiry)
-      if (host.current?.value === handle) host.current = undefined
-      // Host retains failed cleanup for retry; do not turn a cleanup rejection into a success or log credentials.
+      // The original host retains and retries failed persistent cleanup.
       void handle?.dispose().catch(() => undefined)
     }
-  }, [context, producer, request, resolution])
-  const loadEarlier = useCallback(async (throughEntryId?: string, workAnchorId?: string) => {
-    const current = host.current
-    if (!current || current.signal.aborted) return
-    try {
-      const result = await current.value.loadEarlier(throughEntryId, workAnchorId)
-      if (!current.signal.aborted && result._tag === 'error') {
-        setRead((previous) => ({ ...previous, historyFailed: true }))
-      }
-    } catch {
-      if (!current.signal.aborted) setRead((previous) => ({ ...previous, historyFailed: true }))
-    }
-  }, [])
-  const readItem = useCallback(async (input: T3ItemInput, signal: AbortSignal) => {
-    const current = host.current
-    if (!current) throw new Error('T3_DETAIL_CLOSED')
-    const lifetime = AbortSignal.any([signal, current.signal])
-    lifetime.throwIfAborted()
-    const item = await current.value.readItem(input, lifetime)
-    lifetime.throwIfAborted()
-    return item
-  }, [])
-  return { ...read, loadEarlier, readItem }
+  }, [binding, context, producer, request, resolution])
+  const selected = selectT3ThreadRead(binding, read)
+  return selected && { port: selected.port, failed: selected.failed,
+    historyFailed: selected.historyFailed, unavailable: selected.unavailable }
 }
