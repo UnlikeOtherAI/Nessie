@@ -44,9 +44,9 @@ export const financeExportText = (file: Pick<FinanceExport, 'format' | 'snapshot
     ? snapshot.kind === 'receipts' ? snapshot.rows.map(row => ({ id: row.id, reference: row.values.reference }))
       : { scope: snapshot.report.scope, movementIds: snapshot.report.sourceMovementIds }
     : snapshot, null, 2) + '\n'
-  if (file.columns === 'Reference only') return csv([['id', 'reference'], ...(snapshot.kind === 'receipts'
-    ? snapshot.rows.map(row => [row.id, row.values.reference])
-    : snapshot.report.sources.map(row => [row.movementId, row.movementId]))])
+  if (file.columns === 'Reference only') return snapshot.kind === 'receipts'
+    ? csv([['id', 'reference'], ...snapshot.rows.map(row => [row.id, row.values.reference])])
+    : csv([['sourceId'], ...snapshot.report.sourceMovementIds.map(id => [id])])
   if (snapshot.kind === 'receipts') return csv([
     ['id', 'revision', 'supplier', 'date', 'reference', 'net', 'tax', 'total', 'currency', 'category', 'status', 'sourceId'],
     ...snapshot.rows.map(row => [row.id, row.revision, row.values.supplier, row.values.date, row.values.reference,

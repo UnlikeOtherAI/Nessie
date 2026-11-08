@@ -58,6 +58,14 @@ export const runAgentExportsFlows = async ({ page, width, screen, wait, click, r
   assert.match(reportCsv.text, /missing-rate/); assert.match(reportCsv.text, /spendingMinor.*114800/)
   await wait('agent_file_downloaded'); await capture('file-download-result')
   assert.equal((await data()).records.agents.selectedExportId, reportFile)
+  await click('Return to result'); await wait('agent_export_done'); await click('Request another file'); await wait('agent_export')
+  await page.getByLabel('Columns', { exact: true }).selectOption('Reference only')
+  await click('Create file'); await wait('agent_export_done'); await click('Preview file'); await wait('agent_file')
+  await capture('report-reference-preview')
+  const references = await download('report-reference-csv')
+  assert.equal(references.text.trim().split('\r\n')[0], '"sourceId"')
+  assert.doesNotMatch(references.text, /originalAmount|convertedMinor|spendingMinor/)
+  await wait('agent_file_downloaded')
   console.log(`${width}: current report request, source identity and byte-verified CSV passed`)
 
   await menu('Receipts'); await wait('receipts')
@@ -90,6 +98,7 @@ export const runAgentExportsFlows = async ({ page, width, screen, wait, click, r
   await click('Request a file'); await wait('agent_export_done'); await click('Request another file'); await wait('agent_export')
   await page.getByLabel('Records', { exact: true }).selectOption('Only my selected receipts')
   await page.getByLabel('File format', { exact: true }).selectOption('JSON')
+  await page.getByLabel('Columns', { exact: true }).selectOption('All columns')
   await click('Create file'); await wait('agent_export_done'); await click('Preview file'); await wait('agent_file')
   await capture('selected-receipt-file')
   const receiptJson = await download('selected-receipt-json'), exported = JSON.parse(receiptJson.text)
@@ -131,6 +140,12 @@ export const runAgentExportsFlows = async ({ page, width, screen, wait, click, r
   await checkbox('Create files').check(); await checkbox('Use connected accounting tools').check()
   await click('Save access'); await wait('preferences'); await row('Agent access'); await click('Open conversation')
   await wait('agent_request'); await click('Request a file'); await wait('agent_export_done'); await capture('access-recovered')
+  await click('Continue conversation'); await wait('agent_request'); await click('Build a chart'); await wait('agent_chart')
+  await capture('chart-proposal'); await click('Change the request'); await wait('agent_request')
+  await page.getByLabel('Message', { exact: true }).fill('Explain this saved chart, bez změn.')
+  await click('Record request'); await wait('agent_received'); await capture('chart-context')
+  saved = await data(); request = saved.records.agents.requests[saved.records.agents.selectedRequestId]
+  assert.equal(request.context.analysis.id, 'travel'); assert.equal(request.context.analysis.definition.group, 'Month')
 
   await menu('Invoices'); await wait('invoices'); await page.getByLabel('Search invoices', { exact: true }).fill('INV-015')
   await row('INV-015'); await wait('invoice_draft'); await click('Issue invoice'); await wait('invoice_issue')
@@ -155,6 +170,19 @@ export const runAgentExportsFlows = async ({ page, width, screen, wait, click, r
   await capture('reminder-review'); await click('Record approval'); await wait('reminder_sent'); await capture('reminder-result')
   saved = await data(); assert.equal(saved.records.business.deliveries['inv013-reminder'].message, '  Bitte prüfen – díky!  ')
   assert.equal(saved.records.business.deliveries['inv013-reminder'].subject, '  Upomínka číslo 013  ')
+  await menu('Invoices'); await page.getByLabel('Search invoices', { exact: true }).fill('INV-014')
+  await row('INV-014'); await wait('invoice'); await click('Credit or cancel'); await wait('invoice_cancel')
+  await click('Prepare credit note'); await wait('invoice_credit')
+  await page.getByLabel('Credit amount · GBP', { exact: true }).fill('125.00')
+  await page.getByLabel('Reason', { exact: true }).fill('Částečně zrušeno')
+  await click('Ask agent to prepare the credit'); await wait('agent_credit'); await capture('credit-proposal')
+  assert.match(await text('agent_credit'), /£125.00/)
+  await click('Change request'); await wait('agent_request')
+  await page.getByLabel('Message', { exact: true }).fill('Review this exact credit without posting it.')
+  await click('Record request'); await wait('agent_received'); await capture('credit-context')
+  saved = await data(); request = saved.records.agents.requests[saved.records.agents.selectedRequestId]
+  assert.equal(request.context.credit.amount, 12500); assert.equal(request.context.credit.reason, 'Částečně zrušeno')
+  assert.equal(saved.records.business.invoices.inv014.credit, 0)
   console.log(`${width}: actor recovery, access checkpoints and immutable local message approvals passed`)
 
   await menu('Receipts'); await page.getByLabel('Search receipts', { exact: true }).fill('OL-1082')
@@ -167,6 +195,7 @@ export const runAgentExportsFlows = async ({ page, width, screen, wait, click, r
   saved = await data(); const xero = saved.records.receipts.byId.office.delivery
   assert.equal(xero.values.total, '120.00'); assert.equal(xero.sourceId, 'office-original'); assert.equal(xero.localOnly, true)
   await click('Keep in Nessie only'); await wait('receipt_ready_linked')
+  await capture('receipt-xero-local-readback')
   await click('Check existing outcome'); await wait('agent_xero')
   await click('Review retained request'); await wait('receipt_xero_sent')
   assert.equal((await data()).records.receipts.byId.office.delivery.id, xero.id)
@@ -183,4 +212,31 @@ export const runAgentExportsFlows = async ({ page, width, screen, wait, click, r
   assert.equal(saved.records.receipts.byId.office.delivery, undefined)
   await capture('team-retired')
   console.log(`${width}: local Xero readback and team-retirement cleanup passed`)
+  // Seed only the finite authored local outcome. All subsequent recovery is through the rendered controls.
+  // This is fixture preparation, never a claim that a provider rejected or accepted anything.
+  for (const [outcome, nodeId] of [['failed', 'button_10453'], ['uncertain', 'button_10452']]) {
+    await page.reload({ waitUntil: 'domcontentloaded' })
+    await page.getByRole('navigation', { name: 'Main navigation', exact: true })
+      .getByRole(width === 1280 ? 'link' : 'button', { name: 'Finance', exact: true }).click()
+    await page.getByRole('navigation', { name: 'Finance', exact: true }).waitFor()
+    await menu('Preferences'); await row('Agent access'); await wait('agent_access')
+    await checkbox('Use connected accounting tools').check(); await click('Save access'); await wait('preferences')
+    await menu('Receipts'); await page.getByLabel('Search receipts', { exact: true }).fill('OL-1082')
+    await row('first upload'); await wait('receipt_review'); await click('Mark ready'); await wait('receipt_ready_linked')
+    await click('Ask agent to prepare a Xero draft bill'); await wait('agent_xero')
+    await page.evaluate(async nodeId => {
+      const { updateFinanceMock } = await import('/src/components/features/finance/mock-store.ts')
+      const { applyFinanceCommand } = await import('/src/components/features/finance/finance-transition.ts')
+      updateFinanceMock(current => applyFinanceCommand(current, { screen: 'agent_xero', nodeId, actions: [] }).session)
+    }, nodeId)
+    saved = await data(); const retained = saved.records.receipts.byId.office.delivery
+    assert.equal(retained.status, outcome)
+    await capture(`xero-${outcome}`, 'Fixture-prepared finite local outcome; no provider request')
+    if (outcome === 'failed') {
+      await click('Review connection'); await wait('xero_draft_reconnect'); await capture('xero-reconnect')
+      await click('Review retained request'); await wait('agent_xero')
+    }
+    await click('Check existing outcome'); await wait('receipt_xero_sent')
+    assert.equal((await data()).records.receipts.byId.office.delivery.id, retained.id)
+  }
 }

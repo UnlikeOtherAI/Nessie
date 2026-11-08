@@ -93,7 +93,9 @@ export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId, reportS
   const act = (actions: MockAction[], nodeId?: string) => {
     if (teamContext.signal.aborted) return
     if (handleFinanceExportFile(snapshot, nodeId, teamContext, openAttachment, updateFinanceMock,
-      route => { if (!exportSurface.controller.signal.aborted) void open(`/finance/${route}`) })) return
+      route => { if (!exportSurface.controller.signal.aborted) {
+        void open(reportNavigationPath(receiptNavigationPath(route, snapshot), snapshot))
+      } })) return
     if (phone && nodeId !== 'finance-menu-doorway'
       && (navigation.controls as Record<string, string>)[nodeId ?? ''] === 'financeMenu') {
       void open('/finance')

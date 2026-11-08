@@ -34,8 +34,10 @@ export const projectAgentExport = (source: MockScreen, screen: string,
   if (snapshot.kind === 'report') {
     const report = snapshot.report
     body.push(...agentReportSummary(report))
-    if (screen === 'agent_file') body.push(agentTable('table_2399', ['source', 'date', 'original', 'converted'],
-      report.sources.map(row => [row.movementId, row.date, `${row.originalAmount} ${row.currency}`,
+    if (screen === 'agent_file') body.push(agentTable('table_2399', file.columns === 'Reference only'
+      ? ['source'] : ['source', 'date', 'original', 'converted'],
+      report.sources.map(row => file.columns === 'Reference only' ? [row.movementId]
+        : [row.movementId, row.date, `${row.originalAmount} ${row.currency}`,
         row.convertedMinor === undefined ? '—'
           : `${ledgerAmount(row.convertedMinor, report.scope.currency)} ${report.scope.currency}`])))
   } else {

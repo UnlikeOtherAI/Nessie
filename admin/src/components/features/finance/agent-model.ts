@@ -3,6 +3,7 @@ import type { FinanceReportSnapshot } from './report-model'
 import type { Invoice, InvoiceId } from './business-model'
 import type { ReceiptFields } from './receipt-model'
 import type { FinanceExport } from './agent-export-model'
+import type { AnalysisDefinition } from './analysis-model'
 
 export type FinanceActor = 'CFO' | 'Personal assistant'
 export type AgentGrant = 'read' | 'edit' | 'attachments' | 'files' | 'tools'
@@ -11,6 +12,8 @@ export type AgentContext = {
   kind: 'page' | 'receipts' | 'report' | 'chart' | 'credit'
   origin: string; label: string; receiptIds?: string[]; report?: FinanceReportSnapshot
   invoice?: Invoice; readOnly?: boolean
+  credit?: { amount: number; reason: string; paid: number; currency: string }
+  analysis?: { id: string; definition: AnalysisDefinition }
 }
 export type AgentConversation = { draft: string; context: AgentContext; requestId?: string; exportId?: string }
 export type ReviewedAgentRequest = {

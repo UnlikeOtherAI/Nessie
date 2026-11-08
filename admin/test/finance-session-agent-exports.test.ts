@@ -15,6 +15,7 @@ import { editReceiptField } from '../src/components/features/finance/receipt-edi
 import { projectFinanceRecords } from '../src/components/features/finance/finance-record-presentation'
 import { selectInvoice, updateBusiness } from '../src/components/features/finance/business-model'
 import type { MockNode, MockScreen } from '../src/components/features/finance/mock-types'
+import { buildFinanceAnalysis, defaultAnalysis } from '../src/components/features/finance/analysis-model'
 
 const initial = (): FinanceSession => ({ state: {}, fields: {}, savedFields: {}, epoch: 0,
   menuScreen: 'overview', records: initialFinanceRecords() })
@@ -146,6 +147,47 @@ test('C20-008: a new current-report file task captures its new query instead of 
   assert.equal(current.snapshot.kind, 'report')
   if (current.snapshot.kind === 'report') assert.equal(current.snapshot.report.scope.from, '2026-10-01')
   assert.equal(original.snapshot.kind, 'receipts')
+})
+test('C20-002: narrowed report preview and bytes contain the same explicit source-reference columns', async () => {
+  let session = command(initial(), 'reports', 'button_1331', 'agent_export').session
+  session = field(session, 'agent_export', 'agent-export-columns', 'Reference only')
+  session = createExport(session).session
+  const file = selectedFinanceExport(session)!
+  const table = nodes(projectFinanceRecords(screens.agent_file!, 'agent_file', session, screens).content)
+    .find(node => node.id === 'table_2399')!
+  assert.equal((table.props!.columns as unknown[]).length, 1)
+  const csv = (await file.blob!.text()).trim().split('\r\n')
+  assert.equal(csv[0], '"sourceId"')
+  if (file.snapshot.kind === 'report') assert.deepEqual(csv.slice(1),
+    file.snapshot.report.sourceMovementIds.map(id => `"${id}"`))
+})
+test('C20-009: chart and credit handoffs keep their current definitions and reviewed amount/reason', () => {
+  let session = initial()
+  session.records.reports.analyses.travel = buildFinanceAnalysis(session,
+    { ...defaultAnalysis(), name: 'Reviewed October', from: '2026-10-01', to: '2026-10-31', series: 'Tag' }, 'travel')
+  session = command(session, 'agent_request', 'button_1618', 'agent_chart').session
+  let projected = projectFinanceRecords(screens.agent_chart!, 'agent_chart', session, screens)
+  assert.equal(nodes(projected.content).find(node => node.id === 'paragraph_1708')!.props!.text, 'Reviewed October')
+  session = command(session, 'agent_chart', 'button_1711', 'agent_request').session
+  assert.equal(session.records.agents.conversations.CFO.context.analysis!.definition.series, 'Tag')
+  session = field(session, 'invoice_credit', 'input_1023', '125.00')
+  session = field(session, 'invoice_credit', 'input_1024', 'Částečně zrušeno')
+  session = command(session, 'invoice_credit', 'button_1027', 'agent_credit').session
+  projected = projectFinanceRecords(screens.agent_credit!, 'agent_credit', session, screens)
+  assert.match(String(nodes(projected.content).find(node => node.id === 'paragraph_1903')!.props!.text), /£125.00/)
+  session = command(session, 'agent_credit', 'button_1905', 'agent_request').session
+  const context = session.records.agents.conversations.CFO.context
+  assert.equal(context.invoice!.id, 'inv014'); assert.equal(context.credit!.amount, 12500)
+  assert.equal(context.credit!.reason, 'Částečně zrušeno'); assert.equal(context.credit!.paid, 45000)
+})
+test('C20-009: a PA request carrying a report returns to PA, with no CFO recovery handoff', () => {
+  let session = command(initial(), 'report_income', 'button_1342', 'agent_report_request').session
+  session = command(session, 'agent_report_request', 'composer', 'agent_request').session
+  session = field(session, 'agent_request', 'textarea_1615', 'Keep my report context')
+  session = command(session, 'agent_request', 'button_2505', 'agent_picker').session
+  session = command(session, 'agent_picker', 'section_2503', 'agent_personal').session
+  session = command(session, 'agent_personal', 'button_2508', 'agent_received').session
+  assert.equal(command(session, 'agent_received', 'button_3136', 'agent_report_request').destination, 'agent_personal')
 })
 test('C20-005/006: category approval uses exact selection, current revision, draft and deleted-record fences', () => {
   let session = initial()
