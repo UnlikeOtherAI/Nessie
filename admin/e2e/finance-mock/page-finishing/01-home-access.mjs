@@ -49,7 +49,7 @@ try {
     const click = label => page.getByRole('button', { name: label, exact: true }).click()
     const field = (id, value) => page.locator(`#finance-${id}`).fill(value)
     const row = text => page.getByRole('row').filter({ hasText: text })
-      .or(page.locator('.finder-row').filter({ hasText: text })).first().click()
+      .or(page.getByRole('button').filter({ hasText: text })).first().click()
     const start = async (path, extra = '') => {
       await page.goto(`${ADMIN_URL}/e2e/finance-mock/entry.html?${extra}${path ? `&path=${encodeURIComponent(path)}` : ''}`,
         { waitUntil: 'domcontentloaded', timeout: 180000 })
