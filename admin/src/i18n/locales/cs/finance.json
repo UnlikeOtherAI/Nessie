@@ -55,7 +55,9 @@
     "retailCurrency": "Vyberte GBP, EUR nebo CZK.",
     "retailAccount": "Zadejte název účtu, podporovanou měnu a platný počáteční zůstatek.",
     "retailFile": "Vyberte jeden platný soubor PDF, PNG nebo JPEG do 25 MiB.",
-    "retailChecking": "Počkejte na kontrolu vybraného souboru."
+    "retailChecking": "Počkejte na kontrolu vybraného souboru.",
+    "supplierDefaults": "Vyberte aktivní kategorii, podporovanou měnu a daňový režim.",
+    "supplierMerge": "Před sloučením vyberte dva různé dodavatele."
   },
   "list": {
     "records": "Záznamy",
@@ -84,7 +86,8 @@
       "lines": "Před označením za připravený musí částky položek odpovídat dokladu.",
       "quantity": "Zadejte kladné konečné množství s nejvýše šesti desetinnými místy.",
       "lineNet": "Základ musí odpovídat množství násobenému jednotkovou cenou.",
-      "choice": "Před pokračováním vyberte hodnotu."
+      "choice": "Před pokračováním vyberte hodnotu.",
+      "supplier": "Vyberte znovu existujícího dodavatele."
     },
     "editReceipt": "Upravit doklad"
   },
@@ -409,5 +412,16 @@
     "reportBasis": "Peněžní pohyby podle data transakce. Původní měny a přesné přepočty k danému dni jsou uchovány.",
     "requestRetained": "Přesný požadavek a zkontrolovaný kontext jsou zde uchovány. Odpověď agenta nebyla vytvořena.",
     "noRequest": "V této konverzaci nebyl zaznamenán žádný požadavek."
+  },
+  "supplierJoins": {
+    "chooseSupplier": "Vybrat dodavatele",
+    "useDefaults": "Použít výchozí hodnoty dodavatele",
+    "taxTreatment": "Navržený daňový režim",
+    "retainSupplier": "Ponechat dodavatele",
+    "editSupplier": "Upravit dodavatele",
+    "clearSearch": "Vymazat hledání",
+    "supplierDefaults": "Výchozí hodnoty dodavatele",
+    "aliases": "Také pod názvem: {{names}}",
+    "categorySuggestion": "Navržená kategorie: {{category}}. Potvrďte ji a zkontrolujte částky podle originálu."
   }
 }

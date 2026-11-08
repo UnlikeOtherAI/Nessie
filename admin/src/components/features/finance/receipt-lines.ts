@@ -1,6 +1,12 @@
 import { financeField, type FinanceCommand, type FinanceSession, type FinanceTransition } from './finance-records'
-import { receiptForScreen } from './receipt-editor'
+import { receiptDraftValues, receiptForScreen } from './receipt-editor'
 import { putReceipt, receiptLineTotals, receiptMinor, setReceiptLineEditor, type ReceiptLine } from './receipt-model'
+
+const newLineTax = (session: FinanceSession): string => {
+  const choice = receiptDraftValues('receipt_review', session).taxTreatment
+  return ({ '20% VAT': 'Standard VAT', 'Zero rated': 'Zero rated', Exempt: 'Exempt' } as Record<string, string>)[choice]
+    ?? 'Standard VAT'
+}
 
 export const receiptLineValues = (screen: string, session: FinanceSession): Record<string, string> => {
   if (!['receipt_lines', 'receipt_line_new'].includes(screen)) return {}
@@ -26,7 +32,7 @@ export const editReceiptLineField = (session: FinanceSession, screen: string,
   const receipt = receiptForScreen(screen, session)
   const editor = session.records.receipts.lineEditors[receipt.id] ?? {
     line: screen === 'receipt_lines' ? { ...receipt.lines[0]! } : { id: `${receipt.id}-line-${receipt.revision + 1}`,
-      description: '', quantity: '1', price: '', tax: 'Standard VAT' }, errors: {} }
+      description: '', quantity: '1', price: '', tax: newLineTax(session) }, errors: {} }
   return setReceiptLineEditor(session, receipt.id, key === 'net' ? { ...editor, net: value, errors: {} }
     : { ...editor, line: { ...editor.line, [key]: value }, errors: {} })
 }
@@ -40,7 +46,7 @@ export const reduceReceiptLines = (command: FinanceCommand, transition: FinanceT
   }
   if (nodeId === 'button_333') session = setReceiptLineEditor(session, receipt.id, {
     line: { id: `${receipt.id}-line-${receipt.revision + 1}`, description: '',
-      quantity: '1', price: '', tax: 'Standard VAT' }, errors: {},
+      quantity: '1', price: '', tax: newLineTax(session) }, errors: {},
   })
   if (nodeId === 'button_343' || nodeId === 'button_5500' || nodeId === 'receipt-line-cancel') {
     session = setReceiptLineEditor(session, receipt.id, undefined)

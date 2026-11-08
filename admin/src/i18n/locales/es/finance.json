@@ -55,7 +55,9 @@
     "retailCurrency": "Elige GBP, EUR o CZK.",
     "retailAccount": "Introduce un nombre de cuenta, una moneda admitida y un saldo inicial válido.",
     "retailFile": "Elige un archivo PDF, PNG o JPEG válido de hasta 25 MiB.",
-    "retailChecking": "Espera a que se compruebe el archivo seleccionado."
+    "retailChecking": "Espera a que se compruebe el archivo seleccionado.",
+    "supplierDefaults": "Elige una categoría activa, una moneda compatible y un tratamiento fiscal.",
+    "supplierMerge": "Elige dos proveedores diferentes antes de fusionarlos."
   },
   "list": {
     "records": "Registros",
@@ -84,7 +86,8 @@
       "lines": "Los importes de las líneas deben coincidir con los del recibo antes de marcarlo como listo.",
       "quantity": "Introduce una cantidad positiva y finita con un máximo de seis decimales.",
       "lineNet": "El neto debe ser igual a la cantidad multiplicada por el precio unitario.",
-      "choice": "Elige un valor antes de continuar."
+      "choice": "Elige un valor antes de continuar.",
+      "supplier": "Vuelve a elegir un proveedor existente."
     },
     "editReceipt": "Editar recibo"
   },
@@ -409,5 +412,16 @@
     "reportBasis": "Movimientos por fecha de transacción. Se conservan las monedas originales y las conversiones exactas fechadas.",
     "requestRetained": "Tu solicitud exacta y el contexto revisado se conservan aquí. No se ha generado una respuesta del agente.",
     "noRequest": "No se ha registrado ninguna solicitud en esta conversación."
+  },
+  "supplierJoins": {
+    "chooseSupplier": "Elegir proveedor",
+    "useDefaults": "Usar valores predeterminados del proveedor",
+    "taxTreatment": "Tratamiento fiscal sugerido",
+    "retainSupplier": "Conservar proveedor",
+    "editSupplier": "Editar proveedor",
+    "clearSearch": "Borrar búsqueda",
+    "supplierDefaults": "Valores predeterminados del proveedor",
+    "aliases": "También conocido como: {{names}}",
+    "categorySuggestion": "Categoría sugerida: {{category}}. Confírmala y comprueba los importes con el documento original."
   }
 }

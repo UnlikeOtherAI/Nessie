@@ -55,7 +55,9 @@
     "retailCurrency": "Choisissez GBP, EUR ou CZK.",
     "retailAccount": "Saisissez un nom de compte, une devise prise en charge et un solde initial valide.",
     "retailFile": "Choisissez un fichier PDF, PNG ou JPEG valide de 25 Mio maximum.",
-    "retailChecking": "Attendez la fin de la vérification du fichier sélectionné."
+    "retailChecking": "Attendez la fin de la vérification du fichier sélectionné.",
+    "supplierDefaults": "Choisissez une catégorie active, une devise prise en charge et un traitement fiscal.",
+    "supplierMerge": "Choisissez deux fournisseurs différents avant de les fusionner."
   },
   "list": {
     "records": "Enregistrements",
@@ -84,7 +86,8 @@
       "lines": "Les montants des lignes doivent correspondre à ceux du reçu avant de le marquer comme prêt.",
       "quantity": "Saisissez une quantité finie et strictement positive avec au plus six décimales.",
       "lineNet": "Le montant net doit être égal à la quantité multipliée par le prix unitaire.",
-      "choice": "Choisissez une valeur avant de continuer."
+      "choice": "Choisissez une valeur avant de continuer.",
+      "supplier": "Choisissez à nouveau un fournisseur existant."
     },
     "editReceipt": "Modifier le reçu"
   },
@@ -409,5 +412,16 @@
     "reportBasis": "Mouvements de trésorerie par date de transaction. Les devises d’origine et les conversions datées exactes sont conservées.",
     "requestRetained": "Votre demande exacte et son contexte vérifié sont conservés ici. Aucune réponse d’agent n’a été générée.",
     "noRequest": "Aucune demande n’a été enregistrée dans cette conversation."
+  },
+  "supplierJoins": {
+    "chooseSupplier": "Choisir un fournisseur",
+    "useDefaults": "Utiliser les valeurs par défaut du fournisseur",
+    "taxTreatment": "Traitement fiscal suggéré",
+    "retainSupplier": "Conserver le fournisseur",
+    "editSupplier": "Modifier le fournisseur",
+    "clearSearch": "Effacer la recherche",
+    "supplierDefaults": "Valeurs par défaut du fournisseur",
+    "aliases": "Également connu sous le nom de : {{names}}",
+    "categorySuggestion": "Catégorie suggérée : {{category}}. Confirmez-la, puis vérifiez les montants sur le document original."
   }
 }
