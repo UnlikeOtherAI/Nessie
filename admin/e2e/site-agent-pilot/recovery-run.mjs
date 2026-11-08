@@ -153,8 +153,11 @@ try {
     const open = async () => {
       currentPageRequests = 0
       await page.goto(`${ADMIN_URL}/admin/site-agents?assistant=chat`)
-      // The explicit chat intent opens the rail; do not race its entrance by
-      // clicking the screen action again beneath the phone sheet.
+      // A reload may restore the phone sheet. Wait for that decision before
+      // using the screen action, which sits beneath an already restored sheet.
+      await page.getByRole('button', { name: 'Assistant', exact: true }).waitFor()
+      try { await page.getByTestId('help-rail').filter({ visible: true }).waitFor({ timeout: 1000 }) }
+      catch { await page.getByRole('button', { name: 'Assistant', exact: true }).click() }
       await settleChatRail(page)
       await page.getByRole('tab', { name: 'Assistant', exact: true }).click()
       await page.waitForFunction(() => document.querySelector('[data-nessie-embed-host]'))
