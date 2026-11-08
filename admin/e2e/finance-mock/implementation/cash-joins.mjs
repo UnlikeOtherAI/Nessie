@@ -41,7 +41,12 @@ try {
     let page = await context.newPage()
     const errors = [], requests = []
     const screen = id => page.locator(`[data-finance-screen="${id}"]`).filter({ visible: true })
-    const wait = async id => { await screen(id).waitFor(); await page.evaluate(() => document.fonts.ready) }
+    const wait = async id => {
+      await screen(id).waitFor()
+      await screen(id).locator('p[role="status"]').filter({ hasText: /^Loading page/ }).waitFor({ state: 'hidden' })
+      if (width === 1280) await page.getByRole('navigation', { name: 'Finance', exact: true }).waitFor()
+      await page.evaluate(() => document.fonts.ready)
+    }
     const start = async (id, menu = false, retained = false) => {
       await page.close()
       page = await context.newPage()
