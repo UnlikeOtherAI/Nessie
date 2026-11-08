@@ -1,10 +1,11 @@
 import { useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiClientError } from '@nessie/client-core'
-import { ExecutorSessionActionStatusSchema, type ExecutorSessionActionBody } from '@nessie/schemas'
+import type { ExecutorSessionActionBody } from '@nessie/schemas'
 import { useMutation } from '../../providers/useContentMutation'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { executorKeys } from './keys'
+import { createExecutorSessionTransport } from './session-transport'
 
 /**
  * The error code of an action the server refused outright. Nothing was
@@ -20,9 +21,9 @@ export const actionRefusal = (error: unknown): string | null => (
 export const useExecutorSessionAction = (executorId: string, sessionId: string, id?: string) => {
   const api = useApiClient()
   const queryClient = useQueryClient()
-  const path = `/api/executors/${executorId}/coding-sessions/${sessionId}/actions`
+  const transport = createExecutorSessionTransport(api, executorId, sessionId)
   const change = useMutation({
-    mutationFn: (body: ExecutorSessionActionBody) => api.post(path, body, undefined, ExecutorSessionActionStatusSchema),
+    mutationFn: (body: ExecutorSessionActionBody) => transport.submit(body),
     // Every failure is said beside the action (`ExecutorSessionDelivery`), not
     // in the app-wide toast. A refusal also means the page's picture of the
     // session was wrong — the request was answered, the computer went quiet —
@@ -36,7 +37,7 @@ export const useExecutorSessionAction = (executorId: string, sessionId: string, 
   })
   const status = useQuery({
     queryKey: executorKeys.sessionAction(executorId, sessionId, id),
-    queryFn: () => api.get(`${path}/${id}`, ExecutorSessionActionStatusSchema),
+    queryFn: () => transport.status(id!),
     enabled: Boolean(id), gcTime: 0, retry: false,
     refetchInterval: (query) => query.state.data?.state === 'pending' ? 1_000 : false,
   })

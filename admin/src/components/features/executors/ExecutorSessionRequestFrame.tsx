@@ -78,7 +78,9 @@ export const ExecutorSessionRequestFrame = ({ action, actions, children, context
   const quiet = pending && request.answerable && !context.canInteract
   return (
     <ChatCardShell className="dev-request-card" testId={`dev-request-${request.id}`}>
-      <header className="agent-card-header">
+      <header className="agent-card-header" data-session-request-id={request.id}
+        data-session-action-blocked={!pending || !request.answerable || !context.canInteract || !context.online || answering
+          ? 'true' : 'false'}>
         <div className="min-w-0 flex-1">
           <div className="agent-card-title-row">
             <h3 className="agent-card-title" title={request.title}>{request.title}</h3>

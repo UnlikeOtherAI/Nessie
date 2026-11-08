@@ -990,3 +990,13 @@ against the Finance entry fixture: member, owner, admin and superuser navigation
 desktop and phone, native overflow and Clients doorway, and denied direct links.
 Set `FINANCE_EVIDENCE_DIR` outside the worktree. The fixture mounts the real
 section gate and navigation controls; unrelated backend reads are synthetic.
+
+## Session page WebMCP
+
+The existing admin `test:site-agents` Turbo gate includes the registered-dispatch
+session tests. Local-only `test:ui:site-agents` checks same-schema session/team
+registration retirement; `test:e2e:session-webmcp` checks the rendered Dev session
+page through hosted and optional native WebMCP at desktop/phone sizes. These new
+checks are authored, unrun pending the serial qualification lane. Exact commands,
+operation coverage, resource bounds and missing prerequisites are recorded in
+[session WebMCP](session-webmcp.md). No native app build is selected.
