@@ -1,0 +1,124 @@
+# Organisation billing
+
+`/admin/billing` is the customer billing home. Its menu entry and in-context
+credit-shortage recovery lead to the same page. It shows the bill accrued as of
+the source timestamp, confirmed spendable credits, top-up, automatic top-up,
+subscription actions and history together. Cycles and legal invoices are detail
+doorways. Local operational estimates remain in `/admin/usage`.
+
+## Authority and financial scope
+
+UOA owns the organisation, membership, financial policy, wallets, subscriptions,
+rating and payment lifecycle. An active organisation owner/admin, or an active
+owner/admin of any active team in that organisation, may view and manage billing.
+Ordinary members receive no financial projection. Local Nessie roles and stored
+membership rows never grant billing authority or select notification recipients.
+
+The selected team admits the actor; it does not filter organisation money. A
+non-null financial team requires exact current team admission. An organisation
+owner/admin may use explicit `team_id: null` in the financial body and signed
+actor, with `financial_scope: 'organisation'`. This financial-only realm has an
+exact endpoint allowlist. General content, entitlement, runtime attribution and
+token contracts retain their selected-team boundary. Financial null never
+fabricates a team, membership, or access to another team's product content.
+
+The original assurance credential keeps its original custody team. Nessie
+resolves that custody before signing the financial actor; UOA independently
+resolves the assurance reference to its stored custody and applies its normal
+live chain, family, policy and revocation checks. A nullable financial subject
+does not change credential custody.
+
+Organisation owners/admins may select and access any active team in their own
+organisation. UOA supplies that current authority; Nessie does not manufacture
+team membership. Selection still bounds the current product workspace. If the
+last team is deleted, the recovery surface offers Create team before publishing
+a content-capable session. A separate billing-only sign-in is not required by
+this product rule. Nullable financial endpoints remain isolated from general
+content/session contracts.
+
+UOA owns one LIVE/Sandbox setting and immutable revision history per organisation;
+future teams inherit it. Nessie displays the effective mode. It does not infer a
+mode from a team, a Stripe ID, an environment variable or a returned URL. UOA
+Admin is the mode-control surface. LIVE and TEST funds, consents and history stay
+separate. Existing team funds and subscriptions remain captured historical
+sources; the overview must disclose reconciliation rather than silently pool,
+adopt, copy or discard them.
+
+## Public contract
+
+The vendored MIT package is `@unlikeotherai/billing-statement-protocol` 6.2.0,
+organisation protocol 1.2.0, at upstream immutable commit
+`e968ac99aa2469e7e0bd64763a8e8ab6dd0b4120`. Its SHA-256 manifest and
+`scripts/verify-billing-protocol-vendor.mjs` protect every upstream file.
+The [public guide](../../packages/billing-statement-protocol/ORGANISATION-BILLING.md)
+defines the strict schemas, types and independent section states.
+
+The lightweight `/billing/v1/organisation/capabilities` POST checks current
+authority without Stripe, Ledger or wallet work. The overview POST uses the same
+exact product, organisation, actor and nullable team. These reads and every
+financial action use the same registered Nessie customer-lifecycle app key,
+`UOA_SMS_CUSTOMER_LIFECYCLE_APP_KEY_NESSIE`, and an exact endpoint-bound 45-second
+RS256 actor assertion. Legacy team execution paths retain their existing keys.
+
+The overview sections are accrued bill, credits, funding, subscription and
+history. Each is confirmed, pending reconciliation or unavailable. An unconfirmed
+section carries a source message/code and no data. Missing bill data is never
+rendered as zero. Confirmed credits and permitted funding remain usable when
+metering or the monthly bill is held. Nessie never derives a bill from a plan
+unit price, sums team balances, calculates tax or rates Ledger usage. Each
+currency-separated total and coverage message comes from UOA.
+
+Financial request/response validation uses the complete
+`billingOrganisationFinancialV1Schemas` family on the server, including region,
+purchase status, cancellation and history. Region reads and immutable choices
+use `/billing/v1/organisation/region`. Old 5.9 team schemas remain unchanged.
+The browser imports types and renders server-validated responses; it never
+compiles JSON schemas with runtime code generation. Hosted CSP remains intact.
+
+## Actions and history
+
+Availability refresh checks the current canonical funding/subscription section.
+It never replaces the displayed opaque `billing_context`, or its original
+absence. Context refusal preserves the session, refreshes the display and
+requires a deliberate new click. No money action retries automatically.
+Cancellation confirmation preserves the opaque persisted intent and exact
+subject. A checkout return or newly loaded balance never proves payment;
+Nessie verifies the exact opaque purchase reference with UOA.
+
+History bodies explicitly name `financial_scope: 'organisation'`. UOA supplies
+organisation-wide cycles and invoices across products/teams under fresh manager
+authority. Captured source scope remains document provenance. The optional
+`billing_mode` selects read-only LIVE or Sandbox history and survives pagination,
+detail and download. It cannot change new-work mode. Overview-provided retained
+sources have separate doorways; their money is never added to the active mode.
+Pagination distinguishes products and immutable monthly revisions.
+
+## Member recovery
+
+An exact selected-team member may POST `/billing/v1/credits/funding-request`
+without reading financial data. UOA checks current member admission, refuses
+current managers, and names current organisation/team managers throughout the
+organisation. The null financial actor cannot use this nonfinancial endpoint.
+There is no wallet lookup, financial GET, mode-context negotiation or browser
+recipient selection before this request.
+
+Nessie maps only UOA-named subjects to stable product references. Its generic
+alert stores the opaque organisation request ID and origin team as provenance,
+with no balance, card or profile data. The organisation request ID deduplicates
+delivery across teams. Funding-request alerts require a fresh UOA manager verdict
+at read time and are visible across the organisation; their origin team is not
+an access filter. An authority outage hides those alerts while the rest of the
+bell remains usable. Missing product references produce an honest undelivered
+result and a retryable Ask control.
+
+## Verification
+
+Run the focused API `test:billing-organisation` task through Turbo with
+`DATABASE_URL` exported. Service/HTTP fakes do not prove PostgreSQL or payment
+behaviour. The headless `@nessie/admin test:e2e:billing-organisation`,
+`test:e2e:billing-cycles` and `test:e2e:billing-invoices` journeys load the actual
+router under the hosted CSP with synthetic HTTP boundaries at desktop/phone
+widths. Browser journeys run locally, never in CI. Capture changed states outside
+worktrees and pair actual base/final screenshots in the PR. Real UOA integration,
+Stripe consent and production activation require their own recorded evidence;
+synthetic hosted redirects are not evidence of a real payment.

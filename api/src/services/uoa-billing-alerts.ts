@@ -98,8 +98,8 @@ export const reconcileUoaBillingAttentionAlerts = async (
 }
 
 /**
- * Deliver only to subjects UOA named and a linked, live member can open in this
- * exact team. Local organisation roles are intentionally never consulted.
+ * Map the current managers named by UOA to product references. Membership and
+ * roles are UOA-owned; local links do not decide who manages organisation billing.
  */
 export const recordUoaBillingFundingRequest = async (
   prisma: PrismaClient,
@@ -121,19 +121,13 @@ export const recordUoaBillingFundingRequest = async (
       productSlug: 'nessie',
       status: 'linked',
       uoaSub: { in: request.recipient_user_ids },
-      user: {
-        is: {
-          organizationMembers: { some: { deactivatedAt: null, organizationId } },
-          teamMembers: { some: { teamId } },
-        },
-      },
     },
     select: { userId: true },
   })
   const recipientUserIds = [...new Set(recipients.map((recipient) => recipient.userId))]
   if (recipientUserIds.length === 0) return { delivered: false }
 
-  const eventKey = `billing-funding-request:${teamId}:${request.request_id}`
+  const eventKey = `billing-funding-request:${organizationId}:${request.request_id}`
   await prisma.$transaction(async (transaction) => {
     for (const recipientUserId of recipientUserIds) {
       await transaction.userAlert.upsert({

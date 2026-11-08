@@ -985,3 +985,7 @@ desktop and phone, native overflow and Clients doorway, and denied direct links.
 Set `FINANCE_EVIDENCE_DIR` outside the worktree. The fixture mounts the real
 section gate and navigation controls; unrelated backend reads are synthetic.
 Personal project sidebar/tab shortcuts: [settings, bridge and focused checks](project-shortcuts.md).
+
+## Organisation billing usability
+
+Run `test:billing-organisation` through Turbo on `@nessie/api` with `DATABASE_URL` exported, plus the affected API/team-admin billing gates. Run local headless `@nessie/admin test:e2e:billing-organisation`, `test:e2e:billing-cycles` and `test:e2e:billing-invoices` under the production CSP at desktop/phone widths. Synthetic boundaries prove rendering, authority/error handling and original-action forwarding, not a Stripe payment. Details and integration limits: [organisation billing](../standards/organisation-billing.md).

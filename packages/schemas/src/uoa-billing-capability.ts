@@ -6,7 +6,7 @@ export const UoaBillingCapabilitySchema = z.object({
   canReadStatement: z.boolean(),
   scope: z.object({
     organisationId: z.string().min(1),
-    teamId: z.string().min(1),
+    teamId: z.string().min(1).nullable(),
     tokenVersion: z.number().int().nonnegative(),
     userId: z.string().min(1),
   }).strict(),

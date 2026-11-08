@@ -27,6 +27,8 @@ Four checks, applied to every change that adds or alters a capability:
    wholly independent, and nothing of another team's is shown — to an
    organisation owner or admin either
    ([team model](docs/standards/team-model.md#the-team-is-the-data-boundary)).
+   Customer billing is the narrow exception: UOA owns one organisation financial
+   scope and manager authority across teams; see [customer billing](docs/standards/customer-billing.md).
    Inside that team, show what the caller is allowed to see, decided by the
    access rules. Do not narrow a list further by whatever else the session
    claim happens to say — a session's project is an accident of how the

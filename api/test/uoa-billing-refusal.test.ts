@@ -6,6 +6,21 @@ import { uoaBillingRefusal } from '../src/services/uoa-billing-errors.js'
 const respond = (status: number, body: unknown) => new Response(typeof body === 'string' ? body : JSON.stringify(body),
   { status, headers: { 'content-type': 'application/json' } })
 
+test('upstream failures retain bounded diagnostic codes without exposing response bodies', async () => {
+  const error = await uoaBillingRefusal(respond(502, {
+    code: 'LEDGER_METERING_PORTFOLIO_RESPONSE_INVALID', message: 'private response details',
+  }), '/billing/v2/customer-statement')
+  assert.equal(error.statusCode, 502)
+  assert.deepEqual(error.upstream, {
+    statusCode: 502, code: 'LEDGER_METERING_PORTFOLIO_RESPONSE_INVALID',
+  })
+  assert.doesNotMatch(error.message, /private|LEDGER/)
+  for (const code of ['private@example.invalid', 'line\nbreak', 'A'.repeat(129)]) {
+    const untrusted = await uoaBillingRefusal(respond(500, { code }), '/billing/v2/customer-statement')
+    assert.deepEqual(untrusted.upstream, { statusCode: 500, code: undefined })
+  }
+})
+
 test('mode-context refusals retain their exact status without becoming authentication failures', async () => {
   for (const [status, code] of [[409, 'BILLING_CONTEXT_REQUIRED'], [409, 'BILLING_CONTEXT_STALE'],
     [400, 'BILLING_CONTEXT_INVALID']] as const) {

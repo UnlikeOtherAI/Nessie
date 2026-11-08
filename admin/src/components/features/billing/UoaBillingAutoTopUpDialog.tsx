@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { BillingCreditsManagerV1 } from '@unlikeotherai/billing-statement-protocol'
+import type { BillingOrganisationFundingV1 } from '@unlikeotherai/billing-statement-protocol'
 import { useTranslation } from 'react-i18next'
 import { billingActionErrorMessage } from '../../../facades/billing/action-errors'
 import { reloadOptionSentence } from '../../../facades/billing/credit-offers'
@@ -18,7 +18,7 @@ import { Dialog } from '../../shared/Dialog'
  * only once automatic top-up is on, and stopping it or reviewing a payment only when UOA offers it.
  */
 export const UoaBillingAutoTopUpDialog = ({ credits, onClose, open }: {
-  credits: BillingCreditsManagerV1
+  credits: BillingOrganisationFundingV1
   onClose: () => void
   open: boolean
 }) => {

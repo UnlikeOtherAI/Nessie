@@ -1,0 +1,138 @@
+import { respondBillingShell } from './shell.mjs'
+import assert from 'node:assert/strict'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { ADMIN_URL } from '../navigation/lib/config.mjs'
+import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
+import { enforceHostedBillingPolicy } from '../billing-cycles/hosted-policy.mjs'
+import { organisationOverview } from './fixtures.mjs'
+
+const output = process.env.BILLING_ORGANISATION_PROOF_DIR
+assert.ok(output, 'Set BILLING_ORGANISATION_PROOF_DIR outside the checkout')
+await mkdir(output, { recursive: true })
+const root = new URL('../../../packages/billing-statement-protocol/fixtures/', import.meta.url)
+const credits = JSON.parse(await readFile(new URL('billing-credits-v1.example.json', root), 'utf8'))
+const statement = JSON.parse(await readFile(new URL('billing-statement-v2.example.json', root), 'utf8'))
+const cycle = JSON.parse(await readFile(new URL('billing-cycles-v2.example.json', root), 'utf8')).detail
+const subject = { product: 'nessie', organisation_id: ids.org, team_id: ids.team, user_id: ids.user }
+const report = []
+const server = await startAdmin({ reuseExisting: false })
+let browser
+try {
+  assert.match(await (await fetch(ADMIN_URL)).text(), /@vite\/client/)
+  browser = await launchBrowser()
+  for (const [device, width] of [['desktop', 1280], ['phone', 390]]) {
+    for (const scenario of ['confirmed', 'held', 'metering-unavailable', 'funding-unavailable', 'member', 'capability-unavailable']) {
+      const context = await browser.newContext({ viewport: { width, height: device === 'phone' ? 844 : 900 },
+        hasTouch: width < 500, locale: 'en-GB' })
+      await enforceHostedBillingPolicy(context, ADMIN_URL)
+      await context.addInitScript(() => {
+        localStorage.setItem('nessie.admin.token', 'organisation-billing-fixture')
+        localStorage.setItem('nessie.language', 'en-GB')
+      })
+      const shell = createSidebarMenuFixtures({ session: (account) => ({ ...account,
+        user: { ...account.user, roleIds: scenario === 'member' ? ['owner'] : ['member'],
+          preferences: { ...account.user.preferences, theme: 'daylight' } },
+      }) })
+      const overview = organisationOverview({ credits, statement, subject })
+      if (scenario === 'confirmed') {
+        overview.financial_scope.mode = 'live'
+        overview.sections.funding.data.collection.stripe_mode = 'live'
+        overview.sections.subscription.data.collection.stripe_mode = 'live'
+      }
+      const subscribe = overview.sections.subscription.data.actions.find((action) => action.id === 'upgrade')
+      assert.ok(subscribe)
+      subscribe.enabled = true
+      subscribe.disabled_reason = null
+      if (scenario === 'confirmed') overview.sections.accrued_bill = { state: 'confirmed', message: 'Confirmed organisation bill.',
+        data: { as_of: '2026-11-07T22:00:00.000Z', period: cycle.period, totals: cycle.totals, lines: [] } }
+      if (scenario === 'metering-unavailable') overview.sections.accrued_bill = { state: 'unavailable',
+        code: 'LEDGER_METERING_PORTFOLIO_RESPONSE_INVALID', message: 'Usage could not be confirmed. Retry to check again.' }
+      if (scenario === 'funding-unavailable') overview.sections.funding = { state: 'unavailable',
+        code: 'BILLING_FUNDING_UNAVAILABLE', message: 'Payment options could not be loaded.' }
+      let capabilityUnavailable = scenario === 'capability-unavailable'
+      const financialReads = []
+      const writes = []
+      await context.route('https://checkout.stripe.com/**', (route) => route.fulfill({
+        contentType: 'text/html', body: '<h1>Synthetic checkout</h1>',
+      }))
+      await context.route('**/api/**', async (route) => {
+        const path = new URL(route.request().url()).pathname
+        const json = (data) => route.fulfill({ json: { data } })
+        if (path === '/api/billing/capability') return capabilityUnavailable
+          ? route.fulfill({ status: 503, json: { error: { code: 'UOA_BILLING_UPSTREAM_REJECTED' } } })
+          : json({ canManageBilling: scenario !== 'member', canReadStatement: scenario !== 'member',
+            scope: { organisationId: ids.org, teamId: ids.team, userId: ids.user, tokenVersion: 7 } })
+        if (path.startsWith('/api/billing/')) financialReads.push(path)
+        if (path === '/api/billing/overview') return json(overview)
+        if (path === '/api/billing/credits') return json(credits)
+        if (path === '/api/billing/region') return json({ region: 'US', currency: 'USD', can_set: false,
+          suggested_region: null, suggested_currency: null, suggested_from: null })
+        if (path.startsWith('/api/billing/credits/top-ups/') || path === '/api/billing/actions/upgrade') {
+          writes.push({ path, body: route.request().postDataJSON() })
+          return json({ redirect_url: 'https://checkout.stripe.com/c/pay/organisation-fixture' })
+        }
+        return respondBillingShell(route, shell)
+      })
+      const page = await context.newPage()
+      const errors = []
+      page.on('pageerror', (error) => errors.push(error.message))
+      await page.goto(`${ADMIN_URL}/admin/billing`, { waitUntil: 'domcontentloaded' })
+      if (scenario === 'capability-unavailable') {
+        await page.getByRole('button', { name: 'Retry', exact: true }).waitFor()
+        assert.deepEqual(financialReads, [], 'an unavailable authority admits no financial queries')
+        capabilityUnavailable = false
+        await page.getByRole('button', { name: 'Retry', exact: true }).click()
+      }
+      if (scenario === 'member') {
+        await page.getByText('Only organisation admins and team admins can view billing.', { exact: true }).waitFor()
+        assert.deepEqual(financialReads, [], 'a local owner cannot override the upstream member refusal')
+        assert.equal(await page.getByTestId('organisation-billing-overview').count(), 0)
+      } else {
+        await page.getByTestId('remaining-credits').waitFor()
+        assert.match(await page.getByTestId('remaining-credits').innerText(), /34,125/)
+        await page.getByText('All teams in this organisation', { exact: false }).waitFor()
+        assert.equal(await page.getByRole('button', { name: 'View statement', exact: true }).count(), 0)
+        if (scenario === 'confirmed') await page.getByTestId('accrued-bill').waitFor()
+        else assert.equal(await page.getByTestId('accrued-bill').count(), 0, 'unconfirmed bills have no numeric total')
+        if (scenario === 'metering-unavailable') await page.getByText('Usage could not be confirmed. Retry to check again.').waitFor()
+        if (scenario === 'funding-unavailable') await page.getByText('Payment options could not be loaded.').waitFor()
+        else {
+          await page.getByRole('button', { name: 'Buy credits', exact: true }).click()
+          await page.getByRole('dialog').waitFor()
+          if (scenario === 'confirmed') {
+            await page.getByRole('dialog').getByRole('button', { name: /Buy .*credits/u }).click()
+            await page.getByRole('heading', { name: 'Synthetic checkout' }).waitFor()
+            assert.equal(writes.length, 1)
+            await page.goBack({ waitUntil: 'domcontentloaded' })
+            await page.getByTestId('remaining-credits').waitFor()
+          } else await page.keyboard.press('Escape')
+          await page.getByRole('button', { name: 'Automatic top-up', exact: true }).click()
+          await page.getByRole('dialog').waitFor()
+          await page.keyboard.press('Escape')
+        }
+        assert.ok(await page.getByTestId('uoa-billing-action-upgrade').isVisible(), 'subscription remains reachable')
+        assert.ok(await page.getByRole('link', { name: 'View billing cycles', exact: true }).isVisible())
+        if (scenario === 'confirmed') {
+          await page.getByTestId('uoa-billing-action-upgrade').click()
+          await page.getByRole('heading', { name: 'Synthetic checkout' }).waitFor()
+          assert.equal(writes.length, 2)
+          await page.goBack({ waitUntil: 'domcontentloaded' })
+          await page.getByTestId('remaining-credits').waitFor()
+        }
+      }
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
+      assert.deepEqual(errors, [])
+      await page.screenshot({ path: resolve(output, `${device}-${scenario}.png`), fullPage: true })
+      report.push({ device, scenario, financialReads, writes })
+      await context.close()
+    }
+  }
+  await writeFile(resolve(output, 'evaluation.json'), JSON.stringify(report, null, 2))
+  console.log(`Organisation billing passed ${report.length} desktop/phone cases: ${output}`)
+} finally {
+  await browser?.close()
+  await stopProcess(server)
+}

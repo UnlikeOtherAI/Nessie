@@ -1,9 +1,10 @@
+import type { OrganisationCycles, OrganisationCycle } from '../facades/billing/organisation-types'
 import { downloadBillingCycleDocument } from '../facades/billing/document-download'
 import { useBillingCycleReads } from '../facades/billing/document-reads'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import type { BillingCycleDetailV2, BillingCyclesListV2 } from '@unlikeotherai/billing-statement-protocol'
+
 
 import { PageBody } from '../components/shared/PageBody'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
@@ -28,8 +29,8 @@ export const BillingCyclesPage = () => {
   const teamContext = useTeamContentContext()
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [cursor, setCursor] = useState<string | null>(null)
-  const { capability, scopeKey, canRead, list, detail } = useBillingCycleReads(cursor, selectedId)
-  const [pagedCycles, setPagedCycles] = useState<{ scopeKey: string; cycles: BillingCyclesListV2['cycles'] }>({ scopeKey: '', cycles: [] })
+  const { capability, scopeKey, canRead, list, detail, billingMode } = useBillingCycleReads(cursor, selectedId)
+  const [pagedCycles, setPagedCycles] = useState<{ scopeKey: string; cycles: OrganisationCycles['cycles'] }>({ scopeKey: '', cycles: [] })
   const olderCycles = pagedCycles.scopeKey === scopeKey ? pagedCycles.cycles : []
   const [downloadError, setDownloadError] = useState(false)
   const [pendingDocument, setPendingDocument] = useState<string | null>(null)
@@ -51,13 +52,13 @@ export const BillingCyclesPage = () => {
     setDownloadError(false)
   }, [scopeKey])
 
-  const download = async (document: BillingCycleDetailV2['documents'][number]) => {
+  const download = async (document: OrganisationCycle['documents'][number]) => {
     if (!token || !selectedId || pendingDocument || !document.download_action) return
     const context = teamContext
     setPendingDocument(document.document_id)
     setDownloadError(false)
     try {
-      const blob = await downloadBillingCycleDocument(selectedId, document.document_id, { token, context })
+      const blob = await downloadBillingCycleDocument(selectedId, document.document_id, { token, context, billingMode })
       const href = URL.createObjectURL(blob)
       const anchor = window.document.createElement('a')
       anchor.href = href
@@ -74,13 +75,19 @@ export const BillingCyclesPage = () => {
   const cycle = selectedId ? detail.data : null
   return (
     <section className="flex h-full min-h-0 flex-col">
-      <ScreenHeader eyebrow={t('title')} title={t('cycles.title')} />
+      <ScreenHeader title={t('cycles.title')} />
       <PageBody>
+        {billingMode && <p className="text-sm font-semibold">{t(`overview.${billingMode}`)}</p>}
           <p className="text-sm text-[color:var(--tx2)]">{t('cycles.intro')}</p>
           {canRead && <Link className="w-fit text-sm font-semibold text-[color:var(--lnk)] hover:underline"
-            to="/admin/billing/invoices">{t('invoices.view')}</Link>}
+            to={`/admin/billing/invoices${billingMode ? `?billing_mode=${billingMode}` : ''}`}>{t('invoices.view')}</Link>}
           {capability.isLoading ? <p role="status">{t('cycles.loading')}</p> : null}
-          {!capability.isLoading && !canRead ? <p role="alert">{t('cycles.managerOnly')}</p> : null}
+          {capability.isError ? <div role="alert">
+            <p>{t('cycles.unavailable')}</p>
+            <button className="min-h-11 text-[color:var(--lnk)] hover:underline" type="button"
+              onClick={() => { void capability.refetch() }}>{t('cycles.retry')}</button>
+          </div> : null}
+          {capability.isSuccess && !canRead ? <p role="alert">{t('cycles.managerOnly')}</p> : null}
           {canRead && selectedId && (
             <button className="w-fit min-h-11 text-sm font-semibold text-[color:var(--lnk)] hover:underline"
               onClick={() => setSelectedId(null)} type="button">{t('cycles.allCycles')}</button>
@@ -96,7 +103,7 @@ export const BillingCyclesPage = () => {
                 type="button">{t('cycles.retry')}</button>
             </div>
           ) : null}
-          {canRead && !selectedId && !list.isLoading && olderCycles.length === 0 ? (
+          {canRead && !selectedId && list.isSuccess && list.data.cycles.length === 0 && olderCycles.length === 0 ? (
             <p>{t('cycles.empty')}</p>
           ) : null}
           {canRead && !selectedId && list.data ? (

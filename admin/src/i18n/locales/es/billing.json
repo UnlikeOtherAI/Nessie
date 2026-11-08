@@ -263,7 +263,7 @@
   "cycles": {
     "view": "Ver ciclos de facturación",
     "title": "Ciclos de facturación",
-    "intro": "Cargos mensuales y documentos del equipo seleccionado.",
+    "intro": "Cargos mensuales y documentos de todos los equipos de esta organización.",
     "managerOnly": "Solo los responsables de facturación pueden ver los ciclos de facturación.",
     "loading": "Cargando ciclos de facturación…",
     "allCycles": "Todos los ciclos",
@@ -313,7 +313,7 @@
   "invoices": {
     "view": "Facturas y pagos",
     "title": "Facturas y pagos",
-    "intro": "Cargos reales y facturas legales del equipo seleccionado. El uso y los saldos de créditos están en los ciclos de facturación.",
+    "intro": "Cargos y facturas de todos los equipos de esta organización. El uso y los saldos de créditos están en los periodos de facturación.",
     "managerOnly": "Solo los responsables de facturación pueden ver las facturas.",
     "month": "Mes del cargo",
     "all": "Todas las facturas",
@@ -406,5 +406,15 @@
     "BILLING_CONTEXT_REQUIRED": "Estas opciones de pago ya no son válidas. Revisa las opciones actualizadas e inténtalo de nuevo.",
     "BILLING_CONTEXT_STALE": "Estas opciones de pago ya no son válidas. Revisa las opciones actualizadas e inténtalo de nuevo.",
     "BILLING_CONTEXT_INVALID": "Estas opciones de pago ya no son válidas. Revisa las opciones actualizadas e inténtalo de nuevo."
+  },
+  "overview": {
+    "billToday": "Gasto hasta ahora",
+    "organisation": "Todos los equipos de esta organización",
+    "live": "Facturación real",
+    "sandbox": "Sandbox · pagos de prueba",
+    "asOf": "Actualizado a {{time}}",
+    "reserved": "{{amount}} reservados para tareas pendientes",
+    "managerOnly": "Solo los administradores de la organización y de los equipos pueden ver la facturación.",
+    "unavailable": "No se pudo cargar la facturación de la organización. Vuelve a intentarlo."
   }
 }

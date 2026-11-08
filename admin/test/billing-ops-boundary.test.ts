@@ -10,9 +10,7 @@ const readSource = (relativePath: string): string =>
 test('customer credits page cannot import Nessie operational billing logic', () => {
   const source = readSource('../src/pages/TokenUsagePage.tsx')
 
-  assert.match(source, /UoaBillingCreditsPanel/)
-  assert.match(source, /UoaBillingRecurringAddonsPanel/)
-  assert.match(source, /UoaBillingStatementPanel/)
+  assert.match(source, /UoaOrganisationBillingOverview/)
   assert.doesNotMatch(source, /\/api\/ledger\//)
   assert.doesNotMatch(source, /BudgetManager/)
   assert.doesNotMatch(source, /PricingManager/)
@@ -54,7 +52,7 @@ test('customer credit limits and private operational telemetry retain separate g
   assert.match(router, /path: '\/admin\/advanced\/pricing', element: lazyElement\(ModelPricingPage/)
   assert.match(navigation, /path: '\/admin\/advanced\/pricing',[\s\S]{0,150}isSuperAdmin/)
   assert.match(navigation, /path: '\/admin\/advanced\/telemetry',[\s\S]{0,150}isSuperAdmin/)
-  assert.match(navigation, /path: '\/admin\/usage',[\s\S]{0,150}canManageBilling/)
+  assert.match(navigation, /path: '\/admin\/usage',[\s\S]{0,150}ownerOrAdmin/)
 })
 
 test('local usage says what it is and never how it is built', () => {

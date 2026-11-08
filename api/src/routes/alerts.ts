@@ -19,6 +19,8 @@ import { AnnouncementMembershipUnavailableError,
 import { organizationPersonNames } from '../services/organization-person-names.js'
 import { projectInvitationAlertDisplay, type InvitationAlertDisplayDeps } from '../services/invitation-alert-display.js'
 import type { RouteDeps } from './types.js'
+import { getUoaBillingCapability } from '../services/uoa-billing-capability.js'
+import { UoaBillingError } from '../services/uoa-billing-client.js'
 
 // User alerts (#246): the durable alerts surface. Every read is pinned to the
 // caller's organization AND user id; `alert.read` realtime events fan out per
@@ -28,6 +30,22 @@ export const registerAlertRoutes = (
 ): void => {
   invitationDisplay = { assuranceResolver: deps.uoaAssuranceResolver, ...invitationDisplay }
   const { prisma, realtimeHub, requireActorContext, buildChannelRealtimeScopes } = deps
+
+  const currentBillingManager = async (actor: AuthorizedActionContext): Promise<boolean> => {
+    const pending = await prisma.userAlert.findFirst({ where: {
+      organizationId: actor.tenant.organizationId, userId: actor.actor.actorId, kind: 'billing_funding_request',
+    }, select: { id: true } })
+    if (!pending) return false
+    try {
+      return (await getUoaBillingCapability(prisma, actor,
+        { assuranceResolver: deps.uoaAssuranceResolver })).canManageBilling
+    } catch (error) {
+      if (!(error instanceof UoaBillingError)) throw error
+      // A billing outage hides these notices, without taking down the bell.
+      app.log.warn({ billingErrorCode: error.code }, 'Billing notification authority unavailable')
+      return false
+    }
+  }
 
   // The bell's reads admit the reader once (one consumed receipt answers the
   // visibility authority and the announcement teams), then backfill any
@@ -50,6 +68,7 @@ export const registerAlertRoutes = (
       throw error
     }
     await materializeAnnouncementAlerts(prisma, actorContext, reader.uoaTeamIds)
+    if (reader.currentAuthority) reader.currentAuthority.billingManager = await currentBillingManager(actorContext)
     return reader
   }
 
@@ -128,6 +147,7 @@ export const registerAlertRoutes = (
     const result = await markUserAlertsRead(prisma, {
       sourceActor: actorContext,
       currentTeamIds,
+      billingManager: await currentBillingManager(actorContext),
       organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
       userId,

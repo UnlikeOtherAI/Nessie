@@ -98,7 +98,7 @@ test('a current UOA billing manager can reach credit limits without a local admi
 })
 
 test('organisation destinations keep their existing entitlement gates under content headings', () => {
-  const admin = viewer({ canManageOrganization: true, isAdmin: true })
+  const admin = viewer({ canManageOrganization: true, isAdmin: true, canManageBilling: true })
   const organisationPaths = new Set([
     '/admin/people', '/admin/overview', '/admin/teams', '/admin/organisation', '/admin/models',
     '/admin/connections', '/admin/keys', '/admin/usage', '/admin/billing', '/admin/security',
@@ -114,7 +114,7 @@ test('organisation destinations keep their existing entitlement gates under cont
       '/admin/overview', '/admin/teams', '/admin/organisation', '/admin/models',
     ],
   )
-  const owner = viewer({ canManageOrganization: true, isOwner: true })
+  const owner = viewer({ canManageOrganization: true, isOwner: true, canManageBilling: true })
   assert.deepEqual(
     visibleOrganisationPaths(owner),
     [

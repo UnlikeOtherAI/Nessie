@@ -17,7 +17,7 @@ export const BILLING_REGIONS: readonly { region: BillingRegionV1; currency: 'GBP
 ]
 
 /** The region read's key: the billing capability scope, as every other UOA billing read is keyed. */
-export const billingRegionKey = (scope: { userId: string; organisationId: string; teamId: string;
+export const billingRegionKey = (scope: { userId: string; organisationId: string; teamId: string | null;
   tokenVersion: number } | undefined) => [...billingKeys.region, scope?.userId ?? 'pending',
   scope?.organisationId ?? 'pending', scope?.teamId ?? 'pending', scope?.tokenVersion ?? -1] as const
 

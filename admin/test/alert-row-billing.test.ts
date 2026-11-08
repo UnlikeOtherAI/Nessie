@@ -48,8 +48,8 @@ test('billing notices contain only localized source attention and open the share
     />The team&#x27;s payment card has expired</)
   assert.match(rendered(billingAlert('billing_funding_request')),
     />A team member asked the billing manager to review billing</)
-  assert.deepEqual(getAlertLink(billingAlert('billing_attention', 'card_expired')), { to: '/settings/usage' })
-  assert.deepEqual(getAlertLink(billingAlert('billing_funding_request')), { to: '/settings/usage' })
+  assert.deepEqual(getAlertLink(billingAlert('billing_attention', 'card_expired')), { to: '/admin/billing' })
+  assert.deepEqual(getAlertLink(billingAlert('billing_funding_request')), { to: '/admin/billing' })
 })
 
 test('billing notice copy follows the active locale and keeps source details private', async () => {

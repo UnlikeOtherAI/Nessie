@@ -38,6 +38,13 @@ const DeleteBody = z.object({ expected_version: z.number().int().positive() }).s
 const PolicyParams = z.object({ policyId: z.string().regex(/^[A-Za-z0-9_-]{1,256}$/) }).strict()
 const HeldRunParams = z.object({ runId: z.string().uuid() }).strict()
 
+const selectedBudgetScope = (capability: Awaited<ReturnType<typeof getUoaBillingCapability>>) => {
+  if (!capability.scope.teamId) {
+    throw new UoaBillingError('UOA_BILLING_FORBIDDEN', 'Run budgets require a selected team.', 403)
+  }
+  return { organizationId: capability.scope.organisationId, teamId: capability.scope.teamId }
+}
+
 const sendError = (reply: FastifyReply, error: unknown): FastifyReply | null => {
   if (!(error instanceof UoaBillingError)) return null
   sendApiError(reply, error.statusCode, error.code, error.message)
@@ -78,10 +85,8 @@ export const registerBillingCreditBudgetRoutes = (
     try {
       const capability = await getUoaBillingCapability(prisma, actor, { assuranceResolver: deps.uoaAssuranceResolver })
       reply.header('Cache-Control', 'private, no-store')
-      return createApiResponse(await listHeldRunCreditBudgets(prisma, actor, {
-        organizationId: capability.scope.organisationId,
-        teamId: capability.scope.teamId,
-      }, capability.scope.userId, capability.canManageBilling))
+      return createApiResponse(await listHeldRunCreditBudgets(prisma, actor, selectedBudgetScope(capability),
+        capability.scope.userId, capability.canManageBilling))
     } catch (error) {
       const response = sendError(reply, error)
       if (response) return response
@@ -97,10 +102,8 @@ export const registerBillingCreditBudgetRoutes = (
     try {
       const capability = await getUoaBillingCapability(prisma, actor, { assuranceResolver: deps.uoaAssuranceResolver })
       reply.header('Cache-Control', 'private, no-store')
-      return createApiResponse(await retryHeldRunCreditBudget(prisma, actor, {
-        organizationId: capability.scope.organisationId,
-        teamId: capability.scope.teamId,
-      }, params.runId, capability.scope.userId, capability.canManageBilling))
+      return createApiResponse(await retryHeldRunCreditBudget(prisma, actor, selectedBudgetScope(capability),
+        params.runId, capability.scope.userId, capability.canManageBilling))
     } catch (error) {
       const response = sendError(reply, error)
       if (response) return response

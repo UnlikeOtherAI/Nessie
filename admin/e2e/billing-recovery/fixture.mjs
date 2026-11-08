@@ -1,8 +1,10 @@
+import { respondBillingShell } from '../billing-organisation/shell.mjs'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { REPO_ROOT } from '../navigation/lib/config.mjs'
 import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
+import { organisationOverview } from '../billing-organisation/fixtures.mjs'
 
 export const sourceFixtures = {}
 for (const locale of ['cs', 'de']) {
@@ -81,6 +83,16 @@ export const fixtureContext = async (browser, {
       assert.ok(sourceFixtures[locale], 'credits must request a supported selected language')
       return json(locale === initialLocale ? state.credits : sourceFixtures[locale][canManage ? 'credits-manager' : 'credits-member'])
     }
+    if (path === '/api/billing/overview') {
+      state.reads += 1
+      state.creditReadTimes.push(Date.now())
+      const overview = organisationOverview({ credits: state.credits, statement: state.statement,
+        subject: { product: 'nessie', organisation_id: ids.org, team_id: ids.team, user_id: ids.user } })
+      if (state.creditsFailure) overview.sections.credits = {
+        state: 'unavailable', code: 'UOA_BILLING_UPSTREAM_REJECTED', message: 'Credits are unavailable.',
+      }
+      return json(overview)
+    }
     if (path === '/api/billing/credits/purchase-status') {
       state.purchaseStatusReads.push({ locale: url.searchParams.get('locale'), purchaseId: url.searchParams.get('purchase_id') })
       if (state.purchaseStatusFailure) return route.fulfill({
@@ -118,7 +130,7 @@ export const fixtureContext = async (browser, {
     }
     // Any unmodelled money action fails closed at the synthetic HTTP boundary.
     if (path.startsWith('/api/billing/')) return route.fulfill({ status: 503, json: { error: { code: 'TEST_ONLY' } } })
-    return baseline.respond(route)
+    return respondBillingShell(route, baseline)
   })
   await context.route('https://checkout.stripe.com/**', (route) => route.fulfill({
     contentType: 'text/html', body: '<main>Synthetic hosted checkout. No payment.</main>',

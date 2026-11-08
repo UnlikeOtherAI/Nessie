@@ -263,7 +263,7 @@
   "cycles": {
     "view": "Visualizza i cicli di fatturazione",
     "title": "Cicli di fatturazione",
-    "intro": "Addebiti mensili e documenti per il team selezionato.",
+    "intro": "Addebiti mensili e documenti per tutti i team di questa organizzazione.",
     "managerOnly": "Solo i responsabili della fatturazione possono vedere i cicli di fatturazione.",
     "loading": "Caricamento dei cicli di fatturazione…",
     "allCycles": "Tutti i cicli",
@@ -313,7 +313,7 @@
   "invoices": {
     "view": "Fatture e pagamenti",
     "title": "Fatture e pagamenti",
-    "intro": "Addebiti effettivi e fatture legali del team selezionato. Utilizzo e saldo dei crediti sono nei cicli di fatturazione.",
+    "intro": "Addebiti e fatture per tutti i team di questa organizzazione. Utilizzo e saldi dei crediti sono nei periodi di fatturazione.",
     "managerOnly": "Solo i responsabili della fatturazione possono vedere le fatture.",
     "month": "Mese dell’addebito",
     "all": "Tutte le fatture",
@@ -406,5 +406,15 @@
     "BILLING_CONTEXT_REQUIRED": "Queste opzioni di pagamento non sono più valide. Controlla le opzioni aggiornate e riprova.",
     "BILLING_CONTEXT_STALE": "Queste opzioni di pagamento non sono più valide. Controlla le opzioni aggiornate e riprova.",
     "BILLING_CONTEXT_INVALID": "Queste opzioni di pagamento non sono più valide. Controlla le opzioni aggiornate e riprova."
+  },
+  "overview": {
+    "billToday": "Spesa finora",
+    "organisation": "Tutti i team di questa organizzazione",
+    "live": "Fatturazione reale",
+    "sandbox": "Sandbox · pagamenti di prova",
+    "asOf": "Aggiornato al {{time}}",
+    "reserved": "{{amount}} riservati per le attività in sospeso",
+    "managerOnly": "Solo gli amministratori dell’organizzazione e dei team possono vedere la fatturazione.",
+    "unavailable": "Impossibile caricare la fatturazione dell’organizzazione. Riprova."
   }
 }

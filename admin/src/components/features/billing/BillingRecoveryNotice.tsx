@@ -19,17 +19,15 @@ const CreditLoadFailure = ({ retry, fetching }: { retry: () => void; fetching: b
 }
 
 /**
- * A member cannot add credits, so they are offered UOA's request to whoever can, as one button. Without that
- * action they are told who adds credits; nothing sends them to a page they cannot act on.
+ * Members may ask a current organisation billing manager without reading any
+ * financial data. The notification POST rechecks admission and recipients in UOA.
  */
 const MemberFunding = ({ sms }: { sms: boolean }) => {
   const { t } = useTranslation('billing')
-  const credits = useUoaBillingCredits()
-  if (credits.isError) return <CreditLoadFailure fetching={credits.isFetching}
-    retry={() => { void credits.refetch() }} />
-  if (!credits.data) return null
-  return credits.data.funding_request ? <BillingFundingRequest primary request={credits.data.funding_request} />
-    : <p>{t(sms ? 'recovery.smsMemberNext' : 'recovery.member')}</p>
+  return <>
+    <p>{t(sms ? 'recovery.smsMemberNext' : 'recovery.member')}</p>
+    <BillingFundingRequest primary />
+  </>
 }
 
 /** The embedded frame keeps the selected team and offers the same UOA-authorized purchase dialog. */
