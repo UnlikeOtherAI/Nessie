@@ -142,3 +142,37 @@ dbTest('review enforces invoice view, selected ledger and the original invoice k
     data: { revokedAt: new Date() } })
   await assert.rejects(readFinanceNativeCreditReview(f.prisma, f.actor, query), { reason: 'authority_denied' })
 })
+
+for (const corruption of ['description', 'quantity', 'tax', 'calculation', 'duplicate'] as const)
+  dbTest('SQL rejects separately corrupted credit ' + corruption + ' without resealing evidence', async t => {
+    const f = await createFinanceNativeCreditFixture(); t.after(f.close)
+    const command = f.command()
+    const writer = { ...f.writer, prepare: async (context: Parameters<typeof f.writer.prepare>[0],
+      parsed: Parameters<typeof f.writer.prepare>[1]) => {
+      const tx = new Proxy(context.tx, { get(target, key) {
+        if (key === 'financeNativeDocument') {
+          const documents = target.financeNativeDocument
+          return { ...documents, create: async (args: Parameters<typeof documents.create>[0]) => {
+            const content = structuredClone(args.data.content) as { lines: Array<{ lineId: string;
+              description: { value: string }; quantity: { value: string };
+              tax: { value: { components: Array<{ ratePercent: string }> } } }> }
+            const calculation = structuredClone(args.data.calculation) as Record<string, Prisma.InputJsonValue>
+            if (corruption === 'description') content.lines[0]!.description.value = 'Substituted credit content'
+            if (corruption === 'quantity') content.lines[0]!.quantity.value = '999'
+            if (corruption === 'tax') content.lines[0]!.tax.value.components[0]!.ratePercent = '0'
+            if (corruption === 'calculation') calculation['currency'] = 'CZK'
+            if (corruption === 'duplicate') content.lines.push(structuredClone(content.lines[0]!))
+            return documents.create({ ...args, data: { ...args.data, content, calculation } })
+          } }
+        }
+        const value = Reflect.get(target, key)
+        return typeof value === 'function' ? value.bind(target) : value
+      } })
+      return f.writer.prepare({ ...context, tx }, parsed)
+    } }
+    await assert.rejects(executeFinanceNativeMutation(f.prisma, f.actor, command, writer), { reason: 'transaction_failed' })
+    assert.equal(await f.prisma.financeNativeDocument.count({ where: { ledgerId: f.ledgerId, kind: 'credit' } }), 0)
+    assert.equal(await f.prisma.financeNativeOperation.count({ where: { ledgerId: f.ledgerId, key: command.key } }), 0)
+    const series = await f.prisma.financeNativeSeries.findFirstOrThrow({ where: { id: f.creditSeries.seriesId } })
+    assert.equal(series.nextNumber, 1n)
+  })
