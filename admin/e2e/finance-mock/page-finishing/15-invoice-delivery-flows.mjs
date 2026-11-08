@@ -125,6 +125,7 @@ export const runInvoiceDeliveryFlows = async ui => {
   const census = await ui.page.evaluate(() => window.__financeControlInventory())
   const coverage = await assertAdvertisedCoverage(ui.page, inventory, `invoice credit ${width}`, census)
   assert.ok(inventory.value.controls.some(control => control.name === 'Credit amount · GBP'))
+  await dismiss('invoice_cancel')
   await dismiss('invoice')
   receipts.push({ width, flow: 'shared-help-webmcp', result: 'one shared help rail; active dialog controls advertised', coverage })
 }
