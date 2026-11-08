@@ -7,6 +7,7 @@ import { projectReportPages } from './report-presentation'
 import { projectRateRecord } from './rate-record'
 import { projectCategoryRecord } from './category-record'
 import type { MockScreen } from './mock-types'
+import { updateCollections } from './collection-model'
 
 export const reduceReportRecord = (command: FinanceCommand, transition: FinanceTransition,
   previous?: FinanceSession): FinanceTransition => {
@@ -30,8 +31,8 @@ export const reduceReportRecord = (command: FinanceCommand, transition: FinanceT
   if (['button_1340', 'button_2867'].includes(nodeId ?? '')) session = withReports(session,
     { source: { id: `report-source-${session.records.reports.nextSourceId}`, origin: screen },
       nextSourceId: session.records.reports.nextSourceId + 1 })
-  if (['button_1340', 'button_2867'].includes(nodeId ?? '')) session = { ...session,
-    state: { ...session.state, finance_search_transactions: '' } }
+  if (['button_1340', 'button_2867'].includes(nodeId ?? '')) session = updateCollections(session, {
+    transactions: { ...session.records.collections.transactions, query: '' } })
   if (nodeId === 'finance-close-report-scope' || destination === session.records.reports.source?.origin) {
     session = withReports(session, { source: undefined })
   }

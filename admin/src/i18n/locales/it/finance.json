@@ -191,5 +191,40 @@
     "deletedSource": "{{name}} · {{amount}} · {{date}}: la fonte è stata eliminata; il risultato salvato conserva l’importo originale.",
     "partialTotals": "I totali includono solo registrazioni con conversioni valide. Controlla le registrazioni escluse prima di usare il rapporto.",
     "noConverted": "Non sono disponibili importi convertiti per questa selezione."
+  },
+  "collections": {
+    "transactions": "Transazioni",
+    "selectRecord": "Seleziona",
+    "filterSummary": "Filtri: {{criteria}}",
+    "selected": "{{count}} selezionati. Verranno modificati solo i record selezionati.",
+    "review": "{{count}} selezionati → {{category}}. Controlla ogni record prima di applicare.",
+    "apply": "Applica modifiche",
+    "resultTitle": "Modifiche alle categorie",
+    "result": "{{updated}} aggiornati; {{unchanged}} invariati.",
+    "askSelected": "Chiedi delle ricevute selezionate",
+    "unreconciled": "Non riconciliato",
+    "missing": "Ricevuta mancante",
+    "selection": "Seleziona almeno un record disponibile.",
+    "category": "Scegli una categoria di spesa attiva.",
+    "date": "Inserisci una data valida.",
+    "range": "L’inizio non può essere successivo alla fine.",
+    "amount": "Inserisci un importo non negativo con la precisione decimale della valuta.",
+    "option": "Scegli un’opzione disponibile.",
+    "tagsRetained": "{{reference}} · etichette conservate: {{tags}}",
+    "tags": "Etichette: {{tags}}",
+    "target": {
+      "eligible": "{{name}}: pronto per applicare.",
+      "changed": "{{name}}: modificato dopo la verifica; lasciato invariato.",
+      "deleted": "{{name}}: rimosso; invariato.",
+      "locked": "{{name}}: riconciliato; riapri l’estratto conto prima di correggere.",
+      "allocated": "{{name}}: allocato; controlla l’allocazione del pagamento prima di correggere.",
+      "archived": "{{name}}: conto archiviato; invariato.",
+      "split": "{{name}}: categorie suddivise; usa l’editor di ripartizione.",
+      "conflict": "{{name}}: risolvi prima il conflitto conservato.",
+      "updated": "{{name}}: categoria salvata.",
+      "kind": "{{name}}: usa il suo editor per cambiare la categoria di questa transazione.",
+      "same": "{{name}}: la categoria corrisponde già; invariato."
+    },
+    "editSelected": "Controlla i record selezionati"
   }
 }

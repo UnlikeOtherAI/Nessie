@@ -191,5 +191,40 @@
     "deletedSource": "{{name}} · {{amount}} · {{date}}: the source was deleted; the saved result retains its original amount.",
     "partialTotals": "Totals include only entries with valid conversions. Review the excluded entries before using this report.",
     "noConverted": "No converted amounts are available for this selection."
+  },
+  "collections": {
+    "transactions": "Transactions",
+    "selectRecord": "Select",
+    "filterSummary": "Filters: {{criteria}}",
+    "selected": "{{count}} selected. Only selected records will change.",
+    "review": "{{count}} selected → {{category}}. Review each record before applying.",
+    "apply": "Apply changes",
+    "resultTitle": "Category changes",
+    "result": "{{updated}} updated; {{unchanged}} unchanged.",
+    "askSelected": "Ask about selected receipts",
+    "unreconciled": "Not reconciled",
+    "missing": "Missing receipt",
+    "selection": "Select at least one available record.",
+    "category": "Choose an active expense category.",
+    "date": "Enter a valid date.",
+    "range": "The start must not exceed the end.",
+    "amount": "Enter a nonnegative amount with the currency’s decimal precision.",
+    "option": "Choose an available option.",
+    "tagsRetained": "{{reference}} · retained tags: {{tags}}",
+    "tags": "Tags: {{tags}}",
+    "target": {
+      "eligible": "{{name}}: ready to apply.",
+      "changed": "{{name}}: changed since review; unchanged.",
+      "deleted": "{{name}}: removed; unchanged.",
+      "locked": "{{name}}: reconciled; reopen the statement before correcting.",
+      "allocated": "{{name}}: allocated; review its payment allocation before correcting.",
+      "archived": "{{name}}: account archived; unchanged.",
+      "split": "{{name}}: split categories; use its allocation editor.",
+      "conflict": "{{name}}: resolve the retained conflict first.",
+      "updated": "{{name}}: category saved.",
+      "kind": "{{name}}: use its own editor to change this transaction category.",
+      "same": "{{name}}: category already matches; unchanged."
+    },
+    "editSelected": "Review selected records"
   }
 }

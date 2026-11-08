@@ -6,7 +6,6 @@ import { associateReceiptMovement, getReceipt, receiptsForMovement, updateReceip
 import { reduceReceiptDecisions } from './receipt-decisions'
 import { reduceReceiptCapture } from './receipt-capture'
 import { reduceReceiptLines } from './receipt-lines'
-import { reduceReceiptCollections } from './receipt-collections'
 import { reduceReceiptDelivery } from './receipt-delivery'
 export { receiptFieldValues, editReceiptField } from './receipt-editor'
 export { projectReceiptRecord } from './receipt-projection'
@@ -119,7 +118,7 @@ export const reduceReceiptRecord = (command: FinanceCommand, transition: Finance
     destination = screen
   }
   for (const reduce of [reduceReceiptDecisions, reduceReceiptCapture, reduceReceiptLines,
-    reduceReceiptCollections, reduceReceiptDelivery]) {
+    reduceReceiptDelivery]) {
     const next = reduce(command, { session, destination }); session = next.session; destination = next.destination
   }
   if (nodeId === 'button_539') {

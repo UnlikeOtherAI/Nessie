@@ -43,6 +43,7 @@ import { FinanceTaskPresentation, type FinanceScreenAddress, type FinanceScreenP
 import { FinanceTaskDialog } from './FinanceTaskDialog'
 import { financeTaskContent, findFinanceTaskControl } from './finance-task-content'
 import { sharedFinanceFieldErrors } from './finance-field-errors'
+import { collectionFieldValues } from './collection-presentation'
 
 const loadScreens = async (phone: boolean) => {
   const [desktop, mobile] = await Promise.all([import('./data/desktop.json'),
@@ -156,7 +157,7 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
       ...ledgerFieldValues(screenId, snapshot),
       ...Object.fromEntries(Object.entries(snapshot.fields).filter(([key]) => key.startsWith(`${screenId}:`))
         .map(([key, value]) => [key.slice(screenId.length + 1), value])), ...settingsFieldValues(snapshot, screenId),
-      ...intakeFieldValues(snapshot, screenId) },
+      ...intakeFieldValues(snapshot, screenId), ...collectionFieldValues(snapshot, screenId) },
     act, navigate,
     files: fileScreens.has(screenId) ? (_id, files) => {
       const epoch = snapshot.epoch
@@ -175,6 +176,7 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
         })
     } : undefined,
     field: (id, value) => {
+      if (teamContext.signal.aborted) return
       updateFinanceMock(current => editIntakeField(current, screenId, id, value)
         ?? editReceiptField(withReceiptRoute(current, receiptId), screenId, id, value)
         ?? editReceiptLineField(withReceiptRoute(current, receiptId), screenId, id, value)

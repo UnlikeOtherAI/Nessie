@@ -191,5 +191,40 @@
     "deletedSource": "{{name}} · {{amount}} · {{date}}: die Quelle wurde gelöscht; das gespeicherte Ergebnis behält den ursprünglichen Betrag.",
     "partialTotals": "Summen enthalten nur Einträge mit gültiger Umrechnung. Prüfen Sie ausgeschlossene Einträge, bevor Sie den Bericht verwenden.",
     "noConverted": "Für diese Auswahl sind keine umgerechneten Beträge verfügbar."
+  },
+  "collections": {
+    "transactions": "Transaktionen",
+    "selectRecord": "Auswählen",
+    "filterSummary": "Filter: {{criteria}}",
+    "selected": "{{count}} ausgewählt. Nur ausgewählte Einträge werden geändert.",
+    "review": "{{count}} ausgewählt → {{category}}. Prüfen Sie jeden Eintrag vor dem Anwenden.",
+    "apply": "Änderungen anwenden",
+    "resultTitle": "Kategorieänderungen",
+    "result": "{{updated}} geändert; {{unchanged}} unverändert.",
+    "askSelected": "Zu ausgewählten Belegen fragen",
+    "unreconciled": "Nicht abgeglichen",
+    "missing": "Beleg fehlt",
+    "selection": "Wählen Sie mindestens einen verfügbaren Eintrag.",
+    "category": "Wählen Sie eine aktive Ausgabenkategorie.",
+    "date": "Geben Sie ein gültiges Datum ein.",
+    "range": "Der Anfang darf nicht nach dem Ende liegen.",
+    "amount": "Geben Sie einen nicht negativen Betrag mit den Dezimalstellen der Währung ein.",
+    "option": "Wählen Sie eine verfügbare Option.",
+    "tagsRetained": "{{reference}} · beibehaltene Tags: {{tags}}",
+    "tags": "Tags: {{tags}}",
+    "target": {
+      "eligible": "{{name}}: bereit zum Anwenden.",
+      "changed": "{{name}}: seit der Prüfung geändert; unverändert belassen.",
+      "deleted": "{{name}}: entfernt; unverändert.",
+      "locked": "{{name}}: abgeglichen; öffnen Sie den Auszug vor der Korrektur erneut.",
+      "allocated": "{{name}}: zugeordnet; prüfen Sie vor der Korrektur die Zahlungszuordnung.",
+      "archived": "{{name}}: Konto archiviert; unverändert.",
+      "split": "{{name}}: aufgeteilte Kategorien; verwenden Sie den Zuordnungseditor.",
+      "conflict": "{{name}}: lösen Sie zuerst den gespeicherten Konflikt.",
+      "updated": "{{name}}: Kategorie gespeichert.",
+      "kind": "{{name}}: ändern Sie die Kategorie dieser Transaktion in ihrem eigenen Editor.",
+      "same": "{{name}}: Kategorie stimmt bereits überein; unverändert."
+    },
+    "editSelected": "Ausgewählte Einträge prüfen"
   }
 }

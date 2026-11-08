@@ -11,6 +11,10 @@ import { reduceRateRecord } from './rate-record'
 import { reducePreferencesRecord } from './preferences-record'
 import { reduceReceiptFiles } from './receipt-files'
 import { reduceIntakeRule } from './intake-rules'
+import { reduceCollectionFilters } from './collection-filters'
+import { reduceCollectionBulk } from './collection-bulk'
+import { reduceCollectionTags } from './collection-tags'
+import { updateCollections } from './collection-model'
 
 /** One local transition commits authored state, record changes and its destination together. */
 export const applyFinanceCommand = (current: FinanceSession, command: FinanceCommand): FinanceTransition => {
@@ -31,19 +35,35 @@ export const applyFinanceCommand = (current: FinanceSession, command: FinanceCom
   if (command.screen === 'accounts' && destination === 'account') state.report_category_scope = false
   let result: FinanceTransition = transitionLedgerIdentity(command, { destination,
     session: { ...current, ...applyMockFormAction(current, command.nodeId), state } })
+  if (command.nodeId === 'finance-clear-search' && ['transactions', 'transactions_page_2', 'transactions_filtered',
+    'transactions_no_matches', 'receipts', 'receipts_page_2', 'receipt_filtered'].includes(command.screen)) {
+    const home = command.screen.startsWith('transaction') ? 'transactions' : 'receipts'
+    result.session = updateCollections(result.session, { [home]: { ...result.session.records.collections[home], query: '' } })
+  }
   for (const reduce of [reduceReceiptRecord, reduceLedgerRecord]) {
     result = reduce(command, result)
   }
   result = reduceBusinessRecord(command, result, current)
   for (const reduce of [reduceScheduleRecord, reduceTemplateRecord, reduceCategoryRecord,
-    reduceRateRecord, reducePreferencesRecord, reduceReceiptFiles, reduceIntakeRule]) result = reduce(command, result)
+    reduceRateRecord, reducePreferencesRecord, reduceReceiptFiles, reduceIntakeRule,
+    reduceCollectionFilters, reduceCollectionBulk, reduceCollectionTags]) result = reduce(command, result)
   result = reduceReportRecord(command, result, current)
   if (result.destination) result.destination = resolveFinanceDestination(result.destination, result.session)
   return result
 }
 
 export const resolveFinanceDestination = (route: string, session: FinanceSession): string => {
-  const id = route.replace(/^m_/, '')
+  let id = route.replace(/^m_/, '')
+  if (id === 'eurotrain_conflict' && session.records.receipts.conflicts.eurotrain?.status === 'resolved') id = 'receipt_fx'
+  if (['eurotrain_conflict', 'eurotrain_latest'].includes(id)
+    && session.records.receipts.byId.eurotrain?.status === 'Deleted') return 'receipts'
+  if (id === 'eurotrain_latest' && !session.records.collections.tagDecision) return 'eurotrain_conflict'
+  if (id === 'transaction_bulk_confirm' && session.records.collections.bulk?.home !== 'transactions') return 'transaction_bulk'
+  if (id === 'transaction_bulk_confirm' && session.records.collections.bulk?.status === 'applied') return 'transaction_bulk_done'
+  if (id === 'transaction_bulk_done' && (session.records.collections.bulk?.home !== 'transactions'
+    || session.records.collections.bulk.status !== 'applied')) return 'transaction_bulk'
+  if (id === 'bulk_result' && (session.records.collections.bulk?.home !== 'receipts'
+    || session.records.collections.bulk.status !== 'applied')) return 'receipt_bulk'
   return scheduleDestination(receiptDestination(ledgerDestination(businessDestination(id, session),
     session), session), session)
 }

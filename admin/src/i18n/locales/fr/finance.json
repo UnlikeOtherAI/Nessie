@@ -191,5 +191,40 @@
     "deletedSource": "{{name}} · {{amount}} · {{date}} : la source a été supprimée ; le résultat enregistré conserve le montant initial.",
     "partialTotals": "Les totaux incluent uniquement les écritures dont la conversion est valide. Vérifiez les écritures exclues avant d’utiliser ce rapport.",
     "noConverted": "Aucun montant converti n’est disponible pour cette sélection."
+  },
+  "collections": {
+    "transactions": "Transactions",
+    "selectRecord": "Sélectionner",
+    "filterSummary": "Filtres : {{criteria}}",
+    "selected": "{{count}} sélectionnés. Seuls les enregistrements sélectionnés seront modifiés.",
+    "review": "{{count}} sélectionnés → {{category}}. Vérifiez chaque enregistrement avant de valider.",
+    "apply": "Appliquer les modifications",
+    "resultTitle": "Changements de catégorie",
+    "result": "{{updated}} modifiés ; {{unchanged}} inchangés.",
+    "askSelected": "Interroger sur les reçus sélectionnés",
+    "unreconciled": "Non rapproché",
+    "missing": "Reçu manquant",
+    "selection": "Sélectionnez au moins un enregistrement disponible.",
+    "category": "Choisissez une catégorie de dépenses active.",
+    "date": "Saisissez une date valide.",
+    "range": "Le début ne doit pas dépasser la fin.",
+    "amount": "Saisissez un montant positif ou nul avec la précision décimale de la devise.",
+    "option": "Choisissez une option disponible.",
+    "tagsRetained": "{{reference}} · étiquettes conservées : {{tags}}",
+    "tags": "Étiquettes : {{tags}}",
+    "target": {
+      "eligible": "{{name}} : prêt à appliquer.",
+      "changed": "{{name}} : modifié depuis la vérification ; laissé inchangé.",
+      "deleted": "{{name}} : supprimé ; inchangé.",
+      "locked": "{{name}} : rapproché ; rouvrez le relevé avant de corriger.",
+      "allocated": "{{name}} : affecté ; vérifiez l’affectation du paiement avant de corriger.",
+      "archived": "{{name}} : compte archivé ; inchangé.",
+      "split": "{{name}} : catégories réparties ; utilisez l’éditeur de répartition.",
+      "conflict": "{{name}} : résolvez d’abord le conflit conservé.",
+      "updated": "{{name}} : catégorie enregistrée.",
+      "kind": "{{name}} : utilisez son éditeur pour changer la catégorie de cette transaction.",
+      "same": "{{name}} : la catégorie correspond déjà ; inchangé."
+    },
+    "editSelected": "Vérifier les enregistrements sélectionnés"
   }
 }
