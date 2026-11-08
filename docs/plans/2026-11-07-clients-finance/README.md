@@ -1,6 +1,6 @@
 # Connecting Clients and Finance
 
-Status: revised after adversarial round 3 of 6. This is a proposed implementation contract, not a claim that Finance is live.
+Status: revised after adversarial round 4 of 6. This is a proposed implementation contract, not a claim that Finance is live.
 
 ## Decision
 
@@ -130,22 +130,15 @@ Changing a scenario changes only a hypothetical projection. It never modifies th
 - [ ] W10 Collect versioned prediction inputs and evaluate learned forecasts against declared temporal baselines.
 - [ ] W11 Expose the same operations through the existing assistant/tool services with matched permissions and recovery.
 - [ ] W12 Roll out by capability after localisation, focused tests, manual user journeys and visible-state evidence pass.
+- [ ] W13 Define and implement the later CRM pipeline/contract connection only after its semantic source and conversion contract are verified; keep it separate from the initial receivables release.
 
-Each work package must gain exact file boundaries, dependencies, rollback behavior and criterion IDs during the review rounds. Boxes describe future implementation; none is checked by this discovery.
+The implementation sequence supplies module boundaries, dependencies, rollout/rollback rules and criterion ownership. Boxes describe future implementation; none is checked by this discovery.
 
-## Evaluation contract
+## Evaluation checklist
 
-Every final evaluation will be an unchecked box with a stable ID, prerequisite/fixture, person or supported machine action, observable expected result, negative assertion and required evidence. Unit tests alone cannot close a UI criterion. A discovery review can resolve a design issue without claiming the implementation test passed.
+The [116-case implementation checklist](evaluations.md) is the authoritative acceptance register. Every box is deliberately unchecked and names its owning work package, fixture, action, expected result, negative assertion and evidence. Each completed case must record the implementation revision, environment and observed result. A source review or green unit suite cannot pass a user-journey case.
 
-Initial required families: identity and scoping; CRM schema/redaction; picker/create/return journeys; demo/live isolation; invoice lifecycle and exact money; document ingestion; provider mapping and idempotency; authorisation and agent parity; predictions and temporal leakage; mobile/localisation/accessibility; operations/recovery; rollout and migration.
-
-- [ ] ID-001 With identical client names in two teams, Finance selection and all responses contain only the selected team's authorised records; a forged cross-team ID is refused with no write.
-- [ ] LIVE-001 Given a real client and no financial backend, the page shows financial data unavailable and no debt/paid/risk amount; loss of the CRM connection never reveals a sample client as if real.
-- [ ] UI-001 Start on a CRM business, open Finance, create/select a draft and return; the exact client reference and original list context survive without duplicate screens.
-- [ ] MONEY-001 For an issued GBP 120 invoice with GBP 50 valid allocations and GBP 20 allocated credit, the supported balance definition yields GBP 50 due; source PDF and bank feed do not add another obligation.
-- [ ] REC-001 Lose a create response after commit, reload and retry the same operation; one document exists and the original result is returned, or an explicit unresolved state prevents a new attempt.
-- [ ] FORECAST-001 For GBP 100 due in week one and GBP 200 due in week two, a complete due-date scenario returns those exact weekly contributions; an unknown-date invoice is excluded and counted as unplaced, not assigned a guessed week.
-- [ ] AUTH-001 Revoke Finance rights after preview but before issue; server and agent paths refuse the write and the UI removes protected data without relying on a disabled button.
+The checklist covers reference identity, permissions and redaction, reciprocal UI, draft recovery, exact money, correction capacity, imports/provider mirrors, operation recovery, agent behavior, time-correct forecasts, empirical model gates, localisation, file processing and rollout. The [implementation sequence](implementation.md) defines dependencies and what each tranche can safely expose.
 
 ## External prerequisites and deliberate deferrals
 
@@ -157,4 +150,4 @@ Pipeline/contracts, recognised-revenue accounting, profitability, cross-team mod
 
 The requested process is six rounds, five independent Sol reviewers per round: data authority/architecture; UI and product flow; accounting/provider integrity; forecasts/data quality; security/agent access/reliability/evaluation. Each later round receives the revised plan and explicit dispositions of the previous findings. New tasks are used for every re-check. Review reports are stored under reviews; the coordinator integrates and decides rather than silently treating every suggestion as a requirement.
 
-Rounds 1–3: complete, fifteen reports integrated with explicit dispositions. Rounds 4–6: not started. The decision register distinguishes accepted decisions, corrected factual premises and deliberate release gates. Review completion never implies a green implementation evaluation.
+Rounds 1–4: complete, twenty reports integrated with explicit dispositions. Rounds 5–6: not started. The decision register distinguishes accepted decisions, corrected factual premises and deliberate release gates. Review completion never implies a green implementation evaluation.
