@@ -14,6 +14,7 @@ for (const route of ['receipt_source_download', 'receipt_source_2_download', 'li
   'linked_receipt_source_2_download', 'processing_delayed', 'evidence_view', 'evidence_view_edit', 'evidence_view_edit_2',
   'evidence_view_new', 'evidence_view_new_2', 'transaction_evidence', 'transaction_evidence_pick',
   'transaction_evidence_attach']) scoped.add(route)
+for (const route of ['supplier_picker', 'supplier_new', 'supplier_defaults']) scoped.add(route)
 
 /** The navigation ledger retains the document identity with the address, including Back/reopened editors. */
 export const withReceiptRoute = (session: FinanceSession, receiptId?: string, movementId?: string,

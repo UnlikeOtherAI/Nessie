@@ -12,9 +12,10 @@ export type Invoice = {
   lastCreditId?: string
   issuer: Record<string, string>
 }
+export type SupplierId = string
 export type Supplier = {
-  id: string; name: string; taxNumber: string; email: string; address: string
-  category: string; currency: string; tax: string; mergedInto?: string
+  id: SupplierId; name: string; taxNumber: string; email: string; address: string
+  category: string; categoryId?: string; currency: string; tax: string; mergedInto?: SupplierId
 }
 export type Allocation = {
   id: string; recordId: InvoiceId | 'sp224' | 'cn1082'; movementId: string
@@ -34,6 +35,8 @@ export type BusinessRecords = {
   suppliers: Record<string, Supplier>; supplierDraft: Supplier; supplierSequence: number
   supplierOrigin?: string; pickerOrigin?: string; settlement?: SettlementDraft
   selectedSupplierId?: string
+  supplierPicker?: { receiptId: string; returnRoute: string }
+  supplierMerge?: { sourceId: SupplierId; targetId: SupplierId }
   preview?: Invoice
   recoveryOrigin?: string
   allocations: Record<string, Allocation>; selectedAllocation?: string
@@ -56,7 +59,7 @@ const invoice = (id: InvoiceId, reference: string, amount: string, tax = 'Zero r
   issuer: defaultInvoiceSettings(),
 })
 export const emptySupplier = (id = ''): Supplier => ({ id, name: '', taxNumber: '', email: '', address: '',
-  category: 'Office supplies', currency: 'GBP', tax: 'Use team default' })
+  category: 'Office supplies', categoryId: 'office', currency: 'GBP', tax: 'Use team default' })
 export const initialBusinessRecords = (): BusinessRecords => {
   const inv015 = { ...invoice('inv015', 'INV-015', '450.00', '20% VAT'), status: 'draft' as const,
     lines: [line('design', 'Design services', '450.00', '20% VAT'), line('handbook', 'Printed handbook', '60.00')] }
@@ -72,7 +75,8 @@ export const initialBusinessRecords = (): BusinessRecords => {
       ['power', 'Studio Power'], ['cafe', 'Harbour Cafe'], ['office-duplicate', 'Office Lab Ltd.']].map(([id, name]) =>
       [id, { ...emptySupplier(id), name, email: id === 'office' ? 'billing@officelab.example' : '',
         address: id === 'office' ? 'London' : '', currency: id === 'eurotrain' ? 'EUR' : 'GBP',
-        category: id === 'eurotrain' ? 'Travel' : id === 'power' ? 'Utilities' : 'Office supplies' }])),
+        category: id === 'eurotrain' ? 'Travel' : id === 'power' ? 'Utilities' : id === 'cafe' ? 'Meals' : 'Office supplies',
+        categoryId: id === 'eurotrain' ? 'travel' : id === 'power' ? 'utilities' : id === 'cafe' ? 'meals' : 'office' }])),
     supplierDraft: emptySupplier(), supplierSequence: 1, allocations: {
       'inv012-original': { id: 'inv012-original', recordId: 'inv012', movementId: 'oak012',
         amount: 30000, kind: 'payment', linked: true },
@@ -120,8 +124,16 @@ export const validateInvoice = (record: Invoice): string | undefined => {
   return invoiceTotals(record).total > 0 ? undefined : 'invoiceLine'
 }
 export const selectInvoice = (session: FinanceSession, id: InvoiceId): Invoice => session.records.business.invoices[id]
-export const selectSupplier = (session: FinanceSession, id: string): Supplier | undefined =>
-  session.records.business.suppliers[id]
+/** Aliases retain their source profile; every ownership read resolves the retained ID. */
+export const selectSupplier = (session: FinanceSession, id: SupplierId): Supplier | undefined => {
+  const seen = new Set<string>()
+  let record = session.records.business.suppliers[id]
+  while (record?.mergedInto && !seen.has(record.id)) {
+    seen.add(record.id)
+    record = session.records.business.suppliers[record.mergedInto]
+  }
+  return record?.mergedInto ? undefined : record
+}
 export const settlements = (session: FinanceSession, recordId: Allocation['recordId']) => {
   const allocations = Object.values(session.records.business.allocations).filter(item => item.recordId === recordId)
   const paid = allocations.filter(item => item.linked && item.kind === 'payment').reduce((sum, item) => sum + item.amount, 0)

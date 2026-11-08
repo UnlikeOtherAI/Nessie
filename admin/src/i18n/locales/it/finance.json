@@ -55,7 +55,9 @@
     "retailCurrency": "Scegli GBP, EUR o CZK.",
     "retailAccount": "Inserisci un nome del conto, una valuta supportata e un saldo iniziale valido.",
     "retailFile": "Scegli un file PDF, PNG o JPEG valido, fino a 25 MiB.",
-    "retailChecking": "Attendi la verifica del file selezionato."
+    "retailChecking": "Attendi la verifica del file selezionato.",
+    "supplierDefaults": "Scegli una categoria attiva, una valuta supportata e un trattamento fiscale.",
+    "supplierMerge": "Scegli due fornitori diversi prima di unirli."
   },
   "list": {
     "records": "Record",
@@ -84,7 +86,8 @@
       "lines": "Gli importi delle righe devono corrispondere a quelli della ricevuta prima di contrassegnarla come pronta.",
       "quantity": "Inserisci una quantità positiva e finita con al massimo sei decimali.",
       "lineNet": "Il netto deve essere uguale alla quantità moltiplicata per il prezzo unitario.",
-      "choice": "Scegli un valore prima di continuare."
+      "choice": "Scegli un valore prima di continuare.",
+      "supplier": "Scegli nuovamente un fornitore esistente."
     },
     "editReceipt": "Modifica la ricevuta"
   },
@@ -409,5 +412,16 @@
     "reportBasis": "Movimenti per data della transazione. Valute originali e conversioni esatte datate sono conservate.",
     "requestRetained": "La richiesta esatta e il contesto verificato sono conservati qui. Nessuna risposta dell’agente è stata generata.",
     "noRequest": "Nessuna richiesta è stata registrata in questa conversazione."
+  },
+  "supplierJoins": {
+    "chooseSupplier": "Scegli fornitore",
+    "useDefaults": "Usa i valori predefiniti del fornitore",
+    "taxTreatment": "Trattamento fiscale suggerito",
+    "retainSupplier": "Mantieni fornitore",
+    "editSupplier": "Modifica fornitore",
+    "clearSearch": "Cancella ricerca",
+    "supplierDefaults": "Valori predefiniti del fornitore",
+    "aliases": "Conosciuto anche come: {{names}}",
+    "categorySuggestion": "Categoria suggerita: {{category}}. Confermala, poi controlla gli importi sul documento originale."
   }
 }

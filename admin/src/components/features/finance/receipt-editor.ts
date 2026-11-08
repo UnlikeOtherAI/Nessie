@@ -1,14 +1,18 @@
 import type { FinanceSession } from './finance-records'
+import { selectSupplier } from './business-model'
 import { getReceipt, newManualReceipt, putReceipt, receiptsForMovement, updateReceiptDomain, validateReceipt,
   type ReceiptFields, type ReceiptRecord } from './receipt-model'
 
 const review: Record<string, keyof ReceiptFields> = { select_285: 'type', input_286: 'supplier', input_287: 'reference', input_288: 'date',
+  'supplier-tax-treatment': 'taxTreatment',
   select_289: 'currency', input_291: 'net', input_292: 'tax', input_293: 'total', select_294: 'category', input_295: 'tags' }
 const edit: Record<string, keyof ReceiptFields> = { select_374: 'type', input_375: 'supplier', input_376: 'reference', input_377: 'date',
+  'supplier-tax-treatment': 'taxTreatment',
   select_378: 'currency', input_380: 'net', input_381: 'tax', input_382: 'total', select_383: 'category', input_384: 'tags' }
 export const receiptFields: Record<string, Record<string, keyof ReceiptFields>> = {
   receipt_review: review, receipt_edit_ready: edit, linked_receipt_edit: edit,
   receipt_manual: { select_306: 'type', input_307: 'supplier', input_308: 'reference', input_309: 'date',
+    'supplier-tax-treatment': 'taxTreatment',
     select_310: 'currency', input_312: 'net', input_313: 'tax', input_314: 'total', select_315: 'category',
     input_316: 'tags', input_319: 'reason' },
   receipt_fx: { input_1992: 'total', select_1993: 'category' },
@@ -64,7 +68,10 @@ export const receiptDraftValues = (screen: string, session: FinanceSession): Rec
   // Accept retained fixture/checkpoint input at the supported command boundary as well as live typed drafts.
   for (const [id, key] of Object.entries(receiptFields[screen] ?? {})) {
     const value = session.fields[`${screen}:${id}`]
-    if (value !== undefined) values[key] = value
+    if (value !== undefined) {
+      if (key === 'supplier' && value !== values.supplier) values.supplierId = ''
+      values[key] = value
+    }
   }
   return values
 }
@@ -79,6 +86,7 @@ export const editReceiptField = (session: FinanceSession, screen: string,
   const receipt = receiptForScreen(screen, session)
   if (receipt.status === 'Deleted') return session
   const values = { ...receiptDraftValues(screen, session), [key]: value }
+  if (key === 'supplier' && value !== receiptDraftValues(screen, session).supplier) values.supplierId = ''
   return updateReceiptDomain(session, { drafts: { ...session.records.receipts.drafts,
     [receipt.id]: { values, errors: {} } } })
 }
@@ -100,6 +108,8 @@ export const commitReceipt = (session: FinanceSession, screen: string,
   const receipt = receiptForScreen(screen, session), values = receiptDraftValues(screen, session)
   if (receipt.status === 'Deleted') return { session, ok: false }
   const errors = validateReceipt(receipt, values, ready)
+  if (values.supplierId && !selectSupplier(session, values.supplierId)) errors.supplier = 'supplier'
+  if (values.supplierId && !errors.supplier) values.supplierId = selectSupplier(session, values.supplierId)!.id
   if (Object.keys(errors).length) return { ok: false, session: updateReceiptDomain(session, {
     drafts: { ...session.records.receipts.drafts, [receipt.id]: { values, errors } },
   }) }

@@ -6,8 +6,8 @@ import { invoiceEditorScreens, invoiceFieldValues, invoiceHome, invoiceVariant,
 import { invoiceForScreen } from './business-projection'
 import { reduceInvoiceLifecycle } from './invoice-lifecycle'
 import { reduceBusinessSettlement, settlementFieldValues } from './business-settlement'
-import { reduceSupplierRecord, setSupplierField, supplierFieldValues } from './supplier-record'
 import { selectLedgerMovement } from './ledger-model'
+import { reduceSupplierRecord, setSupplierField, supplierDestination, supplierFieldValues } from './supplier-record'
 
 export { selectInvoice, selectSupplier, settlements, invoiceTotals } from './business-model'
 export { projectBusinessScreen as projectBusinessRecord } from './business-projection'
@@ -142,7 +142,8 @@ export const businessDestination = (route: string, session: FinanceSession): str
   const balance = settlements(session, target)
   if (linked && (route.includes('refund') ? balance.refundable === 0 : balance.due === 0)) return linked[1]
   if (route === 'invoices_no_matches') return 'invoices'
-  if (route === 'suppliers_no_matches') return 'suppliers'
+  if (route === 'suppliers_no_matches' || route === 'suppliers_empty' && session.records.business.supplierSequence > 1) return 'suppliers'
+  if (supplierDestination(route, session) !== route) return supplierDestination(route, session)
   if (route === 'invoice_overdue' && settlements(session, 'inv013').due === 0) return 'invoice_013_paid'
   if (route === 'supplier_bill_paid') return 'supplier_bill'
   if (['invoice_paid', 'invoice_credited', 'paid_invoice_credited'].includes(route)) return 'invoice'

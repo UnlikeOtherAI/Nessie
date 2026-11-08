@@ -16,12 +16,13 @@ import { projectHomeRecord } from './home-projection'
 import { projectCashHandoff } from './cash-handoff-presentation'
 import { projectCashIntegrity } from './cash-integrity-presentation'
 import { projectAgentRecord } from './agent-presentation'
+import { projectReceiptSupplierControls } from './supplier-projection'
 
 export const projectFinanceRecords = (source: MockScreen, id: string, session: FinanceSession,
   screens: Record<string, MockScreen> = {}): MockScreen => {
   let screen = projectReceiptRecord(source, id, session)
   screen = projectLedgerRecord(screen, id, session)
-  screen = projectBusinessRecord(screen, id, session)
+  screen = projectReceiptSupplierControls(projectBusinessRecord(screen, id, session), id, session)
   screen = projectReportRecord(screen, id, session)
   screen = projectTemplateFields(projectTemplateRecord(screen, id, session), id, session)
   screen = projectScheduleForm(projectPreferencesRecord(screen, id, session), id, session)

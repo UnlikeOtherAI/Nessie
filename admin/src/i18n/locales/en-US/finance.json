@@ -55,7 +55,9 @@
     "retailCurrency": "Choose GBP, EUR or CZK.",
     "retailAccount": "Enter an account name, supported currency and valid opening amount.",
     "retailFile": "Choose one valid PDF, PNG or JPEG file, up to 25 MiB.",
-    "retailChecking": "Wait for the selected file to be checked."
+    "retailChecking": "Wait for the selected file to be checked.",
+    "supplierDefaults": "Choose an active category, supported currency and tax treatment.",
+    "supplierMerge": "Choose two different suppliers before merging."
   },
   "list": {
     "records": "Records",
@@ -84,7 +86,8 @@
       "lines": "Line amounts must match the receipt amounts before marking Ready.",
       "quantity": "Enter a positive, finite quantity with up to six decimal places.",
       "lineNet": "Net must equal quantity multiplied by unit price.",
-      "choice": "Choose a value before continuing."
+      "choice": "Choose a value before continuing.",
+      "supplier": "Choose an existing supplier again."
     },
     "editReceipt": "Edit receipt"
   },
@@ -409,5 +412,16 @@
     "reportBasis": "Cash movements by transaction date. Original currencies and exact dated conversions are retained.",
     "requestRetained": "Your exact request and reviewed context are retained here. No agent reply has been generated.",
     "noRequest": "No request has been recorded in this conversation."
+  },
+  "supplierJoins": {
+    "chooseSupplier": "Choose supplier",
+    "useDefaults": "Use supplier defaults",
+    "taxTreatment": "Suggested tax treatment",
+    "retainSupplier": "Retain supplier",
+    "editSupplier": "Edit supplier",
+    "clearSearch": "Clear search",
+    "supplierDefaults": "Supplier defaults",
+    "aliases": "Also known as: {{names}}",
+    "categorySuggestion": "Suggested category: {{category}}. Confirm it, then check the amounts against the original."
   }
 }

@@ -55,7 +55,9 @@
     "retailCurrency": "GBP, EUR oder CZK auswählen.",
     "retailAccount": "Kontonamen, unterstützte Währung und gültigen Anfangssaldo eingeben.",
     "retailFile": "Eine gültige PDF-, PNG- oder JPEG-Datei bis 25 MiB auswählen.",
-    "retailChecking": "Warten, bis die ausgewählte Datei geprüft wurde."
+    "retailChecking": "Warten, bis die ausgewählte Datei geprüft wurde.",
+    "supplierDefaults": "Wählen Sie eine aktive Kategorie, eine unterstützte Währung und eine steuerliche Behandlung.",
+    "supplierMerge": "Wählen Sie vor dem Zusammenführen zwei verschiedene Lieferanten."
   },
   "list": {
     "records": "Einträge",
@@ -84,7 +86,8 @@
       "lines": "Die Positionsbeträge müssen vor dem Markieren als bereit den Belegbeträgen entsprechen.",
       "quantity": "Geben Sie eine positive, endliche Menge mit höchstens sechs Nachkommastellen ein.",
       "lineNet": "Der Nettobetrag muss der Menge mal Einzelpreis entsprechen.",
-      "choice": "Wählen Sie einen Wert, bevor Sie fortfahren."
+      "choice": "Wählen Sie einen Wert, bevor Sie fortfahren.",
+      "supplier": "Wählen Sie erneut einen vorhandenen Lieferanten."
     },
     "editReceipt": "Beleg bearbeiten"
   },
@@ -409,5 +412,16 @@
     "reportBasis": "Geldbewegungen nach Buchungsdatum. Originalwährungen und genaue datierte Umrechnungen bleiben erhalten.",
     "requestRetained": "Ihre genaue Anfrage und der geprüfte Kontext sind hier gespeichert. Es wurde keine Agentenantwort erzeugt.",
     "noRequest": "In diesem Gespräch wurde keine Anfrage festgehalten."
+  },
+  "supplierJoins": {
+    "chooseSupplier": "Lieferanten auswählen",
+    "useDefaults": "Lieferantenvorgaben verwenden",
+    "taxTreatment": "Vorgeschlagene steuerliche Behandlung",
+    "retainSupplier": "Lieferanten beibehalten",
+    "editSupplier": "Lieferanten bearbeiten",
+    "clearSearch": "Suche löschen",
+    "supplierDefaults": "Lieferantenvorgaben",
+    "aliases": "Auch bekannt als: {{names}}",
+    "categorySuggestion": "Vorgeschlagene Kategorie: {{category}}. Bestätigen Sie sie und prüfen Sie dann die Beträge anhand des Originals."
   }
 }
