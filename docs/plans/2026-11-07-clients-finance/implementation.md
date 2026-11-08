@@ -1,6 +1,6 @@
 # Implementation sequence and acceptance ownership
 
-All items are future work. Dependencies are intentional: no Finance effect is enabled because its UI illustration exists. Each tranche includes implementation, translations, affected documentation, service tests and manual use of its real doorway. A release gate may be implemented behind a disabled capability, but it is not complete until its named evidence exists.
+These packages define implementation scope; integrated source and executed evidence are tracked in [build progress](build-progress.md), while [evaluations](evaluations.md) remain the acceptance register. Dependencies are intentional: no Finance effect is enabled because its UI illustration exists. Each tranche includes implementation, translations, affected documentation, service tests and manual use of its real doorway. A release gate may be implemented behind a disabled capability, but it is not complete until its named evidence exists.
 
 ## Work packages
 

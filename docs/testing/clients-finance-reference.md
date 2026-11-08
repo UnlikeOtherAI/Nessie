@@ -16,8 +16,8 @@ The source chain is:
 1. `loadVisibleCustomerAuthority` calls `visibleCommsTeamIds`. That function
    admits only the selected `actor.tenant.teamId` after the canonical live team
    membership check. It never unions memberships or narrows by ambient project.
-   This is the current behavior; the broader directory wording at the start of
-   `clients-crm-records.md` predates the selected-team correction.
+   This is the current behavior, also documented in
+   `clients-crm-records.md`.
 2. `ensureDeepCrmTeamLink` binds stable UOA organisation/team references. Finance
    additionally checks the authority against the selected local team's existing
    external bindings and the admitted viewer's UOA organisation/team.
