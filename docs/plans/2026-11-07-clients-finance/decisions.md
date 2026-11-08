@@ -120,4 +120,10 @@ Round 3 is complete with five integrated reports. Three new findings are resolve
 
 ## Round 4 authority disposition
 
-[Authority review](reviews/round-4-authority.md), original 783d1faff1c4440f4bf36a534c0ada5868b950a4, substantiated no new defect after testing namespace replacement, remap races, export mirrors, snapshot access and release dependencies against the contracts. Prior closures remain design-closed and their implementation gates remain unchecked. The coordinator also checked all eight principal Markdown documents: relative file links resolve, and all 116 central evaluation IDs are unique. The other four perspectives remain pending.
+[Authority review](reviews/round-4-authority.md), original 783d1faff1c4440f4bf36a534c0ada5868b950a4, substantiated no new defect after testing namespace replacement, remap races, export mirrors, snapshot access and release dependencies against the contracts. Prior closures remain design-closed and their implementation gates remain unchecked. The coordinator also checked all eight principal Markdown documents: relative file links resolve, and all 116 central evaluation IDs are unique. The other four perspectives are integrated below.
+
+## Round 4 remaining dispositions
+
+All four remaining reports found no new defect: [experience](reviews/round-4-experience.md), [accounting](reviews/round-4-accounting.md), [forecasting](reviews/round-4-forecasting.md), [security](reviews/round-4-security.md). Their concrete challenge sequences and limits are retained. No implementation box is checked.
+
+The coordinator consolidated the overview to use the central checklist rather than duplicate abbreviated cases, assigned one primary work-package owner to every case, and gave the explicitly deferred pipeline/contract capability its own W13 owner. W13 is independent of the initial P1–P5 receivables/collection releases, preventing its future positive-path tests from becoming accidental blockers. All 116 case IDs are uniquely owned. Round 4 is complete; rounds 5 and 6 will review this consolidated plan.
