@@ -13,7 +13,7 @@ const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
 const output = resolve(process.env.NATIVE_ADMIN_CACHE_EVIDENCE ?? resolve(repo, '.nessie/testing/native-admin-cache/worker-journeys'))
 const root = resolve(output, 'server')
 await mkdir(resolve(root, 'admin-assets'), { recursive: true })
-for (const file of ['sw.js', 'native-admin-cache-store.js', 'native-admin-cache-worker.js']) {
+for (const file of ['sw.js', 'native-admin-cache-store.js', 'native-admin-cache-controller.js', 'native-admin-cache-worker.js']) {
   await cp(resolve(repo, 'admin/public', file), resolve(root, file))
 }
 const icon = Buffer.concat(Array.from({ length: 32 }, (_, index) => createHash('sha256').update(String(index)).digest()))
