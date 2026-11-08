@@ -4,6 +4,9 @@ Lifecycle-disabled private Git dependencies: [scoped preparation](private-git-pr
 The tooling gate is `node --test scripts/private-git-package-build.test.mjs`;
 it runs real compiler canaries without invoking package lifecycle hooks.
 
+Selected-team executor session and legacy management metadata:
+[authority checks and the separate computer-grant write boundary](executor-session-authority.md).
+
 Security secret subject references: [migration and authority boundary](security-secret-subjects.md).
 Run `test:secret-uoa-subject-authority --filter=@nessie/api --concurrency=1`
 through Turbo with an isolated migrated `DATABASE_URL`.
