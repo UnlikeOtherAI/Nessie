@@ -107,13 +107,13 @@
     "deleteTitle": "Diesen Rechnungsentwurf löschen?",
     "deleteBody": "Der Entwurf wird aus aktiven Listen entfernt. Er kann nicht wiederhergestellt werden; sein Verlauf bleibt erhalten.",
     "cancel": "Abbrechen",
-    "check": "Ergebnis prüfen",
+    "check": "Speicherstatus prüfen",
     "retryExact": "Ursprünglichen Versuch wiederholen",
     "currentSaved": "Aktuell gespeicherte Version",
-    "mergeHint": "Eine andere Änderung wurde übernommen. Ihr lokaler Text steht unten. Arbeiten Sie mit der aktuellen gespeicherten Version weiter und übertragen Sie nur die weiterhin gewünschten Änderungen.",
-    "continueCurrent": "Mit aktueller gespeicherter Version fortfahren",
-    "previousWords": "Vorheriger lokaler Text",
-    "previousHint": "Dieser Browser hat den Text separat aufbewahrt. Er ist nicht das aktuell gespeicherte Dokument und wird nie automatisch gesendet.",
+    "mergeHint": "Eine andere Version wurde gespeichert. Ihre ungespeicherten Änderungen bleiben unten erhalten. Fahren Sie mit der gespeicherten Version fort und kopieren Sie dann die gewünschten Änderungen zurück.",
+    "continueCurrent": "Mit gespeicherter Version fortfahren",
+    "previousWords": "Ihre ungespeicherten Änderungen",
+    "previousHint": "Diese Änderungen bleiben auf diesem Gerät. Sie sind vom gespeicherten Entwurf getrennt und werden nicht automatisch übermittelt.",
     "clientDrafts": "Entwürfe ansehen",
     "contextHint": "Rechnungsentwürfe sind gesondert verfügbar. Ausgestellte Rechnungen, Salden und Prognosen sind hier nicht verfügbar.",
     "fields": {
@@ -169,7 +169,7 @@
       "denied": "Sie haben aktuell keinen Zugriff auf diese Finanzentwürfe.",
       "notFound": "Dieser Entwurf ist nicht verfügbar oder Sie haben keinen Zugriff.",
       "gone": "Dieser Entwurf wurde gelöscht. Sein Verlauf bleibt erhalten.",
-      "conflict": "Dieses Dokument wurde anderswo geändert. Ihr lokaler Text hat die gespeicherte Version nicht überschrieben.",
+      "conflict": "Dieser Entwurf wurde anderswo geändert. Ihre ungespeicherten Änderungen haben die gespeicherte Version nicht ersetzt.",
       "keyConflict": "Der ursprüngliche Versuch passt nicht zum gespeicherten Ergebnis. Lassen Sie diese Seite offen und prüfen Sie das ursprüngliche Ergebnis.",
       "clientUnavailable": "Der Zugriff auf aktuelle Kundendaten konnte nicht bestätigt werden. Aufbewahrter Finanzinhalt bleibt davon getrennt.",
       "unavailable": "Finanzen konnte die Anfrage nicht abschließen. Prüfen Sie vor einem neuen Versuch das frühere Ergebnis.",
@@ -201,6 +201,13 @@
       "terms": "Verwenden Sie höchstens 2.000 Zeichen für Zahlungsbedingungen.",
       "text": "Verwenden Sie höchstens 500 Zeichen.",
       "document": "Dieser Entwurf enthält unvereinbare Angaben. Prüfen Sie Beteiligte, Positionen und verknüpfte Dateien."
+    },
+    "nameInUnsavedChanges": "Name in Ihren ungespeicherten Änderungen",
+    "readOnlyIntro": "Prüfen Sie diesen Rechnungsentwurf und etwaige Änderungen auf diesem Gerät.",
+    "readOnlyPartyHint": {
+      "billTo": "Das Unternehmen oder die Person auf diesem Entwurf.",
+      "payer": "Der auf diesem Entwurf gespeicherte Zahler, falls vorhanden.",
+      "deliveryContact": "Der auf diesem Entwurf gespeicherte Zustellkontakt. Dies bestätigt keine Zustellung."
     }
   },
   "evidence": {

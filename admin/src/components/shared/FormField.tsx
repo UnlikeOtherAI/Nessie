@@ -75,7 +75,7 @@ export const FormField = ({
     .join(' ')
 
   return (
-    <div className={['grid gap-1.5', className ?? ''].filter(Boolean).join(' ')}>
+    <div className={['grid content-start gap-1.5', className ?? ''].filter(Boolean).join(' ')}>
       <FieldLabel htmlFor={id} required={required}>
         {label}
       </FieldLabel>

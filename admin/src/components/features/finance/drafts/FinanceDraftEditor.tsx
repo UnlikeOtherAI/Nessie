@@ -82,7 +82,7 @@ export const FinanceDraftEditor = ({ id }: { id: string }) => {
           onClick={() => { void open('/finance/live/drafts') }}>{t('drafts.backToDrafts')}</button>
       </div> : failure ? <FinanceDraftState state={failure} retry={editor.capabilities.refetch} /> : <div
         className="grid min-w-0 gap-6" data-nessie-private onBlur={validation.review}>
-        <p>{t('drafts.intro')}</p>
+        <p>{t(editor.canEdit ? 'drafts.intro' : 'drafts.readOnlyIntro')}</p>
         <FinanceDraftState state={status} />
         {status === 'invalid' ? <button type="button"
           className="admin-button admin-button-secondary admin-button-wrap min-h-11 justify-self-start"

@@ -107,13 +107,13 @@
     "deleteTitle": "¿Eliminar este borrador de factura?",
     "deleteBody": "Esto elimina el borrador de las listas activas. No se puede restaurar; se conserva su historial.",
     "cancel": "Cancelar",
-    "check": "Comprobar resultado",
+    "check": "Comprobar el estado de guardado",
     "retryExact": "Reintentar la operación original",
     "currentSaved": "Versión guardada actual",
-    "mergeHint": "Se ha aceptado otro cambio. Tu texto local aparece debajo. Continúa desde la versión guardada actual y copia solo los cambios que aún quieras.",
-    "continueCurrent": "Continuar desde la versión guardada actual",
-    "previousWords": "Texto local anterior",
-    "previousHint": "Este navegador conservó el texto por separado. No es el documento guardado actual y nunca se envía automáticamente.",
+    "mergeHint": "Se ha guardado otra versión. Sus cambios sin guardar se conservan abajo. Continúe desde la versión guardada y copie los cambios que quiera conservar.",
+    "continueCurrent": "Continuar desde la versión guardada",
+    "previousWords": "Sus cambios sin guardar",
+    "previousHint": "Estos cambios se conservan en este dispositivo. Están separados del borrador guardado y no se enviarán automáticamente.",
     "clientDrafts": "Ver borradores",
     "contextHint": "Los borradores están disponibles por separado. Las facturas emitidas, los saldos y las previsiones no están disponibles aquí.",
     "fields": {
@@ -169,7 +169,7 @@
       "denied": "Actualmente no tienes acceso a estos borradores financieros.",
       "notFound": "Este borrador no está disponible o no tienes acceso.",
       "gone": "Este borrador se ha eliminado. Se conserva su historial.",
-      "conflict": "Este documento cambió en otro lugar. Tu texto local no ha sobrescrito la versión guardada.",
+      "conflict": "Este borrador cambió en otro lugar. Sus cambios sin guardar no han reemplazado la versión guardada.",
       "keyConflict": "La operación original no coincide con el resultado registrado. Mantén abierta la página y comprueba el resultado original.",
       "clientUnavailable": "No se pudo autorizar el acceso a los datos actuales del cliente. El contenido financiero conservado sigue separado.",
       "unavailable": "Finanzas no pudo completar la solicitud. Comprueba el resultado anterior antes de reintentar.",
@@ -201,6 +201,13 @@
       "terms": "Use hasta 2000 caracteres para las condiciones de pago.",
       "text": "Use hasta 500 caracteres.",
       "document": "Este borrador contiene datos incompatibles. Revise las partes, las líneas y los archivos vinculados."
+    },
+    "nameInUnsavedChanges": "Nombre en sus cambios sin guardar",
+    "readOnlyIntro": "Revise este borrador de factura y los cambios conservados en este dispositivo.",
+    "readOnlyPartyHint": {
+      "billTo": "La empresa o persona indicada en este borrador.",
+      "payer": "El pagador guardado en este borrador, si lo hay.",
+      "deliveryContact": "El contacto de entrega guardado en este borrador. Esto no confirma la entrega."
     }
   },
   "evidence": {

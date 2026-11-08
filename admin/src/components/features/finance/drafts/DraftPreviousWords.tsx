@@ -7,7 +7,7 @@ import { DraftLines } from './DraftLines'
 /** Separate browser evidence. Never substituted for current server content or submitted automatically. */
 export const DraftPreviousWords = ({ buffer }: { buffer: DraftBuffer }) => {
   const { t } = useTranslation('finance')
-  const fields = { buffer, disabled: true, change: () => undefined }
+  const fields = { buffer, disabled: true, previousCopy: true, change: () => undefined }
   return <Section title={t('drafts.previousWords')} description={t('drafts.previousHint')}>
     <div className="grid gap-6">
       {(['billTo', 'payer'] as const).map(slot => buffer.base?.[slot] ? <DraftCommercial {...fields}

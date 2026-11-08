@@ -107,13 +107,13 @@
     "deleteTitle": "Smazat tento koncept faktury?",
     "deleteBody": "Koncept se odstraní z aktivních seznamů. Nelze jej obnovit; jeho historie zůstane zachována.",
     "cancel": "Zrušit",
-    "check": "Ověřit výsledek",
+    "check": "Zkontrolovat stav uložení",
     "retryExact": "Zopakovat původní pokus",
     "currentSaved": "Aktuálně uložená verze",
-    "mergeHint": "Byla přijata jiná úprava. Níže zůstává váš místní text. Pokračujte z aktuálně uložené verze a ručně vraťte jen změny, které stále chcete.",
-    "continueCurrent": "Pokračovat z aktuálně uložené verze",
-    "previousWords": "Předchozí místní text",
-    "previousHint": "Prohlížeč uchoval tento text samostatně. Nejde o aktuálně uložený dokument a nikdy se neodesílá automaticky.",
+    "mergeHint": "Byla uložena jiná verze. Vaše neuložené změny jsou zachované níže. Pokračujte z uložené verze a potom zkopírujte změny, které chcete ponechat.",
+    "continueCurrent": "Pokračovat z uložené verze",
+    "previousWords": "Vaše neuložené změny",
+    "previousHint": "Tyto změny jsou uložené v tomto zařízení. Jsou oddělené od uloženého konceptu a nebudou automaticky odeslány.",
     "clientDrafts": "Zobrazit koncepty",
     "contextHint": "Koncepty faktur jsou dostupné samostatně. Vystavené faktury, zůstatky ani prognózy zde nejsou dostupné.",
     "fields": {
@@ -169,7 +169,7 @@
       "denied": "K těmto konceptům nyní nemáte přístup.",
       "notFound": "Koncept není dostupný nebo k němu nemáte přístup.",
       "gone": "Tento koncept byl smazán. Jeho historie zůstala zachována.",
-      "conflict": "Dokument byl změněn jinde. Místní text nepřepsal uloženou verzi.",
+      "conflict": "Tento koncept se změnil jinde. Vaše neuložené změny nenahradily uloženou verzi.",
       "keyConflict": "Původní pokus neodpovídá zaznamenanému výsledku. Nechte stránku otevřenou a ověřte původní výsledek.",
       "clientUnavailable": "Přístup k aktuálním údajům klienta nebyl potvrzen. Uchovaný obsah Financí zůstává oddělený.",
       "unavailable": "Finance požadavek nedokončily. Před opakováním ověřte předchozí výsledek.",
@@ -201,6 +201,13 @@
       "terms": "Platební podmínky mohou mít nejvýše 2 000 znaků.",
       "text": "Použijte nejvýše 500 znaků.",
       "document": "Tento koncept obsahuje neslučitelné údaje. Zkontrolujte strany, položky a připojené soubory."
+    },
+    "nameInUnsavedChanges": "Jméno ve vašich neuložených změnách",
+    "readOnlyIntro": "Prohlédněte si tento koncept faktury a případné změny uložené v tomto zařízení.",
+    "readOnlyPartyHint": {
+      "billTo": "Firma nebo osoba uvedená na tomto konceptu.",
+      "payer": "Plátce uvedený na tomto konceptu, pokud byl uložen.",
+      "deliveryContact": "Kontakt pro doručení uložený na tomto konceptu. Nejde o potvrzení doručení."
     }
   },
   "evidence": {

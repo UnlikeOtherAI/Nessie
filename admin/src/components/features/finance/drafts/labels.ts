@@ -75,3 +75,6 @@ export const draftTaxLabels = {
   exclusive: 'drafts.tax.exclusive',
   inclusive: 'drafts.tax.inclusive',
 } as const
+
+export const draftReadOnlyPartyHintLabels = { billTo: 'drafts.readOnlyPartyHint.billTo',
+  payer: 'drafts.readOnlyPartyHint.payer', deliveryContact: 'drafts.readOnlyPartyHint.deliveryContact' } as const
