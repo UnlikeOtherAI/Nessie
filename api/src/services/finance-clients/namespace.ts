@@ -53,7 +53,7 @@ export const transitionFinanceClientNamespace = async (prisma: PrismaClient, inp
   if (!rows.length) throw new FinanceClientError(503, 'unavailable', 'FINANCE_CLIENT_NAMESPACE_UNPROVEN')
   await lockFinanceClientNamespace(tx, false)
   const row = await tx.installationSetting.findUnique({ where: { key: FINANCE_CLIENT_NAMESPACE_KEY } })
-  const current = Namespace.pick({ namespaceId: true }).safeParse(row?.value)
+  const current = Namespace.pick({ namespaceId: true }).strip().safeParse(row?.value)
   if (!current.success)
     throw new FinanceClientError(503, 'unavailable', 'FINANCE_CLIENT_NAMESPACE_UNPROVEN')
   if (current.data.namespaceId !== input.expectedNamespaceId)

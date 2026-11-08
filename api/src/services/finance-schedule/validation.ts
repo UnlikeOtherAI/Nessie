@@ -107,6 +107,7 @@ export function readScheduleInput(value: FinanceScheduleInput): FinanceScheduleI
     }
   }
   const revisions: string[] = []
+  const allocationDestinations = new Map<string, string>()
   for (const event of input.events) {
     const document = input.documents.find(item => item.documentId === event.documentId)
     requireSchedule(document && document.sourceId === event.sourceId, 'manifest_mismatch')
@@ -114,6 +115,12 @@ export function readScheduleInput(value: FinanceScheduleInput): FinanceScheduleI
     requireSchedule((document.authority.ledger.kind === 'native') === (event.committedSequence !== null),
       'invalid_event_history')
     if (event.kind === 'association' && event.client) inScope(input, event.client)
+    if (event.kind === 'payment' || event.kind === 'credit') {
+      const identity = canonicalScheduleJson([event.sourceId, event.kind, event.allocationId])
+      const destination = allocationDestinations.get(identity)
+      requireSchedule(destination === undefined || destination === event.documentId, 'invalid_event_history')
+      allocationDestinations.set(identity, event.documentId)
+    }
     const stream = event.kind === 'payment' || event.kind === 'credit' ? event.allocationId : event.kind
     revisions.push(canonicalScheduleJson([event.documentId, event.kind, stream, event.version]))
   }

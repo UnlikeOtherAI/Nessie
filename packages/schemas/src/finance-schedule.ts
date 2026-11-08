@@ -178,6 +178,7 @@ export const FinanceScheduleOutputSchema = Scope.extend({
       || (coverage.committedSequence !== null
         && BigInt(coverage.committedSequence) >= BigInt(source.originCommittedSequence)))))
   if (value.reconciliation.state === 'exact') {
+    if (value.exclusions.some(exclusion => exclusion.reason === 'association_unresolved')) issue()
     if (!sourcesComplete || value.freshness !== 'complete' || value.population.coverage !== 'complete') issue()
     const totals = value.reconciliation.currencies
     if (new Set(totals.map(total => total.currency)).size !== totals.length) issue()
