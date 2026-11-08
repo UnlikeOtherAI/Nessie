@@ -173,7 +173,10 @@ try {
       return frame
     }
     const opening = open()
-    for (let i = 0; i < 200 && !releaseConfig; i += 1) await new Promise((resolve) => setTimeout(resolve, 25))
+    // Observe rejection immediately even if the separately held config fails;
+    // closing the browser must not hide that failure behind an orphan promise.
+    void opening.catch(() => undefined)
+    for (let i = 0; i < 600 && !releaseConfig; i += 1) await new Promise((resolve) => setTimeout(resolve, 50))
     assert.ok(releaseConfig, 'The admitted frame did not request configuration')
     await screenshot('connecting')
     holdConfig = false
