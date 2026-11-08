@@ -1,63 +1,68 @@
-import { appendFinanceContent, financeButton, financeField, financeMoney, financeParagraph,
-  mapFinanceScreen, type FinanceCommand, type FinanceSession, type FinanceTransition,
-} from './finance-records'
-import type { MockScreen } from './mock-types'
-import { selectFinanceReportScope } from './settings-model'
+import { financeField, type FinanceCommand, type FinanceSession, type FinanceTransition } from './finance-records'
+import { analysisDefinition, buildFinanceAnalysis, defaultAnalysis, selectFinanceAnalysis,
+  validAnalysis, withReports } from './analysis-model'
+import { selectFinanceReportSnapshot } from './report-model'
+import { selectFinanceReportScope, withFinanceSettings } from './settings-model'
+import { projectReportPages } from './report-presentation'
 import { projectRateRecord } from './rate-record'
 import { projectCategoryRecord } from './category-record'
-import { convertedSeedReportChart } from './report-chart'
+import type { MockScreen } from './mock-types'
 
 export const reduceReportRecord = (command: FinanceCommand, transition: FinanceTransition): FinanceTransition => {
   let { session, destination } = transition
-  const { nodeId } = command
+  const { screen, nodeId } = command
+  if (screen === 'reports' && destination && (destination.startsWith('report_') || destination === 'agent_export')) {
+    try { session = withReports(session, { current: selectFinanceReportSnapshot(session), source: undefined }) }
+    catch { session = withFinanceSettings(session, { reportError: 'settingsPeriod' }); destination = 'reports' }
+  }
+  if (screen === 'exchange_rate_edit' && nodeId === 'button_1471' && destination !== screen
+    && session.records.reports.current) session = withReports(session, {
+      current: selectFinanceReportSnapshot(session, session.records.reports.current.scope) })
+  if (nodeId?.startsWith('report-category:')) session = withReports(session, {
+    source: { category: decodeURIComponent(nodeId.slice('report-category:'.length)), origin: 'report_categories' } })
+  if (['button_1340', 'button_2867'].includes(nodeId ?? '')) session = withReports(session,
+    { source: { origin: screen } })
+  if (nodeId === 'finance-close-report-scope') session = withReports(session, { source: undefined })
+  if (['accounts', 'overview', 'reports'].includes(screen) && destination === 'transactions'
+    || screen === 'accounts' && destination === 'account') session = withReports(session, { source: undefined })
+  if (screen === 'analysis' && destination === 'analysis_new') session = withReports(session, {
+    analysisDraft: defaultAnalysis(), preview: undefined, analysisError: undefined,
+    selectedAnalysisId: `analysis-${session.records.reports.nextId}` })
+  if (screen === 'analysis' && destination === 'analysis_chart') session = withReports(session,
+    { selectedAnalysisId: nodeId?.startsWith('analysis-open:') ? nodeId.slice('analysis-open:'.length) : 'travel',
+      preview: undefined, analysisDraft: undefined })
+  if (screen === 'analysis_chart' && destination === 'analysis_new') session = withReports(session,
+    { analysisDraft: structuredClone(analysisDefinition(session)), analysisError: undefined })
+  if (screen === 'analysis_new' && nodeId === 'button_2119') {
+    const definition = analysisDefinition(session)
+    if (!validAnalysis(definition)) {
+      session = withReports(session, { analysisError: 'analysisInvalid' }); destination = screen
+    } else {
+      try { session = withReports(session, { preview: buildFinanceAnalysis(session, definition,
+        session.records.reports.selectedAnalysisId), analysisError: undefined }) }
+      catch { session = withReports(session, { analysisError: 'analysisInvalid' }); destination = screen }
+    }
+  }
+  if (screen === 'analysis_chart' && nodeId === 'button_2124') {
+    const reports = session.records.reports
+    const result = reports.preview ?? selectFinanceAnalysis(session)
+    session = withReports(session, { analyses: { ...reports.analyses,
+      [result.id]: result }, preview: undefined, analysisDraft: undefined,
+      nextId: reports.analyses[result.id] ? reports.nextId : reports.nextId + 1 })
+  }
+  if (['analysis_new', 'analysis_chart'].includes(screen) && destination === 'analysis') session = withReports(session,
+    { analysisDraft: undefined, preview: undefined, analysisError: undefined })
   if (nodeId === 'finance-send-report') {
-    const scope = selectFinanceReportScope(session)
+    const scope = session.records.reports.current?.scope ?? selectFinanceReportScope(session)
     session = { ...session, state: { ...session.state, finance_actor: 'CFO',
       finance_task: financeField(session, 'agent_report_request', 'input_3145',
         'Explain the difference and include the source transactions.'),
       finance_context: `Income and spending · Studio · ${scope.from}–${scope.to} · ${scope.currency}`
-        + ` · transaction date · ${scope.timezone}`,
+        + ` · transaction-date cash · ${scope.timezone}`,
     } }
     destination = 'agent_received'
   }
-  if (nodeId === 'section_2756') session = { ...session, state: { ...session.state, report_category_scope: true } }
-  if (nodeId === 'finance-close-report-scope') session = { ...session, state: { ...session.state, report_category_scope: false } }
   return { session, destination }
 }
-
-export const projectReportRecord = (screen: MockScreen, id: string, session: FinanceSession): MockScreen => {
-  const rate = session.records.rates.find(item => item.from === 'EUR' && item.to === 'GBP' && item.date === '2026-11-02')
-  const converted = rate ? Math.round(29 * Number(rate.rate) * 100) / 100 : 0
-  let result = mapFinanceScreen(screen, node => {
-    const route = node.interaction?.find(action => action.type === 'navigation')?.targetRoute?.replace(/^m_/, '')
-    if (rate && id === 'report_income') {
-      const values: Record<string, string> = { stat_1334: financeMoney(1008 + converted),
-        stat_1335: financeMoney(450 - 1008 - converted),
-        paragraph_1338: `Spending is ${financeMoney(558 + converted)} more than income. This is not statutory profit or tax due.`,
-        alert_1339: `Euro cloud services · €29.00 · 2 November: ${financeMoney(converted)} included at 1 EUR = `
-          + `${rate.rate} GBP. Source: ${rate.source}. Original EUR amount retained.`,
-      }
-      if (values[node.id]) return { ...node, props: { ...node.props,
-        ...node.component === 'stat' ? { value: values[node.id] } : { text: values[node.id] },
-        ...node.id === 'alert_1339' ? { variant: 'info' } : {} } }
-      if (node.id === 'chart_1337') return { ...node, props: { ...node.props, src: convertedSeedReportChart(converted) } }
-      if (node.id === 'button_1341') return { ...node, props: { ...node.props, label: 'Review conversion rate' } }
-    }
-    if (id === 'account' && session.state.report_category_scope && node.component === 'section') {
-      const movementId = node.interaction?.find(action => action.stateKey === 'finance_movement')?.value
-      const movement = movementId ? session.records.movements[String(movementId)] : undefined
-      if (movement && (movement.category !== 'Office supplies' || movement.currency !== 'GBP'
-        || movement.date < '2026-11-01' || movement.date > '2026-11-04')) return null
-      if (node.interaction?.length && route && !['transaction', 'refund', 'main_refund'].includes(route)) return null
-    }
-    return node
-  })
-  if (id === 'agent_report_request') result = appendFinanceContent(result,
-    [financeButton('finance-send-report', 'Send message', 'agent_received')])
-  if (id === 'account' && session.state.report_category_scope) result = appendFinanceContent(result, [
-    financeParagraph('category-source-scope', 'Office supplies · 1–4 November 2026 · GBP · £83.40 net spending. '
-      + '£120.00 purchase less £12.00 and £24.60 refunds.'),
-    financeButton('finance-close-report-scope', 'Return to category report', 'report_categories'),
-  ])
-  return projectCategoryRecord(projectRateRecord(result, id, session), id, session)
-}
+export const projectReportRecord = (screen: MockScreen, id: string, session: FinanceSession): MockScreen =>
+  projectCategoryRecord(projectRateRecord(projectReportPages(screen, id, session), id, session), id, session)

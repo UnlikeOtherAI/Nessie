@@ -49,7 +49,8 @@
     "supplier": "Saisissez le nom du fournisseur et une adresse de facturation valide, ou laissez l’adresse e-mail vide.",
     "credit": "Saisissez un avoir positif ne dépassant pas le total de la facture et un motif.",
     "cancelPaid": "Une facture avec des paiements affectés ne peut pas être annulée. Vérifiez ses paiements ou préparez un avoir.",
-    "delivery": "Saisissez un objet et un message."
+    "delivery": "Saisissez un objet et un message.",
+    "analysisInvalid": "Saisissez un nom, des dates valides dans l’ordre et des options d’analyse prises en charge."
   },
   "list": {
     "records": "Enregistrements",
@@ -171,5 +172,14 @@
     "receiptEvidence": "Justificatifs de la transaction",
     "draftEvidenceHelp": "Ces justificatifs appartiennent au brouillon de transaction. Enregistrez la transaction pour confirmer leur association.",
     "evidenceHelp": "Fichiers originaux de ce justificatif. Les montants figurent dans la transaction."
+  },
+  "reports": {
+    "noData": "Aucune transaction ne correspond à cette sélection.",
+    "count": "Nombre de transactions",
+    "pieExclusion": "Les graphiques circulaires affichent uniquement les valeurs positives. Les valeurs nulles et négatives restent dans le tableau.",
+    "basis": "Les montants utilisent les dates des transactions. Les écritures sans heure conservent leur jour dans le fuseau du rapport. Il ne s’agit ni du bénéfice comptable ni de l’impôt dû.",
+    "returnReport": "Revenir au rapport",
+    "transactions": "Consulter les transactions sources",
+    "cancel": "Annuler"
   }
 }

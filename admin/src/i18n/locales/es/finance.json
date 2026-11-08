@@ -49,7 +49,8 @@
     "supplier": "Introduzca el nombre del proveedor y un correo de facturación válido, o deje el correo vacío.",
     "credit": "Introduzca un abono positivo que no supere el total de la factura y un motivo.",
     "cancelPaid": "No se puede cancelar una factura con pagos asignados. Revise sus pagos o prepare un abono.",
-    "delivery": "Introduzca un asunto y un mensaje."
+    "delivery": "Introduzca un asunto y un mensaje.",
+    "analysisInvalid": "Introduce un nombre, fechas válidas en orden y opciones de análisis admitidas."
   },
   "list": {
     "records": "Registros",
@@ -171,5 +172,14 @@
     "receiptEvidence": "Justificantes de la transacción",
     "draftEvidenceHelp": "Estos justificantes pertenecen al borrador de la transacción. Guarda la transacción para confirmar la asociación.",
     "evidenceHelp": "Archivos originales de este justificante. Los importes se muestran en la transacción."
+  },
+  "reports": {
+    "noData": "Ninguna transacción coincide con esta selección.",
+    "count": "Número de transacciones",
+    "pieExclusion": "Los gráficos circulares solo muestran valores positivos. Los valores cero y negativos permanecen en la tabla.",
+    "basis": "Los importes usan las fechas de las transacciones. Los registros sin hora conservan su día en la zona horaria del informe. No se trata del beneficio contable ni del impuesto adeudado.",
+    "returnReport": "Volver al informe",
+    "transactions": "Ver transacciones de origen",
+    "cancel": "Cancelar"
   }
 }
