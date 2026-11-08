@@ -58,7 +58,7 @@ export const reportCashEffects = async ({ page, menu, row, click, wait, capture,
     assert.equal(await page.getByRole('button', { name: 'Return to report', exact: true }).count(), 1)
     await page.getByLabel('Search transactions', { exact: true }).fill('Studio Cleaners')
     await row('Studio Cleaners'); await wait('transaction')
-    await click('Back'); await wait('transactions')
+    await page.getByRole('button', { name: /^Back/ }).first().click(); await wait('transactions')
     await page.getByRole('button', { name: 'Return to report', exact: true }).waitFor()
   }
 }
