@@ -135,3 +135,12 @@ job ran here. SQL statements, concurrency behavior and generated-client compatib
 remain unverified until the parent executes them on Maxis. No candidate or canonical
 migration, product source, shared config, acceptance checklist, release record, PR
 or merge is part of this tranche.
+
+## Candidate names after SQL probe 18
+
+All nine files parsed and executed on Maxis PostgreSQL 16.15 with artifacts-r3.
+The drift comparison found five additional FK/index names caused by PostgreSQL
+truncation. The separate integration-r2 candidate retains the complete integration
+guard and renames those keys to the Prisma names. Use it instead of the original
+integration candidate for the next probe; retain the earlier source and reports.
+The naming repair is not permission, finalization or migration acceptance.
