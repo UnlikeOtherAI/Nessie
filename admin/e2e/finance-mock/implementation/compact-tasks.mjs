@@ -249,6 +249,7 @@ try {
   await browser.close()
   if (passed && process.env.FINANCE_COMPACT_INSPECT === '1') {
     console.log('Inspection ready; browser closed, source server held. Send newline to stop.')
+    process.stdin.resume()
     await new Promise(resolve => process.stdin.once('data', resolve))
   }
   await server.close()
