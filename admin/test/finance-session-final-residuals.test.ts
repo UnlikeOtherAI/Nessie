@@ -85,7 +85,8 @@ test('archive commits schedule replacement atomically and rejects an invalid rep
   assert.equal(s.records.settings.schedules.rent!.accountId, 'reserve')
   assert.equal(s.records.settings.schedules.weekly!.accountId, 'reserve')
   assert.deepEqual(s.records.movements, before)
-  assert.deepEqual(s.records.settings.schedules.rent!.occurrences, initial().records.settings.schedules.rent!.occurrences)
+  assert.deepEqual(s.records.settings.schedules.rent!.occurrences,
+    initial().records.settings.schedules.rent!.occurrences)
 })
 
 test('report period changes reach JSON and CSV exports while old files remain frozen', async () => {

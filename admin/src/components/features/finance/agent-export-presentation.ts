@@ -63,7 +63,8 @@ export const projectAgentExport = (source: MockScreen, screen: string,
             ? `${row.documentSign === -1 && Number(value) !== 0 ? '−' : ''}${value}` : '—'),
           row.values.currency.slice(0, 3)]), ['net', 'tax', 'total']),
       ...snapshot.rows.map(row => financeParagraph(`agent-file-row-${row.id}`,
-        `${row.id} · ${row.values.reference} · ${receiptMoney(row.values.total, row.values.currency)} · revision ${row.revision}`)))
+        `${row.id} · ${row.values.reference} · ${receiptMoney(row.documentSign === -1 && row.values.total
+          ? `-${row.values.total}` : row.values.total, row.values.currency)} · revision ${row.revision}`)))
   }
   if (file.status === 'failed') body.push(agentText('agent-export-failed', 'fileFailed'),
     agentButton('button_1705', 'retryRequest', 'agent_export_running', true))
