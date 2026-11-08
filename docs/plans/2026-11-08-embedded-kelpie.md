@@ -115,9 +115,9 @@ UI journeys run locally and headless, never in CI. Screenshots stay outside Git.
 | Maxis, Nessie c90f0fc0 | 48 build/release scope regressions passed | Does not launch an app |
 | Maxis, Nessie c5e06ad8 | Two Rust trusted-document/origin tests passed | Later helper shutdown changes require recheck |
 | Maxis, Nessie e6cc8acd | Desktop/phone doorway, late capability, renewal, refusal, account replacement and sign-out recovery journeys passed; seven-language lint passed | Synthetic API/native peer; not a production grant |
-| dictator, SDK e54774b1 | WebKit macOS SDK package and independent public import passed with strict Swift lint | Browser menu interaction still needs current native check |
+| dictator, SDK a3638da6 | Public WebKit SDK build/import and strict Swift lint passed; Developer ID signed consumer verified tab/window shortcuts, moves, focus/detach menu removal and fresh runtime after host close | Native Accessibility check; current menu screenshot capture needs an unapproved desktop permission |
 | dictator, SDK f24b22e7 | Independent iOS source-Pod consumer built/linked with browser resources | No host authentication flow |
-| dictator, Nessie 607c41df + SDK 7757e2a7 | Full shared macOS framework and independent import passed | No signed current Nessie bundle flow |
+| dictator, Nessie 5e5103dc + SDK a45a4681 | Production Tauri binary linked with Store feature/configuration; earlier shared framework/public import passed at 607c41df + SDK 7757e2a7 | No signed current Nessie bundle flow; later Mac-only SDK shortcut fix checked independently |
 | dictator, Nessie da852272 + SDK a45a4681 | Self-contained Release iOS Simulator app built, installed in place under com.unlikeotherai.nessie and launched on the existing iPad simulator | Simulator candidate only; Kelpie hidden by cache guard; external display not exercised |
 | UOA 324de4cc, PR 144 | Required checks passed and producer merged; deployed /embedded/kelpie/me returns private/no-store 401 without authentication | No authenticated production consumer flow claimed |
 
