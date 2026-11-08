@@ -1,4 +1,4 @@
-import { prepareExecutorSharingPeople } from '@nessie/executor-manage'
+import { prepareExecutorSharingPeople, type PreparedExecutorSharingPeople } from '@nessie/executor-manage'
 import { actorHumanAssuranceResolver, consumeActorHumanAuthority, ensureUoaPrincipalReference } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { UoaRosterIdentityError } from './uoa-org-roster.js'
@@ -33,7 +33,7 @@ const loadCurrentTeamMembers = async (input: RosterInput, transport: UoaRosterDe
 export const prepareExecutorAssignmentRoster = async (
   prisma: PrismaClient, actor: AuthorizedActionContext,
   load: (input: RosterInput) => Promise<TeamMemberRecord[]> = input => loadCurrentTeamMembers(input, {}),
-) => {
+): Promise<PreparedExecutorSharingPeople | undefined> => {
   const organization = await prisma.organization.findUnique({ where: { id: actor.tenant.organizationId },
     select: { externalOrgId: true } })
   if (!organization || (organization.externalOrgId !== null
