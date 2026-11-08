@@ -6,14 +6,11 @@ import android.os.*
 import com.kelpie.browser.KelpieBrowserSession
 import com.kelpie.browser.KelpieEnvironment
 import kotlinx.coroutines.*
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import org.json.JSONObject
 
 /** Private app process. A person change never reuses another person's SDK globals or WebView. */
 class KelpieBrowserService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val serial = Mutex()
     private var parent: Messenger? = null
     private var nonce: String? = null
     private var provider: KelpieSession? = null
@@ -35,7 +32,8 @@ class KelpieBrowserService : Service() {
             }
             val text = message.data.getString("message") ?: return
             if (text.toByteArray().size > 24_576) return
-            scope.launch { serial.withLock { receive(text) } }
+            // Main-thread generation fences allow revocation to interrupt a suspended verification.
+            scope.launch { receive(text) }
         }
     })
 
@@ -53,11 +51,24 @@ class KelpieBrowserService : Service() {
             require(supplied == nonce && value.getString("type") == "nessie:kelpie" && value.getInt("protocolVersion") == 1)
             val base = setOf("type", "protocolVersion", "nonce", "requestId", "action")
             when (value.getString("action")) {
-                "open", "session" -> {
+                "openLocal" -> {
+                    require(value.keys().asSequence().toSet() == base + "profile")
+                    val profile = value.getJSONObject("profile")
+                    require(profile.keys().asSequence().toSet() == setOf("subject", "session"))
+                    val subject = profile.opt("subject") as? String ?: error("Invalid local subject")
+                    val binding = profile.opt("session") as? String ?: error("Invalid local binding")
+                    require(subject.isNotEmpty() && subject.toByteArray().size <= 256)
+                    require(binding.length == 64 && binding.all { it in '0'..'9' || it in 'a'..'f' })
+                    openLocal(subject, binding, id)
+                }
+                "open", "session", "authorize" -> {
                     require(value.keys().asSequence().toSet() == base + "grant")
                     val grant = KelpieGrant.decode(value.getJSONObject("grant"))
                     if (value.getString("action") == "session") {
                         (provider ?: error("No browser session")).accept(grant, id)
+                        result(id, true)
+                    } else if (value.getString("action") == "authorize") {
+                        (provider ?: error("No browser session")).accept(grant, null)
                         result(id, true)
                     } else { open(grant, id) }
                 }
@@ -66,6 +77,11 @@ class KelpieBrowserService : Service() {
                     val status = value.getInt("status")
                     require(status in 400..599)
                     provider?.reject(id, status)
+                    result(id, true)
+                }
+                "deauthorize" -> {
+                    require(value.keys().asSequence().toSet() == base)
+                    provider?.deauthorize()
                     result(id, true)
                 }
                 "retire" -> {
@@ -82,17 +98,10 @@ class KelpieBrowserService : Service() {
         val existing = provider
         if (existing != null) {
             // A host must retire this process before selecting a different person.
-            require(existing.grant.subject == grant.subject)
+            require(existing.subject == grant.subject)
             existing.accept(grant, null)
         } else {
-            val candidate = KelpieSession(grant) { action, request, session ->
-                handler.post {
-                    if (closing) return@post
-                    if (action == "signIn" || action == "signOut") activity?.returnToNessie()
-                    send(3, JSONObject().put("protocolVersion", 1).put("nonce", nonce)
-                        .put("requestId", request).put("session", session).put("action", action).toString())
-                }
-            }
+            val candidate = KelpieSession(grant, ::requestHost)
             provider = candidate
             try {
                 candidate.verifyOwner()
@@ -104,6 +113,30 @@ class KelpieBrowserService : Service() {
                 throw error
             }
         }
+        present(id)
+    }
+
+    private fun openLocal(subject: String, binding: String, id: String) {
+        val existing = provider
+        if (existing != null) {
+            require(existing.subject == subject && existing.localBinding == binding)
+        } else {
+            KelpieEnvironment.configureProfile(KelpieGrant.ISSUER, subject)
+            provider = KelpieSession(subject, binding, ::requestHost)
+        }
+        present(id)
+    }
+
+    private fun requestHost(action: String, request: String, session: String) {
+        handler.post {
+            if (closing) return@post
+            if (action == "signIn" || action == "signOut") activity?.returnToNessie()
+            send(3, JSONObject().put("protocolVersion", 1).put("nonce", nonce)
+                .put("requestId", request).put("session", session).put("action", action).toString())
+        }
+    }
+
+    private fun present(id: String) {
         presentationDeadline?.cancel()
         presentation?.invoke(false)
         presentation = { ok -> result(id, ok) }
@@ -120,7 +153,7 @@ class KelpieBrowserService : Service() {
         if (closing) return null
         val session = provider ?: return null
         activity = owner
-        return browser ?: KelpieBrowserSession(owner, localControlEnabled = false, uoaSession = session).also { browser = it }
+        return browser ?: KelpieBrowserSession(owner, localControlEnabled = false, uoaSession = session, profileSubject = session.subject).also { browser = it }
     }
 
     internal fun presented() {

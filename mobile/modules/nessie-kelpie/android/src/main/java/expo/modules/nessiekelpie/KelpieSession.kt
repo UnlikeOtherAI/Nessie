@@ -18,18 +18,26 @@ import java.util.UUID
 import java.util.concurrent.TimeUnit
 
 /** One verified person; all authority stays in memory and retires with the host document. */
-internal class KelpieSession(
-    var grant: KelpieGrant,
+internal class KelpieSession private constructor(
+    val subject: String,
+    val localBinding: String?,
+    initialGrant: KelpieGrant?,
     private val emit: (String, String, String) -> Unit,
 ) : KelpieUOASession {
-    override val identity = MutableStateFlow(KelpieUOAIdentity(grant.subject, grant.session))
+    constructor(grant: KelpieGrant, emit: (String, String, String) -> Unit) : this(grant.subject, null, grant, emit)
+    constructor(subject: String, binding: String, emit: (String, String, String) -> Unit) : this(subject, binding, null, emit)
+
+    var grant: KelpieGrant? = initialGrant
+        private set
+    private val sessionID get() = localBinding ?: grant?.session ?: ""
+    override val identity = MutableStateFlow(KelpieUOAIdentity(initialGrant?.subject, initialGrant?.session))
     private val client = OkHttpClient.Builder().followRedirects(false).followSslRedirects(false)
         .callTimeout(20, TimeUnit.SECONDS).build()
     private var retired = false
     private var generation = 0
     private var pending: Pair<String, CompletableDeferred<KelpieGrant>>? = null
 
-    suspend fun verifyOwner(candidate: KelpieGrant = grant) {
+    suspend fun verifyOwner(candidate: KelpieGrant = grant ?: throw UOATransport.Failure(401)) {
         val attempt = generation
         val response = perform("/embedded/kelpie/me", "GET", null, null, candidate)
         checkCurrent(attempt)
@@ -37,12 +45,12 @@ internal class KelpieSession(
     }
 
     suspend fun accept(candidate: KelpieGrant, requestId: String?) {
-        if (retired || candidate.subject != grant.subject || (requestId != null && pending?.first != requestId)) fail(401)
+        if (retired || candidate.subject != subject || (requestId != null && pending?.first != requestId)) fail(401)
         val attempt = generation
         verifyOwner(candidate)
         checkCurrent(attempt)
         if (requestId != null && pending?.first != requestId) fail(401)
-        if (candidate.session != grant.session) generation += 1
+        if (candidate.session != grant?.session) generation += 1
         grant = candidate
         identity.value = KelpieUOAIdentity(candidate.subject, candidate.session)
         pending?.second?.complete(candidate)
@@ -53,26 +61,34 @@ internal class KelpieSession(
         if (pending?.first != id) return
         pending?.second?.completeExceptionally(UOATransport.Failure(status))
         pending = null
+        if (status == 401 || status == 403) deauthorize()
     }
 
-    fun retire() {
+    fun deauthorize() {
         if (retired) return
-        retired = true
+        grant = null
         generation += 1
         identity.value = KelpieUOAIdentity(null, null)
         pending?.second?.completeExceptionally(UOATransport.Failure(401))
         pending = null
         client.dispatcher.cancelAll()
+    }
+
+    fun retire() {
+        if (retired) return
+        deauthorize()
+        retired = true
         client.connectionPool.evictAll()
     }
 
     private suspend fun current(force: Boolean = false): KelpieGrant {
         if (retired) fail(401)
-        if (!force && grant.expiresAt > System.currentTimeMillis() + 15_000) return grant
+        val available = grant ?: fail(503)
+        if (!force && available.expiresAt > System.currentTimeMillis() + 15_000) return available
         pending?.let { return it.second.await() }
         val value = UUID.randomUUID().toString() to CompletableDeferred<KelpieGrant>()
         pending = value
-        emit("session", value.first, grant.session)
+        emit("session", value.first, sessionID)
         try { return withTimeout(15_000) { value.second.await() } }
         finally {
             if (!value.second.isCompleted) value.second.completeExceptionally(UOATransport.Failure(504))
@@ -117,8 +133,8 @@ internal class KelpieSession(
             .header("Authorization", "Bearer "+value.token).build()
     }
 
-    override fun signIn() { if (!retired) emit("signIn", UUID.randomUUID().toString(), grant.session) }
-    override fun signOut() { if (!retired) emit("signOut", UUID.randomUUID().toString(), grant.session) }
+    override fun signIn() { if (!retired) emit("signIn", UUID.randomUUID().toString(), sessionID) }
+    override fun signOut() { if (!retired) emit("signOut", UUID.randomUUID().toString(), sessionID) }
 
     private fun checkCurrent(attempt: Int) { if (retired || generation != attempt) fail(401) }
     private fun fail(status: Int): Nothing = throw UOATransport.Failure(status)

@@ -296,3 +296,10 @@ separation and keeps the same runtime after remote authority is cleared. The
 capability is not yet advertised by production adapters: local boundary and
 rendered tests, Android/Windows support and installed acceptance remain pending.
 A team change clears remote authority while retaining the person's local tabs.
+
+The Android provider now also separates local profile selection from its nullable
+remote grant, and revocation clears authority without destroying tabs. SDK
+1a17ca3e adds a separate Android `profileSubject` constructor argument so a
+signed-out provider need not assert a remote identity merely to open local files.
+Apple already supports that separation through profile activation. Production
+capability publication remains pending native compilation and acceptance.
