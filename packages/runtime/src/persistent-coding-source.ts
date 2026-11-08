@@ -20,12 +20,14 @@ export const persistentCodingSource = (source: unknown) => {
 
 /** Called only by the actual binder, after original custody and executor locks. No historical inference. */
 export const capturePersistentCodingSource = async (
-  tx: Prisma.TransactionClient, input: { executorId: string; ownerKey: string; actor: AuthorizedActionContext },
+  tx: Prisma.TransactionClient, input: { executorId: string; ownerKey: string; actor: AuthorizedActionContext
+    originalOwnerGeneration?: string | null },
 ): Promise<void> => {
   const source = persistentCodingSource(input.actor)
   if (!source) return
   await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(
     hashtextextended(${`coding-source:${input.executorId}:${input.ownerKey}`}, 0))`)
   await tx.executorCodingSessionSource.createMany({ data: [{ executorId: input.executorId,
-    ownerKey: input.ownerKey, ...source }], skipDuplicates: true })
+    ownerKey: input.ownerKey, originalOwnerGeneration: input.originalOwnerGeneration ?? null, ...source }],
+  skipDuplicates: true })
 }

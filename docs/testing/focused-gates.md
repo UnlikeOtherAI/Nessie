@@ -991,3 +991,19 @@ against the Finance entry fixture: member, owner, admin and superuser navigation
 desktop and phone, native overflow and Clients doorway, and denied direct links.
 Set `FINANCE_EVIDENCE_DIR` outside the worktree. The fixture mounts the real
 section gate and navigation controls; unrelated backend reads are synthetic.
+## T03C finite session effects
+
+`@nessie/api#test:executor-session-effects` runs the signed custody HTTP fixture
+against the public request, secret, host-spawn, answer and Codex driver owners,
+plus actual managed start-handler replay. Export a dedicated migrated
+`DATABASE_URL`, `TZ=UTC` and the test encryption ring; run through Turbo with
+`--concurrency=1`. The task uses `executor/scripts/run-tests.mjs`; Windows
+requires this checkout's native ACL helper and its adjacent test Node. Missing
+prerequisites must fail, never skip. Fixtures stay under `.artifacts/t03c/` and
+use generated identities and isolated homes. No personal provider runs.
+
+The source-only checkpoint is superseded by the
+[transport qualification report](../reviews/2026-11-08-t03c-effect-transport-qualification.md).
+Development ACL checks do not establish protected launch custody: release Job
+and ConPTY fixtures also require the admitted signed runtime and compatible
+custody service. Retain launch failures when that prerequisite is absent.

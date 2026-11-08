@@ -7538,6 +7538,8 @@ model Executor {
   scopeKind              ExecutorScopeKind               @map("scope_kind")
   /// Immutable human authorization captured at pairing; never read from the latest login.
   pairingUoaIdentity     Json?                           @map("pairing_uoa_identity")
+  privateSessionOwner    ExecutorPrivateSessionOwner?
+  privateSessionAdmissions ExecutorPrivateSessionAdmission[]
   pairingOwnerUserId     String                          @map("pairing_owner_user_id") @db.Uuid
   /// Stable pairing team reference (local or UOA id); checked before scope/ownership entitlements.
   pairingTeamId          String?                         @map("pairing_team_id")
@@ -7630,6 +7632,41 @@ model ExecutorProjectAccess {
 }
 
 /// Short-lived, owner-only screen relay. Durable terminal history stays on the executor.
+/// Immutable accepted pairing evidence, never a membership or profile mirror.
+/// Existing bound executors need independently proven original continuity; no backfill.
+model ExecutorPrivateSessionOwner {
+  executorId String @id @map("executor_id") @db.Uuid
+  generationId String @unique @default(uuid()) @map("generation_id") @db.Uuid
+  ownerUserId String @map("owner_user_id") @db.Uuid
+  ownerUoaSubject String @map("owner_uoa_subject")
+  organizationId String @map("organization_id") @db.Uuid
+  externalOrgId String @map("external_org_id")
+  teamId String @map("team_id") @db.Uuid
+  externalTeamId String @map("external_team_id")
+  originalAssuranceCredentialId String @map("original_assurance_credential_id") @db.Uuid
+  originalCustodyDigest String @map("original_custody_digest")
+  acceptedAt DateTime @default(now()) @map("accepted_at")
+  invalidatedAt DateTime? @map("invalidated_at")
+  executor Executor @relation(fields: [executorId], references: [id], onDelete: Cascade)
+
+  @@map("executor_private_session_owners")
+}
+
+/// An accepted start/import association, never an inventory observation.
+model ExecutorPrivateSessionAdmission {
+  executorId String @map("executor_id") @db.Uuid
+  sessionId String @map("session_id") @db.Uuid
+  generationId String @map("generation_id") @db.Uuid
+  ownerKey String @map("owner_key")
+  commandId String @unique @map("command_id") @db.Uuid
+  evidenceDigest String @map("evidence_digest")
+  createdAt DateTime @default(now()) @map("created_at")
+  executor Executor @relation(fields: [executorId], references: [id], onDelete: Cascade)
+
+  @@id([executorId, sessionId])
+  @@map("executor_private_session_admissions")
+}
+
 model ExecutorHostSession {
   executorId       String   @map("executor_id") @db.Uuid
   sessionId        String   @map("session_id") @db.Uuid
@@ -7639,7 +7676,11 @@ model ExecutorHostSession {
   root             String
   status           String
   reportedAt       DateTime @map("reported_at")
+  /// Server observation time, used only to reject adoption of pre-existing unknown rows.
+  firstObservedAt  DateTime? @map("first_observed_at")
   requestedUntil   DateTime @map("requested_until")
+  viewOrigin       Json?    @map("view_origin")
+  viewAuthority    Json?    @map("view_authority")
   capturedAt       DateTime? @map("captured_at")
   screenCiphertext String?  @map("screen_ciphertext")
   conversationCiphertext String? @map("conversation_ciphertext")
@@ -7674,6 +7715,10 @@ model ExecutorHostSessionShare {
   // the pairing owner's explicit renewal; never infer their original scope.
   grantedByUserId String? @map("granted_by_user_id") @db.Uuid
   teamId     String? @map("team_id") @db.Uuid
+  userUoaSubject String? @map("user_uoa_subject")
+  grantedByUoaSubject String? @map("granted_by_uoa_subject")
+  originalOwnerGeneration String? @map("original_owner_generation") @db.Uuid
+  invalidatedAt DateTime? @map("invalidated_at")
   createdAt  DateTime @default(now()) @map("created_at")
   session    ExecutorHostSession @relation(fields: [executorId, sessionId], references: [executorId, sessionId], onDelete: Cascade)
   user       User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -8124,6 +8169,8 @@ model ExecutorPrivateAssignment {
   executorId    String                                 @map("executor_id") @db.Uuid
   principalKind ExecutorPrivateAssignmentPrincipalKind @map("principal_kind")
   userId        String?                                @map("user_id") @db.Uuid
+  userUoaSubject String?                               @map("user_uoa_subject")
+  invalidatedAt DateTime?                              @map("invalidated_at")
   agentId       String?                                @map("agent_id") @db.Uuid
   role          ExecutorPrivateAssignmentRole
   createdAt     DateTime                               @default(now()) @map("created_at")
@@ -8190,6 +8237,7 @@ model ExecutorBinding {
   sessionId             String?                    @map("session_id") @db.Uuid
   operationKey          String                     @map("operation_key")
   authorizationRevision Int                        @map("authorization_revision")
+  originalOwnerGeneration String? @map("original_owner_generation") @db.Uuid
   fence                 BigInt                     @map("fence")
   candidateHandleDigest String                     @map("candidate_handle_digest")
   /// The conversation lease this binding was made under: the launch's own
@@ -8312,6 +8360,7 @@ model ExecutorCodingSessionSource {
   id String @id @default(uuid()) @db.Uuid
   executorId String @map("executor_id") @db.Uuid
   ownerKey String @map("owner_key")
+  originalOwnerGeneration String? @map("original_owner_generation") @db.Uuid
   sourceDigest String @map("source_digest")
   humanAuthority Json @map("human_authority")
   proofIds String[] @map("proof_ids")
@@ -16735,6 +16784,7 @@ model ExecutorSessionAction {
   organizationId String @map("organization_id") @db.Uuid
   teamId String @map("team_id") @db.Uuid
   origin Json
+  sessionAuthority Json? @map("session_authority")
   kind String
   fingerprint String
   payloadCiphertext String? @map("payload_ciphertext")

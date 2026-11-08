@@ -213,6 +213,7 @@ export const launchLocalApps = async (world: LeaseWorld) => {
   if (!candidate) throw new Error(`No local-apps candidate: ${JSON.stringify(availability.explanations)}`)
   return prisma.$transaction(async (tx) => {
     const bindings = await bindExecutorCandidateBundleInTransaction(tx, {
+      actorContext: world.holderContext,
       actorUserId: world.holderId, candidateHandle: candidate.handle,
       operationKeys: LOCAL_APPS as never, runId: run.id,
     })
