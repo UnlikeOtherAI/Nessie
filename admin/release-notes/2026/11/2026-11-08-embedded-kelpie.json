@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Open Kelpie from Nessie",
+  "changes": [
+    "Supported native builds can open the complete Kelpie browser from Accounts → Browsers or the conversation browser picker.",
+    "Kelpie reuses the current Nessie sign-in and keeps website data separate for each person."
+  ]
+}
