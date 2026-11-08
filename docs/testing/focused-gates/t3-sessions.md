@@ -1,5 +1,12 @@
 # T3 session verification gates
 
+Runtime composition and single-writer state: [handoff and open prerequisites](../../plans/2026-11-07-t3-coding-sessions/runtime-composition.md).
+`test:t3-session-runtime` on `@nessie/executor` depends on its real build and
+checks checkout-state refusal. The normal `test:t3-session-engine` gate includes
+real SQLite lock contention/process-loss/reopen fixtures and required-runtime
+port checks. These additions are authored, not yet run; positive native/provider
+startup and shutdown require their separately integrated production owners.
+
 Retained capture has a build-free `test:t3-session-import-source` gate on
 `@nessie/executor` with explicit `T3_SESSION_IMPORT_REFERENCE`, concurrency one
 and a 512 MiB process. `test:t3-session-import` depends on the actual executor
