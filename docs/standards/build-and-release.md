@@ -367,3 +367,20 @@ Windows source paths passed to shell build tools use ordinary drive paths after
 canonical resolution; cmd.exe/pnpm.cmd cannot use the verbatim UNC spelling as
 a working directory. The native resource replacement checks still resolve and
 validate the fixed generated directory inside the owning worktree.
+
+iOS Prebuild adds the pinned core/apple/KelpieBrowser.podspec and the shared
+native/kelpie/apple/NessieKelpieHost.podspec. The local Expo module depends on that
+provider; it does not copy or reimplement browser UI. The SDK builds its six C++
+libraries and portable CPU inference during Pods compilation with an empty
+credential environment, and bundles browser resources and third-party licenses.
+This source path needs no Git metadata or checked-in framework binaries.
+
+EAS iOS profiles pin macos-tahoe-26.6-xcode-27.0 for UIKit scene accessories;
+mobile/scripts/prepare-kelpie-ios.mjs installs missing CMake/Ninja before Prebuild
+and verifies the SDK floor. Expo documents this image in its
+[build infrastructure](https://docs.expo.dev/build-reference/infrastructure/).
+The main scene retains one React root, routes links/lifecycle into the existing
+AppDelegate, and hosts the browser in a modal or connected-display scene. iOS 27
+registers a scene accessory; older iOS uses the noninteractive external role.
+The cache conflict and unclaimed native verification remain recorded in the
+[integration plan](../plans/2026-11-08-embedded-kelpie.md).
