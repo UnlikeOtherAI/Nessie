@@ -5,9 +5,9 @@ Use the repository-pinned pnpm on Maxis after a bounded resource reservation. Ru
 | Task and filters | Scope |
 | --- | --- |
 | test:finance-clients --filter=@nessie/schemas --filter=@nessie/api | Strict references; current native create-admission observations and adapters; immutable binding/namespace transitions and PostgreSQL races |
-| test:finance-drafts --filter=@nessie/schemas --filter=@nessie/api | Durable intent, current policy/reference/file fences, receipts, CAS, tombstones and PostgreSQL races |
+| test:finance-drafts --filter=@nessie/schemas --filter=@nessie/api | Durable intent, current policy/reference/file fences, bounded source evidence, receipts, CAS, tombstones and PostgreSQL races |
 | test:finance-drafts --filter=@nessie/admin | Render-free exact draft input, provenance, restore scope and immutable attempt cases |
-| test:ui:finance-drafts --filter=@nessie/admin | Local-only draft editor storage, receipt recovery, competing revision and retirement cases; never CI |
+| test:ui:finance-drafts --filter=@nessie/admin | Local-only draft editor storage, receipt recovery, evidence picker, competing revision and retirement cases; never CI |
 | test:clients-finance-ui --filter=@nessie/admin | Render-free cold links, exact scope, source leases and structural Site Agent route totality |
 | test:ui:clients-finance --filter=@nessie/admin | Local-only shared Finance context, current native create-entry observation and mounted retirement cases; never CI |
 | test:finance-contracts --filter=@nessie/schemas | Independent issuer/capability/disclosure contracts; no jurisdiction or model admission |

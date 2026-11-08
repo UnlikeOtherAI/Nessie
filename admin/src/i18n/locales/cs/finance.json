@@ -192,9 +192,15 @@
     "chooseNamed": "Vybrat {{name}} ({{mime}}, {{bytes}} bajtů)",
     "resultCount_one": "{{count}} dostupný soubor",
     "resultCount_few": "{{count}} dostupné soubory",
-    "resultCount_many": "{{count}} dostupného souboru",
     "resultCount_other": "{{count}} dostupných souborů",
     "checking": "Ověřování přístupu k souboru…",
-    "selectionFailed": "Tento soubor již není dostupný. Zkontrolujte zdroj a zkuste to znovu."
+    "selectionFailed": "Tento soubor již není dostupný. Zkontrolujte zdroj a zkuste to znovu.",
+    "chooseFile": "Vybrat existující soubor",
+    "chooseTicket": "Vybrat úkol",
+    "ticketHint": "Vyberte úkol, ke kterému máte přístup, a pak jeden z jeho uložených souborů.",
+    "noTickets": "Nebyly nalezeny žádné úkoly.",
+    "noTicketFiles": "Tento úkol nemá žádné uložené soubory, které můžete připojit.",
+    "ticketBatch": "{{title}} · soubory {{start}}–{{end}}",
+    "removeLink": "Odebrat odkaz"
   }
 }
