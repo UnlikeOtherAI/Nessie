@@ -101,7 +101,7 @@ try {
       assert.equal(saved.document.conversionRate, '24.5'); assert.equal(saved.lines[0].tax, '21% VAT')
     }
     await menu('Receipts'); await click('Add receipt manually', 'receipt_manual')
-    const control = id => screen('receipt_manual').locator(`[data-finance-node="${id}"]`).locator('input, select')
+    const control = id => screen('receipt_manual').locator(`#finance-${id}`)
     await control('input_307').fill('Reviewed shop'); await control('input_308').fill('CREDIT-TAX')
     await control('input_312').fill('100.00'); await control('input_313').fill('20.00')
     await control('input_314').fill('120.00'); await control('select_306').selectOption('Credit note')
