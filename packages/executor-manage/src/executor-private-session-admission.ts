@@ -52,8 +52,8 @@ export const admitExecutorSessionStart = async (
   // A native/legacy session already reported without accepted start evidence is never adopted.
   const existing = await tx.executorHostSession.findUnique({ where: { executorId_sessionId: {
     executorId, sessionId: body.sessionId,
-  } }, select: { reportedAt: true } })
-  if (existing && existing.reportedAt < command.createdAt) return
+  } }, select: { firstObservedAt: true } })
+  if (existing && (!existing.firstObservedAt || existing.firstObservedAt < command.createdAt)) return
   await tx.executorPrivateSessionAdmission.createMany({ data: [{ executorId, sessionId: body.sessionId,
     ownerKey, generationId: original.generationId, commandId, evidenceDigest: executorCommandDigest({
       commandId, bindingId: command.bindingId, operationKey: command.binding.operationKey,

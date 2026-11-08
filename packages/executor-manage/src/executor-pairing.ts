@@ -217,7 +217,8 @@ export const confirmExecutorEnrollment = async (
   const organization = await prisma.organization.findUnique({ where: { id: actorContext.tenant.organizationId },
     select: { externalOrgId: true } })
   const needsOriginal = managed.executor.scope.kind === 'private' && organization?.externalOrgId !== null
-  const original = needsOriginal ? await prepareExecutorPrivateSessionOwner(prisma, actorContext, input.executorId) : null
+  const original = needsOriginal
+    ? await prepareExecutorPrivateSessionOwner(prisma, actorContext, input.executorId) : null
   await prisma.$transaction(async (tx) => {
     await tx.$executeRaw(Prisma.sql`
       SELECT pg_advisory_xact_lock(hashtextextended(${`executor:${input.executorId}`}, 0))

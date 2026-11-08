@@ -58,6 +58,12 @@ paths and existing retained rows are not rewritten. Unknown bound sessions
 remain unavailable even to the current pairing UUID. Existing bound executors
 without original owner evidence receive no migration backfill.
 
+`ExecutorHostSession.firstObservedAt` is a nullable server-only INSERT time with
+no migration default or backfill. It can only reject an old/unknown row during
+start-result association; it supplies no original human authority. Daemon
+`reportedAt` is never ordering evidence. The accepted unique start command/result
+and exact owner-generation receipt remain necessary even for a new observation.
+
 Native/external history still needs an actual owner-specific import/association
 producer from T04/T05. Its source, original custody and native history must be
 proven together. This checkpoint supplies no adoption API and does not establish
@@ -102,8 +108,17 @@ identity. No deployment is authorized by this work. Existing migrations through
 `20261108003000_executor_private_assignment_subject_authority` remain immutable.
 The new correction has no evidence backfill.
 
-Current qualification is source-only while T02C owns PRIMARY. The authored
+Source checkpoints preceded PRIMARY handoff. Normal migrated qualification now
+has the coordinator's sequential lane; its verdict remains pending. The authored
 PostgreSQL regressions, normal migrated API/worker gates, actual People and
 prepared-confirmation regrant, queued delivery, stream/host withdrawal, module
-linking and strict types remain unrun. The historical T03B pure probe keeps its
+linking and strict types have not passed yet. The historical T03B pure probe keeps its
 original revision and is not repair acceptance. See [focused gates](../testing/executor-focused-gates.md).
+
+Current mobile control accepts the actual accepted execution-custody carrier.
+T05/T08 must supply a separately prepared/consumed original host/delegation
+authority for A1 actions: immutable owner generation and original executor/key,
+original live assurance/delegation scope, current native holder/connection
+generation, fresh same-owner A1 admission, and an action-bound consume under
+delivery locks. A1 must never replace A0 merely by being a fresh same-subject
+login. That missing integration prevents a mobile input parity claim here.

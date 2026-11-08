@@ -96,7 +96,8 @@ export const changeExecutorSessionShare = async (
         ? await executorAssignmentTargetSubject(tx, actor, userId, preparedPeople) : null
       const provenance = actor.actionContext.uoaIdentity
         ? { grantedByUserId: actor.actor.actorId, teamId: actor.tenant.teamId!, userUoaSubject: targetSubject,
-            grantedByUoaSubject: original.subject, originalOwnerGeneration: original.generationId, invalidatedAt: null } : {}
+            grantedByUoaSubject: original.subject, originalOwnerGeneration: original.generationId,
+            invalidatedAt: null } : {}
       await tx.executorHostSessionShare.upsert({
         where: { executorId_sessionId_userId: { ...input, userId } },
         create: { ...input, userId, ...provenance }, update: provenance,

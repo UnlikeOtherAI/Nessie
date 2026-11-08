@@ -67,7 +67,8 @@ export const prepareExecutorAssignmentRoster = async (
         || !['owner', 'admin', 'member'].includes(member.teamRole ?? '')) continue
       // Only the exact admitted subject becomes a stable FK anchor; no profile or membership writes.
       const reference = await ensureUoaPrincipalReference(prisma, subject)
-      people.push({ userId: reference.id, uoaSub: subject, name: member.displayName ?? null, email: member.email ?? null })
+      people.push({ userId: reference.id, uoaSub: subject,
+        name: member.displayName ?? null, email: member.email ?? null })
     }
     return people
   })
