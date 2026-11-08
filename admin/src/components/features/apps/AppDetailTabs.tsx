@@ -87,7 +87,8 @@ export const AppDetailTabs = ({
             {/* What it can do answers "is this worth connecting?", so it is
                 read before connecting as well as after. */}
             <AppCapabilityList app={app} />
-            <AppFinanceBooks app={app} />
+            <AppFinanceBooks app={app} onOpenAccounts={() => onSelectTab('accounts')}
+              onOpenConnect={() => onSelectTab('connect')} />
           </div>
         ) : null}
         {activeTab === 'connect' ? <AppConnectTab app={app} onConnect={onConnect} /> : null}

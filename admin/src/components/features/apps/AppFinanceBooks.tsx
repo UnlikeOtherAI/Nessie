@@ -11,41 +11,57 @@ import { Section } from '../../shared/PageBody'
 import { FormField } from '../../shared/FormField'
 import { Select } from '../../shared/FormControls'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
+import { AppFinanceBooksSource } from './AppFinanceBooksSource'
 import { AppFinanceBooksDeclaration } from './AppFinanceBooksDeclaration'
 
 /** Xero's existing detail owns setup. Its header/Back/tab registry remains the only navigation owner. */
-export const AppFinanceBooks = ({ app }: { app: AppDetailRecord }) => {
+export const AppFinanceBooks = ({ app, onOpenAccounts, onOpenConnect }: {
+  app: AppDetailRecord; onOpenAccounts: () => void; onOpenConnect: () => void
+}) => {
   const session = useOptionalAuthSession()
   const me = session?.me
   const context = useTeamContentContext()
   if (app.slug !== 'xero' || !me?.context.teamId || !sectionFeatureEnabled('finance', Boolean(me.user.superAdmin))) return null
   const identity = JSON.stringify([context.generation, me.user.id, me.session.sessionId,
     me.context.organizationId, me.context.teamId])
-  return <BooksSetup app={app} identity={identity} key={identity} teamId={me.context.teamId} />
+  return <BooksSetup app={app} identity={identity} key={identity} onOpenAccounts={onOpenAccounts}
+    onOpenConnect={onOpenConnect} teamId={me.context.teamId} />
 }
-const BooksSetup = ({ app, identity, teamId }: { app: AppDetailRecord; identity: string; teamId: string }) => {
+const BooksSetup = ({ app, identity, teamId, onOpenAccounts, onOpenConnect }: {
+  app: AppDetailRecord; identity: string; teamId: string; onOpenAccounts: () => void; onOpenConnect: () => void
+}) => {
   const { t } = useTranslation('apps')
   const { data: teams } = useTeams()
   const [connectionId, setConnectionId] = useState(app.connections[0]?.id ?? '')
   const connection = app.connections.find(row => row.id === connectionId)
   const teamName = teams?.find(row => row.id === teamId)?.name
+  const teamHomonym = (teams?.filter(row => row.name === teamName).length ?? 0) > 1
+  const homonym = (label: string) => app.connections.filter(row => row.displayName === label).length > 1
   return <section className="grid gap-4" data-nessie-private data-testid="finance-books-setup">
     <Section description={t('books.explanation')} title={t('books.title')}>
-      {!connection ? <p>{t('books.connectFirst')}</p> : <div className="grid max-w-2xl gap-4">
+      <p className="mb-4 text-sm text-[color:var(--tx2)]">{t('books.nativeIndependent')}</p>
+      {!connection ? <div className="grid justify-items-start gap-3"><p>{t('books.connectFirst')}</p>
+        {app.availableForNewConnections !== false ? <button className="admin-button admin-button-secondary"
+          onClick={onOpenConnect} type="button">{t('app.connect')}</button> : null}</div> : <div className="grid max-w-2xl gap-4">
         <FormField label={t('books.connection')}>
           <Select onChange={event => setConnectionId(event.target.value)} value={connectionId}>
-            {app.connections.map(row => <option key={row.id} value={row.id}>{row.displayName} · {row.id}</option>)}
+            {app.connections.map(row => <option key={row.id} value={row.id}>
+              {homonym(row.displayName) ? row.displayName + ' · ' + row.id : row.displayName}
+            </option>)}
           </Select>
         </FormField>
         {teamName ? <BooksConnection connectionId={connection.id} connectionLabel={connection.displayName}
-          identity={identity} key={connection.id} teamId={teamId} teamName={teamName} />
+          disambiguate={homonym(connection.displayName) || teamHomonym}
+          identity={identity} key={connection.id}
+          onOpenAccounts={onOpenAccounts} teamName={teamName} />
           : <p role="status">{t('books.teamLoading')}</p>}
       </div>}
     </Section>
   </section>
 }
-const BooksConnection = ({ connectionId, connectionLabel, identity, teamId, teamName }: {
-  connectionId: string; connectionLabel: string; identity: string; teamId: string; teamName: string
+const BooksConnection = ({ connectionId, connectionLabel, disambiguate, identity, teamName, onOpenAccounts }: {
+  connectionId: string; connectionLabel: string; disambiguate: boolean; identity: string; teamName: string
+  onOpenAccounts: () => void
 }) => {
   const { t } = useTranslation('apps')
   const navigate = useOpenRoute()
@@ -59,13 +75,14 @@ const BooksConnection = ({ connectionId, connectionLabel, identity, teamId, team
   }, [])
   // A hidden or newly focused page remounts all declaration controls and discards its checked state.
   return visible ? <BooksControls connectionId={connectionId} connectionLabel={connectionLabel}
-    identity={identity + ':' + cycle} key={cycle} teamId={teamId} teamName={teamName} onPolicy={() => {
+    disambiguate={disambiguate} identity={identity + ':' + cycle} key={cycle}
+    onOpenAccounts={onOpenAccounts} teamName={teamName} onPolicy={() => {
       void navigate('/admin/advanced/access-rules')
     }} /> : <p>{t('books.checkAgain')}</p>
 }
-const BooksControls = ({ connectionId, connectionLabel, identity, teamId, teamName, onPolicy }: {
-  connectionId: string; connectionLabel: string; identity: string; teamId: string; teamName: string
-  onPolicy: () => void
+const BooksControls = ({ connectionId, connectionLabel, disambiguate, identity, teamName, onPolicy, onOpenAccounts }: {
+  connectionId: string; connectionLabel: string; disambiguate: boolean; identity: string; teamName: string
+  onPolicy: () => void; onOpenAccounts: () => void
 }) => {
   const { t } = useTranslation('apps')
   const { query, prepare, configure, retire } = useFinanceBooks(connectionId, identity, true)
@@ -79,18 +96,25 @@ const BooksControls = ({ connectionId, connectionLabel, identity, teamId, teamNa
     setReadAfter(Date.now()); void query.refetch()
   }
   const busy = prepare.isPending || configure.isPending || retire.isPending
+  const reason = booksErrorKey(error)
+  const policyDenied = reason === 'books.errors.viewDenied' || reason === 'books.errors.adminDenied'
+  const accountRepair = ['connectionMissing', 'connectionInactive', 'booksMissing', 'credentialMissing',
+    'credentialRejected', 'providerDenied', 'booksNotAuthorized'].some(code => reason === 'books.errors.' + code)
   if (error) return <div className="grid gap-3" role="alert">
-    <p>{t(booksErrorKey(error))}</p>
+    <p>{t(reason)}</p>
     <div className="flex flex-wrap gap-2">
+      {policyDenied ? <button className="admin-button admin-button-secondary" onClick={onPolicy}
+        type="button">{t('books.accessRules')}</button> : null}
+      {accountRepair ? <button className="admin-button admin-button-secondary admin-button-wrap" onClick={onOpenAccounts}
+        type="button">{t('books.openAccounts')}</button> : null}
       <button className="admin-button admin-button-secondary" onClick={reload} type="button">{t('books.checkAgain')}</button>
-      <button className="admin-button admin-button-secondary" onClick={onPolicy} type="button">{t('books.accessRules')}</button>
     </div>
   </div>
   if (!setup) return <p role="status">{t('books.checking')}</p>
   const active = setup.binding && !setup.binding.retiredAt
   return <div className="grid gap-4">
-    <p className="break-words">{t('books.source', { team: teamName, teamId,
-      connection: connectionLabel, connectionId, books: setup.books.name, booksId: setup.books.id })}</p>
+    <AppFinanceBooksSource connectionLabel={connectionLabel} disambiguate={disambiguate}
+      setup={setup} teamName={teamName} />
     <p role="status">{t(active ? 'books.configured' : setup.binding ? 'books.retired' : 'books.notConfigured')}</p>
     <p className="text-sm text-[color:var(--tx2)]">{t('books.noFinancialReads')}</p>
     {!setup.canAdmin ? <div className="grid gap-2"><p>{t('books.errors.adminDenied')}</p>
@@ -105,6 +129,7 @@ const BooksControls = ({ connectionId, connectionLabel, identity, teamId, teamNa
           { onSuccess: () => { setRetireOpen(false); reload() } })}
         pending={retire.isPending} title={t('books.retireTitle')} />
     </> : preparation ? <AppFinanceBooksDeclaration busy={busy} connectionLabel={connectionLabel}
+      disambiguate={disambiguate}
       key={preparation.preparationId} onCancel={() => setPreparation(null)} onConfirm={input =>
         configure.mutate(input, { onSuccess: reload })} preparation={preparation} teamName={teamName} />
       : <button className="admin-button admin-button-primary justify-self-start" disabled={busy}
