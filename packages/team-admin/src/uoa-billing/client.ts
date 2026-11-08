@@ -1,14 +1,15 @@
 import { loadTelephoneRoutingSettings } from '../telephone-sms-admission.js'
-import {
-  createPrivateKey,
-  randomUUID,
-  type KeyObject,
-} from 'node:crypto'
-import { signBillingActor, type BillingActorSettings } from './actor.js'
+import { randomUUID } from 'node:crypto'
+import { signBillingActor } from './actor.js'
+import { envValue, loadBillingSettings, type BillingSettings } from './settings.js'
+export { NESSIE_UOA_BILLING_APP_KEY_ENV, NESSIE_UOA_BILLING_ACTOR_KEY_ENV } from './settings.js'
 import { billingProtocolHeaders } from './protocol-headers.js'
+import { assertOrganisationFinancialPath } from './financial-paths.js'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
   BILLING_ORG_REGION_PATH,
+  BILLING_TEAM_OVERVIEW_PATH,
+  BILLING_CREDIT_FUNDING_REQUEST_PATH,
   BILLING_SMS_PATHS,
   BILLING_VOICE_PATHS,
   type BillingCustomerLocale,
@@ -21,6 +22,7 @@ import {
 } from '@nessie/runtime'
 import {
   BillingTeamError,
+  billingTeamRefusal,
   resolveBillingTeam,
   type BillingTeamPrisma,
 } from './team.js'
@@ -28,28 +30,7 @@ import {
   invalidUoaBillingResponse, readUoaBillingJson, UoaBillingError, uoaBillingRefusal,
 } from './errors.js'
 
-export const NESSIE_UOA_BILLING_APP_KEY_ENV =
-  'UOA_BILLING_APP_KEY_NESSIE'
-export const NESSIE_UOA_BILLING_ACTOR_KEY_ENV =
-  'UOA_BILLING_ACTOR_PRIVATE_JWK_NESSIE'
-
 const NESSIE_PRODUCT = 'nessie'
-const DEFAULT_UOA_BASE_URL = 'https://authentication.unlikeotherai.com'
-
-type PrivateActorJwk = {
-  alg?: string
-  d: string
-  e: string
-  kid: string
-  kty: 'RSA'
-  n: string
-  use?: string
-}
-
-type BillingSettings = BillingActorSettings & {
-  appKey: string
-  baseUrl: string
-}
 
 export type UoaBillingSubject = {
   organizationId: string
@@ -59,6 +40,14 @@ export type UoaBillingSubject = {
   assuranceCredentialId?: string
 }
 
+export type UoaOrganisationBillingSubject = Omit<UoaBillingSubject, 'teamId'> & {
+  teamId: string | null
+  financialScope: 'organisation'
+  /** Immutable custody provenance, independent of the financial subject. */
+  assuranceTeamId: string
+}
+export type BillingRequestSubject = UoaBillingSubject | UoaOrganisationBillingSubject
+
 export type UoaBillingClientDeps = {
   assuranceResolver?: UoaAssuranceResolver
   env?: NodeJS.ProcessEnv
@@ -67,9 +56,10 @@ export type UoaBillingClientDeps = {
   now?: () => number
   randomId?: () => string
   presentationLocale?: BillingCustomerLocale
+  authorityProtocol?: boolean
 }
 
-export type UoaBillingClient = {
+export type UoaBillingClient<Subject extends BillingRequestSubject = UoaBillingSubject> = {
   registerNativeScope: (scope: {
     product: 'nessie'
     organization_id: string
@@ -97,130 +87,25 @@ export type UoaBillingClient = {
     path: string,
     body: Readonly<Record<string, unknown>>,
   ) => Promise<{ bytes: Buffer; contentType: 'application/pdf' | 'text/csv' }>
-  subject: UoaBillingSubject
+  subject: Subject
 }
 
-export const createUoaBillingSubjectBody = (
-  subject: UoaBillingSubject,
-): Record<string, string> => ({
+export type UoaOrganisationBillingClient = UoaBillingClient<UoaOrganisationBillingSubject>
+
+export const createUoaBillingSubjectBody = <Subject extends BillingRequestSubject>(
+  subject: Subject,
+): { product: string; organisation_id: string; team_id: Subject['teamId']; user_id: string } => ({
   product: NESSIE_PRODUCT,
   organisation_id: subject.organizationId,
   team_id: subject.teamId,
   user_id: subject.userId,
 })
 
-const envValue = (
-  env: NodeJS.ProcessEnv,
-  name: string,
-): string | null => env[name]?.trim() || null
-
-const normalizeOrigin = (
-  value: string,
-  name: string,
-  allowHttp: boolean,
-): string => {
-  try {
-    const url = new URL(value)
-    if (
-      (!allowHttp && url.protocol !== 'https:')
-      || (allowHttp && !['http:', 'https:'].includes(url.protocol))
-      || url.username
-      || url.password
-      || url.pathname !== '/'
-      || url.search
-      || url.hash
-    ) {
-      throw new Error('invalid')
-    }
-    return url.toString().replace(/\/$/, '')
-  } catch {
-    throw new UoaBillingError(
-      'UOA_BILLING_UNCONFIGURED',
-      `${name} must be a credential-free ${allowHttp ? 'HTTP(S)' : 'HTTPS'} origin.`,
-      503,
-    )
-  }
-}
-
-const parsePrivateActorKey = (value: string): {
-  key: KeyObject
-  keyId: string
-} => {
-  try {
-    const parsed = JSON.parse(value) as PrivateActorJwk
-    if (
-      parsed.kty !== 'RSA'
-      || !parsed.kid
-      || !parsed.n
-      || !parsed.e
-      || !parsed.d
-      || (parsed.alg && parsed.alg !== 'RS256')
-      || (parsed.use && parsed.use !== 'sig')
-    ) {
-      throw new Error('invalid')
-    }
-    return {
-      key: createPrivateKey({ format: 'jwk', key: parsed }),
-      keyId: parsed.kid,
-    }
-  } catch {
-    throw new UoaBillingError(
-      'UOA_BILLING_UNCONFIGURED',
-      `${NESSIE_UOA_BILLING_ACTOR_KEY_ENV} must be a private RS256 JWK with a kid.`,
-      503,
-    )
-  }
-}
-
-const loadBillingSettings = (
-  env: NodeJS.ProcessEnv,
-): BillingSettings => {
-  const appKey = envValue(env, NESSIE_UOA_BILLING_APP_KEY_ENV)
-  const privateJwk = envValue(env, NESSIE_UOA_BILLING_ACTOR_KEY_ENV)
-  if (!appKey || !/^uoa_app_[A-Za-z0-9_-]{16,}$/.test(appKey) || !privateJwk) {
-    throw new UoaBillingError(
-      'UOA_BILLING_UNCONFIGURED',
-      `Billing requires ${NESSIE_UOA_BILLING_APP_KEY_ENV} and ${NESSIE_UOA_BILLING_ACTOR_KEY_ENV}.`,
-      503,
-    )
-  }
-  const production = envValue(env, 'NODE_ENV') === 'production'
-  const baseUrl = normalizeOrigin(
-    envValue(env, 'UOA_BASE_URL') ?? DEFAULT_UOA_BASE_URL,
-    'UOA_BASE_URL',
-    !production,
-  )
-  const actorIssuer = normalizeOrigin(
-    envValue(env, 'NESSIE_API_PUBLIC_URL') ?? 'http://localhost:5454',
-    'NESSIE_API_PUBLIC_URL',
-    !production,
-  )
-  const actor = parsePrivateActorKey(privateJwk)
-  return {
-    actorIssuer,
-    clientDomain: envValue(env, 'UOA_DOMAIN') ?? undefined,
-    actorKey: actor.key,
-    actorKeyId: actor.keyId,
-    appKey,
-    baseUrl,
-  }
-}
-
 /** Service-to-service telephone routing has no signed-in user actor. */
 export const loadUoaTelephoneServiceSettings = (env: NodeJS.ProcessEnv = process.env) => {
   try { return loadTelephoneRoutingSettings(env) } catch {
     throw new UoaBillingError('UOA_BILLING_UNCONFIGURED', 'Telephone routing service is not configured.', 503)
   }
-}
-
-const mapTeamError = (error: BillingTeamError): never => {
-  throw new UoaBillingError(
-    error.code === 'BILLING_CONTEXT_MISMATCH'
-      ? 'UOA_BILLING_CONTEXT_MISMATCH'
-      : 'UOA_BILLING_SSO_REQUIRED',
-    error.message,
-    error.code === 'BILLING_CONTEXT_MISMATCH' ? 409 : 403,
-  )
 }
 
 const billingUrl = (settings: BillingSettings, path: string): URL => {
@@ -247,10 +132,12 @@ const billingUrl = (settings: BillingSettings, path: string): URL => {
 
 const CUSTOMER_LIFECYCLE_PATHS: readonly string[] = [
   '/billing/v1/organisation-billing', BILLING_ORG_REGION_PATH, '/billing/v1/model-prices',
+  '/billing/v1/organisation/capabilities', '/billing/v1/organisation/overview',
+  '/billing/v1/credits/funding-request', BILLING_TEAM_OVERVIEW_PATH,
 ]
 const requestBilling = async (
   settings: BillingSettings,
-  subject: UoaBillingSubject,
+  subject: BillingRequestSubject,
   path: string,
   body: Readonly<Record<string, unknown>>,
   deps: UoaBillingClientDeps,
@@ -262,13 +149,16 @@ const requestBilling = async (
   // Validate the path first: the assertion's audience is exactly the
   // endpoint this request hits, and a rejected action must never be signed.
   const url = billingUrl(settings, path)
+  if ('financialScope' in subject) assertOrganisationFinancialPath(path)
+  else if (subject.teamId === null) throw new UoaBillingError('UOA_BILLING_ACTION_INVALID',
+    'A team actor requires an exact team.', 502)
   if (path.startsWith('/billing/v1/voice/') && path !== BILLING_VOICE_PATHS.grant) {
     throw new UoaBillingError('UOA_BILLING_ACTION_INVALID',
       'Voice runtime requests require the Voice machine key.', 502)
   }
   let appKey = settings.appKey
   // Billing views, region choice and advisory model prices use UOA's customer-lifecycle authority.
-  const customerLifecycle = CUSTOMER_LIFECYCLE_PATHS.includes(path)
+  const customerLifecycle = 'financialScope' in subject || CUSTOMER_LIFECYCLE_PATHS.includes(path)
   if (path.startsWith('/billing/v1/sms/') || customerLifecycle
     || path === BILLING_VOICE_PATHS.grant) {
     const entitlement = [BILLING_SMS_PATHS.quote, BILLING_SMS_PATHS.verifyQuote,
@@ -318,7 +208,7 @@ const requestBilling = async (
           'Content-Type': 'application/json',
           'X-UOA-Actor': actor,
           'X-UOA-App-Key': appKey,
-          ...billingProtocolHeaders(path, deps.presentationLocale),
+          ...billingProtocolHeaders(path, deps.presentationLocale, deps.authorityProtocol),
         },
         ...(method === 'GET' ? {} : { body: JSON.stringify(body) }),
       },
@@ -340,11 +230,11 @@ const requestBilling = async (
   return response
 }
 
-const clientForSubject = (
+export const clientForSubject = <Subject extends BillingRequestSubject>(
   settings: BillingSettings,
-  subject: UoaBillingSubject,
+  subject: Subject,
   deps: UoaBillingClientDeps,
-): UoaBillingClient => ({
+): UoaBillingClient<Subject> => ({
   subject,
   registerNativeScope: async (scope) => {
     const path = '/billing/v1/credit-budgets/scopes'
@@ -421,27 +311,53 @@ const clientForSubject = (
   },
 })
 
-export const createUoaBillingClient = async (
+const selectedTeamSubject = async (
   prisma: BillingTeamPrisma,
   actorContext: AuthorizedActionContext,
-  deps: UoaBillingClientDeps = {},
-): Promise<UoaBillingClient> => {
-  const settings = loadBillingSettings(deps.env ?? process.env)
+): Promise<UoaBillingSubject> => {
   let team: Awaited<ReturnType<typeof resolveBillingTeam>>
   try {
     team = await resolveBillingTeam(prisma, actorContext)
   } catch (error) {
-    if (error instanceof BillingTeamError) return mapTeamError(error)
+    if (error instanceof BillingTeamError) return billingTeamRefusal(error)
     throw error
   }
-  const subject = {
+  return {
     organizationId: team.sessionIdentity.organizationId,
     teamId: team.sessionIdentity.teamId,
     tokenVersion: team.sessionIdentity.tokenVersion,
     assuranceCredentialId: team.sessionIdentity.assuranceCredentialId,
     userId: team.sessionIdentity.subject,
   }
-  return clientForSubject(settings, subject, deps)
+}
+
+export const createUoaBillingClient = async (
+  prisma: BillingTeamPrisma, actorContext: AuthorizedActionContext, deps: UoaBillingClientDeps = {},
+): Promise<UoaBillingClient> => {
+  const settings = loadBillingSettings(deps.env ?? process.env)
+  return clientForSubject(settings, await selectedTeamSubject(prisma, actorContext), deps)
+}
+
+/** One nonfinancial member notification: no general client or financial actor is exposed. */
+export const requestUoaBillingFunding = async (
+  prisma: BillingTeamPrisma, actor: AuthorizedActionContext, deps: UoaBillingClientDeps = {},
+): Promise<unknown> => {
+  const settings = loadBillingSettings(deps.env ?? process.env, 'customer_lifecycle')
+  const subject = await selectedTeamSubject(prisma, actor)
+  return clientForSubject(settings, subject, deps).post(
+    BILLING_CREDIT_FUNDING_REQUEST_PATH, createUoaBillingSubjectBody(subject))
+}
+
+/** Read-only selected-team attribution uses the existing lifecycle key and custody. */
+export const requestUoaBillingTeamOverview = async (
+  prisma: BillingTeamPrisma, actor: AuthorizedActionContext, billingMonth: string | undefined,
+  deps: UoaBillingClientDeps = {},
+): Promise<unknown> => {
+  const settings = loadBillingSettings(deps.env ?? process.env, 'customer_lifecycle')
+  const subject = await selectedTeamSubject(prisma, actor)
+  return clientForSubject(settings, subject, deps).post(BILLING_TEAM_OVERVIEW_PATH, {
+    ...createUoaBillingSubjectBody(subject), ...(billingMonth ? { billing_month: billingMonth } : {}),
+  })
 }
 
 export const confirmUoaDirectServiceAccess = async (

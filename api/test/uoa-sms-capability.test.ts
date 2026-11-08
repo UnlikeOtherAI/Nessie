@@ -45,7 +45,9 @@ test('SMS financial refusal is recognized only from the strict official error co
 test('missing SMS purpose keys fail closed without borrowing generic billing or machine keys', async () => {
   let calls = 0
   const client = await createUoaBillingClient(prisma() as never, actorContext as never, {
-    env, fetchImpl: async () => { calls++; return Response.json({}) },
+    env: { ...env, UOA_SMS_CUSTOMER_LIFECYCLE_APP_KEY_NESSIE: undefined,
+      UOA_SMS_ENTITLEMENT_APP_KEY_NESSIE: undefined },
+    fetchImpl: async () => { calls++; return Response.json({}) },
   })
   await assert.rejects(client.post(BILLING_SMS_PATHS.numberBegin, {}), { code: 'UOA_BILLING_UNCONFIGURED' })
   await assert.rejects(client.post(BILLING_SMS_PATHS.claim, {}), { code: 'UOA_BILLING_ACTION_INVALID' })

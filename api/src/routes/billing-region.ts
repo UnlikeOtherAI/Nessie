@@ -13,7 +13,7 @@ const RegionBodySchema = z.object({ region: z.enum(['UK', 'US', 'EUROPE']) }).st
  */
 export const registerBillingRegionRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, requireActorContext } = deps
-  app.get('/api/billing/region', async (request, reply) => {
+  app.get('/api/billing/region', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     try {
@@ -26,7 +26,7 @@ export const registerBillingRegionRoutes = (app: FastifyInstance, deps: RouteDep
       throw error
     }
   })
-  app.post('/api/billing/region', async (request, reply) => {
+  app.post('/api/billing/region', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     const body = parseInput(RegionBodySchema, request.body, reply)

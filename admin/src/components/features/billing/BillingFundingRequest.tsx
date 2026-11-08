@@ -9,7 +9,7 @@ import { useUoaBillingFundingRequest } from '../../../facades/billing/hooks'
  * the button, so it can be asked again.
  */
 export const BillingFundingRequest = ({ request, primary = false }: {
-  request: NonNullable<BillingCreditsV1['funding_request']>
+  request?: NonNullable<BillingCreditsV1['funding_request']>
   primary?: boolean
 }) => {
   const { t } = useTranslation('billing')
@@ -21,10 +21,10 @@ export const BillingFundingRequest = ({ request, primary = false }: {
   )
   return (
     <div className="grid justify-items-start gap-2" data-testid="billing-funding-request">
-      {request.disabled_reason && <p className="text-sm text-[color:var(--tx2)]">{request.disabled_reason}</p>}
+      {request?.disabled_reason && <p className="text-sm text-[color:var(--tx2)]">{request.disabled_reason}</p>}
       <button className={`admin-button ${primary ? 'admin-button-primary' : 'admin-button-secondary'}
         max-w-full whitespace-normal text-left`}
-        disabled={!request.enabled || funding.isPending} onClick={() => funding.mutate()} type="button">
+        disabled={request?.enabled === false || funding.isPending} onClick={() => funding.mutate()} type="button">
         {funding.isPending ? t('credits.fundingRequestSending') : t('credits.askForCredits')}
       </button>
       {funding.data && (

@@ -10,9 +10,7 @@ const readSource = (relativePath: string): string =>
 test('customer credits page cannot import Nessie operational billing logic', () => {
   const source = readSource('../src/pages/TokenUsagePage.tsx')
 
-  assert.match(source, /UoaBillingCreditsPanel/)
-  assert.match(source, /UoaBillingRecurringAddonsPanel/)
-  assert.match(source, /UoaBillingStatementPanel/)
+  assert.match(source, /UoaOrganisationBillingOverview/)
   assert.doesNotMatch(source, /\/api\/ledger\//)
   assert.doesNotMatch(source, /BudgetManager/)
   assert.doesNotMatch(source, /PricingManager/)

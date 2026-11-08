@@ -200,14 +200,14 @@ test('Your settings is one list under a title that does not fold', () => {
   assert.equal(rows(group(superuserModel, 'settings')).some((item) => item.to === '/settings/hubspot'), false)
 })
 
-test('Usage is offered only where the billing service answers for this person', () => {
+test('Personal settings never expose a member financial projection', () => {
   const t = i18n.getFixedT('en-GB', 'shell')
   const paths = (billingAvailable: boolean) =>
     rows(group(buildSettingsMenuModel({ pathname: '/settings', t, viewer: { billingAvailable } }), 'settings'))
       .map((held) => held.to)
 
   assert.equal(paths(false).includes('/settings/usage'), false)
-  assert.equal(paths(true).includes('/settings/usage'), true)
+  assert.equal(paths(true).includes('/settings/usage'), false)
 })
 
 test('a settings page stays current on the records opened from it', () => {

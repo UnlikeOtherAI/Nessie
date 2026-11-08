@@ -7,6 +7,7 @@ import type {
   AuthorizedActionContext,
   UoaSessionIdentity,
 } from '@nessie/schemas'
+import { UoaBillingError } from './errors.js'
 
 export type BillingTeamPrisma = Pick<
   PrismaClient,
@@ -32,6 +33,12 @@ export class BillingTeamError extends Error {
     super(message)
     this.name = 'BillingTeamError'
   }
+}
+
+export const billingTeamRefusal = (error: BillingTeamError): never => {
+  throw new UoaBillingError(error.code === 'BILLING_CONTEXT_MISMATCH'
+    ? 'UOA_BILLING_CONTEXT_MISMATCH' : 'UOA_BILLING_SSO_REQUIRED', error.message,
+  error.code === 'BILLING_CONTEXT_MISMATCH' ? 409 : 403)
 }
 
 export const resolveBillingTeam = async (

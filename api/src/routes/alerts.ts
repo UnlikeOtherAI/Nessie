@@ -1,5 +1,6 @@
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
+import { UoaOrgRequestRejectedError, UoaOrgRequestUnavailableError } from '@nessie/runtime'
 
 import { parseChannelId, parseUserId, type AuthorizedActionContext } from '@nessie/schemas'
 import {
@@ -19,6 +20,9 @@ import { AnnouncementMembershipUnavailableError,
 import { organizationPersonNames } from '../services/organization-person-names.js'
 import { projectInvitationAlertDisplay, type InvitationAlertDisplayDeps } from '../services/invitation-alert-display.js'
 import type { RouteDeps } from './types.js'
+import { getUoaBillingOrganisationCapabilities } from '../services/uoa-billing-organisation.js'
+import { billingAttentionScopeKey } from '../services/uoa-billing-alerts.js'
+import { UoaBillingError } from '../services/uoa-billing-client.js'
 
 // User alerts (#246): the durable alerts surface. Every read is pinned to the
 // caller's organization AND user id; `alert.read` realtime events fan out per
@@ -28,6 +32,23 @@ export const registerAlertRoutes = (
 ): void => {
   invitationDisplay = { assuranceResolver: deps.uoaAssuranceResolver, ...invitationDisplay }
   const { prisma, realtimeHub, requireActorContext, buildChannelRealtimeScopes } = deps
+
+  const currentBillingAuthority = async (actor: AuthorizedActionContext) => {
+    if (!actor.actionContext.uoaIdentity) return { billingManager: false }
+    try {
+      const source = await getUoaBillingOrganisationCapabilities(prisma, actor,
+        { assuranceResolver: deps.uoaAssuranceResolver })
+      return { billingManager: source.capabilities.can_manage_billing,
+        ...(source.financial_scope ? { billingScopeKey: billingAttentionScopeKey(source.financial_scope) } : {}) }
+    } catch (error) {
+      if (!(error instanceof UoaBillingError) && !(error instanceof UoaOrgRequestRejectedError)
+        && !(error instanceof UoaOrgRequestUnavailableError)) throw error
+      // A billing outage hides these notices, without taking down the bell.
+      app.log.warn({ billingErrorCode: error instanceof UoaBillingError ? error.code : 'UOA_ASSURANCE_UNAVAILABLE' },
+        'Billing notification authority unavailable')
+      return { billingManager: false }
+    }
+  }
 
   // The bell's reads admit the reader once (one consumed receipt answers the
   // visibility authority and the announcement teams), then backfill any
@@ -50,6 +71,7 @@ export const registerAlertRoutes = (
       throw error
     }
     await materializeAnnouncementAlerts(prisma, actorContext, reader.uoaTeamIds)
+    if (reader.currentAuthority) Object.assign(reader.currentAuthority, await currentBillingAuthority(actorContext))
     return reader
   }
 
@@ -128,6 +150,7 @@ export const registerAlertRoutes = (
     const result = await markUserAlertsRead(prisma, {
       sourceActor: actorContext,
       currentTeamIds,
+      billingAuthority: await currentBillingAuthority(actorContext),
       organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
       userId,

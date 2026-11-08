@@ -23,7 +23,7 @@ const detail = {
     ...billingCustomerInvoiceDetailV1ConformanceFixture.document,
     download_action: { ...billingCustomerInvoiceDetailV1ConformanceFixture.document.download_action,
       body: { ...billingCustomerInvoiceDetailV1ConformanceFixture.document.download_action.body,
-        ...subjectBody } },
+        ...subjectBody, financial_scope: 'organisation' as const } },
   },
 }
 const list = { ...billingCustomerInvoicesListV1ConformanceFixture, subject: subjectBody,
@@ -32,7 +32,7 @@ const list = { ...billingCustomerInvoicesListV1ConformanceFixture, subject: subj
 const request = (response: unknown) => ({ env,
   fetchImpl: (async () => new Response(JSON.stringify(response))) as typeof fetch })
 
-test('invoice list and detail bind product, charge month and selected team', async () => {
+test('invoice list and detail bind product, charge month and organisation', async () => {
   const calls: Array<{ path: string; body: Record<string, unknown> }> = []
   const deps = { env, presentationLocale: 'cs' as const, fetchImpl: (async (input: RequestInfo | URL, init?: RequestInit) => {
     const headers = new Headers(init?.headers)
@@ -47,15 +47,15 @@ test('invoice list and detail bind product, charge month and selected team', asy
     '2026-10', 'cursor_1', deps)
   assert.equal(page.invoices.length, 1)
   assert.deepEqual(calls[0], { path: '/billing/v1/invoices/list',
-    body: { ...subjectBody, charge_month: '2026-10', limit: 24, cursor: 'cursor_1' } })
+    body: { ...subjectBody, financial_scope: 'organisation', charge_month: '2026-10', limit: 24, cursor: 'cursor_1' } })
   await getUoaBillingInvoice(prisma() as never, actorContext as never,
     detail.invoice_id, '2026-10', deps)
   assert.deepEqual(calls[1], { path: '/billing/v1/invoices/detail',
-    body: { ...subjectBody, invoice_id: detail.invoice_id, charge_month: '2026-10' } })
+    body: { ...subjectBody, financial_scope: 'organisation', invoice_id: detail.invoice_id, charge_month: '2026-10' } })
 })
 
-test('invoice rejects cross-team and forged download action before bytes', async () => {
-  const crossTeam = { ...detail, scope: { ...detail.scope, team_id: 'other-team' } }
+test('invoice rejects cross-organisation and forged download action before bytes', async () => {
+  const crossTeam = { ...detail, scope: { ...detail.scope, organisation_id: 'other-org' } }
   await assert.rejects(getUoaBillingInvoice(prisma() as never, actorContext as never,
     detail.invoice_id, undefined, request(crossTeam)), { code: 'UOA_BILLING_RESPONSE_INVALID' })
   const forged = { ...detail, document: { ...detail.document,

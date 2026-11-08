@@ -4,7 +4,7 @@ import { billingProtocolHeaders } from '../src/uoa-billing/protocol-headers.js'
 
 test('display reads negotiate mode bindings without changing existing credit, locale or region contracts', () => {
   for (const path of ['/billing/v1/credits', '/billing/v1/recurring-addons',
-    '/billing/v1/customer-statement', '/billing/v2/customer-statement']) {
+    '/billing/v1/customer-statement', '/billing/v2/customer-statement', '/billing/v1/organisation/overview']) {
     const headers = billingProtocolHeaders(path, 'cs')
     assert.equal(headers['x-uoa-billing-mode-protocol'], '1.0.0', path)
     assert.equal(headers['x-uoa-billing-locale'], 'cs')

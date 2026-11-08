@@ -1,11 +1,11 @@
+import type { OrganisationInvoices, OrganisationInvoice } from '../facades/billing/organisation-types'
 import { downloadBillingInvoiceDocument } from '../facades/billing/document-download'
 import { useBillingInvoiceReads } from '../facades/billing/document-reads'
+import { formatCreditCount } from '../facades/billing/credit-display'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type {
-  BillingCustomerInvoiceDetailV1,
-  BillingCustomerInvoicesListV1,
-} from '@unlikeotherai/billing-statement-protocol'
+import { ApiClientError } from '@nessie/client-core'
+
 
 import { PageBody } from '../components/shared/PageBody'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
@@ -15,15 +15,15 @@ import { useTeamContentContext } from '../providers/useTeamContentContext'
 const currentMonth = () => new Date().toISOString().slice(0, 7)
 
 export const BillingInvoicesPage = () => {
-  const { t } = useTranslation('billing')
+  const { t, i18n } = useTranslation('billing')
   const { token } = useAuthSession()
   const teamContext = useTeamContentContext()
   const [month, setMonth] = useState(currentMonth)
   const [cursor, setCursor] = useState<string | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
-  const { capability, scopeKey, canRead, list, detail } = useBillingInvoiceReads(month, cursor, selectedId)
+  const { capability, scopeKey, canRead, list, detail, billingMode } = useBillingInvoiceReads(month, cursor, selectedId)
   const [pages, setPages] = useState<{
-    key: string; invoices: BillingCustomerInvoicesListV1['invoices']
+    key: string; invoices: OrganisationInvoices['invoices']
   }>({ key: '', invoices: [] })
   const [downloading, setDownloading] = useState(false)
   const [downloadError, setDownloadError] = useState(false)
@@ -53,7 +53,7 @@ export const BillingInvoicesPage = () => {
     })
   }, [cursor, key, list.data, selectedId])
 
-  const download = async (invoice: BillingCustomerInvoiceDetailV1) => {
+  const download = async (invoice: OrganisationInvoice) => {
     if (!token || !invoice.document || downloading) return
     const context = teamContext
     const requestedView = viewKey
@@ -61,7 +61,7 @@ export const BillingInvoicesPage = () => {
     setDownloadError(false)
     try {
       const blob = await downloadBillingInvoiceDocument(
-        invoice.invoice_id, invoice.document.document_id, { token, context },
+        invoice.invoice_id, invoice.document.document_id, { token, context, billingMode },
       )
       if (currentView.current !== requestedView) return
       const href = URL.createObjectURL(blob)
@@ -78,11 +78,20 @@ export const BillingInvoicesPage = () => {
   }
 
   const invoice = selectedId ? detail.data : null
+  const historyPending = !selectedId && list.error instanceof ApiClientError
+    && list.error.code === 'BILLING_ADDON_HISTORY_RECONCILIATION_REQUIRED'
   return <section className="flex h-full min-h-0 flex-col">
-    <ScreenHeader eyebrow={t('title')} title={t('invoices.title')} />
+    <ScreenHeader title={t('invoices.title')} />
     <PageBody>
+        {billingMode && <p className="text-sm font-semibold">{t(`overview.${billingMode}`)}</p>}
         <p className="text-sm text-[color:var(--tx2)]">{t('invoices.intro')}</p>
-        {!capability.isLoading && !canRead && <p role="alert">{t('invoices.managerOnly')}</p>}
+        {capability.isLoading && <p role="status">{t('invoices.loading')}</p>}
+        {capability.isError && <div role="alert">
+          <p>{t('invoices.unavailable')}</p>
+          <button className="min-h-11 text-[color:var(--lnk)]" type="button"
+            onClick={() => { void capability.refetch() }}>{t('cycles.retry')}</button>
+        </div>}
+        {capability.isSuccess && !canRead && <p role="alert">{t('invoices.managerOnly')}</p>}
         {canRead && <label className="grid w-fit gap-2 text-sm font-semibold">
           {t('invoices.month')}
           <input className="admin-input min-h-11" type="month" value={month}
@@ -91,14 +100,14 @@ export const BillingInvoicesPage = () => {
         {canRead && selectedId && <button className="w-fit min-h-11 text-sm font-semibold text-[color:var(--lnk)] hover:underline"
           onClick={() => setSelectedId(null)} type="button">{t('invoices.all')}</button>}
         {canRead && (selectedId ? detail.isLoading : list.isLoading) && <p role="status">{t('invoices.loading')}</p>}
-        {canRead && (selectedId ? detail.isError : list.isError) && <div role="alert">
-          <p>{t('invoices.unavailable')}</p>
+        {canRead && (selectedId ? detail.isError : list.isError) && <div role={historyPending ? 'status' : 'alert'}>
+          <p>{t(historyPending ? 'invoices.pendingReconciliation' : 'invoices.unavailable')}</p>
           <button className="min-h-11 text-[color:var(--lnk)]" type="button"
             onClick={() => { void (selectedId ? detail.refetch() : list.refetch()) }}>
-            {t('cycles.retry')}
+            {t(historyPending ? 'invoices.refreshHistory' : 'cycles.retry')}
           </button>
         </div>}
-        {canRead && !selectedId && !list.isLoading && invoices.length === 0 &&
+        {canRead && !selectedId && list.isSuccess && list.data.invoices.length === 0 && invoices.length === 0 &&
           <p>{t('invoices.empty')}</p>}
         {canRead && !selectedId && list.data && <ul className="divide-y divide-[color:var(--bd)] border-y border-[color:var(--bd)]">
           {invoices.map((item) => <li className="flex flex-wrap items-center justify-between gap-3 py-4" key={item.invoice_id}>
@@ -145,7 +154,9 @@ export const BillingInvoicesPage = () => {
           <section><h3 className="font-semibold">{t('invoices.charges')}</h3>
             {invoice.charges.map((charge) => <div className="border-b border-[color:var(--bd)] py-3 text-sm" key={charge.line_id}>
               <p>{charge.label} · {charge.amount.display}</p>
-              {charge.credits_purchased !== null && <p className="text-[color:var(--tx2)]">{t('invoices.creditsPurchased', { amount: charge.credits_purchased })}</p>}
+              {charge.credits_purchased !== null && <p className="text-[color:var(--tx2)]">{t('invoices.creditsPurchased', {
+                amount: formatCreditCount(charge.credits_purchased, i18n.resolvedLanguage ?? i18n.language),
+              })}</p>}
             </div>)}
           </section>
           {invoice.document && invoice.document_available ? <button

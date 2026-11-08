@@ -7,6 +7,7 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { createCommsFixtures } from '../comms/fixtures.mjs'
+import { organisationOverview, organisationAddons } from '../billing-organisation/fixtures.mjs'
 
 const output = process.env.BILLING_E2E_ARTIFACTS_DIR
 if (!output) throw new Error('Set BILLING_E2E_ARTIFACTS_DIR outside the worktree')
@@ -14,9 +15,6 @@ await mkdir(output, { recursive: true })
 const locales = ['en-GB', 'en-US', 'cs', 'de', 'fr', 'it', 'es']
 const selectedLocales = process.env.SMS_RECOVERY_LOCALES?.split(',') ?? locales
 assert.ok(selectedLocales.every(locale => locales.includes(locale)), 'select supported evaluation languages')
-// Stand-ins for UOA-authored action labels in each requested locale.
-const requestLabels = ['Request credits', 'Request credits', 'Požádat o kredity', 'Credits anfordern',
-  'Demander des crédits', 'Richiedi crediti', 'Solicitar créditos']
 const report = []
 let server, browser, page
 
@@ -40,34 +38,43 @@ const createCase = async (locale, canManage, width) => {
     REPO_ROOT, `admin/e2e/billing-recovery/fixtures/cs/${name}.json`,
   ), 'utf8'))
   const credits = await source(canManage ? 'credits-manager' : 'credits-member')
-  const statement = await source('statement'), addons = await source('addons')
-  const requestLabel = requestLabels[locales.indexOf(locale)]
-  credits.funding_request = canManage ? undefined : {
-    label: requestLabel, enabled: true, disabled_reason: null,
-    request: { method: 'POST', path: '/billing/v1/credits/funding-request', body: credits.subject },
-  }
+  const statement = await source('statement')
+  const subject = { product: 'nessie', organisation_id: base.ids.mailbox, team_id: base.ids.team, user_id: base.ids.user }
   const state = { accepted: false, capabilityError: false, creditsError: false,
-    requests: [], sent: [], saved: [], delivered: true, mixedProviders: false }
+    requests: [], sent: [], saved: [], delivered: true, mixedProviders: false, financialReads: [], retiredReads: [] }
   const path = `/comms/conversations/${base.ids.conversation}`
   await context.route('**/api/**', async (route) => {
     const req = route.request(), url = new URL(req.url())
     const json = (data) => route.fulfill({ json: { data } })
     const refused = (status, code) => route.fulfill({ status, json: { error: { code, message: 'Private diagnostic' } } })
     if (url.pathname === '/api/billing/capability') return state.capabilityError ? refused(503, 'UNAVAILABLE')
-      : json({ canManageBilling: canManage, canReadStatement: canManage, scope: {
+      : json({ canManageBilling: canManage, canReadTeamUsage: false, canReadStatement: canManage, scope: {
         organisationId: base.ids.mailbox, teamId: base.ids.team, tokenVersion: 1, userId: base.ids.user,
       } })
-    if (url.pathname === '/api/billing/credits') {
-      assert.equal(url.searchParams.get('locale'), locale)
-      return state.creditsError ? refused(503, 'UNAVAILABLE') : json(credits)
-    }
-    if (url.pathname === '/api/billing/statement') return json(statement)
-    if (url.pathname === '/api/billing/recurring-addons') return json(addons)
     if (url.pathname === '/api/billing/credits/funding-request') {
       state.requests.push({ body: req.postDataJSON(), locale: url.searchParams.get('locale') })
       return json({ delivered: state.delivered })
     }
+    if (['/api/billing/credits', '/api/billing/statement'].includes(url.pathname)) {
+      state.retiredReads.push(url.pathname)
+      return refused(410, 'RETIRED_FIXTURE')
+    }
+    if (url.pathname.startsWith('/api/billing/')) {
+      state.financialReads.push(url.pathname)
+      if (!canManage) return refused(403, 'BILLING_MANAGER_REQUIRED')
+    }
+    if (url.pathname === '/api/billing/overview') {
+      assert.equal(url.searchParams.get('locale'), locale)
+      return state.creditsError ? refused(503, 'UNAVAILABLE') : json(organisationOverview({ credits, statement, subject, locale }))
+    }
+    if (url.pathname === '/api/billing/recurring-addons') return json(organisationAddons(subject,
+      credits.collection.stripe_mode === 'live' ? 'live' : 'sandbox', 'sms-visible-options').recurring_addons)
+    if (url.pathname === '/api/billing/region') return json({ region: 'US', currency: 'USD', can_set: false,
+      suggested_region: null, suggested_currency: null, suggested_from: null })
     if (url.pathname.startsWith('/api/billing/')) return refused(503, 'TEST_ONLY')
+    if (url.pathname === '/api/comms/outreach/batches' && req.method() === 'GET') {
+      return json({ rows: [], meta: { hasMore: false, nextCursor: null, prevCursor: null, total: 0 } })
+    }
     if (url.pathname === '/api/comms/sms/conversations') return refused(402, 'BILLING_SMS_INSUFFICIENT_CREDITS')
     if (url.pathname === `/api${path}/replies` && req.method() === 'POST') {
       const body = req.postDataJSON()
@@ -113,7 +120,7 @@ const createCase = async (locale, canManage, width) => {
   page.setDefaultNavigationTimeout(120_000)
   const errors = []
   page.on('pageerror', error => errors.push(String(error)))
-  return { context, page, copy, comms, state, path, requestLabel, errors, credits, ids: base.ids }
+  return { context, page, copy, comms, state, path, errors, ids: base.ids }
 }
 
 try {
@@ -160,6 +167,7 @@ try {
       await recovery.getByText(h.copy.credits.fundingRequestDelivered, { exact: true }).waitFor()
       assert.equal(await request.count(), 0, 'Asked: the button is gone')
       assert.deepEqual(h.state.requests, [{ body: {}, locale }, { body: {}, locale }])
+      assert.deepEqual(h.state.financialReads, [], 'a member Ask never loads any financial projection')
       assert.equal(h.state.sent.length, 1, 'requesting funds does not retry SMS')
     }
     await recovery.getByText(h.copy.recovery.smsCreditsNotSent, { exact: true }).waitFor()
@@ -191,6 +199,7 @@ try {
       'a definite pre-dispatch refusal allows a deliberate new send')
     assert.equal(h.state.sent[1].body, text)
     assert.deepEqual(h.errors, [])
+    assert.deepEqual(h.state.retiredReads, [])
     report.push({ locale, role: canManage ? 'manager' : 'member', width, passed: true })
     await h.context.close()
   }
@@ -199,26 +208,21 @@ try {
   await h.page.getByRole('textbox', { name: h.comms.reader.reply, exact: true }).fill('Keep this reply')
   await h.page.getByRole('button', { name: h.comms.composer.send, exact: true }).click()
   await h.page.getByTestId('billing-recovery').getByText(h.copy.recovery.smsCreditsNotSent, { exact: true }).waitFor()
-  h.credits.funding_request.enabled = false
-  h.credits.funding_request.disabled_reason = 'Contact your team administrator.'
+  h.state.capabilityError = true
   await h.page.reload()
   const recovery = h.page.getByTestId('billing-recovery')
-  const request = recovery.getByRole('button', { name: h.copy.credits.askForCredits, exact: true })
-  await request.waitFor()
-  assert.ok(await request.isDisabled(), 'a disabled source action cannot submit a request')
-  delete h.credits.funding_request
-  await h.page.reload()
-  // Without UOA's action the member is told who adds credits, and sent nowhere.
-  await recovery.getByText(h.copy.recovery.smsMemberNext, { exact: true }).waitFor()
-  assert.equal(await recovery.getByRole('link').count(), 0)
-  assert.equal(await request.count(), 0, 'an absent action is never invented')
-  h.state.creditsError = true
-  await h.page.reload()
   await recovery.getByText(h.copy.recovery.unavailable, { exact: true }).waitFor()
-  h.state.creditsError = false
+  const request = recovery.getByRole('button', { name: h.copy.credits.askForCredits, exact: true })
+  assert.equal(await request.count(), 0, 'an unavailable authority cannot invent a member verdict')
+  h.state.capabilityError = false
+  h.state.creditsError = true
   await recovery.getByRole('button', { name: h.copy.recovery.retry, exact: true }).click()
-  await recovery.getByRole('button', { name: h.copy.recovery.retry, exact: true }).waitFor({ state: 'hidden' })
-  assert.equal(h.state.requests.length, 0)
+  await request.waitFor()
+  await request.click()
+  await recovery.getByText(h.copy.credits.fundingRequestDelivered, { exact: true }).waitFor()
+  assert.deepEqual(h.state.requests, [{ body: {}, locale: 'en-GB' }])
+  assert.deepEqual(h.state.financialReads, [], 'a broken financial service is not an Ask prerequisite')
+  assert.deepEqual(h.state.retiredReads, [])
   h.state.mixedProviders = true
   await h.page.reload()
   await recovery.getByText(h.copy.recovery.smsCreditsNotSent, { exact: true }).waitFor()
@@ -242,7 +246,7 @@ try {
   await dialog.getByTestId('billing-recovery').getByText(h.copy.recovery.smsCreditsNotSent, { exact: true }).waitFor()
   assert.equal(await dialog.getByLabel(h.comms.newSms.message).inputValue(), 'First text retained')
   assert.deepEqual(h.errors, [])
-  report.push({ case: 'disabled/absent/unavailable member action, legacy failure, first-message draft reload', passed: true })
+  report.push({ case: 'capability retry and nonfinancial member Ask, legacy failure, first-message draft reload', passed: true })
   await h.context.close()
 } catch (error) {
   if (page && !page.isClosed()) {

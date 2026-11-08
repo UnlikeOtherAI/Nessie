@@ -1,14 +1,15 @@
 {
   "loadingTeam": "Cargando el equipo…",
   "tenantPortal": {
-    "noTeams": "Has iniciado sesión, pero no perteneces a ningún equipo de {{name}}. Pide a alguien de la organización que te invite.",
+    "noTeams": "No tienes equipos disponibles en {{name}}. Si administras esta organización, crea un equipo para continuar.",
     "openingTeam": "Abriendo tu equipo…",
     "addressUnavailable": "No se puede abrir esta dirección con tu sesión actual.",
     "openNessie": "Abrir Nessie",
     "tryAgain": "Reintentar",
     "signIn": "Iniciar sesión",
     "signInToOpen": "Inicia sesión para abrir este equipo en Nessie.",
-    "openFailed": "No se ha podido abrir este equipo. Vuelve a intentarlo en un momento."
+    "openFailed": "No se ha podido abrir este equipo. Vuelve a intentarlo en un momento.",
+    "chooseOrCreateTeam": "Elegir o crear un equipo"
   },
   "navigation": {
     "comms": "Clientes",
@@ -240,8 +241,8 @@
       "scopeLabel": "Ámbito",
       "moreInSection": "Más en esta sección",
       "doorways": {
-        "billingTitle": "Facturación y operaciones",
-        "billingDescription": "Elige el uso personal, los créditos y la facturación de la organización o el uso operativo.",
+        "billingTitle": "Facturación y uso",
+        "billingDescription": "Gestiona la facturación de la organización o establece límites de uso.",
         "connectionsTitle": "Aplicaciones y conexiones",
         "connectionsDescription": "Gestiona las aplicaciones disponibles, las cuentas personales y las conexiones de empresa.",
         "preferencesTitle": "Perfil y comunicación",

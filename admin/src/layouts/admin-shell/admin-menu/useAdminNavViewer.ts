@@ -14,6 +14,7 @@ export const useAdminNavViewer = (): AdminNavViewer => {
   return useMemo(() => ({
     billingAvailable: billing.isSuccess,
     canManageBilling: billing.data?.canManageBilling === true,
+    canReadTeamUsage: billing.data?.canReadTeamUsage === true,
     canSeeTeamDanger: archiveAccess.isSuccess && archiveAccess.data?.visible === true,
     isAdmin: me?.user.roleIds.includes('admin') ?? false,
     isOwner: me?.user.roleIds.includes('owner') ?? false,
@@ -21,5 +22,5 @@ export const useAdminNavViewer = (): AdminNavViewer => {
     canManageOrganization: organization.data?.administration.status === 'allowed',
     isUoaSession: me?.auth.providerType === 'uoa',
   }), [archiveAccess.isSuccess, archiveAccess.data?.visible, billing.data?.canManageBilling,
-    billing.isSuccess, me, organization.data?.administration.status])
+    billing.data?.canReadTeamUsage, billing.isSuccess, me, organization.data?.administration.status])
 }
