@@ -72,6 +72,9 @@ const createCase = async (locale, canManage, width) => {
     if (url.pathname === '/api/billing/region') return json({ region: 'US', currency: 'USD', can_set: false,
       suggested_region: null, suggested_currency: null, suggested_from: null })
     if (url.pathname.startsWith('/api/billing/')) return refused(503, 'TEST_ONLY')
+    if (url.pathname === '/api/comms/outreach/batches' && req.method() === 'GET') {
+      return json({ rows: [], nextCursor: null })
+    }
     if (url.pathname === '/api/comms/sms/conversations') return refused(402, 'BILLING_SMS_INSUFFICIENT_CREDITS')
     if (url.pathname === `/api${path}/replies` && req.method() === 'POST') {
       const body = req.postDataJSON()
