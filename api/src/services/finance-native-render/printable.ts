@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import type { FinanceRenderBlock } from './content.js'
 import { FINANCE_NATIVE_RENDER_LIMITS, FinanceNativeRenderError,
-  type FinanceNativePrintable, type FinanceNativeRenderInput } from './contract.js'
+  type FinanceNativePrintable, type FinanceNativeRenderLayout } from './contract.js'
 
 const CSS = `@page{size:A4;margin:16mm}*{box-sizing:border-box}
 body{font:11pt/1.45 Arial,sans-serif;color:#152235;background:#fff;margin:0}
@@ -17,7 +17,7 @@ const escape = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&l
 export const financeRenderSha256 = (bytes: string | Buffer): string =>
   createHash('sha256').update(bytes).digest('hex')
 
-export function financeNativePrintable(input: FinanceNativeRenderInput,
+export function financeNativePrintable(input: FinanceNativeRenderLayout,
   blocks: FinanceRenderBlock[]): FinanceNativePrintable {
   const styleHash = createHash('sha256').update(CSS).digest('base64')
   const policy = "default-src 'none'; script-src 'none'; style-src 'sha256-" + styleHash

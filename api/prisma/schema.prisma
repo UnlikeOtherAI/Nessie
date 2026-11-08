@@ -16964,3 +16964,63 @@ model FinanceNativeDocumentEvidence {
   @@unique([ledgerId, operationId])
   @@map("finance_native_document_evidence")
 }
+
+/// Frozen render input, independent of issuance and immutable after preparation.
+model FinanceNativeArtifact {
+  id String @id @db.Uuid
+  ledgerId String @map("ledger_id") @db.Uuid
+  documentId String @map("document_id") @db.Uuid
+  documentVersion Int @map("document_version")
+  renderVersion String @map("render_version")
+  locale String
+  inputHash String @map("input_hash")
+  input Json
+  createdAt DateTime @default(now()) @map("created_at")
+  document FinanceNativeDocument @relation(fields: [ledgerId, documentId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction)
+  outputs FinanceNativeArtifactOutput[]
+  renderEvents FinanceNativeArtifactRenderEvent[]
+  @@unique([ledgerId, documentId, documentVersion, renderVersion, locale], map: "finance_native_artifacts_identity_key")
+  @@map("finance_native_artifacts")
+}
+
+/// Exact retained bytes, linked atomically by FileService with accounting.
+model FinanceNativeArtifactOutput {
+  artifactId String @map("artifact_id") @db.Uuid
+  format String
+  attachmentId String @unique @map("attachment_id") @db.Uuid
+  sha256 String
+  byteLength Int @map("byte_length")
+  pageCount Int? @map("page_count")
+  storedAt DateTime @default(now()) @map("stored_at")
+  artifact FinanceNativeArtifact @relation(fields: [artifactId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  attachment Attachment @relation(fields: [attachmentId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  @@id([artifactId, format])
+  @@map("finance_native_artifact_outputs")
+}
+
+/// Failures remain alongside successful same-artifact recovery; no legal delivery is inferred.
+model FinanceNativeArtifactRenderEvent {
+  id String @id @db.Uuid
+  artifactId String @map("artifact_id") @db.Uuid
+  format String
+  outcome String
+  code String?
+  recordedAt DateTime @default(now()) @map("recorded_at")
+  artifact FinanceNativeArtifact @relation(fields: [artifactId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  @@index([artifactId, recordedAt])
+  @@map("finance_native_artifact_render_events")
+}
+
+/// Original source holder and byte identity captured in the native document transaction.
+model FinanceNativeArtifactSourceFile {
+  ledgerId String @map("ledger_id") @db.Uuid
+  documentId String @map("document_id") @db.Uuid
+  attachmentId String @map("attachment_id") @db.Uuid
+  source Json
+  storageKey String @map("storage_key")
+  sizeBytes BigInt @map("size_bytes")
+  document FinanceNativeDocument @relation(fields: [ledgerId, documentId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction)
+  attachment Attachment @relation(fields: [attachmentId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  @@id([ledgerId, documentId, attachmentId])
+  @@map("finance_native_artifact_source_files")
+}

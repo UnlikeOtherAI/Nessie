@@ -1,8 +1,8 @@
 import { canonicalExecutorJson, FINANCE_CURRENCY_PRECISION,
   type FinanceInvoiceCalculation, type FinanceAcceptedLine } from '@nessie/schemas'
 import { calculateFinanceInvoice } from '../finance-money/invoice.js'
-import { FinanceNativeRenderInputSchema, FINANCE_NATIVE_RENDER_VERSION, FINANCE_NATIVE_RENDER_LIMITS,
-  FinanceNativeRenderError, type FinanceNativeRenderInput } from './contract.js'
+import { FinanceNativeRenderLayoutSchema, FINANCE_NATIVE_RENDER_VERSION, FINANCE_NATIVE_RENDER_LIMITS,
+  FinanceNativeRenderError, type FinanceNativeRenderLayout } from './contract.js'
 
 const fail = (): never => { throw new FinanceNativeRenderError('inconsistent_snapshot') }
 const unique = (values: string[]) => { if (new Set(values).size !== values.length) fail() }
@@ -33,7 +33,7 @@ function acceptedSnapshot(value: FinanceInvoiceCalculation) {
   return units
 }
 
-function checkCorrection(input: FinanceNativeRenderInput) {
+function checkCorrection(input: FinanceNativeRenderLayout) {
   const correction = input.correction
   if (!correction) return
   const original = correction.original
@@ -67,14 +67,14 @@ function checkCredit(from: FinanceAcceptedLine, to: FinanceAcceptedLine, units: 
   }
 }
 
-export function readFinanceNativeRenderInput(raw: FinanceNativeRenderInput): FinanceNativeRenderInput {
+export function readFinanceNativeRenderLayout(raw: FinanceNativeRenderLayout): FinanceNativeRenderLayout {
   if (raw?.renderVersion !== undefined && raw.renderVersion !== FINANCE_NATIVE_RENDER_VERSION) {
     throw new FinanceNativeRenderError('unsupported_version')
   }
-  const parsed = FinanceNativeRenderInputSchema.safeParse(raw)
+  const parsed = FinanceNativeRenderLayoutSchema.safeParse(raw)
   if (!parsed.success) throw new FinanceNativeRenderError('invalid_input')
   // Persisted input is JSON. Omitted optional properties and explicit undefined have one commitment.
-  const input: FinanceNativeRenderInput = JSON.parse(JSON.stringify(parsed.data))
+  const input: FinanceNativeRenderLayout = JSON.parse(JSON.stringify(parsed.data))
   if (Buffer.byteLength(canonicalExecutorJson(input)) > FINANCE_NATIVE_RENDER_LIMITS.inputBytes) {
     throw new FinanceNativeRenderError('render_limit_exceeded')
   }
