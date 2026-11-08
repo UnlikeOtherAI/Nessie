@@ -1081,6 +1081,14 @@ checks are authored, unrun pending the serial qualification lane. Exact commands
 operation coverage, resource bounds and missing prerequisites are recorded in
 [session WebMCP](session-webmcp.md). No native app build is selected.
 
+The render-free `test:site-agents` task also includes
+`test/t3-finite-read-site-agent.test.ts`, which exercises the original-codec
+consumer through the canonical finite-read facade with controlled HTTP results.
+Production registration is blocked on the actual original-host scope port and
+human UI endpoint admission, not enabled by bootstrap. See
+[T3 finite-read WebMCP](t3-finite-read-webmcp.md) for the exact gaps and pending
+real browser journey. The tests are authored, unrun in the source-only lane.
+
 The same render-free `test:site-agents` gate includes
 `test/retained-import-site-agent.test.ts`. The local-only
 `test:e2e:retained-import-webmcp` journey exercises the eight permitted issuer/import
