@@ -31,9 +31,6 @@ export const projectHomeRecord = (screen: MockScreen, id: string, session: Finan
   const home = selectFinanceHome(session), report = home.report, choices = session.records.home.overview
   const cashVisible = choices.income || choices.categories || choices.difference
   const body: MockNode[] = []
-  if (cashVisible || choices.balances || choices.activity) body.push(financeParagraph('home-period',
-    `${report.scope.from}–${report.scope.to} · ${report.scope.currency} · ${report.scope.timezone}`))
-  if (cashVisible) body.push(text('home-cash-basis', 'reports.basis'))
   const metrics: MockNode[] = []
   if (choices.receipts) metrics.push(stat('stat_1031', 'Needs review', String(home.receipts.length), 'review_queue'))
   if (choices.reconciliation) metrics.push(stat('stat_1032', 'To reconcile',
@@ -52,6 +49,9 @@ export const projectHomeRecord = (screen: MockScreen, id: string, session: Finan
     `home-statement:${statement.id}`, session.records.ledger.accounts[statement.accountId]?.name ?? statement.accountId,
     `${statement.date} · ${candidates.length} entries`, statement.status, 'reconcile_match')))
   if (attention.length) body.push(section('attention', 'attention', [group('home-attention', attention)]))
+  if (cashVisible || choices.balances || choices.activity) body.push(financeParagraph('home-period',
+    `${report.scope.from}–${report.scope.to} · ${report.scope.currency} · ${report.scope.timezone}`))
+  if (cashVisible) body.push(text('home-cash-basis', 'reports.basis'))
   if (cashVisible && !report.totals.complete) body.push({ id: 'home-partial', component: 'alert', props: {
     textKey: 'reports.partialTotals', variant: 'warning' } })
   if (cashVisible) for (const item of report.sources.filter(source => source.exclusion === 'missing-rate')) body.push(
