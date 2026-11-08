@@ -21,6 +21,15 @@ remain declared and require the allocated serial resource window. This source
 tranche has not run the gate. See [environment admission](../../plans/2026-11-07-t3-coding-sessions/environment-admission.md)
 for exact routes, fixtures, credential crypto/storage fixtures, unbound source-grant/broker prerequisites and the
 pending UI/WebMCP/internal/external MCP journey.
+
+The broker gate `@nessie/executor-manage#test:t3-session-broker` also includes
+`t3-tool-gateway.test.ts`: original multi-target extraction before routing,
+opaque ID preservation, descriptor/routing substitution refusal, UTF-8 result
+bounds and production gateway refusal/cancellation before service access. These
+negative and codec fixtures prove no positive UOA/native grant. Actor admission,
+operation-bound catalog leases, live executor dispatch and internal/external MCP
+journeys must be qualified together after parent integration. All remain unrun
+under SOURCE/TINY.
 ## Gateway wire
 
 `@nessie/api` declares `test:t3-session-wire`, covering the actual mounted Fastify
