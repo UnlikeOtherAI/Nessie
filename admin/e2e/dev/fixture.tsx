@@ -125,7 +125,8 @@ const watched = { ...ALL[0]!, ...(mode === 'queue' ? { agent: 'codex' } : {}),
 /** Which Dev address the pictures are taken at. */
 const entry = params.get('page') === 'notifications' ? '/settings/notifications' : params.get('page') === 'computer'
   ? `/dev/computers/${params.get('computer') ?? STUDIO}` : params.get('page') === 'watch'
-  ? `/dev/${STUDIO}/${watched.sessionId}` : '/dev'
+  ? `/dev/${STUDIO}/${watched.sessionId}${params.has('detailSource')
+    ? `?source=${encodeURIComponent(params.get('detailSource')!)}` : ''}` : '/dev'
 const listed = ALL.map((row) => row.sessionId === watched.sessionId ? watched : row)
 
 /**
@@ -258,6 +259,12 @@ const answer = (url: string, init?: RequestInit): unknown => {
     const more = params.get('pages') === '2' && !url.includes('cursor=')
     return { data: params.get('pages') === '2' ? more ? rows.slice(0, 3) : rows.slice(3) : rows,
       meta: { hasMore: more, nextCursor: more ? 'saved' : null, prevCursor: null, total: rows.length } }
+  }
+  if (url.includes('/coding-sessions/') && url.split('?')[0]!.endsWith('/detail')) {
+    const viewed = listed.find((row) => row.sessionId === url.split('/')[5]) ?? watched
+    return { data: { state: 'native', identity: {
+      executorId: viewed.executorId, sessionId: viewed.sessionId, source: viewed.agent,
+    } } }
   }
   if (url.includes('/coding-sessions/') && url.split('?')[0]!.endsWith('/view')) {
     // The watched session is the one the switches describe; any other is a
