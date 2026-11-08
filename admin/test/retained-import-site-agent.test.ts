@@ -15,11 +15,14 @@ const fixture = () => {
     blocked: () => blocked, changed: () => undefined })
   const document = new EventTarget() as Document
   const dispose = registerSiteAgentCapabilities({ ownerDocument: document } as HTMLElement, definitions)
-  const invoke = async (method: RetainedImportToolMethod, input: Record<string, unknown>) => {
+  const invoke = async (
+    method: RetainedImportToolMethod, input: Record<string, unknown>, signal?: AbortSignal,
+  ) => {
     const name = RETAINED_IMPORT_TOOL_OPERATIONS.find(row => row.method === method)!.name
     const registered = siteAgentCapabilities(document)[0]!
     const definition = registered.definitions.find(row => row.name === name)!
-    return await definition.execute(input, { signal: registered.signal }) as Record<string, unknown>
+    return await definition.execute(input, { signal: signal ? AbortSignal.any([registered.signal, signal])
+      : registered.signal }) as Record<string, unknown>
   }
   return { ...api, definitions, dispose, invoke, retire: () => { active = false },
     disable: () => { blocked = true } }
@@ -145,6 +148,41 @@ test('a changed source or ordered selection in a mutation response cannot be rep
     assert.equal((await g.invoke('requestIssuer', { offerId: ids.offer, requestId: ids.request })).status,
       'outcome_unknown')
   } finally { g.dispose() }
+})
+
+test('page retirement during the transport internal preflight prevents every canonical mutation', async () => {
+  for (const method of ['requestIssuer', 'requestImport', 'revokeIssuer', 'revokeGrant'] as const) {
+    const f = fixture()
+    try {
+      let reads = 0
+      f.beforeRead(() => { if (++reads === 2) f.dispose() })
+      const input = method === 'requestIssuer' ? { offerId: ids.offer, requestId: ids.request }
+        : method === 'requestImport' ? f.request : method === 'revokeIssuer'
+          ? { enrollmentId: ids.enrollment } : { grantId: ids.grant }
+      const result = await f.invoke(method, input)
+      assert.notEqual(result.status, 'observed')
+      assert.equal(f.calls.some(call => call.method !== 'GET'), false, method)
+    } finally { f.dispose() }
+  }
+})
+
+test('call cancellation is forwarded to POST and DELETE and remains unknown after dispatch', async () => {
+  for (const method of ['requestIssuer', 'requestImport', 'revokeIssuer', 'revokeGrant'] as const) {
+    const f = fixture()
+    const call = new AbortController()
+    try {
+      f.afterMutation(() => call.abort())
+      const input = method === 'requestIssuer' ? { offerId: ids.offer, requestId: ids.request }
+        : method === 'requestImport' ? f.request : method === 'revokeIssuer'
+          ? { enrollmentId: ids.enrollment } : { grantId: ids.grant }
+      const result = await f.invoke(method, input, call.signal)
+      assert.equal(result.status, 'outcome_unknown', method)
+      assert.equal(result.value, undefined)
+      assert.equal(f.calls.filter(row => row.method !== 'GET').length, 1)
+      assert.equal(f.mutationSignals.length, 1)
+      assert.equal(f.mutationSignals[0]!.aborted, true)
+    } finally { f.dispose() }
+  }
 })
 
 test('the shared registered table has no human action and rejects extra approval or source metadata', async () => {
