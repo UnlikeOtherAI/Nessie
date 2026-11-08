@@ -46,6 +46,7 @@ import { MAILBOX_TOOL_DEFINITIONS } from './builtin-mailbox-tools.js'
 import { MAIL_PRESENT_TOOL_DEFINITION } from './builtin-mail-presentation-tools.js'
 import { CONNECTOR_TOOL_DEFINITIONS } from './builtin-connector-tools.js'
 import { EXECUTOR_TOOL_DEFINITIONS } from './builtin-executor-tools.js'
+import { RETAINED_IMPORT_TOOL_DEFINITIONS } from './builtin-retained-import-tools.js'
 import { INTEGRATION_TOOL_DEFINITIONS } from './builtin-integration-tools.js'
 import { KB_COMMENT_TOOL_DEFINITIONS } from './builtin-kb-comment-tools.js'
 import { KB_TOOL_DEFINITIONS } from './builtin-kb-tools.js'
@@ -434,6 +435,7 @@ export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   ...SHEET_TOOL_DEFINITIONS,
   ...CONNECTOR_TOOL_DEFINITIONS,
   ...EXECUTOR_TOOL_DEFINITIONS,
+  ...RETAINED_IMPORT_TOOL_DEFINITIONS,
   ...BROWSER_TOOL_DEFINITIONS,
   ...KELPIE_TOOL_DEFINITIONS,
   ...INTEGRATION_TOOL_DEFINITIONS,

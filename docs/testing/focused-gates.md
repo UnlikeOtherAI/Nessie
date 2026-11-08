@@ -1031,6 +1031,15 @@ gate; its build consumes the original source package.
 The in-memory MCP SDK wire fixture proves registered adapter behavior against
 a synthetic gateway. It does not qualify live UOA authority, native custody,
 the broker's receipt transaction, retained source continuity or a real provider.
+Retained management adds `retained-tools.test.ts` to the public protocol gate,
+`test/retained-import-tools.test.ts` to executor-manage,
+`test/mcp-retained-import-tools.test.ts` to API, and
+`src/run/retained-import-tools.test.ts` to worker. They cover safe projections,
+actual eight-tool registration, scope withdrawal, same-ID refusal metadata and
+live protected-policy revocation, including the PA. Canonical services are bound
+directly; no fixture manufactures positive UOA or native authority. Real
+request/status/revoke and post-commit retry through internal/external transports,
+plus human review in the existing computer/native surfaces, remain unrun.
 Public policy and both private dispatch fixtures cover `vcs.listRefs`: false/
 omitted refresh needs read, only true needs execution and a durable command ID,
 the combined method advertises `readOnlyHint: false`, and withdrawal blocks retry.
