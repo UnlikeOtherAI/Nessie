@@ -104,3 +104,44 @@ lock; this is corrected. Endpoint credential preservation now occurs under the
 configuration lock and clears the previous credential when the address changes.
 Native compilation, installed use, live owner confirmation and subscription-funded
 agent completion remain pending.
+
+### AI controls verification and remaining delivery
+
+Executor PR: https://github.com/UnlikeOtherAI/nessie-executor/pull/22.
+The public source now has the AI tab, named ChatGPT profiles and multiple local
+or LAN OpenAI-compatible endpoints. The inference servers need no executor;
+the selected connected computer owns their routing and credentials.
+
+Maxis passed build/typecheck/lint and all 42 focused connection tests, including
+real Windows ACL-backed credential storage with no skips. The Windows common
+library passed 39 tests, and the service, tray and native helper compiled.
+Dictator passed strict SwiftLint and the Xcode app/unit-test build. The AI
+journeys passed in seven locales at 390 and 1280 px for both host fixtures,
+including name recovery, empty setup, multiple accounts and failed endpoint
+save/retry. The full shared-console journey passed. Before/after screenshots
+are embedded in PR #22, not committed. Translation lint passed.
+
+Further friction recorded during these checks:
+
+- The Windows storage test initially skipped because ordinary Node had no
+  native ACL helper. The focused gate now uses the repository runner, so that
+  prerequisite is explicit and the test actually executes.
+- The macOS SSH environment had neither SwiftLint nor XcodeGen on its path.
+  Official tools were placed only in the isolated verification directory and
+  their SHA-256 hashes matched GitHub release asset digests.
+- The first-use browser fixture originally invented a disconnected ChatGPT
+  profile. It now checks an empty account list, so the screenshot represents
+  what a new user sees.
+- The full renderer test counted hidden AI rows as team rows. Scoping its
+  assertions to Teams fixed the test; removal itself was correct.
+- A failed endpoint save now keeps edits in place and explains that retry is
+  possible, in every supported language.
+- Real Strata discovery succeeded at http://127.0.0.1:8080/v1 on Maxis, returning
+  qwen3.8-flash-next-gsq-rco-iq3_s with a 262144-token context. The same port at
+  192.168.1.90 was unreachable; the check does not distinguish listener binding
+  from firewall policy. Do not tell a person that saving an address makes a
+  server reachable.
+
+The installed app has not yet received these changes. Live explicit owner
+confirmation, signed installed multiple-account authentication, a real LAN
+inference request and the original subscription-funded agent task remain open.
