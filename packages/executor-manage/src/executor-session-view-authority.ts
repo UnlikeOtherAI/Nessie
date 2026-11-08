@@ -61,7 +61,8 @@ export const prepareSessionViewLeases = async (
   const actor = origin.success ? origin.data : undefined
   const prepared = actor?.tenant.teamId && actor.actor.actorType === 'user'
     ? await prepareSavedActorAuthority(db, { organizationId: actor.tenant.organizationId,
-      teamId: actor.tenant.teamId, userId: actor.actor.actorId, origin: row.viewOrigin }, admission, undefined, { fresh: true })
+      teamId: actor.tenant.teamId, userId: actor.actor.actorId, origin: row.viewOrigin }, admission,
+        undefined, { fresh: true })
     : null
   return { row, prepared }
 }))
@@ -77,7 +78,8 @@ export const consumeSessionViewLease = async (
     WHERE executor_id = ${target.executorId}::uuid AND session_id = ${target.sessionId}::uuid FOR SHARE`)
   const row = await tx.executorHostSession.findUnique({ where: { executorId_sessionId: target } })
   if (!row || row.requestedUntil <= new Date() || row.requestedUntil.getTime() !== entry.row.requestedUntil.getTime()
-    || !entry.prepared?.actorContext || canonicalExecutorJson(row.viewAuthority) !== canonicalExecutorJson(entry.row.viewAuthority)
+    || !entry.prepared?.actorContext
+      || canonicalExecutorJson(row.viewAuthority) !== canonicalExecutorJson(entry.row.viewAuthority)
     || (await entry.prepared.consume(tx, row.viewOrigin)).status !== 'allowed') return null
   const original = ExecutorCodingSessionAuthoritySchema.safeParse(row.viewAuthority)
   let scope: ExecutorCodingSessionAuthority | null

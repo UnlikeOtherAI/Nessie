@@ -184,7 +184,8 @@ const planExecutorCommandAttachment = async (
     throw refused('Original-session command scope is unavailable.')
   }
   if (command.deliveryPayloadCiphertext
-    && decryptExecutorCommandJson(encryptionSecret, command.deliveryPayloadCiphertext).codingSessionAuthority !== undefined) {
+    && decryptExecutorCommandJson(encryptionSecret,
+      command.deliveryPayloadCiphertext).codingSessionAuthority !== undefined) {
     throw refused('Original-session commands do not publish image attachments.')
   }
   const kept = await keptImages(tx, command.id)

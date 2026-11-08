@@ -28,7 +28,9 @@ export const validateExecutorSessionResult = async (
   if (!command.deliveryPayloadCiphertext) return WITHHELD_EXECUTOR_SESSION_RESULT
   const payload = decryptExecutorCommandJson(encryption, command.deliveryPayloadCiphertext)
   if (!record(payload.args)
-    || payload.args.server !== reviewedCodingSessionsServer(command.binding.capabilityRevision.descriptor)) return result
+    || payload.args.server !== reviewedCodingSessionsServer(command.binding.capabilityRevision.descriptor)) {
+    return result
+  }
   if (!prepared || prepared.commandId !== commandId || command.cancelRequestedAt
     || !await consumeExecutorPrivateSessionOwner(tx, prepared.actor, executorId, prepared.owner)) {
     return WITHHELD_EXECUTOR_SESSION_RESULT
@@ -85,6 +87,7 @@ export const validateExecutorSessionResult = async (
     }
   }
   // The server-owned scope never becomes model-visible tool output.
-  const { resultScope: _scope, ...data } = body
+  const data = { ...body }
+  delete data.resultScope
   return { success: true, content: [{ type: 'text', text: JSON.stringify(data) }] }
 }

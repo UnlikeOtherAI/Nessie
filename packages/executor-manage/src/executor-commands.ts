@@ -146,7 +146,8 @@ export const pollExecutorCommandInTransaction = async (
     // a poll failure that would hold every later command behind it.
     try {
       await assertExecutorMcpCallPayload(tx, command.bindingId, payload, prepared?.actorContext)
-      const scope = await verifyExecutorSessionCommandAuthority(tx, command.bindingId, command.id, payload, prepared?.actorContext)
+      const scope = await verifyExecutorSessionCommandAuthority(tx, command.bindingId, command.id,
+        payload, prepared?.actorContext)
       if (scope) payload = { ...payload, codingSessionAuthority: { ...scope,
         issuedAt: now.toISOString(), expiresAt: new Date(Math.min(now.getTime() + 30_000,
           command.payloadExpiresAt.getTime())).toISOString() } }

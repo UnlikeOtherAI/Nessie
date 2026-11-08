@@ -4,7 +4,6 @@ import test from 'node:test'
 import { prepareActorHumanAuthority } from '@nessie/runtime'
 import { privateAssignmentFixture } from './private-assignment-fixture.js'
 import { setPrivateAssignment, removePrivateAssignment } from '../src/executor-private-assignments.js'
-import { updateExecutorSharing } from '../src/executor-sharing.js'
 import { prepareExecutorPrivateSessionOwner, consumeExecutorPrivateSessionOwner } from '../src/executor-private-session-owner.js'
 
 if (!process.env.DATABASE_URL) throw new Error('PRIVATE_REFERENCE_REQUIRES_ISOLATED_DATABASE')

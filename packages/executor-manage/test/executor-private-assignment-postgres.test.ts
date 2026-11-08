@@ -43,7 +43,8 @@ test('real writer/read/revoke work without bound membership or profile mirrors; 
     // Explicit withdrawal is authorized by the manager, not by the departed recipient.
     await removePrivateAssignment(f.prisma, admin, removal(f.executorId, f.memberId), await f.people(admin))
     assert.equal(await getExecutorForUser(f.prisma, member, f.executorId), null)
-    assert.equal(await f.raw.executorPrivateAssignment.count({ where: { executorId: f.executorId, userId: f.memberId } }), 0)
+    assert.equal(await f.raw.executorPrivateAssignment.count({ where: { executorId: f.executorId,
+      userId: f.memberId } }), 0)
     assert.deepEqual(await f.raw.user.findMany({ where: { id: { in: [f.ownerId, f.adminId, f.memberId] } },
       select: { email: true, displayName: true, avatarUrl: true } }), Array.from({ length: 3 }, () => ({
       email: null, displayName: null, avatarUrl: null,
@@ -54,18 +55,22 @@ test('real writer/read/revoke work without bound membership or profile mirrors; 
 test('foreign/withdrawn targets, serialized and stale roster carriers, changed actors and invalid binding modes fail closed', async t => {
   const f = await privateAssignmentFixture()
   try {
-    await assert.rejects(setPrivateAssignment(f.prisma, f.owner, grant(f.executorId, f.otherId), await f.people(f.owner)))
+    await assert.rejects(setPrivateAssignment(f.prisma, f.owner, grant(f.executorId, f.otherId),
+      await f.people(f.owner)))
     const roster = await f.people(f.owner)
-    await assert.rejects(setPrivateAssignment(f.prisma, f.owner, grant(f.executorId, f.memberId), JSON.parse(JSON.stringify(roster))))
+    await assert.rejects(setPrivateAssignment(f.prisma, f.owner, grant(f.executorId, f.memberId),
+      JSON.parse(JSON.stringify(roster))))
     await assert.rejects(setPrivateAssignment(f.prisma, JSON.parse(JSON.stringify(f.owner)),
       grant(f.executorId, f.memberId), roster))
     t.mock.timers.enable({ apis: ['Date'], now: Date.now() + 30_001 })
     await assert.rejects(setPrivateAssignment(f.prisma, f.owner, grant(f.executorId, f.memberId), roster))
     t.mock.timers.reset()
     f.allowed.delete(f.ownerId)
-    await assert.rejects(setPrivateAssignment(f.prisma, f.owner, grant(f.executorId, f.memberId), await f.people(f.owner)))
+    await assert.rejects(setPrivateAssignment(f.prisma, f.owner, grant(f.executorId, f.memberId),
+      await f.people(f.owner)))
     f.allowed.add(f.ownerId)
-    await f.raw.uoaAssuranceCredential.update({ where: { id: f.proofs.get(f.ownerId)! }, data: { revokedAt: new Date() } })
+    await f.raw.uoaAssuranceCredential.update({ where: { id: f.proofs.get(f.ownerId)! },
+      data: { revokedAt: new Date() } })
     await assert.rejects(setPrivateAssignment(f.prisma, f.owner, grant(f.executorId, f.memberId), roster))
     await f.raw.uoaAssuranceCredential.update({ where: { id: f.proofs.get(f.ownerId)! }, data: { revokedAt: null } })
     for (const externalOrgId of ['', '   ', '\t', null]) {
@@ -105,17 +110,20 @@ test('prepared confirmation binds original actor custody and target subject, wit
       change: { kind: 'private_assignment', action: 'set', assignment: grant(f.executorId, f.memberId).assignment },
     }, await f.people(f.owner))
     f.allowed.delete(f.memberId)
-    await assert.rejects(confirmExecutorAccessChange(f.prisma, f.owner, { ...prepared, freshVerificationSatisfied: true },
+    await assert.rejects(confirmExecutorAccessChange(f.prisma, f.owner, { ...prepared,
+      freshVerificationSatisfied: true },
       undefined, await f.people(f.owner)))
     f.allowed.add(f.memberId)
     const subject = f.subjects.get(f.memberId)!
     await f.raw.user.update({ where: { id: f.memberId }, data: { uoaSub: `new/${subject}` } })
     f.subjects.set(f.memberId, `new/${subject}`)
-    await assert.rejects(confirmExecutorAccessChange(f.prisma, f.owner, { ...prepared, freshVerificationSatisfied: true },
+    await assert.rejects(confirmExecutorAccessChange(f.prisma, f.owner, { ...prepared,
+      freshVerificationSatisfied: true },
       undefined, await f.people(f.owner)))
     f.subjects.set(f.memberId, subject)
     await f.raw.user.update({ where: { id: f.memberId }, data: { uoaSub: subject } })
-    await assert.rejects(confirmExecutorAccessChange(f.prisma, f.owner, { ...prepared, freshVerificationSatisfied: true },
+    await assert.rejects(confirmExecutorAccessChange(f.prisma, f.owner, { ...prepared,
+      freshVerificationSatisfied: true },
       undefined, await f.people(f.owner)), /no longer pending/u)
     assert.equal((await f.raw.executorContinuation.findUniqueOrThrow({ where: { id: prepared.accessChangeId } }))
       .status, 'rejected')
@@ -144,13 +152,16 @@ test('a prepared unassigned target stays rejected after subject change and resto
     const prepared = await prepareExecutorAccessChange(f.prisma, f.owner, { executorId: f.executorId,
       change: { kind: 'private_assignment', action: 'set', assignment: grant(f.executorId, f.memberId).assignment },
     }, await f.people(f.owner))
-    assert.equal(await f.raw.executorPrivateAssignment.count({ where: { executorId: f.executorId, userId: f.memberId } }), 0)
+    assert.equal(await f.raw.executorPrivateAssignment.count({ where: { executorId: f.executorId,
+      userId: f.memberId } }), 0)
     const original = f.subjects.get(f.memberId)!
     await f.raw.user.update({ where: { id: f.memberId }, data: { uoaSub: `changed/${f.memberId}` } })
     await f.raw.user.update({ where: { id: f.memberId }, data: { uoaSub: original } })
-    await assert.rejects(confirmExecutorAccessChange(f.prisma, f.owner, { ...prepared, freshVerificationSatisfied: true },
+    await assert.rejects(confirmExecutorAccessChange(f.prisma, f.owner, { ...prepared,
+      freshVerificationSatisfied: true },
       undefined, await f.people(f.owner)))
-    assert.equal(await f.raw.executorPrivateAssignment.count({ where: { executorId: f.executorId, userId: f.memberId } }), 0)
+    assert.equal(await f.raw.executorPrivateAssignment.count({ where: { executorId: f.executorId,
+      userId: f.memberId } }), 0)
   } finally { await f.cleanup() }
 })
 
@@ -209,7 +220,8 @@ test('local unbound assignments and structurally tenant-bound agent grants retai
     await setPrivateAssignment(prisma, actor, grant(executorId, memberId))
     await setPrivateAssignment(prisma, actor, { executorId, assignment: { principalKind: 'agent', agentId, role: 'use' } })
     assert.equal((await getExecutorForUser(prisma, actor, executorId))?.access.privateAssignment, 'admin')
-    const local = await prisma.executorPrivateAssignment.findUniqueOrThrow({ where: { executorId_userId: { executorId, userId: memberId } } })
+    const local = await prisma.executorPrivateAssignment.findUniqueOrThrow({
+      where: { executorId_userId: { executorId, userId: memberId } } })
     assert.equal(local.userUoaSubject, null)
     assert.equal(local.invalidatedAt, null)
     await assert.rejects(setPrivateAssignment(prisma, actor, grant(executorId, userId, 'use')),

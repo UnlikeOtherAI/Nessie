@@ -58,7 +58,8 @@ test('action execute and publication consume the captured original control carri
     const scope = (await f.raw.executorSessionAction.findUniqueOrThrow({ where: { id } }))
       .sessionAuthority as ExecutorCodingSessionAuthority
     assert.equal((await check(f, scope, 'action')).purpose, 'control')
-    await f.raw.uoaAssuranceCredential.update({ where: { id: f.proofs.get(f.ownerId)! }, data: { revokedAt: new Date() } })
+    await f.raw.uoaAssuranceCredential.update({ where: { id: f.proofs.get(f.ownerId)! },
+      data: { revokedAt: new Date() } })
     await assert.rejects(check(f, scope, 'action', 'publish'))
   } finally { await f.cleanup() }
 })

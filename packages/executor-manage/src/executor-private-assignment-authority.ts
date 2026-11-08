@@ -57,7 +57,8 @@ export const lockExecutorAssignmentAuthority = async (
     tx.organization.findUnique({ where: { id: actor.tenant.organizationId }, select: { externalOrgId: true } }),
     tx.user.findUnique({ where: { id: actor.actor.actorId }, select: { uoaSub: true } }),
     tx.team.findFirst({ where: { id: actor.tenant.teamId, systemManaged: false,
-      project: { organizationId: actor.tenant.organizationId } }, select: { externalOrgId: true, externalTeamId: true } }),
+      project: { organizationId: actor.tenant.organizationId } }, select: { externalOrgId: true,
+        externalTeamId: true } }),
   ])
   if (!currentOrg || !team || currentOrg.externalOrgId !== org.externalOrgId) throw denied()
   if (currentOrg.externalOrgId === null) {

@@ -142,7 +142,8 @@ export const exchangeExecutorSessionViews = async (
     for (const frame of input.frames) {
       const request = requests.find(row => row.sessionId === frame.sessionId && row.ownerKey === frame.ownerKey)
       if (!request || (request.codingSessionAuthority
-        ? !frame.codingSessionAuthority || canonicalExecutorJson(executorCodingSessionResultScope(request.codingSessionAuthority))
+        ? !frame.codingSessionAuthority
+          || canonicalExecutorJson(executorCodingSessionResultScope(request.codingSessionAuthority))
           !== canonicalExecutorJson(executorCodingSessionResultScope(frame.codingSessionAuthority))
         : frame.codingSessionAuthority !== undefined)) continue
       await tx.executorHostSession.updateMany({

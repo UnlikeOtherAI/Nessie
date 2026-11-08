@@ -111,9 +111,11 @@ test('UUID and payload context cannot fabricate original execution authority', (
     owner,
   })
   const withContext = { ...VECTOR.owner, contextId: VECTOR.contextId }
-  assert.throws(() => assertExecutorMcpCallAllowed(authority(withContext), { args: bridgeCall, owner: withContext, runId }),
+  assert.throws(() => assertExecutorMcpCallAllowed(authority(withContext), { args: bridgeCall,
+    owner: withContext, runId }),
     refusedWith('EXECUTOR_CODING_SESSIONS_OWNER_ONLY'))
-  assert.throws(() => assertExecutorMcpCallAllowed(authority(VECTOR.owner), { args: bridgeCall, owner: VECTOR.owner, runId }),
+  assert.throws(() => assertExecutorMcpCallAllowed(authority(VECTOR.owner), { args: bridgeCall,
+    owner: VECTOR.owner, runId }),
     refusedWith('EXECUTOR_CODING_SESSIONS_OWNER_ONLY'))
   for (const [pinned, stamped] of [
     [VECTOR.owner, withContext],

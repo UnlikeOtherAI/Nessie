@@ -115,7 +115,8 @@ export const originalCodingFixture = async () => {
   }
   const report = async (sessions: ExecutorCodingSessionSummary[], frames: ExecutorSessionViewExchange['frames'] = []) => {
     if (frames.length) {
-      const request = { connectionEpoch: epoch, executorId: f.executorId, observedAt: new Date().toISOString(), frames: [] }
+      const request = { connectionEpoch: epoch, executorId: f.executorId,
+        observedAt: new Date().toISOString(), frames: [] }
       const offers = await exchangeExecutorSessionViews(f.prisma, f.encryption, { ...request,
         signature: signature('nessie.executor.daemon.session_view.v1', request) }, new Date(), f.admission)
       frames = frames.map(frame => ({ ...frame, codingSessionAuthority: frame.codingSessionAuthority
