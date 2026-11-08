@@ -29,7 +29,17 @@ export const FinanceNativePositiveMoneySchema = FinanceMoneySchema.refine(value 
 export const FinanceNativeNonnegativeMoneySchema = FinanceMoneySchema.refine(value =>
   !value.amount.startsWith('-'), 'Nonnegative money required')
 export const FinanceNativeActionSchema = z.enum(['issuer.configure', 'series.create', 'invoice.issue',
-  'credit.issue', 'settlement.record', 'allocation.create', 'allocation.reverse', 'refund.record', 'association.remap'])
+  'credit.issue', 'settlement.record', 'allocation.create', 'allocation.reverse', 'refund.record', 'association.remap',
+  'invoice.prepare',
+  'credit.prepare',
+  'invoice.availability.record',
+  'credit.availability.record',
+  'invoice.responsibility.record',
+  'credit.responsibility.record',
+  'invoice.retention.extend',
+  'credit.retention.extend',
+  'dispute.record',
+  'dispute.resolve'])
 export const FinanceNativeCommandBaseSchema = z.object({ contractVersion: z.literal(1),
   key: FinanceNativeIdSchema, ledgerId: FinanceNativeIdSchema }).strict()
 export const FinanceNativeReceiptSchema = z.object({ id: FinanceNativeIdSchema,

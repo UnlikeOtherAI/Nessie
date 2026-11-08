@@ -20,7 +20,7 @@ export { checkPolicy } from '@nessie/team-admin'
 
 const NATIVE_ACTIONS = {
   finance_issuer: ['view', 'admin'],
-  finance_invoice: ['view', 'create', 'assign'],
+  finance_invoice: ['view', 'create', 'assign', 'edit'],
   finance_credit: ['view', 'create'],
   finance_settlement: ['view', 'create', 'link', 'revoke'],
   finance_forecast: ['view', 'create'],

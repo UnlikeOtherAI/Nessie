@@ -1,15 +1,10 @@
 import { createHash } from 'node:crypto'
 import { z } from 'zod'
-import { FinanceClientRefSchema, FinanceNativeIdSchema, FinanceNativeSequenceSchema } from '@nessie/schemas'
-import { FinanceScheduleInstantSchema } from '@nessie/schemas/finance-schedule'
+import { FinanceNativeIdSchema } from '@nessie/schemas'
+import { FinanceNativeReadSnapshotSchema, FinanceNativeReadFilterSchema,
+  FinanceNativeReadPointSchema } from '@nessie/schemas/finance-native-read'
+export { FinanceNativeReadSnapshotSchema, FinanceNativeReadFilterSchema }
 
-const Sequence = z.union([z.literal('0'), FinanceNativeSequenceSchema])
-export const FinanceNativeReadSnapshotSchema = z.object({ ledgerId: FinanceNativeIdSchema,
-  throughSequence: Sequence.optional(), knownThrough: FinanceScheduleInstantSchema.optional(),
-  effectiveThrough: FinanceScheduleInstantSchema.optional() }).strict()
-export const FinanceNativeReadFilterSchema = z.object({
-  basis: z.enum(['reviewed_association', 'economic_debtor']), client: FinanceClientRefSchema,
-}).strict()
 export const FinanceNativeReadDocumentsSchema = z.object({ snapshot: FinanceNativeReadSnapshotSchema,
   kind: z.enum(['invoice', 'credit']), filter: FinanceNativeReadFilterSchema.nullable().default(null),
   limit: z.number().int().min(1).max(100).default(25), cursor: z.string().min(1).max(4096).optional(),
@@ -50,9 +45,7 @@ export function readIdentity(value: unknown): string {
   }
   return createHash('sha256').update(canonical(value)).digest('hex')
 }
-const Point = z.object({ ledgerId: FinanceNativeIdSchema, organizationId: FinanceNativeIdSchema,
-  teamId: FinanceNativeIdSchema, throughSequence: Sequence, knownThrough: FinanceScheduleInstantSchema,
-  effectiveThrough: FinanceScheduleInstantSchema }).strict()
+const Point = FinanceNativeReadPointSchema
 const Cursor = z.object({ version: z.literal(1), point: Point, identity: z.string().regex(/^[a-f0-9]{64}$/),
   after: z.string().min(1).max(100) }).strict()
 export type ReadCursor = z.infer<typeof Cursor>

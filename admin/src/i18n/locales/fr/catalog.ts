@@ -1,3 +1,8 @@
+import financeNativeIssuer from './financeNativeIssuer.json'
+import financeNativeDocuments from './financeNativeDocuments.json'
+import financeNativeActions from './financeNativeActions.json'
+import financeNativeSettlements from './financeNativeSettlements.json'
+import financeNativeSummary from './financeNativeSummary.json'
 import finance from './finance.json'
 import platformSkills from './platformSkills.json'
 import toolFeedback from './toolFeedback.json'
@@ -63,6 +68,11 @@ import statusSentences from './statusSentences.json'
 
 /** Complete runtime resources for this locale. */
 export default {
+  financeNativeIssuer,
+  financeNativeDocuments,
+  financeNativeActions,
+  financeNativeSettlements,
+  financeNativeSummary,
   hubspotSync,
   accountMenu,
   shell,

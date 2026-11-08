@@ -18,6 +18,7 @@ export const translationNamespaces = [
   'siteAgents',
   'outreachTemplates',
   'dev', 'finance',
+  'financeNativeIssuer', 'financeNativeDocuments', 'financeNativeActions', 'financeNativeSettlements', 'financeNativeSummary',
 ] as const
 
 export type TranslationNamespace = (typeof translationNamespaces)[number]

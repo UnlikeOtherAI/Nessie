@@ -39,3 +39,37 @@ The local headless test:e2e:finance-books command adopts a source-checked admin 
 The local headless test:e2e:finance-drafts command verifies the retained draft inventory/editor/recovery through the real router at desktop and phone widths. Set FINANCE_DRAFTS_SHOTS_DIR to an absolute external directory; see [draft surface](../finance-drafts-live.md).
 
 Authoritative financial readers, supported issuance/provider operations and learned admission are separate gates. A pure calculation or available schema never enables those capabilities. The central [acceptance register](../../plans/2026-11-07-clients-finance/evaluations.md) records product evidence; source/static checks do not complete it.
+
+## Native workflow integration gates
+
+The following uncached tasks build dependencies through Turbo. Export the exclusive DATABASE_URL,
+TZ=UTC and hosted fixture encryption ring. All new suites are authored; registration does not
+claim execution or database coverage.
+
+| Task | Filters and scope |
+| --- | --- |
+| test:finance-native-issue | @nessie/api; saved-original source admission and legal refusal |
+| test:finance-native-credit | @nessie/api; original evidence, correction prefixes and recovery |
+| test:finance-native-settlement | @nessie/api; strict reviewed sources and settlement-only readback |
+| test:finance-native-allocation | @nessie/api; conservation, full reversal and observed refunds |
+| test:finance-native-association | @nessie/api; reviewed mapping without economic transfer |
+| test:finance-native-disputes | @nessie/schemas, @nessie/api; native recorded dispute coverage |
+| test:finance-native-legal | @nessie/schemas, @nessie/api; preparation/finalization and retained observations |
+| test:finance-native-artifacts | @nessie/api; frozen protected bytes and retained render outcomes |
+| test:finance-native-transport | @nessie/schemas, @nessie/api; authenticated routes and exact DTOs |
+| test:finance-native-commit-fences | @nessie/api; actual PostgreSQL policy/run/tool barriers |
+| test:finance-native-agent | @nessie/schemas, @nessie/runtime, @nessie/worker, @nessie/api; read/recover source lineage |
+| test:finance-native-issuer | @nessie/admin; render-free issuer intent, exact receipt and setup-rebase proof |
+| test:finance-native-documents | @nessie/admin; render-free shared document reader |
+| test:finance-native-actions | @nessie/admin; strict review and attempt journals |
+| test:finance-native-settlements | @nessie/admin; settlement action and source projections |
+| test:finance-native-summary | @nessie/admin; exact bounded selected-team summary |
+
+Mounted suites use test:ui:finance-native-issuer/documents/actions/summary with @nessie/admin
+locally only. Browser journeys use test:e2e:finance-native-issuer/documents/actions/settlements/summary;
+run headless locally and retain matching desktop/phone evidence outside Git. These commands are
+never CI dependencies. Full ledger/storage cases still require test:finance-native-ledger.
+
+The core gate also selects finance-native-core-setup-db.test.ts and the case-variant UUID
+waiter regression. Reconciliation must prove a competing immutable namespace; an absent
+receipt never establishes permanent rejection.

@@ -197,7 +197,18 @@
     "test:finance-native-core": "node --test --test-concurrency=1 --import tsx \"test/finance-native-core*.test.ts\"",
     "test:finance-native-savepoints": "node --test --test-concurrency=1 --test-name-pattern=\"released savepoints\" --import tsx test/finance-native-ledger-db.test.ts",
     "test:finance-native-read": "node --test --test-concurrency=1 --import tsx \"test/finance-native-read*.test.ts\"",
-    "test:finance-native-disclosure": "node --test --test-concurrency=1 --import tsx test/finance-native-disclosure-db.test.ts"
+    "test:finance-native-disclosure": "node --test --test-concurrency=1 --import tsx test/finance-native-disclosure-db.test.ts",
+    "test:finance-native-issue": "node --test --test-concurrency=1 --import tsx \"test/finance-native-issue*.test.ts\"",
+    "test:finance-native-credit": "node --test --test-concurrency=1 --import tsx \"test/finance-native-credit*.test.ts\"",
+    "test:finance-native-settlement": "node --test --test-concurrency=1 --import tsx \"test/finance-native-settlement*.test.ts\"",
+    "test:finance-native-allocation": "node --test --test-concurrency=1 --import tsx \"test/finance-native-allocation*.test.ts\"",
+    "test:finance-native-association": "node --test --test-concurrency=1 --import tsx \"test/finance-native-association*.test.ts\"",
+    "test:finance-native-disputes": "node --test --test-concurrency=1 --import tsx \"test/finance-native-disputes*.test.ts\"",
+    "test:finance-native-legal": "node --test --test-concurrency=1 --import tsx \"test/finance-native-legal*.test.ts\"",
+    "test:finance-native-artifacts": "node --test --test-concurrency=1 --import tsx \"test/finance-native-artifacts.test.ts\"",
+    "test:finance-native-transport": "node --test --test-concurrency=1 --import tsx \"test/finance-native-transport*.test.ts\"",
+    "test:finance-native-commit-fences": "node --test --test-concurrency=1 --import tsx \"test/finance-native-commit-fence*-db.test.ts\"",
+    "test:finance-native-agent": "node --test --test-concurrency=1 --import tsx \"test/finance-native-agent-db.test.ts\""
   },
   "dependencies": {
     "@aws-sdk/client-sns": "^3.1124.0",

@@ -51,6 +51,14 @@
     "./finance-native-agent": {
       "types": "./src/finance-native-agent.ts",
       "default": "./dist/finance-native-agent.js"
+    },
+    "./finance-native-read": {
+      "types": "./src/finance-native-read.ts",
+      "default": "./dist/finance-native-read.js"
+    },
+    "./finance-native-settlement": {
+      "types": "./src/finance-native-settlement.ts",
+      "default": "./dist/finance-native-settlement.js"
     }
   },
   "scripts": {
@@ -87,7 +95,11 @@
     "test:finance-native-ledger": "node --test --import tsx src/__tests__/finance-native-ledger.test.ts",
     "test:finance-native-rules": "node --test --import tsx src/__tests__/finance-native-rules.test.ts",
     "test:finance-native-core": "node --test --import tsx src/__tests__/finance-native-operations.test.ts",
-    "test:finance-native-disclosure": "node --test --import tsx src/__tests__/finance-native-source.test.ts"
+    "test:finance-native-disclosure": "node --test --import tsx src/__tests__/finance-native-source.test.ts",
+    "test:finance-native-legal": "node --test --import tsx src/__tests__/finance-native-legal.test.ts",
+    "test:finance-native-disputes": "node --test --import tsx src/__tests__/finance-native-disputes.test.ts",
+    "test:finance-native-agent": "node --test --import tsx src/__tests__/finance-native-agent.test.ts",
+    "test:finance-native-transport": "node --test --import tsx src/__tests__/finance-native-transport.test.ts"
   },
   "dependencies": {
     "@unlikeotherai/kelpie-shared": "0.1.7",

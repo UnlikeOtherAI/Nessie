@@ -222,3 +222,20 @@ UNEXECUTED here: all authored package/DB tests, API compilation/typechecking,
 Prisma generation, SQL and race execution, server/browser/native/PDF flows,
 builds, installs and release checks. The assignment forbids those worker jobs;
 they remain parent-owned on Maxis. No UI changed and no screenshot claim is made.
+
+## Integrated shared transport
+
+The exact review, commit, inventory and detail schemas now live in the browser-safe
+@nessie/schemas/finance-native-settlement subpath. The API-local contract module re-exports
+that canonical definition. Snapshot/filter/point definitions are shared through
+@nessie/schemas/finance-native-read. No reviewed fields are discarded at transport.
+
+POST /api/finance/native/settlements/review accepts the strict original record and calls the
+canonical CRM factory using current authenticated source authority. POST /settlements accepts
+only the full reviewed commit. Inventory/detail return the actual settlement-only coverage,
+source identity, filter, page coverage and observation/bank-execution labels. Independent
+financial capacity readers retain their own admission. Context effects remain unavailable.
+
+The admin adapter calls those real review/record endpoints and retains attachment refusals.
+This source integration is not package/database/browser acceptance; the registered Maxis
+gates and actual reachable flows still need execution.

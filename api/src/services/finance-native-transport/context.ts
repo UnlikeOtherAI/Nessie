@@ -18,7 +18,7 @@ export const requireFinanceNativeTransportHuman = async (db: PrismaClient, sourc
 const requirements: readonly FinanceNativeTransportRequirement[] = [
   { resourceType: 'finance_issuer', action: 'view' }, { resourceType: 'finance_issuer', action: 'admin' },
   { resourceType: 'finance_invoice', action: 'view' }, { resourceType: 'finance_invoice', action: 'create' },
-  { resourceType: 'finance_invoice', action: 'assign' }, { resourceType: 'finance_credit', action: 'view' },
+  { resourceType: 'finance_invoice', action: 'edit' }, { resourceType: 'finance_invoice', action: 'assign' }, { resourceType: 'finance_credit', action: 'view' },
   { resourceType: 'finance_credit', action: 'create' }, { resourceType: 'finance_settlement', action: 'view' },
   { resourceType: 'finance_settlement', action: 'create' }, { resourceType: 'finance_settlement', action: 'link' },
   { resourceType: 'finance_settlement', action: 'revoke' }, { resourceType: 'finance_forecast', action: 'view' },

@@ -6,6 +6,7 @@ import { FINANCE_NATIVE_API_BASE as Base, FinanceNativeTransportSnapshotSchema,
   FinanceNativeTransportDocumentSchema, FinanceNativeTransportEventsSchema,
   FinanceNativeTransportBalanceSchema, FinanceNativeTransportCapacitySchema,
   FinanceNativeTransportSettlementsSchema, FinanceNativeTransportSettlementSchema } from '@nessie/schemas/finance-native-transport'
+import { FinanceNativeSettlementInventoryQuerySchema } from '@nessie/schemas/finance-native-settlement'
 import type { FinanceNativeRequirement } from '../services/finance-native-access.js'
 import type { FinanceNativeTransportServices,
   FinanceNativeTransportSettlementReaders } from '../services/finance-native-transport/services.js'
@@ -63,7 +64,7 @@ export const registerFinanceNativeReadRoutes = (app: FastifyInstance, deps: Rout
   }))
   app.post(Base + '/settlements/query', (request, reply) => boundary(request, reply, true, async (actor, protect) => {
     if (!parse(Empty, request.query, reply)) return undefined
-    const query = parse(FinanceNativeTransportInventoryQuerySchema, request.body, reply)
+    const query = parse(FinanceNativeSettlementInventoryQuerySchema, request.body, reply)
     if (!query) return undefined
     return protect([{ resourceType: 'finance_settlement', action: 'view' }], async () => {
       if (!settlements) throw new FinanceNativeTransportUnavailable()
