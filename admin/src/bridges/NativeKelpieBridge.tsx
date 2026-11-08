@@ -26,7 +26,8 @@ export const NativeKelpieBridge = () => {
   const reportSignOutFailure = () => notifyMutationError(t('signOutFailed'))
   const current = useRef({ api, auth, navigate, openRoute, reportSignOutFailure, person, subject, scope })
   current.current = { api, auth, navigate, openRoute, reportSignOutFailure, person, subject, scope }
-  const opened = useRef<{ session: string; scope: string; local: boolean; subject?: string; installationId?: string } | null>(null)
+  const opened = useRef<{ session: string; scope: string; local: boolean;
+    subject?: string; installationId?: string } | null>(null)
 
   useEffect(() => {
     opened.current = null

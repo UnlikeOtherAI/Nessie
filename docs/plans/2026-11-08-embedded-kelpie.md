@@ -339,3 +339,28 @@ requires the matching ready, non-revoked gateway installation before the
 assistant receives its device ID. Later browser work in the continuation chain
 retains that device. Failure never selects another ready computer. These changes
 are implemented but their focused and installed verification is still pending.
+
+At Nessie 5d45f3bd71 with SDK ee56ac1d, dictator built the WebKit SDK and
+Nessie Apple adapter with strict Swift lint, passed the expanded session boundary
+(including stable connection references across reopen), and built the full iOS
+simulator app. Maxis passed 18 runtime/database tests (including four presentation
+boundaries), five schema tests, two Rust main-document tests and all three native
+Windows account/local-session/connection tests. Windows staging excluded contract
+test executables. Android host Kotlin compilation and lint passed 161 Gradle
+tasks. These are native build and machine-interface checks, not installed
+authentication acceptance.
+
+At 2f55832b9d, the headless 1280/390 journey passed the existing doorways and
+new sending-document handoff: native presentation, delayed verified authorization,
+grant failure, exact installation acknowledgement, rejection of another document's
+event and duplicate announcement handling. The API and native peers remain
+synthetic. All seven-language translation checks passed. The broader typecheck
+and API gate are still being reconciled; earlier runs exposed a client schema
+argument and branded real-time audience types, both corrected in that revision.
+
+The device tool reports that Agent device access is disabled in this environment.
+It requires Settings → Integrations → Devices and takes effect in a subsequent
+agent session. Current installed, authenticated assistant → Browser → person
+review/submission → Back acceptance remains unclaimed, as do physical external
+displays and Store review. The already approved macOS screen/audio permission
+is not being requested again.
