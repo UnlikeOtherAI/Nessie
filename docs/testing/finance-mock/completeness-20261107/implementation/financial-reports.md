@@ -82,7 +82,9 @@ Preserve these small composition changes when integrating other branches:
    `validation.analysisInvalid`.
 6. `FinancePage.tsx`, `FinanceMockScreen.tsx`, `finance-surfaces.ts`: declared
    `reportSource` query identity uses the shared route/Back ledger. Source
-   selection follows its address; ordinary menu links clear that view.
+   selection follows its address; ordinary menu links clear that view. Opening
+   report sources clears the previous Transactions search instead of silently
+   narrowing the report. Paging and search retain the source query identity.
 7. Two old report assertions in `finance-session.test.ts` and
    `finance-session-settings.test.ts` now inspect canonical totals/chart data
    instead of the superseded baked SVG and incomplete seed-only total.
