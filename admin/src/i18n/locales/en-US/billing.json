@@ -263,7 +263,7 @@
   "cycles": {
     "view": "View billing cycles",
     "title": "Billing cycles",
-    "intro": "Monthly charges and documents for the selected team.",
+    "intro": "Monthly charges and documents for all teams in this organization.",
     "managerOnly": "Only billing managers can view billing cycles.",
     "loading": "Loading billing cycles…",
     "allCycles": "All cycles",
@@ -313,7 +313,7 @@
   "invoices": {
     "view": "Invoices and payments",
     "title": "Invoices and payments",
-    "intro": "Actual charges and legal invoices for the selected team. Usage and credit balances are in billing cycles.",
+    "intro": "Charges and legal invoices for all teams in this organization. Usage and credit balances are in billing cycles.",
     "managerOnly": "Only billing managers can view invoices.",
     "month": "Charge month",
     "all": "All invoices",
@@ -406,5 +406,15 @@
     "BILLING_CONTEXT_REQUIRED": "These billing options are no longer valid. Review the updated options and try again.",
     "BILLING_CONTEXT_STALE": "These billing options are no longer valid. Review the updated options and try again.",
     "BILLING_CONTEXT_INVALID": "These billing options are no longer valid. Review the updated options and try again."
+  },
+  "overview": {
+    "billToday": "Bill so far",
+    "organisation": "All teams in this organization",
+    "live": "Live billing",
+    "sandbox": "Sandbox · test payments",
+    "asOf": "As of {{time}}",
+    "reserved": "{{amount}} reserved for pending work",
+    "managerOnly": "Only organization admins and team admins can view billing.",
+    "unavailable": "Organization billing could not be loaded. Try again."
   }
 }

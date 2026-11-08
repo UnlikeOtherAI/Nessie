@@ -1,3 +1,4 @@
+import { respondBillingShell } from '../billing-organisation/shell.mjs'
 import assert from 'node:assert/strict'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -6,6 +7,9 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
+import { enforceHostedBillingPolicy } from './hosted-policy.mjs'
+import { verifyDocumentRecovery } from './document-recovery.mjs'
+import { organisationOverview } from '../billing-organisation/fixtures.mjs'
 
 const proofDir = process.env.NESSIE_BILLING_CYCLES_PROOF_DIR
   ?? '/Users/dictator/Documents/Codex/2026-10-04/token-billing-proof/nessie/cycles'
@@ -54,11 +58,14 @@ try {
   ]) {
     for (const [label, theme] of [['light', 'daylight'], ['dark', 'midnight']]) {
     const context = await browser.newContext({ viewport, hasTouch: viewport.width < 1024, locale: 'en-GB', acceptDownloads: true })
+    await enforceHostedBillingPolicy(context, ADMIN_URL)
     await context.addInitScript((selectedTheme) => {
       window.localStorage.setItem('nessie.admin.token', 'sidebar-menus-fixture')
       window.localStorage.setItem('nessie.theme.choice', selectedTheme)
     }, theme)
-    const shell = createSidebarMenuFixtures()
+    const shell = createSidebarMenuFixtures({ session: (account) => ({ ...account,
+      user: { ...account.user, preferences: { ...account.user.preferences, theme } },
+    }) })
     let servedDetail = detail
     let servedList = list
     const downloads = []
@@ -70,6 +77,7 @@ try {
         scope: { organisationId: ids.org, teamId: ids.team, tokenVersion: 7, userId: ids.user },
       } } })
       if (path === '/api/billing/credits') return route.fulfill({ json: { data: credits } })
+      if (path === '/api/billing/overview') return route.fulfill({ json: { data: organisationOverview({ credits, statement, subject }) } })
       if (path === '/api/billing/statement') return route.fulfill({ json: { data: statement } })
       if (path === '/api/billing/recurring-addons') return route.fulfill({ json: { data: addonsFixture.recurring_addons } })
       if (path === '/api/billing/cycles') return route.fulfill({ json: { data:
@@ -85,13 +93,20 @@ try {
             'content-disposition': 'attachment; filename="billing-document"' },
         })
       }
-      return shell.respond(route)
+      return respondBillingShell(route, shell)
     })
     const page = await context.newPage()
     page.on('pageerror', (error) => console.error('pageerror', error.message))
     page.on('console', (message) => { if (message.type() === 'error') console.error('browser', message.text()) })
-    await page.goto(`${ADMIN_URL}/admin/billing`)
-    await page.getByRole('link', { name: 'View billing cycles' }).click()
+    await page.goto(`${ADMIN_URL}/admin/billing`, { waitUntil: 'domcontentloaded' })
+    try {
+      await page.getByRole('link', { name: 'View billing cycles' }).click()
+    } catch (error) {
+      await writeFile(resolve(proofDir, `${viewport.name}-${label}-entry-diagnostic.txt`),
+        `${page.url()}\n${await page.locator('body').innerText()}`)
+      await page.screenshot({ path: resolve(proofDir, `${viewport.name}-${label}-entry-diagnostic.png`) })
+      throw error
+    }
     await page.getByRole('heading', { name: 'Billing cycles' }).waitFor()
     await page.getByRole('button', { name: 'Load older cycles' }).click()
     await page.getByText('2026-06 · Selected team').waitFor()
@@ -135,7 +150,7 @@ try {
       credits_applied: total.outstanding, total_due: total.outstanding,
       total_paid: total.outstanding })) }
     servedList = { ...list, cycles: [{ ...summary, state: 'voided', totals: servedDetail.totals }] }
-    await page.goto(`${ADMIN_URL}/admin/billing`)
+    await page.goto(`${ADMIN_URL}/admin/billing`, { waitUntil: 'domcontentloaded' })
     await page.getByRole('link', { name: 'View billing cycles' }).click()
     await page.getByRole('button', { name: 'View cycle' }).first().click()
     await page.getByText('2026-07 · Voided').waitFor()
@@ -145,6 +160,9 @@ try {
     assert.equal(await page.getByText('No documents are available yet.').count(), 0)
     await page.screenshot({ fullPage: true,
       path: resolve(proofDir, `${viewport.name}-${label}-voided.png`) })
+    await page.getByRole('button', { name: 'All cycles' }).click()
+    await verifyDocumentRecovery(page, { kind: 'cycles', proofDir, label: `${viewport.name}-${label}`,
+      ready: () => page.getByRole('button', { name: 'View cycle' }).first().waitFor() })
     await context.close()
     }
   }

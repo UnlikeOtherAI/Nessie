@@ -2,10 +2,6 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import {
-  billingCreditsV1ConformanceFixture,
-  type BillingCreditFundingRequestActionV1,
-} from '@unlikeotherai/billing-statement-protocol'
-import {
   createUoaBillingFundingRequest,
 } from '../src/services/uoa-billing-funding.js'
 import {
@@ -13,21 +9,6 @@ import {
   reconcileUoaBillingAttentionAlerts,
 } from '../src/services/uoa-billing-alerts.js'
 import { actorContext, env, prisma, subjectBody } from './uoa-billing-statement-fixtures.js'
-
-const credits = (fundingRequest: BillingCreditFundingRequestActionV1) => ({
-  ...billingCreditsV1ConformanceFixture,
-  subject: { user_id: 'uoa-user', organisation_id: 'uoa-org', team_id: 'uoa-team' },
-  storefront: { ...billingCreditsV1ConformanceFixture.storefront, identifier: 'nessie' },
-  funding_request: fundingRequest,
-})
-
-const fundingAction = (overrides: Partial<BillingCreditFundingRequestActionV1> = {}) => ({
-  label: 'Ask the billing manager',
-  enabled: true,
-  disabled_reason: null,
-  request: { method: 'POST', path: '/billing/v1/credits/funding-request', body: subjectBody },
-  ...overrides,
-}) satisfies BillingCreditFundingRequestActionV1
 
 test('credits attention reconciliation is source scoped, deduplicated, and preserves read state', async () => {
   const upserts: Array<Record<string, unknown>> = []
@@ -105,9 +86,7 @@ test('billing attention generation is scoped to the authenticated recipient and 
   })
 })
 
-test('funding request re-fetches and relays the exact enabled UOA action, then deduplicates its recipients', async () => {
-  const action = fundingAction()
-  const projection = credits(action)
+test('member funding request posts directly without financial reads and deduplicates current UOA recipients', async () => {
   const writes: Array<Record<string, unknown>> = []
   const requestBodies: Array<{ path: string; body: unknown }> = []
   const basePrisma = prisma()
@@ -123,13 +102,6 @@ test('funding request re-fetches and relays the exact enabled UOA action, then d
             productSlug: 'nessie',
             status: 'linked',
             uoaSub: { in: ['uoa-manager-a', 'uoa-manager-b'] },
-            user: { is: {
-              organizationMembers: { some: {
-                deactivatedAt: null,
-                organizationId: actorContext.tenant.organizationId,
-              } },
-              teamMembers: { some: { teamId: actorContext.tenant.teamId } },
-            } },
           },
         })
         return [{ userId: 'manager-local' }, { userId: 'manager-local' }]
@@ -144,9 +116,9 @@ test('funding request re-fetches and relays the exact enabled UOA action, then d
     const path = new URL(input.toString()).pathname
     const body = JSON.parse(String(init?.body)) as unknown
     requestBodies.push({ path, body })
-    return new Response(JSON.stringify(path === '/billing/v1/credits'
-      ? projection
-      : { schema_version: 1, request_id: 'request-opaque-123', recipient_user_ids: ['uoa-manager-a', 'uoa-manager-b'] }))
+    assert.equal(path, '/billing/v1/credits/funding-request')
+    return Response.json({ schema_version: 1, request_id: 'request-opaque-123',
+      recipient_user_ids: ['uoa-manager-a', 'uoa-manager-b'] })
   }) as typeof fetch
 
   const result = await createUoaBillingFundingRequest(fakePrisma as never, actorContext as never, {
@@ -156,17 +128,16 @@ test('funding request re-fetches and relays the exact enabled UOA action, then d
 
   assert.deepEqual(result, { delivered: true })
   assert.deepEqual(requestBodies, [
-    { path: '/billing/v1/credits', body: subjectBody },
-    { path: '/billing/v1/credits/funding-request', body: action.request.body },
+    { path: '/billing/v1/credits/funding-request', body: subjectBody },
   ])
   assert.equal(writes.length, 1, 'duplicate local links to one source recipient create one row')
   assert.equal((writes[0]?.create as { kind: string }).kind, 'billing_funding_request')
   assert.equal((writes[0]?.create as { billingTeamId: string }).billingTeamId, actorContext.tenant.teamId)
   assert.match((writes[0]?.where as { userId_eventKey: { eventKey: string } }).userId_eventKey.eventKey,
-    /^billing-funding-request:00000000-0000-4000-8000-000000000004:request-opaque-123$/)
+    /^billing-funding-request:00000000-0000-4000-8000-000000000002:request-opaque-123$/)
 })
 
-test('funding request reports no delivery when no exact active team recipient is linked', async () => {
+test('funding request reports no delivery when no UOA-named organisation manager is linked', async () => {
   const basePrisma = prisma()
   const fakePrisma = {
     ...basePrisma,
@@ -175,31 +146,21 @@ test('funding request reports no delivery when no exact active team recipient is
   }
   const result = await createUoaBillingFundingRequest(fakePrisma as never, actorContext as never, {
     env,
-    fetchImpl: (async (input) => new Response(JSON.stringify(
-      new URL(input.toString()).pathname === '/billing/v1/credits'
-        ? credits(fundingAction())
-        : { schema_version: 1, request_id: 'request-no-local-recipient', recipient_user_ids: ['uoa-only'] },
-    ))) as typeof fetch,
+    fetchImpl: (async () => Response.json({ schema_version: 1, request_id: 'request-no-local-recipient',
+      recipient_user_ids: ['uoa-only'] })) as typeof fetch,
   })
   assert.deepEqual(result, { delivered: false })
 })
 
-test('funding request refuses a forged or disabled action before calling its endpoint', async () => {
-  const body = { ...subjectBody, team_id: 'other-team' }
-  const responses = [
-    credits(fundingAction({ request: { method: 'POST', path: '/billing/v1/credits/funding-request', body } })),
-    credits(fundingAction({ enabled: false, disabled_reason: 'Not available' })),
-  ]
-  for (const projection of responses) {
-    let requestCalled = false
-    await assert.rejects(createUoaBillingFundingRequest(prisma() as never, actorContext as never, {
-      env,
-      fetchImpl: (async (input) => {
-        const path = new URL(input.toString()).pathname
-        if (path !== '/billing/v1/credits') requestCalled = true
-        return new Response(JSON.stringify(projection))
-      }) as typeof fetch,
-    }))
-    assert.equal(requestCalled, false)
-  }
+test('a manager or revoked member refusal does not read money or deliver a local notification', async () => {
+  let calls = 0
+  const fake = { ...prisma(), productAccountLink: { findMany: async () => assert.fail('must not map recipients') } }
+  await assert.rejects(createUoaBillingFundingRequest(fake as never, actorContext as never, {
+    env, fetchImpl: (async (input) => {
+      assert.equal(new URL(String(input)).pathname, '/billing/v1/credits/funding-request')
+      calls++
+      return Response.json({ code: 'BILLING_FUNDING_REQUEST_MEMBER_REQUIRED' }, { status: 403 })
+    }) as typeof fetch,
+  }), { code: 'UOA_BILLING_FORBIDDEN' })
+  assert.equal(calls, 1)
 })

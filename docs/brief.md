@@ -488,3 +488,7 @@ runToolUse(toolUse, context)
 - Tool schema format — Zod vs JSON Schema for tool input validation
 - Progress reporting — streaming progress vs polling for long-running tools
 - Hotword engine — Apple Speech framework, ANE, or Porcupine/brownie for local wake word?
+
+## Customer billing
+
+One organisation billing page must show the bill accrued as of now, confirmed credits, top-up and automatic top-up together, with subscription actions and history reachable there. UOA admits active organisation/team managers and owns one LIVE/Sandbox policy per organisation; ordinary members retain only nonfinancial Ask for credits recovery. See [organisation billing](standards/organisation-billing.md).

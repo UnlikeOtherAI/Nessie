@@ -263,7 +263,7 @@
   "cycles": {
     "view": "Voir les cycles de facturation",
     "title": "Cycles de facturation",
-    "intro": "Frais mensuels et documents de l’équipe sélectionnée.",
+    "intro": "Frais mensuels et documents pour toutes les équipes de cette organisation.",
     "managerOnly": "Seuls les responsables de facturation peuvent voir les cycles de facturation.",
     "loading": "Chargement des cycles de facturation…",
     "allCycles": "Tous les cycles",
@@ -313,7 +313,7 @@
   "invoices": {
     "view": "Factures et paiements",
     "title": "Factures et paiements",
-    "intro": "Paiements réels et factures légales de l’équipe sélectionnée. L’utilisation et les soldes de crédits figurent dans les cycles de facturation.",
+    "intro": "Paiements et factures pour toutes les équipes de cette organisation. L’utilisation et les soldes de crédits figurent dans les périodes de facturation.",
     "managerOnly": "Seuls les responsables de la facturation peuvent voir les factures.",
     "month": "Mois du paiement",
     "all": "Toutes les factures",
@@ -406,5 +406,15 @@
     "BILLING_CONTEXT_REQUIRED": "Ces options de paiement ne sont plus valides. Vérifiez les options mises à jour et réessayez.",
     "BILLING_CONTEXT_STALE": "Ces options de paiement ne sont plus valides. Vérifiez les options mises à jour et réessayez.",
     "BILLING_CONTEXT_INVALID": "Ces options de paiement ne sont plus valides. Vérifiez les options mises à jour et réessayez."
+  },
+  "overview": {
+    "billToday": "Montant à ce jour",
+    "organisation": "Toutes les équipes de cette organisation",
+    "live": "Facturation en production",
+    "sandbox": "Sandbox · paiements de test",
+    "asOf": "Situation au {{time}}",
+    "reserved": "{{amount}} réservés pour les tâches en attente",
+    "managerOnly": "Seuls les administrateurs de l’organisation et des équipes peuvent consulter la facturation.",
+    "unavailable": "Impossible de charger la facturation de l’organisation. Réessayez."
   }
 }

@@ -1,4 +1,8 @@
+import { respondBillingShell } from '../billing-organisation/shell.mjs'
 import assert from 'node:assert/strict'
+import { enforceHostedBillingPolicy } from '../billing-cycles/hosted-policy.mjs'
+import { verifyDocumentRecovery } from '../billing-cycles/document-recovery.mjs'
+import { organisationOverview } from '../billing-organisation/fixtures.mjs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import {
@@ -76,11 +80,14 @@ try {
   ]) {
     for (const [palette, theme] of [['light', 'daylight'], ['dark', 'midnight']]) {
       const context = await browser.newContext({ viewport, hasTouch: viewport.width < 1024, locale: 'en-GB', acceptDownloads: true })
+      await enforceHostedBillingPolicy(context, ADMIN_URL)
       await context.addInitScript((selectedTheme) => {
         window.localStorage.setItem('nessie.admin.token', 'invoice-fixture')
         window.localStorage.setItem('nessie.theme.choice', selectedTheme)
       }, theme)
-      const shell = createSidebarMenuFixtures()
+      const shell = createSidebarMenuFixtures({ session: (account) => ({ ...account,
+        user: { ...account.user, preferences: { ...account.user.preferences, theme } },
+      }) })
       const apiRequests = []
       await context.route('**/api/**', async (route) => {
         const url = new URL(route.request().url())
@@ -90,6 +97,7 @@ try {
           scope: { organisationId: ids.org, teamId: ids.team, tokenVersion: 7, userId: ids.user },
         } } })
         if (path === '/api/billing/credits') return route.fulfill({ json: { data: credits } })
+        if (path === '/api/billing/overview') return route.fulfill({ json: { data: organisationOverview({ credits, statement, subject }) } })
         if (path === '/api/billing/statement') return route.fulfill({ json: { data: statement } })
         if (path === '/api/billing/recurring-addons') return route.fulfill({ json: { data: addonsFixture.recurring_addons } })
         if (path === '/api/billing/invoices') {
@@ -113,17 +121,19 @@ try {
             headers: { 'content-type': 'application/pdf',
               'content-disposition': 'attachment; filename="invoice-fixture.pdf"' } })
         }
-        return shell.respond(route)
+        return respondBillingShell(route, shell)
       })
       const page = await context.newPage()
       const errors = []
       page.on('pageerror', (error) => errors.push(error.stack ?? String(error)))
       page.on('console', (message) => {
-        if (message.type() === 'error' && !message.text().includes('/api/activity?token=')) {
+        // The production policy also blocks Vite's development-only HMR socket.
+        if (message.type() === 'error' && !message.text().includes('/api/activity?token=')
+          && !message.text().includes('WebSocket connection') && !message.text().startsWith('[vite]')) {
           errors.push(message.text())
         }
       })
-      await page.goto(`${ADMIN_URL}/admin/billing/invoices`)
+      await page.goto(`${ADMIN_URL}/admin/billing/invoices`, { waitUntil: 'domcontentloaded' })
       try {
         await page.getByRole('heading', { name: 'Invoices and payments' }).waitFor({ timeout: 10_000 })
         await page.locator('input[type="month"]').fill(list.charge_month)
@@ -177,6 +187,9 @@ try {
       assert.deepEqual(apiRequests.at(-1), { method: 'POST', path: '/api/billing/invoices/download',
         body: { invoice_id: creditNote.invoice_id, document_id: creditNote.document.document_id } })
       assert.deepEqual(errors, [])
+      await page.getByRole('button', { name: 'All invoices' }).click()
+      await verifyDocumentRecovery(page, { kind: 'invoices', proofDir, label: `${viewport.name}-${palette}`,
+        ready: () => page.getByRole('button', { name: /View invoice|View credit note/u }).first().waitFor() })
       results.push({ viewport: viewport.name, palette, page: page.url(),
         download: file, creditNoteDownload: noteFile, requests: apiRequests })
       await context.close()

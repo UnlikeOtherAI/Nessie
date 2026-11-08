@@ -5,31 +5,33 @@ import {
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 import type {
-  BillingCancellationConfirmationV1,
   BillingCancellationConfirmRequest,
-  BillingCancellationPreviewV1,
+  BillingOrganisationFinancialTypes,
   BillingHostedRedirectResponse,
-  BillingStatementAction,
   BillingStatementV2,
+  BillingOrganisationSubscriptionV1,
 } from '@unlikeotherai/billing-statement-protocol'
 import { requireUoaFrozenAction } from './uoa-billing-action.js'
 import {
   createUoaBillingSubjectBody,
   createUoaBillingClient,
+  createUoaOrganisationBillingClient,
   invalidUoaBillingResponse,
   UoaBillingError,
   type UoaBillingClient,
   type UoaBillingClientDeps,
   type UoaBillingSubject,
+  type UoaOrganisationBillingSubject,
 } from './uoa-billing-client.js'
 import {
-  parseBillingCancellationConfirmationV1,
-  parseBillingCancellationPreviewV1,
   parseBillingHostedRedirectResponse,
   parseBillingStatementV2,
 } from './uoa-billing-protocol.js'
 import { assertStripeRedirectUrl } from './uoa-billing-redirect.js'
 import { displayedBillingActionBody, type DisplayedBillingAction } from './uoa-billing-displayed-action.js'
+import { confirmedOrganisationSection, loadUoaBillingOrganisationOverview } from './uoa-billing-organisation.js'
+
+import { parseOrganisationFinancial } from './uoa-billing-organisation-protocol.js'
 
 const NESSIE_PRODUCT = 'nessie'
 const STATEMENT_PATH = '/billing/v2/customer-statement'
@@ -51,7 +53,7 @@ const ACTION_CONTRACT = {
 
 type BillingStatementPrisma = Pick<
   PrismaClient,
-  'user' | 'team'
+  'user' | 'team' | 'organization'
 >
 type HostedActionId = 'portal' | 'upgrade'
 
@@ -93,10 +95,10 @@ const loadStatement = async (
 }
 
 const actionFor = (
-  statement: BillingStatementV2,
+  statement: Pick<BillingOrganisationSubscriptionV1, 'actions'>,
   id: keyof typeof ACTION_CONTRACT,
-  subject: UoaBillingSubject,
-): BillingStatementAction => {
+  subject: UoaOrganisationBillingSubject,
+): BillingOrganisationSubscriptionV1['actions'][number] => {
   const matches = statement.actions.filter((action) => action.id === id)
   const expected = ACTION_CONTRACT[id]
   return requireUoaFrozenAction(matches, {
@@ -127,8 +129,9 @@ export const executeUoaBillingHostedAction = async (
   deps?: UoaBillingClientDeps,
 ): Promise<BillingHostedRedirectResponse> => {
   const { id, fixedSeatQuantity } = selection
-  const client = await createUoaBillingClient(prisma, actorContext, deps)
-  const statement = await loadStatement(client)
+  const client = await createUoaOrganisationBillingClient(prisma, actorContext, deps)
+  const overview = await loadUoaBillingOrganisationOverview(client)
+  const statement = confirmedOrganisationSection(overview.sections.subscription)
   const action = actionFor(
     statement,
     id,
@@ -190,14 +193,14 @@ export const createUoaBillingCancellationPreview = async (
   actorContext: AuthorizedActionContext,
   displayed: DisplayedBillingAction,
   deps?: UoaBillingClientDeps,
-): Promise<BillingCancellationPreviewV1> => {
-  const client = await createUoaBillingClient(prisma, actorContext, deps)
+): Promise<BillingOrganisationFinancialTypes['cancellation_preview_response']> => {
+  const client = await createUoaOrganisationBillingClient(prisma, actorContext, deps)
   const action = actionFor(
-    await loadStatement(client),
+    confirmedOrganisationSection((await loadUoaBillingOrganisationOverview(client)).sections.subscription),
     'cancel',
     client.subject,
   )
-  const preview = parseBillingCancellationPreviewV1(
+  const preview = parseOrganisationFinancial('cancellation_preview_response',
     await client.post(action.request.path, displayedBillingActionBody(action.request.body, displayed)),
   )
   if (!preview) {
@@ -221,9 +224,9 @@ export const confirmUoaBillingCancellation = async (
   actorContext: AuthorizedActionContext,
   request: BillingCancellationConfirmRequest,
   deps?: UoaBillingClientDeps,
-): Promise<BillingCancellationConfirmationV1> => {
-  const client = await createUoaBillingClient(prisma, actorContext, deps)
-  const confirmation = parseBillingCancellationConfirmationV1(
+): Promise<BillingOrganisationFinancialTypes['cancellation_confirmation_response']> => {
+  const client = await createUoaOrganisationBillingClient(prisma, actorContext, deps)
+  const confirmation = parseOrganisationFinancial('cancellation_confirmation_response',
     await client.post(CONFIRM_CANCELLATION_PATH, {
       ...createUoaBillingSubjectBody(client.subject),
       preview_token: request.preview_token,

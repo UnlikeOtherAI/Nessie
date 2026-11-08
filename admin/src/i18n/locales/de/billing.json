@@ -263,7 +263,7 @@
   "cycles": {
     "view": "Rechnungszeiträume anzeigen",
     "title": "Rechnungszeiträume",
-    "intro": "Monatliche Gebühren und Belege für das ausgewählte Team.",
+    "intro": "Monatliche Gebühren und Belege für alle Teams dieser Organisation.",
     "managerOnly": "Nur Abrechnungsmanager können Rechnungszeiträume anzeigen.",
     "loading": "Rechnungszeiträume werden geladen…",
     "allCycles": "Alle Zeiträume",
@@ -313,7 +313,7 @@
   "invoices": {
     "view": "Rechnungen und Zahlungen",
     "title": "Rechnungen und Zahlungen",
-    "intro": "Tatsächliche Belastungen und rechtsgültige Rechnungen für das ausgewählte Team. Nutzung und Guthaben stehen in den Abrechnungszyklen.",
+    "intro": "Belastungen und Rechnungen für alle Teams dieser Organisation. Nutzung und Guthaben stehen in den Abrechnungszeiträumen.",
     "managerOnly": "Nur Abrechnungsverwalter können Rechnungen sehen.",
     "month": "Belastungsmonat",
     "all": "Alle Rechnungen",
@@ -406,5 +406,15 @@
     "BILLING_CONTEXT_REQUIRED": "Diese Zahlungsoptionen sind nicht mehr gültig. Prüfen Sie die aktualisierten Optionen und versuchen Sie es erneut.",
     "BILLING_CONTEXT_STALE": "Diese Zahlungsoptionen sind nicht mehr gültig. Prüfen Sie die aktualisierten Optionen und versuchen Sie es erneut.",
     "BILLING_CONTEXT_INVALID": "Diese Zahlungsoptionen sind nicht mehr gültig. Prüfen Sie die aktualisierten Optionen und versuchen Sie es erneut."
+  },
+  "overview": {
+    "billToday": "Bisherige Kosten",
+    "organisation": "Alle Teams dieser Organisation",
+    "live": "Live-Abrechnung",
+    "sandbox": "Sandbox · Testzahlungen",
+    "asOf": "Stand: {{time}}",
+    "reserved": "{{amount}} für ausstehende Aufgaben reserviert",
+    "managerOnly": "Nur Organisations- und Teamadministratoren können die Abrechnung einsehen.",
+    "unavailable": "Die Organisationsabrechnung konnte nicht geladen werden. Versuchen Sie es erneut."
   }
 }

@@ -1,6 +1,6 @@
 import { useState, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { BillingCreditsManagerV1 } from '@unlikeotherai/billing-statement-protocol'
+import type { BillingOrganisationFundingV1 } from '@unlikeotherai/billing-statement-protocol'
 import { billingActionErrorMessage } from '../../../facades/billing/action-errors'
 import { creditOfferRate, creditOfferTerms } from '../../../facades/billing/credit-offers'
 
@@ -21,7 +21,7 @@ export const UoaBillingBuyCreditsDialog = ({
   open,
 }: {
   checkoutWindow?: RefObject<Window | null>
-  credits: BillingCreditsManagerV1
+  credits: BillingOrganisationFundingV1
   onClose: () => void
   open: boolean
 }) => {

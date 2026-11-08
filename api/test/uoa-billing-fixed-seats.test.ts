@@ -1,3 +1,4 @@
+import { organisationOverview } from './uoa-billing-organisation-fixtures.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { executeUoaBillingHostedAction } from '../src/services/uoa-billing-statement.js'
@@ -18,7 +19,7 @@ test('fixed-seat checkout requires selected quantity and keeps UOA unit quote', 
   const deps = { env, fetchImpl: (async (input: RequestInfo | URL, init?: RequestInit) => {
     const path = new URL(input.toString()).pathname
     sent.push(JSON.parse(String(init?.body)) as unknown)
-    return new Response(JSON.stringify(path.endsWith('customer-statement') ? fixed : {
+    return new Response(JSON.stringify(path === '/billing/v1/organisation/overview' ? organisationOverview({ statement: fixed }) : {
       checkout_session_id: 'cs_test_fixed', checkout_url: 'https://checkout.stripe.com/c/pay/fixed',
       expires_at: '2026-07-20T20:00:00.000Z', tariff: quote,
     }))

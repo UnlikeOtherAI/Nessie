@@ -23,6 +23,7 @@ export class UoaBillingError extends Error {
       | 'BILLING_CREDIT_FX_RATE_UNAVAILABLE',
     message: string,
     public readonly statusCode: number,
+    public readonly upstream?: { statusCode: number; code?: string },
   ) {
     super(message)
     this.name = 'UoaBillingError'
@@ -54,7 +55,7 @@ const readCode = async (response: Response): Promise<string | undefined> => {
   const body = await readUoaBillingJson(response.clone()).catch(() => null)
   const code = body && typeof body === 'object' && !Array.isArray(body) ? (body as Record<string, unknown>).code
     : undefined
-  return typeof code === 'string' ? code : undefined
+  return typeof code === 'string' && /^[A-Z][A-Z0-9_]{0,127}$/.test(code) ? code : undefined
 }
 
 /**
@@ -93,7 +94,8 @@ export const uoaBillingRefusal = async (response: Response, path: string): Promi
     return new UoaBillingError(contextCode, 'Refresh billing details before trying this action again.', response.status)
   }
   // A region choice by somebody who is not an owner or admin is UOA's own refusal, said as such.
-  const managerRequired = response.status === 403 && path === '/billing/v1/organisation-billing/region'
+  const managerRequired = response.status === 403
+    && (path === '/billing/v1/organisation-billing/region' || path === '/billing/v1/organisation/region')
     && await readCode(response) === 'BILLING_ORG_MANAGER_REQUIRED'
   if (managerRequired) return new UoaBillingError('BILLING_ORG_MANAGER_REQUIRED',
     'UnlikeOtherAI billing refused the region choice (BILLING_ORG_MANAGER_REQUIRED).', 403)
@@ -111,7 +113,7 @@ export const uoaBillingRefusal = async (response: Response, path: string): Promi
   let code: UoaBillingError['code'] = 'UOA_BILLING_UPSTREAM_REJECTED'
   let message = `UnlikeOtherAI billing rejected the request with status ${response.status}.`
   const refusal = relayedStatus && (path.startsWith('/billing/v1/sms/')
-    || path.startsWith('/billing/v1/organisation-billing')) ? await readCode(response) : undefined
+    || path.startsWith('/billing/v1/organisation-billing') || path === '/billing/v1/organisation/region') ? await readCode(response) : undefined
   if (refusal && /^BILLING_(SMS|REGION)_[A-Z0-9_]{1,64}$/.test(refusal)) {
     code = refusal as `BILLING_SMS_${string}` | `BILLING_REGION_${string}`
     message = `UnlikeOtherAI billing refused the action (${refusal}).`
@@ -125,5 +127,7 @@ export const uoaBillingRefusal = async (response: Response, path: string): Promi
     code = 'UOA_BILLING_FORBIDDEN'
     message = 'UnlikeOtherAI rejected this billing action.'
   }
-  return new UoaBillingError(code, message, safeStatus)
+  return new UoaBillingError(code, message, safeStatus, {
+    statusCode: response.status, code: await readCode(response),
+  })
 }

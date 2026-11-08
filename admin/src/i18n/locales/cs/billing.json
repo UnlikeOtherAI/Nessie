@@ -264,7 +264,7 @@
   "cycles": {
     "view": "Zobrazit fakturační období",
     "title": "Fakturační období",
-    "intro": "Měsíční poplatky a doklady pro vybraný tým.",
+    "intro": "Měsíční poplatky a doklady za všechny týmy této organizace.",
     "managerOnly": "Fakturační období mohou zobrazit jen správci fakturace.",
     "loading": "Načítání fakturačních období…",
     "allCycles": "Všechna období",
@@ -314,7 +314,7 @@
   "invoices": {
     "view": "Faktury a platby",
     "title": "Faktury a platby",
-    "intro": "Skutečné platby a právní faktury pro vybraný tým. Spotřeba a zůstatky kreditů jsou ve fakturačních cyklech.",
+    "intro": "Platby a faktury za všechny týmy této organizace. Spotřeba a zůstatky kreditů jsou ve fakturačních obdobích.",
     "managerOnly": "Faktury mohou zobrazit jen správci fakturace.",
     "month": "Měsíc platby",
     "all": "Všechny faktury",
@@ -407,5 +407,15 @@
     "BILLING_CONTEXT_REQUIRED": "Tyto možnosti platby už nejsou platné. Zkontrolujte aktualizované možnosti a zkuste to znovu.",
     "BILLING_CONTEXT_STALE": "Tyto možnosti platby už nejsou platné. Zkontrolujte aktualizované možnosti a zkuste to znovu.",
     "BILLING_CONTEXT_INVALID": "Tyto možnosti platby už nejsou platné. Zkontrolujte aktualizované možnosti a zkuste to znovu."
+  },
+  "overview": {
+    "billToday": "Dosavadní útrata",
+    "organisation": "Všechny týmy této organizace",
+    "live": "Živé platby",
+    "sandbox": "Sandbox · testovací platby",
+    "asOf": "Stav k {{time}}",
+    "reserved": "{{amount}} rezervováno pro čekající úlohy",
+    "managerOnly": "Fakturaci mohou zobrazit pouze správci organizace a týmů.",
+    "unavailable": "Fakturaci organizace se nepodařilo načíst. Zkuste to znovu."
   }
 }

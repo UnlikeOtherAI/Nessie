@@ -5,10 +5,13 @@ export {
   UoaBillingError,
   confirmUoaDirectServiceAccess,
   createUoaBillingClient,
+  createUoaOrganisationBillingClient,
   createUoaBillingSubjectBody,
   invalidUoaBillingResponse,
   loadUoaTelephoneServiceSettings,
   type UoaBillingClient,
   type UoaBillingClientDeps,
   type UoaBillingSubject,
+  type UoaOrganisationBillingSubject,
+  type UoaOrganisationBillingClient,
 } from '@nessie/team-admin/uoa-billing'

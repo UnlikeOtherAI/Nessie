@@ -142,11 +142,11 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     doorwayTitleKey: 'adminNav.adminNavigation.doorways.billingTitle',
     doorwayDescriptionKey: 'adminNav.adminNavigation.doorways.billingDescription',
     items: [
-      personalAdminItem('usage'),
-      { path: '/admin/billing', label: 'Credits and billing', visibleTo: ownerOrAdmin, leading: { icon: 'credits' }, scopeHint: 'organisation' },
+      { path: '/admin/billing', label: 'Credits and billing', visibleTo: (viewer) => viewer.canManageBilling === true,
+        leading: { icon: 'credits' }, scopeHint: 'organisation' },
       {
         path: '/admin/usage', label: 'Operations usage',
-        visibleTo: (viewer) => ownerOrAdmin(viewer) || viewer.canManageBilling === true,
+        visibleTo: ownerOrAdmin,
         leading: { icon: 'barChart' }, scopeHint: 'organisation',
       },
     ],

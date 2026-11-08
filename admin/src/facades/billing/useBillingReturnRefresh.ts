@@ -1,18 +1,17 @@
+import type { OrganisationPurchaseStatus } from './organisation-types'
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { BillingCreditPurchaseStatusV1 } from '@unlikeotherai/billing-statement-protocol'
+
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { subscribeToAppForeground } from '../../lib/native-app-foreground'
 import { isCurrentTeamContent } from '../../lib/team-content-context'
 import { useTeamContentContext } from '../../providers/useTeamContentContext'
 import { BILLING_HOSTED_OPENED_EVENT, openBillingHostedRedirect } from './hosted-navigation'
 import {
-  billingCreditsKey,
   billingPurchaseStatusKey,
-  billingRecurringAddonsKey,
-  billingStatementKey,
   useUoaBillingCapability,
 } from './hooks'
+import { billingOrganisationOverviewKey } from './organisation'
 import { billingApiUrl, useBillingLocale } from './presentation'
 import { readBillingPurchaseId } from '../../lib/billing-return-state'
 
@@ -41,7 +40,7 @@ export const useBillingReturnRefresh = (checkoutSerial: number | null) => {
   const [statusState, setStatusState] = useState<{ key: string; value: RefreshStatus }>({ key: '', value: 'idle' })
   const [purchaseState, setPurchaseState] = useState<{
     key: string
-    value: BillingCreditPurchaseStatusV1
+    value: OrganisationPurchaseStatus
   } | null>(null)
   const [nativeOpened, setNativeOpened] = useState(false)
   const [continueState, setContinueState] = useState<{
@@ -51,7 +50,7 @@ export const useBillingReturnRefresh = (checkoutSerial: number | null) => {
   }>({ key: '', pending: false, error: null })
   const continueInFlight = useRef(false)
   const refetchCapability = capability.refetch
-  const canReadStatement = capability.data?.canReadStatement === true
+  const canManage = capability.isSuccess && capability.data.canManageBilling
   const purchaseId = checkoutSerial !== null || request > 0 ? readBillingPurchaseId() : null
   const statusKey = JSON.stringify([presentationKey, purchaseId])
   const setStatus = useCallback((value: RefreshStatus) => {
@@ -106,12 +105,11 @@ export const useBillingReturnRefresh = (checkoutSerial: number | null) => {
 
   useEffect(() => {
     // Do not consume the return before the exact authorized billing scope exists.
-    if (!scope || (checkoutSerial === null && request === 0)) return
+    if (!scope || !canManage || (checkoutSerial === null && request === 0)) return
     let cancelled = false
     let timer: ReturnType<typeof setTimeout> | undefined
     let attempt = 0
-    const keys = [billingCreditsKey(scope, locale), billingRecurringAddonsKey(scope, locale),
-      ...(canReadStatement ? [billingStatementKey(scope, locale)] : [])]
+    const keys = [billingOrganisationOverviewKey(scope, locale)]
     const refreshFunding = async () => {
       await Promise.all(keys.map((queryKey) => queryClient.refetchQueries(
         { exact: true, queryKey, type: 'all' }, { throwOnError: true },
@@ -123,7 +121,7 @@ export const useBillingReturnRefresh = (checkoutSerial: number | null) => {
       try {
         if (purchaseId) {
           const queryKey = billingPurchaseStatusKey(scope, locale, purchaseId)
-          const sourceStatus = await queryClient.fetchQuery<BillingCreditPurchaseStatusV1>({
+          const sourceStatus = await queryClient.fetchQuery<OrganisationPurchaseStatus>({
             queryKey,
             queryFn: () => apiClient.get(
               billingApiUrl(`/api/billing/credits/purchase-status?purchase_id=${encodeURIComponent(purchaseId)}`, locale),
@@ -163,7 +161,7 @@ export const useBillingReturnRefresh = (checkoutSerial: number | null) => {
     }
     void check()
     return () => { cancelled = true; if (timer) clearTimeout(timer) }
-  }, [apiClient, canReadStatement, checkoutSerial, context, locale, presentationKey, purchaseId, statusKey,
+  }, [apiClient, canManage, checkoutSerial, context, locale, presentationKey, purchaseId, statusKey,
     queryClient, request, scope, setStatus])
 
   return {

@@ -13,6 +13,7 @@ export const billingKeys = {
   credits: ['uoa-billing-credits'] as const,
   recurringAddons: ['uoa-billing-recurring-addons'] as const,
   statement: ['uoa-billing-statement'] as const,
+  overview: ['uoa-billing-overview'] as const,
   purchaseStatus: ['uoa-billing-purchase-status'] as const,
   region: ['uoa-billing-region'] as const,
   creditBudgets: (scope: string) => ['uoa-credit-budgets', scope] as const,

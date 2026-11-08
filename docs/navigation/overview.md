@@ -171,3 +171,5 @@ pages or phone navigation; denied deep links replace the route with Channels.
 Dev session toasts are mounted only for enabled viewers. Admin computer
 management and its server resource permissions are unchanged. These are UI
 rollout flags, not new API authorization rules.
+
+Customer Credits and billing has one organisation home at `/admin/billing`, entered through current UOA manager capability or the in-context manager credit-shortage recovery. Personal Usage is no longer a member billing menu; retained deep links reach the same manager gate. Cycles and invoices are detail doorways and carry an explicit read-only mode when selected. Ordinary members use the nonfinancial Ask control in their work. See [organisation billing](../standards/organisation-billing.md).

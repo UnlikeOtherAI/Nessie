@@ -1,3 +1,4 @@
+import { organisationOverview } from './uoa-billing-organisation-fixtures.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
@@ -130,8 +131,8 @@ test('re-fetches and relays the exact frozen credit top-up action', async () => 
           path,
         })
         return new Response(JSON.stringify(
-          path === '/billing/v1/credits'
-            ? credits
+          path === '/billing/v1/organisation/overview'
+            ? organisationOverview({ credits })
             : { redirect_url: 'https://checkout.stripe.com/c/pay/credits' },
         ))
       }) as typeof fetch,
@@ -143,7 +144,7 @@ test('re-fetches and relays the exact frozen credit top-up action', async () => 
     'https://checkout.stripe.com/c/pay/credits',
   )
   assert.deepEqual(requests, [
-    { body: subjectBody, path: '/billing/v1/credits' },
+    { body: subjectBody, path: '/billing/v1/organisation/overview' },
     {
       body: offer.action.request.body,
       path: '/billing/v1/credits/top-up-checkout',
@@ -169,8 +170,8 @@ test('credits are read and bought in the region currency under the credits proto
   const fetchImpl = (async (input, init) => {
     const path = new URL(input.toString()).pathname
     requests.push({ body: JSON.parse(String(init?.body)) as unknown, headers: new Headers(init?.headers), path })
-    return new Response(JSON.stringify(path === '/billing/v1/credits'
-      ? regional : { redirect_url: 'https://checkout.stripe.com/c/pay/credits-eur' }))
+    return new Response(JSON.stringify(path === '/billing/v1/credits' ? regional
+      : path === '/billing/v1/organisation/overview' ? organisationOverview({ credits: regional }) : { redirect_url: 'https://checkout.stripe.com/c/pay/credits-eur' }))
   }) as typeof fetch
 
   const read = await getUoaBillingCredits(prisma() as never, actorContext as never, { env, fetchImpl })
@@ -179,7 +180,7 @@ test('credits are read and bought in the region currency under the credits proto
     { env, fetchImpl })
   assert.equal(result.redirect_url, 'https://checkout.stripe.com/c/pay/credits-eur')
   assert.deepEqual(requests.map((request) => request.path),
-    ['/billing/v1/credits', '/billing/v1/credits', '/billing/v1/credits/top-up-checkout'])
+    ['/billing/v1/credits', '/billing/v1/organisation/overview', '/billing/v1/credits/top-up-checkout'])
   for (const request of requests) {
     assert.equal(request.headers.get('x-uoa-billing-credits-protocol'), '2.3.0', request.path)
   }
@@ -204,8 +205,8 @@ test('localized credit reads and actions negotiate presentation without changing
           headers: new Headers(init?.headers),
           path,
         })
-        return new Response(JSON.stringify(path === '/billing/v1/credits'
-          ? credits
+        return new Response(JSON.stringify(path === '/billing/v1/organisation/overview'
+          ? organisationOverview({ credits })
           : { redirect_url: 'https://checkout.stripe.com/c/pay/credits' }))
       }) as typeof fetch,
     },
@@ -238,8 +239,8 @@ test('selects only an exact UOA-authored auto-top-up option', async () => {
           body: JSON.parse(String(init?.body)) as unknown,
           path,
         })
-        if (path === '/billing/v1/credits') {
-          return new Response(JSON.stringify(credits))
+        if (path === '/billing/v1/organisation/overview') {
+          return new Response(JSON.stringify(organisationOverview({ credits })))
         }
         return new Response(null, {
           headers: { 'Cache-Control': 'private, no-store' },
@@ -250,7 +251,7 @@ test('selects only an exact UOA-authored auto-top-up option', async () => {
   )
 
   assert.deepEqual(requests, [
-    { body: subjectBody, path: '/billing/v1/credits' },
+    { body: subjectBody, path: '/billing/v1/organisation/overview' },
     {
       body: option.update_action.request.body,
       path: '/billing/v1/credits/auto-top-up/update',
@@ -265,7 +266,7 @@ test('selects only an exact UOA-authored auto-top-up option', async () => {
       {
         env,
         fetchImpl: (async () =>
-          new Response(JSON.stringify(credits))) as typeof fetch,
+          new Response(JSON.stringify(organisationOverview({ credits })))) as typeof fetch,
       },
     ),
     (error: unknown) =>
@@ -301,6 +302,7 @@ test('an automatic reload in the region currency is read, set up and updated und
       const path = new URL(input.toString()).pathname
       requests.push({ headers: new Headers(init?.headers), path })
       if (path === '/billing/v1/credits') return new Response(JSON.stringify(regional))
+      if (path === '/billing/v1/organisation/overview') return Response.json(organisationOverview({ credits: regional }))
       if (path.endsWith('/setup')) {
         return new Response(JSON.stringify({ redirect_url: 'https://checkout.stripe.com/c/pay/reload-eur' }))
       }
@@ -314,8 +316,8 @@ test('an automatic reload in the region currency is read, set up and updated und
       { env, fetchImpl })
     assert.equal(setup.redirect_url, 'https://checkout.stripe.com/c/pay/reload-eur')
     await updateUoaBillingAutoTopUp(prisma() as never, actorContext as never, { optionId: eurId }, { env, fetchImpl })
-    assert.deepEqual(requests.map((request) => request.path), ['/billing/v1/credits', '/billing/v1/credits',
-      '/billing/v1/credits/auto-top-up/setup', '/billing/v1/credits', '/billing/v1/credits/auto-top-up/update'])
+    assert.deepEqual(requests.map((request) => request.path), ['/billing/v1/credits', '/billing/v1/organisation/overview',
+      '/billing/v1/credits/auto-top-up/setup', '/billing/v1/organisation/overview', '/billing/v1/credits/auto-top-up/update'])
     for (const request of requests) {
       assert.equal(request.headers.get('x-uoa-billing-credits-protocol'), '2.3.0', request.path)
     }
