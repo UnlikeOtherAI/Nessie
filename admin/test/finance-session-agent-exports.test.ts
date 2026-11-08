@@ -11,6 +11,7 @@ import { currentAgentReport } from '../src/components/features/finance/agent-rec
 import { selectFinanceReportSnapshot } from '../src/components/features/finance/report-model'
 import { commitLedgerMovement, financeMovement } from '../src/components/features/finance/ledger-model'
 import { getReceipt, putReceipt } from '../src/components/features/finance/receipt-model'
+import { selectedReceiptIds } from '../src/components/features/finance/receipt-collections'
 import { editReceiptField } from '../src/components/features/finance/receipt-editor'
 import { projectFinanceRecords } from '../src/components/features/finance/finance-record-presentation'
 import { selectInvoice, updateBusiness } from '../src/components/features/finance/business-model'
@@ -100,6 +101,11 @@ test('C20-002: no selection, unsupported formats and forged options stay recover
     assert.equal(result.destination, 'agent_export'); assert.equal(result.session.records.agents.error?.key, 'unsupportedFormat')
     assert.equal(Object.keys(result.session.records.agents.exports).length, 0)
   }
+  session = { ...session, records: { ...session.records, collections: { ...session.records.collections,
+    selected: { ...session.records.collections.selected, receipts: ['missing-record', 'office'] } } } }
+  session = putReceipt(session, { ...getReceipt(session, 'office')!, status: 'Deleted' })
+  assert.deepEqual(selectedReceiptIds(session), [])
+  assert.equal(createExport(session).session.records.agents.error?.key, 'emptySelection')
 })
 test('C20-002/003: CSV is genuine escaped CSV, formula-safe text and typed negative numeric amounts', async () => {
   assert.equal(financeCsvCell('=SUM(1,2)'), '"\'=SUM(1,2)"')
