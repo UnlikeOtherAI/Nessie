@@ -52,8 +52,9 @@ export const FinanceTaskPresentation = ({ address, render }: {
   const open: FinanceScreenPresentation['open'] = (path, options, triggerId, dismiss = false) => {
     const origin = task ? background : { ...address, triggerId, epoch: session.epoch, generation }
     const destination = new URL(path, 'https://nessie.invalid').pathname.split('/')[2] ?? ''
-    const exit = Boolean(task && dismiss)
-    const state = exit ? undefined : financeTaskRouteState(destination, origin)
+    const state = financeTaskRouteState(destination, origin)
+    // A nested task's Cancel returns to its authored parent task with the same page origin.
+    const exit = Boolean(task && dismiss && !state)
     void navigate(exit ? originPath(origin) : path, {
       ...options, replace: Boolean(task) || options?.replace,
       state: state ?? (task ? { financeTaskFocus: origin } : options?.state),
