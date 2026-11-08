@@ -69,5 +69,5 @@
   "openingBrowser": "Abriendo el navegador…",
   "openFailed": "No se pudo abrir el navegador. Inténtalo de nuevo.",
   "nativeEmpty": "Abre Kelpie dentro de Nessie en este dispositivo. Nessie inicia tu sesión automáticamente.",
-  "signOutFailed": "No se pudo confirmar el cierre de sesión. Se ha detenido el acceso al navegador. Abre el menú de tu cuenta e intenta cerrar sesión de nuevo."
+  "signOutFailed": "No se pudo cerrar sesión. Reinténtalo desde el menú de tu cuenta. Acceso al navegador detenido."
 }
