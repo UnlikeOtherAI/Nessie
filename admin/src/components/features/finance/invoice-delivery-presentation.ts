@@ -157,6 +157,9 @@ export const projectInvoiceDelivery = (authored: MockScreen, projected: MockScre
     const fields = creditControls.filter(node => ['input_1023', 'input_1024', 'input_1863'].includes(node.id)).map(node => ({
       ...node, props: { ...node.props, ...errors[node.id] ? { errorKey: errors[node.id] } : {} },
     }))
+    for (const node of fields) if (node.id === 'input_1023') Object.assign(node.props, {
+      labelKey: 'agentTasks.creditAmount', labelSuffix: ` · ${record.currency}`,
+    })
     return replaceFinanceBody(title(projected, key, record.reference), [
       ...context, ...done ? [text('invoice-credit-recorded', 'creditRecorded')] : [explanation],
       ...id === 'invoice_cancel' ? [{ id: 'invoice-cancel-paid', component: 'table',
