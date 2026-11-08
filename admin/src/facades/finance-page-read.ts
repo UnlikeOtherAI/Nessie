@@ -18,7 +18,7 @@ export const useFinancePageAdmission = () => {
 }
 
 /** Private, short-lived page reads only; never persisted, shared with demo, or reused on remount. */
-export const useFinancePageRead = <T>(key: unknown[], load: () => Promise<T>, enabled: boolean) => {
+export const useFinancePageRead = <T>(key: readonly unknown[], load: () => Promise<T>, enabled: boolean) => {
   const admission = useFinancePageAdmission()
   const content = useSyncExternalStore(subscribeTeamContent, readTeamContentContext)
   const covered = useOverlayLayerCovered()

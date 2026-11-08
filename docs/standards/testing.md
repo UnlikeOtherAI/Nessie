@@ -71,6 +71,8 @@ Automated main CI still carries unverified changes from its trusted ancestor,
 and scheduled audits or unavailable history retain full verification. These
 automated policies do not expand an agent's local task scope.
 
+Admin test selection follows local fixture imports transitively. Moving a component renderer into a helper never turns its callers into CI unit tests. An explicitly selected run with no files fails before invoking Node, so it cannot fall back to broad discovery. The selector regressions run in the admin’s machine-only script tests.
+
 ## How tests are invoked
 
 Campaign suites, provider argument capture, structural scoring, skill behavior,

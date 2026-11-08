@@ -1,6 +1,6 @@
 import { ApiClientError, type ApiClient } from '@nessie/client-core'
-import type { AppDetailRecord, FinanceBooksConfigure, FinanceBooksPreparation,
-  FinanceBooksSetup } from '@nessie/schemas'
+import { AppDetailRecordSchema, type FinanceBooksConfigure, type FinanceBooksPreparation,
+  type FinanceBooksSetup } from '@nessie/schemas'
 import { makeMe } from '../live-entitlements/data'
 
 export const BOOKS_CONNECTION = '20000000-0000-4000-8000-000000000001'
@@ -16,7 +16,7 @@ export const makeBooksUiFixture = (mode = 'ready') => {
     connection: { id: BOOKS_CONNECTION, label: 'Xero', version: BOOKS_CONNECTION },
     books: { id: BOOKS_ID, name: 'Synthetic studio books' }, binding: null, canAdmin: mode !== 'adminDenied',
     financialReadEnabled: false }
-  const app = { id: BOOKS_CONNECTION, slug: 'xero', name: 'xero', displayName: 'Xero', aliases: [],
+  const app = AppDetailRecordSchema.parse({ id: BOOKS_CONNECTION, slug: 'xero', name: 'xero', displayName: 'Xero', aliases: [],
     state: 'connected', authMethod: 'oauth2', distribution: 'remote', categories: ['finance'],
     primaryCategory: 'finance', appSource: 'nessie_catalog', trustLevel: 'verified', tags: [],
     iconUrl: null, vendor: 'Xero', shortDescription: 'Synthetic Xero connection for books ownership.',
@@ -27,7 +27,7 @@ export const makeBooksUiFixture = (mode = 'ready') => {
     connections: [{ id: BOOKS_CONNECTION, displayName: 'This team', scopeType: 'team', scopeId: me.context.teamId,
       status: 'connected', canDisconnect: false, canReconnect: true, canRefreshCapabilities: false,
       lastConnectedAt: null, errorMessage: null }],
-  } as AppDetailRecord
+  })
   if (mode === 'configured' || mode === 'retired') setup.binding = {
     generationId: BOOKS_GENERATION, connectionId: BOOKS_CONNECTION, nativeBooksId: BOOKS_ID,
     acceptedAt: '2026-11-08T00:00:00Z', retiredAt: mode === 'retired' ? '2026-11-08T01:00:00Z' : null }
