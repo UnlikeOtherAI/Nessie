@@ -8053,8 +8053,7 @@ model ExecutorT3ImportGrant {
   team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   executor Executor @relation(fields: [executorId], references: [id], onDelete: Cascade)
-  sourceRoot ExecutorT3SourceRoot @relation(fields: [executorId, environmentId, physicalRootKey],
-    references: [executorId, environmentId, physicalRootKey], onDelete: Cascade, onUpdate: NoAction)
+  sourceRoot ExecutorT3SourceRoot @relation(fields: [executorId, environmentId, physicalRootKey], references: [executorId, environmentId, physicalRootKey], onDelete: Cascade, onUpdate: NoAction)
   leases ExecutorT3ImportReadLease[]
   verifications ExecutorT3ImportVerification[]
   importedSessions ExecutorHostSession[]
@@ -8130,8 +8129,7 @@ model ExecutorT3ImportIssuer {
   team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   executor Executor @relation(fields: [executorId], references: [id], onDelete: Cascade)
-  sourceRoot ExecutorT3SourceRoot @relation(fields: [executorId, environmentId, physicalRootKey],
-    references: [executorId, environmentId, physicalRootKey], onDelete: Cascade, onUpdate: NoAction)
+  sourceRoot ExecutorT3SourceRoot @relation(fields: [executorId, environmentId, physicalRootKey], references: [executorId, environmentId, physicalRootKey], onDelete: Cascade, onUpdate: NoAction)
   @@unique([executorId, userId, teamId, requestId], map: "executor_t3_import_issuers_request_key")
   @@index([organizationId, teamId, subject], map: "executor_t3_import_issuers_recipient_idx")
   @@map("executor_t3_import_issuers")
