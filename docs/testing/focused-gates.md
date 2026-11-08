@@ -1032,3 +1032,16 @@ SDK, install it on an existing compatible simulator, then inspect its own
 chunks, static fetches and worker loading from a native URL scheme. Record the
 exact source revision and each observed result. It does not claim production
 cache, account, or browser-handoff acceptance and never runs in CI.
+
+### iOS accepted-release document transport
+
+Run `pnpm --filter @nessie/mobile test:e2e:native-admin-document` locally on
+Maxis with `NATIVE_ADMIN_CACHE_EVIDENCE` set outside the checkout. It exercises
+real Chromium module loading, CSS, workers, WASM and worklets while offline,
+then uses the shared IndexedDB/CacheStorage controller across process restarts
+for first adoption, refusal, an unvisited screen, corruption, exact-release
+repair and explicit acceptance. The command also covers the older accepted
+client MessageChannel interface and HttpOnly cookie requests. It stays outside
+CI. The isolated iOS probe consumes the generated `document-probe.js`; its
+results are additional WebKit transport evidence, not an installed Nessie
+authentication or assistant-handoff check.
