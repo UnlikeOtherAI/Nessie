@@ -115,6 +115,12 @@ detail and download. It cannot change new-work mode. Overview-provided retained
 sources have separate doorways; their money is never added to the active mode.
 Pagination distinguishes products and immutable monthly revisions.
 
+An invoice-list `409 BILLING_ADDON_HISTORY_RECONCILIATION_REQUIRED` means UOA
+has not finished proving the original add-on invoice sources. It is a pending
+history state, never an empty list, authentication failure or stale money action.
+An explicit Refresh history repeats only the read. Previously confirmed rows,
+exact invoice details and PDF downloads keep their independent access checks.
+
 ## Member recovery
 
 An exact selected-team member may POST `/billing/v1/credits/funding-request`

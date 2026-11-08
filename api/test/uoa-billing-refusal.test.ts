@@ -6,6 +6,19 @@ import { uoaBillingRefusal } from '../src/services/uoa-billing-errors.js'
 const respond = (status: number, body: unknown) => new Response(typeof body === 'string' ? body : JSON.stringify(body),
   { status, headers: { 'content-type': 'application/json' } })
 
+test('incomplete add-on history is a list-only reconciliation hold, never a stale money action or reauthentication', async () => {
+  const code = 'BILLING_ADDON_HISTORY_RECONCILIATION_REQUIRED'
+  const error = await uoaBillingRefusal(respond(409, { code, message: 'private provider detail' }),
+    '/billing/v1/invoices/list')
+  assert.equal(error.code, code)
+  assert.equal(error.statusCode, 409)
+  assert.doesNotMatch(error.message, /private|refresh billing|renew/iu)
+  for (const [status, path] of [[500, '/billing/v1/invoices/list'], [409, '/billing/v1/invoices/detail'],
+    [409, '/billing/v1/credits/top-up-checkout']] as const) {
+    assert.equal((await uoaBillingRefusal(respond(status, { code }), path)).code, 'UOA_BILLING_UPSTREAM_REJECTED')
+  }
+})
+
 test('an unreadable refusal body cannot turn the billing error relay into an unhandled exception', async () => {
   for (const status of [302, 403, 503]) {
     const response = respond(status, { code: 'PRIVATE_SOURCE_DETAIL' })

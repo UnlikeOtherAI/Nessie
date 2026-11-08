@@ -313,6 +313,8 @@
     "customerCreditDue": "Crédit dû au client {{amount}}"
   },
   "invoices": {
+    "pendingReconciliation": "L’historique des factures est en cours de rapprochement. La liste complète n’est pas encore disponible.",
+    "refreshHistory": "Actualiser l’historique",
     "view": "Factures et paiements",
     "title": "Factures et paiements",
     "intro": "Paiements et factures pour toutes les équipes de cette organisation. L’utilisation et les soldes de crédits figurent dans les périodes de facturation.",

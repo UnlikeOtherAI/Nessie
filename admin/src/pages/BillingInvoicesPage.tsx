@@ -4,6 +4,7 @@ import { useBillingInvoiceReads } from '../facades/billing/document-reads'
 import { formatCreditCount } from '../facades/billing/credit-display'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ApiClientError } from '@nessie/client-core'
 
 
 import { PageBody } from '../components/shared/PageBody'
@@ -77,6 +78,8 @@ export const BillingInvoicesPage = () => {
   }
 
   const invoice = selectedId ? detail.data : null
+  const historyPending = !selectedId && list.error instanceof ApiClientError
+    && list.error.code === 'BILLING_ADDON_HISTORY_RECONCILIATION_REQUIRED'
   return <section className="flex h-full min-h-0 flex-col">
     <ScreenHeader title={t('invoices.title')} />
     <PageBody>
@@ -97,11 +100,11 @@ export const BillingInvoicesPage = () => {
         {canRead && selectedId && <button className="w-fit min-h-11 text-sm font-semibold text-[color:var(--lnk)] hover:underline"
           onClick={() => setSelectedId(null)} type="button">{t('invoices.all')}</button>}
         {canRead && (selectedId ? detail.isLoading : list.isLoading) && <p role="status">{t('invoices.loading')}</p>}
-        {canRead && (selectedId ? detail.isError : list.isError) && <div role="alert">
-          <p>{t('invoices.unavailable')}</p>
+        {canRead && (selectedId ? detail.isError : list.isError) && <div role={historyPending ? 'status' : 'alert'}>
+          <p>{t(historyPending ? 'invoices.pendingReconciliation' : 'invoices.unavailable')}</p>
           <button className="min-h-11 text-[color:var(--lnk)]" type="button"
             onClick={() => { void (selectedId ? detail.refetch() : list.refetch()) }}>
-            {t('cycles.retry')}
+            {t(historyPending ? 'invoices.refreshHistory' : 'cycles.retry')}
           </button>
         </div>}
         {canRead && !selectedId && list.isSuccess && list.data.invoices.length === 0 && invoices.length === 0 &&

@@ -313,6 +313,8 @@
     "customerCreditDue": "Dem Kunden zustehendes Guthaben {{amount}}"
   },
   "invoices": {
+    "pendingReconciliation": "Der Rechnungsverlauf wird abgeglichen. Die vollständige Liste ist noch nicht verfügbar.",
+    "refreshHistory": "Verlauf aktualisieren",
     "view": "Rechnungen und Zahlungen",
     "title": "Rechnungen und Zahlungen",
     "intro": "Belastungen und Rechnungen für alle Teams dieser Organisation. Nutzung und Guthaben stehen in den Abrechnungszeiträumen.",

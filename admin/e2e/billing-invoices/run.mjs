@@ -91,6 +91,7 @@ try {
         user: { ...account.user, preferences: { ...account.user.preferences, theme } },
       }) })
       const apiRequests = []
+      let historyPending = false
       await context.route('**/api/**', async (route) => {
         const url = new URL(route.request().url())
         const path = url.pathname
@@ -105,6 +106,9 @@ try {
         if (path === '/api/billing/invoices') {
           apiRequests.push({ method: route.request().method(), path,
             query: Object.fromEntries(url.searchParams) })
+          if (historyPending) return route.fulfill({ status: 409, json: { error: {
+            code: 'BILLING_ADDON_HISTORY_RECONCILIATION_REQUIRED', message: 'Invoice history is awaiting reconciliation.',
+          } } })
           return route.fulfill({ json: { data: url.searchParams.get('charge_month') === creditNote.charge_month
             ? noteList : refundList } })
         }
@@ -163,7 +167,23 @@ try {
       assert.match((await readFile(file)).toString(), /^%PDF-/u)
       assert.deepEqual(apiRequests.at(-1), { method: 'POST', path: '/api/billing/invoices/download',
         body: { invoice_id: detail.invoice_id, document_id: detail.document.document_id } })
+      historyPending = true
       await page.getByRole('button', { name: 'All invoices' }).click()
+      const pending = page.getByRole('status').filter({ hasText: 'Invoice history is being reconciled.' })
+      await pending.waitFor()
+      assert.equal(await page.getByText('No charges were recorded in this month.').count(), 0)
+      assert.equal(await page.getByText('Invoices could not be loaded. Try again.').count(), 0)
+      await captureBillingState(page, resolve(proofDir, `${viewport.name}-${palette}-history-pending.png`), pending)
+      // A list hold does not hide an already confirmed invoice or stop its detail read.
+      await page.getByRole('button', { name: 'View invoice' }).first().click()
+      await page.getByText('Credits purchased 50,000').waitFor()
+      await page.getByRole('button', { name: 'All invoices' }).click()
+      await pending.waitFor()
+      historyPending = false
+      await page.getByRole('button', { name: 'Refresh history', exact: true }).click()
+      await pending.waitFor({ state: 'hidden' })
+      assert.equal(apiRequests.filter((request) => request.method === 'POST').length, 1,
+        'refreshing held history must not initiate or retry a payment')
       await page.getByRole('button', { name: 'View invoice' }).nth(2).click()
       await page.getByText('Partially refunded').waitFor()
       await page.getByText('Refunded US$10').waitFor()

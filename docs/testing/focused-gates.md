@@ -993,6 +993,8 @@ Run `test:billing-organisation` through Turbo on `@nessie/api` with `DATABASE_UR
 Cycle detail checks include schema-valid fractional credits, negative fractional
 balances and integers above float precision. The ordinary admin unit gate covers
 their exact locale formatting and automatic top-up thresholds.
+Invoice checks retain confirmed rows/detail while add-on source recovery holds
+the complete list, then explicitly refresh only that read after recovery.
 
 Organisation attention also uses `test:alerts` on `@nessie/api` and `@nessie/db` with the isolated PostgreSQL URL exported. It covers cross-instance generation ordering, cross-team deduplication, exact mode/revision visibility, retained legacy notices and last-team removal. The organisation browser journey exercises foreground refresh inside open payment dialogs, stale refusal followed by deliberate review, Portal handoff and cancellation failure without an unhandled promise rejection.
 
