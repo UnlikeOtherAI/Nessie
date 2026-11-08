@@ -28,6 +28,8 @@ export type T3EnvironmentAdmission = Readonly<{
   purpose: T3EnvironmentAdmissionInput['purpose']; scope: Readonly<T3EnvironmentScope>
   authorizationRevision: number; connectionEpoch: string
   sourceBinding: string
+  sourceGrant: Readonly<{ grantId: string; generation: string; selectionKey: string
+    physicalRootKey: string; captureGeneration: string; expiresAt: string }>
   endpoint: Readonly<ReturnType<typeof t3EnvironmentEndpoint>>
   availability: ReturnType<typeof t3EnvironmentAvailability>
   expiresAt: string
@@ -58,12 +60,11 @@ export const consumeT3EnvironmentScope = async (
   const human = await requireT3EnvironmentHuman(prisma, actor)
   if (!input.expectedEnvironmentId || !input.routeKey
     || (input.scope.kind === 'thread' && !input.scope.threadId)) return t3EnvironmentNotFound()
-  if (input.purpose === 'bootstrap' && input.scope.kind !== 'environment') return t3EnvironmentNotFound()
   const route = await prisma.executorT3Environment.findUnique({ where: { routeKey: input.routeKey },
     select: { executorId: true } })
   if (!route) return t3EnvironmentNotFound()
   await lockExecutorMutation(prisma, route.executorId)
-  const ownerOnly = input.purpose !== 'read' || input.scope.kind === 'environment'
+  const ownerOnly = input.purpose === 'command'
   const executorWhere = ownerOnly ? await t3EnvironmentOwnerWhere(prisma, human) : {
     organizationId: human.tenant.organizationId, removedAt: null, status: { not: 'revoked' as const },
     AND: [await executorInSelectedTeamWhere(prisma, human.tenant)],
@@ -98,6 +99,9 @@ export const consumeT3EnvironmentScope = async (
     purpose: input.purpose, scope: Object.freeze({ ...input.scope }),
     authorizationRevision: row.executor.authorizationRevision,
     connectionEpoch: row.executor.activeConnectionEpoch.toString(),
+    sourceGrant: Object.freeze({ grantId: grant.grantId, generation: grant.generation,
+      selectionKey: grant.selectionKey, physicalRootKey: grant.physicalRootKey,
+      captureGeneration: grant.captureGeneration, expiresAt: grant.expiresAt.toISOString() }),
     sourceBinding: JSON.stringify({ grantId: grant.grantId, generation: grant.generation,
       selectionKey: grant.selectionKey, physicalRootKey: grant.physicalRootKey,
       captureGeneration: grant.captureGeneration,

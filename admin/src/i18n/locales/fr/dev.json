@@ -280,13 +280,32 @@
     "historyFailed": "Cet historique n’a pas pu être chargé. Réessayez.",
     "historyUnavailable": "L’historique précédent n’est pas accessible avec cette connexion.",
     "bodyUnavailable": "L’élément complet n’est pas accessible avec cette connexion.",
-    "requestUnavailable": "La réponse à cette demande T3 n’est pas encore raccordée.",
+    "requestUnavailable": "Vous ne pouvez pas répondre à cette demande T3 via cette connexion.",
     "viewerUnavailable": "Cet élément nécessite un lecteur compatible.",
     "step": {
       "pending": "En attente",
       "running": "En cours",
       "completed": "Terminé"
-    }
+    },
+    "unavailable": {
+      "source_conflict": "Cette session T3 ne peut pas encore être lue via cette connexion.",
+      "source_unavailable": "Cette session T3 ne peut pas encore être lue via cette connexion.",
+      "capture_incomplete": "Cette session T3 ne peut pas encore être lue via cette connexion.",
+      "retained_read_unbound": "Cette session T3 ne peut pas encore être lue via cette connexion.",
+      "client_unbound": "Cette session T3 ne peut pas encore être lue via cette connexion.",
+      "gateway_unbound": "Cette session T3 ne peut pas encore être lue via cette connexion.",
+      "offline": "Cet ordinateur est hors ligne. Réessayez quand il sera reconnecté.",
+      "authority_expired": "L’accès à cette session T3 a expiré. Réessayez pour vérifier l’accès."
+    },
+    "readOnly": "Vous pouvez lire cette session T3. Cette connexion ne permet pas de faire des modifications ni de répondre.",
+    "state": {
+      "empty": "En attente de l’historique T3…",
+      "cached": "L’historique T3 enregistré est affiché pendant la reconnexion.",
+      "synchronizing": "Connexion à T3…",
+      "live": "Suivi de l’activité T3.",
+      "deleted": "Cette session T3 n’est plus disponible."
+    },
+    "loadWork": "Charger les détails du travail"
   },
   "notice": {
     "approval": "{{program}} attend votre validation",

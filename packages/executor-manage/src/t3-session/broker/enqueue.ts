@@ -8,8 +8,10 @@ import { lockExecutorConnection, requireDaemonExecutor } from '../../executor-da
 import { t3FingerprintKey, t3RelayDigest } from './crypto.js'
 import { requireT3 } from './validation.js'
 import { t3RelayKey, type T3BrokerDeps } from './exchange.js'
-import type { T3BrokerCredential } from './authority.js'
+import { lockT3BrokerAuthorities, type T3BrokerCredential } from './authority.js'
+import type { T3OperationInitiation } from '../authorization/operation-initiation.js'
 import { resolveT3BrokerRouting } from './routing.js'
+import { canonicalExecutorJson } from '../../executor-canonical-json.js'
 
 function principal(actor: AuthorizedActionContext) {
   const identity = actor.actionContext.uoaIdentity
@@ -21,13 +23,14 @@ function principal(actor: AuthorizedActionContext) {
 
 /** Claim and offer preparation are one transaction; socket success is never an engine receipt. */
 export async function enqueueT3Operation(deps: T3BrokerDeps, credential: T3BrokerCredential,
-  readerId: string, operation: ExecutorT3LaneOperation, now = new Date()) {
+  readerId: string, operation: ExecutorT3LaneOperation, now = new Date(), initiation?: T3OperationInitiation) {
   const encoded = encodeExecutorT3LaneOperation(operation)
   const request = decodeExecutorT3LaneOperation(encoded)
   requireT3(Buffer.byteLength(JSON.stringify(encoded)) <= T3_LANE_LIMITS.requestBytes, 'T3_LANE_CAPACITY')
-  const authority = await deps.authorization.prepare(request, credential)
+  const authority = await deps.authorization.prepare(request, credential, undefined, initiation)
   const reference = captureActorAuthorityReference(authority.actor)
   return deps.prisma.$transaction(async tx => {
+    await lockT3BrokerAuthorities(tx, [authority])
     await lockExecutorConnection(tx, request.executorId)
     const executor = await requireDaemonExecutor(tx, request.executorId)
     requireT3(executor.status === 'online' && executor.activeConnectionEpoch.toString() === request.connectionEpoch,
@@ -40,7 +43,9 @@ export async function enqueueT3Operation(deps: T3BrokerDeps, credential: T3Broke
     const existing = await tx.executorT3Relay.findUnique({ where: t3RelayKey(request) })
     if (existing) {
       requireT3(existing.readerId === readerId && existing.requestDigest === t3RelayDigest(deps.encryptionKeyRing,
-        encoded, existing.fingerprintKeyVersion).digest, 'T3_CORRELATION_CONFLICT')
+        encoded, existing.fingerprintKeyVersion).digest
+        && canonicalExecutorJson(existing.authorityReference) === canonicalExecutorJson(authority.reference),
+      'T3_CORRELATION_CONFLICT')
       requireT3(existing.expiresAt > now && !['complete', 'cancelled', 'expired'].includes(existing.state), 'T3_LANE_CLOSED')
       return existing
     }
@@ -56,7 +61,10 @@ export async function enqueueT3Operation(deps: T3BrokerDeps, credential: T3Broke
       const captured = old ? AuthorizedActionContextSchema.parse(old.actorReference) : reference
       requireT3(principal(captured) === principal(reference), 'T3_COMMAND_ID_CONFLICT')
       const key = t3FingerprintKey(deps.encryptionKeyRing, old?.fingerprintKeyVersion)
-      const fingerprint = fingerprintT3Command({ key: key.key, actor: captured, request })
+      const fingerprint = t3RelayDigest(deps.encryptionKeyRing, {
+        domain: 'nessie.t3.initiated-command.v1', initiation: authority.initiation,
+        command: fingerprintT3Command({ key: key.key, actor: captured, request }),
+      }, key.version).digest
       if (old) requireSameT3Command(old.fingerprint, fingerprint)
       else await tx.executorT3CommandReceipt.create({ data: { ...id,
         actorReference: captured as Prisma.InputJsonObject, fingerprint, fingerprintKeyVersion: key.version } })

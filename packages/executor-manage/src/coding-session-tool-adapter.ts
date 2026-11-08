@@ -1,4 +1,6 @@
 import type { AuthorizedActionContext } from '@nessie/schemas'
+export { consumeCodingSessionActorGrant, readCodingSessionActorGrantStatus,
+  type CodingSessionActorGrantInput } from './coding-session-actor-grants.js'
 import {
   decodeExecutorT3ToolInput, executorT3ToolInputSchema, executorT3ToolOperations,
   executorT3RpcInputPolicy,
@@ -37,7 +39,7 @@ export const boundedCodingSessionToolResult = (value: unknown, commandId?: strin
  * the admitted broker and scoped resource owner are unbound at this revision.
  */
 export interface CodingSessionToolGateway {
-  /** Only genuinely bound operations, not rows in the static protocol ledger. */
+  /** Bound finite implementations/projectors, never ledger rows or a snapshot of actor entitlement. */
   readonly boundTools: ReadonlySet<string>
   execute(
     actor: AuthorizedActionContext,

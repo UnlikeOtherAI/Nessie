@@ -153,3 +153,129 @@ Three builtin syntax checks and diff checks passed for the incarnation change.
 The authored real writer fixture remains unrun. It requires an approved private
 `T3_RUNTIME_FIXTURE_ROOT` outside checkout and durable user state, actual SQLite
 and existing native permission support. No heavy/native lane was granted.
+
+## Integrated source callback and lane demand
+
+The runtime worker merged authorized parent public `c02b036a9f49058d4bcb4def352288515072d604`
+into its existing branch at `ca4bc6b8162e2377d506b71319ffc2d1940ffe28` and pushed.
+The private indexed executor pin remains `7bfc7da24ecc5908004c367e6f21121ad3c83bd8`.
+This includes local-consent consumption and T07's updated lane interface.
+
+`withRetainedRuntimeSource` calls `withRetainedImportLocally` directly and
+keeps its exact database/source/recheck callback held. It rechecks every 20
+seconds during waits and before/after dependent awaits, aborts on first failure,
+and joins the callback before source release. Hard consent/server lease expiry
+does not slide. This is prospective local import/read composition, not writer,
+execution, historical ownership or native-association proof.
+
+`dispatchSessionRpc`, `dispatchRetainedHttp`, `bindRetainedCatalogHttp` and
+`sessionDispatchScope` provide original-codec dispatch and joined iterator
+cleanup for the one signed lane. There is no second transport or tool bypass.
+Original receipts remain with the engine/broker; an uncertain outcome must
+reconcile under the same command ID. Cancellation removes demand only.
+
+Final read composition awaits parent integration of the catalog owner's
+`withHeldRetainedCatalogGraph`, which acquires the captured stage/read graph
+once and supplies a fresh per-request authority service over those same
+services. Current public `c02b036` references
+`RetainedCatalogPublicationAuthorityPort` before its owning catalog definition
+has landed. The runtime worker does not invent that contract.
+
+Original control provenance is exactly `createdBy: user | agent | system`
+and `creationSource: web | mobile | mcp | provider | server`. T07 confirmed the
+current offer has no authenticated producer for those values. The admission
+owner must derive and persist them from the initiating principal/trusted
+entrypoint, bound to the same signed request digest. Controls and native
+associations remain unbound until that producer integrates.
+
+Nine focused fixtures are authored and unrun. Seven builtin syntax parses and
+diff checks passed; no imports were linked. No install, compiler, test suite,
+database, browser, provider or native launch ran. Actual retained, T3, Codex,
+Claude and WebMCP/MCP journeys remain pending combined qualification.
+
+## Held capture storage and combined read graph
+
+Parent public `15611588af2ffe71b426b3989a7cee0fd66a04d8` was merged into the
+same runtime branch and pushed. Runtime source checkpoint
+`e41552df7729d8f1d459db40b44684afa2a33d26` is pushed on
+`t3/session-runtime-composition`. The private indexed executor pin remains
+`7bfc7da24ecc5908004c367e6f21121ad3c83bd8`.
+
+Public `src/t3-session/runtime/capture-workspace.ts` now supplies
+`withRetainedCaptureWorkspace(stateDirectory, physicalRootKey, use, signal)`.
+It acquires one actual exclusive writer outside the checkout, opens the capture
+journal and holds each original SQLite layer once. Opaque generation references
+cannot choose paths. Capture, hydration and held reads reuse the same SQL service.
+The callback drains before SQL, journal and writer close; failures remain errors.
+Partial stages are preserved for original journal recovery. Shared database file
+shape, permission and identity checks moved to `database-file.ts`, also consumed
+by `state.ts`.
+
+`retained-capture.ts` supplies `withCapturedRetainedRuntime`, composing the
+actual held local source/database/recheck, original capture or resume, and
+the integrated `withHeldRetainedCatalogGraph`. No duplicate source/destination
+open or executing readiness is introduced. `runtime/index.ts` exports the two
+composition entry points. No shared package, extraction or Turbo manifest edits
+are needed: the existing runtime test glob includes the new fixture.
+
+The current internal handoff takes a validated capture lease. Production
+bootstrap must instead obtain authority after actual signed `consent.commit`
+inside that held callback. Owner1 has specified, but the parent has not yet
+integrated, `local.bootstrapAuthority('capture' | 'publish')`. Runtime will bind
+`ports.importRead` to its capture authority and publication to its separate
+publish authority. It will not issue a lease locally or reuse a recipient read
+lease as bootstrap authority.
+
+Owner1/T07's upcoming read handoff separately carries operation-bound
+`catalogLeases` on the authenticated offer. Runtime will call
+`retainedImportOperationBinding(lease, actualDecodedRequest, delivery.requestDigest)`
+and `local.authority(lease, binding)` for the same graph. Canonical request digest,
+relay HMAC, correlation/scope and actual local grant/consent must match. Unsupported
+multi-grant composition will refuse atomically; no union grants or partial
+original results. Fixed expiry never renews on retry. No current read-ready
+announcement, tray consumer, command execution or native association is claimed.
+
+Two new actual-SQL fixtures cover service reuse, persisted reopen, competing
+writer refusal, malformed/duplicate stage references, escaped acquisition and
+cancellation/drain. They are UNRUN. Six files passed builtin syntax parsing with
+Node's 192 MiB heap; diff and 500-line-cap checks passed. No import linking,
+compiler, SQL/test execution, install, native process, server or browser ran.
+Qualification remains the combined normal package graph under the parent's
+serial window, using the documented external `T3_RUNTIME_FIXTURE_ROOT`.
+
+The remaining native serializer correlation and fixed immutable Claude history
+entry remain absent. T03C's byte-process checkpoint is not assumed integrated.
+Actual retained publication/read, T3 execution, native Codex/Claude and
+WebMCP/internal/external MCP journeys remain pending and unclaimed.
+
+## Activation bootstrap integration
+
+Exact admitted parent public `646df693c28df61a920336b83f620e8b8cf27f6e`
+was fast-forwarded and pushed in this worker's public branch. It includes
+Owner1's actual bootstrap authority and operation-binding producer. Public
+runtime checkpoint `d8a33b7b49d816f633103a95a1d980542c1dde52` is pushed.
+
+`withCapturedRetainedRuntime` now accepts only `{ challenge, receipt }`.
+Inside the actual held callback, after signed consent activation, it obtains
+`local.bootstrapAuthority('capture')` and verifies the authority's generation
+matches the held local generation. Caller-supplied cold `captureLease` input is
+removed. The same original capture/resume and held graph consume that authority.
+The exact source/database/recheck, single destination SQL and teardown are retained.
+
+Selected-thread consent refuses before destination storage opens. Its pending
+bootstrap read+publish correction proves only the finite approved selection;
+it cannot authorize whole-source capture or inherited/shared closure. The
+existing reader closure gate remains unchanged. Publication must consume the
+separate local publish bootstrap authority inside the same callback.
+
+Signed T07 `catalogLeases` delivery is still not parent-integrated, so no
+`describe/open` admission or ready announcement is installed. Native byte
+transport source is integrated but serializer correlation and Claude history
+entry remain unbound; no native execution follows from bootstrap consent.
+
+Changed only public `src/t3-session/runtime/retained-capture.ts` and
+`docs/session-runtime.md`, plus this private report. One builtin syntax parse
+at 192 MiB and diff/line-cap checks passed; no imports were linked. No tests,
+compiler, install, database, native or browser execution ran. Existing fixtures
+and all actual user/tool journeys remain unrun. The private indexed executor
+pin remains `7bfc7da24ecc5908004c367e6f21121ad3c83bd8`.

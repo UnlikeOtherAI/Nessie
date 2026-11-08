@@ -1,12 +1,14 @@
-import type { PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { T3CatalogPublicationExchangeSchema } from '@nessie/schemas/t3-session'
 import { authorizeExecutorDaemonControlCall } from '../../executor-daemon.js'
-import { consumeT3CatalogPublication, admitRetainedT3SessionMapping } from '../ownership/import-publication.js'
+import { consumeT3CatalogPublication, consumeT3CatalogCaptureTransition,
+  admitRetainedT3SessionMapping } from '../ownership/import-publication.js'
 import { prepareRetainedImportGrantActor } from '../ownership/import-grants.js'
 import { requireT3 } from '../broker/validation.js'
 import { parseT3Publication, parseT3CatalogPage, t3CatalogDigest } from './publication-contract.js'
 import { writeT3CatalogPageInTransaction, completeT3CatalogPublicationInTransaction } from './publication-store.js'
+import { lockT3Source, advanceT3Capture } from './currentness.js'
 
 /** Machine-only publication. Machine proof is checked before refreshing the
  * actual source-owner grant's saved human. A read credential cannot enter here.
@@ -26,6 +28,23 @@ export async function recordT3CatalogPublication(deps: { prisma: PrismaClient; h
       captureGeneration: publication.captureGeneration, selectionKey: publication.selectionKey,
       purpose: 'catalog-publish' as const }
     const threadIds = input.operation === 't3.catalog.page' ? input.page.entries.map(entry => entry.threadId) : []
+    // The daemon transaction already holds the executor connection lock. Take
+    // the grant before the source locks, including retries of page zero.
+    const locked = await tx.$queryRaw<{ id: string }[]>(Prisma.sql`
+      SELECT id FROM executor_t3_import_grants WHERE id = ${target.grantId}::uuid FOR UPDATE`)
+    requireT3(locked.length === 1, 'T3_CATALOG_SCOPE_DENIED')
+    const root = await lockT3Source(tx, target)
+    if (root.captureGeneration !== target.captureGeneration) {
+      const first = input.operation === 't3.catalog.page'
+        ? input.page.pageOrdinal === 0 && input.page.firstEntry === 0
+        : publication.totalPages === 0 && publication.totalEntries === 0
+      requireT3(first && publication.scope === 'source', 'T3_CAPTURE_GENERATION_CONFLICT')
+      await consumeT3CatalogCaptureTransition(tx, { ...target, threadIds }, actor)
+      // Only the real whole-source publish consumer permits this CAS. The root
+      // trigger permanently revokes mismatched pending/active grants and leases;
+      // failed page/mapping validation rolls the entire transition back.
+      await advanceT3Capture(tx, { ...target, previousGeneration: root.captureGeneration })
+    }
     const grant = await consumeT3CatalogPublication(tx, { ...target, threadIds }, actor)
     requireT3(publication.scope !== 'source' || grant.selectionScope === 'whole_source', 'T3_CATALOG_SCOPE_DENIED')
     const record = { ...publication, executorId: input.executorId,

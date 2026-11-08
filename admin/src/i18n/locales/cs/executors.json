@@ -190,7 +190,7 @@
       "terminal": "Terminál"
     },
     "source": "Zdroj konverzací",
-    "t3Unavailable": "Historie T3 není dostupná. Původní zdroj a vlastník zatím nebyli ověřeni.",
+    "t3Unavailable": "Historie T3 není dostupná. Oprávněný katalog zdroje zatím nebyl zveřejněn.",
     "reported": "Zobrazeny jsou jen nahlášené konverzace. Starší konverzace ještě nemusely být nahlášeny.",
     "emptyReported": "Pro tento zdroj zatím nebyly nahlášeny žádné konverzace.",
     "list": "Konverzace {{source}}",
@@ -263,6 +263,19 @@
     "recipientSubject": "Reference příjemce",
     "teamId": "Reference týmu",
     "sourceRoot": "Reference kořene zdroje",
-    "importUnavailable": "Import není dostupný, dokud nelze ověřit aktuální oprávnění tohoto zdroje."
+    "importUnavailable": "Import není dostupný, dokud nelze ověřit aktuální oprávnění tohoto zdroje.",
+    "noComputers": "V tomto týmu nejsou dostupné žádné počítače.",
+    "chooseComputer": "Vybrat {{computer}}",
+    "currentRecipient": "Vy, přihlášeni přes UnlikeOtherAI",
+    "currentTeam": "Váš vybraný tým",
+    "noPermissions": "O oprávnění ke zdrojům zatím nikdo nepožádal.",
+    "imports": "Oprávnění k importu",
+    "codeExpired": "Platnost tohoto kódu vypršela. Vyžádejte si nový.",
+    "admittedRoot": "Reference povoleného kořene",
+    "databaseIdentity": "Identita databáze",
+    "environmentIdentity": "Identita prostředí",
+    "originalThreads": "Původní ID konverzací",
+    "originalProjects": "Původní ID projektů",
+    "invalidReview": "Tento odkaz obsahuje více kontrol oprávnění. Otevřete jedno oprávnění ze seznamu."
   }
 }

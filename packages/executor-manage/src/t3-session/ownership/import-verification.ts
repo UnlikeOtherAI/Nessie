@@ -5,6 +5,7 @@ import { RetainedImportVerificationRequestSchema, RetainedImportVerificationSche
 import { authorizeExecutorDaemonControlCall } from '../../executor-daemon.js'
 import { importDigest, importRefused } from './import-authority.js'
 import { verifyRetainedIssuerSignature } from './import-issuer-authority.js'
+import { requireImportOperationBinding } from './import-operation-binding.js'
 
 export async function issueRetainedImportVerification(db: PrismaClient, raw: unknown) {
   const input = RetainedImportVerificationRequestSchema.parse(raw)
@@ -19,8 +20,9 @@ export async function issueRetainedImportVerification(db: PrismaClient, raw: unk
       const lease = await tx.executorT3ImportReadLease.findFirst({ where: { id: input.leaseId, grantId: grant.id,
         revokedAt: null, expiresAt: { gt: new Date() }, connectionEpoch: BigInt(input.connectionEpoch) } })
       if (!lease) importRefused()
+      await requireImportOperationBinding(tx, grant, lease, input.operationBinding)
       expiresAtMs = Math.min(expiresAtMs, lease.expiresAt.getTime())
-    }
+    } else if (input.operationBinding) importRefused()
     const challenge = RetainedImportVerificationSchema.parse({ verificationId: randomUUID(),
       nonce: randomBytes(32).toString('base64url'), issuedAtMs: Date.now(), expiresAtMs })
     await tx.executorT3ImportVerification.create({ data: { id: challenge.verificationId, grantId: grant.id,
@@ -56,7 +58,7 @@ export async function consumeRetainedImportLiveProof(tx: Prisma.TransactionClien
   const { nativeSignature, ...payload } = proof
   if (!row || row.grantId !== grant.id || row.operation !== operation || (row.leaseId ?? undefined) !== leaseId
     || proof.operation !== operation || importDigest(row.challenge) !== importDigest(proof.verification)
-    || row.expiresAt.getTime() <= now || proof.expiresAtMs > row.expiresAt.getTime() || proof.expiresAtMs <= now
+    || row.expiresAt.getTime() <= now || proof.expiresAtMs !== row.expiresAt.getTime() || proof.expiresAtMs <= now
     || proof.observedAtMs < proof.verification.issuedAtMs || proof.observedAtMs > now
     || proof.observedAtMs < now - 60_000 || proof.issuerKeyId !== issuer.keyId
     || proof.challengeDigest !== grant.challengeDigest

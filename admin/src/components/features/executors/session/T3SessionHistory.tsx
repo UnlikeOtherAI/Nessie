@@ -62,7 +62,9 @@ const hasDeferredBody = (item: T3TurnItem): boolean =>
   || ('promptOmitted' in item && item.promptOmitted === true)
   || ('resultOmitted' in item && item.resultOmitted === true)
 
-const HistoryItem = ({ row, readItem }: { row: T3ProjectedItem; readItem?: T3ItemReader }) => {
+const HistoryItem = ({ row, readItem, loadWork }: {
+  row: T3ProjectedItem; readItem?: T3ItemReader; loadWork?: (anchor: string) => Promise<void>
+}) => {
   const { t } = useTranslation('dev')
   const [loaded, setLoaded] = useState<{ basis: T3TurnItem; item: T3TurnItem }>()
   const [busy, setBusy] = useState(false)
@@ -102,6 +104,12 @@ const HistoryItem = ({ row, readItem }: { row: T3ProjectedItem; readItem?: T3Ite
     {deferred ? readItem ? <button type="button" className="admin-button admin-button-secondary mt-2"
       disabled={busy} onClick={() => void read()}>{t(busy ? 'detail.loading' : 'detail.loadItem')}</button>
       : <p>{t('detail.bodyUnavailable')}</p> : null}
+    {item.deferredWork && loadWork ? <button type="button"
+      className="admin-button admin-button-secondary mt-2 min-h-11" disabled={busy}
+      onClick={() => {
+        setBusy(true)
+        void loadWork(row.sourceItemId).catch(() => setFailed(true)).finally(() => setBusy(false))
+      }}>{t(busy ? 'detail.loading' : 'detail.loadWork')}</button> : null}
     {failed ? <Notice role="alert" tone="warning">{t('detail.historyFailed')}</Notice> : null}
   </li>
 }
@@ -109,9 +117,11 @@ const HistoryItem = ({ row, readItem }: { row: T3ProjectedItem; readItem?: T3Ite
 /**
  * Presentation over the original reducer's projection. The source client owns bounded snapshots,
  * inherited/lazy history merging, sequence replay and reconnect; this component never merges events.
- * It remains unmounted until the admitted source client is integrated into ExecutorSessionWatch.
+ * Both detail doorways use this presentation through the admitted original browser host.
  */
-export const T3SessionHistory = ({ source, projection, history, loading, failed, loadEarlier, readItem }: {
+export const T3SessionHistory = ({
+  source, projection, history, loading, failed, loadEarlier, readItem, loadWork, itemReadThreadId,
+}: {
   source: T3DetailSource
   projection: T3ThreadProjection
   history: T3HistoryWindow
@@ -119,6 +129,9 @@ export const T3SessionHistory = ({ source, projection, history, loading, failed,
   failed: boolean
   loadEarlier?: (cursor: string) => void
   readItem?: T3ItemReader
+  loadWork?: (anchor: string) => Promise<void>
+  /** The finite read-only host currently supports lazy bodies only in its exact viewed thread. */
+  itemReadThreadId?: T3TurnItem['threadId']
 }) => {
   const { t } = useTranslation('dev')
   return <section className="grid min-w-0 gap-5" aria-label={t('chat.title')}>
@@ -131,7 +144,8 @@ export const T3SessionHistory = ({ source, projection, history, loading, failed,
     <ol className="grid min-w-0 gap-5">
       {projection.visibleTurnItems.map((row) => <HistoryItem
         key={JSON.stringify([source.executorId, source.environmentId, projection.thread.id, t3ProjectedItemKey(row)])}
-        row={row} readItem={readItem} />)}
+        row={row} readItem={itemReadThreadId === undefined || row.sourceThreadId === itemReadThreadId
+          ? readItem : undefined} loadWork={loadWork} />)}
     </ol>
     {!projection.visibleTurnItems.length && !history.hasMoreHistory ? <p>{t('chat.empty')}</p> : null}
   </section>

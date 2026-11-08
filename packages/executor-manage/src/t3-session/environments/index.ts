@@ -19,4 +19,12 @@ export type { T3CredentialServices, T3CredentialTarget } from '../authorization/
 export { prepareT3OperationAdmission, consumeT3OperationAdmission, consumeT3NativeEffectAdmission,
   projectT3OperationResult, t3OperationPurpose,
   type T3OperationAdmission, type T3OperationRequest, type T3OperationReply, type T3OperationServices,
+  prepareT3ActorOperationAdmission, refreshT3ActorOperationAdmission, captureT3OperationReference,
+  admitT3ActorOperationTarget, supportsT3ActorFiniteOperation, consumeT3OperationReadGrantLedger,
+  lockT3OperationAdmissions, readT3OperationReferenceStatus,
+  type T3ActorRoutingAdmission, type T3ActorOperationReference, type T3ActorInitiationReference,
+  type T3OperationReference,
 } from '../authorization/operation-admission.js'
+export { createT3GatewayInitiation, createT3McpInitiation, captureT3InitiationReference,
+  restoreT3OperationInitiation, type T3OperationInitiation, type T3InitiationReference,
+  type T3ThreadManagementProvenance } from '../authorization/operation-initiation.js'

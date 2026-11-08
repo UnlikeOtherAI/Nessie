@@ -26,6 +26,56 @@ scopes and receipts. Machine publication, signing and receipt routes stay privat
 UI/tool registration is owned by its dedicated workers. No server capability is
 claimed user-reachable by this source checkpoint.
 
+## Actor-based finite tools
+
+The root export `createT3CodingSessionToolGateway(deps)` implements
+`CodingSessionToolGateway` entirely inside executor-manage. Services are
+`{prisma,humanAuthority,publicOrigin,encryptionKeyRing}`; callers import no API
+gateway and receive no browser token. The constructor's copied `boundTools` set
+contains only finite read methods admitted by T08's concrete supported-policy
+registry, not every operation in the source inventory. It is implementation
+discovery, not a grant or a claim that any particular computer is online.
+
+Each `execute` snapshots the original tool input through its original codec,
+extracts every target before routing, and calls `admitT3ActorOperationTarget`
+with the actual actor and selected team. No first-thread anchor stands in for
+other targets. The current signed runtime supplies epoch and incarnation. The
+request then enters `executeT3Operation`, its existing encrypted spool and result
+projector. The actor admission path is distinct from browser credential admission;
+protected actor references restore through `refreshT3ActorOperationAdmission`.
+MCP origin is captured before human derivation. Dispatch and each result read
+repeat the shared authority consumption. Calls have a 30-second ceiling and
+erase demand on exit; the shared tool output ceiling remains 128 KiB.
+The routing admission also receives the exact original method/command so an
+explicit tool grant cannot be inferred from target access alone.
+
+Workers 20/21 own registration and explicit per-call tool grants. T08's internal
+actor path also needs their canonical persisted grant consumer for subsequent
+lane consumption. Caller-provided grant lists and a callback result cannot
+replace it. No stream/resource handle or native mutation is exposed by this
+finite gateway. Commands retain the separate durable receipt path and remain
+outside this read-only implementation set.
+
+Read dispatch also depends on the same caller's operation-bound catalog lease
+from owner 1. It must be issued from the sealed admission for the persisted
+relay, carried only to the executor and checked against the matching live local
+consent. A tray creator's lease cannot serve another recipient. Initial runtime
+composition rejects unsupported multi-grant operations atomically. Actor and
+catalog-lease producer imports require parent integration; source-only fixtures
+do not establish a successful user/tool journey.
+
+Actor policy locks must precede executor locks. The existing daemon control
+boundary now exposes `authorizeExecutorDaemonControlCallInTransaction`; the
+original wrapper delegates to that same signature/epoch/liveness implementation.
+The broker calls T08's opaque `lockT3OperationAdmissions` through
+`lockT3BrokerAuthorities` before its executor lock on enqueue/read and before the
+shared signed core on exchange/effect. Signed paths retain their authenticated
+preflight before preparing saved actors outside the transaction. Mixed exchanges
+prelock the full bounded batch in canonical order. The actor batch-lock producer
+must be integrated before this ordering can be qualified. A real PostgreSQL fixture for
+signature and epoch rejection through the shared transaction core is authored
+and unrun.
+
 ## Ordered publication
 
 The additive schema stores immutable publication executor/environment/root,
@@ -52,6 +102,26 @@ not historical authorship or original-copy attestation. Read and publish are
 separate native-verified lease purposes. Existing native `sessionGrantWhere`
 excludes T3-mapped rows, closing pairing-owner and legacy native-share disclosure.
 
+A new whole-source capture enters through page zero/entry zero, or completion
+of an explicitly empty source. The authenticated daemon transaction holds the
+executor connection lock, then locks the grant for update and the environment
+and root. If the root generation differs, T05's concrete
+`consumeT3CatalogCaptureTransition` checks the active whole-source grant, current
+human/issuer and native-checked publish lease before `advanceT3Capture` compares
+and sets the locked previous generation. That transition clears completeness
+and hydration; migration09000 permanently revokes every mismatched pending or
+active grant and its leases. Strict `consumeT3CatalogPublication` follows the
+CAS before any mapping/page write and runs again before commit. A failed page
+rolls back the transition and revocations. Later pages and selection-only
+publications cannot advance a root. Replaying page zero in the current generation
+uses ordinary strict admission and the existing immutable page digest.
+
+This caller requires parent integration of T05 private
+`47400d721cad342f083c2f877f4f16975ab82524`, including its strict generation
+consumer and immutable revocation trigger. Thread-selection challenges bind the
+current generation; they do not allocate a new root capture. The storage rollback
+PG fixture is authored but unrun and does not substitute for real consent tests.
+
 Public `createT3CatalogPublicationTransport` implements signed page/completion
 transport. The retained owner must bind `T3CatalogPublicationPort` to an actual
 held original-order iterator. A local catalog reference is not server-readable
@@ -71,6 +141,26 @@ refresh mutations, rather than the mere presence of a caller command ID. The
 sweeper chooses the oldest due executor first and expires runtime observations
 as well as spool bytes, preventing busy executors from starving older cleanup.
 
+`createT3GatewayBinding(deps, lease, signal)` calls T08's
+`createT3GatewayInitiation` on its actual verified first principal. It needs no
+fourth argument. General `T3BrokerContext` instead accepts an optional sealed
+`initiation`; the MCP ingress obtains it from `createT3McpInitiation` with its
+actual authorized action and verified principal. Commands without it fail
+admission. The relay's protected authority JSON stores version, credential and
+captured initiation together. Refresh restores that captured origin through T08;
+raw request/tool fields cannot supply it. The first-command fingerprint includes
+the captured initiation, so a different initiating actor or entrypoint cannot
+reuse an admitted command. Correlation retries compare the protected context too.
+
+The request HMAC still covers only the original encoded request. Authenticated
+lane offers carry original `Threads.ThreadManagementProvenance` separately as
+`ExecutorT3LaneDelivery.provenance`; only those original actor/source fields cross
+the lane, never captured credential/human references. The executor decodes them
+with original actor/source schemas and rejects a changed delivery on active
+replay. Runtime control slots must require this prospective provenance; it is
+neither historical authorship nor native effect permission. These imports require
+parent integration of T08 `878e49fbb01ee028f2b54e74b0db695f8e5a445d`.
+
 `T3SessionLaneRuntime.describe()` must report the actual held graph incarnation
 and physical source/capture binding. The metadata registry expires after 60
 seconds and confers no human or native effect permission. `open` receives the
@@ -78,6 +168,14 @@ original envelope plus its opaque broker request HMAC. Source continuity and
 runtime incarnation are distinct. The runtime owner produces incarnation only
 after actual exclusive writer/database-file acquisition; a UUID in a request
 cannot assert readiness.
+
+Gateway binding opens a canonical runtime lease before returning. One serial
+registry check runs every five seconds, including while the public socket is
+idle. An expired/unavailable signed descriptor, replaced runtime incarnation,
+lost current source, or a check stalled for five seconds aborts the binding and
+closes its credential lease. Checks share one in-flight transaction; closing
+clears timers and does not renew the daemon observation. The PostgreSQL idle
+replacement/expired-readiness fixture is authored and unrun.
 
 The finite effect client verifies the response signature against the existing
 JWKS at the enrolled HTTPS origin, fresh nonce/proof digest, immutable selection
@@ -114,3 +212,26 @@ executor-manage root exports/signature domains, API daemon registrar/rate-limit
 paths/maintenance timer, focused scripts/Turbo tasks, public API client/daemon
 cadence/protocol exports. The executor gitlink stays unstaged; `04000`, environment
 auth routes, gateway codecs, admin components and personal state are untouched.
+
+## Authenticated finite read doorway
+
+The browser-safe contract `@nessie/schemas/t3-session/finite-read` names
+`POST /api/executors/:executorId/t3/finite-reads`. Its body is
+`{environmentId, method, input}`. `T3FiniteReadBody` derives its correlated encoded
+input types from the original protocol; the server must decode `input` with the
+same original method codec. No actor, token, scope, epoch, runtime generation,
+command receipt or native key is accepted from the browser.
+
+The bounded contract admits only archived shell, thread family, thread titles,
+thread projection and thread search. The actual gateway must intersect its
+implemented finite receipt-none inventory and freshly admit the authenticated
+actor, selected team, every target and signed runtime. Conditional `vcs.listRefs`,
+commands, streams, HTTP forwarding and unsupported graph targets are excluded.
+Results use the same projected text envelope as MCP, capped at 128 KiB in UTF-8;
+retrying a read requires new admission.
+
+At this checkpoint the contract and three negative/serialization fixtures are
+authored; the route is not yet registered. Production composition awaits the
+parent-integrated opaque actor admission/lock producer and retained lease
+issuer/replay graph. Root owns the admin facade and WebMCP workers register the
+shared doorway. No HTTP, compiler, database or browser execution is claimed.

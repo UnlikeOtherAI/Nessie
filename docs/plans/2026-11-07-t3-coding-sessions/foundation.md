@@ -31,7 +31,9 @@ The original MIT licence accompanies generated artifacts; first-party build and
 transport code retains the executor's FSL licence.
 
 The [engine package](../../../executor/docs/session-engine-package.md) now
-registers one split engine/contracts graph over the exact four-family snapshot.
+registers one split engine/contracts graph over the exact snapshot. The
+[T12 source adapter](session-control.md) adds a fifth `session-control` family
+before request privacy; its package and consumer qualification remain pending.
 Both type closures share the patched contract source. Its declared `prepare:engine`
 prerequisite performs only the frozen public producer setup. Normal consumers
 resolve external Effect 4.1.2 through ordinary packages. Importing the engine or
