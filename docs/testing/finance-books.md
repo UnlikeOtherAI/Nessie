@@ -1,0 +1,252 @@
+# Xero books ownership configuration
+
+This is the ownership prerequisite of W07a, implemented as configuration source.
+It is not acceptance of W07a. All 117 central evaluations remain unchecked.
+The database, package, component and headless tests below are authored and
+**unexecuted** in this implementation tranche.
+
+The other four receivables prerequisites remain unavailable:
+current Finance invoice-read admission, reviewed provider-contact/client
+mappings, canonical economic obligations/aliases, and versioned component
+observations. The existing getFinanceRecordsReadCapability() remains unchanged
+and unavailable, including its conservative prerequisite report. A saved
+declaration does not activate amounts, schedules, forecasts, issuing, delivery,
+payments or an agent tool. See [the read boundary](finance-records.md).
+
+## Home and doorway
+
+Apps → Xero → About owns Books ownership. Its Review ownership action checks
+the selected connection and actual provider books before showing the declaration.
+The existing Apps detail owns the single ScreenHeader, route-backed tabs and
+registry Back action. No additional page, navigation stack or Finance demo
+entry is created. Accounts remains the reconnect doorway. Access rules opens
+the existing /admin/advanced/access-rules surface.
+
+The current platform super-admin Finance pilot gate and selected team are
+required before mounting books setup. A platform flag, organisation owner role,
+connection creator, display name or arbitrary JSON grants no Finance access.
+The server consumes original-human authority and current canonical roles,
+membership and pilot state using finance-authority.ts. The existing policy
+evaluator checks the distinct finance_books resource: View for reads; both View
+and Admin for prepare/configure/retire. No seeded grant or admin bypass is added.
+Access rules offers only View/Admin for this resource and creates rules in the
+selected team using its existing writer.
+
+Apps scope visibility and personal credential custody are additional checks.
+firstPartyConnectionForHuman() reuses resolveMcpUserAccess(),
+canAccessInstanceScope(), storeCatalogWhere(), readFirstPartyTenant() and
+resolveCredentialRef(). A private or foreign connection is not found; a shared
+OAuth connection needs this caller’s own user override. Books administration
+does not grant Apps access or permission to use another person’s sign-in.
+
+The UI names the exact selected team (name and stable ID), connection (its Apps
+scope label and ID), and actual Xero books (provider name and tenant ID).
+The concrete declaration checkbox starts unchecked and is never checked by
+rendering, a root agent or a worker. A second shared confirmation names the same
+facts. Only a live person may make a live declaration. Fixture declarations
+are synthetic evidence, not statements on a live person’s behalf.
+
+Private source labels and controls use data-nessie-private, including dialog
+bodies rendered through portals. They remain excluded from page-assistant
+observation pending exact source mapping. There is no agent read or declaration
+tool. The view has a maximum 30-second display lease, rechecks while visible,
+and discards controls when hidden, refocused, or when team/principal/session
+identity changes. Its query is ephemeral and outside persisted read projections.
+
+## Authoritative source and its limits
+
+The provider’s actual nativeBooksId is the Xero tenantId, not a connection
+scope, mutable stored name or arbitrary submitted books ID. The server loads
+the connection’s selected FirstPartyTenant and resolves its current credential
+through the existing encrypted Apps store. listXeroConnections() uses the
+existing createXeroSession()/sendXeroRequest()/pinnedFetch chain, with only
+GET https://api.xero.com/connections. No second HTTP client, token store,
+invoice reader or token-refresh path is introduced.
+
+The selected tenant must occur exactly once as an ORGANISATION in that
+credential’s current provider response. Its connection id, createdDateUtc and
+updatedDateUtc must be present and structurally valid. Their identity hash is
+pinned separately from the tenant and local connection generation. Missing
+identity is source_unproven; a different tenant is books_not_authorized.
+401, 403, throttling/unavailability, absent custody, incompatible provider and
+inactive connection have separate safe errors. Errors contain no raw provider
+body, token, credential reference, profile or foreign owner identity.
+
+Official Xero sources checked on 8 November 2026:
+[Xero tenants](https://developer.xero.com/documentation/guides/oauth2/tenants/)
+defines tenantId, connection id and the created/updated reauthorization dates;
+[managing connections](https://developer.xero.com/documentation/best-practices/managing-connections/connections/)
+documents the same connection metadata and reconnect behavior.
+This proves endpoint vocabulary only. It does not prove a live account’s
+permissions or books ownership. /connections membership, a connection probe
+and requested OAuth scopes are never treated as accounting.invoices admission.
+
+The canonical Xero connection parser now retains optional identity metadata
+without changing the existing callers’ tenant selection contract. Legacy or
+malformed responses can still supply those callers’ previous tenant summaries,
+but cannot prepare a Finance declaration without the additional identity proof.
+
+There is no distributed transaction with Xero or continuous observation of its
+account. A provider-only disconnect/reconnect that happens entirely between
+reads can be detected only if its returned connection identity or reauthorization
+metadata changes. The official contract is the source for that comparison;
+live-account behavior remains unverified. If Xero reuses every returned identity
+field for an unobserved incarnation, Nessie cannot detect it from this endpoint.
+Manual replacement of secret contents at the same opaque ref is also not a
+supported authenticated Apps mutation. This code does not claim to authenticate
+arbitrary database-owner SQL or survive a database restore that rewinds history.
+
+## Persistence and concurrency
+
+The new forward migration is
+20261108040000_finance_books_binding. It adds:
+
+- McpServerInstance.financeBooksVersion: a durable UUID generation, independent
+  of ordinary updatedAt, health, token expiry and secret encryption revisions.
+- FinanceBooksPreparation: a short-lived original-person/team/source observation,
+  exact connection/version/tenant, provider identity hash, credential-reference
+  hash, expected generation and expiry. It is not a grant or declaration.
+- FinanceBooksBinding: one immutable generation per explicit accepted declaration,
+  its preparation, action key, actor ID/UOA subject reference, observed pins and
+  declaration contract version. Only retirement metadata may subsequently change.
+
+Only product-owned reference/declaration metadata is stored. No UOA profile,
+email, avatar, memberships, organisation hierarchy or provider financial record
+is copied. Organisation/team references have NO ACTION deletion, preparation
+and generation evidence cannot be deleted, and source connection IDs deliberately
+have no cascading foreign key. Connection deletion retires rather than erases
+the evidence. Retention/erasure policy must be resolved separately before any
+later history purge; this migration provides no purge operation.
+
+A partial unique index on (provider, native_books_id) WHERE retired_at IS NULL
+enforces installation-wide ownership, including across local organisations.
+A second partial unique index permits one active owner per exact connection.
+These raw SQL partial indexes are intentionally not expressible in Prisma.
+Generation IDs, preparation IDs and per-person/team action keys are unique.
+A retired generation cannot be reopened, including after A → B → A.
+
+The lock order for supported books claims is instance row FOR UPDATE → global
+provider/books advisory lock → consume original custody/current policy → binding
+mutation → consume again before commit. Every network preparation and provider
+observation happens outside these locks. The global wait precedes consumption:
+holding custody SHARE while waiting would prevent a completed revocation.
+Read/prepare/retire take the instance row, then consume. All protected success
+and retained-error delivery rechecks the same original and current Apps custody.
+Authority expiry never silently prepares a replacement inside a transaction.
+
+Canonical OAuth callback also takes instance before its credential override.
+Database triggers rotate the local connection version and retire active
+declarations on namespace/tenant, catalogue transport/auth identity, scope,
+credential placement, reset, pause or deletion. The override trigger uses
+instance FOR UPDATE NOWAIT so a row-first override writer refuses rather than
+forming an inverse instance/override deadlock. The supported callback already
+owns that row. Callers retry a refused transient write through their supported
+operation; no stuck item is deleted.
+
+Credential placement on a shared connection conservatively fences the whole
+connection, even if a different principal reconnects it. This trades a new human
+review for uncertainty about a shared connection’s custody; there is no silent
+transfer. Encrypted token refresh preserves the opaque reference and does not
+touch this generation. Changes to a stored tenant name alone do not rotate it.
+A changed provider authorization identity observed by a permitted reader retires
+its team’s binding durably. Configure commits that observation fence separately
+so a later stale-preparation/CAS refusal cannot roll retirement back.
+
+Configure must echo its server preparation, expected generation and literal
+exclusiveSalesOwnership: true; it cannot submit a provider, team, actor or books
+override. After waits it rechecks exact current pins, preparation expiry, active
+global ownership and CAS. A repeated accepted key with the same preparation and
+expected generation returns the original generation. Retrying a retired accepted
+key returns that retired result, never a new declaration. A different input/key
+cannot duplicate an already accepted preparation. Retire names one generation,
+is idempotent, preserves history and cannot retire a replacement by accident.
+A transfer requires the prior declaration to be retired and a new human review.
+
+## Supported interfaces and integration handoff
+
+createFinanceBooksService({ prisma, secretResolver, xeroHttp? }) exports:
+
+- read(actor, connectionId): current configuration metadata and own-team
+  declaration/retirement, canAdmin, and financialReadEnabled: false.
+- resolve(actor, connectionId, generationId): the same current checks, refusing
+  missing/retired/replaced generations instead of rebasing a cold reference.
+- prepare(actor, connectionId): a two-minute server observation plus setup.
+- configure(actor, connectionId, strictInput): accepted generation and replay flag.
+- retire(actor, connectionId, strictInput): durable retirement and replay flag.
+
+GET /api/finance/books/connections/:connectionId reads setup; GET beneath
+/generations/:generationId resolves an exact configuration generation.
+POST /prepare accepts only an empty body; PUT on the connection accepts the
+strict declaration; POST /retire accepts the strict generation. Mutations use
+the existing JSON/origin-CSRF guard. All responses are private, no-store.
+The service parses mutation inputs too. No route accepts a team query override.
+The exported schemas use explicit root exports; no package/Turbo files changed.
+
+These interfaces return configuration metadata, not a reusable financial
+capability. A later reader must separately implement current invoice admission,
+exact generation dispatch, CRM contact mapping, economic identity and component
+coverage, and must use the existing canonical transport. Do not enable the
+constant read boundary merely because a configuration exists.
+
+Root owns migration/client generation, shared build-input registration if
+needed for this new browser-only schema export, package/Turbo/focused-gate
+registration, integration, heavy verification and screenshots. No central
+evaluation/progress, draft/client/schedule/forecast service, authored mock,
+old migration, source-disclosure or agent grant file was changed.
+
+## Authored verification, not executed acceptance
+
+API files finance-books-db.test.ts and finance-books-races-db.test.ts use a
+dedicated migrated database whose name includes clients_finance. They exercise
+the original app-owned human factory, actual encrypted secret store/resolver,
+and transport double below the canonical pinned sender. They retain synthetic
+evidence instead of deleting protected rows during cleanup.
+
+Coverage includes two-org global claims with independent PostgreSQL clients
+and asserted pg_blocking_pids wait edges; selected-team/private/foreign Apps
+access; View/Admin/custody/pilot separation; serialized/mutated/later original
+carriers; held instance/global revocation, expiry and policy withdrawal;
+CAS/replay without duplicate declarations; refresh versus tenant A → B → A,
+reconnect/reset/delete fences; immutable evidence/NOWAIT order; protected
+provider errors; strict route origin/query/body guards; and unchanged
+receivables unavailability. Raw SQL corruption cases test integrity constraints,
+not an alternate authenticated writer.
+
+packages/schemas/src/__tests__/finance-books.test.ts covers strict declarations and
+refusal of financial data/admission fields. The Xero package’s
+finance-books-identity.test.ts covers actual canonical response metadata.
+admin/test/finance-books-ui.test.tsx is a local component suite, excluded from
+ordinary unit-only CI. The local dev-only fixture at
+admin/e2e/finance-books/index.html renders the actual AppDetailPage with the
+existing navigation fixture frame and synthetic transport.
+
+Root may adopt its reserved admin dev server for the headless
+admin/e2e/finance-books/run.mjs runner. It never installs/builds/starts servers.
+Set FINANCE_BOOKS_FIXTURE_URL if using a nondefault worktree port, and set
+FINANCE_BOOKS_SHOTS_DIR to a durable directory outside the repository. The
+runner covers desktop 1280 px and phone 390 px, explicit unchecked/confirm/save,
+retirement, contextual Access rules recovery, existing Back and pilot retirement.
+The Access rules Create rule dialog also visibly changes for the new Finance books
+resource/actions/team guidance; root must capture that new state on desktop and
+phone. The fixture’s policy destination tests the doorway only, not live rule
+management. Capture the actual base Xero detail for matching Before evidence; no books
+section exists at the base. Do not claim an unchanged surrounding page as an
+additional changed surface.
+
+No install, package/Turbo suite, database/migration execution, server, browser,
+native build, Maxis job or live-provider call ran in this tranche. Bounded
+syntax/exact-config lint and direct source probes are reported separately in
+the implementation handoff; they do not establish semantic typecheck, migration,
+database, provider or rendered-flow acceptance. The frozen Maxis source/compiler
+was not touched. ChatterBox tools were unavailable; no identity was fabricated.
+
+Bounded source checks passed on Minis (Windows, Node v24.17.0), against this
+worktree’s uncommitted implementation based on f16168c1f4d600ab33f9c3c0debbbc89214a1c8e:
+TypeScript 5.9.3 parsed all 30 changed/new TS/TSX/MJS files; ESLint used the exact
+worktree config with existing read-only shared tools and no cache writes; all
+seven locale JSON files have the same 39 books keys and interpolation names;
+code-file line limits and git diff --check passed. In-memory probes of actual
+source accepted an explicit declaration/configuration, rejected an unchecked
+declaration/forged books/ledger/read-admission fields, and observed the unchanged
+receivables boundary returning unavailable with null records. These were direct
+source probes, not executions of the authored test files.

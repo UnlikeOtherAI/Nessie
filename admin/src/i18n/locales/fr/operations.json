@@ -295,6 +295,7 @@
     }
   },
   "policy": {
+    "financeBooksScope": "S’applique à l’équipe sélectionnée. La configuration exige Afficher, Administrer et un accès distinct aux applications.",
     "financeDraftScope": "S’applique à l’équipe sélectionnée. Chaque action sur un brouillon nécessite le droit Voir ; Révoquer permet de supprimer des brouillons. Aucun droit n’est accordé par défaut.",
     "title": "Règles de politique",
     "createTitle": "Créer une règle",
@@ -331,7 +332,8 @@
       "session": "Session",
       "task": "Tâche",
       "admin": "Administration",
-      "finance_draft": "Brouillons financiers"
+      "finance_draft": "Brouillons financiers",
+      "finance_books": "Comptabilité Finance"
     },
     "action": {
       "view": "Voir",

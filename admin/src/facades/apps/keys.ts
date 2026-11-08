@@ -7,6 +7,8 @@ const appsRoot = ['apps'] as const
 
 export const appKeys = {
   all: appsRoot,
+  books: (identity: string, connectionId: string, visible: boolean) =>
+    [...appsRoot, 'finance-books', identity, connectionId, visible] as const,
   curation: (id: string) => [...appsRoot, 'curation', id] as const,
   // "Show all" walks one shelf's own pages — a category, or the flat Installed
   // list, which has no category and keys on null. A different corpus from the
