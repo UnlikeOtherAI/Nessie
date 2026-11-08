@@ -9,7 +9,7 @@ import {
 import { ApiClientError } from '@nessie/client-core'
 import { z } from 'zod'
 
-import { draftKey } from '../../../navigation/useDraft'
+import { draftKey } from '../../../hooks/useDraft'
 import type { SendMessageThreadExtras } from '../../../facades/messages/hooks'
 import type { StagedAttachment } from './useComposerAttachments'
 

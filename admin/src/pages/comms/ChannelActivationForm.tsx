@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Input } from '../../components/shared/FormControls'
 import { FormField } from '../../components/shared/FormField'
 import { useCommsManagement } from '../../facades/comms/management'
-import { draftKey, useDraft } from '../../navigation/useDraft'
+import { draftKey, useDraft } from '../../hooks/useDraft'
 
 /**
  * A shared mailbox's handover: sending moves to Nessie only once the person

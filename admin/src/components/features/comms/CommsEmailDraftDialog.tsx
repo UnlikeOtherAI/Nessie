@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { CommsEmailDraft } from '@nessie/schemas'
-import type { UseDraftResult } from '../../../navigation/useDraft'
+import type { UseDraftResult } from '../../../hooks/useDraft'
 import { Dialog } from '../../shared/Dialog'
 import { MailDraftForm } from '../channels/MailDraftForm'
 import type { ReplyDraft } from './reply-draft-state'

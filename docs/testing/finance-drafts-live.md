@@ -205,3 +205,5 @@ manual, rendered and package evidence. No central case was checked.
 The headless draft journey also exercises the actual header Delete draft → Cancel → confirm → persisted tombstone/reload path on desktop and phone. It captures View-only, invalid/explicit filter, revoked access and both original-file refusals in addition to recording their assertions. These additions require execution at their implementing revision; earlier browser-7 evidence does not cover them.
 
 Field hints call out copied Clients values and transcribed file values. Ordinary entered fields, including empty fields, do not repeat an Entered document content label. Their stored provenance remains unchanged.
+
+The generic draft buffer is owned by admin/src/hooks/useDraft.ts; all composers and editors use that one unchanged implementation. Finance page admission is owned by providers/useFinancePageAdmission.ts, which combines the current viewer, selected-team generation, rollout and covering-layer observation. The public finance-page-read facade retains its exports and request-start lease fences; facades do not import the navigation framework.

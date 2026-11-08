@@ -33,7 +33,7 @@ import { SavedReplyPicker, type SavedReplyKeyboard } from './SavedReplyPicker'
 import { SaveAsReply } from './SaveAsReply'
 import { InsertTemplate } from './outreach-templates/InsertTemplate'
 import { contactLanguageOf, outreachChannelOf, unresolvedTemplateFields } from './outreach-templates/template-model'
-import { draftKey, useDraft } from '../../../navigation/useDraft'
+import { draftKey, useDraft } from '../../../hooks/useDraft'
 import { activeSlashToken, replaceSlashToken, slashTokenAt, type SlashToken } from './slash-token'
 import {
   beginReply,

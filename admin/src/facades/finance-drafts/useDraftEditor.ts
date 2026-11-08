@@ -4,7 +4,7 @@ import { FinanceDraftMutationResultSchema, FinanceDraftReceiptReadbackSchema,
   FinanceDraftRecordSchema, FinanceDraftWriteSchema, FinanceDraftDeleteSchema,
   type FinanceDraftRecord } from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
-import { draftKey, useDraft } from '../../navigation/useDraft'
+import { draftKey, useDraft } from '../../hooks/useDraft'
 import { readTeamContentContext, isCurrentTeamContent, runInTeamContent } from '../../lib/team-content-context'
 import { readStored, writeStored } from '../../lib/draft-storage'
 import { useFinancePageAdmission } from '../finance-page-read'

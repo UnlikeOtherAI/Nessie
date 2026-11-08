@@ -1,28 +1,17 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { useOptionalAuthSession } from '../providers/AuthSessionProvider'
-import { sectionFeatureEnabled } from '../navigation/section-feature-flags'
+import { useFinancePageAdmission } from '../providers/useFinancePageAdmission'
 import { readTeamContentContext, subscribeTeamContent, runInTeamContent, isCurrentTeamContent } from '../lib/team-content-context'
-import { useOverlayLayerCovered } from '../navigation/overlay-layer'
 import { financeClientKeys } from './finance-clients/keys'
 import { FINANCE_CLIENT_LEASE_MS, financeLeaseValid } from './finance-clients/model'
 
-export const useFinancePageAdmission = () => {
-  const session = useOptionalAuthSession()
-  const me = session?.me
-  const content = useSyncExternalStore(subscribeTeamContent, readTeamContentContext)
-  const enabled = Boolean(me?.context.teamId && sectionFeatureEnabled('finance', Boolean(me?.user.superAdmin)))
-  const identity = JSON.stringify([content.generation, me?.user.id, me?.session.sessionId,
-    me?.context.organizationId, me?.context.teamId, enabled])
-  return { enabled, identity, principalId: me?.user.id, organizationId: me?.context.organizationId,
-    teamId: me?.context.teamId }
-}
+export { useFinancePageAdmission } from '../providers/useFinancePageAdmission'
 
 /** Private, short-lived page reads only; never persisted, shared with demo, or reused on remount. */
 export const useFinancePageRead = <T>(key: readonly unknown[], load: () => Promise<T>, enabled: boolean) => {
   const admission = useFinancePageAdmission()
   const content = useSyncExternalStore(subscribeTeamContent, readTeamContentContext)
-  const covered = useOverlayLayerCovered()
+  const { covered } = admission
   const [cycle, setCycle] = useState(0)
   const [visible, setVisible] = useState(() => document.visibilityState !== 'hidden')
   const generation = useRef({ value: 0 })

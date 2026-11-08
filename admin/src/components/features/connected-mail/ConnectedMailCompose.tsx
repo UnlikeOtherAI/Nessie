@@ -10,7 +10,7 @@ import {
   type MailComposeCardRecord,
 } from '@nessie/schemas'
 
-import { draftKey, useDraft } from '../../../navigation/useDraft'
+import { draftKey, useDraft } from '../../../hooks/useDraft'
 import { FormField } from '../../shared/FormField'
 import { Input } from '../../shared/FormControls'
 import { ComposerAttachments } from '../channels/ComposerAttachments'

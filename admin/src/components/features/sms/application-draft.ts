@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
-import { draftKey, useDraft } from '../../../navigation/useDraft'
+import { draftKey, useDraft } from '../../../hooks/useDraft'
 import { smsErrorMessage, type SmsErrorDetail } from '../../../facades/sms/error-message'
 import { useSmsAction } from '../../../facades/sms/hooks'
 import { smsKeys } from '../../../facades/sms/keys'
