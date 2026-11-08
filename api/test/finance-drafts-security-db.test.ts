@@ -46,7 +46,7 @@ dbTest('original carrier and canonical roles govern draft reads; serialized clai
     bindings: [{ actorType: 'role', actorId: 'owner' }] })
   f.state.actor.actor.roles = ['owner']
   await assert.rejects(f.drafts.get(f.state.actor, body.draftId), { code: 'FINANCE_DRAFT_POLICY_DENIED' })
-  f.human.state.role = 'owner'; await f.human.admit()
+  f.human.state.role = 'owner'; f.state.actor = await f.human.admit()
   assert.equal((await f.drafts.get(f.state.actor, body.draftId)).revision, 1)
 })
 dbTest('archive withdrawal after CRM I/O prevents the pending native commit', { timeout: 20000 }, async t => {

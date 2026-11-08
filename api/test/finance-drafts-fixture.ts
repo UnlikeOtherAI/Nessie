@@ -4,7 +4,6 @@ import type { FileService } from '@nessie/runtime'
 import { FinanceDraftContentSchema } from '@nessie/schemas'
 import { createFinanceClientFixture, FINANCE_TEST_ENDPOINT } from './finance-clients-fixture.js'
 import { createFinanceDraftService } from '../src/services/finance-drafts/service.js'
-import { createFinanceDraftHumanAuthority } from './finance-drafts-authority.fixture.js'
 import { registerFinanceDraftRoutes } from '../src/routes/finance-drafts.js'
 import { createPolicyRule } from '../src/services/policy-rules.js'
 import type { RouteDeps } from '../src/routes/types.js'
@@ -14,7 +13,7 @@ export const createFinanceDraftFixture = async () => {
   const f = await createFinanceClientFixture()
   const capability = await f.service.capabilities(f.state.actor)
   if (capability.state !== 'ready') throw Error('Fixture CRM binding is not ready')
-  const human = await createFinanceDraftHumanAuthority(f)
+  const human = f.human
   const reference = { organizationId: f.org.id, teamId: f.team.id, provider: 'deepcrm' as const,
     authorityBindingId: capability.binding.authorityBindingId,
     nativeObjectId: f.state.companyObjectId, nativeRecordId: 'record-1' }
