@@ -438,5 +438,11 @@
     "newSupplier": "Neuer Lieferant",
     "newTemplate": "Neue Vorlage",
     "newTransaction": "Neue Transaktion"
+  },
+  "statementPresentation": {
+    "entry": "Buchung",
+    "date": "Datum",
+    "sourceRow": "Ausgeschlossene Quellzeile",
+    "reason": "Grund"
   }
 }

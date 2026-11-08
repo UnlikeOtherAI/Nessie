@@ -27,9 +27,10 @@ export type MockNode = {
 }
 export type FinanceNodePresentation =
   | { kind: 'facts'; label: string; value: string; numericRows?: number[] }
-  | { kind: 'table'; numericColumns?: string[]; stack?: boolean }
+  | { kind: 'table'; numericColumns?: string[]; stack?: boolean; rowKey?: string; controlColumn?: string
+      rowActions?: Record<string, { id: string; actions: MockAction[] }> }
   | { kind: 'calendar' }
-  | { kind: 'record'; numericValue?: boolean }
+  | { kind: 'record'; numericValue?: boolean; table?: boolean }
 export type MockScreen = {
   id: string
   content: MockNode[]

@@ -343,6 +343,9 @@ passes originating page/query/control identity through the shared route opener;
 one task address. Dismissal runs the declared authored Cancel/Back command before
 returning to the origin; cold links reconstruct the declared owning page. Origin
 metadata expires with the Finance epoch and selected-team generation.
+The saved-import-mapping picker declares command-free dismissal: Cancel, Close,
+Escape and Back return through that origin without applying the selected mapping;
+only its record action dispatches Apply.
 
 The [compact-task implementation report](../testing/finance-mock/completeness-20261107/implementation/compact-tasks.md)
 records route dispositions, focused checks and the bounded verification scope.
