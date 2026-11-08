@@ -40,6 +40,8 @@ import { ledgerMovementForScreen } from './ledger-identity'
 import { beginFileSelection, finishFileSelection, fileScreens, inspectReceiptFile } from './receipt-files'
 import { editIntakeField, intakeFieldValues } from './intake-rules'
 import { isReceiptSourceScreen, receiptOriginal } from './receipt-source'
+import { actorForScreen, agentFieldValues } from './agent-model'
+import { handleFinanceExportFile } from './agent-file-actions'
 
 const loadScreens = async (phone: boolean) => {
   const [desktop, mobile] = await Promise.all([import('./data/desktop.json'),
@@ -64,6 +66,9 @@ export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId, reportS
   }, [stored, receiptId, screenId, reportSourceId])
   const { openAttachment, attachmentViewer } = useAttachmentViewer(null)
   const [downloadFailed, setDownloadFailed] = useState(false)
+  const exportSurface = useMemo(() => ({ screenId, epoch: snapshot.epoch, controller: new AbortController() }),
+    [screenId, snapshot.epoch])
+  useEffect(() => () => exportSurface.controller.abort(), [exportSurface])
   useEffect(() => {
     if (Object.hasOwn(navigation.destinations, screenId)) {
       updateFinanceMock(current => current.menuScreen === screenId ? current : { ...current, menuScreen: screenId })
@@ -87,6 +92,8 @@ export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId, reportS
   const navigate = (route: string) => act([{ type: 'navigation', targetRoute: route }])
   const act = (actions: MockAction[], nodeId?: string) => {
     if (teamContext.signal.aborted) return
+    if (handleFinanceExportFile(snapshot, nodeId, teamContext, openAttachment, updateFinanceMock,
+      route => { if (!exportSurface.controller.signal.aborted) void open(`/finance/${route}`) })) return
     if (phone && nodeId !== 'finance-menu-doorway'
       && (navigation.controls as Record<string, string>)[nodeId ?? ''] === 'financeMenu') {
       void open('/finance')
@@ -151,7 +158,7 @@ export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId, reportS
       ...ledgerFieldValues(screenId, snapshot),
       ...Object.fromEntries(Object.entries(snapshot.fields).filter(([key]) => key.startsWith(`${screenId}:`))
         .map(([key, value]) => [key.slice(screenId.length + 1), value])), ...settingsFieldValues(snapshot, screenId),
-      ...intakeFieldValues(snapshot, screenId) },
+      ...intakeFieldValues(snapshot, screenId), ...agentFieldValues(snapshot, screenId) },
     act, navigate,
     files: fileScreens.has(screenId) ? (_id, files) => {
       const epoch = snapshot.epoch
@@ -198,7 +205,7 @@ export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId, reportS
     icon: 'plus' as const, compact: phone,
     onSelect: () => act(node.interaction ?? [], node.id),
   }))
-  const actor = screenId === 'agent_personal' ? 'Personal assistant' : String(snapshot.state.finance_actor ?? 'CFO')
+  const actor = actorForScreen(snapshot, screenId)
   const pageView = <div className="flex h-full min-h-0 min-w-0 flex-col" data-finance-screen={screenId}>
     <ScreenHeader title={title ?? t('notFound')} wrapTitle flowOwnsBack={Boolean(back)}
       onBack={back ? () => act(back.interaction ?? [], back.id) : undefined}

@@ -107,7 +107,8 @@ export const projectReceiptRecord = (source: MockScreen, id: string, session: Fi
     if (node.id === 'paragraph_1795') return { ...node, props: { ...node.props,
       text: `Receipt ${amount(receipt)}. Linked transaction −£120.00 GBP. Evidence linking does not change either amount.` } }
     if (['paragraph_2511', 'paragraph_2513', 'paragraph_2521'].includes(node.id) && receipt.delivery) return {
-      ...node, props: { ...node.props, text: `Xero: ${receipt.delivery.status} · ${receipt.delivery.id}`
+      ...node, props: { ...node.props, ...receipt.delivery.localOnly ? { textKey: 'agentTasks.xeroRecorded' } : {},
+        text: `Xero: ${receipt.delivery.status} · ${receipt.delivery.id}`
         + ` · ${receipt.delivery.values.total} ${currencyCode(receipt.delivery.values.currency)}`
         + ` · reviewed version ${receipt.delivery.sourceRevision}` },
     }

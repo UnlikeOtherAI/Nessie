@@ -1,5 +1,5 @@
 import { financeField, type FinanceCommand, type FinanceTransition } from './finance-records'
-import { updateBusiness, minorUnits, invoiceTotals, settlements, selectInvoice } from './business-model'
+import { updateBusiness, minorUnits, invoiceTotals, settlements } from './business-model'
 
 export const reduceInvoiceLifecycle = (command: FinanceCommand, transition: FinanceTransition): FinanceTransition => {
   let { session, destination } = transition
@@ -37,28 +37,6 @@ export const reduceInvoiceLifecycle = (command: FinanceCommand, transition: Fina
     const next = { ...record, status: 'cancelled' as const, cancellationReason: reason,
       history: [...record.history, `Cancelled · ${reason}`] }
     session = updateBusiness(session, { invoices: { ...b.invoices, inv015: next }, error: undefined })
-  }
-  const sending = nodeId === 'button_1717' || nodeId === 'button_3443' || nodeId === 'button_2462'
-  if (sending) {
-    const invoiceId = nodeId === 'button_2462' ? 'inv013' : 'inv015'
-    const record = selectInvoice(session, invoiceId)
-    const id = `${invoiceId}-${nodeId === 'button_2462' ? 'reminder' : 'send'}`
-    if (record.status !== 'issued' || settlements(session, invoiceId).due === 0) {
-      return { session: updateBusiness(session, { error: 'settlement' }), destination: screen }
-    }
-    if (!b.deliveries[id]) {
-      const subject = nodeId === 'button_2462' ? financeField(session, screen, 'input_2459', `Reminder: invoice ${record.reference}`)
-        : `Invoice ${record.reference} from Northstar Studio`
-      const message = nodeId === 'button_2462' ? financeField(session, screen, 'textarea_2939', '')
-        || `Please arrange payment of ${record.reference}.` : financeField(session, screen, 'input_1715',
-          `Please find invoice ${record.reference} attached, due ${record.due}.`)
-      if (!subject.trim() || !message.trim()) return { session: updateBusiness(session, { error: 'delivery' }), destination: screen }
-      session = updateBusiness(session, { deliveries: { ...b.deliveries, [id]: { id, invoiceId, subject, message,
-        recipient: 'accounts@oak.example', reference: record.reference, currency: record.currency,
-        amount: invoiceTotals(record).total, outcome: 'sent' } },
-        invoices: { ...b.invoices, [invoiceId]: { ...record, history: [...record.history, `Sent · ${subject} · ${message}`] } },
-        error: undefined })
-    }
   }
   if (nodeId === 'button_3159' && !b.deliveries['inv015-send']) destination = 'agent_send'
   if (nodeId === 'button_3162' && !b.deliveries['inv013-reminder']) destination = 'agent_reminder'

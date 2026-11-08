@@ -3,7 +3,8 @@ import { businessDestination, reduceBusinessRecord } from './business-record'
 import { ledgerDerivedStateKeys, ledgerDestination, reduceLedgerRecord, transitionLedgerIdentity } from './ledger-record'
 import { receiptDestination, reduceReceiptRecord } from './receipt-record'
 import { reduceReportRecord } from './report-record'
-import { financeField, type FinanceCommand, type FinanceSession, type FinanceTransition } from './finance-records'
+import type { FinanceCommand, FinanceSession, FinanceTransition } from './finance-records'
+import { agentDestination, gateAgentCommand, reduceAgentRecord } from './agent-record'
 import { reduceScheduleRecord, scheduleDestination } from './schedule-record'
 import { reduceTemplateRecord } from './template-record'
 import { reduceCategoryRecord } from './category-record'
@@ -14,6 +15,8 @@ import { reduceIntakeRule } from './intake-rules'
 
 /** One local transition commits authored state, record changes and its destination together. */
 export const applyFinanceCommand = (current: FinanceSession, command: FinanceCommand): FinanceTransition => {
+  const blocked = gateAgentCommand(current, command)
+  if (blocked) return blocked
   const state = { ...current.state }
   let destination: string | undefined
   for (const action of command.actions) {
@@ -22,11 +25,6 @@ export const applyFinanceCommand = (current: FinanceSession, command: FinanceCom
     }
     if (action.type === 'toggle' && action.stateKey) state[action.stateKey] = !state[action.stateKey]
     if (action.type === 'navigation') destination = action.targetRoute?.replace(/^m_/, '')
-  }
-  const messageFields: Record<string, string> = { agent_request: 'textarea_1615', agent_personal: 'textarea_2507' }
-  if (destination === 'agent_received' && messageFields[command.screen]) {
-    const message = financeField(current, command.screen, messageFields[command.screen]!)
-    if (message.trim()) state.finance_task = message
   }
   if (command.screen === 'accounts' && destination === 'account') state.report_category_scope = false
   let result: FinanceTransition = transitionLedgerIdentity(command, { destination,
@@ -38,12 +36,13 @@ export const applyFinanceCommand = (current: FinanceSession, command: FinanceCom
   for (const reduce of [reduceScheduleRecord, reduceTemplateRecord, reduceCategoryRecord,
     reduceRateRecord, reducePreferencesRecord, reduceReceiptFiles, reduceIntakeRule]) result = reduce(command, result)
   result = reduceReportRecord(command, result, current)
+  result = reduceAgentRecord(command, result, current)
   if (result.destination) result.destination = resolveFinanceDestination(result.destination, result.session)
   return result
 }
 
 export const resolveFinanceDestination = (route: string, session: FinanceSession): string => {
   const id = route.replace(/^m_/, '')
-  return scheduleDestination(receiptDestination(ledgerDestination(businessDestination(id, session),
-    session), session), session)
+  return agentDestination(scheduleDestination(receiptDestination(ledgerDestination(businessDestination(id, session),
+    session), session), session), session)
 }
