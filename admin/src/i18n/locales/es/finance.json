@@ -183,6 +183,7 @@
     "editSupplier": "Editar proveedor",
     "clearSearch": "Borrar búsqueda",
     "supplierDefaults": "Valores predeterminados del proveedor",
-    "aliases": "También conocido como: {{names}}"
+    "aliases": "También conocido como: {{names}}",
+    "categorySuggestion": "Categoría sugerida: {{category}}. Confírmala y comprueba los importes con el documento original."
   }
 }

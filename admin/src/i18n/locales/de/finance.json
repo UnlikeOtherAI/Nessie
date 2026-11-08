@@ -183,6 +183,7 @@
     "editSupplier": "Lieferanten bearbeiten",
     "clearSearch": "Suche löschen",
     "supplierDefaults": "Lieferantenvorgaben",
-    "aliases": "Auch bekannt als: {{names}}"
+    "aliases": "Auch bekannt als: {{names}}",
+    "categorySuggestion": "Vorgeschlagene Kategorie: {{category}}. Bestätigen Sie sie und prüfen Sie dann die Beträge anhand des Originals."
   }
 }

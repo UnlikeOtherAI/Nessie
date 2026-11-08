@@ -30,7 +30,8 @@ export const chooseReceiptSupplier = (session: FinanceSession, receiptId: string
   const values = { ...session.records.receipts.drafts[receiptId]?.values ?? receipt.values,
     supplierId: supplier.id }
   if (!useDefaults) values.supplier = supplier.name
-  const unassigned = !saved || !saved.values.supplierId && !saved.values.supplier.trim()
+  const unassigned = !saved || saved.revision === 0 && saved.status === 'Needs review'
+    && !saved.values.supplierId && !saved.values.supplier.trim()
   if (useDefaults || unassigned) {
     const defaults = supplierDefaults(session, supplier.id)!
     values.category = defaults.category
@@ -62,8 +63,9 @@ export const supplierDocumentTotals = (session: FinanceSession,
   }
   // CN-1082 is the existing independent business credit, owned by OfficeLab even after purchase deletion.
   if (selectSupplier(session, supplierId)?.id === selectSupplier(session, 'office')?.id) {
+    const total = (totals.GBP ?? 0) - settlements(session, 'cn1082').total
     totals.GBP = Object.hasOwn(totals, 'GBP') && totals.GBP === undefined ? undefined
-      : (totals.GBP ?? 0) - settlements(session, 'cn1082').total
+      : Number.isSafeInteger(total) ? total : undefined
   }
   return totals
 }
