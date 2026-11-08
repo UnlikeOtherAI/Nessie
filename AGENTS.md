@@ -5,7 +5,7 @@ Initialize the public `executor/` submodule with `git submodule update --init --
 When designing or building UI in the admin or Nessie, consult [the UI design skill](skills/ui-design/SKILL.md).
 
 Human execution-key enrollment stays outside page tools and follows [the enrollment UI contract](docs/testing/t3-execution-issuer-ui.md).
-Original catalog WebMCP uses the existing directory and shared method table under [catalog page tools](docs/testing/t3-catalog-webmcp.md).
+Original catalog WebMCP uses the existing directory, shared method table and local-only `test:ui:t3-catalog` gate under [catalog page tools](docs/testing/t3-catalog-webmcp.md).
 
 MCP launch retries use the broker's persisted-attempt guard and [receipt reconciliation](docs/plans/2026-11-07-t3-coding-sessions/broker-intake.md#launch-receipt-reconciliation), never a replacement reader or command.
 

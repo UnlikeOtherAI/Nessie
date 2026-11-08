@@ -42,14 +42,15 @@ export const retainedImportToolFixture = (executorId = ids.executor) => {
   const base = '/api/retained-t3-import'
   const currentIssuer = () => ({ ...review, status: issuerStatus })
   const currentGrant = () => ({ ...grant, status: grantStatus })
-  const get = async (path: string) => {
+  type ResponseSchema = { parse(value: unknown): unknown }
+  const get = async (path: string, schema: ResponseSchema) => {
     calls.push({ method: 'GET', path })
     beforeRead?.()
     if (denied) throw new ApiClientError('PRIVATE ERROR', 'SCOPE_ENTITLEMENT_DENIED', 403)
-    if (path.startsWith(`${base}/issuers?`)) return { offers: [offer], enrollments: [currentIssuer()] }
-    if (path === `${base}/issuer-enrollments/${ids.enrollment}`) return currentIssuer()
-    if (path.startsWith(`${base}/grants?`)) return [currentGrant()]
-    if (path === `${base}/grants/${ids.grant}`) return currentGrant()
+    if (path.startsWith(`${base}/issuers?`)) return schema.parse({ offers: [offer], enrollments: [currentIssuer()] })
+    if (path === `${base}/issuer-enrollments/${ids.enrollment}`) return schema.parse(currentIssuer())
+    if (path.startsWith(`${base}/grants?`)) return schema.parse([currentGrant()])
+    if (path === `${base}/grants/${ids.grant}`) return schema.parse(currentGrant())
     throw new Error('Unexpected fixture read')
   }
   const mutate = async (method: string, path: string, body?: unknown) => {
@@ -68,9 +69,10 @@ export const retainedImportToolFixture = (executorId = ids.executor) => {
     return result
   }
   const api = { get,
-    post: (path: string, body: unknown, _headers: unknown, _schema: unknown, options?: { signal?: AbortSignal }) => {
+    post: (path: string, body: unknown, _headers: unknown, schema: ResponseSchema,
+      options?: { signal?: AbortSignal }) => {
       if (options?.signal) mutationSignals.push(options.signal)
-      return mutate('POST', path, body)
+      return mutate('POST', path, body).then(value => schema.parse(value))
     },
     delete: (path: string, _body: unknown, options?: { signal?: AbortSignal }) => {
       if (options?.signal) mutationSignals.push(options.signal)
