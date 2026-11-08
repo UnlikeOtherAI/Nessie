@@ -18,6 +18,7 @@ if (!output || !isAbsolute(output) || !external)
   throw Error('Set FINANCE_BOOKS_SHOTS_DIR to an absolute evidence directory outside this checkout')
 const revision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repo, encoding: 'utf8' }).trim()
 const copy = JSON.parse(await readFile(resolve(repo, 'admin/src/i18n/locales/en-GB/apps.json'), 'utf8')).books
+const policyCopy = JSON.parse(await readFile(resolve(repo, 'admin/src/i18n/locales/en-GB/operations.json'), 'utf8')).policy
 const sourceUrl = '/@fs/' + repo.replaceAll('\\', '/') + '/packages/site-agent-browser/src/index.ts'
 const evidence = []; const failures = []
 let browser; let completed = false
@@ -37,7 +38,7 @@ try {
     try {
       await page.goto(base)
       await page.getByTestId('app-detail-tab-accounts').click()
-      assert.equal(await page.getByTestId('finance-books-setup').count(), 0)
+      await page.getByTestId('finance-books-setup').waitFor({ state: 'detached' })
       await page.getByTestId('app-detail-tab-about').click()
       const setup = page.getByTestId('finance-books-setup')
       await setup.getByText('Synthetic studio books', { exact: false }).waitFor()
@@ -105,6 +106,28 @@ try {
         await take(state, viewport.width, mode + '-failed'); throw error
       } finally { await state.close() }
     }
+    const policyPage = await browser.newPage({ viewport })
+    try {
+      await policyPage.goto(base + '?mode=viewDenied&role=admin')
+      await policyPage.getByTestId('finance-books-setup').getByText(copy.errors.viewDenied, { exact: true }).waitFor()
+      await policyPage.getByRole('button', { name: copy.accessRules, exact: true }).click()
+      await policyPage.getByTestId('policy-home').waitFor()
+      await policyPage.getByRole('button', { name: policyCopy.createTitle, exact: true }).click()
+      const dialog = policyPage.getByRole('dialog')
+      await dialog.getByRole('combobox', { name: policyCopy.resourceType }).selectOption('finance_books')
+      const action = dialog.getByRole('combobox', { name: policyCopy.actionLabel })
+      assert.deepEqual(await action.locator('option').evaluateAll(options => options.map(option => option.value)),
+        ['view', 'admin'])
+      await action.selectOption('admin')
+      await dialog.getByText(policyCopy.financeBooksScope, { exact: true }).waitFor()
+      await take(policyPage, viewport.width, 'access-rule-books')
+      await policyPage.keyboard.press('Escape')
+      await dialog.waitFor({ state: 'detached' })
+      assert.equal(await policyPage.evaluate(() => window.__financeBooksFixture.state.calls
+        .filter(call => call.method === 'POST').length), 0)
+    } catch (error) {
+      await take(policyPage, viewport.width, 'access-rule-failed'); throw error
+    } finally { await policyPage.close() }
   }
   completed = true
 } catch (error) { failures.push(error.stack ?? String(error)); throw error }

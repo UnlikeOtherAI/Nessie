@@ -2,8 +2,11 @@
 
 This is the ownership prerequisite of W07a, implemented as configuration source.
 It is not acceptance of W07a. All 117 central evaluations remain unchecked.
-The database, package, component and headless tests below are authored and
-**unexecuted** in this implementation tranche.
+The original worker evidence below is a source handoff. Integrated execution is
+recorded separately in [the evidence record](clients-finance-evidence.md). At
+20b593abb5 on Maxis, forward deployment and all 55 API/database, two schema and
+one Xero identity cases passed with no skips. Fresh installation and rendered
+acceptance remain pending.
 
 The other four receivables prerequisites remain unavailable:
 current Finance invoice-read admission, reviewed provider-contact/client
@@ -264,3 +267,7 @@ The coordinator integrated worker f86833e64290da9294453d79266836534cebb4fc and e
 Source review replaced the separate response-completion freshness window with useFinancePageRead, the same private request-start lifecycle used by Clients and drafts. Books mutations now require a current mounted read at dispatch and delivery and reject expired, hidden, covered or replaced contexts. Two additional local component cases hold successful reads/preparations past 30 seconds and require no source label, checkbox or ownership PUT. These cases are authored and unexecuted. The focused schema, Xero identity, API and local-only component commands are registered in the [focused catalog](focused-gates/clients-finance.md); the browser-only finance-books schema and barrel export are included in the native consumer audit.
 
 The headless runner enters Books ownership through the actual Accounts → About tabs, waits for each exact refusal, exercises retry, and checks private confirmation content through the real page-inspection boundary. Output must be an absolute directory outside the checkout. Its manifest records revision, host, completion, failures and captured states even after a journey failure. These additions await execution.
+
+The subsequent 20261108040002_finance_books_provider_fences migration is also required. It scopes locks/version changes to first-party Xero or retained Finance evidence and adds per-connection guards for provider activation and catalogue reassignment. The 31 new PostgreSQL cases passed in the 20b593abb5 run. See [the source and race handoff](../plans/2026-11-07-clients-finance/build-reviews/books-provider-fences.md) for Read Committed versus stronger snapshot behavior and nonblocking retry semantics.
+
+The browser fixture now mounts the actual Access rules page. An explicit synthetic organisation-admin scenario opens the existing Create rule dialog, selects Finance books, checks that only View/Admin are offered, reads the selected-team guidance and cancels without creating a grant. The ordinary member scenario keeps the page’s real administration refusal. This verifies the changed form and doorway only; it is not live grant management or a declaration on a person’s behalf.
