@@ -1,7 +1,7 @@
 import type { ExecutorT3Relay, Prisma, PrismaClient } from '@prisma/client'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import { decodeExecutorT3LaneOperation, decodeExecutorT3LaneReply, encodeExecutorT3LaneReply,
-  T3_LANE_LIMITS, type T3LaneExchangeResult } from '@nessie/schemas/t3-session'
+  T3_LANE_LIMITS, isRetainedT3LaneOperation, type T3LaneExchangeResult } from '@nessie/schemas/t3-session'
 import { authorizeExecutorDaemonControlCall, authorizeExecutorDaemonControlCallInTransaction }
   from '../../executor-daemon.js'
 import { decryptExecutorCommandJson, encryptExecutorCommandJson } from '../../executor-command-codec.js'
@@ -12,6 +12,8 @@ import { lockT3BrokerAuthorities, type T3BrokerAuthorization } from './authority
 import { recordT3RuntimeAnnouncements, resolveT3BrokerRouting } from './routing.js'
 import { T3EnvironmentError } from '../authorization/errors.js'
 import { retireT3Relay } from './retire.js'
+import { prepareT3CatalogOffer } from './catalog-offer.js'
+import { ExecutorError } from '../../executor-errors.js'
 
 export type T3BrokerDeps = {
   prisma: PrismaClient; encryptionKeyRing: EncryptionKeyRingInput; authorization: T3BrokerAuthorization;
@@ -22,8 +24,10 @@ export const t3RelayKey = (row: Pick<ExecutorT3Relay, 'executorId' | 'environmen
 })
 export function relayOperation(deps: Pick<T3BrokerDeps, 'encryptionKeyRing'>, row: ExecutorT3Relay) {
   requireT3(row.requestCiphertext, 'T3_LANE_CLOSED')
-  const request = decodeExecutorT3LaneOperation(
-    decryptExecutorCommandJson(deps.encryptionKeyRing, row.requestCiphertext).request)
+  const encoded = decryptExecutorCommandJson(deps.encryptionKeyRing, row.requestCiphertext).request
+  requireT3(t3RelayDigest(deps.encryptionKeyRing, encoded, row.fingerprintKeyVersion).digest === row.requestDigest,
+    'T3_LANE_CORRELATION')
+  const request = decodeExecutorT3LaneOperation(encoded)
   requireT3(request.executorId === row.executorId && request.environmentId === row.environmentId
     && request.correlationId === row.correlationId && request.connectionEpoch === row.connectionEpoch.toString()
     && request.runtimeGeneration === row.runtimeGeneration, 'T3_LANE_CORRELATION')
@@ -66,6 +70,7 @@ export async function exchangeExecutorT3Operations(deps: T3BrokerDeps, input: un
       const authority = prepared.get(JSON.stringify([row.environmentId, row.correlationId]))
       try {
         requireT3(authority, 'T3_LANE_AUTHORITY_EXPIRED')
+        requireT3(isRetainedT3LaneOperation(authority.admission.request), 'T3_OPERATION_UNBOUND')
         await authority.consume(tx)
         const routing = await resolveT3BrokerRouting(tx, {
           ...row, connectionEpoch: row.connectionEpoch.toString(),
@@ -149,13 +154,20 @@ export async function exchangeExecutorT3Operations(deps: T3BrokerDeps, input: un
       }
       if (row.state === 'queued' || row.state === 'offered' && !active.has(JSON.stringify([row.environmentId, row.correlationId]))) {
         if (result.offers.length >= T3_LANE_LIMITS.exchangeFrames) continue
-        const request = decryptExecutorCommandJson(deps.encryptionKeyRing, row.requestCiphertext!).request
-        // This decode protects against stale or substituted persisted envelopes.
-        relayOperation(deps, row)
-        result.offers.push({ request: request as T3LaneExchangeResult['offers'][number]['request'],
-          ...(authority.provenance ? { provenance: authority.provenance } : {}),
-          requestDigest: row.requestDigest, expiresAt: row.expiresAt.toISOString() })
-        await tx.executorT3Relay.update({ where: t3RelayKey(row), data: { state: 'offered' } })
+        // Reserve the maximum descriptor/request bytes before issuing a lease;
+        // a full batch must not mint unsent descriptors or stall on its own size.
+        if (Buffer.byteLength(JSON.stringify(result.offers)) + T3_LANE_LIMITS.requestBytes
+          + T3_LANE_LIMITS.controlBytes > T3_LANE_LIMITS.frameBytes) continue
+        try {
+          result.offers.push(await prepareT3CatalogOffer(tx, deps, row, authority.admission, relayOperation(deps, row)))
+        } catch (error) {
+          if (!(error instanceof T3EnvironmentError) && !(error instanceof T3BrokerError)
+            && !(error instanceof ExecutorError)) throw error
+          await retireT3Relay(tx, row)
+          result.controls.push({ environmentId: row.environmentId, correlationId: row.correlationId,
+            state: 'cancel', nextOrdinal: 0 })
+          continue
+        }
         if (row.commandId) await tx.executorT3Delivery.updateMany({ where: {
           executorId: row.executorId, environmentId: row.environmentId, correlationId: row.correlationId,
           state: 'prepared',

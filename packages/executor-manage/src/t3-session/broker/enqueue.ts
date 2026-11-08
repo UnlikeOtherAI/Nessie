@@ -1,6 +1,6 @@
 import { Prisma } from '@prisma/client'
 import { AuthorizedActionContextSchema, captureActorAuthorityReference, type AuthorizedActionContext } from '@nessie/schemas'
-import { encodeExecutorT3LaneOperation, decodeExecutorT3LaneOperation, isExecutorT3Stream,
+import { encodeExecutorT3LaneOperation, decodeExecutorT3LaneOperation, isExecutorT3Stream, isRetainedT3LaneOperation,
   T3_LANE_LIMITS, type ExecutorT3LaneOperation } from '@nessie/schemas/t3-session'
 import { fingerprintT3Command, requireSameT3Command } from '@nessie/schemas/t3-session/server'
 import { encryptExecutorCommandJson } from '../../executor-command-codec.js'
@@ -26,6 +26,7 @@ export async function enqueueT3Operation(deps: T3BrokerDeps, credential: T3Broke
   readerId: string, operation: ExecutorT3LaneOperation, now = new Date(), initiation?: T3OperationInitiation) {
   const encoded = encodeExecutorT3LaneOperation(operation)
   const request = decodeExecutorT3LaneOperation(encoded)
+  requireT3(isRetainedT3LaneOperation(request), 'T3_OPERATION_UNBOUND')
   requireT3(Buffer.byteLength(JSON.stringify(encoded)) <= T3_LANE_LIMITS.requestBytes, 'T3_LANE_CAPACITY')
   const authority = await deps.authorization.prepare(request, credential, undefined, initiation)
   const reference = captureActorAuthorityReference(authority.actor)
@@ -52,7 +53,7 @@ export async function enqueueT3Operation(deps: T3BrokerDeps, credential: T3Broke
     const count = await tx.executorT3Relay.count({ where: { executorId: request.executorId,
       state: { in: ['queued', 'offered', 'responding'] } } })
     requireT3(count < T3_LANE_LIMITS.active, 'T3_LANE_CAPACITY')
-    const expiresAt = new Date(now.getTime() + T3_LANE_LIMITS.leaseMs)
+    const expiresAt = new Date(Math.min(now.getTime() + T3_LANE_LIMITS.leaseMs, Date.parse(authority.deadline)))
     if (authority.purpose === 'command') requireT3(request.kind === 'request' && request.commandId,
       'T3_COMMAND_ID_REQUIRED')
     if (authority.purpose === 'command' && request.kind === 'request' && request.commandId) {

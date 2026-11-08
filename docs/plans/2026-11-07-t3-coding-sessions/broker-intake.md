@@ -215,6 +215,29 @@ auth routes, gateway codecs, admin components and personal state are untouched.
 
 ## Authenticated finite read doorway
 
+### Signed retained offer composition
+
+The offer transaction now calls the integrated
+`consumeT3OperationCatalogLeases(tx, admission)` after the real machine verifier,
+opaque batch prelocks and current source admission. It encrypts the returned
+descriptors beside the original request in the existing relay spool. A retry
+calls `consumeT3OperationCatalogLeaseReplay` on those exact saved descriptors;
+an already-offered attempt with no descriptors is refused. No transcript, token
+table or alternate transport is added.
+
+The original request, admission and spool must match the relay HMAC. The offer
+deadline is capped by the admission, relay and every descriptor; user polling
+does not renew it. Source or replay denial retires demand. Only the public
+retained implementation ceiling (eight finite RPCs and five HTTP reads) can
+enqueue or receive an offer. Actual targets and result projection narrow this
+further; commands, conditional refresh and streams stay unavailable.
+
+The real-PG forged-admission fixture covers first issue and saved replay without
+changing the stored spool or expiry. It is authored and unrun. Syntax parsing
+does not qualify UOA, PostgreSQL, native source consent or held runtime delivery.
+
+### Browser contract
+
 The browser-safe contract `@nessie/schemas/t3-session/finite-read` names
 `POST /api/executors/:executorId/t3/finite-reads`. Its body is
 `{environmentId, method, input}`. `T3FiniteReadBody` derives its correlated encoded
