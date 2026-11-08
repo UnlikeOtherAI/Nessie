@@ -18,6 +18,8 @@ export const createBooksFixture = async (nativeBooksId = randomUUID()) => {
   const url = new URL(process.env.DATABASE_URL!)
   url.searchParams.set('connection_limit', '8')
   const prisma = new PrismaClient({ datasources: { db: { url: url.href } } })
+  let closeHuman: (() => Promise<void>) | undefined
+  try {
   const suffix = randomUUID()
   const user = await prisma.user.create({ data: { superAdmin: true, uoaSub: 'books-user-' + suffix } })
   const org = await prisma.organization.create({ data: { externalOrgId: 'books-org-' + suffix } })
@@ -33,11 +35,12 @@ export const createBooksFixture = async (nativeBooksId = randomUUID()) => {
       organizationId: org.externalOrgId!, teamId: team.externalTeamId! } },
   })
   const human = await createFinanceHumanAuthority(prisma, original, [team.externalTeamId!, sibling.externalTeamId!])
+  closeHuman = human.close
   const state = { actor: await human.admit(), providerStatus: 200, nativeBooksId,
     providerConnectionId: randomUUID(), updatedDateUtc: '2026-11-08T00:00:00Z', omitIdentity: false }
   const catalog = await prisma.mcpCatalogEntry.create({ data: { organizationId: org.id,
     ownerUserId: user.id, label: 'Synthetic Xero', displayName: 'Synthetic Xero', name: 'books-fixture-' + suffix,
-    slug: 'books-fixture-' + suffix, authMethod: 'oauth2',
+    slug: 'books-fixture-' + suffix, description: 'Synthetic books ownership fixture', authMethod: 'oauth2',
     defaultTransportConfig: { transport: 'first_party', provider: 'xero' }, authConfig: {},
     visibility: 'public', status: 'published', moderationState: 'approved' } })
   const connection = await prisma.mcpServerInstance.create({ data: { organizationId: org.id,
@@ -87,4 +90,9 @@ export const createBooksFixture = async (nativeBooksId = randomUUID()) => {
   const close = async () => { await app.close(); await human.close(); await prisma.$disconnect() }
   return { prisma, user, org, project, team, sibling, human, state, catalog, connection, credentialRef, store,
     deps, service, grants, prepare, declaration, app, hooks, transport, close }
+  } catch (error) {
+    // Setup can fail before the test receives its cleanup callback. Preserve the failure and release its pool.
+    try { await closeHuman?.() } finally { await prisma.$disconnect() }
+    throw error
+  }
 }
