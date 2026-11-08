@@ -773,3 +773,7 @@ Screenshots are saved outside the worktree under `/tmp/nessie-connection-recover
 JavaScript lifecycle; a new mobile binary is needed for installed apps, and a
 physical-device offline/reconnect check remains distinct from this preview.
 Set `CHROMIUM_PATH` if Chromium is installed outside Playwright's browser cache.
+
+The iOS EAS post-install hook builds `@nessie/schemas` before Metro bundles the
+app, matching the local Android build prerequisite. A manual Xcode candidate
+also needs that generated workspace output from its exact source revision.
