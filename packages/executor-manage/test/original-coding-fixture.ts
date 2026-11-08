@@ -86,9 +86,10 @@ export const originalCodingFixture = async () => {
     return pollAuthorizedExecutorCommand(f.prisma, f.encryption, { ...payload,
       signature: signature('nessie.executor.daemon.poll.v1', payload) }, new Date(), { humanAuthority: f.admission })
   }
-  const result = async (commandId: string, sessionId: string) => {
+  const result = async (commandId: string, sessionId: string, replay = false) => {
     const answer = { success: true, content: [{ type: 'text', text: JSON.stringify({ sessionId, status: 'starting', agent: 'claude' }) }] }
-    for (const state of ['accepted', 'started', 'result_acknowledged'] as const) {
+    const states = replay ? ['result_acknowledged'] as const : ['accepted', 'started', 'result_acknowledged'] as const
+    for (const state of states) {
       const receipt = { commandId, state, occurredAt: new Date().toISOString(),
         ...(state === 'result_acknowledged' ? { resultDigest: executorCommandDigest(answer) } : {}) }
       const payload = { connectionEpoch: epoch, executorId: f.executorId, receipt }

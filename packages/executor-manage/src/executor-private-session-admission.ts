@@ -48,18 +48,33 @@ export const admitExecutorSessionStart = async (
   if (typeof text !== 'string') return
   let body: unknown
   try { body = JSON.parse(text) } catch { return }
-  if (!record(body) || typeof body.sessionId !== 'string' || !/^[0-9a-f]{8}-[0-9a-f-]{27}$/iu.test(body.sessionId)) return
+  if (!record(body) || typeof body.sessionId !== 'string'
+    || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/iu.test(body.sessionId)) return
+  const accepted = { executorId, sessionId: body.sessionId, ownerKey, generationId: original.generationId,
+    commandId, evidenceDigest: executorCommandDigest({
+      commandId, bindingId: command.bindingId, operationKey: command.binding.operationKey,
+      createdAt: command.createdAt.toISOString(), acknowledgedAt: command.acknowledgedAt?.toISOString(),
+      generationId: original.generationId, sessionId: body.sessionId, ownerKey, tool: 'session_start',
+    }) }
+  const previous = await tx.executorPrivateSessionAdmission.findFirst({ where: { OR: [
+    { commandId }, { executorId, sessionId: body.sessionId },
+  ] } })
+  const matches = (row: typeof previous) => row && row.executorId === accepted.executorId
+    && row.sessionId === accepted.sessionId && row.commandId === accepted.commandId
+    && row.generationId === accepted.generationId && row.ownerKey === accepted.ownerKey
+    && row.evidenceDigest === accepted.evidenceDigest
+  if (previous) {
+    if (!matches(previous)) throw new Error('EXECUTOR_SESSION_ADMISSION_CONFLICT')
+    return
+  }
   // A native/legacy session already reported without accepted start evidence is never adopted.
   const existing = await tx.executorHostSession.findUnique({ where: { executorId_sessionId: {
     executorId, sessionId: body.sessionId,
   } }, select: { firstObservedAt: true } })
   if (existing && (!existing.firstObservedAt || existing.firstObservedAt < command.createdAt)) return
-  await tx.executorPrivateSessionAdmission.createMany({ data: [{ executorId, sessionId: body.sessionId,
-    ownerKey, generationId: original.generationId, commandId, evidenceDigest: executorCommandDigest({
-      commandId, bindingId: command.bindingId, operationKey: command.binding.operationKey,
-      createdAt: command.createdAt.toISOString(), acknowledgedAt: command.acknowledgedAt?.toISOString(),
-      generationId: original.generationId, sessionId: body.sessionId, ownerKey, tool: 'session_start',
-    }) }], skipDuplicates: true })
+  await tx.executorPrivateSessionAdmission.createMany({ data: [accepted], skipDuplicates: true })
+  const committed = await tx.executorPrivateSessionAdmission.findUnique({ where: { commandId } })
+  if (!matches(committed)) throw new Error('EXECUTOR_SESSION_ADMISSION_CONFLICT')
 }
 
 export type PreparedExecutorSessionStartAdmission = Prepared

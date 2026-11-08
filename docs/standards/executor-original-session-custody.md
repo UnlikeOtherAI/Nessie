@@ -58,11 +58,13 @@ paths and existing retained rows are not rewritten. Unknown bound sessions
 remain unavailable even to the current pairing UUID. Existing bound executors
 without original owner evidence receive no migration backfill.
 
-`ExecutorHostSession.firstObservedAt` is a nullable server-only INSERT time with
+`ExecutorHostSession.firstObservedAt` is a nullable database-clock INSERT time with
 no migration default or backfill. It can only reject an old/unknown row during
 start-result association; it supplies no original human authority. Daemon
 `reportedAt` is never ordering evidence. The accepted unique start command/result
 and exact owner-generation receipt remain necessary even for a new observation.
+An identical accepted association is idempotent; a conflicting session or command
+association fails instead of silently reporting acceptance.
 
 Native/external history still needs an actual owner-specific import/association
 producer from T04/T05. Its source, original custody and native history must be
