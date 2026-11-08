@@ -66,6 +66,29 @@ be silently dropped because the initial twenty reports concentrated on core
 thread flows. Unavailable hardware/provider support is reported per capability;
 a full-platform/full-feature claim waits for that evidence.
 
+## Three-source acceptance
+
+The source filter extends P03/P04/P23/P31; it does not replace any T3 criterion.
+Exercise Dev and computer Sessions through their shared user-facing component:
+
+- All exposes entitled T3, native Codex and native Claude identities in labelled
+  source sections. An unavailable source is explicit, never an empty success.
+- T3 matches the complete original catalog at a common capture watermark and
+  identical explicit selection: exact IDs, membership, groups, group order and
+  row order across every page. Native rows do not fill gaps in that comparison.
+- Codex and Claude independently match their admitted native inventories;
+  provider use by a T3 thread never changes the thread's source.
+- A T3 thread and a native conversation with an exact admitted association both
+  remain reachable. Links retain each source's identity and independent access
+  checks. Equal raw IDs on different sources or computers remain distinct.
+- Changing source, computer or project filters preserves correct paging,
+  selection, drafts, deep links and Back behavior. Reconnect cannot mix caches
+  or apply another source's cursor. No hidden ambient project filter is added.
+
+Synthetic importer tests establish none of these rendered or live-inventory
+claims. Record the exercised revisions, source watermarks and actual outcomes
+for each machine and source before accepting this scope.
+
 ## Current mobile boundaries
 
 Preserve current mobile controls and backend compatibility for web/future forks.

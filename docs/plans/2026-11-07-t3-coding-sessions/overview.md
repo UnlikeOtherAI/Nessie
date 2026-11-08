@@ -11,6 +11,32 @@ Nessie clients and compatible T3 clients use one session service. Statistics,
 token counts, quotas, telemetry, billing, and unrelated product administration
 are outside this work.
 
+## Session sources
+
+The 8 November scope includes three sources: **T3**, **native Codex**, and
+**native Claude**. Source describes the application that owns the conversation;
+provider describes the engine running a turn. A T3 thread using Codex or Claude
+remains a T3 thread. Provider selection cannot classify its source.
+
+Dev and each computer's Sessions entry reuse one list and detail surface, with
+an explicit All / T3 / Codex / Claude source filter. The T3 selection preserves
+the original mobile catalog's membership, sections and order for the same
+computer/project/filter state, including pinned, working, settled, archived and
+nested doorways. Native discovery cannot substitute for this catalog.
+
+All includes each entitled source identity and labels its source. Keep each
+source's ordering within explicit source sections; there is no original common
+chronology across the three applications. The T3 section retains T3's own groups.
+Equal IDs, titles, folders or provider names never merge rows. Exact admitted
+associations may link a T3 thread to native conversations, without removing
+either identity or granting access to the linked conversation.
+
+The current Dev facade reads native executor reports from
+`/api/executor-sessions`; the retained T3 capture is not yet connected to that
+user flow. Three-source listing and live T3 parity remain implementation work,
+not delivered behavior. The [acceptance criteria](parity.md#three-source-acceptance)
+define the required comparison.
+
 ## Table of Contents
 
 - [Protocol and ownership](protocol.md)

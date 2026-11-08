@@ -93,7 +93,8 @@ Privacy classification must precede normalization, with the same independently
 qualified redaction manifest on each side. Never persist raw pending-secret
 values, masked answers, credentials, titles, transcripts or session IDs in Git,
 tool output or public reports. Do not hash/export secrets as evidence either.
-Unknown historical mask classification blocks content capture. If protected
+Unknown historical values follow the qualified field-level withholding contract
+below; conflicting or ambiguous provenance still refuses capture. If protected
 local evidence becomes necessary, keep it outside worktrees with verified OS
 access controls; this run retained no raw disk evidence.
 
@@ -196,6 +197,23 @@ supported read path with no delivery/visited side effects and qualified privacy
 before traversing all personal transcripts. No new pairing, secret access,
 provider start/stop, message send or local DB copy was attempted. Full P03–P05,
 P08–P09, P15–P17, P19, P22–P25, P28 and P36–P38 acceptance remains open.
+
+## Three-source user-flow verification
+
+The existing comparator verifies T3 observations only. A passing result does
+not prove native Codex/Claude coverage or the combined view. Follow the
+[three-source acceptance criteria](../plans/2026-11-07-t3-coding-sessions/parity.md#three-source-acceptance)
+from Dev and computer Sessions at desktop and phone sizes. Compare the T3 filter
+against the original mobile selection without adding native rows or sorting
+either observation to hide differences. Independently verify native inventories
+through their admitted read interfaces, and verify All retains the same source
+identities in labelled sections.
+
+Include collisions across sources/computers, a T3 thread with Codex and Claude
+associations, unlinked native conversations, unavailable sources, pagination,
+refresh, deep links and revocation of one associated conversation. Switching a
+provider must not move a T3 row to a native source. The source filter and linked
+details are not yet implemented or manually verified.
 
 ## Historical privacy comparison candidate
 
