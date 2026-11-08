@@ -30,6 +30,8 @@ export type FinanceNodePresentation =
   | { kind: 'table'; numericColumns?: string[]; stack?: boolean }
   | { kind: 'calendar' }
   | { kind: 'record'; numericValue?: boolean }
+  | { kind: 'comparison' }
+  | { kind: 'empty' }
 export type MockScreen = {
   id: string
   content: MockNode[]
