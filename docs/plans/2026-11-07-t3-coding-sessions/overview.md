@@ -19,16 +19,27 @@ Nessie clients and compatible T3 clients use one session service. Statistics,
 token counts, quotas, telemetry, billing, and unrelated product administration
 are outside this work.
 
+## Table of Contents
+
+- [Protocol and ownership](protocol.md)
+- [Parity criteria and platform boundaries](parity.md)
+- [Delivery and ownership](delivery.md)
+- [Engine extraction and custody ports](engine-extraction.md)
+- [Question and secret acceptance](request-security.md)
+- [Second-wave synthesis and owner actions](gap-audit.md)
+
 Coding-session questions retain their structured forms and delivery semantics.
 Every supplied secret goes through Nessie's existing internal security secret
 storage before scoped host delivery, with no parallel T3 vault or secret values
-in session history. Two independent auditors must trace the complete question
-and secret flows, including storage failure, retries, revocation and deletion.
+in session history. Independent G01–G03 source traces cover the complete question
+and secret paths. Their storage-failure/retry/revocation/deletion acceptance
+obligations remain open until the integrated implementation is exercised.
 
-The second audit wave's [request security refinements](request-security.md)
-record source privacy, exact-value, canonical-save recovery and real-client
-acceptance obligations. Source-only privacy patches can proceed independently;
-actual save/use/delivery remains gated on the canonical authority and broker.
+The [second-wave synthesis](gap-audit.md) accounts for all G01–G20 reports and
+reconciles duplicates against newer source checkpoints. Its owner-action table
+refines P01–P38, including the [request security contract](request-security.md).
+Actual save/use/delivery remains gated on verified canonical authority and the
+still-missing T13 broker. Source privacy patches do not supply that broker.
 
 ## Architecture decision
 
@@ -78,6 +89,16 @@ source-only extraction/ports proof remains a D01 input.
 | Depending on npm `t3@0.1.7` | Rejected. Coordinator C02 reports an 8,178-byte executable downloader with release-origin/home overrides, not the required source engine. |
 
 ## Revisions and evidence
+
+The current private integration for this synthesis is
+`ddb0cd1f381461c10b7fbddc293fac64d3def518`, with executor pin
+`d299129e499862fed79c8672dd53ed0b22df9055`. C04's stable-subject migration and
+UOA vault-authority source are integrated; the authority source still owes V02's
+package/type/DB/interface proof. T01 public `0f53775b` / private `f59f1c7c`, T02
+`6dbf5e39` and C05 `db4bd597` are pushed/fetched but were not integrated at this
+assignment's cutoff. [The checkpoint ledger](gap-audit.md#evidence-cutoff-and-resolved-repetitions)
+records exact revisions, reported checks and remaining boundaries. No consumer
+may treat a fetched checkpoint as a coordinator-approved integrated prerequisite.
 
 The design baseline is Nessie `edfd19611e5fc4f5a8ca204300c59ac8f636d802`, public
 executor `18f9051fbad098de9f39a99696b58ff88c334729`, and T3
@@ -257,16 +278,16 @@ and handoff state machine is in [protocol](protocol.md#import-and-handoff).
 
 ## Open implementation gates
 
-All twenty research reports are complete. No design dependency remains labelled
-as waiting for a report. These proofs still gate coding or availability claims:
+Both research waves are complete. No design dependency remains labelled as
+waiting for a report. These proofs still gate coding or availability claims:
 
 | Gate | Required result before dependent work proceeds |
 | --- | --- |
-| D01 Exact engine/source closure | Source-only extraction/ports proof, then public buildable inclusion manifest at the required revision, immutable source treatment, dependency/licence audit and real session-only composition. Split event/storage layers from execution; replace `ProviderHostLive` credential persistence and every child-spawn path. C02 currently owns public branch `t3/session-engine-foundation` in `C:\Users\ondre\.t3\worktrees\Nessie\t3-87494f85\executor`; this is coordinator-supplied ownership, not a completed result. |
-| D02 Foundation contract/storage | Public typed operations and capability coverage, source-ID mapping, local state format and receipt/fencing rules land before consumers start from the updated base. |
+| D01 Exact engine/source closure | Review/integrate T02 `6dbf5e39`, then qualify the combined manifest/source closure and session-only runtime. Higher/read extraction is source progress, not completed lifecycle. Include reached dependency patches/SDK sidecars and every admitted child path; obtain the pushed identity for the later reported history proof. |
+| D02 Foundation contract/storage | Integrate reviewed T01 contracts/storage, refine source-root/conflict mapping before T04/T07, and co-build with T02/C05 under one source resolver/Effect root. The generated ledger's classified but unbound slots are not runtime capability delivery. |
 | D03 Custody eligibility | Native launch/stop/inventory proof for the final child on each offered OS; protected credentials still refuse arbitrary coding/terminal execution. Immutable packaging alone does not authorize those operations. |
 | D04 Import and handoff | Consistent read-only v2/legacy capture, no live-source writes, no executable import, provider-specific stopped-owner proof and stable replay/sequence cutover. |
-| D05 UOA authority repair | Canonical session sharing, displays and event audiences no longer read durable local UOA profile/membership mirrors. Migrate only product-specific grants/references. |
+| D05 UOA authority repair | C01 session authority is integrated. Verify C04's integrated vault-authority source and migration without duplicate UOA mirrors; C06 still owes legacy management-view metadata filtering. T13 separately implements authorized idempotent save/use. |
 | D06 Root URL/client admission | Prefix-preserving URL layer, descriptor/config identity, tickets and public-URL DPoP proof pass against the existing T3 runtime. No unapproved DNS topology. |
 | D07 Verification environment | V01 prepared PostgreSQL 16.15 with pgvector 0.8.7, pgcrypto and pg_trgm on Maxis, with authenticated vector and negative-auth/isolation checks. Each consuming revision must still migrate its separate API/worker targets before database checks; preparation is not product-test coverage. |
 | D08 Delivered evidence | Real phone/desktop/native provider flows, signed installed artifact/revision, matching changed-state screenshots and exact-SHA server deployment. Source tests cannot discharge this gate. |

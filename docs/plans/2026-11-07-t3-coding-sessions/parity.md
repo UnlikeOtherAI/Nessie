@@ -6,6 +6,11 @@ assignment ran no product tests or device/provider journeys. A disabled feature
 may be reported honestly, but does not discharge an authorized capability's
 criterion. [Delivery](delivery.md) assigns each row to coding ownership.
 
+The [second-wave synthesis](gap-audit.md) adds binding conditions to these same
+38 rows and accounts for G01–G20, including source defects, duplicates and newer
+checkpoint evidence. Its action records are part of each referenced criterion;
+the table alone is not the full acceptance recipe. No parity is claimed here.
+
 ## Capability criteria
 
 `M` below identifies an observed existing T3 mobile doorway; `W` identifies
@@ -26,9 +31,9 @@ desktop sizes. Reusing server methods alone is insufficient.
 | P09 Live sync and reconnect | R03/R05/R19; shared [thread state][threads] and [thread stream][stream] | Snapshot/replay/live race delivers each committed change once. Duplicate replay, future/pruned/large cursors, body compaction, unknown types and empty catch-up converge. API replica/executor reconnect, Wi-Fi → cellular, short/long background and silent socket recovery use existing client machinery. |
 | P10 Backpressure and command output | R05; `LiveStreamBudget.ts`, `WireProjection.ts`, `socketFrameParts.ts`; M expanded tool/command rows | Slow/paused readers and concurrent viewers remain bounded and fair. Overflow recovers from the last applied source sequence. Large frames preserve liveness; replace/append terminal-output semantics and explicit truncation remain accurate. |
 | P11 Send and offline drafts | R08/R17; M composer, durable outbox; [commands][commands], [outbox][outbox] | Draft/content/settings persist before send. Offline restart and response loss reuse command/message IDs; acknowledged input remains visible until source confirmation. Attachment-only and Czech/slang/misspelled input follow structural commands without meaning heuristics. |
-| P12 Server queue | R08; M queue sheet; [command union][v2] | Queue distinct runs; edit, reorder, cancel, start now, promote to steer and resume held queue. Race edit/cancel against start, reconnect and restart; preserve original message/settings/attachments and recover drafts without concatenating work. |
-| P13 Steer, restart, stop and continue | R06/R07/R08; M send long-press, Stop, Resume; [provider control][control] | Correct run receives steer/restart. Turn-end races follow original `auto` semantics. Stop before start acknowledgement and during tools stops the intended work and descendants, holds queue and verifies native outcome. Interrupt timeout stays uncertain; Continue records manual continuation then releases queue. |
-| P14 Provider/model/modes/skills | R06/R07/R08; M Thread settings and composer command menu; [model selection][model], [transitions][transitions] | Keep provider-instance/model/options, Plan/Default and runtime policy per turn. Plan → Default resets native mode. Compatible model switch/resume and blocked background-work transitions behave honestly. Skills/slash commands and file/thread context references resolve in the selected workspace; no provider account export or usage UI. |
+| P12 Server queue | R08/G08/G17; M queue sheet; [command union][v2] | Queue distinct runs; edit, reorder, cancel, start now, promote to steer and resume held queue. Reorder is shared/backend-only in the inspected callers. Race edit/cancel against start, reconnect and restart; retain captured model/options, message/attachments and explicit empty-context edits. Still-queued edits use arrival order. Runtime/interaction modes are currently read from the thread at execution; A10's stronger captured-mode decision remains open. Recover drafts without concatenating work. |
+| P13 Steer, restart, stop and continue | R06/R07/R08/G04/G08/G20; M Queue/Steer long-press, Stop, Resume/force-stop; shared restart input; [provider control][control] | Correct run receives steer/restart; restart input has no demonstrated current mobile/web composer doorway. Turn-end races follow `auto`. Stop holds queue and verifies actual descendants; timeout stays uncertain. Force Stop preserves killed/released/releasing/shared and stale-run protection. Continue keeps stable identity then releases queue. Preserve native goal objective/status and supported web Resume/Clear without usage displays or invented mobile goal buttons. |
+| P14 Provider/model/modes/skills | R06/R07/R08/G17; M Thread settings and composer command menu; [model selection][model], [transitions][transitions] | Keep provider-instance/model/options and Plan/Default. Report actual per-turn policy: upstream resolves current thread modes at execution, distinct from captured model/options. Resolve A10 before claiming immutable captured modes. Plan → Default resets native mode. Compatible switch/resume and blocked background work behave honestly. Cwd-specific skills/options, three admitted preference fields, catalog refresh and native settings apply timing retain their separate semantics; no provider account export or usage UI. |
 | P15 Approval and permission requests | R09/R18; M PendingApprovalCard, child approvals; [runtime requests][v2] | Owner sees exact command/files/diffs/choices/warnings and can approve, decline with supported feedback or cancel. Competing devices settle once. Stale callback, another-client ownership and restart produce actual live/message/non-resumable state. Grant scope never widens custody/roots. |
 | P16 Structured questions | R09; M PendingUserInputCard; `threadRequests.ts`, `RuntimeRequestService.ts` | Preserve native IDs, option values, initial/optional/multiple answers, custom text, attachments and supported dismissal. Another device/restart clears stale drafts. Resolution and unconfirmed provider delivery remain separate; no secret is persisted as an ordinary answer. |
 | P17 Dedicated secrets | R09/R18; M SecretRequestCard; [secret service][secrets] | Every supplied session secret is saved through Nessie's canonical internal security secret storage; no parallel T3 vault. Save, decline, storage failure, cancellation, timeout and one-use reference/file delivery target the correct computer/destination. Vault persistence and provider delivery reconcile separately without duplicate saves. Value disappears from UI and is absent from history/logs/cache/receipts outside the canonical vault. Windows DACL and delivery-material erasure are proven, not inferred from POSIX mode; erasure does not delete the saved vault record. |
@@ -74,11 +79,43 @@ Do not add new mobile UI simply because a shared method exists:
 | Child navigation, supported local/native Stop, parent Stop | Remote app-owned child rows currently lack that individual Stop resolver. |
 | Existing workspace/review/terminal/browser/device routes | Native session import/settings operations may remain web-only; do not invent mobile import screens. |
 | Unarchive | No undelete command is evidenced. |
+| Queue/Steer, queued edit/cancel/start/promote | Queue reorder and restart-input contracts lack a demonstrated current composer caller. |
+| Sidebar search-to-message; citations as text | Web Find/progressive occurrence navigation and clickable saved-response citation recovery. |
+| MCP app inline/fullscreen host; tool/resource/context actions | Arbitrary sensitive app forms need secure capture or explicit refusal; no generic question-form equivalence. |
+| Native goal objective/status | Web goal Resume/Clear; no demonstrated mobile goal buttons. |
+| Scheduled tasks/run-now/pause/delete | Web signature-secret entry and webhook delivery inspection; mobile preserves existing signature config. |
+| Terminal route Back | Web confirmed PTY close/splits; mobile Back alone does not terminate a PTY. |
+| Native/buffered environment dictation | Web streaming and optional cleanup have separate availability; explicit transcription computer may differ from coding computer. |
 
 The Nessie phone surface may expose a delivered, authorized action through its
 existing controls where necessary for the user's full scope. That does not
 retroactively make it an existing T3 mobile feature, or require rewriting the
 future fork's screens.
+
+## Second-wave acceptance conditions
+
+These group the [owner actions](gap-audit.md#prioritized-owner-action-table) by
+criterion. All are required within their actual platform/provider support; none
+authorizes new unrelated administration or changes to excluded displays.
+
+| Existing criteria | Additional condition and meaningful fault fixture |
+| --- | --- |
+| P01–P06/P23/P36 | A02/A03/A16: explicit multiple-source manifest; same-computer cloned-ID conflict; shared-home overlay/tombstone convergence without app-history merging; inaccessible source remains incomplete; refreshed legacy capture invalidates old completion caches. Preserve orphans/remote edges independently of hidden tags. Test Unicode tied shelf cursors and immediate authority withdrawal despite cleanup failure. |
+| P02/P08–P10/P37 | A09/A17: real successful codecs/client stores, decode-only unknown forwarding, metadata-only shell refresh, source-history generation reset at equal/higher cursor, downstream lane loss with healthy gateway, deferred versus omitted detail, per-viewer dedupe, multipart interruption and ACK-held budgets. Offline/capacity is never definitive absence. |
+| P07/P21/P22/P26 | A12: scratch/no-project and partial Turn into project across archived siblings/schedules; clone prelaunch hooks and replay-safe folder creation; exact workspace entitlement; branch/filesystem-versus-metadata reconciliation; structured review comments and running PR watch reactors. Conversation-only rewind performs zero file operations, even for a missing managed worktree. |
+| P11–P14/P24/P37 | A10/A15: web Send/Continue/reload retain operation identity after commit loss; mobile last-context removal emits explicit empty replacement; transient Watch polling preserves drafts/tracking. Resolve captured modes explicitly and inspect actual provider policy under two-device queue races. |
+| P15–P17/P36/P37 | A01/A04 and [request security](request-security.md): every ingress uses canonical Infisical save/use; provider field validation precedes resolution; exact strings/options and permission payloads; no prose/default consent. Competing save/decline, external-write/metadata/audit loss and delivery failure reconcile one immutable save. DOM clearing alone does not prove cache/SDK/native privacy. |
+| P08/P14/P25/P36 | Interactive MCP apps: actual inline/fullscreen tool/resource/context/message paths; authorize producing item/provider and destination independently. Hidden/removed tools, stopped session, forged target, secret form, cancelled confirmation and lost mutation result have truthful outcomes. |
+| P18–P21/P23/P37 | A11: pending fork→parent rewind→restart→first portable send compares inherited display and provider context; retrieve oversized omitted history through supported agent offsets. Preserve native turn/message boundaries and uncertain injection/rollback; old plan detail, multi-part supported reasoning, fresh-context switch-back and web Find/citation recovery. |
+| P17/P24/P25/P38 | A06: secure file/sidecar/accessibility intake before publication; foreign claimed attachment and neighboring provider-directory denial; raw plus conditional inline upload; admitted parser child; ZIP reattach/scoped HTML resources; Electron local fallback separately authorized; 64 MiB native export boundary reported honestly. |
+| P13/P28/P29/P34/P37/P38 | A05/A07/A13: remote intent before launch, durable stop debt after denial/unreachable peer, positive native tree clearance separate from command/provider status. Admitted ACP bridge/fallback and SDK children; shared continuation queue; failed background inspection retains unknown. |
+| P27/P32/P33/P36/P38 | A08: full browser control/frame/chooser/download mapping through canonical services; threadless device association and server-side state filter; no install/retry bypass. Terminal lost attach/closed history/shared grids/busy settle, voice PCM/ACK/cancel/retry and explicit destination with no fallback. Actual provider/native resource evidence remains separate. |
+| P17/P29/P34/P36/P37 | A13: run-now operation identity, canonical HMAC reference/use, authority at every occurrence; all pending/replay webhook journals quarantined. Test actual freshSession update handler, stale due-list edit race, workflow thread/file ownership, DST/late/once/manual semantics. Dispatch success never means provider completion. |
+| P23/P30/P31/P35 | A15/A16: exact off-page alert lookup and retry before heard; cold retained-offline target never becomes a new draft. Keyboard/focus/announcement, long cards, 390 px/native chrome, resolved-but-undelivered state and all seven locales. Inspect saved usage-display preferences, goal text and context meters; excluded RPC denial alone is insufficient. |
+
+Source-only fixes or disabled flags leave the corresponding execution criterion
+open. [The checkpoint ledger](gap-audit.md#evidence-cutoff-and-resolved-repetitions)
+distinguishes what has been integrated, fetched or merely reported.
 
 ## Acceptance evidence and gates
 
