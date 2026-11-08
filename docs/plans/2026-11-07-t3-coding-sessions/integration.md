@@ -80,6 +80,11 @@ under the canonical policy lock before executor/source locks. The unlocked
 status predicate is a liveness snapshot, never authority. See
 [coding-session tools](mcp-tools.md) for the transaction contract and unrun
 policy, registry and PostgreSQL revocation fixtures.
+The external `/mcp` endpoint and ordinary worker run setup now construct the
+canonical finite gateway and mount its five supported read operations. Team
+context is selected per call, and worker dispatch rereads persisted grants.
+The actual endpoint and run-registration fixtures are authored; the combined
+build, worker rebuild and execution checks remain pending.
 
 Protected provider byte transport is integrated as source. Generic SDK stdin
 still refuses, and the execution-purpose signer, prospective launch reservation
