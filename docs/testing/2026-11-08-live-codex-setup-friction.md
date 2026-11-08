@@ -48,6 +48,8 @@ Exact elapsed times and a complete click count were not captured. Counts below d
 
 | F22 | Maxis native build-info succeeds and confirms 1.0.13 at e799a7aa3dc53d8430a925ba3027b2039adca7ae; managed-host-check and managed-protection-status issued through SSH both return EXECUTOR_MANAGED_LAUNCH_REJECTED. | A valid installed version still cannot answer custody readiness from this calling context. | Await the interactive tray enrollment; do not infer an interactive-flow failure from an SSH diagnostic refusal. | Can a supported readiness report distinguish the caller context, release verification, service admission and host-session blockers? |
 
+| F23 | The user could see Maxis Online in Nessie but found no executor tray icon. tasklist confirmed no nessie-executor-tray.exe process despite the installed executable and live background connection. | Instructions assumed a visible local control surface; Online did not tell the user whether those controls were running. | Started the installed tray with a one-time limited interactive task in the existing owner desktop; tasklist confirmed it in Console session 1. Removed the temporary launch task, leaving the tray running. Initial launch-task attempt failed account mapping; the retry used the actual whoami result. Icon visibility remains user-unverified. | Can Open computer launch or clearly locate local controls, and distinguish a connected background runtime from an available tray console? |
+
 ## Evaluation triage
 
 These are observed impacts, not measured severity scores. Resolve the completion blockers before judging the total setup journey.
