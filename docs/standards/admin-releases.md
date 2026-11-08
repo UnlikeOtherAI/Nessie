@@ -10,6 +10,8 @@ feature, set `admin/release-version.json` to the next `MAJOR.MINOR.0`; for a
 breaking change, set it to the next `MAJOR.0.0`. Commit that declaration with the
 change. The deployment resets lower numbers to zero when entering that series.
 An older branch declaration cannot move the deployed sequence backwards.
+Bundle archive tests use their own release series, independent of this declaration;
+a separate check verifies that the default bundle follows the declared series.
 
 The declaration participates in the bundle identity. Tests, documentation,
 API-only deployments that reuse the admin image, restarts and deployment retries
@@ -47,7 +49,11 @@ private ledger; deleting it loses release-number history as well as repair bytes
 The shared native update dialog shows Current version and New version. A release
 installed before numbering is labelled Earlier version; no numeric history is
 invented. Discovery and metadata lookup never block first paint. Update and
-Cancel retain the existing download, verification and selection rules.
+Not now retain the existing download, verification and selection rules.
+Show release notes opens the English entries added since the accepted release
+inside the same centred, scrollable dialog, capped at 80% of the viewport.
+All controls are translated. Every PR supplies a note; storage, required CI
+enforcement and future grouped releases follow [release notes](release-notes.md).
 
 When a query fails after its normal retries with an invalid API response,
 network/JSON failure, missing endpoint, upgrade-required response or server

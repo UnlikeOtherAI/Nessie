@@ -1,5 +1,8 @@
 # Live Computers and conversations
 
+The three SysMon layouts, account pooling and fleet/individual browser journeys
+follow [the computer dashboard guide](../computer-dashboard.md).
+
 On-demand statistics: `test:computer-data` and local `@nessie/admin test:e2e:monitor-demand`;
 [setup and assertions](../../executor-protocol/computer-monitoring.md).
 

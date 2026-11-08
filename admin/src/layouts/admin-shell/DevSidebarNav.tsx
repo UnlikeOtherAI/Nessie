@@ -48,6 +48,7 @@ export const DevSidebarNav = ({ pathname }: { pathname: string }) => {
         more: hasMore ? { busy: loadingMore, label: t('list.more'), onPress: loadMore } : undefined,
         currentTaskId: currentTaskId ? decodeURIComponent(currentTaskId) : null,
         currentComputerId: /^\/dev\/computers\/([^/]+)/.exec(pathname)?.[1] ?? null,
+        dashboardCurrent: pathname === '/dev' || pathname === '/dev/dashboard',
         since: (updatedAt) => formatRelativeTime(updatedAt, locale),
         state: query.isError
           ? {

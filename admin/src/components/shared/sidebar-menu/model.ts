@@ -242,6 +242,8 @@ export type SidebarMenuGroup = {
   items: SidebarMenuChildren
   /** A rule above the group: Admin's Full refresh. */
   separated?: boolean
+  /** Starred already names the state; keep star actions in each row’s menu. */
+  starActions?: 'menu'
 }
 
 export type SidebarMenuModel = {
