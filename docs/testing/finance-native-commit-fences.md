@@ -122,3 +122,14 @@ the authored local cases distinguish role/deactivation from team removal. No
 network preparation, default grant, identity copy, live effect or external output
 path was added. Full compilation and PostgreSQL trigger/barrier behavior remain
 unverified until the parent's reserved execution.
+
+## Parent Maxis execution
+
+At 5e161b8f4f166712290a88b3bf3f41a57e2eee0e, the registered Turbo gate passed all
+65 kernel/runtime cases with zero skips against the exclusive migrated candidate
+database on Windows Maxis, Node 24.19.0 and PostgreSQL 16.15. The original fence
+SQL bytes were unchanged. Failed fixture initialization now disconnects its Prisma
+client, and standard channels supply their canonical required slug. The cluster
+stopped normally; failed prior runs remain retained. See the exact results and
+limits in [the integration verification record](../plans/2026-11-07-clients-finance/build-reviews/native-wave3-verification.md).
+This does not admit agent financial output or install a canonical migration.

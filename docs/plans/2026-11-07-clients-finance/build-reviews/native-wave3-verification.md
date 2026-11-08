@@ -211,3 +211,32 @@ The user waived screenshots for this work on 8 November 2026. Screenshot pairs a
 not a delivery prerequisite for this run. Actual user-flow and rendered/browser
 verification remain separate required evidence; none is claimed by the SQL, unit
 or database suites above.
+
+## Passing Maxis policy run 27 and lint 28
+
+Revision: c68610c434edcfc41dce8d7efb84ffec7239243f. The complete policy gate passed
+all 11 API cases and four admin form cases with zero skips (44/44 Turbo tasks).
+The separate local-only UI gate passed all five JSDOM cases with zero skips
+(15/15 tasks): all 14 policy pairs, translated labels, selected-team POST, action
+switching, independent owner/admin denial/retry and retired-team/member refusal.
+These are component interactions, not a real authenticated browser journey.
+Exact-config ESLint passed all five policy test files under a 256 MiB heap.
+Evidence: native-policy-27 and native-policy-lint-28 at the exact revision on
+Windows Maxis. Node 24.19.0, PostgreSQL 16.15; the retained cluster stopped normally.
+
+## Current bounded verification and remaining admission
+
+The retained passing results are SQL execution/rollback and no added Prisma drift
+(run 19), setup 16/16 (run 20), commit fences 65/65 (run 22), access 25/25
+(run 25), policy API/form 15/15 and local UI 5/5 (run 27), all with zero skips.
+Source bytes under api/src, admin/src, worker/src, shared schema/runtime and the
+Prisma datamodel remain unchanged from the passing 85-task source revision
+285b85743abcefd73f11686abe89679fe0b5654e. No unrelated compilation or native build
+was repeated for these SQL/test/documentation repairs.
+
+The original failed candidates/databases remain preserved. No canonical native
+migration, financial effect or central acceptance box was enabled. Prepare/finalize
+writers and receipt/action dispatch, finalization-based financial prefixes, actual
+source-policy fences/retention custody, artifact exclusions and real authenticated
+browser/PDF flows still require integration and verification. A final PR remains
+withheld until those prerequisites pass; screenshots are waived for this run.

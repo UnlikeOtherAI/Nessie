@@ -142,5 +142,7 @@ All nine files parsed and executed on Maxis PostgreSQL 16.15 with artifacts-r3.
 The drift comparison found five additional FK/index names caused by PostgreSQL
 truncation. The separate integration-r2 candidate retains the complete integration
 guard and renames those keys to the Prisma names. Use it instead of the original
-integration candidate for the next probe; retain the earlier source and reports.
+integration candidate; retain the earlier source and reports. Maxis run 19
+executed all nine files with this revision and found no Prisma drift beyond the
+pristine canonical baseline.
 The naming repair is not permission, finalization or migration acceptance.

@@ -128,4 +128,6 @@ Maxis probe 17 reached artifacts-r2 and rejected its unparenthesized MIME CASE
 comparison at position 11385 (42601). The separate artifacts-r3 candidate retains
 the quote repair and adds only those parentheses. Use r3 instead of both earlier
 artifact files for the next verified installation probe. Both earlier files and
-failed databases remain preserved; r3 is not accepted until actual execution.
+failed databases remain preserved. Maxis run 19 executed r3 in the isolated test
+installation and verified no additional Prisma drift. This establishes SQL/schema
+shape only; protected artifact, custody, retention and real PDF flows remain pending.
