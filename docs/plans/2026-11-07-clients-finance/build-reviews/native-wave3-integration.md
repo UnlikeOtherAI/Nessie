@@ -40,3 +40,45 @@ remain unchanged; parent changes are in the separate unapplied integration candi
 Source retention audit revision: dbff17325b7a5f505c90b9cf88ed0b028acc0a3b.
 Central acceptance boxes remain unchecked. No final PR, migration installation,
 legal effect enablement or rendered-flow acceptance is claimed.
+
+## Worker candidate retention
+
+Every candidate changed by a wave-3 worker has the same Git blob as its source commit.
+
+| Section | Candidate | Current SHA-256 |
+| --- | --- | --- |
+| 06 | 20261108-native-disputes.sql | 08d221b5b1b6424859fe6b25dc38484da8df322ff688b7667edf81e15222e218 |
+| 07 | 20261108-native-legal-lifecycle.sql | 4867784f47a4a0dfcdccd73e787067795235769f8c3ec42e7a4c9cda67cf4e45 |
+| 07 | 20261108-native-preparation-finalization.sql | 18f6c0843cdd388ee6fc048ebd6eb6d998fa642310a080e31262b72a6e887896 |
+| 08 | 20261108-native-artifacts.sql | d937598ff292d5463b8bdd5d71440d1aca03bdc09abdb64537835e156bc6a8e9 |
+| 16 | 20261108-native-commit-fences.sql | 5e9eb6817cf64304640255df23b86d82b5ef85ba1cd336823c2b20cf8d0bcb52 |
+
+## Remaining integration admission
+
+- The shared action/schema exports and permission maps are registered, but the core
+  invoice/credit issue parser still uses the old full-commit schemas. It does not yet
+  accept the strict owner-07 finalize command. The writers still refuse new effects.
+- Prepare writers must persist the one immutable document, evidence, original-source
+  pins and legal preparation in one numbered kernel transaction. Issue finalization
+  must append to that same document and number.
+- Parent SQL still needs complete prepare/finalize/legal/dispute action, event and
+  receipt dispatch, finalization-based capacity, and exact historical-prefix guards.
+  The parent candidate currently contains the scoped unique keys and K01 evidence
+  guard only. It is not a complete migration installation protocol.
+- Financial readers and schedules must join the finalization event, reserve prepared
+  credit correction capacity separately, and withhold unknown transmission coverage.
+  Generic current readers must not count prepared or legacy-unassessed documents as
+  complete issued principal. No such new preparation writes are enabled here.
+- Real source-policy mutation fences and retained byte custody are still required
+  by finalization. Existing source reads and local locks do not manufacture those
+  external contracts. Missing trusted adapters continue to refuse.
+- Artifact output exclusions in generic attachment access/relink/publication, real
+  authenticated artifact bindings and retained-source storage for attached settlement/
+  refund observations remain required.
+- Agent startup injection/catalog/locales, exact precommit/postcommit effect-source
+  handoff and retained-card routing remain incomplete. Mutation tools remain absent.
+- CI requires a dedicated serialized migrated Finance database; renaming the ordinary
+  concurrent API database would not isolate installation-wide transitions. Canonical
+  migrations need explicit atomicity and real clean/retained/failure deployment proof.
+- Maxis package/SQL/DB checks, real authenticated browser flows, PDF visual inspection,
+  screenshot pairs and independent review remain before central acceptance and PR.
