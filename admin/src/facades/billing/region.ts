@@ -82,7 +82,8 @@ export const useSetBillingRegion = () => {
     onError: () => undefined,
     mutationFn: (region: BillingRegionV1) => postBillingRegion(api, region),
     onSuccess: async () => {
-      await cache.invalidateQueries({ queryKey: billingKeys.region })
+      await Promise.all([billingKeys.region, billingKeys.overview, billingKeys.recurringAddons]
+        .map((queryKey) => cache.invalidateQueries({ queryKey })))
     },
   })
 }
