@@ -13,7 +13,7 @@ combined qualification.
 
 | Check | Observed result | Scope |
 | --- | --- | --- |
-| Strict original engine build | Passed | Combined runtime extraction; manifest `345b17a5cbf8913815ac1b482393e72d7612994e0b905bea9d2c1fe14323b9be` |
+| Strict original engine build | Passed | Combined runtime extraction including immutable Codex serialization; manifest `525d2973f1ec5d44892bcff5e958e79684fe15e426255fad03c0eaf0c90be635` |
 | Engine and client focused Turbo suites | 11 engine and 20 client tests passed; zero skips | Original SQLite migrations, history paging, replay, pruning, reopen, package consumers and browser client behavior |
 | Windows service `cargo check --locked` | Passed | Public `a8c282ad3d8666396262c2383391c6ce60eae88c`, including SYSTEM session host, provider homes and finite frame/effect producer |
 | Native helper `cargo check --locked` | Passed | Same public revision; original immutable serializer hook and installed journeys remain pending |
@@ -28,11 +28,11 @@ combined qualification.
 | Retained-owner Turbo suite | 19 passed, zero skips | Honest legacy diagnostic exclusion plus actual retained-import authority/SQL fixtures |
 | Original native session authority Turbo suite | 19 passed, zero skips | Actual accepted starts/shares, UOA grant guard, epoch fencing, local viewer and selected-team cases |
 | Public signed-lane/effect Turbo suite | 23 passed, zero skips | Actual effect signatures, exact correlation, finite fragments, cold inspection ACK lifecycle and finite native HTTP fetch boundaries |
-| Executor runtime Turbo suite | 52 passed, zero skips | Real external file-backed state/capture/writer fixtures, original selection, inspection retention/cleanup failure, typed HTTP errors and protected control framing |
+| Executor runtime Turbo suite | 58 passed, zero skips | Real external state/writer, original selection, inspection cleanup, Codex encoder before queue and write ACK, correlated native relay, and shared original/native secret-plan codec fixture |
 | Packaged-runtime/personal-inference Turbo suite | 63 passed, zero skips | Real copied host runtime/CLI, both licence layouts, missing-authorizer refusal and personal process fences |
 | Private assignment/lifecycle Turbo suite | 43 passed, zero skips | Actual isolated PostgreSQL after `11004`; deletion/placement invalidation, change-and-restore rejection, no-op/reprepare/token rotation and canonical owner/admin lifecycle authority |
 | Public private-assignment/byte Turbo suite | 40 passed, zero skips | Synthetic ChildProcess uses its actual pipe array; byte-stream fixture awaits EOF separately from native positive clearance; no installed authority inferred |
-| Windows common Cargo suite | 54 passed, zero ignored | Actual Windows common schemas, signatures, custody and handle helpers |
+| Windows common Cargo suite | 58 passed, zero ignored | Actual Windows schemas, signatures, custody/handles and native secret plan checked against actual original codec digests and ordered duplicate slots |
 | Windows service Cargo suite | 69 passed, zero ignored | Directory share-accounting repair, actual home/ancestor replacement denial, finite write deadlines and held-pin cleanup; fixture finishes unrelated ACL setup before sticky watches |
 | Native helper Cargo suite | 75 unit and five Job integration tests passed; zero ignored | Actual source/SQLite/ACL/namespace boundaries; fixtures restore the saved DACL directly and send valid strict requests at every replacement boundary |
 | Selected Node runtime probe | Node 24.19.0 passed; installed Node 22.23.4 refused | Real SQLite denied-operation and transaction-state checks; no installation performed |
@@ -57,9 +57,15 @@ and lifecycle integration. The later protected CLI entry and native HTTP transpo
 also passed the combined 15-task build after correcting inspection Promise and
 Effect 4 interruption exit handling. Additive reference-invalidation migration
 `11004` applied successfully in the isolated database. The original manifest is now
-`345b17a5cbf8913815ac1b482393e72d7612994e0b905bea9d2c1fe14323b9be`;
+`525d2973f1ec5d44892bcff5e958e79684fe15e426255fad03c0eaf0c90be635`;
 the 11 engine and 20 client cases passed again against it. No installed package
 or positive provider launch is claimed.
+
+The serializer checkpoint and strict secret-plan schemas through public `bff1952`
+passed another 15-task CLI/management build. Root retained the original port type
+as `Object.freeze<CodexSerializedOutput>` and updated the exact provenance fixture
+after an independent ten-family replay. Later delivery/slot-attempt checkpoints
+and migration `11005` still require their own integration and qualification.
 
 Runtime packaging and executor CI/build jobs now require Node 24. Preparation
 probes the selected binary and pins the copied bytes by SHA-256 instead of treating a JavaScript target
