@@ -53,6 +53,9 @@ publication. These are not PostgreSQL coverage. The headless Vite journey passed
 pending, unavailable/retry, revocation and other-team refusal. No organisation
 financial request was made by the team reader. Screenshots are retained outside
 the checkout under the billing evidence directory's `authority-64` folder.
+The complete organisation billing journey then passed all 66 desktop/phone
+cases, including payment contexts, saved controls, authority changes, empty-team
+recovery and overview doorways. Its evidence is in `authority-64-full`.
 
 On 8 November 2026, the owner chose to keep legacy TEST team funds as history
 and start organisation wallets fresh at zero. This resolves disposition for the
@@ -62,11 +65,11 @@ LIVE wallets had no balance. Changed exposure still requires reassessment.
 Legacy team consent scheduling must refuse new charges after the organisation
 epoch while recovering already captured attempts on their original account.
 
-UOA has focused source proofs for accrual, captured funding/subscription accounts,
-and independent saved controls. Its broad regression gate remains unfinished.
-A pending bill must remain held until its source coverage is proven. The actual
-empty-team creation/chooser journey still needs upstream flow evidence; seeded
-financial sessions do not prove that browser bootstrap.
+UOA's earlier broad regression and actual Admin/Auth empty-team chooser evidence
+were reported against its pre-clarification implementation. The revised authority
+still needs its own focused and integration gates. A pending bill remains held
+until its source coverage is proven; seeded consumer financial sessions do not
+establish browser sign-in or team-creation bootstrap.
 
 Two audit inferences were narrower than reported: the current UOA wallet
 projection retains numeric confirmed organisation balances alongside a pending
