@@ -43,6 +43,7 @@ const EmbeddedFunding = () => {
     retry={() => { void overview.refetch() }} />
   const funding = overview.data?.sections.funding
   if (!funding) return null
+  if (funding.state === 'pending_reconciliation') return <p role="status">{funding.message}</p>
   if (funding.state !== 'confirmed') return <CreditLoadFailure fetching={overview.isFetching}
     message={funding.message} retry={() => { void overview.refetch() }} />
   const data = funding.data
