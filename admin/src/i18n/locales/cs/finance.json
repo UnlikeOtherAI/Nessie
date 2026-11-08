@@ -456,6 +456,7 @@
     "unlinked": "Žádná propojená transakce",
     "linked": "Transakce je propojena",
     "paperReview": "Soubor Locked_invoice.pdf zůstává zašifrovaný; údaje byly ověřeny podle papírového dokladu.",
-    "currentSource": "Aktuální zdroj: {{filename}}. Soubor Damaged_scan.pdf zůstává původním zdrojem tohoto dokladu v historii; opakované zpracování používá stejný doklad a zachovává zadané údaje."
+    "currentSource": "Aktuální zdroj: {{filename}}. Soubor Damaged_scan.pdf zůstává původním zdrojem tohoto dokladu v historii; opakované zpracování používá stejný doklad a zachovává zadané údaje.",
+    "replacementSource": "Aktuální zdroj: {{filename}}. Soubor {{original}} zůstává v historii zdrojů tohoto dokladu. Údaje zkontrolujte ručně podle originálu."
   }
 }

@@ -68,6 +68,19 @@ export const projectScanRecovery = (source: MockScreen, screen: string, session:
           === receiptForScreen(screen, session).sourceId)?.filename ?? '',
       } },
     }
+    if (screen === 'locked_processing') {
+      const receipt = receiptForScreen(screen, session)
+      const source = receipt.sources.find(item => item.id === receipt.sourceId)
+      if (node.id === 'paragraph_3005' && source?.origin === 'picked') return { ...node,
+        props: { textKey: 'scanRecovery.replacementSource', textValues: {
+          filename: source.filename, original: receipt.sources[0]?.filename ?? '',
+        } },
+      }
+      if (node.id === 'button_3006' && source?.origin === 'picked') return { ...node,
+        props: { ...node.props, labelKey: 'intakeFiles.enterManually' },
+        interaction: [{ type: 'navigation', targetRoute: 'locked_manual' }],
+      }
+    }
     if (node.id === editors[screen]) {
       const children = node.children ?? [], fields = children.filter(child => ['input', 'select'].includes(child.component))
       let inserted = false

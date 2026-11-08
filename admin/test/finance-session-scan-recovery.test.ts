@@ -104,3 +104,18 @@ test('recovery composition retains all editor and non-dismissal controls in the 
     assert.deepEqual(compact.actions.map(node => node.id).sort(), actions.map(node => node.id).sort())
   }
 })
+
+test('picked locked originals reopen with their retained filename and manual-review doorway', () => {
+  const current = session(), receipt = current.records.receipts.byId.locked!
+  receipt.status = 'Processing'
+  receipt.sources.push({ id: 'picked-locked', filename: 'Actual replacement.png', available: true,
+    origin: 'picked', pages: ['file'], blob: new Blob(['local original']) })
+  receipt.sourceId = 'picked-locked'
+  const before = JSON.stringify(current.records)
+  const text = control('locked_processing', 'paragraph_3005', current)
+  assert.deepEqual(text.props!.textValues, { filename: 'Actual replacement.png', original: 'Locked_invoice.pdf' })
+  const action = control('locked_processing', 'button_3006', current)
+  assert.equal(action.props!.labelKey, 'intakeFiles.enterManually')
+  assert.deepEqual(action.interaction, [{ type: 'navigation', targetRoute: 'locked_manual' }])
+  assert.equal(JSON.stringify(current.records), before)
+})

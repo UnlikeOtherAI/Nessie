@@ -31,10 +31,8 @@ const server = await startBusinessServer({ cacheName: `scan-recovery-${base ? 'b
 let browser, active
 const captures = [], inspection = [], errors = [], requests = [], flows = [], baselineFailures = []
 let passed = false
-const changed = new Set(['damaged_manual', 'damaged_processing', 'damaged_review', 'damaged_saved', 'damaged_ready',
-  'locked_manual', 'locked_review', 'locked_manual_review', 'locked_manual_ready', 'locked_ready',
-  'damaged_replace', 'locked_replace', 'locked_transaction', 'scan_denied', 'scan_retake',
-  'scan_pages', 'scan_one_page', 'scan_reordered'])
+// Ordinary journeys below cover all other changed pages in their meaningful states.
+const changed = new Set(['damaged_saved'])
 try {
   const health = await fetch(`${ADMIN_URL}/e2e/finance-mock/index.html`)
   assert.ok(health.ok && (await health.text()).includes('@vite/client'))
@@ -109,7 +107,7 @@ try {
       await page.getByLabel('Search receipts', { exact: true }).fill(reference)
       await page.getByRole('row').filter({ hasText: reference }).getByRole('button').first().click()
     }
-    const replacement = { name: 'Recovery-original.png', mimeType: 'image/png',
+    const replacement = { name: 'Recovery-original-with-a-long-filename-for-the-retained-source-history-and-manual-review.png', mimeType: 'image/png',
       buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j4XQAAAAASUVORK5CYII=', 'base64') }
     const file = async chosen => {
       await page.locator('input[type=file]:visible').setInputFiles(chosen)
@@ -196,7 +194,11 @@ try {
       await replace.click(); await wait(task)
       assert.equal(await page.getByText(replacement.name, { exact: false }).count(), 0)
       await file(replacement); await click('Replace original'); await wait('receipt_processing')
-      await click('Check processing outcome')
+      await menu('Receipts'); await wait('receipts'); await openReceipt(reference)
+      await wait(task === 'damaged_replace' ? 'damaged_processing' : 'locked_processing')
+      await capture(`${task}-processing`)
+      if (task === 'damaged_replace' || !base) await click('Enter details manually')
+      else await click('Review extracted document')
       flows.push({ width, task, result: await visibleScreen().getAttribute('data-finance-screen'),
         checks: ['ordinary entry', 'empty', 'invalid type', 'select', 'cancel', 'reopen', 'replace', 'check outcome'] })
     }

@@ -50,7 +50,7 @@ route entry or historical audit needs replacement.
 | L06-003 | Finished here: all 19 existing recovery fields stay on their three substantial pages, in the shared responsive grid; locked review status precedes comparison. Existing validation and commits remain authoritative. |
 | L06-004 | Finished here: five short tasks use the shared Dialog. File Cancel is the existing draft-abandonment command; Keep unchanged is the chooser dismissal; Capture replacement remains a workflow action. |
 | L06-005 | Finished here: one shared DataTable composition for one-page, two-page and reordered captures. Page actions stay with the item-detail identity; original command IDs remain intact. No decorative disclosure or pager. |
-| L06-006 | Finished here: one translated sentence reads the canonical current filename and retains the historical-source explanation. |
+| L06-006 | Finished here: one translated sentence reads the canonical damaged filename and retains the historical-source explanation. Picked locked originals also reopen with their actual filename and manual-review doorway, instead of the fixed unlocked filename and extraction claim. |
 | L06-007 | Already repaired at base by shared header icon/identity metadata. This branch adds no title bar or Help renderer. |
 
 C06-001–005 and C06-007 were historical functional findings, not reasons to
@@ -71,7 +71,7 @@ are external; no image is committed.
 | --- | --- | --- |
 | `damaged_manual` | Changed: substantial paper-entry page, reached from Receipts → PD-493 → Enter details manually; shared fields and inline errors. | `damaged_manual`, `damaged_manual-validation`, `damaged_manual-corrected` |
 | `damaged_original` | Already conforming: source inspection shows the canonical filename, unavailable-byte recovery and return. No invented original/download. Failed receipt's retained-original doorway. | Current DOM/source inspection only; no changed screenshot. |
-| `damaged_processing` | Changed: Retry processing from PD-493; current filename and retained history read as a sentence. Existing outcome/manual/replace choices stay available. | `damaged_processing`, `damaged-retry` |
+| `damaged_processing` | Changed: Retry processing or ordinary reopening after replacement; current filename and retained history read as a sentence. Existing outcome/manual/replace choices stay available. | `damaged-retry`, `damaged_replace-processing` |
 | `damaged_ready` | Changed: committed receipt facts and existing edit/return actions after Mark ready. | `damaged_manual-ready` |
 | `damaged_replace` | Changed: Failed receipt → Replace original; single-file Dialog with associated errors and reachable Cancel/replace footer. | `damaged_replace`, `damaged_replace-empty`, `damaged_replace-invalid`, `damaged_replace-selected`, `damaged_replace-short` |
 | `damaged_review` | Changed: retry outcome or ordinary Needs review reopening; committed facts and existing correct/ready actions. A cold failed record resolves to the failed receipt. | `damaged-review-outcome`, `damaged_manual-review` |
@@ -79,7 +79,7 @@ are external; no image is committed.
 | `locked_manual` | Changed: RR-023's ordinary manual-entry home remains a page, with shared grid and errors; unlocked replacement doorway retained. | `locked_manual`, `locked_manual-validation`, `locked_manual-corrected` |
 | `locked_manual_ready` | Changed: committed facts after paper review, with explicit encrypted-original explanation and replacement doorway. | `locked_manual-ready` |
 | `locked_manual_review` | Changed: ordinary RR-023 reopening after Save; canonical facts and explicit paper confirmation. Cold failed entry resolves to manual input. | `locked_manual-review` |
-| `locked_processing` | Already conforming: short status/outcome page. Real picked files use the shared processing/manual-review path; no OCR claim. | Current DOM/source inspection only. |
+| `locked_processing` | Changed for picked originals: ordinary RR-023 reopening after replacement shows the canonical filename/history and manual-review action. The retained authored extraction outcome stays available for its original finite source. | `locked_replace-processing` |
 | `locked_ready` | Changed: committed facts after the retained extracted-review outcome; existing edit/source actions. | `locked-extracted-ready` |
 | `locked_ready_source` | Already conforming: shared canonical original viewer and honest missing-byte recovery; Ready → View original. | Current DOM/source inspection only. |
 | `locked_replace` | Changed: RR-023 → Upload unlocked original; single-file Dialog and associated errors. | `locked_replace`, `locked_replace-empty`, `locked_replace-invalid`, `locked_replace-selected`, `locked_replace-short` |
