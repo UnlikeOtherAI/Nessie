@@ -56,6 +56,7 @@ const detailRows = (movement: FinanceMovement) => [
   ...movement.splits?.map(split => ({ c0: split.category, c1: financeMoney(split.amount, movement.currency) })) ?? [],
 ]
 const movementTable = (movement: FinanceMovement): MockNode => ({ id: 'ledger-movement-details', component: 'table',
+  presentation: { kind: 'facts', label: 'c0', value: 'c1', numericRows: [2] },
   props: { columns: [{ key: 'c0', label: 'Field' }, { key: 'c1', label: 'Value' }], rows: detailRows(movement) } })
 export const projectLedgerMovements = (source: MockScreen, id: string, session: FinanceSession): MockScreen => {
   let screen = source
@@ -95,6 +96,7 @@ export const projectLedgerMovements = (source: MockScreen, id: string, session: 
       : { ...node, props: { ...node.props,
         text: `${movement.date} · ${financeMoney(movement.amount, movement.currency)} · ${movement.category}` } }
     if (detail && node.component === 'table' && id !== 'transaction_history') return { ...node,
+      presentation: { kind: 'facts', label: 'c0', value: 'c1', numericRows: [2] },
       props: { ...node.props, rows: detailRows(movement) } }
     if (id === 'transaction_history' && node.component === 'table' && movement) return { ...node, props: { ...node.props,
       columns: [{ key: 'c0', label: 'Record history' }, { key: 'c1', label: 'Reference' }],

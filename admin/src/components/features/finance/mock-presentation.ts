@@ -1,5 +1,6 @@
 import type { MockNode, MockScreen } from './mock-types'
 import { financePresentationValue } from './finance-presentation-copy'
+import { financeStructure } from './finance-structure'
 
 /** Adapt authored chrome to Nessie's page help without changing the source inventory. */
 export const financePresentation = (screen: MockScreen) => {
@@ -10,8 +11,8 @@ export const financePresentation = (screen: MockScreen) => {
     if (node.props?.title === 'Prototype only: show another state'
       || node.props?.text === 'Clickable wireframes · fictional data · no live financial actions. Review the design before production implementation.') return []
     if (node.pane?.side === 'right') { panes.push(node); return [] }
-    return [{ ...node, props: financePresentationValue(node.props) as MockNode['props'],
-      ...(node.children ? { children: removePanes(node.children) } : {}) }]
+    return [financeStructure({ ...node, props: financePresentationValue(node.props) as MockNode['props'],
+      ...(node.children ? { children: removePanes(node.children) } : {}) })]
   })
   const content = removePanes(screen.content)
   const source = panes[0]?.children ?? screen.overlays.find(overlay => overlay.id === 'page_help')?.content ?? []

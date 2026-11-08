@@ -49,7 +49,8 @@
     "supplier": "Zadejte název dodavatele a platný fakturační e-mail, nebo e-mail ponechte prázdný.",
     "credit": "Zadejte kladnou částku dobropisu do výše faktury a důvod.",
     "cancelPaid": "Fakturu s přiřazenými platbami nelze zrušit. Zkontrolujte platby nebo připravte dobropis.",
-    "delivery": "Zadejte předmět a zprávu."
+    "delivery": "Zadejte předmět a zprávu.",
+    "scheduleWeekdays": "Vyberte alespoň jeden den v týdnu."
   },
   "list": {
     "records": "Záznamy",
