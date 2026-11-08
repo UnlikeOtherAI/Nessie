@@ -13,7 +13,8 @@ const screens = JSON.parse(readFileSync(new URL('../src/components/features/fina
 const initial = (): FinanceSession => ({ state: {}, records: initialFinanceRecords(), fields: {}, savedFields: {},
   epoch: 0, menuScreen: 'overview' })
 const flatten = (nodes: MockNode[]): MockNode[] => nodes.flatMap(node => [node, ...flatten(node.children ?? [])])
-const nodes = (screen: string, session: FinanceSession) => flatten(projectReceiptRecord(screens[screen]!, screen, session).content)
+const nodes = (screen: string, session: FinanceSession) =>
+  flatten(projectReceiptRecord(screens[screen]!, screen, session).content)
 const run = (session: FinanceSession, screen: string, nodeId: string) => applyFinanceCommand(session, { screen, nodeId,
   actions: nodes(screen, session).find(node => node.id === nodeId)?.interaction ?? [] })
 

@@ -13,8 +13,10 @@ export const projectReceiptLines = (source: MockScreen, id: string, session: Fin
   const format = (minor: number) => receiptMoney(String(minor / 10 ** currencyPrecision(currency)), currency)
   const lineValues = receiptLineValues('receipt_line_new', session)
   const totals = receipt.lines.map(line => receiptLineTotals(line, currency))
-  const net = totals.every(total => total !== undefined) ? totals.reduce((sum, total) => sum + total!.net, 0) : undefined
-  const tax = totals.every(total => total?.tax !== undefined) ? totals.reduce((sum, total) => sum + total!.tax!, 0) : undefined
+  const net = totals.every(total => total !== undefined)
+    ? totals.reduce((sum, total) => sum + total!.net, 0) : undefined
+  const tax = totals.every(total => total?.tax !== undefined)
+    ? totals.reduce((sum, total) => sum + total!.tax!, 0) : undefined
   const facts: MockNode = { id: 'receipt-line-totals', component: 'table',
     presentation: { kind: 'facts', label: 'c0', value: 'c1', numericRows: [0, 1, 2, 3] }, props: {
       columns: [], rows: [

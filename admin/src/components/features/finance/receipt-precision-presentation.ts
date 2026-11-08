@@ -19,9 +19,7 @@ export const projectReceiptPrecision = (source: MockScreen, id: string, session:
   let result = mapFinanceScreen(source, node => {
     if (id === page.recovery && node.component === 'button' && node.props?.label === 'Back') return { ...node,
       interaction: [{ type: 'navigation', targetRoute: page.help === 'yen' ? 'receipt_jpy' : 'receipt_kwd' }] }
-    if (node.id === page.input) return { ...node, props: { ...node.props,
-      helpKey: error === 'amount' ? undefined : `receiptPrecision.${page.help}`, ...error === 'amount'
-        ? { errorKey: `receiptPrecision.${page.help}` } : {} } }
+    if (node.id === page.input) return { ...node, props: { ...node.props, helpKey: `receiptPrecision.${page.help}` } }
     if (['paragraph_2005', 'paragraph_2015'].includes(node.id)) return null
     if (['alert_3497', 'alert_2444'].includes(node.id)) return { ...node,
       props: { ...node.props, textKey: 'receiptPrecision.savedAmount',
