@@ -1,0 +1,161 @@
+{
+  "title": "Issuer and numbering",
+  "intro": "Set the business details that appear on native invoices and credit notes.",
+  "issuanceUnavailable": "Issuing documents is currently unavailable. Saving these details does not enable it.",
+  "identity": "Business identity",
+  "commercial": "Contact and register details",
+  "countryAndRules": "Country, currency and rules",
+  "countryHint": "Enter two-letter country codes and a three-letter currency code. Missing information stays missing.",
+  "supportedBounds": "The 2026 rules cover completed domestic business supplies by UK private limited companies in Great Britain and Czech s.r.o., under the ordinary regime with no VAT registration or standard VAT. Other cases remain unsupported.",
+  "vat": "Dated VAT status",
+  "datedHint": "Record the actual validity dates. An unknown end date is different from no end date. Use YYYY-MM-DD.",
+  "ukTaxPoint": "UK VAT tax point",
+  "ukHint": "Standard VAT needs a dated, evidenced policy for invoicing within 14 days. An elected basic tax point is unsupported.",
+  "evidenceRetained": "The saved policy has a retained evidence reference. Issuance must still validate that evidence.",
+  "evidenceMissing": "No policy evidence is recorded. This page cannot add legal evidence; standard UK VAT remains unavailable.",
+  "missing": "Not recorded",
+  "retainedUnsupported": "Saved value (unsupported)",
+  "invalidField": "Check this value and its required format.",
+  "remove": "Remove",
+  "registration": {
+    "scheme": "Registration {{number}} — type",
+    "value": "Registration {{number}} — number",
+    "remove": "Remove registration {{number}}",
+    "add": "Add registration"
+  },
+  "fields": {
+    "legalName": "Legal business name",
+    "legalForm": "Legal form",
+    "address1": "Address line 1",
+    "address2": "Address line 2",
+    "address3": "Address line 3",
+    "address4": "Address line 4",
+    "locality": "Town or city",
+    "region": "Region",
+    "postalCode": "Postal code",
+    "addressCountry": "Address country code",
+    "country": "Issuing country code",
+    "currency": "Default currency code",
+    "establishedCountry": "Business establishment country code",
+    "rules": "Document rules",
+    "registrations": "Business registrations",
+    "taxRegistrations": "Tax registrations",
+    "territory": "Tax territory",
+    "regime": "Tax regime",
+    "vatStatus": "VAT registration",
+    "vatFrom": "VAT status valid from",
+    "vatUntil": "VAT status valid through",
+    "vatEnd": "VAT status end date",
+    "contact": "Issuer contact details",
+    "registerEntry": "Czech commercial register entry",
+    "ukMethod": "UK tax-point policy",
+    "ukFrom": "Policy valid from",
+    "ukUntil": "Policy valid through",
+    "ukEnd": "Policy end date",
+    "kind": "Document type",
+    "prefix": "Number prefix",
+    "firstNumber": "First number"
+  },
+  "options": {
+    "legalForm": {
+      "uk_private_limited": "UK private limited company",
+      "cz_sro": "Czech s.r.o.",
+      "other": "Other (unsupported)"
+    },
+    "rules": {
+      "GB": "UK domestic business documents — 2026",
+      "CZ": "Czech domestic business documents — 2026",
+      "retained": "Retain saved rules (unsupported)"
+    },
+    "territory": {
+      "great_britain": "Great Britain",
+      "czech_republic": "Czech Republic",
+      "northern_ireland": "Northern Ireland (unsupported)",
+      "other": "Other (unsupported)"
+    },
+    "regime": {
+      "ordinary": "Ordinary",
+      "cash_accounting": "Cash accounting (unsupported)",
+      "flat_rate": "Flat rate (unsupported)",
+      "margin": "Margin scheme (unsupported)",
+      "vat_group": "VAT group (unsupported)",
+      "self_billing": "Self billing (unsupported)",
+      "other": "Other (unsupported)"
+    },
+    "vatStatus": {
+      "non_registered": "Not VAT registered",
+      "registered": "VAT registered",
+      "identified_person": "Identified person (unsupported)",
+      "unknown": "Unknown"
+    },
+    "vatEnd": {
+      "open": "No end date",
+      "dated": "Known end date"
+    },
+    "ukEnd": {
+      "open": "No end date",
+      "dated": "Known end date"
+    },
+    "ukMethod": {
+      "invoice_within_14_days": "Invoice within 14 days of supply",
+      "elected_basic": "Elected basic tax point (unsupported)"
+    },
+    "kind": {
+      "invoice": "Invoice",
+      "credit": "Credit note"
+    }
+  },
+  "seriesTitle": "Numbering series",
+  "seriesCoverage": "Series returned by Finance. This bounded result does not establish that no other series exist.",
+  "nextNumber": "Next unused number",
+  "noSeries": "No series in this result.",
+  "noPrefix": "No prefix",
+  "createSeries": "Create numbering series",
+  "seriesHint": "Choose invoice or credit note, a prefix using A–Z, 0–9, / or -, and the first positive whole number. Numbers are never reused.",
+  "seriesDenied": "Creating a series requires current issuer administration permission.",
+  "configureFirst": "Save issuer details before creating a series.",
+  "loading": "Loading issuer details…",
+  "unavailable": "Issuer details are unavailable. Try loading them again.",
+  "refresh": "Load current details",
+  "check": "Check original outcome",
+  "retryExact": "Retry the same request",
+  "retryStorage": "Retry saving on this device",
+  "pendingHint": "The original request is retained. Check its outcome or retry that exact request before starting another.",
+  "viewOnly": "You can read these details. Editing them requires a separate permission.",
+  "readDenied": "You do not have current access to read issuer details. Retained requests remain on this device.",
+  "changedTitle": "Review the current details",
+  "changedHint": "Your changes are still here. Review them against the latest saved details before saving again.",
+  "reviewLatest": "Review my changes on the latest version",
+  "showErrors": "Show fields to check",
+  "save": "Save issuer details",
+  "localHint": "Unsubmitted changes are kept on this device. Use Save issuer details to record them in Finance.",
+  "previousAttempts": "Recent requests on this device",
+  "savedIssuer": "Issuer details request",
+  "savedSeries": "Numbering series request",
+  "historyAccepted": "Recorded by Finance.",
+  "historyRefused": "Refused because saved details or numbering conflicted. Original request retained.",
+  "tabs": {
+    "identity": "Business details",
+    "tax": "Tax and rules",
+    "series": "Numbering"
+  },
+  "status": {
+    "local": "Your changes are kept on this device.",
+    "working": "Checking and recording your request…",
+    "accepted": "Finance recorded the original request. Current details still need to be loaded.",
+    "saved": "Recorded by Finance.",
+    "retry": "No recorded outcome was found. You may retry the same request with current permission.",
+    "conflict": "The saved version or series changed. Check the original outcome, then review current details.",
+    "collision": "The request reference belongs to different content. The original request is retained; do not repeat it with a new reference.",
+    "storage": "This device could not retain the request safely. Retry local storage before sending it.",
+    "unavailable": "The outcome could not be confirmed. Your original request and later edits are retained.",
+    "denied": "Current permission does not allow this action. The original request remains available for recovery.",
+    "invalid": "Check the highlighted fields. Missing facts may be left unrecorded.",
+    "review": "Review your retained changes against the latest version before saving."
+  },
+  "help": {
+    "identity": "Use the legal business details, not the operator’s profile or team name. Saving incomplete details is allowed. A saved configuration never grants permission to issue.",
+    "series": "Invoices and credit notes use separate series. Enter the first unused number accurately. Creating a series does not issue a document or reuse an earlier number.",
+    "recovery": "If a response is lost, keep the original request. Read its outcome with current read permission, or retry exactly the same request with current administration permission. Neither action sends anything to a customer."
+  }
+}
