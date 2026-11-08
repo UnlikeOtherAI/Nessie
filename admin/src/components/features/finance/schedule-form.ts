@@ -1,22 +1,30 @@
 import { appendFinanceContent, financeButton, financeField, financeMoney, financeParagraph, financeRecordRow,
-  mapFinanceScreen, type FinanceSession } from './finance-records'
+  mapFinanceScreen, replaceFinanceBody, type FinanceSession } from './finance-records'
 import type { MockScreen } from './mock-types'
 import { financeRecordNodes, replaceFinanceRecords } from './finance-collections'
 import { accountCurrency, selectFinanceSchedules } from './settings-model'
 import { previewSchedule, scheduleDetailRoute, scheduleEditor, scheduleFields,
   scheduleFromEditor } from './schedule-model'
-import { missedEntryEditor, selectedSchedule } from './schedule-record'
+import { missedEntryEditor, missedEntryIssues, selectedSchedule } from './schedule-record'
 import { financeMovement } from './ledger-model'
 import { ledgerMovementRow } from './ledger-movement-presentation'
+import { scheduleFacts } from './schedule-presentation'
 
 const endingFields: Record<string, { ends: string; count: string; date: string }> = {
   schedule_weekly: { ends: 'select_2148', count: 'input_2149', date: 'input_2150' },
   schedule_yearly: { ends: 'select_2163', count: 'input_2164', date: 'input_2165' },
   schedule_custom: { ends: 'select_2178', count: 'input_2179', date: 'input_2180' },
 }
+endingFields.schedule_invalid = endingFields.schedule_custom!
 
 /** Conditional form controls follow the explicit recurrence enum, without discarding drafts. */
-export const projectScheduleForm = (screen: MockScreen, id: string, session: FinanceSession): MockScreen => {
+export const projectScheduleForm = (screen: MockScreen, id: string, session: FinanceSession,
+  screens: Record<string, MockScreen> = {}): MockScreen => {
+  if (id === 'schedule_invalid') {
+    const custom = screens[`${screen.id.startsWith('m_') ? 'm_' : ''}schedule_custom`]
+    const body = custom?.content.find(node => node.component === 'split')?.children?.[0]?.children
+    if (body) screen = replaceFinanceBody(screen, body)
+  }
   const fields = endingFields[id]
   const editor = scheduleFields[id] ? scheduleEditor(session, id) : undefined
   const record = editor ? scheduleFromEditor(editor, session.records.settings.schedules[editor.recordId])
@@ -37,13 +45,7 @@ export const projectScheduleForm = (screen: MockScreen, id: string, session: Fin
     }
     if (['paragraph_1171', 'paragraph_4099', 'paragraph_2151', 'paragraph_2166', 'paragraph_2181'].includes(node.id)) return { ...node,
       props: { ...node.props, text: `Next occurrences: ${dates || '—'}. ${record.timezone}.` } }
-    if (['table_1154', 'table_4064', 'table_1925'].includes(node.id)) return { ...node, props: { ...node.props, rows: [
-      { c0: 'Amount', c1: financeMoney(record.amount, accountCurrency(record.account)) },
-      { c0: 'Account', c1: record.account }, { c0: 'Category', c1: record.category },
-      { c0: 'Repeats', c1: `${record.kind} · ${record.timezone}` },
-      ...record.status === 'paused' ? [{ c0: 'Next entry', c1: 'Paused' }]
-        : previewSchedule(record).map((date, index) => ({ c0: index ? 'Following entry' : 'Next entry', c1: date })),
-    ] } }
+    if (['table_1154', 'table_4064', 'table_1925'].includes(node.id)) return { ...scheduleFacts(record), id: node.id }
     if (id === 'software_missed_entry') {
       const defaults: Record<string, string> = { input_618: record.id === 'rent' ? 'Studio rent' : 'Software supplier',
         select_619: record.account.startsWith('Old ') ? 'Euro account · EUR' : record.account,
@@ -74,13 +76,20 @@ export const projectScheduleForm = (screen: MockScreen, id: string, session: Fin
       'schedule_weekly_saved', 'schedule_yearly_saved', 'schedule_custom_saved'].includes(id)) {
       if (node.component === 'heading' && node.props?.level === 1) return { ...node, props: { ...node.props,
         text: record.name } }
-      if (['paragraph_1925', 'paragraph_2156', 'paragraph_2171', 'paragraph_2186'].includes(node.id)) return { ...node,
-        props: { ...node.props,
-        text: `${financeMoney(record.amount, accountCurrency(record.account))} · ${record.account} · ${dates}` } }
+      if (['paragraph_1925', 'paragraph_2156', 'paragraph_2171', 'paragraph_2186'].includes(node.id)) {
+        const facts = { ...scheduleFacts(record), id: node.id }
+        return id === 'software_schedule_fixed' ? { id: 'finance-software-saved-summary', component: 'stack',
+          children: [scheduleFacts(record),
+          { id: 'finance-software-missed-help', component: 'paragraph',
+            props: { textKey: 'schedulePresentation.missedHelp' } }] } : facts
+      }
     }
     return node
   })
   if (['schedules', 'schedules_page_2', 'schedules_no_matches'].includes(id)) {
+    result = mapFinanceScreen(result, node => ['button_2300', 'paragraph_2547'].includes(node.id) ? null
+      : id === 'schedules_page_2' && node.component === 'heading' && node.props?.level === 1
+        ? { ...node, props: { ...node.props, textKey: 'menu.schedules' } } : node)
     const rows = selectFinanceSchedules(session).map(item => financeRecordRow(`finance-schedule-open-${item.id}`, item.name,
       `${financeMoney(item.amount, accountCurrency(item.account))} · ${item.account} · ${item.kind}`,
       item.status === 'active' ? previewSchedule(item,
@@ -121,10 +130,15 @@ export const projectScheduleForm = (screen: MockScreen, id: string, session: Fin
       record.id === 'software' ? 'software_schedule_paused' : 'schedule_paused')])
   }
   if (id === 'software_missed_entry'
-    && missedEntryEditor(session).values.kind === 'Transfer') result = appendFinanceContent(result, [
+    && missedEntryEditor(session).values.kind === 'Transfer') result = mapFinanceScreen(result, node =>
+    node.id !== 'grid_623' ? node : { ...node, children: [...node.children ?? [],
     { id: 'select_678', component: 'select', props: { label: 'To',
       options: ['Main account · GBP', 'Company card · GBP', 'Euro account · EUR'], value: 'Main account · GBP' } },
     { id: 'input_681', component: 'input', props: { label: 'Amount received', value: '', inputType: 'text' } },
-  ])
-  return result
+  ] })
+  const occurrence = id === 'software_missed_entry' ? missedEntryEditor(session) : undefined
+  if (!occurrence?.error) return result
+  const issues = missedEntryIssues(session, occurrence)
+  return mapFinanceScreen(result, node => issues[node.id]
+    ? { ...node, props: { ...node.props, errorKey: issues[node.id] } } : node)
 }

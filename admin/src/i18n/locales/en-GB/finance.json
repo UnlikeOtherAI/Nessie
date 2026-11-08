@@ -103,7 +103,11 @@
     "retailFile": "Choose one valid PDF, PNG or JPEG file, up to 25 MiB.",
     "retailChecking": "Wait for the selected file to be checked.",
     "supplierDefaults": "Choose an active category, supported currency and tax treatment.",
-    "supplierMerge": "Choose two different suppliers before merging."
+    "supplierMerge": "Choose two different suppliers before merging.",
+    "nameRequired": "Enter a template name.",
+    "amountInvalid": "Enter a positive amount with the decimal places supported by this currency.",
+    "transferAccounts": "Choose a destination account different from the source account.",
+    "activeAccount": "Choose an active account."
   },
   "list": {
     "records": "Records",
@@ -619,5 +623,31 @@
     "date": "Date",
     "sourceRow": "Excluded source row",
     "reason": "Reason"
+  },
+  "schedulePresentation": {
+    "reviewTemplate": "Review template",
+    "defaultAmount": "Default amount",
+    "amount": "Amount",
+    "account": "Account",
+    "category": "Category",
+    "repeats": "Repeats",
+    "starts": "First occurrence",
+    "ends": "Ends",
+    "missingDay": "When the day is missing",
+    "timezone": "Timezone",
+    "followingEntry": "Following entry",
+    "nextEntry": "Next entry",
+    "monthly": "Monthly · day {{day}}",
+    "yearly": "Yearly · day {{day}}, month {{month}}",
+    "weekly": "Interval in weeks · {{interval}}",
+    "weekdays": "Weekdays",
+    "mondayWednesday": "Monday, Wednesday",
+    "monday": "Monday",
+    "wednesday": "Wednesday",
+    "never": "Never",
+    "afterCount": "Entry limit · {{count}}",
+    "missedHelp": "Missed entries are not created automatically. Review each missed occurrence before recording it.",
+    "customDays": "Interval in days · {{interval}}",
+    "customMonths": "Interval in months · {{interval}}"
   }
 }
