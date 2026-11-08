@@ -60,9 +60,8 @@ export const lineBuffer = (line: FinanceDraftContent['lines'][number]): DraftLin
 })
 export const newLine = (): DraftLineBuffer => ({ id: crypto.randomUUID(), description: '', quantity: '',
   unitPrice: '', discountPercent: '', mode: '', components: [] })
-const fieldKeys = ['legalName', 'registration', 'taxIdentifier'] as const
-export const commercialKeys = fieldKeys
-export const addressKeys = ['line1', 'line2', 'locality', 'region', 'postalCode', 'countryCode'] as const
+export const commercialFields = ['legalName', 'registration', 'taxIdentifier'] as const
+export const addressFields = ['line1', 'line2', 'locality', 'region', 'postalCode', 'countryCode'] as const
 const pathValue = (root: unknown, path: string): unknown => path.split('.').reduce<unknown>((value, key) =>
   value && typeof value === 'object' ? (value as Record<string, unknown>)[key] : undefined, root)
 export const fieldText = (buffer: DraftBuffer, path: string): string => {
