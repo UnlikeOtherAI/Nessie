@@ -94,9 +94,14 @@ then installed normally with both services running and automatic. The actual
 limited desktop token still cannot authenticate its status connection: Windows
 refuses process query access to the SYSTEM broker. The public fix grants only
 read-only process/token inspection at verified broker startup; a real suspended
-process and private token regression passed on Maxis. A new signed candidate is
-being prepared. Local controls, reconnection and a stable A-to-B baseline remain
-unverified; protected state and failed-run evidence are preserved.
+process and private token regression passed on Maxis. Signed 1.0.7 at `3fefaf6`
+then installed normally and its limited desktop peer probe passed SYSTEM/session,
+publisher and protected-image checks. The authenticated exchange still reached
+its five-second response deadline. A real kernel pipe regression confirmed and
+corrected nonblocking accept-state handling at `487c80b`; 36 common, 31 native
+and five native integration tests passed. Candidate 1.0.8 is being prepared.
+Local controls, reconnection and a stable A-to-B baseline remain unverified;
+protected state and failed-run evidence are preserved.
 
 The signed catalog publisher also now has immutable-history and interrupted
 channel-upload recovery source tests. GitHub release immutability is enabled;
