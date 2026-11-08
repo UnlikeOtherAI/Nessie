@@ -108,6 +108,11 @@ try {
           await page.getByLabel('Message', { exact: true }).fill('Explain this saved chart, bez změn.')
           await click('Send message'); await wait('agent_received'); await capture('chart-context')
         }
+        if (id === 'agent_personal') {
+          await page.getByLabel('Message', { exact: true }).fill('  PA: spiegami esto, pls?  ')
+          await click('Send message'); await wait('agent_received'); await click('Continue conversation'); await wait('agent_personal')
+          await menu('Preferences'); await row('Agent access'); await wait('agent_access'); await capture('personal-access')
+        }
       }
       await page.goto(`${ADMIN_URL}/e2e/finance-mock/index.html?screen=invoice_credit`, { waitUntil: 'domcontentloaded' })
       await wait('invoice_credit'); await page.getByLabel('Credit amount · GBP', { exact: true }).fill('125.00')

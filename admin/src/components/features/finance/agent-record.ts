@@ -106,6 +106,7 @@ export const reduceAgentRecord = (command: FinanceCommand, transition: FinanceTr
     if (nodeId === 'button_1731') session = withAgent(session, { access: { ...agents.access,
       [actor]: { ...agents.accessDraft ?? agents.access[actor] } }, accessDraft: undefined, actor })
     else session = withAgent(session, { accessDraft: undefined, actor })
+    if (nodeId === 'button_1732') destination = agentComposer(actor)
   }
   if (destination === 'agent_report_request' && screen !== 'agent_received') session = setContext(session, reportContext(session), 'CFO')
   if (nodeId === 'finance-send-report' || ['button_1914', 'button_2508'].includes(nodeId)) return submit(session, screen)

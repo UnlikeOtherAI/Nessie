@@ -52,7 +52,8 @@ export const initialAgentRecords = (): AgentRecords => ({ actor: 'CFO',
 export const withAgent = (session: FinanceSession, patch: Partial<AgentRecords>): FinanceSession => ({ ...session,
   records: { ...session.records, agents: { ...session.records.agents, ...patch } } })
 export const actorForScreen = (session: FinanceSession, screen: string): FinanceActor =>
-  screen === 'agent_personal' ? 'Personal assistant' : screen === 'agent_request' || screen === 'agent_report_request'
+  screen === 'agent_access' ? session.records.agents.accessActor ?? session.records.agents.actor
+    : screen === 'agent_personal' ? 'Personal assistant' : screen === 'agent_request' || screen === 'agent_report_request'
     ? 'CFO' : session.records.agents.actor
 export const agentComposer = (actor: FinanceActor): string => actor === 'CFO' ? 'agent_request' : 'agent_personal'
 export const agentConversation = (session: FinanceSession, actor = session.records.agents.actor): AgentConversation =>

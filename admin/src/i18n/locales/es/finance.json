@@ -198,6 +198,7 @@
     "categories": "Categorías",
     "tags": "Etiquetas",
     "actor": "Agente",
+    "accessTitle": "{{actor}} · acceso a Finanzas",
     "requestId": "Referencia de solicitud",
     "filename": "Nombre del archivo",
     "format": "Formato del archivo",

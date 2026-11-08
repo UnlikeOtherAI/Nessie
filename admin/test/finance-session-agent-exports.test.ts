@@ -134,6 +134,20 @@ test('C20-004: record reads and original attachment choices gate the authored ta
   assert.equal(command(session, 'agent_xero', 'button_2517', 'receipt_xero_sent').destination, 'agent_denied')
   assert.deepEqual(session.records.movements, initial().records.movements)
 })
+test('C20-004/009: access title, draft, saved choices and conversation return stay with PA', () => {
+  let session = withAgent(initial(), { actor: 'Personal assistant' })
+  session = command(session, 'preferences', 'access-entry', 'agent_access').session
+  const title = nodes(projectFinanceRecords(screens.agent_access!, 'agent_access', session, screens).content)
+    .find(node => node.component === 'heading' && node.props?.level === 1)!
+  assert.equal((title.props!.textValues as { actor: string }).actor, 'Personal assistant')
+  session = field(session, 'agent_access', 'checkbox_1729', 'false')
+  session = command(session, 'agent_access', 'button_1731', 'preferences').session
+  session = command(session, 'preferences', 'access-entry', 'agent_access').session
+  const result = command(session, 'agent_access', 'button_1732', 'agent_request')
+  assert.equal(result.destination, 'agent_personal')
+  assert.equal(agentCan(result.session, 'files', 'CFO'), true)
+  assert.equal(agentCan(result.session, 'files', 'Personal assistant'), false)
+})
 test('C20-008: a new current-report file task captures its new query instead of reopening another result', () => {
   let session = createExport(enterExport()).session
   const original = selectedFinanceExport(session)!

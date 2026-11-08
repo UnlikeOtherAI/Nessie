@@ -198,6 +198,7 @@
     "categories": "Categories",
     "tags": "Tags",
     "actor": "Agent",
+    "accessTitle": "{{actor}} · Finance access",
     "requestId": "Request reference",
     "filename": "File name",
     "format": "File format",

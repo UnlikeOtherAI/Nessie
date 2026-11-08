@@ -18,9 +18,10 @@ export const agentTable = (id: string, columns: string[], rows: string[][]): Moc
 })
 export const agentBack = (screen: MockScreen, route: string): MockScreen => mapFinanceScreen(screen,
   node => node.props?.label === 'Back' ? { ...node, interaction: [{ type: 'navigation', targetRoute: route }] } : node)
-export const agentTitle = (screen: MockScreen, key: string): MockScreen => mapFinanceScreen(screen,
+export const agentTitle = (screen: MockScreen, key: string, values?: Record<string, unknown>): MockScreen =>
+  mapFinanceScreen(screen,
   node => node.component === 'heading' && node.props?.level === 1
-    ? { ...node, props: { ...node.props, textKey: `agentTasks.${key}` } } : node)
+    ? { ...node, props: { ...node.props, textKey: `agentTasks.${key}`, textValues: values } } : node)
 
 /** Author action groups for the existing shared Row/FormActions renderer. */
 export const agentBody = (source: MockScreen, body: MockNode[]): MockScreen => {

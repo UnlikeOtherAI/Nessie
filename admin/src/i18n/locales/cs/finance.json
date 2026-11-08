@@ -198,6 +198,7 @@
     "categories": "Kategorie",
     "tags": "Štítky",
     "actor": "Agent",
+    "accessTitle": "{{actor}} · přístup k financím",
     "requestId": "Číslo požadavku",
     "filename": "Název souboru",
     "format": "Formát souboru",
