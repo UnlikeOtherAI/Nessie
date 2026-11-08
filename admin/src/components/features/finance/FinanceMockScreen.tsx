@@ -237,8 +237,10 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
       ?? findFinanceTaskControl(content, task.dismissId) ?? back
     const close = () => act(dismiss?.interaction ?? [{ type: 'navigation', targetRoute: task.home }], dismiss?.id, true)
     const compact = financeTaskContent(body, snapshot.state, dismiss?.id)
+    const dismissLabel = task.dismissId || dismiss?.taskDismiss ? runtime.labels?.[dismiss?.id ?? '']
+      ?? (dismiss?.props?.labelKey ? t(mockText(dismiss.props.labelKey)) : mockText(dismiss?.props?.label)) : undefined
     return <FinanceTaskDialog key={screenId} title={title ?? t('loading')} screenId={screenId} onClose={close}
-      dismissId={dismiss?.id} dismissLabel={task.dismissId ? mockText(dismiss?.props?.label) : undefined}
+      dismissId={dismiss?.id} dismissLabel={dismissLabel || undefined}
       footer={<MockNodes nodes={compact.actions} runtime={runtime} />}
       help={presentation?.help.length ? <MockNodes nodes={presentation.help} runtime={runtime} /> : undefined}>
       {settingsNotice ? <Notice tone="danger" role="alert">
