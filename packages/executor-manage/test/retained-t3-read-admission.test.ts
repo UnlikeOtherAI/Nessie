@@ -16,7 +16,6 @@ const settings = { authBaseUrl: 'https://uoa.test', sourceDomain: 'nessie.test',
     type: 'pkcs8', format: 'pem' }).toString() }
 const target = { executorId: id, environmentId: 'env:雪', threadId: 'thread:retained',
   physicalRootKey: 'physical:one', admittedRootKey: 'admitted:one', captureGeneration: 'capture:one' }
-const unproven = { status: 'unavailable', reason: 'original_owner_unproven' }
 
 /** Real canonical admission factory and actor carrier; only UOA transport and
  * Prisma storage are simulated. No injected allow callback or historical proof.
@@ -43,6 +42,7 @@ async function fixture(options: { role?: string; proofId?: string; freshness?: n
       externalTeamId: identity.teamId, systemManaged: false }), findMany: async () => [{ id }] },
     organizationMember: { findUnique: async () => { throw new Error('No server membership mirror') } },
     executorHostSessionShare: { findMany: async () => [] },
+    executorPrivateSessionOwner: { findMany: async () => [] },
     executorT3SessionSource: { findFirst: async (query: {
       where: { executorId: string; environmentId: string; threadId: string; physicalRootKey: string;
         captureGeneration: string; session: { is: unknown }; sourceRoot: { is: {
@@ -64,7 +64,13 @@ async function fixture(options: { role?: string; proofId?: string; freshness?: n
         && where.sourceState.in.includes(state.lifecycle)
         && where.executorId === target.executorId && where.environmentId === target.environmentId
         && where.threadId === target.threadId && where.physicalRootKey === target.physicalRootKey
-      const result = matches ? { sessionId: id, sourceStorageKey: state.storage } : null
+      // This diagnostic uses native session grants. A mapped T3 row cannot
+      // satisfy their explicit relation exclusion, even if its source is current.
+      const nativeScope = where.session.is as { t3Source: unknown; importGrantId: unknown }
+      assert.deepEqual(nativeScope.t3Source, { is: null })
+      assert.equal(nativeScope.importGrantId, null)
+      const result = matches && nativeScope.t3Source === null
+        ? { sessionId: id, sourceStorageKey: state.storage } : null
       afterRead()
       return result
     } },
@@ -90,11 +96,12 @@ async function fixture(options: { role?: string; proofId?: string; freshness?: n
     replaceHuman: () => { principal = 'replacement-person' } }
 }
 
-test('current owner/admin and separate same-person sign-ins cannot invent original ownership', async () => {
+test('native grants withhold mapped T3 rows from current owner/admin and separate sign-ins', async () => {
   for (const options of [{}, { role: 'owner' }, { role: 'admin' }, { proofId: other }]) {
     const f = await fixture(options)
-    assert.deepEqual(await inspectRetainedT3ReadAdmission(f.prisma, f.actor, target), unproven)
-    assert.equal(f.reads(), 2)
+    assert.deepEqual(await inspectRetainedT3ReadAdmission(f.prisma, f.actor, target),
+      { status: 'denied', reason: 'not_found' })
+    assert.equal(f.reads(), 1)
   }
 })
 
@@ -123,15 +130,15 @@ test('cross-team, subject replacement and revoked custody fail before source met
   assert.equal(revoked.reads(), 0)
 })
 
-test('revocation while a source lookup is pending is observed before returning a prerequisite result', async () => {
+test('revocation during a missing native-grant lookup cannot produce original-owner evidence', async () => {
   const f = await fixture()
   f.afterRead(f.revoke)
   assert.deepEqual(await inspectRetainedT3ReadAdmission(f.prisma, f.actor, target),
-    { status: 'denied', reason: 'authority_expired' })
+    { status: 'denied', reason: 'not_found' })
   assert.equal(f.reads(), 1)
 })
 
-test('capture, alias, sharing, tombstone, root conflict and mapping changes fence in-flight preflight', async () => {
+test('native grants withhold T3 rows across capture, alias, sharing and source-state changes', async () => {
   for (const change of [
     { generation: 'capture:next' }, { alias: 'alias:replacement' }, { shared: false },
     { lifecycle: 'deleted' }, { conflict: true }, { storage: 'source:replacement' },
@@ -140,19 +147,31 @@ test('capture, alias, sharing, tombstone, root conflict and mapping changes fenc
     f.afterRead(() => { Object.assign(f.state, change) })
     assert.deepEqual(await inspectRetainedT3ReadAdmission(f.prisma, f.actor, target),
       { status: 'denied', reason: 'not_found' })
+    assert.equal(f.reads(), 1)
   }
 })
 
-test('expired canonical deadline and backward wall-clock movement fail closed', async t => {
+test('expired canonical deadline fails before a source lookup', async t => {
   const now = Date.now()
   t.mock.timers.enable({ apis: ['Date'], now })
-  for (const elapsed of [30_000, 60_000, -1]) {
+  for (const elapsed of [30_000, 60_000]) {
     t.mock.timers.setTime(now)
     const f = await fixture({ freshness: 30_000 })
-    f.afterRead(() => { t.mock.timers.setTime(now + elapsed) })
+    t.mock.timers.setTime(now + elapsed)
     assert.deepEqual(await inspectRetainedT3ReadAdmission(f.prisma, f.actor, target),
       { status: 'denied', reason: 'authority_expired' })
+    assert.equal(f.reads(), 0)
   }
+})
+
+test('backward wall-clock movement during a native lookup cannot disclose a retained row', async t => {
+  const now = Date.now()
+  t.mock.timers.enable({ apis: ['Date'], now })
+  const f = await fixture({ freshness: 30_000 })
+  f.afterRead(() => { t.mock.timers.setTime(now - 1) })
+  assert.deepEqual(await inspectRetainedT3ReadAdmission(f.prisma, f.actor, target),
+    { status: 'denied', reason: 'not_found' })
+  assert.equal(f.reads(), 1)
 })
 
 test('UOA outage is unavailable; it neither grants history nor claims a revocation', async () => {

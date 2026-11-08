@@ -78,9 +78,15 @@ An `ExecutorPrivateAssignment` is valid only for `private`. A user has `use`
 or `admin`; an agent has `use` only. At least one active human private admin is
 required while the executor is usable. Direct removal of the final admin fails.
 If an offboarding transaction leaves none, the executor stops new work, drains,
-and revokes. An organization owner can perform revocation-only break-glass
-without seeing private roster, sessions, or content; private access is never
-silently transferred.
+and revokes. A current organization owner or admin can perform revocation-only
+break-glass (`revoke` or `remove`) within the selected team without seeing private
+roster, sessions, or content; private access is never silently transferred.
+Prepare, confirm and the lifecycle mutation share the same action-specific
+authority. Bound roles come from fresh canonical UOA admission and locked current
+custody, never a local membership mirror or caller role claim. Local installations
+use active local membership and reject UOA-bound user substitution. Pause, resume
+and drain still require ordinary computer-management authority. Disconnect and
+remove retain ordinary confirmation without requiring an additional factor.
 
 Paginated agent lists, atomic agent access changes, and actionable policy
 counts are specified in [Executor management](management.md).

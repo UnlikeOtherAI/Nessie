@@ -40,13 +40,13 @@ test('native signer boundaries reject forged seals before database access', asyn
   { code: 'T3_ENVIRONMENT_SCOPE_DENIED' })
   await assert.rejects(consumeT3NativeExecutionFrameAdmission(db, admission, {
     reservationId: 'a'.repeat(64), frameReceipt: { domain: T3_EXECUTION_FRAME_PREPARATION_DOMAIN,
-      keyId: 'b'.repeat(64), payload: '{}', signature: 'AA' },
+      keyId: 'b'.repeat(64), payload: '{}', signature: Buffer.alloc(64).toString('base64url') },
   }), changed)
 })
 
 test('frame selectors accept only an independent receipt, never caller-selected bytes or binding', () => {
   const input = { reservationId: 'a'.repeat(64), frameReceipt: { domain: T3_EXECUTION_FRAME_PREPARATION_DOMAIN,
-    keyId: 'b'.repeat(64), payload: '{}', signature: 'AA' } }
+    keyId: 'b'.repeat(64), payload: '{}', signature: Buffer.alloc(64).toString('base64url') } }
   assert.equal(T3NativeExecutionFrameInputSchema.safeParse(input).success, true)
   for (const field of ['binding', 'frame', 'frameSha256', 'providerSessionId', 'nativeId', 'processPurpose',
     'child', 'nonce', 'expiresAtMs', 'method', 'bytes']) {

@@ -36,8 +36,9 @@ function captureActor(actor: AuthorizedActionContext): AuthorizedActionContext {
   })
 }
 
-/** Finite preflight for the canonical retained-history reader, shared by its
- * UI/WebMCP/MCP callers. It reads product routing metadata only, never content.
+/** Legacy routing diagnostic only. Native session grants intentionally exclude
+ * mapped T3 rows. The active retained facade uses retainedImportSessionAccessWhere
+ * with its separately admitted import grant. This diagnostic reads no content.
  *
  * Current UOA admission and a product session grant are necessary, but do not
  * establish who owned historical T3 data. This revision has no original-human

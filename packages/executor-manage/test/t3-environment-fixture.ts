@@ -24,6 +24,13 @@ export const seedT3EnvironmentWorld = async (prisma: PrismaClient) => {
     configUrl: 'https://nessie.test/config', kid: 'test', clientSecret: 'fixture',
     privateKeyPem: generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({
       type: 'pkcs8', format: 'pem' }).toString() }
+  // An actual legacy local observation/share survives the UOA cutover without
+  // acquiring original ownership. Bound tenants cannot create unknown shares.
+  await prisma.executorHostSession.create({ data: { executorId: world.executorId, sessionId,
+    ownerKey: `sha256:${'a'.repeat(64)}`, title: 'Synthetic retained session', agent: 'codex', root: 'fixture',
+    status: 'idle', reportedAt: new Date(), requestedUntil: new Date(0) } })
+  await prisma.executorHostSessionShare.create({ data: { executorId: world.executorId, sessionId,
+    userId: world.memberId, teamId, grantedByUserId: world.holderId } })
   await prisma.organization.update({ where: { id: world.organizationId }, data: { externalOrgId } })
   await prisma.team.update({ where: { id: teamId }, data: { externalOrgId, externalTeamId } })
   await prisma.executor.update({ where: { id: world.executorId }, data: { pairingTeamId: externalTeamId,
@@ -45,14 +52,9 @@ export const seedT3EnvironmentWorld = async (prisma: PrismaClient) => {
   await prisma.executorT3SourceRoot.update({ where: {
     executorId_physicalRootKey: { executorId: world.executorId, physicalRootKey },
   }, data: { catalogCompleteGeneration: 'capture:one', legacyHydratedGeneration: 'capture:one' } })
-  await prisma.executorHostSession.create({ data: { executorId: world.executorId, sessionId,
-    ownerKey: `sha256:${'a'.repeat(64)}`, title: 'Synthetic retained session', agent: 'codex', root: 'fixture',
-    status: 'idle', reportedAt: new Date(), requestedUntil: new Date(0) } })
   await prisma.executorT3SessionSource.create({ data: { executorId: world.executorId, environmentId,
     threadId, sessionId, sourceKind: 't3_v2', sourceStorageKey: `source:${randomUUID()}`,
     sourceSchemaVersion: 2, physicalRootKey, captureGeneration: 'capture:one' } })
-  await prisma.executorHostSessionShare.create({ data: { executorId: world.executorId, sessionId,
-    userId: world.memberId, teamId, grantedByUserId: world.holderId } })
   const admission = createUoaHumanAdmission(prisma, { settings,
     assuranceResolver: createUoaAssuranceResolver(prisma, encryption), resolveHost: async () => ['93.184.216.34'],
     fetchImpl: async (url: URL, init) => {

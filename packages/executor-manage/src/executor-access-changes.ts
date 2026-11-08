@@ -24,6 +24,7 @@ import { listLiveExecutorLeaseRefs, type ExecutorLeaseRef } from './executor-con
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
 import { closeExecutorReviewCards, type ClosedExecutorReviewCard } from './executor-review-cards.js'
 import { setExecutorAgentAccessInTransaction } from './executor-agent-access.js'
+import { requireExecutorLifecycleAuthority } from './executor-lifecycle-authority.js'
 import {
   reviewExecutorDescriptorInTransaction,
   transitionExecutorLifecycleInTransaction,
@@ -176,7 +177,9 @@ export const prepareExecutorAccessChange = async (
   const targetId = input.change.kind === 'private_assignment' && input.change.action === 'set'
     && input.change.assignment.principalKind === 'user' ? input.change.assignment.userId : null
   await lockExecutorAssignmentAuthority(tx, actorContext, targetId ? [targetId] : [])
-  const executor = await requireManagedExecutor(tx, actorContext, input.executorId)
+  const executor = input.change.kind === 'lifecycle'
+    ? await requireExecutorLifecycleAuthority(tx, actorContext, { executorId: input.executorId, ...input.change })
+    : await requireManagedExecutor(tx, actorContext, input.executorId)
   const targetUoaSubject = targetId
     ? await executorAssignmentTargetSubject(tx, actorContext, targetId, preparedPeople) : undefined
   return createExecutorAccessChangeContinuationInTransaction(tx, {
@@ -312,7 +315,10 @@ export const confirmExecutorAccessChangeInTransaction = async (
         'Fresh verification is required to confirm this access change.',
       )
     }
-    const executor = await requireManagedExecutor(tx, actorContext, continuation.executorId)
+    const executor = stored.change.kind === 'lifecycle'
+      ? await requireExecutorLifecycleAuthority(tx, actorContext,
+        { executorId: continuation.executorId, ...stored.change })
+      : await requireManagedExecutor(tx, actorContext, continuation.executorId)
     if (executor.authorizationRevision !== stored.authorizationRevision) {
       throw new ExecutorError(
         EXECUTOR_ERROR_CODES.ACCESS_CHANGE_STALE,
