@@ -14,6 +14,7 @@ import { beginFileSelection, finishFileSelection, inspectReceiptFile } from '../
 import { retailReceiptSession, retainRetailReceipts } from '../src/components/features/finance/retail-record'
 import { receiptOriginal } from '../src/components/features/finance/receipt-source'
 import { retailNavigationPath, withRetailRoute } from '../src/components/features/finance/retail-route'
+import { financeInventory } from '../src/components/features/finance/finance-inventory'
 import type { MockNode, MockScreen } from '../src/components/features/finance/mock-types'
 
 const initial = (): FinanceSession => ({ records: initialFinanceRecords(), fields: {}, savedFields: {}, state: {},
@@ -173,6 +174,16 @@ test('invoice recovery saves or discards its stable draft and preserves receipt 
     invoiceTotals(discarded.session.records.business.invoices.inv015).total)
   const offline = command(setInvoiceField(initial(), 'invoice_new', 'input_937', 'bad')!, 'invoice_new', 'offline', 'offline')
   assert.equal(command(offline.session, 'offline', 'button_2409', 'invoice_draft').destination, 'offline')
+})
+test('invoice offline recovery retains editable fields in both responsive inventories', () => {
+  const mobile = JSON.parse(readFileSync(new URL('../src/components/features/finance/data/mobile.json', import.meta.url),
+    'utf8')) as Record<string, MockScreen>
+  const session = command(setInvoiceField(initial(), 'invoice_new', 'input_937', 'bad')!,
+    'invoice_new', 'failure', 'offline').session
+  for (const [inventory, prefix] of [[screens, ''], [financeInventory(screens, mobile), 'm_']] as const) {
+    const view = projectFinanceRecords(inventory[`${prefix}offline`]!, 'offline', session, inventory)
+    assert.ok(nodes(view.content).some(node => node.id === 'input_937'), `${prefix}invoice price is editable`)
+  }
 })
 test('Retail setup validates, retains reporting currency and Cancel leaves the saved currency alone', () => {
   assert.equal(resolveFinanceDestination('retail_configured', initial()), 'retail_setup')
