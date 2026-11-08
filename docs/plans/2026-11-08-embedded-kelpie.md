@@ -1,9 +1,9 @@
 # Kelpie inside Nessie
 
-Status: the SDK and production adapters are implemented. Installed, authenticated
-native acceptance remains open. iOS does not advertise the browser while its
-existing App-Bound Domains cache policy is enabled; the cache decision below is
-required before iOS delivery.
+Status: the SDK extraction and initial production adapters are implemented.
+Delivery remains in progress: iOS caching, local browser availability and the
+assistant-to-browser handoff must meet the acceptance flow below. Installed,
+authenticated native acceptance remains open.
 
 ## Ownership and entry points
 
@@ -89,17 +89,20 @@ Apple Store configurations use WebKit and sandboxed resources. Windows retains
 CEF bootstrap and publisher checks. Store approval is a separate release outcome;
 SDK extraction or a successful native build does not establish approval.
 
-## iOS cache decision
+## iOS cache implementation
 
 The existing accepted-release service-worker cache requires WKAppBoundDomains.
 WebKit applies its arbitrary-site script/message restrictions across the app,
 including the embedded browser. The host therefore returns no Kelpie capability
 when that key is present. No accepted-release or cache setting has been changed.
 
-The pending choice is to use the hosted admin on iOS without pinned/offline
-releases, or retain pinned/offline releases with a cache redesign. That redesign
-must preserve authenticated navigation and existing session-cookie behavior.
-Removing the domains without a cache decision is not an equivalent cache policy.
+The required outcome is to retain accepted/offline releases and enable arbitrary
+website browsing and automation. The user confirmed this on 8 November; no
+capability is to be removed as a tradeoff. The cache redesign must preserve
+authenticated navigation and existing session-cookie behavior. Removing the
+domains alone is not an equivalent cache policy. A separate simulator probe in
+`mobile/test/native-admin-cache-probe` checks public WebKit transport APIs before
+they are used in production.
 See [WebKit's App-Bound Domains contract](https://webkit.org/blog/10882/app-bound-domains/).
 
 ## Verification evidence and remaining acceptance
@@ -150,3 +153,25 @@ and does not show its address bar. It is insufficient layout evidence; the
 consumer fixture and SDK bounds need a fresh check. The reviewed Mac Chromium
 image shows only one tab. Neither image establishes two-tab retention, installed
 Nessie authentication, an external display, or Store acceptance.
+
+## Required person-facing flow
+
+Kelpie remains the separate open-source browser product. Nessie embeds its core
+and complete shared browser surface as its own built-in Browser. The interface
+uses Nessie’s current sign-in and does not introduce a separate Kelpie install,
+onboarding or account. Product copy calls the internal surface Browser.
+
+The principal journey starts in a conversation with the personal assistant. A
+model-selected browser action must reach the browser runtime on that same phone
+and bring its surface forward. The assistant navigates and fills the page; the
+person can review, finish the registration or other task and submit it. Back
+returns to the same conversation without losing the browser tabs or conversation
+state. Presentation is an explicit tool capability, not a message-content
+heuristic, and only the bound person/team/conversation may request it.
+
+The Browser must also open a reachable local site without public internet access.
+Opening local browsing cannot depend on obtaining a new UOA grant. Cached
+identity display or local profile selection must never become remote authority;
+UOA-backed services reconcile when reachable and revocation remains authoritative.
+The current grant-before-open path and first-open runtime startup do not yet
+establish these requirements.

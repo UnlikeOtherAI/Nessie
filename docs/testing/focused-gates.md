@@ -1022,3 +1022,13 @@ account replacement during a pending grant or a late native acknowledgement, and
 native sign-in/sign-out including
 failed upstream confirmation and reopening with a fresh grant, at 1280/390. It never authorizes a production native provider and
 does not replace installed native verification. Keep this browser suite out of CI.
+
+### iOS native cache transport capability probe
+
+`mobile/test/native-admin-cache-probe` is an isolated simulator app with no
+App-Bound Domains key. Compile only that probe against the installed simulator
+SDK, install it on an existing compatible simulator, then inspect its own
+`Documents/cache-probe.json`. It checks the document origin, ESM imports, lazy
+chunks, static fetches and worker loading from a native URL scheme. Record the
+exact source revision and each observed result. It does not claim production
+cache, account, or browser-handoff acceptance and never runs in CI.
