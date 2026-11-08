@@ -154,7 +154,7 @@ try {
         await capture('invoice-history')
         await menu()
         await page.getByLabel('Search invoices', { exact: true }).fill('JOB-A')
-        await page.locator('[data-finance-node="business-invoice-' + first + '"]').click()
+        await page.getByRole('button', { name: /JOB-A · Oak & Co/ }).click()
         await ready('invoice_issued')
         assert.deepEqual((await data()).records.business.invoices[first], firstInvoice)
         await capture('first-reopened')
@@ -163,7 +163,7 @@ try {
       // Matching paid seed state demonstrates the changed partial-credit doorway.
       await start()
       await page.getByLabel('Search invoices', { exact: true }).fill('INV-014')
-      await page.locator('[data-finance-node="business-invoice-inv014"]').click(); await ready('invoice')
+      await page.getByRole('button', { name: /INV-014 · Oak & Co/ }).click(); await ready('invoice')
       await button('Record payment').first().click(); await ready('payment_new')
       await button('Record a new incoming payment').click(); await ready('payment_create')
       await page.locator('[data-finance-node="button_1894"]').click(); await ready('invoice')
