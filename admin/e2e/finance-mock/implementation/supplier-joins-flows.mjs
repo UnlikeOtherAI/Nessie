@@ -54,7 +54,7 @@ export const supplierJoinFlows = async ({ page, button, ready, direct, start, da
   await ready('receipt_review')
   await button('Use supplier defaults').click()
   assert.equal((await draftReceipt('office')).currency, 'EUR')
-  assert.match(await node('alert_280').innerText(), /Suggested category: Travel/)
+  assert.match(await page.getByRole('alert').innerText(), /Suggested category: Travel/)
   assert.equal((await savedReceipt('office')).values.currency, 'GBP — British pound')
   await capture('receipt-explicit-defaults')
   await button('Leave without saving').click()
@@ -90,7 +90,7 @@ export const supplierJoinFlows = async ({ page, button, ready, direct, start, da
   assert.equal((await draftReceipt(uploaded)).currency, 'EUR')
   assert.equal((await draftReceipt(uploaded)).taxTreatment, 'Exempt')
   assert.equal((await savedReceipt(uploaded)).values.supplierId, '')
-  assert.match(await node('alert_280').innerText(), /Suggested category: Travel/)
+  assert.match(await page.getByRole('alert').innerText(), /Suggested category: Travel/)
   const source = (await savedReceipt(uploaded)).sources[0]
   await capture('uploaded-receipt-defaults')
   await button('Save changes').click()
