@@ -80,3 +80,9 @@ The live computer inventory still showed four existing machines and no new Maxis
 ## How to extend this record
 
 Append observations with stable F IDs. Separate user-interface problems, integration failures, assistant mistakes and untested hypotheses. Retain exact public error codes and the shortest reproducible path. Never include credentials, pairing codes, OAuth state, session cookies or private message contents. Design suggestions are questions for evaluation, not implemented changes.
+
+## Continued diagnosis and expanded local AI scope
+
+The user reported “Team name unavailable” after the Maxis tray was opened. The suspected READ_CONTROL and inheritance-only ACE fixes were already in installed source e799a7a; they are not the established cause. A read-only diagnostic built at 336d523 on Maxis with the repository signer EKU successfully verified installed 1.0.13, its launch consumers and the custody service peer. The subsequent managed pairing-status invocation still refused under SSH; interactive-context diagnosis remains pending.
+
+The requested scope now includes non-selectable tray text (with input/code exceptions), a shared AI tab between Sync and Settings, multiple named ChatGPT sign-ins, and multiple local/LAN inference endpoints without executors on the inference servers. Public implementation acceptance is tracked in executor/docs/local-ai-connections.md. Existing connections and custody journals remain preserved.
