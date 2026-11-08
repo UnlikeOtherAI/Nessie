@@ -120,7 +120,7 @@ try {
     if (!base) {
       await field('input_293', 'bad'); await click('Switch team'); await wait('team_switch')
       await click('Save and continue to Retail')
-      await wait('receipt_review'); await page.getByText('Enter an amount', { exact: false }).first().waitFor()
+      await wait('receipt_review'); await page.getByText(/finite, non-negative amount/).first().waitFor()
       await capture('receipt-switch-invalid'); await field('input_293', '127.00'); await click('Switch team')
       await wait('team_switch'); await click('Keep editing'); await wait('receipt_review')
       assert.equal(await page.locator('#finance-input_293').inputValue(), '127.00')
