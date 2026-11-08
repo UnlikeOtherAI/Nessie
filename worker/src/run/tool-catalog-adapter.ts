@@ -156,7 +156,9 @@ export const executorCatalogOperations = (
 
 export type RunCatalogInput = {
   /** Supplied only by the canonical session admission composition after explicit tool-grant reads. */
-  codingSessions?: { gateway: CodingSessionToolGateway; grantedToolIds: ReadonlySet<string> }
+  codingSessions?: {
+    gateway: CodingSessionToolGateway; grantedToolIds: ReadonlySet<string>; grantedScopes: ReadonlySet<string>
+  }
   builtins: readonly BuiltinToolDefinition[]
   mcpToolset: McpToolset
   executorDescriptors: readonly ToolSchemaDescriptor[]
@@ -182,7 +184,7 @@ export const runCatalogMembers = (input: RunCatalogInput): {
     ? properties.executorId.enum.filter((item): item is string => typeof item === 'string') : []
   const operations = [
     ...codingSessionCatalogOperations(input.codingSessions?.gateway,
-      input.codingSessions?.grantedToolIds ?? new Set()),
+      input.codingSessions?.grantedToolIds ?? new Set(), input.codingSessions?.grantedScopes ?? new Set()),
     ...builtinCatalogOperations(input.builtins),
     ...mcpCatalogOperations(input.mcpToolset),
     ...executorCatalogOperations(input.executorDescriptors),

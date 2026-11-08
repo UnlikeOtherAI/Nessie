@@ -47,6 +47,14 @@ External calls require `coding_sessions_read` for receipt-free operations and
 `coding_sessions_execute` for mutating or conditionally mutating operations.
 Original owner/read/operate admission remains separate: a read scope cannot
 grant access to an owner-only file read. Neither scope implies the other.
+The shared `executorT3RpcOperationPolicy` / `executorT3RpcInputPolicy` exports
+resolve the gateway's `vcs.listRefs` exception from private `c614d8e635`.
+The combined named method advertises `readOnlyHint: false` and the structural
+refresh condition. Only decoded `refresh === true` requires execution and a
+durable command ID; omitted/false requires read and no receipt. The original
+codec rejects string booleans. Both dispatch adapters pass current granted
+scopes into `callCodingSessionTool`; it checks the resolved scope after decoding.
+An exact internal tool-name grant alone cannot upgrade a read to a refresh.
 The additive Prisma migration `20261108008000_coding_session_mcp_scopes`
 adds both enum values without changing existing requests or credentials.
 OAuth clients must name each scope; absent or foreign-only scope requests retain
@@ -58,7 +66,7 @@ request with the person's choices; refresh cannot widen that grant.
 This source is authored, not migrated or exercised against a running service.
 
 Internal discovery joins `runCatalogMembers` through its optional
-`codingSessions` input. The two groups are `t3-read` and `t3-execute` under
+`codingSessions` input. The groups are `t3-read`, `t3-execute` and conditional `t3-workspace` under
 `coding-sessions`. `executeCodingSessionCatalogTool` requires the exact current
 tool grant again. Production run composition and dispatch still need the actual
 gateway and canonical per-call grant reader; this checkpoint does not wire a
@@ -77,6 +85,16 @@ expiry, reconnect and per-read revocation before these tools can register.
 Cancelling observation must not stop the provider or erase a mutation receipt.
 
 ## Capability and integration matrix
+
+Issuer enrollment and retained-import management tools are assigned to this
+adapter owner, using the retained owner's canonical discovery/request/status/
+revoke services and exact schemas once integrated. No such handler binding is
+present in this checkpoint. Tools may request human review within their actual
+grants; they cannot affirm enrollment or confirm local source ownership.
+Affirmative approval stays in the existing human review surface, using fresh
+UOA approval bound to the action digest; native key possession remains a separate
+requirement. Generic page automation must not reach either human affirmative
+action. Do not synthesize consent tokens or implement a second approval flow.
 
 | Capability | Source contract in this checkpoint | Required production binding |
 | --- | --- | --- |

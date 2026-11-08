@@ -1011,6 +1011,9 @@ gate; its build consumes the original source package.
 The in-memory MCP SDK wire fixture proves registered adapter behavior against
 a synthetic gateway. It does not qualify live UOA authority, native custody,
 the broker's receipt transaction, retained source continuity or a real provider.
+Public policy and both private dispatch fixtures cover `vcs.listRefs`: false/
+omitted refresh needs read, only true needs execution and a durable command ID,
+the combined method advertises `readOnlyHint: false`, and withdrawal blocks retry.
 The API task also covers OAuth scope parsing, each scope's real consent/token
 exchange/rotation/revoke, and device intersection without upgrading old requests.
 The admin task is render-free and checks all seven consent translations and
