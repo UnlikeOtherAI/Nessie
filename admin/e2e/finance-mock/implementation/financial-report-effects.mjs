@@ -52,7 +52,7 @@ export const reportCashEffects = async ({ page, menu, row, click, wait, capture,
   if (!base) await page.getByText('£825.00', { exact: true }).waitFor()
   await click('Inspect source transactions'); await wait('transactions')
   if (!base) {
-    const next = page.locator('.admin-page-footer').getByRole('button', { name: 'Next', exact: true })
+    const next = page.locator('.admin-page-footer').getByRole('button', { name: 'Next page', exact: true })
     await next.click()
     assert.match(await page.locator('main').getAttribute('data-pathname'), /transactions/)
     assert.equal(await page.getByRole('button', { name: 'Return to report', exact: true }).count(), 1)
