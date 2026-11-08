@@ -105,7 +105,7 @@ try {
     await field('Name').fill('')
     await button('Save account').click(); await page.getByRole('alert').waitFor()
     await capture('account-invalid')
-    if (base) { await page.evaluate(() => window.__fixtureHistoryBack()); await wait('account') }
+    if (base) { await screen('account_edit').locator('button[aria-label]').first().click(); await wait('account') }
     else await click('Cancel', 'account')
     await click('Edit account', 'account_edit')
     await field('Name').fill('Reviewed Main')
