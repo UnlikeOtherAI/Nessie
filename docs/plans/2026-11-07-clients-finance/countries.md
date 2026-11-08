@@ -2,6 +2,8 @@
 
 The user selected the UK and Czech Republic first, with an editable initial country suggestion from the organisation owner. The saved choice belongs to the team’s commercial issuer configuration. Read any owner-country suggestion through UOA; do not persist a duplicate owner profile. Missing, unsupported or conflicting owner-country information requires an explicit choice. Later owner changes must not rewrite configured issuers or issued documents. GBP and CZK are proposed defaults that still require explicit configuration and supported money rules.
 
+Read the [first UK/Czech native-invoicing contract](native-invoicing-uk-cz.md) for official requirements, the owner-country source gap and implementation prerequisites.
+
 ## What Receipts in Order already contains
 
 Inspected on 8 November 2026 at clean source revision 8ab43b823902270d9e891396360b607b0309c3e1. This was a read-only code and route inspection; no export, third-party import or legal compliance test ran. The source is rafiki270/receiptsinorder.com.
