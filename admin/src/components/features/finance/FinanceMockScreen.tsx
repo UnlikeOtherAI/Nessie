@@ -205,7 +205,8 @@ export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId }: {
   })
   const actor = screenId === 'agent_personal' ? 'Personal assistant' : String(snapshot.state.finance_actor ?? 'CFO')
   const pageView = <div className="flex h-full min-h-0 min-w-0 flex-col" data-finance-screen={screenId}>
-    <ScreenHeader title={screenId === 'account_locale' ? t('languageTitle') : title ?? t('notFound')}
+    <ScreenHeader title={financeAuthoredMenus.has(screenId) ? t('financeMenu')
+      : screenId === 'account_locale' ? t('languageTitle') : title ?? t('notFound')}
       wrapTitle flowOwnsBack={Boolean(back)}
       onBack={back ? () => act(back.interaction ?? [], back.id) : undefined}
       leading={screenId === 'clients_customer' ? <IdentityTile size={24} imageUrl={null}
