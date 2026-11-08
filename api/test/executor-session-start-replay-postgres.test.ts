@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
 import { mkdir, rename, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import test from 'node:test'
@@ -20,7 +21,7 @@ for (const phase of ['before-outcome', 'after-outcome', 'conflicting-outcome', '
       try {
         const configPath = join(f.directory, 'coding.json')
         await writeFile(configPath, JSON.stringify({ codingSessions: { roots: [{ name: 'nessie', path: f.folder }],
-          agents: { claude: { command: [process.execPath] } }, maxLiveSessionsPerOwner: 0,
+          agents: { claude: { command: [process.execPath] } }, maxLiveSessionsPerOwner: 1,
           agentEnv: { inheritUserSession: false } } }))
         const loaded = await loadCodingSessionsConfig(configPath)
         process.env.NESSIE_CODING_SESSIONS_CONFIG_DIGEST = loaded.digest
@@ -28,6 +29,11 @@ for (const phase of ['before-outcome', 'after-outcome', 'conflicting-outcome', '
         const paths = codingSessionPaths(f.stateDir, claim.sessionId)
         await mkdir(paths.inbox, { recursive: true })
         const meta = { ...f.meta, sessionId: claim.sessionId }
+        if (change === 'full-quota') {
+          const occupiedId = randomUUID(), occupied = codingSessionPaths(f.stateDir, occupiedId)
+          await mkdir(occupied.inbox, { recursive: true })
+          await createJsonExclusive(occupied.meta, { ...meta, sessionId: occupiedId })
+        }
         if (phase === 'empty-claim') {
           await writeFile(join(f.stateDir, 'accepted-starts', `${f.commandId}.json`), '')
         } else await createJsonExclusive(paths.meta, meta)
