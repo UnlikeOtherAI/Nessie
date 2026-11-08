@@ -27,7 +27,8 @@ export const originalCodingFixture = async () => {
     { codingSessions: CODING_SESSIONS_FACTS, mcpServers: ['coding-sessions', 'kelpie'] })
   const descriptorDigest = `sha256:${createHash('sha256').update(canonicalExecutorJson(descriptor)).digest('hex')}`
   const enrollment = { ...f.invitation, machinePublicKey, descriptorDigest }
-  const pending = await submitExecutorEnrollment(f.prisma, { ...f.invitation, machinePublicKey,
+  const pending = await submitExecutorEnrollment(f.prisma, { enrollmentId: f.invitation.enrollmentId,
+    challenge: f.invitation.challenge, machinePublicKey,
     descriptor: { descriptor, signature: signature('nessie.executor.descriptor.v1', descriptor) },
     proof: signature('nessie.executor.enrollment.v1', { challenge: enrollment.challenge,
       descriptorDigest, enrollmentId: enrollment.enrollmentId, machinePublicKey }) })
