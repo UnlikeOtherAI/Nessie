@@ -9,6 +9,8 @@ export const BOOKS_GENERATION = '40000000-0000-4000-8000-000000000001'
 export const makeBooksUiFixture = (mode = 'ready') => {
   const me = makeMe('member')
   me.user.superAdmin = mode !== 'pilotOff'
+  let readBarrier: Promise<void> | null = null; let releaseRead = () => {}
+  let prepareBarrier: Promise<void> | null = null; let releasePrepare = () => {}
   const state = { mode, calls: [] as Array<{ method: string; path: string; body?: unknown }> }
   const setup: FinanceBooksSetup = { organizationId: me.context.organizationId, teamId: me.context.teamId,
     connection: { id: BOOKS_CONNECTION, label: 'Xero', version: BOOKS_CONNECTION },
@@ -42,15 +44,19 @@ export const makeBooksUiFixture = (mode = 'ready') => {
       state.calls.push({ method: 'GET', path })
       if (path === '/api/teams') return [{ id: me.context.teamId, name: 'Synthetic team' }]
       if (path === '/api/apps/xero') return app
-      if (path === base) { fail(); return structuredClone(setup) }
+      if (path === base) { fail(); const value = structuredClone(setup)
+        if (readBarrier) await readBarrier
+        return value }
       if (path.includes('/agents')) return []
       return []
     },
     post: async (path: string, body: unknown) => {
       state.calls.push({ method: 'POST', path, body }); fail()
-      if (path === base + '/prepare') return { preparationId: BOOKS_ID,
+      if (path === base + '/prepare') { const value = { preparationId: BOOKS_ID,
         expiresAt: new Date(Date.now() + (state.mode === 'expired' ? -1000 : 120_000)).toISOString(),
         setup: structuredClone(setup) } satisfies FinanceBooksPreparation
+        if (prepareBarrier) await prepareBarrier
+        return value }
       if (path === base + '/retire') {
         setup.binding!.retiredAt = new Date().toISOString()
         return { binding: structuredClone(setup.binding), replayed: false, financialReadEnabled: false }
@@ -65,5 +71,9 @@ export const makeBooksUiFixture = (mode = 'ready') => {
       return { binding: structuredClone(setup.binding), replayed: false, financialReadEnabled: false }
     },
   } as unknown as ApiClient
-  return { me, app, setup, client, state }
+  return { me, app, setup, client, state,
+    holdRead: () => { readBarrier = new Promise(done => { releaseRead = done }) },
+    releaseRead: () => { readBarrier = null; releaseRead() },
+    holdPrepare: () => { prepareBarrier = new Promise(done => { releasePrepare = done }) },
+    releasePrepare: () => { prepareBarrier = null; releasePrepare() } }
 }

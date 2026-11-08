@@ -116,3 +116,26 @@ test('a response for another selected team cannot publish books metadata or decl
     assert.equal(ui.state.calls.filter(c => c.method === 'PUT').length, 0)
   } finally { await ui.close() }
 })
+
+for (const phase of ['read', 'prepare'] as const) {
+  test('an old successful books ' + phase + ' response expires from request start', async () => {
+    const realNow = Date.now; let now = realNow(); Date.now = () => now
+    const ui = await mount()
+    try {
+      if (phase === 'read') ui.holdRead()
+      await ui.render()
+      if (phase === 'prepare') {
+        await ui.waitFor(() => ui.text().includes('Synthetic studio books'))
+        ui.holdPrepare(); await ui.click('Review ownership')
+        await ui.waitFor(() => ui.state.calls.some(call => call.path.endsWith('/prepare')))
+      } else await ui.waitFor(() => ui.state.calls.some(call => call.path.includes('/api/finance/books/')))
+      now += 30_001
+      if (phase === 'read') ui.releaseRead(); else ui.releasePrepare()
+      await ui.waitFor(() => !ui.text().includes('Checking books and access')
+        && !ui.text().includes('Synthetic studio books'))
+      assert.equal(ui.text().includes('Synthetic studio books'), false)
+      assert.equal(ui.dom.window.document.querySelector('input[type=checkbox]'), null)
+      assert.equal(ui.state.calls.filter(call => call.method === 'PUT').length, 0)
+    } finally { ui.releaseRead(); ui.releasePrepare(); await ui.close(); Date.now = realNow }
+  })
+}

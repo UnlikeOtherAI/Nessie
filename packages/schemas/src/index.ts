@@ -336,7 +336,4 @@ export * from './finance-drafts.js'
 export * from './finance-forecast-admission.js'
 
 export * from './finance-draft-evidence.js'
-export { FinanceBooksBindingSchema, FinanceBooksSetupSchema, FinanceBooksPreparationSchema,
-  FinanceBooksConfigureSchema, FinanceBooksRetireSchema, FinanceBooksMutationSchema } from './finance-books.js'
-export type { FinanceBooksBinding, FinanceBooksSetup, FinanceBooksPreparation, FinanceBooksConfigure,
-  FinanceBooksRetire, FinanceBooksMutation } from './finance-books.js'
+export * from './finance-books.js'

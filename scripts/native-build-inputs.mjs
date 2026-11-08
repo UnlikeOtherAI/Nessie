@@ -20,7 +20,7 @@ const SERVER_ADMIN_SCHEMA_FILES = ['packages/schemas/src/site-agent-routes.ts',
   'packages/schemas/src/crm-record-watch.ts', 'packages/schemas/src/finance-issuer.ts',
   'packages/schemas/src/finance-capabilities.ts', 'packages/schemas/src/finance-money.ts',
   'packages/schemas/src/finance-clients.ts', 'packages/schemas/src/finance-schedule.ts',
-  'packages/schemas/src/finance-drafts.ts', 'packages/schemas/src/finance-draft-evidence.ts',
+  'packages/schemas/src/finance-books.ts', 'packages/schemas/src/finance-drafts.ts', 'packages/schemas/src/finance-draft-evidence.ts',
   'packages/schemas/src/finance-forecast-admission.ts'];
 const SERVER_ADMIN_SCHEMA_SUBPATHS = new Set(['./finance-money', './finance-schedule']);
 

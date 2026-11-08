@@ -10,11 +10,15 @@ export const ClientDraftDoorway = ({ reference }: { reference?: FinanceClientRef
   const { t } = useTranslation('finance'); const open = useOpenRoute()
   const capabilities = useFinanceDraftCapabilities()
   const [failed, setFailed] = useState(false)
+  const navigate = async () => {
+    if (!capabilities.canUse()) return
+    try { await open(reference ? draftFilterPath(reference) : '/finance/live/drafts') }
+    catch { setFailed(true) }
+  }
   if (!capabilities.data || !capabilities.canUse()) return null
   return <div className="grid gap-3">
     <button className="admin-button admin-button-secondary min-h-11 justify-self-start" type="button"
-      onClick={() => { if (capabilities.canUse()) void open(reference ? draftFilterPath(reference) : '/finance/live/drafts')
-        .catch(() => setFailed(true)) }}>{t(reference ? 'drafts.clientDrafts' : 'drafts.title')}</button>
+      onClick={() => { void navigate() }}>{t(reference ? 'drafts.clientDrafts' : 'drafts.title')}</button>
     {failed ? <FinanceDraftState state="unavailable" /> : null}
   </div>
 }

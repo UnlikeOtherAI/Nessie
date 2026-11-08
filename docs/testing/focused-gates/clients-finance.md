@@ -12,6 +12,8 @@ Use the repository-pinned pnpm on Maxis after a bounded resource reservation. Ru
 | test:ui:clients-finance --filter=@nessie/admin | Local-only shared Finance context, current native create-entry observation and mounted retirement cases; never CI |
 | test:finance-contracts --filter=@nessie/schemas | Independent issuer/capability/disclosure contracts; no jurisdiction or model admission |
 | test:finance-money --filter=@nessie/schemas --filter=@nessie/api | Exact currency/line/correction/allocation calculations; no ledger/concurrency claim |
+| test:finance-books --filter=@nessie/schemas --filter=@nessie/xero-connect --filter=@nessie/api | Books declaration contracts, current Xero connection identity, policy/custody fences and PostgreSQL races |
+| test:ui:finance-books --filter=@nessie/admin | Local-only books declaration, private metadata, request-start expiry and retirement; never CI |
 | test:finance-records --filter=@nessie/api | Structural unavailable boundary; no provider, financial population, amounts or schedule evidence |
 | test:finance-forecast-admission --filter=@nessie/schemas --filter=@nessie/api | Frozen evidence, exact cash metric/support/maturity/campaign checks; all statistical admission and inference remain withheld |
 | test:finance-schedule --filter=@nessie/schemas --filter=@nessie/api | Point-in-time known/effective/sequence, exact per-currency schedule, coverage, scenarios and calendar; calculation only |
@@ -21,6 +23,8 @@ Use the repository-pinned pnpm on Maxis after a bounded resource reservation. Ru
 Invoke pnpm exec turbo run followed by the task/filter row and --concurrency=1. The clients database cases require an actually reserved exclusive migrated database whose name contains clients_finance. Run clients and drafts gates sequentially against their exclusive database; the ordinary API glob may overlap installation-wide fixtures. Do not delete or edit immutable metadata/history to reset a failed case. Retain the disposable database/logs as failure evidence until a corrected rerun establishes recovery.
 
 Use [client references](../clients-finance-reference.md), [capability contracts](../../standards/finance-capabilities.md), [exact money](../finance-money.md), [schedule](../finance-schedule.md) and [picker](../crm-reference-picker.md) for exact fixtures and limits. Relevant existing local headless suites are test:e2e:crm-records, test:e2e:crm-profiles, test:e2e:crm-person and test:e2e:finance-mock. UI suites never run in CI. The new local headless test:e2e:clients-finance command owns live Finance/Clients router journeys. Set CLIENTS_FINANCE_SHOTS_DIR to an absolute external directory; see [live context](../clients-finance-live.md).
+
+The local headless test:e2e:finance-books command adopts an already reserved admin dev server and exercises Xero About → Review ownership → declaration → retirement, plus focused refusals; see [books ownership](../finance-books.md).
 
 The local headless test:e2e:finance-drafts command verifies the retained draft inventory/editor/recovery through the real router at desktop and phone widths. Set FINANCE_DRAFTS_SHOTS_DIR to an absolute external directory; see [draft surface](../finance-drafts-live.md).
 

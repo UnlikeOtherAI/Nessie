@@ -256,3 +256,9 @@ source accepted an explicit declaration/configuration, rejected an unchecked
 declaration/forged books/ledger/read-admission fields, and observed the unchanged
 receivables boundary returning unavailable with null records. These were direct
 source probes, not executions of the authored test files.
+
+## Integrated source and approved migration exception
+
+The coordinator integrated worker f86833e64290da9294453d79266836534cebb4fc and e644f3eeb2aabed7bc0e6813d4a85cc22a026003 as 69844ca72c and e16a5fdb34. The user approved only the AS $ → AS $$ opener correction in the still-unapplied first migration. Corrective worker-branch commit 7bc7fa97497f242e9accd1fcca86d269dc93c37e is integrated as 5a98066534. No database deployment or books acceptance is established by that integration. Both forward migrations remain required.
+
+Source review replaced the separate response-completion freshness window with useFinancePageRead, the same private request-start lifecycle used by Clients and drafts. Books mutations now require a current mounted read at dispatch and delivery and reject expired, hidden, covered or replaced contexts. Two additional local component cases hold successful reads/preparations past 30 seconds and require no source label, checkbox or ownership PUT. These cases are authored and unexecuted. The focused schema, Xero identity, API and local-only component commands are registered in the [focused catalog](focused-gates/clients-finance.md); the browser-only finance-books schema and barrel export are included in the native consumer audit.

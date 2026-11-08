@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useEffect, useRef } from 'react'
+import { useFinancePageRead } from '../finance-page-read'
+import { financeLeaseValid } from '../finance-clients/model'
 import { FinanceBooksSetupSchema, FinanceBooksPreparationSchema, FinanceBooksMutationSchema,
   type FinanceBooksConfigure, type FinanceBooksRetire } from '@nessie/schemas'
 import { appKeys } from './keys'
@@ -31,11 +32,6 @@ export const booksErrorKey = (error: unknown): string => {
 /** Ephemeral selected-principal/team reads. Never persist books metadata or lend it to the page assistant. */
 export const useFinanceBooks = (connectionId: string, identity: string, visible: boolean) => {
   const api = useApiClient()
-  const [now, setNow] = useState(Date.now)
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 1000)
-    return () => window.clearInterval(timer)
-  }, [])
   const context = useTeamContentContext()
   const me = useOptionalAuthSession()?.me
   const currentScope = (setup: { organizationId: string; teamId: string; connection: { id: string } }) => {
@@ -43,26 +39,32 @@ export const useFinanceBooks = (connectionId: string, identity: string, visible:
       || setup.connection.id !== connectionId)
       throw new ApiClientError('Current books scope changed', 'FINANCE_BOOKS_BINDING_CHANGED', 409)
   }
-  const query = useQuery({
-    queryKey: appKeys.books(identity, connectionId, visible),
-    enabled: visible, gcTime: 0, staleTime: 0, retry: false, placeholderData: undefined,
-    refetchOnMount: 'always', refetchOnWindowFocus: 'always', refetchInterval: 25_000,
-    queryFn: ({ signal }) => runInAdmittedTeamContent(context, async () => {
-      const setup = FinanceBooksSetupSchema.parse(await api.get(booksPath(connectionId)))
-      currentScope(setup)
-      if (signal.aborted) throw new DOMException('Retired books read', 'AbortError')
-      return setup
-    }),
-  })
-  const prepare = useMutation({ mutationFn: async () => {
+  const query = useFinancePageRead(appKeys.books(identity, connectionId, visible), async () => {
+    const setup = FinanceBooksSetupSchema.parse(await api.get(booksPath(connectionId)))
+    currentScope(setup)
+    return setup
+  }, visible)
+  const live = useRef({ mounted: true, identity })
+  live.current.identity = identity
+  useEffect(() => { const current = live.current; current.mounted = true
+    return () => { current.mounted = false } }, [])
+  const perform = async <T,>(work: () => Promise<T>): Promise<T> => {
+    const startedAt = Date.now()
+    const current = () => live.current.mounted && live.current.identity === identity && visible
+      && query.canUse() && financeLeaseValid(startedAt, Date.now(), startedAt)
+    if (!current()) throw new ApiClientError('Current books scope changed', 'FINANCE_BOOKS_BINDING_CHANGED', 409)
+    const value = await runInAdmittedTeamContent(context, work)
+    if (!current()) throw new ApiClientError('Current books scope changed', 'FINANCE_BOOKS_BINDING_CHANGED', 409)
+    return value
+  }
+  const prepare = useMutation({ mutationFn: () => perform(async () => {
     const value = FinanceBooksPreparationSchema.parse(await api.post(booksPath(connectionId) + '/prepare', {}))
     currentScope(value.setup)
     return value
-  } })
-  const configure = useMutation({ mutationFn: async (input: FinanceBooksConfigure) =>
-    FinanceBooksMutationSchema.parse(await api.put(booksPath(connectionId), input)) })
-  const retire = useMutation({ mutationFn: async (input: FinanceBooksRetire) =>
-    FinanceBooksMutationSchema.parse(await api.post(booksPath(connectionId) + '/retire', input)) })
-  return { query: { ...query, data: !query.isError && !query.isFetching && visible && now - query.dataUpdatedAt < 25_000
-    ? query.data : undefined }, prepare, configure, retire }
+  }) })
+  const configure = useMutation({ mutationFn: (input: FinanceBooksConfigure) => perform(async () =>
+    FinanceBooksMutationSchema.parse(await api.put(booksPath(connectionId), input))) })
+  const retire = useMutation({ mutationFn: (input: FinanceBooksRetire) => perform(async () =>
+    FinanceBooksMutationSchema.parse(await api.post(booksPath(connectionId) + '/retire', input))) })
+  return { query, prepare, configure, retire }
 }
