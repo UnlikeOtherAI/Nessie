@@ -19,6 +19,8 @@ can be disabled with empty offers/options and collection disabled.
 The same command with `--overview-doorways-only` exercises Admin Overview's
 canonical attention and unavailable states, the billing doorway, and refusal
 without financial reads. It captures only the visibly changed warning states.
+`--headlines-only` captures the first-use and settled overview states with
+consistent source currency and current-period fixtures; it skips other journeys.
 
 Run `@nessie/admin test:e2e:billing-recovery` and the existing SMS recovery
 journey locally for exact purchase returns, partial-projection failures, saved
