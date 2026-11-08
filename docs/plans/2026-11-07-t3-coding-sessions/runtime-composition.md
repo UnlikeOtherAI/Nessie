@@ -1,6 +1,58 @@
 # Runtime composition handoff
 
-## Current protected inspection checkpoint
+## Current serialization and native transport checkpoint
+
+Public `6d23342af942255f6222d218b690522cdfd8f7b3` is pushed on
+`t3/session-runtime-composition`, descending from approved
+`90297a95e6ba3795c1bd4e27578fa3fbebb28583`. Private approved parent
+`f8cdcaeea39198a0b7bd450ba1371020120d3364` is merged. The indexed executor
+gitlink remains `7bfc7da24ecc5908004c367e6f21121ad3c83bd8`.
+
+The original Codex encoder now captures exact NDJSON before its queue. The
+queued capture owns the original command/correlation/HMAC/session identity,
+waits for actual native frame commit and discards on interruption/termination.
+The protected adapter uses service frame preparation plus a fresh backend FRAME
+for each write; generic stdin and arbitrary reply JSON remain denied. The
+original client, request allocator, codec, stderr tail and exit handling are
+reused. Bootstrap permanently closes before native association.
+
+`withReservedSessionLaunch` implements the service/backend reserve, preparation,
+launch and association lifetime over the same held selection. It accepts only an
+original adapter's already allocated provider session ID and actual prepared
+process descriptor; it does not derive either from launchThread input. Cleanup
+joins writes and association, then positive provider Job clearance. This is an
+internal source adapter, not yet an activated original command path.
+
+The finite native relay implements correlated phase/frame/receipt endpoints on
+the existing protected pipe, with replay/cross-operation refusal, bounded pending
+calls and joined shutdown. Production `open` still refuses and registers no
+native operation port: complete original host activation and preparation-effect
+authority remain unbound. Importing these producers is not readiness.
+
+Shared original `planProviderInstanceSecrets` now supplies both registry reads
+and the protected non-hydrating held plan. At pinned25bf84ab, Codex/Claude have
+no config secret slots; environment refs retain full array indices, including
+duplicate references at distinct slots. Original encoded instance/secret-provider
+digests, actual settings/resource identities, HOME reference and recipient
+custody accompany the candidate plan. Values never leave graph memory.
+
+Dependency audit sent directly to authority/native owners: only 1Password is
+registered, and its ordinary resolver caches/deduplicates, spawns `op`, writes a
+batch template and may fall back. Their new per-slot contract therefore needs a
+trusted fixed `op read` child, one-use consumption and absolute five-second total
+lifetime through private delivery. No resolver, cache, retry, workspace/git,
+attachment copy, shadow-home mutation or Claude fork is enabled by existing
+reserve/launch/frame authority. Native/backend schemas and sink are pending.
+
+SOURCE/TINY validation: source manifest regeneration/replay without application
+evaluation, 16 changed TS/MJS builtin parse probes plus four generated/original
+module parse probes, JSON parsing and diff checks. Five regression fixtures are
+authored and UNRUN. No compiler, suites, SQL/native launch, signing/install or
+manual qualification. Remaining owned work includes full original host activation,
+daemon open registration, immutable Claude SDK integration and admitted lifecycle
+recovery. Coordinator owns combined qualification and the final PR.
+
+## Earlier protected inspection checkpoint
 
 Public `ce78af2fbdb4abf141496e5199ecdc07fa3e5193` is pushed on
 `t3/session-runtime-composition`, based on approved parent
