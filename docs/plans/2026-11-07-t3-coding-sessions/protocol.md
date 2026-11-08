@@ -24,8 +24,9 @@ and `(executorId, sessionId)`. An environment binding has one admitted owner
 computer. Multiple routes to it converge. Divergent roots with the same
 environment ID conflict even on one computer; never choose the newest root or
 merge histories. An admitted-source manifest distinguishes separate homes from
-symlink aliases, without arbitrary filesystem crawling. T01 must refine conflict
-representation before T04/T07 consume its schema. Native alias joins require an exact native reference and demonstrated
+symlink aliases, without arbitrary filesystem crawling. The additive
+[admitted-source interface](source-mapping.md) defines root conflicts and
+capture-bound completeness for T04/T07. Native alias joins require an exact native reference and demonstrated
 continuation-home equivalence. Titles, directories, model, PID and timestamps
 are never deduplication keys.
 
