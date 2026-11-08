@@ -10,6 +10,17 @@
   authority routes. These registrations are not qualification; original native
   catalog admission/order and installed host execution remain separate evidence.
 
+- T03C Windows continuation has a bounded native filter,
+  `job_run::imp::tests::explicit_job_termination_ends_children_while_the_relay_retains_a_handle`,
+  followed by `session_effect::tests`, using `cargo test --locked --release
+  --jobs 1 --manifest-path executor/native/Cargo.toml <filter> -- --test-threads=1`.
+  The first checks explicit termination while a relay retains a Job handle.
+  Neither proves protected release admission. The existing executor
+  `test:personal-inference` gate includes the fixed child-command checks;
+  `test:terminal` owns the actual terminal flow. Both use Turbo. Source,
+  draft-migration and signed-candidate prerequisites and unrun journeys are in
+  [the continuation record](../reviews/2026-11-08-t03c-protected-candidate-continuation.md).
+
 - DeepTest native inference grammar, grant revocation, model pins and CLI tool proposals use `test:local-openai` through Turbo on `@nessie/executor`; see [native adapters](../standards/deeptest-native-adapter.md#inference-grant-and-protocol). These are hermetic tests with no paid provider calls.
 
 - Personal ChatGPT source pins, original-reservation receipt settlement and every auxiliary disclosure consumer follow [the control-plane audit](executor-chatgpt-controlplane-audit.md); incomplete rows block activation.
