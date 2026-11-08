@@ -48,6 +48,7 @@ try {
     const active = id => page.locator(`[data-finance-screen="${id}"]`).filter({ visible: true }).last()
     const settle = async () => page.evaluate(async () => {
       await document.fonts.ready
+      await Promise.all([...document.images].filter(image => image.getClientRects().length).map(image => image.decode()))
       await (await import('/src/navigation/transition-state.ts')).whenStackSettled()
       await Promise.all(document.getAnimations().filter(animation => animation.effect?.getTiming().iterations !== Infinity)
         .map(animation => animation.finished.catch(() => undefined)))
