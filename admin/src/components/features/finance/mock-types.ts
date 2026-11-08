@@ -29,7 +29,7 @@ export type FinanceNodePresentation =
   | { kind: 'facts'; label: string; value: string; numericRows?: number[] }
   | { kind: 'table'; numericColumns?: string[]; stack?: boolean }
   | { kind: 'calendar' }
-  | { kind: 'record'; numericValue?: boolean }
+  | { kind: 'record'; numericValue?: boolean; identity?: { label: string; initials: string } }
 export type MockScreen = {
   id: string
   content: MockNode[]

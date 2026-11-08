@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { DataTable } from '../../shared/DataTable'
 import { Row, RowList } from '../../shared/RowList'
 import { Icon } from '../../primitives/icons'
+import { IdentityTile } from '../../primitives/IdentityTile'
 import { boundProps, visibleNode, type MockNode, type MockRuntime } from './mock-types'
 import { financeNodeText, financeRecordParts, isFinanceRecord } from './finance-collections'
 
@@ -45,6 +46,9 @@ export const FinanceRecordRows = ({ nodes, runtime, render }: {
     ]} />
   return <RowList className="finance-records" label={t('list.records')}>{rows.map(row => <Row key={row.node.id} wrapTitle
     data={{ 'data-finance-node': row.node.id }} onClick={() => open(row)}
+    leading={row.node.presentation?.kind === 'record' && row.node.presentation.identity
+      ? <IdentityTile size={24} imageUrl={null} label={row.node.presentation.identity.label}
+        fallback={{ kind: 'initials', text: row.node.presentation.identity.initials }} /> : undefined}
     title={render(row.title)} subtitle={row.detail.length ? <span className="whitespace-normal">
       {render(row.detail)}</span> : undefined}
     trailing={<><span className="text-right text-sm tabular-nums">{value(row)}</span>

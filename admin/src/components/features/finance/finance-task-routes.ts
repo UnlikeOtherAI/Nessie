@@ -92,6 +92,12 @@ export const financeTaskRoutes: Readonly<Record<string, FinanceTaskRoute>> = {
   category_travel_archive: { kind: 'dialog', home: 'category_travel', review: 'L19' },
   category_income_archive: { kind: 'dialog', home: 'category_income', review: 'L19' },
   exchange_rate_edit: { kind: 'dialog', home: 'exchange_rates', dismissId: 'button_1472', review: 'L19' },
+  agent_chart: { kind: 'dialog', home: 'analysis', review: 'L20' },
+  agent_credit: { kind: 'dialog', home: 'invoice_credit', review: 'L20' },
+  agent_export: { kind: 'dialog', home: 'agent_request', dismissId: 'button_1676', review: 'L20' },
+  agent_picker: { kind: 'dialog', home: 'agent_request', review: 'L20' },
+  agent_tags: { kind: 'dialog', home: 'tags', dismissId: 'button_3567', review: 'L20' },
+  agent_xero: { kind: 'dialog', home: 'receipt_ready_linked', dismissId: 'button_2518', review: 'L20' },
 }
 
 /** Page exceptions include full editors, collections, readers, histories and substantial recovery. */
@@ -238,12 +244,12 @@ const pageRoutes: ReadonlyArray<{ review: string; ids: readonly string[] }> = [
     'tags_travel_saved',
   ] },
   { review: 'L20', ids: [
-    'agent_access', 'agent_capabilities', 'agent_chart', 'agent_credit',
-    'agent_denied', 'agent_export', 'agent_export_done', 'agent_export_failed',
+    'agent_access', 'agent_capabilities',
+    'agent_denied', 'agent_export_done', 'agent_export_failed',
     'agent_export_running', 'agent_file', 'agent_file_downloaded', 'agent_personal',
-    'agent_picker', 'agent_received', 'agent_reminder', 'agent_report_request',
+    'agent_received', 'agent_reminder', 'agent_report_request',
     'agent_request', 'agent_result', 'agent_review', 'agent_review_queue',
-    'agent_send', 'agent_sent', 'agent_tags', 'agent_xero',
+    'agent_send', 'agent_sent',
     'xero_delivery_failed', 'xero_delivery_uncertain', 'xero_draft_reconnect',
   ] },
 ]
