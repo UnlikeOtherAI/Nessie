@@ -99,10 +99,28 @@ try {
         ['agent_result', 'category-result'], ['agent_request', 'agent-composer'], ['agent_personal', 'personal-composer'],
         ['agent_send', 'message-review'], ['agent_sent', 'message-result'], ['agent_reminder', 'reminder-review'],
         ['reminder_sent', 'reminder-result'], ['agent_xero', 'xero-review'], ['receipt_xero_sent', 'xero-result'],
-        ['xero_delivery_failed', 'xero-failed'], ['xero_delivery_uncertain', 'xero-uncertain']]) {
+        ['xero_delivery_failed', 'xero-failed'], ['xero_delivery_uncertain', 'xero-uncertain'],
+        ['xero_draft_reconnect', 'xero-reconnect'], ['agent_chart', 'chart-proposal']]) {
         await page.goto(`${ADMIN_URL}/e2e/finance-mock/index.html?screen=${id}`, { waitUntil: 'domcontentloaded' })
         await wait(id); await capture(name, 'Focused exact-base authored state; not an ordinary completed request')
+        if (id === 'agent_chart') {
+          await click('Change the request'); await wait('agent_request')
+          await page.getByLabel('Message', { exact: true }).fill('Explain this saved chart, bez změn.')
+          await click('Send message'); await wait('agent_received'); await capture('chart-context')
+        }
       }
+      await page.goto(`${ADMIN_URL}/e2e/finance-mock/index.html?screen=invoice_credit`, { waitUntil: 'domcontentloaded' })
+      await wait('invoice_credit'); await page.getByLabel('Credit amount · GBP', { exact: true }).fill('125.00')
+      await page.getByLabel('Reason', { exact: true }).fill('Částečně zrušeno')
+      await click('Ask agent to prepare the credit'); await wait('agent_credit'); await capture('credit-proposal')
+      await click('Change request'); await wait('agent_request')
+      await page.getByLabel('Message', { exact: true }).fill('Review this exact credit without posting it.')
+      await click('Send message'); await wait('agent_received'); await capture('credit-context')
+      await page.goto(`${ADMIN_URL}/e2e/finance-mock/index.html?screen=receipt_review`, { waitUntil: 'domcontentloaded' })
+      await wait('receipt_review'); await click('Mark ready'); await wait('receipt_ready_linked')
+      await click('Ask agent to prepare a Xero draft bill'); await wait('agent_xero')
+      await click('Create draft bill'); await wait('receipt_xero_sent'); await click('View receipt')
+      await wait('receipt_ready_linked'); await capture('receipt-xero-local-readback', 'Base local authored delivery; no provider call')
     } else await runAgentExportsFlows({ page, width, screen, wait, click, node, row, menu, capture, data, download })
     assert.deepEqual(errors, []); assert.deepEqual(requests, [])
     await context.close()

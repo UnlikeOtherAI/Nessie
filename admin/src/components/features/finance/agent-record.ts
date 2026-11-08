@@ -109,7 +109,8 @@ export const reduceAgentRecord = (command: FinanceCommand, transition: FinanceTr
   }
   if (destination === 'agent_report_request' && screen !== 'agent_received') session = setContext(session, reportContext(session), 'CFO')
   if (nodeId === 'finance-send-report' || ['button_1914', 'button_2508'].includes(nodeId)) return submit(session, screen)
-  if (screen === 'agent_received' && destination && ['agent_request', 'agent_personal'].includes(destination)) {
+  if (screen === 'agent_received' && destination
+    && ['agent_request', 'agent_personal', 'agent_report_request'].includes(destination)) {
     const request = agents.requests[agents.selectedRequestId ?? '']
     if (request) { destination = request.context.origin === 'agent_report_request' && request.actor === 'CFO'
       ? 'agent_report_request' : agentComposer(request.actor)
@@ -126,7 +127,8 @@ export const reduceAgentRecord = (command: FinanceCommand, transition: FinanceTr
   }
   if (destination === 'agent_chart' || screen === 'agent_chart' && nodeId === 'button_1711') {
     const result = selectFinanceAnalysis(session)
-    session = setContext(session, { kind: 'chart', origin: 'agent_chart', label: result.definition.name, report: result.snapshot })
+    session = setContext(session, { kind: 'chart', origin: 'agent_chart', label: result.definition.name,
+      report: result.snapshot, analysis: { id: result.id, definition: result.definition } })
   }
   const capabilityOrigins: Record<string, string> = { section_1633: 'transactions', section_1639: 'schedules',
     section_1651: 'preferences' }
@@ -134,8 +136,10 @@ export const reduceAgentRecord = (command: FinanceCommand, transition: FinanceTr
     kind: 'page', origin: capabilityOrigins[nodeId]!, label: `Studio · ${capabilityOrigins[nodeId]}` })
   if (destination === 'agent_credit' || screen === 'agent_credit' && nodeId === 'button_1905') {
     const invoice = selectInvoice(session, 'inv014'), balance = settlements(session, 'inv014')
-    session = setContext(session, { kind: 'credit', origin: 'agent_credit', invoice,
-      label: `${invoice.reference} · ${invoiceTotals(invoice).total} ${invoice.currency} minor units · paid ${balance.paid}` })
+    const draft = session.records.business.creditDraft
+    session = setContext(session, { kind: 'credit', origin: 'agent_credit', invoice, label: invoice.reference,
+      credit: { amount: draft?.amount ?? invoiceTotals(invoice).total - balance.credit,
+        paid: balance.paid, reason: draft?.reason ?? invoice.creditReason, currency: invoice.currency } })
   }
   if (destination === 'agent_review' && !['agent_result', 'agent_review'].includes(screen)
     || destination === 'agent_review_queue' && screen !== 'agent_review_queue') {

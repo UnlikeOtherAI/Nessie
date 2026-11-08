@@ -1,4 +1,4 @@
-import { appendFinanceContent, mapFinanceScreen, type FinanceSession } from './finance-records'
+import { appendFinanceContent, financeMoney, mapFinanceScreen, type FinanceSession } from './finance-records'
 import { actorForScreen, agentComposer, agentConversation } from './agent-model'
 import { agentScreenDeniedGrant, currentAgentReport } from './agent-record'
 import { agentBack, agentBody, agentButton, agentFacts, agentText, agentTitle } from './agent-presentation-nodes'
@@ -6,6 +6,8 @@ import { projectAgentExport } from './agent-export-presentation'
 import { projectAgentApproval } from './agent-approval-presentation'
 import { agentReportSummary } from './agent-report-summary'
 import type { MockScreen } from './mock-types'
+import { selectFinanceAnalysis } from './analysis-model'
+import { selectInvoice, settlements } from './business-model'
 
 export const projectAgentRecord = (source: MockScreen, screen: string, session: FinanceSession): MockScreen => {
   const agents = session.records.agents, actor = actorForScreen(session, screen)
@@ -22,14 +24,22 @@ export const projectAgentRecord = (source: MockScreen, screen: string, session: 
     agentButton('agent-report-export', 'requestFile', 'agent_export')])
   if (!projected && screen === 'agent_received') {
     const request = agents.requests[agents.selectedRequestId ?? '']
-    projected = agentBody(agentBack(source, request?.context.origin === 'agent_report_request'
-      ? 'agent_report_request' : agentComposer(request?.actor ?? actor)), request ? [
+    const returnRoute = request?.context.origin === 'agent_report_request' && request.actor === 'CFO'
+      ? 'agent_report_request' : agentComposer(request?.actor ?? actor)
+    projected = agentBody(agentBack(source, returnRoute), request ? [
       agentFacts('agent-request-result', [['actor', request.actor], ['requestId', request.id],
         ['context', request.context.label], ['requestedAction', request.message],
         ...request.context.receiptIds ? [['records', request.context.receiptIds.join(', ')] as [string, string]] : []]),
       ...request.context.report ? agentReportSummary(request.context.report) : [], agentText('agent-request-retained', 'requestRetained'),
-      agentButton('button_3136', 'continueConversation', request.context.origin === 'agent_report_request'
-        ? 'agent_report_request' : agentComposer(request.actor)),
+      ...request.context.credit ? [agentFacts('agent-credit-context', [
+        ['invoice', request.context.invoice!.reference], ['creditAmount',
+          financeMoney(request.context.credit.amount / 100, request.context.credit.currency)],
+        ['paid', financeMoney(request.context.credit.paid / 100, request.context.credit.currency)],
+        ['reason', request.context.credit.reason]])] : [],
+      ...request.context.analysis ? [agentFacts('agent-analysis-context', [
+        ['source', request.context.analysis.id], ['measure', request.context.analysis.definition.measure],
+        ['group', request.context.analysis.definition.group], ['series', request.context.analysis.definition.series]])] : [],
+      agentButton('button_3136', 'continueConversation', returnRoute),
     ] : [agentText('agent-request-missing', 'noRequest'), agentButton('agent-request-new', 'continueConversation', agentComposer(actor))])
   }
   if (!projected && ['agent_request', 'agent_personal'].includes(screen)) {
@@ -47,6 +57,24 @@ export const projectAgentRecord = (source: MockScreen, screen: string, session: 
   }
   if (!projected && screen === 'agent_picker') projected = agentBack(source,
     agents.picker?.screen ?? agentComposer(agents.actor))
+  if (!projected && screen === 'agent_chart') {
+    const definition = selectFinanceAnalysis(session).definition
+    projected = mapFinanceScreen(source, node => node.id === 'paragraph_1708' ? { ...node,
+      props: { text: definition.name } } : node.id === 'paragraph_1709' ? { ...node, props: {
+        text: `${definition.from}–${definition.to} · ${definition.measure} · ${definition.group} · ${definition.series}`
+          + ` · ${definition.accounts} · ${definition.category} · ${definition.tag || '—'} · ${definition.currencies}`,
+      } } : node)
+  }
+  if (!projected && screen === 'agent_credit') {
+    const invoice = selectInvoice(session, 'inv014'), balance = settlements(session, 'inv014')
+    const credit = session.records.business.creditDraft
+    projected = mapFinanceScreen(source, node => node.id === 'paragraph_1902' ? { ...node,
+      props: { text: `${invoice.reference} · ${credit?.reason ?? invoice.creditReason}` } }
+      : node.id === 'paragraph_1903' ? { ...node, props: {
+        text: `${financeMoney((credit?.amount ?? balance.total - balance.credit) / 100, invoice.currency)}`
+          + ` · ${financeMoney(balance.paid / 100, invoice.currency)} paid`,
+      } } : node)
+  }
   if (!projected && screen === 'agent_access') projected = mapFinanceScreen(source, node => {
     if (node.id === 'paragraph_2441') return agentText(node.id, 'accessHelp')
     return node
