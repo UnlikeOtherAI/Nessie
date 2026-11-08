@@ -84,8 +84,10 @@ document.addEventListener('click', event => {
   const screen = router.state.location.pathname.split('/').at(-1)!
   let path = ''
   updateFinanceMock(current => {
-    const result = applyFinanceCommand(current, { screen, nodeId: 'fixture-save-failed',
+    let result = applyFinanceCommand(current, { screen, nodeId: 'fixture-save-failed',
       actions: [{ type: 'navigation', targetRoute: 'offline' }] })
+    if (result.session.records.receipts.pendingLeave) result = applyFinanceCommand(result.session,
+      { screen, nodeId: 'receipt-leave-keep', actions: [] })
     path = receiptNavigationPath('offline', result.session)
     return result.session
   })
