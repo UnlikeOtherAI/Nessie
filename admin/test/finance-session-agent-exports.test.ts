@@ -307,7 +307,8 @@ test('C20-010: changed/deleted sources need a new review; local failed/reconnect
   const retained = getReceipt(session, 'office')!.delivery!
   session = command(session, 'xero_delivery_failed', 'button_3182', 'xero_draft_reconnect').session
   session = command(session, 'xero_draft_reconnect', 'button_3184', 'agent_xero').session
-  assert.equal(getReceipt(session, 'office')!.delivery, retained)
+  assert.equal(getReceipt(session, 'office')!.delivery!.id, retained.id)
+  assert.equal(getReceipt(session, 'office')!.delivery!.connectionReviewed, true)
   session = command(session, 'agent_xero', 'button_2517', 'receipt_xero_sent').session
   assert.equal(getReceipt(session, 'office')!.delivery!.id, retained.id)
   const old = selectedFinanceExport(createExport(enterExport()).session)!

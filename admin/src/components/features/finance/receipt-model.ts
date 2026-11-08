@@ -10,6 +10,7 @@ export type ReceiptStatus = 'Needs review' | 'Ready' | 'Processing' | 'Failed' |
 export type ReceiptDelivery = {
   id: string; sourceRevision: number; values: ReceiptFields; status: 'uncertain' | 'created' | 'failed'
   sourceId?: string; filename?: string; connectionId?: string; actor?: 'CFO' | 'Personal assistant'; localOnly?: true
+  connectionReviewed?: true
 }
 export type ReceiptSource = { id: string; filename: string; pages: string[]; available: boolean
   blob?: Blob; mime?: string; size?: number; lastModified?: number; origin?: 'picked' | 'capture'

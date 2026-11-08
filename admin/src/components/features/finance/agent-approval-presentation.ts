@@ -68,10 +68,13 @@ export const projectAgentApproval = (source: MockScreen, screen: string,
       : delivery?.status === 'uncertain' ? 'xeroUncertain' : delivery?.status === 'failed' ? 'xeroFailed' : 'xeroReviewHelp'))
     if (screen === 'xero_draft_reconnect') body.push(agentButton('button_3184', 'reviewRequest', 'agent_xero', true))
     else if (delivery?.status === 'created') body.push(agentButton('agent-xero-readback', 'reviewRequest', 'receipt_xero_sent', true))
-    else body.push(...delivery?.status === 'failed' ? [agentButton('button_3182', 'reviewConnection', 'xero_draft_reconnect', true)] : [],
-      agentButton(delivery?.status === 'uncertain' ? 'button_3165' : 'button_2517', delivery ? 'checkRequest' : 'recordRequest',
-        'receipt_xero_sent', true),
+    else {
+      const needsConnectionReview = delivery?.status === 'failed' && !delivery.connectionReviewed
+      body.push(...needsConnectionReview ? [agentButton('button_3182', 'reviewConnection', 'xero_draft_reconnect', true)]
+        : [agentButton(delivery?.status === 'uncertain' ? 'button_3165' : 'button_2517',
+          delivery ? 'checkRequest' : 'recordRequest', 'receipt_xero_sent', true)],
       agentButton('agent-xero-review-again', 'reviewCurrentSource', 'agent_xero'))
+    }
     body.push(agentButton('button_2518', 'keepInNessie', receipt ? receiptHome(receipt.id, session) : 'receipts'))
     return agentBody(agentBack(agentTitle(source, 'reviewXeroRequest'),
       receipt ? receiptHome(receipt.id, session) : 'receipts'), body)
