@@ -185,6 +185,8 @@
     "createTransaction": "Crear transacción",
     "chooseTransaction": "Elegir una transacción existente",
     "manageEvidence": "Gestionar justificantes del movimiento",
-    "refundType": "Reembolso de gasto"
+    "refundType": "Reembolso de gasto",
+    "correctionHelp": "Revise la diferencia antes de registrarla. El gasto original y su conciliación completada permanecen sin cambios.",
+    "originalEntry": "Ver el movimiento original"
   }
 }

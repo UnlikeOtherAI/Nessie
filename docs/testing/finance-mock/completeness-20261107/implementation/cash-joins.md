@@ -40,6 +40,9 @@ this handoff scope.
   until Link. Save consumes the task once; Cancel/Back discard its draft.
   The original-file callback/team fences and source authority remain intact.
   Credit notes prefill a positive expense refund, with a translated type choice.
+  `discardCashTask` retires the draft identity and its owned file selection;
+  `cancelledDraftIds` refuses stale Save replays. `useCashTaskRetirement` observes
+  the existing navigation layer when history Back reveals a retained owner.
 - `cash-handoff.ts` runs after all domain reducers. It never reads the override
   map as a complete ledger. `cash-handoff-presentation.ts` reuses the existing
   lists, forms, rows and route inventory for evidence and candidate selection.
@@ -73,7 +76,7 @@ their original assertions remain covered.
 
 ## Verification checkpoint
 
-- Focused Turbo `test:finance-session`: **148 pass**, zero failures/skips, with
+- Focused Turbo `test:finance-session`: **150 pass**, zero failures/skips, with
   exported dummy `DATABASE_URL`. These are pure frontend tests, **no DB coverage**.
 - Translation lint: all seven locales. Navigation declaration/action gate: pass,
   including seven root regression tests. Source parity retains all 547 desktop

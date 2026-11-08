@@ -14,6 +14,7 @@ import { settlements, movementAllocationBalance } from '../src/components/featur
 import { commitSettlement } from '../src/components/features/finance/business-settlement'
 import { presentFinanceList } from '../src/components/features/finance/finance-search'
 import { financeRecordNodes } from '../src/components/features/finance/finance-collections'
+import { discardCashTask, returnedFromCashTask } from '../src/components/features/finance/cash-handoff'
 import type { MockNode, MockScreen } from '../src/components/features/finance/mock-types'
 
 const data = new URL('../src/components/features/finance/data/', import.meta.url)
@@ -220,6 +221,9 @@ test('C06-006/C16-002: reviewed later correction retains original/statement/evid
   assert.deepEqual(act(session, 'expense_correction_review', 'button_3234').session.records.movements, session.records.movements)
   assert.equal(act(session, 'expense_correction_done', 'button_12000').destination, 'transaction')
   assert.match(JSON.stringify(projected(session, 'transaction_history')), /Correct by ten/)
+  const opened = act(session, 'transaction', `cash-correction-open:${correction.id}`).session
+  assert.equal(opened.records.ledger.selectedMovementId, correction.movementId)
+  assert.equal(act(opened, 'transaction', 'cash-correction-original').session.records.ledger.selectedMovementId, 'office')
 })
 
 test('later correction validates date/reason/amount and Cancel cannot commit; stale original cannot confirm', () => {
@@ -305,4 +309,34 @@ test('cash retirement unlinks only its receipt edges and committed movement arra
   session = additionalLedgerMovement(session, { ...original, id: 'snapshot', amount: '-50.00', splits })
   splits[0]!.amount = '999.00'
   assert.equal(financeMovement(session, 'snapshot')?.splits?.[0]?.amount, '50.00')
+})
+
+test('Cancel and navigation retirement reject stale Save while an explicit fresh task can commit', () => {
+  let session = act(readyUnlinked(), 'receipt_ready_unlinked', 'button_353').session
+  const id = session.records.receipts.movementTask!.draftId!, before = session.records.movements
+  assert.equal(returnedFromCashTask(session, 'receipt_ready_unlinked'), true)
+  assert.equal(returnedFromCashTask(session, 'receipt_ready'), false)
+  session = discardCashTask(session)
+  assert.ok(session.records.ledger.cancelledDraftIds.includes(id))
+  assert.equal(act(session, 'transaction_new', 'button_634').destination, 'transaction_new')
+  assert.deepEqual(act(session, 'transaction_new', 'button_634').session.records.movements, before)
+  session = act(session, 'receipt_ready_unlinked', 'button_353').session
+  assert.notEqual(session.records.receipts.movementTask!.draftId, id)
+  session = act(session, 'transaction_new', 'button_634').session
+  assert.equal(financeMovements(session).length, financeMovements(readyUnlinked()).length + 1)
+})
+
+test('schedule query and deleted occurrence readback never fall back to an unrelated cash entry', () => {
+  let session = act(initial(), 'schedule', 'button_1157').session
+  const path = receiptNavigationPath('transactions?page=2&limit=1', session)
+  assert.match(path, /page=2/)
+  assert.match(path, /schedule=rent/)
+  assert.match(receiptNavigationPath('transaction?movement=office', selectLedgerMovement(session, 'harbour')), /movement=office/)
+  session = commitLedgerMovement(session, { ...financeMovement(session, 'rent')!, deleted: true })
+  const detail = projected(session, 'software_missed_saved')
+  assert.ok(!nodes(detail.content).some(node => node.id === 'finance-occurrence-movement'))
+  const result = applyFinanceCommand(session, { screen: 'software_missed_saved', nodeId: 'stale-view',
+    actions: [{ type: 'navigation', targetRoute: 'transaction' }] })
+  assert.equal(result.destination, 'transactions')
+  assert.ok(!financeRecordNodes(projected(session, 'transactions'), session.state).length)
 })

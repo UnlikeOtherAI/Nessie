@@ -185,6 +185,8 @@
     "createTransaction": "Create transaction",
     "chooseTransaction": "Choose existing transaction",
     "manageEvidence": "Manage receipt evidence",
-    "refundType": "Expense refund"
+    "refundType": "Expense refund",
+    "correctionHelp": "Review the difference before recording it. The original expense and its completed statement stay unchanged.",
+    "originalEntry": "View original cash entry"
   }
 }

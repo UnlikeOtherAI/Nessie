@@ -185,6 +185,8 @@
     "createTransaction": "Vytvořit transakci",
     "chooseTransaction": "Vybrat existující transakci",
     "manageEvidence": "Spravovat doklady k pohybu",
-    "refundType": "Vrácení výdaje"
+    "refundType": "Vrácení výdaje",
+    "correctionHelp": "Před zaznamenáním zkontrolujte rozdíl. Původní výdaj i dokončené odsouhlasení výpisu zůstanou beze změny.",
+    "originalEntry": "Zobrazit původní peněžní pohyb"
   }
 }

@@ -110,7 +110,8 @@ export const projectScheduleForm = (screen: MockScreen, id: string, session: Fin
   }
   if (id === 'software_missed_saved') {
     const movement = record.occurrences['2026-11-01']?.movementId
-    if (movement) result = appendFinanceContent(result, [{ ...financeButton('finance-occurrence-movement',
+    if (movement && financeMovement(session, movement)) result = appendFinanceContent(result,
+      [{ ...financeButton('finance-occurrence-movement',
       'View transaction', 'transaction'),
       interaction: [{ type: 'set_state', stateKey: 'finance_movement', value: movement },
         { type: 'navigation', targetRoute: 'transaction' }] }])

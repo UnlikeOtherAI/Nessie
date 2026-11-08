@@ -44,10 +44,11 @@ try {
     page.on('pageerror', error => errors.push(String(error)))
     page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
     page.on('request', request => { if (/\/api\//.test(request.url())) requests.push(request.url()) })
-    const screen = id => page.locator(`[data-finance-screen="${id}"]`)
+    const screen = id => page.locator(`[data-finance-screen="${id}"]`).filter({ visible: true })
     const wait = async id => { await screen(id).waitFor(); await page.evaluate(() => document.fonts.ready) }
-    const start = async (id, menu = false) => {
-      await page.goto(`${ADMIN_URL}/e2e/finance-mock/index.html?screen=${id}${menu ? '&entry=menu' : ''}`,
+    const start = async (id, menu = false, retained = false) => {
+      await page.goto(`${ADMIN_URL}/e2e/finance-mock/index.html?screen=${id}${menu ? '&entry=menu' : ''}`
+        + (retained ? `&retained=${width === 1280 ? 'split' : '1'}` : ''),
         { waitUntil: 'domcontentloaded', timeout: 120000 })
       if (!menu || width === 1280) await wait(id)
       else await page.getByRole('navigation', { name: 'Finance', exact: true }).waitFor()
@@ -161,6 +162,16 @@ try {
       await screen('transaction').getByText('-€49.00', { exact: true }).waitFor()
       await capture('eur-receipt-cash', true)
       flows.push({ width, name: 'EUR receipt prefill, invalid correction, Cancel, repeat create and EUR cash' })
+      await start('receipt_fx', false, true)
+      await click('Mark ready in EUR'); await wait('receipt_fx_ready')
+      await click('Create transaction'); await wait('transaction_new')
+      await page.getByLabel('Amount · EUR', { exact: true }).fill('666.00')
+      await page.evaluate(() => window.__fixtureHistoryBack())
+      await wait('receipt_fx_ready')
+      await click('Create transaction'); await wait('transaction_new')
+      assert.equal(await page.getByLabel('Amount · EUR', { exact: true }).inputValue(), '49.00')
+      await click('Cancel transaction task'); await wait('receipt_fx_ready')
+      flows.push({ width, name: 'retained split/single navigation history Back retires only the receipt cash draft' })
     }
 
     await start('schedule')
@@ -190,9 +201,10 @@ try {
     await row('OfficeLab.*OL-1082'); await wait('transaction')
     await click('Edit transaction'); await wait('locked_transaction')
     await click('Record a later correction'); await wait('expense_correction')
-    await page.getByLabel('Date', { exact: true }).fill('2026-11-09')
-    await page.getByLabel(/Correct total/).fill('110.00')
+    await page.getByLabel('Correction date', { exact: true }).fill('2026-11-09')
+    await page.getByLabel(/Correct .*total/).fill('110.00')
     await page.getByLabel(/Reason/).fill('Correct by ten')
+    await capture('later-correction-form')
     await click('Review expense correction'); await wait('expense_correction_review')
     await capture('later-correction-review')
     await click('Record linked correction'); await wait('expense_correction_done')

@@ -27,9 +27,30 @@ const prefill = (session: FinanceSession, receiptId: string): FinanceSession => 
     input_625: v.reference, input_626: '', input_627: v.tags,
   }).map(([key, value]) => [`transaction_new:${key}`, value])) } }
 }
-const discard = (session: FinanceSession): FinanceSession => updateReceiptDomain(
-  updateLedger(clearLedgerFields(clearLedgerFields(session, 'transaction_new'), 'office_split'),
-    { splitDraft: undefined, error: undefined }), { movementTask: undefined })
+export const discardCashTask = (session: FinanceSession): FinanceSession => {
+  const task = session.records.receipts.movementTask
+  if (!task) return session
+  if (task.mode === 'choose') return updateReceiptDomain(session, { movementTask: undefined })
+  const ledger = session.records.ledger, id = task.draftId ?? ledger.draftIds.transaction_new
+  const receipts = session.records.receipts, source = receipts.sourceTask
+  const ownsSource = source?.returnRoute.startsWith('new_transaction_') || source?.returnRoute === 'transaction_new'
+  return updateReceiptDomain(updateLedger(clearLedgerFields(clearLedgerFields(session, 'transaction_new'), 'office_split'),
+    { splitDraft: undefined, error: undefined,
+      cancelledDraftIds: [...new Set([...ledger.cancelledDraftIds, ...id ? [id] : []])] }), {
+    movementTask: undefined, ...ownsSource ? { sourceTask: undefined, intake: { ...receipts.intake,
+      fileDrafts: Object.fromEntries(Object.entries(receipts.intake.fileDrafts)
+        .filter(([key]) => !key.startsWith('new_transaction_'))),
+    } } : {},
+  })
+}
+export const returnedFromCashTask = (session: FinanceSession, screen: string): boolean => {
+  const task = session.records.receipts.movementTask
+  return Boolean(task && (task.receiptId
+    ? ['receipt_ready_linked', 'receipt_ready_unlinked', 'receipt_ready', 'receipt_fx_ready', 'receipt_jpy_ready',
+      'receipt_kwd_ready', 'internet_ready', 'office_email_ready', 'damaged_ready', 'locked_ready', 'locked_manual_ready']
+      .includes(screen) && receiptForScreen(screen, session).id === task.receiptId
+    : screen === task.returnRoute.split('?')[0]))
+}
 
 /** Runs after domain reducers: owning task references win over ambient record selection. */
 export const reduceCashHandoff = (command: FinanceCommand, result: FinanceTransition,
@@ -52,6 +73,10 @@ export const reduceCashHandoff = (command: FinanceCommand, result: FinanceTransi
         : previous.records.receipts.movementTask?.receiptId === receipt.id
           ? { selectedMovementId: previous.records.receipts.movementTask.selectedMovementId } : {} } })
     if (create) session = prefill(session, receipt.id)
+  }
+  if (!starting && destination === 'transaction_new' && !newFlow.has(screen) && !screen.startsWith('new_transaction_')) {
+    session = updateReceiptDomain(session, { movementTask: { receiptId: '', mode: 'create', returnRoute: screen,
+      draftId: ledgerDraftId(session, 'transaction_new') } })
   }
   if (screen === 'transaction_new' && destination?.startsWith('new_transaction_')
     && !session.records.receipts.movementTask) session = updateReceiptDomain(session, { movementTask: {
@@ -108,7 +133,7 @@ export const reduceCashHandoff = (command: FinanceCommand, result: FinanceTransi
   } else if (task?.mode === 'create' && (nodeId === 'cash-task-cancel'
     || screen === 'transaction_new' && destination && !newFlow.has(destination)
       && nodeId !== 'button_634')) {
-    session = updateReceiptDomain(discard(session), { selectedId: task.receiptId
+    session = updateReceiptDomain(discardCashTask(session), { selectedId: task.receiptId
     || session.records.receipts.selectedId })
     destination = task.returnRoute
   }

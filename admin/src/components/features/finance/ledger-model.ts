@@ -27,7 +27,7 @@ export type LedgerRecords = {
   imports: Record<string, LedgerImport>; statements: Record<string, LedgerStatement>
   selectedMovementId: string; selectedAccountId: string; selectedTransferId: string; movementOrigin?: string
   selectedImportId?: string; selectedStatementId: string; childAccountId?: string
-  nextId: number; draftIds: Record<string, string>; submissions: Record<string, string>
+  nextId: number; draftIds: Record<string, string>; submissions: Record<string, string>; cancelledDraftIds: string[]
   transferReview?: LedgerTransfer; importReview?: LedgerImport; splitDraft?: FinanceMovement
   taskOrigin?: { kind: 'receipt' | 'schedule' | 'allocation'; id: string; returnRoute: string }
   corrections: Record<string, CashCorrection>; correctionReview?: CashCorrection; selectedCorrectionId?: string
@@ -57,7 +57,7 @@ export const initialLedgerRecords = (): LedgerRecords => ({
   imports: {}, statements: initialLedgerStatements(), selectedMovementId: 'office', selectedAccountId: 'main',
   movementOrigin: 'transactions',
   selectedTransferId: 'transfer-october', selectedStatementId: 'statement-november',
-  nextId: 1, draftIds: {}, submissions: {}, corrections: {},
+  nextId: 1, draftIds: {}, submissions: {}, cancelledDraftIds: [], corrections: {},
   mappings: { 'Main bank CSV': { name: 'Main bank CSV', fields: { ...ledgerMappingDefaults } } },
 })
 const seed = (id: string, payee: string, date: string, amount: string, accountId: string,

@@ -111,6 +111,13 @@ export const reduceCashCorrection = (command: FinanceCommand, transition: Financ
       destination = 'transaction'
     }
   }
+  if (nodeId === 'cash-correction-original') {
+    const movement = financeMovement(session, ledger.selectedMovementId)
+    if (movement?.correctionOf && financeMovement(session, movement.correctionOf)) {
+      session = updateLedger(selectLedgerMovement(session, movement.correctionOf), { movementOrigin: 'transactions' })
+      destination = ledgerDetailRoute(movement.correctionOf)
+    }
+  }
   if (screen === 'expense_correction' && destination
     && !['expense_correction', 'expense_correction_review'].includes(destination)) {
     session = updateLedger(clearLedgerFields(session, screen), { correctionReview: undefined, error: undefined })

@@ -185,6 +185,8 @@
     "createTransaction": "Crea transazione",
     "chooseTransaction": "Scegli una transazione esistente",
     "manageEvidence": "Gestisci i giustificativi del movimento",
-    "refundType": "Rimborso di spesa"
+    "refundType": "Rimborso di spesa",
+    "correctionHelp": "Controlla la differenza prima di registrarla. La spesa originale e la riconciliazione completata rimangono invariate.",
+    "originalEntry": "Visualizza il movimento originale"
   }
 }

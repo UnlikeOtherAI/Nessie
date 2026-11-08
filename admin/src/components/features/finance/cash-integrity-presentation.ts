@@ -34,6 +34,9 @@ export const projectCashIntegrity = (source: MockScreen, id: string, session: Fi
       screen = appendFinanceContent(screen, [cashButton('cash-correction-another', 'anotherCorrection',
     'expense_correction')])
     }
+    if (movement.correctionOf && financeMovement(session, movement.correctionOf)) {
+      screen = appendFinanceContent(screen, [cashButton('cash-correction-original', 'originalEntry', 'transaction')])
+    }
   }
   if (['receipt_ready_linked', 'linked_receipt_edit'].includes(id)) {
     const receipt = receiptForScreen(id, session), cash = receipt.movementId
@@ -57,7 +60,14 @@ export const projectCashIntegrity = (source: MockScreen, id: string, session: Fi
       if (node.component === 'heading' && node.props?.level === 1) return { ...node, props: { ...node.props,
         text: `${original?.payee ?? ''} · correction` } }
       if (node.id === 'input_3228') return { ...node, props: { ...node.props,
-    label: `Correct total · ${original?.currency ?? ''}` } }
+        label: String(node.props?.label ?? '').replace('GBP', original?.currency ?? 'GBP') } }
+      if (node.id === 'paragraph_3226' && original) return { ...node, props: { ...node.props,
+        text: `${original.id} · ${original.date} · ${original.account} · `
+          + `${financeMoney(original.amount, original.currency)} · ${original.category}`,
+      } }
+      if (id === 'expense_correction' && node.id === 'paragraph_3230') {
+        return { ...node, props: { textKey: 'cashJoins.correctionHelp' } }
+      }
       return node
     })
     if (id !== 'expense_correction') {

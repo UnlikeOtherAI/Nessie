@@ -185,6 +185,8 @@
     "createTransaction": "Transaktion erstellen",
     "chooseTransaction": "Vorhandene Transaktion auswählen",
     "manageEvidence": "Belege zur Geldbewegung verwalten",
-    "refundType": "Ausgabenerstattung"
+    "refundType": "Ausgabenerstattung",
+    "correctionHelp": "Prüfen Sie die Differenz vor der Erfassung. Die ursprüngliche Ausgabe und ihr abgeschlossener Kontoabgleich bleiben unverändert.",
+    "originalEntry": "Ursprüngliche Geldbewegung ansehen"
   }
 }
