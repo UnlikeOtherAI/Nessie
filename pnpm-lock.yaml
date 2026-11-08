@@ -1099,9 +1099,18 @@ importers:
       '@nessie/schemas':
         specifier: workspace:*
         version: link:../schemas
+      '@nessie/t3-session-source':
+        specifier: workspace:*
+        version: link:../../executor/packages/t3-session-source
       '@prisma/client':
         specifier: ^6.17.1
         version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
+      effect:
+        specifier: 4.1.2
+        version: 4.1.2
+      jose:
+        specifier: 6.2.3
+        version: 6.2.3
     devDependencies:
       '@types/node':
         specifier: ^20.19.24

@@ -8,6 +8,7 @@ import {
 import { t3EnvironmentEndpoint } from '../environments/public-url.js'
 import { requireT3EnvironmentHuman, type T3EnvironmentDb } from './human.js'
 import { T3EnvironmentError, t3EnvironmentNotFound } from './errors.js'
+import { requireT3EnvironmentSourceGrant } from './source-grant.js'
 
 export type T3EnvironmentScope = { kind: 'environment' } | { kind: 'thread'; threadId: string }
 export type T3EnvironmentAdmissionInput = {
@@ -43,6 +44,15 @@ export const admitT3EnvironmentScope = async (
   input: T3EnvironmentAdmissionInput, now = new Date(),
 ): Promise<T3EnvironmentAdmission> => {
   const human = await requireT3EnvironmentHuman(prisma, actor, input.purpose !== 'read')
+  return consumeT3EnvironmentScope(prisma, human, publicOrigin, input, now)
+}
+
+/** Internal under-lock half. The supplied actor must already carry canonical current human admission. */
+export const consumeT3EnvironmentScope = async (
+  prisma: T3EnvironmentDb, actor: AuthorizedActionContext, publicOrigin: string,
+  input: T3EnvironmentAdmissionInput, now = new Date(),
+): Promise<T3EnvironmentAdmission> => {
+  const human = await requireT3EnvironmentHuman(prisma, actor)
   if (!input.expectedEnvironmentId || !input.routeKey
     || (input.scope.kind === 'thread' && !input.scope.threadId)) return t3EnvironmentNotFound()
   if (input.purpose === 'bootstrap' && input.scope.kind !== 'environment') return t3EnvironmentNotFound()
@@ -65,6 +75,7 @@ export const admitT3EnvironmentScope = async (
   if (row.sourceConflict || row.roots.length > 1) {
     throw new T3EnvironmentError('T3_ENVIRONMENT_SOURCE_CONFLICT')
   }
+  requireT3EnvironmentSourceGrant()
   await requireT3EnvironmentHuman(prisma, human)
   const result = {
     executorId: row.executorId, environmentId: row.environmentId, routeKey: row.routeKey,
@@ -104,13 +115,6 @@ export const renewT3EnvironmentAdmission = async (
   }
   return current
 }
-
-export const connectT3Environment = async (
-  prisma: T3EnvironmentDb, actor: AuthorizedActionContext, publicOrigin: string,
-  input: Pick<T3EnvironmentAdmissionInput, 'routeKey' | 'expectedEnvironmentId'>,
-): Promise<never> => requireT3EnvironmentTransport(await admitT3EnvironmentScope(prisma, actor, publicOrigin, {
-  ...input, purpose: 'bootstrap', scope: { kind: 'environment' },
-}))
 
 /** Admission is usable by callers for status, but never implies a runnable transport. */
 export const requireT3EnvironmentTransport = (admission: T3EnvironmentAdmission): never => {

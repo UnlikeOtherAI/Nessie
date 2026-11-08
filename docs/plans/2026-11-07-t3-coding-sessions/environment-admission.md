@@ -1,140 +1,141 @@
-# Environment discovery and product admission
+# Environment discovery and credential admission
 
-Status: authored source, 8 November 2026. Runtime qualification is pending.
-This tranche registers the Nessie directory and connect door and supplies the
-shared product-access service. It does not issue an environment credential,
-admit original retained-human continuity, bind a broker, or dispatch a command.
-It does not establish P01/P02/P30/P36 completion.
+Status: authored source, 8 November 2026; unqualified. No build, test suite,
+database, server, browser or native job has run for this continuation.
 
-## Directory and owning surface
+## Authority and prerequisites
 
-`GET /api/t3/environments` returns raw `{ environments: [...] }` from
-`ExecutorT3Environment` joined to the canonical executor. Each entry includes
-the exact environment ID, executor ID, opaque route key, computer label,
-public HTTP/WebSocket endpoints and availability. `GET
-/api/t3/environments/:routeKey` reads the same entry. No transcript, profile,
-membership mirror, statistics or provider credential enters this projection.
+The directory uses current canonical UOA selected-team admission and the existing
+private executor owner/admin predicate. Offline entries stay visible. Exact
+original environment IDs and route keys are retained. It exposes discovery
+metadata only: no profiles, memberships, transcripts, statistics or provider
+credentials. The owning surface is the Dev/computer Sessions view; UI and tool
+workers own its doorway and registrations.
 
-The owning user surface remains the shared Dev/computer Sessions view. Its
-client wiring belongs to the session UI tranche. These endpoints are a
-machine-only integration seam until that doorway and the corresponding tool
-registrations are integrated and exercised.
+Pairing and session shares cannot establish source-owner export consent.
+Every retained admission currently fails with T3_ENVIRONMENT_SOURCE_GRANT_UNBOUND
+at the explicit source-grant integration boundary. T05 owns
+consumeRetainedT3ReadGrant(tx, {grantId, executorId, environmentId,
+physicalRootKey, captureGeneration, scope, threadId?}, actor), where scope is
+whole_source or exact_thread. Its current finite read lease and selection must
+be consumed on issuance, exchange, use, renewal and per-operation delivery.
+Its provenance is prospective-import-grant with an unattested historical baseline;
+it never attests original historical ownership. Final composition awaits the
+parent-integrated consumer, canonical grant lookup and lease expiry contract.
+No injected success callback or pairing fallback activates these credentials.
 
-Current selected-team UOA authority is consumed before and after the read.
-The existing executor team predicate and private owner/admin assignment apply
-inside the final query. Organisation administration and shared computer use
-cannot reveal a private environment. A single-session reader uses the existing
-session index and exact-thread admission below, never this full environment
-directory. An ambient project claim does not filter discovery.
+## Registered finite operations
 
-Offline entries stay present. Availability distinguishes `offline`,
-`source_conflict`, `source_unavailable`, `capture_incomplete`, and
-`transport_unbound`. Root conflicts are sticky; neither newest-root selection
-nor disappearance of another root resolves one. Capture completeness requires
-the root's current generation and both completion markers. Even a complete
-capture remains `transport_unbound`: it proves neither runtime custody nor a
-live session connection. Every entry currently has `connectable: false`.
+All routes below are registered by registerT3EnvironmentAuthRoutes and the
+directory module through the existing API composition. Auth results use the
+pinned original codecs from @nessie/t3-session-source/contracts.
 
-## One access service for gateway and tools
+| Operation | Exact path | Input and result |
+| --- | --- | --- |
+| listT3Environments | GET /api/t3/environments | Current human → {environments} including offline rows |
+| readT3Environment | GET /api/t3/environments/:routeKey | Current human → same directory descriptor |
+| connectT3Environment | POST /api/t3/environments/:routeKey/connect | {expectedEnvironmentId, scope?, access?} → {environmentId, endpoint:{httpBaseUrl,wsBaseUrl}, credential, expiresAt, familyId} once source consent is integrated |
+| renewT3EnvironmentCredential | POST /api/t3/environments/:routeKey/credentials/:familyId/renew | {expectedEnvironmentId}, original human and bound DPoP key → new bootstrap in the same immutable family |
+| revokeT3EnvironmentCredential | POST /api/t3/environments/:routeKey/credentials/:familyId/revoke | Original current human → {revoked:true}; idempotent, including offline |
+| exchangeT3EnvironmentBootstrap | POST /t3/environments/:routeKey/oauth/token | Original token-exchange JSON or form body → original AuthAccessTokenResult |
+| readT3EnvironmentAuthSession | GET /t3/environments/:routeKey/api/auth/session | Bearer/DPoP credential → original AuthSessionState; absent credential gives authenticated:false |
+| issueT3EnvironmentSocketTicket | POST /t3/environments/:routeKey/api/auth/websocket-ticket[/:use] | Access credential; use rpc (default) or media → original AuthWebSocketTicketResult |
 
-`admitT3EnvironmentScope(prisma, actor, publicOrigin, input)` takes:
+scope defaults to {kind:'environment'}, or is {kind:'thread',threadId}. access
+defaults to read; execute is explicit and still requires independent operation,
+runtime and custody admission. A shared reader receives only an exact-thread
+credential. The two declared original permissions are orchestration:read and,
+for execute, orchestration:operate. No implicit filesystem, terminal, provider,
+settings, billing or environment-maintenance permission is issued.
 
-- `routeKey` and `expectedEnvironmentId`, compared without ID rewriting;
-- `purpose`: `bootstrap`, `read`, or `command`;
-- `scope`: `{ kind: 'environment' }` or `{ kind: 'thread', threadId }`.
+The compatible client uses the returned endpoint and credential in memory.
+Bootstrap expires after at most 60 seconds, access after 5 minutes, unused socket
+ticket after 30 seconds, and the fixed family after 8 hours. ExpiresAt is the
+actual ISO deadline, possibly earlier. Connection credentials do not assert
+that an offline computer or a source-only runtime is ready to execute.
+Directory availability remains offline, source_conflict, source_unavailable,
+capture_incomplete or transport_unbound; connectable is false and admission is
+source_grant_unbound until the source consumer is integrated.
 
-Environment access, bootstrap and command access require the private computer's
-current pairing owner and admin assignment. A shared reader may request only
-an exact-thread read, which joins `ExecutorT3SessionSource` to
-`sessionAccessWhere` in the final query. The source's UUID index key never
-replaces its original thread ID. Parent, sibling, family, native-association
-and referenced-resource access must each be admitted separately by their
-consumer; this result does not grant those targets.
+Product denial is 404 for absent/unauthorized, 400 for identity/proof mismatch,
+403 for changed authority/scope, 409 for conflicting source and 503 for a missing
+producer or unavailable UOA. Invalid/revoked/consumed credentials and replay are
+401. Original auth endpoints preserve original typed error codecs: malformed
+requests/scope are 400, invalid credentials/proofs 401, unavailable authority or
+producer 500. Offline transport is separate from authorization denial; never
+clear the account or silently issue execution readiness because transport is down.
 
-Bootstrap and command preparation refresh the original human through the
-canonical UOA factory. Call this service before effect locks. It creates a
-30-second process-local policy snapshot, with an opaque seal, stable principal
-references, selected team, scope, executor authorization revision, decimal
-connection epoch, source-generation binding and exact public endpoint. It is
-not a bearer capability or a persisted authority. Serializing it loses its seal.
+## Persistence, proof and retry
 
-`renewT3EnvironmentAdmission` requires that same unexpired snapshot and original
-human credential reference, then repeats current admission. Grant removal,
-executor removal/reassignment, team withdrawal, epoch/revision changes, source
-generation changes and changed public origin fail closed. A later sign-in
-cannot renew the old snapshot. The broker must independently reconsume current
-human authority and product grants under its delivery locks, then establish
-runtime custody, all operation targets and the canonical command receipt.
-This tranche does not hold or terminate streams; stream owners must use current
-admission at each bounded renewal/page/delivery and close on denial.
+Migration 20261108006000_t3_environment_credentials stores only SHA-256 token
+hashes, stable UOA references and product-specific binding metadata. Families
+bind original human authority reference, selected org/team, executor/environment,
+optional exact thread, source-generation fingerprint, epoch, authorization
+revision, public endpoint, access and proof thumbprint. No token or DPoP proof is
+persisted. Org/team/user/environment deletion cascades credential state.
 
-An internal agent needs the existing prepared original-human carrier, derived
-through `prepareDerivedActorHumanAuthority`. An `effectiveUserId` alone is
-insufficient. Internal/external MCP and WebMCP retain their own tool grants;
-calling this service does not create or bypass a tool grant.
+Family row locks serialize exchange, renewal and revocation across API replicas.
+Bootstrap and socket tickets are consumed atomically once. Consumed sockets
+remain valid only until their parent access token expires or is revoked.
+Renewal revokes all previous child credentials and mints another bootstrap;
+lost responses recover by another same-human renewal. It never extends the
+family deadline or changes its binding. Reconnect after family expiry or changed
+source/epoch requires fresh admission. A consumed bootstrap cannot be retried to
+recover its plaintext token. These are credential effects, not engine command
+receipts; T07 retains original operation receipt and reconciliation semantics.
 
-## Connection and credential prerequisites
+jose verifies ES256/P-256 signatures, public JWK, typ, key thumbprint, method,
+exact public URL, bounded iat/JTI and access-token hash. Key/JTI hashes are unique
+across families and replicas. Proof-bearing families require DPoP throughout.
+The first exchange may bind an unbound family; it cannot convert an established
+bearer family after an access token was issued. Proof replay entries expire
+after the proof acceptance window. Bounded pruning removes expired proof rows
+and families expired more than 24 hours ago.
 
-`POST /api/t3/environments/:routeKey/connect` takes only
-`{ expectedEnvironmentId }` and calls `connectT3Environment`. After owner and
-identity checks it returns the actual unavailable prerequisite as a typed
-error. It issues no token, ticket or successful connection response. Repeating
-the request has no side effect and needs no command receipt.
+Public URLs come from resolvePublicOrigin and the actual mounted request path.
+RPC upgrades use wsTicket and dpop query fields, which are redacted in diagnostics.
+The DPoP target is the public HTTP(S) /ws URL, as in the pinned client, with ath
+hashing the ticket; it is not the WebSocket scheme URL. Media tickets still need
+the resource owner's target admission and do not grant arbitrary media access.
 
-`t3EnvironmentEndpoint` uses the API's canonical `resolvePublicOrigin`, never
-raw forwarded headers. It preserves the mount's trailing slash and explicit
-WebSocket `/ws` path. HTTPS is required outside loopback development.
-`requireT3PublicProofTarget` checks exact public token/session/WebSocket URL and
-method equality. This is structural binding, **not DPoP signature validation,
-key-possession proof or replay prevention**.
+## Gateway, operations and tools
 
-Successful bootstrap/access/socket tickets remain blocked on an integrated
-durable credential service and the broker's verified readiness contract. The
-credential service needs hashed one-use bootstrap/ticket material, atomic
-redemption, expiry, revocation and parent/family binding across API replicas.
-Its records must bind only stable human/organisation/team references, the
-original canonical authority reference, exact executor/environment/thread
-scope and grants, executor epoch/revision, public endpoint and validated proof
-key thumbprint. Same-subject renewal must re-admit those bindings; shared
-readers must never receive a whole-environment credential. Do not repurpose a
-general AuthSession, executor daemon session or a process map for this purpose.
+createT3GatewayCredentialIngress(deps) in
+api/src/routes/t3-environment-auth-ingress.ts exposes http/rpc(request,signal).
+It returns {invalidated,current(purpose),close}; current returns the opaque
+T3AuthenticatedCredential carrying original actor and exact admission. T09
+composes it with T07's signed operation lane to produce T3GatewayIngress and
+T3GatewayBinding; this crypto lease alone is not a gateway binding.
 
-No OAuth exchange, original auth-session wire response, DPoP verifier, socket
-ticket, per-credential revoke endpoint or active-stream invalidation is claimed
-by these routes. Those endpoints must use the original source contracts when
-their prerequisites are integrated, rather than a transcription of T3 types.
+The lease revalidates every 15 seconds and before caller operations, aborts at
+its admission/access deadline even if refresh stalls, and closes on failed
+revalidation. T07 must consume again under its delivery/effect locks and check
+every original target and referenced result. Credential scope is never a
+substitute for workspace/project/resource/remote-environment permissions.
+Per-target operation and UUID detail producers are the next dependent tranche;
+their target catalog/native custody prerequisites are not yet integrated.
 
-## Capability handoff
+WebMCP and internal/external MCP call the same canonical finite functions and
+retain their explicit coding_sessions_read/coding_sessions_execute grants.
+No tool-only credential bypass exists. Tokens remain secret-reference material,
+never ordinary assistant text. Tool workers own registration; no such journey
+has been qualified in this worktree.
 
-| Canonical operation | Input/result | Transport | Grants and retries |
-| --- | --- | --- | --- |
-| `listT3Environments` | Current actor/public origin → raw environment list | Finite GET | Current human, selected team, private owner; repeatable read |
-| `readT3Environment` | Same plus opaque route key → one directory entry | Finite GET | Same predicate; absent and unauthorized both 404 |
-| `connectT3Environment` | Same plus expected environment ID → typed prerequisite failure | Finite POST | Fresh current owner; no credential or effect; safe repeat |
-| `admitT3EnvironmentScope` | Original actor plus exact scope/purpose → opaque policy snapshot | Internal finite call | Exact-thread read sharing or owner-only access; no application receipt |
-| `renewT3EnvironmentAdmission` | Same original actor/snapshot → freshly checked snapshot | Internal finite call | Never broadens scope or survives changed fences |
+## Qualification
 
-WebMCP and internal/external MCP workers own descriptor/registry wiring for the
-first three operations. They must preserve the typed unavailable result and
-must not expose the opaque snapshot as a credential. Real command/stream tool
-registration waits for its canonical broker operation and receipts.
+The authored test:t3-environment-authority gates include real-signature crypto
+negative cases, PostgreSQL hash-only/one-use/replay/revocation constraints,
+current UOA selected-team and exact-thread denial, offline discovery, URL
+binding and registered Fastify routes. Synthetic rows in the storage fixture
+exercise persistence only; they do not claim a protected source-owner issuer.
+Positive production exchange, stream invalidation and renewal tests await the
+integrated source-owner producer and protected consent path.
 
-## Authored verification
-
-`test:t3-environment-authority` is registered on executor-manage and API with
-concurrency one and test heaps at most 512 MiB. It requires a migrated isolated
-`DATABASE_URL`; absent database configuration fails instead of silently skipping.
-The fixtures use the production UOA assurance/admission factories and real
-Prisma queries, with a synthetic UOA HTTP transport and no persisted people or
-membership mirrors. They exercise private-owner discovery, shared-thread
-isolation, exact Unicode IDs, epochs beyond JS integer precision, offline and
-conflict states, revoke/renewal denial, public URL checks, and Fastify injection
-through the registered route modules. They do not use personal source data.
-
-Only Node 24.19.0 syntax checking and `git diff --check` have run in the assigned
-Windows worktree. No dependency install, compiler, suite, database, server,
-browser, native app or provider ran. The serial qualification window and
-integrated credential/broker prerequisites remain outstanding. The manual
-journey still owes Dev/computer discovery, offline reconnect, one shared
-thread without siblings, current UOA revoke/renewal, wrong descriptor and
-proof-key/public-URL rejection through UI, WebMCP and both MCP surfaces.
+Combined parent qualification: export an isolated migrated DATABASE_URL,
+TZ=UTC and TURBO_CONCURRENCY=1, then run pnpm exec turbo run
+test:t3-environment-authority --filter=@nessie/executor-manage --filter=@nessie/api
+--concurrency=1. Compiler heaps stay <=5120 MiB, tests <=512 MiB. SOURCE/TINY
+authorization permits only builtin syntax/static checks here; no lane is requested
+for a separate install. Manual UI/WebMCP/internal/external MCP journeys still owe
+connect/exchange, exact-thread isolation, offline recovery, public URL/key mismatch,
+expiry, one-use races, renewal and live revocation on the combined revision.

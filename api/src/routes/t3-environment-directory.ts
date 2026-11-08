@@ -12,6 +12,9 @@ export const sendT3EnvironmentError = (reply: FastifyReply, error: unknown): boo
   const status = error.code === 'T3_ENVIRONMENT_NOT_FOUND' ? 404
     : error.code === 'T3_ENVIRONMENT_SOURCE_MISMATCH' || error.code === 'T3_ENVIRONMENT_PROOF_MISMATCH' ? 400
     : error.code === 'T3_ENVIRONMENT_AUTHORITY_CHANGED' ? 403
+    : error.code === 'T3_ENVIRONMENT_SCOPE_DENIED' ? 403
+    : ['T3_ENVIRONMENT_CREDENTIAL_INVALID', 'T3_ENVIRONMENT_CREDENTIAL_REVOKED',
+      'T3_ENVIRONMENT_CREDENTIAL_CONSUMED', 'T3_ENVIRONMENT_PROOF_REPLAY'].includes(error.code) ? 401
     : error.code === 'T3_ENVIRONMENT_SOURCE_CONFLICT' ? 409 : 503
   sendApiError(reply, status, error.code, error.message)
   return true

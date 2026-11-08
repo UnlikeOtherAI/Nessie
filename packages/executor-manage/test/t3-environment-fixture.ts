@@ -72,7 +72,7 @@ export const seedT3EnvironmentWorld = async (prisma: PrismaClient) => {
       tokenVersion: 1, assuranceCredentialId: credentials.get(userId)! },
   }), { fresh: true })).actorContext
   return { ...world, routeKey, environmentId, threadId, sessionId, physicalRootKey,
-    teamId, externalTeamId, allowed, actorFor,
+    teamId, externalTeamId, allowed, actorFor, admission,
     revoke: (userId: string) => prisma.uoaAssuranceCredential.update({ where: { id: credentials.get(userId)! },
       data: { revokedAt: new Date() } }),
     cleanup: async () => {

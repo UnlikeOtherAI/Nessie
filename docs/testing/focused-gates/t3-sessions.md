@@ -7,7 +7,7 @@ test:t3-environment-authority --filter=@nessie/executor-manage --filter=@nessie/
 --concurrency=1`. Test processes cap their heap at 512 MiB; prerequisite builds
 remain declared and require the allocated serial resource window. This source
 tranche has not run the gate. See [environment admission](../../plans/2026-11-07-t3-coding-sessions/environment-admission.md)
-for exact routes, fixtures, unavailable credential/broker prerequisites and the
+for exact routes, fixtures, credential crypto/storage fixtures, unbound source-grant/broker prerequisites and the
 pending UI/WebMCP/internal/external MCP journey.
 
 Retained capture has a build-free `test:t3-session-import-source` gate on

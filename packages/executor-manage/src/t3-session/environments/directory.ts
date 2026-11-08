@@ -45,6 +45,7 @@ const environmentView = (row: T3EnvironmentRow, publicOrigin: string, now: Date)
   availability: t3EnvironmentAvailability(row, now),
   // These are admission/discovery facts; no executable capability is advertised.
   connectable: false as const,
+  admission: 'source_grant_unbound' as const,
 })
 
 /** Full environments are owner-only. A shared session is discovered through the canonical session index. */
