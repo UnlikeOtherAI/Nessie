@@ -120,6 +120,8 @@ has not finished proving the original add-on invoice sources. It is a pending
 history state, never an empty list, authentication failure or stale money action.
 An explicit Refresh history repeats only the read. Previously confirmed rows,
 exact invoice details and PDF downloads keep their independent access checks.
+Returning from an invoice detail refreshes the list independently, preserving
+confirmed rows if that refresh is held or unavailable.
 
 ## Member recovery
 
