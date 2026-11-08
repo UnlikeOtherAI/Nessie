@@ -41,7 +41,10 @@
     "pdfRequestTitle": "Solicitud de PDF de factura · {{invoice}}",
     "pdfResultTitle": "Datos del PDF de factura · {{invoice}}",
     "pdfRequestHelp": "Conserve juntos los conceptos, impuestos, vencimiento e instrucciones de pago actuales. Esta solicitud no emite la factura ni envía correos.",
-    "pdfResultHelp": "Revise los datos de factura utilizados en esta solicitud de PDF. Emitir, enviar y recibir pagos son acciones separadas."
+    "pdfResultHelp": "Revise los datos de factura utilizados en esta solicitud de PDF. Emitir, enviar y recibir pagos son acciones separadas.",
+    "item": "Artículo",
+    "unitPrice": "Precio unitario",
+    "taxTreatment": "Tratamiento fiscal"
   },
   "title": "Finanzas",
   "loading": "Cargando página…",
@@ -719,7 +722,9 @@
     "supportingEvidence": "Justificante",
     "openSource": "Abrir el justificante",
     "lineAmountError": "Introduzca reducciones dentro de los importes originales de la línea, teniendo en cuenta los abonos revisados anteriores.",
-    "breakdownRequired": "Revise el desglose fiscal por línea antes de elegir un formato de documento fiscal."
+    "breakdownRequired": "Revise el desglose fiscal por línea antes de elegir un formato de documento fiscal.",
+    "quantity": "Cantidad abonada (opcional)",
+    "quantityError": "Introduzca una cantidad positiva con hasta cuatro decimales, dentro de la cantidad original menos las devoluciones anteriores."
   },
   "taxTreatments": {
     "teamDefault": "Usar el valor predeterminado del equipo",

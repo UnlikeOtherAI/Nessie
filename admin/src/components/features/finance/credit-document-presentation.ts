@@ -2,7 +2,7 @@ import { invoiceForScreen } from './invoice-identity'
 import { invoiceTotals, minorUnits } from './business-model'
 import { creditDocumentIssues, invoiceCredits, invoiceCreditMinor, nextCreditReference,
   prepareCreditDocument, creditTaxDocument, type CreditDocument } from './credit-documents'
-import { creditLineFields } from './credit-lines'
+import { creditLineFields, creditQuantityField } from './credit-lines'
 import { taxDocumentEditor, taxDocumentFacts } from './tax-document-controls'
 import { appendFinanceContent, financeField, financeMoney, type FinanceSession } from './finance-records'
 import type { MockNode, MockScreen } from './mock-types'
@@ -20,6 +20,7 @@ const lineFacts = (doc: CreditDocument): MockNode[] => (doc.lines ?? []).map(lin
     { id: `${doc.id}-line-${line.originalLineId}-title`, component: 'heading', props: { level: 3,
       text: doc.original.lines.find(original => original.id === line.originalLineId)?.description } },
     facts(`${doc.id}-line-${line.originalLineId}-amounts`, [
+      ...line.creditedQuantity ? [['quantity', line.creditedQuantity] as [string, string]] : [],
       ['netDifference', financeMoney((line.netMinor ?? 0) / 100, doc.currency)],
       ['taxDifference', financeMoney((line.taxMinor ?? 0) / 100, doc.currency)],
     ]),
@@ -57,6 +58,7 @@ export const projectCreditDocuments = (source: MockScreen, screen: string, sessi
           const [net, tax] = creditLineFields(line.id, index)
           return { id: `credit-line-${line.id}`, component: 'section', children: [
             { id: `credit-line-${line.id}-title`, component: 'heading', props: { level: 3, text: line.description } },
+            field(creditQuantityField(line.id), 'quantity', ''),
             { id: `credit-line-${line.id}-amounts`, component: 'row', children: [
               field(net, 'netReduction', '0.00'), field(tax, 'taxReduction', '0.00'),
             ] },

@@ -41,7 +41,10 @@
     "pdfRequestTitle": "Rechnungs-PDF anfordern · {{invoice}}",
     "pdfResultTitle": "Angaben zum Rechnungs-PDF · {{invoice}}",
     "pdfRequestHelp": "Behalten Sie die aktuellen Positionen, Steuern, das Fälligkeitsdatum und die Zahlungshinweise zusammen. Diese Anfrage stellt die Rechnung nicht aus und sendet keine E-Mail.",
-    "pdfResultHelp": "Prüfen Sie die Rechnungsdaten dieser PDF-Anfrage. Ausstellung, Versand und Zahlungseingang sind getrennte Aktionen."
+    "pdfResultHelp": "Prüfen Sie die Rechnungsdaten dieser PDF-Anfrage. Ausstellung, Versand und Zahlungseingang sind getrennte Aktionen.",
+    "item": "Position",
+    "unitPrice": "Stückpreis",
+    "taxTreatment": "Steuerbehandlung"
   },
   "title": "Finanzen",
   "loading": "Seite wird geladen…",
@@ -719,7 +722,9 @@
     "supportingEvidence": "Beleg",
     "openSource": "Beleg öffnen",
     "lineAmountError": "Geben Sie Minderungen innerhalb der ursprünglichen Zeilenbeträge unter Berücksichtigung früherer geprüfter Gutschriften ein.",
-    "breakdownRequired": "Prüfen Sie die Steueraufteilung je Position, bevor Sie ein Steuerbelegformat wählen."
+    "breakdownRequired": "Prüfen Sie die Steueraufteilung je Position, bevor Sie ein Steuerbelegformat wählen.",
+    "quantity": "Gutgeschriebene Menge (optional)",
+    "quantityError": "Geben Sie eine positive Menge mit höchstens vier Nachkommastellen ein, höchstens die ursprüngliche Menge abzüglich früherer Rückgaben."
   },
   "taxTreatments": {
     "teamDefault": "Teamstandard verwenden",

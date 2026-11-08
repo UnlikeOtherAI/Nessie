@@ -153,3 +153,30 @@ test('a selected full VAT receipt needs its original net and tax amounts before 
   assert.equal(result.session.records.receipts.drafts.office?.errors.net, 'amount')
   assert.equal(result.session.records.receipts.byId.office?.document, undefined)
 })
+
+
+test('known domestic tax denominations are enforced even when the document already uses that currency', () => {
+  for (const [jurisdiction, currency, wrong] of [['GB', 'GBP', 'EUR'], ['CZ', 'CZK', 'GBP']]) {
+    const doc = emptyTaxDocument({ regime: 'other', jurisdiction, sellerName: 'Reviewed seller',
+      domesticTaxReviewed: 'true', domesticCurrency: wrong, domesticTax: '20.00',
+      conversionRate: '1', conversionDate: '2026-11-03', conversionSource: 'Reviewed source' })
+    const context = { issueDate: '2026-11-04', currency, tax: '20.00' }
+    assert.equal(taxDocumentIssues(doc, context)['tax-document-domesticCurrency'], 'taxDocuments.currencyError')
+    assert.deepEqual(taxDocumentIssues({ ...doc, domesticCurrency: currency }, context), {})
+  }
+})
+
+test('invoice readback exposes unit prices and distinct zero-tax treatments in the shared line table', () => {
+  const session = initial()
+  session.records.business.invoices.inv014.lines.push({ id: 'exempt', description: 'Exempt item', quantity: '2',
+    price: '25.00', tax: 'Exempt' }, { id: 'zero', description: 'Zero item', quantity: '1', price: '25.00', tax: 'Zero rated' })
+  const source = JSON.parse(readFileSync(new URL('../src/components/features/finance/data/desktop.json', import.meta.url),
+    'utf8')) as Record<string, MockScreen>
+  const flatten = (nodes: MockNode[]): MockNode[] => nodes.flatMap(node => [node, ...flatten(node.children ?? [])])
+  const table = flatten(projectFinanceRecords(source.invoice!, 'invoice', session).content)
+    .find(node => node.id === 'business-invoice-lines')!
+  const rows = table.props!.rows as { c4: string; c5: MockNode[] }[]
+  assert.equal(rows[0]!.c4, '£1,000.00')
+  assert.equal(rows[1]!.c5[0]!.props!.textKey, 'taxTreatments.exempt')
+  assert.equal(rows[2]!.c5[0]!.props!.textKey, 'taxTreatments.zero')
+})

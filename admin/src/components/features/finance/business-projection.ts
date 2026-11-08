@@ -4,7 +4,7 @@ export { invoiceForScreen } from './invoice-identity'
 import { financeMovement } from './ledger-model'
 import { appendFinanceContent, financeButton, financeMoney, financeParagraph, financeRecordRow, mapFinanceScreen,
   type FinanceSession } from './finance-records'
-import { invoiceTotals, invoiceStatus, lineTotals, movementAllocationBalance, settlements, selectInvoice,
+import { invoiceTotals, invoiceStatus, lineTotals, minorUnits, movementAllocationBalance, settlements, selectInvoice,
   selectInvoiceEditor, type InvoiceId,
   type Invoice } from './business-model'
 import { invoiceEditorScreens, invoiceHome } from './invoice-editor'
@@ -15,6 +15,7 @@ import { projectSupplierJoins } from './supplier-projection'
 import { invoiceEditorPresentation } from './invoice-presentation'
 import { projectInvoiceDelivery } from './invoice-delivery-presentation'
 import { financeRecordNodes } from './finance-collections'
+import { taxTreatmentKeys } from './tax-treatment'
 
 const allNodes = (nodes: MockNode[], state?: MockState): MockNode[] => nodes.flatMap(node => node.pane
   || state && !visibleNode(node, state) ? []
@@ -45,11 +46,23 @@ const summary = (session: FinanceSession, record: Invoice): string => {
     + (balance.refundable ? ` · ${money(balance.refundable, record.currency)} refundable` : '')
 }
 
-const invoiceTable = (record: Invoice): MockNode => table('business-invoice-lines', record.lines.map(item => {
-  const totals = lineTotals(item)
-  return { c0: `${item.quantity} × ${item.description}`, c1: money(totals.net, record.currency),
-    c2: money(totals.tax, record.currency), c3: money(totals.total, record.currency) }
-}), ['Line', 'Net', 'VAT', 'Total'], { kind: 'table', numericColumns: ['c1', 'c2', 'c3'], stack: true })
+const invoiceTable = (record: Invoice): MockNode => ({ id: 'business-invoice-lines', component: 'table',
+  presentation: { kind: 'table', numericColumns: ['c1', 'c2', 'c3', 'c4'], stack: true }, props: {
+    columns: [{ key: 'c0', labelKey: 'invoicePresentation.item', label: '' },
+      { key: 'c4', labelKey: 'invoicePresentation.unitPrice', label: '' },
+      { key: 'c5', labelKey: 'invoicePresentation.taxTreatment', label: '', nodes: true },
+      ...['net', 'tax', 'total'].map((key, index) => ({ key: `c${index + 1}`, labelKey: `agentTasks.${key}`, label: '' }))],
+    rows: record.lines.map(item => {
+      const totals = lineTotals(item)
+      return { c0: `${item.quantity} × ${item.description}`, c1: money(totals.net, record.currency),
+        c2: money(totals.tax, record.currency), c3: money(totals.total, record.currency),
+        c4: money(minorUnits(item.price) ?? 0, record.currency),
+        c5: [{ id: `invoice-tax-${item.id}`, component: 'text', props: { text: item.tax,
+          textKey: taxTreatmentKeys[item.tax] } }],
+      }
+    }),
+  },
+})
 const allocationRows = (session: FinanceSession, recordId: InvoiceId | 'sp224'): MockNode[] =>
   settlements(session, recordId).allocations.map(item => {
     const movement = financeMovement(session, item.movementId)

@@ -60,7 +60,7 @@ export const taxDocumentIssues = (doc: TaxDocumentReview | undefined,
   if (foreignTax && doc.domesticTaxReviewed !== 'true') reject('domesticTaxReviewed', 'domesticRequired')
   if (doc.domesticTaxReviewed === 'true') {
     if (!['GBP', 'CZK', 'EUR', 'USD', 'JPY', 'KWD'].includes(doc.domesticCurrency)
-      || foreignTax && doc.domesticCurrency !== domestic) reject('domesticCurrency', 'currencyError')
+      || domestic && doc.domesticCurrency !== domestic) reject('domesticCurrency', 'currencyError')
     const amount = receiptMinor(doc.domesticTax, doc.domesticCurrency)
     if (amount === undefined) reject('domesticTax', 'amountError')
     if (originalTax === undefined) reject('domesticTax', 'amountError')
