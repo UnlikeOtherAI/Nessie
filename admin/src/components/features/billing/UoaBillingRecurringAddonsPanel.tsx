@@ -57,6 +57,7 @@ export const UoaBillingRecurringAddonsPanel = ({ financialScope }: {
       <h2 className="admin-section-heading mb-3">
         {t('addons.title')}
       </h2>
+      {data?.description && <p className="mb-3 text-sm text-[color:var(--tx2)]">{data.description}</p>}
       <ul className="record-list-frame divide-y divide-[color:var(--sep)]" aria-label={t('addons.title')}>
         {capability.isError ? (
           <li className="px-5 py-4 text-sm text-[color:var(--tx3)]">

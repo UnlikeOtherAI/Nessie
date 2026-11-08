@@ -183,7 +183,7 @@ try {
           await panel.getByRole('button', { name: 'Cancel private research', exact: true }).click()
           await page.getByRole('dialog').getByRole('button', { name: 'Confirm cancellation', exact: true }).click()
           await page.getByRole('dialog').getByText('Cancellation scheduled', { exact: true }).waitFor()
-          await page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click()
+          await page.getByRole('dialog').getByText('Close', { exact: true }).click()
           assert.equal(writes.at(-1).body.preview_token, addon.cancellation_preview.preview_token)
           assert.equal(writes.at(-1).body.idempotency_key, addon.cancellation_preview.idempotency_key)
         }
