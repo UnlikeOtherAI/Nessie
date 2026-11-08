@@ -1,6 +1,6 @@
 import type {
   ExecutorCodingAgentName, ExecutorCodingSessionStatus, ExecutorHostSessionListSchema,
-  ExecutorRecordResponse, ExecutorSessionPendingSummary,
+  ExecutorRecordResponse, ExecutorSessionPendingSummary, NativeSessionSource,
 } from '@nessie/schemas'
 import type { z } from 'zod'
 
@@ -14,6 +14,8 @@ import type { z } from 'zod'
  * somebody shared with them. There is no second entitlement decision here.
  */
 export type DevTask = {
+  /** The catalog supplies source independently of provider; legacy notices omit it. */
+  source?: NativeSessionSource
   /** The coding assistant or program running it, in its everyday name. */
   agent: ExecutorCodingAgentName
   /** The computer it runs on, as its owner named it. */
@@ -75,7 +77,8 @@ export const devStageOf = (
   status: ExecutorCodingSessionStatus, pending: ExecutorSessionPendingSummary | null,
 ): DevStage => pending && STAGES[status] !== 'finished' ? 'attention' : STAGES[status]
 
-export const toDevTask = (session: HostSession): DevTask => ({
+export const toDevTask = (session: HostSession & { source?: NativeSessionSource }): DevTask => ({
+  source: session.source,
   agent: session.agent,
   computer: session.executorLabel,
   computerId: session.executorId,

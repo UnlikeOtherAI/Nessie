@@ -179,5 +179,23 @@
     "promotionSummary": "Modifiche revisionate da applicare: {{count}}. Scade il {{expires}}.",
     "reject": "Rifiuta",
     "confirmPromotion": "Conferma applicazione"
+  },
+  "catalog": {
+    "sources": {
+      "all": "Tutte",
+      "t3": "T3",
+      "codex": "Codex",
+      "claude": "Claude",
+      "terminal": "Terminale"
+    },
+    "source": "Origine delle sessioni",
+    "t3Unavailable": "La cronologia T3 non è disponibile. L’origine e il proprietario originali non sono ancora stati verificati.",
+    "reported": "Sono mostrate solo le sessioni segnalate. Le conversazioni precedenti potrebbero non essere state ancora segnalate.",
+    "emptyReported": "Non sono state segnalate sessioni per questa origine.",
+    "list": "Sessioni {{source}}",
+    "more": "Carica altre sessioni",
+    "actions": "Azioni",
+    "computerView": "Vista del computer",
+    "monitor": "Monitoraggio"
   }
 }

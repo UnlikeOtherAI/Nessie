@@ -211,8 +211,7 @@ const checkRetry = async (page) => {
 /** Changes pushed through the activity socket: the column moves at once, and the owner is told. */
 const checkRealtime = async (page, output) => {
   await page.goto(`${ADMIN_URL}/e2e/dev/index.html?state=some&live=1`, { timeout: 90_000 })
-  const nav = page.getByRole('navigation', { name: 'Dev' })
-  const tender = page.getByTestId(`dev-task-${TENDER}`)
+  const tender = page.getByTestId(`dev-task-claude-${STUDIO}-${TENDER}`)
   await tender.waitFor({ timeout: 60_000 })
   await page.waitForTimeout(1_000)
   const emit = (sessionId, change) =>
@@ -222,11 +221,9 @@ const checkRealtime = async (page, output) => {
   await emit(OWN, { status: 'waiting_for_input' })
   await page.getByText('Claude Code is waiting for your next message', { exact: true }).waitFor()
   await emit(TENDER, { requests: 'question' })
-  await tender.getByText('Has a question · Studio Mac · salesnerd', { exact: true }).waitFor({ timeout: 5_000 })
-  assert.equal(await page.evaluate(() => window.devFixture.listReads), reads,
-    'a listed session moves from the event itself, without reading the list again')
-  const active = nav.locator('[data-testid^="dev-task-"]:not([data-testid^="dev-task-pending"])')
-  assert.equal(await active.first().getAttribute('data-testid'), `dev-task-${TENDER}`, 'what waits on an answer leads')
+  await tender.getByText('Studio Mac · Has a question', { exact: true }).waitFor({ timeout: 5_000 })
+  assert.ok(await page.evaluate(() => window.devFixture.listReads) > reads,
+    'a live event re-admits the catalog before updating its source rows')
   await emit(SHARED, { requests: 'command' })
   await page.waitForTimeout(1_000)
   assert.equal(await page.getByText('Codex needs your approval').count(), 0, 'a shared session does not interrupt')
@@ -248,13 +245,13 @@ const checkRealtime = async (page, output) => {
  */
 const checkReconnect = async (page) => {
   await page.goto(`${ADMIN_URL}/e2e/dev/index.html?state=some&live=1`, { timeout: 90_000 })
-  const tender = page.getByTestId(`dev-task-${TENDER}`)
+  const tender = page.getByTestId(`dev-task-claude-${STUDIO}-${TENDER}`)
   await tender.waitFor({ timeout: 60_000 })
   await page.waitForTimeout(1_000)
   const reads = await page.evaluate(() => window.devFixture.listReads)
   await page.evaluate(() => window.devFixture.drop())
   await page.evaluate((id) => window.devFixture.emit(id, { requests: 'secret' }, true), TENDER)
-  await tender.getByText('Asks for a secret · Studio Mac · salesnerd', { exact: true }).waitFor({ timeout: 5_000 })
+  await tender.getByText('Studio Mac · Asks for a secret', { exact: true }).waitFor({ timeout: 5_000 })
   assert.ok(await page.evaluate(() => window.devFixture.listReads) > reads, 'the reconnect read the list again')
 }
 

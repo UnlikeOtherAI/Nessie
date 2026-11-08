@@ -1,5 +1,12 @@
 # Dev — the coding work running on your computers
 
+The source-list implementation now uses the shared
+[session source catalog](../testing/session-source-catalog.md) for Dev and
+computer Sessions. That document supersedes the status-shelf and flat-index
+descriptions below and records the exact verification limits. Native reports
+remain readable through canonical authority; original T3 catalog integration
+is unbound. This source change is not a claim of delivered three-source parity.
+
 Dev is a top-level section, below Projects in the rail, that lists every piece
 of coding work running on the computers this reader can reach, lets them
 watch one as it happens, and lets its owner answer what it asks. It is the human-facing surface over a machinery that
@@ -16,6 +23,11 @@ settings for a laptop.
 The planned full T3 coding-session experience, executor-owned runtime and shared
 client contract are specified in [the implementation plan](../plans/2026-11-07-t3-coding-sessions/overview.md).
 That plan records acceptance gaps; it does not change the shipped behavior described here.
+
+The [detail recovery checkpoint](../testing/session-detail.md) adds computer-scoped
+native drafts and exact action recovery across reloads, removes detail cost/turn
+totals, and records the still-unbound original T3 client presentation. Its functional
+and browser qualification remains pending; it does not establish three-source parity.
 
 ## What it is: a window the owner can answer through
 

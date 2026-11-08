@@ -179,5 +179,23 @@
     "promotionSummary": "Cambios revisados para aplicar: {{count}}. Caduca el {{expires}}.",
     "reject": "Rechazar",
     "confirmPromotion": "Confirmar aplicación"
+  },
+  "catalog": {
+    "sources": {
+      "all": "Todas",
+      "t3": "T3",
+      "codex": "Codex",
+      "claude": "Claude",
+      "terminal": "Terminal"
+    },
+    "source": "Origen de las sesiones",
+    "t3Unavailable": "El historial de T3 no está disponible. El origen y el propietario originales aún no se han verificado.",
+    "reported": "Solo se muestran las sesiones comunicadas. Es posible que las conversaciones antiguas aún no se hayan comunicado.",
+    "emptyReported": "No se ha comunicado ninguna sesión de este origen.",
+    "list": "Sesiones de {{source}}",
+    "more": "Cargar más sesiones",
+    "actions": "Acciones",
+    "computerView": "Vista del ordenador",
+    "monitor": "Supervisión"
   }
 }
