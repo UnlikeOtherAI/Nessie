@@ -52,6 +52,7 @@ try {
       await page.goto(`${ADMIN_URL}/e2e/finance-mock/index.html?screen=${id}${menu ? '&entry=menu' : ''}`,
         { waitUntil: 'domcontentloaded', timeout: 120000 })
       if (!menu || width === 1280) await wait(id)
+      else await page.getByRole('navigation', { name: 'Finance', exact: true }).waitFor()
     }
     const click = async label => page.getByRole('button', { name: label, exact: true }).click()
     const menu = async label => {
