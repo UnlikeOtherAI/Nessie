@@ -3,6 +3,7 @@ import WebKit
 
 /// A separate simulator identity for checking public WebKit cache transport APIs.
 @main
+@MainActor
 final class NativeCacheProbe: UIResponder, UIApplicationDelegate, WKNavigationDelegate, WKScriptMessageHandler {
     var window: UIWindow?
     private var webView: WKWebView?
@@ -24,6 +25,17 @@ final class NativeCacheProbe: UIResponder, UIApplicationDelegate, WKNavigationDe
         window.rootViewController = controller
         window.makeKeyAndVisible()
         self.window = window
+        let dataDependency = "data:text/javascript;base64," + Data("export const marker = 'data-module-loaded';".utf8).base64EncodedString()
+        let dataModule = """
+        import { marker } from '\(dataDependency)';
+        reportProbe({dataModule: marker});
+        import('\(dataDependency)').then(value => reportProbe({dataLazyModule: value.marker}));
+        const blob = new Blob(["postMessage('blob-worker-loaded')"], {type: 'application/javascript'});
+        const worker = new Worker(URL.createObjectURL(blob), {type: 'module'});
+        worker.onmessage = event => { reportProbe({blobWorker: event.data}); worker.terminate(); };
+        worker.onerror = event => reportProbe({blobWorkerError: event.message || 'worker-error'});
+        """
+        let dataModuleURL = "data:text/javascript;base64," + Data(dataModule.utf8).base64EncodedString()
         let html = """
         <!doctype html><meta name="viewport" content="width=device-width">
         <h1>Nessie cache transport probe</h1><pre id="result">Checking modules…</pre>
@@ -36,19 +48,26 @@ final class NativeCacheProbe: UIResponder, UIApplicationDelegate, WKNavigationDe
           window.webkit.messageHandlers.cacheProbe.postMessage(window.cacheProbe);
         };
         addEventListener('error', event => reportProbe({error: event.message || 'resource-error'}), true);
-        reportProbe({inlineScript: true});
+        reportProbe({inlineScript: true, cacheAPI: typeof caches});
+        caches.open('nessie-native-probe-only').then(async cache => {
+          await cache.put('/probe-object', new Response('cache-storage-loaded'));
+          const value = await (await cache.match('/probe-object')).text();
+          reportProbe({cacheStorage: value});
+          await caches.delete('nessie-native-probe-only');
+        }).catch(error => reportProbe({cacheStorageError: String(error)}));
         </script>
         <script type="module" crossorigin="anonymous" src="nessie-static://accepted/main.js"></script>
+        <script type="module" src="\(dataModuleURL)"></script>
         """
         webView.loadSimulatedRequest(URLRequest(url: URL(string: "https://nessie-cache-probe.invalid/conversation")!),
                                      responseHTML: html)
         Task { @MainActor [weak self] in
             try? await Task.sleep(for: .seconds(8))
             guard let self, let webView = self.webView else { return }
-            webView.evaluateJavaScript("window.cacheProbe") { [weak self] value, error in
-                guard let self else { return }
-                self.writeReport(value as? [String: Any] ?? ["evaluationError": error?.localizedDescription ?? "no result"])
-            }
+            do {
+                let value = try await webView.evaluateJavaScript("window.cacheProbe")
+                self.writeReport(value as? [String: Any] ?? ["evaluationError": "no result"])
+            } catch { self.writeReport(["evaluationError": error.localizedDescription]) }
         }
         return true
     }
