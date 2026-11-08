@@ -438,5 +438,13 @@
     "newSupplier": "New supplier",
     "newTemplate": "New template",
     "newTransaction": "New transaction"
+  },
+  "accountPresentation": {
+    "currencyFixed": "Currency: {{currency}}. Existing transactions keep this currency.",
+    "parentAccount": "Parent account",
+    "recordedBalance": "Recorded balance",
+    "childBalances": "Child account balances",
+    "currency": "Currency",
+    "parentBalances": "Parent account · balances by currency."
   }
 }
