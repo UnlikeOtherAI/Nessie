@@ -183,7 +183,7 @@ export const transactionFinishingFlows = async ui => {
   if (base) { await node('section_2223'); await wait('income_new') }
   else {
     await row(/Consulting payment/); await wait('template_income')
-    await click('Use now'); await wait('income_new')
+    await click('Use income template'); await wait('income_new')
   }
   await field('Amount · GBP').fill('0'); await click('Record income')
   if (!base) assert.equal(await field('Amount · GBP').getAttribute('aria-invalid'), 'true')
