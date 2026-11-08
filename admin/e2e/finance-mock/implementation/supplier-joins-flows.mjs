@@ -4,7 +4,7 @@ export const supplierJoinFlows = async ({ page, button, ready, direct, start, da
   const node = id => page.locator(`[data-finance-node="${id}"]`)
   const back = () => page.getByRole('button', { name: /^Back from / }).click()
   const menu = async name => {
-    if (await button('Finance menu').isVisible()) await button('Finance menu').click()
+    if (page.viewportSize().width === 390) await button('Finance menu').click()
     await page.getByRole('navigation', { name: 'Finance', exact: true })
       .getByRole('link', { name, exact: true }).click()
     await ready(name.toLowerCase())
