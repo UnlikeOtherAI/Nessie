@@ -1,5 +1,12 @@
 # T04 retained capture source checkpoint
 
+The next [historical-question privacy candidate](../../../executor/docs/historical-question-privacy.md)
+preserves structurally identified codec-erased questions with explicit unknown
+value redactions instead of rejecting their sessions. It now passes normal
+build/typecheck, 15 source and 32 original-engine cases, zero failures/skips;
+see [the exact qualification](../../reviews/2026-11-08-t04-historical-privacy.md).
+No ALL-session live acceptance or historical admission follows.
+
 Currentness correction follows the integrated final-source review. The current
 read wrappers require the requested generation to equal the available published
 catalog and hydrated generation at entry and return. Resume uses journal-local
