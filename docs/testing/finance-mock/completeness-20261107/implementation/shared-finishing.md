@@ -10,7 +10,8 @@ Root repaired three shared contracts after the page-family reports:
 - Transfer review tables declare two-column facts matching every projected row.
   Account names, sent/received amounts, fee and date read the retained review or
   committed transfer. Card completion uses the same identity instead of fixed
-  £100/date prose. Labels/readback have all seven translations. No balance
+  £100/date prose. The editor's Review action no longer claims a fixed £100
+  while another amount is entered. Labels/readback have all seven translations. No balance
   calculation, cash writer or financial store was added.
 
 The focused Turbo gate passes 256 unit cases, zero failures/skips, with no

@@ -19,6 +19,8 @@ const defaults = JSON.parse(readFileSync(new URL('manifest.json', data), 'utf8')
 
 test('card review and completion display the same retained amount and date', () => {
   let session = fields(initial(), 'card_payment', { input_2913: '337.11', input_2914: '2026-11-09' })
+  assert.equal(nodes(projectLedgerRecord(screens.card_payment!, 'card_payment', session).content)
+    .find(node => node.id === 'button_2916')!.props!.labelKey, 'transferReview.reviewCard')
   session = execute(session, 'card_payment', 'button_2916').session
   const table = nodes(projectLedgerRecord(screens.card_payment_review!, 'card_payment_review', session).content)
     .find(node => node.id === 'table_2917')!

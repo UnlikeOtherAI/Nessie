@@ -76,7 +76,8 @@ try {
       assert.equal(await page.locator(`#finance-${input}`).inputValue(), '')
     }
     await menu('Accounts'); await wait('accounts')
-    await page.getByRole('row').filter({ hasText: 'Company card' }).first().click(); await wait('account_card')
+    await page.getByRole('row').filter({ hasText: 'Company card' })
+      .or(page.getByRole('button', { name: /Company card/ })).first().click(); await wait('account_card')
     await page.getByRole('button', { name: 'Record card payment as transfer', exact: true }).click(); await wait('card_payment')
     await page.getByLabel('Amount paid · GBP', { exact: true }).fill('337.11')
     await page.getByLabel('Date paid', { exact: true }).fill('2026-11-09')

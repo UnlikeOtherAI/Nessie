@@ -163,7 +163,10 @@ export const projectLedgerMovements = (source: MockScreen, id: string, session: 
 }
 const hasRecord = (node: MockNode): boolean => isFinanceRecord(node) || Boolean(node.children?.some(hasRecord))
 const projectTransfer = (screen: MockScreen, id: string, session: FinanceSession): MockScreen => {
-  if (!['transfer', 'transfer_confirm', 'transfer_new', 'card_payment_review', 'card_payment_recorded'].includes(id)) return screen
+  if (!['transfer', 'transfer_confirm', 'transfer_new', 'card_payment', 'card_payment_review',
+    'card_payment_recorded'].includes(id)) return screen
+  if (id === 'card_payment') return mapFinanceScreen(screen, node => node.id === 'button_2916'
+    ? { ...node, props: { ...node.props, label: '', labelKey: 'transferReview.reviewCard' } } : node)
   const ledger = session.records.ledger
   const transfer = ['transfer_confirm', 'card_payment_review'].includes(id) ? ledger.transferReview
     : ledger.transfers[ledger.selectedTransferId]

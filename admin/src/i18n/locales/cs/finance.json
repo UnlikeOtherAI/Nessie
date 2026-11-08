@@ -446,6 +446,7 @@
     "received": "Přijatá částka",
     "fee": "Poplatek za převod",
     "date": "Datum",
-    "recorded": "{{date}} · {{from}} −{{sent}} · {{to}} +{{received}}"
+    "recorded": "{{date}} · {{from}} −{{sent}} · {{to}} +{{received}}",
+    "reviewCard": "Zkontrolovat úhradu karty"
   }
 }

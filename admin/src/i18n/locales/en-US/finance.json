@@ -446,6 +446,7 @@
     "received": "Amount received",
     "fee": "Transfer fee",
     "date": "Date",
-    "recorded": "{{date}} · {{from}} −{{sent}} · {{to}} +{{received}}"
+    "recorded": "{{date}} · {{from}} −{{sent}} · {{to}} +{{received}}",
+    "reviewCard": "Review card payment"
   }
 }
