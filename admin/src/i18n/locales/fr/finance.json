@@ -187,6 +187,7 @@
     "manageEvidence": "Gérer les justificatifs du mouvement",
     "refundType": "Remboursement de dépense",
     "correctionHelp": "Vérifiez la différence avant de l’enregistrer. La dépense d’origine et son rapprochement terminé restent inchangés.",
-    "originalEntry": "Voir le mouvement d’origine"
+    "originalEntry": "Voir le mouvement d’origine",
+    "unlinkEvidence": "Dissocier le reçu de {{name}}"
   }
 }

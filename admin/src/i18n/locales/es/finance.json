@@ -187,6 +187,7 @@
     "manageEvidence": "Gestionar justificantes del movimiento",
     "refundType": "Reembolso de gasto",
     "correctionHelp": "Revise la diferencia antes de registrarla. El gasto original y su conciliación completada permanecen sin cambios.",
-    "originalEntry": "Ver el movimiento original"
+    "originalEntry": "Ver el movimiento original",
+    "unlinkEvidence": "Desvincular el recibo de {{name}}"
   }
 }

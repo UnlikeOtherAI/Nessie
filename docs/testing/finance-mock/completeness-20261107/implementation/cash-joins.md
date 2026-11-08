@@ -43,6 +43,10 @@ this handoff scope.
   `discardCashTask` retires the draft identity and its owned file selection;
   `cancelledDraftIds` refuses stale Save replays. `useCashTaskRetirement` observes
   the existing navigation layer when history Back reveals a retained owner.
+  Existing evidence views retain receipt and movement query IDs together.
+  `intake.sourceView.movementId` scopes the existing source selection; selecting
+  another linked receipt cannot read the first source by accident. Multiple
+  linked receipts have explicit per-receipt unlink decisions.
 - `cash-handoff.ts` runs after all domain reducers. It never reads the override
   map as a complete ledger. `cash-handoff-presentation.ts` reuses the existing
   lists, forms, rows and route inventory for evidence and candidate selection.
@@ -65,7 +69,7 @@ this handoff scope.
 
 Shared integration patches are confined to the existing Finance composition:
 `finance-transition`, `finance-record-presentation`, `finance-records`, ledger
-model/identity/transactions/imports/facade, receipt model/editor/record/files/route,
+model/identity/transactions/imports/facade, receipt model/editor/record/files/route and intake model,
 business model/record/projection/settlement, schedule record/form/settings seeds,
 `FinanceMockScreen`, `FinanceRecordActions`, `MockNodes`, `MockFields`, `FinancePage`, the Finance
 surface query declaration and seven Finance locale catalogs. These patches
@@ -76,7 +80,7 @@ their original assertions remain covered.
 
 ## Verification checkpoint
 
-- Focused Turbo `test:finance-session`: **150 pass**, zero failures/skips, with
+- Focused Turbo `test:finance-session`: **151 pass**, zero failures/skips, with
   exported dummy `DATABASE_URL`. These are pure frontend tests, **no DB coverage**.
 - Translation lint: all seven locales. Navigation declaration/action gate: pass,
   including seven root regression tests. Source parity retains all 547 desktop

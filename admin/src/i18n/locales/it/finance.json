@@ -187,6 +187,7 @@
     "manageEvidence": "Gestisci i giustificativi del movimento",
     "refundType": "Rimborso di spesa",
     "correctionHelp": "Controlla la differenza prima di registrarla. La spesa originale e la riconciliazione completata rimangono invariate.",
-    "originalEntry": "Visualizza il movimento originale"
+    "originalEntry": "Visualizza il movimento originale",
+    "unlinkEvidence": "Scollega la ricevuta di {{name}}"
   }
 }

@@ -187,6 +187,7 @@
     "manageEvidence": "Belege zur Geldbewegung verwalten",
     "refundType": "Ausgabenerstattung",
     "correctionHelp": "Prüfen Sie die Differenz vor der Erfassung. Die ursprüngliche Ausgabe und ihr abgeschlossener Kontoabgleich bleiben unverändert.",
-    "originalEntry": "Ursprüngliche Geldbewegung ansehen"
+    "originalEntry": "Ursprüngliche Geldbewegung ansehen",
+    "unlinkEvidence": "Beleg von {{name}} lösen"
   }
 }

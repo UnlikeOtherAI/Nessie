@@ -15,6 +15,7 @@ import { commitSettlement } from '../src/components/features/finance/business-se
 import { presentFinanceList } from '../src/components/features/finance/finance-search'
 import { financeRecordNodes } from '../src/components/features/finance/finance-collections'
 import { discardCashTask, returnedFromCashTask } from '../src/components/features/finance/cash-handoff'
+import { receiptIdForScreen } from '../src/components/features/finance/receipt-editor'
 import type { MockNode, MockScreen } from '../src/components/features/finance/mock-types'
 
 const data = new URL('../src/components/features/finance/data/', import.meta.url)
@@ -339,4 +340,17 @@ test('schedule query and deleted occurrence readback never fall back to an unrel
     actions: [{ type: 'navigation', targetRoute: 'transaction' }] })
   assert.equal(result.destination, 'transactions')
   assert.ok(!financeRecordNodes(projected(session, 'transactions'), session.state).length)
+})
+
+test('multiple evidence sources keep explicit receipt identity; deleted sources cannot select a surviving sibling', () => {
+  let session = selectLedgerMovement(associateReceiptMovement(initial(), 'office', 'harbour'), 'harbour')
+  session = act(session, 'transaction_evidence', 'receipt-target:harbour').session
+  assert.equal(receiptIdForScreen('evidence_view', session), 'harbour')
+  assert.match(receiptNavigationPath('evidence_view', session), /receipt=harbour/)
+  assert.equal(receiptIdForScreen('evidence_view', withReceiptRoute(session, 'office', 'harbour')), 'office')
+  const unlinked = act(session, 'transaction_evidence', 'cash-evidence-unlink:harbour').session
+  assert.equal(getReceipt(unlinked, 'harbour')?.movementId, undefined)
+  assert.equal(getReceipt(unlinked, 'office')?.movementId, 'harbour')
+  session = putReceipt(session, { ...getReceipt(session, 'harbour')!, status: 'Deleted', movementId: undefined })
+  assert.equal(resolveFinanceDestination('evidence_view', session), 'receipt_deleted')
 })
