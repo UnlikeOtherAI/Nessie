@@ -10,6 +10,7 @@ const output = process.env.FINANCE_EVIDENCE_DIR
 if (!output) throw new Error('Set FINANCE_EVIDENCE_DIR outside Git')
 const revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
 const tree = execFileSync('git', ['rev-parse', 'HEAD^{tree}'], { encoding: 'utf8' }).trim()
+const baseTree = execFileSync('git', ['rev-parse', `${COMPACT_TASK_BASE}^{tree}`], { encoding: 'utf8' }).trim()
 const status = execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).trim()
 for (const base of [true, false]) {
   const destination = resolve(output, 'decisions', base ? 'before' : 'after')
@@ -81,7 +82,8 @@ for (const base of [true, false]) {
       await context.close()
     }
     await writeFile(resolve(destination, 'results.json'), JSON.stringify({ revision: base ? COMPACT_TASK_BASE : revision,
-      checkoutRevision: revision, tree, status, sourceMode: base ? 'immutable base overrides' : 'assigned worktree',
+      checkoutRevision: revision, tree: base ? baseTree : tree, checkoutTree: tree, status,
+      sourceMode: base ? 'immutable base overrides' : 'assigned worktree',
       host: process.env.COMPUTERNAME, receipts }, null, 2))
     console.log(`PASS ${receipts.length} compact decision receipts (${base ? 'base' : 'final'})`)
   } catch (error) {

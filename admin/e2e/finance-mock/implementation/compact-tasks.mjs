@@ -13,6 +13,8 @@ const base = process.env.FINANCE_COMPACT_BASE === '1'
 await mkdir(output, { recursive: true })
 const revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
 const tree = execFileSync('git', ['rev-parse', 'HEAD^{tree}'], { encoding: 'utf8' }).trim()
+const exercisedTree = base ? execFileSync('git', ['rev-parse', `${COMPACT_TASK_BASE}^{tree}`],
+  { encoding: 'utf8' }).trim() : tree
 const status = execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).trim()
 const server = await startCompactTaskServer(base)
 const health = await fetch(`${ADMIN_URL}/e2e/finance-mock/index.html`)
@@ -240,7 +242,8 @@ try {
     await context.close()
   }
   await writeFile(resolve(output, 'results.json'), JSON.stringify({ base: COMPACT_TASK_BASE,
-    exercisedRevision: base ? COMPACT_TASK_BASE : revision, checkoutRevision: revision, tree, status,
+    exercisedRevision: base ? COMPACT_TASK_BASE : revision, checkoutRevision: revision,
+    tree: exercisedTree, checkoutTree: tree, status,
     sourceMode: base ? 'git-show base overrides for all three modified existing product modules' : 'assigned worktree',
     host: process.env.COMPUTERNAME, browser: 'headless Chrome', receipts }, null, 2))
   console.log(`PASS ${receipts.length} compact-task receipts (${base ? 'base' : 'final'})`)
