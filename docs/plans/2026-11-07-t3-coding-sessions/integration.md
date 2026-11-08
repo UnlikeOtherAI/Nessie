@@ -40,8 +40,13 @@ The actor-based finite tool gateway uses the canonical broker and original
 target extraction; [broker intake](broker-intake.md) records its shared
 registration and receipt boundaries. Its implementation inventory is not
 actor entitlement or live readiness. Actor policy prelocks and operation-bound
-catalog leases remain prerequisites. The authenticated UI endpoint and typed
-page facade must use the same admission path.
+catalog leases are composed in source. The authenticated finite UI/WebMCP
+doorway and distinct MCP gateway share
+[canonical broker admission](broker-intake.md#authenticated-finite-read-doorway).
+`api/src/routes/executor-session-routes.ts` groups the session route families
+in their existing order under the executor registrar, preserving each family's
+own authentication. The typed admin facade uses this finite UI doorway.
+Compilation, HTTP execution and real source-backed journeys remain unrun.
 
 Internal agent grants use the existing protected tool policy and registry.
 Consume the exact named operation plus its independent read/execute permission
