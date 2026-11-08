@@ -61,3 +61,11 @@ locked Effect 4.1.2 fixture. Its command enables `--experimental-vm-modules`.
 Both are machine-only gates with mandatory prerequisites and no silent skip;
 see the public [fixture instructions](../../../executor/docs/t3-session-client-connection.md).
 
+Retained privacy correction extends `test:t3-session-import-source` with bounded
+thread/request/question classification checks and `test:t3-session-import` with
+`privacy-destination.test.mjs`. The latter requires the newly registered engine
+privacy manifest, normal executor build and original SQLite state/read/importer
+interfaces. Its source-only checkpoint has not run either updated gate. Run the
+normal package/strict consumer gate as well; historical package hashes do not
+qualify the new `RequestPrivacy` export. See the [handoff](../../plans/2026-11-07-t3-coding-sessions/retained-import.md#privacy-correction-handoff).
+
