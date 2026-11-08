@@ -127,3 +127,39 @@ The owned schema tests are src/__tests__/finance-issuer.test.ts and src/__tests_
 The coordinator owns the package/Turbo task and focused-gates registration after integration. Execute these files through that registered Turbo path with DATABASE_URL exported; do not claim skipped database suites as coverage. No new test command is claimed here before that wiring exists. No UI changed, so this scope requires no browser screenshot or native build. This is machine-only foundation delivery; person-facing doorways arrive with the dependent live capability tranches.
 
 All central acceptance cases remain unchecked. Historic document behavior, durable identity/privacy assertions, issuance, corrections, provider behavior, disclosure to actual audiences and model admission require their downstream supported service/DB/user-flow evidence.
+
+## Foundation implementation report — 8 November 2026
+
+Source revision: 9a0c92ee97acf18f125418bc01e34d9dce8d0a73, on t3/finance-issuer-capabilities, based exactly on 802a91497cda6111eaefcaee78974f288d3742fe. Owned worktree: C:/Users/ondre/.t3/worktrees/Nessie/t3-fe7b8065. The report-only follow-up changes no source. All work stayed in that worktree; the branch is for coordinator integration, with no worker PR or merge.
+
+Environment: Minis, Windows; TypeScript 5.9.3, Zod 3.25.76 and ESLint 10.2.0 loaded read-only from the existing checkout. This worktree has no node_modules. No package installation, dependency build, broad typecheck, server, database or native application ran. No heavy-work reservation was assigned. exec_command was denied; the supported Node filesystem/execFile fallback performed the work.
+
+Executed lightweight checks:
+
+| Check/interface | Expected and observed |
+| --- | --- |
+| Isolated TypeScript no-emit program over the two modules and two test files | Zero diagnostics; no workspace graph or emitted files |
+| ESLint over those four files, using the existing repository config | Zero errors and zero warnings |
+| git diff --check | No whitespace errors |
+| Direct exported schema/function smoke, loaded in memory with no emitted build or package runner | All 12 checks passed, as listed below |
+
+Smoke fixture: synthetic UUIDs and commercial fields, fixed 2026-11-08T00:00:00.000Z manifest time, no human actor or claimed entitlement. This is machine-interface validation, with no CRM customer, UOA user, provider, payment or model mutation.
+
+1. Incomplete issuer configuration parsed and remained unconfigured.
+2. Copied operator profile and a caller-supplied ready flag were rejected.
+3. A selected unregistered ruleset remained unsupported.
+4. Every foundation operation remained blocked.
+5. Available native issue was rejected with an unready issuer.
+6. Available invoice read and settlement recording did not enable delivery or payment execution.
+7. A synthetic admitted seven-day point amount admitted no other horizon, interval, learned date or risk.
+8. An aggregate amount availability claim without an admitted horizon was rejected.
+9. Unsupported, unconfigured, denied and unavailable remained distinct; the wrong reason/status pairing was rejected.
+10. complete_zero parsed as a data state and was rejected as an operation availability state.
+11. Economic issuer/ledger objects were frozen; cross-team authority was rejected; configuration revision alone preserved issuer equality while an issuer change did not.
+12. Unrepresentable disclosure returned false without recording a scope; an empty representable basis was rejected; an explicit supported project basis reached addAll.
+
+The two focused schema test files are written and typechecked, but their package test suite was not run. Turbo task wiring belongs to the coordinator after integration, and no build/DB resource reservation was assigned. No CI, API/worker, database, browser, real-provider, legal-ruleset, model-admission or rendered-document result is claimed. No central evaluation case was checked, including SEC-007/008: document-history and durable identity behavior need downstream service/storage evidence.
+
+Self-review confirmed: only the six owned files changed; exports are explicit; no unlanded imports, CRM/UOA profile stores, new roles, keyword intent logic, provider effects or mock-state changes were introduced. Policy/books identifiers reject surrounding whitespace instead of silently normalising economic identity. Code files remain below 500 lines. Configuration, product correction-path readiness and caller policy remain separate. Horizon output and complete-zero claims cannot broaden operation authority. Exact exports and dependent-service requirements are listed above.
+
+Integration handoff: register the focused tests through package/Turbo/focused-gates wiring, then run them under the approved resource and DATABASE_URL discipline. W06/W07 must persist immutable economic issuer/ledger plus W02 debtor anchors and recheck real policy. W11 must keep restricted Finance reads unavailable until their full authority is representable by the existing disclosure system. Jurisdiction/default currency, legal rules and all effect/model gates remain pending.
