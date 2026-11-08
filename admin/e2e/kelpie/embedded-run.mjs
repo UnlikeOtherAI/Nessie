@@ -113,7 +113,7 @@ try {
     await open.click()
     await page.waitForFunction(() => window.__kelpieFixture.grants === 2)
     await accountAction('signOut')
-    await page.getByText('Could not confirm sign-out. Browser access has stopped. Open your account menu and try signing out again.', { exact: true }).waitFor()
+    await page.getByText('Sign-out failed. Retry from your account menu. Browser access has stopped.', { exact: true }).waitFor()
     assert.equal(await page.getByTestId('fixture-person').textContent(), 'fixture-person')
     assert.equal((await actions()).at(-1), 'retire')
     await page.screenshot({ path: resolve(screenshots, 'sign-out-error-' + width + '.png'), fullPage: true, animations: 'disabled' })

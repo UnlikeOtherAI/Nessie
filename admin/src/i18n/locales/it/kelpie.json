@@ -69,5 +69,5 @@
   "openingBrowser": "Apertura del browser…",
   "openFailed": "Impossibile aprire il browser. Riprova.",
   "nativeEmpty": "Apri Kelpie in Nessie su questo dispositivo. Nessie ti fa accedere automaticamente.",
-  "signOutFailed": "Impossibile confermare la disconnessione. L’accesso al browser è stato interrotto. Apri il menu del tuo account e prova di nuovo a disconnetterti."
+  "signOutFailed": "Disconnessione non riuscita. Riprova dal menu del tuo account. Accesso al browser interrotto."
 }
