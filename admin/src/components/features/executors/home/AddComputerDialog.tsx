@@ -271,7 +271,7 @@ const AddComputerFlow = ({
         {step === 'testing' && connection ? (
           <TestingStep connection={connection} onClose={onClose} onKeepWaiting={onKeepWaiting}
             onOpenComputer={() => onFinished('computer')}
-            onStartAgain={() => { setCode(''); setStep('code') }} />
+            onStartAgain={() => { onOtherCode(); setCode(''); setStep('code') }} />
         ) : null}
 
         {step === 'connected' && connection ? (
