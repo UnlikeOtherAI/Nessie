@@ -71,7 +71,8 @@ export const projectInvoiceDelivery = (authored: MockScreen, projected: MockScre
     ?? original.find(node => node.id === id)!
   const actions = nodes.filter(node => node.component === 'button')
   const errors = invoiceDeliveryFieldErrors(id, session)
-  const context = nodes.filter(node => ['business-invoice-identity', 'business-invoice-status'].includes(node.id))
+  const context = nodes.filter(node => ['business-invoice-identity', 'business-invoice-status',
+    'business-invoice-notes', 'business-credit-reason', 'business-cancellation-reason'].includes(node.id))
   const route = recovery[id as keyof typeof recovery]
   if (route) {
     const invoice = selectInvoice(session, route.invoice)
