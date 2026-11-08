@@ -348,3 +348,53 @@ dialog; original authorized preparation; reservation, exact process preparation,
 launch and observed association; denied cross-purpose key, expired phase,
 revoked human/source/tool authority, and lost-response replay. Root owns the
 serial build/sign/install and this installed journey.
+
+### Inspection and original command promotion
+
+The original `orchestration.launchThread` path now calls
+`prepareT3BrokerExecution` before enqueue. It obtains the canonical opaque
+inspection admission, takes the normal batch locks, checks current source and
+runtime, and persists the original encoded request, initiation, relay HMAC and
+fingerprint key version through `createT3NativeExecutionInspection`. There is
+no execution relay and no provider-session allocation at this stage.
+
+The existing `t3.operations.exchange` carries optional `inspectionRuntimes`
+(availability only), `inspectionReceipts`, `inspections` and
+`inspectionAcknowledged`. `T3SessionLaneRuntime.inspect` is optional; retained
+runtimes omit it. The executing runtime must route it to the same held,
+service-registered graph later used by `open`. The inspection pump never calls
+`open`, preserves exact receipt bytes on uncertain replies, fixes the challenge
+deadline and joins inspector finalizers before releasing capacity or closing.
+It introduces no second session transport or durable transcript.
+
+Before the exchange transaction, the broker restores current authority for
+every inspection candidate. The shared complete batch prelocks cover normal
+and inspection admissions together (at most 64). Inside the real daemon
+verifier, `consumeT3NativeExecutionGraph` verifies the enrolled-service receipt;
+only that success receives an acknowledgement. An expired inspection cannot
+stall unrelated session delivery. Pending challenges are signed only through
+`captureT3NativeExecutionInspection` and the distinct inspection domain, without
+renewal or a caller-created payload.
+
+After accepted graph evidence appears, the waiting caller restores normal
+admission from the original persisted reference and initiation. Every target
+must pass the normal graph-aware consumer. Enqueue uses the unchanged original
+request and the saved HMAC key version, even across key rotation. The original
+command receipt is created only here. `prepareT3ExecutionOffer` reconsumes normal
+authority, attaches the immutable graph receipt to the encrypted relay spool,
+and preserves that receipt on retries. No catalog read lease is used for a write.
+
+The graph does not contain `launchDigest` or allocate a provider session. The
+original held writer's actual provider-session ID reaches the service's later
+preparation receipt, with the exact process launch digest, before spawn. Reserve
+remains free of both provider-session and native IDs.
+
+The transport source is authored against the authority owner's concrete
+inspection/graph APIs; parent integration is required before compilation.
+The five-second inspection/receipt freshness window bounds first acceptance.
+The accepted graph has a separate fixed parent expiry, bounded by the original
+operation, reference, source and issuer; normal offers reconsume that parent.
+Neither receipt retries nor ordinary credit polling renew either lifetime.
+Retained-inspector refusal, unannounced runtime, receipt-domain and opaque
+inspection signer fixtures are authored and unrun. No executing graph, native
+preparation or installed end-to-end success is claimed.
