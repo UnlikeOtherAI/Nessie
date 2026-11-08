@@ -82,6 +82,18 @@ try {
         const file = `${name}-${width}-${i}.png`
         await page.screenshot({ path: resolve(output, file), animations: 'disabled' })
         files.push(file)
+        const tables = page.locator('.admin-expandable-table__viewport')
+        for (let table = 0; table < await tables.count(); table++) {
+          const viewport = tables.nth(table)
+          const bounds = await viewport.evaluate(n => ({ width: n.clientWidth, scroll: n.scrollWidth }))
+          for (let x = 1; x < Math.ceil(bounds.scroll / Math.max(1, bounds.width)); x++) {
+            await viewport.evaluate((n, x) => { n.scrollLeft = x * n.clientWidth }, x)
+            const file = `${name}-${width}-${i}-table${table}-x${x}.png`
+            await page.screenshot({ path: resolve(output, file), animations: 'disabled' })
+            files.push(file)
+          }
+          await viewport.evaluate(n => { n.scrollLeft = 0 })
+        }
       }
       await scrollNodes.evaluateAll(nodes => nodes.forEach(n => { n.scrollTop = 0 }))
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), name)
