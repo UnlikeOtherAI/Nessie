@@ -1,4 +1,5 @@
 import { lazy } from 'react'
+export const SuperUsersPage = lazy(() => import('./pages/admin/SuperUsersPage').then((m) => ({ default: m.SuperUsersPage })))
 export const SiteAgentEmbedPage = lazy(() =>
   import('./pages/SiteAgentEmbedPage').then((m) => ({ default: m.SiteAgentEmbedPage })))
 export const SiteAgentSignInPage = lazy(() =>
@@ -285,9 +286,6 @@ export const PushCredentialsPage = lazy(() =>
 )
 export const SessionDebugPage = lazy(() =>
   import('./pages/admin/SessionDebugPage').then((m) => ({ default: m.SessionDebugPage })),
-)
-export const TeamDangerPage = lazy(() =>
-  import('./pages/admin/TeamDangerPage').then(m => ({ default: m.TeamDangerPage })),
 )
 export const TeamArchiveReceiptPage = lazy(() =>
   import('./pages/TeamArchiveReceiptPage').then(m => ({ default: m.TeamArchiveReceiptPage })),

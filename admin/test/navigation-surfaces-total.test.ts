@@ -89,7 +89,7 @@ test('a redirect route is listed but never classifies a screen', () => {
   )
   for (const retired of [
     '/work', '/chats', '/workflows', '/settings/tools', '/settings/account', '/agents', '/agents/a1',
-    '/apps', '/tokens', '/audit', '/policy', '/ops', '/ops/usage', '/settings/members',
+    '/admin/advanced/danger', '/apps', '/tokens', '/audit', '/policy', '/ops', '/ops/usage', '/settings/members',
   ]) {
     assert.equal(matchSurface(retired), null, retired)
   }

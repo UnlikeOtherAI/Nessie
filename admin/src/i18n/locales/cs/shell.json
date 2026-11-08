@@ -81,7 +81,8 @@
       "backContactForms": "Zpět na kontaktní formuláře",
       "backTemplates": "Zpět na šablony",
       "backOutreach": "Zpět na Oslovení",
-      "backFinance": "Zpět do Financí"
+      "backFinance": "Zpět do Financí",
+      "superUsers": "Superuživatelé"
     },
     "projectsRail": "Projekty",
     "helpAndFeedback": "Nápověda a zpětná vazba",
@@ -233,7 +234,8 @@
         "emailAddresses": "E-mailové adresy",
         "skills": "Dovednosti",
         "toolFeedback": "Zpětná vazba k systémovým nástrojům",
-        "danger": "Nebezpečí"
+        "danger": "Nebezpečí",
+        "superUsers": "Superuživatelé"
       },
       "scopeLabel": "Rozsah",
       "moreInSection": "Další v této oblasti",
