@@ -83,11 +83,12 @@ export const UoaBillingRecurringAddonsPanel = ({ financialScope }: {
             subtitle={offer.description}
             title={offer.name}
             trailing={
-              <span className="text-[color:var(--tx2)]">
+              <span className="hidden text-[color:var(--tx2)] sm:inline">
                 {offer.monthly_price.display}
               </span>
             }
           >
+            <p className="mt-1 text-sm text-[color:var(--tx2)] sm:hidden">{offer.monthly_price.display}</p>
             <p className="mt-1 text-xs text-[color:var(--tx2)]">
               {offer.entitlement.display_status} · {offer.entitlement.description}
             </p>
@@ -102,9 +103,8 @@ export const UoaBillingRecurringAddonsPanel = ({ financialScope }: {
               <div className="mt-3 flex flex-wrap gap-2">
                 {offer.actions.filter((action) => sells || action.id === 'cancel').map((action) => (
                   <button
-                    className={action.id === 'subscribe'
-                      ? 'admin-button admin-button-primary admin-button-compact'
-                      : 'admin-button admin-button-secondary admin-button-compact'}
+                    className={`admin-button max-w-full whitespace-normal ${action.id === 'subscribe'
+                      ? 'admin-button-primary' : 'admin-button-secondary'}`}
                     disabled={!action.enabled || actionPending}
                     key={action.id}
                     onClick={() => {
