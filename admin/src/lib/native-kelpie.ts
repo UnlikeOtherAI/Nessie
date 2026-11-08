@@ -37,7 +37,7 @@ export const sendNativeKelpie = async (message: NativeKelpieMessage): Promise<vo
   })
 }
 export const publishNativeKelpieGrant = (action: 'open' | 'session', grant: KelpieHostSession,
-  requestId = crypto.randomUUID()): Promise<void> => {
+  requestId: string = crypto.randomUUID()): Promise<void> => {
   const nonce = nativeKelpieNonce()
   if (!nonce) return Promise.reject(new Error('Native browser unavailable'))
   return sendNativeKelpie({ type: 'nessie:kelpie', protocolVersion: 1, action, nonce, requestId, grant })
