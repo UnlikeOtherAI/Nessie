@@ -1,5 +1,6 @@
 import { canonicalExecutorJson, FINANCE_CURRENCY_PRECISION,
   type FinanceInvoiceCalculation, type FinanceAcceptedLine } from '@nessie/schemas'
+import { calculateFinanceInvoice } from '../finance-money/invoice.js'
 import { FinanceNativeRenderInputSchema, FINANCE_NATIVE_RENDER_VERSION, FINANCE_NATIVE_RENDER_LIMITS,
   FinanceNativeRenderError, type FinanceNativeRenderInput } from './contract.js'
 
@@ -88,6 +89,16 @@ export function readFinanceNativeRenderInput(raw: FinanceNativeRenderInput): Fin
     || (input.content.issueDate && input.content.issueDate.value !== input.document.issueDate)
     || input.content.lines.length !== input.accepted.lines.length) fail()
   acceptedSnapshot(input.accepted)
+  if (!input.correction) {
+    // Validate the frozen invoice composition with its pinned exact-money contract, never today's tax rules.
+    try {
+      const calculated = calculateFinanceInvoice({ policyVersion: input.accepted.policyVersion,
+        currency: input.accepted.currency, lines: input.content.lines.map(line => ({ lineId: line.lineId,
+          quantity: line.quantity.value, unitPrice: line.unitPrice.value,
+          discountPercent: line.discountPercent.value, tax: line.tax.value })) })
+      if (canonicalExecutorJson(calculated) !== canonicalExecutorJson(input.accepted)) fail()
+    } catch { fail() }
+  }
   const lines = new Map(input.accepted.lines.map(line => [line.lineId, line]))
   for (const line of input.content.lines) {
     const accepted = lines.get(line.lineId)

@@ -8,7 +8,7 @@ const words = {
     payer: 'Payer', location: 'Service location', contact: 'Delivery contact', issueDate: 'Issue date',
     supplyDate: 'Supply date', taxPointDate: 'Tax point', dueDate: 'Due date', lines: 'Lines',
     description: 'Description', net: 'Net', gross: 'Total', quantity: 'Quantity', unit: 'Unit price',
-    discount: 'Discount', basis: 'Tax basis', inclusive: 'Inclusive', exclusive: 'Exclusive', none: 'No tax',
+    discount: 'Discount', originalQuantity: 'Original quantity', creditGross: 'Total reduction', basis: 'Tax basis', inclusive: 'Inclusive', exclusive: 'Exclusive', none: 'No tax',
     taxes: 'Tax components', line: 'Line', component: 'Component', rate: 'Rate', tax: 'Tax',
     totals: 'Totals', terms: 'Terms', original: 'Original invoice', reason: 'Correction reason',
     originalNet: 'Original net', creditNet: 'Credited net', originalTax: 'Original tax', creditTax: 'Credited tax',
@@ -19,7 +19,7 @@ const words = {
     payer: 'Plátce', location: 'Místo plnění', contact: 'Kontakt pro doručení', issueDate: 'Datum vystavení',
     supplyDate: 'Datum plnění', taxPointDate: 'Datum daňového plnění', dueDate: 'Datum splatnosti', lines: 'Položky',
     description: 'Popis', net: 'Základ', gross: 'Celkem', quantity: 'Množství', unit: 'Jednotková cena',
-    discount: 'Sleva', basis: 'Režim daně', inclusive: 'Včetně daně', exclusive: 'Bez daně', none: 'Daň se neuplatňuje',
+    discount: 'Sleva', originalQuantity: 'Původní množství', creditGross: 'Celkové snížení', basis: 'Režim daně', inclusive: 'Včetně daně', exclusive: 'Bez daně', none: 'Daň se neuplatňuje',
     taxes: 'Složky daně', line: 'Položka', component: 'Složka', rate: 'Sazba', tax: 'Daň',
     totals: 'Součty', terms: 'Podmínky', original: 'Původní faktura', reason: 'Důvod opravy',
     originalNet: 'Původní základ', creditNet: 'Snížení základu', originalTax: 'Původní daň', creditTax: 'Snížení daně',
@@ -57,7 +57,9 @@ export function financeRenderBlocks(input: FinanceNativeRenderInput): FinanceRen
   const date = (value: string) => financeRenderDate(value, input.locale)
   const blocks: FinanceRenderBlock[] = []
   const text = (kind: 'title' | 'heading' | 'paragraph' | 'note', value: string) => blocks.push({ kind, text: value })
-  text('title', input.acceptedText.title ?? w[input.document.kind])
+  text('title', w[input.document.kind])
+  if (input.acceptedText.title && input.acceptedText.title !== w[input.document.kind])
+    text('paragraph', input.acceptedText.title)
   text('paragraph', input.document.number)
   const business = input.issuer.business
   const address = business.postalAddress
@@ -84,11 +86,13 @@ export function financeRenderBlocks(input: FinanceNativeRenderInput): FinanceRen
   const acceptedLines = new Map(input.accepted.lines.map(line => [line.lineId, line]))
   text('heading', w.lines)
   blocks.push({ kind: 'table', widths: [255, 130, 130], headers: [w.description,
-    input.correction ? w.creditNet : w.net, w.gross], rows: input.content.lines.map((line, index) => {
+    input.correction ? w.creditNet : w.net, input.correction ? w.creditGross : w.gross],
+  rows: input.content.lines.map((line, index) => {
     const accepted = acceptedLines.get(line.lineId)!
-    const description = [(index + 1) + ': ' + line.description.value,
+    const particulars = input.correction ? [w.originalQuantity + ': ' + line.quantity.value] : [
       w.quantity + ': ' + line.quantity.value + '; ' + w.unit + ': ' + amount(line.unitPrice.value),
-      w.discount + ': ' + line.discountPercent.value + '%; ' + w.basis + ': ' + w[line.tax.value.mode]].join('\n')
+      w.discount + ': ' + line.discountPercent.value + '%; ' + w.basis + ': ' + w[line.tax.value.mode]]
+    const description = [(index + 1) + ': ' + line.description.value, ...particulars].join('\n')
     return [description, amount(accepted.netAmount), amount(accepted.grossAmount)]
   }) })
   const taxRows = input.content.lines.flatMap((line, index) => {
@@ -106,7 +110,7 @@ export function financeRenderBlocks(input: FinanceNativeRenderInput): FinanceRen
   blocks.push({ kind: 'table', widths: [345, 170], headers: [w.description, w.gross],
     rows: [[input.correction ? w.creditNet : w.net, amount(input.accepted.netAmount)],
       [input.correction ? w.creditTax : w.tax, amount(input.accepted.taxAmount)],
-      [w.gross, amount(input.accepted.grossAmount)]] })
+      [input.correction ? w.creditGross : w.gross, amount(input.accepted.grossAmount)]] })
   if (input.correction) {
     const correction = input.correction
     const original = correction.original
