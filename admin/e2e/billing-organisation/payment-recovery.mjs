@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
 import { enforceHostedBillingPolicy } from '../billing-cycles/hosted-policy.mjs'
-import { organisationOverview, organisationAddons } from './fixtures.mjs'
+import { organisationOverview, organisationAddons, disableAutomaticTopUpFixture } from './fixtures.mjs'
 import { respondBillingShell } from './shell.mjs'
 
 /** Real routed controls with synthetic payment boundaries; no Stripe operation. */
@@ -12,7 +12,7 @@ export const verifyPaymentRecovery = async ({ browser, device, width, output, cr
   const results = []
   const actions = JSON.parse(await readFile(new URL(
     '../../../packages/billing-statement-protocol/fixtures/billing-consumer-actions-v1.example.json', import.meta.url)))
-  for (const scenario of ['stale-buy', 'stale-automatic', 'portal', 'cancellation-refused']) {
+  for (const scenario of ['stale-buy', 'stale-automatic', 'automatic-update', 'automatic-denied', 'portal', 'cancellation-refused']) {
     const context = await browser.newContext({ viewport: { width, height: device === 'phone' ? 844 : 900 },
       hasTouch: width < 500, locale: 'en-GB' })
     try {
@@ -44,9 +44,8 @@ export const verifyPaymentRecovery = async ({ browser, device, width, output, cr
         if (path === '/api/billing/recurring-addons') return json(organisationAddons(subject, 'sandbox', token).recurring_addons)
         if (path === '/api/billing/overview') {
           const overview = organisationOverview({ credits, statement, subject, billingContext: token })
-          for (const option of overview.sections.funding.data.automatic_top_up.options) {
-            Object.assign(option.setup_action, { enabled: true, disabled_reason: null })
-          }
+          if (scenario === 'stale-automatic') disableAutomaticTopUpFixture(overview.sections.funding.data.automatic_top_up)
+          if (scenario === 'automatic-denied') overview.sections.funding.data.capabilities.can_manage_automatic_top_up = false
           for (const action of overview.sections.subscription.data.actions) {
             Object.assign(action, { enabled: true, disabled_reason: null })
           }
@@ -54,6 +53,10 @@ export const verifyPaymentRecovery = async ({ browser, device, width, output, cr
         }
         if (path === '/api/billing/region') return json({ region: 'US', currency: 'USD', can_set: false,
           suggested_region: null, suggested_currency: null, suggested_from: null })
+        if (path.startsWith('/api/billing/credits/auto-top-up/options/') && path.endsWith('/select')) {
+          writes.push({ path, body: route.request().postDataJSON() })
+          return route.fulfill({ status: 204, body: '' })
+        }
         if (path === '/api/billing/actions/portal') {
           writes.push({ path, body: route.request().postDataJSON() })
           return json({ redirect_url: 'https://billing.stripe.com/p/session/fixture' })
@@ -116,6 +119,16 @@ export const verifyPaymentRecovery = async ({ browser, device, width, output, cr
         await page.getByRole('heading', { name: 'Synthetic checkout' }).waitFor()
         assert.equal(writes.length, 2)
         assert.equal(writes[1].body.billing_context, freshToken, 'a new deliberate choice uses the refreshed offer')
+      } else if (scenario === 'automatic-denied') {
+        assert.equal(await page.getByRole('button', { name: 'Automatic top-up', exact: true }).isDisabled(), true)
+        assert.deepEqual(writes, [])
+      } else if (scenario === 'automatic-update') {
+        await page.getByRole('button', { name: 'Automatic top-up', exact: true }).click()
+        await page.getByRole('dialog').getByRole('button', { name: 'Use this automatic top-up option', exact: true }).click()
+        await page.getByRole('dialog').waitFor({ state: 'hidden' })
+        assert.equal(writes.length, 1)
+        assert.equal(writes[0].body.billing_context, oldToken)
+        assert.ok(writes[0].path.endsWith('/select'), 'an active arrangement updates without starting Checkout again')
       } else if (scenario === 'portal') {
         await page.getByTestId('uoa-billing-action-portal').click()
         await page.getByRole('heading', { name: 'Synthetic customer portal' }).waitFor()

@@ -66,15 +66,15 @@
     "yourUsageTeamTotals": "Tu uso y los totales del equipo",
     "summary": "{{added}} añadidos · {{used}} usados · {{pending}} pendientes",
     "attention": {
-      "low_credits": "Al equipo le quedan pocos créditos.",
-      "credits_exhausted": "El equipo se ha quedado sin créditos.",
-      "payment_action_required": "Hay que revisar el pago del equipo.",
-      "card_expired": "La tarjeta de pago del equipo ha caducado.",
+      "low_credits": "A la organización le quedan pocos créditos.",
+      "credits_exhausted": "La organización se ha quedado sin créditos.",
+      "payment_action_required": "Un pago requiere tu atención.",
+      "card_expired": "La tarjeta de pago de la organización ha caducado.",
       "auto_top_up_paused": "La recarga automática se ha detenido."
     },
     "fundingRequestSending": "Enviando…",
     "fundingRequestDelivered": "Se lo hemos dicho al responsable de facturación.",
-    "fundingRequestNotDelivered": "No se pudo entregar el aviso. Contacta con el administrador del equipo.",
+    "fundingRequestNotDelivered": "No pudimos contactar con los administradores de facturación. Inténtalo de nuevo o avísales directamente.",
     "fundingRequestFailed": "No se pudo enviar la solicitud. Inténtalo de nuevo.",
     "about": "unos {{credits}} créditos",
     "askForCredits": "Pedir créditos",
@@ -136,7 +136,8 @@
     "keep": "Mantener complemento",
     "confirming": "Confirmando…",
     "confirmCancellation": "Confirmar cancelación",
-    "capabilityUnavailable": "No se puede acceder al servicio de facturación, así que no se pueden mostrar los créditos, planes ni complementos."
+    "capabilityUnavailable": "No se puede acceder al servicio de facturación, así que no se pueden mostrar los créditos, planes ni complementos.",
+    "forTeam": "Complementos para {{name}}"
   },
   "details": {
     "thisApp": "Esta aplicación",
@@ -272,7 +273,7 @@
     "retry": "Intentar de nuevo",
     "empty": "Aún no hay ciclos de facturación disponibles.",
     "organisation": "Suscripción de la organización",
-    "team": "Equipo seleccionado",
+    "team": "Facturación anterior del equipo",
     "openPreview": "Abrir vista previa",
     "pendingReconciliation": "Calculando el uso",
     "finalized": "Cerrado",
@@ -417,6 +418,7 @@
     "reserved": "{{amount}} reservados para tareas pendientes",
     "managerOnly": "Solo los administradores de la organización y de los equipos pueden ver la facturación.",
     "unavailable": "No se pudo cargar la facturación de la organización. Vuelve a intentarlo.",
-    "attentionUnavailable": "No se pudieron comprobar las notificaciones de facturación. Abre la facturación para consultar el saldo actual y las opciones de pago."
+    "attentionUnavailable": "No se pudieron comprobar las notificaciones de facturación. Abre la facturación para consultar el saldo actual y las opciones de pago.",
+    "history": "Historial de facturación"
   }
 }

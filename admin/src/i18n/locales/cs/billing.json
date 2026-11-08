@@ -67,15 +67,15 @@
     "yourUsageTeamTotals": "Vaše spotřeba a souhrn týmu",
     "summary": "Přidáno {{added}} · Spotřebováno {{used}} · Čeká {{pending}}",
     "attention": {
-      "low_credits": "Týmu docházejí kredity.",
-      "credits_exhausted": "Tým vyčerpal kredity.",
-      "payment_action_required": "Platbu týmu je potřeba zkontrolovat.",
-      "card_expired": "Platnost týmové platební karty skončila.",
+      "low_credits": "Organizaci docházejí kredity.",
+      "credits_exhausted": "Organizace vyčerpala kredity.",
+      "payment_action_required": "Platba vyžaduje vaši pozornost.",
+      "card_expired": "Platnost platební karty organizace skončila.",
       "auto_top_up_paused": "Automatické dobíjení se zastavilo."
     },
     "fundingRequestSending": "Odesílání…",
     "fundingRequestDelivered": "Dali jsme vědět správci fakturace.",
-    "fundingRequestNotDelivered": "Upozornění se nepodařilo doručit. Kontaktujte správce týmu.",
+    "fundingRequestNotDelivered": "Správce fakturace se nepodařilo kontaktovat. Zkuste to znovu nebo jim dejte vědět přímo.",
     "fundingRequestFailed": "Žádost se nepodařilo odeslat. Zkuste to znovu.",
     "about": "asi {{credits}} kreditů",
     "askForCredits": "Požádat o kredity",
@@ -137,7 +137,8 @@
     "keep": "Ponechat doplněk",
     "confirming": "Potvrzování…",
     "confirmCancellation": "Potvrdit zrušení",
-    "capabilityUnavailable": "Služba fakturace není dostupná, proto nelze zobrazit kredity, tarify ani doplňky."
+    "capabilityUnavailable": "Služba fakturace není dostupná, proto nelze zobrazit kredity, tarify ani doplňky.",
+    "forTeam": "Doplňky pro {{name}}"
   },
   "details": {
     "thisApp": "Tato aplikace",
@@ -273,7 +274,7 @@
     "retry": "Zkusit znovu",
     "empty": "Zatím nejsou k dispozici žádná fakturační období.",
     "organisation": "Předplatné organizace",
-    "team": "Vybraný tým",
+    "team": "Dřívější fakturace týmu",
     "openPreview": "Průběžný náhled",
     "pendingReconciliation": "Ověřování spotřeby",
     "finalized": "Uzavřeno",
@@ -418,6 +419,7 @@
     "reserved": "{{amount}} rezervováno pro čekající úlohy",
     "managerOnly": "Fakturaci mohou zobrazit pouze správci organizace a týmů.",
     "unavailable": "Fakturaci organizace se nepodařilo načíst. Zkuste to znovu.",
-    "attentionUnavailable": "Oznámení k fakturaci se nepodařilo ověřit. Otevřete fakturaci a zkontrolujte aktuální zůstatek a možnosti platby."
+    "attentionUnavailable": "Oznámení k fakturaci se nepodařilo ověřit. Otevřete fakturaci a zkontrolujte aktuální zůstatek a možnosti platby.",
+    "history": "Historie fakturace"
   }
 }

@@ -13,11 +13,25 @@ export const organisationAddons = (subject, mode, billingContext, offers = false
   fixture.recurring_addons.collection.stripe_mode = mode === 'live' ? 'live' : 'test'
   if (!offers) fixture.recurring_addons.offers = []
   for (const offer of fixture.recurring_addons.offers) for (const action of offer.actions) {
-    Object.assign(action, { enabled: true, disabled_reason: null })
     Object.assign(action.request.body, subject, { billing_context: billingContext })
   }
   Object.assign(fixture.cancellation_preview.confirm_action.body, subject)
   return fixture
+}
+
+export const disableAutomaticTopUpFixture = (automatic) => {
+  Object.assign(automatic, { state: 'disabled', display_status: 'Automatic top-up is off',
+    description: 'Set up automatic top-up to keep this organisation funded.', threshold: null,
+    refill_offer_id: null, monthly_cap: null, remaining_monthly_cap: null,
+    payment_method: { status: 'missing', display: 'No payment method' },
+    consent: { status: 'missing', version: null, consented_at: null, consented_by: null,
+      description: 'Review the threshold, refill charge and monthly cap before consenting.' },
+    disable_action: null, recover_action: null })
+  for (const option of automatic.options) {
+    option.selected = false
+    Object.assign(option.setup_action, { enabled: true, disabled_reason: null })
+    Object.assign(option.update_action, { enabled: false, disabled_reason: 'Set up a payment method first.' })
+  }
 }
 
 /** Synthetic canonical organisation responses for the real browser boundary. */

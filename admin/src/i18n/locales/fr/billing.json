@@ -66,15 +66,15 @@
     "yourUsageTeamTotals": "Votre utilisation et les totaux de l’équipe",
     "summary": "{{added}} ajoutés · {{used}} utilisés · {{pending}} en attente",
     "attention": {
-      "low_credits": "L’équipe manque de crédits.",
-      "credits_exhausted": "L’équipe n’a plus de crédits.",
-      "payment_action_required": "Le paiement de l’équipe doit être vérifié.",
-      "card_expired": "La carte de paiement de l’équipe a expiré.",
+      "low_credits": "L’organisation manque de crédits.",
+      "credits_exhausted": "L’organisation n’a plus de crédits.",
+      "payment_action_required": "Un paiement nécessite votre attention.",
+      "card_expired": "La carte de paiement de l’organisation a expiré.",
       "auto_top_up_paused": "Le rechargement automatique est arrêté."
     },
     "fundingRequestSending": "Envoi…",
     "fundingRequestDelivered": "La personne responsable de la facturation a été prévenue.",
-    "fundingRequestNotDelivered": "La notification n’a pas pu être remise. Contactez l’administration de l’équipe.",
+    "fundingRequestNotDelivered": "Nous n’avons pas pu joindre les administrateurs de facturation. Réessayez ou prévenez-les directement.",
     "fundingRequestFailed": "Impossible d’envoyer la demande. Réessayez.",
     "about": "environ {{credits}} crédits",
     "askForCredits": "Demander des crédits",
@@ -136,7 +136,8 @@
     "keep": "Conserver le module",
     "confirming": "Confirmation…",
     "confirmCancellation": "Confirmer la résiliation",
-    "capabilityUnavailable": "Le service de facturation est injoignable. Les crédits, les offres et les options ne peuvent pas être affichés."
+    "capabilityUnavailable": "Le service de facturation est injoignable. Les crédits, les offres et les options ne peuvent pas être affichés.",
+    "forTeam": "Options pour {{name}}"
   },
   "details": {
     "thisApp": "Cette application",
@@ -272,7 +273,7 @@
     "retry": "Réessayer",
     "empty": "Aucun cycle de facturation n’est disponible pour le moment.",
     "organisation": "Abonnement de l’organisation",
-    "team": "Équipe sélectionnée",
+    "team": "Ancienne facturation de l’équipe",
     "openPreview": "Ouvrir l’aperçu",
     "pendingReconciliation": "Calcul de l’utilisation en cours",
     "finalized": "Finalisé",
@@ -417,6 +418,7 @@
     "reserved": "{{amount}} réservés pour les tâches en attente",
     "managerOnly": "Seuls les administrateurs de l’organisation et des équipes peuvent consulter la facturation.",
     "unavailable": "Impossible de charger la facturation de l’organisation. Réessayez.",
-    "attentionUnavailable": "Impossible de vérifier les notifications de facturation. Ouvrez la facturation pour consulter le solde actuel et les options de paiement."
+    "attentionUnavailable": "Impossible de vérifier les notifications de facturation. Ouvrez la facturation pour consulter le solde actuel et les options de paiement.",
+    "history": "Historique de facturation"
   }
 }

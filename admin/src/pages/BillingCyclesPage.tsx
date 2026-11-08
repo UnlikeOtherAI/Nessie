@@ -22,6 +22,8 @@ const stateKeys = {
 
 export const BillingCyclesPage = () => {
   const { t, i18n } = useTranslation('billing')
+  const credits = (value: string | null) => value === null ? t('cycles.pending')
+    : new Intl.NumberFormat(i18n.resolvedLanguage ?? i18n.language).format(BigInt(value))
   const utcDate = (value: string) => new Intl.DateTimeFormat(i18n.resolvedLanguage ?? i18n.language, {
     day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
   }).format(new Date(value))
@@ -166,14 +168,14 @@ export const BillingCyclesPage = () => {
                   {cycle.usage_lines.map((line) => (
                     <div className="border-b border-[color:var(--bd)] py-3 text-sm" key={line.id}>
                       <p className="font-semibold">{line.label} · {line.customer_charge?.display ?? t('cycles.chargeUnconfirmed')}</p>
-                      <p className="text-[color:var(--tx2)]">{t(cycle.state === 'voided' ? 'cycles.historicalCredits' : 'cycles.credits', { amount: line.credits_consumed ?? t('cycles.pending') })}</p>
+                      <p className="text-[color:var(--tx2)]">{t(cycle.state === 'voided' ? 'cycles.historicalCredits' : 'cycles.credits', { amount: credits(line.credits_consumed) })}</p>
                     </div>
                   ))}
                 </section>
               )}
-              <p className="text-sm">{t(cycle.state === 'voided' ? 'cycles.historicalCredits' : 'cycles.credits', { amount: cycle.credits.consumed ?? t('cycles.pending') })}
-                {cycle.credits.opening_balance !== null && ` · ${t('cycles.openingBalance', { amount: cycle.credits.opening_balance })}`}
-                {cycle.credits.closing_balance !== null && ` · ${t('cycles.closingBalance', { amount: cycle.credits.closing_balance })}`}
+              <p className="text-sm">{t(cycle.state === 'voided' ? 'cycles.historicalCredits' : 'cycles.credits', { amount: credits(cycle.credits.consumed) })}
+                {cycle.credits.opening_balance !== null && ` · ${t('cycles.openingBalance', { amount: credits(cycle.credits.opening_balance) })}`}
+                {cycle.credits.closing_balance !== null && ` · ${t('cycles.closingBalance', { amount: credits(cycle.credits.closing_balance) })}`}
               </p>
               {(cycle.documents.length > 0 || cycle.state !== 'voided') && <section>
                 <h3 className="font-semibold">{t('cycles.documents')}</h3>

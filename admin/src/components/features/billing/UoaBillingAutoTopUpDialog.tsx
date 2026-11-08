@@ -35,19 +35,19 @@ const AutomaticTopUpSession = ({ credits: current, onClose, open }: AutomaticTop
   const disable = useUoaBillingAutoTopUpDisable()
   const recover = useUoaBillingAutoTopUpRecover()
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const on = automatic.state !== 'disabled'
   const selected = automatic.options.find((option) => option.setup_action.request.body.option_id === selectedId)
     ?? automatic.options.find((option) => option.selected) ?? automatic.options[0]
-  const action = selected && (selected.setup_action.enabled || !selected.update_action.enabled
-    ? selected.setup_action : selected.update_action)
+  const action = selected && (on && selected.update_action.enabled ? selected.update_action : selected.setup_action)
   const error = [setup.error, select.error, disable.error, recover.error]
     .find((value): value is Error => value instanceof Error)
   const stale = isBillingContextError(error)
   const pending = setup.isPending || select.isPending || disable.isPending || recover.isPending
-  const blocked = pending || stale
-  const on = automatic.state !== 'disabled'
+  const blocked = pending || stale || !credits.capabilities.can_manage_automatic_top_up
 
   return (
-    <Dialog dismissDisabled={pending} onClose={onClose} open={open} title={t('autoTopUp.title')}>
+    <Dialog description={automatic.description} dismissDisabled={pending}
+      onClose={onClose} open={open} title={t('autoTopUp.title')}>
       {on && (
         <p className="text-sm text-[color:var(--tx2)]" data-testid="auto-top-up-charged">
           {t('autoTopUp.chargedThisMonth', { amount: automatic.charged_this_month.display })}

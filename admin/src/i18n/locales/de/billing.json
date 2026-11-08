@@ -66,15 +66,15 @@
     "yourUsageTeamTotals": "Ihre Nutzung und Teamsummen",
     "summary": "{{added}} hinzugefügt · {{used}} verbraucht · {{pending}} ausstehend",
     "attention": {
-      "low_credits": "Dem Team gehen die Credits aus.",
-      "credits_exhausted": "Das Team hat keine Credits mehr.",
-      "payment_action_required": "Die Teamzahlung muss überprüft werden.",
-      "card_expired": "Die Zahlungskarte des Teams ist abgelaufen.",
+      "low_credits": "Der Organisation gehen die Credits aus.",
+      "credits_exhausted": "Die Organisation hat keine Credits mehr.",
+      "payment_action_required": "Eine Zahlung erfordert Ihre Aufmerksamkeit.",
+      "card_expired": "Die Zahlungskarte der Organisation ist abgelaufen.",
       "auto_top_up_paused": "Die automatische Aufladung wurde angehalten."
     },
     "fundingRequestSending": "Wird gesendet…",
     "fundingRequestDelivered": "Die Abrechnungsverantwortlichen wissen jetzt Bescheid.",
-    "fundingRequestNotDelivered": "Die Benachrichtigung konnte nicht zugestellt werden. Bitte wende dich an die Teamadministration.",
+    "fundingRequestNotDelivered": "Ihre Abrechnungsadministratoren konnten nicht erreicht werden. Versuchen Sie es erneut oder benachrichtigen Sie sie direkt.",
     "fundingRequestFailed": "Die Anfrage konnte nicht gesendet werden. Bitte versuche es erneut.",
     "about": "etwa {{credits}} Credits",
     "askForCredits": "Credits anfragen",
@@ -136,7 +136,8 @@
     "keep": "Extra behalten",
     "confirming": "Wird bestätigt…",
     "confirmCancellation": "Kündigung bestätigen",
-    "capabilityUnavailable": "Der Abrechnungsdienst ist nicht erreichbar. Guthaben, Tarife und Zusatzangebote können nicht angezeigt werden."
+    "capabilityUnavailable": "Der Abrechnungsdienst ist nicht erreichbar. Guthaben, Tarife und Zusatzangebote können nicht angezeigt werden.",
+    "forTeam": "Zusatzangebote für {{name}}"
   },
   "details": {
     "thisApp": "Diese App",
@@ -272,7 +273,7 @@
     "retry": "Erneut versuchen",
     "empty": "Noch keine Rechnungszeiträume verfügbar.",
     "organisation": "Organisationsabo",
-    "team": "Ausgewähltes Team",
+    "team": "Frühere Teamabrechnung",
     "openPreview": "Vorschau öffnen",
     "pendingReconciliation": "Nutzung wird abgerechnet",
     "finalized": "Abgeschlossen",
@@ -417,6 +418,7 @@
     "reserved": "{{amount}} für ausstehende Aufgaben reserviert",
     "managerOnly": "Nur Organisations- und Teamadministratoren können die Abrechnung einsehen.",
     "unavailable": "Die Organisationsabrechnung konnte nicht geladen werden. Versuchen Sie es erneut.",
-    "attentionUnavailable": "Abrechnungshinweise konnten nicht geprüft werden. Öffnen Sie die Abrechnung, um den aktuellen Kontostand und die Zahlungsoptionen zu prüfen."
+    "attentionUnavailable": "Abrechnungshinweise konnten nicht geprüft werden. Öffnen Sie die Abrechnung, um den aktuellen Kontostand und die Zahlungsoptionen zu prüfen.",
+    "history": "Abrechnungsverlauf"
   }
 }

@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify'
 import { createApiResponse, parseInput } from '../lib/api.js'
-import { getUoaBillingOrganisationOverview } from '../services/uoa-billing-organisation.js'
+import { getUoaBillingOrganisationCapabilities, getUoaBillingOrganisationOverview } from '../services/uoa-billing-organisation.js'
+import { UoaBillingError } from '../services/uoa-billing-client.js'
 import { billingPresentation, sendBillingError } from './billing-request.js'
 import { StatementQuerySchema } from './billing-request-schemas.js'
 import type { RouteDeps } from './types.js'
@@ -14,11 +15,16 @@ export const registerBillingOrganisationRoutes = (app: FastifyInstance, deps: Ro
     if (!query) return reply
     try {
       reply.header('Cache-Control', 'private, no-store')
+      const presentation = billingPresentation(query.locale, deps.uoaAssuranceResolver)
+      const admission = await getUoaBillingOrganisationCapabilities(deps.prisma, actor, presentation)
+      if (!admission.capabilities.can_manage_billing || !admission.capabilities.can_view_billing) {
+        throw new UoaBillingError('UOA_BILLING_FORBIDDEN', 'Only organisation and team admins can view billing.', 403)
+      }
       let generation: bigint | undefined
       try { generation = await reserveUoaBillingAttentionGeneration(deps.prisma, actor) }
       catch { request.log.warn('Organisation billing notification ordering unavailable') }
       const source = await getUoaBillingOrganisationOverview(deps.prisma, actor, query.month,
-        billingPresentation(query.locale, deps.uoaAssuranceResolver))
+        presentation)
       if (source.sections.attention?.state === 'confirmed' && generation !== undefined) {
         try {
           await reconcileUoaBillingAttentionAlerts(deps.prisma, actor, source.sections.attention.data,

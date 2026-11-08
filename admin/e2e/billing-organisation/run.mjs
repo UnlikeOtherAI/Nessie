@@ -1,4 +1,4 @@
-import { respondBillingShell } from './shell.mjs'
+import { respondBillingShell, captureBillingState } from './shell.mjs'
 import assert from 'node:assert/strict'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -7,7 +7,7 @@ import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
 import { enforceHostedBillingPolicy } from '../billing-cycles/hosted-policy.mjs'
-import { organisationOverview, organisationAddons } from './fixtures.mjs'
+import { organisationOverview, organisationAddons, disableAutomaticTopUpFixture } from './fixtures.mjs'
 import { verifyPaymentRecovery } from './payment-recovery.mjs'
 import { verifyAuthorityRecovery } from './authority-recovery.mjs'
 
@@ -27,7 +27,8 @@ try {
   browser = await launchBrowser()
   for (const [device, width] of [['desktop', 1280], ['phone', 390]]) {
     for (const scenario of ['first-time', 'confirmed', 'held', 'metering-unavailable', 'funding-unavailable',
-      'attention', 'addons', 'addons-unavailable', 'member', 'capability-unavailable']) {
+      'attention', 'addons', 'addons-unavailable', 'member', 'local-owner-refused', 'capability-unavailable']) {
+      const member = scenario === 'member' || scenario === 'local-owner-refused'
       const context = await browser.newContext({ viewport: { width, height: device === 'phone' ? 844 : 900 },
         hasTouch: width < 500, locale: 'en-GB' })
       await enforceHostedBillingPolicy(context, ADMIN_URL)
@@ -36,7 +37,7 @@ try {
         localStorage.setItem('nessie.language', 'en-GB')
       })
       const shell = createSidebarMenuFixtures({ session: (account) => ({ ...account,
-        user: { ...account.user, roleIds: scenario === 'member' ? ['owner'] : ['member'],
+        user: { ...account.user, roleIds: scenario === 'local-owner-refused' ? ['owner'] : ['member'],
           preferences: { ...account.user.preferences, theme: 'daylight' } },
       }) })
       const overview = organisationOverview({ credits, statement, subject,
@@ -62,19 +63,7 @@ try {
         overview.sections.subscription.data.subscription = null
         overview.sections.subscription.data.actions = [subscribe]
         subscribe.label = 'Subscribe'
-        const automatic = overview.sections.funding.data.automatic_top_up
-        Object.assign(automatic, { state: 'disabled', display_status: 'Automatic top-up is off',
-          description: 'Set up automatic top-up to keep this organisation funded.', threshold: null,
-          refill_offer_id: null, monthly_cap: null, remaining_monthly_cap: null,
-          payment_method: { status: 'missing', display: 'No payment method' },
-          consent: { status: 'missing', version: null, consented_at: null, consented_by: null,
-            description: 'Review the threshold, refill charge and monthly cap before consenting.' },
-          disable_action: null, recover_action: null })
-        for (const option of automatic.options) {
-          option.selected = false
-          Object.assign(option.setup_action, { enabled: true, disabled_reason: null })
-          Object.assign(option.update_action, { enabled: false, disabled_reason: 'Set up a payment method first.' })
-        }
+        disableAutomaticTopUpFixture(overview.sections.funding.data.automatic_top_up)
       }
       if (scenario === 'confirmed') overview.sections.accrued_bill = { state: 'confirmed', message: 'Confirmed organisation bill.',
         data: { as_of: '2026-11-07T22:00:00.000Z', period: cycle.period, totals: cycle.totals, lines: [] } }
@@ -87,6 +76,15 @@ try {
       let capabilityUnavailable = scenario === 'capability-unavailable'
       const addon = organisationAddons(subject, overview.financial_scope.mode,
         'fixture-original-displayed-context', scenario === 'addons')
+      const subscribedAddon = structuredClone(addon.recurring_addons)
+      let addonSubscribed = false
+      for (const offer of addon.recurring_addons.offers) {
+        offer.subscription = null
+        offer.entitlement = { state: 'inactive', display_status: 'Private research is off',
+          description: 'Subscribe to enable private research for this team.' }
+        offer.actions = offer.actions.filter((action) => action.id === 'subscribe')
+        Object.assign(offer.actions[0], { enabled: true, disabled_reason: null })
+      }
       const financialReads = []
       const writes = []
       await context.route('https://checkout.stripe.com/**', (route) => route.fulfill({
@@ -97,13 +95,17 @@ try {
         const json = (data) => route.fulfill({ json: { data } })
         if (path === '/api/billing/capability') return capabilityUnavailable
           ? route.fulfill({ status: 503, json: { error: { code: 'UOA_BILLING_UPSTREAM_REJECTED' } } })
-          : json({ canManageBilling: scenario !== 'member', canReadStatement: scenario !== 'member',
+          : json({ canManageBilling: !member, canReadStatement: !member,
             scope: { organisationId: ids.org, teamId: ids.team, userId: ids.user, tokenVersion: 7 } })
+        if (path === '/api/billing/credits/funding-request') {
+          writes.push({ path, body: route.request().postDataJSON() })
+          return json({ delivered: true })
+        }
         if (path.startsWith('/api/billing/')) financialReads.push(path)
         if (path === '/api/billing/overview') return json(overview)
         if (path === '/api/billing/recurring-addons') return scenario === 'addons-unavailable'
           ? route.fulfill({ status: 503, json: { error: { code: 'BILLING_ADDONS_UNAVAILABLE', message: 'Unavailable' } } })
-          : json(addon.recurring_addons)
+          : json(addonSubscribed ? subscribedAddon : addon.recurring_addons)
         if (path.startsWith('/api/billing/recurring-addons/subscriptions/') && path.endsWith('/cancellation/preview')) {
           writes.push({ path, body: route.request().postDataJSON() })
           return json(addon.cancellation_preview)
@@ -112,13 +114,16 @@ try {
           writes.push({ path, body: route.request().postDataJSON() })
           return json(addon.cancellation_confirmation)
         }
-        if (path === '/api/billing/credits') return json(credits)
+        if (path === '/api/billing/credits' || path === '/api/billing/statement') {
+          throw new Error('The retired team projection must not be requested')
+        }
         if (path === '/api/billing/region') return json({ region: 'US', currency: 'USD', can_set: false,
           suggested_region: null, suggested_currency: null, suggested_from: null })
         if (path.startsWith('/api/billing/credits/top-ups/') || path === '/api/billing/actions/upgrade'
           || (path.startsWith('/api/billing/credits/auto-top-up/options/') && path.endsWith('/setup'))
           || (path.startsWith('/api/billing/recurring-addons/offers/') && path.endsWith('/subscribe'))) {
           writes.push({ path, body: route.request().postDataJSON() })
+          if (path.includes('/recurring-addons/')) addonSubscribed = true
           return json({ redirect_url: 'https://checkout.stripe.com/c/pay/organisation-fixture' })
         }
         return respondBillingShell(route, shell)
@@ -132,13 +137,19 @@ try {
       if (scenario === 'capability-unavailable') {
         await page.getByRole('button', { name: 'Retry', exact: true }).waitFor()
         assert.deepEqual(financialReads, [], 'an unavailable authority admits no financial queries')
+        await captureBillingState(page, resolve(output, `${device}-${scenario}.png`))
         capabilityUnavailable = false
         await page.getByRole('button', { name: 'Retry', exact: true }).click()
       }
-      if (scenario === 'member') {
+      if (member) {
         await page.getByText('Only organisation admins and team admins can view billing.', { exact: true }).waitFor()
         assert.deepEqual(financialReads, [], 'a local owner cannot override the upstream member refusal')
         assert.equal(await page.getByTestId('organisation-billing-overview').count(), 0)
+        await captureBillingState(page, resolve(output, `${device}-${scenario}.png`))
+        await page.getByRole('button', { name: 'Ask for credits', exact: true }).click()
+        await page.getByText('Your billing manager has been told.', { exact: true }).waitFor()
+        assert.equal(financialReads.length, 0, 'Ask requires no financial read')
+        assert.deepEqual(writes, [{ path: '/api/billing/credits/funding-request', body: {} }])
       } else {
         await page.getByTestId('remaining-credits').waitFor()
         assert.match(await page.getByTestId('remaining-credits').innerText(), scenario === 'first-time' ? /0 credits/ : /34,125/)
@@ -146,6 +157,8 @@ try {
         assert.equal(await page.getByRole('button', { name: 'View statement', exact: true }).count(), 0)
         if (scenario === 'confirmed') await page.getByTestId('accrued-bill').waitFor()
         else assert.equal(await page.getByTestId('accrued-bill').count(), 0, 'unconfirmed bills have no numeric total')
+        if (scenario === 'held') assert.equal(await page.getByRole('button', { name: 'Retry', exact: true }).count(), 0,
+          'a reconciliation hold does not promise that Retry will clear it')
         if (scenario === 'metering-unavailable') await page.getByText('Usage could not be confirmed. Retry to check again.').waitFor()
         if (scenario === 'funding-unavailable') await page.getByText('Payment options could not be loaded.').waitFor()
         else {
@@ -180,9 +193,13 @@ try {
         }
         if (scenario === 'addons') {
           const panel = page.getByTestId('uoa-billing-recurring-addons')
+          assert.equal(await panel.getByRole('button', { name: 'Cancel private research', exact: true }).count(), 0)
+          await captureBillingState(page, resolve(output, `${device}-addons-first-time.png`), panel)
           await panel.getByRole('button', { name: 'Subscribe for $50.00/month', exact: true }).click()
           await page.getByRole('heading', { name: 'Synthetic checkout' }).waitFor()
           await page.goBack({ waitUntil: 'domcontentloaded' })
+          await panel.getByText('Private research is active', { exact: false }).waitFor()
+          assert.equal(await panel.getByRole('button', { name: 'Subscribe for $50.00/month', exact: true }).count(), 0)
           await panel.getByRole('button', { name: 'Cancel private research', exact: true }).click()
           await page.getByRole('dialog').getByRole('button', { name: 'Confirm cancellation', exact: true }).click()
           await page.getByRole('dialog').getByText('Cancellation scheduled', { exact: true }).waitFor()
@@ -196,7 +213,12 @@ try {
       }
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
       assert.deepEqual(errors, [])
-      await page.screenshot({ path: resolve(output, `${device}-${scenario}.png`), fullPage: true })
+      const target = scenario.startsWith('addons') ? page.getByTestId('uoa-billing-recurring-addons')
+        : scenario === 'attention' ? page.getByTestId('billing-credit-attention')
+          : scenario === 'funding-unavailable' ? page.getByText('Payment options could not be loaded.', { exact: true })
+            : page.getByRole('heading', { name: 'Credits and billing', exact: true })
+      await captureBillingState(page, resolve(output, `${device}-${scenario}${scenario === 'capability-unavailable'
+        ? '-recovered' : member ? '-ask-delivered' : ''}.png`), target)
       report.push({ device, scenario, financialReads, writes })
       await context.close()
     }

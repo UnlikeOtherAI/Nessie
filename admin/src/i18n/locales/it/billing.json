@@ -66,15 +66,15 @@
     "yourUsageTeamTotals": "Il tuo utilizzo e i totali del team",
     "summary": "{{added}} aggiunti · {{used}} utilizzati · {{pending}} in sospeso",
     "attention": {
-      "low_credits": "I crediti del team stanno per esaurirsi.",
-      "credits_exhausted": "Il team ha esaurito i crediti.",
-      "payment_action_required": "Il pagamento del team deve essere verificato.",
-      "card_expired": "La carta di pagamento del team è scaduta.",
+      "low_credits": "I crediti dell’organizzazione stanno per esaurirsi.",
+      "credits_exhausted": "L’organizzazione ha esaurito i crediti.",
+      "payment_action_required": "Un pagamento richiede la tua attenzione.",
+      "card_expired": "La carta di pagamento dell’organizzazione è scaduta.",
       "auto_top_up_paused": "La ricarica automatica è stata interrotta."
     },
     "fundingRequestSending": "Invio…",
     "fundingRequestDelivered": "Il responsabile della fatturazione è stato avvisato.",
-    "fundingRequestNotDelivered": "Non è stato possibile consegnare la notifica. Contatta un amministratore del team.",
+    "fundingRequestNotDelivered": "Non siamo riusciti a contattare gli amministratori della fatturazione. Riprova o avvisali direttamente.",
     "fundingRequestFailed": "Impossibile inviare la richiesta. Riprova.",
     "about": "circa {{credits}} crediti",
     "askForCredits": "Chiedi crediti",
@@ -136,7 +136,8 @@
     "keep": "Mantieni il componente",
     "confirming": "Conferma in corso…",
     "confirmCancellation": "Conferma annullamento",
-    "capabilityUnavailable": "Il servizio di fatturazione non è raggiungibile: non è possibile mostrare crediti, piani e componenti aggiuntivi."
+    "capabilityUnavailable": "Il servizio di fatturazione non è raggiungibile: non è possibile mostrare crediti, piani e componenti aggiuntivi.",
+    "forTeam": "Componenti aggiuntivi per {{name}}"
   },
   "details": {
     "thisApp": "Questa app",
@@ -272,7 +273,7 @@
     "retry": "Riprova",
     "empty": "Non ci sono ancora cicli di fatturazione disponibili.",
     "organisation": "Abbonamento dell’organizzazione",
-    "team": "Team selezionato",
+    "team": "Fatturazione precedente del team",
     "openPreview": "Apri anteprima",
     "pendingReconciliation": "Calcolo dei consumi in corso",
     "finalized": "Finalizzato",
@@ -417,6 +418,7 @@
     "reserved": "{{amount}} riservati per le attività in sospeso",
     "managerOnly": "Solo gli amministratori dell’organizzazione e dei team possono vedere la fatturazione.",
     "unavailable": "Impossibile caricare la fatturazione dell’organizzazione. Riprova.",
-    "attentionUnavailable": "Impossibile verificare le notifiche di fatturazione. Apri la fatturazione per controllare il saldo attuale e le opzioni di pagamento."
+    "attentionUnavailable": "Impossibile verificare le notifiche di fatturazione. Apri la fatturazione per controllare il saldo attuale e le opzioni di pagamento.",
+    "history": "Cronologia della fatturazione"
   }
 }
