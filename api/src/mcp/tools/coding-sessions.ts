@@ -19,23 +19,28 @@ export const codingSessionTools = (gateway: CodingSessionToolGateway | undefined
     inputSchema: { toolName: z.string().min(1).max(128) },
     run: async (context, input) => {
       const tool = tools.find(entry => entry.operation.name === input.toolName)
-      requireScope(context.scopes, tool?.scope ?? 'coding_sessions_read')
+      if (!tool?.scopes.some(scope => context.scopes.includes(scope))) {
+        requireScope(context.scopes, tool?.scope ?? 'coding_sessions_read')
+      }
       if (!tool || !context.codingSessions?.boundTools.has(tool.operation.name)) {
         return { error: 'CODING_SESSION_OPERATION_UNBOUND' }
       }
       return { name: tool.operation.name, method: tool.operation.method,
         command: tool.operation.command ?? null, source: 't3', kind: tool.operation.kind,
-        receipt: tool.operation.receipt, scope: tool.scope, inputSchema: tool.inputSchema }
+        receipt: tool.operation.receipt, scopes: tool.scopes, inputPolicies: tool.operation.inputPolicies,
+        annotations: tool.operation.annotations, inputSchema: tool.inputSchema }
     },
   }, ...tools.map(({ operation, description, scope }): McpToolDefinition => ({
     name: `nessie_${operation.name}`, title: `T3 ${operation.command ?? operation.method}`,
     description: description + ' Read nessie_coding_session_schema_get with toolName ' + operation.name
       + ' before supplying arguments. Plaintext secret answers are not supported by this tool.',
-    effect: scope === 'coding_sessions_read' ? 'read' : 'write',
+    effect: operation.annotations.readOnlyHint ? 'read' : 'write',
     inputSchema: { arguments: z.record(z.unknown()) },
     run: async (context, input) => {
-      requireScope(context.scopes, scope)
-      return callCodingSessionTool(context.codingSessions, context.actorContext, operation.name, input.arguments)
+      // Conditional methods authorize only after the original codec decodes input.
+      if (operation.receipt !== 'conditional-refresh') requireScope(context.scopes, scope)
+      return callCodingSessionTool(context.codingSessions, context.actorContext, operation.name, input.arguments,
+        { grantedScopes: new Set(context.scopes) })
     },
     returnsMcpResult: true,
   }))]

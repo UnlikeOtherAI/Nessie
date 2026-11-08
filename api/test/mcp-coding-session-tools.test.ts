@@ -67,3 +67,54 @@ test('registered MCP wire checks scopes each call and preserves same-ID retry an
     await server.close()
   }
 })
+
+test('registered refs tool has a write hint but authorizes the exact decoded refresh input', async () => {
+  const refs = 't3_session_rpc_vcs_listRefs'
+  const calls: unknown[] = []
+  let scopes: AgentAccessScope[] = ['coding_sessions_read']
+  const gateway: CodingSessionToolGateway = {
+    boundTools: new Set([refs]),
+    execute: async (_actor, _operation, request) => {
+      calls.push(request)
+      return { content: [{ type: 'text', text: 'synthetic refs result' }], isError: false }
+    },
+  }
+  const server = buildNessieMcpServer({ teams: [], contextIn: async () => ({ context: {
+    scopes, codingSessions: gateway, actorContext: { tenant: { teamId: 'selected-team' } },
+  } as unknown as McpToolContext }) }, gateway)
+  const client = new Client({ name: 'refs-policy-wire-fixture', version: '1' })
+  const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
+  const invoke = (input: unknown, commandId?: string) => client.callTool({ name: `nessie_${refs}`, arguments: {
+    arguments: { executorId: args.executorId, environmentId: args.environmentId, input,
+      ...(commandId ? { commandId } : {}) },
+  } })
+  try {
+    await server.connect(serverTransport)
+    await client.connect(clientTransport)
+    const descriptor = (await client.listTools()).tools.find(tool => tool.name === `nessie_${refs}`)
+    assert.equal(descriptor?.annotations?.readOnlyHint, false)
+    const schema = await client.callTool({ name: 'nessie_coding_session_schema_get', arguments: { toolName: refs } })
+    assert.notEqual(schema.isError, true)
+    assert.match(JSON.stringify(schema), /conditional-refresh/)
+    for (const input of [{ cwd: 'C:/synthetic' }, { cwd: 'C:/synthetic', refresh: false }]) {
+      assert.equal((await invoke(input)).isError, false)
+    }
+    assert.equal((await invoke({ cwd: 'C:/synthetic', refresh: true }, 'refs:retry')).isError, true)
+    assert.equal(calls.length, 2, 'a read grant cannot refresh even with a receipt ID')
+    scopes = ['coding_sessions_execute']
+    assert.equal((await invoke({ cwd: 'C:/synthetic' })).isError, true, 'execute never grants read')
+    assert.equal((await invoke({ cwd: 'C:/synthetic', refresh: true })).isError, true, 'refresh needs an ID')
+    assert.equal((await invoke({ cwd: 'C:/synthetic', refresh: 'true' }, 'refs:retry')).isError, true)
+    assert.equal(calls.length, 2)
+    const first = await invoke({ cwd: 'C:/synthetic', refresh: true }, 'refs:retry')
+    assert.equal(first.isError, false)
+    assert.deepEqual(await invoke({ cwd: 'C:/synthetic', refresh: true }, 'refs:retry'), first)
+    assert.deepEqual(calls[2], calls[3], 'transport preserves the retry ID; the real broker owns deduplication')
+    scopes = []
+    assert.equal((await invoke({ cwd: 'C:/synthetic', refresh: true }, 'refs:retry')).isError, true)
+    assert.equal(calls.length, 4)
+  } finally {
+    await client.close()
+    await server.close()
+  }
+})

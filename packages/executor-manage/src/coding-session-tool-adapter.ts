@@ -1,6 +1,7 @@
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
   decodeExecutorT3ToolInput, executorT3ToolInputSchema, executorT3ToolOperations,
+  executorT3RpcInputPolicy,
   type ExecutorT3ToolOperation, type ExecutorT3ToolRequest,
 } from '@nessie/schemas/t3-session'
 
@@ -30,7 +31,8 @@ export const boundedCodingSessionToolResult = (value: unknown, commandId?: strin
 /**
  * Integration contract for the canonical gateway, not an authority producer.
  * The gateway must re-admit the actor, selected team, every original target and
- * current custody at dispatch/replay/resource-read. These adapters grant none
+ * current custody at dispatch/replay/resource-read, including the decoded input
+ * policy's mutation admission and durable receipt. These adapters grant none
  * of those rights. There is deliberately no production implementation here:
  * the admitted broker and scoped resource owner are unbound at this revision.
  */
@@ -49,15 +51,24 @@ const result = (error: string): CodingSessionToolResult => ({
   content: [{ type: 'text', text: JSON.stringify({ error }) }], isError: true,
 })
 
-export const codingSessionToolScope = (operation: ExecutorT3ToolOperation): CodingSessionToolScope =>
-  operation.receipt === 'none' ? 'coding_sessions_read' : 'coding_sessions_execute'
+export const codingSessionToolScope = (
+  operation: ExecutorT3ToolOperation, request?: ExecutorT3ToolRequest,
+): CodingSessionToolScope => (request ? executorT3RpcInputPolicy(request).receipt : operation.receipt) === 'none'
+  ? 'coding_sessions_read' : 'coding_sessions_execute'
+
+/** Possible scopes for discovery; dispatch checks the exact decoded input again. */
+export const codingSessionToolScopes = (operation: ExecutorT3ToolOperation): readonly CodingSessionToolScope[] =>
+  operation.receipt === 'conditional-refresh'
+    ? ['coding_sessions_read', 'coding_sessions_execute'] : [codingSessionToolScope(operation)]
 
 export const codingSessionToolDescription = (operation: ExecutorT3ToolOperation): string =>
   `T3 ${operation.command ?? operation.method}. Uses the original source identifiers and input codec. `
   + (operation.kind === 'stream'
     ? 'Returns a bounded, authorized resource handle; cancelling observation does not stop the provider. '
     : 'Returns the canonical finite result and its operation evidence. ')
-  + (operation.receipt === 'none'
+  + (operation.receipt === 'conditional-refresh'
+    ? 'Omitted/false refresh needs read permission; refresh=true needs execution permission and a durable commandId. '
+    : operation.receipt === 'none'
     ? 'Read entitlement is checked on every call. '
     : 'Retain commandId on retry; unknown delivery is not permission to start a replacement operation. ')
   + 'A native Codex or Claude conversation is a separate source, even when T3 uses that provider.'
@@ -68,6 +79,7 @@ export const boundCodingSessionTools = (gateway: CodingSessionToolGateway | unde
     operation.kind === 'finite' && gateway.boundTools.has(operation.name)).map(operation => ({
     operation,
     scope: codingSessionToolScope(operation),
+    scopes: codingSessionToolScopes(operation),
     description: codingSessionToolDescription(operation),
     inputSchema: executorT3ToolInputSchema(operation),
   })) : []
@@ -82,7 +94,7 @@ export const callCodingSessionTool = async (
   actor: AuthorizedActionContext,
   name: string,
   args: unknown,
-  options: { signal?: AbortSignal } = {},
+  options: { grantedScopes: ReadonlySet<string>; signal?: AbortSignal },
 ): Promise<CodingSessionToolResult> => {
   if (!gateway || !gateway.boundTools.has(name)) return result('CODING_SESSION_OPERATION_UNBOUND')
   const operation = executorT3ToolOperations().find(entry => entry.name === name)
@@ -93,6 +105,8 @@ export const callCodingSessionTool = async (
   try { request = decodeExecutorT3ToolInput(operation, args) } catch {
     return result('CODING_SESSION_INPUT_REJECTED')
   }
+  const scope = codingSessionToolScope(operation, request)
+  if (!options.grantedScopes.has(scope)) return result(`CODING_SESSION_SCOPE_REQUIRED:${scope}`)
   // Recheck availability immediately before the owner performs fresh admission.
   if (!gateway.boundTools.has(name)) return result('CODING_SESSION_OPERATION_UNBOUND')
   try {
@@ -102,7 +116,7 @@ export const callCodingSessionTool = async (
     // Do not echo provider/SDK errors or claim that a mutation was not applied.
     return { content: [{ type: 'text', text: JSON.stringify({
       error: 'CODING_SESSION_OUTCOME_UNKNOWN', commandId: request.commandId ?? null,
-      retry: operation.receipt === 'none' ? 'read_again' : 'reconcile_same_command',
+      retry: executorT3RpcInputPolicy(request).receipt === 'none' ? 'read_again' : 'reconcile_same_command',
     }) }], isError: true }
   }
 }
