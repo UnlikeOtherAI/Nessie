@@ -196,6 +196,7 @@ try {
       host.on('request', request => { if (request.url().includes('/api/')) requests.push(request.url()) })
       await host.goto(`${ADMIN_URL}/e2e/finance-mock/index.html?screen=overview&assistant=1`,
         { waitUntil: 'domcontentloaded', timeout: 180000 })
+      await host.locator('[data-finance-screen="overview"] .finance-metrics').waitFor()
       await host.waitForFunction(() => window.__financeNativeTools?.has('nessie_site_agent.page_inspect'))
       const inspect = () => host.evaluate(async () => window.__financeNativeTools.get('nessie_site_agent.page_inspect')
         .execute({ limit: 100 }, { signal: new AbortController().signal }))
