@@ -6,6 +6,8 @@ When designing or building UI in the admin or Nessie, consult [the UI design ski
 
 Human execution-key enrollment stays outside page tools and follows [the enrollment UI contract](docs/testing/t3-execution-issuer-ui.md).
 
+MCP launch retries use the broker's persisted-attempt guard and [receipt reconciliation](docs/plans/2026-11-07-t3-coding-sessions/broker-intake.md#launch-receipt-reconciliation), never a replacement reader or command.
+
 Use the internal [Unslop skill](https://github.com/UnlikeOtherAI/nessie-skills/blob/main/skills/unslop/SKILL.md) for all copy and composition.
 
 

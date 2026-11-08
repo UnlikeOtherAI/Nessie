@@ -358,6 +358,13 @@ runtime, and persists the original encoded request, initiation, relay HMAC and
 fingerprint key version through `createT3NativeExecutionInspection`. There is
 no execution relay and no provider-session allocation at this stage.
 
+Only the creator of a new inspection may continue to enqueue. Under the executor
+lock, any saved inspection (also under another correlation for that command),
+relay, delivery or command receipt refuses another first dispatch with
+`T3_LAUNCH_RECONCILIATION_REQUIRED`. A second caller never joins or renews the
+first caller's reader. Machine challenge polling and byte-exact receipt retries
+remain within the original fixed deadlines.
+
 The existing `t3.operations.exchange` carries optional `inspectionRuntimes`
 (availability only), `inspectionReceipts`, `inspections` and
 `inspectionAcknowledged`. `T3SessionLaneRuntime.inspect` is optional; retained
@@ -440,3 +447,52 @@ PostgreSQL storage fixtures are authored under `test:t3-session-broker`, unrun i
 SOURCE/TINY. Qualification must include an actual >8 MiB shell/archive/family
 catalog, exact ordering and typed original output, source/selection revocation
 mid-transfer, disconnect/reconnect and memory limits. No manual success is claimed.
+
+## Launch receipt reconciliation
+
+The machine-only MCP launch gateway calls root-exported
+`reconcileT3LaunchToolOperation(services, {actor,readerId,correlationId,request}, signal)`
+before choosing a runtime on every invocation. Services are the existing actor
+gateway services, including `humanAuthority`, `publicOrigin`, Prisma and the
+encryption ring. The request is the original decoded tool input; it carries no
+caller-selected runtime, actor reference or protected initiation.
+
+`T3LaunchAttemptDisposition` is either `unrecorded` or `recorded` with a
+`T3LaunchReconciliation`. An unrecorded snapshot reaches the ordinary execute
+path and its atomic first-dispatch guard; it is not a reservation or authority.
+Recorded attempts never enqueue again. Two concurrent absent snapshots cannot
+both create a command. A surviving receipt or delivery still fences execution
+after the relay is swept. No extra store, cleanup mutation or replacement
+correlation is used for recovery.
+
+Historical routing comes only from the encrypted original relay/inspection
+request. The broker decodes it with the original codec, compares the exact tool
+body and command and verifies the persisted request HMAC/key version. Missing
+bytes or missing reader identity return `recorded/unknown`, with no receipt
+metadata; current runtime announcements never reconstruct an old request.
+
+The lower-level `reconcileT3LaunchOperation(broker, {actor,readerId,request}, signal)`
+accepts that original full request. It prepares fresh opaque inspection authority,
+prelocks before executor/source locks, and consumes the dedicated
+`consumeT3LaunchReceiptAuthority` against the saved reference. This metadata-only
+consumer permits saved actor expiry, but still checks current UOA, tool policy,
+private owner, whole-source grant, actor/agent, source, operation and initiation.
+It does not renew the reference, inspection or graph, and inspection authority
+cannot project a result or execute effects.
+
+`T3LaunchReconciliation` distinguishes `outcome:'terminal'` with an already
+projected original launch reply from `outcome:'unknown'` with safe receipt
+evidence or null. Terminal readback requires an unacknowledged final mailbox,
+exact saved reader/command/correlation/HMAC/delivery and a separately restored
+normal operation admission, live runtime and canonical result projection.
+Acknowledgement erases replies; neither admission nor `provider_observed` receipt
+metadata reconstructs one. Unknown never licenses fresh execution. A separate
+`getThreadProjection` suggestion is present only when the original input names
+a thread, needs its own read admission, and does not prove command completion.
+
+Reconciliation performs no enqueue, acknowledgement, cancellation, renewal or
+reader reopening. Auth3's `authorization/launch-receipt-authority.ts` producer
+and Worker21's gateway invocation require parent integration with this source.
+Receipt/fingerprint and PostgreSQL expiry/racing-first-dispatch fixtures are
+authored in `test:t3-session-broker`, unrun. Successful terminal projection,
+revocation, real MCP retry and installed native behavior remain unqualified.

@@ -2,8 +2,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { Prisma } from '@prisma/client'
 import { encodeExecutorT3LaneOperation, isT3NativeLaunchOperation, T3_LANE_LIMITS,
   type ExecutorT3LaneOperation } from '@nessie/schemas/t3-session'
-import { createT3NativeExecutionInspection, readT3NativeExecutionInspection,
-  consumeT3NativeExecutionInspectionInitiator }
+import { createT3NativeExecutionInspection, readT3NativeExecutionInspection }
   from '../authorization/native-execution-inspection.js'
 import type { T3OperationInitiation } from '../authorization/operation-initiation.js'
 import { lockExecutorConnection, requireDaemonExecutor } from '../../executor-daemon-proof.js'
@@ -12,6 +11,7 @@ import type { T3BrokerDeps } from './exchange.js'
 import { t3RelayDigest } from './crypto.js'
 import { resolveT3BrokerRouting } from './routing.js'
 import { requireT3 } from './validation.js'
+import { requireUnrecordedT3Launch } from './launch-attempt.js'
 
 /** The caller waits for nonexecuting proof before any command delivery exists.
  * The native writer allocates providerSessionId later during authorized original
@@ -31,13 +31,8 @@ export async function prepareT3BrokerExecution(deps: T3BrokerDeps, credential: T
     await authority.consumeInspection(tx)
     const routing = await resolveT3BrokerRouting(tx, request)
     requireT3(routing.runtimeGeneration === request.runtimeGeneration, 'T3_DELIVERY_FENCED')
-    const existing = await tx.executorT3ExecutionInspection.findUnique({ where: {
-      executorId_environmentId_correlationId: { executorId: request.executorId,
-        environmentId: request.environmentId, correlationId: request.correlationId } } })
-    if (existing) {
-      await consumeT3NativeExecutionInspectionInitiator(tx, authority.admission, existing.id)
-      return existing.id // Compare the caller first; never replace the saved authority or challenge.
-    }
+    requireT3(request.kind === 'request' && request.commandId, 'T3_COMMAND_ID_REQUIRED')
+    await requireUnrecordedT3Launch(tx, { ...request, commandId: request.commandId })
     const issuers = await tx.executorT3ExecutionIssuer.findMany({
       where: { executorId: request.executorId, connectionEpoch: BigInt(request.connectionEpoch),
         approvedAt: { not: null }, revokedAt: null, expiresAt: { gt: new Date() } }, select: { id: true }, take: 2 })

@@ -310,3 +310,13 @@ migrated `DATABASE_URL` for spool ordering checks. New fixtures are source-only,
 unrun. The parent-integrated manual journey must read a >8 MiB original unpaged
 catalog and exercise mid-transfer source/selection revocation, expiry and lost
 acknowledgements. See [large finite replies](../../plans/2026-11-07-t3-coding-sessions/broker-intake.md#bounded-large-finite-replies).
+
+Launch reconciliation uses the same executor-manage broker gate. Authored unit
+cases distinguish observed receipts from terminal results and pin the shared
+actor/input/initiation fingerprint. PostgreSQL storage cases cover erased reply
+payloads, surviving delivery/receipt fences, changed correlations and two
+concurrent absent snapshots. These fixtures do not fabricate positive admission
+or projector authority and are unrun. After Auth3 and Worker21 integration,
+exercise actual internal/external MCP first dispatch, repeated original command,
+source/tool revocation, expired graph and acknowledged/erased result. Confirm no
+second execution or reader reopening and truthful unknown outcomes.
