@@ -24,6 +24,9 @@ export const executorKeys = {
     ['executors', executorId, 'session-view', sessionId, 'action', id] as const,
   /** Dev's cross-machine list of the coding work this reader may watch. */
   devTasks: () => ['executors', 'dev-tasks'] as const,
+  catalogs: ['executors', 'session-catalog'] as const,
+  catalog: (context: string, source: string, executorId?: string) =>
+    ['executors', 'session-catalog', context, source, executorId ?? 'all'] as const,
   /** The host sessions the viewer may open, on one machine or on every one. */
   hostSessions: (executorId?: string) => ['executors', 'host-sessions', executorId ?? 'all'] as const,
   /** Who a session's owner shared its view with. */
