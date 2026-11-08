@@ -109,7 +109,7 @@ try {
       await reset(); await menu('Preferences'); await page.getByRole('button', { name: /^Reporting / }).click()
       await ready('reporting_preferences'); await click('Open account language', 'account_locale')
       await screen('account_locale').getByRole('combobox').selectOption('cs')
-      await screen('account_locale').getByRole('button', { name: 'Save', exact: true }).click()
+      await page.getByRole('dialog').getByRole('button', { name: 'Save', exact: true }).click()
       await ready('reporting_preferences'); await page.waitForFunction(() => document.documentElement.lang === 'cs')
       await click('Review exchange rates', 'exchange_rates'); await click('Add or correct a dated rate', 'exchange_rate_edit')
       await field('From currency').selectOption('GBP'); await field('To currency').selectOption('CZK')
