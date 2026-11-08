@@ -1,4 +1,15 @@
 {
+  "invoicePresentation": {
+    "details": "Dettagli della fattura",
+    "lines": "Righe della fattura",
+    "line": "Riga {{number}}",
+    "editLines": "Modifica le righe della fattura",
+    "removed": "{{name}} è stata rimossa da questa bozza. Salva per mantenere la modifica.",
+    "restoreLine": "Ripristina riga",
+    "editRemaining": "Modifica la riga rimanente",
+    "reviewDraft": "Controlla bozza",
+    "saveDraft": "Salva bozza"
+  },
   "title": "Finanze",
   "loading": "Caricamento della pagina…",
   "notFound": "Questa pagina non esiste.",
