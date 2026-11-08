@@ -9,7 +9,8 @@ export const reduceInvoiceLifecycle = (command: FinanceCommand, transition: Fina
   const id = invoiceForScreen(screen, session)
   const invoice = id ? b.invoices[id] : undefined
   if ((nodeId === 'button_1026' || nodeId === 'button_1027') && invoice) {
-    const amount = minorUnits(financeField(session, screen, 'input_1023', '1200.00'))
+    const amount = minorUnits(financeField(session, screen, 'input_1023',
+      ((invoiceTotals(invoice).total - invoice.credit) / 100).toFixed(2)))
     const reason = financeField(session, screen, 'input_1024', 'Project cancelled').trim()
     if (!amount || amount > invoiceTotals(invoice).total - invoice.credit || !reason) {
       return { session: updateBusiness(session, { error: 'credit' }), destination: screen }
@@ -42,7 +43,7 @@ export const reduceInvoiceLifecycle = (command: FinanceCommand, transition: Fina
     session = updateBusiness(session, { invoices: { ...b.invoices, [record.id]: next }, error: undefined })
   }
   if (nodeId === 'button_3159' && !b.deliveries[(invoice?.id ?? 'inv015') + '-send']) destination = 'agent_send'
-  if (nodeId === 'button_3162' && !b.deliveries['inv013-reminder']) destination = 'agent_reminder'
+  if (nodeId === 'button_3162' && !b.deliveries[(invoice?.id ?? 'inv013') + '-reminder']) destination = 'agent_reminder'
   if (['invoice_credit', 'invoice_credit_review'].includes(screen)
     && destination && !['invoice_credit', 'invoice_credit_review', 'agent_credit', 'agent_request'].includes(destination)) {
     session = updateBusiness(session, { creditDraft: undefined, error: undefined })
