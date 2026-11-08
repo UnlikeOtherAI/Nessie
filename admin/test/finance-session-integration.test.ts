@@ -7,6 +7,7 @@ import { settlements } from '../src/components/features/finance/business-model'
 import { commitSettlement } from '../src/components/features/finance/business-settlement'
 import { projectFinanceRecords } from '../src/components/features/finance/finance-record-presentation'
 import type { MockNode, MockScreen } from '../src/components/features/finance/mock-types'
+import { financeInventory } from '../src/components/features/finance/finance-inventory'
 
 const initial = (): FinanceSession => ({ state: {}, fields: {}, savedFields: {}, records: initialFinanceRecords(),
   epoch: 0, menuScreen: 'overview' })
@@ -53,9 +54,12 @@ test('ledger and schedule projections present one committed note and tag value a
   session.records.ledger.selectedMovementId = 'schedule-software-2026-11-01'
   session.state.finance_movement = 'schedule-software-2026-11-01'
   const flatten = (nodes: MockNode[]): MockNode[] => nodes.flatMap(node => [node, ...flatten(node.children ?? [])])
+  const desktop = JSON.parse(readFileSync(new URL('../src/components/features/finance/data/desktop.json',
+    import.meta.url), 'utf8')) as Record<string, MockScreen>
   for (const variant of ['desktop', 'mobile']) {
-    const screens = JSON.parse(readFileSync(new URL(`../src/components/features/finance/data/${variant}.json`,
+    const mobile = JSON.parse(readFileSync(new URL(`../src/components/features/finance/data/${variant}.json`,
       import.meta.url), 'utf8')) as Record<string, MockScreen>
+    const screens = financeInventory(desktop, variant === 'mobile' ? mobile : undefined)
     const source = screens[variant === 'mobile' ? 'm_transaction' : 'transaction']!
     const view = projectFinanceRecords(source, 'transaction', session, screens)
     const rows = flatten(view.content).filter(node => node.component === 'table')
