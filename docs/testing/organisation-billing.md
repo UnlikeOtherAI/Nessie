@@ -30,6 +30,13 @@ they remain controlled responses, not production financial evidence.
 `--region-recovery-only` checks that choosing the billing region immediately
 refreshes the organisation overview and same-scope add-on offers, without reload.
 
+The [review record](organisation-billing-review.md#signed-consumer-boundary)
+also identifies the signed Nessie/UOA integration revisions and its seeded
+session/transport boundaries. It includes actual server-expired original
+context refusal, deliberate saved-consent Disable, original-source history
+recovery, and the post-region refresh. Those local financial fixtures are
+separate from production continuity or provider-payment evidence.
+
 Run `@nessie/admin test:e2e:billing-recovery` and the existing SMS recovery
 journey locally for exact purchase returns, partial-projection failures, saved
 conversation replies, and the member Ask action with zero financial reads.
