@@ -8159,6 +8159,7 @@ model ExecutorT3ExecutionIssuerOffer {
   keyId String @map("key_id") @db.Char(64)
   descriptor Json
   connectionEpoch BigInt @map("connection_epoch")
+  executorRevision Int? @map("executor_revision")
   createdAt DateTime @default(now()) @map("created_at")
   expiresAt DateTime @map("expires_at")
   executor Executor @relation(fields: [executorId], references: [id], onDelete: Cascade)

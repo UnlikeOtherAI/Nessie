@@ -17,6 +17,8 @@ export { createT3CredentialLease } from '../authorization/credential-lease.js'
 export { t3AuthFailure, unauthenticatedT3Session } from '../authorization/original-auth.js'
 export type { T3CredentialServices, T3CredentialTarget } from '../authorization/credential-authority.js'
 export { prepareT3OperationAdmission, consumeT3OperationAdmission, consumeT3NativeEffectAdmission,
+  prepareT3OperationInspection, prepareT3ActorOperationInspection, refreshT3OperationInspection,
+  consumeT3OperationInspectionSource,
   projectT3OperationResult, t3OperationPurpose,
   type T3OperationAdmission, type T3OperationRequest, type T3OperationReply, type T3OperationServices,
   prepareT3ActorOperationAdmission, refreshT3ActorOperationAdmission, captureT3OperationReference,

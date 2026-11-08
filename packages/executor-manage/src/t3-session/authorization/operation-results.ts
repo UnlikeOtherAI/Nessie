@@ -9,6 +9,7 @@ import { consumeT3OperationAdmission, consumeT3OperationSource,
 import { T3EnvironmentError } from './errors.js'
 import { t3ReadResultPolicy } from './read-result-policy.js'
 import { consumeT3ReadReferences } from './read-reference-authority.js'
+import { consumeT3LaunchResult } from './launch-result-policy.js'
 
 export type T3OperationReply = ExecutorT3Result | ExecutorT3Error | ExecutorT3HttpReply | ExecutorT3HttpFailure
 const rpcCodec = Schema.toCodecJson(ExecutorT3Result)
@@ -47,8 +48,12 @@ export const projectT3OperationResult = async (
   const projected = candidate.kind === 'http-result'
     ? Schema.decodeUnknownSync(httpCodec)(Schema.encodeSync(httpCodec)({ ...candidate, headers: {} }))
     : Schema.decodeUnknownSync(rpcCodec)(Schema.encodeSync(rpcCodec)(candidate))
-  const policy = t3ReadResultPolicy(admission.request, projected)
-  await consumeT3ReadReferences(tx, source, policy.references, policy.wholeSource)
+  if (projected.kind === 'result' && projected.method === 'orchestration.launchThread') {
+    await consumeT3LaunchResult(tx, admission, source, projected)
+  } else {
+    const policy = t3ReadResultPolicy(admission.request, projected)
+    await consumeT3ReadReferences(tx, source, policy.references, policy.wholeSource)
+  }
   await consumeT3OperationAdmission(tx, admission)
   return projected
 }
