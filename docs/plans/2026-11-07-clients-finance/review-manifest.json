@@ -194,6 +194,24 @@
           "branch": "t3/review-r6-experience",
           "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-30bd9683",
           "commit": "672b952efad49368a8611b7d0c1c0b5cb91de2b1"
+        },
+        {
+          "area": "authority",
+          "branch": "t3/review-authority",
+          "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-a0a1be47",
+          "commit": "a7c3250e2399e31d82fe0b690b1f0f1d6190149a"
+        },
+        {
+          "area": "accounting",
+          "branch": "t3/finance-accounting-review-1",
+          "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-0630b1f2",
+          "commit": "4c0702505d0af37a9da64ca97c9d78bac6f87eed"
+        },
+        {
+          "area": "forecasting",
+          "branch": "t3/review-forecasting-round-6",
+          "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-3cf71a1a",
+          "commit": "4330c764f0eed938a3749152d617006fe38d4ab6"
         }
       ]
     }

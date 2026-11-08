@@ -152,3 +152,9 @@ Round 5 is complete: five reports integrated, four findings resolved. There are 
 ## Round 6 experience disposition
 
 [Experience review](reviews/round-6-experience.md), original 672b952efad49368a8611b7d0c1c0b5cb91de2b1, substantiated no new defect. It checked live/demo routes, copied bindings, drafts, recovery, settlement roles, unavailable prediction outputs and legitimate requested sharing. The other four final perspectives are pending; all 117 implementation cases remain unchecked.
+
+## Round 6 authority, accounting and forecasting dispositions
+
+The [authority](reviews/round-6-authority.md), [accounting](reviews/round-6-accounting.md) and [forecasting](reviews/round-6-forecasting.md) reviews each found no new substantiated defect. They confirmed the revised credit compatibility, cash-only prediction admission, early unsupported-pipeline check and existing requested-share policy. Their concrete challenges and verification limits remain in the reports. Security is the only final review still pending.
+
+The integration branch has incorporated current main before product implementation. The reviewed discovery evidence remains pinned to its original source revision; implementation verification will name its actual new revision.
