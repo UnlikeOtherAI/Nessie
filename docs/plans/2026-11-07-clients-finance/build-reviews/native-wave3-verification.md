@@ -115,3 +115,21 @@ under the exact revision in D:/BuildArtifacts/nessie/clients-finance-build.
 The separate artifacts-r3 candidate retains the earlier quote repair and adds only
 those CASE parentheses. SHA-256: ef59436ec65c0bdec43d2010081603ad751dc59a808e2959e3db41f27438d437.
 It remains unaccepted pending actual execution; no database suite ran in probe 17.
+
+## Maxis SQL probe 18
+
+Revision: 700d1e6c645e8554114c55f5d224931aa5c6b879. All nine exact candidate files,
+including artifacts-r3, executed successfully in PostgreSQL 16.15. The rollback
+probe verified all 25 native tables and removed them. A second atomic installation
+committed only in clients_finance_native_700d1e6c645e_18 for subsequent test setup.
+No canonical migration or financial admission was installed.
+
+The post-install drift gate refused five additional FK/index naming differences
+against the retained pristine baseline. There were no other additional drift lines.
+It stopped before any setup test. That database, both drift reports and the exact
+candidate hashes remain under native-setup-18 at the recorded revision on Maxis.
+The cluster stopped normally.
+
+The separate integration-r2 candidate retains all prior guards and renames only
+those five PostgreSQL-truncated keys to the Prisma names. SHA-256: 7cb505769d84eb77bf48cba1c752a5f5a0a1560f5f9b855f1a2d56d2c89a79bd.
+Its execution and the setup gate remain pending.
