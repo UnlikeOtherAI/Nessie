@@ -67,6 +67,12 @@ One-way verifier hashes, including `ownershipProofHash`, are intentionally outsi
 
 ## Security invariant
 
+The unqualified [T13 session-answer source](plans/2026-11-07-t3-coding-sessions/session-answers.md)
+extends the canonical Infisical adapter with exact-object save reconciliation
+and purpose-bound sealed use. It exposes no raw-value endpoint. Production
+claim schema, original-session admission, one-use delivery and routes remain
+unbound; existing capture doors are not redirected by this source checkpoint.
+
 A language model may know that a secret exists and may be authorised to use it,
 but secret material must never enter model context, prompts, tool definitions or
 arguments, tool results, memory, embeddings, search, logs, traces, error
