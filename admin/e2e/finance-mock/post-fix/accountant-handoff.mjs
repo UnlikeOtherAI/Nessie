@@ -37,7 +37,8 @@ try {
     const ready = async id => { await screen(id).waitFor(); await settled() }
     const button = label => page.getByRole('button', { name: label, exact: true })
     const click = async (label, id) => { await button(label).click(); if (id) await ready(id) }
-    const field = label => page.getByLabel(label, { exact: true })
+    const field = label => (['Records', 'Format', 'Columns'].includes(label)
+      ? screen('agent_export') : page).getByLabel(label, { exact: true })
     const records = () => page.evaluate(async () => {
       let value
       const { updateFinanceMock } = await import('/src/components/features/finance/mock-store.ts')
