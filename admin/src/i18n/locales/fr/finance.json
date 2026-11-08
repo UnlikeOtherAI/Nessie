@@ -185,6 +185,14 @@
     "draftEvidenceHelp": "Ces justificatifs appartiennent au brouillon de transaction. Enregistrez la transaction pour confirmer leur association.",
     "evidenceHelp": "Fichiers originaux de ce justificatif. Les montants figurent dans la transaction."
   },
+  "sourceEvidence": {
+    "originalReady": "Le fichier original est conservé. Vous pouvez afficher ou télécharger le fichier sélectionné.",
+    "returnOriginal": "Revenir à l’original",
+    "noEvidence": "Aucun justificatif n’est lié.",
+    "noDraftEvidence": "Aucun justificatif n’est sélectionné pour ce brouillon de transaction.",
+    "unlinked": "Le lien avec la transaction a été supprimé. Le justificatif et ses fichiers originaux sont conservés.",
+    "draftUnlinked": "Le justificatif n’est plus sélectionné pour ce brouillon de transaction. Ses fichiers originaux sont conservés."
+  },
   "reports": {
     "noData": "Aucune transaction ne correspond à cette sélection.",
     "count": "Nombre de transactions",

@@ -15,8 +15,25 @@ try {
   Get-CimInstance Win32_Processor | ForEach-Object { Write-Output ('CPU load: {0}%' -f $_.LoadPercentage) }
   $env:NODE_OPTIONS = '--max-old-space-size=5120'
   if ($Mode -eq 'type') {
-    pnpm exec tsc --noEmit --strict --skipLibCheck --module ESNext --moduleResolution Bundler --target ES2023 `
-      --jsx react-jsx --esModuleInterop --resolveJsonModule admin/test/finance-session-source-evidence.test.ts
+    $sourceRoot = (Get-Location).Path.Replace('\', '/')
+    $sourceAliases = @{}
+    foreach ($package in @('client-core', 'schemas', 'screen-bar', 'site-agent-browser', 'config', 'website-chat')) {
+      $sourceAliases["@nessie/$package"] = @("$sourceRoot/packages/$package/src/index.ts")
+    }
+    $sourceAliases['@nessie/schemas/*'] = @("$sourceRoot/packages/schemas/src/*.ts")
+    $sourceAliases['@nessie/executor-protocol'] = @("$sourceRoot/executor/packages/protocol/src/index.ts")
+    $sourceAliases['@nessie/executor-protocol/*'] = @("$sourceRoot/executor/packages/protocol/src/*.ts")
+    $sourceAliases['@unlikeotherai/billing-statement-protocol'] = @("$sourceRoot/packages/billing-statement-protocol/src/index.ts")
+    $typeConfig = "$sourceRoot/admin/node_modules/.source-evidence.tsconfig.json"
+    New-Item -ItemType Directory -Force -Path "$sourceRoot/admin/node_modules" | Out-Null
+    @{
+      extends = '../tsconfig.json'
+      compilerOptions = @{ strict = $true; skipLibCheck = $true; target = 'ES2023'; paths = $sourceAliases; types = @('vite/client', 'node') }
+      include = @()
+      files = @("$sourceRoot/admin/src/components/features/finance/FinanceMockScreen.tsx",
+        "$sourceRoot/admin/src/pages/FinancePage.tsx", "$sourceRoot/admin/test/finance-session-source-evidence.test.ts")
+    } | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $typeConfig -Encoding utf8
+    pnpm exec tsc -p $typeConfig
   } else {
     if (Get-NetTCPConnection -LocalPort 6810,6811 -State Listen -ErrorAction SilentlyContinue) {
       throw 'A proposed fixture port is in use. No process was stopped.'

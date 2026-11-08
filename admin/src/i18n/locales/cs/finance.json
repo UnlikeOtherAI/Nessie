@@ -185,6 +185,14 @@
     "draftEvidenceHelp": "Tyto přílohy patří k rozpracované transakci. Jejich přiřazení potvrdíte uložením transakce.",
     "evidenceHelp": "Originální soubory tohoto dokladu. Finanční údaje najdete v transakci."
   },
+  "sourceEvidence": {
+    "originalReady": "Původní soubor je uchovaný. Vybraný soubor můžete zobrazit nebo stáhnout.",
+    "returnOriginal": "Zpět k původnímu souboru",
+    "noEvidence": "Žádný doklad není propojený.",
+    "noDraftEvidence": "Pro tento návrh transakce není vybraný žádný doklad.",
+    "unlinked": "Propojení s transakcí bylo odebráno. Doklad a jeho původní soubory zůstávají uchované.",
+    "draftUnlinked": "Doklad už není vybraný pro tento návrh transakce. Jeho původní soubory zůstávají uchované."
+  },
   "reports": {
     "noData": "Tomuto výběru neodpovídají žádné transakce.",
     "count": "Počet transakcí",
