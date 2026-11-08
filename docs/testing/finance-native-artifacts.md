@@ -123,3 +123,9 @@ Its first function had single-dollar delimiters. The parent artifacts-r2 candida
 restores that matching dollar-quote pair only and must replace the original in the
 verified installation order. The original file and failed database are preserved.
 The revised candidate is unapplied and unaccepted pending a new actual probe.
+
+Maxis probe 17 reached artifacts-r2 and rejected its unparenthesized MIME CASE
+comparison at position 11385 (42601). The separate artifacts-r3 candidate retains
+the quote repair and adds only those parentheses. Use r3 instead of both earlier
+artifact files for the next verified installation probe. Both earlier files and
+failed databases remain preserved; r3 is not accepted until actual execution.

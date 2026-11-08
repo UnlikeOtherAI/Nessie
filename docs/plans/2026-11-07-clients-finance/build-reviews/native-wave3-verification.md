@@ -102,3 +102,16 @@ that passing revision. Later changes add retained SQL syntax revisions, a shared
 actual-waiter test fixture and the bounded setup gate. Those new database cases and
 revised SQL still need actual execution. This source pass establishes no SQL commit,
 database race, browser flow, PDF visual or legal-effect acceptance.
+
+## Maxis SQL probe 17
+
+Revision: dd4e64b1f7da2b8db0cb4801cd4d390c2f8e5e1d. PostgreSQL 16.15 applied all
+750 canonical migrations, then reached artifacts-r2 in the candidate transaction.
+It refused position 11385 with 42601: the MIME comparison needs its CASE expression
+parenthesized. All native DDL rolled back; the cluster stopped normally and
+clients_finance_native_dd4e64b1f7da_17 remains preserved. Evidence: native-setup-17
+under the exact revision in D:/BuildArtifacts/nessie/clients-finance-build.
+
+The separate artifacts-r3 candidate retains the earlier quote repair and adds only
+those CASE parentheses. SHA-256: ef59436ec65c0bdec43d2010081603ad751dc59a808e2959e3db41f27438d437.
+It remains unaccepted pending actual execution; no database suite ran in probe 17.
