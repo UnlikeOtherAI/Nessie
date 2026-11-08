@@ -2,8 +2,8 @@ import { appendFinanceContent, financeField, financeMoney, financeParagraph, fin
   type FinanceSession } from './finance-records'
 import { replaceFinanceRecords } from './finance-collections'
 import { financeAccount, financeAccounts, financeMovement } from './ledger-model'
-import { selectedLedgerImport, reviewedLedgerImport, ledgerImportDate } from './ledger-imports'
-import { movementLocked, ledgerAccountOption } from './ledger-transactions'
+import { selectedLedgerImport, reviewedLedgerImport, ledgerImportDate, canUndoLedgerImportMovement } from './ledger-imports'
+import { ledgerAccountOption } from './ledger-transactions'
 import type { MockScreen } from './mock-types'
 
 export const projectLedgerImports = (source: MockScreen, id: string, session: FinanceSession): MockScreen => {
@@ -14,8 +14,7 @@ export const projectLedgerImports = (source: MockScreen, id: string, session: Fi
     ? 'button_3247' : id === 'import_duplicate_included' ? 'button_3254' : id.startsWith('import_eur') ? 'button_2258' : 'button_1273')
   const account = financeAccount(session, review.accountId)!
   const retained = batch?.movementIds.map(key => financeMovement(session, key)).filter(item => item !== undefined) ?? []
-  const removable = retained.filter(item => !movementLocked(session, item.id)
-    && !item.evidenceId && item.revision === 1)
+  const removable = retained.filter(item => batch && canUndoLedgerImportMovement(session, batch, item.id))
   const removed = batch?.removedIds.length ?? 0
   const summary = `${review.source} · ${account.name} · ${review.rows.length} reviewed rows`
   const heading = screen.content[0]?.children?.find(node => node.component === 'heading')?.id

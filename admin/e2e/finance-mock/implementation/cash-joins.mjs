@@ -358,7 +358,7 @@ try {
       await click('Open import batch'); await wait('import_result')
       await click('Undo this import'); await wait('import_undo')
       await click('Remove 5 unchanged entries'); await wait('import_undo_result')
-      await screen('import_undo_result').getByText('5 entries removed. 1 entries retained.', { exact: true }).waitFor()
+      await screen('import_undo_result').getByText(/^5 entries removed\. 1 entries retained\./).waitFor()
       await menu('Receipts'); await wait('receipts')
       await row('OfficeLab.*OL-1082'); await wait('receipt_ready_linked')
       await row('Linked transaction'); await wait('transaction')

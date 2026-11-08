@@ -276,6 +276,7 @@ test('reallocation frees only the reviewed amount and cannot detach cash support
 
 test('EUR correction remains on its original account and retained correction cash cannot be silently edited or deleted', () => {
   let session = selectLedgerMovement(initial(), 'eur-cloud')
+  session = commitLedgerMovement(session, { ...financeMovement(session, 'eur-cloud')!, importId: 'original-batch' })
   session = act(session, 'locked_transaction', 'button_898').session
   session = fields(session, 'expense_correction', { input_3227: '2026-11-09', input_3228: '20.00', input_3229: 'EUR adjustment' })
   session = act(session, 'expense_correction', 'button_3231').session
@@ -283,6 +284,8 @@ test('EUR correction remains on its original account and retained correction cas
   const correction = Object.values(session.records.ledger.corrections)[0]!
   const movement = financeMovement(session, correction.movementId)!
   assert.deepEqual([movement.amount, movement.currency, movement.accountId], ['9.00', 'EUR', 'eur'])
+  assert.equal(movement.importId, undefined)
+  assert.equal(financeMovement(session, 'eur-cloud')?.importId, 'original-batch')
   assert.equal(commitLedgerMovement(session, { ...movement, deleted: true }), session)
   assert.equal(commitLedgerMovement(session, { ...movement, amount: '11.00' }), session)
 })
@@ -399,6 +402,9 @@ test('import Undo preserves cash linked through the canonical receipt associatio
   session = act(session, 'receipt_match', `movement-${row.id}`).session
   session = act(session, 'receipt_match_confirm', 'button_539').session
   assert.equal(getReceipt(session, 'office')?.movementId, row.id)
+  const review = nodes(projected(session, 'import_undo').content)
+  assert.equal(review.find(node => node.id === 'button_1294')?.props.label, 'Remove 0 unchanged entries')
+  assert.ok(review.some(node => node.id === 'ledger-retained-import'))
   session = act(session, 'import_undo', 'button_1294').session
   assert.deepEqual(financeMovement(session, row.id), row)
   assert.equal(getReceipt(session, 'office')?.movementId, row.id)

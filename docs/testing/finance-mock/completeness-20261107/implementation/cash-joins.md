@@ -49,6 +49,8 @@ this handoff scope.
   linked receipts have explicit per-receipt unlink decisions.
   Import Undo also consults the canonical receipt association, preserving cash
   linked by a receipt task even when its old `evidenceId` field is empty.
+  `canUndoLedgerImportMovement` supplies both the review count and mutation
+  eligibility, including allocation, statement and receipt protection.
 - `cash-handoff.ts` runs after all domain reducers. It never reads the override
   map as a complete ledger. `cash-handoff-presentation.ts` reuses the existing
   lists, forms, rows and route inventory for evidence and candidate selection.
@@ -76,7 +78,7 @@ this handoff scope.
 
 Shared integration patches are confined to the existing Finance composition:
 `finance-transition`, `finance-record-presentation`, `finance-records`, ledger
-model/identity/transactions/imports/facade, receipt model/editor/record/files/route and intake model,
+model/identity/transactions/imports/import-presentation/facade, receipt model/editor/record/files/route and intake model,
 business model/record/projection/settlement, schedule record/form/settings seeds,
 `FinanceMockScreen`, `FinanceRecordActions`, `MockNodes`, `MockFields`, `FinancePage`, the Finance
 surface query declaration and seven Finance locale catalogs. These patches

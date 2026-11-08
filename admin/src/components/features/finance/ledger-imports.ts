@@ -5,6 +5,7 @@ import { financeAccount, financeAccounts, financeMovement, financeMovements, led
   updateLedger, commitLedgerMovement, clearLedgerFields, ledgerMappingDefaults, type LedgerImport } from './ledger-model'
 import { ledgerAccountFromOption, ledgerAccountOption } from './ledger-transactions'
 import { receiptsForMovement } from './receipt-model'
+import { cashMutationBlocked } from './cash-allocation-policy'
 
 export { ledgerMappingDefaults } from './ledger-model'
 export const ledgerImportFields = (screen: string, session: FinanceSession): Record<string, string> => {
@@ -60,6 +61,15 @@ export const reviewedLedgerImport = (session: FinanceSession, variant: string): 
 }
 export const selectedLedgerImport = (session: FinanceSession): LedgerImport | undefined =>
   session.records.ledger.imports[session.records.ledger.selectedImportId ?? ''] ?? session.records.ledger.importReview
+
+export const canUndoLedgerImportMovement = (session: FinanceSession, batch: LedgerImport, id: string): boolean => {
+  const movement = financeMovement(session, id)
+  return Boolean(movement && !movement.locked && !movement.evidenceId && movement.revision === 1
+    && !receiptsForMovement(session, id).length && batch.rows.some(row => row.id === id)
+    && !cashMutationBlocked(session, { ...movement, deleted: true })
+    && !Object.values(session.records.ledger.statements).some(statement => statement.status === 'complete'
+      && statement.snapshot.some(item => item.id === id)))
+}
 
 export const reduceLedgerImports = (command: FinanceCommand, result: FinanceTransition): FinanceTransition => {
   let { session, destination } = result
@@ -150,11 +160,8 @@ export const reduceLedgerImports = (command: FinanceCommand, result: FinanceTran
     if (batch.status !== 'undone') {
       const removedIds: string[] = []
       for (const id of batch.movementIds) {
-        const movement = financeMovement(session, id), original = batch.rows.find(row => row.id === id)
-        if (movement && !movement.locked && !movement.evidenceId && movement.revision === 1
-          && !receiptsForMovement(session, id).length
-          && original && !Object.values(ledger.statements).some(statement => statement.status === 'complete'
-            && statement.snapshot.some(item => item.id === id))) {
+        const movement = financeMovement(session, id)
+        if (movement && canUndoLedgerImportMovement(session, batch, id)) {
           session = commitLedgerMovement(session, { ...movement, deleted: true })
           if (!financeMovement(session, id)) removedIds.push(id)
         }
