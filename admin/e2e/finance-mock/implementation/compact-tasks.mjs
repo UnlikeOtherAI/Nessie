@@ -44,6 +44,7 @@ try {
     }
     const click = async (name, id) => { await button(name).click(); await wait(id) }
     const capture = async name => {
+      await page.evaluate(async () => (await import('/src/navigation/transition-state.ts')).whenStackSettled())
       await page.screenshot({ path: resolve(output, `${name}-${width}.png`), animations: 'disabled' })
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
       receipts.push({ name, width, path: await page.locator('main[data-pathname]').getAttribute('data-pathname'),
@@ -137,6 +138,13 @@ try {
       assert.equal(await page.getByLabel('Amount received · GBP', { exact: true }).inputValue(), '125.00')
       await page.keyboard.press('Escape'); await wait('invoice_overdue')
       assert.equal((await records()).business.invoices.inv013.status, 'issued')
+      await click('Record payment', 'payment_new_013')
+      await page.getByLabel('Amount received · GBP', { exact: true }).fill('125.00')
+      await click('Review new £300.00 entry', 'payment_review_013')
+      await page.locator('[data-finance-node="button_2929"]').click()
+      await page.locator('[data-finance-task]').waitFor({ state: 'detached' })
+      assert.equal(Object.values((await records()).business.allocations)
+        .filter(row => row.recordId === 'inv013' && row.amount === 12500 && row.id.startsWith('new-')).length, 1)
     }
 
     await start('duplicate_compare')
@@ -172,6 +180,21 @@ try {
     await wait('supplier_new')
     assert.notEqual(await page.getByLabel('Supplier name', { exact: true }).inputValue(), 'Retired draft')
     await capture('team-retired')
+
+    await page.goto(`${ADMIN_URL}/e2e/finance-mock/index.html?screen=suppliers&retained=${width === 390 ? '1' : 'split'}`,
+      { waitUntil: 'domcontentloaded' })
+    await wait('suppliers')
+    await click('New supplier', 'supplier_new')
+    await capture('supplier-retained-stack')
+    await click('Cancel', 'suppliers')
+    if (!base) {
+      await page.waitForFunction(() => [...document.querySelectorAll('[data-page-header-action="button_7124"]')]
+        .some(node => node === document.activeElement || node.contains(document.activeElement)))
+      assert.equal(await page.getByRole('dialog').count(), 0)
+      await click('New supplier', 'supplier_new')
+      await page.evaluate(() => window.__fixtureHistoryBack()); await wait('suppliers')
+      assert.equal(await page.getByRole('dialog').count(), 0)
+    }
 
     // Shared Help and actual WebMCP inventory from the ordinary assistant fixture.
     await start('supplier_new', true)
