@@ -1,5 +1,44 @@
 # Runtime composition handoff
 
+## Current protected inspection checkpoint
+
+Public `ce78af2fbdb4abf141496e5199ecdc07fa3e5193` is pushed on
+`t3/session-runtime-composition`, based on approved parent
+`a8c282ad3d8666396262c2383391c6ce60eae88c`. Private prerequisite
+`6742eccd3124c6a2345372dc1d28da1a13002f49` is merged in this owned checkout.
+The indexed executor pin remains `7bfc7da24ecc5908004c367e6f21121ad3c83bd8`.
+
+The fixed `t3-session-runtime` entry now consumes the private SYSTEM startup,
+then only bounded typed source/inspection control frames. The existing daemon
+registry selects registered roots; actual native execution resources own config,
+settings and the one source snapshot. The original importer creates/reopens a
+separate destination journal/writer with the existing privacy and frozen-legacy
+checks. `withHeldSessionInspectionRuntime` holds the same cold original graph.
+There is no second daemon, source connection or SQL graph.
+
+The exact lifecycle methods now use the parent-integrated contract. Independent
+resource deadlines survive receipt acceptance-window expiry; canonical ACKs
+match the complete request/receipt/source/epoch and can only shorten retention.
+`withRecognized` holds the entire callback and supplies the frozen canonical ACK
+for its reserve graph selector. Retention metadata grants no execution authority.
+Source/epoch loss and shutdown withdraw announcements and join positive native
+clearance. Startup and decoder errors are withheld from CLI diagnostics.
+
+The daemon reaches this inspection path through its existing signed lane.
+Command `open` still refuses. Actual original engine activation, provider/SDK
+serialization, operation-bound phase relay, immutable history execution and
+installed qualification remain unfinished implementation work. Native producer
+availability is not evidence that those adapters are connected. T07's newly
+committed phase transport still awaits coordinator integration before imports.
+
+Verification here was SOURCE/TINY: bounded builtin Node parsing only, without
+application linking/evaluation, and Git whitespace/line-cap inspection. Six lease
+and four control-channel fixtures are authored and UNRUN. No compiler, package
+suite, SQLite/native execution, signing/install, browser or manual journey ran.
+The coordinator owns combined qualification and the single final PR.
+
+## Earlier source checkpoints
+
 The runtime worker owns private worktree
 `C:/Users/ondre/.t3/worktrees/Nessie/t3-0fca51f3`, branch
 `t3/t3-session-runtime`, from private
