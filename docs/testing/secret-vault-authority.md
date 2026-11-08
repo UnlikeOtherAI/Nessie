@@ -126,16 +126,90 @@ disposable API and worker databases on the allocated PostgreSQL 16.15 service.
 The existing Turbo `test:secret-uoa-subject-authority` gate passed 1/1 with zero
 skips. Scoped C04 ESLint passed after correcting 16 line-length errors.
 Test discovery passed, and migration integrity reported 743 committed
-migrations intact with no warnings. The new authority/API regressions remain
-unverified because the reviewed three-file focused gate prerequisite is pending
-integration. The supported Turbo API typecheck later ran with concurrency one
+migrations intact with no warnings. At that checkpoint the new authority/API
+regressions were unverified because the three-file focused gate prerequisite
+was pending integration. The supported Turbo API typecheck later ran with
+concurrency one
 after the 10 GiB headroom guard admitted it; 46 prerequisite tasks passed before
 `@nessie/memory#typecheck` failed on the missing
 `@remember-ninja/learning` declarations. The API task did not run.
-The source-only private Git dependency preparation needs a safe selective
-mechanism; synthetic pnpm canaries demonstrated that consumer settings did not
-suppress unrelated root hooks. No real package scripts were enabled through
-that unsafe path.
+Synthetic pnpm canaries demonstrated that consumer settings did not suppress
+unrelated root hooks. No real package scripts were enabled through that path.
+V03 supplies [audited pinned-source preparation](private-git-preparation.md),
+including replacement-object rejection, real compiled private exports and
+eight tooling checks with zero skips.
+
+V03's integrated verification uses private
+`d3e5f6fb84150ba1a0f1c20994dec10bd3de2025`, public executor
+`2bc2a8411c68908586c6df5d3352fb82506a6d60`, Node 24.19.0, pnpm 10.22.0,
+TypeScript 5.9.3 and Turbo 2.9.5 on Maxis. The two owner-only disposable targets
+`t3_444a8059_v03authority_{api,worker}_62f075ad` independently report PostgreSQL
+16.15, pgvector 0.8.7, pgcrypto 1.3, pg_trgm 1.6 and all 747 migrations applied.
+The fixture's environment file has a protected DACL granting only its owner
+access. This is database-fixture custody, not native secret-delivery ACL proof.
+The separate [computer-grant write boundary](executor-session-authority.md)
+remains T03B work and is not repaired by these read/vault gates.
+
+### V03 integrated run
+
+The registered Turbo batch ran with exported isolated `DATABASE_URL`, `TZ=UTC`,
+the hosted encryption fixture inputs, `TURBO_FORCE=true`, concurrency one and
+compiler heaps capped at 5 GiB. It completed 86/89 tasks, zero cache replays, in
+28 minutes 12 seconds. These results apply to the exact revision pair above:
+
+| Registered task | Actual result | Skips |
+| --- | --- | --- |
+| API `test:secret-uoa-subject-authority` | 1/1 passed | 0 |
+| Executor-manage `test:executor-session-authority` | 12/12 passed | 0 |
+| API `test:executor-session-authority` | 7/7 passed | 0 |
+| API `test:executor-sessions` | 119/120 passed | 0 |
+| API `test:build-declarations` | 105/108 passed | 0 |
+| API `test:secret-vault-authority` | 34/41 passed | 0 |
+| Supported API and executor-manage `typecheck` | Both reached and passed | — |
+
+All seven vault failures reached `lockSecretCreation`: selecting PostgreSQL's
+`void` lock result caused Prisma P2010 before the intended HTTP/card outcome.
+The correction selects a scalar from the same transaction-lock function with
+the unchanged organisation/name key. A new real-PostgreSQL regression checks
+the original key, contention, independent names and commit/rollback release;
+the adapter fake admits only that driver-safe SQL shape.
+
+The one session-suite failure was the standing-policy fixture's unindexed MCP
+summary. It now proves that an unindexed summary stays hidden while ordinary
+MCP availability survives, then supplies the canonical session index row before
+expecting ticket-work metadata. It does not weaken C06 entitlement or create a
+human grant. The three declaration failures are the source package's
+`contracts`, `contracts/settings` and `contracts/relay` exports: their real built
+declarations existed, but the API's direct mappings were absent in that run.
+The package owner
+supplied reviewed `22c6cba432253c13b99b00475999ec2894e70cd1`; that prerequisite
+is now merged into the V03 branch with all three exact declaration paths.
+The corrected declaration gate has not rerun.
+
+The SQL/fixture corrections have scoped lint and source review, but their
+registered gates have not rerun. The primary lane was explicitly released after
+this completed batch; the coordinator serializes the corrected recheck after
+package qualification. No failed task is recorded as a pass.
+
+The exact combined recheck is:
+
+```sh
+pnpm exec turbo run test:secret-vault-authority \
+  test:secret-uoa-subject-authority test:executor-session-authority \
+  test:executor-sessions test:build-declarations typecheck \
+  --filter=@nessie/api --filter=@nessie/executor-manage \
+  --concurrency=1 --continue
+```
+
+Migrate both owned targets from the chosen recheck revision first. A later
+T03B grant-invalidation checkpoint needs its canonical bound regrant service;
+never clear invalidation or stamp subject fields to preserve an old fixture.
+
+In the owned Windows worktree, restore the allocated owner-only environment
+with `. .artifacts/t3-test-db/v03authority-62f075ad.env.ps1` and set
+`$env:NODE_OPTIONS='--max-old-space-size=5120'` before the same Turbo command.
+The integrated run log's SHA-256 is
+`13e74dcf77564825351aad186c12815eb2364d32a826cbbe2013833b796a9e65`.
 
 No live UOA, live vault, browser or native behavior has been verified by these
 fixtures. Before final delivery, manually use Secrets
