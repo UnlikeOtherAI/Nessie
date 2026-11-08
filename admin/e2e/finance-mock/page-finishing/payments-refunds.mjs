@@ -23,7 +23,8 @@ let browser, page, context
 const foreground = () => page.locator('[data-finance-screen]:not([inert] *)').filter({ visible: true }).last()
 const wait = async id => {
   await page.locator(`[data-finance-screen="${id}"]:not([inert] *)`).filter({ visible: true }).waitFor()
-  await page.getByText(/^Loading page/).waitFor({ state: 'hidden' })
+  await page.waitForFunction(() => ![...document.querySelectorAll('p[role="status"]')]
+    .some(node => node.textContent.startsWith('Loading page')))
   await page.evaluate(() => document.fonts.ready)
 }
 const click = async id => page.locator(`[data-finance-node="${id}"]:not([inert] *)`).filter({ visible: true }).click()
@@ -75,7 +76,8 @@ const start = async (id, language = 'en-GB', assistant = false) => {
     { timeout: 120000, waitUntil: 'domcontentloaded' })
   // Some authored result aliases deliberately resolve to their canonical invoice page.
   await foreground().waitFor()
-  await page.getByText(/^Loading page/).waitFor({ state: 'hidden' })
+  await page.waitForFunction(() => ![...document.querySelectorAll('p[role="status"]')]
+    .some(node => node.textContent.startsWith('Loading page')))
 }
 const cancel = async () => page.getByRole('dialog').last().getByRole('button', { name: 'Cancel', exact: true }).click()
 const credit = async () => {

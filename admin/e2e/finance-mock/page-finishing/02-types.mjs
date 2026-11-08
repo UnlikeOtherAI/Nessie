@@ -19,6 +19,7 @@ const aliases = {
   '@unlikeotherai/billing-statement-protocol': 'packages/billing-statement-protocol/src/index.ts',
 }
 parsed.options.paths = Object.fromEntries(Object.entries(aliases).map(([key, value]) => [key, [resolve(REPO_ROOT, value)]]))
+parsed.options.types = [...new Set([...(parsed.options.types ?? []), 'node'])]
 const program = ts.createProgram(parsed.fileNames, parsed.options)
 const diagnostics = [...parsed.errors, ...ts.getPreEmitDiagnostics(program)]
 if (diagnostics.length) console.error(ts.formatDiagnosticsWithColorAndContext(diagnostics, {

@@ -49,10 +49,12 @@ try {
       if (id === 'software_schedule_fixed') {
         await page.getByRole('button', { name: 'Choose an active account', exact: true }).click()
         await wait('software_schedule_edit')
+        if (!base) await page.getByLabel('Account', { exact: true }).selectOption('eur')
         await page.getByRole('button', { name: 'Save schedule', exact: true }).click(); await wait(id)
       } else if (id === 'software_missed_saved') {
         await page.getByRole('button', { name: 'Review missed entry', exact: true }).click()
         await wait('software_missed_entry')
+        if (!base) await page.getByLabel('Account', { exact: true }).selectOption('eur')
         await page.getByRole('button', { name: 'Save transaction', exact: true }).click(); await wait(id)
       } else if (id !== entry) {
         await page.getByRole('button', { name: 'Save schedule', exact: true }).click(); await wait(id)
@@ -121,6 +123,7 @@ try {
     if (!base) {
       assert.equal(await page.getByLabel('Amount · EUR', { exact: true }).getAttribute('aria-invalid'), 'true')
       assert.equal(await page.getByLabel('Payee or payer', { exact: true }).getAttribute('aria-invalid'), 'true')
+      await page.getByLabel('Account', { exact: true }).selectOption('eur')
       await page.getByLabel('Amount · EUR', { exact: true }).fill('29.00')
       await page.getByLabel('Payee or payer', { exact: true }).fill('Reviewed software')
       await page.getByLabel('Date', { exact: true }).fill('2026-11-01')
@@ -130,6 +133,7 @@ try {
       await page.getByText('Reviewed software', { exact: true }).first().waitFor()
     }
     await start('software_missed_entry')
+    if (!base) await page.getByLabel('Account', { exact: true }).selectOption('eur')
     await page.getByLabel('Type', { exact: true }).selectOption('Transfer')
     await capture('missed-transfer')
     await page.getByLabel('To', { exact: true }).selectOption('Euro account · EUR')

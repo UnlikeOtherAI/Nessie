@@ -62,6 +62,10 @@ try {
       }
     }
     const menu = async label => {
+      for (let depth = 0; depth < 8 && await page.getByRole('dialog').count(); depth++) {
+        await page.getByRole('dialog').last().getByRole('button', { name: 'Close', exact: true }).click()
+        await page.evaluate(async () => (await import('/src/navigation/transition-state.ts')).whenStackSettled())
+      }
       assert.equal(await page.getByRole('dialog').count(), 0, 'Close the real task before using the background menu')
       const nav = page.getByRole('navigation', { name: 'Finance', exact: true })
       if (width === 390 && !await nav.isVisible()) await click('Finance menu')

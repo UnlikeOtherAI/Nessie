@@ -194,6 +194,14 @@ try {
   if (currentPage && !currentPage.isClosed()) {
     await currentPage.screenshot({ path: resolve(output, 'failure.png') }).catch(() => undefined)
     await writeFile(resolve(output, 'failure.txt'), await currentPage.locator('body').innerText()).catch(() => undefined)
+    await writeFile(resolve(output, 'failure-dom.json'), JSON.stringify(await currentPage.locator(
+      '.finance-records, .finance-records *, [data-finance-node="button_1299"]').evaluateAll(nodes => nodes.map(node => {
+      const box = node.getBoundingClientRect(), css = getComputedStyle(node)
+      return { tag: node.tagName, id: node.getAttribute('data-finance-node'), className: node.className,
+        text: node.textContent?.slice(0, 120), x: box.x, y: box.y, width: box.width, height: box.height,
+        display: css.display, visibility: css.visibility, overflow: css.overflow, position: css.position,
+        transform: css.transform, zIndex: css.zIndex }
+    })), null, 2)).catch(() => undefined)
   }
   throw error
 } finally {

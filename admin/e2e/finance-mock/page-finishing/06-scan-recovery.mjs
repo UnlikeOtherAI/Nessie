@@ -182,7 +182,7 @@ try {
       await page.setViewportSize({ width, height: 480 }); await capture(`${task}-short`)
       assert.ok(await page.getByRole('button', { name: 'Replace original', exact: true }).isVisible())
       await page.setViewportSize({ width, height: 900 })
-      await click('Cancel')
+      await click(base ? 'Cancel' : 'Close')
       if (base) {
         // At the required base, rejected submits overwrite sourceTask.returnRoute with the task itself.
         // Record that result, then use the real owning doorway for the remaining replacement checks.

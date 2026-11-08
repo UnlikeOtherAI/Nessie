@@ -135,7 +135,8 @@ try {
     await page.getByRole('checkbox', { name: /OfficeLab/ }).first().check()
     await page.getByRole('checkbox', { name: /Eurotrain/ }).check()
     await page.getByRole('checkbox', { name: /Harbour Cafe/ }).uncheck()
-    await page.getByRole('button', { name: /^Ask agent about these/ }).click(); await wait('agent_review')
+    await page.getByRole('button', { name: mode === 'before' ? /^Ask agent about these/
+      : 'Ask about selected receipts', exact: mode !== 'before' }).click(); await wait('agent_review')
     await click('Continue conversation'); await wait('agent_request')
     await click('Request a file'); await wait('agent_export'); await capture('export-editor', 'agent_export')
     await page.getByLabel('File format', { exact: true }).selectOption('XLSX')
