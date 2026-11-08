@@ -15,7 +15,7 @@ const assignment = JSON.parse(await readFile(new URL('../../../../docs/testing/f
   + 'completeness-20261107/layout/assignments.json', import.meta.url), 'utf8'))
 const ids = assignment.groups.filter(group => ['09', '10'].includes(group.id)).flatMap(group => group.ids)
 const changed = new Set(['transaction_location', 'transaction_edit', 'transaction_new', 'transaction_calendar',
-  'transactions_calendar_day', 'transactions_tag_travel', 'travel_train', 'travel_bus', 'travel_taxi',
+  'transactions_tag_travel', 'travel_train', 'travel_bus', 'travel_taxi',
   'transactions_page_2', 'refund', 'calendar_refund', 'transactions'])
 const receipts = [], flows = [], errors = [], apiRequests = [], consoleErrors = []
 await mkdir(output, { recursive: true })
@@ -26,6 +26,7 @@ let passed = false
 try {
   const health = await fetch(`${ADMIN_URL}/e2e/finance-mock/index.html`)
   assert.ok(health.ok && (await health.text()).includes('@vite/client'))
+  console.log(`Finance ${base ? 'base' : 'final'} HTTP and Vite client verified at ${ADMIN_URL}`)
   browser = await launchBrowser()
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'en-GB' })
@@ -40,11 +41,13 @@ try {
       await screen(id).waitFor()
       await screen(id).getByText('Loading page…', { exact: true }).waitFor({ state: 'hidden' })
       await page.evaluate(() => document.fonts.ready)
+      if (width === 1280) await page.locator('nav[aria-label="Finance"] a').first().waitFor({ state: 'attached' })
+      await page.evaluate(() => Promise.all([...document.images].map(image => image.decode().catch(() => {}))))
       await page.evaluate(async () => (await import('/src/navigation/transition-state.ts')).whenStackSettled())
     }
-    const start = async id => {
+    const start = async (id, expected = id) => {
       await page.goto(`${ADMIN_URL}/e2e/finance-mock/index.html?screen=${id}`, { waitUntil: 'domcontentloaded' })
-      await wait(id)
+      await wait(expected)
     }
     const capture = async name => {
       const active = page.locator('[data-finance-screen]:not([inert] *)').filter({ visible: true }).last()
@@ -72,7 +75,7 @@ try {
       if (await scroll.count()) await scroll.evaluate(node => { node.scrollTop = 0 })
       return files
     }
-    const inspect = async (id, images = []) => {
+    const inspect = async (id, images = [], requested = id) => {
       const active = screen(id)
       const observations = await active.evaluate(root => ({
         text: root.innerText,
@@ -88,16 +91,17 @@ try {
       })
       assert.deepEqual(duplicateIds, [], id)
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, id)
-      receipts.push({ id, width, images, ...observations })
+      receipts.push({ id, requested, width, images, ...observations })
     }
     // Inspect every assigned composition. Only changed states receive screenshot evidence.
     for (const id of ids) {
       const resolved = ({ eurotrain_latest: 'eurotrain_conflict', transaction_bulk_confirm: 'transaction_bulk',
         transaction_bulk_done: 'transaction_bulk' })[id] ?? id
-      await start(resolved)
-      await inspect(resolved, changed.has(id) && id === resolved ? await capture(id) : [])
+      await start(id, resolved)
+      await inspect(resolved, changed.has(id) && id === resolved ? await capture(id) : [], id)
       if (resolved !== id) flows.push({ width, name: 'guarded cold entry', requested: id, resolved })
     }
+    console.log(`Inspected all ${ids.length} assigned entry compositions at ${width}px`)
     const { transactionFinishingFlows } = await import('./09-10-transactions-flows.mjs')
     await transactionFinishingFlows({ page, width, base, screen, wait, start, capture, flows })
     await context.close()

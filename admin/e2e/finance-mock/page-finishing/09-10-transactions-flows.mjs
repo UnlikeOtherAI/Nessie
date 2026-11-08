@@ -3,7 +3,10 @@ import { ADMIN_URL } from '../../navigation/lib/config.mjs'
 import { assertAdvertisedCoverage } from '../../../../packages/site-agent-browser/e2e/capabilities/assert-advertised-coverage.mjs'
 
 export const transactionFinishingFlows = async ({ page, width, base, screen, wait, start, capture, flows }) => {
-  const record = (name, extra = {}) => flows.push({ width, name, ...extra })
+  const record = (name, extra = {}) => {
+    flows.push({ width, name, ...extra })
+    console.log(`${width}px: ${name}`)
+  }
   const click = async name => {
     let control = page.getByRole('button', { name, exact: true })
     if (!await control.count() && await page.getByRole('button', { name: 'More', exact: true }).count()) {
@@ -131,6 +134,16 @@ export const transactionFinishingFlows = async ({ page, width, base, screen, wai
   }
   record('calendar 1/2/3/empty date and refund dismissal preserve day selection')
 
+  await start('tags')
+  await node('section_3564'); await wait('transactions_tag_travel')
+  for (const [name, id] of [['Train', 'travel_train'], ['Bus', 'travel_bus'], ['Taxi', 'travel_taxi']]) {
+    await row(new RegExp(name)); await wait(id)
+    assert.match(await screen(id).innerText(), /tag Business travel/)
+    await click('Return to tagged transactions'); await wait('transactions_tag_travel')
+  }
+  await click('Back to tags'); await wait('tags')
+  record('travel tag doorway, all three records and Back retain the complete tag association')
+
   await ordinary('Transactions')
   await field('Search transactions').fill('OL-1082')
   await page.getByRole('checkbox').check()
@@ -159,6 +172,12 @@ export const transactionFinishingFlows = async ({ page, width, base, screen, wai
   record('refund-linked', { images: await capture('refund-linked') })
   assert.equal(Boolean((await read()).records.business.allocations['office-refund-link']?.linked), true)
   record('refund Close does not allocate; explicit Link and linked readback')
+
+  await start('eurotrain_conflict')
+  await click('Use latest tags'); await wait('eurotrain_latest')
+  assert.match(await screen('eurotrain_latest').innerText(), /ET-432/)
+  await click('Continue reviewing Eurotrain'); await wait('receipt_fx')
+  record('guarded latest-tag result reached through its existing decision')
 
   await start('templates')
   await node('section_2223'); await wait('income_new')
@@ -194,6 +213,7 @@ export const transactionFinishingFlows = async ({ page, width, base, screen, wai
   if (!base) {
     await page.goto(`${ADMIN_URL}/e2e/finance-mock/index.html?screen=transactions&assistant=1`, { waitUntil: 'domcontentloaded' })
     await wait('transactions')
+    await page.waitForFunction(() => window.__financeNativeTools?.has('nessie_site_agent.page_inspect'))
     const inventory = await page.evaluate(async () => window.__financeNativeTools.get('nessie_site_agent.page_inspect')
       .execute({ limit: 100 }, { signal: new AbortController().signal }))
     const census = await page.evaluate(() => window.__financeControlInventory())
