@@ -20,8 +20,10 @@ changes in this tranche.
   required base with the existing immutable Git-object server. The only changed
   product sources are covered by that loader. Source JSON, shared components,
   CSS, shell, navigation and fixture inputs are unchanged by this family.
-- Final revision, tree, source hashes and acceptance results: pending the local
-  verification run; this document does not yet grant final acceptance.
+- Required-base tree: `1dc60cc86004efeabc4b0eaa4afaacc286ef132c`. Its clean
+  immutable-source run captured all six changed states at both widths, with 17
+  total scroll segments, no runtime errors and no API requests. Every image was
+  inspected individually. Final browser acceptance remains pending.
 
 ## Exact shared hunks
 
@@ -31,7 +33,8 @@ changes in this tranche.
    rejected name/opening fields with shared inline errors; add a family-local
    facts-node constructor feeding the existing facts renderer; add configured
    empty list messages; replace the saved account and ready receipt sentence
-   with named facts. Record selection, byte handling, reducers, IDs and queries
+   with named facts; Ready facts read committed values even if a stale draft is
+   retained. Record selection, byte handling, reducers, IDs and queries
    retain their existing owners.
 3. Seven `finance.json` home groups: add only `accountName`, `accountCurrency`,
    `openingBalance`, `noAccounts`, `noReceipts`.
@@ -142,8 +145,27 @@ Reproduce under the named mutex with `01-verify.ps1 -Mode before`, `after` or
 `checks`. No API, worker, database, native build or production bundle starts.
 The dummy DATABASE_URL deliberately has no database coverage.
 
-At this checkpoint translation lint passed for all seven locales. The first
-navigation gate ran before dependency installation completed and failed on a
-missing `balanced-match` dependency; it must be rerun after the frozen install.
-Browser, scoped types/lint, full focused units, parity and individual visual
-inspection remain pending and are not claimed as passed.
+The frozen, filtered dependency install completed in this checkout with scripts
+disabled; no dependencies or dist were borrowed from another tree. The initial
+integrity-scan attempt was stopped and repeated against the same frozen lockfile
+with store integrity rechecking disabled. The resumed offline install completed.
+
+- Focused Turbo `test:finance-session`: **259 passed, 0 failed, 0 skipped**,
+  with exported dummy DATABASE_URL and explicitly no database coverage.
+- Strict scoped TypeScript over the new test and its real projection dependency
+  graph: passed on Maxis under `Local\NessieFinanceVerification`.
+- Scoped ESLint over both changed projections and the new unit file: passed.
+- Seven-locale translation lint: passed. All five new keys also checked in all
+  seven home catalogs.
+- Navigation surface gate and all seven associated tests: passed after install.
+- Source parity: 547 desktop and 547 phone screens, all routes resolved.
+- `git diff --check` and browser runner syntax: passed.
+
+The initial navigation attempt failed on `balanced-match` while installation was
+still in progress. The first scoped lint attempt found one 130-character test
+line; the line was wrapped and the scoped gate then passed. Neither failed
+attempt is counted as acceptance.
+
+Current After captures, all 43 pages at both widths, actual changed user flows,
+shared Help/WebMCP and individual final visual inspection remain queued on the
+shared verification mutex. No final UI approval is claimed before those finish.
