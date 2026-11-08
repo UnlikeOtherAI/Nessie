@@ -42,6 +42,7 @@ import { isReceiptSourceScreen, receiptOriginal } from './receipt-source'
 import { FinanceTaskPresentation, type FinanceScreenAddress, type FinanceScreenPresentation } from './FinanceTaskPresentation'
 import { FinanceTaskDialog } from './FinanceTaskDialog'
 import { financeTaskContent, findFinanceTaskControl } from './finance-task-content'
+import { sharedFinanceFieldErrors } from './finance-field-errors'
 
 const loadScreens = async (phone: boolean) => {
   const [desktop, mobile] = await Promise.all([import('./data/desktop.json'),
@@ -132,7 +133,7 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
   }
   const runtime: MockRuntime = {
     screenId,
-    fieldErrors: invoiceFieldErrors(screenId, snapshot),
+    fieldErrors: { ...sharedFinanceFieldErrors(screenId, snapshot), ...invoiceFieldErrors(screenId, snapshot) },
     state: snapshot.state,
     labels: { 'business-record-invoice-payment': t('recordPayment'), 'business-overage-entry': t('allocateReceipt'),
       'business-supplier-defaults': t('supplierDefaults'), 'business-payment-cash': t('viewAccount'),
@@ -203,6 +204,10 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
     onSelect: () => act(node.interaction ?? [], node.id),
   }))
   const actor = screenId === 'agent_personal' ? 'Personal assistant' : String(snapshot.state.finance_actor ?? 'CFO')
+  const fieldIssueKeys = Object.values(runtime.fieldErrors ?? {}).map(issue => typeof issue === 'string' ? issue : issue.key)
+  const settingsNotice = settingsError(snapshot, screenId) && !fieldIssueKeys.some(key => key.startsWith('validation.'))
+  const ledgerNotice = snapshot.records.ledger.error?.screen === screenId
+    && !fieldIssueKeys.some(key => key.startsWith('ledgerValidation.'))
   const body = hasHeader ? content.slice(content[1]?.component === 'divider' ? 2 : 1) : content
   const recordActions = <>
     {screen && active ? <FinanceRecordActions screenId={screenId} session={snapshot} field={runtime.field}
@@ -218,10 +223,10 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
       dismissId={dismiss?.id} dismissLabel={task.dismissId ? mockText(dismiss?.props?.label) : undefined}
       footer={<MockNodes nodes={compact.actions} runtime={runtime} />}
       help={presentation?.help.length ? <MockNodes nodes={presentation.help} runtime={runtime} /> : undefined}>
-      {settingsError(snapshot, screenId) ? <Notice tone="danger" role="alert">
+      {settingsNotice ? <Notice tone="danger" role="alert">
         {t(`validation.${settingsError(snapshot, screenId)}`)}</Notice> : null}
-      {snapshot.records.ledger.error?.screen === screenId ? <Notice tone="danger" role="alert">
-        {t(`ledgerValidation.${snapshot.records.ledger.error.key}`)}</Notice> : null}
+      {ledgerNotice ? <Notice tone="danger" role="alert">
+        {t(`ledgerValidation.${snapshot.records.ledger.error!.key}`)}</Notice> : null}
       {screen ? <MockNodes nodes={compact.nodes} runtime={runtime} /> : <p role="status">{t('loading')}</p>}
       {recordActions}{attachmentViewer}
     </FinanceTaskDialog>
@@ -236,10 +241,10 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
     <PageBody>
       <div className="grid min-w-0 gap-3">
       {downloadFailed ? <p role="alert">{t('downloadFailed')}</p> : null}
-      {settingsError(snapshot, screenId) ? <Notice tone="danger" role="alert">
+      {settingsNotice ? <Notice tone="danger" role="alert">
         {t(`validation.${settingsError(snapshot, screenId)}`)}</Notice> : null}
-      {snapshot.records.ledger.error?.screen === screenId
-        ? <Notice tone="danger" role="alert">{t(`ledgerValidation.${snapshot.records.ledger.error.key}`)}</Notice> : null}
+      {ledgerNotice ? <Notice tone="danger" role="alert">{t(`ledgerValidation.${snapshot.records.ledger.error!.key}`)}</Notice>
+        : null}
       {!title ? <p role="alert">{t('notFound')}</p> : !screen ? <p role="status">{t('loading')}</p>
         : <div className="grid min-w-0 gap-3">
           <div className="flex flex-wrap items-center gap-2">

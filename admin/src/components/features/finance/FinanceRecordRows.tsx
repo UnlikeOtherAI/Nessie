@@ -4,17 +4,9 @@ import { DataTable } from '../../shared/DataTable'
 import { Row, RowList } from '../../shared/RowList'
 import { Icon } from '../../primitives/icons'
 import { boundProps, visibleNode, type MockNode, type MockRuntime } from './mock-types'
-import { financeNodeText, isFinanceRecord } from './finance-collections'
+import { financeNodeText, financeRecordParts, isFinanceRecord } from './finance-collections'
 
-type RecordParts = { node: MockNode; title: MockNode[]; detail: MockNode[]; value: MockNode[] }
-const parts = (node: MockNode): RecordParts => {
-  const children = node.children ?? []
-  const label = children.find(child => child.component === 'stack')
-  return { node, title: label?.children?.slice(0, 1) ?? children.filter(child => child.component === 'text').slice(0, 1),
-    detail: label?.children?.slice(1) ?? [],
-    value: children.filter(child => child !== label && child.component !== 'icon'
-      && (label || child !== children.find(item => item.component === 'text'))) }
-}
+type RecordParts = ReturnType<typeof financeRecordParts>
 
 export const FinanceRecordRows = ({ nodes, runtime, render }: {
   nodes: MockNode[]; runtime: MockRuntime; render: (nodes: MockNode[]) => ReactNode
@@ -24,28 +16,33 @@ export const FinanceRecordRows = ({ nodes, runtime, render }: {
   const collect = (children: MockNode[]) => {
     for (const child of children) {
       if (!visibleNode(child, runtime.state)) continue
-      if (isFinanceRecord(child)) rows.push(parts(child))
+      if (isFinanceRecord(child)) rows.push(financeRecordParts(child, runtime.state))
       else collect(child.children ?? [])
     }
   }
   collect(nodes)
   const table = ['receipts', 'receipt_filtered', 'receipts_page_2', 'review_queue', 'ready_queue',
-    'transactions', 'transactions_page_2', 'transactions_filtered', 'invoices', 'invoices_page_2',
-    'suppliers', 'suppliers_page_2', 'schedules', 'schedules_page_2'].includes(runtime.screenId ?? '')
+    'transactions', 'transactions_page_2', 'transactions_filtered', 'transactions_no_matches',
+    'invoices', 'invoices_page_2', 'invoices_no_matches', 'suppliers', 'suppliers_page_2', 'suppliers_no_matches',
+    'schedules', 'schedules_page_2', 'schedules_no_matches'].includes(runtime.screenId ?? '')
   const open = (row: RecordParts) => runtime.act(row.node.interaction ?? [], row.node.id)
+  const value = (row: RecordParts) => <span className={row.node.presentation?.kind === 'record'
+    && row.node.presentation.numericValue ? 'finance-number' : 'finance-value'}>{render(row.value)}</span>
   if (table) return <DataTable<RecordParts> expandable={false} label={t('list.records')} stackBelowSm
+    viewportClassName="finance-records" layout="fixed"
     rows={rows} rowKey={row => row.node.id} onRowClick={open}
-    rowActionLabel={row => financeNodeText(row.node, runtime.state)}
+    rowActionLabel={row => [...row.title, ...row.detail, ...row.value]
+      .map(node => financeNodeText(node, runtime.state)).join(' ')}
     columns={[
       { key: 'record', header: t('list.record'), render: row => render(row.title) },
       { key: 'details', header: t('list.details'), render: row => render(row.detail) },
-      { key: 'value', header: t('list.amountStatus'), align: 'right', render: row => render(row.value) },
+      { key: 'value', header: t('list.amountStatus'), align: 'right', render: value },
     ]} />
-  return <RowList label={t('list.records')}>{rows.map(row => <Row key={row.node.id} wrapTitle
+  return <RowList className="finance-records" label={t('list.records')}>{rows.map(row => <Row key={row.node.id} wrapTitle
     data={{ 'data-finance-node': row.node.id }} onClick={() => open(row)}
     title={render(row.title)} subtitle={row.detail.length ? <span className="whitespace-normal">
       {render(row.detail)}</span> : undefined}
-    trailing={<><span className="text-right text-sm tabular-nums">{render(row.value)}</span>
+    trailing={<><span className="text-right text-sm tabular-nums">{value(row)}</span>
       <Icon name="chevronRight" /></>}>
     {row.node.props?.title ? <span>{String(boundProps(row.node, runtime.state).title)}</span> : null}
   </Row>)}</RowList>

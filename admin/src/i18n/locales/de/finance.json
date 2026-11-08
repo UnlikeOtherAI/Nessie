@@ -50,7 +50,8 @@
     "credit": "Geben Sie einen positiven Gutschriftbetrag bis zur Rechnungssumme und einen Grund ein.",
     "cancelPaid": "Eine Rechnung mit zugeordneten Zahlungen kann nicht storniert werden. Prüfen Sie die Zahlungen oder erstellen Sie eine Gutschrift.",
     "delivery": "Geben Sie einen Betreff und eine Nachricht ein.",
-    "analysisInvalid": "Geben Sie einen Namen, gültige Daten in der richtigen Reihenfolge und unterstützte Analyseoptionen ein."
+    "analysisInvalid": "Geben Sie einen Namen, gültige Daten in der richtigen Reihenfolge und unterstützte Analyseoptionen ein.",
+    "scheduleWeekdays": "Wählen Sie mindestens einen Wochentag aus."
   },
   "list": {
     "records": "Einträge",

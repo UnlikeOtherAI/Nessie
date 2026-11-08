@@ -50,7 +50,8 @@
     "credit": "Zadejte kladnou částku dobropisu do výše faktury a důvod.",
     "cancelPaid": "Fakturu s přiřazenými platbami nelze zrušit. Zkontrolujte platby nebo připravte dobropis.",
     "delivery": "Zadejte předmět a zprávu.",
-    "analysisInvalid": "Zadejte název, platná data ve správném pořadí a podporované možnosti analýzy."
+    "analysisInvalid": "Zadejte název, platná data ve správném pořadí a podporované možnosti analýzy.",
+    "scheduleWeekdays": "Vyberte alespoň jeden den v týdnu."
   },
   "list": {
     "records": "Záznamy",

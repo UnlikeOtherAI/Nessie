@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 import { ADMIN_PORT, ADMIN_ROOT, REPO_ROOT } from '../../navigation/lib/config.mjs'
 
 /** Resolve this worktree's unbuilt browser dependencies from source; never borrow dist or node_modules. */
-export const startBusinessServer = async (plugins = []) => {
+export const startBusinessServer = async ({ plugins = [], cacheName = 'business-implementation' } = {}) => {
   const protocol = resolve(REPO_ROOT, 'executor/packages/protocol/src').replaceAll('\\', '/')
   const aliases = {
     '@nessie/client-core': 'packages/client-core/src/index.ts',
@@ -14,8 +14,7 @@ export const startBusinessServer = async (plugins = []) => {
     '@unlikeotherai/billing-statement-protocol': 'packages/billing-statement-protocol/src/index.ts',
   }
   const server = await createServer({ root: ADMIN_ROOT, configFile: resolve(ADMIN_ROOT, 'vite.config.ts'),
-    plugins,
-    cacheDir: resolve(ADMIN_ROOT, 'node_modules/.vite-finance-business-implementation'),
+    cacheDir: resolve(ADMIN_ROOT, `node_modules/.vite-finance-${cacheName}`), plugins,
     resolve: { alias: [...Object.entries(aliases).map(([find, path]) => ({ find: new RegExp(`^${find}$`),
       replacement: resolve(REPO_ROOT, path) })), { find: /^@nessie\/executor-protocol\/(.+)$/,
       replacement: `${protocol}/$1.ts` }] },

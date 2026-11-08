@@ -6,8 +6,9 @@ import { receiptMoney, receiptSourceAvailable, type ReceiptSource } from './rece
 import { financeSourceBlob, financeSourceImage } from './finance-source-assets'
 import type { MockNode, MockScreen } from './mock-types'
 
-export const intakeButton = (id: string, key: string, route: string): MockNode => ({
-  id, component: 'button', props: { labelKey: `intakeFiles.${key}`, variant: 'secondary' },
+export const intakeButton = (id: string, key: string, route: string,
+  variant: 'primary' | 'secondary' = 'secondary'): MockNode => ({
+  id, component: 'button', props: { labelKey: `intakeFiles.${key}`, variant },
   interaction: [{ type: 'navigation', targetRoute: route }],
 })
 export const intakeText = (id: string, key: string, values?: Record<string, unknown>): MockNode => ({
