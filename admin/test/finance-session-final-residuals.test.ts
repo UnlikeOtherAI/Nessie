@@ -10,7 +10,8 @@ import { applyFinanceTemplate } from '../src/components/features/finance/templat
 import { captureAccountantHandoff } from '../src/components/features/finance/accountant-handoff'
 import { selectFinanceReportScope } from '../src/components/features/finance/settings-model'
 import { selectFinanceReportSnapshot } from '../src/components/features/finance/report-model'
-import { selectedFinanceExport } from '../src/components/features/finance/agent-export-model'
+import { captureFinanceExport, selectedFinanceExport } from '../src/components/features/finance/agent-export-model'
+import { withAgent, defaultExportDraft } from '../src/components/features/finance/agent-model'
 import { documentReferenceClash } from '../src/components/features/finance/document-reference'
 import { invoiceReferenceClash, updateBusiness } from '../src/components/features/finance/business-model'
 import { prepareCreditDocument, commitCreditDocument, nextCreditReference } from '../src/components/features/finance/credit-documents'
@@ -68,6 +69,8 @@ test('a transfer template carries its explicit destination through both transact
   const result = click(s, 'transaction_new', 'button_634')
   assert.equal(result.destination, 'transfer_new')
   assert.equal(result.session.records.ledger.transferReview!.toId, 'reserve')
+  assert.deepEqual(nodes(result.session, 'transfer_new').find(row => row.id === 'paragraph_686')!.props!.textValues,
+    { fee: '£0.00' })
   const missed = applyFinanceTemplate(initial(), record, { screen: 'software_missed_entry', scheduleId: 'software' }).session
   assert.equal(missed.records.settings.occurrenceEditor!.values.destination, 'reserve')
 })
@@ -136,4 +139,20 @@ test('reference admission is symmetric and both candidate writers skip occupied 
     inv015: { ...s.records.business.invoices.inv015, reference: 'CN-002' } } })
   assert.equal(documentReferenceClash(s, ' cn-002 '), true)
   assert.equal(nextCreditReference(s), 'CN-003')
+})
+
+test('a receipt credit keeps its negative meaning in the file table, summary and typed downloaded record', () => {
+  let s = initial()
+  s.records.receipts.byId.harbour!.values.type = 'Credit note'
+  s = captureFinanceExport(withAgent(s, { exportDraft: { ...defaultExportDraft(), format: 'JSON' } })).session
+  const projected = nodes(s, 'agent_file')
+  const table = projected.find(row => row.id === 'table_2399')!
+  assert.match(JSON.stringify(table.props!.rows), /−24.60/)
+  assert.match(String(projected.find(row => row.id === 'agent-file-row-harbour')!.props!.text), /-£24.60/)
+  const snapshot = selectedFinanceExport(s)!.snapshot
+  assert.equal(snapshot.kind, 'receipts')
+  if (snapshot.kind === 'receipts') {
+    assert.equal(snapshot.rows[0]!.documentSign, -1)
+    assert.equal(snapshot.rows[0]!.values.total, '24.60')
+  }
 })

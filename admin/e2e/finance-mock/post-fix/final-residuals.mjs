@@ -96,7 +96,7 @@ try {
       await click('Manage receipt evidence', 'transaction_evidence')
       await click('Unlink receipt only', 'transaction_evidence_unlinked')
       await page.keyboard.press('Escape'); await ready('transaction_evidence')
-      await click('Return to transaction', 'transaction')
+      await click('Return to transaction', 'transaction_edit'); await click('Cancel', 'transaction')
       await menu('Reports'); await click('Ask agent for a report or export', 'agent_export')
       await field('Records').selectOption('Accountant handoff'); await field('File format').selectOption('JSON')
       await click('Create file', 'agent_export_done'); await click('Preview file', 'agent_file')
@@ -198,7 +198,7 @@ try {
     if (!base) {
       await screen('agent_file').getByText('−12.00', { exact: true }).waitFor()
       await screen('agent_file').getByText('Credit note', { exact: true }).waitFor()
-      assert.match(await screen('agent_file').locator('[data-finance-node="agent-file-row-manual-1"]').innerText(), /-£12.00/)
+      await screen('agent_file').getByText(/^manual-1 · FINAL-CREDIT · -£12.00 · revision 2$/).waitFor()
     }
     const receiptFile = JSON.parse(await download('receipt-credit'))
     assert.equal(receiptFile.rows.find(row => row.values.reference === 'FINAL-CREDIT').documentSign, -1)

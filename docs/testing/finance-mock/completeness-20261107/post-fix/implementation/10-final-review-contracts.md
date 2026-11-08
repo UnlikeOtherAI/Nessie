@@ -5,7 +5,7 @@ probes remain historical evidence; a passing characterization is not acceptance.
 
 | Finding | Repair and focused regression |
 | --- | --- |
-| AW-01 | Account selects use IDs. Duplicate labels display their IDs; ambiguous authored labels are refused. Regression posts, edits and transfers between same-name accounts. |
+| AW-01 | Account selects use IDs. Duplicate labels display stable ordinal numbers; ambiguous authored labels are refused. Regression posts, edits and transfers between same-name accounts. |
 | AW-02 | Template application retains the explicit destination for new transactions and missed entries. The existing transfer owner reviews and commits the pair. |
 | AW-03 | Archive validates a same-currency active replacement, updates every affected future schedule and archives in one transition. Invalid replacement preserves schedules and cash. Readback derives from the canonical schedule. |
 | AW-04 | The report reducer refreshes the selected period before agent/export context capture. JSON/CSV regression checks a December handoff after a previously captured November report and frozen old files. |
@@ -16,10 +16,10 @@ probes remain historical evidence; a passing characterization is not acceptance.
 | CZ-AF-02 | Both invoice and credit writers and candidate numbering share symmetric reference admission. Rejected saves preserve the editable draft. |
 | CZ-AF-03 | The rate-direction label supports interpolation in all seven catalogs. |
 
-Maxis focused Turbo gate: 386 tests pass, zero failures or skips, with no database
+Maxis focused Turbo gate: 387 tests pass, zero failures or skips, with no database
 coverage claimed. Strict Finance source/test types, seven-language translations,
-navigation declarations and prototype-source parity pass. Scoped lint found one
-overlong test title, shortened before commit.
+navigation declarations and prototype-source parity pass. Scoped lint passes
+after wrapping the long assertions and option-label expression.
 
 Browser acceptance is pending. The local-only `final-residuals.ps1` journey uses
 the actual base `d0f090f852`, current source, headless Chrome and 1280/390 widths.
@@ -42,3 +42,15 @@ Recovery harness corrections follow existing product contracts: receipt
 net/tax/total mismatches mark Total; a locked-entry test first completes its
 statement; nested reconciliation Cancel returns to setup before account Cancel;
 the home journey retires the actual Finance tasks before using background menus.
+
+Further image inspection replaced internal account IDs in duplicate labels with
+stable ordinal numbers, corrected transfer guidance to display the current fee,
+and named every schedule whose future account changes. The new copy is translated
+in all seven catalogs. A regression also checks the credit table, summary and
+typed export retain the same negative meaning.
+
+The first three-check batch accidentally sampled Git's exit code after each
+browser invocation. Its original summary is preserved externally as
+`final-residual-results-incorrect-status-preserved.json`; the corrected summary
+marks all three failed. Their logs and incomplete outcome records remain the
+evidence. No acceptance relies on the original zero statuses.

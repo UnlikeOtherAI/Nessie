@@ -573,7 +573,8 @@
     "fee": "Comisión de transferencia",
     "date": "Fecha",
     "recorded": "{{date}} · {{from}} −{{sent}} · {{to}} +{{received}}",
-    "reviewCard": "Revisar el pago de la tarjeta"
+    "reviewCard": "Revisar el pago de la tarjeta",
+    "feeHelp": "Las transferencias mueven dinero entre cuentas. Solo la comisión ({{fee}}) cuenta como gasto."
   },
   "accountPresentation": {
     "currencyFixed": "Moneda: {{currency}}. Las transacciones existentes conservan esta moneda.",
@@ -581,7 +582,9 @@
     "recordedBalance": "Saldo registrado",
     "childBalances": "Saldos de las subcuentas",
     "currency": "Moneda",
-    "parentBalances": "Cuenta principal · saldos por moneda."
+    "parentBalances": "Cuenta principal · saldos por moneda.",
+    "replacementHelp": "{{schedules}} usan {{account}}. Elija una cuenta activa en {{currency}} para los futuros asientos.",
+    "replacementHistory": "Solo cambian los futuros asientos. Las transacciones existentes conservan su cuenta."
   },
   "receiptLines": {
     "edit": "Editar línea del recibo",
