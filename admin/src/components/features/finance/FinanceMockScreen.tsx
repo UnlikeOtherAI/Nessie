@@ -156,6 +156,7 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
   }
   const runtime: MockRuntime = {
     screenId,
+    fieldIdPrefix: active ? undefined : `background-${screenId}-`,
     fieldErrors: { ...sharedFinanceFieldErrors(screenId, snapshot), ...invoiceFieldErrors(screenId, snapshot) },
     state: snapshot.state,
     labels: { 'business-record-invoice-payment': t('recordPayment'), 'business-overage-entry': t('allocateReceipt'),

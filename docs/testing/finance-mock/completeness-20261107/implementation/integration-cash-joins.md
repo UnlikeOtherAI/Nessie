@@ -24,8 +24,10 @@ ESLint passes. At clean revision `75165a1453`, combined strict UI types, 82
 home/Retail receipts and 52 report receipts pass at 1280/390. The cash replay
 reached the later-correction cancellation, then stopped on a fixture assumption:
 the compact task has a real Close/Cancel command instead of a page Back button.
-The fixture now invokes that shared dialog dismissal. Its full replay remains
-pending; no complete cash browser pass is claimed. Child evidence and scoped dispositions remain indexed in
+The fixture now invokes that shared dialog dismissal. The full replay passes
+at clean `62f66f4daf`: 30 flows/60 captures at 1280/390, with no recorded
+runtime errors or Finance API requests. Combined strict UI types, 82 collection
+and 52 report receipts also pass. Child evidence and scoped dispositions remain indexed in
 [cash joins](cash-joins.md); those isolated receipts do not replace integrated
 rendered acceptance.
 
