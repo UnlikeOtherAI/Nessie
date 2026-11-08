@@ -59,8 +59,8 @@ dbTest('Finance API reads only the selected team as the viewer, paginates homony
   assert.notEqual(refreshed.provenance.authorityVersion, first.provenance.authorityVersion)
   assert.equal((await f.app.inject({ url: search('&query=Harbour&cursor='
     + encodeURIComponent(first.nextCursor!)) })).statusCode, 409, 'page observations do not mix revisions')
-  f.state.actor.actionContext.uoaIdentity!.tokenVersion = 2
-  assert.equal((await f.app.inject({ url: resolve(oldReference) })).statusCode, 200, 'same-namespace refresh is stable')
+  f.state.actor = await f.human.admit()
+  assert.equal((await f.app.inject({ url: resolve(oldReference) })).statusCode, 200, 'same-original refresh is stable')
 })
 
 dbTest('denial, outage, incompatible schema, record absence, redaction and rollout remain distinct', async t => {
@@ -119,10 +119,12 @@ dbTest('denial, outage, incompatible schema, record absence, redaction and rollo
   if (unmapped.state === 'ready')
     assert.equal(unmapped.roles.find(role => role.role === 'person')?.state, 'unconfigured')
   f.state.actor.actionContext.uoaTeamRoles = {}
+  assert.equal((await f.app.inject({ url: path() })).statusCode, 200, 'copied roles cannot revoke canonical membership')
+  f.human.state.teamIds = []
   const before = f.calls.length
-  assert.equal((await f.app.inject({ url: path() })).statusCode, 404)
+  assert.equal((await f.app.inject({ url: path() })).statusCode, 403)
   assert.equal(f.calls.length, before)
-  f.state.actor.actionContext.uoaTeamRoles = { [f.team.externalTeamId!]: 'member' }
+  f.human.state.teamIds = [f.team.externalTeamId!]
   await f.prisma.user.update({ where: { id: f.state.actor.actor.actorId }, data: { superAdmin: false } })
   assert.equal((await f.app.inject({ url: path() })).statusCode, 403)
   assert.equal(f.calls.length, before, 'pilot removal is live server admission')

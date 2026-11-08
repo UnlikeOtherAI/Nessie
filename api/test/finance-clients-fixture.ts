@@ -8,6 +8,8 @@ import type { McpToolResult } from '@nessie/mcp-client'
 import { createFinanceClientService } from '../src/services/finance-clients/service.js'
 import { createDeepCrmAuthorityProvider } from '../src/services/comms/crm-records/deepcrm-authority.js'
 import { registerFinanceClientRoutes } from '../src/routes/finance-clients.js'
+import { createFinanceHumanAuthority } from './finance-authority.fixture.js'
+import type { CrmProfileDeps } from '../src/services/comms/crm-records/access.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 export const FINANCE_TEST_ENDPOINT = 'https://api.deepcrm.live/mcp'
@@ -42,6 +44,10 @@ export const createFinanceClientFixture = async () => {
       organizationId: org.externalOrgId!, teamId: team.externalTeamId! } },
   }), mode: 'ready', primary: 'name', companyObjectId: 'native-company-' + suffix,
   recordVersion: 4, catalogVersion: 1, denyEmail: false, hideName: false, pilot: true }
+  const human = await createFinanceHumanAuthority(prisma, state.actor,
+    [team.externalTeamId!, sibling.externalTeamId!])
+  state.actor = await human.admit()
+  const hooks = { beforeProviderCall: null as null | ((tool: string) => Promise<void>) }
   const calls: Array<{ tool: string; args: Record<string, unknown>; teamId: string; viewerId: string;
     subject: string | undefined }> = []
   const rawRecord = (id: string, objectType = 'company') => ({ id,
@@ -53,12 +59,13 @@ export const createFinanceClientFixture = async () => {
   const ok = (structuredContent: unknown): McpToolResult => ({ content: [], structuredContent })
   const field = (slug: string, type = 'text') => ({ slug, name: slug, type, description: '', config: {},
     is_multi: false, is_required: false, value_source: 'stored', archived_at: null })
-  const service = createFinanceClientService({ prisma, encryptionKeyRing: 'finance-isolated-test-ring',
+  const serviceDeps: CrmProfileDeps = { prisma, encryptionKeyRing: 'finance-isolated-test-ring',
     secretResolver: { resolve: async () => null }, deepCrm: { mcpUrl: FINANCE_TEST_ENDPOINT, identity: null },
     resolveAuthorityProvider: async ({ authority: selected, viewer }) => createDeepCrmAuthorityProvider({
       mapping: null, protectedFields: [], call: async (tool, args) => {
         calls.push({ tool, args, teamId: selected.teamId, viewerId: viewer.userId,
           subject: viewer.uoaIdentity?.subject })
+        await hooks.beforeProviderCall?.(tool)
         if (state.mode === 'unavailable') throw new CustomerProviderError('UNAVAILABLE', 'fixture timeout')
         if (state.mode === 'denied') return { content: [], isError: true,
           structuredContent: { code: 'POLICY_DENIED' } }
@@ -89,7 +96,8 @@ export const createFinanceClientFixture = async () => {
         return ok({ record: rawRecord(args.id === 'merged' ? 'survivor' : String(args.id),
           args.id === 'foreign-object' ? 'location' : 'company') })
       },
-    }) })
+    }) }
+  const service = createFinanceClientService(serviceDeps)
   const app = Fastify()
   const deps = { prisma, requireActorContext: () => state.actor,
     requireUserActor: (actor: typeof state.actor) => actor.actor.actorType === 'user',
@@ -103,9 +111,10 @@ export const createFinanceClientFixture = async () => {
   registerFinanceClientRoutes(app, deps, service)
   const close = async () => {
     await app.close()
+    await human.close()
     await prisma.organization.delete({ where: { id: org.id } })
     await prisma.user.delete({ where: { id: user.id } })
     await prisma.$disconnect()
   }
-  return { prisma, app, state, calls, org, team, sibling, authority, service, close }
+  return { prisma, app, state, calls, org, team, sibling, authority, service, serviceDeps, human, hooks, close }
 }
