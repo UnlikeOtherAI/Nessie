@@ -88,8 +88,15 @@ automatically restoring edge 0.0.2179 and its running service. Normal setup stil
 failed and rolled back safely. A SYSTEM-context diagnostic proved the MSI action
 runs in session 1, with matching runtime hashes and valid publisher signatures.
 The setup correction at `ae2c3b6` permits the real SYSTEM setup identity while
-retaining session 0 for updater execution. Its new 1.0.5 signed candidate is
-building; no successful stable Windows baseline is claimed.
+retaining session 0 for updater execution. A further service setup fix requests
+SCM START access when configuring restart recovery. Signed 1.0.6 at `90dbf34`
+then installed normally with both services running and automatic. The actual
+limited desktop token still cannot authenticate its status connection: Windows
+refuses process query access to the SYSTEM broker. The public fix grants only
+read-only process/token inspection at verified broker startup; a real suspended
+process and private token regression passed on Maxis. A new signed candidate is
+being prepared. Local controls, reconnection and a stable A-to-B baseline remain
+unverified; protected state and failed-run evidence are preserved.
 
 The signed catalog publisher also now has immutable-history and interrupted
 channel-upload recovery source tests. GitHub release immutability is enabled;
