@@ -1,7 +1,7 @@
 {
   "what": {
     "heading": "Çfarë është API-ja",
-    "oneApi": "Nessie ka një API të vetme HTTP. Aplikacioni web i administratorit, klientët për macOS dhe iOS dhe daemon-i i ekzekutuesit në distancë janë klientë të zakonshëm të saj, dhe asgjë që ata mund të bëjnë nuk arrihet në ndonjë mënyrë tjetër. Është një API JSON mbi një server Fastify, nuk është GraphQL, dhe nuk ka një nëngrup të veçantë “publik”: sipërfaqja që thërrasin skriptet tuaja është sipërfaqja që thërret vetë produkti.",
+    "oneApi": "Nessie ka një API të vetme HTTP. Aplikacioni web i administratorit, klientët për macOS dhe iOS dhe Nessie Computer janë të gjithë klientë të zakonshëm të saj, dhe asgjë që ata mund të bëjnë nuk arrihet në ndonjë mënyrë tjetër. Është një API JSON mbi një server Fastify, nuk është GraphQL, dhe nuk ka një nëngrup të veçantë “publik”: sipërfaqja që thërrasin skriptet tuaja është sipërfaqja që thërret vetë produkti.",
     "versioning": "Nuk ka segment versioni në shteg. Çdo rrugë gjendet nën <code>/api</code>, përveç endpoint-it hyrës MCP <code>POST /mcp</code> dhe disa dokumenteve zbulimi <code>/.well-known/</code>. Përputhshmëria ruhet duke shtuar vetëm fusha të reja, kështu që një klient që injoron atë që nuk e njeh vazhdon të funksionojë."
   },
   "baseUrl": {
@@ -127,8 +127,8 @@
         "family": "Kostoja dhe përdorimi"
       },
       "executors": {
-        "covers": "Kompjuterët ku punojnë agjentët, mjediset e tyre, dhe kanali i lidhjes së daemon-it.",
-        "family": "Ekzekutuesit"
+        "covers": "Kompjuterët ku punojnë agjentët, mjediset e tyre dhe kanali përmes të cilit lidhet Nessie Computer.",
+        "family": "Kompjuterët"
       },
       "health": {
         "covers": "Gjallësia dhe gatishmëria, të dyja publike. <code>/api/health/ready</code> kontrollon edhe bazën e të dhënave.",
@@ -151,7 +151,7 @@
         "family": "Projektet dhe tabelat"
       },
       "runs": {
-        "covers": "Ekzekutimet e drejtpërdrejta të agjentëve: anulim, vazhdim, rinisje, lidhje me një ekzekutues.",
+        "covers": "Ekzekutimet e drejtpërdrejta të agjentëve: anulim, vazhdim, rinisje, lidhje me një kompjuter.",
         "family": "Ekzekutimet"
       },
       "search": {

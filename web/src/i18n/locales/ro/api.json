@@ -1,7 +1,7 @@
 {
   "what": {
     "heading": "Ce este API-ul",
-    "oneApi": "Nessie are un singur API HTTP. Aplicația web de administrare, clienții pentru macOS și iOS și demonul executorului la distanță sunt toți clienți obișnuiți ai acestuia, iar nimic din ce pot face ei nu este accesibil altfel. Este un API JSON peste un server Fastify, nu GraphQL, și nu are un subset separat „public”: suprafața pe care o apelează propriile dvs. scripturi este cea pe care o apelează produsul.",
+    "oneApi": "Nessie are o singură API HTTP. Aplicația web de administrare, clienții pentru macOS și iOS și Nessie Computer sunt toți clienți obișnuiți ai ei, iar nimic din ce pot face ei nu este accesibil altfel. Este o API JSON peste un server Fastify, nu GraphQL, și nu are un subset separat „public”: suprafața pe care o apelează propriile dvs. scripturi este cea pe care o apelează produsul.",
     "versioning": "Calea nu conține niciun segment de versiune. Fiecare rută se află sub <code>/api</code>, cu excepția endpoint-ului MCP de intrare, <code>POST /mcp</code>, și a câtorva documente de descoperire din <code>/.well-known/</code>. Compatibilitatea se asigură prin adăugarea doar a câmpurilor noi, astfel încât un client care ignoră ce nu recunoaște continuă să funcționeze."
   },
   "baseUrl": {
@@ -127,8 +127,8 @@
         "family": "Costuri și utilizare"
       },
       "executors": {
-        "covers": "Mașinile pe care lucrează agenții, mediile lor și canalul de asociere al demonului.",
-        "family": "Executori"
+        "covers": "Calculatoarele pe care lucrează agenții, mediile lor și canalul prin care se conectează Nessie Computer.",
+        "family": "Calculatoare"
       },
       "health": {
         "covers": "Verificarea vitalității și a disponibilității, ambele publice. <code>/api/health/ready</code> verifică și baza de date.",
@@ -151,7 +151,7 @@
         "family": "Proiecte și panouri"
       },
       "runs": {
-        "covers": "Rulările agenților în desfășurare: anulare, continuare, repornire, legare de un executor.",
+        "covers": "Rulările agenților în desfășurare: anulare, continuare, repornire, legare de un calculator.",
         "family": "Rulări"
       },
       "search": {

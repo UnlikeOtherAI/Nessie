@@ -1,7 +1,7 @@
 {
   "what": {
     "heading": "Apa itu API",
-    "oneApi": "Nessie memiliki satu API HTTP. Aplikasi web admin, klien macOS dan iOS, serta daemon eksekutor jarak jauh adalah klien biasa dari API ini, dan tidak ada yang bisa mereka lakukan yang dapat dijangkau dengan cara lain. API ini berupa JSON API di atas server Fastify, bukan GraphQL, dan tidak memiliki subset “publik” tersendiri: yang dipanggil skrip Anda sendiri adalah permukaan yang sama dengan yang dipanggil produk.",
+    "oneApi": "Nessie memiliki satu API HTTP. Aplikasi web admin, klien macOS dan iOS, serta Nessie Computer adalah klien biasa dari API ini, dan tidak ada yang bisa mereka lakukan yang dapat dijangkau dengan cara lain. Ini adalah JSON API di atas server Fastify, bukan GraphQL, dan tidak memiliki subset “publik” tersendiri: permukaan yang dipanggil skrip Anda sendiri adalah permukaan yang sama dengan yang dipanggil produk.",
     "versioning": "Tidak ada segmen versi dalam path. Setiap rute berada di bawah <code>/api</code>, kecuali endpoint MCP masuk di <code>POST /mcp</code> dan beberapa dokumen penemuan <code>/.well-known/</code>. Kompatibilitas dijaga dengan hanya pernah menambahkan field, sehingga klien yang mengabaikan hal yang tidak dikenalinya tetap bisa berfungsi."
   },
   "baseUrl": {
@@ -127,8 +127,8 @@
         "family": "Biaya dan penggunaan"
       },
       "executors": {
-        "covers": "Mesin tempat agen bekerja, lingkungannya, dan saluran pemasangan daemon.",
-        "family": "Eksekutor"
+        "covers": "Komputer tempat agen bekerja, lingkungannya, dan saluran tempat Nessie Computer terhubung.",
+        "family": "Komputer"
       },
       "health": {
         "covers": "Pemeriksaan kesiapan dan kelangsungan hidup, keduanya publik. <code>/api/health/ready</code> juga memeriksa basis data.",
@@ -151,7 +151,7 @@
         "family": "Proyek dan papan"
       },
       "runs": {
-        "covers": "Eksekusi agen yang sedang berjalan: batalkan, lanjutkan, mulai ulang, atau ikat ke eksekutor.",
+        "covers": "Eksekusi agen yang sedang berjalan: batalkan, lanjutkan, mulai ulang, atau ikat ke komputer.",
         "family": "Eksekusi"
       },
       "search": {

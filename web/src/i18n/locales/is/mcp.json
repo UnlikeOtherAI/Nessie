@@ -46,7 +46,7 @@
     },
     "tools": {
       "heading": "Að gefa fulltrúa verkfæri",
-      "projection": "Að tengja þjón afhendir verkfærin hans engum. Þegar uppsetning er gerð prófar Nessie hana og varpar hverju verkfæri sem hún auglýsir inn í verkfærisskrána, sem stjórnborðið sýnir á <code>/admin/advanced/tools</code> — innbyggð verkfæri, MCP-verkfæri, pakkaverkfæri og executor-verkfæri í einum lista, hvert með uppruna sínum og stöðu.",
+      "projection": "Að tengja þjón afhendir verkfærin hans engum. Þegar uppsetning er gerð prófar Nessie hana og varpar hverju verkfæri sem hún auglýsir inn í verkfærisskrána, sem stjórnborðið sýnir á <code>/admin/advanced/tools</code> — innbyggð verkfæri, MCP-verkfæri, pakkaverkfæri og tölvuverkfæri í einum lista, hvert með uppruna sínum og stöðu.",
       "status": "Varpað verkfæri hefur eina af þremur stöðum: <code>active</code>, <code>pending_review</code> eða <code>disabled</code>. Verkfæri úr sameiginlegri uppsetningu koma sem <code>pending_review</code> og þarf að samþykkja á þeirri síðu áður en fulltrúi sér þau, en verkfæri úr þinni eigin <code>user</code>-uppsetningu eru virk strax, því eina manneskjan sem verður fyrir áhrifum ert þú. Yfirferð er endurtekin, ekki einskiptis athöfn: ef síðari prófun kemst að því að lýsing verkfæris eða skema hefur breyst, fer það aftur í <code>pending_review</code> og er ekki boðið fram fyrr en einhver hefur litið á breytinguna.",
       "whoMayCall": "Hvaða fulltrúar mega síðan kalla á virkt verkfæri er ákveðið á tvo vegu:",
       "callItems": [

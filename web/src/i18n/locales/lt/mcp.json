@@ -46,7 +46,7 @@
     },
     "tools": {
       "heading": "Agento įrankio suteikimas",
-      "projection": "Prijungus serverį, jo įrankiai niekam automatiškai neperduodami. Įdiegus egzempliorių, Nessie jį patikrina ir kiekvieną jo skelbiamą įrankį įtraukia į įrankių registrą – tai, ką administravimo sąsaja rodo adresu <code>/admin/advanced/tools</code>: įmontuoti įrankiai, MCP įrankiai, paketų (bundle) įrankiai ir vykdytojo įrankiai viename sąraše, kiekvienas su savo šaltiniu ir būsena.",
+      "projection": "Prijungus serverį, jo įrankiai niekam nėra perduodami automatiškai. Įdiegus egzempliorių, Nessie jį patikrina ir kiekvieną jo skelbiamą įrankį įtraukia į įrankių registrą – tai, ką administravimo sąsaja rodo adresu <code>/admin/advanced/tools</code>: integruoti įrankiai, MCP įrankiai, paketų (bundle) įrankiai ir kompiuterio įrankiai viename sąraše, kiekvienas su savo šaltiniu ir būsena.",
       "status": "Projektuojamas įrankis turi vieną iš trijų būsenų: <code>active</code>, <code>pending_review</code> arba <code>disabled</code>. Įrankiai iš bendros apimties diegimo atkeliauja kaip <code>pending_review</code> ir prieš agentui juos matant turi būti patvirtinti tame puslapyje; įrankiai iš jūsų <code>user</code> apimties diegimo iš karto aktyvūs, nes vienintelis čia matomas asmuo esate jūs. Peržiūra nėra vienkartinis formalumas, o pasikartojantis: jei vėlesnis patikrinimas nustato, kad įrankio aprašymas ar schema pasikeitė, jis grįžta į <code>pending_review</code> ir nebesiūlomas, kol kas nors pažiūri į pakeitimą.",
       "whoMayCall": "Tai, kurie agentai gali kviesti aktyvų įrankį, nustatoma dviem būdais:",
       "callItems": [

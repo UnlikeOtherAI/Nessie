@@ -336,7 +336,7 @@
       "host": { "label": "الاستضافة", "value": "Docker Compose أو Terraform", "detail": "PostgreSQL 17 مع pgvector" },
       "api": { "label": "api", "value": "HTTP API", "detail": "رموز Bearer، وهي الواجهة نفسها التي تستخدمها التطبيقات" },
       "mcp": { "label": "mcp", "value": "موصّلات MCP", "detail": "اقرن Claude Code أو Codex ليعملا نيابة عنك" },
-      "executors": { "label": "المنفّذون", "value": "منفّذون عن بُعد", "detail": "أجهزة macOS وLinux وWindows" },
+      "executors": { "label": "الأجهزة", "value": "Nessie Computer", "detail": "أجهزة macOS وLinux وWindows" },
       "data": { "label": "البيانات", "value": "صُنع في الاتحاد الأوروبي", "detail": "بنيتك التحتية، وبياناتك" }
     }
   },

@@ -102,7 +102,7 @@
       "installation": "Kurulum",
       "api": "API",
       "mcp": "MCP",
-      "executors": "Uzak executor’lar"
+      "executors": "Nessie Computer"
     },
     "why": {
       "title": "Neden Nessie",
@@ -164,13 +164,13 @@
       "summary": "Nessie’yi MCP sunucularına bağlayın ve dış bir ajanı eşleştirerek sizin adınıza Nessie içinde çalışmasını sağlayın."
     },
     "executors": {
-      "navLabel": "Uzak executor’lar",
-      "title": "Uzak executor’lar",
+      "navLabel": "Nessie Computer",
+      "title": "Nessie Computer",
       "summary": "Bir ajana üzerinde çalışacağı gerçek bir bilgisayar verin: Linux, macOS veya Windows üzerinde."
     },
     "executorSetup": {
-      "navLabel": "Executor kurun",
-      "title": "Uzak bir executor kurun",
+      "navLabel": "Nessie Computer’ı kurun",
+      "title": "Nessie Computer’ı ayarlayın",
       "summary": "Nessie ajanlarıyla çalışan bir bilgisayarı kurun, eşleştirin ve yönetin."
     },
     "eu": {

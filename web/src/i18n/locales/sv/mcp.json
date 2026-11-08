@@ -46,7 +46,7 @@
     },
     "tools": {
       "heading": "Ge en agent ett verktyg",
-      "projection": "Att koppla en server ger inte dess verktyg till någon. När en instans installeras avsöker Nessie den och projicerar varje verktyg den annonserar in i verktygsregistret. Det är vad admin visar på <code>/admin/advanced/tools</code>: inbyggda verktyg, MCP-verktyg, bundle-verktyg och executor-verktyg i en lista, var och ett med sin källa och status.",
+      "projection": "Att koppla en server ger inte dess verktyg till någon. När en instans installeras avsöker Nessie den och projicerar varje verktyg den annonserar in i verktygsregistret. Det är vad admin visar på <code>/admin/advanced/tools</code>: inbyggda verktyg, MCP-verktyg, bundle-verktyg och datorverktyg i en lista, var och ett med sin källa och status.",
       "status": "Ett projicerat verktyg har en av tre statusar: <code>active</code>, <code>pending_review</code> eller <code>disabled</code>. Verktyg från en delad installation kommer som <code>pending_review</code> och måste godkännas på den sidan innan en agent ser dem. Verktyg från din egen <code>user</code>-installation är aktiva direkt, eftersom den enda person som exponeras är du. Granskningen är återkommande och inte en engångsceremoni: om en senare avsökning visar att ett verktygs beskrivning eller schema har ändrats, går det tillbaka till <code>pending_review</code> och erbjuds inte förrän någon tittar på ändringen.",
       "whoMayCall": "Vilka agenter som sedan får anropa ett aktivt verktyg avgörs på ett av två sätt:",
       "callItems": [

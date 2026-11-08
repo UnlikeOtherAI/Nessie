@@ -46,7 +46,7 @@
     },
     "tools": {
       "heading": "Dar uma ferramenta a um agente",
-      "projection": "Ligar um servidor não entrega as suas ferramentas a ninguém. Quando uma instância é instalada, o Nessie sonda-a e projeta cada ferramenta que ela anuncia para o registo de ferramentas, que é o que a admin mostra em <code>/admin/advanced/tools</code> — ferramentas incorporadas, ferramentas de MCP, ferramentas de pacotes e ferramentas do executor numa única lista, cada uma com a sua origem e o seu estado.",
+      "projection": "Ligar um servidor não entrega as suas ferramentas a ninguém. Quando uma instância é instalada, o Nessie sonda-a e projeta cada ferramenta que ela anuncia para o registo de ferramentas, que é o que a administração mostra em <code>/admin/advanced/tools</code> — ferramentas incorporadas, ferramentas MCP, ferramentas de pacotes e ferramentas de computador numa única lista, cada uma com a sua origem e o seu estado.",
       "status": "Uma ferramenta projetada tem um de três estados: <code>active</code>, <code>pending_review</code> ou <code>disabled</code>. As ferramentas de uma instalação de âmbito partilhado chegam como <code>pending_review</code> e têm de ser aprovadas nessa página antes de um agente as ver; as ferramentas da sua própria instalação de âmbito <code>user</code> ficam ativas de imediato, porque a única pessoa exposta é o próprio. A revisão é recorrente, não uma formalidade única: se uma sondagem posterior verificar que a descrição ou o esquema de uma ferramenta mudou, a ferramenta volta a <code>pending_review</code> e deixa de ser oferecida até alguém analisar a alteração.",
       "whoMayCall": "Quais os agentes que podem depois invocar uma ferramenta ativa é decidido de duas formas:",
       "callItems": [

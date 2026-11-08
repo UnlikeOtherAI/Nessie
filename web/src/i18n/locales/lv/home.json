@@ -336,7 +336,7 @@
       "host": { "label": "serveris", "value": "Docker Compose vai Terraform", "detail": "PostgreSQL 17 ar pgvector" },
       "api": { "label": "api", "value": "HTTP API", "detail": "Bearer tokeni, tas pats API, ko izmanto lietotnes" },
       "mcp": { "label": "mcp", "value": "MCP savienotāji", "detail": "Savienojiet pārī Claude Code vai Codex, lai tie strādātu jūsu vārdā" },
-      "executors": { "label": "izpildītāji", "value": "Attālinātie izpildītāji", "detail": "macOS, Linux un Windows datori" },
+      "executors": { "label": "datori", "value": "Nessie Computer", "detail": "macOS, Linux un Windows datori" },
       "data": { "label": "dati", "value": "Radīts ES", "detail": "Jūsu infrastruktūra, jūsu dati" }
     }
   },
