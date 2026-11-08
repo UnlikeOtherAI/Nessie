@@ -152,7 +152,8 @@ try {
       await screen(scenario).getByRole('navigation', { name: 'Finance', exact: true }).getByRole('link').first().waitFor()
       await page.getByRole('navigation', { name: 'Main navigation', exact: true })
         .getByRole(width === 1280 ? 'link' : 'button', { name: 'Finance', exact: true }).click()
-      const menu = page.getByRole('navigation', { name: 'Finance', exact: true })
+      const menu = width === 1280 ? page.locator('aside').getByRole('navigation', { name: 'Finance', exact: true })
+        : page.getByRole('navigation', { name: 'Finance', exact: true })
       const names = scenario === 'readonly_menu' ? { overview: 'Current access', receipts: 'Shared receipts' }
         : { overview: 'Overview', receipts: 'Receipts', transactions: 'Transactions', accounts: 'Accounts',
           invoices: 'Invoices', suppliers: 'Suppliers', schedules: 'Scheduled entries', reports: 'Reports', preferences: 'Preferences' }
@@ -305,6 +306,15 @@ try {
     assert.equal(await screen('account_locale').getByRole('combobox').inputValue(), 'en-GB')
     await capture('account_locale', 'language-preference-recovery')
     receipts.push({ width, flow: 'shared preference refusal rolls back language; ordinary reopen reads the prior choice' })
+    for (const role of ['member', 'owner']) {
+      await page.goto(`${ADMIN_URL}/e2e/finance-mock/entry.html?super=0&role=${role}&path=/finance/overview`,
+        { timeout: 180000 })
+      await page.locator('main[data-pathname="/channels"]').waitFor()
+      assert.equal(await page.locator('[data-finance-screen]').count(), 0)
+      assert.equal(await page.getByRole('navigation', { name: 'Main navigation', exact: true })
+        .getByRole(width === 1280 ? 'link' : 'button', { name: 'Finance', exact: true }).count(), 0)
+      receipts.push({ width, flow: `rollout: ${role} without superuser is denied before Finance mounts` })
+    }
     await context.close()
   }
   assert.deepEqual(runtimeErrors, [])
