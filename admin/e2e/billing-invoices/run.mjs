@@ -128,8 +128,12 @@ try {
       page.on('pageerror', (error) => errors.push(error.stack ?? String(error)))
       page.on('console', (message) => {
         // The production policy also blocks Vite's development-only HMR socket.
+        const blockedDevSocket = ['localhost', '127.0.0.1'].some((host) => message.text()
+          .startsWith(`Connecting to 'ws://${host}:${new URL(ADMIN_URL).port}/?token=`))
+          && message.text().includes('Content Security Policy directive: "connect-src ')
         if (message.type() === 'error' && !message.text().includes('/api/activity?token=')
-          && !message.text().includes('WebSocket connection') && !message.text().startsWith('[vite]')) {
+          && !message.text().includes('WebSocket connection') && !message.text().startsWith('[vite]')
+          && !blockedDevSocket) {
           errors.push(message.text())
         }
       })
