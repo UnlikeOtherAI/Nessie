@@ -8,7 +8,9 @@ const files = [
   {path:'/empty.wasm', bytes:new Uint8Array([0,97,115,109,1,0,0,0]), type:'application/wasm'},
   source('/assets/main.js', `
     import { marker, cycle } from './dependency.js';
-    reportProbe({module:marker, cycle:cycle(), meta:import.meta.url, boot:globalThis.documentProbeBoot});
+    reportProbe({module:marker, meta:import.meta.url, boot:globalThis.documentProbeBoot});
+    if (globalThis.documentProbeCompatibility) queueMicrotask(() => reportProbe({cycle:cycle()}));
+    else reportProbe({cycle:cycle()});
     const moduleKey = './lazy.js';
     const modules = {'./lazy.js': () => import('./lazy.js')};
     modules[moduleKey]().then(value => reportProbe({keyRetained:value.marker}));
