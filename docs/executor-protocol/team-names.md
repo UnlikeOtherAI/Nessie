@@ -70,5 +70,7 @@ The person's authority is decided when they claim the code in Nessie, live
 asked IDs, outage), the resolver (UOA-bound, unbound, foreign organisation,
 omitted team) and, with `DATABASE_URL` exported, the route (two teams in one
 call, a bad signature, a stale entry and a revoked executor left out, no
-writes) and the person-free `pairing/connection` claim. Run it through
-`pnpm exec turbo run test --filter=@nessie/api`.
+writes) and the person-free `pairing/connection` claim. The focused gate,
+with the pairing, owner-confirmation and rate-limit suites beside it, is
+`pnpm exec turbo run test:executor-team-names --filter=@nessie/api` with an
+exclusive migrated `DATABASE_URL` exported.
