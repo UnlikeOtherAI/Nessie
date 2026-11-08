@@ -204,7 +204,7 @@ try {
 
     // Shared Help and actual WebMCP inventory from the ordinary assistant fixture.
     await start('supplier_new', true)
-    await button('Chat').click()
+    await button('Assistant').click()
     await page.getByTestId('help-rail').filter({ visible: true }).waitFor()
     await capture('supplier-shared-help')
     if (!base) {
