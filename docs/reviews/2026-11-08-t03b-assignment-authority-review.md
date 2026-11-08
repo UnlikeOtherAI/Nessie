@@ -257,6 +257,8 @@ schema, so it does not replace a full migrated Prisma/API database qualification
 ## Verification actually performed
 
 - Committed Git object/diff/export/caller inspection; no dirty sibling reads.
+- The integrated probe disables Git replacement objects when reading its pinned
+  source, so local replacement refs cannot change the expressions it examines.
 - `git diff --check` for the exact T03B diff and review files passed.
 - `node --max-old-space-size=128 docs/reviews/2026-11-08-t03b-assignment-authority-probe.mjs`
   passed on Maxis. Peak reported RSS: 72,152 KiB, below 256 MiB. The probe reads

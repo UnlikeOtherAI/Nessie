@@ -8,7 +8,8 @@ const revision = 'e97125e9498e5f6414a48e2b83cbd60e1a36a0fd'
 const publicRevision = '2bc2a8411c68908586c6df5d3352fb82506a6d60'
 const corrected = '04f312a180e83165bdb579e990bdd25a7db3b745'
 const source = (path, commit = revision, directory = '.') => execFileSync(
-  'git', ['-C', directory, 'show', `${commit}:${path}`], { encoding: 'utf8', maxBuffer: 1024 * 1024 },
+  'git', ['--no-replace-objects', '-C', directory, 'show', `${commit}:${path}`],
+  { encoding: 'utf8', maxBuffer: 1024 * 1024 },
 ).replaceAll('\r\n', '\n')
 const functionBody = (text, name) => {
   const start = text.indexOf(`export const ${name} = `)
