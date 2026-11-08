@@ -253,8 +253,26 @@ commands, streams, HTTP forwarding and unsupported graph targets are excluded.
 Results use the same projected text envelope as MCP, capped at 128 KiB in UTF-8;
 retrying a read requires new admission.
 
-At this checkpoint the contract and three negative/serialization fixtures are
-authored; the route is not yet registered. Production composition awaits the
-parent-integrated opaque actor admission/lock producer and retained lease
-issuer/replay graph. Root owns the admin facade and WebMCP workers register the
-shared doorway. No HTTP, compiler, database or browser execution is claimed.
+`registerT3FiniteReadRoutes` is mounted by the existing executor registrar. It
+uses `requireActorContext` and `requireUserActor`, requires the selected team,
+decodes the exact original input and calls `createT3FiniteReadGateway(deps)`.
+That trusted UI constructor selects internal `{kind:'ui', actor}` and the actual
+`admitT3UiOperationTarget` / `prepareT3UiOperationAdmission` producers. The
+protected origin remains `gateway` across relay restoration; a browser payload
+cannot choose it. Delegated agents and machine/tool contexts cannot enter this
+branch. MCP retains `createT3CodingSessionToolGateway` and its persisted grant
+consumer, with no invented agent identity or browser credential.
+
+Both constructors share finite dispatch, current signed routing, encrypted
+relay, batch prelocks, operation catalog leases and result projection. The route
+returns only the bounded projected reply, propagates disconnect cancellation,
+and prevents caching. Root's `createT3FiniteReadTransport` facade and WebMCP use
+this doorway; internal/external MCP use the actor constructor. There is no
+generic HTTP execution, command retry or stream resource handle in this route.
+
+Three shared contract fixtures, three negative HTTP fixtures and the additional
+gateway boundary fixture are authored and unrun. Only bounded syntax/JSON and
+whitespace checks ran. No HTTP, compiler, database, browser, UOA/native-consent
+or held-runtime success is claimed. The integrated manual journey must exercise
+both real UI reads and both MCP callers, source and tool revocation, offline
+recovery, cancellation and late replies before this capability is qualified.

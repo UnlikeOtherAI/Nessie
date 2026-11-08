@@ -2,7 +2,8 @@ import type { Prisma } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { ExecutorT3LaneOperation, ExecutorT3LaneReply, T3EffectSelection } from '@nessie/schemas/t3-session'
 import { prepareT3OperationAdmission, consumeT3OperationAdmission, projectT3OperationResult,
-  consumeT3NativeEffectAdmission, prepareT3ActorOperationAdmission, refreshT3ActorOperationAdmission,
+  consumeT3NativeEffectAdmission, prepareT3ActorOperationAdmission, prepareT3UiOperationAdmission,
+  refreshT3ActorOperationAdmission,
   captureT3OperationReference, lockT3OperationAdmissions,
   type T3OperationAdmission } from '../authorization/operation-admission.js'
 import type { T3InitiationReference, T3OperationInitiation } from '../authorization/operation-initiation.js'
@@ -11,6 +12,7 @@ import { object, requireT3 } from './validation.js'
 
 export type T3BrokerCredential = Parameters<typeof prepareT3OperationAdmission>[1]['credential']
   | { readonly kind: 'actor'; readonly actor: AuthorizedActionContext }
+  | { readonly kind: 'ui'; readonly actor: AuthorizedActionContext }
 export type T3BrokerAuthorityServices = Parameters<typeof prepareT3OperationAdmission>[0]
 
 /** Concrete adapter to T08's live producer. Serialized references never restore
@@ -37,7 +39,9 @@ export function createT3BrokerAuthorization(services: T3BrokerAuthorityServices)
     signal = AbortSignal.timeout(5_000), initiation?: T3OperationInitiation | T3InitiationReference) => {
     // Actor ingress is a separate real admission path. It must never manufacture
     // a browser principal or send the actor's captured origin to token admission.
-    const admission = credential.kind === 'actor'
+    const admission = credential.kind === 'ui'
+      ? await prepareT3UiOperationAdmission(services, { actor: credential.actor, request }, signal)
+      : credential.kind === 'actor'
       ? await prepareT3ActorOperationAdmission(services, { actor: credential.actor, request }, signal)
       : await prepareT3OperationAdmission(services, { request, credential, ...(initiation ? { initiation } : {}) }, signal)
     return wrap(admission)
