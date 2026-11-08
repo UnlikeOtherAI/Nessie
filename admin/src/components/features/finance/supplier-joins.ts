@@ -1,4 +1,4 @@
-import { selectSupplier, settlements, type SupplierId } from './business-model'
+import { selectSupplier, settlements, type Supplier, type SupplierId } from './business-model'
 import type { FinanceSession } from './finance-records'
 import { currencyCode, currencyPrecision, getReceipt, newManualReceipt, receiptMinor, updateReceiptDomain,
   type ReceiptRecord } from './receipt-model'
@@ -6,6 +6,11 @@ import { resolveFinanceCategoryForNewUse } from './settings-model'
 
 export const supplierTaxChoices = ['Use team default', '20% VAT', 'Zero rated', 'Exempt']
 export const supplierCurrencyChoices = ['GBP', 'EUR', 'USD', 'CZK', 'JPY', 'KWD', 'Any currency']
+export const supplierAliases = (session: FinanceSession, supplierId: SupplierId): Supplier[] => {
+  const owner = selectSupplier(session, supplierId)
+  return owner ? Object.values(session.records.business.suppliers).filter(item => item.mergedInto
+    && selectSupplier(session, item.id)?.id === owner.id) : []
+}
 export const supplierDefaults = (session: FinanceSession, supplierId: SupplierId) => {
   const supplier = selectSupplier(session, supplierId)
   if (!supplier) return undefined

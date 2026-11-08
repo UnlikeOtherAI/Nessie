@@ -172,6 +172,15 @@ test('merge chooses a retained ID, preserves source snapshots and resolves alias
   session = execute(session, 'supplier_merge_confirm', 'button_1136').session
   assert.deepEqual(session.records, saved)
   assert.equal(resolveFinanceDestination('supplier_merge', session), 'supplier')
+  session = { ...session, state: { ...session.state, finance_search_suppliers: 'OfficeLab' },
+    fields: { ...session.fields, 'supplier_picker:input_1113': 'OfficeLab' } }
+  const list = presentFinanceList(projectFinanceRecords(screens.suppliers!, 'suppliers', session),
+    'suppliers', session, screens, { empty: 'No records', clear: 'Clear', count: String })
+  assert.equal(list.pagination?.total, 1)
+  assert.match(JSON.stringify(list.screen), /business-supplier-office-duplicate/)
+  const pickerView = JSON.stringify(projectFinanceRecords(screens.supplier_picker!, 'supplier_picker', session))
+  assert.match(pickerView, /business-pick-supplier-office-duplicate/)
+  assert.doesNotMatch(pickerView, /"id":"business-pick-supplier-office"/)
 })
 
 test('merge Cancel and Keep separate preserve owners and current default drafts are discarded on Back', () => {

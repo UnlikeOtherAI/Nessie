@@ -91,6 +91,11 @@ try {
     results.push({ width, runtimeErrors: errors, financeRequests: requests })
     await context.close()
   }
+  if (!baseline) {
+    assert.equal(revision.status, '', 'Final acceptance requires a clean committed source')
+    assert.equal(git('rev-parse', 'HEAD'), revision.head, 'Source revision changed during acceptance')
+    assert.equal(git('status', '--short'), '', 'Source changed during acceptance')
+  }
   await writeFile(resolve(output, 'results.json'), JSON.stringify({ revision, results,
     browser: browser.version(), url: ADMIN_URL, finishedAt: new Date().toISOString() }, null, 2))
   console.log(JSON.stringify({ revision, states: results.filter(item => item.state).length }))
