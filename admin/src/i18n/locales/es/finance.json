@@ -1,4 +1,15 @@
 {
+  "invoicePresentation": {
+    "details": "Datos de la factura",
+    "lines": "Líneas de la factura",
+    "line": "Línea {{number}}",
+    "editLines": "Editar líneas de la factura",
+    "removed": "Se ha eliminado {{name}} de este borrador. Guarda para conservar el cambio.",
+    "restoreLine": "Restaurar línea",
+    "editRemaining": "Editar la línea restante",
+    "reviewDraft": "Revisar borrador",
+    "saveDraft": "Guardar borrador"
+  },
   "title": "Finanzas",
   "loading": "Cargando página…",
   "notFound": "Esta página no existe.",

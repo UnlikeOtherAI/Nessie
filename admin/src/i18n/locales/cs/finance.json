@@ -1,4 +1,15 @@
 {
+  "invoicePresentation": {
+    "details": "Údaje faktury",
+    "lines": "Položky faktury",
+    "line": "Položka {{number}}",
+    "editLines": "Upravit položky faktury",
+    "removed": "Položka {{name}} byla z konceptu odstraněna. Změnu zachováte uložením.",
+    "restoreLine": "Obnovit položku",
+    "editRemaining": "Upravit zbývající položku",
+    "reviewDraft": "Zkontrolovat koncept",
+    "saveDraft": "Uložit koncept"
+  },
   "title": "Finance",
   "loading": "Načítání stránky…",
   "notFound": "Tato stránka neexistuje.",

@@ -1,0 +1,20 @@
+{
+  "extends": "../../../tsconfig.json",
+  "compilerOptions": {
+    "types": ["node", "vite/client"],
+    "resolveJsonModule": true,
+    "baseUrl": "../../../..",
+    "paths": {
+      "@nessie/client-core": ["packages/client-core/src/index.ts"],
+      "@nessie/schemas": ["packages/schemas/src/index.ts"],
+      "@nessie/schemas/*": ["packages/schemas/src/*"],
+      "@nessie/screen-bar": ["packages/screen-bar/src/index.ts"],
+      "@nessie/executor-protocol": ["executor/packages/protocol/src/index.ts"],
+      "@nessie/executor-protocol/*": ["executor/packages/protocol/src/*"],
+      "@unlikeotherai/billing-statement-protocol": ["packages/billing-statement-protocol/src/index.ts"]
+    }
+  },
+  "include": ["../../../test/finance-session-invoice-presentation.test.ts",
+    "../../../src/components/features/finance/FinanceMockScreen.tsx"],
+  "exclude": []
+}

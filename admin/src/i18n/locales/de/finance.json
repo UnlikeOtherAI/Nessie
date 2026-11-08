@@ -1,4 +1,15 @@
 {
+  "invoicePresentation": {
+    "details": "Rechnungsdetails",
+    "lines": "Rechnungspositionen",
+    "line": "Position {{number}}",
+    "editLines": "Rechnungspositionen bearbeiten",
+    "removed": "{{name}} wurde aus diesem Entwurf entfernt. Speichern Sie, um die Änderung zu übernehmen.",
+    "restoreLine": "Position wiederherstellen",
+    "editRemaining": "Verbleibende Position bearbeiten",
+    "reviewDraft": "Entwurf prüfen",
+    "saveDraft": "Entwurf speichern"
+  },
   "title": "Finanzen",
   "loading": "Seite wird geladen…",
   "notFound": "Diese Seite existiert nicht.",
