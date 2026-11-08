@@ -1,6 +1,6 @@
 # Connecting Clients and Finance
 
-Status: revised after adversarial round 4 of 6. This is a proposed implementation contract, not a claim that Finance is live.
+Status: revised after adversarial round 5 of 6. This is a proposed implementation contract, not a claim that Finance is live.
 
 ## Decision
 
@@ -136,7 +136,7 @@ The implementation sequence supplies module boundaries, dependencies, rollout/ro
 
 ## Evaluation checklist
 
-The [116-case implementation checklist](evaluations.md) is the authoritative acceptance register. Every box is deliberately unchecked and names its owning work package, fixture, action, expected result, negative assertion and evidence. Each completed case must record the implementation revision, environment and observed result. A source review or green unit suite cannot pass a user-journey case.
+The [117-case implementation checklist](evaluations.md) is the authoritative acceptance register. Every box is deliberately unchecked and names its owning work package, fixture, action, expected result, negative assertion and evidence. Each completed case must record the implementation revision, environment and observed result. A source review or green unit suite cannot pass a user-journey case.
 
 The checklist covers reference identity, permissions and redaction, reciprocal UI, draft recovery, exact money, correction capacity, imports/provider mirrors, operation recovery, agent behavior, time-correct forecasts, empirical model gates, localisation, file processing and rollout. The [implementation sequence](implementation.md) defines dependencies and what each tranche can safely expose.
 
@@ -150,4 +150,4 @@ Pipeline/contracts, recognised-revenue accounting, profitability, cross-team mod
 
 The requested process is six rounds, five independent Sol reviewers per round: data authority/architecture; UI and product flow; accounting/provider integrity; forecasts/data quality; security/agent access/reliability/evaluation. Each later round receives the revised plan and explicit dispositions of the previous findings. New tasks are used for every re-check. Review reports are stored under reviews; the coordinator integrates and decides rather than silently treating every suggestion as a requirement.
 
-Rounds 1–4: complete, twenty reports integrated with explicit dispositions. Rounds 5–6: not started. The decision register distinguishes accepted decisions, corrected factual premises and deliberate release gates. Review completion never implies a green implementation evaluation.
+Rounds 1–5: complete, twenty-five reports integrated with explicit dispositions. Round 6: not started. The decision register distinguishes accepted decisions, corrected factual premises and deliberate release gates. Review completion never implies a green implementation evaluation.

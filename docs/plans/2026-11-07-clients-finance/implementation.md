@@ -22,11 +22,13 @@ All items are future work. Dependencies are intentional: no Finance effect is en
 | W08 shared client finance | Authorised per-client lists, independent balances/states and source drill-through shared between Clients and Finance | Relevant W07 capabilities | SEC-003–007, MONEY-001–005/012/014, UI-001/004 |
 | W09 P4 dated schedule | Point-in-time event inputs, exact per-currency contributions, overdue/unplaced/disputed states, source completeness and isolated scenarios | W07e/W08 | FORECAST-001–005/008/014/015 |
 | W10 P5 learned prediction | Frozen eligible data/history, horizon cash-amount-only protocol, baselines, support/calibration gates, versioned outputs and rollback; timing/risk require separate admission | W09 plus matured permitted data | FORECAST-009–014 |
-| W11 agent parity | Each enabled business capability reaches its structured supported interfaces; page assistant retains browser-only execution identity and truthful receipts | Alongside each W04–W10 capability | AGENT-001–003, SEC-001–012, corresponding business cases |
+| W11 agent parity | Each enabled business capability reaches its structured supported interfaces; page assistant retains browser-only execution identity and truthful receipts | Alongside each W04–W10 capability | AGENT-001–003, SEC-001–017 as applicable, corresponding business cases |
 | W13 later commercial pipeline | Explicit DeepCRM opportunity/contract mapping, native source UI/tool support, net conversion allocations and scenario-only probability/timing; preserve existing CRM ownership. Separate future capability, not required for P1–P5 receivables/collection delivery | Verified live schema and conversion contract plus W08/W09; independent of learned-model admission | FORECAST-006 |
 | W12 rollout and operation | Capability-gated deployment, reference migration, recovery/retention, focused checks, field documentation and external evidence | Per released tranche | OPS-001–008, REC-006, UI-012/013 |
 
 Before enabling W07b native issuance, W07e must supply the supported correction path; implementation ordering can remain W07b then W07e behind the same disabled writer gate. Each writer owns operation-outcome recovery from its first release, distinct from W07f statement reconciliation. The operations.md contracts and refinement evaluations are part of these package acceptance sets. W02 owns the reference/permission interfaces; historical-document evaluations assigned to it are downstream W05/W06 evidence, not a claim that W02 alone can pass them.
+
+W05 maps Finance sources into existing ConsumedSourceSink/disclosure authority; W11 must pass SEC-017 for every enabled Finance agent read, preserving legitimate live requested sharing and destination limits for unattended work.
 
 FORECAST-007 is owned by W11 and runs alongside the first enabled live Finance answer interface, including W09/W10: unsupported pipeline must be refused without inferred sales. It is not deferred with W13.
 
