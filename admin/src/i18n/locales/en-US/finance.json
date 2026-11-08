@@ -187,6 +187,8 @@
     "invalidSplit": "{{name}} · {{amount}}: excluded; category allocations do not match the transaction.",
     "transfer": "{{name}} · {{amount}}: transfer principal is excluded from income and spending.",
     "adjustment": "{{name}} · {{amount}}: balance adjustment is excluded from income and spending.",
-    "deletedSource": "{{name}} · {{amount}} · {{date}}: the source was deleted; the saved result retains its original amount."
+    "deletedSource": "{{name}} · {{amount}} · {{date}}: the source was deleted; the saved result retains its original amount.",
+    "partialTotals": "Totals include only entries with valid conversions. Review the excluded entries before using this report.",
+    "noConverted": "No converted amounts are available for this selection."
   }
 }

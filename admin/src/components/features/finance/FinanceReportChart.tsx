@@ -7,7 +7,7 @@ const colours = ['var(--accent)', 'var(--tx2)', 'var(--success)', 'var(--warning
 /** Same responsive Recharts/token pattern as the existing dashboard charts. Tables retain exact values. */
 export const FinanceReportChart = ({ chart }: { chart: ReportChartData }) => {
   const { t } = useTranslation('finance')
-  if (!chart.points.length) return <p>{t('reports.noData')}</p>
+  if (!chart.points.length) return <p>{t(chart.emptyKey ?? 'reports.noData')}</p>
   return <div className="grid min-w-0 gap-5">{[...new Set(chart.points.map(point => point.currency))].map(currency => {
     const points = chart.points.filter(point => point.currency === currency)
     const series = [...new Set(points.map(point => point.series))]

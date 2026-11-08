@@ -187,6 +187,8 @@
     "invalidSplit": "{{name}} · {{amount}}: excluido; el reparto por categoría no coincide con la transacción.",
     "transfer": "{{name}} · {{amount}}: el principal transferido se excluye de ingresos y gastos.",
     "adjustment": "{{name}} · {{amount}}: el ajuste de saldo se excluye de ingresos y gastos.",
-    "deletedSource": "{{name}} · {{amount}} · {{date}}: la fuente se eliminó; el resultado guardado conserva el importe original."
+    "deletedSource": "{{name}} · {{amount}} · {{date}}: la fuente se eliminó; el resultado guardado conserva el importe original.",
+    "partialTotals": "Los totales solo incluyen registros con conversiones válidas. Revisa los registros excluidos antes de usar el informe.",
+    "noConverted": "No hay importes convertidos disponibles para esta selección."
   }
 }

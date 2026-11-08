@@ -187,6 +187,8 @@
     "invalidSplit": "{{name}} · {{amount}}: escluso; la ripartizione per categoria non corrisponde alla transazione.",
     "transfer": "{{name}} · {{amount}}: il capitale trasferito è escluso da entrate e spese.",
     "adjustment": "{{name}} · {{amount}}: la rettifica del saldo è esclusa da entrate e spese.",
-    "deletedSource": "{{name}} · {{amount}} · {{date}}: la fonte è stata eliminata; il risultato salvato conserva l’importo originale."
+    "deletedSource": "{{name}} · {{amount}} · {{date}}: la fonte è stata eliminata; il risultato salvato conserva l’importo originale.",
+    "partialTotals": "I totali includono solo registrazioni con conversioni valide. Controlla le registrazioni escluse prima di usare il rapporto.",
+    "noConverted": "Non sono disponibili importi convertiti per questa selezione."
   }
 }

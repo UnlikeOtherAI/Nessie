@@ -187,6 +187,8 @@
     "invalidSplit": "{{name}} · {{amount}}: ausgeschlossen; die Kategorieaufteilung stimmt nicht mit der Transaktion überein.",
     "transfer": "{{name}} · {{amount}}: der Überweisungsbetrag ist von Einnahmen und Ausgaben ausgeschlossen.",
     "adjustment": "{{name}} · {{amount}}: die Saldoanpassung ist von Einnahmen und Ausgaben ausgeschlossen.",
-    "deletedSource": "{{name}} · {{amount}} · {{date}}: die Quelle wurde gelöscht; das gespeicherte Ergebnis behält den ursprünglichen Betrag."
+    "deletedSource": "{{name}} · {{amount}} · {{date}}: die Quelle wurde gelöscht; das gespeicherte Ergebnis behält den ursprünglichen Betrag.",
+    "partialTotals": "Summen enthalten nur Einträge mit gültiger Umrechnung. Prüfen Sie ausgeschlossene Einträge, bevor Sie den Bericht verwenden.",
+    "noConverted": "Für diese Auswahl sind keine umgerechneten Beträge verfügbar."
   }
 }

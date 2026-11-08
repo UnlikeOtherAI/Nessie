@@ -30,7 +30,8 @@ recursively frozen version-1 `FinanceReportSnapshot` with:
 - Stable source movement IDs and revisions, original string amounts/currencies,
   signed minor units, committed category allocations, exact dated conversion
   provenance and explicit exclusions.
-- Income, net spending and difference in reporting-currency minor units,
+- Income, net spending and difference in reporting-currency minor units with
+  an explicit `totals.complete` flag,
   category totals with source IDs, and daily cash-movement counts.
 - Original-currency balances at the end date, opening amounts/dates and the
   contributing cash identities/amounts. Archived accounts retain history.
@@ -102,7 +103,9 @@ in bounded 60-second attempts and releases it in `finally`.
 ## Remaining verification and limits
 
 The final report will name exact product revision/tree, desktop/phone flows,
-matching base/final captures and any discovered limitations. This checkpoint
-alone does not claim browser acceptance. Unified PR/checks, shared layout,
+matching base/final captures and any discovered limitations. An initial headless run passed 34 base and 42 implementation receipts at
+1280/390 pixels with zero page errors or Finance API requests. Inspection found
+stale analysis headings and an all-missing-rate zero display; those are corrected,
+and expanded final captures are pending below. Unified PR/checks, shared layout,
 home/agent/export consumers and jurisdiction-specific accountant readiness
 remain outside this tranche. No live SSO/native/provider readiness is claimed.

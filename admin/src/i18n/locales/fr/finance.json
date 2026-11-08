@@ -187,6 +187,8 @@
     "invalidSplit": "{{name}} · {{amount}} : exclu ; la répartition par catégorie ne correspond pas à la transaction.",
     "transfer": "{{name}} · {{amount}} : le principal du virement est exclu des recettes et dépenses.",
     "adjustment": "{{name}} · {{amount}} : l’ajustement du solde est exclu des recettes et dépenses.",
-    "deletedSource": "{{name}} · {{amount}} · {{date}} : la source a été supprimée ; le résultat enregistré conserve le montant initial."
+    "deletedSource": "{{name}} · {{amount}} · {{date}} : la source a été supprimée ; le résultat enregistré conserve le montant initial.",
+    "partialTotals": "Les totaux incluent uniquement les écritures dont la conversion est valide. Vérifiez les écritures exclues avant d’utiliser ce rapport.",
+    "noConverted": "Aucun montant converti n’est disponible pour cette sélection."
   }
 }

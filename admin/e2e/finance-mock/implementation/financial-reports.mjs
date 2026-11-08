@@ -1,3 +1,4 @@
+import { reportCashEffects } from './financial-report-effects.mjs'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { mkdir, writeFile } from 'node:fs/promises'
@@ -64,6 +65,7 @@ try {
     const row = async text => page.getByRole('row').filter({ hasText: text })
       .or(page.getByRole('button', { name: new RegExp(text) })).first().click()
     const capture = async name => {
+      await page.mouse.move(0, 0)
       await page.locator('.admin-page-body').evaluateAll(nodes => nodes.forEach(node => { node.scrollTop = 0 }))
       await page.screenshot({ path: resolve(output, `${name}-${width}.png`), fullPage: false, animations: 'disabled' })
       if (['analysis-editor', 'analysis-preview', 'activity', 'categories', 'november-income'].includes(name)) {
@@ -155,7 +157,20 @@ try {
     await menu('Transactions'); await wait('transactions');
     await page.getByLabel('Search transactions', { exact: true }).fill('Euro cloud services'); await row('Euro cloud services'); await wait('eur_cloud_transaction')
     await capture('rate-corrected-source')
+    await reportCashEffects({ page, menu, row, click, wait, capture, base })
+    if (base) {
+      await menu('Reports'); await page.getByLabel('Reporting currency', { exact: true }).selectOption('EUR')
+      await row('Income and spending'); await wait('report_income'); await capture('eur-report')
+      await menu('Preferences'); await row('Reporting'); await wait('reporting_preferences')
+      await page.getByLabel('Reporting currency', { exact: true }).selectOption('CZK')
+      await page.getByLabel('Reporting timezone', { exact: true }).selectOption('Europe/Prague')
+      await page.getByLabel('Financial year begins', { exact: true }).selectOption('April')
+      await click('Save preferences'); await wait('preferences'); await menu('Reports'); await row('Income and spending')
+      await wait('report_income'); await capture('saved-preferences-report')
+    }
     if (!base) {
+      await menu('Transactions'); await page.getByLabel('Search transactions', { exact: true }).fill('Euro cloud services')
+      await row('Euro cloud services'); await wait('eur_cloud_transaction')
       await screen('eur_cloud_transaction').getByText(/1 EUR = 0.90 GBP/).waitFor()
       await menu('Reports'); await page.getByLabel('Reporting currency', { exact: true }).selectOption('EUR')
       await row('Income and spending'); await wait('report_income'); await capture('eur-report')
