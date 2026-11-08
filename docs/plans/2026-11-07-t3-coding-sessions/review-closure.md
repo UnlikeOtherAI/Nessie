@@ -373,6 +373,15 @@ or legacy sessions cannot be stamped retroactively. The committed codecs,
 paired-mode proof, uncertain-start recovery and positive/negative functional
 qualification remain pending; this direction is not wire approval or closure.
 
+The independent [T03C source review](../../reviews/2026-11-08-t03c-original-custody-source-review.md)
+at `4bc8492d7a507996659bb481d63cd633383a8e0b` is integrated through
+`356b53f0fd5bf39c31e5e3e1de2ace1f89e32a8b`. It confirms that bridge gap and
+corroborates prepared-target revival in committed source. Root reran its nine
+bounded source probes with a 128 MiB heap and 72,496 KiB peak RSS; no package,
+authority or service was invoked. The probes preserve evidence of the reviewed
+defects and existing fences. They do not qualify the proposed repair, unpublished
+correction SQL, module linking, provider behavior or native eligibility.
+
 T03C's own frozen setup, four audited private package producers, Prisma client
 generation and normal deployment of all 749 migrations to both isolated targets
 have passed. The correction SQL remains uncommitted pending functional and
