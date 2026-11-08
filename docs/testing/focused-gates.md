@@ -17,6 +17,10 @@ Finance home/Retail consumer acceptance runs locally and headless with
 `node admin/e2e/finance-mock/implementation/home-retail.mjs`; its exact-base mode,
 shared verification mutex, ordinary shell flows and external evidence are
 documented in [the home/Retail handoff](finance-mock/completeness-20261107/implementation/home-retail.md).
+Home/access page finishing uses the same unit gate and local-only
+`admin/e2e/finance-mock/page-finishing/01-verify.ps1 -Mode before|after|checks`;
+its 43-page dispositions and matching required-base captures are recorded in
+[the family report](finance-mock/completeness-20261107/page-finishing/01-home-access.md).
 Finance menus/header/copy/language: the same gate includes `finance-session-chrome.test.ts`;
 local headless `node --import tsx admin/e2e/finance-mock/implementation/chrome.mjs` and
 `chrome-copy.mjs` follow the [chrome verification contract](finance-mock.md#local-verification).

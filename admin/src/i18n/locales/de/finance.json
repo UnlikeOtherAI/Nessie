@@ -272,7 +272,12 @@
     "date": "Datum",
     "total": "Gesamtbetrag in Originalwährung",
     "currency": "Originalwährung",
-    "category": "Kategorie"
+    "category": "Kategorie",
+    "accountName": "Kontoname",
+    "accountCurrency": "Kontowährung",
+    "openingBalance": "Anfangssaldo",
+    "noAccounts": "Retail hat noch keine Konten. Fügen Sie das erste Konto für dieses Team hinzu.",
+    "noReceipts": "Retail hat noch keine Belege. Fügen Sie ein Original zur Prüfung hinzu."
   },
   "cashJoins": {
     "cancelTask": "Transaktionsaufgabe abbrechen",
