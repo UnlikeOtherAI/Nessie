@@ -42,7 +42,8 @@ try {
       await writeFile(resolve(output, `${name}-${width}.txt`), await page.locator('body').innerText())
       return file
     }
-    const record = (id, expected, observed, screenshots = []) => results.push({ id, width, expected, observed, screenshots })
+    const record = (id, expected, observed, screenshots = []) => results.push({ id, width, expected, observed,
+      screenshots })
     const scenario = async (name, run) => {
       try { await run(); console.log(`${width}: ${name}`) } catch (error) {
         errors.push({ width, scenario: name, error: String(error) })

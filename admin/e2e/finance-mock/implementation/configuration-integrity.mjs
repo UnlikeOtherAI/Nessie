@@ -82,7 +82,8 @@ try {
       const scroller = await owner
       if (await scroller.count()) await scroller.evaluate(element => { element.scrollTop = 0 })
       await page.screenshot({ path: resolve(output, `${name}-${width}.png`), animations: 'disabled' })
-      const overflow = await scroller.count() ? await scroller.evaluate(element => element.scrollHeight > element.clientHeight + 1) : false
+      const overflow = await scroller.count() ? await scroller.evaluate(element => element.scrollHeight > element
+        .clientHeight + 1) : false
       if (overflow) {
         await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
         await page.screenshot({ path: resolve(output, `${name}-lower-${width}.png`), animations: 'disabled' })

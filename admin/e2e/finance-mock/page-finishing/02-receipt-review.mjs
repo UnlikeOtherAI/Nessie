@@ -48,9 +48,11 @@ try {
     const active = id => page.locator(`[data-finance-screen="${id}"]`).filter({ visible: true }).last()
     const settle = async () => page.evaluate(async () => {
       await document.fonts.ready
-      await Promise.all([...document.images].filter(image => image.getClientRects().length).map(image => image.decode()))
+      await Promise.all([...document.images].filter(image => image.getClientRects().length).map(image => image
+        .decode()))
       await (await import('/src/navigation/transition-state.ts')).whenStackSettled()
-      await Promise.all(document.getAnimations().filter(animation => animation.effect?.getTiming().iterations !== Infinity)
+      await Promise.all(document.getAnimations().filter(animation => animation.effect?.getTiming()
+        .iterations !== Infinity)
         .map(animation => animation.finished.catch(() => undefined)))
     })
     const at = async id => {
@@ -236,7 +238,8 @@ try {
     checkoutRevision: git('rev-parse', 'HEAD'), status: git('status', '--porcelain'), base,
     sourceMode: base ? 'immutable complete admin/src loading from required base'
       : 'assigned clean worktree', host: process.env.COMPUTERNAME, browser: browser.version(), headless: true,
-    loadedBaseSources: Object.fromEntries(loadedBaseSources), pages, captures, flows, errors, consoleErrors, requests }, null, 2))
+    loadedBaseSources: Object.fromEntries(loadedBaseSources), pages, captures, flows, errors, consoleErrors,
+      requests }, null, 2))
   console.log(`PASS ${pages.length} assigned layouts; ${flows.length} ordinary flows; ${captures.length} captured states`)
 } catch (error) {
   await writeFile(resolve(output, 'failure.json'), JSON.stringify({ error: String(error), errors, consoleErrors, requests, pages, captures, flows }, null, 2))

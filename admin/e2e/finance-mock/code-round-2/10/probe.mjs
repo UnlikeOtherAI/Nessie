@@ -64,7 +64,8 @@ let s = fresh();
 let action = click(s, 'transaction_filters', 'button_600'); s = action.session;
 result('C10-001-default-filter', 'Default min=max=120 GBP produces one OfficeLab row',
   view(action.destination, s).pagination.total === 1,
-  { destination: action.destination, pagination: view(action.destination, s).pagination, rows: rows(action.destination, s) });
+  { destination: action.destination, pagination: view(action.destination, s).pagination, rows: rows(action
+    .destination, s) });
 s = field(s, 'transaction_filters', 'select_591', 'Euro account');
 s = field(s, 'transaction_filters', 'select_3314', 'EUR');
 s = field(s, 'transaction_filters', 'input_3312', '29.00');
@@ -189,7 +190,8 @@ const coverage = pages.map(id => ({ id, nodes: nodes(view(id, fresh()).screen, f
     .map(n => ({ id: n.id, actions: n.interaction })) }));
 const output = { revision, sourceRepo: repo, environment: { platform: process.platform, node: process.version },
   method: 'Immutable modules transpiled in memory; no React/browser/upstream execution', loaded, coverage, checks,
-  totals: { checks: checks.length, passed: checks.filter(c => c.pass).length, failed: checks.filter(c => !c.pass).length } };
+  totals: { checks: checks.length, passed: checks.filter(c => c.pass).length, failed: checks.filter(c => !c.pass)
+    .length } };
 const directory = String.raw`D:\BuildArtifacts\nessie\finance-completeness-20261107\code-round-2\10-transaction-lists-calendar`;
 mkdirSync(directory, { recursive: true });
 writeFileSync(join(directory, 'probe-results.json'), JSON.stringify(output, null, 2));

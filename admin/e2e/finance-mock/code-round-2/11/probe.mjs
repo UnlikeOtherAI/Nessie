@@ -49,7 +49,7 @@ const api = async name => {
   if (mod.status === 'linked') await mod.evaluate()
   return mod.namespace
 }
-const { applyFinanceCommand, resolveFinanceDestination } = await api('finance-transition')
+const { applyFinanceCommand } = await api('finance-transition')
 const { initialFinanceRecords } = await api('finance-records')
 const { projectFinanceRecords } = await api('finance-record-presentation')
 const { setFinanceSearch, presentFinanceList } = await api('finance-search')
@@ -217,7 +217,8 @@ const inventory = ownedPages.map(id => {
   actions: body.filter(n => n.interaction?.some(a => a.type === 'navigation'))
     .map(n => ({ id: n.id, label: n.props?.label, actions: n.interaction })),
   originalPhoneOnlyFields: fieldNodes(originalPhone).map(n => n.id).filter(id => !desktopFields.has(id)),
-  originalPhoneOnlyBodyTargets: [...new Set(originalPhone.flatMap(targets))].filter(route => !desktopTargets.has(route)),
+  originalPhoneOnlyBodyTargets: [...new Set(originalPhone.flatMap(targets))].filter(route => !desktopTargets.has(
+    route)),
   phoneContext: mobile[`m_${id}`].context.map(n => ({ id: n.id, targets: targets(n) })),
   canonicalBodyMatchesPhone: JSON.stringify(financeInventory(desktop, mobile)[`m_${id}`].content)
     === JSON.stringify(desktop[id].content) }

@@ -79,7 +79,8 @@ try {
       const segments = []
       const scroll = await scroller.count() ? await scroller.evaluate(element => ({ height: element.clientHeight,
         maximum: element.scrollHeight - element.clientHeight, top: element.scrollTop })) : undefined
-      const stops = scroll ? [...new Set([0, ...Array.from({ length: Math.ceil(scroll.maximum / Math.max(1, scroll.height - 80)) },
+      const stops = scroll ? [...new Set([0, ...Array.from({ length: Math.ceil(scroll.maximum / Math.max(1, scroll
+        .height - 80)) },
         (_, index) => Math.min(scroll.maximum, (index + 1) * Math.max(1, scroll.height - 80)))])] : [0]
       for (const [index, top] of stops.entries()) {
         if (scroll) await scroller.evaluate((element, top) => { element.scrollTop = top }, top)

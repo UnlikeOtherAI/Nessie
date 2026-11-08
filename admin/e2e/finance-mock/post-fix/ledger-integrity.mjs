@@ -124,7 +124,8 @@ try {
       const observed = await inspect()
       assert.equal(observed.status, 'observed')
       assert.ok(observed.value.controls.some(item => item.name === 'Review and reopen statement'))
-      receipts.push({ width, webmcp: observed.value.controls.map(item => ({ name: item.name, operations: item.operations })) })
+      receipts.push({ width, webmcp: observed.value.controls.map(item => ({ name: item.name, operations: item
+        .operations })) })
       await click('Review and reopen statement', 'reconcile_reopen'); await capture('reopen-review')
       await click('Keep reconciled', 'transaction_new')
       assert.equal(await field('Amount · GBP').inputValue(), '10.00')

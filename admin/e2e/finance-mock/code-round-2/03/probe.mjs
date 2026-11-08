@@ -64,7 +64,8 @@ const store = await importPinned('mock-store.ts')
 const initial = () => ({ state: { ...manifest.defaults }, fields: {}, savedFields: {},
   records: records.initialFinanceRecords(), epoch: 0, menuScreen: 'overview' })
 const nodes = items => items.flatMap(node => [node, ...nodes(node.children ?? [])])
-const find = (screen, id) => nodes([...desktop[screen].content, ...desktop[screen].context]).find(node => node.id === id)
+const find = (screen, id) => nodes([...desktop[screen].content, ...desktop[screen].context]).find(node => node
+  .id === id)
 const act = (session, screen, id) => {
   const node = find(screen, id)
   if (!node) throw new Error(`Missing authored control ${screen}/${id}`)
@@ -79,7 +80,8 @@ const shown = (items, session) => items.flatMap(node => !types.visibleNode(node,
 const body = (screen, session) => shown(rendered(screen, session).content, session)
 const text = (screen, session, id) => body(screen, session).find(node => node.id === id)?.text
 const actualField = (screen, session, id) => session.fields[`${screen}:${id}`]
-  ?? receipt.receiptFieldValues(screen, session)[id] ?? find(screen, id)?.props?.value ?? find(screen, id)?.props?.placeholder
+  ?? receipt.receiptFieldValues(screen, session)[id] ?? find(screen, id)?.props?.value ?? find(screen,
+    id)?.props?.placeholder
 const observations = []
 const record = (id, expectation, passed, actual) => observations.push({ id, expectation, passed, actual })
 
@@ -115,7 +117,8 @@ for (const [screen, amountId, amount, saveId, readyId, summaryId, supplierId] of
   record(`${screen}-back`, 'Completed review remains Ready through authored Back and resolving its ordinary route',
     screen === 'receipt_fx' ? returned.destination === 'receipts' && listRows.length === 1
       : !body(screen, returned.session).some(node => node.text === 'Needs review'),
-    { backDestination: returned.destination, resolvedEditor: transition.resolveFinanceDestination(screen, returned.session),
+    { backDestination: returned.destination, resolvedEditor: transition.resolveFinanceDestination(screen, returned
+      .session),
       badge: body(screen, returned.session).find(node => node.component === 'badge'), stateChanged: JSON.stringify(initial().state) !== JSON.stringify(result.session.state) })
   if (screen === 'receipt_fx') {
     const alternate = act(result.session, 'supplier_eurotrain', 'section_3224')
@@ -186,7 +189,8 @@ record('line-cancel', 'Cancel adds no record and clears the cancelled draft for 
 const afterFirst = act(draft(), 'receipt_line_new', 'button_342')
 const afterSecond = act(afterFirst.session, 'receipt_line_new', 'button_342')
 record('line-repeat', 'Repeated consumed Save cannot append a second line', afterSecond.session.records.receiptLines.length === 1,
-  { firstCount: afterFirst.session.records.receiptLines.length, secondCount: afterSecond.session.records.receiptLines.length,
+  { firstCount: afterFirst.session.records.receiptLines.length, secondCount: afterSecond.session.records
+    .receiptLines.length,
     firstDraftRetired: !Object.keys(afterFirst.session.fields).some(key => key.startsWith('receipt_line_new:')) })
 let kwdOffice = field(initial(), 'receipt_review', 'select_289', 'KWD — Kuwaiti dinar')
 kwdOffice = act(kwdOffice, 'receipt_review', 'button_301').session
@@ -238,7 +242,8 @@ record('currency-doorways', 'Currency precision families have an inbound ordinar
   edges.filter(edge => !review(edge.screen) && isolated.includes(edge.route)))
 const pageInventory = ownedPages.map(id => {
   const mobileCanonical = inventory.financeInventory(desktop, mobile)[`m_${id}`]
-  return { id, canonicalPhoneBodyMatchesDesktop: JSON.stringify(mobileCanonical.content) === JSON.stringify(desktop[id].content),
+  return { id, canonicalPhoneBodyMatchesDesktop: JSON.stringify(mobileCanonical.content) === JSON.stringify(
+    desktop[id].content),
     fields: body(id, initial()).filter(node => ['input', 'select', 'checkbox'].includes(node.component)),
     actions: edges.filter(edge => edge.screen === id),
     mobileOriginalFields: nodes(mobile[`m_${id}`].content).filter(node => ['input', 'select', 'checkbox'].includes(node.component)).map(node => node.id) }
@@ -255,7 +260,8 @@ record('team-retirement', 'Retiring admitted team generation clears receipt draf
   retired.records.receiptLines.length === 0 && Object.keys(retired.fields).length === 0
     && returned.records.receiptLines.length === 0 && retired.epoch > before.epoch,
   { beforeLines: before.records.receiptLines.length, afterLines: retired.records.receiptLines.length,
-    afterFields: retired.fields, returnedLines: returned.records.receiptLines.length, epochs: [before.epoch, retired.epoch, returned.epoch] })
+    afterFields: retired.fields, returnedLines: returned.records.receiptLines.length, epochs: [before.epoch, retired
+      .epoch, returned.epoch] })
 const output = { revision, reportWorktreeBase: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
   host: process.env.COMPUTERNAME, node: process.version, kind: 'Pinned pure-code probe; no UI/upstream execution',
   observations, pageInventory, sources: [...sources].map(([file, source]) => ({ file,

@@ -56,7 +56,8 @@ const table = (screen, session, id) => visibleNodes(screen, session).find(item =
 const labels = { empty: 'No matching records', clear: 'Clear search', count: count => `${count} matches` }
 const list = (screen, session, page, limit) => {
   const result = api.presentFinanceList(projected(screen, session), screen, session, desktop, labels, page, limit)
-  return { rows: api.financeRecordNodes(result.screen, session.state).map(item => api.financeNodeText(item, session.state)),
+  return { rows: api.financeRecordNodes(result.screen, session.state).map(item => api.financeNodeText(item, session
+    .state)),
     pagination: result.pagination }
 }
 const results = []
@@ -210,7 +211,8 @@ const inventory = pages.map(id => {
     .map(item => ({ id: item.id, label: item.props?.label, actions: item.interaction }))
   const canonical = api.financeInventory(desktop, mobile)[`m_${id}`]
   return { id, desktopFields: fields(desk), phoneFields: fields(phone), desktopActions: actions(desk),
-    phoneActions: actions(phone), canonicalUsesDesktopBody: JSON.stringify(canonical.content) === JSON.stringify(desktop[id].content) }
+    phoneActions: actions(phone), canonicalUsesDesktopBody: JSON.stringify(canonical.content) === JSON.stringify(
+      desktop[id].content) }
 })
 const summary = { revision, repository, reportWorktree: process.cwd(), node: process.version,
   method: 'Pinned git blobs, built-in TypeScript stripping and in-memory VM; pure reducers/projections only. No browser or upstream execution.',

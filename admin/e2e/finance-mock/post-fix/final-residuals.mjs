@@ -173,7 +173,8 @@ try {
       assert.ok(handoff.supplierObligations.some(row => row.id === 'cn1082' && row.originalReceiptId === 'office'))
       for (const row of handoff.report.balances) {
         assert.ok(handoff.accounts.some(account => account.id === row.accountId))
-        for (const source of row.movements) assert.ok(handoff.movements.some(movement => movement.id === source.movementId))
+        for (const source of row.movements) assert.ok(handoff.movements.some(movement => movement.id === source
+          .movementId))
       }
     }
     await click('Return to result', 'agent_export_done'); await click('Request another file', 'agent_export')

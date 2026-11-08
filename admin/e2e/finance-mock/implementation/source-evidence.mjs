@@ -81,11 +81,13 @@ try {
       await save('')
       for (const position of positions) {
         for (let top = position.height; top < position.maximum + position.height; top += position.height) {
-          await page.locator(scrollSelector).nth(position.index).evaluate((node, value) => { node.scrollTop = value }, Math.min(top, position.maximum))
+          await page.locator(scrollSelector).nth(position.index).evaluate((node, value) => { node.scrollTop =
+            value }, Math.min(top, position.maximum))
           await save(`-scroll-${position.index}-${Math.min(top, position.maximum)}`)
           if (top >= position.maximum) break
         }
-        await page.locator(scrollSelector).nth(position.index).evaluate((node, top) => { node.scrollTop = top }, position.top)
+        await page.locator(scrollSelector).nth(position.index).evaluate((node, top) => { node.scrollTop = top },
+          position.top)
       }
       const geometry = await page.evaluate(() => ({
         documentOverflow: document.documentElement.scrollWidth > innerWidth + 1,
@@ -197,6 +199,7 @@ try {
 } finally {
   await writeFile(resolve(output, 'manifest.json'), JSON.stringify({ base, requiredBase, revision, tree, dirty,
     productRevision: base ? requiredBase : revision, loadedBase: Object.fromEntries(loadedBase),
-    browser: browser?.version(), host: process.env.COMPUTERNAME, captures, flows, downloads, errors, requests }, null, 2))
+    browser: browser?.version(), host: process.env.COMPUTERNAME, captures, flows, downloads, errors, requests },
+      null, 2))
   await browser?.close(); await server.close(); console.log(output)
 }

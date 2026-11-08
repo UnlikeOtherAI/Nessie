@@ -73,7 +73,8 @@ try {
         await page.screenshot({ path: resolve(output, `${name}-lower-${width}.png`), animations: 'disabled' })
       }
       const state = await page.locator('[data-finance-screen]').getAttribute('data-finance-screen')
-      receipts.push({ name, width, state, text: await screen(state).innerText(), errors: [...errors], apiRequests: [...requests] })
+      receipts.push({ name, width, state, text: await screen(state).innerText(), errors: [...errors],
+        apiRequests: [...requests] })
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
     }
     await start('overview', true); await menu('Reports'); await wait('reports')

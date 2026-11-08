@@ -88,7 +88,8 @@ record('C07-001-status', 'Re-review state is reflected beside linked evidence wi
   movementCount: Object.keys(saved.session.records.movements).length,
 })
 
-const linked = { ...initial(), state: { ...defaults, office_ready: true, office_review_linked: true, evidence_linked: true } }
+const linked = { ...initial(), state: { ...defaults, office_ready: true, office_review_linked: true,
+  evidence_linked: true } }
 const unlinkedDraft = press(linked, 'new_transaction_evidence', 'button_3393')
 record('C07-002-draft-leaks', 'Unsaved new transaction changes do not remove saved transaction evidence', {
   destination: unlinkedDraft.destination,
@@ -160,7 +161,8 @@ activateTeamContent({ apiOrigin: 'https://example.invalid', userId: 'local-revie
 const reset = useFinanceMock()
 record('positive-team-reset', 'Retirement aborts old context and resets all Finance fields and record state', {
   epochAdvanced: reset.epoch > previousEpoch, oldContextAborted: previousContext.signal.aborted,
-  officeDeleted: reset.state.office_deleted ?? false, fields: Object.keys(reset.fields), office: reset.records.office.supplier,
+  officeDeleted: reset.state.office_deleted ?? false, fields: Object.keys(reset.fields), office: reset.records
+    .office.supplier,
 })
 const localUnlink = press(linked, 'transaction_evidence', 'button_3393')
 const returnBack = press(localUnlink.session, 'transaction_evidence_unlinked', 'button_12515')

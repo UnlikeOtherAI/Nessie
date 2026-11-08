@@ -7,11 +7,14 @@ screenshot pairs and required CI checks remain delivery work.
 
 ## Revision and verification boundary
 
-The final product source is `e606216f65689bc08f67422d323656073428a2bf`. Later
+The final behavioral product revision is `e606216f65689bc08f67422d323656073428a2bf`. Later
 commits through `0da2c0e907` change acceptance scripts only; `git diff e606216f65
 0da2c0e907 -- admin/src` is empty. Earlier families retain their recorded source
 revisions below; later changes were replayed through their affected flows. This
 is a scoped receipt matrix, not a claim that every family ran at one Git SHA.
+Delivery lint also wraps acceptance-script and FinancePage lines, removes unused
+probe bindings and supplies the backend image's dependency-preparation compiler
+tools. Those edits change no rendered Finance behavior.
 
 The focused Turbo gate passes 391 units without failures/skips or database
 coverage. Strict Finance types, scoped lint and seven-language translation checks

@@ -54,7 +54,8 @@ function view(screen, session, phone = false) {
     { empty: 'No matches', clear: 'Clear', count: n => String(n) }).screen).content
 }
 const nodes = (screen, session, phone = false) => flatten(view(screen, session, phone), session.state)
-const find = (screen, id, session = initial()) => flatten(desktop[screen].content, session.state, true).find(n => n.id === id)
+const find = (screen, id, session = initial()) => flatten(desktop[screen].content, session.state, true).find(n => n
+  .id === id)
 function press(screen, id, session) {
   const node = find(screen, id, session)
   if (!node) throw new Error(`Missing node ${screen}:${id}`)
@@ -80,7 +81,8 @@ record('C05-001-rule-save', 'Save consumes mailbox, sender, subject and attachme
     savedFields: transition.session.savedFields }, text('intake', transition.session).includes('orders@new.example'))
 transition = press('intake_rule', 'button_8058', session)
 record('supported-rule-draft-back', 'Back retains local draft fields without claiming a committed checkpoint',
-  { destination: transition.destination, fields: transition.session.fields, savedFields: transition.session.savedFields },
+  { destination: transition.destination, fields: transition.session.fields, savedFields: transition.session
+    .savedFields },
   transition.destination === 'intake' && transition.session.fields['intake_rule:input_1551'] === 'orders@new.example')
 
 session = fill(press('category_new', 'button_3503', initial()).session, 'internet_review',
@@ -181,7 +183,8 @@ for (const phone of [false, true]) {
 }
 session = press('receipt_failed', 'button_410', initial()).session
 record('supported-retry-identity', 'Retry changes the damaged stage without creating a second cash/receipt record',
-  { stage: session.state.damaged_stage, movements: Object.keys(session.records.movements), records: Object.keys(session.records) },
+  { stage: session.state.damaged_stage, movements: Object.keys(session.records.movements), records: Object.keys(
+    session.records) },
   session.state.damaged_stage === 'Processing' && Object.keys(session.records.movements).length === 0)
 const cleanedImage = nodes('office_email_source', initial()).find(n => n.id === 'image_4309').props.src
 const markup = Buffer.from(cleanedImage.split(',')[1], 'base64').toString('utf8')

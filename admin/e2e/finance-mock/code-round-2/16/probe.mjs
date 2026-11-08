@@ -52,7 +52,8 @@ const view = (screen, session, phone = false) => {
   const raw = inventory[`${phone ? 'm_' : ''}${screen}`]
   return projectFinanceRecords(raw, screen, session)
 }
-const shown = (screen, session, phone = false) => nodes(financePresentation(view(screen, session, phone)).content, session.state)
+const shown = (screen, session, phone = false) => nodes(financePresentation(view(screen, session, phone)).content,
+  session.state)
 const press = (session, screen, nodeId) => {
   const node = shown(screen, session).find(n => n.id === nodeId)
   if (!node) throw new Error(`Control not visible: ${screen}:${nodeId}`)
@@ -227,7 +228,8 @@ const assigned = ['credit_note', 'customer_refund', 'customer_refund_done', 'cus
   'payment_new_013', 'payment_new_015', 'payment_overage', 'payment_overage_done', 'payment_overage_review',
   'payment_pick', 'payment_pick_013', 'payment_review_013']
 const inventory = assigned.map(screen => ({ screen,
-  bodyEqualAcrossWidths: JSON.stringify(view(screen, fresh()).content) === JSON.stringify(view(screen, fresh(), true).content),
+  bodyEqualAcrossWidths: JSON.stringify(view(screen, fresh()).content) === JSON.stringify(view(screen, fresh(),
+    true).content),
   originalPhoneFieldsNotCanonical: nodes(financePresentation(mobile[`m_${screen}`]).content, {}, true)
     .filter(n => ['input', 'select', 'checkbox', 'textarea'].includes(n.component))
     .filter(n => !nodes(desktop[screen].content, {}, true).some(candidate => candidate.id === n.id))
