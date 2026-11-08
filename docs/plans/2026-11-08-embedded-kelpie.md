@@ -408,3 +408,11 @@ concurrency 1. The remaining runtime suite failure came from its source guard
 matching the Browser credential-issuing POST subroute as a directory GET. The
 guard now requires the exact endpoint and covers child-route exclusion without
 adding an authority exception or changing grant issuance.
+
+At 8abd1fc3c2 every server/package/image/Linux CI check passed, and the Windows
+Rust suites passed. Windows release preparation then failed, but its SDK log
+was redirected into the temporary Cargo output and not included in the failure.
+The full automatic Windows preparation passed on Maxis from the same revision,
+including a fresh pinned CEF download, wrapper/runtime compilation and staging.
+The CI-specific cause remains unresolved. Cargo now exposes the last 80 log
+lines on native SDK preparation failures while retaining the complete log.

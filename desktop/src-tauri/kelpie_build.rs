@@ -1,6 +1,6 @@
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::{Command, ExitStatus, Stdio};
 
 pub fn prepare(manifest: &Path) {
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
@@ -63,11 +63,7 @@ pub fn prepare(manifest: &Path) {
         .stderr(Stdio::from(output))
         .status()
         .expect("start the Apple browser SDK build");
-    assert!(
-        result.success(),
-        "Apple browser SDK build failed; inspect {}",
-        log.display()
-    );
+    require_build_success(result, "Apple", &log);
     let framework = out.join("NessieKelpie.framework");
     assert!(
         framework.join("NessieKelpie").is_file(),
@@ -164,9 +160,23 @@ fn prepare_windows(manifest: &Path) {
         .stderr(Stdio::from(output))
         .status()
         .expect("start the Windows browser SDK build");
-    assert!(
-        result.success(),
-        "Windows browser SDK build failed; inspect {}",
+    require_build_success(result, "Windows", &log);
+}
+
+fn require_build_success(result: ExitStatus, platform: &str, log: &Path) {
+    if result.success() {
+        return;
+    }
+    if let Ok(bytes) = fs::read(log) {
+        let contents = String::from_utf8_lossy(&bytes);
+        eprintln!("Last native browser build log lines:");
+        let tail: Vec<_> = contents.lines().rev().take(80).collect();
+        for line in tail.into_iter().rev() {
+            eprintln!("{line}");
+        }
+    }
+    panic!(
+        "{platform} browser SDK build failed; full log: {}",
         log.display()
     );
 }
