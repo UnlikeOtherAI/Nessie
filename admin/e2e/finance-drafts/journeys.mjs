@@ -52,7 +52,7 @@ export const mainDraftJourney = async ({ page, fixture, adminUrl, take }) => {
   await chooseDraftTab(page, 'Document')
   await page.getByRole('button', { name: 'Go to first error', exact: true }).click()
   const price = page.getByRole('textbox', { name: 'Unit price', exact: true })
-  await page.waitForFunction(() => document.activeElement?.id === 'finance-draft-field-lines-0-unitPrice')
+  await page.waitForFunction(id => document.activeElement?.id === id, await price.getAttribute('id'))
   assert.equal(await price.getAttribute('aria-invalid'), 'true')
   const errorId = await price.getAttribute('aria-describedby')
   assert.ok(errorId)
