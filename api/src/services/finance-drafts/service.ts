@@ -13,7 +13,7 @@ import { financeDraftPolicyActor, requireFinanceDraftAccess, withFinanceDraftAut
 import { checkPolicy } from '../policy.js'
 import { draftFailure } from './errors.js'
 import { financeDraftCalculation, financeDraftParties, financeDraftReferenceKey, acceptFinanceDraftSources } from './content.js'
-import { validateFinanceDraftFiles, openFinanceDraftFile } from './files.js'
+import { validateFinanceDraftFiles, openFinanceDraftFile, readFinanceDraftFileMetadata } from './files.js'
 import { fenceFinanceDraftReferences } from './fence.js'
 import { financeDraftHash, lockFinanceDraftTeam, findFinanceDraftOperation, financeDraftReceipt,
   readFinanceDraftOperation, replayFinanceDraftOperation, financeDraftOperationScope } from './receipts.js'
@@ -41,6 +41,12 @@ export const createFinanceDraftService = (deps: FinanceDraftDeps) => {
     if (row!.deletedAt) draftFailure(410, 'FINANCE_DRAFT_GONE', { draftId: row!.id, revision: row!.revision,
       deletedAt: row!.deletedAt.toISOString() })
     return row!
+  }
+  const requireLinkedFile = async (actor: AuthorizedActionContext, id: string, attachmentId: string) => {
+    const row = await current(actor, id)
+    const content = FinanceDraftContentSchema.parse(row.content)
+    if (!content.evidence.some(file => file.attachmentId === attachmentId))
+      draftFailure(404, 'FINANCE_DRAFT_FILE_NOT_FOUND')
   }
   const mutateAttempt = async (actor: AuthorizedActionContext, input: FinanceDraftWrite | FinanceDraftDelete,
     deleting: boolean, action: PolicyAction) => {
@@ -187,14 +193,16 @@ export const createFinanceDraftService = (deps: FinanceDraftDeps) => {
         await requireFinanceDraftAccess(deps.prisma, actor)
         return { receipt: operation ? await financeDraftReceipt(deps.prisma, operation) : null }
       }),
+    fileMetadata: (source: AuthorizedActionContext, id: string, attachmentId: string) =>
+      withFinanceDraftAuthority(deps.prisma, source, 'view', async actor => {
+        await requireLinkedFile(actor, id, attachmentId)
+        return readFinanceDraftFileMetadata(deps.prisma, actor, attachmentId)
+      }),
     async file(source: AuthorizedActionContext, id: string, attachmentId: string) {
       let opened: Awaited<ReturnType<typeof openFinanceDraftFile>> | undefined
       try {
         return await withFinanceDraftAuthority(deps.prisma, source, 'view', async actor => {
-          const row = await current(actor, id)
-          const content = FinanceDraftContentSchema.parse(row.content)
-          if (!content.evidence.some(file => file.attachmentId === attachmentId))
-            draftFailure(404, 'FINANCE_DRAFT_FILE_NOT_FOUND')
+          await requireLinkedFile(actor, id, attachmentId)
           opened = await openFinanceDraftFile(deps.prisma, deps.fileService, actor, attachmentId)
           return opened
         })

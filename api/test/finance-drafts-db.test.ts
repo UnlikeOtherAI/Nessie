@@ -86,12 +86,22 @@ dbTest('evidence needs Finance and original source rights at every delivery; no 
   body.content.evidence = [{ attachmentId: own.attachment.id, purpose: 'supporting' }]
   assert.equal((await f.save(body)).statusCode, 200)
   const path = '/api/finance/drafts/' + body.draftId + '/files/' + own.attachment.id
+  const metadataPath = path + '/metadata'
+  const metadata = await f.app.inject({ url: metadataPath })
+  assert.equal(metadata.statusCode, 200)
+  assert.deepEqual(metadata.json().data, { id: own.attachment.id, filename: 'commercial-evidence.txt',
+    mime: 'text/plain', sizeBytes: '14' })
+  assert.equal(metadata.headers['cache-control'], 'private, no-store')
+  assert.equal(f.byteReads(), 0, 'metadata does not acquire bytes or a signed URL')
+  assert.equal((await f.app.inject({ url: '/api/finance/drafts/' + body.draftId
+    + '/files/' + sibling.attachment.id + '/metadata' })).statusCode, 404)
   const allowed = await f.app.inject({ url: path })
   assert.equal(allowed.statusCode, 200); assert.equal(allowed.body, 'document bytes')
   assert.equal(allowed.headers.location, undefined); assert.equal(allowed.headers['cache-control'], 'private, no-store')
   assert.equal(f.byteReads(), 1)
   await f.prisma.channel.update({ where: { id: own.channel.id }, data: { visibility: 'private' } })
   assert.equal((await f.app.inject({ url: path })).statusCode, 404)
+  assert.equal((await f.app.inject({ url: metadataPath })).statusCode, 404)
   assert.equal(f.byteReads(), 1, 'denied source never reaches FileService')
   const pending = await f.prisma.attachment.create({ data: { organizationId: f.org.id,
     uploaderId: f.state.actor.actor.actorId, kind: 'file', mime: 'text/plain', filename: 'pending.txt',
@@ -100,6 +110,10 @@ dbTest('evidence needs Finance and original source rights at every delivery; no 
   assert.equal((await f.save(bare)).statusCode, 404, 'pending upload has no representable selected-team holder')
   assert.equal((await f.app.inject({ url: '/api/finance/drafts/' + body.draftId })).statusCode, 200,
     'file denial does not erase retained commercial evidence')
+  await f.prisma.policyRule.update({ where: { id: f.grants.find(rule => rule.action === 'view')!.id },
+    data: { effect: 'deny' } })
+  assert.equal((await f.app.inject({ url: metadataPath })).statusCode, 403)
+  assert.equal((await f.app.inject({ url: path })).statusCode, 403)
 })
 
 dbTest('draft action visibility uses current explicit grants and survives CRM denial without widening scope', async t => {
