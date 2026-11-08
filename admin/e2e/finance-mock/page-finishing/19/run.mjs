@@ -117,6 +117,9 @@ try {
       assert.equal(result.status, 'observed', JSON.stringify(result))
       return result.value
     }
+    await row('Connections'); await wait('connections'); await capture('connections')
+    if (!before) assert.equal(await page.getByText('Existing Nessie connection surface.', { exact: false }).count(), 0)
+    await start('preferences')
     await row('Categories and tags'); await wait('categories')
     await page.getByRole('tab', { name: 'Tags', exact: true }).click(); await wait('tags')
     await capture('tags-list')
