@@ -64,5 +64,8 @@
     "extract": "Extrakce místní AI"
   },
   "allow": "Povolit připojení",
-  "allowNamed": "Povolit připojení {{name}}"
+  "allowNamed": "Povolit připojení {{name}}",
+  "openBrowser": "Otevřít prohlížeč",
+  "openingBrowser": "Otevírání prohlížeče…",
+  "openFailed": "Prohlížeč se nepodařilo otevřít. Zkuste to znovu."
 }

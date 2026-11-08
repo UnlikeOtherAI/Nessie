@@ -64,5 +64,8 @@
     "extract": "Estrai con IA locale"
   },
   "allow": "Consenti connessione",
-  "allowNamed": "Consenti la connessione di {{name}}"
+  "allowNamed": "Consenti la connessione di {{name}}",
+  "openBrowser": "Apri il browser",
+  "openingBrowser": "Apertura del browser…",
+  "openFailed": "Impossibile aprire il browser. Riprova."
 }

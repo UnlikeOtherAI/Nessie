@@ -64,5 +64,8 @@
     "extract": "Extract with local AI"
   },
   "allow": "Allow connection",
-  "allowNamed": "Allow {{name}} to connect"
+  "allowNamed": "Allow {{name}} to connect",
+  "openBrowser": "Open browser",
+  "openingBrowser": "Opening browser…",
+  "openFailed": "Could not open the browser. Try again."
 }

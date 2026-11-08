@@ -64,5 +64,8 @@
     "extract": "Extraire avec l’IA locale"
   },
   "allow": "Autoriser la connexion",
-  "allowNamed": "Autoriser la connexion de {{name}}"
+  "allowNamed": "Autoriser la connexion de {{name}}",
+  "openBrowser": "Ouvrir le navigateur",
+  "openingBrowser": "Ouverture du navigateur…",
+  "openFailed": "Impossible d’ouvrir le navigateur. Réessayez."
 }

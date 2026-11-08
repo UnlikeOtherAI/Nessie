@@ -1,3 +1,4 @@
+import { OpenNativeKelpie } from './OpenNativeKelpie'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import type { KelpieAccountDevice, KelpieJobSummary } from '@nessie/schemas'
@@ -18,6 +19,7 @@ export const KelpiePicker = ({ open, onClose, devices, jobs, selectedId, onSelec
   return <Dialog open={open} onClose={onClose} size="lg" title={t('choose')}>
     <div className="space-y-4">
       <p className="text-sm text-[color:var(--tx3)]">{t('choiceHelp')}</p>
+      <OpenNativeKelpie />
       {failed ? <FormError>{t('loadFailed')}</FormError> : null}
       {actionError ? <FormError>{actionError}</FormError> : null}
       <KelpieDeviceList devices={devices} loading={loading} selectedId={selectedId} pending={pending}
