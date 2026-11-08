@@ -210,9 +210,9 @@ of cookies, localStorage and CacheStorage on Maxis Chromium and the existing
 iPad simulator (iOS 26.5, compiled with the iOS 27.1 SDK). The direct import-map
 proof establishes the transport; it is not production startup acceptance.
 
-The source in `mobile/native-admin-cache` now uses the pinned ES Module Shims
-loader so the existing iOS 16.0 minimum does not acquire an import-map 16.4
-requirement. It leaves application strings unchanged and resolves known static
+The source in `mobile/native-admin-cache` uses native module maps where supported and the pinned ES Module
+Shims loader for older WebKit, so the existing iOS 16.0 minimum does not acquire
+an import-map 16.4 requirement. It leaves application strings unchanged and resolves known static
 URLs where the DOM, fetch, worker and worklet request them. The document cache
 adapter reuses the existing transaction controller and accepts its worker
 command protocol for older accepted admin releases. Production startup remains

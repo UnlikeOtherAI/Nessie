@@ -3,9 +3,19 @@ import { createReleaseResources, installReleaseResources } from '../../native-ad
 const text = value => new TextEncoder().encode(value)
 const source = (path, body, type = 'text/javascript') => ({ path, bytes: text(body), type })
 const files = [
+  source('/boot-theme.js', "globalThis.documentProbeBoot = 'classic-before-module'"),
+  source('/worklet.js', "registerProcessor('cache-probe', class extends AudioWorkletProcessor {process(){return true;}})"),
+  {path:'/empty.wasm', bytes:new Uint8Array([0,97,115,109,1,0,0,0]), type:'application/wasm'},
   source('/assets/main.js', `
     import { marker, cycle } from './dependency.js';
-    reportProbe({module:marker, cycle:cycle(), meta:import.meta.url});
+    reportProbe({module:marker, cycle:cycle(), meta:import.meta.url, boot:globalThis.documentProbeBoot});
+    const moduleKey = './lazy.js';
+    const modules = {'./lazy.js': () => import('./lazy.js')};
+    modules[moduleKey]().then(value => reportProbe({keyRetained:value.marker}));
+    WebAssembly.instantiateStreaming(fetch('/empty.wasm')).then(() => reportProbe({wasm:true}));
+    const audio = new AudioContext();
+    audio.audioWorklet.addModule('/worklet.js').then(() => {reportProbe({worklet:true});return audio.close();})
+      .catch(error => reportProbe({workletError:String(error)}));
     const lazyPath = './lazy.js';
     import(lazyPath).then(value => reportProbe({lazyModule:value.marker}));
     fetch('/data.json').then(response => response.json()).then(value => reportProbe({jsonFetch:value.marker}));
@@ -48,7 +58,7 @@ export const runDocumentProbe = async () => {
   addEventListener('error', event => reportProbe({error:event.message || 'resource-error'}))
   addEventListener('unhandledrejection', event => reportProbe({rejection:String(event.reason)}))
   const html = release.html(`<!doctype html><html><head><meta name="viewport" content="width=device-width">
-    <link rel="stylesheet" href="/assets/main.css"><script type="module" src="/assets/main.js"></script></head>
+    <script src="/boot-theme.js"></script><link rel="stylesheet" href="/assets/main.css"><script type="module" src="/assets/main.js"></script></head>
     <body><h1 id="cached-style">Nessie document transport probe</h1><pre id="result">Checking…</pre>
     <img id="cached-image" src="/assets/image.svg"></body></html>`)
   document.open(); document.write(html); document.close()
