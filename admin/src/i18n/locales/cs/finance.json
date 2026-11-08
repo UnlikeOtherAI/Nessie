@@ -11,7 +11,9 @@
     "suppliers": "Dodavatelé",
     "schedules": "Plánované zápisy",
     "reports": "Přehledy",
-    "preferences": "Předvolby"
+    "preferences": "Předvolby",
+    "currentAccess": "Současný přístup",
+    "sharedReceipts": "Sdílené účtenky"
   },
   "switchTeam": "Přepnout tým",
   "financeMenu": "Nabídka financí",
@@ -171,5 +173,18 @@
     "receiptEvidence": "Přílohy k transakci",
     "draftEvidenceHelp": "Tyto přílohy patří k rozpracované transakci. Jejich přiřazení potvrdíte uložením transakce.",
     "evidenceHelp": "Originální soubory tohoto dokladu. Finanční údaje najdete v transakci."
+  },
+  "languageTitle": "Jazyk Nessie",
+  "languageHelp": "Vyberte jazyk navigace a ovládacích prvků Nessie. Importované finanční texty zůstanou v původním jazyce.",
+  "headerActions": {
+    "newAccount": "Nový účet",
+    "newInvoice": "Nová faktura",
+    "addReceipt": "Přidat účtenku",
+    "addReceipts": "Přidat účtenky",
+    "newSchedule": "Nové plánování",
+    "reconcile": "Odsouhlasit výpis",
+    "newSupplier": "Nový dodavatel",
+    "newTemplate": "Nová šablona",
+    "newTransaction": "Nová transakce"
   }
 }

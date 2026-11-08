@@ -44,6 +44,9 @@ window.fetch = (input, init) => {
   const value = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
   const path = new URL(value, location.origin).pathname
   if (!path.startsWith('/api/')) return nativeFetch(input, init)
+  if (path === '/api/auth/me/preferences' && params.get('preferenceError') === '1') {
+    return Promise.resolve(new Response(JSON.stringify({ error: { message: 'Preference unavailable' } }), { status: 503 }))
+  }
   const body = path.includes('/news') ? { articles: [], unreadCount: 0, notificationsMuted: false } : []
   return Promise.resolve(new Response(JSON.stringify({ data: body }), { headers: { 'content-type': 'application/json' } }))
 }
