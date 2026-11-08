@@ -120,4 +120,3 @@ consumed by the existing admin `ApiClient`. Their structured errors retain the
 existing API error envelope and code. Original T3 auth and transport endpoints
 continue to return their original raw codecs. The route fixture checks the
 native detail envelope; the combined database/browser qualification remains pending.
-

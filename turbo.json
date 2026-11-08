@@ -17,6 +17,8 @@
       "inputs": ["$TURBO_DEFAULT$", "../packages/executor-manage/test/t3-environment-fixture.ts",
         "../packages/executor-manage/test/lease-fixture.ts"]
     },
+    "test:t3-session-files": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL"] },
+    "@nessie/executor#test:t3-session-files": { "dependsOn": ["build"], "cache": false, "env": ["DATABASE_URL"] },
     "test:t3-session-source": { "dependsOn": [], "cache": false },
     "test:t3-session-import-source": { "dependsOn": [], "cache": false,
       "env": ["T3_SESSION_IMPORT_REFERENCE"] },
