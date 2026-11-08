@@ -18,6 +18,7 @@ standard hosted encryption fixture inputs. Registration does not claim it passed
 Public executor extraction: [source pins, portable builds and consumer checks](executor-public-source.md).
 
 T3 sessions: [contracts, source preparation, request privacy and PostgreSQL mapping](focused-gates/t3-sessions.md).
+T13 answer and canonical-vault source: [scoped qualification and current blockers](secret-session-answers.md).
 
 Photo input, private-source recovery and read-only CRM hours follow [photo and CRM gates](focused-gates/photo-and-crm.md).
 
