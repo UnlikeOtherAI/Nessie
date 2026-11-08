@@ -104,10 +104,11 @@ readiness in conversation headers and the Channels menu, including bottom-right
 avatar placement for online and offline agents. Run it locally and headless;
 see [local model availability](local-ollama-agents.md).
 
-## Sidebar name resizing
+## Sidebar rows
 
 See [Docs browsing gates](focused-gates/docs-browsing.md) for filename, category,
 resize-pill and headless shrink/grow checks.
+Starred row menus use `@nessie/admin test:e2e:sidebar-menu-component` locally and headless on desktop and phone.
 
 ## Page loading
 
@@ -800,6 +801,10 @@ race suites plus the confidential original-proof wire fixtures. Export
 substitution, original revocation during I/O, legacy no-proof refusal to upgrade,
 exact ordinary selected scope/version, stable custody IDs and interaction-required
 source-family preservation. Provider HTTP is synthetic; no live sign-in is issued.
+## Document editing through agents
+
+The focused Turbo gates and desktop/phone journeys are in [document agent gates](focused-gates/document-agents.md).
+
 ## Page Help and chat
 
 The local-only `@nessie/admin test:e2e:help-header` journey audits Dashboard,
@@ -996,3 +1001,5 @@ desktop and phone, native overflow and Clients doorway, and denied direct links.
 Set `FINANCE_EVIDENCE_DIR` outside the worktree. The fixture mounts the real
 section gate and navigation controls; unrelated backend reads are synthetic.
 Personal project sidebar/tab shortcuts: [settings, bridge and focused checks](project-shortcuts.md).
+
+[Popover outside-press checks](popover-dismiss.md) cover mouse and touch dismissal, nested menus, search, history and dialog ownership.

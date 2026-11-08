@@ -416,7 +416,8 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
       const { channels, project } = entry
       return {
         children: {
-          items: channels.map((channel) => channelRow(channel, true, `starred:${project.id}:`)),
+          items: channels.map((channel) =>
+            channelRow(channel, input.starredChannelIds.has(channel.id), `starred:${project.id}:`)),
           status: 'ready',
         },
         emphasis: 'strong',

@@ -7,6 +7,7 @@ import { toPublishedBar } from '../../components/shared/screen-bar-actions'
 import { useMainNavigation } from './useMainNavigation'
 import { useNavLabel } from '../../navigation/useNavLabel'
 import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
+import { NavigationItemIcon } from '../../components/shared/NavigationItemIcon'
 
 type Props = {
   anchorRef: RefObject<HTMLButtonElement | null>
@@ -38,7 +39,9 @@ export const TabNavigationMenu = ({ anchorRef, id, onClose, open, native = false
     window.addEventListener('resize', onClose)
     return () => window.removeEventListener('resize', onClose)
   }, [onClose])
-  const actions = published.bar.items.map((action, index) => ({ ...action, leading: sections[index]?.icon({}) }))
+  const actions = published.bar.items.map((action, index) => ({ ...action,
+    leading: sections[index]?.project ? <NavigationItemIcon item={sections[index]} size={24} />
+      : sections[index]?.icon({}) }))
   return <PageHeaderActionMenu actions={actions} anchorRef={anchorRef} id={id}
     label={t('navigation.more')} open={open} onClose={onClose} placement="top-end" onSelect={(selectedId) => {
       const section = sections.find((item) => item.id === selectedId)
