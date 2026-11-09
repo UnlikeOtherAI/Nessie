@@ -1,0 +1,108 @@
+import assert from 'node:assert/strict'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { ADMIN_URL } from '../navigation/lib/config.mjs'
+import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+
+const before = process.argv.includes('--before')
+const artifacts = process.env.NESSIE_PAIRING_ARTIFACTS_DIR ?? resolve('e2e/screenshots/pair-agent')
+await mkdir(artifacts, { recursive: true })
+await assertFreshServersAvailable()
+const admin = await startAdmin({ reuseExisting: false })
+const browser = await launchBrowser()
+const results = []
+try {
+  for (const width of [1280, 768, 390]) {
+    const context = await browser.newContext({ viewport: { width, height: width === 390 ? 844 : 1000 }, hasTouch: width < 1000 })
+    const page = await context.newPage()
+    const errors = []
+    page.on('pageerror', (error) => errors.push(String(error)))
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto(`${ADMIN_URL}/e2e/navigation-forms/index.html?surface=security&tab=programs`)
+    await page.getByRole('button', { name: 'Pair an agent', exact: true }).click()
+    const dialog = page.getByRole('dialog', { name: 'Pair an agent', exact: true })
+    const fields = dialog.getByRole('textbox')
+    await fields.first().waitFor()
+    const capture = (state) => page.screenshot({ path: resolve(artifacts, `${state}-${before ? 'before' : 'after'}-${width}.png`) })
+    await capture('empty')
+    await fields.first().click()
+    await page.keyboard.type('wxyz2345')
+    const values = () => fields.evaluateAll((inputs) => inputs.map((input) => input.value))
+    const typed = await values()
+    const geometry = await fields.evaluateAll((inputs) => inputs.map((input) => {
+      const rect = input.getBoundingClientRect()
+      return { width: rect.width, height: rect.height, type: input.type, focused: document.activeElement === input }
+    }))
+    results.push({ width, typed, geometry, errors })
+    if (before) {
+      console.log(JSON.stringify(results.at(-1)))
+      await capture('typed')
+      await context.close()
+      continue
+    }
+    assert.deepEqual(typed, [...'WXYZ2345'], 'lowercase typing fills and advances across all eight positions')
+    for (const field of geometry) assert.ok(field.width >= 44 && field.height >= 44, 'each character has a 44px touch target')
+    await dialog.getByText('Fixture pairing program', { exact: true }).waitFor()
+    assert.equal(await dialog.getByRole('button', { name: 'Allow', exact: true }).isEnabled(), true)
+    assert.equal(await dialog.getByRole('button', { name: 'Don’t allow', exact: true }).isEnabled(), true)
+    await capture('typed')
+
+    await fields.nth(2).click()
+    await page.keyboard.press('Backspace')
+    assert.deepEqual(await values(), ['W', 'X', '', 'Z', '2', '3', '4', '5'], 'middle deletion preserves the later positions')
+    assert.equal(await dialog.getByRole('button', { name: 'Allow', exact: true }).count(), 0)
+    assert.equal(await dialog.getByRole('button', { name: 'Don’t allow', exact: true }).count(), 0)
+    await page.keyboard.type('y')
+    assert.deepEqual(await values(), [...'WXYZ2345'])
+    assert.equal(await fields.nth(3).evaluate((input) => document.activeElement === input), true)
+    await page.keyboard.type('z')
+    assert.deepEqual(await values(), [...'WXYZ2345'], 'typing over a filled position replaces only that position')
+    await fields.nth(2).fill('')
+    assert.deepEqual(await values(), ['W', 'X', '', 'Z', '2', '3', '4', '5'], 'native input deletion also preserves positions')
+    await fields.nth(2).fill('y')
+    await fields.nth(6).click()
+    await page.keyboard.press('Delete')
+    assert.deepEqual(await values(), ['W', 'X', 'Y', 'Z', '2', '3', '', '5'])
+    await fields.nth(6).fill('4')
+    await fields.nth(5).click()
+    await fields.nth(5).evaluate((input) => {
+      const clipboardData = new DataTransfer()
+      clipboardData.setData('text/plain', 'wxyz-2345')
+      input.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData }))
+    })
+    assert.deepEqual(await values(), [...'WXYZ2345'], 'pasting a formatted code from any position fills all boxes')
+    await page.evaluate(() => window.formsFixture.allowWrite())
+    await dialog.getByRole('button', { name: 'Allow', exact: true }).click()
+    await dialog.getByRole('button', { name: 'Done', exact: true }).waitFor()
+    const decision = await page.evaluate(() => window.formsFixture.calls.filter((call) => call.path === '/api/mcp/agent-access/decide'))
+    assert.equal(decision.at(-1).body.approve, true)
+    assert.equal(decision.at(-1).body.userCode, 'WXYZ2345')
+    await dialog.getByRole('button', { name: 'Done', exact: true }).click()
+    await dialog.waitFor({ state: 'hidden' })
+    await page.getByRole('button', { name: 'Pair an agent', exact: true }).click()
+    assert.deepEqual(await values(), Array(8).fill(''), 'opening the dialog again starts with a fresh code')
+    await fields.first().click()
+    await page.keyboard.type('zzzz9999')
+    await dialog.getByRole('alert').waitFor()
+    assert.equal(await dialog.getByRole('button', { name: 'Allow', exact: true }).count(), 0)
+    await capture('invalid')
+    await fields.first().evaluate((input) => {
+      const clipboardData = new DataTransfer()
+      clipboardData.setData('text/plain', 'wxyz2345')
+      input.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData }))
+    })
+    await dialog.getByRole('button', { name: 'Don’t allow', exact: true }).click()
+    await dialog.getByRole('button', { name: 'Done', exact: true }).waitFor()
+    const refusal = await page.evaluate(() => window.formsFixture.calls.filter((call) => call.path === '/api/mcp/agent-access/decide'))
+    assert.equal(refusal.at(-1).body.approve, false)
+    assert.deepEqual(refusal.at(-1).body.scopes, [])
+    assert.deepEqual(errors, [])
+    await context.close()
+  }
+  await writeFile(resolve(artifacts, `${before ? 'before' : 'after'}-results.json`), JSON.stringify(results, null, 2))
+  console.log(`Agent pairing ${before ? 'baseline captured' : 'passed'}; screenshots: ${artifacts}`)
+} finally {
+  await browser.close()
+  await stopProcess(admin)
+}
