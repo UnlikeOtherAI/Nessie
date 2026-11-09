@@ -44,6 +44,7 @@ export const outboxItemView = (
   return {
     id: row.id,
     requestId: row.requestId,
+    requestTitle: row.request.title,
     endpointId: row.endpointId,
     channel,
     status: OutboxItemStatusSchema.parse(row.status),

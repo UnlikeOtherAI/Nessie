@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { isCreditRefusalMessage } from '../../../facades/billing/message-notice'
 import { BillingRecoveryNotice } from '../billing/BillingRecoveryNotice'
 import {
-  isResearchRunRefMessage, readSpecialistTeamRef, readTaskListPresentation,
+  isResearchRunRefMessage, readOutboxRequestRef, readSpecialistTeamRef, readTaskListPresentation,
 } from '@nessie/schemas'
 import type { ThreadMessageRecord } from '../../../lib/api-client'
 import type { AttachmentRecord } from '../../../lib/uploads'
@@ -39,6 +39,7 @@ import { WebSearchResultsCard } from './WebSearchResultsCard'
 import { WorkflowPreviewCard } from './WorkflowPreviewCard'
 import { WorkflowRunCard } from './WorkflowRunCard'
 import { ResearchNoticeActions, ResearchRunCard } from '../deep-water/ResearchRunCard'
+import { OutboxRequestCard } from '../comms/outbox/OutboxRequestCard'
 import { DashboardPresentation } from '../dashboards/DashboardPresentation'
 import { TaskPresentation } from './TaskPresentation'
 import { TaskListPresentation } from './TaskListPresentation'
@@ -131,6 +132,7 @@ export const ChannelMessageBody = ({
   // A research card's text is its plain-text twin for search and models; the
   // feed renders the card, which reads the run live for this viewer.
   const carriesResearchCard = isResearchRunRefMessage(message.metadata)
+  const carriesOutboxCard = readOutboxRequestRef(message.metadata) !== null
   // A ticket list's text is the same list in words, for search and the model.
   const carriesTaskList = readTaskListPresentation(message.metadata) !== null
   const specialistTeam = readSpecialistTeamRef(message.metadata)
@@ -191,7 +193,7 @@ export const ChannelMessageBody = ({
           {creditRefusal ? <BillingRecoveryNotice /> : null}
           <ApprovalGate metadata={message.metadata}
             messageContent={creditRefusal || carriesAgentCard || carriesWebSearchCard || carriesResearchCard
-            || carriesTaskList || specialistTeam || outcomeJobId || voiceCall
+            || carriesOutboxCard || carriesTaskList || specialistTeam || outcomeJobId || voiceCall
             || readMailSurfaceDoorway(message.metadata) ? null : (
             <CollapsibleMessageText folded={folded}>
               <MessageMarkdown
@@ -262,6 +264,7 @@ export const ChannelMessageBody = ({
       {!isEditingMessage ? <ConversationCard metadata={message.metadata} /> : null}
       {!isEditingMessage ? <ResearchRunCard metadata={message.metadata} /> : null}
       {!isEditingMessage ? <ResearchNoticeActions metadata={message.metadata} /> : null}
+      {!isEditingMessage ? <OutboxRequestCard metadata={message.metadata} /> : null}
       {!isEditingMessage ? <WorkflowRunCard metadata={message.metadata} /> : null}
       {!isEditingMessage ? <WorkflowPreviewCard metadata={message.metadata} /> : null}
       {(message.attachmentCount ?? 1) > 0 ? (

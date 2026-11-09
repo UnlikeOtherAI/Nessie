@@ -15,8 +15,13 @@ import {
  * next move differs: nothing to review means every message is answered;
  * nothing at all means no agent has prepared one yet.
  */
-export const OutboxQueue = ({ criteria, items, now, onClearRequest, requests, resize, selectedId }: {
+export const OutboxQueue = ({
+  criteria, firstTime, items, loading = false, now, onClearRequest, requests, resize, selectedId, truncated = false,
+}: {
   criteria: OutboxCriteria
+  /** No agent has prepared anything for this reader yet. */
+  firstTime: boolean
+  loading?: boolean
   /** Widens the list back to every request. */
   onClearRequest: () => void
   items: readonly OutboxItem[]
@@ -24,6 +29,7 @@ export const OutboxQueue = ({ criteria, items, now, onClearRequest, requests, re
   requests: readonly OutboxRequest[]
   resize?: ColumnEdgeResize
   selectedId?: string
+  truncated?: boolean
 }) => {
   const { t } = useTranslation('commsOutbox')
   const rows = outboxItemsIn(items, criteria)
@@ -31,7 +37,6 @@ export const OutboxQueue = ({ criteria, items, now, onClearRequest, requests, re
   // A request's name on every row says nothing once the list is that request.
   const titles = new Map(requests.map((entry) => [entry.id, entry.title]))
   const showRequest = !criteria.request && new Set(rows.map((item) => item.requestId)).size > 1
-  const firstTime = items.length === 0
   return (
     <aside
       className={`relative flex h-full min-h-0 min-w-0 flex-col border-r border-[color:var(--sep)] bg-[color:var(--panel)] ${
@@ -54,7 +59,7 @@ export const OutboxQueue = ({ criteria, items, now, onClearRequest, requests, re
         />
       ) : null}
       <div className="relative min-h-0 flex-1 overflow-y-auto" data-phone-root-scroll>
-        {firstTime ? (
+        {loading ? null : firstTime ? (
           <EmptyState className="m-3" title={t('empty.firstTitle')}>{t('empty.firstBody')}</EmptyState>
         ) : rows.length === 0 ? (
           <EmptyState className="m-3">{t(`empty.${criteria.view}`)}</EmptyState>
@@ -68,6 +73,7 @@ export const OutboxQueue = ({ criteria, items, now, onClearRequest, requests, re
             to={outboxItemPath(item.id, criteria)}
           />
         ))}
+        {truncated ? <p className="px-3 py-3 text-xs text-[color:var(--tx3)]">{t('queue.truncated')}</p> : null}
       </div>
       {resize ? <ColumnEdgeResizer edge="end" label={t('queue.resize')} {...resize} /> : null}
     </aside>
