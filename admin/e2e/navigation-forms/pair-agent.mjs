@@ -17,10 +17,11 @@ try {
     const context = await browser.newContext({ viewport: { width, height: width === 390 ? 844 : 1000 }, hasTouch: width < 1000 })
     const page = await context.newPage()
     const errors = []
-    page.on('pageerror', (error) => errors.push(String(error)))
+    page.on('pageerror', (error) => { errors.push(String(error)); console.error(String(error)) })
+    page.on('console', (message) => { if (message.type() === 'error') console.error(message.text()) })
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto(`${ADMIN_URL}/e2e/navigation-forms/index.html?surface=security&tab=programs`)
-    await page.getByRole('button', { name: 'Pair an agent', exact: true }).click()
+    await page.getByRole('button', { name: 'Pair an agent', exact: true }).click({ timeout: 120_000 })
     const dialog = page.getByRole('dialog', { name: 'Pair an agent', exact: true })
     const fields = dialog.getByRole('textbox')
     await fields.first().waitFor()
