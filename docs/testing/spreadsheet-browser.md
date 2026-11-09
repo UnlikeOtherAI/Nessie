@@ -18,6 +18,11 @@ existing shell fixture's Open spreadsheet button. Desktop (1280 px) and phone
 (390 px) must render a selectable grid. A malformed first response must show
 the existing error; Retry must then open the valid large workbook.
 
+Use `SPREADSHEET_E2E_ENGINE=webkit` for WebKit, or omit it for Chromium. WebKit
+must be installed for the current Playwright version; Chromium can use the
+existing browser named by `CHROMIUM_PATH`. Verify both engines for transport
+changes, since they fail differently on oversized regexp payloads.
+
 Set `SPREADSHEET_EVIDENCE_DIR` to a durable directory outside the checkout.
 `--baseline` captures the error state against the base revision for the same
 workbook, theme and viewports. The fixture contains no uploaded customer data.
