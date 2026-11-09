@@ -1,6 +1,10 @@
 {
   "sales": "shitjet",
   "crm": "crm",
+  "clients": "klientet",
+  "customer-channels": "kanalet-e-klienteve",
+  "newsletters": "buletinet",
+  "outreach": "kontaktim-masiv",
   "employees": "punonjesit",
   "browsers": "shfletuesit",
   "industries": "industrite",

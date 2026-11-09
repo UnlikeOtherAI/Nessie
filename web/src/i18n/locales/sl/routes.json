@@ -1,6 +1,10 @@
 {
   "sales": "prodaja",
   "crm": "crm",
+  "clients": "stranke",
+  "customer-channels": "kanali-strank",
+  "newsletters": "e-novice",
+  "outreach": "izhodni-stiki",
   "employees": "zaposleni",
   "browsers": "brskalniki",
   "industries": "panoge",

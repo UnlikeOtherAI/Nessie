@@ -1,6 +1,10 @@
 {
   "sales": "πωλησεις",
   "crm": "crm",
+  "clients": "πελατες",
+  "customer-channels": "καναλια-πελατων",
+  "newsletters": "ενημερωτικα-δελτια",
+  "outreach": "προσεγγιση",
   "employees": "υπαλληλοι",
   "browsers": "προγραμματα-περιηγησης",
   "industries": "κλαδοι",

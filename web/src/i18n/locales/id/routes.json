@@ -1,6 +1,10 @@
 {
   "sales": "penjualan",
   "crm": "crm",
+  "clients": "klien",
+  "customer-channels": "saluran-klien",
+  "newsletters": "newsletter-dan-formulir",
+  "outreach": "penjangkauan",
   "employees": "karyawan",
   "browsers": "browser",
   "industries": "industri",

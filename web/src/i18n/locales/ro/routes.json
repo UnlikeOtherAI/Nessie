@@ -1,6 +1,10 @@
 {
   "sales": "vanzari",
   "crm": "crm",
+  "clients": "clienti",
+  "customer-channels": "canale-clienti",
+  "newsletters": "buletine-informative",
+  "outreach": "comunicare-in-masa",
   "employees": "angajati",
   "browsers": "browsere",
   "industries": "industrii",

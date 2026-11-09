@@ -36,7 +36,7 @@
         },
         "crm": {
           "label": "CRM y canales de clientes",
-          "summary": "Números de teléfono, WhatsApp, SMS, buzones compartidos, boletines y redes sociales."
+          "summary": "Chat web, SMS, buzones compartidos, boletines, redes sociales."
         },
         "employees": {
           "label": "Empleados digitales",

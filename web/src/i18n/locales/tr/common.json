@@ -36,7 +36,7 @@
         },
         "crm": {
           "label": "CRM ve müşteri kanalları",
-          "summary": "Telefon numaraları, WhatsApp, kısa mesaj, ortak posta kutuları, bültenler, sosyal medya."
+          "summary": "Web sitesi sohbeti, metin, paylaşılan posta kutuları, bültenler, sosyal medya."
         },
         "employees": {
           "label": "Dijital çalışanlar",

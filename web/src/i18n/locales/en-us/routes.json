@@ -1,6 +1,10 @@
 {
   "sales": "sales",
   "crm": "crm",
+  "clients": "clients",
+  "customer-channels": "customer-channels",
+  "newsletters": "newsletters",
+  "outreach": "outreach",
   "employees": "employees",
   "browsers": "browsers",
   "industries": "industries",

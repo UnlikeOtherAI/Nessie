@@ -1,6 +1,10 @@
 {
   "sales": "predaj",
   "crm": "crm",
+  "clients": "klientska-schranka",
+  "customer-channels": "zakaznicke-kanaly",
+  "newsletters": "newslettre",
+  "outreach": "oslovovanie",
   "employees": "zamestnanci",
   "browsers": "prehliadace",
   "industries": "odvetvia",

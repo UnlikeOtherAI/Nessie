@@ -20,6 +20,9 @@ import { BrowsersGuidePage } from './browsers-guide'
 import { ConnectPage } from './connect'
 import { ContactPage } from './contact'
 import { CrmPage } from './crm'
+import {
+  ChannelsGuidePage, ClientsGuidePage, CrmGuidePage, NewslettersGuidePage, OutreachGuidePage,
+} from './crm-guides'
 import { DocsHomePage } from './docs-home'
 import { EmployeesPage } from './employees'
 import { EuPage } from './eu'
@@ -116,7 +119,7 @@ export const pages: Page[] = [
     Component: CrmPage,
     copy: englishCopy('crm'),
     group: 'solutions',
-    namespaces: ['crm', 'demos'],
+    namespaces: ['crm'],
     path: '/crm',
   },
   {
@@ -158,6 +161,46 @@ export const pages: Page[] = [
     group: 'resources',
     namespaces: [],
     path: '/docs',
+  },
+  {
+    Component: ClientsGuidePage,
+    copy: englishCopy('docsClients'),
+    docsSection: 'guides',
+    group: 'resources',
+    namespaces: ['docsClients'],
+    path: '/docs/clients',
+  },
+  {
+    Component: CrmGuidePage,
+    copy: englishCopy('docsCrm'),
+    docsSection: 'guides',
+    group: 'resources',
+    namespaces: ['docsCrm'],
+    path: '/docs/crm',
+  },
+  {
+    Component: ChannelsGuidePage,
+    copy: englishCopy('docsChannels'),
+    docsSection: 'guides',
+    group: 'resources',
+    namespaces: ['docsChannels'],
+    path: '/docs/customer-channels',
+  },
+  {
+    Component: NewslettersGuidePage,
+    copy: englishCopy('docsNewsletters'),
+    docsSection: 'guides',
+    group: 'resources',
+    namespaces: ['docsNewsletters'],
+    path: '/docs/newsletters',
+  },
+  {
+    Component: OutreachGuidePage,
+    copy: englishCopy('docsOutreach'),
+    docsSection: 'guides',
+    group: 'resources',
+    namespaces: ['docsOutreach'],
+    path: '/docs/outreach',
   },
   {
     Component: BrowsersGuidePage,
