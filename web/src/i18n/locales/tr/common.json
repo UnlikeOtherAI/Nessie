@@ -46,6 +46,10 @@
           "label": "Tarayıcılı ajanlar",
           "summary": "Bir hesaba bir kez giriş yapın; ajanlar bağlayıcı olsun olmasın her web sitesinde çalışır."
         },
+        "development": {
+          "label": "Yazılım geliştirme",
+          "summary": "Bir CTO ajanı biletleri yazar ve kendi bilgisayarlarınızda geliştirir."
+        },
         "industries": {
           "label": "Sektörler",
           "summary": "Kaçış odaları, restoranlar, mimarlar, inşaatçılar, bira fabrikaları ve daha fazlası."
@@ -95,6 +99,7 @@
       "crm": "CRM ve müşteri kanalları",
       "employees": "Dijital çalışanlar",
       "browsers": "Tarayıcılı ajanlar",
+      "development": "Yazılım geliştirme",
       "industries": "Sektörler"
     },
     "documentation": {
@@ -143,6 +148,11 @@
       "title": "Herkes gibi tarayıcı kullanan ajanlar",
       "summary": "Bir hesaba bir kez giriş yapın; ajanlar işletmenizin kullandığı her web sitesinde, bağlayıcı olsun olmasın çalışır."
     },
+    "development": {
+      "navLabel": "Yazılım geliştirme",
+      "title": "Bir CTO ajanı ve kendi bilgisayarlarınızla yazılım geliştirme",
+      "summary": "Bir ajan biletleri yazar ve Claude Code ya da Codex ile bilgisayarlarınızda geliştirir; her kodlama oturumuna Dev’den siz yanıt verirsiniz."
+    },
     "siteAgents": {
       "navLabel": "Site ajanı kurulumu",
       "title": "Site Ajanı Araç Kutusu",
@@ -167,6 +177,11 @@
       "navLabel": "MCP",
       "title": "MCP ve bağlı araçlar",
       "summary": "Nessie’yi MCP sunucularına bağlayın ve dış bir ajanı eşleştirerek sizin adınıza Nessie içinde çalışmasını sağlayın."
+    },
+    "developmentGuide": {
+      "navLabel": "Geliştirme",
+      "title": "Geliştirme",
+      "summary": "CTO ajanını kurun, biletleri bilgisayarlarınıza gönderin ve kodlama oturumlarını Dev’de izleyip yanıtlayın."
     },
     "executors": {
       "navLabel": "Nessie Computer",
