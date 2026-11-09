@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdir, readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { loadNodeModel } from '@nessie/spreadsheet/node'
+import { webkit } from 'playwright-core'
 
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
@@ -11,6 +12,8 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 const output = process.env.SPREADSHEET_EVIDENCE_DIR
   ?? resolve(REPO_ROOT, '.artifacts/spreadsheet-bootstrap')
 const baseline = process.argv.includes('--baseline')
+const engine = process.env.SPREADSHEET_E2E_ENGINE ?? 'chromium'
+assert.ok(['chromium', 'webkit'].includes(engine), `unknown browser engine: ${engine}`)
 const model = loadNodeModel(await readFile(resolve(REPO_ROOT, 'admin/test/fixtures/q3-forecast.icalc')))
 // Unique, bounded cell text makes a real large workbook without checking in a
 // binary fixture or publishing anyone's uploaded records. The visible cells
@@ -32,7 +35,7 @@ const cases = [
 const admin = await startAdmin({ reuseExisting: false })
 let browser
 try {
-  browser = await launchBrowser()
+  browser = engine === 'webkit' ? await webkit.launch({ headless: true }) : await launchBrowser()
   await mkdir(output, { recursive: true })
   for (const { recovery, ...viewport } of cases) {
     const context = await browser.newContext({ viewport, deviceScaleFactor: 1 })
@@ -57,26 +60,34 @@ try {
       page.setDefaultTimeout(60_000)
       const errors = []
       page.on('pageerror', error => errors.push(String(error)))
+      const errorState = page.getByText('This spreadsheet could not be opened.')
+      const readyState = page.locator('.ic-worksheet-sheet-canvas')
       await page.goto(`${ADMIN_URL}/e2e/spreadsheet-shell/index.html`)
       await page.getByTestId('open-spreadsheet').click()
       if (recovery) {
-        await page.getByText('This spreadsheet could not be opened.').waitFor()
+        await errorState.waitFor()
         await page.getByRole('button', { name: 'Retry', exact: true }).click()
       }
+      await (baseline ? errorState : readyState).waitFor().catch(async error => {
+        await page.screenshot({ path: resolve(output, `failure-${engine}-${viewport.width}.png`) })
+        console.error(JSON.stringify({ engine, baseline, recovery, errors,
+          body: (await page.locator('body').innerText()).slice(-4000) }))
+        throw error
+      })
       if (baseline) {
-        await page.getByText('This spreadsheet could not be opened.').waitFor()
+        assert.equal(await readyState.count(), 0)
       } else {
-        await page.locator('.ic-worksheet-sheet-canvas').waitFor()
-        assert.equal(await page.getByText('This spreadsheet could not be opened.').count(), 0)
-        await page.locator('.ic-worksheet-cell-outline').click({ position: { x: 70, y: 14 } })
+        assert.equal(await errorState.count(), 0)
+        await page.locator('.ic-worksheet-cell-outline').click()
         const address = await page.locator('.ic-formula-bar-address').textContent()
         assert.match(address.trim(), /^[A-Z]+[1-9]\d*$/)
       }
       if (!recovery) {
-        await page.screenshot({ path: resolve(output, `${baseline ? 'before' : 'after'}-${viewport.width}.png`) })
+        const filename = `${baseline ? 'before' : 'after'}-${engine}-${viewport.width}.png`
+        await page.screenshot({ path: resolve(output, filename) })
       }
       assert.deepEqual(errors, [], `unexpected page errors: ${errors.join(' | ')}`)
-      console.log(JSON.stringify({ viewport: viewport.width, snapshotChars: bytes.length,
+      console.log(JSON.stringify({ engine, viewport: viewport.width, snapshotChars: bytes.length,
         baseline, recovery, passed: true }))
     } finally {
       await context.close()
