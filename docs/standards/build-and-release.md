@@ -300,8 +300,10 @@ live in `executor/windows-common`; run its tests as well as each native host.
     Run `turbo run test:build-declarations --filter=@nessie/api --concurrency=1`
     with the isolated `DATABASE_URL` exported to verify both dependency boundaries.
   Admin/web image contexts include the full frozen session producer, ordered T3
-  patch families and executor licence because contracts and engine share one
-  generation. Producer, patch and executor licence changes select the
+  patch families, `executor/src/t3-session/requests/` and executor licence because
+  contracts and engine share one generation. The CI-scope regression checks every
+  authored input in the engine/client manifests against both partial Docker contexts.
+  Producer, request-validator, patch and executor licence changes select the
   corresponding image checks; the licence also participates in the producer's
   build cache inputs.
   After integrating lock records, the metadata-only
