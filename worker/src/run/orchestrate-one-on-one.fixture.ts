@@ -210,6 +210,8 @@ export const roomFixture = (options: {
           return options.claimedWhileJudgedBy && cardReads > 1 ? { agentId: options.claimedWhileJudgedBy } : null
         },
       },
+      // No message here was sent back from the Outbox.
+      outboxItem: { findFirst: async () => null },
       $transaction: async (work: (client: unknown) => Promise<unknown>) => work(tx),
     },
     realtimeTransport: { publishSse: async () => undefined, publishWs: async () => undefined },

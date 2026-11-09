@@ -53,6 +53,7 @@ const oneOnOneRoom = () => {
         }),
       },
       agentCard: { findUnique: async () => null },
+      outboxItem: { findFirst: async () => null },
       $transaction: async (work: (client: unknown) => Promise<unknown>) => work(tx),
     },
     realtimeTransport: { publishSse: async () => undefined, publishWs: async () => undefined },

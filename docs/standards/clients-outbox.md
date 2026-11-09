@@ -159,9 +159,13 @@ then writes the reviewer's own message under the request card:
 - The message is in the reviewer's UI language (`outboxSendBackContent`),
   carries `metadata.outboxSendBack` with the item ids, and inherits the card's
   disclosure basis.
-- It wakes only the preparing agent, through the card press's structural
-  orchestrator path (`buildCardOrchestrationPayload`,
-  `enqueueOrchestrateDecide`).
+- It wakes only the preparing agent, structurally, as a card press does. The
+  same transaction writes the note's message id on every item it sent back
+  (`OutboxItem.sentBackMessageId`, a column no client writes) and enqueues the
+  decision with only that agent offered (`buildCardOrchestrationPayload`,
+  `enqueueOrchestrateDecide`). The orchestrator answers it from that column
+  (`resolveOutboxSendBackDecisions`), never from the note's words and never
+  through the room's engagement judgement, which may choose to stay out.
 - The agent reads the messages with `clients_outbox_read`, which returns the
   words as they stand, including the reviewer's edits, and the note.
 - It rewrites them with `clients_message_revise`. Each returns to To review
