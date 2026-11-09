@@ -128,6 +128,7 @@
     "test:e2e:newsletter": "node e2e/newsletter/run.mjs",
     "test:e2e:outreach": "node e2e/outreach/run.mjs",
     "test:e2e:outbox": "node e2e/outbox/run.mjs",
+    "test:e2e:outbox-real": "node e2e/outbox-real/run.mjs",
     "test:e2e:computer-access": "node e2e/computers-home/access-control.mjs",
     "test:e2e:executor-detail": "node e2e/executor-detail/run.mjs",
     "test:e2e:executor-run-launcher": "node e2e/executor-run-launcher/run.mjs",

@@ -111,7 +111,7 @@
   "failure": {
     "credits": "Al equipo se le acabó el crédito de SMS.",
     "address": "No se puede enviar a esta dirección o número.",
-    "held": "Otra persona ya lleva una conversación con este número.",
+    "held": "Este número ya tiene una conversación que no te toca responder a ti. Ábrela desde la bandeja de entrada.",
     "sender": "La cuenta no pudo enviarlo.",
     "authorization": "Quien lo programó ya no puede enviar desde esta cuenta.",
     "rejected": "El proveedor rechazó el mensaje.",
