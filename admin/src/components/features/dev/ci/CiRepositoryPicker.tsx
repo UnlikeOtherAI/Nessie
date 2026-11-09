@@ -16,7 +16,7 @@ export const CiRepositoryPicker = ({ open, selected, onChange, onClose }: {
     return () => window.clearTimeout(timer)
   }, [search])
   const results = useGitHubCiRepositories(query, open)
-  const found = results.data?.repositories ?? []
+  const found = results.isError ? [] : results.data?.repositories ?? []
   const choices = [...new Set([...selected, ...found])]
   return <Dialog open={open} onClose={onClose} title={t('ciPage.repositories')}>
     <div className="grid min-w-0 gap-4">
@@ -32,7 +32,8 @@ export const CiRepositoryPicker = ({ open, selected, onChange, onClose }: {
       <div className="grid max-h-[45dvh] gap-1 overflow-y-auto break-all">
         {choices.map(name => <Checkbox key={name} label={name} target="touch" checked={selected.includes(name)}
           disabled={!selected.includes(name) && selected.length >= 200}
-          onChange={checked => onChange(checked ? [...selected, name].sort() : selected.filter(item => item !== name))} />)}
+          onChange={checked => onChange(checked ? [...selected, name].sort()
+            : selected.filter(item => item !== name))} />)}
       </div>
       <div className="flex justify-end"><button className="admin-button admin-button-primary min-h-11"
         onClick={onClose} type="button">{t('ciPage.done')}</button></div>

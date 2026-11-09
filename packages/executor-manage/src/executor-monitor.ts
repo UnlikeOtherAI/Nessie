@@ -22,7 +22,8 @@ export const prepareExecutorMonitorHeartbeat = (
   return {
     data: watching && input.monitor && capturedAt && encryption
       && (!executor.monitorObservedAt || capturedAt > executor.monitorObservedAt) ? {
-        monitorCiphertext: encryptExecutorCommandJson(encryption, { ...input.monitor, ci: undefined }), monitorObservedAt: capturedAt,
+        monitorCiphertext: encryptExecutorCommandJson(encryption, { ...input.monitor, ci: undefined }),
+        monitorObservedAt: capturedAt,
       } : {},
     response: input.monitorVersion === 1 ? { monitorRequest: watching
       ? { expiresAt: executor.monitorRequestedUntil!.toISOString() } : null } : {},
@@ -52,7 +53,8 @@ export const readExecutorMonitor = async (
   return {
     online, subscriptionsVisible,
     stale: !online || !snapshot || now.getTime() - Date.parse(snapshot.capturedAt) > 30_000,
-    snapshot: snapshot ? { ...snapshot, ci: undefined, subscriptions: subscriptionsVisible ? snapshot.subscriptions : [],
+    snapshot: snapshot ? { ...snapshot, ci: undefined,
+      subscriptions: subscriptionsVisible ? snapshot.subscriptions : [],
       ...(subscriptionsVisible ? {} : { subscriptionsIncomplete: undefined }) } : null,
   }
 }

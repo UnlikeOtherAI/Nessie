@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { ciPreferenceKey, readCiPreferences, sortCiPullRequests } from '../src/components/features/dev/ci/ci-preferences'
+import { ciPreferenceKey, readCiPreferences, sortCiPullRequests }
+  from '../src/components/features/dev/ci/ci-preferences'
 
 const preferences = { repositories: ['owner/first', 'owner/second'], perRepository: 3, sort: 'newest' }
 test('device CI choices restore an explicit subset; empty or damaged choices never follow everything', () => {

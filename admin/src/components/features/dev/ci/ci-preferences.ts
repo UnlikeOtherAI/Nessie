@@ -12,7 +12,7 @@ export const readCiPreferences = (raw: string | null): CiPreferences => {
     const stored = value as Record<string, unknown>
     const repositories = Array.isArray(stored.repositories)
       ? [...new Set(stored.repositories.filter((entry): entry is string => typeof entry === 'string'
-        && /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(entry)))].slice(0, 200) : []
+        && entry.length <= 200 && /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(entry)))].slice(0, 200) : []
     return { repositories,
       perRepository: Number.isInteger(stored.perRepository) && Number(stored.perRepository) >= 1
         && Number(stored.perRepository) <= 20 ? Number(stored.perRepository) : 3,
