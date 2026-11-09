@@ -412,3 +412,27 @@ records the exact original methods and current qualification. This machine-only
 guard does not enable startup/recovery, continuation intake, provider activation
 or imported pending effects. Those producers and complete signed installed
 journeys remain required by the original goal.
+
+### Complete legacy-shell action
+
+The first startup action now has an independent native preparation receipt and
+finite backend admission under `nessie.t3.execution.legacy-shell.v1`.
+`consumeT3NativeLegacyShellAdmission` consumes the same sealed original launch,
+full upstream prelocks and current private owner's whole-source grant, then
+resolves every actual target. Indexed tombstones belong to that captured-copy
+maintenance scope; ordinary transcript-read predicates still exclude them.
+Unknown/unimported targets, changed project/root/capture, another owner and
+thread-scoped source grants refuse the complete action.
+
+Additive migration `20261108011007_t3_legacy_shell_reconciliation` stores one
+immutable receipt and exact admission payload per graph. Issuance cannot renew
+the native first-observation window, capped at five seconds and further bounded
+by the original candidate, source, operation, graph, relay and issuer. The opaque
+signer signs only those stored bytes. Native consumption burns the held attempt,
+verifies RS256 independently and rechecks the complete plan before its durable
+slot/nonce claims. The original writer also enforces wall and monotonic caps.
+
+The exact contract and pending qualification are in the public
+[lifecycle guide](../../../executor/docs/t3-lifecycle-authority.md#finite-signed-shell-action-admission).
+This path supplies only shell reconciliation. The remaining lifecycle actions,
+actual provider activation and signed installed journeys are still required.
