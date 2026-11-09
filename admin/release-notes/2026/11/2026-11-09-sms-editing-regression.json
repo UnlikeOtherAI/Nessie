@@ -1,5 +1,10 @@
 {
   "schema": 1,
-  "title": "Check editing in phone-number forms",
-  "changes": ["Added browser regression checks for clicking and typing in Add number, saving and recovering drafts, selecting documents, and resuming an application. This adds no interface changes."]
+  "title": "Keep dialog inputs reachable by keyboard",
+  "changes": [
+    "Dialog and sheet keyboard navigation now includes rich-text message editors, disclosure controls and embedded documents, while skipping disabled controls.",
+    "Creating a label no longer moves focus away from another field or clears a newer search.",
+    "Dialogs retain keyboard focus when WebKit removes the active field.",
+    "Added browser checks for native input types, representative product forms, and clicking and typing in Add number through draft recovery, document selection and resume."
+  ]
 }

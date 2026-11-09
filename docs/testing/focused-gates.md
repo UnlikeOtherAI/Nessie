@@ -372,6 +372,7 @@ Public website language selection and chat use the [website focused checks](webs
 
 - SMS Admin mock review and Twilio field/flow evidence follow [the provider contract](clients-sms-provider-contract.md) and [journey evaluation](clients-sms-ui-evaluation.md); `dev:sms-review` uses the worktree's normal port resolver and no live provider calls.
 - `pnpm --filter @nessie/admin test:e2e:sms-editing` starts its own isolated SMS mock and Vite preview. It checks native pointer focus and keyboard typing through Phone numbers → Add number at desktop and phone widths, draft-save failure/recovery, document selection, reload and resume. Add `--webkit` for WebKit; `SMS_SHOTS_DIR` selects the evidence directory. Run locally and headless, never in CI.
+- Shared dialog/sheet focus, native input types, rich editors, framed controls and representative product forms use local headless `test:e2e:input-focus`; see [scope and audit](input-focus-audit.md). Add `--webkit` for WebKit. This suite never runs in CI.
 
 - Production SMS credentials, shared API/worker runtime and unavailable UOA quotation/admission boundaries follow [deployment configuration](../deployment/configuration.md#clients-sms-runtime); provider recovery and source evidence follow [the production ledger](clients-sms-production-provider.md).
 
