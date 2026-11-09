@@ -57,7 +57,10 @@ const startQuestionAnswerRecovery = (deps: {
   return { stop: () => clearInterval(timer) }
 }
 
-/** Clients' own timers: the Meta verify sweep where Meta is configured, and the newsletter, outreach and Outbox sweeps. */
+/**
+ * Clients' own timers: the Meta verify sweep where Meta is configured, and
+ * the newsletter, outreach and Outbox sweeps.
+ */
 export const startClientsSweeps = (deps: {
   humanAuthorityAdmission?: HumanAuthorityAdmission
   personDisplays?: LivePersonDisplayResolver

@@ -229,7 +229,8 @@ test('a scheduled send with a passing fault waits; a stopped process’s claim i
 
     await f.prisma.$transaction((tx) => claimOutboxItemForSend(tx, f.scope(), stopped!, { expectedRevision: 0,
       message: { body: 'Hi', subject: 'Hello' } }))
-    await f.prisma.outboxItem.update({ where: { id: stopped! }, data: { claimedAt: new Date(now.getTime() - 300_000) } })
+    await f.prisma.outboxItem.update({ where: { id: stopped! },
+      data: { claimedAt: new Date(now.getTime() - 300_000) } })
     assert.ok(await settleStaleOutboxClaims(f.prisma, now) >= 1)
     const row = await loadOutboxItem(f.prisma, f.scope(), stopped!)
     assert.equal(row.status, 'to_review')
