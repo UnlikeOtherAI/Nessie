@@ -46,6 +46,10 @@
           "label": "Agenter med nettleser",
           "summary": "Logg inn på en konto én gang; agentene jobber på alle nettsteder, med eller uten kobling."
         },
+        "development": {
+          "label": "Programvareutvikling",
+          "summary": "En CTO-agent skriver sakene og bygger dem på dine egne datamaskiner."
+        },
         "industries": {
           "label": "Bransjer",
           "summary": "Escape rooms, restauranter, arkitekter, byggmestere, bryggerier og mer."
@@ -95,6 +99,7 @@
       "crm": "CRM og kundekanaler",
       "employees": "Digitale ansatte",
       "browsers": "Agenter med nettleser",
+      "development": "Programvareutvikling",
       "industries": "Bransjer"
     },
     "documentation": {
@@ -143,6 +148,11 @@
       "title": "Agenter som bruker en nettleser som alle andre",
       "summary": "Logg inn på en konto én gang, så jobber agentene på alle nettsteder bedriften din bruker, med eller uten kobling."
     },
+    "development": {
+      "navLabel": "Programvareutvikling",
+      "title": "Programvareutvikling med en CTO-agent og dine egne datamaskiner",
+      "summary": "En agent skriver sakene og bygger dem på datamaskinene dine med Claude Code eller Codex, og du svarer på hver programmeringsøkt fra Dev."
+    },
     "siteAgents": {
       "navLabel": "Oppsett av nettstedsagent",
       "title": "Site Agent Toolbox",
@@ -167,6 +177,11 @@
       "navLabel": "MCP",
       "title": "MCP og tilkoblede verktøy",
       "summary": "Koble Nessie til MCP-servere, og par en ekstern agent slik at den kan jobbe i Nessie som deg."
+    },
+    "developmentGuide": {
+      "navLabel": "Utvikling",
+      "title": "Utvikling",
+      "summary": "Sett opp CTO-agenten, send saker til datamaskinene dine, og følg og svar på programmeringsøkter i Dev."
     },
     "executors": {
       "navLabel": "Nessie Computer",

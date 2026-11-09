@@ -4,32 +4,38 @@
     "agentHasNoComputer": "En agent i Nessie har ingen datamaskin. Den kan lese det som finnes i Nessie, snakke med folk og kalle tilkoblede verktøy over nettverket, men den kan ikke åpne en fil på en bærbar datamaskin, kjøre en kommando eller se en side som bare finnes bak noens innlogging. Nessie Computer er måten du gir den en maskin å jobbe på.",
     "daemon": "Nessie Computer er en liten app du installerer på en datamaskin du kontrollerer. Den kobler seg utover til din Nessie-instans, beviser hvilken maskin den er med en nøkkel som aldri forlater maskinen, og tilbyr deretter et fast, navngitt sett med operasjoner, og ikke noe annet. Arbeid kommer inn som enkeltvise, signerte kommandoer, og resultatene sendes tilbake som avgrensede, strukturerte kvitteringer. Maskinen aksepterer aldri en innkommende forbindelse fra Nessie.",
     "isNot": "Det er verdt å være presis om hva Nessie Computer <strong>ikke</strong> er, fordi de fleste verktøy for fjerntilgang er en av disse tingene, og Nessie Computer er med vilje ingen av dem. Det finnes ingen SSH, ingen implisitt fjernskall, ingen kobling til en terminalmultiplekser du allerede har åpen, ingen standard inn fra skyen og ingen generell proxy for det lokale nettverket. Det er ikke en MCP-server, og det er ikke en container eller et kjøremiljø i skyen — Nessie har slike allerede, og de er noe annet. En datamaskin er et endepunkt med egne tillatelser og en lukket liste over operasjoner, og den listen er hele flaten.",
+    "development": "Hvordan du gir en datamaskin programmeringsarbeid — saker som en agent tar, og økter i Claude Code og Codex som du følger og svarer på i Dev — står under <development>Utvikling</development>.",
     "owner": {
-      "heading": "Hvem en datamaskin tilhører",
-      "intro": "Hver datamaskin kobles til med nøyaktig ett omfang, og det omfanget kan ikke endres etterpå. Det avgjør hvem som kan bruke datamaskinen, og hvem som kan administrere den.",
+      "heading": "Hvem som kan bruke en datamaskin",
+      "intro": "En datamaskin tilhører den som koblet den til, og i starten bare den personen. Personen — eller den hen gjør til administrator — bestemmer på datamaskinens fane <strong>People</strong> hvem andre som kan bruke den, og på fanen <strong>Agents</strong> hvilke agenter.",
       "headers": {
-        "scope": "Omfang",
-        "invoke": "Hvem kan kalle den",
-        "manage": "Hvem styrer tilgangen"
+        "scope": "Hvem",
+        "invoke": "Hva de kan gjøre",
+        "manage": "Hvordan de får det"
       },
       "rows": [
         {
-          "scope": "Privat",
-          "invoke": "Den som ber om kjøringen, og den nøyaktige agenten som kalles, må <em>begge</em> være navngitte tildelte. Den ene alene er ikke nok.",
-          "manage": "En tildelt menneskelig administrator. Agenter kan bare bruke en privat datamaskin, aldri administrere den."
+          "scope": "Eier",
+          "invoke": "Bruker og administrerer den, og svarer på og lukker programmeringsøktene på den. Hver økt på den kjører som denne personen.",
+          "manage": "Ved å koble til datamaskinen. Eierskapet går ikke over til noen andre."
         },
         {
-          "scope": "Prosjekt",
-          "invoke": "En person som har rett til nettopp dette prosjektet, og bare fra en kjøring i prosjektet.",
-          "manage": "En organisasjonsleder, eller en prosjekteier eller prosjektadmin."
+          "scope": "En navngitt person",
+          "invoke": "<strong>Can use</strong>: starter hvilken som helst tillatt agent på den for eget arbeid. <strong>Admin</strong>: administrerer i tillegg agentene, delingen og livssyklusen.",
+          "manage": "<strong>Add people</strong> på fanen People."
         },
         {
-          "scope": "Organisasjon",
-          "invoke": "En person med organisasjonstilgang.",
-          "manage": "En organisasjonsleder."
+          "scope": "Et prosjekt",
+          "invoke": "Medlemmene bruker den til prosjektets arbeid.",
+          "manage": "<strong>Add a project</strong> på fanen People."
+        },
+        {
+          "scope": "Alle i teamet",
+          "invoke": "Alle i teamet, nå eller senere, kan bruke den.",
+          "manage": "Bryteren <strong>Everyone in</strong> på fanen People."
         }
       ],
-      "lastAdmin": "En privat datamaskin må alltid ha minst én aktiv menneskelig administrator. Å fjerne den siste mislykkes direkte. Hvis en offboarding-transaksjon ville etterlate ingen, slutter datamaskinen å ta imot nytt arbeid, fullfører det den har, og kobler seg fra. En organisasjonseier har en nødvei som bare kan trekke tilbake, og som avslutter en datamaskin de ellers ikke administrerer, uten å vise dem dens private deltakerliste, økter eller innhold. Privat tilgang overføres aldri stille til noen andre."
+      "lastAdmin": "Deling med et prosjekt eller hele teamet lar også teamets administratorer administrere datamaskinen. Å eie organisasjonen gir ikke i seg selv tilgang til noens personlige datamaskin, og en datamaskin som er koblet til ett team, vises aldri i et annet. Å bruke en datamaskin åpner ikke andres samtaler på den."
     }
   },
   "operations": {
@@ -73,7 +79,7 @@
     "descriptor": {
       "heading": "Deskriptoren er maskinens signerte påstand om seg selv",
       "claim": "En tilkoblet datamaskin publiserer en <strong>beskrivelse</strong>: en signert, monotont revidert erklæring om bare strukturelle fakta — hvilke operasjonsskjemaer den støtter, sine ressurs- og nettverksgrenser, plattformen sin og et digest av den lokale policyen. Den inneholder ingen stier på verten og oppretter ingen autoritet i skyen.",
-      "review": "En ny revisjon aktiveres aldri ved ankomst. Den lagres som ventende gjennomgang, og en berettiget person må se den og bekrefte den før den kan påvirke hva som er tilgjengelig. Det er det som hindrer at en oppdatering av egenskaper stille gir ny makt: en nyannonsert operasjon starter avslått.",
+      "review": "En korrekt signert revisjon gjelder så snart den kommer fram; det finnes ikke noe eget gjennomgangstrinn. Hva datamaskinen tilbyr, avgjøres fortsatt av dens egne lokale innstillinger, og revisjoner går bare framover, så et eldre krav kan ikke spilles av på nytt.",
       "signature": "Vær tydelig på hva signaturen beviser. En beskrivelse signert med en tilkoblet datamaskins nøkkel beviser at nøkkelen kom med påstanden. Den beviser ikke at verten er ukompromittert, og grensesnittet må si det."
     },
     "dispatch": {
@@ -157,11 +163,11 @@
     },
     "grants": {
       "heading": "Hva en operatør gir, og hvordan de tar det tilbake",
-      "exact": "Tillatelse til å bruke en datamaskin er ikke én bryter. En agent kan kalle en operasjon bare når den har en tilgang for den <em>nøyaktige</em> datamaskinen og den <em>nøyaktige</em> operasjonen, <em>og</em> den vanlige logiske verktøypolicyen tillater det, <em>og</em> kjøringens omfang stemmer, <em>og</em> maskinens egen lokale policy tillater det. Å gi én datamaskin en operasjon gir derfor ingen rettigheter på en annen, og en oppdatering av egenskaper kan ikke utvide noe, fordi nye operasjoner kommer inn avslått.",
+      "exact": "Tillatelse til å bruke en datamaskin er ikke én bryter. En agent kan bare kalle en operasjon når den har tillatelse for <em>akkurat</em> den datamaskinen og <em>akkurat</em> den operasjonen, <em>og</em> den vanlige logiske verktøypolicyen tillater det, <em>og</em> omfanget til kjøringen stemmer, <em>og</em> maskinens egen lokale policy tillater det. Å tillate en operasjon på én datamaskin tillater dermed ingenting på en annen, og ingenting når lenger enn det maskinens eier tillater der.",
       "immediate": "Agenttilgang og deling trer begge i kraft umiddelbart på selve siden, uten godkjenningssteg, passordforespørsel eller ny autentisering. På fanen <strong>Agents</strong> til datamaskinen slår en leder en agents tilgang til maskinen av eller på direkte. Under <strong>People</strong> gir de en person Can use eller Admin, eller utvider bruken til et prosjekt eller til alle i det nåværende teamet, på samme måte. Bare i din egen assistentsamtale — aldri i en delt kanal, en planlagt jobb eller en annen agents kjøring — kan assistenten i stedet forberede en endring av agenttilgang eller tildeling, og den legger et bekreftelseskort i samtalen. Ingenting endres før du trykker Allow access på kortet, og chat-tekst er aldri en bekreftelse.",
-      "password": "Tre endringer krever fortsatt at du skriver inn ditt nåværende passord på nytt i øyeblikket du bekrefter: å aktivere en deskriptorrevisjon, en assistent-forberedt tildeling som gir en person, ikke en agent, maskinen, og en fast policy som lar kolleger starte kommandoer på maskinen som eieren, altså policyen for ubemannet oppgavearbeid. Å koble fra eller slette en maskin ber bevisst om ingen av delene, siden en nødbryter aldri må være vanskeligere å nå enn det den stopper. Overføring av et gjennomgått utkast krever alltid passordet. Revisjonsloggen registrerer den handlende personen og assistentens involvering hver for seg.",
+      "password": "To endringer krever fortsatt at du skriver inn det nåværende passordet ditt på nytt når du bekrefter: en tildeling forberedt av assistenten som gir maskinen til en person i stedet for en agent, og en stående policy som lar kolleger starte kommandoer på den som eieren, policyen for uovervåket saksarbeid. Å koble fra eller fjerne en maskin krever bevisst ingen av delene, fordi en nødbryter aldri må være vanskeligere å nå enn det den stopper. Å ta i bruk et gjennomgått utkast krever det alltid. Revisjonsloggen registrerer personen som handler og assistentens medvirkning hver for seg.",
       "states": "En datamaskin går gjennom et lite, eksplisitt sett med tilstander:",
-      "lifecycle": "Menyen <strong>Computer</strong> i toppfeltet er der en leder forbereder hver livssyklusendring: slå den av, slå den på igjen, koble den fra eller slette den. Å slå av en datamaskin lar den være på nett, men stopper den fra å ta imot kommandoer. Eieren kan også sette den på pause i Nessie Computer selv; Nessie viser den da som <strong>Paused on the computer</strong> og sender ingenting til den før den gjenopptas der. Frakobling ugyldiggjør legitimasjonen og alle utestående kandidathåndtak, og kan ikke angres — en frakoblet datamaskin kobles til igjen som en ny. Sletting gjør det samme og fjerner i tillegg datamaskinen fra listen; i motsetning til frakobling tilbys den uansett datamaskinens tilstand, også ufullstendige og allerede frakoblede, fordi det er den eneste måten å forlate listen på. Tømming — å fullføre arbeidet den allerede har før den slutter å ta imot mer — er en reell tredje tilstand i protokollen. Grensesnittet kan vise en datamaskin i den tilstanden, men ingenting her starter en; bare et direkte kall til API-et gjør det. Hver bekreftet tilgangsendring, deskriptorgjennomgang og livssyklusovergang, tømming inkludert, flytter også datamaskinens tilkoblingsepoke fremover, slik at dens neste kontrollavstemning — høyst ett sekund senere — feiler lukket og stopper hver levende gjest før den kan koble seg til igjen. Tilbakekalling er ikke en forespørsel maskinen kan velge å ignorere."
+      "lifecycle": "Menyen <strong>Turn off or remove</strong> på datamaskinens side har hver endring i livssyklusen: <strong>Turn off for now</strong>, <strong>Turn on</strong>, <strong>Disconnect</strong> og <strong>Remove from Nessie</strong>. En avslått datamaskin er fortsatt på nett, men slutter å ta imot kommandoer; Nessie viser den som <strong>Turned off</strong>. Eieren kan også sette den på pause i selve Nessie Computer; Nessie viser den da som <strong>Paused on the computer</strong> og sender den ingenting før den gjenopptas der. Frakobling gjør påloggingsopplysningene og alle utestående kandidathåndtak ugyldige og kan ikke angres — en frakoblet datamaskin kobles til på nytt som en ny. Fjern gjør det samme og tar også datamaskinen ut av listen; i motsetning til frakobling tilbys det i enhver tilstand, også ufullført og allerede frakoblet, fordi det er den eneste måten en datamaskin forlater listen på. Drenering — å fullføre arbeidet den allerede har uten å ta imot mer — er en reell tredje tilstand i protokollen, og grensesnittet kan vise en datamaskin i den, men ingenting her starter den: bare et direkte kall til API-et gjør det. Hver bekreftede tilgangsendring og hver livssyklusovergang, drenering inkludert, flytter også datamaskinens tilkoblingsepoke fram, slik at neste kontrollforespørsel — senest ett sekund senere — feiler trygt og stopper hver kjørende gjest før den kan koble til igjen. Tilbakekalling er ikke en forespørsel maskinen kan overse."
     }
   },
   "operating": {
