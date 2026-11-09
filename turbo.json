@@ -442,6 +442,8 @@
       "outputs": ["dist/**", "build/**"],
       "env": [
         "VITE_ADMIN_PUBLIC_URL",
+        "VITE_SENTRY_DSN",
+        "VITE_SENTRY_RELEASE", "SENTRY_AUTH_TOKEN", "SENTRY_ORG", "SENTRY_PROJECT",
         "VITE_PRODUCT_ANALYTICS_ENDPOINT",
         "NESSIE_ADMIN_PUBLIC_URL",
         "NESSIE_ADMIN_ORIGIN",
@@ -565,6 +567,10 @@
       "dependsOn": ["^build"], "cache": false,
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
     },
+    "test:local-usage-recovery": {
+      "dependsOn": ["^build"], "cache": false,
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
     "test:run-recovery": {
       "dependsOn": ["^build"],
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"],
@@ -626,6 +632,7 @@
       "dependsOn": ["^typecheck", "^build"],
       "outputs": []
     },
+    "test:error-reporting": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test": {
       "dependsOn": ["^build"],
       "outputs": [],

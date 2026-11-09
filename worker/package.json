@@ -82,7 +82,7 @@
     "test:finance-ci-repair": "node --test --test-concurrency=1 --import tsx src/run/pa-tools/app-setup.test.ts src/run/tool-loop-detection.test.ts",
     "test:finance-browser": "node --test --test-concurrency=1 --test-timeout=180000 --import tsx test/browser-login-request.test.ts test/browser-secret-entry.test.ts test/browser-session-reattach.test.ts test/browser-tabs-tool.test.ts test/db/browser-login-card.test.ts test/db/browser-secret-entry.test.ts",
     "build": "node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc -p tsconfig.build.json",
-    "dev": "tsx watch --env-file=../.env src/index.ts",
+    "dev": "tsx watch --env-file=../.env --import ./src/instrument.ts src/index.ts",
     "lint": "eslint src --max-warnings 0",
     "test:finance-core": "node --test --test-concurrency=1 --import tsx src/run/agentic-loop-steering.test.ts src/run/execute/run-stop.test.ts src/run/pa-tools/attachment-pdf.test.ts src/run/pa-tools/spreadsheet-default-space.test.ts test/db/run-pause.test.ts test/db/run-steering.test.ts test/db/spreadsheet-cfo-home.test.ts test/db/first-party-attachments.test.ts test/db/attachment-evidence.test.ts src/run/execute/tool-policy-admission.test.ts src/run/execute/tool-authorization-proof.test.ts test/db/cfo-scripted-method.test.ts test/xero-first-party-recovery.test.ts src/run/execute/continuation.test.ts src/run/execute/lifecycle-disclosure.test.ts src/run/pa-tools/peer-delegation.test.ts src/run/pa-tools/agent-conversations.test.ts",
     "test": "pnpm run test:unit && pnpm run test:db",
@@ -166,7 +166,8 @@
     "test:wireframe-packages": "node --test --test-concurrency=1 --import tsx src/run/pa-tools/wireframe-authoring.test.ts",
     "test:ticket-documents": "node --test --test-concurrency=1 --import tsx test/knowledge-transfer.test.ts",
     "test:context-recovery": "node --test --test-concurrency=1 --test-timeout=180000 --import tsx test/db/context-admission-recovery.test.ts src/run/agentic-loop-resume.test.ts src/run/loop-resume.test.ts",
-    "test:project-archives": "node --test --test-concurrency=1 --import tsx src/control/dashboard-refresh-authority.test.ts"
+    "test:project-archives": "node --test --test-concurrency=1 --import tsx src/control/dashboard-refresh-authority.test.ts",
+    "test:local-usage-recovery": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx src/run/execute/local-inference-legacy-usage.test.ts src/run/execute/local-inference-recovery.test.ts test/db/local-usage-recovery.test.ts test/db/local-inference-dispatch-lifecycle.test.ts"
   },
   "dependencies": {
     "@deep/agent": "github:UnlikeOtherAI/deep.agent#f0d8d1fc6f2cc8b92f81b3cabc17797b4034a7e2&path:packages/agent",
@@ -205,7 +206,8 @@
     "word-extractor": "1.0.4",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
     "zod": "^3.25.76",
-    "zod-to-json-schema": "3.25.2"
+    "zod-to-json-schema": "3.25.2",
+    "@sentry/node": "11.11.0"
   },
   "devDependencies": {
     "@nessie/mock-llm": "workspace:*",

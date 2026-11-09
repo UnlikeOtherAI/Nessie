@@ -1,0 +1,29 @@
+import { redactRequestLogUrl } from './request-log-url.js'
+import type { FastifyInstance } from 'fastify'
+import * as Sentry from '@sentry/node'
+
+/** Includes handled failures and unmatched routes that never throw an exception. */
+export const registerApiErrorReporting = (app: FastifyInstance): void => {
+  app.addHook('onResponse', (request, reply, done) => {
+    if (reply.statusCode >= 400) {
+      Sentry.captureMessage(
+        request.method + ' ' + (request.routeOptions.url ?? 'unmatched route') + ': HTTP ' + reply.statusCode,
+        { level: reply.statusCode >= 500 ? 'error' : 'warning', tags: { 'http.status_code': reply.statusCode } },
+      )
+    }
+    done()
+  })
+  app.addHook('onClose', async () => { await Sentry.flush(2000) })
+}
+
+export const createApiLoggerOptions = () => ({
+  // Redact the `token` query param (used by the WebSocket upgrade path
+  // because the browser WS API cannot set headers) from access logs.
+  redact: {
+    paths: ['req.url'],
+    censor: (value: unknown) =>
+      typeof value === 'string'
+        ? redactRequestLogUrl(value)
+        : value,
+  },
+})

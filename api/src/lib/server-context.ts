@@ -1,3 +1,4 @@
+import { loadRootEnvFile } from './api-environment.js'
 import { requireSuperAdmin as requirePlatformSuperAdmin } from './super-admin.js'
 import { authorizeUoaRequest } from '../services/uoa-request-authorization.js'
 import { createDatabaseOperationObserver, createUoaAssuranceResolver, createUoaHumanAdmission } from '@nessie/runtime'
@@ -418,3 +419,13 @@ export const createServerContext = () => {
 }
 
 export type ServerContext = ReturnType<typeof createServerContext>
+
+/**
+ * The composition root: `.env`, then config, then the Prisma pool and every
+ * auth helper built over it. Nothing here happens at import time — an importer
+ * of this module gets functions, not a database connection.
+ */
+export const createDefaultServerContext = (): ServerContext => {
+  loadRootEnvFile()
+  return createServerContext()
+}

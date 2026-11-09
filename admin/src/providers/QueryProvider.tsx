@@ -1,4 +1,5 @@
 import type { PropsWithChildren } from 'react'
+import { reportError } from '../lib/error-reporting'
 import { createQueryClient, QueryProvider as BaseQueryProvider } from '@nessie/client-core'
 import { formErrorMessage } from '../facades/forms/form-errors'
 import i18n from '../i18n/i18n'
@@ -22,6 +23,7 @@ export const createAdminQueryClient = (canNotify: () => boolean = () => true) =>
     // One tick later than the failure, so a caller that reads its own error
     // (`lib/claimed-errors.ts`) has claimed it first and it is said once.
     onMutationError: (error) => {
+      reportError(error, 'mutation')
       window.setTimeout(() => {
         if (!canNotify() || errorClaimed(error)) return
         notifyMutationError(formErrorMessage(error, i18n.t('forms.actionFailed', { ns: 'common' })))
@@ -35,6 +37,7 @@ export const createAdminQueryClient = (canNotify: () => boolean = () => true) =>
   })
   client.getQueryCache().subscribe((event) => {
     if (event.type === 'updated' && event.action.type === 'error' && canNotify()) {
+      reportError(event.query.state.error, 'query')
       recoverNativeAdminApiFailure(event.query.state.error)
     }
   })

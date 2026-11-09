@@ -1,6 +1,7 @@
 import { resolve } from 'node:path'
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
+import { sentryVitePlugin } from '@sentry/vite-plugin'
 import tailwindcss from '@tailwindcss/vite'
 
 // Both ports come from the one resolver the `predev` guard and the browser
@@ -84,6 +85,7 @@ export const resolveExecutorApiPublicUrl = (
 export default defineConfig(({ command, mode }) => {
   const env = { ...process.env, ...loadEnv(mode, process.cwd(), '') }
   const executorApiPublicUrl = resolveExecutorApiPublicUrl(env, apiPort, command === 'serve')
+  const uploadSourceMaps = command === 'build' && Boolean(env.SENTRY_AUTH_TOKEN)
   const includeMemberManagementFixture = env.NESSIE_MEMBER_MANAGEMENT_E2E_FIXTURE === '1'
   const includeAppConnectScopeFixture = env.NESSIE_APP_CONNECT_SCOPE_E2E_FIXTURE === '1'
   const includeAgentProposalCardFixture = env.NESSIE_AGENT_PROPOSAL_CARD_E2E_FIXTURE === '1'
@@ -139,7 +141,13 @@ export default defineConfig(({ command, mode }) => {
         ),
       },
     } : {}),
-  plugins: [react(), tailwindcss(), ...(includeAttachmentViewerFixture ? [{
+  plugins: [react(), tailwindcss(), ...(uploadSourceMaps ? [sentryVitePlugin({
+    org: env.SENTRY_ORG ?? 'unlikeotherai',
+    project: env.SENTRY_PROJECT ?? 'nessie-admin',
+    authToken: env.SENTRY_AUTH_TOKEN,
+    release: { name: env.VITE_SENTRY_RELEASE },
+    sourcemaps: { filesToDeleteAfterUpload: ['./dist/**/*.map'] },
+  })] : []), ...(includeAttachmentViewerFixture ? [{
     name: 'attachment-workbook-download-fixture',
     configureServer(server: import('vite').ViteDevServer) {
       server.middlewares.use((request, response, next) => {
@@ -161,7 +169,7 @@ export default defineConfig(({ command, mode }) => {
       })
     },
   }] : [])],
-  build: { assetsDir: 'admin-assets', rollupOptions: { output: bundleOutput } },
+  build: { sourcemap: uploadSourceMaps ? 'hidden' : false, assetsDir: 'admin-assets', rollupOptions: { output: bundleOutput } },
   ...(includePopoverDismissFixture ? { optimizeDeps: { entries: ['e2e/overlay-layer/outside-press.html'] } } : {}),
   ...(includeAgentEmailFixture ? { optimizeDeps: { entries: ['e2e/agent-email/index.html'] } } : {}),
   ...(includeEmailSignaturesFixture ? { optimizeDeps: { entries: ['e2e/email-signatures/index.html'] } } : {}),
