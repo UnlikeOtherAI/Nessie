@@ -5,6 +5,7 @@ import { ComputerStatusIcon } from '../ComputerStatusIcon'
 import { OsGlyph } from '../../executors/home/computer-glyphs'
 import { capacityPercent, metricColor, processDisplayName, type DashboardLayout, type DashboardReading } from './dashboard-model'
 import { MonitorBar, MonitorHistory, MonitorPercent, MonitorRing } from './MonitorVisuals'
+import { MachinePanelSkeleton } from './ComputerDashboardSkeleton'
 
 export const MachinePanel = ({ reading, layout, detail = false }: {
   reading: DashboardReading; layout: DashboardLayout; detail?: boolean
@@ -32,6 +33,7 @@ export const MachinePanel = ({ reading, layout, detail = false }: {
       <OsGlyph os={snapshot?.os} />
     </ComputerStatusIcon><span>{computer.label}</span>{!detail ? <span aria-hidden="true">›</span> : null}
   </>
+  if (reading.loading && !snapshot) return <MachinePanelSkeleton layout={layout} />
   return (
     <article className="monitor-machine" data-state={state} data-testid={`dashboard-computer-${computer.id}`}>
       <div className="monitor-identity">
