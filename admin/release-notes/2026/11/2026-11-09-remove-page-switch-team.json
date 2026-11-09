@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Remove repeated team-switch buttons from Finance pages",
+  "changes": [
+    "Finance pages no longer repeat the Switch team button above their content on desktop or phone."
+  ]
+}
