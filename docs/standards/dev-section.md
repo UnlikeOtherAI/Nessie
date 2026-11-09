@@ -153,6 +153,51 @@ Settings › Notifications carries **Coding sessions** beside the other push
 switches (`pushCodingSessions`, absent means on); it silences the ring on the
 person's devices, never the bell row.
 
+## Starting a session
+
+The person who paired a private computer starts a Codex session from that
+computer's Dev page (`/dev/computers/:executorId`): **New session** in its
+header opens a dialog with the computer's reviewed folders (names only, from
+the signed descriptor's `codingSessions.rootNames`), an optional subfolder and
+the first prompt. Nobody else is offered it, and the routes tell anybody else
+the computer does not exist. A computer that cannot take one — offline, paused
+by its owner, coding sessions off, no Codex, no folders — says which in a line
+on the page instead of offering the button.
+
+A start is not a second way to reach the computer. It is the person asking
+their own Personal Assistant, in its home conversation, through the same
+launch the composer's Run on executor makes (`launchExecutorRun`):
+
+- `POST /api/executors/:executorId/coding-sessions/starts` writes the
+  person's message (their words, in their language, saying what they asked)
+  under the id the page chose, binds the assistant's one availability choice
+  on exactly this computer with the local-apps pair, and queues the
+  conversation's ordinary run with `preparedToolCalls: [coding_session_start
+  {agent: 'codex', root, path?, task}]`. The worker runs that call before the
+  model is asked anything, through its own toolset, authorization, approval
+  gates and tool-effect ledger; then the assistant reads the answer and
+  replies as it would to the same request in chat.
+- The session belongs to the assistant and the person
+  (`{agentId: PA, actorUserId}`), the owner space of a session the assistant
+  starts when asked in chat, so Close, follow-up and interrupt are the ones
+  every managed session has.
+- The id is the message's primary key: the same request again reads the start
+  it made, a concurrent duplicate collides and reads it too, and the same id
+  with a different folder or prompt is refused. Nothing is granted: an
+  assistant the owner has not given this computer has no availability choice,
+  and the dialog says so with a way to the computer's **Agents** tab.
+- `GET …/coding-sessions/starts/:id` says where it stands, read from the run
+  the message started and the runs that continue it: `starting`,
+  `waiting_approval`, `started` with the session id (from the start call's
+  own command result, read with the worker's parser), or `refused` with the
+  bridge's or the lane's code, or `not_started` when the run ended without a
+  call. The page polls it, opens the session once it exists, and otherwise
+  says why with a link to the conversation, where the assistant's reply
+  explains. `GET …/coding-sessions/start-options` feeds the form.
+- A start may be refused before anything is written: the computer went
+  offline or was paused, the assistant cannot use it, or the assistant is
+  already working in its conversation (`assistant_busy`).
+
 ## Four sections: Computers, Active, Idle, Finished
 
 The column is four sections at one level, drawn as Channels draws Projects,
@@ -278,6 +323,12 @@ unit tests: `admin/test/dev-live-sessions.test.ts` and
 `admin/test/dev-session-requests.test.ts`; the bell row's wording in every
 locale is the local-only UI test `admin/test/alert-row-executor-session.test.ts`
 (`pnpm --filter @nessie/admin test:ui`).
+
+The same suite drives New session (`admin/e2e/dev/new-session.mjs`, fixture
+switch `start=`): start, the session page, a follow-up, an interrupt and
+Close, then approval, refusal, a busy assistant, an offline computer and a
+lost answer retried under the same id; its focused gates are listed in
+[Dev New session checks](../testing/focused-gates/dev-new-session.md).
 
 Pictures of the change, before and after, are in
 `docs/evidence/dev-live-sessions/`.

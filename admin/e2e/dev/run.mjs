@@ -7,6 +7,7 @@ import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { checkAttention } from './attention-checks.mjs'
 import { checkLiveSessions, REQUEST_SCREENS } from './live-sessions.mjs'
+import { checkNewSession } from './new-session.mjs'
 
 /**
  * Pictures of the Dev section over mock data, in each state a person can be
@@ -208,6 +209,7 @@ try {
   await context.close()
   await checkLiveSessions(browser, output)
   await checkAttention(browser, output)
+  await checkNewSession(browser, output)
   console.log(`Dev pictures taken: ${output}`)
 } finally {
   await browser.close()

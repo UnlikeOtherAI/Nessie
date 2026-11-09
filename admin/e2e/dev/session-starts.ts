@@ -1,0 +1,64 @@
+/**
+ * Dev's New session over the fixture (docs/standards/dev-section.md →
+ * "Starting a session"): what the computer offers its pairing owner, the start
+ * and the reads that follow it, and the Close on the session it opened. Off
+ * unless the page names `start=`, so every other Dev picture is the reader who
+ * did not pair the computer and sees no New session at all.
+ *
+ * - `start=ready` offers two folders; `start=<reason>` says why it cannot.
+ * - `outcome=` is what the start comes to: `started` (default), `approval`,
+ *   `refused` (the bridge refuses the folder) or `busy` (the assistant is busy).
+ */
+const params = new URLSearchParams(window.location.search)
+const start = params.get('start')
+const outcome = params.get('outcome') ?? 'started'
+const CHANNEL = '44444444-0000-4000-8000-000000000001'
+export const STARTED_SESSION = '55555555-0000-4000-8000-000000000001'
+
+/** What the journey reads back: every start body sent, the reads, and the Close. */
+export const sessionStarts = {
+  bodies: [] as Array<Record<string, unknown>>, closes: [] as Array<Record<string, unknown>>, reads: 0,
+}
+Object.assign(window, { sessionStarts })
+
+const json = (status: number, body: unknown) => new Response(JSON.stringify(body), {
+  headers: { 'content-type': 'application/json' }, status,
+})
+
+export const answerSessionStart = (url: string, init?: RequestInit): unknown => {
+  if (!start) return url.includes('/coding-sessions/start-options')
+    ? json(404, { error: { code: 'EXECUTOR_NOT_FOUND', message: 'Executor not found.' } }) : undefined
+  const executorId = url.split('/')[3] ?? ''
+  if (url.endsWith('/coding-sessions/start-options')) {
+    return { data: start === 'ready' ? { rootNames: ['nessie', 'web'], unavailable: null }
+      : { rootNames: [], unavailable: start } }
+  }
+  if (url.endsWith('/coding-sessions/starts') && init?.method === 'POST') {
+    const body = JSON.parse(String(init.body)) as Record<string, unknown> & { id: string }
+    sessionStarts.bodies.push(body)
+    if (outcome === 'busy') return { data: { id: body.id, reason: 'assistant_busy', state: 'unavailable' } }
+    return { data: { channelId: CHANNEL, id: body.id, state: 'starting' } }
+  }
+  if (url.includes('/coding-sessions/starts/')) {
+    sessionStarts.reads += 1
+    const id = url.split('/').at(-1) ?? ''
+    // The first read finds the run still on its way; the next finds its answer.
+    if (sessionStarts.reads < 2) return { data: { channelId: CHANNEL, id, state: 'starting' } }
+    return { data: outcome === 'approval' ? { channelId: CHANNEL, id, state: 'waiting_approval' }
+      : outcome === 'refused' ? { channelId: CHANNEL, code: 'coding_session_path_invalid', id, state: 'refused' }
+      : { channelId: CHANNEL, id, sessionId: STARTED_SESSION, state: 'started' } }
+  }
+  if (url.endsWith('/coding-sessions/close') && init?.method === 'POST') {
+    sessionStarts.closes.push(JSON.parse(String(init.body)) as Record<string, unknown>)
+    return json(202, { data: { closing: true, sessionId: STARTED_SESSION } })
+  }
+  if (url.endsWith('/coding-sessions')) {
+    return { data: { canClose: true, sessions: [{
+      agent: 'codex', closing: sessionStarts.closes.length > 0, ownerAgentName: 'Personal Assistant',
+      ownerKey: `sha256:${'b'.repeat(64)}`, root: 'nessie', sessionId: STARTED_SESSION, status: 'working',
+      title: 'Fix the failing pricing test', updatedAt: new Date().toISOString(),
+    }] } }
+  }
+  if (url.includes('/access')) return { data: { canManage: true, executorId } }
+  return undefined
+}
