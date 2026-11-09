@@ -1,0 +1,66 @@
+import { useCopy } from '../i18n/catalog'
+import { linkTags } from '../i18n/link-tags'
+import { Rich } from '../i18n/rich'
+import { agentMedia, Narrow, RichItems, RichSteps } from './agent-docs'
+import { DocFigure } from './doc-media'
+
+// /docs/agent-conversations: working with an agent day to day — where its
+// conversations are, agents in channels and reply threads, watching a run,
+// steering it at its next step (docs/standards/working-run-messages.md),
+// stopping it, approval cards (docs/approval-gating-spec.md), cards and
+// secure entry, and failed runs.
+
+const tags = linkTags({
+  agents: '/docs/agents',
+  automations: '/docs/agent-automations',
+})
+
+export const AgentConversationsPage = () => {
+  const copy = useCopy('agentConversations')
+  return (
+    <>
+      <p>{copy.intro}</p>
+
+      <h2 id="where">{copy.where.title}</h2>
+      <RichItems items={copy.where.items} />
+
+      <h2 id="start">{copy.start.title}</h2>
+      <RichSteps items={copy.start.steps} />
+
+      <h2 id="channels">{copy.channels.title}</h2>
+      <RichItems items={copy.channels.items} />
+
+      <h2 id="watch">{copy.watch.title}</h2>
+      <p><Rich text={copy.watch.text} /></p>
+      <DocFigure alt={copy.watch.figureAlt} caption={copy.watch.figureCaption} {...agentMedia.working} />
+
+      <h2 id="steer">{copy.steer.title}</h2>
+      <RichSteps items={copy.steer.steps} />
+      <RichItems items={copy.steer.notes} />
+
+      <h2 id="stop">{copy.stop.title}</h2>
+      <RichSteps items={copy.stop.steps} />
+      <p><Rich text={copy.stop.document} /></p>
+
+      <h2 id="approvals">{copy.approvals.title}</h2>
+      <p>{copy.approvals.intro}</p>
+      <RichSteps items={copy.approvals.steps} />
+      <Narrow width={agentMedia.card.width}>
+        <DocFigure alt={copy.approvals.figureAlt} caption={copy.approvals.figureCaption} {...agentMedia.card} />
+      </Narrow>
+      <RichItems items={copy.approvals.notes} />
+
+      <h3 id="cards">{copy.cards.title}</h3>
+      <RichItems items={copy.cards.items} />
+
+      <h2 id="failures">{copy.failures.title}</h2>
+      <RichItems items={copy.failures.items} />
+
+      <h2 id="words">{copy.words.title}</h2>
+      <RichItems items={copy.words.items} />
+
+      <h2 id="good-to-know">{copy.good.title}</h2>
+      <RichItems items={copy.good.items} tags={tags} />
+    </>
+  )
+}
