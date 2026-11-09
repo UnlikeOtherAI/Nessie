@@ -23,6 +23,9 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   each `[data-theme="<id>"]` block re-declares the same tokens. Components carry
   **no** raw hex or Tailwind named-color utilities; they reference tokens via
   `var(--x)` / `bg-[var(--x)]`.
+- Spreadsheet workbooks use the existing Daylight palette in a local theme
+  scope, keeping their canvas and controls classic white across app themes.
+  The surrounding page retains the selected theme; see [spreadsheets](spreadsheets.md).
 - Switcher: `ThemeProvider` (`admin/src/providers/`) + Appearance page
   (`/settings/appearance`); the choice persists on `User.preferences.theme` for
   signed-in users, so web, desktop, and mobile use the same account theme, and
