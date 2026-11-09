@@ -9,7 +9,7 @@
       "<strong>El agente CTO:</strong> ábrelo desde <strong>Agentes</strong>, o háblale en un canal de proyecto en el que esté.",
       "<strong>Flujos de tickets:</strong> abre el tablero del proyecto y luego <strong>Configurar → Ajustes del tablero… → Configurar con el gestor de proyectos</strong>.",
       "<strong>Sesiones de programación:</strong> <strong>Dev</strong>, bajo Proyectos en la barra lateral. La misma página de sesión se abre desde <strong>Admin › Ordenadores</strong> → un ordenador → <strong>Sesiones</strong> → <strong>Ver</strong>.",
-      "<strong>Quién puede usar un ordenador:</strong> <strong>Admin › Ordenadores</strong> → el ordenador → <strong>Agentes</strong> y <strong>Personas</strong>. Un proyecto lista sus ordenadores en <strong>Ajustes › Ordenadores</strong>."
+      "<strong>Quién puede usar un ordenador:</strong> <strong>Admin › Ordenadores</strong> → el ordenador → <strong>Agentes</strong> y <strong>Personas</strong>. Un proyecto lista sus ordenadores en <strong>Configuración › Ordenadores</strong>."
     ]
   },
   "before": {
@@ -25,12 +25,12 @@
     "title": "Configurar el agente CTO",
     "intro": "El CTO es un agente normal de Nessie que creas y nombras tú; Nessie no instala uno por ti. Explícale el trabajo con palabras sencillas y planificará contigo, escribirá tickets y hará el trabajo de programación.",
     "steps": [
-      "Abre <strong>Agentes</strong>, elige <strong>Nuevo agente</strong> y describe el trabajo al <strong>Agent Designer</strong>; por ejemplo: «Un CTO que convierta nuestros planes en tickets en el tablero Web y los construya en nuestro Mac de compilación».",
+      "Abre <strong>Agentes</strong>, elige <strong>Nuevo agente</strong> y describe el trabajo al <strong>Diseñador de agentes</strong>; por ejemplo: «Un CTO que convierta nuestros planes en tickets en el tablero Web y los construya en nuestro Mac de compilación».",
       "Añade el agente al canal del proyecto para que pueda leer el tablero y hablar allí con el equipo.",
       "En la página del ordenador, abre <strong>Agentes</strong> y activa el CTO. Los cambios se guardan al instante.",
       "Pídele un plan en su conversación o en el canal del proyecto. Puede crear tickets, escribir sus descripciones y listas de comprobación, etiquetarlos y ponerlos en la columna correcta."
     ],
-    "operator": "Para que el CTO también prepare proyectos, tableros, columnas, etiquetas y flujos de tickets por ti, un propietario o administrador de la organización puede darle el permiso <strong>project operator</strong>; pídeselo al Agent Designer o a tu asistente personal. Entonces actúa con exactamente los derechos de la persona que le habla, solo en un canal de proyecto en el que esté y nunca en sus propias tareas programadas ni en su trabajo en tickets. No puede cambiar quién está en un proyecto ni quién puede usar un ordenador."
+    "operator": "Para que el CTO también prepare proyectos, tableros, columnas, etiquetas y flujos de tickets por ti, un propietario o administrador de la organización puede darle el permiso <strong>project operator</strong>; pídeselo al Diseñador de agentes o a tu asistente personal. Entonces actúa con exactamente los derechos de la persona que le habla, solo en un canal de proyecto en el que esté y nunca en sus propias tareas programadas ni en su trabajo en tickets. No puede cambiar quién está en un proyecto ni quién puede usar un ordenador."
   },
   "tickets": {
     "title": "Enviar tickets a un ordenador",
@@ -85,7 +85,7 @@
         "answer": "Pégalo en su propio campo y guárdalo. Va directo al ordenador, nunca aparece en la conversación y Nessie no lo guarda"
       }
     ],
-    "alerts": "Te enteras aunque estés en otra parte: un aviso con <strong>Abrir sesión</strong> mientras Nessie está abierto, y una entrada en tu campana cuando una sesión en tu ordenador te espera, termina su turno, falla o se cierra. <strong>Ajustes › Notificaciones › Sesiones de programación</strong> activa o desactiva las notificaciones push en tus dispositivos."
+    "alerts": "Te enteras aunque estés en otra parte: un aviso con <strong>Abrir sesión</strong> mientras Nessie está abierto, y una entrada en tu campana cuando una sesión en tu ordenador te espera, termina su turno, falla o se cierra. <strong>Configuración › Notificaciones › Sesiones de programación</strong> activa o desactiva las notificaciones push en tus dispositivos."
   },
   "words": {
     "title": "Qué significan las palabras",
