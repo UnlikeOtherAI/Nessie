@@ -39,6 +39,8 @@ const seedFailedExecution = async (t: Parameters<OneOnOneHarness['seedRoom']>[0]
     id: receipt.id, runId: started.runId, rootRunId: started.runId, executorToken: receipt.executorToken,
     kind: receipt.kind, state: receipt.state, closedReason: receipt.closedReason,
     orchestration: receipt.orchestration ?? false,
+    settledAt: new Date(), reservedCalls: receipt.kind === 'inference' ? 1 : 0,
+    reservedToolCalls: receipt.kind === 'tool' ? 1 : 0,
   } })
   await h.prisma.tokenLedgerEvent.create({ data: { ...evidence.ledger[0]!, runId: started.runId,
     agentId: room.agentId, organizationId: room.organizationId, actorId: room.people[0]!, actorType: 'user',

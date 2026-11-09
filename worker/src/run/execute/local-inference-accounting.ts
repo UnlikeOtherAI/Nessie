@@ -18,7 +18,11 @@ export const reserveLocalInferenceUsage = async (tx: Prisma.TransactionClient,
 /** Read only the authenticated original receipt; this never authorizes another model request. */
 export const settleLocalInferenceUsage = async (tx: Prisma.TransactionClient,
   attempt: LocalInferenceAttempt, result: LocalInferenceResult): Promise<void> => {
-  if (attempt.personalAuthority || !attempt.rootReservationRunId || !attempt.rootReservationInvocationId
+  const run = await tx.run.findUniqueOrThrow({ where: { id: attempt.runId },
+    select: { id: true, goalBudgetRootRunId: true, delegationRootRunId: true } })
+  const rootRunId = run.goalBudgetRootRunId ?? run.delegationRootRunId ?? run.id
+  if (attempt.state !== 'completed' || attempt.personalAuthority || !attempt.rootReservationRunId
+    || attempt.rootReservationRunId !== rootRunId || !attempt.rootReservationInvocationId
     || attempt.rootReservationInvocationId !== rootInferenceInvocationId(attempt.runId, attempt.invocationId)
     || result.modelDigest !== attempt.modelDigest || result.inferenceSource
     || result.remoteHost !== null || result.remoteModel !== null) {
