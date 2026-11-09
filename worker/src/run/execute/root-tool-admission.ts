@@ -13,6 +13,17 @@ export const runRootBudgetedTool = async <T>(prisma: PrismaClient, input: {
   const execution = invocationExecutionOf(input.runId)
   const owned = { ...input, execution }
   const reservation = await reserveRootToolCall(prisma, owned).catch(rethrowRootBudgetAdmission)
+  if (reservation.replay && reservation.orchestration && input.orchestration && execution) {
+    const receipt = await prisma.runInvocation.findUnique({ where: { id: reservation.reservationId } })
+    if (receipt?.rootRunId === input.rootRunId && receipt.runId === input.runId
+      && receipt.kind === 'tool' && receipt.orchestration && receipt.state === 'confirmed'
+      && receipt.evidenceKind === 'closed_local_execution') {
+      // Resume the same durable inline worker, rather than dispatching a new effect.
+      // Its nested requests/tools retain their own admission and replay protection.
+      input.signal?.throwIfAborted()
+      return work(input.signal ?? new AbortController().signal)
+    }
+  }
   // Cached effect-ledger outcomes return before this boundary. A duplicate reservation
   // alone never proves that repeating the operation is free or safe after a crash.
   if (reservation.replay) throw new Error('Root tool reservation replay requires its durable cached outcome')

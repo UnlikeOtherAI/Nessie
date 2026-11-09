@@ -49,7 +49,8 @@ export const proveClosedLocalExecution = (input: {
       || attempt.modelDigest !== input.modelDigest) return null
     let request, result
     try {
-      request = LocalInferenceAttemptRequestSchema.parse(openLocalInferenceAttempt(input.keyRing, attempt.encryptedRequest))
+      request = LocalInferenceAttemptRequestSchema.parse(
+        openLocalInferenceAttempt(input.keyRing, attempt.encryptedRequest))
       result = LocalInferenceResultSchema.parse(openLocalInferenceAttempt(input.keyRing, attempt.encryptedResult))
     } catch { return null }
     if (request.attemptId !== attempt.id || request.invocationId !== attempt.invocationId
@@ -82,7 +83,10 @@ export const proveClosedLocalExecution = (input: {
     [row.attempt.id, row.attempt.resultDigest]).sort((a, b) => a[0]!.localeCompare(b[0]!)))).digest('hex')
   const settlements = unknown.map(row => {
     row.state = 'confirmed'
-    if (inference.includes(row)) { row.tokens = Math.max(row.tokens, tokens); row.activeMs = Math.max(row.activeMs, activeMs) }
+    if (inference.includes(row)) {
+      row.tokens = Math.max(row.tokens, tokens)
+      row.activeMs = Math.max(row.activeMs, activeMs)
+    }
     return { id: row.invocationId, tokens: row.tokens, calls: row.calls,
       toolCalls: row.toolCalls, activeMs: row.activeMs }
   })
