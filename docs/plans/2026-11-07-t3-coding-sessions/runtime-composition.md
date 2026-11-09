@@ -1,5 +1,27 @@
 # Runtime composition handoff
 
+## Root recovery failure checkpoint, 9 November 2026
+
+Public `3af14d53064a2928d392b29206eaf04007aa5f09` preserves protected
+original settings-read and restart-preparation failures. Unavailable settings
+cannot mean empty work. Selected projection/enqueue errors and defects cannot
+become successful shutdown preparation. Original selection, IDs and concurrency
+remain; an in-flight transaction is interrupted and joined before failure
+returns. Already committed continuations remain durable. Provider shutdown
+still runs and subsequent reconciliation is skipped after preparation failure.
+
+Six public build tasks and 214 focused tests passed on Maxis, including eight
+new actual recovery cases. The ordinary package-interface probe refused
+unavailable inputs before projection selection and preserved all physical rows.
+See [qualification](../../testing/t3-integration-qualification.md#recovery-failures-remain-failures-9-november-2026)
+and [the lifecycle contract](../../../executor/docs/t3-lifecycle-authority.md).
+
+This correction supplies no lifecycle authority or production activation.
+Complete original mutation planning, current permission for every affected
+target, remaining real hosts and installed journeys remain required. Production
+`open` still refuses. The indexed executor remains
+`7bfc7da24ecc5908004c367e6f21121ad3c83bd8`; earlier checkpoint limits remain.
+
 ## Root process-loss evidence checkpoint, 9 November 2026
 
 Public `d50d7244acd58261e56761cd646290a0300b9c3d` now supplies the scoped
