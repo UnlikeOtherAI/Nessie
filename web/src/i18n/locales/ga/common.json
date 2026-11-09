@@ -110,78 +110,11 @@
     "cookiePreferences": "Roghanna fianán",
     "copyright": "© {{year}} UnlikeOtherAI."
   },
-  "docs": {
-    "sidebar": "Doiciméadú",
-    "sections": {
-      "guides": "Ag úsáid Nessie",
-      "setup": "Socrú agus nascadh"
-    },
-    "search": {
-      "label": "Cuardaigh an doiciméadú",
-      "placeholder": "Cuardaigh an doiciméadú",
-      "noResults": "Níl aon rud sa doiciméadú a mheaitseálann “{{query}}”."
-    }
-  },
   "pages": {
-    "sales": {
-      "navLabel": "Roinn díolacháin",
-      "title": "Do roinn díolacháin, le gníomhairí ag déanamh na hobair ullmhúcháin",
-      "summary": "Déanann gníomhairí na liostaí de chustaiméirí féideartha, an chéad teagmháil agus gach leanúint ar aghaidh. Labhraíonn do dhíoltóirí leo siúd is teo."
-    },
-    "crm": {
-      "navLabel": "CRM agus cainéil custaiméirí",
-      "title": "CRM, uimhreacha guthán agus gach cainéal custaiméara",
-      "summary": "CRM amháin do dhaoine agus do ghníomhairí, le huimhreacha guthán, WhatsApp, téacs, boscaí ríomhphoist roinnte, nuachtlitreacha agus meáin shóisialta."
-    },
-    "employees": {
-      "navLabel": "Fostaithe digiteacha",
-      "title": "Fostaithe digiteacha, laistigh de do bhogearraí féin",
-      "summary": "Cuireann píosa cóid amháin gníomhaire Nessie isteach san aip ghréasáin nó sa phainéal riaracháin a úsáideann do fhoireann cheana."
-    },
-    "browsers": {
-      "navLabel": "Gníomhairí le brabhsálaithe",
-      "title": "Gníomhairí a úsáideann brabhsálaí mar aon duine eile",
-      "summary": "Logáil isteach i gcuntas uair amháin, agus oibríonn gníomhairí in aon suíomh gréasáin a úsáideann do ghnó, le nascóir nó gan nascóir."
-    },
     "siteAgents": {
       "navLabel": "Socrú gníomhaire suímh",
       "title": "Site Agent Toolbox",
       "summary": "Conas a shuiteáiltear fostaí digiteach: an bunadh, an script, cad is féidir leis a dhéanamh agus cé a íocann as a úsáid intleachta shaorga."
-    },
-    "docs": {
-      "navLabel": "Forbhreathnú",
-      "title": "Doiciméadú Nessie",
-      "summary": "Conas oibriú le Nessie agus lena ghníomhairí, agus conas é a shocrú agus a nascadh leis na huirlisí a úsáideann tú cheana."
-    },
-    "installation": {
-      "navLabel": "Suiteáil",
-      "title": "Nessie a shuiteáil",
-      "summary": "Reáchtáil Nessie ar an mbonneagar a roghnaíonn tú, ó mheaisín amháin go scamall bainistithe."
-    },
-    "api": {
-      "navLabel": "API",
-      "title": "API",
-      "summary": "An API HTTP taobh thiar de gach cliant Nessie, agus conas fíordheimhniú a dhéanamh air."
-    },
-    "connect": {
-      "navLabel": "Ceangail ChatGPT agus Claude",
-      "title": "Ceangail ChatGPT, Claude agus aipeanna intleachta shaorga eile",
-      "summary": "Cuir Nessie le ChatGPT, Claude, Claude Code nó aon chliant MCP, agus roghnaigh cad is féidir leis a dhéanamh mar thusa."
-    },
-    "mcp": {
-      "navLabel": "MCP",
-      "title": "MCP agus uirlisí ceangailte",
-      "summary": "Ceangail Nessie le freastalaithe MCP, agus péireáil gníomhaire seachtrach ionas go bhféadfaidh sé oibriú i Nessie mar thusa."
-    },
-    "executors": {
-      "navLabel": "Nessie Computer",
-      "title": "Nessie Computer",
-      "summary": "Tabhair ríomhaire iarbhír do ghníomhaire le hoibriú air, ar Linux, macOS nó Windows."
-    },
-    "executorSetup": {
-      "navLabel": "Suiteáil Nessie Computer",
-      "title": "Socraigh Nessie Computer",
-      "summary": "Suiteáil, péireáil agus bainistigh ríomhaire a oibríonn le gníomhairí Nessie."
     },
     "eu": {
       "navLabel": "Déanta san AE agus áit chónaithe sonraí",

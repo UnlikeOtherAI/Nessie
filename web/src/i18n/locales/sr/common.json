@@ -110,78 +110,11 @@
     "cookiePreferences": "Podešavanja kolačića",
     "copyright": "© {{year}} UnlikeOtherAI."
   },
-  "docs": {
-    "sidebar": "Dokumentacija",
-    "sections": {
-      "guides": "Korišćenje Nessieja",
-      "setup": "Podešavanje i povezivanje"
-    },
-    "search": {
-      "label": "Pretraži dokumentaciju",
-      "placeholder": "Pretraži dokumentaciju",
-      "noResults": "Ništa u dokumentaciji ne odgovara pojmu „{{query}}“."
-    }
-  },
   "pages": {
-    "sales": {
-      "navLabel": "Prodajno odeljenje",
-      "title": "Vaše prodajno odeljenje, sa agentima koji obavljaju pripremni posao",
-      "summary": "Agenti pripremaju liste kontakata, prvi kontakt i svako praćenje. Vaši prodavci razgovaraju sa toplim kontaktima."
-    },
-    "crm": {
-      "navLabel": "CRM i kanali sa kupcima",
-      "title": "CRM, telefonski brojevi i svi kanali sa kupcima",
-      "summary": "Jedan CRM za ljude i agente, sa telefonskim brojevima, WhatsApp-om, SMS-om, zajedničkim poštanskim sandučadima, newsletterima i društvenim mrežama."
-    },
-    "employees": {
-      "navLabel": "Digitalni zaposleni",
-      "title": "Digitalni zaposleni, unutar vašeg sopstvenog softvera",
-      "summary": "Jedan isečak koda stavlja Nessie agenta unutar veb aplikacije ili administratorskog panela koji vaš tim već koristi."
-    },
-    "browsers": {
-      "navLabel": "Agenti sa pregledačima",
-      "title": "Agenti koji koriste pregledač kao i svako drugi",
-      "summary": "Jednom prijavite nalog, a agenti rade na svakom sajtu koji vaša firma koristi, bilo da ima konektor ili ne."
-    },
     "siteAgents": {
       "navLabel": "Podešavanje agenta za sajt",
       "title": "Site Agent Toolbox",
       "summary": "Kako se instalira digitalni zaposleni: dozvoljeni domen, skripta, šta sme da radi i ko plaća njegovu upotrebu AI-ja."
-    },
-    "docs": {
-      "navLabel": "Pregled",
-      "title": "Dokumentacija za Nessie",
-      "summary": "Kako da radite sa Nessiejem i njegovim agentima i kako da ga podesite i povežete sa alatima koje već koristite."
-    },
-    "installation": {
-      "navLabel": "Instalacija",
-      "title": "Instaliranje Nessie-ja",
-      "summary": "Pokrenite Nessie na infrastrukturi koju birate, od jedne mašine do upravljanog oblaka."
-    },
-    "api": {
-      "navLabel": "API",
-      "title": "API",
-      "summary": "HTTP API iza svakog Nessie klijenta i način na koji se autentifikujete prema njemu."
-    },
-    "connect": {
-      "navLabel": "Povežite ChatGPT i Claude",
-      "title": "Povežite ChatGPT, Claude i druge AI aplikacije",
-      "summary": "Dodajte Nessie u ChatGPT, Claude, Claude Code ili bilo koji MCP klijent i izaberite šta sme da radi u vaše ime."
-    },
-    "mcp": {
-      "navLabel": "MCP",
-      "title": "MCP i povezani alati",
-      "summary": "Povežite Nessie sa MCP serverima i uparite spoljašnjeg agenta da radi u Nessie-ju u vaše ime."
-    },
-    "executors": {
-      "navLabel": "Nessie Computer",
-      "title": "Nessie Computer",
-      "summary": "Dajte agentu pravi računar na kome će raditi — na Linuxu, macOS-u ili Windowsu."
-    },
-    "executorSetup": {
-      "navLabel": "Instalirajte Nessie Computer",
-      "title": "Podesite Nessie Computer",
-      "summary": "Instalirajte, uparite i upravljajte računarom koji radi sa Nessie agentima."
     },
     "eu": {
       "navLabel": "Napravljeno u EU i lokacija podataka",

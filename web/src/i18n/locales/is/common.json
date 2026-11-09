@@ -110,78 +110,11 @@
     "cookiePreferences": "Vafrakökustillingar",
     "copyright": "© {{year}} UnlikeOtherAI."
   },
-  "docs": {
-    "sidebar": "Skjöl",
-    "sections": {
-      "guides": "Að nota Nessie",
-      "setup": "Uppsetning og tengingar"
-    },
-    "search": {
-      "label": "Leita í skjölunum",
-      "placeholder": "Leita í skjölunum",
-      "noResults": "Ekkert í skjölunum passar við „{{query}}“."
-    }
-  },
   "pages": {
-    "sales": {
-      "navLabel": "Söludeild",
-      "title": "Söludeildin þín, með fulltrúum sem sjá um grunnvinnuna",
-      "summary": "Fulltrúar sjá um listana yfir mögulega viðskiptavini, fyrsta samband og hverja eftirfylgni. Sölufólkið þitt ræðir við þá heitustu."
-    },
-    "crm": {
-      "navLabel": "CRM og samskiptarásir viðskiptavina",
-      "title": "CRM, símanúmer og allar samskiptarásir viðskiptavina",
-      "summary": "Eitt CRM fyrir fólk og fulltrúa, með símanúmerum, WhatsApp, textaskilaboðum, sameiginlegum pósthólfum, fréttabréfum og samfélagsmiðlum."
-    },
-    "employees": {
-      "navLabel": "Stafrænt starfsfólk",
-      "title": "Stafrænt starfsfólk, inni í þínum eigin hugbúnaði",
-      "summary": "Eitt kóðabrot setur Nessie-fulltrúa inn í vefforritið eða stjórnborðið sem teymið þitt notar nú þegar."
-    },
-    "browsers": {
-      "navLabel": "Fulltrúar með vafra",
-      "title": "Fulltrúar sem nota vafra eins og hver annar",
-      "summary": "Skráðu reikning inn einu sinni og fulltrúar vinna á hvaða vefsíðu sem fyrirtækið þitt notar, með tengingu eða án."
-    },
     "siteAgents": {
       "navLabel": "Uppsetning vefsíðufulltrúa",
       "title": "Verkfærakista vefsíðufulltrúa",
       "summary": "Hvernig stafrænt starfsfólk er sett upp: upprunann, handritið, hvað það má gera og hver borgar fyrir gervigreindarnotkun þess."
-    },
-    "docs": {
-      "navLabel": "Yfirlit",
-      "title": "Skjölun Nessie",
-      "summary": "Hvernig þú vinnur með Nessie og fulltrúum þess, og hvernig þú setur það upp og tengir við verkfærin sem þú notar nú þegar."
-    },
-    "installation": {
-      "navLabel": "Uppsetning",
-      "title": "Uppsetning Nessie",
-      "summary": "Keyrðu Nessie á innviðum sem þú velur, frá einni vél upp í stýrt skýjaumhverfi."
-    },
-    "api": {
-      "navLabel": "API",
-      "title": "API",
-      "summary": "HTTP-forritaskil (API) á bak við alla Nessie-viðskiptavini og hvernig þú auðkennir þig gagnvart því."
-    },
-    "connect": {
-      "navLabel": "Tengdu ChatGPT og Claude",
-      "title": "Tengdu ChatGPT, Claude og önnur gervigreindarforrit",
-      "summary": "Bættu Nessie við ChatGPT, Claude, Claude Code eða hvaða MCP-viðskiptavin sem er og veldu hvað það má gera fyrir þína hönd."
-    },
-    "mcp": {
-      "navLabel": "MCP",
-      "title": "MCP og tengd verkfæri",
-      "summary": "Tengdu Nessie við MCP-þjóna og paraðu utanaðkomandi fulltrúa svo hann geti unnið í Nessie fyrir þína hönd."
-    },
-    "executors": {
-      "navLabel": "Nessie Computer",
-      "title": "Nessie Computer",
-      "summary": "Gefðu fulltrúa alvöru tölvu til að vinna á — á Linux, macOS eða Windows."
-    },
-    "executorSetup": {
-      "navLabel": "Setja upp Nessie Computer",
-      "title": "Setja upp Nessie Computer",
-      "summary": "Settu upp, paraðu og stýrðu tölvu sem vinnur með Nessie-fulltrúum."
     },
     "eu": {
       "navLabel": "Smíðað í ESB og gagnastaðsetning",

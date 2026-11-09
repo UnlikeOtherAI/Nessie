@@ -10,11 +10,13 @@
 import type { ComponentType } from 'react'
 
 import type { Catalogs, CopyGetter, Namespace } from '../i18n/catalog'
+import englishPages from '../i18n/english-pages.json'
 
 import { industryPath, industryStructures } from '../industries'
 import { industryComponent } from '../industries/UseCasePage'
 import { ApiPage } from './api'
 import { BrowsersPage } from './browsers'
+import { BrowsersGuidePage } from './browsers-guide'
 import { ConnectPage } from './connect'
 import { ContactPage } from './contact'
 import { CrmPage } from './crm'
@@ -85,33 +87,50 @@ export type Page = {
 const commonCopy = (key: keyof Catalogs['common']['pages']) =>
   (get: CopyGetter): PageCopy => get('common').pages[key]
 
+/**
+ * An English-only page's title, summary and nav label. They are bundled, not
+ * fetched: the header, the footer and the docs sidebar name these pages in
+ * every language.
+ */
+const englishCopy = (key: keyof typeof englishPages.pages) => (): PageCopy => englishPages.pages[key]
+
+/** The docs sidebar's and the docs search's own words, English like the docs. */
+export const docsCopy = englishPages.docs
+
+const noCatalog: CopyGetter = () => {
+  throw new Error('An English-only page names itself without reading a catalog')
+}
+
+/** The title, summary and nav label of a docs page or article, which read no catalog. */
+export const englishPageCopy = (page: Page): PageCopy => page.copy(noCatalog)
+
 export const pages: Page[] = [
   {
     Component: SalesPage,
-    copy: commonCopy('sales'),
+    copy: englishCopy('sales'),
     group: 'solutions',
     namespaces: ['demos', 'sales', 'scenes'],
     path: '/sales',
   },
   {
     Component: CrmPage,
-    copy: commonCopy('crm'),
+    copy: englishCopy('crm'),
     group: 'solutions',
     namespaces: ['crm', 'demos'],
     path: '/crm',
   },
   {
     Component: EmployeesPage,
-    copy: commonCopy('employees'),
+    copy: englishCopy('employees'),
     group: 'solutions',
     namespaces: ['demos', 'employees'],
     path: '/employees',
   },
   {
     Component: BrowsersPage,
-    copy: commonCopy('browsers'),
+    copy: englishCopy('browsers'),
     group: 'solutions',
-    namespaces: ['browsers', 'demos'],
+    namespaces: ['browsers', 'browsersGuide', 'demos'],
     path: '/browsers',
   },
   ...industryStructures.map((industry): Page => ({
@@ -135,14 +154,22 @@ export const pages: Page[] = [
   {
     // Where the documentation starts; docs.nessie.works redirects here.
     Component: DocsHomePage,
-    copy: commonCopy('docs'),
+    copy: englishCopy('docs'),
     group: 'resources',
     namespaces: [],
     path: '/docs',
   },
   {
+    Component: BrowsersGuidePage,
+    copy: englishCopy('browsersGuide'),
+    docsSection: 'guides',
+    group: 'resources',
+    namespaces: ['browsersGuide'],
+    path: '/docs/browsers',
+  },
+  {
     Component: InstallationPage,
-    copy: commonCopy('installation'),
+    copy: englishCopy('installation'),
     docsSection: 'setup',
     group: 'resources',
     namespaces: ['installation'],
@@ -150,7 +177,7 @@ export const pages: Page[] = [
   },
   {
     Component: ApiPage,
-    copy: commonCopy('api'),
+    copy: englishCopy('api'),
     docsSection: 'setup',
     group: 'resources',
     namespaces: ['api'],
@@ -158,7 +185,7 @@ export const pages: Page[] = [
   },
   {
     Component: ConnectPage,
-    copy: commonCopy('connect'),
+    copy: englishCopy('connect'),
     docsSection: 'setup',
     group: 'resources',
     namespaces: ['connect'],
@@ -166,7 +193,7 @@ export const pages: Page[] = [
   },
   {
     Component: McpPage,
-    copy: commonCopy('mcp'),
+    copy: englishCopy('mcp'),
     docsSection: 'setup',
     group: 'resources',
     namespaces: ['mcp'],
@@ -174,7 +201,7 @@ export const pages: Page[] = [
   },
   {
     Component: ExecutorsPage,
-    copy: commonCopy('executors'),
+    copy: englishCopy('executors'),
     docsSection: 'setup',
     group: 'resources',
     namespaces: ['executors'],
@@ -182,7 +209,7 @@ export const pages: Page[] = [
   },
   {
     Component: ExecutorSetupPage,
-    copy: commonCopy('executorSetup'),
+    copy: englishCopy('executorSetup'),
     docsSection: 'setup',
     group: 'resources',
     namespaces: ['executorSetup'],
@@ -221,6 +248,14 @@ export const pages: Page[] = [
 ]
 
 export const docsSectionOf = (page: Page): DocsSection => page.docsSection ?? 'setup'
+
+/**
+ * The docs and the Solutions articles are written in English only. In every
+ * other language they keep that language's header, footer and address, and
+ * read their own words from British English (`i18n/english-only.json`).
+ */
+export const isEnglishOnlyPage = (page: Page): boolean =>
+  page.group === 'solutions' || page.path === '/docs' || page.path.startsWith('/docs/')
 
 /** The documentation set, in reading order — guides, then setup — and so the docs sidebar. */
 export const docsPages = DOCS_SECTIONS.flatMap((section) =>

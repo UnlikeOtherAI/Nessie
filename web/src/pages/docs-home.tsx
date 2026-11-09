@@ -1,7 +1,6 @@
-import { useNamespaces } from '../i18n/catalog'
 import { LocalLink } from '../i18n/paths'
 import { DocsSearch } from './docs-search'
-import { DOCS_SECTIONS, docsPages, docsSectionOf } from './registry'
+import { DOCS_SECTIONS, docsCopy, docsPages, docsSectionOf, englishPageCopy } from './registry'
 
 // /docs, and docs.nessie.works: where the documentation starts. A search box
 // over every docs page and article, then each sidebar section as a list of
@@ -9,8 +8,7 @@ import { DOCS_SECTIONS, docsPages, docsSectionOf } from './registry'
 // sidebar, the header and the footer the moment it is registered.
 
 export const DocsHomePage = () => {
-  const get = useNamespaces(['common'])
-  const sections = get('common').docs.sections
+  const sections = docsCopy.sections
   return (
     <>
       <DocsSearch className="n-docs-search-home" />
@@ -22,7 +20,7 @@ export const DocsHomePage = () => {
             <h2 id={`docs-${section}`}>{sections[section]}</h2>
             <ul className="n-docs-cards">
               {sectionPages.map((page) => {
-                const copy = page.copy(get)
+                const copy = englishPageCopy(page)
                 return (
                   <li key={page.path}>
                     <LocalLink className="n-docs-card" to={page.path}>

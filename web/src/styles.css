@@ -4656,3 +4656,36 @@ button {
     transform: none;
   }
 }
+
+/* "What the words mean": each status as the app shows it, then what it means. */
+.n-doc-terms {
+  display: grid;
+  gap: 0;
+  margin: 8px 0 28px;
+  border-top: 1px solid var(--n-line);
+}
+
+.n-doc-terms > div {
+  display: grid;
+  grid-template-columns: minmax(180px, 34%) 1fr;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--n-line);
+}
+
+.n-doc-terms dt {
+  color: var(--n-ink);
+  font-weight: 600;
+}
+
+.n-doc-terms dd {
+  margin: 0;
+  color: var(--n-text);
+}
+
+@media (max-width: 640px) {
+  .n-doc-terms > div {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}

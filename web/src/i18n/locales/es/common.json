@@ -110,78 +110,11 @@
     "cookiePreferences": "Preferencias de cookies",
     "copyright": "© {{year}} UnlikeOtherAI."
   },
-  "docs": {
-    "sidebar": "Documentación",
-    "sections": {
-      "guides": "Usar Nessie",
-      "setup": "Configurar y conectar"
-    },
-    "search": {
-      "label": "Buscar en la documentación",
-      "placeholder": "Buscar en la documentación",
-      "noResults": "Nada en la documentación coincide con «{{query}}»."
-    }
-  },
   "pages": {
-    "sales": {
-      "navLabel": "Departamento comercial",
-      "title": "Tu departamento comercial, con agentes que hacen el trabajo de campo",
-      "summary": "Los agentes se encargan de las listas de clientes potenciales, del primer contacto y de cada seguimiento. Tu equipo comercial habla con los más interesados."
-    },
-    "crm": {
-      "navLabel": "CRM y canales de clientes",
-      "title": "CRM, números de teléfono y todos los canales de clientes",
-      "summary": "Un CRM para personas y agentes, con números de teléfono, WhatsApp, SMS, buzones compartidos, boletines y redes sociales."
-    },
-    "employees": {
-      "navLabel": "Empleados digitales",
-      "title": "Empleados digitales, dentro de tu propio software",
-      "summary": "Un fragmento de código pone a un agente de Nessie dentro de la aplicación web o el panel de administración que ya usa tu equipo."
-    },
-    "browsers": {
-      "navLabel": "Agentes con navegador",
-      "title": "Agentes que usan un navegador como cualquier otra persona",
-      "summary": "Inicia sesión en una cuenta una vez y los agentes trabajan en cualquier web que use tu negocio, tenga conector o no."
-    },
     "siteAgents": {
       "navLabel": "Configuración del agente de sitio",
       "title": "Site Agent Toolbox",
       "summary": "Cómo se instala un empleado digital: el origen, el script, lo que puede hacer y quién paga su uso de IA."
-    },
-    "docs": {
-      "navLabel": "Resumen",
-      "title": "Documentación de Nessie",
-      "summary": "Cómo trabajar con Nessie y sus agentes, y cómo configurarlo y conectarlo con las herramientas que ya usas."
-    },
-    "installation": {
-      "navLabel": "Instalación",
-      "title": "Instalar Nessie",
-      "summary": "Ejecuta Nessie en la infraestructura que elijas, desde un único equipo hasta la nube gestionada."
-    },
-    "api": {
-      "navLabel": "API",
-      "title": "API",
-      "summary": "La API HTTP que hay detrás de cada cliente de Nessie y cómo autenticarse en ella."
-    },
-    "connect": {
-      "navLabel": "Conecta ChatGPT y Claude",
-      "title": "Conecta ChatGPT, Claude y otras apps de IA",
-      "summary": "Añade Nessie a ChatGPT, Claude, Claude Code o a cualquier cliente MCP, y elige lo que puede hacer en tu nombre."
-    },
-    "mcp": {
-      "navLabel": "MCP",
-      "title": "MCP y herramientas conectadas",
-      "summary": "Conecta Nessie a servidores MCP y empareja un agente externo para que pueda trabajar en Nessie en tu nombre."
-    },
-    "executors": {
-      "navLabel": "Nessie Computer",
-      "title": "Nessie Computer",
-      "summary": "Dale a un agente un ordenador real en el que trabajar: en Linux, macOS o Windows."
-    },
-    "executorSetup": {
-      "navLabel": "Instalar Nessie Computer",
-      "title": "Configurar Nessie Computer",
-      "summary": "Instala, empareja y gestiona un ordenador que funciona con los agentes de Nessie."
     },
     "eu": {
       "navLabel": "Hecho en la UE y residencia de los datos",

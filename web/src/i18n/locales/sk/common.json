@@ -110,78 +110,11 @@
     "cookiePreferences": "Nastavenia cookies",
     "copyright": "© {{year}} UnlikeOtherAI."
   },
-  "docs": {
-    "sidebar": "Dokumentácia",
-    "sections": {
-      "guides": "Práca s Nessie",
-      "setup": "Nastavenie a prepojenie"
-    },
-    "search": {
-      "label": "Hľadať v dokumentácii",
-      "placeholder": "Hľadať v dokumentácii",
-      "noResults": "V dokumentácii nič nezodpovedá „{{query}}“."
-    }
-  },
   "pages": {
-    "sales": {
-      "navLabel": "Obchodné oddelenie",
-      "title": "Vaše obchodné oddelenie, kde prácu robia agenti",
-      "summary": "Agenti pripravujú zoznamy potenciálnych zákazníkov, prvý kontakt a každé nadväzujúce oslovenie. Vaši obchodníci sa venujú teplým kontaktom."
-    },
-    "crm": {
-      "navLabel": "CRM a zákaznícke kanály",
-      "title": "CRM, telefónne čísla a všetky zákaznícke kanály",
-      "summary": "Jedno CRM pre ľudí aj agentov, s telefónnymi číslami, službou WhatsApp, SMS, zdieľanými schránkami, newslettrami a sociálnymi sieťami."
-    },
-    "employees": {
-      "navLabel": "Digitálni zamestnanci",
-      "title": "Digitálni zamestnanci priamo vo vašom softvéri",
-      "summary": "Jeden fragment kódu umiestni agenta Nessie do webovej aplikácie alebo administrácie, ktorú váš tím už používa."
-    },
-    "browsers": {
-      "navLabel": "Agenti s prehliadačmi",
-      "title": "Agenti, ktorí používajú prehliadač ako každý iný",
-      "summary": "Raz prihláste účet a agenti pracujú na ktoromkoľvek webe, ktorý vaša firma používa, s konektorom alebo bez."
-    },
     "siteAgents": {
       "navLabel": "Nastavenie agenta pre web",
       "title": "Site Agent Toolbox",
       "summary": "Ako sa inštaluje digitálny zamestnanec: povolená doména, skript, čo smie robiť a kto platí za jeho používanie AI."
-    },
-    "docs": {
-      "navLabel": "Prehľad",
-      "title": "Dokumentácia Nessie",
-      "summary": "Ako pracovať s Nessie a jeho agentmi a ako ho nastaviť a prepojiť s nástrojmi, ktoré už používate."
-    },
-    "installation": {
-      "navLabel": "Inštalácia",
-      "title": "Inštalácia Nessie",
-      "summary": "Spustite Nessie na infraštruktúre, ktorú si vyberiete, od jedného počítača až po spravovanú cloudovú službu."
-    },
-    "api": {
-      "navLabel": "API",
-      "title": "API",
-      "summary": "HTTP API, na ktorom stojí každý klient Nessie, a ako sa pri ňom autentizovať."
-    },
-    "connect": {
-      "navLabel": "Pripojenie ChatGPT a Claude",
-      "title": "Pripojte ChatGPT, Claude a ďalšie AI aplikácie",
-      "summary": "Pridajte Nessie do ChatGPT, Claude, Claude Code alebo ľubovoľného klienta MCP a vyberte si, čo môže robiť vaším menom."
-    },
-    "mcp": {
-      "navLabel": "MCP",
-      "title": "MCP a pripojené nástroje",
-      "summary": "Pripojte Nessie k serverom MCP a sparujte externého agenta, aby mohol v Nessie pracovať ako vy."
-    },
-    "executors": {
-      "navLabel": "Nessie Computer",
-      "title": "Nessie Computer",
-      "summary": "Dajte agentovi skutočný počítač, na ktorom bude pracovať, či už na Linuxe, macOS alebo Windows."
-    },
-    "executorSetup": {
-      "navLabel": "Inštalácia Nessie Computer",
-      "title": "Nastavenie Nessie Computer",
-      "summary": "Nainštalujte, sparujte a spravujte počítač, ktorý spolupracuje s agentmi Nessie."
     },
     "eu": {
       "navLabel": "Vyrobené v EÚ a miesto uloženia údajov",

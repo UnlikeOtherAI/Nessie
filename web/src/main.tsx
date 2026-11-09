@@ -10,7 +10,7 @@ import '@nessie/sign-in-surface/story.css'
 import './i18n/sources'
 import { loadNamespaces } from './i18n/catalog'
 import { isLocaleCode, localeFromPath } from './i18n/locales'
-import { namespacesForPath, SiteRoutes } from './routes'
+import { catalogsForPath, SiteRoutes } from './routes'
 import './styles.css'
 import './i18n/language.css'
 
@@ -25,7 +25,8 @@ const locale = isLocaleCode(declared) ? declared : localeFromPath(window.locatio
 const start = async () => {
   // The words have to be in memory before React adopts the server's markup,
   // or the first render would differ from it.
-  await loadNamespaces(locale, namespacesForPath(locale, window.location.pathname))
+  await Promise.all(catalogsForPath(locale, window.location.pathname)
+    .map(([language, namespaces]) => loadNamespaces(language, namespaces)))
   const app = (
     <React.StrictMode>
       <BrowserRouter>

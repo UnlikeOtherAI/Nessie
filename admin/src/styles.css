@@ -2951,6 +2951,13 @@ form.fb-address {
   color: var(--fb-ink);
 }
 
+/* The app's own hover paints the theme's surface, which the page-coloured ink
+   above cannot be read on; here the hover deepens the same wash instead. */
+.fb-control .admin-button.admin-button-secondary:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--fb-ink) 30%, transparent);
+  background: color-mix(in srgb, var(--fb-ink) 18%, transparent);
+}
+
 /* Beside the address the line says who has control in as much room as it is
    given, and in full once the window is large. */
 .fb-control .browser-control-bar-label {

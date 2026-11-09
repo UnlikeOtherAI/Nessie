@@ -110,78 +110,11 @@
     "cookiePreferences": "Preferensi cookie",
     "copyright": "© {{year}} UnlikeOtherAI."
   },
-  "docs": {
-    "sidebar": "Dokumentasi",
-    "sections": {
-      "guides": "Menggunakan Nessie",
-      "setup": "Penyiapan dan koneksi"
-    },
-    "search": {
-      "label": "Cari di dokumentasi",
-      "placeholder": "Cari di dokumentasi",
-      "noResults": "Tidak ada yang cocok dengan “{{query}}” di dokumentasi."
-    }
-  },
   "pages": {
-    "sales": {
-      "navLabel": "Departemen penjualan",
-      "title": "Departemen penjualan Anda, dengan agen yang mengerjakan pekerjaan lapangan",
-      "summary": "Agen mengerjakan daftar prospek, kontak pertama, dan setiap tindak lanjut. Tenaga penjual Anda berbicara dengan prospek yang sudah hangat."
-    },
-    "crm": {
-      "navLabel": "CRM dan kanal pelanggan",
-      "title": "CRM, nomor telepon, dan setiap kanal pelanggan",
-      "summary": "Satu CRM untuk orang dan agen, dengan nomor telepon, WhatsApp, SMS, kotak surat bersama, newsletter, dan media sosial."
-    },
-    "employees": {
-      "navLabel": "Karyawan digital",
-      "title": "Karyawan digital, di dalam perangkat lunak Anda sendiri",
-      "summary": "Satu cuplikan kode menempatkan agen Nessie di dalam aplikasi web atau panel admin yang sudah digunakan tim Anda."
-    },
-    "browsers": {
-      "navLabel": "Agen dengan browser",
-      "title": "Agen yang memakai browser seperti orang lain",
-      "summary": "Masukkan akun sekali, dan agen bekerja di situs web mana pun yang dipakai bisnis Anda, ada konektor atau tidak."
-    },
     "siteAgents": {
       "navLabel": "Pengaturan agen situs",
       "title": "Site Agent Toolbox",
       "summary": "Cara karyawan digital dipasang: asal situs, skripnya, apa yang boleh dilakukannya, dan siapa yang membayar penggunaan AI-nya."
-    },
-    "docs": {
-      "navLabel": "Ikhtisar",
-      "title": "Dokumentasi Nessie",
-      "summary": "Cara bekerja dengan Nessie dan agen-agennya, serta cara menyiapkan dan menghubungkannya dengan alat yang sudah Anda gunakan."
-    },
-    "installation": {
-      "navLabel": "Instalasi",
-      "title": "Memasang Nessie",
-      "summary": "Jalankan Nessie di infrastruktur pilihan Anda, dari satu mesin hingga layanan cloud terkelola."
-    },
-    "api": {
-      "navLabel": "API",
-      "title": "API",
-      "summary": "API HTTP di balik setiap klien Nessie, dan cara melakukan autentikasi terhadapnya."
-    },
-    "connect": {
-      "navLabel": "Hubungkan ChatGPT dan Claude",
-      "title": "Hubungkan ChatGPT, Claude, dan aplikasi AI lainnya",
-      "summary": "Tambahkan Nessie ke ChatGPT, Claude, Claude Code, atau klien MCP mana pun, dan pilih apa yang boleh dilakukannya atas nama Anda."
-    },
-    "mcp": {
-      "navLabel": "MCP",
-      "title": "MCP dan alat yang terhubung",
-      "summary": "Hubungkan Nessie ke server MCP, dan pasangkan agen dari luar agar dapat bekerja di Nessie atas nama Anda."
-    },
-    "executors": {
-      "navLabel": "Nessie Computer",
-      "title": "Nessie Computer",
-      "summary": "Berikan agen komputer sungguhan untuk dikerjakan — di Linux, macOS, atau Windows."
-    },
-    "executorSetup": {
-      "navLabel": "Pasang Nessie Computer",
-      "title": "Siapkan Nessie Computer",
-      "summary": "Pasang, pasangkan, dan kelola komputer yang bekerja bersama agen Nessie."
     },
     "eu": {
       "navLabel": "Buatan UE dan penyimpanan data di UE",

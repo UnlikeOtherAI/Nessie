@@ -5,7 +5,7 @@ description: How to document a user-visible feature for people — the nessie.wo
 
 # Documenting a feature for people
 
-The user documentation is nessie.works/docs, in all 41 website languages.
+The user documentation is nessie.works/docs, written in English only.
 The repository's `docs/` folder is engineering documentation for developers;
 it never stands in for the user docs.
 
@@ -29,7 +29,8 @@ it never stands in for the user docs.
 | Guide for using a feature | `/docs/<topic>`, sidebar section **Using Nessie** (`docsSection: 'guides'`) |
 | Install, API, MCP, computers | `/docs/<topic>`, sidebar section **Set up and connect** |
 | What a feature does for a business | A Solutions page (`/browsers`, `/crm`, …) that links to its guide |
-| Words | `web/src/i18n/locales/<code>/<namespace>.json`, `en-gb` the source |
+| Words | `web/src/i18n/locales/en-gb/<namespace>.json`, named in `web/src/i18n/english-only.json` |
+| Title, summary, nav label | `web/src/i18n/english-pages.json` |
 | Published screenshots and videos | `web/public/media/<page>/` |
 
 Pages are declared once in `web/src/pages/registry.ts`; the header, sidebar,
@@ -41,9 +42,10 @@ existing page to a new page. One guide page per area a person works in, one
 section per job in it. Every `h2` and `h3` on a docs page carries a stable
 English `id`: docs search and deep links land on it. Screenshots and videos
 use `DocFigure` and `DocVideo` (`web/src/pages/doc-media.tsx`), so they are
-embedded, sized and captioned the same way everywhere. All copy follows
-[website localisation](../../docs/standards/website-localisation.md): every
-language, whole sentences, `pnpm lint:translations`.
+embedded, sized and captioned the same way everywhere. The docs and the
+Solutions articles are English only: never translate them. Other languages
+show them under their own header
+([English-only pages](../../docs/standards/website-localisation.md#english-only-pages)).
 
 ## 3. A guide page
 
@@ -59,7 +61,8 @@ language, whole sentences, `pnpm lint:translations`.
 7. **Good to know** — limits, who can see what, what it does not do.
 
 Write for someone doing the job now. Plain words, labels exactly as the app
-shows them, no list of everything the code can do. Apply
+shows them in British English (`admin/src/i18n/locales/en-gb/`), no list of
+everything the code can do. Apply
 [Unslop](https://github.com/UnlikeOtherAI/nessie-skills/blob/main/skills/unslop/SKILL.md).
 
 ## 4. A website article
@@ -87,7 +90,7 @@ guide and the call to action.
 
 - Show the feature doing a real-looking job from start to result in 20–40
   seconds: the agent working, the person stepping in. No audio and no text
-  burned in, because the page ships in 41 languages.
+  burned in; the caption under it says what happens.
 - Stage it with the real components: the feature's fixture, a small local demo
   website, and a script that plays the agent. Capture frames with Chromium's
   screencast at twice the pixel density, encode H.264 MP4 (`yuv420p`,
@@ -103,5 +106,6 @@ guide and the call to action.
 ## 7. Before the PR
 
 Run the website (`pnpm --filter @nessie/web dev`) and look at each changed
-page at 1280 and 390 px in British English, German (long words) and Arabic
-(right to left). Then `pnpm lint:translations`, `pnpm lint` and the web build.
+page at 1280 and 390 px, at its English address and under one other
+language's header (`/de/…`). Then `pnpm lint:translations`, `pnpm lint` and
+the web build.

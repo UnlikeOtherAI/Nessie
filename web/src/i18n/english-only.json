@@ -1,0 +1,15 @@
+{
+  "namespaces": [
+    "api",
+    "browsers",
+    "browsersGuide",
+    "connect",
+    "crm",
+    "employees",
+    "executors",
+    "executorSetup",
+    "installation",
+    "mcp",
+    "sales"
+  ]
+}

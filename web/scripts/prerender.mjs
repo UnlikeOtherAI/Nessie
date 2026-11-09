@@ -8,9 +8,11 @@
 // other language (`hreflang`). nginx then serves each file as it is.
 //
 // Also writes `sitemap.xml`, listing every page with its alternates,
-// `404.html` for addresses no page claims, and `docs-search/<language>.json`, the
+// `404.html` for addresses no page claims, and `docs-search/en-gb.json`, the
 // docs search index (`src/pages/docs-search.tsx`): every docs page and article
-// split at its headings, read from the very markup written here.
+// split at its headings, read from the very markup written here. The docs and
+// the Solutions articles are English only, so there is one index; their copies
+// under other languages' headers point search engines at the English address.
 
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
@@ -24,6 +26,7 @@ const ssr = join(webRoot, 'dist-ssr')
 const server = await import(pathToFileURL(join(ssr, 'entry-server.js')).href)
 const template = await readFile(join(dist, 'index.html'), 'utf8')
 const manifest = JSON.parse(await readFile(join(dist, '.vite', 'manifest.json'), 'utf8'))
+const englishOnly = JSON.parse(await readFile(join(webRoot, 'src', 'i18n', 'english-only.json'), 'utf8')).namespaces
 
 const escape = (value) => value
   .replaceAll('&', '&amp;')
@@ -34,9 +37,13 @@ const escape = (value) => value
 /** An address as it goes on the wire: non-ASCII path segments percent-encoded. */
 const absolute = (path) => `${ORIGIN}${encodeURI(path)}`
 
-/** The language's catalog chunks, so the browser fetches them alongside the bundle rather than after it. */
+/**
+ * The language's catalog chunks, and the English-only ones every language
+ * reads, so the browser fetches them alongside the bundle rather than after it.
+ */
 const catalogPreloads = (code) => Object.entries(manifest)
-  .filter(([source]) => source.startsWith(`src/i18n/locales/${code}/`))
+  .filter(([source]) => source.startsWith(`src/i18n/locales/${code}/`)
+    || englishOnly.some((namespace) => source === `src/i18n/locales/en-gb/${namespace}.json`))
   .map(([, chunk]) => `<link rel="modulepreload" href="/${chunk.file}" />`)
 
 const page = (rendered, code) => {
@@ -49,8 +56,8 @@ const page = (rendered, code) => {
     `<meta property="og:type" content="website" />`,
     ...(rendered.alternates.length
       ? [
-        `<link rel="canonical" href="${absolute(rendered.path)}" />`,
-        `<meta property="og:url" content="${absolute(rendered.path)}" />`,
+        `<link rel="canonical" href="${absolute(rendered.canonical)}" />`,
+        `<meta property="og:url" content="${absolute(rendered.canonical)}" />`,
         ...rendered.alternates.map((alternate) =>
           `<link rel="alternate" hreflang="${alternate.hreflang}" href="${absolute(alternate.path)}" />`),
       ]
@@ -126,7 +133,7 @@ for (const locale of locales) {
   for (const canonical of server.canonicalPaths()) {
     const rendered = await server.render(locale.code, canonical)
     const html = page(rendered, locale.code)
-    const kind = canonical === null ? undefined : searchable.get(canonical)
+    const kind = canonical === null || locale.code !== server.DEFAULT_LOCALE ? undefined : searchable.get(canonical)
     const indexed = kind ? searchSections(rendered.html) : null
     if (kind && indexed) searchPages.push({ kind, path: canonical, ...indexed })
     if (canonical === null) {
@@ -136,6 +143,8 @@ for (const locale of locales) {
     }
     await write(join(dist, ...rendered.path.split('/').filter(Boolean), 'index.html'), html)
     count += 1
+    // An English-only page's copy under another language's header is not listed.
+    if (rendered.canonical !== rendered.path) continue
     sitemap.push([
       '  <url>',
       `    <loc>${escape(absolute(rendered.path))}</loc>`,
@@ -144,7 +153,9 @@ for (const locale of locales) {
       '  </url>',
     ].join('\n'))
   }
-  await write(join(dist, 'docs-search', `${locale.code}.json`), JSON.stringify({ pages: searchPages }))
+  if (locale.code === server.DEFAULT_LOCALE) {
+    await write(join(dist, 'docs-search', `${locale.code}.json`), JSON.stringify({ pages: searchPages }))
+  }
 }
 
 await write(join(dist, 'sitemap.xml'), [

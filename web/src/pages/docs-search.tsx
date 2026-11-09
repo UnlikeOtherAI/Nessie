@@ -1,48 +1,46 @@
 import { useEffect, useId, useMemo, useState, type KeyboardEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-import { fill, useCopy } from '../i18n/catalog'
+import { fill } from '../i18n/catalog'
 import { useLocale } from '../i18n/locale-context'
 import { LocalLink, localizePath } from '../i18n/paths'
 import { searchIndex, type SearchIndex } from './docs-search-index'
+import { docsCopy } from './registry'
 
-// Search across every docs page and article, in the reader's language. The
-// index is written at build time by `scripts/prerender.mjs` from the very
-// pages it describes (`/docs-search/<language>.json`): each page's sections, with
-// the anchor of the heading each starts at. It is fetched on first use, so a
-// page that is only read never downloads it.
+// Search across every docs page and article. They are written in English
+// only, so there is one index, written at build time by
+// `scripts/prerender.mjs` from the very pages it describes
+// (`/docs-search/en-gb.json`): each page's sections, with the anchor of the
+// heading each starts at. It is fetched on first use, so a page that is only
+// read never downloads it. A result opens in the reader's own language's
+// address, as every link does.
 
-const indexes = new Map<string, Promise<SearchIndex>>()
-const loadIndex = (code: string): Promise<SearchIndex> => {
-  let index = indexes.get(code)
+let index: Promise<SearchIndex> | null = null
+const loadIndex = (): Promise<SearchIndex> => {
   if (!index) {
-    index = fetch(`/docs-search/${code}.json`).then((response) => {
+    index = fetch('/docs-search/en-gb.json').then((response) => {
       if (!response.ok) throw new Error(`search index ${response.status}`)
       return response.json() as Promise<SearchIndex>
     })
-    index.catch(() => indexes.delete(code))
-    indexes.set(code, index)
+    index.catch(() => { index = null })
   }
   return index
 }
 
 /** The docs search box: results as you type, arrow keys and Enter to go. */
 export const DocsSearch = ({ autoFocus = false, className }: { autoFocus?: boolean; className?: string }) => {
-  const copy = useCopy('common').docs.search
+  const copy = docsCopy.search
   const { code } = useLocale()
   const id = useId()
   const [query, setQuery] = useState('')
-  const [index, setIndex] = useState<SearchIndex | null>(null)
+  const [loaded, setLoaded] = useState<SearchIndex | null>(null)
   const [active, setActive] = useState(0)
   const navigate = useNavigate()
-  const results = useMemo(() => (index ? searchIndex(index, query) : []), [index, query])
+  const results = useMemo(() => (loaded ? searchIndex(loaded, query) : []), [loaded, query])
 
   const load = () => {
-    if (!index) void loadIndex(code).then(setIndex).catch(() => undefined)
+    if (!loaded) void loadIndex().then(setLoaded).catch(() => undefined)
   }
-  useEffect(() => {
-    setIndex(null)
-  }, [code])
   useEffect(() => {
     setActive(0)
   }, [query])
@@ -63,7 +61,7 @@ export const DocsSearch = ({ autoFocus = false, className }: { autoFocus?: boole
     }
   }
 
-  const showing = query.trim().length > 0 && index !== null
+  const showing = query.trim().length > 0 && loaded !== null
   return (
     <div className={['n-docs-search', className ?? ''].filter(Boolean).join(' ')} role="search">
       <label className="n-docs-search-label" htmlFor={id}>{copy.label}</label>

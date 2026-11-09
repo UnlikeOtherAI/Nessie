@@ -6,6 +6,9 @@
 // a blank on the page. `pnpm lint:translations` holds the other languages to
 // the same shape.
 //
+// The namespaces in `english-only.json` — the docs and the Solutions articles —
+// exist in British English alone, and every language reads them from there.
+//
 // Each catalog is its own chunk, fetched only for the language being read.
 // The prerender loads every namespace before it renders; the browser loads
 // the ones the first page needs before it hydrates, and any other the moment
@@ -15,6 +18,7 @@ import { use } from 'react'
 
 import type api from './locales/en-gb/api.json'
 import type browsers from './locales/en-gb/browsers.json'
+import type browsersGuide from './locales/en-gb/browsersGuide.json'
 import type common from './locales/en-gb/common.json'
 import type connect from './locales/en-gb/connect.json'
 import type contact from './locales/en-gb/contact.json'
@@ -37,12 +41,14 @@ import type scenes from './locales/en-gb/scenes.json'
 import type signedInTeams from './locales/en-gb/signedInTeams.json'
 import type siteAgents from './locales/en-gb/siteAgents.json'
 import type terms from './locales/en-gb/terms.json'
-import { useLocale } from './locale-context'
-import type { LocaleCode } from './locales'
+import englishOnly from './english-only.json'
+import { useCopyLocale } from './locale-context'
+import { DEFAULT_LOCALE, type LocaleCode } from './locales'
 
 export type Catalogs = {
   api: typeof api
   browsers: typeof browsers
+  browsersGuide: typeof browsersGuide
   common: typeof common
   connect: typeof connect
   contact: typeof contact
@@ -83,7 +89,13 @@ export const registerCatalogs = (sources: CatalogLoaders) => {
 const loaded = new Map<string, unknown>()
 const loading = new Map<string, Promise<unknown>>()
 
-const keyFor = (locale: LocaleCode, namespace: string) => `./locales/${locale}/${namespace}.json`
+const ENGLISH_ONLY: ReadonlySet<string> = new Set(englishOnly.namespaces)
+
+/** A namespace written in English only: the docs and the Solutions articles. */
+export const isEnglishOnly = (namespace: Namespace): boolean => ENGLISH_ONLY.has(namespace)
+
+const keyFor = (locale: LocaleCode, namespace: string) =>
+  `./locales/${ENGLISH_ONLY.has(namespace) ? DEFAULT_LOCALE : locale}/${namespace}.json`
 
 export const loadNamespace = <N extends Namespace>(locale: LocaleCode, namespace: N): Promise<Catalogs[N]> => {
   const key = keyFor(locale, namespace)
@@ -104,7 +116,7 @@ export const loadNamespace = <N extends Namespace>(locale: LocaleCode, namespace
 export const loadNamespaces = (locale: LocaleCode, namespaces: readonly Namespace[]) =>
   Promise.all(namespaces.map((namespace) => loadNamespace(locale, namespace)))
 
-/** Every namespace a language has, for the prerender. */
+/** Every namespace there is, for the prerender. */
 export const allNamespaces = (): Namespace[] => {
   const names = new Set<string>()
   for (const key of Object.keys(loaders)) {
@@ -120,7 +132,7 @@ export const loadedNamespace = <N extends Namespace>(locale: LocaleCode, namespa
 
 /** The current language's copy for one namespace. Suspends until it has loaded. */
 export const useCopy = <N extends Namespace>(namespace: N): Catalogs[N] => {
-  const { code } = useLocale()
+  const code = useCopyLocale()
   return loadedNamespace(code, namespace) ?? use(loadNamespace(code, namespace))
 }
 
@@ -134,7 +146,7 @@ const batches = new Map<string, Promise<unknown>>()
  * until they have all loaded, then hands back a getter.
  */
 export const useNamespaces = (namespaces: readonly Namespace[]): CopyGetter => {
-  const { code } = useLocale()
+  const code = useCopyLocale()
   const missing = namespaces.filter((namespace) => !loadedNamespace(code, namespace))
   if (missing.length) {
     const key = `${code}:${[...missing].sort().join(',')}`

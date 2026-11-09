@@ -1,0 +1,76 @@
+{
+  "docs": {
+    "sidebar": "Documentation",
+    "sections": {
+      "guides": "Using Nessie",
+      "setup": "Set up and connect"
+    },
+    "search": {
+      "label": "Search the documentation",
+      "placeholder": "Search the docs",
+      "noResults": "Nothing in the docs matches “{{query}}”."
+    }
+  },
+  "pages": {
+    "sales": {
+      "navLabel": "Sales department",
+      "title": "Your sales department, with agents doing the legwork",
+      "summary": "Agents do the lead lists, the first contact and every follow-up. Your salespeople talk to the warm ones."
+    },
+    "crm": {
+      "navLabel": "CRM and customer channels",
+      "title": "CRM, phone numbers and every customer channel",
+      "summary": "One CRM for people and agents, with phone numbers, WhatsApp, text, shared mailboxes, newsletters and social media."
+    },
+    "employees": {
+      "navLabel": "Digital employees",
+      "title": "Digital employees, inside your own software",
+      "summary": "One snippet puts a Nessie agent inside the web application or admin panel your team already uses."
+    },
+    "browsers": {
+      "navLabel": "Agents with browsers",
+      "title": "Agents that use a browser like anyone else",
+      "summary": "Sign an account in once, and agents work in any website your business uses, connector or not."
+    },
+    "docs": {
+      "navLabel": "Overview",
+      "title": "Nessie documentation",
+      "summary": "How to work with Nessie and its agents, and how to set it up and connect it to the tools you already use."
+    },
+    "installation": {
+      "navLabel": "Installation",
+      "title": "Installing Nessie",
+      "summary": "Run Nessie on infrastructure you choose, from a single machine to a managed cloud."
+    },
+    "api": {
+      "navLabel": "API",
+      "title": "API",
+      "summary": "The HTTP API behind every Nessie client, and how to authenticate against it."
+    },
+    "connect": {
+      "navLabel": "Connect ChatGPT and Claude",
+      "title": "Connect ChatGPT, Claude and other AI apps",
+      "summary": "Add Nessie to ChatGPT, Claude, Claude Code or any MCP client, and choose what it may do as you."
+    },
+    "mcp": {
+      "navLabel": "MCP",
+      "title": "MCP and connected tools",
+      "summary": "Connect Nessie to MCP servers, and pair an outside agent so it can work in Nessie as you."
+    },
+    "executors": {
+      "navLabel": "Nessie Computer",
+      "title": "Nessie Computer",
+      "summary": "Give an agent a real computer to work on — on Linux, macOS or Windows."
+    },
+    "executorSetup": {
+      "navLabel": "Install Nessie Computer",
+      "title": "Set up Nessie Computer",
+      "summary": "Install, pair and manage a computer that works with Nessie agents."
+    },
+    "browsersGuide": {
+      "navLabel": "Browsers",
+      "title": "Work alongside an agent’s browser",
+      "summary": "Watch an agent’s browser from the conversation, keep it in a window of its own, and take over whenever you need to."
+    }
+  }
+}
