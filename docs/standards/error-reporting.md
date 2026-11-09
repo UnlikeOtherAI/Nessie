@@ -48,6 +48,7 @@ source. GitHub workflows reference Secrets; local values stay outside Git.
 | NESSIE_SERVER_SENTRY_DSN | API/worker runtime environment on the deployment host |
 | NESSIE_CLI_SENTRY_DSN | Local administration CLI runtime environment |
 | NESSIE_MOBILE_SENTRY_DSN | Mobile release build; exposed as EXPO_PUBLIC_SENTRY_DSN |
+| EXPO_PUBLIC_SENTRY_ENVIRONMENT | Optional standard environment label for native preview, production and diagnostic builds |
 | NESSIE_COMPUTER_SENTRY_DSN | Computer release build; embedded in the packaged Node runtime and native apps |
 | NESSIE_DESKTOP_SENTRY_DSN | Desktop native release build |
 | NESSIE_SENTRY_AUTH_TOKEN | Scoped build/upload credential; never a runtime client value |
