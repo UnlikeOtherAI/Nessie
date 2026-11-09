@@ -59,7 +59,8 @@ export const outboxItemViews = async (
 export const readOutboxItem = async (
   deps: Pick<OutboxDeps, 'personDisplays' | 'prisma'>, actor: AuthorizedActionContext, scope: OutboxScope,
   id: string,
-): Promise<OutboxItem> => (await outboxItemViews(deps, actor, scope, [await loadOutboxItem(deps.prisma, scope, id)]))[0]!
+): Promise<OutboxItem> =>
+  (await outboxItemViews(deps, actor, scope, [await loadOutboxItem(deps.prisma, scope, id)]))[0]!
 
 /** The person may send from the item's channel now: the Inbox's own check for a first message. */
 const requireSender = async (deps: OutboxDeps, actor: AuthorizedActionContext, row: OutboxItemRow) => {

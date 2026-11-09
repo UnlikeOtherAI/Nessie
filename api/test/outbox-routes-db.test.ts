@@ -161,7 +161,8 @@ databaseTest('a note sent back is the person’s own message under the card, wak
     assert.equal((await w.item(prepared.created[1]!.id)).status, 'with_agent', 'every waiting message went back')
     const note = await w.prisma.message.findFirstOrThrow({ where: { threadId: thread.id, rootMessageId: card.id } })
     assert.equal(note.userId, w.seed.manager.id)
-    assert.match(note.content, /Sent back from the Outbox: 2 messages for “Pubs within ten miles”\.\n\nNeuvádějte cenu/u)
+    assert.match(note.content,
+      /Sent back from the Outbox: 2 messages for “Pubs within ten miles”\.\n\nNeuvádějte cenu/u)
     const metadata = OutboxSendBackMessageMetadataSchema.parse(note.metadata)
     assert.deepEqual([...metadata.outboxSendBack.itemIds].sort(), prepared.created.map((row) => row.id).sort())
     const wake = await w.prisma.queueJob.findUniqueOrThrow({ where: { idempotencyKey: `orchestrate:outbox:${note.id}` } })

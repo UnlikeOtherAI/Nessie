@@ -65,7 +65,8 @@ test.afterEach(async () => {
   await prisma.$disconnect()
 })
 
-const row = (fixture: OutreachAgentFixture, id: string) => fixture.prisma.outboxItem.findUniqueOrThrow({ where: { id } })
+const row = (fixture: OutreachAgentFixture, id: string) =>
+  fixture.prisma.outboxItem.findUniqueOrThrow({ where: { id } })
 
 databaseTest('a scheduled message waits while the scheduler’s standing cannot be read, and returns on a “no”',
   async () => {
