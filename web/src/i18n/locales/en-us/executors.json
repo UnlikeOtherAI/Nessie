@@ -4,32 +4,38 @@
     "agentHasNoComputer": "An agent in Nessie has no computer. It can read what is in Nessie, talk to people and call connected tools over the network — but it cannot open a file on a laptop, run a command, or look at a page that only exists behind somebody’s login. Nessie Computer is how you give one a machine to work on.",
     "daemon": "Nessie Computer is a small app you install on a computer you control. It connects outward to your Nessie instance, proves which machine it is with a key that never leaves the host, and then offers a fixed, named set of operations — nothing else. Work arrives as individual signed commands; results come back as bounded, structured receipts. The machine never accepts an inbound connection from Nessie.",
     "isNot": "It is worth being precise about what Nessie Computer is <strong>not</strong>, because most remote-access tools are one of these things and Nessie Computer is deliberately none of them. There is no SSH, no ambient remote shell, no attaching to a terminal multiplexer you already have open, no cloud-side standard input and no general local-network proxy. It is not an MCP server, and it is not a container or cloud execution environment — Nessie has those already, and they are a different thing. A computer is a capability-bearing endpoint with a closed list of operations, and that list is the entire surface.",
+    "development": "To give a computer coding work — tickets an agent picks up, and Claude Code and Codex sessions you watch and answer in Dev — see <development>Development</development>.",
     "owner": {
-      "heading": "Who a computer belongs to",
-      "intro": "Every computer is connected with exactly one scope, and that scope cannot be changed afterward. It decides who may use the computer and who may manage it.",
+      "heading": "Who can use a computer",
+      "intro": "A computer belongs to the person who connected it, and it starts as theirs alone. They, or anyone they make an administrator, decide who else may use it on the computer’s <strong>People</strong> tab, and which agents on its <strong>Agents</strong> tab.",
       "headers": {
-        "scope": "Scope",
-        "invoke": "Who may invoke it",
-        "manage": "Who manages access"
+        "scope": "Who",
+        "invoke": "What they can do",
+        "manage": "How they get it"
       },
       "rows": [
         {
-          "scope": "Private",
-          "invoke": "The requesting person and the exact invoked agent must <em>both</em> be named assignees. Neither alone is enough.",
-          "manage": "An assigned human administrator. Agents can only use a private computer, never manage it."
+          "scope": "Owner",
+          "invoke": "Uses it, manages it, and answers and closes its coding sessions. Every session on it runs as this person.",
+          "manage": "Connecting the computer. Ownership does not move to anyone else."
         },
         {
-          "scope": "Project",
-          "invoke": "A person entitled to that exact project, and only from a run in that project.",
-          "manage": "An organization manager, or a project owner or admin."
+          "scope": "A named person",
+          "invoke": "<strong>Can use</strong>: starts any agent allowed on it, for their own work. <strong>Admin</strong>: also manages its agents, sharing and lifecycle.",
+          "manage": "<strong>Add people</strong> on the People tab."
         },
         {
-          "scope": "Organization",
-          "invoke": "A person with organization entitlement.",
-          "manage": "An organization manager."
+          "scope": "A project",
+          "invoke": "Its members use it for that project’s work.",
+          "manage": "<strong>Add a project</strong> on the People tab."
+        },
+        {
+          "scope": "Everyone in the team",
+          "invoke": "Everyone in the team, now or later, can use it.",
+          "manage": "The <strong>Everyone in</strong> switch on the People tab."
         }
       ],
-      "lastAdmin": "A private computer must always have at least one active human administrator. Removing the last one directly fails; if an offboarding transaction would leave none, the computer stops accepting new work, finishes what it has and disconnects itself. An organization owner has a revocation-only break-glass path that ends a computer they do not otherwise manage, without showing them its private roster, its sessions or its content — private access is never silently transferred to somebody else."
+      "lastAdmin": "Sharing with a project or the whole team also lets the team’s administrators manage the computer. Owning the organization gives no access to someone’s personal computer on its own, and a computer connected to one team never appears in another. Using a computer does not open anyone else’s conversations on it."
     }
   },
   "operations": {
@@ -73,7 +79,7 @@
     "descriptor": {
       "heading": "The descriptor is the machine’s signed claim about itself",
       "claim": "A connected computer publishes a <strong>descriptor</strong>: a signed, monotonically revised statement of structural facts only — which operation schemas it supports, its resource and network limits, its platform, and a digest of its local policy. It carries no host paths and creates no authority in the cloud.",
-      "review": "A new revision is never activated on arrival. It is stored pending review, and an entitled person has to see it and confirm it before it can affect what is available. That is what stops a capability refresh from silently granting new power: a newly advertised operation starts denied.",
+      "review": "A correctly signed revision takes effect as soon as it arrives; there is no separate review step. What the computer offers is still decided by its own local settings, and revisions only move forward, so an older claim cannot be replayed.",
       "signature": "Be clear about what the signature proves. A descriptor signed by a connected computer’s key proves that key made the claim. It does not prove the host is uncompromised, and the interface is required to say so."
     },
     "dispatch": {
@@ -157,11 +163,11 @@
     },
     "grants": {
       "heading": "What an operator grants, and how they take it back",
-      "exact": "Permission to use a computer is not one switch. An agent can invoke an operation only when it holds a grant for that <em>exact</em> computer and that <em>exact</em> operation, <em>and</em> the ordinary logical tool policy allows it, <em>and</em> the run’s scope matches, <em>and</em> the machine’s own local policy permits it. Granting one computer an operation therefore authorizes nothing on another, and a capability refresh cannot widen anything, because new operations arrive denied.",
+      "exact": "Permission to use a computer is not one switch. An agent can invoke an operation only when it holds a grant for that <em>exact</em> computer and that <em>exact</em> operation, <em>and</em> the ordinary logical tool policy allows it, <em>and</em> the run’s scope matches, <em>and</em> the machine’s own local policy permits it. Granting one computer an operation therefore authorizes nothing on another, and nothing reaches further than what the machine’s owner allows on it.",
       "immediate": "Agent access and sharing both take effect at once on the page itself, with no approval continuation, password prompt or fresh-authentication step. On the computer’s <strong>Agents</strong> tab a manager turns an agent’s access to the machine on or off directly; on <strong>People</strong> they give a person Can use or Admin, or extend use to a project or to everyone on the current team, the same way. In your own assistant conversation — only there, never in a shared channel, a scheduled job or another agent’s run — the assistant can prepare an agent-access or assignment change instead, which posts a confirmation card in that conversation; nothing changes until you press Allow access on it, and chat text is never a confirmation.",
-      "password": "Three changes still require you to re-enter your current password at the moment of confirmation: activating a descriptor revision; an assistant-prepared assignment that gives a person, rather than an agent, the machine; and a standing policy that lets colleagues start commands on it as its owner, the unattended ticket-work policy. Disconnecting or deleting a machine deliberately asks for neither, since a kill switch must never be harder to reach than what it stops. Promotion of a reviewed draft always does. The audit trail records the acting person and the assistant’s involvement separately.",
+      "password": "Two changes still require you to re-enter your current password at the moment of confirmation: an assistant-prepared assignment that gives a person, rather than an agent, the machine; and a standing policy that lets colleagues start commands on it as its owner, the unattended ticket-work policy. Disconnecting or removing a machine deliberately asks for neither, since a kill switch must never be harder to reach than what it stops. Promotion of a reviewed draft always does. The audit trail records the acting person and the assistant’s involvement separately.",
       "states": "A computer moves through a small, explicit set of states:",
-      "lifecycle": "The header’s <strong>Computer</strong> menu is where a manager prepares each lifecycle change: turn it off, turn it back on, disconnect it, or delete it. Turning it off leaves a computer online but stops it accepting commands. Its owner can also pause it in Nessie Computer itself; Nessie then shows it as <strong>Paused on the computer</strong> and sends it nothing until it is resumed there. Disconnecting invalidates its credentials and every outstanding candidate handle, and cannot be undone — a disconnected computer is connected again as a new one. Delete does the same and also removes the computer from the list; unlike disconnect, it is offered whatever the computer’s state, unfinished and already disconnected included, because it is the only way one leaves the list. Draining — finishing the work it already has before it stops taking more — is a real third state in the protocol, and the interface can show a computer in it, but nothing here starts one: only a direct call to the API does. Every confirmed access change, descriptor review and lifecycle transition, a drain included, also advances the computer’s connection epoch, so its next control poll — at most a second later — fails closed and stops every live guest before it can reconnect. Revocation is not a request the machine may ignore."
+      "lifecycle": "The <strong>Turn off or remove</strong> menu on the computer’s page holds each lifecycle change: <strong>Turn off for now</strong>, <strong>Turn on</strong>, <strong>Disconnect</strong> and <strong>Remove from Nessie</strong>. Turning it off leaves a computer online but stops it accepting commands; Nessie shows it as <strong>Turned off</strong>. Its owner can also pause it in Nessie Computer itself; Nessie then shows it as <strong>Paused on the computer</strong> and sends it nothing until it is resumed there. Disconnecting invalidates its credentials and every outstanding candidate handle, and cannot be undone — a disconnected computer is connected again as a new one. Remove does the same and also takes the computer off the list; unlike disconnect, it is offered whatever the computer’s state, unfinished and already disconnected included, because it is the only way one leaves the list. Draining — finishing the work it already has before it stops taking more — is a real third state in the protocol, and the interface can show a computer in it, but nothing here starts one: only a direct call to the API does. Every confirmed access change and lifecycle transition, a drain included, also advances the computer’s connection epoch, so its next control poll — at most a second later — fails closed and stops every live guest before it can reconnect. Revocation is not a request the machine may ignore."
     }
   },
   "operating": {
