@@ -28,24 +28,32 @@ export const closedLocalExecutionFixture = (options: { runId?: string } = {}) =>
         usageReporting: { inputTokens: true, outputTokens: true, cachedInputTokens: false,
           cachedOutputTokens: false, cacheReadTokens: false, cacheWriteTokens: false, providerReportedCost: false } } }
     attempts.push({ id, invocationId, runId, bindingId, hostId, modelDigest, runFence: fence,
+      organizationId: randomUUID(), hostEpoch: 1, dispatchFence: 1, requestDigest: 'c'.repeat(64),
+      deadlineAt: new Date(request.deadlineAt), leaseExpiresAt: null, leasedAt: createdAt, firstFrameAt: null,
+      createdAt, updatedAt: createdAt, failureReason: null, inferenceSource: null,
+      personalDelegationSnapshot: null, personalInputAuthority: null, personalTransportReleasedAt: null,
+      personalProviderTerminatedAt: null, pollRequestId: null, resourceAdmissionId: null,
       state: 'completed', acceptedAt: createdAt, terminalAt: new Date(createdAt.getTime() + 100 + index),
       encryptedRequest: sealLocalInferenceAttempt(keyRing, request),
       encryptedResult: sealLocalInferenceAttempt(keyRing, result), resultDigest: String(index).repeat(64),
       personalAuthority: null, rootReservationRunId: null, rootReservationInvocationId: null,
-    } as LocalInferenceAttempt)
+    })
     const reservationId = `inference:${runId}:${randomUUID()}`
     budget.reservations.push({ invocationId: reservationId, state: index ? 'unknown' : 'confirmed',
       tokens: index ? index * 100 : 15, calls: 1, toolCalls: 0, activeMs: index ? 0 : 50,
       unboundedTokens: true, unboundedActiveMs: true })
     if (index) invocations.push({ id: reservationId, rootRunId: runId, runId, executorToken: fence,
       kind: 'inference', state: 'closed_unknown', closedReason: 'owner_lease_expired',
+      reservedTokens: null, reservedCalls: 1, reservedToolCalls: 0, reservedActiveMs: null, orchestration: false,
+      evidenceKind: null, evidenceKey: null, reconcileAfter: null, createdAt, settledAt: createdAt, updatedAt: createdAt,
       actualTokens: null, actualCalls: null, actualToolCalls: null, actualActiveMs: null,
-    } as RunInvocation)
+    })
   }
   const toolId = `tool:${runId}:helper`
   budget.reservations.push({ invocationId: toolId, state: 'unknown', calls: 0, tokens: 0,
     activeMs: 0, toolCalls: 1, orchestration: true })
-  invocations.push({ ...invocations[0]!, id: toolId, kind: 'tool', orchestration: true })
+  invocations.push({ ...invocations[0]!, id: toolId, kind: 'tool', orchestration: true,
+    reservedCalls: 0, reservedToolCalls: 1 })
   const ledger = [{ inferenceInvocationId: attempts[0]!.invocationId, provider: 'openai-compatible',
     model: 'fixture:local', inputTokens: 10, outputTokens: 5 }]
   return { runId, bindingId, hostId, modelDigest, createdAt, budget, attempts, invocations, ledger, keyRing }

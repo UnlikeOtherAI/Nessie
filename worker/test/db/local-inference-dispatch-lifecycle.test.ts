@@ -7,6 +7,7 @@ import { createPgListener, LOCAL_INFERENCE_WAKE_CHANNEL, notifyLocalInferenceAtt
 import type { LocalInferenceAttemptRequest, LocalInferenceResult } from '@nessie/schemas'
 import { assertPhysicalRunResumeSettled, initialGoalBudget } from '@nessie/team-admin'
 import { reconcileLocalInferenceUsage } from '../../src/run/execute/local-inference-accounting.js'
+import { initializeRunTechnicalRoot } from '../../src/run/execute/root-technical-admission.js'
 import { cleanupScope, seedRun, seedScope, startMockPipeline } from '../../test-harness/pipeline.js'
 import { dispatchLocalInference, LocalInferenceDispatchError } from '../../src/run/execute/local-inference-dispatch.js'
 import { loadRunContext } from '../../src/run/execute/lifecycle.js'
@@ -57,7 +58,11 @@ const fixture = async (t: TestContext) => {
   await prisma.agent.update({ where: { id: agent.id },
     data: { provider: 'local/ollama', localInferenceBindingId: stored.id } })
   await prisma.run.update({ where: { id: seeded.runId }, data: { status: 'running', executorToken: randomUUID(),
-    goalBudgetRootRunId: seeded.runId, goalBudgetState: initialGoalBudget() } })
+    goalBudgetRootRunId: seeded.runId, goalBudgetState: initialGoalBudget(),
+    localInferenceBindingId: stored.id, localInferenceBindingRevision: stored.revision,
+    localInferenceHostId: host.id, localInferenceHostEpoch: host.connectionEpoch,
+    localInferenceModelDigest: manifestDigest,
+  } })
   const context = await loadRunContext(prisma, seeded.payload)
   assert(context)
   t.after(async () => {
@@ -94,7 +99,7 @@ const fixture = async (t: TestContext) => {
     }
     throw new Error('The seeded local request was not persisted')
   }
-  return { prisma, seeded, binding, dispatch, waitForAttempt, queuedRead, deps: pipeline.deps }
+  return { prisma, seeded, binding, context, dispatch, waitForAttempt, queuedRead, deps: pipeline.deps }
 }
 
 runDatabaseTest('the sealed deadline is a backstop no working model meets, and Stop withdraws the request', async (t) => {
@@ -176,9 +181,10 @@ runDatabaseTest('a genuine drain retains its exact invocation and a completed re
   await f.prisma.localInferenceAttempt.update({ where: { id: attempt.id }, data: { state: 'completed',
     terminalAt: new Date(), encryptedResult: Uint8Array.from(sealLocalInferenceAttempt(keyRing, result)) } })
   // A successor consumes the original receipt before root admission, with no second model request.
-  await reconcileLocalInferenceUsage({ ...f.deps, atRestEncryptionKeyRing: keyRing }, f.seeded.runId)
   const token = randomUUID()
   await f.prisma.run.update({ where: { id: f.seeded.runId }, data: { executorToken: token } })
+  await initializeRunTechnicalRoot({ ...f.deps, atRestEncryptionKeyRing: keyRing }, f.seeded.payload,
+    f.context, 'running', token)
   await assertPhysicalRunResumeSettled(f.prisma, { rootRunId: f.seeded.runId, runId: f.seeded.runId,
     executorToken: token, includeAnonymous: true })
   const budget = (await f.prisma.run.findUniqueOrThrow({ where: { id: f.seeded.runId } })).goalBudgetState
