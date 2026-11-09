@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useOverlayLayerCovered } from '../../../../navigation/overlay-layer'
 import { useTranslation } from 'react-i18next'
 import type { GitHubCiConnection } from '@nessie/schemas'
@@ -14,6 +15,7 @@ import { useCiPreferences } from './useCiPreferences'
 
 export const CiConnectedPanel = ({ connection }: { connection: GitHubCiConnection }) => {
   const { t, i18n } = useTranslation('dev')
+  const openRoute = useOpenRoute()
   const locale = i18n.resolvedLanguage ?? i18n.language
   const preferences = useCiPreferences(connection.preferenceScope)
   const { value, update } = preferences
@@ -68,6 +70,10 @@ export const CiConnectedPanel = ({ connection }: { connection: GitHubCiConnectio
         })}</p> : null}
       </>}
     </QueryState>}
+    {report.isError && value.repositories.length ? <div>
+      <button className="admin-button admin-button-secondary min-h-11" type="button"
+        onClick={() => openRoute(connection.appPath)}>{t('ciPage.manageConnection')}</button>
+    </div> : null}
     <CiRepositoryPicker open={pickerOpen} onClose={() => setPickerOpen(false)} selected={value.repositories}
       onChange={repositories => update({ ...value, repositories })} />
   </div>

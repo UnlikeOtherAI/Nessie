@@ -53,6 +53,7 @@ try {
     assert.equal(await page.locator('main').getAttribute('data-fixture-search'), '?connect=true')
     await page.goto(fixture('ci=ready'))
     await page.getByText('Choose repositories to follow', { exact: true }).waitFor()
+    await capture(page, 'ci-choose-' + width)
     assert.equal(await page.evaluate(() => window.githubCiFixture.reads.filter(read => read.path.endsWith('/pull-requests')).length), 0)
     const dialog = await follow(page, ['UnlikeOtherAI/Nessie', 'UnlikeOtherAI/nessie-executor'])
     await capture(page, 'ci-picker-' + width)

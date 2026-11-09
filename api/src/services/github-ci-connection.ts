@@ -45,10 +45,9 @@ export const withGitHubCiConnection = async <T>(ctx: Context, read?: (call: GitH
       const assertCurrent = async () => {
         const authority = await consumeActorHumanAuthority(ctx.prisma, ctx.actor)
         if (authority.status !== 'allowed') throw new Error('GITHUB_CI_ACCESS_UNAVAILABLE')
-        const current = await ctx.prisma.mcpServerInstance.findFirst({
-          where: { id: instance.id, organizationId: ctx.actor.tenant.organizationId,
-            scopeType: instance.scopeType, scopeId: instance.scopeId, lifecycleState: 'active' }, select: { id: true },
-        })
+        const currentApp = await getStoreApp(ctx.prisma, ctx.actor, app!.id)
+        const current = currentApp?.connections.find(item => item.id === instance.id
+          && item.scopeType === instance.scopeType && item.scopeId === instance.scopeId && item.status === 'connected')
         if (!current) throw new Error('GITHUB_CI_CONNECTION_REMOVED')
       }
       const call: GitHubCiToolCall = async (name, args) => {
