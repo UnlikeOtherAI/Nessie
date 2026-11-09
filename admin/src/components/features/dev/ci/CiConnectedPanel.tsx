@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useOverlayLayerCovered } from '../../../../navigation/overlay-layer'
 import { useTranslation } from 'react-i18next'
@@ -16,6 +16,7 @@ import { useCiPreferences } from './useCiPreferences'
 export const CiConnectedPanel = ({ connection }: { connection: GitHubCiConnection }) => {
   const { t, i18n } = useTranslation('dev')
   const openRoute = useOpenRoute()
+  const settingsId = useId()
   const locale = i18n.resolvedLanguage ?? i18n.language
   const preferences = useCiPreferences(connection.preferenceScope)
   const { value, update } = preferences
@@ -25,30 +26,34 @@ export const CiConnectedPanel = ({ connection }: { connection: GitHubCiConnectio
   const repos = <button className="admin-button admin-button-secondary min-h-11" type="button"
     onClick={() => setPickerOpen(true)}>{t('ciPage.chooseRepositories', { count: value.repositories.length })}</button>
   return <div className="grid min-w-0 gap-5">
-    <div className="flex flex-wrap items-end gap-3">
+    {value.repositories.length ? <div className="flex flex-wrap items-end gap-3">
       <div className="grid gap-2 text-sm"><span>{t('ciPage.repositories')}</span>{repos}</div>
-      <label className="grid gap-2 text-sm">{t('ciPage.perRepository')}
-        <select className="admin-input min-h-11" value={value.perRepository}
+      <div className="grid gap-2 text-sm">
+        <label htmlFor={settingsId + '-limit'}>{t('ciPage.perRepository')}</label>
+        <select className="admin-input min-h-11" id={settingsId + '-limit'} value={value.perRepository}
           onChange={event => update({ ...value, perRepository: Number(event.target.value) })}>
           {Array.from({ length: 20 }, (_, index) => index + 1).map(count => <option key={count}>{count}</option>)}
         </select>
-      </label>
-      <label className="grid gap-2 text-sm">{t('ciPage.sort')}
-        <select className="admin-input min-h-11" value={value.sort}
+      </div>
+      <div className="grid gap-2 text-sm">
+        <label htmlFor={settingsId + '-sort'}>{t('ciPage.sort')}</label>
+        <select className="admin-input min-h-11" id={settingsId + '-sort'} value={value.sort}
           onChange={event => update({ ...value, sort: event.target.value as CiPreferences['sort'] })}>
           {(['newest', 'oldest', 'repository'] as const).map(sort =>
             <option key={sort} value={sort}>{t('ciPage.sortBy.' + sort)}</option>)}
         </select>
-      </label>
-      {value.repositories.length ? <button className="admin-button admin-button-secondary min-h-11" type="button"
-        disabled={report.isFetching} onClick={() => { void report.refetch() }}>{t('ciPage.refresh')}</button> : null}
-    </div>
-    <p className="text-xs text-[color:var(--tx3)]" role={preferences.saved ? undefined : 'status'}>
+      </div>
+      <button className="admin-button admin-button-secondary min-h-11" type="button" disabled={report.isFetching}
+        onClick={() => { void report.refetch() }}>{t('ciPage.refresh')}</button>
+    </div> : null}
+    {value.repositories.length || !preferences.saved ? <p className="text-xs text-[color:var(--tx3)]"
+      role={preferences.saved ? undefined : 'status'}>
       {t(preferences.saved ? 'ciPage.savedOnDevice' : 'ciPage.notSaved')}
-    </p>
-    {!value.repositories.length ? <EmptyState className="py-16" title={t('ciPage.chooseTitle')}>
+    </p> : null}
+    {!value.repositories.length ? <EmptyState action={repos} className="py-16" title={t('ciPage.chooseTitle')}>
       {t('ciPage.chooseDescription')}
-    </EmptyState> : <QueryState query={report} loadingLabel={t('ciPage.loading')} errorLabel={t('ciPage.loadError')}>
+    </EmptyState> : <QueryState className="github-ci-query py-8" query={report}
+      loadingLabel={t('ciPage.loading')} errorLabel={t('ciPage.loadError')}>
       {() => <>
         {report.data?.incomplete ? <p role="status" className="text-sm text-[color:var(--tx2)]">
           {t('ciPage.incomplete')}</p> : null}
