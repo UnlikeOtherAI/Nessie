@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
+import type { UoaAssuranceResolver } from '@nessie/runtime'
 import { BILLING_VOICE_PATHS } from '@unlikeotherai/billing-statement-protocol'
 import { lockSmsNumber, personalSmsOwnerHome, SmsDomainError, resolveSelectedTeamManagement,
   twilioSetVoiceWebhook, type CommsSmsRuntime } from '@nessie/team-admin'
@@ -23,11 +24,11 @@ const grantKey = (allocation: string, revision: number, direction: string) => {
  */
 export const configurePhoneVoiceGrants = async (input: {
   prisma: PrismaClient; sms: CommsSmsRuntime; actor: AuthorizedActionContext; numberId: string; teamId: string
-  outboundDestination?: string
+  outboundDestination?: string; assuranceResolver: UoaAssuranceResolver
 }) => {
-  const { prisma, sms, actor, numberId, teamId } = input
+  const { prisma, sms, actor, numberId, teamId, assuranceResolver } = input
   const machine = uoaVoiceBilling()
-  const access = await resolveSelectedTeamManagement(prisma, actor)
+  const access = await resolveSelectedTeamManagement(prisma, actor, { assuranceResolver })
   if (!access.canManageTeam || !access.isTeamMember || access.teamId !== teamId) {
     throw new SmsDomainError('FORBIDDEN', 403)
   }
@@ -61,7 +62,7 @@ export const configurePhoneVoiceGrants = async (input: {
   if (!agentId) throw new SmsDomainError('VOICE_DESTINATION_REQUIRED')
   const acquired = await prisma.smsOperation.findFirst({ where: { numberId, kind: 'acquire', state: 'succeeded' } })
   if (!acquired) throw new SmsDomainError('VOICE_BILLING_UNAVAILABLE', 503)
-  const billing = await createUoaBillingClient(prisma, actor)
+  const billing = await createUoaBillingClient(prisma, actor, { assuranceResolver })
   const directions: Array<'inbound' | 'outbound'> = input.outboundDestination ? ['outbound'] : ['inbound']
   for (const direction of directions) {
     const key = grantKey(allocation.id, revision, `${direction}:${input.outboundDestination ?? ''}`)

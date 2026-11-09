@@ -1,5 +1,6 @@
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
+import type { UoaAssuranceResolver } from '@nessie/runtime'
 import { isAdminRole } from '@nessie/schemas'
 import { readUoaOrganizationRoleContext, uoaRoleHoldsCapability } from './uoa-role-capabilities.js'
 import type { UoaRosterDeps } from './uoa-org-request.js'
@@ -10,9 +11,15 @@ export class SelectedTeamManagementError extends Error {
   constructor(readonly code: 'TEAM_REQUIRED' | 'NOT_FOUND', readonly status: number) { super(code) }
 }
 
+/**
+ * Required, not defaulted: a session that carries a UOA assurance credential
+ * cannot mint the roster subject assertion without the app's resolver, and
+ * the read then fails as "unavailable" (a 503) for every such person.
+ */
+export type SelectedTeamManagementDeps = UoaRosterDeps & { assuranceResolver: UoaAssuranceResolver }
 
 export const resolveSelectedTeamManagement = async (
-  prisma: PrismaClient, actor: AuthorizedActionContext, rosterDeps: UoaRosterDeps = {},
+  prisma: PrismaClient, actor: AuthorizedActionContext, rosterDeps: SelectedTeamManagementDeps,
 ) => {
     const organizationId = actor.tenant.organizationId
     const teamId = actor.tenant.teamId

@@ -772,7 +772,6 @@ when one changes, the same turn updates it, not this section.
   posts the page as a search card whose pager is a human search door.
   Read [`docs/standards/web-search.md`](docs/standards/web-search.md)
   before writing code here.
-- deep.agent crawl web scanning is an MCP connector template: install a Nessie-reachable SSE endpoint (`/mcp/sse`) with bearer auth, then approve/grant the discovered tools. The crawl library implementation belongs behind the deep.agent service boundary; do not embed Crawl4AI's Python package in the API/worker or expose an unauthenticated crawler to the public internet.
 - **Individual Communications Connector.** Per-user OAuth connections normalise
   into a CommsEvent store through @nessie/comms-connect; the connector layer
   carries no reasoning logic.
