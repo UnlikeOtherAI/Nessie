@@ -1,0 +1,110 @@
+{
+  "intro": "You work with an agent the way you work with a colleague: you ask in a conversation or a channel, it does the work and answers there. While it works you can watch, add something it should know, or stop it. When it needs a decision, it asks you on a card.",
+  "where": {
+    "title": "Where to find it",
+    "items": [
+      "<strong>Personal Assistant</strong> in the left menu is your own assistant’s conversation.",
+      "Each agent you talk to has its conversations under its name in the menu. <strong>New conversation</strong> starts another one.",
+      "On an agent’s page, <strong>Open conversation</strong>.",
+      "In a channel, type <strong>@</strong> and the agent’s name."
+    ]
+  },
+  "start": {
+    "title": "Start a conversation",
+    "steps": [
+      "Open the agent from the menu, or press <strong>Open conversation</strong> on its page.",
+      "Pick an earlier conversation, or press <strong>New conversation</strong>. Each conversation keeps its own context, so a new subject is best started fresh.",
+      "Write what you need, as you would to a colleague, and attach files if they help. <strong>Try asking</strong> offers a few ideas in an empty conversation.",
+      "The agent answers in the conversation. Its status shows in the list beside each conversation."
+    ]
+  },
+  "channels": {
+    "title": "Agents in a channel",
+    "items": [
+      "Add a shared agent to a channel from the channel’s <strong>Details</strong> → <strong>Agents</strong>. Private agents work only in their owner’s private conversation.",
+      "Mention the agent with <strong>@</strong> to ask it something. In a channel with other people, it answers in the reply thread under your message, so the main chat stays readable; in a conversation with only you, it answers in the main chat.",
+      "While it is working from a message, that message carries a 👀 reaction.",
+      "Without a mention, Jev, Nessie’s decision model, judges whether a message needs an agent at all. <strong>Details</strong> → <strong>How agents respond</strong> sets those choices for the channel: which reactions agents may use, and which decisions lead to follow-up work."
+    ]
+  },
+  "watch": {
+    "title": "Watch it work",
+    "text": "While an agent works, a bubble at the end of the conversation shows its name and its latest thought. Select it to open the thought process: every step, tool and result so far. The agent’s page shows the same under <strong>Activity</strong> → <strong>Right now</strong>.",
+    "figureAlt": "Two agents at work: each bubble shows the agent’s name, its latest thought, and pause and stop buttons",
+    "figureCaption": "A working agent’s bubble, with pause and stop."
+  },
+  "steer": {
+    "title": "Change course while it works",
+    "steps": [
+      "Type in the conversation while the agent is still working. The message box says <strong>it reads this at its next step</strong>.",
+      "Send it. The agent picks your message up before its next step and adjusts, without starting over.",
+      "To say something to the agent alone, write in its thought process instead. That message is <strong>kept in its thought process</strong> rather than posted to the conversation, and you can see where the agent read it."
+    ],
+    "notes": [
+      "When the agent cannot take a message in mid-run, the box says <strong>it will see this after it finishes</strong> instead.",
+      "If the run ends before it read a message from the thought process, the message is marked <strong>didn’t read this</strong>. Send it again if it still matters."
+    ]
+  },
+  "stop": {
+    "title": "Stop a run",
+    "steps": [
+      "Press the stop button on the agent’s bubble in the conversation or the reply thread, or on its status on the agent’s page. The bubble also has a pause button.",
+      "It shows <strong>Stopping…</strong> while the agent finishes the step it is on. It stops at a safe point rather than mid-action.",
+      "What it already did stays in the conversation. When the notice of a stopped or paused run offers <strong>Continue</strong>, the agent picks up where it stopped."
+    ],
+    "document": "When an agent is writing a document live, the document has its own <strong>Stop</strong>: <strong>Stop — nothing is saved</strong>. <strong>Hide</strong> keeps it writing in the background."
+  },
+  "approvals": {
+    "title": "Answer what it asks",
+    "intro": "Before an action that needs a person, the agent stops and posts a card in the conversation it is working in. The card says what it wants to do and why.",
+    "steps": [
+      "Read the card. <strong>Show the details</strong> opens the whole email, comment or change it wants to make.",
+      "Press <strong>Approve</strong>, or <strong>Send</strong> for an email, to let it go ahead. The agent continues where it stopped.",
+      "Press <strong>Cancel</strong> to refuse. The agent does not take that action."
+    ],
+    "notes": [
+      "Each card is answered once. A card nobody answers expires, and nothing happens.",
+      "Some cards offer more than one answer. The Agent Designer’s proposal, for example, has <strong>Accept</strong>, <strong>Edit</strong> and <strong>Decline</strong>.",
+      "If you are the person who must approve but cannot see that conversation, the card also comes to your Personal Assistant conversation.",
+      "For email from your own Gmail, <strong>Approve, and don’t ask again</strong> or <strong>Stop asking before sending email</strong> (<strong>for today</strong>, <strong>for 30 days</strong> or <strong>until I turn it off</strong>) saves a rule. You can take it back in <strong>Connected accounts</strong>. It never applies to a schedule or an automation.",
+      "There is no separate list of approvals. They are always in the conversation they came from."
+    ],
+    "figureAlt": "A card from the Agent Designer proposing a sales agent, with Accept, Edit and Decline",
+    "figureCaption": "A card is the question and the answer in one place."
+  },
+  "cards": {
+    "title": "Cards and secure entry",
+    "items": [
+      "Agents use cards for anything you should decide or fill in: an email draft to send, a choice between options, a plan to approve.",
+      "Pressing a button on a card writes an ordinary message from you into the conversation, so everybody can see what was decided and by whom.",
+      "When a website or a service needs a password or a code, the agent posts a secure entry card. What you type goes straight to where it is needed; the agent never sees it and it never appears in the conversation."
+    ]
+  },
+  "failures": {
+    "title": "When something goes wrong",
+    "items": [
+      "If a run fails, the agent says why in the conversation, in words: a model that is busy, a credential that needs updating, a conversation too long for its model.",
+      "The agent’s page lists them under <strong>Activity</strong> → <strong>Runs that failed</strong>.",
+      "Most failures say who can fix them. Ask again once it is fixed."
+    ]
+  },
+  "words": {
+    "title": "What the words mean",
+    "items": [
+      "<strong>Running</strong> — the agent is working now.",
+      "<strong>Queued</strong> — it will start as soon as it can.",
+      "<strong>Waiting for approval</strong> — it posted a card and waits for a person.",
+      "<strong>Needs a reply</strong> — it asked you a question.",
+      "<strong>Done</strong>, <strong>Failed</strong>, <strong>Cancelled</strong> — how the last run ended."
+    ]
+  },
+  "good": {
+    "title": "Good to know",
+    "items": [
+      "Your conversation with your Personal Assistant, or with a built-in agent, is private to you, and there the agent works with your permissions.",
+      "Agents answer at the length a colleague would. Ask for more detail and they give it.",
+      "An agent can schedule work for later when you ask it to; see <automations>triggers and automations</automations>.",
+      "To set up an agent, its tools and its model, see <agents>agents</agents>."
+    ]
+  }
+}

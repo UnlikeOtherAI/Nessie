@@ -13,6 +13,10 @@ import type { Catalogs, CopyGetter, Namespace } from '../i18n/catalog'
 
 import { industryPath, industryStructures } from '../industries'
 import { industryComponent } from '../industries/UseCasePage'
+import { AgentAutomationsPage } from './agent-automations'
+import { AgentConversationsPage } from './agent-conversations'
+import { AgentsPage } from './agents'
+import { AgentsGuidePage } from './agents-guide'
 import { ApiPage } from './api'
 import { BrowsersPage } from './browsers'
 import { ConnectPage } from './connect'
@@ -113,6 +117,13 @@ export const pages: Page[] = [
     namespaces: ['browsers', 'demos'],
     path: '/browsers',
   },
+  {
+    Component: AgentsPage,
+    copy: commonCopy('agents'),
+    group: 'solutions',
+    namespaces: ['agents', 'demos'],
+    path: '/agents',
+  },
   ...industryStructures.map((industry): Page => ({
     Component: industryComponent(industry),
     copy: (get) => {
@@ -130,6 +141,30 @@ export const pages: Page[] = [
     group: 'why',
     namespaces: ['siteAgents'],
     path: '/site-agents',
+  },
+  {
+    Component: AgentsGuidePage,
+    copy: commonCopy('agentsGuide'),
+    docsSection: 'guides',
+    group: 'resources',
+    namespaces: ['agentsGuide'],
+    path: '/docs/agents',
+  },
+  {
+    Component: AgentConversationsPage,
+    copy: commonCopy('agentConversations'),
+    docsSection: 'guides',
+    group: 'resources',
+    namespaces: ['agentConversations'],
+    path: '/docs/agent-conversations',
+  },
+  {
+    Component: AgentAutomationsPage,
+    copy: commonCopy('agentAutomations'),
+    docsSection: 'guides',
+    group: 'resources',
+    namespaces: ['agentAutomations'],
+    path: '/docs/agent-automations',
   },
   {
     Component: InstallationPage,

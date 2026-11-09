@@ -13,6 +13,10 @@
 
 import { use } from 'react'
 
+import type agentAutomations from './locales/en-gb/agentAutomations.json'
+import type agentConversations from './locales/en-gb/agentConversations.json'
+import type agents from './locales/en-gb/agents.json'
+import type agentsGuide from './locales/en-gb/agentsGuide.json'
 import type api from './locales/en-gb/api.json'
 import type browsers from './locales/en-gb/browsers.json'
 import type common from './locales/en-gb/common.json'
@@ -41,6 +45,10 @@ import { useLocale } from './locale-context'
 import type { LocaleCode } from './locales'
 
 export type Catalogs = {
+  agentAutomations: typeof agentAutomations
+  agentConversations: typeof agentConversations
+  agents: typeof agents
+  agentsGuide: typeof agentsGuide
   api: typeof api
   browsers: typeof browsers
   common: typeof common
