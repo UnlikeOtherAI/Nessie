@@ -8,6 +8,8 @@ export const deepCrmPayload = (result: McpToolResult): unknown => {
     const parsed = z.object({ code: z.string() }).safeParse(result.structuredContent)
     const code = parsed.success ? parsed.data.code : ''
     if (code === 'DUPLICATE_FOUND') throw new CrmRecordError(409, 'CRM_DUPLICATE_FOUND')
+    if (code === 'DELETE_RESTRICTED') throw new CrmRecordError(409, 'CRM_DELETE_RESTRICTED')
+    if (code === 'RESTORE_CONFLICT') throw new CrmRecordError(409, 'CRM_RESTORE_CONFLICT')
     const status = ['NOT_FOUND', 'MERGED', 'UNKNOWN_OBJECT_TYPE'].includes(code) ? 404
       : ['POLICY_DENIED', 'ACCESS_DENIED', 'ROLE_REQUIRED'].includes(code) ? 403
         : ['VERSION_CONFLICT', 'SCHEMA_CONFLICT'].includes(code) ? 409
@@ -41,6 +43,13 @@ export const deepCrmMutation = (call: DeepCrmHumanCall) => async (
     const created = z.object({ record: z.object({ id: z.string(), object_type: z.string() }) }).parse(value)
     if (created.record.object_type !== args.object_type) throw new CrmRecordError(502, 'CRM_INVALID_RESPONSE')
     return { state: 'done', recordId: created.record.id }
+  }
+  if (tool === 'crm_record_delete') {
+    z.object({ deleted: z.literal(true) }).parse(value)
+  }
+  if (tool === 'crm_record_restore') {
+    const restored = z.object({ record: z.object({ id: z.string(), deleted_at: z.null().optional() }) }).parse(value)
+    if (restored.record.id !== args.id) throw new CrmRecordError(502, 'CRM_INVALID_RESPONSE')
   }
   if (tool === 'crm_object_type_define') {
     const created = z.object({ id: z.string(), slug: z.string() }).parse(value)

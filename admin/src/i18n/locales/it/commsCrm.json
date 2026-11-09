@@ -445,7 +445,9 @@
       "CRM_RELATION_REPLACEMENT_REQUIRED": "L’elemento superiore attuale è cambiato. Ricarica e verifica la sostituzione.",
       "CRM_PARENT_INVALID": "L’elemento superiore attuale è cambiato. Ricarica e verifica la sostituzione.",
       "CRM_REFERENCE_INVALID": "La modifica non è stata salvata. Controlla i permessi CRM e riprova.",
-      "CRM_RELATION_NOT_FOUND": "Il tipo di record non è disponibile o la sua chiave esiste già. Aggiorna i tipi di record."
+      "CRM_RELATION_NOT_FOUND": "Il tipo di record non è disponibile o la sua chiave esiste già. Aggiorna i tipi di record.",
+      "CRM_DELETE_RESTRICTED": "I record collegati impediscono l’eliminazione. Controlla le relazioni prima di riprovare.",
+      "CRM_RESTORE_CONFLICT": "Il record o i suoi collegamenti sono in conflitto con i dati attuali del CRM. Risolvi il conflitto prima del ripristino."
     },
     "addValue": "Aggiungi valore",
     "remove": "Rimuovi",
@@ -1247,5 +1249,27 @@
     "retrying": "Nuovo tentativo",
     "startHelp": "Sono incluse solo le modifiche salvate dopo l’avvio del monitoraggio.",
     "noAgents": "Qui non ci sono agenti disponibili. Scegli « Inviami un messaggio »."
+  },
+  "recordLifecycle": {
+    "show": "Mostra record",
+    "active": "Attivi",
+    "deleted": "Eliminati",
+    "empty": "Nessun record eliminato.",
+    "delete": "Elimina",
+    "restore": "Ripristina",
+    "deleteTitle": "Eliminare {{name}}?",
+    "restoreTitle": "Ripristinare {{name}}?",
+    "deleteHelp": "Il record scompare dalle viste attive senza essere cancellato definitivamente. Le regole delle relazioni del CRM possono anche eliminare record collegati o rimuovere collegamenti. Le note indipendenti restano. Puoi trovare il record in Eliminati e ripristinarlo se disponi dei permessi.",
+    "restoreHelp": "Il record e i collegamenti recuperabili tornano attivi. Il CRM può rifiutare se un altro record usa un valore univoco o una relazione è in conflitto.",
+    "deletedHelp": "Questo record è eliminato. Ripristinalo per modificarlo o usare le altre azioni.",
+    "openRecord": "Apri record",
+    "close": "Chiudi",
+    "unknown": "L’esito è sconosciuto. Controlla il record prima di eseguire un’altra azione. L’eliminazione o il ripristino non verranno inviati di nuovo.",
+    "pending": "Una decisione del CRM è ancora in sospeso. Riaprila per continuare o controlla il record.",
+    "resume": "Esamina azione in sospeso",
+    "check": "Controlla record",
+    "stillUnknown": "La modifica richiesta non è ancora visibile. L’esito rimane sconosciuto. Puoi controllare di nuovo; non avviare un’altra azione.",
+    "readFailed": "Impossibile controllare il record. Verifica l’accesso o la connessione e riprova.",
+    "storageFailed": "Impossibile salvare lo stato di recupero in questo browser. Tieni aperta questa finestra e riprova."
   }
 }

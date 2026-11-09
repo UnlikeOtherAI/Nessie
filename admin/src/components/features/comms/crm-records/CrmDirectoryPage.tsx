@@ -35,6 +35,7 @@ export const CrmDirectoryPage = ({ kind, role }: { kind: CrmRecordKind; role?: C
   const [creating, setCreating] = useState(false)
   const teamId = route.teamId ?? params.get('team') ?? ''
   const search = params.get('q') ?? ''
+  const recordState = params.get('state') === 'deleted' ? 'deleted' : 'active'
   const authorities = useCustomerAuthorities()
   const teams = (authorities.data?.teams ?? []).filter((team) =>
     authorities.data?.authorities.some((row) => row.teamId === team.id),
@@ -49,7 +50,7 @@ export const CrmDirectoryPage = ({ kind, role }: { kind: CrmRecordKind; role?: C
   const object = catalog.data?.objects.find((item) => item.id === route.objectId)
   const list = useCrmDirectory(kind, teamId, search, object?.id, {
     enabled: kind !== 'objects' || Boolean(role || object),
-    role,
+    role, recordState,
   })
   const activeAuthority = authorities.data?.authorities.find((row) => row.teamId === me?.context.teamId)
   const activeScope = activeAuthority
@@ -63,7 +64,7 @@ export const CrmDirectoryPage = ({ kind, role }: { kind: CrmRecordKind; role?: C
     creationAuthority && createObjectId
       ? { ...creationAuthority, kind: 'objects' as const, objectId: createObjectId }
       : undefined
-  const canAdd = Boolean(authorityScope && (kind === 'businesses' || createScope))
+  const canAdd = recordState === 'active' && Boolean(authorityScope && (kind === 'businesses' || createScope))
   // The rows' schemas, one read per object type on the page, so a choice
   // reads as its label rather than its key.
   const scopes = [...new Map(list.items.map((record) => [directoryScopeKey(record), record])).values()]
@@ -108,7 +109,9 @@ export const CrmDirectoryPage = ({ kind, role }: { kind: CrmRecordKind; role?: C
       {addLabel}
     </button>
   ) : undefined
-  const empty = search.trim() ? (
+  const empty = recordState === 'deleted' && !search.trim() ? (
+    <EmptyState>{t('recordLifecycle.empty')}</EmptyState>
+  ) : search.trim() ? (
     <EmptyState>{t('profiles.noMatch')}</EmptyState>
   ) : !authorityScope ? (
     // Nowhere to keep a record yet: the one doorway is where records are
@@ -180,6 +183,11 @@ export const CrmDirectoryPage = ({ kind, role }: { kind: CrmRecordKind; role?: C
                     value: search,
                   }}
                 >
+                  <Select aria-label={t('recordLifecycle.show')} size="compact" value={recordState}
+                    onChange={event => update('state', event.target.value)}>
+                    <option value="active">{t('recordLifecycle.active')}</option>
+                    <option value="deleted">{t('recordLifecycle.deleted')}</option>
+                  </Select>
                   {/* One team is the whole directory: a select of one chooses nothing. */}
                   {!fixed && teams.length > 1 ? (
                     <Select aria-label={t('settings.team')} onChange={(event) => update('team', event.target.value)}

@@ -56,7 +56,9 @@ const world = async (t: TestContext) => {
   update: async () => { throw new Error('unexpected update') },
   defineField: async () => { throw new Error('unexpected define') },
   updateField: async () => { throw new Error('unexpected field update') },
-  archiveField: async () => { throw new Error('unexpected archive') } }
+  delete: async () => { throw new Error('unexpected delete') },
+      restore: async () => { throw new Error('unexpected restore') },
+      archiveField: async () => { throw new Error('unexpected archive') } }
   const service = createCrmRecordService({ prisma, encryptionKeyRing: 'isolated-recovery-key',
     secretResolver: { resolve: async () => null },
     deepCrm: { mcpUrl: 'https://crm.example.test/mcp', identity: null },

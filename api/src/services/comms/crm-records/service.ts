@@ -25,6 +25,7 @@ import { validateProfileValues } from './profile-values.js'
 import { createCrmCreateAttempts, type CrmCreateDispatch } from './create-attempt.js'
 import { fieldPresentationAfterMutation, openingHoursDefinitionMatches } from './field-presentation.js'
 import { createCrmConfirmation } from './confirmation.js'
+import { crmCreateAuthorityHash } from './create-attempt.js'
 import { CRM_CONFIRMATION_PURPOSE, type CrmFinishInput } from './confirmation-state.js'
 
 /** A delegated DeepCRM search may hide an existing row; its native unique
@@ -50,6 +51,7 @@ export type CrmWrite = {
       values: Record<string, unknown>
       idempotencyKey?: string
     }
+  | { operation: 'delete' | 'restore'; recordId: string; version: string }
   | { operation: 'define' | 'edit'; field: CrmFieldDefinition }
   | { operation: 'archive'; fieldKey: string }
 )
@@ -59,6 +61,8 @@ const ACTIONS: Readonly<Record<CrmWrite['operation'], AuditAction>> = {
   define: 'comms.crm.field_defined',
   edit: 'comms.crm.field_updated',
   archive: 'comms.crm.field_archived',
+  delete: 'comms.crm.record_deleted',
+  restore: 'comms.crm.record_restored',
 }
 
 /** No CRM fields persist here: only the selected authority's revision and value-free audit. */
@@ -196,6 +200,7 @@ export const createCrmRecordService = (deps: {
       query: {
         teamId?: string
         objectId?: string
+        recordState?: 'active' | 'deleted'
         role?: ClientProfileRole
         query?: string
         cursor?: string
@@ -244,10 +249,10 @@ export const createCrmRecordService = (deps: {
     async schema(actor: AuthorizedActionContext, scope: CrmScope) {
       return schemaFor(actor, scope, await authorityFor(actor, scope))
     },
-    async get(actor: AuthorizedActionContext, scope: CrmScope, recordId: string) {
+    async get(actor: AuthorizedActionContext, scope: CrmScope, recordId: string, options?: { includeDeleted?: boolean }) {
       const authority = await authorityFor(actor, scope)
       const schema = await schemaFor(actor, scope, authority)
-      const record = await (await providerFor(actor, scope, authority)).get(recordId)
+      const record = await (await providerFor(actor, scope, authority)).get(recordId, options)
       return { schema, record }
     },
     async write(
@@ -262,7 +267,17 @@ export const createCrmRecordService = (deps: {
         const provider = await providerFor(actor, scope, authority)
         let result: CrmProviderMutation
         let keys: string[]
-        if ('values' in input) {
+        if (input.operation === 'delete' || input.operation === 'restore') {
+          if (actor.actor.actorType !== 'user' || scope.provider !== 'deepcrm')
+            throw new CrmRecordError(403, 'CRM_UNAUTHORIZED')
+          const current = await provider.get(input.recordId, { includeDeleted: true })
+          if (current.id !== input.recordId || current.version !== input.version
+            || Boolean(current.deletedAt) !== (input.operation === 'restore'))
+            throw new CrmRecordError(409, 'CRM_RECORD_CHANGED')
+          result = input.operation === 'delete' ? await provider.delete(input.recordId, input.version)
+            : await provider.restore(input.recordId)
+          keys = []
+        } else if ('values' in input) {
           const current =
             input.operation === 'update' && input.recordId ? await provider.get(input.recordId) : undefined
           if (input.operation === 'update' && (!current || current.version !== input.version)) {
@@ -326,6 +341,9 @@ export const createCrmRecordService = (deps: {
             operation: input.operation,
             schemaVersion: schema.schemaVersion,
             fieldKeys: keys,
+            ...((input.operation === 'delete' || input.operation === 'restore') ? {
+              canonicalObject: { id: schema.objectId, type: schema.objectType },
+              authorityHash: crmCreateAuthorityHash(authority), recordVersion: input.version } : {}),
             ...(createDispatch ? { createAttemptId: createDispatch.receiptId,
               createInputHash: createDispatch.inputHash } : {}),
             ...('values' in input
