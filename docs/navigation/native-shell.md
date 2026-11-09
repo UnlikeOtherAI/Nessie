@@ -65,6 +65,9 @@ alerts, Focus and the account menu, on every tablet route. The hosted admin owns
 the existing SidebarRail and its creation menu; it hides its duplicate team,
 Focus and bottom-left account triggers and the web top bar. The account menu
 continues through the canonical hidden web anchor at the top right.
+The team menu uses its own hidden web anchor at the left coordinate supplied
+by the native team button and opens below the toolbar, aligned to that anchor's
+left edge. It shares the ordinary Teams popover and viewport bounds.
 Sidebar builds without `tabletToolbar` keep their web toolbar until updated.
 The native frame reserves the toolbar and safe area around the persistent WebView. Android reports `formFactor: tablet`
 when the physical display short edge is at least 600 dp; iPad keeps `ipad`.
