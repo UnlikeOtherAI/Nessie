@@ -138,6 +138,10 @@ try {
     // A folder with folders inside opens with its chevron, without being chosen.
     const contracts = tree.locator(`[data-move-target="${oneItemFolderId}"]`)
     assert.equal(await contracts.count(), 1)
+    // Folders keep the menu's order, by name.
+    const order = (await tree.locator('[data-move-target]').allInnerTexts()).map(text => text.split(/\n/)[0].trim())
+    assert.ok(order.indexOf('Archive 2025') < order.indexOf('Contracts')
+      && order.indexOf('Contracts') < order.indexOf('Laundry'), `menu order: ${order}`)
     await page.screenshot({ path: shot('move-tree'), animations: 'disabled' })
     // One root folder is open at a time, as in the menu.
     await tree.getByRole('button', { name: 'Expand Researcher' }).click()
