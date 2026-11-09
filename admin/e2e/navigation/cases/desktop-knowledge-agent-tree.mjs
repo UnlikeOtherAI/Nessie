@@ -17,8 +17,11 @@ import { call } from '../lib/seed.mjs'
 const CASE = 'desktop-knowledge-agent-tree'
 const SETTLE_MS = 450
 
+// Scoped to the resting layer: a pushed Finder leaves its predecessor mounted
+// underneath, and a match there is off-screen and proves nothing.
+const CURRENT = '[data-phone-navigation-layer="current"]'
 const treeRow = (page, id) => page
-  .locator(`[data-knowledge-tree-pane] [data-finder-tree-row="true"][data-finder-row="${id}"]`)
+  .locator(`${CURRENT} [data-knowledge-tree-pane] [data-finder-tree-row="true"][data-finder-row="${id}"]`)
   .first()
 
 const describe = (frame) => `${frame.at}ms ${frame.layers
@@ -76,7 +79,7 @@ export const desktopKnowledgeAgentTree = {
     checks.equal(`${CASE}: one press selects the agent`,
       await agentRow.getAttribute('aria-current'), 'page')
     checks.ok(`${CASE}: the reading pane names the agent`,
-      (await page.locator('[data-knowledge-tree-pane] header').first().innerText()).includes(agent.name))
+      (await page.locator(`${CURRENT} [data-knowledge-tree-pane] header`).first().innerText()).includes(agent.name))
     frames.push(await shot(page, CASE, '01-agent-open'))
 
     await hop({
@@ -95,7 +98,7 @@ export const desktopKnowledgeAgentTree = {
     // Columns composes the same ancestry side by side: Agents → agent opens
     // the agent's column beside the directory, never a second browser.
     await gotoPath(page, '/knowledge-base/agents?view=columns')
-    const agentColumnRow = page.locator(`[data-column-browser-track] [data-finder-row="${agent.id}"]`).first()
+    const agentColumnRow = page.locator(`${CURRENT} [data-column-browser-track] [data-finder-row="${agent.id}"]`).first()
     await agentColumnRow.waitFor({ timeout: 60_000 })
     await waitForStackSettled(page)
     frames.push(await shot(page, CASE, '04-columns-agents'))
@@ -106,7 +109,7 @@ export const desktopKnowledgeAgentTree = {
       row: agentColumnRow,
       url: agentUrl,
       visible: documents.coreDocuments.map((document) => page
-        .locator(`[data-column-browser-track] [data-finder-row="${document.pageId}"]`).first()),
+        .locator(`${CURRENT} [data-column-browser-track] [data-finder-row="${document.pageId}"]`).first()),
     })
     frames.push(await shot(page, CASE, '05-columns-agent-open'))
 
