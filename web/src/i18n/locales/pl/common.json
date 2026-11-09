@@ -46,6 +46,10 @@
           "label": "Agenci z przeglądarkami",
           "summary": "Zaloguj konto raz, a agenci będą pracować w dowolnej witrynie, z konektorem lub bez."
         },
+        "development": {
+          "label": "Tworzenie oprogramowania",
+          "summary": "Agent CTO pisze zgłoszenia i realizuje je na Twoich własnych komputerach."
+        },
         "industries": {
           "label": "Branże",
           "summary": "Escape roomy, restauracje, architekci, budowlańcy, browary i nie tylko."
@@ -95,6 +99,7 @@
       "crm": "CRM i kanały kontaktu z klientami",
       "employees": "Cyfrowi pracownicy",
       "browsers": "Agenci z przeglądarkami",
+      "development": "Tworzenie oprogramowania",
       "industries": "Branże"
     },
     "documentation": {
@@ -143,6 +148,11 @@
       "title": "Agenci, którzy używają przeglądarki jak każdy inny",
       "summary": "Zaloguj konto raz, a agenci będą pracować w każdej witrynie, z której korzysta twoja firma, z konektorem lub bez."
     },
+    "development": {
+      "navLabel": "Tworzenie oprogramowania",
+      "title": "Tworzenie oprogramowania z agentem CTO i Twoimi własnymi komputerami",
+      "summary": "Agent pisze zgłoszenia i realizuje je na Twoich komputerach w Claude Code lub Codex, a Ty odpowiadasz na każdą sesję programowania z Dev."
+    },
     "siteAgents": {
       "navLabel": "Konfiguracja agenta witryny",
       "title": "Site Agent Toolbox",
@@ -167,6 +177,11 @@
       "navLabel": "MCP",
       "title": "MCP i połączone narzędzia",
       "summary": "Połącz Nessie z serwerami MCP i sparuj zewnętrznego agenta, aby mógł pracować w Nessie w twoim imieniu."
+    },
+    "developmentGuide": {
+      "navLabel": "Programowanie",
+      "title": "Programowanie",
+      "summary": "Skonfiguruj agenta CTO, wysyłaj zgłoszenia na swoje komputery, obserwuj sesje programowania w Dev i odpowiadaj na nie."
     },
     "executors": {
       "navLabel": "Nessie Computer",
