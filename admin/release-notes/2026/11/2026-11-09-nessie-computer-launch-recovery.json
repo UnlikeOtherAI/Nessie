@@ -9,7 +9,8 @@
     "When the computer's background program refuses to start something, Nessie Computer says so in a sentence in all seven languages instead of showing its machine message.",
     "On macOS, Nessie runs Nessie Computer's commands through the installed runtime and declares that it does, so Nessie Computer can finish an update while Nessie stays open.",
     "Connecting a team now finishes instead of waiting forever, so the Mac app and the Windows service go on to start the team.",
-    "On macOS, a local app a team ran no longer makes every later Nessie Computer command report a refusal after it finished, which had kept the team from starting and later updates from being installed."
+    "On macOS, a local app a team ran no longer makes every later Nessie Computer command report a refusal after it finished, which had kept the team from starting and later updates from being installed.",
+    "On macOS, a team keeps running when another app starts and ends many short-lived programs, instead of stopping seconds after each start, and an update installs without a restart after a team has used a local app."
   ],
   "pullRequest": 1660
 }
