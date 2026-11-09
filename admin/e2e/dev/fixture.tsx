@@ -129,6 +129,8 @@ const watched = { ...ALL[0]!, ...(mode === 'queue' ? { agent: 'codex' } : {}),
 const entry = params.get('page') === 'ci' ? '/dev/failing-ci' : params.get('page') === 'dashboard' ? '/dev/dashboard' : params.get('page') === 'notifications' ? '/settings/notifications' : params.get('page') === 'computer'
   ? `/dev/computers/${params.get('computer') ?? STUDIO}` : params.get('page') === 'watch'
   ? `/dev/${STUDIO}/${watched.sessionId}` : '/dev'
+const entrySearch = new URLSearchParams()
+if (params.has('layout')) entrySearch.set('layout', params.get('layout')!)
 const listed = ALL.map((row) => row.sessionId === watched.sessionId ? watched : row)
 
 /**
@@ -334,6 +336,17 @@ const answer = (url: string, init?: RequestInit): unknown => {
   throw new Error(`Dev fixture has no answer for ${url}`)
 }
 
+const loading = params.get('loading')
+const heldReads: (() => void)[] = []
+Object.assign(window, { releaseDevReads: () => { heldReads.splice(0).forEach(release => release()) } })
+let holdingReads = Boolean(loading)
+const holdRead = async (response: Promise<Response>, pathname: string): Promise<Response> => {
+  if (holdingReads && (loading === 'inventory' ? pathname === '/api/executors' : pathname.endsWith('/monitor'))) {
+    await new Promise<void>(resolve => { heldReads.push(() => { holdingReads = false; resolve() }) })
+  }
+  return response
+}
+
 const monitorFetch = window.fetch.bind(window)
 window.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
   // The client may resolve a relative path against the page's own origin, so
@@ -347,7 +360,7 @@ window.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
   const response = result instanceof Response ? result : new Response(JSON.stringify(result), {
     headers: { 'content-type': 'application/json' }, status: 200,
   })
-  return computerCacheResponse(response, pathname === '/api/executors' && params.get('cache') === 'hold')
+  return holdRead(computerCacheResponse(response, pathname === '/api/executors' && params.get('cache') === 'hold'), pathname)
 }) as typeof window.fetch
 
 const noAction = () => undefined
@@ -398,7 +411,7 @@ void initializeLocalization().then(() => {
   createRoot(root).render(
     <QueryClientProvider client={queries}>
       <ApiClientProvider client={client}>
-        <MemoryRouter initialEntries={[entry]}>
+        <MemoryRouter initialEntries={[{ pathname: entry, search: entrySearch.toString() }]}>
           <LocalBackProvider><ShellStateProvider value={{
             openDrawer: noAction, onLogout: noAction, onCreateAgent: noAction,
             onCreateChannel: noAction, onSelectAgent: noAction,

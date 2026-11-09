@@ -7,6 +7,7 @@ import {
 import { devComputers, groupDevTasks } from '../../lib/dev-work'
 import { SidebarMenu, type SidebarMenuExpansionController } from '../../components/shared/sidebar-menu'
 import { useDevTasks } from '../../facades/executors/dev-tasks'
+import { useNavigationLayout } from '../../navigation/mobile-shell'
 import { useComputerNavigation } from '../../facades/executors/navigation'
 import { formatRelativeTime } from '../../i18n/formatters'
 import { useCookieBackedSidebarSections } from './useCookieBackedSidebarSections'
@@ -21,6 +22,7 @@ export const DevSidebarNav = ({ pathname }: { pathname: string }) => {
   const { i18n, t } = useTranslation('dev')
   const { t: common } = useTranslation('common')
   const locale = i18n.resolvedLanguage ?? i18n.language
+  const layout = useNavigationLayout()
   const { hasMore, loadMore, loadingMore, query, tasks } = useDevTasks()
   const executors = useComputerNavigation()
 
@@ -50,6 +52,7 @@ export const DevSidebarNav = ({ pathname }: { pathname: string }) => {
         currentComputerId: /^\/dev\/computers\/([^/]+)/.exec(pathname)?.[1] ?? null,
         ciCurrent: pathname === '/dev/failing-ci',
         dashboardCurrent: pathname === '/dev' || pathname === '/dev/dashboard',
+        dashboardPath: layout === 'split' ? '/dev' : '/dev/dashboard',
         since: (updatedAt) => formatRelativeTime(updatedAt, locale),
         state: query.isError
           ? {
