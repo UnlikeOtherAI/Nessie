@@ -5,5 +5,6 @@
     "Cancel in Add another team now always closes the dialog and ends the attempt on the computer, even when Nessie has already forgotten an old code. A code that ran out while the app was closed no longer reopens the dialog at launch.",
     "The Nessie Computer window opens on a team that is working when nothing is selected yet.",
     "A newer Nessie Computer app installed over an older one on a Mac now stops its teams briefly so the background helper can install the app's own runtime, then starts them again."
-  ]
+  ],
+  "pullRequest": 1681
 }
