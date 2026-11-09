@@ -148,7 +148,7 @@ pub(crate) fn executor_command(app: &AppHandle) -> Result<Command, String> {
     let mut command = Command::new(node);
     command.arg(runtime.root.join("nessie-executor.cjs"));
     #[cfg(target_os = "macos")]
-    if let Some(helper) = managed_launch::mac_helper(&runtime.root) {
+    if let Some(helper) = managed_launch::mac_helper() {
         command = Command::new(helper);
         command.args(["managed-runtime", "--"]);
     }
