@@ -7,7 +7,8 @@ import { initialGoalBudget, lockRootInferenceReservationInTransaction } from '@n
 import { sweepExpiredLocalInferenceTransport } from '../src/services/local-inference-transport-sweep.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
-const now = new Date('2026-11-10T00:00:00Z')
+// A private future clock keeps these fixtures out of other real-clock maintenance sweeps.
+const now = new Date(Date.now() + 7 * 24 * 60 * 60_000)
 const old = new Date(now.getTime() - 4 * 60 * 60_000)
 
 const fixture = async (t: TestContext) => {
