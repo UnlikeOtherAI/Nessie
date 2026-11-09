@@ -84,6 +84,11 @@ export interface ChannelConversationSurfaceProps {
   // The agents whose tools this room offers — a set, because an ordinary room
   // an agent works in has a conversations doorway too, while tabs need one agent.
   chatToolAgents: readonly AgentRecord[]
+  /**
+   * Receives the corner above the composer where the agent's browser stands
+   * as a miniature while it is open (`ChatBrowserPip`).
+   */
+  browserPipSlot?: (element: HTMLDivElement | null) => void
   /** The viewer's conversation with themselves carries their own Browser. */
   selfBrowser: boolean
   callEligible: boolean
@@ -322,6 +327,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
             onSelectTab={setActiveTab}
           /> : null}
 
+          <div className="relative flex min-h-0 flex-1 flex-col">
           <div
             className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto"
             data-testid="channel-content-scroll"
@@ -411,6 +417,10 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                 onOpenMessages={() => setActiveTab('messages')}
               />
             </div>
+          </div>
+          {visibleActiveTab === 'messages' ? (
+            <div className="browser-pip-slot" ref={props.browserPipSlot} />
+          ) : null}
           </div>
 
           {/* The composer, or why it is not here (`ChannelPostRefusal`). */}

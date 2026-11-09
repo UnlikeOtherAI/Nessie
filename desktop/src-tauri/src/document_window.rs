@@ -1,8 +1,8 @@
 use tauri::utils::config::{WebviewUrl, WindowConfig};
-use tauri::{AppHandle, Manager, Url, WebviewWindowBuilder};
+use tauri::{AppHandle, Url};
 
 use crate::native_i18n;
-use crate::shell::{desktop_init_script, desktop_platform};
+use crate::owned_window::{build_from_config, caller_route, main_window_config, raise_existing};
 
 /// A Knowledge document in a window of its own — what a double-tap in the
 /// Documents Finder asks for on the desktop (browser-ui.md §7).
@@ -75,12 +75,11 @@ pub fn document_window_url(caller: &Url, space_id: &str, page_id: &str) -> Resul
     if !is_document_id(space_id) || !is_document_id(page_id) {
         return Err(REFUSED.to_owned());
     }
-    if !matches!(caller.scheme(), "http" | "https") {
-        return Err("Nessie Desktop opens document windows only on a web admin origin.".to_owned());
-    }
-    caller
-        .join(&format!("/documents/{space_id}/{page_id}"))
-        .map_err(|_| REFUSED.to_owned())
+    caller_route(
+        caller,
+        &format!("/documents/{space_id}/{page_id}"),
+        "Nessie Desktop opens document windows only on a web admin origin.",
+    )
 }
 
 /// The window's name in the taskbar, the Dock menu and the window switcher.
@@ -166,37 +165,14 @@ pub async fn desktop_open_document_window(
 
     // Already open: a second double-tap means "show me that one", never a
     // second copy of the same document with its own unsaved state.
-    if let Some(open) = app.get_webview_window(&label) {
-        let _ = open.unminimize();
-        let _ = open.show();
-        let _ = open.set_focus();
+    if raise_existing(&app, &label) {
         return Ok(());
     }
 
-    let main = app
-        .config()
-        .app
-        .windows
-        .iter()
-        .find(|window| window.label == "main")
-        .cloned()
-        .ok_or_else(|| "Nessie Desktop has no main window to take its frame from.".to_owned())?;
+    let main = main_window_config(&app)?;
     let config = document_window_config(&main, label, url, &title, &language);
-
-    WebviewWindowBuilder::from_config(&app, &config)
-        .and_then(|builder| {
-            builder
-                .initialization_script(desktop_init_script(desktop_platform(), &caller.origin().ascii_serialization()))
-                .build()
-        })
-        .and_then(|window| {
-            #[cfg(windows)]
-            crate::window_icons::install(&window).map_err(tauri::Error::Io)?;
-            #[cfg(not(windows))]
-            let _ = window;
-            Ok(())
-        })
-        .map_err(|error| format!("Nessie Desktop could not open the document window: {error}"))
+    build_from_config(&app, &config, &caller, "Nessie Desktop could not open the document window")
+        .map(|_| ())
 }
 
 #[cfg(test)]

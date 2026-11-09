@@ -41,6 +41,24 @@ const MAX_CANVAS_MESSAGE_BYTES = 12_000
 const MAX_SOCKET_BUFFERED_BYTES = 1_000_000
 const MAX_QUEUED_INPUT_BYTES = 32_000
 const MAX_QUEUED_INPUTS = 32
+/** A viewer watching closely — the Browser column, full screen or a pop-out. */
+const LIVE_FRAME_MS = 450
+/**
+ * The conversation's miniature preview. It stands in a corner whenever an
+ * agent is browsing, so it is drawn at a third of the rate: a thumbnail does
+ * not need the cadence a person driving the page does, and every frame is a
+ * provider screenshot plus an access check.
+ */
+const WATCH_FRAME_MS = 1_500
+
+/**
+ * `?watch=1` asks for a watch-only canvas. It is never a control path: it
+ * renews nobody's claim and refuses every gesture, so a preview left open in a
+ * corner cannot keep a person's control of the browser alive on their behalf
+ * after they closed the window they were driving it from.
+ */
+const isWatchOnly = (query: unknown): boolean =>
+  typeof query === 'object' && query !== null && (query as { watch?: unknown }).watch === '1'
 
 /**
  * A per-viewer, server-mediated canvas transport.
@@ -72,6 +90,7 @@ export const registerBrowserCloudCanvasRoutes = (
   app.get('/api/browser-sessions/:sessionId/canvas', { websocket: true }, async (socket, request) => {
     let actorContext = request.actorContext
     const { sessionId } = request.params as { sessionId: string }
+    const watchOnly = isWatchOnly(request.query)
     let closed = false
     let cdp: CdpClient | null = null
     let frameTimer: NodeJS.Timeout | null = null
@@ -206,8 +225,8 @@ export const registerBrowserCloudCanvasRoutes = (
       }))) close(4003, 'Browser control expired')
     }
 
-    frameTimer = setInterval(() => { void sendFrame() }, 450)
-    heartbeatTimer = setInterval(() => { void renewController() }, 25_000)
+    frameTimer = setInterval(() => { void sendFrame() }, watchOnly ? WATCH_FRAME_MS : LIVE_FRAME_MS)
+    if (!watchOnly) heartbeatTimer = setInterval(() => { void renewController() }, 25_000)
     socket.on('message', (raw: Buffer) => {
       if (closed || raw.byteLength > MAX_CANVAS_MESSAGE_BYTES
         || queuedInputs >= MAX_QUEUED_INPUTS
@@ -231,6 +250,10 @@ export const registerBrowserCloudCanvasRoutes = (
         }
         if (parsed.data.type === 'ping') {
           send({ type: 'pong' })
+          return
+        }
+        if (watchOnly) {
+          send({ type: 'error', code: 'WATCH_ONLY' })
           return
         }
         const input = parsed.data.input

@@ -282,5 +282,26 @@
       "removal": "Zůstane tam, dokud vy nebo vlastník či správce organizace týmový prohlížeč neresetujete tlačítkem Odhlásit a resetovat v tomto sloupci Prohlížeč.",
       "confirm": "Sdílet s týmem"
     }
+  },
+  "control": {
+    "you": "Ovládáte vy",
+    "youElsewhere": "Ovládáte v jiném okně",
+    "agent": "Ovládá {{agent}}",
+    "someone": "Ovládá někdo jiný",
+    "nobody": "Nikdo neovládá",
+    "viewOnly": "Jen ke sledování",
+    "closed": "Prohlížeč je zavřený",
+    "takeHere": "Převzít zde"
+  },
+  "pip": {
+    "region": "Prohlížeč – {{agent}}",
+    "open": "Otevřít prohlížeč – {{agent}}",
+    "restore": "Zobrazit prohlížeč – {{agent}}",
+    "windowControls": "Ovládání okna náhledu",
+    "close": "Zavřít náhled",
+    "minimise": "Minimalizovat náhled",
+    "popOut": "Otevřít ve vlastním okně",
+    "waiting": "Čekám na první obrázek…",
+    "tabs": "Karty"
   }
 }
