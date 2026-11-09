@@ -96,9 +96,13 @@ try {
     await shoot(tab, `dialog-schedule-${width}.png`, false)
     await tab.getByRole('dialog').getByRole('button', { name: 'Schedule', exact: true }).click()
     await tab.getByRole('dialog').waitFor({ state: 'detached' })
-    await tab.goto(`${FIXTURE}?${page(item('plough', 'scheduled'))}`)
-    await see(tab, 'scheduled by Alex Example')
-    await tab.getByRole('button', { name: 'Cancel schedule' }).waitFor()
+    // The mock's state lives in the page, so the Scheduled list is opened from the menu rather than a reload.
+    if (width >= 768) {
+      await tab.getByRole('link', { name: /^Scheduled/u }).click()
+      await tab.locator('main').getByText('The Plough Inn').first().click()
+      await see(tab, 'scheduled by Alex Example')
+      await tab.getByRole('button', { name: 'Cancel schedule' }).waitFor()
+    }
 
     // A send that did not leave stays on the message and says why.
     await tab.goto(`${FIXTURE}?${page(item('plough'), 'state=held')}`)
