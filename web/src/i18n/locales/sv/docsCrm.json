@@ -1,0 +1,115 @@
+{
+  "purpose": {
+    "title": "Vad det är till för",
+    "text": [
+      "CRM är ditt teams register över de personer och företag ni arbetar med: deras uppgifter, deras steg i livscykeln, samtalen ni haft och vad du lovat göra härnäst. Alla som skriver till en kanal blir en kontakt, så posten fylls på av sig själv när kunder skriver. Agenter läser och uppdaterar samma poster, som den person de arbetar för."
+    ]
+  },
+  "where": {
+    "title": "Så hittar du det",
+    "items": [
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>People</strong> listar alla. Öppna raden för att visa varje steg i livscykeln för sig.",
+      "Under <strong>Contacts</strong> hittar du också <strong>Not in your CRM yet</strong>, <strong>Contact forms</strong>, dina <strong>Lists</strong> och, när det finns några, <strong>Merge suggestions</strong>.",
+      "<strong>Clients</strong> › <strong>Businesses</strong> har <strong>All</strong> för företag och <strong>Locations</strong> för deras butiker, kontor och platser.",
+      "I ett samtal har kundens uppgifter bredvid <strong>Open person</strong>."
+    ]
+  },
+  "before": {
+    "title": "Innan du börjar",
+    "items": [
+      "Ditt teams CRM är DeepCRM, kopplat till ditt team automatiskt. Om en sida säger att kundposter inte är inställda trycker en ägare eller administratör i teamet på <strong>Check CRM connection</strong>, som öppnar DeepCRM-appens sida."
+    ]
+  },
+  "add": {
+    "title": "Lägg till kontakter",
+    "text": [
+      "Personer som skriver till en av dina kanaler läggs till av sig själva. För att lägga till resten trycker du på <strong>+</strong> bredvid <strong>Contacts</strong> och väljer <strong>Add contacts</strong>."
+    ],
+    "steps": [
+      "Under <strong>How</strong> väljer du <strong>By hand</strong>, <strong>Import</strong> eller <strong>Paste text</strong>.",
+      "För en import väljer du varifrån: <strong>File</strong> tar en CSV- eller Excel-fil med en rad per person och en rubrikrad; <strong>LinkedIn</strong> tar Connections-filen från LinkedIns datanedladdning, och dialogen visar hur du hämtar den. Där din Nessie erbjuder det kan du också läsa en Mailchimp-målgrupp, eller klistra in valfri text med personer i och trycka på <strong>Find contacts</strong>.",
+      "Lägg eventuellt alla i en lista under <strong>Add to list</strong>.",
+      "Kontrollera vilka som hittats och avmarkera dem du inte vill ha. Ingen kontaktas, och någon som redan är kontakt läggs inte till två gånger.",
+      "Tryck på <strong>Add … contacts</strong> och sedan <strong>Done</strong>."
+    ],
+    "figure": {
+      "alt": "Dialogen Add contacts med By hand, Import och Paste text, och importkällorna File och LinkedIn.",
+      "caption": "Lägg till kontakter för hand, från en fil eller LinkedIn-export, eller från inklistrad text."
+    }
+  },
+  "lists": {
+    "title": "Gruppera personer i listor",
+    "text": [
+      "En lista är en namngiven grupp kontakter för ett syfte, till exempel deltagare på en workshop eller en ringlista. En kontakt kan finnas i flera listor, och alla i ditt team ser dem. Tryck på <strong>+</strong> bredvid <strong>Contacts</strong> › <strong>New list</strong>, ge den ett <strong>Name</strong> och tryck på <strong>Create list</strong>. Lägg till personer med <strong>Add to list</strong> på deras rader.",
+      "Listans sida är där du startar ett <newsletters>nyhetsbrev</newsletters> eller en <outreach>utskicksbatch</outreach> till den. Om du raderar en lista finns alla kvar i den som kontakter."
+    ]
+  },
+  "record": {
+    "title": "Arbeta med en persons post",
+    "text": [
+      "Öppna någon från <strong>People</strong>. <strong>Overview</strong> visar vem de är, deras uppföljningar, senaste anteckning och deras relationer. <strong>Timeline</strong> är historiken: tryck på <strong>Add note</strong>, eller <strong>Log interaction</strong> för ett samtal, ett möte eller ett e-postmeddelande. <strong>Conversations</strong> listar varje samtal med dem över alla kanaler, och <strong>Details</strong> innehåller deras fält.",
+      "Tryck på <strong>Add follow-up</strong> för något att göra senare; det visas under <strong>Clients</strong> › <strong>Tasks</strong>. För att få veta när en post ändras, tryck på ögonknappen och välj <strong>Watch changes</strong>: ange vilka ändringar som räknas och om du vill få ett meddelande eller låta en agent veta."
+    ],
+    "figure": {
+      "alt": "En persons post i CRM, med uppgifter, steg i livscykeln, uppföljningar och senaste anteckning.",
+      "caption": "En persons post: vem de är, vad som hänt och vad som kommer härnäst."
+    }
+  },
+  "businesses": {
+    "title": "Företag och platser",
+    "text": [
+      "Gå till <strong>Businesses</strong> › <strong>All</strong> och tryck på <strong>Add business</strong>. En företagspost har <strong>Details</strong>, <strong>Next steps</strong>, <strong>People</strong>, <strong>Locations</strong> och <strong>Relationships</strong>. Under <strong>Locations</strong> registrerar <strong>Add location</strong> en butik, ett kontor eller en plats med adress och telefon."
+    ]
+  },
+  "tidy": {
+    "title": "Håll posterna ordnade",
+    "items": [
+      "<strong>Not in your CRM yet</strong> listar personer som skrivit till dig men saknar post. Tryck på <strong>Link</strong> för att koppla dem till rätt person, eller på <strong>Create person</strong>.",
+      "<strong>Merge suggestions</strong> visar två kontakter som verkar vara samma person, med skälet — samma telefon, samma e-post, samma namn. Tryck på <strong>Review</strong>, välj vilken du vill behålla och tryck på <strong>Merge</strong>; <strong>Unmerge</strong> ångrar det. <strong>Not the same</strong> avfärdar förslaget.",
+      "När en kund nämner en ny uppgift i ett meddelande — en ny kollega, ett telefonnummer — erbjuder ett block <strong>Found in this message</strong> att lägga till den. Tryck på <strong>Add</strong>, eller avfärda den.",
+      "<strong>Fields</strong>, överst under People och Businesses, låter en ägare eller administratör i teamet lägga till egna fält, till exempel ett medlemsnummer eller ett kontraktsdatum."
+    ]
+  },
+  "words": {
+    "title": "Vad orden betyder",
+    "terms": [
+      {
+        "term": "Contact (Kontakt)",
+        "meaning": "Vem som helst som skrivit till en kopplad kanal, eller som du lagt till."
+      },
+      {
+        "term": "People (Personer)",
+        "meaning": "Alla i din CRM, med de e-postadresser och nummer de skriver från."
+      },
+      {
+        "term": "Not in your CRM yet (Inte i din CRM ännu)",
+        "meaning": "Någon som skrivit till en kanal men ännu inte har en person i din CRM."
+      },
+      {
+        "term": "Business (Företag)",
+        "meaning": "Ett företag du säljer till: ett prospekt eller en kund."
+      },
+      {
+        "term": "Location (Plats)",
+        "meaning": "En plats ett företag har: en butik, ett kontor, en anläggning."
+      },
+      {
+        "term": "Lifecycle stage (Steg i livscykeln)",
+        "meaning": "Var en person befinner sig, från prospekt till kund, enligt din CRM:s egna steg."
+      },
+      {
+        "term": "Merge suggestions (Sammanslagningsförslag)",
+        "meaning": "Två kontakter som kan vara samma person."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bra att veta",
+    "items": [
+      "Listor och kontakter tillhör det valda teamet. Ett annat team i din organisation ser dem inte.",
+      "Att slå ihop kontakter kräver en chef för varje kanal som kontakterna kom in via.",
+      "En import kontaktar aldrig någon. Marknadsföring når bara personer när deras samtycke bekräftats på deras post.",
+      "En postbevakning använder teamets krediter för att kontrollera ändringar när de kommer in."
+    ]
+  }
+}

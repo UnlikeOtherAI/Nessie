@@ -1,0 +1,115 @@
+{
+  "purpose": {
+    "title": "Čemu služi",
+    "text": [
+      "CRM je zapis vašeg tima o osobama i tvrtkama s kojima radite: njihovi podaci, faza životnog ciklusa, razgovori koje ste vodili i što ste obećali učiniti dalje. Svatko tko piše na neki kanal postaje kontakt, pa se zapis puni sam dok kupci pišu. Agenti čitaju i ažuriraju iste zapise, kao osoba za koju rade."
+    ]
+  },
+  "where": {
+    "title": "Gdje ga pronaći",
+    "items": [
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>People</strong> prikazuje sve. Otvorite redak da zasebno prikažete svaku fazu životnog ciklusa.",
+      "Pod <strong>Contacts</strong> nalaze se i <strong>Not in your CRM yet</strong>, <strong>Contact forms</strong>, vaše <strong>Lists</strong> i, kad ih ima, <strong>Merge suggestions</strong>.",
+      "<strong>Clients</strong> › <strong>Businesses</strong> ima <strong>All</strong> za tvrtke i <strong>Locations</strong> za njihove trgovine, urede i poslovne prostore.",
+      "U razgovoru, podaci o kupcu pokraj njega imaju <strong>Open person</strong>."
+    ]
+  },
+  "before": {
+    "title": "Prije početka",
+    "items": [
+      "Vaš CRM tima je DeepCRM, automatski povezan s vašim timom. Ako stranica kaže da zapisi kupaca nisu postavljeni, vlasnik tima ili administrator pritisne <strong>Check CRM connection</strong>, što otvara stranicu aplikacije DeepCRM."
+    ]
+  },
+  "add": {
+    "title": "Dodavanje kontakata",
+    "text": [
+      "Osobe koje pišu na jedan od vaših kanala dodaju se same. Ostale dodajte tako da pritisnete <strong>+</strong> pokraj <strong>Contacts</strong> i odaberete <strong>Add contacts</strong>."
+    ],
+    "steps": [
+      "Pod <strong>How</strong> odaberite <strong>By hand</strong>, <strong>Import</strong> ili <strong>Paste text</strong>.",
+      "Za uvoz odaberite izvor: <strong>File</strong> prihvaća CSV ili Excel datoteku s jednim redom po osobi i redom zaglavlja; <strong>LinkedIn</strong> prihvaća datoteku Connections iz LinkedInova preuzimanja podataka, a dijaloški okvir pokazuje kako je dobiti. Ako vam Nessie to nudi, možete i čitati Mailchimp popis ili zalijepiti bilo koji tekst s osobama i pritisnuti <strong>Find contacts</strong>.",
+      "Po želji sve stavite na popis pod <strong>Add to list</strong>.",
+      "Provjerite koga je pronašao i odznačite one koje ne želite. Nitko ne dobiva poruku, a netko tko je već kontakt ne dodaje se dvaput.",
+      "Pritisnite <strong>Add … contacts</strong>, zatim <strong>Done</strong>."
+    ],
+    "figure": {
+      "alt": "Dijaloški okvir Add contacts s opcijama By hand, Import i Paste text te izvorima uvoza File i LinkedIn.",
+      "caption": "Dodajte kontakte ručno, iz datoteke ili LinkedIn izvoza, ili iz zalijepljenog teksta."
+    }
+  },
+  "lists": {
+    "title": "Grupirajte osobe u popise",
+    "text": [
+      "Popis je imenovana skupina kontakata za jednu svrhu, primjerice gosti radionice ili popis za pozive. Kontakt može biti na više popisa, a svi u vašem timu ih vide. Pritisnite <strong>+</strong> pokraj <strong>Contacts</strong> › <strong>New list</strong>, upišite <strong>Name</strong> i pritisnite <strong>Create list</strong>. Osobe dodajete pomoću <strong>Add to list</strong> na njihovim redcima.",
+      "Na stranici popisa počinjete <newsletters>newsletter</newsletters> ili <outreach>skupnu poruku (outreach)</outreach> za taj popis. Brisanje popisa zadržava sve u njemu kao kontakte."
+    ]
+  },
+  "record": {
+    "title": "Radite sa zapisom osobe",
+    "text": [
+      "Otvorite nekoga s popisa <strong>People</strong>. <strong>Overview</strong> prikazuje tko je, njegova praćenja, posljednju bilješku i odnose. <strong>Timeline</strong> je povijest: pritisnite <strong>Add note</strong> ili <strong>Log interaction</strong> za poziv, sastanak ili e-poruku. <strong>Conversations</strong> navodi svaki razgovor s njim po kanalima, a <strong>Details</strong> sadrži njegova polja.",
+      "Pritisnite <strong>Add follow-up</strong> za nešto što treba učiniti kasnije; pojavit će se pod <strong>Clients</strong> › <strong>Tasks</strong>. Da saznate kad se zapis promijeni, pritisnite gumb s okom i odaberite <strong>Watch changes</strong>: navedite koje promjene vrijede i želite li da vam se javi porukom ili da obavijesti agenta."
+    ],
+    "figure": {
+      "alt": "Zapis osobe u CRM-u, s njezinim podacima, fazom životnog ciklusa, praćenjima i posljednjom bilješkom.",
+      "caption": "Zapis osobe: tko je, što se dogodilo i što slijedi."
+    }
+  },
+  "businesses": {
+    "title": "Tvrtke i lokacije",
+    "text": [
+      "Idite na <strong>Businesses</strong> › <strong>All</strong> i pritisnite <strong>Add business</strong>. Zapis tvrtke ima <strong>Details</strong>, <strong>Next steps</strong>, <strong>People</strong>, <strong>Locations</strong> i <strong>Relationships</strong>. Pod <strong>Locations</strong>, <strong>Add location</strong> bilježi trgovinu, ured ili poslovni prostor s adresom i telefonom."
+    ]
+  },
+  "tidy": {
+    "title": "Održavajte zapise urednima",
+    "items": [
+      "<strong>Not in your CRM yet</strong> navodi osobe koje su vam pisale, ali nemaju zapis. Pritisnite <strong>Link</strong> da ih povežete s pravom osobom, ili <strong>Create person</strong>.",
+      "<strong>Merge suggestions</strong> prikazuje dva kontakta koja izgledaju kao ista osoba, s razlogom — isti telefon, ista e-adresa, isto ime. Pritisnite <strong>Review</strong>, odaberite koji zadržati i pritisnite <strong>Merge</strong>; <strong>Unmerge</strong> to poništava. <strong>Not the same</strong> odbacuje prijedlog.",
+      "Kad kupac u poruci spomene novi podatak — novog kolegu, broj telefona — pojavljuje se blok <strong>Found in this message</strong> s ponudom da ga dodate. Pritisnite <strong>Add</strong> ili ga odbacite.",
+      "<strong>Fields</strong>, na vrhu stranica People i Businesses, omogućuje vlasniku tima ili administratoru da doda prilagođena polja, primjerice broj članstva ili datum ugovora."
+    ]
+  },
+  "words": {
+    "title": "Što znače pojmovi",
+    "terms": [
+      {
+        "term": "Contact (kontakt)",
+        "meaning": "Svatko tko je pisao na povezani kanal ili koga ste dodali."
+      },
+      {
+        "term": "People (osobe)",
+        "meaning": "Svi u vašem CRM-u, s e-adresama i brojevima s kojih pišu."
+      },
+      {
+        "term": "Not in your CRM yet (još nije u vašem CRM-u)",
+        "meaning": "Netko tko je pisao na kanal, ali još nema osobu u vašem CRM-u."
+      },
+      {
+        "term": "Business (tvrtka)",
+        "meaning": "Tvrtka kojoj prodajete: potencijalni ili postojeći klijent."
+      },
+      {
+        "term": "Location (lokacija)",
+        "meaning": "Mjesto koje tvrtka ima: trgovina, ured ili poslovni prostor."
+      },
+      {
+        "term": "Lifecycle stage (faza životnog ciklusa)",
+        "meaning": "Gdje je osoba, od potencijalnog do klijenta, prema fazama vašeg CRM-a."
+      },
+      {
+        "term": "Merge suggestions (prijedlozi spajanja)",
+        "meaning": "Dva kontakta koja mogu biti ista osoba."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Popisi i kontakti pripadaju odabranom timu. Drugi tim u vašoj organizaciji ih ne vidi.",
+      "Spajanje kontakata zahtijeva menadžera svakog kanala kojim su kontakti stigli.",
+      "Uvoz nikome ne šalje poruku. Marketing dopire do osoba tek nakon što je njihova privola potvrđena na zapisu.",
+      "Praćenje zapisa koristi kredite vašeg tima da provjeri promjene čim stignu."
+    ]
+  }
+}

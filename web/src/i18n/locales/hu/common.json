@@ -36,7 +36,7 @@
         },
         "crm": {
           "label": "CRM és ügyfélcsatornák",
-          "summary": "Telefonszámok, WhatsApp, SMS, közös postafiókok, hírlevelek, közösségi média."
+          "summary": "Weboldali csevegés, SMS, közös postafiókok, hírlevelek, közösségi média."
         },
         "employees": {
           "label": "Digitális munkatársak",
@@ -130,8 +130,33 @@
     },
     "crm": {
       "navLabel": "CRM és ügyfélcsatornák",
-      "title": "CRM, telefonszámok és minden ügyfélcsatorna",
-      "summary": "Egy CRM embereknek és ügynököknek, telefonszámokkal, WhatsAppal, SMS-ekkel, közös postafiókokkal, hírlevelekkel és közösségi médiával."
+      "title": "CRM és minden ügyfélcsatorna, az ügynökeivel megosztva",
+      "summary": "Egy CRM embereknek és ügynököknek: weboldali csevegés, SMS, Facebook, Instagram, közös postafiókok, hírlevelek és közösségi média."
+    },
+    "docsClients": {
+      "navLabel": "Ügyfélpostafiók",
+      "title": "Válaszoljon az ügyfeleknek a Clients postafiókban",
+      "summary": "Minden csatornáról válaszoljon, rendeljen hozzá és zárjon le ügyfélbeszélgetéseket, az ügynökei mellett."
+    },
+    "docsCrm": {
+      "navLabel": "Kapcsolatok és a CRM",
+      "title": "Kapcsolatok és a CRM",
+      "summary": "Adjon hozzá és importáljon kapcsolatokat, tartson listákat, és dolgozzon azoknak a személyeknek és vállalkozásoknak a nyilvántartásán, akiket kiszolgál."
+    },
+    "docsChannels": {
+      "navLabel": "Ügyfélcsatornák",
+      "title": "Ügyfélcsatornák csatlakoztatása",
+      "summary": "Hozza a weboldali csevegést, a Facebookot, az Instagramot, a közös e-mailt és az SMS-eket a Clients-be, és válassza ki, ki válaszol."
+    },
+    "docsNewsletters": {
+      "navLabel": "Hírlevelek és űrlapok",
+      "title": "Hírlevelek, feliratkozási űrlapok és kapcsolatfelvételi űrlapok",
+      "summary": "Készítsen hírlevelet és küldje el egy kapcsolatlistának, nézze meg az eredményeit, és gyűjtsön feliratkozásokat és üzeneteket a weboldalán."
+    },
+    "docsOutreach": {
+      "navLabel": "Megkeresés és Outbox",
+      "title": "Megkeresés és Outbox",
+      "summary": "Küldjön egy üzenetet egy teljes listának SMS-ben vagy e-mailben, és ellenőrizze az ügynökök által előkészített üzeneteket, mielőtt elmennek."
     },
     "employees": {
       "navLabel": "Digitális munkatársak",

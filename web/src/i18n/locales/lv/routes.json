@@ -1,6 +1,10 @@
 {
   "sales": "pardosana",
   "crm": "crm",
+  "clients": "klienti",
+  "customer-channels": "klientu-kanali",
+  "newsletters": "jaunumi",
+  "outreach": "izsutijumi",
   "employees": "darbinieki",
   "browsers": "parlukprogrammas",
   "industries": "nozares",

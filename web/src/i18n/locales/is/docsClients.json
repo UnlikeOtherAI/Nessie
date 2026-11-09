@@ -1,0 +1,117 @@
+{
+  "purpose": {
+    "title": "Til hvers það er",
+    "text": [
+      "Clients er staðurinn þar sem hvert samtal við viðskiptavin er, óháð því á hvaða rás það barst: tölvupósti, textaskilaboðum, Facebook, Instagram eða spjallinu á vefsíðunni þinni. Teymið þitt og umboðsmenn vinna í sama pósthólfinu, þannig að einstaklingur getur séð hvað umboðsmaður skrifaði, tekið samtal yfir og skilað því aftur."
+    ]
+  },
+  "where": {
+    "title": "Hvar þú finnur það",
+    "items": [
+      "Ýttu á <strong>Clients</strong> í aðalvalmyndinni. Það opnast á <strong>Dashboard</strong>.",
+      "Clients-valmyndin hefur <strong>Inbox</strong> með <strong>All</strong>, <strong>Mine</strong> og <strong>Unassigned</strong>, og síðan eina línu fyrir hverja rás undir <strong>Accounts</strong> og eina fyrir hvert stig undir <strong>Lifecycle</strong>.",
+      "<strong>Tasks</strong>, efst í valmyndinni, sýnir eftirfylgni sem teymið þitt þarf að sinna.",
+      "Stillingar fyrir allt teymið eru undir <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> og <strong>Languages &amp; translation</strong>."
+    ]
+  },
+  "before": {
+    "title": "Áður en þú byrjar",
+    "items": [
+      "Í fyrsta skipti sem þú opnar Clients býðst þér <strong>Try Clients free for a month</strong>. Ekkert er rukkað fyrr en þú velur áskrift.",
+      "Samtöl berast þegar rás hefur verið tengd. Stjórnandi gerir það einu sinni; sjá <channels>Rásir viðskiptavina</channels>."
+    ]
+  },
+  "dashboard": {
+    "title": "Byrjaðu daginn á Dashboard",
+    "text": [
+      "<strong>Dashboard</strong> sýnir hversu margir viðskiptavinir eru á hverju stigi, tengiliði sem gætu verið sami einstaklingur, opin samtöl, hverjir í teyminu eru á netinu og hve mörg samtöl hafa nýlega verið opnuð og lokuð. Hver tala opnar listann á bak við hana. Nýtt teymi sér hér í staðinn stutta uppsetningarleiðbeiningu: <strong>Connect a channel</strong>, og síðan <strong>Decide who answers</strong>."
+    ]
+  },
+  "reply": {
+    "title": "Svaraðu samtali",
+    "steps": [
+      "Opnaðu <strong>Inbox</strong> › <strong>Unassigned</strong> til að sjá það sem enginn hefur tekið, eða <strong>Mine</strong> fyrir þín eigin. Notaðu <strong>Show</strong> til að raða eftir <strong>Waiting longest</strong>.",
+      "Opnaðu samtal. Upplýsingar um viðskiptavininn eru við hliðina: skráin þeirra, aðrar rásir þeirra og tölvupóstföng og símanúmer.",
+      "Ýttu á hnappinn fyrir ábyrgðarmann og veldu <strong>Assign to me</strong>, svo teymið viti að það sé þitt.",
+      "Skrifaðu í reitinn undir <strong>Reply</strong> og ýttu á <strong>Send</strong>. Skrifaðu / til að setja inn vistað svar. Í tölvupósti skrifar <strong>Draft with AI</strong> fyrstu útgáfu sem þú getur breytt.",
+      "Skiptu yfir í <strong>Note</strong> til að skilja eftir eitthvað sem aðeins teymið sér, og ýttu á <strong>Add note</strong>.",
+      "Þegar því er lokið, ýttu á <strong>Resolve</strong>. Ef þú bíður eftir viðskiptavininum skaltu velja <strong>Waiting on customer</strong> úr örinni við hliðina."
+    ],
+    "after": "Skilaboð sem þurfa ekkert svar, til dæmis þakkir, má merkja <strong>No reply needed</strong> úr valmyndinni, þannig að samtalið hætti að teljast sem bíðandi.",
+    "figure": {
+      "alt": "Facebook-samtal í Clients-pósthólfinu eftir Take over, með Resume auto replies fyrir ofan skilaboðin og svarreitinn fyrir neðan.",
+      "caption": "Eftir Take over svarar þú sjálf(ur); Resume auto replies skilar samtalinu aftur til umboðsmannsins."
+    }
+  },
+  "agents": {
+    "title": "Vinndu með umboðsmanninum í samtali",
+    "text": [
+      "Lína fyrir ofan svarreitinn segir hvað umboðsmaður rásarinnar er að gera: svarar sjálfvirkt, semur drög til samþykktar eða bíður þar til hann er beðinn. Þegar umboðsmaðurinn er óviss segir hann það þar — <em>asked for help</em> — og samtalið birtist í Inbox.",
+      "Ýttu á <strong>Take over</strong> til að svara sjálfur; umboðsmaðurinn hættir þá að svara í samtalinu. Ýttu á <strong>Resume auto replies</strong> til að skila því, eða <strong>Resume drafting</strong> í tölvupósti. Drög sem bíða eftir þér hafa <strong>Review</strong>. <strong>Agent activity</strong> sýnir allt sem umboðsmaðurinn hefur gert á rásinni."
+    ]
+  },
+  "translate": {
+    "title": "Lestu og svaraðu á hvaða tungumáli sem er",
+    "text": [
+      "Stilltu tungumálin sem þú talar undir <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages &amp; translation</strong>, og hvort ný samtöl eru þýdd sjálfkrafa eða þegar þú biður um það. Í samtali sýnir <strong>Translate message</strong> skilaboð á þínu tungumáli og <strong>Show original</strong> fer til baka. Skrifaðu svarið á þínu eigin tungumáli: svarreiturinn segir hvaða tungumál viðskiptavinurinn fær það á, og Nessie þýðir það áður en það er sent."
+    ]
+  },
+  "savedReplies": {
+    "title": "Notaðu svör aftur með vistuðum svörum",
+    "text": [
+      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Saved replies</strong> geymir stutt svör sem teymið gefur oft. Í hvaða svari sem er skrifarðu / eða ýtir á hnappinn fyrir vistuð svör til að setja inn eitt. Allt sem þú hefur skrifað má vista með <strong>Save what you wrote as a reply…</strong>; það er vistað sem drög og birtist á listanum þegar það hefur verið birt."
+    ]
+  },
+  "tasks": {
+    "title": "Fylgstu með eftirfylgni í Tasks",
+    "text": [
+      "<strong>Tasks</strong> sýnir aðgerðirnar sem teymið lofaði viðskiptavini: hringja til baka á föstudag, senda tilboðið. Bættu einni við úr skrá einstaklings eða fyrirtækis með <strong>Next steps</strong> eða <strong>Add follow-up</strong>. Síaðu eftir <strong>Assigned to</strong> og <strong>Show</strong> — <strong>Open</strong>, <strong>Overdue</strong> eða <strong>History</strong> — og opnaðu verkefni til að <strong>Mark done</strong>, velja nýja dagsetningu eða setja áminningu."
+    ]
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "terms": [
+      {
+        "term": "Mine (Mínir)",
+        "meaning": "Samtöl úthlutuð þér."
+      },
+      {
+        "term": "Unassigned (Óúthlutað)",
+        "meaning": "Samtöl sem enginn hefur tekið ennþá."
+      },
+      {
+        "term": "Needs reply (Þarfnast svars)",
+        "meaning": "Viðskiptavinurinn skrifaði síðast og bíður eftir svari."
+      },
+      {
+        "term": "Waiting on customer (Bíður eftir viðskiptavini)",
+        "meaning": "Þú svaraðir og bíður eftir þeim."
+      },
+      {
+        "term": "Resolved (Leyst)",
+        "meaning": "Einhver í teyminu hefur merkt það sem lokið."
+      },
+      {
+        "term": "Closed after inactivity (Lokað eftir aðgerðaleysi)",
+        "meaning": "Það lokaðist sjálfkrafa eftir tíma án skilaboða."
+      },
+      {
+        "term": "Lifecycle (Lífsferill)",
+        "meaning": "Stigið sem viðskiptavinur er á, frá mögulegum viðskiptavini til viðskiptavinar, eins og CRM-kerfið þitt kallar það."
+      },
+      {
+        "term": "Delivery unconfirmed (Afhending óstaðfest)",
+        "meaning": "Rásin tók við svarinu þínu en sagði aldrei hvort það barst."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "Stjórnendur tengja rásir; allir í teyminu geta svarað, úthlutað og leyst.",
+      "Umboðsmaður sendir aðeins takmarkaðan fjölda sjálfvirkra svara á klukkustund og á dag í eitt samtal, og gerir þá hlé og segir frá því.",
+      "Facebook og Instagram leyfa svar aðeins innan 24 klukkustunda frá síðustu skilaboðum viðskiptavinarins. Svarreiturinn segir þér þegar glugginn er lokaður.",
+      "Pósthólf sem þú tengir sem sjálfan þig eru undir <strong>Mailboxes</strong> í sömu valmynd. Þau eru þinn eigin póstur, ekki pósthólf teymisins."
+    ]
+  }
+}

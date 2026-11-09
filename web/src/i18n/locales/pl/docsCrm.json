@@ -1,0 +1,115 @@
+{
+  "purpose": {
+    "title": "Do czego służy",
+    "text": [
+      "CRM to rejestr zespołu dotyczący osób i firm, z którymi Państwo współpracują: ich dane, etap cyklu życia, rozmowy, które odbyli Państwo, i to, co obiecali zrobić dalej. Każdy, kto pisze na kanał, staje się kontaktem, więc rekord uzupełnia się sam, gdy klienci piszą. Agenci czytają i aktualizują te same rekordy w imieniu osoby, dla której pracują."
+    ]
+  },
+  "where": {
+    "title": "Gdzie to znaleźć",
+    "items": [
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>People</strong> wyświetla wszystkich. Otwórz wiersz, aby pokazać każdy etap cyklu życia osobno.",
+      "Pod <strong>Contacts</strong> znajdują się też <strong>Not in your CRM yet</strong>, <strong>Contact forms</strong>, Państwa <strong>Lists</strong> i, jeśli istnieją, <strong>Merge suggestions</strong>.",
+      "<strong>Clients</strong> › <strong>Businesses</strong> ma <strong>All</strong> dla firm i <strong>Locations</strong> dla ich sklepów, biur i obiektów.",
+      "W rozmowie dane klienta obok mają przycisk <strong>Open person</strong>."
+    ]
+  },
+  "before": {
+    "title": "Zanim zaczniesz",
+    "items": [
+      "CRM Państwa zespołu to DeepCRM, podłączony automatycznie do zespołu. Jeśli strona informuje, że rekordy klientów nie są skonfigurowane, właściciel zespołu lub administrator naciska <strong>Check CRM connection</strong>, który otwiera stronę aplikacji DeepCRM."
+    ]
+  },
+  "add": {
+    "title": "Dodawanie kontaktów",
+    "text": [
+      "Osoby, które piszą na jeden z Państwa kanałów, dodają się same. Resztę dodaj ręcznie: naciśnij <strong>+</strong> obok <strong>Contacts</strong> i wybierz <strong>Add contacts</strong>."
+    ],
+    "steps": [
+      "W sekcji <strong>How</strong> wybierz <strong>By hand</strong>, <strong>Import</strong> albo <strong>Paste text</strong>.",
+      "Przy imporcie wybierz źródło: <strong>File</strong> przyjmuje plik CSV lub Excel z jedną osobą w wierszu i wierszem nagłówka; <strong>LinkedIn</strong> przyjmuje plik Connections z eksportu danych LinkedIn, a okno pokazuje, jak go uzyskać. Tam, gdzie Państwa Nessie je oferuje, można też odczytać listę odbiorców Mailchimp albo wkleić dowolny tekst z osobami i nacisnąć <strong>Find contacts</strong>.",
+      "Opcjonalnie wstaw wszystkich do listy w <strong>Add to list</strong>.",
+      "Sprawdź, kogo znaleziono, i odznacz tych, których nie chcą Państwo dodać. Nikt nie dostaje wiadomości, a osoba, która już jest kontaktem, nie zostaje dodana drugi raz.",
+      "Naciśnij <strong>Add … contacts</strong>, a potem <strong>Done</strong>."
+    ],
+    "figure": {
+      "alt": "Okno Add contacts z opcjami By hand, Import i Paste text oraz źródłami importu File i LinkedIn.",
+      "caption": "Dodawaj kontakty ręcznie, z pliku lub eksportu LinkedIn, albo z wklejonego tekstu."
+    }
+  },
+  "lists": {
+    "title": "Grupuj osoby w listach",
+    "text": [
+      "Lista to nazwana grupa kontaktów o jednym celu, na przykład goście warsztatu albo lista telefonów do obdzwonienia. Kontakt może być na kilku listach, a wszyscy w zespole je widzą. Naciśnij <strong>+</strong> obok <strong>Contacts</strong> › <strong>New list</strong>, podaj <strong>Name</strong> i naciśnij <strong>Create list</strong>. Osoby dodaje się przyciskiem <strong>Add to list</strong> przy ich wierszach.",
+      "Na stronie listy zaczynają Państwo <newsletters>newsletter</newsletters> albo <outreach>wysyłkę masową</outreach> do niej. Usunięcie listy zostawia wszystkie osoby z niej jako kontakty."
+    ]
+  },
+  "record": {
+    "title": "Praca z kartą osoby",
+    "text": [
+      "Otwórz osobę z <strong>People</strong>. <strong>Overview</strong> pokazuje, kim jest, jej zadania, ostatnią notatkę i powiązania. <strong>Timeline</strong> to historia: naciśnij <strong>Add note</strong> albo <strong>Log interaction</strong> dla rozmowy telefonicznej, spotkania lub e-maila. <strong>Conversations</strong> wyświetla każdą rozmowę z nią na wszystkich kanałach, a <strong>Details</strong> przechowuje jej pola.",
+      "Naciśnij <strong>Add follow-up</strong>, aby zapisać coś do zrobienia później; pojawi się w <strong>Clients</strong> › <strong>Tasks</strong>. Aby dowiedzieć się o zmianach w rekordzie, naciśnij przycisk z okiem i wybierz <strong>Watch changes</strong>: określ, które zmiany się liczą i czy mają Państwo dostawać wiadomość, czy agent ma je zgłaszać."
+    ],
+    "figure": {
+      "alt": "Karta osoby w CRM, z jej danymi, etapem cyklu życia, zadaniami i ostatnią notatką.",
+      "caption": "Karta osoby: kim jest, co się wydarzyło i co jest dalej."
+    }
+  },
+  "businesses": {
+    "title": "Firmy i lokalizacje",
+    "text": [
+      "Przejdź do <strong>Businesses</strong> › <strong>All</strong> i naciśnij <strong>Add business</strong>. Karta firmy ma <strong>Details</strong>, <strong>Next steps</strong>, <strong>People</strong>, <strong>Locations</strong> i <strong>Relationships</strong>. W sekcji <strong>Locations</strong> przycisk <strong>Add location</strong> zapisuje sklep, biuro lub obiekt z adresem i telefonem."
+    ]
+  },
+  "tidy": {
+    "title": "Utrzymuj porządek w rekordach",
+    "items": [
+      "<strong>Not in your CRM yet</strong> wylicza osoby, które do Państwa napisały, ale nie mają rekordu. Naciśnij <strong>Link</strong>, aby przypisać je do właściwej osoby, albo <strong>Create person</strong>.",
+      "<strong>Merge suggestions</strong> pokazuje dwa kontakty, które wyglądają na tę samą osobę, z powodem — ten sam telefon, ten sam e-mail, to samo imię. Naciśnij <strong>Review</strong>, wybierz, który zachować, i <strong>Merge</strong>; <strong>Unmerge</strong> to cofa. <strong>Not the same</strong> odrzuca propozycję.",
+      "Gdy klient wspomni w wiadomości o nowym szczególe — nowym współpracowniku, numerze telefonu — pojawia się blok <strong>Found in this message</strong> z propozycją dodania go. Naciśnij <strong>Add</strong> albo odrzuć propozycję.",
+      "<strong>Fields</strong>, na górze People i Businesses, pozwala właścicielowi zespołu lub administratorowi dodać pola własne, na przykład numer członkowski albo datę umowy."
+    ]
+  },
+  "words": {
+    "title": "Co oznaczają słowa",
+    "terms": [
+      {
+        "term": "Contact (Kontakt)",
+        "meaning": "Każdy, kto napisał do połączonego kanału, albo kogo Państwo dodali."
+      },
+      {
+        "term": "People (Osoby)",
+        "meaning": "Wszyscy w Państwa CRM, z adresami e-mail i numerami, z których piszą."
+      },
+      {
+        "term": "Not in your CRM yet (Jeszcze nie w CRM)",
+        "meaning": "Ktoś, kto napisał na kanał, ale nie ma jeszcze osoby w Państwa CRM."
+      },
+      {
+        "term": "Business (Firma)",
+        "meaning": "Firma, której sprzedają Państwo: potencjalny lub stały klient."
+      },
+      {
+        "term": "Location (Lokalizacja)",
+        "meaning": "Miejsce, które ma firma: sklep, biuro, obiekt."
+      },
+      {
+        "term": "Lifecycle stage (Etap cyklu życia)",
+        "meaning": "Na jakim etapie jest osoba, od potencjalnej do stałej, według etapów Państwa CRM."
+      },
+      {
+        "term": "Merge suggestions (Propozycje scalenia)",
+        "meaning": "Dwa kontakty, które mogą być tą samą osobą."
+      }
+    ]
+  },
+  "good": {
+    "title": "Warto wiedzieć",
+    "items": [
+      "Listy i kontakty należą do wybranego zespołu. Inny zespół w Państwa organizacji ich nie widzi.",
+      "Scalanie kontaktów wymaga menedżera każdego kanału, przez który kontakty przyszły.",
+      "Import nigdy nikomu nie wysyła wiadomości. Marketing dociera do osób dopiero po potwierdzeniu ich zgody w rekordzie.",
+      "Obserwowanie rekordu zużywa kredyty zespołu, aby sprawdzać zmiany w miarę ich pojawiania się."
+    ]
+  }
+}

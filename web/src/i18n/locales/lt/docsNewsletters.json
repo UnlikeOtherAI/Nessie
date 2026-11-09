@@ -1,0 +1,118 @@
+{
+  "purpose": {
+    "title": "Kam tai skirta",
+    "text": [
+      "Naujienlaiškis – tai vienas suprojektuotas el. laiškas, išsiųstas vieną kartą vienam kontaktų sąrašui iš jūsų pašto dėžutės. Jį kuriate iš blokų, išbandote savo pašto dėžutėje, išsiunčiate ar planuojate ir matote, kas jį atidarė, kur paspaudė ir kas atsisakė.",
+      "Prenumeratos ir kontaktų formos – tai kaip žmonės patenka į jūsų sąrašus iš jūsų svetainės. Agentas gali paruošti kampaniją jums, bet siunčia tik žmogus."
+    ]
+  },
+  "where": {
+    "title": "Kur tai rasti",
+    "items": [
+      "<strong>Clients</strong> › <strong>Newsletter</strong> turi keturias eilutes: <strong>Campaigns</strong>, <strong>Performance</strong>, <strong>Signup forms</strong> ir <strong>Settings</strong>.",
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>Contact forms</strong> laiko formas, per kurias žmonės jums rašo.",
+      "Atidarykite kontaktų sąrašą ir spauskite <strong>Send a newsletter to this list</strong> arba <strong>Signup form for this list</strong>, ir sąrašas jau pasirinktas."
+    ]
+  },
+  "before": {
+    "title": "Prieš pradėdami",
+    "items": [
+      "Komandos pašto dėžutė siuntimui, prijungta po <strong>Admin</strong> › <strong>Email addresses</strong>. Atsakymai grįžta į ją.",
+      "Kontaktų sąrašas. Žr. <lists>Kontaktai ir CRM</lists>.",
+      "Jūsų pašto adresas po <strong>Newsletter</strong> › <strong>Settings</strong> › <strong>Sending</strong>. Jis spausdinamas kiekvieno laiško poraštėje."
+    ]
+  },
+  "campaign": {
+    "title": "Parašykite ir išsiųskite kampaniją",
+    "steps": [
+      "Eikite į <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Campaigns</strong> ir spauskite <strong>New campaign</strong>.",
+      "Suteikite <strong>Name</strong> savo komandai, pasirinkite, kam <strong>Send to</strong>, pasirinkite maketą ar dizainą po <strong>Start from</strong> ir spauskite <strong>Create campaign</strong>.",
+      "Kampanijos puslapis skiltyje <strong>Check before sending</strong> rodo, kas dar reikalinga. Pasirinkite adresą <strong>From</strong> ir parašykite <strong>Subject</strong> bei <strong>Preview text</strong>.",
+      "Spauskite <strong>Write the email</strong>. Atsidaro redaktorius.",
+      "Pridėkite blokus – <strong>Heading</strong>, <strong>Text</strong>, <strong>Picture</strong>, <strong>Button</strong>, <strong>Columns</strong> ir kitus – ir nustatykite šriftus bei spalvas po <strong>Email style</strong>. Redaktorius išsaugo, kol dirbate. Spauskite <strong>Done</strong>, kad grįžtumėte.",
+      "Spauskite <strong>Send a test to my inbox</strong> ir perskaitykite laišką taip, kaip jį perskaitys gavėjas.",
+      "Spauskite <strong>Send…</strong>. Nessie perskaito sąrašą ir praneša, kas liko neišsiųstas ir kodėl. Spauskite <strong>Send to … people</strong> arba naudokite <strong>Schedule…</strong>, kad pasirinktumėte laiką."
+    ],
+    "after": "Laiškai išsiunčiami apie dvidešimt per minutę. Išsiųsto laiško atšaukti negalima, o išsiųstos kampanijos keisti negalima; naudokite <strong>Duplicate</strong>, kad iš jos pradėtumėte naują.",
+    "figure": {
+      "alt": "Naujienlaiškio redaktorius su laišku iš antraštės, paveikslėlio, teksto ir mygtuko bei blokų sąrašu šalia.",
+      "caption": "Redaktorius: blokai kairėje, laiškas, kaip jis atrodys, viduryje."
+    }
+  },
+  "report": {
+    "title": "Pažiūrėkite, kaip sekėsi kampanijai",
+    "text": [
+      "Atidarykite išsiųstą kampaniją. <strong>Overview</strong> rodo, kiek atidarė, paspaudė, atsisakė ir nepasiekė, kiekvieną palyginus su jūsų vidurkiu, pirmąsias 24 valandas, kurios nuorodos buvo paspaustos ir kodėl žmonės išėjo. <strong>Recipients</strong> rodo kiekvieną asmenį ir ką jis darė, o <strong>Show</strong> susiaurina sąrašą, pavyzdžiui, iki tų, kurie neatidarė.",
+      "<strong>Resend…</strong> išsiunčia kampaniją dar kartą žmonėms, kurie nuo to laiko prisijungė prie sąrašo, arba tiems, kurie jos neatidarė. <strong>Newsletter</strong> › <strong>Performance</strong> palygina visas jūsų kampanijas pasirinktu laikotarpiu."
+    ],
+    "figure": {
+      "alt": "Išsiųstos kampanijos ataskaita su plytelėmis atidarymams, paspaudimams, atsisakymams ir nepasiekimams bei pirmųjų 24 valandų diagrama.",
+      "caption": "Ataskaita palygina kiekvieną kampaniją su jūsų vidurkiu."
+    }
+  },
+  "followUp": {
+    "title": "Leiskite agentui tęsti bendravimą",
+    "text": [
+      "Kampanijoje <strong>Who follows up</strong> nurodo agentą arba <strong>Nobody</strong>. Agentas sužino, kas atidarė, paspaudė ar atsisakė, po dalį iš karto, ir gali jiems parašyti. Viską, ką nori siųsti, lauks žmogaus patvirtinimo. Numatytąjį nustatymą kiekvienam naujienlaiškiui arba vieną kiekvienam sąrašui nustatykite skiltyje <strong>Settings</strong> › <strong>Who follows up</strong>."
+    ]
+  },
+  "signup": {
+    "title": "Rinkite prenumeratas savo svetainėje",
+    "steps": [
+      "Eikite į <strong>Newsletter</strong> › <strong>Signup forms</strong> ir spauskite <strong>New signup form</strong>.",
+      "Pasirinkite sąrašą, į kurį žmonės prisijungia, skiltyje <strong>People join</strong> – arba leiskite formai turėti savo naują sąrašą – ir <strong>Language</strong>. Spauskite <strong>Create form</strong>.",
+      "Skirtuke <strong>Form</strong> parašykite, ką sako forma, pridėkite vardo ar pavardės lauką, jei norite, pasirinkite <strong>Look</strong> ir pasirinkite pašto dėžutę, iš kurios ateina patvirtinimo laiškas.",
+      "Skiltyje <strong>Add to your site</strong> spauskite <strong>Copy code</strong> ir įklijuokite į savo svetainę arba pasidalykite Nessie talpinama <strong>Link to the form</strong> nuoroda."
+    ],
+    "after": "Kiekviena prenumerata patvirtinama el. paštu, kol ji skaičiuojama, todėl niekas nepridedamas, kai kas nors kitas įveda jo adresą. Skirtukas <strong>Signups</strong> rodo kiekvieną, pažymi abejotinas ar laikinas, ir gali patvirtinimą siųsti dar kartą."
+  },
+  "contact": {
+    "title": "Priimkite žinutes kontaktų forma",
+    "steps": [
+      "Eikite į <strong>Contacts</strong> › <strong>Contact forms</strong> ir spauskite <strong>New contact form</strong>.",
+      "Pasirinkite sąrašą, į kurį žmonės prisijungia, ir <strong>Language</strong>, tada spauskite <strong>Create form</strong>.",
+      "Skirtuke <strong>Form</strong> nustatykite <strong>Fields</strong> – el. paštas, vardas, telefonas, žinutė, pasirinkimai, varnelės – ir po <strong>Tell this mailbox</strong> pasirinkite, kas gauna laišką apie kiekvieną žinutę.",
+      "Nukopijuokite kodą iš <strong>Add to your site</strong> arba pasidalykite nuoroda."
+    ],
+    "after": "Kiekviena žinutė išsaugoma skirtuke <strong>Messages</strong>, o žmogus susiejamas su įrašu jūsų CRM arba pridedamas kaip naujas. Rinkodaros varnelė niekada nėra privaloma. Kas ją pažymi, gauna patvirtinimo laišką, ir kampanijos pasiekia juos tik po patvirtinimo."
+  },
+  "words": {
+    "title": "Ką reiškia žodžiai",
+    "terms": [
+      {
+        "term": "Draft (Juodraštis)",
+        "meaning": "Kampanija, kuri rašoma. Ji išsisaugo pati, ir nieko neišsiunčiama."
+      },
+      {
+        "term": "Scheduled (Suplanuota)",
+        "meaning": "Ji išeis parodytu laiku. <strong>Unschedule</strong> ją grąžina į juodraštį."
+      },
+      {
+        "term": "Sending (Siunčiama)",
+        "meaning": "Siunčiama, rodant, kiek jau išsiųsta."
+      },
+      {
+        "term": "Paused (Pristabdyta)",
+        "meaning": "Jūsų pašto teikėjas paprašė pauzės arba pašto dėžutės nepavyko pasiekti. Puslapyje nurodoma, kada tęsiama."
+      },
+      {
+        "term": "Left out (Neįtraukta)",
+        "meaning": "Sąraše, bet neišsiųsta: atsisakė, atsisakė rinkodaros, anksčiau nepasiekė, nėra adreso ar adresas dubliuojasi."
+      },
+      {
+        "term": "Taking signups (Priima prenumeratas)",
+        "meaning": "Prenumeratos forma veikia. Ji sustoja, kai nėra sąrašo ar pašto dėžutės patvirtinimui."
+      }
+    ]
+  },
+  "good": {
+    "title": "Verta žinoti",
+    "items": [
+      "Kiekvienas laiškas turi poraštę su atsisakymo nuoroda sąrašui ir kiekvienam jūsų komandos naujienlaiškiui. Atsisakymas veikia iš karto.",
+      "Laiškas siunčiamas kalba, kuria jį rašote. Tik poraštė seka siuntėjui nustatytą kalbą.",
+      "Bet kas komandoje gali rašyti ir siųsti komandos sąrašams iš pašto dėžutės, iš kurios jam leista siųsti.",
+      "Nuotraukos ateina iš vieno aplanko Documents, kurį pasirenkate skiltyje <strong>Settings</strong> › <strong>Pictures</strong>.",
+      "Kad botai nepatektų į jūsų formas, pridėkite Cloudflare Turnstile arba hCaptcha skiltyje <strong>Settings</strong> › <strong>Spam protection</strong>."
+    ]
+  }
+}

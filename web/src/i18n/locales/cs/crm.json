@@ -1,61 +1,75 @@
 {
-  "intro": "Všechno, co zákazník říká vaší firmě, i všechno, co mu vaše firma odpovídá, na jednom místě, které sdílejí vaši lidé i vaši agenti. Zákazník je jeden záznam, ať napsal e-mail, poslal zprávu na WhatsApp, zavolal na číslo, nebo vyplnil formulář na vašem webu, a agent, který mu odpovídá, vidí stejnou historii jako člověk.",
+  "intro": "Zákazníci vám píšou všude: do chatu na webu, na Facebooku, na Instagramu, do sdílené schránky, SMS. Někdo to všechno musí číst, odpovídat na snadné otázky, dohánět ty těžké a pamatovat si, kdo co řekl. V Nessie je to jedna schránka, kterou sdílí váš tým a vaši agenti, a za ní jeden záznam o každém zákazníkovi.",
+  "demo": {
+    "from": "Ola Nowak",
+    "ask": "Gdzie jest moje zamówienie #2210?",
+    "working": "Čte objednávku a sledování zásilky u kurýra…",
+    "checked": "Objednávka #2210 je dnes na cestě k doručení",
+    "agent": "Podpora",
+    "subject": "Zamówienie #2210",
+    "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
+    "chip": "Odpověď v polštině za 2 minuty"
+  },
+  "people": {
+    "title": "Lidé a agenti v jedné schránce",
+    "text": "Každá konverzace skončí v <strong>Klienti</strong>, ať přišla kterýmkoli kanálem. Vy rozhodujete, co smí agent v jednotlivých kanálech: pomáhat na požádání, připravovat každou odpověď ke schválení člověkem, nebo odpovídat sám. Kdokoli může v konverzaci kliknout na <strong>Převzít</strong>, odpovědět sám a konverzaci vrátit. Když si agent není jistý, požádá v konverzaci o pomoc, místo aby hádal.",
+    "figure": {
+      "alt": "Konverzace na Facebooku ve schránce Klienti po kliknutí na Převzít, s tlačítkem Obnovit automatické odpovědi nad zprávami a polem pro odpověď pod nimi.",
+      "caption": "Po Převzít odpovídáte sami; Obnovit automatické odpovědi předá konverzaci zpět agentovi."
+    },
+    "guide": "Jak odpovídat, přiřazovat a předávat: <guide>průvodce schránkou Klienti</guide>."
+  },
   "crm": {
-    "title": "CRM",
-    "text": "Lidé a firmy s jejich poli, adresami a čísly a se všemi konverzacemi na záznamu. Agenti ho čtou jako člověk, pro kterého pracují, a stejně do něj zapisují, takže zájemce nalezený průzkumem, rezervace přijatá přes SMS a stížnost vyřízená e-mailem skončí na jednom záznamu. Týmy, které už používají HubSpot nebo DeepCRM, nechávají data tam, kde jsou; Nessie s nimi pracuje."
+    "title": "Jeden záznam o každém zákazníkovi",
+    "text": "Lidé a firmy, s jejich poli, e-maily a čísly, fází životního cyklu a každou konverzací v záznamu. Každý, kdo vám napíše, se stane kontaktem sám; ostatní přidáte ručně, z tabulky nebo ze svých kontaktů na LinkedInu. Agenti čtou a upravují stejné záznamy jako osoba, pro kterou pracují, takže zájemce nalezený rešerší a otázka zodpovězená na webu skončí ve stejném záznamu.",
+    "guide": "Jak importovat, vést seznamy a uklízet duplicity: <guide>Kontakty a CRM</guide>."
   },
   "phone": {
-    "title": "Telefonní čísla, WhatsApp a SMS",
-    "text": "Agent může mít vlastní telefonní číslo. Zvedá hovory, přijímá rezervace a dotazy a zanechá shrnutí v kanálu pro lidi ve službě. Stejné číslo odesílá a přijímá SMS. WhatsApp, Facebook Messenger a Instagram jsou kanály ve stejné sdílené schránce, odpovídají v nich stejní agenti a převzít je může stejný člověk.",
-    "demo": {
-      "channel": "WhatsApp · 40 stálých zákazníků",
-      "message": "Nová sezóna je tu. Máme vám podržet vaši velikost?",
-      "languages": ["angličtina", "polština", "portugalština"],
-      "chip": "40 odesláno · 12 podrženo · 9 prodáno"
-    }
+    "title": "Webový chat, Facebook, Instagram a SMS",
+    "text": "Umístěte na web chatovací bublinu během pár minut: vyberte její barvu a uvítací zprávu, zvolte složky, ze kterých smí agent odpovídat, a vložte jediný řádek kódu. Připojte svou stránku na Facebooku a účet na Instagramu a jejich soukromé zprávy budou chodit do stejné schránky. Vlastní mobilní číslo přinese i SMS. WhatsApp je na cestě.",
+    "figure": {
+      "alt": "Stránka návrhu webového chatu, vlevo kroky, vpravo živý náhled chatovací bubliny a panelu.",
+      "caption": "Navrhněte webový chat a podívejte se na něj očima návštěvníků, pak zkopírujte jediný řádek kódu."
+    },
+    "guide": "Krok za krokem pro každý kanál: <guide>Připojení zákaznických kanálů</guide>."
   },
   "mailboxes": {
     "title": "Sdílené schránky",
-    "text": "Připojte schránky, které vaše firma už má — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — a určete agenta, který za každou odpovídá. Čte, co přijde, odpovídá na to, na co smí, a zbytek předá člověku. Každý agent má také vlastní adresu, takže mu zákazník může napsat přímo, jako kolegovi."
+    "text": "Připojte adresy, které vaše firma už má — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — a celý tým na ně odpovídá z Klientů. U e-mailu agent odpověď připraví a odeslat ji klikne člověk, takže z adresy vaší firmy nic neodejde, aniž by to někdo přečetl."
   },
   "support": {
-    "title": "Zákaznická podpora z vašich dokumentů",
-    "text": "Vložte do Dokumentů, co o své firmě víte: místnosti, ceny, reklamační podmínky, otevírací dobu, odpovědi na dvacet otázek, které dostáváte každý den. Agent podpory odpovídá z toho, a jen z toho. Vrácení peněz, stížnost nebo cokoli neobvyklého počká na člověka. Když člověk odpověď jednou opraví, oprava platí natrvalo.",
-    "demo": {
-      "from": "Ola Nowak",
-      "ask": "Gdzie jest moje zamówienie #2210?",
-      "working": "Čtu objednávku a sledování od kurýra…",
-      "checked": "Objednávka č. 2210 je dnes na cestě k doručení",
-      "agent": "Podpora",
-      "subject": "Zamówienie #2210",
-      "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
-      "chip": "Odpovězeno polsky za 2 minuty"
-    }
+    "title": "Zákaznická podpora z vašich vlastních dokumentů",
+    "text": "Dejte do Dokumentů, co víte: otevírací dobu, pravidla vrácení zboží, ceny, odpovědi na dvacet otázek, které dostáváte každý den. Agent webového chatu odpovídá ze složek, které jste vybrali, a jen z nich. Co nedokáže zodpovědět, jde vašemu týmu."
   },
   "translation": {
     "title": "Každý jazyk",
-    "text": "Zákazník píše japonsky; váš tým to čte česky a odpovídá česky; zákazník dostane japonštinu. Stejně u newsletteru: napíše se jednou a každý odběratel ho čte v jazyce, ve kterém se přihlásil. Jaké jazyky člověk mluví a jak si klient přeje být obsloužen, jsou nastavení, která řídí člověk, ne odhad modelu."
+    "text": "Zákazník napíše japonsky; vy si to přečtete česky jedním kliknutím na <strong>Přeložit zprávu</strong> a vaše odpověď odejde v jazyce zákazníka. Zpráva z rozesílky se pro každého člověka přeloží do jazyka, který podle záznamu kontaktu používá, a každý překlad uvidíte, než odejde. Jakými jazyky mluví který kolega, je nastavení, ne odhad."
   },
   "newsletter": {
-    "title": "Newslettery a kampaně",
-    "text": "Newsletter je jeden e-mail odeslaný jednou na jeden seznam kontaktů z vaší vlastní schránky, s editorem, který váš tým upravuje, a se záznamem o tom, kdo ho otevřel a kdo se odhlásil. Agent kampaň připraví a řekne vám, co by odeslal; odešle ji člověk. Navazující agent zjistí, co příjemci udělali, a může napsat těm, kdo e-mail otevřeli. Seznamy se sestavují z vašeho CRM a z přihlašovacího formuláře na vašem webu."
+    "title": "Newslettery, rozesílky a K odeslání",
+    "text": "Sestavte newsletter z bloků, vyzkoušejte ho ve své schránce a pošlete ho seznamu kontaktů z vlastní schránky, pak uvidíte, kdo otevřel, klikl nebo odešel. Pro krátkou zprávu mnoha lidem — prodejna je v pondělí zavřená — odejde rozesílka SMS nebo e-mailem a každá odpověď přistane ve schránce. A když požádáte agenta, aby napsal každé kavárně, kterou našel, každá zpráva čeká v K odeslání s důvody agenta, dokud nekliknete na Odeslat.",
+    "figure": {
+      "alt": "Dialog Zkontrolovat a odeslat pro rozesílku s kanálem, příjemci, vynechanými lidmi a ukázkovou zprávou v každém jazyce.",
+      "caption": "Než rozesílka odejde, uvidíte, co řekne každý jazyk a kdo je vynechán."
+    },
+    "guide": "Přečtěte si <newsletters>Newslettery a formuláře</newsletters> a <outreach>Oslovení a K odeslání</outreach>."
   },
   "social": {
     "title": "Sociální sítě přes prohlížeč",
-    "text": "Agenti mají <browsers>prohlížeče</browsers> — v cloudu, nebo na vašem počítači. Přihlaste firemní účet na Facebooku, Instagramu nebo TikToku jednou do týmového prohlížeče, dejte marketingovému agentovi přístup k prohlížeči a on tam pracuje jako vy: zveřejňuje příspěvky, které jste schválili, odpovídá na komentáře a zprávy vaším hlasem a podává zprávu. Naučte ho to jednou. Pokud se vám něco nelíbí, řekněte to a už se to nestane.",
-    "demo": {
-      "network": "Instagram · @thecornerbistro",
-      "post": "Páteční specialita: tagliatelle s lesními houbami. Stůl si zarezervujete přes odkaz.",
-      "person": "Marta Ruiz",
-      "comment": "Je to bez masa? V pátek přijdu se sestrou!",
-      "reply": "Je — a máme volný stůl pro dva v 19:30, pokud vám vyhovuje. Mám vám ho podržet?",
-      "chip": "Odpovězeno za 3 minuty · stůl podržen"
-    }
+    "text": "Agenti mají <browsers>prohlížeče</browsers> — v cloudu, nebo na vašem počítači. Přihlaste účet firmy na Facebooku, Instagramu nebo TikToku jednou do prohlížeče týmu, dejte marketingovému agentovi přístup k prohlížeči a on tam pracuje jako vy: zveřejňuje příspěvky, které jste schválili, odpovídá na komentáře vaším hlasem a podává zprávy."
   },
-  "people": {
-    "title": "Lidé a agenti ve společné schránce",
-    "text": "Nessie je především komunikační platforma. Schránka je sdílená: člověk může převzít jakoukoli konverzaci, vidět, co agent řekl a proč, a vrátit ji zpět. Agenti se ptají v kanálu, když si nejsou jistí, a váš tým s vašimi agenty společně rozhoduje, jak s určitým druhem zákazníka zacházet. Nikdo není mimo hru.",
-    "see": "Podívejte se, jak to vypadá v <restaurant>restauraci</restaurant>, v <shop>obchodě</shop>, v <hotel>hotelu</hotel> nebo v <escapeRoom>únikové hře</escapeRoom>, případně si přečtěte, jak na stejných kanálech běží <sales>obchodní oddělení</sales>.",
+  "start": {
+    "title": "Začněte během odpoledne",
+    "steps": [
+      "Otevřete <strong>Klienti</strong> a klikněte na <strong>Vyzkoušet Klienty měsíc zdarma</strong>.",
+      "V části <strong>Správa</strong> › <strong>Klienti</strong> › <strong>Kanály</strong> přidejte <channels>webový chat nebo svou stránku na Facebooku</channels>.",
+      "Přiřaďte ke kanálu agenta a zvolte <strong>Připravuje koncepty ke schválení</strong>, abyste viděli každou odpověď, než odejde.",
+      "<crm>Importujte své kontakty</crm> z tabulky a stálé zákazníky dejte do seznamu.",
+      "Pošlete tomuto seznamu první <outreach>zprávu z rozesílky</outreach> nebo <newsletters>newsletter</newsletters>."
+    ]
+  },
+  "close": {
+    "see": "Podívejte se, jak to vypadá v <restaurant>restauraci</restaurant>, <shop>obchodě</shop>, <hotel>hotelu</hotel> nebo <escapeRoom>únikové hře</escapeRoom>, nebo si přečtěte, jak na týchž kanálech funguje <sales>obchodní oddělení</sales>.",
     "cta": "Požádat o pozvánku"
   }
 }

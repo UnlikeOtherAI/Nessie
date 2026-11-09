@@ -1,0 +1,130 @@
+{
+  "purpose": {
+    "title": "Wofür es da ist",
+    "text": [
+      "Zwei Wege, vielen Kunden zu schreiben, ohne dass jemand vierzigmal dieselbe Nachricht tippt. Eine <strong>Aussendung</strong> ist eine kurze Nachricht an alle auf einer Kontaktliste über einen SMS- oder E-Mail-Kanal, einmal geprüft und gesendet. Der <strong>Postausgang</strong> enthält Nachrichten, die ein Agent jeweils für eine Person geschrieben hat, etwa eine Vorstellung an jedes Café, das er gefunden hat, und Sie prüfen sie nacheinander.",
+      "Nichts geht hinaus, bis eine Person auf Senden klickt oder die Nachricht plant. Für eine gestaltete E-Mail an eine ganze Liste nehmen Sie stattdessen einen <newsletters>Newsletter</newsletters>."
+    ]
+  },
+  "where": {
+    "title": "Wo Sie es finden",
+    "items": [
+      "<strong>Klienten</strong> › <strong>Outreach</strong> › <strong>Aussendungen</strong> listet jede Aussendung auf, mit <strong>Neue Aussendung</strong> oben.",
+      "<strong>Klienten</strong> › <strong>Outreach</strong> › <strong>Vorlagen</strong> enthält Formulierungen, die Ihr Team wiederverwendet.",
+      "Öffnen Sie eine Kontaktliste unter <strong>Kontakte</strong> und klicken Sie auf <strong>Dieser Liste schreiben…</strong>, um eine Aussendung dafür zu starten. Auf einem schmalen Bildschirm finden Sie es unter <strong>Mehr</strong>.",
+      "<strong>Klienten</strong> › <strong>Postausgang</strong> steht über dem Posteingang: <strong>Zu prüfen</strong>, <strong>Geplant</strong>, <strong>Beim Agenten</strong>, <strong>Gesendet</strong> und <strong>Übersprungen</strong>.",
+      "Wenn ein Agent Nachrichten vorbereitet hat, hat seine Karte in Ihrer Unterhaltung die Schaltfläche <strong>Im Postausgang prüfen</strong>."
+    ]
+  },
+  "before": {
+    "title": "Bevor Sie anfangen",
+    "items": [
+      "Ein SMS- oder E-Mail-Kanal, der mit Klienten verbunden ist, und die Berechtigung, darauf zu antworten. Siehe <channels>Kundenkanäle</channels>.",
+      "Eine Kontaktliste mit den Personen, die Sie erreichen möchten. Siehe <lists>Kontakte und das CRM</lists>.",
+      "Für Marketing-Nachrichten: eine bestätigte Einwilligung im Datensatz jeder Person. Personen ohne sie werden für Sie ausgelassen."
+    ]
+  },
+  "batch": {
+    "title": "Eine Nachricht an eine Liste senden",
+    "steps": [
+      "Gehen Sie zu <strong>Klienten</strong> › <strong>Outreach</strong> und klicken Sie auf <strong>Neue Aussendung</strong>.",
+      "Tragen Sie unter <strong>Name</strong> einen Namen ein. Nur Ihr Team sieht ihn.",
+      "Wählen Sie unter <strong>Senden von</strong> den Kanal und unter <strong>An</strong> die Kontaktliste.",
+      "Wählen Sie den <strong>Zweck</strong>. <strong>Marketing</strong> erreicht nur Personen mit bestätigter Marketing-Einwilligung. <strong>Service</strong> ist für etwas, das Menschen wissen müssen, etwa eine Schließung, und erreicht niemanden, der mit STOP geantwortet hat.",
+      "Wählen Sie eine freigegebene Vorlage oder <strong>Eigene Nachricht schreiben</strong> und schreiben Sie sie. Eine E-Mail braucht außerdem einen <strong>Betreff</strong>. Fügen Sie ein Feld ein, etwa den Vornamen, und jede Person bekommt ihren eigenen.",
+      "Klicken Sie auf <strong>Entwurf erstellen</strong>. Die Seite der Aussendung öffnet sich und speichert jede Änderung sofort.",
+      "Um jede Person in ihrer eigenen Sprache zu erreichen, schalten Sie <strong>Für jede Person übersetzen</strong> ein. Wählen Sie unter <strong>Wann</strong> entweder <strong>Sobald ich auf Senden drücke</strong> oder <strong>Zu einem Zeitpunkt, den ich wähle</strong>.",
+      "Klicken Sie auf <strong>Prüfen…</strong>. Nessie liest die Liste ein und zeigt, wer sie bekommt, wer nicht und warum, ein Beispiel in jeder Sprache und die geschätzten Kosten.",
+      "Klicken Sie auf <strong>An … Personen senden</strong> oder, wenn Sie einen Zeitpunkt gewählt haben, auf <strong>Für … Personen planen</strong>."
+    ],
+    "after": "Nachrichten gehen mit einigen pro Minute hinaus, und Sie können die Seite verlassen. Jede ist eine gewöhnliche Unterhaltung, eine Antwort landet also im Klienten-Posteingang, markiert mit der Aussendung, aus der sie stammt.",
+    "figure": {
+      "alt": "Der Dialog „Prüfen und senden“ für eine Aussendung, mit Kanal, Empfängern, den ausgelassenen Personen und einer Beispielnachricht in jeder Sprache.",
+      "caption": "Die Prüfung zeigt genau, was jede Sprache sagen wird und wer ausgelassen wird, bevor etwas hinausgeht."
+    }
+  },
+  "delivery": {
+    "title": "Eine Aussendung beim Senden verfolgen",
+    "text": [
+      "Öffnen Sie die Aussendung unter <strong>Aussendungen</strong>. Die Seite zählt, was gesendet wurde, beantwortet, fehlgeschlagen, nicht gesendet und unbestätigt ist, und <strong>Empfänger</strong> listet jede Person mit dem auf, was passiert ist. <strong>Empfänger anzeigen</strong> grenzt die Liste ein, und eine Zeile öffnet die Unterhaltung dieser Person.",
+      "Wenn das Senden stoppt — etwa weil das SMS-Guthaben nicht reicht —, sagt die Seite, warum. Beheben Sie es und klicken Sie auf <strong>Fortsetzen</strong>. Eine Pause wegen der Grenze eines Anbieters läuft von selbst weiter. Um eine Aussendung anzuhalten, öffnen Sie <strong>Mehr</strong> › <strong>Senden stoppen</strong>; bereits gesendete Nachrichten lassen sich nicht zurückholen."
+    ]
+  },
+  "templates": {
+    "title": "Formulierungen in Vorlagen aufbewahren",
+    "steps": [
+      "Gehen Sie zu <strong>Klienten</strong> › <strong>Outreach</strong> › <strong>Vorlagen</strong> und klicken Sie auf <strong>Neue Vorlage</strong>.",
+      "Füllen Sie <strong>Name</strong>, <strong>Wofür sie ist</strong> und <strong>Zuerst geschrieben auf</strong> aus und klicken Sie dann auf <strong>Vorlage erstellen</strong>.",
+      "Schreiben Sie die Formulierung für jeden Kanal. Eine SMS kann bis zu 1.600 Zeichen lang sein; eine E-Mail hat einen Betreff und eine Nachricht.",
+      "Klicken Sie auf <strong>Sprache hinzufügen</strong> oder nutzen Sie bei der ersten Sprache <strong>Übersetzen…</strong>, um die anderen hinzuzufügen.",
+      "Öffnen Sie für WhatsApp das Menü der Formulierung und wählen Sie <strong>Zur Freigabe einreichen</strong>. Meta prüft jede WhatsApp-Formulierung, bevor sie eine Unterhaltung eröffnen darf."
+    ],
+    "after": "Eine Vorlage lässt sich auch im Posteingang mit <strong>Vorlage einfügen</strong> in eine Antwort einsetzen."
+  },
+  "outbox": {
+    "title": "Prüfen, was ein Agent vorbereitet hat",
+    "steps": [
+      "Bitten Sie in einer Unterhaltung mit einem Agenten auf einem SMS- oder E-Mail-Kanal darum, Nachrichten zur Prüfung vorzubereiten, statt sie zu senden.",
+      "Der Agent postet eine Karte, die sagt, wie viele er vorbereitet hat. Klicken Sie auf <strong>Im Postausgang prüfen</strong> oder öffnen Sie <strong>Klienten</strong> › <strong>Postausgang</strong> › <strong>Zu prüfen</strong>.",
+      "Öffnen Sie eine Nachricht. <strong>Warum diese Nachricht</strong> zeigt, an wen sie geht, warum der Agent diese Person gewählt hat und welche Belege er gefunden hat.",
+      "Bearbeiten Sie Betreff oder Text, wenn Sie möchten. <strong>Meine Änderungen verwerfen</strong> stellt die Fassung des Agenten wieder her.",
+      "Klicken Sie auf <strong>E-Mail senden</strong> oder <strong>SMS senden</strong> oder auf <strong>Planen…</strong>, um später zu senden. Die nächste Nachricht öffnet sich."
+    ],
+    "after": "Passt es nicht? <strong>An Agenten zurückschicken…</strong> fordert mit Ihrer Notiz eine Überarbeitung an, die für alle Nachrichten derselben Anfrage gelten kann. <strong>Überspringen</strong> legt eine beiseite; <strong>Erneut prüfen</strong> holt sie zurück.",
+    "figure": {
+      "alt": "Der Postausgang mit einer Liste vorbereiteter E-Mails zur Prüfung und einer geöffneten daneben, die zeigt, warum der Agent diese Person gewählt hat.",
+      "caption": "Jede vorbereitete Nachricht trägt die Gründe und Belege des Agenten, damit Sie schnell entscheiden können."
+    }
+  },
+  "words": {
+    "title": "Was die Begriffe bedeuten",
+    "terms": [
+      {
+        "term": "Entwurf",
+        "meaning": "Eine Aussendung in Vorbereitung. Es wird nichts gesendet."
+      },
+      {
+        "term": "Vorgeschlagen",
+        "meaning": "Ein Agent hat die Aussendung geschrieben und wartet auf die Freigabe einer Person."
+      },
+      {
+        "term": "Geplant",
+        "meaning": "Die Aussendung geht zum angezeigten Zeitpunkt hinaus. Brechen Sie sie ab, um etwas zu ändern."
+      },
+      {
+        "term": "Wird gesendet",
+        "meaning": "Nachrichten gehen mit einigen pro Minute hinaus."
+      },
+      {
+        "term": "Pausiert",
+        "meaning": "Das Senden wurde angehalten. Die Seite sagt, ob es auf Sie wartet oder von selbst weiterläuft."
+      },
+      {
+        "term": "Nicht gesendet",
+        "meaning": "Eine Person auf der Liste wurde ausgelassen, mit Grund: mit STOP geantwortet, keine Einwilligung, keine Nummer oder eine Aussendung in den letzten 24 Stunden."
+      },
+      {
+        "term": "Unbestätigt",
+        "meaning": "Der Anbieter hat die Nachricht angenommen, aber nie gemeldet, ob sie angekommen ist. Sie wird nicht erneut gesendet, damit niemand sie doppelt bekommt."
+      },
+      {
+        "term": "Zu prüfen",
+        "meaning": "Eine vorbereitete Nachricht, die im Postausgang auf eine Person wartet."
+      },
+      {
+        "term": "Beim Agenten",
+        "meaning": "Eine Nachricht, die Sie mit einer Notiz zurückgeschickt haben und die auf die Überarbeitung des Agenten wartet."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gut zu wissen",
+    "items": [
+      "Eine Aussendung erreicht höchstens 500 Personen, und niemand bekommt mehr als eine Aussendung in 24 Stunden.",
+      "Marketing-SMS bekommen eine Abmeldezeile und Marketing-E-Mails einen Abmeldelink, beides wird für Sie ergänzt.",
+      "Wenn ein Agent eine Aussendung vorschlägt, genehmigt ein Verwalter dieses Kanals sie über die Karte in seiner Unterhaltung.",
+      "Sie können WhatsApp-Aussendungen einrichten und ihre Vorlagen freigeben lassen, aber WhatsApp-Aussendungen werden noch nicht zugestellt. Nutzen Sie vorerst SMS oder E-Mail.",
+      "Der Postausgang funktioniert für SMS- und E-Mail-Kanäle. Der persönliche Assistent bereitet keine Postausgang-Nachrichten vor; das tut ein Agent des Kanals."
+    ]
+  }
+}

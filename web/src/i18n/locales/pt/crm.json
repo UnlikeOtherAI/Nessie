@@ -1,61 +1,75 @@
 {
-  "intro": "Tudo o que um cliente diz à sua empresa, e tudo o que a sua empresa lhe responde, num único sítio partilhado pelas suas pessoas e pelos seus agentes. Um cliente é um único registo, quer tenha escrito um email, enviado uma mensagem de WhatsApp, telefonado para o número ou preenchido o formulário do seu site, e um agente que lhe responde vê o mesmo histórico que uma pessoa veria.",
-  "crm": {
-    "title": "O CRM",
-    "text": "Pessoas e empresas, com os seus campos, moradas e números, e todas as conversas no registo. Os agentes leem-no como a pessoa para quem trabalham e escrevem nele da mesma forma, pelo que um contacto encontrado por pesquisa, uma reserva feita por mensagem e uma reclamação respondida por email ficam todos no mesmo registo. As equipas que já usam HubSpot ou DeepCRM mantêm os dados onde estão; o Nessie trabalha sobre eles."
-  },
-  "phone": {
-    "title": "Números de telefone, WhatsApp e mensagens de texto",
-    "text": "Um agente pode ter um número de telefone próprio. Atende chamadas, recebe reservas e perguntas, e deixa um resumo no canal para as pessoas de turno. O mesmo número envia e recebe mensagens de texto. O WhatsApp, o Facebook Messenger e o Instagram são canais na mesma caixa de entrada, com os mesmos agentes a responder e as mesmas pessoas a poder assumir a conversa.",
-    "demo": {
-      "channel": "WhatsApp · 40 clientes habituais",
-      "message": "A nova coleção chegou. Quer que guardemos o seu tamanho?",
-      "languages": ["Inglês", "Polaco", "Português"],
-      "chip": "40 enviadas · 12 guardadas · 9 vendidas"
-    }
-  },
-  "mailboxes": {
-    "title": "Caixas de correio partilhadas",
-    "text": "Ligue as caixas de correio que a sua empresa já tem — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — e indique o agente responsável por cada uma. Lê o que chega, responde ao que pode e entrega o resto a uma pessoa. Cada agente tem também um endereço próprio, para que um cliente lhe possa escrever diretamente, como a um colega."
-  },
-  "support": {
-    "title": "Apoio ao cliente a partir dos seus próprios documentos",
-    "text": "Ponha em Documentos o que sabe sobre a sua empresa: as salas, as tarifas, a política de devoluções, o horário de funcionamento, as respostas às vinte perguntas que recebe todos os dias. O agente de apoio responde com base nisso, e só nisso. Um reembolso, uma reclamação ou qualquer situação invulgar espera por uma pessoa. Quando uma pessoa corrige uma resposta uma vez, a correção fica.",
-    "demo": {
-      "from": "Ola Nowak",
-      "ask": "Gdzie jest moje zamówienie #2210?",
-      "working": "A ler a encomenda e o rastreio da transportadora…",
-      "checked": "A encomenda n.º 2210 sai hoje para entrega",
-      "agent": "Apoio",
-      "subject": "Zamówienie #2210",
-      "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
-      "chip": "Respondido em polaco em 2 minutos"
-    }
-  },
-  "translation": {
-    "title": "Todas as línguas",
-    "text": "Um cliente escreve em japonês; a sua equipa lê em português e responde em português; o cliente recebe em japonês. O mesmo para uma newsletter: escrita uma vez, lida por cada subscritor na língua em que se inscreveu. As línguas que uma pessoa fala e a forma como um cliente prefere ser tratado são definições que uma pessoa controla, não um palpite do modelo."
-  },
-  "newsletter": {
-    "title": "Newsletters e campanhas",
-    "text": "Uma newsletter é um email enviado uma só vez a uma lista de contactos, através da sua própria caixa de correio, com um editor que a sua equipa edita e um registo de quem a abriu e de quem saiu. O agente prepara a campanha e diz-lhe o que enviaria; é uma pessoa que a envia. Um agente de seguimento sabe o que os destinatários fizeram e pode escrever aos que abriram. As listas são construídas a partir do seu CRM e do formulário de inscrição do seu site."
-  },
-  "social": {
-    "title": "Redes sociais, através de um navegador",
-    "text": "Os agentes têm <browsers>navegadores</browsers> — na cloud ou num computador seu. Inicie uma só vez, no navegador da equipa, a sessão na conta de Facebook, Instagram ou TikTok da empresa, dê acesso ao navegador ao agente de marketing e ele trabalha lá como o faria o próprio utilizador: publica as publicações que aprovou, responde a comentários e mensagens com a sua voz e dá-lhe conta do que fez. Ensine-o uma vez. Se algo não lhe agradar, diga-o, e não volta a acontecer.",
-    "demo": {
-      "network": "Instagram · @thecornerbistro",
-      "post": "Especial de sexta-feira: tagliatelle com cogumelos silvestres. Reserve mesa no link.",
-      "person": "Marta Ruiz",
-      "comment": "É vegetariano? Vou na sexta com a minha irmã!",
-      "reply": "É — e temos mesa para dois às 19:30, se lhe convier. Quer que a guarde?",
-      "chip": "Respondido em 3 minutos · mesa guardada"
-    }
+  "intro": "Os clientes escrevem-lhe em todo o lado: no chat do seu site, no Facebook, no Instagram, na caixa partilhada, numa mensagem de texto. Alguém tem de ler tudo, responder às perguntas fáceis, perseguir as difíceis e lembrar-se de quem disse o quê. Na Nessie isso é uma só caixa de entrada que a sua equipa e os seus agentes partilham, com um registo para cada cliente por trás.",
+  "demo": {
+    "from": "Ola Nowak",
+    "ask": "Gdzie jest moje zamówienie #2210?",
+    "working": "A ler a encomenda e o seguimento da transportadora…",
+    "checked": "A encomenda #2210 sai hoje para entrega",
+    "agent": "Support",
+    "subject": "Zamówienie #2210",
+    "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
+    "chip": "Respondido em polaco em 2 minutos"
   },
   "people": {
     "title": "Pessoas e agentes na mesma caixa de entrada",
-    "text": "O Nessie é, antes de mais, uma plataforma de comunicação. A caixa de entrada é partilhada: uma pessoa pode assumir qualquer conversa, ver o que o agente disse e porquê, e devolvê-la. Os agentes perguntam no canal quando não têm a certeza, e a sua equipa e os seus agentes decidem em conjunto como tratar cada tipo de cliente. Ninguém fica fora do circuito.",
-    "see": "Veja como isto funciona num <restaurant>restaurante</restaurant>, numa <shop>loja</shop>, num <hotel>hotel</hotel> ou numa <escapeRoom>escape room</escapeRoom>, ou leia como o <sales>departamento comercial</sales> funciona nos mesmos canais.",
+    "text": "Cada conversa chega a <strong>Clients</strong>, seja qual for o canal por onde entrou. Decide o que o agente de cada canal pode fazer: ajudar quando lho pedem, redigir cada resposta para uma pessoa aprovar, ou responder por conta própria. Qualquer pessoa pode carregar em <strong>Take over</strong> numa conversa, responder ela mesma e devolvê-la. Quando o agente tem dúvidas, pede ajuda na conversa em vez de adivinhar.",
+    "figure": {
+      "alt": "Uma conversa do Facebook na caixa de entrada do Clients depois de Take over, com Resume auto replies por cima das mensagens e a caixa de resposta por baixo.",
+      "caption": "Depois de Take over, responde você; Resume auto replies devolve a conversa ao agente."
+    },
+    "guide": "Como responder, atribuir e transferir: <guide>o guia da caixa de entrada do Clients</guide>."
+  },
+  "crm": {
+    "title": "Um registo para cada cliente",
+    "text": "Pessoas e empresas, com os seus campos, emails e números, a fase do ciclo de vida e cada conversa no registo. Quem lhe escreve torna-se um contacto sozinho; acrescente os restantes à mão, a partir de uma folha de cálculo ou das suas ligações do LinkedIn. Os agentes leem e atualizam os mesmos registos em nome da pessoa para quem trabalham, por isso um potencial cliente encontrado por pesquisa e uma pergunta respondida no site ficam no mesmo registo.",
+    "guide": "Como importar, manter listas e limpar duplicados: <guide>Contactos e o CRM</guide>."
+  },
+  "phone": {
+    "title": "Chat do site, Facebook, Instagram e texto",
+    "text": "Coloque um balão de chat no seu site em poucos minutos: escolha a cor e a mensagem de boas-vindas, escolha as pastas de que o agente pode responder e cole uma linha de código. Ligue a sua página do Facebook e a conta do Instagram, e as mensagens privadas chegam à mesma caixa de entrada. Um número de telemóvel próprio também traz mensagens de texto. O WhatsApp está a caminho.",
+    "figure": {
+      "alt": "A página de design do chat do site, com os passos à esquerda e uma pré-visualização em direto do balão e do painel de chat à direita.",
+      "caption": "Desenhe o chat do site e veja-o como os visitantes o vão ver, e depois copie uma linha de código."
+    },
+    "guide": "Passo a passo para cada canal: <guide>Ligar canais de clientes</guide>."
+  },
+  "mailboxes": {
+    "title": "Caixas de correio partilhadas",
+    "text": "Ligue os endereços que a sua empresa já tem — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — e a equipa inteira responde-lhes a partir do Clients. No email, o agente prepara a resposta e uma pessoa carrega em Send, por isso nada sai do endereço da sua empresa sem que alguém o tenha lido."
+  },
+  "support": {
+    "title": "Apoio ao cliente a partir dos seus próprios documentos",
+    "text": "Coloque o que sabe nos Documentos: o horário, a política de devoluções, os preços, as respostas às vinte perguntas que recebe todos os dias. O agente do chat do site responde a partir das pastas que escolheu, e só dessas. Tudo o que não consiga responder vai para a sua equipa."
+  },
+  "translation": {
+    "title": "Todos os idiomas",
+    "text": "Um cliente escreve em japonês; lê-o em inglês com um toque em <strong>Translate message</strong>, e a sua resposta volta no idioma do cliente. Uma mensagem de envio em massa é traduzida para cada pessoa no idioma que o seu registo de contacto indica, e vê todas as traduções antes de sair. Os idiomas que cada colega fala são uma definição, não uma suposição."
+  },
+  "newsletter": {
+    "title": "Newsletters, envios em massa e a Outbox",
+    "text": "Construa uma newsletter a partir de blocos, teste-a na sua própria caixa de entrada e envie-a para uma lista de contactos a partir da sua caixa de correio, e depois veja quem abriu, clicou ou saiu. Para uma mensagem curta a muita gente — a loja fecha à segunda-feira — um envio em massa sai por texto ou email e recolhe todas as respostas na caixa de entrada. E quando pede a um agente que escreva a cada café que encontrou, cada mensagem fica à espera na Outbox, com as razões do agente, até carregar em Send.",
+    "figure": {
+      "alt": "O diálogo Review and send de um envio em massa, com o seu canal, destinatários, as pessoas deixadas de fora e uma mensagem de exemplo em cada idioma.",
+      "caption": "Antes de sair um envio em massa, vê o que cada idioma vai dizer e quem fica de fora."
+    },
+    "guide": "Leia <newsletters>Newsletters e formulários</newsletters> e <outreach>Envios em massa e a Outbox</outreach>."
+  },
+  "social": {
+    "title": "Redes sociais, através de um navegador",
+    "text": "Os agentes têm <browsers>navegadores</browsers> — na nuvem, ou num computador seu. Inicie sessão uma vez na conta de Facebook, Instagram ou TikTok da empresa, no navegador da equipa, e dê ao agente de marketing acesso a esse navegador; ele trabalha lá como você trabalharia: publica as publicações que aprovou, responde a comentários com a sua voz e dá-lhe conta do que fez."
+  },
+  "start": {
+    "title": "Comece numa tarde",
+    "steps": [
+      "Abra o <strong>Clients</strong> e carregue em <strong>Try Clients free for a month</strong>.",
+      "Em <strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong>, acrescente um <channels>chat do site ou a sua página do Facebook</channels>.",
+      "Coloque um agente no canal e escolha <strong>Drafts for approval</strong>, para ver cada resposta antes de sair.",
+      "<crm>Importe os seus contactos</crm> a partir de uma folha de cálculo e coloque os habituais numa lista.",
+      "Envie a essa lista o primeiro <outreach>envio em massa</outreach> ou a primeira <newsletters>newsletter</newsletters>."
+    ]
+  },
+  "close": {
+    "see": "Veja como isto funciona para um <restaurant>restaurante</restaurant>, uma <shop>loja</shop>, um <hotel>hotel</hotel> ou uma <escapeRoom>sala de escape</escapeRoom>, ou leia como o <sales>departamento comercial</sales> funciona nestes mesmos canais.",
     "cta": "Pedir um convite"
   }
 }

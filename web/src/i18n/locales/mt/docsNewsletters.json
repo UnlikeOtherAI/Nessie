@@ -1,0 +1,118 @@
+{
+  "purpose": {
+    "title": "X'inhu għall-użu",
+    "text": [
+      "Newsletter huwa email iddisinjat, mibgħut darba lil lista ta' kuntatti waħda, mill-kaxxa postali tagħkom. Tibnih minn blokki, tittestjah fil-kaxxa tad-dħul tagħkom, tibgħatu jew tipprogrammah, u tara min fetaħ, x'kklikkja u min telaq.",
+      "Formoli ta' reġistrazzjoni u formoli ta' kuntatt huma l-mod kif in-nies jidħlu fil-listi tagħkom mill-websajt tagħkom. Aġent jista' jħejji kampanja għalikom, imma persuna waħda biss tibgħatha."
+    ]
+  },
+  "where": {
+    "title": "Fejn issibu",
+    "items": [
+      "<strong>Clients</strong> › <strong>Newsletter</strong> għandu erba' ringieli: <strong>Campaigns</strong>, <strong>Performance</strong>, <strong>Signup forms</strong> u <strong>Settings</strong>.",
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>Contact forms</strong> iżomm il-formoli li permezz tagħhom in-nies jikitbulkom.",
+      "Iftħu lista ta' kuntatti u agħfsu <strong>Send a newsletter to this list</strong> jew <strong>Signup form for this list</strong>, u l-lista diġà tkun magħżula."
+    ]
+  },
+  "before": {
+    "title": "Qabel ma tibdew",
+    "items": [
+      "Kaxxa postali tat-tim biex tibgħat minnha, konnessa taħt <strong>Admin</strong> › <strong>Email addresses</strong>. It-tweġibiet jerġgħu lilha.",
+      "Lista ta' kuntatti. Araw <lists>Contacts and the CRM</lists>.",
+      "L-indirizz postali tagħkom taħt <strong>Newsletter</strong> › <strong>Settings</strong> › <strong>Sending</strong>. Jidher fil-footer ta' kull email."
+    ]
+  },
+  "campaign": {
+    "title": "Ikteb u ibgħat kampanja",
+    "steps": [
+      "Morru għal <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Campaigns</strong> u agħfsu <strong>New campaign</strong>.",
+      "Agħtuha <strong>Name</strong> għat-tim tagħkom, agħżlu lil min <strong>Send to</strong>, agħżlu layout jew disinn taħt <strong>Start from</strong> u agħfsu <strong>Create campaign</strong>.",
+      "Il-paġna tal-kampanja turi x'għadu meħtieġ taħt <strong>Check before sending</strong>. Agħżlu l-indirizz <strong>From</strong> u ikteb is-<strong>Subject</strong> u t-<strong>Preview text</strong>.",
+      "Agħfsu <strong>Write the email</strong>. Tinfetaħ il-bini.",
+      "Żidu blokki — <strong>Heading</strong>, <strong>Text</strong>, <strong>Picture</strong>, <strong>Button</strong>, <strong>Columns</strong> u aktar — u issettjaw il-fonts u l-kuluri taħt <strong>Email style</strong>. Jiġi salvat waqt li taħdmu. Agħfsu <strong>Done</strong> biex terġgħu lura.",
+      "Agħfsu <strong>Send a test to my inbox</strong> u aqrawh kif jaqrah il-wirja.",
+      "Agħfsu <strong>Send…</strong>. Nessie jaqra l-lista u jgħidilkom min jitħalla barra u għaliex. Agħfsu <strong>Send to … people</strong>, jew uża <strong>Schedule…</strong> biex tagħżlu ħin."
+    ],
+    "after": "L-emails jitilqu b'madwar għoxrin kull minuta. Email mibgħut ma jistax jiġi rtirat, u kampanja mibgħuta ma tistax tiġi editjata; uża <strong>Duplicate</strong> biex tibda waħda ġdida minnha.",
+    "figure": {
+      "alt": "Il-bini tan-newsletter b'email magħmul minn intestatura, stampa, test u buttuna, u l-lista tal-blokki ħdejh.",
+      "caption": "Il-bini: il-blokki fuq ix-xellug, l-email kif se tidher fin-nofs."
+    }
+  },
+  "report": {
+    "title": "Araw kif marret kampanja",
+    "text": [
+      "Iftħu kampanja mibgħuta. <strong>Overview</strong> juri kemm fetħu, kklikkjaw, ħarġu u rritornaw, kull wieħed imqabbel mal-medja tagħkom, l-ewwel 24 siegħa, liema links ġew ikklikkjati u għaliex telqu n-nies. <strong>Recipients</strong> jelenka kull persuna u x'għamlet, u <strong>Show</strong> jnaqqsu, pereżempju għal dawk kollha li ma fetħuhiex.",
+      "<strong>Resend…</strong> jerġa' jibgħat il-kampanja lil dawk li ngħaqdu mal-lista minn dakinhar, jew lil dawk li ma fetħuhiex. <strong>Newsletter</strong> › <strong>Performance</strong> iqabbel il-kampanji kollha tagħkom għal perjodu li tagħżlu."
+    ],
+    "figure": {
+      "alt": "Ir-rapport ta' kampanja mibgħuta, b'tiles għal miftuħ, ikklikkjat, ħarġu u rritornaw, u grafu tal-ewwel 24 siegħa.",
+      "caption": "Ir-rapport iqabbel kull kampanja mal-medja tagħkom."
+    }
+  },
+  "followUp": {
+    "title": "Ħalli aġent jagħmel is-segwitu",
+    "text": [
+      "Fuq kampanja, <strong>Who follows up</strong> isemmi aġent, jew <strong>Nobody</strong>. L-aġent jisma' min fetaħ, ikklikkja jew ħareġ, f'batch wieħed f'kull darba, u jista' jikteb lilhom. Kull ma jrid jibgħat jistenna li persuna tapprovah. Issettjaw default għal kull newsletter, jew wieħed għal kull lista, taħt <strong>Settings</strong> › <strong>Who follows up</strong>."
+    ]
+  },
+  "signup": {
+    "title": "Iġbor reġistrazzjonijiet fuq il-websajt tagħkom",
+    "steps": [
+      "Morru għal <strong>Newsletter</strong> › <strong>Signup forms</strong> u agħfsu <strong>New signup form</strong>.",
+      "Agħżlu l-lista li fiha jingħaqdu n-nies taħt <strong>People join</strong> — jew ħallu l-formola jkollha lista ġdida tagħha — u l-<strong>Language</strong>. Agħfsu <strong>Create form</strong>.",
+      "Fuq it-tab <strong>Form</strong>, ikteb xi tgħid il-formola, żid qasam għall-ewwel jew l-aħħar isem jekk trid, agħżel <strong>Look</strong> u agħżel il-kaxxa postali li minnha tasal l-email tal-konferma.",
+      "Fuq <strong>Add to your site</strong>, agħfsu <strong>Copy code</strong> u pejstuh fil-websajt tagħkom, jew aqsmu l-<strong>Link to the form</strong> li jospita Nessie."
+    ],
+    "after": "Kull reġistrazzjoni tiġi kkonfermata b'email qabel ma tgħodd, sabiex ħadd ma jiġi miżjud għax xi ħadd ieħor ikteb l-indirizz tiegħu. It-tab <strong>Signups</strong> juri kull waħda, jimmarka dawk temporanji jew suspettużi, u jista' jerġa' jibgħat il-konferma."
+  },
+  "contact": {
+    "title": "Irċievi messaġġi b'formola ta' kuntatt",
+    "steps": [
+      "Morru għal <strong>Contacts</strong> › <strong>Contact forms</strong> u agħfsu <strong>New contact form</strong>.",
+      "Agħżlu l-lista li fiha jingħaqdu n-nies u l-<strong>Language</strong>, imbagħad agħfsu <strong>Create form</strong>.",
+      "Fuq it-tab <strong>Form</strong>, issettjaw il-<strong>Fields</strong> — email, isem, telefon, messaġġ, għażliet, kaxxi tal-kontroll — u taħt <strong>Tell this mailbox</strong>, agħżlu min jirċievi email għal kull messaġġ.",
+      "Ikkopjaw il-kodiċi minn <strong>Add to your site</strong>, jew aqsmu l-link."
+    ],
+    "after": "Kull messaġġ jinżamm fuq it-tab <strong>Messages</strong>, u l-persuna tiġi assoċjata ma' reġistrazzjoni fis-CRM tagħkom jew miżjuda bħala waħda ġdida. Il-kaxxa tal-marketing qatt ma tkun obbligatorja. Min jimmarkaha jirċievi email ta' konferma, u l-kampanji jilħqu lilu biss wara li jikkonferma."
+  },
+  "words": {
+    "title": "X'tfisser it-termini",
+    "terms": [
+      {
+        "term": "Draft (abbozz)",
+        "meaning": "Kampanja li qed tinkiteb. Tiġi salvata waħedha u ma jitlaq xejn."
+      },
+      {
+        "term": "Scheduled (ippjanata)",
+        "meaning": "Titlaq fil-ħin muri. <strong>Unschedule</strong> terġa' tagħmilha abbozz."
+      },
+      {
+        "term": "Sending (qed titlaq)",
+        "meaning": "Qed titlaq, b'kemm ġew mibgħuta s'issa."
+      },
+      {
+        "term": "Paused (imwaqqfa)",
+        "meaning": "Il-fornitur tal-posta tagħkom talab pawża, jew il-kaxxa postali ma setgħetx tintlaħaq. Il-paġna tgħid meta tkompli."
+      },
+      {
+        "term": "Left out (imħollija barra)",
+        "meaning": "Fil-lista imma mhux mibgħuta lilha: ħarġet mill-lista, ċaħdet il-marketing, kienet tirritorna qabel, m'għandhiex indirizz, jew għandha indirizz duplikat."
+      },
+      {
+        "term": "Taking signups (qed tilqa' reġistrazzjonijiet)",
+        "meaning": "Il-formola tar-reġistrazzjoni taħdem. Tieqaf meta ma jkollhiex lista jew kaxxa postali għall-konferma."
+      }
+    ]
+  },
+  "good": {
+    "title": "Tajjeb li tkunu tafu",
+    "items": [
+      "Kull email għandu footer b'link ta' ħruġ mill-lista u minn kull newsletter tat-tim tagħkom. L-iskrizzjoni tiġi rtirata minnufih.",
+      "L-email jintbagħat fil-lingwa li tikteb bihom. Biss il-footer isegwi l-lingwa mpostata għall-bagħat.",
+      "Kulħadd fit-tim jista' jikteb u jibgħat lil listi tat-tim, minn kaxxa postali minnha huwa permess jibgħat.",
+      "Ir-ritratti jiġu minn folder tad-Documents, li tagħżlu taħt <strong>Settings</strong> › <strong>Pictures</strong>.",
+      "Biex tieqfu l-bots mill-formoli tagħkom, żidu Cloudflare Turnstile jew hCaptcha taħt <strong>Settings</strong> › <strong>Spam protection</strong>."
+    ]
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "purpose": {
+    "title": "À quoi ça sert",
+    "text": [
+      "Le CRM est le registre de votre équipe pour les personnes et les entreprises avec lesquelles vous travaillez : leurs coordonnées, leur étape du cycle de vie, les conversations que vous avez eues et ce que vous avez promis de faire ensuite. Toute personne qui écrit sur un canal devient un contact, si bien que la fiche se remplit toute seule au fil des messages. Les agents lisent et mettent à jour les mêmes fiches, au nom de la personne pour qui ils travaillent."
+    ]
+  },
+  "where": {
+    "title": "Où le trouver",
+    "items": [
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>Personnes</strong> liste tout le monde. Ouvrez la ligne pour afficher chaque étape du cycle de vie séparément.",
+      "Sous <strong>Contacts</strong>, vous trouvez aussi <strong>Pas encore dans votre CRM</strong>, <strong>Formulaires de contact</strong>, vos <strong>Listes</strong> et, s’il y en a, <strong>Suggestions de fusion</strong>.",
+      "<strong>Clients</strong> › <strong>Entreprises</strong> propose <strong>Toutes</strong> pour les sociétés et <strong>Lieux</strong> pour leurs magasins, bureaux et sites.",
+      "Dans une conversation, les informations du client à côté comportent <strong>Ouvrir la personne</strong>."
+    ]
+  },
+  "before": {
+    "title": "Avant de commencer",
+    "items": [
+      "Le CRM de votre équipe est DeepCRM, relié automatiquement à votre équipe. Si une page indique que les fiches clients ne sont pas configurées, un propriétaire ou un administrateur de l’équipe appuie sur <strong>Vérifier la connexion au CRM</strong>, ce qui ouvre la page de l’application DeepCRM."
+    ]
+  },
+  "add": {
+    "title": "Ajouter des contacts",
+    "text": [
+      "Les personnes qui écrivent sur l’un de vos canaux sont ajoutées d’elles-mêmes. Pour ajouter les autres, appuyez sur <strong>+</strong> à côté de <strong>Contacts</strong> et choisissez <strong>Ajouter des contacts</strong>."
+    ],
+    "steps": [
+      "Sous <strong>Comment</strong>, choisissez <strong>À la main</strong>, <strong>Importer</strong> ou <strong>Coller du texte</strong>.",
+      "Pour un import, choisissez la source : <strong>Fichier</strong> accepte un fichier CSV ou Excel avec une ligne par personne et une ligne d’en-tête ; <strong>LinkedIn</strong> accepte le fichier Connexions du téléchargement de données de LinkedIn, et la fenêtre explique comment l’obtenir. Si votre Nessie les propose, vous pouvez aussi lire une audience Mailchimp, ou coller n’importe quel texte contenant des personnes et appuyer sur <strong>Trouver les contacts</strong>.",
+      "Si vous le souhaitez, placez tout le monde dans une liste avec <strong>Ajouter à la liste</strong>.",
+      "Vérifiez qui a été trouvé et décochez ceux que vous ne voulez pas. Personne ne reçoit de message, et une personne déjà dans vos contacts n’est pas ajoutée deux fois.",
+      "Appuyez sur <strong>Ajouter … contacts</strong>, puis sur <strong>Terminé</strong>."
+    ],
+    "figure": {
+      "alt": "La fenêtre Ajouter des contacts avec À la main, Importer et Coller du texte, et les sources d’import Fichier et LinkedIn.",
+      "caption": "Ajoutez des contacts à la main, depuis un fichier ou un export LinkedIn, ou à partir d’un texte collé."
+    }
+  },
+  "lists": {
+    "title": "Regrouper des personnes dans des listes",
+    "text": [
+      "Une liste est un groupe nommé de contacts réunis pour un but précis, comme les invités d’un atelier ou une feuille d’appels. Un contact peut figurer dans plusieurs listes, et toute votre équipe les voit. Appuyez sur <strong>+</strong> à côté de <strong>Contacts</strong> › <strong>Nouvelle liste</strong>, donnez-lui un <strong>Nom</strong> et appuyez sur <strong>Créer la liste</strong>. Ajoutez des personnes avec <strong>Ajouter à la liste</strong> sur leur ligne.",
+      "La page d’une liste est l’endroit d’où vous lancez une <newsletters>newsletter</newsletters> ou un <outreach>envoi groupé</outreach> vers cette liste. Supprimer une liste garde toutes les personnes qu’elle contenait comme contacts."
+    ]
+  },
+  "record": {
+    "title": "Travailler sur la fiche d’une personne",
+    "text": [
+      "Ouvrez quelqu’un depuis <strong>Personnes</strong>. <strong>Vue d’ensemble</strong> montre qui est la personne, ses suivis, la dernière note et ses relations. <strong>Chronologie</strong> est l’historique : appuyez sur <strong>Ajouter une note</strong>, ou sur <strong>Consigner une interaction</strong> pour un appel, une réunion ou un e-mail. <strong>Conversations</strong> liste toutes les conversations avec elle sur tous les canaux, et <strong>Détails</strong> contient ses champs.",
+      "Appuyez sur <strong>Ajouter un suivi</strong> pour une tâche à faire plus tard ; elle apparaît dans <strong>Clients</strong> › <strong>Tâches</strong>. Pour être prévenu quand une fiche change, appuyez sur le bouton en forme d’œil et choisissez <strong>Surveiller les modifications</strong> : indiquez quels changements comptent, et s’il faut vous envoyer un message ou prévenir un agent."
+    ],
+    "figure": {
+      "alt": "La fiche d’une personne dans le CRM, avec ses coordonnées, son étape du cycle de vie, ses suivis et la dernière note.",
+      "caption": "La fiche d’une personne : qui elle est, ce qui s’est passé et ce qui vient ensuite."
+    }
+  },
+  "businesses": {
+    "title": "Entreprises et lieux",
+    "text": [
+      "Allez dans <strong>Entreprises</strong> › <strong>Toutes</strong> et appuyez sur <strong>Ajouter une entreprise</strong>. La fiche d’une entreprise comprend ses <strong>Détails</strong>, ses <strong>Prochaines étapes</strong>, ses <strong>Personnes</strong>, ses <strong>Lieux</strong> et ses <strong>Relations</strong>. Sous <strong>Lieux</strong>, <strong>Ajouter un lieu</strong> enregistre un magasin, un bureau ou un site avec son adresse et son téléphone."
+    ]
+  },
+  "tidy": {
+    "title": "Garder les fiches en ordre",
+    "items": [
+      "<strong>Pas encore dans votre CRM</strong> liste les personnes qui vous ont écrit mais n’ont pas de fiche. Appuyez sur <strong>Lier</strong> pour les rattacher à la bonne personne, ou sur <strong>Créer une personne</strong>.",
+      "<strong>Suggestions de fusion</strong> montre deux contacts qui semblent être la même personne, avec la raison : même téléphone, même e-mail, même nom. Appuyez sur <strong>Examiner</strong>, choisissez lequel garder, puis <strong>Fusionner</strong> ; <strong>Annuler la fusion</strong> revient en arrière. <strong>Pas la même personne</strong> écarte la suggestion.",
+      "Quand un client mentionne un nouveau détail dans un message — un nouveau collègue, un numéro de téléphone — un bloc <strong>Trouvé dans ce message</strong> propose de l’ajouter. Appuyez sur <strong>Ajouter</strong>, ou fermez-le.",
+      "<strong>Champs</strong>, en haut de Personnes et d’Entreprises, permet à un propriétaire ou à un administrateur de l’équipe d’ajouter des champs personnalisés, comme un numéro d’adhérent ou une date de contrat."
+    ]
+  },
+  "words": {
+    "title": "Le sens des mots",
+    "terms": [
+      {
+        "term": "Contact",
+        "meaning": "Toute personne qui a écrit sur un canal connecté, ou que vous avez ajoutée."
+      },
+      {
+        "term": "Personnes",
+        "meaning": "Tout le monde dans votre CRM, avec les e-mails et les numéros depuis lesquels ils écrivent."
+      },
+      {
+        "term": "Pas encore dans votre CRM",
+        "meaning": "Quelqu’un qui a écrit sur un canal mais n’a pas encore de fiche personne dans votre CRM."
+      },
+      {
+        "term": "Entreprise",
+        "meaning": "Une société à qui vous vendez : un prospect ou un client."
+      },
+      {
+        "term": "Lieu",
+        "meaning": "Un endroit que possède une entreprise : un magasin, un bureau, un site."
+      },
+      {
+        "term": "Étape du cycle de vie",
+        "meaning": "Où en est une personne, de prospect à client, selon les étapes propres à votre CRM."
+      },
+      {
+        "term": "Suggestions de fusion",
+        "meaning": "Deux contacts qui sont peut-être la même personne."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bon à savoir",
+    "items": [
+      "Les listes et les contacts appartiennent à l’équipe sélectionnée. Une autre équipe de votre organisation ne les voit pas.",
+      "Fusionner des contacts demande d’être gestionnaire de chaque canal par lequel les contacts sont arrivés.",
+      "Un import ne contacte jamais personne. Le marketing n’atteint une personne qu’une fois son consentement confirmé sur sa fiche.",
+      "Une surveillance de fiche utilise les crédits de votre équipe pour vérifier les modifications à mesure qu’elles arrivent."
+    ]
+  }
+}

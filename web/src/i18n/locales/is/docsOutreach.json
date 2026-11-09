@@ -1,0 +1,130 @@
+{
+  "purpose": {
+    "title": "Til hvers það er",
+    "text": [
+      "Tvær leiðir til að skrifa mörgum viðskiptavinum án þess að einhver skrifi sömu skilaboðin fjörutíu sinnum. <strong>outreach batch</strong> er eitt stutt skilaboð til allra á tengiliðalista, á eina sms- eða tölvupóstrás, yfirfarin og send einu sinni. <strong>Outbox</strong> geymir skilaboð sem umboðsmaður skrifaði, eitt fyrir hverja manneskju, til dæmis kynningu til hvers kaffihúss sem hann fann, og þú yfirferð þau eitt í einu.",
+      "Ekkert fer út fyrr en manneskja ýtir á Send eða tímasetur það. Fyrir hannaðan tölvupóst á heilan lista notarðu <newsletters>fréttabréf</newsletters> í staðinn."
+    ]
+  },
+  "where": {
+    "title": "Hvar þú finnur það",
+    "items": [
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Batches</strong> sýnir hvern hóp, með <strong>New batch</strong> efst.",
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong> geymir texta sem teymið notar aftur.",
+      "Opnaðu tengiliðalista undir <strong>Contacts</strong> og ýttu á <strong>Message this list…</strong> til að byrja hóp á hann. Á mjóum skjá er hann undir <strong>More</strong>.",
+      "<strong>Clients</strong> › <strong>Outbox</strong> er fyrir ofan pósthólfið: <strong>To review</strong>, <strong>Scheduled</strong>, <strong>With the agent</strong>, <strong>Sent</strong> og <strong>Skipped</strong>.",
+      "Þegar umboðsmaður hefur undirbúið skilaboð er kortið hans í samtalinu þínu með <strong>Review in the Outbox</strong>."
+    ]
+  },
+  "before": {
+    "title": "Áður en þú byrjar",
+    "items": [
+      "Sms- eða tölvupóstrás tengd Clients, og heimild til að svara á henni. Sjá <channels>Rásir viðskiptavina</channels>.",
+      "Tengiliðalisti með því fólki sem þú vilt ná til. Sjá <lists>Contacts og CRM</lists>.",
+      "Fyrir markaðsskilaboð: samþykki staðfest á skrá hverrar manneskju. Fólk án þess er sleppt fyrir þig."
+    ]
+  },
+  "batch": {
+    "title": "Sendu skilaboð á lista",
+    "steps": [
+      "Farðu í <strong>Clients</strong> › <strong>Outreach</strong> og ýttu á <strong>New batch</strong>.",
+      "Gefðu honum <strong>Name</strong>. Aðeins teymið þitt sér hann.",
+      "Undir <strong>Send from</strong> velurðu rásina, og undir <strong>To</strong> tengiliðalistann.",
+      "Veldu <strong>Purpose</strong>. <strong>Marketing</strong> nær aðeins til fólks sem hefur staðfest samþykki fyrir markaðssetningu. <strong>Service</strong> er fyrir eitthvað sem fólk þarf að vita, svo sem lokun, og nær aldrei til neins sem svaraði STOP.",
+      "Veldu samþykkt sniðmát, eða veldu <strong>Write my own message</strong> og skrifaðu það sjálfur. Tölvupóstur þarf líka <strong>Subject</strong>. Bættu við reit, til dæmis fornafni, og þá fær hver manneskja sín eigin skilaboð.",
+      "Ýttu á <strong>Create draft</strong>. Síða hópsins opnast og vistar hverja breytingu jafnóðum.",
+      "Til að ná til hverrar manneskju á hennar eigin tungumáli, kveiktu á <strong>Translate for each person</strong>. Undir <strong>When</strong> velurðu <strong>As soon as I press Send</strong> eða <strong>At a time I choose</strong>.",
+      "Ýttu á <strong>Review…</strong>. Nessie les listann og sýnir hver fær skilaboðin, hver fær þau ekki og hvers vegna, eitt sýnishorn á hverju tungumáli og áætlaðan kostnað.",
+      "Ýttu á <strong>Send to … people</strong>, eða <strong>Schedule for … people</strong> ef þú valdir tíma."
+    ],
+    "after": "Skilaboð fara út nokkur í mínútu og þú mátt yfirgefa síðuna. Hvert skilaboð er venjulegt samtal, þannig að svar lendir í Clients-pósthólfinu, merkt hópnum sem það kom frá.",
+    "figure": {
+      "alt": "Gluggi Review and send fyrir hóp, með rás, viðtakendum, fólkinu sem er sleppt og sýnishorni af skilaboðum á hverju tungumáli.",
+      "caption": "Review sýnir nákvæmlega hvað hvert tungumál segir og hver er sleppt, áður en nokkuð fer út."
+    }
+  },
+  "delivery": {
+    "title": "Fylgstu með hópi meðan hann er sendur",
+    "text": [
+      "Opnaðu hópinn úr <strong>Batches</strong>. Síðan telur hvað var sent, svarað, mistókst, ekki sent og óstaðfest, og <strong>Recipients</strong> listar hverja manneskju með því sem gerðist. <strong>Show recipients</strong> þrengir listann, og röð opnar samtal þeirrar manneskju.",
+      "Ef sendingin stöðvast — til dæmis vegna of lítillar sms-inneignar — segir síðan af hverju. Lagaðu það og ýttu á <strong>Resume</strong>. Hlé vegna takmarkana þjónustuveitu heldur áfram af sjálfu sér. Til að stöðva hóp opnarðu <strong>More</strong> › <strong>Stop sending</strong>; skilaboð sem þegar hafa verið send verða ekki tekin til baka."
+    ]
+  },
+  "templates": {
+    "title": "Geymdu texta í sniðmátum",
+    "steps": [
+      "Farðu í <strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong> og ýttu á <strong>New template</strong>.",
+      "Fylltu út <strong>Name</strong>, <strong>What it is for</strong> og <strong>Written first in</strong>, og ýttu á <strong>Create template</strong>.",
+      "Skrifaðu textann fyrir hverja rás. Sms getur verið allt að 1.600 stafir; tölvupóstur hefur efnislínu og skilaboð.",
+      "Ýttu á <strong>Add a language</strong>, eða notaðu <strong>Translate…</strong> á fyrsta tungumálinu, til að bæta við hinum.",
+      "Fyrir WhatsApp opnarðu valmynd textans og velur <strong>Submit for approval</strong>. Meta yfirfer hvern WhatsApp-texta áður en hann getur opnað samtal."
+    ],
+    "after": "Sniðmát má líka setja inn í svar í Inbox með <strong>Insert template</strong>."
+  },
+  "outbox": {
+    "title": "Athugaðu hvað umboðsmaður undirbjó",
+    "steps": [
+      "Í samtali við umboðsmann á sms- eða tölvupóstrás, biddu hann um að undirbúa skilaboð sem þú getur yfirfarið í stað þess að senda þau.",
+      "Umboðsmaðurinn setur inn kort sem segir hversu mörg hann undirbjó. Ýttu á <strong>Review in the Outbox</strong>, eða opnaðu <strong>Clients</strong> › <strong>Outbox</strong> › <strong>To review</strong>.",
+      "Opnaðu skilaboð. <strong>Why this message</strong> sýnir hver þau eru til, hvers vegna umboðsmaðurinn valdi þau og gögnin sem hann fann.",
+      "Breyttu efnislínunni eða textanum ef þú vilt. <strong>Undo my edits</strong> setur útgáfu umboðsmannsins aftur.",
+      "Ýttu á <strong>Send email</strong> eða <strong>Send text</strong>, eða <strong>Schedule…</strong> til að senda það seinna. Næstu skilaboð opnast."
+    ],
+    "after": "Ekki rétt? <strong>Send back to agent…</strong> biður um endurskrif með athugasemd þinni, sem getur átt við öll skilaboð úr sömu beiðni. <strong>Skip</strong> leggur eitt til hliðar; <strong>Review again</strong> sækir það aftur.",
+    "figure": {
+      "alt": "Outbox, með lista yfir undirbúna tölvupósta til yfirferðar og einum opnum við hliðina, sem sýnir hvers vegna umboðsmaðurinn valdi þann viðtakanda.",
+      "caption": "Hver undirbúin skilaboð hafa ástæður og gögn umboðsmannsins, svo þú getir ákveðið hratt."
+    }
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "terms": [
+      {
+        "term": "Draft (Drög)",
+        "meaning": "Hópur sem er í uppsetningu. Ekkert er sent."
+      },
+      {
+        "term": "Proposed (Lagt til)",
+        "meaning": "Umboðsmaður skrifaði hópinn og bíður þess að manneskja samþykki hann."
+      },
+      {
+        "term": "Scheduled (Tímasett)",
+        "meaning": "Hópurinn fer út á sýndum tíma. Hættu við hann til að breyta einhverju."
+      },
+      {
+        "term": "Sending (Sendist)",
+        "meaning": "Skilaboð eru að fara út nokkur í mínútu."
+      },
+      {
+        "term": "Paused (Í bið)",
+        "meaning": "Sendingin hefur stöðvast. Síðan segir hvort hún bíður eftir þér eða heldur áfram af sjálfu sér."
+      },
+      {
+        "term": "Not sent (Ekki sent)",
+        "meaning": "Manneskja á listanum er sleppt, með ástæðu: svaraði STOP, ekkert samþykki, ekkert númer, eða hópur á síðustu 24 klukkustundum."
+      },
+      {
+        "term": "Unconfirmed (Óstaðfest)",
+        "meaning": "Þjónustuveitan tók við skilaboðunum en sagði aldrei hvort þau bárust. Þau eru ekki send aftur, svo enginn fær þau tvisvar."
+      },
+      {
+        "term": "To review (Til yfirferðar)",
+        "meaning": "Undirbúin skilaboð sem bíða manneskju í Outbox."
+      },
+      {
+        "term": "With the agent (Hjá umboðsmanninum)",
+        "meaning": "Skilaboð sem þú sendir til baka með athugasemd og bíða endurskrifs umboðsmannsins."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "Hópur nær mest til 500 manns, og enginn fær meira en einn hóp innan 24 klukkustunda.",
+      "Markaðssms-skilaboð fá línu til að afþakka og markaðstölvupóstar afskráningartengil, bætt við fyrir þig.",
+      "Þegar umboðsmaður leggur til hóp samþykkir stjórnandi þeirrar rásar hann af kortinu í samtalinu sínu.",
+      "Þú getur sett upp WhatsApp-hópa og látið samþykkja sniðmát þeirra, en WhatsApp-hópar eru ekki enn sendir. Notaðu sms eða tölvupóst í bili.",
+      "Outbox virkar fyrir sms- og tölvupóstrásir. Personal Assistant undirbýr ekki Outbox-skilaboð; umboðsmaður á rásinni gerir það."
+    ]
+  }
+}

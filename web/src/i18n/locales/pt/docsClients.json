@@ -1,0 +1,117 @@
+{
+  "purpose": {
+    "title": "Para que serve",
+    "text": [
+      "O Clients é onde vivem todas as conversas com um cliente, seja qual for o canal por onde chegou: email, mensagem de texto, Facebook, Instagram ou o chat do seu site. A sua equipa e os seus agentes trabalham na mesma caixa de entrada, por isso uma pessoa pode ver o que um agente disse, assumir uma conversa e devolvê-la."
+    ]
+  },
+  "where": {
+    "title": "Onde encontrar",
+    "items": [
+      "Carregue em <strong>Clients</strong> no menu principal. Abre-se no <strong>Dashboard</strong>.",
+      "O menu Clients tem <strong>Inbox</strong> com <strong>All</strong>, <strong>Mine</strong> e <strong>Unassigned</strong>, depois uma linha por canal em <strong>Accounts</strong> e uma por fase em <strong>Lifecycle</strong>.",
+      "<strong>Tasks</strong>, no topo do menu, lista os seguimentos que a sua equipa tem de fazer.",
+      "As definições de toda a equipa estão em <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> e <strong>Languages &amp; translation</strong>."
+    ]
+  },
+  "before": {
+    "title": "Antes de começar",
+    "items": [
+      "Na primeira vez que abre o Clients, aparece a opção <strong>Try Clients free for a month</strong>. Não é cobrado nada até escolher um plano.",
+      "As conversas chegam assim que um canal estiver ligado. Um administrador faz isso uma vez; veja <channels>Canais de clientes</channels>."
+    ]
+  },
+  "dashboard": {
+    "title": "Comece o dia no Dashboard",
+    "text": [
+      "O <strong>Dashboard</strong> mostra quantos clientes estão em cada fase do ciclo de vida, os contactos que podem ser a mesma pessoa, as conversas abertas, quem da equipa está online e quantas conversas foram abertas e fechadas recentemente. Cada número abre a lista por trás dele. Uma equipa nova vê aqui um guia de configuração curto: <strong>Connect a channel</strong>, depois <strong>Decide who answers</strong>."
+    ]
+  },
+  "reply": {
+    "title": "Responder a uma conversa",
+    "steps": [
+      "Abra <strong>Inbox</strong> › <strong>Unassigned</strong> para ver o que ninguém assumiu, ou <strong>Mine</strong> para as suas. Use <strong>Show</strong> para ordenar por <strong>Waiting longest</strong>.",
+      "Abra uma conversa. Os dados do cliente estão ao lado: o registo, os outros canais e os emails e números.",
+      "Carregue no botão do responsável e escolha <strong>Assign to me</strong>, para a equipa saber que é sua.",
+      "Escreva na caixa abaixo de <strong>Reply</strong> e carregue em <strong>Send</strong>. Escreva / para inserir uma resposta guardada. No email, <strong>Draft with AI</strong> escreve uma primeira versão para editar.",
+      "Mude para <strong>Note</strong> para deixar algo que só a sua equipa vê, e carregue em <strong>Add note</strong>.",
+      "Quando estiver concluída, carregue em <strong>Resolve</strong>. Se estiver à espera do cliente, escolha <strong>Waiting on customer</strong> na seta ao lado."
+    ],
+    "after": "Uma mensagem que não precisa de resposta, como um agradecimento, pode ser marcada com <strong>No reply needed</strong> no menu, para a conversa deixar de contar como pendente.",
+    "figure": {
+      "alt": "Uma conversa do Facebook na caixa de entrada do Clients depois de Take over, com Resume auto replies por cima das mensagens e a caixa de resposta por baixo.",
+      "caption": "Depois de Take over, responde você; Resume auto replies devolve a conversa ao agente."
+    }
+  },
+  "agents": {
+    "title": "Trabalhar com o agente numa conversa",
+    "text": [
+      "Uma linha acima da caixa de resposta indica o que o agente do canal está a fazer: a responder automaticamente, a preparar respostas para aprovação ou à espera de que lho peçam. Quando o agente tem dúvidas, diz isso ali — <em>pediu ajuda</em> — e a conversa aparece na Inbox.",
+      "Carregue em <strong>Take over</strong> para responder você mesmo; o agente deixa de responder nessa conversa. Carregue em <strong>Resume auto replies</strong> para lhe devolver a conversa, ou em <strong>Resume drafting</strong> no email. Um rascunho à sua espera tem <strong>Review</strong>. <strong>Agent activity</strong> mostra tudo o que o agente fez no canal."
+    ]
+  },
+  "translate": {
+    "title": "Ler e responder em qualquer idioma",
+    "text": [
+      "Defina os idiomas que fala em <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages &amp; translation</strong>, e se as conversas novas são traduzidas automaticamente ou quando o pedir. Numa conversa, <strong>Translate message</strong> mostra uma mensagem no seu idioma e <strong>Show original</strong> volta ao original. Escreva a resposta no seu idioma: a caixa de resposta indica em que idioma o cliente a vai receber, e a Nessie traduz antes de a enviar."
+    ]
+  },
+  "savedReplies": {
+    "title": "Reutilizar respostas com respostas guardadas",
+    "text": [
+      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Saved replies</strong> guarda respostas curtas que a sua equipa dá com frequência. Em qualquer resposta, escreva / ou carregue no botão de respostas guardadas para inserir uma. Tudo o que tiver escrito pode ser guardado com <strong>Save what you wrote as a reply…</strong>; fica guardado como rascunho e aparece na lista depois de publicado."
+    ]
+  },
+  "tasks": {
+    "title": "Acompanhar os seguimentos em Tasks",
+    "text": [
+      "<strong>Tasks</strong> lista as ações que a sua equipa prometeu a um cliente: ligar de volta na sexta-feira, enviar o orçamento. Acrescente uma a partir do registo de uma pessoa ou empresa com <strong>Next steps</strong> ou <strong>Add follow-up</strong>. Filtre por <strong>Assigned to</strong> e <strong>Show</strong> — <strong>Open</strong>, <strong>Overdue</strong> ou <strong>History</strong> — e abra uma tarefa para <strong>Mark done</strong>, escolher uma nova data ou definir um lembrete."
+    ]
+  },
+  "words": {
+    "title": "O que significam as palavras",
+    "terms": [
+      {
+        "term": "Mine (as minhas)",
+        "meaning": "Conversas atribuídas a si."
+      },
+      {
+        "term": "Unassigned (sem responsável)",
+        "meaning": "Conversas que ninguém assumiu ainda."
+      },
+      {
+        "term": "Needs reply (precisa de resposta)",
+        "meaning": "O cliente escreveu por último e está à espera de uma resposta."
+      },
+      {
+        "term": "Waiting on customer (à espera do cliente)",
+        "meaning": "Respondeu e está à espera dele."
+      },
+      {
+        "term": "Resolved (resolvida)",
+        "meaning": "Alguém da equipa a marcou como concluída."
+      },
+      {
+        "term": "Closed after inactivity (fechada por inatividade)",
+        "meaning": "Fechou-se sozinha depois de um tempo sem mensagens."
+      },
+      {
+        "term": "Lifecycle (ciclo de vida)",
+        "meaning": "A fase em que está um cliente, de potencial a cliente, tal como o seu CRM a designa."
+      },
+      {
+        "term": "Delivery unconfirmed (entrega não confirmada)",
+        "meaning": "O canal aceitou a sua resposta, mas nunca disse se chegou."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bom saber",
+    "items": [
+      "Os administradores ligam os canais; toda a equipa pode responder, atribuir e resolver.",
+      "Um agente envia apenas um número limitado de respostas automáticas por hora e por dia para cada conversa; depois pausa e diz isso.",
+      "O Facebook e o Instagram só permitem uma resposta dentro de 24 horas após a última mensagem do cliente. A caixa de resposta indica quando essa janela fechou.",
+      "As caixas de correio ligadas como você estão em <strong>Mailboxes</strong> no mesmo menu. É o seu correio, não a caixa de entrada da equipa."
+    ]
+  }
+}

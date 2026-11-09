@@ -36,7 +36,7 @@
         },
         "crm": {
           "label": "CRM et canaux clients",
-          "summary": "Numéros de téléphone, WhatsApp, SMS, boîtes mail partagées, newsletters, réseaux sociaux."
+          "summary": "Chat de site web, SMS, boîtes mail partagées, newsletters, réseaux sociaux."
         },
         "employees": {
           "label": "Employés numériques",
@@ -130,8 +130,33 @@
     },
     "crm": {
       "navLabel": "CRM et canaux clients",
-      "title": "CRM, numéros de téléphone et tous les canaux clients",
-      "summary": "Un seul CRM pour les personnes et les agents, avec numéros de téléphone, WhatsApp, SMS, boîtes mail partagées, newsletters et réseaux sociaux."
+      "title": "Un CRM et tous les canaux clients, partagés avec vos agents",
+      "summary": "Un seul CRM pour les personnes et les agents, avec chat de site web, SMS, Facebook, Instagram, boîtes mail partagées, newsletters et réseaux sociaux."
+    },
+    "docsClients": {
+      "navLabel": "Boîte Clients",
+      "title": "Répondre aux clients dans la boîte Clients",
+      "summary": "Répondez, attribuez et résolvez les conversations clients de tous les canaux, avec vos agents à vos côtés."
+    },
+    "docsCrm": {
+      "navLabel": "Contacts et CRM",
+      "title": "Contacts et CRM",
+      "summary": "Ajoutez et importez des contacts, tenez des listes et travaillez sur les fiches des personnes et des entreprises que vous servez."
+    },
+    "docsChannels": {
+      "navLabel": "Canaux clients",
+      "title": "Connecter des canaux clients",
+      "summary": "Faites entrer le chat de site web, Facebook, Instagram, l’e-mail partagé et les SMS dans Clients, et choisissez qui répond."
+    },
+    "docsNewsletters": {
+      "navLabel": "Newsletters et formulaires",
+      "title": "Newsletters, formulaires d’inscription et formulaires de contact",
+      "summary": "Créez et envoyez une newsletter à une liste de contacts, voyez ses résultats, et recueillez inscriptions et messages sur votre site web."
+    },
+    "docsOutreach": {
+      "navLabel": "Envois groupés et boîte d'envoi",
+      "title": "Envois groupés et boîte d'envoi",
+      "summary": "Envoyez un message à toute une liste par SMS ou par e-mail, et vérifiez les messages préparés par les agents avant leur départ."
     },
     "employees": {
       "navLabel": "Employés numériques",

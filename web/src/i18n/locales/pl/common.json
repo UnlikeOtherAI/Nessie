@@ -36,7 +36,7 @@
         },
         "crm": {
           "label": "CRM i kanały kontaktu z klientami",
-          "summary": "Numery telefonów, WhatsApp, SMS, wspólne skrzynki e-mail, newslettery, media społecznościowe."
+          "summary": "Czat na stronie, SMS, wspólne skrzynki, newslettery, media społecznościowe."
         },
         "employees": {
           "label": "Cyfrowi pracownicy",
@@ -130,8 +130,33 @@
     },
     "crm": {
       "navLabel": "CRM i kanały kontaktu z klientami",
-      "title": "CRM, numery telefonów i każdy kanał kontaktu z klientem",
-      "summary": "Jeden CRM dla ludzi i agentów, z numerami telefonów, WhatsAppem, SMS-ami, wspólnymi skrzynkami e-mail, newsletterami i mediami społecznościowymi."
+      "title": "CRM i wszystkie kanały klientów, wspólne z Państwa agentami",
+      "summary": "Jeden CRM dla osób i agentów, z czatem na stronie, SMS-ami, Facebookiem, Instagramem, wspólnymi skrzynkami, newsletterami i mediami społecznościowymi."
+    },
+    "docsClients": {
+      "navLabel": "Clients inbox",
+      "title": "Odpowiadaj klientom w Clients inbox",
+      "summary": "Odpowiadaj na rozmowy z klientami z każdego kanału, przypisuj je i zamykaj, z agentami obok Państwa."
+    },
+    "docsCrm": {
+      "navLabel": "Kontakty i CRM",
+      "title": "Kontakty i CRM",
+      "summary": "Dodawaj i importuj kontakty, prowadź listy i pracuj z kartami osób i firm, którym Państwo służą."
+    },
+    "docsChannels": {
+      "navLabel": "Kanały klientów",
+      "title": "Połącz kanały klientów",
+      "summary": "Dołącz czat na stronie, Facebooka, Instagrama, wspólny e-mail i SMS do Clients oraz wybierz, kto odpowiada."
+    },
+    "docsNewsletters": {
+      "navLabel": "Newslettery i formularze",
+      "title": "Newslettery, formularze zapisu i formularze kontaktowe",
+      "summary": "Twórz i wysyłaj newsletter do listy kontaktów, sprawdzaj wyniki i zbieraj zapisy oraz wiadomości na Państwa stronie."
+    },
+    "docsOutreach": {
+      "navLabel": "Wysyłka masowa i Outbox",
+      "title": "Wysyłka masowa i Outbox",
+      "summary": "Wyślij jedną wiadomość do całej listy SMS-em lub e-mailem i sprawdź wiadomości przygotowane przez agentów, zanim wyjdą."
     },
     "employees": {
       "navLabel": "Cyfrowi pracownicy",

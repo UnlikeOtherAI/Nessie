@@ -1,0 +1,115 @@
+{
+  "purpose": {
+    "title": "Mille jaoks see on",
+    "text": [
+      "CRM on teie meeskonna register inimestest ja ettevõtetest, kellega koos töötate: nende andmed, elutsükli etapp, vestlused, mida olete pidanud, ja see, mida lubasite teha järgmisena. Igaüks, kes kirjutab kanalile, saab kontaktiks, nii et kirje täitub ise, kui kliendid kirjutavad. Agendid loevad ja uuendavad samu kirjeid selle inimese nimel, kelle heaks nad töötavad."
+    ]
+  },
+  "where": {
+    "title": "Kust see üles leida",
+    "items": [
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>People</strong> loetleb kõik. Avage rida, et näha iga elutsükli etappi eraldi.",
+      "Jaotises <strong>Contacts</strong> leiate ka <strong>Not in your CRM yet</strong>, <strong>Contact forms</strong>, oma <strong>Lists</strong> ja, kui neid on, <strong>Merge suggestions</strong>.",
+      "<strong>Clients</strong> › <strong>Businesses</strong> sisaldab valikut <strong>All</strong> ettevõtete jaoks ja valikut <strong>Locations</strong> nende poodide, kontorite ja asukohtade jaoks.",
+      "Vestluses on kliendi andmete kõrval <strong>Open person</strong>."
+    ]
+  },
+  "before": {
+    "title": "Enne alustamist",
+    "items": [
+      "Teie meeskonna CRM on DeepCRM, mis on automaatselt ühendatud teie meeskonnaga. Kui leht ütleb, et kliendikirjed pole seadistatud, vajutab meeskonna omanik või administraator nuppu <strong>Check CRM connection</strong>, mis avab DeepCRM-i rakenduse lehe."
+    ]
+  },
+  "add": {
+    "title": "Lisage kontakte",
+    "text": [
+      "Inimesed, kes kirjutavad ühele teie kanalitest, lisatakse ise. Ülejäänud lisamiseks vajutage <strong>Contacts</strong> kõrval nuppu <strong>+</strong> ja valige <strong>Add contacts</strong>."
+    ],
+    "steps": [
+      "Jaotises <strong>How</strong> valige <strong>By hand</strong>, <strong>Import</strong> või <strong>Paste text</strong>.",
+      "Impordi puhul valige allikas: <strong>File</strong> võtab CSV- või Exceli faili, kus on üks rida inimese kohta ja päiserida; <strong>LinkedIn</strong> võtab LinkedIni andmete allalaadimisest saadud faili Connections, ja dialoog näitab, kuidas seda saada. Kus teie Nessie neid pakub, saate lugeda ka Mailchimpi publiku või kleepida mis tahes teksti, kus on inimesi, ja vajutada <strong>Find contacts</strong>.",
+      "Soovi korral lisage kõik nimekirja jaotises <strong>Add to list</strong>.",
+      "Vaadake üle, kes leiti, ja eemaldage linnuke neilt, keda ei soovi. Kedagi ei saadeta sõnumit ja inimest, kes on juba kontakt, ei lisata kaks korda.",
+      "Vajutage <strong>Add … contacts</strong>, seejärel <strong>Done</strong>."
+    ],
+    "figure": {
+      "alt": "Dialoog Add contacts koos valikutega By hand, Import ja Paste text ning impordiallikatega File ja LinkedIn.",
+      "caption": "Lisage kontakte käsitsi, faili või LinkedIni ekspordist või kleebitud tekstist."
+    }
+  },
+  "lists": {
+    "title": "Rühmitage inimesed nimekirjadesse",
+    "text": [
+      "Nimekiri on nimega kontaktide rühm ühe eesmärgi jaoks, näiteks töötoa külalised või helistamise leht. Kontakt võib kuuluda mitmesse nimekirja ja kõik teie meeskonnas näevad neid. Vajutage <strong>Contacts</strong> kõrval nuppu <strong>+</strong> › <strong>New list</strong>, andke sellele <strong>Name</strong> ja vajutage <strong>Create list</strong>. Inimesi lisate nende ridadel oleva nupuga <strong>Add to list</strong>.",
+      "Nimekirja lehel alustate sellele <newsletters>uudiskirja</newsletters> või <outreach>väljaminevate sõnumite partiid</outreach>. Nimekirja kustutamine jätab kõik selles olnud inimesed kontaktidena alles."
+    ]
+  },
+  "record": {
+    "title": "Töötage inimese kirjega",
+    "text": [
+      "Avage keegi jaotisest <strong>People</strong>. <strong>Overview</strong> näitab, kes ta on, tema järelkontaktid, viimast märkmet ja suhteid. <strong>Timeline</strong> on ajalugu: vajutage <strong>Add note</strong> või <strong>Log interaction</strong> kõne, kohtumise või e-kirja kohta. <strong>Conversations</strong> loetleb kõik vestlused temaga kõigis kanalites ja <strong>Details</strong> sisaldab tema välju.",
+      "Vajutage <strong>Add follow-up</strong>, kui on midagi hiljemaks; see ilmub jaotisse <strong>Clients</strong> › <strong>Tasks</strong>. Muudatustest teavitamise saamiseks vajutage silmanuppu ja valige <strong>Watch changes</strong>: öelge, millised muudatused loevad, ja kas saata teile sõnum või teavitada agenti."
+    ],
+    "figure": {
+      "alt": "Inimese kirje CRM-is, koos tema andmete, elutsükli etapi, järelkontaktide ja viimase märkmega.",
+      "caption": "Inimese kirje: kes ta on, mis juhtus ja mis järgmisena tuleb."
+    }
+  },
+  "businesses": {
+    "title": "Ettevõtted ja asukohad",
+    "text": [
+      "Minge <strong>Businesses</strong> › <strong>All</strong> ja vajutage <strong>Add business</strong>. Ettevõtte kirjel on <strong>Details</strong>, <strong>Next steps</strong>, <strong>People</strong>, <strong>Locations</strong> ja <strong>Relationships</strong>. Jaotises <strong>Locations</strong> salvestab <strong>Add location</strong> poe, kontori või asukoha koos aadressi ja telefoniga."
+    ]
+  },
+  "tidy": {
+    "title": "Hoidke kirjed korras",
+    "items": [
+      "<strong>Not in your CRM yet</strong> loetleb inimesed, kes on teile kirjutanud, kuid kellel pole CRM-is kirjet. Vajutage <strong>Link</strong>, et neid õige inimesega siduda, või <strong>Create person</strong>.",
+      "<strong>Merge suggestions</strong> näitab kahte kontakti, mis näivad olevat sama inimene, koos põhjusega — sama telefon, sama e-post või sama nimi. Vajutage <strong>Review</strong>, valige, mis alles jätta, ja <strong>Merge</strong>; <strong>Unmerge</strong> võtab selle tagasi. <strong>Not the same</strong> eemaldab ettepaneku.",
+      "Kui klient mainib sõnumis uut üksikasja — uut kolleegi, telefoninumbrit —, pakub plokk <strong>Found in this message</strong> selle lisamist. Vajutage <strong>Add</strong> või jätke vahele.",
+      "<strong>Fields</strong>, People ja Businesses ülaosas, võimaldab meeskonna omanikul või administraatoril lisada kohandatud välju, nagu liikmenumber või lepingu kuupäev."
+    ]
+  },
+  "words": {
+    "title": "Mida sõnad tähendavad",
+    "terms": [
+      {
+        "term": "Contact (Kontakt)",
+        "meaning": "Igaüks, kes kirjutas ühele ühendatud kanalile või keda lisasite."
+      },
+      {
+        "term": "People (Inimesed)",
+        "meaning": "Kõik teie CRM-is, koos e-posti aadressidega ja numbritega, millelt nad kirjutavad."
+      },
+      {
+        "term": "Not in your CRM yet (CRM-is veel pole)",
+        "meaning": "Keegi, kes kirjutas kanalile, kuid kellel pole veel inimest teie CRM-is."
+      },
+      {
+        "term": "Business (Ettevõte)",
+        "meaning": "Ettevõte, kellele müüte: potentsiaalne klient või klient."
+      },
+      {
+        "term": "Location (Asukoht)",
+        "meaning": "Koht, kus ettevõttel on: pood, kontor, objekt."
+      },
+      {
+        "term": "Lifecycle stage (Elutsükli etapp)",
+        "meaning": "Koht, kus inimene on potentsiaalsest kliendist kliendini, teie CRM-i enda etappide järgi."
+      },
+      {
+        "term": "Merge suggestions (Ühendamise ettepanekud)",
+        "meaning": "Kaks kontakti, mis võivad olla sama inimene."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "Nimekirjad ja kontaktid kuuluvad valitud meeskonnale. Teine teie organisatsiooni meeskond neid ei näe.",
+      "Kontaktide ühendamiseks on vaja iga kanali haldurit, mille kaudu kontaktid tulid.",
+      "Import ei saada kellelegi sõnumit. Turundus jõuab inimesteni alles siis, kui nende nõusolek on kirjel kinnitatud.",
+      "Kirje jälgimine kasutab teie meeskonna krediite, et kontrollida muudatusi nende saabudes."
+    ]
+  }
+}

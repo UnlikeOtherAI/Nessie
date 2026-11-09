@@ -1,0 +1,123 @@
+{
+  "purpose": {
+    "title": "Do czego służy",
+    "text": [
+      "Kanał to adres, pod który piszą Państwa klienci: dymek czatu na stronie, strona na Facebooku lub konto Instagram, wspólny adres e-mail albo numer komórkowy. Po podłączeniu jego wiadomości trafiają do Clients inbox, gdzie odpowiadają zespół i agenci przypisani do kanału."
+    ]
+  },
+  "where": {
+    "title": "Gdzie to znaleźć",
+    "items": [
+      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong> wyświetla wszystkie kanały, z <strong>Add channel</strong> na górze.",
+      "W menu Clients każdy kanał ma własny wiersz pod <strong>Inbox</strong> › <strong>Accounts</strong>.",
+      "Numery komórkowe są w <strong>Admin</strong> › <strong>Phone numbers</strong>, a wspólne adresy e-mail w <strong>Admin</strong> › <strong>Email addresses</strong>."
+    ]
+  },
+  "before": {
+    "title": "Zanim zaczniesz",
+    "items": [
+      "Dodanie kanału wymaga właściciela organizacji lub administratora.",
+      "Dla Facebooka i Instagrama: strona na Facebooku, którą Państwo zarządzają zadaniem Messaging, a dla Instagrama konto profesjonalne połączone z tą stroną.",
+      "Dla e-maila: wspólny adres zespołu podłączony w <strong>Admin</strong> › <strong>Email addresses</strong>."
+    ]
+  },
+  "websiteChat": {
+    "title": "Umieść czat na Państwa stronie",
+    "steps": [
+      "Przejdź do <strong>Channels</strong>, naciśnij <strong>Add channel</strong> i wybierz <strong>Add website chat</strong>.",
+      "Podaj <strong>Name</strong>, dodaj adres strony, jeśli chcą Państwo, i naciśnij <strong>Create</strong>. Otworzy się strona projektu z podglądem na żywo.",
+      "W sekcji <strong>Make it yours</strong> wybierz kolor, ikonę, narożnik, tekst przycisku i wiadomość powitalną.",
+      "W sekcji <strong>Before they write</strong> zdecyduj, czy prosić o imię i e-mail oraz czy odwiedzający muszą zaakceptować regulamin.",
+      "W sekcji <strong>Who answers</strong> dodaj osoby, które odpowiadają, a w <strong>Answers from these folders</strong> foldery Documents, z których agent może odpowiadać. Bez folderu każdy czat trafia do zespołu.",
+      "W sekcji <strong>Keep it safe</strong> dodaj stronę do <strong>Allowed websites</strong> i ustaw, ile automatycznych odpowiedzi dziennie może wysłać.",
+      "W sekcji <strong>Put it on your website</strong> naciśnij <strong>Copy code</strong> i wklej linię do strony tuż przed zamknięciem tagu body."
+    ],
+    "after": "Strona pokazuje <strong>Live on …</strong>, gdy dymek załaduje się na Państwa stronie. Wiadomości trafiają do Clients inbox.",
+    "figure": {
+      "alt": "Strona projektowania czatu na stronie, z krokami po lewej i podglądem na żywo dymka i panelu po prawej.",
+      "caption": "Zaprojektuj dymek i zobacz go tak, jak zobaczą go odwiedzający, a potem skopiuj jedną linię kodu."
+    }
+  },
+  "meta": {
+    "title": "Podłącz Facebooka i Instagrama",
+    "steps": [
+      "W <strong>Add channel</strong> naciśnij <strong>Connect</strong> przy <strong>Facebook &amp; Instagram</strong> i zaloguj się przez Facebooka.",
+      "Wróć do Nessie i zaznacz <strong>Facebook messages</strong> oraz <strong>Instagram messages</strong> dla każdej strony, którą chcą Państwo podłączyć.",
+      "Pozostaw <strong>Send replies from Nessie</strong> włączone, aby odpowiadać z Inbox. Wyłącz, jeśli na razie chcą Państwo tylko czytać — a jeśli inne narzędzie już odpowiada na te konta, najpierw wyłącz je, aby klienci nie dostali dwóch odpowiedzi.",
+      "Naciśnij przycisk, który liczy zaznaczone kanały, na przykład <strong>Connect 2 channels</strong>. Otworzy się strona pierwszego kanału."
+    ],
+    "after": "W przypadku Instagrama włącz <strong>Allow access to messages</strong> w aplikacji Instagram, w sekcji Message controls, bo inaczej wiadomości nie dotrą. Nessie obsługuje wyłącznie wiadomości prywatne, a nie posty ani komentarze."
+  },
+  "email": {
+    "title": "Odpowiadaj z e-maila wspólnej skrzynki",
+    "steps": [
+      "W <strong>Add channel</strong> naciśnij <strong>Choose mailbox</strong> przy <strong>Email</strong>, wybierz skrzynkę zespołu i naciśnij <strong>Add mailbox</strong>. Wszyscy w zespole mogą wtedy czytać jej wspólne wiadomości.",
+      "Kanał zaczyna jako <strong>Read only</strong>. Gdy nic innego nie odpowiada już z tego adresu, uzupełnij <strong>Start sending from Nessie</strong> i naciśnij <strong>Activate sending</strong>.",
+      "W sekcji <strong>Reads incoming mail as</strong> wybierz osobę, która zostaje w zespole; Nessie czyta skrzynkę z jej dostępem."
+    ],
+    "after": "Przy e-mailu agent przygotowuje odpowiedzi, a osoba zawsze naciska Send."
+  },
+  "sms": {
+    "title": "Dodaj numer komórkowy",
+    "text": [
+      "Właściciel organizacji lub administrator dodaje numer w <strong>Admin</strong> › <strong>Phone numbers</strong> › <strong>Add number</strong>: wybiera firmę i kraj, składa wniosek dla tego kraju i czeka na zatwierdzenie, potem wybiera numer i płaci za niego co miesiąc. Wybiera zespół, który z niego korzysta, a w sekcji <strong>Where should incoming texts go?</strong> wskazuje <strong>Clients inbox</strong> albo agenta.",
+      "Teksty są płatne z przedpłaconych kredytów zespołu. Serwer musi mieć skonfigurowane wiadomości tekstowe; jeśli nie ma, strona to mówi."
+    ]
+  },
+  "agents": {
+    "title": "Wybierz, kto odpowiada",
+    "text": [
+      "Na stronie kanału <strong>Who can answer</strong> wymienia osoby: <strong>Responder</strong> czyta i odpowiada, a <strong>Manager</strong> dodatkowo decyduje, kto ma dostęp i jak kanał jest ustawiony. Naciśnij <strong>Add a person</strong>, wybierz <strong>Role</strong> i naciśnij <strong>Add access</strong>.",
+      "W sekcji <strong>Agents</strong> naciśnij <strong>Choose an agent</strong>, wybierz jego rolę i naciśnij <strong>Add agent</strong>. Jeden agent na kanał przygotowuje albo wysyła odpowiedzi. Każdy w zespole może w każdej chwili przejąć od niego rozmowę."
+    ],
+    "figure": {
+      "alt": "Sekcja Agents na stronie kanału, z agentem ustawionym na automatyczne odpowiedzi i trzema rolami do wyboru.",
+      "caption": "Każdy agent na kanale ma jedną rolę, od pomocy na żądanie po automatyczne odpowiedzi."
+    }
+  },
+  "services": {
+    "title": "Pozwól klientom prosić o różne rzeczy",
+    "text": [
+      "Usługa to coś, o co klient może poprosić agenta kanału, na przykład rezerwację stolika albo sprawdzenie zamówienia. W sekcji <strong>Services</strong> naciśnij <strong>Add service</strong>, nazwij ją, napisz jej <strong>Steps</strong>, wypisz <strong>Details the customer gives</strong> i wybierz, czego może używać oraz czy tylko sprawdza, czy coś zmienia. Zaznacz <strong>A person approves each request</strong>, aby widzieć każde żądanie przed jego wykonaniem. Kanał najpierw potrzebuje agenta."
+    ]
+  },
+  "words": {
+    "title": "Co oznaczają słowa",
+    "terms": [
+      {
+        "term": "Helps when asked (Pomaga na żądanie)",
+        "meaning": "Agent czyta i przygotowuje odpowiedzi, gdy ktoś o to poprosi. Osoba zatwierdza wszystko, co wysyła."
+      },
+      {
+        "term": "Drafts for approval (Szkice do zatwierdzenia)",
+        "meaning": "Agent przygotowuje odpowiedź na każdą nową wiadomość. Osoba zatwierdza każdą z nich."
+      },
+      {
+        "term": "Replies automatically (Odpowiada automatycznie)",
+        "meaning": "Agent odpowiada na nowe wiadomości samodzielnie."
+      },
+      {
+        "term": "On request · Draft (Na żądanie · Szkic)",
+        "meaning": "Dwie role przy e-mailu. Agent przygotowuje odpowiedzi; osoba je sprawdza i naciska Send."
+      },
+      {
+        "term": "Read only (Tylko do odczytu)",
+        "meaning": "Wiadomości docierają, ale nikt nie może jeszcze odpowiadać z Nessie."
+      },
+      {
+        "term": "Needs reconnecting (Wymaga ponownego połączenia)",
+        "meaning": "Usługa przestała przyjmować dostęp Nessie. Naciśnij <strong>Reconnect</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Warto wiedzieć",
+    "items": [
+      "WhatsApp nie jest jeszcze dostępny jako kanał Clients.",
+      "Facebook i Instagram pozwalają odpowiedzieć w ciągu 24 godzin od ostatniej wiadomości klienta.",
+      "Agent czatu na stronie czyta tylko foldery, które Państwo wybrali, cokolwiek innego może widzieć gdzie indziej.",
+      "Agent wysyła najwyżej 8 automatycznych odpowiedzi na godzinę i 30 dziennie do jednej rozmowy.",
+      "Skrzynki, które podłączają Państwo jako siebie, przez <strong>Connect a mailbox</strong> w sekcji <strong>Mailboxes</strong>, są Państwa własną pocztą. Nie są kanałem zespołu."
+    ]
+  }
+}

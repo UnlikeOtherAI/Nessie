@@ -36,7 +36,7 @@
         },
         "crm": {
           "label": "CRM dan kanal pelanggan",
-          "summary": "Nomor telepon, WhatsApp, SMS, kotak surat bersama, newsletter, media sosial."
+          "summary": "Chat situs web, teks, kotak surat bersama, newsletter, media sosial."
         },
         "employees": {
           "label": "Karyawan digital",
@@ -130,8 +130,33 @@
     },
     "crm": {
       "navLabel": "CRM dan kanal pelanggan",
-      "title": "CRM, nomor telepon, dan setiap kanal pelanggan",
-      "summary": "Satu CRM untuk orang dan agen, dengan nomor telepon, WhatsApp, SMS, kotak surat bersama, newsletter, dan media sosial."
+      "title": "Satu CRM dan setiap saluran pelanggan, dibagikan dengan agen Anda",
+      "summary": "Satu CRM untuk orang dan agen, dengan chat situs web, pesan teks, Facebook, Instagram, kotak surat bersama, newsletter, dan media sosial."
+    },
+    "docsClients": {
+      "navLabel": "Kotak masuk Clients",
+      "title": "Balas pelanggan di kotak masuk Clients",
+      "summary": "Balas, tugaskan, dan selesaikan percakapan pelanggan dari setiap saluran, dengan agen Anda di samping."
+    },
+    "docsCrm": {
+      "navLabel": "Kontak dan CRM",
+      "title": "Kontak dan CRM",
+      "summary": "Tambahkan dan impor kontak, simpan daftar, dan kelola catatan orang dan bisnis yang Anda layani."
+    },
+    "docsChannels": {
+      "navLabel": "Saluran pelanggan",
+      "title": "Hubungkan saluran pelanggan",
+      "summary": "Bawa chat situs web, Facebook, Instagram, email bersama, dan pesan teks ke Clients, dan pilih siapa yang menjawab."
+    },
+    "docsNewsletters": {
+      "navLabel": "Newsletter dan formulir",
+      "title": "Newsletter, formulir pendaftaran, dan formulir kontak",
+      "summary": "Susun dan kirim newsletter ke daftar kontak, lihat hasilnya, dan kumpulkan pendaftaran serta pesan di situs web Anda."
+    },
+    "docsOutreach": {
+      "navLabel": "Penjangkauan dan Outbox",
+      "title": "Penjangkauan dan Outbox",
+      "summary": "Kirim satu pesan ke seluruh daftar lewat teks atau email, dan periksa pesan yang disiapkan agen sebelum terkirim."
     },
     "employees": {
       "navLabel": "Karyawan digital",

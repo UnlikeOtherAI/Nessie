@@ -1,6 +1,10 @@
 {
   "sales": "vendite",
   "crm": "crm",
+  "clients": "casella-clienti",
+  "customer-channels": "canali-clienti",
+  "newsletters": "newsletter-moduli",
+  "outreach": "invii-massivi",
   "employees": "dipendenti",
   "browsers": "browser",
   "industries": "settori",

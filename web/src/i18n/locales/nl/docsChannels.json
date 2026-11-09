@@ -1,0 +1,123 @@
+{
+  "purpose": {
+    "title": "Waarvoor het dient",
+    "text": [
+      "Een kanaal is een adres waarnaar je klanten schrijven: een chatbubbel op je website, je Facebook-pagina of Instagram-account, een gedeeld e-mailadres of een mobiel nummer. Verbind het één keer en de berichten komen in de inbox van Clients, waar je team en de agents die je op het kanaal zet ze beantwoorden."
+    ]
+  },
+  "where": {
+    "title": "Waar je het vindt",
+    "items": [
+      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong> toont elk kanaal, met bovenaan <strong>Add channel</strong>.",
+      "In het menu Clients heeft elk kanaal een eigen regel onder <strong>Inbox</strong> › <strong>Accounts</strong>.",
+      "Mobiele nummers vind je onder <strong>Admin</strong> › <strong>Phone numbers</strong>, en gedeelde e-mailadressen onder <strong>Admin</strong> › <strong>Email addresses</strong>."
+    ]
+  },
+  "before": {
+    "title": "Voordat je begint",
+    "items": [
+      "Een kanaal toevoegen vraagt om een eigenaar of beheerder van de organisatie.",
+      "Voor Facebook en Instagram: een Facebook-pagina die je beheert met de taak Messaging, en, voor Instagram, een professioneel account dat aan die pagina is gekoppeld.",
+      "Voor e-mail: een gedeeld teamadres dat is verbonden onder <strong>Admin</strong> › <strong>Email addresses</strong>."
+    ]
+  },
+  "websiteChat": {
+    "title": "Zet een chat op je website",
+    "steps": [
+      "Ga naar <strong>Channels</strong>, klik op <strong>Add channel</strong> en kies <strong>Add website chat</strong>.",
+      "Geef het een <strong>Name</strong>, voeg desgewenst je website toe en klik op <strong>Create</strong>. De ontwerppagina opent met een live voorbeeld.",
+      "Kies onder <strong>Make it yours</strong> de kleur, het pictogram, de hoek, de tekst van de knop en het welkomstbericht.",
+      "Bepaal onder <strong>Before they write</strong> of je een naam en e-mailadres vraagt, en of bezoekers je voorwaarden moeten accepteren.",
+      "Voeg onder <strong>Who answers</strong> de mensen toe die antwoorden, en onder <strong>Answers from these folders</strong> de mappen van Documents waaruit de agent mag antwoorden. Zonder map gaat elke chat naar je team.",
+      "Voeg onder <strong>Keep it safe</strong> je site toe bij <strong>Allowed websites</strong> en stel in hoeveel automatische antwoorden per dag er verstuurd mogen worden.",
+      "Klik onder <strong>Put it on your website</strong> op <strong>Copy code</strong> en plak de regel in je site, vlak voor de sluitende body-tag."
+    ],
+    "after": "De pagina toont <strong>Live on …</strong> zodra de bubbel op je site is geladen. Berichten komen in de inbox van Clients terecht.",
+    "figure": {
+      "alt": "De ontwerppagina van de websitechat, met de stappen links en een live voorbeeld van de chatbubbel en het venster rechts.",
+      "caption": "Ontwerp de bubbel en bekijk hem zoals bezoekers hem zien, kopieer daarna één regel code."
+    }
+  },
+  "meta": {
+    "title": "Facebook en Instagram verbinden",
+    "steps": [
+      "Klik bij <strong>Add channel</strong> op <strong>Connect</strong> bij <strong>Facebook &amp; Instagram</strong> en meld je aan met Facebook.",
+      "Vink in Nessie <strong>Facebook messages</strong> en <strong>Instagram messages</strong> aan voor elke pagina die je wilt.",
+      "Laat <strong>Send replies from Nessie</strong> aan om vanuit de Inbox te antwoorden. Zet het uit om voorlopig alleen te lezen — en als een ander hulpmiddel deze accounts al beantwoordt, zet dat eerst uit, zodat klanten niet twee antwoorden krijgen.",
+      "Klik op de knop die de aangevinkte kanalen telt, zoals <strong>Connect 2 channels</strong>. De pagina van het eerste kanaal opent."
+    ],
+    "after": "Voor Instagram zet je <strong>Allow access to messages</strong> aan in de Instagram-app, onder Berichtinstellingen, anders komen er geen berichten binnen. Nessie verwerkt alleen privéberichten, geen posts of reacties."
+  },
+  "email": {
+    "title": "Antwoorden op een gedeeld e-mailadres",
+    "steps": [
+      "Klik bij <strong>Add channel</strong> op <strong>Choose mailbox</strong> bij <strong>Email</strong>, kies de postbus van het team en klik op <strong>Add mailbox</strong>. Iedereen in het team kan daarna de gedeelde berichten lezen.",
+      "Het kanaal begint als <strong>Read only</strong>. Zodra niets anders meer vanuit dat adres antwoordt, vul je <strong>Start sending from Nessie</strong> in en klik je op <strong>Activate sending</strong>.",
+      "Kies onder <strong>Reads incoming mail as</strong> iemand die in het team blijft; Nessie leest de postbus met de toegang van die persoon."
+    ],
+    "after": "Bij e-mail bereidt een agent antwoorden voor en drukt altijd een persoon op Send."
+  },
+  "sms": {
+    "title": "Een mobiel nummer toevoegen",
+    "text": [
+      "Een eigenaar of beheerder van de organisatie voegt een nummer toe onder <strong>Admin</strong> › <strong>Phone numbers</strong> › <strong>Add number</strong>: kies het bedrijf en het land, dien de aanvraag van dat land in en wacht op goedkeuring, kies daarna een nummer en betaal het maandelijks. Kies het team dat het gebruikt, en kies onder <strong>Where should incoming texts go?</strong> de <strong>Clients inbox</strong> of een agent.",
+      "Sms-berichten worden betaald uit de vooraf betaalde credits van het team. Je server moet sms-berichten hebben ingesteld; als dat niet zo is, zegt de pagina dat."
+    ]
+  },
+  "agents": {
+    "title": "Kies wie antwoordt",
+    "text": [
+      "Op de pagina van een kanaal staan onder <strong>Who can answer</strong> de personen: een <strong>Responder</strong> leest en antwoordt, een <strong>Manager</strong> beslist ook wie toegang heeft en hoe het kanaal is ingesteld. Klik op <strong>Add a person</strong>, kies een <strong>Role</strong> en klik op <strong>Add access</strong>.",
+      "Klik onder <strong>Agents</strong> op <strong>Choose an agent</strong>, kies de rol en klik op <strong>Add agent</strong>. Eén agent per kanaal stelt concepten op of antwoordt. Iedereen in het team kan een gesprek op elk moment van de agent overnemen."
+    ],
+    "figure": {
+      "alt": "Het onderdeel Agents op de pagina van een kanaal, met een agent die automatisch antwoordt en de drie rollen om uit te kiezen.",
+      "caption": "Elke agent op een kanaal heeft één rol, van helpen op verzoek tot automatisch antwoorden."
+    }
+  },
+  "services": {
+    "title": "Klanten iets laten aanvragen",
+    "text": [
+      "Een service is iets wat een klant de agent van het kanaal mag vragen te doen, zoals een tafel boeken of een bestelling opzoeken. Klik onder <strong>Services</strong> op <strong>Add service</strong>, geef het een naam, schrijf de <strong>Steps</strong>, noteer de <strong>Details the customer gives</strong>, en kies wat het mag gebruiken en of het alleen iets opzoekt of iets verandert. Vink <strong>A person approves each request</strong> aan om elk verzoek te zien voordat het wordt uitgevoerd. Het kanaal heeft eerst een agent nodig."
+    ]
+  },
+  "words": {
+    "title": "Wat de woorden betekenen",
+    "terms": [
+      {
+        "term": "Helps when asked (Helpt op verzoek)",
+        "meaning": "De agent leest en stelt concepten op wanneer iemand erom vraagt. Een persoon keurt alles goed wat hij verstuurt."
+      },
+      {
+        "term": "Drafts for approval (Concepten ter goedkeuring)",
+        "meaning": "De agent stelt bij elk nieuw bericht een antwoord als concept op. Een persoon keurt elk concept goed."
+      },
+      {
+        "term": "Replies automatically (Antwoordt automatisch)",
+        "meaning": "De agent beantwoordt nieuwe berichten zelfstandig."
+      },
+      {
+        "term": "On request · Draft (Op verzoek · Concept)",
+        "meaning": "De twee rollen voor e-mail. De agent bereidt antwoorden voor; een persoon bekijkt ze en drukt op Send."
+      },
+      {
+        "term": "Read only (Alleen lezen)",
+        "meaning": "Berichten komen binnen, maar niemand kan nog vanuit Nessie antwoorden."
+      },
+      {
+        "term": "Needs reconnecting (Opnieuw verbinden nodig)",
+        "meaning": "De dienst accepteert de toegang van Nessie niet meer. Klik op <strong>Reconnect</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Goed om te weten",
+    "items": [
+      "WhatsApp is nog niet beschikbaar als kanaal in Clients.",
+      "Facebook en Instagram staan een antwoord toe binnen 24 uur na het laatste bericht van de klant.",
+      "Een agent van de websitechat leest alleen de mappen die je hebt gekozen, wat er ook elders te zien is.",
+      "Er worden hoogstens 8 automatische antwoorden per uur en 30 per dag verstuurd naar één gesprek.",
+      "Postvakken die je zelf verbindt, via <strong>Connect a mailbox</strong> onder <strong>Mailboxes</strong>, zijn je eigen post. Het zijn geen teamkanalen."
+    ]
+  }
+}

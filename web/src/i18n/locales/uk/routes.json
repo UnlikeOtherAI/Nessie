@@ -1,6 +1,10 @@
 {
   "sales": "продажі",
   "crm": "crm",
+  "clients": "клієнти",
+  "customer-channels": "канали-клієнтів",
+  "newsletters": "розсилки",
+  "outreach": "охоплення",
   "employees": "співробітники",
   "browsers": "браузери",
   "industries": "галузі",

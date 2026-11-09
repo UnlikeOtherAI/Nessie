@@ -23,7 +23,7 @@ export type GuideCopy = {
 }
 
 /** A published screenshot: `web/public/media/<page>/<name>.webp`, at its pixel size. */
-export type GuideFigure = { height: number; src: string; width: number }
+export type GuideFigure = { height: number; narrow?: GuideFigure; src: string; width: number }
 
 export type GuideSectionSpec<K extends string> = {
   /** The heading's id: English, stable, what docs search and deep links land on. */
@@ -64,6 +64,7 @@ const GuideSection = ({ copy, figure, id, tags }: {
         alt={copy.figure.alt}
         caption={copy.figure.caption}
         height={figure.height}
+        narrow={figure.narrow}
         src={figure.src}
         width={figure.width}
       />

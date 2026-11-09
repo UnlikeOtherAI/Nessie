@@ -1,0 +1,115 @@
+{
+  "purpose": {
+    "title": "Para que serve",
+    "text": [
+      "O CRM é o registo da sua equipa sobre as pessoas e empresas com que trabalha: os dados, a fase do ciclo de vida, as conversas que tiveram e o que prometeram fazer a seguir. Quem escreve para um canal torna-se um contacto, por isso o registo preenche-se sozinho à medida que os clientes escrevem. Os agentes leem e atualizam os mesmos registos, em nome da pessoa para quem trabalham."
+    ]
+  },
+  "where": {
+    "title": "Onde encontrar",
+    "items": [
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>People</strong> lista todos. Abra a linha para ver cada fase do ciclo de vida em separado.",
+      "Em <strong>Contacts</strong> encontra também <strong>Not in your CRM yet</strong>, <strong>Contact forms</strong>, as suas <strong>Lists</strong> e, quando existirem, <strong>Merge suggestions</strong>.",
+      "<strong>Clients</strong> › <strong>Businesses</strong> tem <strong>All</strong> para as empresas e <strong>Locations</strong> para as suas lojas, escritórios e instalações.",
+      "Numa conversa, os dados do cliente ao lado têm <strong>Open person</strong>."
+    ]
+  },
+  "before": {
+    "title": "Antes de começar",
+    "items": [
+      "O CRM da sua equipa é o DeepCRM, ligado automaticamente à sua equipa. Se uma página indicar que os registos de clientes não estão configurados, um proprietário ou administrador da equipa carrega em <strong>Check CRM connection</strong>, que abre a página da aplicação DeepCRM."
+    ]
+  },
+  "add": {
+    "title": "Adicionar contactos",
+    "text": [
+      "As pessoas que escrevem para um dos seus canais são adicionadas sozinhas. Para adicionar as restantes, carregue em <strong>+</strong> ao lado de <strong>Contacts</strong> e escolha <strong>Add contacts</strong>."
+    ],
+    "steps": [
+      "Em <strong>How</strong>, escolha <strong>By hand</strong>, <strong>Import</strong> ou <strong>Paste text</strong>.",
+      "Para uma importação, escolha a origem: <strong>File</strong> aceita um ficheiro CSV ou Excel com uma linha por pessoa e uma linha de cabeçalho; <strong>LinkedIn</strong> aceita o ficheiro Connections da exportação de dados do LinkedIn, e o diálogo mostra como o obter. Onde a sua Nessie os oferecer, pode também ler um público do Mailchimp, ou colar qualquer texto com pessoas e carregar em <strong>Find contacts</strong>.",
+      "Opcionalmente, coloque todos numa lista em <strong>Add to list</strong>.",
+      "Verifique quem foi encontrado e desmarque quem não quer. Ninguém recebe mensagens, e um contacto que já existe não é adicionado duas vezes.",
+      "Carregue em <strong>Add … contacts</strong> e depois em <strong>Done</strong>."
+    ],
+    "figure": {
+      "alt": "O diálogo Add contacts com By hand, Import e Paste text, e as origens de importação File e LinkedIn.",
+      "caption": "Adicione contactos à mão, a partir de um ficheiro ou de uma exportação do LinkedIn, ou a partir de texto colado."
+    }
+  },
+  "lists": {
+    "title": "Agrupar pessoas em listas",
+    "text": [
+      "Uma lista é um grupo de contactos com um nome e um fim, como os convidados de uma oficina ou uma lista de chamadas. Um contacto pode estar em várias listas, e toda a equipa as vê. Carregue em <strong>+</strong> ao lado de <strong>Contacts</strong> › <strong>New list</strong>, dê-lhe um <strong>Name</strong> e carregue em <strong>Create list</strong>. Acrescente pessoas com <strong>Add to list</strong> nas suas linhas.",
+      "A página de uma lista é onde começa uma <newsletters>newsletter</newsletters> ou um <outreach>envio em massa</outreach> para ela. Apagar uma lista mantém todas as pessoas como contactos."
+    ]
+  },
+  "record": {
+    "title": "Trabalhar no registo de uma pessoa",
+    "text": [
+      "Abra alguém a partir de <strong>People</strong>. <strong>Overview</strong> mostra quem é, os seus seguimentos, a última nota e as suas relações. <strong>Timeline</strong> é o histórico: carregue em <strong>Add note</strong>, ou em <strong>Log interaction</strong> para uma chamada, reunião ou email. <strong>Conversations</strong> lista todas as conversas com essa pessoa em todos os canais, e <strong>Details</strong> guarda os seus campos.",
+      "Carregue em <strong>Add follow-up</strong> para algo a fazer mais tarde; aparece em <strong>Clients</strong> › <strong>Tasks</strong>. Para saber quando um registo muda, carregue no botão do olho e escolha <strong>Watch changes</strong>: diga quais as alterações que contam, e se quer ser avisado por mensagem ou se um agente deve ser informado."
+    ],
+    "figure": {
+      "alt": "O registo de uma pessoa no CRM, com os seus dados, fase do ciclo de vida, seguimentos e última nota.",
+      "caption": "O registo de uma pessoa: quem é, o que aconteceu e o que vem a seguir."
+    }
+  },
+  "businesses": {
+    "title": "Empresas e instalações",
+    "text": [
+      "Vá a <strong>Businesses</strong> › <strong>All</strong> e carregue em <strong>Add business</strong>. Um registo de empresa tem os seus <strong>Details</strong>, <strong>Next steps</strong>, <strong>People</strong>, <strong>Locations</strong> e <strong>Relationships</strong>. Em <strong>Locations</strong>, <strong>Add location</strong> regista uma loja, um escritório ou um local com a morada e o telefone."
+    ]
+  },
+  "tidy": {
+    "title": "Manter os registos organizados",
+    "items": [
+      "<strong>Not in your CRM yet</strong> lista as pessoas que lhe escreveram mas ainda não têm registo. Carregue em <strong>Link</strong> para as associar à pessoa certa, ou em <strong>Create person</strong>.",
+      "<strong>Merge suggestions</strong> mostra dois contactos que parecem ser a mesma pessoa, com o motivo — o mesmo telefone, o mesmo email, o mesmo nome. Carregue em <strong>Review</strong>, escolha qual manter e carregue em <strong>Merge</strong>; <strong>Unmerge</strong> desfaz a união. <strong>Not the same</strong> descarta a sugestão.",
+      "Quando um cliente menciona um dado novo numa mensagem — um colega novo, um número de telefone —, um bloco <strong>Found in this message</strong> oferece adicioná-lo. Carregue em <strong>Add</strong>, ou descarte.",
+      "<strong>Fields</strong>, no topo de People e Businesses, permite a um proprietário ou administrador da equipa acrescentar campos personalizados, como um número de sócio ou uma data de contrato."
+    ]
+  },
+  "words": {
+    "title": "O que significam as palavras",
+    "terms": [
+      {
+        "term": "Contact (contacto)",
+        "meaning": "Qualquer pessoa que tenha escrito para um canal ligado, ou que tenha adicionado."
+      },
+      {
+        "term": "People (pessoas)",
+        "meaning": "Todos no seu CRM, com os emails e números a partir dos quais escrevem."
+      },
+      {
+        "term": "Not in your CRM yet (ainda não está no seu CRM)",
+        "meaning": "Alguém que escreveu para um canal mas ainda não tem uma pessoa no seu CRM."
+      },
+      {
+        "term": "Business (empresa)",
+        "meaning": "Uma empresa a quem vende: um potencial cliente ou um cliente."
+      },
+      {
+        "term": "Location (local)",
+        "meaning": "Um sítio que uma empresa tem: uma loja, um escritório, uma instalação."
+      },
+      {
+        "term": "Lifecycle stage (fase do ciclo de vida)",
+        "meaning": "Em que ponto está uma pessoa, de potencial a cliente, nas fases do próprio CRM."
+      },
+      {
+        "term": "Merge suggestions (sugestões de fusão)",
+        "meaning": "Dois contactos que podem ser a mesma pessoa."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bom saber",
+    "items": [
+      "As listas e os contactos pertencem à equipa selecionada. Outra equipa da sua organização não os vê.",
+      "Fundir contactos exige ser gestor de todos os canais por onde os contactos chegaram.",
+      "Uma importação nunca envia mensagens a ninguém. O marketing só chega às pessoas depois de o consentimento estar confirmado no registo.",
+      "Uma vigilância de registo usa os créditos da sua equipa para verificar as alterações à medida que chegam."
+    ]
+  }
+}

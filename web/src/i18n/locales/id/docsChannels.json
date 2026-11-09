@@ -1,0 +1,123 @@
+{
+  "purpose": {
+    "title": "Untuk apa",
+    "text": [
+      "Saluran adalah alamat tempat pelanggan Anda menulis: balon chat di situs web Anda, Halaman Facebook atau akun Instagram Anda, alamat email bersama, atau nomor ponsel. Hubungkan sekali dan pesannya masuk ke kotak masuk Clients, tempat tim Anda dan agen yang Anda tempatkan di saluran itu membalasnya."
+    ]
+  },
+  "where": {
+    "title": "Di mana menemukannya",
+    "items": [
+      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong> menampilkan setiap saluran, dengan <strong>Add channel</strong> di bagian atas.",
+      "Di menu Clients, setiap saluran memiliki barisnya sendiri di bawah <strong>Inbox</strong> › <strong>Accounts</strong>.",
+      "Nomor ponsel ada di <strong>Admin</strong> › <strong>Phone numbers</strong>, dan alamat email bersama ada di <strong>Admin</strong> › <strong>Email addresses</strong>."
+    ]
+  },
+  "before": {
+    "title": "Sebelum memulai",
+    "items": [
+      "Menambahkan saluran memerlukan pemilik atau admin organisasi.",
+      "Untuk Facebook dan Instagram: Halaman Facebook yang Anda kelola dengan tugas Messaging, dan untuk Instagram, akun profesional yang ditautkan ke Halaman itu.",
+      "Untuk email: alamat tim bersama yang terhubung di <strong>Admin</strong> › <strong>Email addresses</strong>."
+    ]
+  },
+  "websiteChat": {
+    "title": "Pasang chat di situs web Anda",
+    "steps": [
+      "Buka <strong>Channels</strong>, tekan <strong>Add channel</strong>, dan pilih <strong>Add website chat</strong>.",
+      "Beri <strong>Name</strong>, tambahkan situs web Anda jika mau, lalu tekan <strong>Create</strong>. Halaman desain terbuka dengan pratinjau langsung.",
+      "Di <strong>Make it yours</strong>, pilih warna, ikon, sudut, teks tombol, dan pesan selamat datang.",
+      "Di <strong>Before they write</strong>, tentukan apakah Anda meminta nama dan email, dan apakah pengunjung harus menyetujui syarat Anda.",
+      "Di <strong>Who answers</strong>, tambahkan orang yang membalas dan, di bawah <strong>Answers from these folders</strong>, folder Documents yang boleh dijawab agen. Tanpa folder, setiap chat diteruskan ke tim Anda.",
+      "Di <strong>Keep it safe</strong>, tambahkan situs Anda di <strong>Allowed websites</strong> dan atur berapa banyak balasan otomatis per hari yang boleh dikirim.",
+      "Di <strong>Put it on your website</strong>, tekan <strong>Copy code</strong> dan tempel baris itu di situs Anda, tepat sebelum tag penutup body."
+    ],
+    "after": "Halaman menampilkan <strong>Live on …</strong> setelah balon dimuat di situs Anda. Pesan masuk ke kotak masuk Clients.",
+    "figure": {
+      "alt": "Halaman desain chat situs web, dengan langkah-langkah di kiri dan pratinjau langsung balon serta panel chat di kanan.",
+      "caption": "Desain balon dan lihat seperti yang akan dilihat pengunjung, lalu salin satu baris kode."
+    }
+  },
+  "meta": {
+    "title": "Hubungkan Facebook dan Instagram",
+    "steps": [
+      "Di <strong>Add channel</strong>, tekan <strong>Connect</strong> pada <strong>Facebook &amp; Instagram</strong> dan masuk dengan Facebook.",
+      "Kembali di Nessie, centang <strong>Facebook messages</strong> dan <strong>Instagram messages</strong> untuk setiap Halaman yang Anda inginkan.",
+      "Biarkan <strong>Send replies from Nessie</strong> aktif untuk membalas dari Inbox. Matikan untuk sekadar membaca untuk sementara — dan jika alat lain sudah membalas akun ini, matikan dulu alat itu, agar pelanggan tidak menerima dua balasan.",
+      "Tekan tombol yang menghitung saluran yang Anda centang, misalnya <strong>Connect 2 channels</strong>. Halaman saluran pertama terbuka."
+    ],
+    "after": "Untuk Instagram, aktifkan <strong>Allow access to messages</strong> di aplikasi Instagram, di bawah Message controls, atau pesan tidak akan masuk. Nessie hanya menangani pesan pribadi, bukan postingan atau komentar."
+  },
+  "email": {
+    "title": "Balas alamat email bersama",
+    "steps": [
+      "Di <strong>Add channel</strong>, tekan <strong>Choose mailbox</strong> pada <strong>Email</strong>, pilih kotak surat tim, lalu tekan <strong>Add mailbox</strong>. Semua anggota tim kemudian dapat membaca pesan bersamanya.",
+      "Saluran mulai sebagai <strong>Read only</strong>. Ketika tidak ada lagi yang membalas dari alamat itu, isi <strong>Start sending from Nessie</strong> dan tekan <strong>Activate sending</strong>.",
+      "Di <strong>Reads incoming mail as</strong>, pilih seseorang yang tetap di tim; Nessie membaca kotak surat dengan aksesnya."
+    ],
+    "after": "Untuk email, agen menyiapkan balasan dan seseorang selalu menekan Send."
+  },
+  "sms": {
+    "title": "Tambahkan nomor ponsel",
+    "text": [
+      "Pemilik atau admin organisasi menambahkan nomor di <strong>Admin</strong> › <strong>Phone numbers</strong> › <strong>Add number</strong>: pilih bisnis dan negara, kirim pengajuan negara dan tunggu persetujuan, lalu pilih nomor dan bayar bulanan. Pilih tim yang menggunakannya dan, di bawah <strong>Where should incoming texts go?</strong>, pilih <strong>Clients inbox</strong> atau agen.",
+      "Pesan teks dibayar dari kredit prabayar tim. Server Anda harus sudah menyiapkan pengiriman pesan teks; jika belum, halaman akan memberi tahu."
+    ]
+  },
+  "agents": {
+    "title": "Pilih siapa yang menjawab",
+    "text": [
+      "Di halaman saluran, <strong>Who can answer</strong> menampilkan orang-orangnya: <strong>Responder</strong> membaca dan membalas, <strong>Manager</strong> juga memutuskan siapa yang punya akses dan bagaimana saluran diatur. Tekan <strong>Add a person</strong>, pilih <strong>Role</strong>, lalu tekan <strong>Add access</strong>.",
+      "Di bawah <strong>Agents</strong>, tekan <strong>Choose an agent</strong>, pilih perannya, lalu tekan <strong>Add agent</strong>. Satu agen per saluran menyusun atau membalas. Siapa pun di tim bisa mengambil alih percakapan dari agen kapan saja."
+    ],
+    "figure": {
+      "alt": "Bagian Agents di halaman saluran, dengan agen yang diatur membalas otomatis dan tiga peran yang bisa dipilih.",
+      "caption": "Setiap agen di saluran memiliki satu peran, dari membantu saat diminta hingga membalas otomatis."
+    }
+  },
+  "services": {
+    "title": "Biarkan pelanggan meminta sesuatu",
+    "text": [
+      "Layanan adalah sesuatu yang boleh diminta pelanggan kepada agen saluran, misalnya memesan meja atau mengecek pesanan. Di bawah <strong>Services</strong>, tekan <strong>Add service</strong>, beri nama, tulis <strong>Steps</strong>-nya, daftar <strong>Details the customer gives</strong>, dan pilih apa yang boleh digunakan serta apakah hanya mengecek atau mengubah sesuatu. Centang <strong>A person approves each request</strong> untuk melihat setiap permintaan sebelum dijalankan. Saluran memerlukan agen terlebih dahulu."
+    ]
+  },
+  "words": {
+    "title": "Arti kata-katanya",
+    "terms": [
+      {
+        "term": "Helps when asked (Membantu saat diminta)",
+        "meaning": "Agen membaca dan menyusun saat seseorang memintanya. Seseorang menyetujui apa pun yang dikirimnya."
+      },
+      {
+        "term": "Drafts for approval (Menyusun untuk disetujui)",
+        "meaning": "Agen menyusun balasan untuk setiap pesan baru. Seseorang menyetujui setiap balasan."
+      },
+      {
+        "term": "Replies automatically (Membalas otomatis)",
+        "meaning": "Agen membalas pesan baru dengan sendirinya."
+      },
+      {
+        "term": "On request · Draft (Atas permintaan · Draf)",
+        "meaning": "Dua peran untuk email. Agen menyiapkan balasan; seseorang meninjau dan menekan Send."
+      },
+      {
+        "term": "Read only (Hanya baca)",
+        "meaning": "Pesan masuk, tetapi belum ada yang bisa membalas dari Nessie."
+      },
+      {
+        "term": "Needs reconnecting (Perlu dihubungkan ulang)",
+        "meaning": "Layanan berhenti menerima akses Nessie. Tekan <strong>Reconnect</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "WhatsApp belum tersedia sebagai saluran Clients.",
+      "Facebook dan Instagram memperbolehkan balasan dalam 24 jam sejak pesan terakhir pelanggan.",
+      "Agen chat situs web hanya membaca folder yang Anda pilih, apa pun yang mungkin dilihatnya di tempat lain.",
+      "Agen mengirim paling banyak 8 balasan otomatis per jam dan 30 per hari ke satu percakapan.",
+      "Kotak surat yang Anda hubungkan sebagai diri sendiri, dengan <strong>Connect a mailbox</strong> di bawah <strong>Mailboxes</strong>, adalah surat Anda sendiri. Itu bukan saluran tim."
+    ]
+  }
+}

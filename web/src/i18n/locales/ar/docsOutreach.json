@@ -1,0 +1,130 @@
+{
+  "purpose": {
+    "title": "ما الغرض منه",
+    "text": [
+      "طريقتان للكتابة إلى عملاء كثيرين دون أن يكتب أحد الرسالة نفسها أربعين مرة. <strong>حملة تواصل</strong> رسالة قصيرة واحدة إلى كل من في قائمة جهات اتصال، عبر قناة رسائل نصية أو بريد إلكتروني واحدة، تُراجع وتُرسل مرة واحدة. أما <strong>Outbox</strong> فيحتوي على رسائل كتبها وكيل لكل شخص على حدة، مثل تعريف بكل مقهى وجده، وتراجعها واحدة تلو الأخرى.",
+      "لا يُرسل شيء حتى يرسله شخص أو يجدوله. للرسالة التصميمية إلى قائمة كاملة، استخدم <newsletters>نشرة بريدية</newsletters> بدلاً من ذلك."
+    ]
+  },
+  "where": {
+    "title": "أين تجده",
+    "items": [
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Batches</strong> يعرض كل الحملات، مع <strong>New batch</strong> في الأعلى.",
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong> يحتوي على الصياغات التي يعيد فريقك استخدامها.",
+      "افتح قائمة جهات اتصال تحت <strong>Contacts</strong> واضغط <strong>Message this list…</strong> لبدء حملة لها. على الشاشات الضيقة يكون ذلك تحت <strong>More</strong>.",
+      "<strong>Clients</strong> › <strong>Outbox</strong> يقع فوق صندوق الوارد: <strong>To review</strong> و<strong>Scheduled</strong> و<strong>With the agent</strong> و<strong>Sent</strong> و<strong>Skipped</strong>.",
+      "عندما يُعد وكيل رسائل، تحمل بطاقته في محادثتك الزر <strong>Review in the Outbox</strong>."
+    ]
+  },
+  "before": {
+    "title": "قبل أن تبدأ",
+    "items": [
+      "قناة رسائل نصية أو بريد إلكتروني متصلة بـ Clients، وصلاحية الرد عليها. راجع <channels>Customer channels</channels>.",
+      "قائمة جهات اتصال تضم من تريد الوصول إليهم. راجع <lists>Contacts and the CRM</lists>.",
+      "بالنسبة إلى الرسائل التسويقية، يجب تأكيد الموافقة في سجل كل شخص. من دون ذلك يُستبعدون لك."
+    ]
+  },
+  "batch": {
+    "title": "إرسال رسالة إلى قائمة",
+    "steps": [
+      "اذهب إلى <strong>Clients</strong> › <strong>Outreach</strong>، واضغط <strong>New batch</strong>.",
+      "أعطها <strong>Name</strong>. لا يراها غير فريقك.",
+      "تحت <strong>Send from</strong>، اختر القناة، وتحت <strong>To</strong>، اختر قائمة جهات الاتصال.",
+      "اختر <strong>Purpose</strong>. يصل <strong>Marketing</strong> فقط إلى من تأكدت موافقتهم التسويقية. و<strong>Service</strong> مخصص لما يحتاج الناس إلى معرفته، مثل إغلاق، ولا يصل أبداً إلى من ردّ بكلمة STOP.",
+      "اختر قالباً معتمداً، أو اختر <strong>Write my own message</strong> واكتب رسالتك. يحتاج البريد الإلكتروني أيضاً إلى <strong>Subject</strong>. أضف حقلاً، مثل الاسم الأول، فيحصل كل شخص على نسخة خاصة به.",
+      "اضغط <strong>Create draft</strong>. تفتح صفحة الحملة وتحفظ كل تغيير تجريه.",
+      "لتصل إلى كل شخص بلغته، فعّل <strong>Translate for each person</strong>. تحت <strong>When</strong>، اختر <strong>As soon as I press Send</strong> أو <strong>At a time I choose</strong>.",
+      "اضغط <strong>Review…</strong>. يقرأ Nessie القائمة ويعرض من يستلم، ومن لا يستلم ولماذا، ونموذجاً لكل لغة، والتكلفة المقدرة.",
+      "اضغط <strong>Send to … people</strong>، أو <strong>Schedule for … people</strong> إن اخترت موعداً."
+    ],
+    "after": "تخرج الرسائل بمعدل بضع رسائل في الدقيقة، ويمكنك مغادرة الصفحة. كل رسالة محادثة عادية، فيصل الرد إلى صندوق وارد Clients، معلّماً بالحملة التي جاء منها.",
+    "figure": {
+      "alt": "حوار Review and send لحملة، وفيه القناة والمستلمون والمستبعدون ونموذج رسالة بكل لغة.",
+      "caption": "تُظهر المراجعة بالضبط ما ستقوله كل لغة، ومن يُستبعد، قبل أن يُرسل أي شيء."
+    }
+  },
+  "delivery": {
+    "title": "متابعة الحملة أثناء إرسالها",
+    "text": [
+      "افتح الحملة من <strong>Batches</strong>. تحسب الصفحة ما أُرسل، وما ردّ عليه أصحابه، وما فشل، وما لم يُرسل، وما لم يُؤكَّد. يعرض <strong>Recipients</strong> كل شخص وما حدث له. يضيّق <strong>Show recipients</strong> القائمة، ويفتح الصف محادثة ذلك الشخص.",
+      "إذا توقف الإرسال — مثلاً بسبب نقص رصيد الرسائل النصية — تذكر الصفحة السبب. عالجه واضغط <strong>Resume</strong>. يستأنف التوقف الناتج عن حد يفرضه المزود وحده. لإيقاف الحملة، افتح <strong>More</strong> › <strong>Stop sending</strong>؛ الرسائل التي أُرسلت لا يمكن استرجاعها."
+    ]
+  },
+  "templates": {
+    "title": "الاحتفاظ بالصياغات في قوالب",
+    "steps": [
+      "اذهب إلى <strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong>، واضغط <strong>New template</strong>.",
+      "املأ <strong>Name</strong> و<strong>What it is for</strong> و<strong>Written first in</strong>، ثم اضغط <strong>Create template</strong>.",
+      "اكتب الصياغة لكل قناة. يمكن أن تصل الرسالة النصية إلى 1,600 حرف؛ أما البريد الإلكتروني فله موضوع ورسالة.",
+      "اضغط <strong>Add a language</strong>، أو استخدم <strong>Translate…</strong> على اللغة الأولى، لإضافة اللغات الأخرى.",
+      "بالنسبة إلى WhatsApp، افتح قائمة الصياغة واختر <strong>Submit for approval</strong>. تراجع Meta كل صياغة WhatsApp قبل أن تفتح محادثة."
+    ],
+    "after": "يمكن أيضاً إدراج القالب في رد في Inbox بالخيار <strong>Insert template</strong>."
+  },
+  "outbox": {
+    "title": "مراجعة ما أعدّه وكيل",
+    "steps": [
+      "في محادثة مع وكيل على قناة رسائل نصية أو بريد إلكتروني، اطلب منه إعداد رسائل لتراجعها بدلاً من إرسالها.",
+      "يرسل الوكيل بطاقة تذكر عدد الرسائل التي أعدّها. اضغط <strong>Review in the Outbox</strong>، أو افتح <strong>Clients</strong> › <strong>Outbox</strong> › <strong>To review</strong>.",
+      "افتح رسالة. يعرض <strong>Why this message</strong> لمن هي، ولماذا اختارها الوكيل، والأدلة التي وجدها.",
+      "عدّل الموضوع أو النص إن أردت. يعيد <strong>Undo my edits</strong> نسخة الوكيل.",
+      "اضغط <strong>Send email</strong> أو <strong>Send text</strong>، أو <strong>Schedule…</strong> لإرسالها لاحقاً. تفتح الرسالة التالية."
+    ],
+    "after": "إن لم تكن الرسالة صحيحة، يطلب <strong>Send back to agent…</strong> إعادة كتابتها مع ملاحظتك، ويمكن أن تنطبق الملاحظة على كل رسالة من الطلب نفسه. يبعد <strong>Skip</strong> رسالة جانباً؛ ويعيدها <strong>Review again</strong>.",
+    "figure": {
+      "alt": "Outbox، وفيه قائمة رسائل بريد معدة للمراجعة، وإحداها مفتوحة بجانبها، وتظهر فيها أسباب اختيار الوكيل لذلك الشخص.",
+      "caption": "تحمل كل رسالة معدة أسباب الوكيل وأدلته، لتقرر بسرعة."
+    }
+  },
+  "words": {
+    "title": "معاني الكلمات",
+    "terms": [
+      {
+        "term": "Draft (مسودة)",
+        "meaning": "حملة قيد الإعداد. لا يُرسل شيء."
+      },
+      {
+        "term": "Proposed (مقترحة)",
+        "meaning": "كتب وكيل الحملة وينتظر موافقة شخص عليها."
+      },
+      {
+        "term": "Scheduled (مجدولة)",
+        "meaning": "تخرج الحملة في الوقت المعروض. ألغِ الجدولة لتغيير أي شيء."
+      },
+      {
+        "term": "Sending (جارٍ الإرسال)",
+        "meaning": "الرسائل تخرج بمعدل بضع رسائل في الدقيقة."
+      },
+      {
+        "term": "Paused (متوقفة)",
+        "meaning": "توقف الإرسال. تذكر الصفحة هل ينتظر إذنك أم يستأنف وحده."
+      },
+      {
+        "term": "Not sent (لم تُرسل)",
+        "meaning": "استُبعد شخص من القائمة، والسبب معروض: ردّ بكلمة STOP، أو لا توجد موافقة، أو لا يوجد رقم، أو حملة خلال آخر 24 ساعة."
+      },
+      {
+        "term": "Unconfirmed (غير مؤكدة)",
+        "meaning": "أخذ المزود الرسالة لكنه لم يذكر أبداً إن كانت قد وصلت. لا تُعاد إرسالها، فلا يتلقاها أحد مرتين."
+      },
+      {
+        "term": "To review (للمراجعة)",
+        "meaning": "رسالة معدة تنتظر شخصاً في Outbox."
+      },
+      {
+        "term": "With the agent (لدى الوكيل)",
+        "meaning": "رسالة أعدتها إليه بملاحظة، تنتظر إعادة كتابة الوكيل."
+      }
+    ]
+  },
+  "good": {
+    "title": "معلومات مفيدة",
+    "items": [
+      "تصل الحملة إلى 500 شخص كحد أقصى، ولا يتلقى أحد أكثر من حملة واحدة خلال 24 ساعة.",
+      "تُضاف لك تلقائياً في الرسائل التسويقية النصية سطر لإيقاف الاشتراك، وفي رسائل البريد التسويقية رابط لإلغاء الاشتراك.",
+      "عندما يقترح وكيل حملة، يوافق عليها مدير تلك القناة من البطاقة في محادثته.",
+      "يمكنك إعداد حملات WhatsApp والحصول على موافقة قوالبها، لكن حملات WhatsApp لا تُسلَّم بعد. استخدم الرسائل النصية أو البريد الإلكتروني حتى ذلك الحين.",
+      "يعمل Outbox مع قنوات الرسائل النصية والبريد الإلكتروني. لا يعدّ Personal Assistant رسائل Outbox؛ بل يعدّها وكيل على القناة."
+    ]
+  }
+}

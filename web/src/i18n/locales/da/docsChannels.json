@@ -1,0 +1,123 @@
+{
+  "purpose": {
+    "title": "Hvad det er til",
+    "text": [
+      "En kanal er en adresse, dine kunder skriver til: en chatboble på din hjemmeside, din Facebook-side eller Instagram-konto, en fælles e-mailadresse eller et mobilnummer. Forbind den én gang, og dens beskeder ankommer i Clients-indbakken, hvor dit team og de agenter, du sætter på kanalen, svarer på dem."
+    ]
+  },
+  "where": {
+    "title": "Sådan finder du det",
+    "items": [
+      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong> viser hver kanal, med <strong>Add channel</strong> øverst.",
+      "I Clients-menuen har hver kanal sin egen række under <strong>Inbox</strong> › <strong>Accounts</strong>.",
+      "Mobilnumre ligger under <strong>Admin</strong> › <strong>Phone numbers</strong>, og fælles e-mailadresser under <strong>Admin</strong> › <strong>Email addresses</strong>."
+    ]
+  },
+  "before": {
+    "title": "Før du begynder",
+    "items": [
+      "At tilføje en kanal kræver en ejer eller administrator af organisationen.",
+      "Til Facebook og Instagram: en Facebook-side, du administrerer med opgaven Messaging, og for Instagram en professionel konto knyttet til den side.",
+      "Til e-mail: en fælles teamadresse, forbundet under <strong>Admin</strong> › <strong>Email addresses</strong>."
+    ]
+  },
+  "websiteChat": {
+    "title": "Sæt en chat på din hjemmeside",
+    "steps": [
+      "Gå til <strong>Channels</strong>, tryk på <strong>Add channel</strong> og vælg <strong>Add website chat</strong>.",
+      "Giv den et <strong>Name</strong>, tilføj din hjemmeside, hvis du vil, og tryk på <strong>Create</strong>. Designsiden åbner med et live-eksempel.",
+      "Under <strong>Make it yours</strong> vælger du farve, ikon, hjørne, knaptekst og velkomstbesked.",
+      "Under <strong>Before they write</strong> bestemmer du, om du vil bede om navn og e-mail, og om besøgende skal acceptere dine vilkår.",
+      "Under <strong>Who answers</strong> tilføjer du de personer, der svarer, og under <strong>Answers from these folders</strong> de Documents-mapper, agenten må svare ud fra. Uden en mappe går hver chat til dit team.",
+      "Under <strong>Keep it safe</strong> tilføjer du din side under <strong>Allowed websites</strong> og angiver, hvor mange automatiske svar den må sende pr. dag.",
+      "Under <strong>Put it on your website</strong> trykker du på <strong>Copy code</strong> og indsætter linjen på din side, lige før den afsluttende body-tag."
+    ],
+    "after": "Siden viser <strong>Live on …</strong>, når boblen er indlæst på din side. Beskeder ankommer i Clients-indbakken.",
+    "figure": {
+      "alt": "Designsiden for websitechatten, med trinene til venstre og et live-eksempel af chatboblen og panelet til højre.",
+      "caption": "Design boblen og se den, som besøgende ser den, og kopier derefter én linje kode."
+    }
+  },
+  "meta": {
+    "title": "Forbind Facebook og Instagram",
+    "steps": [
+      "Under <strong>Add channel</strong> trykker du på <strong>Connect</strong> ved <strong>Facebook &amp; Instagram</strong> og logger ind med Facebook.",
+      "Tilbage i Nessie sætter du flueben ved <strong>Facebook messages</strong> og <strong>Instagram messages</strong> for hver side, du vil have.",
+      "Lad <strong>Send replies from Nessie</strong> være slået til for at svare fra Inbox. Slå det fra for kun at læse foreløbigt — og hvis et andet værktøj allerede svarer på disse konti, så slå det fra først, så kunder ikke får to svar.",
+      "Tryk på knappen, der tæller de kanaler, du har markeret, fx <strong>Connect 2 channels</strong>. Den første kanals side åbner."
+    ],
+    "after": "Til Instagram skal du slå <strong>Allow access to messages</strong> til i Instagram-appen, under beskedkontrol, ellers kommer der ingen beskeder. Nessie håndterer kun private beskeder, ikke opslag eller kommentarer."
+  },
+  "email": {
+    "title": "Svar på en fælles e-mailadresse",
+    "steps": [
+      "Under <strong>Add channel</strong> trykker du på <strong>Choose mailbox</strong> ved <strong>Email</strong>, vælger teamets postkasse og trykker på <strong>Add mailbox</strong>. Alle i teamet kan derefter læse dens fælles beskeder.",
+      "Kanalen starter som <strong>Read only</strong>. Når intet andet svarer fra den adresse længere, udfylder du <strong>Start sending from Nessie</strong> og trykker på <strong>Activate sending</strong>.",
+      "Under <strong>Reads incoming mail as</strong> vælger du en, der bliver i teamet; Nessie læser postkassen med den persons adgang."
+    ],
+    "after": "Ved e-mail udarbejder en agent svar, og en person trykker altid på Send."
+  },
+  "sms": {
+    "title": "Tilføj et mobilnummer",
+    "text": [
+      "En ejer eller administrator af organisationen tilføjer et nummer under <strong>Admin</strong> › <strong>Phone numbers</strong> › <strong>Add number</strong>: vælg virksomhed og land, send landets ansøgning og vent på godkendelse, vælg derefter et nummer og betal for det månedligt. Vælg det team, der bruger det, og under <strong>Where should incoming texts go?</strong> vælg <strong>Clients inbox</strong> eller en agent.",
+      "Sms'er betales af teamets forudbetalte kreditter. Din server skal have sms sat op; hvis ikke, siger siden det."
+    ]
+  },
+  "agents": {
+    "title": "Vælg, hvem der svarer",
+    "text": [
+      "På en kanals side lister <strong>Who can answer</strong> personerne: en <strong>Responder</strong> læser og svarer, en <strong>Manager</strong> bestemmer også, hvem der har adgang, og hvordan kanalen er sat op. Tryk på <strong>Add a person</strong>, vælg en <strong>Role</strong> og tryk på <strong>Add access</strong>.",
+      "Under <strong>Agents</strong> trykker du på <strong>Choose an agent</strong>, vælger dens rolle og trykker på <strong>Add agent</strong>. Én agent pr. kanal udarbejder eller svarer. Alle i teamet kan til enhver tid overtage en samtale fra den."
+    ],
+    "figure": {
+      "alt": "Afsnittet Agents på en kanals side, med en agent sat til at svare automatisk og de tre roller at vælge imellem.",
+      "caption": "Hver agent på en kanal har én rolle, fra at hjælpe efter behov til at svare automatisk."
+    }
+  },
+  "services": {
+    "title": "Lad kunder bede om ting",
+    "text": [
+      "En service er noget, en kunde må bede kanalens agent om at gøre, fx bestille et bord eller slå en ordre op. Under <strong>Services</strong> trykker du på <strong>Add service</strong>, giver den et navn, skriver dens <strong>Steps</strong>, noterer <strong>Details the customer gives</strong>, og vælger, hvad den må bruge, og om den kun slår op eller ændrer noget. Sæt flueben ved <strong>A person approves each request</strong> for at se hver anmodning, før den kører. Kanalen skal have en agent først."
+    ]
+  },
+  "words": {
+    "title": "Hvad ordene betyder",
+    "terms": [
+      {
+        "term": "Helps when asked (Hjælper efter behov)",
+        "meaning": "Agenten læser og udarbejder, når nogen beder den om det. En person godkender alt, den sender."
+      },
+      {
+        "term": "Drafts for approval (Udkast til godkendelse)",
+        "meaning": "Agenten udarbejder et svar på hver ny besked. En person godkender hvert enkelt."
+      },
+      {
+        "term": "Replies automatically (Svarer automatisk)",
+        "meaning": "Agenten besvarer nye beskeder af sig selv."
+      },
+      {
+        "term": "On request · Draft (Efter behov · Udkast)",
+        "meaning": "De to roller på e-mail. Agenten udarbejder svar; en person gennemgår dem og trykker på Send."
+      },
+      {
+        "term": "Read only (Kun læsning)",
+        "meaning": "Beskeder ankommer, men ingen kan endnu svare fra Nessie."
+      },
+      {
+        "term": "Needs reconnecting (Skal forbindes igen)",
+        "meaning": "Tjenesten accepterer ikke længere Nessies adgang. Tryk på <strong>Reconnect</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Godt at vide",
+    "items": [
+      "WhatsApp er endnu ikke tilgængelig som Clients-kanal.",
+      "Facebook og Instagram tillader et svar inden for 24 timer efter kundens sidste besked.",
+      "En websitechat-agent læser kun de mapper, du har valgt, uanset hvad den ellers kan se.",
+      "En agent sender højst 8 automatiske svar i timen og 30 om dagen til én samtale.",
+      "Postkasser, du forbinder som dig selv med <strong>Connect a mailbox</strong> under <strong>Mailboxes</strong>, er din egen post. De er ikke en teamkanal."
+    ]
+  }
+}

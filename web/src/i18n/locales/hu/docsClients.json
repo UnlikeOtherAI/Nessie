@@ -1,0 +1,117 @@
+{
+  "purpose": {
+    "title": "Mire való",
+    "text": [
+      "A Clients az a hely, ahol minden ügyféllel folytatott beszélgetés él, bármelyik csatornán érkezett is: e-mailben, SMS-ben, Facebookon, Instagramon vagy a weboldalán lévő csevegőn. A csapata és az ügynökei ugyanabban a postafiókban dolgoznak, így valaki láthatja, mit mondott az ügynök, átveheti a beszélgetést, és vissza is adhatja."
+    ]
+  },
+  "where": {
+    "title": "Hol találja",
+    "items": [
+      "Nyomja meg a <strong>Clients</strong> menüpontot a fő navigációban. Megnyílik a <strong>Dashboard</strong>.",
+      "A Clients menüben: <strong>Inbox</strong>, alatta <strong>All</strong>, <strong>Mine</strong> és <strong>Unassigned</strong>, majd csatornánként egy sor az <strong>Accounts</strong> alatt, és fázisonként egy a <strong>Lifecycle</strong> alatt.",
+      "A menü tetején lévő <strong>Tasks</strong> a csapata által elvégzendő teendőket listázza.",
+      "A teljes csapat beállításai az <strong>Admin</strong> › <strong>Clients</strong> alatt vannak: <strong>Channels</strong>, <strong>Saved replies</strong> és <strong>Languages &amp; translation</strong>."
+    ]
+  },
+  "before": {
+    "title": "Mielőtt elkezdi",
+    "items": [
+      "Az első alkalommal, amikor megnyitja a Clients-et, az ajánlja: <strong>Try Clients free for a month</strong>. Egy csomag kiválasztásáig semmit nem számláznak.",
+      "A beszélgetések akkor érkeznek, amikor a csatorna csatlakoztatva van. Ezt egy adminisztrátor egyszer végzi el; lásd <channels>Ügyfélcsatornák</channels>."
+    ]
+  },
+  "dashboard": {
+    "title": "Kezdje a napot a Dashboardon",
+    "text": [
+      "A <strong>Dashboard</strong> megmutatja, hány ügyfél van az egyes életciklus-fázisokban, a kapcsolatokat, amelyek lehet, hogy ugyanazok az emberek, a nyitott beszélgetéseket, hogy ki van online a csapatban, és hányat nyitottak és zártak mostanában. Minden szám megnyitja mögötte lévő listát. Egy új csapat itt egy rövid beállítási útmutatót lát: <strong>Connect a channel</strong>, majd <strong>Decide who answers</strong>."
+    ]
+  },
+  "reply": {
+    "title": "Válaszoljon egy beszélgetésre",
+    "steps": [
+      "Nyissa meg az <strong>Inbox</strong> › <strong>Unassigned</strong> menüpontot, hogy lássa, amit senki nem vett át, vagy a <strong>Mine</strong>-t a sajátjaiért. A <strong>Show</strong> segítségével rendezzen a <strong>Waiting longest</strong> szerint.",
+      "Nyisson meg egy beszélgetést. Mellette az ügyfél adatai láthatók: a rekordja, a többi csatornája, valamint az e-mail címei és számai.",
+      "Nyomja meg a felelős gombot, és válassza az <strong>Assign to me</strong> lehetőséget, hogy a csapat tudja, hogy az öné.",
+      "Írjon a <strong>Reply</strong> alatti dobozba, és nyomja meg a <strong>Send</strong> gombot. Mentett válasz beszúrásához írjon /-t. E-mailben a <strong>Draft with AI</strong> ír egy első változatot, amelyet szerkeszthet.",
+      "Váltson a <strong>Note</strong> lapra, ha valamit csak a csapata láthat, és nyomja meg az <strong>Add note</strong> gombot.",
+      "Ha kész, nyomja meg a <strong>Resolve</strong> gombot. Ha az ügyfélre vár, a mellette lévő nyíl menüjéből válassza a <strong>Waiting on customer</strong> lehetőséget."
+    ],
+    "after": "Olyan üzenetet, amire nem kell válaszolni, például köszönetet, a menüjéből meg lehet jelölni a <strong>No reply needed</strong> lehetőséggel, így a beszélgetés nem számít tovább válaszra várónak.",
+    "figure": {
+      "alt": "Egy Facebook-beszélgetés a Clients postafiókban a Take over után, az üzenetek felett a Resume auto replies gombbal, alatta a válaszdobozzal.",
+      "caption": "A Take over után Ön válaszol; a Resume auto replies visszaadja a beszélgetést az ügynöknek."
+    }
+  },
+  "agents": {
+    "title": "Dolgozzon az ügynökkel egy beszélgetésben",
+    "text": [
+      "A válaszdoboz felett egy sor mutatja, mit csinál a csatorna ügynöke: automatikusan válaszol, jóváhagyásra választ fogalmaz, vagy vár, amíg kérik. Ha az ügynök bizonytalan, ezt is itt jelzi – <em>asked for help</em> – és a beszélgetés megjelenik az Inbox-ban.",
+      "Nyomja meg a <strong>Take over</strong> gombot, ha ön válaszol; az ügynök ebben a beszélgetésben nem válaszol tovább. A <strong>Resume auto replies</strong> gombbal visszaadhatja neki, e-mailben a <strong>Resume drafting</strong> gombbal. Az Önre váró vázlatnál a <strong>Review</strong> található. Az <strong>Agent activity</strong> mutat mindent, amit az ügynök a csatornán tett."
+    ]
+  },
+  "translate": {
+    "title": "Olvasson és válaszoljon bármely nyelven",
+    "text": [
+      "A nyelveket, amelyeken beszél, az <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages &amp; translation</strong> alatt állítsa be, valamint azt, hogy az új beszélgetések automatikusan fordítódjanak-e, vagy amikor kéri. Egy beszélgetésben a <strong>Translate message</strong> megmutatja az üzenetet az Ön nyelvén, a <strong>Show original</strong> pedig visszaad az eredetihez. Írja a válaszát a saját nyelvén: a válaszdoboz megmondja, milyen nyelven kapja meg az ügyfél, és a Nessie a küldés előtt lefordítja."
+    ]
+  },
+  "savedReplies": {
+    "title": "Használja újra a mentett válaszokat",
+    "text": [
+      "Az <strong>Admin</strong> › <strong>Clients</strong> › <strong>Saved replies</strong> rövid válaszokat tartalmaz, amelyeket a csapata gyakran ad. Bármely válaszban írjon /-t, vagy nyomja meg a mentett válaszok gombját egy beszúrásához. Amit már megírt, azt a <strong>Save what you wrote as a reply…</strong> gombbal elmentheti; vázlatként kerül mentésre, és közzététel után megjelenik a listában."
+    ]
+  },
+  "tasks": {
+    "title": "Kövesse nyomon a teendőket a Tasks-ban",
+    "text": [
+      "A <strong>Tasks</strong> azokat a lépéseket listázza, amelyeket a csapata ígért az ügyfélnek: visszahívás pénteken, árajánlat küldése. Egy személy vagy vállalkozás rekordjából adjon hozzá egyet a <strong>Next steps</strong> vagy az <strong>Add follow-up</strong> gombbal. Szűrjön a <strong>Assigned to</strong> mezővel, és a <strong>Show</strong> alatt válasszon – <strong>Open</strong>, <strong>Overdue</strong> vagy <strong>History</strong> –, majd nyisson meg egy feladatot a <strong>Mark done</strong> megnyomásához, új dátum választásához vagy emlékeztető beállításához."
+    ]
+  },
+  "words": {
+    "title": "Mit jelentenek a szavak",
+    "terms": [
+      {
+        "term": "Mine (Saját)",
+        "meaning": "Önhöz rendelt beszélgetések."
+      },
+      {
+        "term": "Unassigned (Hozzárendeletlen)",
+        "meaning": "Olyan beszélgetések, amelyeket még senki nem vett át."
+      },
+      {
+        "term": "Needs reply (Választ igényel)",
+        "meaning": "Az ügyfél írt utoljára, és válaszra vár."
+      },
+      {
+        "term": "Waiting on customer (Az ügyfélre vár)",
+        "meaning": "Ön válaszolt, és az ügyfélre vár."
+      },
+      {
+        "term": "Resolved (Lezárva)",
+        "meaning": "Valaki a csapatból késznek jelölte."
+      },
+      {
+        "term": "Closed after inactivity (Inaktivitás miatt lezárva)",
+        "meaning": "Magától zárult le egy idő után, üzenetek nélkül."
+      },
+      {
+        "term": "Lifecycle (Életciklus)",
+        "meaning": "Az a fázis, amelyben az ügyfél tart, a potenciálistól az ügyfélig, a CRM-ben használt néven."
+      },
+      {
+        "term": "Delivery unconfirmed (Kézbesítés nem igazolt)",
+        "meaning": "A csatorna elfogadta a válaszát, de soha nem jelezte, hogy megérkezett-e."
+      }
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "A csatornákat adminisztrátorok kapcsolják össze; a csapat bármely tagja válaszolhat, hozzárendelhet és lezárhat.",
+      "Az ügynök egy beszélgetésbe óránként és naponta csak korlátozott számú automatikus választ küld, majd szünetel, és ezt jelzi.",
+      "A Facebook és az Instagram csak az ügyfél utolsó üzenetétől számított 24 órán belül engedi a választ. A válaszdoboz jelzi, ha ez az időszak lezárult.",
+      "Az Ön nevén csatlakoztatott postafiókok ugyanebben a menüben a <strong>Mailboxes</strong> alatt vannak. Ezek az Ön saját levelei, nem a csapat postafiókja."
+    ]
+  }
+}

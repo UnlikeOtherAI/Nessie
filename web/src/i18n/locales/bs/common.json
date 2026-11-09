@@ -36,7 +36,7 @@
         },
         "crm": {
           "label": "CRM i kanali komunikacije s kupcima",
-          "summary": "Telefonski brojevi, WhatsApp, SMS, zajedničke e-mail adrese, newsletteri, društvene mreže."
+          "summary": "Chat na web stranici, tekst, zajednički sandučići, newsletteri, društvene mreže."
         },
         "employees": {
           "label": "Digitalni zaposlenici",
@@ -130,8 +130,33 @@
     },
     "crm": {
       "navLabel": "CRM i kanali komunikacije s kupcima",
-      "title": "CRM, telefonski brojevi i svi kanali komunikacije s kupcima",
-      "summary": "Jedan CRM za ljude i agente, s telefonskim brojevima, WhatsApp porukama, SMS-om, zajedničkim e-mail adresama, newsletterima i društvenim mrežama."
+      "title": "CRM i svi kanali za kupce, zajednički s vašim agentima",
+      "summary": "Jedan CRM za ljude i agente, s chatom na web stranici, tekstualnim porukama, Facebookom, Instagramom, zajedničkim sandučićima, newsletterima i društvenim mrežama."
+    },
+    "docsClients": {
+      "navLabel": "Clients inbox",
+      "title": "Odgovarajte kupcima u Clients inboxu",
+      "summary": "Odgovarajte, dodjeljujte i rješavajte razgovore s kupcima sa svih kanala, uz vaše agente pored vas."
+    },
+    "docsCrm": {
+      "navLabel": "Kontakti i CRM",
+      "title": "Kontakti i CRM",
+      "summary": "Dodajte i uvezite kontakte, vodite liste i radite na zapisima ljudi i firmi kojima služite."
+    },
+    "docsChannels": {
+      "navLabel": "Kanali za kupce",
+      "title": "Povežite kanale za kupce",
+      "summary": "Dovedite chat na web stranici, Facebook, Instagram, zajedničku e-poštu i tekstualne poruke u Clients, i odaberite ko odgovara."
+    },
+    "docsNewsletters": {
+      "navLabel": "Newsletteri i obrasci",
+      "title": "Newsletteri, obrasci za prijavu i kontakt obrasci",
+      "summary": "Napravite i pošaljite newsletter listi kontakata, pogledajte kako je prošao, i prikupljajte prijave i poruke na svojoj web stranici."
+    },
+    "docsOutreach": {
+      "navLabel": "Outreach i Outbox",
+      "title": "Outreach i Outbox",
+      "summary": "Pošaljite jednu poruku čitavoj listi putem teksta ili e-pošte, i provjerite poruke koje su agenti pripremili prije nego što krenu."
     },
     "employees": {
       "navLabel": "Digitalni zaposlenici",

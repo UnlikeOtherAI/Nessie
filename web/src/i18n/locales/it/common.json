@@ -36,7 +36,7 @@
         },
         "crm": {
           "label": "CRM e canali con i clienti",
-          "summary": "Numeri di telefono, WhatsApp, SMS, caselle condivise, newsletter, social."
+          "summary": "Chat del sito web, SMS, caselle condivise, newsletter, social."
         },
         "employees": {
           "label": "Dipendenti digitali",
@@ -130,8 +130,33 @@
     },
     "crm": {
       "navLabel": "CRM e canali con i clienti",
-      "title": "CRM, numeri di telefono e ogni canale con i clienti",
-      "summary": "Un CRM per persone e agenti, con numeri di telefono, WhatsApp, SMS, caselle condivise, newsletter e social media."
+      "title": "Un CRM e ogni canale clienti, condivisi con i tuoi agenti",
+      "summary": "Un unico CRM per persone e agenti, con chat del sito web, SMS, Facebook, Instagram, caselle condivise, newsletter e social media."
+    },
+    "docsClients": {
+      "navLabel": "Casella Clienti",
+      "title": "Rispondere ai clienti nella casella Clienti",
+      "summary": "Rispondi, assegna e risolvi le conversazioni con i clienti di ogni canale, con i tuoi agenti al fianco."
+    },
+    "docsCrm": {
+      "navLabel": "Contatti e CRM",
+      "title": "Contatti e CRM",
+      "summary": "Aggiungi e importa contatti, tieni elenchi e lavora sulle schede delle persone e delle aziende che servi."
+    },
+    "docsChannels": {
+      "navLabel": "Canali clienti",
+      "title": "Collegare i canali clienti",
+      "summary": "Porta in Clienti la chat del sito web, Facebook, Instagram, l’email condivisa e gli SMS, e scegli chi risponde."
+    },
+    "docsNewsletters": {
+      "navLabel": "Newsletter e moduli",
+      "title": "Newsletter, moduli di iscrizione e moduli di contatto",
+      "summary": "Crea e invia una newsletter a un elenco di contatti, guarda com’è andata e raccogli iscrizioni e messaggi sul tuo sito web."
+    },
+    "docsOutreach": {
+      "navLabel": "Invii e posta in uscita",
+      "title": "Invii e posta in uscita",
+      "summary": "Invia un messaggio a un intero elenco via SMS o email, e controlla i messaggi preparati dagli agenti prima che partano."
     },
     "employees": {
       "navLabel": "Dipendenti digitali",

@@ -1,0 +1,123 @@
+{
+  "purpose": {
+    "title": "Mihin sitä käytetään",
+    "text": [
+      "Kanava on osoite, johon asiakkaasi kirjoittavat: chat-kupla verkkosivullasi, Facebook-sivusi tai Instagram-tilisi, jaettu sähköpostiosoite tai matkapuhelinnumero. Yhdistä se kerran, niin sen viestit saapuvat Clients-saapuneisiin, missä tiimisi ja kanavalle lisäämäsi agentit vastaavat niihin."
+    ]
+  },
+  "where": {
+    "title": "Mistä sen löytää",
+    "items": [
+      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong> listaa kaikki kanavat, ja yläreunassa on <strong>Add channel</strong>.",
+      "Clients-valikossa kullakin kanavalla on oma rivinsä kohdassa <strong>Inbox</strong> › <strong>Accounts</strong>.",
+      "Matkapuhelinnumerot löytyvät kohdasta <strong>Admin</strong> › <strong>Phone numbers</strong> ja jaetut sähköpostiosoitteet kohdasta <strong>Admin</strong> › <strong>Email addresses</strong>."
+    ]
+  },
+  "before": {
+    "title": "Ennen aloittamista",
+    "items": [
+      "Kanavan lisääminen vaatii organisaation omistajan tai ylläpitäjän.",
+      "Facebookia ja Instagramia varten tarvitset Facebook-sivun, jota hallitset Messaging-tehtävällä, ja Instagramissa ammattilaistilin, joka on yhdistetty tähän sivuun.",
+      "Sähköpostia varten tarvitset jaetun tiimiosoitteen, joka on yhdistetty kohdassa <strong>Admin</strong> › <strong>Email addresses</strong>."
+    ]
+  },
+  "websiteChat": {
+    "title": "Lisää chat verkkosivullesi",
+    "steps": [
+      "Mene kohtaan <strong>Channels</strong>, paina <strong>Add channel</strong> ja valitse <strong>Add website chat</strong>.",
+      "Anna sille <strong>Name</strong>, lisää verkkosivusi, jos haluat, ja paina <strong>Create</strong>. Suunnittelusivu aukeaa esikatselulla.",
+      "Kohdassa <strong>Make it yours</strong> valitse väri, kuvake, kulma, painikkeen teksti ja tervetulotoivotus.",
+      "Kohdassa <strong>Before they write</strong> päätät, kysytäänkö nimeä ja sähköpostia, ja pitääkö kävijöiden hyväksyä ehdot.",
+      "Kohdassa <strong>Who answers</strong> lisäät ihmiset, jotka vastaavat, ja kohdassa <strong>Answers from these folders</strong> ne Documents-kansiot, joista agentti saa vastata. Ilman kansiota jokainen chat menee tiimillesi.",
+      "Kohdassa <strong>Keep it safe</strong> lisäät sivustosi kohtaan <strong>Allowed websites</strong> ja asetat, montako automaattista vastausta päivässä chat saa lähettää.",
+      "Kohdassa <strong>Put it on your website</strong> paina <strong>Copy code</strong> ja liitä rivi sivustollesi juuri ennen body-tagin sulkevaa tagia."
+    ],
+    "after": "Sivu näyttää <strong>Live on …</strong>, kun kupla latautuu sivustollasi. Viestit saapuvat Clients-saapuneisiin.",
+    "figure": {
+      "alt": "Verkkosivun chatin suunnittelusivu: vaiheet vasemmalla ja esikatselu chat-kuplasta ja paneelista oikealla.",
+      "caption": "Suunnittele kupla ja katso se kävijöiden silmin, kopioi sitten yksi koodirivi."
+    }
+  },
+  "meta": {
+    "title": "Yhdistä Facebook ja Instagram",
+    "steps": [
+      "Kohdassa <strong>Add channel</strong> paina kohdan <strong>Facebook &amp; Instagram</strong> <strong>Connect</strong>-painiketta ja kirjaudu sisään Facebookilla.",
+      "Palaa Nessieen ja valitse jokaiselle haluamallesi sivulle <strong>Facebook messages</strong> ja <strong>Instagram messages</strong>.",
+      "Jätä <strong>Send replies from Nessie</strong> päälle, jos haluat vastata Clients-saapuneista. Kytke se pois, jos haluat vain lukea toistaiseksi. Jos jokin toinen työkalu vastaa jo näihin tileihin, kytke se ensin pois, jotta asiakkaat eivät saa kahta vastausta.",
+      "Paina kanavien määrän kertovaa painiketta, esimerkiksi <strong>Connect 2 channels</strong>. Ensimmäisen kanavan sivu avautuu."
+    ],
+    "after": "Instagramissa kytke päälle <strong>Allow access to messages</strong> Instagram-sovelluksen viestiasetuksista (Message controls), muuten viestejä ei tule. Nessie käsittelee vain yksityisviestit, ei julkaisuja tai kommentteja."
+  },
+  "email": {
+    "title": "Vastaa jaettuun sähköpostiosoitteeseen",
+    "steps": [
+      "Kohdassa <strong>Add channel</strong> paina <strong>Email</strong>-kohdan <strong>Choose mailbox</strong>-painiketta, valitse tiimin postilaatikko ja paina <strong>Add mailbox</strong>. Kaikki tiimissä voivat sen jälkeen lukea sen jaetut viestit.",
+      "Kanava alkaa tilasta <strong>Read only</strong>. Kun mikään muu ei enää vastaa tästä osoitteesta, täytä <strong>Start sending from Nessie</strong> ja paina <strong>Activate sending</strong>.",
+      "Kohdassa <strong>Reads incoming mail as</strong> valitse joku, joka pysyy tiimissä; Nessie lukee postilaatikon hänen käyttöoikeuksillaan."
+    ],
+    "after": "Sähköpostissa agentti valmistelee vastaukset, ja ihminen painaa aina Send-painiketta."
+  },
+  "sms": {
+    "title": "Lisää matkapuhelinnumero",
+    "text": [
+      "Organisaation omistaja tai ylläpitäjä lisää numeron kohdassa <strong>Admin</strong> › <strong>Phone numbers</strong> › <strong>Add number</strong>: hän valitsee yrityksen ja maan, lähettää maan hakemuksen ja odottaa hyväksyntää, valitsee sitten numeron ja maksaa sen kuukausittain. Valitse tiimi, joka sitä käyttää, ja kohdassa <strong>Where should incoming texts go?</strong> valitse <strong>Clients inbox</strong> tai agentti.",
+      "Tekstiviestit maksetaan tiimin ennakkokrediiteistä. Palvelimellasi on oltava tekstiviestit käytössä; jos ei ole, sivu kertoo siitä."
+    ]
+  },
+  "agents": {
+    "title": "Valitse, kuka vastaa",
+    "text": [
+      "Kanavan sivulla <strong>Who can answer</strong> listaa ihmiset: <strong>Responder</strong> lukee ja vastaa, <strong>Manager</strong> päättää lisäksi, kuka saa pääsyn ja miten kanava on asetettu. Paina <strong>Add a person</strong>, valitse <strong>Role</strong> ja paina <strong>Add access</strong>.",
+      "Kohdassa <strong>Agents</strong> paina <strong>Choose an agent</strong>, valitse sen rooli ja paina <strong>Add agent</strong>. Kanavalla yksi agentti laatii luonnoksia tai vastaa. Kuka tahansa tiimissä voi ottaa keskustelun haltuunsa siltä milloin tahansa."
+    ],
+    "figure": {
+      "alt": "Kanavan sivun Agents-osio, jossa agentti on asetettu vastaamaan automaattisesti, ja kolme valittavaa roolia.",
+      "caption": "Jokaisella kanavan agentilla on yksi rooli, pyynnöstä auttamisesta automaattiseen vastaamiseen."
+    }
+  },
+  "services": {
+    "title": "Anna asiakkaiden pyytää asioita",
+    "text": [
+      "Palvelu on jotain, mitä asiakas voi pyytää kanavan agentilta, kuten pöydän varaamista tai tilauksen tarkistamista. Paina kohdassa <strong>Services</strong> <strong>Add service</strong>, anna sille nimi, kirjoita sen <strong>Steps</strong>, listaa <strong>Details the customer gives</strong> ja valitse, mitä se saa käyttää ja vain katsooko se vai muuttaako jotakin. Rastita <strong>A person approves each request</strong> nähdäksesi jokaisen pyynnön ennen sen suorittamista. Kanavalla on oltava ensin agentti."
+    ]
+  },
+  "words": {
+    "title": "Mitä sanat tarkoittavat",
+    "terms": [
+      {
+        "term": "Helps when asked (auttaa pyydettäessä)",
+        "meaning": "Agentti lukee ja laatii luonnoksia, kun joku pyytää. Ihminen hyväksyy kaiken, mitä se lähettää."
+      },
+      {
+        "term": "Drafts for approval (luonnokset hyväksyttäviksi)",
+        "meaning": "Agentti laatii vastausluonnoksen jokaiseen uuteen viestiin. Ihminen hyväksyy jokaisen."
+      },
+      {
+        "term": "Replies automatically (vastaa automaattisesti)",
+        "meaning": "Agentti vastaa uusiin viesteihin itsenäisesti."
+      },
+      {
+        "term": "On request · Draft (pyynnöstä · luonnos)",
+        "meaning": "Kaksi roolia sähköpostissa. Agentti valmistelee vastaukset; ihminen tarkistaa ne ja painaa Send."
+      },
+      {
+        "term": "Read only (vain luku)",
+        "meaning": "Viestit saapuvat, mutta kukaan ei voi vastata Nessiestä vielä."
+      },
+      {
+        "term": "Needs reconnecting (yhdistettävä uudelleen)",
+        "meaning": "Palvelu lakkasi hyväksymästä Nessien käyttöoikeutta. Paina <strong>Reconnect</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hyvä tietää",
+    "items": [
+      "WhatsApp ei ole vielä käytettävissä Clients-kanavana.",
+      "Facebook ja Instagram sallivat vastauksen 24 tunnin sisällä asiakkaan viimeisimmästä viestistä.",
+      "Verkkosivun chatin agentti lukee vain valitsemasi kansiot, vaikka se näkisi muuta muualla.",
+      "Agentti lähettää yhteen keskusteluun enintään 8 automaattista vastausta tunnissa ja 30 päivässä.",
+      "Itsesi yhdistämät postilaatikot, jotka lisäät kohdasta <strong>Connect a mailbox</strong> kohdassa <strong>Mailboxes</strong>, ovat omaa postiasi. Ne eivät ole tiimin kanava."
+    ]
+  }
+}

@@ -1,61 +1,75 @@
 {
-  "intro": "Viss, ko klients saka jūsu uzņēmumam, un viss, ko jūsu uzņēmums atbild, vienuviet, kur to dala jūsu cilvēki un jūsu aģenti. Klients ir viens ieraksts neatkarīgi no tā, vai viņš uzrakstīja e-pastu, nosūtīja WhatsApp ziņu, piezvanīja uz numuru vai aizpildīja veidlapu jūsu vietnē, un aģents, kas viņam atbild, redz to pašu vēsturi, ko redzētu cilvēks.",
-  "crm": {
-    "title": "CRM",
-    "text": "Cilvēki un uzņēmumi ar saviem laukiem, adresēm un numuriem, un katra saruna ierakstā. Aģenti to lasa kā cilvēks, kura vārdā strādā, un raksta tajā tāpat, tāpēc izpētē atrasts potenciālais klients, ar īsziņu pieņemts rezervējums un ar e-pastu atbildēta sūdzība nonāk vienā ierakstā. Komandas, kas jau izmanto HubSpot vai DeepCRM, datus patur tur, kur tie ir; Nessie strādā ar tiem."
-  },
-  "phone": {
-    "title": "Tālruņa numuri, WhatsApp un īsziņas",
-    "text": "Aģentam var būt savs tālruņa numurs. Tas atbild uz zvaniem, pieņem rezervējumus un jautājumus, un atstāj kopsavilkumu kanālā maiņā esošajiem cilvēkiem. Tas pats numurs sūta un saņem īsziņas. WhatsApp, Facebook Messenger un Instagram ir kanāli tajā pašā iesūtnē, kur atbild tie paši aģenti un kur sarunu var pārņemt tie paši cilvēki.",
-    "demo": {
-      "channel": "WhatsApp · 40 pastāvīgie klienti",
-      "message": "Jaunā sezona ir klāt. Vai paturēt jums jūsu izmēru?",
-      "languages": ["Angļu", "Poļu", "Portugāļu"],
-      "chip": "40 nosūtītas · 12 paturētas · 9 pārdotas"
-    }
-  },
-  "mailboxes": {
-    "title": "Kopīgas pastkastes",
-    "text": "Pievienojiet pastkastes, kas jūsu uzņēmumam jau ir — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> —, un nosauciet par katru atbildīgo aģentu. Tas lasa, kas ienāk, atbild uz to, uz ko drīkst, un pārējo nodod cilvēkam. Katram aģentam ir arī sava adrese, tāpēc klients var tam rakstīt tieši, kā kolēģim."
-  },
-  "support": {
-    "title": "Klientu atbalsts no jūsu pašu dokumentiem",
-    "text": "Ievietojiet sadaļā Dokumenti visu, ko zināt par savu uzņēmumu: telpas, cenas, atgriešanas noteikumus, darba laiku, atbildes uz divdesmit jautājumiem, ko saņemat katru dienu. Atbalsta aģents atbild no tā un tikai no tā. Naudas atmaksa, sūdzība vai jebkas neparasts gaida cilvēku. Kad cilvēks atbildi vienreiz izlabo, labojums paliek spēkā.",
-    "demo": {
-      "from": "Ola Nowak",
-      "ask": "Gdzie jest moje zamówienie #2210?",
-      "working": "Lasa pasūtījumu un kurjera izsekošanu…",
-      "checked": "Pasūtījums #2210 šodien tiek piegādāts",
-      "agent": "Atbalsts",
-      "subject": "Zamówienie #2210",
-      "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
-      "chip": "Atbildēts poļu valodā 2 minūtēs"
-    }
-  },
-  "translation": {
-    "title": "Visas valodas",
-    "text": "Klients raksta japāņu valodā; jūsu komanda to lasa angliski un atbild angliski; klients saņem japāņu valodā. Tāpat jaunumu vēstulei: uzrakstīta vienreiz, katrs abonents to lasa valodā, kurā pierakstījās. Kādās valodās cilvēks runā un kā klients vēlas, lai ar viņu apietas, ir iestatījumi, ko kontrolē cilvēks, nevis modeļa minējums."
-  },
-  "newsletter": {
-    "title": "Jaunumu vēstules un kampaņas",
-    "text": "Jaunumu vēstule ir viens e-pasts, kas vienreiz nosūtīts vienam kontaktu sarakstam caur jūsu pašu pastkasti, ar veidotāju, ko rediģē jūsu komanda, un ierakstu par to, kas to atvēra un kas atteicās. Aģents sagatavo kampaņu un pastāsta, ko tas sūtītu; sūta cilvēks. Turpmāko soļu aģents dzird, ko adresāti darīja, un var rakstīt tiem, kas atvēra. Saraksti tiek veidoti no jūsu CRM un no jūsu vietnes pierakstīšanās veidlapas."
-  },
-  "social": {
-    "title": "Sociālie tīkli, izmantojot pārlūku",
-    "text": "Aģentiem ir <browsers>pārlūkprogrammas</browsers> — mākonī vai kādā no jūsu datoriem. Vienreiz pieteiciet uzņēmuma Facebook, Instagram vai TikTok kontu komandas pārlūkprogrammā, dodiet mārketinga aģentam piekļuvi pārlūkprogrammai, un tas strādā tur tāpat kā jūs: publicē ierakstus, ko esat apstiprinājis, atbild uz komentāriem un ziņojumiem jūsu balsī un ziņo par paveikto. Iemāciet to vienreiz. Ja kaut kas jums nepatīk, pasakiet, un tas vairs nenotiks.",
-    "demo": {
-      "network": "Instagram · @thecornerbistro",
-      "post": "Piektdienas ēdiens: meža sēņu tagliatelle. Rezervējiet galdiņu saitē.",
-      "person": "Marta Ruiz",
-      "comment": "Vai tas ir vegetārs? Piektdien nāku kopā ar māsu!",
-      "reply": "Jā, ir — un mums ir galdiņš diviem plkst. 19:30, ja der. Vai paturēt to jums?",
-      "chip": "Atbildēts 3 minūtēs · galdiņš paturēts"
-    }
+  "intro": "Klienti jums raksta visur: tīmekļa vietnes tērzēšanā, Facebook, Instagram, kopīgā iesūtnē, īsziņā. Kādam tas viss jāizlasa, jāatbild uz vieglajiem jautājumiem, jāpaspiež grūtie un jāatceras, kas ko teica. Nessie tā ir viena iesūtne, ko kopīgi lieto jūsu komanda un aģenti, un aiz tās — viens ieraksts katram klientam.",
+  "demo": {
+    "from": "Ola Nowak",
+    "ask": "Gdzie jest moje zamówienie #2210?",
+    "working": "Lasa pasūtījumu un kurjera izsekošanas datus…",
+    "checked": "Pasūtījums #2210 šodien ir ceļā uz piegādi",
+    "agent": "Atbalsts",
+    "subject": "Zamówienie #2210",
+    "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
+    "chip": "Atbildēts poļu valodā 2 minūtēs"
   },
   "people": {
     "title": "Cilvēki un aģenti vienā iesūtnē",
-    "text": "Nessie vispirms ir saziņas platforma. Iesūtne ir kopīga: cilvēks var pārņemt jebkuru sarunu, redzēt, ko aģents teica un kāpēc, un nodot to atpakaļ. Aģenti kanālā jautā, kad nav droši, un jūsu komanda un jūsu aģenti kopā izlemj, kā apieties ar kāda veida klientu. Neviens nav ārpus procesa.",
-    "see": "Skatiet, kā tas izskatās <restaurant>restorānā</restaurant>, <shop>veikalā</shop>, <hotel>viesnīcā</hotel> vai <escapeRoom>izbēgšanas istabā</escapeRoom>, vai izlasiet, kā uz tiem pašiem kanāliem strādā <sales>pārdošanas nodaļa</sales>.",
-    "cta": "Pieprasīt ielūgumu"
+    "text": "Katra saruna nonāk sadaļā <strong>Clients</strong>, neatkarīgi no kanāla. Jūs izlemjat, ko katra kanāla aģents drīkst darīt: palīdzēt pēc pieprasījuma, sagatavot katru atbildi cilvēka apstiprināšanai vai atbildēt pats. Ikviens var nospiest <strong>Take over</strong> sarunā, atbildēt pats un atdot to atpakaļ. Kad aģents nav pārliecināts, tas lūdz palīdzību sarunā, nevis mēģina minēt.",
+    "figure": {
+      "alt": "Facebook saruna Clients iesūtnē pēc Take over, ar Resume auto replies virs ziņām un atbildes lodziņu apakšā.",
+      "caption": "Pēc Take over atbildat paši; Resume auto replies atdod sarunu atpakaļ aģentam."
+    },
+    "guide": "Kā atbildēt, piešķirt un nodot: <guide>Clients iesūtnes ceļvedis</guide>."
+  },
+  "crm": {
+    "title": "Viens ieraksts katram klientam",
+    "text": "Cilvēki un uzņēmumi ar saviem laukiem, e-pasta adresēm un tālruņa numuriem, dzīves cikla posmu un katru sarunu ierakstā. Ikviens, kas jums raksta, kļūst par kontaktu pats; pārējos pievienojiet ar roku, no tabulas vai no saviem LinkedIn kontaktiem. Aģenti lasa un atjaunina tos pašus ierakstus kā cilvēks, kura vārdā strādā, tāpēc pētījumā atrasts potenciālais klients un tīmekļa vietnē atbildēts jautājums nonāk vienā un tajā pašā ierakstā.",
+    "guide": "Kā importēt, veidot sarakstus un tīrīt dublikātus: <guide>Kontakti un CRM</guide>."
+  },
+  "phone": {
+    "title": "Tērzēšana tīmekļa vietnē, Facebook, Instagram un īsziņas",
+    "text": "Tērzēšanas burbuli savā tīmekļa vietnē var uzlikt dažās minūtēs: izvēlieties tā krāsu un sveicienu, izvēlieties mapes, no kurām aģents drīkst atbildēt, un ielīmējiet vienu koda rindu. Pieslēdziet savu Facebook lapu un Instagram kontu, un to privātās ziņas nonāk tajā pašā iesūtnē. Jūsu pašu mobilais numurs ieved arī īsziņas. WhatsApp nāk drīz.",
+    "figure": {
+      "alt": "Tīmekļa tērzēšanas dizaina lapa: soļi kreisajā pusē un burbuļa un paneļa tiešraides priekšskatījums labajā pusē.",
+      "caption": "Izveidojiet tīmekļa tērzēšanu un redziet to tā, kā to redzēs apmeklētāji, pēc tam nokopējiet vienu koda rindu."
+    },
+    "guide": "Pa soļiem katram kanālam: <guide>Pieslēdziet klientu kanālus</guide>."
+  },
+  "mailboxes": {
+    "title": "Kopīgas pastkastes",
+    "text": "Pieslēdziet adreses, kas jūsu uzņēmumam jau ir — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> —, un visa komanda tām atbild no Clients. E-pastā aģents sagatavo atbildi, bet cilvēks nospiež sūtīšanas pogu, tāpēc nekas neiziet no jūsu uzņēmuma adreses, ja to kāds nav izlasījis."
+  },
+  "support": {
+    "title": "Klientu atbalsts no jūsu pašu dokumentiem",
+    "text": "Ievietojiet Documents to, ko zināt: darba laikus, atgriešanas noteikumus, cenas, atbildes uz divdesmit jautājumiem, ko saņemat katru dienu. Tīmekļa tērzēšanas aģents atbild no mapēm, ko esat izvēlējies, un tikai no tām. Viss, uz ko tas nevar atbildēt, nonāk pie jūsu komandas."
+  },
+  "translation": {
+    "title": "Visas valodas",
+    "text": "Klients raksta japāniski; jūs to lasāt angliski, nospiežot <strong>Translate message</strong>, un jūsu atbilde aiziet atpakaļ klienta valodā. Izsūtījuma ziņa tiek tulkota katram cilvēkam valodā, ko norāda viņa kontakta ieraksts, un jūs redzat katru tulkojumu, pirms tas iet ārā. Kuras valodas runā katrs kolēģis, ir iestatījums, nevis minējums."
+  },
+  "newsletter": {
+    "title": "Jaunumu vēstules, izsūtījumi un Outbox",
+    "text": "Veidojiet jaunumu vēstuli no blokiem, pārbaudiet to savā iesūtnē un nosūtiet to kontaktu sarakstam no savas pastkastes, pēc tam redziet, kas to atvēra, noklikšķināja vai atteicās. Īsai ziņai daudziem cilvēkiem — veikals pirmdien ir slēgts — izsūtījums iet pa īsziņu vai e-pastu, un katra atbilde nonāk iesūtnē. Un, kad lūdzat aģentam uzrakstīt katrai kafejnīcai, ko tas atradis, katra ziņa gaida Outbox ar aģenta iemesliem, līdz nospiežat sūtīšanas pogu.",
+    "figure": {
+      "alt": "Izsūtījuma pārskatīšanas un nosūtīšanas dialogs ar tā kanālu, saņēmējiem, cilvēkiem, kas izlaisti, un paraugziņu katrā valodā.",
+      "caption": "Pirms izsūtījums iet ārā, redzat, ko katrā valodā teiks un kas tiek izlaists."
+    },
+    "guide": "Lasiet <newsletters>Jaunumi un veidlapas</newsletters> un <outreach>Izsūtījumi un Outbox</outreach>."
+  },
+  "social": {
+    "title": "Sociālie tīkli caur pārlūkprogrammu",
+    "text": "Aģentiem ir <browsers>pārlūkprogrammas</browsers> — mākonī vai jūsu datorā. Uzņēmuma Facebook, Instagram vai TikTok kontu vienreiz pieslēdziet komandas pārlūkprogrammai, piešķiriet mārketinga aģentam piekļuvi pārlūkprogrammai, un tas tajā strādā kā jūs: publicē ierakstus, ko esat apstiprinājis, atbild uz komentāriem jūsu balsī un ziņo atpakaļ."
+  },
+  "start": {
+    "title": "Sāciet vienā pēcpusdienā",
+    "steps": [
+      "Atveriet <strong>Clients</strong> un nospiediet <strong>Try Clients free for a month</strong>.",
+      "Sadaļā <strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong> pievienojiet <channels>tīmekļa tērzēšanu vai savu Facebook lapu</channels>.",
+      "Pieliekiet kanālam aģentu un izvēlieties <strong>Drafts for approval</strong>, lai redzētu katru atbildi, pirms tā aiziet.",
+      "<crm>Importējiet savus kontaktus</crm> no tabulas un ieliciet regulārus klientus sarakstā.",
+      "Nosūtiet šim sarakstam pirmo <outreach>izsūtījuma ziņu</outreach> vai <newsletters>jaunumu vēstuli</newsletters>."
+    ]
+  },
+  "close": {
+    "see": "Skatiet, kā tas izskatās <restaurant>restorānā</restaurant>, <shop>veikalā</shop>, <hotel>viesnīcā</hotel> vai <escapeRoom>izbēgšanas istabā</escapeRoom>, vai lasiet, kā <sales>pārdošanas nodaļa</sales> darbojas ar tiem pašiem kanāliem.",
+    "cta": "Pieprasīt uzaicinājumu"
   }
 }

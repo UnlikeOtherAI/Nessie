@@ -1,0 +1,130 @@
+{
+  "purpose": {
+    "title": "K čemu to je",
+    "text": [
+      "Dva způsoby, jak psát mnoha zákazníkům, aniž by někdo čtyřicetkrát psal tutéž zprávu. <strong>Rozesílka</strong> je jedna krátká zpráva všem v seznamu kontaktů přes jeden kanál SMS nebo e-mailu, jednou zkontrolovaná a odeslaná. <strong>K odeslání</strong> obsahuje zprávy, které agent napsal vždy pro jednoho člověka, například představení každé kavárně, kterou našel, a vy je kontrolujete jednu po druhé.",
+      "Nic neodejde, dokud člověk neklikne na Odeslat nebo zprávu nenaplánuje. Pro navržený e-mail celému seznamu použijte raději <newsletters>newsletter</newsletters>."
+    ]
+  },
+  "where": {
+    "title": "Kde to najdete",
+    "items": [
+      "<strong>Klienti</strong> › <strong>Oslovení</strong> › <strong>Rozesílky</strong> uvádějí všechny rozesílky, nahoře s tlačítkem <strong>Nová rozesílka</strong>.",
+      "<strong>Klienti</strong> › <strong>Oslovení</strong> › <strong>Šablony</strong> obsahují formulace, které váš tým používá opakovaně.",
+      "Otevřete seznam kontaktů v části <strong>Kontakty</strong> a klikněte na <strong>Napsat tomuto seznamu…</strong>, abyste pro něj založili rozesílku. Na úzké obrazovce je pod <strong>Další</strong>.",
+      "<strong>Klienti</strong> › <strong>K odeslání</strong> je nad Doručenými: <strong>Ke kontrole</strong>, <strong>Naplánováno</strong>, <strong>U agenta</strong>, <strong>Odesláno</strong> a <strong>Přeskočeno</strong>.",
+      "Když agent zprávy připravil, má jeho karta ve vaší konverzaci tlačítko <strong>Zkontrolovat v K odeslání</strong>."
+    ]
+  },
+  "before": {
+    "title": "Než začnete",
+    "items": [
+      "Kanál SMS nebo e-mailu připojený ke Klientům a oprávnění na něm odpovídat. Viz <channels>Zákaznické kanály</channels>.",
+      "Seznam kontaktů s lidmi, které chcete oslovit. Viz <lists>Kontakty a CRM</lists>.",
+      "U marketingových zpráv potvrzený souhlas v záznamu každého člověka. Lidé bez něj se za vás vynechají."
+    ]
+  },
+  "batch": {
+    "title": "Odeslání zprávy seznamu",
+    "steps": [
+      "Přejděte na <strong>Klienti</strong> › <strong>Oslovení</strong> a klikněte na <strong>Nová rozesílka</strong>.",
+      "Do pole <strong>Název</strong> napište jméno. Vidí ho jen váš tým.",
+      "V poli <strong>Odeslat z</strong> vyberte kanál a v poli <strong>Komu</strong> seznam kontaktů.",
+      "Vyberte <strong>Účel</strong>. <strong>Marketing</strong> osloví jen lidi s potvrzeným marketingovým souhlasem. <strong>Služba</strong> je pro něco, co lidé potřebují vědět, třeba uzavření provozu, a nikdy neosloví nikoho, kdo odpověděl STOP.",
+      "Vyberte schválenou šablonu, nebo zvolte <strong>Napsat vlastní zprávu</strong> a napište ji. E-mail potřebuje také <strong>Předmět</strong>. Přidejte pole, třeba křestní jméno, a každý dostane to své.",
+      "Klikněte na <strong>Vytvořit koncept</strong>. Otevře se stránka rozesílky a každou změnu ukládá hned.",
+      "Chcete-li každého oslovit v jeho jazyce, zapněte <strong>Přeložit pro každého</strong>. V poli <strong>Kdy</strong> zvolte <strong>Hned po stisknutí Odeslat</strong> nebo <strong>V čase, který vyberu</strong>.",
+      "Klikněte na <strong>Zkontrolovat…</strong>. Nessie načte seznam a ukáže, kdo zprávu dostane, kdo ne a proč, jednu ukázku v každém jazyce a odhadovanou cenu.",
+      "Klikněte na <strong>Odeslat … lidem</strong>, nebo na <strong>Naplánovat pro … lidí</strong>, pokud jste zvolili čas."
+    ],
+    "after": "Zprávy odcházejí po několika za minutu a stránku můžete opustit. Každá je běžná konverzace, takže odpověď přistane ve schránce Klienti, označená rozesílkou, ze které přišla.",
+    "figure": {
+      "alt": "Dialog Zkontrolovat a odeslat pro rozesílku s kanálem, příjemci, vynechanými lidmi a ukázkovou zprávou v každém jazyce.",
+      "caption": "Kontrola ukáže přesně, co řekne každý jazyk a kdo je vynechán, než cokoli odejde."
+    }
+  },
+  "delivery": {
+    "title": "Sledování rozesílky během odesílání",
+    "text": [
+      "Otevřete rozesílku z části <strong>Rozesílky</strong>. Stránka počítá, co bylo odesláno, zodpovězeno, selhalo, neodesláno a nepotvrzeno, a <strong>Příjemci</strong> uvádějí každého člověka s tím, co se stalo. <strong>Zobrazit příjemce</strong> seznam zúží a řádek otevře konverzaci s daným člověkem.",
+      "Pokud se odesílání zastaví — například kvůli nedostatku kreditu na SMS — stránka řekne proč. Opravte to a klikněte na <strong>Pokračovat</strong>. Pauza kvůli limitu poskytovatele pokračuje sama. Rozesílku zastavíte přes <strong>Další</strong> › <strong>Zastavit odesílání</strong>; už odeslané zprávy nelze vzít zpět."
+    ]
+  },
+  "templates": {
+    "title": "Uchovávejte formulace v šablonách",
+    "steps": [
+      "Přejděte na <strong>Klienti</strong> › <strong>Oslovení</strong> › <strong>Šablony</strong> a klikněte na <strong>Nová šablona</strong>.",
+      "Vyplňte <strong>Název</strong>, <strong>K čemu slouží</strong> a <strong>Nejdřív napsáno v jazyce</strong>, pak klikněte na <strong>Vytvořit šablonu</strong>.",
+      "Napište formulaci pro každý kanál. SMS může mít až 1 600 znaků; e-mail má předmět a zprávu.",
+      "Klikněte na <strong>Přidat jazyk</strong>, nebo u prvního jazyka použijte <strong>Přeložit…</strong>, abyste přidali další.",
+      "U WhatsAppu otevřete nabídku formulace a vyberte <strong>Odeslat ke schválení</strong>. Meta kontroluje každou formulaci pro WhatsApp, než smí zahájit konverzaci."
+    ],
+    "after": "Šablonu lze také vložit do odpovědi v Doručených přes <strong>Vložit šablonu</strong>."
+  },
+  "outbox": {
+    "title": "Kontrola toho, co agent připravil",
+    "steps": [
+      "V konverzaci s agentem v kanálu SMS nebo e-mailu ho požádejte, aby zprávy připravil ke kontrole, a ne je odeslal.",
+      "Agent zveřejní kartu s počtem připravených zpráv. Klikněte na <strong>Zkontrolovat v K odeslání</strong>, nebo otevřete <strong>Klienti</strong> › <strong>K odeslání</strong> › <strong>Ke kontrole</strong>.",
+      "Otevřete zprávu. <strong>Proč tato zpráva</strong> ukazuje, komu je určená, proč agent vybral právě tohoto člověka a jaké důkazy našel.",
+      "Chcete-li, upravte předmět nebo text. <strong>Zrušit mé úpravy</strong> vrátí verzi agenta.",
+      "Klikněte na <strong>Odeslat e-mail</strong> nebo <strong>Odeslat SMS</strong>, nebo na <strong>Naplánovat…</strong>, abyste ji poslali později. Otevře se další zpráva."
+    ],
+    "after": "Není to ono? <strong>Vrátit agentovi…</strong> požádá o přepsání s vaší poznámkou, která může platit pro všechny zprávy ze stejného požadavku. <strong>Přeskočit</strong> jednu odloží; <strong>Znovu zkontrolovat</strong> ji vrátí.",
+    "figure": {
+      "alt": "K odeslání se seznamem připravených e-mailů ke kontrole a jedním otevřeným vedle, který ukazuje, proč agent vybral danou osobu.",
+      "caption": "Každá připravená zpráva nese důvody a důkazy agenta, takže se můžete rychle rozhodnout."
+    }
+  },
+  "words": {
+    "title": "Co ty pojmy znamenají",
+    "terms": [
+      {
+        "term": "Koncept",
+        "meaning": "Rozesílka, která se nastavuje. Nic se neodesílá."
+      },
+      {
+        "term": "Navrženo",
+        "meaning": "Rozesílku napsal agent a čeká na schválení člověkem."
+      },
+      {
+        "term": "Naplánováno",
+        "meaning": "Rozesílka odejde v uvedený čas. Zrušte ji, chcete-li cokoli změnit."
+      },
+      {
+        "term": "Odesílá se",
+        "meaning": "Zprávy odcházejí po několika za minutu."
+      },
+      {
+        "term": "Pozastaveno",
+        "meaning": "Odesílání se zastavilo. Stránka říká, zda čeká na vás, nebo pokračuje samo."
+      },
+      {
+        "term": "Neodesláno",
+        "meaning": "Člověk ze seznamu byl vynechán, s důvodem: odpověděl STOP, chybí souhlas, chybí číslo nebo rozesílka za posledních 24 hodin."
+      },
+      {
+        "term": "Nepotvrzeno",
+        "meaning": "Poskytovatel zprávu převzal, ale nikdy neřekl, zda dorazila. Neodešle se znovu, takže ji nikdo nedostane dvakrát."
+      },
+      {
+        "term": "Ke kontrole",
+        "meaning": "Připravená zpráva, která v K odeslání čeká na člověka."
+      },
+      {
+        "term": "U agenta",
+        "meaning": "Zpráva, kterou jste s poznámkou vrátili a která čeká na přepsání agentem."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobré vědět",
+    "items": [
+      "Rozesílka osloví nejvýše 500 lidí a nikdo nedostane víc než jednu rozesílku za 24 hodin.",
+      "Marketingové SMS dostanou řádek pro odhlášení a marketingové e-maily odkaz pro odhlášení, přidá se za vás.",
+      "Když agent rozesílku navrhne, správce daného kanálu ji schválí z karty ve své konverzaci.",
+      "Rozesílky přes WhatsApp si můžete nastavit a nechat schválit jejich šablony, ale rozesílky přes WhatsApp se zatím nedoručují. Zatím použijte SMS nebo e-mail.",
+      "K odeslání funguje pro kanály SMS a e-mailu. Osobní asistent zprávy do K odeslání nepřipravuje; připravuje je agent kanálu."
+    ]
+  }
+}

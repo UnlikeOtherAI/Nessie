@@ -1,65 +1,75 @@
 {
-  "intro": "Sve što kupac kaže vašoj firmi i sve što vaša firma odgovori, na jednom mestu koje dele vaši ljudi i vaši agenti. Kupac je jedan zapis bez obzira na to da li je napisao imejl, poslao WhatsApp poruku, pozvao broj ili popunio formular na vašem sajtu, a agent koji mu odgovara vidi istu istoriju kao i čovek.",
+  "intro": "Klijenti vam pišu svuda: ćaskanje na vašem sajtu, Facebook, Instagram, deljeno sanduče, tekstualna poruka. Neko mora da pročita sve, odgovori na lakša pitanja, prati teža i zapamti ko je šta rekao. U Nessie-ju je to jedno sanduče koje dele vaš tim i vaši agenti, sa jednim zapisom za svakog klijenta iza njega.",
+  "demo": {
+    "from": "Ola Nowak",
+    "ask": "Gdzie jest moje zamówienie #2210?",
+    "working": "Čitam porudžbinu i praćenje kurira…",
+    "checked": "Porudžbina #2210 danas je na putu za isporuku",
+    "agent": "Podrška",
+    "subject": "Zamówienie #2210",
+    "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
+    "chip": "Odgovoreno na poljskom za 2 minuta"
+  },
+  "people": {
+    "title": "Ljudi i agenti u istom sandučetu",
+    "text": "Svaki razgovor stiže u <strong>Clients</strong>, bez obzira na kanal. Vi odlučujete šta agent na svakom kanalu sme da radi: da pomaže kada se zatraži, da pripremi svaki odgovor za osobu da odobri, ili da odgovara sam. Svako može da pritisne <strong>Take over</strong> na razgovoru, odgovori sam i vrati ga. Kada agent nije siguran, traži pomoć u razgovoru umesto da nagađa.",
+    "figure": {
+      "alt": "Facebook razgovor u Clients sandučetu nakon Take over, sa Resume auto replies iznad poruka i poljem za odgovor ispod.",
+      "caption": "Nakon Take over odgovarate sami; Resume auto replies vraća razgovor agentu."
+    },
+    "guide": "Kako odgovoriti, dodeliti i predati: <guide>vodič za Clients sanduče</guide>."
+  },
   "crm": {
-    "title": "CRM",
-    "text": "Ljudi i firme, sa njihovim poljima, adresama i brojevima i svakim razgovorom na zapisu. Agenti ga čitaju kao osoba za koju rade i na isti način u njega upisuju, pa potencijalni kupac pronađen istraživanjem, rezervacija primljena porukom i žalba rešena imejlom završavaju na istom zapisu. Timovi koji već koriste HubSpot ili DeepCRM zadržavaju podatke tamo gde jesu; Nessie radi nad njima."
+    "title": "Jedan zapis za svakog klijenta",
+    "text": "Ljudi i firme, sa njihovim poljima, e-adresama i brojevima, fazom životnog ciklusa i svakim razgovorom na zapisu. Svako ko vam piše postaje kontakt sam od sebe; ostale dodajte ručno, iz tabele ili iz vaših LinkedIn veza. Agenti čitaju i ažuriraju iste zapise u ime osobe za koju rade, pa se potencijalni klijent pronađen istraživanjem i pitanje odgovoreno na sajtu nalaze na istom zapisu.",
+    "guide": "Kako uvoziti, voditi liste i srediti duplikate: <guide>Kontakti i CRM</guide>."
   },
   "phone": {
-    "title": "Telefonski brojevi, WhatsApp i SMS poruke",
-    "text": "Agent može imati sopstveni telefonski broj. Javlja se na pozive, prima rezervacije i pitanja i ostavlja rezime u kanalu za ljude u smeni. Isti broj šalje i prima SMS poruke. WhatsApp, Facebook Messenger i Instagram su kanali u istom prijemnom sandučetu, sa istim agentima koji odgovaraju i istim ljudima koji mogu da preuzmu razgovor.",
-    "demo": {
-      "channel": "WhatsApp · 40 stalnih kupaca",
-      "message": "Nova sezona je stigla. Da vam sačuvamo vašu veličinu?",
-      "languages": [
-        "engleski",
-        "poljski",
-        "portugalski"
-      ],
-      "chip": "40 poslato · 12 sačuvano · 9 prodato"
-    }
+    "title": "Ćaskanje na sajtu, Facebook, Instagram i tekst",
+    "text": "Postavite balončić za ćaskanje na sajt za nekoliko minuta: izaberite boju i poruku dobrodošlice, izaberite fascikle iz kojih agent sme da odgovara i nalepite jedan red koda. Povežite svoju Facebook stranicu i Instagram nalog, i njihove privatne poruke stižu u isto sanduče. Sopstveni mobilni broj donosi i tekstualne poruke. WhatsApp dolazi uskoro.",
+    "figure": {
+      "alt": "Stranica za dizajn ćaskanja na sajtu, sa koracima levo i živim pregledom balončića i panela desno.",
+      "caption": "Dizajnirajte ćaskanje na sajtu i vidite ga kako ga vide posetioci, pa kopirajte jedan red koda."
+    },
+    "guide": "Korak po korak za svaki kanal: <guide>Povežite kanale za klijente</guide>."
   },
   "mailboxes": {
-    "title": "Zajednička poštanska sandučad",
-    "text": "Povežite poštanska sandučad koja vaša firma već ima — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — i odredite agenta zaduženog za svako. On čita šta stiže, odgovara na ono na šta sme, a ostalo iznosi pred čoveka. Svaki agent ima i sopstvenu adresu, pa mu kupac može pisati direktno, kao kolegi."
+    "title": "Deljena poštanska sandučad",
+    "text": "Povežite adrese koje vaš posao već ima — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — i ceo tim im odgovara iz Clients-a. Na e-pošti agent priprema odgovor, a osoba pritiska Send, pa ništa ne izlazi sa adrese vaše firme bez da ga neko pročita."
   },
   "support": {
-    "title": "Podrška kupcima na osnovu vaših dokumenata",
-    "text": "Unesite u Dokumente sve što znate o svojoj firmi: sobe, cene, pravila o povraćaju, radno vreme, odgovore na dvadeset pitanja koja dobijate svaki dan. Agent za podršku odgovara na osnovu toga, i samo na osnovu toga. Povraćaj novca, žalba ili bilo šta neobično čeka čoveka. Kad čovek jednom ispravi odgovor, ispravka ostaje.",
-    "demo": {
-      "from": "Ola Nowak",
-      "ask": "Gdzie jest moje zamówienie #2210?",
-      "working": "Čitam porudžbinu i praćenje kurira…",
-      "checked": "Porudžbina #2210 je danas u isporuci",
-      "agent": "Podrška",
-      "subject": "Zamówienie #2210",
-      "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
-      "chip": "Odgovoreno na poljskom za 2 minuta"
-    }
+    "title": "Podrška klijentima iz vaših dokumenata",
+    "text": "Stavite ono što znate u Documents: radno vreme, politiku povraćaja, cene, odgovore na dvadeset pitanja koja dobijate svakog dana. Agent ćaskanja na sajtu odgovara iz fascikli koje ste izabrali, i samo iz njih. Sve što ne može da odgovori ide vašem timu."
   },
   "translation": {
     "title": "Svaki jezik",
-    "text": "Kupac piše na japanskom; vaš tim to čita na srpskom i odgovara na srpskom; kupac dobija japanski. Isto važi za newsletter: napisan jednom, a svaki pretplatnik ga čita na jeziku na kom se prijavio. Koje jezike osoba govori i kako klijent želi da se s njim postupa su podešavanja koja kontroliše čovek, a ne nagađanje modela."
+    "text": "Klijent piše japanski; vi to čitate na engleskom jednim pritiskom na <strong>Translate message</strong>, a vaš odgovor se vraća klijentu na njegovom jeziku. Masovna poruka se prevodi za svaku osobu na jezik koji navodi njen zapis, i pre slanja vidite svaki prevod. Koje jezike govori svaka koleginica ili kolega je podešavanje, a ne pretpostavka."
   },
   "newsletter": {
-    "title": "Newsletteri i kampanje",
-    "text": "Newsletter je jedan imejl poslat jednom na jednu listu kontakata, preko vašeg sopstvenog poštanskog sandučeta, uz editor koji vaš tim uređuje i evidenciju ko ga je otvorio, a ko se odjavio. Agent priprema kampanju i kaže vam šta bi poslao; šalje čovek. Agent za praćenje saznaje šta su primaoci uradili i može da piše onima koji su otvorili poruku. Liste se grade iz vašeg CRM-a i iz formulara za prijavu na vašem sajtu."
+    "title": "Bilteni, masovne poruke i Outbox",
+    "text": "Napravite bilten od blokova, testirajte ga u svom sandučetu i pošaljite listi kontakata sa svog poštanskog sandučeta, pa vidite ko ga je otvorio, kliknuo ili se odjavio. Za kratku poruku mnogim ljudima — radnja je zatvorena u ponedeljak — masovna poruka ide tekstom ili e-poštom i svaki odgovor stiže u sanduče. A kada zamolite agenta da piše svakoj kafeteriji koju je pronašao, svaka poruka čeka u Outbox-u sa agentovim razlozima dok ne pritisnete Send.",
+    "figure": {
+      "alt": "Dijalog Review and send za masovnu poruku, sa njenim kanalom, primaocima, ljudima koji su izostavljeni i primerom poruke na svakom jeziku.",
+      "caption": "Pre nego što masovna poruka ode, vidite šta će svaki jezik reći i ko je izostavljen."
+    },
+    "guide": "Pročitajte <newsletters>Bilteni i obrasci</newsletters> i <outreach>Masovne poruke i Outbox</outreach>."
   },
   "social": {
     "title": "Društvene mreže, preko pregledača",
-    "text": "Agenti imaju <browsers>pregledače</browsers> — u oblaku ili na vašem računaru. Jednom prijavite Facebook, Instagram ili TikTok nalog firme u pregledač tima, dajte marketinškom agentu pristup pregledaču i on tamo radi kao što biste vi radili: objavljuje postove koje ste odobrili, odgovara na komentare i poruke vašim glasom i javlja vam šta je uradio. Naučite ga jednom. Ako vam se nešto ne sviđa, recite, i to se više ne događa.",
-    "demo": {
-      "network": "Instagram · @thecornerbistro",
-      "post": "Specijalitet za petak: tagliatelle sa divljim pečurkama. Rezervišite sto preko linka.",
-      "person": "Marta Ruiz",
-      "comment": "Je li vegetarijansko? U petak dolazim sa sestrom!",
-      "reply": "Jeste — a imamo sto za dvoje u 19:30 ako vam odgovara. Da vam ga sačuvam?",
-      "chip": "Odgovoreno za 3 minuta · sto sačuvan"
-    }
+    "text": "Agenti imaju <browsers>pregledače</browsers> — u oblaku ili na vašem računaru. Jednom prijavite firminu Facebook, Instagram ili TikTok nalog u pregledač tima, dajte marketing agentu pristup pregledaču, i on tamo radi kao i vi: objavljuje objave koje ste odobrili, odgovara na komentare vašim glasom i javlja se nazad."
   },
-  "people": {
-    "title": "Ljudi i agenti u istom prijemnom sandučetu",
-    "text": "Nessie je pre svega platforma za komunikaciju. Prijemno sanduče je zajedničko: čovek može da preuzme bilo koji razgovor, vidi šta je agent rekao i zašto, i vrati ga nazad. Agenti pitaju u kanalu kad nisu sigurni, a vaš tim i vaši agenti zajedno odlučuju kako postupati s nekom vrstom kupaca. Niko nije van kruga.",
-    "see": "Pogledajte kako ovo izgleda u <restaurant>restoranu</restaurant>, <shop>prodavnici</shop>, <hotel>hotelu</hotel> ili <escapeRoom>sobi za bekstvo</escapeRoom>, ili pročitajte kako <sales>prodajno odeljenje</sales> radi na istim kanalima.",
-    "cta": "Zatražite pozivnicunicu"
+  "start": {
+    "title": "Počnite za jedno popodne",
+    "steps": [
+      "Otvorite <strong>Clients</strong> i pritisnite <strong>Try Clients free for a month</strong>.",
+      "Pod <strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong>, dodajte <channels>ćaskanje na sajtu ili svoju Facebook stranicu</channels>.",
+      "Stavite agenta na kanal i izaberite <strong>Drafts for approval</strong>, da vidite svaki odgovor pre nego što ode.",
+      "<crm>Uvezite svoje kontakte</crm> iz tabele, i stavite stalne u listu.",
+      "Pošaljite toj listi prvu <outreach>masovnu poruku</outreach> ili <newsletters>bilten</newsletters>."
+    ]
+  },
+  "close": {
+    "see": "Pogledajte kako ovo izgleda za <restaurant>restoran</restaurant>, <shop>radnju</shop>, <hotel>hotel</hotel> ili <escapeRoom>sobu za bekstvo</escapeRoom>, ili pročitajte kako <sales>prodajni odeljak</sales> radi na istim kanalima.",
+    "cta": "Zatražite poziv"
   }
 }

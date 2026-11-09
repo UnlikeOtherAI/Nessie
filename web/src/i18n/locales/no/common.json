@@ -36,7 +36,7 @@
         },
         "crm": {
           "label": "CRM og kundekanaler",
-          "summary": "Telefonnumre, WhatsApp, tekst, delte postkasser, nyhetsbrev og sosiale medier."
+          "summary": "Nettsidechat, tekstmeldinger, delte postbokser, nyhetsbrev, sosiale medier."
         },
         "employees": {
           "label": "Digitale ansatte",
@@ -130,8 +130,33 @@
     },
     "crm": {
       "navLabel": "CRM og kundekanaler",
-      "title": "CRM, telefonnumre og alle kundekanaler",
-      "summary": "Ett CRM for mennesker og agenter, med telefonnumre, WhatsApp, tekst, delte postkasser, nyhetsbrev og sosiale medier."
+      "title": "Et CRM og alle kundekanaler, delt med agentene dine",
+      "summary": "Ett CRM for mennesker og agenter, med nettsidechat, tekstmeldinger, Facebook, Instagram, delte postbokser, nyhetsbrev og sosiale medier."
+    },
+    "docsClients": {
+      "navLabel": "Clients-innboks",
+      "title": "Svar kunder i Clients-innboksen",
+      "summary": "Svar, tildel og løs kundesamtaler fra alle kanaler, med agentene dine ved siden av deg."
+    },
+    "docsCrm": {
+      "navLabel": "Kontakter og CRM",
+      "title": "Kontakter og CRM",
+      "summary": "Legg til og importer kontakter, hold lister, og jobb med postene til personene og bedriftene du betjener."
+    },
+    "docsChannels": {
+      "navLabel": "Kundekanaler",
+      "title": "Koble til kundekanaler",
+      "summary": "Før nettsidechat, Facebook, Instagram, delt e-post og tekstmeldinger inn i Clients, og velg hvem som svarer."
+    },
+    "docsNewsletters": {
+      "navLabel": "Nyhetsbrev og skjemaer",
+      "title": "Nyhetsbrev, påmeldingsskjemaer og kontaktskjemaer",
+      "summary": "Lag et nyhetsbrev og send det til en kontaktliste, se hvordan det gikk, og samle påmeldinger og meldinger på nettsiden din."
+    },
+    "docsOutreach": {
+      "navLabel": "Outreach og Outbox",
+      "title": "Outreach og Outbox",
+      "summary": "Send én melding til en hel liste per tekst eller e-post, og sjekk meldingene agentene har klargjort før de sendes."
     },
     "employees": {
       "navLabel": "Digitale ansatte",

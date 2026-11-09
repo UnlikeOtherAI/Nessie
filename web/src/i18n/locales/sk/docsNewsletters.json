@@ -1,0 +1,118 @@
+{
+  "purpose": {
+    "title": "Na čo to slúži",
+    "text": [
+      "Newsletter je jeden navrhnutý e-mail, odoslaný raz jednému zoznamu kontaktov z vašej vlastnej schránky. Zostavíte ho z blokov, otestujete vo svojej schránke, odošlete alebo naplánujete a uvidíte, kto ho otvoril, na čo klikol a kto sa odhlásil.",
+      "Prihlasovacie formuláre a kontaktné formuláre sú spôsob, ako sa ľudia dostanú na vaše zoznamy z webovej stránky. Agent môže pripraviť kampaň za vás, ale odoslať ju môže iba človek."
+    ]
+  },
+  "where": {
+    "title": "Kde to nájdete",
+    "items": [
+      "<strong>Clients</strong> › <strong>Newsletter</strong> má štyri riadky: <strong>Campaigns</strong>, <strong>Performance</strong>, <strong>Signup forms</strong> a <strong>Settings</strong>.",
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>Contact forms</strong> obsahuje formuláre, cez ktoré vám ľudia píšu.",
+      "Otvorte kontaktný zoznam a stlačte <strong>Send a newsletter to this list</strong> alebo <strong>Signup form for this list</strong>; zoznam bude už vybraný."
+    ]
+  },
+  "before": {
+    "title": "Než začnete",
+    "items": [
+      "Tímová schránka, z ktorej sa odosiela, pripojená pod <strong>Admin</strong> › <strong>Email addresses</strong>. Odpovede sa na ňu vracajú.",
+      "Kontaktný zoznam. Pozrite si <lists>Kontakty a CRM</lists>.",
+      "Vaša poštová adresa pod <strong>Newsletter</strong> › <strong>Settings</strong> › <strong>Sending</strong>. Tlačí sa v päte každého e-mailu."
+    ]
+  },
+  "campaign": {
+    "title": "Napísanie a odoslanie kampane",
+    "steps": [
+      "Prejdite na <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Campaigns</strong> a stlačte <strong>New campaign</strong>.",
+      "Dajte jej <strong>Name</strong> pre váš tím, vyberte, komu sa má poslať v časti <strong>Send to</strong>, pri <strong>Start from</strong> vyberte rozloženie alebo dizajn a stlačte <strong>Create campaign</strong>.",
+      "Stránka kampane uvádza, čo ešte treba, v časti <strong>Check before sending</strong>. Vyberte adresu <strong>From</strong> a napíšte <strong>Subject</strong> a <strong>Preview text</strong>.",
+      "Stlačte <strong>Write the email</strong>. Otvorí sa editor.",
+      "Pridajte bloky — <strong>Heading</strong>, <strong>Text</strong>, <strong>Picture</strong>, <strong>Button</strong>, <strong>Columns</strong> a ďalšie — a nastavte písma a farby v časti <strong>Email style</strong>. Ukladá sa priebežne. Stlačením <strong>Done</strong> sa vrátite späť.",
+      "Stlačte <strong>Send a test to my inbox</strong> a prečítajte si e-mail tak, ako ho uvidí príjemca.",
+      "Stlačte <strong>Send…</strong>. Nessie prečíta zoznam a povie vám, kto je vynechaný a prečo. Stlačte <strong>Send to … people</strong>, alebo použite <strong>Schedule…</strong> a vyberte čas."
+    ],
+    "after": "E-maily odchádzajú približne dvadsať za minútu. Odoslaný e-mail nemožno vziať späť a odoslanú kampaň nemožno upraviť; na vytvorenie novej z nej použite <strong>Duplicate</strong>.",
+    "figure": {
+      "alt": "Editor newslettra s e-mailom zloženým z nadpisu, obrázka, textu a tlačidla a so zoznamom blokov vedľa.",
+      "caption": "Editor: bloky vľavo, e-mail tak, ako bude vyzerať, v strede."
+    }
+  },
+  "report": {
+    "title": "Pozrite si, ako kampaň dopadla",
+    "text": [
+      "Otvorte odoslanú kampaň. <strong>Overview</strong> ukazuje, koľko ľudí ju otvorilo, kliklo, odhlásilo sa a koľko e-mailov sa vrátilo ako nedoručených, každé v porovnaní s vaším priemerom, prvých 24 hodín, na ktoré odkazy klikli, a prečo ľudia odišli. <strong>Recipients</strong> zobrazuje každého človeka a čo urobil; <strong>Show</strong> to zúži, napríklad na všetkých, ktorí neotvorili.",
+      "<strong>Resend…</strong> pošle kampaň znova ľuďom, ktorí sa do zoznamu pridali od odoslania, alebo tým, ktorí ju neotvorili. <strong>Newsletter</strong> › <strong>Performance</strong> porovnáva všetky vaše kampane za obdobie, ktoré si zvolíte."
+    ],
+    "figure": {
+      "alt": "Správa odoslanej kampane s dlaždicami pre otvorené, kliknuté, odhlásené a nedoručené e-maily a s grafom prvých 24 hodín.",
+      "caption": "Správa porovnáva každú kampaň s vaším priemerom."
+    }
+  },
+  "followUp": {
+    "title": "Nechajte agenta sledovať odpovede",
+    "text": [
+      "Pri kampani <strong>Who follows up</strong> uvádza agenta, alebo <strong>Nobody</strong>. Agent dostáva informácie, kto otvoril, na čo klikol alebo sa odhlásil, po dávkach, a môže im napísať. Čokoľvek, čo chce poslať, počká na schválenie človekom. Predvolenú hodnotu pre každý newsletter alebo pre každý zoznam nastavíte pod <strong>Settings</strong> › <strong>Who follows up</strong>."
+    ]
+  },
+  "signup": {
+    "title": "Zbierajte prihlásenia na svojej webovej stránke",
+    "steps": [
+      "Prejdite na <strong>Newsletter</strong> › <strong>Signup forms</strong> a stlačte <strong>New signup form</strong>.",
+      "Vyberte zoznam, do ktorého sa ľudia prihlasujú, pod <strong>People join</strong> — alebo nechajte formulár vytvoriť vlastný nový zoznam — a <strong>Language</strong>. Stlačte <strong>Create form</strong>.",
+      "Na karte <strong>Form</strong> napíšte, čo formulár hovorí, pridajte pole pre meno alebo priezvisko, ak chcete, vyberte <strong>Look</strong> a zvoľte schránku, z ktorej príde potvrdzovací e-mail.",
+      "V časti <strong>Add to your site</strong> stlačte <strong>Copy code</strong> a vložte ho na svoju webovú stránku, alebo zdieľajte <strong>Link to the form</strong>, ktorý hostuje Nessie."
+    ],
+    "after": "Každé prihlásenie sa pred započítaním potvrdí e-mailom, takže nikoho nepridá niekto iný tým, že napíše jeho adresu. Karta <strong>Signups</strong> zobrazuje každé z nich, označuje jednorazové alebo podozrivé a môže potvrdzovací e-mail poslať znova."
+  },
+  "contact": {
+    "title": "Prijímanie správ cez kontaktný formulár",
+    "steps": [
+      "Prejdite na <strong>Contacts</strong> › <strong>Contact forms</strong> a stlačte <strong>New contact form</strong>.",
+      "Vyberte zoznam, do ktorého sa ľudia zapisujú, a <strong>Language</strong>, potom stlačte <strong>Create form</strong>.",
+      "Na karte <strong>Form</strong> nastavte <strong>Fields</strong> — e-mail, meno, telefón, správu, možnosti, zaškrtávacie políčka — a pod <strong>Tell this mailbox</strong> vyberte, kto dostane e-mail pri každej správe.",
+      "Skopírujte kód z <strong>Add to your site</strong>, alebo zdieľajte odkaz."
+    ],
+    "after": "Každá správa sa uchováva na karte <strong>Messages</strong> a osoba sa spáruje so záznamom vo vašom CRM, alebo sa pridá ako nový záznam. Políčko súhlasu s marketingom nikdy nie je povinné. Kto ho zaškrtne, dostane potvrdzovací e-mail a kampane mu prídu až po potvrdení."
+  },
+  "words": {
+    "title": "Čo znamenajú pojmy",
+    "terms": [
+      {
+        "term": "Draft (Koncept)",
+        "meaning": "Kampaň, ktorá sa ešte píše. Ukladá sa sama a nič sa neodosiela."
+      },
+      {
+        "term": "Scheduled (Naplánované)",
+        "meaning": "Odošle sa v zobrazený čas. <strong>Unschedule</strong> ju vráti na koncept."
+      },
+      {
+        "term": "Sending (Odosiela sa)",
+        "meaning": "Odchádza; zobrazuje, koľko ľudí ju už dostalo."
+      },
+      {
+        "term": "Paused (Pozastavená)",
+        "meaning": "Poskytovateľ pošty si vyžiadal pozastavenie alebo schránku sa nepodarilo kontaktovať. Stránka ukáže, kedy pokračuje."
+      },
+      {
+        "term": "Left out (Vynechaní)",
+        "meaning": "Sú v zozname, ale nedostanú ju: odhlásení, tí, ktorí odmietli marketing, tí, ktorí predtým odmietli doručenie, ľudia bez adresy alebo duplicitná adresa."
+      },
+      {
+        "term": "Taking signups (Prijíma prihlásenia)",
+        "meaning": "Prihlasovací formulár funguje. Prestane, ak nemá zoznam alebo schránku pre potvrdenie."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobré vedieť",
+    "items": [
+      "Každý e-mail obsahuje pätu s odkazom na odhlásenie zo zoznamu a z každého newslettra vášho tímu. Odhlásenie funguje okamžite.",
+      "E-mail sa odošle v jazyku, v ktorom ho píšete. Iba päta sa riadi jazykom nastaveným pre odosielateľa.",
+      "Ktokoľvek v tíme môže písať a odosielať zoznamom tímu z poštovej schránky, z ktorej smie odosielať.",
+      "Obrázky pochádzajú z jedného priečinka v Documents, ktorý vyberiete pod <strong>Settings</strong> › <strong>Pictures</strong>.",
+      "Aby ste zastavili boty na formulároch, pridajte Cloudflare Turnstile alebo hCaptcha pod <strong>Settings</strong> › <strong>Spam protection</strong>."
+    ]
+  }
+}

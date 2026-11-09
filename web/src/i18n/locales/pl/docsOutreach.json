@@ -1,0 +1,130 @@
+{
+  "purpose": {
+    "title": "Do czego służy",
+    "text": [
+      "Dwa sposoby pisania do wielu klientów bez wpisywania tej samej wiadomości czterdziestu razy. <strong>outreach batch</strong> (wysyłka masowa) to jedna krótka wiadomość do wszystkich na liście kontaktów, na jednym kanale tekstowym lub e-mailowym, sprawdzona i wysłana raz. <strong>Outbox</strong> (skrzynka wyjściowa) zawiera wiadomości, które agent napisał dla każdej osoby osobno, na przykład wprowadzenie dla każdej kawiarni, którą znalazł, a Państwo sprawdzają je jedna po drugiej.",
+      "Nic nie wychodzi, dopóki osoba nie naciśnie Send albo nie zaplanuje wysyłki. Do zaprojektowanego e-maila dla całej listy użyj zamiast tego <newsletters>newslettera</newsletters>."
+    ]
+  },
+  "where": {
+    "title": "Gdzie to znaleźć",
+    "items": [
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Batches</strong> wyświetla wszystkie wysyłki, z <strong>New batch</strong> na górze.",
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong> zawiera treści, których zespół używa ponownie.",
+      "Otwórz listę kontaktów w <strong>Contacts</strong> i naciśnij <strong>Message this list…</strong>, aby rozpocząć wysyłkę dla niej. Na wąskim ekranie przycisk jest w menu <strong>More</strong>.",
+      "<strong>Clients</strong> › <strong>Outbox</strong> znajduje się nad Inbox: <strong>To review</strong>, <strong>Scheduled</strong>, <strong>With the agent</strong>, <strong>Sent</strong> i <strong>Skipped</strong>.",
+      "Gdy agent przygotował wiadomości, jego karta w rozmowie ma przycisk <strong>Review in the Outbox</strong>."
+    ]
+  },
+  "before": {
+    "title": "Zanim zaczniesz",
+    "items": [
+      "Kanał tekstowy lub e-mailowy połączony z Clients oraz uprawnienie do odpowiadania na nim. Zob. <channels>Kanały klientów</channels>.",
+      "Lista kontaktów z osobami, do których chcą Państwo dotrzeć. Zob. <lists>Kontakty i CRM</lists>.",
+      "Przy wiadomościach marketingowych zgoda potwierdzona w rekordzie każdej osoby. Osoby bez niej zostaną pominięte automatycznie."
+    ]
+  },
+  "batch": {
+    "title": "Wyślij wiadomość do listy",
+    "steps": [
+      "Przejdź do <strong>Clients</strong> › <strong>Outreach</strong> i naciśnij <strong>New batch</strong>.",
+      "Podaj <strong>Name</strong>. Widzi ją tylko Państwa zespół.",
+      "W sekcji <strong>Send from</strong> wybierz kanał, a w <strong>To</strong> listę kontaktów.",
+      "Wybierz <strong>Purpose</strong>. <strong>Marketing</strong> trafia tylko do osób, których zgoda marketingowa jest potwierdzona. <strong>Service</strong> służy do informacji, które ludzie muszą znać, na przykład o zamknięciu, i nigdy nie trafia do osób, które odpowiedziały STOP.",
+      "Wybierz zatwierdzony szablon albo wybierz <strong>Write my own message</strong> i napisz treść. E-mail wymaga też <strong>Subject</strong>. Dodaj pole, na przykład imię, a każda osoba dostanie własną wersję.",
+      "Naciśnij <strong>Create draft</strong>. Otworzy się strona wysyłki, która zapisuje każdą zmianę na bieżąco.",
+      "Aby dotrzeć do każdej osoby w jej języku, włącz <strong>Translate for each person</strong>. W sekcji <strong>When</strong> wybierz <strong>As soon as I press Send</strong> albo <strong>At a time I choose</strong>.",
+      "Naciśnij <strong>Review…</strong>. Nessie odczyta listę i pokaże, kto ją dostanie, kto nie i dlaczego, po jednym przykładzie w każdym języku oraz szacowany koszt.",
+      "Naciśnij <strong>Send to … people</strong> albo <strong>Schedule for … people</strong>, jeśli wybrali Państwo godzinę."
+    ],
+    "after": "Wiadomości wychodzą po kilka na minutę, a stronę można zamknąć. Każda z nich jest zwykłą rozmową, więc odpowiedź trafia do Clients inbox, oznaczona wysyłką, z której pochodzi.",
+    "figure": {
+      "alt": "Okno Review and send dla wysyłki z kanałem, odbiorcami, osobami pominiętymi i przykładową wiadomością w każdym języku.",
+      "caption": "Review pokazuje dokładnie, co powie każdy język i kto jest pomijany, zanim cokolwiek wyjdzie."
+    }
+  },
+  "delivery": {
+    "title": "Śledź wysyłkę w trakcie",
+    "text": [
+      "Otwórz wysyłkę z <strong>Batches</strong>. Strona liczy, ile wysłano, ile odpowiedziało, ile się nie udało, ile nie wysłano i ile jest niepotwierdzonych, a <strong>Recipients</strong> wymienia każdą osobę i to, co się z nią stało. <strong>Show recipients</strong> zawęża listę, a wiersz otwiera rozmowę tej osoby.",
+      "Jeśli wysyłka się zatrzyma — na przykład przez brak kredytu tekstowego — strona powie dlaczego. Napraw to i naciśnij <strong>Resume</strong>. Pauza z powodu limitu dostawcy wznawia się sama. Aby zatrzymać wysyłkę, otwórz <strong>More</strong> › <strong>Stop sending</strong>; wysłanych wiadomości nie da się cofnąć."
+    ]
+  },
+  "templates": {
+    "title": "Przechowuj treści w szablonach",
+    "steps": [
+      "Przejdź do <strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong> i naciśnij <strong>New template</strong>.",
+      "Wypełnij <strong>Name</strong>, <strong>What it is for</strong> i <strong>Written first in</strong>, a następnie naciśnij <strong>Create template</strong>.",
+      "Napisz treść dla każdego kanału. Tekst może mieć do 1 600 znaków; e-mail ma temat i wiadomość.",
+      "Naciśnij <strong>Add a language</strong> albo użyj <strong>Translate…</strong> przy pierwszym języku, aby dodać pozostałe.",
+      "W przypadku WhatsApp otwórz menu treści i wybierz <strong>Submit for approval</strong>. Meta sprawdza każdą treść WhatsApp, zanim może ona otworzyć rozmowę."
+    ],
+    "after": "Szablon można też wstawić do odpowiedzi w Inbox przyciskiem <strong>Insert template</strong>."
+  },
+  "outbox": {
+    "title": "Sprawdź, co przygotował agent",
+    "steps": [
+      "W rozmowie z agentem na kanale tekstowym lub e-mailowym poproś go, aby przygotował wiadomości do sprawdzenia zamiast ich wysyłania.",
+      "Agent publikuje kartę z liczbą przygotowanych wiadomości. Naciśnij <strong>Review in the Outbox</strong> albo otwórz <strong>Clients</strong> › <strong>Outbox</strong> › <strong>To review</strong>.",
+      "Otwórz wiadomość. <strong>Why this message</strong> pokazuje, do kogo jest, dlaczego agent wybrał tę osobę i jakie znalazł dowody.",
+      "W razie potrzeby popraw temat lub tekst. <strong>Undo my edits</strong> przywraca wersję agenta.",
+      "Naciśnij <strong>Send email</strong> albo <strong>Send text</strong>, albo <strong>Schedule…</strong>, aby wysłać później. Otworzy się następna wiadomość."
+    ],
+    "after": "Coś nie tak? <strong>Send back to agent…</strong> prosi o przepisanie z Państwa uwagą, która może dotyczyć każdej wiadomości z tego samego żądania. <strong>Skip</strong> odkłada wiadomość na bok; <strong>Review again</strong> przywraca ją.",
+    "figure": {
+      "alt": "Outbox z listą przygotowanych e-maili do sprawdzenia i otwartym jednym obok, pokazującym, dlaczego agent wybrał tę osobę.",
+      "caption": "Każda przygotowana wiadomość ma powody i dowody agenta, dzięki czemu decyzja zapada szybko."
+    }
+  },
+  "words": {
+    "title": "Co oznaczają słowa",
+    "terms": [
+      {
+        "term": "Draft (Szkic)",
+        "meaning": "Wysyłka w przygotowaniu. Nic nie jest wysyłane."
+      },
+      {
+        "term": "Proposed (Zaproponowana)",
+        "meaning": "Agent napisał wysyłkę i czeka, aż osoba ją zatwierdzi."
+      },
+      {
+        "term": "Scheduled (Zaplanowana)",
+        "meaning": "Wysyłka idzie o pokazanej godzinie. Anuluj ją, aby cokolwiek zmienić."
+      },
+      {
+        "term": "Sending (Wysyłanie)",
+        "meaning": "Wiadomości wychodzą po kilka na minutę."
+      },
+      {
+        "term": "Paused (Wstrzymana)",
+        "meaning": "Wysyłka się zatrzymała. Strona mówi, czy czeka na Państwa, czy wznowi się sama."
+      },
+      {
+        "term": "Not sent (Nie wysłano)",
+        "meaning": "Osoba z listy została pominięta, z powodem: odpowiedziała STOP, brak zgody, brak numeru albo wysyłka w ciągu ostatnich 24 godzin."
+      },
+      {
+        "term": "Unconfirmed (Niepotwierdzona)",
+        "meaning": "Dostawca przyjął wiadomość, ale nigdy nie powiedział, czy dotarła. Nie jest wysyłana ponownie, aby nikt nie dostał jej dwa razy."
+      },
+      {
+        "term": "To review (Do sprawdzenia)",
+        "meaning": "Przygotowana wiadomość czekająca na osobę w Outbox."
+      },
+      {
+        "term": "With the agent (U agenta)",
+        "meaning": "Wiadomość, którą odesłali Państwo z uwagą, czeka na przepisanie przez agenta."
+      }
+    ]
+  },
+  "good": {
+    "title": "Warto wiedzieć",
+    "items": [
+      "Jedna wysyłka dociera najwyżej do 500 osób, a nikt nie dostaje więcej niż jednej wysyłki w ciągu 24 godzin.",
+      "Wiadomości marketingowe przez SMS dostają wiersz z rezygnacją, a e-maile marketingowe link do rezygnacji, dodawane za Państwa.",
+      "Gdy agent proponuje wysyłkę, menedżer tego kanału zatwierdza ją z karty w swojej rozmowie.",
+      "Można przygotować wysyłki WhatsApp i uzyskać zatwierdzenie ich szablonów, ale wysyłki WhatsApp nie są jeszcze dostarczane. Na razie używaj tekstu lub e-maila.",
+      "Outbox działa na kanałach tekstowych i e-mailowych. Personal Assistant nie przygotowuje wiadomości do Outbox; robi to agent na kanale."
+    ]
+  }
+}

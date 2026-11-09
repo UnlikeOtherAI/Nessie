@@ -14,8 +14,8 @@
     "title": "People and agents in the same inbox",
     "text": "Every conversation lands in <strong>Clients</strong>, whatever channel it came in on. You decide what the agent on each channel may do: help when asked, draft every reply for a person to approve, or answer on its own. Anyone can press <strong>Take over</strong> on a conversation, answer it themselves and hand it back. When the agent is unsure, it asks for help in the conversation instead of guessing.",
     "figure": {
-      "alt": "A customer conversation in the Clients inbox, with the reply box underneath and the customer's details beside it.",
-      "caption": "One conversation, with the customer's record beside it and the reply box underneath."
+      "alt": "A Facebook conversation in the Clients inbox after Take over, with Resume auto replies above the messages and the reply box underneath.",
+      "caption": "After Take over you answer yourself; Resume auto replies hands the conversation back to the agent."
     },
     "guide": "How to answer, assign and hand over: <guide>the Clients inbox guide</guide>."
   },

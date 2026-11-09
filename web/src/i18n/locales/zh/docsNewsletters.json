@@ -1,0 +1,118 @@
+{
+  "purpose": {
+    "title": "用途",
+    "text": [
+      "新闻简报是一封设计好的电子邮件，从您自己的邮箱一次性发送给一个联系人列表。您用模块搭建它，在自己的收件箱中测试，发送或定时发送，并查看谁打开了、点击了什么以及谁退订了。",
+      "注册表单和联系表单是人们通过您的网站加入列表的方式。智能体可以为您准备活动，但只有人员可以发送。"
+    ]
+  },
+  "where": {
+    "title": "在哪里找到",
+    "items": [
+      "<strong>Clients</strong> › <strong>Newsletter</strong> 有四行：<strong>Campaigns</strong>、<strong>Performance</strong>、<strong>Signup forms</strong> 和 <strong>Settings</strong>。",
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>Contact forms</strong> 保存着人们向您留言所用的表单。",
+      "打开一个联系人列表，点击 <strong>Send a newsletter to this list</strong> 或 <strong>Signup form for this list</strong>，该列表已经被选中。"
+    ]
+  },
+  "before": {
+    "title": "开始之前",
+    "items": [
+      "一个用于发送的团队邮箱，在 <strong>Admin</strong> › <strong>Email addresses</strong> 下连接。回复会发回该邮箱。",
+      "一个联系人列表。请参阅 <lists>Contacts and the CRM</lists>。",
+      "在 <strong>Newsletter</strong> › <strong>Settings</strong> › <strong>Sending</strong> 下设置您的邮寄地址。它会印在每封邮件的页脚中。"
+    ]
+  },
+  "campaign": {
+    "title": "撰写并发送活动",
+    "steps": [
+      "前往 <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Campaigns</strong>，然后点击 <strong>New campaign</strong>。",
+      "为其填写便于团队识别的 <strong>Name</strong>，在 <strong>Send to</strong> 中选择收件对象，在 <strong>Start from</strong> 下选择版式或设计，然后点击 <strong>Create campaign</strong>。",
+      "活动页面在 <strong>Check before sending</strong> 下列出仍需完成的事项。选择 <strong>From</strong> 地址，并填写 <strong>Subject</strong> 和 <strong>Preview text</strong>。",
+      "点击 <strong>Write the email</strong>，编辑器会打开。",
+      "添加 <strong>Heading</strong>、<strong>Text</strong>、<strong>Picture</strong>、<strong>Button</strong>、<strong>Columns</strong> 等模块，并在 <strong>Email style</strong> 下设置字体和颜色。编辑内容会自动保存。点击 <strong>Done</strong> 返回。",
+      "点击 <strong>Send a test to my inbox</strong>，并像收件人一样阅读它。",
+      "点击 <strong>Send…</strong>。Nessie 会读取列表，并告诉您哪些人被排除以及原因。点击 <strong>Send to … people</strong>，或使用 <strong>Schedule…</strong> 选择时间。"
+    ],
+    "after": "邮件大约以每分钟二十封的速度发出。已发送的邮件无法撤回，已发送的活动也无法编辑；如需基于它开始新活动，请使用 <strong>Duplicate</strong>。",
+    "figure": {
+      "alt": "新闻简报编辑器，其中的邮件由标题、图片、文字和按钮组成，旁边是模块列表。",
+      "caption": "编辑器：左侧是模块，中间是邮件在收件人处的样子。"
+    }
+  },
+  "report": {
+    "title": "查看活动效果",
+    "text": [
+      "打开已发送的活动。<strong>Overview</strong> 显示打开、点击、退订和退信的数量，每项都与您的平均值相比，还有前 24 小时、被点击的链接以及人们离开的原因。<strong>Recipients</strong> 列出每个人及其行为，<strong>Show</strong> 可以将其缩小范围，例如只看未打开的人。",
+      "<strong>Resend…</strong> 会将活动重新发送给此后加入列表的人，或未打开的人。<strong>Newsletter</strong> › <strong>Performance</strong> 可以在您选择的时间段内比较所有活动。"
+    ],
+    "figure": {
+      "alt": "已发送活动的报告，包括打开、点击、退订和退信的卡片，以及前 24 小时的图表。",
+      "caption": "报告会将每个活动与您的平均值进行比较。"
+    }
+  },
+  "followUp": {
+    "title": "让智能体跟进",
+    "text": [
+      "在活动中，<strong>Who follows up</strong> 可以指定一个智能体，或选择 <strong>Nobody</strong>。智能体会分批得知谁打开、点击或退订了，并可以给他们写信。它想发送的任何内容都会等待人员批准。在 <strong>Settings</strong> › <strong>Who follows up</strong> 下，可以为每份新闻简报或每个列表设置默认值。"
+    ]
+  },
+  "signup": {
+    "title": "在您的网站上收集注册",
+    "steps": [
+      "前往 <strong>Newsletter</strong> › <strong>Signup forms</strong>，然后点击 <strong>New signup form</strong>。",
+      "在 <strong>People join</strong> 下选择人们加入的列表，或让表单创建一个新列表；同时选择 <strong>Language</strong>。点击 <strong>Create form</strong>。",
+      "在 <strong>Form</strong> 标签页中，填写表单的说明文字，如需要可添加名字或姓氏字段，选择 <strong>Look</strong>，并选择确认邮件的发件邮箱。",
+      "在 <strong>Add to your site</strong> 中，点击 <strong>Copy code</strong> 并粘贴到您的网站中，或分享 Nessie 托管的 <strong>Link to the form</strong>。"
+    ],
+    "after": "每次注册都要先通过电子邮件确认才会计入，因此不会有人替他人输入地址来添加对方。<strong>Signups</strong> 标签页会显示每次注册，标记一次性或可疑的注册，并可以重新发送确认邮件。"
+  },
+  "contact": {
+    "title": "通过联系表单接收留言",
+    "steps": [
+      "前往 <strong>Contacts</strong> › <strong>Contact forms</strong>，然后点击 <strong>New contact form</strong>。",
+      "选择人们加入的列表和 <strong>Language</strong>，然后点击 <strong>Create form</strong>。",
+      "在 <strong>Form</strong> 标签页中设置 <strong>Fields</strong> — 电子邮件、姓名、电话、留言、选项、复选框等 — 并在 <strong>Tell this mailbox</strong> 下选择每条留言要通知的人员。",
+      "从 <strong>Add to your site</strong> 复制代码，或分享链接。"
+    ],
+    "after": "每条留言都保存在 <strong>Messages</strong> 标签页中，该人会与您 CRM 中的记录匹配，或被添加为新记录。营销复选框从不是必填项。勾选它的人会收到确认邮件，活动只会在其确认后送达。"
+  },
+  "words": {
+    "title": "术语含义",
+    "terms": [
+      {
+        "term": "Draft (草稿)",
+        "meaning": "正在撰写的活动。它会自动保存，不会发送任何内容。"
+      },
+      {
+        "term": "Scheduled (已定时)",
+        "meaning": "在所示时间发出。<strong>Unschedule</strong> 可将其变回草稿。"
+      },
+      {
+        "term": "Sending (发送中)",
+        "meaning": "正在发出，并显示目前已发出的数量。"
+      },
+      {
+        "term": "Paused (已暂停)",
+        "meaning": "您的邮件服务商要求暂停，或无法连接到邮箱。页面会说明何时继续。"
+      },
+      {
+        "term": "Left out (已排除)",
+        "meaning": "在列表中但未发送：已退订、拒绝营销、之前退信、没有地址，或地址重复。"
+      },
+      {
+        "term": "Taking signups (接受注册)",
+        "meaning": "注册表单正在运行。如果没有列表或用于确认的邮箱，它就会停止。"
+      }
+    ]
+  },
+  "good": {
+    "title": "须知",
+    "items": [
+      "每封邮件都带有页脚，其中包含针对该列表以及您团队所有新闻简报的退订链接。退订会立即生效。",
+      "邮件以您撰写时所用的语言发送。只有页脚遵循为发件人设置的语言。",
+      "团队中的任何人都可以为团队的列表撰写和发送邮件，使用其被允许发送的邮箱。",
+      "图片来自 Documents 中的一个文件夹，您可以在 <strong>Settings</strong> › <strong>Pictures</strong> 下选择。",
+      "要防止机器人提交您的表单，请在 <strong>Settings</strong> › <strong>Spam protection</strong> 下添加 Cloudflare Turnstile 或 hCaptcha。"
+    ]
+  }
+}

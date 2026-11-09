@@ -1,0 +1,123 @@
+{
+  "purpose": {
+    "title": "Kam tas paredzēts",
+    "text": [
+      "Kanāls ir adrese, uz kuru raksta jūsu klienti: tērzēšanas burbulis jūsu tīmekļa vietnē, jūsu Facebook lapa vai Instagram konts, kopīga e-pasta adrese vai mobilais numurs. Pieslēdziet to vienreiz, un tā ziņas nonāk Clients iesūtnē, kur jūsu komanda un kanālam pievienotie aģenti tās atbild."
+    ]
+  },
+  "where": {
+    "title": "Kur to atrast",
+    "items": [
+      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong> uzskaita visus kanālus, augšdaļā ar <strong>Add channel</strong>.",
+      "Izvēlnē Clients katram kanālam ir sava rinda zem <strong>Inbox</strong> › <strong>Accounts</strong>.",
+      "Mobilie numuri atrodas sadaļā <strong>Admin</strong> › <strong>Phone numbers</strong>, bet kopīgas e-pasta adreses sadaļā <strong>Admin</strong> › <strong>Email addresses</strong>."
+    ]
+  },
+  "before": {
+    "title": "Pirms sākat",
+    "items": [
+      "Kanāla pievienošanu veic organizācijas īpašnieks vai administrators.",
+      "Facebook un Instagram: Facebook lapa, ko pārvaldāt ar uzdevumu Messaging, un Instagram gadījumā — profesionāls konts, kas saistīts ar šo lapu.",
+      "E-pastam: kopīga komandas adrese, kas pieslēgta sadaļā <strong>Admin</strong> › <strong>Email addresses</strong>."
+    ]
+  },
+  "websiteChat": {
+    "title": "Ievietojiet tērzēšanu savā tīmekļa vietnē",
+    "steps": [
+      "Dodieties uz <strong>Channels</strong>, nospiediet <strong>Add channel</strong> un izvēlieties <strong>Add website chat</strong>.",
+      "Ievadiet <strong>Name</strong>, pievienojiet savu tīmekļa vietni, ja vēlaties, un nospiediet <strong>Create</strong>. Atveras dizaina lapa ar tiešraides priekšskatījumu.",
+      "Sadaļā <strong>Make it yours</strong> izvēlieties krāsu, ikonu, stūri, pogas tekstu un sveiciena ziņu.",
+      "Sadaļā <strong>Before they write</strong> izlemiet, vai prasīt vārdu un e-pasta adresi un vai apmeklētājiem jāpiekrīt jūsu noteikumiem.",
+      "Sadaļā <strong>Who answers</strong> pievienojiet cilvēkus, kas atbild, un zem <strong>Answers from these folders</strong> — Documents mapes, no kurām aģents drīkst atbildēt. Bez mapes katrs tērzēšanas čats nonāk pie jūsu komandas.",
+      "Sadaļā <strong>Keep it safe</strong> pievienojiet savu vietni zem <strong>Allowed websites</strong> un iestatiet, cik automātisku atbilžu dienā tā drīkst nosūtīt.",
+      "Sadaļā <strong>Put it on your website</strong> nospiediet <strong>Copy code</strong> un ielīmējiet rindu savā vietnē tieši pirms aizverošā body tagu."
+    ],
+    "after": "Lapa rāda <strong>Live on …</strong>, kad burbulis ielādējas jūsu vietnē. Ziņas nonāk Clients iesūtnē.",
+    "figure": {
+      "alt": "Tīmekļa tērzēšanas dizaina lapa: soļi kreisajā pusē un burbuļa un paneļa tiešraides priekšskatījums labajā pusē.",
+      "caption": "Izveidojiet burbuli un redziet to tā, kā to redzēs apmeklētāji, pēc tam nokopējiet vienu koda rindu."
+    }
+  },
+  "meta": {
+    "title": "Pieslēdziet Facebook un Instagram",
+    "steps": [
+      "Sadaļā <strong>Add channel</strong> nospiediet <strong>Connect</strong> pie <strong>Facebook &amp; Instagram</strong> un pieteikieties ar Facebook.",
+      "Atgriezušies Nessie, atzīmējiet <strong>Facebook messages</strong> un <strong>Instagram messages</strong> katrai lapai, kuru vēlaties.",
+      "Atstājiet <strong>Send replies from Nessie</strong> ieslēgtu, lai atbildētu no iesūtnes. Izslēdziet to, ja pagaidām tikai lasāt — un, ja cits rīks jau atbild šiem kontiem, vispirms izslēdziet to, lai klienti nesaņemtu divas atbildes.",
+      "Nospiediet pogu, kas skaita atzīmētos kanālus, piemēram, <strong>Connect 2 channels</strong>. Atveras pirmā kanāla lapa."
+    ],
+    "after": "Instagram gadījumā Instagram lietotnē sadaļā Message controls ieslēdziet <strong>Allow access to messages</strong>, citādi ziņas nenonāk. Nessie apstrādā tikai privātās ziņas, nevis ierakstus vai komentārus."
+  },
+  "email": {
+    "title": "Atbildiet uz kopīgu e-pasta adresi",
+    "steps": [
+      "Sadaļā <strong>Add channel</strong> nospiediet <strong>Choose mailbox</strong> pie <strong>Email</strong>, izvēlieties komandas pastkasti un nospiediet <strong>Add mailbox</strong>. Tad ikviens komandā var lasīt tās kopīgās ziņas.",
+      "Kanāls sākas kā <strong>Read only</strong>. Kad neviens cits vairs neatbild no šīs adreses, aizpildiet <strong>Start sending from Nessie</strong> un nospiediet <strong>Activate sending</strong>.",
+      "Sadaļā <strong>Reads incoming mail as</strong> izvēlieties kādu, kas paliek komandā; Nessie lasa pastkasti ar viņa piekļuvi."
+    ],
+    "after": "E-pastā aģents sagatavo atbildes, un cilvēks vienmēr nospiež sūtīšanas pogu."
+  },
+  "sms": {
+    "title": "Pievienojiet mobilo numuru",
+    "text": [
+      "Organizācijas īpašnieks vai administrators pievieno numuru sadaļā <strong>Admin</strong> › <strong>Phone numbers</strong> › <strong>Add number</strong>: izvēlas uzņēmumu un valsti, nosūta valsts pieteikumu un gaida apstiprinājumu, pēc tam izvēlas numuru un maksā par to katru mēnesi. Izvēlieties komandu, kas to lieto, un zem <strong>Where should incoming texts go?</strong> izvēlieties <strong>Clients inbox</strong> vai aģentu.",
+      "Ziņas tiek apmaksātas no komandas iepriekš apmaksātajiem kredītiem. Jūsu serverim jābūt iestatītai īsziņu sūtīšanai; ja tā nav, lapa to norāda."
+    ]
+  },
+  "agents": {
+    "title": "Izvēlieties, kas atbild",
+    "text": [
+      "Kanāla lapā <strong>Who can answer</strong> uzskaita cilvēkus: <strong>Responder</strong> lasa un atbild, bet <strong>Manager</strong> arī izlemj, kam ir piekļuve un kā kanāls iestatīts. Nospiediet <strong>Add a person</strong>, izvēlieties <strong>Role</strong> un nospiediet <strong>Add access</strong>.",
+      "Sadaļā <strong>Agents</strong> nospiediet <strong>Choose an agent</strong>, izvēlieties tā lomu un nospiediet <strong>Add agent</strong>. Katram kanālam ir viens aģents, kas sagatavo vai atbild. Ikviens komandā jebkurā brīdī var pārņemt sarunu no tā."
+    ],
+    "figure": {
+      "alt": "Kanāla lapas sadaļa Agents, kurā aģents iestatīts atbildēt automātiski, un trīs lomas, starp kurām izvēlēties.",
+      "caption": "Katram kanāla aģentam ir viena loma — no palīdzības pēc pieprasījuma līdz automātiskai atbildēšanai."
+    }
+  },
+  "services": {
+    "title": "Ļaujiet klientiem lūgt lietas",
+    "text": [
+      "Serviss ir kaut kas, ko klients var lūgt kanāla aģentam, piemēram, rezervēt galdiņu vai pārbaudīt pasūtījumu. Sadaļā <strong>Services</strong> nospiediet <strong>Add service</strong>, nosauciet to, uzrakstiet tā <strong>Steps</strong>, uzskaitiet <strong>Details the customer gives</strong> un izvēlieties, ko tas drīkst izmantot un vai tas tikai meklē kaut ko vai kaut ko maina. Atzīmējiet <strong>A person approves each request</strong>, lai redzētu katru pieprasījumu, pirms tas tiek izpildīts. Kanālam vispirms jābūt aģentam."
+    ]
+  },
+  "words": {
+    "title": "Ko nozīmē vārdi",
+    "terms": [
+      {
+        "term": "Helps when asked (Palīdz pēc pieprasījuma)",
+        "meaning": "Aģents lasa un sagatavo, kad kāds to lūdz. Cilvēks apstiprina visu, ko tas nosūta."
+      },
+      {
+        "term": "Drafts for approval (Melnraksti apstiprināšanai)",
+        "meaning": "Aģents sagatavo atbildi uz katru jaunu ziņu. Cilvēks apstiprina katru."
+      },
+      {
+        "term": "Replies automatically (Atbild automātiski)",
+        "meaning": "Aģents atbild uz jaunām ziņām pats."
+      },
+      {
+        "term": "On request · Draft (Pēc pieprasījuma · Melnraksts)",
+        "meaning": "Divas lomas e-pastam. Aģents sagatavo atbildes; cilvēks tās pārskata un nospiež sūtīšanas pogu."
+      },
+      {
+        "term": "Read only (Tikai lasīt)",
+        "meaning": "Ziņas nonāk, bet neviens vēl nevar atbildēt no Nessie."
+      },
+      {
+        "term": "Needs reconnecting (Nepieciešama atkārtota savienošana)",
+        "meaning": "Pakalpojums pārtrauca pieņemt Nessie piekļuvi. Nospiediet <strong>Reconnect</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Noderīgi zināt",
+    "items": [
+      "WhatsApp vēl nav pieejams kā Clients kanāls.",
+      "Facebook un Instagram atļauj atbildēt 24 stundu laikā pēc klienta pēdējās ziņas.",
+      "Tīmekļa tērzēšanas aģents lasa tikai mapes, ko esat izvēlējies, lai gan citur tas var redzēt citas lietas.",
+      "Aģents nosūta ne vairāk kā 8 automātiskas atbildes stundā un 30 dienā vienai sarunai.",
+      "Pastkastes, ko pieslēdzat kā sevi, ar <strong>Connect a mailbox</strong> sadaļā <strong>Mailboxes</strong>, ir jūsu pašu pasts. Tās nav komandas kanāls."
+    ]
+  }
+}

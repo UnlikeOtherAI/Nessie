@@ -1,6 +1,10 @@
 {
   "sales": "prodaja",
   "crm": "crm",
+  "clients": "klijenti",
+  "customer-channels": "kanali-za-klijente",
+  "newsletters": "bilteni",
+  "outreach": "masovne-poruke",
   "employees": "zaposleni",
   "browsers": "pregledaci",
   "industries": "delatnosti",

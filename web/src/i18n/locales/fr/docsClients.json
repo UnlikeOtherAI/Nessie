@@ -1,0 +1,117 @@
+{
+  "purpose": {
+    "title": "À quoi ça sert",
+    "text": [
+      "Clients réunit toutes les conversations avec vos clients, quel que soit le canal par lequel elles arrivent : e-mail, SMS, Facebook, Instagram ou le chat de votre site web. Votre équipe et vos agents travaillent dans la même boîte, si bien que vous voyez ce qu’un agent a dit, reprenez une conversation en main et la lui rendez ensuite."
+    ]
+  },
+  "where": {
+    "title": "Où le trouver",
+    "items": [
+      "Appuyez sur <strong>Clients</strong> dans la navigation principale. Il s’ouvre sur le <strong>Tableau de bord</strong>.",
+      "Le menu Clients contient <strong>Boîte de réception</strong> avec <strong>Tous</strong>, <strong>Les miens</strong> et <strong>Non attribués</strong>, puis une ligne par canal sous <strong>Comptes</strong> et une par étape sous <strong>Cycle de vie</strong>.",
+      "<strong>Tâches</strong>, en haut du menu, liste les suivis que votre équipe doit faire.",
+      "Les réglages de toute l’équipe se trouvent sous <strong>Admin</strong> › <strong>Clients</strong> : <strong>Canaux</strong>, <strong>Réponses enregistrées</strong> et <strong>Langues et traduction</strong>."
+    ]
+  },
+  "before": {
+    "title": "Avant de commencer",
+    "items": [
+      "À la première ouverture de Clients, l’application propose <strong>Essayer Clients gratuitement pendant un mois</strong>. Rien n’est facturé tant que vous n’avez pas choisi une offre.",
+      "Les conversations arrivent dès qu’un canal est connecté. Un administrateur le fait une seule fois ; voir <channels>Canaux clients</channels>."
+    ]
+  },
+  "dashboard": {
+    "title": "Commencer la journée par le tableau de bord",
+    "text": [
+      "Le <strong>Tableau de bord</strong> montre combien de clients se trouvent à chaque étape du cycle de vie, les contacts qui pourraient être la même personne, les conversations ouvertes, qui est en ligne dans l’équipe, et combien de conversations se sont ouvertes et fermées récemment. Chaque chiffre ouvre la liste qui se cache derrière. Une nouvelle équipe voit à la place un court guide de démarrage : <strong>Connecter un canal</strong>, puis <strong>Décider qui répond</strong>."
+    ]
+  },
+  "reply": {
+    "title": "Répondre à une conversation",
+    "steps": [
+      "Ouvrez <strong>Boîte de réception</strong> › <strong>Non attribués</strong> pour voir ce que personne n’a pris, ou <strong>Les miens</strong> pour vos propres conversations. Avec <strong>Afficher</strong>, triez par <strong>Attente la plus longue</strong>.",
+      "Ouvrez une conversation. Les informations du client sont à côté : sa fiche, ses autres canaux, ses e-mails et ses numéros.",
+      "Appuyez sur le bouton d’attribution et choisissez <strong>M'attribuer</strong>, pour que l’équipe sache que la conversation est la vôtre.",
+      "Écrivez dans la zone sous <strong>Réponse</strong> et appuyez sur <strong>Envoyer</strong>. Tapez / pour insérer une réponse enregistrée. Pour un e-mail, <strong>Rédiger avec l’IA</strong> écrit une première version que vous modifiez.",
+      "Passez sur <strong>Note</strong> pour laisser un message que seule votre équipe voit, puis appuyez sur <strong>Ajouter la note</strong>.",
+      "Quand c’est terminé, appuyez sur <strong>Résoudre</strong>. Si vous attendez le client, choisissez <strong>En attente du client</strong> avec la flèche à côté."
+    ],
+    "after": "Un message qui n’appelle aucune réponse, comme un remerciement, peut être marqué <strong>Aucune réponse nécessaire</strong> depuis son menu : la conversation cesse alors d’être comptée comme en attente.",
+    "figure": {
+      "alt": "Une conversation Facebook dans la boîte Clients après Reprendre la main, avec Reprendre les réponses automatiques au-dessus des messages et la zone de réponse en dessous.",
+      "caption": "Après Reprendre la main, vous répondez vous-même ; Reprendre les réponses automatiques rend la conversation à l’agent."
+    }
+  },
+  "agents": {
+    "title": "Travailler avec l’agent sur une conversation",
+    "text": [
+      "Une ligne au-dessus de la zone de réponse indique ce que fait l’agent du canal : répondre automatiquement, rédiger des réponses à valider, ou attendre qu’on le sollicite. Quand l’agent hésite, il le dit à cet endroit — <em>demande de l’aide</em> — et la conversation apparaît dans la boîte de réception.",
+      "Appuyez sur <strong>Reprendre la main</strong> pour répondre vous-même ; l’agent cesse de répondre dans cette conversation. Appuyez sur <strong>Reprendre les réponses automatiques</strong> pour la lui rendre, ou sur <strong>Reprendre les brouillons</strong> pour l’e-mail. Un brouillon qui vous attend porte <strong>Vérifier</strong>. <strong>Activité de l’agent</strong> montre tout ce que l’agent a fait sur le canal."
+    ]
+  },
+  "translate": {
+    "title": "Lire et répondre dans toutes les langues",
+    "text": [
+      "Indiquez les langues que vous parlez sous <strong>Admin</strong> › <strong>Clients</strong> › <strong>Langues et traduction</strong>, ainsi que le mode de traduction des nouvelles conversations : automatique ou à la demande. Dans une conversation, <strong>Traduire le message</strong> affiche un message dans votre langue et <strong>Afficher l’original</strong> revient au texte d’origine. Écrivez votre réponse dans votre langue : la zone de réponse indique dans quelle langue le client la reçoit, et Nessie la traduit avant l’envoi."
+    ]
+  },
+  "savedReplies": {
+    "title": "Réutiliser vos réponses avec les réponses enregistrées",
+    "text": [
+      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Réponses enregistrées</strong> contient les courtes réponses que votre équipe donne souvent. Dans n’importe quelle réponse, tapez / ou appuyez sur le bouton des réponses enregistrées pour en insérer une. Tout ce que vous avez écrit peut être conservé avec <strong>Enregistrer votre texte comme réponse…</strong> ; il est enregistré comme brouillon et apparaît dans la liste une fois publié."
+    ]
+  },
+  "tasks": {
+    "title": "Suivre les relances dans Tâches",
+    "text": [
+      "<strong>Tâches</strong> liste les actions que votre équipe a promises à un client : rappeler vendredi, envoyer le devis. Ajoutez-en une depuis la fiche d’une personne ou d’une entreprise avec <strong>Prochaines étapes</strong> ou <strong>Ajouter un suivi</strong>. Filtrez par <strong>Attribuée à</strong> et <strong>Afficher</strong> — <strong>Ouvertes</strong>, <strong>En retard</strong> ou <strong>Historique</strong> — puis ouvrez une tâche pour la <strong>Marquer comme terminée</strong>, choisir une nouvelle date ou programmer un rappel."
+    ]
+  },
+  "words": {
+    "title": "Le sens des mots",
+    "terms": [
+      {
+        "term": "Les miens",
+        "meaning": "Les conversations qui vous sont attribuées."
+      },
+      {
+        "term": "Non attribués",
+        "meaning": "Les conversations que personne n’a encore prises."
+      },
+      {
+        "term": "Réponse nécessaire",
+        "meaning": "Le client a écrit en dernier et attend une réponse."
+      },
+      {
+        "term": "En attente du client",
+        "meaning": "Vous avez répondu et vous attendez le client."
+      },
+      {
+        "term": "Résolue",
+        "meaning": "Quelqu’un de l’équipe l’a marquée comme terminée."
+      },
+      {
+        "term": "Fermée après inactivité",
+        "meaning": "Elle s’est fermée toute seule après un certain temps sans message."
+      },
+      {
+        "term": "Cycle de vie",
+        "meaning": "L’étape où se trouve un client, de prospect à client, selon les noms de votre CRM."
+      },
+      {
+        "term": "Livraison non confirmée",
+        "meaning": "Le canal a pris votre réponse mais n’a jamais dit si elle était arrivée."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bon à savoir",
+    "items": [
+      "Les administrateurs connectent les canaux ; tous les membres de l’équipe peuvent répondre, attribuer et résoudre.",
+      "Un agent n’envoie qu’un nombre limité de réponses automatiques par heure et par jour à une même conversation, puis il se met en pause et le dit.",
+      "Facebook et Instagram n’autorisent une réponse que dans les 24 heures suivant le dernier message du client. La zone de réponse vous prévient quand ce délai est écoulé.",
+      "Les boîtes mail connectées sous votre nom se trouvent sous <strong>Boîtes mail</strong>, dans le même menu. C’est votre courrier personnel, pas la boîte de réception de l’équipe."
+    ]
+  }
+}

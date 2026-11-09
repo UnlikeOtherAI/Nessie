@@ -1,0 +1,117 @@
+{
+  "purpose": {
+    "title": "X'inhu għall-użu",
+    "text": [
+      "Clients hija fejn jgħixu l-konverżazzjonijiet kollha ma' klijenti, kull kanal li jkun ġie minnu: email, messaġġ tat-test, Facebook, Instagram jew il-kompjuta fuq il-websajt tagħkom. It-tim tagħkom u l-aġenti tagħkom jaħdmu fl-istess kaxxa tad-dħul, għalhekk persuna tista' tara x'qal aġent, tieħu konverżazzjoni u tgħaddiha lura."
+    ]
+  },
+  "where": {
+    "title": "Fejn issibha",
+    "items": [
+      "Agħfsu <strong>Clients</strong> fin-navigazzjoni ewlenija. Jiftaħ fuq <strong>Dashboard</strong>.",
+      "Il-menu Clients għandu <strong>Inbox</strong> b'<strong>All</strong>, <strong>Mine</strong> u <strong>Unassigned</strong>, imbagħad ringiela għal kull kanal taħt <strong>Accounts</strong> u waħda għal kull stadju taħt <strong>Lifecycle</strong>.",
+      "<strong>Tasks</strong>, fil-quċċata tal-menu, jelenka l-segwiti li t-tim tagħkom irid jagħmel.",
+      "L-issettjar għat-tim kollu jinsab taħt <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> u <strong>Languages &amp; translation</strong>."
+    ]
+  },
+  "before": {
+    "title": "Qabel ma tibdew",
+    "items": [
+      "L-ewwel darba li tiftħu Clients, joffrilkom <strong>Try Clients free for a month</strong>. Ma jitħallas xejn sakemm tagħżlu pjan.",
+      "Il-konverżazzjonijiet jibdew jaslu ladarba jkun konness kanal. Amministratur jagħmel dan darba; araw <channels>Kanali tal-klijenti</channels>."
+    ]
+  },
+  "dashboard": {
+    "title": "Ibdew il-ġurnata fuq id-Dashboard",
+    "text": [
+      "<strong>Dashboard</strong> juri kemm klijenti hemm f'kull stadju tal-lifecycle, kuntatti li jistgħu jkunu l-istess persuna, il-konverżazzjonijiet miftuħa, min fit-tim hu online, u kemm konverżazzjonijiet infetħu u ntemmew dan l-aħħar. Kull numru jiftaħ il-lista ta' wara. Tim ġdid jara hawnhekk gwida qasira ta' settjar: <strong>Connect a channel</strong>, imbagħad <strong>Decide who answers</strong>."
+    ]
+  },
+  "reply": {
+    "title": "Wieġeb konverżazzjoni",
+    "steps": [
+      "Iftħu <strong>Inbox</strong> › <strong>Unassigned</strong> biex tarau dak li ħadu ħadd, jew <strong>Mine</strong> għal tagħkom. Użaw <strong>Show</strong> biex tordnaw skont <strong>Waiting longest</strong>.",
+      "Iftħu konverżazzjoni. Id-dettalji tal-klijent jinsabu hdejha: ir-reġistrazzjoni tiegħu, il-kanali l-oħra tiegħu u l-emails u n-numri tiegħu.",
+      "Agħfsu l-buttuna tal-assenjat u għażlu <strong>Assign to me</strong>, biex it-tim ikun jaf li hija tagħkom.",
+      "Iktebu fil-kaxxa taħt <strong>Reply</strong> u agħfsu <strong>Send</strong>. Ittajpjaw / biex tidħlu tweġiba salvata. Fuq email, <strong>Draft with AI</strong> jikteb verżjoni ewlenija biex teditjawha.",
+      "Morru għal <strong>Note</strong> biex tħallu xi ħaġa li jarawha biss it-tim tagħkom, u agħfsu <strong>Add note</strong>.",
+      "Meta tkunu lestew, agħfsu <strong>Resolve</strong>. Jekk qed tistennew il-klijent, għażlu <strong>Waiting on customer</strong> mill-vleġġa ħdejha."
+    ],
+    "after": "Messaġġ li ma jeħtieġx tweġiba, bħal grazzi, jista' jiġi mmarkat <strong>No reply needed</strong> mill-menu tiegħu, sabiex il-konverżazzjoni ma tibqax tingħadd bħala stennija.",
+    "figure": {
+      "alt": "Konverżazzjoni tal-Facebook fil-Clients inbox wara Take over, bi Resume auto replies fuq il-messaġġi u l-kaxxa tat-tweġiba taħthom.",
+      "caption": "Wara Take over twieġeb int stess; Resume auto replies jagħti l-konverżazzjoni lura lill-aġent."
+    }
+  },
+  "agents": {
+    "title": "Ħdem mal-aġent f'konverżazzjoni",
+    "text": [
+      "Linja fuq il-kaxxa tat-tweġiba tgħid x'qed jagħmel l-aġent tal-kanal: iwieġeb awtomatikament, iħejji tweġibiet għall-approvazzjoni, jew jistenna sakemm jiġi mitlub. Meta l-aġent ma jkunx ċert, jgħid hekk hemm — <em>asked for help</em> — u l-konverżazzjoni tidher fl-Inbox.",
+      "Agħfsu <strong>Take over</strong> biex twieġbu intom; l-aġent jieqaf jwieġeb f'dik il-konverżazzjoni. Agħfsu <strong>Resume auto replies</strong> biex tagħtuh lura, jew <strong>Resume drafting</strong> fuq email. Abbozz li jistenna lilkom għandu <strong>Review</strong>. <strong>Agent activity</strong> juri dak kollu li għamel l-aġent fuq il-kanal."
+    ]
+  },
+  "translate": {
+    "title": "Aqra u wieġeb f'kull lingwa",
+    "text": [
+      "Issettjaw il-lingwi li titkellmu taħt <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages &amp; translation</strong>, u jekk il-konverżazzjonijiet il-ġodda jitradux awtomatikament jew meta titolbu. Fi ħdan konverżazzjoni, <strong>Translate message</strong> juri messaġġ fil-lingwa tagħkom u <strong>Show original</strong> jerġa' lura għall-oriġinal. Ikteb it-tweġiba fil-lingwa tagħkom: il-kaxxa tat-tweġiba tgħidkom f'liema lingwa jirċievieha l-klijent, u Nessie jittraduċiha qabel jintbagħtha."
+    ]
+  },
+  "savedReplies": {
+    "title": "Erġa' uża tweġibiet bit-tweġibiet salvati",
+    "text": [
+      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Saved replies</strong> iżomm tweġibiet qosra li t-tim tagħkom jagħti ta' spiss. F'kull tweġiba, ittajpjaw / jew agħfsu l-buttuna tat-tweġibiet salvati biex tidħlu waħda. Dak kollu li tkunu kitbu jista' jinżamm bis-<strong>Save what you wrote as a reply…</strong>; jiġi salvat bħala abbozz u jidher fil-lista meta jiġi ppubblikat."
+    ]
+  },
+  "tasks": {
+    "title": "Żomm kont tas-segwiti f'Tasks",
+    "text": [
+      "<strong>Tasks</strong> jelenka l-azzjonijiet li t-tim tagħkom wiegħed lil klijent: li jerġa' jċempel nhar il-Ġimgħa, li jibgħat l-offerta. Żidu waħda mir-reġistrazzjoni ta' persuna jew negozju b'<strong>Next steps</strong> jew <strong>Add follow-up</strong>. Ifilraw b'<strong>Assigned to</strong> u <strong>Show</strong> — <strong>Open</strong>, <strong>Overdue</strong> jew <strong>History</strong> — u iftħu kompitu biex tagħfsu <strong>Mark done</strong>, tagħżlu data ġdida jew tpoġġu tfakkira."
+    ]
+  },
+  "words": {
+    "title": "X'tfisser it-termini",
+    "terms": [
+      {
+        "term": "Mine (tiegħi)",
+        "meaning": "Konverżazzjonijiet assenjati lilkom."
+      },
+      {
+        "term": "Unassigned (mhux assenjati)",
+        "meaning": "Konverżazzjonijiet li ħadd ma ħa għadu."
+      },
+      {
+        "term": "Needs reply (jeħtieġ tweġiba)",
+        "meaning": "Il-klijent kiteb l-aħħar u qed jistenna tweġiba."
+      },
+      {
+        "term": "Waiting on customer (qed nistennew il-klijent)",
+        "meaning": "Wieġbtu u qed tistennew hu."
+      },
+      {
+        "term": "Resolved (solvuta)",
+        "meaning": "Xi ħadd fit-tim immarkaha bħala lesta."
+      },
+      {
+        "term": "Closed after inactivity (magħluqa wara inattività)",
+        "meaning": "Ingħalqet waħedha wara żmien mingħajr messaġġi."
+      },
+      {
+        "term": "Lifecycle (ċiklu tal-ħajja)",
+        "meaning": "L-istadju li fih jinsab klijent, minn prospett sa klijent, kif isemmih is-CRM tagħkom."
+      },
+      {
+        "term": "Delivery unconfirmed (kunsinna mhux ikkonfermata)",
+        "meaning": "Il-kanal laqa' t-tweġiba tagħkom imma qatt ma qal jekk waslitx."
+      }
+    ]
+  },
+  "good": {
+    "title": "Tajjeb li tkunu tafu",
+    "items": [
+      "L-amministraturi jgħaqqdu l-kanali; kulħadd fit-tim jista' jwieġeb, jassenja u jsolvi.",
+      "Aġent jibgħat numru limitat ta' tweġibiet awtomatiċi kull siegħa u kull ġurnata lil konverżazzjoni waħda, imbagħad jieqaf u jgħid dan.",
+      "Facebook u Instagram jippermettu tweġiba biss fi żmien 24 siegħa mill-aħħar messaġġ tal-klijent. Il-kaxxa tat-tweġiba tgħidkom meta jagħlaq dak it-tieqa.",
+      "Il-kaxxi postali konnessi bħalikom jinsabu taħt <strong>Mailboxes</strong> fl-istess menu. Huma l-posta tagħkom, mhux il-kaxxa tad-dħul tat-tim."
+    ]
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "purpose": {
+    "title": "À quoi ça sert",
+    "text": [
+      "Un canal est une adresse à laquelle vos clients écrivent : une bulle de chat sur votre site web, votre Page Facebook ou votre compte Instagram, une adresse e-mail partagée ou un numéro de mobile. Connectez-le une fois et ses messages arrivent dans la boîte Clients, où votre équipe et les agents que vous placez sur le canal y répondent."
+    ]
+  },
+  "where": {
+    "title": "Où le trouver",
+    "items": [
+      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Canaux</strong> liste tous les canaux, avec <strong>Ajouter un canal</strong> en haut.",
+      "Dans le menu Clients, chaque canal a sa propre ligne sous <strong>Boîte de réception</strong> › <strong>Comptes</strong>.",
+      "Les numéros de mobile sont sous <strong>Admin</strong> › <strong>Numéros de téléphone</strong>, et les adresses e-mail partagées sous <strong>Admin</strong> › <strong>Adresses e-mail</strong>."
+    ]
+  },
+  "before": {
+    "title": "Avant de commencer",
+    "items": [
+      "Ajouter un canal demande d’être propriétaire ou administrateur de l’organisation.",
+      "Pour Facebook et Instagram : une Page Facebook que vous gérez avec la tâche Messagerie et, pour Instagram, un compte professionnel lié à cette Page.",
+      "Pour l’e-mail : une adresse d’équipe partagée, connectée sous <strong>Admin</strong> › <strong>Adresses e-mail</strong>."
+    ]
+  },
+  "websiteChat": {
+    "title": "Mettre un chat sur votre site web",
+    "steps": [
+      "Allez dans <strong>Canaux</strong>, appuyez sur <strong>Ajouter un canal</strong> et choisissez <strong>Ajouter un chat de site web</strong>.",
+      "Donnez-lui un <strong>Nom</strong>, ajoutez votre site si vous le souhaitez, puis appuyez sur <strong>Créer</strong>. La page de conception s’ouvre avec un aperçu en direct.",
+      "Dans <strong>À votre image</strong>, choisissez la couleur, l’icône, le coin, le texte du bouton et le message d’accueil.",
+      "Dans <strong>Avant qu’ils n’écrivent</strong>, décidez si vous demandez un nom et un e-mail, et si les visiteurs doivent accepter vos conditions.",
+      "Dans <strong>Qui répond</strong>, ajoutez les personnes qui répondent et, sous <strong>Répond à partir de ces dossiers</strong>, les dossiers de Documents où l’agent peut puiser ses réponses. Sans dossier, tous les chats vont à votre équipe.",
+      "Dans <strong>En toute sécurité</strong>, ajoutez votre site sous <strong>Sites autorisés</strong> et fixez le nombre de réponses automatiques qu’il peut envoyer par jour.",
+      "Dans <strong>Installez-le sur votre site</strong>, appuyez sur <strong>Copier le code</strong> et collez la ligne dans votre site, juste avant la balise de fermeture du body."
+    ],
+    "after": "La page affiche <strong>En ligne sur …</strong> une fois la bulle chargée sur votre site. Les messages arrivent dans la boîte Clients.",
+    "figure": {
+      "alt": "La page de conception du chat de site web, avec les étapes à gauche et un aperçu en direct de la bulle et du panneau de chat à droite.",
+      "caption": "Dessinez la bulle et voyez-la comme les visiteurs la verront, puis copiez une seule ligne de code."
+    }
+  },
+  "meta": {
+    "title": "Connecter Facebook et Instagram",
+    "steps": [
+      "Dans <strong>Ajouter un canal</strong>, appuyez sur <strong>Connecter</strong> sur <strong>Facebook et Instagram</strong> et connectez-vous avec Facebook.",
+      "De retour dans Nessie, cochez <strong>Messages Facebook</strong> et <strong>Messages Instagram</strong> pour chaque Page voulue.",
+      "Laissez <strong>Envoyer les réponses depuis Nessie</strong> activé pour répondre depuis la boîte de réception. Désactivez-le pour seulement lire pour l’instant — et si un autre outil répond déjà à ces comptes, désactivez-le d’abord, pour que les clients ne reçoivent pas deux réponses.",
+      "Appuyez sur le bouton qui compte les canaux cochés, comme <strong>Connecter 2 canaux</strong>. La page du premier canal s’ouvre."
+    ],
+    "after": "Pour Instagram, activez <strong>Autoriser l’accès aux messages</strong> dans l’application Instagram, sous Contrôles des messages, sinon aucun message n’arrive. Nessie ne gère que les messages privés, pas les publications ni les commentaires."
+  },
+  "email": {
+    "title": "Répondre à une adresse e-mail partagée",
+    "steps": [
+      "Dans <strong>Ajouter un canal</strong>, appuyez sur <strong>Choisir la boîte</strong> sur <strong>E-mail</strong>, sélectionnez la boîte de l’équipe et appuyez sur <strong>Ajouter la boîte mail</strong>. Tous les membres de l’équipe peuvent alors lire ses messages partagés.",
+      "Le canal démarre en <strong>Lecture seule</strong>. Quand plus rien d’autre ne répond depuis cette adresse, remplissez <strong>Commencer à envoyer depuis Nessie</strong> et appuyez sur <strong>Activer l’envoi</strong>.",
+      "Sous <strong>Lit le courrier entrant en tant que</strong>, choisissez quelqu’un qui reste dans l’équipe ; Nessie lit la boîte avec ses droits d’accès."
+    ],
+    "after": "Pour l’e-mail, un agent prépare les réponses et une personne appuie toujours sur Envoyer."
+  },
+  "sms": {
+    "title": "Ajouter un numéro de mobile",
+    "text": [
+      "Un propriétaire ou un administrateur de l’organisation ajoute un numéro sous <strong>Admin</strong> › <strong>Numéros de téléphone</strong> › <strong>Ajouter un numéro</strong> : choisissez l’entreprise et le pays, envoyez le dossier du pays et attendez l’approbation, puis choisissez un numéro et payez-le chaque mois. Choisissez l’équipe qui l’utilise et, sous <strong>Où doivent arriver les SMS ?</strong>, sélectionnez <strong>Boîte Clients</strong> ou un agent.",
+      "Les SMS sont payés avec les crédits prépayés de l’équipe. Votre serveur doit avoir la messagerie SMS configurée ; sinon, la page l’indique."
+    ]
+  },
+  "agents": {
+    "title": "Choisir qui répond",
+    "text": [
+      "Sur la page d’un canal, <strong>Qui peut répondre</strong> liste les personnes : un <strong>Répondant</strong> lit et répond, un <strong>Gestionnaire</strong> décide aussi qui a accès et comment le canal est configuré. Appuyez sur <strong>Ajouter une personne</strong>, choisissez un <strong>Rôle</strong> et appuyez sur <strong>Ajouter l’accès</strong>.",
+      "Sous <strong>Agents</strong>, appuyez sur <strong>Choisir un agent</strong>, sélectionnez son rôle et appuyez sur <strong>Ajouter l’agent</strong>. Un agent par canal rédige ou répond. Tout membre de l’équipe peut lui reprendre une conversation à tout moment."
+    ],
+    "figure": {
+      "alt": "La section Agents de la page d’un canal, avec un agent réglé sur la réponse automatique et les trois rôles au choix.",
+      "caption": "Chaque agent d’un canal a un rôle, de l’aide sur demande à la réponse automatique."
+    }
+  },
+  "services": {
+    "title": "Laisser les clients demander des choses",
+    "text": [
+      "Un service est quelque chose qu’un client peut demander à l’agent du canal, comme réserver une table ou retrouver une commande. Sous <strong>Services</strong>, appuyez sur <strong>Ajouter un service</strong>, nommez-le, écrivez ses <strong>Étapes</strong>, listez les <strong>Informations fournies par le client</strong>, et choisissez ce qu’il peut utiliser et s’il se contente de consulter ou s’il modifie quelque chose. Cochez <strong>Une personne approuve chaque demande</strong> pour voir chaque demande avant son exécution. Le canal doit d’abord avoir un agent."
+    ]
+  },
+  "words": {
+    "title": "Le sens des mots",
+    "terms": [
+      {
+        "term": "Aide sur demande",
+        "meaning": "L’agent lit et rédige quand quelqu’un le lui demande. Une personne approuve tout ce qu’il envoie."
+      },
+      {
+        "term": "Brouillons à valider",
+        "meaning": "L’agent rédige une réponse à chaque nouveau message. Une personne approuve chacune d’elles."
+      },
+      {
+        "term": "Répond automatiquement",
+        "meaning": "L’agent répond seul aux nouveaux messages."
+      },
+      {
+        "term": "Sur demande · Brouillon",
+        "meaning": "Les deux rôles pour l’e-mail. L’agent prépare les réponses ; une personne les vérifie et appuie sur Envoyer."
+      },
+      {
+        "term": "Lecture seule",
+        "meaning": "Les messages arrivent, mais personne ne peut encore répondre depuis Nessie."
+      },
+      {
+        "term": "À reconnecter",
+        "meaning": "Le service n’accepte plus l’accès de Nessie. Appuyez sur <strong>Reconnecter</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bon à savoir",
+    "items": [
+      "WhatsApp n’est pas encore disponible comme canal Clients.",
+      "Facebook et Instagram autorisent une réponse dans les 24 heures suivant le dernier message du client.",
+      "L’agent du chat de site web ne lit que les dossiers que vous avez choisis, quoi qu’il puisse voir ailleurs.",
+      "Un agent envoie au plus 8 réponses automatiques par heure et 30 par jour à une même conversation.",
+      "Les boîtes mail que vous connectez sous votre nom, avec <strong>Connecter une boîte mail</strong> sous <strong>Boîtes mail</strong>, sont votre courrier personnel. Ce ne sont pas des canaux d’équipe."
+    ]
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "purpose": {
+    "title": "ما الغرض منه",
+    "text": [
+      "تعيش في Clients كل محادثة مع عميل، أياً كانت القناة التي وصلت منها: البريد الإلكتروني، أو الرسائل النصية، أو Facebook، أو Instagram، أو الدردشة على موقعك. يعمل فريقك ووكلاؤك في صندوق الوارد نفسه، فيستطيع الشخص أن يرى ما قاله الوكيل، ويتولى المحادثة، ثم يعيدها إلى الوكيل."
+    ]
+  },
+  "where": {
+    "title": "أين تجده",
+    "items": [
+      "اضغط على <strong>Clients</strong> في القائمة الرئيسية. تفتح الصفحة على <strong>Dashboard</strong>.",
+      "تضم قائمة Clients العنصر <strong>Inbox</strong> مع <strong>All</strong> و<strong>Mine</strong> و<strong>Unassigned</strong>، ثم صفاً لكل قناة تحت <strong>Accounts</strong> وصفاً لكل مرحلة تحت <strong>Lifecycle</strong>.",
+      "يعرض <strong>Tasks</strong>، في أعلى القائمة، المتابعات التي على فريقك إنجازها.",
+      "إعدادات الفريق كله موجودة تحت <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong> و<strong>Saved replies</strong> و<strong>Languages &amp; translation</strong>."
+    ]
+  },
+  "before": {
+    "title": "قبل أن تبدأ",
+    "items": [
+      "في أول مرة تفتح فيها Clients، تعرض عليك الصفحة <strong>Try Clients free for a month</strong>. لا يُحتسب أي مبلغ حتى تختار خطة.",
+      "لا تصل المحادثات إلا بعد ربط قناة. يقوم بذلك مسؤول مرة واحدة؛ راجع <channels>Customer channels</channels>."
+    ]
+  },
+  "dashboard": {
+    "title": "ابدأ يومك من Dashboard",
+    "text": [
+      "تُظهر <strong>Dashboard</strong> عدد العملاء في كل مرحلة من مراحل دورة حياتهم، وجهات الاتصال التي قد تكون الشخص نفسه، والمحادثات المفتوحة، والأعضاء المتصلين في الفريق، وعدد المحادثات التي فُتحت وأُغلقت مؤخراً. يفتح كل رقم القائمة التي يقف خلفه. أما الفريق الجديد فيرى هنا دليل إعداد قصيراً: <strong>Connect a channel</strong>، ثم <strong>Decide who answers</strong>."
+    ]
+  },
+  "reply": {
+    "title": "الرد على محادثة",
+    "steps": [
+      "افتح <strong>Inbox</strong> › <strong>Unassigned</strong> لترى ما لم يتولّه أحد، أو <strong>Mine</strong> لمحادثاتك. استخدم <strong>Show</strong> للترتيب حسب <strong>Waiting longest</strong>.",
+      "افتح محادثة. تظهر بجانبها تفاصيل العميل: سجله، وقنواته الأخرى، وبريده الإلكتروني وأرقامه.",
+      "اضغط على زر المكلّف واختر <strong>Assign to me</strong>، ليعلم الفريق أنها لك.",
+      "اكتب في المربع أسفل <strong>Reply</strong> واضغط <strong>Send</strong>. اكتب / لإدراج رد محفوظ. في البريد الإلكتروني، يكتب <strong>Draft with AI</strong> نسخة أولى لتعدّلها.",
+      "انتقل إلى <strong>Note</strong> لتترك ملاحظة لا يراها غير فريقك، ثم اضغط <strong>Add note</strong>.",
+      "عندما تنتهي، اضغط <strong>Resolve</strong>. إذا كنت تنتظر العميل، فاختر <strong>Waiting on customer</strong> من السهم بجانبه."
+    ],
+    "after": "يمكن وضع علامة <strong>No reply needed</strong> على رسالة لا تحتاج إلى رد، مثل شكر، من قائمتها، فلا تُحسب المحادثة في انتظار رد.",
+    "figure": {
+      "alt": "محادثة على فيسبوك في صندوق وارد Clients بعد Take over، مع Resume auto replies فوق الرسائل ومربع الرد تحتها.",
+      "caption": "بعد Take over تردّ بنفسك؛ Resume auto replies يعيد المحادثة إلى الوكيل."
+    }
+  },
+  "agents": {
+    "title": "العمل مع الوكيل في محادثة",
+    "text": [
+      "يوجد سطر فوق مربع الرد يوضح ما يفعله وكيل القناة: الرد تلقائياً، أو كتابة مسودات للموافقة عليها، أو الانتظار حتى يُطلب منه ذلك. إذا لم يكن الوكيل متأكداً، فسيقول ذلك هناك — <em>asked for help</em> — وتظهر المحادثة في Inbox.",
+      "اضغط <strong>Take over</strong> للرد بنفسك؛ يتوقف الوكيل عن الرد في تلك المحادثة. اضغط <strong>Resume auto replies</strong> لإعادة الرد إليه، أو <strong>Resume drafting</strong> في البريد الإلكتروني. تحمل المسودة التي تنتظرك الزر <strong>Review</strong>. تعرض <strong>Agent activity</strong> كل ما فعله الوكيل على القناة."
+    ]
+  },
+  "translate": {
+    "title": "القراءة والرد بأي لغة",
+    "text": [
+      "اختر اللغات التي تتحدثها من <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages &amp; translation</strong>، واختر هل تُترجم المحادثات الجديدة تلقائياً أم عند طلبك. داخل المحادثة، يعرض <strong>Translate message</strong> الرسالة بلغتك، ويعيدك <strong>Show original</strong> إلى النص الأصلي. اكتب ردك بلغتك: يوضح مربع الرد باللغة التي سيصل بها الرد إلى العميل، ويترجمه Nessie قبل إرساله."
+    ]
+  },
+  "savedReplies": {
+    "title": "إعادة استخدام الردود المحفوظة",
+    "text": [
+      "تحتفظ <strong>Admin</strong> › <strong>Clients</strong> › <strong>Saved replies</strong> بإجابات قصيرة يقدمها فريقك كثيراً. في أي رد، اكتب / أو اضغط زر الردود المحفوظة لإدراج واحد منها. يمكن حفظ أي نص كتبته بالضغط على <strong>Save what you wrote as a reply…</strong>؛ يُحفظ مسودةً ويظهر في القائمة بعد نشره."
+    ]
+  },
+  "tasks": {
+    "title": "تتبّع المتابعات في Tasks",
+    "text": [
+      "تعرض <strong>Tasks</strong> الإجراءات التي وعد بها فريقك عميلاً: الاتصال به يوم الجمعة، أو إرسال عرض السعر. أضف مهمة من سجل شخص أو نشاط تجاري بالضغط على <strong>Next steps</strong> أو <strong>Add follow-up</strong>. صفِّ المهام حسب <strong>Assigned to</strong> و<strong>Show</strong> — <strong>Open</strong> أو <strong>Overdue</strong> أو <strong>History</strong> — وافتح المهمة لتضغط <strong>Mark done</strong> أو تختار تاريخاً جديداً أو تضبط تذكيراً."
+    ]
+  },
+  "words": {
+    "title": "معاني الكلمات",
+    "terms": [
+      {
+        "term": "Mine (لي)",
+        "meaning": "المحادثات المسندة إليك."
+      },
+      {
+        "term": "Unassigned (غير مسندة)",
+        "meaning": "المحادثات التي لم يتولّها أحد بعد."
+      },
+      {
+        "term": "Needs reply (تحتاج إلى رد)",
+        "meaning": "كتب العميل آخر رسالة وينتظر رداً."
+      },
+      {
+        "term": "Waiting on customer (بانتظار العميل)",
+        "meaning": "رددت وتنتظر رد العميل."
+      },
+      {
+        "term": "Resolved (محلولة)",
+        "meaning": "وضع أحد أعضاء الفريق علامة إنجاز عليها."
+      },
+      {
+        "term": "Closed after inactivity (أُغلقت لعدم النشاط)",
+        "meaning": "أُغلقت تلقائياً بعد مدة دون أي رسائل."
+      },
+      {
+        "term": "Lifecycle (دورة الحياة)",
+        "meaning": "المرحلة التي يبلغها العميل، من عميل محتمل إلى عميل، بحسب تسميات CRM لديك."
+      },
+      {
+        "term": "Delivery unconfirmed (لم يُؤكَّد التسليم)",
+        "meaning": "قبلت القناة ردك لكنها لم تذكر إن كان قد وصل."
+      }
+    ]
+  },
+  "good": {
+    "title": "معلومات مفيدة",
+    "items": [
+      "يربط المسؤولون القنوات؛ ويستطيع كل أعضاء الفريق الرد والإسناد والحل.",
+      "يرسل الوكيل عدداً محدوداً من الردود التلقائية في الساعة واليوم إلى المحادثة الواحدة، ثم يتوقف ويخبرك بذلك.",
+      "يسمح Facebook وInstagram بالرد فقط خلال 24 ساعة من آخر رسالة للعميل. يخبرك مربع الرد حين تنتهي هذه المدة.",
+      "تظهر صناديق البريد المتصلة باسمك تحت <strong>Mailboxes</strong> في القائمة نفسها. إنها بريدك الخاص، وليست صندوق وارد الفريق."
+    ]
+  }
+}

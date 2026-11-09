@@ -1,0 +1,130 @@
+{
+  "purpose": {
+    "title": "Untuk apa",
+    "text": [
+      "Dua cara untuk menulis kepada banyak pelanggan tanpa ada yang mengetik pesan yang sama empat puluh kali. <strong>outreach batch</strong> adalah satu pesan singkat untuk semua orang dalam daftar kontak, lewat satu saluran teks atau email, diperiksa dan dikirim sekali. <strong>Outbox</strong> menyimpan pesan yang ditulis agen untuk setiap orang, misalnya perkenalan ke setiap kafe yang ditemukannya, dan Anda memeriksanya satu per satu.",
+      "Tidak ada yang keluar sampai seseorang menekan Send atau menjadwalkannya. Untuk email yang didesain untuk seluruh daftar, gunakan <newsletters>newsletter</newsletters> sebagai gantinya."
+    ]
+  },
+  "where": {
+    "title": "Di mana menemukannya",
+    "items": [
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Batches</strong> menampilkan setiap batch, dengan <strong>New batch</strong> di atas.",
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong> menyimpan kalimat yang sering dipakai tim Anda.",
+      "Buka daftar kontak di bawah <strong>Contacts</strong> dan tekan <strong>Message this list…</strong> untuk memulai batch untuknya. Pada layar sempit, tombol ini ada di <strong>More</strong>.",
+      "<strong>Clients</strong> › <strong>Outbox</strong> berada di atas Inbox: <strong>To review</strong>, <strong>Scheduled</strong>, <strong>With the agent</strong>, <strong>Sent</strong>, dan <strong>Skipped</strong>.",
+      "Ketika agen telah menyiapkan pesan, kartunya di percakapan Anda memiliki <strong>Review in the Outbox</strong>."
+    ]
+  },
+  "before": {
+    "title": "Sebelum memulai",
+    "items": [
+      "Saluran teks atau email yang terhubung ke Clients, dan izin untuk membalas di sana. Lihat <channels>Saluran pelanggan</channels>.",
+      "Daftar kontak dengan orang yang ingin Anda hubungi. Lihat <lists>Kontak dan CRM</lists>.",
+      "Untuk pesan pemasaran, persetujuan yang sudah dikonfirmasi di catatan setiap orang. Orang tanpa persetujuan dikecualikan untuk Anda."
+    ]
+  },
+  "batch": {
+    "title": "Kirim pesan ke sebuah daftar",
+    "steps": [
+      "Buka <strong>Clients</strong> › <strong>Outreach</strong> dan tekan <strong>New batch</strong>.",
+      "Beri <strong>Name</strong>. Hanya tim Anda yang melihatnya.",
+      "Di bawah <strong>Send from</strong>, pilih saluran, dan di bawah <strong>To</strong>, daftar kontak.",
+      "Pilih <strong>Purpose</strong>. <strong>Marketing</strong> hanya menjangkau orang yang persetujuan pemasarannya sudah dikonfirmasi. <strong>Service</strong> untuk hal yang perlu diketahui orang, seperti penutupan, dan tidak pernah sampai ke siapa pun yang membalas STOP.",
+      "Pilih templat yang disetujui, atau pilih <strong>Write my own message</strong> dan tulis sendiri. Email juga memerlukan <strong>Subject</strong>. Tambahkan kolom, seperti nama depan, dan setiap orang mendapat pesannya sendiri.",
+      "Tekan <strong>Create draft</strong>. Halaman batch terbuka dan menyimpan setiap perubahan yang Anda buat.",
+      "Untuk menjangkau setiap orang dalam bahasanya sendiri, aktifkan <strong>Translate for each person</strong>. Di bawah <strong>When</strong>, pilih <strong>As soon as I press Send</strong> atau <strong>At a time I choose</strong>.",
+      "Tekan <strong>Review…</strong>. Nessie membaca daftar dan menampilkan siapa yang menerima, siapa yang tidak dan alasannya, satu contoh di tiap bahasa, serta perkiraan biayanya.",
+      "Tekan <strong>Send to … people</strong>, atau <strong>Schedule for … people</strong> jika Anda memilih waktu."
+    ],
+    "after": "Pesan dikirim beberapa per menit, dan Anda bisa meninggalkan halaman. Setiap pesan adalah percakapan biasa, sehingga balasan masuk ke kotak masuk Clients, ditandai dengan batch asalnya.",
+    "figure": {
+      "alt": "Dialog Review and send untuk sebuah batch, dengan saluran, penerima, orang yang dikecualikan, dan contoh pesan di tiap bahasa.",
+      "caption": "Review menampilkan persis apa yang akan dikatakan tiap bahasa, dan siapa yang dikecualikan, sebelum ada yang terkirim."
+    }
+  },
+  "delivery": {
+    "title": "Pantau batch saat dikirim",
+    "text": [
+      "Buka batch dari <strong>Batches</strong>. Halaman menghitung yang terkirim, dibalas, gagal, tidak terkirim, dan belum dikonfirmasi, dan <strong>Recipients</strong> mencantumkan setiap orang beserta hasilnya. <strong>Show recipients</strong> mempersempit daftar, dan satu baris membuka percakapan orang itu.",
+      "Jika pengiriman berhenti — misalnya kredit teks tidak cukup — halaman menyebutkan alasannya. Perbaiki, lalu tekan <strong>Resume</strong>. Jeda karena batas penyedia akan berjalan sendiri. Untuk menghentikan batch, buka <strong>More</strong> › <strong>Stop sending</strong>; pesan yang sudah terkirim tidak bisa ditarik kembali."
+    ]
+  },
+  "templates": {
+    "title": "Simpan kalimat dalam templat",
+    "steps": [
+      "Buka <strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong> dan tekan <strong>New template</strong>.",
+      "Isi <strong>Name</strong>, <strong>What it is for</strong>, dan <strong>Written first in</strong>, lalu tekan <strong>Create template</strong>.",
+      "Tulis kalimat untuk setiap saluran. Pesan teks bisa sampai 1.600 karakter; email memiliki subjek dan isi.",
+      "Tekan <strong>Add a language</strong>, atau gunakan <strong>Translate…</strong> pada bahasa pertama, untuk menambahkan yang lain.",
+      "Untuk WhatsApp, buka menu kalimat dan pilih <strong>Submit for approval</strong>. Meta memeriksa setiap kalimat WhatsApp sebelum bisa memulai percakapan."
+    ],
+    "after": "Templat juga bisa dimasukkan ke balasan di Inbox dengan <strong>Insert template</strong>."
+  },
+  "outbox": {
+    "title": "Periksa apa yang disiapkan agen",
+    "steps": [
+      "Dalam percakapan dengan agen di saluran teks atau email, minta agen menyiapkan pesan untuk Anda periksa, bukan langsung mengirimnya.",
+      "Agen memasang kartu yang menyebut berapa banyak yang disiapkannya. Tekan <strong>Review in the Outbox</strong>, atau buka <strong>Clients</strong> › <strong>Outbox</strong> › <strong>To review</strong>.",
+      "Buka sebuah pesan. <strong>Why this message</strong> menampilkan kepada siapa pesan itu ditujukan, mengapa agen memilihnya, dan bukti yang ditemukan.",
+      "Sunting subjek atau teks jika mau. <strong>Undo my edits</strong> mengembalikan versi agen.",
+      "Tekan <strong>Send email</strong> atau <strong>Send text</strong>, atau <strong>Schedule…</strong> untuk mengirim nanti. Pesan berikutnya terbuka."
+    ],
+    "after": "Tidak tepat? <strong>Send back to agent…</strong> meminta penulisan ulang dengan catatan Anda, yang bisa berlaku untuk setiap pesan dari permintaan yang sama. <strong>Skip</strong> menyisihkan satu pesan; <strong>Review again</strong> memunculkannya kembali.",
+    "figure": {
+      "alt": "Outbox, dengan daftar email yang disiapkan untuk ditinjau dan satu yang terbuka di sebelahnya, menampilkan alasan agen memilih orang itu.",
+      "caption": "Setiap pesan yang disiapkan membawa alasan dan bukti agen, sehingga Anda bisa memutuskan dengan cepat."
+    }
+  },
+  "words": {
+    "title": "Arti kata-katanya",
+    "terms": [
+      {
+        "term": "Draft (Draf)",
+        "meaning": "Batch yang sedang disiapkan. Tidak ada yang terkirim."
+      },
+      {
+        "term": "Proposed (Diusulkan)",
+        "meaning": "Agen menulis batch dan menunggu seseorang menyetujuinya."
+      },
+      {
+        "term": "Scheduled (Terjadwal)",
+        "meaning": "Batch akan dikirim pada waktu yang ditampilkan. Batalkan untuk mengubah apa pun."
+      },
+      {
+        "term": "Sending (Mengirim)",
+        "meaning": "Pesan sedang dikirim beberapa per menit."
+      },
+      {
+        "term": "Paused (Dijeda)",
+        "meaning": "Pengiriman berhenti. Halaman menyebutkan apakah menunggu Anda atau berjalan sendiri."
+      },
+      {
+        "term": "Not sent (Tidak terkirim)",
+        "meaning": "Seseorang di daftar dikecualikan, dengan alasan: membalas STOP, tanpa persetujuan, tanpa nomor, atau batch dalam 24 jam terakhir."
+      },
+      {
+        "term": "Unconfirmed (Belum dikonfirmasi)",
+        "meaning": "Penyedia menerima pesan tetapi tidak pernah memberi tahu apakah sampai. Tidak dikirim ulang, jadi tidak ada yang menerimanya dua kali."
+      },
+      {
+        "term": "To review (Perlu ditinjau)",
+        "meaning": "Pesan yang disiapkan menunggu seseorang di Outbox."
+      },
+      {
+        "term": "With the agent (Di agen)",
+        "meaning": "Pesan yang Anda kembalikan dengan catatan, menunggu penulisan ulang dari agen."
+      }
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "Batch menjangkau paling banyak 500 orang, dan tidak seorang pun menerima lebih dari satu batch dalam 24 jam.",
+      "Pesan teks pemasaran mendapat baris untuk berhenti, dan email pemasaran mendapat tautan berhenti berlangganan, ditambahkan untuk Anda.",
+      "Ketika agen mengusulkan batch, manajer saluran itu menyetujuinya dari kartu di percakapannya.",
+      "Anda bisa menyiapkan batch WhatsApp dan mendapatkan templatnya disetujui, tetapi batch WhatsApp belum terkirim. Gunakan teks atau email untuk sekarang.",
+      "Outbox berfungsi untuk saluran teks dan email. Personal Assistant tidak menyiapkan pesan Outbox; agen di saluran itulah yang melakukannya."
+    ]
+  }
+}

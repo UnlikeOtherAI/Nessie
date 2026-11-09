@@ -1,0 +1,117 @@
+{
+  "purpose": {
+    "title": "Hvad det er til",
+    "text": [
+      "Clients er stedet, hvor hver samtale med en kunde ligger, uanset hvilken kanal den kom ind på: e-mail, sms, Facebook, Instagram eller chatten på din hjemmeside. Dit team og dine agenter arbejder i samme indbakke, så en person kan se, hvad en agent skrev, overtage en samtale og give den tilbage."
+    ]
+  },
+  "where": {
+    "title": "Sådan finder du det",
+    "items": [
+      "Tryk på <strong>Clients</strong> i hovednavigationen. Det åbner på <strong>Dashboard</strong>.",
+      "Clients-menuen har <strong>Inbox</strong> med <strong>All</strong>, <strong>Mine</strong> og <strong>Unassigned</strong>, derefter en række pr. kanal under <strong>Accounts</strong> og en pr. fase under <strong>Lifecycle</strong>.",
+      "<strong>Tasks</strong>, øverst i menuen, viser de opfølgninger dit team skal lave.",
+      "Indstillinger for hele teamet ligger under <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> og <strong>Languages &amp; translation</strong>."
+    ]
+  },
+  "before": {
+    "title": "Før du begynder",
+    "items": [
+      "Første gang du åbner Clients, tilbyder det <strong>Try Clients free for a month</strong>. Der betales intet, før du vælger en plan.",
+      "Samtaler kommer ind, når en kanal er forbundet. En administrator gør det én gang; se <channels>Kundekanaler</channels>."
+    ]
+  },
+  "dashboard": {
+    "title": "Start dagen på Dashboard",
+    "text": [
+      "<strong>Dashboard</strong> viser, hvor mange kunder der er i hver lifecyclefase, kontakter der muligvis er den samme person, de åbne samtaler, hvem i teamet der er online, og hvor mange samtaler der for nylig er åbnet og lukket. Hvert tal åbner listen bag det. Et nyt team ser her i stedet en kort opsætningsguide: <strong>Connect a channel</strong>, derefter <strong>Decide who answers</strong>."
+    ]
+  },
+  "reply": {
+    "title": "Besvar en samtale",
+    "steps": [
+      "Åbn <strong>Inbox</strong> › <strong>Unassigned</strong> for at se, hvad ingen har taget, eller <strong>Mine</strong> for dine egne. Brug <strong>Show</strong> til at sortere efter <strong>Waiting longest</strong>.",
+      "Åbn en samtale. Kundens oplysninger står ved siden af: deres record, deres andre kanaler og deres e-mails og numre.",
+      "Tryk på knappen for ansvarlig og vælg <strong>Assign to me</strong>, så teamet ved, at den er din.",
+      "Skriv i feltet under <strong>Reply</strong> og tryk på <strong>Send</strong>. Skriv / for at indsætte et gemt svar. Ved e-mail skriver <strong>Draft with AI</strong> en første version, som du kan redigere.",
+      "Skift til <strong>Note</strong> for at efterlade noget, kun dit team ser, og tryk på <strong>Add note</strong>.",
+      "Når den er færdig, tryk på <strong>Resolve</strong>. Venter du på kunden, vælg <strong>Waiting on customer</strong> fra pilen ved siden af."
+    ],
+    "after": "En besked, der ikke kræver svar, fx en tak, kan markeres med <strong>No reply needed</strong> fra dens menu, så samtalen ikke længere tæller som ventende.",
+    "figure": {
+      "alt": "En Facebook-samtale i Clients-indbakken efter Take over, med Resume auto replies over beskederne og svarfeltet nedenunder.",
+      "caption": "Efter Take over svarer du selv; Resume auto replies giver samtalen tilbage til agenten."
+    }
+  },
+  "agents": {
+    "title": "Arbejd med agenten på en samtale",
+    "text": [
+      "En linje over svarfeltet siger, hvad kanalens agent gør: svarer automatisk, udarbejder svar til godkendelse, eller venter, til der bliver bedt om det. Når agenten er usikker, siger den det der — <em>asked for help</em> — og samtalen dukker op i Inbox.",
+      "Tryk på <strong>Take over</strong> for selv at svare; agenten holder op med at svare i den samtale. Tryk på <strong>Resume auto replies</strong> for at give den tilbage, eller <strong>Resume drafting</strong> ved e-mail. Et udkast, der venter på dig, har <strong>Review</strong>. <strong>Agent activity</strong> viser alt, agenten har gjort på kanalen."
+    ]
+  },
+  "translate": {
+    "title": "Læs og svar på alle sprog",
+    "text": [
+      "Angiv de sprog, du taler, under <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages &amp; translation</strong>, og om nye samtaler oversættes automatisk eller når du beder om det. I en samtale viser <strong>Translate message</strong> en besked på dit sprog, og <strong>Show original</strong> går tilbage. Skriv dit svar på dit eget sprog: svarfeltet viser, hvilket sprog kunden får det på, og Nessie oversætter det, før det sendes."
+    ]
+  },
+  "savedReplies": {
+    "title": "Genbrug svar med gemte svar",
+    "text": [
+      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Saved replies</strong> rummer korte svar, dit team ofte giver. I ethvert svar skriver du / eller trykker på knappen til gemte svar for at indsætte et. Alt, du har skrevet, kan gemmes med <strong>Save what you wrote as a reply…</strong>; det gemmes som udkast og vises på listen, når det er udgivet."
+    ]
+  },
+  "tasks": {
+    "title": "Hold styr på opfølgninger i Tasks",
+    "text": [
+      "<strong>Tasks</strong> viser de handlinger, dit team har lovet en kunde: ring tilbage fredag, send tilbuddet. Tilføj en fra en persons eller virksomheds record med <strong>Next steps</strong> eller <strong>Add follow-up</strong>. Filtrer på <strong>Assigned to</strong> og <strong>Show</strong> — <strong>Open</strong>, <strong>Overdue</strong> eller <strong>History</strong> — og åbn en opgave for at <strong>Mark done</strong>, vælge en ny dato eller sætte en påmindelse."
+    ]
+  },
+  "words": {
+    "title": "Hvad ordene betyder",
+    "terms": [
+      {
+        "term": "Mine (Tildelt mig)",
+        "meaning": "Samtaler tildelt dig."
+      },
+      {
+        "term": "Unassigned (Ikke tildelt)",
+        "meaning": "Samtaler, ingen har taget endnu."
+      },
+      {
+        "term": "Needs reply (Afventer svar)",
+        "meaning": "Kunden skrev sidst og venter på et svar."
+      },
+      {
+        "term": "Waiting on customer (Venter på kunden)",
+        "meaning": "Du svarede og venter på dem."
+      },
+      {
+        "term": "Resolved (Løst)",
+        "meaning": "Nogen i teamet har markeret den som færdig."
+      },
+      {
+        "term": "Closed after inactivity (Lukket efter inaktivitet)",
+        "meaning": "Den lukkede af sig selv efter en tid uden beskeder."
+      },
+      {
+        "term": "Lifecycle (Livscyklus)",
+        "meaning": "Det trin en kunde er på, fra prospekt til kunde, som dit CRM kalder det."
+      },
+      {
+        "term": "Delivery unconfirmed (Levering ikke bekræftet)",
+        "meaning": "Kanalen modtog dit svar, men har aldrig sagt, om det kom frem."
+      }
+    ]
+  },
+  "good": {
+    "title": "Godt at vide",
+    "items": [
+      "Administratorer forbinder kanaler; alle i teamet kan svare, tildele og løse samtaler.",
+      "En agent sender kun et begrænset antal automatiske svar i timen og på dagen til én samtale. Derefter holder den pause og siger det.",
+      "Facebook og Instagram tillader kun et svar inden for 24 timer efter kundens sidste besked. Svarfeltet fortæller dig, når vinduet er lukket.",
+      "Postkasser, du har forbundet som dig selv, ligger under <strong>Mailboxes</strong> i samme menu. De er din egen post, ikke teamets indbakke."
+    ]
+  }
+}

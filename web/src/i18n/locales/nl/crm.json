@@ -1,65 +1,75 @@
 {
-  "intro": "Alles wat een klant tegen je bedrijf zegt, en alles wat je bedrijf terugzegt, op één plek die je mensen en je agents delen. Een klant is één record, of die nu een e-mail schreef, een WhatsApp-bericht stuurde, het nummer belde of het formulier op je site invulde, en een agent die hem antwoordt, ziet dezelfde geschiedenis als een mens.",
-  "crm": {
-    "title": "Het CRM",
-    "text": "Mensen en bedrijven, met hun velden, hun adressen en nummers, en elk gesprek op het record. Agents lezen het CRM als de persoon voor wie ze werken en schrijven er op dezelfde manier naar, zodat een lead uit onderzoek, een boeking per sms en een klacht die per e-mail wordt beantwoord op hetzelfde record terechtkomen. Teams die al op HubSpot of DeepCRM zitten, houden hun data waar die is; Nessie werkt erop."
-  },
-  "phone": {
-    "title": "Telefoonnummers, WhatsApp en sms",
-    "text": "Een agent kan een eigen telefoonnummer hebben. Hij neemt op, neemt boekingen en vragen aan en laat een samenvatting achter in het kanaal voor de mensen die dienst hebben. Hetzelfde nummer verstuurt en ontvangt sms-berichten. WhatsApp, Facebook Messenger en Instagram zijn kanalen in dezelfde inbox, met dezelfde agents die antwoorden en dezelfde mensen die het kunnen overnemen.",
-    "demo": {
-      "channel": "WhatsApp · 40 vaste klanten",
-      "message": "De nieuwe collectie is binnen. Zullen we je maat voor je apart leggen?",
-      "languages": [
-        "Engels",
-        "Pools",
-        "Portugees"
-      ],
-      "chip": "40 verstuurd · 12 apart gelegd · 9 verkocht"
-    }
-  },
-  "mailboxes": {
-    "title": "Gedeelde mailboxen",
-    "text": "Koppel de mailboxen die je bedrijf al heeft – <code>sales@</code>, <code>support@</code>, <code>bookings@</code> – en wijs bij elk de verantwoordelijke agent aan. Die leest wat binnenkomt, beantwoordt wat mag en legt de rest voor aan een mens. Elke agent heeft ook een eigen adres, zodat een klant hem rechtstreeks kan mailen, net als een collega."
-  },
-  "support": {
-    "title": "Klantenservice op basis van je eigen documenten",
-    "text": "Zet wat je weet over je bedrijf in Documenten: de ruimtes, de tarieven, het retourbeleid, de openingstijden, de antwoorden op de twintig vragen die je elke dag krijgt. De supportagent antwoordt daarop, en alleen daarop. Een terugbetaling, een klacht of iets ongewoons wacht op een mens. Als een mens een antwoord één keer corrigeert, blijft die correctie bewaard.",
-    "demo": {
-      "from": "Ola Nowak",
-      "ask": "Gdzie jest moje zamówienie #2210?",
-      "working": "Bestelling en track-and-trace van de koerier lezen…",
-      "checked": "Bestelling #2210 is vandaag in bezorging",
-      "agent": "Support",
-      "subject": "Zamówienie #2210",
-      "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
-      "chip": "In 2 minuten in het Pools beantwoord"
-    }
-  },
-  "translation": {
-    "title": "Elke taal",
-    "text": "Een klant schrijft in het Japans; je team leest het in het Nederlands en antwoordt in het Nederlands; de klant ontvangt Japans. Hetzelfde geldt voor een nieuwsbrief: eenmaal geschreven, door elke abonnee gelezen in de taal waarmee die zich heeft aangemeld. Welke talen iemand spreekt en hoe een klant behandeld wil worden, zijn instellingen die een mens beheert, geen gok van het model."
-  },
-  "newsletter": {
-    "title": "Nieuwsbrieven en campagnes",
-    "text": "Een nieuwsbrief is één e-mail die één keer naar één contactlijst gaat, via je eigen mailbox, met een builder die je team bewerkt en een overzicht van wie hem opende en wie zich afmeldde. De agent bereidt de campagne voor en vertelt je wat hij zou versturen; een mens verstuurt hem. Een opvolgagent hoort wat ontvangers deden en kan schrijven naar wie de mail opende. Lijsten worden opgebouwd uit je CRM en uit het aanmeldformulier op je site."
-  },
-  "social": {
-    "title": "Social media, via een browser",
-    "text": "Agents hebben <browsers>browsers</browsers> — in de cloud, of op een computer van jou. Log het Facebook-, Instagram- of TikTokaccount van het bedrijf één keer in op de browser van het team, geef de marketingagent browsertoegang, en hij werkt daar zoals jij zou doen: hij plaatst de posts die je hebt goedgekeurd, beantwoordt reacties en berichten in jouw stem en meldt terug. Leer het hem één keer. Bevalt iets je niet, zeg het dan, en het gebeurt niet nog eens.",
-    "demo": {
-      "network": "Instagram · @thecornerbistro",
-      "post": "Vrijdag op het menu: tagliatelle met wilde paddenstoelen. Reserveer een tafel via de link.",
-      "person": "Marta Ruiz",
-      "comment": "Is het vegetarisch? Ik kom vrijdag met mijn zus!",
-      "reply": "Ja – en we hebben om 19:30 een tafel voor twee als dat past. Zal ik hem vasthouden?",
-      "chip": "Beantwoord in 3 minuten · tafel vastgehouden"
-    }
+  "intro": "Klanten schrijven je overal: de chat op je website, Facebook, Instagram, de gedeelde inbox, een sms. Iemand moet al die berichten lezen, de makkelijke vragen beantwoorden, de moeilijke opvolgen en onthouden wie wat heeft gezegd. In Nessie is dat één inbox die je team en je agents delen, met achter elke klant één record.",
+  "demo": {
+    "from": "Ola Nowak",
+    "ask": "Gdzie jest moje zamówienie #2210?",
+    "working": "Bestelling en de trackinggegevens van de koerier worden gelezen…",
+    "checked": "Bestelling #2210 wordt vandaag bezorgd",
+    "agent": "Ondersteuning",
+    "subject": "Zamówienie #2210",
+    "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
+    "chip": "In 2 minuten in het Pools beantwoord"
   },
   "people": {
     "title": "Mensen en agents in dezelfde inbox",
-    "text": "Nessie is in de eerste plaats een communicatieplatform. De inbox is gedeeld: een mens kan elk gesprek overnemen, zien wat de agent zei en waarom, en het teruggeven. Agents vragen het in het kanaal als ze twijfelen, en je team en je agents bepalen samen hoe ze met een soort klant omgaan. Niemand staat buiten de lus.",
-    "see": "Zie hoe dit uitpakt voor een <restaurant>restaurant</restaurant>, een <shop>winkel</shop>, een <hotel>hotel</hotel> of een <escapeRoom>escaperoom</escapeRoom>, of lees hoe de <sales>verkoopafdeling</sales> op dezelfde kanalen draait.",
+    "text": "Elk gesprek komt in <strong>Clients</strong> terecht, via welk kanaal het ook binnenkomt. Jij bepaalt wat de agent op elk kanaal mag doen: helpen op verzoek, elk antwoord als concept laten opstellen voor goedkeuring door een persoon, of zelfstandig antwoorden. Iedereen kan op <strong>Take over</strong> klikken bij een gesprek, het zelf beantwoorden en het daarna teruggeven. Wanneer de agent het niet zeker weet, vraagt hij om hulp in het gesprek in plaats van te gokken.",
+    "figure": {
+      "alt": "Een Facebook-gesprek in de Clients-inbox na Take over, met Resume auto replies boven de berichten en het antwoordvak eronder.",
+      "caption": "Na Take over antwoord je zelf; Resume auto replies geeft het gesprek terug aan de agent."
+    },
+    "guide": "Hoe je antwoordt, toewijst en overdraagt: <guide>de gids voor de Clients-inbox</guide>."
+  },
+  "crm": {
+    "title": "Eén record voor elke klant",
+    "text": "Personen en bedrijven, met hun velden, hun e-mailadressen en nummers, hun lifecyclefase en elk gesprek op het record. Iedereen die naar je schrijft, wordt vanzelf een contact; voeg de rest met de hand toe, uit een spreadsheet of uit je LinkedIn-contacten. Agents lezen en bijwerken dezelfde records als de persoon voor wie ze werken, zodat een lead die door onderzoek is gevonden en een vraag die op de website is beantwoord op hetzelfde record uitkomen.",
+    "guide": "Hoe je importeert, lijsten bijhoudt en dubbele records opruimt: <guide>Contacten en de CRM</guide>."
+  },
+  "phone": {
+    "title": "Websitechat, Facebook, Instagram en sms",
+    "text": "Zet in een paar minuten een chatbubbel op je website: kies de kleur en het welkomstbericht, kies de mappen waaruit de agent mag antwoorden, en plak één regel code. Verbind je Facebook-pagina en Instagram-account, en hun privéberichten komen in dezelfde inbox. Een eigen mobiel nummer brengt ook sms-berichten binnen. WhatsApp komt eraan.",
+    "figure": {
+      "alt": "De ontwerppagina van de websitechat, met de stappen links en een live voorbeeld van de chatbubbel en het venster rechts.",
+      "caption": "Ontwerp de websitechat en bekijk hem zoals bezoekers hem zien, kopieer daarna één regel code."
+    },
+    "guide": "Stap voor stap per kanaal: <guide>Klantkanalen verbinden</guide>."
+  },
+  "mailboxes": {
+    "title": "Gedeelde postbussen",
+    "text": "Verbind de adressen die je bedrijf al heeft — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — en het hele team beantwoordt ze vanuit Clients. Bij e-mail stelt de agent het antwoord op en drukt een persoon op Send, zodat er niets van het bedrijfsadres vertrekt zonder dat iemand het heeft gelezen."
+  },
+  "support": {
+    "title": "Klantenservice op basis van je eigen documenten",
+    "text": "Zet wat je weet in Documents: de openingstijden, het retourbeleid, de prijzen, de antwoorden op de twintig vragen die je elke dag krijgt. De agent van de websitechat antwoordt uit de mappen die je hebt gekozen, en alleen uit die mappen. Wat hij niet kan beantwoorden, gaat naar je team."
+  },
+  "translation": {
+    "title": "Elke taal",
+    "text": "Een klant schrijft in het Japans; jij leest het in het Engels met één klik op <strong>Translate message</strong>, en je antwoord gaat terug in de taal van de klant. Een outreachbericht wordt per persoon vertaald naar de taal die in hun contactrecord staat, en je ziet elke vertaling voordat die wordt verstuurd. Welke talen elke collega spreekt, is een instelling, geen gok."
+  },
+  "newsletter": {
+    "title": "Nieuwsbrieven, outreach en de Outbox",
+    "text": "Bouw een nieuwsbrief uit blokken, test hem in je eigen inbox en stuur hem vanaf je eigen postbus naar een contactlijst. Daarna zie je wie hem heeft geopend, erop heeft geklikt of is afgehaakt. Voor een kort bericht aan veel mensen — de winkel is maandag gesloten — gaat een outreachbatch per sms of e-mail en komt elk antwoord in de inbox terecht. En als je een agent vraagt elk café dat hij heeft gevonden te mailen, wacht elk bericht in de Outbox met de redenen van de agent tot je op Send drukt.",
+    "figure": {
+      "alt": "Het dialoogvenster Review and send voor een outreachbatch, met kanaal, ontvangers, de mensen die zijn uitgesloten en een voorbeeldbericht in elke taal.",
+      "caption": "Voordat een outreachbatch uitgaat, zie je wat elke taal zegt en wie er wordt uitgesloten."
+    },
+    "guide": "Lees <newsletters>Nieuwsbrieven en formulieren</newsletters> en <outreach>Outreach en de Outbox</outreach>."
+  },
+  "social": {
+    "title": "Sociale media, via een browser",
+    "text": "Agents hebben <browsers>browsers</browsers> — in de cloud, of op een computer van jou. Meld het zakelijke Facebook-, Instagram- of TikTok-account één keer aan in de browser van het team, geef de marketingagent browsertoegang, en hij werkt daar zoals jij zou doen: hij publiceert de berichten die je hebt goedgekeurd, beantwoordt reacties op jouw toon en meldt wat hij heeft gedaan."
+  },
+  "start": {
+    "title": "Begin in een middag",
+    "steps": [
+      "Open <strong>Clients</strong> en klik op <strong>Try Clients free for a month</strong>.",
+      "Voeg onder <strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong> een <channels>websitechat of je Facebook-pagina</channels> toe.",
+      "Zet een agent op het kanaal en kies <strong>Drafts for approval</strong>, zodat je elk antwoord ziet voordat het wordt verstuurd.",
+      "<crm>Importeer je contacten</crm> uit een spreadsheet en zet de vaste klanten in een lijst.",
+      "Stuur die lijst het eerste <outreach>outreachbericht</outreach> of de eerste <newsletters>nieuwsbrief</newsletters>."
+    ]
+  },
+  "close": {
+    "see": "Bekijk hoe dit werkt voor een <restaurant>restaurant</restaurant>, een <shop>winkel</shop>, een <hotel>hotel</hotel> of een <escapeRoom>escape room</escapeRoom>, of lees hoe de <sales>verkoopafdeling</sales> werkt met dezelfde kanalen.",
     "cta": "Vraag een uitnodiging aan"
   }
 }

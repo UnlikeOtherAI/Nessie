@@ -1,61 +1,75 @@
 {
-  "intro": "Gach rud a deir custaiméir le do ghnó, agus gach rud a deir do ghnó ar ais, in aon áit amháin a roinneann do dhaoine agus do ghníomhairí. Taifead amháin is ea custaiméir cibé acu ar scríobh sé ríomhphost, ar sheol sé WhatsApp, ar ghlaoigh sé ar an uimhir nó ar líon sé an fhoirm ar do shuíomh, agus feiceann gníomhaire a fhreagraíonn dó an stair chéanna a d’fheicfeadh duine.",
-  "crm": {
-    "title": "An CRM",
-    "text": "Daoine agus gnóthais, lena réimsí, a seoltaí agus a n-uimhreacha, agus gach comhrá ar an taifead. Léann gníomhairí é mar an duine a n-oibríonn siad dó agus scríobhann siad chuige ar an mbealach céanna, mar sin tagann treoir a fuarthas trí thaighde, áirithint a glacadh trí théacs agus gearán a freagraíodh trí ríomhphost ar an taifead céanna. Fanann sonraí na bhfoirne atá ar HubSpot nó DeepCRM cheana san áit a bhfuil siad; oibríonn Nessie orthu."
-  },
-  "phone": {
-    "title": "Uimhreacha guthán, WhatsApp agus téacs",
-    "text": "Féadfaidh uimhir ghutháin dá chuid féin a bheith ag gníomhaire. Freagraíonn sé glaonna, glacann sé áirithintí agus ceisteanna, agus fágann achoimre sa chainéal do na daoine atá ar sheal. Seolann agus faigheann an uimhir chéanna téacsteachtaireachtaí. Is cainéil sa bhosca isteach céanna iad WhatsApp, Facebook Messenger agus Instagram, leis na gníomhairí céanna ag freagairt agus na daoine céanna in ann glacadh thar.",
-    "demo": {
-      "channel": "WhatsApp · 40 gnáthchustaiméir",
-      "message": "Tá an tséasúr nua isteach. Ar mhaith leat go gcoinneoimid do mhéid?",
-      "languages": ["Béarla", "Polainnis", "Portaingéilis"],
-      "chip": "40 seolta · 12 coinnithe · 9 díolta"
-    }
-  },
-  "mailboxes": {
-    "title": "Boscaí ríomhphoist roinnte",
-    "text": "Ceangail na boscaí ríomhphoist atá ag do ghnó cheana — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — agus ainmnigh an gníomhaire atá freagrach as gach ceann. Léann sé an méid a thagann isteach, freagraíonn sé an méid a fhéadann sé, agus ardaíonn sé an chuid eile le duine. Tá seoladh dá chuid féin ag gach gníomhaire freisin, ionas gur féidir le custaiméir scríobh chuige go díreach, cosúil le comhghleacaí."
-  },
-  "support": {
-    "title": "Tacaíocht custaiméirí as do dhoiciméid féin",
-    "text": "Cuir isteach i Doiciméid an méid atá ar eolas agat faoi do chuideachta: na seomraí, na rátaí, an beartas fillte, na huaireanta oscailte, na freagraí ar na fiche ceist a fhaigheann tú gach lá. Freagraíonn an gníomhaire tacaíochta as sin, agus as sin amháin. Fanann aisíocaíocht, gearán nó aon rud neamhghnách le duine. Nuair a cheartaíonn duine freagra uair amháin, fanann an ceartúchán.",
-    "demo": {
-      "from": "Ola Nowak",
-      "ask": "Gdzie jest moje zamówienie #2210?",
-      "working": "Ag léamh an ordaithe agus ag rianú an tseachadta…",
-      "checked": "Tá ordú #2210 amuigh le seachadadh inniu",
-      "agent": "Tacaíocht",
-      "subject": "Zamówienie #2210",
-      "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
-      "chip": "Freagraíodh i bPolainnis i 2 nóiméad"
-    }
-  },
-  "translation": {
-    "title": "Gach teanga",
-    "text": "Scríobhann custaiméir i Seapáinis; léann d’fhoireann é i mBéarla agus freagraíonn i mBéarla; faigheann an custaiméir Seapáinis. Mar an gcéanna le nuachtlitir: scríofa uair amháin, léite ag gach síntiúsóir sa teanga inar chláraigh sé. Is socruithe a rialaíonn duine iad na teangacha a labhraíonn duine agus an chaoi ar mhaith le cliant láimhseáil, ní buille faoi thuairim a dhéanann an tsamhail."
-  },
-  "newsletter": {
-    "title": "Nuachtlitreacha agus feachtais",
-    "text": "Is ríomhphost amháin é nuachtlitir a sheoltar uair amháin chuig liosta teagmhála amháin, trí do bhosca ríomhphoist féin, le tógálaí a chuireann d’fhoireann in eagar agus taifead de cé a d’oscail é agus cé a dhíliostáil. Ullmhaíonn an gníomhaire an feachtas agus insíonn duit cad a sheolfadh sé; seolann duine é. Cloiseann gníomhaire leantach an méid a rinne faighteoirí agus féadann sé scríobh chuig na daoine a d’oscail. Tógtar liostaí ó do CRM agus ón bhfoirm chláraithe ar do shuíomh."
-  },
-  "social": {
-    "title": "Na meáin shóisialta, trí bhrabhsálaí",
-    "text": "Tá <browsers>brabhsálaithe</browsers> ag gníomhairí — sa scamall, nó ar ríomhaire leatsa. Logáil cuntas Facebook, Instagram nó TikTok na cuideachta isteach i mbrabhsálaí na foirne uair amháin, tabhair rochtain brabhsálaí don ghníomhaire margaíochta, agus oibríonn sé ann mar a dhéanfá féin: foilsíonn sé na poist a d’fhormheas tú, freagraíonn sé do thuairimí agus do theachtaireachtaí i do ghlór, agus tuairiscíonn ar ais. Múin uair amháin é. Mura dtaitníonn rud leat, abair é, agus ní tharlaíonn arís é.",
-    "demo": {
-      "network": "Instagram · @thecornerbistro",
-      "post": "Speisialta na hAoine: tagliatelle le miseanna fiáine. Cuir bord in áirithe sa nasc.",
-      "person": "Marta Ruiz",
-      "comment": "An bhfuil sé glasraíoch? Ag teacht liom agus mo dheirfiúr Dé hAoine!",
-      "reply": "Tá — agus tá bord do bheirt againn ar 19:30 más maith leat. An gcoinním é?",
-      "chip": "Freagraithe i 3 nóiméad · bord coinnithe"
-    }
+  "intro": "Scríobhann bhur gcustaiméirí chugaibh i ngach áit: comhrá ar bhur suíomh gréasáin, Facebook, Instagram, an bosca comhroinnte, teachtaireacht ghearr. Caithfidh duine éigin é sin go léir a léamh, freagairt do na ceisteanna éasca, na cinn dheacra a leanúint agus cuimhneamh cé a dúirt cad. In Nessie is bosca isteach amháin é sin a roinneann bhur bhfoireann agus bhur ngníomhairí, le taifead amháin do gach custaiméir taobh thiar de.",
+  "demo": {
+    "from": "Ola Nowak",
+    "ask": "Gdzie jest moje zamówienie #2210?",
+    "working": "Ag léamh an ordaithe agus rian an chúiréara…",
+    "checked": "Tá ordú #2210 ag bogadh chun seachadta inniu",
+    "agent": "Support",
+    "subject": "Zamówienie #2210",
+    "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
+    "chip": "Freagraithe sa Pholainnis i 2 nóiméad"
   },
   "people": {
     "title": "Daoine agus gníomhairí sa bhosca isteach céanna",
-    "text": "Is ardán cumarsáide é Nessie ar dtús. Tá an bosca isteach roinnte: is féidir le duine aon chomhrá a ghlacadh thar, a fheiceáil cad a dúirt an gníomhaire agus cén fáth, agus é a thabhairt ar ais. Fiafraíonn gníomhairí sa chainéal nuair a bhíonn siad éiginnte, agus cinneann d’fhoireann agus do ghníomhairí le chéile conas cineál custaiméara a láimhseáil. Níl aon duine lasmuigh den lúb.",
-    "see": "Féach conas a oibríonn sé seo do <restaurant>bhialann</restaurant>, do <shop>shiopa</shop>, d’<hotel>óstán</hotel> nó do <escapeRoom>sheomra éalaithe</escapeRoom>, nó léigh conas a ritheann an <sales>roinn dhíolacháin</sales> ar na cainéil chéanna.",
+    "text": "Tagann gach comhrá isteach i <strong>Clients</strong>, ar cibé cainéal a tháinig sé. Cinneann tú cad atá cead ag an ngníomhaire ar gach cainéal a dhéanamh: cabhrú nuair a iarrtar, gach freagra a dhréachtú le go gceadóidh duine é, nó freagairt go neamhspleách. Is féidir le duine ar bith <strong>Take over</strong> a bhrú ar chomhrá, freagairt é féin agus é a thabhairt ar ais. Nuair nach bhfuil an gníomhaire cinnte, iarrann sé cabhair sa chomhrá in ionad tuairim a thabhairt.",
+    "figure": {
+      "alt": "Comhrá Facebook sa Clients inbox tar éis Take over, le Resume auto replies os cionn na teachtaireachtaí agus an bosca freagartha thíos.",
+      "caption": "Tar éis Take over freagraíonn tú féin; cuireann Resume auto replies an comhrá ar ais chuig an ngníomhaire."
+    },
+    "guide": "Conas freagairt, sannadh agus aistriú: <guide>treoir an Clients inbox</guide>."
+  },
+  "crm": {
+    "title": "Taifead amháin do gach custaiméir",
+    "text": "Daoine agus gnólachtaí, lena réimsí, a ríomhphoist agus a n-uimhreacha, a gcéim sa saolré agus gach comhrá ar an taifead. Éiríonn aon duine a scríobhann chugat ina theagmháil leis féin; cuir leis na daoine eile de láimh, ó scarbhileog nó ó do naisc LinkedIn. Léann agus nuashonraíonn gníomhairí na taifid chéanna mar an duine dar oibrigh siad, ionas go dtagann ceannaire a fuarthas le taighde agus ceist a freagraíodh ar an suíomh gréasáin chuig an taifead céanna.",
+    "guide": "Conas iompórtáil, liostaí a choinneáil agus dúbailtí a ghlanadh: <guide>Contacts and the CRM</guide>."
+  },
+  "phone": {
+    "title": "Comhrá ar an suíomh, Facebook, Instagram agus téacs",
+    "text": "Cuir ballón comhrá ar do shuíomh gréasáin in cúpla nóiméad: roghnaigh a dhath agus teachtaireacht fháilte, roghnaigh na fillteáin ar féidir leis an ngníomhaire freagairt astu agus greamaigh líne cóid amháin. Nasc do leathanach Facebook agus do chuntas Instagram, agus tagann a dteachtaireachtaí príobháideacha isteach sa bhosca céanna. Tugann uimhir fóin phearsanta teachtaireachtaí téacs freisin. Tá WhatsApp ag teacht.",
+    "figure": {
+      "alt": "Leathanach dearaidh an chomhrá ar an suíomh, leis na céimeanna ar thaobh na láimhe clé agus réamhamharc beo den bhallón agus den phainéal ar thaobh na láimhe deise.",
+      "caption": "Dear an comhrá ar an suíomh agus féach air mar a fheiceann cuairteoirí é, ansin cóipeáil líne cóid amháin."
+    },
+    "guide": "Céim ar chéim do gach cainéal: <guide>Nasc cainéil custaiméirí</guide>."
+  },
+  "mailboxes": {
+    "title": "Boscaí poist chomhroinnte",
+    "text": "Nasc na seoltaí atá ag do ghnó cheana — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — agus freagraíonn an fhoireann iomlán iad ó Clients. Ar ríomhphost, ullmhaíonn an gníomhaire an freagra agus brúcann duine Send, ionas nach bhfágfaidh aon rud seoladh na cuideachta gan go léifidh duine éigin é."
+  },
+  "support": {
+    "title": "Tacaíocht custaiméara ó do dhoiciméid féin",
+    "text": "Cuir na rudaí a bhfuil a fhios agat i Documents: na huaireanta oscailte, an polasaí aisíocaíochta, na praghsanna, na freagraí ar an dhá cheist is fiche a fhaigheann tú gach lá. Freagraíonn gníomhaire an chomhrá ar an suíomh ó na fillteáin a roghnaigh tú, agus ó iad sin amháin. Téann rud ar bith nach féidir leis a fhreagairt chuig bhur bhfoireann."
+  },
+  "translation": {
+    "title": "Gach teanga",
+    "text": "Scríobhann custaiméir i Seapáinis; léann tú i mBéarla é le brú amháin ar <strong>Translate message</strong>, agus téann do fhreagra ar ais i dteanga an chustaiméara. Aistrítear teachtaireacht theagmhála do gach duine i dteanga a deir a thaifead teagmhála go labhraíonn sé, agus feiceann tú gach aistriúchán sula seoltar é. Is socrú é cé na teangacha a labhraíonn gach comhghleacaí, ní tuairim."
+  },
+  "newsletter": {
+    "title": "Nuachlitreacha, teagmháil agus an Outbox",
+    "text": "Tóg nuachlitir ó bhlocanna, tástáil í i do bhosca isteach féin agus seol chuig liosta teagmhálacha í ó do bhosca poist féin, ansin féach cé a d'oscail í, a chliceáil nó a d'imigh. Le haghaidh teachtaireachta gairide do go leor daoine — tá an siopa dúnta Dé Luain — téann baisc theagmhála ar téacs nó ríomhphost agus tagann gach freagra isteach sa bhosca. Agus nuair a iarrann tú ar ghníomhaire scríobh chuig gach caifé a fuair sé, fanann gach teachtaireacht san Outbox lena chúiseanna féin go brúann tú Send.",
+    "figure": {
+      "alt": "Dialóg Review and send do bhaisc theagmhála, leis an gcainéal, na faighteoirí, na daoine atá fágtha ar lár agus teachtaireacht shampla i ngach teanga.",
+      "caption": "Sula dtéann baisc theagmhála, feiceann tú cad a déarfaidh gach teanga agus cé atá fágtha ar lár."
+    },
+    "guide": "Léigh <newsletters>Nuachlitreacha agus foirmeacha</newsletters> agus <outreach>Teagmháil agus an Outbox</outreach>."
+  },
+  "social": {
+    "title": "Meáin shóisialta, tríd an mbrabhsálaí",
+    "text": "Tá <browsers>brabhsálaithe</browsers> ag gníomhairí — sa scamall, nó ar ríomhaire leat. Sínigh cuntas Facebook, Instagram nó TikTok an chuideachta isteach i mbrabhsálaí na foirne uair amháin, tabhair do ghníomhaire margaíochta rochtain ar an mbrabhsálaí, agus oibríonn sé ann mar a dhéanfá tusa: foilsíonn sé na postálacha a cheadaigh tú, freagraíonn sé tuairimí i do ghuth agus tuairisciú sé ar ais chugat."
+  },
+  "start": {
+    "title": "Tosaigh i gcúpla uair an chloig",
+    "steps": [
+      "Oscail <strong>Clients</strong> agus brúigh <strong>Try Clients free for a month</strong>.",
+      "Faoi <strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong>, cuir <channels>comhrá ar do shuíomh gréasáin nó do leathanach Facebook</channels> leis.",
+      "Cuir gníomhaire ar an gcainéal agus roghnaigh <strong>Drafts for approval</strong>, ionas go bhfeicfidh tú gach freagra sula seoltar é.",
+      "<crm>Iompórtáil do theagmhálacha</crm> ó scarbhileog, agus cuir na custaiméirí rialta i liosta.",
+      "Seol an chéad <outreach>teachtaireacht theagmhála</outreach> nó <newsletters>nuachlitir</newsletters> chuig an liosta sin."
+    ]
+  },
+  "close": {
+    "see": "Féach conas a chuirtear é seo i bhfeidhm do <restaurant>bhialann</restaurant>, <shop>siopa</shop>, <hotel>óstán</hotel> nó <escapeRoom>seomra éalaithe</escapeRoom>, nó léigh conas a oibríonn an <sales>rannán díolacháin</sales> ar na cainéil chéanna.",
     "cta": "Iarr cuireadh"
   }
 }

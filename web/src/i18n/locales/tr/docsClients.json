@@ -1,0 +1,117 @@
+{
+  "purpose": {
+    "title": "Ne işe yarar",
+    "text": [
+      "Clients, bir müşteriyle yapılan her konuşmanın yaşadığı yerdir; konuşma e-posta, kısa mesaj, Facebook, Instagram ya da web sitenizdeki sohbetten hangi kanaldan gelmiş olursa olsun burada bulunur. Ekibiniz ve ajanlarınız aynı gelen kutusunda çalışır; böylece bir kişi bir ajanın ne söylediğini görebilir, bir konuşmayı devralabilir ve geri verebilir."
+    ]
+  },
+  "where": {
+    "title": "Nerede bulunur",
+    "items": [
+      "Ana gezinmedeki <strong>Clients</strong> bölümüne basın. <strong>Dashboard</strong> üzerinde açılır.",
+      "Clients menüsünde <strong>Accounts</strong> altında her kanal için bir satır, <strong>Lifecycle</strong> altında her aşama için bir satır ve <strong>Inbox</strong> içinde <strong>All</strong>, <strong>Mine</strong> ve <strong>Unassigned</strong> bulunur.",
+      "Menünün üstündeki <strong>Tasks</strong>, ekibinizin yapması gereken takip işlerini listeler.",
+      "Tüm ekibin ayarları <strong>Admin</strong> › <strong>Clients</strong> altındadır: <strong>Channels</strong>, <strong>Saved replies</strong> ve <strong>Languages &amp; translation</strong>."
+    ]
+  },
+  "before": {
+    "title": "Başlamadan önce",
+    "items": [
+      "Clients'ı ilk açtığınızda <strong>Try Clients free for a month</strong> seçeneğini sunar. Bir plan seçene kadar hiçbir ücret alınmaz.",
+      "Konuşmalar, bir kanal bağlandığında gelmeye başlar. Bunu bir yönetici bir kez yapar; bkz. <channels>Müşteri kanalları</channels>."
+    ]
+  },
+  "dashboard": {
+    "title": "Güne Dashboard ile başlayın",
+    "text": [
+      "<strong>Dashboard</strong>, her yaşam döngüsü aşamasında kaç müşteri olduğunu, aynı kişi olabilecek kişileri, açık konuşmaları, ekipte kimin çevrim içi olduğunu ve son zamanlarda kaç konuşmanın açılıp kapandığını gösterir. Her sayı arkasındaki listeyi açar. Yeni bir ekip burada kısa bir kurulum rehberi görür: <strong>Connect a channel</strong>, ardından <strong>Decide who answers</strong>."
+    ]
+  },
+  "reply": {
+    "title": "Bir konuşmayı yanıtlayın",
+    "steps": [
+      "Kimsenin devralmadığı konuşmaları görmek için <strong>Inbox</strong> › <strong>Unassigned</strong>'ı, kendi konuşmalarınız için <strong>Mine</strong>'ı açın. <strong>Waiting longest</strong> ile sıralamak için <strong>Show</strong>'u kullanın.",
+      "Bir konuşmayı açın. Müşterinin bilgileri yanında durur: kaydı, diğer kanalları, e-postaları ve numaraları.",
+      "Sorumlu düğmesine basın ve <strong>Assign to me</strong> seçeneğini seçin; böylece ekip bunun sizin olduğunu bilir.",
+      "<strong>Reply</strong> altındaki kutuya yazın ve <strong>Send</strong>'e basın. Kayıtlı bir yanıt eklemek için / yazın. E-postada <strong>Draft with AI</strong>, düzenlemeniz için bir ilk sürüm yazar.",
+      "Yalnızca ekibinizin gördüğü bir not bırakmak için <strong>Note</strong>'a geçin ve <strong>Add note</strong>'a basın.",
+      "İş bittiğinde <strong>Resolve</strong>'a basın. Müşteriden yanıt bekliyorsanız, yanındaki oktan <strong>Waiting on customer</strong>'ı seçin."
+    ],
+    "after": "Bir teşekkür gibi yanıt gerektirmeyen bir mesaj, menüsünden <strong>No reply needed</strong> ile işaretlenebilir; böylece konuşma beklemede sayılmaz.",
+    "figure": {
+      "alt": "Take over sonrasında Clients gelen kutusunda bir Facebook konuşması; mesajların üstünde Resume auto replies, altında yanıt kutusu.",
+      "caption": "Take over sonrasında yanıtı siz verirsiniz; Resume auto replies konuşmayı yeniden aracıya devreder."
+    }
+  },
+  "agents": {
+    "title": "Bir konuşmada ajanla çalışın",
+    "text": [
+      "Yanıt kutusunun üstündeki satır, kanalın ajanının ne yaptığını söyler: otomatik yanıtlıyor, onay için yanıt taslağı hazırlıyor ya da istenene kadar bekliyor. Ajan emin olmadığında bunu orada belirtir — <em>yardım istedi</em> — ve konuşma gelen kutusunda görünür.",
+      "Kendiniz yanıtlamak için <strong>Take over</strong>'a basın; ajan o konuşmada yanıt vermeyi bırakır. Geri vermek için <strong>Resume auto replies</strong>'a, e-postada <strong>Resume drafting</strong>'e basın. Sizi bekleyen bir taslakta <strong>Review</strong> bulunur. <strong>Agent activity</strong>, ajanın kanalda yaptığı her şeyi gösterir."
+    ]
+  },
+  "translate": {
+    "title": "Herhangi bir dilde okuyun ve yanıtlayın",
+    "text": [
+      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages &amp; translation</strong> altında konuştuğunuz dilleri, yeni konuşmaların otomatik mi yoksa siz istediğinizde mi çevrileceğini ayarlayın. Bir konuşmada, <strong>Translate message</strong> bir mesajı kendi dilinizde gösterir, <strong>Show original</strong> ise orijinaline döndürür. Yanıtınızı kendi dilinizde yazın: yanıt kutusu müşterinin hangi dilde alacağını söyler ve Nessie göndermeden önce çevirir."
+    ]
+  },
+  "savedReplies": {
+    "title": "Kayıtlı yanıtlarla yanıtları yeniden kullanın",
+    "text": [
+      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Saved replies</strong>, ekibinizin sık verdiği kısa yanıtları tutar. Herhangi bir yanıtta / yazın ya da kayıtlı yanıtlar düğmesine basarak birini ekleyin. Yazdığınız her şey <strong>Save what you wrote as a reply…</strong> ile saklanabilir; taslak olarak kaydedilir ve yayımlandığında listede görünür."
+    ]
+  },
+  "tasks": {
+    "title": "Takipleri Tasks içinde izleyin",
+    "text": [
+      "<strong>Tasks</strong>, ekibinizin bir müşteriye verdiği sözleri listeler: cuma günü geri aramak, teklifi göndermek. Bir kişinin ya da işletmenin kaydından <strong>Next steps</strong> ya da <strong>Add follow-up</strong> ile ekleyin. <strong>Assigned to</strong> ve <strong>Show</strong> ile filtreleyin — <strong>Open</strong>, <strong>Overdue</strong> ya da <strong>History</strong> — bir görevi açıp <strong>Mark done</strong> yapın, yeni bir tarih seçin ya da hatırlatıcı kurun."
+    ]
+  },
+  "words": {
+    "title": "Sözcüklerin anlamı",
+    "terms": [
+      {
+        "term": "Mine (Benim)",
+        "meaning": "Size atanmış konuşmalar."
+      },
+      {
+        "term": "Unassigned (Atanmamış)",
+        "meaning": "Henüz kimsenin devralmadığı konuşmalar."
+      },
+      {
+        "term": "Needs reply (Yanıt bekliyor)",
+        "meaning": "Müşteri en son yazdı ve yanıt bekliyor."
+      },
+      {
+        "term": "Waiting on customer (Müşteriden bekleniyor)",
+        "meaning": "Siz yanıtladınız ve müşteriden yanıt bekliyorsunuz."
+      },
+      {
+        "term": "Resolved (Çözüldü)",
+        "meaning": "Ekipten biri tamamlandı olarak işaretledi."
+      },
+      {
+        "term": "Closed after inactivity (Hareketsizlikten kapandı)",
+        "meaning": "Bir süre mesaj gelmeyince kendiliğinden kapandı."
+      },
+      {
+        "term": "Lifecycle (Yaşam döngüsü)",
+        "meaning": "Bir müşterinin potansiyelden müşteriye kadar olan aşaması; CRM'iniz bunu nasıl adlandırıyorsa."
+      },
+      {
+        "term": "Delivery unconfirmed (Teslim onaylanmadı)",
+        "meaning": "Kanal yanıtınızı kabul etti ama ulaşıp ulaşmadığını hiç söylemedi."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bilmeniz iyi olur",
+    "items": [
+      "Yöneticiler kanalları bağlar; ekipteki herkes yanıtlayabilir, atayabilir ve çözebilir.",
+      "Bir ajan, tek bir konuşmaya saatte ve günde yalnızca sınırlı sayıda otomatik yanıt gönderir; sonra durur ve bunu söyler.",
+      "Facebook ve Instagram, müşterinin son mesajından sonraki 24 saat içinde yanıta izin verir. Yanıt kutusu bu sürenin ne zaman dolduğunu size söyler.",
+      "Kendi hesabınızla bağladığınız posta kutuları aynı menüde <strong>Mailboxes</strong> altındadır. Bunlar ekibin gelen kutusu değil, sizin kendi postanızdır."
+    ]
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "purpose": {
+    "title": "Mille jaoks see on",
+    "text": [
+      "Kaks viisi kirjutada paljudele klientidele, ilma et keegi kirjutaks sama sõnumit nelikümmend korda. Üks <strong>outreach batch</strong> (sõnumipartii) on üks lühike sõnum ühele kontaktinimekirjale ühel tekst- või e-kanalil, kontrollitud ja saadetud üks kord. <strong>Outbox</strong> (väljaminevate sõnumite kast) hoiab sõnumeid, mille agent kirjutas ühele inimesele kaupa, näiteks tutvustuse iga leitud kohvikule, ja neid kontrollite ükshaaval.",
+      "Midagi ei lähe välja enne, kui inimene vajutab Send või ajastab selle. Terviku nimekirjale kujundatud e-kirja jaoks kasutage hoopis <newsletters>uudiskirja</newsletters>."
+    ]
+  },
+  "where": {
+    "title": "Kust see üles leida",
+    "items": [
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Batches</strong> loetleb kõik partiid, ülaosas <strong>New batch</strong>.",
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong> sisaldab sõnastusi, mida teie meeskond kasutab korduvalt.",
+      "Avage kontaktinimekiri jaotises <strong>Contacts</strong> ja vajutage <strong>Message this list…</strong>, et sellele partiid alustada. Kitsal ekraanil on see jaotises <strong>More</strong>.",
+      "<strong>Clients</strong> › <strong>Outbox</strong> asub postkasti kohal: <strong>To review</strong>, <strong>Scheduled</strong>, <strong>With the agent</strong>, <strong>Sent</strong> ja <strong>Skipped</strong>.",
+      "Kui agent on sõnumid ette valmistanud, on tema kaardil teie vestluses nupp <strong>Review in the Outbox</strong>."
+    ]
+  },
+  "before": {
+    "title": "Enne alustamist",
+    "items": [
+      "Tekst- või e-kanal, mis on ühendatud Clientsiga, ja luba sellel vastata. Vt <channels>Kliendikanalid</channels>.",
+      "Kontaktinimekiri inimestega, keda soovite saavutada. Vt <lists>Kontaktid ja CRM</lists>.",
+      "Turundussõnumite puhul peab iga inimese kirjel olema kinnitatud nõusolek. Ilma selleta jäetakse nad teie eest välja."
+    ]
+  },
+  "batch": {
+    "title": "Saatke sõnum nimekirjale",
+    "steps": [
+      "Minge <strong>Clients</strong> › <strong>Outreach</strong> ja vajutage <strong>New batch</strong>.",
+      "Andke sellele <strong>Name</strong>. Seda näeb ainult teie meeskond.",
+      "Jaotises <strong>Send from</strong> valige kanal ja jaotises <strong>To</strong> kontaktinimekiri.",
+      "Valige <strong>Purpose</strong>. <strong>Marketing</strong> jõuab ainult inimesteni, kelle turundusnõusolek on kinnitatud. <strong>Service</strong> on mõeldud sellest teadasaamiseks, mida inimesed peavad teadma, näiteks sulgemisest, ja ei jõua kunagi neile, kes vastasid STOP.",
+      "Valige kinnitatud mall või valige <strong>Write my own message</strong> ja kirjutage see. E-kiri vajab ka <strong>Subject</strong>. Lisage väli, näiteks eesnimi, ja igaüks saab oma sõnumi.",
+      "Vajutage <strong>Create draft</strong>. Partii leht avaneb ja salvestab iga muudatuse tehes.",
+      "Et jõuda igaühele tema keeles, lülitage sisse <strong>Translate for each person</strong>. Jaotises <strong>When</strong> valige <strong>As soon as I press Send</strong> või <strong>At a time I choose</strong>.",
+      "Vajutage <strong>Review…</strong>. Nessie loeb nimekirja ja näitab, kes seda saavad, kes mitte ja miks, iga keele kohta ühe näidise ning hinnangulise maksumuse.",
+      "Vajutage <strong>Send to … people</strong> või <strong>Schedule for … people</strong>, kui valisite aja."
+    ],
+    "after": "Sõnumid lähevad välja mõne minutiga ja võite lehe sulgeda. Iga sõnum on tavaline vestlus, nii et vastus jõuab Clientsi postkasti, märgituna partiiga, millest see tuli.",
+    "figure": {
+      "alt": "Dialoog Review and send partii jaoks, kus on kanal, saajad, välja jäetud inimesed ja näidissõnum igas keeles.",
+      "caption": "Review näitab täpselt, mida iga keel ütleb ja kes on välja jäetud, enne kui midagi läheb."
+    }
+  },
+  "delivery": {
+    "title": "Jälgige partiid saatmise ajal",
+    "text": [
+      "Avage partii jaotisest <strong>Batches</strong>. Lehel loetakse saadetud, vastatud, ebaõnnestunud, saatmata ja kinnitamata sõnumeid ning <strong>Recipients</strong> loetleb iga inimese ja tema tulemuse. <strong>Show recipients</strong> piirab loendit ja rida avab selle inimese vestluse.",
+      "Kui saatmine peatub — näiteks pole tekstikrediiti —, ütleb leht põhjuse. Parandage see ja vajutage <strong>Resume</strong>. Pakkuja limiidi tõttu tehtud paus jätkub iseenesest. Partii peatamiseks avage <strong>More</strong> › <strong>Stop sending</strong>; juba saadetud sõnumeid ei saa tagasi võtta."
+    ]
+  },
+  "templates": {
+    "title": "Hoidke sõnastused mallides",
+    "steps": [
+      "Minge <strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong> ja vajutage <strong>New template</strong>.",
+      "Täitke <strong>Name</strong>, <strong>What it is for</strong> ja <strong>Written first in</strong>, seejärel vajutage <strong>Create template</strong>.",
+      "Kirjutage sõnastus igale kanalile. Tekst võib olla kuni 1 600 tähemärki; e-kirjal on teema ja sõnum.",
+      "Vajutage <strong>Add a language</strong> või kasutage esimese keele juures nuppu <strong>Translate…</strong>, et lisada teised.",
+      "WhatsAppi jaoks avage sõnastuse menüü ja valige <strong>Submit for approval</strong>. Meta kontrollib iga WhatsAppi sõnastust enne, kui see saab vestluse avada."
+    ],
+    "after": "Malli saab postkastis vestlusse lisada ka nupuga <strong>Insert template</strong>."
+  },
+  "outbox": {
+    "title": "Kontrollige, mida agent ette valmistas",
+    "steps": [
+      "Vestluses agendiga tekst- või e-kanalil paluge tal valmistada sõnumid, mille saate enne kontrollida, mitte neid saata.",
+      "Agent postitab kaardi, mis ütleb, mitu sõnumit ta valmistas. Vajutage <strong>Review in the Outbox</strong> või avage <strong>Clients</strong> › <strong>Outbox</strong> › <strong>To review</strong>.",
+      "Avage sõnum. <strong>Why this message</strong> näitab, kellele see on, miks agent need valis ja mida ta leidis.",
+      "Muutke teemat või teksti, kui soovite. <strong>Undo my edits</strong> taastab agendi versiooni.",
+      "Vajutage <strong>Send email</strong> või <strong>Send text</strong>, või <strong>Schedule…</strong>, et saata hiljem. Järgmine sõnum avaneb."
+    ],
+    "after": "Ei ole õige? <strong>Send back to agent…</strong> palub ümberkirjutamist teie märkusega, mis võib kehtida kõigile samast päringust tulenevatele sõnumitele. <strong>Skip</strong> jätab sõnumi kõrvale; <strong>Review again</strong> toob selle tagasi.",
+    "figure": {
+      "alt": "Outbox, kus on loend kontrollimist ootavatest e-kirjadest ja kõrval avatud üks, mis näitab, miks agent just selle inimese valis.",
+      "caption": "Iga ettevalmistatud sõnum sisaldab agendi põhjendusi ja tõendeid, et saaksite kiiresti otsustada."
+    }
+  },
+  "words": {
+    "title": "Mida sõnad tähendavad",
+    "terms": [
+      {
+        "term": "Draft (Mustand)",
+        "meaning": "Partii, mida seadistatakse. Midagi ei saadeta."
+      },
+      {
+        "term": "Proposed (Pakutud)",
+        "meaning": "Agent koostas partii ja ootab inimese kinnitust."
+      },
+      {
+        "term": "Scheduled (Ajastatud)",
+        "meaning": "Partii läheb välja näidatud ajal. Muutmiseks tühistage see."
+      },
+      {
+        "term": "Sending (Saatmisel)",
+        "meaning": "Sõnumid lähevad välja mõne minutiga."
+      },
+      {
+        "term": "Paused (Peatatud)",
+        "meaning": "Saatmine seiskus. Lehel öeldakse, kas see ootab teid või jätkub iseenesest."
+      },
+      {
+        "term": "Not sent (Ei saadetud)",
+        "meaning": "Nimekirjas olev inimene jäeti välja põhjusega: vastas STOP, nõusolek puudub, numbrit pole või partii viimase 24 tunni jooksul."
+      },
+      {
+        "term": "Unconfirmed (Kinnitamata)",
+        "meaning": "Pakkuja võttis sõnumi vastu, kuid ei öelnud kunagi, kas see saabus. Seda ei saadeta uuesti, nii et keegi ei saa seda kaks korda."
+      },
+      {
+        "term": "To review (Kontrollimist ootav)",
+        "meaning": "Ettevalmistatud sõnum, mis ootab inimest Outboxis."
+      },
+      {
+        "term": "With the agent (Agendi juures)",
+        "meaning": "Sõnum, mille saatsite tagasi märkusega ja mis ootab agendi ümberkirjutamist."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "Partii jõuab kuni 500 inimeseni ja keegi ei saa rohkem kui ühte partiid 24 tunni jooksul.",
+      "Turundustekstidele lisatakse automaatselt loobumise rida ja turundus-e-kirjadele tellimuse tühistamise link.",
+      "Kui agent pakub partiid, kinnitab selle kanali haldur kaardilt oma vestluses.",
+      "WhatsAppi partiisid saab seadistada ja nende sõnastused kinnitada, kuid WhatsAppi partiisid ei ole veel kohale toimetatud. Kasutage praegu tekstsõnumit või e-kirja.",
+      "Outbox töötab tekst- ja e-kanalitega. Personal Assistant ei valmista Outboxi sõnumeid; seda teeb kanali agent."
+    ]
+  }
+}

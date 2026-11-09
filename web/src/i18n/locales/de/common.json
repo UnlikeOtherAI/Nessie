@@ -36,7 +36,7 @@
         },
         "crm": {
           "label": "CRM und Kundenkanäle",
-          "summary": "Telefonnummern, WhatsApp, SMS, gemeinsame Postfächer, Newsletter, Social Media."
+          "summary": "Website-Chat, SMS, gemeinsame Postfächer, Newsletter, soziale Medien."
         },
         "employees": {
           "label": "Digitale Mitarbeitende",
@@ -130,8 +130,33 @@
     },
     "crm": {
       "navLabel": "CRM und Kundenkanäle",
-      "title": "CRM, Telefonnummern und jeder Kundenkanal",
-      "summary": "Ein CRM für Menschen und Agenten, mit Telefonnummern, WhatsApp, SMS, gemeinsamen Postfächern, Newslettern und Social Media."
+      "title": "Ein CRM und jeder Kundenkanal, geteilt mit Ihren Agenten",
+      "summary": "Ein CRM für Menschen und Agenten, mit Website-Chat, SMS, Facebook, Instagram, gemeinsamen Postfächern, Newslettern und sozialen Medien."
+    },
+    "docsClients": {
+      "navLabel": "Klienten-Posteingang",
+      "title": "Kunden im Klienten-Posteingang antworten",
+      "summary": "Kundenunterhaltungen aus jedem Kanal beantworten, zuweisen und lösen, mit Ihren Agenten an Ihrer Seite."
+    },
+    "docsCrm": {
+      "navLabel": "Kontakte und das CRM",
+      "title": "Kontakte und das CRM",
+      "summary": "Kontakte hinzufügen und importieren, Listen führen und die Datensätze der Menschen und Unternehmen bearbeiten, die Sie betreuen."
+    },
+    "docsChannels": {
+      "navLabel": "Kundenkanäle",
+      "title": "Kundenkanäle verbinden",
+      "summary": "Website-Chat, Facebook, Instagram, gemeinsame E-Mail und SMS in Klienten einbinden und festlegen, wer antwortet."
+    },
+    "docsNewsletters": {
+      "navLabel": "Newsletter und Formulare",
+      "title": "Newsletter, Anmeldeformulare und Kontaktformulare",
+      "summary": "Einen Newsletter an eine Kontaktliste erstellen und senden, sehen, wie er lief, und Anmeldungen und Nachrichten auf Ihrer Website sammeln."
+    },
+    "docsOutreach": {
+      "navLabel": "Outreach und der Postausgang",
+      "title": "Outreach und der Postausgang",
+      "summary": "Eine Nachricht per SMS oder E-Mail an eine ganze Liste senden und die von Agenten vorbereiteten Nachrichten prüfen, bevor sie hinausgehen."
     },
     "employees": {
       "navLabel": "Digitale Mitarbeitende",

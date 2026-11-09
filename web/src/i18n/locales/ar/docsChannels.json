@@ -1,0 +1,123 @@
+{
+  "purpose": {
+    "title": "ما الغرض منه",
+    "text": [
+      "القناة عنوان يكتب إليه عملاؤك: فقاعة دردشة على موقعك، أو صفحة Facebook أو حساب Instagram الخاص بك، أو عنوان بريد إلكتروني مشترك، أو رقم جوال. اربطها مرة واحدة فتصل رسائلها إلى صندوق وارد Clients، حيث يردّ عليها فريقك والوكلاء الذين تضعهم على القناة."
+    ]
+  },
+  "where": {
+    "title": "أين تجده",
+    "items": [
+      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong> يعرض كل القنوات، مع <strong>Add channel</strong> في الأعلى.",
+      "في قائمة Clients، لكل قناة صف خاص تحت <strong>Inbox</strong> › <strong>Accounts</strong>.",
+      "أرقام الجوال موجودة تحت <strong>Admin</strong> › <strong>Phone numbers</strong>، وعناوين البريد المشتركة تحت <strong>Admin</strong> › <strong>Email addresses</strong>."
+    ]
+  },
+  "before": {
+    "title": "قبل أن تبدأ",
+    "items": [
+      "إضافة قناة تتطلب مالكاً أو مسؤولاً للمؤسسة.",
+      "بالنسبة إلى Facebook وInstagram: صفحة Facebook تديرها بمهمة Messaging، وبالنسبة إلى Instagram حساب مهني مرتبط بتلك الصفحة.",
+      "بالنسبة إلى البريد الإلكتروني: عنوان بريد مشترك للفريق متصل تحت <strong>Admin</strong> › <strong>Email addresses</strong>."
+    ]
+  },
+  "websiteChat": {
+    "title": "ضع دردشة على موقعك",
+    "steps": [
+      "اذهب إلى <strong>Channels</strong>، واضغط <strong>Add channel</strong>، واختر <strong>Add website chat</strong>.",
+      "أعطها <strong>Name</strong>، وأضف موقعك إن أردت، واضغط <strong>Create</strong>. تفتح صفحة التصميم مع معاينة مباشرة.",
+      "في <strong>Make it yours</strong>، اختر اللون والأيقونة والزاوية ونص الزر ورسالة الترحيب.",
+      "في <strong>Before they write</strong>، قرر هل تطلب الاسم والبريد الإلكتروني، وهل يجب على الزوار الموافقة على شروطك.",
+      "في <strong>Who answers</strong>، أضف الأشخاص الذين يردون، وتحت <strong>Answers from these folders</strong> أضف مجلدات Documents التي يجوز للوكيل الإجابة منها. من دون مجلد، تصل كل محادثة إلى فريقك.",
+      "في <strong>Keep it safe</strong>، أضف موقعك تحت <strong>Allowed websites</strong>، واضبط عدد الردود التلقائية اليومية التي يُسمح لها بإرسالها.",
+      "في <strong>Put it on your website</strong>، اضغط <strong>Copy code</strong> والصق السطر في موقعك، مباشرة قبل وسم body الختامي في موقعك."
+    ],
+    "after": "تعرض الصفحة <strong>Live on …</strong> بمجرد أن تظهر الفقاعة على موقعك. تصل الرسائل إلى صندوق وارد Clients.",
+    "figure": {
+      "alt": "صفحة تصميم دردشة الموقع، وفيها الخطوات على اليسار ومعاينة مباشرة لفقاعة الدردشة ونافذتها على اليمين.",
+      "caption": "صمّم الفقاعة وشاهدها كما يراها الزوار، ثم انسخ سطراً واحداً من الكود."
+    }
+  },
+  "meta": {
+    "title": "ربط Facebook وInstagram",
+    "steps": [
+      "في <strong>Add channel</strong>، اضغط <strong>Connect</strong> تحت <strong>Facebook &amp; Instagram</strong>، وسجّل الدخول بحساب Facebook.",
+      "عند عودتك إلى Nessie، ضع علامة على <strong>Facebook messages</strong> و<strong>Instagram messages</strong> لكل صفحة تريدها.",
+      "أبقِ <strong>Send replies from Nessie</strong> مفعّلاً للرد من Inbox. أوقفه إن أردت القراءة فقط الآن — وإذا كانت أداة أخرى ترد على هذه الحسابات بالفعل، فأوقفها أولاً حتى لا يتلقى العملاء ردّين.",
+      "اضغط الزر الذي يحسب القنوات التي اخترتها، مثل <strong>Connect 2 channels</strong>. تُفتح صفحة القناة الأولى."
+    ],
+    "after": "بالنسبة إلى Instagram، فعّل <strong>Allow access to messages</strong> في تطبيق Instagram، تحت Message controls، وإلا فلن تصل أي رسائل. يتعامل Nessie مع الرسائل الخاصة فقط، لا مع المنشورات أو التعليقات."
+  },
+  "email": {
+    "title": "الرد على عنوان بريد إلكتروني مشترك",
+    "steps": [
+      "في <strong>Add channel</strong>، اضغط <strong>Choose mailbox</strong> تحت <strong>Email</strong>، واختر صندوق بريد الفريق، واضغط <strong>Add mailbox</strong>. يستطيع كل أعضاء الفريق بعد ذلك قراءة رسائله المشتركة.",
+      "تبدأ القناة بوضع <strong>Read only</strong>. حين لا يرد أي شيء آخر من هذا العنوان، املأ <strong>Start sending from Nessie</strong> واضغط <strong>Activate sending</strong>.",
+      "تحت <strong>Reads incoming mail as</strong>، اختر شخصاً يبقى في الفريق؛ يقرأ Nessie صندوق البريد بصلاحياته."
+    ],
+    "after": "في البريد الإلكتروني، يعدّ الوكيل الردود، ويضغط شخص دائماً زر Send."
+  },
+  "sms": {
+    "title": "إضافة رقم جوال",
+    "text": [
+      "يضيف مالك للمؤسسة أو مسؤول رقماً تحت <strong>Admin</strong> › <strong>Phone numbers</strong> › <strong>Add number</strong>: يختار النشاط التجاري والدولة، ويرسل طلب الدولة وينتظر الموافقة، ثم يختار رقماً ويدفع ثمنه شهرياً. يختار الفريق الذي يستخدمه، وتحت <strong>Where should incoming texts go?</strong> يختار <strong>Clients inbox</strong> أو وكيلاً.",
+      "تُدفع الرسائل النصية من الرصيد المدفوع مسبقاً للفريق. يجب أن تكون خدمة الرسائل النصية مُعدّة على خادمك؛ وإن لم تكن كذلك، تقول الصفحة ذلك."
+    ]
+  },
+  "agents": {
+    "title": "اختر من يرد",
+    "text": [
+      "في صفحة القناة، تعرض <strong>Who can answer</strong> الأشخاص: يقرأ <strong>Responder</strong> ويرد، أما <strong>Manager</strong> فيقرر أيضاً من له صلاحية الوصول وكيف تُعدّ القناة. اضغط <strong>Add a person</strong>، واختر <strong>Role</strong>، واضغط <strong>Add access</strong>.",
+      "تحت <strong>Agents</strong>، اضغط <strong>Choose an agent</strong>، واختر دوره، واضغط <strong>Add agent</strong>. يوجد وكيل واحد لكل قناة يكتب المسودات أو يرد. ويستطيع أي عضو في الفريق أن يتولى المحادثة منه في أي وقت."
+    ],
+    "figure": {
+      "alt": "قسم الوكلاء في صفحة القناة، ويُضبط فيه وكيل على الرد تلقائياً، مع الأدوار الثلاثة للاختيار بينها.",
+      "caption": "لكل وكيل على القناة دور واحد، من المساعدة عند الطلب إلى الرد التلقائي."
+    }
+  },
+  "services": {
+    "title": "دع العملاء يطلبون أشياء",
+    "text": [
+      "الخدمة شيء يجوز للعميل أن يطلب من وكيل القناة فعله، مثل حجز طاولة أو البحث عن طلب. تحت <strong>Services</strong>، اضغط <strong>Add service</strong>، واكتب اسمها، ثم اكتب <strong>Steps</strong>، واذكر <strong>Details the customer gives</strong>، واختر ما يجوز لها استخدامه، وهل تبحث عن شيء فقط أم تغيّر شيئاً. فعّل <strong>A person approves each request</strong> لترى كل طلب قبل تنفيذه. تحتاج القناة إلى وكيل أولاً."
+    ]
+  },
+  "words": {
+    "title": "معاني الكلمات",
+    "terms": [
+      {
+        "term": "Helps when asked (يساعد عند الطلب)",
+        "meaning": "يقرأ الوكيل ويكتب المسودات عندما يُطلب منه ذلك. يوافق شخص على كل ما يرسله."
+      },
+      {
+        "term": "Drafts for approval (مسودات للموافقة)",
+        "meaning": "يكتب الوكيل مسودة رد على كل رسالة جديدة. يوافق شخص على كل مسودة."
+      },
+      {
+        "term": "Replies automatically (يرد تلقائياً)",
+        "meaning": "يرد الوكيل على الرسائل الجديدة من تلقاء نفسه."
+      },
+      {
+        "term": "On request · Draft (عند الطلب · مسودة)",
+        "meaning": "الدوران في البريد الإلكتروني. يعدّ الوكيل الردود؛ ويراجعها شخص ويضغط Send."
+      },
+      {
+        "term": "Read only (للقراءة فقط)",
+        "meaning": "تصل الرسائل، لكن لا يستطيع أحد الرد من Nessie بعد."
+      },
+      {
+        "term": "Needs reconnecting (يحتاج إلى إعادة ربط)",
+        "meaning": "توقفت الخدمة عن قبول صلاحية Nessie. اضغط <strong>Reconnect</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "معلومات مفيدة",
+    "items": [
+      "لا يتوفر WhatsApp كقناة في Clients حتى الآن.",
+      "يسمح Facebook وInstagram بالرد خلال 24 ساعة من آخر رسالة للعميل.",
+      "لا يقرأ وكيل دردشة الموقع إلا المجلدات التي اخترتها، مهما كان مسموحاً له بالاطلاع عليه في أي مكان آخر.",
+      "يرسل الوكيل 8 ردود تلقائية كحد أقصى في الساعة و30 في اليوم إلى المحادثة الواحدة.",
+      "صناديق البريد التي تربطها باسمك، عبر <strong>Connect a mailbox</strong> تحت <strong>Mailboxes</strong>، هي بريدك الخاص. وليست قناة للفريق."
+    ]
+  }
+}

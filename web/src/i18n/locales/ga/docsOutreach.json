@@ -1,0 +1,130 @@
+{
+  "purpose": {
+    "title": "Cad é a chuspóir",
+    "text": [
+      "Dhá bhealach chun scríobh chuig go leor custaiméirí gan go scríobhfadh duine éigin an teachtaireacht chéanna daichead uair. Is teachtaireacht ghearr é <strong>baisc theagmhála</strong> do gach duine ar liosta teagmhálacha, ar chainéal téacs nó ríomhphoist amháin, seiceáilte agus seolta uair amháin. Coinníonn an <strong>Outbox</strong> teachtaireachtaí a scríobh gníomhaire do dhuine amháin ag an am, mar shampla réamhrá do gach caifé a fuair sé, agus seiceálann sibh iad ceann ar cheann.",
+      "Ní imíonn rud ar bith go dtí go mbrúann duine Send nó go sceidealaíonn sé é. Le haghaidh ríomhphoist dhearaithe chuig liosta iomlán, bain úsáid as <newsletters>nuachlitir</newsletters> ina ionad."
+    ]
+  },
+  "where": {
+    "title": "Cá bhfaighidh tú é",
+    "items": [
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Batches</strong> liostaíonn gach baisc, le <strong>New batch</strong> ag an mbarr.",
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong> coinníonn focail a athúsáideann bhur bhfoireann.",
+      "Oscail liosta teagmhálacha faoi <strong>Contacts</strong> agus brúigh <strong>Message this list…</strong> chun baisc a thosú dó. Ar scáileán cúng, tá sé faoi <strong>More</strong>.",
+      "Tá <strong>Clients</strong> › <strong>Outbox</strong> os cionn an Inbox: <strong>To review</strong>, <strong>Scheduled</strong>, <strong>With the agent</strong>, <strong>Sent</strong> agus <strong>Skipped</strong>.",
+      "Nuair a bhíonn teachtaireachtaí ullmhaithe ag gníomhaire, tá <strong>Review in the Outbox</strong> ar a chárta i do chomhrá."
+    ]
+  },
+  "before": {
+    "title": "Sula dtosaíonn tú",
+    "items": [
+      "Cainéal téacs nó ríomhphoist nasctha le Clients, agus cead freagairt air. Féach <channels>Cainéil custaiméirí</channels>.",
+      "Liosta teagmhálacha leis na daoine ar mian leat teacht orthu. Féach <lists>Contacts and the CRM</lists>.",
+      "Le haghaidh teachtaireachtaí margaíochta, toiliú dearbhaithe ar thaifead gach duine. Fágtar na daoine gan é ar lár duit."
+    ]
+  },
+  "batch": {
+    "title": "Seol teachtaireacht chuig liosta",
+    "steps": [
+      "Téigh go <strong>Clients</strong> › <strong>Outreach</strong> agus brúigh <strong>New batch</strong>.",
+      "Tabhair <strong>Name</strong> dó. Ní fheiceann ach bhur bhfoireann é.",
+      "Faoi <strong>Send from</strong>, roghnaigh an cainéal, agus faoi <strong>To</strong>, an liosta teagmhálacha.",
+      "Roghnaigh an <strong>Purpose</strong>. Sroicheann <strong>Marketing</strong> daoine amháin a bhfuil a dtoiliú margaíochta dearbhaithe. Tá <strong>Service</strong> le haghaidh rud ar gá do dhaoine a bheith ar an eolas faoi, mar dhúnadh, agus ní shroicheann sé riamh duine a d'fhreagair STOP.",
+      "Roghnaigh teimpléad ceadaithe, nó roghnaigh <strong>Write my own message</strong> agus scríobh ceann. Teastaíonn <strong>Subject</strong> ó ríomhphost freisin. Cuir réimse leis, mar an t-ainm, agus faigheann gach duine a chuid féin.",
+      "Brúigh <strong>Create draft</strong>. Osclaíonn leathanach an bhaisc agus sábhálann sé gach athrú de réir mar a dhéanann tú iad.",
+      "Chun gach duine a shroicheadh ina teanga féin, cas ar <strong>Translate for each person</strong>. Faoi <strong>When</strong>, roghnaigh <strong>As soon as I press Send</strong> nó <strong>At a time I choose</strong>.",
+      "Brúigh <strong>Review…</strong>. Léann Nessie an liosta agus taispeánann sé cé a fhaigheann é, cé nach bhfaigheann agus cén fáth, sampla i ngach teanga, agus an costas measta.",
+      "Brúigh <strong>Send to … people</strong>, nó <strong>Schedule for … people</strong> más rogha leat am."
+    ],
+    "after": "Imíonn teachtaireachtaí cúpla ceann sa nóiméad, agus is féidir leat an leathanach a fhágáil. Is comhrá gnáthach gach ceann, agus mar sin tagann freagra isteach sa Clients inbox, marcáilte leis an mbaisc as ar tháinig sé.",
+    "figure": {
+      "alt": "Dialóg Review and send do bhaisc, leis an gcainéal, na faighteoirí, na daoine atá fágtha ar lár agus teachtaireacht shampla i ngach teanga.",
+      "caption": "Taispeánann Review go beacht cad a déarfaidh gach teanga agus cé atá fágtha ar lár, sula dtéann rud ar bith."
+    }
+  },
+  "delivery": {
+    "title": "Lean baisc agus é ag seoladh",
+    "text": [
+      "Oscail an baisc ó <strong>Batches</strong>. Comhaireann an leathanach cad a seoladh, a fhreagraíodh, a theip, nár seoladh agus atá neamhdheimhnithe, agus liostaíonn <strong>Recipients</strong> gach duine lena bhfuil tarlaithe. Cúngaíonn <strong>Show recipients</strong> an liosta, agus osclaíonn ró comhrá an duine sin.",
+      "Má stopann an seoladh — mar shampla, níl go leor creidiúint téacs ann — deir an leathanach cén fáth. Socraigh é agus brúigh <strong>Resume</strong>. Leanann sos mar gheall ar theorainn soláthraí air féin. Chun baisc a stopadh, oscail <strong>More</strong> › <strong>Stop sending</strong>; ní féidir teachtaireachtaí atá seolta cheana a tharraingt siar."
+    ]
+  },
+  "templates": {
+    "title": "Coinnigh focail i dteimpléid",
+    "steps": [
+      "Téigh go <strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong> agus brúigh <strong>New template</strong>.",
+      "Líon isteach <strong>Name</strong>, <strong>What it is for</strong> agus <strong>Written first in</strong>, ansin brúigh <strong>Create template</strong>.",
+      "Scríobh an téacs do gach cainéal. Is féidir téacs a bheith suas le 1,600 carachtar; tá ábhar agus teachtaireacht ag ríomhphost.",
+      "Brúigh <strong>Add a language</strong>, nó bain úsáid as <strong>Translate…</strong> ar an gcéad teanga, chun na cinn eile a chur leis.",
+      "Maidir le WhatsApp, oscail roghchlár an téacs agus roghnaigh <strong>Submit for approval</strong>. Seiceálann Meta gach téacs WhatsApp sula bhféadfaidh sé comhrá a oscailt."
+    ],
+    "after": "Is féidir teimpléad a chur freisin i bhfreagra san Inbox le <strong>Insert template</strong>."
+  },
+  "outbox": {
+    "title": "Seiceáil cad a d'ullmhaigh gníomhaire",
+    "steps": [
+      "I gcomhrá le gníomhaire ar chainéal téacs nó ríomhphoist, iarr air teachtaireachtaí a ullmhú duit le seiceáil in ionad iad a sheoladh.",
+      "Postálann an gníomhaire cárta a deir cé mhéad a d'ullmhaigh sé. Brúigh <strong>Review in the Outbox</strong>, nó oscail <strong>Clients</strong> › <strong>Outbox</strong> › <strong>To review</strong>.",
+      "Oscail teachtaireacht. Taispeánann <strong>Why this message</strong> cé dó, cén fáth ar roghnaigh an gníomhaire é agus an fhianaise a fuair sé.",
+      "Cuir an t-ábhar nó an téacs in eagar más mian leat. Cuireann <strong>Undo my edits</strong> leagan an ghníomhaire ar ais.",
+      "Brúigh <strong>Send email</strong> nó <strong>Send text</strong>, nó <strong>Schedule…</strong> chun é a sheoladh níos déanaí. Osclaíonn an chéad teachtaireacht eile."
+    ],
+    "after": "Níl sé ceart? Iarrann <strong>Send back to agent…</strong> athscríobh le do nóta, ar féidir leis a bheith i bhfeidhm ar gach teachtaireacht ón iarratas céanna. Cuireann <strong>Skip</strong> ceann ar leataobh; tabharfaidh <strong>Review again</strong> ar ais é.",
+    "figure": {
+      "alt": "An Outbox, le liosta de ríomhphoist ullmhaithe le hathbhreithniú agus ceann oscailte in aice leis, ag taispeáint cén fáth ar roghnaigh an gníomhaire an duine sin.",
+      "caption": "Iompraíonn gach teachtaireacht ullmhaithe cúiseanna agus fianaise an ghníomhaire, ionas gur féidir leat cinneadh a dhéanamh go tapa."
+    }
+  },
+  "words": {
+    "title": "Cad atá i gceist leis na téarmaí",
+    "terms": [
+      {
+        "term": "Draft (dréacht)",
+        "meaning": "Baisc á socrú. Ní sheoltar rud ar bith."
+      },
+      {
+        "term": "Proposed (molta)",
+        "meaning": "Scríobh gníomhaire an baisc agus tá sé ag fanacht ar dhuine é a cheadú."
+      },
+      {
+        "term": "Scheduled (sceidealta)",
+        "meaning": "Imíonn an baisc ag an am atá léirithe. Cealaigh é chun rud ar bith a athrú."
+      },
+      {
+        "term": "Sending (ag seoladh)",
+        "meaning": "Teachtaireachtaí ag imeacht cúpla ceann sa nóiméad."
+      },
+      {
+        "term": "Paused (curtha ar sos)",
+        "meaning": "Stop an seoladh. Deir an leathanach an bhfanann sé ort nó an leanann sé ar aghaidh leis féin."
+      },
+      {
+        "term": "Not sent (nár seoladh)",
+        "meaning": "Fágadh duine ar an liosta ar lár, leis an gcúis: d'fhreagair sé STOP, níl toiliú ann, níl uimhir ann, nó bhí baisc ann le 24 uair an chloig anuas."
+      },
+      {
+        "term": "Unconfirmed (neamhdheimhnithe)",
+        "meaning": "Ghlac an soláthraí leis an teachtaireacht ach níor dhearbhaigh sé riamh an bhfuair sé é. Ní sheoltar arís é, ionas nach bhfaigheann duine ar bith dhá uair é."
+      },
+      {
+        "term": "To review (le hathbhreithniú)",
+        "meaning": "Teachtaireacht ullmhaithe ag fanacht ar dhuine san Outbox."
+      },
+      {
+        "term": "With the agent (leis an ngníomhaire)",
+        "meaning": "Teachtaireacht a chuir tú ar ais le nóta, agus atá ag fanacht ar athscríobh an ghníomhaire."
+      }
+    ]
+  },
+  "good": {
+    "title": "Is maith an rud go mbeadh a fhios agat",
+    "items": [
+      "Sroicheann baisc 500 duine ar a mhéad, agus ní fhaigheann duine níos mó ná baisc amháin in 24 uair an chloig.",
+      "Faigheann teachtaireachtaí téacs margaíochta líne díchlárúcháin, agus nasc díchlárúcháin do ríomhphoist margaíochta, curtha leis duit.",
+      "Nuair a mholann gníomhaire baisc, ceadaíonn bainisteoir an chainéil é ón gcárta ina chomhrá.",
+      "Is féidir leat baisc WhatsApp a shocrú agus a dteimpléid a cheadú, ach níl baisc WhatsApp á seachadadh go fóill. Úsáid téacs nó ríomhphost faoi láthair.",
+      "Oibríonn an Outbox do chainéil téacs agus ríomhphoist. Ní ullmhaíonn an Personal Assistant teachtaireachtaí Outbox; déanann gníomhaire an chainéil é sin."
+    ]
+  }
+}

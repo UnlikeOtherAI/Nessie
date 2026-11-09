@@ -1,0 +1,118 @@
+{
+  "purpose": {
+    "title": "La ce folosește",
+    "text": [
+      "Un buletin informativ este un email proiectat, trimis o singură dată către o singură listă de contacte, de pe propria cutie poștală. Îl construiți din blocuri, îl testați în propria cutie de intrare, îl trimiteți sau îl programați și vedeți cine l-a deschis, pe ce a dat clic și cine a plecat.",
+      "Formularele de înscriere și formularele de contact sunt modul în care oamenii intră pe listele dumneavoastră de pe site. Un agent poate pregăti o campanie pentru dumneavoastră, dar doar o persoană o trimite."
+    ]
+  },
+  "where": {
+    "title": "Unde îl găsiți",
+    "items": [
+      "<strong>Clients</strong> › <strong>Newsletter</strong> are patru rânduri: <strong>Campaigns</strong>, <strong>Performance</strong>, <strong>Signup forms</strong> și <strong>Settings</strong>.",
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>Contact forms</strong> conține formularele prin care vă scriu oamenii.",
+      "Deschideți o listă de contacte și apăsați <strong>Send a newsletter to this list</strong> sau <strong>Signup form for this list</strong>; lista este deja aleasă."
+    ]
+  },
+  "before": {
+    "title": "Înainte de a începe",
+    "items": [
+      "O cutie poștală a echipei de pe care să trimiteți, conectată la <strong>Admin</strong> › <strong>Email addresses</strong>. Răspunsurile se întorc în ea.",
+      "O listă de contacte. Consultați <lists>Contacts and the CRM</lists>.",
+      "Adresa dumneavoastră poștală la <strong>Newsletter</strong> › <strong>Settings</strong> › <strong>Sending</strong>. Apare în subsolul fiecărui email."
+    ]
+  },
+  "campaign": {
+    "title": "Scrieți și trimiteți o campanie",
+    "steps": [
+      "Mergeți la <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Campaigns</strong> și apăsați <strong>New campaign</strong>.",
+      "Dați-i un <strong>Name</strong> pentru echipa dumneavoastră, alegeți cui să o <strong>Send to</strong>, alegeți o machetă sau un design la <strong>Start from</strong> și apăsați <strong>Create campaign</strong>.",
+      "Pagina campaniei arată ce mai lipsește la <strong>Check before sending</strong>. Alegeți adresa <strong>From</strong> și scrieți <strong>Subject</strong> și <strong>Preview text</strong>.",
+      "Apăsați <strong>Write the email</strong>. Se deschide editorul.",
+      "Adăugați blocuri — <strong>Heading</strong>, <strong>Text</strong>, <strong>Picture</strong>, <strong>Button</strong>, <strong>Columns</strong> și altele — și setați fonturile și culorile la <strong>Email style</strong>. Se salvează pe măsură ce lucrați. Apăsați <strong>Done</strong> pentru a reveni.",
+      "Apăsați <strong>Send a test to my inbox</strong> și citiți-l așa cum îl va citi un destinatar.",
+      "Apăsați <strong>Send…</strong>. Nessie citește lista și vă spune cine rămâne afară și de ce. Apăsați <strong>Send to … people</strong> sau folosiți <strong>Schedule…</strong> pentru a alege o oră."
+    ],
+    "after": "Emailurile pleacă cu aproximativ douăzeci pe minut. Un email trimis nu poate fi retras, iar o campanie trimisă nu mai poate fi editată; folosiți <strong>Duplicate</strong> pentru a începe una nouă din ea.",
+    "figure": {
+      "alt": "Editorul de buletine informative cu un email format dintr-un titlu, o imagine, text și un buton, și lista de blocuri alături.",
+      "caption": "Editorul: blocurile în stânga, emailul așa cum va arăta în mijloc."
+    }
+  },
+  "report": {
+    "title": "Vedeți cum a mers o campanie",
+    "text": [
+      "Deschideți o campanie trimisă. <strong>Overview</strong> arată câți au deschis, au dat clic, s-au dezabonat și au fost returnați, fiecare comparat cu media dumneavoastră, primele 24 de ore, ce linkuri au fost apăsate și de ce au plecat oamenii. <strong>Recipients</strong> listează fiecare persoană și ce a făcut, iar <strong>Show</strong> o restrânge, de exemplu la toți cei care nu au deschis.",
+      "<strong>Resend…</strong> trimite din nou campania celor care s-au alăturat listei de atunci încoace sau celor care nu au deschis-o. <strong>Newsletter</strong> › <strong>Performance</strong> compară toate campaniile dumneavoastră pe o perioadă aleasă."
+    ],
+    "figure": {
+      "alt": "Raportul unei campanii trimise, cu plăcuțe pentru deschideri, clicuri, dezabonări și returnări și un grafic al primelor 24 de ore.",
+      "caption": "Raportul compară fiecare campanie cu media dumneavoastră."
+    }
+  },
+  "followUp": {
+    "title": "Lăsați un agent să facă urmărirea",
+    "text": [
+      "Pe o campanie, <strong>Who follows up</strong> numește un agent sau <strong>Nobody</strong>. Agentul află cine a deschis, a dat clic sau s-a dezabonat, câte un lot la un moment dat, și le poate scrie. Orice vrea să trimită așteaptă aprobarea unei persoane. Setați un implicit pentru fiecare buletin informativ sau câte unul pentru fiecare listă, la <strong>Settings</strong> › <strong>Who follows up</strong>."
+    ]
+  },
+  "signup": {
+    "title": "Adunați înscrieri pe site-ul dumneavoastră",
+    "steps": [
+      "Mergeți la <strong>Newsletter</strong> › <strong>Signup forms</strong> și apăsați <strong>New signup form</strong>.",
+      "Alegeți lista la care se alătură oamenii la <strong>People join</strong> — sau lăsați formularul să aibă o listă nouă proprie — și <strong>Language</strong>. Apăsați <strong>Create form</strong>.",
+      "Pe fila <strong>Form</strong>, scrieți ce spune formularul, adăugați un câmp pentru prenume sau nume dacă doriți, alegeți un <strong>Look</strong> și selectați cutia poștală de la care vine emailul de confirmare.",
+      "La <strong>Add to your site</strong>, apăsați <strong>Copy code</strong> și lipiți-l pe site, sau trimiteți <strong>Link to the form</strong> găzduit de Nessie."
+    ],
+    "after": "Fiecare înscriere este confirmată prin email înainte să conteze, astfel încât nimeni să nu fie adăugat pentru că altcineva a tastat adresa lui. Fila <strong>Signups</strong> arată fiecare înscriere, semnalează cele de unică folosință sau suspecte și poate retrimite confirmarea."
+  },
+  "contact": {
+    "title": "Primiți mesaje cu un formular de contact",
+    "steps": [
+      "Mergeți la <strong>Contacts</strong> › <strong>Contact forms</strong> și apăsați <strong>New contact form</strong>.",
+      "Alegeți lista la care se alătură oamenii și <strong>Language</strong>, apoi apăsați <strong>Create form</strong>.",
+      "Pe fila <strong>Form</strong>, setați <strong>Fields</strong> — email, nume, telefon, mesaj, opțiuni, casete de bifat — iar la <strong>Tell this mailbox</strong> alegeți cine primește un email pentru fiecare mesaj.",
+      "Copiați codul de la <strong>Add to your site</strong> sau trimiteți linkul."
+    ],
+    "after": "Fiecare mesaj se păstrează pe fila <strong>Messages</strong>, iar persoana este asociată unei fișe din CRM sau adăugată ca fișă nouă. Caseta de marketing nu este niciodată obligatorie. Cine o bifează primește un email de confirmare, iar campaniile ajung la el doar după ce confirmă."
+  },
+  "words": {
+    "title": "Ce înseamnă termenii",
+    "terms": [
+      {
+        "term": "Draft (ciornă)",
+        "meaning": "O campanie în curs de redactare. Se salvează singură și nu se trimite nimic."
+      },
+      {
+        "term": "Scheduled (programată)",
+        "meaning": "Pleacă la ora afișată. <strong>Unschedule</strong> o întoarce în ciornă."
+      },
+      {
+        "term": "Sending (se trimite)",
+        "meaning": "Pleacă acum, cu câte au plecat până acum."
+      },
+      {
+        "term": "Paused (în pauză)",
+        "meaning": "Furnizorul dumneavoastră de poștă a cerut o pauză, sau cutia poștală nu a putut fi atinsă. Pagina spune când continuă."
+      },
+      {
+        "term": "Left out (lăsat afară)",
+        "meaning": "În listă, dar nu i s-a trimis: s-a dezabonat, a refuzat marketingul, a fost returnat mai devreme, nu are adresă sau are o adresă duplicată."
+      },
+      {
+        "term": "Taking signups (primește înscrieri)",
+        "meaning": "Formularul de înscriere funcționează. Se oprește când nu are o listă sau o cutie poștală pentru confirmare."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bine de știut",
+    "items": [
+      "Fiecare email are un subsol cu un link de dezabonare de la listă și de la fiecare buletin informativ al echipei dumneavoastră. Dezabonarea funcționează imediat.",
+      "Emailul se trimite în limba în care îl scrieți. Doar subsolul urmează limba setată pentru expeditor.",
+      "Oricine din echipă poate scrie și trimite către listele echipei, de pe o cutie poștală de pe care are voie să trimită.",
+      "Imaginile provin dintr-un dosar din Documents, pe care îl alegeți la <strong>Settings</strong> › <strong>Pictures</strong>.",
+      "Pentru a opri boții de pe formularele dumneavoastră, adăugați Cloudflare Turnstile sau hCaptcha la <strong>Settings</strong> › <strong>Spam protection</strong>."
+    ]
+  }
+}

@@ -36,7 +36,7 @@
         },
         "crm": {
           "label": "CRM dhe kanalet e klientëve",
-          "summary": "Numra telefoni, WhatsApp, SMS, kutitë e përbashkëta të emailit, buletinet, rrjetet sociale."
+          "summary": "Bisedë në faqe, mesazhe tekst, kuti postare të përbashkëta, buletine, rrjete sociale."
         },
         "employees": {
           "label": "Punonjësit digjitalë",
@@ -130,8 +130,33 @@
     },
     "crm": {
       "navLabel": "CRM dhe kanalet e klientëve",
-      "title": "CRM, numra telefoni dhe çdo kanal i klientit",
-      "summary": "Një CRM për njerëzit dhe agjentët, me numra telefoni, WhatsApp, SMS, kutitë e përbashkëta të emailit, buletinet dhe rrjetet sociale."
+      "title": "Një CRM dhe çdo kanal klientësh, i ndarë me agjentët tuaj",
+      "summary": "Një CRM për persona dhe agjentë, me bisedë në faqe, mesazhe tekst, Facebook, Instagram, kuti postare të përbashkëta, buletine dhe rrjete sociale."
+    },
+    "docsClients": {
+      "navLabel": "Clients inbox",
+      "title": "Përgjigjuni klientëve në Clients inbox",
+      "summary": "Përgjigjuni, caktoni dhe mbyllni biseda me klientët nga çdo kanal, me agjentët tuaj pranë."
+    },
+    "docsCrm": {
+      "navLabel": "Kontaktet dhe CRM",
+      "title": "Kontaktet dhe CRM",
+      "summary": "Shtoni dhe importoni kontakte, mbani lista dhe punoni në regjistrimet e personave dhe bizneseve që shërbeni."
+    },
+    "docsChannels": {
+      "navLabel": "Kanalet e klientëve",
+      "title": "Lidhni kanalet e klientëve",
+      "summary": "Sillni bisedën në faqe, Facebook, Instagram, email-in e përbashkët dhe mesazhet tekst në Clients, dhe zgjidhni kush përgjigjet."
+    },
+    "docsNewsletters": {
+      "navLabel": "Buletinet dhe formularët",
+      "title": "Buletine, formularë regjistrimi dhe formularë kontakti",
+      "summary": "Ndërtoni dhe dërgoni një buletin te një listë kontaktesh, shihni si shkoi, dhe mblidhni regjistrime dhe mesazhe nga faqja juaj."
+    },
+    "docsOutreach": {
+      "navLabel": "Mesazhet masive dhe Outbox",
+      "title": "Mesazhet masive dhe Outbox",
+      "summary": "Dërgoni një mesazh drejt një liste të tërë me tekst ose email, dhe kontrolloni mesazhet që përgatitën agjentët përpara se të dalin."
     },
     "employees": {
       "navLabel": "Punonjësit digjitalë",

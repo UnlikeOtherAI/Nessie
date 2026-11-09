@@ -1,0 +1,115 @@
+{
+  "purpose": {
+    "title": "Ne işe yarar",
+    "text": [
+      "CRM, ekibinizin birlikte çalıştığı kişi ve işletmelerin kaydıdır: bilgileri, yaşam döngüsü aşaması, yaptığınız konuşmalar ve bir sonraki adımda ne söz verdiğiniz. Bir kanala yazan herkes bir kişi olur; böylece müşteriler yazdıkça kayıt kendiliğinden dolar. Ajanlar, çalıştıkları kişi adına aynı kayıtları okur ve günceller."
+    ]
+  },
+  "where": {
+    "title": "Nerede bulunur",
+    "items": [
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>People</strong> herkesi listeler. Satırı açarak her yaşam döngüsü aşamasını ayrı ayrı görün.",
+      "<strong>Contacts</strong> altında ayrıca <strong>Not in your CRM yet</strong>, <strong>Contact forms</strong>, <strong>Lists</strong> listeleriniz ve varsa <strong>Merge suggestions</strong> bulunur.",
+      "<strong>Clients</strong> › <strong>Businesses</strong>, şirketler için <strong>All</strong> ve mağazaları, ofisleri ya da siteleri için <strong>Locations</strong> içerir.",
+      "Bir konuşmada, yanındaki müşteri bilgilerinde <strong>Open person</strong> bulunur."
+    ]
+  },
+  "before": {
+    "title": "Başlamadan önce",
+    "items": [
+      "CRM'iniz DeepCRM'dir ve otomatik olarak ekibinize bağlanır. Bir sayfa müşteri kayıtlarının kurulmadığını söylerse, bir ekip sahibi ya da yöneticisi <strong>Check CRM connection</strong>'a basar; bu da DeepCRM uygulama sayfasını açar."
+    ]
+  },
+  "add": {
+    "title": "Kişi ekleyin",
+    "text": [
+      "Kanallarınızdan birine yazan kişiler kendiliğinden eklenir. Diğerlerini eklemek için <strong>Contacts</strong>'ın yanındaki <strong>+</strong>'a basın ve <strong>Add contacts</strong>'ı seçin."
+    ],
+    "steps": [
+      "<strong>How</strong> altında <strong>By hand</strong>, <strong>Import</strong> ya da <strong>Paste text</strong> seçin.",
+      "İçe aktarma için kaynağı seçin: <strong>File</strong>, her kişi için bir satır ve bir başlık satırı içeren bir CSV ya da Excel dosyasını alır; <strong>LinkedIn</strong>, LinkedIn veri indirmesindeki Connections dosyasını alır ve iletişim kutusu bunun nasıl alınacağını gösterir. Nessie'niz sunuyorsa bir Mailchimp kitlesini de okuyabilir ya da kişi içeren herhangi bir metni yapıştırıp <strong>Find contacts</strong>'a basabilirsiniz.",
+      "İsterseniz herkesi <strong>Add to list</strong> altında bir listeye koyun.",
+      "Bulunanları kontrol edin ve istemediklerinizin işaretini kaldırın. Kimseye mesaj gönderilmez; zaten kişi olan biri iki kez eklenmez.",
+      "<strong>Add … contacts</strong>'a, sonra <strong>Done</strong>'a basın."
+    ],
+    "figure": {
+      "alt": "By hand, Import ve Paste text seçenekli Add contacts iletişim kutusu; içe aktarma kaynakları File ve LinkedIn.",
+      "caption": "Kişileri elle, bir dosyadan, bir LinkedIn dışa aktarımından ya da yapıştırılmış metinden ekleyin."
+    }
+  },
+  "lists": {
+    "title": "Kişileri listelere ayırın",
+    "text": [
+      "Liste, belirli bir amaç için adlandırılmış bir kişi grubudur; örneğin atölye konukları ya da bir arama listesi. Bir kişi birden fazla listede olabilir ve ekibinizin tümü bunları görür. <strong>Contacts</strong>'ın yanındaki <strong>+</strong> › <strong>New list</strong>'e basın, bir <strong>Name</strong> verin ve <strong>Create list</strong>'e basın. Kişileri satırlarındaki <strong>Add to list</strong> ile ekleyin.",
+      "Bir listenin sayfası, ona bir <newsletters>bülten</newsletters> ya da bir <outreach>toplu iletişim</outreach> başlattığınız yerdir. Bir listeyi silmek, içindeki herkesi kişi olarak tutar."
+    ]
+  },
+  "record": {
+    "title": "Bir kişinin kaydı üzerinde çalışın",
+    "text": [
+      "<strong>People</strong>'dan birini açın. <strong>Overview</strong>, kim olduklarını, takiplerini, son notu ve ilişkilerini gösterir. <strong>Timeline</strong>, geçmiştir: <strong>Add note</strong>'a basın ya da bir arama, toplantı ya da e-posta için <strong>Log interaction</strong>'ı kullanın. <strong>Conversations</strong>, kanallar boyunca onunla yapılan her konuşmayı listeler; <strong>Details</strong> ise alanlarını tutar.",
+      "Daha sonra yapılacak bir şey için <strong>Add follow-up</strong>'a basın; bu <strong>Clients</strong> › <strong>Tasks</strong> içinde görünür. Bir kaydın ne zaman değiştiğini öğrenmek için göz düğmesine basın ve <strong>Watch changes</strong>'ı seçin: hangi değişikliklerin sayılacağını belirtin ve size bir mesajla mı yoksa bir ajana söyleyerek mi haber verileceğini seçin."
+    ],
+    "figure": {
+      "alt": "CRM'de bir kişinin kaydı; bilgileri, yaşam döngüsü aşaması, takipleri ve son notuyla.",
+      "caption": "Bir kişinin kaydı: kim olduğu, neler olduğu ve sırada ne olduğu."
+    }
+  },
+  "businesses": {
+    "title": "İşletmeler ve konumlar",
+    "text": [
+      "<strong>Businesses</strong> › <strong>All</strong>'a gidin ve <strong>Add business</strong>'a basın. Bir işletme kaydında <strong>Details</strong>, <strong>Next steps</strong>, <strong>People</strong>, <strong>Locations</strong> ve <strong>Relationships</strong> bulunur. <strong>Locations</strong> altında <strong>Add location</strong>, adresi ve telefonuyla bir mağazayı, ofisi ya da siteyi kaydeder."
+    ]
+  },
+  "tidy": {
+    "title": "Kayıtları düzenli tutun",
+    "items": [
+      "<strong>Not in your CRM yet</strong>, size yazmış ama kaydı olmayan kişileri listeler. Onları doğru kişiye bağlamak için <strong>Link</strong>'e ya da <strong>Create person</strong>'a basın.",
+      "<strong>Merge suggestions</strong>, aynı kişi gibi görünen iki kişiyi nedenleriyle birlikte gösterir — aynı telefon, aynı e-posta, aynı ad. <strong>Review</strong>'a basın, hangisini tutacağınızı seçin ve <strong>Merge</strong>'e basın; <strong>Unmerge</strong> bunu geri alır. <strong>Not the same</strong>, öneriyi kapatır.",
+      "Bir müşteri bir mesajda yeni bir ayrıntı — yeni bir meslektaş, bir telefon numarası — söylediğinde, <strong>Found in this message</strong> bloğu bunu eklemeyi önerir. <strong>Add</strong>'e basın ya da kapatın.",
+      "People ve Businesses'ın üstündeki <strong>Fields</strong>, bir ekip sahibinin ya da yöneticisinin üyelik numarası ya da sözleşme tarihi gibi özel alanlar eklemesini sağlar."
+    ]
+  },
+  "words": {
+    "title": "Sözcüklerin anlamı",
+    "terms": [
+      {
+        "term": "Contact (Kişi)",
+        "meaning": "Bağlı bir kanala yazan ya da sizin eklediğiniz herkes."
+      },
+      {
+        "term": "People (Kişiler)",
+        "meaning": "CRM'inizdeki herkes, yazdıkları e-posta ve numaralarla birlikte."
+      },
+      {
+        "term": "Not in your CRM yet (CRM'inizde henüz yok)",
+        "meaning": "Bir kanala yazmış ama CRM'inizde henüz kişisi olmayan biri."
+      },
+      {
+        "term": "Business (İşletme)",
+        "meaning": "Size satış yaptığınız bir şirket: potansiyel bir müşteri ya da bir müşteri."
+      },
+      {
+        "term": "Location (Konum)",
+        "meaning": "Bir işletmenin sahip olduğu bir yer: bir mağaza, bir ofis, bir site."
+      },
+      {
+        "term": "Lifecycle stage (Yaşam döngüsü aşaması)",
+        "meaning": "Bir kişinin, CRM'inizin kendi aşamalarında potansiyelden müşteriye kadar nerede olduğu."
+      },
+      {
+        "term": "Merge suggestions (Birleştirme önerileri)",
+        "meaning": "Aynı kişi olabilecek iki kişi."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bilmeniz iyi olur",
+    "items": [
+      "Listeler ve kişiler seçili ekibe aittir. Organizasyonunuzdaki başka bir ekip bunları görmez.",
+      "Kişileri birleştirmek, kişilerin geldiği her kanalın yöneticisi olmayı gerektirir.",
+      "Bir içe aktarma kimseye asla mesaj göndermez. Pazarlama, ancak onayları kayıtlarında doğrulandıktan sonra kişilere ulaşır.",
+      "Bir kayıt izleme, değişiklikleri geldikçe kontrol etmek için ekibinizin kredilerini kullanır."
+    ]
+  }
+}

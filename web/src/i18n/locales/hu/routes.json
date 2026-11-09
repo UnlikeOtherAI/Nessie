@@ -1,6 +1,10 @@
 {
   "sales": "ertekesites",
   "crm": "crm",
+  "clients": "ugyfelek",
+  "customer-channels": "ugyfelcsatornak",
+  "newsletters": "hirlevelek",
+  "outreach": "megkereses",
   "employees": "munkatarsak",
   "browsers": "bongeszok",
   "industries": "iparagak",

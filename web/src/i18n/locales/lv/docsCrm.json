@@ -1,0 +1,115 @@
+{
+  "purpose": {
+    "title": "Kam tas paredzēts",
+    "text": [
+      "CRM ir jūsu komandas ieraksts par cilvēkiem un uzņēmumiem, ar kuriem strādājat: viņu dati, dzīves cikla posms, sarunas, ko esat pārrunājuši, un tas, ko esat apsolījis darīt tālāk. Ikviens, kas raksta kanālam, kļūst par kontaktu, tāpēc ieraksts aizpildās pats, kamēr klienti raksta. Aģenti lasa un atjaunina tos pašus ierakstus kā cilvēks, kura vārdā viņi strādā."
+    ]
+  },
+  "where": {
+    "title": "Kur to atrast",
+    "items": [
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>People</strong> uzskaita visus. Atveriet rindu, lai katru dzīves cikla posmu parādītu atsevišķi.",
+      "Sadaļā <strong>Contacts</strong> atrodas arī <strong>Not in your CRM yet</strong>, <strong>Contact forms</strong>, jūsu <strong>Lists</strong> un, ja tādi ir, <strong>Merge suggestions</strong>.",
+      "<strong>Clients</strong> › <strong>Businesses</strong> ietver <strong>All</strong> uzņēmumiem un <strong>Locations</strong> to veikaliem, birojiem un objektiem.",
+      "Sarunā klienta dati blakus tai ir <strong>Open person</strong>."
+    ]
+  },
+  "before": {
+    "title": "Pirms sākat",
+    "items": [
+      "Jūsu komandas CRM ir DeepCRM, kas tiek automātiski saistīts ar jūsu komandu. Ja lapā rakstīts, ka klientu ieraksti nav iestatīti, komandas īpašnieks vai administrators nospiež <strong>Check CRM connection</strong>, kas atver DeepCRM lietotnes lapu."
+    ]
+  },
+  "add": {
+    "title": "Pievienojiet kontaktus",
+    "text": [
+      "Cilvēkus, kas raksta vienam no jūsu kanāliem, pievieno paši. Pārējos pievienojiet, nospiežot <strong>+</strong> blakus <strong>Contacts</strong> un izvēloties <strong>Add contacts</strong>."
+    ],
+    "steps": [
+      "Sadaļā <strong>How</strong> izvēlieties <strong>By hand</strong>, <strong>Import</strong> vai <strong>Paste text</strong>.",
+      "Importam izvēlieties, no kurienes: <strong>File</strong> pieņem CSV vai Excel failu ar vienu rindu katram cilvēkam un galvenes rindu; <strong>LinkedIn</strong> pieņem Connections failu no LinkedIn datu lejupielādes, un dialogā parādīts, kā to iegūt. Ja jūsu Nessie tos piedāvā, varat arī nolasīt Mailchimp auditoriju vai ielīmēt jebkuru tekstu ar cilvēkiem un nospiest <strong>Find contacts</strong>.",
+      "Pēc izvēles ievietojiet visus sarakstā sadaļā <strong>Add to list</strong>.",
+      "Pārbaudiet, kas atrasts, un noņemiet atzīmi no tiem, kurus nevēlaties. Neviens netiek ziņots, un kontakts, kas jau ir, netiek pievienots divreiz.",
+      "Nospiediet <strong>Add … contacts</strong>, pēc tam <strong>Done</strong>."
+    ],
+    "figure": {
+      "alt": "Dialogs Add contacts ar By hand, Import un Paste text, kā arī importa avotiem File un LinkedIn.",
+      "caption": "Pievienojiet kontaktus ar roku, no faila vai LinkedIn eksporta, vai no ielīmēta teksta."
+    }
+  },
+  "lists": {
+    "title": "Grupējiet cilvēkus sarakstos",
+    "text": [
+      "Saraksts ir nosaukta kontaktu grupa vienam nolūkam, piemēram, semināra viesiem vai zvanu sarakstam. Kontakts var būt vairākos sarakstos, un to redz visa jūsu komanda. Nospiediet <strong>+</strong> blakus <strong>Contacts</strong> › <strong>New list</strong>, ievadiet <strong>Name</strong> un nospiediet <strong>Create list</strong>. Cilvēkus pievienojiet ar <strong>Add to list</strong> viņu rindās.",
+      "Saraksta lapa ir vieta, kur sākt <newsletters>jaunumu vēstuli</newsletters> vai <outreach>izsūtījumu</outreach> šim sarakstam. Saraksta dzēšana visus tajā esošos atstāj kā kontaktus."
+    ]
+  },
+  "record": {
+    "title": "Strādājiet ar cilvēka ierakstu",
+    "text": [
+      "Atveriet kādu no <strong>People</strong>. <strong>Overview</strong> rāda, kas viņš ir, viņa nākamos soļus, pēdējo piezīmi un saiknes. <strong>Timeline</strong> ir vēsture: nospiediet <strong>Add note</strong> vai <strong>Log interaction</strong> zvanam, sanāksmei vai e-pastam. <strong>Conversations</strong> uzskaita visas sarunas ar viņu visos kanālos, un <strong>Details</strong> satur viņa laukus.",
+      "Nospiediet <strong>Add follow-up</strong>, lai ieplānotu kaut ko darāmu vēlāk; tas parādīsies sadaļā <strong>Clients</strong> › <strong>Tasks</strong>. Lai uzzinātu, kad ieraksts mainās, nospiediet acs pogu un izvēlieties <strong>Watch changes</strong>: norādiet, kuras izmaiņas ir svarīgas un vai vēstīt jums vai nodot aģentam."
+    ],
+    "figure": {
+      "alt": "Cilvēka ieraksts CRM, ar viņa datiem, dzīves cikla posmu, nākamajiem soļiem un pēdējo piezīmi.",
+      "caption": "Cilvēka ieraksts: kas viņš ir, kas noticis un kas jādara tālāk."
+    }
+  },
+  "businesses": {
+    "title": "Uzņēmumi un atrašanās vietas",
+    "text": [
+      "Dodieties uz <strong>Businesses</strong> › <strong>All</strong> un nospiediet <strong>Add business</strong>. Uzņēmuma ierakstā ir <strong>Details</strong>, <strong>Next steps</strong>, <strong>People</strong>, <strong>Locations</strong> un <strong>Relationships</strong>. Sadaļā <strong>Locations</strong> <strong>Add location</strong> ieraksta veikalu, biroju vai objektu ar tā adresi un tālruni."
+    ]
+  },
+  "tidy": {
+    "title": "Uzturiet ierakstus kārtībā",
+    "items": [
+      "<strong>Not in your CRM yet</strong> uzskaita cilvēkus, kas jums rakstījuši, bet kuriem nav ieraksta. Nospiediet <strong>Link</strong>, lai piesaistītu viņus pareizajam cilvēkam, vai <strong>Create person</strong>.",
+      "<strong>Merge suggestions</strong> rāda divus kontaktus, kas izskatās kā viens un tas pats cilvēks, ar iemeslu — tas pats tālrunis, tā pati e-pasta adrese vai tas pats vārds. Nospiediet <strong>Review</strong>, izvēlieties, kuru paturēt, un <strong>Merge</strong>; <strong>Unmerge</strong> to atsauc. <strong>Not the same</strong> noraida ieteikumu.",
+      "Kad klients ziņojumā min jaunu informāciju — jaunu kolēģi, tālruņa numuru —, parādās bloks <strong>Found in this message</strong>, kas piedāvā to pievienot. Nospiediet <strong>Add</strong> vai noraidiet to.",
+      "<strong>Fields</strong> People un Businesses augšdaļā ļauj komandas īpašniekam vai administratoram pievienot pielāgotus laukus, piemēram, biedra numuru vai līguma datumu."
+    ]
+  },
+  "words": {
+    "title": "Ko nozīmē vārdi",
+    "terms": [
+      {
+        "term": "Contact (Kontakts)",
+        "meaning": "Ikviens, kas rakstīja pieslēgtam kanālam vai kuru jūs pievienojāt."
+      },
+      {
+        "term": "People (Cilvēki)",
+        "meaning": "Visi jūsu CRM, ar e-pasta adresēm un numuriem, no kuriem viņi raksta."
+      },
+      {
+        "term": "Not in your CRM yet (Vēl nav jūsu CRM)",
+        "meaning": "Kāds, kas rakstīja kanālam, bet jūsu CRM vēl nav viņa ieraksta."
+      },
+      {
+        "term": "Business (Uzņēmums)",
+        "meaning": "Uzņēmums, kuram pārdodat: potenciāls klients vai klients."
+      },
+      {
+        "term": "Location (Atrašanās vieta)",
+        "meaning": "Vieta, kur uzņēmumam ir veikals, birojs vai objekts."
+      },
+      {
+        "term": "Lifecycle stage (Dzīves cikla posms)",
+        "meaning": "Kur cilvēks atrodas no potenciāla klienta līdz klientam jūsu CRM paša posmos."
+      },
+      {
+        "term": "Merge suggestions (Apvienošanas ieteikumi)",
+        "meaning": "Divi kontakti, kas, iespējams, ir viens un tas pats cilvēks."
+      }
+    ]
+  },
+  "good": {
+    "title": "Noderīgi zināt",
+    "items": [
+      "Saraksti un kontakti pieder izvēlētajai komandai. Cita komanda jūsu organizācijā tos neredz.",
+      "Kontaktu apvienošanai nepieciešams katra kanāla vadītājs, caur kuru kontakti ienākuši.",
+      "Importēšana nekad nevienam nesūta ziņas. Mārketings sasniedz cilvēkus tikai tad, kad viņu piekrišana ir apstiprināta ierakstā.",
+      "Ieraksta novērošana izmanto jūsu komandas kredītus, lai pārbaudītu izmaiņas, tiklīdz tās parādās."
+    ]
+  }
+}

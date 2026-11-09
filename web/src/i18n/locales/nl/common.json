@@ -36,7 +36,7 @@
         },
         "crm": {
           "label": "CRM en klantkanalen",
-          "summary": "Telefoonnummers, WhatsApp, sms, gedeelde mailboxen, nieuwsbrieven, social media."
+          "summary": "Websitechat, sms, gedeelde postbussen, nieuwsbrieven, sociale media."
         },
         "employees": {
           "label": "Digitale medewerkers",
@@ -130,8 +130,33 @@
     },
     "crm": {
       "navLabel": "CRM en klantkanalen",
-      "title": "CRM, telefoonnummers en elk klantkanaal",
-      "summary": "Eén CRM voor mensen en agents, met telefoonnummers, WhatsApp, sms, gedeelde mailboxen, nieuwsbrieven en social media."
+      "title": "Een CRM en elk klantkanaal, gedeeld met je agents",
+      "summary": "Eén CRM voor mensen en agents, met websitechat, sms-berichten, Facebook, Instagram, gedeelde postbussen, nieuwsbrieven en sociale media."
+    },
+    "docsClients": {
+      "navLabel": "Clients-inbox",
+      "title": "Klanten beantwoorden in de Clients-inbox",
+      "summary": "Antwoord op klantgesprekken uit elk kanaal, wijs ze toe en los ze op, met je agents naast je."
+    },
+    "docsCrm": {
+      "navLabel": "Contacten en de CRM",
+      "title": "Contacten en de CRM",
+      "summary": "Voeg contacten toe en importeer ze, houd lijsten bij, en werk aan de records van de mensen en bedrijven die je helpt."
+    },
+    "docsChannels": {
+      "navLabel": "Klantkanalen",
+      "title": "Klantkanalen verbinden",
+      "summary": "Breng websitechat, Facebook, Instagram, gedeelde e-mail en sms-berichten naar Clients, en kies wie antwoordt."
+    },
+    "docsNewsletters": {
+      "navLabel": "Nieuwsbrieven en formulieren",
+      "title": "Nieuwsbrieven, aanmeldformulieren en contactformulieren",
+      "summary": "Maak een nieuwsbrief en stuur die naar een contactlijst, bekijk hoe hij het deed, en verzamel aanmeldingen en berichten op je website."
+    },
+    "docsOutreach": {
+      "navLabel": "Outreach en de Outbox",
+      "title": "Outreach en de Outbox",
+      "summary": "Stuur één bericht naar een hele lijst per sms of e-mail, en controleer de berichten die agents hebben voorbereid voordat ze uitgaan."
     },
     "employees": {
       "navLabel": "Digitale medewerkers",

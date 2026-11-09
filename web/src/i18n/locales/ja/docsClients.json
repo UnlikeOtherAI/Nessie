@@ -1,0 +1,117 @@
+{
+  "purpose": {
+    "title": "用途",
+    "text": [
+      "Clients には、どのチャネルから届いたものであれ、お客様とのすべての会話が集まります。メール、テキストメッセージ、Facebook、Instagram、ウェブサイトのチャットなどです。チームとエージェントは同じ受信トレイで作業するため、担当者はエージェントが何を伝えたかを確認し、会話を引き継ぎ、またエージェントに戻すことができます。"
+    ]
+  },
+  "where": {
+    "title": "場所",
+    "items": [
+      "メインのナビゲーションで <strong>Clients</strong> を押します。開くと <strong>Dashboard</strong> が表示されます。",
+      "Clients メニューには <strong>Inbox</strong> があり、その中に <strong>All</strong>、<strong>Mine</strong>、<strong>Unassigned</strong> があります。その下の <strong>Accounts</strong> にはチャネルごとの行があり、<strong>Lifecycle</strong> には段階ごとの行があります。",
+      "メニューの上部にある <strong>Tasks</strong> には、チームが対応すべきフォローアップが一覧表示されます。",
+      "チーム全体の設定は <strong>Admin</strong> › <strong>Clients</strong> にあります: <strong>Channels</strong>、<strong>Saved replies</strong>、<strong>Languages &amp; translation</strong>。"
+    ]
+  },
+  "before": {
+    "title": "始める前に",
+    "items": [
+      "Clients を初めて開くと、<strong>Try Clients free for a month</strong> が表示されます。プランを選ぶまで料金は発生しません。",
+      "会話は、チャネルを接続した後に届きます。これは管理者が一度行います。<channels>Customer channels</channels> を参照してください。"
+    ]
+  },
+  "dashboard": {
+    "title": "Dashboard で一日を始める",
+    "text": [
+      "<strong>Dashboard</strong> には、ライフサイクルの各段階にいるお客様の数、同一人物の可能性がある連絡先、未完了の会話、チームでオンラインの人、最近開始と終了された会話の数が表示されます。各数字を押すと、その背後にある一覧が開きます。新しいチームには代わりに短いセットアップガイドが表示されます: <strong>Connect a channel</strong>、次に <strong>Decide who answers</strong>。"
+    ]
+  },
+  "reply": {
+    "title": "会話に返信する",
+    "steps": [
+      "<strong>Inbox</strong> › <strong>Unassigned</strong> を開くと、誰も引き受けていないものが見えます。自分の会話は <strong>Mine</strong> です。<strong>Show</strong> で <strong>Waiting longest</strong> の順に並べ替えられます。",
+      "会話を開きます。お客様の詳細が横に表示されます: お客様のレコード、他のチャネル、メールアドレスと電話番号です。",
+      "担当者のボタンを押して <strong>Assign to me</strong> を選ぶと、チームにその会話があなたのものだと伝わります。",
+      "<strong>Reply</strong> の下の入力欄に書いて <strong>Send</strong> を押します。/ と入力すると定型の返信を挿入できます。メールでは <strong>Draft with AI</strong> が最初の下書きを作るので、編集できます。",
+      "チームだけに見えるメモを残すには <strong>Note</strong> に切り替えて、<strong>Add note</strong> を押します。",
+      "完了したら <strong>Resolve</strong> を押します。お客様の返信を待っている場合は、その横の矢印から <strong>Waiting on customer</strong> を選びます。"
+    ],
+    "after": "お礼のような、返信が不要なメッセージは、そのメニューから <strong>No reply needed</strong> と設定できます。そうすると、その会話は返信待ちとして数えられなくなります。",
+    "figure": {
+      "alt": "Take over を押した後の Clients 受信トレイの Facebook の会話。メッセージの上に Resume auto replies、下に返信欄があります。",
+      "caption": "Take over の後は自分で返信します。Resume auto replies を押すと、会話がエージェントに戻ります。"
+    }
+  },
+  "agents": {
+    "title": "会話でエージェントと一緒に作業する",
+    "text": [
+      "返信欄の上の 1 行には、そのチャネルのエージェントが何をしているかが表示されます。自動で返信している、承認のために返信の下書きを作っている、または依頼されるまで待機している、のいずれかです。エージェントが確信を持てない場合は、そこにその旨が表示されます — <em>asked for help</em> — そして会話が受信トレイに表示されます。",
+      "自分で返信するには <strong>Take over</strong> を押します。その会話ではエージェントが返信を止めます。エージェントに戻すには <strong>Resume auto replies</strong> を押します。メールでは <strong>Resume drafting</strong> です。あなたの確認を待っている下書きには <strong>Review</strong> が付きます。<strong>Agent activity</strong> には、そのチャネルでエージェントが行ったことがすべて表示されます。"
+    ]
+  },
+  "translate": {
+    "title": "どの言語でも読んで返信する",
+    "text": [
+      "話せる言語を <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages &amp; translation</strong> で設定します。新しい会話を自動で翻訳するか、依頼されたときだけ翻訳するかも選べます。会話では、<strong>Translate message</strong> でメッセージをあなたの言語で表示し、<strong>Show original</strong> で元に戻せます。返信はあなたの言語で書いてください。返信欄には、お客様がどの言語で受け取るかが表示され、送信前に Nessie が翻訳します。"
+    ]
+  },
+  "savedReplies": {
+    "title": "保存した返信を再利用する",
+    "text": [
+      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Saved replies</strong> には、チームがよく使う短い返信が保存されています。どの返信でも / と入力するか、保存した返信のボタンを押すと、一つを挿入できます。書いた内容は <strong>Save what you wrote as a reply…</strong> で保存でき、下書きとして保存され、公開すると一覧に表示されます。"
+    ]
+  },
+  "tasks": {
+    "title": "Tasks でフォローアップを管理する",
+    "text": [
+      "<strong>Tasks</strong> には、チームがお客様に約束した対応が一覧表示されます。例: 金曜日に折り返す、見積もりを送る。個人または会社のレコードから <strong>Next steps</strong> または <strong>Add follow-up</strong> で追加します。<strong>Assigned to</strong> で絞り込み、<strong>Show</strong> で <strong>Open</strong>、<strong>Overdue</strong>、<strong>History</strong> のいずれかを選びます。タスクを開いて <strong>Mark done</strong> を押す、新しい日付を選ぶ、またはリマインダーを設定できます。"
+    ]
+  },
+  "words": {
+    "title": "用語の意味",
+    "terms": [
+      {
+        "term": "Mine (自分の)",
+        "meaning": "あなたに割り当てられた会話。"
+      },
+      {
+        "term": "Unassigned (未割り当て)",
+        "meaning": "まだ誰も引き受けていない会話。"
+      },
+      {
+        "term": "Needs reply (返信が必要)",
+        "meaning": "お客様が最後に書き、返信を待っている状態。"
+      },
+      {
+        "term": "Waiting on customer (お客様の返信待ち)",
+        "meaning": "あなたが返信し、お客様の返信を待っている状態。"
+      },
+      {
+        "term": "Resolved (解決済み)",
+        "meaning": "チームの誰かが完了とマークした状態。"
+      },
+      {
+        "term": "Closed after inactivity (非アクティブのため終了)",
+        "meaning": "メッセージのないまま一定時間が経ち、自動的に閉じられた状態。"
+      },
+      {
+        "term": "Lifecycle (ライフサイクル)",
+        "meaning": "お客様が見込み客から顧客までのどの段階にいるかを、CRM の段階名で示したもの。"
+      },
+      {
+        "term": "Delivery unconfirmed (配信未確認)",
+        "meaning": "チャネルが返信を受け付けたが、届いたかどうかを返さなかった状態。"
+      }
+    ]
+  },
+  "good": {
+    "title": "知っておくと役立つこと",
+    "items": [
+      "チャネルを接続するのは管理者です。チームの全員が返信、割り当て、解決を行えます。",
+      "エージェントが 1 つの会話に送る自動返信は、1 時間と 1 日あたりの上限があります。上限に達すると一時停止し、その旨を伝えます。",
+      "Facebook と Instagram では、お客様の最後のメッセージから 24 時間以内の返信のみ許可されています。その時間枠が過ぎると、返信欄にその旨が表示されます。",
+      "あなた個人として接続したメールボックスは、同じメニューの <strong>Mailboxes</strong> にあります。それらはあなた個人のメールであり、チームの受信トレイではありません。"
+    ]
+  }
+}

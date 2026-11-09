@@ -1,0 +1,117 @@
+{
+  "purpose": {
+    "title": "용도",
+    "text": [
+      "Clients에는 고객과의 모든 대화가 모입니다. 이메일, 문자 메시지, Facebook, Instagram, 웹사이트 채팅 등 어떤 채널로 들어왔든 상관없습니다. 팀과 에이전트는 같은 받은편지함에서 작업하므로, 담당자는 에이전트가 무엇을 말했는지 확인하고, 대화를 넘겨받았다가 다시 돌려줄 수 있습니다."
+    ]
+  },
+  "where": {
+    "title": "찾는 방법",
+    "items": [
+      "기본 메뉴에서 <strong>Clients</strong>를 누릅니다. <strong>Dashboard</strong>가 열립니다.",
+      "Clients 메뉴에는 <strong>Inbox</strong>가 있고, 그 안에 <strong>All</strong>, <strong>Mine</strong>, <strong>Unassigned</strong>가 있습니다. 그 아래 <strong>Accounts</strong>에는 채널마다 한 줄씩, <strong>Lifecycle</strong>에는 단계마다 한 줄씩 있습니다.",
+      "메뉴 맨 위의 <strong>Tasks</strong>에는 팀이 처리해야 할 후속 작업이 나열됩니다.",
+      "팀 전체 설정은 <strong>Admin</strong> › <strong>Clients</strong>에 있습니다: <strong>Channels</strong>, <strong>Saved replies</strong>, <strong>Languages &amp; translation</strong>."
+    ]
+  },
+  "before": {
+    "title": "시작하기 전에",
+    "items": [
+      "Clients를 처음 열면 <strong>Try Clients free for a month</strong>이 표시됩니다. 요금제를 선택하기 전까지는 청구되지 않습니다.",
+      "채널을 연결해야 대화가 들어옵니다. 관리자가 한 번 설정합니다. <channels>Customer channels</channels>를 참고하세요."
+    ]
+  },
+  "dashboard": {
+    "title": "Dashboard에서 하루를 시작하세요",
+    "text": [
+      "<strong>Dashboard</strong>에는 각 라이프사이클 단계의 고객 수, 같은 사람일 수 있는 연락처, 열려 있는 대화, 팀에서 온라인인 사람, 최근 열리고 닫힌 대화 수가 표시됩니다. 각 숫자를 누르면 그 뒤의 목록이 열립니다. 새 팀에는 대신 짧은 설정 안내가 표시됩니다: <strong>Connect a channel</strong>, 그다음 <strong>Decide who answers</strong>."
+    ]
+  },
+  "reply": {
+    "title": "대화에 답하기",
+    "steps": [
+      "<strong>Inbox</strong> › <strong>Unassigned</strong>를 열면 아무도 맡지 않은 대화를, <strong>Mine</strong>을 열면 내 대화를 볼 수 있습니다. <strong>Show</strong>를 사용해 <strong>Waiting longest</strong> 순으로 정렬하세요.",
+      "대화를 엽니다. 옆에 고객의 세부 정보가 있습니다: 고객 기록, 다른 채널, 이메일과 번호입니다.",
+      "담당자 버튼을 누르고 <strong>Assign to me</strong>를 선택해 팀이 그 대화가 내 것임을 알게 합니다.",
+      "<strong>Reply</strong> 아래 상자에 입력하고 <strong>Send</strong>를 누릅니다. /를 입력하면 저장된 답변을 넣을 수 있습니다. 이메일에서는 <strong>Draft with AI</strong>가 첫 번째 초안을 써 주며, 편집할 수 있습니다.",
+      "팀만 볼 수 있는 내용을 남기려면 <strong>Note</strong>로 전환하고 <strong>Add note</strong>를 누릅니다.",
+      "끝나면 <strong>Resolve</strong>를 누릅니다. 고객의 답을 기다리는 중이라면, 그 옆 화살표에서 <strong>Waiting on customer</strong>를 고릅니다."
+    ],
+    "after": "감사 인사처럼 답장이 필요 없는 메시지는 메뉴에서 <strong>No reply needed</strong>로 표시할 수 있습니다. 그러면 그 대화는 답변 대기 중으로 계산되지 않습니다.",
+    "figure": {
+      "alt": "Take over 후 Clients 받은편지함의 Facebook 대화. 메시지 위에 Resume auto replies, 아래에 답장 상자가 있습니다.",
+      "caption": "Take over 후에는 직접 답장합니다. Resume auto replies를 누르면 대화가 에이전트에게 돌아갑니다."
+    }
+  },
+  "agents": {
+    "title": "대화에서 에이전트와 함께 작업하기",
+    "text": [
+      "답장 상자 위의 한 줄은 채널의 에이전트가 무엇을 하고 있는지 알려 줍니다. 자동으로 답장하거나, 승인을 위해 답장 초안을 만들거나, 요청이 있을 때까지 기다리는 중입니다. 에이전트가 확신하지 못하면 거기에 그렇게 표시됩니다 — <em>asked for help</em> — 그리고 그 대화가 받은편지함에 나타납니다.",
+      "직접 답하려면 <strong>Take over</strong>를 누릅니다. 그 대화에서 에이전트는 답장을 멈춥니다. 다시 맡기려면 <strong>Resume auto replies</strong>를, 이메일에서는 <strong>Resume drafting</strong>을 누릅니다. 담당자에게 보낸 초안에는 <strong>Review</strong>가 표시됩니다. <strong>Agent activity</strong>에는 에이전트가 그 채널에서 한 모든 일이 나타납니다."
+    ]
+  },
+  "translate": {
+    "title": "어떤 언어로든 읽고 답하기",
+    "text": [
+      "사용하는 언어는 <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages &amp; translation</strong>에서 설정합니다. 새 대화를 자동으로 번역할지, 요청할 때만 번역할지도 여기서 정합니다. 대화에서 <strong>Translate message</strong>를 누르면 메시지가 내 언어로 표시되고, <strong>Show original</strong>을 누르면 원문으로 돌아갑니다. 답장은 내 언어로 쓰세요. 답장 상자에는 고객이 어떤 언어로 받게 되는지 표시되며, Nessie가 보내기 전에 번역합니다."
+    ]
+  },
+  "savedReplies": {
+    "title": "저장된 답변 재사용하기",
+    "text": [
+      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Saved replies</strong>에는 팀이 자주 보내는 짧은 답변이 있습니다. 답장 어디에서나 /를 입력하거나 저장된 답변 버튼을 눌러 하나를 넣을 수 있습니다. 작성한 내용은 <strong>Save what you wrote as a reply…</strong>로 보관할 수 있으며, 초안으로 저장되고 게시되면 목록에 나타납니다."
+    ]
+  },
+  "tasks": {
+    "title": "Tasks에서 후속 작업 관리하기",
+    "text": [
+      "<strong>Tasks</strong>에는 팀이 고객에게 약속한 작업이 나열됩니다. 예: 금요일에 다시 전화하기, 견적서 보내기. 개인이나 회사의 기록에서 <strong>Next steps</strong> 또는 <strong>Add follow-up</strong>으로 추가합니다. <strong>Assigned to</strong>로 거르고, <strong>Show</strong>에서 <strong>Open</strong>, <strong>Overdue</strong>, <strong>History</strong> 중 하나를 고릅니다. 작업을 열어 <strong>Mark done</strong>을 누르거나, 새 날짜를 고르거나, 알림을 설정할 수 있습니다."
+    ]
+  },
+  "words": {
+    "title": "용어의 뜻",
+    "terms": [
+      {
+        "term": "Mine (내 대화)",
+        "meaning": "나에게 배정된 대화."
+      },
+      {
+        "term": "Unassigned (미배정)",
+        "meaning": "아직 아무도 맡지 않은 대화."
+      },
+      {
+        "term": "Needs reply (답장 필요)",
+        "meaning": "고객이 마지막으로 썼고 답을 기다리는 상태."
+      },
+      {
+        "term": "Waiting on customer (고객 응답 대기)",
+        "meaning": "내가 답했고 고객의 응답을 기다리는 상태."
+      },
+      {
+        "term": "Resolved (해결됨)",
+        "meaning": "팀의 누군가가 완료로 표시한 상태."
+      },
+      {
+        "term": "Closed after inactivity (무활동으로 닫힘)",
+        "meaning": "메시지 없이 일정 시간이 지나 자동으로 닫힌 상태."
+      },
+      {
+        "term": "Lifecycle (라이프사이클)",
+        "meaning": "CRM에서 정한 이름에 따라, 잠재 고객에서 고객까지 고객이 있는 단계."
+      },
+      {
+        "term": "Delivery unconfirmed (전달 미확인)",
+        "meaning": "채널이 답장을 받았지만 도착했는지 알려 주지 않은 상태."
+      }
+    ]
+  },
+  "good": {
+    "title": "알아 두면 좋은 점",
+    "items": [
+      "채널은 관리자가 연결합니다. 팀의 누구나 답하고, 배정하고, 해결할 수 있습니다.",
+      "에이전트는 한 대화에 시간당, 하루당 보낼 수 있는 자동 답장 수가 제한되어 있습니다. 한도에 닿으면 멈추고 그 사실을 알립니다.",
+      "Facebook과 Instagram은 고객의 마지막 메시지 후 24시간 안에만 답장을 허용합니다. 그 시간이 지나면 답장 상자가 알려 줍니다.",
+      "본인 계정으로 연결한 메일함은 같은 메뉴의 <strong>Mailboxes</strong>에 있습니다. 이는 팀 받은편지함이 아니라 개인 메일입니다."
+    ]
+  }
+}

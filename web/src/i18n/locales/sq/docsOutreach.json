@@ -1,0 +1,130 @@
+{
+  "purpose": {
+    "title": "Për çfarë është",
+    "text": [
+      "Dy mënyra për t'i shkruar shumë klientëve pa që dikush të shkruajë të njëjtin mesazh dyzet herë. Një <strong>seri mesazhesh masive</strong> është një mesazh i shkurtër drejt të gjithëve në një listë kontaktesh, në një kanal tekst ose email, i kontrolluar dhe i dërguar një herë. <strong>Outbox</strong> mban mesazhe që një agjent ka shkruar për secilin person veçmas, si një prezantim për çdo kafene që gjeti, dhe i kontrolloni një nga një.",
+      "Asgjë nuk del derisa një person të shtypë Send ose ta planifikojë. Për një email të dizajnuar drejt gjithë listës, përdorni në vend të kësaj një <newsletters>buletin</newsletters>."
+    ]
+  },
+  "where": {
+    "title": "Ku e gjeni",
+    "items": [
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Batches</strong> liston çdo seri, me <strong>New batch</strong> në krye.",
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong> mban tekste që ekipi juaj i ripërdor.",
+      "Hapni një listë kontaktesh nën <strong>Contacts</strong> dhe shtypni <strong>Message this list…</strong> për të nisur një seri për të. Në një ekran të ngushtë është nën <strong>More</strong>.",
+      "<strong>Clients</strong> › <strong>Outbox</strong> ndodhet mbi Inbox: <strong>To review</strong>, <strong>Scheduled</strong>, <strong>With the agent</strong>, <strong>Sent</strong> dhe <strong>Skipped</strong>.",
+      "Kur një agjent ka përgatitur mesazhe, karta e tij në bisedën tuaj ka <strong>Review in the Outbox</strong>."
+    ]
+  },
+  "before": {
+    "title": "Para se të filloni",
+    "items": [
+      "Një kanal tekst ose email i lidhur me Clients, dhe leje për t'u përgjigjur në të. Shihni <channels>Kanalet e klientëve</channels>.",
+      "Një listë kontaktesh me personat që doni të arrini. Shihni <lists>Kontaktet dhe CRM</lists>.",
+      "Për mesazhe marketingu, pëlqim i konfirmuar te regjistrimi i çdo personi. Ata pa të lihen jashtë për ju."
+    ]
+  },
+  "batch": {
+    "title": "Dërgoni një mesazh një liste",
+    "steps": [
+      "Shkoni te <strong>Clients</strong> › <strong>Outreach</strong> dhe shtypni <strong>New batch</strong>.",
+      "Jepni një <strong>Name</strong>. Vetëm ekipi juaj e sheh.",
+      "Te <strong>Send from</strong>, zgjidhni kanalin, dhe te <strong>To</strong>, listën e kontaktesh.",
+      "Zgjidhni <strong>Purpose</strong>. <strong>Marketing</strong> arrin vetëm te personat me pëlqim marketingu të konfirmuar. <strong>Service</strong> është për diçka që njerëzit duhet ta dinë, si një mbyllje, dhe nuk arrin kurrë tek ata që u përgjigjën STOP.",
+      "Zgjidhni një shabllon të miratuar, ose zgjidhni <strong>Write my own message</strong> dhe shkruajeni. Një email ka nevojë edhe për një <strong>Subject</strong>. Shtoni një fushë, si emrin, dhe çdo person merr të vetën.",
+      "Shtypni <strong>Create draft</strong>. Hapet faqja e serisë dhe ruan çdo ndryshim ndërsa e bëni.",
+      "Për t'i arritur çdo personi në gjuhën e tij, ndizni <strong>Translate for each person</strong>. Te <strong>When</strong>, zgjidhni <strong>As soon as I press Send</strong> ose <strong>At a time I choose</strong>.",
+      "Shtypni <strong>Review…</strong>. Nessie lexon listën dhe tregon kush e merr, kush jo dhe pse, një shembull në çdo gjuhë dhe koston e vlerësuar.",
+      "Shtypni <strong>Send to … people</strong>, ose <strong>Schedule for … people</strong> nëse zgjodhët një orë."
+    ],
+    "after": "Mesazhet dalin disa në minutë, dhe mund ta lini faqen. Çdo mesazh është një bisedë e zakonshme, kështu që një përgjigje arrin në Clients inbox, e shënuar me serinë nga e cila erdhi.",
+    "figure": {
+      "alt": "Dialogu Review and send për një seri, me kanalin, marrësit, personat e lënë jashtë dhe një mesazh shembull në çdo gjuhë.",
+      "caption": "Review tregon saktësisht çfarë do të thotë secila gjuhë dhe kush lihet jashtë, përpara se të dalë çfarëdo gjë."
+    }
+  },
+  "delivery": {
+    "title": "Ndiqni një seri ndërsa dërgohet",
+    "text": [
+      "Hapni serinë nga <strong>Batches</strong>. Faqja numëron sa u dërguan, u përgjigjën, dështuan, nuk u dërguan dhe janë të pakonfirmuara, dhe <strong>Recipients</strong> liston çdo person me atë që ndodhi. <strong>Show recipients</strong> e ngushton listën, dhe një rresht hap bisedën e atij personi.",
+      "Nëse dërgimi ndalon — p.sh. nuk ka mjaftueshëm kredit tekstesh — faqja thotë pse. Rregulloni dhe shtypni <strong>Resume</strong>. Një pauzë për shkak të një kufiri të ofruesit vazhdon vetvetiu. Për të ndaluar një seri, hapni <strong>More</strong> › <strong>Stop sending</strong>; mesazhet që kanë dalë tashmë nuk mund të tërhiqen."
+    ]
+  },
+  "templates": {
+    "title": "Mbani tekstet në shablloma",
+    "steps": [
+      "Shkoni te <strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong> dhe shtypni <strong>New template</strong>.",
+      "Plotësoni <strong>Name</strong>, <strong>What it is for</strong> dhe <strong>Written first in</strong>, pastaj shtypni <strong>Create template</strong>.",
+      "Shkruani tekstin për çdo kanal. Një tekst mund të ketë deri në 1.600 karaktere; një email ka një temë dhe një mesazh.",
+      "Shtypni <strong>Add a language</strong>, ose përdorni <strong>Translate…</strong> te gjuha e parë, për të shtuar të tjerat.",
+      "Për WhatsApp, hapni menynë e tekstit dhe zgjidhni <strong>Submit for approval</strong>. Meta kontrollon çdo tekst WhatsApp përpara se të mund të hapë një bisedë."
+    ],
+    "after": "Një shabllon mund të futet gjithashtu në një përgjigje në Inbox me <strong>Insert template</strong>."
+  },
+  "outbox": {
+    "title": "Kontrolloni atë që përgatiti një agjent",
+    "steps": [
+      "Në një bisedë me një agjent në një kanal tekst ose email, kërkojini të përgatisë mesazhe që t'i kontrolloni, në vend që t'i dërgojë.",
+      "Agjenti poston një kartë që thotë sa përgatiti. Shtypni <strong>Review in the Outbox</strong>, ose hapni <strong>Clients</strong> › <strong>Outbox</strong> › <strong>To review</strong>.",
+      "Hapni një mesazh. <strong>Why this message</strong> tregon kujt i drejtohet, pse e zgjodhi agjenti dhe provat që gjeti.",
+      "Redaktoni temën ose tekstin nëse dëshironi. <strong>Undo my edits</strong> e kthen versionin e agjentit.",
+      "Shtypni <strong>Send email</strong> ose <strong>Send text</strong>, ose <strong>Schedule…</strong> për ta dërguar më vonë. Hapet mesazhi tjetër."
+    ],
+    "after": "Nuk është në rregull? <strong>Send back to agent…</strong> kërkon një rishkrim me shënimin tuaj, që mund të zbatohet për çdo mesazh të së njëjtës kërkesë. <strong>Skip</strong> lë një mesazh mënjanë; <strong>Review again</strong> e kthen.",
+    "figure": {
+      "alt": "Outbox, me një listë emailesh të përgatitura për shqyrtim dhe një të hapur pranë, që tregon pse agjenti zgjodhi atë person.",
+      "caption": "Çdo mesazh i përgatitur mban arsyet dhe provat e agjentit, që të vendosni shpejt."
+    }
+  },
+  "words": {
+    "title": "Çfarë do të thotë fjala",
+    "terms": [
+      {
+        "term": "Draft (draft)",
+        "meaning": "Një seri që po konfigurohet. Nuk dërgohet asgjë."
+      },
+      {
+        "term": "Proposed (e propozuar)",
+        "meaning": "Një agjent shkroi serinë dhe pret që një person ta miratojë."
+      },
+      {
+        "term": "Scheduled (e planifikuar)",
+        "meaning": "Seria del në orën e treguar. Anuloje për të ndryshuar çfarëdo."
+      },
+      {
+        "term": "Sending (duke u dërguar)",
+        "meaning": "Mesazhet po dalin disa në minutë."
+      },
+      {
+        "term": "Paused (e pezulluar)",
+        "meaning": "Dërgimi u ndal. Faqja thotë nëse pret ju ose vazhdon vetvetiu."
+      },
+      {
+        "term": "Not sent (nuk u dërgua)",
+        "meaning": "Një person në listë u la jashtë, me arsyen: u përgjigj STOP, nuk ka pëlqim, nuk ka numër, ose ka pasur një seri në 24 orët e fundit."
+      },
+      {
+        "term": "Unconfirmed (e pakonfirmuar)",
+        "meaning": "Ofruesi e pranoi mesazhin, por kurrë nuk tha nëse ka arritur. Nuk ridërgohet, që askush ta marrë dy herë."
+      },
+      {
+        "term": "To review (për shqyrtim)",
+        "meaning": "Një mesazh i përgatitur që pret një person në Outbox."
+      },
+      {
+        "term": "With the agent (te agjenti)",
+        "meaning": "Një mesazh që ktheu me një shënim, dhe që pret rishkrimin e agjentit."
+      }
+    ]
+  },
+  "good": {
+    "title": "Mirë është ta dini",
+    "items": [
+      "Një seri arrin te më së shumti 500 persona, dhe askush nuk merr më shumë se një seri në 24 orë.",
+      "Mesazhet tekst marketingu marrin një rresht çregjistrimi dhe emailet e marketingut një lidhje çabonimi, të shtuara për ju.",
+      "Kur një agjent propozon një seri, një menaxher i kanalit e miraton nga karta në bisedën e tij.",
+      "Mund të konfiguroni seri WhatsApp dhe të merrni miratimin e shablloneve të tyre, por seritë WhatsApp nuk dorëzohen ende. Përdorni tekst ose email për tani.",
+      "Outbox funksionon për kanalet tekst dhe email. Personal Assistant nuk përgatit mesazhe Outbox; e bën një agjent i kanalit."
+    ]
+  }
+}

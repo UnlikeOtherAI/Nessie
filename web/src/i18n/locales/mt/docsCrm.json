@@ -1,0 +1,115 @@
+{
+  "purpose": {
+    "title": "X'inhu għall-użu",
+    "text": [
+      "Is-CRM hu r-reġistru tat-tim tagħkom tal-persuni u n-negozji li taħdmu magħhom: id-dettalji tagħhom, l-istadju tal-lifecycle tagħhom, il-konverżazzjonijiet li kellkom u dak li wiegħdtu li tagħmlu sussegwentement. Kull min jikteb fuq kanal isir kuntatt, għalhekk ir-reġistrazzjoni timtela waħedha hekk kif jiktbu l-klijenti. L-aġenti jaqraw u jaġġornaw l-istess reġistrazzjonijiet, bħala l-persuna li jaħdmu għaliha."
+    ]
+  },
+  "where": {
+    "title": "Fejn issibha",
+    "items": [
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>People</strong> jelenka lil kulħadd. Iftħu r-ringiela biex turu kull stadju tal-lifecycle waħdu.",
+      "Taħt <strong>Contacts</strong> issibu wkoll <strong>Not in your CRM yet</strong>, <strong>Contact forms</strong>, il-<strong>Lists</strong> tagħkom u, meta jkun hemm, <strong>Merge suggestions</strong>.",
+      "<strong>Clients</strong> › <strong>Businesses</strong> għandu <strong>All</strong> għall-kumpaniji u <strong>Locations</strong> għall-ħwienet, l-uffiċċji u s-siti tagħhom.",
+      "F'konverżazzjoni, id-dettalji tal-klijent ħdejha għandhom <strong>Open person</strong>."
+    ]
+  },
+  "before": {
+    "title": "Qabel ma tibdew",
+    "items": [
+      "Is-CRM tat-tim tagħkom huwa DeepCRM, konness awtomatikament mat-tim tagħkom. Jekk paġna tgħid li r-reġistrazzjonijiet tal-klijenti mhumiex issettjati, sid jew amministratur tat-tim jagħfas <strong>Check CRM connection</strong>, li jiftaħ il-paġna tal-app DeepCRM."
+    ]
+  },
+  "add": {
+    "title": "Żid kuntatti",
+    "text": [
+      "Persuni li jiktbu fuq wieħed mill-kanali tagħkom jiżdiedu waħedhom. Biex iżidu l-bqija, agħfsu <strong>+</strong> ħdejn <strong>Contacts</strong> u għażlu <strong>Add contacts</strong>."
+    ],
+    "steps": [
+      "Taħt <strong>How</strong>, għażlu <strong>By hand</strong>, <strong>Import</strong> jew <strong>Paste text</strong>.",
+      "Għal importazzjoni, għażlu minn fejn: <strong>File</strong> jaċċetta fajl CSV jew Excel b'ringiela waħda għal kull persuna u ringiela tal-intestatura; <strong>LinkedIn</strong> jaċċetta l-fajl Connections mit-tniżżil tad-dejta ta' LinkedIn, u d-djalogu juri kif tiksbuh. Fejn Nessie joffrihom, tistgħu wkoll taqraw udjenza Mailchimp, jew tpejstu kwalunkwe test b'persuni fih u tagħfsu <strong>Find contacts</strong>.",
+      "Skont il-għażla, poġġu lil kulħadd f'lista taħt <strong>Add to list</strong>.",
+      "Iċċekkjaw min instab u neħħu l-immarkar minn min ma tridux. Ħadd ma jiġi mibgħut messaġġ, u kuntatt li diġà jeżisti ma jiżdiedx darbtejn.",
+      "Agħfsu <strong>Add … contacts</strong>, imbagħad <strong>Done</strong>."
+    ],
+    "figure": {
+      "alt": "Id-djalogu Add contacts b'By hand, Import u Paste text, u s-sorsi tal-importazzjoni File u LinkedIn.",
+      "caption": "Żidu kuntatti bl-idejn, minn fajl jew esportazzjoni LinkedIn, jew minn test impastat."
+    }
+  },
+  "lists": {
+    "title": "Qassam lill-persuni f'listi",
+    "text": [
+      "Lista hija grupp isem ta' kuntatti għal skop wieħed, bħal mistiedna ta' workshop jew skeda ta' sejħiet. Kuntatt jista' jkun f'diversi listi, u kulħadd fit-tim jarahom. Agħfsu <strong>+</strong> ħdejn <strong>Contacts</strong> › <strong>New list</strong>, agħtu <strong>Name</strong> u agħfsu <strong>Create list</strong>. Żidu persuni b'<strong>Add to list</strong> fuq ir-ringieli tagħhom.",
+      "Il-paġna ta' lista hija fejn tibdew <newsletters>newsletter</newsletters> jew <outreach>batch ta' outreach</outreach> lilha. Tħassir ta' lista jżomm lil kulħadd fiha bħala kuntatti."
+    ]
+  },
+  "record": {
+    "title": "Ħdem fuq ir-reġistrazzjoni ta' persuna",
+    "text": [
+      "Iftħu xi ħadd minn <strong>People</strong>. <strong>Overview</strong> juri min hu, is-segwiti tiegħu, l-aħħar nota u r-relazzjonijiet tiegħu. <strong>Timeline</strong> hija l-istorja: agħfsu <strong>Add note</strong>, jew <strong>Log interaction</strong> għal sejħa, laqgħa jew email. <strong>Conversations</strong> jelenka kull konverżazzjoni magħhom fuq il-kanali kollha, u <strong>Details</strong> iżomm l-oqsma tiegħu.",
+      "Agħfsu <strong>Add follow-up</strong> għal xi ħaġa x'tagħmel aktar tard; tidher f'<strong>Clients</strong> › <strong>Tasks</strong>. Biex tisma' meta tinbidel reġistrazzjoni, agħfsu l-buttuna tal-għajn u għażlu <strong>Watch changes</strong>: għidu liema bidliet jgħoddu, u jekk tridu li jibagħtilkom messaġġ jew jgħid lil aġent."
+    ],
+    "figure": {
+      "alt": "Ir-reġistrazzjoni ta' persuna fis-CRM, b'dettalji tagħha, l-istadju tal-lifecycle, is-segwiti u l-aħħar nota.",
+      "caption": "Ir-reġistrazzjoni ta' persuna: min hi, x'ġara u x'ġej sussegwentement."
+    }
+  },
+  "businesses": {
+    "title": "Negozji u postijiet",
+    "text": [
+      "Morru għal <strong>Businesses</strong> › <strong>All</strong> u agħfsu <strong>Add business</strong>. Reġistrazzjoni ta' negozju għandha <strong>Details</strong>, <strong>Next steps</strong>, <strong>People</strong>, <strong>Locations</strong> u <strong>Relationships</strong>. Taħt <strong>Locations</strong>, <strong>Add location</strong> jirreġistra ħanut, uffiċċju jew sit bl-indirizz u t-telefon tiegħu."
+    ]
+  },
+  "tidy": {
+    "title": "Żomm ir-reġistrazzjonijiet ordnati",
+    "items": [
+      "<strong>Not in your CRM yet</strong> jelenka persuni li kitbulkom imma m'għandhomx reġistrazzjoni. Agħfsu <strong>Link</strong> biex tgħaqqduhom mal-persuna t-tajba, jew <strong>Create person</strong>.",
+      "<strong>Merge suggestions</strong> juri żewġ kuntatti li jidhru bħall-istess persuna, bir-raġuni — l-istess telefon, l-istess email, l-istess isem. Agħfsu <strong>Review</strong>, agħżlu liema iżżommu u agħfsu <strong>Merge</strong>; <strong>Unmerge</strong> jerġa' jagħmilha. <strong>Not the same</strong> jiċħad is-suġġeriment.",
+      "Meta klijent isemmi dettall ġdid f'messaġġ — kollega ġdid, numru tat-telefon — blokk <strong>Found in this message</strong> joffri li tiżduh. Agħfsu <strong>Add</strong>, jew ċaħdu.",
+      "<strong>Fields</strong>, fil-quċċata ta' People u Businesses, jippermetti lil sid jew amministratur tat-tim jiżdied oqsma personalizzati, bħal numru ta' membru jew data ta' kuntratt."
+    ]
+  },
+  "words": {
+    "title": "X'tfisser it-termini",
+    "terms": [
+      {
+        "term": "Contact (kuntatt)",
+        "meaning": "Kull min kiteb fuq kanal konness, jew li żidtu intom."
+      },
+      {
+        "term": "People (persuni)",
+        "meaning": "Kulħadd fis-CRM tagħkom, bl-emails u n-numri li minnhom jiktbu."
+      },
+      {
+        "term": "Not in your CRM yet (għadu mhux fis-CRM tagħkom)",
+        "meaning": "Xi ħadd li kiteb fuq kanal imma għadu m'għandux persuna fis-CRM tagħkom."
+      },
+      {
+        "term": "Business (negozju)",
+        "meaning": "Kumpannija li tbiegħu lilha: prospett jew klijent."
+      },
+      {
+        "term": "Location (post)",
+        "meaning": "Post li għandu negozju: ħanut, uffiċċju, sit."
+      },
+      {
+        "term": "Lifecycle stage (stadju tal-lifecycle)",
+        "meaning": "Fejn tinsab persuna, minn prospett sa klijent, fl-istadji tas-CRM tagħkom."
+      },
+      {
+        "term": "Merge suggestions (suġġerimenti għall-għaqda)",
+        "meaning": "Żewġ kuntatti li jistgħu jkunu l-istess persuna."
+      }
+    ]
+  },
+  "good": {
+    "title": "Tajjeb li tkunu tafu",
+    "items": [
+      "Il-listi u l-kuntatti jappartjenu lit-tim magħżul. Tim ieħor fl-organizzazzjoni tagħkom ma jarahomx.",
+      "L-għaqda ta' kuntatti teħtieġ manager minn kull kanal li minnu ġew il-kuntatti.",
+      "Importazzjoni qatt ma tibgħat messaġġi lil ħadd. Il-marketing jilħaq lill-persuni biss wara li l-kunsens tagħhom jiġi kkonfermat fir-reġistrazzjoni tagħhom.",
+      "Monitoraġġ ta' reġistrazzjoni juża l-krediti tat-tim tagħkom biex jiċċekkja l-bidliet hekk kif jaslu."
+    ]
+  }
+}

@@ -39,8 +39,8 @@
     ],
     "after": "A message that needs no answer, such as a thank you, can be marked <strong>No reply needed</strong> from its menu, so the conversation stops counting as waiting.",
     "figure": {
-      "alt": "A customer conversation in the Clients inbox, with the reply box underneath and the customer's details beside it.",
-      "caption": "One conversation, with the customer's record beside it and the reply box underneath."
+      "alt": "A Facebook conversation in the Clients inbox after Take over, with Resume auto replies above the messages and the reply box underneath.",
+      "caption": "After Take over you answer yourself; Resume auto replies hands the conversation back to the agent."
     }
   },
   "agents": {

@@ -1,0 +1,130 @@
+{
+  "purpose": {
+    "title": "La ce folosește",
+    "text": [
+      "Două moduri de a scrie unui mare număr de clienți fără ca cineva să tasteze același mesaj de patruzeci de ori. Un <strong>serie de mesaje</strong> (outreach batch) este un mesaj scurt către toți din lista de contacte, pe un singur canal de text sau email, verificat și trimis o singură dată. <strong>Outbox</strong> conține mesaje pe care un agent le-a scris pentru fiecare persoană în parte, cum ar fi o prezentare către fiecare cafenea găsită, și le verificați unul câte unul.",
+      "Nimic nu pleacă până când o persoană apasă Send sau le programează. Pentru un email proiectat către toată lista, folosiți în schimb un <newsletters>buletin informativ</newsletters>."
+    ]
+  },
+  "where": {
+    "title": "Unde îl găsiți",
+    "items": [
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Batches</strong> listează fiecare serie, cu <strong>New batch</strong> în partea de sus.",
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong> păstrează formulările pe care le refolosește echipa dumneavoastră.",
+      "Deschideți o listă de contacte sub <strong>Contacts</strong> și apăsați <strong>Message this list…</strong> pentru a porni o serie pentru ea. Pe un ecran îngust se află sub <strong>More</strong>.",
+      "<strong>Clients</strong> › <strong>Outbox</strong> stă deasupra Inbox: <strong>To review</strong>, <strong>Scheduled</strong>, <strong>With the agent</strong>, <strong>Sent</strong> și <strong>Skipped</strong>.",
+      "Când un agent a pregătit mesaje, cardul său din conversația dumneavoastră are <strong>Review in the Outbox</strong>."
+    ]
+  },
+  "before": {
+    "title": "Înainte de a începe",
+    "items": [
+      "Un canal de text sau email conectat la Clients și permisiunea de a răspunde pe el. Consultați <channels>Canale pentru clienți</channels>.",
+      "O listă de contacte cu persoanele pe care doriți să le contactați. Consultați <lists>Contacts and the CRM</lists>.",
+      "Pentru mesaje de marketing, consimțământ confirmat în fișa fiecărei persoane. Cei fără el sunt lăsați afară pentru dumneavoastră."
+    ]
+  },
+  "batch": {
+    "title": "Trimiteți un mesaj unei liste",
+    "steps": [
+      "Mergeți la <strong>Clients</strong> › <strong>Outreach</strong> și apăsați <strong>New batch</strong>.",
+      "Dați-i un <strong>Name</strong>. Doar echipa dumneavoastră o vede.",
+      "La <strong>Send from</strong>, alegeți canalul, iar la <strong>To</strong>, lista de contacte.",
+      "Alegeți <strong>Purpose</strong>. <strong>Marketing</strong> ajunge doar la persoanele al căror consimțământ de marketing este confirmat. <strong>Service</strong> este pentru ceva ce trebuie să știe oamenii, cum ar fi o închidere, și nu ajunge niciodată la cei care au răspuns STOP.",
+      "Alegeți un șablon aprobat sau selectați <strong>Write my own message</strong> și scrieți-l. Un email are nevoie și de un <strong>Subject</strong>. Adăugați un câmp, de exemplu prenumele, și fiecare persoană primește mesajul său.",
+      "Apăsați <strong>Create draft</strong>. Se deschide pagina seriei și salvează fiecare modificare pe măsură ce o faceți.",
+      "Pentru a ajunge la fiecare persoană în limba sa, activați <strong>Translate for each person</strong>. La <strong>When</strong>, alegeți <strong>As soon as I press Send</strong> sau <strong>At a time I choose</strong>.",
+      "Apăsați <strong>Review…</strong>. Nessie citește lista și arată cine o primește, cine nu și de ce, un exemplu în fiecare limbă și costul estimat.",
+      "Apăsați <strong>Send to … people</strong> sau <strong>Schedule for … people</strong> dacă ați ales o oră."
+    ],
+    "after": "Mesajele pleacă câteva pe minut, iar puteți părăsi pagina. Fiecare mesaj este o conversație obișnuită, astfel încât un răspuns ajunge în Clients inbox, marcat cu seria din care provine.",
+    "figure": {
+      "alt": "Dialogul Review and send pentru o serie, cu canalul, destinatarii, persoanele lăsate afară și un mesaj model în fiecare limbă.",
+      "caption": "Review arată exact ce va spune fiecare limbă și cine este lăsat afară, înainte ca ceva să plece."
+    }
+  },
+  "delivery": {
+    "title": "Urmăriți o serie cât timp se trimite",
+    "text": [
+      "Deschideți seria din <strong>Batches</strong>. Pagina numără cât s-a trimis, a primit răspuns, a eșuat, nu s-a trimis și este neconfirmat, iar <strong>Recipients</strong> listează fiecare persoană cu ce s-a întâmplat. <strong>Show recipients</strong> restrânge lista, iar un rând deschide conversația acelei persoane.",
+      "Dacă trimiterea se oprește — de exemplu nu mai sunt suficiente credite pentru text — pagina spune de ce. Remediați problema și apăsați <strong>Resume</strong>. O pauză din cauza unei limite a furnizorului continuă singură. Pentru a opri o serie, deschideți <strong>More</strong> › <strong>Stop sending</strong>; mesajele deja trimise nu mai pot fi retrase."
+    ]
+  },
+  "templates": {
+    "title": "Păstrați formulările în șabloane",
+    "steps": [
+      "Mergeți la <strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong> și apăsați <strong>New template</strong>.",
+      "Completați <strong>Name</strong>, <strong>What it is for</strong> și <strong>Written first in</strong>, apoi apăsați <strong>Create template</strong>.",
+      "Scrieți formularea pentru fiecare canal. Un text poate avea până la 1.600 de caractere; un email are un subiect și un mesaj.",
+      "Apăsați <strong>Add a language</strong>, sau folosiți <strong>Translate…</strong> pe prima limbă, pentru a adăuga celelalte.",
+      "Pentru WhatsApp, deschideți meniul formulării și alegeți <strong>Submit for approval</strong>. Meta verifică fiecare formulare WhatsApp înainte ca ea să poată deschide o conversație."
+    ],
+    "after": "Un șablon poate fi introdus și într-un răspuns din Inbox cu <strong>Insert template</strong>."
+  },
+  "outbox": {
+    "title": "Verificați ce a pregătit un agent",
+    "steps": [
+      "Într-o conversație cu un agent pe un canal de text sau email, cereți-i să pregătească mesaje pe care să le verificați, în loc să le trimită.",
+      "Agentul postează un card care spune câte a pregătit. Apăsați <strong>Review in the Outbox</strong> sau deschideți <strong>Clients</strong> › <strong>Outbox</strong> › <strong>To review</strong>.",
+      "Deschideți un mesaj. <strong>Why this message</strong> arată cui este adresat, de ce l-a ales agentul și dovezile pe care le-a găsit.",
+      "Editați subiectul sau textul dacă doriți. <strong>Undo my edits</strong> readuce versiunea agentului.",
+      "Apăsați <strong>Send email</strong> sau <strong>Send text</strong>, ori <strong>Schedule…</strong> pentru a-l trimite mai târziu. Se deschide următorul mesaj."
+    ],
+    "after": "Nu este corect? <strong>Send back to agent…</strong> cere o rescriere cu nota dumneavoastră, care poate valabil pentru fiecare mesaj din aceeași cerere. <strong>Skip</strong> pune unul deoparte; <strong>Review again</strong> îl aduce înapoi.",
+    "figure": {
+      "alt": "Outbox, cu o listă de emailuri pregătite spre verificare și unul deschis alături, care arată de ce agentul a ales acea persoană.",
+      "caption": "Fiecare mesaj pregătit poartă motivele și dovezile agentului, ca să decideți rapid."
+    }
+  },
+  "words": {
+    "title": "Ce înseamnă termenii",
+    "terms": [
+      {
+        "term": "Draft (ciornă)",
+        "meaning": "O serie în curs de configurare. Nu se trimite nimic."
+      },
+      {
+        "term": "Proposed (propusă)",
+        "meaning": "Un agent a scris seria și așteaptă aprobarea unei persoane."
+      },
+      {
+        "term": "Scheduled (programată)",
+        "meaning": "Seria pleacă la ora afișată. Anulați-o pentru a schimba ceva."
+      },
+      {
+        "term": "Sending (se trimite)",
+        "meaning": "Mesajele pleacă câteva pe minut."
+      },
+      {
+        "term": "Paused (în pauză)",
+        "meaning": "Trimiterea s-a oprit. Pagina spune dacă așteaptă după dumneavoastră sau continuă singură."
+      },
+      {
+        "term": "Not sent (netrimis)",
+        "meaning": "O persoană din listă a fost lăsată afară, cu motivul: a răspuns STOP, nu există consimțământ, nu există număr sau există o serie în ultimele 24 de ore."
+      },
+      {
+        "term": "Unconfirmed (neconfirmat)",
+        "meaning": "Furnizorul a preluat mesajul, dar nu a spus niciodată dacă a ajuns. Nu se retrimite, ca nimeni să nu-l primească de două ori."
+      },
+      {
+        "term": "To review (de verificat)",
+        "meaning": "Un mesaj pregătit care așteaptă o persoană în Outbox."
+      },
+      {
+        "term": "With the agent (la agent)",
+        "meaning": "Un mesaj pe care l-ați trimis înapoi cu o notă și care așteaptă rescrierea agentului."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bine de știut",
+    "items": [
+      "O serie ajunge la cel mult 500 de persoane, iar nimeni nu primește mai mult de o serie în 24 de ore.",
+      "Mesajele text de marketing primesc o linie de dezabonare, iar emailurile de marketing un link de dezabonare, adăugate pentru dumneavoastră.",
+      "Când un agent propune o serie, un manager al canalului o aprobă din cardul din conversația sa.",
+      "Puteți configura serii WhatsApp și puteți obține aprobarea șabloanelor lor, dar seriile WhatsApp nu se livrează încă. Folosiți text sau email deocamdată.",
+      "Outbox funcționează pentru canalele de text și email. Personal Assistant nu pregătește mesaje Outbox; le pregătește un agent al canalului."
+    ]
+  }
+}

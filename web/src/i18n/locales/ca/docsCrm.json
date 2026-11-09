@@ -1,0 +1,115 @@
+{
+  "purpose": {
+    "title": "Per a què serveix",
+    "text": [
+      "El CRM és el registre de l'equip de les persones i empreses amb què treballeu: les seves dades, l'etapa del cicle de vida, les converses que heu tingut i què heu promès fer després. Tothom que escriu a un canal esdevé un contacte, així que el registre es va omplint sol a mesura que els clients escriuen. Els agents llegeixen i actualitzen els mateixos registres, com la persona per la qual treballen."
+    ]
+  },
+  "where": {
+    "title": "On trobar-ho",
+    "items": [
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>People</strong> llista tothom. Obre la fila per veure cada etapa del cicle de vida per separat.",
+      "Sota <strong>Contacts</strong> hi trobes també <strong>Not in your CRM yet</strong>, <strong>Contact forms</strong>, les teves <strong>Lists</strong> i, quan n'hi ha, <strong>Merge suggestions</strong>.",
+      "<strong>Clients</strong> › <strong>Businesses</strong> té <strong>All</strong> per a les empreses i <strong>Locations</strong> per a les seves botigues, oficines i punts.",
+      "En una conversa, les dades del client al costat tenen <strong>Open person</strong>."
+    ]
+  },
+  "before": {
+    "title": "Abans de començar",
+    "items": [
+      "El CRM del teu equip és DeepCRM, enllaçat automàticament amb el teu equip. Si una pàgina diu que els registres de clients no estan configurats, un propietari o administrador de l'equip prem <strong>Check CRM connection</strong>, que obre la pàgina de l'aplicació DeepCRM."
+    ]
+  },
+  "add": {
+    "title": "Afegir contactes",
+    "text": [
+      "Les persones que escriuen a un dels teus canals s'afegeixen soles. Per afegir la resta, prem <strong>+</strong> al costat de <strong>Contacts</strong> i tria <strong>Add contacts</strong>."
+    ],
+    "steps": [
+      "Sota <strong>How</strong>, tria <strong>By hand</strong>, <strong>Import</strong> o <strong>Paste text</strong>.",
+      "Per a una importació, tria d'on: <strong>File</strong> accepta un fitxer CSV o Excel amb una fila per persona i una fila de capçalera; <strong>LinkedIn</strong> accepta el fitxer Connections de la descàrrega de dades de LinkedIn, i el diàleg mostra com obtenir-lo. Quan la teva Nessie els ofereix, també pots llegir un públic de Mailchimp, o enganxar qualsevol text amb persones i prémer <strong>Find contacts</strong>.",
+      "Opcionalment, posa tothom en una llista sota <strong>Add to list</strong>.",
+      "Comprova qui s'ha trobat i desmarca qui no vols. Ningú no rep cap missatge, i un contacte que ja existeix no s'afegeix dues vegades.",
+      "Prem <strong>Add … contacts</strong>, i després <strong>Done</strong>."
+    ],
+    "figure": {
+      "alt": "El diàleg Add contacts amb By hand, Import i Paste text, i les fonts d'importació File i LinkedIn.",
+      "caption": "Afegeix contactes a mà, des d'un fitxer o una exportació de LinkedIn, o des de text enganxat."
+    }
+  },
+  "lists": {
+    "title": "Agrupar persones en llistes",
+    "text": [
+      "Una llista és un grup de contactes amb un nom i un propòsit, com els convidats d'un taller o una llista de trucades. Un contacte pot ser en diverses llistes, i tot l'equip les veu. Prem <strong>+</strong> al costat de <strong>Contacts</strong> › <strong>New list</strong>, posa-li un <strong>Name</strong> i prem <strong>Create list</strong>. Afegeix persones amb <strong>Add to list</strong> a les seves files.",
+      "La pàgina d'una llista és d'on comences una <newsletters>newsletter</newsletters> o un <outreach>lot d'enviaments massius</outreach> per a ella. Esborrar una llista manté tothom com a contacte."
+    ]
+  },
+  "record": {
+    "title": "Treballar en el registre d'una persona",
+    "text": [
+      "Obre algú des de <strong>People</strong>. <strong>Overview</strong> mostra qui és, els seus seguiments, la nota més recent i les seves relacions. <strong>Timeline</strong> és l'historial: prem <strong>Add note</strong>, o <strong>Log interaction</strong> per a una trucada, reunió o correu. <strong>Conversations</strong> llista totes les converses amb ella a tots els canals, i <strong>Details</strong> conté els seus camps.",
+      "Prem <strong>Add follow-up</strong> per a quelcom per fer més tard; apareix a <strong>Clients</strong> › <strong>Tasks</strong>. Per saber quan canvia un registre, prem el botó de l'ull i tria <strong>Watch changes</strong>: digues quins canvis compten, i si vols que t'ho enviï un missatge o que ho digui a un agent."
+    ],
+    "figure": {
+      "alt": "El registre d'una persona al CRM, amb les seves dades, etapa del cicle de vida, seguiments i la nota més recent.",
+      "caption": "El registre d'una persona: qui és, què ha passat i què ve després."
+    }
+  },
+  "businesses": {
+    "title": "Empreses i punts",
+    "text": [
+      "Ves a <strong>Businesses</strong> › <strong>All</strong> i prem <strong>Add business</strong>. Un registre d'empresa té els seus <strong>Details</strong>, <strong>Next steps</strong>, <strong>People</strong>, <strong>Locations</strong> i <strong>Relationships</strong>. A <strong>Locations</strong>, <strong>Add location</strong> registra una botiga, oficina o punt amb la seva adreça i telèfon."
+    ]
+  },
+  "tidy": {
+    "title": "Mantenir els registres nets",
+    "items": [
+      "<strong>Not in your CRM yet</strong> llista les persones que t'han escrit però no tenen registre. Prem <strong>Link</strong> per enllaçar-les amb la persona correcta, o <strong>Create person</strong>.",
+      "<strong>Merge suggestions</strong> mostra dos contactes que semblen la mateixa persona, amb el motiu — mateix telèfon, mateix correu, mateix nom. Prem <strong>Review</strong>, tria quin conservar i prem <strong>Merge</strong>; <strong>Unmerge</strong> ho desfà. <strong>Not the same</strong> descarta el suggeriment.",
+      "Quan un client esmenta un detall nou en un missatge — un company nou, un número de telèfon —, un bloc <strong>Found in this message</strong> s'ofereix a afegir-lo. Prem <strong>Add</strong>, o descarta'l.",
+      "<strong>Fields</strong>, a la part superior de People i Businesses, permet a un propietari o administrador de l'equip afegir camps personalitzats, com un número de soci o una data de contracte."
+    ]
+  },
+  "words": {
+    "title": "Què volen dir les paraules",
+    "terms": [
+      {
+        "term": "Contact (contacte)",
+        "meaning": "Qualsevol que hagi escrit a un canal connectat, o que hagis afegit."
+      },
+      {
+        "term": "People (persones)",
+        "meaning": "Tothom al teu CRM, amb els correus i números des dels quals escriuen."
+      },
+      {
+        "term": "Not in your CRM yet (encara no al CRM)",
+        "meaning": "Algú que ha escrit a un canal però encara no té una persona al CRM."
+      },
+      {
+        "term": "Business (empresa)",
+        "meaning": "Una companyia a qui vens: un possible client o un client."
+      },
+      {
+        "term": "Location (punt)",
+        "meaning": "Un lloc que té una empresa: una botiga, una oficina, un centre."
+      },
+      {
+        "term": "Lifecycle stage (etapa del cicle de vida)",
+        "meaning": "On és una persona, de possible client a client, segons les etapes del teu propi CRM."
+      },
+      {
+        "term": "Merge suggestions (suggeriments de fusió)",
+        "meaning": "Dos contactes que poden ser la mateixa persona."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bon saber",
+    "items": [
+      "Les llistes i els contactes pertanyen a l'equip seleccionat. Un altre equip de la teva organització no els veu.",
+      "Fusionar contactes requereix ser gestor de tots els canals per on han arribat.",
+      "Una importació no envia mai missatges a ningú. El màrqueting només arriba a les persones quan el seu consentiment està confirmat al registre.",
+      "Un seguiment de registre fa servir els crèdits del teu equip per comprovar canvis a mesura que arriben."
+    ]
+  }
+}

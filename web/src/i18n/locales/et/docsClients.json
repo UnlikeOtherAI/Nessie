@@ -1,0 +1,117 @@
+{
+  "purpose": {
+    "title": "Mille jaoks see on",
+    "text": [
+      "Clients on koht, kus elavad kõik vestlused klientidega, sõltumata kanalist, kust need tulid: e-post, tekstisõnum, Facebook, Instagram või veebilehe vestlusaken. Teie meeskond ja agendid töötavad samas postkastis, nii et inimene näeb, mida agent ütles, võtab vestluse üle ja annab selle tagasi."
+    ]
+  },
+  "where": {
+    "title": "Kust see üles leida",
+    "items": [
+      "Vajutage peamenüüs <strong>Clients</strong>. See avaneb lehel <strong>Dashboard</strong>.",
+      "Menüüs Clients on <strong>Inbox</strong> valikutega <strong>All</strong>, <strong>Mine</strong> ja <strong>Unassigned</strong>, seejärel üks rida iga kanali kohta jaotises <strong>Accounts</strong> ja üks iga etapi kohta jaotises <strong>Lifecycle</strong>.",
+      "<strong>Tasks</strong> menüü ülaosas loetleb järelkontaktid, mida teie meeskond peab tegema.",
+      "Kogu meeskonna seaded on jaotises <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> ja <strong>Languages &amp; translation</strong>."
+    ]
+  },
+  "before": {
+    "title": "Enne alustamist",
+    "items": [
+      "Esimesel Clientsi avamisel pakutakse nuppu <strong>Try Clients free for a month</strong>. Enne paketi valimist ei võeta midagi maksta.",
+      "Vestlused jõuavad kohale, kui kanal on ühendatud. Seda teeb administraator üks kord; vt <channels>Kliendikanalid</channels>."
+    ]
+  },
+  "dashboard": {
+    "title": "Alustage päeva lehel Dashboard",
+    "text": [
+      "<strong>Dashboard</strong> näitab, mitu klienti on igas elutsükli etapis, kontakte, mis võivad olla sama inimene, avatud vestlusi, seda, kes meeskonnast on võrgus, ja mitu vestlust on hiljuti avatud ja suletud. Iga number avab selle taga oleva loendi. Uus meeskond näeb siin selle asemel lühikest seadistusjuhendit: <strong>Connect a channel</strong>, seejärel <strong>Decide who answers</strong>."
+    ]
+  },
+  "reply": {
+    "title": "Vastake vestlusele",
+    "steps": [
+      "Avage <strong>Inbox</strong> › <strong>Unassigned</strong>, et näha, mida keegi pole võtnud, või <strong>Mine</strong>, et näha enda vestlusi. Sortimiseks ootamise järgi kasutage nuppu <strong>Show</strong> ja valikut <strong>Waiting longest</strong>.",
+      "Avage vestlus. Kliendi andmed on selle kõrval: tema kirje, muud kanalid ning e-posti aadressid ja numbrid.",
+      "Vajutage vastutaja nuppu ja valige <strong>Assign to me</strong>, et meeskond teaks, et see on teie.",
+      "Kirjutage kasti <strong>Reply</strong> all ja vajutage <strong>Send</strong>. Salvestatud vastuse lisamiseks tippige /. E-posti puhul kirjutab <strong>Draft with AI</strong> teile esimese versiooni, mida saate muuta.",
+      "Lülituge vahekaardile <strong>Note</strong>, et jätta midagi ainult oma meeskonnale, ja vajutage <strong>Add note</strong>.",
+      "Kui see on valmis, vajutage <strong>Resolve</strong>. Kui ootate kliendi vastust, valige kõrval olevalt noolelt <strong>Waiting on customer</strong>."
+    ],
+    "after": "Sõnum, mis ei vaja vastust, näiteks tänu, saab menüüst märgitud <strong>No reply needed</strong>, nii et vestlus ei loeta enam ootavaks.",
+    "figure": {
+      "alt": "Facebooki vestlus Clientsi postkastis pärast Take over, sõnumite kohal Resume auto replies ja all vastuskast.",
+      "caption": "Pärast Take over vastad ise; Resume auto replies annab vestluse agendile tagasi."
+    }
+  },
+  "agents": {
+    "title": "Töötage vestluses agendiga",
+    "text": [
+      "Vastuskasti kohal olev rida ütleb, mida kanali agent teeb: vastab automaatselt, koostab vastuseid kinnitamiseks või ootab, kuni teda palutakse. Kui agent ei ole kindel, ütleb ta seda seal — <em>asked for help</em> (palus abi) — ja vestlus ilmub postkastis.",
+      "Vajutage <strong>Take over</strong>, et vastata ise; agent lõpetab selles vestluses vastamise. Vajutage <strong>Resume auto replies</strong>, et see talle tagasi anda, või e-posti puhul <strong>Resume drafting</strong>. Kinnitamist ootav mustand on märgitud nupuga <strong>Review</strong>. <strong>Agent activity</strong> näitab kõike, mida agent kanalil tegi."
+    ]
+  },
+  "translate": {
+    "title": "Lugege ja vastake igas keeles",
+    "text": [
+      "Määrake keeled, mida räägite, jaotises <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages &amp; translation</strong>, ning see, kas uued vestlused tõlgitakse automaatselt või siis, kui palute. Vestluses näitab <strong>Translate message</strong> sõnumit teie keeles ja <strong>Show original</strong> viib tagasi. Kirjutage vastus oma keeles: vastuskast ütleb, mis keeles klient selle saab, ja Nessie tõlgib selle enne saatmist."
+    ]
+  },
+  "savedReplies": {
+    "title": "Taaskasutage salvestatud vastuseid",
+    "text": [
+      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Saved replies</strong> sisaldab lühikesi vastuseid, mida teie meeskond annab sageli. Igas vastuses tippige / või vajutage salvestatud vastuste nuppu, et see sisestada. Mida iganes olete kirjutanud, saab salvestada valikuga <strong>Save what you wrote as a reply…</strong>; see salvestatakse mustandina ja ilmub loendisse, kui see on avaldatud."
+    ]
+  },
+  "tasks": {
+    "title": "Jälgige järelkontakte jaotises Tasks",
+    "text": [
+      "<strong>Tasks</strong> loetleb tegevused, mille teie meeskond on kliendile lubanud: tagasihelistamine reedel, pakkumise saatmine. Lisage ülesanne inimese või ettevõtte kirjelt valikuga <strong>Next steps</strong> või <strong>Add follow-up</strong>. Filtreerige valikutega <strong>Assigned to</strong> ja <strong>Show</strong> — <strong>Open</strong>, <strong>Overdue</strong> või <strong>History</strong> — ning avage ülesanne, et <strong>Mark done</strong>, valida uus kuupäev või seada meeldetuletus."
+    ]
+  },
+  "words": {
+    "title": "Mida sõnad tähendavad",
+    "terms": [
+      {
+        "term": "Mine (Minu)",
+        "meaning": "Teile määratud vestlused."
+      },
+      {
+        "term": "Unassigned (Määramata)",
+        "meaning": "Vestlused, mida keegi pole veel võtnud."
+      },
+      {
+        "term": "Needs reply (Vajab vastust)",
+        "meaning": "Klient kirjutas viimasena ja ootab vastust."
+      },
+      {
+        "term": "Waiting on customer (Ootab klienti)",
+        "meaning": "Teie vastasite ja ootate nende vastust."
+      },
+      {
+        "term": "Resolved (Lahendatud)",
+        "meaning": "Meeskonnaliige märkis selle tehtuks."
+      },
+      {
+        "term": "Closed after inactivity (Suletud tegevusetuse tõttu)",
+        "meaning": "See suleti ise pärast aega ilma sõnumiteta."
+      },
+      {
+        "term": "Lifecycle (Elutsükkel)",
+        "meaning": "Etapp, milles klient on, potentsiaalsest kliendist kliendini, nagu teie CRM seda nimetab."
+      },
+      {
+        "term": "Delivery unconfirmed (Kohaletoimetamine kinnitamata)",
+        "meaning": "Kanal võttis teie vastuse vastu, kuid ei öelnud kunagi, kas see kohale jõudis."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "Administraatorid ühendavad kanalid; kõik meeskonnaliikmed saavad vastata, vestlusi määrata ja lahendada.",
+      "Agent saadab ühele vestlusele tunnis ja päevas ainult piiratud arvu automaatseid vastuseid, seejärel peatub ja ütleb seda.",
+      "Facebook ja Instagram lubavad vastata ainult 24 tunni jooksul pärast kliendi viimast sõnumit. Vastuskast ütleb, kui see aeg on möödas.",
+      "Teie enda ühendatud postkastid on samas menüüs jaotises <strong>Mailboxes</strong>. Need on teie isiklik post, mitte meeskonna postkast."
+    ]
+  }
+}

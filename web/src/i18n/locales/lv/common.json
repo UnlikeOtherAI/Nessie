@@ -36,7 +36,7 @@
         },
         "crm": {
           "label": "CRM un klientu kanāli",
-          "summary": "Tālruņa numuri, WhatsApp, īsziņas, kopīgas pastkastes, jaunumu vēstules, sociālie tīkli."
+          "summary": "Tīmekļa tērzēšana, īsziņas, kopīgas pastkastes, jaunumu vēstules, sociālie tīkli."
         },
         "employees": {
           "label": "Digitālie darbinieki",
@@ -130,8 +130,33 @@
     },
     "crm": {
       "navLabel": "CRM un klientu kanāli",
-      "title": "CRM, tālruņa numuri un visi klientu kanāli",
-      "summary": "Viena CRM sistēma cilvēkiem un aģentiem ar tālruņa numuriem, WhatsApp, īsziņām, kopīgām pastkastēm, jaunumu vēstulēm un sociālajiem tīkliem."
+      "title": "CRM un katrs klientu kanāls, kopīgs ar jūsu aģentiem",
+      "summary": "Viens CRM cilvēkiem un aģentiem, ar tīmekļa tērzēšanu, īsziņām, Facebook, Instagram, kopīgām pastkastēm, jaunumu vēstulēm un sociālajiem medijiem."
+    },
+    "docsClients": {
+      "navLabel": "Clients iesūtne",
+      "title": "Atbildiet klientiem Clients iesūtnē",
+      "summary": "Atbildiet, piešķiriet un atrisiniet klientu sarunas no visiem kanāliem, ar aģentiem blakus."
+    },
+    "docsCrm": {
+      "navLabel": "Kontakti un CRM",
+      "title": "Kontakti un CRM",
+      "summary": "Pievienojiet un importējiet kontaktus, veidojiet sarakstus un strādājiet ar to cilvēku un uzņēmumu ierakstiem, kuriem sniedzat pakalpojumus."
+    },
+    "docsChannels": {
+      "navLabel": "Klientu kanāli",
+      "title": "Pieslēdziet klientu kanālus",
+      "summary": "Savienojiet tīmekļa tērzēšanu, Facebook, Instagram, kopīgu e-pastu un īsziņas ar Clients un izvēlieties, kas atbild."
+    },
+    "docsNewsletters": {
+      "navLabel": "Jaunumi un veidlapas",
+      "title": "Jaunumu vēstules, pierakstīšanās veidlapas un kontaktu veidlapas",
+      "summary": "Veidojiet un sūtiet jaunumu vēstuli kontaktu sarakstam, skatiet, kā tā veicās, un savāciet pierakstīšanās un ziņas savā tīmekļa vietnē."
+    },
+    "docsOutreach": {
+      "navLabel": "Izsūtījumi un Outbox",
+      "title": "Izsūtījumi un Outbox",
+      "summary": "Nosūtiet vienu ziņu visam sarakstam pa īsziņu vai e-pastu un pārbaudiet aģentu sagatavotās ziņas, pirms tās iet ārā."
     },
     "employees": {
       "navLabel": "Digitālie darbinieki",

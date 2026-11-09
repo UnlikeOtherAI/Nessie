@@ -36,7 +36,7 @@
         },
         "crm": {
           "label": "CRM ja asiakaskanavat",
-          "summary": "Puhelinnumerot, WhatsApp, tekstiviestit, jaetut postilaatikot, uutiskirjeet ja some."
+          "summary": "Verkkosivun chat, tekstiviestit, jaetut postilaatikot, uutiskirjeet, sosiaalinen media."
         },
         "employees": {
           "label": "Digitaaliset työntekijät",
@@ -130,8 +130,33 @@
     },
     "crm": {
       "navLabel": "CRM ja asiakaskanavat",
-      "title": "CRM, puhelinnumerot ja kaikki asiakaskanavat",
-      "summary": "Yksi CRM ihmisille ja agenteille, jossa ovat puhelinnumerot, WhatsApp, tekstiviestit, jaetut postilaatikot, uutiskirjeet ja sosiaalinen media."
+      "title": "CRM ja kaikki asiakaskanavat, jaettuna agenttiesi kanssa",
+      "summary": "Yksi CRM ihmisille ja agenteille, mukana verkkosivun chat, tekstiviestit, Facebook, Instagram, jaetut postilaatikot, uutiskirjeet ja sosiaalinen media."
+    },
+    "docsClients": {
+      "navLabel": "Clients-saapuneet",
+      "title": "Vastaa asiakkaille Clients-saapuneissa",
+      "summary": "Vastaa, osoita ja merkitse valmiiksi asiakaskeskustelut kaikista kanavista. Agentit ovat mukana samassa näkymässä."
+    },
+    "docsCrm": {
+      "navLabel": "Yhteystiedot ja CRM",
+      "title": "Yhteystiedot ja CRM",
+      "summary": "Lisää ja tuo yhteystietoja, pidä listoja ja työskentele palvelemiesi ihmisten ja yritysten tietueissa."
+    },
+    "docsChannels": {
+      "navLabel": "Asiakaskanavat",
+      "title": "Yhdistä asiakaskanavat",
+      "summary": "Tuo verkkosivun chat, Facebook, Instagram, jaettu sähköposti ja tekstiviestit Clientsiin ja valitse, kuka vastaa."
+    },
+    "docsNewsletters": {
+      "navLabel": "Uutiskirjeet ja lomakkeet",
+      "title": "Uutiskirjeet, tilauslomakkeet ja yhteydenottolomakkeet",
+      "summary": "Rakenna ja lähetä uutiskirje yhteyslistalle, katso, miten se onnistui, ja kerää tilauksia ja viestejä verkkosivultasi."
+    },
+    "docsOutreach": {
+      "navLabel": "Yhteydenotot ja Outbox",
+      "title": "Yhteydenotot ja Outbox",
+      "summary": "Lähetä yksi viesti koko listalle tekstiviestinä tai sähköpostina ja tarkista agenttien valmistelemat viestit ennen lähettämistä."
     },
     "employees": {
       "navLabel": "Digitaaliset työntekijät",

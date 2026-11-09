@@ -1,0 +1,123 @@
+{
+  "purpose": {
+    "title": "Mire való",
+    "text": [
+      "A csatorna egy cím, amelyre az ügyfelei írnak: egy csevegőbuborék a weboldalán, a Facebook-oldala vagy Instagram-fiókja, egy közös e-mail cím vagy egy mobilszám. Csatlakoztassa egyszer, és az üzenetei megérkeznek a Clients postafiókba, ahol a csapata és a csatornára helyezett ügynökök válaszolnak rájuk."
+    ]
+  },
+  "where": {
+    "title": "Hol találja",
+    "items": [
+      "Az <strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong> listázza az összes csatornát, tetején az <strong>Add channel</strong> gombbal.",
+      "A Clients menüben minden csatornának saját sora van az <strong>Inbox</strong> › <strong>Accounts</strong> alatt.",
+      "A mobilszámok az <strong>Admin</strong> › <strong>Phone numbers</strong> alatt, a közös e-mail címek pedig az <strong>Admin</strong> › <strong>Email addresses</strong> alatt vannak."
+    ]
+  },
+  "before": {
+    "title": "Mielőtt elkezdi",
+    "items": [
+      "Csatorna hozzáadásához szervezeti tulajdonos vagy adminisztrátor kell.",
+      "Facebookhoz és Instagramhoz: egy Facebook-oldal, amelyet a Messaging feladattal kezel, és Instagramhoz egy ahhoz az oldalhoz kapcsolt professzionális fiók.",
+      "E-mailhez: egy közös csapat-cím, amely az <strong>Admin</strong> › <strong>Email addresses</strong> alatt van csatlakoztatva."
+    ]
+  },
+  "websiteChat": {
+    "title": "Csevegés elhelyezése a weboldalán",
+    "steps": [
+      "Lépjen a <strong>Channels</strong>-hez, nyomja meg az <strong>Add channel</strong> gombot, és válassza az <strong>Add website chat</strong> lehetőséget.",
+      "Adjon egy <strong>Name</strong>-et, adja meg a weboldalát, ha akarja, és nyomja meg a <strong>Create</strong> gombot. Megnyílik a dizájnoldal élő előnézettel.",
+      "A <strong>Make it yours</strong> alatt válassza ki a színt, az ikont, a sarkot, a gomb szövegét és az üdvözlő üzenetet.",
+      "A <strong>Before they write</strong> alatt döntse el, kérjen-e nevet és e-mailt, és hogy a látogatóknak el kell-e fogadniuk a feltételeit.",
+      "A <strong>Who answers</strong> alatt adja hozzá azokat, akik válaszolnak, és az <strong>Answers from these folders</strong> alatt a Documents mappákat, amelyekből az ügynök válaszolhat. Mappa nélkül minden csevegés a csapatához kerül.",
+      "A <strong>Keep it safe</strong> alatt adja hozzá a weboldalát az <strong>Allowed websites</strong>-hez, és állítsa be, hány automatikus választ küldhet naponta.",
+      "A <strong>Put it on your website</strong> alatt nyomja meg a <strong>Copy code</strong> gombot, és illessze be a sort a weboldalára, a záró body-címke elé."
+    ],
+    "after": "Az oldalon a <strong>Live on …</strong> felirat látszik, amint a buborék betöltődik a weboldalán. Az üzenetek a Clients postafiókba érkeznek.",
+    "figure": {
+      "alt": "A weboldali csevegés dizájnoldala: a lépések balra, a csevegőbuborék és -panel élő előnézete jobbra.",
+      "caption": "Tervezze meg a buborékot, és nézze meg úgy, ahogy a látogatók látják, majd másoljon egy kódsort."
+    }
+  },
+  "meta": {
+    "title": "Facebook és Instagram csatlakoztatása",
+    "steps": [
+      "Az <strong>Add channel</strong> alatt nyomja meg a <strong>Connect</strong> gombot a <strong>Facebook &amp; Instagram</strong> mellett, és jelentkezzen be a Facebookkal.",
+      "Vissza a Nessie-ben jelölje be a <strong>Facebook messages</strong> és az <strong>Instagram messages</strong> lehetőséget minden kívánt oldalhoz.",
+      "Hagyja bekapcsolva a <strong>Send replies from Nessie</strong> lehetőséget, hogy a postafiókból válaszoljon. Kapcsolja ki, ha egyelőre csak olvasni szeretne – és ha más eszköz már válaszol ezekre a fiókokra, előbb azt kapcsolja ki, hogy az ügyfelek ne kapjanak két választ.",
+      "Nyomja meg azt a gombot, amely a bejelölt csatornákat számolja, például a <strong>Connect 2 channels</strong>-t. Az első csatorna oldala megnyílik."
+    ],
+    "after": "Instagramhoz kapcsolja be az <strong>Allow access to messages</strong> lehetőséget az Instagram-alkalmazásban, a Message controls alatt, különben nem érkeznek üzenetek. A Nessie csak a privát üzeneteket kezeli, nem a bejegyzéseket vagy a kommenteket."
+  },
+  "email": {
+    "title": "Közös e-mail cím megválaszolása",
+    "steps": [
+      "Az <strong>Add channel</strong> alatt az <strong>Email</strong> mellett nyomja meg a <strong>Choose mailbox</strong> gombot, válassza ki a csapat postafiókját, és nyomja meg az <strong>Add mailbox</strong> gombot. A csapat minden tagja olvashatja ezután a közös üzeneteket.",
+      "A csatorna <strong>Read only</strong> állapotban indul. Amikor egyébként már senki nem válaszol erről a címről, töltse ki a <strong>Start sending from Nessie</strong> részt, és nyomja meg az <strong>Activate sending</strong> gombot.",
+      "A <strong>Reads incoming mail as</strong> alatt válasszon valakit, aki a csapatban marad; a Nessie az ő jogosultságaival olvassa a postafiókot."
+    ],
+    "after": "E-mailben egy ügynök készíti elő a válaszokat, és egy személy mindig megnyomja a Send gombot."
+  },
+  "sms": {
+    "title": "Mobilszám hozzáadása",
+    "text": [
+      "Egy szervezeti tulajdonos vagy adminisztrátor az <strong>Admin</strong> › <strong>Phone numbers</strong> › <strong>Add number</strong> alatt ad hozzá egy számot: válassza ki a vállalkozást és az országot, küldje el az ország kérelmét, várja meg a jóváhagyást, majd válasszon egy számot, és fizessen érte havonta. Válassza ki a csapatot, amely használja, és a <strong>Where should incoming texts go?</strong> alatt válassza a <strong>Clients inbox</strong>-ot vagy egy ügynököt.",
+      "Az SMS-ek a csapat előre fizetett kreditjeiből fizetődnek. A szerverének be kell lennie állítva az SMS-küldéshez; ha nincs, az oldal ezt megmondja."
+    ]
+  },
+  "agents": {
+    "title": "Válassza ki, ki válaszol",
+    "text": [
+      "A csatorna oldalán a <strong>Who can answer</strong> listázza az embereket: a <strong>Responder</strong> olvas és válaszol, a <strong>Manager</strong> dönt arról is, ki fér hozzá és hogyan van beállítva a csatorna. Nyomja meg az <strong>Add a person</strong>-t, válasszon egy <strong>Role</strong>-t, és nyomja meg az <strong>Add access</strong>-t.",
+      "Az <strong>Agents</strong> alatt nyomja meg a <strong>Choose an agent</strong>-et, válassza ki a szerepét, és nyomja meg az <strong>Add agent</strong>-et. Csatornánként egy ügynök fogalmaz vagy válaszol. A csapat bármely tagja bármikor átveheti tőle a beszélgetést."
+    ],
+    "figure": {
+      "alt": "A csatorna oldalának Agents része, egy automatikusan válaszoló ügynökkel és a három választható szerepkörrel.",
+      "caption": "A csatornán minden ügynöknek egy szerepe van, a kérésre segítéstől az automatikus válaszig."
+    }
+  },
+  "services": {
+    "title": "Engedje, hogy az ügyfelek kérjenek dolgokat",
+    "text": [
+      "A szolgáltatás olyasmi, amit az ügyfél a csatorna ügynökétől kérhet, például asztalfoglalás vagy rendelés-keresés. A <strong>Services</strong> alatt nyomja meg az <strong>Add service</strong>-t, nevezze el, írja meg a <strong>Steps</strong>-et, sorolja fel a <strong>Details the customer gives</strong> adatokat, és válassza ki, mit használhat, és hogy csak keres-e vagy módosít-e valamit. Jelölje be az <strong>A person approves each request</strong> lehetőséget, hogy minden kérést lássa, mielőtt lefut. A csatornának előbb ügynök kell."
+    ]
+  },
+  "words": {
+    "title": "Mit jelentenek a szavak",
+    "terms": [
+      {
+        "term": "Helps when asked (Kérésre segít)",
+        "meaning": "Az ügynök olvas és fogalmaz, ha valaki kéri. Egy személy jóváhagy mindent, amit küld."
+      },
+      {
+        "term": "Drafts for approval (Vázlat jóváhagyásra)",
+        "meaning": "Az ügynök minden új üzenetre fogalmaz választ. Egy személy minden választ jóváhagy."
+      },
+      {
+        "term": "Replies automatically (Automatikusan válaszol)",
+        "meaning": "Az ügynök magától válaszol az új üzenetekre."
+      },
+      {
+        "term": "On request · Draft (Kérésre · Vázlat)",
+        "meaning": "A két szerep e-mailnél. Az ügynök készíti elő a válaszokat; egy személy átnézi és megnyomja a Send gombot."
+      },
+      {
+        "term": "Read only (Csak olvasás)",
+        "meaning": "Az üzenetek érkeznek, de a Nessie-ből még senki nem tud válaszolni."
+      },
+      {
+        "term": "Needs reconnecting (Újracsatlakoztatást igényel)",
+        "meaning": "A szolgáltatás már nem fogadja el a Nessie hozzáférését. Nyomja meg a <strong>Reconnect</strong>-et."
+      }
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "A WhatsApp még nem elérhető Clients-csatornaként.",
+      "A Facebook és az Instagram az ügyfél utolsó üzenetétől számított 24 órán belül engedi a választ.",
+      "A weboldali csevegés ügynöke csak az Ön által választott mappákat olvassa, bárhol máshol bármit is láthatna.",
+      "Egy ügynök egy beszélgetésben legfeljebb 8 automatikus választ küld óránként és 30-at naponta.",
+      "Az Ön nevén csatlakoztatott postafiókok, a <strong>Mailboxes</strong> alatti <strong>Connect a mailbox</strong>-szal, az Ön saját levelei. Nem csapatcsatornák."
+    ]
+  }
+}

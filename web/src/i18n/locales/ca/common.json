@@ -36,7 +36,7 @@
         },
         "crm": {
           "label": "CRM i canals de clients",
-          "summary": "Números de telèfon, WhatsApp, SMS, bústies compartides, butlletins i xarxes socials."
+          "summary": "Xat del web, text, bústies compartides, newsletters, xarxes socials."
         },
         "employees": {
           "label": "Empleats digitals",
@@ -130,8 +130,33 @@
     },
     "crm": {
       "navLabel": "CRM i canals de clients",
-      "title": "CRM, números de telèfon i tots els canals de clients",
-      "summary": "Un sol CRM per a persones i agents, amb números de telèfon, WhatsApp, SMS, bústies compartides, butlletins i xarxes socials."
+      "title": "Un CRM i tots els canals de clients, compartits amb els teus agents",
+      "summary": "Un CRM per a persones i agents, amb xat del web, missatges de text, Facebook, Instagram, bústies compartides, newsletters i xarxes socials."
+    },
+    "docsClients": {
+      "navLabel": "Safata de Clients",
+      "title": "Respon els clients a la safata de Clients",
+      "summary": "Respon, assigna i resol converses de clients de tots els canals, amb els teus agents al costat."
+    },
+    "docsCrm": {
+      "navLabel": "Contactes i el CRM",
+      "title": "Contactes i el CRM",
+      "summary": "Afegeix i importa contactes, mantén llistes i treballa els registres de les persones i empreses a qui atens."
+    },
+    "docsChannels": {
+      "navLabel": "Canals de clients",
+      "title": "Connecta canals de clients",
+      "summary": "Porta el xat del web, Facebook, Instagram, el correu compartit i els missatges de text a Clients, i tria qui respon."
+    },
+    "docsNewsletters": {
+      "navLabel": "Newsletters i formularis",
+      "title": "Newsletters, formularis d'inscripció i formularis de contacte",
+      "summary": "Crea i envia una newsletter a una llista de contactes, mira com ha anat, i recull inscripcions i missatges al teu lloc web."
+    },
+    "docsOutreach": {
+      "navLabel": "Enviaments massius i la Outbox",
+      "title": "Enviaments massius i la Outbox",
+      "summary": "Envia un missatge a una llista sencera per text o correu, i revisa els missatges que han preparat els agents abans que surtin."
     },
     "employees": {
       "navLabel": "Empleats digitals",

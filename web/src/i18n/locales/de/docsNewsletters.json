@@ -1,0 +1,118 @@
+{
+  "purpose": {
+    "title": "Wofür es da ist",
+    "text": [
+      "Ein Newsletter ist eine gestaltete E-Mail, die einmal an eine Kontaktliste gesendet wird, und zwar aus Ihrem eigenen Postfach. Sie bauen ihn aus Blöcken, testen ihn in Ihrem eigenen Posteingang, senden oder planen ihn und sehen, wer ihn geöffnet hat, was angeklickt wurde und wer sich abgemeldet hat.",
+      "Anmeldeformulare und Kontaktformulare sind der Weg, auf dem Menschen von Ihrer Website auf Ihre Listen kommen. Ein Agent kann eine Kampagne für Sie vorbereiten, gesendet wird sie aber nur von einer Person."
+    ]
+  },
+  "where": {
+    "title": "Wo Sie es finden",
+    "items": [
+      "<strong>Klienten</strong> › <strong>Newsletter</strong> hat vier Zeilen: <strong>Kampagnen</strong>, <strong>Leistung</strong>, <strong>Anmeldeformulare</strong> und <strong>Einstellungen</strong>.",
+      "<strong>Klienten</strong> › <strong>Kontakte</strong> › <strong>Kontaktformulare</strong> enthält die Formulare, über die Menschen Ihnen schreiben.",
+      "Öffnen Sie eine Kontaktliste und klicken Sie auf <strong>Newsletter an diese Liste senden</strong> oder <strong>Anmeldeformular für diese Liste</strong>, dann ist die Liste schon ausgewählt."
+    ]
+  },
+  "before": {
+    "title": "Bevor Sie anfangen",
+    "items": [
+      "Ein Team-Postfach zum Senden, verbunden unter <strong>Admin</strong> › <strong>E-Mail-Adressen</strong>. Antworten gehen an dieses Postfach zurück.",
+      "Eine Kontaktliste. Siehe <lists>Kontakte und das CRM</lists>.",
+      "Ihre Postanschrift unter <strong>Newsletter</strong> › <strong>Einstellungen</strong> › <strong>Versand</strong>. Sie steht in der Fußzeile jeder E-Mail."
+    ]
+  },
+  "campaign": {
+    "title": "Eine Kampagne schreiben und senden",
+    "steps": [
+      "Gehen Sie zu <strong>Klienten</strong> › <strong>Newsletter</strong> › <strong>Kampagnen</strong> und klicken Sie auf <strong>Neue Kampagne</strong>.",
+      "Tragen Sie unter <strong>Name</strong> einen Namen für Ihr Team ein, wählen Sie unter <strong>Senden an</strong> die Empfänger, wählen Sie unter <strong>Beginnen mit</strong> ein Layout oder Design und klicken Sie auf <strong>Kampagne erstellen</strong>.",
+      "Die Kampagnenseite listet unter <strong>Vor dem Senden prüfen</strong> auf, was noch fehlt. Wählen Sie die Adresse unter <strong>Von</strong> und schreiben Sie <strong>Betreff</strong> und <strong>Vorschautext</strong>.",
+      "Klicken Sie auf <strong>E-Mail schreiben</strong>. Der Editor öffnet sich.",
+      "Fügen Sie Blöcke hinzu — <strong>Überschrift</strong>, <strong>Text</strong>, <strong>Bild</strong>, <strong>Schaltfläche</strong>, <strong>Spalten</strong> und mehr — und legen Sie unter <strong>E-Mail-Stil</strong> Schriften und Farben fest. Es wird laufend gespeichert. Mit <strong>Fertig</strong> gehen Sie zurück.",
+      "Klicken Sie auf <strong>Test an meinen Posteingang senden</strong> und lesen Sie die E-Mail so, wie ein Empfänger sie liest.",
+      "Klicken Sie auf <strong>Senden…</strong>. Nessie liest die Liste ein und zeigt, wer ausgelassen wird und warum. Klicken Sie auf <strong>An … Personen senden</strong> oder wählen Sie mit <strong>Planen…</strong> einen Zeitpunkt."
+    ],
+    "after": "E-Mails gehen mit etwa zwanzig pro Minute hinaus. Eine gesendete E-Mail lässt sich nicht zurückholen, und eine gesendete Kampagne lässt sich nicht bearbeiten; mit <strong>Duplizieren</strong> starten Sie daraus eine neue.",
+    "figure": {
+      "alt": "Der Newsletter-Editor mit einer E-Mail aus Überschrift, Bild, Text und Schaltfläche und der Liste der Blöcke daneben.",
+      "caption": "Der Editor: links die Blöcke, in der Mitte die E-Mail, wie sie aussehen wird."
+    }
+  },
+  "report": {
+    "title": "Sehen, wie eine Kampagne lief",
+    "text": [
+      "Öffnen Sie eine gesendete Kampagne. Die <strong>Übersicht</strong> zeigt, wie viele geöffnet, geklickt, sich abgemeldet haben und wie viele nicht zugestellt wurden, jeweils im Vergleich zu Ihrem Durchschnitt, dazu die ersten 24 Stunden, welche Links angeklickt wurden und warum Menschen gegangen sind. <strong>Empfänger</strong> listet jede Person und ihr Verhalten auf, und mit <strong>Anzeigen</strong> grenzen Sie ein, etwa auf alle, die nicht geöffnet haben.",
+      "<strong>Erneut senden…</strong> sendet die Kampagne noch einmal an Personen, die seither der Liste beigetreten sind, oder an Personen, die sie nicht geöffnet haben. <strong>Newsletter</strong> › <strong>Leistung</strong> vergleicht alle Ihre Kampagnen über einen Zeitraum Ihrer Wahl."
+    ],
+    "figure": {
+      "alt": "Der Bericht einer gesendeten Kampagne mit Kacheln für geöffnet, geklickt, abgemeldet und nicht zugestellt sowie einem Diagramm der ersten 24 Stunden.",
+      "caption": "Der Bericht vergleicht jede Kampagne mit Ihrem Durchschnitt."
+    }
+  },
+  "followUp": {
+    "title": "Einen Agenten nachfassen lassen",
+    "text": [
+      "Bei einer Kampagne nennt <strong>Wer nachfasst</strong> einen Agenten oder <strong>Niemand</strong>. Der Agent erfährt gebündelt, wer geöffnet, geklickt oder sich abgemeldet hat, und kann diese Personen anschreiben. Alles, was er senden möchte, wartet auf die Freigabe einer Person. Einen Standard für jeden Newsletter oder einen pro Liste legen Sie unter <strong>Einstellungen</strong> › <strong>Wer nachfasst</strong> fest."
+    ]
+  },
+  "signup": {
+    "title": "Anmeldungen auf Ihrer Website sammeln",
+    "steps": [
+      "Gehen Sie zu <strong>Newsletter</strong> › <strong>Anmeldeformulare</strong> und klicken Sie auf <strong>Neues Anmeldeformular</strong>.",
+      "Wählen Sie unter <strong>Personen kommen in</strong> die Liste, zu der Menschen hinzukommen — oder lassen Sie das Formular eine eigene neue Liste bekommen — und die <strong>Sprache</strong>. Klicken Sie auf <strong>Formular erstellen</strong>.",
+      "Schreiben Sie auf dem Tab <strong>Formular</strong>, was das Formular sagt, fügen Sie bei Bedarf ein Feld für Vor- oder Nachnamen hinzu, wählen Sie ein <strong>Aussehen</strong> und das Postfach, von dem die Bestätigungs-E-Mail kommt.",
+      "Klicken Sie unter <strong>Auf Ihrer Website einbinden</strong> auf <strong>Code kopieren</strong> und fügen Sie ihn in Ihre Website ein, oder teilen Sie den <strong>Link zum Formular</strong>, den Nessie hostet."
+    ],
+    "after": "Jede Anmeldung wird per E-Mail bestätigt, bevor sie zählt, damit niemand durch das Eintippen seiner Adresse durch andere aufgenommen wird. Der Tab <strong>Anmeldungen</strong> zeigt jede einzelne, markiert Wegwerf-Adressen oder verdächtige Anmeldungen und kann die Bestätigung erneut senden."
+  },
+  "contact": {
+    "title": "Nachrichten über ein Kontaktformular annehmen",
+    "steps": [
+      "Gehen Sie zu <strong>Kontakte</strong> › <strong>Kontaktformulare</strong> und klicken Sie auf <strong>Neues Kontaktformular</strong>.",
+      "Wählen Sie die Liste, zu der Menschen hinzukommen, und die <strong>Sprache</strong>, und klicken Sie dann auf <strong>Formular erstellen</strong>.",
+      "Legen Sie auf dem Tab <strong>Formular</strong> die <strong>Felder</strong> fest — E-Mail, Name, Telefon, Nachricht, Auswahlfelder, Kontrollkästchen — und bestimmen Sie unter <strong>Dieses Postfach benachrichtigen</strong>, wer zu jeder Nachricht eine E-Mail bekommt.",
+      "Kopieren Sie den Code unter <strong>Auf Ihrer Website einbinden</strong> oder teilen Sie den Link."
+    ],
+    "after": "Jede Nachricht wird auf dem Tab <strong>Nachrichten</strong> aufbewahrt, und die Person wird einem Datensatz in Ihrem CRM zugeordnet oder neu angelegt. Das Kontrollkästchen für Marketing ist nie verpflichtend. Wer es anhakt, bekommt eine Bestätigungs-E-Mail, und Kampagnen erreichen ihn erst nach der Bestätigung."
+  },
+  "words": {
+    "title": "Was die Begriffe bedeuten",
+    "terms": [
+      {
+        "term": "Entwurf",
+        "meaning": "Eine Kampagne, die gerade geschrieben wird. Sie wird von selbst gespeichert, und nichts wird gesendet."
+      },
+      {
+        "term": "Geplant",
+        "meaning": "Sie geht zum angezeigten Zeitpunkt hinaus. Mit <strong>Planung aufheben</strong> wird sie wieder zum Entwurf."
+      },
+      {
+        "term": "Wird gesendet",
+        "meaning": "Sie geht gerade hinaus, mit der Zahl der bisher gesendeten."
+      },
+      {
+        "term": "Pausiert",
+        "meaning": "Ihr Mail-Anbieter hat um eine Pause gebeten, oder das Postfach war nicht erreichbar. Die Seite sagt, wann es weitergeht."
+      },
+      {
+        "term": "Ausgelassen",
+        "meaning": "Auf der Liste, aber nicht angeschrieben: abgemeldet, Marketing abgelehnt, früher nicht zugestellt, keine Adresse oder doppelte Adresse."
+      },
+      {
+        "term": "Nimmt Anmeldungen an",
+        "meaning": "Das Anmeldeformular funktioniert. Es hört auf, wenn es keine Liste oder kein Postfach für die Bestätigung hat."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gut zu wissen",
+    "items": [
+      "Jede E-Mail trägt eine Fußzeile mit einem Abmeldelink für die Liste und für alle Newsletter Ihres Teams. Die Abmeldung wirkt sofort.",
+      "Die E-Mail wird in der Sprache gesendet, in der Sie sie schreiben. Nur die Fußzeile folgt der für den Absender eingestellten Sprache.",
+      "Alle im Team können an die Listen des Teams schreiben und senden, und zwar aus einem Postfach, von dem sie senden dürfen.",
+      "Bilder stammen aus einem Ordner in Dokumenten, den Sie unter <strong>Einstellungen</strong> › <strong>Bilder</strong> wählen.",
+      "Um Bots auf Ihren Formularen abzuwehren, fügen Sie unter <strong>Einstellungen</strong> › <strong>Spamschutz</strong> Cloudflare Turnstile oder hCaptcha hinzu."
+    ]
+  }
+}

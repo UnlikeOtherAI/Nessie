@@ -1,0 +1,130 @@
+{
+  "purpose": {
+    "title": "用途",
+    "text": [
+      "多くのお客様に、誰かが同じメッセージを何十回も入力せずに送る方法が二つあります。<strong>アウトリーチのバッチ</strong>は、一つのテキストまたはメールのチャネルから、連絡先リスト全員に送る短いメッセージ一つです。確認して一度だけ送信します。<strong>Outbox</strong> には、エージェントが一人ずつ書いたメッセージが入ります。例えば、見つけた喫茶店ごとの紹介文などです。それを一件ずつ確認します。",
+      "人が送信するか予約するまで、何も送信されません。リスト全体に向けたデザインされたメールには、代わりに <newsletters>ニュースレター</newsletters> を使ってください。"
+    ]
+  },
+  "where": {
+    "title": "場所",
+    "items": [
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Batches</strong> には、すべてのバッチが表示されます。上部に <strong>New batch</strong> があります。",
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong> には、チームが再利用する文面があります。",
+      "<strong>Contacts</strong> の下で連絡先リストを開き、<strong>Message this list…</strong> を押すと、そのリスト向けのバッチを開始できます。画面が狭い場合は <strong>More</strong> の下にあります。",
+      "<strong>Clients</strong> › <strong>Outbox</strong> は受信トレイの上にあります: <strong>To review</strong>、<strong>Scheduled</strong>、<strong>With the agent</strong>、<strong>Sent</strong>、<strong>Skipped</strong>。",
+      "エージェントがメッセージを準備すると、そのカードが会話内に表示され、<strong>Review in the Outbox</strong> があります。"
+    ]
+  },
+  "before": {
+    "title": "始める前に",
+    "items": [
+      "Clients に接続されたテキストまたはメールのチャネルと、そこで返信する権限。<channels>Customer channels</channels> を参照してください。",
+      "連絡したい人を含む連絡先リスト。<lists>Contacts and the CRM</lists> を参照してください。",
+      "マーケティングメッセージの場合、各人のレコードで同意が確認されていること。同意のない人は、あなたのために除外されます。"
+    ]
+  },
+  "batch": {
+    "title": "リストにメッセージを送る",
+    "steps": [
+      "<strong>Clients</strong> › <strong>Outreach</strong> に進み、<strong>New batch</strong> を押します。",
+      "<strong>Name</strong> を付けます。チーム内でのみ表示されます。",
+      "<strong>Send from</strong> でチャネルを、<strong>To</strong> で連絡先リストを選びます。",
+      "<strong>Purpose</strong> を選びます。<strong>Marketing</strong> は、マーケティングへの同意が確認された人にのみ届きます。<strong>Service</strong> は、閉店などの人が知るべき情報のためのもので、STOP と返信した人には決して届きません。",
+      "承認済みのテンプレートを選ぶか、<strong>Write my own message</strong> を選んで自分で書きます。メールには <strong>Subject</strong> も必要です。名前などのフィールドを追加すると、一人ひとりに個別のメッセージが届きます。",
+      "<strong>Create draft</strong> を押します。バッチのページが開き、変更内容がすべて保存されます。",
+      "一人ひとりに、その人の言語で届くようにするには、<strong>Translate for each person</strong> をオンにします。<strong>When</strong> で <strong>As soon as I press Send</strong> または <strong>At a time I choose</strong> を選びます。",
+      "<strong>Review…</strong> を押します。Nessie はリストを読み、誰に届き、誰に届かないか、その理由、各言語の見本一件、推定費用を表示します。",
+      "<strong>Send to … people</strong> を押すか、時刻を選んでいれば <strong>Schedule for … people</strong> を押します。"
+    ],
+    "after": "メッセージは 1 分に数件ずつ送られ、ページを離れても構いません。各メッセージは通常の会話なので、返信は Clients の受信トレイに届き、どのバッチから来たかが表示されます。",
+    "figure": {
+      "alt": "バッチの Review and send ダイアログ。チャネル、受信者、除外された人、各言語のサンプルメッセージが表示されています。",
+      "caption": "Review では、送信前に各言語で何と書かれるか、誰が除外されるかを正確に確認できます。"
+    }
+  },
+  "delivery": {
+    "title": "送信中のバッチを追跡する",
+    "text": [
+      "<strong>Batches</strong> からバッチを開きます。ページには、送信済み、返信あり、失敗、未送信、未確認の件数が表示されます。<strong>Recipients</strong> には一人ずつ、何が起きたかが一覧表示されます。<strong>Show recipients</strong> で一覧を絞り込めます。行を開くと、その人との会話が開きます。",
+      "送信が止まった場合（例: テキストのクレジットが足りない）、ページにその理由が表示されます。原因を解消して <strong>Resume</strong> を押してください。プロバイダーの上限による一時停止は、自動で再開します。バッチを止めるには <strong>More</strong> › <strong>Stop sending</strong> を開きます。送信済みのメッセージは取り消せません。"
+    ]
+  },
+  "templates": {
+    "title": "テンプレートに文面を保存する",
+    "steps": [
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong> に進み、<strong>New template</strong> を押します。",
+      "<strong>Name</strong>、<strong>What it is for</strong>、<strong>Written first in</strong> を入力し、<strong>Create template</strong> を押します。",
+      "チャネルごとに文面を書きます。テキストは 1,600 文字まで可能です。メールには件名と本文があります。",
+      "<strong>Add a language</strong> を押すか、最初の言語で <strong>Translate…</strong> を使って、他の言語を追加します。",
+      "WhatsApp の場合は、文面のメニューを開いて <strong>Submit for approval</strong> を選びます。Meta はすべての WhatsApp の文面を確認してから、会話を開始できるようにします。"
+    ],
+    "after": "テンプレートは、受信トレイの返信に <strong>Insert template</strong> で挿入することもできます。"
+  },
+  "outbox": {
+    "title": "エージェントが準備したものを確認する",
+    "steps": [
+      "テキストまたはメールのチャネルでエージェントと会話し、送信ではなく、確認用にメッセージを準備するよう頼みます。",
+      "エージェントは、準備したメッセージの数を示すカードを投稿します。<strong>Review in the Outbox</strong> を押すか、<strong>Clients</strong> › <strong>Outbox</strong> › <strong>To review</strong> を開きます。",
+      "メッセージを開きます。<strong>Why this message</strong> には、宛先、エージェントがその人を選んだ理由、見つけた根拠が表示されます。",
+      "必要なら件名や本文を編集します。<strong>Undo my edits</strong> でエージェントの元の版に戻ります。",
+      "<strong>Send email</strong> または <strong>Send text</strong> を押すか、後で送るなら <strong>Schedule…</strong> を押します。次のメッセージが開きます。"
+    ],
+    "after": "内容が違う場合は、<strong>Send back to agent…</strong> で、あなたのメモを添えて書き直しを依頼できます。その指示は、同じ依頼によるすべてのメッセージに適用できます。<strong>Skip</strong> でメッセージを脇に置き、<strong>Review again</strong> で戻せます。",
+    "figure": {
+      "alt": "Outbox。確認待ちのメールの一覧があり、その横に一件が開かれて、エージェントがその人を選んだ理由が表示されています。",
+      "caption": "準備された各メッセージには、エージェントの理由と根拠が付いているので、すぐに判断できます。"
+    }
+  },
+  "words": {
+    "title": "用語の意味",
+    "terms": [
+      {
+        "term": "Draft (下書き)",
+        "meaning": "作成中のバッチ。何も送信されません。"
+      },
+      {
+        "term": "Proposed (提案中)",
+        "meaning": "エージェントがバッチを作成し、人の承認を待っています。"
+      },
+      {
+        "term": "Scheduled (予約済み)",
+        "meaning": "表示された時刻にバッチが送信されます。何かを変えるにはキャンセルしてください。"
+      },
+      {
+        "term": "Sending (送信中)",
+        "meaning": "メッセージが 1 分に数件ずつ送られています。"
+      },
+      {
+        "term": "Paused (一時停止)",
+        "meaning": "送信が止まっています。ページには、あなたを待つのか、自動で再開するのかが表示されます。"
+      },
+      {
+        "term": "Not sent (未送信)",
+        "meaning": "リストの人が除外されました。理由: STOP と返信した、同意がない、番号がない、または 24 時間以内のバッチがあった。"
+      },
+      {
+        "term": "Unconfirmed (未確認)",
+        "meaning": "プロバイダーがメッセージを受け付けたが、届いたかどうかを返さなかった状態。二重に届かないよう、再送されません。"
+      },
+      {
+        "term": "To review (確認待ち)",
+        "meaning": "Outbox で人の確認を待っている、準備済みのメッセージ。"
+      },
+      {
+        "term": "With the agent (エージェントの手元)",
+        "meaning": "メモを添えて送り返したメッセージで、エージェントの書き直しを待っている状態。"
+      }
+    ]
+  },
+  "good": {
+    "title": "知っておくと役立つこと",
+    "items": [
+      "一つのバッチは最大 500 人に届き、同じ人が 24 時間以内に二つ以上のバッチを受け取ることはありません。",
+      "マーケティングのテキストには配信停止のための一行が、マーケティングのメールには配信停止リンクが、自動で追加されます。",
+      "エージェントがバッチを提案すると、そのチャネルのマネージャーが、会話内のカードから承認します。",
+      "WhatsApp のバッチを設定し、テンプレートの承認を得ることはできますが、WhatsApp のバッチはまだ配信されません。それまでは、テキストまたはメールを使ってください。",
+      "Outbox はテキストとメールのチャネルで動作します。Personal Assistant は Outbox のメッセージを準備しません。準備するのはチャネル上のエージェントです。"
+    ]
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "purpose": {
+    "title": "Ne işe yarar",
+    "text": [
+      "Herkesin aynı mesajı kırk kez yazmasına gerek kalmadan çok sayıda müşteriye yazmanın iki yolu. Bir <strong>outreach batch</strong>, bir kişi listesindeki herkese, bir metin ya da e-posta kanalında gönderilen, kontrol edilip bir kez gönderilen kısa bir mesajdır. <strong>Outbox</strong>, bir ajanın her kişi için yazdığı mesajları tutar; örneğin bulduğu her kafeye bir tanıtım gibi, ve bunları tek tek kontrol edersiniz.",
+      "Bir kişi Send'e basıp ya da zamanlayana kadar hiçbir şey gönderilmez. Tüm bir liste için tasarlanmış bir e-posta gerekiyorsa bunun yerine bir <newsletters>bülten</newsletters> kullanın."
+    ]
+  },
+  "where": {
+    "title": "Nerede bulunur",
+    "items": [
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Batches</strong>, her grubu listeler; en üstte <strong>New batch</strong> bulunur.",
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong>, ekibin yeniden kullandığı metinleri tutar.",
+      "<strong>Contacts</strong> altında bir kişi listesini açın ve ona bir grup başlatmak için <strong>Message this list…</strong>'a basın. Dar bir ekranda <strong>More</strong> altındadır.",
+      "<strong>Clients</strong> › <strong>Outbox</strong>, gelen kutusunun üstündedir: <strong>To review</strong>, <strong>Scheduled</strong>, <strong>With the agent</strong>, <strong>Sent</strong> ve <strong>Skipped</strong>.",
+      "Bir ajan mesaj hazırladığında, konuşmanızdaki kartında <strong>Review in the Outbox</strong> bulunur."
+    ]
+  },
+  "before": {
+    "title": "Başlamadan önce",
+    "items": [
+      "Clients'a bağlı bir metin ya da e-posta kanalı ve o kanalda yanıt verme izni. Bkz. <channels>Müşteri kanalları</channels>.",
+      "Ulaşmak istediğiniz kişilerle bir kişi listesi. Bkz. <lists>Kişiler ve CRM</lists>.",
+      "Pazarlama mesajları için her kişinin kaydında onaylanmış izin. İzni olmayanlar sizin için dışarıda bırakılır."
+    ]
+  },
+  "batch": {
+    "title": "Bir listeye mesaj gönderin",
+    "steps": [
+      "<strong>Clients</strong> › <strong>Outreach</strong>'a gidin ve <strong>New batch</strong>'e basın.",
+      "Bir <strong>Name</strong> verin. Yalnızca ekibiniz görür.",
+      "<strong>Send from</strong> altında kanalı, <strong>To</strong> altında kişi listesini seçin.",
+      "<strong>Purpose</strong>'u seçin. <strong>Marketing</strong>, yalnızca pazarlama izni onaylanmış kişilere ulaşır. <strong>Service</strong>, bir kapanış gibi insanların bilmesi gereken şeyler içindir ve STOP yazmış kimseye asla ulaşmaz.",
+      "Onaylı bir şablon seçin ya da <strong>Write my own message</strong>'ı seçip kendiniz yazın. E-posta ayrıca bir <strong>Subject</strong> gerektirir. Ad gibi bir alan ekleyin; her kişi kendi mesajını alır.",
+      "<strong>Create draft</strong>'a basın. Grup sayfası açılır ve yaptığınız her değişikliği kaydeder.",
+      "Her kişiye kendi dilinde ulaşmak için <strong>Translate for each person</strong>'ı açın. <strong>When</strong> altında <strong>As soon as I press Send</strong> ya da <strong>At a time I choose</strong>'u seçin.",
+      "<strong>Review…</strong>'a basın. Nessie listeyi okur ve kimin alacağını, kimin almayacağını ve nedenini, her dilde bir örneği ve tahmini maliyeti gösterir.",
+      "<strong>Send to … people</strong>'a ya da bir zaman seçtiyseniz <strong>Schedule for … people</strong>'a basın."
+    ],
+    "after": "Mesajlar dakikada birkaç tane olarak gider ve sayfadan ayrılabilirsiniz. Her biri sıradan bir konuşmadır; bu yüzden bir yanıt Clients gelen kutusuna düşer ve hangi gruptan geldiği işaretlenir.",
+    "figure": {
+      "alt": "Bir grubun Review and send iletişim kutusu; kanalı, alıcıları, dışarıda bırakılan kişileri ve her dilde bir örnek mesajı gösterir.",
+      "caption": "Review, hiçbir şey gitmeden önce her dilin tam olarak ne söyleyeceğini ve kimin dışarıda kaldığını gösterir."
+    }
+  },
+  "delivery": {
+    "title": "Bir grup gönderilirken takip edin",
+    "text": [
+      "Grubu <strong>Batches</strong>'dan açın. Sayfa, gönderilen, yanıtlanan, başarısız olan, gönderilmeyen ve onaylanmayanları sayar; <strong>Recipients</strong> her kişiyi ve olanı listeler. <strong>Show recipients</strong> listeyi daraltır ve bir satır o kişinin konuşmasını açar.",
+      "Gönderim durursa — örneğin yeterli metin kredisi yoksa — sayfa nedenini söyler. Düzeltin ve <strong>Resume</strong>'a basın. Bir sağlayıcının sınırı yüzünden duraklatma kendiliğinden devam eder. Bir grubu durdurmak için <strong>More</strong> › <strong>Stop sending</strong>'i açın; zaten gönderilen mesajlar geri alınamaz."
+    ]
+  },
+  "templates": {
+    "title": "Metinleri şablonlarda tutun",
+    "steps": [
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong>'e gidin ve <strong>New template</strong>'e basın.",
+      "<strong>Name</strong>, <strong>What it is for</strong> ve <strong>Written first in</strong> alanlarını doldurun, ardından <strong>Create template</strong>'e basın.",
+      "Her kanal için metni yazın. Bir metin mesajı en fazla 1.600 karakter olabilir; bir e-postanın bir konusu ve bir iletisi vardır.",
+      "Diğer dilleri eklemek için <strong>Add a language</strong>'a basın ya da ilk dilde <strong>Translate…</strong>'ı kullanın.",
+      "WhatsApp için metnin menüsünü açın ve <strong>Submit for approval</strong>'ı seçin. Meta, bir konuşma başlatabilmeden önce her WhatsApp metnini kontrol eder."
+    ],
+    "after": "Bir şablon, gelen kutusunda <strong>Insert template</strong> ile bir yanıta da eklenebilir."
+  },
+  "outbox": {
+    "title": "Bir ajanın hazırladıklarını kontrol edin",
+    "steps": [
+      "Bir metin ya da e-posta kanalındaki bir ajanla konuşmada, mesajları göndermek yerine kontrol etmeniz için hazırlamasını isteyin.",
+      "Ajan, kaç tane hazırladığını söyleyen bir kart paylaşır. <strong>Review in the Outbox</strong>'a basın ya da <strong>Clients</strong> › <strong>Outbox</strong> › <strong>To review</strong>'u açın.",
+      "Bir mesajı açın. <strong>Why this message</strong>, kime gittiğini, ajanın onu neden seçtiğini ve bulduğu kanıtları gösterir.",
+      "İsterseniz konuyu ya da metni düzenleyin. <strong>Undo my edits</strong>, ajanın sürümünü geri koyar.",
+      "<strong>Send email</strong> ya da <strong>Send text</strong>'e basın ya da daha sonra göndermek için <strong>Schedule…</strong>'ı seçin. Bir sonraki mesaj açılır."
+    ],
+    "after": "Doğru değil mi? <strong>Send back to agent…</strong>, notunuzla birlikte yeniden yazım ister; bu, aynı istekten gelen tüm mesajlara uygulanabilir. <strong>Skip</strong> birini bir kenara koyar; <strong>Review again</strong> onu geri getirir.",
+    "figure": {
+      "alt": "Outbox; kontrol edilecek hazırlanmış e-postaların listesi ve yanında açık olan birinin, ajanın neden o kişiyi seçtiğini gösterdiği bir ekran.",
+      "caption": "Hazırlanan her mesaj ajanın nedenlerini ve kanıtlarını taşır; böylece hızlıca karar verebilirsiniz."
+    }
+  },
+  "words": {
+    "title": "Sözcüklerin anlamı",
+    "terms": [
+      {
+        "term": "Draft (Taslak)",
+        "meaning": "Hazırlanmakta olan bir grup. Hiçbir şey gönderilmez."
+      },
+      {
+        "term": "Proposed (Önerildi)",
+        "meaning": "Bir ajan grubu yazdı ve bir kişinin onaylamasını bekliyor."
+      },
+      {
+        "term": "Scheduled (Zamanlanmış)",
+        "meaning": "Grup gösterilen saatte gider. Bir şeyi değiştirmek için iptal edin."
+      },
+      {
+        "term": "Sending (Gönderiliyor)",
+        "meaning": "Mesajlar dakikada birkaç tane olarak gidiyor."
+      },
+      {
+        "term": "Paused (Duraklatıldı)",
+        "meaning": "Gönderim durdu. Sayfa, sizi bekleyip beklemediğini ya da kendiliğinden devam edip etmeyeceğini söyler."
+      },
+      {
+        "term": "Not sent (Gönderilmedi)",
+        "meaning": "Listedeki bir kişi, nedeniyle birlikte dışarıda bırakıldı: STOP yazmış, izin yok, numara yok ya da son 24 saatte bir grup."
+      },
+      {
+        "term": "Unconfirmed (Onaylanmadı)",
+        "meaning": "Sağlayıcı mesajı kabul etti ama ulaşıp ulaşmadığını hiç söylemedi. Kimse iki kez almasın diye yeniden gönderilmez."
+      },
+      {
+        "term": "To review (Kontrol edilecek)",
+        "meaning": "Outbox'ta bir kişiyi bekleyen hazırlanmış bir mesaj."
+      },
+      {
+        "term": "With the agent (Ajanda)",
+        "meaning": "Notunuzla geri gönderdiğiniz, ajanın yeniden yazımını bekleyen bir mesaj."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bilmeniz iyi olur",
+    "items": [
+      "Bir grup en fazla 500 kişiye ulaşır ve kimse 24 saat içinde birden fazla grup almaz.",
+      "Pazarlama metinlerine bir çıkış satırı, pazarlama e-postalarına bir abonelikten çıkma bağlantısı, sizin için otomatik eklenir.",
+      "Bir ajan bir grup önerdiğinde, o kanalın bir yöneticisi bunu konuşmasındaki karttan onaylar.",
+      "WhatsApp grupları hazırlayabilir ve şablonlarının onaylanmasını sağlayabilirsiniz, ama WhatsApp grupları henüz teslim edilmiyor. Şimdilik metin ya da e-posta kullanın.",
+      "Outbox, metin ve e-posta kanalları için çalışır. Personal Assistant Outbox mesajları hazırlamaz; bunu kanaldaki bir ajan yapar."
+    ]
+  }
+}

@@ -10,16 +10,26 @@ type MediaSize = { height: number; width: number }
 type DocFigureProps = MediaSize & {
   alt: string
   caption?: string
+  /** The same screen captured on a phone, shown instead on a narrow viewport. */
+  narrow?: MediaSize & { src: string }
   src: string
 }
 
 /** A screenshot, cropped to what the text beside it is about. */
-export const DocFigure = ({ alt, caption, height, src, width }: DocFigureProps) => (
-  <figure className="n-doc-figure">
-    <img alt={alt} decoding="async" height={height} loading="lazy" src={src} width={width} />
-    {caption ? <figcaption>{caption}</figcaption> : null}
-  </figure>
-)
+export const DocFigure = ({ alt, caption, height, narrow, src, width }: DocFigureProps) => {
+  const image = <img alt={alt} decoding="async" height={height} loading="lazy" src={src} width={width} />
+  return (
+    <figure className="n-doc-figure">
+      {narrow ? (
+        <picture>
+          <source height={narrow.height} media="(max-width: 600px)" srcSet={narrow.src} width={narrow.width} />
+          {image}
+        </picture>
+      ) : image}
+      {caption ? <figcaption>{caption}</figcaption> : null}
+    </figure>
+  )
+}
 
 const reducedMotionQuery = '(prefers-reduced-motion: reduce)'
 

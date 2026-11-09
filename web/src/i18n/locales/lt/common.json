@@ -36,7 +36,7 @@
         },
         "crm": {
           "label": "CRM ir klientų kanalai",
-          "summary": "Telefono numeriai, WhatsApp, SMS, bendros pašto dėžutės, naujienlaiškiai, socialiniai tinklai."
+          "summary": "Pokalbių langas svetainėje, SMS, bendros pašto dėžutės, naujienlaiškiai, socialiniai tinklai."
         },
         "employees": {
           "label": "Skaitmeniniai darbuotojai",
@@ -130,8 +130,33 @@
     },
     "crm": {
       "navLabel": "CRM ir klientų kanalai",
-      "title": "CRM, telefono numeriai ir visi klientų kanalai",
-      "summary": "Vienas CRM žmonėms ir agentams su telefono numeriais, WhatsApp, SMS, bendromis pašto dėžutėmis, naujienlaiškiais ir socialiniais tinklais."
+      "title": "CRM ir visi klientų kanalai, bendri su jūsų agentais",
+      "summary": "Vienas CRM žmonėms ir agentams, su pokalbio langu svetainėje, SMS žinutėmis, Facebook, Instagram, bendromis pašto dėžutėmis, naujienlaiškiais ir socialiniais tinklais."
+    },
+    "docsClients": {
+      "navLabel": "Klientų gautieji",
+      "title": "Atsakykite klientams Clients gautiesiems",
+      "summary": "Atsakykite, priskirkite ir užbaikite klientų pokalbius iš visų kanalų, su agentais šalia jūsų."
+    },
+    "docsCrm": {
+      "navLabel": "Kontaktai ir CRM",
+      "title": "Kontaktai ir CRM",
+      "summary": "Pridėkite ir importuokite kontaktus, tvarkykite sąrašus ir dirbkite su asmenų bei įmonių, kurioms teikiate paslaugas, įrašais."
+    },
+    "docsChannels": {
+      "navLabel": "Klientų kanalai",
+      "title": "Prijunkite klientų kanalus",
+      "summary": "Perkelkite pokalbio langelį svetainei, Facebook, Instagram, bendrus el. pašto adresus ir SMS į Clients ir pasirinkite, kas atsako."
+    },
+    "docsNewsletters": {
+      "navLabel": "Naujienlaiškiai ir formos",
+      "title": "Naujienlaiškiai, prenumeratų formos ir kontaktų formos",
+      "summary": "Sukurkite naujienlaiškį kontaktų sąrašui ir išsiųskite jį, pažiūrėkite rezultatus ir rinkite prenumeratas bei žinutes savo svetainėje."
+    },
+    "docsOutreach": {
+      "navLabel": "Siuntimas ir Outbox",
+      "title": "Siuntimas ir Outbox",
+      "summary": "Išsiųskite vieną žinutę visam sąrašui SMS ar el. paštu ir patikrinkite agentų paruoštas žinutes prieš jas išsiunčiant."
     },
     "employees": {
       "navLabel": "Skaitmeniniai darbuotojai",

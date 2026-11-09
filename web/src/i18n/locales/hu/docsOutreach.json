@@ -1,0 +1,130 @@
+{
+  "purpose": {
+    "title": "Mire való",
+    "text": [
+      "Kétféleképpen írhat sok ügyfélnek anélkül, hogy valakinek ugyanazt az üzenetet negyvenszer kellene begépelnie. Egy <strong>megkeresési kampány</strong> egy rövid üzenet egy kapcsolatlista mindenkijének, egy SMS- vagy e-mail-csatornán, ellenőrizve és egyszer elküldve. Az <strong>Outbox</strong> azokat az üzeneteket tartja, amelyeket egy ügynök személyenként írt, például egy bemutatkozó üzenetet minden talált kávézónak, és ezeket egyenként ellenőrzi.",
+      "Semmi nem megy ki, amíg egy személy meg nem nyomja a Send gombot, vagy nem ütemezi. Egy megtervezett e-mailhez az egész listának használja inkább a <newsletters>hírlevelet</newsletters>."
+    ]
+  },
+  "where": {
+    "title": "Hol találja",
+    "items": [
+      "A <strong>Clients</strong> › <strong>Outreach</strong> › <strong>Batches</strong> listázza az összes kampányt, tetején a <strong>New batch</strong>-csel.",
+      "A <strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong> a csapata által újrahasznosított szövegeket tartalmazza.",
+      "Nyisson meg egy kapcsolatlistát a <strong>Contacts</strong> alatt, és nyomja meg a <strong>Message this list…</strong> gombot, hogy kampányt indítson hozzá. Keskeny képernyőn a <strong>More</strong> alatt van.",
+      "A <strong>Clients</strong> › <strong>Outbox</strong> a postafiók fölött van: <strong>To review</strong>, <strong>Scheduled</strong>, <strong>With the agent</strong>, <strong>Sent</strong> és <strong>Skipped</strong>.",
+      "Ha egy ügynök előkészített üzeneteket, a beszélgetésében lévő kártyáján ott van a <strong>Review in the Outbox</strong>."
+    ]
+  },
+  "before": {
+    "title": "Mielőtt elkezdi",
+    "items": [
+      "Egy SMS- vagy e-mail-csatorna, amely a Clients-hez kapcsolódik, és jogosultság a válaszadásra rajta. Lásd: <channels>Ügyfélcsatornák</channels>.",
+      "Egy kapcsolatlista azokkal az emberekkel, akiket el szeretne érni. Lásd: <lists>Kapcsolatok és a CRM</lists>.",
+      "Marketing üzenetekhez az egyes személyek rekordján megerősített hozzájárulás. Akik nem adták meg, Ön nevében kimaradnak."
+    ]
+  },
+  "batch": {
+    "title": "Üzenet küldése egy listának",
+    "steps": [
+      "Lépjen a <strong>Clients</strong> › <strong>Outreach</strong> oldalra, és nyomja meg a <strong>New batch</strong> gombot.",
+      "Adjon egy <strong>Name</strong>-et. Csak a csapata látja.",
+      "A <strong>Send from</strong> alatt válassza ki a csatornát, a <strong>To</strong> alatt a kapcsolatlistát.",
+      "Válassza ki a <strong>Purpose</strong>-t. A <strong>Marketing</strong> csak azokhoz jut el, akiknek a marketing-hozzájárulása meg van erősítve. A <strong>Service</strong> valaminek a közlésére szolgál, például egy bezárásról, és soha nem ér el olyanokat, akik STOP-ot válaszoltak.",
+      "Válasszon egy jóváhagyott sablont, vagy válassza a <strong>Write my own message</strong>-t, és írja meg. Az e-mailhez kell még a <strong>Subject</strong>. Adjon hozzá egy mezőt, például a keresztnevet, és mindenki a saját nevével kapja.",
+      "Nyomja meg a <strong>Create draft</strong> gombot. Megnyílik a kampány oldala, és minden változtatást menet közben ment.",
+      "Hogy mindenki a saját nyelvén kapja, kapcsolja be a <strong>Translate for each person</strong> lehetőséget. A <strong>When</strong> alatt válassza az <strong>As soon as I press Send</strong>-et vagy az <strong>At a time I choose</strong>-t.",
+      "Nyomja meg a <strong>Review…</strong> gombot. A Nessie beolvassa a listát, és megmutatja, ki kapja meg, ki nem és miért, nyelvenként egy mintát, valamint a becsült költséget.",
+      "Nyomja meg a <strong>Send to … people</strong> gombot, vagy a <strong>Schedule for … people</strong>-t, ha időpontot választott."
+    ],
+    "after": "Az üzenetek percenként néhányan mennek ki, és az oldalt elhagyhatja. Mindegyik egy szokásos beszélgetés, így a válasz a Clients postafiókba érkezik, jelezve, melyik kampányból jött.",
+    "figure": {
+      "alt": "A kampány Review and send párbeszédablaka a csatornájával, a címzettekkel, a kihagyott személyekkel és egy mintaüzenettel nyelvenként.",
+      "caption": "A Review pontosan megmutatja, mit mond majd minden nyelv, és kik maradnak ki, mielőtt bármi kimenne."
+    }
+  },
+  "delivery": {
+    "title": "Kövesse a kampányt küldés közben",
+    "text": [
+      "Nyissa meg a kampányt a <strong>Batches</strong>-ből. Az oldal számolja, mennyi ment ki, válaszolt, sikertelen, nem küldött és megerősítetlen, a <strong>Recipients</strong> pedig minden személyt listáz azzal, mi történt. A <strong>Show recipients</strong> szűkíti a listát, és egy sorra kattintva megnyílik a személy beszélgetése.",
+      "Ha a küldés leáll – például nincs elég SMS-kredit –, az oldal megmondja, miért. Javítsa ki, és nyomja meg a <strong>Resume</strong>-t. A szolgáltató korlátja miatti szünet magától folytatódik. A kampány leállításához nyissa meg a <strong>More</strong> › <strong>Stop sending</strong> menüt; a már elküldött üzeneteket nem lehet visszavonni."
+    ]
+  },
+  "templates": {
+    "title": "Szövegek tárolása sablonokban",
+    "steps": [
+      "Lépjen a <strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong> oldalra, és nyomja meg a <strong>New template</strong> gombot.",
+      "Töltse ki a <strong>Name</strong>, a <strong>What it is for</strong> és a <strong>Written first in</strong> mezőket, majd nyomja meg a <strong>Create template</strong> gombot.",
+      "Írja meg a szöveget minden csatornára. Egy SMS legfeljebb 1600 karakter lehet; egy e-mailnek van tárgya és üzenete.",
+      "Nyomja meg az <strong>Add a language</strong> gombot, vagy az első nyelven a <strong>Translate…</strong> gombot a többi hozzáadásához.",
+      "WhatsApp-hoz nyissa meg a szöveg menüjét, és válassza a <strong>Submit for approval</strong> lehetőséget. A Meta minden WhatsApp-szöveget ellenőriz, mielőtt beszélgetést lehet vele indítani."
+    ],
+    "after": "Egy sablon a postafiókban is beilleszthető egy válaszba az <strong>Insert template</strong>-tel."
+  },
+  "outbox": {
+    "title": "Ellenőrizze, amit egy ügynök előkészített",
+    "steps": [
+      "Egy SMS- vagy e-mail-csatornán lévő ügynökkel folytatott beszélgetésben kérje meg, hogy készítsen elő üzeneteket, amelyeket Ön ellenőriz, ahelyett, hogy elküldené őket.",
+      "Az ügynök kártyát tesz közzé, amely megmondja, hányat készített elő. Nyomja meg a <strong>Review in the Outbox</strong>-t, vagy nyissa meg a <strong>Clients</strong> › <strong>Outbox</strong> › <strong>To review</strong> menüt.",
+      "Nyisson meg egy üzenetet. A <strong>Why this message</strong> megmutatja, kinek szól, miért az ügynök ezeket a személyeket választotta, és a talált bizonyítékokat.",
+      "Ha akarja, szerkessze a tárgyat vagy a szöveget. Az <strong>Undo my edits</strong> visszaállítja az ügynök változatát.",
+      "Nyomja meg a <strong>Send email</strong> vagy a <strong>Send text</strong> gombot, vagy a <strong>Schedule…</strong>-t, hogy később küldje el. A következő üzenet megnyílik."
+    ],
+    "after": "Nem stimmel valami? A <strong>Send back to agent…</strong> egy átírást kér a megjegyzésével, és ez alkalmazható ugyanabból a kérésből származó minden üzenetre. A <strong>Skip</strong> félretesz egyet; a <strong>Review again</strong> visszahozza.",
+    "figure": {
+      "alt": "Az Outbox előkészített e-mailek listájával átnézésre, és egy mellette megnyitott üzenettel, amely megmutatja, miért az ügynök ezt a személyt választotta.",
+      "caption": "Minden előkészített üzenet tartalmazza az ügynök indoklását és bizonyítékait, így gyorsan dönthet."
+    }
+  },
+  "words": {
+    "title": "Mit jelentenek a szavak",
+    "terms": [
+      {
+        "term": "Draft (Vázlat)",
+        "meaning": "Egy kampány, amelyet összeállítanak. Nem megy ki semmi."
+      },
+      {
+        "term": "Proposed (Javasolt)",
+        "meaning": "Egy ügynök írta a kampányt, és egy személy jóváhagyására vár."
+      },
+      {
+        "term": "Scheduled (Ütemezve)",
+        "meaning": "A kampány a megjelenített időpontban megy ki. Törölje, ha bármit módosítani akar."
+      },
+      {
+        "term": "Sending (Küldés alatt)",
+        "meaning": "Az üzenetek percenként néhányan mennek ki."
+      },
+      {
+        "term": "Paused (Szüneteltetve)",
+        "meaning": "A küldés leállt. Az oldal megmondja, hogy Önre vár-e, vagy magától folytatódik."
+      },
+      {
+        "term": "Not sent (Nem küldött)",
+        "meaning": "A listán lévő személy kimaradt, az okkal: STOP-ot válaszolt, nincs hozzájárulás, nincs szám, vagy kampány az utolsó 24 órában."
+      },
+      {
+        "term": "Unconfirmed (Nem megerősített)",
+        "meaning": "A szolgáltató elfogadta az üzenetet, de soha nem jelezte, hogy megérkezett-e. Nem küldik újra, így senki nem kapja meg kétszer."
+      },
+      {
+        "term": "To review (Átnézendő)",
+        "meaning": "Egy előkészített üzenet, amely egy személyre vár az Outboxban."
+      },
+      {
+        "term": "With the agent (Az ügynöknél)",
+        "meaning": "Egy üzenet, amelyet megjegyzéssel visszaküldött, és az ügynök átírására vár."
+      }
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "Egy kampány legfeljebb 500 embernek megy, és senki nem kap egynél több kampányt 24 órán belül.",
+      "A marketing SMS-ek kapnak leiratkozási sort, a marketing e-mailek pedig leiratkozási linket, amelyet az Ön helyett adunk hozzá.",
+      "Amikor egy ügynök kampányt javasol, a csatorna egyik menedzsere jóváhagyja a kártyáról a beszélgetésében.",
+      "Beállíthat WhatsApp-kampányokat és jóváhagyatja a sablonjaikat, de a WhatsApp-kampányok még nem kézbesítődnek. Egyelőre SMS-t vagy e-mailt használjon.",
+      "Az Outbox SMS- és e-mail-csatornákon működik. A Personal Assistant nem készít Outbox-üzeneteket; ezt a csatorna ügynöke teszi."
+    ]
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "purpose": {
+    "title": "用途",
+    "text": [
+      "チャネルとは、お客様が書き込む宛先のことです。ウェブサイトのチャットバブル、Facebook ページや Instagram アカウント、共有メールアドレス、携帯電話番号などがあたります。一度接続すると、そのメッセージは Clients の受信トレイに届き、チームとチャネルに配置したエージェントが返信します。"
+    ]
+  },
+  "where": {
+    "title": "場所",
+    "items": [
+      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong> には、すべてのチャネルが表示されます。上部に <strong>Add channel</strong> があります。",
+      "Clients メニューでは、各チャネルが <strong>Inbox</strong> › <strong>Accounts</strong> の下に独自の行を持ちます。",
+      "携帯電話番号は <strong>Admin</strong> › <strong>Phone numbers</strong> に、共有メールアドレスは <strong>Admin</strong> › <strong>Email addresses</strong> にあります。"
+    ]
+  },
+  "before": {
+    "title": "始める前に",
+    "items": [
+      "チャネルを追加するには、組織のオーナーまたは管理者が必要です。",
+      "Facebook と Instagram の場合: Messaging タスクで管理している Facebook ページと、Instagram では、そのページに接続されたプロアカウントが必要です。",
+      "メールの場合: <strong>Admin</strong> › <strong>Email addresses</strong> で接続された共有チームアドレス。"
+    ]
+  },
+  "websiteChat": {
+    "title": "ウェブサイトにチャットを置く",
+    "steps": [
+      "<strong>Channels</strong> に進み、<strong>Add channel</strong> を押して <strong>Add website chat</strong> を選びます。",
+      "<strong>Name</strong> を付け、必要ならウェブサイトを追加して、<strong>Create</strong> を押します。デザインページがライブプレビュー付きで開きます。",
+      "<strong>Make it yours</strong> で、色、アイコン、角の形、ボタンの文字、ウェルカムメッセージを選びます。",
+      "<strong>Before they write</strong> で、名前とメールアドレスを尋ねるかどうか、訪問者に利用規約への同意を求めるかどうかを決めます。",
+      "<strong>Who answers</strong> で、返信する人を追加し、<strong>Answers from these folders</strong> で、エージェントが回答に使ってよい Documents のフォルダを追加します。フォルダがなければ、すべてのチャットがチームに届きます。",
+      "<strong>Keep it safe</strong> で、<strong>Allowed websites</strong> にサイトを追加し、1 日に送れる自動返信の数を設定します。",
+      "<strong>Put it on your website</strong> で <strong>Copy code</strong> を押し、その 1 行をサイトの body 終了タグの直前に貼り付けます。"
+    ],
+    "after": "バブルがサイトで読み込まれると、ページに <strong>Live on …</strong> と表示されます。メッセージは Clients の受信トレイに届きます。",
+    "figure": {
+      "alt": "ウェブサイトチャットのデザインページ。左側に手順があり、右側にチャットバブルとパネルのライブプレビューがあります。",
+      "caption": "バブルをデザインして訪問者と同じ見え方を確認し、コードを 1 行コピーします。"
+    }
+  },
+  "meta": {
+    "title": "Facebook と Instagram を接続する",
+    "steps": [
+      "<strong>Add channel</strong> で <strong>Facebook &amp; Instagram</strong> の <strong>Connect</strong> を押し、Facebook でサインインします。",
+      "Nessie に戻ったら、接続したい各ページの <strong>Facebook messages</strong> と <strong>Instagram messages</strong> にチェックを入れます。",
+      "受信トレイから返信するには、<strong>Send replies from Nessie</strong> をオンのままにします。今は読むだけにするならオフにします。ただし、別のツールが既にこれらのアカウントに返信している場合は、先にそちらをオフにして、お客様に二重に返信が届かないようにしてください。",
+      "選んだチャネルの数を示すボタン（例: <strong>Connect 2 channels</strong>）を押します。最初のチャネルのページが開きます。"
+    ],
+    "after": "Instagram では、Instagram アプリの Message controls で <strong>Allow access to messages</strong> をオンにしてください。そうしないとメッセージは届きません。Nessie が扱うのは非公開のメッセージのみで、投稿やコメントは扱いません。"
+  },
+  "email": {
+    "title": "共有メールアドレスに返信する",
+    "steps": [
+      "<strong>Add channel</strong> で <strong>Email</strong> の <strong>Choose mailbox</strong> を押し、チームのメールボックスを選んで <strong>Add mailbox</strong> を押します。その後、チームの全員が共有メッセージを読めます。",
+      "チャネルは最初 <strong>Read only</strong> です。そのアドレスから他に返信するものがなくなったら、<strong>Start sending from Nessie</strong> に入力して <strong>Activate sending</strong> を押します。",
+      "<strong>Reads incoming mail as</strong> で、チームに残る人を選びます。Nessie は、その人のアクセス権でメールボックスを読みます。"
+    ],
+    "after": "メールでは、エージェントが返信を準備し、人が必ず Send を押します。"
+  },
+  "sms": {
+    "title": "携帯電話番号を追加する",
+    "text": [
+      "組織のオーナーまたは管理者が <strong>Admin</strong> › <strong>Phone numbers</strong> › <strong>Add number</strong> で番号を追加します。事業者と国を選び、その国の申請を送って承認を待ち、番号を選んで月額料金を支払います。使用するチームを選び、<strong>Where should incoming texts go?</strong> で <strong>Clients inbox</strong> またはエージェントを選びます。",
+      "テキストメッセージの料金は、チームのプリペイドクレジットから支払われます。サーバーでテキストメッセージングが設定されている必要があります。設定されていない場合はページにその旨が表示されます。"
+    ]
+  },
+  "agents": {
+    "title": "誰が返信するかを選ぶ",
+    "text": [
+      "チャネルのページの <strong>Who can answer</strong> には人が一覧表示されます。<strong>Responder</strong> は読んで返信し、<strong>Manager</strong> はさらにアクセス権を決めたり、チャネルの設定を行ったりできます。<strong>Add a person</strong> を押し、<strong>Role</strong> を選んで <strong>Add access</strong> を押します。",
+      "<strong>Agents</strong> の下で <strong>Choose an agent</strong> を押し、その役割を選んで <strong>Add agent</strong> を押します。チャネルごとに、下書きを作成するか返信するエージェントが 1 つあります。チームの誰でも、いつでもそのエージェントから会話を引き継げます。"
+    ],
+    "figure": {
+      "alt": "チャネルのページの Agents セクション。エージェントは自動返信に設定されており、選べる 3 つの役割が表示されています。",
+      "caption": "チャネルの各エージェントには役割が 1 つあり、依頼されたときに手伝うものから、自動で返信するものまであります。"
+    }
+  },
+  "services": {
+    "title": "お客様に依頼を出してもらう",
+    "text": [
+      "サービスとは、お客様がチャネルのエージェントに頼める作業のことです。例: 席の予約、注文の確認。<strong>Services</strong> の下で <strong>Add service</strong> を押し、名前を付け、<strong>Steps</strong> を書き、<strong>Details the customer gives</strong> を挙げ、使ってよいものと、参照だけか変更もするかを選びます。<strong>A person approves each request</strong> にチェックを入れると、実行前にすべての依頼を確認できます。チャネルにはまずエージェントが必要です。"
+    ]
+  },
+  "words": {
+    "title": "用語の意味",
+    "terms": [
+      {
+        "term": "Helps when asked (依頼時に手伝う)",
+        "meaning": "エージェントは、誰かに頼まれたときにだけ読んで下書きを作ります。送信するものはすべて人が承認します。"
+      },
+      {
+        "term": "Drafts for approval (承認用の下書き)",
+        "meaning": "エージェントは、新しいメッセージごとに返信の下書きを作ります。人がそれぞれ承認します。"
+      },
+      {
+        "term": "Replies automatically (自動で返信)",
+        "meaning": "エージェントは、新しいメッセージに自分で返信します。"
+      },
+      {
+        "term": "On request · Draft (依頼時 · 下書き)",
+        "meaning": "メールの 2 つの役割です。エージェントが返信を準備し、人がそれを確認して Send を押します。"
+      },
+      {
+        "term": "Read only (読み取りのみ)",
+        "meaning": "メッセージは届きますが、まだ Nessie から返信することはできません。"
+      },
+      {
+        "term": "Needs reconnecting (再接続が必要)",
+        "meaning": "サービスが Nessie のアクセスを受け付けなくなりました。<strong>Reconnect</strong> を押してください。"
+      }
+    ]
+  },
+  "good": {
+    "title": "知っておくと役立つこと",
+    "items": [
+      "WhatsApp はまだ Clients のチャネルとして利用できません。",
+      "Facebook と Instagram では、お客様の最後のメッセージから 24 時間以内の返信のみ許可されています。",
+      "ウェブサイトチャットのエージェントは、他の場所でどれほど閲覧を許されていても、あなたが選んだフォルダだけを読みます。",
+      "エージェントは、1 つの会話に対して 1 時間あたり最大 8 件、1 日あたり最大 30 件の自動返信を送ります。",
+      "<strong>Mailboxes</strong> の <strong>Connect a mailbox</strong> で、あなた個人として接続したメールボックスは、あなた個人のメールです。チームのチャネルではありません。"
+    ]
+  }
+}

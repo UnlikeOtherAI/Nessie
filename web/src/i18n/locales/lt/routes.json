@@ -1,6 +1,10 @@
 {
   "sales": "pardavimai",
   "crm": "crm",
+  "clients": "klientai",
+  "customer-channels": "klientu-kanalai",
+  "newsletters": "naujienlaiskiai",
+  "outreach": "siuntos",
   "employees": "darbuotojai",
   "browsers": "narsykles",
   "industries": "sektoriai",

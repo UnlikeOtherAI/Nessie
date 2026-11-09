@@ -1,0 +1,117 @@
+{
+  "purpose": {
+    "title": "Untuk apa",
+    "text": [
+      "Clients adalah tempat semua percakapan dengan pelanggan berada, dari saluran mana pun masuknya: email, pesan teks, Facebook, Instagram, atau chat di situs web Anda. Tim dan agen Anda bekerja di kotak masuk yang sama, sehingga seseorang bisa melihat apa yang dikatakan agen, mengambil alih percakapan, lalu mengembalikannya."
+    ]
+  },
+  "where": {
+    "title": "Di mana menemukannya",
+    "items": [
+      "Tekan <strong>Clients</strong> di navigasi utama. Halaman ini terbuka di <strong>Dashboard</strong>.",
+      "Menu Clients memiliki <strong>Inbox</strong> dengan <strong>All</strong>, <strong>Mine</strong>, dan <strong>Unassigned</strong>, lalu satu baris per saluran di bawah <strong>Accounts</strong> dan satu per tahap di bawah <strong>Lifecycle</strong>.",
+      "<strong>Tasks</strong>, di bagian atas menu, berisi daftar tindak lanjut yang harus dikerjakan tim Anda.",
+      "Pengaturan untuk seluruh tim ada di <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong>, dan <strong>Languages &amp; translation</strong>."
+    ]
+  },
+  "before": {
+    "title": "Sebelum memulai",
+    "items": [
+      "Saat pertama kali membuka Clients, Anda akan ditawari <strong>Try Clients free for a month</strong>. Tidak ada biaya sampai Anda memilih paket.",
+      "Percakapan masuk setelah saluran terhubung. Administrator melakukannya sekali; lihat <channels>Saluran pelanggan</channels>."
+    ]
+  },
+  "dashboard": {
+    "title": "Mulai hari di Dashboard",
+    "text": [
+      "<strong>Dashboard</strong> menampilkan berapa banyak pelanggan di setiap tahap siklus hidup, kontak yang mungkin orang yang sama, percakapan yang masih terbuka, siapa di tim yang sedang daring, serta berapa percakapan yang baru dibuka dan ditutup. Setiap angka membuka daftar di baliknya. Tim baru melihat panduan pengaturan singkat di sini: <strong>Connect a channel</strong>, lalu <strong>Decide who answers</strong>."
+    ]
+  },
+  "reply": {
+    "title": "Balas sebuah percakapan",
+    "steps": [
+      "Buka <strong>Inbox</strong> › <strong>Unassigned</strong> untuk melihat yang belum diambil siapa pun, atau <strong>Mine</strong> untuk milik Anda. Gunakan <strong>Show</strong> untuk mengurutkan menurut <strong>Waiting longest</strong>.",
+      "Buka sebuah percakapan. Detail pelanggan ada di sebelahnya: catatannya, saluran lainnya, serta email dan nomornya.",
+      "Tekan tombol penanggung jawab dan pilih <strong>Assign to me</strong>, agar tim tahu percakapan itu milik Anda.",
+      "Tulis di kotak di bawah <strong>Reply</strong> lalu tekan <strong>Send</strong>. Ketik / untuk menyisipkan balasan tersimpan. Di email, <strong>Draft with AI</strong> menulis versi pertama untuk Anda sunting.",
+      "Beralih ke <strong>Note</strong> untuk meninggalkan catatan yang hanya dilihat tim Anda, lalu tekan <strong>Add note</strong>.",
+      "Setelah selesai, tekan <strong>Resolve</strong>. Jika Anda menunggu pelanggan, pilih <strong>Waiting on customer</strong> dari panah di sebelahnya."
+    ],
+    "after": "Pesan yang tidak memerlukan balasan, seperti ucapan terima kasih, bisa ditandai <strong>No reply needed</strong> dari menunya, sehingga percakapan berhenti dihitung sebagai menunggu.",
+    "figure": {
+      "alt": "Sebuah percakapan Facebook di kotak masuk Clients setelah Take over, dengan Resume auto replies di atas pesan dan kotak balasan di bawahnya.",
+      "caption": "Setelah Take over, Anda membalas sendiri; Resume auto replies mengembalikan percakapan ke agen."
+    }
+  },
+  "agents": {
+    "title": "Bekerja dengan agen di sebuah percakapan",
+    "text": [
+      "Baris di atas kotak balasan menjelaskan apa yang dilakukan agen saluran itu: membalas otomatis, menyusun balasan untuk disetujui, atau menunggu sampai diminta. Ketika agen tidak yakin, ia menyatakannya di sana — <em>meminta bantuan</em> — dan percakapan muncul di Inbox.",
+      "Tekan <strong>Take over</strong> untuk membalas sendiri; agen berhenti membalas di percakapan itu. Tekan <strong>Resume auto replies</strong> untuk mengembalikannya, atau <strong>Resume drafting</strong> di email. Draf yang menunggu Anda memiliki <strong>Review</strong>. <strong>Agent activity</strong> menampilkan semua yang dilakukan agen di saluran itu."
+    ]
+  },
+  "translate": {
+    "title": "Baca dan balas dalam bahasa apa pun",
+    "text": [
+      "Atur bahasa yang Anda kuasai di <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages &amp; translation</strong>, dan apakah percakapan baru diterjemahkan otomatis atau saat Anda memintanya. Dalam percakapan, <strong>Translate message</strong> menampilkan pesan dalam bahasa Anda dan <strong>Show original</strong> kembali ke aslinya. Tulis balasan dalam bahasa Anda sendiri: kotak balasan memberi tahu bahasa apa yang akan diterima pelanggan, dan Nessie menerjemahkannya sebelum dikirim."
+    ]
+  },
+  "savedReplies": {
+    "title": "Pakai ulang jawaban dengan balasan tersimpan",
+    "text": [
+      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Saved replies</strong> menyimpan jawaban singkat yang sering diberikan tim Anda. Di balasan mana pun, ketik / atau tekan tombol balasan tersimpan untuk menyisipkan satu. Apa pun yang sudah Anda tulis bisa disimpan dengan <strong>Save what you wrote as a reply…</strong>; disimpan sebagai draf dan muncul di daftar setelah diterbitkan."
+    ]
+  },
+  "tasks": {
+    "title": "Lacak tindak lanjut di Tasks",
+    "text": [
+      "<strong>Tasks</strong> berisi daftar tindakan yang dijanjikan tim kepada pelanggan: menelepon kembali hari Jumat, mengirim penawaran. Tambahkan dari catatan seseorang atau bisnis dengan <strong>Next steps</strong> atau <strong>Add follow-up</strong>. Saring dengan <strong>Assigned to</strong> dan <strong>Show</strong> — <strong>Open</strong>, <strong>Overdue</strong>, atau <strong>History</strong> — lalu buka tugas untuk <strong>Mark done</strong>, pilih tanggal baru, atau atur pengingat."
+    ]
+  },
+  "words": {
+    "title": "Arti kata-katanya",
+    "terms": [
+      {
+        "term": "Mine (Milik saya)",
+        "meaning": "Percakapan yang ditugaskan kepada Anda."
+      },
+      {
+        "term": "Unassigned (Belum ditugaskan)",
+        "meaning": "Percakapan yang belum diambil siapa pun."
+      },
+      {
+        "term": "Needs reply (Perlu balasan)",
+        "meaning": "Pelanggan menulis pesan terakhir dan menunggu jawaban."
+      },
+      {
+        "term": "Waiting on customer (Menunggu pelanggan)",
+        "meaning": "Anda sudah membalas dan sedang menunggu mereka."
+      },
+      {
+        "term": "Resolved (Selesai)",
+        "meaning": "Seseorang di tim menandainya sebagai selesai."
+      },
+      {
+        "term": "Closed after inactivity (Ditutup karena tidak aktif)",
+        "meaning": "Ditutup sendiri setelah waktu tertentu tanpa pesan."
+      },
+      {
+        "term": "Lifecycle (Siklus hidup)",
+        "meaning": "Tahap pelanggan, dari calon hingga klien, sesuai nama di CRM Anda."
+      },
+      {
+        "term": "Delivery unconfirmed (Pengiriman belum dikonfirmasi)",
+        "meaning": "Saluran menerima balasan Anda tetapi tidak pernah memberi tahu apakah sudah sampai."
+      }
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "Administrator menghubungkan saluran; semua anggota tim bisa membalas, menugaskan, dan menyelesaikan.",
+      "Agen hanya mengirim sejumlah balasan otomatis terbatas per jam dan per hari ke satu percakapan, lalu berhenti dan memberi tahu.",
+      "Facebook dan Instagram hanya memperbolehkan balasan dalam 24 jam sejak pesan terakhir pelanggan. Kotak balasan memberi tahu kapan jendela itu tertutup.",
+      "Kotak surat yang Anda hubungkan sebagai diri sendiri ada di <strong>Mailboxes</strong> dalam menu yang sama. Itu surat Anda sendiri, bukan kotak masuk tim."
+    ]
+  }
+}

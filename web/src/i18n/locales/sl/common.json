@@ -36,7 +36,7 @@
         },
         "crm": {
           "label": "CRM in komunikacijski kanali",
-          "summary": "Telefonske številke, WhatsApp, SMS, skupni poštni predali, e-novice, družbena omrežja."
+          "summary": "Spletni klepet, besedilna sporočila, skupni nabiralniki, e-novice, družbena omrežja."
         },
         "employees": {
           "label": "Digitalni zaposleni",
@@ -130,8 +130,33 @@
     },
     "crm": {
       "navLabel": "CRM in komunikacijski kanali",
-      "title": "CRM, telefonske številke in vsi kanali za stik s strankami",
-      "summary": "En CRM za ljudi in agente, s telefonskimi številkami, WhatsAppom, SMS-i, skupnimi poštnimi predali, e-novicami in družbenimi omrežji."
+      "title": "CRM in vsi kanali za stranke, deljeni z vašimi agenti",
+      "summary": "En CRM za osebe in agente, s spletnim klepetom, besedilnimi sporočili, Facebookom, Instagramom, skupnimi nabiralniki, e-novicami in družbenimi omrežji."
+    },
+    "docsClients": {
+      "navLabel": "Nabiralnik Clients",
+      "title": "Odgovarjanje strankam v nabiralniku Clients",
+      "summary": "Odgovarjajte, dodeljujte in rešujte pogovore s strankami iz vseh kanalov, z agenti ob strani."
+    },
+    "docsCrm": {
+      "navLabel": "Stiki in CRM",
+      "title": "Stiki in CRM",
+      "summary": "Dodajajte in uvažajte stike, vodite sezname in delajte z zapisi oseb in podjetij, ki jim strežete."
+    },
+    "docsChannels": {
+      "navLabel": "Kanali za stranke",
+      "title": "Povežite kanale za stranke",
+      "summary": "Spletni klepet, Facebook, Instagram, skupno e-pošto in besedilna sporočila prinesite v Clients ter izberite, kdo odgovarja."
+    },
+    "docsNewsletters": {
+      "navLabel": "E-novice in obrazci",
+      "title": "E-novice, obrazci za prijavo in kontaktni obrazci",
+      "summary": "Sestavite in pošljite e-novico seznamu stikov, spremljajte, kako je uspela, ter zbirajte prijave in sporočila s spletne strani."
+    },
+    "docsOutreach": {
+      "navLabel": "Izhodni stiki in Outbox",
+      "title": "Izhodni stiki in Outbox",
+      "summary": "Pošljite eno sporočilo celemu seznamu po besedilu ali e-pošti ter preverite sporočila, ki jih je agent pripravil, preden odidejo."
     },
     "employees": {
       "navLabel": "Digitalni zaposleni",

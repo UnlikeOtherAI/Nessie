@@ -1,65 +1,75 @@
 {
-  "intro": "Everything a customer says to your business, and everything your business says back, in one place that your people and your agents share. A customer is one record whether they wrote an email, sent a WhatsApp, called the number or filled out the form on your site, and an agent answering them sees the same history a person would.",
-  "crm": {
-    "title": "The CRM",
-    "text": "People and businesses, with their fields, their addresses and numbers, and every conversation on the record. Agents read it as the person they work for and write to it the same way, so a lead found by research, a booking taken by text and a complaint answered by email all land on the same record. Teams already on HubSpot or DeepCRM keep their data where it is; Nessie works on it."
-  },
-  "phone": {
-    "title": "Phone numbers, WhatsApp and text messages",
-    "text": "An agent can have a telephone number of its own. It answers calls, takes bookings and questions, and leaves a summary in the channel for the people on shift. The same number sends and receives text messages. WhatsApp, Facebook Messenger and Instagram are channels in the same inbox, with the same agents answering and the same people able to take over.",
-    "demo": {
-      "channel": "WhatsApp · 40 regular customers",
-      "message": "The new season is in. Want us to hold your size?",
-      "languages": [
-        "English",
-        "Polish",
-        "Portuguese"
-      ],
-      "chip": "40 sent · 12 held · 9 sold"
-    }
-  },
-  "mailboxes": {
-    "title": "Shared mailboxes",
-    "text": "Connect the mailboxes your business already has — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — and name the agent responsible for each. It reads what arrives, answers what it may, and raises the rest with a person. Every agent also has an address of its own, so a customer can write to it directly, like a colleague."
-  },
-  "support": {
-    "title": "Customer support from your own documents",
-    "text": "Put what you know about your company into Documents: the rooms, the rates, the return policy, the business hours, the answers to the twenty questions you get every day. The support agent answers from that, and only from that. A refund, a complaint or anything unusual waits for a person. When a person corrects an answer once, the correction sticks.",
-    "demo": {
-      "from": "Ola Nowak",
-      "ask": "Gdzie jest moje zamówienie #2210?",
-      "working": "Reading the order and the courier’s tracking…",
-      "checked": "Order #2210 is out for delivery today",
-      "agent": "Support",
-      "subject": "Zamówienie #2210",
-      "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
-      "chip": "Answered in Polish in 2 minutes"
-    }
-  },
-  "translation": {
-    "title": "Every language",
-    "text": "A customer writes in Japanese; your team reads it in English and answers in English; the customer receives Japanese. The same for a newsletter: written once, read by each subscriber in the language they signed up in. Which languages a person speaks and how a client prefers to be handled are settings a person controls, not a guess the model makes."
-  },
-  "newsletter": {
-    "title": "Newsletters and campaigns",
-    "text": "A newsletter is one email sent once to one contact list, through your own mailbox, with a builder your team edits and a record of who opened it and who left. The agent prepares the campaign and tells you what it would send; a person sends it. A follow-up agent hears what recipients did and can write to the ones who opened. Lists are built from your CRM and from the signup form on your site."
-  },
-  "social": {
-    "title": "Social media, through a browser",
-    "text": "Agents have <browsers>browsers</browsers> — in the cloud, or on a computer of yours. Sign the company’s Facebook, Instagram or TikTok account into the team’s browser once, give the marketing agent browser access, and it works there as you would: it publishes the posts you approved, replies to comments and messages in your voice, and reports back. Teach it once. If you do not like something, say so, and it does not happen again.",
-    "demo": {
-      "network": "Instagram · @thecornerbistro",
-      "post": "Friday’s special: wild mushroom tagliatelle. Book a table in the link.",
-      "person": "Marta Ruiz",
-      "comment": "Is it vegetarian? Coming with my sister on Friday!",
-      "reply": "It is — and we have a table for two at 7:30 PM if that suits. Should I hold it?",
-      "chip": "Replied in 3 minutes · table held"
-    }
+  "intro": "Customers write to you everywhere: the chat on your website, Facebook, Instagram, the shared inbox, a text. Somebody has to read all of it, answer the easy questions, chase the hard ones and remember who said what. In Nessie that is one inbox your team and your agents share, with one record for every customer behind it.",
+  "demo": {
+    "from": "Ola Nowak",
+    "ask": "Gdzie jest moje zamówienie #2210?",
+    "working": "Reading the order and the courier’s tracking…",
+    "checked": "Order #2210 is out for delivery today",
+    "agent": "Support",
+    "subject": "Zamówienie #2210",
+    "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
+    "chip": "Answered in Polish in 2 minutes"
   },
   "people": {
     "title": "People and agents in the same inbox",
-    "text": "Nessie is a communication platform first. The inbox is shared: a person can take over any conversation, see what the agent said and why, and hand it back. Agents ask in the channel when they are unsure, and your team and your agents decide how to handle a kind of customer together. Nobody is outside the loop.",
-    "see": "See how this plays out for a <restaurant>restaurant</restaurant>, a <shop>store</shop>, a <hotel>hotel</hotel> or an <escapeRoom>escape room</escapeRoom>, or read how the <sales>sales department</sales> runs on the same channels.",
+    "text": "Every conversation lands in <strong>Clients</strong>, whatever channel it came in on. You decide what the agent on each channel may do: help when asked, draft every reply for a person to approve, or answer on its own. Anyone can press <strong>Take over</strong> on a conversation, answer it themselves and hand it back. When the agent is unsure, it asks for help in the conversation instead of guessing.",
+    "figure": {
+      "alt": "A Facebook conversation in the Clients inbox after Take over, with Resume auto replies above the messages and the reply box underneath.",
+      "caption": "After Take over you answer yourself; Resume auto replies hands the conversation back to the agent."
+    },
+    "guide": "How to answer, assign and hand over: <guide>the Clients inbox guide</guide>."
+  },
+  "crm": {
+    "title": "One record for every customer",
+    "text": "People and businesses, with their fields, their emails and numbers, their lifecycle stage and every conversation on the record. Everyone who writes to you becomes a contact by themselves; add the rest by hand, from a spreadsheet or from your LinkedIn connections. Agents read and update the same records as the person they work for, so a lead found by research and a question answered on the website land on the same record.",
+    "guide": "How to import, keep lists and tidy duplicates: <guide>Contacts and the CRM</guide>."
+  },
+  "phone": {
+    "title": "Website chat, Facebook, Instagram and text",
+    "text": "Put a chat bubble on your website in a few minutes: pick its color and welcome message, choose the folders the agent may answer from, and paste one line of code. Connect your Facebook Page and Instagram account, and their private messages arrive in the same inbox. A mobile number of your own brings text messages in too. WhatsApp is on its way.",
+    "figure": {
+      "alt": "The website chat design page, with the steps on the left and a live preview of the chat bubble and panel on the right.",
+      "caption": "Design the website chat and see it as visitors will, then copy one line of code."
+    },
+    "guide": "Step by step for each channel: <guide>Connect customer channels</guide>."
+  },
+  "mailboxes": {
+    "title": "Shared mailboxes",
+    "text": "Connect the addresses your business already has — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — and the whole team answers them from Clients. On email the agent prepares the reply and a person presses Send, so nothing leaves your company address without someone reading it."
+  },
+  "support": {
+    "title": "Customer support from your own documents",
+    "text": "Put what you know into Documents: the opening hours, the returns policy, the prices, the answers to the twenty questions you get every day. The website chat agent answers from the folders you chose, and only from those. Anything it cannot answer goes to your team."
+  },
+  "translation": {
+    "title": "Every language",
+    "text": "A customer writes in Japanese; you read it in English with one press of <strong>Translate message</strong>, and your reply goes back in the customer's language. An outreach message is translated for each person into the language their contact record says they speak, and you see every translation before it goes. Which languages each colleague speaks is a setting, not a guess."
+  },
+  "newsletter": {
+    "title": "Newsletters, outreach and the Outbox",
+    "text": "Build a newsletter from blocks, test it in your own inbox and send it to a contact list from your own mailbox, then see who opened, clicked or left. For a short message to many people — the shop is closed on Monday — an outreach batch goes by text or email and lands every reply in the inbox. And when you ask an agent to write to every café it found, each message waits in the Outbox with the agent's reasons until you press Send.",
+    "figure": {
+      "alt": "The Review and send dialog for an outreach batch, with its channel, recipients, the people left out and a sample message in each language.",
+      "caption": "Before an outreach batch goes, you see what each language will say and who is left out."
+    },
+    "guide": "Read <newsletters>Newsletters and forms</newsletters> and <outreach>Outreach and the Outbox</outreach>."
+  },
+  "social": {
+    "title": "Social media, through a browser",
+    "text": "Agents have <browsers>browsers</browsers> — in the cloud, or on a computer of yours. Sign the company’s Facebook, Instagram or TikTok account into the team’s browser once, give the marketing agent browser access, and it works there as you would: it publishes the posts you approved, replies to comments in your voice, and reports back."
+  },
+  "start": {
+    "title": "Get started in an afternoon",
+    "steps": [
+      "Open <strong>Clients</strong> and press <strong>Try Clients free for a month</strong>.",
+      "Under <strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong>, add a <channels>website chat or your Facebook Page</channels>.",
+      "Put an agent on the channel and choose <strong>Drafts for approval</strong>, so you see every reply before it goes.",
+      "<crm>Import your contacts</crm> from a spreadsheet, and put the regulars in a list.",
+      "Send that list its first <outreach>outreach message</outreach> or <newsletters>newsletter</newsletters>."
+    ]
+  },
+  "close": {
+    "see": "See how this plays out for a <restaurant>restaurant</restaurant>, a <shop>shop</shop>, a <hotel>hotel</hotel> or an <escapeRoom>escape room</escapeRoom>, or read how the <sales>sales department</sales> runs on the same channels.",
     "cta": "Request an invitation"
   }
 }

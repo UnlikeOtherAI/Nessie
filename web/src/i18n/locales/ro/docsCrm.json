@@ -1,0 +1,115 @@
+{
+  "purpose": {
+    "title": "La ce folosește",
+    "text": [
+      "CRM-ul este evidența echipei dumneavoastră despre persoanele și firmele cu care lucrați: datele lor, etapa din ciclul de viață, conversațiile avute și ce ați promis să faceți mai departe. Oricine scrie pe un canal devine un contact, deci fișa se completează singură pe măsură ce clienții scriu. Agenții citesc și actualizează aceleași fișe, în numele persoanei pentru care lucrează."
+    ]
+  },
+  "where": {
+    "title": "Unde îl găsiți",
+    "items": [
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>People</strong> listează pe toată lumea. Deschideți rândul pentru a vedea fiecare etapă a ciclului de viață separat.",
+      "Sub <strong>Contacts</strong> găsiți și <strong>Not in your CRM yet</strong>, <strong>Contact forms</strong>, <strong>Lists</strong>-ele dumneavoastră și, când există, <strong>Merge suggestions</strong>.",
+      "<strong>Clients</strong> › <strong>Businesses</strong> are <strong>All</strong> pentru companii și <strong>Locations</strong> pentru magazinele, birourile și sediile lor.",
+      "Într-o conversație, detaliile clientului alăturate au <strong>Open person</strong>."
+    ]
+  },
+  "before": {
+    "title": "Înainte de a începe",
+    "items": [
+      "CRM-ul echipei dumneavoastră este DeepCRM, legat automat de echipa dumneavoastră. Dacă o pagină spune că fișele clienților nu sunt configurate, un proprietar sau administrator al echipei apasă <strong>Check CRM connection</strong>, care deschide pagina aplicației DeepCRM."
+    ]
+  },
+  "add": {
+    "title": "Adăugați contacte",
+    "text": [
+      "Persoanele care scriu pe unul dintre canalele dumneavoastră sunt adăugate singure. Pentru a adăuga restul, apăsați <strong>+</strong> lângă <strong>Contacts</strong> și alegeți <strong>Add contacts</strong>."
+    ],
+    "steps": [
+      "Sub <strong>How</strong>, alegeți <strong>By hand</strong>, <strong>Import</strong> sau <strong>Paste text</strong>.",
+      "Pentru un import, alegeți de unde: <strong>File</strong> acceptă un fișier CSV sau Excel cu un rând pentru fiecare persoană și un rând de antet; <strong>LinkedIn</strong> acceptă fișierul Connections din exportul de date LinkedIn, iar dialogul arată cum se obține. Acolo unde Nessie le oferă, puteți citi și o audiență Mailchimp sau lipi orice text cu persoane și apăsa <strong>Find contacts</strong>.",
+      "Opțional, puneți pe toată lumea într-o listă sub <strong>Add to list</strong>.",
+      "Verificați cine a fost găsit și debifați pe cine nu doriți. Nimeni nu primește mesaje, iar un contact care există deja nu se adaugă de două ori.",
+      "Apăsați <strong>Add … contacts</strong>, apoi <strong>Done</strong>."
+    ],
+    "figure": {
+      "alt": "Dialogul Add contacts cu By hand, Import și Paste text, și sursele de import File și LinkedIn.",
+      "caption": "Adăugați contacte manual, dintr-un fișier sau dintr-un export LinkedIn, sau din text lipit."
+    }
+  },
+  "lists": {
+    "title": "Grupați persoanele în liste",
+    "text": [
+      "O listă este un grup denumit de contacte pentru un scop, cum ar fi invitații unui atelier sau o listă de apeluri. Un contact poate fi în mai multe liste, iar toată echipa le vede. Apăsați <strong>+</strong> lângă <strong>Contacts</strong> › <strong>New list</strong>, dați un <strong>Name</strong> și apăsați <strong>Create list</strong>. Adăugați persoane cu <strong>Add to list</strong> de pe rândurile lor.",
+      "Pagina unei liste este locul de unde porniți un <newsletters>buletin informativ</newsletters> sau o <outreach>serie de mesaje către mai mulți destinatari</outreach> pentru ea. Ștergerea unei liste păstrează pe toți cei din ea ca persoane de contact."
+    ]
+  },
+  "record": {
+    "title": "Lucrați în fișa unei persoane",
+    "text": [
+      "Deschideți pe cineva din <strong>People</strong>. <strong>Overview</strong> arată cine este, urmăririle sale, ultima notă și relațiile. <strong>Timeline</strong> este istoricul: apăsați <strong>Add note</strong>, sau <strong>Log interaction</strong> pentru un apel, o întâlnire sau un email. <strong>Conversations</strong> listează fiecare conversație cu el pe toate canalele, iar <strong>Details</strong> conține câmpurile sale.",
+      "Apăsați <strong>Add follow-up</strong> pentru ceva de făcut mai târziu; apare în <strong>Clients</strong> › <strong>Tasks</strong>. Pentru a afla când se modifică o fișă, apăsați butonul cu ochiul și alegeți <strong>Watch changes</strong>: spuneți ce modificări contează și dacă doriți să vă scrie un mesaj sau să informeze un agent."
+    ],
+    "figure": {
+      "alt": "Fișa unei persoane din CRM, cu datele sale, etapa din ciclul de viață, urmăririle și ultima notă.",
+      "caption": "Fișa unei persoane: cine este, ce s-a întâmplat și ce urmează."
+    }
+  },
+  "businesses": {
+    "title": "Firme și locații",
+    "text": [
+      "Mergeți la <strong>Businesses</strong> › <strong>All</strong> și apăsați <strong>Add business</strong>. O fișă de firmă are <strong>Details</strong>, <strong>Next steps</strong>, <strong>People</strong>, <strong>Locations</strong> și <strong>Relationships</strong>. Sub <strong>Locations</strong>, <strong>Add location</strong> înregistrează un magazin, un birou sau un sediu cu adresa și telefonul său."
+    ]
+  },
+  "tidy": {
+    "title": "Mențineți fișele în ordine",
+    "items": [
+      "<strong>Not in your CRM yet</strong> listează persoanele care v-au scris, dar nu au fișă. Apăsați <strong>Link</strong> pentru a le atașa de persoana potrivită, sau <strong>Create person</strong>.",
+      "<strong>Merge suggestions</strong> arată două contacte care par aceeași persoană, cu motivul — același telefon, același email, același nume. Apăsați <strong>Review</strong>, alegeți care să o păstrați și apăsați <strong>Merge</strong>; <strong>Unmerge</strong> anulează. <strong>Not the same</strong> respinge sugestia.",
+      "Când un client menționează o detaliu nou într-un mesaj — un coleg nou, un număr de telefon — un bloc <strong>Found in this message</strong> oferă să-l adăugați. Apăsați <strong>Add</strong>, sau respingeți-l.",
+      "<strong>Fields</strong>, în partea de sus a People și Businesses, permite unui proprietar sau administrator al echipei să adauge câmpuri personalizate, cum ar fi un număr de membru sau o dată de contract."
+    ]
+  },
+  "words": {
+    "title": "Ce înseamnă termenii",
+    "terms": [
+      {
+        "term": "Contact (contact)",
+        "meaning": "Oricine a scris pe un canal conectat sau pe care l-ați adăugat."
+      },
+      {
+        "term": "People (persoane)",
+        "meaning": "Toți cei din CRM-ul dumneavoastră, cu adresele de email și numerele din care scriu."
+      },
+      {
+        "term": "Not in your CRM yet (nu există încă în CRM)",
+        "meaning": "Cineva care a scris pe un canal, dar nu are încă o persoană în CRM-ul dumneavoastră."
+      },
+      {
+        "term": "Business (firmă)",
+        "meaning": "O companie căreia îi vindeți: un potențial client sau un client."
+      },
+      {
+        "term": "Location (locație)",
+        "meaning": "Un loc pe care îl are o firmă: un magazin, un birou, un sediu."
+      },
+      {
+        "term": "Lifecycle stage (etapă a ciclului de viață)",
+        "meaning": "Unde se află o persoană, de la potențial la client, în etapele proprii ale CRM-ului dumneavoastră."
+      },
+      {
+        "term": "Merge suggestions (sugestii de îmbinare)",
+        "meaning": "Două contacte care ar putea fi aceeași persoană."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bine de știut",
+    "items": [
+      "Listele și contactele aparțin echipei selectate. Altă echipă din organizația dumneavoastră nu le vede.",
+      "Îmbinarea contactelor necesită un manager din fiecare canal prin care au venit contactele.",
+      "Un import nu trimite mesaje nimănui. Marketingul ajunge la persoane doar după ce consimțământul lor este confirmat în fișa lor.",
+      "Monitorizarea unei fișe folosește creditele echipei dumneavoastră pentru a verifica modificările pe măsură ce sosesc."
+    ]
+  }
+}

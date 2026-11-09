@@ -1,0 +1,130 @@
+{
+  "purpose": {
+    "title": "Per a què serveix",
+    "text": [
+      "Dues maneres d'escriure a molts clients sense que ningú escrigui el mateix missatge quaranta vegades. Un <strong>outreach batch</strong> és un missatge curt per a tothom d'una llista de contactes, en un canal de text o de correu, revisat i enviat una vegada. La <strong>Outbox</strong> conté missatges que un agent ha escrit per a cada persona, com una presentació a cada cafeteria que ha trobat, i els revises d'un en un.",
+      "Res no surt fins que una persona prem Send o el programa. Per a un correu dissenyat per a tota una llista, fes servir una <newsletters>newsletter</newsletters>."
+    ]
+  },
+  "where": {
+    "title": "On trobar-ho",
+    "items": [
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Batches</strong> llista cada lot, amb <strong>New batch</strong> a dalt.",
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong> conté textos que reutilitza l'equip.",
+      "Obre una llista de contactes sota <strong>Contacts</strong> i prem <strong>Message this list…</strong> per iniciar un lot per a ella. En una pantalla estreta és sota <strong>More</strong>.",
+      "<strong>Clients</strong> › <strong>Outbox</strong> és per sobre de la Inbox: <strong>To review</strong>, <strong>Scheduled</strong>, <strong>With the agent</strong>, <strong>Sent</strong> i <strong>Skipped</strong>.",
+      "Quan un agent ha preparat missatges, la seva targeta a la conversa té <strong>Review in the Outbox</strong>."
+    ]
+  },
+  "before": {
+    "title": "Abans de començar",
+    "items": [
+      "Un canal de text o correu connectat a Clients, i permís per respondre-hi. Consulta <channels>Canals de clients</channels>.",
+      "Una llista de contactes amb les persones que vols contactar. Consulta <lists>Contactes i el CRM</lists>.",
+      "Per als missatges de màrqueting, consentiment confirmat al registre de cada persona. Les persones sense consentiment queden excloses per tu."
+    ]
+  },
+  "batch": {
+    "title": "Enviar un missatge a una llista",
+    "steps": [
+      "Ves a <strong>Clients</strong> › <strong>Outreach</strong> i prem <strong>New batch</strong>.",
+      "Posa-li un <strong>Name</strong>. Només el veu el teu equip.",
+      "Sota <strong>Send from</strong>, tria el canal, i sota <strong>To</strong>, la llista de contactes.",
+      "Tria la <strong>Purpose</strong>. <strong>Marketing</strong> només arriba a persones amb consentiment de màrqueting confirmat. <strong>Service</strong> és per a quelcom que la gent ha de saber, com un tancament, i mai no arriba a qui ha respost STOP.",
+      "Tria una plantilla aprovada, o tria <strong>Write my own message</strong> i escriu-la. Un correu també necessita un <strong>Subject</strong>. Afegeix un camp, com el nom, i cada persona en rep la seva.",
+      "Prem <strong>Create draft</strong>. S'obre la pàgina del lot i desa cada canvi a mesura que el fas.",
+      "Per arribar a cada persona en el seu idioma, activa <strong>Translate for each person</strong>. Sota <strong>When</strong>, tria <strong>As soon as I press Send</strong> o <strong>At a time I choose</strong>.",
+      "Prem <strong>Review…</strong>. Nessie llegeix la llista i mostra qui la rep, qui no i per què, una mostra en cada idioma i el cost estimat.",
+      "Prem <strong>Send to … people</strong>, o <strong>Schedule for … people</strong> si has triat una hora."
+    ],
+    "after": "Els missatges surten a raó d'uns pocs per minut, i pots sortir de la pàgina. Cada un és una conversa normal, així que una resposta arriba a la safata de Clients, marcada amb el lot del qual ve.",
+    "figure": {
+      "alt": "El diàleg Review and send d'un lot, amb el seu canal, destinataris, les persones excloses i un missatge d'exemple en cada idioma.",
+      "caption": "Review mostra exactament què dirà cada idioma i qui queda exclòs, abans que surti res."
+    }
+  },
+  "delivery": {
+    "title": "Seguir un lot mentre s'envia",
+    "text": [
+      "Obre el lot des de <strong>Batches</strong>. La pàgina compta què s'ha enviat, respost, fallat, no enviat i no confirmat, i <strong>Recipients</strong> llista cada persona amb el que ha passat. <strong>Show recipients</strong> restringeix la llista, i una fila obre la conversa d'aquella persona.",
+      "Si l'enviament s'atura — per falta de crèdit de text, per exemple — la pàgina en diu el motiu. Corregeix-ho i prem <strong>Resume</strong>. Una pausa pel límit d'un proveïdor continua sola. Per aturar un lot, obre <strong>More</strong> › <strong>Stop sending</strong>; els missatges ja enviats no es poden retirar."
+    ]
+  },
+  "templates": {
+    "title": "Guardar textos en plantilles",
+    "steps": [
+      "Ves a <strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong> i prem <strong>New template</strong>.",
+      "Omple <strong>Name</strong>, <strong>What it is for</strong> i <strong>Written first in</strong>, i després prem <strong>Create template</strong>.",
+      "Escriu el text per a cada canal. Un missatge de text pot tenir fins a 1.600 caràcters; un correu té un assumpte i un missatge.",
+      "Prem <strong>Add a language</strong>, o fes servir <strong>Translate…</strong> en el primer idioma, per afegir els altres.",
+      "Per a WhatsApp, obre el menú del text i tria <strong>Submit for approval</strong>. Meta comprova cada text de WhatsApp abans que pugui obrir una conversa."
+    ],
+    "after": "Una plantilla també es pot inserir en una resposta de la Inbox amb <strong>Insert template</strong>."
+  },
+  "outbox": {
+    "title": "Revisar el que ha preparat un agent",
+    "steps": [
+      "En una conversa amb un agent en un canal de text o correu, demana-li que prepari missatges perquè els revisis en lloc d'enviar-los.",
+      "L'agent publica una targeta que diu quants n'ha preparat. Prem <strong>Review in the Outbox</strong>, o obre <strong>Clients</strong> › <strong>Outbox</strong> › <strong>To review</strong>.",
+      "Obre un missatge. <strong>Why this message</strong> mostra a qui va, per què l'agent l'ha triat i les proves que ha trobat.",
+      "Edita l'assumpte o el text si vols. <strong>Undo my edits</strong> restaura la versió de l'agent.",
+      "Prem <strong>Send email</strong> o <strong>Send text</strong>, o <strong>Schedule…</strong> per enviar-lo més tard. S'obre el següent missatge."
+    ],
+    "after": "No et sembla bé? <strong>Send back to agent…</strong> demana una reescriptura amb la teva nota, que pot aplicar-se a tots els missatges de la mateixa petició. <strong>Skip</strong> en deixa un de banda; <strong>Review again</strong> el torna a portar.",
+    "figure": {
+      "alt": "La Outbox, amb una llista de correus preparats per revisar i un d'obert al costat, que mostra per què l'agent ha triat aquella persona.",
+      "caption": "Cada missatge preparat porta les raons i les proves de l'agent, perquè puguis decidir ràpidament."
+    }
+  },
+  "words": {
+    "title": "Què volen dir les paraules",
+    "terms": [
+      {
+        "term": "Draft (esborrany)",
+        "meaning": "Un lot en preparació. No s'envia res."
+      },
+      {
+        "term": "Proposed (proposat)",
+        "meaning": "Un agent ha escrit el lot i espera que una persona l'aprovi."
+      },
+      {
+        "term": "Scheduled (programat)",
+        "meaning": "El lot surt a l'hora indicada. Cancel·la'l per canviar-hi res."
+      },
+      {
+        "term": "Sending (enviant)",
+        "meaning": "Els missatges surten a raó d'uns pocs per minut."
+      },
+      {
+        "term": "Paused (en pausa)",
+        "meaning": "L'enviament s'ha aturat. La pàgina diu si espera per tu o si continua sola."
+      },
+      {
+        "term": "Not sent (no enviat)",
+        "meaning": "Una persona de la llista s'ha quedat fora, amb el motiu: ha respost STOP, no ha donat consentiment, no té número, o hi ha hagut un lot en les últimes 24 hores."
+      },
+      {
+        "term": "Unconfirmed (no confirmat)",
+        "meaning": "El proveïdor ha acceptat el missatge però mai no ha dit si ha arribat. No es torna a enviar, perquè ningú no el rebi dues vegades."
+      },
+      {
+        "term": "To review (per revisar)",
+        "meaning": "Un missatge preparat que espera una persona a la Outbox."
+      },
+      {
+        "term": "With the agent (amb l'agent)",
+        "meaning": "Un missatge que has retornat amb una nota, a l'espera de la reescriptura de l'agent."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bon saber",
+    "items": [
+      "Un lot arriba a un màxim de 500 persones, i ningú no rep més d'un lot en 24 hores.",
+      "Els missatges de text de màrqueting reben una línia per desactivar-los, i els correus de màrqueting un enllaç per donar-se de baixa, afegits per a tu.",
+      "Quan un agent proposa un lot, un gestor d'aquell canal l'aprova des de la targeta de la seva conversa.",
+      "Pots preparar lots de WhatsApp i aconseguir que s'aprovin les seves plantilles, però els lots de WhatsApp encara no s'entreguen. Fes servir text o correu de moment.",
+      "La Outbox funciona per a canals de text i correu. El Personal Assistant no prepara missatges de la Outbox; ho fa un agent del canal."
+    ]
+  }
+}

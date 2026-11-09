@@ -1,0 +1,115 @@
+{
+  "purpose": {
+    "title": "Til hvers það er",
+    "text": [
+      "CRM er skrá teymisins yfir fólkið og fyrirtækin sem þið vinnið með: upplýsingar þeirra, stig í lífsferli þeirra, samtölin sem þið hafið átt og það sem þú hefur lofað að gera næst. Allir sem skrifa á rás verða tengiliðir, þannig að skráin fyllist sjálf þegar viðskiptavinir skrifa. Umboðsmenn lesa og uppfæra sömu skrár, fyrir hönd þess einstaklings sem þeir vinna fyrir."
+    ]
+  },
+  "where": {
+    "title": "Hvar þú finnur það",
+    "items": [
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>People</strong> sýnir alla. Opnaðu línuna til að sjá hvert stig í lífsferlinum fyrir sig.",
+      "Undir <strong>Contacts</strong> finnurðu líka <strong>Not in your CRM yet</strong>, <strong>Contact forms</strong>, <strong>Lists</strong> þínar og, þegar þær eru til, <strong>Merge suggestions</strong>.",
+      "<strong>Clients</strong> › <strong>Businesses</strong> hefur <strong>All</strong> fyrir fyrirtæki og <strong>Locations</strong> fyrir verslanir þeirra, skrifstofur og staði.",
+      "Í samtali er upplýsingum viðskiptavinarins við hliðina <strong>Open person</strong>."
+    ]
+  },
+  "before": {
+    "title": "Áður en þú byrjar",
+    "items": [
+      "CRM teymisins þíns er DeepCRM, tengt teyminu þínu sjálfkrafa. Ef síða segir að skrár viðskiptavina séu ekki settar upp, ýtir eigandi eða stjórnandi teymisins á <strong>Check CRM connection</strong>, sem opnar síðu DeepCRM-forritsins."
+    ]
+  },
+  "add": {
+    "title": "Bættu við tengiliðum",
+    "text": [
+      "Fólk sem skrifar á eina af rásunum þínum er bætt við sjálfkrafa. Til að bæta við hinum ýtirðu á <strong>+</strong> við hliðina á <strong>Contacts</strong> og velur <strong>Add contacts</strong>."
+    ],
+    "steps": [
+      "Undir <strong>How</strong> velurðu <strong>By hand</strong>, <strong>Import</strong> eða <strong>Paste text</strong>.",
+      "Fyrir innflutning velurðu uppruna: <strong>File</strong> tekur CSV- eða Excel-skrá með einni línu á hverja manneskju og hausalínu; <strong>LinkedIn</strong> tekur Connections-skrána úr gagnaniðurhali LinkedIn, og glugginn sýnir hvernig þú nærð í hana. Þar sem Nessie býður það geturðu einnig lesið Mailchimp-áhorfendahóp, eða límt inn hvaða texta sem er með fólki í og ýtt á <strong>Find contacts</strong>.",
+      "Settu alla, ef vill, á lista undir <strong>Add to list</strong>.",
+      "Athugaðu hver fannst og taktu hakið af þeim sem þú vilt ekki. Enginn er sendur skilaboð, og einhver sem er þegar tengiliður er ekki bætt við tvisvar.",
+      "Ýttu á <strong>Add … contacts</strong>, og síðan <strong>Done</strong>."
+    ],
+    "figure": {
+      "alt": "Gluggi Add contacts með By hand, Import og Paste text, og innflutningsuppruna File og LinkedIn.",
+      "caption": "Bættu við tengiliðum handvirkt, úr skrá eða LinkedIn-útflutningi, eða úr límdum texta."
+    }
+  },
+  "lists": {
+    "title": "Flokkaðu fólk í lista",
+    "text": [
+      "Listi er nafngreindur hópur tengiliða í ákveðnum tilgangi, til dæmis gestir á vinnustofu eða símalisti. Tengiliður getur verið á nokkrum listum, og allir í teyminu sjá þá. Ýttu á <strong>+</strong> við hliðina á <strong>Contacts</strong> › <strong>New list</strong>, gefðu honum <strong>Name</strong> og ýttu á <strong>Create list</strong>. Bættu fólki við með <strong>Add to list</strong> á línum þeirra.",
+      "Síða listans er þar sem þú byrjar <newsletters>fréttabréf</newsletters> eða <outreach>útsendingu</outreach> á hann. Ef þú eyðir lista helst allt fólk á honum sem tengiliðir."
+    ]
+  },
+  "record": {
+    "title": "Vinndu með skrá einstaklings",
+    "text": [
+      "Opnaðu einhvern úr <strong>People</strong>. <strong>Overview</strong> sýnir hver hann er, eftirfylgni hans, nýjustu athugasemd og tengsl. <strong>Timeline</strong> er sagan: ýttu á <strong>Add note</strong>, eða <strong>Log interaction</strong> fyrir símtal, fund eða tölvupóst. <strong>Conversations</strong> listar hvert samtal við hann yfir allar rásir, og <strong>Details</strong> geymir reitina hans.",
+      "Ýttu á <strong>Add follow-up</strong> fyrir eitthvað sem þarf að gera síðar; það birtist undir <strong>Clients</strong> › <strong>Tasks</strong>. Til að fá fregnir þegar skrá breytist, ýttu á augnhnappinn og veldu <strong>Watch changes</strong>: segðu hvaða breytingar skipta máli, og hvort þú vilt skilaboð eða að umboðsmaður fái að vita."
+    ],
+    "figure": {
+      "alt": "Skrá einstaklings í CRM, með upplýsingum hans, stigi í lífsferli, eftirfylgni og nýjustu athugasemd.",
+      "caption": "Skrá einstaklings: hver hann er, hvað hefur gerst og hvað kemur næst."
+    }
+  },
+  "businesses": {
+    "title": "Fyrirtæki og staðir",
+    "text": [
+      "Farðu í <strong>Businesses</strong> › <strong>All</strong> og ýttu á <strong>Add business</strong>. Skrá fyrirtækis hefur <strong>Details</strong>, <strong>Next steps</strong>, <strong>People</strong>, <strong>Locations</strong> og <strong>Relationships</strong>. Undir <strong>Locations</strong> skráir <strong>Add location</strong> verslun, skrifstofu eða stað með heimilisfangi og síma."
+    ]
+  },
+  "tidy": {
+    "title": "Haltu skránum snyrtilegum",
+    "items": [
+      "<strong>Not in your CRM yet</strong> sýnir fólk sem hefur skrifað þér en á enga skrá. Ýttu á <strong>Link</strong> til að tengja það rétta manneskju, eða á <strong>Create person</strong>.",
+      "<strong>Merge suggestions</strong> sýnir tvo tengiliði sem virðast vera sama manneskjan, ásamt ástæðunni — sami sími, sama tölvupóstfang, sama nafn. Ýttu á <strong>Review</strong>, veldu hvorn á að halda og ýttu á <strong>Merge</strong>; <strong>Unmerge</strong> afturkallar það. <strong>Not the same</strong> hafnar tillögunni.",
+      "Þegar viðskiptavinur nefnir nýtt atriði í skilaboði — nýjan samstarfsmann, símanúmer — býðst reitur <strong>Found in this message</strong> til að bæta því við. Ýttu á <strong>Add</strong>, eða hafnaðu því.",
+      "<strong>Fields</strong>, efst á People og Businesses, gerir eiganda eða stjórnanda teymisins kleift að bæta við sérsniðnum reitum, svo sem félagsnúmeri eða samningsdagsetningu."
+    ]
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "terms": [
+      {
+        "term": "Contact (Tengiliður)",
+        "meaning": "Hver sem er sem skrifaði á tengda rás, eða sem þú bættir við."
+      },
+      {
+        "term": "People (Fólk)",
+        "meaning": "Allir í CRM-inu þínu, með tölvupóstföngunum og númerunum sem þeir skrifa frá."
+      },
+      {
+        "term": "Not in your CRM yet (Ekki í CRM-inu þínu ennþá)",
+        "meaning": "Einhver sem hefur skrifað á rás en er ekki enn með manneskju í CRM-inu þínu."
+      },
+      {
+        "term": "Business (Fyrirtæki)",
+        "meaning": "Fyrirtæki sem þú selur til: mögulegur viðskiptavinur eða viðskiptavinur."
+      },
+      {
+        "term": "Location (Staðsetning)",
+        "meaning": "Staður sem fyrirtæki hefur: verslun, skrifstofa, starfsstöð."
+      },
+      {
+        "term": "Lifecycle stage (Stig í lífsferli)",
+        "meaning": "Hvar manneskja er, frá mögulegum viðskiptavini til viðskiptavinar, samkvæmt stigum CRM-kerfisins þíns."
+      },
+      {
+        "term": "Merge suggestions (Tillögur um sameiningu)",
+        "meaning": "Tveir tengiliðir sem gætu verið sama manneskjan."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "Listar og tengiliðir tilheyra völdu teymi. Annað teymi í stofnun þinni sér þá ekki.",
+      "Sameining tengiliða krefst stjórnanda fyrir hverja rás sem tengiliðirnir komu inn um.",
+      "Innflutningur sendir aldrei skilaboð til neins. Markaðssetning nær fólki aðeins þegar samþykki þess hefur verið staðfest á skránni.",
+      "Skráarvöktun notar inneign teymisins til að athuga breytingar eftir því sem þær berast."
+    ]
+  }
+}

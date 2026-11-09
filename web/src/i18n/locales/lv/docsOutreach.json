@@ -1,0 +1,130 @@
+{
+  "purpose": {
+    "title": "Kam tas paredzēts",
+    "text": [
+      "Divi veidi, kā rakstīt daudziem klientiem, neviens nerakstot to pašu ziņu četrdesmit reizes. <strong>outreach batch</strong> ir viena īsa ziņa visiem kontaktu sarakstā pa teksta vai e-pasta kanālu, pārbaudīta un nosūtīta vienreiz. <strong>Outbox</strong> satur ziņas, ko aģents uzrakstījis katram cilvēkam atsevišķi, piemēram, ievadu katrai atrastajai kafejnīcai, un jūs tās pārbaudāt pa vienai.",
+      "Nekas netiek nosūtīts, kamēr cilvēks nenospiež sūtīšanas pogu vai neieplāno to. Ja vēlaties noformētu e-pastu visam sarakstam, izmantojiet <newsletters>jaunumu vēstuli</newsletters>."
+    ]
+  },
+  "where": {
+    "title": "Kur to atrast",
+    "items": [
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Batches</strong> uzskaita visus izsūtījumus, augšdaļā ar <strong>New batch</strong>.",
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong> satur tekstus, ko jūsu komanda atkārtoti izmanto.",
+      "Atveriet kontaktu sarakstu zem <strong>Contacts</strong> un nospiediet <strong>Message this list…</strong>, lai tam sāktu izsūtījumu. Šaurā ekrānā tā atrodas zem <strong>More</strong>.",
+      "<strong>Clients</strong> › <strong>Outbox</strong> atrodas virs iesūtnes: <strong>To review</strong>, <strong>Scheduled</strong>, <strong>With the agent</strong>, <strong>Sent</strong> un <strong>Skipped</strong>.",
+      "Kad aģents ir sagatavojis ziņas, tā kartītei jūsu sarunā ir <strong>Review in the Outbox</strong>."
+    ]
+  },
+  "before": {
+    "title": "Pirms sākat",
+    "items": [
+      "Teksta vai e-pasta kanāls, kas pieslēgts Clients, un atļauja tajā atbildēt. Skatiet <channels>Klientu kanāli</channels>.",
+      "Kontaktu saraksts ar cilvēkiem, ko vēlaties sasniegt. Skatiet <lists>Kontakti un CRM</lists>.",
+      "Mārketinga ziņām katra cilvēka ierakstā jābūt apstiprinātai piekrišanai. Cilvēkus bez tās jūsu vietā izlaiž."
+    ]
+  },
+  "batch": {
+    "title": "Nosūtiet ziņu sarakstam",
+    "steps": [
+      "Dodieties uz <strong>Clients</strong> › <strong>Outreach</strong> un nospiediet <strong>New batch</strong>.",
+      "Dodiet <strong>Name</strong>. To redz tikai jūsu komanda.",
+      "Sadaļā <strong>Send from</strong> izvēlieties kanālu, bet sadaļā <strong>To</strong> — kontaktu sarakstu.",
+      "Izvēlieties <strong>Purpose</strong>. <strong>Marketing</strong> sasniedz tikai cilvēkus, kuru mārketinga piekrišana ir apstiprināta. <strong>Service</strong> ir kaut kam, ko cilvēkiem jāzina, piemēram, slēgšanai, un tas nekad nesasniedz to, kas atbildēja STOP.",
+      "Izvēlieties apstiprinātu veidni vai izvēlieties <strong>Write my own message</strong> un uzrakstiet to. E-pastam vajag arī <strong>Subject</strong>. Pievienojiet lauku, piemēram, vārdu, un katrs saņem savu.",
+      "Nospiediet <strong>Create draft</strong>. Izsūtījuma lapa atveras un saglabā katru izmaiņu, kamēr to veicat.",
+      "Lai sasniegtu katru cilvēku viņa valodā, ieslēdziet <strong>Translate for each person</strong>. Sadaļā <strong>When</strong> izvēlieties <strong>As soon as I press Send</strong> vai <strong>At a time I choose</strong>.",
+      "Nospiediet <strong>Review…</strong>. Nessie nolasa sarakstu un parāda, kam ziņa tiks nosūtīta, kam ne un kāpēc, pa vienam paraugam katrā valodā un aptuveno izmaksu.",
+      "Nospiediet <strong>Send to … people</strong> vai <strong>Schedule for … people</strong>, ja izvēlējāties laiku."
+    ],
+    "after": "Ziņas iet ārā pa dažām minūtē, un lapu var aizvērt. Katra ziņa ir parasta saruna, tāpēc atbilde nonāk Clients iesūtnē, atzīmēta ar izsūtījumu, no kura tā nākusi.",
+    "figure": {
+      "alt": "Izsūtījuma pārskatīšanas un nosūtīšanas dialogs ar tā kanālu, saņēmējiem, cilvēkiem, kas izlaisti, un paraugziņu katrā valodā.",
+      "caption": "Pārskatā redzams tieši, ko katrā valodā teiks un kas tiek izlaists, pirms kaut kas iet ārā."
+    }
+  },
+  "delivery": {
+    "title": "Sekojiet izsūtījumam, kamēr tas tiek sūtīts",
+    "text": [
+      "Atveriet izsūtījumu no <strong>Batches</strong>. Lapa skaita, cik nosūtīti, atbildēti, neizdevās, nav nosūtīti un neapstiprināti, un <strong>Recipients</strong> uzskaita katru cilvēku ar to, kas notika. <strong>Show recipients</strong> sašaurina sarakstu, un rindas atvēršana atver šīs personas sarunu.",
+      "Ja sūtīšana apstājas — piemēram, nav pietiekami daudz teksta kredītu —, lapa norāda, kāpēc. Novērsiet to un nospiediet <strong>Resume</strong>. Pauze pakalpojumsniedzēja limita dēļ turpinās pati. Lai apturētu izsūtījumu, atveriet <strong>More</strong> › <strong>Stop sending</strong>; jau nosūtītās ziņas nevar atsaukt."
+    ]
+  },
+  "templates": {
+    "title": "Glabājiet tekstus veidnēs",
+    "steps": [
+      "Dodieties uz <strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong> un nospiediet <strong>New template</strong>.",
+      "Aizpildiet <strong>Name</strong>, <strong>What it is for</strong> un <strong>Written first in</strong>, pēc tam nospiediet <strong>Create template</strong>.",
+      "Uzrakstiet tekstu katram kanālam. Teksts var būt līdz 1600 rakstzīmēm; e-pastam ir tēma un ziņojums.",
+      "Nospiediet <strong>Add a language</strong> vai izmantojiet <strong>Translate…</strong> pie pirmās valodas, lai pievienotu pārējās.",
+      "WhatsApp gadījumā atveriet teksta izvēlni un izvēlieties <strong>Submit for approval</strong>. Meta pārbauda katru WhatsApp tekstu, pirms tas var atvērt sarunu."
+    ],
+    "after": "Veidni var ievietot atbildē iesūtnē arī ar <strong>Insert template</strong>."
+  },
+  "outbox": {
+    "title": "Pārbaudiet, ko sagatavoja aģents",
+    "steps": [
+      "Sarunā ar aģentu teksta vai e-pasta kanālā lūdziet tam sagatavot ziņas jūsu pārbaudei, nevis tās nosūtīt.",
+      "Aģents ievieto kartīti, kurā teikts, cik ziņu sagatavojis. Nospiediet <strong>Review in the Outbox</strong> vai atveriet <strong>Clients</strong> › <strong>Outbox</strong> › <strong>To review</strong>.",
+      "Atveriet ziņu. <strong>Why this message</strong> rāda, kam tā paredzēta, kāpēc aģents izvēlējās šos cilvēkus un pierādījumus, ko tas atrada.",
+      "Ja vēlaties, rediģējiet tematu vai tekstu. <strong>Undo my edits</strong> atjauno aģenta versiju.",
+      "Nospiediet <strong>Send email</strong> vai <strong>Send text</strong>, vai <strong>Schedule…</strong>, lai nosūtītu vēlāk. Atveras nākamā ziņa."
+    ],
+    "after": "Nav pareizi? <strong>Send back to agent…</strong> pieprasa pārrakstīšanu ar jūsu piezīmi, kas var attiekties uz visām ziņām no tā paša pieprasījuma. <strong>Skip</strong> novirza ziņu malā; <strong>Review again</strong> to atgriež.",
+    "figure": {
+      "alt": "Outbox ar sagatavotu e-pastu sarakstu pārskatīšanai un vienu atvērtu blakus, kurā redzams, kāpēc aģents izvēlējās šo cilvēku.",
+      "caption": "Katrai sagatavotajai ziņai ir aģenta iemesli un pierādījumi, lai jūs varētu ātri izlemt."
+    }
+  },
+  "words": {
+    "title": "Ko nozīmē vārdi",
+    "terms": [
+      {
+        "term": "Draft (Melnraksts)",
+        "meaning": "Izsūtījums, kas tiek sagatavots. Nekas netiek nosūtīts."
+      },
+      {
+        "term": "Proposed (Ierosināts)",
+        "meaning": "Aģents uzrakstīja izsūtījumu, un tas gaida, kamēr cilvēks to apstiprinās."
+      },
+      {
+        "term": "Scheduled (Ieplānots)",
+        "meaning": "Izsūtījums iet ārā norādītajā laikā. Atceliet to, lai kaut ko mainītu."
+      },
+      {
+        "term": "Sending (Tiek sūtīts)",
+        "meaning": "Ziņas iet ārā pa dažām minūtē."
+      },
+      {
+        "term": "Paused (Apturēts)",
+        "meaning": "Sūtīšana apstājās. Lapa norāda, vai tā gaida jūs vai turpināsies pati."
+      },
+      {
+        "term": "Not sent (Nav nosūtīts)",
+        "meaning": "Cilvēks sarakstā tika izlaists, ar iemeslu: atbildēja STOP, nav piekrišanas, nav numura vai izsūtījums notika pēdējo 24 stundu laikā."
+      },
+      {
+        "term": "Unconfirmed (Nav apstiprināts)",
+        "meaning": "Pakalpojumsniedzējs pieņēma ziņu, bet nekad nepateica, vai tā nonāca. To nesūta vēlreiz, lai neviens nesaņemtu divreiz."
+      },
+      {
+        "term": "To review (Jāpārskata)",
+        "meaning": "Sagatavota ziņa, kas gaida cilvēku Outbox."
+      },
+      {
+        "term": "With the agent (Pie aģenta)",
+        "meaning": "Ziņa, ko nosūtījāt atpakaļ ar piezīmi, gaida aģenta pārrakstījumu."
+      }
+    ]
+  },
+  "good": {
+    "title": "Noderīgi zināt",
+    "items": [
+      "Izsūtījums sasniedz ne vairāk kā 500 cilvēkus, un neviens nesaņem vairāk nekā vienu izsūtījumu 24 stundu laikā.",
+      "Mārketinga īsziņām tiek pievienota atteikšanās rindiņa, bet mārketinga e-pastiem — atteikšanās saite. Tās pievieno jūsu vietā.",
+      "Kad aģents ierosina izsūtījumu, kanāla vadītājs to apstiprina no kartītes savā sarunā.",
+      "Jūs varat iestatīt WhatsApp izsūtījumus un saņemt to veidņu apstiprinājumu, bet WhatsApp izsūtījumi vēl nav piegādāti. Pagaidām izmantojiet tekstu vai e-pastu.",
+      "Outbox darbojas teksta un e-pasta kanāliem. Personīgais asistents neveido Outbox ziņas; to dara kanāla aģents."
+    ]
+  }
+}

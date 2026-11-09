@@ -1,0 +1,115 @@
+{
+  "purpose": {
+    "title": "यह किसलिए है",
+    "text": [
+      "CRM आपकी टीम का उन लोगों और कारोबारों का रिकॉर्ड है जिनके साथ आप काम करते हैं: उनका विवरण, उनका लाइफ़साइकल चरण, आपकी हुई बातचीतें, और आगे क्या करने का वादा किया। जो भी किसी चैनल पर लिखता है, वह एक संपर्क बन जाता है, इसलिए ग्राहकों के लिखने के साथ रिकॉर्ड अपने आप भरता है। एजेंट उन्हीं रिकॉर्ड को पढ़ते और अपडेट करते हैं, उस व्यक्ति की तरफ़ से जिसके लिए वे काम करते हैं।"
+    ]
+  },
+  "where": {
+    "title": "इसे कहाँ पाएँ",
+    "items": [
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>People</strong> सभी को दिखाता है। हर व्यक्ति की पंक्ति खोलें और हर लाइफ़साइकल चरण अलग से देखें।",
+      "<strong>Contacts</strong> के अंतर्गत आपको <strong>Not in your CRM yet</strong>, <strong>Contact forms</strong>, आपकी <strong>Lists</strong> और, यदि हों, <strong>Merge suggestions</strong> भी मिलेंगे।",
+      "<strong>Clients</strong> › <strong>Businesses</strong> में <strong>All</strong> है कंपनियों के लिए, और <strong>Locations</strong> है उनकी दुकानों, दफ़्तरों और साइटों के लिए।",
+      "किसी बातचीत में, बगल के ग्राहक विवरण में <strong>Open person</strong> है।"
+    ]
+  },
+  "before": {
+    "title": "शुरू करने से पहले",
+    "items": [
+      "आपकी टीम का CRM DeepCRM है, जो अपने आप आपकी टीम से जुड़ जाता है। यदि कोई पेज कहे कि ग्राहक रिकॉर्ड सेट नहीं हैं, तो टीम का कोई ओनर या एडमिन <strong>Check CRM connection</strong> दबाए, जिससे DeepCRM ऐप का पेज खुलेगा।"
+    ]
+  },
+  "add": {
+    "title": "संपर्क जोड़ें",
+    "text": [
+      "जो लोग आपके किसी चैनल पर लिखते हैं, वे अपने आप जुड़ जाते हैं। बाकी को जोड़ने के लिए <strong>Contacts</strong> के बगल में <strong>+</strong> दबाएँ और <strong>Add contacts</strong> चुनें।"
+    ],
+    "steps": [
+      "<strong>How</strong> के अंतर्गत <strong>By hand</strong>, <strong>Import</strong> या <strong>Paste text</strong> चुनें।",
+      "आयात के लिए, स्रोत चुनें: <strong>File</strong> एक CSV या Excel फ़ाइल लेता है जिसमें हर व्यक्ति के लिए एक पंक्ति और एक हेडर पंक्ति हो; <strong>LinkedIn</strong> LinkedIn के डेटा डाउनलोड की Connections फ़ाइल लेता है, और डायलॉग दिखाता है कि उसे कैसे पाएँ। जहाँ आपके Nessie में उपलब्ध हो, आप Mailchimp ऑडियंस भी पढ़ सकते हैं, या कोई भी ऐसा टेक्स्ट चिपका सकते हैं जिसमें लोग हों, और <strong>Find contacts</strong> दबा सकते हैं।",
+      "चाहें तो <strong>Add to list</strong> के अंतर्गत सभी को एक सूची में रखें।",
+      "जिन्हें मिला है उनकी जाँच करें, और जिन्हें नहीं चाहिए उनका चिह्न हटाएँ। किसी को संदेश नहीं भेजा जाता, और जो पहले से संपर्क है उसे दोबारा नहीं जोड़ा जाता।",
+      "<strong>Add … contacts</strong> दबाएँ, फिर <strong>Done</strong>।"
+    ],
+    "figure": {
+      "alt": "Add contacts डायलॉग, जिसमें By hand, Import और Paste text हैं, और आयात स्रोत File और LinkedIn हैं।",
+      "caption": "हाथ से, फ़ाइल या LinkedIn एक्सपोर्ट से, या चिपकाए गए टेक्स्ट से संपर्क जोड़ें।"
+    }
+  },
+  "lists": {
+    "title": "लोगों को सूचियों में रखें",
+    "text": [
+      "सूची किसी एक उद्देश्य के लिए संपर्कों का नाम वाला समूह है, जैसे वर्कशॉप के अतिथि या कॉल की सूची। एक संपर्क कई सूचियों में हो सकता है, और आपकी पूरी टीम उन्हें देखती है। <strong>Contacts</strong> › <strong>New list</strong> के बगल में <strong>+</strong> दबाएँ, उसे <strong>Name</strong> दें और <strong>Create list</strong> दबाएँ। लोगों को उनकी पंक्तियों पर <strong>Add to list</strong> से जोड़ें।",
+      "सूची का पेज वह जगह है जहाँ से आप उसके लिए <newsletters>न्यूज़लेटर</newsletters> या <outreach>आउटरीच बैच</outreach> शुरू करते हैं। सूची हटाने से उसमें के सभी लोग संपर्क के रूप में बचे रहते हैं।"
+    ]
+  },
+  "record": {
+    "title": "किसी व्यक्ति के रिकॉर्ड पर काम करें",
+    "text": [
+      "<strong>People</strong> से किसी को खोलें। <strong>Overview</strong> दिखाता है कि वह कौन है, उसके फ़ॉलो-अप, आखिरी नोट और उसके रिश्ते। <strong>Timeline</strong> इतिहास है: <strong>Add note</strong> दबाएँ, या कॉल, मीटिंग या ईमेल के लिए <strong>Log interaction</strong>। <strong>Conversations</strong> चैनलों पर उसकी हर बातचीत की सूची देता है, और <strong>Details</strong> उसके फ़ील्ड रखता है।",
+      "बाद में करने वाले काम के लिए <strong>Add follow-up</strong> दबाएँ; वह <strong>Clients</strong> › <strong>Tasks</strong> में दिखेगा। रिकॉर्ड बदलने पर सूचना पाने के लिए आँख वाला बटन दबाएँ और <strong>Watch changes</strong> चुनें: बताएँ कि कौन से बदलाव मायने रखते हैं, और आपको संदेश भेजा जाए या किसी एजेंट को बताया जाए।"
+    ],
+    "figure": {
+      "alt": "CRM में एक व्यक्ति का रिकॉर्ड, जिसमें उसका विवरण, लाइफ़साइकल चरण, फ़ॉलो-अप और आखिरी नोट है।",
+      "caption": "एक व्यक्ति का रिकॉर्ड: वह कौन है, क्या हुआ, और आगे क्या है।"
+    }
+  },
+  "businesses": {
+    "title": "कारोबार और स्थान",
+    "text": [
+      "<strong>Businesses</strong> › <strong>All</strong> पर जाएँ और <strong>Add business</strong> दबाएँ। कारोबार के रिकॉर्ड में उसके <strong>Details</strong>, <strong>Next steps</strong>, <strong>People</strong>, <strong>Locations</strong> और <strong>Relationships</strong> होते हैं। <strong>Locations</strong> के अंतर्गत <strong>Add location</strong> पते और फ़ोन के साथ एक दुकान, दफ़्तर या साइट दर्ज करता है।"
+    ]
+  },
+  "tidy": {
+    "title": "रिकॉर्ड व्यवस्थित रखें",
+    "items": [
+      "<strong>Not in your CRM yet</strong> उन लोगों की सूची है जिन्होंने आपको लिखा है पर उनका रिकॉर्ड नहीं है। उन्हें सही व्यक्ति से जोड़ने के लिए <strong>Link</strong> दबाएँ, या <strong>Create person</strong>।",
+      "<strong>Merge suggestions</strong> दो ऐसे संपर्क दिखाता है जो एक ही व्यक्ति लगते हैं, कारण के साथ — वही फ़ोन, वही ईमेल, वही नाम। <strong>Review</strong> दबाएँ, चुनें कौन सा रखना है, और <strong>Merge</strong>; <strong>Unmerge</strong> उसे पलट देता है। <strong>Not the same</strong> सुझाव को हटा देता है।",
+      "जब कोई ग्राहक संदेश में कोई नई जानकारी लिखता है — कोई नया सहकर्मी, एक फ़ोन नंबर — तो <strong>Found in this message</strong> ब्लॉक उसे जोड़ने की पेशकश करता है। <strong>Add</strong> दबाएँ, या उसे हटा दें।",
+      "People और Businesses के ऊपर <strong>Fields</strong> से टीम का ओनर या एडमिन अपने फ़ील्ड जोड़ सकता है, जैसे सदस्यता नंबर या अनुबंध की तारीख।"
+    ]
+  },
+  "words": {
+    "title": "शब्दों का मतलब",
+    "terms": [
+      {
+        "term": "Contact (संपर्क)",
+        "meaning": "जो भी किसी जुड़े चैनल पर लिखता है, या जिसे आपने जोड़ा है।"
+      },
+      {
+        "term": "People (लोग)",
+        "meaning": "आपके CRM में सभी, उन ईमेल और नंबरों के साथ जिनसे वे लिखते हैं।"
+      },
+      {
+        "term": "Not in your CRM yet (CRM में अभी नहीं)",
+        "meaning": "किसी ने चैनल पर लिखा है, पर आपके CRM में अभी उसका व्यक्ति रिकॉर्ड नहीं है।"
+      },
+      {
+        "term": "Business (कारोबार)",
+        "meaning": "एक कंपनी जिसे आप बेचते हैं: संभावित ग्राहक या ग्राहक।"
+      },
+      {
+        "term": "Location (स्थान)",
+        "meaning": "वह जगह जहाँ कोई कारोबार है: दुकान, दफ़्तर या साइट।"
+      },
+      {
+        "term": "Lifecycle stage (लाइफ़साइकल चरण)",
+        "meaning": "व्यक्ति किस चरण पर है, प्रॉस्पेक्ट से क्लाइंट तक, आपके CRM के अपने चरणों में।"
+      },
+      {
+        "term": "Merge suggestions (मर्ज सुझाव)",
+        "meaning": "दो संपर्क जो शायद एक ही व्यक्ति हों।"
+      }
+    ]
+  },
+  "good": {
+    "title": "जानना उपयोगी है",
+    "items": [
+      "सूचियाँ और संपर्क चुनी हुई टीम के हैं। आपके संगठन की कोई दूसरी टीम इन्हें नहीं देखती।",
+      "संपर्कों को मर्ज करने के लिए उन सभी चैनलों के एक मैनेजर की ज़रूरत होती है, जिनसे वे संपर्क आए थे।",
+      "आयात किसी को संदेश नहीं भेजता। मार्केटिंग तभी लोगों तक पहुँचती है जब उनकी सहमति उनके रिकॉर्ड पर पक्की हो जाती है।",
+      "रिकॉर्ड वॉच आपकी टीम के क्रेडिट इस्तेमाल करके बदलावों को उनके आते ही जाँचता है।"
+    ]
+  }
+}

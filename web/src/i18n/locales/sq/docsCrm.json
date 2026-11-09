@@ -1,0 +1,115 @@
+{
+  "purpose": {
+    "title": "Për çfarë është",
+    "text": [
+      "CRM-ja është regjistri i ekipit tuaj për personat dhe bizneset me të cilët punoni: detajet e tyre, faza e tyre në ciklin e jetës, bisedat që keni pasur dhe ç'keni premtuar të bëni më pas. Kushdo që shkruan në një kanal bëhet kontakt, kështu që regjistrimi plotësohet vetë ndërsa klientët shkruajnë. Agjentët lexojnë dhe përditësojnë të njëjtët regjistrime, si personi për të cilin punojnë."
+    ]
+  },
+  "where": {
+    "title": "Ku e gjeni",
+    "items": [
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>People</strong> liston të gjithë. Hapni rreshtin për të parë secilën fazë të ciklit të jetës veçmas.",
+      "Nën <strong>Contacts</strong> gjeni gjithashtu <strong>Not in your CRM yet</strong>, <strong>Contact forms</strong>, <strong>Lists</strong> tuaja dhe, kur ka, <strong>Merge suggestions</strong>.",
+      "<strong>Clients</strong> › <strong>Businesses</strong> ka <strong>All</strong> për kompanitë dhe <strong>Locations</strong> për dyqanet, zyrat dhe vendet e tyre.",
+      "Në një bisedë, detajet e klientit pranë kanë <strong>Open person</strong>."
+    ]
+  },
+  "before": {
+    "title": "Para se të filloni",
+    "items": [
+      "CRM-ja e ekipit tuaj është DeepCRM, e lidhur automatikisht me ekipin tuaj. Nëse një faqe thotë se regjistrimet e klientëve nuk janë konfiguruar, një pronar ose administrator i ekipit shtyp <strong>Check CRM connection</strong>, që hap faqen e aplikacionit DeepCRM."
+    ]
+  },
+  "add": {
+    "title": "Shtoni kontakte",
+    "text": [
+      "Personat që shkruajnë në një nga kanalet tuaja shtohen vetë. Për të shtuar pjesën tjetër, shtypni <strong>+</strong> pranë <strong>Contacts</strong> dhe zgjidhni <strong>Add contacts</strong>."
+    ],
+    "steps": [
+      "Nën <strong>How</strong>, zgjidhni <strong>By hand</strong>, <strong>Import</strong> ose <strong>Paste text</strong>.",
+      "Për një importim, zgjidhni nga ku: <strong>File</strong> pranon një skedar CSS ose Excel me një rresht për person dhe një rresht titulli; <strong>LinkedIn</strong> pranon skedarin Connections nga shkarkimi i të dhënave të LinkedIn, dhe dialogu tregon si ta merrni. Aty ku Nessie i ofron, mund të lexoni gjithashtu një audiencë Mailchimp, ose të ngjisni çfarëdo teksti me persona dhe të shtypni <strong>Find contacts</strong>.",
+      "Opsionalisht, vendosni të gjithë në një listë nën <strong>Add to list</strong>.",
+      "Kontrolloni kush u gjet dhe hiqni shenjën te kushdo që nuk doni. Askush nuk merr mesazh, dhe një kontakt që ekziston tashmë nuk shtohet dy herë.",
+      "Shtypni <strong>Add … contacts</strong>, pastaj <strong>Done</strong>."
+    ],
+    "figure": {
+      "alt": "Dialogu Add contacts me By hand, Import dhe Paste text, dhe burimet e importit File dhe LinkedIn.",
+      "caption": "Shtoni kontakte me dorë, nga një skedar ose eksport LinkedIn, ose nga tekst i ngjitur."
+    }
+  },
+  "lists": {
+    "title": "Gruponi personat në lista",
+    "text": [
+      "Një listë është një grup i emëruar kontaktesh për një qëllim, si mysafirët e një punëtorie ose një fletë telefonatash. Një kontakt mund të jetë në disa lista, dhe të gjithë në ekipin tuaj i shohin ato. Shtypni <strong>+</strong> pranë <strong>Contacts</strong> › <strong>New list</strong>, jepni një <strong>Name</strong> dhe shtypni <strong>Create list</strong>. Shtoni persona me <strong>Add to list</strong> në rreshtat e tyre.",
+      "Faqja e një liste është vendi ku filloni një <newsletters>buletin</newsletters> ose një <outreach>seri mesazhesh masive</outreach> drejt saj. Fshirja e një liste i mban të gjithë brenda saj si kontakte."
+    ]
+  },
+  "record": {
+    "title": "Punoni në regjistrimin e një personi",
+    "text": [
+      "Hapni dikë nga <strong>People</strong>. <strong>Overview</strong> tregon kush është, ndjekjet e tij, shënimin e fundit dhe marrëdhëniet e tij. <strong>Timeline</strong> është historiku: shtypni <strong>Add note</strong>, ose <strong>Log interaction</strong> për një telefonatë, takim ose email. <strong>Conversations</strong> liston çdo bisedë me të në të gjitha kanalet, dhe <strong>Details</strong> mban fushat e tij.",
+      "Shtypni <strong>Add follow-up</strong> për diçka për të bërë më vonë; shfaqet te <strong>Clients</strong> › <strong>Tasks</strong>. Për të mësuar kur ndryshon një regjistrim, shtypni butonin me sy dhe zgjidhni <strong>Watch changes</strong>: thoni cilat ndryshime kanë rëndësi dhe nëse dëshironi t'ju dërgojë mesazh ose t'i tregojë një agjenti."
+    ],
+    "figure": {
+      "alt": "Regjistrimi i një personi në CRM, me detajet, fazën e ciklit të jetës, ndjekjet dhe shënimin e fundit.",
+      "caption": "Regjistrimi i një personi: kush është, çfarë ndodhi dhe çfarë vjen më pas."
+    }
+  },
+  "businesses": {
+    "title": "Bizneset dhe vendndodhjet",
+    "text": [
+      "Shkoni te <strong>Businesses</strong> › <strong>All</strong> dhe shtypni <strong>Add business</strong>. Një regjistrim biznesi ka <strong>Details</strong>, <strong>Next steps</strong>, <strong>People</strong>, <strong>Locations</strong> dhe <strong>Relationships</strong>. Nën <strong>Locations</strong>, <strong>Add location</strong> regjistron një dyqan, zyrë ose vend me adresën dhe telefonin e tij."
+    ]
+  },
+  "tidy": {
+    "title": "Mbani regjistrimet të rregullta",
+    "items": [
+      "<strong>Not in your CRM yet</strong> liston persona që ju kanë shkruar, por nuk kanë regjistrim. Shtypni <strong>Link</strong> për t'i lidhur me personin e duhur, ose <strong>Create person</strong>.",
+      "<strong>Merge suggestions</strong> tregon dy kontakte që duken si i njëjti person, me arsyen — i njëjti telefon, i njëjti email, i njëjti emër. Shtypni <strong>Review</strong>, zgjidhni cilin ta mbani dhe shtypni <strong>Merge</strong>; <strong>Unmerge</strong> e zhbën. <strong>Not the same</strong> e hedh poshtë sugjerimin.",
+      "Kur një klient përmend një detaj të ri në një mesazh — një koleg të ri, një numër telefoni — një bllok <strong>Found in this message</strong> ofron ta shtoni. Shtypni <strong>Add</strong>, ose hidheni poshtë.",
+      "<strong>Fields</strong>, në krye të People dhe Businesses, i lejon një pronari ose administratori të ekipit të shtojë fusha të personalizuara, si një numër anëtari ose një datë kontrate."
+    ]
+  },
+  "words": {
+    "title": "Çfarë do të thotë fjala",
+    "terms": [
+      {
+        "term": "Contact (kontakt)",
+        "meaning": "Kushdo që shkroi në një kanal të lidhur, ose që keni shtuar ju."
+      },
+      {
+        "term": "People (persona)",
+        "meaning": "Të gjithë në CRM-në tuaj, me email-et dhe numrat nga të cilët shkruajnë."
+      },
+      {
+        "term": "Not in your CRM yet (ende jo në CRM-në tuaj)",
+        "meaning": "Dikush që shkroi në një kanal, por ende nuk ka person në CRM-në tuaj."
+      },
+      {
+        "term": "Business (biznes)",
+        "meaning": "Një kompani së cilës i shitni: një potencial ose një klient."
+      },
+      {
+        "term": "Location (vendndodhje)",
+        "meaning": "Një vend që ka një biznes: një dyqan, një zyrë, një vend pune."
+      },
+      {
+        "term": "Lifecycle stage (faza e ciklit të jetës)",
+        "meaning": "Ku ndodhet një person, nga potencial deri te klient, në fazat e CRM-së tuaj."
+      },
+      {
+        "term": "Merge suggestions (sugjerimet për bashkim)",
+        "meaning": "Dy kontakte që mund të jenë i njëjti person."
+      }
+    ]
+  },
+  "good": {
+    "title": "Mirë është ta dini",
+    "items": [
+      "Listat dhe kontaktet i përkasin ekipit të zgjedhur. Një ekip tjetër në organizatën tuaj nuk i sheh.",
+      "Bashkimi i kontakteve kërkon një menaxher nga çdo kanal nga i cili erdhën kontaktet.",
+      "Importimi nuk i dërgon mesazh askujt. Marketingu arrin te personat vetëm pasi pëlqimi i tyre të konfirmohet në regjistrimin e tyre.",
+      "Një monitorim regjistrimi përdor kreditet e ekipit tuaj për të kontrolluar ndryshimet ndërsa vijnë."
+    ]
+  }
+}
