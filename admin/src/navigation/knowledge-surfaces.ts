@@ -72,6 +72,11 @@ export const createKnowledgeSurfaces = (
     pattern: /^\/knowledge-base\/agents\/([^/]+)(?:\/items\/.+)?$/,
     root,
     section: 'knowledge',
+    // On a phone an agent's home is pushed over the Agents directory. A wider
+    // layout composes the agent beside the Documents tree or columns in the
+    // same Finder, so opening it there selects in place rather than sliding a
+    // second Finder over the first.
+    splitInline: true,
     type: 'nested',
   },
   {
