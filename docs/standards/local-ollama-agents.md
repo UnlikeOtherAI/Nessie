@@ -460,9 +460,9 @@ executor fence, their count covers every inference reservation, and every
 previously accounted response and token total agrees with the canonical
 ledger. Each remaining reservation keeps the greater of its captured liability
 and the maximum observed usage among the unaccounted responses, with the
-whole execution duration as a conservative time bound. Invocation records gain
-the receipt-set evidence hash; the reconciliation task event preserves their
-original closure reason and identities.
+whole execution duration as a conservative time bound. The reconciliation task
+event preserves the receipt-set evidence hash, original closure reason and
+invocation identities without extending the deployed receipt vocabulary.
 Unknown external tool effects, mixed lanes, incomplete evidence and bounded
 legacy reservations remain blocked. Pure inline orchestration records can
 close at their known one call and zero nested usage.
