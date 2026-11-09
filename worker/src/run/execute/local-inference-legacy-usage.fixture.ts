@@ -35,7 +35,8 @@ export const closedLocalExecutionFixture = (options: { runId?: string } = {}) =>
       personalProviderTerminatedAt: null, pollRequestId: null, resourceAdmissionId: null,
       state: 'completed', acceptedAt: createdAt, terminalAt: new Date(createdAt.getTime() + 100 + index),
       encryptedRequest: Uint8Array.from(sealLocalInferenceAttempt(keyRing, request)),
-      encryptedResult: Uint8Array.from(sealLocalInferenceAttempt(keyRing, result)), resultDigest: String(index).repeat(64),
+      encryptedResult: Uint8Array.from(sealLocalInferenceAttempt(keyRing, result)),
+      resultDigest: String(index).repeat(64),
       personalAuthority: null, rootReservationRunId: null, rootReservationInvocationId: null,
     })
     const reservationId = `inference:${runId}:${randomUUID()}`
@@ -45,7 +46,8 @@ export const closedLocalExecutionFixture = (options: { runId?: string } = {}) =>
     if (index) invocations.push({ id: reservationId, rootRunId: runId, runId, executorToken: fence,
       kind: 'inference', state: 'closed_unknown', closedReason: 'owner_lease_expired',
       reservedTokens: null, reservedCalls: 1, reservedToolCalls: 0, reservedActiveMs: null, orchestration: false,
-      evidenceKind: null, evidenceKey: null, reconcileAfter: null, createdAt, settledAt: createdAt, updatedAt: createdAt,
+      evidenceKind: null, evidenceKey: null, reconcileAfter: null,
+      createdAt, settledAt: createdAt, updatedAt: createdAt,
       actualTokens: null, actualCalls: null, actualToolCalls: null, actualActiveMs: null,
     })
   }
