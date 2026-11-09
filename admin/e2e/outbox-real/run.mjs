@@ -93,7 +93,9 @@ try {
     return rows
   }, 180_000)
   assert.equal(await prisma.commsMessage.count(), 0, 'preparing sent nothing')
-  const card = page.getByTestId('outbox-request-card')
+  // The agent answers in the reply thread under the person's ask, where its card is.
+  await page.getByTestId('reply-summary').first().click()
+  const card = page.getByTestId('outbox-request-card').first()
   await card.getByText('3 messages prepared for “Pubs within ten miles”').waitFor({ timeout: 120_000 })
   await snap('room-request-card')
   step('asked the agent in the room; it prepared three messages and its card says so')
@@ -175,6 +177,7 @@ try {
   step('skipped one and took it back into review')
 
   await page.goto(`${ADMIN_URL}/channels/${room.id}`, { waitUntil: 'domcontentloaded' })
+  await page.getByTestId('reply-summary').first().click()
   await card.getByText('to review', { exact: false }).waitFor()
   await snap('room-request-card-after')
 
