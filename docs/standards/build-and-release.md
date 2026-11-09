@@ -201,6 +201,18 @@ applying workspace filters. Keep both `packages/knowledge/patches/` and
 the standalone gateway image. Mobile source and dependencies remain excluded
 from server images; the patch files are install inputs even when mobile is not.
 
+Dependency patching and lifecycle builds use `childConcurrency: 1` in
+`pnpm-workspace.yaml`. The pinned pnpm 10 installer passes relative hoisted-copy
+paths to worker threads while patch application temporarily changes the process
+working directory. Concurrent patching and copying can fail with
+`ERR_PNPM_ENOENT` when renaming a package such as `mobile/node_modules/esbuild`.
+Serializing dependency builds prevents that overlap; dependency downloads and
+Turbo task concurrency keep their separate settings. This is the race described
+in [pnpm #13627](https://github.com/pnpm/pnpm/issues/13627), whose
+[upstream fix](https://github.com/pnpm/pnpm/pull/13646) resolves copy destinations
+before handing them to workers. Retain serialization while using the affected
+pnpm version.
+
 ## Lint gates and generation ordering
 
 The backend image pins Node 22's Debian Trixie slim variant for the local
@@ -329,3 +341,92 @@ Prisma migration folders under `api/prisma/migrations/` are immutable once commi
 ## Package-manager distribution
 
 Homebrew CLI and app casks, signed APT/RPM repositories and WinGet use immutable, publisher-verified artifacts. Build candidates separately from publication; see [package distribution](../releasing-executor-packages.md).
+
+## Embedded Kelpie SDK inputs
+
+Nessie pins Kelpie under vendor/kelpie. The Mac Cargo build invokes
+scripts/prepare-kelpie-apple.sh, verifies the exact checked-out source pin, and
+consumes the SDK's complete WebKit browser, six C++ libraries and Metal inference.
+It builds NessieKelpie.framework with the shared Apple provider and desktop ABI.
+KelpieBrowserResources.bundle belongs inside that framework's Resources directory,
+where the linked browser resource anchor resolves it. Tauri bundles and signs the
+framework in both Developer ID and Store apps; it contains no CEF helper or
+standalone launcher. The Store build continues to carry no executor.
+
+Apple builds need CMake, Ninja, SwiftLint and the Tuist version in Kelpie's
+.mise.toml. The setup-kelpie-apple action installs those inputs for the existing
+Mac release workflows. SDK and adapter compilation run with an explicit
+environment allowlist. Signing remains with the containing app's established
+identity and publishing workflow. Generated frameworks live under Cargo output
+and ignored desktop staging paths, and never enter Git. Cargo watches tracked
+SDK source and its Git revision, excluding generated build trees.
+
+Windows SDK compilation uses the short, ignored `.artifacts/k` directory inside
+the owning worktree. Cargo debug and release builds reuse that tree instead of
+nesting CEF below their hashed `OUT_DIR`: a pinned CEF wrapper source reached
+260 characters in the CI release path and MSVC could not open it.
+
+Complete SDK logs stay in `.artifacts/k/build.log` on Windows and
+`OUT_DIR/kelpie/build.log` on Apple. If preparation fails, Cargo also prints the
+last 80 lines, exposing the underlying toolchain, download or compilation error.
+
+This integration is still being verified; these build inputs do not establish
+installed native browser flows or App Store acceptance.
+
+Windows Cargo invokes scripts/prepare-kelpie-windows.ps1 with PowerShell 7,
+CMake, Ninja and the Visual Studio x64 toolchain. It verifies the SDK pin,
+reuses the pinned sandboxed CEF SDK/wrapper and builds a Nessie-owned browser DLL
+and matching bootstrap. Generated PE files, CEF data/locales and licenses stage
+under the ignored resources/kelpie-windows directory and bundle as kelpie/.
+Trusted releases reuse NESSIE_WINDOWS_SIGN_COMMAND to sign the staged PE files
+before Tauri bundles them. The helper refuses to advertise without valid signatures
+from the compiled Artifact Signing profile; CEF also requires matching leaf
+certificates on its bootstrap, client DLL and chrome_elf.dll. Unsigned CI bundles
+are compilation/installer inputs, not authenticated browser acceptance evidence.
+
+The Windows helper uses inherited private pipes and an app-owned kill-on-close
+job. It accepts no launch arguments or arbitrary network endpoints. Its verified
+UOA subject selects a separate profile; the containing app owns grant renewal
+and retirement. Windows SDK/pipeline inputs select Windows CI and desktop edge
+publication without selecting the standalone executor or Linux browser.
+
+Android consumes core/android as a Gradle included build. Its AGP matches the
+Expo host (8.12), while Kotlin/Compose compilation remains scoped to the SDK.
+The Expo module and private browser Activity are under mobile/modules/nessie-kelpie.
+The host must verify the UOA owner before configuring that process’s SDK profile.
+Physical displays, installed app flows and Store review remain separate checks.
+The containing Android app must resolve transitive Java resources itself; the
+SDK AAR cannot propagate packaging rules. The Expo Kelpie plugin excludes the
+JAR-only META-INF/INDEX.LIST and merges Netty version/dependency metadata and
+LICENSE.md/NOTICE.md, retaining their contents in the final APK.
+The Expo adapter selects Compose BOM 2025.09.01 for its Kotlin 2.1 host classpath;
+the SDK included build keeps its own Kotlin/Compose compiler pins. Older Compose
+lint jars cannot read Expo’s Kotlin 2.1 metadata. Keep the lint checks enabled
+and use a compatible host runtime, rather than suppressing that analysis.
+
+Windows source paths passed to shell build tools use ordinary drive paths after
+canonical resolution; cmd.exe/pnpm.cmd cannot use the verbatim UNC spelling as
+a working directory. The native resource replacement checks still resolve and
+validate the fixed generated directory inside the owning worktree.
+
+iOS Prebuild adds the pinned core/apple/KelpieBrowser.podspec and the shared
+native/kelpie/apple/NessieKelpieHost.podspec. The local Expo module depends on that
+provider; it does not copy or reimplement browser UI. The SDK builds its six C++
+libraries and portable CPU inference during Pods compilation with an empty
+credential environment, and bundles browser resources and third-party licenses.
+This source path needs no Git metadata or checked-in framework binaries.
+
+EAS iOS profiles pin macos-tahoe-26.6-xcode-27.0 for UIKit scene accessories;
+mobile/scripts/prepare-kelpie-ios.mjs installs missing CMake/Ninja/SwiftLint before Prebuild,
+lints the shared provider, Expo module and scene template, and verifies the SDK floor. Expo documents this image in its
+[build infrastructure](https://docs.expo.dev/build-reference/infrastructure/).
+The main scene retains one React root, routes links/lifecycle into the existing
+AppDelegate, and hosts the browser in a modal or connected-display scene. iOS 27
+registers a scene accessory; older iOS uses the noninteractive external role.
+The cache conflict and unclaimed native verification remain recorded in the
+[integration plan](../plans/2026-11-08-embedded-kelpie.md).
+
+The Windows embedded-browser preparation explicitly disables its CMake test
+targets and stages only the browser bootstrap EXE plus runtime resources. Native
+contract-test executables left in a reused build directory are verification
+artifacts and must not enter the app package.

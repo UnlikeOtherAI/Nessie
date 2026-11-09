@@ -194,7 +194,7 @@ export const serveAdminCache = async ({ directory, port = 0, latencyMs = 150, by
       }
       const immutable = path.startsWith('/admin-assets/') || path.startsWith('/.nessie-native-admin/')
       const nativeControl = path === '/sw.js' && url.searchParams.get('nativeCache') === '1'
-        || /^\/native-admin-cache-(store|worker|copy)\.js$/.test(path)
+        || /^\/native-admin-cache-(store|controller|worker|copy)\.js$/.test(path)
       const modified = exists.mtime.toUTCString()
       const etag = `"${createHash('sha256').update(bytes).digest('hex')}"`
       const unchanged = request.headers['if-none-match']

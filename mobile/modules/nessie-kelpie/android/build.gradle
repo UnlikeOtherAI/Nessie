@@ -1,0 +1,23 @@
+plugins {
+    id 'com.android.library'
+    id 'expo-module-gradle-plugin'
+}
+
+group = 'works.nessie'
+version = '0.1.0'
+
+android {
+    namespace 'expo.modules.nessiekelpie'
+    defaultConfig {
+        versionCode 1
+        versionName '0.1.0'
+    }
+}
+
+dependencies {
+    // The Expo host uses Kotlin 2.1; its Compose runtime/lint must read that metadata.
+    // The SDK's isolated included build retains its own compiler and minimum runtime.
+    implementation platform('androidx.compose:compose-bom:2025.09.01')
+    implementation 'com.unlikeotherai.kelpie:browser:0.2.0'
+    implementation 'androidx.webkit:webkit:1.10.0'
+}

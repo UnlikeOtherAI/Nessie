@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import type { KelpieAccountDevice, KelpieJobSummary } from '@nessie/schemas'
@@ -8,6 +9,7 @@ import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import '../../src/styles.css'
 import { KelpieComposerFixture } from './composer'
+import { KelpieNativeFixtureProvider } from './native-provider'
 
 const devices: KelpieAccountDevice[] = ['ready', 'paused', 'offline', 'revoked'].map((status, i) => ({
   id: `aaaaaaaa-0000-4000-8000-00000000000${i + 1}`, installationId: `bbbbbbbb-0000-4000-8000-00000000000${i + 1}`,
@@ -23,6 +25,7 @@ const initialJobs: KelpieJobSummary[] = [{
   createdAt: '2026-10-11T12:00:00.000Z', finishedAt: null, cancelling: false,
 }]
 const Fixture = () => {
+  const { t } = useTranslation('kelpie')
   const state = new URLSearchParams(window.location.search).get('state')
   const [open, setOpen] = useState(false)
   const [selected, setSelected] = useState<string | null>(null)
@@ -41,7 +44,7 @@ const Fixture = () => {
       <h2 className="font-semibold">Conversation</h2>
       <button type="button" data-testid="fixture-picker" className="admin-button admin-button-secondary min-h-11"
         onClick={() => setOpen(true)}>
-        Choose your Kelpie browser
+        {t('choose')}
       </button>
       <output className="block text-sm" data-testid="selection">{selected ? `Selected browser: ${rows.find(device => device.id === selected)?.label}` : 'No browser selected'}</output>
     </section>
@@ -55,5 +58,7 @@ const root = document.querySelector('#root')
 if (!(root instanceof HTMLElement)) throw new Error('Kelpie fixture root missing.')
 document.documentElement.dataset.theme = 'nessie'
 void initializeLocalization().then(() => createRoot(root).render(
-  <BrowserRouter><LocalBackProvider><Fixture /></LocalBackProvider></BrowserRouter>,
+  <BrowserRouter><LocalBackProvider>
+    <KelpieNativeFixtureProvider><Fixture /></KelpieNativeFixtureProvider>
+  </LocalBackProvider></BrowserRouter>,
 ))

@@ -1,5 +1,5 @@
 {
-  "browsers": "Vaše prohlížeče Kelpie",
+  "browsers": "Vaše prohlížeče",
   "browser": "Prohlížeč",
   "action": "Akce",
   "empty": "Otevřete Kelpie a přihlaste se stejným účtem.",
@@ -21,7 +21,7 @@
   "actionFailed": "Akci se nepodařilo dokončit. Zkuste to znovu.",
   "disconnectBody": "Tento prohlížeč přestane přijímat práci z Nessie. Probíhající práce bude zastavena.",
   "cancel": "Zrušit",
-  "choose": "Vyberte svůj prohlížeč Kelpie",
+  "choose": "Vybrat prohlížeč",
   "choiceHelp": "Vyberte prohlížeč pro zprávy v této konverzaci. Agent může ovládat jeho viditelné karty; místní extrakce potřebuje připravený textový model.",
   "clear": "Zrušit výběr prohlížeče",
   "conversationActivity": "Aktivita v této konverzaci",
@@ -36,7 +36,7 @@
   },
   "status": {
     "ready": "Připraveno",
-    "paused": "Pozastaveno v Kelpie",
+    "paused": "Pozastaveno",
     "signed_out": "Odhlášeno",
     "offline": "Offline",
     "revoked": "Odpojeno"
@@ -64,5 +64,11 @@
     "extract": "Extrakce místní AI"
   },
   "allow": "Povolit připojení",
-  "allowNamed": "Povolit připojení {{name}}"
+  "allowNamed": "Povolit připojení {{name}}",
+  "openBrowser": "Otevřít prohlížeč na tomto zařízení",
+  "openingBrowser": "Otevírání prohlížeče…",
+  "openFailed": "Prohlížeč se nepodařilo otevřít. Zkuste to znovu.",
+  "nativeEmpty": "Otevřete prohlížeč na tomto zařízení. Váš asistent může používat jeho karty.",
+  "signOutFailed": "Odhlášení se nezdařilo. Zkuste to znovu v nabídce účtu. Přístup k prohlížeči byl zastaven.",
+  "nativeIntro": "Použijte prohlížeč na tomto zařízení nebo vyberte jiný připojený prohlížeč. Tento seznam vidíte pouze vy. Aktivita patří vybranému týmu."
 }

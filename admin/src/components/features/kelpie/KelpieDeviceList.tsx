@@ -2,15 +2,16 @@ import { useTranslation } from 'react-i18next'
 import type { KelpieAccountDevice } from '@nessie/schemas'
 import { DataTable } from '../../shared/DataTable'
 
-export const KelpieDeviceList = ({ devices, loading, selectedId, onSelect, onDisconnect, onAllow, pending = false }: {
-  devices: KelpieAccountDevice[]; loading?: boolean; selectedId?: string | null
+export const KelpieDeviceList = ({ devices, loading, selectedId, onSelect, onDisconnect, onAllow,
+  emptyMessage, pending = false }: {
+  devices: KelpieAccountDevice[]; loading?: boolean; selectedId?: string | null; emptyMessage?: string
   onSelect?: (device: KelpieAccountDevice) => void
   onDisconnect?: (device: KelpieAccountDevice) => void; pending?: boolean
   onAllow?: (device: KelpieAccountDevice) => void
 }) => {
   const { t } = useTranslation('kelpie')
   return <DataTable expandable={false} label={t('browsers')} rows={devices} loading={loading}
-    layout="fixed" rowKey={device => device.id} emptyRow={t('empty')}
+    layout="fixed" rowKey={device => device.id} emptyRow={emptyMessage ?? t('empty')}
     columns={[
       { key: 'browser', header: t('browser'), render: device => <div className="min-w-0 space-y-1">
         <div className="break-words font-medium">{device.label}</div>

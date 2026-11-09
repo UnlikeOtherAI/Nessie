@@ -115,7 +115,7 @@ Bulk document selection, ZIP downloads, move/delete and their focused checks fol
 - **Hosted admin error reporting:** the CI and Deploy admin images take the public `NESSIE_SENTRY_DSN` ingestion value from the repository Actions secret; a manual Compose build uses its host-only `.env`. See [build and release](docs/standards/build-and-release.md#hosted-admin-diagnostics) and [mobile crash reporting](docs/running-the-apps/mobile.md#native-crash-reporting-prerequisite).
 - Native mobile connection recovery and its local headless journey follow [mobile connection recovery](docs/running-the-apps/mobile.md#connection-recovery).
 - After every server start/restart, verify it is actually running: check the process is up, hit a health endpoint, or confirm the expected log output appears.
-- Package manager: **pnpm**.
+- Package manager: **pnpm**. Dependency patch/build steps stay serialized through `childConcurrency: 1`; see [installation races](docs/standards/build-and-release.md#private-git-dependencies).
 - Real-provider local CTO verification and temporary subscription credentials: see [docs/testing/local-cto.md](docs/testing/local-cto.md).
 - Private Git dependency credentials and isolated preparation follow [private Git dependencies](docs/standards/build-and-release.md#private-git-dependencies); never widen, commit or log credentials.
 - Run package tests through Turbo (`pnpm test`, or `pnpm exec turbo run test --filter=<pkg>`) **with `DATABASE_URL` exported for that run** — unset, every Postgres-backed suite silently skips and the run is green with zero database coverage. Turbo also builds the executor bridge fixture dependency for worker-only tests.
@@ -166,7 +166,7 @@ before changing a port, a resolver or a dev script.
   builds; keep that ordering aligned with the Windows desktop workflow.
 - Everything else — workspace patches in filtered Docker contexts, backend document-reader ABI and smoke checks, desktop and App Store bundles, signing, lint-gated root
   builds, Prisma generation ordering, migration immutability:
-  [docs/standards/build-and-release.md](docs/standards/build-and-release.md). Native wrappers retain accepted admin releases with explicit Update/Cancel; follow [native admin caching](docs/standards/native-admin-cache.md).
+  [docs/standards/build-and-release.md](docs/standards/build-and-release.md). Native wrappers retain accepted admin releases with explicit Update/Cancel; follow [native admin caching](docs/standards/native-admin-cache.md). Its shared cache controller, packaged iOS HTTPS document transport and probe follow the same guide.
 
 ## Production deployment
 
@@ -363,7 +363,7 @@ when one changes, the same turn updates it, not this section.
   Read [`docs/standards/voice-calling.md`](docs/standards/voice-calling.md)
   before writing code here.
 - Personal Kelpie account connectivity, outbound gateway authentication, canonical
-  browser-control requests, exact-tab jobs and durable completion follow [Kelpie connectivity](docs/standards/kelpie-connectivity.md).
+  browser-control requests, same-device Browser presentation, exact-tab jobs and durable completion follow [Kelpie connectivity](docs/standards/kelpie-connectivity.md); native SDK ownership, separate local profile references and UOA host grants, iOS source Pods/scenes, Android resource merges platform build inputs, short Windows build paths and bounded failure logs follow [embedded Kelpie](docs/plans/2026-11-08-embedded-kelpie.md) and [SDK packaging](docs/standards/build-and-release.md#embedded-kelpie-sdk-inputs).
 - **Stack, agentic-loop run budgets and run lifecycle.** The stack itself, the
   advisory effort targets (metering, prompt suggestions, checkpoints, compaction), budget
   threshold alerts, and the active-run lifecycle controls.

@@ -323,3 +323,5 @@ export { starterWireframe } from './wireframe-starter.js'
 export * from './task-document-links.js'
 
 export * from '@nessie/executor-protocol'
+
+export * from './kelpie-host.js'

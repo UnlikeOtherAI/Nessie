@@ -24,14 +24,19 @@ const controlRequestSchema = browserControlInputSchema({ compact: true, methods:
 export const KELPIE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: KELPIE_BROWSERS_TOOL_ID,
-    category: 'browser', label: 'Kelpie browsers',
-    summary: 'Find this person’s signed-in Kelpie browsers and their readiness.',
-    description: 'List this person’s Kelpie browsers on phones, tablets and computers, with current availability '
+    category: 'browser', label: 'Browsers',
+    summary: 'Open Nessie Browser on the sending device, or find connected browsers.',
+    description: 'Use action=open to bring Nessie Browser forward on the phone, tablet or computer that sent this '
+      + 'message. It waits for verified agent connectivity and returns its exact deviceId; use that device for '
+      + 'all subsequent browser work. When sendingDeviceBrowserAvailable is true, open it before acting. '
+      + 'Keep the person’s conversation and browser tabs when returning. '
+      + 'action=list lists this person’s Kelpie browsers on phones, tablets and computers, with current availability '
       + 'and supported operations. They connect automatically through the same UOA account, without an executor '
       + 'or pairing. Honor selectedDeviceId when present. Otherwise interpret which device the person requested; '
       + 'use its exact ID. Offline is not ready. '
       + 'The inventory grants no access to other people or other teams’ browser work.',
-    parameters: { type: 'object', properties: {} },
+    parameters: { type: 'object', properties: { action: { type: 'string', enum: ['list', 'open'],
+      description: 'Default list. Open presents and connects Browser on this message’s sending device.' } } },
     safe: true,
     requiresLiveRequester: true,
   },

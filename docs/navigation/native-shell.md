@@ -729,3 +729,73 @@ hosted UI and uses the existing system file input.
 
 Focused bridge and local browser checks are in
 [mobile document actions](../testing/mobile-document-actions.md).
+
+### Embedded Kelpie browser
+
+The complete browser belongs to the pinned Kelpie SDK. The hosted admin's
+Browsers home and conversation picker share OpenNativeKelpie. NativeKelpieBridge
+requests the existing person's scoped grant at POST /api/kelpie/session; it handles
+provider renewal and returns sign-in/sign-out to the existing Nessie account flow.
+The host does not construct another toolbar, tabs or identity store.
+
+Protocol1 is defined by packages/schemas/src/kelpie-host.ts. A capable shell
+publishes __nessieNativeKelpie with a document nonce. Messages carry the protocol,
+nonce, request UUID and explicit open/session/retire/reject action. Only an open
+or session action carries the ephemeral grant. Native host requests contain only
+renewal/sign-in/sign-out intent and the current session fence. No refresh token
+or original assurance reference crosses this bridge.
+
+The desktop Tauri command is desktop_kelpie. Only the main WebView on its configured
+admin origin can call it with the current nonce. Navigation retires authority;
+completion publishes a new nonce and shell-info event after the native adapter
+is ready. Native callbacks target that document only. Window, origin and nonce
+are checked again after dispatch to the main thread. The published capability
+also checks the top frame, because Windows initialization scripts can execute in
+subframes ([Tauri contract](https://docs.rs/tauri/latest/tauri/webview/struct.WebviewWindowBuilder.html#method.initialization_script)).
+SDK browser pages have neither Tauri IPC nor these globals.
+
+The native providers verify the bearer owner with UOA before selecting the SDK's
+per-person profile and creating
+a browser runtime. Different people receive distinct cookies, partitions, files,
+history and preferences. Proof/team changes for the same person preserve browser
+data. Retirement closes the provider and runtime; late responses cannot enter
+its replacement. Presentation acknowledgement follows the actual native window.
+Mac and Windows registration and packaging are implemented; installed-app verification
+and iOS presentation are still in progress. Android uses the same document nonce
+and acknowledgement contract through its Expo module and private same-UID Binder
+service. Its browser Activity runs in :kelpie, and retirement closes that process
+before another person opens the SDK. Browser files, preferences and WebView data
+are separate from Nessie and from other UOA subjects. The module requires Android
+28, a 64-bit process and WebView MULTI_PROFILE; it advertises no capability on
+older devices. The Android containing app keeps its existing minimum OS version.
+
+Desktop bridge origin selection follows Tauri’s resolved App URL: an explicit
+window URL, the dev server in dev mode, the hosted frontend in production, or
+the platform’s custom protocol for packaged assets. An App("index.html") value
+alone does not mean the document uses the custom protocol. The nonce and current
+window URL must still match at dispatch.
+
+### Returning from the embedded Browser
+
+The Apple host Close action and Android Back return to the existing Nessie
+surface while retaining the browser runtime and tabs. Hidden browsing pauses
+remote commands. Android uses a private task excluded from Recents so returning
+to Nessie preserves its Activity and conversation without leaving Browser under
+the app's own Back stack. Identity replacement, sign-out and trusted-document
+retirement terminate the browser rather than hiding it. Windows Close hides its retained native window and pauses agent work; terminal
+retirement remains a separate host operation.
+
+The nonce-matched `__nessieNativeKelpieLocalBrowser` descriptor admits `openLocal` with the cached
+UOA subject reference and a document-local session fence. `authorize` carries a
+separately verified short-lived UOA grant; `deauthorize` removes remote authority
+while retaining local tabs. Native adapters advertise the capability only after
+they implement these actions. Older shells keep the existing grant-before-open
+protocol. The subject reference comes from `/me.auth.uoaSubject`, not Nessie's
+product user id, and never authorizes a gateway connection.
+
+The nonce-matched `__nessieNativeKelpiePresentation` descriptor additionally
+advertises assistant presentation. After a successful native open, a
+`nessie:kelpie-host-request` event with action `connection` carries the
+profile-scoped installation UUID and existing local session fence. This
+reference selects the already authenticated gateway inventory and grants no
+authority by itself. Browser website documents receive no host bridge.

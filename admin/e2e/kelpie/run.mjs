@@ -5,7 +5,7 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
-const screenshots = resolve(REPO_ROOT, 'e2e/screenshots/kelpie')
+const screenshots = resolve(process.env.KELPIE_EVIDENCE_DIR || resolve(REPO_ROOT, '..', '.artifacts', 'kelpie'))
 await mkdir(screenshots, { recursive: true })
 const server = await startAdmin()
 const browser = await launchBrowser()
@@ -18,7 +18,7 @@ try {
     await page.goto(`${ADMIN_URL}/e2e/kelpie/index.html`)
     await page.locator('[data-ready="true"]').waitFor()
     await page.getByText('Local AI ready').waitFor()
-    assert.equal(await page.getByText('Paused in Kelpie', { exact: false }).count(), 1)
+    assert.equal(await page.getByText('Paused', { exact: false }).count(), 1)
     await page.screenshot({ path: resolve(screenshots, `home-${width}.png`), fullPage: true })
     await page.getByTestId('fixture-picker').click()
     const picker = page.getByRole('dialog')
@@ -38,7 +38,7 @@ try {
     await page.getByRole('button', { name: 'Allow Old Linux laptop to connect', exact: true }).click()
     await page.getByRole('button', { name: 'Disconnect Old Linux laptop', exact: true }).waitFor()
     const composer = page.getByTestId('actual-composer')
-    await composer.getByRole('button', { name: 'Choose your Kelpie browser', exact: true }).click()
+    await composer.getByRole('button', { name: 'Choose a browser', exact: true }).click()
     await page.getByRole('dialog').getByRole('button', { name: 'Use Studio Mac', exact: true }).click()
     await composer.getByRole('button', { name: 'Selected browser: Studio Mac', exact: true }).click()
     await page.keyboard.press('Escape')
