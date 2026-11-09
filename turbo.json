@@ -930,6 +930,9 @@
     "test:crm-record-watch": {
       "dependsOn": ["^build"], "cache": false, "outputs": [], "env": ["DATABASE_URL"]
     },
+    "test:crm-recovery": {
+      "dependsOn": ["^build"], "cache": false, "outputs": [], "env": ["DATABASE_URL", "TZ"]
+    },
     "test:crm-journal": {
       "dependsOn": ["^build"],
       "cache": false,

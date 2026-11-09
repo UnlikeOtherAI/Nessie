@@ -350,6 +350,7 @@ export const createDeepCrmRecordProvider = (input: {
       }
       if (raw.object_type !== input.objectType)
         throw new CrmRecordError(404, 'CRM_RECORD_NOT_FOUND')
+      if (raw.deleted_at && !options?.includeDeleted) throw new CrmRecordError(502, 'CRM_INVALID_RESPONSE')
       await schema()
       return record(raw, response.links)
     },

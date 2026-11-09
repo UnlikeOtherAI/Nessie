@@ -42,6 +42,7 @@ export const CrmRecordDetail = ({ below, kind }: {
   kind: CrmRecordKind
 }) => {
   const { t } = useTranslation('commsCrm')
+  const { t: common } = useTranslation('common')
   const navigate = useOpenRoute()
   const identity = useCrmIdentity()
   const { provider, teamId, objectId, recordId } = useParams()
@@ -146,9 +147,12 @@ export const CrmRecordDetail = ({ below, kind }: {
     title: t(!watch ? 'watch.open' : !watch.enabled ? 'watch.pausedLabel' : watch.health === 'ok'
       ? 'watch.watching' : watch.health === 'unavailable' ? 'watch.retrying' : 'watch.needsAttention'),
     onSelect: () => { watchSource.update.reset(); setWatchOpen(true) } })
-  if (detail && scope?.provider === 'deepcrm') actions.push({ id: 'record-lifecycle',
-    label: t(detail.record.deletedAt ? 'recordLifecycle.restore' : 'recordLifecycle.delete'),
-    priority: 10, onSelect: () => setLifecycleOpen(true) })
+  if (detail && scope?.provider === 'deepcrm') actions.push(detail.record.deletedAt
+    ? { id: 'record-restore', label: t('recordLifecycle.restore'), primary: true,
+      priority: 100, onSelect: () => setLifecycleOpen(true) }
+    : { id: 'record-actions', kind: 'menu', label: common('header.moreActions'), compact: true, icon: 'ellipsis',
+      priority: 10, items: [{ id: 'record-delete', label: t('recordLifecycle.delete'),
+        onSelect: () => setLifecycleOpen(true) }] })
   return (
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader
