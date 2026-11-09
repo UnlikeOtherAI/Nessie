@@ -491,6 +491,9 @@ Qualified on Maxis/Windows 11 with Node 24.19.0, serial compilers capped at
 
 - Six-task public and 13-task backend prerequisite builds passed. A final
   six-task CLI/protocol/management build/typecheck passed.
+- The downstream worker/API build passed all 43 tasks (seven cached) in
+  8m34.855s, serially at the unchanged 5120 MiB compiler limit. Its log is
+  `.artifacts/qualification/preclaim-api-worker-build.log`.
 - Prisma generation and all 764 migrations applied to the isolated API database;
   `11000`–`11005` were not edited. Migration immutability lint passed.
 - Turbo passed 125 runtime, 27 public broker, 43 environment-authority,
@@ -526,6 +529,15 @@ No signing, installation, positive protected preclaim or provider ran. Logs use
 `.artifacts/qualification/preclaim-*`. Production `open`, reconciliation,
 startup/recovery and complete real host/effect composition remain unfinished.
 The private indexed executor pin remains `7bfc7da24ecc5908004c367e6f21121ad3c83bd8`.
+
+Public follow-up `2f2c3f3b2f65f51c2f7eaa4c6d74ee3b70c14e04` also aborts a
+claim host when its original recorder retires. The registry Scope retains and
+joins the real cleanup promise even after that recorder left the live map;
+repeated closure preserves the first rejection. CLI build/typecheck and focused
+lint passed, followed by all 126 runtime tests with zero skips. The new case
+holds interrupted cleanup open and confirms registry closure waits. Logs are
+`.artifacts/qualification/preclaim-retirement-{build,runtime,eslint}.log`.
+This TypeScript lifetime change did not repeat unchanged native Cargo checks.
 
 ## Isolated database
 
