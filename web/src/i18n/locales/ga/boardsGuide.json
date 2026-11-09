@@ -1,0 +1,254 @@
+{
+  "purpose": {
+    "title": "Cad chuige a bhfuil cláir",
+    "text": [
+      "Taispeánann clár obair tionscadail mar thicéid i gcolúin, ionas gur féidir le duine ar bith a fheiceáil cad atá ag fanacht, cad atá ag bogadh agus cad atá i bhfostú. Is éard is ticéad ann ná jab amháin a bhfuil duine nó gníomhaire amháin freagrach as, agus bíonn gach rud faoin jab ar an ticéad: an tuairisc, na comhaid, na tráchtanna, an seicliosta."
+    ]
+  },
+  "where": {
+    "title": "Cá bhfaighidh tú iad",
+    "items": [
+      "In <strong>Projects</strong>, leathnaigh tionscadal agus roghnaigh <strong>Boards</strong>. Liostaítear gach clár faoi; osclaíonn clár réamhshocraithe an tionscadail ar dtús.",
+      "Ar fhón, oscail an tionscadal; is stiall ag barr an chláir iad na cláir.",
+      "Cuireann <strong>Create new</strong> → <strong>Ticket</strong> ticéad le haon tionscadal agus clár ó áit ar bith san aip.",
+      "Má chuardaíonn tú ticéad de réir a theidil, osclaítear é ar a chlár."
+    ]
+  },
+  "before": {
+    "title": "Sula dtosaíonn tú",
+    "text": [
+      "Tá tionscadal de dhíth ort; féach <projects>Tionscadail</projects>. Is féidir le duine ar bith atá in ann tionscadal a oscailt a chláir a léamh. Is do bhaill an tionscadail agus d’úinéirí agus riarthóirí eagraíochta amháin é cláir, colúin, cineálacha, lipéid agus réimsí a athrú."
+    ]
+  },
+  "boards": {
+    "title": "Cláir",
+    "text": [
+      "Is féidir roinnt clár a bheith ag tionscadal, mar shampla ceann in aghaidh na foirne nó ceann in aghaidh gach cineál oibre. Tá a cholúin, a chineálacha ticéid agus a lipéid féin ag gach clár, agus níl air ach na ticéid a cuireadh air."
+    ]
+  },
+  "createBoard": {
+    "title": "Cruthaigh clár",
+    "steps": [
+      "Sa liosta Projects, roghnaigh <strong>+</strong> in aice le <strong>Boards</strong>. Is féidir freisin <strong>Configure</strong> → <strong>New board…</strong> a úsáid ar aon chlár, nó <strong>New board</strong> in <strong>Settings</strong> → <strong>Boards</strong> an tionscadail.",
+      "Tabhair <strong>Name</strong> dó agus, más mian leat, deilbhín. Is leis an deilbhín a thaispeántar an clár sa liosta Projects.",
+      "Faoi <strong>Columns</strong>, tosaigh leis na colúin réamhshocraithe nó cóipeáil colúin cláir eile.",
+      "Roghnaigh <strong>Create board</strong>. Osclaítear an clár nua."
+    ]
+  },
+  "boardSettings": {
+    "title": "Socruithe an chláir",
+    "text": [
+      "Oscail clár agus roghnaigh <strong>Configure</strong> → <strong>Board settings…</strong>. Is iad a chluaisíní <strong>General</strong>, <strong>Columns</strong>, <strong>Watchers</strong>, <strong>Labels</strong>, <strong>Types</strong> agus <strong>Connected sources</strong>. Ar <strong>General</strong> athainmníonn tú an clár, athraíonn tú a dheilbhín, agus roghnaíonn tú <strong>Make default</strong> chun gurb é an clár a osclaíonn an tionscadal air."
+    ]
+  },
+  "columns": {
+    "title": "Colúin",
+    "text": [
+      "Baineann gach colún le céim: <strong>To do</strong>, <strong>In progress</strong>, <strong>Review</strong> nó <strong>Done</strong>. Is í an chéim a leanann stádas ticéid, mar sin leanann gníomhairí agus faomhadh ar aghaidh ag obair is cuma cén t-ainm a thugann tú ar an gcolún."
+    ],
+    "steps": [
+      "Oscail <strong>Board settings…</strong> → <strong>Columns</strong>.",
+      "Chun ceann a chur leis, clóscríobh ainm in aice le <strong>Add column</strong>, roghnaigh a chéim, agus roghnaigh <strong>Add column</strong>. Tá emoji roghnach.",
+      "Athainmnigh colún trína ainm a chur in eagar; bog é leis na saigheada; athraigh a chéim leis an roghchlár in aice leis.",
+      "Baineann <strong>Delete</strong> colún. Bogann a thicéid go dtí an chéad cholún den chéim chéanna; ní scriostar aon obair."
+    ]
+  },
+  "removeBoard": {
+    "title": "Cartlannaigh, bog nó scrios clár",
+    "text": [
+      "In <strong>Board settings…</strong> → <strong>General</strong>, roghnaigh <strong>Delete board</strong> agus socraigh cad a tharlóidh do na ticéid:"
+    ],
+    "items": [
+      "Coinníonn <strong>Archive board</strong> an clár agus a thicéid mar chartlann inléite amháin faoi <strong>Settings</strong> → <strong>Boards</strong> → <strong>Archived boards</strong>, agus stopann sé a shioncrónú agus a chuid oibre sceidealta.",
+      "Bogann <strong>Move to another board</strong> gach ticéad agus foinse nasctha go dtí an clár a roghnaíonn tú, agus a stádais á gcoinneáil, agus ansin scriosann sé an clár seo.",
+      "Scriosann <strong>Delete all tickets</strong> an clár agus a thicéid go léir, tráchtanna san áireamh, tar éis dara deimhniú. Ní dhéantar aon rud le saincheisteanna in GitHub, Jira, Linear ná Trello."
+    ],
+    "after": [
+      "Coinníonn tionscadal clár amháin ar a laghad i gcónaí. Nuair a bhaineann tú an clár réamhshocraithe, roghnaíonn tú an clár réamhshocraithe nua ag an am céanna."
+    ]
+  },
+  "views": {
+    "title": "Amhairc agus scagairí",
+    "text": [
+      "Athraíonn na rialuithe ag barr cláir an méid a fheiceann tú, ní an obair féin choíche. Cuimhnítear orthu sa seoladh, mar sin osclaíonn nasc a roinneann tú an t-amharc céanna."
+    ],
+    "items": [
+      "<strong>Configure</strong> → <strong>Cards</strong>, <strong>Lines</strong> nó <strong>List</strong>. Taispeánann Cards ticéid ina gcolúin. Taispeánann Lines líne amháin in aghaidh an chárta. Taispeánann List gach ticéad i liosta amháin, le ticéid gach eipice faoi; fillteann <strong>Collapse all</strong> agus <strong>Expand all</strong> na heipicí.",
+      "Taispeánann an scagaire cineáil (<strong>All types</strong>) cineál ticéid amháin, nó ticéid le <strong>No type</strong>.",
+      "Taispeánann an scagaire sannaí (<strong>All assignees</strong>) <strong>My issues</strong>, <strong>Unassigned</strong> nó ticéid duine nó gníomhaire amháin.",
+      "Cuireann <strong>Configure</strong> → <strong>Show archived</strong> colún deireanach leis le hobair chealaithe, theipthe agus chartlannaithe."
+    ]
+  },
+  "tickets": {
+    "title": "Ticéid"
+  },
+  "createTicket": {
+    "title": "Cruthaigh ticéad",
+    "steps": [
+      "Ar an gclár, roghnaigh <strong>New task</strong>. Ó áit eile, úsáid <strong>Create new</strong> → <strong>Ticket</strong> agus roghnaigh an tionscadal agus an clár.",
+      "Scríobh <strong>Title</strong>. Tá gach rud eile roghnach: <strong>Excerpt</strong>, <strong>Description</strong> (greamaigh nó scaoil íomhánna isteach ann), an <strong>Type</strong>, <strong>Epic</strong>, <strong>Priority</strong>, <strong>Assignee</strong>, <strong>Deadline</strong>, <strong>Labels</strong> agus aon réimsí saincheaptha.",
+      "Roghnaigh <strong>Create task</strong>. Tagann an ticéad i gcéad cholún an chláir."
+    ],
+    "after": [
+      "Má dhúnann tú an dialóg sula gcruthaíonn tú an ticéad, coinnítear do dhréacht don chéad uair eile."
+    ]
+  },
+  "assign": {
+    "title": "Sann é do dhuine nó do ghníomhaire",
+    "text": [
+      "Oscail an ticéad agus roghnaigh an <strong>Assignee</strong>. Tá daoine agus gníomhairí araon sa liosta. Feiceann duine an ticéad in <strong>Your work</strong> ar fhorbhreathnú an tionscadail, agus áiríonn an iontráil <strong>Boards</strong> é. Tosaíonn gníomhaire ar thicéad nuair a bhíonn sreabhadh oibre ag an gclár dó; féach <agents>Gníomhairí ar an gclár</agents>."
+    ]
+  },
+  "moveTicket": {
+    "title": "Bog ticéad",
+    "text": [
+      "Tarraing cárta go colún eile, nó athraigh <strong>Column</strong> sa ticéad. Leanann stádas an ticéid céim an cholúin. Tarraing cárta ar chárta eile chun an dá cheann a chur in eipic amháin."
+    ]
+  },
+  "ticketDetails": {
+    "title": "Tráchtanna, comhaid, doiciméid agus lipéid",
+    "text": [
+      "Cliceáil ar chárta chun é a oscailt. Sábháiltear gach réimse a luaithe a athraíonn tú é."
+    ],
+    "items": [
+      "<strong>Comments</strong>: scríobh sa bhosca ag an mbun agus roghnaigh <strong>Post</strong>. Cuireann <strong>Attach</strong> comhad leis, mar dhoiciméad nó mar cheangaltán. Is féidir do thráchtanna féin a chur in eagar nó a scriosadh óna roghchlár.",
+      "<strong>Attachments</strong>: <strong>Upload file</strong>, nó scaoil comhaid ar an liosta. Nuair a bhaintear comhad, marcáiltear é mar bainte, le d’ainm agus cúis roghnach; is féidir é a íoslódáil fós.",
+      "<strong>Documents</strong>: nasc doiciméad nó fillteán ó Docs an tionscadail, uaslódáil comhad, nó tosaigh <strong>New note</strong> nó <strong>New spreadsheet</strong> a bhaineann leis an ticéad.",
+      "<strong>Labels</strong>: roghnaigh cinn atá ann cheana, nó clóscríobh ainm nua agus cruthaigh é. Osclaíonn <strong>Manage labels…</strong> socruithe lipéad an chláir."
+    ]
+  },
+  "checklist": {
+    "title": "Seicliostaí",
+    "text": [
+      "Roinneann seicliosta ticéad ina chéimeanna, gach ceann acu le spás don mhéid a aimsíodh. Cuireann daoine agus gníomhairí atá ag obair ar an ticéad tic le céimeanna de réir mar a théann siad ar aghaidh."
+    ],
+    "steps": [
+      "Oscail an ticéad agus roghnaigh an cluaisín <strong>Checklist</strong>.",
+      "Tabhair teideal don seicliosta agus roghnaigh <strong>Create checklist</strong>.",
+      "Clóscríobh gach céim agus roghnaigh <strong>Add step</strong>. Cuireann <strong>Edit step</strong> treoracha leis; athordaíonn na saigheada; scriosann <strong>Remove</strong> céim.",
+      "Cuir tic le céim nuair atá sí déanta, agus scríobh an toradh fúithi."
+    ]
+  },
+  "finish": {
+    "title": "Críochnaigh, cartlannaigh nó cealaigh",
+    "items": [
+      "Bíonn ticéad críochnaithe nuair a shroicheann sé colún <strong>Done</strong>.",
+      "Glanann <strong>Configure</strong> → <strong>Archive all done</strong> nó <strong>Archive older than a week</strong> ticéid chríochnaithe as Done. Fanann siad déanta agus tagann siad ar ais le <strong>Show archived</strong>, áit a dtugann <strong>Unarchive</strong> ceann ar ais.",
+      "Baineann <strong>Cancel task</strong>, ag bun ticéid, den chlár é. Is féidir ticéad cealaithe nó teipthe a chur ar ais le <strong>Restore</strong>."
+    ]
+  },
+  "types": {
+    "title": "Cineálacha ticéid agus eipicí",
+    "text": [
+      "Insíonn cineál ticéid cad é an ticéad: fabht, gné, jab dearaidh. Tá a chineálacha féin ag gach clár; tosaíonn clár nua le Bug, Feature agus Epic. Bainistigh iad in <strong>Board settings…</strong> → <strong>Types</strong>: cuireann <strong>New type</strong> ceann leis le hainm, dath agus marc, agus is féidir gach cineál a athainmniú, a athdhathú, a athordú nó a scriosadh. Nuair a scriosann tú cineál, fiafraítear díot cén cineál ba cheart dá thicéid a ghlacadh ina ionad."
+    ]
+  },
+  "epics": {
+    "title": "Eipicí",
+    "text": [
+      "Is éard is eipic ann ná ticéad a choinníonn ticéid eile ar an gclár céanna, ionas gur féidir píosa oibre níos mó a leanúint mar rud amháin. Is ticéad caighdeánach nó eipic é cineál, rud a roghnaítear nuair a chruthaítear an cineál."
+    ],
+    "items": [
+      "Chun ticéad a chur in eipic, roghnaigh an <strong>Epic</strong> sa ticéad, nó tarraing a chárta ar chárta na heipice.",
+      "Taispeánann eipic <strong>Tickets in this epic</strong> agus cé mhéad díobh atá déanta. Cruthaíonn <strong>Add ticket</strong> ceann nua istigh inti; tugann <strong>Add existing…</strong> isteach ticéad atá ar an gclár cheana.",
+      "Ní féidir eipic a bheith taobh istigh d’eipic eile."
+    ]
+  },
+  "labels": {
+    "title": "Lipéid",
+    "text": [
+      "Is clibeanna iad lipéid chun ticéid a shórtáil: siopa, custaiméir, foireann. Baineann siad leis an gclár. Cuir leis iad ó thicéad, nó in <strong>Board settings…</strong> → <strong>Labels</strong> le <strong>New label</strong>, áit ar féidir gach ceann a athainmniú, a athdhathú nó a scriosadh."
+    ]
+  },
+  "fields": {
+    "title": "Réimsí saincheaptha",
+    "text": [
+      "Taifeadann réimsí saincheaptha aon rud a theastaíonn ó thicéad seachas a theideal, a thosaíocht agus a spriocdháta, mar shampla buiséad, siopa nó nasc. Baineann siad leis an tionscadal, mar sin bíonn na réimsí céanna ag ticéad ar gach clár."
+    ],
+    "steps": [
+      "Oscail <strong>Settings</strong> → <strong>Fields</strong> an tionscadail, nó <strong>Manage fields…</strong> in aon ticéad.",
+      "Clóscríobh ainm in aice le <strong>Add field</strong>, roghnaigh a chineál — <strong>Text</strong>, <strong>Number</strong>, <strong>Date</strong>, <strong>Link</strong>, <strong>Choice</strong>, <strong>Multiple choice</strong> nó <strong>Person</strong> — agus roghnaigh <strong>Add field</strong>.",
+      "I gcás rogha, cuir na roghanna leis. Cas air <strong>Show on card</strong> chun an luach a fheiceáil ar an gclár."
+    ],
+    "after": [
+      "Ní féidir cineál réimse a athrú nuair atá sé ann; cuir réimse nua leis ina ionad. Má scriosann tú réimse, baintear a luach de gach ticéad sa tionscadal."
+    ]
+  },
+  "agents": {
+    "title": "Gníomhairí ar an gclár",
+    "text": [
+      "Oibríonn gníomhairí ar thicéid mar a dhéanann daoine: léann siad an ticéad agus doiciméid an tionscadail, scríobhann siad tráchtanna, ceanglaíonn siad an méid a dhéanann siad, cuireann siad tic leis an seicliosta agus bogann siad an cárta. Is é sreabhadh oibre ar an gclár a chuireann tús leo, scríofa uair amháin i bhfocail shimplí.",
+      "Clúdaítear obair ticéad a ritheann ar do ríomhairí, mar chódú, in <development>Forbairt</development>."
+    ]
+  },
+  "projectManager": {
+    "title": "Socraigh sreabhadh oibre leis an Project Manager",
+    "steps": [
+      "Oscail an clár agus roghnaigh <strong>Configure</strong> → <strong>Board settings…</strong>.",
+      "Ar <strong>General</strong>, faoi <strong>Project Manager</strong>, roghnaigh <strong>Set up with Project Manager</strong>. Osclaítear do chomhrá príobháideach leis an Project Manager, agus an clár ar eolas aige cheana.",
+      "Inis dó cé na ticéid ba cheart do ghníomhairí a thógáil agus conas: mar shampla, \"nuair a shanntar ticéad Design don Copywriter, scríobh an téacs agus bog go Review é\", nó \"téann aon ticéad a thagann isteach in To do ar an gclár seo chuig an Supplier scout\".",
+      "Socraíonn an Project Manager an sreabhadh oibre agus insíonn sé duit cad a shábháil sé."
+    ],
+    "after": [
+      "Taispeánann colún a dtógann gníomhaire a thicéid <strong>Agent workflow</strong> agus ainm an ghníomhaire. Taispeánann cárta a bhfuil gníomhaire ag obair air é sin, agus taispeánann an ticéad dul chun cinn an ghníomhaire. Má bhogtar an ticéad go Done, nó má shanntar do dhuine eile é, críochnaíonn obair an ghníomhaire air. Ní chuireann ach gníomh duine ar an gclár tús le hobair nua; ní thosaíonn gníomhaire é féin choíche."
+    ]
+  },
+  "words": {
+    "title": "Cad is brí leis na focail",
+    "items": [
+      "<strong>To do</strong>, <strong>In progress</strong>, <strong>Review</strong>, <strong>Done</strong>: na ceithre chéim ar féidir le colún baint leo.",
+      "<strong>Priority</strong>: <strong>Low</strong>, <strong>Medium</strong>, <strong>High</strong> nó <strong>Urgent</strong>.",
+      "Clár <strong>Default</strong>: an clár a osclaíonn an tionscadal air, agus an áit a dtagann ticéid a cruthaíodh gan chlár.",
+      "<strong>Archived</strong>: obair chríochnaithe a bogadh as Done, nó clár a coinníodh inléite amháin.",
+      "<strong>Awaiting approval</strong>: d’iarr gníomhaire ar dhuine céim a fhaomhadh sula leanann sé ar aghaidh."
+    ]
+  },
+  "good": {
+    "title": "Is maith a fhios",
+    "items": [
+      "Taispeánann clár suas le 500 ticéad, na cinn is déanaí a nuashonraíodh ar dtús, agus deir sé é nuair a bhíonn níos mó ann.",
+      "Cealaítear nó cartlannaítear ticéid; ní scriostar ceann ar cheann iad. Is rogha in <strong>Delete board</strong> é ticéid cláir iomláin a scriosadh.",
+      "Fanann ticéad ar a chlár. Chun gach ticéad a bhogadh go clár eile, úsáid <strong>Move to another board</strong> nuair a bhaineann tú clár.",
+      "Baineann lipéid agus cineálacha le clár; baineann réimsí saincheaptha leis an tionscadal ar fad.",
+      "Is féidir obair ó GitHub, Jira, Linear nó Trello a bheith ar chlár freisin; féach <sources>Nasc GitHub, Jira, Linear nó Trello</sources>."
+    ]
+  },
+  "figures": {
+    "board": {
+      "alt": "Clár darb ainm Launch board le ceithre cholún, To do, In progress, Review agus Done. Taispeánann cártaí a gcineál, lipéid, buiséad, an sannaí — duine nó gníomhaire mar Copywriter — líon na dtráchtanna agus spriocdhátaí. Grúpálann eipicí mar Menu photography a dticéid i ngach colún.",
+      "caption": "Clár san amharc Cards. Grúpálann eipicí a dticéid i ngach colún."
+    },
+    "phone": {
+      "alt": "An clár céanna ar fhón: ainm an chláir, New task, stiall leis an dá chlár, agus cártaí an cholúin To do.",
+      "caption": "Ar fhón, is stiall ag an mbarr iad na cláir."
+    },
+    "newBoard": {
+      "alt": "An dialóg New board le réimse Name agus deilbhín, rogha Columns socraithe ar Start with the default columns, agus cnaipe Create board.",
+      "caption": "Clár á chruthú."
+    },
+    "columns": {
+      "alt": "An cluaisín Columns i socruithe an chláir: To do, In progress, Review agus Done, gach ceann le emoji, ainm, céim agus Delete, agus sraith chun colún a chur leis.",
+      "caption": "Board settings → Columns."
+    },
+    "list": {
+      "alt": "An t-amharc List: gach ticéad ar líne amháin lena chineál, a cholún, a shannaí, a thosaíocht agus a spriocdháta; tá ticéid na n-eipicí Allergen labels agus Menu photography eangaithe fúthu.",
+      "caption": "Cuireann an t-amharc List ticéid gach eipice faoi."
+    },
+    "ticket": {
+      "alt": "Ticéad oscailte, Write the menu descriptions: teideal, sliocht, tuairisc, doiciméid, PDF ceangailte agus tráchtanna ó Maya, ón ngníomhaire Copywriter agus ó Tom; ar dheis a chineál, eipic, tosaíocht, sannaí Copywriter, spriocdháta, colún, lipéid agus réimsí saincheaptha.",
+      "caption": "Ticéad sannta do ghníomhaire, leis an gcomhrá faoi."
+    },
+    "checklist": {
+      "alt": "Cluaisín Checklist an ticéid dar teideal Menu copy, le ceithre chéim; tá tic leis an gcéad dá cheann agus tá nótaí acu faoin méid a aimsíodh.",
+      "caption": "Seicliosta, dhá chéim déanta."
+    },
+    "fields": {
+      "alt": "Réimsí saincheaptha an tionscadail: Budget (€) mar uimhir, Shop mar rogha le Harbour Street, Old Town agus Both shops, agus Recipe sheet mar nasc, gach ceann le lasc Show on card.",
+      "caption": "Settings → Fields."
+    },
+    "projectManager": {
+      "alt": "Cluaisín General shocruithe an chláir le hainm an chláir, deilbhín, nóta gurb é seo an clár réamhshocraithe, an chuid Project Manager le cnaipe Set up with Project Manager, agus Delete board.",
+      "caption": "Board settings → General, áit a bhfuil an Project Manager."
+    }
+  }
+}

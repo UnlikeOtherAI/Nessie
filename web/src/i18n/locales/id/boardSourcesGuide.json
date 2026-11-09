@@ -1,0 +1,92 @@
+{
+  "purpose": {
+    "title": "Untuk apa sumber terhubung",
+    "text": [
+      "Jika pekerjaan Anda sudah ada di GitHub, Jira, Linear, atau Trello, Anda tidak perlu memindahkannya. Hubungkan ke papan, dan issue-nya muncul di sana sebagai tiket di samping tiket Nessie sendiri, sehingga orang dan agen bekerja dari satu papan. Anda yang menentukan apakah papan hanya membacanya atau juga dapat mengubahnya."
+    ]
+  },
+  "where": {
+    "title": "Tempat menemukannya",
+    "items": [
+      "Di papan: <strong>Configure</strong> → <strong>Board settings…</strong> → <strong>Connected sources</strong>.",
+      "Di papan yang memiliki sumber, <strong>Configure</strong> juga mencantumkan setiap sumber dengan <strong>Sync</strong>, dan menyebutkan kapan terakhir diperbarui."
+    ]
+  },
+  "before": {
+    "title": "Sebelum memulai",
+    "items": [
+      "Anda harus menjadi anggota proyek, atau pemilik atau admin organisasi.",
+      "Anda memerlukan akun di penyedia yang dapat melihat pekerjaan tersebut. Sinkronisasi berjalan atas nama Anda, sehingga papan menampilkan apa yang dapat dilihat akun Anda.",
+      "Untuk GitHub, buat personal access token klasik dengan cakupan <code>repo</code>, <code>read:project</code>, dan <code>read:org</code>. Tambahkan <code>admin:repo_hook</code> untuk pembaruan langsung; tanpanya, Nessie memeriksa perubahan secara berkala."
+    ]
+  },
+  "connect": {
+    "title": "Menghubungkan sumber",
+    "steps": [
+      "Buka <strong>Board settings…</strong> → <strong>Connected sources</strong> dan pilih <strong>Connect a source</strong>.",
+      "Di bawah <strong>Account</strong>, pilih akun yang sudah Anda hubungkan, atau hubungkan akun baru: <strong>Sign in to</strong> penyedia, tempel kunci, atau untuk GitHub tempel <strong>Personal access token</strong> Anda.",
+      "Di bawah <strong>What to bring in</strong>, pilih repositori, proyek, papan, atau timnya.",
+      "Pilih <strong>Add source</strong>. Sinkronisasi pertama dimulai, dan pekerjaan muncul di papan."
+    ],
+    "after": [
+      "Satu papan bisa memiliki lebih dari satu sumber, dan tiket Nessie miliknya sendiri tetap ada di sana bersamanya."
+    ]
+  },
+  "mapping": {
+    "title": "Mencocokkan status, kolom isian, dan orang",
+    "text": [
+      "Setelah sinkronisasi pertama, pengaturan sumber menampilkan apa yang ditemukan Nessie, dan Anda menentukan ke mana setiap bagian masuk:"
+    ],
+    "items": [
+      "<strong>States</strong>: tahap kolom mana yang sesuai dengan setiap status penyedia. Pilih satu <strong>Default</strong> per kolom, agar saat kartu dipindahkan di Nessie jelas status mana yang dipakai.",
+      "<strong>Fields</strong>: apakah setiap kolom isian penyedia diimpor, misalnya sebagai label, atau <strong>Not imported</strong>.",
+      "<strong>People</strong>: siapa di penyedia adalah siapa di Nessie. Orang <strong>Matched by email</strong> jika penyedia membagikan alamatnya; pilih sisanya sendiri. Siapa pun yang tetap <strong>Not linked</strong> tampil di kartu dengan namanya dari penyedia.",
+      "<strong>Write mode</strong>: <strong>Read only</strong> membiarkan penyedia yang memegang kendali, sehingga pemindahan yang akan mengubah tahap tiket ditolak. <strong>Read & write</strong> membuat pemindahan di papan ikut memindahkan issue di penyedia, atas nama akun yang menghubungkannya."
+    ]
+  },
+  "sync": {
+    "title": "Menjaga agar tetap terbaru",
+    "text": [
+      "Setiap sumber menyebutkan cara ia tetap terbaru: <strong>Live updates</strong>, <strong>Checks every</strong> beberapa menit, atau <strong>Manual sync only</strong>. <strong>Sync now</strong> langsung mengambil perubahan. Jika ada masalah, sumber menjelaskan apa masalahnya dan menawarkan perbaikan di sampingnya: <strong>Reconnect</strong>, <strong>Connect as me</strong>, <strong>Edit the mapping below</strong>, atau <strong>Retry now</strong>. <strong>Pause</strong> dan <strong>Resume</strong> menghentikan dan memulai ulang sinkronisasi."
+    ]
+  },
+  "watchers": {
+    "title": "Memberi tahu orang saat pekerjaan terhubung berubah",
+    "text": [
+      "<strong>Board settings…</strong> → <strong>Watchers</strong> menentukan orang yang mendapat peringatan ketika tiket terhubung dipindahkan atau ditugaskan ulang di penyedia setelah pertama kali diimpor. Perubahan yang dibuat di Nessie, dan tiket Nessie sendiri, tidak memicu peringatan bagi mereka."
+    ]
+  },
+  "linear": {
+    "title": "Tim Linear di beberapa papan",
+    "text": [
+      "Koneksi Linear dapat mengimpor seluruh tim atau proyek Linear tertentu, dan mengirim setiap proyek ke papannya sendiri, di proyek ini atau proyek lain. Hanya orang yang menghubungkan akun Linear yang dapat menyiapkannya. Di papan-papan tersebut Linear yang mengelola kolom: nama, urutan, dan status barunya mengikuti Linear, dan pemindahan memakai status Linear yang persis."
+    ]
+  },
+  "remove": {
+    "title": "Menghapus sumber",
+    "text": [
+      "Pilih <strong>Remove</strong> pada sumber. Tiketnya tetap di papan sebagai tiket biasa dan berhenti diperbarui. Tidak ada yang dihapus di penyedia."
+    ]
+  },
+  "words": {
+    "title": "Arti istilah",
+    "items": [
+      "<strong>Ready</strong>: sinkronisasi berjalan normal.",
+      "<strong>Paused</strong>: sinkronisasi dihentikan sampai seseorang melanjutkannya.",
+      "<strong>The provider stopped accepting this connection</strong>: masuk lagi dengan <strong>Reconnect</strong>.",
+      "<strong>Its account owner is no longer an active member</strong>: orang lain menghubungkannya dengan <strong>Connect as me</strong>.",
+      "<strong>Something in its mapping needs a decision</strong>: status atau kolom isian baru perlu diberi tempat.",
+      "<strong>Syncing keeps failing</strong>: coba <strong>Retry now</strong>; jika terus gagal, periksa akses akun di penyedia."
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "Tiket terhubung menampilkan kunci dari penyedia dan tautan kembali ke issue-nya.",
+      "Dalam mode hanya-baca, penyedia yang memegang status, penerima tugas, dan judul tiket. Komentar yang ditulis di Nessie tetap di Nessie.",
+      "Prioritas dan kolom isian khusus tidak ditulis kembali ke penyedia.",
+      "Papan GitHub Projects hanya-baca.",
+      "Saat menghapus papan, Anda ditawari memindahkan sumbernya ke papan lain bersama tiketnya; lihat <boards>Papan dan tiket</boards>."
+    ]
+  }
+}

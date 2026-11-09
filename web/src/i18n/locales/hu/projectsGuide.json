@@ -1,0 +1,154 @@
+{
+  "purpose": {
+    "title": "Mire valók a projektek",
+    "text": [
+      "Egy projekt egyetlen munkát fog össze az elejétől a végéig: a tábláit és jegyeit, a dokumentumait, a beszélgetéseit és az irányítópultjait. Emberek és ügynökök dolgoznak benne egymás mellett, és aki megnyitja, ugyanazt látja: mi készült el, mi késik, és kinél mi van."
+    ]
+  },
+  "where": {
+    "title": "Hol találod őket",
+    "items": [
+      "A fő navigációban a <strong>Projects</strong> a csapatod projektjeit sorolja fel. Egy projektet kinyitva eléred az <strong>Overview</strong>, <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong> és <strong>Settings</strong> részt.",
+      "A lista alatti <strong>Browse all projects</strong> a szervezeted minden projektjét megmutatja, azokat is, amelyeknek nem vagy tagja.",
+      "A lista alatti <strong>New project</strong> és a <strong>Create new</strong> → <strong>Project</strong> egyaránt új projektet indít.",
+      "Telefonon egy projektre koppintva a táblája nyílik meg; a többi rész ugyanabban a listában van."
+    ]
+  },
+  "before": {
+    "title": "Mielőtt elkezded",
+    "text": [
+      "Be kell jelentkezned egy csapatba. A projekt ahhoz a csapathoz tartozik, amelyben dolgozol, és semmi sem látszik belőle más csapatoknak."
+    ]
+  },
+  "create": {
+    "title": "Projekt létrehozása",
+    "steps": [
+      "A <strong>Projects</strong> részen válaszd a <strong>New project</strong> lehetőséget.",
+      "Adj meg egy nevet a <strong>Name</strong> mezőben.",
+      "Válaszd ki a <strong>Visibility</strong> értékét: <strong>Public</strong> vagy <strong>Protected</strong>. Ezt később is módosíthatod.",
+      "Válaszd a <strong>Create project</strong> gombot."
+    ],
+    "after": [
+      "Az új projektnek egy táblája van, a <strong>Main board</strong>, To do, In progress, Review és Done oszlopokkal, valamint Bug, Feature és Epic jegytípusokkal. Bármelyiket átnevezheted vagy módosíthatod; lásd: <boards>Táblák és jegyek</boards>."
+    ]
+  },
+  "overview": {
+    "title": "Az áttekintés",
+    "text": [
+      "Az <strong>Overview</strong> a projekt nyitóoldala. Csempéi a <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Channels</strong>, <strong>People</strong> és <strong>Settings</strong> részt nyitják meg, mindegyik egy rövid számmal: nyitott jegyek, a dokumentumok utolsó módosítása, a csatornák és az emberek száma.",
+      "A csempék alatt a <strong>Your work</strong> a neked kiosztott nyitott jegyeket sorolja fel, <strong>Overdue</strong>, <strong>Urgent</strong>, <strong>Failed</strong> és <strong>Awaiting approval</strong> számlálókkal. A <strong>Latest documents</strong> a legutóbb írt vagy módosított dokumentumokat mutatja."
+    ]
+  },
+  "people": {
+    "title": "Emberek és láthatóság",
+    "text": [
+      "A tagok azok az emberek, akik a projektben dolgoznak. Bármelyik tag, valamint a szervezet bármely tulajdonosa vagy adminisztrátora módosíthatja a projektet: a beállításait, az embereit, a tábláit, az oszlopait és a mezőit."
+    ]
+  },
+  "addPeople": {
+    "title": "Emberek hozzáadása vagy eltávolítása",
+    "steps": [
+      "Nyisd meg a projekt <strong>Settings</strong> részét, és válaszd a <strong>People</strong> lehetőséget. A legtöbb projektoldal tetején lévő <strong>Members</strong> ugyanezt a listát nyitja meg.",
+      "Az <strong>Add to this project</strong> alatt keresd meg a személyt, és válaszd az <strong>Add</strong> gombot.",
+      "Ha valakit ki akarsz venni, válaszd a neve melletti <strong>Remove from project</strong> lehetőséget."
+    ],
+    "after": [
+      "Ha a projekt a bejelentkezési szolgáltatód egyik csapatát tükrözi, az embereit ott kezelik, és ezt a lista jelzi is."
+    ]
+  },
+  "visibility": {
+    "title": "Nyilvános vagy védett",
+    "items": [
+      "<strong>Public</strong>: a szervezetben bárki megtalálhatja és megnyithatja a projektet.",
+      "<strong>Protected</strong>: csak a tagok és az adminisztrátorok nyithatják meg. Mindenki más lakattal látja a <strong>Browse all projects</strong> listában, a nevével, a leírásával és a tagjaival együtt, így tudja, kit kérdezzen."
+    ],
+    "after": [
+      "Ezt a <strong>Settings</strong> → <strong>General</strong> → <strong>Visibility</strong> alatt módosíthatod. Az oldal rögtön megmutatja, mit jelent a változtatás."
+    ]
+  },
+  "agents": {
+    "title": "Ügynökök a projektben",
+    "text": [
+      "Az ügynökök nem tagok; azon keresztül dolgoznak a projektben, amit rájuk bízol. Rendelj egy jegyet egy ügynökhöz, vedd fel az ügynököt a projekt egyik csatornájába, vagy hagyd, hogy a Project Manager úgy állítson be egy táblát, hogy az ügynökök maguktól vegyék fel a munkát. A <boards>Táblák és jegyek</boards> útmutató mindegyiket elmagyarázza.",
+      "Az ügynökök által a számítógépeiden végzett fejlesztési munkáról a <development>Fejlesztés</development> szól. A projekttel megosztott számítógépek a <strong>Settings</strong> → <strong>Computers</strong> alatt láthatók."
+    ]
+  },
+  "docs": {
+    "title": "Dokumentumok, beszélgetések és irányítópultok",
+    "items": [
+      "A <strong>Docs</strong> a projekt saját dokumentumtere: jegyzetek, táblázatok, fájlok és mappák. Aki meg tudja nyitni a projektet, el is olvashatja őket, és a projekt jegyein dolgozó ügynökök használhatják őket.",
+      "Az áttekintésen a <strong>Channels</strong> a projekt legforgalmasabb beszélgetését nyitja meg. Új csatorna hozzáadásához lépj a fő navigáció <strong>Channels</strong> részére, nyisd meg a projekt sorának menüjét, és válaszd az <strong>Add channel to project</strong> lehetőséget.",
+      "A <strong>Dashboards</strong> élő számokat mutat a projekthez kapcsolt szolgáltatásokból. Kezdhetsz egy <strong>Blank dashboard</strong> lappal, vagy leírhatod, mit szeretnél, az <strong>Ask Dashboard Designer</strong> segítségével."
+    ]
+  },
+  "general": {
+    "title": "Név, leírás és kép",
+    "text": [
+      "A <strong>Settings</strong> → <strong>General</strong> tartalmazza a projekt nevét (<strong>Name</strong>), leírását (<strong>Description</strong>) és képét (<strong>Project picture</strong>): egy emojit vagy egy feltöltött fotót. A változtatások azonnal mentődnek. A nevet, a leírást és a tagokat a szervezetben mindenki láthatja, védett projektnél is."
+    ]
+  },
+  "shortcut": {
+    "title": "Parancsikon hozzáadása",
+    "steps": [
+      "Nyisd meg a projekt <strong>Settings</strong> → <strong>General</strong> részét.",
+      "Kapcsold be az <strong>Add to sidebar/tab bar</strong> lehetőséget."
+    ],
+    "after": [
+      "A projekt ezután saját helyet kap az oldalsávodban, telefonon pedig a lapsávban, a képével együtt. A parancsikon csak a tiéd: senki más navigációját nem változtatja meg, és a hozzáadásához nem kell szerkesztési jog a projekthez. Ha a projektet archiválják, vagy már nem tudod megnyitni, eltűnik."
+    ]
+  },
+  "archive": {
+    "title": "Projekt archiválása",
+    "steps": [
+      "A <strong>Projects</strong> részen nyisd meg a projekt sorának menüjét.",
+      "Válaszd az <strong>Archive project</strong> lehetőséget, majd erősítsd meg az <strong>Archive project</strong> gombbal."
+    ],
+    "after": [
+      "Az archivált projekt a lista alján lévő <strong>Archived projects</strong> részbe kerül. Minden tartalma olvasható marad, de senki sem szerkesztheti, és nem adhat hozzá dokumentumot, táblát vagy irányítópultot; az irányítópultjai megőrzik az addigi adataikat. Visszaállításához nyisd meg ott a sorának menüjét, és válaszd a <strong>Restore</strong> lehetőséget."
+    ]
+  },
+  "delete": {
+    "title": "Projekt törlése",
+    "steps": [
+      "Nyisd meg a projekt <strong>Settings</strong> → <strong>General</strong> részét.",
+      "A <strong>Delete project</strong> alatt válaszd a <strong>Delete project</strong>, majd a <strong>Delete</strong> gombot."
+    ],
+    "after": [
+      "A törlés nem vonható vissza. A Nessie megtagadja, amíg a projektben még vannak dokumentumok, vagy számítógépek vannak megosztva vele, és mindegyikhez linket ad, így semmi sem vész el véletlenül. Csapatot tükröző projekt nem törölhető. Ha csak félre akarod tenni, archiváld inkább."
+    ]
+  },
+  "words": {
+    "title": "Mit jelentenek a kifejezések",
+    "items": [
+      "<strong>Tag</strong>: a projekthez hozzáadott személy. A tagok módosíthatják a projektet.",
+      "<strong>Public</strong> és <strong>Protected</strong>: ki nyithatja meg a projektet, ahogy fentebb leírtuk.",
+      "<strong>Starred</strong>: a csillaggal megjelölt projektjeid, a lista tetején.",
+      "<strong>Archived</strong>: csak olvasható, amíg valaki vissza nem állítja."
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "Egy projekt egyetlen csapathoz tartozik. Egy szervezet csapatai el vannak választva egymástól: egy másik csapat sosem látja a projektjeidet, még az adminisztrátorai sem.",
+      "Projektet csak a tagjai, valamint a szervezet tulajdonosai és adminisztrátorai módosíthatnak. Mindenki más, aki meg tudja nyitni, olvashatja, és dolgozhat a rábízott jegyeken."
+    ]
+  },
+  "figures": {
+    "overview": {
+      "alt": "Egy projekt áttekintése: bal oldalon a Projects lista, benne a kinyitott projekt az Overview, Boards, Docs, Dashboards és Settings résszel, jobb oldalon a Boards, Docs, Dashboards, Channels, People és Settings csempék, alattuk a személy munkája és a legutóbbi dokumentumok.",
+      "caption": "Egy projekt áttekintése, a részeivel a Projects listában."
+    },
+    "create": {
+      "alt": "A Create a project párbeszédablak Name mezővel, Public értékre állított Visibility választóval és Create project gombbal.",
+      "caption": "Projekt létrehozása."
+    },
+    "people": {
+      "alt": "A projekt People beállításai: három tag az e-mail-címével és egy eltávolító gombbal, alattuk az Add to this project rész Add gombbal.",
+      "caption": "Settings → People."
+    },
+    "archive": {
+      "alt": "Archive Spring menu launch? című párbeszédablak, amely elmagyarázza, hogy minden böngészhető marad, de senki sem szerkesztheti, Cancel és Archive project gombokkal.",
+      "caption": "Az archiválás után minden olvasható marad."
+    }
+  }
+}

@@ -1,0 +1,254 @@
+{
+  "purpose": {
+    "title": "Panolar ne işe yarar",
+    "text": [
+      "Pano, bir projenin işini sütunlardaki ticket’lar olarak gösterir; böylece herkes neyin beklediğini, neyin ilerlediğini ve neyin takıldığını görebilir. Ticket, sorumlusu tek bir kişi veya ajan olan tek bir iştir ve işle ilgili her şey ticket’ın üzerindedir: açıklama, dosyalar, yorumlar, kontrol listesi."
+    ]
+  },
+  "where": {
+    "title": "Nerede bulunur",
+    "items": [
+      "<strong>Projects</strong> bölümünde bir projeyi genişletin ve <strong>Boards</strong> seçeneğini seçin. Panoların her biri altında listelenir; önce projenin varsayılan panosu açılır.",
+      "Telefonda projeyi açın; panolar, panonun üstünde bir şerit olarak yer alır.",
+      "<strong>Create new</strong> → <strong>Ticket</strong>, uygulamanın her yerinden herhangi bir projenin herhangi bir panosuna ticket ekler.",
+      "Bir ticket’ı başlığıyla aradığınızda kendi panosunda açılır."
+    ]
+  },
+  "before": {
+    "title": "Başlamadan önce",
+    "text": [
+      "Bir projeniz olmalı; bkz. <projects>Projeler</projects>. Projeyi açabilen herkes panolarını okuyabilir. Panoları, sütunları, türleri, etiketleri ve alanları değiştirmek projenin üyelerine ve kuruluş sahipleri ile yöneticilerine aittir."
+    ]
+  },
+  "boards": {
+    "title": "Panolar",
+    "text": [
+      "Bir projenin birden çok panosu olabilir; örneğin her ekip veya her iş türü için bir tane. Her panonun kendi sütunları, ticket türleri ve etiketleri vardır ve yalnızca o panoya konan ticket’ları içerir."
+    ]
+  },
+  "createBoard": {
+    "title": "Pano oluşturma",
+    "steps": [
+      "Projects listesinde <strong>Boards</strong> yanındaki <strong>+</strong> düğmesini seçin. Herhangi bir panoda <strong>Configure</strong> → <strong>New board…</strong> seçeneğini ya da projenin <strong>Settings</strong> → <strong>Boards</strong> bölümündeki <strong>New board</strong> düğmesini de kullanabilirsiniz.",
+      "<strong>Name</strong> alanına bir ad ve isterseniz bir simge girin. Pano, Projects listesinde bu simgeyle görünür.",
+      "<strong>Columns</strong> altında varsayılan sütunlarla başlayın veya başka bir panonun sütunlarını kopyalayın.",
+      "<strong>Create board</strong> düğmesini seçin. Yeni pano açılır."
+    ]
+  },
+  "boardSettings": {
+    "title": "Pano ayarları",
+    "text": [
+      "Bir panoyu açın ve <strong>Configure</strong> → <strong>Board settings…</strong> seçeneğini seçin. Sekmeleri şunlardır: <strong>General</strong>, <strong>Columns</strong>, <strong>Watchers</strong>, <strong>Labels</strong>, <strong>Types</strong> ve <strong>Connected sources</strong>. <strong>General</strong> sekmesinde panoyu yeniden adlandırır, simgesini değiştirir ve projenin açıldığı pano olması için <strong>Make default</strong> seçeneğini seçersiniz."
+    ]
+  },
+  "columns": {
+    "title": "Sütunlar",
+    "text": [
+      "Her sütun bir aşamaya aittir: <strong>To do</strong>, <strong>In progress</strong>, <strong>Review</strong> veya <strong>Done</strong>. Ticket’ın durumu bu aşamayı izler; bu yüzden sütuna hangi adı verirseniz verin ajanlar ve onaylar çalışmaya devam eder."
+    ],
+    "steps": [
+      "<strong>Board settings…</strong> → <strong>Columns</strong> sekmesini açın.",
+      "Sütun eklemek için <strong>Add column</strong> yanına bir ad yazın, aşamasını seçin ve <strong>Add column</strong> düğmesini seçin. Emoji isteğe bağlıdır.",
+      "Bir sütunu adını düzenleyerek yeniden adlandırın, oklarla taşıyın ve yanındaki menüden aşamasını değiştirin.",
+      "<strong>Delete</strong> bir sütunu kaldırır. Ticket’ları aynı aşamadaki ilk sütuna taşınır; hiçbir iş silinmez."
+    ]
+  },
+  "removeBoard": {
+    "title": "Panoyu arşivleme, taşıma veya silme",
+    "text": [
+      "<strong>Board settings…</strong> → <strong>General</strong> sekmesinde <strong>Delete board</strong> seçeneğini seçin ve ticket’lara ne olacağına karar verin:"
+    ],
+    "items": [
+      "<strong>Archive board</strong>, panoyu ve ticket’larını <strong>Settings</strong> → <strong>Boards</strong> → <strong>Archived boards</strong> altında salt okunur bir arşiv olarak saklar ve senkronizasyonunu ve zamanlanmış işlerini durdurur.",
+      "<strong>Move to another board</strong>, tüm ticket’ları ve bağlı kaynakları durumlarını koruyarak seçtiğiniz panoya taşır, ardından bu panoyu siler.",
+      "<strong>Delete all tickets</strong>, ikinci bir onaydan sonra panoyu ve yorumlar dahil tüm ticket’larını siler. GitHub, Jira, Linear veya Trello’daki issue’lara dokunulmaz."
+    ],
+    "after": [
+      "Bir projede her zaman en az bir pano kalır. Varsayılan panoyu kaldırdığınızda yeni varsayılanı aynı anda seçersiniz."
+    ]
+  },
+  "views": {
+    "title": "Görünümler ve filtreler",
+    "text": [
+      "Panonun üstündeki denetimler işin kendisini değil, yalnızca gördüklerinizi değiştirir. Adreste saklanırlar; bu nedenle paylaştığınız bir bağlantı aynı görünümü açar."
+    ],
+    "items": [
+      "<strong>Configure</strong> → <strong>Cards</strong>, <strong>Lines</strong> veya <strong>List</strong>. Cards, ticket’ları sütunlarında gösterir. Lines, her kart için bir satır gösterir. List, tüm ticket’ları tek bir listede, her epic’in ticket’ları altında olacak şekilde gösterir; <strong>Collapse all</strong> ve <strong>Expand all</strong> epic’leri daraltır ve genişletir.",
+      "Tür filtresi (<strong>All types</strong>), tek bir ticket türünü veya türü olmayan ticket’ları (<strong>No type</strong>) gösterir.",
+      "Atanan kişi filtresi (<strong>All assignees</strong>), <strong>My issues</strong>, <strong>Unassigned</strong> ya da tek bir kişinin veya ajanın ticket’larını gösterir.",
+      "<strong>Configure</strong> → <strong>Show archived</strong>, iptal edilmiş, başarısız olmuş ve arşivlenmiş işleri içeren son bir sütun ekler."
+    ]
+  },
+  "tickets": {
+    "title": "Ticket’lar"
+  },
+  "createTicket": {
+    "title": "Ticket oluşturma",
+    "steps": [
+      "Panoda <strong>New task</strong> düğmesini seçin. Başka bir yerden <strong>Create new</strong> → <strong>Ticket</strong> seçeneğini kullanın ve projeyi ve panoyu seçin.",
+      "Bir <strong>Title</strong> yazın. Geri kalan her şey isteğe bağlıdır: <strong>Excerpt</strong>, <strong>Description</strong> (içine görsel yapıştırabilir veya bırakabilirsiniz), <strong>Type</strong>, <strong>Epic</strong>, <strong>Priority</strong>, <strong>Assignee</strong>, <strong>Deadline</strong>, <strong>Labels</strong> ve özel alanlar.",
+      "<strong>Create task</strong> düğmesini seçin. Ticket, panonun ilk sütununda görünür."
+    ],
+    "after": [
+      "Ticket’ı oluşturmadan iletişim kutusunu kapatırsanız taslağınız bir sonraki sefer için saklanır."
+    ]
+  },
+  "assign": {
+    "title": "Bir kişiye veya ajana atama",
+    "text": [
+      "Ticket’ı açın ve <strong>Assignee</strong> alanını seçin. Listede hem kişiler hem ajanlar bulunur. Bir kişi ticket’ı projenin genel bakışındaki <strong>Your work</strong> bölümünde görür ve <strong>Boards</strong> kutucuğu onu sayar. Bir ajan, panoda o ticket için bir iş akışı olduğunda çalışmaya başlar; bkz. <agents>Panodaki ajanlar</agents>."
+    ]
+  },
+  "moveTicket": {
+    "title": "Ticket taşıma",
+    "text": [
+      "Bir kartı başka bir sütuna sürükleyin veya ticket’ta <strong>Column</strong> alanını değiştirin. Ticket’ın durumu sütunun aşamasını izler. İkisini tek bir epic’e koymak için bir kartı başka bir kartın üzerine sürükleyin."
+    ]
+  },
+  "ticketDetails": {
+    "title": "Yorumlar, dosyalar, belgeler ve etiketler",
+    "text": [
+      "Açmak için bir karta tıklayın. Her alan, siz değiştirdikçe kaydedilir."
+    ],
+    "items": [
+      "<strong>Comments</strong>: alttaki kutuya yazın ve <strong>Post</strong> düğmesini seçin. <strong>Attach</strong>, bir dosyayı belge olarak veya ek olarak ekler. Kendi yorumlarınızı menülerinden düzenleyebilir veya silebilirsiniz.",
+      "<strong>Attachments</strong>: <strong>Upload file</strong> düğmesini kullanın veya dosyaları listeye bırakın. Bir dosyayı kaldırdığınızda dosya, adınız ve isteğe bağlı bir gerekçeyle kaldırıldı olarak işaretlenir; yine de indirilebilir.",
+      "<strong>Documents</strong>: projenin belgelerinden bir belge veya klasör bağlayın, bir dosya yükleyin ya da ticket’a ait bir <strong>New note</strong> veya <strong>New spreadsheet</strong> başlatın.",
+      "<strong>Labels</strong>: mevcut etiketleri seçin veya yeni bir ad yazıp oluşturun. <strong>Manage labels…</strong>, panonun etiket ayarlarını açar."
+    ]
+  },
+  "checklist": {
+    "title": "Kontrol listeleri",
+    "text": [
+      "Kontrol listesi bir ticket’ı adımlara böler ve her adımda bulunanları yazmak için yer bırakır. Ticket üzerinde çalışan kişiler ve ajanlar ilerledikçe adımları işaretler."
+    ],
+    "steps": [
+      "Ticket’ı açın ve <strong>Checklist</strong> sekmesini seçin.",
+      "Kontrol listesine bir başlık verin ve <strong>Create checklist</strong> düğmesini seçin.",
+      "Her adımı yazın ve <strong>Add step</strong> düğmesini seçin. <strong>Edit step</strong> talimat ekler; oklar sırayı değiştirir; <strong>Remove</strong> bir adımı siler.",
+      "Bir adım bittiğinde işaretleyin ve sonucunu altına yazın."
+    ]
+  },
+  "finish": {
+    "title": "Bitirme, arşivleme veya iptal etme",
+    "items": [
+      "Bir ticket, <strong>Done</strong> sütununa ulaştığında biter.",
+      "<strong>Configure</strong> → <strong>Archive all done</strong> veya <strong>Archive older than a week</strong>, biten ticket’ları Done sütunundan temizler. Bitmiş olarak kalırlar ve <strong>Show archived</strong> ile geri gelirler; orada <strong>Unarchive</strong> bir ticket’ı geri getirir.",
+      "Ticket’ın altındaki <strong>Cancel task</strong>, onu panodan kaldırır. İptal edilmiş veya başarısız olmuş bir ticket <strong>Restore</strong> ile geri konabilir."
+    ]
+  },
+  "types": {
+    "title": "Ticket türleri ve epic’ler",
+    "text": [
+      "Ticket türü, bir ticket’ın ne olduğunu söyler: bir hata, bir özellik, bir tasarım işi. Her panonun kendi türleri vardır; yeni bir pano Bug, Feature ve Epic ile başlar. Türleri <strong>Board settings…</strong> → <strong>Types</strong> sekmesinde yönetin: <strong>New type</strong>, ad, renk ve işaretle yeni bir tür ekler; her tür yeniden adlandırılabilir, rengi değiştirilebilir, yeniden sıralanabilir veya silinebilir. Bir türü silerken, ticket’larının onun yerine hangi türü alacağı sorulur."
+    ]
+  },
+  "epics": {
+    "title": "Epic’ler",
+    "text": [
+      "Epic, aynı panodaki başka ticket’ları içeren bir ticket’tır; böylece daha büyük bir iş tek parça olarak izlenebilir. Bir tür ya standart bir ticket’tır ya da epic’tir; bu, tür oluşturulurken seçilir."
+    ],
+    "items": [
+      "Bir ticket’ı bir epic’e koymak için ticket’ta <strong>Epic</strong> alanını seçin veya kartını epic’in kartının üzerine sürükleyin.",
+      "Bir epic, <strong>Tickets in this epic</strong> listesini ve kaçının bittiğini gösterir. <strong>Add ticket</strong> içinde yeni bir ticket oluşturur; <strong>Add existing…</strong> panoda zaten bulunan bir ticket’ı içine alır.",
+      "Bir epic başka bir epic’in içinde olamaz."
+    ]
+  },
+  "labels": {
+    "title": "Etiketler",
+    "text": [
+      "Etiketler, ticket’ları ayırmak için kullanılan işaretlerdir: bir mağaza, bir müşteri, bir ekip. Panoya aittirler. Onları bir ticket’tan ya da <strong>Board settings…</strong> → <strong>Labels</strong> sekmesinde <strong>New label</strong> ile ekleyin; orada her biri yeniden adlandırılabilir, rengi değiştirilebilir veya silinebilir."
+    ]
+  },
+  "fields": {
+    "title": "Özel alanlar",
+    "text": [
+      "Özel alanlar, bir ticket’ın başlığı, önceliği ve son tarihi dışında ihtiyaç duyduğu her şeyi kaydeder; örneğin bir bütçe, bir mağaza veya bir bağlantı. Projeye aittirler; bu nedenle bir ticket her panoda aynı alanları taşır."
+    ],
+    "steps": [
+      "Projenin <strong>Settings</strong> → <strong>Fields</strong> bölümünü ya da herhangi bir ticket’taki <strong>Manage fields…</strong> seçeneğini açın.",
+      "<strong>Add field</strong> yanına bir ad yazın, türünü seçin (<strong>Text</strong>, <strong>Number</strong>, <strong>Date</strong>, <strong>Link</strong>, <strong>Choice</strong>, <strong>Multiple choice</strong> veya <strong>Person</strong>) ve <strong>Add field</strong> düğmesini seçin.",
+      "Seçim alanı için seçenekleri ekleyin. Değeri panoda görmek için <strong>Show on card</strong> seçeneğini açın."
+    ],
+    "after": [
+      "Bir alan oluşturulduktan sonra türü değiştirilemez; bunun yerine yeni bir alan ekleyin. Bir alanı silmek, değerini projedeki tüm ticket’lardan kaldırır."
+    ]
+  },
+  "agents": {
+    "title": "Panodaki ajanlar",
+    "text": [
+      "Ajanlar ticket’lar üzerinde insanlar gibi çalışır: ticket’ı ve projenin belgelerini okur, yorum yazar, ürettiklerini ekler, kontrol listesini işaretler ve kartı taşır. Onları başlatan şey, panoda bir kez sade bir dille yazılmış bir iş akışıdır.",
+      "Kodlama gibi bilgisayarlarınızda çalışan ticket işleri <development>Geliştirme</development> bölümünde anlatılır."
+    ]
+  },
+  "projectManager": {
+    "title": "Project Manager ile iş akışı kurma",
+    "steps": [
+      "Panoyu açın ve <strong>Configure</strong> → <strong>Board settings…</strong> seçeneğini seçin.",
+      "<strong>General</strong> sekmesinde, <strong>Project Manager</strong> altında <strong>Set up with Project Manager</strong> düğmesini seçin. Project Manager ile özel konuşmanız açılır; panoyu zaten tanır.",
+      "Ajanların hangi ticket’ları nasıl alacağını söyleyin; örneğin \"bir Design ticket’ı Copywriter’a atandığında metni yaz ve Review’a taşı\" ya da \"bu panoda To do sütununa düşen her ticket Supplier scout’a gider\".",
+      "Project Manager iş akışını kurar ve neyi kaydettiğini size bildirir."
+    ],
+    "after": [
+      "Ticket’larını bir ajanın aldığı sütun <strong>Agent workflow</strong> ibaresini ve ajanın adını gösterir. Bir ajanın üzerinde çalıştığı kart bunu gösterir ve ticket ajanın ilerlemesini gösterir. Ticket’ı Done sütununa taşımak veya başkasına atamak, ajanın o ticket’taki işini bitirir. Yeni işi yalnızca bir kişinin panodaki eylemi başlatır; bir ajan asla kendi kendine başlamaz."
+    ]
+  },
+  "words": {
+    "title": "Terimlerin anlamı",
+    "items": [
+      "<strong>To do</strong>, <strong>In progress</strong>, <strong>Review</strong>, <strong>Done</strong>: bir sütunun ait olabileceği dört aşama.",
+      "<strong>Priority</strong>: <strong>Low</strong>, <strong>Medium</strong>, <strong>High</strong> veya <strong>Urgent</strong>.",
+      "<strong>Default</strong> pano: projenin açıldığı ve pano belirtilmeden oluşturulan ticket’ların düştüğü pano.",
+      "<strong>Archived</strong>: Done sütunundan çıkarılmış bitmiş işler veya salt okunur tutulan bir pano.",
+      "<strong>Awaiting approval</strong>: bir ajan, devam etmeden önce bir adımın onaylanmasını bir kişiden istemiştir."
+    ]
+  },
+  "good": {
+    "title": "Bilmekte fayda var",
+    "items": [
+      "Bir pano, en son güncellenenler önce olmak üzere en fazla 500 ticket gösterir ve daha fazlası olduğunda bunu belirtir.",
+      "Ticket’lar tek tek silinmez; iptal edilir veya arşivlenir. Bir panonun tüm ticket’larını silmek, <strong>Delete board</strong> içindeki bir seçenektir.",
+      "Bir ticket kendi panosunda kalır. Tüm ticket’ları başka bir panoya taşımak için bir panoyu kaldırırken <strong>Move to another board</strong> seçeneğini kullanın.",
+      "Etiketler ve türler panoya aittir; özel alanlar projenin tamamına aittir.",
+      "GitHub, Jira, Linear veya Trello’daki işler de panoda görünebilir; bkz. <sources>GitHub, Jira, Linear veya Trello bağlama</sources>."
+    ]
+  },
+  "figures": {
+    "board": {
+      "alt": "To do, In progress, Review ve Done adlı dört sütunu olan Launch board adlı bir pano. Kartlar türlerini, etiketlerini, bir bütçeyi, sorumluyu (bir kişi veya Copywriter gibi bir ajan), yorum sayılarını ve son tarihleri gösterir. Menu photography gibi epic’ler ticket’larını her sütunda gruplar.",
+      "caption": "Cards görünümünde bir pano. Epic’ler ticket’larını her sütunda gruplar."
+    },
+    "phone": {
+      "alt": "Aynı pano telefonda: pano adı, New task, iki panoyu içeren bir şerit ve To do sütununun kartları.",
+      "caption": "Telefonda panolar üstte bir şerittir."
+    },
+    "newBoard": {
+      "alt": "Name alanı ve simgesi, Start with the default columns olarak ayarlanmış Columns seçeneği ve Create board düğmesi bulunan New board iletişim kutusu.",
+      "caption": "Pano oluşturma."
+    },
+    "columns": {
+      "alt": "Pano ayarlarının Columns sekmesi: her biri emoji, ad, aşama ve Delete ile To do, In progress, Review ve Done, ayrıca sütun eklemek için bir satır.",
+      "caption": "Pano ayarları → Columns."
+    },
+    "list": {
+      "alt": "List görünümü: her ticket türü, sütunu, atanan kişisi, önceliği ve son tarihiyle tek satırda; Allergen labels ve Menu photography epic’lerinin ticket’ları onların altında girintili.",
+      "caption": "List görünümü her epic’in ticket’larını onun altına koyar."
+    },
+    "ticket": {
+      "alt": "Açık bir ticket, Write the menu descriptions: başlık, özet, açıklama, belgeler, ekli bir PDF ve Maya, Copywriter ajanı ve Tom’un yorumları; sağda türü, epic’i, önceliği, atanan Copywriter, son tarihi, sütunu, etiketleri ve özel alanları.",
+      "caption": "Bir ajana atanmış ticket ve onunla ilgili konuşma."
+    },
+    "checklist": {
+      "alt": "Ticket’ın Menu copy başlıklı Checklist sekmesi, dört adımla; ilk ikisi işaretli ve bulunanlarla ilgili notlar içeriyor.",
+      "caption": "İki adımı tamamlanmış bir kontrol listesi."
+    },
+    "fields": {
+      "alt": "Projenin özel alanları: sayı olarak Budget (€), Harbour Street, Old Town ve Both shops seçenekleriyle seçim olarak Shop ve bağlantı olarak Recipe sheet; her birinde Show on card anahtarı.",
+      "caption": "Settings → Fields."
+    },
+    "projectManager": {
+      "alt": "Pano ayarlarının General sekmesi: pano adı, simge, bunun varsayılan pano olduğuna dair bir not, Set up with Project Manager düğmesiyle Project Manager bölümü ve Delete board.",
+      "caption": "Pano ayarları → General; Project Manager burada."
+    }
+  }
+}

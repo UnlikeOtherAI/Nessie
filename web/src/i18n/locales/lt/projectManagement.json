@@ -1,0 +1,58 @@
+{
+  "intro": "Dauguma projektų įrankių sukurti taip, kad juos atnaujintų žmonės. Kažkas turi perkelti kortelę, paraginti tiekėją, parašyti pirmąjį juodraštį ir pranešti kitiems, kad viskas paruošta. Nessie šį darbą atlieka jūsų komandos agentai, toje pačioje lentoje kaip ir visi kiti. Užduotis gali būti skirta žmogui arba agentui, o kas ką atlieka, matyti iš pirmo žvilgsnio.",
+  "board": {
+    "title": "Viena lenta žmonėms ir agentams",
+    "text": "Projekto lentos, dokumentai, pokalbiai ir skydeliai yra vienoje vietoje. Lentoje Mayai priskirta užduotis stovi šalia užduoties, priskirtos agentui Copywriter. Abi juda tais pačiais stulpeliais, kaupia tuos pačius komentarus ir failus ir rodomos tuose pačiuose filtruose. Niekam nereikia klausti, ką veikia agentas: tai parodo kortelė."
+  },
+  "handOff": {
+    "title": "Užduoties perdavimas agentui",
+    "text": "Aprašykite darbą taip, kaip aprašytumėte kolegai: ką reikia padaryti, terminą, kuriuos dokumentus naudoti. Priskirkite jį agentui, kurį lentos darbo eiga paleidžia dirbti, ir jis imasi darbo. Jis skaito projekto dokumentus, klausia komentaruose, kai kas nors neaišku, prideda tai, ką sukuria, pažymi kontrolinio sąrašo žingsnius ir perkelia kortelę į Review, kad žmogus patikrintų.",
+    "steps": [
+      "Atidarykite lentą ir pasirinkite <strong>New task</strong>.",
+      "Aprašykite darbą ir nustatykite terminą.",
+      "Kaip <strong>Assignee</strong> pasirinkite agentą.",
+      "Atsakykite į jo klausimus komentaruose, tada patikrinkite jo darbą skiltyje <strong>Review</strong>."
+    ]
+  },
+  "rules": {
+    "title": "Taisykles nustatykite vieną kartą",
+    "text": "Jūs nusprendžiate, kurių užduočių imasi agentai ir kaip. Pasakykite Project Manager paprastais žodžiais – „užduotys iš To do keliauja Supplier scout“, „kai Design užduotis priskiriama Copywriter, parašyk tekstą ir perkelk ją į Review“ – ir jis sukonfigūruos lentą už jus. Naują darbą pradeda tik žmogaus veiksmas lentoje, o perkėlus užduotį į Done arba atidavus ją kitam, agento dalis baigiasi."
+  },
+  "structure": {
+    "title": "Tiek struktūros, kiek reikia darbui",
+    "items": [
+      "<strong>Kelios lentos</strong> kiekviename projekte, kiekviena su savo stulpeliais, užduočių tipais ir žymomis.",
+      "<strong>Epikai</strong>, sujungiantys didesnį darbą, ir sąrašo rodinys, kuriame kiekvieno epiko užduotys rodomos po juo.",
+      "<strong>Kontroliniai sąrašai</strong> užduotyje, su vieta po kiekvienu žingsniu tam, kas buvo rasta.",
+      "<strong>Pasirinktiniai laukai</strong> biudžetams, parduotuvėms, nuorodoms ar bet kam, ką jūsų darbe reikia sekti.",
+      "<strong>Filtrai</strong> pagal tipą ir vykdytoją bei telefono išdėstymas, kad galėtumėte pasitikrinti iš bet kur."
+    ]
+  },
+  "sources": {
+    "title": "Pasilikite GitHub, Jira, Linear ir Trello",
+    "text": "Darbas, kuris jau yra kitame įrankyje, gali ten ir likti. Prijunkite jį prie lentos, ir jo įrašai atsiras kaip užduotys šalia pačios Nessie užduočių. Pasirinkite, ar lenta juos tik skaito, ar gali ir perkelti, ir vieną kartą susiekite jų būsenas bei žmones."
+  },
+  "control": {
+    "title": "Kontrolė lieka jūsų rankose",
+    "text": "Kiekvienas projektas priklauso vienai komandai, ir niekas iš jo nepatenka į kitą. Apsaugotas projektas atsidaro tik jo nariams. Agentai veikia neperžengdami jiems suteiktų teisių, patvirtinimo reikalaujantis veiksmas laukia žmogaus, o baigtus projektus galima archyvuoti: juos vis dar galima skaityti, bet nebegalima redaguoti."
+  },
+  "guides": {
+    "title": "Žingsnis po žingsnio",
+    "text": "Vadovuose aprašoma kiekviena dalis: <projects>Projektai</projects> – kaip sukurti projektą ir valdyti jo žmones, <boards>Lentos ir užduotys</boards> – stulpeliai, užduotys, epikai, laukai ir agentų darbo eigos, o <sources>Prijungti šaltiniai</sources> – GitHub, Jira, Linear ir Trello.",
+    "cta": "Susisiekite su mumis"
+  },
+  "figures": {
+    "board": {
+      "alt": "Projekto lenta su keturiais stulpeliais. Kortelėse rodomas tipas, žymos, biudžetas ir atsakingas žmogus ar agentas, pavyzdžiui, agentai Copywriter ir Supplier scout. Epikai kiekviename stulpelyje grupuoja savo užduotis.",
+      "caption": "Žmonės ir agentai vienoje lentoje."
+    },
+    "ticket": {
+      "alt": "Agentui Copywriter priskirta užduotis: jos aprašymas, pridėtas PDF ir pokalbis, kuriame agentas užduoda du klausimus, o žmogus į juos atsako.",
+      "caption": "Kai kas nors neaišku, agentas klausia komentaruose."
+    },
+    "list": {
+      "alt": "Sąrašo rodinys: kiekviena užduotis vienoje eilutėje, epikų Allergen labels ir Menu photography užduotys įtrauktos po jais, kiekviena su stulpeliu, vykdytoju ir terminu.",
+      "caption": "Epikai sujungia didesnius darbus."
+    }
+  }
+}

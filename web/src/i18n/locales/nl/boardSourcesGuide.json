@@ -1,0 +1,92 @@
+{
+  "purpose": {
+    "title": "Waar gekoppelde bronnen voor zijn",
+    "text": [
+      "Staat je werk al in GitHub, Jira, Linear of Trello, dan hoef je het niet te verhuizen. Koppel het aan een bord, en de issues verschijnen daar als tickets naast die van Nessie zelf, zodat mensen en agents vanaf één bord werken. Jij bepaalt of het bord ze alleen leest of ze ook mag wijzigen."
+    ]
+  },
+  "where": {
+    "title": "Waar je ze vindt",
+    "items": [
+      "Op het bord: <strong>Configure</strong> → <strong>Board settings…</strong> → <strong>Connected sources</strong>.",
+      "Op een bord met bronnen toont <strong>Configure</strong> ook elke bron met <strong>Sync</strong>, en wanneer die voor het laatst is bijgewerkt."
+    ]
+  },
+  "before": {
+    "title": "Voordat je begint",
+    "items": [
+      "Je moet lid zijn van het project, of eigenaar of beheerder van de organisatie.",
+      "Je hebt een account bij de provider nodig dat het werk kan zien. De synchronisatie draait als jou, dus het bord toont wat jouw account kan zien.",
+      "Maak voor GitHub een klassiek personal access token met de scopes <code>repo</code>, <code>read:project</code> en <code>read:org</code>. Voeg <code>admin:repo_hook</code> toe voor live updates; zonder die scope controleert Nessie regelmatig op wijzigingen."
+    ]
+  },
+  "connect": {
+    "title": "Een bron koppelen",
+    "steps": [
+      "Open <strong>Board settings…</strong> → <strong>Connected sources</strong> en kies <strong>Connect a source</strong>.",
+      "Kies onder <strong>Account</strong> een account dat je al hebt gekoppeld, of koppel er een: meld je aan bij de provider met <strong>Sign in to</strong>, plak een sleutel, of plak voor GitHub je <strong>Personal access token</strong>.",
+      "Kies onder <strong>What to bring in</strong> de repository, het project, het bord of het team.",
+      "Kies <strong>Add source</strong>. De eerste synchronisatie begint en het werk verschijnt op het bord."
+    ],
+    "after": [
+      "Een bord kan meer dan één bron hebben, en de eigen Nessie-tickets blijven er gewoon naast staan."
+    ]
+  },
+  "mapping": {
+    "title": "Statussen, velden en mensen koppelen",
+    "text": [
+      "Na de eerste synchronisatie tonen de instellingen van de bron wat Nessie heeft gevonden, en bepaal jij waar elk onderdeel heen gaat:"
+    ],
+    "items": [
+      "<strong>States</strong>: bij welke kolomfase elke status van de provider hoort. Kies per kolom één <strong>Default</strong>, zodat Nessie weet welke status het moet gebruiken als je een kaart verplaatst.",
+      "<strong>Fields</strong>: of elk veld van de provider wordt geïmporteerd, bijvoorbeeld als labels, of <strong>Not imported</strong>.",
+      "<strong>People</strong>: wie bij de provider wie is in Nessie. Mensen worden <strong>Matched by email</strong> als de provider een adres deelt; de rest kies je zelf. Wie <strong>Not linked</strong> blijft, houdt op de kaart de naam van de provider.",
+      "<strong>Write mode</strong>: bij <strong>Read only</strong> blijft de provider de baas, dus een verplaatsing die de fase van een ticket zou veranderen, wordt geweigerd. Bij <strong>Read & write</strong> verplaatst een verplaatsing op het bord ook het issue bij de provider, onder het account dat de bron heeft gekoppeld."
+    ]
+  },
+  "sync": {
+    "title": "Up-to-date houden",
+    "text": [
+      "Elke bron vermeldt hoe hij actueel blijft: <strong>Live updates</strong>, <strong>Checks every</strong> paar minuten, of <strong>Manual sync only</strong>. <strong>Sync now</strong> haalt wijzigingen meteen op. Gaat er iets mis, dan zegt de bron wat er aan de hand is en biedt de oplossing ernaast aan: <strong>Reconnect</strong>, <strong>Connect as me</strong>, <strong>Edit the mapping below</strong> of <strong>Retry now</strong>. <strong>Pause</strong> en <strong>Resume</strong> stoppen en hervatten de synchronisatie."
+    ]
+  },
+  "watchers": {
+    "title": "Mensen laten weten wanneer gekoppeld werk verandert",
+    "text": [
+      "<strong>Board settings…</strong> → <strong>Watchers</strong> wijst de mensen aan die een melding krijgen als een gekoppeld ticket na de eerste import bij de provider wordt verplaatst of aan iemand anders toegewezen. Wijzigingen in Nessie, en de eigen tickets van Nessie, leveren hun geen melding op."
+    ]
+  },
+  "linear": {
+    "title": "Linear-teams over meerdere borden",
+    "text": [
+      "Een Linear-koppeling kan een heel team of geselecteerde Linear-projecten importeren en elk project naar een eigen bord sturen, in dit project of een ander. Alleen de persoon die het Linear-account heeft gekoppeld, kan dit instellen. Op die borden beheert Linear de kolommen: namen, volgorde en nieuwe statussen volgen Linear, en verplaatsingen gebruiken precies de status uit Linear."
+    ]
+  },
+  "remove": {
+    "title": "Een bron verwijderen",
+    "text": [
+      "Kies <strong>Remove</strong> bij de bron. De tickets blijven als gewone tickets op het bord staan en worden niet meer bijgewerkt. Bij de provider wordt niets verwijderd."
+    ]
+  },
+  "words": {
+    "title": "Wat de woorden betekenen",
+    "items": [
+      "<strong>Ready</strong>: synchroniseert normaal.",
+      "<strong>Paused</strong>: de synchronisatie staat stil totdat iemand haar hervat.",
+      "<strong>The provider stopped accepting this connection</strong>: meld je opnieuw aan met <strong>Reconnect</strong>.",
+      "<strong>Its account owner is no longer an active member</strong>: iemand anders koppelt de bron met <strong>Connect as me</strong>.",
+      "<strong>Something in its mapping needs a decision</strong>: een nieuwe status of een nieuw veld heeft een plek nodig.",
+      "<strong>Syncing keeps failing</strong>: probeer <strong>Retry now</strong>; blijft het mislukken, controleer dan de toegang van het account bij de provider."
+    ]
+  },
+  "good": {
+    "title": "Goed om te weten",
+    "items": [
+      "Een gekoppeld ticket toont de sleutel van de provider en een link terug naar het issue.",
+      "In alleen-lezenmodus beheert de provider de status, de toegewezene en de titel van een ticket. Reacties die in Nessie zijn geschreven, blijven in Nessie.",
+      "Prioriteit en aangepaste velden worden niet teruggeschreven naar de provider.",
+      "Borden van GitHub Projects zijn alleen-lezen.",
+      "Bij het verwijderen van een bord kun je de bronnen samen met de tickets naar een ander bord verplaatsen; zie <boards>Borden en tickets</boards>."
+    ]
+  }
+}

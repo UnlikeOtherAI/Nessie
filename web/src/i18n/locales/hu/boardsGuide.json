@@ -1,0 +1,254 @@
+{
+  "purpose": {
+    "title": "Mire valók a táblák",
+    "text": [
+      "A tábla oszlopokba rendezett jegyekként mutatja egy projekt munkáját, így bárki láthatja, mi vár, mi halad és mi akadt el. Egy jegy egy feladat, amelyért egy ember vagy egy ügynök felel, és a feladattal kapcsolatban minden a jegyen van: a leírás, a fájlok, a hozzászólások, az ellenőrzőlista."
+    ]
+  },
+  "where": {
+    "title": "Hol találod őket",
+    "items": [
+      "A <strong>Projects</strong> részen nyiss ki egy projektet, és válaszd a <strong>Boards</strong> lehetőséget. Alatta minden tábla fel van sorolva; elsőként a projekt alapértelmezett táblája nyílik meg.",
+      "Telefonon nyisd meg a projektet; a táblák egy sávban vannak a tábla tetején.",
+      "A <strong>Create new</strong> → <strong>Ticket</strong> az alkalmazás bármely pontjáról bármelyik projekt bármelyik táblájára felvesz egy jegyet.",
+      "Ha egy jegyre a címe alapján keresel, a tábláján nyílik meg."
+    ]
+  },
+  "before": {
+    "title": "Mielőtt elkezded",
+    "text": [
+      "Szükséged van egy projektre; lásd: <projects>Projektek</projects>. Aki meg tudja nyitni a projektet, olvashatja a tábláit. A táblák, oszlopok, típusok, címkék és mezők módosítása a projekt tagjainak, valamint a szervezet tulajdonosainak és adminisztrátorainak a dolga."
+    ]
+  },
+  "boards": {
+    "title": "Táblák",
+    "text": [
+      "Egy projektnek több táblája is lehet, például csapatonként vagy munkatípusonként egy. Minden táblának saját oszlopai, jegytípusai és címkéi vannak, és csak a rá tett jegyek látszanak rajta."
+    ]
+  },
+  "createBoard": {
+    "title": "Tábla létrehozása",
+    "steps": [
+      "A Projects listában válaszd a <strong>Boards</strong> melletti <strong>+</strong> jelet. Bármelyik táblán használhatod a <strong>Configure</strong> → <strong>New board…</strong> lehetőséget is, vagy a projekt <strong>Settings</strong> → <strong>Boards</strong> részén a <strong>New board</strong> gombot.",
+      "Adj meg egy nevet a <strong>Name</strong> mezőben, és ha szeretnéd, egy ikont. Az ikonnal jelenik meg a tábla a Projects listában.",
+      "A <strong>Columns</strong> alatt indulj az alapértelmezett oszlopokkal, vagy másold át egy másik tábla oszlopait.",
+      "Válaszd a <strong>Create board</strong> gombot. Megnyílik az új tábla."
+    ]
+  },
+  "boardSettings": {
+    "title": "A tábla beállításai",
+    "text": [
+      "Nyiss meg egy táblát, és válaszd a <strong>Configure</strong> → <strong>Board settings…</strong> lehetőséget. A lapjai: <strong>General</strong>, <strong>Columns</strong>, <strong>Watchers</strong>, <strong>Labels</strong>, <strong>Types</strong> és <strong>Connected sources</strong>. A <strong>General</strong> lapon átnevezheted a táblát, módosíthatod az ikonját, és a <strong>Make default</strong> lehetőséggel azzá a táblává teheted, amelyen a projekt megnyílik."
+    ]
+  },
+  "columns": {
+    "title": "Oszlopok",
+    "text": [
+      "Minden oszlop egy szakaszhoz tartozik: <strong>To do</strong>, <strong>In progress</strong>, <strong>Review</strong> vagy <strong>Done</strong>. A jegy állapota a szakaszt követi, így az ügynökök és a jóváhagyások akkor is működnek, ha az oszlopot bárhogy nevezed el."
+    ],
+    "steps": [
+      "Nyisd meg a <strong>Board settings…</strong> → <strong>Columns</strong> részt.",
+      "Új oszlophoz írj be egy nevet az <strong>Add column</strong> mellé, válaszd ki a szakaszát, majd válaszd az <strong>Add column</strong> gombot. Emoji megadása nem kötelező.",
+      "Az oszlopot a nevének szerkesztésével nevezheted át; a nyilakkal mozgathatod; a mellette lévő menüvel módosíthatod a szakaszát.",
+      "A <strong>Delete</strong> eltávolít egy oszlopot. A jegyei az azonos szakaszú első oszlopba kerülnek; semmilyen munka nem törlődik."
+    ]
+  },
+  "removeBoard": {
+    "title": "Tábla archiválása, áthelyezése vagy törlése",
+    "text": [
+      "A <strong>Board settings…</strong> → <strong>General</strong> részen válaszd a <strong>Delete board</strong> lehetőséget, és döntsd el, mi legyen a jegyekkel:"
+    ],
+    "items": [
+      "Az <strong>Archive board</strong> csak olvasható archívumként megtartja a táblát és a jegyeit a <strong>Settings</strong> → <strong>Boards</strong> → <strong>Archived boards</strong> alatt, és leállítja a szinkronizálását és ütemezett munkáit.",
+      "A <strong>Move to another board</strong> minden jegyet és kapcsolt forrást a kiválasztott táblára helyez át, megtartva az állapotukat, majd törli ezt a táblát.",
+      "A <strong>Delete all tickets</strong> egy második megerősítés után törli a táblát és minden jegyét, a hozzászólásokkal együtt. A GitHubban, Jirában, Linearben vagy Trellóban lévő feladatokhoz nem nyúl."
+    ],
+    "after": [
+      "Egy projektnek mindig legalább egy táblája marad. Ha az alapértelmezett táblát távolítod el, közben kiválasztod az új alapértelmezettet is."
+    ]
+  },
+  "views": {
+    "title": "Nézetek és szűrők",
+    "text": [
+      "A tábla tetején lévő vezérlők azt változtatják meg, amit látsz, magát a munkát soha. A címsorban megmaradnak, így a megosztott link ugyanazt a nézetet nyitja meg."
+    ],
+    "items": [
+      "<strong>Configure</strong> → <strong>Cards</strong>, <strong>Lines</strong> vagy <strong>List</strong>. A Cards a jegyeket az oszlopaikban mutatja. A Lines kártyánként egy sort mutat. A List minden jegyet egyetlen listában mutat, minden epic jegyeit alatta; a <strong>Collapse all</strong> és az <strong>Expand all</strong> összecsukja, illetve kinyitja az epiceket.",
+      "A típusszűrő (<strong>All types</strong>) egy jegytípust mutat, vagy a típus nélküli jegyeket (<strong>No type</strong>).",
+      "A felelősszűrő (<strong>All assignees</strong>) a <strong>My issues</strong>, az <strong>Unassigned</strong> vagy egyetlen ember vagy ügynök jegyeit mutatja.",
+      "A <strong>Configure</strong> → <strong>Show archived</strong> egy utolsó oszlopot ad hozzá a megszakított, sikertelen és archivált munkával."
+    ]
+  },
+  "tickets": {
+    "title": "Jegyek"
+  },
+  "createTicket": {
+    "title": "Jegy létrehozása",
+    "steps": [
+      "A táblán válaszd a <strong>New task</strong> gombot. Máshonnan használd a <strong>Create new</strong> → <strong>Ticket</strong> lehetőséget, és válaszd ki a projektet és a táblát.",
+      "Írj egy címet a <strong>Title</strong> mezőbe. Minden más nem kötelező: <strong>Excerpt</strong>, <strong>Description</strong> (képeket is beilleszthetsz vagy behúzhatsz), <strong>Type</strong>, <strong>Epic</strong>, <strong>Priority</strong>, <strong>Assignee</strong>, <strong>Deadline</strong>, <strong>Labels</strong> és az egyéni mezők.",
+      "Válaszd a <strong>Create task</strong> gombot. A jegy a tábla első oszlopában jelenik meg."
+    ],
+    "after": [
+      "Ha a jegy létrehozása előtt bezárod a párbeszédablakot, a piszkozat megmarad a következő alkalomra."
+    ]
+  },
+  "assign": {
+    "title": "Kiosztás egy embernek vagy egy ügynöknek",
+    "text": [
+      "Nyisd meg a jegyet, és válaszd ki az <strong>Assignee</strong> értékét. A listában emberek és ügynökök is vannak. Egy ember a projekt áttekintésén, a <strong>Your work</strong> részen látja a jegyet, és a <strong>Boards</strong> bejegyzés is beleszámolja. Egy ügynök akkor kezd el dolgozni a jegyen, ha a táblán van rá munkafolyamat; lásd: <agents>Ügynökök a táblán</agents>."
+    ]
+  },
+  "moveTicket": {
+    "title": "Jegy áthelyezése",
+    "text": [
+      "Húzz egy kártyát egy másik oszlopba, vagy módosítsd a jegyben a <strong>Column</strong> értékét. A jegy állapota az oszlop szakaszát követi. Ha egy kártyát egy másik kártyára húzol, mindkettő egy epicbe kerül."
+    ]
+  },
+  "ticketDetails": {
+    "title": "Hozzászólások, fájlok, dokumentumok és címkék",
+    "text": [
+      "Egy kártyára kattintva megnyílik. Minden mező azonnal mentődik, ahogy módosítod."
+    ],
+    "items": [
+      "<strong>Comments</strong>: írj az alul lévő mezőbe, és válaszd a <strong>Post</strong> gombot. Az <strong>Attach</strong> fájlt csatol, dokumentumként vagy mellékletként. A saját hozzászólásaidat a menüjükből szerkesztheted vagy törölheted.",
+      "<strong>Attachments</strong>: <strong>Upload file</strong>, vagy húzd a fájlokat a listára. Egy fájl eltávolítása eltávolítottként jelöli meg a neveddel és egy nem kötelező indoklással; továbbra is letölthető marad.",
+      "<strong>Documents</strong>: kapcsolj hozzá egy dokumentumot vagy mappát a projekt Docs részéből, tölts fel egy fájlt, vagy indíts egy a jegyhez tartozó <strong>New note</strong> vagy <strong>New spreadsheet</strong> dokumentumot.",
+      "<strong>Labels</strong>: válassz a meglévők közül, vagy írj be egy új nevet, és hozd létre. A <strong>Manage labels…</strong> a tábla címkebeállításait nyitja meg."
+    ]
+  },
+  "checklist": {
+    "title": "Ellenőrzőlisták",
+    "text": [
+      "Az ellenőrzőlista lépésekre bontja a jegyet, mindegyiknél hellyel a talált eredménynek. A jegyen dolgozó emberek és ügynökök menet közben pipálják ki a lépéseket."
+    ],
+    "steps": [
+      "Nyisd meg a jegyet, és válaszd a <strong>Checklist</strong> lapot.",
+      "Adj címet az ellenőrzőlistának, és válaszd a <strong>Create checklist</strong> gombot.",
+      "Írd be az egyes lépéseket, és válaszd az <strong>Add step</strong> gombot. Az <strong>Edit step</strong> utasításokat ad hozzá; a nyilak átrendeznek; a <strong>Remove</strong> töröl egy lépést.",
+      "Pipáld ki a lépést, ha kész, és írd alá az eredményt."
+    ]
+  },
+  "finish": {
+    "title": "Befejezés, archiválás vagy megszakítás",
+    "items": [
+      "Egy jegy akkor van befejezve, amikor egy <strong>Done</strong> oszlopba ér.",
+      "A <strong>Configure</strong> → <strong>Archive all done</strong> vagy <strong>Archive older than a week</strong> kiüríti a befejezett jegyeket a Done oszlopból. Befejezettek maradnak, és a <strong>Show archived</strong> alatt újra megjelennek, ahol az <strong>Unarchive</strong> visszahoz egyet.",
+      "A jegy alján lévő <strong>Cancel task</strong> leveszi a jegyet a tábláról. Egy megszakított vagy sikertelen jegy a <strong>Restore</strong> gombbal visszatehető."
+    ]
+  },
+  "types": {
+    "title": "Jegytípusok és epicek",
+    "text": [
+      "A jegytípus megmondja, mi a jegy: hiba, funkció, tervezési feladat. Minden táblának saját típusai vannak; egy új tábla Bug, Feature és Epic típussal indul. A típusokat a <strong>Board settings…</strong> → <strong>Types</strong> alatt kezelheted: a <strong>New type</strong> névvel, színnel és jellel ad hozzá egyet, és minden típus átnevezhető, átszínezhető, átrendezhető vagy törölhető. Egy típus törlésekor a Nessie megkérdezi, melyik típust kapják helyette a jegyei."
+    ]
+  },
+  "epics": {
+    "title": "Epicek",
+    "text": [
+      "Az epic olyan jegy, amely ugyanazon a táblán más jegyeket fog össze, így egy nagyobb munka egyben követhető. Egy típus vagy normál jegy, vagy epic; ezt a típus létrehozásakor kell eldönteni."
+    ],
+    "items": [
+      "Ha egy jegyet egy epicbe akarsz tenni, válaszd ki a jegyben az <strong>Epic</strong> értékét, vagy húzd a kártyáját az epic kártyájára.",
+      "Egy epic mutatja a <strong>Tickets in this epic</strong> listát, és azt, hány készült el belőlük. Az <strong>Add ticket</strong> új jegyet hoz létre benne; az <strong>Add existing…</strong> egy már a táblán lévő jegyet vesz fel.",
+      "Epic nem lehet egy másik epicen belül."
+    ]
+  },
+  "labels": {
+    "title": "Címkék",
+    "text": [
+      "A címkék a jegyek csoportosítására szolgáló jelölők: egy üzlet, egy ügyfél, egy csapat. A táblához tartoznak. Felveheted őket egy jegyből, vagy a <strong>Board settings…</strong> → <strong>Labels</strong> alatt a <strong>New label</strong> gombbal, ahol mindegyik átnevezhető, átszínezhető vagy törölhető."
+    ]
+  },
+  "fields": {
+    "title": "Egyéni mezők",
+    "text": [
+      "Az egyéni mezőkben bármit rögzíthetsz, amire egy jegynek a címén, a prioritásán és a határidején túl szüksége van, például költségkeretet, üzletet vagy linket. A projekthez tartoznak, így egy jegy minden táblán ugyanazokat a mezőket viszi magával."
+    ],
+    "steps": [
+      "Nyisd meg a projekt <strong>Settings</strong> → <strong>Fields</strong> részét, vagy bármelyik jegyben a <strong>Manage fields…</strong> lehetőséget.",
+      "Írj be egy nevet az <strong>Add field</strong> mellé, válaszd ki a típusát – <strong>Text</strong>, <strong>Number</strong>, <strong>Date</strong>, <strong>Link</strong>, <strong>Choice</strong>, <strong>Multiple choice</strong> vagy <strong>Person</strong> –, majd válaszd az <strong>Add field</strong> gombot.",
+      "Választós mezőnél add meg a lehetőségeket. Kapcsold be a <strong>Show on card</strong> lehetőséget, ha az értéket a táblán is látni szeretnéd."
+    ],
+    "after": [
+      "Egy mező típusa a létrehozása után nem módosítható; ilyenkor vegyél fel új mezőt. Egy mező törlése a projekt minden jegyéről eltávolítja az értékét."
+    ]
+  },
+  "agents": {
+    "title": "Ügynökök a táblán",
+    "text": [
+      "Az ügynökök úgy dolgoznak a jegyeken, mint az emberek: elolvassák a jegyet és a projekt dokumentumait, hozzászólnak, csatolják, amit elkészítettek, kipipálják az ellenőrzőlistát, és áthelyezik a kártyát. Egy munkafolyamat indítja el őket a táblán, amelyet egyszer, hétköznapi szavakkal írsz le.",
+      "A számítógépeiden futó jegymunkáról, például a programozásról, a <development>Fejlesztés</development> szól."
+    ]
+  },
+  "projectManager": {
+    "title": "Munkafolyamat beállítása a Project Managerrel",
+    "steps": [
+      "Nyisd meg a táblát, és válaszd a <strong>Configure</strong> → <strong>Board settings…</strong> lehetőséget.",
+      "A <strong>General</strong> lapon, a <strong>Project Manager</strong> alatt válaszd a <strong>Set up with Project Manager</strong> gombot. Megnyílik a privát beszélgetésed a Project Managerrel, amely már ismeri a táblát.",
+      "Mondd el neki, mely jegyeket vegyenek fel az ügynökök, és hogyan: például „ha egy Design jegyet a Copywriterhez rendelnek, írja meg a szöveget, és tegye át Review-ba”, vagy „minden jegy, amely ezen a táblán a To do oszlopba kerül, a Supplier scouthoz megy”.",
+      "A Project Manager beállítja a munkafolyamatot, és elmondja, mit mentett el."
+    ],
+    "after": [
+      "Az az oszlop, amelynek jegyeit egy ügynök veszi fel, az <strong>Agent workflow</strong> feliratot és az ügynök nevét mutatja. Az a kártya, amelyen egy ügynök dolgozik, ezt jelzi, a jegy pedig az ügynök előrehaladását mutatja. Ha a jegyet Done-ba teszed, vagy másnak adod, az ügynök munkája véget ér rajta. Új munkát csak egy ember táblán végzett művelete indít; egy ügynök sosem indítja el önmagát."
+    ]
+  },
+  "words": {
+    "title": "Mit jelentenek a kifejezések",
+    "items": [
+      "<strong>To do</strong>, <strong>In progress</strong>, <strong>Review</strong>, <strong>Done</strong>: a négy szakasz, amelyhez egy oszlop tartozhat.",
+      "<strong>Priority</strong>: <strong>Low</strong>, <strong>Medium</strong>, <strong>High</strong> vagy <strong>Urgent</strong>.",
+      "<strong>Default</strong> tábla: az a tábla, amelyen a projekt megnyílik, és ahová a tábla nélkül létrehozott jegyek kerülnek.",
+      "<strong>Archived</strong>: a Done oszlopból kivett befejezett munka, vagy csak olvashatóként megtartott tábla.",
+      "<strong>Awaiting approval</strong>: egy ügynök megkért egy embert, hogy hagyjon jóvá egy lépést, mielőtt folytatja."
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "Egy tábla legfeljebb 500 jegyet mutat, a legutóbb frissítetteket elöl, és jelzi, ha ennél több van.",
+      "A jegyeket megszakítják vagy archiválják, nem egyenként törlik. Egy egész tábla jegyeinek törlése a <strong>Delete board</strong> egyik lehetősége.",
+      "Egy jegy a saját tábláján marad. Ha minden jegyet egy másik táblára szeretnél áttenni, egy tábla eltávolításakor használd a <strong>Move to another board</strong> lehetőséget.",
+      "A címkék és a típusok egy táblához tartoznak; az egyéni mezők az egész projekthez.",
+      "A GitHubból, Jirából, Linearből vagy Trellóból származó munka is megjelenhet egy táblán; lásd: <sources>GitHub, Jira, Linear vagy Trello kapcsolása</sources>."
+    ]
+  },
+  "figures": {
+    "board": {
+      "alt": "Launch board nevű tábla négy oszloppal: To do, In progress, Review és Done. A kártyákon látszik a típusuk, a címkéik, egy költségkeret, a felelős – egy ember vagy egy ügynök, például a Copywriter –, a hozzászólások száma és a határidő. Az epicek, például a Menu photography, oszloponként csoportosítják a jegyeiket.",
+      "caption": "Egy tábla Cards nézetben. Az epicek oszloponként csoportosítják a jegyeiket."
+    },
+    "phone": {
+      "alt": "Ugyanaz a tábla telefonon: a tábla neve, a New task, egy sáv a két táblával, és a To do oszlop kártyái.",
+      "caption": "Telefonon a táblák egy sávban vannak felül."
+    },
+    "newBoard": {
+      "alt": "A New board párbeszédablak Name mezővel és ikonnal, Start with the default columns értékre állított Columns választóval és Create board gombbal.",
+      "caption": "Tábla létrehozása."
+    },
+    "columns": {
+      "alt": "A tábla beállításainak Columns lapja: To do, In progress, Review és Done, mindegyik emojival, névvel, szakasszal és Delete gombbal, valamint egy sor új oszlop hozzáadásához.",
+      "caption": "Board settings → Columns."
+    },
+    "list": {
+      "alt": "A List nézet: minden jegy egy sorban a típusával, oszlopával, felelősével, prioritásával és határidejével; az Allergen labels és a Menu photography epic jegyei behúzva alattuk.",
+      "caption": "A List nézet minden epic jegyeit alá helyezi."
+    },
+    "ticket": {
+      "alt": "Egy megnyitott jegy, Write the menu descriptions: cím, kivonat, leírás, dokumentumok, egy csatolt PDF, valamint Maya, a Copywriter ügynök és Tom hozzászólásai; jobb oldalon a típusa, epicje, prioritása, Copywriter felelőse, határideje, oszlopa, címkéi és egyéni mezői.",
+      "caption": "Egy ügynökhöz rendelt jegy a róla szóló beszélgetéssel."
+    },
+    "checklist": {
+      "alt": "A jegy Checklist lapja Menu copy címmel, négy lépéssel; az első kettő ki van pipálva, és jegyzetek vannak alattuk a talált eredményekről.",
+      "caption": "Egy ellenőrzőlista, két lépés kész."
+    },
+    "fields": {
+      "alt": "A projekt egyéni mezői: Budget (€) számként, Shop választásként Harbour Street, Old Town és Both shops lehetőséggel, és Recipe sheet linkként, mindegyik Show on card kapcsolóval.",
+      "caption": "Settings → Fields."
+    },
+    "projectManager": {
+      "alt": "A tábla beállításainak General lapja a tábla nevével, ikonjával, egy megjegyzéssel, hogy ez az alapértelmezett tábla, a Project Manager résszel és benne a Set up with Project Manager gombbal, valamint a Delete board lehetőséggel.",
+      "caption": "Board settings → General, ahol a Project Manager található."
+    }
+  }
+}

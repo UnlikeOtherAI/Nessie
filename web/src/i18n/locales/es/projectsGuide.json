@@ -1,0 +1,154 @@
+{
+  "purpose": {
+    "title": "Para qué sirven los proyectos",
+    "text": [
+      "Un proyecto reúne un trabajo de principio a fin: sus tableros y tareas, sus documentos, sus conversaciones y sus paneles. Personas y agentes trabajan en él codo con codo, y todos los que lo abren ven la misma imagen de lo que está hecho, lo que va con retraso y quién se encarga de qué."
+    ]
+  },
+  "where": {
+    "title": "Dónde encontrarlos",
+    "items": [
+      "<strong>Proyectos</strong>, en la navegación principal, muestra los proyectos de tu equipo. Despliega uno para llegar a <strong>Resumen</strong>, <strong>Tableros</strong>, <strong>Documentos</strong>, <strong>Paneles</strong> y <strong>Configuración</strong>.",
+      "<strong>Explorar todos los proyectos</strong>, debajo de la lista, muestra todos los proyectos de tu organización, también aquellos en los que no participas.",
+      "<strong>Nuevo proyecto</strong>, debajo de la lista, y <strong>Crear nuevo</strong> → <strong>Proyecto</strong> crean uno nuevo.",
+      "En el móvil, al tocar un proyecto se abre su tablero; las demás secciones están en la misma lista."
+    ]
+  },
+  "before": {
+    "title": "Antes de empezar",
+    "text": [
+      "Tienes que haber iniciado sesión en un equipo. Un proyecto pertenece al equipo en el que trabajas, y nada de él se muestra a otros equipos."
+    ]
+  },
+  "create": {
+    "title": "Crear un proyecto",
+    "steps": [
+      "En <strong>Proyectos</strong>, elige <strong>Nuevo proyecto</strong>.",
+      "Escribe un <strong>Nombre</strong>.",
+      "Elige su <strong>Visibilidad</strong>: <strong>Público</strong> o <strong>Protegido</strong>. Puedes cambiarla más adelante.",
+      "Elige <strong>Crear proyecto</strong>."
+    ],
+    "after": [
+      "El proyecto nuevo tiene un tablero, <strong>Tablero principal</strong>, con las columnas Por hacer, En curso, Revisión y Hecho, y los tipos de tarea Error, Funcionalidad y Épica. Puedes renombrar o cambiar cualquiera de ellos; consulta <boards>Tableros y tareas</boards>."
+    ]
+  },
+  "overview": {
+    "title": "El resumen",
+    "text": [
+      "<strong>Resumen</strong> es la portada del proyecto. Sus mosaicos abren <strong>Tableros</strong>, <strong>Documentos</strong>, <strong>Paneles</strong>, <strong>Canales</strong>, <strong>Personas</strong> y <strong>Configuración</strong>, cada uno con un dato breve: tareas abiertas, cuándo cambiaron los documentos por última vez, cuántos canales y personas hay.",
+      "Debajo de los mosaicos, <strong>Tu trabajo</strong> muestra las tareas abiertas asignadas a ti, con contadores de <strong>Atrasadas</strong>, <strong>Urgente</strong>, <strong>Fallida</strong> y <strong>Pendiente de aprobación</strong>. <strong>Documentos recientes</strong> muestra lo último que se ha escrito o cambiado."
+    ]
+  },
+  "people": {
+    "title": "Personas y visibilidad",
+    "text": [
+      "Los miembros son las personas que trabajan en el proyecto. Cualquier miembro, y cualquier propietario o administrador de la organización, puede cambiar el proyecto: su configuración, sus personas, tableros, columnas y campos."
+    ]
+  },
+  "addPeople": {
+    "title": "Añadir o quitar personas",
+    "steps": [
+      "Abre la <strong>Configuración</strong> del proyecto y elige <strong>Personas</strong>. <strong>Miembros</strong>, en la parte superior de la mayoría de las páginas del proyecto, abre la misma lista.",
+      "En <strong>Añadir a este proyecto</strong>, busca a la persona y elige <strong>Añadir</strong>.",
+      "Para sacar a alguien, elige <strong>Quitar del proyecto</strong> junto a su nombre."
+    ],
+    "after": [
+      "Si el proyecto refleja un equipo de tu proveedor de inicio de sesión, sus personas se gestionan allí, y la lista lo indica."
+    ]
+  },
+  "visibility": {
+    "title": "Público o protegido",
+    "items": [
+      "<strong>Público</strong>: cualquiera de la organización puede encontrar el proyecto y abrirlo.",
+      "<strong>Protegido</strong>: solo los miembros y los administradores pueden abrirlo. Los demás lo ven con un candado en <strong>Explorar todos los proyectos</strong>, con su nombre, descripción y miembros, para que sepan a quién pedir acceso."
+    ],
+    "after": [
+      "Cámbiala en <strong>Configuración</strong> → <strong>General</strong> → <strong>Visibilidad</strong>. La página explica lo que supone el cambio en cuanto lo haces."
+    ]
+  },
+  "agents": {
+    "title": "Agentes en un proyecto",
+    "text": [
+      "Los agentes no son miembros; trabajan en un proyecto a través de lo que les das. Asigna una tarea a un agente, añade un agente a uno de los canales del proyecto o deja que el Gestor de proyectos configure un tablero para que los agentes tomen trabajo por su cuenta. <boards>Tableros y tareas</boards> explica cada opción.",
+      "El trabajo de programación que hacen los agentes en tus ordenadores se explica en <development>Desarrollo</development>. Los ordenadores compartidos con el proyecto aparecen en <strong>Configuración</strong> → <strong>Ordenadores</strong>."
+    ]
+  },
+  "docs": {
+    "title": "Documentos, conversaciones y paneles",
+    "items": [
+      "<strong>Documentos</strong> es el espacio de documentos propio del proyecto: notas, hojas de cálculo, archivos y carpetas. Cualquiera que pueda abrir el proyecto puede leerlos, y los agentes que trabajan en las tareas del proyecto pueden usarlos.",
+      "<strong>Canales</strong>, en el resumen, abre la conversación más activa del proyecto. Para añadir uno, ve a <strong>Canales</strong> en la navegación principal, abre el menú de la fila del proyecto y elige <strong>Añadir canal al proyecto</strong>.",
+      "<strong>Paneles</strong> muestra cifras en directo de los servicios que conecta el proyecto. Empieza con un <strong>Panel vacío</strong> o describe lo que quieres con <strong>Preguntar a Dashboard Designer</strong>."
+    ]
+  },
+  "general": {
+    "title": "Nombre, descripción e imagen",
+    "text": [
+      "<strong>Configuración</strong> → <strong>General</strong> contiene el <strong>Nombre</strong>, la <strong>Descripción</strong> y la <strong>Imagen del proyecto</strong>: un emoji o una foto subida. Los cambios se guardan al momento. Todos en la organización pueden leer el nombre, la descripción y los miembros, incluso de un proyecto protegido."
+    ]
+  },
+  "shortcut": {
+    "title": "Añadir un acceso directo",
+    "steps": [
+      "Abre <strong>Configuración</strong> → <strong>General</strong> del proyecto.",
+      "Activa <strong>Añadir a la barra lateral/de pestañas</strong>."
+    ],
+    "after": [
+      "El proyecto tiene ahora su propio sitio en tu barra lateral, o en la barra de pestañas del móvil, con su imagen. El acceso directo es solo tuyo: no cambia la navegación de nadie más, y no necesitas poder editar el proyecto para añadirlo. Un proyecto archivado, o que ya no puedes abrir, desaparece de ahí."
+    ]
+  },
+  "archive": {
+    "title": "Archivar un proyecto",
+    "steps": [
+      "En <strong>Proyectos</strong>, abre el menú de la fila del proyecto.",
+      "Elige <strong>Archivar proyecto</strong> y confirma con <strong>Archivar proyecto</strong>."
+    ],
+    "after": [
+      "Un proyecto archivado pasa a <strong>Proyectos archivados</strong>, al final de la lista. Todo lo que contiene se puede seguir leyendo, pero nadie puede editarlo ni añadir documentos, tableros o paneles, y sus paneles conservan los datos que tenían. Para recuperarlo, abre allí el menú de su fila y elige <strong>Restaurar</strong>."
+    ]
+  },
+  "delete": {
+    "title": "Eliminar un proyecto",
+    "steps": [
+      "Abre <strong>Configuración</strong> → <strong>General</strong> del proyecto.",
+      "En <strong>Eliminar proyecto</strong>, elige <strong>Eliminar proyecto</strong> y después <strong>Eliminar</strong>."
+    ],
+    "after": [
+      "La eliminación no se puede deshacer. Nessie se niega mientras el proyecto siga teniendo documentos u ordenadores compartidos con él, y te enlaza a cada uno, para que no se pierda nada por accidente. Un proyecto que refleja un equipo no se puede eliminar. Si solo quieres quitarlo de en medio, archívalo."
+    ]
+  },
+  "words": {
+    "title": "Qué significan los términos",
+    "items": [
+      "<strong>Miembro</strong>: una persona añadida al proyecto. Los miembros pueden cambiarlo.",
+      "<strong>Público</strong> y <strong>Protegido</strong>: quién puede abrir el proyecto, como se explica arriba.",
+      "<strong>Destacados</strong>: los proyectos que has destacado con una estrella, que se mantienen arriba en tu lista.",
+      "<strong>Archivado</strong>: de solo lectura hasta que alguien lo restaure."
+    ]
+  },
+  "good": {
+    "title": "Conviene saber",
+    "items": [
+      "Un proyecto pertenece a un solo equipo. Los equipos de una organización están separados: otro equipo nunca ve tus proyectos, ni siquiera sus administradores.",
+      "Solo los miembros, y los propietarios y administradores de la organización, pueden cambiar un proyecto. Los demás que pueden abrirlo pueden leerlo y trabajar en las tareas que se les asignen."
+    ]
+  },
+  "figures": {
+    "overview": {
+      "alt": "El resumen de un proyecto: a la izquierda, la lista Proyectos con el proyecto desplegado en Resumen, Tableros, Documentos, Paneles y Configuración; a la derecha, mosaicos de Tableros, Documentos, Paneles, Canales, Personas y Configuración sobre el trabajo de la persona y los documentos recientes.",
+      "caption": "El resumen de un proyecto, con sus secciones en la lista Proyectos."
+    },
+    "create": {
+      "alt": "El cuadro de diálogo Crear un proyecto con un campo Nombre, una opción Visibilidad en Público y un botón Crear proyecto.",
+      "caption": "Crear un proyecto."
+    },
+    "people": {
+      "alt": "La configuración de Personas del proyecto: tres miembros con sus direcciones de correo y un botón para quitarlos y, debajo, Añadir a este proyecto con un botón Añadir.",
+      "caption": "Configuración → Personas."
+    },
+    "archive": {
+      "alt": "Un cuadro de diálogo titulado ¿Archivar Spring menu launch? que explica que todo se podrá seguir consultando pero nadie podrá editarlo, con los botones Cancelar y Archivar proyecto.",
+      "caption": "Al archivar, todo sigue siendo legible."
+    }
+  }
+}

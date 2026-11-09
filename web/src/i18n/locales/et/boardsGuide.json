@@ -1,0 +1,254 @@
+{
+  "purpose": {
+    "title": "Milleks tahvlid on",
+    "text": [
+      "Tahvel näitab projekti tööd piletitena veergudes, nii et igaüks näeb, mis ootab, mis liigub ja mis on kinni jäänud. Pilet on üks töö, mille eest vastutab üks inimene või agent, ja kõik selle töö kohta on piletil: kirjeldus, failid, kommentaarid ja kontrollnimekiri."
+    ]
+  },
+  "where": {
+    "title": "Kust need leida",
+    "items": [
+      "Laiendage jaotises <strong>Projects</strong> projekti ja valige <strong>Boards</strong>. Iga tahvel on loetletud selle all; esimesena avaneb projekti vaiketahvel.",
+      "Telefonis avage projekt; tahvlid on riba tahvli ülaosas.",
+      "<strong>Create new</strong> → <strong>Ticket</strong> lisab pileti mis tahes projekti ja tahvlile ükskõik kust rakenduses.",
+      "Pileti otsimine pealkirja järgi avab selle tema tahvlil."
+    ]
+  },
+  "before": {
+    "title": "Enne alustamist",
+    "text": [
+      "Teil on vaja projekti; vaadake <projects>Projektid</projects>. Projekti tahvleid saab lugeda igaüks, kes saab projekti avada. Tahvleid, veerge, tüüpe, silte ja välju saavad muuta projekti liikmed ning organisatsiooni omanikud ja administraatorid."
+    ]
+  },
+  "boards": {
+    "title": "Tahvlid",
+    "text": [
+      "Projektil võib olla mitu tahvlit, näiteks üks meeskonna või tööliigi kohta. Igal tahvlil on oma veerud, piletitüübid ja sildid ning ainult sellele pandud piletid."
+    ]
+  },
+  "createBoard": {
+    "title": "Tahvli loomine",
+    "steps": [
+      "Valige Projects-loendis <strong>Boards</strong> kõrval <strong>+</strong>. Võite kasutada ka mis tahes tahvlil valikut <strong>Configure</strong> → <strong>New board…</strong> või projekti jaotises <strong>Settings</strong> → <strong>Boards</strong> nuppu <strong>New board</strong>.",
+      "Andke sellele nimi (<strong>Name</strong>) ja soovi korral ikoon. Ikooni järgi on tahvel Projects-loendis näha.",
+      "Jaotises <strong>Columns</strong> alustage vaikeveergudest või kopeerige teise tahvli veerud.",
+      "Valige <strong>Create board</strong>. Uus tahvel avaneb."
+    ]
+  },
+  "boardSettings": {
+    "title": "Tahvli seaded",
+    "text": [
+      "Avage tahvel ja valige <strong>Configure</strong> → <strong>Board settings…</strong>. Selle vahekaardid on <strong>General</strong>, <strong>Columns</strong>, <strong>Watchers</strong>, <strong>Labels</strong>, <strong>Types</strong> ja <strong>Connected sources</strong>. Vahekaardil <strong>General</strong> saate tahvli ümber nimetada, selle ikooni muuta ja valida <strong>Make default</strong>, et projekt avaneks sellel tahvlil."
+    ]
+  },
+  "columns": {
+    "title": "Veerud",
+    "text": [
+      "Iga veerg kuulub ühte etappi: <strong>To do</strong>, <strong>In progress</strong>, <strong>Review</strong> või <strong>Done</strong>. Pileti olek järgib etappi, nii et agendid ja kinnitused töötavad edasi, ükskõik kuidas te veergu nimetate."
+    ],
+    "steps": [
+      "Avage <strong>Board settings…</strong> → <strong>Columns</strong>.",
+      "Veeru lisamiseks kirjutage nimi välja <strong>Add column</strong> kõrvale, valige selle etapp ja valige <strong>Add column</strong>. Emotikon ei ole kohustuslik.",
+      "Veeru ümbernimetamiseks muutke selle nime; liigutage seda nooltega; etapi muutmiseks kasutage selle kõrval olevat menüüd.",
+      "<strong>Delete</strong> eemaldab veeru. Selle piletid liiguvad sama etapi esimesse veergu; ühtki tööd ei kustutata."
+    ]
+  },
+  "removeBoard": {
+    "title": "Tahvli arhiveerimine, teisaldamine või kustutamine",
+    "text": [
+      "Valige jaotises <strong>Board settings…</strong> → <strong>General</strong> <strong>Delete board</strong> ja otsustage, mis piletitega juhtub:"
+    ],
+    "items": [
+      "<strong>Archive board</strong> säilitab tahvli ja selle piletid kirjutuskaitstud arhiivina jaotises <strong>Settings</strong> → <strong>Boards</strong> → <strong>Archived boards</strong> ning peatab selle sünkroonimise ja ajastatud töö.",
+      "<strong>Move to another board</strong> teisaldab kõik piletid ja ühendatud allikad valitud tahvlile, säilitades nende olekud, ja kustutab seejärel selle tahvli.",
+      "<strong>Delete all tickets</strong> kustutab pärast teist kinnitust tahvli ja kõik selle piletid koos kommentaaridega. GitHubi, Jira, Lineari ega Trello probleeme see ei puuduta."
+    ],
+    "after": [
+      "Projektil on alati vähemalt üks tahvel. Vaiketahvli eemaldamisel valite samal ajal uue vaiketahvli."
+    ]
+  },
+  "views": {
+    "title": "Vaated ja filtrid",
+    "text": [
+      "Tahvli ülaosas olevad juhtnupud muudavad seda, mida näete, mitte tööd ennast. Need jäetakse meelde aadressis, nii et jagatud link avab sama vaate."
+    ],
+    "items": [
+      "<strong>Configure</strong> → <strong>Cards</strong>, <strong>Lines</strong> või <strong>List</strong>. Cards näitab pileteid nende veergudes. Lines näitab iga kaardi kohta ühe rea. List näitab kõiki pileteid ühes loendis, iga eepose piletid selle all; <strong>Collapse all</strong> ja <strong>Expand all</strong> ahendavad ja laiendavad eeposeid.",
+      "Tüübifilter (<strong>All types</strong>) näitab üht piletitüüpi või tüübita pileteid (<strong>No type</strong>).",
+      "Täitjafilter (<strong>All assignees</strong>) näitab valikuid <strong>My issues</strong>, <strong>Unassigned</strong> või ühe inimese või agendi pileteid.",
+      "<strong>Configure</strong> → <strong>Show archived</strong> lisab viimase veeru tühistatud, ebaõnnestunud ja arhiveeritud tööga."
+    ]
+  },
+  "tickets": {
+    "title": "Piletid"
+  },
+  "createTicket": {
+    "title": "Pileti loomine",
+    "steps": [
+      "Valige tahvlil <strong>New task</strong>. Mujalt kasutage valikut <strong>Create new</strong> → <strong>Ticket</strong> ning valige projekt ja tahvel.",
+      "Kirjutage pealkiri (<strong>Title</strong>). Kõik muu on valikuline: <strong>Excerpt</strong>, <strong>Description</strong> (kleepige või lohistage sinna pilte), <strong>Type</strong>, <strong>Epic</strong>, <strong>Priority</strong>, <strong>Assignee</strong>, <strong>Deadline</strong>, <strong>Labels</strong> ja kohandatud väljad.",
+      "Valige <strong>Create task</strong>. Pilet ilmub tahvli esimesse veergu."
+    ],
+    "after": [
+      "Kui sulgete dialoogi enne pileti loomist, jääb teie mustand järgmiseks korraks alles."
+    ]
+  },
+  "assign": {
+    "title": "Määramine inimesele või agendile",
+    "text": [
+      "Avage pilet ja valige täitja (<strong>Assignee</strong>). Loendis on nii inimesed kui ka agendid. Inimene näeb piletit projekti ülevaate jaotises <strong>Your work</strong> ja kirje <strong>Boards</strong> loendab seda. Agent alustab piletiga, kui tahvlil on selle jaoks töövoog; vaadake <agents>Agendid tahvlil</agents>."
+    ]
+  },
+  "moveTicket": {
+    "title": "Pileti teisaldamine",
+    "text": [
+      "Lohistage kaart teise veergu või muutke piletil välja <strong>Column</strong>. Pileti olek järgib veeru etappi. Lohistage kaart teise kaardi peale, et panna mõlemad ühte eeposesse."
+    ]
+  },
+  "ticketDetails": {
+    "title": "Kommentaarid, failid, dokumendid ja sildid",
+    "text": [
+      "Klõpsake kaardil, et see avada. Iga väli salvestub muutmisel kohe."
+    ],
+    "items": [
+      "<strong>Comments</strong>: kirjutage allosas olevasse kasti ja valige <strong>Post</strong>. <strong>Attach</strong> lisab faili kas dokumendina või manusena. Oma kommentaare saate nende menüüst muuta või kustutada.",
+      "<strong>Attachments</strong>: <strong>Upload file</strong> või lohistage failid loendisse. Faili eemaldamine märgib selle eemaldatuks koos teie nime ja valikulise põhjusega; seda saab endiselt alla laadida.",
+      "<strong>Documents</strong>: linkige dokument või kaust projekti Docs-ruumist, laadige üles fail või alustage piletile kuuluvat märget (<strong>New note</strong>) või arvutustabelit (<strong>New spreadsheet</strong>).",
+      "<strong>Labels</strong>: valige olemasolevad või kirjutage uus nimi ja looge see. <strong>Manage labels…</strong> avab tahvli sildiseaded."
+    ]
+  },
+  "checklist": {
+    "title": "Kontrollnimekirjad",
+    "text": [
+      "Kontrollnimekiri jagab pileti sammudeks, igaühel ruum leitu jaoks. Piletiga töötavad inimesed ja agendid märgivad samme töö käigus tehtuks."
+    ],
+    "steps": [
+      "Avage pilet ja valige vahekaart <strong>Checklist</strong>.",
+      "Andke kontrollnimekirjale pealkiri ja valige <strong>Create checklist</strong>.",
+      "Kirjutage iga samm ja valige <strong>Add step</strong>. <strong>Edit step</strong> lisab juhised; nooled muudavad järjekorda; <strong>Remove</strong> kustutab sammu.",
+      "Märkige samm tehtuks, kui see on valmis, ja kirjutage tulemus selle alla."
+    ]
+  },
+  "finish": {
+    "title": "Lõpetamine, arhiveerimine või tühistamine",
+    "items": [
+      "Pilet on lõpetatud, kui see jõuab <strong>Done</strong>-veergu.",
+      "<strong>Configure</strong> → <strong>Archive all done</strong> või <strong>Archive older than a week</strong> eemaldab lõpetatud piletid Done-veerust. Need jäävad lõpetatuks ja tulevad tagasi valikuga <strong>Show archived</strong>, kus <strong>Unarchive</strong> taastab pileti.",
+      "Pileti allosas olev <strong>Cancel task</strong> võtab selle tahvlilt maha. Tühistatud või ebaõnnestunud pileti saab tagasi panna valikuga <strong>Restore</strong>."
+    ]
+  },
+  "types": {
+    "title": "Piletitüübid ja eeposed",
+    "text": [
+      "Piletitüüp ütleb, mis pilet on: viga, funktsioon, disainitöö. Igal tahvlil on oma tüübid; uus tahvel alustab tüüpidega Bug, Feature ja Epic. Hallake neid jaotises <strong>Board settings…</strong> → <strong>Types</strong>: <strong>New type</strong> lisab tüübi koos nime, värvi ja märgiga ning iga tüüpi saab ümber nimetada, ümber värvida, ümber järjestada või kustutada. Tüübi kustutamisel küsitakse, millise tüübi selle piletid selle asemel saavad."
+    ]
+  },
+  "epics": {
+    "title": "Eeposed",
+    "text": [
+      "Eepos on pilet, mis hoiab endas teisi sama tahvli pileteid, et suuremat tööd saaks jälgida ühe tervikuna. Tüüp on kas tavaline pilet või eepos; see valitakse tüübi loomisel."
+    ],
+    "items": [
+      "Pileti panemiseks eeposesse valige piletil <strong>Epic</strong> või lohistage selle kaart eepose kaardi peale.",
+      "Eepos näitab jaotist <strong>Tickets in this epic</strong> ja seda, mitu neist on tehtud. <strong>Add ticket</strong> loob selle sisse uue pileti; <strong>Add existing…</strong> toob sisse tahvlil juba oleva pileti.",
+      "Eepos ei saa olla teise eepose sees."
+    ]
+  },
+  "labels": {
+    "title": "Sildid",
+    "text": [
+      "Sildid on märgendid piletite sorteerimiseks: pood, klient, meeskond. Need kuuluvad tahvlile. Lisage neid piletilt või jaotises <strong>Board settings…</strong> → <strong>Labels</strong> nupuga <strong>New label</strong>, kus igaüht saab ümber nimetada, ümber värvida või kustutada."
+    ]
+  },
+  "fields": {
+    "title": "Kohandatud väljad",
+    "text": [
+      "Kohandatud väljad salvestavad kõike, mida pilet lisaks pealkirjale, prioriteedile ja tähtajale vajab, näiteks eelarve, poe või lingi. Need kuuluvad projektile, nii et piletil on igal tahvlil samad väljad."
+    ],
+    "steps": [
+      "Avage projekti <strong>Settings</strong> → <strong>Fields</strong> või mis tahes piletil <strong>Manage fields…</strong>.",
+      "Kirjutage nimi välja <strong>Add field</strong> kõrvale, valige selle tüüp — <strong>Text</strong>, <strong>Number</strong>, <strong>Date</strong>, <strong>Link</strong>, <strong>Choice</strong>, <strong>Multiple choice</strong> või <strong>Person</strong> — ja valige <strong>Add field</strong>.",
+      "Valikuvälja puhul lisage valikud. Lülitage sisse <strong>Show on card</strong>, et näha väärtust tahvlil."
+    ],
+    "after": [
+      "Välja tüüpi ei saa pärast loomist muuta; lisage selle asemel uus väli. Välja kustutamine eemaldab selle väärtuse projekti igalt piletilt."
+    ]
+  },
+  "agents": {
+    "title": "Agendid tahvlil",
+    "text": [
+      "Agendid töötavad piletitega nagu inimesed: loevad piletit ja projekti dokumente, kommenteerivad, lisavad tehtu manusena, märgivad kontrollnimekirja samme tehtuks ja liigutavad kaarti. Neid käivitab tahvli töövoog, mis kirjutatakse üks kord lihtsate sõnadega.",
+      "Teie arvutites tehtavat piletitööd, näiteks programmeerimist, käsitleb <development>Arendus</development>."
+    ]
+  },
+  "projectManager": {
+    "title": "Töövoo seadistamine Project Manageriga",
+    "steps": [
+      "Avage tahvel ja valige <strong>Configure</strong> → <strong>Board settings…</strong>.",
+      "Valige vahekaardil <strong>General</strong> jaotises <strong>Project Manager</strong> <strong>Set up with Project Manager</strong>. Avaneb teie privaatne vestlus Project Manageriga, kes tahvlit juba tunneb.",
+      "Öelge talle, milliseid pileteid agendid peaksid võtma ja kuidas: näiteks \"kui Design-pilet määratakse Copywriterile, kirjuta tekst ja liiguta see Review-veergu\" või \"iga pilet, mis sellel tahvlil To do-veergu jõuab, läheb Supplier scoutile\".",
+      "Project Manager seadistab töövoo ja ütleb teile, mida see salvestas."
+    ],
+    "after": [
+      "Veerg, mille pileteid agent üles võtab, näitab silti <strong>Agent workflow</strong> ja agendi nime. Kaart, millega agent töötab, näitab seda ja pilet näitab agendi edenemist. Pileti liigutamine Done-veergu või selle ümbermääramine lõpetab agendi töö sellega. Uue töö käivitab ainult inimese tegevus tahvlil; agent ei käivita end kunagi ise."
+    ]
+  },
+  "words": {
+    "title": "Mida sõnad tähendavad",
+    "items": [
+      "<strong>To do</strong>, <strong>In progress</strong>, <strong>Review</strong>, <strong>Done</strong>: neli etappi, millesse veerg võib kuuluda.",
+      "<strong>Priority</strong>: <strong>Low</strong>, <strong>Medium</strong>, <strong>High</strong> või <strong>Urgent</strong>.",
+      "<strong>Default</strong>-tahvel: tahvel, millel projekt avaneb ja kuhu satuvad ilma tahvlita loodud piletid.",
+      "<strong>Archived</strong>: Done-veerust välja viidud lõpetatud töö või kirjutuskaitstuna säilitatud tahvel.",
+      "<strong>Awaiting approval</strong>: agent on palunud inimesel sammu kinnitada, enne kui jätkab."
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "Tahvel näitab kuni 500 piletit, viimati uuendatud eespool, ja ütleb, kui neid on rohkem.",
+      "Pileteid tühistatakse või arhiveeritakse, neid ei kustutata ükshaaval. Terve tahvli piletite kustutamine on valik jaotises <strong>Delete board</strong>.",
+      "Pilet jääb oma tahvlile. Kõigi piletite teisaldamiseks teisele tahvlile kasutage tahvli eemaldamisel valikut <strong>Move to another board</strong>.",
+      "Sildid ja tüübid kuuluvad tahvlile; kohandatud väljad kuuluvad kogu projektile.",
+      "Tahvlil võib olla ka tööd GitHubist, Jirast, Linearist või Trellost; vaadake <sources>GitHubi, Jira, Lineari või Trello ühendamine</sources>."
+    ]
+  },
+  "figures": {
+    "board": {
+      "alt": "Tahvel nimega Launch board nelja veeruga: To do, In progress, Review ja Done. Kaartidel on nende tüüp, sildid, eelarve, täitja — inimene või agent, näiteks Copywriter —, kommentaaride arv ja tähtajad. Eeposed, näiteks Menu photography, rühmitavad oma piletid igas veerus.",
+      "caption": "Tahvel Cards-vaates. Eeposed rühmitavad oma piletid igas veerus."
+    },
+    "phone": {
+      "alt": "Sama tahvel telefonis: tahvli nimi, New task, riba kahe tahvliga ja To do-veeru kaardid.",
+      "caption": "Telefonis on tahvlid riba ülaosas."
+    },
+    "newBoard": {
+      "alt": "Dialoog New board väljaga Name ja ikooniga, Columns-valikuga Start with the default columns ning nupuga Create board.",
+      "caption": "Tahvli loomine."
+    },
+    "columns": {
+      "alt": "Tahvli seadete Columns-vahekaart: To do, In progress, Review ja Done, igaühel emotikon, nimi, etapp ja Delete, ning rida veeru lisamiseks.",
+      "caption": "Board settings → Columns."
+    },
+    "list": {
+      "alt": "List-vaade: iga pilet ühel real koos tüübi, veeru, täitja, prioriteedi ja tähtajaga; eeposte Allergen labels ja Menu photography piletid on taandega nende all.",
+      "caption": "List-vaade paneb iga eepose piletid selle alla."
+    },
+    "ticket": {
+      "alt": "Avatud pilet Write the menu descriptions: pealkiri, väljavõte, kirjeldus, dokumendid, lisatud PDF ning Maya, Copywriteri agendi ja Tomi kommentaarid; paremal selle tüüp, eepos, prioriteet, täitja Copywriter, tähtaeg, veerg, sildid ja kohandatud väljad.",
+      "caption": "Agendile määratud pilet koos selle üle peetud vestlusega."
+    },
+    "checklist": {
+      "alt": "Pileti Checklist-vahekaart pealkirjaga Menu copy nelja sammuga; esimesed kaks on märgitud tehtuks ja neil on märkmed leitu kohta.",
+      "caption": "Kontrollnimekiri, kaks sammu tehtud."
+    },
+    "fields": {
+      "alt": "Projekti kohandatud väljad: Budget (€) numbrina, Shop valikuna väärtustega Harbour Street, Old Town ja Both shops ning Recipe sheet lingina, igaühel lüliti Show on card.",
+      "caption": "Settings → Fields."
+    },
+    "projectManager": {
+      "alt": "Tahvli seadete General-vahekaart tahvli nime, ikooni, märkusega, et see on vaiketahvel, Project Manageri jaotisega nupuga Set up with Project Manager ning valikuga Delete board.",
+      "caption": "Board settings → General, kus asub Project Manager."
+    }
+  }
+}

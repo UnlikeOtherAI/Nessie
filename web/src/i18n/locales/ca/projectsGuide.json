@@ -1,0 +1,154 @@
+{
+  "purpose": {
+    "title": "Per a què serveixen els projectes",
+    "text": [
+      "Un projecte recull una feina de principi a fi: els seus taulers i tiquets, els documents, les converses i els taulers de control. Persones i agents hi treballen colze a colze, i tothom qui l'obre veu la mateixa imatge del que està fet, del que va tard i de qui s'encarrega de cada cosa."
+    ]
+  },
+  "where": {
+    "title": "On trobar-los",
+    "items": [
+      "<strong>Projects</strong>, a la navegació principal, llista els projectes del vostre equip. Desplegueu-ne un per arribar a <strong>Overview</strong>, <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong> i <strong>Settings</strong>.",
+      "<strong>Browse all projects</strong>, sota la llista, mostra tots els projectes de la vostra organització, inclosos aquells dels quals no formeu part.",
+      "Tant <strong>New project</strong>, sota la llista, com <strong>Create new</strong> → <strong>Project</strong> en creen un de nou.",
+      "En un telèfon, en tocar un projecte s'obre el seu tauler; les altres seccions són a la mateixa llista."
+    ]
+  },
+  "before": {
+    "title": "Abans de començar",
+    "text": [
+      "Heu d'haver iniciat la sessió en un equip. Un projecte pertany a l'equip en què treballeu, i res del que conté es mostra a altres equips."
+    ]
+  },
+  "create": {
+    "title": "Crear un projecte",
+    "steps": [
+      "A <strong>Projects</strong>, trieu <strong>New project</strong>.",
+      "Doneu-li un <strong>Name</strong>.",
+      "Trieu-ne la <strong>Visibility</strong>: <strong>Public</strong> o <strong>Protected</strong>. Ho podeu canviar més endavant.",
+      "Trieu <strong>Create project</strong>."
+    ],
+    "after": [
+      "El projecte nou té un tauler, <strong>Main board</strong>, amb les columnes To do, In progress, Review i Done, i els tipus de tiquet Bug, Feature i Epic. Podeu canviar el nom o modificar qualsevol d'aquests elements; vegeu <boards>Taulers i tiquets</boards>."
+    ]
+  },
+  "overview": {
+    "title": "La visió general",
+    "text": [
+      "<strong>Overview</strong> és la portada del projecte. Les seves fitxes obren <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Channels</strong>, <strong>People</strong> i <strong>Settings</strong>, cadascuna amb un recompte breu: tiquets oberts, quan van canviar per última vegada els documents, quants canals i persones hi ha.",
+      "Sota les fitxes, <strong>Your work</strong> llista els tiquets oberts que teniu assignats, amb comptadors per a <strong>Overdue</strong>, <strong>Urgent</strong>, <strong>Failed</strong> i <strong>Awaiting approval</strong>. <strong>Latest documents</strong> llista el que s'ha escrit o canviat més recentment."
+    ]
+  },
+  "people": {
+    "title": "Persones i visibilitat",
+    "text": [
+      "Els membres són les persones que treballen al projecte. Qualsevol membre, i qualsevol propietari o administrador de l'organització, pot canviar el projecte: la configuració, les persones, els taulers, les columnes i els camps."
+    ]
+  },
+  "addPeople": {
+    "title": "Afegir o treure persones",
+    "steps": [
+      "Obriu <strong>Settings</strong> del projecte i trieu <strong>People</strong>. <strong>Members</strong>, a la part superior de la majoria de pàgines del projecte, obre la mateixa llista.",
+      "A <strong>Add to this project</strong>, cerqueu la persona i trieu <strong>Add</strong>.",
+      "Per treure algú, trieu <strong>Remove from project</strong> al costat del seu nom."
+    ],
+    "after": [
+      "Si el projecte reflecteix un equip del vostre proveïdor d'inici de sessió, les persones es gestionen allà, i la llista ho indica."
+    ]
+  },
+  "visibility": {
+    "title": "Públic o protegit",
+    "items": [
+      "<strong>Public</strong>: qualsevol persona de l'organització pot trobar el projecte i obrir-lo.",
+      "<strong>Protected</strong>: només els membres i els administradors el poden obrir. La resta el veu amb un cadenat a <strong>Browse all projects</strong>, amb el nom, la descripció i els membres, perquè sàpiguen a qui ho han de demanar."
+    ],
+    "after": [
+      "Canvieu-ho a <strong>Settings</strong> → <strong>General</strong> → <strong>Visibility</strong>. La pàgina explica què implica el canvi tan bon punt el feu."
+    ]
+  },
+  "agents": {
+    "title": "Agents en un projecte",
+    "text": [
+      "Els agents no són membres; treballen en un projecte a través del que els doneu. Assigneu un tiquet a un agent, afegiu un agent a un dels canals del projecte o deixeu que el Project Manager configuri un tauler perquè els agents agafin feina pel seu compte. <boards>Taulers i tiquets</boards> explica cada opció.",
+      "La feina de programació que els agents fan als vostres ordinadors s'explica a <development>Desenvolupament</development>. Els ordinadors compartits amb el projecte es llisten a <strong>Settings</strong> → <strong>Computers</strong>."
+    ]
+  },
+  "docs": {
+    "title": "Documents, converses i taulers de control",
+    "items": [
+      "<strong>Docs</strong> és l'espai de documents propi del projecte: notes, fulls de càlcul, fitxers i carpetes. Qualsevol persona que pugui obrir el projecte els pot llegir, i els agents que treballen en els tiquets del projecte els poden fer servir.",
+      "<strong>Channels</strong>, a la visió general, obre la conversa més activa del projecte. Per afegir-ne una, aneu a <strong>Channels</strong> a la navegació principal, obriu el menú de la fila del projecte i trieu <strong>Add channel to project</strong>.",
+      "<strong>Dashboards</strong> mostra xifres en directe dels serveis que connecta el projecte. Comenceu-ne un a partir d'un <strong>Blank dashboard</strong>, o descriviu el que voleu amb <strong>Ask Dashboard Designer</strong>."
+    ]
+  },
+  "general": {
+    "title": "Nom, descripció i imatge",
+    "text": [
+      "<strong>Settings</strong> → <strong>General</strong> conté el <strong>Name</strong>, la <strong>Description</strong> i la <strong>Project picture</strong> del projecte: un emoji o una foto pujada. Els canvis es desen a mesura que els feu. Tothom a l'organització pot llegir el nom, la descripció i els membres, fins i tot d'un projecte protegit."
+    ]
+  },
+  "shortcut": {
+    "title": "Afegir una drecera",
+    "steps": [
+      "Obriu <strong>Settings</strong> → <strong>General</strong> del projecte.",
+      "Activeu <strong>Add to sidebar/tab bar</strong>."
+    ],
+    "after": [
+      "Ara el projecte té el seu propi lloc a la barra lateral, o a la barra de pestanyes en un telèfon, amb la seva imatge. La drecera és només vostra: no canvia la navegació de ningú més, i no cal que pugueu editar el projecte per afegir-la. Si el projecte s'arxiva, o ja no el podeu obrir, la drecera desapareix."
+    ]
+  },
+  "archive": {
+    "title": "Arxivar un projecte",
+    "steps": [
+      "A <strong>Projects</strong>, obriu el menú de la fila del projecte.",
+      "Trieu <strong>Archive project</strong> i confirmeu-ho amb <strong>Archive project</strong>."
+    ],
+    "after": [
+      "Un projecte arxivat passa a <strong>Archived projects</strong>, al final de la llista. Tot el que conté es pot continuar llegint, però ningú no el pot editar ni hi pot afegir documents, taulers o taulers de control, i els seus taulers de control conserven les dades que tenien. Per recuperar-lo, obriu-hi el menú de la seva fila i trieu <strong>Restore</strong>."
+    ]
+  },
+  "delete": {
+    "title": "Suprimir un projecte",
+    "steps": [
+      "Obriu <strong>Settings</strong> → <strong>General</strong> del projecte.",
+      "A <strong>Delete project</strong>, trieu <strong>Delete project</strong> i després <strong>Delete</strong>."
+    ],
+    "after": [
+      "La supressió no es pot desfer. Nessie s'hi nega mentre el projecte encara contingui documents o tingui ordinadors compartits, i us enllaça a cadascun, perquè no es perdi res per accident. Un projecte que reflecteix un equip no es pot suprimir. Si només el voleu treure del mig, arxiveu-lo."
+    ]
+  },
+  "words": {
+    "title": "Què volen dir els termes",
+    "items": [
+      "<strong>Membre</strong>: una persona afegida al projecte. Els membres el poden canviar.",
+      "<strong>Public</strong> i <strong>Protected</strong>: qui pot obrir el projecte, com s'ha explicat més amunt.",
+      "<strong>Starred</strong>: projectes que heu marcat amb una estrella, que es mantenen a la part superior de la llista.",
+      "<strong>Archived</strong>: només de lectura fins que algú el restauri."
+    ]
+  },
+  "good": {
+    "title": "Cal saber",
+    "items": [
+      "Un projecte pertany a un sol equip. Els equips d'una organització estan separats: un altre equip no veu mai els vostres projectes, ni tan sols els seus administradors.",
+      "Només els membres, i els propietaris i administradors de l'organització, poden canviar un projecte. Qualsevol altra persona que el pugui obrir el pot llegir i treballar en els tiquets que se li assignin."
+    ]
+  },
+  "figures": {
+    "overview": {
+      "alt": "La visió general d'un projecte: la llista Projects a l'esquerra amb el projecte desplegat en Overview, Boards, Docs, Dashboards i Settings, i a la dreta fitxes per a Boards, Docs, Dashboards, Channels, People i Settings, damunt de la feina de la persona i els documents més recents.",
+      "caption": "La visió general d'un projecte, amb les seves seccions a la llista Projects."
+    },
+    "create": {
+      "alt": "El diàleg Create a project amb un camp Name, l'opció Visibility establerta a Public i un botó Create project.",
+      "caption": "Creació d'un projecte."
+    },
+    "people": {
+      "alt": "La configuració People del projecte: tres membres amb les seves adreces electròniques i un botó per treure'ls, i a sota Add to this project amb un botó Add.",
+      "caption": "Settings → People."
+    },
+    "archive": {
+      "alt": "Un diàleg titulat Archive Spring menu launch? que explica que tot es pot continuar consultant però que ningú no pot editar, amb els botons Cancel i Archive project.",
+      "caption": "En arxivar, tot continua sent llegible."
+    }
+  }
+}

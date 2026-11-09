@@ -1,0 +1,154 @@
+{
+  "purpose": {
+    "title": "Mihin projekteja käytetään",
+    "text": [
+      "Projekti kokoaa yhden työkokonaisuuden alusta loppuun: sen taulut ja tiketit, dokumentit, keskustelut ja koontinäytöt. Ihmiset ja agentit työskentelevät siinä rinnakkain, ja jokainen, joka avaa projektin, näkee saman kuvan siitä, mikä on valmista, mikä myöhässä ja kenellä on mitäkin työn alla."
+    ]
+  },
+  "where": {
+    "title": "Mistä ne löytyvät",
+    "items": [
+      "Päävalikon <strong>Projects</strong> listaa tiimisi projektit. Avaa projekti, niin pääset sen osioihin <strong>Overview</strong>, <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong> ja <strong>Settings</strong>.",
+      "Listan alla oleva <strong>Browse all projects</strong> näyttää organisaatiosi kaikki projektit, myös ne, joissa et itse ole mukana.",
+      "Uuden projektin voi aloittaa listan alla olevasta kohdasta <strong>New project</strong> tai valitsemalla <strong>Create new</strong> → <strong>Project</strong>.",
+      "Puhelimessa projektin napauttaminen avaa sen taulun; muut osiot ovat samassa listassa."
+    ]
+  },
+  "before": {
+    "title": "Ennen kuin aloitat",
+    "text": [
+      "Sinun on oltava kirjautuneena tiimiin. Projekti kuuluu tiimille, jossa työskentelet, eikä mitään sen sisällöstä näytetä muille tiimeille."
+    ]
+  },
+  "create": {
+    "title": "Projektin luominen",
+    "steps": [
+      "Valitse <strong>Projects</strong>-kohdassa <strong>New project</strong>.",
+      "Anna projektille nimi kenttään <strong>Name</strong>.",
+      "Valitse näkyvyys (<strong>Visibility</strong>): <strong>Public</strong> tai <strong>Protected</strong>. Voit muuttaa tätä myöhemmin.",
+      "Valitse <strong>Create project</strong>."
+    ],
+    "after": [
+      "Uudessa projektissa on yksi taulu, <strong>Main board</strong>, jossa on sarakkeet To do, In progress, Review ja Done sekä tikettityypit Bug, Feature ja Epic. Voit nimetä minkä tahansa niistä uudelleen tai muuttaa sitä; katso <boards>Taulut ja tiketit</boards>."
+    ]
+  },
+  "overview": {
+    "title": "Yleisnäkymä",
+    "text": [
+      "<strong>Overview</strong> on projektin etusivu. Sen ruuduista avautuvat <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Channels</strong>, <strong>People</strong> ja <strong>Settings</strong>, ja kussakin on lyhyt lukema: avoimet tiketit, milloin dokumentit viimeksi muuttuivat sekä kanavien ja ihmisten määrä.",
+      "Ruutujen alla <strong>Your work</strong> listaa sinulle osoitetut avoimet tiketit, ja laskurit näyttävät kohdat <strong>Overdue</strong>, <strong>Urgent</strong>, <strong>Failed</strong> ja <strong>Awaiting approval</strong>. <strong>Latest documents</strong> listaa viimeksi kirjoitetut tai muutetut dokumentit."
+    ]
+  },
+  "people": {
+    "title": "Ihmiset ja näkyvyys",
+    "text": [
+      "Jäsenet ovat projektissa työskentelevät ihmiset. Kuka tahansa jäsen sekä kuka tahansa organisaation omistaja tai ylläpitäjä voi muuttaa projektia: sen asetuksia, ihmisiä, tauluja, sarakkeita ja kenttiä."
+    ]
+  },
+  "addPeople": {
+    "title": "Ihmisten lisääminen ja poistaminen",
+    "steps": [
+      "Avaa projektin <strong>Settings</strong> ja valitse <strong>People</strong>. Useimpien projektisivujen yläreunan <strong>Members</strong> avaa saman listan.",
+      "Etsi henkilö kohdasta <strong>Add to this project</strong> ja valitse <strong>Add</strong>.",
+      "Poista joku valitsemalla hänen nimensä vierestä <strong>Remove from project</strong>."
+    ],
+    "after": [
+      "Jos projekti peilaa kirjautumispalvelusi tiimiä, sen ihmisiä hallitaan siellä, ja lista kertoo sen."
+    ]
+  },
+  "visibility": {
+    "title": "Julkinen tai suojattu",
+    "items": [
+      "<strong>Public</strong>: kuka tahansa organisaatiossa voi löytää projektin ja avata sen.",
+      "<strong>Protected</strong>: vain jäsenet ja ylläpitäjät voivat avata sen. Muut näkevät sen lukon kanssa kohdassa <strong>Browse all projects</strong> nimineen, kuvauksineen ja jäsenineen, jotta he tietävät, keneltä kysyä."
+    ],
+    "after": [
+      "Muuta näkyvyyttä kohdassa <strong>Settings</strong> → <strong>General</strong> → <strong>Visibility</strong>. Sivu kertoo heti, mitä muutos tarkoittaa."
+    ]
+  },
+  "agents": {
+    "title": "Agentit projektissa",
+    "text": [
+      "Agentit eivät ole jäseniä; ne työskentelevät projektissa sen kautta, mitä niille annat. Osoita tiketti agentille, lisää agentti johonkin projektin kanavista tai anna Project Managerin määrittää taulu niin, että agentit ottavat työtä itse. <boards>Taulut ja tiketit</boards> kertoo kustakin tavasta.",
+      "Agenttien tietokoneillasi tekemää ohjelmointityötä käsitellään osiossa <development>Kehitys</development>. Projektin kanssa jaetut tietokoneet näkyvät kohdassa <strong>Settings</strong> → <strong>Computers</strong>."
+    ]
+  },
+  "docs": {
+    "title": "Dokumentit, keskustelut ja koontinäytöt",
+    "items": [
+      "<strong>Docs</strong> on projektin oma dokumenttitila: muistiinpanot, laskentataulukot, tiedostot ja kansiot. Kaikki, jotka voivat avata projektin, voivat lukea niitä, ja projektin tikettejä työstävät agentit voivat käyttää niitä.",
+      "Yleisnäkymän <strong>Channels</strong> avaa projektin vilkkaimman keskustelun. Lisää kanava menemällä päävalikon kohtaan <strong>Channels</strong>, avaamalla projektin rivin valikko ja valitsemalla <strong>Add channel to project</strong>.",
+      "<strong>Dashboards</strong> näyttää ajantasaisia lukuja palveluista, jotka projektiin on yhdistetty. Aloita koontinäyttö valinnalla <strong>Blank dashboard</strong> tai kuvaile haluamasi valinnalla <strong>Ask Dashboard Designer</strong>."
+    ]
+  },
+  "general": {
+    "title": "Nimi, kuvaus ja kuva",
+    "text": [
+      "Kohdassa <strong>Settings</strong> → <strong>General</strong> ovat projektin <strong>Name</strong>, <strong>Description</strong> ja <strong>Project picture</strong>: emoji tai ladattu valokuva. Muutokset tallentuvat sitä mukaa kuin teet niitä. Kaikki organisaatiossa voivat lukea nimen, kuvauksen ja jäsenet, myös suojatusta projektista."
+    ]
+  },
+  "shortcut": {
+    "title": "Pikakuvakkeen lisääminen",
+    "steps": [
+      "Avaa projektin <strong>Settings</strong> → <strong>General</strong>.",
+      "Ota käyttöön <strong>Add to sidebar/tab bar</strong>."
+    ],
+    "after": [
+      "Projektilla on nyt oma paikkansa sivupalkissasi tai puhelimessa välilehtipalkissa, kuvan kera. Pikakuvake on vain sinun: se ei muuta kenenkään muun navigointia, eikä sen lisääminen edellytä oikeutta muokata projektia. Arkistoitu projekti tai projekti, jota et enää voi avata, poistuu siitä."
+    ]
+  },
+  "archive": {
+    "title": "Projektin arkistointi",
+    "steps": [
+      "Avaa <strong>Projects</strong>-kohdassa projektin rivin valikko.",
+      "Valitse <strong>Archive project</strong> ja vahvista valitsemalla <strong>Archive project</strong>."
+    ],
+    "after": [
+      "Arkistoitu projekti siirtyy listan alaosaan kohtaan <strong>Archived projects</strong>. Kaikkea sen sisältöä voi yhä lukea, mutta kukaan ei voi muokata sitä tai lisätä dokumentteja, tauluja tai koontinäyttöjä, ja sen koontinäytöt säilyttävät niissä olleet tiedot. Palauta projekti avaamalla sen rivin valikko siellä ja valitsemalla <strong>Restore</strong>."
+    ]
+  },
+  "delete": {
+    "title": "Projektin poistaminen",
+    "steps": [
+      "Avaa projektin <strong>Settings</strong> → <strong>General</strong>.",
+      "Valitse kohdassa <strong>Delete project</strong> painike <strong>Delete project</strong> ja sitten <strong>Delete</strong>."
+    ],
+    "after": [
+      "Poistoa ei voi perua. Nessie ei poista projektia, niin kauan kuin siinä on dokumentteja tai sen kanssa on jaettu tietokoneita, vaan näyttää linkin kuhunkin, jotta mitään ei katoa vahingossa. Tiimiä peilaavaa projektia ei voi poistaa. Jos haluat vain saada sen pois tieltä, arkistoi se."
+    ]
+  },
+  "words": {
+    "title": "Mitä sanat tarkoittavat",
+    "items": [
+      "<strong>Jäsen</strong>: projektiin lisätty henkilö. Jäsenet voivat muuttaa projektia.",
+      "<strong>Public</strong> ja <strong>Protected</strong>: kuka voi avata projektin, kuten edellä.",
+      "<strong>Starred</strong>: tähdellä merkitsemäsi projektit, jotka pysyvät listasi kärjessä.",
+      "<strong>Archived</strong>: vain luku -tilassa, kunnes joku palauttaa sen."
+    ]
+  },
+  "good": {
+    "title": "Hyvä tietää",
+    "items": [
+      "Projekti kuuluu yhdelle tiimille. Organisaation tiimit ovat erillisiä: toinen tiimi ei koskaan näe projektejasi, eivät edes sen ylläpitäjät.",
+      "Vain jäsenet sekä organisaation omistajat ja ylläpitäjät voivat muuttaa projektia. Muut, jotka voivat avata sen, voivat lukea sitä ja työstää heille annettuja tikettejä."
+    ]
+  },
+  "figures": {
+    "overview": {
+      "alt": "Projektin yleisnäkymä: vasemmalla Projects-lista, jossa projekti on avattu osioihin Overview, Boards, Docs, Dashboards ja Settings, ja oikealla ruudut Boards, Docs, Dashboards, Channels, People ja Settings henkilön töiden ja uusimpien dokumenttien yläpuolella.",
+      "caption": "Projektin yleisnäkymä ja sen osiot Projects-listassa."
+    },
+    "create": {
+      "alt": "Create a project -ikkuna, jossa on Name-kenttä, Public-asentoon valittu Visibility-valinta ja Create project -painike.",
+      "caption": "Projektin luominen."
+    },
+    "people": {
+      "alt": "Projektin People-asetukset: kolme jäsentä sähköpostiosoitteineen ja poistopainikkeineen, ja niiden alla Add to this project ja Add-painike.",
+      "caption": "Settings → People."
+    },
+    "archive": {
+      "alt": "Ikkuna otsikolla Archive Spring menu launch?, joka kertoo, että kaikkea voi yhä selata mutta kukaan ei voi muokata, sekä painikkeet Cancel ja Archive project.",
+      "caption": "Arkistoinnin jälkeen kaikki on yhä luettavissa."
+    }
+  }
+}

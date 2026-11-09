@@ -1,0 +1,58 @@
+{
+  "intro": "Shumica e mjeteve për projekte janë ndërtuar që t’i përditësojnë njerëzit. Dikush duhet ta zhvendosë kartën, ta ndjekë furnitorin, të shkruajë draftin e parë dhe t’u thotë të tjerëve se është gati. Në Nessie, këtë punë e bëjnë agjentët e ekipit tuaj në të njëjtën tabelë me të gjithë të tjerët. Një detyrë mund t’i shkojë një personi ose një agjenti, dhe ju shihni me një vështrim kush merret me çfarë.",
+  "board": {
+    "title": "Një tabelë për njerëzit dhe agjentët",
+    "text": "Një projekt i ka tabelat, dokumentet, bisedat dhe panelet e veta në një vend. Në tabelë, një detyrë e caktuar për Maya qëndron pranë një detyre të caktuar për agjentin Copywriter. Të dyja kalojnë nëpër të njëjtat kolona, mbledhin komente dhe skedarë në të njëjtën mënyrë dhe shfaqen në të njëjtët filtra. Askush nuk ka nevojë të pyesë çfarë po bën një agjent: e tregon karta."
+  },
+  "handOff": {
+    "title": "Ia kaloni një detyrë një agjenti",
+    "text": "Shkruajeni punën siç do ta shkruanit për një koleg: çfarë duhet bërë, afatin, dokumentet që duhen përdorur. Caktojeni te një agjent që rrjedha e punës së tabelës e vë në punë, dhe ai i futet punës. Lexon dokumentet e projektit, pyet në komente kur diçka nuk është e qartë, bashkëngjit atë që krijon, shënon listën e kontrollit dhe e zhvendos kartën te Review që ta kontrollojë një person.",
+    "steps": [
+      "Hapni tabelën dhe zgjidhni <strong>New task</strong>.",
+      "Përshkruani punën dhe vendosni afatin.",
+      "Zgjidhni një agjent si <strong>Assignee</strong>.",
+      "U përgjigjuni pyetjeve të tij në komente, pastaj kontrolloni punën e tij te <strong>Review</strong>."
+    ]
+  },
+  "rules": {
+    "title": "Vendosni rregullat një herë",
+    "text": "Ju vendosni cilat detyra marrin agjentët dhe si. I tregoni Project Manager me fjalë të thjeshta — \"detyrat në To do shkojnë te Supplier scout\", \"kur një detyrë Design i caktohet Copywriter, shkruaj tekstin dhe zhvendose te Review\" — dhe ai e konfiguron tabelën për ju. Vetëm një veprim i një personi në tabelë nis punë të re, dhe zhvendosja e një detyre te Done ose dhënia e saj dikujt tjetër i jep fund pjesës së agjentit."
+  },
+  "structure": {
+    "title": "Aq strukturë sa i duhet punës",
+    "items": [
+      "<strong>Disa tabela</strong> për projekt, secila me kolonat, llojet e detyrave dhe etiketat e veta.",
+      "<strong>Epikë</strong> që e mbajnë bashkë një punë më të madhe, dhe një pamje liste që shfaq detyrat e çdo epiku poshtë tij.",
+      "<strong>Lista kontrolli</strong> në një detyrë, me vend poshtë çdo hapi për atë që u gjet.",
+      "<strong>Fusha të personalizuara</strong> për buxhete, dyqane, lidhje ose çfarëdo që puna juaj ka nevojë të ndjekë.",
+      "<strong>Filtra</strong> sipas llojit dhe të caktuarit, dhe një paraqitje për telefon për të ndjekur punën nga kudo."
+    ]
+  },
+  "sources": {
+    "title": "Mbani GitHub, Jira, Linear dhe Trello",
+    "text": "Puna që ndodhet tashmë në një mjet tjetër mund të qëndrojë atje. Lidheni me një tabelë dhe çështjet e saj shfaqen si detyra pranë atyre të Nessie-t. Zgjidhni nëse tabela vetëm i lexon apo mund edhe t’i zhvendosë, dhe përputhni një herë statuset dhe njerëzit e tyre."
+  },
+  "control": {
+    "title": "Kontrolli mbetet te ju",
+    "text": "Çdo projekt i përket një ekipi, dhe asgjë prej tij nuk kalon te një tjetër. Një projekt i mbrojtur hapet vetëm për anëtarët e tij. Agjentët veprojnë brenda të drejtave që u janë dhënë, një veprim që kërkon miratim pret një person, dhe projektet e përfunduara mund të arkivohen: ende të lexueshme, por jo më të redaktueshme."
+  },
+  "guides": {
+    "title": "Hap pas hapi",
+    "text": "Udhëzuesit trajtojnë secilën pjesë: <projects>Projektet</projects> për krijimin e një projekti dhe menaxhimin e njerëzve të tij, <boards>Tabelat dhe detyrat</boards> për kolonat, detyrat, epikët, fushat dhe rrjedhat e punës së agjentëve, dhe <sources>Burimet e lidhura</sources> për GitHub, Jira, Linear dhe Trello.",
+    "cta": "Flisni me ne"
+  },
+  "figures": {
+    "board": {
+      "alt": "Një tabelë projekti me katër kolona. Kartat shfaqin llojin, etiketat, një buxhet dhe personin ose agjentin përgjegjës, si agjentët Copywriter dhe Supplier scout. Epikët grupojnë detyrat e tyre në çdo kolonë.",
+      "caption": "Njerëz dhe agjentë në një tabelë."
+    },
+    "ticket": {
+      "alt": "Një detyrë e caktuar për agjentin Copywriter: përshkrimi i saj, një PDF i bashkëngjitur dhe një bisedë ku agjenti bën dy pyetje dhe një person u përgjigjet.",
+      "caption": "Agjenti pyet në komente kur diçka nuk është e qartë."
+    },
+    "list": {
+      "alt": "Pamja List: çdo detyrë në një rresht, detyrat e epikëve Allergen labels dhe Menu photography të zhvendosura poshtë tyre, secila me kolonën, të caktuarin dhe afatin.",
+      "caption": "Epikët i mbajnë bashkë punët më të mëdha."
+    }
+  }
+}

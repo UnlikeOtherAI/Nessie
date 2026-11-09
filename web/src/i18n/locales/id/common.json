@@ -46,6 +46,10 @@
           "label": "Agen dengan browser",
           "summary": "Masukkan akun sekali; agen bekerja di situs web mana pun, ada konektor atau tidak."
         },
+        "projectManagement": {
+          "label": "Manajemen proyek",
+          "summary": "Papan dan tiket tempat orang dan agen bekerja berdampingan."
+        },
         "industries": {
           "label": "Industri",
           "summary": "Ruang escape, restoran, arsitek, kontraktor, pabrik bir, dan lainnya."
@@ -95,6 +99,7 @@
       "crm": "CRM dan kanal pelanggan",
       "employees": "Karyawan digital",
       "browsers": "Agen dengan browser",
+      "projectManagement": "Manajemen proyek",
       "industries": "Industri"
     },
     "documentation": {
@@ -143,10 +148,30 @@
       "title": "Agen yang memakai browser seperti orang lain",
       "summary": "Masukkan akun sekali, dan agen bekerja di situs web mana pun yang dipakai bisnis Anda, ada konektor atau tidak."
     },
+    "projectManagement": {
+      "navLabel": "Manajemen proyek",
+      "title": "Manajemen proyek dengan agen di papan",
+      "summary": "Papan dan tiket tempat orang dan agen bekerja berdampingan, dengan setiap pekerjaan terlihat dan setiap aturan ditetapkan dengan kata-kata biasa."
+    },
     "siteAgents": {
       "navLabel": "Pengaturan agen situs",
       "title": "Site Agent Toolbox",
       "summary": "Cara karyawan digital dipasang: asal situs, skripnya, apa yang boleh dilakukannya, dan siapa yang membayar penggunaan AI-nya."
+    },
+    "projectsGuide": {
+      "navLabel": "Proyek",
+      "title": "Proyek",
+      "summary": "Buat proyek, tentukan siapa yang bisa melihatnya, dan simpan pekerjaan, dokumen, serta percakapannya di satu tempat."
+    },
+    "boardsGuide": {
+      "navLabel": "Papan dan tiket",
+      "title": "Papan dan tiket",
+      "summary": "Atur pekerjaan proyek ke dalam papan, kolom, dan tiket, lalu serahkan tiket kepada orang atau agen."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "Sumber terhubung",
+      "title": "Menghubungkan GitHub, Jira, Linear, atau Trello",
+      "summary": "Bawa pekerjaan dari GitHub, Jira, Linear, atau Trello ke papan proyek, dan tentukan apakah Nessie boleh mengubahnya."
     },
     "installation": {
       "navLabel": "Instalasi",

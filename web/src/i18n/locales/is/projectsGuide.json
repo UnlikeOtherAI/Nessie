@@ -1,0 +1,154 @@
+{
+  "purpose": {
+    "title": "Til hvers verkefni eru",
+    "text": [
+      "Verkefni heldur utan um eitt verk frá upphafi til enda: töflur þess og miða, skjöl, samtöl og mælaborð. Fólk og fulltrúar vinna í því hlið við hlið, og allir sem opna það sjá sömu mynd af því hvað er búið, hvað er á eftir áætlun og hver ber ábyrgð á hverju."
+    ]
+  },
+  "where": {
+    "title": "Hvar þau eru",
+    "items": [
+      "<strong>Projects</strong> í aðalvalmyndinni sýnir verkefnin í teyminu þínu. Opnaðu eitt til að komast í <strong>Overview</strong>, <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong> og <strong>Settings</strong>.",
+      "<strong>Browse all projects</strong>, fyrir neðan listann, sýnir öll verkefni stofnunarinnar, líka þau sem þú ert ekki í.",
+      "<strong>New project</strong>, fyrir neðan listann, og <strong>Create new</strong> → <strong>Project</strong> búa bæði til nýtt verkefni.",
+      "Í síma opnar verkefnið töfluna þegar þú pikkar á það; hinir hlutarnir eru í sama lista."
+    ]
+  },
+  "before": {
+    "title": "Áður en þú byrjar",
+    "text": [
+      "Þú þarft að hafa skráð þig inn í teymi. Verkefni tilheyrir teyminu sem þú vinnur í, og ekkert í því er sýnt öðrum teymum."
+    ]
+  },
+  "create": {
+    "title": "Stofna verkefni",
+    "steps": [
+      "Veldu <strong>New project</strong> í <strong>Projects</strong>.",
+      "Gefðu því heiti í <strong>Name</strong>.",
+      "Veldu sýnileika þess í <strong>Visibility</strong>: <strong>Public</strong> eða <strong>Protected</strong>. Þessu má breyta síðar.",
+      "Veldu <strong>Create project</strong>."
+    ],
+    "after": [
+      "Nýja verkefnið fær eina töflu, <strong>Main board</strong>, með dálkunum To do, In progress, Review og Done, og miðategundunum Bug, Feature og Epic. Þú getur endurnefnt eða breytt hverju sem er; sjá <boards>Töflur og miðar</boards>."
+    ]
+  },
+  "overview": {
+    "title": "Yfirlitið",
+    "text": [
+      "<strong>Overview</strong> er forsíða verkefnisins. Reitir hennar opna <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Channels</strong>, <strong>People</strong> og <strong>Settings</strong>, hver með stuttri tölu: opnir miðar, hvenær skjölunum var síðast breytt, hve margar rásir og hve margt fólk.",
+      "Fyrir neðan reitina sýnir <strong>Your work</strong> opna miða sem þér er úthlutað, með teljurum fyrir <strong>Overdue</strong>, <strong>Urgent</strong>, <strong>Failed</strong> og <strong>Awaiting approval</strong>. <strong>Latest documents</strong> sýnir það sem síðast var skrifað eða breytt."
+    ]
+  },
+  "people": {
+    "title": "Fólk og sýnileiki",
+    "text": [
+      "Meðlimir eru fólkið sem vinnur í verkefninu. Allir meðlimir, og allir eigendur og stjórnendur stofnunarinnar, geta breytt verkefninu: stillingum þess, fólki, töflum, dálkum og reitum."
+    ]
+  },
+  "addPeople": {
+    "title": "Bæta við eða fjarlægja fólk",
+    "steps": [
+      "Opnaðu <strong>Settings</strong> verkefnisins og veldu <strong>People</strong>. <strong>Members</strong> efst á flestum síðum verkefnisins opnar sama lista.",
+      "Undir <strong>Add to this project</strong> finnur þú manneskjuna og velur <strong>Add</strong>.",
+      "Til að taka einhvern úr verkefninu velur þú <strong>Remove from project</strong> við nafnið."
+    ],
+    "after": [
+      "Ef verkefnið speglar teymi hjá innskráningarþjónustunni þinni er fólkinu stýrt þar, og listinn segir frá því."
+    ]
+  },
+  "visibility": {
+    "title": "Opið eða varið",
+    "items": [
+      "<strong>Public</strong>: allir í stofnuninni geta fundið verkefnið og opnað það.",
+      "<strong>Protected</strong>: aðeins meðlimir og stjórnendur geta opnað það. Aðrir sjá það með lás í <strong>Browse all projects</strong>, ásamt heiti, lýsingu og meðlimum, svo þeir viti hvern þeir eiga að spyrja."
+    ],
+    "after": [
+      "Breyttu þessu í <strong>Settings</strong> → <strong>General</strong> → <strong>Visibility</strong>. Síðan segir strax hvað breytingin þýðir."
+    ]
+  },
+  "agents": {
+    "title": "Fulltrúar í verkefni",
+    "text": [
+      "Fulltrúar eru ekki meðlimir; þeir vinna í verkefni í gegnum það sem þú færð þeim. Úthlutaðu fulltrúa miða, bættu fulltrúa við eina af rásum verkefnisins, eða láttu Project Manager setja upp töflu svo fulltrúar taki verk að sér sjálfir. <boards>Töflur og miðar</boards> útskýrir hverja leið.",
+      "Forritunarvinna sem fulltrúar vinna á tölvunum þínum er útskýrð í <development>Þróun</development>. Tölvur sem deilt er með verkefninu eru taldar upp í <strong>Settings</strong> → <strong>Computers</strong>."
+    ]
+  },
+  "docs": {
+    "title": "Skjöl, samtöl og mælaborð",
+    "items": [
+      "<strong>Docs</strong> er eigið skjalasvæði verkefnisins: minnispunktar, töflureiknar, skrár og möppur. Allir sem geta opnað verkefnið geta lesið þau, og fulltrúar sem vinna í miðum verkefnisins geta notað þau.",
+      "<strong>Channels</strong> á yfirlitinu opnar líflegasta samtal verkefnisins. Til að bæta rás við ferð þú í <strong>Channels</strong> í aðalvalmyndinni, opnar valmyndina á línu verkefnisins og velur <strong>Add channel to project</strong>.",
+      "<strong>Dashboards</strong> sýnir lifandi tölur úr þjónustunum sem verkefnið tengist. Byrjaðu á <strong>Blank dashboard</strong>, eða lýstu því sem þú vilt með <strong>Ask Dashboard Designer</strong>."
+    ]
+  },
+  "general": {
+    "title": "Heiti, lýsing og mynd",
+    "text": [
+      "<strong>Settings</strong> → <strong>General</strong> geymir <strong>Name</strong>, <strong>Description</strong> og <strong>Project picture</strong> verkefnisins: tjákn eða mynd sem þú hleður upp. Breytingar vistast um leið og þú gerir þær. Allir í stofnuninni geta lesið heiti, lýsingu og meðlimi, líka í vörðu verkefni."
+    ]
+  },
+  "shortcut": {
+    "title": "Bæta við flýtileið",
+    "steps": [
+      "Opnaðu <strong>Settings</strong> → <strong>General</strong> verkefnisins.",
+      "Kveiktu á <strong>Add to sidebar/tab bar</strong>."
+    ],
+    "after": [
+      "Verkefnið fær nú sinn eigin stað í hliðarstikunni þinni, eða í flipastikunni í síma, með mynd sinni. Flýtileiðin er aðeins þín: hún breytir ekki valmynd neins annars, og þú þarft ekki að geta breytt verkefninu til að bæta henni við. Verkefni sem er sett í geymslu, eða sem þú getur ekki lengur opnað, hverfur af henni."
+    ]
+  },
+  "archive": {
+    "title": "Setja verkefni í geymslu",
+    "steps": [
+      "Opnaðu valmyndina á línu verkefnisins í <strong>Projects</strong>.",
+      "Veldu <strong>Archive project</strong> og staðfestu svo með <strong>Archive project</strong>."
+    ],
+    "after": [
+      "Verkefni í geymslu færist í <strong>Archived projects</strong> neðst í listanum. Allt í því er enn hægt að lesa, en enginn getur breytt því eða bætt við skjölum, töflum eða mælaborðum, og mælaborðin halda þeim gögnum sem þau höfðu. Til að fá það aftur opnar þú valmyndina á línu þess þar og velur <strong>Restore</strong>."
+    ]
+  },
+  "delete": {
+    "title": "Eyða verkefni",
+    "steps": [
+      "Opnaðu <strong>Settings</strong> → <strong>General</strong> verkefnisins.",
+      "Undir <strong>Delete project</strong> velur þú <strong>Delete project</strong> og svo <strong>Delete</strong>."
+    ],
+    "after": [
+      "Ekki er hægt að afturkalla eyðingu. Nessie neitar á meðan verkefnið geymir enn skjöl eða tölvum er deilt með því, og vísar þér á hvert þeirra, svo ekkert glatist óvart. Ekki er hægt að eyða verkefni sem speglar teymi. Ef þú vilt aðeins koma því úr vegi skaltu frekar setja það í geymslu."
+    ]
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "items": [
+      "<strong>Meðlimur</strong>: manneskja sem hefur verið bætt við verkefnið. Meðlimir geta breytt því.",
+      "<strong>Public</strong> og <strong>Protected</strong>: hver getur opnað verkefnið, eins og lýst er að ofan.",
+      "<strong>Starred</strong>: verkefni sem þú merktir með stjörnu, efst í listanum þínum.",
+      "<strong>Archived</strong>: aðeins til lestrar þar til einhver endurheimtir það."
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "Verkefni tilheyrir einu teymi. Teymi innan stofnunar eru aðskilin: annað teymi sér aldrei verkefnin þín, ekki heldur stjórnendur þess.",
+      "Aðeins meðlimir, og eigendur og stjórnendur stofnunarinnar, geta breytt verkefni. Allir aðrir sem geta opnað það geta lesið það og unnið í miðunum sem þeim eru fengnir."
+    ]
+  },
+  "figures": {
+    "overview": {
+      "alt": "Yfirlit verkefnis: listinn Projects vinstra megin með verkefnið opið í Overview, Boards, Docs, Dashboards og Settings, og hægra megin reitir fyrir Boards, Docs, Dashboards, Channels, People og Settings fyrir ofan verk manneskjunnar og nýjustu skjölin.",
+      "caption": "Yfirlit verkefnis, með hlutum þess í listanum Projects."
+    },
+    "create": {
+      "alt": "Glugginn Create a project með reitnum Name, vali á Visibility stilltu á Public og hnappnum Create project.",
+      "caption": "Verkefni stofnað."
+    },
+    "people": {
+      "alt": "Stillingar People í verkefninu: þrír meðlimir með netföngum sínum og hnappi til að fjarlægja þá, og fyrir neðan Add to this project með hnappnum Add.",
+      "caption": "Settings → People."
+    },
+    "archive": {
+      "alt": "Gluggi með titlinum Archive Spring menu launch? sem útskýrir að enn sé hægt að skoða allt en enginn geti breytt, með hnöppunum Cancel og Archive project.",
+      "caption": "Í geymslu er allt áfram læsilegt."
+    }
+  }
+}

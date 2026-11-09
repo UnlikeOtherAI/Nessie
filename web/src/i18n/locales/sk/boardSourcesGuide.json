@@ -1,0 +1,92 @@
+{
+  "purpose": {
+    "title": "Na čo slúžia pripojené zdroje",
+    "text": [
+      "Ak je vaša práca už v GitHub, Jira, Linear alebo Trello, nemusíte ju presúvať. Pripojte ju k nástenke a jej položky sa tam zobrazia ako tikety vedľa vlastných tiketov Nessie, takže ľudia aj agenti pracujú na jednej nástenke. Vy rozhodujete, či ich nástenka len číta, alebo ich môže aj meniť."
+    ]
+  },
+  "where": {
+    "title": "Kde ich nájdete",
+    "items": [
+      "Na nástenke: <strong>Configure</strong> → <strong>Board settings…</strong> → <strong>Connected sources</strong>.",
+      "Na nástenke so zdrojmi <strong>Configure</strong> zobrazuje aj každý zdroj s tlačidlom <strong>Sync</strong> a údajom, kedy sa naposledy aktualizoval."
+    ]
+  },
+  "before": {
+    "title": "Skôr než začnete",
+    "items": [
+      "Musíte byť členom projektu alebo vlastníkom či administrátorom organizácie.",
+      "Potrebujete účet u poskytovateľa, ktorý danú prácu vidí. Synchronizácia beží pod vaším menom, takže nástenka zobrazuje to, čo vidí váš účet.",
+      "Pre GitHub vytvorte klasický osobný prístupový token s rozsahmi <code>repo</code>, <code>read:project</code> a <code>read:org</code>. Pre priebežné aktualizácie pridajte <code>admin:repo_hook</code>; bez neho Nessie pravidelne kontroluje zmeny."
+    ]
+  },
+  "connect": {
+    "title": "Pripojenie zdroja",
+    "steps": [
+      "Otvorte <strong>Board settings…</strong> → <strong>Connected sources</strong> a vyberte <strong>Connect a source</strong>.",
+      "V časti <strong>Account</strong> vyberte účet, ktorý ste už pripojili, alebo pripojte nový: <strong>Sign in to</strong> u poskytovateľa, vložte kľúč alebo pre GitHub vložte svoj <strong>Personal access token</strong>.",
+      "V časti <strong>What to bring in</strong> vyberte repozitár, projekt, nástenku alebo tím.",
+      "Vyberte <strong>Add source</strong>. Spustí sa prvá synchronizácia a práca sa zobrazí na nástenke."
+    ],
+    "after": [
+      "Nástenka môže mať viac zdrojov a jej vlastné tikety Nessie na nej zostávajú vedľa nich."
+    ]
+  },
+  "mapping": {
+    "title": "Priradenie stavov, polí a ľudí",
+    "text": [
+      "Po prvej synchronizácii nastavenia zdroja ukážu, čo Nessie našlo, a vy rozhodnete, kam pôjde ktorá časť:"
+    ],
+    "items": [
+      "<strong>States</strong>: do ktorej fázy stĺpca patrí každý stav poskytovateľa. Pre každý stĺpec vyberte jeden <strong>Default</strong>, aby presun karty v Nessie vedel, ktorý stav použiť.",
+      "<strong>Fields</strong>: či sa každé pole poskytovateľa importuje, napríklad ako štítky, alebo je <strong>Not imported</strong>.",
+      "<strong>People</strong>: kto u poskytovateľa je kto v Nessie. Ľudia sú <strong>Matched by email</strong>, ak poskytovateľ zdieľa adresu; ostatných vyberiete sami. Kto zostane <strong>Not linked</strong>, ponechá si na karte meno od poskytovateľa.",
+      "<strong>Write mode</strong>: <strong>Read only</strong> ponechá riadenie na poskytovateľovi, takže presun, ktorý by zmenil fázu tiketu, sa odmietne. <strong>Read & write</strong> umožní, aby presun na nástenke presunul položku aj u poskytovateľa, pod účtom, ktorý ju pripojil."
+    ]
+  },
+  "sync": {
+    "title": "Udržiavanie aktuálnosti",
+    "text": [
+      "Každý zdroj uvádza, ako zostáva aktuálny: <strong>Live updates</strong>, <strong>Checks every</strong> niekoľko minút alebo <strong>Manual sync only</strong>. <strong>Sync now</strong> načíta zmeny okamžite. Ak sa niečo pokazí, zdroj povie čo a hneď vedľa ponúkne riešenie: <strong>Reconnect</strong>, <strong>Connect as me</strong>, <strong>Edit the mapping below</strong> alebo <strong>Retry now</strong>. <strong>Pause</strong> a <strong>Resume</strong> synchronizáciu zastavia a znova spustia."
+    ]
+  },
+  "watchers": {
+    "title": "Upozornenie ľudí na zmeny v pripojenej práci",
+    "text": [
+      "<strong>Board settings…</strong> → <strong>Watchers</strong> určuje ľudí, ktorí dostanú upozornenie, keď sa pripojený tiket po prvom importe presunie alebo priradí niekomu inému u poskytovateľa. Zmeny urobené v Nessie a vlastné tikety Nessie upozornenia nespúšťajú."
+    ]
+  },
+  "linear": {
+    "title": "Tímy Linear na viacerých nástenkách",
+    "text": [
+      "Pripojenie Linear môže importovať celý tím alebo vybrané projekty Linear a každý projekt poslať na vlastnú nástenku, v tomto projekte alebo v inom. Nastaviť to môže len osoba, ktorá účet Linear pripojila. Na týchto nástenkách stĺpce spravuje Linear: ich názvy, poradie a nové stavy sa riadia podľa Linear a presuny používajú presný stav z Linear."
+    ]
+  },
+  "remove": {
+    "title": "Odstránenie zdroja",
+    "text": [
+      "Pri zdroji vyberte <strong>Remove</strong>. Jeho tikety zostanú na nástenke ako bežné tikety a prestanú sa aktualizovať. U poskytovateľa sa nič neodstráni."
+    ]
+  },
+  "words": {
+    "title": "Čo znamenajú pojmy",
+    "items": [
+      "<strong>Ready</strong>: synchronizácia beží normálne.",
+      "<strong>Paused</strong>: synchronizácia je zastavená, kým ju niekto neobnoví.",
+      "<strong>The provider stopped accepting this connection</strong>: prihláste sa znova pomocou <strong>Reconnect</strong>.",
+      "<strong>Its account owner is no longer an active member</strong>: pripojí ho niekto iný pomocou <strong>Connect as me</strong>.",
+      "<strong>Something in its mapping needs a decision</strong>: nový stav alebo pole potrebuje miesto.",
+      "<strong>Syncing keeps failing</strong>: skúste <strong>Retry now</strong>; ak to stále zlyháva, skontrolujte prístup účtu u poskytovateľa."
+    ]
+  },
+  "good": {
+    "title": "Dobré vedieť",
+    "items": [
+      "Pripojený tiket zobrazuje kľúč poskytovateľa a odkaz späť na pôvodnú položku.",
+      "V režime len na čítanie patrí stav, riešiteľ a názov tiketu poskytovateľovi. Komentáre napísané v Nessie zostávajú v Nessie.",
+      "Priorita a vlastné polia sa k poskytovateľovi späť nezapisujú.",
+      "Nástenky GitHub Projects sú len na čítanie.",
+      "Pri odstraňovaní nástenky môžete jej zdroje presunúť na inú nástenku spolu s tiketmi; pozrite si <boards>Nástenky a tikety</boards>."
+    ]
+  }
+}

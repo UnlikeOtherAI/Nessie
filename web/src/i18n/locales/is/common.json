@@ -46,6 +46,10 @@
           "label": "Fulltrúar með vafra",
           "summary": "Skráðu reikning inn einu sinni; fulltrúar vinna á hvaða vefsíðu sem er, með tengingu eða án."
         },
+        "projectManagement": {
+          "label": "Verkefnastjórnun",
+          "summary": "Töflur og miðar þar sem fólk og fulltrúar vinna hlið við hlið."
+        },
         "industries": {
           "label": "Atvinnugreinar",
           "summary": "Flóttaherbergi, veitingastaðir, arkitektar, byggingaverktakar, brugghús og fleira."
@@ -95,6 +99,7 @@
       "crm": "CRM og samskiptarásir viðskiptavina",
       "employees": "Stafrænt starfsfólk",
       "browsers": "Fulltrúar með vafra",
+      "projectManagement": "Verkefnastjórnun",
       "industries": "Atvinnugreinar"
     },
     "documentation": {
@@ -143,10 +148,30 @@
       "title": "Fulltrúar sem nota vafra eins og hver annar",
       "summary": "Skráðu reikning inn einu sinni og fulltrúar vinna á hvaða vefsíðu sem fyrirtækið þitt notar, með tengingu eða án."
     },
+    "projectManagement": {
+      "navLabel": "Verkefnastjórnun",
+      "title": "Verkefnastjórnun með fulltrúa á töflunni",
+      "summary": "Töflur og miðar þar sem fólk og fulltrúar vinna hlið við hlið, hvert verk sýnilegt og hver regla sett á venjulegu máli."
+    },
     "siteAgents": {
       "navLabel": "Uppsetning vefsíðufulltrúa",
       "title": "Verkfærakista vefsíðufulltrúa",
       "summary": "Hvernig stafrænt starfsfólk er sett upp: upprunann, handritið, hvað það má gera og hver borgar fyrir gervigreindarnotkun þess."
+    },
+    "projectsGuide": {
+      "navLabel": "Verkefni",
+      "title": "Verkefni",
+      "summary": "Stofnaðu verkefni, veldu hver getur séð það, og haltu vinnu þess, skjölum og samtölum á einum stað."
+    },
+    "boardsGuide": {
+      "navLabel": "Töflur og miðar",
+      "title": "Töflur og miðar",
+      "summary": "Skipuleggðu vinnu verkefnis í töflur, dálka og miða, og fáðu fólki eða fulltrúum miða."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "Tengdar heimildir",
+      "title": "Tengdu GitHub, Jira, Linear eða Trello",
+      "summary": "Færðu vinnu úr GitHub, Jira, Linear eða Trello á verkefnatöflu, og veldu hvort Nessie má breyta henni."
     },
     "installation": {
       "navLabel": "Uppsetning",

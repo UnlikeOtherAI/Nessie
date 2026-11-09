@@ -1,0 +1,92 @@
+{
+  "purpose": {
+    "title": "Kam skirti prijungti šaltiniai",
+    "text": [
+      "Jei jūsų darbas jau yra GitHub, Jira, Linear ar Trello, jo perkelti nereikia. Prijunkite jį prie lentos, ir jo įrašai ten atsiras kaip užduotys šalia pačios Nessie užduočių, todėl žmonės ir agentai dirba vienoje lentoje. Jūs nusprendžiate, ar lenta juos tik skaito, ar gali ir keisti."
+    ]
+  },
+  "where": {
+    "title": "Kur juos rasti",
+    "items": [
+      "Lentoje: <strong>Configure</strong> → <strong>Board settings…</strong> → <strong>Connected sources</strong>.",
+      "Lentoje su šaltiniais <strong>Configure</strong> taip pat pateikia kiekvieną šaltinį su <strong>Sync</strong> ir nurodo, kada jis paskutinį kartą atnaujintas."
+    ]
+  },
+  "before": {
+    "title": "Prieš pradedant",
+    "items": [
+      "Turite būti projekto narys arba organizacijos savininkas ar administratorius.",
+      "Jums reikia paslaugos teikėjo paskyros, kuri mato darbą. Sinchronizavimas vykdomas jūsų vardu, todėl lenta rodo tai, ką mato jūsų paskyra.",
+      "GitHub atveju sukurkite klasikinį asmeninės prieigos raktą su teisėmis <code>repo</code>, <code>read:project</code> ir <code>read:org</code>. Tiesioginiams atnaujinimams pridėkite <code>admin:repo_hook</code>; be jo Nessie reguliariai tikrina pakeitimus."
+    ]
+  },
+  "connect": {
+    "title": "Šaltinio prijungimas",
+    "steps": [
+      "Atidarykite <strong>Board settings…</strong> → <strong>Connected sources</strong> ir pasirinkite <strong>Connect a source</strong>.",
+      "Skiltyje <strong>Account</strong> pasirinkite jau prijungtą paskyrą arba prijunkite naują: prisijunkite prie teikėjo su <strong>Sign in to</strong>, įklijuokite raktą arba, GitHub atveju, įklijuokite savo <strong>Personal access token</strong>.",
+      "Skiltyje <strong>What to bring in</strong> pasirinkite saugyklą, projektą, lentą ar komandą.",
+      "Pasirinkite <strong>Add source</strong>. Prasideda pirmasis sinchronizavimas, ir darbas atsiranda lentoje."
+    ],
+    "after": [
+      "Lenta gali turėti daugiau nei vieną šaltinį, o jos pačios Nessie užduotys lieka joje šalia jų."
+    ]
+  },
+  "mapping": {
+    "title": "Būsenų, laukų ir žmonių susiejimas",
+    "text": [
+      "Po pirmojo sinchronizavimo šaltinio nustatymuose rodoma, ką Nessie rado, o jūs nusprendžiate, kur keliauja kiekviena dalis:"
+    ],
+    "items": [
+      "<strong>States</strong>: kuriam stulpelio etapui priklauso kiekviena teikėjo būsena. Kiekvienam stulpeliui pasirinkite vieną <strong>Default</strong>, kad perkeliant kortelę Nessie žinotų, kurią būseną naudoti.",
+      "<strong>Fields</strong>: ar kiekvienas teikėjo laukas importuojamas, pavyzdžiui, kaip žymos, ar paliekamas <strong>Not imported</strong>.",
+      "<strong>People</strong>: kas teikėjo pusėje yra kas Nessie. Žmonės susiejami <strong>Matched by email</strong>, kai teikėjas pateikia adresą; likusius pasirinkite patys. Kas lieka <strong>Not linked</strong>, kortelėje rodomas teikėjo vardu.",
+      "<strong>Write mode</strong>: <strong>Read only</strong> palieka valdymą teikėjui, todėl perkėlimas, kuris pakeistų užduoties etapą, atmetamas. <strong>Read & write</strong> leidžia perkėlimui lentoje perkelti įrašą ir pas teikėją, naudojant šaltinį prijungusią paskyrą."
+    ]
+  },
+  "sync": {
+    "title": "Kaip palaikyti aktualumą",
+    "text": [
+      "Kiekvienas šaltinis nurodo, kaip jis palaiko aktualumą: <strong>Live updates</strong>, <strong>Checks every</strong> kelias minutes arba <strong>Manual sync only</strong>. <strong>Sync now</strong> iš karto parsiunčia pakeitimus. Jei kas nors nepavyksta, šaltinis nurodo, kas, ir šalia pasiūlo sprendimą: <strong>Reconnect</strong>, <strong>Connect as me</strong>, <strong>Edit the mapping below</strong> arba <strong>Retry now</strong>. <strong>Pause</strong> ir <strong>Resume</strong> sustabdo ir vėl paleidžia sinchronizavimą."
+    ]
+  },
+  "watchers": {
+    "title": "Pranešimai, kai keičiasi prijungtas darbas",
+    "text": [
+      "<strong>Board settings…</strong> → <strong>Watchers</strong> nurodo žmones, kurie gauna pranešimą, kai prijungta užduotis po pirmojo importo perkeliama ar perskiriama pas teikėją. Pakeitimai, atlikti Nessie, ir pačios Nessie užduotys jiems pranešimų nesiunčia."
+    ]
+  },
+  "linear": {
+    "title": "Linear komandos keliose lentose",
+    "text": [
+      "Linear ryšys gali importuoti visą komandą arba pasirinktus Linear projektus ir kiekvieną projektą nukreipti į atskirą lentą šiame ar kitame projekte. Tai nustatyti gali tik asmuo, prijungęs Linear paskyrą. Tose lentose stulpelius valdo Linear: jų pavadinimai, tvarka ir naujos būsenos seka Linear, o perkėlimai naudoja tikslią Linear būseną."
+    ]
+  },
+  "remove": {
+    "title": "Šaltinio pašalinimas",
+    "text": [
+      "Šaltinyje pasirinkite <strong>Remove</strong>. Jo užduotys lieka lentoje kaip įprastos užduotys ir nebeatnaujinamos. Pas teikėją niekas neištrinama."
+    ]
+  },
+  "words": {
+    "title": "Ką reiškia terminai",
+    "items": [
+      "<strong>Ready</strong>: sinchronizuojama įprastai.",
+      "<strong>Paused</strong>: sinchronizavimas sustabdytas, kol kas nors jį atnaujins.",
+      "<strong>The provider stopped accepting this connection</strong>: prisijunkite iš naujo su <strong>Reconnect</strong>.",
+      "<strong>Its account owner is no longer an active member</strong>: kas nors kitas jį prijungia su <strong>Connect as me</strong>.",
+      "<strong>Something in its mapping needs a decision</strong>: naujai būsenai ar laukui reikia vietos.",
+      "<strong>Syncing keeps failing</strong>: pabandykite <strong>Retry now</strong>; jei vis tiek nepavyksta, patikrinkite paskyros prieigą pas teikėją."
+    ]
+  },
+  "good": {
+    "title": "Verta žinoti",
+    "items": [
+      "Prijungtoje užduotyje rodomas teikėjo raktas ir nuoroda atgal į įrašą.",
+      "Tik skaitymo režimu užduoties būseną, vykdytoją ir pavadinimą valdo teikėjas. Nessie parašyti komentarai lieka Nessie.",
+      "Prioritetas ir pasirinktiniai laukai teikėjui atgal nerašomi.",
+      "GitHub Projects lentos yra tik skaitomos.",
+      "Šalinant lentą siūloma jos šaltinius kartu su užduotimis perkelti į kitą lentą; žr. <boards>Lentos ir užduotys</boards>."
+    ]
+  }
+}

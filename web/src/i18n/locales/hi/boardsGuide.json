@@ -1,0 +1,254 @@
+{
+  "purpose": {
+    "title": "बोर्ड किसलिए हैं",
+    "text": [
+      "बोर्ड प्रोजेक्ट के काम को कॉलम में टिकटों के रूप में दिखाता है, ताकि कोई भी देख सके कि क्या इंतज़ार में है, क्या आगे बढ़ रहा है और क्या अटका है। एक टिकट एक काम है, जिसकी ज़िम्मेदारी एक व्यक्ति या एक एजेंट की होती है, और उस काम की हर चीज़ टिकट पर रहती है: विवरण, फ़ाइलें, टिप्पणियाँ, चेकलिस्ट।"
+    ]
+  },
+  "where": {
+    "title": "ये कहाँ मिलते हैं",
+    "items": [
+      "<strong>Projects</strong> में किसी प्रोजेक्ट को खोलें और <strong>Boards</strong> चुनें। हर बोर्ड उसके नीचे दिखता है; प्रोजेक्ट का डिफ़ॉल्ट बोर्ड पहले खुलता है।",
+      "फ़ोन पर प्रोजेक्ट खोलें; बोर्ड, बोर्ड के ऊपर एक पट्टी में होते हैं।",
+      "<strong>Create new</strong> → <strong>Ticket</strong> ऐप में कहीं से भी किसी भी प्रोजेक्ट और बोर्ड में टिकट जोड़ता है।",
+      "किसी टिकट को उसके शीर्षक से खोजने पर वह उसके बोर्ड पर खुलता है।"
+    ]
+  },
+  "before": {
+    "title": "शुरू करने से पहले",
+    "text": [
+      "आपको एक प्रोजेक्ट चाहिए; देखें <projects>प्रोजेक्ट</projects>। जो भी प्रोजेक्ट खोल सकता है, वह उसके बोर्ड पढ़ सकता है। बोर्ड, कॉलम, प्रकार, लेबल और फ़ील्ड बदलना प्रोजेक्ट के सदस्यों और संगठन के मालिकों और एडमिन का काम है।"
+    ]
+  },
+  "boards": {
+    "title": "बोर्ड",
+    "text": [
+      "एक प्रोजेक्ट में कई बोर्ड हो सकते हैं, जैसे हर टीम के लिए एक या हर तरह के काम के लिए एक। हर बोर्ड के अपने कॉलम, टिकट प्रकार और लेबल होते हैं, और उस पर केवल वही टिकट होते हैं जो उस पर रखे गए हैं।"
+    ]
+  },
+  "createBoard": {
+    "title": "बोर्ड बनाएँ",
+    "steps": [
+      "Projects सूची में <strong>Boards</strong> के बगल में <strong>+</strong> चुनें। आप किसी भी बोर्ड पर <strong>Configure</strong> → <strong>New board…</strong>, या प्रोजेक्ट की <strong>Settings</strong> → <strong>Boards</strong> में <strong>New board</strong> का भी उपयोग कर सकते हैं।",
+      "उसे एक <strong>Name</strong> दें और चाहें तो एक आइकन। Projects सूची में बोर्ड इसी आइकन के साथ दिखता है।",
+      "<strong>Columns</strong> के नीचे डिफ़ॉल्ट कॉलम से शुरू करें या किसी दूसरे बोर्ड के कॉलम कॉपी करें।",
+      "<strong>Create board</strong> चुनें। नया बोर्ड खुल जाता है।"
+    ]
+  },
+  "boardSettings": {
+    "title": "बोर्ड सेटिंग्स",
+    "text": [
+      "बोर्ड खोलें और <strong>Configure</strong> → <strong>Board settings…</strong> चुनें। इसके टैब हैं <strong>General</strong>, <strong>Columns</strong>, <strong>Watchers</strong>, <strong>Labels</strong>, <strong>Types</strong> और <strong>Connected sources</strong>। <strong>General</strong> पर आप बोर्ड का नाम और आइकन बदलते हैं, और <strong>Make default</strong> चुनकर उसे वह बोर्ड बनाते हैं जिस पर प्रोजेक्ट खुलता है।"
+    ]
+  },
+  "columns": {
+    "title": "कॉलम",
+    "text": [
+      "हर कॉलम एक चरण का होता है: <strong>To do</strong>, <strong>In progress</strong>, <strong>Review</strong> या <strong>Done</strong>। टिकट की स्थिति इसी चरण के अनुसार चलती है, इसलिए कॉलम का नाम कुछ भी रखें, एजेंट और अनुमोदन काम करते रहते हैं।"
+    ],
+    "steps": [
+      "<strong>Board settings…</strong> → <strong>Columns</strong> खोलें।",
+      "नया कॉलम जोड़ने के लिए <strong>Add column</strong> के बगल में नाम लिखें, उसका चरण चुनें और <strong>Add column</strong> चुनें। इमोजी वैकल्पिक है।",
+      "कॉलम का नाम बदलने के लिए उसका नाम संपादित करें; तीरों से उसे खिसकाएँ; बगल के मेनू से उसका चरण बदलें।",
+      "<strong>Delete</strong> कॉलम हटाता है। उसके टिकट उसी चरण के पहले कॉलम में चले जाते हैं; कोई काम नहीं हटता।"
+    ]
+  },
+  "removeBoard": {
+    "title": "बोर्ड आर्काइव करें, खिसकाएँ या हटाएँ",
+    "text": [
+      "<strong>Board settings…</strong> → <strong>General</strong> में <strong>Delete board</strong> चुनें और तय करें कि टिकटों का क्या हो:"
+    ],
+    "items": [
+      "<strong>Archive board</strong> बोर्ड और उसके टिकटों को <strong>Settings</strong> → <strong>Boards</strong> → <strong>Archived boards</strong> के नीचे केवल-पढ़ने वाले आर्काइव के रूप में रखता है, और उसकी सिंकिंग और निर्धारित काम रोक देता है।",
+      "<strong>Move to another board</strong> हर टिकट और जुड़े स्रोत को आपके चुने बोर्ड पर, उनकी स्थिति बनाए रखते हुए, ले जाता है और फिर इस बोर्ड को हटा देता है।",
+      "<strong>Delete all tickets</strong> दूसरी पुष्टि के बाद बोर्ड और उसके सभी टिकट, टिप्पणियों समेत, हटा देता है। GitHub, Jira, Linear या Trello के issues को छुआ नहीं जाता।"
+    ],
+    "after": [
+      "प्रोजेक्ट में हमेशा कम से कम एक बोर्ड रहता है। डिफ़ॉल्ट बोर्ड हटाते समय आप उसी वक्त नया डिफ़ॉल्ट चुनते हैं।"
+    ]
+  },
+  "views": {
+    "title": "व्यू और फ़िल्टर",
+    "text": [
+      "बोर्ड के ऊपर के नियंत्रण बदलते हैं कि आपको क्या दिखता है, काम खुद कभी नहीं बदलता। ये पते (URL) में याद रखे जाते हैं, इसलिए आपका साझा किया लिंक वही व्यू खोलता है।"
+    ],
+    "items": [
+      "<strong>Configure</strong> → <strong>Cards</strong>, <strong>Lines</strong> या <strong>List</strong>। Cards टिकटों को उनके कॉलम में दिखाता है। Lines हर कार्ड के लिए एक पंक्ति दिखाता है। List सभी टिकट एक सूची में दिखाता है, हर epic के टिकट उसके नीचे; <strong>Collapse all</strong> और <strong>Expand all</strong> epics को समेटते और फैलाते हैं।",
+      "प्रकार फ़िल्टर (<strong>All types</strong>) एक टिकट प्रकार, या <strong>No type</strong> वाले टिकट दिखाता है।",
+      "असाइनी फ़िल्टर (<strong>All assignees</strong>) <strong>My issues</strong>, <strong>Unassigned</strong> या किसी एक व्यक्ति या एजेंट के टिकट दिखाता है।",
+      "<strong>Configure</strong> → <strong>Show archived</strong> रद्द, विफल और आर्काइव किए गए काम का एक आखिरी कॉलम जोड़ता है।"
+    ]
+  },
+  "tickets": {
+    "title": "टिकट"
+  },
+  "createTicket": {
+    "title": "टिकट बनाएँ",
+    "steps": [
+      "बोर्ड पर <strong>New task</strong> चुनें। कहीं और से <strong>Create new</strong> → <strong>Ticket</strong> का उपयोग करें और प्रोजेक्ट और बोर्ड चुनें।",
+      "एक <strong>Title</strong> लिखें। बाकी सब वैकल्पिक है: <strong>Excerpt</strong>, <strong>Description</strong> (इसमें इमेज पेस्ट करें या खींचकर छोड़ें), <strong>Type</strong>, <strong>Epic</strong>, <strong>Priority</strong>, <strong>Assignee</strong>, <strong>Deadline</strong>, <strong>Labels</strong> और कोई भी कस्टम फ़ील्ड।",
+      "<strong>Create task</strong> चुनें। टिकट बोर्ड के पहले कॉलम में दिखता है।"
+    ],
+    "after": [
+      "अगर आप टिकट बनाने से पहले डायलॉग बंद कर देते हैं, तो आपका ड्राफ़्ट अगली बार के लिए रखा जाता है।"
+    ]
+  },
+  "assign": {
+    "title": "इसे किसी व्यक्ति या एजेंट को सौंपें",
+    "text": [
+      "टिकट खोलें और <strong>Assignee</strong> चुनें। सूची में लोग और एजेंट दोनों होते हैं। व्यक्ति को टिकट प्रोजेक्ट के ओवरव्यू पर <strong>Your work</strong> में दिखता है, और <strong>Boards</strong> प्रविष्टि उसे गिनती है। एजेंट किसी टिकट पर तब काम शुरू करता है जब बोर्ड पर उसके लिए वर्कफ़्लो हो; देखें <agents>बोर्ड पर एजेंट</agents>।"
+    ]
+  },
+  "moveTicket": {
+    "title": "टिकट खिसकाएँ",
+    "text": [
+      "कार्ड को किसी दूसरे कॉलम में खींचें, या टिकट में <strong>Column</strong> बदलें। टिकट की स्थिति कॉलम के चरण के अनुसार चलती है। किसी कार्ड को दूसरे कार्ड पर खींचकर दोनों को एक epic में डालें।"
+    ]
+  },
+  "ticketDetails": {
+    "title": "टिप्पणियाँ, फ़ाइलें, दस्तावेज़ और लेबल",
+    "text": [
+      "कार्ड खोलने के लिए उस पर क्लिक करें। हर फ़ील्ड बदलते ही सहेज लिया जाता है।"
+    ],
+    "items": [
+      "<strong>Comments</strong>: नीचे के बॉक्स में लिखें और <strong>Post</strong> चुनें। <strong>Attach</strong> एक फ़ाइल जोड़ता है, दस्तावेज़ के रूप में या अटैचमेंट के रूप में। अपनी टिप्पणियाँ आप उनके मेनू से संपादित कर सकते हैं या हटा सकते हैं।",
+      "<strong>Attachments</strong>: <strong>Upload file</strong>, या फ़ाइलें सूची पर छोड़ें। फ़ाइल हटाने पर वह आपके नाम और वैकल्पिक कारण के साथ हटाई गई के रूप में चिह्नित होती है; उसे अब भी डाउनलोड किया जा सकता है।",
+      "<strong>Documents</strong>: प्रोजेक्ट के Docs से कोई दस्तावेज़ या फ़ोल्डर लिंक करें, फ़ाइल अपलोड करें, या टिकट का अपना <strong>New note</strong> या <strong>New spreadsheet</strong> शुरू करें।",
+      "<strong>Labels</strong>: मौजूदा लेबल चुनें, या नया नाम लिखकर उसे बनाएँ। <strong>Manage labels…</strong> बोर्ड की लेबल सेटिंग्स खोलता है।"
+    ]
+  },
+  "checklist": {
+    "title": "चेकलिस्ट",
+    "text": [
+      "चेकलिस्ट टिकट को चरणों में बाँटती है, हर चरण में यह लिखने की जगह के साथ कि क्या पाया गया। टिकट पर काम करने वाले लोग और एजेंट आगे बढ़ते हुए चरणों पर निशान लगाते हैं।"
+    ],
+    "steps": [
+      "टिकट खोलें और <strong>Checklist</strong> टैब चुनें।",
+      "चेकलिस्ट को एक शीर्षक दें और <strong>Create checklist</strong> चुनें।",
+      "हर चरण लिखें और <strong>Add step</strong> चुनें। <strong>Edit step</strong> निर्देश जोड़ता है; तीर क्रम बदलते हैं; <strong>Remove</strong> चरण हटाता है।",
+      "चरण पूरा होने पर उस पर निशान लगाएँ, और उसके नीचे नतीजा लिखें।"
+    ]
+  },
+  "finish": {
+    "title": "पूरा करें, आर्काइव करें या रद्द करें",
+    "items": [
+      "टिकट तब पूरा होता है जब वह <strong>Done</strong> कॉलम में पहुँचता है।",
+      "<strong>Configure</strong> → <strong>Archive all done</strong> या <strong>Archive older than a week</strong> पूरे हुए टिकटों को Done से हटा देता है। वे पूरे ही रहते हैं और <strong>Show archived</strong> से वापस दिखते हैं, जहाँ <strong>Unarchive</strong> किसी एक को लौटाता है।",
+      "टिकट के नीचे <strong>Cancel task</strong> उसे बोर्ड से हटा देता है। रद्द या विफल टिकट को <strong>Restore</strong> से वापस लाया जा सकता है।"
+    ]
+  },
+  "types": {
+    "title": "टिकट प्रकार और epics",
+    "text": [
+      "टिकट प्रकार बताता है कि टिकट क्या है: एक बग, एक फ़ीचर, एक डिज़ाइन का काम। हर बोर्ड के अपने प्रकार होते हैं; नया बोर्ड Bug, Feature और Epic से शुरू होता है। इन्हें <strong>Board settings…</strong> → <strong>Types</strong> में प्रबंधित करें: <strong>New type</strong> नाम, रंग और निशान के साथ एक प्रकार जोड़ता है, और हर प्रकार का नाम, रंग और क्रम बदला जा सकता है या उसे हटाया जा सकता है। प्रकार हटाते समय पूछा जाता है कि उसके टिकट उसकी जगह कौन सा प्रकार लें।"
+    ]
+  },
+  "epics": {
+    "title": "Epics",
+    "text": [
+      "Epic एक ऐसा टिकट है जो उसी बोर्ड के दूसरे टिकटों को अपने में रखता है, ताकि बड़े काम को एक इकाई के रूप में देखा जा सके। कोई प्रकार या तो सामान्य टिकट होता है या epic, यह प्रकार बनाते समय चुना जाता है।"
+    ],
+    "items": [
+      "किसी टिकट को epic में डालने के लिए टिकट में <strong>Epic</strong> चुनें, या उसका कार्ड epic के कार्ड पर खींचें।",
+      "Epic <strong>Tickets in this epic</strong> दिखाता है और यह कि कितने पूरे हुए। <strong>Add ticket</strong> उसके अंदर नया टिकट बनाता है; <strong>Add existing…</strong> बोर्ड पर पहले से मौजूद टिकट को उसमें लाता है।",
+      "एक epic दूसरे epic के अंदर नहीं हो सकता।"
+    ]
+  },
+  "labels": {
+    "title": "लेबल",
+    "text": [
+      "लेबल टिकटों को छाँटने के टैग हैं: एक दुकान, एक ग्राहक, एक टीम। ये बोर्ड के होते हैं। इन्हें किसी टिकट से जोड़ें, या <strong>Board settings…</strong> → <strong>Labels</strong> में <strong>New label</strong> से, जहाँ हर लेबल का नाम और रंग बदला जा सकता है या उसे हटाया जा सकता है।"
+    ]
+  },
+  "fields": {
+    "title": "कस्टम फ़ील्ड",
+    "text": [
+      "कस्टम फ़ील्ड वह सब दर्ज करते हैं जो टिकट को उसके शीर्षक, प्राथमिकता और डेडलाइन के अलावा चाहिए, जैसे बजट, दुकान या लिंक। ये प्रोजेक्ट के होते हैं, इसलिए हर बोर्ड पर टिकट के वही फ़ील्ड होते हैं।"
+    ],
+    "steps": [
+      "प्रोजेक्ट की <strong>Settings</strong> → <strong>Fields</strong> खोलें, या किसी भी टिकट में <strong>Manage fields…</strong>।",
+      "<strong>Add field</strong> के बगल में नाम लिखें, उसका प्रकार चुनें — <strong>Text</strong>, <strong>Number</strong>, <strong>Date</strong>, <strong>Link</strong>, <strong>Choice</strong>, <strong>Multiple choice</strong> या <strong>Person</strong> — और <strong>Add field</strong> चुनें।",
+      "विकल्प वाले फ़ील्ड के लिए विकल्प जोड़ें। बोर्ड पर मान देखने के लिए <strong>Show on card</strong> चालू करें।"
+    ],
+    "after": [
+      "फ़ील्ड बन जाने के बाद उसका प्रकार नहीं बदल सकता; उसकी जगह नया फ़ील्ड जोड़ें। फ़ील्ड हटाने से प्रोजेक्ट के हर टिकट से उसका मान हट जाता है।"
+    ]
+  },
+  "agents": {
+    "title": "बोर्ड पर एजेंट",
+    "text": [
+      "एजेंट टिकटों पर वैसे ही काम करते हैं जैसे लोग: वे टिकट और प्रोजेक्ट के दस्तावेज़ पढ़ते हैं, टिप्पणी करते हैं, जो बनाते हैं उसे अटैच करते हैं, चेकलिस्ट पर निशान लगाते हैं और कार्ड खिसकाते हैं। उन्हें शुरू करता है बोर्ड का वर्कफ़्लो, जो एक बार सीधे शब्दों में लिखा जाता है।",
+      "आपके कंप्यूटरों पर चलने वाला टिकट का काम, जैसे कोडिंग, <development>डेवलपमेंट</development> में बताया गया है।"
+    ]
+  },
+  "projectManager": {
+    "title": "Project Manager के साथ वर्कफ़्लो सेट करें",
+    "steps": [
+      "बोर्ड खोलें और <strong>Configure</strong> → <strong>Board settings…</strong> चुनें।",
+      "<strong>General</strong> पर, <strong>Project Manager</strong> के नीचे, <strong>Set up with Project Manager</strong> चुनें। Project Manager के साथ आपकी निजी बातचीत खुलती है, जिसे बोर्ड के बारे में पहले से पता होता है।",
+      "उसे बताएँ कि एजेंट कौन से टिकट लें और कैसे: उदाहरण के लिए, \"जब कोई Design टिकट Copywriter को सौंपा जाए, तो कॉपी लिखो और उसे Review में ले जाओ\", या \"इस बोर्ड पर To do में आने वाला हर टिकट Supplier scout को जाए\"।",
+      "Project Manager वर्कफ़्लो सेट करता है और बताता है कि उसने क्या सहेजा।"
+    ],
+    "after": [
+      "जिस कॉलम के टिकट कोई एजेंट उठाता है, उस पर <strong>Agent workflow</strong> और एजेंट का नाम दिखता है। जिस कार्ड पर एजेंट काम कर रहा है, उस पर यह दिखता है, और टिकट पर एजेंट की प्रगति दिखती है। टिकट को Done में ले जाने, या किसी और को सौंपने पर, उस पर एजेंट का काम खत्म हो जाता है। नया काम केवल बोर्ड पर किसी व्यक्ति की कार्रवाई से शुरू होता है; एजेंट कभी खुद से शुरू नहीं होता।"
+    ]
+  },
+  "words": {
+    "title": "शब्दों का मतलब",
+    "items": [
+      "<strong>To do</strong>, <strong>In progress</strong>, <strong>Review</strong>, <strong>Done</strong>: वे चार चरण जिनमें से किसी एक का कॉलम हो सकता है।",
+      "<strong>Priority</strong>: <strong>Low</strong>, <strong>Medium</strong>, <strong>High</strong> या <strong>Urgent</strong>।",
+      "<strong>Default</strong> बोर्ड: वह बोर्ड जिस पर प्रोजेक्ट खुलता है, और जहाँ बिना बोर्ड के बनाए गए टिकट पहुँचते हैं।",
+      "<strong>Archived</strong>: Done से हटाया गया पूरा काम, या केवल-पढ़ने के लिए रखा गया बोर्ड।",
+      "<strong>Awaiting approval</strong>: एजेंट ने आगे बढ़ने से पहले किसी व्यक्ति से एक चरण को मंज़ूरी देने के लिए कहा है।"
+    ]
+  },
+  "good": {
+    "title": "जानने योग्य बातें",
+    "items": [
+      "बोर्ड 500 तक टिकट दिखाता है, सबसे हाल में अपडेट हुए पहले, और अगर इससे ज़्यादा हों तो बता देता है।",
+      "टिकट रद्द या आर्काइव किए जाते हैं, एक-एक करके हटाए नहीं जाते। पूरे बोर्ड के टिकट हटाना <strong>Delete board</strong> में एक विकल्प है।",
+      "टिकट अपने बोर्ड पर ही रहता है। हर टिकट को दूसरे बोर्ड पर ले जाने के लिए, बोर्ड हटाते समय <strong>Move to another board</strong> का उपयोग करें।",
+      "लेबल और प्रकार बोर्ड के होते हैं; कस्टम फ़ील्ड पूरे प्रोजेक्ट के होते हैं।",
+      "GitHub, Jira, Linear या Trello का काम भी बोर्ड पर दिख सकता है; देखें <sources>GitHub, Jira, Linear या Trello जोड़ें</sources>।"
+    ]
+  },
+  "figures": {
+    "board": {
+      "alt": "Launch board नाम का बोर्ड, जिसमें चार कॉलम हैं: To do, In progress, Review और Done। कार्डों पर उनका प्रकार, लेबल, बजट, असाइनी — कोई व्यक्ति या Copywriter जैसा एजेंट — टिप्पणियों की गिनती और डेडलाइन दिखती हैं। Menu photography जैसे epics हर कॉलम में अपने टिकटों को एक साथ रखते हैं।",
+      "caption": "Cards व्यू में एक बोर्ड। Epics हर कॉलम में अपने टिकटों को एक साथ रखते हैं।"
+    },
+    "phone": {
+      "alt": "फ़ोन पर वही बोर्ड: बोर्ड का नाम, New task, दोनों बोर्डों वाली पट्टी, और To do कॉलम के कार्ड।",
+      "caption": "फ़ोन पर बोर्ड ऊपर एक पट्टी में होते हैं।"
+    },
+    "newBoard": {
+      "alt": "New board डायलॉग, जिसमें Name फ़ील्ड और आइकन, Start with the default columns पर सेट Columns विकल्प, और Create board बटन है।",
+      "caption": "बोर्ड बनाना।"
+    },
+    "columns": {
+      "alt": "बोर्ड सेटिंग्स का Columns टैब: To do, In progress, Review और Done, हर एक के साथ इमोजी, नाम, चरण और Delete, और कॉलम जोड़ने की एक पंक्ति।",
+      "caption": "Board settings → Columns।"
+    },
+    "list": {
+      "alt": "List व्यू: हर टिकट एक पंक्ति में, उसके प्रकार, कॉलम, असाइनी, प्राथमिकता और डेडलाइन के साथ; Allergen labels और Menu photography epics के टिकट उनके नीचे खिसकाकर दिखाए गए हैं।",
+      "caption": "List व्यू हर epic के टिकट उसके नीचे रखता है।"
+    },
+    "ticket": {
+      "alt": "एक खुला टिकट, Write the menu descriptions: शीर्षक, सारांश, विवरण, दस्तावेज़, एक अटैच की गई PDF और Maya, Copywriter एजेंट और Tom की टिप्पणियाँ; दाईं ओर उसका प्रकार, epic, प्राथमिकता, असाइनी Copywriter, डेडलाइन, कॉलम, लेबल और कस्टम फ़ील्ड।",
+      "caption": "एजेंट को सौंपा गया टिकट, उसके बारे में बातचीत के साथ।"
+    },
+    "checklist": {
+      "alt": "टिकट का Checklist टैब, Menu copy शीर्षक के साथ, चार चरण; पहले दो पर निशान लगा है और उनमें पाई गई बातों के नोट हैं।",
+      "caption": "एक चेकलिस्ट, दो चरण पूरे।"
+    },
+    "fields": {
+      "alt": "प्रोजेक्ट के कस्टम फ़ील्ड: संख्या के रूप में Budget (€), Harbour Street, Old Town और Both shops विकल्पों वाला Shop, और लिंक के रूप में Recipe sheet, हर एक के साथ Show on card स्विच।",
+      "caption": "Settings → Fields।"
+    },
+    "projectManager": {
+      "alt": "बोर्ड सेटिंग्स का General टैब, जिसमें बोर्ड का नाम, आइकन, यह नोट कि यह डिफ़ॉल्ट बोर्ड है, Set up with Project Manager बटन वाला Project Manager हिस्सा, और Delete board है।",
+      "caption": "Board settings → General, जहाँ Project Manager है।"
+    }
+  }
+}

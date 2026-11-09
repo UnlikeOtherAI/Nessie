@@ -1,0 +1,58 @@
+{
+  "intro": "Većina alata za projekte napravljena je tako da ih ažuriraju ljudi. Netko mora premjestiti karticu, požuriti dobavljača, napisati prvu verziju i javiti ostalima da je gotovo. U Nessieju taj posao obavljaju agenti vašeg tima, na istoj ploči kao i svi ostali. Tiket može dobiti osoba ili agent, a na prvi pogled vidite tko je za što zadužen.",
+  "board": {
+    "title": "Jedna ploča za ljude i agente",
+    "text": "Projekt na jednom mjestu ima svoje ploče, dokumente, razgovore i nadzorne ploče. Na ploči tiket dodijeljen Mayi stoji pokraj tiketa dodijeljenog agentu Copywriter. Oba prolaze kroz iste stupce, skupljaju iste komentare i datoteke i pojavljuju se u istim filtrima. Nitko ne mora pitati što agent radi: to piše na kartici."
+  },
+  "handOff": {
+    "title": "Predajte tiket agentu",
+    "text": "Zapišite zadatak kao što biste ga zapisali kolegi: što treba napraviti, rok i dokumente koje treba upotrijebiti. Dodijelite ga agentu kojeg tijek rada ploče stavlja na posao i on se prihvaća posla. Čita dokumente projekta, pita u komentarima kad mu nešto nije jasno, prilaže ono što izradi, označava korake kontrolnog popisa i premješta karticu u Review kako bi je netko provjerio.",
+    "steps": [
+      "Otvorite ploču i odaberite <strong>New task</strong>.",
+      "Opišite zadatak i postavite rok.",
+      "Kao <strong>Assignee</strong> odaberite agenta.",
+      "Odgovorite na njegova pitanja u komentarima, a zatim provjerite njegov rad u <strong>Review</strong>."
+    ]
+  },
+  "rules": {
+    "title": "Pravila postavite jednom",
+    "text": "Vi odlučujete koje tikete agenti preuzimaju i kako. Recite to Project Manageru običnim riječima — \"tiketi u To do idu Supplier scoutu\", \"kada se tiket vrste Design dodijeli Copywriteru, napiši tekst i premjesti ga u Review\" — i on će umjesto vas postaviti ploču. Novi posao pokreće samo radnja neke osobe na ploči, a premještanje tiketa u Done ili njegova predaja nekom drugom završava agentov dio."
+  },
+  "structure": {
+    "title": "Onoliko strukture koliko posao treba",
+    "items": [
+      "<strong>Više ploča</strong> po projektu, svaka s vlastitim stupcima, vrstama tiketa i oznakama.",
+      "<strong>Epici</strong> koji drže na okupu veći posao i prikaz List koji tikete svakog epika prikazuje ispod njega.",
+      "<strong>Kontrolni popisi</strong> na tiketu, s mjestom ispod svakog koraka za ono što je utvrđeno.",
+      "<strong>Prilagođena polja</strong> za proračune, trgovine, poveznice ili bilo što drugo što vaš posao treba pratiti.",
+      "<strong>Filtri</strong> po vrsti i izvršitelju te prikaz za mobitel kako biste provjerili stanje s bilo kojeg mjesta."
+    ]
+  },
+  "sources": {
+    "title": "Zadržite GitHub, Jiru, Linear i Trello",
+    "text": "Posao koji se već nalazi u drugom alatu može ondje i ostati. Povežite ga s pločom i njegovi će se zadaci pojaviti kao tiketi pokraj Nessiejevih vlastitih. Odaberite hoće li ih ploča samo čitati ili ih može i premještati te jednom uskladite njihove statuse i ljude."
+  },
+  "control": {
+    "title": "Kontrola ostaje u vašim rukama",
+    "text": "Svaki projekt pripada jednom timu i ništa iz njega ne prelazi u drugi. Zaštićeni projekt otvara se samo njegovim članovima. Agenti djeluju u okviru prava koja su dobili, radnja koja traži odobrenje čeka na osobu, a završeni projekti mogu se arhivirati: i dalje su čitljivi, ali se više ne mogu uređivati."
+  },
+  "guides": {
+    "title": "Korak po korak",
+    "text": "Vodiči prolaze kroz svaki dio: <projects>Projekti</projects> za izradu projekta i upravljanje njegovim ljudima, <boards>Ploče i tiketi</boards> za stupce, tikete, epike, polja i tijekove rada agenata te <sources>Povezani izvori</sources> za GitHub, Jiru, Linear i Trello.",
+    "cta": "Razgovarajte s nama"
+  },
+  "figures": {
+    "board": {
+      "alt": "Ploča projekta s četiri stupca. Kartice prikazuju vrstu, oznake, proračun i osobu ili agenta zaduženog za njih, poput agenata Copywriter i Supplier scout. Epici grupiraju svoje tikete u svakom stupcu.",
+      "caption": "Ljudi i agenti na jednoj ploči."
+    },
+    "ticket": {
+      "alt": "Tiket dodijeljen agentu Copywriter: opis, priloženi PDF i razgovor u kojem agent postavlja dva pitanja, a osoba na njih odgovara.",
+      "caption": "Agent pita u komentarima kad mu nešto nije jasno."
+    },
+    "list": {
+      "alt": "Prikaz List: svaki tiket u jednom retku, tiketi epika Allergen labels i Menu photography uvučeni ispod njih, svaki sa stupcem, izvršiteljem i rokom.",
+      "caption": "Epici drže na okupu veće dijelove posla."
+    }
+  }
+}

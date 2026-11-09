@@ -46,6 +46,10 @@
           "label": "Selaimia käyttävät agentit",
           "summary": "Kirjaa tili sisään kerran; agentit työskentelevät missä tahansa verkkosivustolla, liittimellä tai ilman."
         },
+        "projectManagement": {
+          "label": "Projektinhallinta",
+          "summary": "Taulut ja tiketit, joilla ihmiset ja agentit työskentelevät rinnakkain."
+        },
         "industries": {
           "label": "Toimialat",
           "summary": "Pakohuoneet, ravintolat, arkkitehdit, rakentajat, panimot ja muut."
@@ -95,6 +99,7 @@
       "crm": "CRM ja asiakaskanavat",
       "employees": "Digitaaliset työntekijät",
       "browsers": "Selaimia käyttävät agentit",
+      "projectManagement": "Projektinhallinta",
       "industries": "Toimialat"
     },
     "documentation": {
@@ -143,10 +148,30 @@
       "title": "Agentit, jotka käyttävät selainta kuten kuka tahansa",
       "summary": "Kirjaa tili sisään kerran, ja agentit työskentelevät missä tahansa yrityksesi käyttämällä verkkosivustolla, liittimellä tai ilman."
     },
+    "projectManagement": {
+      "navLabel": "Projektinhallinta",
+      "title": "Projektinhallinta agenttien kanssa samalla taululla",
+      "summary": "Taulut ja tiketit, joilla ihmiset ja agentit työskentelevät rinnakkain, jokainen tehtävä näkyvissä ja jokainen sääntö tavallisin sanoin määritettynä."
+    },
     "siteAgents": {
       "navLabel": "Sivuagentin asennus",
       "title": "Site Agent Toolbox",
       "summary": "Miten digitaalinen työntekijä asennetaan: sivuston osoite, skripti, mitä se saa tehdä ja kuka maksaa sen tekoälyn käytöstä."
+    },
+    "projectsGuide": {
+      "navLabel": "Projektit",
+      "title": "Projektit",
+      "summary": "Luo projekti, valitse, kuka sen näkee, ja pidä sen työ, dokumentit ja keskustelut yhdessä paikassa."
+    },
+    "boardsGuide": {
+      "navLabel": "Taulut ja tiketit",
+      "title": "Taulut ja tiketit",
+      "summary": "Järjestä projektin työ tauluihin, sarakkeisiin ja tiketteihin ja anna tikettejä ihmisille tai agenteille."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "Yhdistetyt lähteet",
+      "title": "GitHubin, Jiran, Linearin tai Trellon yhdistäminen",
+      "summary": "Tuo työtä GitHubista, Jirasta, Linearista tai Trellosta projektin taululle ja valitse, voiko Nessie muuttaa sitä."
     },
     "installation": {
       "navLabel": "Asennus",

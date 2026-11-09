@@ -1,0 +1,92 @@
+{
+  "purpose": {
+    "title": "Čemu služe povezani izvori",
+    "text": [
+      "Ako se vaš posao već nalazi u GitHubu, Jiri, Linearu ili Trellu, ne morate ga premještati. Povežite ga s pločom i njegovi issueji pojavit će se tamo kao tiketi pored Nessiejevih vlastitih, tako da ljudi i agenti rade s jedne ploče. Vi odlučujete da li ih ploča samo čita ili ih može i mijenjati."
+    ]
+  },
+  "where": {
+    "title": "Gdje ih pronaći",
+    "items": [
+      "Na ploči: <strong>Configure</strong> → <strong>Board settings…</strong> → <strong>Connected sources</strong>.",
+      "Na ploči s izvorima <strong>Configure</strong> također prikazuje svaki izvor s opcijom <strong>Sync</strong> i navodi kada je posljednji put ažuriran."
+    ]
+  },
+  "before": {
+    "title": "Prije nego što počnete",
+    "items": [
+      "Morate biti član projekta ili vlasnik ili administrator organizacije.",
+      "Potreban vam je račun kod pružaoca koji vidi taj posao. Sinhronizacija se odvija u vaše ime, tako da ploča prikazuje ono što vidi vaš račun.",
+      "Za GitHub kreirajte klasični lični pristupni token (personal access token) s opsezima <code>repo</code>, <code>read:project</code> i <code>read:org</code>. Za ažuriranja uživo dodajte <code>admin:repo_hook</code>; bez njega Nessie redovno provjerava ima li promjena."
+    ]
+  },
+  "connect": {
+    "title": "Povežite izvor",
+    "steps": [
+      "Otvorite <strong>Board settings…</strong> → <strong>Connected sources</strong> i odaberite <strong>Connect a source</strong>.",
+      "Pod <strong>Account</strong> odaberite račun koji ste već povezali ili povežite novi: prijavite se kod pružaoca pomoću <strong>Sign in to</strong>, zalijepite ključ ili, za GitHub, zalijepite svoj <strong>Personal access token</strong>.",
+      "Pod <strong>What to bring in</strong> odaberite repozitorij, projekat, ploču ili tim.",
+      "Odaberite <strong>Add source</strong>. Počinje prva sinhronizacija i posao se pojavljuje na ploči."
+    ],
+    "after": [
+      "Ploča može imati više izvora, a njeni vlastiti Nessie tiketi ostaju na njoj uz njih."
+    ]
+  },
+  "mapping": {
+    "title": "Uskladite statuse, polja i ljude",
+    "text": [
+      "Nakon prve sinhronizacije postavke izvora pokazuju šta je Nessie pronašao, a vi odlučujete kamo ide svaki dio:"
+    ],
+    "items": [
+      "<strong>States</strong>: kojoj fazi kolone pripada svaki status pružaoca. Odaberite po jedan <strong>Default</strong> za svaku kolonu, kako bi premještanje kartice u Nessieju znalo koji status koristiti.",
+      "<strong>Fields</strong>: da li se svako polje pružaoca uvozi, na primjer kao oznake, ili je <strong>Not imported</strong>.",
+      "<strong>People</strong>: ko je ko u Nessieju u odnosu na pružaoca. Ljudi su <strong>Matched by email</strong> gdje pružalac dijeli adresu; ostale odaberite sami. Svako ko ostane <strong>Not linked</strong> zadržava na kartici ime iz pružaoca.",
+      "<strong>Write mode</strong>: <strong>Read only</strong> ostavlja kontrolu pružaocu, pa se premještanje koje bi promijenilo fazu tiketa odbija. <strong>Read & write</strong> omogućava da premještanje na ploči premjesti i issue kod pružaoca, pod računom koji ga je povezao."
+    ]
+  },
+  "sync": {
+    "title": "Održavajte ga ažurnim",
+    "text": [
+      "Svaki izvor navodi kako ostaje ažuran: <strong>Live updates</strong>, <strong>Checks every</strong> nekoliko minuta ili <strong>Manual sync only</strong>. <strong>Sync now</strong> odmah preuzima promjene. Ako nešto pođe po zlu, izvor kaže šta i pored toga nudi rješenje: <strong>Reconnect</strong>, <strong>Connect as me</strong>, <strong>Edit the mapping below</strong> ili <strong>Retry now</strong>. <strong>Pause</strong> i <strong>Resume</strong> zaustavljaju i ponovo pokreću sinhronizaciju."
+    ]
+  },
+  "watchers": {
+    "title": "Obavijestite ljude kada se povezani posao promijeni",
+    "text": [
+      "<strong>Board settings…</strong> → <strong>Watchers</strong> navodi ljude koji dobijaju upozorenje kada se povezani tiket premjesti ili ponovo dodijeli kod pružaoca nakon što je prvi put uvezen. Promjene napravljene u Nessieju i Nessiejevi vlastiti tiketi ne šalju im upozorenja."
+    ]
+  },
+  "linear": {
+    "title": "Linear timovi na više ploča",
+    "text": [
+      "Linear veza može uvesti cijeli tim ili odabrane Linear projekte i poslati svaki projekat na njegovu vlastitu ploču, u ovom ili drugom projektu. To može postaviti samo osoba koja je povezala Linear račun. Na tim pločama kolonama upravlja Linear: njihovi nazivi, redoslijed i nova stanja prate Linear, a premještanja koriste tačno stanje iz Lineara."
+    ]
+  },
+  "remove": {
+    "title": "Uklonite izvor",
+    "text": [
+      "Odaberite <strong>Remove</strong> na izvoru. Njegovi tiketi ostaju na ploči kao obični tiketi i prestaju se ažurirati. Kod pružaoca se ništa ne briše."
+    ]
+  },
+  "words": {
+    "title": "Šta pojmovi znače",
+    "items": [
+      "<strong>Ready</strong>: sinhronizacija radi normalno.",
+      "<strong>Paused</strong>: sinhronizacija je zaustavljena dok je neko ne nastavi.",
+      "<strong>The provider stopped accepting this connection</strong>: prijavite se ponovo pomoću <strong>Reconnect</strong>.",
+      "<strong>Its account owner is no longer an active member</strong>: neko drugi ga povezuje pomoću <strong>Connect as me</strong>.",
+      "<strong>Something in its mapping needs a decision</strong>: novom statusu ili polju treba odrediti mjesto.",
+      "<strong>Syncing keeps failing</strong>: pokušajte <strong>Retry now</strong>; ako i dalje ne uspijeva, provjerite pristup računa kod pružaoca."
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Povezani tiket prikazuje ključ pružaoca i poveznicu nazad na issue.",
+      "U načinu samo za čitanje pružalac upravlja statusom, izvršiocem i naslovom tiketa. Komentari napisani u Nessieju ostaju u Nessieju.",
+      "Prioritet i prilagođena polja ne upisuju se nazad kod pružaoca.",
+      "Ploče GitHub Projects su samo za čitanje.",
+      "Pri uklanjanju ploče nudi se premještanje njenih izvora, zajedno s tiketima, na drugu ploču; pogledajte <boards>Ploče i tiketi</boards>."
+    ]
+  }
+}

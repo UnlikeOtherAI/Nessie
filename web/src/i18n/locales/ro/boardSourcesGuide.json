@@ -1,0 +1,92 @@
+{
+  "purpose": {
+    "title": "La ce folosesc sursele conectate",
+    "text": [
+      "Dacă munca dvs. se află deja în GitHub, Jira, Linear sau Trello, nu trebuie s-o mutați. Conectați-o la un panou, iar elementele ei apar acolo ca tichete, alături de cele proprii ale Nessie, astfel încât oamenii și agenții să lucreze pe un singur panou. Dvs. decideți dacă panoul doar le citește sau le poate și modifica."
+    ]
+  },
+  "where": {
+    "title": "Unde le găsiți",
+    "items": [
+      "Pe panou: <strong>Configure</strong> → <strong>Board settings…</strong> → <strong>Connected sources</strong>.",
+      "Pe un panou cu surse, <strong>Configure</strong> afișează și fiecare sursă cu <strong>Sync</strong> și spune când s-a actualizat ultima dată."
+    ]
+  },
+  "before": {
+    "title": "Înainte să începeți",
+    "items": [
+      "Trebuie să fiți membru al proiectului sau proprietar ori administrator al organizației.",
+      "Aveți nevoie de un cont la furnizor care poate vedea munca. Sincronizarea rulează în numele dvs., așa că panoul arată ce poate vedea contul dvs.",
+      "Pentru GitHub, creați un token clasic de acces personal cu domeniile <code>repo</code>, <code>read:project</code> și <code>read:org</code>. Adăugați <code>admin:repo_hook</code> pentru actualizări în timp real; fără el, Nessie verifică regulat dacă există modificări."
+    ]
+  },
+  "connect": {
+    "title": "Conectarea unei surse",
+    "steps": [
+      "Deschideți <strong>Board settings…</strong> → <strong>Connected sources</strong> și alegeți <strong>Connect a source</strong>.",
+      "La <strong>Account</strong>, alegeți un cont pe care l-ați conectat deja sau conectați unul: <strong>Sign in to</strong> la furnizor, lipiți o cheie sau, pentru GitHub, lipiți <strong>Personal access token</strong>.",
+      "La <strong>What to bring in</strong>, alegeți depozitul, proiectul, panoul sau echipa.",
+      "Alegeți <strong>Add source</strong>. Începe prima sincronizare, iar munca apare pe panou."
+    ],
+    "after": [
+      "Un panou poate avea mai multe surse, iar tichetele sale proprii din Nessie rămân pe el alături de ele."
+    ]
+  },
+  "mapping": {
+    "title": "Potrivirea stărilor, câmpurilor și persoanelor",
+    "text": [
+      "După prima sincronizare, setările sursei arată ce a găsit Nessie, iar dvs. decideți unde merge fiecare parte:"
+    ],
+    "items": [
+      "<strong>States</strong>: cărei etape de coloană îi aparține fiecare stare a furnizorului. Alegeți câte un <strong>Default</strong> pentru fiecare coloană, ca mutarea unui card în Nessie să știe ce stare să folosească.",
+      "<strong>Fields</strong>: dacă fiecare câmp al furnizorului este importat, de exemplu ca etichete, sau rămâne <strong>Not imported</strong>.",
+      "<strong>People</strong>: cine de la furnizor este cine în Nessie. Persoanele sunt <strong>Matched by email</strong> acolo unde furnizorul partajează o adresă; pe celelalte le alegeți dvs. Cine rămâne <strong>Not linked</strong> își păstrează pe card numele de la furnizor.",
+      "<strong>Write mode</strong>: <strong>Read only</strong> lasă controlul furnizorului, așa că o mutare care ar schimba etapa unui tichet este refuzată. <strong>Read & write</strong> face ca o mutare pe panou să mute și elementul la furnizor, prin contul care l-a conectat."
+    ]
+  },
+  "sync": {
+    "title": "Menținerea la zi",
+    "text": [
+      "Fiecare sursă arată cum rămâne la zi: <strong>Live updates</strong>, <strong>Checks every</strong> câteva minute sau <strong>Manual sync only</strong>. <strong>Sync now</strong> preia modificările imediat. Dacă ceva nu merge, sursa spune ce anume și oferă remedierea alături: <strong>Reconnect</strong>, <strong>Connect as me</strong>, <strong>Edit the mapping below</strong> sau <strong>Retry now</strong>. <strong>Pause</strong> și <strong>Resume</strong> opresc și repornesc sincronizarea."
+    ]
+  },
+  "watchers": {
+    "title": "Anunțarea persoanelor când munca conectată se schimbă",
+    "text": [
+      "<strong>Board settings…</strong> → <strong>Watchers</strong> indică persoanele care primesc o alertă când un tichet conectat este mutat sau reatribuit la furnizor după primul import. Modificările făcute în Nessie și tichetele proprii ale Nessie nu le trimit alerte."
+    ]
+  },
+  "linear": {
+    "title": "Echipe Linear pe mai multe panouri",
+    "text": [
+      "O conexiune Linear poate importa o echipă întreagă sau anumite proiecte Linear și poate trimite fiecare proiect pe un panou propriu, în acest proiect sau în altul. Numai persoana care a conectat contul Linear poate configura acest lucru. Pe aceste panouri, Linear gestionează coloanele: numele, ordinea și stările noi urmează Linear, iar mutările folosesc exact starea din Linear."
+    ]
+  },
+  "remove": {
+    "title": "Eliminarea unei surse",
+    "text": [
+      "Alegeți <strong>Remove</strong> pe sursă. Tichetele ei rămân pe panou ca tichete obișnuite și nu se mai actualizează. Nu se șterge nimic la furnizor."
+    ]
+  },
+  "words": {
+    "title": "Ce înseamnă termenii",
+    "items": [
+      "<strong>Ready</strong>: sincronizare normală.",
+      "<strong>Paused</strong>: sincronizarea este oprită până când cineva o reia.",
+      "<strong>The provider stopped accepting this connection</strong>: conectați-vă din nou cu <strong>Reconnect</strong>.",
+      "<strong>Its account owner is no longer an active member</strong>: altcineva o conectează cu <strong>Connect as me</strong>.",
+      "<strong>Something in its mapping needs a decision</strong>: o stare sau un câmp nou are nevoie de un loc.",
+      "<strong>Syncing keeps failing</strong>: încercați <strong>Retry now</strong>; dacă eșuează în continuare, verificați accesul contului la furnizor."
+    ]
+  },
+  "good": {
+    "title": "Bine de știut",
+    "items": [
+      "Un tichet conectat afișează cheia furnizorului și un link înapoi la elementul original.",
+      "În modul doar citire, furnizorul deține starea, responsabilul și titlul tichetului. Comentariile scrise în Nessie rămân în Nessie.",
+      "Prioritatea și câmpurile personalizate nu sunt scrise înapoi la furnizor.",
+      "Panourile GitHub Projects sunt doar în citire.",
+      "La eliminarea unui panou puteți muta sursele lui pe alt panou, împreună cu tichetele; consultați <boards>Panouri și tichete</boards>."
+    ]
+  }
+}

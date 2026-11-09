@@ -1,0 +1,58 @@
+{
+  "intro": "La majoria d'eines de projectes estan pensades perquè les actualitzin persones. Algú ha de moure la targeta, empaitar el proveïdor, escriure el primer esborrany i avisar els altres que està llest. A Nessie, aquesta feina la fan els agents del vostre equip, al mateix tauler que tothom. Un tiquet pot anar a una persona o a un agent, i d'un cop d'ull veieu qui s'encarrega de què.",
+  "board": {
+    "title": "Un sol tauler per a persones i agents",
+    "text": "Un projecte té els seus taulers, documents, converses i taulers de control en un sol lloc. Al tauler, un tiquet assignat a la Maya és al costat d'un d'assignat a l'agent Copywriter. Tots dos passen per les mateixes columnes, reben els mateixos comentaris i fitxers, i apareixen als mateixos filtres. Ningú no ha de preguntar què fa un agent: la targeta ho diu."
+  },
+  "handOff": {
+    "title": "Passar un tiquet a un agent",
+    "text": "Escriviu la tasca com ho faríeu per a un company: què cal fer, la data límit, els documents que s'han de fer servir. Assigneu-la a un agent que el flux de treball del tauler posa a treballar, i s'hi posa. Llegeix els documents del projecte, pregunta als comentaris quan hi ha alguna cosa que no és clara, adjunta el que fa, marca la llista de comprovació i mou la targeta a Review perquè una persona la revisi.",
+    "steps": [
+      "Obriu el tauler i trieu <strong>New task</strong>.",
+      "Descriviu la tasca i fixeu la data límit.",
+      "Trieu un agent com a <strong>Assignee</strong>.",
+      "Responeu les seves preguntes als comentaris i després reviseu-ne la feina a <strong>Review</strong>."
+    ]
+  },
+  "rules": {
+    "title": "Fixeu les regles una sola vegada",
+    "text": "Vosaltres decidiu quins tiquets agafen els agents, i com. Digueu-ho al Project Manager en llenguatge planer — \"els tiquets de To do van al Supplier scout\", \"quan s'assigni un tiquet de Design al Copywriter, escriu el text i mou-lo a Review\" — i us configura el tauler. Només l'acció d'una persona al tauler inicia feina nova, i moure un tiquet a Done o donar-lo a una altra persona posa fi a la part de l'agent."
+  },
+  "structure": {
+    "title": "Tanta estructura com necessiti la feina",
+    "items": [
+      "<strong>Diversos taulers</strong> per projecte, cadascun amb les seves columnes, tipus de tiquet i etiquetes.",
+      "<strong>Èpiques</strong> que mantenen unida una feina més gran, i una vista List que mostra els tiquets de cada èpica a sota.",
+      "<strong>Llistes de comprovació</strong> en un tiquet, amb espai sota cada pas per anotar què s'ha trobat.",
+      "<strong>Camps personalitzats</strong> per a pressupostos, botigues, enllaços o qualsevol cosa que la vostra feina necessiti controlar.",
+      "<strong>Filtres</strong> per tipus i persona assignada, i una disposició per a telèfon per consultar-ho des de qualsevol lloc."
+    ]
+  },
+  "sources": {
+    "title": "Conserveu GitHub, Jira, Linear i Trello",
+    "text": "La feina que ja és en una altra eina s'hi pot quedar. Connecteu-la a un tauler, i les seves incidències apareixen com a tiquets al costat dels de Nessie. Trieu si el tauler només les llegeix o també les pot moure, i feu correspondre els seus estats i persones una sola vegada."
+  },
+  "control": {
+    "title": "El control és vostre",
+    "text": "Cada projecte pertany a un sol equip, i res del que conté passa a un altre. Un projecte protegit només s'obre per als seus membres. Els agents actuen dins dels drets que se'ls han donat, una acció que requereix aprovació espera una persona, i els projectes acabats es poden arxivar: encara es poden llegir, però ja no es poden editar."
+  },
+  "guides": {
+    "title": "Pas a pas",
+    "text": "Les guies expliquen cada part: <projects>Projectes</projects> per crear un projecte i gestionar-ne les persones, <boards>Taulers i tiquets</boards> per a columnes, tiquets, èpiques, camps i fluxos de treball d'agents, i <sources>Fonts connectades</sources> per a GitHub, Jira, Linear i Trello.",
+    "cta": "Parleu amb nosaltres"
+  },
+  "figures": {
+    "board": {
+      "alt": "Un tauler de projecte amb quatre columnes. Les targetes mostren el tipus, les etiquetes, un pressupost i la persona o l'agent responsable, com els agents Copywriter i Supplier scout. Les èpiques agrupen els seus tiquets a cada columna.",
+      "caption": "Persones i agents en un sol tauler."
+    },
+    "ticket": {
+      "alt": "Un tiquet assignat a l'agent Copywriter: la descripció, un PDF adjunt i una conversa en què l'agent fa dues preguntes i una persona les respon.",
+      "caption": "L'agent pregunta als comentaris quan hi ha alguna cosa que no és clara."
+    },
+    "list": {
+      "alt": "La vista List: cada tiquet en una línia, amb els tiquets de les èpiques Allergen labels i Menu photography sagnats a sota, cadascun amb la columna, la persona assignada i la data límit.",
+      "caption": "Les èpiques mantenen unides les feines més grans."
+    }
+  }
+}

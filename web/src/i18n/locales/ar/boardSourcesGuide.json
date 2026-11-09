@@ -1,0 +1,92 @@
+{
+  "purpose": {
+    "title": "الغرض من المصادر المتصلة",
+    "text": [
+      "إذا كان عملك موجودًا بالفعل في GitHub أو Jira أو Linear أو Trello، فلا داعي لنقله. اربطه بلوحة، فتظهر مهامه عليها كتذاكر إلى جانب تذاكر Nessie نفسها، ويعمل الأشخاص والوكلاء من لوحة واحدة. وأنت تقرر هل تكتفي اللوحة بقراءتها أم تستطيع تعديلها أيضًا."
+    ]
+  },
+  "where": {
+    "title": "أين تجدها",
+    "items": [
+      "على اللوحة: <strong>Configure</strong> → <strong>Board settings…</strong> → <strong>Connected sources</strong>.",
+      "في لوحة لها مصادر، يعرض <strong>Configure</strong> أيضًا كل مصدر مع <strong>Sync</strong>، ويذكر متى حُدّث آخر مرة."
+    ]
+  },
+  "before": {
+    "title": "قبل أن تبدأ",
+    "items": [
+      "يجب أن تكون عضوًا في المشروع، أو مالكًا أو مسؤولًا في المؤسسة.",
+      "تحتاج إلى حساب لدى المزوّد يستطيع رؤية العمل. تجري المزامنة باسمك، فتعرض اللوحة ما يستطيع حسابك رؤيته.",
+      "بالنسبة إلى GitHub، أنشئ رمز وصول شخصيًا من النوع الكلاسيكي بالصلاحيات <code>repo</code> و<code>read:project</code> و<code>read:org</code>. أضف <code>admin:repo_hook</code> للحصول على تحديثات حيّة؛ ومن دونها، يتحقق Nessie من التغييرات بشكل منتظم."
+    ]
+  },
+  "connect": {
+    "title": "ربط مصدر",
+    "steps": [
+      "افتح <strong>Board settings…</strong> → <strong>Connected sources</strong> واختر <strong>Connect a source</strong>.",
+      "تحت <strong>Account</strong>، اختر حسابًا ربطته من قبل، أو اربط حسابًا جديدًا: عبر <strong>Sign in to</strong> لدى المزوّد، أو بلصق مفتاح، أو بلصق <strong>Personal access token</strong> في حالة GitHub.",
+      "تحت <strong>What to bring in</strong>، اختر المستودع أو المشروع أو اللوحة أو الفريق.",
+      "اختر <strong>Add source</strong>. تبدأ المزامنة الأولى، ويظهر العمل على اللوحة."
+    ],
+    "after": [
+      "يمكن أن يكون للوحة أكثر من مصدر، وتبقى تذاكر Nessie الخاصة بها عليها إلى جانبها."
+    ]
+  },
+  "mapping": {
+    "title": "مطابقة الحالات والحقول والأشخاص",
+    "text": [
+      "بعد المزامنة الأولى، تعرض إعدادات المصدر ما وجده Nessie، وتقرر أنت أين يذهب كل جزء:"
+    ],
+    "items": [
+      "<strong>States</strong>: إلى أي مرحلة عمود تنتمي كل حالة من حالات المزوّد. اختر حالة <strong>Default</strong> واحدة لكل عمود، حتى يعرف نقل البطاقة في Nessie أي حالة يستخدم.",
+      "<strong>Fields</strong>: هل يُستورد كل حقل من حقول المزوّد، مثلًا كتصنيفات، أم يبقى <strong>Not imported</strong>.",
+      "<strong>People</strong>: من هو كل شخص لدى المزوّد في Nessie. يُطابَق الأشخاص تلقائيًا (<strong>Matched by email</strong>) حيث يشارك المزوّد العنوان؛ واختر الباقين بنفسك. ومن يبقى <strong>Not linked</strong> يحتفظ باسمه القادم من المزوّد على البطاقة.",
+      "<strong>Write mode</strong>: يترك <strong>Read only</strong> الكلمة للمزوّد، فيُرفض أي نقل من شأنه تغيير مرحلة التذكرة. أما <strong>Read & write</strong> فيجعل النقل على اللوحة ينقل المهمة لدى المزوّد أيضًا، باسم الحساب الذي ربطها."
+    ]
+  },
+  "sync": {
+    "title": "إبقاؤها محدّثة",
+    "text": [
+      "يذكر كل مصدر كيف يبقى محدّثًا: <strong>Live updates</strong>، أو <strong>Checks every</strong> بضع دقائق، أو <strong>Manual sync only</strong>. يجلب <strong>Sync now</strong> التغييرات فورًا. وإذا حدث خطأ، يذكر المصدر ما هو ويعرض الحل بجانبه: <strong>Reconnect</strong> أو <strong>Connect as me</strong> أو <strong>Edit the mapping below</strong> أو <strong>Retry now</strong>. ويوقف <strong>Pause</strong> المزامنة ويستأنفها <strong>Resume</strong>."
+    ]
+  },
+  "watchers": {
+    "title": "إبلاغ الأشخاص حين يتغيّر العمل المتصل",
+    "text": [
+      "يحدد <strong>Board settings…</strong> → <strong>Watchers</strong> الأشخاص الذين يتلقون تنبيهًا عندما تُنقل تذكرة متصلة أو يُعاد إسنادها لدى المزوّد بعد استيرادها أول مرة. أما التغييرات التي تُجرى في Nessie، وتذاكر Nessie الخاصة، فلا تنبّههم."
+    ]
+  },
+  "linear": {
+    "title": "فرق Linear عبر عدة لوحات",
+    "text": [
+      "يستطيع اتصال Linear استيراد فريق كامل أو مشاريع Linear محددة، وإرسال كل مشروع إلى لوحة خاصة به، في هذا المشروع أو في مشروع آخر. ولا يستطيع إعداد ذلك إلا الشخص الذي ربط حساب Linear. في تلك اللوحات يدير Linear الأعمدة: أسماؤها وترتيبها والحالات الجديدة تتبع Linear، وتستخدم عمليات النقل حالة Linear الدقيقة."
+    ]
+  },
+  "remove": {
+    "title": "إزالة مصدر",
+    "text": [
+      "اختر <strong>Remove</strong> على المصدر. تبقى تذاكره على اللوحة كتذاكر عادية وتتوقف عن التحديث. ولا يُحذف شيء لدى المزوّد."
+    ]
+  },
+  "words": {
+    "title": "معاني المصطلحات",
+    "items": [
+      "<strong>Ready</strong>: المزامنة تعمل بشكل طبيعي.",
+      "<strong>Paused</strong>: المزامنة متوقفة إلى أن يستأنفها أحد.",
+      "<strong>The provider stopped accepting this connection</strong>: سجّل الدخول من جديد عبر <strong>Reconnect</strong>.",
+      "<strong>Its account owner is no longer an active member</strong>: يربطه شخص آخر عبر <strong>Connect as me</strong>.",
+      "<strong>Something in its mapping needs a decision</strong>: حالة جديدة أو حقل جديد يحتاج إلى مكان.",
+      "<strong>Syncing keeps failing</strong>: جرّب <strong>Retry now</strong>؛ وإن استمر الفشل، فتحقق من صلاحيات الحساب لدى المزوّد."
+    ]
+  },
+  "good": {
+    "title": "من المفيد معرفته",
+    "items": [
+      "تعرض التذكرة المتصلة مفتاح المزوّد ورابطًا يعود إلى المهمة.",
+      "في وضع القراءة فقط، يتحكم المزوّد في حالة التذكرة والمسند إليه والعنوان. وتبقى التعليقات المكتوبة في Nessie داخل Nessie.",
+      "لا تُكتب الأولوية والحقول المخصصة مرة أخرى إلى المزوّد.",
+      "لوحات GitHub Projects للقراءة فقط.",
+      "عند إزالة لوحة، يُعرض عليك نقل مصادرها مع تذاكرها إلى لوحة أخرى؛ راجع <boards>اللوحات والتذاكر</boards>."
+    ]
+  }
+}

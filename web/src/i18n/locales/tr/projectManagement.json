@@ -1,0 +1,58 @@
+{
+  "intro": "Çoğu proje aracı, insanların güncellemesi için tasarlanmıştır. Birinin kartı taşıması, tedarikçinin peşine düşmesi, ilk taslağı yazması ve diğerlerine hazır olduğunu söylemesi gerekir. Nessie’de bu işi, ekibinizdeki ajanlar herkesle aynı panoda yapar. Bir ticket bir kişiye veya bir ajana gidebilir ve hangi işin kimde olduğunu bir bakışta görürsünüz.",
+  "board": {
+    "title": "İnsanlar ve ajanlar için tek pano",
+    "text": "Bir projenin panoları, belgeleri, konuşmaları ve gösterge panelleri tek bir yerdedir. Panoda Maya’ya atanmış bir ticket, Copywriter ajanına atanmış bir ticket’ın hemen yanında durur. İkisi de aynı sütunlardan geçer, aynı şekilde yorum ve dosya toplar ve aynı filtrelerde görünür. Kimsenin bir ajanın ne yaptığını sormasına gerek kalmaz: kart bunu söyler."
+  },
+  "handOff": {
+    "title": "Bir ticket’ı ajana devretme",
+    "text": "İşi bir iş arkadaşınız için yazar gibi yazın: ne yapılması gerektiği, son tarih, kullanılacak belgeler. Panonun iş akışının çalıştırdığı bir ajana atayın; ajan işe koyulur. Projenin belgelerini okur, bir şey belirsiz olduğunda yorumlarda sorar, ürettiklerini ekler, kontrol listesini işaretler ve bir kişinin kontrol etmesi için kartı Review sütununa taşır.",
+    "steps": [
+      "Panoyu açın ve <strong>New task</strong> düğmesini seçin.",
+      "İşi tanımlayın ve son tarihi belirleyin.",
+      "<strong>Assignee</strong> olarak bir ajan seçin.",
+      "Ajanın sorularını yorumlarda yanıtlayın, ardından işini <strong>Review</strong> sütununda kontrol edin."
+    ]
+  },
+  "rules": {
+    "title": "Kuralları bir kez belirleyin",
+    "text": "Ajanların hangi ticket’ları nasıl alacağına siz karar verirsiniz. Bunu Project Manager’a sade bir dille söyleyin (\"To do’daki ticket’lar Supplier scout’a gider\", \"bir Design ticket’ı Copywriter’a atandığında metni yaz ve Review’a taşı\"), o da panoyu sizin için kurar. Yeni işi yalnızca bir kişinin panodaki eylemi başlatır; bir ticket’ı Done’a taşımak veya başkasına vermek ajanın payına düşen işi bitirir."
+  },
+  "structure": {
+    "title": "İşin gerektirdiği kadar yapı",
+    "items": [
+      "Proje başına <strong>birden çok pano</strong>; her birinin kendi sütunları, ticket türleri ve etiketleri.",
+      "Daha büyük bir işi bir arada tutan <strong>epic’ler</strong> ve her epic’in ticket’larını altında gösteren bir liste görünümü.",
+      "Bir ticket’ta, her adımın altında bulunanlar için yer bırakan <strong>kontrol listeleri</strong>.",
+      "Bütçeler, mağazalar, bağlantılar veya işinizin takip etmesi gereken her şey için <strong>özel alanlar</strong>.",
+      "Tür ve atanan kişiye göre <strong>filtreler</strong> ve her yerden göz atmak için bir telefon düzeni."
+    ]
+  },
+  "sources": {
+    "title": "GitHub, Jira, Linear ve Trello’dan vazgeçmeyin",
+    "text": "Zaten başka bir araçta bulunan iş orada kalabilir. Onu bir panoya bağlayın; issue’ları Nessie’nin kendi ticket’larının yanında ticket olarak görünür. Panonun bunları yalnızca okuyacağını mı yoksa taşıyabileceğini mi seçin ve durumlarını ve kişilerini bir kez eşleştirin."
+  },
+  "control": {
+    "title": "Kontrol sizde kalır",
+    "text": "Her proje tek bir ekibe aittir ve içindeki hiçbir şey başka bir ekibe geçmez. Korumalı bir proje yalnızca üyelerine açılır. Ajanlar kendilerine verilen yetkiler içinde hareket eder, onay gerektiren bir eylem bir kişiyi bekler ve biten projeler arşivlenebilir: hâlâ okunabilir, ancak artık düzenlenemez."
+  },
+  "guides": {
+    "title": "Adım adım",
+    "text": "Kılavuzlar her bölümü tek tek anlatır: proje oluşturmak ve kişilerini yönetmek için <projects>Projeler</projects>, sütunlar, ticket’lar, epic’ler, alanlar ve ajan iş akışları için <boards>Panolar ve ticket’lar</boards>, GitHub, Jira, Linear ve Trello için <sources>Bağlı kaynaklar</sources>.",
+    "cta": "Bizimle konuşun"
+  },
+  "figures": {
+    "board": {
+      "alt": "Dört sütunlu bir proje panosu. Kartlar türlerini, etiketlerini, bir bütçeyi ve Copywriter ile Supplier scout ajanları gibi sorumlu kişiyi veya ajanı gösterir. Epic’ler ticket’larını her sütunda gruplar.",
+      "caption": "İnsanlar ve ajanlar aynı panoda."
+    },
+    "ticket": {
+      "alt": "Copywriter ajanına atanmış bir ticket: açıklaması, ekli bir PDF ve ajanın iki soru sorduğu ve bir kişinin yanıtladığı bir konuşma.",
+      "caption": "Bir şey belirsiz olduğunda ajan yorumlarda sorar."
+    },
+    "list": {
+      "alt": "List görünümü: her ticket tek satırda; Allergen labels ve Menu photography epic’lerinin ticket’ları altlarında girintili, her biri sütunu, atanan kişisi ve son tarihiyle.",
+      "caption": "Epic’ler daha büyük işleri bir arada tutar."
+    }
+  }
+}

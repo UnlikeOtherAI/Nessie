@@ -1,0 +1,254 @@
+{
+  "purpose": {
+    "title": "Til hvers töflur eru",
+    "text": [
+      "Tafla sýnir verk verkefnis sem miða í dálkum, svo allir sjái hvað bíður, hvað er á hreyfingu og hvað er fast. Miði er eitt verk með einni manneskju eða einum fulltrúa sem ber ábyrgð á því, og allt um verkið er á miðanum: lýsingin, skrárnar, athugasemdirnar og gátlistinn."
+    ]
+  },
+  "where": {
+    "title": "Hvar þær eru",
+    "items": [
+      "Opnaðu verkefni í <strong>Projects</strong> og veldu <strong>Boards</strong>. Hver tafla er talin upp þar fyrir neðan; sjálfgefna tafla verkefnisins opnast fyrst.",
+      "Í síma opnar þú verkefnið; töflurnar eru í ræmu efst á töflunni.",
+      "<strong>Create new</strong> → <strong>Ticket</strong> bætir miða við hvaða verkefni og töflu sem er, hvaðan sem er í forritinu.",
+      "Ef þú leitar að miða eftir titli hans opnast hann á töflunni sinni."
+    ]
+  },
+  "before": {
+    "title": "Áður en þú byrjar",
+    "text": [
+      "Þú þarft verkefni; sjá <projects>Verkefni</projects>. Allir sem geta opnað verkefni geta lesið töflur þess. Aðeins meðlimir verkefnisins og eigendur og stjórnendur stofnunarinnar geta breytt töflum, dálkum, tegundum, merkjum og reitum."
+    ]
+  },
+  "boards": {
+    "title": "Töflur",
+    "text": [
+      "Verkefni getur haft margar töflur, til dæmis eina fyrir hvert teymi eða eina fyrir hverja tegund vinnu. Hver tafla hefur sína eigin dálka, miðategundir og merki, og aðeins þá miða sem settir eru á hana."
+    ]
+  },
+  "createBoard": {
+    "title": "Búa til töflu",
+    "steps": [
+      "Veldu <strong>+</strong> við <strong>Boards</strong> í listanum Projects. Þú getur líka notað <strong>Configure</strong> → <strong>New board…</strong> á hvaða töflu sem er, eða <strong>New board</strong> í <strong>Settings</strong> → <strong>Boards</strong> verkefnisins.",
+      "Gefðu henni heiti í <strong>Name</strong> og, ef þú vilt, tákn. Táknið er það sem taflan birtist með í listanum Projects.",
+      "Undir <strong>Columns</strong> byrjar þú með sjálfgefnu dálkunum eða afritar dálka annarrar töflu.",
+      "Veldu <strong>Create board</strong>. Nýja taflan opnast."
+    ]
+  },
+  "boardSettings": {
+    "title": "Stillingar töflu",
+    "text": [
+      "Opnaðu töflu og veldu <strong>Configure</strong> → <strong>Board settings…</strong>. Fliparnir eru <strong>General</strong>, <strong>Columns</strong>, <strong>Watchers</strong>, <strong>Labels</strong>, <strong>Types</strong> og <strong>Connected sources</strong>. Í <strong>General</strong> endurnefnir þú töfluna, breytir tákni hennar og velur <strong>Make default</strong> til að gera hana að töflunni sem verkefnið opnast á."
+    ]
+  },
+  "columns": {
+    "title": "Dálkar",
+    "text": [
+      "Hver dálkur tilheyrir stigi: <strong>To do</strong>, <strong>In progress</strong>, <strong>Review</strong> eða <strong>Done</strong>. Staða miðans fylgir stiginu, svo fulltrúar og samþykktir virka áfram hvað sem þú kallar dálkinn."
+    ],
+    "steps": [
+      "Opnaðu <strong>Board settings…</strong> → <strong>Columns</strong>.",
+      "Til að bæta við dálki skrifar þú heiti við <strong>Add column</strong>, velur stig hans og velur <strong>Add column</strong>. Tjákn er valfrjálst.",
+      "Endurnefndu dálk með því að breyta heiti hans; færðu hann með örvunum; breyttu stigi hans í valmyndinni við hliðina.",
+      "<strong>Delete</strong> fjarlægir dálk. Miðar hans færast í fyrsta dálk sama stigs; engu verki er eytt."
+    ]
+  },
+  "removeBoard": {
+    "title": "Setja töflu í geymslu, flytja hana eða eyða henni",
+    "text": [
+      "Í <strong>Board settings…</strong> → <strong>General</strong> velur þú <strong>Delete board</strong> og ákveður hvað verður um miðana:"
+    ],
+    "items": [
+      "<strong>Archive board</strong> geymir töfluna og miða hennar sem lesgeymslu undir <strong>Settings</strong> → <strong>Boards</strong> → <strong>Archived boards</strong>, og stöðvar samstillingu hennar og tímasett verk.",
+      "<strong>Move to another board</strong> flytur alla miða og tengdar heimildir á töfluna sem þú velur, með óbreyttri stöðu, og eyðir svo þessari töflu.",
+      "<strong>Delete all tickets</strong> eyðir töflunni og öllum miðum hennar, athugasemdum meðtöldum, eftir aðra staðfestingu. Mál í GitHub, Jira, Linear eða Trello eru ekki snert."
+    ],
+    "after": [
+      "Verkefni heldur alltaf að minnsta kosti einni töflu. Þegar þú fjarlægir sjálfgefnu töfluna velur þú nýja sjálfgefna töflu um leið."
+    ]
+  },
+  "views": {
+    "title": "Yfirlit og síur",
+    "text": [
+      "Stýringarnar efst á töflu breyta því sem þú sérð, aldrei verkinu sjálfu. Þær geymast í vefslóðinni, svo hlekkur sem þú deilir opnar sama yfirlit."
+    ],
+    "items": [
+      "<strong>Configure</strong> → <strong>Cards</strong>, <strong>Lines</strong> eða <strong>List</strong>. Cards sýnir miða í dálkum sínum. Lines sýnir eina línu fyrir hvert spjald. List sýnir alla miða í einum lista, með miðum hvers stórverks undir því; <strong>Collapse all</strong> og <strong>Expand all</strong> fella stórverkin saman og opna þau.",
+      "Tegundasían (<strong>All types</strong>) sýnir eina miðategund, eða miða með <strong>No type</strong>.",
+      "Ábyrgðarsían (<strong>All assignees</strong>) sýnir <strong>My issues</strong>, <strong>Unassigned</strong> eða miða einnar manneskju eða eins fulltrúa.",
+      "<strong>Configure</strong> → <strong>Show archived</strong> bætir við síðasta dálki með hættu við, misheppnuðu og geymdu verki."
+    ]
+  },
+  "tickets": {
+    "title": "Miðar"
+  },
+  "createTicket": {
+    "title": "Búa til miða",
+    "steps": [
+      "Veldu <strong>New task</strong> á töflunni. Annars staðar frá notar þú <strong>Create new</strong> → <strong>Ticket</strong> og velur verkefnið og töfluna.",
+      "Skrifaðu titil í <strong>Title</strong>. Allt annað er valfrjálst: <strong>Excerpt</strong>, <strong>Description</strong> (límdu eða dragðu myndir inn í hana), <strong>Type</strong>, <strong>Epic</strong>, <strong>Priority</strong>, <strong>Assignee</strong>, <strong>Deadline</strong>, <strong>Labels</strong> og sérsniðnir reitir.",
+      "Veldu <strong>Create task</strong>. Miðinn birtist í fyrsta dálki töflunnar."
+    ],
+    "after": [
+      "Ef þú lokar glugganum áður en miðinn er búinn til geymast drögin þín til næsta skiptis."
+    ]
+  },
+  "assign": {
+    "title": "Úthluta manneskju eða fulltrúa",
+    "text": [
+      "Opnaðu miðann og veldu í <strong>Assignee</strong>. Listinn inniheldur bæði fólk og fulltrúa. Manneskja sér miðann í <strong>Your work</strong> á yfirliti verkefnisins, og <strong>Boards</strong> telur hann með. Fulltrúi byrjar á miða þegar taflan hefur verkflæði fyrir hann; sjá <agents>Fulltrúar á töflunni</agents>."
+    ]
+  },
+  "moveTicket": {
+    "title": "Færa miða",
+    "text": [
+      "Dragðu spjald í annan dálk, eða breyttu <strong>Column</strong> í miðanum. Staða miðans fylgir stigi dálksins. Dragðu spjald ofan á annað spjald til að setja bæði í eitt stórverk."
+    ]
+  },
+  "ticketDetails": {
+    "title": "Athugasemdir, skrár, skjöl og merki",
+    "text": [
+      "Smelltu á spjald til að opna það. Hver reitur vistast um leið og þú breytir honum."
+    ],
+    "items": [
+      "<strong>Comments</strong>: skrifaðu í reitinn neðst og veldu <strong>Post</strong>. <strong>Attach</strong> bætir við skrá, annaðhvort sem skjali eða viðhengi. Þínum eigin athugasemdum má breyta eða eyða úr valmynd þeirra.",
+      "<strong>Attachments</strong>: <strong>Upload file</strong>, eða dragðu skrár á listann. Þegar skrá er fjarlægð er hún merkt fjarlægð, með nafni þínu og valfrjálsri ástæðu; enn er hægt að sækja hana.",
+      "<strong>Documents</strong>: tengdu skjal eða möppu úr Docs verkefnisins, hladdu upp skrá, eða byrjaðu á <strong>New note</strong> eða <strong>New spreadsheet</strong> sem tilheyrir miðanum.",
+      "<strong>Labels</strong>: veldu merki sem til eru, eða skrifaðu nýtt heiti og búðu það til. <strong>Manage labels…</strong> opnar merkjastillingar töflunnar."
+    ]
+  },
+  "checklist": {
+    "title": "Gátlistar",
+    "text": [
+      "Gátlisti skiptir miða í skref, hvert með rými fyrir það sem kom í ljós. Fólk og fulltrúar sem vinna í miðanum haka við skrefin jafnóðum."
+    ],
+    "steps": [
+      "Opnaðu miðann og veldu flipann <strong>Checklist</strong>.",
+      "Gefðu gátlistanum titil og veldu <strong>Create checklist</strong>.",
+      "Skrifaðu hvert skref og veldu <strong>Add step</strong>. <strong>Edit step</strong> bætir við leiðbeiningum; örvarnar breyta röðinni; <strong>Remove</strong> eyðir skrefi.",
+      "Hakaðu við skref þegar því er lokið og skrifaðu niðurstöðuna undir það."
+    ]
+  },
+  "finish": {
+    "title": "Ljúka, setja í geymslu eða hætta við",
+    "items": [
+      "Miða er lokið þegar hann kemst í <strong>Done</strong> dálk.",
+      "<strong>Configure</strong> → <strong>Archive all done</strong> eða <strong>Archive older than a week</strong> hreinsar lokna miða úr Done. Þeir teljast áfram loknir og koma aftur í ljós með <strong>Show archived</strong>, þar sem <strong>Unarchive</strong> skilar miða til baka.",
+      "<strong>Cancel task</strong>, neðst á miða, tekur hann af töflunni. Miða sem hætt var við eða sem mistókst má setja aftur með <strong>Restore</strong>."
+    ]
+  },
+  "types": {
+    "title": "Miðategundir og stórverk",
+    "text": [
+      "Miðategund segir hvað miði er: villa, nýr eiginleiki, hönnunarverk. Hver tafla hefur sínar eigin tegundir; ný tafla byrjar með Bug, Feature og Epic. Stýrðu þeim í <strong>Board settings…</strong> → <strong>Types</strong>: <strong>New type</strong> bætir við tegund með heiti, lit og merki, og hverja tegund má endurnefna, endurlita, færa til eða eyða. Þegar tegund er eytt er spurt hvaða tegund miðar hennar eigi að fá í staðinn."
+    ]
+  },
+  "epics": {
+    "title": "Stórverk",
+    "text": [
+      "Stórverk (epic) er miði sem heldur utan um aðra miða á sömu töflu, svo hægt sé að fylgja stærra verki sem einni heild. Tegund er annaðhvort venjulegur miði eða stórverk, og það er valið þegar tegundin er búin til."
+    ],
+    "items": [
+      "Til að setja miða í stórverk velur þú <strong>Epic</strong> í miðanum, eða dregur spjald hans ofan á spjald stórverksins.",
+      "Stórverk sýnir <strong>Tickets in this epic</strong> og hve mörgum er lokið. <strong>Add ticket</strong> býr til nýjan miða innan þess; <strong>Add existing…</strong> sækir miða sem þegar er á töflunni.",
+      "Stórverk getur ekki verið innan annars stórverks."
+    ]
+  },
+  "labels": {
+    "title": "Merki",
+    "text": [
+      "Merki eru flokkunarmerkingar fyrir miða: verslun, viðskiptavinur, teymi. Þau tilheyra töflunni. Bættu þeim við úr miða, eða í <strong>Board settings…</strong> → <strong>Labels</strong> með <strong>New label</strong>, þar sem hvert merki má endurnefna, endurlita eða eyða."
+    ]
+  },
+  "fields": {
+    "title": "Sérsniðnir reitir",
+    "text": [
+      "Sérsniðnir reitir skrá allt sem miði þarf umfram titil, forgang og skilafrest, svo sem fjárhagsáætlun, verslun eða hlekk. Þeir tilheyra verkefninu, svo miði ber sömu reiti á öllum töflum."
+    ],
+    "steps": [
+      "Opnaðu <strong>Settings</strong> → <strong>Fields</strong> verkefnisins, eða <strong>Manage fields…</strong> í hvaða miða sem er.",
+      "Skrifaðu heiti við <strong>Add field</strong>, veldu tegund hans — <strong>Text</strong>, <strong>Number</strong>, <strong>Date</strong>, <strong>Link</strong>, <strong>Choice</strong>, <strong>Multiple choice</strong> eða <strong>Person</strong> — og veldu <strong>Add field</strong>.",
+      "Fyrir val bætir þú við valkostunum. Kveiktu á <strong>Show on card</strong> til að sjá gildið á töflunni."
+    ],
+    "after": [
+      "Ekki er hægt að breyta tegund reits eftir að hann er til; bættu frekar við nýjum reit. Þegar reit er eytt hverfur gildi hans úr öllum miðum verkefnisins."
+    ]
+  },
+  "agents": {
+    "title": "Fulltrúar á töflunni",
+    "text": [
+      "Fulltrúar vinna miða eins og fólk gerir: þeir lesa miðann og skjöl verkefnisins, skrifa athugasemdir, hengja við það sem þeir búa til, haka við gátlistann og færa spjaldið. Það sem setur þá af stað er verkflæði á töflunni, skrifað einu sinni á venjulegu máli.",
+      "Vinna í miðum sem keyrir á tölvunum þínum, svo sem forritun, er útskýrð í <development>Þróun</development>."
+    ]
+  },
+  "projectManager": {
+    "title": "Setja upp verkflæði með Project Manager",
+    "steps": [
+      "Opnaðu töfluna og veldu <strong>Configure</strong> → <strong>Board settings…</strong>.",
+      "Í <strong>General</strong>, undir <strong>Project Manager</strong>, velur þú <strong>Set up with Project Manager</strong>. Einkasamtal þitt við Project Manager opnast, og hann þekkir töfluna þegar.",
+      "Segðu honum hvaða miða fulltrúar eigi að taka og hvernig: til dæmis „þegar Design miða er úthlutað Copywriter, skrifaðu textann og færðu hann í Review“, eða „allir miðar sem lenda í To do á þessari töflu fara til Supplier scout“.",
+      "Project Manager setur verkflæðið upp og segir þér hvað hann vistaði."
+    ],
+    "after": [
+      "Dálkur sem fulltrúi tekur miða úr sýnir <strong>Agent workflow</strong> og nafn fulltrúans. Spjald sem fulltrúi vinnur í sýnir það, og miðinn sýnir framvindu fulltrúans. Þegar miðinn er færður í Done, eða honum úthlutað öðrum, lýkur vinnu fulltrúans við hann. Aðeins aðgerð manneskju á töflunni setur nýtt verk af stað; fulltrúi byrjar aldrei af sjálfu sér."
+    ]
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "items": [
+      "<strong>To do</strong>, <strong>In progress</strong>, <strong>Review</strong>, <strong>Done</strong>: stigin fjögur sem dálkur getur tilheyrt.",
+      "<strong>Priority</strong>: <strong>Low</strong>, <strong>Medium</strong>, <strong>High</strong> eða <strong>Urgent</strong>.",
+      "<strong>Default</strong> tafla: taflan sem verkefnið opnast á, og þangað sem miðar lenda sem búnir eru til án töflu.",
+      "<strong>Archived</strong>: lokið verk sem fært hefur verið úr Done, eða tafla sem geymd er til lestrar eingöngu.",
+      "<strong>Awaiting approval</strong>: fulltrúi hefur beðið manneskju að samþykkja skref áður en hann heldur áfram."
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "Tafla sýnir allt að 500 miða, þá sem síðast var breytt fyrst, og segir frá því þegar þeir eru fleiri.",
+      "Hætt er við miða eða þeir settir í geymslu, ekki eytt einum og einum. Að eyða öllum miðum töflu er val í <strong>Delete board</strong>.",
+      "Miði helst á sinni töflu. Til að flytja alla miða á aðra töflu notar þú <strong>Move to another board</strong> þegar þú fjarlægir töflu.",
+      "Merki og tegundir tilheyra töflu; sérsniðnir reitir tilheyra öllu verkefninu.",
+      "Verk úr GitHub, Jira, Linear eða Trello geta líka birst á töflu; sjá <sources>Tengdu GitHub, Jira, Linear eða Trello</sources>."
+    ]
+  },
+  "figures": {
+    "board": {
+      "alt": "Tafla sem heitir Launch board með fjórum dálkum, To do, In progress, Review og Done. Spjöldin sýna tegund, merki, fjárhagsáætlun, ábyrgðaraðila — manneskju eða fulltrúa eins og Copywriter — fjölda athugasemda og skilafresti. Stórverk eins og Menu photography safna miðum sínum saman í hverjum dálki.",
+      "caption": "Tafla í yfirlitinu Cards. Stórverk safna miðum sínum saman í hverjum dálki."
+    },
+    "phone": {
+      "alt": "Sama tafla í síma: heiti töflunnar, New task, ræma með töflunum tveimur og spjöld dálksins To do.",
+      "caption": "Í síma eru töflurnar í ræmu efst."
+    },
+    "newBoard": {
+      "alt": "Glugginn New board með reitnum Name og tákni, vali á Columns stilltu á Start with the default columns og hnappnum Create board.",
+      "caption": "Tafla búin til."
+    },
+    "columns": {
+      "alt": "Flipinn Columns í stillingum töflu: To do, In progress, Review og Done, hver með tjákni, heiti, stigi og Delete, og lína til að bæta við dálki.",
+      "caption": "Board settings → Columns."
+    },
+    "list": {
+      "alt": "Yfirlitið List: hver miði á einni línu með tegund, dálki, ábyrgðaraðila, forgangi og skilafresti; miðar stórverkanna Allergen labels og Menu photography eru inndregnir undir þeim.",
+      "caption": "Yfirlitið List setur miða hvers stórverks undir það."
+    },
+    "ticket": {
+      "alt": "Opinn miði, Write the menu descriptions: titill, útdráttur, lýsing, skjöl, PDF-viðhengi og athugasemdir frá Maya, fulltrúanum Copywriter og Tom; hægra megin tegund hans, stórverk, forgangur, ábyrgðaraðilinn Copywriter, skilafrestur, dálkur, merki og sérsniðnir reitir.",
+      "caption": "Miði sem úthlutað er fulltrúa, með samtalinu um hann."
+    },
+    "checklist": {
+      "alt": "Flipinn Checklist í miðanum, með titlinum Menu copy og fjórum skrefum; hakað er við fyrstu tvö og þau hafa athugasemdir um það sem kom í ljós.",
+      "caption": "Gátlisti, tveimur skrefum lokið."
+    },
+    "fields": {
+      "alt": "Sérsniðnir reitir verkefnisins: Budget (€) sem tala, Shop sem val með Harbour Street, Old Town og Both shops, og Recipe sheet sem hlekkur, hver með rofanum Show on card.",
+      "caption": "Settings → Fields."
+    },
+    "projectManager": {
+      "alt": "Flipinn General í stillingum töflu með heiti töflunnar, tákni, athugasemd um að þetta sé sjálfgefna taflan, hlutanum Project Manager með hnappnum Set up with Project Manager, og Delete board.",
+      "caption": "Board settings → General, þar sem Project Manager er."
+    }
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "purpose": {
+    "title": "Mire valók a kapcsolt források",
+    "text": [
+      "Ha a munkád már a GitHubban, a Jirában, a Linearben vagy a Trellóban van, nem kell áthoznod. Kapcsold egy táblához, és a feladatai jegyekként jelennek meg rajta a Nessie saját jegyei mellett, így emberek és ügynökök egyetlen táblán dolgoznak. Te döntöd el, hogy a tábla csak olvassa őket, vagy módosíthatja is."
+    ]
+  },
+  "where": {
+    "title": "Hol találod őket",
+    "items": [
+      "A táblán: <strong>Configure</strong> → <strong>Board settings…</strong> → <strong>Connected sources</strong>.",
+      "Forrásokkal rendelkező táblán a <strong>Configure</strong> menü is felsorolja az egyes forrásokat a <strong>Sync</strong> lehetőséggel, és megmutatja, mikor frissültek utoljára."
+    ]
+  },
+  "before": {
+    "title": "Mielőtt elkezded",
+    "items": [
+      "A projekt tagjának, vagy a szervezet tulajdonosának vagy adminisztrátorának kell lenned.",
+      "Szükséged van egy olyan fiókra a szolgáltatónál, amely látja a munkát. A szinkronizálás a te nevedben fut, így a tábla azt mutatja, amit a fiókod lát.",
+      "GitHubhoz hozz létre egy klasszikus személyes hozzáférési tokent a <code>repo</code>, <code>read:project</code> és <code>read:org</code> hatókörrel. Élő frissítésekhez add hozzá az <code>admin:repo_hook</code> hatókört is; enélkül a Nessie rendszeres időközönként ellenőrzi a változásokat."
+    ]
+  },
+  "connect": {
+    "title": "Forrás kapcsolása",
+    "steps": [
+      "Nyisd meg a <strong>Board settings…</strong> → <strong>Connected sources</strong> részt, és válaszd a <strong>Connect a source</strong> lehetőséget.",
+      "Az <strong>Account</strong> alatt válassz egy már kapcsolt fiókot, vagy kapcsolj egy újat: <strong>Sign in to</strong> a szolgáltatónál, illessz be egy kulcsot, vagy GitHub esetén illeszd be a <strong>Personal access token</strong> értékét.",
+      "A <strong>What to bring in</strong> alatt válaszd ki a tárolót, projektet, táblát vagy csapatot.",
+      "Válaszd az <strong>Add source</strong> gombot. Elindul az első szinkronizálás, és a munka megjelenik a táblán."
+    ],
+    "after": [
+      "Egy táblának több forrása is lehet, és a saját Nessie-jegyei mellettük is rajta maradnak."
+    ]
+  },
+  "mapping": {
+    "title": "Állapotok, mezők és emberek megfeleltetése",
+    "text": [
+      "Az első szinkronizálás után a forrás beállításai megmutatják, mit talált a Nessie, és te döntöd el, melyik rész hová kerüljön:"
+    ],
+    "items": [
+      "<strong>States</strong>: a szolgáltató egyes állapotai melyik oszlopszakaszhoz tartoznak. Oszloponként válassz egy <strong>Default</strong> értéket, hogy egy kártya Nessie-beli áthelyezésekor egyértelmű legyen, melyik állapotot kell használni.",
+      "<strong>Fields</strong>: a szolgáltató egyes mezőit importálja-e a Nessie, például címkeként, vagy <strong>Not imported</strong>.",
+      "<strong>People</strong>: ki kicsoda a szolgáltatónál és a Nessie-ben. Ahol a szolgáltató megosztja az e-mail-címet, az embereket <strong>Matched by email</strong> alapon párosítja; a többieket te választod ki. Akik <strong>Not linked</strong> állapotban maradnak, a kártyán a szolgáltatótól kapott nevükkel jelennek meg.",
+      "<strong>Write mode</strong>: a <strong>Read only</strong> a szolgáltatónál hagyja az irányítást, így egy jegy szakaszát megváltoztató áthelyezést a Nessie elutasít. A <strong>Read & write</strong> esetén a táblán végzett áthelyezés a szolgáltatónál is áthelyezi a feladatot, a kapcsolatot létrehozó fiók nevében."
+    ]
+  },
+  "sync": {
+    "title": "Naprakészen tartás",
+    "text": [
+      "Minden forrás megmutatja, hogyan marad naprakész: <strong>Live updates</strong>, <strong>Checks every</strong> néhány percben, vagy <strong>Manual sync only</strong>. A <strong>Sync now</strong> azonnal lekéri a változásokat. Ha valami hiba történik, a forrás megmondja, mi az, és mellette felkínálja a megoldást: <strong>Reconnect</strong>, <strong>Connect as me</strong>, <strong>Edit the mapping below</strong> vagy <strong>Retry now</strong>. A <strong>Pause</strong> és a <strong>Resume</strong> leállítja, illetve újraindítja a szinkronizálást."
+    ]
+  },
+  "watchers": {
+    "title": "Értesítés, ha a kapcsolt munka változik",
+    "text": [
+      "A <strong>Board settings…</strong> → <strong>Watchers</strong> részen add meg azokat, akik értesítést kapnak, ha egy kapcsolt jegyet az első importálás után a szolgáltatónál áthelyeznek vagy másnak osztanak ki. A Nessie-ben végzett változtatásokról és a Nessie saját jegyeiről nem kapnak értesítést."
+    ]
+  },
+  "linear": {
+    "title": "Linear-csapatok több táblán",
+    "text": [
+      "Egy Linear-kapcsolat egy teljes csapatot vagy kiválasztott Linear-projekteket importálhat, és minden projektet külön táblára küldhet, ebben a projektben vagy egy másikban. Ezt csak az állíthatja be, aki a Linear-fiókot kapcsolta. Ezeken a táblákon az oszlopokat a Linear kezeli: a nevük, a sorrendjük és az új állapotok a Linearet követik, az áthelyezések pedig a pontos Linear-állapotot használják."
+    ]
+  },
+  "remove": {
+    "title": "Forrás eltávolítása",
+    "text": [
+      "Válaszd a forrásnál a <strong>Remove</strong> lehetőséget. A jegyei közönséges jegyként a táblán maradnak, és nem frissülnek tovább. A szolgáltatónál semmi sem törlődik."
+    ]
+  },
+  "words": {
+    "title": "Mit jelentenek a kifejezések",
+    "items": [
+      "<strong>Ready</strong>: a szinkronizálás rendben működik.",
+      "<strong>Paused</strong>: a szinkronizálás le van állítva, amíg valaki újra nem indítja.",
+      "<strong>The provider stopped accepting this connection</strong>: jelentkezz be újra a <strong>Reconnect</strong> lehetőséggel.",
+      "<strong>Its account owner is no longer an active member</strong>: valaki más kapcsolja újra a <strong>Connect as me</strong> lehetőséggel.",
+      "<strong>Something in its mapping needs a decision</strong>: egy új állapotnak vagy mezőnek helyet kell találni.",
+      "<strong>Syncing keeps failing</strong>: próbáld a <strong>Retry now</strong> lehetőséget; ha továbbra is sikertelen, ellenőrizd a fiók hozzáférését a szolgáltatónál."
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "Egy kapcsolt jegy mutatja a szolgáltatónál használt azonosítót és egy linket vissza a feladatra.",
+      "Csak olvasható módban a jegy állapota, felelőse és címe a szolgáltatóé. A Nessie-ben írt hozzászólások a Nessie-ben maradnak.",
+      "A prioritás és az egyéni mezők nem íródnak vissza a szolgáltatóhoz.",
+      "A GitHub Projects táblák csak olvashatók.",
+      "Egy tábla eltávolításakor a Nessie felajánlja, hogy a forrásait a jegyeivel együtt egy másik táblára helyezze át; lásd: <boards>Táblák és jegyek</boards>."
+    ]
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "intro": "A legtöbb projekteszközt arra tervezték, hogy emberek frissítsék. Valakinek át kell tennie a kártyát, utána kell járnia a beszállítónak, meg kell írnia az első változatot, és szólnia kell a többieknek, hogy kész. A Nessie-ben ezt a munkát a csapatod ügynökei végzik, ugyanazon a táblán, mint mindenki más. Egy jegy mehet egy emberhez vagy egy ügynökhöz, és egy pillantással látod, kinél mi van.",
+  "board": {
+    "title": "Egy tábla embereknek és ügynököknek",
+    "text": "Egy projekt táblái, dokumentumai, beszélgetései és irányítópultjai egy helyen vannak. A táblán a Mayához rendelt jegy ott áll a Copywriter ügynökhöz rendelt jegy mellett. Mindkettő ugyanazokon az oszlopokon halad végig, ugyanúgy gyűjti a hozzászólásokat és fájlokat, és ugyanazokban a szűrőkben jelenik meg. Senkinek sem kell megkérdeznie, mit csinál egy ügynök: a kártya megmondja."
+  },
+  "handOff": {
+    "title": "Jegy átadása egy ügynöknek",
+    "text": "Írd le a feladatot úgy, ahogy egy kollégának tennéd: mit kell elvégezni, mi a határidő, mely dokumentumokat kell használni. Rendeld hozzá egy olyan ügynökhöz, akit a tábla munkafolyamata munkába állít, és az nekilát. Elolvassa a projekt dokumentumait, a hozzászólásokban kérdez, ha valami nem világos, csatolja, amit elkészít, kipipálja az ellenőrzőlistát, és a kártyát Review-ba teszi, hogy egy ember ellenőrizze.",
+    "steps": [
+      "Nyisd meg a táblát, és válaszd a <strong>New task</strong> gombot.",
+      "Írd le a feladatot, és add meg a határidőt.",
+      "Válassz egy ügynököt <strong>Assignee</strong>-ként.",
+      "Válaszolj a kérdéseire a hozzászólásokban, majd ellenőrizd a munkáját a <strong>Review</strong> oszlopban."
+    ]
+  },
+  "rules": {
+    "title": "A szabályokat elég egyszer megadni",
+    "text": "Te döntöd el, mely jegyeket vegyék fel az ügynökök, és hogyan. Mondd el a Project Managernek hétköznapi szavakkal – „a To do jegyei a Supplier scouthoz mennek”, „ha egy Design jegyet a Copywriterhez rendelnek, írja meg a szöveget, és tegye át Review-ba” –, és beállítja helyetted a táblát. Új munkát csak egy ember táblán végzett művelete indít, és ha egy jegyet Done-ba teszel vagy másnak adod, az ügynök része véget ér."
+  },
+  "structure": {
+    "title": "Annyi struktúra, amennyit a munka kíván",
+    "items": [
+      "<strong>Több tábla</strong> projektenként, mindegyik saját oszlopokkal, jegytípusokkal és címkékkel.",
+      "<strong>Epicek</strong>, amelyek egy nagyobb munkát egyben tartanak, és egy List nézet, amely minden epic jegyeit alatta mutatja.",
+      "<strong>Ellenőrzőlisták</strong> a jegyeken, minden lépés alatt hellyel a talált eredménynek.",
+      "<strong>Egyéni mezők</strong> költségkerethez, üzletekhez, linkekhez vagy bármihez, amit a munkádban követni kell.",
+      "<strong>Szűrők</strong> típus és felelős szerint, valamint telefonos elrendezés, hogy bárhonnan ránézhess."
+    ]
+  },
+  "sources": {
+    "title": "Maradhat a GitHub, a Jira, a Linear és a Trello",
+    "text": "A más eszközben lévő munka ott maradhat. Kapcsold egy táblához, és a feladatai jegyekként jelennek meg a Nessie saját jegyei mellett. Válaszd ki, hogy a tábla csak olvassa őket, vagy át is helyezheti, és egyszer feleltesd meg az állapotaikat és az embereiket."
+  },
+  "control": {
+    "title": "Az irányítás nálad marad",
+    "text": "Minden projekt egyetlen csapathoz tartozik, és semmi sem kerül át belőle egy másikba. Egy védett projekt csak a tagjainak nyílik meg. Az ügynökök a kapott jogosultságaikon belül cselekszenek, a jóváhagyást igénylő művelet egy emberre vár, a befejezett projektek pedig archiválhatók: olvashatók maradnak, de már nem szerkeszthetők."
+  },
+  "guides": {
+    "title": "Lépésről lépésre",
+    "text": "Az útmutatók minden részt végigvesznek: a <projects>Projektek</projects> a projekt létrehozását és az emberek kezelését, a <boards>Táblák és jegyek</boards> az oszlopokat, jegyeket, epiceket, mezőket és ügynöki munkafolyamatokat, a <sources>Kapcsolt források</sources> pedig a GitHubot, a Jirát, a Lineart és a Trellót.",
+    "cta": "Beszéljünk"
+  },
+  "figures": {
+    "board": {
+      "alt": "Egy projekttábla négy oszloppal. A kártyákon látszik a típusuk, a címkéik, egy költségkeret és a felelős ember vagy ügynök, például a Copywriter és a Supplier scout ügynök. Az epicek oszloponként csoportosítják a jegyeiket.",
+      "caption": "Emberek és ügynökök egy táblán."
+    },
+    "ticket": {
+      "alt": "A Copywriter ügynökhöz rendelt jegy: a leírása, egy csatolt PDF és egy beszélgetés, amelyben az ügynök két kérdést tesz fel, egy ember pedig megválaszolja őket.",
+      "caption": "Az ügynök a hozzászólásokban kérdez, ha valami nem világos."
+    },
+    "list": {
+      "alt": "A List nézet: minden jegy egy sorban, az Allergen labels és a Menu photography epic jegyei behúzva alattuk, mindegyik az oszlopával, felelősével és határidejével.",
+      "caption": "Az epicek egyben tartják a nagyobb munkákat."
+    }
+  }
+}

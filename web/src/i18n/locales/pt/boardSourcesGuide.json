@@ -1,0 +1,92 @@
+{
+  "purpose": {
+    "title": "Para que servem as fontes ligadas",
+    "text": [
+      "Se o seu trabalho já está no GitHub, Jira, Linear ou Trello, não precisa de o mudar de sítio. Ligue-o a um quadro, e os respetivos itens aparecem lá como tickets ao lado dos do próprio Nessie, para que pessoas e agentes trabalhem a partir de um só quadro. É o utilizador que decide se o quadro apenas os lê ou se também os pode alterar."
+    ]
+  },
+  "where": {
+    "title": "Onde as encontrar",
+    "items": [
+      "No quadro: <strong>Configure</strong> → <strong>Board settings…</strong> → <strong>Connected sources</strong>.",
+      "Num quadro com fontes, <strong>Configure</strong> também lista cada fonte com <strong>Sync</strong> e indica quando foi atualizada pela última vez."
+    ]
+  },
+  "before": {
+    "title": "Antes de começar",
+    "items": [
+      "Tem de ser membro do projeto, ou proprietário ou administrador da organização.",
+      "Precisa de uma conta no fornecedor que consiga ver o trabalho. A sincronização é feita em seu nome, por isso o quadro mostra o que a sua conta consegue ver.",
+      "Para o GitHub, crie um token de acesso pessoal clássico com os âmbitos <code>repo</code>, <code>read:project</code> e <code>read:org</code>. Acrescente <code>admin:repo_hook</code> para atualizações em tempo real; sem ele, o Nessie procura alterações regularmente."
+    ]
+  },
+  "connect": {
+    "title": "Ligar uma fonte",
+    "steps": [
+      "Abra <strong>Board settings…</strong> → <strong>Connected sources</strong> e escolha <strong>Connect a source</strong>.",
+      "Em <strong>Account</strong>, escolha uma conta que já tenha ligado, ou ligue uma: <strong>Sign in to</strong> no fornecedor, cole uma chave ou, no caso do GitHub, cole o seu <strong>Personal access token</strong>.",
+      "Em <strong>What to bring in</strong>, escolha o repositório, o projeto, o quadro ou a equipa.",
+      "Escolha <strong>Add source</strong>. A primeira sincronização começa e o trabalho aparece no quadro."
+    ],
+    "after": [
+      "Um quadro pode ter mais do que uma fonte, e os tickets do próprio Nessie continuam nele ao lado delas."
+    ]
+  },
+  "mapping": {
+    "title": "Fazer corresponder estados, campos e pessoas",
+    "text": [
+      "Após a primeira sincronização, as definições da fonte mostram o que o Nessie encontrou, e decide para onde vai cada parte:"
+    ],
+    "items": [
+      "<strong>States</strong>: a que fase de coluna pertence cada estado do fornecedor. Escolha um <strong>Default</strong> por coluna, para que, ao mover um cartão no Nessie, se saiba que estado usar.",
+      "<strong>Fields</strong>: se cada campo do fornecedor é importado, por exemplo como etiquetas, ou fica <strong>Not imported</strong>.",
+      "<strong>People</strong>: quem é quem no Nessie em relação ao fornecedor. As pessoas são <strong>Matched by email</strong> quando o fornecedor partilha um endereço; as restantes escolhe-as o utilizador. Quem ficar <strong>Not linked</strong> mantém no cartão o nome que tem no fornecedor.",
+      "<strong>Write mode</strong>: <strong>Read only</strong> deixa o fornecedor no comando, por isso uma deslocação que alteraria a fase de um ticket é recusada. <strong>Read & write</strong> faz com que uma deslocação no quadro também mova o item no fornecedor, com a conta que o ligou."
+    ]
+  },
+  "sync": {
+    "title": "Manter tudo atualizado",
+    "text": [
+      "Cada fonte indica como se mantém atualizada: <strong>Live updates</strong>, <strong>Checks every</strong> poucos minutos, ou <strong>Manual sync only</strong>. <strong>Sync now</strong> obtém as alterações de imediato. Se algo correr mal, a fonte diz o quê e propõe a solução ao lado: <strong>Reconnect</strong>, <strong>Connect as me</strong>, <strong>Edit the mapping below</strong> ou <strong>Retry now</strong>. <strong>Pause</strong> e <strong>Resume</strong> param e retomam a sincronização."
+    ]
+  },
+  "watchers": {
+    "title": "Avisar as pessoas quando o trabalho ligado muda",
+    "text": [
+      "<strong>Board settings…</strong> → <strong>Watchers</strong> indica as pessoas que recebem um alerta quando um ticket ligado é movido ou reatribuído no fornecedor depois da primeira importação. As alterações feitas no Nessie, e os tickets do próprio Nessie, não geram alertas."
+    ]
+  },
+  "linear": {
+    "title": "Equipas do Linear em vários quadros",
+    "text": [
+      "Uma ligação ao Linear pode importar uma equipa inteira ou projetos do Linear selecionados, e enviar cada projeto para um quadro próprio, neste projeto ou noutro. Só a pessoa que ligou a conta do Linear o pode configurar. Nesses quadros, é o Linear que gere as colunas: os nomes, a ordem e os novos estados seguem o Linear, e as deslocações usam exatamente o estado do Linear."
+    ]
+  },
+  "remove": {
+    "title": "Remover uma fonte",
+    "text": [
+      "Escolha <strong>Remove</strong> na fonte. Os respetivos tickets ficam no quadro como tickets normais e deixam de ser atualizados. Nada é eliminado no fornecedor."
+    ]
+  },
+  "words": {
+    "title": "O que significam os termos",
+    "items": [
+      "<strong>Ready</strong>: a sincronizar normalmente.",
+      "<strong>Paused</strong>: a sincronização está parada até alguém a retomar.",
+      "<strong>The provider stopped accepting this connection</strong>: inicie sessão novamente com <strong>Reconnect</strong>.",
+      "<strong>Its account owner is no longer an active member</strong>: outra pessoa liga-a com <strong>Connect as me</strong>.",
+      "<strong>Something in its mapping needs a decision</strong>: um novo estado ou campo precisa de um lugar.",
+      "<strong>Syncing keeps failing</strong>: experimente <strong>Retry now</strong>; se continuar a falhar, verifique o acesso da conta no fornecedor."
+    ]
+  },
+  "good": {
+    "title": "Bom saber",
+    "items": [
+      "Um ticket ligado mostra a chave do fornecedor e uma ligação de volta para o item original.",
+      "No modo só de leitura, o fornecedor é dono do estado, do responsável e do título do ticket. Os comentários escritos no Nessie ficam no Nessie.",
+      "A prioridade e os campos personalizados não são escritos de volta no fornecedor.",
+      "Os quadros do GitHub Projects são só de leitura.",
+      "Ao remover um quadro, pode mover as respetivas fontes para outro quadro juntamente com os tickets; consulte <boards>Quadros e tickets</boards>."
+    ]
+  }
+}

@@ -46,6 +46,10 @@
           "label": "Agenti s preglednicima",
           "summary": "Prijavite račun jednom; agenti rade na bilo kojoj web-stranici, s konektorom ili bez njega."
         },
+        "projectManagement": {
+          "label": "Upravljanje projektima",
+          "summary": "Ploče i tiketi na kojima ljudi i agenti rade jedni uz druge."
+        },
         "industries": {
           "label": "Djelatnosti",
           "summary": "Escape roomovi, restorani, arhitekti, graditelji, pivovare i ostali."
@@ -95,6 +99,7 @@
       "crm": "CRM i kanali za kupce",
       "employees": "Digitalni zaposlenici",
       "browsers": "Agenti s preglednicima",
+      "projectManagement": "Upravljanje projektima",
       "industries": "Djelatnosti"
     },
     "documentation": {
@@ -143,10 +148,30 @@
       "title": "Agenti koji koriste preglednik kao i svatko drugi",
       "summary": "Prijavite račun jednom i agenti rade na bilo kojoj web-stranici koju vaša tvrtka koristi, s konektorom ili bez njega."
     },
+    "projectManagement": {
+      "navLabel": "Upravljanje projektima",
+      "title": "Upravljanje projektima s agentima na ploči",
+      "summary": "Ploče i tiketi na kojima ljudi i agenti rade jedni uz druge, uz vidljiv svaki zadatak i svako pravilo postavljeno običnim riječima."
+    },
     "siteAgents": {
       "navLabel": "Postavljanje agenta za stranicu",
       "title": "Site Agent Toolbox",
       "summary": "Kako se digitalni zaposlenik instalira: izvor (origin) stranice, skripta, što smije raditi i tko plaća njegovu upotrebu AI-ja."
+    },
+    "projectsGuide": {
+      "navLabel": "Projekti",
+      "title": "Projekti",
+      "summary": "Izradite projekt, odaberite tko ga može vidjeti i držite njegov posao, dokumente i razgovore na jednom mjestu."
+    },
+    "boardsGuide": {
+      "navLabel": "Ploče i tiketi",
+      "title": "Ploče i tiketi",
+      "summary": "Organizirajte posao projekta u ploče, stupce i tikete te predajte tikete ljudima ili agentima."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "Povezani izvori",
+      "title": "Povezivanje GitHuba, Jire, Lineara ili Trella",
+      "summary": "Prenesite posao iz GitHuba, Jire, Lineara ili Trella na ploču projekta i odaberite smije li ga Nessie mijenjati."
     },
     "installation": {
       "navLabel": "Instalacija",

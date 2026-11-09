@@ -1,0 +1,254 @@
+{
+  "purpose": {
+    "title": "Hvad tavler bruges til",
+    "text": [
+      "En tavle viser et projekts arbejde som opgaver i kolonner, så alle kan se, hvad der venter, hvad der bevæger sig, og hvad der sidder fast. En opgave er ét job med én person eller agent som ansvarlig, og alt om jobbet ligger på opgaven: beskrivelsen, filerne, kommentarerne og tjeklisten."
+    ]
+  },
+  "where": {
+    "title": "Hvor du finder dem",
+    "items": [
+      "Fold et projekt ud i <strong>Projects</strong>, og vælg <strong>Boards</strong>. Hver tavle står nedenunder; projektets standardtavle åbnes først.",
+      "På en telefon åbner du projektet; tavlerne ligger som en stribe øverst på tavlen.",
+      "<strong>Create new</strong> → <strong>Ticket</strong> tilføjer en opgave til et hvilket som helst projekt og en hvilken som helst tavle, uanset hvor du er i appen.",
+      "Søger du efter en opgave på dens titel, åbnes den på sin tavle."
+    ]
+  },
+  "before": {
+    "title": "Før du går i gang",
+    "text": [
+      "Du skal have et projekt; se <projects>Projekter</projects>. Alle, der kan åbne et projekt, kan læse dets tavler. Ændringer af tavler, kolonner, typer, etiketter og felter er forbeholdt projektets medlemmer samt ejere og administratorer i organisationen."
+    ]
+  },
+  "boards": {
+    "title": "Tavler",
+    "text": [
+      "Et projekt kan have flere tavler, for eksempel én pr. team eller én pr. type arbejde. Hver tavle har sine egne kolonner, opgavetyper og etiketter og kun de opgaver, der er lagt på den."
+    ]
+  },
+  "createBoard": {
+    "title": "Opret en tavle",
+    "steps": [
+      "Vælg <strong>+</strong> ud for <strong>Boards</strong> i projektlisten. Du kan også bruge <strong>Configure</strong> → <strong>New board…</strong> på en hvilken som helst tavle eller <strong>New board</strong> under projektets <strong>Settings</strong> → <strong>Boards</strong>.",
+      "Giv den et navn i <strong>Name</strong> og eventuelt et ikon. Ikonet er det, tavlen vises med i projektlisten.",
+      "Under <strong>Columns</strong> starter du med standardkolonnerne eller kopierer kolonnerne fra en anden tavle.",
+      "Vælg <strong>Create board</strong>. Den nye tavle åbnes."
+    ]
+  },
+  "boardSettings": {
+    "title": "Tavleindstillinger",
+    "text": [
+      "Åbn en tavle, og vælg <strong>Configure</strong> → <strong>Board settings…</strong>. Fanerne er <strong>General</strong>, <strong>Columns</strong>, <strong>Watchers</strong>, <strong>Labels</strong>, <strong>Types</strong> og <strong>Connected sources</strong>. Under <strong>General</strong> omdøber du tavlen, skifter dens ikon og vælger <strong>Make default</strong> for at gøre den til den tavle, projektet åbner på."
+    ]
+  },
+  "columns": {
+    "title": "Kolonner",
+    "text": [
+      "Hver kolonne hører til et trin: <strong>To do</strong>, <strong>In progress</strong>, <strong>Review</strong> eller <strong>Done</strong>. Trinnet er det, en opgaves status følger, så agenter og godkendelser bliver ved med at virke, uanset hvad du kalder kolonnen."
+    ],
+    "steps": [
+      "Åbn <strong>Board settings…</strong> → <strong>Columns</strong>.",
+      "Vil du tilføje en, så skriv et navn ud for <strong>Add column</strong>, vælg dens trin, og vælg <strong>Add column</strong>. En emoji er valgfri.",
+      "Omdøb en kolonne ved at redigere dens navn; flyt den med pilene; skift dens trin med menuen ved siden af.",
+      "<strong>Delete</strong> fjerner en kolonne. Dens opgaver flyttes til den første kolonne med samme trin; intet arbejde slettes."
+    ]
+  },
+  "removeBoard": {
+    "title": "Arkivér, flyt eller slet en tavle",
+    "text": [
+      "Vælg <strong>Delete board</strong> under <strong>Board settings…</strong> → <strong>General</strong>, og bestem, hvad der skal ske med opgaverne:"
+    ],
+    "items": [
+      "<strong>Archive board</strong> beholder tavlen og dens opgaver som et skrivebeskyttet arkiv under <strong>Settings</strong> → <strong>Boards</strong> → <strong>Archived boards</strong> og stopper dens synkronisering og planlagte arbejde.",
+      "<strong>Move to another board</strong> flytter alle opgaver og forbundne kilder til den tavle, du vælger, med deres status bevaret, og sletter derefter denne tavle.",
+      "<strong>Delete all tickets</strong> sletter tavlen og alle dens opgaver, kommentarer inklusive, efter en ekstra bekræftelse. Issues i GitHub, Jira, Linear eller Trello røres ikke."
+    ],
+    "after": [
+      "Et projekt har altid mindst én tavle. Når du fjerner standardtavlen, vælger du samtidig den nye standard."
+    ]
+  },
+  "views": {
+    "title": "Visninger og filtre",
+    "text": [
+      "Knapperne øverst på en tavle ændrer det, du ser, aldrig selve arbejdet. De huskes i adressen, så et link, du deler, åbner den samme visning."
+    ],
+    "items": [
+      "<strong>Configure</strong> → <strong>Cards</strong>, <strong>Lines</strong> eller <strong>List</strong>. Cards viser opgaverne i deres kolonner. Lines viser én linje pr. kort. List viser alle opgaver i én liste med hvert epics opgaver under det; <strong>Collapse all</strong> og <strong>Expand all</strong> folder epics sammen og ud.",
+      "Typefilteret (<strong>All types</strong>) viser én opgavetype eller opgaver uden type med <strong>No type</strong>.",
+      "Filteret for ansvarlige (<strong>All assignees</strong>) viser <strong>My issues</strong>, <strong>Unassigned</strong> eller én persons eller agents opgaver.",
+      "<strong>Configure</strong> → <strong>Show archived</strong> tilføjer en sidste kolonne med annulleret, mislykket og arkiveret arbejde."
+    ]
+  },
+  "tickets": {
+    "title": "Opgaver"
+  },
+  "createTicket": {
+    "title": "Opret en opgave",
+    "steps": [
+      "Vælg <strong>New task</strong> på tavlen. Andre steder fra bruger du <strong>Create new</strong> → <strong>Ticket</strong> og vælger projekt og tavle.",
+      "Skriv en titel i <strong>Title</strong>. Alt andet er valgfrit: <strong>Excerpt</strong>, <strong>Description</strong> (indsæt eller træk billeder ind i den), <strong>Type</strong>, <strong>Epic</strong>, <strong>Priority</strong>, <strong>Assignee</strong>, <strong>Deadline</strong>, <strong>Labels</strong> og eventuelle brugerdefinerede felter.",
+      "Vælg <strong>Create task</strong>. Opgaven vises i tavlens første kolonne."
+    ],
+    "after": [
+      "Lukker du dialogen, før opgaven er oprettet, gemmes dit udkast til næste gang."
+    ]
+  },
+  "assign": {
+    "title": "Tildel den til en person eller en agent",
+    "text": [
+      "Åbn opgaven, og vælg en ansvarlig under <strong>Assignee</strong>. Listen indeholder både personer og agenter. En person ser opgaven under <strong>Your work</strong> i projektets oversigt, og punktet <strong>Boards</strong> tæller den med. En agent går i gang med en opgave, når tavlen har en arbejdsgang for den; se <agents>Agenter på tavlen</agents>."
+    ]
+  },
+  "moveTicket": {
+    "title": "Flyt en opgave",
+    "text": [
+      "Træk et kort til en anden kolonne, eller skift <strong>Column</strong> i opgaven. Opgavens status følger kolonnens trin. Træk et kort hen på et andet kort for at samle begge i ét epic."
+    ]
+  },
+  "ticketDetails": {
+    "title": "Kommentarer, filer, dokumenter og etiketter",
+    "text": [
+      "Klik på et kort for at åbne det. Hvert felt gemmes, mens du ændrer det."
+    ],
+    "items": [
+      "<strong>Comments</strong>: skriv i feltet nederst, og vælg <strong>Post</strong>. <strong>Attach</strong> tilføjer en fil, enten som dokument eller som vedhæftet fil. Dine egne kommentarer kan redigeres eller slettes fra deres menu.",
+      "<strong>Attachments</strong>: <strong>Upload file</strong>, eller træk filer hen på listen. Når en fil fjernes, markeres den som fjernet med dit navn og en valgfri begrundelse; den kan stadig downloades.",
+      "<strong>Documents</strong>: link et dokument eller en mappe fra projektets Docs, upload en fil, eller start en <strong>New note</strong> eller et <strong>New spreadsheet</strong>, der hører til opgaven.",
+      "<strong>Labels</strong>: vælg eksisterende etiketter, eller skriv et nyt navn og opret den. <strong>Manage labels…</strong> åbner tavlens etiketindstillinger."
+    ]
+  },
+  "checklist": {
+    "title": "Tjeklister",
+    "text": [
+      "En tjekliste deler en opgave op i trin, hver med plads til det, der blev fundet. Personer og agenter, der arbejder på opgaven, krydser trinnene af undervejs."
+    ],
+    "steps": [
+      "Åbn opgaven, og vælg fanen <strong>Checklist</strong>.",
+      "Giv tjeklisten en titel, og vælg <strong>Create checklist</strong>.",
+      "Skriv hvert trin, og vælg <strong>Add step</strong>. <strong>Edit step</strong> tilføjer instruktioner; pilene ændrer rækkefølgen; <strong>Remove</strong> sletter et trin.",
+      "Kryds et trin af, når det er færdigt, og skriv resultatet under det."
+    ]
+  },
+  "finish": {
+    "title": "Afslut, arkivér eller annullér",
+    "items": [
+      "En opgave er færdig, når den når en <strong>Done</strong>-kolonne.",
+      "<strong>Configure</strong> → <strong>Archive all done</strong> eller <strong>Archive older than a week</strong> rydder færdige opgaver ud af Done. De forbliver færdige og kommer frem igen med <strong>Show archived</strong>, hvor <strong>Unarchive</strong> henter en tilbage.",
+      "<strong>Cancel task</strong> nederst i en opgave tager den af tavlen. En annulleret eller mislykket opgave kan sættes tilbage med <strong>Restore</strong>."
+    ]
+  },
+  "types": {
+    "title": "Opgavetyper og epics",
+    "text": [
+      "En opgavetype siger, hvad en opgave er: en fejl, en funktion, et designjob. Hver tavle har sine egne typer; en ny tavle starter med Bug, Feature og Epic. Du styrer dem under <strong>Board settings…</strong> → <strong>Types</strong>: <strong>New type</strong> tilføjer en med navn, farve og mærke, og hver type kan omdøbes, have farven ændret, flyttes i rækkefølgen eller slettes. Når du sletter en type, bliver du spurgt, hvilken type dens opgaver skal have i stedet."
+    ]
+  },
+  "epics": {
+    "title": "Epics",
+    "text": [
+      "Et epic er en opgave, der rummer andre opgaver på samme tavle, så et større stykke arbejde kan følges samlet. En type er enten en almindelig opgave eller et epic, og det vælges, når typen oprettes."
+    ],
+    "items": [
+      "Vil du lægge en opgave i et epic, så vælg det under <strong>Epic</strong> i opgaven, eller træk dens kort hen på epicets kort.",
+      "Et epic viser <strong>Tickets in this epic</strong> og hvor mange der er færdige. <strong>Add ticket</strong> opretter en ny opgave i det; <strong>Add existing…</strong> henter en opgave, der allerede er på tavlen.",
+      "Et epic kan ikke ligge i et andet epic."
+    ]
+  },
+  "labels": {
+    "title": "Etiketter",
+    "text": [
+      "Etiketter er mærker til at sortere opgaver efter: en butik, en kunde, et team. De hører til tavlen. Tilføj dem fra en opgave eller under <strong>Board settings…</strong> → <strong>Labels</strong> med <strong>New label</strong>, hvor hver enkelt kan omdøbes, have farven ændret eller slettes."
+    ]
+  },
+  "fields": {
+    "title": "Brugerdefinerede felter",
+    "text": [
+      "Brugerdefinerede felter registrerer alt det, en opgave har brug for ud over titel, prioritet og deadline, for eksempel et budget, en butik eller et link. De hører til projektet, så en opgave har de samme felter på alle tavler."
+    ],
+    "steps": [
+      "Åbn projektets <strong>Settings</strong> → <strong>Fields</strong>, eller <strong>Manage fields…</strong> i en hvilken som helst opgave.",
+      "Skriv et navn ud for <strong>Add field</strong>, vælg dets type — <strong>Text</strong>, <strong>Number</strong>, <strong>Date</strong>, <strong>Link</strong>, <strong>Choice</strong>, <strong>Multiple choice</strong> eller <strong>Person</strong> — og vælg <strong>Add field</strong>.",
+      "Ved et valgfelt tilføjer du mulighederne. Slå <strong>Show on card</strong> til for at se værdien på tavlen."
+    ],
+    "after": [
+      "Et felts type kan ikke ændres, når feltet først findes; tilføj i stedet et nyt felt. Sletter du et felt, fjernes dets værdi fra alle opgaver i projektet."
+    ]
+  },
+  "agents": {
+    "title": "Agenter på tavlen",
+    "text": [
+      "Agenter arbejder med opgaver, som mennesker gør: de læser opgaven og projektets dokumenter, kommenterer, vedhæfter det, de laver, krydser tjeklisten af og flytter kortet. Det, der sætter dem i gang, er en arbejdsgang på tavlen, skrevet én gang med almindelige ord.",
+      "Opgavearbejde, der kører på dine computere, for eksempel kodning, er beskrevet i <development>Udvikling</development>."
+    ]
+  },
+  "projectManager": {
+    "title": "Sæt en arbejdsgang op med Project Manager",
+    "steps": [
+      "Åbn tavlen, og vælg <strong>Configure</strong> → <strong>Board settings…</strong>.",
+      "Vælg <strong>Set up with Project Manager</strong> under <strong>Project Manager</strong> på fanen <strong>General</strong>. Din private samtale med Project Manager åbnes, og den kender allerede tavlen.",
+      "Fortæl den, hvilke opgaver agenterne skal tage, og hvordan: for eksempel \"når en Design-opgave tildeles Copywriter, så skriv teksten og flyt den til Review\" eller \"enhver opgave, der lander i To do på denne tavle, går til Supplier scout\".",
+      "Project Manager sætter arbejdsgangen op og fortæller dig, hvad den har gemt."
+    ],
+    "after": [
+      "En kolonne, hvis opgaver en agent tager, viser <strong>Agent workflow</strong> og agentens navn. Et kort, som en agent arbejder på, viser det, og opgaven viser agentens fremskridt. Flytter du opgaven til Done eller tildeler den en anden, stopper agentens arbejde med den. Kun en persons handling på tavlen sætter nyt arbejde i gang; en agent starter aldrig sig selv."
+    ]
+  },
+  "words": {
+    "title": "Hvad ordene betyder",
+    "items": [
+      "<strong>To do</strong>, <strong>In progress</strong>, <strong>Review</strong>, <strong>Done</strong>: de fire trin, en kolonne kan høre til.",
+      "<strong>Priority</strong>: <strong>Low</strong>, <strong>Medium</strong>, <strong>High</strong> eller <strong>Urgent</strong>.",
+      "<strong>Default</strong>-tavle: den tavle, projektet åbner på, og hvor opgaver oprettet uden tavle havner.",
+      "<strong>Archived</strong>: færdigt arbejde flyttet ud af Done eller en tavle, der er gemt skrivebeskyttet.",
+      "<strong>Awaiting approval</strong>: en agent har bedt en person godkende et trin, før den fortsætter."
+    ]
+  },
+  "good": {
+    "title": "Godt at vide",
+    "items": [
+      "En tavle viser op til 500 opgaver, de senest opdaterede først, og siger det, når der er flere.",
+      "Opgaver annulleres eller arkiveres; de slettes ikke én ad gangen. At slette alle en tavles opgaver er et valg under <strong>Delete board</strong>.",
+      "En opgave bliver på sin tavle. Vil du flytte alle opgaver til en anden tavle, så brug <strong>Move to another board</strong>, når du fjerner en tavle.",
+      "Etiketter og typer hører til en tavle; brugerdefinerede felter hører til hele projektet.",
+      "Arbejde fra GitHub, Jira, Linear eller Trello kan også vises på en tavle; se <sources>Forbind GitHub, Jira, Linear eller Trello</sources>."
+    ]
+  },
+  "figures": {
+    "board": {
+      "alt": "En tavle kaldet Launch board med fire kolonner, To do, In progress, Review og Done. Kortene viser deres type, etiketter, et budget, den ansvarlige — en person eller en agent som Copywriter — antal kommentarer og deadlines. Epics som Menu photography samler deres opgaver i hver kolonne.",
+      "caption": "En tavle i visningen Cards. Epics samler deres opgaver i hver kolonne."
+    },
+    "phone": {
+      "alt": "Den samme tavle på en telefon: tavlens navn, New task, en stribe med de to tavler og kortene i kolonnen To do.",
+      "caption": "På en telefon ligger tavlerne som en stribe øverst."
+    },
+    "newBoard": {
+      "alt": "Dialogen New board med feltet Name og et ikon, valget Columns sat til Start with the default columns og knappen Create board.",
+      "caption": "En tavle oprettes."
+    },
+    "columns": {
+      "alt": "Fanen Columns i tavleindstillingerne: To do, In progress, Review og Done, hver med en emoji, et navn, et trin og Delete, og en række til at tilføje en kolonne.",
+      "caption": "Board settings → Columns."
+    },
+    "list": {
+      "alt": "Visningen List: hver opgave på én linje med type, kolonne, ansvarlig, prioritet og deadline; opgaverne i epics Allergen labels og Menu photography er rykket ind under dem.",
+      "caption": "Visningen List lægger hvert epics opgaver under det."
+    },
+    "ticket": {
+      "alt": "En åben opgave, Write the menu descriptions: titel, uddrag, beskrivelse, dokumenter, en vedhæftet PDF og kommentarer fra Maya, agenten Copywriter og Tom; til højre type, epic, prioritet, den ansvarlige Copywriter, deadline, kolonne, etiketter og brugerdefinerede felter.",
+      "caption": "En opgave tildelt en agent, med samtalen om den."
+    },
+    "checklist": {
+      "alt": "Opgavens fane Checklist med titlen Menu copy og fire trin; de to første er krydset af og har noter om, hvad der blev fundet.",
+      "caption": "En tjekliste med to trin færdige."
+    },
+    "fields": {
+      "alt": "Projektets brugerdefinerede felter: Budget (€) som tal, Shop som valg med Harbour Street, Old Town og Both shops, og Recipe sheet som link, hver med en Show on card-kontakt.",
+      "caption": "Settings → Fields."
+    },
+    "projectManager": {
+      "alt": "Fanen General i tavleindstillingerne med tavlens navn, ikon, en bemærkning om, at dette er standardtavlen, afsnittet Project Manager med knappen Set up with Project Manager, og Delete board.",
+      "caption": "Board settings → General, hvor Project Manager findes."
+    }
+  }
+}

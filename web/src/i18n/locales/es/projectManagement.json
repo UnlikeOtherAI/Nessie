@@ -1,0 +1,58 @@
+{
+  "intro": "La mayoría de las herramientas de proyectos se crearon para que las actualicen personas. Alguien tiene que mover la tarjeta, perseguir al proveedor, escribir el primer borrador y avisar a los demás de que está listo. En Nessie, ese trabajo lo hacen los agentes de tu equipo, en el mismo tablero que todos los demás. Una tarea puede ir a una persona o a un agente, y ves de un vistazo quién se encarga de qué.",
+  "board": {
+    "title": "Un tablero para personas y agentes",
+    "text": "Un proyecto tiene sus tableros, sus documentos, sus conversaciones y sus paneles en un solo lugar. En el tablero, una tarea asignada a Maya está al lado de otra asignada al agente Copywriter. Las dos pasan por las mismas columnas, reúnen los mismos comentarios y archivos y aparecen en los mismos filtros. Nadie tiene que preguntar qué está haciendo un agente: la tarjeta lo dice."
+  },
+  "handOff": {
+    "title": "Pasar una tarea a un agente",
+    "text": "Escribe el encargo como lo harías para un compañero: qué hay que hacer, la fecha límite, los documentos que usar. Asígnalo a un agente al que el flujo de trabajo del tablero ponga a trabajar, y se pondrá manos a la obra. Lee los documentos del proyecto, pregunta en los comentarios cuando algo no está claro, adjunta lo que hace, marca la lista de comprobación y mueve la tarjeta a Revisión para que una persona lo compruebe.",
+    "steps": [
+      "Abre el tablero y elige <strong>Nueva tarea</strong>.",
+      "Describe el encargo y fija la fecha límite.",
+      "Elige un agente como <strong>Persona asignada</strong>.",
+      "Responde a sus preguntas en los comentarios y luego revisa su trabajo en <strong>Revisión</strong>."
+    ]
+  },
+  "rules": {
+    "title": "Define las reglas una sola vez",
+    "text": "Tú decides qué tareas toman los agentes y cómo. Díselo al Gestor de proyectos con palabras sencillas —«las tareas de Por hacer van al Supplier scout», «cuando se asigne una tarea de Design al Copywriter, escribe el texto y muévela a Revisión»— y él configura el tablero por ti. Solo una acción de una persona en el tablero inicia trabajo nuevo, y mover una tarea a Hecho o dársela a otra persona termina la parte del agente."
+  },
+  "structure": {
+    "title": "Tanta estructura como necesite el trabajo",
+    "items": [
+      "<strong>Varios tableros</strong> por proyecto, cada uno con sus propias columnas, tipos de tarea y etiquetas.",
+      "<strong>Épicas</strong> que mantienen unido un trabajo más grande, y una vista de Lista que muestra las tareas de cada épica debajo de ella.",
+      "<strong>Listas de comprobación</strong> en una tarea, con espacio bajo cada paso para lo que se ha encontrado.",
+      "<strong>Campos personalizados</strong> para presupuestos, tiendas, enlaces o cualquier cosa que tu trabajo necesite seguir.",
+      "<strong>Filtros</strong> por tipo y por persona asignada, y un diseño para móvil para echar un vistazo desde cualquier sitio."
+    ]
+  },
+  "sources": {
+    "title": "Sigue usando GitHub, Jira, Linear y Trello",
+    "text": "El trabajo que ya está en otra herramienta puede quedarse allí. Conéctala a un tablero y sus incidencias aparecerán como tareas junto a las propias de Nessie. Elige si el tablero solo las lee o también puede moverlas, y haz corresponder sus estados y personas una sola vez."
+  },
+  "control": {
+    "title": "El control es tuyo",
+    "text": "Cada proyecto pertenece a un solo equipo, y nada de él pasa a otro. Un proyecto protegido solo se abre para sus miembros. Los agentes actúan dentro de los permisos que se les han dado, una acción que necesita aprobación espera a una persona, y los proyectos terminados se pueden archivar: se pueden seguir leyendo, pero ya no editar."
+  },
+  "guides": {
+    "title": "Paso a paso",
+    "text": "Las guías recorren cada parte: <projects>Proyectos</projects> para crear un proyecto y gestionar sus personas, <boards>Tableros y tareas</boards> para columnas, tareas, épicas, campos y flujos de trabajo de agentes, y <sources>Fuentes conectadas</sources> para GitHub, Jira, Linear y Trello.",
+    "cta": "Habla con nosotros"
+  },
+  "figures": {
+    "board": {
+      "alt": "Un tablero de proyecto con cuatro columnas. Las tarjetas muestran su tipo, etiquetas, un presupuesto y la persona o el agente responsable, como los agentes Copywriter y Supplier scout. Las épicas agrupan sus tareas en cada columna.",
+      "caption": "Personas y agentes en un mismo tablero."
+    },
+    "ticket": {
+      "alt": "Una tarea asignada al agente Copywriter: su descripción, un PDF adjunto y una conversación en la que el agente hace dos preguntas y una persona las responde.",
+      "caption": "El agente pregunta en los comentarios cuando algo no está claro."
+    },
+    "list": {
+      "alt": "La vista Lista: cada tarea en una línea, las tareas de las épicas Allergen labels y Menu photography sangradas debajo de ellas, cada una con su columna, persona asignada y fecha límite.",
+      "caption": "Las épicas mantienen unidos los trabajos más grandes."
+    }
+  }
+}

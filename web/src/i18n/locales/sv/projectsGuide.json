@@ -1,0 +1,154 @@
+{
+  "purpose": {
+    "title": "Vad projekt är till för",
+    "text": [
+      "Ett projekt samlar ett arbete från början till slut: dess tavlor och ärenden, dokument, konversationer och dashboards. Människor och agenter arbetar i det sida vid sida, och alla som öppnar det ser samma bild av vad som är klart, vad som är försenat och vem som har vad."
+    ]
+  },
+  "where": {
+    "title": "Var du hittar dem",
+    "items": [
+      "<strong>Projects</strong> i huvudnavigeringen listar projekten i ditt team. Fäll ut ett projekt för att nå <strong>Overview</strong>, <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong> och <strong>Settings</strong>.",
+      "<strong>Browse all projects</strong>, under listan, visar alla projekt i din organisation, även dem du inte är med i.",
+      "<strong>New project</strong>, under listan, och <strong>Create new</strong> → <strong>Project</strong> startar båda ett nytt projekt.",
+      "På en telefon öppnar du projektets tavla genom att trycka på projektet; de andra delarna finns i samma lista."
+    ]
+  },
+  "before": {
+    "title": "Innan du börjar",
+    "text": [
+      "Du behöver vara inloggad i ett team. Ett projekt tillhör teamet du arbetar i, och inget i det visas för andra team."
+    ]
+  },
+  "create": {
+    "title": "Skapa ett projekt",
+    "steps": [
+      "Välj <strong>New project</strong> i <strong>Projects</strong>.",
+      "Ge projektet ett namn under <strong>Name</strong>.",
+      "Välj synlighet under <strong>Visibility</strong>: <strong>Public</strong> eller <strong>Protected</strong>. Du kan ändra det senare.",
+      "Välj <strong>Create project</strong>."
+    ],
+    "after": [
+      "Det nya projektet har en tavla, <strong>Main board</strong>, med kolumnerna To do, In progress, Review och Done och ärendetyperna Bug, Feature och Epic. Du kan byta namn på eller ändra vilken som helst av dem; se <boards>Tavlor och ärenden</boards>."
+    ]
+  },
+  "overview": {
+    "title": "Översikten",
+    "text": [
+      "<strong>Overview</strong> är projektets förstasida. Rutorna där öppnar <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Channels</strong>, <strong>People</strong> och <strong>Settings</strong>, var och en med en kort sammanfattning: öppna ärenden, när dokumenten senast ändrades, hur många kanaler och personer det finns.",
+      "Under rutorna listar <strong>Your work</strong> de öppna ärenden som är tilldelade dig, med räknare för <strong>Overdue</strong>, <strong>Urgent</strong>, <strong>Failed</strong> och <strong>Awaiting approval</strong>. <strong>Latest documents</strong> listar det som skrevs eller ändrades senast."
+    ]
+  },
+  "people": {
+    "title": "Personer och synlighet",
+    "text": [
+      "Medlemmar är de personer som arbetar i projektet. Alla medlemmar, och alla ägare och administratörer i organisationen, kan ändra projektet: dess inställningar, personer, tavlor, kolumner och fält."
+    ]
+  },
+  "addPeople": {
+    "title": "Lägg till eller ta bort personer",
+    "steps": [
+      "Öppna projektets <strong>Settings</strong> och välj <strong>People</strong>. <strong>Members</strong> högst upp på de flesta projektsidor öppnar samma lista.",
+      "Under <strong>Add to this project</strong> letar du upp personen och väljer <strong>Add</strong>.",
+      "För att ta bort någon väljer du <strong>Remove from project</strong> bredvid personens namn."
+    ],
+    "after": [
+      "Om projektet speglar ett team från din inloggningstjänst hanteras dess personer där, och listan talar om det."
+    ]
+  },
+  "visibility": {
+    "title": "Offentligt eller skyddat",
+    "items": [
+      "<strong>Public</strong>: alla i organisationen kan hitta projektet och öppna det.",
+      "<strong>Protected</strong>: bara medlemmar och administratörer kan öppna det. Alla andra ser det med ett lås i <strong>Browse all projects</strong>, med namn, beskrivning och medlemmar, så att de vet vem de ska fråga."
+    ],
+    "after": [
+      "Ändra det under <strong>Settings</strong> → <strong>General</strong> → <strong>Visibility</strong>. Sidan förklarar vad ändringen innebär så fort du gör den."
+    ]
+  },
+  "agents": {
+    "title": "Agenter i ett projekt",
+    "text": [
+      "Agenter är inte medlemmar; de arbetar i ett projekt genom det du ger dem. Tilldela ett ärende till en agent, lägg till en agent i någon av projektets kanaler, eller låt Project Manager sätta upp en tavla så att agenter plockar upp arbete på egen hand. <boards>Tavlor och ärenden</boards> förklarar vart och ett av sätten.",
+      "Kodarbete som agenter utför på dina datorer beskrivs i <development>Utveckling</development>. Datorer som delas med projektet listas under <strong>Settings</strong> → <strong>Computers</strong>."
+    ]
+  },
+  "docs": {
+    "title": "Dokument, konversationer och dashboards",
+    "items": [
+      "<strong>Docs</strong> är projektets eget dokumentutrymme: anteckningar, kalkylblad, filer och mappar. Alla som kan öppna projektet kan läsa dem, och agenter som arbetar med projektets ärenden kan använda dem.",
+      "<strong>Channels</strong> på översikten öppnar projektets mest aktiva konversation. För att lägga till en kanal går du till <strong>Channels</strong> i huvudnavigeringen, öppnar menyn på projektets rad och väljer <strong>Add channel to project</strong>.",
+      "<strong>Dashboards</strong> visar aktuella siffror från de tjänster som projektet är kopplat till. Börja med <strong>Blank dashboard</strong>, eller beskriv vad du vill ha med <strong>Ask Dashboard Designer</strong>."
+    ]
+  },
+  "general": {
+    "title": "Namn, beskrivning och bild",
+    "text": [
+      "Under <strong>Settings</strong> → <strong>General</strong> finns projektets <strong>Name</strong>, <strong>Description</strong> och <strong>Project picture</strong>: en emoji eller ett uppladdat foto. Ändringarna sparas medan du gör dem. Alla i organisationen kan läsa namnet, beskrivningen och medlemmarna, även för ett skyddat projekt."
+    ]
+  },
+  "shortcut": {
+    "title": "Lägg till en genväg",
+    "steps": [
+      "Öppna projektets <strong>Settings</strong> → <strong>General</strong>.",
+      "Slå på <strong>Add to sidebar/tab bar</strong>."
+    ],
+    "after": [
+      "Projektet har nu en egen plats i ditt sidofält, eller i flikfältet på en telefon, med sin bild. Genvägen är bara din: den ändrar ingen annans navigering, och du behöver inte kunna redigera projektet för att lägga till den. Ett projekt som arkiveras, eller som du inte längre kan öppna, försvinner därifrån."
+    ]
+  },
+  "archive": {
+    "title": "Arkivera ett projekt",
+    "steps": [
+      "Öppna menyn på projektets rad i <strong>Projects</strong>.",
+      "Välj <strong>Archive project</strong> och bekräfta med <strong>Archive project</strong>."
+    ],
+    "after": [
+      "Ett arkiverat projekt flyttas till <strong>Archived projects</strong> längst ned i listan. Allt i det går fortfarande att läsa, men ingen kan redigera det eller lägga till dokument, tavlor eller dashboards, och dess dashboards behåller den data de hade. För att ta tillbaka det öppnar du menyn på dess rad där och väljer <strong>Restore</strong>."
+    ]
+  },
+  "delete": {
+    "title": "Ta bort ett projekt",
+    "steps": [
+      "Öppna projektets <strong>Settings</strong> → <strong>General</strong>.",
+      "Under <strong>Delete project</strong> väljer du <strong>Delete project</strong> och sedan <strong>Delete</strong>."
+    ],
+    "after": [
+      "En borttagning går inte att ångra. Nessie vägrar så länge projektet fortfarande innehåller dokument eller har datorer delade med sig, och länkar dig till vart och ett, så att inget går förlorat av misstag. Ett projekt som speglar ett team kan inte tas bort. Om du bara vill få undan det kan du arkivera det i stället."
+    ]
+  },
+  "words": {
+    "title": "Vad orden betyder",
+    "items": [
+      "<strong>Medlem</strong>: en person som har lagts till i projektet. Medlemmar kan ändra det.",
+      "<strong>Public</strong> och <strong>Protected</strong>: vem som kan öppna projektet, enligt ovan.",
+      "<strong>Starred</strong>: projekt du har stjärnmärkt, som ligger överst i din lista.",
+      "<strong>Archived</strong>: skrivskyddat tills någon återställer det."
+    ]
+  },
+  "good": {
+    "title": "Bra att veta",
+    "items": [
+      "Ett projekt tillhör ett team. Team i en organisation är åtskilda: ett annat team ser aldrig dina projekt, inte ens dess administratörer.",
+      "Bara medlemmar, samt organisationens ägare och administratörer, kan ändra ett projekt. Alla andra som kan öppna det kan läsa det och arbeta med de ärenden de får."
+    ]
+  },
+  "figures": {
+    "overview": {
+      "alt": "Ett projekts översikt: listan Projects till vänster med projektet utfällt i Overview, Boards, Docs, Dashboards och Settings, och till höger rutor för Boards, Docs, Dashboards, Channels, People och Settings ovanför personens arbete och de senaste dokumenten.",
+      "caption": "Ett projekts översikt, med dess delar i listan Projects."
+    },
+    "create": {
+      "alt": "Dialogrutan Create a project med fältet Name, valet Visibility inställt på Public och knappen Create project.",
+      "caption": "Ett projekt skapas."
+    },
+    "people": {
+      "alt": "Projektets inställningar för People: tre medlemmar med e-postadresser och en knapp för att ta bort dem, och under dem Add to this project med knappen Add.",
+      "caption": "Settings → People."
+    },
+    "archive": {
+      "alt": "En dialogruta med rubriken Archive Spring menu launch? som förklarar att allt fortfarande går att bläddra i men att ingen kan redigera, med knapparna Cancel och Archive project.",
+      "caption": "Arkivering håller allt läsbart."
+    }
+  }
+}

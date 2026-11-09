@@ -1,0 +1,92 @@
+{
+  "purpose": {
+    "title": "Mihin yhdistettyjä lähteitä käytetään",
+    "text": [
+      "Jos työsi on jo GitHubissa, Jirassa, Linearissa tai Trellossa, sitä ei tarvitse siirtää. Yhdistä se tauluun, niin sen issuet näkyvät siellä tiketteinä Nessien omien rinnalla, ja ihmiset ja agentit työskentelevät yhdeltä taululta. Sinä päätät, lukeeko taulu niitä vain vai voiko se myös muuttaa niitä."
+    ]
+  },
+  "where": {
+    "title": "Mistä ne löytyvät",
+    "items": [
+      "Taululla: <strong>Configure</strong> → <strong>Board settings…</strong> → <strong>Connected sources</strong>.",
+      "Taululla, jolla on lähteitä, <strong>Configure</strong> listaa myös jokaisen lähteen <strong>Sync</strong>-valinnan kera ja kertoo, milloin se viimeksi päivittyi."
+    ]
+  },
+  "before": {
+    "title": "Ennen kuin aloitat",
+    "items": [
+      "Sinun on oltava projektin jäsen tai organisaation omistaja tai ylläpitäjä.",
+      "Tarvitset palveluntarjoajalta tilin, joka näkee työn. Synkronointi toimii sinun nimissäsi, joten taulu näyttää sen, minkä tilisi näkee.",
+      "Luo GitHubia varten klassinen henkilökohtainen käyttöoikeustunnus (personal access token), jolla on oikeudet <code>repo</code>, <code>read:project</code> ja <code>read:org</code>. Lisää <code>admin:repo_hook</code> reaaliaikaisia päivityksiä varten; ilman sitä Nessie tarkistaa muutokset säännöllisin väliajoin."
+    ]
+  },
+  "connect": {
+    "title": "Lähteen yhdistäminen",
+    "steps": [
+      "Avaa <strong>Board settings…</strong> → <strong>Connected sources</strong> ja valitse <strong>Connect a source</strong>.",
+      "Valitse kohdassa <strong>Account</strong> jo yhdistämäsi tili tai yhdistä uusi: kirjaudu palveluntarjoajalle valinnalla <strong>Sign in to</strong>, liitä avain tai GitHubin kohdalla liitä <strong>Personal access token</strong>.",
+      "Valitse kohdassa <strong>What to bring in</strong> repositorio, projekti, taulu tai tiimi.",
+      "Valitse <strong>Add source</strong>. Ensimmäinen synkronointi alkaa, ja työ ilmestyy taululle."
+    ],
+    "after": [
+      "Taululla voi olla useampi lähde, ja sen omat Nessie-tiketit pysyvät taululla niiden rinnalla."
+    ]
+  },
+  "mapping": {
+    "title": "Tilojen, kenttien ja ihmisten yhdistäminen",
+    "text": [
+      "Ensimmäisen synkronoinnin jälkeen lähteen asetukset näyttävät, mitä Nessie löysi, ja sinä päätät, minne kukin osa menee:"
+    ],
+    "items": [
+      "<strong>States</strong>: mihin sarakkeen vaiheeseen kukin palveluntarjoajan tila kuuluu. Valitse jokaiselle sarakkeelle yksi <strong>Default</strong>, jotta Nessie tietää, mitä tilaa käyttää, kun korttia siirretään.",
+      "<strong>Fields</strong>: tuodaanko kukin palveluntarjoajan kenttä, esimerkiksi tunnisteina, vai jätetäänkö se tuomatta (<strong>Not imported</strong>).",
+      "<strong>People</strong>: kuka palveluntarjoajan puolella on kuka Nessiessä. Ihmiset yhdistetään sähköpostiosoitteella (<strong>Matched by email</strong>), kun palveluntarjoaja jakaa osoitteen; valitse loput itse. Jokainen, joka jää tilaan <strong>Not linked</strong>, näkyy kortilla palveluntarjoajan antamalla nimellä.",
+      "<strong>Write mode</strong>: <strong>Read only</strong> jättää palveluntarjoajan päättämään, joten siirto, joka muuttaisi tiketin vaihetta, estetään. <strong>Read & write</strong> antaa taululla tehdyn siirron siirtää issuen myös palveluntarjoajalla sen tilin nimissä, joka lähteen yhdisti."
+    ]
+  },
+  "sync": {
+    "title": "Pidä tiedot ajan tasalla",
+    "text": [
+      "Jokainen lähde kertoo, miten se pysyy ajan tasalla: <strong>Live updates</strong>, <strong>Checks every</strong> muutaman minuutin välein tai <strong>Manual sync only</strong>. <strong>Sync now</strong> hakee muutokset heti. Jos jokin menee vikaan, lähde kertoo mikä ja tarjoaa korjauksen vieressä: <strong>Reconnect</strong>, <strong>Connect as me</strong>, <strong>Edit the mapping below</strong> tai <strong>Retry now</strong>. <strong>Pause</strong> ja <strong>Resume</strong> pysäyttävät ja jatkavat synkronointia."
+    ]
+  },
+  "watchers": {
+    "title": "Ilmoita ihmisille, kun yhdistetty työ muuttuu",
+    "text": [
+      "<strong>Board settings…</strong> → <strong>Watchers</strong> nimeää ihmiset, jotka saavat hälytyksen, kun yhdistetty tiketti siirretään tai osoitetaan toiselle palveluntarjoajalla sen ensimmäisen tuonnin jälkeen. Nessiessä tehdyt muutokset ja Nessien omat tiketit eivät lähetä heille hälytyksiä."
+    ]
+  },
+  "linear": {
+    "title": "Linear-tiimit usealla taululla",
+    "text": [
+      "Linear-yhteys voi tuoda koko tiimin tai valitut Linear-projektit ja lähettää kunkin projektin omalle taululleen, tässä tai toisessa projektissa. Vain Linear-tilin yhdistänyt henkilö voi määrittää tämän. Näillä tauluilla Linear hallitsee sarakkeita: niiden nimet, järjestys ja uudet tilat seuraavat Linearia, ja siirrot käyttävät täsmälleen vastaavaa Linear-tilaa."
+    ]
+  },
+  "remove": {
+    "title": "Lähteen poistaminen",
+    "text": [
+      "Valitse lähteestä <strong>Remove</strong>. Sen tiketit jäävät taululle tavallisina tiketteinä eivätkä enää päivity. Palveluntarjoajalta ei poisteta mitään."
+    ]
+  },
+  "words": {
+    "title": "Mitä sanat tarkoittavat",
+    "items": [
+      "<strong>Ready</strong>: synkronointi toimii normaalisti.",
+      "<strong>Paused</strong>: synkronointi on pysäytetty, kunnes joku jatkaa sitä.",
+      "<strong>The provider stopped accepting this connection</strong>: kirjaudu uudelleen valinnalla <strong>Reconnect</strong>.",
+      "<strong>Its account owner is no longer an active member</strong>: joku muu yhdistää lähteen valinnalla <strong>Connect as me</strong>.",
+      "<strong>Something in its mapping needs a decision</strong>: uusi tila tai kenttä tarvitsee paikan.",
+      "<strong>Syncing keeps failing</strong>: kokeile valintaa <strong>Retry now</strong>; jos virhe toistuu, tarkista tilin käyttöoikeudet palveluntarjoajalla."
+    ]
+  },
+  "good": {
+    "title": "Hyvä tietää",
+    "items": [
+      "Yhdistetty tiketti näyttää palveluntarjoajan tunnisteen ja linkin takaisin issueen.",
+      "Vain luku -tilassa palveluntarjoaja omistaa tiketin tilan, vastuuhenkilön ja otsikon. Nessiessä kirjoitetut kommentit pysyvät Nessiessä.",
+      "Prioriteettia ja mukautettuja kenttiä ei kirjoiteta takaisin palveluntarjoajalle.",
+      "GitHub Projects -taulut ovat vain luku -tilassa.",
+      "Taulua poistettaessa sen lähteet voi siirtää tikettien mukana toiselle taululle; katso <boards>Taulut ja tiketit</boards>."
+    ]
+  }
+}

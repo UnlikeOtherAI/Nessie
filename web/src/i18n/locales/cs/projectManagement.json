@@ -1,0 +1,58 @@
+{
+  "intro": "Většina nástrojů pro řízení projektů počítá s tím, že je budou aktualizovat lidé. Někdo musí přesunout kartu, popohnat dodavatele, napsat první verzi a dát ostatním vědět, že je hotovo. V Nessie tuhle práci dělají agenti vašeho týmu, na stejné nástěnce jako všichni ostatní. Úkol může dostat člověk i agent a na první pohled vidíte, kdo má co na starosti.",
+  "board": {
+    "title": "Jedna nástěnka pro lidi i agenty",
+    "text": "Projekt má své nástěnky, dokumenty, konverzace i řídicí panely na jednom místě. Na nástěnce leží úkol přiřazený Maye vedle úkolu přiřazeného agentovi Copywriter. Oba procházejí stejnými sloupci, sbírají stejné komentáře a soubory a objevují se ve stejných filtrech. Nikdo se nemusí ptát, co agent dělá: karta to říká sama."
+  },
+  "handOff": {
+    "title": "Předejte úkol agentovi",
+    "text": "Zadání napište tak, jako byste ho psali kolegovi: co je potřeba udělat, termín, dokumenty, ze kterých vycházet. Přiřaďte ho agentovi, kterého pracovní postup nástěnky zapojuje, a ten se do práce pustí. Přečte si dokumenty projektu, v komentářích se zeptá, když mu něco není jasné, připojí, co vytvořil, odškrtá kontrolní seznam a přesune kartu do Kontroly, aby ji zkontroloval člověk.",
+    "steps": [
+      "Otevřete nástěnku a zvolte <strong>Nový úkol</strong>.",
+      "Popište práci a nastavte termín.",
+      "Jako <strong>Přiřazeno</strong> vyberte agenta.",
+      "Odpovězte na jeho otázky v komentářích a pak jeho práci zkontrolujte ve fázi <strong>Kontrola</strong>."
+    ]
+  },
+  "rules": {
+    "title": "Pravidla nastavíte jednou",
+    "text": "Vy rozhodujete, které úkoly agenti berou a jak. Řekněte to Projektovému manažerovi obyčejnými slovy — „úkoly ve sloupci K udělání jdou k Supplier scoutovi“, „když je úkol typu Design přiřazen Copywriterovi, napiš texty a přesuň ho do Kontroly“ — a on vám nástěnku nastaví. Novou práci spouští jen akce člověka na nástěnce a přesunem úkolu do Hotovo nebo jeho předáním někomu jinému podíl agenta končí."
+  },
+  "structure": {
+    "title": "Tolik struktury, kolik práce potřebuje",
+    "items": [
+      "<strong>Několik nástěnek</strong> v projektu, každá s vlastními sloupci, typy úkolů a štítky.",
+      "<strong>Epicy</strong>, které drží pohromadě větší práci, a zobrazení Seznam, které úkoly každého epicu ukazuje pod ním.",
+      "<strong>Kontrolní seznamy</strong> v úkolu, s místem pod každým krokem pro to, co se zjistilo.",
+      "<strong>Vlastní pole</strong> pro rozpočty, prodejny, odkazy nebo cokoli dalšího, co vaše práce potřebuje sledovat.",
+      "<strong>Filtry</strong> podle typu a přiřazení a rozvržení pro telefon, abyste měli přehled odkudkoli."
+    ]
+  },
+  "sources": {
+    "title": "GitHub, Jira, Linear i Trello zůstávají",
+    "text": "Práce, která už žije v jiném nástroji, tam může zůstat. Připojte ho k nástěnce a jeho položky se objeví jako úkoly vedle vlastních úkolů Nessie. Zvolte, zda je nástěnka jen čte, nebo je může i přesouvat, a jednou spárujte jejich stavy a lidi."
+  },
+  "control": {
+    "title": "Kontrolu máte vy",
+    "text": "Každý projekt patří jednomu týmu a nic z něj se nedostane do jiného. Chráněný projekt se otevře jen jeho členům. Agenti jednají v rámci práv, která dostali, akce vyžadující schválení počká na člověka a dokončené projekty lze archivovat: zůstanou ke čtení, ale už je nejde upravovat."
+  },
+  "guides": {
+    "title": "Krok za krokem",
+    "text": "Návody provedou každou částí: <projects>Projekty</projects> popisují vytvoření projektu a správu jeho lidí, <boards>Nástěnky a úkoly</boards> sloupce, úkoly, epicy, pole a pracovní postupy agentů a <sources>Připojené zdroje</sources> GitHub, Jiru, Linear a Trello.",
+    "cta": "Napište nám"
+  },
+  "figures": {
+    "board": {
+      "alt": "Nástěnka projektu se čtyřmi sloupci. Karty ukazují typ, štítky, rozpočet a odpovědného člověka nebo agenta, například agenty Copywriter a Supplier scout. Epicy seskupují své úkoly v každém sloupci.",
+      "caption": "Lidé a agenti na jedné nástěnce."
+    },
+    "ticket": {
+      "alt": "Úkol přiřazený agentovi Copywriter: jeho popis, připojené PDF a konverzace, ve které agent položí dvě otázky a člověk na ně odpoví.",
+      "caption": "Když agentovi něco není jasné, zeptá se v komentářích."
+    },
+    "list": {
+      "alt": "Zobrazení Seznam: každý úkol na jednom řádku, úkoly epiců Allergen labels a Menu photography odsazené pod nimi, každý se sloupcem, přiřazenou osobou a termínem.",
+      "caption": "Epicy drží větší práci pohromadě."
+    }
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "purpose": {
+    "title": "Para qué sirven las fuentes conectadas",
+    "text": [
+      "Si tu trabajo ya está en GitHub, Jira, Linear o Trello, no tienes que moverlo. Conéctalo a un tablero y sus incidencias aparecerán allí como tareas junto a las propias de Nessie, para que personas y agentes trabajen desde un solo tablero. Tú decides si el tablero solo las lee o también puede cambiarlas."
+    ]
+  },
+  "where": {
+    "title": "Dónde encontrarlas",
+    "items": [
+      "En el tablero: <strong>Configurar</strong> → <strong>Ajustes del tablero…</strong> → <strong>Fuentes conectadas</strong>.",
+      "En un tablero con fuentes, <strong>Configurar</strong> también muestra cada fuente con <strong>Sincronizar</strong> e indica cuándo se actualizó por última vez."
+    ]
+  },
+  "before": {
+    "title": "Antes de empezar",
+    "items": [
+      "Tienes que ser miembro del proyecto, o propietario o administrador de la organización.",
+      "Necesitas una cuenta en el proveedor que pueda ver el trabajo. La sincronización se ejecuta en tu nombre, así que el tablero muestra lo que tu cuenta puede ver.",
+      "Para GitHub, crea un token de acceso personal clásico con los permisos <code>repo</code>, <code>read:project</code> y <code>read:org</code>. Añade <code>admin:repo_hook</code> para tener actualizaciones en directo; sin él, Nessie comprueba los cambios periódicamente."
+    ]
+  },
+  "connect": {
+    "title": "Conectar una fuente",
+    "steps": [
+      "Abre <strong>Ajustes del tablero…</strong> → <strong>Fuentes conectadas</strong> y elige <strong>Conectar una fuente</strong>.",
+      "En <strong>Cuenta</strong>, elige una cuenta que ya hayas conectado o conecta una nueva: <strong>Iniciar sesión en</strong> el proveedor, pega una clave o, para GitHub, pega tu <strong>Token de acceso personal</strong>.",
+      "En <strong>Qué importar</strong>, elige el repositorio, el proyecto, el tablero o el equipo.",
+      "Elige <strong>Añadir fuente</strong>. Empieza la primera sincronización y el trabajo aparece en el tablero."
+    ],
+    "after": [
+      "Un tablero puede tener más de una fuente, y sus propias tareas de Nessie siguen en él junto a ellas."
+    ]
+  },
+  "mapping": {
+    "title": "Hacer corresponder estados, campos y personas",
+    "text": [
+      "Tras la primera sincronización, la configuración de la fuente muestra lo que Nessie ha encontrado, y tú decides adónde va cada parte:"
+    ],
+    "items": [
+      "<strong>Estados</strong>: a qué fase de columna pertenece cada estado del proveedor. Elige un estado <strong>Predeterminado</strong> por columna, para que al mover una tarjeta en Nessie se sepa qué estado usar.",
+      "<strong>Campos</strong>: si cada campo del proveedor se importa, por ejemplo como etiquetas, o queda en <strong>No importar</strong>.",
+      "<strong>Personas</strong>: quién es quién entre el proveedor y Nessie. Cada persona aparece como <strong>Vinculado por correo</strong> cuando el proveedor comparte una dirección; elige tú el resto. Quien quede <strong>Sin vincular</strong> conserva en la tarjeta su nombre del proveedor.",
+      "<strong>Modo de escritura</strong>: <strong>Solo lectura</strong> deja al proveedor al mando, así que se rechaza cualquier movimiento que cambiaría la fase de una tarea. <strong>Lectura y escritura</strong> hace que un movimiento en el tablero mueva también la incidencia en el proveedor, con la cuenta que conectó la fuente."
+    ]
+  },
+  "sync": {
+    "title": "Mantenerla al día",
+    "text": [
+      "Cada fuente indica cómo se mantiene actualizada: <strong>Actualizaciones en directo</strong>, <strong>Comprobar cada</strong> pocos minutos o <strong>Solo sincronización manual</strong>. <strong>Sincronizar ahora</strong> trae los cambios al instante. Si algo falla, la fuente dice qué y ofrece la solución al lado: <strong>Volver a conectar</strong>, <strong>Conectar como yo</strong>, <strong>Editar el mapeo de abajo</strong> o <strong>Reintentar ahora</strong>. <strong>Pausar</strong> y <strong>Reanudar</strong> detienen y reanudan la sincronización."
+    ]
+  },
+  "watchers": {
+    "title": "Avisar a las personas cuando cambia el trabajo conectado",
+    "text": [
+      "<strong>Ajustes del tablero…</strong> → <strong>Observadores</strong> indica qué personas reciben un aviso cuando una tarea conectada se mueve o se reasigna en el proveedor después de su primera importación. Los cambios hechos en Nessie, y las tareas propias de Nessie, no generan avisos."
+    ]
+  },
+  "linear": {
+    "title": "Equipos de Linear en varios tableros",
+    "text": [
+      "Una conexión de Linear puede importar un equipo entero o proyectos de Linear concretos, y enviar cada proyecto a un tablero propio, en este proyecto o en otro. Solo quien conectó la cuenta de Linear puede configurarlo. En esos tableros, Linear gestiona las columnas: sus nombres, su orden y los estados nuevos siguen a Linear, y los movimientos usan el estado exacto de Linear."
+    ]
+  },
+  "remove": {
+    "title": "Quitar una fuente",
+    "text": [
+      "Elige <strong>Eliminar</strong> en la fuente. Sus tareas se quedan en el tablero como tareas normales y dejan de actualizarse. No se elimina nada en el proveedor."
+    ]
+  },
+  "words": {
+    "title": "Qué significan los términos",
+    "items": [
+      "<strong>Lista</strong>: se sincroniza con normalidad.",
+      "<strong>En pausa</strong>: la sincronización está detenida hasta que alguien la reanude.",
+      "<strong>El proveedor dejó de aceptar esta conexión</strong>: vuelve a iniciar sesión con <strong>Volver a conectar</strong>.",
+      "<strong>El propietario de la cuenta ya no es miembro activo</strong>: otra persona la conecta con <strong>Conectar como yo</strong>.",
+      "<strong>El mapeo necesita una decisión</strong>: un estado o un campo nuevo necesita un sitio.",
+      "<strong>La sincronización sigue fallando</strong>: prueba con <strong>Reintentar ahora</strong>; si sigue fallando, comprueba el acceso de la cuenta en el proveedor."
+    ]
+  },
+  "good": {
+    "title": "Conviene saber",
+    "items": [
+      "Una tarea conectada muestra la clave del proveedor y un enlace de vuelta a la incidencia.",
+      "En modo de solo lectura, el proveedor controla el estado, la persona asignada y el título de una tarea. Los comentarios escritos en Nessie se quedan en Nessie.",
+      "La prioridad y los campos personalizados no se escriben de vuelta en el proveedor.",
+      "Los tableros de GitHub Projects son de solo lectura.",
+      "Al quitar un tablero, puedes mover sus fuentes a otro tablero junto con sus tareas; consulta <boards>Tableros y tareas</boards>."
+    ]
+  }
+}

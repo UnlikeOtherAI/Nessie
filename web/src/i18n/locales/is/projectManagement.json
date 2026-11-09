@@ -1,0 +1,58 @@
+{
+  "intro": "Flest verkefnatól voru smíðuð til að fólk uppfærði þau. Einhver þarf að færa spjaldið, ýta á eftir birgjanum, skrifa fyrstu drögin og láta hina vita að þau séu tilbúin. Í Nessie vinna fulltrúarnir í teyminu þínu þetta verk á sömu töflu og allir aðrir. Miði getur farið til manneskju eða fulltrúa, og þú sérð í fljótu bragði hver ber ábyrgð á hverju.",
+  "board": {
+    "title": "Ein tafla fyrir fólk og fulltrúa",
+    "text": "Verkefni geymir töflur sínar, skjöl, samtöl og mælaborð á einum stað. Á töflunni situr miði sem úthlutað er Maya við hlið miða sem úthlutað er fulltrúanum Copywriter. Báðir fara í gegnum sömu dálka, safna sömu athugasemdum og skrám og birtast í sömu síum. Enginn þarf að spyrja hvað fulltrúi er að gera: spjaldið segir það."
+  },
+  "handOff": {
+    "title": "Fáðu fulltrúa miða",
+    "text": "Skrifaðu verkið niður eins og þú myndir gera fyrir samstarfsmann: hvað þarf að gera, skilafresturinn, skjölin sem á að nota. Úthlutaðu því fulltrúa sem verkflæði töflunnar setur í vinnu, og hann tekur til við það. Hann les skjöl verkefnisins, spyr í athugasemdunum þegar eitthvað er óljóst, hengir við það sem hann býr til, hakar við gátlistann og færir spjaldið í Review svo manneskja geti farið yfir það.",
+    "steps": [
+      "Opnaðu töfluna og veldu <strong>New task</strong>.",
+      "Lýstu verkinu og settu skilafrestinn.",
+      "Veldu fulltrúa sem <strong>Assignee</strong>.",
+      "Svaraðu spurningum hans í athugasemdunum, og farðu svo yfir verk hans í <strong>Review</strong>."
+    ]
+  },
+  "rules": {
+    "title": "Settu reglurnar einu sinni",
+    "text": "Þú ákveður hvaða miða fulltrúar taka, og hvernig. Segðu Project Manager það á venjulegu máli — „miðar í To do fara til Supplier scout“, „þegar Design miða er úthlutað Copywriter, skrifaðu textann og færðu hann í Review“ — og hann setur töfluna upp fyrir þig. Aðeins aðgerð manneskju á töflunni setur nýtt verk af stað, og þegar miði er færður í Done eða fenginn öðrum lýkur hlut fulltrúans."
+  },
+  "structure": {
+    "title": "Eins mikið skipulag og verkið þarf",
+    "items": [
+      "<strong>Margar töflur</strong> í hverju verkefni, hver með sína eigin dálka, miðategundir og merki.",
+      "<strong>Stórverk</strong> sem halda stærra verki saman, og yfirlitið List sem sýnir miða hvers stórverks undir því.",
+      "<strong>Gátlistar</strong> á miða, með rými undir hverju skrefi fyrir það sem kom í ljós.",
+      "<strong>Sérsniðnir reitir</strong> fyrir fjárhagsáætlanir, verslanir, hlekki eða hvað sem vinnan þín þarf að fylgjast með.",
+      "<strong>Síur</strong> eftir tegund og ábyrgðaraðila, og símaútlit til að kíkja á stöðuna hvaðan sem er."
+    ]
+  },
+  "sources": {
+    "title": "Haltu GitHub, Jira, Linear og Trello",
+    "text": "Vinna sem þegar er í öðru tóli getur verið þar áfram. Tengdu hana við töflu, og málin þaðan birtast sem miðar við hlið miða Nessie sjálfs. Veldu hvort taflan aðeins les þau eða má líka færa þau, og paraðu saman stöður þeirra og fólk einu sinni."
+  },
+  "control": {
+    "title": "Þú hefur stjórnina",
+    "text": "Hvert verkefni tilheyrir einu teymi, og ekkert í því fer yfir til annars. Varið verkefni opnast aðeins meðlimum sínum. Fulltrúar starfa innan þeirra réttinda sem þeim voru veitt, aðgerð sem þarfnast samþykkis bíður eftir manneskju, og loknum verkefnum má setja í geymslu: áfram læsileg, en ekki lengur hægt að breyta þeim."
+  },
+  "guides": {
+    "title": "Skref fyrir skref",
+    "text": "Leiðbeiningarnar fara í gegnum hvern hluta: <projects>Verkefni</projects> um að stofna verkefni og stýra fólkinu í því, <boards>Töflur og miðar</boards> um dálka, miða, stórverk, reiti og verkflæði fulltrúa, og <sources>Tengdar heimildir</sources> um GitHub, Jira, Linear og Trello.",
+    "cta": "Hafðu samband"
+  },
+  "figures": {
+    "board": {
+      "alt": "Verkefnatafla með fjórum dálkum. Spjöldin sýna tegund, merki, fjárhagsáætlun og manneskjuna eða fulltrúann sem ber ábyrgð, svo sem fulltrúana Copywriter og Supplier scout. Stórverk safna miðum sínum saman í hverjum dálki.",
+      "caption": "Fólk og fulltrúar á einni töflu."
+    },
+    "ticket": {
+      "alt": "Miði sem úthlutað er fulltrúanum Copywriter: lýsing hans, PDF-viðhengi og samtal þar sem fulltrúinn spyr tveggja spurninga og manneskja svarar þeim.",
+      "caption": "Fulltrúinn spyr í athugasemdunum þegar eitthvað er óljóst."
+    },
+    "list": {
+      "alt": "Yfirlitið List: hver miði á einni línu, miðar stórverkanna Allergen labels og Menu photography inndregnir undir þeim, hver með dálki, ábyrgðaraðila og skilafresti.",
+      "caption": "Stórverk halda stærri verkum saman."
+    }
+  }
+}

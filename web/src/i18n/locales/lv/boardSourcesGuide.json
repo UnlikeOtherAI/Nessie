@@ -1,0 +1,92 @@
+{
+  "purpose": {
+    "title": "Kam paredzēti pievienotie avoti",
+    "text": [
+      "Ja jūsu darbs jau atrodas GitHub, Jira, Linear vai Trello, tas nav jāpārvieto. Pievienojiet to dēlim, un tā ieraksti tur parādīsies kā uzdevumi līdzās pašas Nessie uzdevumiem, lai cilvēki un aģenti strādātu vienā dēlī. Jūs izlemjat, vai dēlis tos tikai lasa vai var arī mainīt."
+    ]
+  },
+  "where": {
+    "title": "Kur tos atrast",
+    "items": [
+      "Dēlī: <strong>Configure</strong> → <strong>Board settings…</strong> → <strong>Connected sources</strong>.",
+      "Dēlī ar avotiem <strong>Configure</strong> arī uzskaita katru avotu ar <strong>Sync</strong> un norāda, kad tas pēdējoreiz atjaunināts."
+    ]
+  },
+  "before": {
+    "title": "Pirms sākat",
+    "items": [
+      "Jums jābūt projekta dalībniekam vai organizācijas īpašniekam vai administratoram.",
+      "Jums vajag pakalpojuma sniedzēja kontu, kas redz darbu. Sinhronizācija notiek jūsu vārdā, tāpēc dēlis rāda to, ko redz jūsu konts.",
+      "GitHub gadījumā izveidojiet klasisko personiskās piekļuves pilnvaru ar tvērumiem <code>repo</code>, <code>read:project</code> un <code>read:org</code>. Tiešsaistes atjauninājumiem pievienojiet <code>admin:repo_hook</code>; bez tā Nessie regulāri pārbauda izmaiņas."
+    ]
+  },
+  "connect": {
+    "title": "Avota pievienošana",
+    "steps": [
+      "Atveriet <strong>Board settings…</strong> → <strong>Connected sources</strong> un izvēlieties <strong>Connect a source</strong>.",
+      "Sadaļā <strong>Account</strong> izvēlieties jau pievienotu kontu vai pievienojiet jaunu: pierakstieties pie pakalpojuma sniedzēja ar <strong>Sign in to</strong>, ielīmējiet atslēgu vai, GitHub gadījumā, ielīmējiet savu <strong>Personal access token</strong>.",
+      "Sadaļā <strong>What to bring in</strong> izvēlieties repozitoriju, projektu, dēli vai komandu.",
+      "Izvēlieties <strong>Add source</strong>. Sākas pirmā sinhronizācija, un darbs parādās dēlī."
+    ],
+    "after": [
+      "Dēlim var būt vairāk nekā viens avots, un tā paša Nessie uzdevumi paliek tajā līdzās tiem."
+    ]
+  },
+  "mapping": {
+    "title": "Statusu, lauku un cilvēku sasaiste",
+    "text": [
+      "Pēc pirmās sinhronizācijas avota iestatījumos redzams, ko Nessie atrada, un jūs izlemjat, kur nonāk katra daļa:"
+    ],
+    "items": [
+      "<strong>States</strong>: kuram kolonnas posmam pieder katrs pakalpojuma sniedzēja statuss. Katrai kolonnai izvēlieties vienu <strong>Default</strong>, lai, pārvietojot kartīti Nessie, būtu zināms, kuru statusu izmantot.",
+      "<strong>Fields</strong>: vai katrs pakalpojuma sniedzēja lauks tiek importēts, piemēram, kā birkas, vai ir <strong>Not imported</strong>.",
+      "<strong>People</strong>: kurš pakalpojuma sniedzēja pusē ir kurš Nessie. Cilvēki tiek sasaistīti <strong>Matched by email</strong>, ja pakalpojuma sniedzējs norāda adresi; pārējos izvēlieties paši. Tie, kas paliek <strong>Not linked</strong>, kartītē saglabā vārdu no pakalpojuma sniedzēja.",
+      "<strong>Write mode</strong>: <strong>Read only</strong> atstāj noteicēja lomu pakalpojuma sniedzējam, tāpēc pārvietošana, kas mainītu uzdevuma posmu, tiek noraidīta. <strong>Read & write</strong> ļauj pārvietošanai dēlī pārvietot ierakstu arī pie pakalpojuma sniedzēja, izmantojot kontu, kas avotu pievienoja."
+    ]
+  },
+  "sync": {
+    "title": "Kā uzturēt aktualitāti",
+    "text": [
+      "Katrs avots norāda, kā tas paliek aktuāls: <strong>Live updates</strong>, <strong>Checks every</strong> dažas minūtes vai <strong>Manual sync only</strong>. <strong>Sync now</strong> uzreiz ielādē izmaiņas. Ja kaut kas noiet greizi, avots pasaka, kas, un blakus piedāvā risinājumu: <strong>Reconnect</strong>, <strong>Connect as me</strong>, <strong>Edit the mapping below</strong> vai <strong>Retry now</strong>. <strong>Pause</strong> un <strong>Resume</strong> aptur un atsāk sinhronizāciju."
+    ]
+  },
+  "watchers": {
+    "title": "Paziņojumi, kad mainās pievienotais darbs",
+    "text": [
+      "<strong>Board settings…</strong> → <strong>Watchers</strong> nosaka cilvēkus, kas saņem paziņojumu, kad pievienots uzdevums pēc pirmā importa tiek pārvietots vai piešķirts citam pie pakalpojuma sniedzēja. Izmaiņas, kas veiktas Nessie, un pašas Nessie uzdevumi viņiem paziņojumus neizraisa."
+    ]
+  },
+  "linear": {
+    "title": "Linear komandas vairākos dēļos",
+    "text": [
+      "Linear savienojums var importēt visu komandu vai atlasītus Linear projektus un katru projektu nosūtīt uz savu dēli šajā vai citā projektā. To var iestatīt tikai persona, kas pievienoja Linear kontu. Šajos dēļos kolonnas pārvalda Linear: to nosaukumi, secība un jauni statusi seko Linear, un pārvietošana izmanto precīzu Linear statusu."
+    ]
+  },
+  "remove": {
+    "title": "Avota noņemšana",
+    "text": [
+      "Avotā izvēlieties <strong>Remove</strong>. Tā uzdevumi paliek dēlī kā parasti uzdevumi un vairs netiek atjaunināti. Pie pakalpojuma sniedzēja nekas netiek izdzēsts."
+    ]
+  },
+  "words": {
+    "title": "Ko nozīmē termini",
+    "items": [
+      "<strong>Ready</strong>: sinhronizācija notiek normāli.",
+      "<strong>Paused</strong>: sinhronizācija ir apturēta, līdz kāds to atsāk.",
+      "<strong>The provider stopped accepting this connection</strong>: pierakstieties vēlreiz ar <strong>Reconnect</strong>.",
+      "<strong>Its account owner is no longer an active member</strong>: kāds cits to pievieno ar <strong>Connect as me</strong>.",
+      "<strong>Something in its mapping needs a decision</strong>: jaunam statusam vai laukam vajag vietu.",
+      "<strong>Syncing keeps failing</strong>: mēģiniet <strong>Retry now</strong>; ja tas joprojām neizdodas, pārbaudiet konta piekļuvi pie pakalpojuma sniedzēja."
+    ]
+  },
+  "good": {
+    "title": "Der zināt",
+    "items": [
+      "Pievienotā uzdevumā redzama pakalpojuma sniedzēja atslēga un saite atpakaļ uz ierakstu.",
+      "Tikai lasīšanas režīmā uzdevuma statusu, izpildītāju un nosaukumu pārvalda pakalpojuma sniedzējs. Nessie rakstītie komentāri paliek Nessie.",
+      "Prioritāte un pielāgotie lauki netiek rakstīti atpakaļ pakalpojuma sniedzējam.",
+      "GitHub Projects dēļi ir tikai lasāmi.",
+      "Noņemot dēli, tiek piedāvāts tā avotus kopā ar uzdevumiem pārvietot uz citu dēli; skatiet <boards>Dēļi un uzdevumi</boards>."
+    ]
+  }
+}

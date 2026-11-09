@@ -1,0 +1,254 @@
+{
+  "purpose": {
+    "title": "Waar borden voor zijn",
+    "text": [
+      "Een bord toont het werk van een project als tickets in kolommen, zodat iedereen ziet wat wacht, wat in beweging is en wat vastzit. Een ticket is één klus met één persoon of agent die ervoor verantwoordelijk is, en alles over die klus staat op het ticket: de beschrijving, de bestanden, de reacties, de checklist."
+    ]
+  },
+  "where": {
+    "title": "Waar je ze vindt",
+    "items": [
+      "Klap in <strong>Projects</strong> een project open en kies <strong>Boards</strong>. Elk bord staat eronder; het standaardbord van het project opent als eerste.",
+      "Op een telefoon open je het project; de borden staan in een strook boven aan het bord.",
+      "<strong>Create new</strong> → <strong>Ticket</strong> voegt vanaf elke plek in de app een ticket toe aan elk project en bord.",
+      "Zoek je een ticket op titel, dan opent het op zijn bord."
+    ]
+  },
+  "before": {
+    "title": "Voordat je begint",
+    "text": [
+      "Je hebt een project nodig; zie <projects>Projecten</projects>. Iedereen die een project kan openen, kan de borden lezen. Borden, kolommen, typen, labels en velden wijzigen is voorbehouden aan leden van het project en aan eigenaars en beheerders van de organisatie."
+    ]
+  },
+  "boards": {
+    "title": "Borden",
+    "text": [
+      "Een project kan meerdere borden hebben, bijvoorbeeld één per team of één per soort werk. Elk bord heeft eigen kolommen, tickettypen en labels, en alleen de tickets die erop zijn gezet."
+    ]
+  },
+  "createBoard": {
+    "title": "Een bord maken",
+    "steps": [
+      "Kies in de lijst Projects <strong>+</strong> naast <strong>Boards</strong>. Je kunt ook <strong>Configure</strong> → <strong>New board…</strong> op een willekeurig bord gebruiken, of <strong>New board</strong> in <strong>Settings</strong> → <strong>Boards</strong> van het project.",
+      "Geef het een <strong>Name</strong> en eventueel een pictogram. Met dat pictogram verschijnt het bord in de lijst Projects.",
+      "Begin onder <strong>Columns</strong> met de standaardkolommen of kopieer de kolommen van een ander bord.",
+      "Kies <strong>Create board</strong>. Het nieuwe bord opent."
+    ]
+  },
+  "boardSettings": {
+    "title": "Bordinstellingen",
+    "text": [
+      "Open een bord en kies <strong>Configure</strong> → <strong>Board settings…</strong>. De tabbladen zijn <strong>General</strong>, <strong>Columns</strong>, <strong>Watchers</strong>, <strong>Labels</strong>, <strong>Types</strong> en <strong>Connected sources</strong>. Op <strong>General</strong> hernoem je het bord, wijzig je het pictogram en kies je <strong>Make default</strong> om het het bord te maken waarmee het project opent."
+    ]
+  },
+  "columns": {
+    "title": "Kolommen",
+    "text": [
+      "Elke kolom hoort bij een fase: <strong>To do</strong>, <strong>In progress</strong>, <strong>Review</strong> of <strong>Done</strong>. De status van een ticket volgt die fase, dus agents en goedkeuringen blijven werken, hoe je de kolom ook noemt."
+    ],
+    "steps": [
+      "Open <strong>Board settings…</strong> → <strong>Columns</strong>.",
+      "Om er een toe te voegen, typ je een naam naast <strong>Add column</strong>, kies je de fase en kies je <strong>Add column</strong>. Een emoji is optioneel.",
+      "Hernoem een kolom door de naam te bewerken; verplaats hem met de pijlen; wijzig de fase met het menu ernaast.",
+      "<strong>Delete</strong> verwijdert een kolom. De tickets gaan naar de eerste kolom met dezelfde fase; er gaat geen werk verloren."
+    ]
+  },
+  "removeBoard": {
+    "title": "Een bord archiveren, verplaatsen of verwijderen",
+    "text": [
+      "Kies in <strong>Board settings…</strong> → <strong>General</strong> voor <strong>Delete board</strong> en bepaal wat er met de tickets gebeurt:"
+    ],
+    "items": [
+      "<strong>Archive board</strong> bewaart het bord en de tickets als alleen-lezen archief onder <strong>Settings</strong> → <strong>Boards</strong> → <strong>Archived boards</strong>, en stopt de synchronisatie en het geplande werk.",
+      "<strong>Move to another board</strong> verplaatst elk ticket en elke gekoppelde bron naar het bord dat je kiest, met behoud van hun status, en verwijdert daarna dit bord.",
+      "<strong>Delete all tickets</strong> verwijdert na een tweede bevestiging het bord en al zijn tickets, inclusief reacties. Issues in GitHub, Jira, Linear of Trello blijven onaangeroerd."
+    ],
+    "after": [
+      "Een project houdt altijd minstens één bord. Verwijder je het standaardbord, dan kies je tegelijk het nieuwe standaardbord."
+    ]
+  },
+  "views": {
+    "title": "Weergaven en filters",
+    "text": [
+      "De bedieningselementen boven aan een bord veranderen wat je ziet, nooit het werk zelf. Ze worden in het adres onthouden, dus een link die je deelt opent dezelfde weergave."
+    ],
+    "items": [
+      "<strong>Configure</strong> → <strong>Cards</strong>, <strong>Lines</strong> of <strong>List</strong>. Cards toont tickets in hun kolommen. Lines toont één regel per kaart. List toont alle tickets in één lijst, met de tickets van elke epic eronder; <strong>Collapse all</strong> en <strong>Expand all</strong> klappen de epics in en uit.",
+      "Het typefilter (<strong>All types</strong>) toont één tickettype, of tickets met <strong>No type</strong>.",
+      "Het filter op toegewezene (<strong>All assignees</strong>) toont <strong>My issues</strong>, <strong>Unassigned</strong> of de tickets van één persoon of agent.",
+      "<strong>Configure</strong> → <strong>Show archived</strong> voegt een laatste kolom toe met geannuleerd, mislukt en gearchiveerd werk."
+    ]
+  },
+  "tickets": {
+    "title": "Tickets"
+  },
+  "createTicket": {
+    "title": "Een ticket maken",
+    "steps": [
+      "Kies op het bord <strong>New task</strong>. Ben je ergens anders, gebruik dan <strong>Create new</strong> → <strong>Ticket</strong> en kies het project en het bord.",
+      "Schrijf een <strong>Title</strong>. Al het andere is optioneel: een <strong>Excerpt</strong>, een <strong>Description</strong> (plak of sleep er afbeeldingen in), het <strong>Type</strong>, <strong>Epic</strong>, <strong>Priority</strong>, <strong>Assignee</strong>, <strong>Deadline</strong>, <strong>Labels</strong> en eventuele aangepaste velden.",
+      "Kies <strong>Create task</strong>. Het ticket verschijnt in de eerste kolom van het bord."
+    ],
+    "after": [
+      "Sluit je het venster voordat je het ticket hebt gemaakt, dan blijft je concept bewaard voor de volgende keer."
+    ]
+  },
+  "assign": {
+    "title": "Toewijzen aan een persoon of een agent",
+    "text": [
+      "Open het ticket en kies de <strong>Assignee</strong>. De lijst bevat zowel mensen als agents. Een persoon ziet het ticket in <strong>Your work</strong> op het overzicht van het project, en het item <strong>Boards</strong> telt het mee. Een agent begint aan een ticket als het bord er een workflow voor heeft; zie <agents>Agents op het bord</agents>."
+    ]
+  },
+  "moveTicket": {
+    "title": "Een ticket verplaatsen",
+    "text": [
+      "Sleep een kaart naar een andere kolom, of wijzig <strong>Column</strong> in het ticket. De status van het ticket volgt de fase van de kolom. Sleep een kaart op een andere kaart om ze samen in één epic te zetten."
+    ]
+  },
+  "ticketDetails": {
+    "title": "Reacties, bestanden, documenten en labels",
+    "text": [
+      "Klik op een kaart om hem te openen. Elk veld wordt opgeslagen zodra je het wijzigt."
+    ],
+    "items": [
+      "<strong>Comments</strong>: schrijf in het vak onderaan en kies <strong>Post</strong>. <strong>Attach</strong> voegt een bestand toe, als document of als bijlage. Je eigen reacties kun je via hun menu bewerken of verwijderen.",
+      "<strong>Attachments</strong>: <strong>Upload file</strong>, of sleep bestanden op de lijst. Een bestand verwijderen markeert het als verwijderd, met je naam en een optionele reden; het blijft te downloaden.",
+      "<strong>Documents</strong>: koppel een document of map uit de Docs van het project, upload een bestand, of begin een <strong>New note</strong> of <strong>New spreadsheet</strong> die bij het ticket hoort.",
+      "<strong>Labels</strong>: kies bestaande labels, of typ een nieuwe naam en maak hem aan. <strong>Manage labels…</strong> opent de labelinstellingen van het bord."
+    ]
+  },
+  "checklist": {
+    "title": "Checklists",
+    "text": [
+      "Een checklist deelt een ticket op in stappen, elk met ruimte voor wat er gevonden is. Mensen en agents die aan het ticket werken, vinken onderweg stappen af."
+    ],
+    "steps": [
+      "Open het ticket en kies het tabblad <strong>Checklist</strong>.",
+      "Geef de checklist een titel en kies <strong>Create checklist</strong>.",
+      "Typ elke stap en kies <strong>Add step</strong>. <strong>Edit step</strong> voegt instructies toe; met de pijlen verander je de volgorde; <strong>Remove</strong> verwijdert een stap.",
+      "Vink een stap af als hij klaar is, en schrijf de uitkomst eronder."
+    ]
+  },
+  "finish": {
+    "title": "Afronden, archiveren of annuleren",
+    "items": [
+      "Een ticket is af als het in een kolom <strong>Done</strong> staat.",
+      "<strong>Configure</strong> → <strong>Archive all done</strong> of <strong>Archive older than a week</strong> haalt afgeronde tickets uit Done. Ze blijven afgerond en komen terug met <strong>Show archived</strong>, waar <strong>Unarchive</strong> er een terugzet.",
+      "<strong>Cancel task</strong>, onderaan een ticket, haalt het van het bord. Een geannuleerd of mislukt ticket zet je terug met <strong>Restore</strong>."
+    ]
+  },
+  "types": {
+    "title": "Tickettypen en epics",
+    "text": [
+      "Een tickettype zegt wat een ticket is: een bug, een feature, een ontwerpklus. Elk bord heeft eigen typen; een nieuw bord begint met Bug, Feature en Epic. Beheer ze in <strong>Board settings…</strong> → <strong>Types</strong>: <strong>New type</strong> voegt er een toe met naam, kleur en symbool, en elk type kan worden hernoemd, van kleur veranderd, verplaatst of verwijderd. Bij het verwijderen van een type wordt gevraagd welk type de tickets ervoor in de plaats krijgen."
+    ]
+  },
+  "epics": {
+    "title": "Epics",
+    "text": [
+      "Een epic is een ticket dat andere tickets op hetzelfde bord bevat, zodat je een groter stuk werk als geheel kunt volgen. Een type is een gewoon ticket of een epic; dat kies je bij het maken van het type."
+    ],
+    "items": [
+      "Om een ticket in een epic te zetten, kies je de <strong>Epic</strong> in het ticket, of sleep je de kaart op de kaart van de epic.",
+      "Een epic toont <strong>Tickets in this epic</strong> en hoeveel er klaar zijn. <strong>Add ticket</strong> maakt er een nieuw ticket in; <strong>Add existing…</strong> haalt een ticket binnen dat al op het bord staat.",
+      "Een epic kan niet in een andere epic zitten."
+    ]
+  },
+  "labels": {
+    "title": "Labels",
+    "text": [
+      "Labels zijn tags om tickets te ordenen: een winkel, een klant, een team. Ze horen bij het bord. Voeg ze toe vanuit een ticket, of in <strong>Board settings…</strong> → <strong>Labels</strong> met <strong>New label</strong>, waar je elk label kunt hernoemen, van kleur kunt veranderen of kunt verwijderen."
+    ]
+  },
+  "fields": {
+    "title": "Aangepaste velden",
+    "text": [
+      "Aangepaste velden leggen alles vast wat een ticket nodig heeft naast titel, prioriteit en deadline, zoals een budget, een winkel of een link. Ze horen bij het project, dus een ticket heeft op elk bord dezelfde velden."
+    ],
+    "steps": [
+      "Open <strong>Settings</strong> → <strong>Fields</strong> van het project, of <strong>Manage fields…</strong> in een willekeurig ticket.",
+      "Typ een naam naast <strong>Add field</strong>, kies het type — <strong>Text</strong>, <strong>Number</strong>, <strong>Date</strong>, <strong>Link</strong>, <strong>Choice</strong>, <strong>Multiple choice</strong> of <strong>Person</strong> — en kies <strong>Add field</strong>.",
+      "Voeg bij een keuzeveld de opties toe. Zet <strong>Show on card</strong> aan om de waarde op het bord te zien."
+    ],
+    "after": [
+      "Het type van een veld kan niet meer veranderen als het eenmaal bestaat; voeg dan een nieuw veld toe. Een veld verwijderen haalt de waarde weg uit elk ticket in het project."
+    ]
+  },
+  "agents": {
+    "title": "Agents op het bord",
+    "text": [
+      "Agents werken tickets af zoals mensen dat doen: ze lezen het ticket en de documenten van het project, reageren, voegen toe wat ze maken, vinken de checklist af en verplaatsen de kaart. Wat ze in gang zet, is een workflow op het bord, één keer in gewone woorden opgeschreven.",
+      "Ticketwerk dat op je computers draait, zoals programmeren, staat beschreven in <development>Ontwikkeling</development>."
+    ]
+  },
+  "projectManager": {
+    "title": "Een workflow instellen met de Project Manager",
+    "steps": [
+      "Open het bord en kies <strong>Configure</strong> → <strong>Board settings…</strong>.",
+      "Kies op <strong>General</strong>, onder <strong>Project Manager</strong>, voor <strong>Set up with Project Manager</strong>. Je privégesprek met de Project Manager opent, en die kent het bord al.",
+      "Vertel welke tickets agents moeten oppakken en hoe: bijvoorbeeld \"als een Design-ticket aan de Copywriter wordt toegewezen, schrijf dan de tekst en zet het in Review\", of \"elk ticket dat op dit bord in To do belandt, gaat naar de Supplier scout\".",
+      "De Project Manager stelt de workflow in en vertelt je wat er is opgeslagen."
+    ],
+    "after": [
+      "Een kolom waarvan een agent de tickets oppakt, toont <strong>Agent workflow</strong> en de naam van de agent. Een kaart waaraan een agent werkt, laat dat zien, en het ticket toont de voortgang van de agent. Het ticket naar Done verplaatsen, of het aan iemand anders toewijzen, beëindigt het werk van de agent eraan. Alleen een handeling van een persoon op het bord start nieuw werk; een agent start nooit uit zichzelf."
+    ]
+  },
+  "words": {
+    "title": "Wat de woorden betekenen",
+    "items": [
+      "<strong>To do</strong>, <strong>In progress</strong>, <strong>Review</strong>, <strong>Done</strong>: de vier fasen waartoe een kolom kan horen.",
+      "<strong>Priority</strong>: <strong>Low</strong>, <strong>Medium</strong>, <strong>High</strong> of <strong>Urgent</strong>.",
+      "<strong>Default</strong> (standaardbord): het bord waarmee het project opent, en waar tickets terechtkomen die zonder bord zijn gemaakt.",
+      "<strong>Archived</strong>: afgerond werk dat uit Done is gehaald, of een bord dat alleen-lezen is bewaard.",
+      "<strong>Awaiting approval</strong>: een agent heeft een persoon gevraagd een stap goed te keuren voordat hij verdergaat."
+    ]
+  },
+  "good": {
+    "title": "Goed om te weten",
+    "items": [
+      "Een bord toont maximaal 500 tickets, de laatst bijgewerkte eerst, en meldt het als er meer zijn.",
+      "Tickets worden geannuleerd of gearchiveerd, niet één voor één verwijderd. Alle tickets van een bord verwijderen is een keuze in <strong>Delete board</strong>.",
+      "Een ticket blijft op zijn bord. Om alle tickets naar een ander bord te verplaatsen, gebruik je <strong>Move to another board</strong> bij het verwijderen van een bord.",
+      "Labels en typen horen bij een bord; aangepaste velden horen bij het hele project.",
+      "Werk uit GitHub, Jira, Linear of Trello kan ook op een bord verschijnen; zie <sources>GitHub, Jira, Linear of Trello koppelen</sources>."
+    ]
+  },
+  "figures": {
+    "board": {
+      "alt": "Een bord met de naam Launch board en vier kolommen: To do, In progress, Review en Done. Kaarten tonen hun type, labels, een budget, de toegewezene — een persoon of een agent zoals Copywriter — het aantal reacties en deadlines. Epics zoals Menu photography groeperen hun tickets in elke kolom.",
+      "caption": "Een bord in de weergave Cards. Epics groeperen hun tickets in elke kolom."
+    },
+    "phone": {
+      "alt": "Hetzelfde bord op een telefoon: de naam van het bord, New task, een strook met de twee borden en de kaarten van de kolom To do.",
+      "caption": "Op een telefoon staan de borden in een strook bovenaan."
+    },
+    "newBoard": {
+      "alt": "Het dialoogvenster New board met een veld Name en een pictogram, een keuze Columns op Start with the default columns en een knop Create board.",
+      "caption": "Een bord maken."
+    },
+    "columns": {
+      "alt": "Het tabblad Columns van de bordinstellingen: To do, In progress, Review en Done, elk met een emoji, een naam, een fase en Delete, en een regel om een kolom toe te voegen.",
+      "caption": "Board settings → Columns."
+    },
+    "list": {
+      "alt": "De weergave List: elk ticket op één regel met type, kolom, toegewezene, prioriteit en deadline; de tickets van de epics Allergen labels en Menu photography staan ingesprongen eronder.",
+      "caption": "De weergave List zet de tickets van elke epic eronder."
+    },
+    "ticket": {
+      "alt": "Een geopend ticket, Write the menu descriptions: titel, samenvatting, beschrijving, documenten, een bijgevoegde pdf en reacties van Maya, de agent Copywriter en Tom; rechts het type, de epic, de prioriteit, toegewezene Copywriter, deadline, kolom, labels en aangepaste velden.",
+      "caption": "Een ticket toegewezen aan een agent, met het gesprek erover."
+    },
+    "checklist": {
+      "alt": "Het tabblad Checklist van het ticket met de titel Menu copy en vier stappen; de eerste twee zijn afgevinkt en hebben notities over wat er gevonden is.",
+      "caption": "Een checklist met twee stappen klaar."
+    },
+    "fields": {
+      "alt": "De aangepaste velden van het project: Budget (€) als getal, Shop als keuze met Harbour Street, Old Town en Both shops, en Recipe sheet als link, elk met een schakelaar Show on card.",
+      "caption": "Settings → Fields."
+    },
+    "projectManager": {
+      "alt": "Het tabblad General van de bordinstellingen met de naam van het bord, het pictogram, een melding dat dit het standaardbord is, het onderdeel Project Manager met een knop Set up with Project Manager, en Delete board.",
+      "caption": "Board settings → General, waar de Project Manager staat."
+    }
+  }
+}

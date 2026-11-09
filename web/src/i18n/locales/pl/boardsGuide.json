@@ -1,0 +1,254 @@
+{
+  "purpose": {
+    "title": "Do czego służą tablice",
+    "text": [
+      "Tablica pokazuje pracę projektu jako zgłoszenia w kolumnach, dzięki czemu każdy widzi, co czeka, co idzie do przodu, a co utknęło. Zgłoszenie to jedno zadanie z jedną osobą lub jednym agentem odpowiedzialnym za nie, a wszystko o zadaniu znajduje się w zgłoszeniu: opis, pliki, komentarze i lista kontrolna."
+    ]
+  },
+  "where": {
+    "title": "Gdzie je znaleźć",
+    "items": [
+      "W sekcji <strong>Projects</strong> rozwiń projekt i wybierz <strong>Boards</strong>. Pod spodem wymieniona jest każda tablica; jako pierwsza otwiera się domyślna tablica projektu.",
+      "Na telefonie otwórz projekt; tablice tworzą pasek u góry tablicy.",
+      "<strong>Create new</strong> → <strong>Ticket</strong> dodaje zgłoszenie do dowolnego projektu i tablicy z dowolnego miejsca w aplikacji.",
+      "Wyszukanie zgłoszenia po tytule otwiera je na jego tablicy."
+    ]
+  },
+  "before": {
+    "title": "Zanim zaczniesz",
+    "text": [
+      "Potrzebujesz projektu; zobacz <projects>Projekty</projects>. Tablice projektu może czytać każdy, kto może go otworzyć. Zmienianie tablic, kolumn, typów, etykiet i pól jest zastrzeżone dla członków projektu oraz właścicieli i administratorów organizacji."
+    ]
+  },
+  "boards": {
+    "title": "Tablice",
+    "text": [
+      "Projekt może mieć kilka tablic, na przykład jedną na zespół albo jedną na rodzaj pracy. Każda tablica ma własne kolumny, typy zgłoszeń i etykiety oraz tylko te zgłoszenia, które na nią trafiły."
+    ]
+  },
+  "createBoard": {
+    "title": "Tworzenie tablicy",
+    "steps": [
+      "Na liście Projects wybierz <strong>+</strong> obok <strong>Boards</strong>. Możesz też użyć <strong>Configure</strong> → <strong>New board…</strong> na dowolnej tablicy albo <strong>New board</strong> w <strong>Settings</strong> → <strong>Boards</strong> projektu.",
+      "Wpisz nazwę w polu <strong>Name</strong> i, jeśli chcesz, wybierz ikonę. Pod tą ikoną tablica pojawia się na liście Projects.",
+      "W sekcji <strong>Columns</strong> zacznij od kolumn domyślnych albo skopiuj kolumny innej tablicy.",
+      "Wybierz <strong>Create board</strong>. Nowa tablica się otworzy."
+    ]
+  },
+  "boardSettings": {
+    "title": "Ustawienia tablicy",
+    "text": [
+      "Otwórz tablicę i wybierz <strong>Configure</strong> → <strong>Board settings…</strong>. Karty to <strong>General</strong>, <strong>Columns</strong>, <strong>Watchers</strong>, <strong>Labels</strong>, <strong>Types</strong> i <strong>Connected sources</strong>. Na karcie <strong>General</strong> zmienisz nazwę tablicy i jej ikonę, a przyciskiem <strong>Make default</strong> ustawisz ją jako tablicę, na której otwiera się projekt."
+    ]
+  },
+  "columns": {
+    "title": "Kolumny",
+    "text": [
+      "Każda kolumna należy do etapu: <strong>To do</strong>, <strong>In progress</strong>, <strong>Review</strong> lub <strong>Done</strong>. Status zgłoszenia podąża za etapem, więc agenci i zatwierdzenia działają niezależnie od tego, jak nazwiesz kolumnę."
+    ],
+    "steps": [
+      "Otwórz <strong>Board settings…</strong> → <strong>Columns</strong>.",
+      "Aby dodać kolumnę, wpisz nazwę obok <strong>Add column</strong>, wybierz jej etap i wybierz <strong>Add column</strong>. Emoji jest opcjonalne.",
+      "Nazwę kolumny zmienisz, edytując ją; kolumnę przesuniesz strzałkami; etap zmienisz w menu obok.",
+      "<strong>Delete</strong> usuwa kolumnę. Jej zgłoszenia przechodzą do pierwszej kolumny tego samego etapu; żadna praca nie zostaje usunięta."
+    ]
+  },
+  "removeBoard": {
+    "title": "Archiwizowanie, przenoszenie i usuwanie tablicy",
+    "text": [
+      "W <strong>Board settings…</strong> → <strong>General</strong> wybierz <strong>Delete board</strong> i zdecyduj, co stanie się ze zgłoszeniami:"
+    ],
+    "items": [
+      "<strong>Archive board</strong> zachowuje tablicę i jej zgłoszenia jako archiwum tylko do odczytu w <strong>Settings</strong> → <strong>Boards</strong> → <strong>Archived boards</strong> i zatrzymuje jej synchronizację oraz zaplanowaną pracę.",
+      "<strong>Move to another board</strong> przenosi wszystkie zgłoszenia i połączone źródła na wybraną tablicę, zachowując ich statusy, a następnie usuwa tę tablicę.",
+      "<strong>Delete all tickets</strong> po drugim potwierdzeniu usuwa tablicę i wszystkie jej zgłoszenia razem z komentarzami. Zgłoszenia w GitHub, Jira, Linear czy Trello pozostają nietknięte."
+    ],
+    "after": [
+      "Projekt zawsze ma co najmniej jedną tablicę. Usuwając tablicę domyślną, od razu wybierasz nową."
+    ]
+  },
+  "views": {
+    "title": "Widoki i filtry",
+    "text": [
+      "Elementy sterujące u góry tablicy zmieniają to, co widzisz, nigdy samą pracę. Są zapamiętywane w adresie, więc udostępniony link otwiera ten sam widok."
+    ],
+    "items": [
+      "<strong>Configure</strong> → <strong>Cards</strong>, <strong>Lines</strong> lub <strong>List</strong>. Cards pokazuje zgłoszenia w ich kolumnach. Lines pokazuje jeden wiersz na kartę. List pokazuje wszystkie zgłoszenia na jednej liście, ze zgłoszeniami każdego epica pod nim; <strong>Collapse all</strong> i <strong>Expand all</strong> zwijają i rozwijają epiki.",
+      "Filtr typu (<strong>All types</strong>) pokazuje jeden typ zgłoszeń albo zgłoszenia z <strong>No type</strong>.",
+      "Filtr osoby przypisanej (<strong>All assignees</strong>) pokazuje <strong>My issues</strong>, <strong>Unassigned</strong> albo zgłoszenia jednej osoby lub jednego agenta.",
+      "<strong>Configure</strong> → <strong>Show archived</strong> dodaje ostatnią kolumnę z pracą anulowaną, nieudaną i zarchiwizowaną."
+    ]
+  },
+  "tickets": {
+    "title": "Zgłoszenia"
+  },
+  "createTicket": {
+    "title": "Tworzenie zgłoszenia",
+    "steps": [
+      "Na tablicy wybierz <strong>New task</strong>. Z innych miejsc użyj <strong>Create new</strong> → <strong>Ticket</strong> i wskaż projekt oraz tablicę.",
+      "Wpisz <strong>Title</strong>. Cała reszta jest opcjonalna: <strong>Excerpt</strong>, <strong>Description</strong> (możesz wkleić lub upuścić w nim obrazy), <strong>Type</strong>, <strong>Epic</strong>, <strong>Priority</strong>, <strong>Assignee</strong>, <strong>Deadline</strong>, <strong>Labels</strong> i dowolne pola niestandardowe.",
+      "Wybierz <strong>Create task</strong>. Zgłoszenie pojawi się w pierwszej kolumnie tablicy."
+    ],
+    "after": [
+      "Jeśli zamkniesz okno przed utworzeniem zgłoszenia, wersja robocza zostanie zachowana na następny raz."
+    ]
+  },
+  "assign": {
+    "title": "Przypisywanie osobie lub agentowi",
+    "text": [
+      "Otwórz zgłoszenie i wybierz <strong>Assignee</strong>. Lista zawiera zarówno osoby, jak i agentów. Osoba widzi zgłoszenie w <strong>Your work</strong> w przeglądzie projektu, a pozycja <strong>Boards</strong> je uwzględnia. Agent zaczyna pracę nad zgłoszeniem, gdy tablica ma dla niego przepływ pracy; zobacz <agents>Agenci na tablicy</agents>."
+    ]
+  },
+  "moveTicket": {
+    "title": "Przenoszenie zgłoszenia",
+    "text": [
+      "Przeciągnij kartę do innej kolumny albo zmień <strong>Column</strong> w zgłoszeniu. Status zgłoszenia podąża za etapem kolumny. Przeciągnięcie karty na inną kartę umieszcza obie w jednym epicu."
+    ]
+  },
+  "ticketDetails": {
+    "title": "Komentarze, pliki, dokumenty i etykiety",
+    "text": [
+      "Kliknij kartę, aby ją otworzyć. Każde pole zapisuje się w chwili zmiany."
+    ],
+    "items": [
+      "<strong>Comments</strong>: napisz w polu na dole i wybierz <strong>Post</strong>. <strong>Attach</strong> dodaje plik jako dokument albo jako załącznik. Własne komentarze możesz edytować lub usuwać z ich menu.",
+      "<strong>Attachments</strong>: <strong>Upload file</strong> albo upuść pliki na listę. Usunięty plik zostaje oznaczony jako usunięty, z Twoim nazwiskiem i opcjonalnym powodem; nadal można go pobrać.",
+      "<strong>Documents</strong>: połącz dokument lub folder z Docs projektu, prześlij plik albo zacznij <strong>New note</strong> lub <strong>New spreadsheet</strong> należące do zgłoszenia.",
+      "<strong>Labels</strong>: wybierz istniejące albo wpisz nową nazwę i ją utwórz. <strong>Manage labels…</strong> otwiera ustawienia etykiet tablicy."
+    ]
+  },
+  "checklist": {
+    "title": "Listy kontrolne",
+    "text": [
+      "Lista kontrolna dzieli zgłoszenie na kroki, każdy z miejscem na ustalenia. Osoby i agenci pracujący nad zgłoszeniem odhaczają kroki na bieżąco."
+    ],
+    "steps": [
+      "Otwórz zgłoszenie i wybierz kartę <strong>Checklist</strong>.",
+      "Nadaj liście tytuł i wybierz <strong>Create checklist</strong>.",
+      "Wpisz każdy krok i wybierz <strong>Add step</strong>. <strong>Edit step</strong> dodaje instrukcje; strzałki zmieniają kolejność; <strong>Remove</strong> usuwa krok.",
+      "Odhacz krok, gdy jest gotowy, i zapisz pod nim wynik."
+    ]
+  },
+  "finish": {
+    "title": "Kończenie, archiwizowanie i anulowanie",
+    "items": [
+      "Zgłoszenie jest ukończone, gdy trafi do kolumny <strong>Done</strong>.",
+      "<strong>Configure</strong> → <strong>Archive all done</strong> lub <strong>Archive older than a week</strong> usuwa ukończone zgłoszenia z Done. Pozostają ukończone i wracają po wybraniu <strong>Show archived</strong>, gdzie <strong>Unarchive</strong> przywraca pojedyncze zgłoszenie.",
+      "<strong>Cancel task</strong> na dole zgłoszenia zdejmuje je z tablicy. Anulowane lub nieudane zgłoszenie można przywrócić przyciskiem <strong>Restore</strong>."
+    ]
+  },
+  "types": {
+    "title": "Typy zgłoszeń i epiki",
+    "text": [
+      "Typ zgłoszenia mówi, czym jest zgłoszenie: błędem, funkcją, zadaniem projektowym. Każda tablica ma własne typy; nowa tablica zaczyna z Bug, Feature i Epic. Zarządzasz nimi w <strong>Board settings…</strong> → <strong>Types</strong>: <strong>New type</strong> dodaje typ z nazwą, kolorem i znakiem, a każdemu typowi można zmienić nazwę, kolor i pozycję albo go usunąć. Przy usuwaniu typu pojawia się pytanie, jaki typ mają otrzymać jego zgłoszenia."
+    ]
+  },
+  "epics": {
+    "title": "Epiki",
+    "text": [
+      "Epic to zgłoszenie, które grupuje inne zgłoszenia z tej samej tablicy, dzięki czemu większą część pracy można śledzić jako całość. Typ jest albo zwykłym zgłoszeniem, albo epikiem; wybiera się to przy tworzeniu typu."
+    ],
+    "items": [
+      "Aby umieścić zgłoszenie w epicu, wybierz <strong>Epic</strong> w zgłoszeniu albo przeciągnij jego kartę na kartę epica.",
+      "Epic pokazuje <strong>Tickets in this epic</strong> i ile z nich jest ukończonych. <strong>Add ticket</strong> tworzy w nim nowe zgłoszenie; <strong>Add existing…</strong> dołącza zgłoszenie, które już jest na tablicy.",
+      "Epic nie może znajdować się w innym epicu."
+    ]
+  },
+  "labels": {
+    "title": "Etykiety",
+    "text": [
+      "Etykiety to znaczniki do porządkowania zgłoszeń: sklep, klient, zespół. Należą do tablicy. Dodasz je ze zgłoszenia albo w <strong>Board settings…</strong> → <strong>Labels</strong> przyciskiem <strong>New label</strong>; tam każdej można zmienić nazwę i kolor albo ją usunąć."
+    ]
+  },
+  "fields": {
+    "title": "Pola niestandardowe",
+    "text": [
+      "Pola niestandardowe przechowują wszystko, czego zgłoszenie potrzebuje poza tytułem, priorytetem i terminem, na przykład budżet, sklep czy link. Należą do projektu, więc zgłoszenie ma te same pola na każdej tablicy."
+    ],
+    "steps": [
+      "Otwórz <strong>Settings</strong> → <strong>Fields</strong> projektu albo <strong>Manage fields…</strong> w dowolnym zgłoszeniu.",
+      "Wpisz nazwę obok <strong>Add field</strong>, wybierz typ — <strong>Text</strong>, <strong>Number</strong>, <strong>Date</strong>, <strong>Link</strong>, <strong>Choice</strong>, <strong>Multiple choice</strong> lub <strong>Person</strong> — i wybierz <strong>Add field</strong>.",
+      "Dla pola wyboru dodaj opcje. Włącz <strong>Show on card</strong>, aby widzieć wartość na tablicy."
+    ],
+    "after": [
+      "Typu istniejącego pola nie można zmienić; zamiast tego dodaj nowe pole. Usunięcie pola usuwa jego wartość ze wszystkich zgłoszeń w projekcie."
+    ]
+  },
+  "agents": {
+    "title": "Agenci na tablicy",
+    "text": [
+      "Agenci pracują nad zgłoszeniami tak jak ludzie: czytają zgłoszenie i dokumenty projektu, komentują, dołączają to, co przygotują, odhaczają listę kontrolną i przesuwają kartę. Uruchamia ich przepływ pracy na tablicy, opisany raz zwykłymi słowami.",
+      "Praca nad zgłoszeniami wykonywana na Twoich komputerach, na przykład programowanie, jest opisana w <development>Programowanie</development>."
+    ]
+  },
+  "projectManager": {
+    "title": "Konfigurowanie przepływu pracy z Project Manager",
+    "steps": [
+      "Otwórz tablicę i wybierz <strong>Configure</strong> → <strong>Board settings…</strong>.",
+      "Na karcie <strong>General</strong>, w sekcji <strong>Project Manager</strong>, wybierz <strong>Set up with Project Manager</strong>. Otworzy się Twoja prywatna rozmowa z Project Manager, który już zna tę tablicę.",
+      "Powiedz mu, które zgłoszenia mają brać agenci i w jaki sposób, na przykład: „gdy zgłoszenie typu Design zostanie przypisane do Copywriter, napisz tekst i przenieś je do Review” albo „każde zgłoszenie, które trafi do To do na tej tablicy, idzie do Supplier scout”.",
+      "Project Manager konfiguruje przepływ pracy i informuje, co zapisał."
+    ],
+    "after": [
+      "Kolumna, z której agent bierze zgłoszenia, pokazuje <strong>Agent workflow</strong> i nazwę agenta. Karta, nad którą pracuje agent, to pokazuje, a zgłoszenie wyświetla postęp agenta. Przeniesienie zgłoszenia do Done albo przypisanie go komuś innemu kończy pracę agenta nad nim. Nową pracę uruchamia tylko działanie osoby na tablicy; agent nigdy nie uruchamia się sam."
+    ]
+  },
+  "words": {
+    "title": "Co oznaczają pojęcia",
+    "items": [
+      "<strong>To do</strong>, <strong>In progress</strong>, <strong>Review</strong>, <strong>Done</strong>: cztery etapy, do których może należeć kolumna.",
+      "<strong>Priority</strong>: <strong>Low</strong>, <strong>Medium</strong>, <strong>High</strong> lub <strong>Urgent</strong>.",
+      "Tablica <strong>Default</strong>: tablica, na której otwiera się projekt, i miejsce, gdzie trafiają zgłoszenia utworzone bez wskazania tablicy.",
+      "<strong>Archived</strong>: ukończona praca usunięta z Done albo tablica zachowana tylko do odczytu.",
+      "<strong>Awaiting approval</strong>: agent poprosił osobę o zatwierdzenie kroku, zanim pójdzie dalej."
+    ]
+  },
+  "good": {
+    "title": "Warto wiedzieć",
+    "items": [
+      "Tablica pokazuje do 500 zgłoszeń, zaczynając od ostatnio zaktualizowanych, i informuje, gdy jest ich więcej.",
+      "Zgłoszenia się anuluje lub archiwizuje, a nie usuwa pojedynczo. Usunięcie wszystkich zgłoszeń tablicy to opcja w <strong>Delete board</strong>.",
+      "Zgłoszenie pozostaje na swojej tablicy. Aby przenieść wszystkie zgłoszenia na inną tablicę, użyj <strong>Move to another board</strong> przy usuwaniu tablicy.",
+      "Etykiety i typy należą do tablicy; pola niestandardowe należą do całego projektu.",
+      "Na tablicy może się też pojawiać praca z GitHub, Jira, Linear lub Trello; zobacz <sources>Połącz GitHub, Jira, Linear lub Trello</sources>."
+    ]
+  },
+  "figures": {
+    "board": {
+      "alt": "Tablica o nazwie Launch board z czterema kolumnami: To do, In progress, Review i Done. Karty pokazują typ, etykiety, budżet, osobę przypisaną — człowieka albo agenta, na przykład Copywriter — liczbę komentarzy i terminy. Epiki takie jak Menu photography grupują swoje zgłoszenia w każdej kolumnie.",
+      "caption": "Tablica w widoku Cards. Epiki grupują swoje zgłoszenia w każdej kolumnie."
+    },
+    "phone": {
+      "alt": "Ta sama tablica na telefonie: nazwa tablicy, New task, pasek z dwiema tablicami i karty kolumny To do.",
+      "caption": "Na telefonie tablice tworzą pasek u góry."
+    },
+    "newBoard": {
+      "alt": "Okno New board z polem Name i ikoną, wyborem Columns ustawionym na Start with the default columns i przyciskiem Create board.",
+      "caption": "Tworzenie tablicy."
+    },
+    "columns": {
+      "alt": "Karta Columns w ustawieniach tablicy: To do, In progress, Review i Done, każda z emoji, nazwą, etapem i Delete, oraz wiersz do dodania kolumny.",
+      "caption": "Ustawienia tablicy → Columns."
+    },
+    "list": {
+      "alt": "Widok List: każde zgłoszenie w jednym wierszu z typem, kolumną, osobą przypisaną, priorytetem i terminem; zgłoszenia epików Allergen labels i Menu photography są wcięte pod nimi.",
+      "caption": "Widok List umieszcza zgłoszenia każdego epica pod nim."
+    },
+    "ticket": {
+      "alt": "Otwarte zgłoszenie Write the menu descriptions: tytuł, streszczenie, opis, dokumenty, załączony PDF i komentarze, które dodali Maya, agent Copywriter i Tom; po prawej typ, epic, priorytet, przypisany Copywriter, termin, kolumna, etykiety i pola niestandardowe.",
+      "caption": "Zgłoszenie przypisane agentowi, wraz z rozmową na jego temat."
+    },
+    "checklist": {
+      "alt": "Karta Checklist zgłoszenia zatytułowana Menu copy, z czterema krokami; dwa pierwsze są odhaczone i mają notatki o ustaleniach.",
+      "caption": "Lista kontrolna z dwoma ukończonymi krokami."
+    },
+    "fields": {
+      "alt": "Pola niestandardowe projektu: Budget (€) jako liczba, Shop jako wybór z opcjami Harbour Street, Old Town i Both shops oraz Recipe sheet jako link, każde z przełącznikiem Show on card.",
+      "caption": "Settings → Fields."
+    },
+    "projectManager": {
+      "alt": "Karta General w ustawieniach tablicy z nazwą tablicy, ikoną, informacją, że jest to tablica domyślna, sekcją Project Manager z przyciskiem Set up with Project Manager oraz Delete board.",
+      "caption": "Ustawienia tablicy → General, gdzie znajduje się Project Manager."
+    }
+  }
+}

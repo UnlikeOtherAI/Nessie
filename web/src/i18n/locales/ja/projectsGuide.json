@@ -1,0 +1,154 @@
+{
+  "purpose": {
+    "title": "プロジェクトの役割",
+    "text": [
+      "プロジェクトには、ひとつの仕事が始まりから終わりまでまとまっています。ボードとチケット、ドキュメント、会話、ダッシュボードです。人とエージェントが並んで作業し、開いた人は誰でも、何が終わり、何が遅れていて、誰が何を担当しているかを同じように把握できます。"
+    ]
+  },
+  "where": {
+    "title": "どこにあるか",
+    "items": [
+      "メインナビゲーションの <strong>Projects</strong> に、チームのプロジェクトが並びます。プロジェクトを展開すると、<strong>Overview</strong>、<strong>Boards</strong>、<strong>Docs</strong>、<strong>Dashboards</strong>、<strong>Settings</strong> に移動できます。",
+      "一覧の下にある <strong>Browse all projects</strong> には、自分が参加していないものも含め、組織内のすべてのプロジェクトが表示されます。",
+      "一覧の下の <strong>New project</strong>、または <strong>Create new</strong> → <strong>Project</strong> から、新しいプロジェクトを作成できます。",
+      "スマートフォンでは、プロジェクトをタップするとボードが開きます。ほかのセクションも同じ一覧にあります。"
+    ]
+  },
+  "before": {
+    "title": "始める前に",
+    "text": [
+      "チームにサインインしている必要があります。プロジェクトは作業中のチームに属し、その内容がほかのチームに表示されることはありません。"
+    ]
+  },
+  "create": {
+    "title": "プロジェクトを作成する",
+    "steps": [
+      "<strong>Projects</strong> で <strong>New project</strong> を選びます。",
+      "<strong>Name</strong> を入力します。",
+      "<strong>Visibility</strong> を <strong>Public</strong> または <strong>Protected</strong> から選びます。これはあとから変更できます。",
+      "<strong>Create project</strong> を選びます。"
+    ],
+    "after": [
+      "新しいプロジェクトにはボードが 1 つ（<strong>Main board</strong>）あり、To do、In progress、Review、Done の列と、Bug、Feature、Epic のチケットタイプが用意されています。どれも名前の変更や編集ができます。詳しくは<boards>ボードとチケット</boards>をご覧ください。"
+    ]
+  },
+  "overview": {
+    "title": "概要ページ",
+    "text": [
+      "<strong>Overview</strong> はプロジェクトのトップページです。タイルから <strong>Boards</strong>、<strong>Docs</strong>、<strong>Dashboards</strong>、<strong>Channels</strong>、<strong>People</strong>、<strong>Settings</strong> を開けます。各タイルには、未完了のチケット数、ドキュメントの最終更新、チャンネル数や人数といった短い数字が表示されます。",
+      "タイルの下の <strong>Your work</strong> には、自分に割り当てられた未完了のチケットが、<strong>Overdue</strong>、<strong>Urgent</strong>、<strong>Failed</strong>、<strong>Awaiting approval</strong> の件数とともに表示されます。<strong>Latest documents</strong> には、最近書かれたり変更されたりしたものが並びます。"
+    ]
+  },
+  "people": {
+    "title": "メンバーと公開範囲",
+    "text": [
+      "メンバーとは、プロジェクトで作業する人たちです。メンバーであれば誰でも、また組織のオーナーや管理者も、プロジェクトの設定、メンバー、ボード、列、フィールドを変更できます。"
+    ]
+  },
+  "addPeople": {
+    "title": "メンバーを追加・削除する",
+    "steps": [
+      "プロジェクトの <strong>Settings</strong> を開き、<strong>People</strong> を選びます。ほとんどのプロジェクトページ上部にある <strong>Members</strong> からも同じ一覧が開きます。",
+      "<strong>Add to this project</strong> で相手を探し、<strong>Add</strong> を選びます。",
+      "メンバーから外すには、名前の横の <strong>Remove from project</strong> を選びます。"
+    ],
+    "after": [
+      "プロジェクトがサインインプロバイダーのチームと連動している場合、メンバーはそちらで管理され、一覧にもその旨が表示されます。"
+    ]
+  },
+  "visibility": {
+    "title": "公開と保護",
+    "items": [
+      "<strong>Public</strong>：組織内の誰でもプロジェクトを見つけて開けます。",
+      "<strong>Protected</strong>：開けるのはメンバーと管理者だけです。それ以外の人には、<strong>Browse all projects</strong> で鍵マーク付きで表示され、名前、説明、メンバーが見えるので、誰に頼めばよいかがわかります。"
+    ],
+    "after": [
+      "<strong>Settings</strong> → <strong>General</strong> → <strong>Visibility</strong> で変更します。変更すると、その意味がすぐにページに表示されます。"
+    ]
+  },
+  "agents": {
+    "title": "プロジェクトのエージェント",
+    "text": [
+      "エージェントはメンバーではありません。あなたが任せたものを通じてプロジェクトで作業します。チケットをエージェントに割り当てる、プロジェクトのチャンネルにエージェントを追加する、あるいは Project Manager にボードを設定してもらい、エージェントが自分で仕事を引き受けるようにする方法があります。それぞれの説明は<boards>ボードとチケット</boards>にあります。",
+      "エージェントがあなたのコンピューターで行うコーディング作業については、<development>開発</development>をご覧ください。プロジェクトと共有しているコンピューターは <strong>Settings</strong> → <strong>Computers</strong> に一覧表示されます。"
+    ]
+  },
+  "docs": {
+    "title": "ドキュメント、会話、ダッシュボード",
+    "items": [
+      "<strong>Docs</strong> はプロジェクト専用のドキュメントスペースで、メモ、スプレッドシート、ファイル、フォルダーを置けます。プロジェクトを開ける人は誰でも読むことができ、プロジェクトのチケットに取り組むエージェントも利用できます。",
+      "概要ページの <strong>Channels</strong> を選ぶと、プロジェクトで最も活発な会話が開きます。チャンネルを追加するには、メインナビゲーションの <strong>Channels</strong> を開き、プロジェクトの行のメニューから <strong>Add channel to project</strong> を選びます。",
+      "<strong>Dashboards</strong> には、プロジェクトが接続しているサービスのライブの数値が表示されます。<strong>Blank dashboard</strong> から始めるか、<strong>Ask Dashboard Designer</strong> で欲しいものを説明してください。"
+    ]
+  },
+  "general": {
+    "title": "名前、説明、画像",
+    "text": [
+      "<strong>Settings</strong> → <strong>General</strong> には、プロジェクトの <strong>Name</strong>、<strong>Description</strong>、<strong>Project picture</strong>（絵文字またはアップロードした写真）があります。変更はその場で保存されます。名前、説明、メンバーは、保護されたプロジェクトであっても組織内の誰でも読めます。"
+    ]
+  },
+  "shortcut": {
+    "title": "ショートカットを追加する",
+    "steps": [
+      "プロジェクトの <strong>Settings</strong> → <strong>General</strong> を開きます。",
+      "<strong>Add to sidebar/tab bar</strong> をオンにします。"
+    ],
+    "after": [
+      "これで、サイドバー（スマートフォンではタブバー）にプロジェクト専用の場所が画像付きで追加されます。ショートカットはあなただけのもので、ほかの人のナビゲーションは変わりません。追加するのにプロジェクトの編集権限は必要ありません。アーカイブされたプロジェクトや、開けなくなったプロジェクトは表示されなくなります。"
+    ]
+  },
+  "archive": {
+    "title": "プロジェクトをアーカイブする",
+    "steps": [
+      "<strong>Projects</strong> で、プロジェクトの行のメニューを開きます。",
+      "<strong>Archive project</strong> を選び、<strong>Archive project</strong> で確定します。"
+    ],
+    "after": [
+      "アーカイブしたプロジェクトは、一覧の一番下にある <strong>Archived projects</strong> に移ります。中身はすべて読めますが、誰も編集できず、ドキュメント、ボード、ダッシュボードの追加もできません。ダッシュボードはその時点のデータを保持します。元に戻すには、そこで行のメニューを開き、<strong>Restore</strong> を選びます。"
+    ]
+  },
+  "delete": {
+    "title": "プロジェクトを削除する",
+    "steps": [
+      "プロジェクトの <strong>Settings</strong> → <strong>General</strong> を開きます。",
+      "<strong>Delete project</strong> の下で <strong>Delete project</strong> を選び、続けて <strong>Delete</strong> を選びます。"
+    ],
+    "after": [
+      "削除は元に戻せません。プロジェクトにドキュメントが残っている間や、コンピューターが共有されている間は、Nessie は削除を受け付けず、それぞれへのリンクを示します。うっかり何かを失うことはありません。チームと連動しているプロジェクトは削除できません。目に入らないようにしたいだけなら、アーカイブしてください。"
+    ]
+  },
+  "words": {
+    "title": "用語の意味",
+    "items": [
+      "<strong>メンバー</strong>：プロジェクトに追加された人。メンバーはプロジェクトを変更できます。",
+      "<strong>Public</strong> と <strong>Protected</strong>：上で説明した、プロジェクトを開ける人の範囲。",
+      "<strong>Starred</strong>：スターを付けたプロジェクト。一覧の一番上に表示されます。",
+      "<strong>Archived</strong>：誰かが復元するまで読み取り専用。"
+    ]
+  },
+  "good": {
+    "title": "知っておくと便利なこと",
+    "items": [
+      "プロジェクトは 1 つのチームに属します。組織内のチームはそれぞれ独立しており、ほかのチームからは、その管理者であっても、あなたのプロジェクトは見えません。",
+      "プロジェクトを変更できるのは、メンバーと、組織のオーナーおよび管理者だけです。それ以外でプロジェクトを開ける人は、内容を読み、割り当てられたチケットに取り組めます。"
+    ]
+  },
+  "figures": {
+    "overview": {
+      "alt": "プロジェクトの概要ページ。左側の Projects 一覧ではプロジェクトが Overview、Boards、Docs、Dashboards、Settings に展開され、右側には Boards、Docs、Dashboards、Channels、People、Settings のタイルがあり、その下に本人の作業と最新のドキュメントが並んでいます。",
+      "caption": "プロジェクトの概要ページと、Projects 一覧に並ぶセクション。"
+    },
+    "create": {
+      "alt": "Create a project ダイアログ。Name フィールド、Public に設定された Visibility の選択、Create project ボタンがあります。",
+      "caption": "プロジェクトの作成。"
+    },
+    "people": {
+      "alt": "プロジェクトの People 設定。3 人のメンバーがメールアドレスと削除ボタンとともに表示され、その下に Add to this project と Add ボタンがあります。",
+      "caption": "Settings → People。"
+    },
+    "archive": {
+      "alt": "Archive Spring menu launch? というタイトルのダイアログ。すべて閲覧はできるが誰も編集できなくなることが説明され、Cancel と Archive project のボタンがあります。",
+      "caption": "アーカイブしても、すべて読めるまま残ります。"
+    }
+  }
+}

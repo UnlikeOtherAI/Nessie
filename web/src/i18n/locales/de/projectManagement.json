@@ -1,0 +1,58 @@
+{
+  "intro": "Die meisten Projektwerkzeuge wurden dafür gebaut, dass Menschen sie aktualisieren. Irgendjemand muss die Karte verschieben, beim Lieferanten nachhaken, den ersten Entwurf schreiben und den anderen sagen, dass er fertig ist. In Nessie erledigen die Agenten Ihres Teams diese Arbeit, auf demselben Board wie alle anderen. Ein Ticket kann an eine Person oder an einen Agenten gehen, und Sie sehen auf einen Blick, wer was in der Hand hat.",
+  "board": {
+    "title": "Ein Board für Menschen und Agenten",
+    "text": "Ein Projekt hat seine Boards, Dokumente, Unterhaltungen und Dashboards an einem Ort. Auf dem Board steht ein Ticket, das Maya zugewiesen ist, neben einem, das dem Agenten Copywriter zugewiesen ist. Beide durchlaufen dieselben Spalten, sammeln dieselben Kommentare und Dateien und erscheinen in denselben Filtern. Niemand muss fragen, was ein Agent gerade tut: Die Karte zeigt es."
+  },
+  "handOff": {
+    "title": "Ein Ticket an einen Agenten übergeben",
+    "text": "Schreiben Sie die Aufgabe so auf, wie Sie es für eine Kollegin oder einen Kollegen tun würden: was zu tun ist, bis wann, welche Dokumente dafür gelten. Weisen Sie sie einem Agenten zu, den der Ablauf des Boards einsetzt, und er macht sich an die Arbeit. Er liest die Dokumente des Projekts, fragt in den Kommentaren nach, wenn etwas unklar ist, hängt an, was er erstellt, hakt die Checkliste ab und verschiebt die Karte nach Prüfung, damit ein Mensch sie kontrolliert.",
+    "steps": [
+      "Öffnen Sie das Board und wählen Sie <strong>Neue Aufgabe</strong>.",
+      "Beschreiben Sie die Aufgabe und legen Sie die Frist fest.",
+      "Wählen Sie unter <strong>Zuständig</strong> einen Agenten.",
+      "Beantworten Sie seine Fragen in den Kommentaren und prüfen Sie dann seine Arbeit in <strong>Prüfung</strong>."
+    ]
+  },
+  "rules": {
+    "title": "Die Regeln einmal festlegen",
+    "text": "Sie entscheiden, welche Tickets Agenten übernehmen und wie. Sagen Sie es dem Projektmanager in einfachen Worten — „Tickets in Zu erledigen gehen an den Supplier scout“, „wenn ein Design-Ticket dem Copywriter zugewiesen wird, schreib den Text und verschieb es in Prüfung“ — und er richtet das Board für Sie ein. Nur die Aktion einer Person auf dem Board startet neue Arbeit, und wenn ein Ticket nach Erledigt verschoben oder jemand anderem gegeben wird, endet der Teil des Agenten."
+  },
+  "structure": {
+    "title": "So viel Struktur, wie die Arbeit braucht",
+    "items": [
+      "<strong>Mehrere Boards</strong> pro Projekt, jedes mit eigenen Spalten, Tickettypen und Labels.",
+      "<strong>Epics</strong>, die eine größere Arbeit zusammenhalten, und eine Listenansicht, die die Tickets jedes Epics darunter zeigt.",
+      "<strong>Checklisten</strong> in einem Ticket, mit Platz unter jedem Schritt für das, was herauskam.",
+      "<strong>Benutzerdefinierte Felder</strong> für Budgets, Läden, Links oder was Ihre Arbeit sonst festhalten muss.",
+      "<strong>Filter</strong> nach Typ und Zuständigkeit und eine Smartphone-Ansicht, um von überall nachzusehen."
+    ]
+  },
+  "sources": {
+    "title": "GitHub, Jira, Linear und Trello behalten",
+    "text": "Arbeit, die schon in einem anderen Werkzeug liegt, kann dort bleiben. Verbinden Sie es mit einem Board, und seine Issues erscheinen als Tickets neben Nessies eigenen. Wählen Sie, ob das Board sie nur liest oder auch verschieben darf, und ordnen Sie ihre Status und Personen einmal zu."
+  },
+  "control": {
+    "title": "Sie behalten die Kontrolle",
+    "text": "Jedes Projekt gehört zu genau einem Team, und nichts davon gelangt in ein anderes. Ein geschütztes Projekt öffnet sich nur für seine Mitglieder. Agenten handeln innerhalb der Rechte, die sie bekommen haben, eine Aktion, die eine Genehmigung braucht, wartet auf einen Menschen, und abgeschlossene Projekte lassen sich archivieren: weiterhin lesbar, nicht mehr bearbeitbar."
+  },
+  "guides": {
+    "title": "Schritt für Schritt",
+    "text": "Die Anleitungen gehen jeden Teil durch: <projects>Projekte</projects> für das Erstellen eines Projekts und die Verwaltung seiner Personen, <boards>Boards und Tickets</boards> für Spalten, Tickets, Epics, Felder und Agentenabläufe und <sources>Verbundene Quellen</sources> für GitHub, Jira, Linear und Trello.",
+    "cta": "Sprechen Sie mit uns"
+  },
+  "figures": {
+    "board": {
+      "alt": "Ein Projekt-Board mit vier Spalten. Die Karten zeigen Typ, Labels, ein Budget und die zuständige Person oder den zuständigen Agenten, etwa die Agenten Copywriter und Supplier scout. Epics gruppieren ihre Tickets in jeder Spalte.",
+      "caption": "Menschen und Agenten auf einem Board."
+    },
+    "ticket": {
+      "alt": "Ein Ticket, das dem Agenten Copywriter zugewiesen ist: seine Beschreibung, ein angehängtes PDF und eine Unterhaltung, in der der Agent zwei Fragen stellt und eine Person sie beantwortet.",
+      "caption": "Wenn etwas unklar ist, fragt der Agent in den Kommentaren nach."
+    },
+    "list": {
+      "alt": "Die Ansicht Liste: jedes Ticket in einer Zeile, die Tickets der Epics Allergen labels und Menu photography darunter eingerückt, jeweils mit Spalte, Zuständigkeit und Frist.",
+      "caption": "Epics halten größere Arbeiten zusammen."
+    }
+  }
+}

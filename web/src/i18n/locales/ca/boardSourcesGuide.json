@@ -1,0 +1,92 @@
+{
+  "purpose": {
+    "title": "Per a què serveixen les fonts connectades",
+    "text": [
+      "Si la vostra feina ja és a GitHub, Jira, Linear o Trello, no cal que la traslladeu. Connecteu-la a un tauler, i les seves incidències hi apareixen com a tiquets al costat dels de Nessie, de manera que persones i agents treballen des d'un sol tauler. Vosaltres decidiu si el tauler només les llegeix o també les pot canviar."
+    ]
+  },
+  "where": {
+    "title": "On trobar-les",
+    "items": [
+      "Al tauler: <strong>Configure</strong> → <strong>Board settings…</strong> → <strong>Connected sources</strong>.",
+      "En un tauler amb fonts, <strong>Configure</strong> també llista cada font amb <strong>Sync</strong>, i indica quan es va actualitzar per última vegada."
+    ]
+  },
+  "before": {
+    "title": "Abans de començar",
+    "items": [
+      "Heu de ser membres del projecte, o propietaris o administradors de l'organització.",
+      "Necessiteu un compte al proveïdor que pugui veure la feina. La sincronització s'executa en nom vostre, de manera que el tauler mostra el que pot veure el vostre compte.",
+      "Per a GitHub, creeu un token d'accés personal clàssic amb els àmbits <code>repo</code>, <code>read:project</code> i <code>read:org</code>. Afegiu-hi <code>admin:repo_hook</code> per tenir actualitzacions en directe; sense aquest àmbit, Nessie comprova els canvis periòdicament."
+    ]
+  },
+  "connect": {
+    "title": "Connectar una font",
+    "steps": [
+      "Obriu <strong>Board settings…</strong> → <strong>Connected sources</strong> i trieu <strong>Connect a source</strong>.",
+      "A <strong>Account</strong>, trieu un compte que ja hàgiu connectat, o connecteu-ne un: <strong>Sign in to</strong> al proveïdor, enganxeu una clau o, per a GitHub, enganxeu el vostre <strong>Personal access token</strong>.",
+      "A <strong>What to bring in</strong>, trieu el repositori, el projecte, el tauler o l'equip.",
+      "Trieu <strong>Add source</strong>. Comença la primera sincronització i la feina apareix al tauler."
+    ],
+    "after": [
+      "Un tauler pot tenir més d'una font, i els seus propis tiquets de Nessie s'hi queden al costat."
+    ]
+  },
+  "mapping": {
+    "title": "Fer correspondre estats, camps i persones",
+    "text": [
+      "Després de la primera sincronització, la configuració de la font mostra què ha trobat Nessie, i vosaltres decidiu on va cada part:"
+    ],
+    "items": [
+      "<strong>States</strong>: a quina fase de columna pertany cadascun dels estats del proveïdor. Trieu un <strong>Default</strong> per columna, perquè en moure una targeta a Nessie se sàpiga quin estat cal fer servir.",
+      "<strong>Fields</strong>: si cadascun dels camps del proveïdor s'importa, per exemple com a etiquetes, o queda <strong>Not imported</strong>.",
+      "<strong>People</strong>: qui és qui a Nessie per a cada persona del proveïdor. Les persones queden <strong>Matched by email</strong> quan el proveïdor en comparteix l'adreça; trieu la resta. Qui quedi <strong>Not linked</strong> conserva a la targeta el nom que té al proveïdor.",
+      "<strong>Write mode</strong>: <strong>Read only</strong> deixa el proveïdor al comandament, de manera que es rebutja qualsevol moviment que canviaria la fase d'un tiquet. <strong>Read & write</strong> fa que un moviment al tauler mogui la incidència al proveïdor, amb el compte que la va connectar."
+    ]
+  },
+  "sync": {
+    "title": "Mantenir-ho al dia",
+    "text": [
+      "Cada font indica com es manté actualitzada: <strong>Live updates</strong>, <strong>Checks every</strong> pocs minuts, o <strong>Manual sync only</strong>. <strong>Sync now</strong> obté els canvis immediatament. Si alguna cosa falla, la font diu què és i n'ofereix la solució al costat: <strong>Reconnect</strong>, <strong>Connect as me</strong>, <strong>Edit the mapping below</strong> o <strong>Retry now</strong>. <strong>Pause</strong> i <strong>Resume</strong> aturen i reprenen la sincronització."
+    ]
+  },
+  "watchers": {
+    "title": "Avisar la gent quan canvia la feina connectada",
+    "text": [
+      "<strong>Board settings…</strong> → <strong>Watchers</strong> indica les persones que reben un avís quan un tiquet connectat es mou o es reassigna al proveïdor després de la primera importació. Els canvis fets a Nessie, i els tiquets propis de Nessie, no els generen cap avís."
+    ]
+  },
+  "linear": {
+    "title": "Equips de Linear repartits en diversos taulers",
+    "text": [
+      "Una connexió de Linear pot importar un equip sencer o projectes de Linear concrets, i enviar cada projecte a un tauler propi, en aquest projecte o en un altre. Només la persona que va connectar el compte de Linear ho pot configurar. En aquests taulers, Linear gestiona les columnes: els noms, l'ordre i els estats nous segueixen Linear, i els moviments fan servir l'estat exacte de Linear."
+    ]
+  },
+  "remove": {
+    "title": "Eliminar una font",
+    "text": [
+      "Trieu <strong>Remove</strong> a la font. Els seus tiquets es queden al tauler com a tiquets normals i deixen d'actualitzar-se. No se suprimeix res al proveïdor."
+    ]
+  },
+  "words": {
+    "title": "Què volen dir els termes",
+    "items": [
+      "<strong>Ready</strong>: la sincronització funciona amb normalitat.",
+      "<strong>Paused</strong>: la sincronització està aturada fins que algú la reprengui.",
+      "<strong>The provider stopped accepting this connection</strong>: torneu a iniciar la sessió amb <strong>Reconnect</strong>.",
+      "<strong>Its account owner is no longer an active member</strong>: una altra persona la connecta amb <strong>Connect as me</strong>.",
+      "<strong>Something in its mapping needs a decision</strong>: cal ubicar un estat o un camp nou.",
+      "<strong>Syncing keeps failing</strong>: proveu <strong>Retry now</strong>; si continua fallant, comproveu l'accés del compte al proveïdor."
+    ]
+  },
+  "good": {
+    "title": "Cal saber",
+    "items": [
+      "Un tiquet connectat mostra la clau del proveïdor i un enllaç a la incidència original.",
+      "En mode de només lectura, el proveïdor controla l'estat, la persona assignada i el títol d'un tiquet. Els comentaris escrits a Nessie es queden a Nessie.",
+      "La prioritat i els camps personalitzats no s'escriuen de tornada al proveïdor.",
+      "Els taulers de GitHub Projects són només de lectura.",
+      "En eliminar un tauler, s'ofereix moure les seves fonts a un altre tauler juntament amb els tiquets; vegeu <boards>Taulers i tiquets</boards>."
+    ]
+  }
+}

@@ -1,0 +1,254 @@
+{
+  "purpose": {
+    "title": "Čemu služe ploče",
+    "text": [
+      "Ploča prikazuje posao projekta kao tikete u stupcima, tako da svatko vidi što čeka, što se kreće i što je zapelo. Tiket je jedan zadatak za koji je odgovorna jedna osoba ili jedan agent, a sve o tom zadatku nalazi se na tiketu: opis, datoteke, komentari i kontrolni popis."
+    ]
+  },
+  "where": {
+    "title": "Gdje ih pronaći",
+    "items": [
+      "U <strong>Projects</strong> proširite projekt i odaberite <strong>Boards</strong>. Ispod su navedene sve ploče; prva se otvara zadana ploča projekta.",
+      "Na mobitelu otvorite projekt; ploče su u traci pri vrhu ploče.",
+      "<strong>Create new</strong> → <strong>Ticket</strong> dodaje tiket u bilo koji projekt i na bilo koju ploču, s bilo kojeg mjesta u aplikaciji.",
+      "Pretraživanje tiketa po naslovu otvara ga na njegovoj ploči."
+    ]
+  },
+  "before": {
+    "title": "Prije nego što počnete",
+    "text": [
+      "Potreban vam je projekt; pogledajte <projects>Projekti</projects>. Ploče projekta može čitati svatko tko može otvoriti projekt. Ploče, stupce, vrste, oznake i polja mogu mijenjati članovi projekta te vlasnici i administratori organizacije."
+    ]
+  },
+  "boards": {
+    "title": "Ploče",
+    "text": [
+      "Projekt može imati više ploča, primjerice jednu po timu ili jednu po vrsti posla. Svaka ploča ima vlastite stupce, vrste tiketa i oznake te samo tikete koji su na nju stavljeni."
+    ]
+  },
+  "createBoard": {
+    "title": "Izrada ploče",
+    "steps": [
+      "Na popisu projekata odaberite <strong>+</strong> pokraj <strong>Boards</strong>. Možete upotrijebiti i <strong>Configure</strong> → <strong>New board…</strong> na bilo kojoj ploči ili <strong>New board</strong> u <strong>Settings</strong> → <strong>Boards</strong> projekta.",
+      "Upišite <strong>Name</strong> i, ako želite, odaberite ikonu. Ikona je ono po čemu se ploča prepoznaje na popisu projekata.",
+      "Pod <strong>Columns</strong> počnite sa zadanim stupcima ili kopirajte stupce druge ploče.",
+      "Odaberite <strong>Create board</strong>. Otvara se nova ploča."
+    ]
+  },
+  "boardSettings": {
+    "title": "Postavke ploče",
+    "text": [
+      "Otvorite ploču i odaberite <strong>Configure</strong> → <strong>Board settings…</strong>. Kartice su <strong>General</strong>, <strong>Columns</strong>, <strong>Watchers</strong>, <strong>Labels</strong>, <strong>Types</strong> i <strong>Connected sources</strong>. Na kartici <strong>General</strong> preimenujete ploču, mijenjate joj ikonu i s <strong>Make default</strong> postavljate je kao ploču koja se prva otvara u projektu."
+    ]
+  },
+  "columns": {
+    "title": "Stupci",
+    "text": [
+      "Svaki stupac pripada jednoj fazi: <strong>To do</strong>, <strong>In progress</strong>, <strong>Review</strong> ili <strong>Done</strong>. Status tiketa prati fazu, pa agenti i odobrenja rade dalje bez obzira na to kako ste nazvali stupac."
+    ],
+    "steps": [
+      "Otvorite <strong>Board settings…</strong> → <strong>Columns</strong>.",
+      "Da biste dodali stupac, upišite naziv pokraj <strong>Add column</strong>, odaberite fazu i odaberite <strong>Add column</strong>. Emoji nije obavezan.",
+      "Stupac preimenujete uređivanjem naziva, premještate ga strelicama, a fazu mu mijenjate u izborniku pokraj njega.",
+      "<strong>Delete</strong> uklanja stupac. Njegovi se tiketi premještaju u prvi stupac iste faze; nikakav posao nije izbrisan."
+    ]
+  },
+  "removeBoard": {
+    "title": "Arhiviranje, premještanje ili brisanje ploče",
+    "text": [
+      "U <strong>Board settings…</strong> → <strong>General</strong> odaberite <strong>Delete board</strong> i odlučite što će biti s tiketima:"
+    ],
+    "items": [
+      "<strong>Archive board</strong> čuva ploču i njezine tikete kao arhivu samo za čitanje u <strong>Settings</strong> → <strong>Boards</strong> → <strong>Archived boards</strong> te zaustavlja njezinu sinkronizaciju i zakazani posao.",
+      "<strong>Move to another board</strong> premješta sve tikete i povezane izvore na ploču koju odaberete, uz zadržavanje njihovih statusa, a zatim briše ovu ploču.",
+      "<strong>Delete all tickets</strong> nakon druge potvrde briše ploču i sve njezine tikete, zajedno s komentarima. Zadaci u GitHubu, Jiri, Linearu ili Trellu ostaju netaknuti."
+    ],
+    "after": [
+      "Projekt uvijek zadržava barem jednu ploču. Kada uklonite zadanu ploču, istodobno odabirete novu zadanu."
+    ]
+  },
+  "views": {
+    "title": "Prikazi i filtri",
+    "text": [
+      "Kontrole pri vrhu ploče mijenjaju ono što vidite, nikada sam posao. Pamte se u adresi, pa poveznica koju podijelite otvara isti prikaz."
+    ],
+    "items": [
+      "<strong>Configure</strong> → <strong>Cards</strong>, <strong>Lines</strong> ili <strong>List</strong>. Cards prikazuje tikete u njihovim stupcima. Lines prikazuje jedan redak po kartici. List prikazuje sve tikete na jednom popisu, s tiketima svakog epika ispod njega; <strong>Collapse all</strong> i <strong>Expand all</strong> sklapaju i rasklapaju epike.",
+      "Filtar vrste (<strong>All types</strong>) prikazuje jednu vrstu tiketa ili tikete s <strong>No type</strong>.",
+      "Filtar izvršitelja (<strong>All assignees</strong>) prikazuje <strong>My issues</strong>, <strong>Unassigned</strong> ili tikete jedne osobe ili jednog agenta.",
+      "<strong>Configure</strong> → <strong>Show archived</strong> dodaje zadnji stupac s otkazanim, neuspjelim i arhiviranim poslom."
+    ]
+  },
+  "tickets": {
+    "title": "Tiketi"
+  },
+  "createTicket": {
+    "title": "Izrada tiketa",
+    "steps": [
+      "Na ploči odaberite <strong>New task</strong>. S drugog mjesta upotrijebite <strong>Create new</strong> → <strong>Ticket</strong> i odaberite projekt i ploču.",
+      "Upišite <strong>Title</strong>. Sve ostalo nije obavezno: <strong>Excerpt</strong>, <strong>Description</strong> (u njega možete zalijepiti ili ispustiti slike), <strong>Type</strong>, <strong>Epic</strong>, <strong>Priority</strong>, <strong>Assignee</strong>, <strong>Deadline</strong>, <strong>Labels</strong> i prilagođena polja.",
+      "Odaberite <strong>Create task</strong>. Tiket se pojavljuje u prvom stupcu ploče."
+    ],
+    "after": [
+      "Ako zatvorite dijalog prije izrade tiketa, vaša se skica čuva za sljedeći put."
+    ]
+  },
+  "assign": {
+    "title": "Dodjela osobi ili agentu",
+    "text": [
+      "Otvorite tiket i odaberite <strong>Assignee</strong>. Na popisu su i ljudi i agenti. Osoba vidi tiket u <strong>Your work</strong> u pregledu projekta, a stavka <strong>Boards</strong> ga broji. Agent počinje raditi na tiketu kada ploča za to ima tijek rada; pogledajte <agents>Agenti na ploči</agents>."
+    ]
+  },
+  "moveTicket": {
+    "title": "Premještanje tiketa",
+    "text": [
+      "Povucite karticu u drugi stupac ili promijenite <strong>Column</strong> u tiketu. Status tiketa prati fazu stupca. Povucite karticu na drugu karticu da biste obje stavili u jedan epik."
+    ]
+  },
+  "ticketDetails": {
+    "title": "Komentari, datoteke, dokumenti i oznake",
+    "text": [
+      "Kliknite karticu da biste je otvorili. Svako se polje sprema čim ga promijenite."
+    ],
+    "items": [
+      "<strong>Comments</strong>: pišite u okvir na dnu i odaberite <strong>Post</strong>. <strong>Attach</strong> dodaje datoteku, kao dokument ili kao privitak. Vlastite komentare možete urediti ili izbrisati iz njihova izbornika.",
+      "<strong>Attachments</strong>: <strong>Upload file</strong> ili ispustite datoteke na popis. Uklanjanje datoteke označava je kao uklonjenu, uz vaše ime i neobavezan razlog; i dalje se može preuzeti.",
+      "<strong>Documents</strong>: povežite dokument ili mapu iz dokumenata projekta, učitajte datoteku ili pokrenite <strong>New note</strong> ili <strong>New spreadsheet</strong> koji pripada tiketu.",
+      "<strong>Labels</strong>: odaberite postojeće ili upišite novi naziv i izradite oznaku. <strong>Manage labels…</strong> otvara postavke oznaka ploče."
+    ]
+  },
+  "checklist": {
+    "title": "Kontrolni popisi",
+    "text": [
+      "Kontrolni popis dijeli tiket na korake, svaki s mjestom za ono što je utvrđeno. Ljudi i agenti koji rade na tiketu označavaju korake kako napreduju."
+    ],
+    "steps": [
+      "Otvorite tiket i odaberite karticu <strong>Checklist</strong>.",
+      "Upišite naslov kontrolnog popisa i odaberite <strong>Create checklist</strong>.",
+      "Upišite svaki korak i odaberite <strong>Add step</strong>. <strong>Edit step</strong> dodaje upute; strelice mijenjaju redoslijed; <strong>Remove</strong> briše korak.",
+      "Označite korak kada je gotov i ispod njega zapišite ishod."
+    ]
+  },
+  "finish": {
+    "title": "Završavanje, arhiviranje ili otkazivanje",
+    "items": [
+      "Tiket je završen kada stigne u stupac faze <strong>Done</strong>.",
+      "<strong>Configure</strong> → <strong>Archive all done</strong> ili <strong>Archive older than a week</strong> uklanja završene tikete iz stupca Done. Oni ostaju završeni i ponovno se pojavljuju sa <strong>Show archived</strong>, gdje ih <strong>Unarchive</strong> vraća.",
+      "<strong>Cancel task</strong>, na dnu tiketa, uklanja ga s ploče. Otkazani ili neuspjeli tiket može se vratiti s <strong>Restore</strong>."
+    ]
+  },
+  "types": {
+    "title": "Vrste tiketa i epici",
+    "text": [
+      "Vrsta tiketa govori što tiket jest: greška, nova značajka, dizajnerski zadatak. Svaka ploča ima vlastite vrste; nova ploča počinje s vrstama Bug, Feature i Epic. Upravljate njima u <strong>Board settings…</strong> → <strong>Types</strong>: <strong>New type</strong> dodaje vrstu s nazivom, bojom i oznakom, a svaku vrstu možete preimenovati, prebojiti, premjestiti ili izbrisati. Pri brisanju vrste pita se koju vrstu njezini tiketi trebaju dobiti umjesto nje."
+    ]
+  },
+  "epics": {
+    "title": "Epici",
+    "text": [
+      "Epik je tiket koji sadrži druge tikete na istoj ploči, tako da se veći posao može pratiti kao cjelina. Vrsta je ili običan tiket ili epik, što se odabire pri izradi vrste."
+    ],
+    "items": [
+      "Da biste tiket stavili u epik, odaberite <strong>Epic</strong> u tiketu ili povucite njegovu karticu na karticu epika.",
+      "Epik prikazuje <strong>Tickets in this epic</strong> i koliko ih je gotovo. <strong>Add ticket</strong> u njemu izrađuje novi tiket; <strong>Add existing…</strong> dodaje tiket koji je već na ploči.",
+      "Epik ne može biti unutar drugog epika."
+    ]
+  },
+  "labels": {
+    "title": "Oznake",
+    "text": [
+      "Oznake služe za razvrstavanje tiketa: trgovina, klijent, tim. Pripadaju ploči. Dodajte ih iz tiketa ili u <strong>Board settings…</strong> → <strong>Labels</strong> pomoću <strong>New label</strong>, gdje svaku možete preimenovati, prebojiti ili izbrisati."
+    ]
+  },
+  "fields": {
+    "title": "Prilagođena polja",
+    "text": [
+      "Prilagođena polja bilježe sve što tiketu treba osim naslova, prioriteta i roka, primjerice proračun, trgovinu ili poveznicu. Pripadaju projektu, pa tiket ima ista polja na svakoj ploči."
+    ],
+    "steps": [
+      "Otvorite <strong>Settings</strong> → <strong>Fields</strong> projekta ili <strong>Manage fields…</strong> u bilo kojem tiketu.",
+      "Upišite naziv pokraj <strong>Add field</strong>, odaberite vrstu polja — <strong>Text</strong>, <strong>Number</strong>, <strong>Date</strong>, <strong>Link</strong>, <strong>Choice</strong>, <strong>Multiple choice</strong> ili <strong>Person</strong> — i odaberite <strong>Add field</strong>.",
+      "Za polje s izborom dodajte opcije. Uključite <strong>Show on card</strong> da biste vrijednost vidjeli na ploči."
+    ],
+    "after": [
+      "Vrsta polja ne može se promijeniti nakon što polje postoji; umjesto toga dodajte novo polje. Brisanje polja uklanja njegovu vrijednost iz svih tiketa u projektu."
+    ]
+  },
+  "agents": {
+    "title": "Agenti na ploči",
+    "text": [
+      "Agenti rade na tiketima kao i ljudi: čitaju tiket i dokumente projekta, komentiraju, prilažu ono što izrade, označavaju korake kontrolnog popisa i premještaju karticu. Pokreće ih tijek rada na ploči, napisan jednom, običnim riječima.",
+      "Rad na tiketima koji se odvija na vašim računalima, poput programiranja, opisan je u odjeljku <development>Razvoj</development>."
+    ]
+  },
+  "projectManager": {
+    "title": "Postavljanje tijeka rada s Project Managerom",
+    "steps": [
+      "Otvorite ploču i odaberite <strong>Configure</strong> → <strong>Board settings…</strong>.",
+      "Na kartici <strong>General</strong>, pod <strong>Project Manager</strong>, odaberite <strong>Set up with Project Manager</strong>. Otvara se vaš privatni razgovor s Project Managerom, koji već zna o kojoj je ploči riječ.",
+      "Recite mu koje tikete agenti trebaju preuzeti i kako, primjerice: \"kada se tiket vrste Design dodijeli Copywriteru, napiši tekst i premjesti ga u Review\" ili \"svaki tiket koji stigne u To do na ovoj ploči ide Supplier scoutu\".",
+      "Project Manager postavlja tijek rada i govori vam što je spremio."
+    ],
+    "after": [
+      "Stupac čije tikete preuzima agent prikazuje <strong>Agent workflow</strong> i ime agenta. Kartica na kojoj agent radi to i prikazuje, a tiket prikazuje napredak agenta. Premještanje tiketa u Done ili njegova dodjela nekom drugom završava agentov rad na njemu. Novi posao pokreće samo radnja neke osobe na ploči; agent nikada ne pokreće sam sebe."
+    ]
+  },
+  "words": {
+    "title": "Što znače pojmovi",
+    "items": [
+      "<strong>To do</strong>, <strong>In progress</strong>, <strong>Review</strong>, <strong>Done</strong>: četiri faze kojima stupac može pripadati.",
+      "<strong>Priority</strong>: <strong>Low</strong>, <strong>Medium</strong>, <strong>High</strong> ili <strong>Urgent</strong>.",
+      "<strong>Default</strong> ploča: ploča koja se prva otvara u projektu i na koju stižu tiketi izrađeni bez navedene ploče.",
+      "<strong>Archived</strong>: završeni posao premješten iz stupca Done ili ploča zadržana samo za čitanje.",
+      "<strong>Awaiting approval</strong>: agent je zatražio od osobe da odobri korak prije nego što nastavi."
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Ploča prikazuje do 500 tiketa, od najnovije ažuriranih, i upozorava kada ih ima više.",
+      "Tiketi se otkazuju ili arhiviraju, a ne brišu jedan po jedan. Brisanje svih tiketa ploče jedna je od mogućnosti u <strong>Delete board</strong>.",
+      "Tiket ostaje na svojoj ploči. Da biste sve tikete premjestili na drugu ploču, pri uklanjanju ploče upotrijebite <strong>Move to another board</strong>.",
+      "Oznake i vrste pripadaju ploči; prilagođena polja pripadaju cijelom projektu.",
+      "Na ploči se može pojaviti i posao iz GitHuba, Jire, Lineara ili Trella; pogledajte <sources>Povezivanje GitHuba, Jire, Lineara ili Trella</sources>."
+    ]
+  },
+  "figures": {
+    "board": {
+      "alt": "Ploča Launch board s četiri stupca: To do, In progress, Review i Done. Kartice prikazuju vrstu, oznake, proračun, izvršitelja — osobu ili agenta poput Copywritera — broj komentara i rokove. Epici poput Menu photography grupiraju svoje tikete u svakom stupcu.",
+      "caption": "Ploča u prikazu Cards. Epici grupiraju svoje tikete u svakom stupcu."
+    },
+    "phone": {
+      "alt": "Ista ploča na mobitelu: naziv ploče, New task, traka s dvije ploče i kartice stupca To do.",
+      "caption": "Na mobitelu su ploče u traci pri vrhu."
+    },
+    "newBoard": {
+      "alt": "Dijalog New board s poljem Name i ikonom, izborom Columns postavljenim na Start with the default columns i gumbom Create board.",
+      "caption": "Izrada ploče."
+    },
+    "columns": {
+      "alt": "Kartica Columns u postavkama ploče: To do, In progress, Review i Done, svaki s emojijem, nazivom, fazom i gumbom Delete, te redak za dodavanje stupca.",
+      "caption": "Board settings → Columns."
+    },
+    "list": {
+      "alt": "Prikaz List: svaki tiket u jednom retku s vrstom, stupcem, izvršiteljem, prioritetom i rokom; tiketi epika Allergen labels i Menu photography uvučeni su ispod njih.",
+      "caption": "Prikaz List stavlja tikete svakog epika ispod njega."
+    },
+    "ticket": {
+      "alt": "Otvoreni tiket Write the menu descriptions: naslov, sažetak, opis, dokumenti, priloženi PDF i komentari od Maye, agenta Copywriter i Toma; desno njegova vrsta, epik, prioritet, izvršitelj Copywriter, rok, stupac, oznake i prilagođena polja.",
+      "caption": "Tiket dodijeljen agentu, s razgovorom o njemu."
+    },
+    "checklist": {
+      "alt": "Kartica Checklist tiketa s naslovom Menu copy i četiri koraka; prva dva su označena i imaju bilješke o tome što je utvrđeno.",
+      "caption": "Kontrolni popis s dva završena koraka."
+    },
+    "fields": {
+      "alt": "Prilagođena polja projekta: Budget (€) kao broj, Shop kao izbor s opcijama Harbour Street, Old Town i Both shops te Recipe sheet kao poveznica, svako s prekidačem Show on card.",
+      "caption": "Settings → Fields."
+    },
+    "projectManager": {
+      "alt": "Kartica General u postavkama ploče s nazivom ploče, ikonom, napomenom da je to zadana ploča, odjeljkom Project Manager s gumbom Set up with Project Manager i gumbom Delete board.",
+      "caption": "Board settings → General, gdje se nalazi Project Manager."
+    }
+  }
+}
