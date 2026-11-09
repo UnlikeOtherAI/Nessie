@@ -4,32 +4,38 @@
     "agentHasNoComputer": "Een agent in Nessie heeft geen computer. Hij kan lezen wat er in Nessie staat, met mensen praten en verbonden tools over het netwerk aanroepen, maar hij kan geen bestand op een laptop openen, geen opdracht uitvoeren en geen pagina bekijken die alleen achter iemands login bestaat. Nessie Computer is de manier om een agent een machine te geven waarmee hij kan werken.",
     "daemon": "Nessie Computer is een kleine app die je installeert op een computer die je beheert. Hij maakt naar buiten verbinding met je Nessie-instantie, bewijst met een sleutel die de machine nooit verlaat welke machine het is, en biedt daarna een vaste, benoemde set bewerkingen aan — niets meer. Werk komt binnen als afzonderlijke ondertekende opdrachten; resultaten komen terug als begrensde, gestructureerde ontvangstbevestigingen. De machine accepteert nooit een inkomende verbinding van Nessie.",
     "isNot": "Het is de moeite waard om precies te zijn over wat Nessie Computer <strong>niet</strong> is, omdat de meeste tools voor toegang op afstand een van deze dingen zijn, en Nessie Computer is er bewust geen van. Er is geen SSH, geen onbeperkte remote shell, geen koppeling aan een terminal-multiplexer die je al open hebt, geen standaardinvoer vanuit de cloud en geen algemene proxy voor het lokale netwerk. Het is geen MCP-server, en het is geen container of cloud-uitvoeringsomgeving — Nessie heeft die al, en dat is iets anders. Een computer is een endpoint met bevoegdheden en een gesloten lijst bewerkingen, en die lijst is het volledige oppervlak.",
+    "development": "Hoe je een computer programmeerwerk geeft — tickets die een agent oppakt, en sessies van Claude Code en Codex die je in Dev volgt en beantwoordt — staat bij <development>Ontwikkeling</development>.",
     "owner": {
-      "heading": "Van wie een computer is",
-      "intro": "Elke computer wordt met precies één scope gekoppeld, en die scope kan achteraf niet meer worden gewijzigd. Hij bepaalt wie de computer mag gebruiken en wie hem mag beheren.",
+      "heading": "Wie een computer mag gebruiken",
+      "intro": "Een computer is van degene die hem heeft gekoppeld, en in het begin alleen van die persoon. Die persoon — of wie die tot beheerder maakt — bepaalt op het tabblad <strong>People</strong> van de computer wie hem verder mag gebruiken, en op het tabblad <strong>Agents</strong> welke agents.",
       "headers": {
-        "scope": "Scope",
-        "invoke": "Wie mag hem aanroepen",
-        "manage": "Wie beheert de toegang"
+        "scope": "Wie",
+        "invoke": "Wat ze kunnen",
+        "manage": "Hoe ze dat krijgen"
       },
       "rows": [
         {
-          "scope": "Privé",
-          "invoke": "De persoon die het verzoek doet en de precieze aangeroepen agent moeten <em>allebei</em> als toegewezen partij zijn genoemd. Een van beide alleen is niet genoeg.",
-          "manage": "Een toegewezen menselijke beheerder. Agents kunnen alleen een privécomputer gebruiken, nooit beheren."
+          "scope": "Eigenaar",
+          "invoke": "Gebruikt en beheert hem, en beantwoordt en sluit zijn programmeersessies. Elke sessie erop draait als deze persoon.",
+          "manage": "Door de computer te koppelen. Het eigendom gaat niet over op iemand anders."
         },
         {
-          "scope": "Project",
-          "invoke": "Een persoon die recht heeft op precies dat project, en alleen vanuit een run in dat project.",
-          "manage": "Een organisatiebeheerder, of een projecteigenaar of projectbeheerder."
+          "scope": "Een genoemde persoon",
+          "invoke": "<strong>Can use</strong>: start elke toegestane agent erop voor het eigen werk. <strong>Admin</strong>: beheert daarnaast de agents, het delen en de levenscyclus.",
+          "manage": "<strong>Add people</strong> op het tabblad People."
         },
         {
-          "scope": "Organisatie",
-          "invoke": "Een persoon met organisatiebevoegdheid.",
-          "manage": "Een organisatiebeheerder."
+          "scope": "Een project",
+          "invoke": "De leden gebruiken hem voor het werk van dat project.",
+          "manage": "<strong>Add a project</strong> op het tabblad People."
+        },
+        {
+          "scope": "Iedereen in het team",
+          "invoke": "Iedereen in het team, nu of later, kan hem gebruiken.",
+          "manage": "De schakelaar <strong>Everyone in</strong> op het tabblad People."
         }
       ],
-      "lastAdmin": "Een privécomputer moet altijd minstens één actieve menselijke beheerder hebben. De laatste verwijderen lukt niet rechtstreeks; als een offboardingtransactie er geen zou laten, stopt de computer met het aannemen van nieuw werk, rondt hij af wat hij heeft en koppelt hij zichzelf los. Een organisatie-eigenaar heeft een noodroute die alleen intrekt: die beëindigt een computer die hij anders niet beheert, zonder de privéledenlijst, sessies of inhoud te tonen. Privétoegang wordt nooit stilzwijgend aan iemand anders overgedragen."
+      "lastAdmin": "Delen met een project of het hele team laat ook de beheerders van het team de computer beheren. Eigenaar zijn van de organisatie geeft op zichzelf geen toegang tot iemands persoonlijke computer, en een computer die aan het ene team is gekoppeld, verschijnt nooit in een ander. Een computer gebruiken opent de gesprekken van anderen erop niet."
     }
   },
   "operations": {
@@ -73,7 +79,7 @@
     "descriptor": {
       "heading": "De descriptor is de ondertekende claim van de machine over zichzelf",
       "claim": "Een gekoppelde computer publiceert een <strong>beschrijving</strong>: een ondertekende, monotoon herziene verklaring die alleen structurele feiten bevat — welke bewerkingsschema’s hij ondersteunt, zijn resource- en netwerklimieten, zijn platform en een digest van zijn lokale beleid. Er staan geen hostpaden in, en er ontstaat geen autoriteit in de cloud.",
-      "review": "Een nieuwe revisie wordt nooit meteen actief. Ze wordt in afwachting van beoordeling opgeslagen, en een bevoegd persoon moet haar zien en bevestigen voordat ze invloed heeft op wat beschikbaar is. Zo voorkom je dat een vernieuwing van de mogelijkheden stilzwijgend nieuwe bevoegdheden toekent: een nieuw geadverteerde bewerking begint geweigerd.",
+      "review": "Een correct ondertekende revisie geldt zodra ze binnenkomt; er is geen aparte controlestap. Wat de computer aanbiedt, bepalen nog steeds zijn eigen lokale instellingen, en revisies gaan alleen vooruit, zodat een oudere claim niet opnieuw kan worden afgespeeld.",
       "signature": "Wees duidelijk over wat de handtekening bewijst. Een beschrijving die is ondertekend met de sleutel van een gekoppelde computer, bewijst dat die sleutel de claim heeft gedaan. Het bewijst niet dat de host niet is gecompromitteerd, en de interface moet dat zeggen."
     },
     "dispatch": {
@@ -157,11 +163,11 @@
     },
     "grants": {
       "heading": "Wat een beheerder toekent en hoe hij dat weer intrekt",
-      "exact": "Toestemming om een computer te gebruiken is niet één schakelaar. Een agent kan een bewerking alleen aanroepen als hij een grant heeft voor die <em>exacte</em> computer en die <em>exacte</em> bewerking, <em>en</em> het gewone logische toolbeleid dat toestaat, <em>en</em> de scope van de run overeenkomt, <em>en</em> het eigen lokale beleid van de machine het toestaat. Een bewerking op één computer toekennen levert daarom niets op voor een andere, en een vernieuwing van de capaciteiten kan niets verruimen, omdat nieuwe bewerkingen geweigerd binnenkomen.",
+      "exact": "Toestemming om een computer te gebruiken is niet één schakelaar. Een agent kan een bewerking alleen aanroepen als hij een recht heeft voor <em>precies</em> die computer en <em>precies</em> die bewerking, <em>en</em> het gewone logische gereedschapsbeleid het toestaat, <em>en</em> het bereik van de run overeenkomt, <em>en</em> het lokale beleid van de machine het toelaat. Een bewerking op de ene computer toestaan, staat dus niets toe op een andere, en niets reikt verder dan wat de eigenaar van de machine er toelaat.",
       "immediate": "Toegang voor agents en delen gaan beide meteen in op de pagina zelf, zonder goedkeuringsstap, wachtwoordprompt of nieuwe authenticatie. Op het tabblad <strong>Agents</strong> van de computer zet een beheerder de toegang van een agent tot de machine direct aan of uit; op <strong>People</strong> geven ze een persoon Can use of Admin, of breiden ze het gebruik uit naar een project of naar iedereen in het huidige team, op dezelfde manier. Alleen in je eigen assistentgesprek — nooit in een gedeeld kanaal, een geplande taak of de run van een andere agent — kan de assistent in plaats daarvan een wijziging van agenttoegang of -toewijzing voorbereiden, die een bevestigingskaart in dat gesprek plaatst. Er verandert niets totdat je op Allow access drukt, en chattekst telt nooit als bevestiging.",
-      "password": "Drie wijzigingen vereisen nog steeds dat je op het moment van bevestigen je huidige wachtwoord opnieuw invoert: het activeren van een descriptor-revisie; een door de assistent voorbereide toewijzing die een persoon, in plaats van een agent, de machine geeft; en een permanent beleid dat collega’s toestaat commando’s op de machine te starten als eigenaar — het beleid voor onbeheerd ticketwerk. Het loskoppelen of verwijderen van een machine vraagt bewust geen van beide, omdat een noodstop nooit moeilijker bereikbaar mag zijn dan wat hij stopt. Het doorvoeren van een beoordeeld concept vraagt altijd om het wachtwoord. Het auditspoor registreert de handelende persoon en de betrokkenheid van de assistent afzonderlijk.",
+      "password": "Twee wijzigingen vragen nog steeds om je huidige wachtwoord op het moment van bevestigen: een door de assistent voorbereide toewijzing die de machine aan een persoon in plaats van een agent geeft, en een vast beleid waarmee collega's er opdrachten starten als de eigenaar, het beleid voor onbewaakt ticketwerk. Een machine loskoppelen of verwijderen vraagt bewust om geen van beide, want een noodschakelaar mag nooit moeilijker bereikbaar zijn dan wat hij stopt. Een gecontroleerd concept toepassen vraagt er altijd om. Het auditlogboek legt de handelende persoon en de betrokkenheid van de assistent apart vast.",
       "states": "Een computer doorloopt een kleine, expliciete set toestanden:",
-      "lifecycle": "Het menu <strong>Computer</strong> in de kop is waar een beheerder elke levenscyclusverandering voorbereidt: uitschakelen, weer inschakelen, loskoppelen of verwijderen. Uitschakelen laat een computer online, maar stopt hem met het aannemen van opdrachten. Zijn eigenaar kan hem ook in Nessie Computer zelf pauzeren; Nessie toont hem dan als <strong>Paused on the computer</strong> en stuurt hem niets totdat hij daar weer wordt hervat. Loskoppelen maakt zijn inloggegevens en elke openstaande kandidaat-handle ongeldig, en kan niet ongedaan worden gemaakt — een losgekoppelde computer wordt opnieuw gekoppeld als een nieuwe. Verwijderen doet hetzelfde en haalt de computer ook van de lijst; anders dan loskoppelen wordt het aangeboden ongeacht de status van de computer, ook als die onafgemaakt of al losgekoppeld is, omdat het de enige manier is waarop hij de lijst verlaat. Leegmaken — het afwerken van het werk dat hij al heeft voordat hij geen nieuw werk meer aanneemt — is in het protocol een echte derde toestand, en de interface kan een computer daarin tonen, maar hier start niets die toestand: alleen een directe API-aanroep doet dat. Elke bevestigde toegangswijziging, beschrijvingsbeoordeling en levenscyclusovergang, ook een leegmaking, verhoogt daarnaast het verbindingstijdperk van de computer, zodat zijn volgende controlepoll — hooguit een seconde later — faalt en elke levende gast stopt voordat hij opnieuw kan verbinden. Intrekking is geen verzoek dat de machine mag negeren."
+      "lifecycle": "Het menu <strong>Turn off or remove</strong> op de pagina van de computer bevat elke wijziging in de levenscyclus: <strong>Turn off for now</strong>, <strong>Turn on</strong>, <strong>Disconnect</strong> en <strong>Remove from Nessie</strong>. Een uitgezette computer blijft online maar neemt geen opdrachten meer aan; Nessie toont hem als <strong>Turned off</strong>. De eigenaar kan hem ook in Nessie Computer zelf pauzeren; Nessie toont hem dan als <strong>Paused on the computer</strong> en stuurt niets tot hij daar wordt hervat. Loskoppelen maakt de inloggegevens en alle openstaande kandidaat-handles ongeldig en kan niet worden teruggedraaid — een losgekoppelde computer wordt opnieuw gekoppeld als een nieuwe. Verwijderen doet hetzelfde en haalt de computer ook uit de lijst; anders dan loskoppelen wordt het in elke toestand aangeboden, ook onvoltooid en al losgekoppeld, omdat het de enige manier is waarop een computer de lijst verlaat. Leeglopen — het werk afmaken dat er al is en geen nieuw aannemen — is een echte derde toestand in het protocol, en de interface kan een computer daarin tonen, maar niets hier start het: alleen een directe aanroep van de API doet dat. Elke bevestigde toegangswijziging en elke overgang in de levenscyclus, leeglopen inbegrepen, verhoogt ook de verbindingsepoche van de computer, zodat zijn volgende controlepoll — hooguit een seconde later — veilig mislukt en elke draaiende gast stopt voordat die opnieuw kan verbinden. Intrekking is geen verzoek dat de machine mag negeren."
     }
   },
   "operating": {

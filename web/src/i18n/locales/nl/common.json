@@ -46,6 +46,10 @@
           "label": "Agents met browsers",
           "summary": "Log één keer in op een account; agents werken in elke website, met of zonder connector."
         },
+        "development": {
+          "label": "Softwareontwikkeling",
+          "summary": "Een CTO-agent schrijft de tickets en bouwt ze op je eigen computers."
+        },
         "industries": {
           "label": "Sectoren",
           "summary": "Escape rooms, restaurants, architecten, bouwbedrijven, brouwerijen en meer."
@@ -95,6 +99,7 @@
       "crm": "CRM en klantkanalen",
       "employees": "Digitale medewerkers",
       "browsers": "Agents met browsers",
+      "development": "Softwareontwikkeling",
       "industries": "Sectoren"
     },
     "documentation": {
@@ -143,6 +148,11 @@
       "title": "Agents die een browser gebruiken zoals ieder ander",
       "summary": "Log één keer in op een account en agents werken in elke website die je bedrijf gebruikt, met of zonder connector."
     },
+    "development": {
+      "navLabel": "Softwareontwikkeling",
+      "title": "Softwareontwikkeling met een CTO-agent en je eigen computers",
+      "summary": "Een agent schrijft de tickets en bouwt ze op je computers met Claude Code of Codex, en jij beantwoordt elke programmeersessie vanuit Dev."
+    },
     "siteAgents": {
       "navLabel": "Instellen van siteagent",
       "title": "Site Agent Toolbox",
@@ -167,6 +177,11 @@
       "navLabel": "MCP",
       "title": "MCP en verbonden tools",
       "summary": "Verbind Nessie met MCP-servers en koppel een externe agent, zodat die namens jou in Nessie kan werken."
+    },
+    "developmentGuide": {
+      "navLabel": "Ontwikkeling",
+      "title": "Ontwikkeling",
+      "summary": "Stel de CTO-agent in, stuur tickets naar je computers en volg en beantwoord programmeersessies in Dev."
     },
     "executors": {
       "navLabel": "Nessie Computer",
