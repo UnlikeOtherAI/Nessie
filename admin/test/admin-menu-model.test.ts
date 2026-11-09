@@ -136,6 +136,23 @@ test('a page is a link with its name and its mark from the library', () => {
   }
 })
 
+test('Super users sits directly below Advanced and owns selection for its nested pages', () => {
+  const viewer = { ...owner, isSuperAdmin: true }
+  const homes = (pathname: string) => rows(group(admin({ viewer, pathname }), 'admin-homes'))
+  const listed = homes('/admin/advanced/super-users')
+  const index = listed.findIndex(item => item.id === 'admin-home-advanced')
+  assert.deepEqual([listed[index + 1]?.label, listed[index + 1]?.to],
+    ['Super users', '/admin/advanced/super-users'])
+  for (const path of ['/admin/advanced/super-users', '/admin/advanced/access-rules',
+    '/admin/advanced/skills/one/pages/two', '/admin/advanced/tool-feedback/report']) {
+    assert.deepEqual(homes(path).filter(item => item.selection === 'current').map(item => item.id),
+      ['admin-home-superUsers'], path)
+  }
+  assert.deepEqual(homes('/admin/advanced/tools/tool').filter(item => item.selection === 'current').map(item => item.id),
+    ['admin-home-advanced'])
+  assert.equal(rows(group(admin(), 'admin-homes')).some(item => item.id === 'admin-home-superUsers'), false)
+})
+
 test('a page stays current on everything beneath it', () => {
   const current = (pathname: string) =>
     admin({ pathname }).groups.flatMap(rows).filter((held) => held.selection === 'current')

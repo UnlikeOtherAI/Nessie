@@ -6,7 +6,6 @@ import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 import type { ToolRegistryEntryStatus, ToolRegistrySource } from '@nessie/schemas'
 import { OrganizationAdminGate } from '../components/shared/OrganizationAdminGate'
-import { useAdminContentFrame } from '../components/shared/AdminContentFrame'
 import { useIsOrganizationAdmin } from '../facades/auth/hooks'
 import { Select } from '../components/shared/FormControls'
 import { ListToolbar } from '../components/shared/ListToolbar'
@@ -60,7 +59,7 @@ const STATUS_OPTIONS: Array<{ label: string; value: StatusFilter }> = [
  * Advanced › Tool registry (`/admin/advanced/tools`) — the single, canonical tool
  * surface.
  *
- * Advanced owns the tool registry, Danger tab and the Super users doorway.
+ * Advanced owns the tool registry and Danger tab.
  * Source filters, the table and its pager belong to the tool registry;
  * a tool opens its own screen at `/admin/advanced/tools/:toolId`.
  *
@@ -68,7 +67,6 @@ const STATUS_OPTIONS: Array<{ label: string; value: StatusFilter }> = [
  * bundle tools with source, transport, tags and status.
  */
 export const ToolsPage = () => {
-  const { SectionLinks } = useAdminContentFrame()
   const navigate = useOpenRoute()
   const { t } = useTranslation('workflowTools')
   const { t: settingsT } = useTranslation('settings')
@@ -153,8 +151,8 @@ export const ToolsPage = () => {
     () => filteredTools.filter(isReviewable),
     [filteredTools, isReviewable],
   )
-  const selectedReviewIds = useMemo(
-    () => reviewableShown.filter((tool) => selectedForReview.has(tool.id)).map((tool) => tool.id),
+  const selectedReviewTools = useMemo(
+    () => reviewableShown.filter((tool) => selectedForReview.has(tool.id)),
     [reviewableShown, selectedForReview],
   )
   const toggleSelected = useCallback((toolId: string) => {
@@ -173,6 +171,16 @@ export const ToolsPage = () => {
   const totalPages = Math.max(1, Math.ceil(filteredTools.length / pageSize))
   const page = Math.min(requestedPage, totalPages - 1)
   const pageTools = filteredTools.slice(page * pageSize, page * pageSize + pageSize)
+  const toggleAllShown = (selected: boolean) => {
+    setSelectedForReview((current) => {
+      const next = new Set(current)
+      for (const tool of pageTools.filter(isReviewable)) {
+        if (selected) next.add(tool.id)
+        else next.delete(tool.id)
+      }
+      return next
+    })
+  }
   const rangeStart = filteredTools.length === 0 ? 0 : page * pageSize + 1
   const rangeEnd = Math.min((page + 1) * pageSize, filteredTools.length)
 
@@ -201,7 +209,7 @@ export const ToolsPage = () => {
             ariaLabel={t('page.advanced')}
             idPrefix="advanced"
             items={[...SOURCE_OPTIONS, ...(canSeeTeamDanger
-              ? [{ label: settingsT('danger.title'), value: 'danger' as const }] : [])]}
+              ? [{ label: settingsT('danger.title'), tone: 'danger' as const, value: 'danger' as const }] : [])]}
             onChange={(next) => {
               setSourceSegment(next)
               setRequestedPage(0)
@@ -258,10 +266,8 @@ export const ToolsPage = () => {
 
               <ToolReviewBar
                 onClearSelection={() => setSelectedForReview(new Set())}
-                onSelectAllShown={() =>
-                  setSelectedForReview(new Set(reviewableShown.map((tool) => tool.id)))}
                 reviewableCount={reviewableShown.length}
-                selectedIds={selectedReviewIds}
+                selectedTools={selectedReviewTools}
               />
 
               <ToolsTable
@@ -274,13 +280,13 @@ export const ToolsPage = () => {
                 isReviewable={isReviewable}
                 onOpen={(toolId) => void navigate(`/admin/advanced/tools/${toolId}`)}
                 onToggleSelected={toggleSelected}
+                onToggleAllShown={toggleAllShown}
                 selectedForReview={selectedForReview}
                 tools={pageTools}
               />
             </div></OrganizationAdminGate>}
           </div>
         </div>
-        <SectionLinks pathname="/admin/advanced/tools" />
       </div>
 
       {/* The registry's empty or single-page list keeps its size control,
