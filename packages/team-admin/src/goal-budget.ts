@@ -1,4 +1,4 @@
-import { Prisma, type PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient, type Run } from '@prisma/client'
 import { z } from 'zod'
 import { GoalLimitsSchema, type GoalLimits } from '@nessie/schemas'
 import { parseGoalMetadata, goalView } from './goal-policy.js'
@@ -49,13 +49,19 @@ export class GoalBudgetError extends Error {
     public readonly inferenceDenial?: RootInferenceDenial) { super(message) }
 }
 type RootUsage = { tokens: number; calls: number; toolCalls: number; activeMs: number }
-const lockedRoot = async (tx: Prisma.TransactionClient, rootRunId: string, initialLimits?: GoalLimits,
-  initialUsage?: RootUsage) => {
-  const root = await tx.run.findUniqueOrThrow({ where: { id: rootRunId } })
+/** The common goal/root lock order; acquiring a lock does not admit usage or work. */
+export const lockRootAccountingScopeInTransaction = async (tx: Prisma.TransactionClient,
+  root: Pick<Run, 'id' | 'goalOwnerId' | 'goalOwnerKind'>): Promise<void> => {
   if (root.goalOwnerKind && root.goalOwnerId) {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`goal:${root.goalOwnerKind}:${root.goalOwnerId}`}, 0))`
   }
-  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`root-budget:${rootRunId}`}, 0))`
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`root-budget:${root.id}`}, 0))`
+}
+
+const lockedRoot = async (tx: Prisma.TransactionClient, rootRunId: string, initialLimits?: GoalLimits,
+  initialUsage?: RootUsage) => {
+  const root = await tx.run.findUniqueOrThrow({ where: { id: rootRunId } })
+  await lockRootAccountingScopeInTransaction(tx, root)
   const current = await tx.run.findUniqueOrThrow({ where: { id: rootRunId } })
   if (current.goalOwnerId !== root.goalOwnerId || current.goalOwnerKind !== root.goalOwnerKind) {
     throw new GoalBudgetError('ROOT_OWNER_CHANGED', 'Root ownership changed; retry before dispatch')
