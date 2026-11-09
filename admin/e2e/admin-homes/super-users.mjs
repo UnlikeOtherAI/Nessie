@@ -16,7 +16,6 @@ const deniedVisualsOnly = process.env.SUPER_USERS_DENIED_VISUALS_ONLY === '1'
 assert.ok(process.env.ADMIN_HOMES_EVIDENCE_DIR, 'Set ADMIN_HOMES_EVIDENCE_DIR outside the checkout')
 const output = resolve(process.env.ADMIN_HOMES_EVIDENCE_DIR, phase)
 await mkdir(output, { recursive: true })
-const superUsers = '/admin/advanced/super-users'
 const id = '33333333-3333-4333-8333-333333333333'
 const protectedPaths = ['super-users', 'access-rules', 'announcements', 'pricing', 'model-levels',
   'telemetry', 'skills', `skills/${id}`, `skills/${id}/pages/${id}`, 'health', 'tool-feedback',
@@ -177,7 +176,8 @@ try {
           await open('/admin')
           await page.getByRole('link', { exact: true, name: 'Advanced' }).first().click()
           await page.getByText('Owner or admin access required', { exact: true }).filter({ visible: true }).waitFor()
-          await page.locator('.admin-section-links a[href="' + superUsers + '"]').click()
+          await open('/admin')
+          await page.getByRole('link', { exact: true, name: 'Super users' }).first().click()
           await page.getByRole('heading', { level: 1, name: 'Super users', exact: true }).waitFor()
           await page.locator('.admin-section-links a[href="/admin/advanced/access-rules"]').click()
           await page.getByRole('heading', { level: 1, name: 'Access rules', exact: true }).waitFor()
@@ -204,7 +204,8 @@ try {
             continue
           }
           assert.equal(await page.getByRole('tab', { name: 'Tool registry', exact: true }).count(), 0)
-          const entry = page.locator(`.admin-section-links a[href="${superUsers}"]`)
+          await open('/admin')
+          const entry = page.getByRole('link', { exact: true, name: 'Super users' }).first()
           assert.equal(await entry.count(), role === 'superuser' ? 1 : 0)
           if (role === 'superuser') {
             await entry.click()
@@ -220,9 +221,9 @@ try {
             await page.locator('.admin-section-links a[href="/admin/advanced/access-rules"]').click()
             await page.goBack()
             await page.getByRole('heading', { level: 1, name: 'Super users', exact: true }).waitFor()
-            await page.getByRole('button', { exact: true,
-              name: width === 390 ? 'Back to Tool registry' : 'Back from Super users' }).click()
-            await page.getByText(tool.label, { exact: true }).first().waitFor()
+            if (width === 390) await page.getByRole('button', { exact: true, name: 'Back to Admin' }).click()
+            else await open('/admin')
+            await page.getByRole('link', { exact: true, name: 'Advanced' }).first().waitFor()
             continue
           }
         }

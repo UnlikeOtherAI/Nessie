@@ -73,7 +73,7 @@ or displayed role names. The following boundaries apply equally to both roles:
   Admin together, with fresh actor and target checks under ordered row locks.
   Existing local owners can hand over their own role; other owners remain protected.
 - Platform super-admin is a separate user flag. Organisation management does not
-  grant platform administration. Advanced → Super users and every page it owns
+  grant platform administration. Admin → Super users and every page it owns
   require the live app-wide super-user flag, including direct URLs. Policy
   management and admin session-debug issuance recheck that flag on the server.
   Danger stays in Advanced as a separate tab; team archive retains its existing

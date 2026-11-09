@@ -183,8 +183,12 @@ Example:
 assistant needs to send an owner to one connector's unreviewed tools.
 `GET /api/mcp/instances` carries `pendingToolCount` per instance (counted only
 over instances the caller is already entitled to see).
-- On `/admin/advanced/tools`, reviewable rows carry a checkbox plus **Select all
-  shown**, and a review bar offers **Approve selected** / **Disable selected**.
+- On `/admin/advanced/tools`, reviewable rows carry a checkbox. The table header's
+  **Select all shown** checkbox selects only reviewable app tools on that page.
+  After selecting tools, **Review selected tools** opens a dialog naming the
+  selection, explaining approval and disabling, and offering **Approve selected** /
+  **Disable selected**. Cancel leaves the selection unchanged; successful updates
+  close the dialog and clear the selection; failures retain it for retry.
   The selected tool's detail column also has single **Approve** / **Disable**
   buttons.
 - Both call `POST /api/mcp/tools/status` (owner-gated) with

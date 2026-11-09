@@ -194,6 +194,7 @@
         "phoneNumbers": "Telefonnummern",
         "emailAddresses": "E-Mail-Adressen",
         "advanced": "Erweitert",
+        "superUsers": "Superuser",
         "appearance": "Erscheinungsbild"
       },
       "agentsHome": {
