@@ -1,14 +1,8 @@
 {
   "intro": "Klijenti vam pišu svuda: ćaskanje na vašem sajtu, Facebook, Instagram, deljeno sanduče, tekstualna poruka. Neko mora da pročita sve, odgovori na lakša pitanja, prati teža i zapamti ko je šta rekao. U Nessie-ju je to jedno sanduče koje dele vaš tim i vaši agenti, sa jednim zapisom za svakog klijenta iza njega.",
-  "demo": {
-    "from": "Ola Nowak",
-    "ask": "Gdzie jest moje zamówienie #2210?",
-    "working": "Čitam porudžbinu i praćenje kurira…",
-    "checked": "Porudžbina #2210 danas je na putu za isporuku",
-    "agent": "Podrška",
-    "subject": "Zamówienie #2210",
-    "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
-    "chip": "Odgovoreno na poljskom za 2 minuta"
+  "video": {
+    "label": "Outbox u Clients: osoba otvara poruku koju je agent pripremio, čita zašto je agent izabrao taj pub, šalje je, a sledeću vraća agentu sa beleškom.",
+    "caption": "Agent je pripremio predstavljanje za svaki obližnji pub. Svaka poruka čeka u Outbox-u sa razlozima dok je osoba ne pošalje, ne zakaže ili ne vrati."
   },
   "people": {
     "title": "Ljudi i agenti u istom sandučetu",

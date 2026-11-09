@@ -1,14 +1,8 @@
 {
   "intro": "Klientai jums rašo visur: pokalbio langelyje jūsų svetainėje, Facebook, Instagram, bendrame gautiesiems, SMS. Kažkam tai visa reikia perskaityti, atsakyti į lengvus klausimus, sekti sudėtingus ir prisiminti, kas ką pasakė. Nessie tai yra vienas gautiesiems, kuriais dalijasi jūsų komanda ir agentai, ir vienas įrašas kiekvienam klientui už jų.",
-  "demo": {
-    "from": "Ola Nowak",
-    "ask": "Gdzie jest moje zamówienie #2210?",
-    "working": "Skaitomas užsakymas ir kurjerio sekimas…",
-    "checked": "Užsakymas #2210 šiandien išvežtas pristatyti",
-    "agent": "Palaikymas",
-    "subject": "Zamówienie #2210",
-    "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
-    "chip": "Atsakyta lenkiškai per 2 minutes"
+  "video": {
+    "label": "Outbox skiltis Clients: žmogus atidaro agento paruoštą pranešimą, perskaito, kodėl agentas pasirinko tą pubą, jį išsiunčia, o kitą grąžina agentui su pastaba.",
+    "caption": "Agentas paruošė prisistatymą kiekvienam netoliese esančiam pubui. Kiekvienas laukia skiltyje Outbox su savo priežastimis, kol žmogus jį išsiųs, suplanuos arba grąžins."
   },
   "people": {
     "title": "Žmonės ir agentai tame pačiame gautiesiems",

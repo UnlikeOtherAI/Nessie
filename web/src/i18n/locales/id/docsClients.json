@@ -11,7 +11,7 @@
       "Tekan <strong>Clients</strong> di navigasi utama. Halaman ini terbuka di <strong>Dashboard</strong>.",
       "Menu Clients memiliki <strong>Inbox</strong> dengan <strong>All</strong>, <strong>Mine</strong>, dan <strong>Unassigned</strong>, lalu satu baris per saluran di bawah <strong>Accounts</strong> dan satu per tahap di bawah <strong>Lifecycle</strong>.",
       "<strong>Tasks</strong>, di bagian atas menu, berisi daftar tindak lanjut yang harus dikerjakan tim Anda.",
-      "Pengaturan untuk seluruh tim ada di <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong>, dan <strong>Languages &amp; translation</strong>."
+      "Pengaturan untuk seluruh tim ada di <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong>, dan <strong>Languages & translation</strong>."
     ]
   },
   "before": {
@@ -53,7 +53,7 @@
   "translate": {
     "title": "Baca dan balas dalam bahasa apa pun",
     "text": [
-      "Atur bahasa yang Anda kuasai di <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages &amp; translation</strong>, dan apakah percakapan baru diterjemahkan otomatis atau saat Anda memintanya. Dalam percakapan, <strong>Translate message</strong> menampilkan pesan dalam bahasa Anda dan <strong>Show original</strong> kembali ke aslinya. Tulis balasan dalam bahasa Anda sendiri: kotak balasan memberi tahu bahasa apa yang akan diterima pelanggan, dan Nessie menerjemahkannya sebelum dikirim."
+      "Atur bahasa yang Anda kuasai di <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages & translation</strong>, dan apakah percakapan baru diterjemahkan otomatis atau saat Anda memintanya. Dalam percakapan, <strong>Translate message</strong> menampilkan pesan dalam bahasa Anda dan <strong>Show original</strong> kembali ke aslinya. Tulis balasan dalam bahasa Anda sendiri: kotak balasan memberi tahu bahasa apa yang akan diterima pelanggan, dan Nessie menerjemahkannya sebelum dikirim."
     ]
   },
   "savedReplies": {

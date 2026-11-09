@@ -11,7 +11,7 @@
       "Натисніть <strong>Clients</strong> у головній навігації. Відкриється <strong>Dashboard</strong>.",
       "У меню Clients є <strong>Inbox</strong> з пунктами <strong>All</strong>, <strong>Mine</strong> і <strong>Unassigned</strong>, далі один рядок для кожного каналу в розділі <strong>Accounts</strong> і один для кожного етапу в розділі <strong>Lifecycle</strong>.",
       "<strong>Tasks</strong> угорі меню показує наступні дії, які має виконати ваша команда.",
-      "Налаштування для всієї команди — у <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> і <strong>Languages &amp; translation</strong>."
+      "Налаштування для всієї команди — у <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> і <strong>Languages & translation</strong>."
     ]
   },
   "before": {
@@ -53,7 +53,7 @@
   "translate": {
     "title": "Читайте й відповідайте будь-якою мовою",
     "text": [
-      "Вкажіть мови, якими ви володієте, у <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages &amp; translation</strong>, і чи нові розмови перекладаються автоматично, чи на ваш запит. У розмові <strong>Translate message</strong> показує повідомлення вашою мовою, а <strong>Show original</strong> повертає оригінал. Пишіть відповідь своєю мовою: поле відповіді покаже, якою мовою клієнт її отримає, і Nessie перекладе її перед надсиланням."
+      "Вкажіть мови, якими ви володієте, у <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages & translation</strong>, і чи нові розмови перекладаються автоматично, чи на ваш запит. У розмові <strong>Translate message</strong> показує повідомлення вашою мовою, а <strong>Show original</strong> повертає оригінал. Пишіть відповідь своєю мовою: поле відповіді покаже, якою мовою клієнт її отримає, і Nessie перекладе її перед надсиланням."
     ]
   },
   "savedReplies": {

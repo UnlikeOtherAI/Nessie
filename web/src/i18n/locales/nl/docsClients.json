@@ -11,7 +11,7 @@
       "Klik op <strong>Clients</strong> in de hoofdnavigatie. Het opent op het <strong>Dashboard</strong>.",
       "Het menu Clients bevat <strong>Inbox</strong> met <strong>All</strong>, <strong>Mine</strong> en <strong>Unassigned</strong>. Daaronder staat een regel per kanaal onder <strong>Accounts</strong> en een regel per fase onder <strong>Lifecycle</strong>.",
       "<strong>Tasks</strong>, bovenaan het menu, toont de opvolgacties die je team moet doen.",
-      "Instellingen voor het hele team vind je onder <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> en <strong>Languages &amp; translation</strong>."
+      "Instellingen voor het hele team vind je onder <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> en <strong>Languages & translation</strong>."
     ]
   },
   "before": {
@@ -53,7 +53,7 @@
   "translate": {
     "title": "Lezen en antwoorden in elke taal",
     "text": [
-      "Stel de talen in die je spreekt onder <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages &amp; translation</strong>, en of nieuwe gesprekken automatisch of op verzoek worden vertaald. In een gesprek toont <strong>Translate message</strong> een bericht in jouw taal en <strong>Show original</strong> zet het terug. Schrijf je antwoord in je eigen taal: het antwoordvak laat zien in welke taal de klant het krijgt, en Nessie vertaalt het voordat het wordt verzonden."
+      "Stel de talen in die je spreekt onder <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages & translation</strong>, en of nieuwe gesprekken automatisch of op verzoek worden vertaald. In een gesprek toont <strong>Translate message</strong> een bericht in jouw taal en <strong>Show original</strong> zet het terug. Schrijf je antwoord in je eigen taal: het antwoordvak laat zien in welke taal de klant het krijgt, en Nessie vertaalt het voordat het wordt verzonden."
     ]
   },
   "savedReplies": {

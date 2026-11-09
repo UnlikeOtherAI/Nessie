@@ -1,14 +1,8 @@
 {
   "intro": "Zákazníci vám píšou všude: do chatu na webu, na Facebooku, na Instagramu, do sdílené schránky, SMS. Někdo to všechno musí číst, odpovídat na snadné otázky, dohánět ty těžké a pamatovat si, kdo co řekl. V Nessie je to jedna schránka, kterou sdílí váš tým a vaši agenti, a za ní jeden záznam o každém zákazníkovi.",
-  "demo": {
-    "from": "Ola Nowak",
-    "ask": "Gdzie jest moje zamówienie #2210?",
-    "working": "Čte objednávku a sledování zásilky u kurýra…",
-    "checked": "Objednávka #2210 je dnes na cestě k doručení",
-    "agent": "Podpora",
-    "subject": "Zamówienie #2210",
-    "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
-    "chip": "Odpověď v polštině za 2 minuty"
+  "video": {
+    "label": "K odeslání v Klienti: člověk otevře zprávu, kterou připravil agent, přečte si, proč agent vybral tuto hospodu, odešle ji a další vrátí agentovi s poznámkou.",
+    "caption": "Agent připravil představení pro každou hospodu v okolí. Každé čeká v části K odeslání i se svými důvody, dokud ho člověk neodešle, nenaplánuje nebo nevrátí."
   },
   "people": {
     "title": "Lidé a agenti v jedné schránce",

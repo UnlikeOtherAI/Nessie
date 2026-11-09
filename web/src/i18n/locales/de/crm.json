@@ -1,14 +1,8 @@
 {
   "intro": "Kunden schreiben Ihnen überall: im Chat auf Ihrer Website, auf Facebook, auf Instagram, an das gemeinsame Postfach, per SMS. Jemand muss all das lesen, die einfachen Fragen beantworten, den schwierigen nachgehen und sich merken, wer was gesagt hat. In Nessie ist das ein Posteingang, den Ihr Team und Ihre Agenten teilen, mit einem Datensatz für jeden Kunden dahinter.",
-  "demo": {
-    "from": "Ola Nowak",
-    "ask": "Gdzie jest moje zamówienie #2210?",
-    "working": "Liest die Bestellung und die Sendungsverfolgung des Kuriers…",
-    "checked": "Bestellung #2210 ist heute in der Zustellung",
-    "agent": "Support",
-    "subject": "Zamówienie #2210",
-    "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
-    "chip": "Auf Polnisch in 2 Minuten beantwortet"
+  "video": {
+    "label": "Der Postausgang in Klienten: Eine Person öffnet eine Nachricht, die ein Agent vorbereitet hat, liest, warum der Agent diesen Pub ausgewählt hat, sendet sie ab und gibt die nächste mit einer Notiz an den Agenten zurück.",
+    "caption": "Ein Agent hat für jeden Pub in der Nähe eine Vorstellung vorbereitet. Jede wartet mit ihren Gründen im Postausgang, bis eine Person sie sendet, plant oder zurückgibt."
   },
   "people": {
     "title": "Menschen und Agenten im selben Posteingang",

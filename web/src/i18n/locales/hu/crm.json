@@ -1,14 +1,8 @@
 {
   "intro": "Az ügyfelek mindenhol írnak Önnek: a weboldalán lévő csevegés, Facebook, Instagram, a közös postafiók, egy SMS. Valakinek mindezt el kell olvasnia, meg kell válaszolnia a könnyű kérdéseket, követnie kell a nehezebbeket, és emlékeznie kell, ki mit mondott. A Nessie-ben ez egy közös postafiók az Ön csapatának és ügynökeinek, és mögötte egy rekord minden ügyfélnek.",
-  "demo": {
-    "from": "Ola Nowak",
-    "ask": "Gdzie jest moje zamówienie #2210?",
-    "working": "Rendelés és a futár nyomkövetésének olvasása…",
-    "checked": "A #2210-es rendelés ma kiszállításra került",
-    "agent": "Ügyfélszolgálat",
-    "subject": "Zamówienie #2210",
-    "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
-    "chip": "Lengyelül válaszolva 2 perc alatt"
+  "video": {
+    "label": "Az Outbox a Clients részében: egy ember megnyit egy ügynök által előkészített üzenetet, elolvassa, miért ezt a pubot választotta az ügynök, elküldi, a következőt pedig megjegyzéssel visszaküldi az ügynöknek.",
+    "caption": "Egy ügynök bemutatkozó üzenetet készített minden közeli pubnak. Mindegyik az Outbox részben vár az indokaival, amíg egy ember el nem küldi, be nem ütemezi vagy vissza nem küldi."
   },
   "people": {
     "title": "Emberek és ügynökök ugyanabban a postafiókban",

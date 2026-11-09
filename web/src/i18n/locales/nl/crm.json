@@ -1,14 +1,8 @@
 {
   "intro": "Klanten schrijven je overal: de chat op je website, Facebook, Instagram, de gedeelde inbox, een sms. Iemand moet al die berichten lezen, de makkelijke vragen beantwoorden, de moeilijke opvolgen en onthouden wie wat heeft gezegd. In Nessie is dat één inbox die je team en je agents delen, met achter elke klant één record.",
-  "demo": {
-    "from": "Ola Nowak",
-    "ask": "Gdzie jest moje zamówienie #2210?",
-    "working": "Bestelling en de trackinggegevens van de koerier worden gelezen…",
-    "checked": "Bestelling #2210 wordt vandaag bezorgd",
-    "agent": "Ondersteuning",
-    "subject": "Zamówienie #2210",
-    "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
-    "chip": "In 2 minuten in het Pools beantwoord"
+  "video": {
+    "label": "De Outbox in Clients: iemand opent een bericht dat een agent heeft voorbereid, leest waarom de agent die pub koos, verstuurt het en stuurt het volgende met een notitie terug naar de agent.",
+    "caption": "Een agent heeft een kennismaking voorbereid voor elke pub in de buurt. Elk bericht wacht met de redenen in de Outbox tot iemand het verstuurt, plant of terugstuurt."
   },
   "people": {
     "title": "Mensen en agents in dezelfde inbox",

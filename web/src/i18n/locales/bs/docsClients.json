@@ -11,7 +11,7 @@
       "Pritisnite <strong>Clients</strong> u glavnoj navigaciji. Otvara se na <strong>Dashboard</strong>.",
       "Meni Clients ima <strong>Inbox</strong> sa <strong>All</strong>, <strong>Mine</strong> i <strong>Unassigned</strong>, zatim po jedan red za svaki kanal pod <strong>Accounts</strong> i po jedan za svaku fazu pod <strong>Lifecycle</strong>.",
       "<strong>Tasks</strong>, na vrhu menija, prikazuje dodatne radnje koje vaš tim treba da obavi.",
-      "Postavke za cijeli tim su pod <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> i <strong>Languages &amp; translation</strong>."
+      "Postavke za cijeli tim su pod <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> i <strong>Languages & translation</strong>."
     ]
   },
   "before": {
@@ -53,7 +53,7 @@
   "translate": {
     "title": "Čitajte i odgovarajte na bilo kojem jeziku",
     "text": [
-      "Postavite jezike koje govorite pod <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages &amp; translation</strong>, i da li se novi razgovori prevode automatski ili kada zatražite. U razgovoru, <strong>Translate message</strong> prikazuje poruku na vašem jeziku, a <strong>Show original</strong> vraća originalni tekst. Pišite odgovor na svom jeziku: polje za odgovor kaže na kojem jeziku kupac dobija odgovor, a Nessie ga prevodi prije slanja."
+      "Postavite jezike koje govorite pod <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages & translation</strong>, i da li se novi razgovori prevode automatski ili kada zatražite. U razgovoru, <strong>Translate message</strong> prikazuje poruku na vašem jeziku, a <strong>Show original</strong> vraća originalni tekst. Pišite odgovor na svom jeziku: polje za odgovor kaže na kojem jeziku kupac dobija odgovor, a Nessie ga prevodi prije slanja."
     ]
   },
   "savedReplies": {

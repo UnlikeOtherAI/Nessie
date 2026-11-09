@@ -1,10 +1,9 @@
-import { Demo } from '../demos'
 import { contactUrl } from '../home/content'
 import { Button } from '../home/ui'
 import { useCopy } from '../i18n/catalog'
 import { linkTags } from '../i18n/link-tags'
 import { Rich } from '../i18n/rich'
-import { DocFigure } from './doc-media'
+import { DocFigure, DocVideo } from './doc-media'
 
 // The Clients side of Nessie as one article: the shared inbox, the CRM, the
 // channels a customer can use, shared mailboxes, support from your own
@@ -30,9 +29,14 @@ export const CrmPage = () => {
   return (
     <>
       <p>{copy.intro}</p>
-      <div className="n-prose-demo">
-        <Demo index={0} spec={{ kind: 'mail', to: 'support@harbouroutfitters.example', ...copy.demo }} />
-      </div>
+      <DocVideo
+        caption={copy.video.caption}
+        height={1080}
+        label={copy.video.label}
+        poster="/media/crm/outbox-demo.webp"
+        src="/media/crm/outbox-demo.mp4"
+        width={1920}
+      />
 
       <h2 id="people">{copy.people.title}</h2>
       <p><Rich text={copy.people.text} /></p>

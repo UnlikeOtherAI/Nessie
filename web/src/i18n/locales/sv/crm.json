@@ -1,14 +1,8 @@
 {
   "intro": "Kunder skriver till dig överallt: chatten på din webbplats, Facebook, Instagram, den delade inkorgen, ett sms. Någon måste läsa allt, svara på de enkla frågorna, följa upp de svåra och komma ihåg vem som sa vad. I Nessie är det en inkorg som ditt team och dina agenter delar, med en post för varje kund bakom den.",
-  "demo": {
-    "from": "Ola Nowak",
-    "ask": "Gdzie jest moje zamówienie #2210?",
-    "working": "Läser beställningen och kurirens spårning…",
-    "checked": "Beställning #2210 är ute för leverans idag",
-    "agent": "Kundsupport",
-    "subject": "Zamówienie #2210",
-    "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
-    "chip": "Besvarad på polska på 2 minuter"
+  "video": {
+    "label": "Outbox i Clients: en person öppnar ett meddelande som en agent har förberett, läser varför agenten valde just den puben, skickar det och skickar nästa tillbaka till agenten med en anteckning.",
+    "caption": "En agent har förberett en presentation till varje pub i närheten. Varje meddelande väntar i Outbox med sina skäl tills en person skickar, schemalägger eller skickar tillbaka det."
   },
   "people": {
     "title": "Personer och agenter i samma inkorg",

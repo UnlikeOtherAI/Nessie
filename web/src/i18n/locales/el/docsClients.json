@@ -11,7 +11,7 @@
       "Πατήστε <strong>Clients</strong> στο κύριο μενού. Ανοίγει στο <strong>Dashboard</strong>.",
       "Το μενού Clients έχει το <strong>Inbox</strong> με τα <strong>All</strong>, <strong>Mine</strong> και <strong>Unassigned</strong>, και από κάτω μια γραμμή για κάθε κανάλι στα <strong>Accounts</strong> και μια για κάθε στάδιο στο <strong>Lifecycle</strong>.",
       "Το <strong>Tasks</strong>, στην κορυφή του μενού, εμφανίζει τις επόμενες ενέργειες που πρέπει να κάνει η ομάδα σας.",
-      "Οι ρυθμίσεις για ολόκληρη την ομάδα βρίσκονται στο <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> και <strong>Languages &amp; translation</strong>."
+      "Οι ρυθμίσεις για ολόκληρη την ομάδα βρίσκονται στο <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> και <strong>Languages & translation</strong>."
     ]
   },
   "before": {
@@ -53,7 +53,7 @@
   "translate": {
     "title": "Διαβάστε και απαντήστε σε οποιαδήποτε γλώσσα",
     "text": [
-      "Ορίστε τις γλώσσες που μιλάτε στο <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages &amp; translation</strong>, και αν οι νέες συνομιλίες μεταφράζονται αυτόματα ή όταν το ζητήσετε. Μέσα σε μια συνομιλία, το <strong>Translate message</strong> δείχνει ένα μήνυμα στη γλώσσα σας και το <strong>Show original</strong> επαναφέρει το αρχικό. Γράψτε την απάντησή σας στη δική σας γλώσσα: το πλαίσιο απάντησης δείχνει σε ποια γλώσσα θα τη λάβει ο πελάτης, και το Nessie τη μεταφράζει πριν σταλεί."
+      "Ορίστε τις γλώσσες που μιλάτε στο <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages & translation</strong>, και αν οι νέες συνομιλίες μεταφράζονται αυτόματα ή όταν το ζητήσετε. Μέσα σε μια συνομιλία, το <strong>Translate message</strong> δείχνει ένα μήνυμα στη γλώσσα σας και το <strong>Show original</strong> επαναφέρει το αρχικό. Γράψτε την απάντησή σας στη δική σας γλώσσα: το πλαίσιο απάντησης δείχνει σε ποια γλώσσα θα τη λάβει ο πελάτης, και το Nessie τη μεταφράζει πριν σταλεί."
     ]
   },
   "savedReplies": {

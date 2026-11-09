@@ -11,7 +11,7 @@
       "Kliknite na <strong>Clients</strong> v hlavnej navigácii. Otvorí sa na <strong>Dashboard</strong>.",
       "Ponuka Clients obsahuje <strong>Inbox</strong> s položkami <strong>All</strong>, <strong>Mine</strong> a <strong>Unassigned</strong>, potom jeden riadok pre každý kanál pod <strong>Accounts</strong> a jeden pre každú fázu pod <strong>Lifecycle</strong>.",
       "<strong>Tasks</strong> na začiatku ponuky zobrazuje nadväzujúce kroky, ktoré musí váš tím urobiť.",
-      "Nastavenia pre celý tím sú pod <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> a <strong>Languages &amp; translation</strong>."
+      "Nastavenia pre celý tím sú pod <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> a <strong>Languages & translation</strong>."
     ]
   },
   "before": {
@@ -53,7 +53,7 @@
   "translate": {
     "title": "Čítanie a odpovedanie v akomkoľvek jazyku",
     "text": [
-      "Jazyky, ktorými hovoríte, nastavte pod <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages &amp; translation</strong>, rovnako ako to, či sa nové rozhovory prekladajú automaticky, alebo až na požiadanie. V rozhovore <strong>Translate message</strong> zobrazí správu vo vašom jazyku a <strong>Show original</strong> vás vráti k originálu. Odpoveď napíšte vo svojom jazyku: pole na odpoveď ukazuje, v akom jazyku ju zákazník dostane, a Nessie ju pred odoslaním preloží."
+      "Jazyky, ktorými hovoríte, nastavte pod <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages & translation</strong>, rovnako ako to, či sa nové rozhovory prekladajú automaticky, alebo až na požiadanie. V rozhovore <strong>Translate message</strong> zobrazí správu vo vašom jazyku a <strong>Show original</strong> vás vráti k originálu. Odpoveď napíšte vo svojom jazyku: pole na odpoveď ukazuje, v akom jazyku ju zákazník dostane, a Nessie ju pred odoslaním preloží."
     ]
   },
   "savedReplies": {

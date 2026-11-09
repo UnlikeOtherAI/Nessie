@@ -1,14 +1,8 @@
 {
   "intro": "Pelanggan menulis kepada Anda di mana-mana: chat di situs web, Facebook, Instagram, kotak masuk bersama, pesan teks. Seseorang harus membaca semuanya, menjawab pertanyaan mudah, menindaklanjuti yang sulit, dan mengingat siapa berkata apa. Di Nessie, itu adalah satu kotak masuk yang dibagi tim dan agen Anda, dengan satu catatan untuk setiap pelanggan di baliknya.",
-  "demo": {
-    "from": "Ola Nowak",
-    "ask": "Gdzie jest moje zamówienie #2210?",
-    "working": "Membaca pesanan dan pelacakan kurir…",
-    "checked": "Pesanan #2210 sedang dikirim hari ini",
-    "agent": "Support",
-    "subject": "Zamówienie #2210",
-    "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
-    "chip": "Dijawab dalam bahasa Polandia dalam 2 menit"
+  "video": {
+    "label": "Outbox di Clients: seseorang membuka pesan yang disiapkan agen, membaca alasan agen memilih pub itu, mengirimkannya, lalu mengirim pesan berikutnya kembali ke agen dengan catatan.",
+    "caption": "Seorang agen menyiapkan perkenalan untuk setiap pub di sekitar. Masing-masing menunggu di Outbox beserta alasannya sampai seseorang mengirim, menjadwalkan, atau mengembalikannya."
   },
   "people": {
     "title": "Orang dan agen di kotak masuk yang sama",

@@ -11,7 +11,7 @@
       "Nyomja meg a <strong>Clients</strong> menüpontot a fő navigációban. Megnyílik a <strong>Dashboard</strong>.",
       "A Clients menüben: <strong>Inbox</strong>, alatta <strong>All</strong>, <strong>Mine</strong> és <strong>Unassigned</strong>, majd csatornánként egy sor az <strong>Accounts</strong> alatt, és fázisonként egy a <strong>Lifecycle</strong> alatt.",
       "A menü tetején lévő <strong>Tasks</strong> a csapata által elvégzendő teendőket listázza.",
-      "A teljes csapat beállításai az <strong>Admin</strong> › <strong>Clients</strong> alatt vannak: <strong>Channels</strong>, <strong>Saved replies</strong> és <strong>Languages &amp; translation</strong>."
+      "A teljes csapat beállításai az <strong>Admin</strong> › <strong>Clients</strong> alatt vannak: <strong>Channels</strong>, <strong>Saved replies</strong> és <strong>Languages & translation</strong>."
     ]
   },
   "before": {
@@ -53,7 +53,7 @@
   "translate": {
     "title": "Olvasson és válaszoljon bármely nyelven",
     "text": [
-      "A nyelveket, amelyeken beszél, az <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages &amp; translation</strong> alatt állítsa be, valamint azt, hogy az új beszélgetések automatikusan fordítódjanak-e, vagy amikor kéri. Egy beszélgetésben a <strong>Translate message</strong> megmutatja az üzenetet az Ön nyelvén, a <strong>Show original</strong> pedig visszaad az eredetihez. Írja a válaszát a saját nyelvén: a válaszdoboz megmondja, milyen nyelven kapja meg az ügyfél, és a Nessie a küldés előtt lefordítja."
+      "A nyelveket, amelyeken beszél, az <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages & translation</strong> alatt állítsa be, valamint azt, hogy az új beszélgetések automatikusan fordítódjanak-e, vagy amikor kéri. Egy beszélgetésben a <strong>Translate message</strong> megmutatja az üzenetet az Ön nyelvén, a <strong>Show original</strong> pedig visszaad az eredetihez. Írja a válaszát a saját nyelvén: a válaszdoboz megmondja, milyen nyelven kapja meg az ügyfél, és a Nessie a küldés előtt lefordítja."
     ]
   },
   "savedReplies": {

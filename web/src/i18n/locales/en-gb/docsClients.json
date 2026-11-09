@@ -11,7 +11,7 @@
       "Press <strong>Clients</strong> in the main navigation. It opens on the <strong>Dashboard</strong>.",
       "The Clients menu has <strong>Inbox</strong> with <strong>All</strong>, <strong>Mine</strong> and <strong>Unassigned</strong>, then one row per channel under <strong>Accounts</strong> and one per stage under <strong>Lifecycle</strong>.",
       "<strong>Tasks</strong>, at the top of the menu, lists the follow-ups your team has to do.",
-      "Settings for the whole team are under <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> and <strong>Languages &amp; translation</strong>."
+      "Settings for the whole team are under <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> and <strong>Languages & translation</strong>."
     ]
   },
   "before": {
@@ -53,7 +53,7 @@
   "translate": {
     "title": "Read and reply in any language",
     "text": [
-      "Set the languages you speak under <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages &amp; translation</strong>, and whether new conversations are translated automatically or when you ask. In a conversation, <strong>Translate message</strong> shows a message in your language and <strong>Show original</strong> goes back. Write your reply in your own language: the reply box says which language the customer gets it in, and Nessie translates it before it is sent."
+      "Set the languages you speak under <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages & translation</strong>, and whether new conversations are translated automatically or when you ask. In a conversation, <strong>Translate message</strong> shows a message in your language and <strong>Show original</strong> goes back. Write your reply in your own language: the reply box says which language the customer gets it in, and Nessie translates it before it is sent."
     ]
   },
   "savedReplies": {

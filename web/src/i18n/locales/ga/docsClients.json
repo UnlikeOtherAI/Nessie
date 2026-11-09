@@ -11,7 +11,7 @@
       "Brúigh <strong>Clients</strong> sa phríomh-nascleanúint. Osclaíonn sé ag <strong>Dashboard</strong>.",
       "Tá <strong>Inbox</strong> sa roghchlár Clients le <strong>All</strong>, <strong>Mine</strong> agus <strong>Unassigned</strong>, agus ansin ró amháin do gach cainéal faoi <strong>Accounts</strong> agus ceann amháin do gach céim faoi <strong>Lifecycle</strong>.",
       "Liostaíonn <strong>Tasks</strong>, ag barr an roghchláir, na leantóirí a chaithfidh bhur bhfoireann a dhéanamh.",
-      "Tá socruithe don fhoireann iomlán faoi <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> agus <strong>Languages &amp; translation</strong>."
+      "Tá socruithe don fhoireann iomlán faoi <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> agus <strong>Languages & translation</strong>."
     ]
   },
   "before": {
@@ -53,7 +53,7 @@
   "translate": {
     "title": "Léigh agus freagair i ngach teanga",
     "text": [
-      "Socraigh na teangacha a labhraíonn tú faoi <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages &amp; translation</strong>, agus an aistrítear comhráite nua go huathoibríoch nó nuair a iarrann tú. Laistigh de chomhrá, taispeánann <strong>Translate message</strong> teachtaireacht i do theanga féin agus téann <strong>Show original</strong> ar ais chuig an mbunteacs. Scríobh do fhreagra i do theanga féin: deir an bosca freagartha cén teanga a gheobhaidh an custaiméir é, agus aistríonn Nessie é sula seoltar é."
+      "Socraigh na teangacha a labhraíonn tú faoi <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages & translation</strong>, agus an aistrítear comhráite nua go huathoibríoch nó nuair a iarrann tú. Laistigh de chomhrá, taispeánann <strong>Translate message</strong> teachtaireacht i do theanga féin agus téann <strong>Show original</strong> ar ais chuig an mbunteacs. Scríobh do fhreagra i do theanga féin: deir an bosca freagartha cén teanga a gheobhaidh an custaiméir é, agus aistríonn Nessie é sula seoltar é."
     ]
   },
   "savedReplies": {

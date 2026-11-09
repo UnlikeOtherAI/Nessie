@@ -11,7 +11,7 @@
       "Carregue em <strong>Clients</strong> no menu principal. Abre-se no <strong>Dashboard</strong>.",
       "O menu Clients tem <strong>Inbox</strong> com <strong>All</strong>, <strong>Mine</strong> e <strong>Unassigned</strong>, depois uma linha por canal em <strong>Accounts</strong> e uma por fase em <strong>Lifecycle</strong>.",
       "<strong>Tasks</strong>, no topo do menu, lista os seguimentos que a sua equipa tem de fazer.",
-      "As definições de toda a equipa estão em <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> e <strong>Languages &amp; translation</strong>."
+      "As definições de toda a equipa estão em <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> e <strong>Languages & translation</strong>."
     ]
   },
   "before": {
@@ -53,7 +53,7 @@
   "translate": {
     "title": "Ler e responder em qualquer idioma",
     "text": [
-      "Defina os idiomas que fala em <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages &amp; translation</strong>, e se as conversas novas são traduzidas automaticamente ou quando o pedir. Numa conversa, <strong>Translate message</strong> mostra uma mensagem no seu idioma e <strong>Show original</strong> volta ao original. Escreva a resposta no seu idioma: a caixa de resposta indica em que idioma o cliente a vai receber, e a Nessie traduz antes de a enviar."
+      "Defina os idiomas que fala em <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages & translation</strong>, e se as conversas novas são traduzidas automaticamente ou quando o pedir. Numa conversa, <strong>Translate message</strong> mostra uma mensagem no seu idioma e <strong>Show original</strong> volta ao original. Escreva a resposta no seu idioma: a caixa de resposta indica em que idioma o cliente a vai receber, e a Nessie traduz antes de a enviar."
     ]
   },
   "savedReplies": {

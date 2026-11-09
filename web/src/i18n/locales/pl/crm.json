@@ -1,14 +1,8 @@
 {
   "intro": "Klienci piszą do Państwa wszędzie: przez czat na stronie, Facebooka, Instagrama, wspólną skrzynkę, SMS. Ktoś musi to wszystko przeczytać, odpowiedzieć na łatwe pytania, dopytać w trudnych i pamiętać, kto co powiedział. W Nessie to jedna skrzynka wspólna dla zespołu i agentów, z jednym rekordem dla każdego klienta za nią.",
-  "demo": {
-    "from": "Ola Nowak",
-    "ask": "Gdzie jest moje zamówienie #2210?",
-    "working": "Czytam zamówienie i śledzenie przesyłki kuriera…",
-    "checked": "Zamówienie #2210 jest dziś w doręczeniu",
-    "agent": "Obsługa",
-    "subject": "Zamówienie #2210",
-    "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
-    "chip": "Odpowiedziano po polsku w 2 minuty"
+  "video": {
+    "label": "Outbox w Clients: osoba otwiera wiadomość przygotowaną przez agenta, czyta, dlaczego agent wybrał ten pub, wysyła ją, a następną odsyła agentowi z notatką.",
+    "caption": "Agent przygotował wiadomość powitalną do każdego pubu w okolicy. Każda wiadomość czeka w Outbox razem z uzasadnieniem, aż osoba ją wyśle, zaplanuje albo odeśle."
   },
   "people": {
     "title": "Osoby i agenci w tej samej skrzynce",

@@ -1,14 +1,8 @@
 {
   "intro": "Clienții dumneavoastră vă scriu peste tot: chatul de pe site-ul dumneavoastră, Facebook, Instagram, cutia comună de email, un SMS. Cineva trebuie să citească tot, să răspundă la întrebările ușoare, să urmărească pe cele dificile și să țină minte cine a spus ce. În Nessie aceasta este o singură cutie de intrare, comună echipei și agenților dumneavoastră, cu o fișă pentru fiecare client în spate.",
-  "demo": {
-    "from": "Ola Nowak",
-    "ask": "Gdzie jest moje zamówienie #2210?",
-    "working": "Citește comanda și urmărirea curierului…",
-    "checked": "Comanda #2210 este în livrare astăzi",
-    "agent": "Support",
-    "subject": "Zamówienie #2210",
-    "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
-    "chip": "Răspuns în poloneză în 2 minute"
+  "video": {
+    "label": "Outbox din Clients: o persoană deschide un mesaj pregătit de un agent, citește de ce a ales agentul acel pub, îl trimite și îl trimite pe următorul înapoi agentului, cu o notă.",
+    "caption": "Un agent a pregătit o prezentare pentru fiecare pub din apropiere. Fiecare așteaptă în Outbox, împreună cu motivele sale, până când o persoană o trimite, o programează sau o trimite înapoi."
   },
   "people": {
     "title": "Persoane și agenți în aceeași cutie de intrare",

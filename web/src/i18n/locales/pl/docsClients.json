@@ -11,7 +11,7 @@
       "Naciśnij <strong>Clients</strong> w głównej nawigacji. Otwiera się na <strong>Dashboard</strong>.",
       "Menu Clients zawiera <strong>Inbox</strong> z pozycjami <strong>All</strong>, <strong>Mine</strong> i <strong>Unassigned</strong>, potem jeden wiersz na każdy kanał pod <strong>Accounts</strong> i jeden na każdy etap pod <strong>Lifecycle</strong>.",
       "<strong>Tasks</strong>, na górze menu, pokazuje zadania do wykonania przez zespół.",
-      "Ustawienia dla całego zespołu są w <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> i <strong>Languages &amp; translation</strong>."
+      "Ustawienia dla całego zespołu są w <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> i <strong>Languages & translation</strong>."
     ]
   },
   "before": {
@@ -53,7 +53,7 @@
   "translate": {
     "title": "Czytaj i odpowiadaj w każdym języku",
     "text": [
-      "Języki, którymi Państwo mówią, ustawia się w <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages &amp; translation</strong>, wraz z tym, czy nowe rozmowy są tłumaczone automatycznie, czy na żądanie. W rozmowie <strong>Translate message</strong> pokazuje wiadomość w Państwa języku, a <strong>Show original</strong> przywraca oryginał. Odpowiedź piszą Państwo we własnym języku: pole odpowiedzi pokazuje, w jakim języku otrzyma ją klient, a Nessie tłumaczy ją przed wysłaniem."
+      "Języki, którymi Państwo mówią, ustawia się w <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages & translation</strong>, wraz z tym, czy nowe rozmowy są tłumaczone automatycznie, czy na żądanie. W rozmowie <strong>Translate message</strong> pokazuje wiadomość w Państwa języku, a <strong>Show original</strong> przywraca oryginał. Odpowiedź piszą Państwo we własnym języku: pole odpowiedzi pokazuje, w jakim języku otrzyma ją klient, a Nessie tłumaczy ją przed wysłaniem."
     ]
   },
   "savedReplies": {

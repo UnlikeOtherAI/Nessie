@@ -1,14 +1,8 @@
 {
   "intro": "Zákazníci vám píšu všade: cez chat na vašej webovej stránke, Facebook, Instagram, zdieľanú schránku alebo textovú správu. Niekto to všetko musí čítať, odpovedať na jednoduché otázky, riešiť zložité a pamätať si, kto čo povedal. V Nessie je to jedna schránka, ktorú zdieľa váš tím a vaši agenti, a za ňou jeden záznam pre každého zákazníka.",
-  "demo": {
-    "from": "Ola Nowak",
-    "ask": "Gdzie jest moje zamówienie #2210?",
-    "working": "Čítam objednávku a sledovanie zásielky od kuriéra…",
-    "checked": "Objednávka #2210 sa dnes doručuje",
-    "agent": "Podpora",
-    "subject": "Zamówienie #2210",
-    "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
-    "chip": "Odpovedané po poľsky za 2 minúty"
+  "video": {
+    "label": "Outbox v Clients: človek otvorí správu, ktorú pripravil agent, prečíta si, prečo agent vybral ten pub, odošle ju a ďalšiu vráti agentovi s poznámkou.",
+    "caption": "Agent pripravil predstavenie pre každý pub v okolí. Každá správa čaká v časti Outbox aj s dôvodmi, kým ju človek neodošle, nenaplánuje alebo nevráti."
   },
   "people": {
     "title": "Ľudia a agenti v tej istej schránke",

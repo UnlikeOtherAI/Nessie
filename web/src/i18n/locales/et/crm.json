@@ -1,14 +1,8 @@
 {
   "intro": "Kliendid kirjutavad teile igal pool: teie veebilehe vestlusaknas, Facebookis, Instagramis, jagatud postkastis, tekstisõnumina. Keegi peab kogu selle läbi lugema, vastama lihtsatele küsimustele, jälgima raskeid ja meeles pidama, kes mida ütles. Nessies on see üks postkast, mida jagavad teie meeskond ja agendid, ning iga kliendi taga üks kirje.",
-  "demo": {
-    "from": "Ola Nowak",
-    "ask": "Gdzie jest moje zamówienie #2210?",
-    "working": "Loen tellimust ja kulleri jälgimisandmeid…",
-    "checked": "Tellimus nr 2210 on täna kohaletoimetamisel",
-    "agent": "Tugi",
-    "subject": "Zamówienie #2210",
-    "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
-    "chip": "Vastatud poola keeles 2 minutiga"
+  "video": {
+    "label": "Outbox rakenduses Clients: inimene avab agendi koostatud sõnumi, loeb, miks agent selle pubi valis, saadab selle ja saadab järgmise märkusega agendile tagasi.",
+    "caption": "Agent koostas tutvustuse igale lähedal asuvale pubile. Iga sõnum ootab jaotises Outbox koos põhjendustega, kuni inimene selle saadab, ajastab või tagasi saadab."
   },
   "people": {
     "title": "Inimesed ja agendid samas postkastis",

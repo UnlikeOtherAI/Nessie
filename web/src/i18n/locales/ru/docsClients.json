@@ -11,7 +11,7 @@
       "Нажмите <strong>Clients</strong> в главном меню. Откроется <strong>Dashboard</strong>.",
       "В меню Clients есть <strong>Inbox</strong> с пунктами <strong>All</strong>, <strong>Mine</strong> и <strong>Unassigned</strong>, затем по одной строке на каждый канал в разделе <strong>Accounts</strong> и по одной на каждую стадию в разделе <strong>Lifecycle</strong>.",
       "<strong>Tasks</strong> вверху меню показывает дела, которые ваша команда должна выполнить с клиентами.",
-      "Настройки для всей команды находятся в разделе <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> и <strong>Languages &amp; translation</strong>."
+      "Настройки для всей команды находятся в разделе <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> и <strong>Languages & translation</strong>."
     ]
   },
   "before": {
@@ -53,7 +53,7 @@
   "translate": {
     "title": "Читайте и отвечайте на любом языке",
     "text": [
-      "Укажите языки, на которых вы говорите, в разделе <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages &amp; translation</strong>, и решите, переводить ли новые переписки автоматически или по запросу. В переписке <strong>Translate message</strong> показывает сообщение на вашем языке, а <strong>Show original</strong> возвращает оригинал. Пишите ответ на своём языке: поле ответа показывает, на каком языке клиент его получит, и Nessie переводит его перед отправкой."
+      "Укажите языки, на которых вы говорите, в разделе <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages & translation</strong>, и решите, переводить ли новые переписки автоматически или по запросу. В переписке <strong>Translate message</strong> показывает сообщение на вашем языке, а <strong>Show original</strong> возвращает оригинал. Пишите ответ на своём языке: поле ответа показывает, на каком языке клиент его получит, и Nessie переводит его перед отправкой."
     ]
   },
   "savedReplies": {

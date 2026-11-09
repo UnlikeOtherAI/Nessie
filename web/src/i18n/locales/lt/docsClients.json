@@ -11,7 +11,7 @@
       "Pagrindinėje navigacijoje spustelėkite <strong>Clients</strong>. Atsidaro <strong>Dashboard</strong>.",
       "Meniu Clients yra <strong>Inbox</strong> su <strong>All</strong>, <strong>Mine</strong> ir <strong>Unassigned</strong>, toliau po <strong>Accounts</strong> – po eilutę kiekvienam kanalui, o po <strong>Lifecycle</strong> – po eilutę kiekvienam etapui.",
       "<strong>Tasks</strong>, meniu viršuje, rodo tolesnius veiksmus, kuriuos jūsų komanda turi atlikti.",
-      "Visos komandos nustatymai yra po <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> ir <strong>Languages &amp; translation</strong>."
+      "Visos komandos nustatymai yra po <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> ir <strong>Languages & translation</strong>."
     ]
   },
   "before": {
@@ -53,7 +53,7 @@
   "translate": {
     "title": "Skaitykite ir atsakykite bet kuria kalba",
     "text": [
-      "Kalbas, kuriomis kalbate, nustatykite po <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages &amp; translation</strong>, ir ar nauji pokalbiai verčiami automatiškai, ar tada, kai paprašote. Pokalbyje <strong>Translate message</strong> parodo žinutę jūsų kalba, o <strong>Show original</strong> grąžina originalą. Rašykite atsakymą savo kalba: atsakymo langelis parodo, kokia kalba klientas jį gaus, o Nessie prieš siųsdama jį išverčia."
+      "Kalbas, kuriomis kalbate, nustatykite po <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages & translation</strong>, ir ar nauji pokalbiai verčiami automatiškai, ar tada, kai paprašote. Pokalbyje <strong>Translate message</strong> parodo žinutę jūsų kalba, o <strong>Show original</strong> grąžina originalą. Rašykite atsakymą savo kalba: atsakymo langelis parodo, kokia kalba klientas jį gaus, o Nessie prieš siųsdama jį išverčia."
     ]
   },
   "savedReplies": {

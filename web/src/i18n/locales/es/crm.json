@@ -1,14 +1,8 @@
 {
   "intro": "Tus clientes te escriben por todas partes: el chat de tu sitio web, Facebook, Instagram, la bandeja compartida, un SMS. Alguien tiene que leerlo todo, responder a las preguntas fáciles, perseguir las difíciles y recordar quién dijo qué. En Nessie eso es una sola bandeja que comparten tu equipo y tus agentes, con una ficha única de cada cliente detrás.",
-  "demo": {
-    "from": "Ola Nowak",
-    "ask": "Gdzie jest moje zamówienie #2210?",
-    "working": "Leyendo el pedido y el seguimiento del transportista…",
-    "checked": "El pedido n.º 2210 sale hoy a reparto",
-    "agent": "Soporte",
-    "subject": "Zamówienie #2210",
-    "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
-    "chip": "Respondido en polaco en 2 minutos"
+  "video": {
+    "label": "La Bandeja de salida de Clientes: una persona abre un mensaje que preparó un agente, lee por qué el agente eligió ese pub, lo envía y devuelve el siguiente al agente con una nota.",
+    "caption": "Un agente preparó una presentación para cada pub de la zona. Cada una espera en la Bandeja de salida con sus motivos hasta que una persona la envía, la programa o la devuelve."
   },
   "people": {
     "title": "Personas y agentes en la misma bandeja",

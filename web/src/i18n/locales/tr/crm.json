@@ -1,14 +1,8 @@
 {
   "intro": "Müşteriler size her yerden yazar: web sitenizdeki sohbet, Facebook, Instagram, paylaşılan gelen kutusu, bir metin. Birinin hepsini okuması, kolay soruları yanıtlaması, zor olanları takip etmesi ve kimin ne dediğini hatırlaması gerekir. Nessie'de bu, ekibinizin ve ajanlarınızın paylaştığı tek bir gelen kutusu; arkasında da her müşteri için bir kayıt vardır.",
-  "demo": {
-    "from": "Ola Nowak",
-    "ask": "Gdzie jest moje zamówienie #2210?",
-    "working": "Siparişi ve kargo takibini okuyor…",
-    "checked": "Sipariş #2210 bugün dağıtıma çıktı",
-    "agent": "Support",
-    "subject": "Zamówienie #2210",
-    "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
-    "chip": "2 dakikada Lehçe olarak yanıtlandı"
+  "video": {
+    "label": "Clients içindeki Outbox: bir kişi, bir ajanın hazırladığı mesajı açar, ajanın o pub'ı neden seçtiğini okur, mesajı gönderir ve bir sonrakini notla ajana geri yollar.",
+    "caption": "Bir ajan, yakındaki her pub için bir tanışma mesajı hazırladı. Her mesaj, bir kişi onu gönderene, zamanlayana ya da geri yollayana kadar gerekçeleriyle birlikte Outbox'ta bekler."
   },
   "people": {
     "title": "Kişiler ve ajanlar aynı gelen kutusunda",
