@@ -510,6 +510,27 @@
       "invalid": "Zadejte celé číslo tokenů, nejvýše 1 000 000.",
       "failed": "Kontextové okno se nepodařilo uložit. Zkuste to znovu.",
       "required": "Abyste mohli model používat, zadejte níže jeho kontextové okno."
+    },
+    "cli": {
+      "option": "{{engine}} na počítači {{computer}}",
+      "optionSubtitle": "Váš vlastní tarif · požadavky zpracuje {{vendor}}",
+      "disclosure": "{{engine}} na počítači {{computer}} odpovídá v rámci vašeho vlastního tarifu {{vendor}}. Požadavky i odpovědi putují k {{vendor}}; nezůstávají na počítači. Nessie za AI požadavky neúčtuje nic navíc.",
+      "ready": "Online — agenti, pro které ho vyberete, posílají požadavky k {{vendor}} v rámci vašeho tarifu.",
+      "notReady": "Online — {{engine}} zatím nehlásí, že je připraven.",
+      "switchedOff": "Vypnuto na počítači {{computer}}. Chcete-li ho znovu používat, zapněte tam v Nessie Computer volbu Zpřístupnit pro {{engine}}.",
+      "signedOut": "{{engine}} na počítači {{computer}} je odhlášen. Přihlaste se spuštěním `{{command}}` na tom počítači.",
+      "notInstalled": "{{engine}} na počítači {{computer}} není. Chcete-li ho používat, nainstalujte ho tam a přihlaste se.",
+      "terminationUncertain": "Předchozí požadavek může v {{engine}} stále běžet. Před obnovením to na tomto počítači zkontrolujte.",
+      "actionFailed": "Nessie nemohla tento program upravit. Zkuste to znovu.",
+      "loadFailed": "Programy AI na vašich počítačích se nepodařilo načíst.",
+      "loading": "Načítání programů AI na vašich počítačích…",
+      "capacityFailed": "Počet souběžných požadavků se nepodařilo změnit. Zkuste to znovu.",
+      "resume": "Obnovit {{engine}}",
+      "pause": "Pozastavit {{engine}}",
+      "disconnect": "Odpojit {{engine}}",
+      "disconnectBody": "Agenti přestanou {{engine}} na tomto počítači používat. Zůstane odpojený, dokud počítač znovu nespárujete.",
+      "disconnectTitle": "Odpojit {{engine}}?",
+      "sharedCapacity": "Kolik požadavků {{engine}} na tomto počítači zpracovává současně."
     }
   },
   "accountsPresentation": {

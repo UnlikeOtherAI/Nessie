@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { ExecutorInferenceSourceSchema } from '@nessie/executor-protocol/personal-inference-authority'
+import { LocalCliEngineSchema } from '@nessie/executor-protocol/local-cli-engine'
 
 /**
  * The fields every model option carries, whichever purse it spends — and all a
@@ -56,6 +57,14 @@ export const AgentModelOptionSchema = AgentModelOptionFieldsSchema.extend({
    */
   localInferenceHostId: z.string().uuid().optional(),
   localManifestDigest: z.string().regex(/^[a-f0-9]{64}$/).optional(),
+  /**
+   * A local model only: Claude Code or Codex signed in on that computer
+   * (executor docs/local-cli-engines.md). Its prompts go to the CLI's provider
+   * under the computer owner's own plan; they do not stay on the computer.
+   */
+  localCliEngine: LocalCliEngineSchema.optional(),
+  /** The computer a local model runs on, as its owner named it. */
+  localComputerLabel: z.string().min(1).optional(),
 }).superRefine((value, context) => {
   const personal = value.source === 'personal_plan'
   if (personal && (value.provider !== 'executor/chatgpt' || !value.inferenceSource)) {
@@ -69,7 +78,7 @@ export const AgentModelOptionSchema = AgentModelOptionFieldsSchema.extend({
     || (!personal && value.provider !== 'local/ollama'))) {
     context.addIssue({ code: z.ZodIssueCode.custom, message: 'A local model must carry its host and manifest.' })
   }
-  if (!isLocal && (value.localInferenceHostId || value.localManifestDigest)) {
+  if (!isLocal && (value.localInferenceHostId || value.localManifestDigest || value.localCliEngine)) {
     context.addIssue({ code: z.ZodIssueCode.custom, message: 'Only a local model may carry local host metadata.' })
   }
 })

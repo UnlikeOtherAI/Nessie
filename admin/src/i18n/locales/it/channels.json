@@ -1197,7 +1197,13 @@
     "skill_unavailable": "Una competenza richiesta non è disponibile o è stata ritirata. Correggi la selezione nella scheda Competenze di questo agente e riprova.",
     "skill_context_limit": "Le competenze sempre caricate superano il limite di contesto di questa attività. Selezionane meno nella scheda Competenze di questo agente e riprova.",
     "skill_parent_policy": "Questo agente delegato richiede una competenza non consentita dall’esecuzione principale. Controlla le selezioni di entrambi gli agenti prima di riprovare.",
-    "local_source_permission": "La richiesta include fonti che il computer non è autorizzato a ricevere. Verifica i permessi delle fonti o usa un computer autorizzato. Nessuna richiesta è stata inviata al modello locale."
+    "local_source_permission": "La richiesta include fonti che il computer non è autorizzato a ricevere. Verifica i permessi delle fonti o usa un computer autorizzato. Nessuna richiesta è stata inviata al modello locale.",
+    "local_cli_signed_out": "{{subject}} su {{computer}} ha la sessione chiusa. Esegui `{{command}}` su quel computer per accedere, poi riprova.",
+    "local_cli_not_installed": "{{subject}} non è più su {{computer}}. Installalo lì e accedi, oppure scegli un altro modello in Modello e limiti di questo agente.",
+    "local_cli_unsupported": "A {{subject}} su {{computer}} manca un'impostazione necessaria a Nessie. Aggiorna {{subject}} lì, poi riprova.",
+    "local_cli_stopped": "Questa richiesta è stata interrotta su {{computer}}. Invia di nuovo il messaggio per continuare.",
+    "local_cli_incomplete": "{{subject}} su {{computer}} si è fermato senza una risposta completa. Riprova.",
+    "local_cli_changed": "{{subject}} su {{computer}} è stato aggiornato o ha cambiato account durante questa richiesta. Riprova."
   },
   "runNotice": {
     "budgetPartial": "⚠️ Mi sono fermato qui perché questa esecuzione ha raggiunto {{limit}}. La risposta precedente potrebbe essere incompleta. {{continuation}}",

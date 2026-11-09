@@ -11694,12 +11694,19 @@ model LocalInferenceHost {
   custodianUserId          String                    @map("custodian_user_id") @db.Uuid
   transport                LocalInferenceTransport
   executorId               String?                   @map("executor_id") @db.Uuid
-  /// A delegated ChatGPT host is distinct from the existing local-weights host.
+  /// `local_weights`, a delegated `chatgpt` plan, or a Claude Code/Codex `local_cli` engine.
   role                     String                    @default("local_weights")
   personalProfileId        String?                   @map("personal_profile_id") @db.Uuid
   personalTeamId           String?                   @map("personal_team_id")
   personalDelegationId     String?                   @unique @map("personal_delegation_id") @db.Uuid
   personalDelegation       ExecutorPersonalInferenceDelegation? @relation(fields: [personalDelegationId], references: [id], onDelete: Restrict)
+  /// A `local_cli` host's engine (`claude-code` | `codex`) and its added account; null is the CLI's own.
+  /// One host per (executor, engine, account): a partial unique index in the migration, not expressible here.
+  cliEngine                String?                   @map("cli_engine")
+  cliProfileId             String?                   @map("cli_profile_id") @db.Uuid
+  /// Why a `local_cli` host is not offered now (`switched_off` | `signed_out` | `not_installed`).
+  cliWithdrawnReason       String?                   @map("cli_withdrawn_reason")
+  cliWithdrawnAt           DateTime?                 @map("cli_withdrawn_at")
   publicKey                String?                   @map("public_key")
   publicKeyFingerprint     String?                   @unique @map("public_key_fingerprint")
   displayLabel             String                    @map("display_label")
