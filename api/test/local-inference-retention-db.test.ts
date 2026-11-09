@@ -137,3 +137,22 @@ databaseTest('retirement rechecks a concurrent resume after the original account
   assert.equal(blocked, true, 'the sweep actually overlaps the resume and waits on its accounting lock')
   assert.ok(await f.prisma.localInferenceAttempt.findUnique({ where: { id: receipt.id } }))
 })
+
+databaseTest('closed pre-accounting runs retire without fabricating a budget', async t => {
+  const f = await fixture(t), receipt = await f.attempt()
+  await f.prisma.$executeRaw`UPDATE runs SET goal_budget_state = NULL WHERE id = ${f.run.id}::uuid`
+  await f.sweep()
+  assert.equal(await f.prisma.localInferenceAttempt.findUnique({ where: { id: receipt.id } }), null)
+  assert.equal((await f.prisma.run.findUniqueOrThrow({ where: { id: f.run.id } })).goalBudgetState, null)
+})
+
+databaseTest('retirement locks closed goal scope without requiring a deleted goal owner', async t => {
+  const f = await fixture(t), receipt = await f.attempt()
+  await f.prisma.run.update({ where: { id: f.run.id }, data: {
+    goalOwnerKind: 'outcome_job', goalOwnerId: randomUUID(),
+  } })
+  const original = (await f.prisma.run.findUniqueOrThrow({ where: { id: f.run.id } })).goalBudgetState
+  await f.sweep()
+  assert.equal(await f.prisma.localInferenceAttempt.findUnique({ where: { id: receipt.id } }), null)
+  assert.deepEqual((await f.prisma.run.findUniqueOrThrow({ where: { id: f.run.id } })).goalBudgetState, original)
+})
