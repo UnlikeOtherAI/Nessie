@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+import i18n, { initializeLocalization } from '../src/i18n/i18n'
+import { modelOptionLabel, modelOptionSubtitle } from '../src/components/features/agents/designer/model-options'
+
+// Claude Code or Codex on a computer is offered as "{engine} on {computer}",
+// spending the owner's own plan at its provider (executor docs/local-cli-engines.md).
+
+await initializeLocalization()
+
+const codex = {
+  displayName: 'Codex', model: 'cli:codex', provider: 'local/ollama', providerDisplayName: 'Codex',
+  source: 'local' as const, localCliEngine: 'codex' as const, localComputerLabel: 'Mac mini',
+  localInferenceHostId: '3f0c8c7e-4d1e-4c55-9a39-2f9d0c4a0b11', localManifestDigest: 'd'.repeat(64),
+  contextWindowTokens: 100_000,
+}
+
+test('a CLI engine is named for the computer it runs on and the provider its prompts go to', async () => {
+  await i18n.changeLanguage('en-US')
+  await i18n.loadNamespaces('settingsConnections')
+  assert.equal(modelOptionLabel(codex), 'Codex on Mac mini')
+  assert.equal(modelOptionSubtitle(codex), 'Your own plan · prompts go to OpenAI')
+  assert.equal(modelOptionSubtitle({ ...codex, displayName: 'Claude Code', localCliEngine: 'claude-code' }),
+    'Your own plan · prompts go to Anthropic')
+  await i18n.changeLanguage('cs')
+  await i18n.loadNamespaces('settingsConnections')
+  assert.equal(modelOptionLabel(codex), 'Codex na počítači Mac mini')
+  // A local-weights model keeps its own name.
+  assert.equal(modelOptionLabel({ ...codex, localCliEngine: undefined, displayName: 'qwen3', model: 'qwen3' }), 'qwen3')
+})

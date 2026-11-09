@@ -23,7 +23,8 @@ export const LocalModelContextField = ({ option, onEntered }: {
   const [editing, setEditing] = useState(false)
   const [value, setValue] = useState('')
   const [failed, setFailed] = useState(false)
-  if (option.source !== 'local' || option.localContextSource === 'reported') return null
+  // Claude Code and Codex manage their own context: their owner is never asked for one.
+  if (option.source !== 'local' || option.localContextSource === 'reported' || option.localCliEngine) return null
   const entered = option.localContextSource === 'entered' ? option.contextWindowTokens : undefined
   if (entered !== undefined && !editing) {
     return <p className="text-xs leading-5 text-[color:var(--tx3)]" data-testid="local-model-context-entered">

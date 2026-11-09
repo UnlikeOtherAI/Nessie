@@ -1,4 +1,5 @@
-import { ExecutorInferenceSourceSchema, type AuthorizedActionContext, type AgentModelOption } from '@nessie/schemas'
+import { ExecutorInferenceSourceSchema, LOCAL_CLI_ENGINES, LocalCliEngineSchema, type AuthorizedActionContext,
+  type AgentModelOption } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import type { ModelConfig } from '@nessie/config'
 import { resolveDirectModelSelection } from '@nessie/runtime'
@@ -47,6 +48,15 @@ export const fundingDisplayNames = async (prisma: PrismaClient, actor: Authorize
  * leaves them off; it must never hide the reader's own model choice, which is
  * the doorway a broken local or personal choice is repaired from.
  */
+/** Named as the local options name it (local-inference-model-options.ts), from the binding's snapshot. */
+const localProviderName = (snapshot: unknown): string => {
+  const facts = snapshot && typeof snapshot === 'object'
+    ? snapshot as { identitySource?: unknown; cliEngine?: unknown } : {}
+  const engine = LocalCliEngineSchema.safeParse(facts.cliEngine)
+  if (engine.success) return LOCAL_CLI_ENGINES[engine.data].label
+  return facts.identitySource === 'owner_configuration' ? 'OpenAI API' : 'Local Ollama'
+}
+
 const optionalDisplayNames = (...args: Parameters<typeof fundingDisplayNames>) =>
   fundingDisplayNames(...args).catch(() => ({}))
 
@@ -84,10 +94,7 @@ export const readAgentModelFunding = async (prisma: PrismaClient, actor: Authori
   const current: AgentModelOption | null = localBinding ? {
     displayName: localBinding.modelName, model: localBinding.modelName,
     provider: personalSource ? 'executor/chatgpt' : 'local/ollama',
-    // Named as the local options name it (local-inference-model-options.ts).
-    providerDisplayName: personalSource ? 'ChatGPT'
-      : (localBinding.capabilitySnapshot as { identitySource?: unknown } | null)?.identitySource
-        === 'owner_configuration' ? 'OpenAI API' : 'Local Ollama',
+    providerDisplayName: personalSource ? 'ChatGPT' : localProviderName(localBinding.capabilitySnapshot),
     localInferenceHostId: localBinding.hostId, localManifestDigest: localBinding.manifestDigest,
     source: personalSource ? 'personal_plan' : 'local',
     ...(personalSource ? { inferenceSource: personalSource } : {}),

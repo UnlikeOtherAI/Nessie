@@ -510,6 +510,27 @@
       "invalid": "Inserisci un numero intero di token, fino a 1.000.000.",
       "failed": "Non è stato possibile salvare la finestra di contesto. Riprova.",
       "required": "Inserisci qui sotto la finestra di contesto di questo modello per usarlo."
+    },
+    "cli": {
+      "option": "{{engine}} su {{computer}}",
+      "optionSubtitle": "Il tuo piano · le richieste vanno a {{vendor}}",
+      "disclosure": "{{engine}} su {{computer}} risponde con il tuo piano {{vendor}}. Le richieste e le risposte vanno a {{vendor}}; non restano sul computer. Nessie non aggiunge costi di inferenza.",
+      "ready": "Online: gli agenti per cui lo scegli inviano le richieste a {{vendor}} con il tuo piano.",
+      "notReady": "Online: {{engine}} non ha ancora segnalato di essere pronto.",
+      "switchedOff": "Disattivato su {{computer}}. Attiva «Rendi disponibile» per {{engine}} in Nessie Computer su quel computer per usarlo di nuovo.",
+      "signedOut": "{{engine}} su {{computer}} ha la sessione chiusa. Esegui `{{command}}` su quel computer per accedere.",
+      "notInstalled": "{{engine}} non è su {{computer}}. Installalo lì e accedi per usarlo.",
+      "terminationUncertain": "La richiesta precedente potrebbe essere ancora in corso in {{engine}}. Verificalo su questo computer prima di riprendere.",
+      "actionFailed": "Nessie non è riuscita ad aggiornare questo programma. Riprova.",
+      "loadFailed": "Impossibile caricare i programmi di IA dei tuoi computer.",
+      "loading": "Caricamento dei programmi di IA dei tuoi computer…",
+      "capacityFailed": "Impossibile modificare le richieste simultanee. Riprova.",
+      "resume": "Riprendi {{engine}}",
+      "pause": "Metti in pausa {{engine}}",
+      "disconnect": "Disconnetti {{engine}}",
+      "disconnectBody": "Gli agenti smetteranno di usare {{engine}} su questo computer. Resta disconnesso finché il computer non viene associato di nuovo.",
+      "disconnectTitle": "Disconnettere {{engine}}?",
+      "sharedCapacity": "Quante richieste {{engine}} gestisce contemporaneamente su questo computer."
     }
   },
   "accountsPresentation": {

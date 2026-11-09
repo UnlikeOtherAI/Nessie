@@ -32,6 +32,7 @@ import { authorizeLocalInferenceRecipient } from './local-inference-recipient.js
 import { localInferenceMessages } from './local-inference-messages.js'
 import { watchLocalInferenceAttempt, type LocalInferenceAttemptWatch } from './local-inference-attempt-watch.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
+import { localCliFrameError, localCliReasoningEffort } from './local-cli-engine.js'
 import { RunDrainedError } from '../loop-resume.js'
 import { WorkIdleError } from '../work-idle.js'
 
@@ -99,6 +100,42 @@ export const localInferenceFrameEvent = (
     ...(text ? { text } : {}),
     ...(reasoning ? { reasoning } : {}),
     ...(error ? { error } : {}),
+  }
+}
+
+/**
+ * The sealed request a host receives, without its deadline or claim fence. A
+ * Claude Code or Codex engine (`binding.cli`) has no per-call output cap,
+ * takes no inference source and only text, and is told its effort on every
+ * turn; it ignores thinking (executor docs/local-cli-engines.md §3).
+ */
+export const localInferenceRequestIdentity = (input: {
+  binding: RunLocalInferenceBinding
+  maxOutputTokens?: number
+  messages: LocalInferenceAttemptRequest['messages']
+  reasoningEffort?: LocalInferenceReasoningEffort
+  runId: string
+  thinking: boolean
+  tools: ToolSchemaDescriptor[]
+}) => {
+  const personal = input.binding.personalInference
+  const cli = input.binding.cli
+  if (cli && input.messages.some((message) => message.content !== null && typeof message.content !== 'string')) {
+    throw new LocalInferenceDispatchError('unsupported_capability')
+  }
+  const cliEffort = cli ? localCliReasoningEffort(input.reasoningEffort) : undefined
+  return {
+    ...(personal ? personalInferenceRequestAuthority(personal, input.runId) : {}),
+    bindingId: input.binding.bindingId,
+    bindingRevision: input.binding.revision,
+    hostEpoch: input.binding.hostEpoch, hostId: input.binding.hostId,
+    ...(personal || cli || input.maxOutputTokens === undefined ? {} : { maxOutputTokens: input.maxOutputTokens }),
+    messages: input.messages, modelDigest: input.binding.manifestDigest,
+    modelName: input.binding.modelName, numCtx: input.binding.numCtx, protocolVersion: 1 as const,
+    runId: input.runId, ...(input.thinking && !cli ? { thinking: true } : {}),
+    ...(cli ? cliEffort ? { reasoningEffort: cliEffort } : {}
+      : (personal || input.thinking) && input.reasoningEffort ? { reasoningEffort: input.reasoningEffort } : {}),
+    tools: input.tools,
   }
 }
 
@@ -174,18 +211,7 @@ export const dispatchLocalInference = async (input: {
   if (personal && input.maxOutputTokens !== undefined && input.maxOutputTokens < personal.naturalMaxOutputTokens) {
     throw new LocalInferenceDispatchError('This ChatGPT route cannot enforce a smaller output cap. Remove the cap.')
   }
-  const requestIdentity = {
-    ...(personal ? personalInferenceRequestAuthority(personal, input.context.run.id) : {}),
-    bindingId: input.binding.bindingId,
-    bindingRevision: input.binding.revision,
-    hostEpoch: input.binding.hostEpoch, hostId: input.binding.hostId,
-    ...(personal || input.maxOutputTokens === undefined ? {} : { maxOutputTokens: input.maxOutputTokens }),
-    messages, modelDigest: input.binding.manifestDigest,
-    modelName: input.binding.modelName, numCtx: input.binding.numCtx, protocolVersion: 1 as const,
-    runId: input.context.run.id, ...(input.thinking ? { thinking: true } : {}),
-    ...((personal || input.thinking) && input.reasoningEffort ? { reasoningEffort: input.reasoningEffort } : {}),
-    tools: input.tools,
-  }
+  const requestIdentity = localInferenceRequestIdentity({ ...input, messages, runId: input.context.run.id })
   const requestDigest = localInferenceRequestDigest({
     ...requestIdentity, deadlineAt: proposedDeadline.toISOString(), runFence: input.runFence,
   })
@@ -380,7 +406,7 @@ const awaitLocalInferenceReceipt = async (input: {
       }
       const { error, reasoning, text } = localInferenceFrameEvent(event)
       stream.next += 1
-      if (error) throw new LocalInferenceDispatchError(error)
+      if (error) throw localCliFrameError(error, input.binding.cli)
       if (reasoning) {
         stream.reasoningLength += reasoning.length
         await input.onReasoningDelta?.(reasoning)

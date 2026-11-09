@@ -14,3 +14,10 @@ token epochs, same-person/team scope and explicit confirmation.
 This fixture uses real encrypted UOA assurance custody in PostgreSQL, even though
 executor rows are mocked. Supply a dedicated migrated database; a placeholder
 URL is not sufficient. The fixture creates and removes only its own proof rows.
+
+## Claude Code and Codex engines
+
+`pnpm exec turbo run test:local-cli-engines --filter=@nessie/api --filter=@nessie/worker`
+with `DATABASE_URL` exported covers the signed CLI-engine registration, daemon
+authorization, selection, sharing and the attempt shape; see
+[Claude Code and Codex as engines](../../standards/local-cli-engines.md#verification).
