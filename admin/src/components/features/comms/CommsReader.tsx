@@ -20,6 +20,7 @@ import { CommsTimeline } from './CommsTimeline'
 import { customerLastActiveAt } from './customer-activity'
 import { CustomerIdentityTile } from './CustomerIdentityTile'
 import { formatWaitShort } from './inbox-format'
+import { OutboxConversationChip } from './outbox/OutboxConversationChip'
 import { OutreachConversationChip } from './outreach/OutreachConversationChip'
 import { customerName, providerName } from './provider-names'
 import { useUpdateConversationTranslation } from '../../../facades/comms/translation'
@@ -164,6 +165,9 @@ export const CommsReader = ({ id }: { id: string }) => {
               <div className="px-[var(--page-gutter)] empty:hidden"><CommsAgentLine conversation={conversation} /></div>
               <div className="px-[var(--page-gutter)] empty:hidden">
                 <OutreachConversationChip conversationId={conversation.id} />
+              </div>
+              <div className="px-[var(--page-gutter)] empty:hidden">
+                <OutboxConversationChip conversationId={conversation.id} />
               </div>
             </div>
             <CommsTimeline

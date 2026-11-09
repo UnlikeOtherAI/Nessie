@@ -109,6 +109,34 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
     type: 'detail',
   },
   {
+    // One Outbox message (docs/standards/clients-outbox.md): drawn beside its
+    // list on split, as the Inbox draws a conversation, and pushed over it on
+    // a phone. The list it was opened from lives in the address.
+    depth: 2,
+    fillsViewport: true,
+    identityOf: (match) => `outbox-item:${match[1]}`,
+    intent: { state: ['view', 'request'] },
+    keyScope: () => 'outbox-item',
+    parent: 'origin',
+    parentOf: () => ({ label: 'Back to Outbox', pathname: '/comms/outbox' }),
+    pattern: /^\/comms\/outbox\/([^/]+)$/,
+    root: commsRoot,
+    section: 'comms',
+    splitInline: true,
+    type: 'nested',
+  },
+  {
+    // Clients › Outbox: what agents prepared for a person to send, one list at a time.
+    fillsViewport: true,
+    depth: 1,
+    intent: { state: ['view', 'request'] },
+    parentOf: () => ({ label: 'Back to Clients', pathname: commsRoot }),
+    pattern: /^\/comms\/outbox$/,
+    root: commsRoot,
+    section: 'comms',
+    type: 'detail',
+  },
+  {
     // One outreach batch: its setup until it is sent, its delivery after. The
     // recipients' filter and search live in the address.
     fillsViewport: true,

@@ -27,7 +27,10 @@ export const OutboxQueueRow = ({ item, now, requestTitle, selected, to }: {
   const title = item.recipient.business ?? item.recipient.name
   const preview = item.message.subject?.trim() || item.message.body
   const edited = item.status === 'to_review' && messageEdited(item)
-  const rewritten = item.status === 'to_review' && Boolean(item.sentBack)
+  const rewritten = item.status === 'to_review' && item.rewritten
+  const failed = item.status === 'to_review' && Boolean(item.failure)
+  // A scheduled row says when it goes; every other row when the agent prepared it.
+  const when = item.status === 'scheduled' && item.scheduled ? item.scheduled.at : item.preparedAt
   return (
     <Link
       aria-current={selected ? 'page' : undefined}
@@ -47,19 +50,24 @@ export const OutboxQueueRow = ({ item, now, requestTitle, selected, to }: {
           </span>
           <time
             className="shrink-0 text-xs text-[color:var(--tx3)]"
-            dateTime={item.preparedAt}
-            title={fullDateLabel(item.preparedAt, i18n.language)}
+            dateTime={when}
+            title={fullDateLabel(when, i18n.language)}
           >
-            {queueDateLabel(item.preparedAt, i18n.language, new Date(now))}
+            {item.status === 'scheduled' ? <Icon name="clock" size="xs" /> : null}
+            {queueDateLabel(when, i18n.language, new Date(now))}
           </time>
         </span>
         <span className="block min-w-0 truncate text-[13px] leading-[18px] text-[color:var(--tx2)]">
           {item.recipient.business ? `${item.recipient.name} · ${preview}` : preview}
         </span>
-        {requestTitle || edited || rewritten ? (
+        {requestTitle || edited || rewritten || failed ? (
           <span className="mt-1 flex h-[18px] min-w-0 items-center gap-2">
             {requestTitle ? <span className="comms-topic-pill min-w-0 truncate">{requestTitle}</span> : null}
-            {rewritten ? (
+            {failed ? (
+              <span className="ml-auto flex shrink-0 items-center gap-1 text-xs text-[color:var(--danger-text)]">
+                <Icon name="circleAlert" size="xs" />{t('row.notSent')}
+              </span>
+            ) : rewritten ? (
               <span className="ml-auto flex shrink-0 items-center gap-1 text-xs text-[color:var(--info-text)]">
                 <Icon name="redo" size="xs" />{t('row.rewritten')}
               </span>

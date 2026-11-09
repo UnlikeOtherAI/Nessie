@@ -42,6 +42,14 @@ export const customerCommsKeys = {
   outreachTemplates: (channel: string) => ['customer-comms', 'outreach', 'templates', channel] as const,
   outreachTemplate: (id: string) => ['customer-comms', 'outreach', 'template', id] as const,
 
+  // Clients › Outbox: an answer refreshes the menu's counts, the open list,
+  // the item and every request card or conversation doorway at once.
+  outbox: ['customer-comms', 'outbox'] as const,
+  outboxSummary: ['customer-comms', 'outbox', 'summary'] as const,
+  outboxItems: (filter: string) => ['customer-comms', 'outbox', 'items', filter] as const,
+  outboxItem: (id: string) => ['customer-comms', 'outbox', 'item', id] as const,
+  outboxRequest: (id: string) => ['customer-comms', 'outbox', 'request', id] as const,
+
   // Everything the Dashboard draws sits under one root, so Refresh refetches
   // exactly the cards on screen and nothing else.
   overview: ['customer-comms', 'overview'] as const,

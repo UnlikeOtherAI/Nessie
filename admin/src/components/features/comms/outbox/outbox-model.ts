@@ -1,88 +1,31 @@
-/**
- * The Outbox's shapes and its few pure decisions
- * (docs/plans/2026-11-05-clients-outbox.md). An Outbox item is one message an
- * agent prepared for one person and did not send, because nobody told it to
- * send on its own. It waits until a person sends it, sends it back to the
- * agent with a note, or skips it.
- *
- * These are the screen's shapes, not a wire contract: the API session that
- * stores and sends items maps its records onto them.
- */
-
-export type OutboxChannel = 'email' | 'sms' | 'whatsapp'
+import {
+  OUTBOX_PATH,
+  OUTBOX_VIEWS,
+  outboxViewOfStatus,
+  type OutboxItem,
+  type OutboxView,
+} from '@nessie/schemas'
 
 /**
- * Where an item is in its life. `to_review` waits for a person; `with_agent`
- * was sent back with a note and is being rewritten; `sent` left through the
- * team's channel; `skipped` was never sent and will not be.
+ * The Outbox screen's few pure decisions (docs/standards/clients-outbox.md).
+ * An Outbox item is one message an agent prepared for one person and did
+ * not send, because it was asked to prepare rather than send. It waits until
+ * a person sends it — now or at a time they choose — sends it back to the
+ * agent with a note, or skips it. The shapes are the API's
+ * (`@nessie/schemas` `OutboxItem`).
  */
-export const OUTBOX_VIEWS = ['to_review', 'with_agent', 'sent', 'skipped'] as const
-export type OutboxView = (typeof OUTBOX_VIEWS)[number]
 
-/**
- * What a piece of evidence is. Each lives elsewhere in Nessie or on the web;
- * the Outbox holds a reference and opens it where it lives.
- */
-export type OutboxEvidenceKind = 'conversation' | 'dashboard' | 'document' | 'file' | 'link' | 'record' | 'research'
+export {
+  OUTBOX_PATH, OUTBOX_VIEWS,
+  type OutboxChannel, type OutboxEvidence, type OutboxEvidenceKind, type OutboxFinding, type OutboxItem,
+  type OutboxMessage, type OutboxView,
+} from '@nessie/schemas'
 
-export type OutboxEvidence = {
-  id: string
-  kind: OutboxEvidenceKind
-  title: string
-  /** Where it lives or what it shows, in a few words: "Docs › Rush sales › Pubs". */
-  detail?: string
-  href: string
-  /** Opens outside Nessie, in a new tab. */
-  external?: boolean
-}
-
-/** One fact the agent relied on, with the evidence it came from when it has one. */
-export type OutboxFinding = { evidenceId?: string; text: string }
-
-export type OutboxMessage = { body: string; subject?: string }
-
-export type OutboxItem = {
-  id: string
-  /** The request this item was prepared for. */
-  requestId: string
-  channel: OutboxChannel
-  status: OutboxView
-  recipient: {
-    /** The email address or phone number the message goes to. */
-    address: string
-    /** The place they are reached at, when the message is to a business. */
-    business?: string
-    name: string
-    /** Their role at the business: "Landlord". */
-    role?: string
-    /** Keeps one person's generated face the same everywhere. */
-    seed: string
-  }
-  agent: { id: string; name: string }
-  /** The team's account it leaves from: an address, or a number and its name. */
-  from: string
-  preparedAt: string
-  /** The agent's own words on why this person, and why now. */
-  reason: string
-  findings: OutboxFinding[]
-  evidence: OutboxEvidence[]
-  /** The message as it will be sent, including a person's edits. */
-  message: OutboxMessage
-  /** The agent's own version, kept while a person has changed it. */
-  agentMessage: OutboxMessage
-  /** The last note it was sent back with; present on a rewritten item too. */
-  sentBack?: { at: string; by: string; note: string }
-  sent?: { at: string; by: string; conversationHref: string }
-  skipped?: { at: string; by: string }
-}
-
-/** What a person asked an agent for: "Introduce Rush to pubs within ten miles". */
+/** What a person asked an agent for, as the list's request chip and row pill name it. */
 export type OutboxRequest = { agentName: string; id: string; title: string }
 
 /** The Outbox's narrowing, all of it in the address. */
 export type OutboxCriteria = { request?: string; view: OutboxView }
-
-export const OUTBOX_PATH = '/comms/outbox'
 
 const isView = (value: string | null): value is OutboxView =>
   OUTBOX_VIEWS.some((view) => view === value)
@@ -106,8 +49,12 @@ export const outboxPath = (criteria: OutboxCriteria): string => `${OUTBOX_PATH}$
 export const outboxItemPath = (id: string, criteria: OutboxCriteria): string =>
   `${OUTBOX_PATH}/${encodeURIComponent(id)}${criteriaQuery(criteria)}`
 
+/** The list an item is shown in: one being sent sits with the sent ones. */
+export const outboxViewOf = (item: Pick<OutboxItem, 'status'>): OutboxView => outboxViewOfStatus(item.status)
+
 export const outboxItemsIn = (items: readonly OutboxItem[], criteria: OutboxCriteria): OutboxItem[] =>
-  items.filter((item) => item.status === criteria.view && (!criteria.request || item.requestId === criteria.request))
+  items.filter((item) => outboxViewOf(item) === criteria.view
+    && (!criteria.request || item.requestId === criteria.request))
 
 export const outboxCount = (items: readonly OutboxItem[], criteria: OutboxCriteria): number =>
   outboxItemsIn(items, criteria).length
@@ -127,6 +74,14 @@ export const nextOutboxItem = (
 
 export const messageEdited = (item: Pick<OutboxItem, 'agentMessage' | 'message'>): boolean =>
   item.message.body !== item.agentMessage.body || (item.message.subject ?? '') !== (item.agentMessage.subject ?? '')
+
+/** The conversation a sent item opened, where the reply will come. */
+export const outboxConversationPath = (conversationId: string): string =>
+  `/comms/conversations/${encodeURIComponent(conversationId)}`
+
+/** A suggested time is only worth offering while it is still ahead. */
+export const outboxSuggestedTime = (item: Pick<OutboxItem, 'suggestedSendAt'>, now: number): string | null =>
+  item.suggestedSendAt && Date.parse(item.suggestedSendAt) > now ? item.suggestedSendAt : null
 
 /** A text message is counted in characters, so a person sees when it splits into parts. */
 export const SMS_SEGMENT = 160

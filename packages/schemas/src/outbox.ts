@@ -152,6 +152,8 @@ const PersonMarkSchema = z.object({ at: z.string().datetime(), by: z.string().nu
 export const OutboxItemSchema = z.object({
   id: z.string().uuid(),
   requestId: z.string().uuid(),
+  /** What the person asked for: "Pubs within ten miles". */
+  requestTitle: z.string(),
   endpointId: z.string().uuid(),
   channel: OutboxChannelSchema,
   status: OutboxItemStatusSchema,
