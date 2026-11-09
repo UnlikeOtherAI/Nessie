@@ -50,6 +50,50 @@ Verified on 9 November 2026: the M4 Mac is registered in KiloMayo as
 off. The local app still decides which folders, programs and apps are usable.
 An actual task on the computer has not yet been verified.
 
+## Run local inference on Maxis
+
+The M4 Mac is available for computer work. The Strata inference server is on
+**Maxis**, so it needs its own KiloMayo connection and local model setup.
+Computer access and the agent's inference-model selection are separate steps.
+
+1. On Maxis, use Nessie Computer's **Add another team**, or run
+   `nessie-computer add --no-wait --json` with the installed CLI.
+2. Enter that computer's code in **KiloMayo → Admin → Computers → Add a
+   computer**. Check that the returned identity is **Maxis · Windows PC**.
+3. Keep personal access, choose **Save and choose agents**, and switch on
+   **Let The Sales Guy use Maxis**. Wait for the computer to report **Online**.
+4. On Maxis, select KiloMayo in Nessie Computer. In **AI → Model servers**,
+   choose **Add a model server**. Use name `Strata`, address
+   `http://127.0.0.1:8080/v1`, and the option for a server on this computer.
+   Reuse the running server; there is no need to download or start a model.
+5. After Nessie receives its model inventory, open **The Sales Guy → Settings
+   → Model**, select the Strata model reported by Maxis and save. Check that
+   the agent reports the selected local computer and model.
+6. Start a small conversation with the agent. Check the answer and its run's
+   inference source. A successful direct model call alone does not prove the
+   agent is using that model.
+
+Verified on 9 November 2026: Maxis is **Online** in KiloMayo and **The Sales
+Guy** is its only enabled agent. Its existing FullSend and UnlikeOtherAI
+connections were preserved.
+
+Strata's health and model-list interfaces on Maxis report the loaded model
+`qwen3.8-flash-next-gsq-rco-iq3_s`, a 262,144-token context and image support.
+A direct request to its local `/v1/chat/completions` interface asked
+“What is 17 multiplied by 19? Reply with the number only.” It returned `323`,
+finished with `stop`, and reported 29 prompt tokens and 4 completion tokens.
+The round trip took 5,779 ms. This proves that the existing Strata service
+generates a response on Maxis; it is not an agent-run proof.
+
+The agent configuration is still in progress. Maxis's installed CLI 1.0.21
+rejects the documented `ai servers add <name> <address>` form with “Too many
+words”. Its lower-level endpoint-configuration commands return
+`EXECUTOR_MANAGED_LAUNCH_REJECTED` in the SSH context. No launcher protection
+or installed file was changed to work around this. The next step is to add
+Strata through the app's **Add a model server** control on Maxis. The Sales
+Guy's saved model remains **Deepseek V4 Flash** until the local model is
+available and selected.
+
 ## Prepare messages for the Client Outbox
 
 The required tool is `clients_message_prepare`. It creates email or SMS
@@ -72,17 +116,18 @@ Verified on 9 November 2026: all three switches were already on. The agent
 also has all 25 Knowledge base tools and all 12 Spreadsheets tools enabled.
 No additional tool grants were needed for these capabilities.
 
-The remaining setup is blocked on a sender and Clients activation:
+Email setup is deferred at the owner's request until local inference is
+proven. The sender and Clients activation still need setup:
 
 - **Admin → Clients** shows **No channels yet**.
 - **Add channel → Email** says **Your team has no shared email address yet**.
 - Opening **Clients** shows **Try Clients free for a month**. No trial was
   activated during this setup.
 
-Ask the owner which shared email address to connect and whether to activate
-the trial. Then use **Admin → Email addresses** to connect the chosen mailbox,
-add its email channel under **Admin → Clients**, and add The Sales Guy to
-that channel with **Helps when asked**. For SMS, configure the intended
+When email setup resumes, ask the owner which shared email address to connect
+and whether to activate the trial. Use **Admin → Email addresses** to connect
+the chosen mailbox, add its email channel under **Admin → Clients**, and add
+The Sales Guy to that channel with **Helps when asked**. For SMS, configure the intended
 team number and its channel instead. Check the saved sender and agent role.
 
 Do not confuse the separate **Email address** and **Can write emails for you
