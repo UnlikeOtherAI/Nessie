@@ -312,6 +312,7 @@
     "test:checklists": "node --test --experimental-test-isolation=none --import tsx test/task-checklist-tab-state.test.ts test/agent-tool-access-catalog.test.ts test/checklist-tool-picker.test.tsx",
     "test:e2e:agent-pairing": "node e2e/navigation-forms/pair-agent.mjs",
     "test:e2e:navigation-forms": "node e2e/navigation-forms/run.mjs",
+    "test:e2e:input-focus": "node e2e/navigation-forms/input-focus.mjs",
     "test:e2e:cold-clients": "node e2e/navigation-forms/cold-clients.mjs",
     "test:e2e:navigation-footers": "node e2e/navigation-forms/footers.mjs",
     "test:e2e:agent-communications": "node e2e/agent-communications/run.mjs",
