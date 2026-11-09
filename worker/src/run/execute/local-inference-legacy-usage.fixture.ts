@@ -60,4 +60,3 @@ export const closedLocalExecutionFixture = (options: { runId?: string } = {}) =>
     model: 'fixture:local', inputTokens: 10, outputTokens: 5 }]
   return { runId, bindingId, hostId, modelDigest, createdAt, budget, attempts, invocations, ledger, keyRing }
 }
-
