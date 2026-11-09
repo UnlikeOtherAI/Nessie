@@ -4,6 +4,73 @@ The production goal remains active. No final PR, production promotion, signed
 candidate installation or positive native execution journey is established by
 this record. Source checkpoint reports retain their original verification limits.
 
+## Selected original Claude host, 9 November 2026
+
+Public `8c8288e750e27c9698ff2c1d8c3a6505d8b62c62` adds the actual original
+Claude adapter and shared instance assembly to selected construction. The
+application and selected host share their original configuration and skill
+libraries. Both application and derived adapters receive the same privacy
+transformations. Driver constructors, maintenance and application aggregates
+remain excluded by the unchanged source policy.
+
+Codex retains `createSessionSelectedProvider(plan, launch)` and its independent
+host requirements. Claude uses `createSessionSelectedClaudeProvider` with a
+required actual history owner. Their shared private constructor checks the
+issued plan, exact driver/target/settings and one-attempt lifetime. Real
+snapshot, text-generation, catalog, filesystem, attachment and history services
+remain required; this source supplies no production implementations for them.
+
+On Maxis, Windows 11, Node 24.19.0, pnpm 10.22.0 and TypeScript 5.9.3:
+
+| Check | Observed result |
+| --- | --- |
+| Public source/protocol/support/CLI builds | Six tasks passed |
+| Final constructor CLI build | Passed after the independent host split |
+| API/worker build | 43 tasks passed, six cached; both compilers passed |
+| Source producer Turbo suite | 16 passed, zero skips |
+| Runtime Turbo suite | 146 passed, zero skips |
+| Packaged engine Turbo suite | 14 passed, zero skips |
+| Privacy source and actual-source suites | 14 and 42 passed, zero skips |
+| Server declaration boundary | 240 passed, zero skips |
+| Ordinary composite | 470 inputs; 77 contracts; zero implementations |
+| Private frozen install | Passed with lifecycle scripts disabled |
+
+Compilers stayed serial at 5120 MiB or less; runners used at most 512 MiB.
+The isolated `DATABASE_URL` was exported. These checks ran no PostgreSQL tests.
+The ten-family manifest has 343 extraction and 48 privacy operations; combined
+SHA-256 is
+`0c10eaf82253c260cf511291700470e4d4db10420c2c86f06d2b72b7c64f0698`.
+
+The full adapter reaches original `diff` 8.0.3 and `yaml` 2.9.0. Their versions
+and integrities match the upstream lock. Existing dependency and peer records
+are preserved. YAML stays a declared external Node dependency; the normal
+package import catches the earlier bundled CommonJS `require('process')`
+failure. Both producers also normalize esbuild's exact JSON import-attribute
+label to the pinned source path before hashing, rejecting unknown labels.
+The ordinary package gate checks actual JSON provenance and dependency notices.
+
+After frozen installation, the normal executor-management package interface
+loaded the engine with the same physical Effect root and YAML 2.9.0. Calling
+selected Claude launch validation with unresolved configuration returned its
+fixed refusal before acquiring hosts. All four prepared private Git packages
+retained their runtime and declaration outputs. This is machine-interface
+verification, not enrolled construction or a provider launch.
+
+Public logs use `executor/.artifacts/qualification/claude-selected-*`; private
+build, frozen-install, consumer and declaration logs use the same prefix in
+`.artifacts/qualification/`. Earlier failed generations/logs remain retained.
+Scoped source/fixture lint, the two Claude guide Markdown checks, whitespace
+and the repository Markdown structure gate passed.
+The three touched private guides retain 58 baseline Markdownlint findings,
+with zero new findings; their full style check remains unqualified.
+
+Production `open` remains refused. Positive lifecycle/recovery authority, real
+host activation, admitted callbacks/MCP/attachment effects, post-association
+writes, immutable history and safe nonempty secret reads remain unfinished.
+No new Rust build, actual Claude/provider, browser, signed installation or
+production journey ran. Packaged Node 22 remains unqualified. The indexed
+executor pin stays `7bfc7da24ecc5908004c367e6f21121ad3c83bd8`.
+
 ## Original Claude query runner, 9 November 2026
 
 Public `636d6880e5796bab86785bf79367f55db2698d3d` connects the original T3

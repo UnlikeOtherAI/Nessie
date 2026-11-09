@@ -11,6 +11,12 @@ descriptor and reserved native creator/frame path. Full activation, callback
 effect ownership and post-association input remain unbound; production execution
 stays refused.
 
+Selected instance construction now uses the actual original adapter and shared
+instance assembly through [the selected host](../../../executor/docs/claude-selected-host.md).
+Its original configuration/skill library is shared with the application path.
+Real snapshot/text-generation/catalog, admitted filesystem/attachment effects,
+history, callback and lifecycle owners still block full activation.
+
 The public executor's [Claude source contract](../../../executor/docs/native-claude-history.md)
 records the canonical finite catalog/history methods and their admitted-resource
 dependencies. The implementation preserves old, empty, nested and overlay
@@ -53,7 +59,10 @@ only builtin Node source loading and synthetic files; they require no native
 build, install, database or provider process. Register the focused gate in
 `docs/testing/focused-gates.md` when those shared hunks land.
 
-Qualification is source-only pending the parent's serial window. Actual
+The retained native-history consumer still needs its own qualification. Current
+original-adapter compiler and focused results are in
+[combined qualification](../../testing/t3-integration-qualification.md#selected-original-claude-host-9-november-2026).
+Actual
 browser/tool journeys must exercise an admitted root, exact history selection,
 multiple pages, overlay ambiguity, revocation and changed-cursor recovery on
 the final integrated revision. No such journey is claimed here.
