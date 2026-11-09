@@ -48,6 +48,7 @@ const fixture = (accounted = false) => {
   let attempt: {
     id: string; invocationId: string; requestDigest: string; modelDigest: string; deadlineAt: Date;
     dispatchFence: number; state: string; encryptedResult: Uint8Array;
+    rootReservationRunId?: string; rootReservationInvocationId?: string;
   } | null = null
   const prisma = {
     $transaction: async (fn: (tx: unknown) => Promise<unknown>): Promise<unknown> => fn(prisma),
@@ -152,6 +153,8 @@ test('a durable local attempt owns one reservation across replay and receipt-onl
   await item.dispatch()
   assert.equal(item.root.goalBudgetState.reservations.length, 1)
   assert.equal(item.state.creates, 1, 'a completed model request is never generated again')
+  item.changeAttempt({ rootReservationRunId: randomUUID() })
+  await assert.rejects(item.reconcile(), /does not match its original reservation/)
 })
 
 test('an unfinished old-epoch call cannot be dispatched under a newly connected host', async () => {

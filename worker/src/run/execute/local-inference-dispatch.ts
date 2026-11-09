@@ -1,6 +1,7 @@
 import { reserveLocalInferenceUsage, settleLocalInferenceUsage } from './local-inference-accounting.js'
 import { LocalInferenceResultSchema } from '@nessie/schemas'
 import { openLocalInferenceAttempt } from '@nessie/runtime'
+import { lockRootInferenceReservationInTransaction } from '@nessie/team-admin'
 import { currentContextSourceReceipt } from './context-source-authority.js'
 import {
   personalInferenceRequestAuthority, reservePersonalInferenceAttempt, retainPersonalInferenceAttemptUnknown,
@@ -233,9 +234,10 @@ export const dispatchLocalInference = async (input: {
     if (existing) watch.watchFrames(existing.dispatchFence)
     const dispatchFence = existing ? existing.dispatchFence : await input.deps.prisma.$transaction(async tx => {
       await current.binding.lockSourceAuthority?.(tx)
-      const personalPublication = personal ? await reservePersonalInferenceAttempt(tx, request, personal)
-        : input.context.run.goalBudgetRootRunId ? await reserveLocalInferenceUsage(tx, request,
-          input.context.run.goalBudgetRootRunId) : {}
+      let personalPublication = personal ? await reservePersonalInferenceAttempt(tx, request, personal) : {}
+      if (!personal && input.context.run.goalBudgetRootRunId) {
+        await lockRootInferenceReservationInTransaction(tx, input.context.run.goalBudgetRootRunId)
+      }
       if (current.binding.sourceStillAuthorized && !await current.binding.sourceStillAuthorized(tx)) {
         throw new LocalInferenceDispatchError('The original local inference source was withdrawn.')
       }
@@ -243,6 +245,9 @@ export const dispatchLocalInference = async (input: {
       input.signal?.throwIfAborted()
       if (!run || run.status !== 'running' || run.cancelRequestedAt) {
         throw new LocalInferenceDispatchError('The local inference run is no longer active.')
+      }
+      if (!personal && input.context.run.goalBudgetRootRunId) {
+        personalPublication = await reserveLocalInferenceUsage(tx, request, input.context.run.goalBudgetRootRunId)
       }
       if (proposedDeadline <= new Date()) throw new LocalInferenceDispatchError('The local inference attempt timed out.')
       const created = await tx.localInferenceAttempt.create({
