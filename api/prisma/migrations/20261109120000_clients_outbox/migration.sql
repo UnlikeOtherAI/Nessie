@@ -44,6 +44,7 @@ CREATE TABLE "outbox_items" (
     "sent_back_note" TEXT,
     "sent_back_at" TIMESTAMP(3),
     "sent_back_by_user_id" UUID,
+    "sent_back_message_id" UUID,
     "scheduled_for" TIMESTAMP(3),
     "scheduled_by_user_id" UUID,
     "schedule_id" UUID,
@@ -89,6 +90,9 @@ CREATE INDEX "outbox_items_status_scheduled_for_idx" ON "outbox_items"("status",
 
 -- CreateIndex
 CREATE INDEX "outbox_items_conversation_id_idx" ON "outbox_items"("conversation_id");
+
+-- CreateIndex
+CREATE INDEX "outbox_items_sent_back_message_id_idx" ON "outbox_items"("sent_back_message_id");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "outbox_items_request_id_recipient_address_key" ON "outbox_items"("request_id", "recipient_address");
