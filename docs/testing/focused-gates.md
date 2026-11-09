@@ -1193,7 +1193,9 @@ records remaining original-graph composition and installed manual qualification.
 
 `pnpm exec turbo run test:t3-session-runtime --filter=@nessie/executor --concurrency=1`
 covers destination scope recognition, strict metadata, file-selector refusal and
-drained cleanup alongside the original SQLite preclaim cases. Set the dedicated
+drained cleanup alongside the original SQLite preclaim cases. The actual outbox
+cases compare all 14 physical fields, including lease expiry, and refuse live
+schema changes after cached reads or candidate preparation. Set the dedicated
 external `T3_RUNTIME_FIXTURE_ROOT`; retain the normal build prerequisite.
 
 On Windows Maxis, run `cargo test --locked --manifest-path executor/windows-common/Cargo.toml -- --test-threads=1`,
@@ -1201,6 +1203,10 @@ then the same command with `executor/service-windows/Cargo.toml` and
 `executor/native/Cargo.toml`, serially. These exercise actual destination writer,
 namespace/file handles, mutable SQLite contents, sender-close duplication and
 graph-process retirement/clearance. Metadata doubles establish no native grant.
+The service's pending-row cases use its own actual read-only SQLite transaction,
+verify VFS main/WAL identity and required sidecars, and reject schema/private-table/
+write/extension/namespace substitution without releasing raw payloads or errors.
+They return unsigned observations and prove no parent-operation edge or grant.
 The direct volume-path probe and signed installed limits are recorded in
 [execution resources](../../executor/docs/t3-execution-resources.md#native-execution-destination-ownership)
 and [integration qualification](t3-integration-qualification.md#native-destination-ownership-9-november-2026).
