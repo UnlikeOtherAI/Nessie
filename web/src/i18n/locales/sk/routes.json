@@ -1,8 +1,17 @@
 {
   "sales": "predaj",
   "crm": "crm",
+  "clients": "klientska-schranka",
+  "customer-channels": "zakaznicke-kanaly",
+  "newsletters": "newslettre",
+  "outreach": "oslovovanie",
   "employees": "zamestnanci",
   "browsers": "prehliadace",
+  "shared-documents": "zdielane-dokumenty",
+  "agents": "ai-agenti",
+  "agent-conversations": "praca-s-agentom",
+  "agent-automations": "spustace-a-automatizacie",
+  "project-management": "riadenie-projektov",
   "industries": "odvetvia",
   "escape-rooms": "unikove-miestnosti",
   "restaurants": "restauracie",
@@ -18,6 +27,12 @@
   "charities": "neziskove-organizacie",
   "site-agents": "agenti-na-webe",
   "docs": "dokumentacia",
+  "documents": "dokumenty",
+  "spreadsheets": "tabulky",
+  "folder-sync": "synchronizacia",
+  "projects": "projekty",
+  "boards": "nastenky",
+  "board-sources": "zdroje-nasteniek",
   "installation": "instalacia",
   "api": "api",
   "connect": "pripojenie",
@@ -27,5 +42,6 @@
   "eu": "eu",
   "contact": "kontakt",
   "terms": "podmienky",
-  "privacy": "ochrana-sukromia"
+  "privacy": "ochrana-sukromia",
+  "development": "development"
 }

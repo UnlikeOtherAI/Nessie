@@ -1,8 +1,17 @@
 {
   "sales": "myynti",
   "crm": "crm",
+  "clients": "asiakasviestit",
+  "customer-channels": "asiakaskanavat",
+  "newsletters": "uutiskirjeet",
+  "outreach": "yhteydenotot",
   "employees": "tyontekijat",
   "browsers": "selaimet",
+  "shared-documents": "jaetut-dokumentit",
+  "agents": "agentit",
+  "agent-conversations": "tyoskentely-agentin-kanssa",
+  "agent-automations": "liipaisimet-ja-automaatiot",
+  "project-management": "projektinhallinta",
   "industries": "toimialat",
   "escape-rooms": "pakohuoneet",
   "restaurants": "ravintolat",
@@ -18,6 +27,12 @@
   "charities": "hyvantekevaisyysjarjestot",
   "site-agents": "sivuagentit",
   "docs": "dokumentaatio",
+  "documents": "dokumentit",
+  "spreadsheets": "taulukkolaskennat",
+  "folder-sync": "kansiosynkronointi",
+  "projects": "projektit",
+  "boards": "taulut",
+  "board-sources": "taulujen-lahteet",
   "installation": "asennus",
   "api": "api",
   "connect": "yhdista",
@@ -27,5 +42,6 @@
   "eu": "eu",
   "contact": "yhteys",
   "terms": "kayttoehdot",
-  "privacy": "tietosuoja"
+  "privacy": "tietosuoja",
+  "development": "development"
 }

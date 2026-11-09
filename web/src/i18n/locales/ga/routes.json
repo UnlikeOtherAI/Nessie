@@ -1,8 +1,17 @@
 {
   "sales": "diolachain",
   "crm": "crm",
+  "clients": "custaimeiri",
+  "customer-channels": "caineil-custaimeiri",
+  "newsletters": "nuachlitreacha",
+  "outreach": "teagmhail-phoibli",
   "employees": "fostaithe",
   "browsers": "brabhsalaithe",
+  "shared-documents": "caipeisi-roinnte",
+  "agents": "gniomhairi",
+  "agent-conversations": "oibriu-le-gniomhaire",
+  "agent-automations": "truicir-agus-uathoibriu",
+  "project-management": "bainistiocht-tionscadail",
   "industries": "tionscail",
   "escape-rooms": "seomrai-ealaithe",
   "restaurants": "bialanna",
@@ -18,6 +27,12 @@
   "charities": "carthanachtai",
   "site-agents": "gniomhairi-suiomh",
   "docs": "doicimeid",
+  "documents": "caipeisi",
+  "spreadsheets": "scarbhileoga",
+  "folder-sync": "sioncronu-fillteain",
+  "projects": "tionscadail",
+  "boards": "clair",
+  "board-sources": "foinsi-clair",
   "installation": "suiteail",
   "api": "api",
   "connect": "ceangail",
@@ -27,5 +42,6 @@
   "eu": "ae",
   "contact": "teagmhail",
   "terms": "tearmai",
-  "privacy": "priobhaideachas"
+  "privacy": "priobhaideachas",
+  "development": "development"
 }

@@ -1,8 +1,17 @@
 {
   "sales": "pardavimai",
   "crm": "crm",
+  "clients": "klientai",
+  "customer-channels": "klientu-kanalai",
+  "newsletters": "naujienlaiskiai",
+  "outreach": "siuntos",
   "employees": "darbuotojai",
   "browsers": "narsykles",
+  "shared-documents": "bendri-dokumentai",
+  "agents": "agentai",
+  "agent-conversations": "agentu-pokalbiai",
+  "agent-automations": "agentu-automatizavimas",
+  "project-management": "projektu-valdymas",
   "industries": "sektoriai",
   "escape-rooms": "pabegimo-kambariai",
   "restaurants": "restoranai",
@@ -18,6 +27,12 @@
   "charities": "labdaros-organizacijos",
   "site-agents": "svetaines-agentai",
   "docs": "dokumentacija",
+  "documents": "dokumentai",
+  "spreadsheets": "skaiciuokles",
+  "folder-sync": "dokumentu-sinchronizavimas",
+  "projects": "projektai",
+  "boards": "lentos",
+  "board-sources": "prijungti-saltiniai",
   "installation": "diegimas",
   "api": "api",
   "connect": "prijungimas",
@@ -27,5 +42,6 @@
   "eu": "es",
   "contact": "kontaktai",
   "terms": "salygos",
-  "privacy": "privatumas"
+  "privacy": "privatumas",
+  "development": "development"
 }

@@ -187,7 +187,8 @@
     "closing": "El navegador se está cerrando.",
     "closesIn": "Se cierra en {{time}}.",
     "keeping": "Ampliando…",
-    "continue": "Continuar"
+    "continue": "Continuar",
+    "keepFailed": "No se pudo mantener abierto el navegador."
   },
   "lastState": {
     "seen": "Visto {{date}}",
@@ -282,5 +283,30 @@
       "removal": "Permanece hasta que tú, o un propietario o administrador de la organización, restablezcáis el navegador del equipo con Cerrar sesión y restablecer en esta columna Navegador.",
       "confirm": "Compartir con el equipo"
     }
+  },
+  "control": {
+    "you": "Tienes el control",
+    "youElsewhere": "Tienes el control en otra ventana",
+    "agent": "{{agent}} tiene el control",
+    "someone": "Otra persona tiene el control",
+    "nobody": "Nadie tiene el control",
+    "viewOnly": "Solo lectura",
+    "closed": "Navegador cerrado",
+    "takeHere": "Tomar el control aquí",
+    "takeFailed": "No se pudo tomar el control.",
+    "takeHint": "{{agent}} espera hasta que le devuelvas el control."
+  },
+  "pip": {
+    "region": "Navegador de {{agent}}",
+    "open": "Abrir el navegador de {{agent}}",
+    "restore": "Mostrar el navegador de {{agent}}",
+    "windowControls": "Controles de la ventana de vista previa",
+    "close": "Ocultar vista previa",
+    "minimise": "Minimizar vista previa",
+    "popOut": "Abrir en su propia ventana",
+    "waiting": "Esperando la primera imagen…",
+    "tabs": "Pestañas",
+    "openOwn": "Abrir tu navegador",
+    "restoreOwn": "Mostrar tu navegador"
   }
 }

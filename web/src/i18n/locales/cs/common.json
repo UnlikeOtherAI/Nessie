@@ -36,7 +36,7 @@
         },
         "crm": {
           "label": "CRM a kanály pro zákazníky",
-          "summary": "Telefonní čísla, WhatsApp, SMS, sdílené schránky, newslettery, sociální sítě."
+          "summary": "Webový chat, SMS, sdílené schránky, newslettery, sociální sítě."
         },
         "employees": {
           "label": "Digitální zaměstnanci",
@@ -45,6 +45,22 @@
         "browsers": {
           "label": "Agenti s prohlížeči",
           "summary": "Přihlaste účet jednou; agenti pracují na jakémkoli webu, s konektorem i bez něj."
+        },
+        "sharedDocuments": {
+          "label": "Sdílené dokumenty",
+          "summary": "Dokumenty, tabulky a soubory, ve kterých pracují lidé i agenti společně."
+        },
+        "development": {
+          "label": "Vývoj softwaru",
+          "summary": "Agent CTO napíše tikety a vyvine je na vašich vlastních počítačích."
+        },
+        "agents": {
+          "label": "AI agenti",
+          "summary": "Popište agenta v konverzaci; za běhu mějte vše pod kontrolou."
+        },
+        "projectManagement": {
+          "label": "Řízení projektů",
+          "summary": "Nástěnky a úkoly, kde lidé a agenti pracují bok po boku."
         },
         "industries": {
           "label": "Odvětví",
@@ -95,14 +111,14 @@
       "crm": "CRM a kanály pro zákazníky",
       "employees": "Digitální zaměstnanci",
       "browsers": "Agenti s prohlížeči",
+      "sharedDocuments": "Sdílené dokumenty",
+      "development": "Vývoj softwaru",
+      "agents": "AI agenti",
+      "projectManagement": "Řízení projektů",
       "industries": "Odvětví"
     },
     "documentation": {
-      "title": "Dokumentace",
-      "installation": "Instalace",
-      "api": "API",
-      "mcp": "MCP",
-      "executors": "Nessie Computer"
+      "title": "Dokumentace"
     },
     "why": {
       "title": "Proč Nessie",
@@ -114,64 +130,11 @@
     "cookiePreferences": "Nastavení cookies",
     "copyright": "© {{year}} UnlikeOtherAI."
   },
-  "docs": {
-    "sidebar": "Dokumentace"
-  },
   "pages": {
-    "sales": {
-      "navLabel": "Obchodní oddělení",
-      "title": "Vaše obchodní oddělení, kde za vás práci odvedou agenti",
-      "summary": "Agenti připraví seznamy leadů, první kontakt a každé další oslovení. Vaši obchodníci mluví s teplými leady."
-    },
-    "crm": {
-      "navLabel": "CRM a kanály pro zákazníky",
-      "title": "CRM, telefonní čísla a každý kanál pro zákazníky",
-      "summary": "Jedno CRM pro lidi i agenty, s telefonními čísly, WhatsAppem, SMS, sdílenými schránkami, newslettery a sociálními sítěmi."
-    },
-    "employees": {
-      "navLabel": "Digitální zaměstnanci",
-      "title": "Digitální zaměstnanci přímo ve vašem softwaru",
-      "summary": "Jeden fragment kódu umístí agenta Nessie do webové aplikace nebo administrace, kterou váš tým už používá."
-    },
-    "browsers": {
-      "navLabel": "Agenti s prohlížeči",
-      "title": "Agenti, kteří používají prohlížeč jako kdokoli jiný",
-      "summary": "Přihlaste účet jednou a agenti pracují na jakémkoli webu, který vaše firma používá, s konektorem i bez něj."
-    },
     "siteAgents": {
       "navLabel": "Nastavení agenta na webu",
       "title": "Site Agent Toolbox",
       "summary": "Jak se digitální zaměstnanec instaluje: adresa webu, skript, co smí dělat a kdo platí za jeho využití AI."
-    },
-    "installation": {
-      "navLabel": "Instalace",
-      "title": "Instalace Nessie",
-      "summary": "Provozujte Nessie na infrastruktuře, kterou si zvolíte, od jednoho počítače po spravovaný cloud."
-    },
-    "api": {
-      "navLabel": "API",
-      "title": "API",
-      "summary": "HTTP API, na kterém stojí každý klient Nessie, a jak se k němu ověřit."
-    },
-    "connect": {
-      "navLabel": "Propojte ChatGPT a Claude",
-      "title": "Propojte ChatGPT, Claude a další AI aplikace",
-      "summary": "Přidejte Nessie do ChatGPT, Claude, Claude Code nebo libovolného klienta MCP a vyberte, co smí dělat jménem vašeho účtu."
-    },
-    "mcp": {
-      "navLabel": "MCP",
-      "title": "MCP a propojené nástroje",
-      "summary": "Propojte Nessie s MCP servery a sparujte externího agenta, aby mohl v Nessie pracovat jako vy."
-    },
-    "executors": {
-      "navLabel": "Nessie Computer",
-      "title": "Nessie Computer",
-      "summary": "Dejte agentovi skutečný počítač, na kterém bude pracovat: Linux, macOS nebo Windows."
-    },
-    "executorSetup": {
-      "navLabel": "Instalace Nessie Computer",
-      "title": "Nastavení Nessie Computer",
-      "summary": "Nainstalujte, sparujte a spravujte počítač, který spolupracuje s agenty Nessie."
     },
     "eu": {
       "navLabel": "Vyrobeno v EU a místo uložení dat",

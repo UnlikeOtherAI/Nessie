@@ -1,8 +1,17 @@
 {
   "sales": "muuk",
   "crm": "crm",
+  "clients": "kliendid",
+  "customer-channels": "kliendikanalid",
+  "newsletters": "uudiskirjad",
+  "outreach": "valjaminevad-sonumid",
   "employees": "tootajad",
   "browsers": "brauserid",
+  "shared-documents": "jagatud-dokumendid",
+  "agents": "agendid",
+  "agent-conversations": "agendiga-tootamine",
+  "agent-automations": "paastikud-ja-automatiseerimine",
+  "project-management": "projektijuhtimine",
   "industries": "tegevusalad",
   "escape-rooms": "pogenemistoad",
   "restaurants": "restoranid",
@@ -18,6 +27,12 @@
   "charities": "heategevus",
   "site-agents": "saidiagendid",
   "docs": "dokumentatsioon",
+  "documents": "dokumendid",
+  "spreadsheets": "tabelid",
+  "folder-sync": "kausta-sunkroon",
+  "projects": "projektid",
+  "boards": "tahvlid",
+  "board-sources": "tahvli-allikad",
   "installation": "paigaldus",
   "api": "api",
   "connect": "uhendamine",
@@ -27,5 +42,6 @@
   "eu": "eu",
   "contact": "kontakt",
   "terms": "tingimused",
-  "privacy": "privaatsus"
+  "privacy": "privaatsus",
+  "development": "development"
 }

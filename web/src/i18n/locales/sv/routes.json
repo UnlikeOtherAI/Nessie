@@ -1,8 +1,17 @@
 {
   "sales": "forsaljning",
   "crm": "crm",
+  "clients": "kunder",
+  "customer-channels": "kundkanaler",
+  "newsletters": "nyhetsbrev",
+  "outreach": "utskick",
   "employees": "medarbetare",
   "browsers": "webblasare",
+  "shared-documents": "delade-dokument",
+  "agents": "agenter",
+  "agent-conversations": "agentkonversationer",
+  "agent-automations": "agentautomationer",
+  "project-management": "projektledning",
   "industries": "branscher",
   "escape-rooms": "escape-room",
   "restaurants": "restauranger",
@@ -18,6 +27,12 @@
   "charities": "ideella-organisationer",
   "site-agents": "webbplatsagenter",
   "docs": "dokumentation",
+  "documents": "dokument",
+  "spreadsheets": "kalkylblad",
+  "folder-sync": "mappsynk",
+  "projects": "projekt",
+  "boards": "tavlor",
+  "board-sources": "anslutna-kallor",
   "installation": "installation",
   "api": "api",
   "connect": "anslut",
@@ -27,5 +42,6 @@
   "eu": "eu",
   "contact": "kontakt",
   "terms": "villkor",
-  "privacy": "integritet"
+  "privacy": "integritet",
+  "development": "development"
 }

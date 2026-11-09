@@ -1,8 +1,17 @@
 {
   "sales": "soludeild",
   "crm": "crm",
+  "clients": "vidskiptavinir",
+  "customer-channels": "samskiptaleidir",
+  "newsletters": "frettabref",
+  "outreach": "utsending-skilabod",
   "employees": "starfsfolk",
   "browsers": "vafrar",
+  "shared-documents": "sameiginleg-skjol",
+  "agents": "fulltruar",
+  "agent-conversations": "samtol-vid-fulltrua",
+  "agent-automations": "sjalfvirkni-fulltrua",
+  "project-management": "verkefnastjornun",
   "industries": "atvinnugreinar",
   "escape-rooms": "flottaherbergi",
   "restaurants": "veitingastadir",
@@ -18,6 +27,12 @@
   "charities": "godgerdarsamtok",
   "site-agents": "vefsidufulltruar",
   "docs": "skjol",
+  "documents": "skjalasafn",
+  "spreadsheets": "toflureiknar",
+  "folder-sync": "samstilling-mappa",
+  "projects": "verkefni",
+  "boards": "toflur",
+  "board-sources": "tengdar-heimildir",
   "installation": "uppsetning",
   "api": "api",
   "connect": "tengja",
@@ -27,5 +42,6 @@
   "eu": "eu",
   "contact": "hafa-samband",
   "terms": "skilmalar",
-  "privacy": "personuvernd"
+  "privacy": "personuvernd",
+  "development": "development"
 }

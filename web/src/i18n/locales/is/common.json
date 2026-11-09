@@ -36,7 +36,7 @@
         },
         "crm": {
           "label": "CRM og samskiptarásir viðskiptavina",
-          "summary": "Símanúmer, WhatsApp, textaskilaboð, sameiginleg pósthólf, fréttabréf, samfélagsmiðlar."
+          "summary": "Vefspjall, textaskilaboð, sameiginleg pósthólf, fréttabréf, samfélagsmiðlar."
         },
         "employees": {
           "label": "Stafrænt starfsfólk",
@@ -45,6 +45,22 @@
         "browsers": {
           "label": "Fulltrúar með vafra",
           "summary": "Skráðu reikning inn einu sinni; fulltrúar vinna á hvaða vefsíðu sem er, með tengingu eða án."
+        },
+        "sharedDocuments": {
+          "label": "Sameiginleg skjöl",
+          "summary": "Skjöl, töflureiknar og skrár sem fólk og fulltrúar vinna í saman."
+        },
+        "development": {
+          "label": "Hugbúnaðarþróun",
+          "summary": "CTO-umboðsmaður skrifar verkefnin og smíðar þau á ykkar eigin tölvum."
+        },
+        "agents": {
+          "label": "Gervigreindarfulltrúar",
+          "summary": "Lýstu fulltrúa í samtali; ráddu áfram meðan hann vinnur."
+        },
+        "projectManagement": {
+          "label": "Verkefnastjórnun",
+          "summary": "Töflur og miðar þar sem fólk og fulltrúar vinna hlið við hlið."
         },
         "industries": {
           "label": "Atvinnugreinar",
@@ -95,14 +111,14 @@
       "crm": "CRM og samskiptarásir viðskiptavina",
       "employees": "Stafrænt starfsfólk",
       "browsers": "Fulltrúar með vafra",
+      "sharedDocuments": "Sameiginleg skjöl",
+      "development": "Hugbúnaðarþróun",
+      "agents": "Gervigreindarfulltrúar",
+      "projectManagement": "Verkefnastjórnun",
       "industries": "Atvinnugreinar"
     },
     "documentation": {
-      "title": "Skjöl",
-      "installation": "Uppsetning",
-      "api": "API",
-      "mcp": "MCP",
-      "executors": "Nessie Computer"
+      "title": "Skjöl"
     },
     "why": {
       "title": "Af hverju Nessie",
@@ -114,64 +130,11 @@
     "cookiePreferences": "Vafrakökustillingar",
     "copyright": "© {{year}} UnlikeOtherAI."
   },
-  "docs": {
-    "sidebar": "Skjöl"
-  },
   "pages": {
-    "sales": {
-      "navLabel": "Söludeild",
-      "title": "Söludeildin þín, með fulltrúum sem sjá um grunnvinnuna",
-      "summary": "Fulltrúar sjá um listana yfir mögulega viðskiptavini, fyrsta samband og hverja eftirfylgni. Sölufólkið þitt ræðir við þá heitustu."
-    },
-    "crm": {
-      "navLabel": "CRM og samskiptarásir viðskiptavina",
-      "title": "CRM, símanúmer og allar samskiptarásir viðskiptavina",
-      "summary": "Eitt CRM fyrir fólk og fulltrúa, með símanúmerum, WhatsApp, textaskilaboðum, sameiginlegum pósthólfum, fréttabréfum og samfélagsmiðlum."
-    },
-    "employees": {
-      "navLabel": "Stafrænt starfsfólk",
-      "title": "Stafrænt starfsfólk, inni í þínum eigin hugbúnaði",
-      "summary": "Eitt kóðabrot setur Nessie-fulltrúa inn í vefforritið eða stjórnborðið sem teymið þitt notar nú þegar."
-    },
-    "browsers": {
-      "navLabel": "Fulltrúar með vafra",
-      "title": "Fulltrúar sem nota vafra eins og hver annar",
-      "summary": "Skráðu reikning inn einu sinni og fulltrúar vinna á hvaða vefsíðu sem fyrirtækið þitt notar, með tengingu eða án."
-    },
     "siteAgents": {
       "navLabel": "Uppsetning vefsíðufulltrúa",
       "title": "Verkfærakista vefsíðufulltrúa",
       "summary": "Hvernig stafrænt starfsfólk er sett upp: upprunann, handritið, hvað það má gera og hver borgar fyrir gervigreindarnotkun þess."
-    },
-    "installation": {
-      "navLabel": "Uppsetning",
-      "title": "Uppsetning Nessie",
-      "summary": "Keyrðu Nessie á innviðum sem þú velur, frá einni vél upp í stýrt skýjaumhverfi."
-    },
-    "api": {
-      "navLabel": "API",
-      "title": "API",
-      "summary": "HTTP-forritaskil (API) á bak við alla Nessie-viðskiptavini og hvernig þú auðkennir þig gagnvart því."
-    },
-    "connect": {
-      "navLabel": "Tengdu ChatGPT og Claude",
-      "title": "Tengdu ChatGPT, Claude og önnur gervigreindarforrit",
-      "summary": "Bættu Nessie við ChatGPT, Claude, Claude Code eða hvaða MCP-viðskiptavin sem er og veldu hvað það má gera fyrir þína hönd."
-    },
-    "mcp": {
-      "navLabel": "MCP",
-      "title": "MCP og tengd verkfæri",
-      "summary": "Tengdu Nessie við MCP-þjóna og paraðu utanaðkomandi fulltrúa svo hann geti unnið í Nessie fyrir þína hönd."
-    },
-    "executors": {
-      "navLabel": "Nessie Computer",
-      "title": "Nessie Computer",
-      "summary": "Gefðu fulltrúa alvöru tölvu til að vinna á — á Linux, macOS eða Windows."
-    },
-    "executorSetup": {
-      "navLabel": "Setja upp Nessie Computer",
-      "title": "Setja upp Nessie Computer",
-      "summary": "Settu upp, paraðu og stýrðu tölvu sem vinnur með Nessie-fulltrúum."
     },
     "eu": {
       "navLabel": "Smíðað í ESB og gagnastaðsetning",

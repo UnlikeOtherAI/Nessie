@@ -36,7 +36,7 @@
         },
         "crm": {
           "label": "CRM és ügyfélcsatornák",
-          "summary": "Telefonszámok, WhatsApp, SMS, közös postafiókok, hírlevelek, közösségi média."
+          "summary": "Weboldali csevegés, SMS, közös postafiókok, hírlevelek, közösségi média."
         },
         "employees": {
           "label": "Digitális munkatársak",
@@ -45,6 +45,22 @@
         "browsers": {
           "label": "Böngészőt használó ügynökök",
           "summary": "Jelentkezz be egyszer egy fiókba; az ügynökök bármely weboldalon dolgoznak, akár van csatlakozó, akár nincs."
+        },
+        "sharedDocuments": {
+          "label": "Megosztott dokumentumok",
+          "summary": "Dokumentumok, táblázatok és fájlok, amelyeken az emberek és az ügynökök együtt dolgoznak."
+        },
+        "development": {
+          "label": "Szoftverfejlesztés",
+          "summary": "Egy CTO-ügynök megírja a jegyeket, és a saját gépeiden valósítja meg őket."
+        },
+        "agents": {
+          "label": "MI-ügynökök",
+          "summary": "Írj le egy ügynököt egy beszélgetésben; maradj az irányító, amíg dolgozik."
+        },
+        "projectManagement": {
+          "label": "Projektmenedzsment",
+          "summary": "Táblák és jegyek, ahol emberek és ügynökök dolgoznak egymás mellett."
         },
         "industries": {
           "label": "Iparágak",
@@ -95,14 +111,14 @@
       "crm": "CRM és ügyfélcsatornák",
       "employees": "Digitális munkatársak",
       "browsers": "Böngészőt használó ügynökök",
+      "sharedDocuments": "Megosztott dokumentumok",
+      "development": "Szoftverfejlesztés",
+      "agents": "MI-ügynökök",
+      "projectManagement": "Projektmenedzsment",
       "industries": "Iparágak"
     },
     "documentation": {
-      "title": "Dokumentáció",
-      "installation": "Telepítés",
-      "api": "API",
-      "mcp": "MCP",
-      "executors": "Nessie Computer"
+      "title": "Dokumentáció"
     },
     "why": {
       "title": "Miért a Nessie?",
@@ -114,64 +130,11 @@
     "cookiePreferences": "Sütibeállítások",
     "copyright": "© {{year}} UnlikeOtherAI."
   },
-  "docs": {
-    "sidebar": "Dokumentáció"
-  },
   "pages": {
-    "sales": {
-      "navLabel": "Értékesítési osztály",
-      "title": "Értékesítési osztályod, ahol az ügynökök végzik a munka javát",
-      "summary": "Az ügynökök összeállítják az érdeklődőlistákat, elvégzik az első megkeresést és minden utánkövetést. Az értékesítőid a meleg érdeklődőkkel beszélnek."
-    },
-    "crm": {
-      "navLabel": "CRM és ügyfélcsatornák",
-      "title": "CRM, telefonszámok és minden ügyfélcsatorna",
-      "summary": "Egy CRM embereknek és ügynököknek, telefonszámokkal, WhatsAppal, SMS-ekkel, közös postafiókokkal, hírlevelekkel és közösségi médiával."
-    },
-    "employees": {
-      "navLabel": "Digitális munkatársak",
-      "title": "Digitális munkatársak a saját szoftveredben",
-      "summary": "Egyetlen kódrészlet egy Nessie-ügynököt tesz abba a webes alkalmazásba vagy adminisztrációs felületbe, amelyet a csapatod már használ."
-    },
-    "browsers": {
-      "navLabel": "Böngészőt használó ügynökök",
-      "title": "Ügynökök, akik úgy használnak böngészőt, mint bárki más",
-      "summary": "Jelentkezz be egyszer egy fiókba, és az ügynökök a céged bármely weboldalán dolgoznak, akár van hozzá csatlakozó, akár nincs."
-    },
     "siteAgents": {
       "navLabel": "Weboldali ügynök beállítása",
       "title": "Site Agent Toolbox",
       "summary": "Hogyan telepítünk digitális munkatársat: az oldal címét (origin), a szkriptet, azt, mit tehet, és azt, ki fizeti az AI-használatát."
-    },
-    "installation": {
-      "navLabel": "Telepítés",
-      "title": "Nessie telepítése",
-      "summary": "Futtasd a Nessie-t a számodra megfelelő infrastruktúrán, egyetlen gépen vagy felügyelt felhőben."
-    },
-    "api": {
-      "navLabel": "API",
-      "title": "API",
-      "summary": "A HTTP API, amely minden Nessie-kliens mögött van, és az, hogyan hitelesítheted magad vele szemben."
-    },
-    "connect": {
-      "navLabel": "ChatGPT és Claude csatlakoztatása",
-      "title": "ChatGPT, Claude és más AI-alkalmazások csatlakoztatása",
-      "summary": "Add hozzá a Nessie-t a ChatGPT-hez, a Claude-hoz, a Claude Code-hoz vagy bármely MCP-klienshez, és döntsd el, mit tehet a nevedben."
-    },
-    "mcp": {
-      "navLabel": "MCP",
-      "title": "MCP és csatlakoztatott eszközök",
-      "summary": "Csatlakoztasd a Nessie-t MCP-szerverekhez, és párosíts egy külső ügynököt, hogy a nevedben dolgozhasson a Nessie-ben."
-    },
-    "executors": {
-      "navLabel": "Nessie Computer",
-      "title": "Nessie Computer",
-      "summary": "Adj egy ügynöknek valódi számítógépet a munkához – Linuxon, macOS-en vagy Windowson."
-    },
-    "executorSetup": {
-      "navLabel": "Nessie Computer telepítése",
-      "title": "Nessie Computer beállítása",
-      "summary": "Telepítsd, párosítsd és kezeld azt a számítógépet, amely a Nessie-ügynökökkel dolgozik."
     },
     "eu": {
       "navLabel": "Uniós fejlesztés és adattárolás",

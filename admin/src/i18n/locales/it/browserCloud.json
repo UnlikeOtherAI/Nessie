@@ -187,7 +187,8 @@
     "closing": "Il browser si sta chiudendo.",
     "closesIn": "Si chiude tra {{time}}.",
     "keeping": "Estensione…",
-    "continue": "Continua"
+    "continue": "Continua",
+    "keepFailed": "Impossibile tenere aperto il browser."
   },
   "lastState": {
     "seen": "Visto il {{date}}",
@@ -282,5 +283,30 @@
       "removal": "Resta finché tu, o un proprietario o amministratore dell’organizzazione, non reimpostate il browser del team con Esci e reimposta in questa colonna Browser.",
       "confirm": "Condividi con il team"
     }
+  },
+  "control": {
+    "you": "Hai il controllo",
+    "youElsewhere": "Hai il controllo in un’altra finestra",
+    "agent": "{{agent}} ha il controllo",
+    "someone": "Qualcun altro ha il controllo",
+    "nobody": "Nessuno ha il controllo",
+    "viewOnly": "Sola lettura",
+    "closed": "Browser chiuso",
+    "takeHere": "Prendi il controllo qui",
+    "takeFailed": "Impossibile prendere il controllo.",
+    "takeHint": "{{agent}} aspetta finché non gli restituisci il controllo."
+  },
+  "pip": {
+    "region": "Browser di {{agent}}",
+    "open": "Apri il browser di {{agent}}",
+    "restore": "Mostra il browser di {{agent}}",
+    "windowControls": "Controlli della finestra di anteprima",
+    "close": "Nascondi anteprima",
+    "minimise": "Riduci anteprima",
+    "popOut": "Apri in una finestra separata",
+    "waiting": "In attesa della prima immagine…",
+    "tabs": "Schede",
+    "openOwn": "Apri il tuo browser",
+    "restoreOwn": "Mostra il tuo browser"
   }
 }

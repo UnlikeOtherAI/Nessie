@@ -23,6 +23,8 @@ the reviewer reads it.
   - `macos/*/Assets.xcassets/`
   - `mobile/assets/`
   - files directly in `web/public/`
+  - `web/public/media/`, the screenshots and demo videos nessie.works pages
+    publish ([product docs](../../skills/product-docs/SKILL.md))
 
   `*.png` is ignored, so a screenshot can only arrive through `git add -f`. The
   lint stops that too.

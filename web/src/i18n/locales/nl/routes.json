@@ -1,8 +1,17 @@
 {
   "sales": "verkoop",
   "crm": "crm",
+  "clients": "klanten",
+  "customer-channels": "klantkanalen",
+  "newsletters": "nieuwsbrieven",
+  "outreach": "uitgaande-berichten",
   "employees": "medewerkers",
   "browsers": "browsers",
+  "shared-documents": "gedeelde-documenten",
+  "agents": "agents",
+  "agent-conversations": "agent-gesprekken",
+  "agent-automations": "agent-automatiseringen",
+  "project-management": "projectmanagement",
   "industries": "sectoren",
   "escape-rooms": "escape-rooms",
   "restaurants": "restaurants",
@@ -18,6 +27,12 @@
   "charities": "goede-doelen",
   "site-agents": "siteagenten",
   "docs": "documentatie",
+  "documents": "documenten",
+  "spreadsheets": "spreadsheets",
+  "folder-sync": "mapsynchronisatie",
+  "projects": "projecten",
+  "boards": "borden",
+  "board-sources": "gekoppelde-bronnen",
   "installation": "installatie",
   "api": "api",
   "connect": "verbinden",
@@ -27,5 +42,6 @@
   "eu": "eu",
   "contact": "contact",
   "terms": "voorwaarden",
-  "privacy": "privacy"
+  "privacy": "privacy",
+  "development": "development"
 }

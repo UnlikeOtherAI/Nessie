@@ -36,7 +36,7 @@
         },
         "crm": {
           "label": "CRM and customer channels",
-          "summary": "Phone numbers, WhatsApp, text, shared mailboxes, newsletters, social."
+          "summary": "Website chat, text, shared mailboxes, newsletters, social."
         },
         "employees": {
           "label": "Digital employees",
@@ -45,6 +45,22 @@
         "browsers": {
           "label": "Agents with browsers",
           "summary": "Sign an account in once; agents work in any website, connector or not."
+        },
+        "development": {
+          "label": "Software development",
+          "summary": "A CTO agent writes the tickets and builds them on your own computers."
+        },
+        "sharedDocuments": {
+          "label": "Shared documents",
+          "summary": "Documents, spreadsheets and files that people and agents work in together."
+        },
+        "agents": {
+          "label": "AI agents",
+          "summary": "Describe an agent in a conversation; stay in charge while it works."
+        },
+        "projectManagement": {
+          "label": "Project management",
+          "summary": "Boards and tickets where people and agents work side by side."
         },
         "industries": {
           "label": "Industries",
@@ -95,14 +111,14 @@
       "crm": "CRM and customer channels",
       "employees": "Digital employees",
       "browsers": "Agents with browsers",
+      "development": "Software development",
+      "sharedDocuments": "Shared documents",
+      "agents": "AI agents",
+      "projectManagement": "Project management",
       "industries": "Industries"
     },
     "documentation": {
-      "title": "Documentation",
-      "installation": "Installation",
-      "api": "API",
-      "mcp": "MCP",
-      "executors": "Nessie Computer"
+      "title": "Documentation"
     },
     "why": {
       "title": "Why Nessie",
@@ -114,64 +130,11 @@
     "cookiePreferences": "Cookie preferences",
     "copyright": "© {{year}} UnlikeOtherAI."
   },
-  "docs": {
-    "sidebar": "Documentation"
-  },
   "pages": {
-    "sales": {
-      "navLabel": "Sales department",
-      "title": "Your sales department, with agents doing the legwork",
-      "summary": "Agents do the lead lists, the first contact and every follow-up. Your salespeople talk to the warm ones."
-    },
-    "crm": {
-      "navLabel": "CRM and customer channels",
-      "title": "CRM, phone numbers and every customer channel",
-      "summary": "One CRM for people and agents, with phone numbers, WhatsApp, text, shared mailboxes, newsletters and social media."
-    },
-    "employees": {
-      "navLabel": "Digital employees",
-      "title": "Digital employees, inside your own software",
-      "summary": "One snippet puts a Nessie agent inside the web application or admin panel your team already uses."
-    },
-    "browsers": {
-      "navLabel": "Agents with browsers",
-      "title": "Agents that use a browser like anyone else",
-      "summary": "Sign an account in once, and agents work in any website your business uses, connector or not."
-    },
     "siteAgents": {
       "navLabel": "Site agent setup",
       "title": "Site Agent Toolbox",
       "summary": "How a digital employee is installed: the origin, the script, what it may do and who pays for its AI usage."
-    },
-    "installation": {
-      "navLabel": "Installation",
-      "title": "Installing Nessie",
-      "summary": "Run Nessie on infrastructure you choose, from a single machine to a managed cloud."
-    },
-    "api": {
-      "navLabel": "API",
-      "title": "API",
-      "summary": "The HTTP API behind every Nessie client, and how to authenticate against it."
-    },
-    "connect": {
-      "navLabel": "Connect ChatGPT and Claude",
-      "title": "Connect ChatGPT, Claude and other AI apps",
-      "summary": "Add Nessie to ChatGPT, Claude, Claude Code or any MCP client, and choose what it may do as you."
-    },
-    "mcp": {
-      "navLabel": "MCP",
-      "title": "MCP and connected tools",
-      "summary": "Connect Nessie to MCP servers, and pair an outside agent so it can work in Nessie as you."
-    },
-    "executors": {
-      "navLabel": "Nessie Computer",
-      "title": "Nessie Computer",
-      "summary": "Give an agent a real computer to work on — on Linux, macOS or Windows."
-    },
-    "executorSetup": {
-      "navLabel": "Install Nessie Computer",
-      "title": "Set up Nessie Computer",
-      "summary": "Install, pair and manage a computer that works with Nessie agents."
     },
     "eu": {
       "navLabel": "EU made and data residency",

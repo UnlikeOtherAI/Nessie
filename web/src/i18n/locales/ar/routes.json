@@ -1,8 +1,17 @@
 {
   "sales": "المبيعات",
   "crm": "crm",
+  "clients": "العملاء",
+  "customer-channels": "قنوات-العملاء",
+  "newsletters": "النشرات-البريدية",
+  "outreach": "التواصل-الجماعي",
   "employees": "الموظفون",
   "browsers": "المتصفحات",
+  "shared-documents": "مستندات-مشتركة",
+  "agents": "وكلاء-الذكاء-الاصطناعي",
+  "agent-conversations": "العمل-مع-وكيل",
+  "agent-automations": "المشغلات-والاتمتة",
+  "project-management": "إدارة-المشاريع",
   "industries": "القطاعات",
   "escape-rooms": "غرف-الهروب",
   "restaurants": "المطاعم",
@@ -18,6 +27,12 @@
   "charities": "الجمعيات-الخيرية",
   "site-agents": "وكلاء-المواقع",
   "docs": "الوثائق",
+  "documents": "المستندات",
+  "spreadsheets": "الجداول-الحسابية",
+  "folder-sync": "مزامنة-المجلدات",
+  "projects": "المشاريع",
+  "boards": "اللوحات",
+  "board-sources": "مصادر-اللوحات",
   "installation": "التثبيت",
   "api": "api",
   "connect": "الربط",
@@ -27,5 +42,6 @@
   "eu": "الاتحاد-الأوروبي",
   "contact": "تواصل-معنا",
   "terms": "الشروط",
-  "privacy": "الخصوصية"
+  "privacy": "الخصوصية",
+  "development": "development"
 }

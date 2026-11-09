@@ -1,0 +1,92 @@
+{
+  "intro": "When an agent uses a browser — to book, order, post or look something up on a website — you can watch every step from the conversation, keep the browser in a window of its own while you do something else, and take over at any moment. The agent waits while you have control and carries on when you hand it back.",
+  "where": {
+    "title": "Where to find it",
+    "items": [
+      "<strong>In the conversation.</strong> While the agent uses its browser, a live picture of it sits in the bottom-right corner of the conversation, above the message box.",
+      "<strong>The Browser column.</strong> Press <strong>Browser</strong> in the rail on the right of a conversation with the agent. On a phone, <strong>Browser</strong> is in the conversation’s header.",
+      "<strong>Your own browser.</strong> Open your conversation with yourself and press <strong>Browser</strong>. This is where you sign in to the accounts your agents use.",
+      "<strong>Who may use a browser.</strong> Open the agent, then <strong>Access</strong>, and find the <strong>Browser</strong> switch under <strong>Cloud browser</strong>."
+    ]
+  },
+  "before": {
+    "title": "Before you start",
+    "steps": [
+      "Connect a cloud browser account. Your own goes under <strong>Connected accounts</strong> in your settings; an organisation owner or admin connects the company’s or a team’s under <strong>Company connections</strong>. Nessie runs cloud browsers on Browserbase.",
+      "Switch on <strong>Browser</strong> on the agent’s <strong>Access</strong> tab. An agent without it never opens a browser.",
+      "Sign in once to the accounts the agent should use, as described under <signIn>Sign-ins and passwords</signIn>."
+    ]
+  },
+  "watch": {
+    "title": "Watch it work",
+    "text": "The picture in the corner is the agent’s browser, live. Under it, one line says who has control — <strong>Ada has control</strong> while the agent works — with a <strong>Take control</strong> button beside it. Press the picture to open the browser in the Browser column, where it is larger.",
+    "alt": "A conversation with the agent Ada. In the bottom-right corner, a small live picture of her browser on an airline website, with “Ada has control” and a Take control button underneath.",
+    "caption": "Ada books a flight; the conversation shows her browser in its corner."
+  },
+  "dot": {
+    "title": "Hide it, minimise it or pop it out",
+    "text": "Point at the small dot in the picture’s top-right corner and it opens into three buttons:",
+    "items": [
+      "<strong>Red — Hide preview.</strong> Hides the picture for this browser. The agent carries on, and the next browser it opens appears again. Press <strong>Browser</strong> in the rail to see this one.",
+      "<strong>Amber — Minimise preview.</strong> Folds the picture into a small pill in the same corner. Press the pill to bring the picture back.",
+      "<strong>Green — Open in its own window.</strong> Moves the browser into a window you can put anywhere on your screen."
+    ],
+    "alt": "The browser picture with its corner dot opened into a red, an amber and a green button.",
+    "caption": "The dot opens into Hide preview, Minimise preview and Open in its own window."
+  },
+  "window": {
+    "title": "Keep it in a window of its own",
+    "text": "The window stays above your other windows, so you can keep watching while you work in another app. In Nessie Desktop it is a window of the app; in Chrome and Edge it is the browser’s own picture-in-picture window. Safari and Firefox cannot make one, so there you use the Browser column. While the window is open, the picture in the corner steps aside; it comes back when you close the window.",
+    "videoLabel": "A person watches the agent Ada book a flight, moves her browser into a window of its own, makes the window larger, takes control to choose a seat and hands it back.",
+    "videoCaption": "The agent’s actions in this video are scripted, on a made-up airline’s website.",
+    "sizesTitle": "What appears at each size",
+    "sizes": [
+      "<strong>Small:</strong> the page alone. Point at it to see who has control and the <strong>Take control</strong> button.",
+      "<strong>Wider:</strong> <strong>Back</strong>, <strong>Forward</strong>, <strong>Reload</strong>, the page’s address and who has control.",
+      "<strong>Larger:</strong> the agent’s tabs along the top as well. The bar takes the colour of the page it shows."
+    ],
+    "sizesAlt": "The same browser window at three sizes: only the page; the page with back, forward, reload and the address; and the page with tabs along the top as well."
+  },
+  "take": {
+    "title": "Take control and hand back",
+    "steps": [
+      "Press <strong>Take control</strong> — on the picture in the corner, in the Browser column or in the window. From the corner, the browser opens full screen.",
+      "The line now says <strong>You have control</strong>, and a green outline round the window shows the page is yours. Click, scroll and type as you would in your own browser; a larger window also gives you the address, the tabs, and Back, Forward and Reload.",
+      "The agent waits: whatever it tries in the browser is refused until you hand back. It still reads the conversation, so tell it what you changed.",
+      "Press <strong>Hand back to Ada</strong>. The agent carries on from the page as you left it."
+    ],
+    "alt": "The browser window with “You have control” and a Hand back to Ada button, a green outline round the window, and seat 12A chosen on the airline’s page.",
+    "someone": "If the line says <strong>Someone else has control</strong>, another person is using the browser. <strong>Take control</strong> stays greyed out until they hand back."
+  },
+  "signIn": {
+    "title": "Sign-ins and passwords",
+    "items": [
+      "<strong>Sign in once.</strong> Open your conversation with yourself, press <strong>Browser</strong>, choose <strong>Team</strong> and sign in to the account the way you always do. Nessie asks you to confirm that the sign-in is shared with the whole team. From then on, agents with browser access work in that account.",
+      "<strong>Personal stays personal.</strong> Choose <strong>Personal</strong> for your own accounts. They are used only in your private conversations with your own agents.",
+      "<strong>Passwords stay with people.</strong> When a page needs a password or a code, the agent asks you for it with a card in the conversation. What you type goes straight into the field on that page; the agent never sees it, and it is not kept in the conversation."
+    ]
+  },
+  "words": {
+    "title": "What the words mean",
+    "note": "Ada stands for the agent’s name.",
+    "items": [
+      { "term": "Ada has control", "meaning": "The agent is working in the browser. You can watch, or take control." },
+      { "term": "You have control", "meaning": "You are using the browser. The agent waits until you hand back." },
+      { "term": "You have control in another window", "meaning": "You took control in another window or tab. <strong>Take control here</strong> moves it to this one." },
+      { "term": "Someone else has control", "meaning": "Another person is using the browser. You can watch until they hand back." },
+      { "term": "No one has control", "meaning": "The browser is open and nobody is using it." },
+      { "term": "View only", "meaning": "You can watch this browser but not use it; only its private owner can." },
+      { "term": "Browser closed", "meaning": "The agent has finished with the browser. A window of its own closes by itself a moment later." }
+    ]
+  },
+  "good": {
+    "title": "Good to know",
+    "items": [
+      "The picture in the corner updates every second and a half; the Browser column and a window of its own update more often.",
+      "The picture in the corner only watches. If you close the window you were working in, your control ends by itself and the agent can carry on.",
+      "On a phone, or when the conversation is very narrow, there is no picture in the corner; use <strong>Browser</strong> in the conversation’s header.",
+      "Screenshots and files the agent downloads are saved in Documents, where your team can see them.",
+      "Nessie Browser, the browser built into Nessie on your own computer, already opens as a window of its own. It does not show a picture in the conversation yet."
+    ]
+  }
+}

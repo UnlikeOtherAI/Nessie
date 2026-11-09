@@ -7,9 +7,9 @@ export const ExecutorOperating = () => {
   const { failures, health, logs, removing, upgrading } = operating
   return (
     <>
-      <h2>{operating.heading}</h2>
+      <h2 id="running">{operating.heading}</h2>
 
-      <h3>{health.heading}</h3>
+      <h3 id="health">{health.heading}</h3>
       <p>{health.liveness}</p>
       <p>{health.noEndpoint}</p>
       <Code>{`nessie-executor status                # every paired executor, plus linger state
@@ -17,7 +17,7 @@ nessie-executor status <executorId>
 systemctl --user status nessie-executor@<executorId>`}</Code>
       <Para text={health.where} />
 
-      <h3>{logs.heading}</h3>
+      <h3 id="logs">{logs.heading}</h3>
       <Table
         headers={[logs.headers.platform, logs.headers.where]}
         rows={[
@@ -28,10 +28,10 @@ systemctl --user status nessie-executor@<executorId>`}</Code>
       <p>{logs.refusals}</p>
       <Para text={logs.mac} />
 
-      <h3>{upgrading.heading}</h3>
+      <h3 id="upgrading">{upgrading.heading}</h3>
       <Para text={upgrading.body} />
 
-      <h3>{removing.heading}</h3>
+      <h3 id="removing">{removing.heading}</h3>
       <Para text={removing.stopping} />
       <p>{removing.linux}</p>
       <Code>{`nessie-executor disable <executorId>   # stops and disables the service
@@ -40,7 +40,7 @@ loginctl disable-linger                # only if your user manager should stop r
       <Para text={removing.windows} />
       <Para text={removing.forget} />
 
-      <h3>{failures.heading}</h3>
+      <h3 id="common-failures">{failures.heading}</h3>
       <Table
         headers={[failures.headers.symptom, failures.headers.meaning]}
         rows={failures.rows.map((row) => [row.symptom, row.meaning])}

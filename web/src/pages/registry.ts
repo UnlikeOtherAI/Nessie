@@ -10,23 +10,43 @@
 import type { ComponentType } from 'react'
 
 import type { Catalogs, CopyGetter, Namespace } from '../i18n/catalog'
+import englishPages from '../i18n/english-pages.json'
 
 import { industryPath, industryStructures } from '../industries'
 import { industryComponent } from '../industries/UseCasePage'
+import { AgentAutomationsPage } from './agent-automations'
+import { AgentConversationsPage } from './agent-conversations'
+import { AgentsPage } from './agents'
+import { AgentsGuidePage } from './agents-guide'
 import { ApiPage } from './api'
+import { BoardSourcesGuidePage } from './board-sources-guide'
+import { BoardsGuidePage } from './boards-guide'
 import { BrowsersPage } from './browsers'
+import { BrowsersGuidePage } from './browsers-guide'
 import { ConnectPage } from './connect'
 import { ContactPage } from './contact'
 import { CrmPage } from './crm'
+import {
+  ChannelsGuidePage, ClientsGuidePage, CrmGuidePage, NewslettersGuidePage, OutreachGuidePage,
+} from './crm-guides'
+import { DevelopmentPage } from './development'
+import { DevelopmentGuidePage } from './development-guide'
+import { DocsHomePage } from './docs-home'
+import { DocumentsPage } from './documents'
 import { EmployeesPage } from './employees'
 import { EuPage } from './eu'
 import { ExecutorsPage } from './executors'
 import { ExecutorSetupPage } from './executor-setup'
+import { FolderSyncPage } from './folder-sync'
 import { InstallationPage } from './installation'
 import { McpPage } from './mcp'
 import { PrivacyPage } from './privacy'
+import { ProjectManagementPage } from './project-management'
+import { ProjectsGuidePage } from './projects-guide'
 import { SalesPage } from './sales'
+import { SharedDocumentsPage } from './shared-documents'
 import { SiteAgentsPage } from './site-agents'
+import { SpreadsheetsPage } from './spreadsheets'
 import { TermsPage } from './terms'
 
 /**
@@ -36,6 +56,16 @@ import { TermsPage } from './terms'
  * pages are reached from the homepage grid and from each other.
  */
 export type PageGroup = 'solutions' | 'industries' | 'resources' | 'why' | 'none'
+
+/**
+ * Where a `/docs/` page sits in the docs sidebar: guides to working in Nessie
+ * first, then setting it up and connecting it to other things
+ * (skills/product-docs/SKILL.md).
+ */
+export type DocsSection = 'guides' | 'setup'
+
+/** The sidebar's sections, in reading order. */
+export const DOCS_SECTIONS: readonly DocsSection[] = ['guides', 'setup']
 
 /** A page's words about itself, in the reader's language. */
 export type PageCopy = {
@@ -55,6 +85,8 @@ export type Page = {
    */
   path: string
   group: PageGroup
+  /** A `/docs/` page's sidebar section; `setup` when absent. */
+  docsSection?: DocsSection
   /** Catalogs the page reads beyond `common`, loaded before it renders. */
   namespaces: Namespace[]
   copy: (get: CopyGetter) => PageCopy
@@ -72,34 +104,79 @@ export type Page = {
 const commonCopy = (key: keyof Catalogs['common']['pages']) =>
   (get: CopyGetter): PageCopy => get('common').pages[key]
 
+/**
+ * An English-only page's title, summary and nav label. They are bundled, not
+ * fetched: the header, the footer and the docs sidebar name these pages in
+ * every language.
+ */
+const englishCopy = (key: keyof typeof englishPages.pages) => (): PageCopy => englishPages.pages[key]
+
+/** The docs sidebar's and the docs search's own words, English like the docs. */
+export const docsCopy = englishPages.docs
+
+const noCatalog: CopyGetter = () => {
+  throw new Error('An English-only page names itself without reading a catalog')
+}
+
+/** The title, summary and nav label of a docs page or article, which read no catalog. */
+export const englishPageCopy = (page: Page): PageCopy => page.copy(noCatalog)
+
 export const pages: Page[] = [
   {
     Component: SalesPage,
-    copy: commonCopy('sales'),
+    copy: englishCopy('sales'),
     group: 'solutions',
     namespaces: ['demos', 'sales', 'scenes'],
     path: '/sales',
   },
   {
     Component: CrmPage,
-    copy: commonCopy('crm'),
+    copy: englishCopy('crm'),
     group: 'solutions',
-    namespaces: ['crm', 'demos'],
+    namespaces: ['crm'],
     path: '/crm',
   },
   {
     Component: EmployeesPage,
-    copy: commonCopy('employees'),
+    copy: englishCopy('employees'),
     group: 'solutions',
     namespaces: ['demos', 'employees'],
     path: '/employees',
   },
   {
     Component: BrowsersPage,
-    copy: commonCopy('browsers'),
+    copy: englishCopy('browsers'),
     group: 'solutions',
-    namespaces: ['browsers', 'demos'],
+    namespaces: ['browsers', 'browsersGuide', 'demos'],
     path: '/browsers',
+  },
+  {
+    Component: AgentsPage,
+    copy: englishCopy('agents'),
+    group: 'solutions',
+    namespaces: ['agents', 'demos'],
+    path: '/agents',
+  },
+  {
+    Component: ProjectManagementPage,
+    copy: englishCopy('projectManagement'),
+    group: 'solutions',
+    namespaces: ['projectManagement'],
+    path: '/project-management',
+  },
+  {
+    Component: SharedDocumentsPage,
+    copy: englishCopy('sharedDocuments'),
+    group: 'solutions',
+    namespaces: ['sharedDocuments'],
+    path: '/shared-documents',
+  },
+  {
+    Component: DevelopmentPage,
+    copy: englishCopy('development'),
+    group: 'solutions',
+    namespaces: ['development'],
+    path: '/development',
   },
   ...industryStructures.map((industry): Page => ({
     Component: industryComponent(industry),
@@ -120,43 +197,185 @@ export const pages: Page[] = [
     path: '/site-agents',
   },
   {
+    // Where the documentation starts; docs.nessie.works redirects here.
+    Component: DocsHomePage,
+    copy: englishCopy('docs'),
+    group: 'resources',
+    namespaces: [],
+    path: '/docs',
+  },
+  {
+    Component: AgentsGuidePage,
+    copy: englishCopy('agentsGuide'),
+    docsSection: 'guides',
+    group: 'resources',
+    namespaces: ['agentsGuide'],
+    path: '/docs/agents',
+  },
+  {
+    Component: AgentConversationsPage,
+    copy: englishCopy('agentConversations'),
+    docsSection: 'guides',
+    group: 'resources',
+    namespaces: ['agentConversations'],
+    path: '/docs/agent-conversations',
+  },
+  {
+    Component: AgentAutomationsPage,
+    copy: englishCopy('agentAutomations'),
+    docsSection: 'guides',
+    group: 'resources',
+    namespaces: ['agentAutomations'],
+    path: '/docs/agent-automations',
+  },
+  {
+    Component: ProjectsGuidePage,
+    copy: englishCopy('projectsGuide'),
+    docsSection: 'guides',
+    group: 'resources',
+    namespaces: ['projectsGuide'],
+    path: '/docs/projects',
+  },
+  {
+    Component: BoardsGuidePage,
+    copy: englishCopy('boardsGuide'),
+    docsSection: 'guides',
+    group: 'resources',
+    namespaces: ['boardsGuide'],
+    path: '/docs/boards',
+  },
+  {
+    Component: BoardSourcesGuidePage,
+    copy: englishCopy('boardSourcesGuide'),
+    docsSection: 'guides',
+    group: 'resources',
+    namespaces: ['boardSourcesGuide'],
+    path: '/docs/board-sources',
+  },
+  {
+    Component: DocumentsPage,
+    copy: englishCopy('documents'),
+    docsSection: 'guides',
+    group: 'resources',
+    namespaces: ['documents'],
+    path: '/docs/documents',
+  },
+  {
+    Component: SpreadsheetsPage,
+    copy: englishCopy('spreadsheets'),
+    docsSection: 'guides',
+    group: 'resources',
+    namespaces: ['spreadsheets'],
+    path: '/docs/spreadsheets',
+  },
+  {
+    Component: FolderSyncPage,
+    copy: englishCopy('folderSync'),
+    docsSection: 'guides',
+    group: 'resources',
+    namespaces: ['folderSync'],
+    path: '/docs/folder-sync',
+  },
+  {
+    Component: ClientsGuidePage,
+    copy: englishCopy('docsClients'),
+    docsSection: 'guides',
+    group: 'resources',
+    namespaces: ['docsClients'],
+    path: '/docs/clients',
+  },
+  {
+    Component: CrmGuidePage,
+    copy: englishCopy('docsCrm'),
+    docsSection: 'guides',
+    group: 'resources',
+    namespaces: ['docsCrm'],
+    path: '/docs/crm',
+  },
+  {
+    Component: ChannelsGuidePage,
+    copy: englishCopy('docsChannels'),
+    docsSection: 'guides',
+    group: 'resources',
+    namespaces: ['docsChannels'],
+    path: '/docs/customer-channels',
+  },
+  {
+    Component: NewslettersGuidePage,
+    copy: englishCopy('docsNewsletters'),
+    docsSection: 'guides',
+    group: 'resources',
+    namespaces: ['docsNewsletters'],
+    path: '/docs/newsletters',
+  },
+  {
+    Component: OutreachGuidePage,
+    copy: englishCopy('docsOutreach'),
+    docsSection: 'guides',
+    group: 'resources',
+    namespaces: ['docsOutreach'],
+    path: '/docs/outreach',
+  },
+  {
+    Component: BrowsersGuidePage,
+    copy: englishCopy('browsersGuide'),
+    docsSection: 'guides',
+    group: 'resources',
+    namespaces: ['browsersGuide'],
+    path: '/docs/browsers',
+  },
+  {
+    Component: DevelopmentGuidePage,
+    copy: englishCopy('developmentGuide'),
+    docsSection: 'guides',
+    group: 'resources',
+    namespaces: ['developmentGuide'],
+    path: '/docs/development',
+  },
+  {
     Component: InstallationPage,
-    copy: commonCopy('installation'),
+    copy: englishCopy('installation'),
+    docsSection: 'setup',
     group: 'resources',
     namespaces: ['installation'],
     path: '/docs/installation',
   },
   {
     Component: ApiPage,
-    copy: commonCopy('api'),
+    copy: englishCopy('api'),
+    docsSection: 'setup',
     group: 'resources',
     namespaces: ['api'],
     path: '/docs/api',
   },
   {
     Component: ConnectPage,
-    copy: commonCopy('connect'),
+    copy: englishCopy('connect'),
+    docsSection: 'setup',
     group: 'resources',
     namespaces: ['connect'],
     path: '/docs/connect',
   },
   {
     Component: McpPage,
-    copy: commonCopy('mcp'),
+    copy: englishCopy('mcp'),
+    docsSection: 'setup',
     group: 'resources',
     namespaces: ['mcp'],
     path: '/docs/mcp',
   },
   {
     Component: ExecutorsPage,
-    copy: commonCopy('executors'),
+    copy: englishCopy('executors'),
+    docsSection: 'setup',
     group: 'resources',
     namespaces: ['executors'],
     path: '/docs/executors',
   },
   {
     Component: ExecutorSetupPage,
-    copy: commonCopy('executorSetup'),
+    copy: englishCopy('executorSetup'),
+    docsSection: 'setup',
     group: 'resources',
     namespaces: ['executorSetup'],
     path: '/docs/executor-setup',
@@ -193,8 +412,26 @@ export const pages: Page[] = [
   },
 ]
 
-/** The documentation set, in reading order — also the docs sidebar. */
-export const docsPages = pages.filter((page) => page.path.startsWith('/docs/'))
+export const docsSectionOf = (page: Page): DocsSection => page.docsSection ?? 'setup'
+
+/**
+ * The docs and the Solutions articles are written in English only. In every
+ * other language they keep that language's header, footer and address, and
+ * read their own words from British English (`i18n/english-only.json`).
+ */
+export const isEnglishOnlyPage = (page: Page): boolean =>
+  page.group === 'solutions' || page.path === '/docs' || page.path.startsWith('/docs/')
+
+/** The documentation set, in reading order — guides, then setup — and so the docs sidebar. */
+export const docsPages = DOCS_SECTIONS.flatMap((section) =>
+  pages.filter((page) => page.path.startsWith('/docs/') && docsSectionOf(page) === section))
+
+/** What docs search indexes: every docs page and every Solutions article. */
+export type SearchablePage = { kind: 'docs' | 'article'; path: string }
+export const searchablePages = (): SearchablePage[] =>
+  pages.flatMap((page): SearchablePage[] => page.path.startsWith('/docs/')
+    ? [{ kind: 'docs', path: page.path }]
+    : page.group === 'solutions' ? [{ kind: 'article', path: page.path }] : [])
 
 export const pagesInGroup = (group: PageGroup): Page[] =>
   pages.filter((page) => page.group === group)

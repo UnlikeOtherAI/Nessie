@@ -6,6 +6,9 @@
 // a blank on the page. `pnpm lint:translations` holds the other languages to
 // the same shape.
 //
+// The namespaces in `english-only.json` — the docs and the Solutions articles —
+// exist in British English alone, and every language reads them from there.
+//
 // Each catalog is its own chunk, fetched only for the language being read.
 // The prerender loads every namespace before it renders; the browser loads
 // the ones the first page needs before it hydrates, and any other the moment
@@ -13,17 +16,33 @@
 
 import { use } from 'react'
 
+import type agentAutomations from './locales/en-gb/agentAutomations.json'
+import type agentConversations from './locales/en-gb/agentConversations.json'
+import type agents from './locales/en-gb/agents.json'
+import type agentsGuide from './locales/en-gb/agentsGuide.json'
 import type api from './locales/en-gb/api.json'
+import type boardSourcesGuide from './locales/en-gb/boardSourcesGuide.json'
+import type boardsGuide from './locales/en-gb/boardsGuide.json'
 import type browsers from './locales/en-gb/browsers.json'
+import type browsersGuide from './locales/en-gb/browsersGuide.json'
 import type common from './locales/en-gb/common.json'
 import type connect from './locales/en-gb/connect.json'
 import type contact from './locales/en-gb/contact.json'
 import type crm from './locales/en-gb/crm.json'
 import type demos from './locales/en-gb/demos.json'
+import type development from './locales/en-gb/development.json'
+import type developmentGuide from './locales/en-gb/developmentGuide.json'
+import type docsChannels from './locales/en-gb/docsChannels.json'
+import type docsClients from './locales/en-gb/docsClients.json'
+import type docsCrm from './locales/en-gb/docsCrm.json'
+import type docsNewsletters from './locales/en-gb/docsNewsletters.json'
+import type docsOutreach from './locales/en-gb/docsOutreach.json'
 import type employees from './locales/en-gb/employees.json'
+import type documents from './locales/en-gb/documents.json'
 import type eu from './locales/en-gb/eu.json'
 import type executors from './locales/en-gb/executors.json'
 import type executorSetup from './locales/en-gb/executorSetup.json'
+import type folderSync from './locales/en-gb/folderSync.json'
 import type hero from './locales/en-gb/hero.json'
 import type home from './locales/en-gb/home.json'
 import type industries from './locales/en-gb/industries.json'
@@ -32,26 +51,47 @@ import type installation from './locales/en-gb/installation.json'
 import type mcp from './locales/en-gb/mcp.json'
 import type newsletter from './locales/en-gb/newsletter.json'
 import type privacy from './locales/en-gb/privacy.json'
+import type projectManagement from './locales/en-gb/projectManagement.json'
+import type projectsGuide from './locales/en-gb/projectsGuide.json'
 import type sales from './locales/en-gb/sales.json'
 import type scenes from './locales/en-gb/scenes.json'
+import type sharedDocuments from './locales/en-gb/sharedDocuments.json'
 import type signedInTeams from './locales/en-gb/signedInTeams.json'
 import type siteAgents from './locales/en-gb/siteAgents.json'
+import type spreadsheets from './locales/en-gb/spreadsheets.json'
 import type terms from './locales/en-gb/terms.json'
-import { useLocale } from './locale-context'
-import type { LocaleCode } from './locales'
+import englishOnly from './english-only.json'
+import { useCopyLocale } from './locale-context'
+import { DEFAULT_LOCALE, type LocaleCode } from './locales'
 
 export type Catalogs = {
+  agentAutomations: typeof agentAutomations
+  agentConversations: typeof agentConversations
+  agents: typeof agents
+  agentsGuide: typeof agentsGuide
   api: typeof api
+  boardSourcesGuide: typeof boardSourcesGuide
+  boardsGuide: typeof boardsGuide
   browsers: typeof browsers
+  browsersGuide: typeof browsersGuide
   common: typeof common
   connect: typeof connect
   contact: typeof contact
   crm: typeof crm
   demos: typeof demos
+  development: typeof development
+  developmentGuide: typeof developmentGuide
+  docsChannels: typeof docsChannels
+  docsClients: typeof docsClients
+  docsCrm: typeof docsCrm
+  docsNewsletters: typeof docsNewsletters
+  docsOutreach: typeof docsOutreach
+  documents: typeof documents
   employees: typeof employees
   eu: typeof eu
   executors: typeof executors
   executorSetup: typeof executorSetup
+  folderSync: typeof folderSync
   hero: typeof hero
   home: typeof home
   industries: typeof industries
@@ -60,10 +100,14 @@ export type Catalogs = {
   mcp: typeof mcp
   newsletter: typeof newsletter
   privacy: typeof privacy
+  projectManagement: typeof projectManagement
+  projectsGuide: typeof projectsGuide
   sales: typeof sales
   scenes: typeof scenes
+  sharedDocuments: typeof sharedDocuments
   signedInTeams: typeof signedInTeams
   siteAgents: typeof siteAgents
+  spreadsheets: typeof spreadsheets
   terms: typeof terms
 }
 
@@ -83,7 +127,13 @@ export const registerCatalogs = (sources: CatalogLoaders) => {
 const loaded = new Map<string, unknown>()
 const loading = new Map<string, Promise<unknown>>()
 
-const keyFor = (locale: LocaleCode, namespace: string) => `./locales/${locale}/${namespace}.json`
+const ENGLISH_ONLY: ReadonlySet<string> = new Set(englishOnly.namespaces)
+
+/** A namespace written in English only: the docs and the Solutions articles. */
+export const isEnglishOnly = (namespace: Namespace): boolean => ENGLISH_ONLY.has(namespace)
+
+const keyFor = (locale: LocaleCode, namespace: string) =>
+  `./locales/${ENGLISH_ONLY.has(namespace) ? DEFAULT_LOCALE : locale}/${namespace}.json`
 
 export const loadNamespace = <N extends Namespace>(locale: LocaleCode, namespace: N): Promise<Catalogs[N]> => {
   const key = keyFor(locale, namespace)
@@ -104,7 +154,7 @@ export const loadNamespace = <N extends Namespace>(locale: LocaleCode, namespace
 export const loadNamespaces = (locale: LocaleCode, namespaces: readonly Namespace[]) =>
   Promise.all(namespaces.map((namespace) => loadNamespace(locale, namespace)))
 
-/** Every namespace a language has, for the prerender. */
+/** Every namespace there is, for the prerender. */
 export const allNamespaces = (): Namespace[] => {
   const names = new Set<string>()
   for (const key of Object.keys(loaders)) {
@@ -120,7 +170,7 @@ export const loadedNamespace = <N extends Namespace>(locale: LocaleCode, namespa
 
 /** The current language's copy for one namespace. Suspends until it has loaded. */
 export const useCopy = <N extends Namespace>(namespace: N): Catalogs[N] => {
-  const { code } = useLocale()
+  const code = useCopyLocale()
   return loadedNamespace(code, namespace) ?? use(loadNamespace(code, namespace))
 }
 
@@ -134,7 +184,7 @@ const batches = new Map<string, Promise<unknown>>()
  * until they have all loaded, then hands back a getter.
  */
 export const useNamespaces = (namespaces: readonly Namespace[]): CopyGetter => {
-  const { code } = useLocale()
+  const code = useCopyLocale()
   const missing = namespaces.filter((namespace) => !loadedNamespace(code, namespace))
   if (missing.length) {
     const key = `${code}:${[...missing].sort().join(',')}`

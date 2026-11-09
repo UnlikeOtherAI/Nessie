@@ -411,6 +411,8 @@ export async function checkRustNativeKeys(sourceRoot, catalogRoot) {
 
 // The public website (web/) has its own language list and catalog layout:
 // web/src/i18n/locales/<code>/<namespace>.json, British English the source.
+// The namespaces in web/src/i18n/english-only.json — the docs and the Solutions
+// articles — exist in British English alone; a translation of one is an error.
 // Docs: docs/standards/website-localisation.md.
 
 function flattenWithArrays(value, prefix = '', output = new Map()) {
@@ -438,8 +440,14 @@ const SLUG = /^[\p{Ll}\p{Lo}\p{Lm}\p{Mn}\p{Mc}\p{Nd}]+(?:-[\p{Ll}\p{Lo}\p{Lm}\p{
 export async function checkWebCatalogs(localesRoot, codes, { advanced = false } = {}) {
   const errors = [];
   const source = 'en-gb';
-  const files = await jsonFiles(join(localesRoot, source));
-  if (!files.length) return [`web/${source}: no catalogs found`];
+  const englishFiles = new Set(JSON.parse(await readFile(join(localesRoot, '..', 'english-only.json'), 'utf8'))
+    .namespaces.map((namespace) => `${namespace}.json`));
+  const sourceFiles = await jsonFiles(join(localesRoot, source));
+  if (!sourceFiles.length) return [`web/${source}: no catalogs found`];
+  for (const file of englishFiles) {
+    if (!sourceFiles.includes(file)) errors.push(`web/${source}: english-only.json names ${file}, which does not exist`);
+  }
+  const files = sourceFiles.filter((file) => !englishFiles.has(file));
   const read = async (code, file) => {
     try {
       return JSON.parse(await readFile(join(localesRoot, code, file), 'utf8'));
@@ -454,7 +462,8 @@ export async function checkWebCatalogs(localesRoot, codes, { advanced = false } 
   for (const code of codes) {
     const present = await jsonFiles(join(localesRoot, code));
     for (const file of present) {
-      if (!files.includes(file)) errors.push(`web/${code}: unexpected catalog ${file}`);
+      if (code !== source && englishFiles.has(file)) errors.push(`web/${code}/${file}: written in English only; delete this translation`);
+      else if (!sourceFiles.includes(file)) errors.push(`web/${code}: unexpected catalog ${file}`);
     }
     for (const file of files) {
       const parsed = code === source ? {} : await read(code, file);

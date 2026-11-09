@@ -1,8 +1,17 @@
 {
   "sales": "बिक्री",
   "crm": "crm",
+  "clients": "ग्राहक",
+  "customer-channels": "ग्राहक-चैनल",
+  "newsletters": "न्यूज़लेटर",
+  "outreach": "आउटरीच",
   "employees": "कर्मचारी",
   "browsers": "ब्राउज़र",
+  "shared-documents": "साझा-कागज़ात",
+  "agents": "एजेंट",
+  "agent-conversations": "एजेंट-के-साथ-काम",
+  "agent-automations": "ट्रिगर-और-ऑटोमेशन",
+  "project-management": "प्रोजेक्ट-प्रबंधन",
   "industries": "उद्योग",
   "escape-rooms": "एस्केप-रूम",
   "restaurants": "रेस्तरां",
@@ -18,6 +27,12 @@
   "charities": "चैरिटी",
   "site-agents": "साइट-एजेंट",
   "docs": "दस्तावेज़",
+  "documents": "कागज़ात",
+  "spreadsheets": "स्प्रेडशीट",
+  "folder-sync": "फ़ोल्डर-सिंक",
+  "projects": "प्रोजेक्ट",
+  "boards": "बोर्ड",
+  "board-sources": "बोर्ड-स्रोत",
   "installation": "इंस्टॉलेशन",
   "api": "api",
   "connect": "कनेक्ट",
@@ -27,5 +42,6 @@
   "eu": "eu",
   "contact": "संपर्क",
   "terms": "शर्तें",
-  "privacy": "गोपनीयता"
+  "privacy": "गोपनीयता",
+  "development": "development"
 }

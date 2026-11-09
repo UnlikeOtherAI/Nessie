@@ -36,7 +36,7 @@
         },
         "crm": {
           "label": "CRM un klientu kanāli",
-          "summary": "Tālruņa numuri, WhatsApp, īsziņas, kopīgas pastkastes, jaunumu vēstules, sociālie tīkli."
+          "summary": "Tīmekļa tērzēšana, īsziņas, kopīgas pastkastes, jaunumu vēstules, sociālie tīkli."
         },
         "employees": {
           "label": "Digitālie darbinieki",
@@ -45,6 +45,22 @@
         "browsers": {
           "label": "Aģenti ar pārlūkprogrammu",
           "summary": "Vienreiz pieteiciet kontu, un aģenti strādā jebkurā vietnē, vai tai ir savienotājs vai nav."
+        },
+        "sharedDocuments": {
+          "label": "Kopīgie dokumenti",
+          "summary": "Dokumenti, izklājlapas un faili, ko cilvēki un aģenti kopīgi apstrādā."
+        },
+        "development": {
+          "label": "Programmatūras izstrāde",
+          "summary": "CTO aģents uzraksta biļetes un izstrādā tās jūsu pašu datoros."
+        },
+        "agents": {
+          "label": "MI aģenti",
+          "summary": "Aprakstiet aģentu sarunā; darba laikā paliekiet vadībā."
+        },
+        "projectManagement": {
+          "label": "Projektu vadība",
+          "summary": "Dēļi un uzdevumi, kuros cilvēki un aģenti strādā līdzās."
         },
         "industries": {
           "label": "Nozares",
@@ -95,14 +111,14 @@
       "crm": "CRM un klientu kanāli",
       "employees": "Digitālie darbinieki",
       "browsers": "Aģenti ar pārlūkprogrammu",
+      "sharedDocuments": "Kopīgie dokumenti",
+      "development": "Programmatūras izstrāde",
+      "agents": "MI aģenti",
+      "projectManagement": "Projektu vadība",
       "industries": "Nozares"
     },
     "documentation": {
-      "title": "Dokumentācija",
-      "installation": "Uzstādīšana",
-      "api": "API",
-      "mcp": "MCP",
-      "executors": "Nessie Computer"
+      "title": "Dokumentācija"
     },
     "why": {
       "title": "Kāpēc Nessie",
@@ -114,64 +130,11 @@
     "cookiePreferences": "Sīkdatņu iestatījumi",
     "copyright": "© {{year}} UnlikeOtherAI."
   },
-  "docs": {
-    "sidebar": "Dokumentācija"
-  },
   "pages": {
-    "sales": {
-      "navLabel": "Pārdošanas nodaļa",
-      "title": "Jūsu pārdošanas nodaļa, kurā sagatavošanas darbus veic aģenti",
-      "summary": "Aģenti veic klientu sarakstus, pirmo kontaktu un katru turpmāko soli. Jūsu pārdevēji runā tikai ar siltajiem potenciālajiem klientiem."
-    },
-    "crm": {
-      "navLabel": "CRM un klientu kanāli",
-      "title": "CRM, tālruņa numuri un visi klientu kanāli",
-      "summary": "Viena CRM sistēma cilvēkiem un aģentiem ar tālruņa numuriem, WhatsApp, īsziņām, kopīgām pastkastēm, jaunumu vēstulēm un sociālajiem tīkliem."
-    },
-    "employees": {
-      "navLabel": "Digitālie darbinieki",
-      "title": "Digitālie darbinieki jūsu pašu programmatūrā",
-      "summary": "Viens koda fragments ievieto Nessie aģentu tīmekļa lietotnē vai administrēšanas panelī, ko jūsu komanda jau izmanto."
-    },
-    "browsers": {
-      "navLabel": "Aģenti ar pārlūkprogrammu",
-      "title": "Aģenti, kas lieto pārlūkprogrammu kā ikviens cits",
-      "summary": "Vienreiz pieteiciet kontu, un aģenti strādā jebkurā vietnē, ko jūsu uzņēmums izmanto, vai tai ir savienotājs vai nav."
-    },
     "siteAgents": {
       "navLabel": "Vietnes aģenta uzstādīšana",
       "title": "Site Agent Toolbox",
       "summary": "Kā tiek uzstādīts digitālais darbinieks: vietnes adrese, skripts, ko tas drīkst darīt, un kas maksā par tā MI izmantošanu."
-    },
-    "installation": {
-      "navLabel": "Uzstādīšana",
-      "title": "Nessie uzstādīšana",
-      "summary": "Palaidiet Nessie infrastruktūrā, ko izvēlaties, no viena datora līdz pārvaldītam mākonim."
-    },
-    "api": {
-      "navLabel": "API",
-      "title": "API",
-      "summary": "HTTP API, kas darbina katru Nessie klientu, un kā tajā autentificēties."
-    },
-    "connect": {
-      "navLabel": "Savienot ChatGPT un Claude",
-      "title": "Savienojiet ChatGPT, Claude un citas MI lietotnes",
-      "summary": "Pievienojiet Nessie pie ChatGPT, Claude, Claude Code vai jebkura MCP klienta un izvēlieties, ko tas drīkst darīt jūsu vārdā."
-    },
-    "mcp": {
-      "navLabel": "MCP",
-      "title": "MCP un savienotie rīki",
-      "summary": "Savienojiet Nessie ar MCP serveriem un savienojiet pārī ārēju aģentu, lai tas varētu strādāt Nessie jūsu vārdā."
-    },
-    "executors": {
-      "navLabel": "Nessie Computer",
-      "title": "Nessie Computer",
-      "summary": "Dodiet aģentam reālu datoru darbam — Linux, macOS vai Windows."
-    },
-    "executorSetup": {
-      "navLabel": "Uzstādīt Nessie Computer",
-      "title": "Iestatīt Nessie Computer",
-      "summary": "Uzstādiet, savienojiet pārī un pārvaldiet datoru, kas darbojas ar Nessie aģentiem."
     },
     "eu": {
       "navLabel": "Eiropā radīts un datu atrašanās vieta",

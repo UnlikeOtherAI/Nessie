@@ -187,7 +187,8 @@
     "closing": "Browser is closing.",
     "closesIn": "Closes in {{time}}.",
     "keeping": "Keeping…",
-    "continue": "Continue"
+    "continue": "Continue",
+    "keepFailed": "Couldn’t keep the browser open."
   },
   "lastState": {
     "seen": "Seen {{date}}",
@@ -282,5 +283,30 @@
       "removal": "It stays until you, or an organisation owner or admin, reset the team browser with Sign out & reset in this Browser column.",
       "confirm": "Share with the team"
     }
+  },
+  "control": {
+    "you": "You have control",
+    "youElsewhere": "You have control in another window",
+    "agent": "{{agent}} has control",
+    "someone": "Someone else has control",
+    "nobody": "No one has control",
+    "viewOnly": "View only",
+    "closed": "Browser closed",
+    "takeHere": "Take control here",
+    "takeFailed": "Couldn’t take control.",
+    "takeHint": "{{agent}} waits until you hand back."
+  },
+  "pip": {
+    "region": "{{agent}}’s browser",
+    "open": "Open {{agent}}’s browser",
+    "restore": "Show {{agent}}’s browser",
+    "windowControls": "Preview window controls",
+    "close": "Hide preview",
+    "minimise": "Minimise preview",
+    "popOut": "Open in its own window",
+    "waiting": "Waiting for the first picture…",
+    "tabs": "Tabs",
+    "openOwn": "Open your browser",
+    "restoreOwn": "Show your browser"
   }
 }

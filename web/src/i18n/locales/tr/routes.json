@@ -1,8 +1,17 @@
 {
   "sales": "satis",
   "crm": "crm",
+  "clients": "musteriler",
+  "customer-channels": "musteri-kanallari",
+  "newsletters": "bultenler-ve-formlar",
+  "outreach": "toplu-iletisim",
   "employees": "calisanlar",
   "browsers": "tarayicilar",
+  "shared-documents": "paylasilan-belgeler",
+  "agents": "ajanlar",
+  "agent-conversations": "ajan-konusmalari",
+  "agent-automations": "ajan-otomasyonlari",
+  "project-management": "proje-yonetimi",
   "industries": "sektorler",
   "escape-rooms": "kacis-odalari",
   "restaurants": "restoranlar",
@@ -18,6 +27,12 @@
   "charities": "hayir-kuruluslari",
   "site-agents": "site-ajanlari",
   "docs": "dokumanlar",
+  "documents": "belgeler",
+  "spreadsheets": "elektronik-tablolar",
+  "folder-sync": "klasor-senkronizasyonu",
+  "projects": "projeler",
+  "boards": "panolar",
+  "board-sources": "pano-kaynaklari",
   "installation": "kurulum",
   "api": "api",
   "connect": "baglanti",
@@ -27,5 +42,6 @@
   "eu": "ab",
   "contact": "iletisim",
   "terms": "kullanim-kosullari",
-  "privacy": "gizlilik"
+  "privacy": "gizlilik",
+  "development": "development"
 }

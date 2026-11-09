@@ -13,11 +13,11 @@ import { App, homeNamespaces } from './App'
 import type { Namespace } from './i18n/catalog'
 import { LanguageRedirect } from './i18n/LanguageRedirect'
 import { CanonicalPath, LocaleProvider } from './i18n/locale-context'
-import type { LocaleCode } from './i18n/locales'
+import { DEFAULT_LOCALE, type LocaleCode } from './i18n/locales'
 import { localizePath } from './i18n/paths'
 import { LandingTeamsProvider } from './signed-in-teams/use-landing-teams'
 import { NotFound } from './pages/not-found'
-import { pages } from './pages/registry'
+import { isEnglishOnlyPage, pages } from './pages/registry'
 import { PageShell, ScrollToLocation } from './pages/shell'
 
 // Where the signed-in team list and the visitor's region are read from.
@@ -42,12 +42,17 @@ const decoded = (pathname: string) => {
   }
 }
 
-/** The catalogs the page at `pathname` renders from, so they can load before it does. */
-export const namespacesForPath = (locale: LocaleCode, pathname: string): Namespace[] => {
+/**
+ * The catalogs the page at `pathname` renders from, by the language each is
+ * read in, so they can load before it does. An English-only page reads its
+ * own from British English, under any language's header.
+ */
+export const catalogsForPath = (locale: LocaleCode, pathname: string): [LocaleCode, Namespace[]][] => {
   const path = trimSlash(decoded(pathname))
-  if (path === localizePath('/', locale)) return homeNamespaces
+  if (path === localizePath('/', locale)) return [[locale, homeNamespaces]]
   const page = pages.find((entry) => localizePath(entry.path, locale) === path)
-  return ['common', ...(page?.namespaces ?? [])]
+  if (page && isEnglishOnlyPage(page)) return [[locale, ['common']], [DEFAULT_LOCALE, page.namespaces]]
+  return [[locale, ['common', ...(page?.namespaces ?? [])]]]
 }
 
 export const SiteRoutes = ({ locale }: { locale: LocaleCode }) => (

@@ -1,8 +1,17 @@
 {
   "sales": "销售",
   "crm": "crm",
+  "clients": "客户",
+  "customer-channels": "客户-渠道",
+  "newsletters": "新闻简报",
+  "outreach": "外展",
   "employees": "员工",
   "browsers": "浏览器",
+  "shared-documents": "共享文档",
+  "agents": "智能体",
+  "agent-conversations": "智能体对话",
+  "agent-automations": "智能体自动化",
+  "project-management": "项目管理",
   "industries": "行业",
   "escape-rooms": "密室逃脱",
   "restaurants": "餐厅",
@@ -18,6 +27,12 @@
   "charities": "慈善机构",
   "site-agents": "网站智能体",
   "docs": "文档",
+  "documents": "文稿",
+  "spreadsheets": "电子表格",
+  "folder-sync": "文件夹同步",
+  "projects": "项目",
+  "boards": "看板",
+  "board-sources": "看板来源",
   "installation": "安装",
   "api": "api",
   "connect": "连接",
@@ -27,5 +42,6 @@
   "eu": "欧盟",
   "contact": "联系",
   "terms": "条款",
-  "privacy": "隐私"
+  "privacy": "隐私",
+  "development": "development"
 }

@@ -1,0 +1,124 @@
+{
+  "purpose": {
+    "title": "What it is for",
+    "text": [
+      "A newsletter is one designed email sent once to one contact list, from your own mailbox. You build it from blocks, test it in your own inbox, send or schedule it, and see who opened it, what they clicked and who left.",
+      "Signup forms and contact forms are how people get onto your lists from your website. An agent can prepare a campaign for you, but only a person sends it."
+    ]
+  },
+  "where": {
+    "title": "Where to find it",
+    "items": [
+      "<strong>Clients</strong> › <strong>Newsletter</strong> has four rows: <strong>Campaigns</strong>, <strong>Performance</strong>, <strong>Signup forms</strong> and <strong>Settings</strong>.",
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>Contact forms</strong> holds the forms people write to you through.",
+      "Open a contact list and press <strong>Send a newsletter to this list</strong> or <strong>Signup form for this list</strong>, and the list is already chosen."
+    ]
+  },
+  "before": {
+    "title": "Before you start",
+    "items": [
+      "A team mailbox to send from, connected under <strong>Admin</strong> › <strong>Email addresses</strong>. Replies go back to it.",
+      "A contact list. See <lists>Contacts and the CRM</lists>.",
+      "Your postal address under <strong>Newsletter</strong> › <strong>Settings</strong> › <strong>Sending</strong>. It is printed in the footer of every email."
+    ]
+  },
+  "campaign": {
+    "title": "Write and send a campaign",
+    "steps": [
+      "Go to <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Campaigns</strong> and press <strong>New campaign</strong>.",
+      "Give it a <strong>Name</strong> for your team, choose who to <strong>Send to</strong>, pick a layout or design under <strong>Start from</strong>, and press <strong>Create campaign</strong>.",
+      "The campaign page lists what is still needed under <strong>Check before sending</strong>. Choose the <strong>From</strong> address and write the <strong>Subject</strong> and <strong>Preview text</strong>.",
+      "Press <strong>Write the email</strong>. The builder opens.",
+      "Add blocks — <strong>Heading</strong>, <strong>Text</strong>, <strong>Picture</strong>, <strong>Button</strong>, <strong>Columns</strong> and more — and set fonts and colours under <strong>Email style</strong>. It saves as you go. Press <strong>Done</strong> to go back.",
+      "Press <strong>Send a test to my inbox</strong> and read it as a recipient will.",
+      "Press <strong>Send…</strong>. Nessie reads the list and tells you who is left out and why. Press <strong>Send to … people</strong>, or use <strong>Schedule…</strong> to pick a time."
+    ],
+    "after": [
+      "Emails go out about twenty a minute. A sent email cannot be taken back, and a sent campaign cannot be edited; use <strong>Duplicate</strong> to start a new one from it."
+    ],
+    "figure": {
+      "alt": "The newsletter builder with an email made of a heading, a picture, text and a button, and the list of blocks beside it.",
+      "caption": "The builder: blocks on the left, the email as it will look in the middle."
+    }
+  },
+  "report": {
+    "title": "See how a campaign did",
+    "text": [
+      "Open a sent campaign. <strong>Overview</strong> shows how many opened, clicked, unsubscribed and bounced, each against your average, the first 24 hours, which links were clicked and why people left. <strong>Recipients</strong> lists each person and what they did, and <strong>Show</strong> narrows it to, say, everyone who did not open.",
+      "<strong>Resend…</strong> sends the campaign again to people who joined the list since, or to people who did not open it. <strong>Newsletter</strong> › <strong>Performance</strong> compares all your campaigns over a period you choose."
+    ],
+    "figure": {
+      "alt": "A sent campaign's report, with tiles for opened, clicked, unsubscribed and bounced, and a chart of the first 24 hours.",
+      "caption": "The report compares each campaign with your average."
+    }
+  },
+  "followUp": {
+    "title": "Let an agent follow up",
+    "text": [
+      "On a campaign, <strong>Who follows up</strong> names an agent, or <strong>Nobody</strong>. The agent hears who opened, clicked or unsubscribed, a batch at a time, and can write to them. Anything it wants to send waits for a person to approve it. Set a default for every newsletter, or one per list, under <strong>Settings</strong> › <strong>Who follows up</strong>."
+    ]
+  },
+  "signup": {
+    "title": "Collect signups on your website",
+    "steps": [
+      "Go to <strong>Newsletter</strong> › <strong>Signup forms</strong> and press <strong>New signup form</strong>.",
+      "Choose the list people join under <strong>People join</strong> — or let the form have its own new list — and the <strong>Language</strong>. Press <strong>Create form</strong>.",
+      "On the <strong>Form</strong> tab, write what the form says, add a first or last name field if you want one, choose a <strong>Look</strong>, and pick the mailbox the confirmation email comes from.",
+      "On <strong>Add to your site</strong>, press <strong>Copy code</strong> and paste it into your website, or share the <strong>Link to the form</strong> that Nessie hosts."
+    ],
+    "after": [
+      "Every signup is confirmed by email before it counts, so nobody is added by someone else typing their address. The <strong>Signups</strong> tab shows each one, flags throwaway or suspicious ones, and can send the confirmation again."
+    ]
+  },
+  "contact": {
+    "title": "Take messages with a contact form",
+    "steps": [
+      "Go to <strong>Contacts</strong> › <strong>Contact forms</strong> and press <strong>New contact form</strong>.",
+      "Choose the list people join and the <strong>Language</strong>, then press <strong>Create form</strong>.",
+      "On the <strong>Form</strong> tab, set the <strong>Fields</strong> — email, name, phone, message, choices, tick boxes — and under <strong>Tell this mailbox</strong>, choose who gets an email for each message.",
+      "Copy the code from <strong>Add to your site</strong>, or share the link."
+    ],
+    "after": [
+      "Each message is kept on the <strong>Messages</strong> tab, and the person is matched to a record in your CRM or added as a new one. The marketing tick box is never required. Someone who ticks it gets a confirmation email, and campaigns reach them only after they confirm."
+    ]
+  },
+  "words": {
+    "title": "What the words mean",
+    "terms": [
+      {
+        "term": "Draft",
+        "meaning": "A campaign being written. It saves itself and nothing is sent."
+      },
+      {
+        "term": "Scheduled",
+        "meaning": "It goes out at the time shown. <strong>Unschedule</strong> turns it back into a draft."
+      },
+      {
+        "term": "Sending",
+        "meaning": "Going out, with how many have gone so far."
+      },
+      {
+        "term": "Paused",
+        "meaning": "Your mail provider asked for a pause, or the mailbox could not be reached. The page says when it carries on."
+      },
+      {
+        "term": "Left out",
+        "meaning": "On the list but not sent to: unsubscribed, declined marketing, bounced before, no address, or a duplicate address."
+      },
+      {
+        "term": "Taking signups",
+        "meaning": "The signup form works. It stops when it has no list or no mailbox for the confirmation."
+      }
+    ]
+  },
+  "good": {
+    "title": "Good to know",
+    "items": [
+      "Every email carries a footer with an unsubscribe link for the list and for every newsletter from your team. Unsubscribing works at once.",
+      "The email is sent in the language you write it in. Only the footer follows the language set for the sender.",
+      "Anyone in the team can write and send to the team's lists, from a mailbox they may send from.",
+      "Pictures come from one folder in Documents, which you choose under <strong>Settings</strong> › <strong>Pictures</strong>.",
+      "To stop bots on your forms, add Cloudflare Turnstile or hCaptcha under <strong>Settings</strong> › <strong>Spam protection</strong>."
+    ]
+  }
+}
