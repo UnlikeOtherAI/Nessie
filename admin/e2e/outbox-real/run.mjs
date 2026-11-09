@@ -178,6 +178,11 @@ try {
   await card.getByText('to review', { exact: false }).waitFor()
   await snap('room-request-card-after')
 
+  // The Clients menu as it now stands, with the Outbox above the Inbox.
+  await page.goto(`${ADMIN_URL}/comms/inbox`, { waitUntil: 'domcontentloaded' })
+  await page.getByRole('link', { name: /To review/u }).first().waitFor()
+  await snap('clients-menu')
+
   const phone = await openPerson(browser, token, SHOTS, 'owner-phone', 390)
   people.push(phone)
   await phone.page.goto(`${ADMIN_URL}/comms/outbox`, { waitUntil: 'domcontentloaded' })
@@ -186,6 +191,9 @@ try {
   await phone.page.getByText('The Plough Inn').first().click()
   await phone.page.getByText('Why Rush Sales chose them').waitFor()
   await phone.snap('outbox-message')
+  await phone.page.goto(`${ADMIN_URL}/comms`, { waitUntil: 'domcontentloaded' })
+  await phone.page.getByText('Outbox').first().waitFor()
+  await phone.snap('clients-menu')
   for (const person of people) assert.deepEqual(person.errors, [], 'no browser page errors')
   evidence.status = 'passed'
   console.log(`outbox-real: passed; pictures in ${SHOTS}`)
