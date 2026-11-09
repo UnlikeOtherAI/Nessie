@@ -12,8 +12,8 @@ and Firebase, while people continue to use the existing error and recovery scree
 | Hosted admin and native WebView content | Sentry Browser | Uncaught exceptions, rejected promises, React errors, handled query/mutation failures, console errors, HTTP 400–599, and missing pages |
 | API | Sentry Node | Unhandled exceptions, Pino errors/fatal logs, console errors, and every HTTP error response, including handled 404s |
 | Worker | Sentry Node | Unhandled exceptions and console errors |
-| Local administration CLI | Sentry Node Core | Unhandled exceptions, command failures and console errors; no product analytics |
-| Nessie Computer CLI and daemon | Sentry Node Core | Unhandled exceptions, command failures and console errors; no product analytics |
+| Local administration CLI | Sentry Node | Unhandled exceptions, command failures and console errors; no product analytics |
+| Nessie Computer CLI and daemon | Sentry Node | Unhandled exceptions, command failures and console errors; no product analytics |
 | iOS and Android shell | Sentry React Native and Firebase Crashlytics | Native/RN crashes and handled WebView loading, HTTP and process-termination failures |
 | Desktop shell and Windows Computer tray/service | Sentry Rust | Rust panics; the service also reports terminal startup failures |
 | macOS Computer menu bar app | Sentry Apple | Native crashes and uncaught NSExceptions |
