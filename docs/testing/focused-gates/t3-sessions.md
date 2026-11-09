@@ -8,6 +8,9 @@ package, then exercises the pinned original SDK through a real Node echo
 subprocess. It covers encoder capture, ACK ordering, token bounds and joined
 cancellation; it does not run Claude or prove native/provider authority. See
 [the capture boundary](../../../executor/docs/claude-sdk-capture.md).
+The runtime gate also checks the shared original Claude queue and controls,
+actual SDK descriptor handoff, denied callback/MCP hosts and parent-scope
+retirement for both factories; see [runner composition](../../../executor/docs/claude-original-runner.md).
 
 API and worker dependency declaration boundaries use `turbo run
 test:build-declarations --filter=@nessie/api --concurrency=1`, with the isolated
@@ -391,3 +394,263 @@ key access plus wrong machine purpose and missing-relay denial. These fixtures
 are authored/unrun at the transport source checkpoint. The protected-child
 registration, native no-prompt proof and live producer remain separate required
 integration and qualification work; these tests assert no successful read.
+
+## T03C finite session effects
+
+`@nessie/api#test:executor-session-effects` runs the signed custody HTTP fixture
+against the public request, secret, host-spawn, answer and Codex driver owners,
+plus actual managed start-handler replay. Export a dedicated migrated
+`DATABASE_URL`, `TZ=UTC` and the test encryption ring; run through Turbo with
+`--concurrency=1`. The task uses `executor/scripts/run-tests.mjs`; Windows
+requires this checkout's native ACL helper and its adjacent test Node. Missing
+prerequisites must fail, never skip. Fixtures stay under `.artifacts/t03c/` and
+use generated identities and isolated homes. No personal provider runs.
+
+The source-only checkpoint is superseded by the
+[transport qualification report](../../reviews/2026-11-08-t03c-effect-transport-qualification.md).
+Development ACL checks do not establish protected launch custody: release Job
+and ConPTY fixtures also require the admitted signed runtime and compatible
+custody service. Retain launch failures when that prerequisite is absent.
+
+## Coding session MCP adapters
+
+Source-only contract and adapter fixtures are described in
+[coding-session tools](../../plans/2026-11-07-t3-coding-sessions/mcp-tools.md).
+The shared `test:coding-session-mcp` Turbo task declares `dependsOn: ["^build"]`,
+`cache: false` and `env: ["DATABASE_URL", "TZ"]` for the five owning-package
+scripts. No dependency build may be skipped.
+
+With an allocated serial Maxis lane and `DATABASE_URL` exported, run
+`pnpm exec turbo run test:coding-session-mcp --filter=@nessie/executor-manage
+--filter=@nessie/worker --filter=@nessie/api --filter=@nessie/admin --filter=@nessie/schemas --concurrency=1`.
+Use `NODE_OPTIONS=--max-old-space-size=512` for the test phase, including the
+admin runner's child process. Build/typecheck prerequisites use
+at most 5120 MiB. The public schema fixture joins the existing
+`test:t3-session-contracts --filter=@nessie/executor-protocol --concurrency=1`
+gate; its build consumes the original source package.
+
+The API focused task includes `test/mcp-endpoint-team-admission.test.ts`, using
+the actual `/mcp` registration and gateway with selected-team and scope
+withdrawal. The worker task includes `src/run/execute/run-t3-tools.test.ts`,
+using actual run composition, catalog and executor dispatch with persisted
+named-operation/scope policy withdrawal and registry disablement. Neither
+substitutes a successful human/source/runtime authority producer. These new
+fixtures are authored and unrun. Root's serial lane must also rebuild the worker
+(`pnpm --filter @nessie/worker build`) before checking the embedded runtime.
+Live acceptance requires the six offered finite reads through external MCP and
+an ordinary internal agent run, then grant withdrawal and same-input recovery;
+record exact environment/source revisions and actual outputs.
+
+The executor-manage task also includes `test/t3-tool-gateway.test.ts`. Launch
+fixtures cover the original command codec/targets, read-only UI exclusion,
+deterministic transport identity and unavailable/unknown outcomes without
+successful authority mocks. Actual endpoint and worker fixtures add the named
+launch tool, independent execute scope, policy/registry/team withdrawal and
+same-command retry across distinct tool call IDs. All additions are authored
+and unrun. After integration, use the registered external tool and ordinary
+main/inline agent path to launch against an enrolled signed native runtime;
+inspect the original projected result, IDs and provenance. Exercise loss after
+dispatch and closed-reader refusal. The gateway now consumes the integrated
+persisted disposition/reconciliation producer before runtime selection; recorded
+attempts return without execution. Include the broker's `test:t3-session-broker`
+gate for erased-spool and concurrent first-dispatch fences. New serialization
+fixtures preserve original terminal errors, unknown observations, exact status
+reads and bounded refusal. Actual MCP/main/inline fixtures reject caller retry,
+disposition, reader and routing fields and deny attempt access before authority.
+These additions are unrun. Positive terminal reconciliation still needs the
+live journey; never reopen a cancelled reader or substitute a new command or
+correlation to pass it.
+
+Catalog additions in those production endpoint/worker fixtures cover the actual
+canonical catalog service, exact method grants, revocation and same-input retry.
+`@nessie/schemas#test:coding-session-mcp` adds `t3-catalog-tools.test.ts` for the
+shared table, strict queries, original encoded replies/mappings/fences and the
+131072-byte UTF-8 envelope refusal. The executor-manage grant fixture checks the
+shell grant registration and all four table-to-canonical-key mappings. These
+additions are authored and unrun; include positive active/older/archive/family
+reads, cursor staleness and oversized-result refusal in the real tool journeys.
+
+The in-memory MCP SDK wire fixture proves registered adapter behavior against
+a synthetic gateway. It does not qualify live UOA authority, native custody,
+the broker's receipt transaction, retained source continuity or a real provider.
+Retained management adds `retained-tools.test.ts` to the public protocol gate,
+`test/retained-import-tools.test.ts` to executor-manage,
+`test/mcp-retained-import-tools.test.ts` to API, and
+`src/run/retained-import-tools.test.ts` to worker. They cover safe projections,
+actual eight-tool registration, scope withdrawal, same-ID refusal metadata and
+live protected-policy revocation, including the PA. Canonical services are bound
+directly; no fixture manufactures positive UOA or native authority. Real
+request/status/revoke and post-commit retry through internal/external transports,
+plus human review in the existing computer/native surfaces, remain unrun.
+`coding-session-actor-grants.test.ts` and
+`coding-session-actor-grants-postgres.test.ts` join the executor-manage task.
+They cover the protected registry entries, exact method/command and independent
+scope policy, unlocked negative snapshots, the shared policy-mutation lock and
+reconsumption after revoke. The database fixture uses its own organisation and
+agent; it claims no UOA/source authority. Both are authored and unrun. The
+combined graph must also run the runtime builtin summary/category/PA-set checks
+and team-admin protected policy checks because the lock was moved to runtime
+and the existing team-admin export now re-exports it unchanged.
+Public policy and both private dispatch fixtures cover `vcs.listRefs`: false/
+omitted refresh needs read, only true needs execution and a durable command ID,
+the combined method advertises `readOnlyHint: false`, and withdrawal blocks retry.
+The API task also covers OAuth scope parsing, each scope's real consent/token
+exchange/rotation/revoke, and device intersection without upgrading old requests.
+The admin task is render-free and checks all seven consent translations and
+independent read/execute summaries. Apply migration `20261108008000` and regenerate
+Prisma through the normal prerequisite graph before running the DB fixtures.
+
+The local-only `pnpm --filter @nessie/admin test:e2e:coding-session-consent`
+mounts the real existing decision panel and selection hook. Set
+`CODING_CONSENT_EVIDENCE_DIR` outside the checkout; it checks desktop/phone,
+both permissions initially off, independent selection, and an execute-only
+request without a read checkbox. It captures the two changed consent states.
+The fixture does not prove an authenticated OAuth/device journey; that manual
+flow and matching base/final screenshot evidence remain required. Run
+`pnpm lint:translations` in the combined qualification lane too.
+
+All gates and the browser journey are authored and unrun in the MCP worker source
+checkpoint. Installed apps are unchanged and require no native build. The new
+consent choices need browser verification before this tranche can be qualified.
+
+## Session page WebMCP
+
+The existing admin `test:site-agents` Turbo gate includes the registered-dispatch
+session tests. Local-only `test:ui:site-agents` checks same-schema session/team
+registration retirement; `test:e2e:session-webmcp` checks the rendered Dev session
+page through hosted and optional native WebMCP at desktop/phone sizes. These new
+checks are authored, unrun pending the serial qualification lane. Exact commands,
+operation coverage, resource bounds and missing prerequisites are recorded in
+[session WebMCP](../session-webmcp.md). No native app build is selected.
+
+The render-free `test:site-agents` task also includes
+`test/t3-finite-read-site-agent.test.ts`, which exercises the original-codec
+consumer through the canonical finite-read facade with controlled HTTP results.
+Production source composition now consumes the atomic original-host scope port
+and human UI endpoint; the retained finite runtime has no subscriptions and
+cannot enable the live-state-gated tools. See
+[T3 finite-read WebMCP](../t3-finite-read-webmcp.md) for remaining limits and pending
+real browser journey. The tests are authored, unrun in the source-only lane.
+
+The same render-free `test:site-agents` gate includes
+`test/retained-import-site-agent.test.ts`. The local-only
+`test:e2e:retained-import-webmcp` journey exercises the eight permitted issuer/import
+operations through the shared catalog and hosted/native dispatcher. Exact source
+composition prerequisites and controlled-versus-live evidence boundaries follow
+[retained import WebMCP](../retained-import-webmcp.md). These checks are authored,
+unrun; they do not perform UOA approval or a native source-owner ceremony.
+### Retained T3 import operation leases
+
+The shared source catalog uses `test:session-catalog` through Turbo for schemas,
+executor-manage and admin, with the isolated `DATABASE_URL` exported. Its original
+codec/page fixtures include >5000 identities, equal-time rows, family membership,
+missing Watch mappings and mixed capture/publication/runtime fences. Run
+`test:t3-environment-authority` for HTTP shell/older-settled admission and the
+family whole-source requirement. The real local-only
+`test:e2e:session-catalog` journey and production limits are documented in
+[session source catalog](../session-source-catalog.md). Source-only authoring does
+not qualify the UOA/native/source read or these unrun checks.
+
+`pnpm exec turbo run test:retained-t3-owner --filter=@nessie/executor-manage`
+covers historical-owner refusal, enrolled native proof consumption, operation
+binding negatives and PostgreSQL immutable/revocation fences. Export the isolated
+`DATABASE_URL`; absent it, database tests skip and do not qualify the fences.
+`pnpm exec turbo run test:t3-session-broker --filter=@nessie/executor` includes
+original-request and keyed-spool correlation fixtures. Source-only authoring does
+not satisfy either gate. The parent-integrated manual journey must exercise the
+existing Computer Sessions review, UOA step-up, protected native consent, capture,
+publication and per-caller catalog read, including cancellation and expiry.
+## T3 native execution enrollment
+
+The existing `test:t3-environment-authority` Turbo task on
+`@nessie/executor-manage` includes exact Ed25519 domain/byte/key fixtures and
+Postgres immutability, phase-order and revocation fixtures. Export an isolated
+migrated `DATABASE_URL`; migration `20261108010000_t3_execution_authority` and
+Prisma generation are prerequisites. Source-only worker checkpoints do not run
+this gate. The coordinator qualifies the integrated graph and the protected
+owner-dialog/UOA enrollment journey described in
+[native execution authority](../../plans/2026-11-07-t3-coding-sessions/native-execution-authority.md).
+
+The same task includes secret-read receipt signature/binding/recipient/deadline
+and unsealed-authority fixtures, plus PostgreSQL graph/environment-index race,
+expiry, substitution and immutability cases. These require additive migration
+`20261108011005_t3_execution_secret_reads` and regenerated Prisma. They exercise
+backend verification and storage only; they do not establish a live native
+secret-read producer or noninteractive tool execution. The initial worker
+checkpoint authored these fixtures without running them.
+
+### T3 native execution intake
+
+`pnpm exec turbo run test:t3-session-broker --filter=@nessie/executor-manage --filter=@nessie/api --concurrency=1`
+includes the opaque phase signer, strict machine envelope, actual PostgreSQL
+daemon-key/purpose/epoch rejection and human enrollment HTTP boundaries. Export
+the isolated migrated `DATABASE_URL`; database skips are not coverage. The new
+fixtures are authored and unrun under SOURCE/TINY. Canonical native authority
+producers/migration10000 and protected execution schemas must be integrated first.
+The [broker contract](../../plans/2026-11-07-t3-coding-sessions/broker-intake.md#native-execution-phase-intake)
+records remaining original-graph composition and installed manual qualification.
+
+### T3 native execution destination
+
+`pnpm exec turbo run test:t3-session-runtime --filter=@nessie/executor --concurrency=1`
+covers destination scope recognition, strict metadata, file-selector refusal and
+drained cleanup alongside the original SQLite preclaim cases. The actual outbox
+cases compare all 14 physical fields, including lease expiry, and refuse live
+schema changes after cached reads or candidate preparation. Set the dedicated
+external `T3_RUNTIME_FIXTURE_ROOT`; retain the normal build prerequisite.
+
+On Windows Maxis, run `cargo test --locked --manifest-path executor/windows-common/Cargo.toml -- --test-threads=1`,
+then the same command with `executor/service-windows/Cargo.toml` and
+`executor/native/Cargo.toml`, serially. These exercise actual destination writer,
+namespace/file handles, mutable SQLite contents, sender-close duplication and
+graph-process retirement/clearance. Metadata doubles establish no native grant.
+The service's pending-row cases use its own actual read-only SQLite transaction,
+verify VFS main/WAL identity and required sidecars, and reject schema/private-table/
+write/extension/namespace substitution without releasing raw payloads or errors.
+They return unsigned observations and prove no parent-operation edge or grant.
+The original-capture cases additionally match live captured parent/message/run/
+release IDs against actual accepted receipts and run events, rejecting pruned/
+duplicate/ambiguous records, wrong correlation and sequence order. Runtime cases
+exercise the actual original recorder against a metadata-only channel double,
+including retirement, immutable arguments, cancellation joins and uncertain-close
+source invalidation. Neither case family establishes a signature or claim grant.
+The direct volume-path probe and signed installed limits are recorded in
+[execution resources](../../../executor/docs/t3-execution-resources.md#native-execution-destination-ownership)
+and [integration qualification](../t3-integration-qualification.md#native-destination-ownership-9-november-2026).
+
+### T3 finite original SQL preclaims
+
+Run `pnpm exec turbo run test:t3-environment-authority test:t3-session-broker
+--filter=@nessie/executor-manage --concurrency=1` with the dedicated migrated
+`DATABASE_URL`, regenerated Prisma and additive `11006`. The new crypto/context
+cases verify enrolled exact bytes, original message/parent, Graph/custody,
+observation deadline, persisted evidence matching and unsealed signer/consumer
+refusal. Actual PostgreSQL cases cover immutable Graph/effect/BIGINT-attempt
+identity, concurrent issuance, replacement/expiry, FK/window constraints and
+parent-only cleanup. They do not simulate a successful enrolled production grant.
+
+The public `test:t3-session-runtime` and `test:t3-session-broker` tasks cover the
+actual SQLite monotonic deadline after transaction waits, unknown trigger
+refusal, false host/source rejection, cancellation joins, command-read wake
+preservation, finite relay ports and exact HTTP evidence/deadline checks with
+no retries. Run source-engine and request-source gates for the shared original
+function and declaration changes. Use the preceding locked Windows Cargo gates
+for the shared Unicode claim identity and native/service consumers. The
+[preclaim contract](../../../executor/docs/t3-execution-preclaims.md) records the
+remaining signed installed positive journey and reconciliation requirements.
+
+### T3 original lifecycle mutations
+
+Run `pnpm exec turbo run test:t3-session-engine test:t3-session-runtime
+--filter=@nessie/t3-session-source --filter=@nessie/executor --concurrency=1`.
+Export the dedicated `DATABASE_URL`, `TZ=UTC` and external
+`T3_RUNTIME_FIXTURE_ROOT`, and retain the actual build prerequisites. The new
+cases wrap original SQLite/outbox methods with explicitly synthetic owners:
+refusal leaves all physical fields unchanged; skipped/repeated/escaped actions
+and promoted errors refuse; detached transactions roll back and join cleanup;
+startup refusal still invokes provider shutdown while refusing shutdown SQL.
+Strict NodeNext/Bundler consumers require `SessionLifecycleAuthority` for
+executing composition and prove passive reads do not require it. An ordinary
+package-interface activation probe must refuse that missing owner before SQL or
+provider construction. These tests establish no enrolled positive recovery
+authority; see the [lifecycle contract](../../../executor/docs/t3-lifecycle-authority.md).

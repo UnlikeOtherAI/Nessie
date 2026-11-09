@@ -374,7 +374,7 @@ execute-only request. It does not prove authenticated issuance or source access.
 No install, build, typecheck, test suite, database, server, browser or provider
 journey has run for this checkpoint. Only bounded built-in source parsing and
 whitespace checks are permitted. The parent will qualify the combined integrated
-graph; this worker has no heavy lane. The [focused gate entry](../../testing/focused-gates.md#coding-session-mcp-adapters)
+graph; this worker has no heavy lane. The [focused gate entry](../../testing/focused-gates/t3-sessions.md#coding-session-mcp-adapters)
 records the qualification commands and registration dependencies. Consent UI
 verification and matching base/final screenshot evidence remain pending; no
 screenshots or rendered-success claims are part of this source checkpoint.

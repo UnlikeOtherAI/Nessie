@@ -28,6 +28,9 @@
       "@nessie/t3-session-source/client": [
         "../executor/packages/t3-session-source/dist/engine-types/client.d.ts"
       ],
+      "@nessie/t3-session-source/claude-sdk": [
+        "../executor/packages/t3-session-source/dist/claude-sdk/runtime.d.ts"
+      ],
       "@unlikeotherai/billing-statement-protocol": [
         "../packages/billing-statement-protocol/dist/index.d.ts"
       ],
