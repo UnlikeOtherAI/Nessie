@@ -20,13 +20,19 @@ import { CONVERSATION_ID, ID, REQUESTS, REVIEWER } from './mock-data'
  * Outbox route the mock does not know, are page errors.
  *
  * Switches (`state=`): empty (no agent has prepared anything), held (sending
- * The Plough Inn's text finds the number held by someone else).
+ * The Plough Inn's text finds the number held by someone else), changed
+ * (another reviewer saves a message just before this one's first edit), and
+ * unsaved (every edit fails on the server).
  */
+
+/** The other reviewer's subject in `state=changed`. */
+export const OTHER_SUBJECT = 'A word from another reviewer'
 
 const ROOT = '/api/comms/outbox'
 
 class Refusal extends Error {
-  constructor(readonly status: number, readonly code: OutboxErrorCode | 'NOT_FOUND' | 'VALIDATION_ERROR',
+  constructor(readonly status: number,
+    readonly code: OutboxErrorCode | 'INTERNAL_ERROR' | 'NOT_FOUND' | 'VALIDATION_ERROR',
     readonly details?: Record<string, unknown>) {
     super(code)
   }
@@ -52,8 +58,10 @@ const countsOf = (items: readonly OutboxItem[]): OutboxViewCounts => {
   return counts
 }
 
-export const installOutboxApi = (seed: readonly OutboxItem[], options: { held?: boolean } = {}): void => {
+export const installOutboxApi = (seed: readonly OutboxItem[],
+  options: { changed?: boolean; held?: boolean; unsaved?: boolean } = {}): void => {
   let items = seed.map((item) => ({ ...item }))
+  let changedByOther = false
   const at = () => new Date().toISOString()
   const find = (id: string): OutboxItem => {
     const found = items.find((item) => item.id === id)
@@ -96,6 +104,11 @@ export const installOutboxApi = (seed: readonly OutboxItem[], options: { held?: 
     } },
     { method: 'PATCH', pattern: /^\/items\/([^/]+)$/, handle: (match, body) => {
       const input = parse(OutboxItemUpdateSchema, body, 'An edit')
+      if (options.unsaved) throw new Refusal(500, 'INTERNAL_ERROR')
+      if (options.changed && !changedByOther) {
+        changedByOther = true
+        write(match[1]!, (item) => ({ ...item, message: { ...item.message, subject: OTHER_SUBJECT } }))
+      }
       answerable(find(match[1]!), input.expectedRevision, ['to_review'])
       return write(match[1]!, (item) => ({ ...item, message: input.message }))
     } },

@@ -31,12 +31,15 @@ import '../../src/styles.css'
  *                  /fixture/card (the request card), /fixture/conversation (the Inbox doorway)
  *   state=empty    a team whose agents have prepared nothing yet
  *   state=held     sending The Plough Inn's text finds the number held by someone else
+ *   state=changed  another reviewer saves a message just before this one's first edit
+ *   state=unsaved  every edit fails on the server
  *   theme=<name>   the admin theme, `nessie` by default
  */
 
 const params = new URLSearchParams(window.location.search)
 const state = params.get('state')
-installOutboxApi(state === 'empty' ? [] : ITEMS, { held: state === 'held' })
+installOutboxApi(state === 'empty' ? [] : ITEMS,
+  { changed: state === 'changed', held: state === 'held', unsaved: state === 'unsaved' })
 
 /** The admin's Clients column beside the page, so the Outbox is seen where it lives: above the Inbox. */
 const Shell = ({ children }: { children: ReactNode }) => {

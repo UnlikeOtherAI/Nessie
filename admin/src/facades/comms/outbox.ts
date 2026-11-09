@@ -104,16 +104,22 @@ const itemOf = (value: unknown): OutboxItem => OutboxItemSchema.parse(value)
 
 type Answer = { id: string; expectedRevision: number }
 
-/** A person's edit while it waits; lands only the item, so typing never reorders the list. */
+/**
+ * A person's edit while it waits; lands only the item, so typing never
+ * reorders the list. A refused edit refreshes, so a version somebody else
+ * saved is what the reviewer reads next.
+ */
 export const useUpdateOutboxItem = () => {
   const api = useApiClient()
   const client = useQueryClient()
+  const refresh = useRefreshOnError()
   return useMutation({
     mutationFn: async ({ id, ...body }: Answer & { message: OutboxMessage }) => {
       const item = itemOf(await api.patch(itemPath(id), body))
       client.setQueryData(customerCommsKeys.outboxItem(id), item)
       return item
     },
+    onError: refresh,
   })
 }
 
