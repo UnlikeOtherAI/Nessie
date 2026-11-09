@@ -668,3 +668,18 @@ Connection-interface fault cases cover cleanup failure across acquisitions and
 an uncertain response after actual COMMIT. They must retain failure, avoid
 transaction retries and allow reuse only after cleanup succeeds on the same
 connection. See [the qualification record](../t3-integration-qualification.md#atomic-process-loss-recovery-9-november-2026).
+
+The original scoped global row plans and independent held reader follow
+[process-loss plans](../../../executor/docs/t3-process-loss-plans.md). The same
+runtime gate covers complete-set matching, schema/size refusal, expiry behind
+the writer lock and preparing-Scope cancellation. Both prepared recovery and
+pending claims must refuse incoming foreign keys and writer-local TEMP triggers
+before modifying any table. Keep the shared original/native JSON fixture.
+
+On Windows Maxis, run locked Cargo tests on `windows-common/Cargo.toml` filtered
+to `execution_process_loss` and `execution_pending_effect`, and on
+`service-windows/Cargo.toml` filtered to `destination::read`. Check service and
+native manifests too. These qualify the readonly components and transport
+consumers; installed graph authentication and positive lifecycle signing remain
+separate acceptance. Record the actual Markdown CLI entry
+`markdownlint-cli2-bin.mjs` and baseline findings; loading its library is no check.

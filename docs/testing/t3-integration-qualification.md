@@ -4,6 +4,72 @@ The production goal remains active. No final PR, production promotion, signed
 candidate installation or positive native execution journey is established by
 this record. Source checkpoint reports retain their original verification limits.
 
+## Observed process-loss row plans, 9 November 2026
+
+Public `d50d7244acd58261e56761cd646290a0300b9c3d` adds the actual original
+scoped `prepareProcessLoss` and `reconcilePreparedProcessLoss` interfaces.
+They retain the complete global row set and consume the same original atomic
+transaction only if every physical field and affected-set membership matches.
+Scope closure joins SQL cleanup; wall/monotonic expiry, replay, schema changes
+and unsupported sizes refuse completely. Plans remain data, not permission.
+
+The fixed resource companion/SYSTEM service now reads the held destination
+through its independent readonly VFS. It returns unsigned digest/count facts
+without raw payloads/errors. Pending-effect and process-loss readers share the
+same native physical-row decoder and digest. The existing inspection context
+connects the original outbox to that reader, recognizing the opaque original
+graph/request/delivery before and after matching, without rebuilding the engine,
+source connection, destination writer or Layer memo map.
+
+An actual retained probe exposed an out-of-plan foreign-key cascade. The shared
+schema guard now rejects incoming foreign keys and writer-local TEMP triggers
+for both prepared recovery and existing pending-effect claims. The native reader
+rejects persisted trigger/FK inputs. The corrected probe refuses and leaves
+both tables unchanged; no failed fixture was reset.
+
+On Maxis/Windows 11, Node 24.19.0, pnpm 10.22.0 and TypeScript 5.9.3:
+
+| Check | Observed result |
+| --- | --- |
+| Public source/protocol/support/CLI build | Six tasks passed |
+| Final CLI build | Passed |
+| Runtime Turbo gate | 167 passed, zero skips |
+| Engine/producer/privacy-source gates | 14 / 11 / 14 passed, zero skips |
+| Ordinary composite | 470 inputs; 77 contracts; zero implementations |
+| Locked common Cargo tests | Five selected tests passed |
+| Locked service reader Cargo tests | 13 selected tests passed |
+| Service/native Cargo checks | Passed, with existing service warnings |
+| Package-interface probes | Exact plan, refusal and cascade passed |
+| Scoped source/fixture lint | Passed |
+| New public guide, real Markdown CLI | Passed |
+
+Cargo still reports the existing unused launch-home exports/accessors warnings.
+Full warning-free native qualification remains open. The real Markdown CLI is
+`markdownlint-cli2-bin.mjs`: earlier commands loaded the library entry and did
+not perform style checking. This corrects that earlier claim, including the
+atomic-recovery table below. The new guide has zero findings. Three touched
+existing public guides have 14 baseline MD013 findings, zero new; one prior
+long line was wrapped. Compiler, runtime and native evidence is unaffected.
+The three touched private guides retain 61 baseline Markdown findings, zero new;
+their complete style check remains unqualified.
+
+The ten-family source manifest has 354 extraction and 48 privacy operations;
+combined SHA-256 is
+`6d81ad983e030411a5a9c8024f3d41c5b0e44034d811d3508169e0ffe3c924c7`.
+Serial compilers used at most 5120 MiB and runners at most 512 MiB. The isolated
+`DATABASE_URL` was exported; no PostgreSQL tests ran. Evidence uses
+`process-loss-plan-*` and is copied, including initial failures, to
+`D:\BuildArtifacts\nessie\t3-7a4698a9-verification\process-loss-plans-20261109`.
+
+This is component qualification and matching input evidence. The positive
+installed authenticated graph path is unverified. No new private API/worker
+compiler, provider, browser, signed install or production journey ran. The full
+lifecycle authority producer remains absent: original projection/event repair,
+legacy import, delegated recovery and shutdown preparation still need complete
+observations and current authority. Other original activation hosts and packaged
+Node 22 remain unfinished. Production `open` still refuses, and indexed executor
+`7bfc7da24ecc5908004c367e6f21121ad3c83bd8` remains unchanged.
+
 ## Atomic process-loss recovery, 9 November 2026
 
 Public `d872913b9ce59fb2f84a4a6b1633015c90cf1bb6` fixes the actual original
@@ -31,7 +97,8 @@ On Maxis, Windows 11, Node 24.19.0, pnpm 10.22.0 and TypeScript 5.9.3:
 | Privacy-source Turbo suite | 14 passed, zero skips |
 | Ordinary composite | 470 inputs; 77 contracts; zero implementations |
 | Separate package-interface SQL probes | Success, second-UPDATE and COMMIT failure passed |
-| Scoped source/fixture lint and public guide Markdown | Passed |
+| Scoped source/fixture lint | Passed |
+| Markdown CLI | Reported command did not run it; corrected above |
 | Markdown structure gate | 1337 tracked documents passed |
 
 The nine cases cover the complete effect/status matrix, second-UPDATE failure,

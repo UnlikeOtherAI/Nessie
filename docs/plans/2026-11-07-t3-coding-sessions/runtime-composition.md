@@ -1,5 +1,25 @@
 # Runtime composition handoff
 
+## Root process-loss evidence checkpoint, 9 November 2026
+
+Public `d50d7244acd58261e56761cd646290a0300b9c3d` now supplies the scoped
+original global outbox plan, exact conditional transaction and independent held
+native row observation. The existing inspection context matches both through
+the same original outbox, SQL destination and memo/scope owner, without activating
+hosts. Incoming foreign keys and writer-local TEMP triggers cannot cause
+unplanned mutations in either prepared recovery or existing pending claims.
+
+Six public build tasks, 206 focused JavaScript tests, five common and 13 service
+reader Cargo tests passed on Maxis. Service/native checks passed with the
+existing launch-home warnings. See [qualification](../../testing/t3-integration-qualification.md#observed-process-loss-row-plans-9-november-2026)
+and [the public contract](../../../executor/docs/t3-process-loss-plans.md).
+
+These unsigned facts supply no lifecycle permission. The whole original
+startup/recovery/shutdown authority producer, other real activation hosts and
+installed journeys remain required. Production `open` still refuses. The indexed
+executor remains `7bfc7da24ecc5908004c367e6f21121ad3c83bd8`. Earlier tranche
+reports below keep their historical source-only verification limits.
+
 ## Selected original registry and Codex host checkpoint
 
 Public `bb50ed0a8e6c266bf9c3b81dabcaeb45de2f0cec` is pushed on
