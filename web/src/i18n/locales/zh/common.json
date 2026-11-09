@@ -46,6 +46,10 @@
           "label": "带浏览器的智能体",
           "summary": "登录一次账户；无论有没有连接器，智能体都能在任何网站中工作。"
         },
+        "development": {
+          "label": "软件开发",
+          "summary": "CTO 智能体编写工单，并在你自己的电脑上完成开发。"
+        },
         "industries": {
           "label": "行业",
           "summary": "密室逃脱、餐厅、建筑师、建筑商、啤酒厂等。"
@@ -95,6 +99,7 @@
       "crm": "CRM 与客户渠道",
       "employees": "数字员工",
       "browsers": "带浏览器的智能体",
+      "development": "软件开发",
       "industries": "行业"
     },
     "documentation": {
@@ -143,6 +148,11 @@
       "title": "像任何人一样使用浏览器的智能体",
       "summary": "登录一次账户，智能体就能在你的企业使用的任何网站中工作，无论有没有连接器。"
     },
+    "development": {
+      "navLabel": "软件开发",
+      "title": "用 CTO 智能体和你自己的电脑做软件开发",
+      "summary": "智能体编写工单，用 Claude Code 或 Codex 在你的电脑上完成开发，而每个编程会话都由你在 Dev 中回应。"
+    },
     "siteAgents": {
       "navLabel": "网站智能体设置",
       "title": "网站智能体工具箱",
@@ -167,6 +177,11 @@
       "navLabel": "MCP",
       "title": "MCP 与已连接的工具",
       "summary": "将 Nessie 连接到 MCP 服务器，并配对外部智能体，使其能以你的身份在 Nessie 中工作。"
+    },
+    "developmentGuide": {
+      "navLabel": "开发",
+      "title": "开发",
+      "summary": "设置 CTO 智能体，把工单发送到你的电脑，并在 Dev 中查看和回应编程会话。"
     },
     "executors": {
       "navLabel": "Nessie Computer",

@@ -1,0 +1,206 @@
+{
+  "purpose": {
+    "title": "الغرض منه",
+    "text": "يجري العمل على البرمجيات في Nessie على أجهزة كمبيوتر توصّلها أنت. يكتب وكيل — عادةً الذي تسميه CTO — التذاكر وينظمها على لوحة المشروع، ويتولاها عندما تسندها إليه، وينجز العمل على أحد أجهزتك باستخدام Claude Code أو Codex أو برنامج آخر مثبّت هناك. تتابع كل جلسة برمجة مباشرةً وتجيب عما تسأله، من المتصفح أو من هاتفك."
+  },
+  "where": {
+    "title": "أين تجده",
+    "items": [
+      "<strong>وكيل CTO:</strong> افتحه من <strong>Agents</strong>، أو تحدث إليه في قناة مشروع هو عضو فيها.",
+      "<strong>مسارات عمل التذاكر:</strong> افتح لوحة المشروع، ثم <strong>Configure → Board settings… → Set up with Project Manager</strong>.",
+      "<strong>جلسات البرمجة:</strong> <strong>Dev</strong>، أسفل Projects في الشريط الجانبي. وتُفتح صفحة الجلسة نفسها من <strong>Admin › Computers</strong> ← جهاز ← <strong>Sessions</strong> ← <strong>Watch</strong>.",
+      "<strong>من يمكنه استخدام جهاز:</strong> <strong>Admin › Computers</strong> ← الجهاز ← <strong>Agents</strong> و<strong>People</strong>. ويعرض المشروع أجهزته تحت <strong>Settings › Computers</strong>."
+    ]
+  },
+  "before": {
+    "title": "قبل أن تبدأ",
+    "items": [
+      "ثبّت <strong>Nessie Computer</strong> على جهاز Mac أو PC أو Linux الذي يجب أن يعمل عليه العمل، ووصّله بفريقك. يرشدك <setup>دليل الإعداد</setup> خطوة بخطوة.",
+      "ثبّت على ذلك الجهاز مساعدي البرمجة الذين تريد أن يستخدمهم الوكلاء — Claude Code أو Codex أو أي أداة سطر أوامر أخرى — وسجّل الدخول إليهم، بالحساب نفسه الذي يعمل به Nessie Computer. على macOS وLinux تحتاج جلسات الطرفية أيضاً إلى tmux.",
+      "في Nessie Computer على ذلك الجهاز، افتح <strong>Access</strong> وأضف مجلد المشروع تحت <strong>Folders</strong>. يمكن لـClaude Code وCodex وT3 Code العمل فوراً؛ وأي برنامج آخر يسألك أولاً على الجهاز.",
+      "جهّز مشروعاً فيه لوحة للعمل. يمكن لأي عضو في المشروع تغيير إعدادات لوحته."
+    ]
+  },
+  "cto": {
+    "title": "إعداد وكيل CTO",
+    "intro": "CTO وكيل عادي في Nessie تنشئه وتسميه بنفسك؛ ولا يثبّته Nessie لك. صف له المهمة بكلمات بسيطة، فيخطط معك ويكتب التذاكر وينجز العمل البرمجي.",
+    "steps": [
+      "افتح <strong>Agents</strong>، واختر <strong>New agent</strong>، وصف المهمة لـ<strong>Agent Designer</strong> — مثلاً: «CTO يحوّل خططنا إلى تذاكر على لوحة Website وينفّذها على جهاز Mac الخاص بالبناء».",
+      "أضف الوكيل إلى قناة المشروع، ليتمكن من قراءة اللوحة والتحدث مع الفريق هناك.",
+      "في صفحة الجهاز، افتح <strong>Agents</strong> وشغّل CTO. تُحفظ التغييرات فوراً.",
+      "اطلب منه خطة في محادثته أو في قناة المشروع. يمكنه إنشاء التذاكر، وكتابة أوصافها وقوائم التحقق، ووضع التسميات عليها، ووضعها في العمود الصحيح."
+    ],
+    "operator": "لكي يعدّ CTO لك أيضاً المشاريع واللوحات والأعمدة والتسميات ومسارات عمل التذاكر، يمكن لمالك المؤسسة أو مسؤولها منحه صلاحية <strong>project operator</strong> — اطلب ذلك من Agent Designer أو من مساعدك الشخصي. عندها يتصرف بصلاحيات الشخص الذي يتحدث إليه تماماً، فقط في قناة مشروع هو عضو فيها، وليس أبداً في جداوله الخاصة أو عمله على التذاكر. ولا يمكنه تغيير من هو في المشروع أو من يمكنه استخدام جهاز."
+  },
+  "tickets": {
+    "title": "إرسال التذاكر إلى جهاز",
+    "intro": "يخبر مسار عمل التذاكر الوكيل بالتذاكر التي يعمل عليها، وكيف يعمل عليها، ومتى يتوقف. ويعدّه معك Project Manager.",
+    "steps": [
+      "افتح اللوحة، ثم <strong>Configure → Board settings…</strong>، واضغط <strong>Set up with Project Manager</strong>.",
+      "أخبر Project Manager بما يجب أن يحدث — مثلاً: «عندما تُسند تذكرة إلى CTO، نفّذها على جهاز، وافتح طلب سحب، وانقل التذكرة إلى Review». يعدّ مسار العمل ويقرؤه لك.",
+      "أسند تذكرة إلى CTO، أو انقلها إلى عمود يلتقط منه مسار العمل. يبدأ العمل فوراً: يعرض العمود <strong>Agent workflow: CTO</strong>، وتعرض التذكرة الوكيل وحالته ووقت بدئه.",
+      "يفتح الوكيل جلسة برمجة على أحد الأجهزة التي يمكنه استخدامها. وتظهر فوراً في <strong>Dev</strong>."
+    ],
+    "rules": "لا يبدأ عمل جديد إلا عندما يسند شخص تذكرة أو ينقلها إلى عمود التقاط. التذاكر التي ينشئها الوكيل أو ينقلها بنفسه لا تبدأ عملاً، فتنتظرك الخطة التي يكتبها CTO. نقل التذكرة إلى Done — أو إلى عمود النهاية الذي يحدده مسار العمل — ينهي العمل. ويمكنك أيضاً إعداد مسار عمل من صفحة الوكيل: <strong>Triggers → New trigger → Ticket change</strong>.",
+    "computers": "يُعرض على كل تشغيل كل جهاز متاح يمكن للوكيل استخدامه. وإذا لم يكن أي منها متصلاً، يمكن للوكيل اختيار جهاز آخر أو العودة لاحقاً، كما يقول مسار عمله. وفي محادثتك الخاصة مع CTO، يمكنك أيضاً أن تطلب منه ببساطة فعل شيء على أحد أجهزته؛ لا حاجة إلى تذكرة."
+  },
+  "dev": {
+    "title": "المتابعة والإجابة في Dev",
+    "intro": "يعرض <strong>Dev</strong> العمل البرمجي على كل جهاز يمكنك الوصول إليه: العمل الذي بدأه الوكلاء، والعمل الذي بدأته بنفسك. افتح جلسة لترى محادثتها، وفي نافذة أوامر عادية، شاشتها المباشرة.",
+    "sections": "للقائمة أربعة أجزاء. يعرض <strong>Computers</strong> كل جهاز ومقدار عملك عليه؛ افتح واحداً لترى قراءاته، وعلى أجهزتك الخاصة حدود Claude Code وCodex. و<strong>Active sessions</strong> هو ما يعمل، وفي أعلاه ما يحتاجك. أما <strong>Idle sessions</strong> و<strong>Finished sessions</strong> فتبدآن مطويتين.",
+    "rollout": "يصل Dev إلى الفرق على مراحل. إذا لم تره بعد في شريطك الجانبي، فافتح <strong>Admin › Computers</strong>، واختر الجهاز، ثم <strong>Sessions ← Watch</strong>: إنها الصفحة نفسها بالأزرار نفسها."
+  },
+  "answer": {
+    "title": "أجب عما تسأله الجلسة",
+    "intro": "يتوقف مساعدو البرمجة ليسألوا قبل تشغيل أمر أو تغيير ملفات أو استخدام أداة، أو عندما يحتاجون إلى إجابة أو مفتاح. كل سؤال بطاقة في نهاية محادثة الجلسة.",
+    "steps": [
+      "افتح الجلسة من <strong>Active sessions</strong>. يعرض سطرها <strong>Needs approval</strong> أو <strong>Has a question</strong> أو <strong>Asks for a secret</strong>.",
+      "اقرأ البطاقة: الأمر الدقيق والمجلد، أو الملفات مع <strong>Show the changes</strong>، أو السؤال.",
+      "اضغط أحد الأزرار التي يقدمها المساعد. تبيّن البطاقة متى قبل الجهاز إجابتك.",
+      "لتوجيهه بدلاً من ذلك، اكتب في حقل الرسالة واضغط <strong>Send</strong>. وما دامت موافقة تنتظر، يصبح اسم الزر <strong>Decline and send</strong>: يرفض الطلب ويعطي المساعد رسالتك بوصفها تعليمته التالية."
+    ],
+    "headers": {
+      "asks": "عندما يطلب",
+      "answer": "يمكنك"
+    },
+    "rows": [
+      {
+        "asks": "تشغيل أمر",
+        "answer": "<strong>Approve</strong> أو <strong>Approve for this session</strong> أو <strong>Decline</strong> أو <strong>Stop the turn</strong>"
+      },
+      {
+        "asks": "تغيير ملفات",
+        "answer": "تفحّصها باستخدام <strong>Show the changes</strong>، ثم تجيب كما في الأمر"
+      },
+      {
+        "asks": "استخدام أداة",
+        "answer": "<strong>Allow</strong> أو <strong>Allow for this session</strong> أو <strong>Decline</strong>"
+      },
+      {
+        "asks": "الإجابة عن أسئلة",
+        "answer": "تختار إجابة أو تكتبها، وتتنقل باستخدام <strong>Previous</strong> و<strong>Next</strong>، ثم <strong>Submit</strong>"
+      },
+      {
+        "asks": "الحصول على سرّ، مثل مفتاح API",
+        "answer": "الصقه في حقله الخاص واحفظه. يذهب مباشرة إلى الجهاز، ولا يظهر أبداً في المحادثة، ولا يحتفظ به Nessie"
+      }
+    ],
+    "alerts": "تعرف بذلك حتى وأنت في مكان آخر: إشعار مع <strong>Open session</strong> ما دام Nessie مفتوحاً، وإدخال في جرسك عندما تنتظرك جلسة على جهازك، أو تنهي دورها، أو تفشل، أو تُغلق. يشغّل <strong>Settings › Notifications › Coding sessions</strong> الإشعارات الفورية على أجهزتك أو يوقفها."
+  },
+  "words": {
+    "title": "معنى الكلمات",
+    "headers": {
+      "word": "على الشاشة",
+      "meaning": "ما يعنيه"
+    },
+    "rows": [
+      {
+        "word": "Needs you",
+        "meaning": "تنتظر الجلسة إجابتك أو رسالتك التالية."
+      },
+      {
+        "word": "Running",
+        "meaning": "تبدأ أو تعمل. لا شيء عليك فعله."
+      },
+      {
+        "word": "Idle",
+        "meaning": "محادثة محفوظة لا يرى الجهاز حالتها المباشرة، وغالباً ما تكون قد بدأت خارج Nessie."
+      },
+      {
+        "word": "Finished",
+        "meaning": "مقاطَعة أو فاشلة أو مغلقة."
+      },
+      {
+        "word": "Waiting for approval in Codex",
+        "meaning": "السؤال تابع لنافذة البرنامج نفسه على ذلك الجهاز. أجب عنه هناك."
+      },
+      {
+        "word": "started outside Nessie",
+        "meaning": "بدأتَ أنت أو شخص آخر هذه الجلسة على الجهاز نفسه."
+      },
+      {
+        "word": "Read only",
+        "meaning": "الجلسة مشاركة معك. وحده الشخص الذي وصّل الجهاز يمكنه الإجابة أو إرسال مدخلات."
+      },
+      {
+        "word": "Paused on the computer",
+        "meaning": "أوقفه مالكه مؤقتاً في Nessie Computer. ينتظر العمل حتى يستأنفه هناك."
+      },
+      {
+        "word": "Turned off",
+        "meaning": "متوقف في Nessie. لا يمكن للوكلاء استخدامه حتى يعيد أحدهم تشغيله."
+      },
+      {
+        "word": "Not answering",
+        "meaning": "الجهاز في وضع السكون أو Nessie Computer لا يعمل. تنتظر الإجابات حتى يعاود الاتصال."
+      }
+    ]
+  },
+  "existing": {
+    "title": "جلسات Claude Code وCodex الموجودة أصلاً على جهازك",
+    "text": "يجد Nessie أيضاً محادثات Claude Code وCodex التي بدأتها بنفسك على جهاز موصول. تظهر في Dev مع علامة <strong>started outside Nessie</strong>، وعادةً ضمن Idle، لأن الجهاز لا يعرف دائماً إن كانت تعمل. ويمكن للوكلاء الذين لديهم وصول إلى ذلك الجهاز قراءتها وإرسال رسالة إليها.",
+    "switch": "المفتاح على الجهاز: في Nessie Computer، <strong>Access → Coding assistants → Let agents read and message your Claude Code and Codex conversations</strong>. إيقافه يترك المحادثات تعمل.",
+    "send": "مراسلتها تجريبية: يضيف <strong>Queue for Codex</strong> رسالتك إلى طابور Codex، ويصل <strong>Send to Claude</strong> إلى جلسة Claude Code معدّة لتلقي الرسائل من Nessie. لا يستطيع Nessie في أي منهما تأكيد وقت قراءتها. والطلب الذي ينتظر في مثل هذا البرنامج يُجاب عنه في ذلك البرنامج."
+  },
+  "sharing": {
+    "title": "مشاركة جهاز",
+    "intro": "يبدأ الجهاز ملكاً لك وحدك. شاركه من صفحته في <strong>Admin › Computers</strong>، أو من القائمة <strong>Access</strong> بجانبه في القائمة.",
+    "steps": [
+      "في <strong>People</strong>، شغّل <strong>Everyone in</strong> فريقك، أو اختر <strong>Add people</strong> وأعطِ كل شخص <strong>Can use</strong> أو <strong>Admin</strong>.",
+      "تحت <strong>Projects</strong>، اختر <strong>Add a project</strong> ليتمكن أعضاؤه من استخدام الجهاز لعمل ذلك المشروع.",
+      "في <strong>Agents</strong>، شغّل كل وكيل يمكنه استخدامه."
+    ],
+    "who": "يستطيع من يمكنهم استخدام جهاز تشغيل أي وكيل مسموح به عليه لعملهم الخاص. ويدير <strong>Admin</strong> أيضاً وكلاءه ومشاركته ودورة حياته. والمشاركة مع الفريق أو مشروع تتيح أيضاً لمسؤولي الفريق إدارته. استخدام جهاز لا يفتح محادثات الآخرين عليه.",
+    "drive": "تعمل كل جلسة على جهاز باسم الشخص الذي وصّله. هذا الشخص يجيب عن طلباتها ويرسل إليها المدخلات ويغلقها. أما الأشخاص الذين تُشارك معهم جلسة فيقرؤون المحادثة والبطاقات، دون أزرار."
+  },
+  "pause": {
+    "title": "إيقاف جهاز مؤقتاً أو إطفاؤه",
+    "headers": {
+      "action": "الإجراء",
+      "where": "أين",
+      "effect": "ماذا يفعل"
+    },
+    "rows": [
+      {
+        "action": "<strong>Pause</strong> / <strong>Resume</strong>",
+        "where": "Nessie Computer، في شريط القوائم أو منطقة الإشعارات",
+        "effect": "لا يبدأ الوكلاء أي شيء جديد على هذا الجهاز. ويكتمل العمل الذي بدأ بالفعل. يعرض Nessie <strong>Paused on the computer</strong>. يمكنك إيقاف فريق واحد أو كل الفرق."
+      },
+      {
+        "action": "<strong>Turn off for now</strong> / <strong>Turn on</strong>",
+        "where": "Nessie، قائمة الجهاز <strong>Turn off or remove</strong>",
+        "effect": "لا يرسل Nessie أي عمل إلى الجهاز حتى يُعاد تشغيله."
+      },
+      {
+        "action": "<strong>Disconnect</strong> أو <strong>Remove from Nessie</strong>",
+        "where": "Nessie، القائمة نفسها",
+        "effect": "ينهي الاتصال نهائياً. وصّل الجهاز من جديد لاستخدامه."
+      }
+    ]
+  },
+  "good": {
+    "title": "من المفيد معرفته",
+    "items": [
+      "<strong>تعمل البرامج باسمك.</strong> مساعد البرمجة الذي يشغّله وكيل يعمل بحساب مالك الجهاز، مع ملفاته وتسجيلات دخوله. تقرر قواعد البرامج في Nessie Computer أي البرامج يمكنها البدء؛ ولا تحدّ مما يفعله البرنامج بعد ذلك.",
+      "<strong>القواعد موجودة على الجهاز.</strong> تُضبط المجلدات والبرامج والمواقع والتطبيقات المحلية في Nessie Computer ولا مكان آخر. ويقرر Nessie أي الأشخاص والوكلاء في الفريق يمكنهم استخدام الجهاز.",
+      "<strong>الطرفيات تُشاهَد ولا يُكتب فيها.</strong> تعرض نافذة الأوامر العادية شاشتها المباشرة في Nessie؛ ولا يستطيع أحد الكتابة فيها من Nessie.",
+      "<strong>كل فريق قائم بذاته.</strong> الجهاز الموصول بفريق لا يظهر أبداً في فريق آخر، حتى للشخص نفسه.",
+      "<strong>المشاهدة لا تبدأ شيئاً.</strong> فتح جلسة يقرؤها فقط. ووحده الشخص الذي وصّل الجهاز يمكنه ضغط <strong>Close</strong>."
+    ],
+    "more": "لمعرفة كيف يحمي Nessie Computer الجهاز، راجع <computers>Nessie Computer</computers>. ولتثبيته، راجع <setup>إعداد Nessie Computer</setup>. وللصورة الكاملة، اقرأ <article>تطوير البرمجيات مع Nessie</article>."
+  },
+  "figures": {
+    "session": {
+      "alt": "جلسة برمجة في Dev: قائمة الجلسات على اليسار، وعلى اليمين Claude Code يطلب تشغيل اختبارات المشروع، مع Approve وApprove for this session وDecline وStop the turn.",
+      "caption": "جلسة تنتظر الموافقة. تعرض البطاقة الأمر الدقيق والمجلد الذي يعمل فيه."
+    },
+    "phone": {
+      "alt": "بطاقة الموافقة نفسها على هاتف، مع الأمر والأزرار الأربعة.",
+      "caption": "الإجابة نفسها من الهاتف."
+    },
+    "people": {
+      "alt": "علامة التبويب People لجهاز في Nessie: مفتاح لكل من في الفريق، والمالك وشخص لديه Can use، ومشروع.",
+      "caption": "يحدد People من يمكنه استخدام الجهاز؛ ويحدد Agents أي الوكلاء."
+    }
+  }
+}

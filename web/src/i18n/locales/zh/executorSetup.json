@@ -30,6 +30,7 @@
       "Nessie 会显示电脑的名称和系统。如果这台电脑是你的，请点击 <strong>Connect</strong>。",
       "确认电脑在线，然后在其页面上选择哪些智能体和人员可以使用它。"
     ],
+    "next": "接下来，给它分派工作：<development>开发</development>介绍了如何让智能体使用这台电脑、向它发送工单并回应它的编程会话。",
     "another": "配对码十分钟后过期，且只能使用一次。如需连接另一个团队，请重新选择 <strong>Connect a team</strong>，或重复运行 <code>login</code>。每个团队都有自己的机器密钥、文件夹、程序规则和启动服务。",
     "permissions": "新团队可以运行 UnlikeOtherAI、Claude Code、Codex 和 T3 Code 的应用；其他任何程序都会先在电脑上询问你，你可以回答 Allow once、Always allow 或 Don’t allow。除非你将其关闭，否则电脑上安装的每个本地应用都可以使用。文件夹、程序、网站和本地应用只能在这台电脑上、在 Access 下设置，Nessie 无法更改它们。团队中哪些人员和智能体可以使用这台电脑，由 Nessie 决定。更改立即生效，无需重启。",
     "terminal": "在这台电脑上，智能体还可以在交互式终端中启动 Codex、Claude Code、Shell 或任何其他已安装的程序，但须符合该程序的规则。这些程序必须已安装，并在同一账户下登录；macOS 和 Linux 还需要 tmux。终端程序拥有操作系统账户的访问权限，其所在文件夹并非沙箱。沙箱化的 <code>command.run</code> 另外需要 <executors>访客运行时</executors>。"
