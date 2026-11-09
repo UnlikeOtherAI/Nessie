@@ -1,0 +1,118 @@
+{
+  "purpose": {
+    "title": "À quoi ça sert",
+    "text": [
+      "Une newsletter est un e-mail conçu, envoyé une fois à une liste de contacts, depuis votre propre boîte mail. Vous la construisez avec des blocs, la testez dans votre propre boîte, l’envoyez ou la programmez, puis voyez qui l’a ouverte, sur quoi on a cliqué et qui s’est désinscrit.",
+      "Les formulaires d’inscription et les formulaires de contact permettent à des personnes de rejoindre vos listes depuis votre site web. Un agent peut préparer une campagne pour vous, mais seule une personne l’envoie."
+    ]
+  },
+  "where": {
+    "title": "Où le trouver",
+    "items": [
+      "<strong>Clients</strong> › <strong>Newsletter</strong> comporte quatre lignes : <strong>Campagnes</strong>, <strong>Performance</strong>, <strong>Formulaires d’inscription</strong> et <strong>Paramètres</strong>.",
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>Formulaires de contact</strong> contient les formulaires par lesquels on vous écrit.",
+      "Ouvrez une liste de contacts et appuyez sur <strong>Envoyer une newsletter à cette liste</strong> ou <strong>Formulaire d’inscription pour cette liste</strong> : la liste est alors déjà choisie."
+    ]
+  },
+  "before": {
+    "title": "Avant de commencer",
+    "items": [
+      "Une boîte mail d’équipe pour envoyer, connectée sous <strong>Admin</strong> › <strong>Adresses e-mail</strong>. Les réponses y reviennent.",
+      "Une liste de contacts. Voir <lists>Contacts et CRM</lists>.",
+      "Votre adresse postale sous <strong>Newsletter</strong> › <strong>Paramètres</strong> › <strong>Envoi</strong>. Elle figure dans le pied de page de chaque e-mail."
+    ]
+  },
+  "campaign": {
+    "title": "Rédiger et envoyer une campagne",
+    "steps": [
+      "Allez dans <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Campagnes</strong> et appuyez sur <strong>Nouvelle campagne</strong>.",
+      "Donnez-lui un <strong>Nom</strong> pour votre équipe, choisissez les destinataires sous <strong>Envoyer à</strong>, sélectionnez une mise en page ou un modèle sous <strong>Partir de</strong>, puis appuyez sur <strong>Créer la campagne</strong>.",
+      "La page de la campagne liste ce qui manque encore sous <strong>Vérifier avant l’envoi</strong>. Choisissez l’adresse d’expédition sous <strong>De</strong> et rédigez l’<strong>Objet</strong> et le <strong>Texte d’aperçu</strong>.",
+      "Appuyez sur <strong>Rédiger l’e-mail</strong>. L’éditeur s’ouvre.",
+      "Ajoutez des blocs — <strong>Titre</strong>, <strong>Texte</strong>, <strong>Image</strong>, <strong>Bouton</strong>, <strong>Colonnes</strong> et d’autres — et réglez les polices et les couleurs sous <strong>Style de l’e-mail</strong>. L’enregistrement est automatique. Appuyez sur <strong>Terminé</strong> pour revenir.",
+      "Appuyez sur <strong>M’envoyer un test</strong> et lisez l’e-mail comme le fera un destinataire.",
+      "Appuyez sur <strong>Envoyer…</strong>. Nessie lit la liste et vous dit qui est écarté et pourquoi. Appuyez sur <strong>Envoyer à … personnes</strong>, ou utilisez <strong>Programmer…</strong> pour choisir une heure."
+    ],
+    "after": "Les e-mails partent à raison d’une vingtaine par minute. Un e-mail envoyé ne peut pas être rappelé, et une campagne envoyée ne peut pas être modifiée ; utilisez <strong>Dupliquer</strong> pour en démarrer une nouvelle à partir d’elle.",
+    "figure": {
+      "alt": "L’éditeur de newsletter avec un e-mail composé d’un titre, d’une image, d’un texte et d’un bouton, et la liste des blocs à côté.",
+      "caption": "L’éditeur : les blocs à gauche, l’e-mail tel qu’il sera au milieu."
+    }
+  },
+  "report": {
+    "title": "Voir les résultats d’une campagne",
+    "text": [
+      "Ouvrez une campagne envoyée. <strong>Vue d’ensemble</strong> montre combien de personnes ont ouvert, cliqué, se sont désinscrites et combien d’e-mails ont rebondi, chaque chiffre comparé à votre moyenne, les 24 premières heures, les liens cliqués et les raisons des départs. <strong>Destinataires</strong> liste chaque personne et ce qu’elle a fait, et <strong>Afficher</strong> restreint la liste, par exemple à tous ceux qui n’ont pas ouvert.",
+      "<strong>Renvoyer…</strong> renvoie la campagne aux personnes arrivées dans la liste depuis, ou à celles qui ne l’ont pas ouverte. <strong>Newsletter</strong> › <strong>Performance</strong> compare toutes vos campagnes sur la période de votre choix."
+    ],
+    "figure": {
+      "alt": "Le rapport d’une campagne envoyée, avec des vignettes pour les ouvertures, les clics, les désinscriptions et les rebonds, et un graphique des 24 premières heures.",
+      "caption": "Le rapport compare chaque campagne à votre moyenne."
+    }
+  },
+  "followUp": {
+    "title": "Laisser un agent assurer le suivi",
+    "text": [
+      "Sur une campagne, <strong>Qui assure le suivi</strong> désigne un agent, ou <strong>Personne</strong>. L’agent apprend, par lots, qui a ouvert, cliqué ou s’est désinscrit, et peut leur écrire. Tout ce qu’il veut envoyer attend l’approbation d’une personne. Définissez une valeur par défaut pour toutes les newsletters, ou une par liste, sous <strong>Paramètres</strong> › <strong>Qui assure le suivi</strong>."
+    ]
+  },
+  "signup": {
+    "title": "Collecter des inscriptions sur votre site web",
+    "steps": [
+      "Allez dans <strong>Newsletter</strong> › <strong>Formulaires d’inscription</strong> et appuyez sur <strong>Nouveau formulaire d’inscription</strong>.",
+      "Choisissez la liste que les inscrits rejoignent sous <strong>Les inscrits rejoignent</strong> — ou laissez le formulaire avoir sa propre nouvelle liste — et la <strong>Langue</strong>. Appuyez sur <strong>Créer le formulaire</strong>.",
+      "Dans l’onglet <strong>Formulaire</strong>, écrivez ce que dit le formulaire, ajoutez un champ prénom ou nom si vous le souhaitez, choisissez une <strong>Apparence</strong> et sélectionnez la boîte mail d’où part l’e-mail de confirmation.",
+      "Dans <strong>Ajouter à votre site</strong>, appuyez sur <strong>Copier le code</strong> et collez-le dans votre site web, ou partagez le <strong>Lien vers le formulaire</strong> hébergé par Nessie."
+    ],
+    "after": "Chaque inscription est confirmée par e-mail avant d’être prise en compte, si bien que personne n’est ajouté par quelqu’un qui aurait saisi son adresse. L’onglet <strong>Inscriptions</strong> montre chacune d’elles, signale celles qui sont jetables ou suspectes, et peut renvoyer la confirmation."
+  },
+  "contact": {
+    "title": "Recevoir des messages avec un formulaire de contact",
+    "steps": [
+      "Allez dans <strong>Contacts</strong> › <strong>Formulaires de contact</strong> et appuyez sur <strong>Nouveau formulaire de contact</strong>.",
+      "Choisissez la liste que les personnes rejoignent et la <strong>Langue</strong>, puis appuyez sur <strong>Créer le formulaire</strong>.",
+      "Dans l’onglet <strong>Formulaire</strong>, réglez les <strong>Champs</strong> — e-mail, nom, téléphone, message, choix, cases à cocher — et, sous <strong>Prévenir cette boîte mail</strong>, choisissez qui reçoit un e-mail pour chaque message.",
+      "Copiez le code depuis <strong>Ajouter à votre site</strong>, ou partagez le lien."
+    ],
+    "after": "Chaque message est conservé dans l’onglet <strong>Messages</strong>, et la personne est associée à une fiche de votre CRM ou ajoutée comme nouvelle fiche. La case marketing n’est jamais obligatoire. Une personne qui la coche reçoit un e-mail de confirmation, et les campagnes ne l’atteignent qu’après sa confirmation."
+  },
+  "words": {
+    "title": "Le sens des mots",
+    "terms": [
+      {
+        "term": "Brouillon",
+        "meaning": "Une campagne en cours de rédaction. Elle s’enregistre toute seule et rien n’est envoyé."
+      },
+      {
+        "term": "Programmée",
+        "meaning": "Elle part à l’heure indiquée. <strong>Annuler la programmation</strong> la remet en brouillon."
+      },
+      {
+        "term": "Envoi en cours",
+        "meaning": "Elle est en train de partir, avec le nombre d’e-mails déjà envoyés."
+      },
+      {
+        "term": "En pause",
+        "meaning": "Votre fournisseur de messagerie a demandé une pause, ou la boîte mail était injoignable. La page indique quand l’envoi reprend."
+      },
+      {
+        "term": "Écartés",
+        "meaning": "Sur la liste mais sans envoi : désinscrits, marketing refusé, déjà rebondis, sans adresse, ou adresse en double."
+      },
+      {
+        "term": "Accepte les inscriptions",
+        "meaning": "Le formulaire d’inscription fonctionne. Il s’arrête s’il n’a plus de liste ou de boîte mail pour la confirmation."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bon à savoir",
+    "items": [
+      "Chaque e-mail porte un pied de page avec un lien de désinscription pour la liste et pour toutes les newsletters de votre équipe. La désinscription est immédiate.",
+      "L’e-mail part dans la langue dans laquelle vous l’écrivez. Seul le pied de page suit la langue définie pour l’expéditeur.",
+      "Tous les membres de l’équipe peuvent écrire et envoyer aux listes de l’équipe, depuis une boîte mail qu’ils ont le droit d’utiliser.",
+      "Les images viennent d’un seul dossier de Documents, que vous choisissez sous <strong>Paramètres</strong> › <strong>Images</strong>.",
+      "Pour bloquer les robots sur vos formulaires, ajoutez Cloudflare Turnstile ou hCaptcha sous <strong>Paramètres</strong> › <strong>Protection anti-spam</strong>."
+    ]
+  }
+}

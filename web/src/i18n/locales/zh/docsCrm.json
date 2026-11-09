@@ -1,0 +1,115 @@
+{
+  "purpose": {
+    "title": "用途",
+    "text": [
+      "CRM 是您团队与合作的个人和企业的记录：他们的详细信息、生命周期阶段、您们的对话，以及您承诺的后续事项。每个向渠道发消息的人都会成为联系人，因此客户每次留言，记录都会自动充实。智能体以其所服务的人的身份，读取并更新同一份记录。"
+    ]
+  },
+  "where": {
+    "title": "在哪里找到",
+    "items": [
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>People</strong> 列出所有人。打开某一行，可以分别查看每个生命周期阶段。",
+      "在 <strong>Contacts</strong> 下，您还可以找到 <strong>Not in your CRM yet</strong>、<strong>Contact forms</strong>、您的 <strong>Lists</strong>，以及（如果有）<strong>Merge suggestions</strong>。",
+      "<strong>Clients</strong> › <strong>Businesses</strong> 包含 <strong>All</strong>（企业）以及 <strong>Locations</strong>（其门店、办公室和站点）。",
+      "在对话中，旁边的客户详细信息包含 <strong>Open person</strong>。"
+    ]
+  },
+  "before": {
+    "title": "开始之前",
+    "items": [
+      "您团队的 CRM 是 DeepCRM，会自动与您的团队关联。如果某个页面提示客户记录未设置，团队所有者或管理员可以点击 <strong>Check CRM connection</strong>，这会打开 DeepCRM 应用页面。"
+    ]
+  },
+  "add": {
+    "title": "添加联系人",
+    "text": [
+      "通过渠道留言的人会自动添加。要添加其他人，请点击 <strong>Contacts</strong> 旁边的 <strong>+</strong>，然后选择 <strong>Add contacts</strong>。"
+    ],
+    "steps": [
+      "在 <strong>How</strong> 下，选择 <strong>By hand</strong>、<strong>Import</strong> 或 <strong>Paste text</strong>。",
+      "导入时，选择来源：<strong>File</strong> 接受 CSV 或 Excel 文件，每人一行，并带有标题行；<strong>LinkedIn</strong> 接受从 LinkedIn 数据下载中获得的 Connections 文件，对话框会说明如何获取。在您的 Nessie 提供该功能时，您还可以读取 Mailchimp 受众，或粘贴任何包含人员的文本，然后点击 <strong>Find contacts</strong>。",
+      "可选：在 <strong>Add to list</strong> 下将所有人放入一个列表。",
+      "检查找到的人员，取消勾选您不想添加的人。不会向任何人发送消息，已是联系人的人也不会被重复添加。",
+      "点击 <strong>Add … contacts</strong>，然后点击 <strong>Done</strong>。"
+    ],
+    "figure": {
+      "alt": "Add contacts 对话框，包含 By hand、Import 和 Paste text，以及导入来源 File 和 LinkedIn。",
+      "caption": "手动添加联系人，从文件或 LinkedIn 导出中添加，或从粘贴的文本中添加。"
+    }
+  },
+  "lists": {
+    "title": "将人员分组到列表中",
+    "text": [
+      "列表是为某一目的而命名的一组联系人，例如研讨会嘉宾或电话名单。一个联系人可以属于多个列表，团队中的每个人都能看到这些列表。点击 <strong>Contacts</strong> › <strong>New list</strong> 旁边的 <strong>+</strong>，输入 <strong>Name</strong>，然后点击 <strong>Create list</strong>。使用各行上的 <strong>Add to list</strong> 添加人员。",
+      "在列表页面，您可以向其发起 <newsletters>新闻简报</newsletters> 或 <outreach>外展批次</outreach>。删除列表会将其中的人员保留为联系人。"
+    ]
+  },
+  "record": {
+    "title": "处理个人记录",
+    "text": [
+      "从 <strong>People</strong> 中打开某人。<strong>Overview</strong> 显示其身份、后续事项、最新备注以及关系。<strong>Timeline</strong> 是历史记录：点击 <strong>Add note</strong>，或对于通话、会议或电子邮件，点击 <strong>Log interaction</strong>。<strong>Conversations</strong> 列出您与其在各渠道上的所有对话，<strong>Details</strong> 则包含其字段。",
+      "如需稍后处理的事项，点击 <strong>Add follow-up</strong>；它会出现在 <strong>Clients</strong> › <strong>Tasks</strong> 中。如果想在记录变化时收到通知，请点击眼睛按钮并选择 <strong>Watch changes</strong>：说明哪些变化重要，以及是给您发消息还是告知智能体。"
+    ],
+    "figure": {
+      "alt": "CRM 中某人的记录，显示其详细信息、生命周期阶段、后续事项和最新备注。",
+      "caption": "个人记录：此人是谁、发生了什么、接下来要做什么。"
+    }
+  },
+  "businesses": {
+    "title": "企业和地点",
+    "text": [
+      "前往 <strong>Businesses</strong> › <strong>All</strong>，然后点击 <strong>Add business</strong>。企业记录包含 <strong>Details</strong>、<strong>Next steps</strong>、<strong>People</strong>、<strong>Locations</strong> 和 <strong>Relationships</strong>。在 <strong>Locations</strong> 下，<strong>Add location</strong> 可以记录门店、办公室或站点及其地址和电话。"
+    ]
+  },
+  "tidy": {
+    "title": "保持记录整洁",
+    "items": [
+      "<strong>Not in your CRM yet</strong> 列出了曾给您留言但尚无记录的人。点击 <strong>Link</strong> 将其关联到正确的人员，或点击 <strong>Create person</strong>。",
+      "<strong>Merge suggestions</strong> 显示两个看似为同一人的联系人及其原因 — 相同电话、相同电子邮件或相同姓名。点击 <strong>Review</strong>，选择保留哪一个，然后点击 <strong>Merge</strong>；<strong>Unmerge</strong> 可撤销合并。<strong>Not the same</strong> 会忽略该建议。",
+      "当客户在消息中提到新的信息 — 新同事、电话号码 — 时，<strong>Found in this message</strong> 区块会提供将其添加的选项。点击 <strong>Add</strong>，或将其忽略。",
+      "在 People 和 Businesses 顶部的 <strong>Fields</strong> 中，团队所有者或管理员可以添加自定义字段，例如会员编号或合同日期。"
+    ]
+  },
+  "words": {
+    "title": "术语含义",
+    "terms": [
+      {
+        "term": "Contact (联系人)",
+        "meaning": "通过已连接渠道留言的人，或您添加的人。"
+      },
+      {
+        "term": "People (人员)",
+        "meaning": "您 CRM 中的所有人，以及他们用于留言的电子邮件和电话号码。"
+      },
+      {
+        "term": "Not in your CRM yet (尚未进入 CRM)",
+        "meaning": "曾通过渠道留言，但您的 CRM 中尚无其人员记录的人。"
+      },
+      {
+        "term": "Business (企业)",
+        "meaning": "您向其销售的公司：潜在客户或客户。"
+      },
+      {
+        "term": "Location (地点)",
+        "meaning": "企业所拥有的场所：门店、办公室或站点。"
+      },
+      {
+        "term": "Lifecycle stage (生命周期阶段)",
+        "meaning": "按照您 CRM 自身的阶段划分，此人所处的位置，从潜在客户到正式客户。"
+      },
+      {
+        "term": "Merge suggestions (合并建议)",
+        "meaning": "两个可能是同一人的联系人。"
+      }
+    ]
+  },
+  "good": {
+    "title": "须知",
+    "items": [
+      "列表和联系人属于所选团队。您组织中的其他团队看不到它们。",
+      "合并联系人需要其所经过的每个渠道的管理者权限。",
+      "导入不会向任何人发送消息。只有在其记录中确认同意后，营销内容才会发送给相应的人。",
+      "记录监控使用您团队的积分，在变化出现时进行检查。"
+    ]
+  }
+}

@@ -8,8 +8,11 @@ import { GuideSections, type GuideFigure, type GuideSectionSpec } from './guide-
 // against the admin's Clients screens and their en-GB labels. The `/crm`
 // article sells the same ground and links here.
 
-const shot = (name: string, width: number, height: number): GuideFigure =>
-  ({ height, src: `/media/crm/${name}.webp`, width })
+const shot = (name: string, width: number, height: number, narrow?: GuideFigure): GuideFigure =>
+  ({ height, narrow, src: `/media/crm/${name}.webp`, width })
+
+/** A screen captured on a phone too: 390 by 844 at twice the density. */
+const phone = (name: string): GuideFigure => shot(`${name}-phone`, 780, 1688)
 
 /** The links a Clients guide sentence may carry, by tag. */
 const tags = linkTags({
@@ -29,7 +32,7 @@ const clientsSections: GuideSectionSpec<Keys<'docsClients'>>[] = [
   { id: 'where-to-find-it', key: 'where' },
   { id: 'before-you-start', key: 'before' },
   { id: 'dashboard', key: 'dashboard' },
-  { figure: shot('inbox-conversation', 1280, 800), id: 'answer-a-conversation', key: 'reply' },
+  { figure: shot('inbox-conversation', 1280, 800, phone('inbox-conversation')), id: 'answer-a-conversation', key: 'reply' },
   { id: 'agents-in-a-conversation', key: 'agents' },
   { id: 'translation', key: 'translate' },
   { id: 'saved-replies', key: 'savedReplies' },
@@ -48,7 +51,7 @@ const crmSections: GuideSectionSpec<Keys<'docsCrm'>>[] = [
   { id: 'before-you-start', key: 'before' },
   { figure: shot('add-contacts', 1280, 800), id: 'add-contacts', key: 'add' },
   { id: 'lists', key: 'lists' },
-  { figure: shot('person-record', 1280, 800), id: 'person-record', key: 'record' },
+  { figure: shot('person-record', 1280, 800, phone('person-record')), id: 'person-record', key: 'record' },
   { id: 'businesses-and-locations', key: 'businesses' },
   { id: 'tidy-records', key: 'tidy' },
   { id: 'what-the-words-mean', key: 'words' },
@@ -98,7 +101,7 @@ const outreachSections: GuideSectionSpec<Keys<'docsOutreach'>>[] = [
   { id: 'what-it-is-for', key: 'purpose' },
   { id: 'where-to-find-it', key: 'where' },
   { id: 'before-you-start', key: 'before' },
-  { figure: shot('outreach-review', 1280, 800), id: 'send-a-batch', key: 'batch' },
+  { figure: shot('outreach-review', 1000, 1000), id: 'send-a-batch', key: 'batch' },
   { id: 'follow-a-batch', key: 'delivery' },
   { id: 'templates', key: 'templates' },
   { figure: shot('outbox', 1280, 800), id: 'outbox', key: 'outbox' },

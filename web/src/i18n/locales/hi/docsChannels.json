@@ -1,0 +1,123 @@
+{
+  "purpose": {
+    "title": "यह किसलिए है",
+    "text": [
+      "चैनल एक ऐसा पता है जिस पर आपके ग्राहक लिखते हैं: आपकी वेबसाइट पर एक चैट बबल, आपका Facebook पेज या Instagram अकाउंट, एक साझा ईमेल पता, या एक मोबाइल नंबर। इसे एक बार जोड़ें, तो इसके संदेश Clients इनबॉक्स में आते हैं, जहाँ आपकी टीम और आपके चैनल पर रखे एजेंट उनका जवाब देते हैं।"
+    ]
+  },
+  "where": {
+    "title": "इसे कहाँ पाएँ",
+    "items": [
+      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong> हर चैनल दिखाता है, जिसके ऊपर <strong>Add channel</strong> है।",
+      "Clients मेनू में, हर चैनल की अपनी पंक्ति <strong>Inbox</strong> › <strong>Accounts</strong> के अंतर्गत है।",
+      "मोबाइल नंबर <strong>Admin</strong> › <strong>Phone numbers</strong> के अंतर्गत हैं, और साझा ईमेल पते <strong>Admin</strong> › <strong>Email addresses</strong> के अंतर्गत।"
+    ]
+  },
+  "before": {
+    "title": "शुरू करने से पहले",
+    "items": [
+      "चैनल जोड़ने के लिए किसी संगठन के ओनर या एडमिन की ज़रूरत होती है।",
+      "Facebook और Instagram के लिए: एक Facebook पेज जिसे आप Messaging टास्क से चलाते हैं, और Instagram के लिए उस पेज से जुड़ा एक प्रोफ़ेशनल अकाउंट।",
+      "ईमेल के लिए: एक साझा टीम पता जो <strong>Admin</strong> › <strong>Email addresses</strong> के अंतर्गत जुड़ा हो।"
+    ]
+  },
+  "websiteChat": {
+    "title": "अपनी वेबसाइट पर चैट लगाएँ",
+    "steps": [
+      "<strong>Channels</strong> पर जाएँ, <strong>Add channel</strong> दबाएँ और <strong>Add website chat</strong> चुनें।",
+      "उसे एक <strong>Name</strong> दें, चाहें तो अपनी वेबसाइट जोड़ें, और <strong>Create</strong> दबाएँ। डिज़ाइन पेज लाइव प्रीव्यू के साथ खुलता है।",
+      "<strong>Make it yours</strong> में रंग, आइकन, कोना, बटन का टेक्स्ट और स्वागत संदेश चुनें।",
+      "<strong>Before they write</strong> में तय करें कि नाम और ईमेल माँगना है या नहीं, और विज़िटरों को आपकी शर्तों से सहमत होना ज़रूरी है या नहीं।",
+      "<strong>Who answers</strong> में जवाब देने वाले लोग जोड़ें, और <strong>Answers from these folders</strong> के अंतर्गत वे Documents फ़ोल्डर जिनसे एजेंट जवाब दे सकता है। किसी फ़ोल्डर के बिना, हर चैट आपकी टीम तक जाती है।",
+      "<strong>Keep it safe</strong> में अपनी साइट <strong>Allowed websites</strong> के अंतर्गत जोड़ें, और तय करें कि वह एक दिन में कितने अपने आप जवाब भेज सकती है।",
+      "<strong>Put it on your website</strong> में <strong>Copy code</strong> दबाएँ और लाइन को अपनी साइट में, body के बंद होने वाले टैग से ठीक पहले, चिपकाएँ।"
+    ],
+    "after": "बबल आपकी साइट पर लोड होते ही पेज <strong>Live on …</strong> दिखाता है। संदेश Clients इनबॉक्स में आते हैं।",
+    "figure": {
+      "alt": "वेबसाइट चैट डिज़ाइन पेज, जिसके बाएँ तरफ़ चरण हैं और दाएँ तरफ़ चैट बबल और पैनल का लाइव प्रीव्यू है।",
+      "caption": "बबल को डिज़ाइन करें और उसे विज़िटरों की तरह देखें, फिर कोड की एक लाइन कॉपी करें।"
+    }
+  },
+  "meta": {
+    "title": "Facebook और Instagram जोड़ें",
+    "steps": [
+      "<strong>Add channel</strong> में <strong>Facebook &amp; Instagram</strong> पर <strong>Connect</strong> दबाएँ और Facebook से साइन इन करें।",
+      "Nessie में वापस आकर, जो भी पेज चाहें उनके लिए <strong>Facebook messages</strong> और <strong>Instagram messages</strong> पर टिक करें।",
+      "Inbox से जवाब देने के लिए <strong>Send replies from Nessie</strong> चालू रहने दें। अभी केवल पढ़ना हो तो इसे बंद करें — और यदि कोई दूसरा टूल पहले से इन अकाउंटों का जवाब देता है, तो पहले उसे बंद करें, ताकि ग्राहकों को दो जवाब न मिलें।",
+      "आपने जितने चैनल चुने हैं उनकी गिनती वाला बटन दबाएँ, जैसे <strong>Connect 2 channels</strong>। पहले चैनल का पेज खुल जाएगा।"
+    ],
+    "after": "Instagram के लिए, Instagram ऐप में Message controls के अंतर्गत <strong>Allow access to messages</strong> चालू करें, नहीं तो कोई संदेश नहीं आएगा। Nessie केवल निजी संदेश संभालता है, पोस्ट या टिप्पणियाँ नहीं।"
+  },
+  "email": {
+    "title": "साझा ईमेल पते का जवाब दें",
+    "steps": [
+      "<strong>Add channel</strong> में <strong>Email</strong> पर <strong>Choose mailbox</strong> दबाएँ, टीम का मेलबॉक्स चुनें और <strong>Add mailbox</strong> दबाएँ। फिर टीम का हर सदस्य उसके साझा संदेश पढ़ सकता है।",
+      "चैनल <strong>Read only</strong> से शुरू होता है। जब उस पते से कोई और जवाब न दे रहा हो, तब <strong>Start sending from Nessie</strong> भरें और <strong>Activate sending</strong> दबाएँ।",
+      "<strong>Reads incoming mail as</strong> के अंतर्गत किसी ऐसे व्यक्ति को चुनें जो टीम में बना रहे; Nessie उसकी पहुँच से मेलबॉक्स पढ़ता है।"
+    ],
+    "after": "ईमेल पर एजेंट जवाब तैयार करता है, और हर बार कोई व्यक्ति Send दबाता है।"
+  },
+  "sms": {
+    "title": "एक मोबाइल नंबर जोड़ें",
+    "text": [
+      "कोई संगठन ओनर या एडमिन <strong>Admin</strong> › <strong>Phone numbers</strong> › <strong>Add number</strong> के अंतर्गत नंबर जोड़ता है: कारोबार और देश चुनें, उस देश का आवेदन भेजें और मंज़ूरी का इंतज़ार करें, फिर एक नंबर चुनें और उसका मासिक शुल्क दें। उस टीम को चुनें जो उसे इस्तेमाल करती है, और <strong>Where should incoming texts go?</strong> के अंतर्गत <strong>Clients inbox</strong> या कोई एजेंट चुनें।",
+      "टेक्स्ट संदेशों का भुगतान टीम के प्रीपेड क्रेडिट से होता है। आपके सर्वर पर टेक्स्ट मैसेजिंग सेट होनी चाहिए; यदि नहीं है, तो पेज यह बता देता है।"
+    ]
+  },
+  "agents": {
+    "title": "चुनें कौन जवाब देगा",
+    "text": [
+      "किसी चैनल के पेज पर, <strong>Who can answer</strong> लोगों की सूची देता है: <strong>Responder</strong> पढ़ता और जवाब देता है, जबकि <strong>Manager</strong> यह भी तय करता है कि किसकी पहुँच है और चैनल कैसे सेट है। <strong>Add a person</strong> दबाएँ, <strong>Role</strong> चुनें और <strong>Add access</strong> दबाएँ।",
+      "<strong>Agents</strong> के अंतर्गत <strong>Choose an agent</strong> दबाएँ, उसकी भूमिका चुनें और <strong>Add agent</strong> दबाएँ। हर चैनल पर एक एजेंट मसौदे लिखता है या जवाब देता है। टीम का कोई भी सदस्य किसी भी समय उससे बातचीत अपने हाथ में ले सकता है।"
+    ],
+    "figure": {
+      "alt": "किसी चैनल के पेज का Agents अनुभाग, जिसमें एक एजेंट अपने आप जवाब देने पर सेट है और तीन भूमिकाएँ चुनने के लिए हैं।",
+      "caption": "चैनल पर हर एजेंट की एक भूमिका होती है, जो पूछे जाने पर मदद करने से लेकर अपने आप जवाब देने तक है।"
+    }
+  },
+  "services": {
+    "title": "ग्राहकों को चीज़ें माँगने दें",
+    "text": [
+      "सेवा वह काम है जो कोई ग्राहक चैनल के एजेंट से करवाने के लिए कह सकता है, जैसे टेबल बुक करना या कोई ऑर्डर खोजना। <strong>Services</strong> के अंतर्गत <strong>Add service</strong> दबाएँ, उसका नाम दें, उसके <strong>Steps</strong> लिखें, <strong>Details the customer gives</strong> सूचीबद्ध करें, और चुनें कि वह क्या इस्तेमाल कर सकती है और क्या वह केवल कुछ ढूँढती है या कुछ बदलती है। हर अनुरोध चलने से पहले देखने के लिए <strong>A person approves each request</strong> पर टिक करें। चैनल को पहले एक एजेंट चाहिए।"
+    ]
+  },
+  "words": {
+    "title": "शब्दों का मतलब",
+    "terms": [
+      {
+        "term": "Helps when asked (पूछने पर मदद)",
+        "meaning": "एजेंट तब पढ़ता और मसौदे लिखता है जब कोई उससे पूछे। कोई भी व्यक्ति उसके भेजे हर चीज़ को मंज़ूरी देता है।"
+      },
+      {
+        "term": "Drafts for approval (मंज़ूरी के लिए मसौदे)",
+        "meaning": "एजेंट हर नए संदेश का मसौदा जवाब लिखता है। हर एक को कोई व्यक्ति मंज़ूर करता है।"
+      },
+      {
+        "term": "Replies automatically (अपने आप जवाब)",
+        "meaning": "एजेंट नए संदेशों का जवाब अपने आप देता है।"
+      },
+      {
+        "term": "On request · Draft (अनुरोध पर · मसौदा)",
+        "meaning": "ईमेल पर ये दो भूमिकाएँ हैं। एजेंट जवाब तैयार करता है; कोई व्यक्ति उसे देखकर Send दबाता है।"
+      },
+      {
+        "term": "Read only (केवल पढ़ने के लिए)",
+        "meaning": "संदेश आते हैं, पर अभी कोई Nessie से जवाब नहीं दे सकता।"
+      },
+      {
+        "term": "Needs reconnecting (फिर से जोड़ना ज़रूरी)",
+        "meaning": "सेवा ने Nessie की पहुँच स्वीकार करना बंद कर दिया है। <strong>Reconnect</strong> दबाएँ।"
+      }
+    ]
+  },
+  "good": {
+    "title": "जानना उपयोगी है",
+    "items": [
+      "WhatsApp अभी Clients चैनल के रूप में उपलब्ध नहीं है।",
+      "Facebook और Instagram ग्राहक के आखिरी संदेश के 24 घंटे के भीतर ही जवाब की अनुमति देते हैं।",
+      "वेबसाइट चैट का एजेंट केवल वे फ़ोल्डर पढ़ता है जो आपने चुने हैं, भले ही वह कहीं और कुछ और देख सकता हो।",
+      "एजेंट एक बातचीत में प्रति घंटे अधिकतम 8 और प्रति दिन 30 अपने आप जवाब भेजता है।",
+      "जो मेलबॉक्स आप अपने नाम से जोड़ते हैं, <strong>Mailboxes</strong> के अंतर्गत <strong>Connect a mailbox</strong> से, वे आपकी अपनी मेल हैं। वे टीम का चैनल नहीं हैं।"
+    ]
+  }
+}

@@ -1,65 +1,75 @@
 {
-  "intro": "Tutto ciò che un cliente dice alla tua attività, e tutto ciò che la tua attività risponde, in un unico posto condiviso da persone e agenti. Un cliente è un’unica scheda, che abbia scritto un’email, mandato un messaggio WhatsApp, chiamato il numero o compilato il modulo sul tuo sito, e un agente che gli risponde vede la stessa cronologia che vedrebbe una persona.",
-  "crm": {
-    "title": "Il CRM",
-    "text": "Persone e aziende, con i loro campi, indirizzi e numeri, e ogni conversazione registrata nella scheda. Gli agenti la leggono come la persona per cui lavorano e ci scrivono allo stesso modo, così un contatto trovato con la ricerca, una prenotazione presa per SMS e un reclamo risolto via email finiscono tutti nella stessa scheda. I team che usano già HubSpot o DeepCRM tengono i dati dove sono; Nessie ci lavora sopra."
-  },
-  "phone": {
-    "title": "Numeri di telefono, WhatsApp e SMS",
-    "text": "Un agente può avere un proprio numero di telefono. Risponde alle chiamate, prende prenotazioni e domande e lascia un riepilogo nel canale per chi è di turno. Lo stesso numero invia e riceve SMS. WhatsApp, Facebook Messenger e Instagram sono canali nella stessa casella, con gli stessi agenti che rispondono e le stesse persone pronte a subentrare.",
-    "demo": {
-      "channel": "WhatsApp · 40 clienti abituali",
-      "message": "È arrivata la nuova stagione. Vuoi che ti teniamo da parte la tua taglia?",
-      "languages": [
-        "Inglese",
-        "Polacco",
-        "Portoghese"
-      ],
-      "chip": "40 inviati · 12 riservati · 9 venduti"
-    }
-  },
-  "mailboxes": {
-    "title": "Caselle di posta condivise",
-    "text": "Collega le caselle che la tua attività ha già — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — e indica l’agente responsabile di ciascuna. Legge ciò che arriva, risponde a ciò che può e sottopone il resto a una persona. Ogni agente ha anche un indirizzo proprio, così un cliente può scrivergli direttamente, come a un collega."
-  },
-  "support": {
-    "title": "Assistenza clienti dai tuoi documenti",
-    "text": "Inserisci in Documenti ciò che sai della tua azienda: le stanze, le tariffe, la politica sui resi, gli orari di apertura, le risposte alle venti domande che ricevi ogni giorno. L’agente di assistenza risponde sulla base di questo, e solo di questo. Un rimborso, un reclamo o qualsiasi caso insolito aspetta una persona. Quando una persona corregge una risposta una volta, la correzione resta.",
-    "demo": {
-      "from": "Ola Nowak",
-      "ask": "Gdzie jest moje zamówienie #2210?",
-      "working": "Leggo l’ordine e il tracking del corriere…",
-      "checked": "L’ordine #2210 è in consegna oggi",
-      "agent": "Assistenza",
-      "subject": "Zamówienie #2210",
-      "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
-      "chip": "Risposto in polacco in 2 minuti"
-    }
-  },
-  "translation": {
-    "title": "Ogni lingua",
-    "text": "Un cliente scrive in giapponese; il tuo team lo legge in italiano e risponde in italiano; il cliente riceve il giapponese. Lo stesso vale per una newsletter: scritta una volta, letta da ogni iscritto nella lingua con cui si è iscritto. Le lingue che una persona parla e il modo in cui un cliente preferisce essere trattato sono impostazioni che controlla una persona, non un’ipotesi del modello."
-  },
-  "newsletter": {
-    "title": "Newsletter e campagne",
-    "text": "Una newsletter è un’unica email inviata una sola volta a un’unica lista di contatti, dalla tua casella, con un editor che il tuo team modifica e un registro di chi l’ha aperta e di chi si è cancellato. L’agente prepara la campagna e ti dice che cosa invierebbe; a inviarla è una persona. Un agente di follow-up sa che cosa hanno fatto i destinatari e può scrivere a chi l’ha aperta. Le liste si costruiscono dal tuo CRM e dal modulo di iscrizione sul tuo sito."
-  },
-  "social": {
-    "title": "Social media, tramite un browser",
-    "text": "Gli agenti hanno dei <browsers>browser</browsers> — nel cloud o su un tuo computer. Fai accedere una volta sola l’account Facebook, Instagram o TikTok dell’azienda nel browser del team, dai accesso al browser all’agente marketing e lavora lì come faresti tu: pubblica i post che hai approvato, risponde ai commenti e ai messaggi con la tua voce e ti fa rapporto. Glielo insegni una volta. Se una cosa non ti piace, diglielo, e non succede più.",
-    "demo": {
-      "network": "Instagram · @thecornerbistro",
-      "post": "Il piatto del venerdì: tagliatelle ai funghi selvatici. Prenota un tavolo dal link.",
-      "person": "Marta Ruiz",
-      "comment": "È vegetariano? Vengo venerdì con mia sorella!",
-      "reply": "Sì, e abbiamo un tavolo per due alle 19:30, se ti va bene. Te lo tengo?",
-      "chip": "Risposto in 3 minuti · tavolo riservato"
-    }
+  "intro": "I clienti ti scrivono dappertutto: la chat del tuo sito web, Facebook, Instagram, la casella condivisa, un SMS. Qualcuno deve leggere tutto, rispondere alle domande facili, inseguire quelle difficili e ricordare chi ha detto cosa. In Nessie è un’unica casella condivisa dal tuo team e dai tuoi agenti, con dietro una scheda unica per ogni cliente.",
+  "demo": {
+    "from": "Ola Nowak",
+    "ask": "Gdzie jest moje zamówienie #2210?",
+    "working": "Leggo l’ordine e il tracking del corriere…",
+    "checked": "L’ordine n. 2210 è in consegna oggi",
+    "agent": "Assistenza",
+    "subject": "Zamówienie #2210",
+    "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
+    "chip": "Risposto in polacco in 2 minuti"
   },
   "people": {
     "title": "Persone e agenti nella stessa casella",
-    "text": "Nessie è prima di tutto una piattaforma di comunicazione. La casella è condivisa: una persona può subentrare in qualsiasi conversazione, vedere che cosa ha detto l’agente e perché, e restituirla. Gli agenti chiedono nel canale quando non sono sicuri, e il tuo team e i tuoi agenti decidono insieme come trattare un certo tipo di cliente. Nessuno resta fuori dal processo.",
-    "see": "Scopri come funziona per un <restaurant>ristorante</restaurant>, un <shop>negozio</shop>, un <hotel>hotel</hotel> o una <escapeRoom>escape room</escapeRoom>, oppure leggi come il <sales>reparto vendite</sales> lavora sugli stessi canali.",
+    "text": "Ogni conversazione arriva in <strong>Clienti</strong>, qualunque sia il canale da cui è entrata. Sei tu a decidere cosa può fare l’agente di ogni canale: aiutare su richiesta, scrivere ogni risposta come bozza da far approvare a una persona, o rispondere da solo. Chiunque può premere <strong>Prendi in carico</strong> su una conversazione, rispondere di persona e restituirla. Quando l’agente ha dei dubbi, chiede aiuto nella conversazione invece di tirare a indovinare.",
+    "figure": {
+      "alt": "Una conversazione Facebook nella casella Clienti dopo Prendi in carico, con Riprendi le risposte automatiche sopra i messaggi e la casella di risposta sotto.",
+      "caption": "Dopo Prendi in carico rispondi tu; Riprendi le risposte automatiche restituisce la conversazione all’agente."
+    },
+    "guide": "Come rispondere, assegnare e passare la mano: <guide>la guida alla casella Clienti</guide>."
+  },
+  "crm": {
+    "title": "Una scheda unica per ogni cliente",
+    "text": "Persone e aziende, con i loro campi, le loro email e i loro numeri, la fase del ciclo di vita e ogni conversazione sulla scheda. Chiunque ti scriva diventa un contatto da solo; aggiungi gli altri a mano, da un foglio di calcolo o dai tuoi collegamenti LinkedIn. Gli agenti leggono e aggiornano le stesse schede della persona per cui lavorano, quindi un potenziale cliente trovato da una ricerca e una domanda risposta sul sito web finiscono sulla stessa scheda.",
+    "guide": "Come importare, tenere elenchi e sistemare i duplicati: <guide>Contatti e CRM</guide>."
+  },
+  "phone": {
+    "title": "Chat del sito web, Facebook, Instagram e SMS",
+    "text": "Metti un fumetto di chat sul tuo sito web in pochi minuti: scegli il colore e il messaggio di benvenuto, seleziona le cartelle da cui l’agente può rispondere e incolla una riga di codice. Collega la tua Pagina Facebook e il tuo account Instagram, e i loro messaggi privati arrivano nella stessa casella. Un numero di cellulare tutto tuo porta dentro anche gli SMS. WhatsApp sta arrivando.",
+    "figure": {
+      "alt": "La pagina di progettazione della chat del sito web, con i passaggi a sinistra e un’anteprima dal vivo del fumetto e del pannello della chat a destra.",
+      "caption": "Progetta la chat del sito web e guardala come la vedranno i visitatori, poi copia una riga di codice."
+    },
+    "guide": "Passo dopo passo per ogni canale: <guide>Collegare i canali clienti</guide>."
+  },
+  "mailboxes": {
+    "title": "Caselle condivise",
+    "text": "Collega gli indirizzi che la tua attività ha già — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — e tutto il team risponde da Clienti. Sull’email l’agente prepara la risposta e una persona preme Invia, così nulla esce dall’indirizzo della tua azienda senza che qualcuno lo legga."
+  },
+  "support": {
+    "title": "Assistenza clienti dai tuoi documenti",
+    "text": "Metti ciò che sai in Documenti: gli orari di apertura, la politica dei resi, i prezzi, le risposte alle venti domande che ricevi ogni giorno. L’agente della chat del sito web risponde dalle cartelle che hai scelto, e solo da quelle. Tutto ciò a cui non sa rispondere va al tuo team."
+  },
+  "translation": {
+    "title": "Ogni lingua",
+    "text": "Un cliente scrive in giapponese; tu lo leggi in italiano con una pressione su <strong>Traduci messaggio</strong>, e la tua risposta parte nella lingua del cliente. Un messaggio di invio viene tradotto per ogni persona nella lingua che la sua scheda di contatto dice che parla, e vedi ogni traduzione prima che parta. Le lingue che parla ogni collega sono un’impostazione, non un’ipotesi."
+  },
+  "newsletter": {
+    "title": "Newsletter, invii e posta in uscita",
+    "text": "Costruisci una newsletter con dei blocchi, provala nella tua posta e inviala a un elenco di contatti dalla tua casella, poi guarda chi ha aperto, cliccato o si è cancellato. Per un breve messaggio a tante persone — il negozio lunedì è chiuso — un invio parte via SMS o email e porta ogni risposta nella posta in arrivo. E quando chiedi a un agente di scrivere a ogni caffè che ha trovato, ogni messaggio aspetta nella posta in uscita con i motivi dell’agente finché non premi Invia.",
+    "figure": {
+      "alt": "La finestra Controlla e invia di un invio, con il suo canale, i destinatari, le persone escluse e un messaggio di esempio in ogni lingua.",
+      "caption": "Prima che parta un invio, vedi cosa dirà ogni lingua e chi è escluso."
+    },
+    "guide": "Leggi <newsletters>Newsletter e moduli</newsletters> e <outreach>Invii e posta in uscita</outreach>."
+  },
+  "social": {
+    "title": "Social media, tramite un browser",
+    "text": "Gli agenti hanno dei <browsers>browser</browsers> — nel cloud, oppure su un tuo computer. Accedi una volta con l’account Facebook, Instagram o TikTok dell’azienda nel browser del team, dai l’accesso al browser all’agente di marketing e lui lavora lì come faresti tu: pubblica i post che hai approvato, risponde ai commenti con la tua voce e ti riferisce."
+  },
+  "start": {
+    "title": "Parti in un pomeriggio",
+    "steps": [
+      "Apri <strong>Clienti</strong> e premi <strong>Prova Clienti gratis per un mese</strong>.",
+      "In <strong>Admin</strong> › <strong>Clienti</strong> › <strong>Canali</strong>, aggiungi <channels>una chat del sito web o la tua Pagina Facebook</channels>.",
+      "Metti un agente sul canale e scegli <strong>Bozze da approvare</strong>, così vedi ogni risposta prima che parta.",
+      "<crm>Importa i tuoi contatti</crm> da un foglio di calcolo e metti i clienti abituali in un elenco.",
+      "Invia a quell’elenco il suo primo <outreach>messaggio di invio</outreach> o la sua prima <newsletters>newsletter</newsletters>."
+    ]
+  },
+  "close": {
+    "see": "Guarda come funziona per un <restaurant>ristorante</restaurant>, un <shop>negozio</shop>, un <hotel>hotel</hotel> o una <escapeRoom>escape room</escapeRoom>, oppure leggi come lavora il <sales>reparto vendite</sales> sugli stessi canali.",
     "cta": "Richiedi un invito"
   }
 }

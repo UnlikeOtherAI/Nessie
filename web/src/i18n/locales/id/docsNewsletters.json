@@ -1,0 +1,118 @@
+{
+  "purpose": {
+    "title": "Untuk apa",
+    "text": [
+      "Newsletter adalah satu email yang didesain dan dikirim sekali ke satu daftar kontak, dari kotak surat Anda sendiri. Anda menyusunnya dari blok, mengujinya di kotak masuk Anda sendiri, mengirim atau menjadwalkannya, dan melihat siapa yang membukanya, apa yang mereka klik, dan siapa yang berhenti berlangganan.",
+      "Formulir pendaftaran dan formulir kontak adalah cara orang masuk ke daftar Anda dari situs web. Agen bisa menyiapkan kampanye untuk Anda, tetapi hanya seseorang yang bisa mengirimnya."
+    ]
+  },
+  "where": {
+    "title": "Di mana menemukannya",
+    "items": [
+      "<strong>Clients</strong> › <strong>Newsletter</strong> memiliki empat baris: <strong>Campaigns</strong>, <strong>Performance</strong>, <strong>Signup forms</strong>, dan <strong>Settings</strong>.",
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>Contact forms</strong> berisi formulir tempat orang menghubungi Anda.",
+      "Buka daftar kontak dan tekan <strong>Send a newsletter to this list</strong> atau <strong>Signup form for this list</strong>, dan daftarnya sudah dipilih."
+    ]
+  },
+  "before": {
+    "title": "Sebelum memulai",
+    "items": [
+      "Kotak surat tim untuk mengirim, yang terhubung di <strong>Admin</strong> › <strong>Email addresses</strong>. Balasan kembali ke sana.",
+      "Sebuah daftar kontak. Lihat <lists>Kontak dan CRM</lists>.",
+      "Alamat pos Anda di <strong>Newsletter</strong> › <strong>Settings</strong> › <strong>Sending</strong>. Alamat ini dicetak di footer setiap email."
+    ]
+  },
+  "campaign": {
+    "title": "Tulis dan kirim kampanye",
+    "steps": [
+      "Buka <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Campaigns</strong> dan tekan <strong>New campaign</strong>.",
+      "Beri <strong>Name</strong> untuk tim Anda, pilih siapa yang akan menerima di <strong>Send to</strong>, pilih tata letak atau desain di <strong>Start from</strong>, lalu tekan <strong>Create campaign</strong>.",
+      "Halaman kampanye mencantumkan apa yang masih diperlukan di <strong>Check before sending</strong>. Pilih alamat <strong>From</strong> dan tulis <strong>Subject</strong> serta <strong>Preview text</strong>.",
+      "Tekan <strong>Write the email</strong>. Pembuat email terbuka.",
+      "Tambahkan blok — <strong>Heading</strong>, <strong>Text</strong>, <strong>Picture</strong>, <strong>Button</strong>, <strong>Columns</strong>, dan lainnya — dan atur font serta warna di <strong>Email style</strong>. Tersimpan saat Anda bekerja. Tekan <strong>Done</strong> untuk kembali.",
+      "Tekan <strong>Send a test to my inbox</strong> dan baca seperti yang akan dibaca penerima.",
+      "Tekan <strong>Send…</strong>. Nessie membaca daftar dan memberi tahu siapa yang tidak termasuk beserta alasannya. Tekan <strong>Send to … people</strong>, atau gunakan <strong>Schedule…</strong> untuk memilih waktu."
+    ],
+    "after": "Email terkirim sekitar dua puluh per menit. Email yang sudah terkirim tidak bisa ditarik kembali, dan kampanye yang sudah terkirim tidak bisa disunting; gunakan <strong>Duplicate</strong> untuk memulai yang baru darinya.",
+    "figure": {
+      "alt": "Pembuat newsletter dengan email yang terdiri dari judul, gambar, teks, dan tombol, serta daftar blok di sebelahnya.",
+      "caption": "Pembuat: blok di kiri, email seperti tampilannya di tengah."
+    }
+  },
+  "report": {
+    "title": "Lihat bagaimana kampanye berjalan",
+    "text": [
+      "Buka kampanye yang sudah terkirim. <strong>Overview</strong> menampilkan berapa yang membuka, mengklik, berhenti berlangganan, dan terpental, masing-masing dibandingkan rata-rata Anda, 24 jam pertama, tautan mana yang diklik, dan alasan orang pergi. <strong>Recipients</strong> mencantumkan setiap orang dan apa yang mereka lakukan, dan <strong>Show</strong> mempersempitnya, misalnya ke semua yang tidak membuka.",
+      "<strong>Resend…</strong> mengirim kampanye lagi ke orang yang bergabung ke daftar sejak itu, atau ke yang belum membukanya. <strong>Newsletter</strong> › <strong>Performance</strong> membandingkan semua kampanye Anda dalam periode yang Anda pilih."
+    ],
+    "figure": {
+      "alt": "Laporan kampanye yang sudah terkirim, dengan kotak untuk dibuka, diklik, berhenti berlangganan, dan terpental, serta grafik 24 jam pertama.",
+      "caption": "Laporan membandingkan setiap kampanye dengan rata-rata Anda."
+    }
+  },
+  "followUp": {
+    "title": "Biarkan agen menindaklanjuti",
+    "text": [
+      "Pada sebuah kampanye, <strong>Who follows up</strong> menyebutkan agen, atau <strong>Nobody</strong>. Agen mengetahui siapa yang membuka, mengklik, atau berhenti berlangganan, sekelompok demi sekelompok, dan dapat menulis kepada mereka. Apa pun yang ingin dikirimnya menunggu persetujuan seseorang. Atur default untuk setiap newsletter, atau satu per daftar, di <strong>Settings</strong> › <strong>Who follows up</strong>."
+    ]
+  },
+  "signup": {
+    "title": "Kumpulkan pendaftaran di situs web Anda",
+    "steps": [
+      "Buka <strong>Newsletter</strong> › <strong>Signup forms</strong> dan tekan <strong>New signup form</strong>.",
+      "Pilih daftar tempat orang bergabung di <strong>People join</strong> — atau biarkan formulir memiliki daftar baru sendiri — serta <strong>Language</strong>. Tekan <strong>Create form</strong>.",
+      "Di tab <strong>Form</strong>, tulis isi formulirnya, tambahkan kolom nama depan atau belakang jika mau, pilih <strong>Look</strong>, dan pilih kotak surat tempat email konfirmasi dikirim.",
+      "Di <strong>Add to your site</strong>, tekan <strong>Copy code</strong> dan tempel ke situs web Anda, atau bagikan <strong>Link to the form</strong> yang di-host Nessie."
+    ],
+    "after": "Setiap pendaftaran dikonfirmasi lewat email sebelum dihitung, sehingga tidak ada yang ditambahkan karena orang lain mengetik alamatnya. Tab <strong>Signups</strong> menampilkan setiap pendaftaran, menandai yang sekali pakai atau mencurigakan, dan dapat mengirim ulang konfirmasi."
+  },
+  "contact": {
+    "title": "Terima pesan dengan formulir kontak",
+    "steps": [
+      "Buka <strong>Contacts</strong> › <strong>Contact forms</strong> dan tekan <strong>New contact form</strong>.",
+      "Pilih daftar tempat orang bergabung dan <strong>Language</strong>, lalu tekan <strong>Create form</strong>.",
+      "Di tab <strong>Form</strong>, atur <strong>Fields</strong> — email, nama, telepon, pesan, pilihan, kotak centang — dan di bawah <strong>Tell this mailbox</strong>, pilih siapa yang menerima email untuk setiap pesan.",
+      "Salin kode dari <strong>Add to your site</strong>, atau bagikan tautannya."
+    ],
+    "after": "Setiap pesan disimpan di tab <strong>Messages</strong>, dan orangnya dicocokkan dengan catatan di CRM Anda atau ditambahkan sebagai baru. Kotak centang pemasaran tidak pernah wajib. Orang yang mencentangnya menerima email konfirmasi, dan kampanye hanya menjangkau mereka setelah mereka mengonfirmasi."
+  },
+  "words": {
+    "title": "Arti kata-katanya",
+    "terms": [
+      {
+        "term": "Draft (Draf)",
+        "meaning": "Kampanye yang sedang ditulis. Tersimpan sendiri dan tidak ada yang terkirim."
+      },
+      {
+        "term": "Scheduled (Terjadwal)",
+        "meaning": "Akan dikirim pada waktu yang ditampilkan. <strong>Unschedule</strong> mengubahnya kembali menjadi draf."
+      },
+      {
+        "term": "Sending (Mengirim)",
+        "meaning": "Sedang dikirim, dengan jumlah yang sudah terkirim sejauh ini."
+      },
+      {
+        "term": "Paused (Dijeda)",
+        "meaning": "Penyedia email Anda meminta jeda, atau kotak surat tidak dapat dijangkau. Halaman menyebutkan kapan dilanjutkan."
+      },
+      {
+        "term": "Left out (Dikecualikan)",
+        "meaning": "Ada di daftar tetapi tidak dikirimi: berhenti berlangganan, menolak pemasaran, terpental sebelumnya, tidak ada alamat, atau alamat ganda."
+      },
+      {
+        "term": "Taking signups (Menerima pendaftaran)",
+        "meaning": "Formulir pendaftaran berfungsi. Berhenti jika tidak ada daftar atau kotak surat untuk konfirmasi."
+      }
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "Setiap email memuat footer dengan tautan berhenti berlangganan untuk daftar itu dan untuk setiap newsletter dari tim Anda. Berhenti berlangganan langsung berlaku.",
+      "Email dikirim dalam bahasa tempat Anda menulisnya. Hanya footer yang mengikuti bahasa yang diatur untuk pengirim.",
+      "Siapa pun di tim dapat menulis dan mengirim ke daftar tim, dari kotak surat yang boleh mereka gunakan untuk mengirim.",
+      "Gambar berasal dari satu folder di Documents, yang Anda pilih di <strong>Settings</strong> › <strong>Pictures</strong>.",
+      "Untuk menghentikan bot di formulir Anda, tambahkan Cloudflare Turnstile atau hCaptcha di <strong>Settings</strong> › <strong>Spam protection</strong>."
+    ]
+  }
+}

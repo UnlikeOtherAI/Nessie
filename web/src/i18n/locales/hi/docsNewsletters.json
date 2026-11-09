@@ -1,0 +1,118 @@
+{
+  "purpose": {
+    "title": "यह किसलिए है",
+    "text": [
+      "न्यूज़लेटर एक डिज़ाइन किया हुआ ईमेल है जो एक बार, एक संपर्क सूची को, आपके अपने मेलबॉक्स से भेजा जाता है। आप इसे ब्लॉकों से बनाते हैं, अपने इनबॉक्स में जाँचते हैं, भेजते या शेड्यूल करते हैं, और देखते हैं कि किसने खोला, क्या क्लिक किया और कौन छोड़कर गया।",
+      "साइनअप फ़ॉर्म और कॉन्टैक्ट फ़ॉर्म वे तरीके हैं जिनसे लोग आपकी वेबसाइट से आपकी सूचियों में आते हैं। कोई एजेंट आपके लिए कैंपेन तैयार कर सकता है, पर उसे केवल कोई व्यक्ति भेजता है।"
+    ]
+  },
+  "where": {
+    "title": "इसे कहाँ पाएँ",
+    "items": [
+      "<strong>Clients</strong> › <strong>Newsletter</strong> में चार पंक्तियाँ हैं: <strong>Campaigns</strong>, <strong>Performance</strong>, <strong>Signup forms</strong> और <strong>Settings</strong>।",
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>Contact forms</strong> में वे फ़ॉर्म हैं जिनसे लोग आपको लिखते हैं।",
+      "कोई संपर्क सूची खोलें और <strong>Send a newsletter to this list</strong> या <strong>Signup form for this list</strong> दबाएँ, तो सूची पहले से चुनी होगी।"
+    ]
+  },
+  "before": {
+    "title": "शुरू करने से पहले",
+    "items": [
+      "भेजने के लिए एक टीम मेलबॉक्स, जो <strong>Admin</strong> › <strong>Email addresses</strong> के अंतर्गत जुड़ा हो। जवाब उसी पर लौटते हैं।",
+      "एक संपर्क सूची। देखें <lists>Contacts and the CRM</lists>।",
+      "<strong>Newsletter</strong> › <strong>Settings</strong> › <strong>Sending</strong> के अंतर्गत आपका डाक का पता। वह हर ईमेल के फ़ुटर में छपता है।"
+    ]
+  },
+  "campaign": {
+    "title": "कैंपेन लिखें और भेजें",
+    "steps": [
+      "<strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Campaigns</strong> पर जाएँ और <strong>New campaign</strong> दबाएँ।",
+      "उसे अपनी टीम के लिए एक <strong>Name</strong> दें, <strong>Send to</strong> में चुनें कि किसे भेजना है, <strong>Start from</strong> के अंतर्गत लेआउट या डिज़ाइन चुनें, और <strong>Create campaign</strong> दबाएँ।",
+      "कैंपेन का पेज <strong>Check before sending</strong> के अंतर्गत बताता है कि क्या अभी बाकी है। <strong>From</strong> पता चुनें, और <strong>Subject</strong> और <strong>Preview text</strong> लिखें।",
+      "<strong>Write the email</strong> दबाएँ। बिल्डर खुलता है।",
+      "<strong>Heading</strong>, <strong>Text</strong>, <strong>Picture</strong>, <strong>Button</strong>, <strong>Columns</strong> और अन्य ब्लॉक जोड़ें, और <strong>Email style</strong> के अंतर्गत फ़ॉन्ट और रंग सेट करें। यह काम के साथ-साथ सेव होता है। वापस जाने के लिए <strong>Done</strong> दबाएँ।",
+      "<strong>Send a test to my inbox</strong> दबाएँ और उसे उसी तरह पढ़ें जैसे प्राप्तकर्ता पढ़ेगा।",
+      "<strong>Send…</strong> दबाएँ। Nessie सूची पढ़ता है और बताता है कि कौन बाहर रह गया और क्यों। <strong>Send to … people</strong> दबाएँ, या समय चुनने के लिए <strong>Schedule…</strong> का इस्तेमाल करें।"
+    ],
+    "after": "ईमेल लगभग बीस प्रति मिनट की दर से जाते हैं। भेजा गया ईमेल वापस नहीं लिया जा सकता, और भेजा गया कैंपेन संपादित नहीं हो सकता; उससे नया कैंपेन शुरू करने के लिए <strong>Duplicate</strong> इस्तेमाल करें।",
+    "figure": {
+      "alt": "न्यूज़लेटर बिल्डर, जिसमें एक हेडिंग, एक तस्वीर, टेक्स्ट और एक बटन से बना ईमेल है, और उसके बगल में ब्लॉकों की सूची।",
+      "caption": "बिल्डर: बाईं ओर ब्लॉक, बीच में ईमेल जैसा वह दिखेगा।"
+    }
+  },
+  "report": {
+    "title": "देखें कि कैंपेन कैसा रहा",
+    "text": [
+      "भेजा गया कैंपेन खोलें। <strong>Overview</strong> दिखाता है कि कितने लोगों ने खोला, क्लिक किया, सदस्यता छोड़ी और बाउंस हुआ, हर संख्या आपके औसत के मुकाबले, पहले 24 घंटे, कौन से लिंक क्लिक हुए, और लोग क्यों गए। <strong>Recipients</strong> हर व्यक्ति और उसने क्या किया सूचीबद्ध करता है, और <strong>Show</strong> उसे, मान लीजिए, उन तक सीमित करता है जिन्होंने नहीं खोला।",
+      "<strong>Resend…</strong> कैंपेन को उन लोगों को फिर भेजता है जो उसके बाद सूची में जुड़े, या जिन्होंने उसे नहीं खोला। <strong>Newsletter</strong> › <strong>Performance</strong> एक चुनी हुई अवधि में आपके सभी कैंपेन की तुलना करता है।"
+    ],
+    "figure": {
+      "alt": "भेजे गए कैंपेन की रिपोर्ट, जिसमें खोले गए, क्लिक किए गए, सदस्यता छोड़ने वाले और बाउंस हुए लोगों के टाइल हैं, और पहले 24 घंटों का एक चार्ट है।",
+      "caption": "रिपोर्ट हर कैंपेन की आपके औसत से तुलना करती है।"
+    }
+  },
+  "followUp": {
+    "title": "किसी एजेंट को फ़ॉलो-अप करने दें",
+    "text": [
+      "किसी कैंपेन पर, <strong>Who follows up</strong> एक एजेंट का नाम देता है, या <strong>Nobody</strong>। एजेंट को पता चलता है कि किसने खोला, क्लिक किया या सदस्यता छोड़ी, एक-एक बैच में, और वह उन्हें लिख सकता है। वह जो भी भेजना चाहता है, वह किसी व्यक्ति की मंज़ूरी का इंतज़ार करता है। हर न्यूज़लेटर के लिए, या हर सूची के लिए, एक डिफ़ॉल्ट <strong>Settings</strong> › <strong>Who follows up</strong> के अंतर्गत सेट करें।"
+    ]
+  },
+  "signup": {
+    "title": "अपनी वेबसाइट पर साइनअप लें",
+    "steps": [
+      "<strong>Newsletter</strong> › <strong>Signup forms</strong> पर जाएँ और <strong>New signup form</strong> दबाएँ।",
+      "<strong>People join</strong> के अंतर्गत वह सूची चुनें जिसमें लोग जुड़ें — या फ़ॉर्म को अपनी नई सूची बनाने दें — और <strong>Language</strong>। <strong>Create form</strong> दबाएँ।",
+      "<strong>Form</strong> टैब पर लिखें कि फ़ॉर्म क्या कहता है, चाहें तो पहले या अंतिम नाम का फ़ील्ड जोड़ें, <strong>Look</strong> चुनें, और वह मेलबॉक्स चुनें जहाँ से पुष्टि वाला ईमेल आए।",
+      "<strong>Add to your site</strong> पर <strong>Copy code</strong> दबाएँ और उसे अपनी वेबसाइट में चिपकाएँ, या Nessie द्वारा होस्ट किया गया <strong>Link to the form</strong> साझा करें।"
+    ],
+    "after": "हर साइनअप ईमेल से पुष्टि होने के बाद ही गिना जाता है, इसलिए कोई किसी और का पता डालकर किसी को नहीं जोड़ सकता। <strong>Signups</strong> टैब हर साइनअप दिखाता है, नकली या संदिग्ध साइनअप चिह्नित करता है, और पुष्टि ईमेल फिर से भेज सकता है।"
+  },
+  "contact": {
+    "title": "कॉन्टैक्ट फ़ॉर्म से संदेश लें",
+    "steps": [
+      "<strong>Contacts</strong> › <strong>Contact forms</strong> पर जाएँ और <strong>New contact form</strong> दबाएँ।",
+      "वह सूची चुनें जिसमें लोग जुड़ें और <strong>Language</strong>, फिर <strong>Create form</strong> दबाएँ।",
+      "<strong>Form</strong> टैब पर <strong>Fields</strong> सेट करें — ईमेल, नाम, फ़ोन, संदेश, विकल्प, टिक बॉक्स — और <strong>Tell this mailbox</strong> के अंतर्गत चुनें कि हर संदेश पर ईमेल किसे जाए।",
+      "<strong>Add to your site</strong> से कोड कॉपी करें, या लिंक साझा करें।"
+    ],
+    "after": "हर संदेश <strong>Messages</strong> टैब पर रहता है, और व्यक्ति आपके CRM के किसी रिकॉर्ड से मिलाया जाता है या नए के रूप में जोड़ा जाता है। मार्केटिंग का टिक बॉक्स कभी आवश्यक नहीं है। जो उसे टिक करता है उसे पुष्टि ईमेल मिलता है, और कैंपेन उन तक तभी पहुँचते हैं जब वे पुष्टि कर दें।"
+  },
+  "words": {
+    "title": "शब्दों का मतलब",
+    "terms": [
+      {
+        "term": "Draft (मसौदा)",
+        "meaning": "लिखा जा रहा कैंपेन। यह अपने आप सेव होता है और कुछ नहीं भेजा जाता।"
+      },
+      {
+        "term": "Scheduled (शेड्यूल्ड)",
+        "meaning": "यह दिखाए गए समय पर जाता है। <strong>Unschedule</strong> इसे फिर मसौदे में बदल देता है।"
+      },
+      {
+        "term": "Sending (भेजा जा रहा)",
+        "meaning": "जा रहा है, और अब तक कितने जा चुके हैं।"
+      },
+      {
+        "term": "Paused (रुका हुआ)",
+        "meaning": "आपके मेल प्रदाता ने रोकने को कहा, या मेलबॉक्स तक पहुँच नहीं हो सकी। पेज बताता है कि यह कब आगे बढ़ेगा।"
+      },
+      {
+        "term": "Left out (छोड़े गए)",
+        "meaning": "सूची में हैं पर उन्हें नहीं भेजा गया: सदस्यता छोड़ी, मार्केटिंग से मना किया, पहले बाउंस हुए, कोई पता नहीं, या दोहराया पता।"
+      },
+      {
+        "term": "Taking signups (साइनअप ले रहा है)",
+        "meaning": "साइनअप फ़ॉर्म काम कर रहा है। यह तब रुकता है जब उसके लिए कोई सूची या पुष्टि के लिए मेलबॉक्स न हो।"
+      }
+    ]
+  },
+  "good": {
+    "title": "जानना उपयोगी है",
+    "items": [
+      "हर ईमेल में एक फ़ुटर होता है जिसमें सूची के लिए और आपकी टीम के हर न्यूज़लेटर के लिए सदस्यता छोड़ने का लिंक होता है। सदस्यता तुरंत छूट जाती है।",
+      "ईमेल उसी भाषा में जाता है जिसमें आप उसे लिखते हैं। केवल फ़ुटर भेजने वाले के लिए सेट भाषा का अनुसरण करता है।",
+      "टीम का कोई भी सदस्य टीम की सूचियों के लिए लिख और भेज सकता है, उस मेलबॉक्स से जिससे उसे भेजने की अनुमति है।",
+      "तस्वीरें Documents के एक फ़ोल्डर से आती हैं, जिसे आप <strong>Settings</strong> › <strong>Pictures</strong> के अंतर्गत चुनते हैं।",
+      "अपने फ़ॉर्म पर बॉट रोकने के लिए, <strong>Settings</strong> › <strong>Spam protection</strong> के अंतर्गत Cloudflare Turnstile या hCaptcha जोड़ें।"
+    ]
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "purpose": {
+    "title": "用途",
+    "text": [
+      "CRM は、チームが取引している個人や会社の記録です。詳細、ライフサイクルの段階、やり取りした会話、次に行うと約束したことなどが含まれます。チャネルに書き込んだ人は誰でも連絡先になるため、お客様が書き込むたびに記録は自動的に増えていきます。エージェントは、担当する人物として、同じ記録を読み取り、更新します。"
+    ]
+  },
+  "where": {
+    "title": "場所",
+    "items": [
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>People</strong> には全員が表示されます。行を開くと、ライフサイクルの段階ごとに表示されます。",
+      "<strong>Contacts</strong> の下には、<strong>Not in your CRM yet</strong>、<strong>Contact forms</strong>、あなたの <strong>Lists</strong>、そして存在する場合は <strong>Merge suggestions</strong> があります。",
+      "<strong>Clients</strong> › <strong>Businesses</strong> には、会社の <strong>All</strong> と、店舗・事務所・拠点の <strong>Locations</strong> があります。",
+      "会話で横に表示されるお客様の詳細には <strong>Open person</strong> があります。"
+    ]
+  },
+  "before": {
+    "title": "始める前に",
+    "items": [
+      "チームの CRM は DeepCRM で、自動的にチームに接続されます。お客様の記録が設定されていないとページに表示された場合は、チームのオーナーまたは管理者が <strong>Check CRM connection</strong> を押してください。DeepCRM アプリのページが開きます。"
+    ]
+  },
+  "add": {
+    "title": "連絡先を追加する",
+    "text": [
+      "チャネルに書き込んだ人は自動的に追加されます。それ以外の人を追加するには、<strong>Contacts</strong> の横の <strong>+</strong> を押して <strong>Add contacts</strong> を選びます。"
+    ],
+    "steps": [
+      "<strong>How</strong> で、<strong>By hand</strong>、<strong>Import</strong>、<strong>Paste text</strong> のいずれかを選びます。",
+      "インポートの場合は、取り込み元を選びます。<strong>File</strong> は、1 行に 1 人、見出し行のある CSV または Excel ファイルを受け付けます。<strong>LinkedIn</strong> は LinkedIn のデータダウンロードにある Connections ファイルを受け付け、ダイアログで入手方法を示します。Nessie で利用できる場合は、Mailchimp のオーディエンスを読み込むこともできます。また、人が含まれる任意のテキストを貼り付けて <strong>Find contacts</strong> を押すこともできます。",
+      "必要に応じて、<strong>Add to list</strong> で全員を一つのリストに入れます。",
+      "見つかった人を確認し、不要な人はチェックを外します。誰にもメッセージは送られず、既に連絡先になっている人が二重に追加されることもありません。",
+      "<strong>Add … contacts</strong> を押し、次に <strong>Done</strong> を押します。"
+    ],
+    "figure": {
+      "alt": "Add contacts ダイアログ。By hand、Import、Paste text があり、インポート元として File と LinkedIn があります。",
+      "caption": "手入力、ファイルまたは LinkedIn のエクスポート、または貼り付けたテキストから連絡先を追加します。"
+    }
+  },
+  "lists": {
+    "title": "人をリストにまとめる",
+    "text": [
+      "リストとは、ワークショップの参加者や架電リストなど、一つの目的のために名前を付けてまとめた連絡先のグループです。一人の連絡先が複数のリストに入ることができ、チームの全員がそれらを見られます。<strong>Contacts</strong> › <strong>New list</strong> の横の <strong>+</strong> を押し、<strong>Name</strong> を付けて <strong>Create list</strong> を押します。人を追加するには、各行の <strong>Add to list</strong> を使います。",
+      "リストのページから、そのリストに向けて <newsletters>ニュースレター</newsletters> や <outreach>アウトリーチのバッチ</outreach> を開始します。リストを削除しても、そこに入っていた人は連絡先として残ります。"
+    ]
+  },
+  "record": {
+    "title": "人のレコードを扱う",
+    "text": [
+      "<strong>People</strong> から誰かを開きます。<strong>Overview</strong> には、その人が誰か、フォローアップ、最新のメモ、関係性が表示されます。<strong>Timeline</strong> は履歴です。<strong>Add note</strong> を押すか、電話、会議、メールには <strong>Log interaction</strong> を押します。<strong>Conversations</strong> には、チャネルをまたいだその人とのすべての会話が一覧表示されます。<strong>Details</strong> にはその人の項目があります。",
+      "後で行うことには <strong>Add follow-up</strong> を押します。それは <strong>Clients</strong> › <strong>Tasks</strong> に表示されます。レコードの変更を知らせてほしい場合は、目のボタンを押して <strong>Watch changes</strong> を選びます。どの変更が重要かを選び、メッセージで通知するか、エージェントに伝えるかを指定します。"
+    ],
+    "figure": {
+      "alt": "CRM の人のレコード。詳細、ライフサイクルの段階、フォローアップ、最新のメモが表示されています。",
+      "caption": "人のレコード: その人が誰か、何が起きたか、次に何があるか。"
+    }
+  },
+  "businesses": {
+    "title": "会社と拠点",
+    "text": [
+      "<strong>Businesses</strong> › <strong>All</strong> に進み、<strong>Add business</strong> を押します。会社のレコードには、<strong>Details</strong>、<strong>Next steps</strong>、<strong>People</strong>、<strong>Locations</strong>、<strong>Relationships</strong> があります。<strong>Locations</strong> の下の <strong>Add location</strong> で、店舗、事務所、拠点を住所と電話番号とともに記録します。"
+    ]
+  },
+  "tidy": {
+    "title": "記録を整理しておく",
+    "items": [
+      "<strong>Not in your CRM yet</strong> は、あなたに書き込んだものの記録がない人の一覧です。<strong>Link</strong> を押して正しい人に紐付けるか、<strong>Create person</strong> を押します。",
+      "<strong>Merge suggestions</strong> は、同一人物と思われる 2 つの連絡先を、理由（同じ電話番号、同じメール、同じ名前など）とともに表示します。<strong>Review</strong> を押し、残す方を選んで <strong>Merge</strong> を押します。<strong>Unmerge</strong> で元に戻せます。<strong>Not the same</strong> は提案を消します。",
+      "お客様がメッセージで新しい情報（新しい同僚、電話番号など）に言及すると、<strong>Found in this message</strong> のブロックがそれを追加するよう提案します。<strong>Add</strong> を押すか、消します。",
+      "People と Businesses の上部にある <strong>Fields</strong> では、チームのオーナーまたは管理者が、会員番号や契約日などのカスタムフィールドを追加できます。"
+    ]
+  },
+  "words": {
+    "title": "用語の意味",
+    "terms": [
+      {
+        "term": "Contact (連絡先)",
+        "meaning": "接続されたチャネルに書き込んだ人、またはあなたが追加した人。"
+      },
+      {
+        "term": "People (人)",
+        "meaning": "CRM にいるすべての人。その人が書き込むメールアドレスや電話番号を含みます。"
+      },
+      {
+        "term": "Not in your CRM yet (CRM にまだない)",
+        "meaning": "チャネルに書き込んだが、CRM にまだ人の記録がない人。"
+      },
+      {
+        "term": "Business (会社)",
+        "meaning": "あなたが販売する会社。見込み客または顧客。"
+      },
+      {
+        "term": "Location (拠点)",
+        "meaning": "会社が持つ場所。店舗、事務所、拠点など。"
+      },
+      {
+        "term": "Lifecycle stage (ライフサイクルの段階)",
+        "meaning": "見込み客から顧客までの、CRM 独自の段階のうち、その人がいる段階。"
+      },
+      {
+        "term": "Merge suggestions (統合の提案)",
+        "meaning": "同一人物かもしれない 2 つの連絡先。"
+      }
+    ]
+  },
+  "good": {
+    "title": "知っておくと役立つこと",
+    "items": [
+      "リストと連絡先は選択されたチームに属します。同じ組織内の別のチームからは見えません。",
+      "連絡先を統合するには、その連絡先が経由したすべてのチャネルでマネージャー権限が必要です。",
+      "インポートは誰にもメッセージを送りません。マーケティングは、その人のレコードで同意が確認された人にのみ届きます。",
+      "レコードのウォッチは、チームのクレジットを使って、変更があった時点で変更を確認します。"
+    ]
+  }
+}

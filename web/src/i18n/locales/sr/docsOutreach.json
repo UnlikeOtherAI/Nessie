@@ -1,0 +1,130 @@
+{
+  "purpose": {
+    "title": "Čemu služi",
+    "text": [
+      "Dva načina da pišete mnogim klijentima bez da neko kuca istu poruku četrdeset puta. <strong>Masovna poruka</strong> je jedna kratka poruka svima na listi kontakata, na jednom tekstualnom ili e-poštanskom kanalu, proverena i poslata jednom. <strong>Outbox</strong> sadrži poruke koje je agent napisao, po jednu za svaku osobu, na primer uvod za svaku kafeteriju koju je pronašao, a vi ih proveravate jednu po jednu.",
+      "Ništa ne odlazi dok osoba ne pritisne Send ili ne zakaže. Za dizajniranu e-poruku celoj listi, koristite <newsletters>bilten</newsletters>."
+    ]
+  },
+  "where": {
+    "title": "Gde se nalazi",
+    "items": [
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Batches</strong> prikazuje svaku masovnu poruku, sa <strong>New batch</strong> na vrhu.",
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong> čuva tekstove koje vaš tim ponovo koristi.",
+      "Otvorite listu kontakata pod <strong>Contacts</strong> i pritisnite <strong>Message this list…</strong> da započnete masovnu poruku za nju. Na uskom ekranu je pod <strong>More</strong>.",
+      "<strong>Clients</strong> › <strong>Outbox</strong> je iznad Inbox-a: <strong>To review</strong>, <strong>Scheduled</strong>, <strong>With the agent</strong>, <strong>Sent</strong> i <strong>Skipped</strong>.",
+      "Kada je agent pripremio poruke, njegova kartica u vašem razgovoru ima <strong>Review in the Outbox</strong>."
+    ]
+  },
+  "before": {
+    "title": "Pre nego što počnete",
+    "items": [
+      "Tekstualni ili e-poštanski kanal povezan sa Clients-om i dozvola za odgovaranje na njemu. Pogledajte <channels>Kanali za klijente</channels>.",
+      "Lista kontakata sa ljudima koje želite da dosegnete. Pogledajte <lists>Kontakti i CRM</lists>.",
+      "Za marketinške poruke, saglasnost potvrđena na zapisu svake osobe. Ljudi bez nje se izostavljaju umesto vas."
+    ]
+  },
+  "batch": {
+    "title": "Pošaljite poruku listi",
+    "steps": [
+      "Idite na <strong>Clients</strong> › <strong>Outreach</strong> i pritisnite <strong>New batch</strong>.",
+      "Dajte joj <strong>Name</strong>. Vidi je samo vaš tim.",
+      "Pod <strong>Send from</strong>, izaberite kanal, a pod <strong>To</strong>, listu kontakata.",
+      "Izaberite <strong>Purpose</strong>. <strong>Marketing</strong> dopire samo do ljudi čija je marketinška saglasnost potvrđena. <strong>Service</strong> je za nešto što ljudi treba da znaju, na primer zatvaranje, i nikada ne dopire do onih koji su odgovorili STOP.",
+      "Izaberite odobreni šablon, ili izaberite <strong>Write my own message</strong> i napišite je. E-pošta takođe traži <strong>Subject</strong>. Dodajte polje, na primer ime, i svako dobija svoju poruku.",
+      "Pritisnite <strong>Create draft</strong>. Otvara se stranica masovne poruke i čuva svaku promenu dok radite.",
+      "Da dopre do svakog na njegovom jeziku, uključite <strong>Translate for each person</strong>. Pod <strong>When</strong>, izaberite <strong>As soon as I press Send</strong> ili <strong>At a time I choose</strong>.",
+      "Pritisnite <strong>Review…</strong>. Nessie čita listu i pokazuje ko je dobija, ko ne i zašto, po jedan primer na svakom jeziku, i procenjenu cenu.",
+      "Pritisnite <strong>Send to … people</strong>, ili <strong>Schedule for … people</strong> ako ste izabrali vreme."
+    ],
+    "after": "Poruke odlaze nekoliko u minuti, a možete napustiti stranicu. Svaka je običan razgovor, pa odgovor stiže u Clients sanduče, označen masovnom porukom iz koje potiče.",
+    "figure": {
+      "alt": "Dijalog Review and send za masovnu poruku, sa njenim kanalom, primaocima, ljudima koji su izostavljeni i primerom poruke na svakom jeziku.",
+      "caption": "Review pokazuje tačno šta će svaki jezik reći i ko je izostavljen, pre nego što bilo šta ode."
+    }
+  },
+  "delivery": {
+    "title": "Pratite masovnu poruku dok se šalje",
+    "text": [
+      "Otvorite masovnu poruku iz <strong>Batches</strong>. Stranica broji poslate, odgovorene, neuspele, neposlate i nepotvrđene, a <strong>Recipients</strong> navodi svaku osobu i šta se dogodilo. <strong>Show recipients</strong> sužava listu, a red otvara razgovor te osobe.",
+      "Ako slanje stane — na primer zbog nedovoljno tekstualnih kredita — stranica kaže zašto. Ispravite i pritisnite <strong>Resume</strong>. Pauza zbog ograničenja provajdera nastavlja se sama. Da zaustavite masovnu poruku, otvorite <strong>More</strong> › <strong>Stop sending</strong>; poruke koje su već poslate ne mogu se opozvati."
+    ]
+  },
+  "templates": {
+    "title": "Čuvajte tekst u šablonima",
+    "steps": [
+      "Idite na <strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong> i pritisnite <strong>New template</strong>.",
+      "Popunite <strong>Name</strong>, <strong>What it is for</strong> i <strong>Written first in</strong>, pa pritisnite <strong>Create template</strong>.",
+      "Napišite tekst za svaki kanal. Tekst može imati do 1.600 znakova; e-pošta ima naslov i poruku.",
+      "Pritisnite <strong>Add a language</strong>, ili koristite <strong>Translate…</strong> na prvom jeziku, da dodate ostale.",
+      "Za WhatsApp, otvorite meni teksta i izaberite <strong>Submit for approval</strong>. Meta proverava svaki WhatsApp tekst pre nego što može da otvori razgovor."
+    ],
+    "after": "Šablon se takođe može ubaciti u odgovor u Inbox-u pomoću <strong>Insert template</strong>."
+  },
+  "outbox": {
+    "title": "Proverite šta je agent pripremio",
+    "steps": [
+      "U razgovoru sa agentom na tekstualnom ili e-poštanskom kanalu, zamolite ga da pripremi poruke da ih proverite umesto da ih šalje.",
+      "Agent objavljuje karticu sa brojem pripremljenih poruka. Pritisnite <strong>Review in the Outbox</strong>, ili otvorite <strong>Clients</strong> › <strong>Outbox</strong> › <strong>To review</strong>.",
+      "Otvorite poruku. <strong>Why this message</strong> pokazuje kome je namenjena, zašto ju je agent izabrao i dokaze koje je našao.",
+      "Izmenite naslov ili tekst ako želite. <strong>Undo my edits</strong> vraća agentovu verziju.",
+      "Pritisnite <strong>Send email</strong> ili <strong>Send text</strong>, ili <strong>Schedule…</strong> da je pošaljete kasnije. Otvara se sledeća poruka."
+    ],
+    "after": "Nije u redu? <strong>Send back to agent…</strong> traži ponovno pisanje uz vašu napomenu, koja može važiti za svaku poruku iz istog zahteva. <strong>Skip</strong> je odlaže sa strane; <strong>Review again</strong> je vraća.",
+    "figure": {
+      "alt": "Outbox sa listom pripremljenih e-poruka za pregled i jednom otvorenom pored, koja pokazuje zašto je agent izabrao tu osobu.",
+      "caption": "Svaka pripremljena poruka nosi agentove razloge i dokaze, pa možete brzo da odlučite."
+    }
+  },
+  "words": {
+    "title": "Šta znače reči",
+    "terms": [
+      {
+        "term": "Draft (nacrt)",
+        "meaning": "Masovna poruka koja se postavlja. Ništa se ne šalje."
+      },
+      {
+        "term": "Proposed (predloženo)",
+        "meaning": "Agent je napisao masovnu poruku i čeka da je osoba odobri."
+      },
+      {
+        "term": "Scheduled (zakazano)",
+        "meaning": "Masovna poruka izlazi u prikazano vreme. Otkažite je da biste nešto promenili."
+      },
+      {
+        "term": "Sending (šalje se)",
+        "meaning": "Poruke izlaze nekoliko u minuti."
+      },
+      {
+        "term": "Paused (pauzirano)",
+        "meaning": "Slanje je stalo. Stranica kaže da li čeka vas ili nastavlja samo."
+      },
+      {
+        "term": "Not sent (nije poslato)",
+        "meaning": "Osoba sa liste je izostavljena, sa razlogom: odgovorila je STOP, nema saglasnost, nema broj ili masovna poruka u poslednjih 24 sata."
+      },
+      {
+        "term": "Unconfirmed (nepotvrđeno)",
+        "meaning": "Provajder je primio poruku, ali nikada nije rekao da li je stigla. Ne šalje se ponovo, pa niko ne dobija dvaput."
+      },
+      {
+        "term": "To review (za pregled)",
+        "meaning": "Pripremljena poruka koja čeka osobu u Outbox-u."
+      },
+      {
+        "term": "With the agent (kod agenta)",
+        "meaning": "Poruka koju ste vratili sa napomenom i koja čeka agentovo ponovno pisanje."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Masovna poruka dopire do najviše 500 ljudi, a niko ne dobija više od jedne masovne poruke u 24 sata.",
+      "Marketinške tekstualne poruke dobijaju red za odjavu, a marketinške e-poruke link za odjavu, dodati umesto vas.",
+      "Kada agent predloži masovnu poruku, menadžer tog kanala je odobrava iz kartice u svom razgovoru.",
+      "Možete postaviti WhatsApp masovne poruke i dobiti odobrenje njihovih šablona, ali WhatsApp masovne poruke još se ne isporučuju. Za sada koristite tekst ili e-poštu.",
+      "Outbox radi za tekstualne i e-poštanske kanale. Personal Assistant ne priprema Outbox poruke; to radi agent na kanalu."
+    ]
+  }
+}

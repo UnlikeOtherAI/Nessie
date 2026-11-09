@@ -1,0 +1,130 @@
+{
+  "purpose": {
+    "title": "À quoi ça sert",
+    "text": [
+      "Deux façons d’écrire à de nombreux clients sans que personne ne tape quarante fois le même message. Un <strong>envoi groupé</strong> est un court message adressé à toutes les personnes d’une liste de contacts, sur un canal SMS ou e-mail, vérifié et envoyé une seule fois. La <strong>Boîte d'envoi</strong> contient les messages qu’un agent a écrits pour une personne chacun, comme une présentation à chaque café qu’il a trouvé, et vous les vérifiez un par un.",
+      "Rien ne part tant qu’une personne n’appuie pas sur Envoyer ou ne programme pas l’envoi. Pour un e-mail conçu à destination de toute une liste, utilisez plutôt une <newsletters>newsletter</newsletters>."
+    ]
+  },
+  "where": {
+    "title": "Où le trouver",
+    "items": [
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Envois groupés</strong> liste tous les envois, avec <strong>Nouvel envoi groupé</strong> en haut.",
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Modèles</strong> contient les textes que votre équipe réutilise.",
+      "Ouvrez une liste de contacts sous <strong>Contacts</strong> et appuyez sur <strong>Écrire à cette liste…</strong> pour lancer un envoi. Sur un écran étroit, il se trouve sous <strong>Plus</strong>.",
+      "<strong>Clients</strong> › <strong>Boîte d'envoi</strong> se trouve au-dessus de la boîte de réception : <strong>À vérifier</strong>, <strong>Planifiés</strong>, <strong>Chez l'agent</strong>, <strong>Envoyés</strong> et <strong>Ignorés</strong>.",
+      "Quand un agent a préparé des messages, sa carte dans votre conversation porte <strong>Vérifier dans la boîte d'envoi</strong>."
+    ]
+  },
+  "before": {
+    "title": "Avant de commencer",
+    "items": [
+      "Un canal SMS ou e-mail connecté à Clients, et l’autorisation d’y répondre. Voir <channels>Canaux clients</channels>.",
+      "Une liste de contacts avec les personnes que vous voulez joindre. Voir <lists>Contacts et CRM</lists>.",
+      "Pour les messages marketing, un consentement confirmé sur la fiche de chaque personne. Celles qui n’en ont pas sont écartées pour vous."
+    ]
+  },
+  "batch": {
+    "title": "Envoyer un message à une liste",
+    "steps": [
+      "Allez dans <strong>Clients</strong> › <strong>Outreach</strong> et appuyez sur <strong>Nouvel envoi groupé</strong>.",
+      "Donnez-lui un <strong>Nom</strong>. Seule votre équipe le voit.",
+      "Sous <strong>Envoyer depuis</strong>, choisissez le canal, et sous <strong>À</strong>, la liste de contacts.",
+      "Choisissez l’<strong>Objectif</strong>. <strong>Marketing</strong> n’atteint que les personnes dont le consentement marketing est confirmé. <strong>Service</strong> sert pour ce que les gens doivent savoir, comme une fermeture, et n’atteint jamais quelqu’un qui a répondu STOP.",
+      "Choisissez un modèle approuvé, ou <strong>Écrire mon propre message</strong> et rédigez-le. Un e-mail demande aussi un <strong>Objet</strong>. Ajoutez un champ, comme le prénom, et chaque personne reçoit le sien.",
+      "Appuyez sur <strong>Créer le brouillon</strong>. La page de l’envoi s’ouvre et enregistre chaque modification au fur et à mesure.",
+      "Pour joindre chaque personne dans sa langue, activez <strong>Traduire pour chaque personne</strong>. Sous <strong>Quand</strong>, choisissez <strong>Dès que j’appuie sur Envoyer</strong> ou <strong>À une heure que je choisis</strong>.",
+      "Appuyez sur <strong>Vérifier…</strong>. Nessie lit la liste et montre qui le reçoit, qui ne le reçoit pas et pourquoi, un exemple dans chaque langue, et le coût estimé.",
+      "Appuyez sur <strong>Envoyer à … personnes</strong>, ou sur <strong>Programmer pour … personnes</strong> si vous avez choisi une heure."
+    ],
+    "after": "Les messages partent à raison de quelques-uns par minute, et vous pouvez quitter la page. Chacun est une conversation ordinaire : une réponse arrive donc dans la boîte Clients, marquée de l’envoi dont elle provient.",
+    "figure": {
+      "alt": "La fenêtre de vérification et d’envoi d’un envoi groupé, avec son canal, ses destinataires, les personnes écartées et un exemple de message dans chaque langue.",
+      "caption": "La vérification montre exactement ce que dira chaque langue, et qui est écarté, avant que rien ne parte."
+    }
+  },
+  "delivery": {
+    "title": "Suivre un envoi pendant qu’il part",
+    "text": [
+      "Ouvrez l’envoi depuis <strong>Envois groupés</strong>. La page compte ce qui a été envoyé, répondu, échoué, non envoyé et non confirmé, et <strong>Destinataires</strong> liste chaque personne avec ce qui s’est passé. <strong>Afficher les destinataires</strong> restreint la liste, et une ligne ouvre la conversation de cette personne.",
+      "Si l’envoi s’arrête — par exemple faute de crédit SMS — la page en donne la raison. Corrigez et appuyez sur <strong>Reprendre</strong>. Une pause due à la limite d’un fournisseur reprend toute seule. Pour arrêter un envoi, ouvrez <strong>Plus</strong> › <strong>Arrêter l’envoi</strong> ; les messages déjà envoyés ne peuvent pas être rappelés."
+    ]
+  },
+  "templates": {
+    "title": "Garder les textes dans des modèles",
+    "steps": [
+      "Allez dans <strong>Clients</strong> › <strong>Outreach</strong> › <strong>Modèles</strong> et appuyez sur <strong>Nouveau modèle</strong>.",
+      "Remplissez <strong>Nom</strong>, <strong>À quoi il sert</strong> et <strong>Écrit d’abord en</strong>, puis appuyez sur <strong>Créer le modèle</strong>.",
+      "Rédigez le texte pour chaque canal. Un SMS peut compter jusqu’à 1 600 caractères ; un e-mail a un objet et un message.",
+      "Appuyez sur <strong>Ajouter une langue</strong>, ou utilisez <strong>Traduire…</strong> sur la première langue, pour ajouter les autres.",
+      "Pour WhatsApp, ouvrez le menu du texte et choisissez <strong>Soumettre pour validation</strong>. Meta vérifie chaque texte WhatsApp avant qu’il puisse ouvrir une conversation."
+    ],
+    "after": "Un modèle peut aussi être inséré dans une réponse de la boîte de réception avec <strong>Insérer un modèle</strong>."
+  },
+  "outbox": {
+    "title": "Vérifier ce qu’un agent a préparé",
+    "steps": [
+      "Dans une conversation avec un agent sur un canal SMS ou e-mail, demandez-lui de préparer des messages que vous vérifierez plutôt que de les envoyer.",
+      "L’agent publie une carte indiquant combien il en a préparé. Appuyez sur <strong>Vérifier dans la boîte d'envoi</strong>, ou ouvrez <strong>Clients</strong> › <strong>Boîte d'envoi</strong> › <strong>À vérifier</strong>.",
+      "Ouvrez un message. <strong>Pourquoi ce message</strong> montre à qui il s’adresse, pourquoi l’agent a choisi cette personne et les éléments qu’il a trouvés.",
+      "Modifiez l’objet ou le texte si vous le souhaitez. <strong>Annuler mes modifications</strong> rétablit la version de l’agent.",
+      "Appuyez sur <strong>Envoyer l'e-mail</strong> ou <strong>Envoyer le SMS</strong>, ou sur <strong>Planifier…</strong> pour l’envoyer plus tard. Le message suivant s’ouvre."
+    ],
+    "after": "Ce n’est pas bon ? <strong>Renvoyer à l'agent…</strong> demande une réécriture avec votre remarque, qui peut s’appliquer à tous les messages d’une même demande. <strong>Ignorer</strong> en met un de côté ; <strong>Revoir</strong> le ramène.",
+    "figure": {
+      "alt": "La boîte d’envoi, avec une liste d’e-mails préparés à vérifier et l’un d’eux ouvert à côté, montrant pourquoi l’agent a choisi cette personne.",
+      "caption": "Chaque message préparé porte les raisons et les éléments de l’agent, pour que vous décidiez vite."
+    }
+  },
+  "words": {
+    "title": "Le sens des mots",
+    "terms": [
+      {
+        "term": "Brouillon",
+        "meaning": "Un envoi en cours de préparation. Rien n’est envoyé."
+      },
+      {
+        "term": "Proposé",
+        "meaning": "Un agent a rédigé l’envoi et attend qu’une personne l’approuve."
+      },
+      {
+        "term": "Programmé",
+        "meaning": "L’envoi part à l’heure indiquée. Annulez-le pour changer quoi que ce soit."
+      },
+      {
+        "term": "Envoi en cours",
+        "meaning": "Les messages partent à raison de quelques-uns par minute."
+      },
+      {
+        "term": "En pause",
+        "meaning": "L’envoi s’est arrêté. La page indique s’il attend votre action ou reprend tout seul."
+      },
+      {
+        "term": "Non envoyé",
+        "meaning": "Une personne de la liste a été écartée, avec la raison : a répondu STOP, pas de consentement, pas de numéro, ou un envoi dans les dernières 24 heures."
+      },
+      {
+        "term": "Non confirmé",
+        "meaning": "Le fournisseur a pris le message mais n’a jamais dit s’il était arrivé. Il n’est pas renvoyé, pour que personne ne le reçoive deux fois."
+      },
+      {
+        "term": "À vérifier",
+        "meaning": "Un message préparé qui attend une personne dans la boîte d'envoi."
+      },
+      {
+        "term": "Chez l'agent",
+        "meaning": "Un message que vous avez renvoyé avec une remarque, en attente de la réécriture de l’agent."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bon à savoir",
+    "items": [
+      "Un envoi atteint au plus 500 personnes, et personne ne reçoit plus d’un envoi en 24 heures.",
+      "Les SMS marketing reçoivent une mention de désinscription et les e-mails marketing un lien de désinscription, ajoutés pour vous.",
+      "Quand un agent propose un envoi, un gestionnaire du canal l’approuve depuis la carte dans sa conversation.",
+      "Vous pouvez préparer des envois WhatsApp et faire approuver leurs modèles, mais les envois WhatsApp ne sont pas encore livrés. Utilisez le SMS ou l’e-mail pour l’instant.",
+      "La boîte d'envoi fonctionne pour les canaux SMS et e-mail. L’Assistant personnel ne prépare pas de messages pour la boîte d'envoi ; c’est un agent du canal qui le fait."
+    ]
+  }
+}

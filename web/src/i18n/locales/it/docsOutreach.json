@@ -1,0 +1,130 @@
+{
+  "purpose": {
+    "title": "A cosa serve",
+    "text": [
+      "Due modi per scrivere a tanti clienti senza che nessuno digiti quaranta volte lo stesso messaggio. Un <strong>invio</strong> è un breve messaggio a tutti quelli di un elenco di contatti, su un canale SMS o email, controllato e inviato una sola volta. La <strong>Posta in uscita</strong> contiene i messaggi che un agente ha scritto per una persona ciascuno, come una presentazione a ogni caffè che ha trovato, e li controlli uno alla volta.",
+      "Non parte nulla finché una persona non preme Invia o lo programma. Per un’email progettata per un intero elenco, usa invece una <newsletters>newsletter</newsletters>."
+    ]
+  },
+  "where": {
+    "title": "Dove trovarlo",
+    "items": [
+      "<strong>Clienti</strong> › <strong>Outreach</strong> › <strong>Invii</strong> elenca tutti gli invii, con <strong>Nuovo invio</strong> in alto.",
+      "<strong>Clienti</strong> › <strong>Outreach</strong> › <strong>Modelli</strong> contiene i testi che il tuo team riutilizza.",
+      "Apri un elenco di contatti sotto <strong>Contatti</strong> e premi <strong>Scrivi a questa lista…</strong> per avviare un invio. Su uno schermo stretto è sotto <strong>Altro</strong>.",
+      "<strong>Clienti</strong> › <strong>Posta in uscita</strong> sta sopra la posta in arrivo: <strong>Da controllare</strong>, <strong>Programmati</strong>, <strong>Presso l'agente</strong>, <strong>Inviati</strong> e <strong>Saltati</strong>.",
+      "Quando un agente ha preparato dei messaggi, la sua scheda nella tua conversazione ha <strong>Controlla nella posta in uscita</strong>."
+    ]
+  },
+  "before": {
+    "title": "Prima di iniziare",
+    "items": [
+      "Un canale SMS o email collegato a Clienti, e il permesso di rispondere su di esso. Vedi <channels>Canali clienti</channels>.",
+      "Un elenco di contatti con le persone che vuoi raggiungere. Vedi <lists>Contatti e CRM</lists>.",
+      "Per i messaggi di marketing, il consenso confermato sulla scheda di ciascuna persona. Chi non lo ha viene escluso per te."
+    ]
+  },
+  "batch": {
+    "title": "Inviare un messaggio a un elenco",
+    "steps": [
+      "Vai su <strong>Clienti</strong> › <strong>Outreach</strong> e premi <strong>Nuovo invio</strong>.",
+      "Dagli un <strong>Nome</strong>. Lo vede solo il tuo team.",
+      "Sotto <strong>Invia da</strong>, scegli il canale e, sotto <strong>A</strong>, l’elenco di contatti.",
+      "Scegli lo <strong>Scopo</strong>. <strong>Marketing</strong> raggiunge solo le persone con il consenso di marketing confermato. <strong>Servizio</strong> serve per qualcosa che le persone devono sapere, come una chiusura, e non raggiunge mai chi ha risposto STOP.",
+      "Scegli un modello approvato, oppure <strong>Scrivi un messaggio mio</strong> e scrivilo. Un’email richiede anche un <strong>Oggetto</strong>. Aggiungi un campo, come il nome, e ogni persona riceve il proprio.",
+      "Premi <strong>Crea bozza</strong>. Si apre la pagina dell’invio e salva ogni modifica man mano che la fai.",
+      "Per raggiungere ogni persona nella sua lingua, attiva <strong>Traduci per ogni persona</strong>. Sotto <strong>Quando</strong>, scegli <strong>Appena premo Invia</strong> oppure <strong>A un orario che scelgo</strong>.",
+      "Premi <strong>Controlla…</strong>. Nessie legge l’elenco e mostra chi lo riceve, chi no e perché, un esempio in ogni lingua e il costo stimato.",
+      "Premi <strong>Invia a … persone</strong>, oppure <strong>Programma per … persone</strong> se hai scelto un orario."
+    ],
+    "after": "I messaggi partono a pochi al minuto, e puoi lasciare la pagina. Ognuno è una normale conversazione, quindi una risposta arriva nella casella Clienti, con il segno dell’invio da cui viene.",
+    "figure": {
+      "alt": "La finestra Controlla e invia di un invio, con il suo canale, i destinatari, le persone escluse e un messaggio di esempio in ogni lingua.",
+      "caption": "Controlla mostra esattamente cosa dirà ogni lingua, e chi è escluso, prima che parta qualcosa."
+    }
+  },
+  "delivery": {
+    "title": "Seguire un invio mentre parte",
+    "text": [
+      "Apri l’invio da <strong>Invii</strong>. La pagina conta ciò che è stato inviato, risposto, fallito, non inviato e non confermato, e <strong>Destinatari</strong> elenca ogni persona con ciò che è successo. <strong>Mostra destinatari</strong> restringe l’elenco, e una riga apre la conversazione di quella persona.",
+      "Se l’invio si ferma — per esempio per credito SMS insufficiente — la pagina dice perché. Risolvi e premi <strong>Riprendi</strong>. Una pausa per il limite di un provider riprende da sola. Per fermare un invio, apri <strong>Altro</strong> › <strong>Ferma l’invio</strong>; i messaggi già inviati non si possono ritirare."
+    ]
+  },
+  "templates": {
+    "title": "Tenere i testi nei modelli",
+    "steps": [
+      "Vai su <strong>Clienti</strong> › <strong>Outreach</strong> › <strong>Modelli</strong> e premi <strong>Nuovo modello</strong>.",
+      "Compila <strong>Nome</strong>, <strong>A cosa serve</strong> e <strong>Scritto prima in</strong>, poi premi <strong>Crea modello</strong>.",
+      "Scrivi il testo per ogni canale. Un SMS può arrivare a 1.600 caratteri; un’email ha un oggetto e un messaggio.",
+      "Premi <strong>Aggiungi una lingua</strong>, oppure usa <strong>Traduci…</strong> sulla prima lingua, per aggiungere le altre.",
+      "Per WhatsApp, apri il menu del testo e scegli <strong>Invia per approvazione</strong>. Meta controlla ogni testo WhatsApp prima che possa aprire una conversazione."
+    ],
+    "after": "Un modello si può anche inserire in una risposta nella posta in arrivo con <strong>Inserisci modello</strong>."
+  },
+  "outbox": {
+    "title": "Controllare ciò che un agente ha preparato",
+    "steps": [
+      "In una conversazione con un agente su un canale SMS o email, chiedigli di preparare dei messaggi da controllare invece di inviarli.",
+      "L’agente pubblica una scheda che dice quanti ne ha preparati. Premi <strong>Controlla nella posta in uscita</strong>, oppure apri <strong>Clienti</strong> › <strong>Posta in uscita</strong> › <strong>Da controllare</strong>.",
+      "Apri un messaggio. <strong>Perché questo messaggio</strong> mostra a chi è rivolto, perché l’agente ha scelto quella persona e le prove che ha trovato.",
+      "Modifica l’oggetto o il testo se vuoi. <strong>Annulla le mie modifiche</strong> ripristina la versione dell’agente.",
+      "Premi <strong>Invia email</strong> o <strong>Invia SMS</strong>, oppure <strong>Programma…</strong> per inviarlo più tardi. Si apre il messaggio successivo."
+    ],
+    "after": "Non va bene? <strong>Rimanda all'agente…</strong> chiede una riscrittura con la tua nota, che può valere per tutti i messaggi della stessa richiesta. <strong>Salta</strong> ne mette da parte uno; <strong>Rivedi</strong> lo riporta indietro.",
+    "figure": {
+      "alt": "La posta in uscita, con un elenco di email preparate da controllare e una aperta accanto, che mostra perché l’agente ha scelto quella persona.",
+      "caption": "Ogni messaggio preparato porta i motivi e le prove dell’agente, così decidi in fretta."
+    }
+  },
+  "words": {
+    "title": "Cosa significano le parole",
+    "terms": [
+      {
+        "term": "Bozza",
+        "meaning": "Un invio in preparazione. Non viene inviato nulla."
+      },
+      {
+        "term": "Proposto",
+        "meaning": "Un agente ha scritto l’invio e aspetta che una persona lo approvi."
+      },
+      {
+        "term": "Programmato",
+        "meaning": "L’invio parte all’ora indicata. Annullalo per cambiare qualsiasi cosa."
+      },
+      {
+        "term": "In invio",
+        "meaning": "I messaggi stanno partendo a pochi al minuto."
+      },
+      {
+        "term": "In pausa",
+        "meaning": "L’invio si è fermato. La pagina dice se aspetta te o riprende da solo."
+      },
+      {
+        "term": "Non inviato",
+        "meaning": "Una persona dell’elenco è stata esclusa, con il motivo: ha risposto STOP, nessun consenso, nessun numero, o un invio nelle ultime 24 ore."
+      },
+      {
+        "term": "Non confermato",
+        "meaning": "Il provider ha preso il messaggio ma non ha mai detto se è arrivato. Non viene inviato di nuovo, così nessuno lo riceve due volte."
+      },
+      {
+        "term": "Da controllare",
+        "meaning": "Un messaggio preparato che aspetta una persona nella posta in uscita."
+      },
+      {
+        "term": "Presso l'agente",
+        "meaning": "Un messaggio che hai rimandato con una nota, in attesa della riscrittura dell’agente."
+      }
+    ]
+  },
+  "good": {
+    "title": "Da sapere",
+    "items": [
+      "Un invio raggiunge al massimo 500 persone, e nessuno riceve più di un invio in 24 ore.",
+      "Agli SMS di marketing viene aggiunta una riga per disiscriversi e alle email di marketing un link di cancellazione, aggiunti per te.",
+      "Quando un agente propone un invio, un gestore di quel canale lo approva dalla scheda nella sua conversazione.",
+      "Puoi preparare invii WhatsApp e far approvare i loro modelli, ma gli invii WhatsApp non vengono ancora consegnati. Per ora usa SMS o email.",
+      "La posta in uscita funziona per i canali SMS ed email. L’Assistente personale non prepara messaggi per la posta in uscita; lo fa un agente del canale."
+    ]
+  }
+}

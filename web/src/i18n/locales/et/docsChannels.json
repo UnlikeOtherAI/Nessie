@@ -1,0 +1,123 @@
+{
+  "purpose": {
+    "title": "Mille jaoks see on",
+    "text": [
+      "Kanal on aadress, kuhu teie kliendid kirjutavad: vestlusaken teie veebilehel, teie Facebooki leht või Instagrami konto, jagatud e-posti aadress või mobiilinumber. Ühendage see üks kord ja selle sõnumid jõuavad Clientsi postkasti, kus teie meeskond ja kanalile lisatud agendid neile vastavad."
+    ]
+  },
+  "where": {
+    "title": "Kust see üles leida",
+    "items": [
+      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong> loetleb kõik kanalid, ülaosas <strong>Add channel</strong>.",
+      "Menüüs Clients on igal kanalil oma rida jaotises <strong>Inbox</strong> › <strong>Accounts</strong>.",
+      "Mobiilinumbrid on jaotises <strong>Admin</strong> › <strong>Phone numbers</strong> ja jagatud e-posti aadressid jaotises <strong>Admin</strong> › <strong>Email addresses</strong>."
+    ]
+  },
+  "before": {
+    "title": "Enne alustamist",
+    "items": [
+      "Kanali lisamine nõuab organisatsiooni omanikku või administraatorit.",
+      "Facebooki ja Instagrami jaoks: Facebooki leht, mida haldate ülesandega Messaging, ja Instagrami puhul professionaalne konto, mis on sellele lehele ühendatud.",
+      "E-posti jaoks: jagatud meeskonna aadress, mis on ühendatud jaotises <strong>Admin</strong> › <strong>Email addresses</strong>."
+    ]
+  },
+  "websiteChat": {
+    "title": "Lisage veebilehele vestlus",
+    "steps": [
+      "Minge jaotisse <strong>Channels</strong>, vajutage <strong>Add channel</strong> ja valige <strong>Add website chat</strong>.",
+      "Andke sellele <strong>Name</strong>, lisage soovi korral oma veebileht ja vajutage <strong>Create</strong>. Kujunduslehel avaneb eelvaade.",
+      "Jaotises <strong>Make it yours</strong> valige värv, ikoon, nurk, nupu tekst ja tervitussõnum.",
+      "Jaotises <strong>Before they write</strong> otsustage, kas küsida nime ja e-posti aadressi ning kas külastajad peavad nõustuma teie tingimustega.",
+      "Jaotises <strong>Who answers</strong> lisage inimesed, kes vastavad, ja jaotises <strong>Answers from these folders</strong> Documentsi kaustad, millest agent tohib vastata. Ilma kaustata suunatakse iga vestlus teie meeskonnale.",
+      "Jaotises <strong>Keep it safe</strong> lisage oma sait jaotisse <strong>Allowed websites</strong> ja määrake, mitu automaatset vastust päevas see võib saata.",
+      "Jaotises <strong>Put it on your website</strong> vajutage <strong>Copy code</strong> ja kleepige rida oma saidile, vahetult enne sulgevat body-silti."
+    ],
+    "after": "Lehel kuvatakse <strong>Live on …</strong>, kui mull on teie saidil laadinud. Sõnumid jõuavad Clientsi postkasti.",
+    "figure": {
+      "alt": "Veebivestluse kujunduslehel on sammud vasakul ja vestlusmulli ning paneeli eelvaade paremal.",
+      "caption": "Kujundage vestlusmull ja vaadake seda nii, nagu külastajad seda näevad, seejärel kopeerige üks rida koodi."
+    }
+  },
+  "meta": {
+    "title": "Ühendage Facebook ja Instagram",
+    "steps": [
+      "Valikus <strong>Add channel</strong> vajutage <strong>Facebook &amp; Instagram</strong> juures nuppu <strong>Connect</strong> ja logige sisse Facebookiga.",
+      "Tagasi Nessies märkige iga soovitud lehe jaoks <strong>Facebook messages</strong> ja <strong>Instagram messages</strong>.",
+      "Jätke <strong>Send replies from Nessie</strong> sisselülitatuks, et vastata postkastist. Lülitage see välja, kui soovite praegu ainult lugeda — ja kui mõni teine tööriist juba vastab neile kontodele, lülitage see enne välja, et kliendid ei saaks kahte vastust.",
+      "Vajutage nuppu, mis loeb valitud kanaleid, näiteks <strong>Connect 2 channels</strong>. Esimese kanali leht avaneb."
+    ],
+    "after": "Instagrami puhul lülitage Instagrami rakenduses jaotises Message controls sisse <strong>Allow access to messages</strong>, muidu sõnumeid ei saabu. Nessie käsitleb ainult privaatsõnumeid, mitte postitusi ega kommentaare."
+  },
+  "email": {
+    "title": "Vastake jagatud e-posti aadressile",
+    "steps": [
+      "Valikus <strong>Add channel</strong> vajutage <strong>Email</strong> juures nuppu <strong>Choose mailbox</strong>, valige meeskonna postkast ja vajutage <strong>Add mailbox</strong>. Kõik meeskonnaliikmed saavad seejärel lugeda selle jagatud sõnumeid.",
+      "Kanal algab olekuga <strong>Read only</strong>. Kui sellelt aadressilt enam miski ei vasta, täitke <strong>Start sending from Nessie</strong> ja vajutage <strong>Activate sending</strong>.",
+      "Jaotises <strong>Reads incoming mail as</strong> valige keegi, kes jääb meeskonda; Nessie loeb postkasti tema õigustega."
+    ],
+    "after": "E-posti puhul koostab agent vastused ja inimene vajutab alati nuppu Send."
+  },
+  "sms": {
+    "title": "Lisage mobiilinumber",
+    "text": [
+      "Organisatsiooni omanik või administraator lisab numbri jaotises <strong>Admin</strong> › <strong>Phone numbers</strong> › <strong>Add number</strong>: valige ettevõte ja riik, esitage selle riigi taotlus ja oodake heakskiitu, seejärel valige number ja tasuge selle eest igakuiselt. Valige meeskond, mis seda kasutab, ja jaotises <strong>Where should incoming texts go?</strong> valige <strong>Clients inbox</strong> või agent.",
+      "Tekstisõnumid makstakse meeskonna ettemakstud krediitidest. Teie serveril peab olema tekstisõnumite seadistus; kui seda pole, lehel öeldakse seda."
+    ]
+  },
+  "agents": {
+    "title": "Valige, kes vastab",
+    "text": [
+      "Kanali lehel loetleb <strong>Who can answer</strong> inimesed: <strong>Responder</strong> loeb ja vastab, <strong>Manager</strong> otsustab lisaks, kellel on juurdepääs ja kuidas kanal on seadistatud. Vajutage <strong>Add a person</strong>, valige <strong>Role</strong> ja vajutage <strong>Add access</strong>.",
+      "Jaotises <strong>Agents</strong> vajutage <strong>Choose an agent</strong>, valige selle roll ja vajutage <strong>Add agent</strong>. Kanali kohta töötab üks agent, mis koostab või vastab. Igaüks meeskonnast saab vestluse agendilt igal ajal üle võtta."
+    ],
+    "figure": {
+      "alt": "Kanali lehe jaotis Agents, kus agent on seatud vastama automaatselt, ja kolm valitavat rolli.",
+      "caption": "Igal kanali agendil on üks roll, alates abistamisest küsimisel kuni automaatse vastamiseni."
+    }
+  },
+  "services": {
+    "title": "Laske klientidel asju paluda",
+    "text": [
+      "Teenus on midagi, mida klient võib paluda kanali agendilt teha, näiteks laua broneerimist või tellimuse otsimist. Jaotises <strong>Services</strong> vajutage <strong>Add service</strong>, nimetage see, kirjutage selle <strong>Steps</strong>, loetlege <strong>Details the customer gives</strong> ja valige, mida see tohib kasutada ning kas see ainult otsib midagi või muudab midagi. Märkige <strong>A person approves each request</strong>, et näha iga päringut enne selle käivitamist. Kanalil peab enne olema agent."
+    ]
+  },
+  "words": {
+    "title": "Mida sõnad tähendavad",
+    "terms": [
+      {
+        "term": "Helps when asked (Aitab, kui palutakse)",
+        "meaning": "Agent loeb ja koostab vastuse, kui keegi seda palub. Inimene kiidab heaks kõik, mida see saadab."
+      },
+      {
+        "term": "Drafts for approval (Mustandid kinnitamiseks)",
+        "meaning": "Agent koostab vastuse igale uuele sõnumile. Inimene kiidab iga vastuse heaks."
+      },
+      {
+        "term": "Replies automatically (Vastab automaatselt)",
+        "meaning": "Agent vastab uutele sõnumitele ise."
+      },
+      {
+        "term": "On request · Draft (Päringul · Mustand)",
+        "meaning": "Kaks rolli e-posti puhul. Agent koostab vastused; inimene vaatab need üle ja vajutab Send."
+      },
+      {
+        "term": "Read only (Ainult lugemine)",
+        "meaning": "Sõnumid saabuvad, kuid keegi ei saa Nessiest veel vastata."
+      },
+      {
+        "term": "Needs reconnecting (Vajab uuesti ühendamist)",
+        "meaning": "Teenus lõpetas Nessie juurdepääsu vastuvõtmise. Vajutage <strong>Reconnect</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "WhatsApp ei ole veel Clientsi kanalina saadaval.",
+      "Facebook ja Instagram lubavad vastata 24 tunni jooksul pärast kliendi viimast sõnumit.",
+      "Veebivestluse agent loeb ainult kaustu, mille valisite, olenemata sellest, mida ta mujal näha võib.",
+      "Agent saadab ühele vestlusele tunnis kuni 8 ja päevas kuni 30 automaatset vastust.",
+      "Postkastid, mille ühendate enda nimel jaotisega <strong>Connect a mailbox</strong> jaotises <strong>Mailboxes</strong>, on teie isiklik post. Need ei ole meeskonna kanal."
+    ]
+  }
+}

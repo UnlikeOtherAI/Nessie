@@ -1,0 +1,130 @@
+{
+  "purpose": {
+    "title": "Waarvoor het dient",
+    "text": [
+      "Twee manieren om veel klanten te bereiken zonder dat iemand dezelfde tekst veertig keer typt. Een <strong>outreach batch</strong> is één kort bericht aan iedereen op een contactlijst, via één sms- of e-mailkanaal, gecontroleerd en één keer verstuurd. De <strong>Outbox</strong> bevat berichten die een agent heeft geschreven, één per persoon, zoals een introductie aan elk café dat hij heeft gevonden. Die controleer je één voor één.",
+      "Er gaat niets uit totdat een persoon op Send klikt of het inplant. Voor een ontworpen e-mail naar een hele lijst gebruik je liever een <newsletters>nieuwsbrief</newsletters>."
+    ]
+  },
+  "where": {
+    "title": "Waar je het vindt",
+    "items": [
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Batches</strong> toont elke batch, met bovenaan <strong>New batch</strong>.",
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong> bevat teksten die je team opnieuw gebruikt.",
+      "Open een contactlijst onder <strong>Contacts</strong> en klik op <strong>Message this list…</strong> om er een batch voor te starten. Op een smal scherm staat het onder <strong>More</strong>.",
+      "<strong>Clients</strong> › <strong>Outbox</strong> staat boven de Inbox: <strong>To review</strong>, <strong>Scheduled</strong>, <strong>With the agent</strong>, <strong>Sent</strong> en <strong>Skipped</strong>.",
+      "Wanneer een agent berichten heeft klaargezet, heeft zijn kaart in je gesprek <strong>Review in the Outbox</strong>."
+    ]
+  },
+  "before": {
+    "title": "Voordat je begint",
+    "items": [
+      "Een sms- of e-mailkanaal dat met Clients is verbonden, en toestemming om erop te antwoorden. Zie <channels>Klantkanalen</channels>.",
+      "Een contactlijst met de mensen die je wilt bereiken. Zie <lists>Contacts en de CRM</lists>.",
+      "Voor marketingberichten: toestemming bevestigd op het record van elke persoon. Mensen zonder toestemming worden voor je uitgesloten."
+    ]
+  },
+  "batch": {
+    "title": "Een bericht naar een lijst versturen",
+    "steps": [
+      "Ga naar <strong>Clients</strong> › <strong>Outreach</strong> en klik op <strong>New batch</strong>.",
+      "Geef hem een <strong>Name</strong>. Alleen je team ziet hem.",
+      "Kies onder <strong>Send from</strong> het kanaal, en onder <strong>To</strong> de contactlijst.",
+      "Kies het <strong>Purpose</strong>. <strong>Marketing</strong> bereikt alleen mensen wier marketingtoestemming is bevestigd. <strong>Service</strong> is voor iets wat mensen moeten weten, zoals een sluiting, en bereikt nooit iemand die STOP heeft geantwoord.",
+      "Kies een goedgekeurde sjabloon, of kies <strong>Write my own message</strong> en schrijf het zelf. Een e-mail heeft ook een <strong>Subject</strong> nodig. Voeg een veld toe, zoals de voornaam, dan krijgt elke persoon een eigen bericht.",
+      "Klik op <strong>Create draft</strong>. De batchpagina opent en slaat elke wijziging op terwijl je die maakt.",
+      "Om elke persoon in zijn of haar eigen taal te bereiken, zet je <strong>Translate for each person</strong> aan. Kies onder <strong>When</strong> <strong>As soon as I press Send</strong> of <strong>At a time I choose</strong>.",
+      "Klik op <strong>Review…</strong>. Nessie leest de lijst en toont wie het krijgt, wie niet en waarom, één voorbeeld in elke taal, en de geschatte kosten.",
+      "Klik op <strong>Send to … people</strong>, of op <strong>Schedule for … people</strong> als je een tijdstip hebt gekozen."
+    ],
+    "after": "Berichten gaan een paar per minuut uit, en je kunt de pagina verlaten. Elk bericht is een gewoon gesprek, dus een antwoord komt in de inbox van Clients terecht, met de batch waaruit het komt.",
+    "figure": {
+      "alt": "Het dialoogvenster Review and send voor een batch, met kanaal, ontvangers, de mensen die zijn uitgesloten en een voorbeeldbericht in elke taal.",
+      "caption": "Review toont precies wat elke taal zegt en wie er wordt uitgesloten, voordat er iets wordt verstuurd."
+    }
+  },
+  "delivery": {
+    "title": "Een batch volgen terwijl hij verstuurd wordt",
+    "text": [
+      "Open de batch via <strong>Batches</strong>. De pagina telt wat is verstuurd, beantwoord, mislukt, niet verstuurd en onbevestigd, en <strong>Recipients</strong> toont elke persoon met wat er is gebeurd. Met <strong>Show recipients</strong> beperk je de lijst, en een rij opent het gesprek van die persoon.",
+      "Als het versturen stopt — bijvoorbeeld door te weinig sms-tegoed — vertelt de pagina waarom. Los dat op en klik op <strong>Resume</strong>. Een pauze vanwege de limiet van een provider loopt vanzelf verder. Om een batch te stoppen, open je <strong>More</strong> › <strong>Stop sending</strong>; berichten die al zijn verstuurd, kunnen niet worden teruggehaald."
+    ]
+  },
+  "templates": {
+    "title": "Teksten bewaren in sjablonen",
+    "steps": [
+      "Ga naar <strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong> en klik op <strong>New template</strong>.",
+      "Vul de <strong>Name</strong>, <strong>What it is for</strong> en <strong>Written first in</strong> in, en klik op <strong>Create template</strong>.",
+      "Schrijf de tekst voor elk kanaal. Een sms kan tot 1.600 tekens lang zijn; een e-mail heeft een onderwerp en een bericht.",
+      "Klik op <strong>Add a language</strong>, of gebruik <strong>Translate…</strong> bij de eerste taal, om de andere toe te voegen.",
+      "Voor WhatsApp open je het menu van de tekst en kies je <strong>Submit for approval</strong>. Meta controleert elke WhatsApp-tekst voordat die een gesprek kan openen."
+    ],
+    "after": "Een sjabloon kan ook in een antwoord in de Inbox worden geplaatst met <strong>Insert template</strong>."
+  },
+  "outbox": {
+    "title": "Controleren wat een agent heeft klaargezet",
+    "steps": [
+      "Vraag in een gesprek met een agent op een sms- of e-mailkanaal om berichten klaar te zetten die je kunt controleren, in plaats van ze te versturen.",
+      "De agent plaatst een kaart met het aantal berichten dat hij heeft klaargezet. Klik op <strong>Review in the Outbox</strong>, of open <strong>Clients</strong> › <strong>Outbox</strong> › <strong>To review</strong>.",
+      "Open een bericht. <strong>Why this message</strong> toont aan wie het gaat, waarom de agent hen heeft gekozen en het bewijs dat hij heeft gevonden.",
+      "Pas het onderwerp of de tekst aan als je wilt. <strong>Undo my edits</strong> zet de versie van de agent terug.",
+      "Klik op <strong>Send email</strong> of <strong>Send text</strong>, of op <strong>Schedule…</strong> om het later te versturen. Het volgende bericht opent."
+    ],
+    "after": "Niet goed? <strong>Send back to agent…</strong> vraagt om een herschrijving met jouw opmerking, die voor alle berichten uit dezelfde opdracht kan gelden. <strong>Skip</strong> legt een bericht opzij; <strong>Review again</strong> haalt het terug.",
+    "figure": {
+      "alt": "De Outbox, met een lijst klaargezette e-mails om te controleren en één geopend ernaast, met de reden waarom de agent die persoon heeft gekozen.",
+      "caption": "Elk klaargezet bericht bevat de redenen en het bewijs van de agent, zodat je snel kunt beslissen."
+    }
+  },
+  "words": {
+    "title": "Wat de woorden betekenen",
+    "terms": [
+      {
+        "term": "Draft (Concept)",
+        "meaning": "Een batch die wordt ingesteld. Er wordt niets verstuurd."
+      },
+      {
+        "term": "Proposed (Voorgesteld)",
+        "meaning": "Een agent heeft de batch geschreven en wacht op goedkeuring door een persoon."
+      },
+      {
+        "term": "Scheduled (Gepland)",
+        "meaning": "De batch gaat uit op het getoonde tijdstip. Annuleer hem om iets te wijzigen."
+      },
+      {
+        "term": "Sending (Verzenden)",
+        "meaning": "Berichten gaan een paar per minuut uit."
+      },
+      {
+        "term": "Paused (Gepauzeerd)",
+        "meaning": "Het versturen is gestopt. De pagina zegt of het op jou wacht of vanzelf verder gaat."
+      },
+      {
+        "term": "Not sent (Niet verstuurd)",
+        "meaning": "Een persoon op de lijst is uitgesloten, met de reden: STOP geantwoord, geen toestemming, geen nummer, of een batch in de afgelopen 24 uur."
+      },
+      {
+        "term": "Unconfirmed (Onbevestigd)",
+        "meaning": "De provider heeft het bericht aangenomen, maar nooit gemeld of het is aangekomen. Het wordt niet opnieuw verstuurd, zodat niemand het twee keer krijgt."
+      },
+      {
+        "term": "To review (Te controleren)",
+        "meaning": "Een klaargezet bericht dat in de Outbox op een persoon wacht."
+      },
+      {
+        "term": "With the agent (Bij de agent)",
+        "meaning": "Een bericht dat je met een opmerking hebt teruggestuurd, en nu wacht op de herschrijving van de agent."
+      }
+    ]
+  },
+  "good": {
+    "title": "Goed om te weten",
+    "items": [
+      "Een batch bereikt hoogstens 500 mensen, en niemand krijgt meer dan één batch binnen 24 uur.",
+      "Marketing-sms-berichten krijgen een afmeldregel en marketing-e-mails een afmeldlink, die voor je worden toegevoegd.",
+      "Wanneer een agent een batch voorstelt, keurt een manager van dat kanaal die goed vanaf de kaart in zijn of haar gesprek.",
+      "Je kunt WhatsApp-batches instellen en hun sjablonen laten goedkeuren, maar WhatsApp-batches worden nog niet bezorgd. Gebruik voorlopig sms of e-mail.",
+      "De Outbox werkt voor sms- en e-mailkanalen. De Personal Assistant bereidt geen Outbox-berichten voor; een agent op het kanaal doet dat."
+    ]
+  }
+}

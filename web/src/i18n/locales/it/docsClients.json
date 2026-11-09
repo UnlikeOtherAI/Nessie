@@ -1,0 +1,117 @@
+{
+  "purpose": {
+    "title": "A cosa serve",
+    "text": [
+      "Clienti è il posto in cui vivono tutte le conversazioni con un cliente, qualunque sia il canale da cui sono arrivate: email, SMS, Facebook, Instagram o la chat del tuo sito web. Il tuo team e i tuoi agenti lavorano nella stessa casella, così puoi vedere cosa ha detto un agente, prendere in carico una conversazione e restituirgliela."
+    ]
+  },
+  "where": {
+    "title": "Dove trovarlo",
+    "items": [
+      "Premi <strong>Clienti</strong> nella navigazione principale. Si apre sulla <strong>Panoramica</strong>.",
+      "Il menu Clienti ha <strong>Posta in arrivo</strong> con <strong>Tutte</strong>, <strong>Mie</strong> e <strong>Non assegnate</strong>, poi una riga per canale sotto <strong>Account</strong> e una per fase sotto <strong>Ciclo di vita</strong>.",
+      "<strong>Attività</strong>, in cima al menu, elenca i follow-up che il tuo team deve fare.",
+      "Le impostazioni per tutto il team sono in <strong>Admin</strong> › <strong>Clienti</strong>: <strong>Canali</strong>, <strong>Risposte salvate</strong> e <strong>Lingue e traduzione</strong>."
+    ]
+  },
+  "before": {
+    "title": "Prima di iniziare",
+    "items": [
+      "La prima volta che apri Clienti, ti propone <strong>Prova Clienti gratis per un mese</strong>. Non viene addebitato nulla finché non scegli un piano.",
+      "Le conversazioni arrivano una volta collegato un canale. Lo fa una volta un amministratore; vedi <channels>Canali clienti</channels>."
+    ]
+  },
+  "dashboard": {
+    "title": "Inizia la giornata dalla Panoramica",
+    "text": [
+      "La <strong>Panoramica</strong> mostra quanti clienti ci sono in ogni fase del ciclo di vita, i contatti che potrebbero essere la stessa persona, le conversazioni aperte, chi del team è online e quante conversazioni si sono aperte e chiuse di recente. Ogni numero apre l’elenco che c’è dietro. Un team nuovo vede qui, al suo posto, una breve guida di configurazione: <strong>Collega un canale</strong>, poi <strong>Decidi chi risponde</strong>."
+    ]
+  },
+  "reply": {
+    "title": "Rispondere a una conversazione",
+    "steps": [
+      "Apri <strong>Posta in arrivo</strong> › <strong>Non assegnate</strong> per vedere ciò che nessuno ha preso, oppure <strong>Mie</strong> per le tue. Con <strong>Mostra</strong>, ordina per <strong>In attesa da più tempo</strong>.",
+      "Apri una conversazione. I dati del cliente sono accanto: la sua scheda, i suoi altri canali, le sue email e i suoi numeri.",
+      "Premi il pulsante dell’assegnazione e scegli <strong>Assegna a me</strong>, così il team sa che è tua.",
+      "Scrivi nella casella sotto <strong>Risposta</strong> e premi <strong>Invia</strong>. Digita / per inserire una risposta salvata. Sulle email, <strong>Scrivi una bozza con l’IA</strong> scrive una prima versione da modificare.",
+      "Passa a <strong>Nota</strong> per lasciare qualcosa che vede solo il tuo team, e premi <strong>Aggiungi nota</strong>.",
+      "Quando è finita, premi <strong>Risolvi</strong>. Se aspetti il cliente, scegli <strong>In attesa del cliente</strong> dalla freccia accanto."
+    ],
+    "after": "Un messaggio che non richiede risposta, come un ringraziamento, si può segnare come <strong>Nessuna risposta necessaria</strong> dal suo menu, così la conversazione non conta più come in attesa.",
+    "figure": {
+      "alt": "Una conversazione Facebook nella casella Clienti dopo Prendi in carico, con Riprendi le risposte automatiche sopra i messaggi e la casella di risposta sotto.",
+      "caption": "Dopo Prendi in carico rispondi tu; Riprendi le risposte automatiche restituisce la conversazione all’agente."
+    }
+  },
+  "agents": {
+    "title": "Lavorare con l’agente su una conversazione",
+    "text": [
+      "Una riga sopra la casella di risposta dice cosa sta facendo l’agente del canale: rispondere in automatico, scrivere bozze da approvare o aspettare che gli venga chiesto. Quando l’agente ha dei dubbi, lo dice lì — <em>ha chiesto aiuto</em> — e la conversazione compare nella posta in arrivo.",
+      "Premi <strong>Prendi in carico</strong> per rispondere tu; l’agente smette di rispondere in quella conversazione. Premi <strong>Riprendi le risposte automatiche</strong> per restituirgliela, oppure <strong>Riprendi le bozze</strong> sulle email. Una bozza che ti aspetta ha <strong>Rivedi</strong>. <strong>Attività dell'agente</strong> mostra tutto ciò che l’agente ha fatto sul canale."
+    ]
+  },
+  "translate": {
+    "title": "Leggere e rispondere in qualsiasi lingua",
+    "text": [
+      "Imposta le lingue che parli in <strong>Admin</strong> › <strong>Clienti</strong> › <strong>Lingue e traduzione</strong>, e se le nuove conversazioni vengono tradotte in automatico o quando lo chiedi. In una conversazione, <strong>Traduci messaggio</strong> mostra un messaggio nella tua lingua e <strong>Mostra originale</strong> torna al testo di partenza. Scrivi la risposta nella tua lingua: la casella di risposta indica in quale lingua la riceve il cliente, e Nessie la traduce prima dell’invio."
+    ]
+  },
+  "savedReplies": {
+    "title": "Riutilizzare le risposte con le risposte salvate",
+    "text": [
+      "<strong>Admin</strong> › <strong>Clienti</strong> › <strong>Risposte salvate</strong> raccoglie le risposte brevi che il tuo team dà spesso. In qualsiasi risposta, digita / o premi il pulsante delle risposte salvate per inserirne una. Tutto ciò che hai scritto si può conservare con <strong>Salva ciò che hai scritto come risposta…</strong>; viene salvato come bozza e compare nell’elenco una volta pubblicato."
+    ]
+  },
+  "tasks": {
+    "title": "Tenere traccia dei follow-up in Attività",
+    "text": [
+      "<strong>Attività</strong> elenca le azioni che il tuo team ha promesso a un cliente: richiamare venerdì, mandare il preventivo. Aggiungine una dalla scheda di una persona o di un’azienda con <strong>Prossimi passi</strong> o <strong>Aggiungi attività di ricontatto</strong>. Filtra per <strong>Assegnata a</strong> e <strong>Mostra</strong> — <strong>Aperte</strong>, <strong>Scadute</strong> o <strong>Cronologia</strong> — e apri un’attività per <strong>Segna come completata</strong>, scegliere una nuova data o impostare un promemoria."
+    ]
+  },
+  "words": {
+    "title": "Cosa significano le parole",
+    "terms": [
+      {
+        "term": "Mie",
+        "meaning": "Le conversazioni assegnate a te."
+      },
+      {
+        "term": "Non assegnate",
+        "meaning": "Le conversazioni che nessuno ha ancora preso."
+      },
+      {
+        "term": "Richiede risposta",
+        "meaning": "Il cliente ha scritto per ultimo e aspetta una risposta."
+      },
+      {
+        "term": "In attesa del cliente",
+        "meaning": "Hai risposto e aspetti il cliente."
+      },
+      {
+        "term": "Risolta",
+        "meaning": "Qualcuno del team l’ha segnata come conclusa."
+      },
+      {
+        "term": "Chiusa per inattività",
+        "meaning": "Si è chiusa da sola dopo un po’ di tempo senza messaggi."
+      },
+      {
+        "term": "Ciclo di vita",
+        "meaning": "La fase in cui si trova un cliente, da potenziale a cliente, con i nomi del tuo CRM."
+      },
+      {
+        "term": "Consegna non confermata",
+        "meaning": "Il canale ha preso la tua risposta ma non ha mai detto se è arrivata."
+      }
+    ]
+  },
+  "good": {
+    "title": "Da sapere",
+    "items": [
+      "Gli amministratori collegano i canali; tutti nel team possono rispondere, assegnare e risolvere.",
+      "Un agente invia solo un numero limitato di risposte automatiche all’ora e al giorno a una stessa conversazione, poi si mette in pausa e lo dice.",
+      "Facebook e Instagram consentono una risposta solo entro 24 ore dall’ultimo messaggio del cliente. La casella di risposta ti avvisa quando quella finestra si è chiusa.",
+      "Le caselle collegate a titolo personale sono sotto <strong>Caselle di posta</strong>, nello stesso menu. Sono la tua posta, non la casella del team."
+    ]
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "purpose": {
+    "title": "Čemu služi",
+    "text": [
+      "Dva načina, kako pisati mnogim strankam, ne da bi kdo vsakič znova tipkal isto sporočilo. <strong>outreach batch</strong> je eno kratko sporočilo vsem na enem seznamu stikov, na enem besedilnem ali e-poštnem kanalu, pregledano in poslano enkrat. <strong>Outbox</strong> hrani sporočila, ki jih je agent napisal za vsako osebo posebej, na primer uvod za vsako kavarno, ki jo je našel, in jih preverjate eno za drugim.",
+      "Nič ne gre ven, dokler oseba ne pritisne Send ali ne načrtuje pošiljanja. Za oblikovano e-pošto celemu seznamu uporabite raje <newsletters>e-novico</newsletters>."
+    ]
+  },
+  "where": {
+    "title": "Kje ga najdete",
+    "items": [
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Batches</strong> prikaže vsa skupna sporočila, na vrhu z <strong>New batch</strong>.",
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong> hrani besedila, ki jih ekipa ponovno uporablja.",
+      "Odprite seznam stikov pod <strong>Contacts</strong> in pritisnite <strong>Message this list…</strong>, da začnete skupno sporočilo zanj. Na ozkem zaslonu je pod <strong>More</strong>.",
+      "<strong>Clients</strong> › <strong>Outbox</strong> je nad nabiralnikom: <strong>To review</strong>, <strong>Scheduled</strong>, <strong>With the agent</strong>, <strong>Sent</strong> in <strong>Skipped</strong>.",
+      "Ko agent pripravi sporočila, ima njegova kartica v vašem pogovoru gumb <strong>Review in the Outbox</strong>."
+    ]
+  },
+  "before": {
+    "title": "Preden začnete",
+    "items": [
+      "Besedilni ali e-poštni kanal, povezan s Clients, in dovoljenje za odgovarjanje nanj. Glejte <channels>Kanali za stranke</channels>.",
+      "Seznam stikov z osebami, ki jih želite doseči. Glejte <lists>Stiki in CRM</lists>.",
+      "Za tržna sporočila mora biti privolitev vsake osebe potrjena v njenem zapisu. Osebe brez nje za vas izpustimo."
+    ]
+  },
+  "batch": {
+    "title": "Pošljite sporočilo seznamu",
+    "steps": [
+      "Pojdite na <strong>Clients</strong> › <strong>Outreach</strong> in pritisnite <strong>New batch</strong>.",
+      "Dajte mu <strong>Name</strong>. Vidi ga samo vaša ekipa.",
+      "Pod <strong>Send from</strong> izberite kanal, pod <strong>To</strong> pa seznam stikov.",
+      "Izberite <strong>Purpose</strong>. <strong>Marketing</strong> doseže samo osebe, katerih privolitev za trženje je potrjena. <strong>Service</strong> je za nekaj, kar morajo ljudje vedeti, na primer zaprtje, in nikoli ne doseže nikogar, ki je odgovoril STOP.",
+      "Izberite odobreno predlogo ali izberite <strong>Write my own message</strong> in ga napišite. Pri e-pošti je potrebna tudi <strong>Subject</strong>. Dodajte polje, na primer ime, in vsaka oseba dobi svojo različico.",
+      "Pritisnite <strong>Create draft</strong>. Odpre se stran skupnega sporočila in sproti shranjuje vsako vašo spremembo.",
+      "Če želite, da vsaka oseba prejme sporočilo v svojem jeziku, vklopite <strong>Translate for each person</strong>. Pod <strong>When</strong> izberite <strong>As soon as I press Send</strong> ali <strong>At a time I choose</strong>.",
+      "Pritisnite <strong>Review…</strong>. Nessie prebere seznam in pokaže, kdo ga dobi, kdo ne in zakaj, po en vzorec v vsakem jeziku ter ocenjeno ceno.",
+      "Pritisnite <strong>Send to … people</strong> ali <strong>Schedule for … people</strong>, če ste izbrali čas."
+    ],
+    "after": "Sporočila gredo ven nekaj na minuto, stran pa lahko zapustite. Vsako sporočilo je običajen pogovor, zato odgovor pride v nabiralnik Clients, označen s skupnim sporočilom, iz katerega izhaja.",
+    "figure": {
+      "alt": "Pogovorno okno Review and send za skupno sporočilo, s kanalom, prejemniki, osebami, ki so izpuščene, in vzorčnim sporočilom v vsakem jeziku.",
+      "caption": "Pregled pokaže natančno, kaj bo vsak jezik rekel in koga izpuščamo, preden kar koli odide."
+    }
+  },
+  "delivery": {
+    "title": "Spremljajte skupno sporočilo med pošiljanjem",
+    "text": [
+      "Odprite skupno sporočilo iz <strong>Batches</strong>. Stran šteje, koliko je bilo poslanih, odgovorjenih, neuspešnih, neposlanih in nepotrjenih, <strong>Recipients</strong> pa našteje vsako osebo z dogodkom. <strong>Show recipients</strong> zoži seznam, vrstica pa odpre pogovor te osebe.",
+      "Če se pošiljanje ustavi — na primer zaradi premalo kreditov za besedilna sporočila —, stran pove razlog. Odpravite ga in pritisnite <strong>Resume</strong>. Premor zaradi omejitve ponudnika se nadaljuje sam od sebe. Za ustavitev skupnega sporočila odprite <strong>More</strong> › <strong>Stop sending</strong>; sporočil, ki so že odšla, ni mogoče preklicati."
+    ]
+  },
+  "templates": {
+    "title": "Hranite besedila v predlogah",
+    "steps": [
+      "Pojdite na <strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong> in pritisnite <strong>New template</strong>.",
+      "Izpolnite <strong>Name</strong>, <strong>What it is for</strong> in <strong>Written first in</strong>, nato pritisnite <strong>Create template</strong>.",
+      "Napišite besedilo za vsak kanal. Besedilo za sporočilo lahko obsega do 1.600 znakov; e-pošta ima zadevo in sporočilo.",
+      "Pritisnite <strong>Add a language</strong> ali uporabite <strong>Translate…</strong> pri prvem jeziku, da dodate ostale.",
+      "Za WhatsApp odprite meni besedila in izberite <strong>Submit for approval</strong>. Meta preveri vsako besedilo za WhatsApp, preden lahko odpre pogovor."
+    ],
+    "after": "Predlogo lahko v nabiralniku vstavite v odgovor tudi z <strong>Insert template</strong>."
+  },
+  "outbox": {
+    "title": "Preverite, kaj je agent pripravil",
+    "steps": [
+      "V pogovoru z agentom na besedilnem ali e-poštnem kanalu ga prosite, naj pripravi sporočila za vaš pregled, namesto da bi jih poslal.",
+      "Agent objavi kartico, ki pove, koliko sporočil je pripravil. Pritisnite <strong>Review in the Outbox</strong> ali odprite <strong>Clients</strong> › <strong>Outbox</strong> › <strong>To review</strong>.",
+      "Odprite sporočilo. <strong>Why this message</strong> pokaže, komu je namenjeno, zakaj ga je agent izbral in dokaze, ki jih je našel.",
+      "Uredite zadevo ali besedilo, če želite. <strong>Undo my edits</strong> vrne agentovo različico.",
+      "Pritisnite <strong>Send email</strong> ali <strong>Send text</strong>, ali <strong>Schedule…</strong>, da pošljete kasneje. Odpre se naslednje sporočilo."
+    ],
+    "after": "Ni prav? <strong>Send back to agent…</strong> zahteva ponovno pisanje z vašo opombo, ki se lahko uporabi za vsa sporočila iz iste zahteve. <strong>Skip</strong> enega odloži; <strong>Review again</strong> ga vrne.",
+    "figure": {
+      "alt": "Outbox s seznamom pripravljenih e-poštnih sporočil za pregled in enim odprtim poleg, ki pokaže, zakaj je agent izbral to osebo.",
+      "caption": "Vsako pripravljeno sporočilo ima agentove razloge in dokaze, da lahko hitro odločite."
+    }
+  },
+  "words": {
+    "title": "Kaj pomenijo besede",
+    "terms": [
+      {
+        "term": "Draft (osnutek)",
+        "meaning": "Skupno sporočilo, ki se pripravlja. Nič se ne pošlje."
+      },
+      {
+        "term": "Proposed (predlagano)",
+        "meaning": "Agent je napisal skupno sporočilo in čaka, da ga oseba odobri."
+      },
+      {
+        "term": "Scheduled (načrtovano)",
+        "meaning": "Skupno sporočilo gre ven ob prikazanem času. Prekličite ga, če želite kaj spremeniti."
+      },
+      {
+        "term": "Sending (pošiljanje)",
+        "meaning": "Sporočila gredo ven nekaj na minuto."
+      },
+      {
+        "term": "Paused (začasno ustavljeno)",
+        "meaning": "Pošiljanje se je ustavilo. Stran pove, ali čaka na vas ali se nadaljuje samo."
+      },
+      {
+        "term": "Not sent (ni poslano)",
+        "meaning": "Oseba s seznama je bila izpuščena, z razlogom: odgovorila je STOP, ni privolitve, ni številke ali je bilo skupno sporočilo poslano v zadnjih 24 urah."
+      },
+      {
+        "term": "Unconfirmed (nepotrjeno)",
+        "meaning": "Ponudnik je sporočilo sprejel, vendar ni nikoli sporočil, ali je prispelo. Ne pošlje se znova, da nihče ne dobi dvakrat."
+      },
+      {
+        "term": "To review (za pregled)",
+        "meaning": "Pripravljeno sporočilo, ki čaka na osebo v Outboxu."
+      },
+      {
+        "term": "With the agent (pri agentu)",
+        "meaning": "Sporočilo, ki ste ga poslali nazaj z opombo, čaka na agentovo ponovno pisanje."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je vedeti",
+    "items": [
+      "Skupno sporočilo doseže največ 500 ljudi, nihče pa ne dobi več kot enega skupnega sporočila v 24 urah.",
+      "Tržnim besedilom se samodejno doda vrstica za odjavo, tržnim e-poštam pa povezava za odjavo.",
+      "Ko agent predlaga skupno sporočilo, ga vodja tega kanala odobri s kartice v njegovem pogovoru.",
+      "Skupna sporočila za WhatsApp lahko nastavite in pridobite odobritev predlog, vendar skupna sporočila za WhatsApp še niso dostavljena. Za zdaj uporabite besedilna sporočila ali e-pošto.",
+      "Outbox deluje za besedilne in e-poštne kanale. Personal Assistant ne pripravlja sporočil za Outbox; to naredi agent na kanalu."
+    ]
+  }
+}

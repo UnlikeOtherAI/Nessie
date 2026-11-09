@@ -36,7 +36,7 @@
         },
         "crm": {
           "label": "CRM ja kliendikanalid",
-          "summary": "Telefoninumbrid, WhatsApp, tekstsõnumid, jagatud postkastid, uudiskirjad ja sotsiaalmeedia."
+          "summary": "Veebivestlus, tekstisõnumid, jagatud postkastid, uudiskirjad, sotsiaalmeedia."
         },
         "employees": {
           "label": "Digitaalsed töötajad",
@@ -130,8 +130,33 @@
     },
     "crm": {
       "navLabel": "CRM ja kliendikanalid",
-      "title": "CRM, telefoninumbrid ja kõik kliendikanalid",
-      "summary": "Üks CRM inimestele ja agentidele, koos telefoninumbrite, WhatsAppi, tekstsõnumite, jagatud postkastide, uudiskirjade ja sotsiaalmeediaga."
+      "title": "CRM ja kõik kliendikanalid, jagatud teie agentidega",
+      "summary": "Üks CRM inimestele ja agentidele, koos veebivestluse, tekstisõnumite, Facebooki, Instagrami, jagatud postkastide, uudiskirjade ja sotsiaalmeediaga."
+    },
+    "docsClients": {
+      "navLabel": "Clientsi postkast",
+      "title": "Vasta klientidele Clientsi postkastis",
+      "summary": "Vastake, määrake ja lahendage kliendivestlused igast kanalist, teie kõrval agendid."
+    },
+    "docsCrm": {
+      "navLabel": "Kontaktid ja CRM",
+      "title": "Kontaktid ja CRM",
+      "summary": "Lisage ja importige kontakte, hoidke nimekirju ning töötage nende inimeste ja ettevõtete kirjetega, keda teenindate."
+    },
+    "docsChannels": {
+      "navLabel": "Kliendikanalid",
+      "title": "Ühendage kliendikanalid",
+      "summary": "Tooge veebivestlus, Facebook, Instagram, jagatud e-post ja tekstisõnumid Clientsi ning valige, kes vastab."
+    },
+    "docsNewsletters": {
+      "navLabel": "Uudiskirjad ja vormid",
+      "title": "Uudiskirjad, registreerumisvormid ja kontaktivormid",
+      "summary": "Koostage ja saatke uudiskiri kontaktinimekirjale, vaadake, kuidas see toimis, ning koguge oma veebilehelt registreerumisi ja sõnumeid."
+    },
+    "docsOutreach": {
+      "navLabel": "Väljaminevad sõnumid ja Outbox",
+      "title": "Väljaminevad sõnumid ja Outbox",
+      "summary": "Saatke üks sõnum kogu nimekirjale teksti või e-kirjaga ning kontrollige enne saatmist agentide ette valmistatud sõnumeid."
     },
     "employees": {
       "navLabel": "Digitaalsed töötajad",

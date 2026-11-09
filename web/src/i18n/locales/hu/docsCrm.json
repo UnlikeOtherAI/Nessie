@@ -1,0 +1,115 @@
+{
+  "purpose": {
+    "title": "Mire való",
+    "text": [
+      "A CRM a csapata nyilvántartása azokról a személyekről és vállalkozásokról, akikkel dolgozik: adataik, életciklus-fázisuk, a beszélgetések, amelyeket folytattak, és amit legközelebb ígért. Mindenki, aki egy csatornára ír, kapcsolattá válik, így a rekord magától töltődik, ahogy az ügyfelek írnak. Az ügynökök ugyanazokat a rekordokat olvassák és frissítik annak a személynek a nevében, akinek dolgoznak."
+    ]
+  },
+  "where": {
+    "title": "Hol találja",
+    "items": [
+      "A <strong>Clients</strong> › <strong>Contacts</strong> › <strong>People</strong> listázza mindenkit. Nyissa meg a sort, hogy minden életciklus-fázis külön megjelenjen.",
+      "A <strong>Contacts</strong> alatt megtalálja még a <strong>Not in your CRM yet</strong>-et, a <strong>Contact forms</strong>-t, a <strong>Lists</strong>-eket és, ha vannak, a <strong>Merge suggestions</strong>-t.",
+      "A <strong>Clients</strong> › <strong>Businesses</strong> menüpontban a <strong>All</strong> a cégeket, a <strong>Locations</strong> az üzleteiket, irodáikat és telephelyeiket tartalmazza.",
+      "Egy beszélgetésben a mellette lévő ügyfél-adatokban van a <strong>Open person</strong> gomb."
+    ]
+  },
+  "before": {
+    "title": "Mielőtt elkezdi",
+    "items": [
+      "A csapata CRM-je a DeepCRM, amely automatikusan kapcsolódik a csapatához. Ha egy oldal azt írja, hogy az ügyfélrekordok nincsenek beállítva, a csapat tulajdonosa vagy adminisztrátora megnyomja a <strong>Check CRM connection</strong> gombot, amely megnyitja a DeepCRM alkalmazás oldalát."
+    ]
+  },
+  "add": {
+    "title": "Kapcsolatok hozzáadása",
+    "text": [
+      "Akik a csatornáira írnak, maguktól kerülnek be. A többit a <strong>Contacts</strong> melletti <strong>+</strong> gombbal és az <strong>Add contacts</strong> választásával adhatja hozzá."
+    ],
+    "steps": [
+      "A <strong>How</strong> alatt válassza a <strong>By hand</strong>, az <strong>Import</strong> vagy a <strong>Paste text</strong> lehetőséget.",
+      "Importálásnál válassza ki a forrást: a <strong>File</strong> CSV- vagy Excel-fájlt fogad, soronként egy személlyel és fejléc-sorral; a <strong>LinkedIn</strong> a LinkedIn adatletöltésének Connections fájlját fogadja, és a párbeszédablak megmutatja, hogyan szerezze meg. Ahol a Nessie kínálja, Mailchimp-közönséget is beolvashat, vagy beilleszthet bármilyen szöveget emberekkel, és megnyomhatja a <strong>Find contacts</strong> gombot.",
+      "Ha akarja, mindenkit egy listába tehet az <strong>Add to list</strong> alatt.",
+      "Ellenőrizze, kit talált, és törölje a jelölést azoknál, akiket nem akar. Senkinek nem küld üzenetet, és a már meglévő kapcsolat nem kerül be kétszer.",
+      "Nyomja meg az <strong>Add … contacts</strong> gombot, majd a <strong>Done</strong>-t."
+    ],
+    "figure": {
+      "alt": "Az Add contacts párbeszédablak a By hand, Import és Paste text lehetőségekkel, valamint a File és LinkedIn forrásokkal.",
+      "caption": "Kapcsolatok hozzáadása kézzel, fájlból vagy LinkedIn-exportból, vagy beillesztett szövegből."
+    }
+  },
+  "lists": {
+    "title": "Emberek csoportosítása listákba",
+    "text": [
+      "A lista egy elnevezett kapcsolatcsoport egy célra, például workshopvendégek vagy hívólista. Egy kapcsolat több listában is lehet, és mindenki a csapatában látja őket. Nyomja meg a <strong>Contacts</strong> melletti <strong>+</strong> gombot, majd a <strong>New list</strong>-et, adjon neki <strong>Name</strong>-et, és nyomja meg a <strong>Create list</strong> gombot. Embereket az <strong>Add to list</strong> gombbal adjon a sorukhoz.",
+      "A lista oldalán indíthat <newsletters>hírlevelet</newsletters> vagy <outreach>megkeresési kampányt</outreach> neki. Egy lista törlése minden benne lévő személyt kapcsolatként megtart."
+    ]
+  },
+  "record": {
+    "title": "Dolgozzon egy személy rekordján",
+    "text": [
+      "Nyisson meg valakit a <strong>People</strong>-ből. Az <strong>Overview</strong> megmutatja, kicsoda, a teendőit, a legutolsó jegyzetet és a kapcsolatait. A <strong>Timeline</strong> az előzmények: nyomja meg az <strong>Add note</strong>-t, vagy a <strong>Log interaction</strong>-t híváshoz, találkozóhoz vagy e-mailhez. A <strong>Conversations</strong> felsorolja a vele folytatott összes beszélgetést csatornákon át, a <strong>Details</strong> pedig a mezőit tartalmazza.",
+      "Nyomja meg az <strong>Add follow-up</strong> gombot, ha később kell tennie valamit; megjelenik a <strong>Clients</strong> › <strong>Tasks</strong> alatt. Ha értesülni szeretne, amikor egy rekord változik, nyomja meg a szem gombot, és válassza a <strong>Watch changes</strong> lehetőséget: mondja meg, mely változások számítanak, és hogy írjon-e Önnek vagy szóljon egy ügynöknek."
+    ],
+    "figure": {
+      "alt": "Egy személy rekordja a CRM-ben, adataival, életciklus-fázisával, teendőivel és legutolsó jegyzetével.",
+      "caption": "Egy személy rekordja: kicsoda, mi történt, és mi következik."
+    }
+  },
+  "businesses": {
+    "title": "Vállalkozások és telephelyek",
+    "text": [
+      "Lépjen a <strong>Businesses</strong> › <strong>All</strong> oldalra, és nyomja meg az <strong>Add business</strong> gombot. Egy vállalkozás rekordjában van a <strong>Details</strong>, a <strong>Next steps</strong>, a <strong>People</strong>, a <strong>Locations</strong> és a <strong>Relationships</strong>. A <strong>Locations</strong> alatt az <strong>Add location</strong> üzletet, irodát vagy telephelyet rögzít a címével és telefonszámával."
+    ]
+  },
+  "tidy": {
+    "title": "Tartsa rendben a rekordokat",
+    "items": [
+      "A <strong>Not in your CRM yet</strong> azokat listázza, akik írtak Önnek, de nincs rekordjuk. Nyomja meg a <strong>Link</strong> gombot, hogy a megfelelő személyhez kapcsolja őket, vagy a <strong>Create person</strong>-t.",
+      "A <strong>Merge suggestions</strong> két olyan kapcsolatot mutat, amelyek ugyanannak a személynek látszanak, az okkal együtt – azonos telefon, azonos e-mail, azonos név. Nyomja meg a <strong>Review</strong>-t, válassza ki, melyiket tartsa meg, majd a <strong>Merge</strong>-t; az <strong>Unmerge</strong> visszavonja. A <strong>Not the same</strong> elveti a javaslatot.",
+      "Amikor egy ügyfél üzenetben új adatot említ – új kolléga, telefonszám –, a <strong>Found in this message</strong> blokk felajánlja a hozzáadását. Nyomja meg az <strong>Add</strong>-ot, vagy utasítsa el.",
+      "A <strong>Fields</strong>, a People és a Businesses tetején, lehetővé teszi, hogy a csapat tulajdonosa vagy adminisztrátora egyéni mezőket adjon hozzá, például tagsági számot vagy szerződési dátumot."
+    ]
+  },
+  "words": {
+    "title": "Mit jelentenek a szavak",
+    "terms": [
+      {
+        "term": "Contact (Kapcsolat)",
+        "meaning": "Bárki, aki írt egy csatlakoztatott csatornára, vagy akit ön adott hozzá."
+      },
+      {
+        "term": "People (Személyek)",
+        "meaning": "Mindenki a CRM-ben, azokkal az e-mail címekkel és számokkal, amelyekről írnak."
+      },
+      {
+        "term": "Not in your CRM yet (Még nincs a CRM-ben)",
+        "meaning": "Olyan valaki, aki írt egy csatornára, de még nincs személy a CRM-ben."
+      },
+      {
+        "term": "Business (Vállalkozás)",
+        "meaning": "Egy cég, akinek eladnak: potenciális vagy ügyfél."
+      },
+      {
+        "term": "Location (Telephely)",
+        "meaning": "Egy hely, amellyel a vállalkozás rendelkezik: üzlet, iroda, telephely."
+      },
+      {
+        "term": "Lifecycle stage (Életciklus-fázis)",
+        "meaning": "Hol tart egy személy a potenciálistól az ügyfélig, a CRM saját fázisai szerint."
+      },
+      {
+        "term": "Merge suggestions (Összevonási javaslatok)",
+        "meaning": "Két kapcsolat, amely lehet ugyanaz a személy."
+      }
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "A listák és kapcsolatok a kiválasztott csapathoz tartoznak. A szervezetén belüli másik csapat nem látja őket.",
+      "Kapcsolatok összevonásához annak minden csatornájának menedzserének jogosultsága kell.",
+      "Egy import soha nem küld üzenetet senkinek. A marketing csak azokhoz jut el, akiknek a hozzájárulását a rekordjukon megerősítették.",
+      "Egy rekord-figyelés a csapata kreditjeit használja, hogy a változásokat, ahogy érkeznek, ellenőrizze."
+    ]
+  }
+}

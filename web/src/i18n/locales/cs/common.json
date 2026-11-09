@@ -36,7 +36,7 @@
         },
         "crm": {
           "label": "CRM a kanály pro zákazníky",
-          "summary": "Telefonní čísla, WhatsApp, SMS, sdílené schránky, newslettery, sociální sítě."
+          "summary": "Webový chat, SMS, sdílené schránky, newslettery, sociální sítě."
         },
         "employees": {
           "label": "Digitální zaměstnanci",
@@ -130,8 +130,33 @@
     },
     "crm": {
       "navLabel": "CRM a kanály pro zákazníky",
-      "title": "CRM, telefonní čísla a každý kanál pro zákazníky",
-      "summary": "Jedno CRM pro lidi i agenty, s telefonními čísly, WhatsAppem, SMS, sdílenými schránkami, newslettery a sociálními sítěmi."
+      "title": "CRM a každý zákaznický kanál, sdílené s vašimi agenty",
+      "summary": "Jedno CRM pro lidi a agenty, s webovým chatem, SMS, Facebookem, Instagramem, sdílenými schránkami, newslettery a sociálními sítěmi."
+    },
+    "docsClients": {
+      "navLabel": "Schránka Klienti",
+      "title": "Odpovídejte zákazníkům ve schránce Klienti",
+      "summary": "Odpovídejte na zákaznické konverzace ze všech kanálů, přiřazujte je a řešte, s agenty po boku."
+    },
+    "docsCrm": {
+      "navLabel": "Kontakty a CRM",
+      "title": "Kontakty a CRM",
+      "summary": "Přidávejte a importujte kontakty, vedte seznamy a pracujte se záznamy lidí a firem, kterým sloužíte."
+    },
+    "docsChannels": {
+      "navLabel": "Zákaznické kanály",
+      "title": "Připojení zákaznických kanálů",
+      "summary": "Přiveďte do Klientů webový chat, Facebook, Instagram, sdílený e-mail a SMS a vyberte, kdo odpovídá."
+    },
+    "docsNewsletters": {
+      "navLabel": "Newslettery a formuláře",
+      "title": "Newslettery, přihlašovací a kontaktní formuláře",
+      "summary": "Sestavte a pošlete newsletter seznamu kontaktů, podívejte se, jak dopadl, a sbírejte přihlášky a zprávy na svém webu."
+    },
+    "docsOutreach": {
+      "navLabel": "Oslovení a K odeslání",
+      "title": "Oslovení a K odeslání",
+      "summary": "Pošlete jednu zprávu celému seznamu SMS nebo e-mailem a zkontrolujte zprávy, které agenti připravili, než odejdou."
     },
     "employees": {
       "navLabel": "Digitální zaměstnanci",

@@ -1,0 +1,115 @@
+{
+  "purpose": {
+    "title": "용도",
+    "text": [
+      "CRM은 팀이 함께 일하는 사람과 회사의 기록입니다. 세부 정보, 라이프사이클 단계, 나눈 대화, 다음에 하기로 약속한 일이 들어 있습니다. 채널에 글을 쓴 사람은 누구나 연락처가 되므로, 고객이 글을 쓸 때마다 기록이 저절로 채워집니다. 에이전트는 자신이 일하는 사람의 입장에서 같은 기록을 읽고 업데이트합니다."
+    ]
+  },
+  "where": {
+    "title": "찾는 방법",
+    "items": [
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>People</strong>에 모든 사람이 나열됩니다. 행을 열면 라이프사이클 단계별로 볼 수 있습니다.",
+      "<strong>Contacts</strong> 아래에는 <strong>Not in your CRM yet</strong>, <strong>Contact forms</strong>, 내 <strong>Lists</strong>, 그리고 있을 경우 <strong>Merge suggestions</strong>가 있습니다.",
+      "<strong>Clients</strong> › <strong>Businesses</strong>에는 회사의 <strong>All</strong>과 매장, 사무실, 사업장의 <strong>Locations</strong>가 있습니다.",
+      "대화에서 옆에 보이는 고객 세부 정보에는 <strong>Open person</strong>이 있습니다."
+    ]
+  },
+  "before": {
+    "title": "시작하기 전에",
+    "items": [
+      "팀의 CRM은 DeepCRM이며, 자동으로 팀에 연결됩니다. 페이지에 고객 기록이 설정되지 않았다고 나오면, 팀 소유자 또는 관리자가 <strong>Check CRM connection</strong>을 누르세요. DeepCRM 앱 페이지가 열립니다."
+    ]
+  },
+  "add": {
+    "title": "연락처 추가하기",
+    "text": [
+      "채널에 글을 쓴 사람은 자동으로 추가됩니다. 나머지를 추가하려면 <strong>Contacts</strong> 옆의 <strong>+</strong>를 누르고 <strong>Add contacts</strong>를 선택하세요."
+    ],
+    "steps": [
+      "<strong>How</strong>에서 <strong>By hand</strong>, <strong>Import</strong>, <strong>Paste text</strong> 중 하나를 고릅니다.",
+      "가져오기의 경우 출처를 고릅니다. <strong>File</strong>은 사람 한 명당 한 행, 머리글 행이 있는 CSV 또는 Excel 파일을 받습니다. <strong>LinkedIn</strong>은 LinkedIn 데이터 다운로드의 Connections 파일을 받으며, 대화상자에서 받는 방법을 보여 줍니다. Nessie에서 제공되는 경우 Mailchimp 대상자를 읽거나, 사람이 포함된 텍스트를 붙여 넣고 <strong>Find contacts</strong>를 누를 수도 있습니다.",
+      "원하면 <strong>Add to list</strong>에서 모두를 목록에 넣습니다.",
+      "찾은 사람을 확인하고 원하지 않는 사람은 체크를 해제합니다. 아무에게도 메시지가 가지 않으며, 이미 연락처인 사람은 두 번 추가되지 않습니다.",
+      "<strong>Add … contacts</strong>를 누른 다음 <strong>Done</strong>을 누릅니다."
+    ],
+    "figure": {
+      "alt": "Add contacts 대화상자. By hand, Import, Paste text가 있고, 가져오기 출처로 File과 LinkedIn이 있습니다.",
+      "caption": "직접 입력하거나, 파일 또는 LinkedIn 내보내기에서, 또는 붙여 넣은 텍스트에서 연락처를 추가합니다."
+    }
+  },
+  "lists": {
+    "title": "사람들을 목록으로 묶기",
+    "text": [
+      "목록은 워크숍 참석자나 전화 명단처럼 한 가지 목적을 위해 이름을 붙인 연락처 묶음입니다. 한 연락처는 여러 목록에 속할 수 있으며, 팀 전원이 목록을 볼 수 있습니다. <strong>Contacts</strong> › <strong>New list</strong> 옆의 <strong>+</strong>를 누르고, <strong>Name</strong>을 입력한 다음 <strong>Create list</strong>를 누르세요. 사람을 추가하려면 각 행의 <strong>Add to list</strong>를 사용합니다.",
+      "목록 페이지에서 그 목록을 대상으로 <newsletters>뉴스레터</newsletters>나 <outreach>아웃리치 배치</outreach>를 시작합니다. 목록을 삭제해도 그 안의 사람들은 연락처로 남습니다."
+    ]
+  },
+  "record": {
+    "title": "사람의 기록 관리하기",
+    "text": [
+      "<strong>People</strong>에서 사람을 엽니다. <strong>Overview</strong>에는 그 사람이 누구인지, 후속 작업, 최근 메모, 관계가 표시됩니다. <strong>Timeline</strong>은 이력입니다. <strong>Add note</strong>를 누르거나, 통화, 미팅, 이메일이라면 <strong>Log interaction</strong>을 누릅니다. <strong>Conversations</strong>에는 채널을 가로질러 그 사람과 나눈 모든 대화가 나열되고, <strong>Details</strong>에는 그 사람의 필드가 있습니다.",
+      "나중에 할 일은 <strong>Add follow-up</strong>을 누르세요. <strong>Clients</strong> › <strong>Tasks</strong>에 나타납니다. 기록이 바뀔 때 알림을 받으려면 눈 모양 버튼을 누르고 <strong>Watch changes</strong>를 고릅니다. 어떤 변경이 중요한지 정하고, 메시지로 받을지 에이전트에게 알릴지 선택하세요."
+    ],
+    "figure": {
+      "alt": "CRM의 사람 기록. 세부 정보, 라이프사이클 단계, 후속 작업, 최근 메모가 표시되어 있습니다.",
+      "caption": "사람의 기록: 그 사람이 누구인지, 무슨 일이 있었는지, 다음에 무엇을 할지."
+    }
+  },
+  "businesses": {
+    "title": "회사와 사업장",
+    "text": [
+      "<strong>Businesses</strong> › <strong>All</strong>로 가서 <strong>Add business</strong>를 누릅니다. 회사 기록에는 <strong>Details</strong>, <strong>Next steps</strong>, <strong>People</strong>, <strong>Locations</strong>, <strong>Relationships</strong>가 있습니다. <strong>Locations</strong> 아래의 <strong>Add location</strong>은 매장, 사무실, 사업장을 주소와 전화번호와 함께 기록합니다."
+    ]
+  },
+  "tidy": {
+    "title": "기록을 깔끔하게 유지하기",
+    "items": [
+      "<strong>Not in your CRM yet</strong>에는 메시지를 보냈지만 기록이 없는 사람이 나열됩니다. <strong>Link</strong>를 눌러 알맞은 사람에 연결하거나, <strong>Create person</strong>을 누릅니다.",
+      "<strong>Merge suggestions</strong>는 같은 사람으로 보이는 연락처 두 개를 이유와 함께 보여 줍니다 — 같은 전화번호, 같은 이메일, 같은 이름. <strong>Review</strong>를 누르고 어느 쪽을 남길지 고른 다음 <strong>Merge</strong>를 누릅니다. <strong>Unmerge</strong>로 되돌릴 수 있습니다. <strong>Not the same</strong>은 제안을 닫습니다.",
+      "고객이 메시지에서 새로운 정보(새 동료, 전화번호 등)를 언급하면 <strong>Found in this message</strong> 블록이 그것을 추가하라고 제안합니다. <strong>Add</strong>를 누르거나 닫으세요.",
+      "People과 Businesses 위의 <strong>Fields</strong>에서는 팀 소유자 또는 관리자가 회원 번호나 계약 날짜 같은 사용자 지정 필드를 추가할 수 있습니다."
+    ]
+  },
+  "words": {
+    "title": "용어의 뜻",
+    "terms": [
+      {
+        "term": "Contact (연락처)",
+        "meaning": "연결된 채널에 글을 쓴 사람, 또는 내가 추가한 사람."
+      },
+      {
+        "term": "People (사람)",
+        "meaning": "CRM에 있는 모든 사람과, 그들이 글을 쓰는 이메일과 번호."
+      },
+      {
+        "term": "Not in your CRM yet (CRM에 아직 없음)",
+        "meaning": "채널에 글을 썼지만 CRM에 아직 사람 기록이 없는 사람."
+      },
+      {
+        "term": "Business (회사)",
+        "meaning": "판매하는 회사. 잠재 고객 또는 고객."
+      },
+      {
+        "term": "Location (사업장)",
+        "meaning": "회사가 가진 장소. 매장, 사무실, 사이트."
+      },
+      {
+        "term": "Lifecycle stage (라이프사이클 단계)",
+        "meaning": "CRM 고유의 단계에서 잠재 고객부터 고객까지, 그 사람이 있는 단계."
+      },
+      {
+        "term": "Merge suggestions (병합 제안)",
+        "meaning": "같은 사람일 수 있는 연락처 두 개."
+      }
+    ]
+  },
+  "good": {
+    "title": "알아 두면 좋은 점",
+    "items": [
+      "목록과 연락처는 선택된 팀에 속합니다. 조직 안의 다른 팀에는 보이지 않습니다.",
+      "연락처를 병합하려면, 그 연락처가 들어온 모든 채널의 관리자 권한이 필요합니다.",
+      "가져오기는 아무에게도 메시지를 보내지 않습니다. 마케팅은 기록에서 동의가 확인된 사람에게만 닿습니다.",
+      "기록 감시는 팀의 크레딧을 사용해, 변경 사항이 도착하는 대로 확인합니다."
+    ]
+  }
+}

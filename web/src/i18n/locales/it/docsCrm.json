@@ -1,0 +1,115 @@
+{
+  "purpose": {
+    "title": "A cosa serve",
+    "text": [
+      "Il CRM è l’archivio del tuo team delle persone e delle aziende con cui lavori: i loro dati, la fase del ciclo di vita, le conversazioni avute e ciò che avete promesso di fare dopo. Chiunque scriva a un canale diventa un contatto, così la scheda si compila da sola man mano che i clienti scrivono. Gli agenti leggono e aggiornano le stesse schede, per conto della persona per cui lavorano."
+    ]
+  },
+  "where": {
+    "title": "Dove trovarlo",
+    "items": [
+      "<strong>Clienti</strong> › <strong>Contatti</strong> › <strong>Persone</strong> elenca tutti. Apri la riga per mostrare ogni fase del ciclo di vita separatamente.",
+      "Sotto <strong>Contatti</strong> trovi anche <strong>Non ancora nel tuo CRM</strong>, <strong>Moduli di contatto</strong>, i tuoi <strong>Elenchi</strong> e, quando ce ne sono, <strong>Suggerimenti di unione</strong>.",
+      "<strong>Clienti</strong> › <strong>Aziende</strong> ha <strong>Tutte</strong> per le società e <strong>Sedi</strong> per i loro negozi, uffici e siti.",
+      "In una conversazione, i dati del cliente accanto hanno <strong>Apri persona</strong>."
+    ]
+  },
+  "before": {
+    "title": "Prima di iniziare",
+    "items": [
+      "Il CRM del tuo team è DeepCRM, collegato automaticamente al tuo team. Se una pagina dice che le schede dei clienti non sono configurate, un proprietario o amministratore del team preme <strong>Verifica connessione CRM</strong>, che apre la pagina dell’app DeepCRM."
+    ]
+  },
+  "add": {
+    "title": "Aggiungere contatti",
+    "text": [
+      "Le persone che scrivono a uno dei tuoi canali vengono aggiunte da sole. Per aggiungere le altre, premi <strong>+</strong> accanto a <strong>Contatti</strong> e scegli <strong>Aggiungi contatti</strong>."
+    ],
+    "steps": [
+      "Sotto <strong>Come</strong>, scegli <strong>A mano</strong>, <strong>Importa</strong> o <strong>Incolla testo</strong>.",
+      "Per un’importazione, scegli da dove: <strong>File</strong> accetta un file CSV o Excel con una riga per persona e una riga di intestazione; <strong>LinkedIn</strong> accetta il file Collegamenti del download dei dati di LinkedIn, e la finestra mostra come ottenerlo. Dove il tuo Nessie le offre, puoi anche leggere un pubblico Mailchimp, oppure incollare un testo qualsiasi con delle persone e premere <strong>Trova contatti</strong>.",
+      "Se vuoi, metti tutti in un elenco con <strong>Aggiungi all’elenco</strong>.",
+      "Controlla chi è stato trovato e deseleziona chi non vuoi. Nessuno riceve messaggi, e chi è già un contatto non viene aggiunto due volte.",
+      "Premi <strong>Aggiungi … contatti</strong>, poi <strong>Fine</strong>."
+    ],
+    "figure": {
+      "alt": "La finestra Aggiungi contatti con A mano, Importa e Incolla testo, e le fonti di importazione File e LinkedIn.",
+      "caption": "Aggiungi contatti a mano, da un file o da un’esportazione di LinkedIn, o da un testo incollato."
+    }
+  },
+  "lists": {
+    "title": "Raggruppare le persone in elenchi",
+    "text": [
+      "Un elenco è un gruppo con nome di contatti per uno scopo preciso, come gli ospiti di un workshop o una scaletta di chiamate. Un contatto può stare in più elenchi, e tutto il tuo team li vede. Premi <strong>+</strong> accanto a <strong>Contatti</strong> › <strong>Nuovo elenco</strong>, dagli un <strong>Nome</strong> e premi <strong>Crea elenco</strong>. Aggiungi persone con <strong>Aggiungi all’elenco</strong> sulle loro righe.",
+      "La pagina di un elenco è il punto da cui avvii una <newsletters>newsletter</newsletters> o un <outreach>invio</outreach> verso di esso. Eliminare un elenco lascia tutti i suoi membri come contatti."
+    ]
+  },
+  "record": {
+    "title": "Lavorare sulla scheda di una persona",
+    "text": [
+      "Apri qualcuno da <strong>Persone</strong>. <strong>Panoramica</strong> mostra chi è, i suoi follow-up, l’ultima nota e le sue relazioni. <strong>Cronologia</strong> è lo storico: premi <strong>Aggiungi nota</strong>, oppure <strong>Registra interazione</strong> per una chiamata, una riunione o un’email. <strong>Conversazioni</strong> elenca tutte le conversazioni con lei su tutti i canali, e <strong>Dettagli</strong> contiene i suoi campi.",
+      "Premi <strong>Aggiungi attività di ricontatto</strong> per qualcosa da fare più tardi; compare in <strong>Clienti</strong> › <strong>Attività</strong>. Per essere avvisato quando una scheda cambia, premi il pulsante a forma di occhio e scegli <strong>Monitora le modifiche</strong>: indica quali modifiche contano, e se vuoi un messaggio o l’avviso a un agente."
+    ],
+    "figure": {
+      "alt": "La scheda di una persona nel CRM, con i suoi dati, la fase del ciclo di vita, i follow-up e l’ultima nota.",
+      "caption": "La scheda di una persona: chi è, cosa è successo e cosa viene dopo."
+    }
+  },
+  "businesses": {
+    "title": "Aziende e sedi",
+    "text": [
+      "Vai su <strong>Aziende</strong> › <strong>Tutte</strong> e premi <strong>Aggiungi azienda</strong>. La scheda di un’azienda ha i suoi <strong>Dettagli</strong>, <strong>Prossimi passi</strong>, <strong>Persone</strong>, <strong>Sedi</strong> e <strong>Relazioni</strong>. Sotto <strong>Sedi</strong>, <strong>Aggiungi sede</strong> registra un negozio, un ufficio o un sito con indirizzo e telefono."
+    ]
+  },
+  "tidy": {
+    "title": "Tenere in ordine le schede",
+    "items": [
+      "<strong>Non ancora nel tuo CRM</strong> elenca le persone che ti hanno scritto ma non hanno una scheda. Premi <strong>Collega</strong> per associarle alla persona giusta, oppure <strong>Crea persona</strong>.",
+      "<strong>Suggerimenti di unione</strong> mostra due contatti che sembrano la stessa persona, con il motivo: stesso telefono, stessa email, stesso nome. Premi <strong>Esamina</strong>, scegli quale tenere e <strong>Unisci</strong>; <strong>Annulla unione</strong> la annulla. <strong>Non è la stessa persona</strong> scarta il suggerimento.",
+      "Quando un cliente cita un dato nuovo in un messaggio — un nuovo collega, un numero di telefono — un blocco <strong>Trovato in questo messaggio</strong> propone di aggiungerlo. Premi <strong>Aggiungi</strong>, oppure ignoralo.",
+      "<strong>Campi</strong>, in cima a Persone e Aziende, permette a un proprietario o amministratore del team di aggiungere campi personalizzati, come un numero di tessera o una data di contratto."
+    ]
+  },
+  "words": {
+    "title": "Cosa significano le parole",
+    "terms": [
+      {
+        "term": "Contatto",
+        "meaning": "Chiunque abbia scritto a un canale collegato, o che hai aggiunto tu."
+      },
+      {
+        "term": "Persone",
+        "meaning": "Tutti nel tuo CRM, con le email e i numeri da cui scrivono."
+      },
+      {
+        "term": "Non ancora nel tuo CRM",
+        "meaning": "Qualcuno che ha scritto a un canale ma non ha ancora una persona nel tuo CRM."
+      },
+      {
+        "term": "Azienda",
+        "meaning": "Una società a cui vendi: un potenziale cliente o un cliente."
+      },
+      {
+        "term": "Sede",
+        "meaning": "Un luogo che ha un’azienda: un negozio, un ufficio, un sito."
+      },
+      {
+        "term": "Fase del ciclo di vita",
+        "meaning": "A che punto è una persona, da potenziale a cliente, con le fasi proprie del tuo CRM."
+      },
+      {
+        "term": "Suggerimenti di unione",
+        "meaning": "Due contatti che potrebbero essere la stessa persona."
+      }
+    ]
+  },
+  "good": {
+    "title": "Da sapere",
+    "items": [
+      "Gli elenchi e i contatti appartengono al team selezionato. Un altro team della tua organizzazione non li vede.",
+      "Unire dei contatti richiede di essere gestore di ogni canale da cui i contatti sono arrivati.",
+      "Un’importazione non invia mai messaggi a nessuno. Il marketing raggiunge una persona solo dopo che il suo consenso è confermato sulla scheda.",
+      "Un monitoraggio di scheda usa i crediti del tuo team per controllare le modifiche man mano che arrivano."
+    ]
+  }
+}

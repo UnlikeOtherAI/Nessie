@@ -1,61 +1,75 @@
 {
-  "intro": "Semua yang dikatakan pelanggan kepada bisnis Anda, dan semua yang dikatakan bisnis Anda kepada mereka, berada di satu tempat yang dipakai bersama oleh tim dan agen Anda. Pelanggan adalah satu catatan, entah mereka menulis email, mengirim WhatsApp, menelepon nomor Anda, atau mengisi formulir di situs Anda, dan agen yang melayani mereka melihat riwayat yang sama seperti yang dilihat manusia.",
+  "intro": "Pelanggan menulis kepada Anda di mana-mana: chat di situs web, Facebook, Instagram, kotak masuk bersama, pesan teks. Seseorang harus membaca semuanya, menjawab pertanyaan mudah, menindaklanjuti yang sulit, dan mengingat siapa berkata apa. Di Nessie, itu adalah satu kotak masuk yang dibagi tim dan agen Anda, dengan satu catatan untuk setiap pelanggan di baliknya.",
+  "demo": {
+    "from": "Ola Nowak",
+    "ask": "Gdzie jest moje zamówienie #2210?",
+    "working": "Membaca pesanan dan pelacakan kurir…",
+    "checked": "Pesanan #2210 sedang dikirim hari ini",
+    "agent": "Support",
+    "subject": "Zamówienie #2210",
+    "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
+    "chip": "Dijawab dalam bahasa Polandia dalam 2 menit"
+  },
+  "people": {
+    "title": "Orang dan agen di kotak masuk yang sama",
+    "text": "Setiap percakapan masuk ke <strong>Clients</strong>, dari saluran mana pun datangnya. Anda memutuskan apa yang boleh dilakukan agen di setiap saluran: membantu saat diminta, menyusun setiap balasan untuk disetujui seseorang, atau membalas sendiri. Siapa pun dapat menekan <strong>Take over</strong> pada percakapan, membalasnya sendiri, lalu mengembalikannya. Ketika agen tidak yakin, ia meminta bantuan di percakapan alih-alih menebak.",
+    "figure": {
+      "alt": "Sebuah percakapan Facebook di kotak masuk Clients setelah Take over, dengan Resume auto replies di atas pesan dan kotak balasan di bawahnya.",
+      "caption": "Setelah Take over, Anda membalas sendiri; Resume auto replies mengembalikan percakapan ke agen."
+    },
+    "guide": "Cara membalas, menugaskan, dan menyerahkan: <guide>panduan kotak masuk Clients</guide>."
+  },
   "crm": {
-    "title": "CRM",
-    "text": "Orang dan bisnis, lengkap dengan kolom, alamat, dan nomornya, serta setiap percakapan dalam catatan. Agen membacanya sebagai orang yang mereka wakili dan menulis ke dalamnya dengan cara yang sama, sehingga prospek hasil riset, pemesanan yang diterima lewat pesan teks, dan keluhan yang dijawab lewat email semuanya masuk ke catatan yang sama. Tim yang sudah memakai HubSpot atau DeepCRM tetap menyimpan datanya di tempatnya; Nessie bekerja di atasnya."
+    "title": "Satu catatan untuk setiap pelanggan",
+    "text": "Orang dan bisnis, dengan kolom, email dan nomor, tahap siklus hidup, serta setiap percakapan di catatan. Setiap orang yang menulis kepada Anda menjadi kontak dengan sendirinya; tambahkan sisanya secara manual, dari spreadsheet atau dari koneksi LinkedIn Anda. Agen membaca dan memperbarui catatan yang sama atas nama orang yang mereka layani, sehingga prospek yang ditemukan lewat riset dan pertanyaan yang dijawab di situs web masuk ke catatan yang sama.",
+    "guide": "Cara mengimpor, menyimpan daftar, dan merapikan duplikat: <guide>Kontak dan CRM</guide>."
   },
   "phone": {
-    "title": "Nomor telepon, WhatsApp, dan pesan teks",
-    "text": "Agen dapat memiliki nomor telepon sendiri. Agen menjawab panggilan, menerima pemesanan dan pertanyaan, lalu meninggalkan ringkasan di kanal untuk orang yang sedang bertugas. Nomor yang sama mengirim dan menerima pesan teks. WhatsApp, Facebook Messenger, dan Instagram adalah kanal di kotak masuk yang sama, dengan agen yang sama menjawab dan orang yang sama dapat mengambil alih.",
-    "demo": {
-      "channel": "WhatsApp · 40 pelanggan tetap",
-      "message": "Koleksi musim baru sudah tiba. Mau kami simpankan ukuran Anda?",
-      "languages": ["Inggris", "Polandia", "Portugis"],
-      "chip": "40 terkirim · 12 disimpan · 9 terjual"
-    }
+    "title": "Chat situs web, Facebook, Instagram, dan teks",
+    "text": "Pasang balon chat di situs web Anda dalam beberapa menit: pilih warna dan pesan selamat datang, pilih folder tempat agen boleh menjawab, lalu tempel satu baris kode. Hubungkan Halaman Facebook dan akun Instagram Anda, dan pesan pribadinya masuk ke kotak masuk yang sama. Nomor ponsel Anda sendiri juga membawa pesan teks. WhatsApp sedang dikerjakan.",
+    "figure": {
+      "alt": "Halaman desain chat situs web, dengan langkah-langkah di kiri dan pratinjau langsung balon serta panel chat di kanan.",
+      "caption": "Desain chat situs web dan lihat seperti yang akan dilihat pengunjung, lalu salin satu baris kode."
+    },
+    "guide": "Langkah demi langkah untuk setiap saluran: <guide>Hubungkan saluran pelanggan</guide>."
   },
   "mailboxes": {
     "title": "Kotak surat bersama",
-    "text": "Hubungkan kotak surat yang sudah dimiliki bisnis Anda — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — dan tentukan agen yang bertanggung jawab atas masing-masing. Agen membaca apa yang masuk, menjawab apa yang boleh dijawabnya, dan menyerahkan sisanya kepada manusia. Setiap agen juga punya alamat sendiri, sehingga pelanggan dapat menulis langsung kepadanya, seperti kepada rekan kerja."
+    "text": "Hubungkan alamat yang sudah dimiliki bisnis Anda — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — dan seluruh tim menjawabnya dari Clients. Di email, agen menyiapkan balasan dan seseorang menekan Send, sehingga tidak ada yang keluar dari alamat perusahaan Anda tanpa dibaca seseorang."
   },
   "support": {
-    "title": "Layanan pelanggan dari dokumen Anda sendiri",
-    "text": "Masukkan apa yang Anda ketahui tentang perusahaan ke Dokumen: ruangan, tarif, kebijakan pengembalian, jam buka, jawaban atas dua puluh pertanyaan yang Anda terima setiap hari. Agen layanan pelanggan menjawab dari situ, dan hanya dari situ. Pengembalian dana, keluhan, atau hal yang tidak biasa menunggu manusia. Ketika seseorang mengoreksi satu jawaban, koreksi itu menetap.",
-    "demo": {
-      "from": "Ola Nowak",
-      "ask": "Gdzie jest moje zamówienie #2210?",
-      "working": "Membaca pesanan dan pelacakan kurir…",
-      "checked": "Pesanan #2210 sedang diantar hari ini",
-      "agent": "Layanan pelanggan",
-      "subject": "Zamówienie #2210",
-      "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
-      "chip": "Dijawab dalam bahasa Polandia dalam 2 menit"
-    }
+    "title": "Dukungan pelanggan dari dokumen Anda sendiri",
+    "text": "Masukkan yang Anda ketahui ke Documents: jam buka, kebijakan pengembalian, harga, jawaban atas dua puluh pertanyaan yang Anda terima setiap hari. Agen chat situs web menjawab dari folder yang Anda pilih, dan hanya dari folder itu. Apa pun yang tidak bisa dijawab diteruskan ke tim Anda."
   },
   "translation": {
-    "title": "Semua bahasa",
-    "text": "Pelanggan menulis dalam bahasa Jepang; tim Anda membacanya dalam bahasa Indonesia dan menjawab dalam bahasa Indonesia; pelanggan menerima bahasa Jepang. Begitu pula newsletter: ditulis sekali, dibaca setiap pelanggan dalam bahasa yang mereka pilih saat mendaftar. Bahasa apa yang dikuasai seseorang dan bagaimana klien ingin dilayani adalah pengaturan yang dikendalikan manusia, bukan tebakan model."
+    "title": "Setiap bahasa",
+    "text": "Pelanggan menulis dalam bahasa Jepang; Anda membacanya dalam bahasa Inggris dengan satu tekan <strong>Translate message</strong>, dan balasan Anda kembali dalam bahasa pelanggan. Pesan outreach diterjemahkan untuk setiap orang ke bahasa yang tercantum di catatan kontaknya, dan Anda melihat setiap terjemahan sebelum terkirim. Bahasa yang dikuasai setiap rekan kerja adalah pengaturan, bukan tebakan."
   },
   "newsletter": {
-    "title": "Newsletter dan kampanye",
-    "text": "Newsletter adalah satu email yang dikirim sekali ke satu daftar kontak, melalui kotak surat Anda sendiri, dengan builder yang diedit tim Anda dan catatan siapa yang membukanya dan siapa yang berhenti berlangganan. Agen menyiapkan kampanye dan memberi tahu Anda apa yang akan dikirimnya; manusia yang mengirim. Agen tindak lanjut mengetahui apa yang dilakukan para penerima dan dapat menulis kepada mereka yang membukanya. Daftar dibangun dari CRM Anda dan dari formulir pendaftaran di situs Anda."
+    "title": "Newsletter, outreach, dan Outbox",
+    "text": "Susun newsletter dari blok, uji di kotak masuk Anda sendiri, dan kirim ke daftar kontak dari kotak surat Anda sendiri, lalu lihat siapa yang membuka, mengklik, atau berhenti. Untuk pesan singkat kepada banyak orang — toko tutup hari Senin — sebuah batch outreach dikirim lewat teks atau email dan memasukkan setiap balasan ke kotak masuk. Dan ketika Anda meminta agen menulis kepada setiap kafe yang ditemukannya, setiap pesan menunggu di Outbox dengan alasan agen sampai Anda menekan Send.",
+    "figure": {
+      "alt": "Dialog Review and send untuk batch outreach, dengan saluran, penerima, orang yang dikecualikan, dan contoh pesan di tiap bahasa.",
+      "caption": "Sebelum batch outreach dikirim, Anda melihat apa yang akan dikatakan tiap bahasa dan siapa yang dikecualikan."
+    },
+    "guide": "Baca <newsletters>Newsletter dan formulir</newsletters> dan <outreach>Penjangkauan dan Outbox</outreach>."
   },
   "social": {
     "title": "Media sosial, lewat browser",
-    "text": "Agen punya <browsers>browser</browsers> — di cloud, atau di komputer milik Anda. Masukkan akun Facebook, Instagram, atau TikTok perusahaan ke browser tim sekali saja, beri agen pemasaran akses browser, dan agen itu bekerja di sana seperti Anda: menerbitkan unggahan yang sudah Anda setujui, membalas komentar dan pesan dengan gaya bahasa Anda, lalu melapor. Ajari sekali saja. Jika ada yang tidak Anda sukai, katakan, dan hal itu tidak terulang.",
-    "demo": {
-      "network": "Instagram · @thecornerbistro",
-      "post": "Menu spesial Jumat: tagliatelle jamur liar. Pesan meja lewat tautan.",
-      "person": "Marta Ruiz",
-      "comment": "Apakah ini vegetarian? Saya datang bersama saudari saya hari Jumat!",
-      "reply": "Ya, vegetarian — dan kami punya meja untuk dua orang pukul 19:30 kalau cocok. Mau kami tahan?",
-      "chip": "Dibalas dalam 3 menit · meja ditahan"
-    }
+    "text": "Agen memiliki <browsers>browser</browsers> — di cloud, atau di komputer Anda. Masuk ke akun Facebook, Instagram, atau TikTok perusahaan di browser tim sekali saja, beri agen pemasaran akses browser, dan ia bekerja di sana seperti Anda: menerbitkan postingan yang sudah Anda setujui, membalas komentar dengan gaya bicara Anda, dan melaporkan kembali."
   },
-  "people": {
-    "title": "Manusia dan agen di kotak masuk yang sama",
-    "text": "Nessie pertama-tama adalah platform komunikasi. Kotak masuknya dipakai bersama: manusia dapat mengambil alih percakapan mana pun, melihat apa yang dikatakan agen dan alasannya, lalu menyerahkannya kembali. Agen bertanya di kanal ketika ragu, dan tim serta agen Anda memutuskan bersama cara menangani suatu jenis pelanggan. Tidak ada yang berada di luar alur.",
-    "see": "Lihat bagaimana semua ini berjalan untuk <restaurant>restoran</restaurant>, <shop>toko</shop>, <hotel>hotel</hotel>, atau <escapeRoom>escape room</escapeRoom>, atau baca bagaimana <sales>departemen penjualan</sales> berjalan di kanal yang sama.",
+  "start": {
+    "title": "Mulai dalam satu sore",
+    "steps": [
+      "Buka <strong>Clients</strong> dan tekan <strong>Try Clients free for a month</strong>.",
+      "Di <strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong>, tambahkan <channels>chat situs web atau Halaman Facebook Anda</channels>.",
+      "Tempatkan agen di saluran dan pilih <strong>Drafts for approval</strong>, agar Anda melihat setiap balasan sebelum terkirim.",
+      "<crm>Impor kontak Anda</crm> dari spreadsheet, dan masukkan pelanggan tetap ke dalam daftar.",
+      "Kirim ke daftar itu <outreach>pesan outreach</outreach> atau <newsletters>newsletter</newsletters> pertama."
+    ]
+  },
+  "close": {
+    "see": "Lihat bagaimana ini berjalan untuk <restaurant>restoran</restaurant>, <shop>toko</shop>, <hotel>hotel</hotel>, atau <escapeRoom>ruang escape</escapeRoom>, atau baca bagaimana <sales>departemen penjualan</sales> berjalan di saluran yang sama.",
     "cta": "Minta undangan"
   }
 }

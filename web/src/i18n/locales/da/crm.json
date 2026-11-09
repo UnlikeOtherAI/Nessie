@@ -1,65 +1,75 @@
 {
-  "intro": "Alt, hvad en kunde siger til din virksomhed, og alt, hvad din virksomhed svarer, samlet ét sted, som dine medarbejdere og dine agenter deler. En kunde er én post, uanset om vedkommende skrev en e-mail, sendte en WhatsApp, ringede til nummeret eller udfyldte formularen på din hjemmeside, og en agent, der svarer, ser den samme historik, som et menneske ville se.",
+  "intro": "Kunder skriver til dig overalt: chatten på din hjemmeside, Facebook, Instagram, den fælles indbakke, en sms. Nogen skal læse det hele, besvare de nemme spørgsmål, følge op på de svære og huske, hvem der sagde hvad. I Nessie er det én indbakke, som dit team og dine agenter deler, med ét record for hver kunde bag den.",
+  "demo": {
+    "from": "Ola Nowak",
+    "ask": "Gdzie jest moje zamówienie #2210?",
+    "working": "Læser ordren og kurerens sporing…",
+    "checked": "Ordre #2210 er ude til levering i dag",
+    "agent": "Kundeservice",
+    "subject": "Zamówienie #2210",
+    "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
+    "chip": "Besvaret på polsk på 2 minutter"
+  },
+  "people": {
+    "title": "Personer og agenter i samme indbakke",
+    "text": "Hver samtale havner i <strong>Clients</strong>, uanset hvilken kanal den kom ind på. Du bestemmer, hvad agenten på hver kanal må: hjælpe efter behov, udarbejde hvert svar til en persons godkendelse, eller svare af sig selv. Alle kan trykke på <strong>Take over</strong> på en samtale, svare selv og give den tilbage. Når agenten er usikker, beder den om hjælp i samtalen i stedet for at gætte.",
+    "figure": {
+      "alt": "En Facebook-samtale i Clients-indbakken efter Take over, med Resume auto replies over beskederne og svarfeltet nedenunder.",
+      "caption": "Efter Take over svarer du selv; Resume auto replies giver samtalen tilbage til agenten."
+    },
+    "guide": "Sådan svarer, tildeler og overdrager du: <guide>guiden til Clients-indbakken</guide>."
+  },
   "crm": {
-    "title": "CRM'et",
-    "text": "Personer og virksomheder med deres felter, adresser og numre og hver samtale på posten. Agenter læser det som den person, de arbejder for, og skriver til det på samme måde, så et lead fundet ved research, en booking taget over sms og en klage besvaret på e-mail ender på den samme post. Teams, der allerede bruger HubSpot eller DeepCRM, beholder deres data, hvor de er; Nessie arbejder på dem."
+    "title": "Ét record for hver kunde",
+    "text": "Personer og virksomheder med deres felter, deres e-mails og numre, deres lifecyclefase og hver samtale på recordet. Alle, der skriver til dig, bliver automatisk en kontakt; tilføj resten selv, fra et regneark eller fra dine LinkedIn-forbindelser. Agenter læser og opdaterer de samme records som den person, de arbejder for, så en lead fundet ved research og et spørgsmål besvaret på hjemmesiden havner på samme record.",
+    "guide": "Sådan importerer du, holder lister og rydder dubletter op: <guide>Contacts og CRM</guide>."
   },
   "phone": {
-    "title": "Telefonnumre, WhatsApp og sms",
-    "text": "En agent kan have sit eget telefonnummer. Den tager imod opkald, bookinger og spørgsmål og lægger et resumé i kanalen til dem, der har vagt. Det samme nummer sender og modtager sms'er. WhatsApp, Facebook Messenger og Instagram er kanaler i den samme indbakke, med de samme agenter, der svarer, og de samme mennesker, der kan overtage.",
-    "demo": {
-      "channel": "WhatsApp · 40 faste kunder",
-      "message": "Den nye sæson er kommet. Skal vi holde din størrelse?",
-      "languages": [
-        "Engelsk",
-        "Polsk",
-        "Portugisisk"
-      ],
-      "chip": "40 sendt · 12 holdt · 9 solgt"
-    }
+    "title": "Websitechat, Facebook, Instagram og sms",
+    "text": "Sæt en chatboble på din hjemmeside på få minutter: vælg farve og velkomstbesked, vælg de mapper, agenten må svare ud fra, og indsæt én linje kode. Forbind din Facebook-side og Instagram-konto, så deres private beskeder kommer i samme indbakke. Et eget mobilnummer bringer også sms'er ind. WhatsApp er på vej.",
+    "figure": {
+      "alt": "Designsiden for websitechatten, med trinene til venstre og et live-eksempel af chatboblen og panelet til højre.",
+      "caption": "Design websitechatten og se den, som besøgende ser den, og kopier derefter én linje kode."
+    },
+    "guide": "Trin for trin for hver kanal: <guide>Forbind kundekanaler</guide>."
   },
   "mailboxes": {
     "title": "Fælles postkasser",
-    "text": "Forbind de postkasser, din virksomhed allerede har — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — og udpeg den agent, der er ansvarlig for hver af dem. Den læser, hvad der kommer ind, besvarer det, den må, og tager resten op med et menneske. Hver agent har også sin egen adresse, så en kunde kan skrive direkte til den som til en kollega."
+    "text": "Forbind de adresser, din virksomhed allerede har — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — og hele teamet besvarer dem fra Clients. Ved e-mail udarbejder agenten svaret, og en person trykker på Send, så intet forlader virksomhedens adresse uden at nogen har læst det."
   },
   "support": {
     "title": "Kundesupport ud fra dine egne dokumenter",
-    "text": "Læg det, du ved om din virksomhed, ind i Dokumenter: lokalerne, priserne, returpolitikken, åbningstiderne, svarene på de tyve spørgsmål, du får hver dag. Supportagenten svarer ud fra det, og kun ud fra det. En refusion, en klage eller noget usædvanligt venter på et menneske. Når et menneske én gang har rettet et svar, bliver rettelsen siddende.",
-    "demo": {
-      "from": "Ola Nowak",
-      "ask": "Gdzie jest moje zamówienie #2210?",
-      "working": "Læser ordren og kurerens sporing …",
-      "checked": "Ordre #2210 er ude til levering i dag",
-      "agent": "Support",
-      "subject": "Zamówienie #2210",
-      "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
-      "chip": "Besvaret på polsk på 2 minutter"
-    }
+    "text": "Læg det, du ved, i Documents: åbningstiderne, returpolitikken, priserne og svarene på de tyve spørgsmål, du får hver dag. Websitechat-agenten svarer ud fra de mapper, du har valgt, og kun dem. Det den ikke kan besvare, går til dit team."
   },
   "translation": {
     "title": "Alle sprog",
-    "text": "En kunde skriver på japansk; dit team læser det på dansk og svarer på dansk; kunden modtager japansk. Det samme gælder et nyhedsbrev: skrevet én gang, læst af hver abonnent på det sprog, vedkommende tilmeldte sig på. Hvilke sprog en person taler, og hvordan en kunde helst vil behandles, er indstillinger, et menneske styrer, ikke et gæt fra modellen."
+    "text": "En kunde skriver på japansk; du læser det på engelsk med ét tryk på <strong>Translate message</strong>, og dit svar går tilbage på kundens sprog. En outreach-besked oversættes for hver person til det sprog, deres kontaktrecord siger, de taler, og du ser hver oversættelse, før den går ud. Hvilke sprog hver kollega taler, er en indstilling, ikke et gæt."
   },
   "newsletter": {
-    "title": "Nyhedsbreve og kampagner",
-    "text": "Et nyhedsbrev er én e-mail, sendt én gang til én kontaktliste, gennem din egen postkasse, med en builder, som dit team redigerer, og en oversigt over, hvem der åbnede den, og hvem der meldte sig fra. Agenten forbereder kampagnen og fortæller dig, hvad den ville sende; et menneske sender den. En opfølgningsagent hører, hvad modtagerne gjorde, og kan skrive til dem, der åbnede. Lister bygges ud fra dit CRM og tilmeldingsformularen på din hjemmeside."
+    "title": "Nyhedsbreve, outreach og Outbox",
+    "text": "Byg et nyhedsbrev af blokke, test det i din egen indbakke og send det til en kontaktliste fra din egen postkasse, og se derefter, hvem der åbnede, klikkede eller meldte sig fra. Til en kort besked til mange — butikken er lukket mandag — går en outreach-batch pr. sms eller e-mail, og hvert svar lander i indbakken. Og når du beder en agent skrive til hver café, den har fundet, venter hver besked i Outbox med agentens begrundelser, indtil du trykker på Send.",
+    "figure": {
+      "alt": "Dialogen Review and send for en outreach-batch, med kanal, modtagere, de personer der er udeladt og en prøvebesked på hvert sprog.",
+      "caption": "Før en outreach-batch går ud, ser du, hvad hvert sprog siger, og hvem der udelades."
+    },
+    "guide": "Læs <newsletters>Nyhedsbreve og formularer</newsletters> og <outreach>Outreach og Outbox</outreach>."
   },
   "social": {
-    "title": "Sociale medier, gennem en browser",
-    "text": "Agenter har <browsers>browsere</browsers> – i skyen eller på en af dine computere. Log virksomhedens Facebook-, Instagram- eller TikTok-konto ind i teamets browser én gang, giv marketingagenten browseradgang, og den arbejder dér, som du ville gøre: den udgiver de opslag, du har godkendt, svarer på kommentarer og beskeder i din stemme og melder tilbage. Lær den det én gang. Hvis du ikke kan lide noget, så sig det, og så sker det ikke igen.",
-    "demo": {
-      "network": "Instagram · @thecornerbistro",
-      "post": "Fredagens ret: tagliatelle med vilde svampe. Book bord via linket.",
-      "person": "Marta Ruiz",
-      "comment": "Er den vegetarisk? Jeg kommer med min søster på fredag!",
-      "reply": "Det er den — og vi har et bord til to kl. 19.30, hvis det passer. Skal jeg holde det?",
-      "chip": "Besvaret på 3 minutter · bord holdt"
-    }
+    "title": "Sociale medier, via en browser",
+    "text": "Agenter har <browsers>browsere</browsers> — i skyen eller på en computer hos dig. Log virksomhedens Facebook-, Instagram- eller TikTok-konto ind i teamets browser én gang, giv marketingagenten browseradgang, og den arbejder der, som du ville: den udgiver de opslag, du har godkendt, svarer på kommentarer i din tone og rapporterer tilbage."
   },
-  "people": {
-    "title": "Mennesker og agenter i den samme indbakke",
-    "text": "Nessie er først og fremmest en kommunikationsplatform. Indbakken er fælles: et menneske kan overtage enhver samtale, se, hvad agenten sagde og hvorfor, og give den tilbage. Agenter spørger i kanalen, når de er i tvivl, og dit team og dine agenter beslutter sammen, hvordan en bestemt slags kunde skal håndteres. Ingen står uden for loopet.",
-    "see": "Se, hvordan det forløber for en <restaurant>restaurant</restaurant>, en <shop>butik</shop>, et <hotel>hotel</hotel> eller et <escapeRoom>escape room</escapeRoom>, eller læs, hvordan <sales>salgsafdelingen</sales> kører på de samme kanaler.",
+  "start": {
+    "title": "Kom i gang på en eftermiddag",
+    "steps": [
+      "Åbn <strong>Clients</strong> og tryk på <strong>Try Clients free for a month</strong>.",
+      "Under <strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong> tilføjer du en <channels>websitechat eller din Facebook-side</channels>.",
+      "Sæt en agent på kanalen og vælg <strong>Drafts for approval</strong>, så du ser hvert svar, før det går ud.",
+      "<crm>Importer dine kontakter</crm> fra et regneark, og læg de faste kunder på en liste.",
+      "Send listen dens første <outreach>outreach-besked</outreach> eller det første <newsletters>nyhedsbrev</newsletters>."
+    ]
+  },
+  "close": {
+    "see": "Se, hvordan det fungerer for en <restaurant>restaurant</restaurant>, en <shop>butik</shop>, et <hotel>hotel</hotel> eller et <escapeRoom>escape room</escapeRoom>, eller læs, hvordan <sales>salgsafdelingen</sales> kører på de samme kanaler.",
     "cta": "Anmod om en invitation"
   }
 }

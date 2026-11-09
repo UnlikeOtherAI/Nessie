@@ -1,0 +1,118 @@
+{
+  "purpose": {
+    "title": "Mille jaoks see on",
+    "text": [
+      "Uudiskiri on üks kujundatud e-kiri, mis saadetakse üks kord ühele kontaktinimekirjale teie enda postkastist. Koostate selle plokkidest, testite seda oma postkastis, saadate või ajastate ning näete, kes seda avas, mida klõpsas ja kes lahkus.",
+      "Registreerumisvormid ja kontaktivormid on see, kuidas inimesed jõuavad teie veebilehelt teie nimekirjadesse. Agent võib kampaania teie jaoks ette valmistada, kuid saadab selle ainult inimene."
+    ]
+  },
+  "where": {
+    "title": "Kust see üles leida",
+    "items": [
+      "<strong>Clients</strong> › <strong>Newsletter</strong> sisaldab nelja rida: <strong>Campaigns</strong>, <strong>Performance</strong>, <strong>Signup forms</strong> ja <strong>Settings</strong>.",
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>Contact forms</strong> sisaldab vorme, mille kaudu inimesed teiega ühendust võtavad.",
+      "Avage kontaktinimekiri ja vajutage <strong>Send a newsletter to this list</strong> või <strong>Signup form for this list</strong>; nimekiri on juba valitud."
+    ]
+  },
+  "before": {
+    "title": "Enne alustamist",
+    "items": [
+      "Tiimipostkast, millest saata, ühendatud jaotises <strong>Admin</strong> › <strong>Email addresses</strong>. Vastused tulevad sinna tagasi.",
+      "Kontaktinimekiri. Vt <lists>Kontaktid ja CRM</lists>.",
+      "Teie postiaadress jaotises <strong>Newsletter</strong> › <strong>Settings</strong> › <strong>Sending</strong>. See on trükitud iga e-kirja jalusesse."
+    ]
+  },
+  "campaign": {
+    "title": "Kirjutage ja saatke kampaania",
+    "steps": [
+      "Minge <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Campaigns</strong> ja vajutage <strong>New campaign</strong>.",
+      "Andke sellele <strong>Name</strong> oma meeskonna jaoks, valige, kellele saata, jaotises <strong>Send to</strong>, valige paigutus või kujundus jaotises <strong>Start from</strong> ja vajutage <strong>Create campaign</strong>.",
+      "Kampaania lehel loetletakse jaotises <strong>Check before sending</strong>, mis on veel vaja. Valige aadress <strong>From</strong> ning kirjutage <strong>Subject</strong> ja <strong>Preview text</strong>.",
+      "Vajutage <strong>Write the email</strong>. Koostaja avaneb.",
+      "Lisage plokke — <strong>Heading</strong>, <strong>Text</strong>, <strong>Picture</strong>, <strong>Button</strong>, <strong>Columns</strong> ja muud — ning määrake kirjatüübid ja värvid jaotises <strong>Email style</strong>. See salvestub töö käigus. Tagasi minemiseks vajutage <strong>Done</strong>.",
+      "Vajutage <strong>Send a test to my inbox</strong> ja lugege seda nii, nagu saaja seda loeb.",
+      "Vajutage <strong>Send…</strong>. Nessie loeb nimekirja ja ütleb, kes on välja jäetud ning miks. Vajutage <strong>Send to … people</strong> või kasutage <strong>Schedule…</strong>, et valida aeg."
+    ],
+    "after": "E-kirju saadetakse umbes kakskümmend minutis. Saadetud e-kirja ei saa tagasi võtta ja saadetud kampaaniat ei saa muuta; uue alustamiseks selle põhjal kasutage <strong>Duplicate</strong>.",
+    "figure": {
+      "alt": "Uudiskirja koostaja, kus on e-kiri pealkirjast, pildist, tekstist ja nupust, ning plokkide loend kõrval.",
+      "caption": "Koostaja: plokid vasakul, e-kiri keskel nii, nagu see välja näeb."
+    }
+  },
+  "report": {
+    "title": "Vaadake, kuidas kampaania toimis",
+    "text": [
+      "Avage saadetud kampaania. <strong>Overview</strong> näitab, mitu inimest avas, klõpsas, tühistas tellimuse ja jäi kohale jõudmata, iga näitaja kõrval teie keskmist, esimest 24 tundi, millised lingid klõpsati ja miks inimesed lahkusid. <strong>Recipients</strong> loetleb iga inimese ja tema tegevuse ning <strong>Show</strong> piirab loendit, näiteks kõigile, kes ei avanud.",
+      "<strong>Resend…</strong> saadab kampaania uuesti neile, kes liitusid nimekirjaga pärast seda, või neile, kes seda ei avanud. <strong>Newsletter</strong> › <strong>Performance</strong> võrdleb kõiki teie kampaaniaid valitud ajavahemiku jooksul."
+    ],
+    "figure": {
+      "alt": "Saadetud kampaania aruanne, kus on avamiste, klõpsude, tellimuse tühistamiste ja kohale mittejõudmiste plaadid ning esimese 24 tunni diagramm.",
+      "caption": "Aruanne võrdleb iga kampaaniat teie keskmisega."
+    }
+  },
+  "followUp": {
+    "title": "Laske agendil järgida",
+    "text": [
+      "Kampaania juures nimetab <strong>Who follows up</strong> agendi või <strong>Nobody</strong>. Agent kuuleb, kes avas, klõpsas või tühistas tellimuse, partiide kaupa, ja saab neile kirjutada. Kõik, mida ta saata tahab, ootab inimese kinnitust. Vaikeseade igale uudiskirjale või ühele nimekirjale on jaotises <strong>Settings</strong> › <strong>Who follows up</strong>."
+    ]
+  },
+  "signup": {
+    "title": "Koguge registreerumisi oma veebilehel",
+    "steps": [
+      "Minge <strong>Newsletter</strong> › <strong>Signup forms</strong> ja vajutage <strong>New signup form</strong>.",
+      "Valige nimekiri, kuhu inimesed liituvad, jaotises <strong>People join</strong> — või laske vormil luua oma uus nimekiri — ja <strong>Language</strong>. Vajutage <strong>Create form</strong>.",
+      "Vahekaardil <strong>Form</strong> kirjutage, mida vorm ütleb, lisage soovi korral ees- või perekonnanime väli, valige <strong>Look</strong> ja valige postkast, kust kinnituskiri tuleb.",
+      "Vahekaardil <strong>Add to your site</strong> vajutage <strong>Copy code</strong> ja kleepige see oma veebilehele või jagage Nessie hallatavat <strong>Link to the form</strong>."
+    ],
+    "after": "Iga registreerumine kinnitatakse e-kirjaga enne, kui see loetakse, nii et keegi ei saa lisada kedagi, kes kirjutab teise aadressi. Vahekaart <strong>Signups</strong> näitab igaüht, märgib ajutised või kahtlased ja saab kinnituskirja uuesti saata."
+  },
+  "contact": {
+    "title": "Võtke sõnumeid vastu kontaktivormiga",
+    "steps": [
+      "Minge <strong>Contacts</strong> › <strong>Contact forms</strong> ja vajutage <strong>New contact form</strong>.",
+      "Valige nimekiri, kuhu inimesed liituvad, ja <strong>Language</strong>, seejärel vajutage <strong>Create form</strong>.",
+      "Vahekaardil <strong>Form</strong> seadke <strong>Fields</strong> — e-post, nimi, telefon, sõnum, valikud, linnukastid — ja jaotises <strong>Tell this mailbox</strong> valige, kes saab iga sõnumi kohta e-kirja.",
+      "Kopeerige kood jaotisest <strong>Add to your site</strong> või jagage linki."
+    ],
+    "after": "Iga sõnum jääb vahekaardile <strong>Messages</strong> ja inimene seotakse CRM-i kirjega või lisatakse uuena. Turundusmärkeruut ei ole kunagi kohustuslik. Kes selle märgib, saab kinnituskirja ja kampaaniad jõuavad neile alles pärast kinnitamist."
+  },
+  "words": {
+    "title": "Mida sõnad tähendavad",
+    "terms": [
+      {
+        "term": "Draft (Mustand)",
+        "meaning": "Kampaania, mida kirjutatakse. See salvestub ise ja midagi ei saadeta."
+      },
+      {
+        "term": "Scheduled (Ajastatud)",
+        "meaning": "See saadetakse näidatud ajal. <strong>Unschedule</strong> muudab selle tagasi mustandiks."
+      },
+      {
+        "term": "Sending (Saatmisel)",
+        "meaning": "Läheb välja, näidatakse, mitu on seni läinud."
+      },
+      {
+        "term": "Paused (Peatatud)",
+        "meaning": "Teie meiliteenuse pakkuja palus peatust või postkasti ei saanud kätte. Lehel öeldakse, millal jätkatakse."
+      },
+      {
+        "term": "Left out (Välja jäetud)",
+        "meaning": "Nimekirjas, kuid ei saadetud: tellimus tühistatud, turundusest keeldunud, varem kohale mittejõudnud, aadress puudub või aadress on duplikaat."
+      },
+      {
+        "term": "Taking signups (Registreerib)",
+        "meaning": "Registreerumisvorm töötab. See peatub, kui sellel pole nimekirja või kinnituse postkasti."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "Iga e-kiri sisaldab jalust koos tellimuse tühistamise lingiga selle nimekirja ja kõigi teie meeskonna uudiskirjade jaoks. Tellimuse tühistamine toimib kohe.",
+      "E-kiri saadetakse keeles, milles te selle kirjutate. Ainult jalus järgib saatja seadistatud keelt.",
+      "Iga meeskonnaliige saab kirjutada ja saata meeskonna nimekirjadele postkastist, millest tal on lubatud saata.",
+      "Pildid tulevad ühest Documentsi kaustast, mille valite jaotises <strong>Settings</strong> › <strong>Pictures</strong>.",
+      "Robotite peatamiseks oma vormidel lisage jaotises <strong>Settings</strong> › <strong>Spam protection</strong> Cloudflare Turnstile või hCaptcha."
+    ]
+  }
+}

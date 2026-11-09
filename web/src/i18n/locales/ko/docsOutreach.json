@@ -1,0 +1,130 @@
+{
+  "purpose": {
+    "title": "용도",
+    "text": [
+      "많은 고객에게 같은 메시지를 마흔 번 입력하지 않고 보내는 방법이 두 가지 있습니다. <strong>아웃리치 배치</strong>는 텍스트 또는 이메일 채널 하나에서, 연락처 목록의 모든 사람에게 보내는 짧은 메시지 하나입니다. 한 번 확인하고 한 번 보냅니다. <strong>Outbox</strong>에는 에이전트가 사람 한 명마다 따로 쓴 메시지가 들어 있습니다. 예를 들어 에이전트가 찾은 카페마다 보내는 소개 글이며, 여러분은 하나씩 확인합니다.",
+      "사람이 보내거나 예약하기 전에는 아무것도 나가지 않습니다. 목록 전체에 보내는 디자인된 이메일이라면 대신 <newsletters>뉴스레터</newsletters>를 사용하세요."
+    ]
+  },
+  "where": {
+    "title": "찾는 방법",
+    "items": [
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Batches</strong>에 모든 배치가 나열되며, 맨 위에 <strong>New batch</strong>가 있습니다.",
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong>에는 팀이 다시 쓰는 문구가 있습니다.",
+      "<strong>Contacts</strong> 아래에서 연락처 목록을 열고 <strong>Message this list…</strong>를 누르면 그 목록의 배치를 시작할 수 있습니다. 화면이 좁으면 <strong>More</strong> 아래에 있습니다.",
+      "<strong>Clients</strong> › <strong>Outbox</strong>는 받은편지함 위에 있습니다: <strong>To review</strong>, <strong>Scheduled</strong>, <strong>With the agent</strong>, <strong>Sent</strong>, <strong>Skipped</strong>.",
+      "에이전트가 메시지를 준비하면, 대화 속 그 카드에 <strong>Review in the Outbox</strong>가 있습니다."
+    ]
+  },
+  "before": {
+    "title": "시작하기 전에",
+    "items": [
+      "Clients에 연결된 텍스트 또는 이메일 채널과, 그 채널에서 답할 권한. <channels>Customer channels</channels>를 참고하세요.",
+      "닿고 싶은 사람들이 들어 있는 연락처 목록. <lists>Contacts and the CRM</lists>를 참고하세요.",
+      "마케팅 메시지의 경우, 각 사람의 기록에 동의가 확인되어 있어야 합니다. 동의가 없는 사람은 여러분을 위해 제외됩니다."
+    ]
+  },
+  "batch": {
+    "title": "목록에 메시지 보내기",
+    "steps": [
+      "<strong>Clients</strong> › <strong>Outreach</strong>로 가서 <strong>New batch</strong>를 누릅니다.",
+      "<strong>Name</strong>을 붙입니다. 팀만 볼 수 있습니다.",
+      "<strong>Send from</strong>에서 채널을, <strong>To</strong>에서 연락처 목록을 고릅니다.",
+      "<strong>Purpose</strong>를 고릅니다. <strong>Marketing</strong>은 마케팅 동의가 확인된 사람에게만 닿습니다. <strong>Service</strong>는 휴업처럼 사람들이 알아야 하는 내용을 위한 것이며, STOP이라고 답한 사람에게는 절대 가지 않습니다.",
+      "승인된 템플릿을 고르거나, <strong>Write my own message</strong>를 골라 직접 씁니다. 이메일에는 <strong>Subject</strong>도 필요합니다. 이름 같은 필드를 추가하면 사람마다 각자의 메시지를 받습니다.",
+      "<strong>Create draft</strong>를 누릅니다. 배치 페이지가 열리고, 바꾸는 모든 내용이 저장됩니다.",
+      "사람마다 각자의 언어로 받게 하려면 <strong>Translate for each person</strong>을 켭니다. <strong>When</strong>에서 <strong>As soon as I press Send</strong> 또는 <strong>At a time I choose</strong>를 고릅니다.",
+      "<strong>Review…</strong>를 누릅니다. Nessie가 목록을 읽고, 누가 받고 누가 받지 않으며 그 이유를 보여 주고, 언어마다 샘플 하나와 예상 비용을 보여 줍니다.",
+      "<strong>Send to … people</strong>을 누르거나, 시간을 골랐다면 <strong>Schedule for … people</strong>을 누릅니다."
+    ],
+    "after": "메시지는 분당 몇 통씩 나가며, 페이지를 떠나도 됩니다. 각 메시지는 일반 대화이므로, 답장은 Clients 받은편지함에 도착하고 어느 배치에서 왔는지 표시됩니다.",
+    "figure": {
+      "alt": "배치의 Review and send 대화상자. 채널, 받는 사람, 제외된 사람, 언어마다 샘플 메시지가 있습니다.",
+      "caption": "Review에서는 무엇을 보내기 전에 각 언어로 무엇이 나가고 누가 제외되는지 정확히 볼 수 있습니다."
+    }
+  },
+  "delivery": {
+    "title": "보내는 동안 배치 지켜보기",
+    "text": [
+      "<strong>Batches</strong>에서 배치를 엽니다. 페이지는 보낸 수, 답장을 받은 수, 실패, 보내지 않음, 미확인을 집계하고, <strong>Recipients</strong>에는 사람마다 무슨 일이 있었는지 나열됩니다. <strong>Show recipients</strong>로 목록을 좁힐 수 있고, 행을 열면 그 사람과의 대화가 열립니다.",
+      "보내기가 멈추면, 예를 들어 문자 크레딧이 부족하면, 페이지에 이유가 나옵니다. 문제를 해결한 다음 <strong>Resume</strong>을 누르세요. 제공업체의 한도로 멈춘 경우에는 저절로 다시 진행됩니다. 배치를 중단하려면 <strong>More</strong> › <strong>Stop sending</strong>을 여세요. 이미 보낸 메시지는 되돌릴 수 없습니다."
+    ]
+  },
+  "templates": {
+    "title": "템플릿에 문구 보관하기",
+    "steps": [
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong>로 가서 <strong>New template</strong>을 누릅니다.",
+      "<strong>Name</strong>, <strong>What it is for</strong>, <strong>Written first in</strong>을 채우고 <strong>Create template</strong>을 누릅니다.",
+      "채널마다 문구를 씁니다. 텍스트는 1,600자까지이며, 이메일에는 제목과 본문이 있습니다.",
+      "<strong>Add a language</strong>를 누르거나, 첫 번째 언어에서 <strong>Translate…</strong>를 사용해 다른 언어를 추가합니다.",
+      "WhatsApp의 경우, 문구 메뉴를 열고 <strong>Submit for approval</strong>을 고릅니다. Meta가 대화를 시작하기 전에 모든 WhatsApp 문구를 검토합니다."
+    ],
+    "after": "템플릿은 받은편지함의 답장에 <strong>Insert template</strong>로 넣을 수도 있습니다."
+  },
+  "outbox": {
+    "title": "에이전트가 준비한 것 확인하기",
+    "steps": [
+      "텍스트 또는 이메일 채널의 에이전트와 대화하면서, 보내지 말고 여러분이 확인할 수 있도록 메시지를 준비해 달라고 요청합니다.",
+      "에이전트는 준비한 개수를 알리는 카드를 올립니다. <strong>Review in the Outbox</strong>를 누르거나, <strong>Clients</strong> › <strong>Outbox</strong> › <strong>To review</strong>를 엽니다.",
+      "메시지를 엽니다. <strong>Why this message</strong>에는 누구에게 보내는지, 에이전트가 그 사람을 고른 이유, 찾은 근거가 나옵니다.",
+      "원하면 제목이나 본문을 편집합니다. <strong>Undo my edits</strong>는 에이전트의 원래 버전으로 되돌립니다.",
+      "<strong>Send email</strong> 또는 <strong>Send text</strong>를 누르거나, 나중에 보내려면 <strong>Schedule…</strong>를 누릅니다. 다음 메시지가 열립니다."
+    ],
+    "after": "맞지 않나요? <strong>Send back to agent…</strong>는 여러분의 메모와 함께 다시 써 달라고 요청하며, 같은 요청에서 나온 모든 메시지에 적용할 수 있습니다. <strong>Skip</strong>은 메시지를 옆으로 치워 두고, <strong>Review again</strong>은 다시 가져옵니다.",
+    "figure": {
+      "alt": "Outbox. 검토할 이메일 목록이 있고, 그 옆에 하나가 열려 있으며, 에이전트가 그 사람을 고른 이유가 보입니다.",
+      "caption": "준비된 메시지마다 에이전트의 이유와 근거가 함께 있어, 빠르게 결정할 수 있습니다."
+    }
+  },
+  "words": {
+    "title": "용어의 뜻",
+    "terms": [
+      {
+        "term": "Draft (초안)",
+        "meaning": "설정 중인 배치. 아무것도 보내지 않습니다."
+      },
+      {
+        "term": "Proposed (제안됨)",
+        "meaning": "에이전트가 배치를 작성했고, 사람의 승인을 기다립니다."
+      },
+      {
+        "term": "Scheduled (예약됨)",
+        "meaning": "배치가 표시된 시간에 나갑니다. 무엇이든 바꾸려면 취소하세요."
+      },
+      {
+        "term": "Sending (보내는 중)",
+        "meaning": "메시지가 분당 몇 통씩 나가고 있습니다."
+      },
+      {
+        "term": "Paused (일시 중지됨)",
+        "meaning": "보내기가 멈췄습니다. 페이지에 여러분을 기다리는지, 스스로 다시 진행하는지가 나옵니다."
+      },
+      {
+        "term": "Not sent (보내지 않음)",
+        "meaning": "목록의 사람이 이유와 함께 제외되었습니다: STOP이라고 답함, 동의 없음, 번호 없음, 또는 24시간 안의 배치."
+      },
+      {
+        "term": "Unconfirmed (미확인)",
+        "meaning": "제공업체가 메시지를 받았지만 도착했는지는 알려 주지 않았습니다. 두 번 받는 사람이 없도록 다시 보내지 않습니다."
+      },
+      {
+        "term": "To review (검토 대기)",
+        "meaning": "Outbox에서 사람을 기다리고 있는 준비된 메시지."
+      },
+      {
+        "term": "With the agent (에이전트에게 있음)",
+        "meaning": "메모와 함께 돌려보낸 메시지로, 에이전트가 다시 쓰기를 기다리고 있습니다."
+      }
+    ]
+  },
+  "good": {
+    "title": "알아 두면 좋은 점",
+    "items": [
+      "배치 하나는 최대 500명에게 닿으며, 누구도 24시간 안에 두 개 이상의 배치를 받지 않습니다.",
+      "마케팅 텍스트에는 수신 거부 안내 문구가, 마케팅 이메일에는 수신 거부 링크가 자동으로 추가됩니다.",
+      "에이전트가 배치를 제안하면, 그 채널의 관리자가 대화의 카드에서 승인합니다.",
+      "WhatsApp 배치를 설정하고 템플릿 승인을 받을 수 있지만, WhatsApp 배치는 아직 전달되지 않습니다. 그때까지는 텍스트나 이메일을 사용하세요.",
+      "Outbox는 텍스트 및 이메일 채널에서 작동합니다. Personal Assistant는 Outbox 메시지를 준비하지 않습니다. 준비하는 것은 채널의 에이전트입니다."
+    ]
+  }
+}

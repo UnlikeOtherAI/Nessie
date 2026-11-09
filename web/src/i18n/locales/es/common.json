@@ -36,7 +36,7 @@
         },
         "crm": {
           "label": "CRM y canales de clientes",
-          "summary": "Números de teléfono, WhatsApp, SMS, buzones compartidos, boletines y redes sociales."
+          "summary": "Chat web, SMS, buzones compartidos, boletines, redes sociales."
         },
         "employees": {
           "label": "Empleados digitales",
@@ -130,8 +130,33 @@
     },
     "crm": {
       "navLabel": "CRM y canales de clientes",
-      "title": "CRM, números de teléfono y todos los canales de clientes",
-      "summary": "Un CRM para personas y agentes, con números de teléfono, WhatsApp, SMS, buzones compartidos, boletines y redes sociales."
+      "title": "Un CRM y todos los canales de clientes, compartidos con tus agentes",
+      "summary": "Un solo CRM para personas y agentes, con chat web, SMS, Facebook, Instagram, buzones compartidos, boletines y redes sociales."
+    },
+    "docsClients": {
+      "navLabel": "Bandeja de Clientes",
+      "title": "Responder a los clientes en la bandeja de Clientes",
+      "summary": "Responde, asigna y resuelve las conversaciones con clientes de todos los canales, con tus agentes a tu lado."
+    },
+    "docsCrm": {
+      "navLabel": "Contactos y CRM",
+      "title": "Contactos y CRM",
+      "summary": "Añade e importa contactos, mantén listas y trabaja con las fichas de las personas y empresas a las que atiendes."
+    },
+    "docsChannels": {
+      "navLabel": "Canales de clientes",
+      "title": "Conectar canales de clientes",
+      "summary": "Trae el chat web, Facebook, Instagram, el correo compartido y los SMS a Clientes, y elige quién responde."
+    },
+    "docsNewsletters": {
+      "navLabel": "Boletines y formularios",
+      "title": "Boletines, formularios de suscripción y formularios de contacto",
+      "summary": "Crea y envía un boletín a una lista de contactos, mira cómo le fue y recoge suscripciones y mensajes en tu sitio web."
+    },
+    "docsOutreach": {
+      "navLabel": "Envíos y bandeja de salida",
+      "title": "Envíos y bandeja de salida",
+      "summary": "Envía un mensaje a toda una lista por SMS o correo, y revisa los mensajes que prepararon los agentes antes de que salgan."
     },
     "employees": {
       "navLabel": "Empleados digitales",

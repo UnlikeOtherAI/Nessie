@@ -1,0 +1,115 @@
+{
+  "purpose": {
+    "title": "Kam tai skirta",
+    "text": [
+      "CRM yra jūsų komandos įrašas apie žmones ir įmones, su kuriais dirbate: jų duomenys, gyvavimo etapas, pokalbiai ir tai, ką pažadėjote daryti toliau. Kiekvienas, kas parašo kanalui, tampa kontaktu, todėl įrašas pildosi pats, kai klientai rašo. Agentai skaito ir atnaujina tuos pačius įrašus kaip žmogus, kuriam jie dirba."
+    ]
+  },
+  "where": {
+    "title": "Kur tai rasti",
+    "items": [
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>People</strong> rodo visus. Atidarykite eilutę, kad kiekvienas gyvavimo etapas būtų rodomas atskirai.",
+      "Po <strong>Contacts</strong> taip pat rasite <strong>Not in your CRM yet</strong>, <strong>Contact forms</strong>, savo <strong>Lists</strong> ir, kai jų yra, <strong>Merge suggestions</strong>.",
+      "<strong>Clients</strong> › <strong>Businesses</strong> turi <strong>All</strong> įmonėms ir <strong>Locations</strong> jų parduotuvėms, biurams ir objektams.",
+      "Pokalbyje šalia esančiuose kliento duomenyse yra <strong>Open person</strong>."
+    ]
+  },
+  "before": {
+    "title": "Prieš pradėdami",
+    "items": [
+      "Jūsų komandos CRM yra DeepCRM, automatiškai susietas su jūsų komanda. Jei puslapis sako, kad kliento įrašai nenustatyti, komandos savininkas ar administratorius spaudžia <strong>Check CRM connection</strong>, kuris atidaro DeepCRM programos puslapį."
+    ]
+  },
+  "add": {
+    "title": "Pridėkite kontaktus",
+    "text": [
+      "Žmones, rašančius jūsų kanalams, pridedama pati. Likusius pridėti spauskite <strong>+</strong> šalia <strong>Contacts</strong> ir pasirinkite <strong>Add contacts</strong>."
+    ],
+    "steps": [
+      "Skiltyje <strong>How</strong> pasirinkite <strong>By hand</strong>, <strong>Import</strong> arba <strong>Paste text</strong>.",
+      "Importuodami pasirinkite šaltinį: <strong>File</strong> priima CSV arba Excel failą su viena eilute kiekvienam asmeniui ir antraštės eilute; <strong>LinkedIn</strong> priima Connections failą iš LinkedIn duomenų atsisiuntimo, o dialogas parodo, kaip jį gauti. Ten, kur jūsų Nessie tai siūlo, galite nuskaityti Mailchimp auditoriją arba įklijuoti bet kokį tekstą su žmonėmis ir spausti <strong>Find contacts</strong>.",
+      "Jei norite, visus įdėkite į sąrašą skiltyje <strong>Add to list</strong>.",
+      "Patikrinkite, kas rastas, ir nužymėkite tuos, kurių nenorite. Niekam nerašoma, o kontaktas, kuris jau yra, nepridedamas dukart.",
+      "Spauskite <strong>Add … contacts</strong>, tada <strong>Done</strong>."
+    ],
+    "figure": {
+      "alt": "Dialogas Add contacts su By hand, Import ir Paste text bei šaltiniais File ir LinkedIn.",
+      "caption": "Pridėkite kontaktus rankiniu būdu, iš failo ar LinkedIn eksporto, arba iš įklijuoto teksto."
+    }
+  },
+  "lists": {
+    "title": "Grupuokite žmones sąrašuose",
+    "text": [
+      "Sąrašas – tai pavadinta kontaktų grupė vienam tikslui, pavyzdžiui, seminaro dalyviams ar skambučių sąrašui. Kontaktas gali būti keliuose sąrašuose, ir juos mato visa komanda. Spauskite <strong>+</strong> šalia <strong>Contacts</strong> › <strong>New list</strong>, suteikite <strong>Name</strong> ir spauskite <strong>Create list</strong>. Žmones pridėkite su <strong>Add to list</strong> jų eilutėse.",
+      "Sąrašo puslapyje pradedate <newsletters>naujienlaiškį</newsletters> arba <outreach>siuntimo seriją</outreach> jam. Ištrynus sąrašą, visi jame buvę išlieka kaip kontaktai."
+    ]
+  },
+  "record": {
+    "title": "Dirbkite su asmens įrašu",
+    "text": [
+      "Atidarykite ką nors iš <strong>People</strong>. <strong>Overview</strong> rodo, kas tai yra, jų tolesnius veiksmus, paskutinę pastabą ir ryšius. <strong>Timeline</strong> yra istorija: spauskite <strong>Add note</strong> arba <strong>Log interaction</strong> skambučiui, susitikimui ar el. laiškui. <strong>Conversations</strong> rodo visus pokalbius su juo visuose kanaluose, o <strong>Details</strong> – jo laukus.",
+      "Spauskite <strong>Add follow-up</strong>, kad įrašytumėte ką nors padaryti vėliau; tai atsiras <strong>Clients</strong> › <strong>Tasks</strong>. Kad sužinotumėte, kai įrašas pasikeičia, spauskite akies mygtuką ir pasirinkite <strong>Watch changes</strong>: nurodykite, kurie pakeitimai svarbūs, ir ar rašyti jums, ar pasakyti agentui."
+    ],
+    "figure": {
+      "alt": "Asmens įrašas CRM, su duomenimis, gyvavimo etapu, tolesniais veiksmais ir paskutine pastaba.",
+      "caption": "Asmens įrašas: kas tai yra, kas įvyko ir kas toliau."
+    }
+  },
+  "businesses": {
+    "title": "Įmonės ir vietos",
+    "text": [
+      "Eikite į <strong>Businesses</strong> › <strong>All</strong> ir spauskite <strong>Add business</strong>. Įmonės įraše yra <strong>Details</strong>, <strong>Next steps</strong>, <strong>People</strong>, <strong>Locations</strong> ir <strong>Relationships</strong>. Skiltyje <strong>Locations</strong> <strong>Add location</strong> įrašo parduotuvę, biurą ar objektą su adresu ir telefonu."
+    ]
+  },
+  "tidy": {
+    "title": "Palaikykite įrašus tvarkingus",
+    "items": [
+      "<strong>Not in your CRM yet</strong> rodo žmones, kurie jums parašė, bet neturi įrašo. Spauskite <strong>Link</strong>, kad juos susietumėte su reikiamu asmeniu, arba <strong>Create person</strong>.",
+      "<strong>Merge suggestions</strong> rodo du kontaktus, kurie atrodo kaip tas pats asmuo, su priežastimi – tas pats telefonas, tas pats el. paštas, tas pats vardas. Spauskite <strong>Review</strong>, pasirinkite, kurį palikti, ir <strong>Merge</strong>; <strong>Unmerge</strong> tai atšaukia. <strong>Not the same</strong> atmeta pasiūlymą.",
+      "Kai klientas žinutėje mini naują detalę – naują kolegą, telefono numerį – atsiranda blokas <strong>Found in this message</strong>, siūlantis ją pridėti. Spauskite <strong>Add</strong> arba atmeskite.",
+      "<strong>Fields</strong>, viršuje People ir Businesses, leidžia komandos savininkui ar administratoriui pridėti savo laukų, pavyzdžiui, narystės numerį ar sutarties datą."
+    ]
+  },
+  "words": {
+    "title": "Ką reiškia žodžiai",
+    "terms": [
+      {
+        "term": "Contact (Kontaktas)",
+        "meaning": "Kiekvienas, kas parašė prijungtam kanalui, arba ką pridėjote."
+      },
+      {
+        "term": "People (Asmenys)",
+        "meaning": "Visi jūsų CRM, su el. paštais ir numeriais, iš kurių jie rašo."
+      },
+      {
+        "term": "Not in your CRM yet (Dar nėra jūsų CRM)",
+        "meaning": "Kas nors parašė kanalui, bet jūsų CRM dar nėra asmens."
+      },
+      {
+        "term": "Business (Įmonė)",
+        "meaning": "Įmonė, kuriai parduodate: potencialus ar esamas klientas."
+      },
+      {
+        "term": "Location (Vieta)",
+        "meaning": "Vieta, kurią turi įmonė: parduotuvė, biuras, objektas."
+      },
+      {
+        "term": "Lifecycle stage (Gyvavimo etapas)",
+        "meaning": "Kur yra asmuo, nuo potencialaus iki kliento, pagal jūsų CRM etapus."
+      },
+      {
+        "term": "Merge suggestions (Sujungimo pasiūlymai)",
+        "meaning": "Du kontaktai, kurie gali būti tas pats asmuo."
+      }
+    ]
+  },
+  "good": {
+    "title": "Verta žinoti",
+    "items": [
+      "Sąrašai ir kontaktai priklauso pasirinktai komandai. Kita jūsų organizacijos komanda jų nemato.",
+      "Kontaktų sujungimas reikalauja kiekvieno kanalo, per kurį kontaktai atėjo, vadovo teisių.",
+      "Importas niekada nerašo žmonėms. Rinkodara pasiekia žmones tik tada, kai jų sutikimas patvirtintas įraše.",
+      "Įrašo stebėjimas naudoja jūsų komandos kreditus, kad tikrintų pakeitimus, kai jie ateina."
+    ]
+  }
+}

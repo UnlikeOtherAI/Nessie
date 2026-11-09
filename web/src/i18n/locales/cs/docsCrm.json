@@ -1,0 +1,115 @@
+{
+  "purpose": {
+    "title": "K čemu to je",
+    "text": [
+      "CRM je záznam vašeho týmu o lidech a firmách, se kterými pracujete: jejich údaje, fáze životního cyklu, konverzace, které jste vedli, a co jste slíbili udělat dál. Každý, kdo napíše do některého kanálu, se stane kontaktem, takže se záznam plní sám, jak zákazníci píšou. Agenti čtou a upravují stejné záznamy, a to jako osoba, pro kterou pracují."
+    ]
+  },
+  "where": {
+    "title": "Kde to najdete",
+    "items": [
+      "<strong>Klienti</strong> › <strong>Kontakty</strong> › <strong>Lidé</strong> zobrazí všechny. Otevřením řádku zobrazíte každou fázi životního cyklu zvlášť.",
+      "V části <strong>Kontakty</strong> najdete také <strong>Zatím nejsou v CRM</strong>, <strong>Kontaktní formuláře</strong>, své <strong>Seznamy</strong> a, pokud nějaké jsou, <strong>Návrhy sloučení</strong>.",
+      "<strong>Klienti</strong> › <strong>Firmy</strong> má <strong>Všechny</strong> pro společnosti a <strong>Místa</strong> pro jejich prodejny, kanceláře a provozovny.",
+      "V konverzaci mají údaje o zákazníkovi vedle ní tlačítko <strong>Otevřít osobu</strong>."
+    ]
+  },
+  "before": {
+    "title": "Než začnete",
+    "items": [
+      "CRM vašeho týmu je DeepCRM, propojené s vaším týmem automaticky. Pokud stránka hlásí, že záznamy zákazníků nejsou nastavené, vlastník týmu nebo správce klikne na <strong>Zkontrolovat připojení CRM</strong>, které otevře stránku aplikace DeepCRM."
+    ]
+  },
+  "add": {
+    "title": "Přidání kontaktů",
+    "text": [
+      "Lidé, kteří píšou do některého z vašich kanálů, se přidají sami. Ostatní přidáte tak, že kliknete na <strong>+</strong> vedle <strong>Kontakty</strong> a vyberete <strong>Přidat kontakty</strong>."
+    ],
+    "steps": [
+      "V části <strong>Jak</strong> vyberte <strong>Ručně</strong>, <strong>Import</strong> nebo <strong>Vložit text</strong>.",
+      "U importu vyberte zdroj: <strong>Soubor</strong> přijímá soubor CSV nebo Excel s jedním řádkem na osobu a řádkem záhlaví; <strong>LinkedIn</strong> přijímá soubor Connections ze stažení dat z LinkedInu a dialog ukazuje, jak ho získat. Pokud je ve vašem Nessie k dispozici, můžete také načíst publikum z Mailchimpu nebo vložit libovolný text s lidmi a kliknout na <strong>Najít kontakty</strong>.",
+      "Volitelně všechny zařaďte do seznamu v části <strong>Přidat do seznamu</strong>.",
+      "Zkontrolujte, koho se podařilo najít, a zrušte zaškrtnutí u těch, které nechcete. Nikomu se nic nepošle a kdo už je kontaktem, nepřidá se dvakrát.",
+      "Klikněte na <strong>Přidat … kontaktů</strong>, potom na <strong>Hotovo</strong>."
+    ],
+    "figure": {
+      "alt": "Dialog Přidat kontakty s volbami Ručně, Import a Vložit text a zdroji importu Soubor a LinkedIn.",
+      "caption": "Přidejte kontakty ručně, ze souboru nebo exportu z LinkedInu, nebo z vloženého textu."
+    }
+  },
+  "lists": {
+    "title": "Seskupte lidi do seznamů",
+    "text": [
+      "Seznam je pojmenovaná skupina kontaktů pro jeden účel, například hosté workshopu nebo seznam k obvolání. Kontakt může být ve více seznamech a všichni ve vašem týmu je vidí. Klikněte na <strong>+</strong> vedle <strong>Kontakty</strong> › <strong>Nový seznam</strong>, do pole <strong>Název</strong> napište jméno a klikněte na <strong>Vytvořit seznam</strong>. Lidi přidáte přes <strong>Přidat do seznamu</strong> na jejich řádcích.",
+      "Na stránce seznamu zahájíte <newsletters>newsletter</newsletters> nebo <outreach>rozesílku</outreach> pro něj. Smazáním seznamu zůstanou všichni v něm dál kontakty."
+    ]
+  },
+  "record": {
+    "title": "Práce se záznamem osoby",
+    "text": [
+      "Otevřete někoho z části <strong>Lidé</strong>. <strong>Přehled</strong> ukazuje, kdo to je, jeho další kroky, poslední poznámku a vztahy. <strong>Časová osa</strong> je historie: klikněte na <strong>Přidat poznámku</strong> nebo na <strong>Zaznamenat kontakt</strong> pro hovor, schůzku nebo e-mail. <strong>Konverzace</strong> uvádí všechny konverzace s ním napříč kanály a <strong>Podrobnosti</strong> obsahují jeho pole.",
+      "Kliknutím na <strong>Přidat další krok</strong> přidáte něco na později; objeví se v části <strong>Klienti</strong> › <strong>Úkoly</strong>. Chcete-li vědět, kdy se záznam změní, klikněte na tlačítko s okem a vyberte <strong>Sledovat změny</strong>: řekněte, které změny se počítají a zda napsat vám, nebo informovat agenta."
+    ],
+    "figure": {
+      "alt": "Záznam osoby v CRM s údaji, fází životního cyklu, dalšími kroky a poslední poznámkou.",
+      "caption": "Záznam osoby: kdo to je, co se stalo a co bude dál."
+    }
+  },
+  "businesses": {
+    "title": "Firmy a místa",
+    "text": [
+      "Přejděte na <strong>Firmy</strong> › <strong>Všechny</strong> a klikněte na <strong>Přidat firmu</strong>. Záznam firmy má <strong>Podrobnosti</strong>, <strong>Další kroky</strong>, <strong>Lidé</strong>, <strong>Místa</strong> a <strong>Vztahy</strong>. V části <strong>Místa</strong> zaznamená <strong>Přidat místo</strong> prodejnu, kancelář nebo provozovnu s adresou a telefonem."
+    ]
+  },
+  "tidy": {
+    "title": "Udržujte záznamy v pořádku",
+    "items": [
+      "<strong>Zatím nejsou v CRM</strong> uvádí lidi, kteří vám napsali, ale nemají záznam. Kliknutím na <strong>Propojit</strong> je přiřadíte ke správné osobě, nebo na <strong>Vytvořit osobu</strong>.",
+      "<strong>Návrhy sloučení</strong> ukazují dva kontakty, které vypadají jako tatáž osoba, spolu s důvodem — stejný telefon, stejný e-mail, stejné jméno. Klikněte na <strong>Posoudit</strong>, vyberte, který ponechat, a na <strong>Sloučit</strong>; <strong>Zrušit sloučení</strong> to vrátí. <strong>Nejde o stejnou osobu</strong> návrh odmítne.",
+      "Když zákazník ve zprávě zmíní nový údaj — nového kolegu, telefonní číslo — nabídne blok <strong>Nalezeno v této zprávě</strong> jeho přidání. Klikněte na <strong>Přidat</strong>, nebo ho zavřete.",
+      "<strong>Pole</strong> nahoře u Lidé a Firmy umožňují vlastníku týmu nebo správci přidat vlastní pole, například číslo členství nebo datum smlouvy."
+    ]
+  },
+  "words": {
+    "title": "Co ty pojmy znamenají",
+    "terms": [
+      {
+        "term": "Kontakt",
+        "meaning": "Kdokoli, kdo napsal do připojeného kanálu, nebo koho jste přidali."
+      },
+      {
+        "term": "Lidé",
+        "meaning": "Všichni ve vašem CRM, s e-maily a čísly, ze kterých píšou."
+      },
+      {
+        "term": "Zatím nejsou v CRM",
+        "meaning": "Někdo, kdo napsal do kanálu, ale zatím nemá osobu ve vašem CRM."
+      },
+      {
+        "term": "Firma",
+        "meaning": "Společnost, které prodáváte: zájemce nebo klient."
+      },
+      {
+        "term": "Místo",
+        "meaning": "Místo, které firma má: prodejna, kancelář, provozovna."
+      },
+      {
+        "term": "Fáze životního cyklu",
+        "meaning": "Kde osoba je, od zájemce po klienta, ve fázích vašeho CRM."
+      },
+      {
+        "term": "Návrhy sloučení",
+        "meaning": "Dva kontakty, které mohou být tatáž osoba."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobré vědět",
+    "items": [
+      "Seznamy a kontakty patří vybranému týmu. Jiný tým ve vaší organizaci je nevidí.",
+      "Ke sloučení kontaktů je potřeba správce každého kanálu, kterým kontakty přišly.",
+      "Import nikomu nic nepošle. Marketing osloví lidi až po potvrzení jejich souhlasu v záznamu.",
+      "Sledování záznamu spotřebovává kredity vašeho týmu na kontrolu změn, jakmile přijdou."
+    ]
+  }
+}

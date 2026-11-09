@@ -36,7 +36,7 @@
         },
         "crm": {
           "label": "CRM og kundekanaler",
-          "summary": "Telefonnumre, WhatsApp, sms, delte postkasser, nyhedsbreve, sociale medier."
+          "summary": "Websitechat, sms, fælles postkasser, nyhedsbreve, sociale medier."
         },
         "employees": {
           "label": "Digitale medarbejdere",
@@ -130,8 +130,33 @@
     },
     "crm": {
       "navLabel": "CRM og kundekanaler",
-      "title": "CRM, telefonnumre og alle kundekanaler",
-      "summary": "Ét CRM til både mennesker og agenter, med telefonnumre, WhatsApp, sms, delte postkasser, nyhedsbreve og sociale medier."
+      "title": "Et CRM og alle kundekanaler, delt med dine agenter",
+      "summary": "Ét CRM for mennesker og agenter, med websitechat, sms, Facebook, Instagram, fælles postkasser, nyhedsbreve og sociale medier."
+    },
+    "docsClients": {
+      "navLabel": "Clients-indbakke",
+      "title": "Besvar kunder i Clients-indbakken",
+      "summary": "Besvar, tildel og afslut kundesamtaler fra alle kanaler, med dine agenter ved siden af dig."
+    },
+    "docsCrm": {
+      "navLabel": "Kontakter og CRM",
+      "title": "Kontakter og CRM",
+      "summary": "Tilføj og importer kontakter, hold lister, og arbejd på records for de personer og virksomheder, du betjener."
+    },
+    "docsChannels": {
+      "navLabel": "Kundekanaler",
+      "title": "Forbind kundekanaler",
+      "summary": "Før websitechat, Facebook, Instagram, fælles e-mail og sms ind i Clients, og vælg, hvem der svarer."
+    },
+    "docsNewsletters": {
+      "navLabel": "Nyhedsbreve og formularer",
+      "title": "Nyhedsbreve, tilmeldingsformularer og kontaktformularer",
+      "summary": "Lav et nyhedsbrev og send det til en kontaktliste, se hvordan det gik, og indsaml tilmeldinger og beskeder på din hjemmeside."
+    },
+    "docsOutreach": {
+      "navLabel": "Outreach og Outbox",
+      "title": "Outreach og Outbox",
+      "summary": "Send én besked til en hel liste via sms eller e-mail, og tjek de beskeder, agenter har klargjort, før de går ud."
     },
     "employees": {
       "navLabel": "Digitale medarbejdere",

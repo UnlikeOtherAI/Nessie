@@ -1,0 +1,117 @@
+{
+  "purpose": {
+    "title": "Cad é a chuspóir",
+    "text": [
+      "Is in Clients a mhaireann gach comhrá le custaiméirí, ar cibé cainéal a tháinig siad: ríomhphost, teachtaireacht ghearr, Facebook, Instagram nó comhrá ar bhur suíomh gréasáin. Oibríonn bhur bhfoireann agus bhur ngníomhairí sa bhosca isteach céanna, mar sin is féidir le duine a fheiceáil cad a dúirt gníomhaire, comhrá a ghlacadh agus é a thabhairt ar ais."
+    ]
+  },
+  "where": {
+    "title": "Cá bhfaighidh tú é",
+    "items": [
+      "Brúigh <strong>Clients</strong> sa phríomh-nascleanúint. Osclaíonn sé ag <strong>Dashboard</strong>.",
+      "Tá <strong>Inbox</strong> sa roghchlár Clients le <strong>All</strong>, <strong>Mine</strong> agus <strong>Unassigned</strong>, agus ansin ró amháin do gach cainéal faoi <strong>Accounts</strong> agus ceann amháin do gach céim faoi <strong>Lifecycle</strong>.",
+      "Liostaíonn <strong>Tasks</strong>, ag barr an roghchláir, na leantóirí a chaithfidh bhur bhfoireann a dhéanamh.",
+      "Tá socruithe don fhoireann iomlán faoi <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> agus <strong>Languages &amp; translation</strong>."
+    ]
+  },
+  "before": {
+    "title": "Sula dtosaíonn tú",
+    "items": [
+      "An chéad uair a osclaíonn tú Clients, tairgeann sé <strong>Try Clients free for a month</strong>. Ní ghearrtar aon rud go dtogann tú plean.",
+      "Tagann comhráite nuair a bhíonn cainéal nasctha. Déanann riarthóir é sin uair amháin; féach <channels>Cainéil custaiméirí</channels>."
+    ]
+  },
+  "dashboard": {
+    "title": "Tosaigh an lá ar an Dashboard",
+    "text": [
+      "Taispeánann an <strong>Dashboard</strong> cé mhéad custaiméir atá i ngach céim den saolré, teagmhálacha a d'fhéadfadh a bheith ar an duine céanna, na comhráite oscailte, cé sa fhoireann atá ar líne, agus cé mhéad comhrá a osclaíodh agus a dúnadh le déanaí. Osclaíonn gach uimhir an liosta taobh thiar di. Feiceann foireann nua treoir shuiteála ghairid anseo: <strong>Connect a channel</strong>, ansin <strong>Decide who answers</strong>."
+    ]
+  },
+  "reply": {
+    "title": "Freagair comhrá",
+    "steps": [
+      "Oscail <strong>Inbox</strong> › <strong>Unassigned</strong> chun a fheiceáil cad nár ghlac aon duine leis, nó <strong>Mine</strong> do do chuid féin. Úsáid <strong>Show</strong> chun an liosta a ordú de réir <strong>Waiting longest</strong>.",
+      "Oscail comhrá. Tá sonraí an chustaiméara in aice leis: a thaifead, a chainéil eile agus a ríomhphoist agus a uimhreacha.",
+      "Brúigh cnaipe an fhreagrach agus roghnaigh <strong>Assign to me</strong>, ionas go mbeidh a fhios ag an fhoireann gurb tusa é.",
+      "Scríobh sa bhosca faoi <strong>Reply</strong> agus brúigh <strong>Send</strong>. Clóscríobh / chun freagra sábháilte a chur isteach. Ar ríomhphost, scríobhann <strong>Draft with AI</strong> chéad leagan duit le cur in eagar.",
+      "Athraigh go <strong>Note</strong> chun rud a fhágáil nach bhfeiceann ach bhur bhfoireann, agus brúigh <strong>Add note</strong>.",
+      "Nuair a bheidh sé déanta, brúigh <strong>Resolve</strong>. Má tá tú ag fanacht ar an gcustaiméir, roghnaigh <strong>Waiting on customer</strong> ón saighead in aice leis."
+    ],
+    "after": "Is féidir teachtaireacht nach gá freagra a thabhairt uirthi, mar bhuíochas, a mharcáil <strong>No reply needed</strong> óna roghchlár, ionas nach gcuirfear an comhrá i gcomhar na ndaoine atá ag fanacht.",
+    "figure": {
+      "alt": "Comhrá Facebook sa Clients inbox tar éis Take over, le Resume auto replies os cionn na teachtaireachtaí agus an bosca freagartha thíos.",
+      "caption": "Tar éis Take over freagraíonn tú féin; cuireann Resume auto replies an comhrá ar ais chuig an ngníomhaire."
+    }
+  },
+  "agents": {
+    "title": "Oibrigh leis an ngníomhaire ar chomhrá",
+    "text": [
+      "Deir líne os cionn an bhosca freagartha cad atá ag déanamh gníomhaire an chainéil: ag freagairt go huathoibríoch, ag ullmhú freagraí le ceadú, nó ag fanacht go n-iarrtar air. Nuair nach bhfuil an gníomhaire cinnte, deir sé sin ansin — <em>asked for help</em> — agus taispeántar an comhrá sa Inbox.",
+      "Brúigh <strong>Take over</strong> chun freagra a thabhairt tú féin; stopann an gníomhaire ag freagairt sa chomhrá sin. Brúigh <strong>Resume auto replies</strong> chun é a thabhairt ar ais dó, nó <strong>Resume drafting</strong> ar ríomhphost. Tá <strong>Review</strong> ar dhréacht a itheann tú. Taispeánann <strong>Agent activity</strong> gach rud a rinne an gníomhaire ar an gcainéal."
+    ]
+  },
+  "translate": {
+    "title": "Léigh agus freagair i ngach teanga",
+    "text": [
+      "Socraigh na teangacha a labhraíonn tú faoi <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages &amp; translation</strong>, agus an aistrítear comhráite nua go huathoibríoch nó nuair a iarrann tú. Laistigh de chomhrá, taispeánann <strong>Translate message</strong> teachtaireacht i do theanga féin agus téann <strong>Show original</strong> ar ais chuig an mbunteacs. Scríobh do fhreagra i do theanga féin: deir an bosca freagartha cén teanga a gheobhaidh an custaiméir é, agus aistríonn Nessie é sula seoltar é."
+    ]
+  },
+  "savedReplies": {
+    "title": "Athúsáid freagraí le freagraí sábháilte",
+    "text": [
+      "Coinníonn <strong>Admin</strong> › <strong>Clients</strong> › <strong>Saved replies</strong> freagraí gairide a thugann bhur bhfoireann go minic. I ngach freagra, clóscríobh / nó brúigh cnaipe na bhfreagraí sábháilte chun ceann a chur isteach. Is féidir rud ar bith a scríobh a choinneáil le <strong>Save what you wrote as a reply…</strong>; sábháiltear mar dhréacht é agus tagann sé chun cinn sa liosta nuair a fhoilsítear é."
+    ]
+  },
+  "tasks": {
+    "title": "Coinnigh súil ar leantóirí i Tasks",
+    "text": [
+      "Liostaíonn <strong>Tasks</strong> na gníomhartha a gheall bhur bhfoireann do chustaiméir: glaoch ar ais Dé hAoine, an tairiscint a sheoladh. Cuir ceann le taifead duine nó gnó le <strong>Next steps</strong> nó <strong>Add follow-up</strong>. Scag de réir <strong>Assigned to</strong> agus <strong>Show</strong> — <strong>Open</strong>, <strong>Overdue</strong> nó <strong>History</strong> — agus oscail tasc chun <strong>Mark done</strong> a bhrú, dáta nua a roghnú nó meabhrúchán a shocrú."
+    ]
+  },
+  "words": {
+    "title": "Cad atá i gceist leis na téarmaí",
+    "terms": [
+      {
+        "term": "Mine (mo chuid)",
+        "meaning": "Comhráite a tugadh duit."
+      },
+      {
+        "term": "Unassigned (gan sannadh)",
+        "meaning": "Comhráite nach bhfuil glactha ag aon duine fós."
+      },
+      {
+        "term": "Needs reply (teastaíonn freagra)",
+        "meaning": "Scríobh an custaiméir ar deireadh agus tá sé ag fanacht ar fhreagra."
+      },
+      {
+        "term": "Waiting on customer (ag fanacht ar an gcustaiméir)",
+        "meaning": "Fhreagair tú agus tá tú ag fanacht air."
+      },
+      {
+        "term": "Resolved (réitithe)",
+        "meaning": "Mharcáil duine éigin san fhoireann mar chríochnaithe é."
+      },
+      {
+        "term": "Closed after inactivity (dúnta de bharr neamhghnímh)",
+        "meaning": "Dhún sé é féin tar éis tréimhse gan teachtaireachtaí."
+      },
+      {
+        "term": "Lifecycle (saolré)",
+        "meaning": "An chéim ina bhfuil custaiméir, ó ionchas go custaiméir, mar a ainmníonn bhur CRM é."
+      },
+      {
+        "term": "Delivery unconfirmed (seachadadh neamhdheimhnithe)",
+        "meaning": "Ghlac an cainéal le do fhreagra ach níor dhearbhaigh sé riamh an bhfuair sé é."
+      }
+    ]
+  },
+  "good": {
+    "title": "Is maith an rud go mbeadh a fhios agat",
+    "items": [
+      "Nascann riarthóirí cainéil; is féidir le gach duine sa fhoireann freagairt, sannadh agus réiteach.",
+      "Seolann gníomhaire líon teoranta de fhreagraí uathoibríocha in uair an chloig agus sa lá do chomhrá amháin, ansin stopann sé agus deir sé go bhfuil sé ag stopadh.",
+      "Ceadaíonn Facebook agus Instagram freagra laistigh de 24 uair an chloig ó theachtaireacht dheireanach an chustaiméara amháin. Insíonn an bosca freagartha duit nuair a dhúnann an fhuinneog sin.",
+      "Tá na bosca poist a nasc tú mar thú féin faoi <strong>Mailboxes</strong> sa roghchlár céanna. Is do phost pearsanta iad, ní bosca isteach na foirne."
+    ]
+  }
+}

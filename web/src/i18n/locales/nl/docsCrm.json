@@ -1,0 +1,115 @@
+{
+  "purpose": {
+    "title": "Waarvoor het dient",
+    "text": [
+      "De CRM is het overzicht van je team van de personen en bedrijven met wie jullie werken: hun gegevens, hun lifecyclefase, de gesprekken die jullie hebben gehad en wat je hebt beloofd te doen. Iedereen die naar een kanaal schrijft, wordt een contact, dus het record vult zich vanzelf terwijl klanten schrijven. Agents lezen en bijwerken dezelfde records, namens de persoon voor wie ze werken."
+    ]
+  },
+  "where": {
+    "title": "Waar je het vindt",
+    "items": [
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>People</strong> toont iedereen. Open de regel om elke lifecyclefase apart te bekijken.",
+      "Onder <strong>Contacts</strong> vind je ook <strong>Not in your CRM yet</strong>, <strong>Contact forms</strong>, je <strong>Lists</strong> en, als die er zijn, <strong>Merge suggestions</strong>.",
+      "<strong>Clients</strong> › <strong>Businesses</strong> heeft <strong>All</strong> voor bedrijven en <strong>Locations</strong> voor hun winkels, kantoren en vestigingen.",
+      "In een gesprek heeft de gegevens van de klant ernaast <strong>Open person</strong>."
+    ]
+  },
+  "before": {
+    "title": "Voordat je begint",
+    "items": [
+      "De CRM van je team is DeepCRM, dat automatisch aan je team is gekoppeld. Als een pagina meldt dat klantrecords niet zijn ingesteld, klikt een eigenaar of beheerder van het team op <strong>Check CRM connection</strong>. Dat opent de app-pagina van DeepCRM."
+    ]
+  },
+  "add": {
+    "title": "Contacten toevoegen",
+    "text": [
+      "Personen die naar een van je kanalen schrijven, worden zelf toegevoegd. Om de rest toe te voegen, klik je op <strong>+</strong> naast <strong>Contacts</strong> en kies je <strong>Add contacts</strong>."
+    ],
+    "steps": [
+      "Kies onder <strong>How</strong> <strong>By hand</strong>, <strong>Import</strong> of <strong>Paste text</strong>.",
+      "Kies bij een import de bron: <strong>File</strong> neemt een CSV- of Excel-bestand met één rij per persoon en een kopregel; <strong>LinkedIn</strong> neemt het Connections-bestand uit de gegevensdownload van LinkedIn, en het dialoogvenster laat zien hoe je dat krijgt. Waar je Nessie dat biedt, kun je ook een Mailchimp-doelgroep lezen, of elke tekst met mensen erin plakken en op <strong>Find contacts</strong> klikken.",
+      "Zet desgewenst iedereen in een lijst onder <strong>Add to list</strong>.",
+      "Controleer wie er is gevonden en haal het vinkje weg bij wie je niet wilt. Er wordt niemand benaderd, en een bestaand contact wordt niet twee keer toegevoegd.",
+      "Klik op <strong>Add … contacts</strong> en daarna op <strong>Done</strong>."
+    ],
+    "figure": {
+      "alt": "Het dialoogvenster Add contacts met By hand, Import en Paste text, en de importbronnen File en LinkedIn.",
+      "caption": "Voeg contacten met de hand toe, uit een bestand of LinkedIn-export, of uit geplakte tekst."
+    }
+  },
+  "lists": {
+    "title": "Mensen in lijsten groeperen",
+    "text": [
+      "Een lijst is een benoemde groep contacten voor één doel, zoals deelnemers aan een workshop of een belronde. Een contact kan in meerdere lijsten staan, en iedereen in je team ziet ze. Klik op <strong>+</strong> naast <strong>Contacts</strong> › <strong>New list</strong>, geef de lijst een <strong>Name</strong> en klik op <strong>Create list</strong>. Voeg mensen toe met <strong>Add to list</strong> op hun regels.",
+      "Op de pagina van een lijst start je een <newsletters>nieuwsbrief</newsletters> of een <outreach>uitgaande berichtenreeks</outreach> naar die lijst. Een lijst verwijderen houdt iedereen erin als contact."
+    ]
+  },
+  "record": {
+    "title": "Werken aan het record van een persoon",
+    "text": [
+      "Open iemand vanuit <strong>People</strong>. <strong>Overview</strong> toont wie het is, de opvolgacties, de laatste notitie en de relaties. <strong>Timeline</strong> is de geschiedenis: klik op <strong>Add note</strong>, of op <strong>Log interaction</strong> voor een telefoontje, vergadering of e-mail. <strong>Conversations</strong> toont elk gesprek met die persoon over alle kanalen, en <strong>Details</strong> bevat de velden.",
+      "Klik op <strong>Add follow-up</strong> voor iets wat later moet gebeuren; het verschijnt dan onder <strong>Clients</strong> › <strong>Tasks</strong>. Om te horen wanneer een record verandert, klik je op de oogknop en kies je <strong>Watch changes</strong>: geef aan welke wijzigingen tellen, en of je een bericht wilt krijgen of een agent wilt laten weten wat er is veranderd."
+    ],
+    "figure": {
+      "alt": "Het record van een persoon in de CRM, met gegevens, lifecyclefase, opvolgacties en de laatste notitie.",
+      "caption": "Het record van een persoon: wie het is, wat er is gebeurd en wat er nog komt."
+    }
+  },
+  "businesses": {
+    "title": "Bedrijven en vestigingen",
+    "text": [
+      "Ga naar <strong>Businesses</strong> › <strong>All</strong> en klik op <strong>Add business</strong>. Een bedrijfsrecord heeft <strong>Details</strong>, <strong>Next steps</strong>, <strong>People</strong>, <strong>Locations</strong> en <strong>Relationships</strong>. Onder <strong>Locations</strong> legt <strong>Add location</strong> een winkel, kantoor of vestiging vast, met adres en telefoonnummer."
+    ]
+  },
+  "tidy": {
+    "title": "Records netjes houden",
+    "items": [
+      "<strong>Not in your CRM yet</strong> toont personen die naar je hebben geschreven maar nog geen record hebben. Klik op <strong>Link</strong> om ze aan de juiste persoon te koppelen, of op <strong>Create person</strong>.",
+      "<strong>Merge suggestions</strong> toont twee contacten die op dezelfde persoon lijken, met de reden — zelfde telefoonnummer, zelfde e-mailadres, zelfde naam. Klik op <strong>Review</strong>, kies welke je houdt en klik op <strong>Merge</strong>; <strong>Unmerge</strong> maakt dat ongedaan. <strong>Not the same</strong> wijst de suggestie af.",
+      "Wanneer een klant in een bericht een nieuw gegeven noemt, zoals een nieuwe collega of een telefoonnummer, biedt een blok <strong>Found in this message</strong> aan om dat toe te voegen. Klik op <strong>Add</strong> of wijs het af.",
+      "<strong>Fields</strong>, bovenaan People en Businesses, laat een eigenaar of beheerder van het team eigen velden toevoegen, zoals een lidmaatschapsnummer of een contractdatum."
+    ]
+  },
+  "words": {
+    "title": "Wat de woorden betekenen",
+    "terms": [
+      {
+        "term": "Contact (Contactpersoon)",
+        "meaning": "Iedereen die naar een gekoppeld kanaal heeft geschreven, of die je zelf hebt toegevoegd."
+      },
+      {
+        "term": "People (Personen)",
+        "meaning": "Iedereen in je CRM, met de e-mailadressen en nummers waarmee zij schrijven."
+      },
+      {
+        "term": "Not in your CRM yet (Nog niet in je CRM)",
+        "meaning": "Iemand die naar een kanaal heeft geschreven maar nog geen persoon in je CRM heeft."
+      },
+      {
+        "term": "Business (Bedrijf)",
+        "meaning": "Een bedrijf waaraan je verkoopt: een prospect of een klant."
+      },
+      {
+        "term": "Location (Locatie)",
+        "meaning": "Een plaats van een bedrijf: een winkel, een kantoor, een vestiging."
+      },
+      {
+        "term": "Lifecycle stage (Lifecyclefase)",
+        "meaning": "Waar een persoon staat, van prospect tot klant, volgens de eigen fasen van je CRM."
+      },
+      {
+        "term": "Merge suggestions (Samenvoegsuggesties)",
+        "meaning": "Twee contacten die mogelijk dezelfde persoon zijn."
+      }
+    ]
+  },
+  "good": {
+    "title": "Goed om te weten",
+    "items": [
+      "Lijsten en contacten horen bij het gekozen team. Een ander team in je organisatie ziet ze niet.",
+      "Contacten samenvoegen vraagt om een manager van elk kanaal waarlangs de contacten zijn binnengekomen.",
+      "Een import benadert nooit iemand. Marketing bereikt mensen pas als hun toestemming op hun record is bevestigd.",
+      "Een recordwatch gebruikt de credits van je team om wijzigingen te controleren zodra ze binnenkomen."
+    ]
+  }
+}

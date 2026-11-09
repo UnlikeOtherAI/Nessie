@@ -36,7 +36,7 @@
         },
         "crm": {
           "label": "CRM 与客户渠道",
-          "summary": "电话号码、WhatsApp、短信、共享邮箱、电子报和社交媒体。"
+          "summary": "网站聊天、短信、共享邮箱、新闻简报、社交。"
         },
         "employees": {
           "label": "数字员工",
@@ -130,8 +130,33 @@
     },
     "crm": {
       "navLabel": "CRM 与客户渠道",
-      "title": "CRM、电话号码与所有客户渠道",
-      "summary": "一个同时服务于人与智能体的 CRM，配有电话号码、WhatsApp、短信、共享邮箱、电子报和社交媒体。"
+      "title": "一个 CRM 与所有客户渠道，与您的智能体共享",
+      "summary": "为人员和智能体打造的一个 CRM，包括网站聊天、短信、Facebook、Instagram、共享邮箱、新闻简报和社交媒体。"
+    },
+    "docsClients": {
+      "navLabel": "Clients 收件箱",
+      "title": "在 Clients 收件箱中回复客户",
+      "summary": "从每个渠道回复、分配和解决客户对话，您的智能体在旁协助。"
+    },
+    "docsCrm": {
+      "navLabel": "联系人与 CRM",
+      "title": "联系人与 CRM",
+      "summary": "添加并导入联系人，管理列表，处理您所服务的人员和企业的记录。"
+    },
+    "docsChannels": {
+      "navLabel": "客户渠道",
+      "title": "连接客户渠道",
+      "summary": "将网站聊天、Facebook、Instagram、共享邮件和短信引入 Clients，并选择由谁回复。"
+    },
+    "docsNewsletters": {
+      "navLabel": "新闻简报与表单",
+      "title": "新闻简报、注册表单和联系表单",
+      "summary": "向联系人列表发送新闻简报，查看效果，并在您的网站上收集注册和留言。"
+    },
+    "docsOutreach": {
+      "navLabel": "外展与 Outbox",
+      "title": "外展与 Outbox",
+      "summary": "通过短信或电子邮件向整个列表发送一条消息，并在发送前检查智能体准备的消息。"
     },
     "employees": {
       "navLabel": "数字员工",

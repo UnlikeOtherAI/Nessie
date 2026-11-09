@@ -1,0 +1,123 @@
+{
+  "purpose": {
+    "title": "Čemu služi",
+    "text": [
+      "Kanal je adresa na koju vam pišu kupci: chat na vašoj web stranici, vaša Facebook stranica ili Instagram nalog, zajednička e-adresa ili mobilni broj. Povežete ga jednom i poruke stižu u Clients inbox, gdje ih odgovaraju vaš tim i agenti koje postavite na kanal."
+    ]
+  },
+  "where": {
+    "title": "Gdje ga naći",
+    "items": [
+      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong> prikazuje sve kanale, s <strong>Add channel</strong> na vrhu.",
+      "U meniju Clients, svaki kanal ima svoj red pod <strong>Inbox</strong> › <strong>Accounts</strong>.",
+      "Mobilni brojevi su pod <strong>Admin</strong> › <strong>Phone numbers</strong>, a zajedničke e-adrese pod <strong>Admin</strong> › <strong>Email addresses</strong>."
+    ]
+  },
+  "before": {
+    "title": "Prije nego što počnete",
+    "items": [
+      "Dodavanje kanala zahtijeva vlasnika organizacije ili administratora.",
+      "Za Facebook i Instagram: Facebook stranica kojom upravljate putem zadatka Messaging i, za Instagram, profesionalni nalog povezan s tom stranicom.",
+      "Za e-poštu: zajednička adresa tima, povezana pod <strong>Admin</strong> › <strong>Email addresses</strong>."
+    ]
+  },
+  "websiteChat": {
+    "title": "Postavite chat na svoju web stranicu",
+    "steps": [
+      "Idite na <strong>Channels</strong>, pritisnite <strong>Add channel</strong> i odaberite <strong>Add website chat</strong>.",
+      "Dajte mu <strong>Name</strong>, dodajte svoju web stranicu ako želite, i pritisnite <strong>Create</strong>. Otvara se stranica za dizajn s pregledom uživo.",
+      "U <strong>Make it yours</strong> odaberite boju, ikonu, ugao, tekst dugmeta i poruku dobrodošlice.",
+      "U <strong>Before they write</strong> odlučite da li tražiti ime i e-adresu, i da li posjetioci moraju prihvatiti vaše uslove.",
+      "U <strong>Who answers</strong> dodajte ljude koji odgovaraju i, pod <strong>Answers from these folders</strong>, fascikle u Dokumentima iz kojih agent smije odgovarati. Bez fascikle, svaki chat ide vašem timu.",
+      "U <strong>Keep it safe</strong> dodajte svoju stranicu pod <strong>Allowed websites</strong> i podesite koliko automatskih odgovora dnevno sme poslati.",
+      "U <strong>Put it on your website</strong> pritisnite <strong>Copy code</strong> i nalijepite red na svoju stranicu, neposredno prije zatvarajuće body oznake."
+    ],
+    "after": "Stranica prikazuje <strong>Live on …</strong> kada se balončić učita na vašoj stranici. Poruke stižu u Clients inbox.",
+    "figure": {
+      "alt": "Stranica za dizajn web chata, s koracima lijevo i pregledom balončića i panela chata uživo desno.",
+      "caption": "Dizajnirajte balončić i vidite ga kako će ga vidjeti posjetioci, pa kopirajte jedan red koda."
+    }
+  },
+  "meta": {
+    "title": "Povežite Facebook i Instagram",
+    "steps": [
+      "U <strong>Add channel</strong> pritisnite <strong>Connect</strong> pored <strong>Facebook &amp; Instagram</strong> i prijavite se putem Facebooka.",
+      "Vratite se u Nessie, označite <strong>Facebook messages</strong> i <strong>Instagram messages</strong> za svaku stranicu koju želite.",
+      "Ostavite <strong>Send replies from Nessie</strong> uključeno da odgovarate iz Inboxa. Isključite ga ako za sada samo želite čitati — a ako drugi alat već odgovara na ove naloge, prvo ga isključite, kako kupci ne bi dobili dva odgovora.",
+      "Pritisnite dugme koje broji kanale koje ste označili, npr. <strong>Connect 2 channels</strong>. Otvara se stranica prvog kanala."
+    ],
+    "after": "Za Instagram, u Instagram aplikaciji uključite <strong>Allow access to messages</strong>, pod kontrolama poruka, inače ne stižu poruke. Nessie obrađuje samo privatne poruke, ne objave ni komentare."
+  },
+  "email": {
+    "title": "Odgovarajte na zajedničku e-adresu",
+    "steps": [
+      "U <strong>Add channel</strong> pritisnite <strong>Choose mailbox</strong> pod <strong>Email</strong>, odaberite timski sandučić i pritisnite <strong>Add mailbox</strong>. Svi u timu tada mogu čitati njegove zajedničke poruke.",
+      "Kanal počinje kao <strong>Read only</strong>. Kada više ništa ne odgovara s te adrese, popunite <strong>Start sending from Nessie</strong> i pritisnite <strong>Activate sending</strong>.",
+      "Pod <strong>Reads incoming mail as</strong> odaberite nekoga ko ostaje u timu; Nessie čita sandučić s njegovim pristupom."
+    ],
+    "after": "Na e-pošti agent priprema odgovore, a osoba uvijek pritisne dugme za slanje."
+  },
+  "sms": {
+    "title": "Dodajte mobilni broj",
+    "text": [
+      "Vlasnik organizacije ili administrator dodaje broj pod <strong>Admin</strong> › <strong>Phone numbers</strong> › <strong>Add number</strong>: odabere firmu i državu, pošalje zahtjev za tu državu i čeka odobrenje, zatim odabere broj i plati ga mjesečno. Odabere tim koji ga koristi, i pod <strong>Where should incoming texts go?</strong> bira <strong>Clients inbox</strong> ili agenta.",
+      "Tekstualne poruke plaćaju se iz unaprijed uplaćenih kredita tima. Vaš server mora imati podešeno slanje tekstualnih poruka; ako nije, stranica to kaže."
+    ]
+  },
+  "agents": {
+    "title": "Odaberite ko odgovara",
+    "text": [
+      "Na stranici kanala, <strong>Who can answer</strong> prikazuje ljude: <strong>Responder</strong> čita i odgovara, a <strong>Manager</strong> takođe odlučuje ko ima pristup i kako je kanal podešen. Pritisnite <strong>Add a person</strong>, odaberite <strong>Role</strong> i pritisnite <strong>Add access</strong>.",
+      "Pod <strong>Agents</strong> pritisnite <strong>Choose an agent</strong>, odaberite njegovu ulogu i pritisnite <strong>Add agent</strong>. Jedan agent po kanalu priprema ili odgovara. Svako u timu može u bilo kojem trenutku preuzeti razgovor od njega."
+    ],
+    "figure": {
+      "alt": "Odjeljak Agents na stranici kanala, s agentom postavljenim da odgovara automatski i tri uloge za odabir.",
+      "caption": "Svaki agent na kanalu ima jednu ulogu, od pomaganja kada ga zamole do automatskog odgovaranja."
+    }
+  },
+  "services": {
+    "title": "Dozvolite kupcima da traže stvari",
+    "text": [
+      "Usluga je nešto što kupac može zamoliti agenta kanala da uradi, npr. rezerviše sto ili provjeri narudžbu. Pod <strong>Services</strong> pritisnite <strong>Add service</strong>, imenujte je, napišite njene <strong>Steps</strong>, navedite <strong>Details the customer gives</strong> i odaberite šta sme koristiti i da li samo nešto traži ili nešto mijenja. Označite <strong>A person approves each request</strong> da vidite svaki zahtjev prije nego što se izvrši. Kanal prvo treba agenta."
+    ]
+  },
+  "words": {
+    "title": "Značenje riječi",
+    "terms": [
+      {
+        "term": "Helps when asked (pomaže kada ga zamole)",
+        "meaning": "Agent čita i priprema nacrte kada ga neko zamoli. Osoba odobrava sve što pošalje."
+      },
+      {
+        "term": "Drafts for approval (nacrti za odobrenje)",
+        "meaning": "Agent priprema odgovor na svaku novu poruku. Osoba odobrava svaki."
+      },
+      {
+        "term": "Replies automatically (odgovara automatski)",
+        "meaning": "Agent sam odgovara na nove poruke."
+      },
+      {
+        "term": "On request · Draft (na zahtjev · nacrt)",
+        "meaning": "Dvije uloge na e-pošti. Agent priprema odgovore; osoba ih pregleda i pritisne dugme za slanje."
+      },
+      {
+        "term": "Read only (samo čitanje)",
+        "meaning": "Poruke stižu, ali niko još ne može odgovoriti iz Nessie-ja."
+      },
+      {
+        "term": "Needs reconnecting (potrebno ponovno povezivanje)",
+        "meaning": "Servis je prestao prihvatati Nessie-jev pristup. Pritisnite <strong>Reconnect</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "WhatsApp još nije dostupan kao Clients kanal.",
+      "Facebook i Instagram dozvoljavaju odgovor u roku od 24 sata od kupčeve posljednje poruke.",
+      "Agent za chat na web stranici čita samo fascikle koje ste odabrali, bez obzira na to šta drugdje smije vidjeti.",
+      "Agent šalje najviše 8 automatskih odgovora na sat i 30 na dan jednom razgovoru.",
+      "Poštanski sandučići koje povežete kao sebe, s <strong>Connect a mailbox</strong> pod <strong>Mailboxes</strong>, su vaša lična pošta. Nisu kanal tima."
+    ]
+  }
+}

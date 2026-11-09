@@ -1,6 +1,10 @@
 {
   "sales": "बिक्री",
   "crm": "crm",
+  "clients": "ग्राहक",
+  "customer-channels": "ग्राहक-चैनल",
+  "newsletters": "न्यूज़लेटर",
+  "outreach": "आउटरीच",
   "employees": "कर्मचारी",
   "browsers": "ब्राउज़र",
   "industries": "उद्योग",

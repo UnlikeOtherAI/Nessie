@@ -36,7 +36,7 @@
         },
         "crm": {
           "label": "CRM ve müşteri kanalları",
-          "summary": "Telefon numaraları, WhatsApp, kısa mesaj, ortak posta kutuları, bültenler, sosyal medya."
+          "summary": "Web sitesi sohbeti, metin, paylaşılan posta kutuları, bültenler, sosyal medya."
         },
         "employees": {
           "label": "Dijital çalışanlar",
@@ -130,8 +130,33 @@
     },
     "crm": {
       "navLabel": "CRM ve müşteri kanalları",
-      "title": "CRM, telefon numaraları ve her müşteri kanalı",
-      "summary": "Hem kişiler hem ajanlar için tek bir CRM; telefon numaraları, WhatsApp, kısa mesaj, ortak posta kutuları, bültenler ve sosyal medya ile."
+      "title": "Bir CRM ve her müşteri kanalı, ajanlarınızla paylaşılır",
+      "summary": "Kişiler ve ajanlar için tek bir CRM; web sitesi sohbeti, metin mesajları, Facebook, Instagram, paylaşılan posta kutuları, bültenler ve sosyal medya ile."
+    },
+    "docsClients": {
+      "navLabel": "Clients gelen kutusu",
+      "title": "Müşterilere Clients gelen kutusunda yanıt verin",
+      "summary": "Tüm kanallardan müşteri konuşmalarını yanıtlayın, atayın ve çözün; ajanlarınız yanınızda olsun."
+    },
+    "docsCrm": {
+      "navLabel": "Kişiler ve CRM",
+      "title": "Kişiler ve CRM",
+      "summary": "Kişi ekleyin ve içe aktarın, listeler tutun ve hizmet verdiğiniz kişi ve işletmelerin kayıtları üzerinde çalışın."
+    },
+    "docsChannels": {
+      "navLabel": "Müşteri kanalları",
+      "title": "Müşteri kanallarını bağlayın",
+      "summary": "Web sitesi sohbetini, Facebook'u, Instagram'ı, paylaşılan e-postayı ve metin mesajlarını Clients'a getirin ve kimin yanıt vereceğini seçin."
+    },
+    "docsNewsletters": {
+      "navLabel": "Bültenler ve formlar",
+      "title": "Bültenler, kayıt formları ve iletişim formları",
+      "summary": "Bir kişi listesine bülten oluşturun ve gönderin, nasıl gittiğini görün, web sitenizde kayıt ve mesajları toplayın."
+    },
+    "docsOutreach": {
+      "navLabel": "Toplu iletişim ve Outbox",
+      "title": "Toplu iletişim ve Outbox",
+      "summary": "Metin ya da e-postayla tüm bir listeye bir mesaj gönderin ve gitmeden önce ajanların hazırladığı mesajları kontrol edin."
     },
     "employees": {
       "navLabel": "Dijital çalışanlar",

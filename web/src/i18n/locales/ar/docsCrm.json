@@ -1,0 +1,115 @@
+{
+  "purpose": {
+    "title": "ما الغرض منه",
+    "text": [
+      "CRM هو سجل فريقك للأشخاص والنشاطات التجارية التي تتعامل معها: بياناتهم، ومرحلتهم في دورة الحياة، والمحادثات التي جرت معهم، وما وعدت بفعله بعد ذلك. يُصبح كل من يكتب إلى قناة جهة اتصال، فيمتلئ السجل تلقائياً كلما كتب العملاء. ويقرأ الوكلاء السجلات نفسها ويحدّثونها، بصفتهم الشخص الذي يعملون لحسابه."
+    ]
+  },
+  "where": {
+    "title": "أين تجده",
+    "items": [
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>People</strong> يعرض الجميع. افتح الصف لترى كل مرحلة من مراحل دورة الحياة على حدة.",
+      "تحت <strong>Contacts</strong> تجد أيضاً <strong>Not in your CRM yet</strong> و<strong>Contact forms</strong> و<strong>Lists</strong> الخاصة بك، وعند وجودها <strong>Merge suggestions</strong>.",
+      "يضم <strong>Clients</strong> › <strong>Businesses</strong> العنصر <strong>All</strong> للشركات، والعنصر <strong>Locations</strong> لمتاجرها ومكاتبها ومواقعها.",
+      "في المحادثة، يحمل قسم تفاصيل العميل بجانبها الزر <strong>Open person</strong>."
+    ]
+  },
+  "before": {
+    "title": "قبل أن تبدأ",
+    "items": [
+      "CRM فريقك هو DeepCRM، ويُربط بفريقك تلقائياً. إذا أظهرت صفحة أن سجلات العملاء غير مُعدّة، فإن مالكاً للفريق أو مسؤولاً يضغط <strong>Check CRM connection</strong>، فتُفتح صفحة تطبيق DeepCRM."
+    ]
+  },
+  "add": {
+    "title": "إضافة جهات اتصال",
+    "text": [
+      "يُضاف الأشخاص الذين يكتبون إلى إحدى قنواتك تلقائياً. لإضافة البقية، اضغط <strong>+</strong> بجانب <strong>Contacts</strong> واختر <strong>Add contacts</strong>."
+    ],
+    "steps": [
+      "تحت <strong>How</strong>، اختر <strong>By hand</strong> أو <strong>Import</strong> أو <strong>Paste text</strong>.",
+      "في حالة الاستيراد، اختر المصدر: <strong>File</strong> يقبل ملف CSV أو Excel فيه صف لكل شخص وصف عناوين؛ و<strong>LinkedIn</strong> يقبل ملف Connections من تنزيل بياناتك من LinkedIn، ويعرض الحوار كيفية الحصول عليه. وحيث يتوفر ذلك في Nessie لديك، يمكنك أيضاً قراءة جمهور Mailchimp، أو لصق أي نص يتضمن أشخاصاً والضغط على <strong>Find contacts</strong>.",
+      "اختيارياً، ضع الجميع في قائمة من خلال <strong>Add to list</strong>.",
+      "راجع من عُثر عليهم وألغِ تحديد من لا تريد إضافته. لا تُرسل أي رسالة إلى أحد، ولا يُضاف الشخص الموجود أصلاً جهة اتصال مرتين.",
+      "اضغط <strong>Add … contacts</strong>، ثم <strong>Done</strong>."
+    ],
+    "figure": {
+      "alt": "حوار Add contacts مع الخيارات By hand وImport وPaste text، ومصدرَي الاستيراد File وLinkedIn.",
+      "caption": "أضف جهات الاتصال يدوياً، أو من ملف أو تصدير LinkedIn، أو من نص ملصوق."
+    }
+  },
+  "lists": {
+    "title": "تجميع الأشخاص في قوائم",
+    "text": [
+      "القائمة مجموعة مسماة من جهات الاتصال لغرض واحد، مثل ضيوف ورشة عمل أو قائمة اتصالات. يمكن أن يكون الشخص الواحد في عدة قوائم، ويراها جميع أعضاء فريقك. اضغط <strong>+</strong> بجانب <strong>Contacts</strong> › <strong>New list</strong>، واكتب <strong>Name</strong>، ثم اضغط <strong>Create list</strong>. أضف الأشخاص بالزر <strong>Add to list</strong> في صفوفهم.",
+      "من صفحة القائمة تبدأ <newsletters>نشرة بريدية</newsletters> أو <outreach>حملة تواصل</outreach> موجهة إليها. حذف القائمة لا يحذف جهات الاتصال فيها، إذ تبقى جهات اتصال."
+    ]
+  },
+  "record": {
+    "title": "العمل على سجل شخص",
+    "text": [
+      "افتح شخصاً من <strong>People</strong>. يعرض <strong>Overview</strong> من هو، ومتابعاته، وآخر ملاحظة، وعلاقاته. أما <strong>Timeline</strong> فهو السجل التاريخي: اضغط <strong>Add note</strong>، أو <strong>Log interaction</strong> لمكالمة أو اجتماع أو بريد إلكتروني. يعرض <strong>Conversations</strong> كل المحادثات معه عبر القنوات، ويحتوي <strong>Details</strong> على حقوله.",
+      "اضغط <strong>Add follow-up</strong> لمهمة تنجزها لاحقاً؛ وستظهر في <strong>Clients</strong> › <strong>Tasks</strong>. لتعرف متى يتغير السجل، اضغط زر العين واختر <strong>Watch changes</strong>: حدّد التغييرات التي تهمّك، وهل تريد أن تُرسل إليك رسالة أو يُبلَّغ وكيل."
+    ],
+    "figure": {
+      "alt": "سجل شخص في CRM، ويظهر فيه بياناته ومرحلته في دورة الحياة ومتابعاته وآخر ملاحظة.",
+      "caption": "سجل شخص: من هو، وما الذي حدث، وما الذي يأتي بعد ذلك."
+    }
+  },
+  "businesses": {
+    "title": "النشاطات التجارية والمواقع",
+    "text": [
+      "اذهب إلى <strong>Businesses</strong> › <strong>All</strong> واضغط <strong>Add business</strong>. يضم سجل النشاط التجاري <strong>Details</strong> و<strong>Next steps</strong> و<strong>People</strong> و<strong>Locations</strong> و<strong>Relationships</strong>. تحت <strong>Locations</strong>، يسجّل <strong>Add location</strong> متجراً أو مكتباً أو موقعاً مع عنوانه وهاتفه."
+    ]
+  },
+  "tidy": {
+    "title": "الحفاظ على ترتيب السجلات",
+    "items": [
+      "تعرض <strong>Not in your CRM yet</strong> الأشخاص الذين كتبوا إليك ولا يملكون سجلاً بعد. اضغط <strong>Link</strong> لربطهم بالشخص المناسب، أو <strong>Create person</strong>.",
+      "تعرض <strong>Merge suggestions</strong> جهتَي اتصال يبدو أنهما الشخص نفسه، مع السبب — الهاتف نفسه، أو البريد نفسه، أو الاسم نفسه. اضغط <strong>Review</strong>، واختر أيهما تحتفظ به، ثم <strong>Merge</strong>؛ ويلغي <strong>Unmerge</strong> الدمج. يتجاهل <strong>Not the same</strong> الاقتراح.",
+      "عندما يذكر عميل تفصيلة جديدة في رسالة — زميل جديد، أو رقم هاتف — تعرض كتلة <strong>Found in this message</strong> إضافتها. اضغط <strong>Add</strong>، أو تجاهلها.",
+      "يتيح <strong>Fields</strong>، في أعلى People وBusinesses، لمالك الفريق أو مسؤوله إضافة حقول مخصصة مثل رقم العضوية أو تاريخ العقد."
+    ]
+  },
+  "words": {
+    "title": "معاني الكلمات",
+    "terms": [
+      {
+        "term": "Contact (جهة اتصال)",
+        "meaning": "أي شخص كتب إلى قناة متصلة، أو أضفته أنت."
+      },
+      {
+        "term": "People (الأشخاص)",
+        "meaning": "كل من في CRM لديك، مع البريد الإلكتروني والأرقام التي يكتبون منها."
+      },
+      {
+        "term": "Not in your CRM yet (ليس في CRM بعد)",
+        "meaning": "شخص كتب إلى قناة ولا يوجد له شخص في CRM لديك بعد."
+      },
+      {
+        "term": "Business (نشاط تجاري)",
+        "meaning": "شركة تبيع لها: عميل محتمل أو عميل."
+      },
+      {
+        "term": "Location (موقع)",
+        "meaning": "مكان يملكه نشاط تجاري: متجر، أو مكتب، أو موقع."
+      },
+      {
+        "term": "Lifecycle stage (مرحلة دورة الحياة)",
+        "meaning": "مكان الشخص من عميل محتمل إلى عميل، بحسب مراحل CRM لديك."
+      },
+      {
+        "term": "Merge suggestions (اقتراحات الدمج)",
+        "meaning": "جهتا اتصال قد تكونان الشخص نفسه."
+      }
+    ]
+  },
+  "good": {
+    "title": "معلومات مفيدة",
+    "items": [
+      "تنتمي القوائم وجهات الاتصال إلى الفريق المختار. ولا يراها فريق آخر في مؤسستك.",
+      "يتطلب دمج جهات الاتصال صلاحية مدير لكل قناة جاءت منها جهات الاتصال.",
+      "لا يُرسل الاستيراد أي رسالة إلى أحد. ولا يصل التسويق إلى الأشخاص إلا بعد تأكيد موافقتهم في سجلهم.",
+      "تستهلك مراقبة السجل رصيد فريقك لفحص التغييرات عند وصولها."
+    ]
+  }
+}

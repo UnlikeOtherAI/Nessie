@@ -1,0 +1,130 @@
+{
+  "purpose": {
+    "title": "用途",
+    "text": [
+      "有两种方式可以向众多客户发送消息，而无需有人反复输入同一条消息四十次。<strong>外展批次</strong>是在一个文本或电子邮件渠道上，向联系人列表中的每个人发送的一条简短消息，经检查后一次性发出。<strong>Outbox</strong> 则保存智能体为每个人单独撰写的消息，例如为其找到的每家咖啡店撰写的一段介绍，您可以逐条检查。",
+      "在人员点击发送或定时之前，不会发出任何内容。如果要向整个列表发送设计好的电子邮件，请改用 <newsletters>新闻简报</newsletters>。"
+    ]
+  },
+  "where": {
+    "title": "在哪里找到",
+    "items": [
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Batches</strong> 列出所有批次，顶部有 <strong>New batch</strong>。",
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong> 保存团队重复使用的文案。",
+      "在 <strong>Contacts</strong> 下打开一个联系人列表，然后点击 <strong>Message this list…</strong>，即可为其开始一个批次。在窄屏上，它位于 <strong>More</strong> 下。",
+      "<strong>Clients</strong> › <strong>Outbox</strong> 位于收件箱上方：<strong>To review</strong>、<strong>Scheduled</strong>、<strong>With the agent</strong>、<strong>Sent</strong> 和 <strong>Skipped</strong>。",
+      "当智能体准备好消息时，您对话中它的卡片会有 <strong>Review in the Outbox</strong>。"
+    ]
+  },
+  "before": {
+    "title": "开始之前",
+    "items": [
+      "一个已连接到 Clients 的文本或电子邮件渠道，以及在其上回复的权限。请参阅 <channels>Customer channels</channels>。",
+      "一个包含您想联系的人员的联系人列表。请参阅 <lists>Contacts and the CRM</lists>。",
+      "对于营销消息，每个人的记录中必须确认同意。没有同意的人会为您被排除在外。"
+    ]
+  },
+  "batch": {
+    "title": "向列表发送消息",
+    "steps": [
+      "前往 <strong>Clients</strong> › <strong>Outreach</strong>，然后点击 <strong>New batch</strong>。",
+      "为其填写 <strong>Name</strong>。只有您的团队可以看到。",
+      "在 <strong>Send from</strong> 下选择渠道，在 <strong>To</strong> 下选择联系人列表。",
+      "选择 <strong>Purpose</strong>。<strong>Marketing</strong> 只发送给已确认营销同意的人员。<strong>Service</strong> 用于人们需要知道的事项，例如停业通知，并且绝不发送给回复过 STOP 的人。",
+      "选择已批准的模板，或选择 <strong>Write my own message</strong> 自行撰写。电子邮件还需要 <strong>Subject</strong>。添加一个字段（例如名字），每个人都会收到属于自己的版本。",
+      "点击 <strong>Create draft</strong>。批次页面会打开，并在您每次修改时保存。",
+      "如需让每个人以其自己的语言收到消息，请开启 <strong>Translate for each person</strong>。在 <strong>When</strong> 下，选择 <strong>As soon as I press Send</strong> 或 <strong>At a time I choose</strong>。",
+      "点击 <strong>Review…</strong>。Nessie 会读取列表，并显示谁会收到、谁不会收到及原因、每种语言的一个样例，以及估计费用。",
+      "点击 <strong>Send to … people</strong>，或如果您选择了时间，则点击 <strong>Schedule for … people</strong>。"
+    ],
+    "after": "消息每分钟发出几条，您可以离开页面。每条消息都是普通对话，因此回复会进入 Clients 收件箱，并标注其所属的批次。",
+    "figure": {
+      "alt": "批次的 Review and send 对话框，包括其渠道、收件人、被排除的人员，以及每种语言的样例消息。",
+      "caption": "在任何内容发出之前，Review 会准确显示每种语言会说什么，以及谁被排除在外。"
+    }
+  },
+  "delivery": {
+    "title": "在发送过程中跟踪批次",
+    "text": [
+      "从 <strong>Batches</strong> 中打开批次。页面会统计已发送、已回复、失败、未发送和未确认的数量，<strong>Recipients</strong> 会列出每个人及其发生的情况。<strong>Show recipients</strong> 可以缩小列表范围，打开某一行会显示该人员的对话。",
+      "如果发送停止 — 例如短信额度不足 — 页面会说明原因。解决问题后点击 <strong>Resume</strong>。因服务商限制而暂停的，会自动继续。要停止批次，请打开 <strong>More</strong> › <strong>Stop sending</strong>；已发出的消息无法撤回。"
+    ]
+  },
+  "templates": {
+    "title": "将文案保存在模板中",
+    "steps": [
+      "前往 <strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong>，然后点击 <strong>New template</strong>。",
+      "填写 <strong>Name</strong>、<strong>What it is for</strong> 和 <strong>Written first in</strong>，然后点击 <strong>Create template</strong>。",
+      "为每个渠道撰写文案。短信最多可达 1,600 个字符；电子邮件包含主题和正文。",
+      "点击 <strong>Add a language</strong>，或在第一种语言上使用 <strong>Translate…</strong>，以添加其他语言。",
+      "对于 WhatsApp，打开文案菜单并选择 <strong>Submit for approval</strong>。Meta 会先审核每条 WhatsApp 文案，之后才能用于发起对话。"
+    ],
+    "after": "模板还可以通过收件箱中的 <strong>Insert template</strong> 插入回复中。"
+  },
+  "outbox": {
+    "title": "检查智能体准备的内容",
+    "steps": [
+      "在文本或电子邮件渠道上与智能体的对话中，要求它准备消息供您检查，而不是直接发送。",
+      "智能体会发布一张卡片，说明它准备了多少条消息。点击 <strong>Review in the Outbox</strong>，或打开 <strong>Clients</strong> › <strong>Outbox</strong> › <strong>To review</strong>。",
+      "打开一条消息。<strong>Why this message</strong> 会显示收件人、智能体选择他们的原因，以及它找到的依据。",
+      "如有需要，可编辑主题或正文。<strong>Undo my edits</strong> 会恢复为智能体的版本。",
+      "点击 <strong>Send email</strong> 或 <strong>Send text</strong>，或点击 <strong>Schedule…</strong> 以稍后发送。下一条消息会打开。"
+    ],
+    "after": "不对？<strong>Send back to agent…</strong> 会请求附上您的备注进行重写，该备注可以应用于同一请求中的每条消息。<strong>Skip</strong> 会将一条消息搁置；<strong>Review again</strong> 会将其调回。",
+    "figure": {
+      "alt": "Outbox，其中有待审阅的电子邮件列表，一封已打开，旁边显示智能体为何选择该收件人。",
+      "caption": "每条准备好的消息都附有智能体的理由和依据，便于您快速决定。"
+    }
+  },
+  "words": {
+    "title": "术语含义",
+    "terms": [
+      {
+        "term": "Draft (草稿)",
+        "meaning": "正在设置的批次。不会发送任何内容。"
+      },
+      {
+        "term": "Proposed (待批准)",
+        "meaning": "智能体已撰写批次，正在等待人员批准。"
+      },
+      {
+        "term": "Scheduled (已定时)",
+        "meaning": "批次在所示时间发出。如需更改任何内容，请取消定时。"
+      },
+      {
+        "term": "Sending (发送中)",
+        "meaning": "消息正以每分钟几条的速度发出。"
+      },
+      {
+        "term": "Paused (已暂停)",
+        "meaning": "发送已停止。页面会说明是等待您处理还是会自动继续。"
+      },
+      {
+        "term": "Not sent (未发送)",
+        "meaning": "列表中的某人被排除，并附有原因：回复了 STOP、没有同意、没有号码，或在 24 小时内有过批次。"
+      },
+      {
+        "term": "Unconfirmed (未确认)",
+        "meaning": "服务商已接收消息，但从未说明是否送达。它不会被重新发送，因此不会有人收到两次。"
+      },
+      {
+        "term": "To review (待审阅)",
+        "meaning": "在 Outbox 中等待人员处理的已准备消息。"
+      },
+      {
+        "term": "With the agent (在智能体处)",
+        "meaning": "您附带备注退回的消息，正在等待智能体重写。"
+      }
+    ]
+  },
+  "good": {
+    "title": "须知",
+    "items": [
+      "一个批次最多送达 500 人，且任何人在 24 小时内都不会收到超过一个批次。",
+      "营销短信会自动添加退订提示，营销电子邮件会自动添加退订链接。",
+      "当智能体提议一个批次时，该渠道的管理者会在其对话中的卡片上批准。",
+      "您可以设置 WhatsApp 批次并获得其模板的批准，但 WhatsApp 批次目前尚未投递。在此之前请使用短信或电子邮件。",
+      "Outbox 适用于文本和电子邮件渠道。Personal Assistant 不会准备 Outbox 消息；准备消息的是该渠道上的智能体。"
+    ]
+  }
+}

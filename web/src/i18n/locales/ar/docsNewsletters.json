@@ -1,0 +1,118 @@
+{
+  "purpose": {
+    "title": "ما الغرض منه",
+    "text": [
+      "النشرة البريدية رسالة بريد إلكتروني مصممة ترسل مرة واحدة إلى قائمة جهات اتصال واحدة، من صندوق بريدك الخاص. تبني النشرة من كتل، وتختبرها في بريدك الوارد، ثم ترسلها أو تجدولها، وترى من فتحها وماذا نقر وممن غادر.",
+      "نماذج الاشتراك ونماذج الاتصال هي الوسيلة التي يدخل بها الناس إلى قوائمك من موقعك. يستطيع أحد الوكلاء إعداد حملة لك، لكن شخصاً وحده يرسلها."
+    ]
+  },
+  "where": {
+    "title": "أين تجده",
+    "items": [
+      "<strong>Clients</strong> › <strong>Newsletter</strong> يضم أربعة صفوف: <strong>Campaigns</strong> و<strong>Performance</strong> و<strong>Signup forms</strong> و<strong>Settings</strong>.",
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>Contact forms</strong> يضم النماذج التي يكتب الناس من خلالها إليك.",
+      "افتح قائمة جهات اتصال واضغط <strong>Send a newsletter to this list</strong> أو <strong>Signup form for this list</strong>، فتكون القائمة مختارة بالفعل."
+    ]
+  },
+  "before": {
+    "title": "قبل أن تبدأ",
+    "items": [
+      "صندوق بريد للفريق ترسل منه، مربوط تحت <strong>Admin</strong> › <strong>Email addresses</strong>. تعود الردود إليه.",
+      "قائمة جهات اتصال. راجع <lists>Contacts and the CRM</lists>.",
+      "عنوانك البريدي تحت <strong>Newsletter</strong> › <strong>Settings</strong> › <strong>Sending</strong>. يُطبع في تذييل كل رسالة."
+    ]
+  },
+  "campaign": {
+    "title": "كتابة الحملة وإرسالها",
+    "steps": [
+      "اذهب إلى <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Campaigns</strong>، واضغط <strong>New campaign</strong>.",
+      "أعطها <strong>Name</strong> يفهمه فريقك، واختر من تُرسل إليه تحت <strong>Send to</strong>، واختر تصميماً أو قالباً تحت <strong>Start from</strong>، ثم اضغط <strong>Create campaign</strong>.",
+      "تعرض صفحة الحملة ما لا يزال مطلوباً تحت <strong>Check before sending</strong>. اختر عنوان <strong>From</strong>، واكتب <strong>Subject</strong> و<strong>Preview text</strong>.",
+      "اضغط <strong>Write the email</strong>. يفتح المحرر.",
+      "أضف الكتل — <strong>Heading</strong> و<strong>Text</strong> و<strong>Picture</strong> و<strong>Button</strong> و<strong>Columns</strong> وغيرها — واضبط الخطوط والألوان تحت <strong>Email style</strong>. يُحفظ العمل تلقائياً. اضغط <strong>Done</strong> للعودة.",
+      "اضغط <strong>Send a test to my inbox</strong>، واقرأ الرسالة كما سيقرؤها المتلقي.",
+      "اضغط <strong>Send…</strong>. يقرأ Nessie القائمة ويخبرك من استُبعد ولماذا. اضغط <strong>Send to … people</strong>، أو استخدم <strong>Schedule…</strong> لاختيار موعد."
+    ],
+    "after": "تخرج الرسائل بمعدل نحو عشرين في الدقيقة. لا يمكن استرجاع رسالة أُرسلت، ولا يمكن تعديل حملة أُرسلت؛ استخدم <strong>Duplicate</strong> لبدء حملة جديدة منها.",
+    "figure": {
+      "alt": "محرر النشرة وفيه بريد مكوّن من عنوان وصورة ونص وزر، وقائمة الكتل بجانبه.",
+      "caption": "المحرر: الكتل على اليسار، والرسالة كما ستظهر في الوسط."
+    }
+  },
+  "report": {
+    "title": "معرفة نتيجة الحملة",
+    "text": [
+      "افتح حملة أُرسلت. يعرض <strong>Overview</strong> عدد من فتحوا الرسالة، ومن نقروا، ومن ألغوا الاشتراك، ومن ارتدت رسائلهم، كلٌّ مقارَناً بمتوسطك، وأول 24 ساعة، والروابط التي نُقرت، وأسباب مغادرة الناس. يعرض <strong>Recipients</strong> كل شخص وما فعله، ويضيّق <strong>Show</strong> القائمة إلى، مثلاً، من لم يفتح الرسالة.",
+      "يرسل <strong>Resend…</strong> الحملة من جديد إلى من انضموا للقائمة منذ ذلك، أو إلى من لم يفتحوها. يقارن <strong>Newsletter</strong> › <strong>Performance</strong> كل حملاتك خلال فترة تختارها."
+    ],
+    "figure": {
+      "alt": "تقرير حملة أُرسلت، وفيه بطاقات لمن فتحوا ونقروا وألغوا الاشتراك وارتدت رسائلهم، ومخطط للساعات الأربع والعشرين الأولى.",
+      "caption": "يقارن التقرير كل حملة بمتوسطك."
+    }
+  },
+  "followUp": {
+    "title": "دع وكيلاً يتابع",
+    "text": [
+      "في الحملة، يسمّي <strong>Who follows up</strong> وكيلاً، أو <strong>Nobody</strong>. يعرف الوكيل من فتح أو نقر أو ألغى الاشتراك، على دفعات، ويستطيع أن يكتب إليهم. وأي رسالة يريد إرسالها تنتظر موافقة شخص. اضبط افتراضياً لكل نشرة، أو لكل قائمة، تحت <strong>Settings</strong> › <strong>Who follows up</strong>."
+    ]
+  },
+  "signup": {
+    "title": "جمع الاشتراكات على موقعك",
+    "steps": [
+      "اذهب إلى <strong>Newsletter</strong> › <strong>Signup forms</strong>، واضغط <strong>New signup form</strong>.",
+      "اختر القائمة التي ينضم إليها الناس تحت <strong>People join</strong> — أو دع النموذج ينشئ قائمة جديدة خاصة به — وكذلك <strong>Language</strong>. اضغط <strong>Create form</strong>.",
+      "في تبويب <strong>Form</strong>، اكتب ما يقوله النموذج، وأضف حقل الاسم الأول أو الأخير إن أردت، واختر <strong>Look</strong>، واختر صندوق البريد الذي تأتي منه رسالة التأكيد.",
+      "في <strong>Add to your site</strong>، اضغط <strong>Copy code</strong> والصقه في موقعك، أو شارك <strong>Link to the form</strong> الذي يستضيفه Nessie."
+    ],
+    "after": "يُؤكَّد كل اشتراك عبر البريد الإلكتروني قبل احتسابه، فلا يُضاف أحد لأن شخصاً آخر كتب عنوانه. يعرض تبويب <strong>Signups</strong> كل اشتراك، ويعلّم العناوين المؤقتة أو المشبوهة، ويستطيع إعادة إرسال رسالة التأكيد."
+  },
+  "contact": {
+    "title": "استقبال الرسائل بنموذج اتصال",
+    "steps": [
+      "اذهب إلى <strong>Contacts</strong> › <strong>Contact forms</strong>، واضغط <strong>New contact form</strong>.",
+      "اختر القائمة التي ينضم إليها الناس و<strong>Language</strong>، ثم اضغط <strong>Create form</strong>.",
+      "في تبويب <strong>Form</strong>، اضبط <strong>Fields</strong> — البريد الإلكتروني، والاسم، والهاتف، والرسالة، والخيارات، ومربعات الاختيار — وتحت <strong>Tell this mailbox</strong>، اختر من يتلقى بريداً مع كل رسالة.",
+      "انسخ الكود من <strong>Add to your site</strong>، أو شارك الرابط."
+    ],
+    "after": "تُحفظ كل رسالة في تبويب <strong>Messages</strong>، ويُطابَق الشخص بسجل في CRM لديك أو يُضاف سجل جديد. لا يُشترط أبداً مربع الموافقة على التسويق. من يضع علامة عليه يتلقى رسالة تأكيد، ولا تصله الحملات إلا بعد تأكيده."
+  },
+  "words": {
+    "title": "معاني الكلمات",
+    "terms": [
+      {
+        "term": "Draft (مسودة)",
+        "meaning": "حملة قيد الكتابة. تُحفظ تلقائياً، ولا يُرسل شيء."
+      },
+      {
+        "term": "Scheduled (مجدولة)",
+        "meaning": "تخرج في الوقت المعروض. يحوّلها <strong>Unschedule</strong> مرة أخرى إلى مسودة."
+      },
+      {
+        "term": "Sending (جارٍ الإرسال)",
+        "meaning": "تخرج الآن، مع عدد من خرجوا حتى الآن."
+      },
+      {
+        "term": "Paused (متوقفة)",
+        "meaning": "طلب مزود البريد توقفاً، أو تعذر الوصول إلى صندوق البريد. تذكر الصفحة متى تستأنف."
+      },
+      {
+        "term": "Left out (مُستبعدون)",
+        "meaning": "في القائمة لكنهم لم يُرسل إليهم: ألغوا الاشتراك، أو رفضوا التسويق، أو ارتدت رسائلهم من قبل، أو لا يملكون عنواناً، أو العنوان مكرر."
+      },
+      {
+        "term": "Taking signups (تقبل الاشتراكات)",
+        "meaning": "نموذج الاشتراك يعمل. يتوقف إن لم توجد قائمة أو صندوق بريد لرسالة التأكيد."
+      }
+    ]
+  },
+  "good": {
+    "title": "معلومات مفيدة",
+    "items": [
+      "تحمل كل رسالة تذييلاً فيه رابط لإلغاء الاشتراك من القائمة ومن كل نشرة يرسلها فريقك. ويعمل إلغاء الاشتراك فوراً.",
+      "تُرسل الرسالة باللغة التي تكتبها بها. ويتبع التذييل وحده اللغة المحددة للمرسل.",
+      "يستطيع كل أعضاء الفريق الكتابة والإرسال إلى قوائم الفريق، من صندوق بريد يُسمح لهم بالإرسال منه.",
+      "تأتي الصور من مجلد واحد في Documents تختاره تحت <strong>Settings</strong> › <strong>Pictures</strong>.",
+      "لوقف الروبوتات عن نماذجك، أضف Cloudflare Turnstile أو hCaptcha تحت <strong>Settings</strong> › <strong>Spam protection</strong>."
+    ]
+  }
+}

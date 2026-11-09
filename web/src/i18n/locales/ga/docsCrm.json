@@ -1,0 +1,115 @@
+{
+  "purpose": {
+    "title": "Cad é a chuspóir",
+    "text": [
+      "Is é an CRM taifead bhur bhfoirne ar na daoine agus na gnólachtaí a oibríonn sibh leo: a sonraí, a gcéim sa saolré, na comhráite a bhí agaibh agus an rud a gheall sibh a dhéanamh ina dhiaidh sin. Éiríonn aon duine a scríobhann chuig cainéal ina theagmháil, agus mar sin líonann an taifead é féin de réir mar a scríobhann custaiméirí. Léann agus nuashonraíonn gníomhairí na taifid chéanna, mar an duine dar oibrigh siad."
+    ]
+  },
+  "where": {
+    "title": "Cá bhfaighidh tú é",
+    "items": [
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>People</strong> liostaíonn gach duine. Oscail an ró chun gach céim den saolré a thaispeáint ar leithligh.",
+      "Faoi <strong>Contacts</strong> gheobhaidh tú freisin <strong>Not in your CRM yet</strong>, <strong>Contact forms</strong>, bhur <strong>Lists</strong> agus, nuair a bhíonn siad ann, <strong>Merge suggestions</strong>.",
+      "Tá <strong>All</strong> ag <strong>Clients</strong> › <strong>Businesses</strong> le haghaidh cuideachtaí agus <strong>Locations</strong> dá siopaí, a n-oifigí agus a suíomhanna.",
+      "I gcomhrá, tá <strong>Open person</strong> ag sonraí an chustaiméara in aice leis."
+    ]
+  },
+  "before": {
+    "title": "Sula dtosaíonn tú",
+    "items": [
+      "Is é DeepCRM CRM bhur bhfoirne, nasctha go huathoibríoch le bhur bhfoireann. Mura bhfuil taifid chustaiméirí socraithe, deir leathanach é, brúann úinéir nó riarthóir foirne <strong>Check CRM connection</strong>, a osclaíonn leathanach aip DeepCRM."
+    ]
+  },
+  "add": {
+    "title": "Cuir teagmhálacha leis",
+    "text": [
+      "Cuirtear leis iad siúd a scríobhann chuig ceann de bhur gcainéil. Chun na daoine eile a chur leis, brúigh <strong>+</strong> in aice le <strong>Contacts</strong> agus roghnaigh <strong>Add contacts</strong>."
+    ],
+    "steps": [
+      "Faoi <strong>How</strong>, roghnaigh <strong>By hand</strong>, <strong>Import</strong> nó <strong>Paste text</strong>.",
+      "Le haghaidh iompórtála, roghnaigh as cá: glacann <strong>File</strong> le comhad CSV nó Excel le ró amháin do gach duine agus ró ceannteideal; glacann <strong>LinkedIn</strong> leis an gcomhad Connections ó íoslódáil sonraí LinkedIn, agus taispeánann an dialóg conas é a fháil. Nuair a thairgeann Nessie iad, is féidir leat lucht féachana Mailchimp a léamh freisin, nó téacs ar bith le daoine ann a ghreamú agus brúigh <strong>Find contacts</strong>.",
+      "Roghnach, cuir gach duine i liosta faoi <strong>Add to list</strong>.",
+      "Seiceáil cé a aimsíodh agus bain an tic de dhuine ar bith nach mian leat. Ní sheoltar teachtaireacht chuig aon duine, agus ní chuirtear teagmháil atá ann cheana leis faoi dhó.",
+      "Brúigh <strong>Add … contacts</strong>, ansin <strong>Done</strong>."
+    ],
+    "figure": {
+      "alt": "Dialóg Add contacts le By hand, Import agus Paste text, agus na foinsí iompórtála File agus LinkedIn.",
+      "caption": "Cuir teagmhálacha leis de láimh, ó chomhad nó onnmhairiú LinkedIn, nó ó théacs greamaithe."
+    }
+  },
+  "lists": {
+    "title": "Grúpáil daoine i liostaí",
+    "text": [
+      "Is grúpa ainmnithe teagmhálacha é liosta chun cuspóir amháin, mar aoi ceardlainne nó liosta glaonna. Is féidir le teagmháil a bheith i roinnt liostaí, agus feiceann gach duine sa fhoireann iad. Brúigh <strong>+</strong> in aice le <strong>Contacts</strong> › <strong>New list</strong>, tabhair <strong>Name</strong> agus brúigh <strong>Create list</strong>. Cuir daoine leis le <strong>Add to list</strong> ar a ró.",
+      "Is é leathanach liosta an áit a thosaíonn tú <newsletters>nuachlitir</newsletters> nó <outreach>baisc theagmhála</outreach> chuige. Má scriosann tú liosta, coinnítear gach duine ann mar theagmhálacha."
+    ]
+  },
+  "record": {
+    "title": "Oibrigh ar thaifead duine",
+    "text": [
+      "Oscail duine ó <strong>People</strong>. Insíonn <strong>Overview</strong> cé hé, a leantóirí, an nóta is déanaí agus a chaidreamh. Is é <strong>Timeline</strong> an stair: brúigh <strong>Add note</strong>, nó <strong>Log interaction</strong> le haghaidh glao, cruinnithe nó ríomhphoist. Liostaíonn <strong>Conversations</strong> gach comhrá leis trasna cainéal, agus coinníonn <strong>Details</strong> a réimsí.",
+      "Brúigh <strong>Add follow-up</strong> le haghaidh rud le déanamh níos déanaí; tagann sé chun cinn i <strong>Clients</strong> › <strong>Tasks</strong>. Chun a fháil amach nuair a athraíonn taifead, brúigh an cnaipe súile agus roghnaigh <strong>Watch changes</strong>: abair cé na hathruithe a bhfuil tábhacht leo, agus an mian leat teachtaireacht a fháil nó gníomhaire a chur ar an eolas."
+    ],
+    "figure": {
+      "alt": "Taifead duine sa CRM, lena shonraí, a chéim sa saolré, a leantóirí agus an nóta is déanaí.",
+      "caption": "Taifead duine: cé hé, cad a tharla, agus cad atá le teacht."
+    }
+  },
+  "businesses": {
+    "title": "Gnólachtaí agus suíomhanna",
+    "text": [
+      "Téigh go <strong>Businesses</strong> › <strong>All</strong> agus brúigh <strong>Add business</strong>. Tá <strong>Details</strong>, <strong>Next steps</strong>, <strong>People</strong>, <strong>Locations</strong> agus <strong>Relationships</strong> ag taifead gnó. Faoi <strong>Locations</strong>, taifeadann <strong>Add location</strong> siopa, oifig nó suíomh lena sheoladh agus a fhón."
+    ]
+  },
+  "tidy": {
+    "title": "Coinnigh na taifid slachtmhar",
+    "items": [
+      "Liostaíonn <strong>Not in your CRM yet</strong> daoine a scríobh chugat ach nach bhfuil taifead acu. Brúigh <strong>Link</strong> chun iad a nascadh leis an duine ceart, nó <strong>Create person</strong>.",
+      "Taispeánann <strong>Merge suggestions</strong> dhá theagmháil a chosúlann leis an duine céanna, leis an gcúis — an uimhir chéanna, an ríomhphost céanna, an t-ainm céanna. Brúigh <strong>Review</strong>, roghnaigh cé acu a choinneoidh tú agus brúigh <strong>Merge</strong>; cuireann <strong>Unmerge</strong> ar ais é. Diúltaíonn <strong>Not the same</strong> don mholadh.",
+      "Nuair a luann custaiméir sonra nua i dteachtaireacht — comhghleacaí nua, uimhir fóin — tairgeann bloc <strong>Found in this message</strong> é a chur leis. Brúigh <strong>Add</strong>, nó diúltaigh dó.",
+      "Ligeann <strong>Fields</strong>, ag barr People agus Businesses, d'úinéir nó do riarthóir foirne réimsí saincheaptha a chur leis, mar uimhir ball nó dáta conartha."
+    ]
+  },
+  "words": {
+    "title": "Cad atá i gceist leis na téarmaí",
+    "terms": [
+      {
+        "term": "Contact (teagmháil)",
+        "meaning": "Aon duine a scríobh chuig cainéal nasctha, nó a chuir tú leis."
+      },
+      {
+        "term": "People (daoine)",
+        "meaning": "Gach duine i do CRM, leis na ríomhphoist agus na huimhreacha a scríobhann siad uathu."
+      },
+      {
+        "term": "Not in your CRM yet (fós nach bhfuil i do CRM)",
+        "meaning": "Duine a scríobh chuig cainéal ach nach bhfuil duine ina leith i do CRM fós."
+      },
+      {
+        "term": "Business (gnó)",
+        "meaning": "Cuideachta a dhíolann tú léi: ionchas nó custaiméir."
+      },
+      {
+        "term": "Location (suíomh)",
+        "meaning": "Áit a bhfuil gnó: siopa, oifig, suíomh."
+      },
+      {
+        "term": "Lifecycle stage (céim sa saolré)",
+        "meaning": "Cá bhfuil duine, ó ionchas go custaiméir, i gcéimeanna do CRM féin."
+      },
+      {
+        "term": "Merge suggestions (moltaí cumaisc)",
+        "meaning": "Dhá theagmháil a d'fhéadfadh a bheith ar an duine céanna."
+      }
+    ]
+  },
+  "good": {
+    "title": "Is maith an rud go mbeadh a fhios agat",
+    "items": [
+      "Baineann liostaí agus teagmhálacha leis an bhfoireann roghnaithe. Ní fheiceann foireann eile i do eagraíocht iad.",
+      "Ceanglaíonn cumasc teagmhálacha bainisteoir ó gach cainéal trínar tháinig na teagmhálacha.",
+      "Ní sheolann iompórtáil teachtaireacht chuig aon duine. Ní shroicheann margaíocht daoine ach nuair a dhearbhaítear a dtoiliú ina dtaifead.",
+      "Úsáideann faireachán taifid creidiúint bhur bhfoirne chun athruithe a sheiceáil de réir mar a shroicheann siad."
+    ]
+  }
+}

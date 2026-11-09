@@ -1,0 +1,117 @@
+{
+  "purpose": {
+    "title": "Kam tai skirta",
+    "text": [
+      "Clients yra vieta, kur gyvena visi pokalbiai su klientais, nepriklausomai nuo kanalo, kuriuo jie atėjo: el. paštu, SMS, Facebook, Instagram ar pokalbiu jūsų svetainėje. Jūsų komanda ir agentai dirba tame pačiame gautiesiems, todėl žmogus mato, ką sakė agentas, gali perimti pokalbį ir jį grąžinti."
+    ]
+  },
+  "where": {
+    "title": "Kur tai rasti",
+    "items": [
+      "Pagrindinėje navigacijoje spustelėkite <strong>Clients</strong>. Atsidaro <strong>Dashboard</strong>.",
+      "Meniu Clients yra <strong>Inbox</strong> su <strong>All</strong>, <strong>Mine</strong> ir <strong>Unassigned</strong>, toliau po <strong>Accounts</strong> – po eilutę kiekvienam kanalui, o po <strong>Lifecycle</strong> – po eilutę kiekvienam etapui.",
+      "<strong>Tasks</strong>, meniu viršuje, rodo tolesnius veiksmus, kuriuos jūsų komanda turi atlikti.",
+      "Visos komandos nustatymai yra po <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> ir <strong>Languages &amp; translation</strong>."
+    ]
+  },
+  "before": {
+    "title": "Prieš pradėdami",
+    "items": [
+      "Pirmą kartą atidarę Clients, matysite pasiūlymą <strong>Try Clients free for a month</strong>. Nieko nemokama, kol nepasirinksite plano.",
+      "Pokalbiai atkeliauja, kai prijungtas kanalas. Tai vienkartinis administratoriaus veiksmas; žr. <channels>Klientų kanalai</channels>."
+    ]
+  },
+  "dashboard": {
+    "title": "Pradėkite dieną Dashboard",
+    "text": [
+      "<strong>Dashboard</strong> rodo, kiek klientų yra kiekviename gyvavimo etape, kontaktus, kurie gali būti tas pats asmuo, atvirus pokalbius, kas iš komandos prisijungęs, ir kiek pokalbių neseniai buvo atidaryta ir uždaryta. Kiekvienas skaičius atidaro sąrašą, kuriuo jis paremtas. Nauja komanda čia mato trumpą sąrankos vedlį: <strong>Connect a channel</strong>, tada <strong>Decide who answers</strong>."
+    ]
+  },
+  "reply": {
+    "title": "Atsakykite į pokalbį",
+    "steps": [
+      "Atidarykite <strong>Inbox</strong> › <strong>Unassigned</strong>, kad pamatytumėte, ką niekas dar nepasiėmė, arba <strong>Mine</strong> – savo pokalbius. Naudokite <strong>Show</strong>, kad surūšiuotumėte pagal <strong>Waiting longest</strong>.",
+      "Atidarykite pokalbį. Šalia yra kliento duomenys: jo įrašas, kiti kanalai, el. laiškai ir numeriai.",
+      "Paspauskite priskyrimo mygtuką ir pasirinkite <strong>Assign to me</strong>, kad komanda žinotų, jog pokalbis jūsų.",
+      "Rašykite langelyje po <strong>Reply</strong> ir spauskite <strong>Send</strong>. Įterpti išsaugotą atsakymą įveskite /. El. laiške <strong>Draft with AI</strong> parašo pirmą variantą, kurį galite redaguoti.",
+      "Perjunkite į <strong>Note</strong>, kad paliktumėte pastabą, kurią mato tik jūsų komanda, ir spauskite <strong>Add note</strong>.",
+      "Kai baigta, spauskite <strong>Resolve</strong>. Jei laukiate kliento, šalia esančios rodyklės meniu pasirinkite <strong>Waiting on customer</strong>."
+    ],
+    "after": "Žinutę, kuriai atsakyti nereikia, pavyzdžiui padėką, galima pažymėti <strong>No reply needed</strong> iš jos meniu, ir pokalbis nebeskaičiuojamas kaip laukiantis.",
+    "figure": {
+      "alt": "Facebook pokalbis Clients gautiesiems po Take over, su Resume auto replies virš žinučių ir atsakymo langeliu apačioje.",
+      "caption": "Po Take over atsakote patys; Resume auto replies grąžina pokalbį agentui."
+    }
+  },
+  "agents": {
+    "title": "Dirbkite su agentu pokalbyje",
+    "text": [
+      "Virš atsakymo langelio yra eilutė, kuri nurodo, ką kanalo agentas daro: atsako automatiškai, rengia atsakymus patvirtinimui arba laukia, kol bus paprašytas. Kai agentas nėra tikras, tai rodoma čia – <em>asked for help</em> – ir pokalbis atsiranda Inbox.",
+      "Spauskite <strong>Take over</strong>, kad atsakytumėte patys; agentas tame pokalbyje nebeatsakinės. Spauskite <strong>Resume auto replies</strong>, kad jam grąžintumėte, arba <strong>Resume drafting</strong> el. paštu. Laukiantis jūsų juodraštis turi <strong>Review</strong>. <strong>Agent activity</strong> rodo viską, ką agentas padarė kanale."
+    ]
+  },
+  "translate": {
+    "title": "Skaitykite ir atsakykite bet kuria kalba",
+    "text": [
+      "Kalbas, kuriomis kalbate, nustatykite po <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages &amp; translation</strong>, ir ar nauji pokalbiai verčiami automatiškai, ar tada, kai paprašote. Pokalbyje <strong>Translate message</strong> parodo žinutę jūsų kalba, o <strong>Show original</strong> grąžina originalą. Rašykite atsakymą savo kalba: atsakymo langelis parodo, kokia kalba klientas jį gaus, o Nessie prieš siųsdama jį išverčia."
+    ]
+  },
+  "savedReplies": {
+    "title": "Naudokite išsaugotus atsakymus",
+    "text": [
+      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Saved replies</strong> saugo trumpus atsakymus, kuriuos jūsų komanda dažnai duoda. Bet kuriame atsakyme įveskite / arba paspauskite išsaugotų atsakymų mygtuką, kad įterptumėte vieną. Ką nors jau parašytą galima išsaugoti spustelėjus <strong>Save what you wrote as a reply…</strong>; tai išsaugoma kaip juodraštis ir pasirodo sąraše, kai paskelbiama."
+    ]
+  },
+  "tasks": {
+    "title": "Sekite tolesnius veiksmus skiltyje Tasks",
+    "text": [
+      "<strong>Tasks</strong> rodo veiksmus, kuriuos jūsų komanda pažadėjo klientui: perskambinti penktadienį, išsiųsti pasiūlymą. Pridėkite vieną iš asmens ar įmonės įrašo su <strong>Next steps</strong> arba <strong>Add follow-up</strong>. Filtruokite pagal <strong>Assigned to</strong> ir <strong>Show</strong> – <strong>Open</strong>, <strong>Overdue</strong> arba <strong>History</strong> – ir atidarę užduotį spauskite <strong>Mark done</strong>, pasirinkite naują datą arba nustatykite priminimą."
+    ]
+  },
+  "words": {
+    "title": "Ką reiškia žodžiai",
+    "terms": [
+      {
+        "term": "Mine (Mano)",
+        "meaning": "Pokalbiai, priskirti jums."
+      },
+      {
+        "term": "Unassigned (Nepriskirti)",
+        "meaning": "Pokalbiai, kurių dar niekas nepasiėmė."
+      },
+      {
+        "term": "Needs reply (Reikia atsakymo)",
+        "meaning": "Klientas parašė paskutinis ir laukia atsakymo."
+      },
+      {
+        "term": "Waiting on customer (Laukiama kliento)",
+        "meaning": "Jūs atsakėte ir laukiate jo."
+      },
+      {
+        "term": "Resolved (Išspręsta)",
+        "meaning": "Kažkas iš komandos pažymėjo kaip baigtą."
+      },
+      {
+        "term": "Closed after inactivity (Uždaryta dėl neveiklumo)",
+        "meaning": "Pokalbis užsidarė pats po laiko be žinučių."
+      },
+      {
+        "term": "Lifecycle (Gyvavimo ciklas)",
+        "meaning": "Etapas, kuriame yra klientas, nuo potencialaus iki kliento, pagal jūsų CRM pavadinimus."
+      },
+      {
+        "term": "Delivery unconfirmed (Pristatymas nepatvirtintas)",
+        "meaning": "Kanalas priėmė jūsų atsakymą, bet niekada nepranešė, ar jis pasiekė."
+      }
+    ]
+  },
+  "good": {
+    "title": "Verta žinoti",
+    "items": [
+      "Kanalus jungia administratoriai; visi komandos nariai gali atsakyti, priskirti ir užbaigti pokalbius.",
+      "Agentas vienam pokalbiui per valandą ir per dieną išsiunčia tik ribotą automatinių atsakymų skaičių, tada sustoja ir apie tai praneša.",
+      "Facebook ir Instagram leidžia atsakyti tik per 24 valandas nuo paskutinės kliento žinutės. Atsakymo langelis praneša, kai šis langas užsidaro.",
+      "Pašto dėžutės, prijungtos jūsų vardu, yra <strong>Mailboxes</strong> tame pačiame meniu. Tai jūsų asmeninis paštas, o ne komandos gautieji."
+    ]
+  }
+}

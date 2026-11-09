@@ -1,0 +1,118 @@
+{
+  "purpose": {
+    "title": "Til hvers það er",
+    "text": [
+      "Fréttabréf er einn hannaður tölvupóstur sendur einu sinni á einn tengiliðalista, úr þínu eigin pósthólfi. Þú smíðar hann úr einingum, prófar hann í þínu eigin pósthólfi, sendir eða tímasetur hann, og sérð hver opnaði hann, á hvað hann smellti og hver afskráði sig.",
+      "Skráningareyðublöð og snertieyðublöð eru leiðin sem fólk kemst á listana þína af vefsíðunni þinni. Umboðsmaður getur undirbúið herferð fyrir þig, en aðeins manneskja sendir hana."
+    ]
+  },
+  "where": {
+    "title": "Hvar þú finnur það",
+    "items": [
+      "<strong>Clients</strong> › <strong>Newsletter</strong> hefur fjórar línur: <strong>Campaigns</strong>, <strong>Performance</strong>, <strong>Signup forms</strong> og <strong>Settings</strong>.",
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>Contact forms</strong> geymir eyðublöðin sem fólk skrifar þér í gegnum.",
+      "Opnaðu tengiliðalista og ýttu á <strong>Send a newsletter to this list</strong> eða <strong>Signup form for this list</strong>, og listinn er þegar valinn."
+    ]
+  },
+  "before": {
+    "title": "Áður en þú byrjar",
+    "items": [
+      "Pósthólf teymisins til að senda úr, tengt undir <strong>Admin</strong> › <strong>Email addresses</strong>. Svör fara aftur þangað.",
+      "Tengiliðalisti. Sjá <lists>Contacts og CRM</lists>.",
+      "Póstfangið þitt undir <strong>Newsletter</strong> › <strong>Settings</strong> › <strong>Sending</strong>. Það er prentað í fótnótu á öllum tölvupóstum."
+    ]
+  },
+  "campaign": {
+    "title": "Skrifaðu og sendu herferð",
+    "steps": [
+      "Farðu í <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Campaigns</strong> og ýttu á <strong>New campaign</strong>.",
+      "Gefðu henni <strong>Name</strong> fyrir teymið þitt, veldu hverjum þú vilt <strong>Send to</strong>, veldu útlit eða hönnun undir <strong>Start from</strong> og ýttu á <strong>Create campaign</strong>.",
+      "Herferðarsíðan sýnir undir <strong>Check before sending</strong> hvað vantar enn. Veldu <strong>From</strong>-fangið og skrifaðu <strong>Subject</strong> og <strong>Preview text</strong>.",
+      "Ýttu á <strong>Write the email</strong>. Ritlinn opnast.",
+      "Bættu við einingum — <strong>Heading</strong>, <strong>Text</strong>, <strong>Picture</strong>, <strong>Button</strong>, <strong>Columns</strong> og fleiri — og stilltu leturgerðir og liti undir <strong>Email style</strong>. Það vistast jafnóðum. Ýttu á <strong>Done</strong> til að fara til baka.",
+      "Ýttu á <strong>Send a test to my inbox</strong> og lestu það eins og viðtakandi myndi gera.",
+      "Ýttu á <strong>Send…</strong>. Nessie les listann og segir þér hver er útundan og hvers vegna. Ýttu á <strong>Send to … people</strong>, eða notaðu <strong>Schedule…</strong> til að velja tíma."
+    ],
+    "after": "Tölvupóstar fara út á um tuttugu á mínútu. Sendan tölvupóst er ekki hægt að taka til baka, og sendri herferð er ekki hægt að breyta; notaðu <strong>Duplicate</strong> til að byrja nýja út frá henni.",
+    "figure": {
+      "alt": "Fréttabréfsritillinn með tölvupósti úr fyrirsögn, mynd, texta og hnappi, og listi yfir einingar við hliðina.",
+      "caption": "Ritillinn: einingar vinstra megin, tölvupósturinn eins og hann mun líta út í miðjunni."
+    }
+  },
+  "report": {
+    "title": "Sjáðu hvernig herferð gekk",
+    "text": [
+      "Opnaðu senda herferð. <strong>Overview</strong> sýnir hversu margir opnuðu, smelltu, afskráðu sig og fengu bakfall, hvert og eitt borið saman við meðaltalið þitt, fyrstu 24 klukkustundirnar, hvaða tenglar voru smelltir og hvers vegna fólk fór. <strong>Recipients</strong> listar hverja manneskju og hvað hún gerði, og <strong>Show</strong> þrengir listann að til dæmis öllum sem opnuðu ekki.",
+      "<strong>Resend…</strong> sendir herferðina aftur til fólks sem hefur bæst á listann síðan, eða til þeirra sem opnuðu hana ekki. <strong>Newsletter</strong> › <strong>Performance</strong> ber saman allar herferðir þínar á tímabili sem þú velur."
+    ],
+    "figure": {
+      "alt": "Skýrsla um senda herferð, með reitum fyrir opnað, smellt, afskráð og bakföll, og línurit yfir fyrstu 24 klukkustundirnar.",
+      "caption": "Skýrslan ber hverja herferð saman við meðaltalið þitt."
+    }
+  },
+  "followUp": {
+    "title": "Láttu umboðsmann fylgja eftir",
+    "text": [
+      "Á herferð nefnir <strong>Who follows up</strong> umboðsmann, eða <strong>Nobody</strong>. Umboðsmaðurinn heyrir hver opnaði, smellti eða afskráði sig, í hópum, og getur skrifað þeim. Allt sem hann vill senda bíður þess að manneskja samþykki það. Stilltu sjálfgefið fyrir hvert fréttabréf, eða eitt fyrir hvern lista, undir <strong>Settings</strong> › <strong>Who follows up</strong>."
+    ]
+  },
+  "signup": {
+    "title": "Safnaðu skráningum á vefsíðunni þinni",
+    "steps": [
+      "Farðu í <strong>Newsletter</strong> › <strong>Signup forms</strong> og ýttu á <strong>New signup form</strong>.",
+      "Veldu listann sem fólk skráir sig á undir <strong>People join</strong> — eða láttu eyðublaðið hafa nýjan lista sjálft — og <strong>Language</strong>. Ýttu á <strong>Create form</strong>.",
+      "Á flipanum <strong>Form</strong> skrifar þú hvað eyðublaðið segir, bætir við reit fyrir fornafn eða eftirnafn ef þú vilt, velur <strong>Look</strong> og velur hvaða pósthólf staðfestingarpósturinn kemur úr.",
+      "Undir <strong>Add to your site</strong> ýtirðu á <strong>Copy code</strong> og límir það inn á vefsíðuna þína, eða deilir <strong>Link to the form</strong> sem Nessie hýsir."
+    ],
+    "after": "Hver skráning er staðfest með tölvupósti áður en hún telst gild, þannig að enginn er skráður af öðrum sem slær inn fangið hans. Flipinn <strong>Signups</strong> sýnir hverja skráningu, merkir einnota eða grunsamlegar skráningar og getur sent staðfestinguna aftur."
+  },
+  "contact": {
+    "title": "Taktu við skilaboðum með snertieyðublaði",
+    "steps": [
+      "Farðu í <strong>Contacts</strong> › <strong>Contact forms</strong> og ýttu á <strong>New contact form</strong>.",
+      "Veldu listann sem fólk skráir sig á og <strong>Language</strong>, og ýttu síðan á <strong>Create form</strong>.",
+      "Á flipanum <strong>Form</strong> stillirðu <strong>Fields</strong> — tölvupóst, nafn, síma, skilaboð, valmöguleika, gátreiti — og undir <strong>Tell this mailbox</strong> velurðu hver fær tölvupóst fyrir hver skilaboð.",
+      "Afritaðu kóðann úr <strong>Add to your site</strong>, eða deildu tenglinum."
+    ],
+    "after": "Hver skilaboð eru geymd á flipanum <strong>Messages</strong>, og manneskjan er tengd skrá í CRM-inu þínu eða bætt við sem ný. Gátreiturinn fyrir markaðssetningu er aldrei krafinn. Sá sem hakar við fær staðfestingarpóst, og herferðir ná til þeirra aðeins eftir að þeir hafa staðfest."
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "terms": [
+      {
+        "term": "Draft (Drög)",
+        "meaning": "Herferð sem er verið að skrifa. Hún vistar sig sjálf og ekkert er sent."
+      },
+      {
+        "term": "Scheduled (Tímasett)",
+        "meaning": "Hún fer út á sýndum tíma. <strong>Unschedule</strong> breytir henni aftur í drög."
+      },
+      {
+        "term": "Sending (Sendist)",
+        "meaning": "Er á leiðinni út, með fjölda sendra hingað til."
+      },
+      {
+        "term": "Paused (Í bið)",
+        "meaning": "Póstþjónustan þín bað um hlé, eða ekki náðist í pósthólfið. Síðan sýnir hvenær það heldur áfram."
+      },
+      {
+        "term": "Left out (Sleppt)",
+        "meaning": "Á listanum en ekki sent: afskráð, hafnað markaðssetningu, fyrr bakfall, ekkert fang, eða tvítekið fang."
+      },
+      {
+        "term": "Taking signups (Tekur við skráningum)",
+        "meaning": "Skráningareyðublaðið virkar. Það hættir þegar enginn listi eða pósthólf er til fyrir staðfestinguna."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "Hver tölvupóstur hefur fótnótu með afskráningartengli fyrir listann og fyrir hvert fréttabréf teymisins. Afskráning virkar strax.",
+      "Tölvupósturinn er sendur á því tungumáli sem þú skrifar hann á. Aðeins fótnótan fylgir tungumálinu sem stillt er fyrir sendandann.",
+      "Allir í teyminu geta skrifað og sent á lista teymisins, úr pósthólfi sem þeim er heimilt að senda úr.",
+      "Myndir koma úr einni möppu í Documents, sem þú velur undir <strong>Settings</strong> › <strong>Pictures</strong>.",
+      "Til að stöðva vélmenni á eyðublöðunum þínum, bættu við Cloudflare Turnstile eða hCaptcha undir <strong>Settings</strong> › <strong>Spam protection</strong>."
+    ]
+  }
+}

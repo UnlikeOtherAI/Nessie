@@ -1,0 +1,130 @@
+{
+  "purpose": {
+    "title": "X'inhu għall-użu",
+    "text": [
+      "Żewġ modi biex tikitbu lil ħafna klijenti mingħajr ma xi ħadd jikteb l-istess messaġġ erbgħin darba. <strong>Batch ta' outreach</strong> huwa messaġġ qasir lil kulħadd f'lista ta' kuntatti, fuq kanal wieħed ta' test jew email, ikkontrollat u mibgħut darba. L-<strong>Outbox</strong> iżomm messaġġi li aġent kiteb għal kull persuna waħedha, bħal introduzzjoni lil kull kafeterija li sab, u intom tiċċekkjawhom wieħed wieħed.",
+      "Xejn ma jitlaq sakemm persuna tagħfas Send jew tipprogrammah. Għal email iddisinjat lil lista sħiħa, uża minflok <newsletters>newsletter</newsletters>."
+    ]
+  },
+  "where": {
+    "title": "Fejn issibu",
+    "items": [
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Batches</strong> jelenka kull batch, b'<strong>New batch</strong> fil-quċċata.",
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong> iżomm nassi li jerġa' jintuża t-tim tagħkom.",
+      "Iftħu lista ta' kuntatti taħt <strong>Contacts</strong> u agħfsu <strong>Message this list…</strong> biex tibdew batch għaliha. Fuq skrin dejjaq jinsab taħt <strong>More</strong>.",
+      "<strong>Clients</strong> › <strong>Outbox</strong> jinsab fuq l-Inbox: <strong>To review</strong>, <strong>Scheduled</strong>, <strong>With the agent</strong>, <strong>Sent</strong> u <strong>Skipped</strong>.",
+      "Meta aġent ikun ħejja messaġġi, il-kartuna tiegħu fil-konverżazzjoni tagħkom għandha <strong>Review in the Outbox</strong>."
+    ]
+  },
+  "before": {
+    "title": "Qabel ma tibdew",
+    "items": [
+      "Kanal ta' test jew email konness mal-Clients, u permess biex twieġbu fuqu. Araw <channels>Kanali tal-klijenti</channels>.",
+      "Lista ta' kuntatti bil-persuni li tridu tilħqu. Araw <lists>Contacts and the CRM</lists>.",
+      "Għal messaġġi tal-marketing, kunsens ikkonfermat fir-reġistrazzjoni ta' kull persuna. Dawk mingħajru jitħallew barra għalikom."
+    ]
+  },
+  "batch": {
+    "title": "Ibgħat messaġġ lil lista",
+    "steps": [
+      "Morru għal <strong>Clients</strong> › <strong>Outreach</strong> u agħfsu <strong>New batch</strong>.",
+      "Agħtuh <strong>Name</strong>. Biss it-tim tagħkom jarah.",
+      "Taħt <strong>Send from</strong>, agħżlu l-kanal, u taħt <strong>To</strong>, il-lista ta' kuntatti.",
+      "Agħżlu l-<strong>Purpose</strong>. <strong>Marketing</strong> jilħaq biss persuni li l-kunsens tal-marketing tagħhom huwa kkonfermat. <strong>Service</strong> huwa għal xi ħaġa li n-nies għandhom bżonn jafu, bħal għeluq, u qatt ma jilħaq lil dawk li wieġbu STOP.",
+      "Agħżlu mudell approvat, jew agħżlu <strong>Write my own message</strong> u ikteb wieħed. Email jeħtieġ ukoll <strong>Subject</strong>. Żidu qasam, bħall-isem, u kull persuna tieħu tagħha.",
+      "Agħfsu <strong>Create draft</strong>. Tinfetaħ il-paġna tal-batch u tiffranka kull bidla hekk kif tagħmluha.",
+      "Biex tilħqu lil kull persuna fil-lingwa tagħha, ixgħlu <strong>Translate for each person</strong>. Taħt <strong>When</strong>, agħżlu <strong>As soon as I press Send</strong> jew <strong>At a time I choose</strong>.",
+      "Agħfsu <strong>Review…</strong>. Nessie jaqra l-lista u juri min jirċiviha, min le u għaliex, kampjun f'kull lingwa, u l-ispiża stmata.",
+      "Agħfsu <strong>Send to … people</strong>, jew <strong>Schedule for … people</strong> jekk għażilt ħin."
+    ],
+    "after": "Il-messaġġi jitilqu ftit kull minuta, u tistgħu titilqu mill-paġna. Kull wieħed huwa konverżazzjoni normali, għalhekk tweġiba tasal fil-Clients inbox, immarkata bil-batch li ġiet minnu.",
+    "figure": {
+      "alt": "Id-djalogu Review and send għal batch, b'il-kanal tiegħu, id-destinatarji, dawk imħollija barra u messaġġ kampjun f'kull lingwa.",
+      "caption": "Review juri eżattament x'se tgħid kull lingwa u min qed jitħalla barra, qabel ma jitlaq xejn."
+    }
+  },
+  "delivery": {
+    "title": "Segwi batch waqt li jintbagħat",
+    "text": [
+      "Iftħu l-batch minn <strong>Batches</strong>. Il-paġna tgħodd kemm intbagħtu, twieġbu, falliet, ma ntbagħtux u mhumiex ikkonfermati, u <strong>Recipients</strong> jelenka kull persuna b'dak li ġara. <strong>Show recipients</strong> jnaqqas il-lista, u ringiela tiftaħ il-konverżazzjoni ta' dik il-persuna.",
+      "Jekk it-tixrid jieqaf — pereżempju m'hemmx biżżejjed krediti tat-test — il-paġna tgħid għaliex. Ikkoreġu u agħfsu <strong>Resume</strong>. Pawża minħabba limitu tal-fornitur tkompli waħedha. Biex twaqqfu batch, iftħu <strong>More</strong> › <strong>Stop sending</strong>; messaġġi diġà mibgħuta ma jistgħux jiġu rtirati."
+    ]
+  },
+  "templates": {
+    "title": "Żomm in-nassi fi mudelli",
+    "steps": [
+      "Morru għal <strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong> u agħfsu <strong>New template</strong>.",
+      "Imlew <strong>Name</strong>, <strong>What it is for</strong> u <strong>Written first in</strong>, imbagħad agħfsu <strong>Create template</strong>.",
+      "Ikteb in-nass għal kull kanal. Test jista' jkun sa 1,600 karattru; email għandu suġġett u messaġġ.",
+      "Agħfsu <strong>Add a language</strong>, jew uża <strong>Translate…</strong> fuq l-ewwel lingwa, biex iżżid l-oħrajn.",
+      "Għal WhatsApp, iftħu l-menu tan-nass u agħżlu <strong>Submit for approval</strong>. Meta jiċċekkja kull nass WhatsApp qabel ma jista' jiftaħ konverżazzjoni."
+    ],
+    "after": "Mudell jista' wkoll jitpoġġa f'tweġiba fl-Inbox bl-<strong>Insert template</strong>."
+  },
+  "outbox": {
+    "title": "Iċċekkja dak li ħejja aġent",
+    "steps": [
+      "F'konverżazzjoni ma' aġent fuq kanal ta' test jew email, itlbu jħejji messaġġi għalikom biex tiċċekkjawhom minflok jibagħthom.",
+      "L-aġent jippubblika kartuna li tgħid kemm ħejja. Agħfsu <strong>Review in the Outbox</strong>, jew iftħu <strong>Clients</strong> › <strong>Outbox</strong> › <strong>To review</strong>.",
+      "Iftħu messaġġ. <strong>Why this message</strong> juri lil min hu indirizzat, għaliex l-aġent għażlu lil dik il-persuna u l-provi li sab.",
+      "Editjaw is-suġġett jew it-test jekk trid. <strong>Undo my edits</strong> iġib lura l-verżjoni tal-aġent.",
+      "Agħfsu <strong>Send email</strong> jew <strong>Send text</strong>, jew <strong>Schedule…</strong> biex tibagħtu aktar tard. Jinfetaħ il-messaġġ li jmiss."
+    ],
+    "after": "Mhux tajjeb? <strong>Send back to agent…</strong> jitlob kitba mill-ġdid bin-nota tagħkom, li tista' tapplika għal kull messaġġ mill-istess talba. <strong>Skip</strong> iqiegħed wieħed f'ġenb; <strong>Review again</strong> iġibu lura.",
+    "figure": {
+      "alt": "L-Outbox, b'lista ta' emails ippreparati għar-reviżjoni u wieħed miftuħ ħdejha, li juri għaliex l-aġent għażel dik il-persuna.",
+      "caption": "Kull messaġġ ippreparat iġib ir-raġunijiet u l-provi tal-aġent, sabiex tiddeċiedu malajr."
+    }
+  },
+  "words": {
+    "title": "X'tfisser it-termini",
+    "terms": [
+      {
+        "term": "Draft (abbozz)",
+        "meaning": "Batch li qed jiġi stabbilit. Ma jitlaq xejn."
+      },
+      {
+        "term": "Proposed (propost)",
+        "meaning": "Aġent ikteb il-batch u qed jistenna li persuna tapprovah."
+      },
+      {
+        "term": "Scheduled (ippjanat)",
+        "meaning": "Il-batch jitlaq fil-ħin muri. Ikkanċellah biex tibdel xi ħaġa."
+      },
+      {
+        "term": "Sending (qed jintbagħat)",
+        "meaning": "Il-messaġġi qed jitilqu ftit kull minuta."
+      },
+      {
+        "term": "Paused (imwaqqaf)",
+        "meaning": "It-tixrid waqaf. Il-paġna tgħid jekk qed jistenna lilkom jew jgħaddi waħdu."
+      },
+      {
+        "term": "Not sent (ma ntbagħatx)",
+        "meaning": "Persuna fil-lista tħalliet barra, bir-raġuni: wieġbet STOP, m'hemmx kunsens, m'hemmx numru, jew kien hemm batch fl-aħħar 24 siegħa."
+      },
+      {
+        "term": "Unconfirmed (mhux ikkonfermat)",
+        "meaning": "Il-fornitur laqa' l-messaġġ imma qatt ma qal jekk waslitx. Ma jintbagħatx mill-ġdid, sabiex ħadd ma jieħdu darbtejn."
+      },
+      {
+        "term": "To review (għar-reviżjoni)",
+        "meaning": "Messaġġ ippreparat li qed jistenna persuna fl-Outbox."
+      },
+      {
+        "term": "With the agent (ma' l-aġent)",
+        "meaning": "Messaġġ li bgħattu lura b'nota, u li qed jistenna l-kitba mill-ġdid mill-aġent."
+      }
+    ]
+  },
+  "good": {
+    "title": "Tajjeb li tkunu tafu",
+    "items": [
+      "Batch jilħaq sa 500 persuna, u ħadd ma jieħu aktar minn batch wieħed f'24 siegħa.",
+      "Messaġġi tal-marketing permezz tat-test jieħdu linja ta' opt-out, u emails tal-marketing link ta' ħruġ, miżjuda għalikom.",
+      "Meta aġent jipproponi batch, manager tal-kanal japprovah mill-kartuna fil-konverżazzjoni tiegħu.",
+      "Tistgħu tissettjaw batches ta' WhatsApp u tikkisbu l-approvazzjoni tat-mudelli tagħhom, imma batches ta' WhatsApp għadhom ma jiġux kunsinnati. Użaw test jew email għalissa.",
+      "L-Outbox jaħdem għal kanali ta' test u email. Il-Personal Assistant ma jħejjix messaġġi tal-Outbox; aġent tal-kanal jagħmel dan."
+    ]
+  }
+}

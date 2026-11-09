@@ -36,7 +36,7 @@
         },
         "crm": {
           "label": "CRM och kundkanaler",
-          "summary": "Telefonnummer, WhatsApp, sms, delade brevlådor, nyhetsbrev, sociala medier."
+          "summary": "Webbplatschatt, sms, delade postlådor, nyhetsbrev, sociala medier."
         },
         "employees": {
           "label": "Digitala medarbetare",
@@ -130,8 +130,33 @@
     },
     "crm": {
       "navLabel": "CRM och kundkanaler",
-      "title": "CRM, telefonnummer och alla kundkanaler",
-      "summary": "Ett CRM för människor och agenter, med telefonnummer, WhatsApp, sms, delade brevlådor, nyhetsbrev och sociala medier."
+      "title": "Ett CRM och alla kundkanaler, delade med dina agenter",
+      "summary": "Ett CRM för människor och agenter, med webbplatschatt, sms, Facebook, Instagram, delade postlådor, nyhetsbrev och sociala medier."
+    },
+    "docsClients": {
+      "navLabel": "Clients-inkorgen",
+      "title": "Svara kunder i Clients-inkorgen",
+      "summary": "Svara på, tilldela och lös kundsamtal från alla kanaler, med dina agenter bredvid dig."
+    },
+    "docsCrm": {
+      "navLabel": "Kontakter och CRM",
+      "title": "Kontakter och CRM",
+      "summary": "Lägg till och importera kontakter, håll listor och arbeta med posterna för de personer och företag du betjänar."
+    },
+    "docsChannels": {
+      "navLabel": "Kundkanaler",
+      "title": "Anslut kundkanaler",
+      "summary": "Ta in webbplatschatt, Facebook, Instagram, delad e-post och sms i Clients, och välj vem som svarar."
+    },
+    "docsNewsletters": {
+      "navLabel": "Nyhetsbrev och formulär",
+      "title": "Nyhetsbrev, anmälningsformulär och kontaktformulär",
+      "summary": "Skapa ett nyhetsbrev och skicka det till en kontaktlista, se hur det gick, och samla anmälningar och meddelanden på din webbplats."
+    },
+    "docsOutreach": {
+      "navLabel": "Outreach och Outbox",
+      "title": "Outreach och Outbox",
+      "summary": "Skicka ett meddelande till en hel lista via sms eller e-post, och kontrollera meddelandena agenter förberett innan de skickas."
     },
     "employees": {
       "navLabel": "Digitala medarbetare",

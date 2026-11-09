@@ -1,0 +1,115 @@
+{
+  "purpose": {
+    "title": "Mihin sitä käytetään",
+    "text": [
+      "CRM on tiimisi tietue ihmisistä ja yrityksistä, joiden kanssa teette työtä: heidän tietonsa, elinkaaren vaihe, keskustelut, joita olette käyneet, ja se, mitä olette luvanneet tehdä seuraavaksi. Jokainen, joka kirjoittaa kanavaan, tulee yhteystiedoksi, joten tietue täyttyy itsestään asiakkaiden kirjoittaessa. Agentit lukevat ja päivittävät samoja tietueita sen henkilön puolesta, jota ne palvelevat."
+    ]
+  },
+  "where": {
+    "title": "Mistä sen löytää",
+    "items": [
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>People</strong> listaa kaikki. Avaa rivi, niin kukin elinkaaren vaihe näkyy omanaan.",
+      "Kohdan <strong>Contacts</strong> alta löydät myös: <strong>Not in your CRM yet</strong>, <strong>Contact forms</strong>, omat <strong>Lists</strong>-listasi ja, jos niitä on, <strong>Merge suggestions</strong>.",
+      "<strong>Clients</strong> › <strong>Businesses</strong>-kohdasta välilehdeltä <strong>All</strong> löytyvät yritykset ja välilehdeltä <strong>Locations</strong> niiden myymälät, toimistot ja toimipaikat.",
+      "Keskustelussa asiakkaan tietojen vieressä on <strong>Open person</strong>."
+    ]
+  },
+  "before": {
+    "title": "Ennen aloittamista",
+    "items": [
+      "Tiimisi CRM on DeepCRM, joka yhdistyy tiimiisi automaattisesti. Jos sivu kertoo, ettei asiakastietueita ole otettu käyttöön, tiimin omistaja tai ylläpitäjä painaa <strong>Check CRM connection</strong>-painiketta, joka avaa DeepCRM-sovelluksen sivun."
+    ]
+  },
+  "add": {
+    "title": "Lisää yhteystietoja",
+    "text": [
+      "Ihmiset, jotka kirjoittavat yhteen kanavistasi, lisätään itsestään. Muut lisäät painamalla <strong>Contacts</strong>-kohdan vieressä <strong>+</strong>-painiketta ja valitsemalla <strong>Add contacts</strong>."
+    ],
+    "steps": [
+      "Kohdassa <strong>How</strong> valitse <strong>By hand</strong>, <strong>Import</strong> tai <strong>Paste text</strong>.",
+      "Tuonnille valitse lähde: <strong>File</strong> ottaa CSV- tai Excel-tiedoston, jossa on yksi rivi per henkilö ja otsikkorivi. <strong>LinkedIn</strong> ottaa LinkedInin tietojenlatauksen Connections-tiedoston, ja valintaikkuna näyttää, miten sen saa. Kun Nessie tarjoaa sen, voit myös lukea Mailchimp-yleisön tai liittää minkä tahansa tekstin, jossa on ihmisiä, ja painaa <strong>Find contacts</strong>.",
+      "Halutessasi lisää kaikki listaan kohdassa <strong>Add to list</strong>.",
+      "Tarkista, ketkä löytyivät, ja poista valinta niiltä, joita et halua. Kenellekään ei lähetetä viestiä, eikä jo yhteystieto ole lisätty kahdesti.",
+      "Paina <strong>Add … contacts</strong> ja sitten <strong>Done</strong>."
+    ],
+    "figure": {
+      "alt": "Add contacts -valintaikkuna, jossa ovat By hand, Import ja Paste text sekä tuontilähteet File ja LinkedIn.",
+      "caption": "Lisää yhteystiedot käsin, tiedostosta tai LinkedIn-viennistä tai liitetystä tekstistä."
+    }
+  },
+  "lists": {
+    "title": "Ryhmittele ihmiset listoihin",
+    "text": [
+      "Lista on nimetty ryhmä yhteystietoja yhtä tarkoitusta varten, kuten työpajan vieraat tai soittolista. Yhteystieto voi kuulua useampaan listaan, ja kaikki tiimissäsi näkevät ne. Paina <strong>Contacts</strong>-kohdan vieressä <strong>+</strong> ja valitse <strong>New list</strong>, anna sille <strong>Name</strong> ja paina <strong>Create list</strong>. Lisää ihmisiä painamalla <strong>Add to list</strong> heidän riveillään.",
+      "Listan sivulta aloitat <newsletters>uutiskirjeen</newsletters> tai <outreach>viestierän</outreach> lähettämisen sille. Listan poistaminen säilyttää kaikki siinä olleet yhteystietoina."
+    ]
+  },
+  "record": {
+    "title": "Työskentele henkilön tietueen parissa",
+    "text": [
+      "Avaa joku listalta <strong>People</strong>. <strong>Overview</strong> näyttää, keitä he ovat, heidän seurantatehtävänsä, viimeisimmän merkinnän ja suhteet. <strong>Timeline</strong> on historia: paina <strong>Add note</strong> tai <strong>Log interaction</strong> puhelusta, tapaamisesta tai sähköpostista. <strong>Conversations</strong> listaa kaikki keskustelut hänen kanssaan kanavien yli, ja <strong>Details</strong> sisältää hänen kenttänsä.",
+      "Paina <strong>Add follow-up</strong>, kun jotain pitää tehdä myöhemmin; se näkyy kohdassa <strong>Clients</strong> › <strong>Tasks</strong>. Jos haluat tietää, kun tietue muuttuu, paina silmäpainiketta ja valitse <strong>Watch changes</strong>: kerro, mitkä muutokset ovat tärkeitä, ja haluatko viestin vai agentin ilmoituksen."
+    ],
+    "figure": {
+      "alt": "Henkilön tietue CRM:ssä, jossa ovat hänen tietonsa, elinkaaren vaihe, seurantatehtävät ja viimeisin merkintä.",
+      "caption": "Henkilön tietue: kuka hän on, mitä on tapahtunut ja mitä seuraavaksi."
+    }
+  },
+  "businesses": {
+    "title": "Yritykset ja toimipaikat",
+    "text": [
+      "Mene kohtaan <strong>Businesses</strong> › <strong>All</strong> ja paina <strong>Add business</strong>. Yritystietueessa on <strong>Details</strong>, <strong>Next steps</strong>, <strong>People</strong>, <strong>Locations</strong> ja <strong>Relationships</strong>. Kohdassa <strong>Locations</strong> <strong>Add location</strong> tallentaa myymälän, toimiston tai toimipaikan osoitteen ja puhelinnumeron kanssa."
+    ]
+  },
+  "tidy": {
+    "title": "Pidä tietueet siisteinä",
+    "items": [
+      "<strong>Not in your CRM yet</strong> listaa ihmiset, jotka ovat kirjoittaneet sinulle mutta joilla ei ole tietuetta. Paina <strong>Link</strong> liittääksesi heidät oikeaan henkilöön tai <strong>Create person</strong>.",
+      "<strong>Merge suggestions</strong> näyttää kaksi yhteystietoa, jotka vaikuttavat samalta henkilöltä, ja syyn: sama puhelinnumero, sama sähköposti tai sama nimi. Paina <strong>Review</strong>, valitse, kumpi säilytetään, ja paina <strong>Merge</strong>. <strong>Unmerge</strong> peruu yhdistämisen. <strong>Not the same</strong> hylkää ehdotuksen.",
+      "Kun asiakas mainitsee uuden tiedon viestissä, kuten uuden kollegan tai puhelinnumeron, <strong>Found in this message</strong> -lohko tarjoaa lisäämistä. Paina <strong>Add</strong> tai hylkää ehdotus.",
+      "<strong>Fields</strong>-kohdasta People- ja Businesses-sivujen yläosassa tiimin omistaja tai ylläpitäjä voi lisätä omia kenttiä, kuten jäsennumeron tai sopimuspäivän."
+    ]
+  },
+  "words": {
+    "title": "Mitä sanat tarkoittavat",
+    "terms": [
+      {
+        "term": "Contact (yhteystieto)",
+        "meaning": "Kuka tahansa, joka kirjoitti yhdistettyyn kanavaan tai jonka lisäsit."
+      },
+      {
+        "term": "People (henkilöt)",
+        "meaning": "Kaikki CRM:ssäsi, sähköposteineen ja numeroineen, joista he kirjoittavat."
+      },
+      {
+        "term": "Not in your CRM yet (ei vielä CRM:ssä)",
+        "meaning": "Joku, joka kirjoitti kanavaan, mutta jolla ei ole vielä henkilöä CRM:ssäsi."
+      },
+      {
+        "term": "Business (yritys)",
+        "meaning": "Yritys, jolle myyt: mahdollinen asiakas tai asiakas."
+      },
+      {
+        "term": "Location (toimipaikka)",
+        "meaning": "Paikka, jonka yrityksellä on: myymälä, toimisto tai toimipiste."
+      },
+      {
+        "term": "Lifecycle stage (elinkaaren vaihe)",
+        "meaning": "Missä vaiheessa henkilö on mahdollisesta asiakkaasta asiakkaaksi, CRM:si omien vaiheiden mukaan."
+      },
+      {
+        "term": "Merge suggestions (yhdistämisehdotukset)",
+        "meaning": "Kaksi yhteystietoa, jotka voivat olla sama henkilö."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hyvä tietää",
+    "items": [
+      "Listat ja yhteystiedot kuuluvat valittuun tiimiin. Organisaatiosi toinen tiimi ei näe niitä.",
+      "Yhteystietojen yhdistämiseen tarvitaan jokaisen kanavan, josta yhteystiedot tulivat, hallinnoijan oikeudet.",
+      "Tuonti ei lähetä viestiä kenellekään. Markkinointi tavoittaa ihmiset vasta, kun heidän suostumuksensa on vahvistettu tietueessa.",
+      "Tietueen seuranta käyttää tiimisi krediittejä tarkistaakseen muutokset niiden saapuessa."
+    ]
+  }
+}

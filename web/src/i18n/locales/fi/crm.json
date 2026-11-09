@@ -1,64 +1,74 @@
 {
-  "intro": "Kaikki, mitä asiakas sanoo yrityksellesi, ja kaikki, mitä yrityksesi sanoo takaisin, yhdessä paikassa, jota ihmisesi ja agenttisi jakavat. Asiakas on yksi tietue riippumatta siitä, kirjoittiko hän sähköpostin, lähettikö WhatsApp-viestin, soittiko numeroon vai täyttikö sivustosi lomakkeen, ja hänelle vastaava agentti näkee saman historian kuin ihminen.",
+  "intro": "Asiakkaat kirjoittavat sinulle kaikkialla: verkkosivusi chatiin, Facebookiin, Instagramiin, jaettuun postilaatikkoon, tekstiviestillä. Joku täytyy lukea kaikki, vastata helppoihin kysymyksiin, seurata vaikeita ja muistaa, kuka sanoi mitä. Nessiessä se on yksi postilaatikko, jonka tiimisi ja agenttisi jakavat, ja sen takana yksi tietue jokaisesta asiakkaasta.",
+  "demo": {
+    "from": "Ola Nowak",
+    "ask": "Gdzie jest moje zamówienie #2210?",
+    "working": "Luetaan tilausta ja kuljettajan seurantatietoja…",
+    "checked": "Tilaus #2210 on tänään toimituksessa",
+    "agent": "Tuki",
+    "subject": "Zamówienie #2210",
+    "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
+    "chip": "Vastattu puolaksi 2 minuutissa"
+  },
+  "people": {
+    "title": "Ihmiset ja agentit samassa postilaatikossa",
+    "text": "Jokainen keskustelu laskeutuu kohtaan <strong>Clients</strong>, kanavasta riippumatta. Päätät, mitä kanavan agentti saa tehdä: auttaa pyydettäessä, laatia jokaisen vastauksen ihmisen hyväksyttäväksi tai vastata itsenäisesti. Kuka tahansa voi painaa keskustelussa <strong>Take over</strong>-painiketta, vastata itse ja palauttaa keskustelun agentille. Kun agentti on epävarma, se pyytää apua keskustelussa sen sijaan, että arvaisi.",
+    "figure": {
+      "alt": "Facebook-keskustelu Clients-saapuneissa Take over-toiminnon jälkeen, viestien yläpuolella Resume auto replies ja alla vastauskenttä.",
+      "caption": "Take over-toiminnon jälkeen vastaat itse; Resume auto replies antaa keskustelun takaisin agentille."
+    },
+    "guide": "Miten vastata, osoittaa ja siirtää keskustelu: <guide>Clients-saapuneiden opas</guide>."
+  },
   "crm": {
-    "title": "CRM",
-    "text": "Ihmiset ja yritykset kenttineen, osoitteineen ja numeroineen sekä jokainen keskustelu tietueella. Agentit lukevat sitä sen henkilön roolissa, jonka puolesta ne työskentelevät, ja kirjoittavat siihen samoin, joten tutkimuksella löydetty liidi, tekstillä tehty varaus ja sähköpostilla hoidettu valitus päätyvät kaikki samalle tietueelle. HubSpotia tai DeepCRM:ää jo käyttävät tiimit pitävät tietonsa siellä, missä ne ovat; Nessie työskentelee niiden päällä."
+    "title": "Yksi tietue jokaiselle asiakkaalle",
+    "text": "Henkilöt ja yritykset kenttineen, sähköposteineen ja numeroineen, elinkaaren vaiheineen sekä jokaisen keskustelun tietueessa. Jokainen, joka kirjoittaa sinulle, tulee yhteystiedoksi itsestään. Lisää muut käsin, taulukosta tai LinkedIn-yhteyksistäsi. Agentit lukevat ja päivittävät samoja tietueita sen henkilön puolesta, jota ne palvelevat, joten tutkimuksella löydetty liidi ja verkkosivulla vastattu kysymys päätyvät samaan tietueeseen.",
+    "guide": "Miten tuoda tietoja, pitää listoja ja siivota päällekkäisyyksiä: <guide>Yhteystiedot ja CRM</guide>."
   },
   "phone": {
-    "title": "Puhelinnumerot, WhatsApp ja tekstiviestit",
-    "text": "Agentilla voi olla oma puhelinnumero. Se vastaa puheluihin, ottaa vastaan varauksia ja kysymyksiä ja jättää yhteenvedon kanavalle vuorossa oleville. Sama numero lähettää ja vastaanottaa tekstiviestejä. WhatsApp, Facebook Messenger ja Instagram ovat kanavia samassa saapuneet-kansiossa, samoilla agenteilla vastaamassa ja samoilla ihmisillä valmiina ottamaan keskustelun haltuun.",
-    "demo": {
-      "channel": "WhatsApp · 40 vakioasiakasta",
-      "message": "Uusi kausi on saapunut. Haluatko, että varaamme sinulle koosi?",
-      "languages": [
-        "Englanti",
-        "Puola",
-        "Portugali"
-      ],
-      "chip": "40 lähetetty · 12 varattu · 9 myyty"
-    }
+    "title": "Verkkosivun chat, Facebook, Instagram ja tekstiviesti",
+    "text": "Lisää chat-kupla verkkosivullesi muutamassa minuutissa: valitse sen väri ja tervetulotoivotus, valitse kansiot, joista agentti saa vastata, ja liitä yksi koodirivi. Yhdistä Facebook-sivusi ja Instagram-tilisi, niin niiden yksityisviestit saapuvat samaan postilaatikkoon. Oma matkapuhelinnumerosi tuo mukanaan myös tekstiviestit. WhatsApp on tulossa.",
+    "figure": {
+      "alt": "Verkkosivun chatin suunnittelusivu: vaiheet vasemmalla ja esikatselu chat-kuplasta ja paneelista oikealla.",
+      "caption": "Suunnittele verkkosivun chat ja katso se kävijöiden silmin, kopioi sitten yksi koodirivi."
+    },
+    "guide": "Vaihe vaiheelta kullekin kanavalle: <guide>Yhdistä asiakaskanavat</guide>."
   },
   "mailboxes": {
     "title": "Jaetut postilaatikot",
-    "text": "Yhdistä yrityksesi jo käyttämät postilaatikot — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — ja nimeä kullekin vastuussa oleva agentti. Se lukee, mitä saapuu, vastaa siihen, mihin saa, ja nostaa loput ihmiselle. Jokaisella agentilla on lisäksi oma osoitteensa, joten asiakas voi kirjoittaa sille suoraan kuin kollegalle."
+    "text": "Yhdistä osoitteet, joita yrityksesi jo käyttää – <code>sales@</code>, <code>support@</code>, <code>bookings@</code> – ja koko tiimi vastaa niihin Clientsistä. Sähköpostissa agentti valmistelee vastauksen ja ihminen painaa Send-painiketta, joten mikään ei lähde yrityksesi osoitteesta ilman, että joku on lukenut sen."
   },
   "support": {
     "title": "Asiakastuki omista dokumenteistasi",
-    "text": "Kirjoita Dokumentteihin, mitä yrityksestäsi tiedät: huoneet, hinnat, palautuskäytäntö, aukioloajat, vastaukset niihin kahteenkymmeneen kysymykseen, joita saat joka päivä. Tukiagentti vastaa niiden pohjalta, ja vain niiden. Hyvitys, valitus tai mikä tahansa epätavallinen odottaa ihmistä. Kun ihminen korjaa vastauksen kerran, korjaus pysyy.",
-    "demo": {
-      "from": "Ola Nowak",
-      "ask": "Gdzie jest moje zamówienie #2210?",
-      "working": "Luetaan tilausta ja kuriirin seurantatietoja…",
-      "checked": "Tilaus #2210 on tänään jakelussa",
-      "agent": "Tuki",
-      "subject": "Zamówienie #2210",
-      "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
-      "chip": "Vastattu puolaksi 2 minuutissa"
-    }
+    "text": "Tallenna Documentsiin, mitä tiedät: aukioloajat, palautuskäytäntö, hinnat ja vastaukset kahteenkymmeneen kysymykseen, joita saat joka päivä. Verkkosivun chat-agentti vastaa valitsemistasi kansioista, ja vain niistä. Kaikki, mihin se ei pysty vastaamaan, menee tiimillesi."
   },
   "translation": {
     "title": "Jokainen kieli",
-    "text": "Asiakas kirjoittaa japaniksi; tiimisi lukee sen englanniksi ja vastaa englanniksi; asiakas saa japania. Sama pätee uutiskirjeeseen: kirjoitetaan kerran, ja jokainen tilaaja lukee sen kielellä, jolla hän tilasi. Se, mitä kieliä henkilö puhuu ja miten asiakasta halutaan kohdella, ovat asetuksia, joita ihminen hallitsee, ei mallin arvaus."
+    "text": "Asiakas kirjoittaa japaniksi; sinä luet sen englanniksi yhdellä painalluksella <strong>Translate message</strong>, ja vastauksesi palaa asiakkaan kielellä. Viestintäerän viesti käännetään jokaiselle henkilölle kielellä, joka hänen tietueensa mukaan puhuu, ja näet jokaisen käännöksen ennen lähettämistä. Se, mitä kieliä kollegasi puhuvat, on asetus, ei arvaus."
   },
   "newsletter": {
-    "title": "Uutiskirjeet ja kampanjat",
-    "text": "Uutiskirje on yksi sähköposti, joka lähetetään kerran yhdelle yhteystietolistalle omasta postilaatikostasi, tiimisi muokattavalla rakentimella ja kirjauksella siitä, kuka avasi sen ja kuka lähti. Agentti valmistelee kampanjan ja kertoo, mitä se lähettäisi; ihminen lähettää sen. Seuranta-agentti kuulee, mitä vastaanottajat tekivät, ja voi kirjoittaa niille, jotka avasivat viestin. Listat rakennetaan CRM:stäsi ja sivustosi ilmoittautumislomakkeesta."
+    "title": "Uutiskirjeet, viestierät ja Outbox",
+    "text": "Rakenna uutiskirje lohkoista, testaa se omassa postissasi ja lähetä se yhteyslistalle omasta postilaatikostasi. Katso sitten, kuka avasi, klikkasi tai lähti pois. Lyhyelle viestille monille ihmisille, kuten ”kauppa on maanantaina kiinni”, viestierä menee tekstiviestinä tai sähköpostina, ja jokainen vastaus laskeutuu postilaatikkoon. Kun pyydät agenttia kirjoittamaan jokaiselle löytämällesi kahvilalle, jokainen viesti odottaa Outboxissa agentin perusteluineen, kunnes painat Send.",
+    "figure": {
+      "alt": "Review and send -valintaikkuna viestierälle, jossa näkyvät kanava, vastaanottajat, ulos jätetyt ihmiset ja näytteet kullakin kielellä.",
+      "caption": "Ennen kuin viestierä lähtee, näet, mitä kukin kieli sanoo ja ketkä jätetään pois."
+    },
+    "guide": "Lue <newsletters>Uutiskirjeet ja lomakkeet</newsletters> ja <outreach>Yhteydenotot ja Outbox</outreach>."
   },
   "social": {
     "title": "Sosiaalinen media selaimen kautta",
-    "text": "Agenteilla on <browsers>selaimet</browsers> — pilvessä tai sinun koneellasi. Kirjaa yrityksen Facebook-, Instagram- tai TikTok-tili kerran sisään tiimin selaimeen, anna markkinointiagentille selainoikeus, ja se työskentelee siellä kuten sinä: julkaisee hyväksymäsi postaukset, vastaa kommentteihin ja viesteihin äänelläsi ja raportoi takaisin. Opeta se kerran. Jos jokin ei miellytä, sano se, niin sitä ei tapahdu uudelleen.",
-    "demo": {
-      "network": "Instagram · @thecornerbistro",
-      "post": "Perjantain erikoinen: metsäsienitagliatelle. Varaa pöytä linkistä.",
-      "person": "Marta Ruiz",
-      "comment": "Onko se kasvisruoka? Tulen sisareni kanssa perjantaina!",
-      "reply": "On — ja meillä on pöytä kahdelle klo 19.30, jos se sopii. Varaanko sen?",
-      "chip": "Vastattu 3 minuutissa · pöytä varattu"
-    }
+    "text": "Agenteilla on <browsers>selaimia</browsers>, pilvessä tai omalla tietokoneellasi. Kirjaa yrityksen Facebook-, Instagram- tai TikTok-tili tiimin selaimeen kerran, anna markkinointiagentille selainoikeus, ja se toimii siellä kuten sinäkin: julkaisee hyväksymäsi postaukset, vastaa kommentteihin äänelläsi ja raportoi takaisin."
   },
-  "people": {
-    "title": "Ihmiset ja agentit samassa saapuneet-kansiossa",
-    "text": "Nessie on ensisijaisesti viestintäalusta. Saapuneet-kansio on jaettu: ihminen voi ottaa minkä tahansa keskustelun haltuun, nähdä, mitä agentti sanoi ja miksi, ja antaa sen takaisin. Agentit kysyvät kanavalla, kun ne ovat epävarmoja, ja tiimisi ja agenttisi päättävät yhdessä, miten tietynlaisia asiakkaita kohdellaan. Kukaan ei jää silmukan ulkopuolelle.",
+  "start": {
+    "title": "Aloita yhdessä iltapäivässä",
+    "steps": [
+      "Avaa <strong>Clients</strong> ja paina <strong>Try Clients free for a month</strong>.",
+      "Lisää kohdassa <strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong> <channels>verkkosivun chat tai Facebook-sivusi</channels>.",
+      "Lisää kanavalle agentti ja valitse <strong>Drafts for approval</strong>, jotta näet jokaisen vastauksen ennen lähettämistä.",
+      "<crm>Tuo yhteystietosi</crm> taulukosta ja laita vakioasiakkaat listaan.",
+      "Lähetä listalle sen ensimmäinen <outreach>viestierä</outreach> tai <newsletters>uutiskirje</newsletters>."
+    ]
+  },
+  "close": {
     "see": "Katso, miten tämä toimii <restaurant>ravintolassa</restaurant>, <shop>kaupassa</shop>, <hotel>hotellissa</hotel> tai <escapeRoom>pakohuoneessa</escapeRoom>, tai lue, miten <sales>myyntiosasto</sales> toimii samoilla kanavilla.",
     "cta": "Pyydä kutsu"
   }

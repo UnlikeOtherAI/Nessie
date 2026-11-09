@@ -1,0 +1,130 @@
+{
+  "purpose": {
+    "title": "Kam tai skirta",
+    "text": [
+      "Du būdai rašyti daugeliui klientų, nerašant tos pačios žinutės keturiasdešimt kartų. <strong>Siuntimo serija</strong> – tai viena trumpa žinutė visiems kontaktų sąraše, vienu SMS ar el. pašto kanalu, patikrinta ir išsiųsta vieną kartą. <strong>Outbox</strong> laiko agento parašytas žinutes, po vieną kiekvienam asmeniui, pavyzdžiui, pristatymą kiekvienai rastai kavinei, ir jas tikrinate po vieną.",
+      "Nieko neišeina, kol žmogus nepaspaus Send arba nesuplanuos. Suprojektuotam laiškui visam sąrašui naudokite <newsletters>naujienlaiškį</newsletters>."
+    ]
+  },
+  "where": {
+    "title": "Kur tai rasti",
+    "items": [
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Batches</strong> rodo visas sąrašų serijas, viršuje su <strong>New batch</strong>.",
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong> laiko tekstus, kuriuos komanda naudoja pakartotinai.",
+      "Atidarykite kontaktų sąrašą skiltyje <strong>Contacts</strong> ir spauskite <strong>Message this list…</strong>, kad pradėtumėte jam seriją. Siaurame ekrane tai yra po <strong>More</strong>.",
+      "<strong>Clients</strong> › <strong>Outbox</strong> yra virš gautiesiems: <strong>To review</strong>, <strong>Scheduled</strong>, <strong>With the agent</strong>, <strong>Sent</strong> ir <strong>Skipped</strong>.",
+      "Kai agentas paruošė žinutes, jo kortelė jūsų pokalbyje turi <strong>Review in the Outbox</strong>."
+    ]
+  },
+  "before": {
+    "title": "Prieš pradėdami",
+    "items": [
+      "SMS arba el. pašto kanalas, prijungtas prie Clients, ir leidimas atsakyti jame. Žr. <channels>Klientų kanalai</channels>.",
+      "Kontaktų sąrašas su žmonėmis, kuriuos norite pasiekti. Žr. <lists>Kontaktai ir CRM</lists>.",
+      "Rinkodaros žinutėms – sutikimas, patvirtintas kiekvieno asmens įraše. Žmonės be jo lieka neįtraukti jūsų vardu."
+    ]
+  },
+  "batch": {
+    "title": "Siųskite žinutę sąrašui",
+    "steps": [
+      "Eikite į <strong>Clients</strong> › <strong>Outreach</strong> ir spauskite <strong>New batch</strong>.",
+      "Suteikite <strong>Name</strong>. Tai mato tik jūsų komanda.",
+      "Skiltyje <strong>Send from</strong> pasirinkite kanalą, o skiltyje <strong>To</strong> – kontaktų sąrašą.",
+      "Pasirinkite <strong>Purpose</strong>. <strong>Marketing</strong> pasiekia tik žmones, kurių rinkodaros sutikimas patvirtintas. <strong>Service</strong> skirta tam, ką žmonės turi žinoti, pavyzdžiui, uždarymui, ir niekada nepasiekia tų, kurie atsakė STOP.",
+      "Pasirinkite patvirtintą šabloną arba pasirinkite <strong>Write my own message</strong> ir parašykite. El. laiškui reikia dar <strong>Subject</strong>. Pridėkite lauką, pavyzdžiui vardą, ir kiekvienas gaus savo.",
+      "Spauskite <strong>Create draft</strong>. Atsidaro serijos puslapis ir išsaugo kiekvieną jūsų pakeitimą.",
+      "Kad kiekvienas asmuo gautų žinutę savo kalba, įjunkite <strong>Translate for each person</strong>. Skiltyje <strong>When</strong> pasirinkite <strong>As soon as I press Send</strong> arba <strong>At a time I choose</strong>.",
+      "Spauskite <strong>Review…</strong>. Nessie perskaito sąrašą ir parodo, kas gaus, kas ne ir kodėl, po vieną pavyzdį kiekvienai kalbai ir numatomą kainą.",
+      "Spauskite <strong>Send to … people</strong> arba <strong>Schedule for … people</strong>, jei pasirinkote laiką."
+    ],
+    "after": "Žinutės išeina po kelias per minutę, ir galite palikti puslapį. Kiekviena yra įprastas pokalbis, todėl atsakymas patenka į Clients gautuosius, pažymėtas serija, iš kurios atėjo.",
+    "figure": {
+      "alt": "Peržiūros ir siuntimo dialogas serijai su jos kanalu, gavėjais, neįtrauktais žmonėmis ir pavyzdine žinute kiekviena kalba.",
+      "caption": "Peržiūra parodo tiksliai, ką sakys kiekviena kalba ir kas neįtrauktas, prieš išsiunčiant bet ką."
+    }
+  },
+  "delivery": {
+    "title": "Sekite seriją, kol ji siunčiama",
+    "text": [
+      "Atidarykite serijos puslapį iš <strong>Batches</strong>. Puslapyje suskaičiuota, kiek išsiųsta, atsakyta, nepavyko, neišsiųsta ir nepatvirtinta, o <strong>Recipients</strong> rodo kiekvieną asmenį su tuo, kas įvyko. <strong>Show recipients</strong> susiaurina sąrašą, o eilutė atidaro to asmens pokalbį.",
+      "Jei siuntimas sustoja – pavyzdžiui, trūksta SMS kreditų – puslapis nurodo kodėl. Ištaisykite ir spauskite <strong>Resume</strong>. Pauzė dėl teikėjo limito tęsiasi pati. Serijai sustabdyti atidarykite <strong>More</strong> › <strong>Stop sending</strong>; jau išsiųstų žinučių atsiimti negalima."
+    ]
+  },
+  "templates": {
+    "title": "Laikykite tekstus šablonuose",
+    "steps": [
+      "Eikite į <strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong> ir spauskite <strong>New template</strong>.",
+      "Užpildykite <strong>Name</strong>, <strong>What it is for</strong> ir <strong>Written first in</strong>, tada spauskite <strong>Create template</strong>.",
+      "Parašykite tekstą kiekvienam kanalui. Tekstas gali būti iki 1 600 simbolių; el. laiškas turi temą ir žinutę.",
+      "Spauskite <strong>Add a language</strong> arba naudokite <strong>Translate…</strong> pirmai kalbai, kad pridėtumėte kitas.",
+      "WhatsApp atveju atidarykite teksto meniu ir pasirinkite <strong>Submit for approval</strong>. Meta patikrina kiekvieną WhatsApp tekstą prieš tai, kai juo galima pradėti pokalbį."
+    ],
+    "after": "Šabloną galima įdėti į atsakymą gautiesiems su <strong>Insert template</strong>."
+  },
+  "outbox": {
+    "title": "Patikrinkite, ką paruošė agentas",
+    "steps": [
+      "Pokalbyje su agentu SMS ar el. pašto kanale paprašykite jo paruošti žinutes, kad jūs jas patikrintumėte, o ne siųstumėte.",
+      "Agentas paskelbia kortelę, nurodančią, kiek paruošė. Spauskite <strong>Review in the Outbox</strong> arba atidarykite <strong>Clients</strong> › <strong>Outbox</strong> › <strong>To review</strong>.",
+      "Atidarykite žinutę. <strong>Why this message</strong> rodo, kam ji skirta, kodėl agentas pasirinko tuos žmones ir rastus įrodymus.",
+      "Jei norite, pakeiskite temą ar tekstą. <strong>Undo my edits</strong> grąžina agento versiją.",
+      "Spauskite <strong>Send email</strong> arba <strong>Send text</strong>, arba <strong>Schedule…</strong>, kad išsiųstumėte vėliau. Atsidaro kita žinutė."
+    ],
+    "after": "Neteisinga? <strong>Send back to agent…</strong> prašo perrašyti su jūsų pastaba, ir tai gali galioti kiekvienai žinutei iš tos pačios užklausos. <strong>Skip</strong> atideda vieną į šalį; <strong>Review again</strong> ją grąžina.",
+    "figure": {
+      "alt": "Outbox su paruoštų el. laiškų sąrašu peržiūrai ir atidaryta vienu šalia, rodantis, kodėl agentas pasirinko tą asmenį.",
+      "caption": "Kiekviena paruošta žinutė turi agento priežastis ir įrodymus, todėl galite greitai nuspręsti."
+    }
+  },
+  "words": {
+    "title": "Ką reiškia žodžiai",
+    "terms": [
+      {
+        "term": "Draft (Juodraštis)",
+        "meaning": "Serija, kuri ruošiama. Nieko neišsiunčiama."
+      },
+      {
+        "term": "Proposed (Pasiūlyta)",
+        "meaning": "Agentas parengė seriją ir laukia, kol žmogus ją patvirtins."
+      },
+      {
+        "term": "Scheduled (Suplanuota)",
+        "meaning": "Serija išeis parodytu laiku. Atšaukite, kad ką nors pakeistumėte."
+      },
+      {
+        "term": "Sending (Siunčiama)",
+        "meaning": "Žinutės išeina po kelias per minutę."
+      },
+      {
+        "term": "Paused (Pristabdyta)",
+        "meaning": "Siuntimas sustojo. Puslapyje nurodoma, ar laukia jūsų, ar tęsiasi pats."
+      },
+      {
+        "term": "Not sent (Neišsiųsta)",
+        "meaning": "Sąrašo asmuo neįtrauktas, su priežastimi: atsakė STOP, nėra sutikimo, nėra numerio ar serija per paskutines 24 valandas."
+      },
+      {
+        "term": "Unconfirmed (Nepatvirtinta)",
+        "meaning": "Teikėjas priėmė žinutę, bet niekada nepranešė, ar ji pasiekė. Ji nebesiunčiama dar kartą, kad niekas jos negautų dvigubai."
+      },
+      {
+        "term": "To review (Peržiūrėti)",
+        "meaning": "Paruošta žinutė, laukianti žmogaus Outbox."
+      },
+      {
+        "term": "With the agent (Pas agentą)",
+        "meaning": "Žinutė, kurią grąžinote su pastaba, laukia agento perrašymo."
+      }
+    ]
+  },
+  "good": {
+    "title": "Verta žinoti",
+    "items": [
+      "Serija pasiekia daugiausiai 500 žmonių, ir niekas negauna daugiau nei vienos serijos per 24 valandas.",
+      "Rinkodaros SMS gauna atsisakymo eilutę, o rinkodaros laiškai – atsisakymo nuorodą, pridedamą jums.",
+      "Kai agentas siūlo seriją, to kanalo vadovas ją patvirtina iš kortelės savo pokalbyje.",
+      "Galite paruošti WhatsApp serijas ir gauti jų šablonų patvirtinimą, bet WhatsApp serijos dar nepristatomos. Kol kas naudokite SMS ar el. paštą.",
+      "Outbox veikia SMS ir el. pašto kanaluose. Personal Assistant neruošia Outbox žinučių; tai daro kanalo agentas."
+    ]
+  }
+}

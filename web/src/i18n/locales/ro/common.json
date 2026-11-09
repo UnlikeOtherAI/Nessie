@@ -36,7 +36,7 @@
         },
         "crm": {
           "label": "CRM și canale de comunicare cu clienții",
-          "summary": "Numere de telefon, WhatsApp, SMS, căsuțe de e-mail partajate, newslettere, rețele sociale."
+          "summary": "Chat pe site, mesaje text, cutii poștale comune, buletine informative, rețele sociale."
         },
         "employees": {
           "label": "Angajați digitali",
@@ -130,8 +130,33 @@
     },
     "crm": {
       "navLabel": "CRM și canale de comunicare cu clienții",
-      "title": "CRM, numere de telefon și toate canalele prin care vă contactează clienții",
-      "summary": "Un singur CRM pentru oameni și agenți, cu numere de telefon, WhatsApp, SMS, căsuțe de e-mail partajate, newslettere și rețele sociale."
+      "title": "Un CRM și fiecare canal pentru clienți, împărtășit cu agenții dumneavoastră",
+      "summary": "Un CRM pentru persoane și agenți, cu chat pe site, mesaje text, Facebook, Instagram, cutii poștale comune, buletine informative și rețele sociale."
+    },
+    "docsClients": {
+      "navLabel": "Clients inbox",
+      "title": "Răspundeți clienților în Clients inbox",
+      "summary": "Răspundeți, atribuiți și închideți conversațiile cu clienții de pe fiecare canal, cu agenții dumneavoastră alături."
+    },
+    "docsCrm": {
+      "navLabel": "Persoane de contact și CRM",
+      "title": "Persoane de contact și CRM",
+      "summary": "Adăugați și importați contacte, țineți liste și lucrați cu fișele persoanelor și firmelor pe care le serviți."
+    },
+    "docsChannels": {
+      "navLabel": "Canale pentru clienți",
+      "title": "Conectați canalele pentru clienți",
+      "summary": "Aduceți chatul de pe site, Facebook, Instagram, emailul comun și mesajele text în Clients și alegeți cine răspunde."
+    },
+    "docsNewsletters": {
+      "navLabel": "Buletine informative și formulare",
+      "title": "Buletine informative, formulare de înscriere și formulare de contact",
+      "summary": "Creați și trimiteți un buletin informativ unei liste de contacte, vedeți cum a mers și strângeți înscrieri și mesaje de pe site-ul dumneavoastră."
+    },
+    "docsOutreach": {
+      "navLabel": "Mesaje de serie și Outbox",
+      "title": "Mesaje de serie și Outbox",
+      "summary": "Trimiteți un mesaj unei liste întregi prin text sau email și verificați mesajele pregătite de agenți înainte să plece."
     },
     "employees": {
       "navLabel": "Angajați digitali",

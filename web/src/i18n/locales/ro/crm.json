@@ -1,65 +1,75 @@
 {
-  "intro": "Tot ce spune un client afacerii dvs. și tot ce răspunde afacerea dvs., într-un singur loc pe care îl folosesc împreună oamenii și agenții. Un client este o singură fișă, indiferent dacă a scris un e-mail, a trimis un mesaj WhatsApp, a sunat la număr sau a completat formularul de pe site, iar agentul care îi răspunde vede același istoric pe care l-ar vedea o persoană.",
-  "crm": {
-    "title": "CRM-ul",
-    "text": "Persoane și firme, cu câmpurile, adresele și numerele lor, plus fiecare conversație din fișă. Agenții îl citesc ca persoana pentru care lucrează și scriu în el la fel, așa că un potențial client găsit prin cercetare, o rezervare luată prin SMS și o reclamație rezolvată pe e-mail ajung pe aceeași fișă. Echipele care folosesc deja HubSpot sau DeepCRM își păstrează datele unde sunt; Nessie lucrează cu ele."
-  },
-  "phone": {
-    "title": "Numere de telefon, WhatsApp și SMS",
-    "text": "Un agent poate avea propriul număr de telefon. Răspunde la apeluri, preia rezervări și întrebări și lasă în canal un rezumat pentru oamenii aflați în tură. Același număr trimite și primește SMS-uri. WhatsApp, Facebook Messenger și Instagram sunt canale în aceeași căsuță de mesaje, cu aceiași agenți care răspund și aceiași oameni care pot prelua conversația.",
-    "demo": {
-      "channel": "WhatsApp · 40 de clienți fideli",
-      "message": "A sosit noul sezon. Vă păstrăm mărimea?",
-      "languages": [
-        "Engleză",
-        "Poloneză",
-        "Portugheză"
-      ],
-      "chip": "40 trimise · 12 rezervate · 9 vândute"
-    }
-  },
-  "mailboxes": {
-    "title": "Căsuțe de e-mail comune",
-    "text": "Conectați căsuțele pe care firma dvs. le are deja — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — și desemnați agentul responsabil pentru fiecare. Acesta citește ce sosește, răspunde la ce are voie și predă restul unei persoane. Fiecare agent are și o adresă proprie, așa că un client îi poate scrie direct, ca unui coleg."
-  },
-  "support": {
-    "title": "Suport pentru clienți pe baza propriilor documente",
-    "text": "Treceți în Documente tot ce știți despre firma dvs.: camerele, tarifele, politica de retur, programul, răspunsurile la cele douăzeci de întrebări pe care le primiți zilnic. Agentul de suport răspunde pe baza lor, și numai pe baza lor. O rambursare, o reclamație sau orice caz neobișnuit așteaptă o persoană. Când o persoană corectează o dată un răspuns, corectura rămâne.",
-    "demo": {
-      "from": "Ola Nowak",
-      "ask": "Gdzie jest moje zamówienie #2210?",
-      "working": "Citesc comanda și urmărirea curierului…",
-      "checked": "Comanda #2210 este azi în curs de livrare",
-      "agent": "Suport",
-      "subject": "Zamówienie #2210",
-      "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
-      "chip": "Răspuns în poloneză în 2 minute"
-    }
-  },
-  "translation": {
-    "title": "Orice limbă",
-    "text": "Un client scrie în japoneză; echipa dvs. citește în română și răspunde în română; clientul primește răspunsul în japoneză. La fel pentru un newsletter: scris o singură dată, citit de fiecare abonat în limba în care s-a înscris. Ce limbi vorbește o persoană și cum preferă un client să fie tratat sunt setări controlate de un om, nu o presupunere a modelului."
-  },
-  "newsletter": {
-    "title": "Newslettere și campanii",
-    "text": "Un newsletter este un singur e-mail trimis o dată către o singură listă de contacte, prin propria dvs. căsuță de e-mail, cu un editor pe care îl folosește echipa dvs. și cu o evidență a celor care l-au deschis și a celor care s-au dezabonat. Agentul pregătește campania și vă spune ce ar trimite; o persoană o trimite. Un agent de follow-up află ce au făcut destinatarii și poate scrie celor care au deschis mesajul. Listele se construiesc din CRM și din formularul de înscriere de pe site."
-  },
-  "social": {
-    "title": "Rețele sociale, printr-un browser",
-    "text": "Agenții au <browsers>browsere</browsers> — în cloud sau pe un computer al dvs. Autentificați o singură dată contul de Facebook, Instagram sau TikTok al companiei în browserul echipei, dați agentului de marketing acces la browser, iar el lucrează acolo așa cum ați lucra dvs.: publică postările aprobate, răspunde la comentarii și mesaje cu vocea dvs. și vă raportează. Îl învățați o singură dată. Dacă ceva nu vă place, îi spuneți, iar lucrul acela nu se mai repetă.",
-    "demo": {
-      "network": "Instagram · @thecornerbistro",
-      "post": "Specialul de vineri: tagliatelle cu ciuperci de pădure. Rezervați o masă prin link.",
-      "person": "Marta Ruiz",
-      "comment": "Este vegetarian? Vin vineri cu sora mea!",
-      "reply": "Da, este — și avem o masă pentru doi la 19:30, dacă vă convine. Vă rețin masa?",
-      "chip": "Răspuns în 3 minute · masă rezervată"
-    }
+  "intro": "Clienții dumneavoastră vă scriu peste tot: chatul de pe site-ul dumneavoastră, Facebook, Instagram, cutia comună de email, un SMS. Cineva trebuie să citească tot, să răspundă la întrebările ușoare, să urmărească pe cele dificile și să țină minte cine a spus ce. În Nessie aceasta este o singură cutie de intrare, comună echipei și agenților dumneavoastră, cu o fișă pentru fiecare client în spate.",
+  "demo": {
+    "from": "Ola Nowak",
+    "ask": "Gdzie jest moje zamówienie #2210?",
+    "working": "Citește comanda și urmărirea curierului…",
+    "checked": "Comanda #2210 este în livrare astăzi",
+    "agent": "Support",
+    "subject": "Zamówienie #2210",
+    "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
+    "chip": "Răspuns în poloneză în 2 minute"
   },
   "people": {
-    "title": "Oameni și agenți în aceeași căsuță de mesaje",
-    "text": "Nessie este, în primul rând, o platformă de comunicare. Căsuța de mesaje este comună: o persoană poate prelua orice conversație, poate vedea ce a spus agentul și de ce, apoi o poate preda înapoi. Agenții întreabă în canal când nu sunt siguri, iar echipa și agenții dvs. hotărăsc împreună cum se tratează un anumit tip de client. Nimeni nu rămâne în afara procesului.",
-    "see": "Vedeți cum arată asta pentru un <restaurant>restaurant</restaurant>, un <shop>magazin</shop>, un <hotel>hotel</hotel> sau o <escapeRoom>cameră de evadare</escapeRoom>, sau citiți cum funcționează <sales>departamentul de vânzări</sales> pe aceleași canale.",
-    "cta": "Cereți o invitație"
+    "title": "Persoane și agenți în aceeași cutie de intrare",
+    "text": "Fiecare conversație ajunge în <strong>Clients</strong>, indiferent de canalul pe care a sosit. Decideți ce are voie să facă agentul de pe fiecare canal: să ajute atunci când i se cere, să redacteze fiecare răspuns pentru ca o persoană să-l aprobe sau să răspundă singur. Oricine poate apăsa <strong>Take over</strong> pe o conversație, să răspundă personal și să o returneze. Când agentul nu este sigur, cere ajutor în conversație în loc să ghicească.",
+    "figure": {
+      "alt": "O conversație Facebook în Clients inbox după Take over, cu Resume auto replies deasupra mesajelor și caseta de răspuns dedesubt.",
+      "caption": "După Take over răspundeți chiar dumneavoastră; Resume auto replies dă conversația înapoi agentului."
+    },
+    "guide": "Cum se răspunde, se atribuie și se predă: <guide>ghidul Clients inbox</guide>."
+  },
+  "crm": {
+    "title": "O fișă pentru fiecare client",
+    "text": "Persoane și firme, cu câmpurile lor, adresele de email și numerele, etapa din ciclul de viață și fiecare conversație pe fișă. Oricine vă scrie devine singur un contact; adăugați restul manual, dintr-o foaie de calcul sau din conexiunile dumneavoastră LinkedIn. Agenții citesc și actualizează aceleași fișe în numele persoanei pentru care lucrează, astfel încât un client potențial găsit prin cercetare și o întrebare primită pe site ajung pe aceeași fișă.",
+    "guide": "Cum importați, țineți liste și curățați duplicatele: <guide>Contacts and the CRM</guide>."
+  },
+  "phone": {
+    "title": "Chat pe site, Facebook, Instagram și SMS",
+    "text": "Puneți o bulă de chat pe site-ul dumneavoastră în câteva minute: alegeți culoarea și mesajul de bun venit, alegeți dosarele din care poate răspunde agentul și lipiți o linie de cod. Conectați pagina de Facebook și contul de Instagram, iar mesajele lor private ajung în aceeași cutie de intrare. Un număr de telefon mobil propriu aduce și mesajele SMS. WhatsApp este în curs.",
+    "figure": {
+      "alt": "Pagina de design a chatului de pe site, cu pașii în stânga și o previzualizare live a bulei și a panoului în dreapta.",
+      "caption": "Proiectați chatul de pe site și vedeți-l așa cum îl vor vedea vizitatorii, apoi copiați o linie de cod."
+    },
+    "guide": "Pas cu pas pentru fiecare canal: <guide>Conectați canalele pentru clienți</guide>."
+  },
+  "mailboxes": {
+    "title": "Cutii poștale comune",
+    "text": "Conectați adresele pe care le are deja afacerea dumneavoastră — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — și toată echipa le răspunde din Clients. La email, agentul pregătește răspunsul și o persoană apasă Send, astfel încât nimic să nu plece de la adresa companiei fără ca cineva să-l fi citit."
+  },
+  "support": {
+    "title": "Suport pentru clienți din propriile documente",
+    "text": "Puneți ce știți în Documents: programul, politica de retur, prețurile, răspunsurile la cele douăzeci de întrebări pe care le primiți în fiecare zi. Agentul chatului de pe site răspunde din dosarele pe care le alegeți și numai din acestea. Orice nu poate răspunde ajunge la echipa dumneavoastră."
+  },
+  "translation": {
+    "title": "Fiecare limbă",
+    "text": "Un client scrie în japoneză; dumneavoastră o citiți în engleză cu o singură apăsare pe <strong>Translate message</strong>, iar răspunsul dumneavoastră se întoarce în limba clientului. Un mesaj de serie se traduce pentru fiecare persoană în limba indicată de fișa ei de contact, iar dumneavoastră vedeți fiecare traducere înainte de trimitere. Ce limbi vorbește fiecare coleg este o setare, nu o presupunere."
+  },
+  "newsletter": {
+    "title": "Buletine informative, mesaje de serie și Outbox",
+    "text": "Construiți un buletin informativ din blocuri, testați-l în propria cutie de intrare și trimiteți-l unei liste de contacte de pe propria cutie poștală, apoi vedeți cine l-a deschis, a dat clic sau a plecat. Pentru un mesaj scurt către mulți — magazinul este închis luni — o serie de mesaje pleacă prin SMS sau email și fiecare răspuns ajunge în cutia de intrare. Și când îi cereți unui agent să scrie fiecărei cafenele pe care a găsit-o, fiecare mesaj așteaptă în Outbox, cu motivele agentului, până apăsați Send.",
+    "figure": {
+      "alt": "Dialogul Review and send pentru o serie de mesaje, cu canalul, destinatarii, persoanele lăsate afară și un mesaj model în fiecare limbă.",
+      "caption": "Înainte ca o serie de mesaje să plece, vedeți ce va spune fiecare limbă și cine rămâne pe din afară."
+    },
+    "guide": "Citiți <newsletters>Buletine informative și formulare</newsletters> și <outreach>Mesaje de serie și Outbox</outreach>."
+  },
+  "social": {
+    "title": "Rețele sociale, prin browser",
+    "text": "Agenții au <browsers>browsere</browsers> — în cloud sau pe un calculator al dumneavoastră. Conectați o dată contul de Facebook, Instagram sau TikTok al companiei în browserul echipei, dați agentului de marketing acces la browser, iar el lucrează acolo așa cum ați lucra dumneavoastră: publică postările pe care le-ați aprobat, răspunde la comentarii pe tonul dumneavoastră și vă raportează."
+  },
+  "start": {
+    "title": "Începeți într-o după-amiază",
+    "steps": [
+      "Deschideți <strong>Clients</strong> și apăsați <strong>Try Clients free for a month</strong>.",
+      "Sub <strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong>, adăugați un <channels>chat pe site sau pagina dumneavoastră de Facebook</channels>.",
+      "Puneți un agent pe canal și alegeți <strong>Drafts for approval</strong>, ca să vedeți fiecare răspuns înainte să plece.",
+      "<crm>Importați contactele</crm> dintr-o foaie de calcul și puneți clienții fideli într-o listă.",
+      "Trimiteți listei primul <outreach>mesaj de serie</outreach> sau <newsletters>buletin informativ</newsletters>."
+    ]
+  },
+  "close": {
+    "see": "Vedeți cum se desfășoară asta pentru un <restaurant>restaurant</restaurant>, un <shop>magazin</shop>, un <hotel>hotel</hotel> sau o <escapeRoom>cameră de evadare</escapeRoom> sau citiți cum funcționează <sales>departamentul de vânzări</sales> pe aceleași canale.",
+    "cta": "Solicitați o invitație"
   }
 }

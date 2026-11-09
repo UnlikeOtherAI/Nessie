@@ -1,0 +1,123 @@
+{
+  "purpose": {
+    "title": "Cad é a chuspóir",
+    "text": [
+      "Is seoladh é cainéal a scríobhann do chustaiméirí chuige: ballón comhrá ar do shuíomh gréasáin, do leathanach Facebook nó do chuntas Instagram, seoladh ríomhphoist comhroinnte nó uimhir fóin phóca. Nascann tú uair amháin é, agus tagann a theachtaireachtaí isteach sa Clients inbox, áit a bhfreagraíonn bhur bhfoireann agus na gníomhaithe a chuir sibh ar an gcainéal iad."
+    ]
+  },
+  "where": {
+    "title": "Cá bhfaighidh tú é",
+    "items": [
+      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong> liostaíonn gach cainéal, le <strong>Add channel</strong> ag an mbarr.",
+      "Sa roghchlár Clients, tá a ró féin ag gach cainéal faoi <strong>Inbox</strong> › <strong>Accounts</strong>.",
+      "Tá uimhreacha fóin phóca faoi <strong>Admin</strong> › <strong>Phone numbers</strong>, agus seoltaí ríomhphoist comhroinnte faoi <strong>Admin</strong> › <strong>Email addresses</strong>."
+    ]
+  },
+  "before": {
+    "title": "Sula dtosaíonn tú",
+    "items": [
+      "Ní mór úinéir nó riarthóir eagraíochta cainéal a chur leis.",
+      "Le haghaidh Facebook agus Instagram: leathanach Facebook a bhainistíonn tú leis an tasc Messaging, agus, le haghaidh Instagram, cuntas gairmiúil nasctha leis an leathanach sin.",
+      "Le haghaidh ríomhphoist: seoladh comhroinnte foirne nasctha faoi <strong>Admin</strong> › <strong>Email addresses</strong>."
+    ]
+  },
+  "websiteChat": {
+    "title": "Cuir comhrá ar do shuíomh gréasáin",
+    "steps": [
+      "Téigh go <strong>Channels</strong>, brúigh <strong>Add channel</strong> agus roghnaigh <strong>Add website chat</strong>.",
+      "Tabhair <strong>Name</strong> dó, cuir do shuíomh leis más mian leat, agus brúigh <strong>Create</strong>. Osclaíonn an leathanach dearaidh le réamhamharc beo.",
+      "Faoi <strong>Make it yours</strong>, roghnaigh an dath, an deilbhín, an cúinne, téacs an chnaipe agus an teachtaireacht fháilte.",
+      "Faoi <strong>Before they write</strong>, socraigh an iarrfaidh tú ainm agus ríomhphost, agus an gcaithfidh cuairteoirí aontú le do théarmaí.",
+      "Faoi <strong>Who answers</strong>, cuir leis na daoine a fhreagraíonn agus, faoi <strong>Answers from these folders</strong>, na fillteáin Documents ar féidir leis an ngníomhaire freagairt astu. Gan fillteán ar bith, téann gach comhrá chuig bhur bhfoireann.",
+      "Faoi <strong>Keep it safe</strong>, cuir do shuíomh le <strong>Allowed websites</strong> agus socraigh cé mhéad freagra uathoibríoch in aghaidh an lae a fhéadfaidh sé a sheoladh.",
+      "Faoi <strong>Put it on your website</strong>, brúigh <strong>Copy code</strong> agus greamaigh an líne ar do shuíomh, díreach roimh an gclib deiridh body."
+    ],
+    "after": "Taispeánann an leathanach <strong>Live on …</strong> nuair a lódálann an ballón ar do shuíomh. Tagann teachtaireachtaí isteach sa Clients inbox.",
+    "figure": {
+      "alt": "Leathanach dearaidh an chomhrá ar an suíomh, leis na céimeanna ar thaobh na láimhe clé agus réamhamharc beo den bhallón agus den phainéal ar thaobh na láimhe deise.",
+      "caption": "Dear an ballón agus féach air mar a fheiceann cuairteoirí é, ansin cóipeáil líne cóid amháin."
+    }
+  },
+  "meta": {
+    "title": "Nasc Facebook agus Instagram",
+    "steps": [
+      "I <strong>Add channel</strong>, brúigh <strong>Connect</strong> ar <strong>Facebook &amp; Instagram</strong> agus sínigh isteach le Facebook.",
+      "Ar ais in Nessie, cuir tic le <strong>Facebook messages</strong> agus <strong>Instagram messages</strong> do gach leathanach ar mian leat.",
+      "Fág <strong>Send replies from Nessie</strong> ar siúl chun freagairt ón Inbox. Cas as chun léamh amháin a dhéanamh faoi láthair — agus más uirlis eile atá ag freagairt cheana ar na cuntais seo, cas as an gceann sin ar dtús, ionas nach bhfaighidh custaiméirí dhá fhreagra.",
+      "Brúigh an cnaipe a chomhaireann na cainéil ar chuir tú tic leo, mar <strong>Connect 2 channels</strong>. Osclaíonn leathanach an chéad chainéil."
+    ],
+    "after": "Maidir le hInstagram, cas ar <strong>Allow access to messages</strong> san aip Instagram, faoi Message controls, nó ní shroicheann teachtaireachtaí ar bith. Láimhseálann Nessie teachtaireachtaí príobháideacha amháin, ní postálacha ná tuairimí."
+  },
+  "email": {
+    "title": "Freagair seoladh ríomhphoist comhroinnte",
+    "steps": [
+      "I <strong>Add channel</strong>, brúigh <strong>Choose mailbox</strong> ar <strong>Email</strong>, roghnaigh bosca poist na foirne agus brúigh <strong>Add mailbox</strong>. Is féidir le gach duine sa fhoireann a theachtaireachtaí comhroinnte a léamh ansin.",
+      "Tosaíonn an cainéal mar <strong>Read only</strong>. Nuair nach bhfreagraíonn aon rud eile ón seoladh sin níos mó, líon isteach <strong>Start sending from Nessie</strong> agus brúigh <strong>Activate sending</strong>.",
+      "Faoi <strong>Reads incoming mail as</strong>, roghnaigh duine a fhanann sa fhoireann; léann Nessie an bosca poist lena rochtain."
+    ],
+    "after": "Ar ríomhphost, ullmhaíonn gníomhaire freagraí agus brúann duine éigin Send i gcónaí."
+  },
+  "sms": {
+    "title": "Cuir uimhir fóin phóca leis",
+    "text": [
+      "Cuireann úinéir nó riarthóir eagraíochta uimhir leis faoi <strong>Admin</strong> › <strong>Phone numbers</strong> › <strong>Add number</strong>: roghnaíonn an gnó agus an tír, seolann iarratas na tíre agus fanann ar cheadú, ansin roghnaíonn uimhir agus íocann as go míosúil. Roghnaíonn an fhoireann a úsáideann é, agus faoi <strong>Where should incoming texts go?</strong> roghnaíonn <strong>Clients inbox</strong> nó gníomhaire.",
+      "Íoctar as teachtaireachtaí téacs ó chreidiúintí réamhíoctha na foirne. Caithfidh teachtaireacht téacs a bheith socraithe ar do fhreastalaí; mura bhfuil, deir an leathanach é."
+    ]
+  },
+  "agents": {
+    "title": "Roghnaigh cé a fhreagróidh",
+    "text": [
+      "Ar leathanach cainéil, liostaíonn <strong>Who can answer</strong> na daoine: léann agus freagraíonn <strong>Responder</strong>, agus socraíonn <strong>Manager</strong> freisin cé go bhfuil rochtain aige agus conas a shocraítear an cainéal. Brúigh <strong>Add a person</strong>, roghnaigh <strong>Role</strong> agus brúigh <strong>Add access</strong>.",
+      "Faoi <strong>Agents</strong>, brúigh <strong>Choose an agent</strong>, roghnaigh a ról agus brúigh <strong>Add agent</strong>. Dréachtaíonn nó freagraíonn gníomhaire amháin in aghaidh an chainéil. Is féidir le duine ar bith sa fhoireann comhrá a ghlacadh uaidh am ar bith."
+    ],
+    "figure": {
+      "alt": "Rannán Agents de leathanach cainéil, le gníomhaire socraithe le freagairt go huathoibríoch agus na trí ról le roghnú.",
+      "caption": "Tá ról amháin ag gach gníomhaire ar chainéal, ó chabhrú nuair a iarrtar go freagairt go huathoibríoch."
+    }
+  },
+  "services": {
+    "title": "Lig do chustaiméirí iarraidh ar rudaí",
+    "text": [
+      "Is rud é seirbhís ar féidir le custaiméir iarraidh ar ghníomhaire an chainéil é a dhéanamh, mar bhord a chur in áirithe nó ordú a sheiceáil. Faoi <strong>Services</strong>, brúigh <strong>Add service</strong>, tabhair ainm dó, scríobh na <strong>Steps</strong>, liostaigh na <strong>Details the customer gives</strong> agus roghnaigh cad is féidir leis a úsáid agus an amhlaidh nach ndéanann sé ach cuardach nó athraíonn sé rud éigin. Cuir tic le <strong>A person approves each request</strong> chun gach iarratas a fheiceáil sula reáchtálfar é. Teastaíonn gníomhaire ar an gcainéal ar dtús."
+    ]
+  },
+  "words": {
+    "title": "Cad atá i gceist leis na téarmaí",
+    "terms": [
+      {
+        "term": "Helps when asked (cabhraíonn nuair a iarrtar)",
+        "meaning": "Léann agus dréachtaíonn an gníomhaire nuair a iarrann duine air. Ceadaíonn duine ar bith a sheolann sé."
+      },
+      {
+        "term": "Drafts for approval (dréacht le ceadú)",
+        "meaning": "Dréachtaíonn an gníomhaire freagra do gach teachtaireacht nua. Ceadaíonn duine gach ceann."
+      },
+      {
+        "term": "Replies automatically (freagraíonn go huathoibríoch)",
+        "meaning": "Freagraíonn an gníomhaire teachtaireachtaí nua leis féin."
+      },
+      {
+        "term": "On request · Draft (ar iarratas · dréacht)",
+        "meaning": "An dá ról ar ríomhphost. Ullmhaíonn an gníomhaire freagraí; athbhreithníonn duine iad agus brúann Send."
+      },
+      {
+        "term": "Read only (léamh amháin)",
+        "meaning": "Tagann teachtaireachtaí isteach, ach ní féidir le duine ar bith freagairt ó Nessie fós."
+      },
+      {
+        "term": "Needs reconnecting (teastaíonn athnascadh)",
+        "meaning": "Stop an tseirbhís ag glacadh le rochtain Nessie. Brúigh <strong>Reconnect</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Is maith an rud go mbeadh a fhios agat",
+    "items": [
+      "Níl WhatsApp ar fáil mar chainéal Clients fós.",
+      "Ceadaíonn Facebook agus Instagram freagra laistigh de 24 uair an chloig ó theachtaireacht dheireanach an chustaiméara.",
+      "Léann gníomhaire comhrá ar an suíomh na fillteáin a roghnaigh tú amháin, is cuma cad eile a fheicfidh sé in áit eile.",
+      "Seolann gníomhaire 8 bhfreagra uathoibríocha ar a mhéad in aghaidh na huaire agus 30 in aghaidh an lae chuig comhrá amháin.",
+      "Is é do phost pearsanta na boscaí poist a nascann tú mar thú féin, le <strong>Connect a mailbox</strong> faoi <strong>Mailboxes</strong>. Ní cainéal foirne iad."
+    ]
+  }
+}

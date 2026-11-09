@@ -1,0 +1,115 @@
+{
+  "purpose": {
+    "title": "Na čo to slúži",
+    "text": [
+      "CRM je záznam vášho tímu o ľuďoch a firmách, s ktorými pracujete: ich údaje, fáza životného cyklu, rozhovory, ktoré ste viedli, a to, čo ste sľúbili urobiť ďalej. Každý, kto napíše na kanál, sa stane kontaktom, takže záznam sa dopĺňa sám, ako zákazníci píšu. Agenti čítajú a aktualizujú tie isté záznamy v mene osoby, pre ktorú pracujú."
+    ]
+  },
+  "where": {
+    "title": "Kde to nájdete",
+    "items": [
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>People</strong> zobrazuje všetkých. Otvorením riadku zobrazíte každú fázu životného cyklu samostatne.",
+      "Pod <strong>Contacts</strong> nájdete aj <strong>Not in your CRM yet</strong>, <strong>Contact forms</strong>, svoje <strong>Lists</strong> a, ak nejaké sú, <strong>Merge suggestions</strong>.",
+      "<strong>Clients</strong> › <strong>Businesses</strong> má <strong>All</strong> pre firmy a <strong>Locations</strong> pre ich obchody, kancelárie a prevádzky.",
+      "V rozhovore majú údaje o zákazníkovi vedľa neho tlačidlo <strong>Open person</strong>."
+    ]
+  },
+  "before": {
+    "title": "Než začnete",
+    "items": [
+      "CRM vášho tímu je DeepCRM, automaticky prepojené s vaším tímom. Ak stránka hlási, že záznamy zákazníkov nie sú nastavené, vlastník tímu alebo správca stlačí <strong>Check CRM connection</strong>, čím sa otvorí stránka aplikácie DeepCRM."
+    ]
+  },
+  "add": {
+    "title": "Pridanie kontaktov",
+    "text": [
+      "Ľudia, ktorí napíšu na jeden z vašich kanálov, sa pridajú sami. Ostatných pridáte tak, že stlačíte <strong>+</strong> vedľa <strong>Contacts</strong> a vyberiete <strong>Add contacts</strong>."
+    ],
+    "steps": [
+      "Pod <strong>How</strong> vyberte <strong>By hand</strong>, <strong>Import</strong> alebo <strong>Paste text</strong>.",
+      "Pri importe vyberte zdroj: <strong>File</strong> prijme súbor CSV alebo Excel s jedným riadkom na osobu a hlavičkou; <strong>LinkedIn</strong> prijme súbor Connections z exportu údajov LinkedIn, a dialóg ukáže, ako ho získať. Tam, kde Nessie tieto možnosti ponúka, môžete tiež načítať publikum Mailchimp alebo vložiť ľubovoľný text s ľuďmi a stlačiť <strong>Find contacts</strong>.",
+      "Voliteľne zaraďte všetkých do zoznamu pod <strong>Add to list</strong>.",
+      "Skontrolujte, kto bol nájdený, a odškrtnite tých, ktorých nechcete. Nikomu sa nepíše a niekto, kto už je kontakt, sa nepridá dvakrát.",
+      "Stlačte <strong>Add … contacts</strong> a potom <strong>Done</strong>."
+    ],
+    "figure": {
+      "alt": "Dialóg Add contacts s možnosťami By hand, Import a Paste text a zdrojmi importu File a LinkedIn.",
+      "caption": "Pridajte kontakty ručne, zo súboru alebo z exportu LinkedIn, alebo z vloženého textu."
+    }
+  },
+  "lists": {
+    "title": "Zoskupovanie ľudí do zoznamov",
+    "text": [
+      "Zoznam je pomenovaná skupina kontaktov na jeden účel, napríklad hostia workshopu alebo zoznam na telefonovanie. Kontakt môže byť vo viacerých zoznamoch a všetci v tíme ich vidia. Stlačte <strong>+</strong> vedľa <strong>Contacts</strong> › <strong>New list</strong>, zadajte <strong>Name</strong> a stlačte <strong>Create list</strong>. Ľudí pridáte tlačidlom <strong>Add to list</strong> na ich riadkoch.",
+      "Na stránke zoznamu začnete <newsletters>newsletter</newsletters> alebo <outreach>hromadnú správu</outreach> pre tento zoznam. Vymazanie zoznamu zachová všetkých v ňom ako kontakty."
+    ]
+  },
+  "record": {
+    "title": "Práca so záznamom osoby",
+    "text": [
+      "Otvorte niekoho zo zoznamu <strong>People</strong>. <strong>Overview</strong> ukazuje, kto je, jeho nadväzujúce kroky, poslednú poznámku a jeho vzťahy. <strong>Timeline</strong> je história: stlačte <strong>Add note</strong> alebo <strong>Log interaction</strong> pre hovor, stretnutie alebo e-mail. <strong>Conversations</strong> zobrazuje každý rozhovor s ním naprieč kanálmi a <strong>Details</strong> obsahuje jeho polia.",
+      "Stlačte <strong>Add follow-up</strong> pre niečo, čo treba urobiť neskôr; objaví sa v <strong>Clients</strong> › <strong>Tasks</strong>. Ak chcete vedieť, keď sa záznam zmení, stlačte tlačidlo oka a vyberte <strong>Watch changes</strong>: určte, ktoré zmeny sa počítajú, a či vám napísať správu, alebo povedať agentovi."
+    ],
+    "figure": {
+      "alt": "Záznam osoby v CRM s jej údajmi, fázou životného cyklu, nadväzujúcimi krokmi a poslednou poznámkou.",
+      "caption": "Záznam osoby: kto je, čo sa stalo a čo nasleduje."
+    }
+  },
+  "businesses": {
+    "title": "Firmy a prevádzky",
+    "text": [
+      "Prejdite na <strong>Businesses</strong> › <strong>All</strong> a stlačte <strong>Add business</strong>. Záznam firmy má <strong>Details</strong>, <strong>Next steps</strong>, <strong>People</strong>, <strong>Locations</strong> a <strong>Relationships</strong>. Pod <strong>Locations</strong> zaznamenáte obchod, kanceláriu alebo prevádzku s adresou a telefónom cez <strong>Add location</strong>."
+    ]
+  },
+  "tidy": {
+    "title": "Udržiavanie záznamov v poriadku",
+    "items": [
+      "<strong>Not in your CRM yet</strong> zobrazuje ľudí, ktorí vám napísali, ale nemajú záznam. Stlačte <strong>Link</strong> a priraďte ich k správnej osobe, alebo <strong>Create person</strong>.",
+      "<strong>Merge suggestions</strong> ukazuje dva kontakty, ktoré vyzerajú ako tá istá osoba, s dôvodom — rovnaký telefón, rovnaký e-mail, rovnaké meno. Stlačte <strong>Review</strong>, vyberte, ktorý ponechať, a <strong>Merge</strong>; <strong>Unmerge</strong> to vráti späť. <strong>Not the same</strong> návrh zruší.",
+      "Keď zákazník v správe spomenie nový údaj — nového kolegu, telefónne číslo —, blok <strong>Found in this message</strong> ponúkne jeho pridanie. Stlačte <strong>Add</strong>, alebo ho zavrite.",
+      "<strong>Fields</strong> hore na stránkach ľudí a firiem umožňuje vlastníkovi tímu alebo správcovi pridať vlastné polia, napríklad číslo členstva alebo dátum zmluvy."
+    ]
+  },
+  "words": {
+    "title": "Čo znamenajú pojmy",
+    "terms": [
+      {
+        "term": "Contact (Kontakt)",
+        "meaning": "Ktokoľvek, kto napísal na pripojený kanál, alebo koho ste pridali."
+      },
+      {
+        "term": "People (Ľudia)",
+        "meaning": "Všetci v CRM, s e-mailami a číslami, z ktorých píšu."
+      },
+      {
+        "term": "Not in your CRM yet (Zatiaľ nie je v CRM)",
+        "meaning": "Niekto, kto napísal na kanál, ale v CRM zatiaľ nemá záznam osoby."
+      },
+      {
+        "term": "Business (Firma)",
+        "meaning": "Firma, ktorej predávate: potenciálny alebo existujúci klient."
+      },
+      {
+        "term": "Location (Prevádzka)",
+        "meaning": "Miesto, ktoré firma má: obchod, kancelária, prevádzka."
+      },
+      {
+        "term": "Lifecycle stage (Fáza životného cyklu)",
+        "meaning": "Kde je osoba, od potenciálneho po klienta, podľa fáz vášho CRM."
+      },
+      {
+        "term": "Merge suggestions (Návrhy na zlúčenie)",
+        "meaning": "Dva kontakty, ktoré môžu byť tá istá osoba."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobré vedieť",
+    "items": [
+      "Zoznamy a kontakty patria vybranému tímu. Iný tím vo vašej organizácii ich nevidí.",
+      "Zlúčenie kontaktov vyžaduje správcu každého kanála, cez ktorý kontakty prišli.",
+      "Import nikomu nepíše. Marketing osloví ľudí, až keď je ich súhlas potvrdený v ich zázname.",
+      "Sledovanie záznamu používa kredity vášho tímu na kontrolu zmien, ako prichádzajú."
+    ]
+  }
+}

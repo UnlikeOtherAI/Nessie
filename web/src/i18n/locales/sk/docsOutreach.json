@@ -1,0 +1,130 @@
+{
+  "purpose": {
+    "title": "Na čo to slúži",
+    "text": [
+      "Dva spôsoby, ako písať mnohým zákazníkom bez toho, aby niekto štyridsaťkrát písal tú istú správu. <strong>outreach batch</strong> je jedna krátka správa pre každého na kontaktnom zozname, cez jeden textový alebo e-mailový kanál, skontrolovaná a odoslaná raz. <strong>Outbox</strong> obsahuje správy, ktoré agent napísal pre každého človeka zvlášť, napríklad úvod pre každú kaviareň, ktorú našiel, a vy ich kontrolujete jednu po druhej.",
+      "Nič sa neodošle, kým osoba nestlačí Send alebo nenaplánuje odoslanie. Pre navrhnutý e-mail pre celý zoznam namiesto toho použite <newsletters>newsletter</newsletters>."
+    ]
+  },
+  "where": {
+    "title": "Kde to nájdete",
+    "items": [
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Batches</strong> zobrazuje každú dávku, s <strong>New batch</strong> hore.",
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong> obsahuje texty, ktoré váš tím opakovane používa.",
+      "Otvorte kontaktný zoznam pod <strong>Contacts</strong> a stlačte <strong>Message this list…</strong>, čím začnete dávku pre tento zoznam. Na úzkej obrazovke je to pod <strong>More</strong>.",
+      "<strong>Clients</strong> › <strong>Outbox</strong> je nad schránkou Inbox: <strong>To review</strong>, <strong>Scheduled</strong>, <strong>With the agent</strong>, <strong>Sent</strong> a <strong>Skipped</strong>.",
+      "Keď agent pripravil správy, jeho karta vo vašom rozhovore obsahuje <strong>Review in the Outbox</strong>."
+    ]
+  },
+  "before": {
+    "title": "Než začnete",
+    "items": [
+      "Textový alebo e-mailový kanál pripojený ku Clients a oprávnenie na odpovedanie na ňom. Pozrite si <channels>Zákaznícke kanály</channels>.",
+      "Kontaktný zoznam s ľuďmi, ktorých chcete osloviť. Pozrite si <lists>Kontakty a CRM</lists>.",
+      "Pre marketingové správy: súhlas potvrdený v zázname každej osoby. Ľudia bez neho sú za vás vynechaní."
+    ]
+  },
+  "batch": {
+    "title": "Odoslanie správy zoznamu",
+    "steps": [
+      "Prejdite na <strong>Clients</strong> › <strong>Outreach</strong> a stlačte <strong>New batch</strong>.",
+      "Dajte jej <strong>Name</strong>. Vidí ju iba váš tím.",
+      "V časti <strong>Send from</strong> vyberte kanál a v časti <strong>To</strong> kontaktný zoznam.",
+      "Vyberte <strong>Purpose</strong>. <strong>Marketing</strong> osloví len ľudí, ktorých súhlas s marketingom je potvrdený. <strong>Service</strong> slúži na informácie, ktoré ľudia potrebujú vedieť, napríklad o zatvorení, a nikdy nikoho nezasiahne, kto odpovedal STOP.",
+      "Vyberte schválenú šablónu, alebo zvoľte <strong>Write my own message</strong> a napíšte ju. E-mail potrebuje aj <strong>Subject</strong>. Pridajte pole, napríklad meno, a každý dostane vlastnú verziu.",
+      "Stlačte <strong>Create draft</strong>. Otvorí sa stránka dávky a každú zmenu ukladá hneď, ako ju urobíte.",
+      "Aby ste každému napísali v jeho jazyku, zapnite <strong>Translate for each person</strong>. Pod <strong>When</strong> vyberte <strong>As soon as I press Send</strong>, alebo <strong>At a time I choose</strong>.",
+      "Stlačte <strong>Review…</strong>. Nessie prečíta zoznam a ukáže, kto dostane správu, komu nepôjde a prečo, jednu ukážku v každom jazyku a odhadovanú cenu.",
+      "Stlačte <strong>Send to … people</strong>, alebo <strong>Schedule for … people</strong>, ak ste zvolili čas."
+    ],
+    "after": "Správy odchádzajú niekoľko za minútu a stránku môžete opustiť. Každá je bežný rozhovor, takže odpoveď príde do schránky Clients, označená dávkou, z ktorej pochádza.",
+    "figure": {
+      "alt": "Dialóg kontroly a odoslania dávky s kanálom, príjemcami, ľuďmi, ktorí sú vynechaní, a ukážkovou správou v každom jazyku.",
+      "caption": "Kontrola ukáže presne, čo každý jazyk povie a kto je vynechaný, skôr než čokoľvek odíde."
+    }
+  },
+  "delivery": {
+    "title": "Sledovanie dávky počas odosielania",
+    "text": [
+      "Otvorte dávku z <strong>Batches</strong>. Stránka počíta, koľko správ odišlo, dostalo odpoveď, zlyhalo, nebolo odoslaných a je nepotvrdených, a <strong>Recipients</strong> zobrazuje každého človeka a to, čo sa s ním stalo. <strong>Show recipients</strong> zúži zoznam a riadok otvorí rozhovor danej osoby.",
+      "Ak sa odosielanie zastaví — napríklad nie je dosť textových kreditov —, stránka povie prečo. Opravte to a stlačte <strong>Resume</strong>. Pozastavenie kvôli limitu poskytovateľa pokračuje samo. Dávku zastavíte cez <strong>More</strong> › <strong>Stop sending</strong>; správy, ktoré už odišli, sa nedajú vziať späť."
+    ]
+  },
+  "templates": {
+    "title": "Uchovávanie textov v šablónach",
+    "steps": [
+      "Prejdite na <strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong> a stlačte <strong>New template</strong>.",
+      "Vyplňte <strong>Name</strong>, <strong>What it is for</strong> a <strong>Written first in</strong> a potom stlačte <strong>Create template</strong>.",
+      "Napíšte text pre každý kanál. Text môže mať až 1 600 znakov; e-mail má predmet a správu.",
+      "Stlačte <strong>Add a language</strong>, alebo na prvom jazyku použite <strong>Translate…</strong> a pridajte ostatné.",
+      "Pri WhatsApp otvorte ponuku textu a vyberte <strong>Submit for approval</strong>. Meta skontroluje každý text pre WhatsApp, skôr než môže otvoriť rozhovor."
+    ],
+    "after": "Šablónu možno vložiť do odpovede v schránke Inbox cez <strong>Insert template</strong>."
+  },
+  "outbox": {
+    "title": "Kontrola toho, čo agent pripravil",
+    "steps": [
+      "V rozhovore s agentom na textovom alebo e-mailovom kanáli ho požiadajte, aby pre vás pripravil správy na kontrolu namiesto ich odoslania.",
+      "Agent zverejní kartu s počtom pripravených správ. Stlačte <strong>Review in the Outbox</strong>, alebo otvorte <strong>Clients</strong> › <strong>Outbox</strong> › <strong>To review</strong>.",
+      "Otvorte správu. <strong>Why this message</strong> ukazuje, komu je určená, prečo ju agent vybral a aké dôkazy našiel.",
+      "Ak chcete, upravte predmet alebo text. <strong>Undo my edits</strong> vráti verziu agenta.",
+      "Stlačte <strong>Send email</strong> alebo <strong>Send text</strong>, alebo <strong>Schedule…</strong>, ak ju chcete odoslať neskôr. Otvorí sa ďalšia správa."
+    ],
+    "after": "Nie je to správne? <strong>Send back to agent…</strong> požiada o prepísanie s vašou poznámkou, ktorá sa môže uplatniť na každú správu z tej istej požiadavky. <strong>Skip</strong> odloží jednu správu; <strong>Review again</strong> ju vráti späť.",
+    "figure": {
+      "alt": "Outbox so zoznamom pripravených e-mailov na kontrolu a jedným otvoreným vedľa, ktorý ukazuje, prečo agent vybral danú osobu.",
+      "caption": "Každá pripravená správa nesie dôvody a dôkazy agenta, takže sa môžete rozhodnúť rýchlo."
+    }
+  },
+  "words": {
+    "title": "Čo znamenajú pojmy",
+    "terms": [
+      {
+        "term": "Draft (Koncept)",
+        "meaning": "Dávka v príprave. Nič sa neodosiela."
+      },
+      {
+        "term": "Proposed (Navrhnutá)",
+        "meaning": "Agent dávku napísal a čaká, kým ju osoba schváli."
+      },
+      {
+        "term": "Scheduled (Naplánovaná)",
+        "meaning": "Dávka odíde v zobrazený čas. Ak chcete čokoľvek zmeniť, zrušte ju."
+      },
+      {
+        "term": "Sending (Odosiela sa)",
+        "meaning": "Správy odchádzajú niekoľko za minútu."
+      },
+      {
+        "term": "Paused (Pozastavená)",
+        "meaning": "Odosielanie sa zastavilo. Stránka hovorí, či čaká na vás, alebo pokračuje samo."
+      },
+      {
+        "term": "Not sent (Neodoslané)",
+        "meaning": "Osoba zo zoznamu bola vynechaná, s dôvodom: odpovedala STOP, chýba súhlas, chýba číslo, alebo dávka prišla za posledných 24 hodín."
+      },
+      {
+        "term": "Unconfirmed (Nepotvrdené)",
+        "meaning": "Poskytovateľ správu prijal, ale nikdy nepovedal, či dorazila. Neodosiela sa znova, takže nikto ju nedostane dvakrát."
+      },
+      {
+        "term": "To review (Na kontrolu)",
+        "meaning": "Pripravená správa čakajúca na osobu v Outbox."
+      },
+      {
+        "term": "With the agent (U agenta)",
+        "meaning": "Správa, ktorú ste vrátili s poznámkou, čaká na prepísanie agentom."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobré vedieť",
+    "items": [
+      "Jedna dávka osloví najviac 500 ľudí a nikto nedostane viac než jednu dávku za 24 hodín.",
+      "Marketingové textové správy dostanú riadok na odhlásenie a marketingové e-maily odkaz na odhlásenie, pridané za vás.",
+      "Keď agent navrhne dávku, správca tohto kanála ju schváli z karty vo svojom rozhovore.",
+      "Dávky WhatsApp môžete nastaviť a dať schváliť ich šablóny, ale dávky WhatsApp zatiaľ nie sú doručované. Zatiaľ použite text alebo e-mail.",
+      "Outbox funguje pre textové a e-mailové kanály. Personal Assistant nepripravuje správy do Outboxu; pripravuje ich agent na kanáli."
+    ]
+  }
+}

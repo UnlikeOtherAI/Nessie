@@ -1,0 +1,118 @@
+{
+  "purpose": {
+    "title": "A cosa serve",
+    "text": [
+      "Una newsletter è un’email progettata, inviata una volta a un elenco di contatti, dalla tua casella. La costruisci con dei blocchi, la provi nella tua posta, la invii o la programmi, e vedi chi l’ha aperta, su cosa ha cliccato e chi si è cancellato.",
+      "I moduli di iscrizione e i moduli di contatto sono il modo in cui le persone entrano nei tuoi elenchi dal tuo sito web. Un agente può preparare una campagna per te, ma solo una persona la invia."
+    ]
+  },
+  "where": {
+    "title": "Dove trovarlo",
+    "items": [
+      "<strong>Clienti</strong> › <strong>Newsletter</strong> ha quattro righe: <strong>Campagne</strong>, <strong>Rendimento</strong>, <strong>Moduli di iscrizione</strong> e <strong>Impostazioni</strong>.",
+      "<strong>Clienti</strong> › <strong>Contatti</strong> › <strong>Moduli di contatto</strong> raccoglie i moduli attraverso cui ti scrivono.",
+      "Apri un elenco di contatti e premi <strong>Invia una newsletter a questo elenco</strong> oppure <strong>Modulo di iscrizione per questo elenco</strong>, e l’elenco è già scelto."
+    ]
+  },
+  "before": {
+    "title": "Prima di iniziare",
+    "items": [
+      "Una casella del team da cui inviare, collegata in <strong>Admin</strong> › <strong>Indirizzi email</strong>. Le risposte tornano lì.",
+      "Un elenco di contatti. Vedi <lists>Contatti e CRM</lists>.",
+      "Il tuo indirizzo postale in <strong>Newsletter</strong> › <strong>Impostazioni</strong> › <strong>Invio</strong>. Viene stampato nel piè di pagina di ogni email."
+    ]
+  },
+  "campaign": {
+    "title": "Scrivere e inviare una campagna",
+    "steps": [
+      "Vai su <strong>Clienti</strong> › <strong>Newsletter</strong> › <strong>Campagne</strong> e premi <strong>Nuova campagna</strong>.",
+      "Dalle un <strong>Nome</strong> per il tuo team, scegli a chi <strong>Invia a</strong>, scegli un layout o un design sotto <strong>Parti da</strong> e premi <strong>Crea campagna</strong>.",
+      "La pagina della campagna elenca ciò che manca ancora sotto <strong>Controlla prima di inviare</strong>. Scegli l’indirizzo in <strong>Da</strong> e scrivi l’<strong>Oggetto</strong> e il <strong>Testo di anteprima</strong>.",
+      "Premi <strong>Scrivi l’email</strong>. Si apre l’editor.",
+      "Aggiungi blocchi — <strong>Titolo</strong>, <strong>Testo</strong>, <strong>Immagine</strong>, <strong>Pulsante</strong>, <strong>Colonne</strong> e altri — e imposta caratteri e colori sotto <strong>Stile dell’email</strong>. Si salva man mano. Premi <strong>Fine</strong> per tornare indietro.",
+      "Premi <strong>Invia un test alla mia casella</strong> e leggila come la leggerà un destinatario.",
+      "Premi <strong>Invia…</strong>. Nessie legge l’elenco e ti dice chi resta escluso e perché. Premi <strong>Invia a … persone</strong>, oppure usa <strong>Programma…</strong> per scegliere un orario."
+    ],
+    "after": "Le email partono a circa venti al minuto. Un’email inviata non si può ritirare, e una campagna inviata non si può modificare; usa <strong>Duplica</strong> per iniziarne una nuova a partire da essa.",
+    "figure": {
+      "alt": "L’editor di newsletter con un’email composta da un titolo, un’immagine, un testo e un pulsante, e l’elenco dei blocchi accanto.",
+      "caption": "L’editor: i blocchi a sinistra, l’email com’è davvero al centro."
+    }
+  },
+  "report": {
+    "title": "Vedere come è andata una campagna",
+    "text": [
+      "Apri una campagna inviata. <strong>Panoramica</strong> mostra quanti hanno aperto, cliccato, si sono cancellati e quanti sono rimbalzati, ciascun dato confrontato con la tua media, le prime 24 ore, quali link sono stati cliccati e perché le persone se ne sono andate. <strong>Destinatari</strong> elenca ogni persona e cosa ha fatto, e <strong>Mostra</strong> restringe l’elenco a, per esempio, tutti quelli che non hanno aperto.",
+      "<strong>Reinvia…</strong> invia di nuovo la campagna a chi è entrato nell’elenco da allora, o a chi non l’ha aperta. <strong>Newsletter</strong> › <strong>Rendimento</strong> confronta tutte le tue campagne in un periodo a tua scelta."
+    ],
+    "figure": {
+      "alt": "Il rapporto di una campagna inviata, con riquadri per aperture, clic, cancellazioni e rimbalzi, e un grafico delle prime 24 ore.",
+      "caption": "Il rapporto confronta ogni campagna con la tua media."
+    }
+  },
+  "followUp": {
+    "title": "Lasciare che un agente faccia il follow-up",
+    "text": [
+      "Su una campagna, <strong>Chi fa il follow-up</strong> indica un agente, oppure <strong>Nessuno</strong>. L’agente viene a sapere, a gruppi, chi ha aperto, cliccato o si è cancellato, e può scrivere loro. Tutto ciò che vuole inviare aspetta l’approvazione di una persona. Imposta un valore predefinito per tutte le newsletter, o uno per elenco, in <strong>Impostazioni</strong> › <strong>Chi fa il follow-up</strong>."
+    ]
+  },
+  "signup": {
+    "title": "Raccogliere iscrizioni sul tuo sito web",
+    "steps": [
+      "Vai su <strong>Newsletter</strong> › <strong>Moduli di iscrizione</strong> e premi <strong>Nuovo modulo di iscrizione</strong>.",
+      "Scegli l’elenco in cui entrano gli iscritti sotto <strong>Le persone entrano in</strong> — o lascia che il modulo abbia un suo nuovo elenco — e la <strong>Lingua</strong>. Premi <strong>Crea il modulo</strong>.",
+      "Nella scheda <strong>Modulo</strong>, scrivi cosa dice il modulo, aggiungi un campo per nome o cognome se vuoi, scegli un <strong>Aspetto</strong> e seleziona la casella da cui parte l’email di conferma.",
+      "In <strong>Aggiungi al tuo sito</strong>, premi <strong>Copia il codice</strong> e incollalo nel tuo sito web, oppure condividi il <strong>Link al modulo</strong> ospitato da Nessie."
+    ],
+    "after": "Ogni iscrizione viene confermata via email prima di contare, così nessuno viene aggiunto perché un altro ha digitato il suo indirizzo. La scheda <strong>Iscrizioni</strong> mostra ciascuna, segnala quelle usa e getta o sospette e può reinviare la conferma."
+  },
+  "contact": {
+    "title": "Ricevere messaggi con un modulo di contatto",
+    "steps": [
+      "Vai su <strong>Contatti</strong> › <strong>Moduli di contatto</strong> e premi <strong>Nuovo modulo di contatto</strong>.",
+      "Scegli l’elenco in cui entrano le persone e la <strong>Lingua</strong>, poi premi <strong>Crea il modulo</strong>.",
+      "Nella scheda <strong>Modulo</strong>, imposta i <strong>Campi</strong> — email, nome, telefono, messaggio, scelte, caselle da spuntare — e, sotto <strong>Avvisa questa casella</strong>, scegli chi riceve un’email per ogni messaggio.",
+      "Copia il codice da <strong>Aggiungi al tuo sito</strong>, oppure condividi il link."
+    ],
+    "after": "Ogni messaggio viene conservato nella scheda <strong>Messaggi</strong>, e la persona viene abbinata a una scheda del tuo CRM o aggiunta come nuova. La casella del marketing non è mai obbligatoria. Chi la spunta riceve un’email di conferma, e le campagne lo raggiungono solo dopo la conferma."
+  },
+  "words": {
+    "title": "Cosa significano le parole",
+    "terms": [
+      {
+        "term": "Bozza",
+        "meaning": "Una campagna in scrittura. Si salva da sola e non viene inviato nulla."
+      },
+      {
+        "term": "Programmata",
+        "meaning": "Parte all’ora indicata. <strong>Annulla programmazione</strong> la riporta a bozza."
+      },
+      {
+        "term": "Invio in corso",
+        "meaning": "Sta partendo, con quante ne sono già partite."
+      },
+      {
+        "term": "In pausa",
+        "meaning": "Il tuo provider di posta ha chiesto una pausa, oppure la casella non era raggiungibile. La pagina dice quando riprende."
+      },
+      {
+        "term": "Escluse",
+        "meaning": "Nell’elenco ma senza invio: cancellati, marketing rifiutato, già rimbalzati, senza indirizzo, o indirizzo duplicato."
+      },
+      {
+        "term": "Accetta iscrizioni",
+        "meaning": "Il modulo di iscrizione funziona. Si ferma se non ha un elenco o una casella per la conferma."
+      }
+    ]
+  },
+  "good": {
+    "title": "Da sapere",
+    "items": [
+      "Ogni email ha un piè di pagina con un link per cancellarsi dall’elenco e da tutte le newsletter del tuo team. La cancellazione è immediata.",
+      "L’email viene inviata nella lingua in cui la scrivi. Solo il piè di pagina segue la lingua impostata per il mittente.",
+      "Chiunque nel team può scrivere e inviare agli elenchi del team, da una casella da cui può inviare.",
+      "Le immagini vengono da una sola cartella di Documenti, che scegli in <strong>Impostazioni</strong> › <strong>Immagini</strong>.",
+      "Per fermare i bot sui tuoi moduli, aggiungi Cloudflare Turnstile o hCaptcha in <strong>Impostazioni</strong> › <strong>Protezione dallo spam</strong>."
+    ]
+  }
+}

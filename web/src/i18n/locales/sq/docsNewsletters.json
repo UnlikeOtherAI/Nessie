@@ -1,0 +1,118 @@
+{
+  "purpose": {
+    "title": "Për çfarë është",
+    "text": [
+      "Një buletin është një email i dizajnuar, i dërguar një herë në një listë kontaktesh, nga kutia juaj postare. E ndërtoni nga blloqe, e testoni në kutinë tuaj hyrëse, e dërgoni ose e planifikoni, dhe shihni kush e hapi, çfarë klikoi dhe kush u largua.",
+      "Formularët e regjistrimit dhe formularët e kontaktit janë mënyra se si njerëzit hyjnë në listat tuaja nga faqja juaj. Një agjent mund të përgatisë një fushatë për ju, por vetëm një person e dërgon."
+    ]
+  },
+  "where": {
+    "title": "Ku e gjeni",
+    "items": [
+      "<strong>Clients</strong> › <strong>Newsletter</strong> ka katër rreshta: <strong>Campaigns</strong>, <strong>Performance</strong>, <strong>Signup forms</strong> dhe <strong>Settings</strong>.",
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>Contact forms</strong> mban formularët me të cilët ju shkruajnë njerëzit.",
+      "Hapni një listë kontaktesh dhe shtypni <strong>Send a newsletter to this list</strong> ose <strong>Signup form for this list</strong>, dhe lista është tashmë e zgjedhur."
+    ]
+  },
+  "before": {
+    "title": "Para se të filloni",
+    "items": [
+      "Një kuti postare e ekipit për të dërguar, e lidhur te <strong>Admin</strong> › <strong>Email addresses</strong>. Përgjigjet kthehen te ajo.",
+      "Një listë kontaktesh. Shihni <lists>Kontaktet dhe CRM</lists>.",
+      "Adresa juaj postare te <strong>Newsletter</strong> › <strong>Settings</strong> › <strong>Sending</strong>. Shtypet në fundin e çdo emaili."
+    ]
+  },
+  "campaign": {
+    "title": "Shkruani dhe dërgoni një fushatë",
+    "steps": [
+      "Shkoni te <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Campaigns</strong> dhe shtypni <strong>New campaign</strong>.",
+      "Jepni një <strong>Name</strong> për ekipin tuaj, zgjidhni kujt t'i <strong>Send to</strong>, zgjidhni një shabllon ose dizajn te <strong>Start from</strong>, dhe shtypni <strong>Create campaign</strong>.",
+      "Faqja e fushatës liston çfarë mungon te <strong>Check before sending</strong>. Zgjidhni adresën <strong>From</strong> dhe shkruani <strong>Subject</strong> dhe <strong>Preview text</strong>.",
+      "Shtypni <strong>Write the email</strong>. Hapet ndërtuesi.",
+      "Shtoni blloqe — <strong>Heading</strong>, <strong>Text</strong>, <strong>Picture</strong>, <strong>Button</strong>, <strong>Columns</strong> dhe të tjera — dhe vendosni fontet dhe ngjyrat te <strong>Email style</strong>. Ruhet ndërsa punoni. Shtypni <strong>Done</strong> për t'u kthyer.",
+      "Shtypni <strong>Send a test to my inbox</strong> dhe lexojeni si do ta lexojë marrësi.",
+      "Shtypni <strong>Send…</strong>. Nessie lexon listën dhe ju tregon kush mbetet jashtë dhe pse. Shtypni <strong>Send to … people</strong>, ose përdorni <strong>Schedule…</strong> për të zgjedhur një orë."
+    ],
+    "after": "Emailet dalin me rreth njëzet në minutë. Një email i dërguar nuk mund të tërhiqet, dhe një fushatë e dërguar nuk mund të ndryshohet; përdorni <strong>Duplicate</strong> për të filluar një të re prej saj.",
+    "figure": {
+      "alt": "Ndërtuesi i buletinit me një email të përbërë nga një titull, një foto, tekst dhe një buton, dhe lista e blloqeve pranë.",
+      "caption": "Ndërtuesi: blloqet në të majtë, emaili siç do të duket në mes."
+    }
+  },
+  "report": {
+    "title": "Shihni si shkoi një fushatë",
+    "text": [
+      "Hapni një fushatë të dërguar. <strong>Overview</strong> tregon sa e hapën, klikuan, çabonuan dhe u kthyen si të pa dorëzuar, secili krahasuar me mesataren tuaj, 24 orët e para, cilat lidhje u klikuan dhe pse u larguan njerëzit. <strong>Recipients</strong> liston çdo person dhe çfarë bëri, dhe <strong>Show</strong> e ngushton, p.sh. te të gjithë ata që nuk e hapën.",
+      "<strong>Resend…</strong> e dërgon përsëri fushatën te ata që u bashkuan me listën që atëherë, ose te ata që nuk e hapën. <strong>Newsletter</strong> › <strong>Performance</strong> krahason të gjitha fushatat tuaja për një periudhë që zgjidhni."
+    ],
+    "figure": {
+      "alt": "Raporti i një fushate të dërguar, me pllaka për hapje, klikime, çabonime dhe të pa dorëzuar, dhe një grafik i 24 orëve të para.",
+      "caption": "Raporti krahason çdo fushatë me mesataren tuaj."
+    }
+  },
+  "followUp": {
+    "title": "Lejoni një agjent të bëjë ndjekjen",
+    "text": [
+      "Te një fushatë, <strong>Who follows up</strong> emëron një agjent, ose <strong>Nobody</strong>. Agjenti mëson kush e hapi, klikoi ose çabonoi, një grup në të njëjtën kohë, dhe mund t'u shkruajë atyre. Çdo gjë që dëshiron të dërgojë pret që një person ta miratojë. Vendosni një parazgjedhje për çdo buletin, ose një për çdo listë, te <strong>Settings</strong> › <strong>Who follows up</strong>."
+    ]
+  },
+  "signup": {
+    "title": "Mblidhni regjistrime në faqen tuaj",
+    "steps": [
+      "Shkoni te <strong>Newsletter</strong> › <strong>Signup forms</strong> dhe shtypni <strong>New signup form</strong>.",
+      "Zgjidhni listën ku bashkohen njerëzit te <strong>People join</strong> — ose lëreni formularin të ketë listën e vet të re — dhe <strong>Language</strong>. Shtypni <strong>Create form</strong>.",
+      "Te skeda <strong>Form</strong>, shkruani çfarë thotë formulari, shtoni një fushë për emrin ose mbiemrin nëse dëshironi, zgjidhni një <strong>Look</strong> dhe zgjidhni kutinë postare nga e cila vjen emaili i konfirmimit.",
+      "Te <strong>Add to your site</strong>, shtypni <strong>Copy code</strong> dhe ngjiteni në faqen tuaj, ose ndani <strong>Link to the form</strong> që pret Nessie."
+    ],
+    "after": "Çdo regjistrim konfirmohet me email para se të numërohet, kështu që askush nuk shtohet sepse dikush tjetër shkroi adresën e tij. Skeda <strong>Signups</strong> shfaq çdo regjistrim, shënon ato të përkohshme ose të dyshimta, dhe mund ta ridërgojë konfirmimin."
+  },
+  "contact": {
+    "title": "Merrni mesazhe me një formular kontakti",
+    "steps": [
+      "Shkoni te <strong>Contacts</strong> › <strong>Contact forms</strong> dhe shtypni <strong>New contact form</strong>.",
+      "Zgjidhni listën ku bashkohen njerëzit dhe <strong>Language</strong>, pastaj shtypni <strong>Create form</strong>.",
+      "Te skeda <strong>Form</strong>, vendosni <strong>Fields</strong> — email, emër, telefon, mesazh, zgjedhje, kuadrate për t'u zgjedhur — dhe nën <strong>Tell this mailbox</strong>, zgjidhni kush merr një email për çdo mesazh.",
+      "Kopjoni kodin nga <strong>Add to your site</strong>, ose ndajeni lidhjen."
+    ],
+    "after": "Çdo mesazh ruhet te skeda <strong>Messages</strong>, dhe personi përputhet me një regjistrim në CRM-në tuaj ose shtohet si i ri. Kuadrati i marketingut nuk kërkohet kurrë. Kushdo që e zgjedh merr një email konfirmimi, dhe fushatat i arrijnë vetëm pasi ai konfirmon."
+  },
+  "words": {
+    "title": "Çfarë do të thotë fjala",
+    "terms": [
+      {
+        "term": "Draft (draft)",
+        "meaning": "Një fushatë që po shkruhet. Ruhet vetvetiu dhe nuk dërgohet asgjë."
+      },
+      {
+        "term": "Scheduled (e planifikuar)",
+        "meaning": "Del në orën e treguar. <strong>Unschedule</strong> e kthen në draft."
+      },
+      {
+        "term": "Sending (duke u dërguar)",
+        "meaning": "Po del, me sa kanë dalë deri tani."
+      },
+      {
+        "term": "Paused (e pezulluar)",
+        "meaning": "Ofruesi juaj i postës kërkoi një pauzë, ose kutia postare nuk u arrit. Faqja thotë kur vazhdon."
+      },
+      {
+        "term": "Left out (lënë jashtë)",
+        "meaning": "Në listë, por jo e dërguar: çabonuar, refuzoi marketingun, u kthye më parë, nuk ka adresë, ose adresë e dyfishtë."
+      },
+      {
+        "term": "Taking signups (pranon regjistrime)",
+        "meaning": "Formulari i regjistrimit funcionon. Ndalon kur nuk ka listë ose kuti postare për konfirmimin."
+      }
+    ]
+  },
+  "good": {
+    "title": "Mirë është ta dini",
+    "items": [
+      "Çdo email ka në fund një lidhje çabonimi për listën dhe për çdo buletin të ekipit tuaj. Çabonimi funksionon menjëherë.",
+      "Emaili dërgohet në gjuhën në të cilën e shkruani. Vetëm fundi ndjek gjuhën e vendosur për dërguesin.",
+      "Kushdo në ekip mund të shkruajë dhe të dërgojë te listat e ekipit, nga një kuti postare nga e cila lejohet të dërgojë.",
+      "Fotot vijnë nga një dosje e Documents, që zgjidhni te <strong>Settings</strong> › <strong>Pictures</strong>.",
+      "Për të ndaluar bot-et në formularët tuaj, shtoni Cloudflare Turnstile ose hCaptcha te <strong>Settings</strong> › <strong>Spam protection</strong>."
+    ]
+  }
+}

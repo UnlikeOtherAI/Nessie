@@ -36,7 +36,7 @@
         },
         "crm": {
           "label": "CRM e canais de clientes",
-          "summary": "Números de telefone, WhatsApp, SMS, caixas de correio partilhadas, newsletters e redes sociais."
+          "summary": "Chat do site, texto, caixas partilhadas, newsletters, redes sociais."
         },
         "employees": {
           "label": "Colaboradores digitais",
@@ -130,8 +130,33 @@
     },
     "crm": {
       "navLabel": "CRM e canais de clientes",
-      "title": "CRM, números de telefone e todos os canais de clientes",
-      "summary": "Um CRM para pessoas e agentes, com números de telefone, WhatsApp, SMS, caixas de correio partilhadas, newsletters e redes sociais."
+      "title": "Um CRM e todos os canais de clientes, partilhados com os seus agentes",
+      "summary": "Um CRM para pessoas e agentes, com chat do site, mensagens de texto, Facebook, Instagram, caixas de correio partilhadas, newsletters e redes sociais."
+    },
+    "docsClients": {
+      "navLabel": "Caixa de entrada do Clients",
+      "title": "Responder a clientes na caixa de entrada do Clients",
+      "summary": "Responda, atribua e resolva conversas de clientes de todos os canais, com os seus agentes ao lado."
+    },
+    "docsCrm": {
+      "navLabel": "Contactos e o CRM",
+      "title": "Contactos e o CRM",
+      "summary": "Adicione e importe contactos, mantenha listas e trabalhe os registos das pessoas e empresas que atende."
+    },
+    "docsChannels": {
+      "navLabel": "Canais de clientes",
+      "title": "Ligar canais de clientes",
+      "summary": "Traga o chat do site, o Facebook, o Instagram, o email partilhado e as mensagens de texto para o Clients, e escolha quem responde."
+    },
+    "docsNewsletters": {
+      "navLabel": "Newsletters e formulários",
+      "title": "Newsletters, formulários de inscrição e formulários de contacto",
+      "summary": "Crie e envie uma newsletter para uma lista de contactos, veja como correu, e recolha inscrições e mensagens no seu site."
+    },
+    "docsOutreach": {
+      "navLabel": "Envios em massa e a Outbox",
+      "title": "Envios em massa e a Outbox",
+      "summary": "Envie uma mensagem a uma lista inteira por texto ou email, e verifique as mensagens que os agentes prepararam antes de saírem."
     },
     "employees": {
       "navLabel": "Colaboradores digitais",

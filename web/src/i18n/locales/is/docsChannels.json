@@ -1,0 +1,123 @@
+{
+  "purpose": {
+    "title": "Til hvers það er",
+    "text": [
+      "Rás er vistfang sem viðskiptavinir þínir skrifa á: spjallbóla á vefsíðunni þinni, Facebook-síðan þín eða Instagram-aðgangur, sameiginlegt tölvupóstfang eða farsímanúmer. Tengdu hana einu sinni og skilaboðin berast í Clients-pósthólfið, þar sem teymið þitt og umboðsmennirnir sem þú setur á rásina svara þeim."
+    ]
+  },
+  "where": {
+    "title": "Hvar þú finnur það",
+    "items": [
+      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong> sýnir allar rásir, með <strong>Add channel</strong> efst.",
+      "Í Clients-valmyndinni hefur hver rás sína línu undir <strong>Inbox</strong> › <strong>Accounts</strong>.",
+      "Farsímanúmer eru undir <strong>Admin</strong> › <strong>Phone numbers</strong>, og sameiginleg tölvupóstföng undir <strong>Admin</strong> › <strong>Email addresses</strong>."
+    ]
+  },
+  "before": {
+    "title": "Áður en þú byrjar",
+    "items": [
+      "Að bæta við rás krefst eiganda eða stjórnanda stofnunarinnar.",
+      "Fyrir Facebook og Instagram: Facebook-síða sem þú stjórnar með verkefninu Messaging, og, fyrir Instagram, faglegur aðgangur tengdur þeirri síðu.",
+      "Fyrir tölvupóst: sameiginlegt teymisfang tengt undir <strong>Admin</strong> › <strong>Email addresses</strong>."
+    ]
+  },
+  "websiteChat": {
+    "title": "Settu spjall á vefsíðuna þína",
+    "steps": [
+      "Farðu í <strong>Channels</strong>, ýttu á <strong>Add channel</strong> og veldu <strong>Add website chat</strong>.",
+      "Gefðu því <strong>Name</strong>, bættu við vefsíðunni þinni ef þú vilt, og ýttu á <strong>Create</strong>. Hönnunarsíðan opnast með lifandi forskoðun.",
+      "Undir <strong>Make it yours</strong> velurðu lit, tákn, horn, texta á hnappi og velkomsskilaboð.",
+      "Undir <strong>Before they write</strong> ákveður þú hvort þú biðjir um nafn og tölvupóst, og hvort gestir verði að samþykkja skilmála þína.",
+      "Undir <strong>Who answers</strong> bætirðu við fólkinu sem svarar, og undir <strong>Answers from these folders</strong> þeim Documents-möppum sem umboðsmaðurinn má svara úr. Án möppu fer hvert spjall til teymisins þíns.",
+      "Undir <strong>Keep it safe</strong> bætirðu vefsíðunni þinni við undir <strong>Allowed websites</strong> og stillir hversu mörg sjálfvirk svör á dag hún má senda.",
+      "Undir <strong>Put it on your website</strong> ýtirðu á <strong>Copy code</strong> og límir línuna inn á vefsíðuna þína, rétt fyrir lokunarmerki body."
+    ],
+    "after": "Síðan sýnir <strong>Live on …</strong> þegar bólan hefur hlaðist á vefsíðuna þína. Skilaboð berast í Clients-pósthólfið.",
+    "figure": {
+      "alt": "Hönnunarsíða vefspjallsins, með skrefunum vinstra megin og lifandi forskoðun á spjallbólunni og glugganum hægra megin.",
+      "caption": "Hannaðu bóluna og sjáðu hana eins og gestir sjá hana, afritaðu síðan eina línu af kóða."
+    }
+  },
+  "meta": {
+    "title": "Tengdu Facebook og Instagram",
+    "steps": [
+      "Undir <strong>Add channel</strong> ýtirðu á <strong>Connect</strong> við <strong>Facebook &amp; Instagram</strong> og skráir þig inn með Facebook.",
+      "Aftur í Nessie merkirðu við <strong>Facebook messages</strong> og <strong>Instagram messages</strong> fyrir hverja síðu sem þú vilt.",
+      "Láttu <strong>Send replies from Nessie</strong> vera kveikt til að svara úr Inbox. Slökktu á því til að lesa aðeins í bili — og ef annað tól svarar þegar þessum aðgöngum, slökktu á því fyrst, svo viðskiptavinir fái ekki tvö svör.",
+      "Ýttu á hnappinn sem telur rásirnar sem þú merktir, til dæmis <strong>Connect 2 channels</strong>. Síða fyrstu rásarinnar opnast."
+    ],
+    "after": "Fyrir Instagram verðurðu að kveikja á <strong>Allow access to messages</strong> í Instagram-forritinu, undir skilaboðastjórnun, annars berast engin skilaboð. Nessie annast aðeins einkaskilaboð, ekki færslur eða athugasemdir."
+  },
+  "email": {
+    "title": "Svaraðu sameiginlegu tölvupóstfangi",
+    "steps": [
+      "Undir <strong>Add channel</strong> ýtirðu á <strong>Choose mailbox</strong> við <strong>Email</strong>, velur pósthólf teymisins og ýtir á <strong>Add mailbox</strong>. Allir í teyminu geta þá lesið sameiginlegu skilaboðin þess.",
+      "Rásin byrjar sem <strong>Read only</strong>. Þegar ekkert annað svarar úr því fangi lengur fyllirðu út <strong>Start sending from Nessie</strong> og ýtir á <strong>Activate sending</strong>.",
+      "Undir <strong>Reads incoming mail as</strong> velurðu einhvern sem verður áfram í teyminu; Nessie les pósthólfið með aðgangi hans."
+    ],
+    "after": "Í tölvupósti undirbýr umboðsmaður svör og manneskja ýtir alltaf á Send."
+  },
+  "sms": {
+    "title": "Bættu við farsímanúmeri",
+    "text": [
+      "Eigandi eða stjórnandi stofnunarinnar bætir við númeri undir <strong>Admin</strong> › <strong>Phone numbers</strong> › <strong>Add number</strong>: veldu fyrirtæki og land, sendu umsókn landsins og bíddu eftir samþykki, veldu síðan númer og greiddu fyrir það mánaðarlega. Veldu teymið sem notar það, og undir <strong>Where should incoming texts go?</strong> veldu <strong>Clients inbox</strong> eða umboðsmann.",
+      "Textaskilaboð eru greidd af fyrirframgreiddri inneign teymisins. Þjónninn þinn verður að hafa textaskilaboð uppsett; ef ekki segir síðan það."
+    ]
+  },
+  "agents": {
+    "title": "Veldu hver svarar",
+    "text": [
+      "Á síðu rásar sýnir <strong>Who can answer</strong> fólkið: <strong>Responder</strong> les og svarar, <strong>Manager</strong> ákveður einnig hver hefur aðgang og hvernig rásin er sett upp. Ýttu á <strong>Add a person</strong>, veldu <strong>Role</strong> og ýttu á <strong>Add access</strong>.",
+      "Undir <strong>Agents</strong> ýtirðu á <strong>Choose an agent</strong>, velur hlutverk hans og ýtir á <strong>Add agent</strong>. Einn umboðsmaður á hverja rás semur drög eða svarar. Hver sem er í teyminu getur tekið samtal yfir frá honum hvenær sem er."
+    ],
+    "figure": {
+      "alt": "Agents-hlutinn á síðu rásar, með umboðsmanni stilltum á að svara sjálfvirkt og hlutverkunum þremur til að velja úr.",
+      "caption": "Hver umboðsmaður á rás hefur eitt hlutverk, frá því að hjálpa þegar hann er beðinn til þess að svara sjálfvirkt."
+    }
+  },
+  "services": {
+    "title": "Leyfðu viðskiptavinum að biðja um hluti",
+    "text": [
+      "Þjónusta er eitthvað sem viðskiptavinur má biðja umboðsmann rásarinnar að gera, til dæmis panta borð eða fletta upp pöntun. Undir <strong>Services</strong> ýtirðu á <strong>Add service</strong>, gefur henni nafn, skrifar <strong>Steps</strong> hennar, skráir <strong>Details the customer gives</strong>, og velur hvað hún má nota og hvort hún flettir aðeins upp eða breytir einhverju. Merktu við <strong>A person approves each request</strong> til að sjá hverja beiðni áður en hún keyrir. Rásin þarf umboðsmann fyrst."
+    ]
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "terms": [
+      {
+        "term": "Helps when asked (Hjálpar þegar beðið er um)",
+        "meaning": "Umboðsmaðurinn les og semur drög þegar einhver biður um það. Manneskja samþykkir allt sem hann sendir."
+      },
+      {
+        "term": "Drafts for approval (Drög til samþykktar)",
+        "meaning": "Umboðsmaðurinn semur drög að svari við hverju nýju skilaboði. Manneskja samþykkir hvert þeirra."
+      },
+      {
+        "term": "Replies automatically (Svarar sjálfvirkt)",
+        "meaning": "Umboðsmaðurinn svarar nýjum skilaboðum á eigin spýtur."
+      },
+      {
+        "term": "On request · Draft (Eftir beiðni · Drög)",
+        "meaning": "Hlutverkin tvö í tölvupósti. Umboðsmaðurinn undirbýr svör; manneskja yfirfer þau og ýtir á Send."
+      },
+      {
+        "term": "Read only (Aðeins lestur)",
+        "meaning": "Skilaboð berast, en enginn getur svarað úr Nessie enn sem komið er."
+      },
+      {
+        "term": "Needs reconnecting (Þarf að tengjast aftur)",
+        "meaning": "Þjónustan tekur ekki lengur við aðgangi Nessie. Ýttu á <strong>Reconnect</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "WhatsApp er ekki enn fáanlegt sem Clients-rás.",
+      "Facebook og Instagram leyfa svar innan 24 klukkustunda frá síðustu skilaboðum viðskiptavinarins.",
+      "Umboðsmaður vefspjallsins les aðeins þær möppur sem þú valdir, hvað sem hann annars getur séð.",
+      "Umboðsmaður sendir mest 8 sjálfvirk svör á klukkustund og 30 á dag í eitt samtal.",
+      "Pósthólf sem þú tengir sem sjálfan þig með <strong>Connect a mailbox</strong> undir <strong>Mailboxes</strong> eru þinn eigin póstur. Þau eru ekki rás teymisins."
+    ]
+  }
+}

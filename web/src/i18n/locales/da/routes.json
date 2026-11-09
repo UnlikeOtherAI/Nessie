@@ -1,6 +1,10 @@
 {
   "sales": "salg",
   "crm": "crm",
+  "clients": "klienter",
+  "customer-channels": "kundekanaler",
+  "newsletters": "nyhedsbreve",
+  "outreach": "udgaaende-beskeder",
   "employees": "medarbejdere",
   "browsers": "browsere",
   "industries": "brancher",

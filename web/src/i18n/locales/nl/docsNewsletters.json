@@ -1,0 +1,118 @@
+{
+  "purpose": {
+    "title": "Waarvoor het dient",
+    "text": [
+      "Een nieuwsbrief is één ontworpen e-mail die één keer naar één contactlijst gaat, vanuit je eigen postbus. Je bouwt hem op uit blokken, test hem in je eigen inbox, verstuurt of plant hem, en ziet wie hem heeft geopend, waarop hij heeft geklikt en wie is afgehaakt.",
+      "Aanmeldformulieren en contactformulieren zorgen dat mensen vanaf je website op je lijsten komen. Een agent kan een campagne voor je klaarzetten, maar alleen een persoon verstuurt hem."
+    ]
+  },
+  "where": {
+    "title": "Waar je het vindt",
+    "items": [
+      "<strong>Clients</strong> › <strong>Newsletter</strong> heeft vier regels: <strong>Campaigns</strong>, <strong>Performance</strong>, <strong>Signup forms</strong> en <strong>Settings</strong>.",
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>Contact forms</strong> bevat de formulieren waarmee mensen je berichten sturen.",
+      "Open een contactlijst en klik op <strong>Send a newsletter to this list</strong> of <strong>Signup form for this list</strong>; de lijst is dan al gekozen."
+    ]
+  },
+  "before": {
+    "title": "Voordat je begint",
+    "items": [
+      "Een postbus van het team om vanuit te versturen, verbonden onder <strong>Admin</strong> › <strong>Email addresses</strong>. Antwoorden komen daarin terecht.",
+      "Een contactlijst. Zie <lists>Contacts en de CRM</lists>.",
+      "Je postadres onder <strong>Newsletter</strong> › <strong>Settings</strong> › <strong>Sending</strong>. Het wordt in de voettekst van elke e-mail afgedrukt."
+    ]
+  },
+  "campaign": {
+    "title": "Een campagne schrijven en versturen",
+    "steps": [
+      "Ga naar <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Campaigns</strong> en klik op <strong>New campaign</strong>.",
+      "Geef de campagne een <strong>Name</strong> voor je team, kies wie je <strong>Send to</strong>, kies een lay-out of ontwerp onder <strong>Start from</strong> en klik op <strong>Create campaign</strong>.",
+      "De campagnepagina toont onder <strong>Check before sending</strong> wat nog nodig is. Kies het <strong>From</strong>-adres en schrijf het <strong>Subject</strong> en de <strong>Preview text</strong>.",
+      "Klik op <strong>Write the email</strong>. De editor opent.",
+      "Voeg blokken toe — <strong>Heading</strong>, <strong>Text</strong>, <strong>Picture</strong>, <strong>Button</strong>, <strong>Columns</strong> en meer — en stel lettertypen en kleuren in onder <strong>Email style</strong>. Het wordt tussentijds opgeslagen. Klik op <strong>Done</strong> om terug te gaan.",
+      "Klik op <strong>Send a test to my inbox</strong> en lees de e-mail zoals een ontvanger hem leest.",
+      "Klik op <strong>Send…</strong>. Nessie leest de lijst en laat zien wie is uitgesloten en waarom. Klik op <strong>Send to … people</strong>, of gebruik <strong>Schedule…</strong> om een tijdstip te kiezen."
+    ],
+    "after": "E-mails gaan ongeveer twintig per minuut uit. Een verzonden e-mail kan niet worden teruggehaald, en een verzonden campagne kan niet meer worden bewerkt; gebruik <strong>Duplicate</strong> om er een nieuwe van te maken.",
+    "figure": {
+      "alt": "De nieuwsbriefeditor met een e-mail bestaande uit een kop, een afbeelding, tekst en een knop, en de lijst met blokken ernaast.",
+      "caption": "De editor: blokken links, de e-mail zoals die eruitziet in het midden."
+    }
+  },
+  "report": {
+    "title": "Zien hoe een campagne het deed",
+    "text": [
+      "Open een verzonden campagne. <strong>Overview</strong> toont hoeveel mensen hebben geopend, geklikt, zich hebben afgemeld en een bounce kregen, elk afgezet tegen je gemiddelde, de eerste 24 uur, welke links zijn aangeklikt en waarom mensen zijn afgehaakt. <strong>Recipients</strong> toont elke persoon en wat die deed, en met <strong>Show</strong> filter je bijvoorbeeld op iedereen die niet heeft geopend.",
+      "<strong>Resend…</strong> verstuurt de campagne opnieuw aan mensen die sinds het laatste verzenden op de lijst zijn gekomen, of aan mensen die hem niet hebben geopend. <strong>Newsletter</strong> › <strong>Performance</strong> vergelijkt al je campagnes over een periode die je kiest."
+    ],
+    "figure": {
+      "alt": "Het rapport van een verzonden campagne, met tegels voor geopend, geklikt, afgemeld en bounces, en een grafiek van de eerste 24 uur.",
+      "caption": "Het rapport zet elke campagne af tegen je gemiddelde."
+    }
+  },
+  "followUp": {
+    "title": "Een agent laten opvolgen",
+    "text": [
+      "Bij een campagne noemt <strong>Who follows up</strong> een agent, of <strong>Nobody</strong>. De agent hoort wie heeft geopend, geklikt of zich heeft afgemeld, per groep, en kan hen een bericht sturen. Alles wat hij wil versturen, wacht op goedkeuring door een persoon. Stel onder <strong>Settings</strong> › <strong>Who follows up</strong> een standaard in voor elke nieuwsbrief, of één per lijst."
+    ]
+  },
+  "signup": {
+    "title": "Aanmeldingen verzamelen op je website",
+    "steps": [
+      "Ga naar <strong>Newsletter</strong> › <strong>Signup forms</strong> en klik op <strong>New signup form</strong>.",
+      "Kies onder <strong>People join</strong> de lijst waar mensen zich bij aansluiten — of laat het formulier een eigen nieuwe lijst maken — en de <strong>Language</strong>. Klik op <strong>Create form</strong>.",
+      "Schrijf op het tabblad <strong>Form</strong> wat het formulier zegt, voeg een veld voor voor- of achternaam toe als je dat wilt, kies een <strong>Look</strong> en kies de postbus waarvandaan de bevestigingsmail komt.",
+      "Klik op <strong>Add to your site</strong> op <strong>Copy code</strong> en plak die in je website, of deel de <strong>Link to the form</strong> die Nessie host."
+    ],
+    "after": "Elke aanmelding wordt per e-mail bevestigd voordat ze telt, zodat niemand door iemand anders aan een lijst wordt toegevoegd. Op het tabblad <strong>Signups</strong> staat elke aanmelding; wegwerpadressen of verdachte aanmeldingen worden gemarkeerd, en de bevestiging kan opnieuw worden verstuurd."
+  },
+  "contact": {
+    "title": "Berichten ontvangen met een contactformulier",
+    "steps": [
+      "Ga naar <strong>Contacts</strong> › <strong>Contact forms</strong> en klik op <strong>New contact form</strong>.",
+      "Kies de lijst waar mensen zich bij aansluiten en de <strong>Language</strong>, en klik daarna op <strong>Create form</strong>.",
+      "Stel op het tabblad <strong>Form</strong> de <strong>Fields</strong> in — e-mail, naam, telefoon, bericht, keuzes, selectievakjes — en kies onder <strong>Tell this mailbox</strong> wie per bericht een e-mail krijgt.",
+      "Kopieer de code uit <strong>Add to your site</strong>, of deel de link."
+    ],
+    "after": "Elk bericht wordt bewaard op het tabblad <strong>Messages</strong>, en de persoon wordt gekoppeld aan een record in je CRM of als nieuw record toegevoegd. Het vakje voor marketing is nooit verplicht. Wie het aanvinkt, krijgt een bevestigingsmail, en campagnes bereiken hen pas nadat zij hebben bevestigd."
+  },
+  "words": {
+    "title": "Wat de woorden betekenen",
+    "terms": [
+      {
+        "term": "Draft (Concept)",
+        "meaning": "Een campagne die wordt geschreven. Ze slaat zichzelf op en er wordt niets verstuurd."
+      },
+      {
+        "term": "Scheduled (Gepland)",
+        "meaning": "Hij gaat uit op het getoonde tijdstip. <strong>Unschedule</strong> zet hem terug naar concept."
+      },
+      {
+        "term": "Sending (Verzenden)",
+        "meaning": "Bezig met uitgaan, met het aantal dat tot nu toe is verstuurd."
+      },
+      {
+        "term": "Paused (Gepauzeerd)",
+        "meaning": "Je mailprovider heeft om een pauze gevraagd, of de postbus kon niet worden bereikt. De pagina laat zien wanneer het verder gaat."
+      },
+      {
+        "term": "Left out (Uitgesloten)",
+        "meaning": "Op de lijst maar niet verstuurd: afgemeld, marketing geweigerd, eerder een bounce, geen adres, of een dubbel adres."
+      },
+      {
+        "term": "Taking signups (Accepteert aanmeldingen)",
+        "meaning": "Het aanmeldformulier werkt. Het stopt als er geen lijst of geen postbus voor de bevestiging is."
+      }
+    ]
+  },
+  "good": {
+    "title": "Goed om te weten",
+    "items": [
+      "Elke e-mail heeft een voettekst met een afmeldlink voor de lijst en voor elke nieuwsbrief van je team. Afmelden werkt meteen.",
+      "De e-mail wordt verstuurd in de taal waarin je hem schrijft. Alleen de voettekst volgt de taal die voor de afzender is ingesteld.",
+      "Iedereen in het team kan schrijven en versturen naar de lijsten van het team, vanuit een postbus waarvandaan hij mag versturen.",
+      "Afbeeldingen komen uit één map in Documents, die je kiest onder <strong>Settings</strong> › <strong>Pictures</strong>.",
+      "Om bots op je formulieren tegen te houden, voeg je Cloudflare Turnstile of hCaptcha toe onder <strong>Settings</strong> › <strong>Spam protection</strong>."
+    ]
+  }
+}

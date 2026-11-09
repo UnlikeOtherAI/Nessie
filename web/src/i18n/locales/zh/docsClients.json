@@ -1,0 +1,117 @@
+{
+  "purpose": {
+    "title": "用途",
+    "text": [
+      "Clients 收纳您与客户的每一段对话，无论来自哪个渠道：电子邮件、短信、Facebook、Instagram 或网站上的聊天。您的团队和智能体在同一个收件箱中工作，因此工作人员可以看到智能体说过什么，接手对话，再交还给智能体。"
+    ]
+  },
+  "where": {
+    "title": "在哪里找到",
+    "items": [
+      "在主导航中点击 <strong>Clients</strong>，它会打开 <strong>Dashboard</strong>。",
+      "Clients 菜单中有 <strong>Inbox</strong>，其下是 <strong>All</strong>、<strong>Mine</strong> 和 <strong>Unassigned</strong>；然后是 <strong>Accounts</strong> 下每个渠道一行，以及 <strong>Lifecycle</strong> 下每个阶段一行。",
+      "菜单顶部的 <strong>Tasks</strong> 列出团队需要跟进的事项。",
+      "整个团队的设置位于 <strong>Admin</strong> › <strong>Clients</strong> 下：<strong>Channels</strong>、<strong>Saved replies</strong> 和 <strong>Languages &amp; translation</strong>。"
+    ]
+  },
+  "before": {
+    "title": "开始之前",
+    "items": [
+      "首次打开 Clients 时，会提供 <strong>Try Clients free for a month</strong>。在您选择套餐之前不会收费。",
+      "渠道连接后，对话才会进来。由管理员完成一次设置；请参阅 <channels>Customer channels</channels>。"
+    ]
+  },
+  "dashboard": {
+    "title": "从 Dashboard 开始新的一天",
+    "text": [
+      "<strong>Dashboard</strong> 显示每个生命周期阶段的客户数量、可能是同一个人的联系人、未结束的对话、团队中在线的成员，以及近期开启和关闭的对话数。点击每个数字即可打开其背后的列表。新团队在这里会看到一份简短的设置指南：<strong>Connect a channel</strong>，然后是 <strong>Decide who answers</strong>。"
+    ]
+  },
+  "reply": {
+    "title": "回复对话",
+    "steps": [
+      "打开 <strong>Inbox</strong> › <strong>Unassigned</strong> 查看无人接手的对话，或打开 <strong>Mine</strong> 查看您自己的对话。使用 <strong>Show</strong> 按 <strong>Waiting longest</strong> 排序。",
+      "打开一段对话。客户的详细信息显示在旁边：其记录、其他渠道，以及其电子邮件和电话号码。",
+      "点击负责人按钮，选择 <strong>Assign to me</strong>，让团队知道这段对话由您负责。",
+      "在 <strong>Reply</strong> 下方的输入框中输入内容，然后点击 <strong>Send</strong>。输入 / 可插入已保存的回复。在电子邮件中，<strong>Draft with AI</strong> 会为您写出第一版草稿，供您编辑。",
+      "切换到 <strong>Note</strong>，可以留下只有团队能看到的内容，然后点击 <strong>Add note</strong>。",
+      "完成后点击 <strong>Resolve</strong>。如果您在等待客户回复，请从旁边的箭头中选择 <strong>Waiting on customer</strong>。"
+    ],
+    "after": "不需要回复的消息（例如感谢语）可以从其菜单中标记为 <strong>No reply needed</strong>，这样该对话就不会被计为等待回复。",
+    "figure": {
+      "alt": "点击 Take over 之后，Clients 收件箱中的一段 Facebook 对话，消息上方是 Resume auto replies，下方是回复框。",
+      "caption": "点击 Take over 后由你亲自回复；Resume auto replies 会把对话交还给代理。"
+    }
+  },
+  "agents": {
+    "title": "在对话中与智能体协作",
+    "text": [
+      "回复框上方的一行说明该渠道的智能体正在做什么：自动回复、为审批起草回复，或等待被请求。当智能体不确定时，会在那里说明 — <em>asked for help</em> — 并且该对话会出现在收件箱中。",
+      "点击 <strong>Take over</strong> 亲自回复；智能体将停止在该对话中回复。点击 <strong>Resume auto replies</strong> 将其交还智能体，在电子邮件中则是 <strong>Resume drafting</strong>。等待您处理的草稿会带有 <strong>Review</strong>。<strong>Agent activity</strong> 显示智能体在该渠道上的所有操作。"
+    ]
+  },
+  "translate": {
+    "title": "以任何语言阅读和回复",
+    "text": [
+      "在 <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages &amp; translation</strong> 中设置您使用的语言，以及新对话是自动翻译还是按需翻译。在对话中，<strong>Translate message</strong> 会以您的语言显示消息，<strong>Show original</strong> 则切换回原文。请用您自己的语言撰写回复：回复框会显示客户将以哪种语言收到回复，Nessie 会在发送前完成翻译。"
+    ]
+  },
+  "savedReplies": {
+    "title": "使用已保存的回复复用答案",
+    "text": [
+      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Saved replies</strong> 保存着团队经常给出的简短答复。在任何回复中输入 /，或点击已保存回复按钮，即可插入一条。您写过的内容可以用 <strong>Save what you wrote as a reply…</strong> 保存；它会被存为草稿，发布后出现在列表中。"
+    ]
+  },
+  "tasks": {
+    "title": "在 Tasks 中跟踪后续事项",
+    "text": [
+      "<strong>Tasks</strong> 列出团队向客户承诺的行动：周五回电，发送报价单。在某个人或企业的记录中，使用 <strong>Next steps</strong> 或 <strong>Add follow-up</strong> 添加。用 <strong>Assigned to</strong> 筛选，并在 <strong>Show</strong> 中选择 <strong>Open</strong>、<strong>Overdue</strong> 或 <strong>History</strong>；打开任务后可以 <strong>Mark done</strong>、选择新日期或设置提醒。"
+    ]
+  },
+  "words": {
+    "title": "术语含义",
+    "terms": [
+      {
+        "term": "Mine (我的)",
+        "meaning": "分配给您的对话。"
+      },
+      {
+        "term": "Unassigned (未分配)",
+        "meaning": "尚未有人接手的对话。"
+      },
+      {
+        "term": "Needs reply (需要回复)",
+        "meaning": "客户最后发言，正在等待回复。"
+      },
+      {
+        "term": "Waiting on customer (等待客户)",
+        "meaning": "您已回复，正在等待客户。"
+      },
+      {
+        "term": "Resolved (已解决)",
+        "meaning": "团队中有人将其标记为完成。"
+      },
+      {
+        "term": "Closed after inactivity (无活动后关闭)",
+        "meaning": "在一段时间没有消息后自动关闭。"
+      },
+      {
+        "term": "Lifecycle (生命周期)",
+        "meaning": "客户所处的阶段，从潜在客户到正式客户，采用您的 CRM 的命名。"
+      },
+      {
+        "term": "Delivery unconfirmed (投递未确认)",
+        "meaning": "渠道接收了您的回复，但没有说明是否已送达。"
+      }
+    ]
+  },
+  "good": {
+    "title": "须知",
+    "items": [
+      "管理员连接渠道；团队中的每个人都可以回复、分配和解决对话。",
+      "智能体对同一段对话每小时和每天发送的自动回复数量有限。达到上限后，它会暂停并说明原因。",
+      "Facebook 和 Instagram 仅允许在客户最后一条消息后的 24 小时内回复。回复框会在该时间窗口关闭时告诉您。",
+      "以您个人身份连接的邮箱位于同一菜单的 <strong>Mailboxes</strong> 下。它们是您自己的邮件，而不是团队收件箱。"
+    ]
+  }
+}

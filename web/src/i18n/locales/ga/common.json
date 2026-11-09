@@ -36,7 +36,7 @@
         },
         "crm": {
           "label": "CRM agus cainéil custaiméirí",
-          "summary": "Uimhreacha guthán, WhatsApp, téacs, boscaí ríomhphoist roinnte, nuachtlitreacha, meáin shóisialta."
+          "summary": "Comhrá ar an suíomh, teachtaireachtaí téacs, boscaí poist comhroinnte, nuachlitreacha, meáin shóisialta."
         },
         "employees": {
           "label": "Fostaithe digiteacha",
@@ -130,8 +130,33 @@
     },
     "crm": {
       "navLabel": "CRM agus cainéil custaiméirí",
-      "title": "CRM, uimhreacha guthán agus gach cainéal custaiméara",
-      "summary": "CRM amháin do dhaoine agus do ghníomhairí, le huimhreacha guthán, WhatsApp, téacs, boscaí ríomhphoist roinnte, nuachtlitreacha agus meáin shóisialta."
+      "title": "CRM agus gach cainéal custaiméara, roinnte le bhur ngníomhairí",
+      "summary": "CRM do dhaoine agus gníomhairí, le comhrá ar an suíomh, teachtaireachtaí téacs, Facebook, Instagram, boscaí poist comhroinnte, nuachlitreacha agus meáin shóisialta."
+    },
+    "docsClients": {
+      "navLabel": "Clients inbox",
+      "title": "Freagair custaiméirí sa Clients inbox",
+      "summary": "Freagair, sann agus dún comhráite custaiméirí ó gach cainéal, agus bhur ngníomhairí in aice leat."
+    },
+    "docsCrm": {
+      "navLabel": "Teagmhálacha agus an CRM",
+      "title": "Teagmhálacha agus an CRM",
+      "summary": "Cuir teagmhálacha leis agus iompórtáil iad, coinnigh liostaí, agus oibrigh ar thaifid na ndaoine agus na ngnólachtaí a fhreastalaíonn tú orthu."
+    },
+    "docsChannels": {
+      "navLabel": "Cainéil custaiméirí",
+      "title": "Nasc cainéil custaiméirí",
+      "summary": "Tabhair comhrá ar an suíomh, Facebook, Instagram, ríomhphost comhroinnte agus teachtaireachtaí téacs isteach i Clients, agus roghnaigh cé a fhreagraíonn."
+    },
+    "docsNewsletters": {
+      "navLabel": "Nuachlitreacha agus foirmeacha",
+      "title": "Nuachlitreacha, foirmeacha clárúcháin agus foirmeacha teagmhála",
+      "summary": "Tóg agus seol nuachlitir chuig liosta teagmhálacha, féach cén chaoi ar éirigh leis, agus bailigh clárúcháin agus teachtaireachtaí ó do shuíomh gréasáin."
+    },
+    "docsOutreach": {
+      "navLabel": "Teagmháil agus an Outbox",
+      "title": "Teagmháil agus an Outbox",
+      "summary": "Seol teachtaireacht chuig liosta iomlán trí théacs nó ríomhphost, agus seiceáil na teachtaireachtaí a d'ullmhaigh gníomhaithe sula dtéann siad."
     },
     "employees": {
       "navLabel": "Fostaithe digiteacha",

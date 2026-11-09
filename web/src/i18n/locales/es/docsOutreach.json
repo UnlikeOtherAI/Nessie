@@ -1,0 +1,130 @@
+{
+  "purpose": {
+    "title": "Para qué sirve",
+    "text": [
+      "Dos formas de escribir a muchos clientes sin que nadie teclee el mismo mensaje cuarenta veces. Un <strong>envío</strong> es un mensaje corto para todos los de una lista de contactos, por un canal de SMS o de correo, revisado y enviado una sola vez. La <strong>Bandeja de salida</strong> reúne los mensajes que un agente escribió para una persona cada uno, como una presentación para cada cafetería que encontró, y los revisas uno a uno.",
+      "No sale nada hasta que una persona pulsa Enviar o lo programa. Para un correo diseñado para toda una lista, usa en su lugar un <newsletters>boletín</newsletters>."
+    ]
+  },
+  "where": {
+    "title": "Dónde encontrarlo",
+    "items": [
+      "<strong>Clientes</strong> › <strong>Outreach</strong> › <strong>Envíos</strong> muestra todos los envíos, con <strong>Nuevo envío</strong> arriba.",
+      "<strong>Clientes</strong> › <strong>Outreach</strong> › <strong>Plantillas</strong> guarda los textos que tu equipo reutiliza.",
+      "Abre una lista de contactos en <strong>Contactos</strong> y pulsa <strong>Escribir a esta lista…</strong> para empezar un envío. En una pantalla estrecha está en <strong>Más</strong>.",
+      "<strong>Clientes</strong> › <strong>Bandeja de salida</strong> está encima de la bandeja de entrada: <strong>Por revisar</strong>, <strong>Programados</strong>, <strong>Con el agente</strong>, <strong>Enviados</strong> y <strong>Omitidos</strong>.",
+      "Cuando un agente ha preparado mensajes, su tarjeta en tu conversación incluye <strong>Revisar en la bandeja de salida</strong>."
+    ]
+  },
+  "before": {
+    "title": "Antes de empezar",
+    "items": [
+      "Un canal de SMS o de correo conectado a Clientes, y permiso para responder en él. Consulta <channels>Canales de clientes</channels>.",
+      "Una lista de contactos con las personas a las que quieres llegar. Consulta <lists>Contactos y CRM</lists>.",
+      "Para los mensajes de marketing, el consentimiento confirmado en la ficha de cada persona. A quienes no lo tienen se les deja fuera por ti."
+    ]
+  },
+  "batch": {
+    "title": "Enviar un mensaje a una lista",
+    "steps": [
+      "Ve a <strong>Clientes</strong> › <strong>Outreach</strong> y pulsa <strong>Nuevo envío</strong>.",
+      "Ponle un <strong>Nombre</strong>. Solo lo ve tu equipo.",
+      "En <strong>Enviar desde</strong>, elige el canal y, en <strong>Para</strong>, la lista de contactos.",
+      "Elige el <strong>Propósito</strong>. <strong>Marketing</strong> solo llega a las personas con el consentimiento de marketing confirmado. <strong>Servicio</strong> es para algo que la gente necesita saber, como un cierre, y nunca llega a quien respondió STOP.",
+      "Elige una plantilla aprobada, o <strong>Escribir mi propio mensaje</strong> y escríbelo. Un correo también necesita un <strong>Asunto</strong>. Añade un campo, como el nombre, y cada persona recibe el suyo.",
+      "Pulsa <strong>Crear borrador</strong>. Se abre la página del envío y guarda cada cambio a medida que lo haces.",
+      "Para llegar a cada persona en su idioma, activa <strong>Traducir para cada persona</strong>. En <strong>Cuándo</strong>, elige <strong>En cuanto pulse Enviar</strong> o <strong>A la hora que yo elija</strong>.",
+      "Pulsa <strong>Revisar…</strong>. Nessie lee la lista y muestra quién lo recibe, quién no y por qué, un ejemplo en cada idioma y el coste estimado.",
+      "Pulsa <strong>Enviar a … personas</strong>, o <strong>Programar para … personas</strong> si elegiste una hora."
+    ],
+    "after": "Los mensajes salen a unos pocos por minuto, y puedes salir de la página. Cada uno es una conversación normal, así que una respuesta llega a la bandeja de Clientes, marcada con el envío del que viene.",
+    "figure": {
+      "alt": "El cuadro de diálogo de revisar y enviar de un envío, con su canal, sus destinatarios, las personas excluidas y un mensaje de ejemplo en cada idioma.",
+      "caption": "Revisar muestra exactamente lo que dirá cada idioma y quién queda fuera, antes de que salga nada."
+    }
+  },
+  "delivery": {
+    "title": "Seguir un envío mientras sale",
+    "text": [
+      "Abre el envío desde <strong>Envíos</strong>. La página cuenta lo enviado, respondido, fallido, no enviado y sin confirmar, y <strong>Destinatarios</strong> muestra a cada persona con lo que pasó. <strong>Mostrar destinatarios</strong> reduce la lista, y una fila abre la conversación de esa persona.",
+      "Si el envío se detiene — por ejemplo, por falta de crédito de SMS — la página dice por qué. Arréglalo y pulsa <strong>Reanudar</strong>. Una pausa por el límite de un proveedor continúa sola. Para detener un envío, abre <strong>Más</strong> › <strong>Detener el envío</strong>; los mensajes ya enviados no se pueden retirar."
+    ]
+  },
+  "templates": {
+    "title": "Guardar los textos en plantillas",
+    "steps": [
+      "Ve a <strong>Clientes</strong> › <strong>Outreach</strong> › <strong>Plantillas</strong> y pulsa <strong>Nueva plantilla</strong>.",
+      "Rellena <strong>Nombre</strong>, <strong>Para qué sirve</strong> y <strong>Escrita primero en</strong>, y pulsa <strong>Crear plantilla</strong>.",
+      "Escribe el texto para cada canal. Un SMS puede tener hasta 1600 caracteres; un correo tiene asunto y mensaje.",
+      "Pulsa <strong>Añadir un idioma</strong>, o usa <strong>Traducir…</strong> en el primer idioma, para añadir los demás.",
+      "Para WhatsApp, abre el menú del texto y elige <strong>Enviar para aprobación</strong>. Meta revisa cada texto de WhatsApp antes de que pueda abrir una conversación."
+    ],
+    "after": "Una plantilla también se puede insertar en una respuesta de la bandeja de entrada con <strong>Insertar plantilla</strong>."
+  },
+  "outbox": {
+    "title": "Revisar lo que preparó un agente",
+    "steps": [
+      "En una conversación con un agente de un canal de SMS o de correo, pídele que prepare mensajes para que los revises en lugar de enviarlos.",
+      "El agente publica una tarjeta que dice cuántos preparó. Pulsa <strong>Revisar en la bandeja de salida</strong>, o abre <strong>Clientes</strong> › <strong>Bandeja de salida</strong> › <strong>Por revisar</strong>.",
+      "Abre un mensaje. <strong>Por qué este mensaje</strong> muestra para quién es, por qué el agente eligió a esa persona y las pruebas que encontró.",
+      "Edita el asunto o el texto si quieres. <strong>Deshacer mis cambios</strong> devuelve la versión del agente.",
+      "Pulsa <strong>Enviar correo</strong> o <strong>Enviar SMS</strong>, o <strong>Programar…</strong> para enviarlo más tarde. Se abre el siguiente mensaje."
+    ],
+    "after": "¿No está bien? <strong>Devolver al agente…</strong> pide una reescritura con tu nota, que puede aplicarse a todos los mensajes de la misma solicitud. <strong>Omitir</strong> aparta uno; <strong>Revisar de nuevo</strong> lo recupera.",
+    "figure": {
+      "alt": "La bandeja de salida, con una lista de correos preparados para revisar y uno abierto al lado, que muestra por qué el agente eligió a esa persona.",
+      "caption": "Cada mensaje preparado lleva los motivos y las pruebas del agente, para que decidas rápido."
+    }
+  },
+  "words": {
+    "title": "Qué significan las palabras",
+    "terms": [
+      {
+        "term": "Borrador",
+        "meaning": "Un envío que se está preparando. No se envía nada."
+      },
+      {
+        "term": "Propuesto",
+        "meaning": "Un agente escribió el envío y espera a que una persona lo apruebe."
+      },
+      {
+        "term": "Programado",
+        "meaning": "El envío sale a la hora indicada. Cancélalo para cambiar cualquier cosa."
+      },
+      {
+        "term": "Enviando",
+        "meaning": "Los mensajes salen a unos pocos por minuto."
+      },
+      {
+        "term": "En pausa",
+        "meaning": "El envío se detuvo. La página dice si espera por ti o continúa solo."
+      },
+      {
+        "term": "Sin enviar",
+        "meaning": "Una persona de la lista quedó fuera, con el motivo: respondió STOP, sin consentimiento, sin número, o un envío en las últimas 24 horas."
+      },
+      {
+        "term": "Sin confirmar",
+        "meaning": "El proveedor aceptó el mensaje pero nunca dijo si llegó. No se vuelve a enviar, para que nadie lo reciba dos veces."
+      },
+      {
+        "term": "Por revisar",
+        "meaning": "Un mensaje preparado que espera a una persona en la bandeja de salida."
+      },
+      {
+        "term": "Con el agente",
+        "meaning": "Un mensaje que devolviste con una nota, a la espera de la reescritura del agente."
+      }
+    ]
+  },
+  "good": {
+    "title": "Conviene saber",
+    "items": [
+      "Un envío llega como máximo a 500 personas, y nadie recibe más de un envío en 24 horas.",
+      "Los SMS de marketing llevan una línea para darse de baja y los correos de marketing un enlace de baja, añadidos por ti.",
+      "Cuando un agente propone un envío, un administrador de ese canal lo aprueba desde la tarjeta en su conversación.",
+      "Puedes preparar envíos de WhatsApp y conseguir que se aprueben sus plantillas, pero los envíos de WhatsApp todavía no se entregan. Usa SMS o correo por ahora.",
+      "La bandeja de salida funciona con canales de SMS y de correo. El Asistente personal no prepara mensajes para la bandeja de salida; lo hace un agente del canal."
+    ]
+  }
+}

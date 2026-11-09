@@ -40,6 +40,7 @@ export const CrmPage = () => {
         alt={copy.people.figure.alt}
         caption={copy.people.figure.caption}
         height={800}
+        narrow={{ height: 1688, src: media('inbox-conversation-phone'), width: 780 }}
         src={media('inbox-conversation')}
         width={1280}
       />
@@ -74,9 +75,9 @@ export const CrmPage = () => {
       <DocFigure
         alt={copy.newsletter.figure.alt}
         caption={copy.newsletter.figure.caption}
-        height={800}
+        height={1000}
         src={media('outreach-review')}
-        width={1280}
+        width={1000}
       />
       <p><Rich tags={guides} text={copy.newsletter.guide} /></p>
 

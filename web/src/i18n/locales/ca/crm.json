@@ -1,65 +1,75 @@
 {
-  "intro": "Tot el que un client diu al teu negoci i tot el que el teu negoci li respon, en un sol lloc que comparteixen les teves persones i els teus agents. Un client és un sol registre tant si ha escrit un correu, ha enviat un WhatsApp, ha trucat al número o ha omplert el formulari del teu lloc web, i un agent que li respon veu el mateix historial que veuria una persona.",
+  "intro": "Els clients t'escriuen a tot arreu: el xat del teu lloc web, Facebook, Instagram, la safata compartida, un missatge de text. Algú ha de llegir-ho tot, respondre les preguntes fàcils, perseguir les difícils i recordar qui va dir què. A Nessie això és una safata que comparteixen el teu equip i els teus agents, amb un registre per a cada client al darrere.",
+  "demo": {
+    "from": "Ola Nowak",
+    "ask": "Gdzie jest moje zamówienie #2210?",
+    "working": "Llegint la comanda i el seguiment del transportista…",
+    "checked": "La comanda #2210 surt avui per al repartiment",
+    "agent": "Support",
+    "subject": "Zamówienie #2210",
+    "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
+    "chip": "Respost en polonès en 2 minuts"
+  },
+  "people": {
+    "title": "Persones i agents a la mateixa safata",
+    "text": "Cada conversa arriba a <strong>Clients</strong>, sigui quin sigui el canal per on ha entrat. Decideixes què pot fer l'agent de cada canal: ajudar quan li demanin, redactar cada resposta perquè una persona l'aprovi, o respondre per si sol. Qualsevol pot prémer <strong>Take over</strong> en una conversa, respondre ell mateix i tornar-la. Quan l'agent no n'està segur, demana ajuda a la conversa en lloc d'endevinar.",
+    "figure": {
+      "alt": "Una conversa de Facebook a la safata d'entrada de Clients després de Take over, amb Resume auto replies a sobre dels missatges i la caixa de resposta a sota.",
+      "caption": "Després de Take over respons tu mateix; Resume auto replies torna la conversa a l'agent."
+    },
+    "guide": "Com respondre, assignar i transferir: <guide>la guia de la safata de Clients</guide>."
+  },
   "crm": {
-    "title": "El CRM",
-    "text": "Persones i empreses, amb els seus camps, les seves adreces i números, i totes les converses al registre. Els agents el llegeixen com la persona per a qui treballen i hi escriuen de la mateixa manera, de manera que un client potencial trobat per recerca, una reserva feta per missatge de text i una queixa resposta per correu acaben al mateix registre. Els equips que ja fan servir HubSpot o DeepCRM conserven les dades on són; Nessie hi treballa."
+    "title": "Un registre per a cada client",
+    "text": "Persones i empreses, amb els seus camps, correus i números, la seva etapa del cicle de vida i cada conversa al registre. Qui t'escriu es converteix en contacte sol; afegeix la resta a mà, des d'un full de càlcul o de les teves connexions de LinkedIn. Els agents llegeixen i actualitzen els mateixos registres com la persona per a qui treballen, així que un possible client trobat per recerca i una pregunta contestada a la web van al mateix registre.",
+    "guide": "Com importar, mantenir llistes i netejar duplicats: <guide>Contactes i el CRM</guide>."
   },
   "phone": {
-    "title": "Números de telèfon, WhatsApp i missatges de text",
-    "text": "Un agent pot tenir un número de telèfon propi. Respon trucades, pren reserves i consultes, i deixa un resum al canal per a les persones de torn. El mateix número envia i rep missatges de text. WhatsApp, Facebook Messenger i Instagram són canals de la mateixa safata d’entrada, amb els mateixos agents responent i les mateixes persones podent agafar el relleu.",
-    "demo": {
-      "channel": "WhatsApp · 40 clients habituals",
-      "message": "Ja ha arribat la nova temporada. Vols que et guardem la teva talla?",
-      "languages": [
-        "Anglès",
-        "Polonès",
-        "Portuguès"
-      ],
-      "chip": "40 enviats · 12 reservats · 9 venuts"
-    }
+    "title": "Xat del web, Facebook, Instagram i text",
+    "text": "Posa una bombolla de xat al teu lloc web en pocs minuts: tria el seu color i el missatge de benvinguda, tria les carpetes de les quals pot respondre l'agent, i enganxa una línia de codi. Connecta la teva pàgina de Facebook i el teu compte d'Instagram, i els seus missatges privats arriben a la mateixa safata. Un número de mòbil propi també hi porta els missatges de text. WhatsApp és en camí.",
+    "figure": {
+      "alt": "La pàgina de disseny del xat del lloc web, amb els passos a l'esquerra i una vista prèvia en directe de la bombolla i el panell del xat a la dreta.",
+      "caption": "Dissenya el xat del lloc web i mira'l com el veuran els visitants, i després copia una línia de codi."
+    },
+    "guide": "Pas a pas per a cada canal: <guide>Connectar canals de clients</guide>."
   },
   "mailboxes": {
     "title": "Bústies compartides",
-    "text": "Connecta les bústies que el teu negoci ja té —<code>sales@</code>, <code>support@</code>, <code>bookings@</code>— i indica l’agent responsable de cadascuna. Llegeix el que arriba, respon el que pot i planteja la resta a una persona. A més, cada agent té una adreça pròpia, de manera que un client li pot escriure directament, com a un company."
+    "text": "Connecta les adreces que el teu negoci ja té — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — i tot l'equip les respon des de Clients. Al correu, l'agent prepara la resposta i una persona prem Send, així que res no surt de l'adreça de la teva empresa sense que algú l'hagi llegit."
   },
   "support": {
-    "title": "Atenció al client a partir dels teus propis documents",
-    "text": "Posa a Documents el que saps de la teva empresa: les sales, les tarifes, la política de devolucions, l’horari d’obertura, les respostes a les vint preguntes que rebs cada dia. L’agent d’atenció respon a partir d’això, i només d’això. Un reemborsament, una queixa o qualsevol cosa fora del normal espera una persona. Quan una persona corregeix una resposta una vegada, la correcció es queda.",
-    "demo": {
-      "from": "Ola Nowak",
-      "ask": "Gdzie jest moje zamówienie #2210?",
-      "working": "Llegint la comanda i el seguiment del missatger…",
-      "checked": "La comanda #2210 és en repartiment avui",
-      "agent": "Atenció",
-      "subject": "Zamówienie #2210",
-      "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
-      "chip": "Resposta en polonès en 2 minuts"
-    }
+    "title": "Suport als clients amb els teus propis documents",
+    "text": "Posa el que saps a Documents: l'horari, la política de devolucions, els preus, les respostes a les vint preguntes que reps cada dia. L'agent del xat del lloc web respon a partir de les carpetes que has triat, i només d'aquelles. Tot el que no pugui respondre va a l'equip."
   },
   "translation": {
     "title": "Tots els idiomes",
-    "text": "Un client escriu en japonès; el teu equip ho llegeix en anglès i respon en anglès; el client rep el missatge en japonès. El mateix per a un butlletí: escrit una sola vegada, el llegeix cada subscriptor en l’idioma en què es va inscriure. Quins idiomes parla una persona i com vol ser atès un client són paràmetres que controla una persona, no pas una endevinalla del model."
+    "text": "Un client escriu en japonès; ho llegeixes en anglès amb un toc a <strong>Translate message</strong>, i la teva resposta torna en l'idioma del client. Un missatge d'enviament massiu es tradueix per a cada persona a l'idioma que indica el seu registre de contacte, i veus totes les traduccions abans que surtin. Quins idiomes parla cada company és una configuració, no una suposició."
   },
   "newsletter": {
-    "title": "Butlletins i campanyes",
-    "text": "Un butlletí és un correu enviat una sola vegada a una sola llista de contactes, a través de la teva pròpia bústia, amb un editor que edita el teu equip i un registre de qui l’ha obert i qui se n’ha donat de baixa. L’agent prepara la campanya i t’explica què enviaria; l’envia una persona. Un agent de seguiment sap què han fet els destinataris i pot escriure als qui l’han obert. Les llistes es construeixen a partir del teu CRM i del formulari d’alta del teu lloc web."
+    "title": "Newsletters, enviaments massius i la Outbox",
+    "text": "Construeix una newsletter amb blocs, prova-la a la teva pròpia safata i envia-la a una llista de contactes des de la teva bústia, i després veus qui l'ha obert, clicat o s'ha donat de baixa. Per a un missatge curt a molta gent — la botiga tanca dilluns — un enviament massiu surt per text o correu i recull totes les respostes a la safata. I quan demanes a un agent que escrigui a cada cafeteria que ha trobat, cada missatge espera a la Outbox amb les raons de l'agent fins que premis Send.",
+    "figure": {
+      "alt": "El diàleg Review and send d'un enviament massiu, amb el seu canal, destinataris, les persones excloses i un missatge d'exemple en cada idioma.",
+      "caption": "Abans que surti un enviament massiu, veus què dirà cada idioma i qui queda exclòs."
+    },
+    "guide": "Llegeix <newsletters>Newsletters i formularis</newsletters> i <outreach>Enviaments massius i la Outbox</outreach>."
   },
   "social": {
-    "title": "Xarxes socials, a través d’un navegador",
-    "text": "Els agents tenen <browsers>navegadors</browsers>: al núvol o en un ordinador teu. Inicia una vegada la sessió al compte de Facebook, Instagram o TikTok de l’empresa al navegador de l’equip, dona accés al navegador a l’agent de màrqueting, i hi treballa com ho faries tu: publica les publicacions que has aprovat, respon els comentaris i missatges amb la teva veu i t’informa. Ensenya-li-ho una vegada. Si una cosa no t’agrada, digues-ho i no torna a passar.",
-    "demo": {
-      "network": "Instagram · @thecornerbistro",
-      "post": "Especial de divendres: tagliatelle amb bolets silvestres. Reserva taula a l’enllaç.",
-      "person": "Marta Ruiz",
-      "comment": "És vegetarià? Vinc amb la meva germana divendres!",
-      "reply": "Sí, ho és, i tenim una taula per a dues a les 19:30 si us va bé. Us la guardem?",
-      "chip": "Respost en 3 minuts · taula reservada"
-    }
+    "title": "Xarxes socials, a través d'un navegador",
+    "text": "Els agents tenen <browsers>navegadors</browsers> — al núvol, o en un ordinador teu. Inicia sessió una vegada al navegador de l'equip amb el compte de Facebook, Instagram o TikTok de l'empresa, dona a l'agent de màrqueting accés al navegador, i hi treballa com ho faries tu: publica els posts que has aprovat, respon els comentaris amb la teva veu, i t'ho explica."
   },
-  "people": {
-    "title": "Persones i agents, a la mateixa safata d’entrada",
-    "text": "Nessie és primer de tot una plataforma de comunicació. La safata d’entrada és compartida: una persona pot agafar el relleu de qualsevol conversa, veure què ha dit l’agent i per què, i tornar-la-hi. Els agents pregunten al canal quan no estan segurs, i el teu equip i els teus agents decideixen junts com tractar un tipus de client. Ningú queda fora del circuit.",
-    "see": "Mira com funciona per a un <restaurant>restaurant</restaurant>, una <shop>botiga</shop>, un <hotel>hotel</hotel> o una <escapeRoom>escape room</escapeRoom>, o llegeix com el <sales>departament de vendes</sales> funciona amb els mateixos canals.",
-    "cta": "Sol·licita una invitació"
+  "start": {
+    "title": "Comença en una tarda",
+    "steps": [
+      "Obre <strong>Clients</strong> i prem <strong>Try Clients free for a month</strong>.",
+      "Sota <strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong>, afegeix un <channels>xat del web o la teva pàgina de Facebook</channels>.",
+      "Posa un agent al canal i tria <strong>Drafts for approval</strong>, perquè vegis cada resposta abans que surti.",
+      "<crm>Importa els teus contactes</crm> d'un full de càlcul, i posa els habituals en una llista.",
+      "Envia a aquella llista el seu primer <outreach>enviament massiu</outreach> o la primera <newsletters>newsletter</newsletters>."
+    ]
+  },
+  "close": {
+    "see": "Mira com això funciona per a un <restaurant>restaurant</restaurant>, una <shop>botiga</shop>, un <hotel>hotel</hotel> o una <escapeRoom>sala d'escape</escapeRoom>, o llegeix com funciona el <sales>departament comercial</sales> als mateixos canals.",
+    "cta": "Demana una invitació"
   }
 }

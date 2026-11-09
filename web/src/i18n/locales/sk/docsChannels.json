@@ -1,0 +1,123 @@
+{
+  "purpose": {
+    "title": "Na čo to slúži",
+    "text": [
+      "Kanál je adresa, na ktorú vám zákazníci píšu: chatovacia bublina na vašej webovej stránke, vaša stránka alebo účet na Facebooku alebo Instagrame, zdieľaná e-mailová adresa alebo mobilné číslo. Pripojíte ho raz a jeho správy prichádzajú do schránky Clients, kde na ne odpovedá váš tím a agenti, ktorých na kanál pridáte."
+    ]
+  },
+  "where": {
+    "title": "Kde to nájdete",
+    "items": [
+      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong> zobrazuje každý kanál, s <strong>Add channel</strong> hore.",
+      "V ponuke Clients má každý kanál svoj riadok pod <strong>Inbox</strong> › <strong>Accounts</strong>.",
+      "Mobilné čísla sú pod <strong>Admin</strong> › <strong>Phone numbers</strong> a zdieľané e-mailové adresy pod <strong>Admin</strong> › <strong>Email addresses</strong>."
+    ]
+  },
+  "before": {
+    "title": "Než začnete",
+    "items": [
+      "Pridanie kanála vyžaduje vlastníka organizácie alebo správcu.",
+      "Pre Facebook a Instagram: stránka na Facebooku, ktorú spravujete úlohou Messaging, a pri Instagrame profesionálny účet prepojený s touto stránkou.",
+      "Pre e-mail: zdieľaná adresa tímu pripojená pod <strong>Admin</strong> › <strong>Email addresses</strong>."
+    ]
+  },
+  "websiteChat": {
+    "title": "Chat na vašej webovej stránke",
+    "steps": [
+      "Prejdite na <strong>Channels</strong>, stlačte <strong>Add channel</strong> a vyberte <strong>Add website chat</strong>.",
+      "Zadajte <strong>Name</strong>, pridajte svoju webovú stránku, ak chcete, a stlačte <strong>Create</strong>. Otvorí sa stránka návrhu s živým náhľadom.",
+      "V časti <strong>Make it yours</strong> vyberte farbu, ikonu, roh, text tlačidla a uvítaciu správu.",
+      "V časti <strong>Before they write</strong> rozhodnite, či sa má pýtať meno a e-mail a či musia návštevníci súhlasiť s vašimi podmienkami.",
+      "V časti <strong>Who answers</strong> pridajte ľudí, ktorí odpovedajú, a v časti <strong>Answers from these folders</strong> priečinky Documents, z ktorých môže agent odpovedať. Bez priečinka ide každý chat k vášmu tímu.",
+      "V časti <strong>Keep it safe</strong> pridajte svoju stránku pod <strong>Allowed websites</strong> a nastavte, koľko automatických odpovedí za deň smie poslať.",
+      "V časti <strong>Put it on your website</strong> stlačte <strong>Copy code</strong> a vložte riadok na svoju stránku tesne pred uzatváraciu značku body."
+    ],
+    "after": "Stránka zobrazí <strong>Live on …</strong>, keď sa bublina na vašej stránke načíta. Správy prichádzajú do schránky Clients.",
+    "figure": {
+      "alt": "Stránka návrhu webového chatu s krokmi vľavo a živým náhľadom bubliny chatu a panela vpravo.",
+      "caption": "Navrhnite bublinu a pozrite sa na ňu tak, ako ju uvidia návštevníci, potom skopírujte jeden riadok kódu."
+    }
+  },
+  "meta": {
+    "title": "Pripojenie Facebooku a Instagramu",
+    "steps": [
+      "V časti <strong>Add channel</strong> stlačte <strong>Connect</strong> pri <strong>Facebook &amp; Instagram</strong> a prihláste sa na Facebooku.",
+      "Späť v Nessie označte <strong>Facebook messages</strong> a <strong>Instagram messages</strong> pre každú stránku, ktorú chcete.",
+      "Nechajte <strong>Send replies from Nessie</strong> zapnuté, aby ste odpovedali zo schránky Inbox. Vypnite ho, ak zatiaľ chcete len čítať — a ak tieto účty už obsluhuje iný nástroj, najprv ho vypnite, aby zákazníci nedostali dve odpovede.",
+      "Stlačte tlačidlo, ktoré spočíta kanály, ktoré ste označili, napríklad <strong>Connect 2 channels</strong>. Otvorí sa stránka prvého kanála."
+    ],
+    "after": "Pre Instagram zapnite v aplikácii Instagram v ovládaní správ položku <strong>Allow access to messages</strong>, inak žiadne správy neprídu. Nessie spracúva len súkromné správy, nie príspevky ani komentáre."
+  },
+  "email": {
+    "title": "Odpovedanie na zdieľanú e-mailovú adresu",
+    "steps": [
+      "V časti <strong>Add channel</strong> stlačte <strong>Choose mailbox</strong> pri <strong>Email</strong>, vyberte schránku tímu a stlačte <strong>Add mailbox</strong>. Všetci v tíme potom môžu čítať jej zdieľané správy.",
+      "Kanál začína ako <strong>Read only</strong>. Keď z tejto adresy už nič iné neodpovedá, vyplňte <strong>Start sending from Nessie</strong> a stlačte <strong>Activate sending</strong>.",
+      "Pod <strong>Reads incoming mail as</strong> vyberte niekoho, kto v tíme zostane; Nessie číta schránku s jeho prístupom."
+    ],
+    "after": "Pri e-maile agent pripravuje odpovede a osoba vždy odošle odpoveď tlačidlom Send."
+  },
+  "sms": {
+    "title": "Pridanie mobilného čísla",
+    "text": [
+      "Vlastník organizácie alebo správca pridá číslo pod <strong>Admin</strong> › <strong>Phone numbers</strong> › <strong>Add number</strong>: vyberie firmu a krajinu, odošle žiadosť pre danú krajinu a počká na schválenie, potom vyberie číslo a zaplatí ho mesačne. Vyberte tím, ktorý ho používa, a pod <strong>Where should incoming texts go?</strong> vyberte <strong>Clients inbox</strong> alebo agenta.",
+      "Texty sa platia z predplatených kreditov tímu. Váš server musí mať nastavené textové správy; ak nie je, stránka to povie."
+    ]
+  },
+  "agents": {
+    "title": "Výber, kto odpovedá",
+    "text": [
+      "Na stránke kanála zoznam <strong>Who can answer</strong> ukazuje ľudí: <strong>Responder</strong> číta a odpovedá, <strong>Manager</strong> navyše rozhoduje, kto má prístup a ako je kanál nastavený. Stlačte <strong>Add a person</strong>, vyberte <strong>Role</strong> a stlačte <strong>Add access</strong>.",
+      "Pod <strong>Agents</strong> stlačte <strong>Choose an agent</strong>, vyberte jeho rolu a stlačte <strong>Add agent</strong>. Jeden agent na kanál pripravuje návrhy alebo odpovedá. Každý v tíme môže rozhovor od agenta kedykoľvek prevziať."
+    ],
+    "figure": {
+      "alt": "Časť Agents na stránke kanála, kde je agent nastavený na automatické odpovedanie, a tri roly na výber.",
+      "caption": "Každý agent na kanáli má jednu rolu, od pomoci na požiadanie až po automatické odpovedanie."
+    }
+  },
+  "services": {
+    "title": "Nechajte zákazníkov žiadať veci",
+    "text": [
+      "Služba je niečo, o čo môže zákazník požiadať agenta kanála, napríklad rezerváciu stola alebo vyhľadanie objednávky. Pod <strong>Services</strong> stlačte <strong>Add service</strong>, pomenujte ju, napíšte jej <strong>Steps</strong>, uveďte <strong>Details the customer gives</strong> a vyberte, čo smie používať, a či iba niečo vyhľadáva, alebo niečo mení. Označte <strong>A person approves each request</strong>, aby ste videli každú žiadosť skôr, než sa spustí. Kanál najprv potrebuje agenta."
+    ]
+  },
+  "words": {
+    "title": "Čo znamenajú pojmy",
+    "terms": [
+      {
+        "term": "Helps when asked (Pomáha na požiadanie)",
+        "meaning": "Agent číta a pripravuje návrhy, keď o to niekto požiada. Osoba schváli všetko, čo odošle."
+      },
+      {
+        "term": "Drafts for approval (Návrhy na schválenie)",
+        "meaning": "Agent pripraví návrh odpovede na každú novú správu. Osoba schváli každý z nich."
+      },
+      {
+        "term": "Replies automatically (Odpovedá automaticky)",
+        "meaning": "Agent odpovedá na nové správy sám."
+      },
+      {
+        "term": "On request · Draft (Na požiadanie · Návrh)",
+        "meaning": "Dve roly pri e-maile. Agent pripravuje odpovede; osoba ich skontroluje a stlačí Send."
+      },
+      {
+        "term": "Read only (Len na čítanie)",
+        "meaning": "Správy prichádzajú, ale nikto zatiaľ nemôže odpovedať z Nessie."
+      },
+      {
+        "term": "Needs reconnecting (Treba znovu pripojiť)",
+        "meaning": "Služba prestala prijímať prístup Nessie. Stlačte <strong>Reconnect</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobré vedieť",
+    "items": [
+      "WhatsApp zatiaľ nie je dostupný ako kanál Clients.",
+      "Facebook a Instagram umožňujú odpoveď do 24 hodín od poslednej správy zákazníka.",
+      "Agent webového chatu číta len priečinky, ktoré ste vybrali, bez ohľadu na to, čo by inde mohol vidieť.",
+      "Agent odošle najviac 8 automatických odpovedí za hodinu a 30 za deň na jeden rozhovor.",
+      "Schránky, ktoré pripojíte na svoje meno cez <strong>Connect a mailbox</strong> pod <strong>Mailboxes</strong>, sú vaša vlastná pošta. Nie sú to kanály tímu."
+    ]
+  }
+}

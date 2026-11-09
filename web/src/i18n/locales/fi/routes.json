@@ -1,6 +1,10 @@
 {
   "sales": "myynti",
   "crm": "crm",
+  "clients": "asiakasviestit",
+  "customer-channels": "asiakaskanavat",
+  "newsletters": "uutiskirjeet",
+  "outreach": "yhteydenotot",
   "employees": "tyontekijat",
   "browsers": "selaimet",
   "industries": "toimialat",

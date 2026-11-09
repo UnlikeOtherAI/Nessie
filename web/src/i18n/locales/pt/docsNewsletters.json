@@ -1,0 +1,118 @@
+{
+  "purpose": {
+    "title": "Para que serve",
+    "text": [
+      "Uma newsletter é um email desenhado, enviado uma vez para uma lista de contactos, a partir da sua própria caixa de correio. Constrói-a com blocos, testa-a na sua caixa de entrada, envia-a ou agenda-a, e vê quem a abriu, o que clicou e quem saiu.",
+      "Os formulários de inscrição e os formulários de contacto são a forma como as pessoas entram nas suas listas a partir do site. Um agente pode preparar uma campanha para si, mas só uma pessoa a envia."
+    ]
+  },
+  "where": {
+    "title": "Onde encontrar",
+    "items": [
+      "<strong>Clients</strong> › <strong>Newsletter</strong> tem quatro linhas: <strong>Campaigns</strong>, <strong>Performance</strong>, <strong>Signup forms</strong> e <strong>Settings</strong>.",
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>Contact forms</strong> guarda os formulários através dos quais as pessoas lhe escrevem.",
+      "Abra uma lista de contactos e carregue em <strong>Send a newsletter to this list</strong> ou <strong>Signup form for this list</strong>, e a lista já está escolhida."
+    ]
+  },
+  "before": {
+    "title": "Antes de começar",
+    "items": [
+      "Uma caixa de correio da equipa para enviar, ligada em <strong>Admin</strong> › <strong>Email addresses</strong>. As respostas voltam para ela.",
+      "Uma lista de contactos. Veja <lists>Contactos e o CRM</lists>.",
+      "A sua morada postal em <strong>Newsletter</strong> › <strong>Settings</strong> › <strong>Sending</strong>. Aparece no rodapé de cada email."
+    ]
+  },
+  "campaign": {
+    "title": "Escrever e enviar uma campanha",
+    "steps": [
+      "Vá a <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Campaigns</strong> e carregue em <strong>New campaign</strong>.",
+      "Dê-lhe um <strong>Name</strong> para a sua equipa, escolha a quem <strong>Send to</strong>, escolha um layout ou desenho em <strong>Start from</strong>, e carregue em <strong>Create campaign</strong>.",
+      "A página da campanha lista o que ainda falta em <strong>Check before sending</strong>. Escolha o endereço <strong>From</strong> e escreva o <strong>Subject</strong> e o <strong>Preview text</strong>.",
+      "Carregue em <strong>Write the email</strong>. Abre-se o editor.",
+      "Acrescente blocos — <strong>Heading</strong>, <strong>Text</strong>, <strong>Picture</strong>, <strong>Button</strong>, <strong>Columns</strong> e mais — e defina tipos de letra e cores em <strong>Email style</strong>. Guarda à medida que trabalha. Carregue em <strong>Done</strong> para voltar.",
+      "Carregue em <strong>Send a test to my inbox</strong> e leia-a como a lerá um destinatário.",
+      "Carregue em <strong>Send…</strong>. A Nessie lê a lista e diz-lhe quem fica de fora e porquê. Carregue em <strong>Send to … people</strong>, ou use <strong>Schedule…</strong> para escolher uma hora."
+    ],
+    "after": "Os emails saem a cerca de vinte por minuto. Um email enviado não pode ser retirado, e uma campanha enviada não pode ser editada; use <strong>Duplicate</strong> para começar uma nova a partir dela.",
+    "figure": {
+      "alt": "O editor de newsletters com um email feito de um título, uma imagem, texto e um botão, e a lista de blocos ao lado.",
+      "caption": "O editor: blocos à esquerda, o email tal como vai aparecer no meio."
+    }
+  },
+  "report": {
+    "title": "Veja como correu uma campanha",
+    "text": [
+      "Abra uma campanha enviada. <strong>Overview</strong> mostra quantos a abriram, clicaram, cancelaram a subscrição e falharam, cada um comparado com a sua média, as primeiras 24 horas, as ligações clicadas e porque saíram as pessoas. <strong>Recipients</strong> lista cada pessoa e o que fez, e <strong>Show</strong> restringe a lista, por exemplo, a quem não abriu.",
+      "<strong>Resend…</strong> envia a campanha de novo às pessoas que entraram na lista desde então, ou às que não a abriram. <strong>Newsletter</strong> › <strong>Performance</strong> compara todas as suas campanhas num período que escolher."
+    ],
+    "figure": {
+      "alt": "O relatório de uma campanha enviada, com blocos para os abertos, clicados, cancelamentos e devolvidos, e um gráfico das primeiras 24 horas.",
+      "caption": "O relatório compara cada campanha com a sua média."
+    }
+  },
+  "followUp": {
+    "title": "Deixar um agente dar seguimento",
+    "text": [
+      "Numa campanha, <strong>Who follows up</strong> indica um agente, ou <strong>Nobody</strong>. O agente fica a saber quem abriu, clicou ou cancelou a subscrição, um lote de cada vez, e pode escrever-lhes. Tudo o que quiser enviar fica à espera de aprovação de uma pessoa. Defina um valor predefinido para todas as newsletters, ou um por lista, em <strong>Settings</strong> › <strong>Who follows up</strong>."
+    ]
+  },
+  "signup": {
+    "title": "Recolher inscrições no seu site",
+    "steps": [
+      "Vá a <strong>Newsletter</strong> › <strong>Signup forms</strong> e carregue em <strong>New signup form</strong>.",
+      "Escolha a lista a que as pessoas se juntam em <strong>People join</strong> — ou deixe o formulário ter a sua própria lista nova — e o <strong>Language</strong>. Carregue em <strong>Create form</strong>.",
+      "No separador <strong>Form</strong>, escreva o que o formulário diz, acrescente um campo de primeiro ou último nome se quiser, escolha um <strong>Look</strong> e escolha a caixa de correio de onde sai o email de confirmação.",
+      "Em <strong>Add to your site</strong>, carregue em <strong>Copy code</strong> e cole-o no seu site, ou partilhe a <strong>Link to the form</strong> que a Nessie aloja."
+    ],
+    "after": "Cada inscrição é confirmada por email antes de contar, por isso ninguém é adicionado porque outra pessoa escreveu o seu endereço. O separador <strong>Signups</strong> mostra cada uma, assinala as descartáveis ou suspeitas, e pode reenviar a confirmação."
+  },
+  "contact": {
+    "title": "Receber mensagens com um formulário de contacto",
+    "steps": [
+      "Vá a <strong>Contacts</strong> › <strong>Contact forms</strong> e carregue em <strong>New contact form</strong>.",
+      "Escolha a lista a que as pessoas se juntam e o <strong>Language</strong>, e carregue em <strong>Create form</strong>.",
+      "No separador <strong>Form</strong>, defina os <strong>Fields</strong> — email, nome, telefone, mensagem, opções, caixas de seleção — e, em <strong>Tell this mailbox</strong>, escolha quem recebe um email por cada mensagem.",
+      "Copie o código de <strong>Add to your site</strong>, ou partilhe a ligação."
+    ],
+    "after": "Cada mensagem fica guardada no separador <strong>Messages</strong>, e a pessoa é associada a um registo do seu CRM ou adicionada como nova. A caixa de marketing nunca é obrigatória. Quem a marcar recebe um email de confirmação, e as campanhas só lhe chegam depois de confirmar."
+  },
+  "words": {
+    "title": "O que significam as palavras",
+    "terms": [
+      {
+        "term": "Draft (rascunho)",
+        "meaning": "Uma campanha em escrita. Guarda-se sozinha e nada é enviado."
+      },
+      {
+        "term": "Scheduled (agendada)",
+        "meaning": "Sai à hora indicada. <strong>Unschedule</strong> volta a transformá-la em rascunho."
+      },
+      {
+        "term": "Sending (a enviar)",
+        "meaning": "A sair, com quantos já saíram até agora."
+      },
+      {
+        "term": "Paused (em pausa)",
+        "meaning": "O seu fornecedor de email pediu uma pausa, ou a caixa de correio não pôde ser contactada. A página diz quando continua."
+      },
+      {
+        "term": "Left out (ficou de fora)",
+        "meaning": "Na lista mas sem envio: cancelou a subscrição, recusou marketing, falhou antes, não tem endereço ou o endereço está duplicado."
+      },
+      {
+        "term": "Taking signups (a aceitar inscrições)",
+        "meaning": "O formulário de inscrição funciona. Deixa de funcionar quando não tem lista nem caixa de correio para a confirmação."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bom saber",
+    "items": [
+      "Cada email tem um rodapé com uma ligação para cancelar a subscrição da lista e de cada newsletter da sua equipa. Cancelar funciona de imediato.",
+      "O email é enviado no idioma em que o escreve. Só o rodapé segue o idioma definido para o remetente.",
+      "Qualquer pessoa da equipa pode escrever e enviar para as listas da equipa, a partir de uma caixa de correio de onde tem permissão para enviar.",
+      "As imagens vêm de uma pasta dos Documentos, que escolhe em <strong>Settings</strong> › <strong>Pictures</strong>.",
+      "Para travar robôs nos seus formulários, acrescente Cloudflare Turnstile ou hCaptcha em <strong>Settings</strong> › <strong>Spam protection</strong>."
+    ]
+  }
+}

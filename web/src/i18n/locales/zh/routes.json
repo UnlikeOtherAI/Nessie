@@ -1,6 +1,10 @@
 {
   "sales": "销售",
   "crm": "crm",
+  "clients": "客户",
+  "customer-channels": "客户-渠道",
+  "newsletters": "新闻简报",
+  "outreach": "外展",
   "employees": "员工",
   "browsers": "浏览器",
   "industries": "行业",

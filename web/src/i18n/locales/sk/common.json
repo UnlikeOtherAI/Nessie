@@ -36,7 +36,7 @@
         },
         "crm": {
           "label": "CRM a zákaznícke kanály",
-          "summary": "Telefónne čísla, WhatsApp, SMS, zdieľané schránky, newslettre, sociálne siete."
+          "summary": "Chat na webe, text, zdieľané schránky, newslettre, sociálne siete."
         },
         "employees": {
           "label": "Digitálni zamestnanci",
@@ -130,8 +130,33 @@
     },
     "crm": {
       "navLabel": "CRM a zákaznícke kanály",
-      "title": "CRM, telefónne čísla a všetky zákaznícke kanály",
-      "summary": "Jedno CRM pre ľudí aj agentov, s telefónnymi číslami, službou WhatsApp, SMS, zdieľanými schránkami, newslettrami a sociálnymi sieťami."
+      "title": "CRM a každý zákaznícky kanál, zdieľaný s vašimi agentmi",
+      "summary": "Jedno CRM pre ľudí aj agentov, s chatom na webe, textovými správami, Facebookom, Instagramom, zdieľanými schránkami, newslettrami a sociálnymi sieťami."
+    },
+    "docsClients": {
+      "navLabel": "Schránka Clients",
+      "title": "Odpovedajte zákazníkom v schránke Clients",
+      "summary": "Odpovedajte, priraďujte a riešte rozhovory so zákazníkmi zo všetkých kanálov, s agentmi po svojom boku."
+    },
+    "docsCrm": {
+      "navLabel": "Kontakty a CRM",
+      "title": "Kontakty a CRM",
+      "summary": "Pridávajte a importujte kontakty, vytvárajte zoznamy a pracujte so záznamami ľudí a firiem, ktorým slúžite."
+    },
+    "docsChannels": {
+      "navLabel": "Zákaznícke kanály",
+      "title": "Pripojte zákaznícke kanály",
+      "summary": "Pripojte chat na webe, Facebook, Instagram, zdieľaný e-mail a textové správy do Clients a vyberte, kto odpovedá."
+    },
+    "docsNewsletters": {
+      "navLabel": "Newslettre a formuláre",
+      "title": "Newslettre, prihlasovacie formuláre a kontaktné formuláre",
+      "summary": "Vytvorte newsletter pre zoznam kontaktov, pozrite si, ako dopadol, a zbierajte prihlásenia a správy na svojej webovej stránke."
+    },
+    "docsOutreach": {
+      "navLabel": "Oslovovanie a Outbox",
+      "title": "Oslovovanie a Outbox",
+      "summary": "Pošlite jednu správu celému zoznamu textom alebo e-mailom a skontrolujte správy, ktoré agenti pripravili, skôr než odídu."
     },
     "employees": {
       "navLabel": "Digitálni zamestnanci",

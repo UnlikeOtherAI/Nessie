@@ -1,0 +1,117 @@
+{
+  "purpose": {
+    "title": "Čemu služi",
+    "text": [
+      "Clients je mesto, kjer živijo vsi pogovori s stranko, ne glede na to, po katerem kanalu so prišli: po e-pošti, sporočilu, prek Facebooka, Instagrama ali klepeta na vaši spletni strani. Vaša ekipa in vaši agenti delajo v istem nabiralniku, zato lahko oseba vidi, kaj je agent rekel, prevzame pogovor in ga nato vrne nazaj."
+    ]
+  },
+  "where": {
+    "title": "Kje ga najdete",
+    "items": [
+      "Kliknite <strong>Clients</strong> v glavni navigaciji. Odpre se na <strong>Dashboard</strong>.",
+      "Meni Clients ima <strong>Inbox</strong> z <strong>All</strong>, <strong>Mine</strong> in <strong>Unassigned</strong>, nato po eno vrstico za vsak kanal pod <strong>Accounts</strong> in po eno za vsako fazo pod <strong>Lifecycle</strong>.",
+      "<strong>Tasks</strong> na vrhu menija prikazuje naslednje korake, ki jih mora vaša ekipa še opraviti.",
+      "Nastavitve za celotno ekipo najdete pod <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> in <strong>Languages &amp; translation</strong>."
+    ]
+  },
+  "before": {
+    "title": "Preden začnete",
+    "items": [
+      "Ko prvič odprete Clients, ponudi <strong>Try Clients free for a month</strong>. Nič se ne zaračuna, dokler ne izberete paketa.",
+      "Pogovori prispejo, ko je kanal povezan. To enkrat stori skrbnik; glejte <channels>Kanali za stranke</channels>."
+    ]
+  },
+  "dashboard": {
+    "title": "Začnite dan na Dashboard",
+    "text": [
+      "<strong>Dashboard</strong> prikazuje, koliko strank je v posamezni fazi življenjskega cikla, stike, ki so morda ista oseba, odprte pogovore, kdo je v ekipi na spletu ter koliko pogovorov se je nedavno odprlo in zaprlo. Vsaka številka odpre seznam, ki stoji za njo. Nova ekipa tu namesto tega vidi kratek vodnik za nastavitev: <strong>Connect a channel</strong>, nato <strong>Decide who answers</strong>."
+    ]
+  },
+  "reply": {
+    "title": "Odgovorite na pogovor",
+    "steps": [
+      "Odprite <strong>Inbox</strong> › <strong>Unassigned</strong>, če želite videti, kaj še nihče ni prevzel, ali <strong>Mine</strong> za svoje. Z <strong>Show</strong> razvrstite po <strong>Waiting longest</strong>.",
+      "Odprite pogovor. Podatki o stranki so poleg njega: njen zapis, njeni drugi kanali ter njeni e-poštni naslovi in številke.",
+      "Pritisnite gumb za dodelitev in izberite <strong>Assign to me</strong>, da ekipa ve, da je pogovor vaš.",
+      "Napišite v polje pod <strong>Reply</strong> in pritisnite <strong>Send</strong>. Vnesite / za vstavitev shranjenega odgovora. Pri e-pošti vam <strong>Draft with AI</strong> napiše prvo različico, ki jo lahko uredite.",
+      "Preklopite na <strong>Note</strong>, če želite pustiti zapis, ki ga vidi samo ekipa, in pritisnite <strong>Add note</strong>.",
+      "Ko ste končali, pritisnite <strong>Resolve</strong>. Če čakate na stranko, izberite <strong>Waiting on customer</strong> iz puščice poleg gumba."
+    ],
+    "after": "Sporočilo, ki ne zahteva odgovora, na primer zahvalo, lahko v njegovem meniju označite z <strong>No reply needed</strong>. Pogovor tako ne šteje več med tiste, ki čakajo na odgovor.",
+    "figure": {
+      "alt": "Pogovor na Facebooku v nabiralniku Clients po Take over, z Resume auto replies nad sporočili in poljem za odgovor pod njimi.",
+      "caption": "Po Take over odgovarjate sami; Resume auto replies vrne pogovor agentu."
+    }
+  },
+  "agents": {
+    "title": "Delo z agentom v pogovoru",
+    "text": [
+      "Vrstica nad poljem za odgovor pove, kaj agent kanala počne: odgovarja samodejno, pripravlja osnutke za odobritev ali čaka, da ga kdo pokliče. Kadar agent ni prepričan, to tam pove — <em>asked for help</em> — in pogovor se prikaže v Inbox.",
+      "Pritisnite <strong>Take over</strong>, če želite odgovoriti sami; agent v tem pogovoru preneha odgovarjati. Pritisnite <strong>Resume auto replies</strong>, da ga vrnete agentu, ali <strong>Resume drafting</strong> pri e-pošti. Osnutek, ki čaka na vas, ima gumb <strong>Review</strong>. <strong>Agent activity</strong> prikaže vse, kar je agent počel na kanalu."
+    ]
+  },
+  "translate": {
+    "title": "Branje in odgovarjanje v katerem koli jeziku",
+    "text": [
+      "Jezike, ki jih govorite, nastavite pod <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages &amp; translation</strong>, ter določite, ali se novi pogovori prevajajo samodejno ali na zahtevo. V pogovoru <strong>Translate message</strong> prikaže sporočilo v vašem jeziku, <strong>Show original</strong> pa vrne izvirnik. Odgovor napišite v svojem jeziku: polje za odgovor pove, v katerem jeziku bo stranka prejela sporočilo, Nessie pa ga pred pošiljanjem prevede."
+    ]
+  },
+  "savedReplies": {
+    "title": "Ponovna uporaba odgovorov s shranjenimi odgovori",
+    "text": [
+      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Saved replies</strong> hrani kratke odgovore, ki jih ekipa pogosto uporablja. Pri vsakem odgovoru vnesite / ali pritisnite gumb za shranjene odgovore, da vstavite enega. Vse, kar ste napisali, lahko shranite z <strong>Save what you wrote as a reply…</strong>; shrani se kot osnutek in se po objavi prikaže na seznamu."
+    ]
+  },
+  "tasks": {
+    "title": "Spremljajte naslednje korake v Tasks",
+    "text": [
+      "<strong>Tasks</strong> prikazuje dejanja, ki jih je ekipa obljubila stranki: pokličite v petek, pošljite ponudbo. Dodate jih iz zapisa osebe ali podjetja z <strong>Next steps</strong> ali <strong>Add follow-up</strong>. Filtrirate jih z <strong>Assigned to</strong> in <strong>Show</strong> — <strong>Open</strong>, <strong>Overdue</strong> ali <strong>History</strong> — ter odprete nalogo, da jo označite z <strong>Mark done</strong>, izberete nov datum ali nastavite opomnik."
+    ]
+  },
+  "words": {
+    "title": "Kaj pomenijo besede",
+    "terms": [
+      {
+        "term": "Mine (moji)",
+        "meaning": "Pogovori, dodeljeni vam."
+      },
+      {
+        "term": "Unassigned (nedodeljeno)",
+        "meaning": "Pogovori, ki jih še nihče ni prevzel."
+      },
+      {
+        "term": "Needs reply (čaka na odgovor)",
+        "meaning": "Stranka je pisala nazadnje in čaka na odgovor."
+      },
+      {
+        "term": "Waiting on customer (čaka na stranko)",
+        "meaning": "Vi ste odgovorili in čakate nanjo."
+      },
+      {
+        "term": "Resolved (rešeno)",
+        "meaning": "Nekdo iz ekipe je označil, da je opravljeno."
+      },
+      {
+        "term": "Closed after inactivity (zaprto zaradi nedejavnosti)",
+        "meaning": "Samodejno se je zaprlo po določenem času brez sporočil."
+      },
+      {
+        "term": "Lifecycle (življenjski cikel)",
+        "meaning": "Faza, v kateri je stranka, od potenciala do stranke, kot jo poimenuje vaš CRM."
+      },
+      {
+        "term": "Delivery unconfirmed (dostava ni potrjena)",
+        "meaning": "Kanal je sprejel vaš odgovor, vendar ni nikoli sporočil, ali je prispel."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je vedeti",
+    "items": [
+      "Kanale povezujejo skrbniki; vsi v ekipi lahko odgovarjajo, dodeljujejo in rešujejo pogovore.",
+      "Agent na uro in na dan pošlje le omejeno število samodejnih odgovorov enemu pogovoru, nato se ustavi in to tudi pove.",
+      "Facebook in Instagram dovolita odgovor le v 24 urah po zadnjem sporočilu stranke. Polje za odgovor vam pove, kdaj to okno poteče.",
+      "Poštni nabiralniki, povezani kot vi sami, so pod <strong>Mailboxes</strong> v istem meniju. To je vaša lastna pošta, ne skupni nabiralnik ekipe."
+    ]
+  }
+}

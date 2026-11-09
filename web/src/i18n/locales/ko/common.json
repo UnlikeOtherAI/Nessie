@@ -36,7 +36,7 @@
         },
         "crm": {
           "label": "CRM과 고객 채널",
-          "summary": "전화번호, WhatsApp, 문자 메시지, 공유 메일함, 뉴스레터, 소셜 미디어."
+          "summary": "웹사이트 채팅, 문자, 공유 메일함, 뉴스레터, 소셜."
         },
         "employees": {
           "label": "디지털 직원",
@@ -130,8 +130,33 @@
     },
     "crm": {
       "navLabel": "CRM과 고객 채널",
-      "title": "CRM, 전화번호, 그리고 모든 고객 채널",
-      "summary": "사람과 에이전트가 함께 쓰는 하나의 CRM으로 전화번호, WhatsApp, 문자 메시지, 공유 메일함, 뉴스레터, 소셜 미디어를 관리하세요."
+      "title": "CRM과 모든 고객 채널을 에이전트와 함께",
+      "summary": "사람과 에이전트를 위한 하나의 CRM. 웹사이트 채팅, 문자 메시지, Facebook, Instagram, 공유 메일함, 뉴스레터, 소셜 미디어를 포함합니다."
+    },
+    "docsClients": {
+      "navLabel": "Clients 받은편지함",
+      "title": "Clients 받은편지함에서 고객에게 답하기",
+      "summary": "모든 채널에서 고객 대화에 답하고, 배정하고, 해결하세요. 에이전트가 옆에서 함께합니다."
+    },
+    "docsCrm": {
+      "navLabel": "연락처와 CRM",
+      "title": "연락처와 CRM",
+      "summary": "연락처를 추가하고 가져오며, 목록을 관리하고, 여러분이 섬기는 사람과 회사의 기록에서 작업하세요."
+    },
+    "docsChannels": {
+      "navLabel": "고객 채널",
+      "title": "고객 채널 연결하기",
+      "summary": "웹사이트 채팅, Facebook, Instagram, 공유 이메일, 문자 메시지를 Clients로 가져오고, 누가 답할지 고르세요."
+    },
+    "docsNewsletters": {
+      "navLabel": "뉴스레터와 양식",
+      "title": "뉴스레터, 가입 양식, 문의 양식",
+      "summary": "연락처 목록에 뉴스레터를 만들어 보내고, 결과를 확인하고, 웹사이트에서 가입과 메시지를 받으세요."
+    },
+    "docsOutreach": {
+      "navLabel": "아웃리치와 Outbox",
+      "title": "아웃리치와 Outbox",
+      "summary": "텍스트나 이메일로 목록 전체에 메시지 하나를 보내고, 보내기 전에 에이전트가 준비한 메시지를 확인하세요."
     },
     "employees": {
       "navLabel": "디지털 직원",

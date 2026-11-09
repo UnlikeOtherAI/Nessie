@@ -1,6 +1,10 @@
 {
   "sales": "prodej",
   "crm": "crm",
+  "clients": "schranka-klienti",
+  "customer-channels": "zakaznicke-kanaly",
+  "newsletters": "newslettery-a-formulare",
+  "outreach": "osloveni-a-k-odeslani",
   "employees": "zamestnanci",
   "browsers": "prohlizece",
   "industries": "odvetvi",

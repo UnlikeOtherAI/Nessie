@@ -1,0 +1,123 @@
+{
+  "purpose": {
+    "title": "Čemu služi",
+    "text": [
+      "Kanal je naslov, na katerega vam pišejo stranke: klepetalni mehurček na vaši spletni strani, vaša stran na Facebooku ali račun na Instagramu, skupni e-poštni naslov ali mobilna številka. Ko ga enkrat povežete, sporočila prispejo v nabiralnik Clients, kjer jim odgovarjata vaša ekipa in agenti, ki ste jih dodali h kanalu."
+    ]
+  },
+  "where": {
+    "title": "Kje ga najdete",
+    "items": [
+      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong> prikaže vse kanale, na vrhu z <strong>Add channel</strong>.",
+      "V meniju Clients ima vsak kanal svojo vrstico pod <strong>Inbox</strong> › <strong>Accounts</strong>.",
+      "Mobilne številke so pod <strong>Admin</strong> › <strong>Phone numbers</strong>, skupni e-poštni naslovi pa pod <strong>Admin</strong> › <strong>Email addresses</strong>."
+    ]
+  },
+  "before": {
+    "title": "Preden začnete",
+    "items": [
+      "Dodajanje kanala zahteva lastnika ali skrbnika organizacije.",
+      "Za Facebook in Instagram: stran na Facebooku, ki jo upravljate z nalogo Messaging, in za Instagram poslovni račun, povezan s to stranjo.",
+      "Za e-pošto: skupni naslov ekipe, povezan pod <strong>Admin</strong> › <strong>Email addresses</strong>."
+    ]
+  },
+  "websiteChat": {
+    "title": "Postavite klepet na svojo spletno stran",
+    "steps": [
+      "Pojdite na <strong>Channels</strong>, pritisnite <strong>Add channel</strong> in izberite <strong>Add website chat</strong>.",
+      "Vpišite <strong>Name</strong>, po želji dodajte svojo spletno stran in pritisnite <strong>Create</strong>. Odpre se stran za oblikovanje s predogledom v živo.",
+      "Pod <strong>Make it yours</strong> izberite barvo, ikono, kot, besedilo gumba in pozdravno sporočilo.",
+      "Pod <strong>Before they write</strong> odločite, ali naj vpraša za ime in e-pošto ter ali morajo obiskovalci soglašati z vašimi pogoji.",
+      "Pod <strong>Who answers</strong> dodajte osebe, ki odgovarjajo, in pod <strong>Answers from these folders</strong> mape v Dokumentih, iz katerih sme agent odgovarjati. Brez mape gre vsak klepet k vaši ekipi.",
+      "Pod <strong>Keep it safe</strong> dodajte svojo stran pod <strong>Allowed websites</strong> in nastavite, koliko samodejnih odgovorov na dan sme poslati.",
+      "Pod <strong>Put it on your website</strong> pritisnite <strong>Copy code</strong> in prilepite vrstico na svojo stran tik pred zaključno oznako body."
+    ],
+    "after": "Stran prikaže <strong>Live on …</strong>, ko se mehurček naloži na vaši strani. Sporočila prispejo v nabiralnik Clients.",
+    "figure": {
+      "alt": "Stran za oblikovanje spletnega klepeta z koraki na levi in predogledom mehurčka ter okna za klepet na desni.",
+      "caption": "Oblikujte mehurček in ga poglejte tako, kot ga bodo videli obiskovalci, nato kopirajte eno vrstico kode."
+    }
+  },
+  "meta": {
+    "title": "Povežite Facebook in Instagram",
+    "steps": [
+      "V <strong>Add channel</strong> pritisnite <strong>Connect</strong> pri <strong>Facebook &amp; Instagram</strong> in se prijavite s Facebookom.",
+      "V Nessieju označite <strong>Facebook messages</strong> in <strong>Instagram messages</strong> za vsako stran, ki jo želite.",
+      "Pustite <strong>Send replies from Nessie</strong> vklopljeno, če želite odgovarjati iz nabiralnika. Izklopite ga, če zaenkrat samo berete — in če ta računa že ima drugo orodje, ga najprej izklopite, da stranke ne dobijo dveh odgovorov.",
+      "Pritisnite gumb, ki šteje označene kanale, na primer <strong>Connect 2 channels</strong>. Odpre se stran prvega kanala."
+    ],
+    "after": "Za Instagram v aplikaciji Instagram pod nadzorom sporočil (Message controls) vklopite <strong>Allow access to messages</strong>, sicer sporočila ne prispejo. Nessie obravnava samo zasebna sporočila, ne objav ali komentarjev."
+  },
+  "email": {
+    "title": "Odgovarjanje na skupni e-poštni naslov",
+    "steps": [
+      "V <strong>Add channel</strong> pritisnite <strong>Choose mailbox</strong> pri <strong>Email</strong>, izberite skupni poštni nabiralnik ekipe in pritisnite <strong>Add mailbox</strong>. Vsi v ekipi lahko nato berejo njegova skupna sporočila.",
+      "Kanal se začne kot <strong>Read only</strong>. Ko iz tega naslova ne odgovori več nihče drug, izpolnite <strong>Start sending from Nessie</strong> in pritisnite <strong>Activate sending</strong>.",
+      "Pod <strong>Reads incoming mail as</strong> izberite osebo, ki ostaja v ekipi; Nessie bere nabiralnik z njenim dostopom."
+    ],
+    "after": "Pri e-pošti agent pripravi odgovore, oseba pa vedno pritisne Send."
+  },
+  "sms": {
+    "title": "Dodajanje mobilne številke",
+    "text": [
+      "Lastnik ali skrbnik organizacije doda številko pod <strong>Admin</strong> › <strong>Phone numbers</strong> › <strong>Add number</strong>: izbere podjetje in državo, pošlje vlogo za to državo in počaka na odobritev, nato izbere številko in jo plača mesečno. Izbere ekipo, ki jo uporablja, pod <strong>Where should incoming texts go?</strong> pa izbere <strong>Clients inbox</strong> ali agenta.",
+      "Sporočila se plačujejo iz predplačniških kreditov ekipe. Vaš strežnik mora imeti nastavljeno pošiljanje besedilnih sporočil; če ga nima, to stran pove."
+    ]
+  },
+  "agents": {
+    "title": "Izberite, kdo odgovarja",
+    "text": [
+      "Na strani kanala <strong>Who can answer</strong> našteva osebe: <strong>Responder</strong> bere in odgovarja, <strong>Manager</strong> pa tudi določa, kdo ima dostop, in kako je kanal nastavljen. Pritisnite <strong>Add a person</strong>, izberite <strong>Role</strong> in pritisnite <strong>Add access</strong>.",
+      "Pod <strong>Agents</strong> pritisnite <strong>Choose an agent</strong>, izberite njegovo vlogo in pritisnite <strong>Add agent</strong>. En agent na kanal pripravlja osnutke ali odgovarja. Kdorkoli v ekipi lahko kadarkoli prevzame pogovor od agenta."
+    ],
+    "figure": {
+      "alt": "Razdelek Agents na strani kanala, kjer je agent nastavljen na samodejne odgovore, s tremi vlogami na izbiro.",
+      "caption": "Vsak agent na kanalu ima eno vlogo, od pomoči na zahtevo do samodejnega odgovarjanja."
+    }
+  },
+  "services": {
+    "title": "Naj stranke zaprosijo za stvari",
+    "text": [
+      "Storitev je nekaj, kar lahko stranka prosi agenta kanala, da naredi, na primer rezervira mizo ali poišče naročilo. Pod <strong>Services</strong> pritisnite <strong>Add service</strong>, jo poimenujte, napišite njene <strong>Steps</strong>, navedite <strong>Details the customer gives</strong> in izberite, kaj sme uporabiti ter ali le nekaj poišče ali nekaj spremeni. Označite <strong>A person approves each request</strong>, da vidite vsako zahtevo, preden se izvede. Kanal najprej potrebuje agenta."
+    ]
+  },
+  "words": {
+    "title": "Kaj pomenijo besede",
+    "terms": [
+      {
+        "term": "Helps when asked (pomaga na zahtevo)",
+        "meaning": "Agent bere in pripravlja osnutke, ko ga kdo prosi. Oseba odobri vse, kar pošlje."
+      },
+      {
+        "term": "Drafts for approval (osnutki za odobritev)",
+        "meaning": "Agent pripravi osnutek odgovora na vsako novo sporočilo. Oseba odobri vsakega."
+      },
+      {
+        "term": "Replies automatically (odgovarja samodejno)",
+        "meaning": "Agent sam odgovarja na nova sporočila."
+      },
+      {
+        "term": "On request · Draft (na zahtevo · osnutek)",
+        "meaning": "Dve vlogi pri e-pošti. Agent pripravi odgovore; oseba jih pregleda in pritisne Send."
+      },
+      {
+        "term": "Read only (samo branje)",
+        "meaning": "Sporočila prihajajo, vendar nihče zaenkrat ne more odgovoriti iz Nessieja."
+      },
+      {
+        "term": "Needs reconnecting (treba je znova povezati)",
+        "meaning": "Storitev ne sprejema več Nessiejevega dostopa. Pritisnite <strong>Reconnect</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je vedeti",
+    "items": [
+      "WhatsApp zaenkrat ni na voljo kot kanal za stranke v Clients.",
+      "Facebook in Instagram dovolita odgovor v 24 urah po zadnjem sporočilu stranke.",
+      "Agent spletnega klepeta bere samo mape, ki ste jih izbrali, ne glede na to, kaj lahko vidi drugje.",
+      "Agent pošlje največ 8 samodejnih odgovorov na uro in 30 na dan enemu pogovoru.",
+      "Poštni nabiralniki, ki jih povežete kot sebe, z <strong>Connect a mailbox</strong> pod <strong>Mailboxes</strong>, so vaša lastna pošta. Niso kanal ekipe."
+    ]
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "purpose": {
+    "title": "用途",
+    "text": [
+      "ニュースレターとは、デザインされたメールを、一つの連絡先リストに、あなた自身のメールボックスから一度だけ送るものです。ブロックから組み立て、自分の受信箱でテストし、送信または予約し、誰が開いたか、何をクリックしたか、誰が退会したかを確認します。",
+      "登録フォームとお問い合わせフォームは、ウェブサイトからリストに人が加わる仕組みです。エージェントはキャンペーンを準備できますが、送信するのは人だけです。"
+    ]
+  },
+  "where": {
+    "title": "場所",
+    "items": [
+      "<strong>Clients</strong> › <strong>Newsletter</strong> には 4 つの行があります: <strong>Campaigns</strong>、<strong>Performance</strong>、<strong>Signup forms</strong>、<strong>Settings</strong>。",
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>Contact forms</strong> には、人があなたに送るために使うフォームがあります。",
+      "連絡先リストを開き、<strong>Send a newsletter to this list</strong> または <strong>Signup form for this list</strong> を押すと、そのリストは既に選ばれています。"
+    ]
+  },
+  "before": {
+    "title": "始める前に",
+    "items": [
+      "送信に使うチームのメールボックス。<strong>Admin</strong> › <strong>Email addresses</strong> で接続します。返信はそこに届きます。",
+      "連絡先リスト。<lists>Contacts and the CRM</lists> を参照してください。",
+      "<strong>Newsletter</strong> › <strong>Settings</strong> › <strong>Sending</strong> に入力する郵送先住所。すべてのメールのフッターに表示されます。"
+    ]
+  },
+  "campaign": {
+    "title": "キャンペーンを作成して送信する",
+    "steps": [
+      "<strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Campaigns</strong> に進み、<strong>New campaign</strong> を押します。",
+      "チーム内で分かる <strong>Name</strong> を付け、<strong>Send to</strong> で送信先を選び、<strong>Start from</strong> でレイアウトまたはデザインを選んで、<strong>Create campaign</strong> を押します。",
+      "キャンペーンのページには、<strong>Check before sending</strong> の下に、まだ必要な項目が表示されます。<strong>From</strong> アドレスを選び、<strong>Subject</strong> と <strong>Preview text</strong> を書きます。",
+      "<strong>Write the email</strong> を押します。ビルダーが開きます。",
+      "<strong>Heading</strong>、<strong>Text</strong>、<strong>Picture</strong>、<strong>Button</strong>、<strong>Columns</strong> などのブロックを追加し、<strong>Email style</strong> でフォントと色を設定します。作業内容は随時保存されます。戻るには <strong>Done</strong> を押します。",
+      "<strong>Send a test to my inbox</strong> を押し、受信者と同じように読んで確認します。",
+      "<strong>Send…</strong> を押します。Nessie はリストを読み、除外される人とその理由を示します。<strong>Send to … people</strong> を押すか、<strong>Schedule…</strong> で日時を選びます。"
+    ],
+    "after": "メールは 1 分に約 20 通ずつ送信されます。送信済みのメールは取り消せず、送信済みのキャンペーンは編集できません。新しいキャンペーンを作るには <strong>Duplicate</strong> を使ってください。",
+    "figure": {
+      "alt": "ニュースレタービルダー。見出し、画像、テキスト、ボタンで構成されたメールがあり、その横にブロックの一覧があります。",
+      "caption": "ビルダー: 左にブロック、中央に受信者に表示されるメール。"
+    }
+  },
+  "report": {
+    "title": "キャンペーンの結果を見る",
+    "text": [
+      "送信済みのキャンペーンを開きます。<strong>Overview</strong> には、開封、クリック、配信停止、バウンスの数がそれぞれ平均と比較して表示され、最初の 24 時間、クリックされたリンク、人が離脱した理由も表示されます。<strong>Recipients</strong> には一人ずつの行動が一覧表示され、<strong>Show</strong> で、例えば開封しなかった人だけに絞り込めます。",
+      "<strong>Resend…</strong> は、その後リストに加わった人、または開封しなかった人にキャンペーンを再送します。<strong>Newsletter</strong> › <strong>Performance</strong> では、選んだ期間の全キャンペーンを比較できます。"
+    ],
+    "figure": {
+      "alt": "送信済みキャンペーンのレポート。開封、クリック、配信停止、バウンスのタイルと、最初の 24 時間のグラフがあります。",
+      "caption": "レポートでは、各キャンペーンを平均と比較できます。"
+    }
+  },
+  "followUp": {
+    "title": "エージェントにフォローアップさせる",
+    "text": [
+      "キャンペーンで <strong>Who follows up</strong> を設定すると、エージェントを指定するか、<strong>Nobody</strong> を選べます。エージェントは、開封、クリック、配信停止をした人を一定数ずつ知らされ、その人たちに書くこともできます。送信しようとするものは、人の承認を待ちます。すべてのニュースレターまたはリストごとの既定は、<strong>Settings</strong> › <strong>Who follows up</strong> で設定します。"
+    ]
+  },
+  "signup": {
+    "title": "ウェブサイトで登録を集める",
+    "steps": [
+      "<strong>Newsletter</strong> › <strong>Signup forms</strong> に進み、<strong>New signup form</strong> を押します。",
+      "<strong>People join</strong> で人が加わるリストを選ぶか、フォームに新しいリストを作らせます。<strong>Language</strong> も選びます。<strong>Create form</strong> を押します。",
+      "<strong>Form</strong> タブで、フォームに表示する内容を書き、必要なら名または姓の欄を追加し、<strong>Look</strong> を選んで、確認メールの送信元となるメールボックスを選びます。",
+      "<strong>Add to your site</strong> で <strong>Copy code</strong> を押してウェブサイトに貼り付けるか、Nessie がホストする <strong>Link to the form</strong> を共有します。"
+    ],
+    "after": "登録は、メールで確認されるまで数えられません。そのため、他人がメールアドレスを入力して勝手に登録されることはありません。<strong>Signups</strong> タブには登録ごとの情報が表示され、使い捨てのアドレスや不審な登録に印が付き、確認メールを再送することもできます。"
+  },
+  "contact": {
+    "title": "お問い合わせフォームでメッセージを受け取る",
+    "steps": [
+      "<strong>Contacts</strong> › <strong>Contact forms</strong> に進み、<strong>New contact form</strong> を押します。",
+      "人が加わるリストと <strong>Language</strong> を選び、<strong>Create form</strong> を押します。",
+      "<strong>Form</strong> タブで <strong>Fields</strong> を設定します。メール、名前、電話、メッセージ、選択肢、チェックボックスなどです。<strong>Tell this mailbox</strong> で、メッセージごとにメールを受け取る人を選びます。",
+      "<strong>Add to your site</strong> からコードをコピーするか、リンクを共有します。"
+    ],
+    "after": "各メッセージは <strong>Messages</strong> タブに保存され、その人は CRM の記録と照合されるか、新しい記録として追加されます。マーケティングのチェックボックスは必須ではありません。チェックした人には確認メールが届き、キャンペーンは本人が確認した後にのみ届きます。"
+  },
+  "words": {
+    "title": "用語の意味",
+    "terms": [
+      {
+        "term": "Draft (下書き)",
+        "meaning": "作成中のキャンペーン。自動で保存され、何も送信されません。"
+      },
+      {
+        "term": "Scheduled (予約済み)",
+        "meaning": "表示された時刻に送信されます。<strong>Unschedule</strong> で下書きに戻せます。"
+      },
+      {
+        "term": "Sending (送信中)",
+        "meaning": "送信中で、これまでに送られた件数が表示されます。"
+      },
+      {
+        "term": "Paused (一時停止)",
+        "meaning": "メールプロバイダーが一時停止を求めたか、メールボックスに接続できませんでした。再開のタイミングはページに表示されます。"
+      },
+      {
+        "term": "Left out (除外)",
+        "meaning": "リストにはあるものの送信されない人: 配信停止、マーケティングの拒否、以前のバウンス、アドレスなし、または重複したアドレス。"
+      },
+      {
+        "term": "Taking signups (登録を受付中)",
+        "meaning": "登録フォームが機能しています。リストや確認メール用のメールボックスがなくなると停止します。"
+      }
+    ]
+  },
+  "good": {
+    "title": "知っておくと役立つこと",
+    "items": [
+      "すべてのメールには、そのリストおよびチームのすべてのニュースレターに対する配信停止リンクを含むフッターが付きます。配信停止はすぐに有効になります。",
+      "メールは、あなたが書いた言語で送られます。フッターだけが送信者に設定された言語に従います。",
+      "チームの誰でも、チームのリストに、送信元として使用を許可されたメールボックスから書いて送信できます。",
+      "画像は、<strong>Settings</strong> › <strong>Pictures</strong> で選ぶ Documents の一つのフォルダから取得されます。",
+      "フォームへのボット対策として、<strong>Settings</strong> › <strong>Spam protection</strong> で Cloudflare Turnstile または hCaptcha を追加します。"
+    ]
+  }
+}

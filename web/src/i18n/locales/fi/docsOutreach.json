@@ -1,0 +1,130 @@
+{
+  "purpose": {
+    "title": "Mihin sitä käytetään",
+    "text": [
+      "Kaksi tapaa kirjoittaa monelle asiakkaalle ilman, että joku kirjoittaa saman viestin neljäkymmentä kertaa. Yksi <strong>outreach batch</strong> on lyhyt viesti kaikille yhteyslistalla oleville yhdellä tekstiviesti- tai sähköpostikanavalla. Se tarkistetaan ja lähetetään kerran. <strong>Outbox</strong> sisältää viestit, jotka agentti kirjoitti kullekin henkilölle erikseen, esimerkiksi esittelyn jokaiselle löytämälleen kahvilalle, ja tarkistat ne yksi kerrallaan.",
+      "Mikään ei lähde, ennen kuin ihminen painaa Send tai ajastaa sen. Koko listalle suunniteltua sähköpostia varten käytä <newsletters>uutiskirjettä</newsletters>."
+    ]
+  },
+  "where": {
+    "title": "Mistä sen löytää",
+    "items": [
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Batches</strong> listaa kaikki erät, ja yläreunassa on <strong>New batch</strong>.",
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong> sisältää tiimisi uudelleen käyttämät sanamuodot.",
+      "Avaa yhteyslista kohdassa <strong>Contacts</strong> ja paina <strong>Message this list…</strong> aloittaaksesi erän sille. Kapealla näytöllä se on kohdassa <strong>More</strong>.",
+      "<strong>Clients</strong> › <strong>Outbox</strong> on Inboxin yläpuolella: <strong>To review</strong>, <strong>Scheduled</strong>, <strong>With the agent</strong>, <strong>Sent</strong> ja <strong>Skipped</strong>.",
+      "Kun agentti on valmistellut viestejä, sen kortissa keskustelussasi on <strong>Review in the Outbox</strong>."
+    ]
+  },
+  "before": {
+    "title": "Ennen aloittamista",
+    "items": [
+      "Tekstiviesti- tai sähköpostikanava, joka on yhdistetty Clientsiin, ja lupa vastata siinä. Katso <channels>Asiakaskanavat</channels>.",
+      "Yhteyslista ihmisistä, jotka haluat tavoittaa. Katso <lists>Yhteystiedot ja CRM</lists>.",
+      "Markkinointiviesteissä jokaisen henkilön tietueessa on oltava vahvistettu suostumus. Ihmiset ilman sitä jätetään sinun puolestasi pois."
+    ]
+  },
+  "batch": {
+    "title": "Lähetä viesti listalle",
+    "steps": [
+      "Mene kohtaan <strong>Clients</strong> › <strong>Outreach</strong> ja paina <strong>New batch</strong>.",
+      "Anna sille <strong>Name</strong>. Vain tiimisi näkee sen.",
+      "Valitse kohdassa <strong>Send from</strong> kanava ja kohdassa <strong>To</strong> yhteyslista.",
+      "Valitse <strong>Purpose</strong>. <strong>Marketing</strong> tavoittaa vain ihmiset, joiden markkinointisuostumus on vahvistettu. <strong>Service</strong> on tarkoitettu asioille, jotka ihmisten pitää tietää, kuten sulkemisille, eikä se tavoita koskaan ketään, joka vastasi STOP.",
+      "Valitse hyväksytty pohja tai valitse <strong>Write my own message</strong> ja kirjoita viesti. Sähköposti tarvitsee myös <strong>Subject</strong>-rivin. Lisää kenttä, esimerkiksi etunimi, jolloin jokainen saa oman viestinsä.",
+      "Paina <strong>Create draft</strong>. Erän sivu aukeaa ja tallentaa jokaisen muutoksen heti.",
+      "Jos haluat tavoittaa jokaisen hänen omalla kielellään, kytke päälle <strong>Translate for each person</strong>. Kohdassa <strong>When</strong> valitse <strong>As soon as I press Send</strong> tai <strong>At a time I choose</strong>.",
+      "Paina <strong>Review…</strong>. Nessie lukee listan ja näyttää, kenelle viesti menee, kenelle ei ja miksi, yhden näytteen kullakin kielellä sekä arvioidun hinnan.",
+      "Paina <strong>Send to … people</strong> tai <strong>Schedule for … people</strong>, jos valitsit ajan."
+    ],
+    "after": "Viestejä lähtee muutama minuutissa, ja voit poistua sivulta. Jokainen viesti on tavallinen keskustelu, joten vastaus laskeutuu Clients-saapuneisiin ja on merkitty erällä, josta se tuli.",
+    "figure": {
+      "alt": "Review and send -valintaikkuna erälle, jossa näkyvät kanava, vastaanottajat, ulos jätetyt ihmiset ja näytteet kullakin kielellä.",
+      "caption": "Review näyttää tarkalleen, mitä kukin kieli sanoo ja ketkä jätetään pois, ennen kuin mitään lähtee."
+    }
+  },
+  "delivery": {
+    "title": "Seuraa erää sen lähetyksen aikana",
+    "text": [
+      "Avaa erä kohdasta <strong>Batches</strong>. Sivu laskee lähetetyt, vastatut, epäonnistuneet, lähettämättä jätetyt ja vahvistamattomat, ja <strong>Recipients</strong> listaa jokaisen henkilön sekä sen, mitä hänelle tapahtui. <strong>Show recipients</strong> rajaa listaa, ja rivin avaaminen avaa hänen keskustelunsa.",
+      "Jos lähetys pysähtyy – esimerkiksi tekstiviestikrediittejä ei ole tarpeeksi – sivu kertoo syyn. Korjaa se ja paina <strong>Resume</strong>. Palveluntarjoajan rajoituksen takia tehty tauko jatkuu itsestään. Erän pysäyttämiseksi avaa <strong>More</strong> › <strong>Stop sending</strong>; jo lähetettyjä viestejä ei voi perua."
+    ]
+  },
+  "templates": {
+    "title": "Säilytä sanamuodot pohjissa",
+    "steps": [
+      "Mene kohtaan <strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong> ja paina <strong>New template</strong>.",
+      "Täytä <strong>Name</strong>, <strong>What it is for</strong> ja <strong>Written first in</strong> ja paina <strong>Create template</strong>.",
+      "Kirjoita sanamuoto kullekin kanavalle. Tekstiviesti voi olla enintään 1 600 merkkiä; sähköpostissa on aihe ja viesti.",
+      "Paina <strong>Add a language</strong> tai käytä ensimmäisen kielen kohdalla <strong>Translate…</strong>-painiketta lisätäksesi muut kielet.",
+      "WhatsAppia varten avaa sanamuodon valikko ja valitse <strong>Submit for approval</strong>. Meta tarkistaa jokaisen WhatsApp-sanamuodon, ennen kuin sillä voi aloittaa keskustelun."
+    ],
+    "after": "Pohjan voi myös lisätä vastaukseen Inboxissa painamalla <strong>Insert template</strong>."
+  },
+  "outbox": {
+    "title": "Tarkista, mitä agentti valmisteli",
+    "steps": [
+      "Keskustelussa agentin kanssa tekstiviesti- tai sähköpostikanavalla pyydä sitä valmistelemaan viestit, jotka tarkistat itse, sen sijaan että lähettäisi ne.",
+      "Agentti lähettää kortin, jossa kerrotaan, montako viestiä se valmisteli. Paina <strong>Review in the Outbox</strong> tai avaa <strong>Clients</strong> › <strong>Outbox</strong> › <strong>To review</strong>.",
+      "Avaa viesti. <strong>Why this message</strong> näyttää, kenelle se menee, miksi agentti valitsi hänet ja todisteet, jotka se löysi.",
+      "Muokkaa aihetta tai tekstiä halutessasi. <strong>Undo my edits</strong> palauttaa agentin version.",
+      "Paina <strong>Send email</strong> tai <strong>Send text</strong>, tai <strong>Schedule…</strong> lähettääksesi myöhemmin. Seuraava viesti avautuu."
+    ],
+    "after": "Eikö ole oikein? <strong>Send back to agent…</strong> pyytää uudelleenkirjoitusta muistiinpanollasi, ja se voi koskea jokaista saman pyynnön viestiä. <strong>Skip</strong> jättää viestin syrjään; <strong>Review again</strong> tuo sen takaisin.",
+    "figure": {
+      "alt": "Outbox, jossa on lista valmisteltuja sähköposteja tarkistettavaksi ja yksi avattuna vieressä, joka näyttää, miksi agentti valitsi sen henkilön.",
+      "caption": "Jokaisessa valmistellussa viestissä on agentin perustelut ja todisteet, joten voit päättää nopeasti."
+    }
+  },
+  "words": {
+    "title": "Mitä sanat tarkoittavat",
+    "terms": [
+      {
+        "term": "Draft (luonnos)",
+        "meaning": "Erä, jota valmistellaan. Mitään ei lähde."
+      },
+      {
+        "term": "Proposed (ehdotettu)",
+        "meaning": "Agentti kirjoitti erän, ja se odottaa ihmisen hyväksyntää."
+      },
+      {
+        "term": "Scheduled (ajastettu)",
+        "meaning": "Erä lähtee näytettyyn aikaan. Peru ajastus, jos haluat muuttaa mitään."
+      },
+      {
+        "term": "Sending (lähetetään)",
+        "meaning": "Viestejä lähtee muutama minuutissa."
+      },
+      {
+        "term": "Paused (keskeytetty)",
+        "meaning": "Lähetys pysähtyi. Sivu kertoo, odottaako se sinua vai jatkuuko itsestään."
+      },
+      {
+        "term": "Not sent (ei lähetetty)",
+        "meaning": "Listalla oleva henkilö jätettiin pois, ja syy on kerrottu: vastasi STOP, ei suostumusta, ei numeroa tai erä viimeisen 24 tunnin aikana."
+      },
+      {
+        "term": "Unconfirmed (vahvistamaton)",
+        "meaning": "Palveluntarjoaja otti viestin vastaan, mutta ei koskaan kertonut, onko se perillä. Sitä ei lähetetä uudelleen, joten kukaan ei saa sitä kahdesti."
+      },
+      {
+        "term": "To review (tarkistettava)",
+        "meaning": "Valmisteltu viesti, joka odottaa ihmistä Outboxissa."
+      },
+      {
+        "term": "With the agent (agentilla)",
+        "meaning": "Viesti, jonka lähetit takaisin muistiinpanon kanssa ja joka odottaa agentin uudelleenkirjoitusta."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hyvä tietää",
+    "items": [
+      "Erä tavoittaa enintään 500 ihmistä, eikä kukaan saa useampaa kuin yhtä erää 24 tunnin aikana.",
+      "Markkinointitekstiviesteihin lisätään puolestasi kieltäytymislinja ja markkinointisähköposteihin peruutuslinkki.",
+      "Kun agentti ehdottaa erää, kanavan hallinnoija hyväksyy sen agentin kortista keskustelussaan.",
+      "Voit määrittää WhatsApp-eriä ja saada niiden pohjat hyväksytyiksi, mutta WhatsApp-eriä ei vielä toimiteta. Käytä toistaiseksi tekstiviestiä tai sähköpostia.",
+      "Outbox toimii tekstiviesti- ja sähköpostikanavilla. Personal Assistant ei valmistele Outbox-viestejä; sen tekee kanavalla oleva agentti."
+    ]
+  }
+}

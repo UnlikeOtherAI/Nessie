@@ -1,0 +1,115 @@
+{
+  "purpose": {
+    "title": "Para qué sirve",
+    "text": [
+      "El CRM es el registro de tu equipo de las personas y empresas con las que trabajas: sus datos, su etapa del ciclo de vida, las conversaciones que habéis tenido y lo que prometisteis hacer después. Cualquiera que escribe a un canal se convierte en contacto, así que la ficha se rellena sola a medida que los clientes escriben. Los agentes leen y actualizan las mismas fichas, en nombre de la persona para la que trabajan."
+    ]
+  },
+  "where": {
+    "title": "Dónde encontrarlo",
+    "items": [
+      "<strong>Clientes</strong> › <strong>Contactos</strong> › <strong>Personas</strong> muestra a todo el mundo. Abre la fila para ver cada etapa del ciclo de vida por separado.",
+      "En <strong>Contactos</strong> también encuentras <strong>Aún no están en tu CRM</strong>, <strong>Formularios de contacto</strong>, tus <strong>Listas</strong> y, cuando las hay, <strong>Sugerencias de fusión</strong>.",
+      "<strong>Clientes</strong> › <strong>Empresas</strong> tiene <strong>Todas</strong> para las empresas y <strong>Ubicaciones</strong> para sus tiendas, oficinas y sedes.",
+      "En una conversación, los datos del cliente que hay al lado incluyen <strong>Abrir persona</strong>."
+    ]
+  },
+  "before": {
+    "title": "Antes de empezar",
+    "items": [
+      "El CRM de tu equipo es DeepCRM, vinculado a tu equipo automáticamente. Si una página dice que los registros de clientes no están configurados, un propietario o administrador del equipo pulsa <strong>Comprobar conexión del CRM</strong>, que abre la página de la aplicación DeepCRM."
+    ]
+  },
+  "add": {
+    "title": "Añadir contactos",
+    "text": [
+      "Las personas que escriben a uno de tus canales se añaden solas. Para añadir al resto, pulsa <strong>+</strong> junto a <strong>Contactos</strong> y elige <strong>Añadir contactos</strong>."
+    ],
+    "steps": [
+      "En <strong>Cómo</strong>, elige <strong>A mano</strong>, <strong>Importar</strong> o <strong>Pegar texto</strong>.",
+      "Para importar, elige el origen: <strong>Archivo</strong> admite un archivo CSV o Excel con una fila por persona y una fila de encabezado; <strong>LinkedIn</strong> admite el archivo de Conexiones de la descarga de datos de LinkedIn, y el cuadro de diálogo explica cómo conseguirlo. Si tu Nessie lo ofrece, también puedes leer una audiencia de Mailchimp o pegar cualquier texto con personas y pulsar <strong>Buscar contactos</strong>.",
+      "Si quieres, pon a todos en una lista con <strong>Añadir a la lista</strong>.",
+      "Comprueba a quién se encontró y desmarca a quien no quieras. No se envía ningún mensaje a nadie, y quien ya es contacto no se añade dos veces.",
+      "Pulsa <strong>Añadir … contactos</strong> y luego <strong>Listo</strong>."
+    ],
+    "figure": {
+      "alt": "El cuadro de diálogo Añadir contactos con A mano, Importar y Pegar texto, y los orígenes de importación Archivo y LinkedIn.",
+      "caption": "Añade contactos a mano, desde un archivo o una exportación de LinkedIn, o desde texto pegado."
+    }
+  },
+  "lists": {
+    "title": "Agrupar personas en listas",
+    "text": [
+      "Una lista es un grupo con nombre de contactos para un fin concreto, como los invitados a un taller o una hoja de llamadas. Un contacto puede estar en varias listas, y todo tu equipo las ve. Pulsa <strong>+</strong> junto a <strong>Contactos</strong> › <strong>Lista nueva</strong>, ponle un <strong>Nombre</strong> y pulsa <strong>Crear lista</strong>. Añade personas con <strong>Añadir a la lista</strong> en sus filas.",
+      "La página de una lista es desde donde empiezas un <newsletters>boletín</newsletters> o un <outreach>envío</outreach> para ella. Borrar una lista mantiene como contactos a todos los que estaban en ella."
+    ]
+  },
+  "record": {
+    "title": "Trabajar con la ficha de una persona",
+    "text": [
+      "Abre a alguien desde <strong>Personas</strong>. <strong>Resumen</strong> muestra quién es, sus seguimientos, la última nota y sus relaciones. <strong>Cronología</strong> es el historial: pulsa <strong>Añadir nota</strong>, o <strong>Registrar interacción</strong> para una llamada, una reunión o un correo. <strong>Conversaciones</strong> muestra todas las conversaciones con esa persona en todos los canales, y <strong>Detalles</strong> contiene sus campos.",
+      "Pulsa <strong>Añadir seguimiento</strong> para algo que hacer más adelante; aparece en <strong>Clientes</strong> › <strong>Tareas</strong>. Para enterarte cuando cambie una ficha, pulsa el botón del ojo y elige <strong>Vigilar cambios</strong>: indica qué cambios cuentan y si quieres que te avise un mensaje o un agente."
+    ],
+    "figure": {
+      "alt": "La ficha de una persona en el CRM, con sus datos, su etapa del ciclo de vida, sus seguimientos y la última nota.",
+      "caption": "La ficha de una persona: quién es, qué ha pasado y qué viene después."
+    }
+  },
+  "businesses": {
+    "title": "Empresas y ubicaciones",
+    "text": [
+      "Ve a <strong>Empresas</strong> › <strong>Todas</strong> y pulsa <strong>Añadir empresa</strong>. La ficha de una empresa tiene sus <strong>Detalles</strong>, <strong>Próximos pasos</strong>, <strong>Personas</strong>, <strong>Ubicaciones</strong> y <strong>Relaciones</strong>. En <strong>Ubicaciones</strong>, <strong>Añadir ubicación</strong> registra una tienda, oficina o sede con su dirección y teléfono."
+    ]
+  },
+  "tidy": {
+    "title": "Mantener las fichas ordenadas",
+    "items": [
+      "<strong>Aún no están en tu CRM</strong> muestra a las personas que te escribieron pero no tienen ficha. Pulsa <strong>Vincular</strong> para asociarlas a la persona correcta, o <strong>Crear persona</strong>.",
+      "<strong>Sugerencias de fusión</strong> muestra dos contactos que parecen la misma persona, con el motivo: mismo teléfono, mismo correo, mismo nombre. Pulsa <strong>Revisar</strong>, elige cuál conservar y <strong>Fusionar</strong>; <strong>Deshacer fusión</strong> lo revierte. <strong>No es la misma persona</strong> descarta la sugerencia.",
+      "Cuando un cliente menciona un dato nuevo en un mensaje — un colega nuevo, un número de teléfono — un bloque <strong>Encontrado en este mensaje</strong> ofrece añadirlo. Pulsa <strong>Añadir</strong>, o descártalo.",
+      "<strong>Campos</strong>, en la parte superior de Personas y Empresas, permite a un propietario o administrador del equipo añadir campos personalizados, como un número de socio o una fecha de contrato."
+    ]
+  },
+  "words": {
+    "title": "Qué significan las palabras",
+    "terms": [
+      {
+        "term": "Contacto",
+        "meaning": "Cualquiera que escribió a un canal conectado, o a quien añadiste tú."
+      },
+      {
+        "term": "Personas",
+        "meaning": "Todos los de tu CRM, con los correos y números desde los que escriben."
+      },
+      {
+        "term": "Aún no están en tu CRM",
+        "meaning": "Alguien que escribió a un canal pero todavía no tiene ficha de persona en tu CRM."
+      },
+      {
+        "term": "Empresa",
+        "meaning": "Una compañía a la que vendes: un potencial cliente o un cliente."
+      },
+      {
+        "term": "Ubicación",
+        "meaning": "Un lugar que tiene una empresa: una tienda, una oficina, una sede."
+      },
+      {
+        "term": "Etapa del ciclo de vida",
+        "meaning": "En qué punto está una persona, de potencial a cliente, con las etapas propias de tu CRM."
+      },
+      {
+        "term": "Sugerencias de fusión",
+        "meaning": "Dos contactos que pueden ser la misma persona."
+      }
+    ]
+  },
+  "good": {
+    "title": "Conviene saber",
+    "items": [
+      "Las listas y los contactos pertenecen al equipo seleccionado. Otro equipo de tu organización no los ve.",
+      "Fusionar contactos requiere ser administrador de cada canal por el que llegaron los contactos.",
+      "Una importación nunca envía mensajes a nadie. El marketing solo llega a las personas cuyo consentimiento está confirmado en su ficha.",
+      "Una vigilancia de ficha usa los créditos de tu equipo para comprobar los cambios a medida que llegan."
+    ]
+  }
+}

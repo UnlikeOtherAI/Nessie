@@ -1,0 +1,118 @@
+{
+  "purpose": {
+    "title": "Hvad det er til",
+    "text": [
+      "Et nyhedsbrev er én designet e-mail, sendt én gang til én kontaktliste fra din egen postkasse. Du bygger den op af blokke, tester den i din egen indbakke, sender eller planlægger den, og ser, hvem der åbnede den, hvad de klikkede på, og hvem der meldte sig fra.",
+      "Tilmeldingsformularer og kontaktformularer er den måde, folk kommer på dine lister fra din hjemmeside. En agent kan klargøre en kampagne til dig, men kun en person sender den."
+    ]
+  },
+  "where": {
+    "title": "Sådan finder du det",
+    "items": [
+      "<strong>Clients</strong> › <strong>Newsletter</strong> har fire rækker: <strong>Campaigns</strong>, <strong>Performance</strong>, <strong>Signup forms</strong> og <strong>Settings</strong>.",
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>Contact forms</strong> rummer de formularer, folk skriver til dig gennem.",
+      "Åbn en kontaktliste og tryk på <strong>Send a newsletter to this list</strong> eller <strong>Signup form for this list</strong>, og listen er allerede valgt."
+    ]
+  },
+  "before": {
+    "title": "Før du begynder",
+    "items": [
+      "En teampostkasse at sende fra, forbundet under <strong>Admin</strong> › <strong>Email addresses</strong>. Svar går tilbage til den.",
+      "En kontaktliste. Se <lists>Contacts og CRM</lists>.",
+      "Din postadresse under <strong>Newsletter</strong> › <strong>Settings</strong> › <strong>Sending</strong>. Den trykkes i sidefoden på hver e-mail."
+    ]
+  },
+  "campaign": {
+    "title": "Skriv og send en kampagne",
+    "steps": [
+      "Gå til <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Campaigns</strong> og tryk på <strong>New campaign</strong>.",
+      "Giv den et <strong>Name</strong> for dit team, vælg hvem den skal <strong>Send to</strong>, vælg et layout eller design under <strong>Start from</strong>, og tryk på <strong>Create campaign</strong>.",
+      "Kampagnesiden viser under <strong>Check before sending</strong>, hvad der stadig mangler. Vælg <strong>From</strong>-adressen og skriv <strong>Subject</strong> og <strong>Preview text</strong>.",
+      "Tryk på <strong>Write the email</strong>. Editoren åbner.",
+      "Tilføj blokke — <strong>Heading</strong>, <strong>Text</strong>, <strong>Picture</strong>, <strong>Button</strong>, <strong>Columns</strong> og mere — og sæt skrifttyper og farver under <strong>Email style</strong>. Den gemmer undervejs. Tryk på <strong>Done</strong> for at gå tilbage.",
+      "Tryk på <strong>Send a test to my inbox</strong> og læs den, som modtageren vil læse den.",
+      "Tryk på <strong>Send…</strong>. Nessie læser listen og fortæller dig, hvem der er udeladt, og hvorfor. Tryk på <strong>Send to … people</strong>, eller brug <strong>Schedule…</strong> til at vælge et tidspunkt."
+    ],
+    "after": "E-mails går ud med omkring tyve i minuttet. En afsendt e-mail kan ikke tages tilbage, og en afsendt kampagne kan ikke redigeres; brug <strong>Duplicate</strong> til at starte en ny ud fra den.",
+    "figure": {
+      "alt": "Nyhedsbrevseditoren med en e-mail bestående af en overskrift, et billede, tekst og en knap, og listen over blokke ved siden af.",
+      "caption": "Editoren: blokke til venstre, e-mailen som den vil se ud i midten."
+    }
+  },
+  "report": {
+    "title": "Se, hvordan en kampagne klarede sig",
+    "text": [
+      "Åbn en afsendt kampagne. <strong>Overview</strong> viser, hvor mange der har åbnet, klikket, afmeldt sig og fået en bounce, hver sat op mod dit gennemsnit, de første 24 timer, hvilke links der blev klikket, og hvorfor folk forlod listen. <strong>Recipients</strong> viser hver person og hvad vedkommende gjorde, og <strong>Show</strong> indsnævrer listen til fx alle, der ikke har åbnet.",
+      "<strong>Resend…</strong> sender kampagnen igen til personer, der er kommet på listen siden, eller til dem, der ikke åbnede den. <strong>Newsletter</strong> › <strong>Performance</strong> sammenligner alle dine kampagner over en periode, du vælger."
+    ],
+    "figure": {
+      "alt": "Rapporten for en afsendt kampagne, med fliser for åbnet, klikket, afmeldt og bounce, og et diagram over de første 24 timer.",
+      "caption": "Rapporten sammenligner hver kampagne med dit gennemsnit."
+    }
+  },
+  "followUp": {
+    "title": "Lad en agent følge op",
+    "text": [
+      "På en kampagne nævner <strong>Who follows up</strong> en agent eller <strong>Nobody</strong>. Agenten hører, hvem der har åbnet, klikket eller afmeldt sig, en gruppe ad gangen, og kan skrive til dem. Alt den vil sende, venter på, at en person godkender det. Angiv en standard for hvert nyhedsbrev, eller én pr. liste, under <strong>Settings</strong> › <strong>Who follows up</strong>."
+    ]
+  },
+  "signup": {
+    "title": "Indsaml tilmeldinger på din hjemmeside",
+    "steps": [
+      "Gå til <strong>Newsletter</strong> › <strong>Signup forms</strong> og tryk på <strong>New signup form</strong>.",
+      "Vælg den liste, folk tilmelder sig under <strong>People join</strong> — eller lad formularen have sin egen nye liste — og <strong>Language</strong>. Tryk på <strong>Create form</strong>.",
+      "På fanen <strong>Form</strong> skriver du, hvad formularen siger, tilføjer et felt til for- eller efternavn, hvis du vil, vælger et <strong>Look</strong>, og vælger den postkasse, bekræftelsesmailen kommer fra.",
+      "Under <strong>Add to your site</strong> trykker du på <strong>Copy code</strong> og indsætter den på din hjemmeside, eller deler det <strong>Link to the form</strong>, som Nessie hoster."
+    ],
+    "after": "Hver tilmelding bekræftes via e-mail, før den tæller, så ingen kan blive lagt på en liste af en anden, der skriver adressen. Fanen <strong>Signups</strong> viser hver enkelt, markerer engangs- eller mistænkelige tilmeldinger og kan sende bekræftelsen igen."
+  },
+  "contact": {
+    "title": "Modtag beskeder med en kontaktformular",
+    "steps": [
+      "Gå til <strong>Contacts</strong> › <strong>Contact forms</strong> og tryk på <strong>New contact form</strong>.",
+      "Vælg den liste, folk tilmelder sig, og <strong>Language</strong>, og tryk derefter på <strong>Create form</strong>.",
+      "På fanen <strong>Form</strong> sætter du <strong>Fields</strong> — e-mail, navn, telefon, besked, valg, afkrydsningsfelter — og under <strong>Tell this mailbox</strong> vælger du, hvem der får en e-mail for hver besked.",
+      "Kopiér koden fra <strong>Add to your site</strong>, eller del linket."
+    ],
+    "after": "Hver besked gemmes på fanen <strong>Messages</strong>, og personen matches med et record i dit CRM eller oprettes som nyt. Afkrydsningsfeltet til marketing er aldrig påkrævet. Den, der sætter kryds, får en bekræftelsesmail, og kampagner når kun dem, der har bekræftet."
+  },
+  "words": {
+    "title": "Hvad ordene betyder",
+    "terms": [
+      {
+        "term": "Draft (Udkast)",
+        "meaning": "En kampagne under udarbejdelse. Den gemmer sig selv, og intet sendes."
+      },
+      {
+        "term": "Scheduled (Planlagt)",
+        "meaning": "Den går ud på det viste tidspunkt. <strong>Unschedule</strong> gør den til et udkast igen."
+      },
+      {
+        "term": "Sending (Sender)",
+        "meaning": "Den er under udsendelse, med hvor mange der er sendt indtil nu."
+      },
+      {
+        "term": "Paused (Sat på pause)",
+        "meaning": "Din mailudbyder har bedt om en pause, eller postkassen kunne ikke nås. Siden viser, hvornår det fortsætter."
+      },
+      {
+        "term": "Left out (Udeladt)",
+        "meaning": "På listen, men ikke sendt til: afmeldt, fravalgt marketing, tidligere bounce, ingen adresse eller en dublet."
+      },
+      {
+        "term": "Taking signups (Modtager tilmeldinger)",
+        "meaning": "Tilmeldingsformularen virker. Den stopper, hvis der ikke er en liste eller en postkasse til bekræftelsen."
+      }
+    ]
+  },
+  "good": {
+    "title": "Godt at vide",
+    "items": [
+      "Hver e-mail har en sidefod med et afmeldingslink for listen og for hvert nyhedsbrev fra dit team. Afmelding virker med det samme.",
+      "E-mailen sendes på det sprog, du skriver den på. Kun sidefoden følger det sprog, der er angivet for afsenderen.",
+      "Alle i teamet kan skrive og sende til teamets lister, fra en postkasse de må sende fra.",
+      "Billeder kommer fra én mappe i Documents, som du vælger under <strong>Settings</strong> › <strong>Pictures</strong>.",
+      "For at stoppe bots på dine formularer tilføjer du Cloudflare Turnstile eller hCaptcha under <strong>Settings</strong> › <strong>Spam protection</strong>."
+    ]
+  }
+}

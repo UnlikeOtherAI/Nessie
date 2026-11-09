@@ -1,0 +1,130 @@
+{
+  "purpose": {
+    "title": "Para que serve",
+    "text": [
+      "Duas formas de escrever a muitos clientes sem que alguém escreva a mesma mensagem quarenta vezes. Um <strong>outreach batch</strong> é uma mensagem curta para toda a gente numa lista de contactos, num canal de texto ou de email, verificada e enviada uma vez. A <strong>Outbox</strong> guarda as mensagens que um agente escreveu para cada pessoa, como uma apresentação a cada café que encontrou, e você verifica-as uma a uma.",
+      "Nada sai até uma pessoa carregar em Send ou agendar. Para um email desenhado para a lista inteira, use uma <newsletters>newsletter</newsletters>."
+    ]
+  },
+  "where": {
+    "title": "Onde encontrar",
+    "items": [
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Batches</strong> lista cada lote, com <strong>New batch</strong> no topo.",
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong> guarda os textos que a sua equipa reutiliza.",
+      "Abra uma lista de contactos em <strong>Contacts</strong> e carregue em <strong>Message this list…</strong> para iniciar um lote para ela. Num ecrã estreito, está em <strong>More</strong>.",
+      "<strong>Clients</strong> › <strong>Outbox</strong> fica acima da caixa de entrada: <strong>To review</strong>, <strong>Scheduled</strong>, <strong>With the agent</strong>, <strong>Sent</strong> e <strong>Skipped</strong>.",
+      "Quando um agente preparou mensagens, o seu cartão na conversa tem <strong>Review in the Outbox</strong>."
+    ]
+  },
+  "before": {
+    "title": "Antes de começar",
+    "items": [
+      "Um canal de texto ou email ligado ao Clients, e permissão para responder nele. Veja <channels>Canais de clientes</channels>.",
+      "Uma lista de contactos com as pessoas que quer contactar. Veja <lists>Contactos e o CRM</lists>.",
+      "Para mensagens de marketing, consentimento confirmado no registo de cada pessoa. As pessoas sem ele ficam de fora por si."
+    ]
+  },
+  "batch": {
+    "title": "Enviar uma mensagem a uma lista",
+    "steps": [
+      "Vá a <strong>Clients</strong> › <strong>Outreach</strong> e carregue em <strong>New batch</strong>.",
+      "Dê-lhe um <strong>Name</strong>. Só a sua equipa o vê.",
+      "Em <strong>Send from</strong>, escolha o canal, e em <strong>To</strong>, a lista de contactos.",
+      "Escolha a <strong>Purpose</strong>. <strong>Marketing</strong> chega apenas a pessoas cujo consentimento de marketing está confirmado. <strong>Service</strong> serve para algo que as pessoas precisam de saber, como um encerramento, e nunca chega a quem respondeu STOP.",
+      "Escolha um modelo aprovado, ou escolha <strong>Write my own message</strong> e escreva a sua. Um email também precisa de um <strong>Subject</strong>. Acrescente um campo, como o primeiro nome, e cada pessoa recebe a sua própria mensagem.",
+      "Carregue em <strong>Create draft</strong>. A página do lote abre-se e guarda cada alteração à medida que a faz.",
+      "Para chegar a cada pessoa no seu idioma, ative <strong>Translate for each person</strong>. Em <strong>When</strong>, escolha <strong>As soon as I press Send</strong> ou <strong>At a time I choose</strong>.",
+      "Carregue em <strong>Review…</strong>. A Nessie lê a lista e mostra quem a recebe, quem não e porquê, um exemplo em cada idioma e o custo estimado.",
+      "Carregue em <strong>Send to … people</strong>, ou em <strong>Schedule for … people</strong> se escolheu uma hora."
+    ],
+    "after": "As mensagens saem a um ritmo de algumas por minuto, e pode sair da página. Cada uma é uma conversa normal, por isso uma resposta chega à caixa de entrada do Clients, marcada com o lote de onde veio.",
+    "figure": {
+      "alt": "O diálogo Review and send de um lote, com o seu canal, destinatários, as pessoas deixadas de fora e uma mensagem de exemplo em cada idioma.",
+      "caption": "Review mostra exatamente o que cada idioma vai dizer, e quem fica de fora, antes de sair seja o que for."
+    }
+  },
+  "delivery": {
+    "title": "Acompanhar um lote enquanto envia",
+    "text": [
+      "Abra o lote a partir de <strong>Batches</strong>. A página conta o que foi enviado, respondido, falhado, não enviado e não confirmado, e <strong>Recipients</strong> lista cada pessoa com o que aconteceu. <strong>Show recipients</strong> restringe a lista, e uma linha abre a conversa dessa pessoa.",
+      "Se o envio parar — por falta de crédito de texto, por exemplo —, a página diz porquê. Corrija e carregue em <strong>Resume</strong>. Uma pausa por limite de um fornecedor continua sozinha. Para parar um lote, abra <strong>More</strong> › <strong>Stop sending</strong>; as mensagens já enviadas não podem ser retiradas."
+    ]
+  },
+  "templates": {
+    "title": "Guardar textos em modelos",
+    "steps": [
+      "Vá a <strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong> e carregue em <strong>New template</strong>.",
+      "Preencha <strong>Name</strong>, <strong>What it is for</strong> e <strong>Written first in</strong>, e depois carregue em <strong>Create template</strong>.",
+      "Escreva o texto de cada canal. Uma mensagem de texto pode ter até 1.600 caracteres; um email tem um assunto e uma mensagem.",
+      "Carregue em <strong>Add a language</strong>, ou use <strong>Translate…</strong> no primeiro idioma, para acrescentar os outros.",
+      "Para WhatsApp, abra o menu do texto e escolha <strong>Submit for approval</strong>. A Meta verifica cada texto do WhatsApp antes de este poder abrir uma conversa."
+    ],
+    "after": "Um modelo também pode ser inserido numa resposta na caixa de entrada com <strong>Insert template</strong>."
+  },
+  "outbox": {
+    "title": "Verificar o que um agente preparou",
+    "steps": [
+      "Numa conversa com um agente num canal de texto ou email, peça-lhe que prepare mensagens para verificar em vez de as enviar.",
+      "O agente publica um cartão a dizer quantas preparou. Carregue em <strong>Review in the Outbox</strong>, ou abra <strong>Clients</strong> › <strong>Outbox</strong> › <strong>To review</strong>.",
+      "Abra uma mensagem. <strong>Why this message</strong> mostra a quem se destina, porque é que o agente a escolheu e as provas que encontrou.",
+      "Edite o assunto ou o texto se quiser. <strong>Undo my edits</strong> repõe a versão do agente.",
+      "Carregue em <strong>Send email</strong> ou <strong>Send text</strong>, ou em <strong>Schedule…</strong> para enviar mais tarde. Abre-se a mensagem seguinte."
+    ],
+    "after": "Não está certo? <strong>Send back to agent…</strong> pede uma reescrita com a sua nota, que pode aplicar-se a todas as mensagens do mesmo pedido. <strong>Skip</strong> deixa uma de lado; <strong>Review again</strong> volta a trazê-la.",
+    "figure": {
+      "alt": "A Outbox, com uma lista de emails preparados para rever e um aberto ao lado, a mostrar porque é que o agente escolheu essa pessoa.",
+      "caption": "Cada mensagem preparada traz as razões e as provas do agente, para decidir depressa."
+    }
+  },
+  "words": {
+    "title": "O que significam as palavras",
+    "terms": [
+      {
+        "term": "Draft (rascunho)",
+        "meaning": "Um lote em preparação. Nada é enviado."
+      },
+      {
+        "term": "Proposed (proposto)",
+        "meaning": "Um agente escreveu o lote e aguarda que uma pessoa o aprove."
+      },
+      {
+        "term": "Scheduled (agendado)",
+        "meaning": "O lote sai à hora indicada. Cancele-o para alterar algo."
+      },
+      {
+        "term": "Sending (a enviar)",
+        "meaning": "As mensagens estão a sair a um ritmo de algumas por minuto."
+      },
+      {
+        "term": "Paused (em pausa)",
+        "meaning": "O envio parou. A página diz se aguarda por si ou se continua sozinho."
+      },
+      {
+        "term": "Not sent (não enviado)",
+        "meaning": "Uma pessoa da lista ficou de fora, com o motivo: respondeu STOP, não deu consentimento, não tem número, ou recebeu um lote nas últimas 24 horas."
+      },
+      {
+        "term": "Unconfirmed (não confirmado)",
+        "meaning": "O fornecedor aceitou a mensagem mas nunca disse se chegou. Não é reenviada, para que ninguém a receba duas vezes."
+      },
+      {
+        "term": "To review (a rever)",
+        "meaning": "Uma mensagem preparada à espera de uma pessoa na Outbox."
+      },
+      {
+        "term": "With the agent (com o agente)",
+        "meaning": "Uma mensagem que devolveu com uma nota, à espera da reescrita do agente."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bom saber",
+    "items": [
+      "Um lote chega a no máximo 500 pessoas, e ninguém recebe mais de um lote em 24 horas.",
+      "Os SMS de marketing recebem uma linha de opt-out, e os emails de marketing uma ligação para cancelar a subscrição, acrescentadas automaticamente.",
+      "Quando um agente propõe um lote, um gestor desse canal aprova-o a partir do cartão na sua conversa.",
+      "Pode configurar lotes de WhatsApp e obter a aprovação dos seus modelos, mas os lotes de WhatsApp ainda não são entregues. Por agora, use texto ou email.",
+      "A Outbox funciona para canais de texto e de email. O Personal Assistant não prepara mensagens da Outbox; quem o faz é um agente do canal."
+    ]
+  }
+}

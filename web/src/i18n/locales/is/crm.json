@@ -1,61 +1,75 @@
 {
-  "intro": "Allt sem viðskiptavinur segir við fyrirtækið þitt, og allt sem fyrirtækið þitt segir á móti, á einum stað sem starfsfólkið þitt og fulltrúarnir deila. Viðskiptavinur er ein færsla, hvort sem hann skrifaði tölvupóst, sendi WhatsApp, hringdi í númerið eða fyllti út eyðublaðið á vefsíðunni þinni, og fulltrúi sem svarar honum sér sömu sögu og manneskja myndi sjá.",
+  "intro": "Viðskiptavinir skrifa þér alls staðar: spjallið á vefsíðunni þinni, Facebook, Instagram, sameiginlega pósthólfið, textaskilaboð. Einhver þarf að lesa allt, svara einföldu spurningunum, fylgja hinum erfiðu eftir og muna hver sagði hvað. Í Nessie er það eitt pósthólf sem teymið þitt og umboðsmenn deila, með einni skrá fyrir hvern viðskiptavin á bak við það.",
+  "demo": {
+    "from": "Ola Nowak",
+    "ask": "Gdzie jest moje zamówienie #2210?",
+    "working": "Les pöntunina og rakningu sendilsins…",
+    "checked": "Pöntun #2210 er á leið í afhendingu í dag",
+    "agent": "Þjónustuver",
+    "subject": "Zamówienie #2210",
+    "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
+    "chip": "Svarað á pólsku á 2 mínútum"
+  },
+  "people": {
+    "title": "Fólk og umboðsmenn í sama pósthólfi",
+    "text": "Hvert samtal lendir í <strong>Clients</strong>, hvaða rás sem það barst um. Þú ákveður hvað umboðsmaðurinn á hverri rás má gera: hjálpa þegar hann er beðinn, semja drög að hverju svari til samþykktar fólks, eða svara sjálfur. Hver sem er getur ýtt á <strong>Take over</strong> á samtali, svarað því sjálfur og skilað því aftur. Þegar umboðsmaðurinn er óviss biður hann um hjálp í samtalinu í stað þess að giska.",
+    "figure": {
+      "alt": "Facebook-samtal í Clients-pósthólfinu eftir Take over, með Resume auto replies fyrir ofan skilaboðin og svarreitinn fyrir neðan.",
+      "caption": "Eftir Take over svarar þú sjálf(ur); Resume auto replies skilar samtalinu aftur til umboðsmannsins."
+    },
+    "guide": "Hvernig þú svarar, úthlutar og framselur: <guide>leiðbeiningarnar fyrir Clients-pósthólfið</guide>."
+  },
   "crm": {
-    "title": "CRM",
-    "text": "Fólk og fyrirtæki, með reitum sínum, vistföngum og númerum, og hvert samtal á færslunni. Fulltrúar lesa það og skrifa í það sem sú manneskja sem þeir vinna fyrir, svo viðskiptavinur sem rannsókn fann, bókun sem tekin var með smáskilaboðum og kvörtun sem svarað var með tölvupósti lenda allt á sömu færslunni. Teymi sem nota nú þegar HubSpot eða DeepCRM halda gögnunum þar sem þau eru; Nessie vinnur með þau."
+    "title": "Ein skrá fyrir hvern viðskiptavin",
+    "text": "Fólk og fyrirtæki, með reitum þeirra, tölvupóstföngum og númerum, stigi í lífsferli og hverju samtali á skránni. Allir sem skrifa þér verða tengiliðir af sjálfu sér; bættu hinum við handvirkt, úr töflureikni eða úr LinkedIn-tengingum þínum. Umboðsmenn lesa og uppfæra sömu skrár og manneskjan sem þeir vinna fyrir, þannig að viðskiptavinur sem finnst með rannsókn og spurning sem svarað er á vefsíðunni lendi á sömu skrá.",
+    "guide": "Hvernig þú flytur inn, heldur listum og tekur til tvítekningar: <guide>Contacts og CRM</guide>."
   },
   "phone": {
-    "title": "Símanúmer, WhatsApp og smáskilaboð",
-    "text": "Fulltrúi getur haft sitt eigið símanúmer. Hann svarar símtölum, tekur við bókunum og spurningum og skilur eftir samantekt í rásinni fyrir fólkið á vakt. Sama númer sendir og tekur á móti smáskilaboðum. WhatsApp, Facebook Messenger og Instagram eru rásir í sama pósthólfi, þar sem sömu fulltrúar svara og sama fólk getur tekið við.",
-    "demo": {
-      "channel": "WhatsApp · 40 fastakúnnar",
-      "message": "Nýja tímabilið er komið. Eigum við að taka frá stærðina þína?",
-      "languages": ["enska", "pólska", "portúgalska"],
-      "chip": "40 send · 12 tekin frá · 9 seld"
-    }
+    "title": "Vefspjall, Facebook, Instagram og textaskilaboð",
+    "text": "Settu spjallbólu á vefsíðuna þína á nokkrum mínútum: veldu lit og velkomsskilaboð, veldu möppurnar sem umboðsmaðurinn má svara úr, og límdu inn eina línu af kóða. Tengdu Facebook-síðuna þína og Instagram-aðganginn, og einkaskilaboð þeirra berast í sama pósthólf. Eigið farsímanúmer færir líka textaskilaboð inn. WhatsApp er á leiðinni.",
+    "figure": {
+      "alt": "Hönnunarsíða vefspjallsins, með skrefunum vinstra megin og lifandi forskoðun á spjallbólunni og glugganum hægra megin.",
+      "caption": "Hannaðu vefspjallið og sjáðu það eins og gestir sjá það, afritaðu síðan eina línu af kóða."
+    },
+    "guide": "Skref fyrir skref fyrir hverja rás: <guide>Tengdu rásir viðskiptavina</guide>."
   },
   "mailboxes": {
     "title": "Sameiginleg pósthólf",
-    "text": "Tengdu pósthólfin sem fyrirtækið þitt á nú þegar — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — og tilnefndu fulltrúa sem ber ábyrgð á hverju. Hann les það sem berst, svarar því sem hann má og ber hitt undir manneskju. Hver fulltrúi hefur líka eigið netfang, svo viðskiptavinur getur skrifað beint til hans, eins og til samstarfsmanns."
+    "text": "Tengdu þau fangi sem fyrirtækið þitt hefur þegar — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — og allt teymið svarar þeim úr Clients. Í tölvupósti undirbýr umboðsmaðurinn svarið og manneskja ýtir á Send, þannig að ekkert fer frá fyrirtækjafanginu án þess að einhver hafi lesið það."
   },
   "support": {
-    "title": "Þjónusta við viðskiptavini byggð á þínum eigin skjölum",
-    "text": "Settu í Skjöl það sem þú veist um fyrirtækið þitt: herbergin, verðin, skilareglurnar, opnunartímann, svörin við þeim tuttugu spurningum sem þú færð á hverjum degi. Þjónustufulltrúinn svarar út frá því, og aðeins því. Endurgreiðsla, kvörtun eða allt óvenjulegt bíður manneskju. Þegar manneskja leiðréttir svar einu sinni helst leiðréttingin.",
-    "demo": {
-      "from": "Ola Nowak",
-      "ask": "Gdzie jest moje zamówienie #2210?",
-      "working": "Les pöntunina og rakningu sendiboðans…",
-      "checked": "Pöntun #2210 er í útkeyrslu í dag",
-      "agent": "Þjónusta",
-      "subject": "Zamówienie #2210",
-      "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
-      "chip": "Svarað á pólsku á 2 mínútum"
-    }
+    "title": "Þjónusta við viðskiptavini úr þínum eigin skjölum",
+    "text": "Settu það sem þú veist í Documents: opnunartímann, skilareglurnar, verðin, svörin við tuttugu spurningunum sem þú færð á hverjum degi. Umboðsmaður vefspjallsins svarar úr þeim möppum sem þú valdir, og aðeins úr þeim. Það sem hann getur ekki svarað fer til teymisins þíns."
   },
   "translation": {
     "title": "Öll tungumál",
-    "text": "Viðskiptavinur skrifar á japönsku; teymið þitt les það á ensku og svarar á ensku; viðskiptavinurinn fær japönsku. Hið sama gildir um fréttabréf: skrifað einu sinni, lesið af hverjum áskrifanda á því tungumáli sem hann skráði sig á. Hvaða tungumál manneskja talar og hvernig viðskiptavinur vill láta sinna sér eru stillingar sem manneskja ræður, ekki ágiskun líkansins."
+    "text": "Viðskiptavinur skrifar á japönsku; þú lest það á ensku með einum smelli á <strong>Translate message</strong>, og svar þitt fer aftur á tungumáli viðskiptavinarins. Útrásarskilaboð eru þýdd fyrir hverja manneskju á það tungumál sem tengiliðaskrá hennar segir að hún tali, og þú sérð hverja þýðingu áður en hún fer út. Hvaða tungumál hver samstarfsmaður talar er stilling, ekki ágiskun."
   },
   "newsletter": {
-    "title": "Fréttabréf og herferðir",
-    "text": "Fréttabréf er einn tölvupóstur sendur einu sinni á einn tengiliðalista, í gegnum þitt eigið pósthólf, með ritli sem teymið þitt breytir og skrá yfir hverjir opnuðu það og hverjir afskráðu sig. Fulltrúinn undirbýr herferðina og segir þér hvað hann myndi senda; manneskja sendir það. Eftirfylgnifulltrúi fær að vita hvað viðtakendur gerðu og getur skrifað til þeirra sem opnuðu. Listar eru byggðir úr CRM-inu þínu og úr skráningareyðublaðinu á vefsíðunni þinni."
+    "title": "Fréttabréf, útrás og Outbox",
+    "text": "Smíðaðu fréttabréf úr einingum, prófaðu það í þínu eigin pósthólfi og sendu það á tengiliðalista úr þínu eigin pósthólfi, og sjáðu síðan hver opnaði, smellti eða hætti. Fyrir stutt skilaboð til margra — verslunin er lokuð á mánudag — fara útrásarhópar með sms eða tölvupósti, og hvert svar lendir í pósthólfinu. Og þegar þú biður umboðsmann að skrifa á hvert kaffihús sem hann fann, bíður hvert skilaboð í Outbox með ástæðum umboðsmannsins þar til þú ýtir á Send.",
+    "figure": {
+      "alt": "Gluggi Review and send fyrir útrásarhóp, með rás, viðtakendum, fólkinu sem er sleppt og sýnishorni af skilaboðum á hverju tungumáli.",
+      "caption": "Áður en útrásarhópur fer út sérðu hvað hvert tungumál segir og hver er sleppt."
+    },
+    "guide": "Lestu <newsletters>Fréttabréf og eyðublöð</newsletters> og <outreach>Útrás og Outbox</outreach>."
   },
   "social": {
     "title": "Samfélagsmiðlar, í gegnum vafra",
-    "text": "Fulltrúar hafa <browsers>vafra</browsers> — í skýinu eða á tölvu frá þér. Skráðu Facebook-, Instagram- eða TikTok-reikning fyrirtækisins einu sinni inn í vafra teymisins, gefðu markaðsfulltrúanum aðgang að vafranum og hann vinnur þar eins og þú myndir gera: hann birtir færslurnar sem þú samþykktir, svarar athugasemdum og skilaboðum með þinni rödd og lætur þig vita. Kenndu honum einu sinni. Ef þér líkar eitthvað ekki, segðu það, og það gerist ekki aftur.",
-    "demo": {
-      "network": "Instagram · @thecornerbistro",
-      "post": "Réttur föstudagsins: villisveppa-tagliatelle. Bókaðu borð í tenglinum.",
-      "person": "Marta Ruiz",
-      "comment": "Er hann grænmetisréttur? Kem með systur minni á föstudaginn!",
-      "reply": "Já — og við eigum borð fyrir tvo klukkan 19:30 ef það hentar. Á ég að taka það frá?",
-      "chip": "Svarað á 3 mínútum · borð tekið frá"
-    }
+    "text": "Umboðsmenn hafa <browsers>vafra</browsers> — í skýinu, eða á tölvu hjá þér. Skráðu aðgang fyrirtækisins að Facebook, Instagram eða TikTok inn í vafra teymisins einu sinni, gefðu markaðsumboðsmanninum vafraaðgang, og hann vinnur þar eins og þú myndir gera: hann birtir færslurnar sem þú samþykktir, svarar athugasemdum með þinni rödd og skilar skýrslu."
   },
-  "people": {
-    "title": "Fólk og fulltrúar í sama pósthólfi",
-    "text": "Nessie er fyrst og fremst samskiptavettvangur. Pósthólfið er sameiginlegt: manneskja getur tekið við hvaða samtali sem er, séð hvað fulltrúinn sagði og hvers vegna, og skilað því aftur. Fulltrúar spyrja í rásinni þegar þeir eru óvissir, og teymið þitt og fulltrúarnir ákveða saman hvernig tekið er á tiltekinni tegund viðskiptavina. Enginn er utan hringsins.",
-    "see": "Sjáðu hvernig þetta lítur út fyrir <restaurant>veitingastað</restaurant>, <shop>verslun</shop>, <hotel>hótel</hotel> eða <escapeRoom>flóttaherbergi</escapeRoom>, eða lestu hvernig <sales>söludeildin</sales> keyrir á sömu rásum.",
-    "cta": "Biðja um boð"
+  "start": {
+    "title": "Byrjaðu á einum eftirmiðdegi",
+    "steps": [
+      "Opnaðu <strong>Clients</strong> og ýttu á <strong>Try Clients free for a month</strong>.",
+      "Undir <strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong> bætirðu við <channels>vefspjalli eða Facebook-síðunni þinni</channels>.",
+      "Settu umboðsmann á rásina og veldu <strong>Drafts for approval</strong>, svo þú sjáir hvert svar áður en það fer út.",
+      "<crm>Fluttu inn tengiliðina þína</crm> úr töflureikni og settu fastakúnnana á lista.",
+      "Sendu listanum fyrstu <outreach>útrásarskilaboðin</outreach> eða <newsletters>fréttabréfið</newsletters>."
+    ]
+  },
+  "close": {
+    "see": "Sjáðu hvernig þetta gengur fyrir <restaurant>veitingastað</restaurant>, <shop>verslun</shop>, <hotel>hótel</hotel> eða <escapeRoom>flóttaherbergi</escapeRoom>, eða lestu hvernig <sales>söludeildin</sales> vinnur á sömu rásum.",
+    "cta": "Biddu um boð"
   }
 }

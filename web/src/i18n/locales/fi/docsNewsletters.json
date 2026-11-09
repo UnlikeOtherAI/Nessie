@@ -1,0 +1,118 @@
+{
+  "purpose": {
+    "title": "Mihin sitä käytetään",
+    "text": [
+      "Uutiskirje on yksi suunniteltu sähköposti, joka lähetetään kerran yhdelle yhteyslistalle omasta postilaatikostasi. Rakennat sen lohkoista, testaat sen omassa postissasi, lähetät tai ajastat sen ja näet, kuka avasi sen, mitä hän klikkasi ja kuka lähti pois.",
+      "Tilauslomakkeet ja yhteydenottolomakkeet ovat keino, jolla ihmiset päätyvät listoillesi verkkosivultasi. Agentti voi valmistella kampanjan puolestasi, mutta vain ihminen voi lähettää sen."
+    ]
+  },
+  "where": {
+    "title": "Mistä sen löytää",
+    "items": [
+      "<strong>Clients</strong> › <strong>Newsletter</strong>-kohdassa on neljä riviä: <strong>Campaigns</strong>, <strong>Performance</strong>, <strong>Signup forms</strong> ja <strong>Settings</strong>.",
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>Contact forms</strong> sisältää lomakkeet, joiden kautta ihmiset ottavat sinuun yhteyttä.",
+      "Avaa yhteyslista ja paina <strong>Send a newsletter to this list</strong> tai <strong>Signup form for this list</strong>, niin lista on jo valittuna."
+    ]
+  },
+  "before": {
+    "title": "Ennen aloittamista",
+    "items": [
+      "Tiimin postilaatikko, josta lähetät, yhdistettynä kohdassa <strong>Admin</strong> › <strong>Email addresses</strong>. Vastaukset menevät sinne.",
+      "Yhteyslista. Katso <lists>Yhteystiedot ja CRM</lists>.",
+      "Postiosoitteesi kohdassa <strong>Newsletter</strong> › <strong>Settings</strong> › <strong>Sending</strong>. Se tulostuu jokaisen sähköpostin alatunnisteeseen."
+    ]
+  },
+  "campaign": {
+    "title": "Kirjoita ja lähetä kampanja",
+    "steps": [
+      "Mene kohtaan <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Campaigns</strong> ja paina <strong>New campaign</strong>.",
+      "Anna sille <strong>Name</strong> tiimillesi, valitse vastaanottajat kohdassa <strong>Send to</strong>, valitse ulkoasu kohdassa <strong>Start from</strong> ja paina <strong>Create campaign</strong>.",
+      "Kampanjasivu listaa kohdassa <strong>Check before sending</strong>, mitä vielä tarvitaan. Valitse <strong>From</strong>-osoite ja kirjoita <strong>Subject</strong> ja <strong>Preview text</strong>.",
+      "Paina <strong>Write the email</strong>. Rakennustyökalu aukeaa.",
+      "Lisää lohkoja, kuten <strong>Heading</strong>, <strong>Text</strong>, <strong>Picture</strong>, <strong>Button</strong>, <strong>Columns</strong> ja muita, ja aseta fontit ja värit kohdassa <strong>Email style</strong>. Se tallentuu koko ajan. Paina <strong>Done</strong> palataksesi takaisin.",
+      "Paina <strong>Send a test to my inbox</strong> ja lue viesti niin kuin vastaanottaja sen lukee.",
+      "Paina <strong>Send…</strong>. Nessie lukee listan ja kertoo, ketkä jätetään pois ja miksi. Paina <strong>Send to … people</strong> tai valitse <strong>Schedule…</strong>, jos haluat valita ajan."
+    ],
+    "after": "Sähköposteja lähtee noin kaksikymmentä minuutissa. Lähetettyä sähköpostia ei voi perua, eikä lähetettyä kampanjaa voi muokata; aloita uusi kampanja siitä painikkeella <strong>Duplicate</strong>.",
+    "figure": {
+      "alt": "Uutiskirjerakentaja, jossa on otsikko, kuva, teksti ja painike, sekä lohkolista sen vieressä.",
+      "caption": "Rakentaja: lohkot vasemmalla, sähköposti sellaisena kuin se näkyy keskellä."
+    }
+  },
+  "report": {
+    "title": "Katso, miten kampanja onnistui",
+    "text": [
+      "Avaa lähetetty kampanja. <strong>Overview</strong> näyttää, montako avasi, klikkasi, peruutti tilauksensa ja joiden sähköposti palautui, kukin verrattuna keskiarvoosi, ensimmäiset 24 tuntia, mitkä linkit klikattiin ja miksi ihmiset lähtivät. <strong>Recipients</strong> listaa jokaisen henkilön ja sen, mitä hän teki, ja <strong>Show</strong> rajaa listaa, esimerkiksi niihin, jotka eivät avanneet.",
+      "<strong>Resend…</strong> lähettää kampanjan uudelleen niille, jotka liittyivät listalle sen jälkeen, tai niille, jotka eivät avanneet sitä. <strong>Newsletter</strong> › <strong>Performance</strong> vertaa kaikkia kampanjoitasi valitsemallasi aikavälillä."
+    ],
+    "figure": {
+      "alt": "Lähetetyn kampanjan raportti: laatat avatuille, klikatuille, peruneille ja palautuneille sekä kaavio ensimmäisistä 24 tunnista.",
+      "caption": "Raportti vertaa jokaista kampanjaa keskiarvoosi."
+    }
+  },
+  "followUp": {
+    "title": "Anna agentin seurata",
+    "text": [
+      "Kampanjassa <strong>Who follows up</strong> nimeää agentin tai <strong>Nobody</strong>. Agentti kuulee, ketkä avasivat, klikkasivat tai peruivat tilauksensa, erä kerrallaan, ja voi kirjoittaa heille. Kaikki, minkä se haluaa lähettää, odottaa ihmisen hyväksyntää. Aseta oletus jokaiselle uutiskirjeelle tai yksi kullekin listalle kohdassa <strong>Settings</strong> › <strong>Who follows up</strong>."
+    ]
+  },
+  "signup": {
+    "title": "Kerää tilauksia verkkosivultasi",
+    "steps": [
+      "Mene kohtaan <strong>Newsletter</strong> › <strong>Signup forms</strong> ja paina <strong>New signup form</strong>.",
+      "Valitse lista, johon ihmiset liittyvät kohdassa <strong>People join</strong> – tai anna lomakkeen luoda oma uusi lista – sekä <strong>Language</strong>. Paina <strong>Create form</strong>.",
+      "Välilehdellä <strong>Form</strong> kirjoita, mitä lomake sanoo, lisää halutessasi etunimi- tai sukunimikenttä, valitse <strong>Look</strong> ja valitse postilaatikko, josta vahvistussähköposti lähtee.",
+      "Kohdassa <strong>Add to your site</strong> paina <strong>Copy code</strong> ja liitä se verkkosivullesi, tai jaa Nessien isännöimä <strong>Link to the form</strong>."
+    ],
+    "after": "Jokainen tilaus vahvistetaan sähköpostilla ennen kuin se lasketaan, joten kukaan ei lisää toista ihmistä kirjoittamalla tämän osoitteen. Välilehti <strong>Signups</strong> näyttää jokaisen tilauksen, merkitsee tilapäiset tai epäilyttävät ja voi lähettää vahvistuksen uudelleen."
+  },
+  "contact": {
+    "title": "Ota viestejä vastaan yhteydenottolomakkeella",
+    "steps": [
+      "Mene kohtaan <strong>Contacts</strong> › <strong>Contact forms</strong> ja paina <strong>New contact form</strong>.",
+      "Valitse lista, johon ihmiset liittyvät, ja <strong>Language</strong>, ja paina sitten <strong>Create form</strong>.",
+      "Välilehdellä <strong>Form</strong> aseta <strong>Fields</strong> – sähköposti, nimi, puhelin, viesti, valinnat ja valintaruudut – ja kohdassa <strong>Tell this mailbox</strong> valitse, kuka saa sähköpostin jokaisesta viestistä.",
+      "Kopioi koodi kohdasta <strong>Add to your site</strong> tai jaa linkki."
+    ],
+    "after": "Jokainen viesti säilyy välilehdellä <strong>Messages</strong>, ja henkilö yhdistetään CRM:n tietueeseen tai lisätään uutena. Markkinointiruutua ei koskaan vaadita. Joka ruksaa sen, saa vahvistussähköpostin, ja kampanjat tavoittavat hänet vasta, kun hän vahvistaa."
+  },
+  "words": {
+    "title": "Mitä sanat tarkoittavat",
+    "terms": [
+      {
+        "term": "Draft (luonnos)",
+        "meaning": "Kampanja, jota kirjoitetaan. Se tallentuu itsestään, eikä mitään lähetetä."
+      },
+      {
+        "term": "Scheduled (ajastettu)",
+        "meaning": "Se lähtee näytettyyn aikaan. <strong>Unschedule</strong> muuttaa sen takaisin luonnokseksi."
+      },
+      {
+        "term": "Sending (lähetetään)",
+        "meaning": "Lähtee, ja näkyy, montako on jo lähtenyt."
+      },
+      {
+        "term": "Paused (keskeytetty)",
+        "meaning": "Sähköpostipalveluntarjoaja pyysi tauon, tai postilaatikkoon ei saatu yhteyttä. Sivu kertoo, milloin jatkuu."
+      },
+      {
+        "term": "Left out (jätetty pois)",
+        "meaning": "Listalla, mutta ei lähetetty: tilaus peruttu, markkinointi kielletty, aiemmin palautunut, ei osoitetta tai kaksoiskappale."
+      },
+      {
+        "term": "Taking signups (ottaa tilauksia)",
+        "meaning": "Tilauslomake toimii. Se lakkaa, kun sillä ei ole listaa tai vahvistussähköpostin postilaatikkoa."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hyvä tietää",
+    "items": [
+      "Jokaisessa sähköpostissa on alatunniste, jossa on peruutuslinkki listalle ja jokaiselle tiimisi uutiskirjeelle. Peruutus toimii heti.",
+      "Sähköposti lähetetään sillä kielellä, jolla kirjoitat sen. Vain alatunniste noudattaa lähettäjälle asetettua kieltä.",
+      "Kuka tahansa tiimissä voi kirjoittaa ja lähettää tiimin listoille postilaatikosta, jolla hänellä on lupa lähettää.",
+      "Kuvat tulevat yhdestä Documents-osion kansiosta, jonka valitset kohdassa <strong>Settings</strong> › <strong>Pictures</strong>.",
+      "Estääksesi botit lomakkeiltasi lisää Cloudflare Turnstile tai hCaptcha kohdassa <strong>Settings</strong> › <strong>Spam protection</strong>."
+    ]
+  }
+}

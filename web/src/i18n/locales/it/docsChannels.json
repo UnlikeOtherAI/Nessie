@@ -1,0 +1,123 @@
+{
+  "purpose": {
+    "title": "A cosa serve",
+    "text": [
+      "Un canale è un indirizzo a cui scrivono i tuoi clienti: un fumetto di chat sul tuo sito web, la tua Pagina Facebook o il tuo account Instagram, un indirizzo email condiviso o un numero di cellulare. Collegalo una volta e i suoi messaggi arrivano nella casella Clienti, dove rispondono il tuo team e gli agenti che metti sul canale."
+    ]
+  },
+  "where": {
+    "title": "Dove trovarlo",
+    "items": [
+      "<strong>Admin</strong> › <strong>Clienti</strong> › <strong>Canali</strong> elenca tutti i canali, con <strong>Aggiungi canale</strong> in alto.",
+      "Nel menu Clienti, ogni canale ha una sua riga sotto <strong>Posta in arrivo</strong> › <strong>Account</strong>.",
+      "I numeri di cellulare sono in <strong>Admin</strong> › <strong>Numeri di telefono</strong>, e gli indirizzi email condivisi in <strong>Admin</strong> › <strong>Indirizzi email</strong>."
+    ]
+  },
+  "before": {
+    "title": "Prima di iniziare",
+    "items": [
+      "Aggiungere un canale richiede di essere proprietario o amministratore dell’organizzazione.",
+      "Per Facebook e Instagram: una Pagina Facebook che gestisci con il ruolo per i messaggi e, per Instagram, un account professionale collegato a quella Pagina.",
+      "Per l’email: un indirizzo condiviso del team, collegato in <strong>Admin</strong> › <strong>Indirizzi email</strong>."
+    ]
+  },
+  "websiteChat": {
+    "title": "Mettere una chat sul tuo sito web",
+    "steps": [
+      "Vai su <strong>Canali</strong>, premi <strong>Aggiungi canale</strong> e scegli <strong>Aggiungi chat del sito web</strong>.",
+      "Dagli un <strong>Nome</strong>, aggiungi il tuo sito se vuoi e premi <strong>Crea</strong>. Si apre la pagina di progettazione con un’anteprima dal vivo.",
+      "In <strong>A modo tuo</strong>, scegli il colore, l’icona, l’angolo, il testo del pulsante e il messaggio di benvenuto.",
+      "In <strong>Prima che scrivano</strong>, decidi se chiedere nome ed email, e se i visitatori devono accettare i tuoi termini.",
+      "In <strong>Chi risponde</strong>, aggiungi le persone che rispondono e, sotto <strong>Risponde da queste cartelle</strong>, le cartelle di Documenti da cui l’agente può rispondere. Senza cartelle, tutte le chat vanno al tuo team.",
+      "In <strong>Al sicuro</strong>, aggiungi il tuo sito sotto <strong>Siti autorizzati</strong> e imposta quante risposte automatiche al giorno può inviare.",
+      "In <strong>Mettilo sul tuo sito</strong>, premi <strong>Copia il codice</strong> e incolla la riga nel tuo sito, subito prima del tag di chiusura del body."
+    ],
+    "after": "La pagina mostra <strong>Attiva su …</strong> quando il fumetto si carica sul tuo sito. I messaggi arrivano nella casella Clienti.",
+    "figure": {
+      "alt": "La pagina di progettazione della chat del sito web, con i passaggi a sinistra e un’anteprima dal vivo del fumetto e del pannello della chat a destra.",
+      "caption": "Progetta il fumetto e guardalo come lo vedranno i visitatori, poi copia una riga di codice."
+    }
+  },
+  "meta": {
+    "title": "Collegare Facebook e Instagram",
+    "steps": [
+      "In <strong>Aggiungi canale</strong>, premi <strong>Collega</strong> su <strong>Facebook e Instagram</strong> e accedi con Facebook.",
+      "Tornato in Nessie, spunta <strong>Messaggi di Facebook</strong> e <strong>Messaggi di Instagram</strong> per ogni Pagina che vuoi.",
+      "Lascia attivo <strong>Invia risposte da Nessie</strong> per rispondere dalla posta in arrivo. Disattivalo per limitarti a leggere per ora — e se un altro strumento risponde già a questi account, spegnilo prima, così i clienti non ricevono due risposte.",
+      "Premi il pulsante che conta i canali spuntati, come <strong>Collega 2 canali</strong>. Si apre la pagina del primo canale."
+    ],
+    "after": "Per Instagram, attiva <strong>Consenti l’accesso ai messaggi</strong> nell’app di Instagram, sotto Controlli dei messaggi, altrimenti non arriva alcun messaggio. Nessie gestisce solo i messaggi privati, non i post né i commenti."
+  },
+  "email": {
+    "title": "Rispondere da un indirizzo email condiviso",
+    "steps": [
+      "In <strong>Aggiungi canale</strong>, premi <strong>Scegli casella</strong> su <strong>E-mail</strong>, scegli la casella del team e premi <strong>Aggiungi casella</strong>. Tutti nel team possono allora leggere i suoi messaggi condivisi.",
+      "Il canale parte in <strong>Sola lettura</strong>. Quando nient’altro risponde più da quell’indirizzo, compila <strong>Inizia a inviare da Nessie</strong> e premi <strong>Attiva invio</strong>.",
+      "Sotto <strong>Legge la posta in arrivo come</strong>, scegli qualcuno che resta nel team; Nessie legge la casella con il suo accesso."
+    ],
+    "after": "Sull’email, un agente prepara le risposte e una persona preme sempre Invia."
+  },
+  "sms": {
+    "title": "Aggiungere un numero di cellulare",
+    "text": [
+      "Un proprietario o amministratore dell’organizzazione aggiunge un numero in <strong>Admin</strong> › <strong>Numeri di telefono</strong> › <strong>Aggiungi numero</strong>: scegli l’azienda e il paese, invia la richiesta del paese e attendi l’approvazione, poi scegli un numero e pagalo ogni mese. Scegli il team che lo usa e, sotto <strong>Dove devono arrivare gli SMS?</strong>, seleziona <strong>Casella Clienti</strong> o un agente.",
+      "Gli SMS si pagano con i crediti prepagati del team. Il tuo server deve avere configurato l’invio di SMS; se non lo ha, la pagina lo dice."
+    ]
+  },
+  "agents": {
+    "title": "Scegliere chi risponde",
+    "text": [
+      "Sulla pagina di un canale, <strong>Chi può rispondere</strong> elenca le persone: un <strong>Operatore</strong> legge e risponde, un <strong>Gestore</strong> decide anche chi ha accesso e come è impostato il canale. Premi <strong>Aggiungi una persona</strong>, scegli un <strong>Ruolo</strong> e premi <strong>Aggiungi accesso</strong>.",
+      "Sotto <strong>Agenti</strong>, premi <strong>Scegli un agente</strong>, scegli il suo ruolo e premi <strong>Aggiungi agente</strong>. Un agente per canale scrive bozze o risponde. Chiunque nel team può togliergli una conversazione in qualsiasi momento."
+    ],
+    "figure": {
+      "alt": "La sezione Agenti della pagina di un canale, con un agente impostato per rispondere in automatico e i tre ruoli tra cui scegliere.",
+      "caption": "Ogni agente di un canale ha un ruolo, da aiutare su richiesta a rispondere in automatico."
+    }
+  },
+  "services": {
+    "title": "Lasciare che i clienti chiedano delle cose",
+    "text": [
+      "Un servizio è qualcosa che un cliente può chiedere all’agente del canale, come prenotare un tavolo o controllare un ordine. Sotto <strong>Servizi</strong>, premi <strong>Aggiungi servizio</strong>, dagli un nome, scrivi i suoi <strong>Passaggi</strong>, elenca i <strong>Dati forniti dal cliente</strong> e scegli cosa può usare e se si limita a consultare qualcosa o lo modifica. Spunta <strong>Una persona approva ogni richiesta</strong> per vedere ogni richiesta prima che venga eseguita. Il canale ha prima bisogno di un agente."
+    ]
+  },
+  "words": {
+    "title": "Cosa significano le parole",
+    "terms": [
+      {
+        "term": "Aiuta su richiesta",
+        "meaning": "L’agente legge e scrive bozze quando qualcuno glielo chiede. Una persona approva tutto ciò che invia."
+      },
+      {
+        "term": "Bozze da approvare",
+        "meaning": "L’agente scrive una bozza di risposta a ogni nuovo messaggio. Una persona approva ciascuna."
+      },
+      {
+        "term": "Risponde automaticamente",
+        "meaning": "L’agente risponde da solo ai nuovi messaggi."
+      },
+      {
+        "term": "Su richiesta · Bozza",
+        "meaning": "I due ruoli sull’email. L’agente prepara le risposte; una persona le rivede e preme Invia."
+      },
+      {
+        "term": "Sola lettura",
+        "meaning": "I messaggi arrivano, ma per ora nessuno può rispondere da Nessie."
+      },
+      {
+        "term": "Da ricollegare",
+        "meaning": "Il servizio ha smesso di accettare l’accesso di Nessie. Premi <strong>Ricollega</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Da sapere",
+    "items": [
+      "WhatsApp non è ancora disponibile come canale di Clienti.",
+      "Facebook e Instagram consentono una risposta entro 24 ore dall’ultimo messaggio del cliente.",
+      "L’agente di una chat del sito web legge solo le cartelle che hai scelto, qualunque cosa possa vedere altrove.",
+      "Un agente invia al massimo 8 risposte automatiche all’ora e 30 al giorno a una stessa conversazione.",
+      "Le caselle che colleghi a titolo personale, con <strong>Collega una casella</strong> sotto <strong>Caselle di posta</strong>, sono la tua posta. Non sono un canale del team."
+    ]
+  }
+}

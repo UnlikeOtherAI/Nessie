@@ -36,7 +36,7 @@
         },
         "crm": {
           "label": "CRM u kanali tal-klijenti",
-          "summary": "Numri tat-telefon, WhatsApp, SMS, kaxxi tal-posta kondiviżi, newsletters, midja soċjali."
+          "summary": "Chat fuq il-websajt, messaġġi tat-test, kaxxi postali kondiviżi, newsletters, midja soċjali."
         },
         "employees": {
           "label": "Impjegati diġitali",
@@ -130,8 +130,33 @@
     },
     "crm": {
       "navLabel": "CRM u kanali tal-klijenti",
-      "title": "CRM, numri tat-telefon u kull kanal tal-klijenti",
-      "summary": "CRM wieħed għall-persuni u għall-aġenti, b’numri tat-telefon, WhatsApp, SMS, kaxxi tal-posta kondiviżi, newsletters u midja soċjali."
+      "title": "CRM u kull kanal tal-klijenti, kondiviż mal-aġenti tagħkom",
+      "summary": "CRM għal persuni u aġenti, b'chat fuq il-websajt, messaġġi tat-test, Facebook, Instagram, kaxxi postali kondiviżi, newsletters u midja soċjali."
+    },
+    "docsClients": {
+      "navLabel": "Clients inbox",
+      "title": "Wieġbu lill-klijenti fil-Clients inbox",
+      "summary": "Wieġbu, assenjaw u issolvu konverżazzjonijiet mal-klijenti minn kull kanal, bl-aġenti tagħkom miegħkom."
+    },
+    "docsCrm": {
+      "navLabel": "Kuntatti u s-CRM",
+      "title": "Kuntatti u s-CRM",
+      "summary": "Żidu u importaw kuntatti, żommu listi u ħaddmu fuq ir-reġistrazzjonijiet tal-persuni u n-negozji li tservu."
+    },
+    "docsChannels": {
+      "navLabel": "Kanali tal-klijenti",
+      "title": "Konnettu l-kanali tal-klijenti",
+      "summary": "Ġibu l-chat fuq il-websajt, Facebook, Instagram, l-email kondiviż u l-messaġġi tat-test f'Clients, u agħżlu min iwieġeb."
+    },
+    "docsNewsletters": {
+      "navLabel": "Newsletters u formoli",
+      "title": "Newsletters, formoli ta' reġistrazzjoni u formoli ta' kuntatt",
+      "summary": "Ibnu u ibgħatu newsletter lil lista ta' kuntatti, araw kif mar, u iġbru reġistrazzjonijiet u messaġġi mill-websajt tagħkom."
+    },
+    "docsOutreach": {
+      "navLabel": "Outreach u l-Outbox",
+      "title": "Outreach u l-Outbox",
+      "summary": "Ibgħatu messaġġ wieħed lil lista sħiħa bit-test jew bl-email, u iċċekkjaw il-messaġġi li ħejjew l-aġenti qabel ma jitilqu."
     },
     "employees": {
       "navLabel": "Impjegati diġitali",

@@ -36,7 +36,7 @@
         },
         "crm": {
           "label": "CRM og samskiptarásir viðskiptavina",
-          "summary": "Símanúmer, WhatsApp, textaskilaboð, sameiginleg pósthólf, fréttabréf, samfélagsmiðlar."
+          "summary": "Vefspjall, textaskilaboð, sameiginleg pósthólf, fréttabréf, samfélagsmiðlar."
         },
         "employees": {
           "label": "Stafrænt starfsfólk",
@@ -130,8 +130,33 @@
     },
     "crm": {
       "navLabel": "CRM og samskiptarásir viðskiptavina",
-      "title": "CRM, símanúmer og allar samskiptarásir viðskiptavina",
-      "summary": "Eitt CRM fyrir fólk og fulltrúa, með símanúmerum, WhatsApp, textaskilaboðum, sameiginlegum pósthólfum, fréttabréfum og samfélagsmiðlum."
+      "title": "CRM og allar rásir viðskiptavina, deilt með umboðsmönnunum þínum",
+      "summary": "Eitt CRM fyrir fólk og umboðsmenn, með vefspjalli, textaskilaboðum, Facebook, Instagram, sameiginlegum pósthólfum, fréttabréfum og samfélagsmiðlum."
+    },
+    "docsClients": {
+      "navLabel": "Clients-pósthólfið",
+      "title": "Svaraðu viðskiptavinum í Clients-pósthólfinu",
+      "summary": "Svaraðu, úthlutaðu og leystu samtöl við viðskiptavini frá öllum rásum, með umboðsmönnum þínum við hlið þér."
+    },
+    "docsCrm": {
+      "navLabel": "Tengiliðir og CRM",
+      "title": "Tengiliðir og CRM",
+      "summary": "Bættu við og fluttu inn tengiliði, haltu listum og vinndu með skrám þeirra einstaklinga og fyrirtækja sem þú þjónar."
+    },
+    "docsChannels": {
+      "navLabel": "Rásir viðskiptavina",
+      "title": "Tengdu rásir viðskiptavina",
+      "summary": "Færðu vefspjall, Facebook, Instagram, sameiginlegan tölvupóst og textaskilaboð inn í Clients, og veldu hver svarar."
+    },
+    "docsNewsletters": {
+      "navLabel": "Fréttabréf og eyðublöð",
+      "title": "Fréttabréf, skráningareyðublöð og snertieyðublöð",
+      "summary": "Smíðaðu fréttabréf og sendu það á tengiliðalista, sjáðu hvernig það gekk, og safnaðu skráningum og skilaboðum á vefsíðunni þinni."
+    },
+    "docsOutreach": {
+      "navLabel": "Útrás og Outbox",
+      "title": "Útrás og Outbox",
+      "summary": "Sendu eitt skilaboð á heilan lista með sms eða tölvupósti, og yfirfarðu skilaboð sem umboðsmenn hafa undirbúið áður en þau fara út."
     },
     "employees": {
       "navLabel": "Stafrænt starfsfólk",

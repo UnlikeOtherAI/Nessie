@@ -1,0 +1,115 @@
+{
+  "purpose": {
+    "title": "Untuk apa",
+    "text": [
+      "CRM adalah catatan tim Anda tentang orang dan bisnis yang Anda layani: detailnya, tahap siklus hidupnya, percakapan yang pernah terjadi, dan apa yang akan Anda lakukan berikutnya. Setiap orang yang menulis ke saluran menjadi kontak, sehingga catatan terisi sendiri saat pelanggan menulis. Agen membaca dan memperbarui catatan yang sama, atas nama orang yang mereka layani."
+    ]
+  },
+  "where": {
+    "title": "Di mana menemukannya",
+    "items": [
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>People</strong> menampilkan semua orang. Buka barisnya untuk melihat setiap tahap siklus hidup secara terpisah.",
+      "Di bawah <strong>Contacts</strong> Anda juga menemukan <strong>Not in your CRM yet</strong>, <strong>Contact forms</strong>, <strong>Lists</strong> Anda, dan, jika ada, <strong>Merge suggestions</strong>.",
+      "<strong>Clients</strong> › <strong>Businesses</strong> memiliki <strong>All</strong> untuk perusahaan dan <strong>Locations</strong> untuk toko, kantor, dan lokasi mereka.",
+      "Dalam percakapan, detail pelanggan di sebelahnya memiliki <strong>Open person</strong>."
+    ]
+  },
+  "before": {
+    "title": "Sebelum memulai",
+    "items": [
+      "CRM tim Anda adalah DeepCRM, yang terhubung ke tim Anda secara otomatis. Jika halaman menyatakan catatan pelanggan belum diatur, pemilik atau admin tim menekan <strong>Check CRM connection</strong>, yang membuka halaman aplikasi DeepCRM."
+    ]
+  },
+  "add": {
+    "title": "Tambahkan kontak",
+    "text": [
+      "Orang yang menulis ke salah satu saluran Anda ditambahkan sendiri. Untuk menambahkan yang lain, tekan <strong>+</strong> di sebelah <strong>Contacts</strong> dan pilih <strong>Add contacts</strong>."
+    ],
+    "steps": [
+      "Di bawah <strong>How</strong>, pilih <strong>By hand</strong>, <strong>Import</strong>, atau <strong>Paste text</strong>.",
+      "Untuk impor, pilih sumbernya: <strong>File</strong> menerima berkas CSV atau Excel dengan satu baris per orang dan baris judul; <strong>LinkedIn</strong> menerima berkas Connections dari unduhan data LinkedIn, dan dialog menunjukkan cara mendapatkannya. Jika Nessie Anda menyediakannya, Anda juga bisa membaca audiens Mailchimp, atau menempel teks apa pun yang memuat orang lalu tekan <strong>Find contacts</strong>.",
+      "Secara opsional, masukkan semuanya ke daftar di <strong>Add to list</strong>.",
+      "Periksa siapa yang ditemukan dan hapus centang pada orang yang tidak Anda inginkan. Tidak ada yang dikirimi pesan, dan kontak yang sudah ada tidak ditambahkan dua kali.",
+      "Tekan <strong>Add … contacts</strong>, lalu <strong>Done</strong>."
+    ],
+    "figure": {
+      "alt": "Dialog Add contacts dengan By hand, Import, dan Paste text, serta sumber impor File dan LinkedIn.",
+      "caption": "Tambahkan kontak secara manual, dari berkas atau ekspor LinkedIn, atau dari teks yang ditempel."
+    }
+  },
+  "lists": {
+    "title": "Kelompokkan orang dalam daftar",
+    "text": [
+      "Daftar adalah kelompok kontak yang diberi nama untuk satu tujuan, misalnya tamu lokakarya atau daftar telepon. Sebuah kontak bisa berada di beberapa daftar, dan semua anggota tim melihatnya. Tekan <strong>+</strong> di sebelah <strong>Contacts</strong> › <strong>New list</strong>, beri <strong>Name</strong>, lalu tekan <strong>Create list</strong>. Tambahkan orang dengan <strong>Add to list</strong> pada barisnya.",
+      "Halaman daftar adalah tempat Anda memulai <newsletters>newsletter</newsletters> atau <outreach>batch outreach</outreach> untuknya. Menghapus daftar tetap menyimpan semua orang di dalamnya sebagai kontak."
+    ]
+  },
+  "record": {
+    "title": "Bekerja pada catatan seseorang",
+    "text": [
+      "Buka seseorang dari <strong>People</strong>. <strong>Overview</strong> menampilkan siapa mereka, tindak lanjutnya, catatan terbaru, dan hubungannya. <strong>Timeline</strong> adalah riwayatnya: tekan <strong>Add note</strong>, atau <strong>Log interaction</strong> untuk panggilan, rapat, atau email. <strong>Conversations</strong> menampilkan setiap percakapan dengan mereka di semua saluran, dan <strong>Details</strong> menyimpan kolomnya.",
+      "Tekan <strong>Add follow-up</strong> untuk sesuatu yang harus dikerjakan nanti; itu muncul di <strong>Clients</strong> › <strong>Tasks</strong>. Untuk diberi tahu saat catatan berubah, tekan tombol mata dan pilih <strong>Watch changes</strong>: sebutkan perubahan mana yang dihitung, dan apakah Anda ingin dikirimi pesan atau agen yang diberi tahu."
+    ],
+    "figure": {
+      "alt": "Catatan seseorang di CRM, dengan detail, tahap siklus hidup, tindak lanjut, dan catatan terbaru.",
+      "caption": "Catatan seseorang: siapa dia, apa yang terjadi, dan apa yang berikutnya."
+    }
+  },
+  "businesses": {
+    "title": "Bisnis dan lokasi",
+    "text": [
+      "Buka <strong>Businesses</strong> › <strong>All</strong> dan tekan <strong>Add business</strong>. Catatan bisnis memiliki <strong>Details</strong>, <strong>Next steps</strong>, <strong>People</strong>, <strong>Locations</strong>, dan <strong>Relationships</strong>. Di bawah <strong>Locations</strong>, <strong>Add location</strong> mencatat toko, kantor, atau lokasi beserta alamat dan teleponnya."
+    ]
+  },
+  "tidy": {
+    "title": "Jaga catatan tetap rapi",
+    "items": [
+      "<strong>Not in your CRM yet</strong> menampilkan orang yang pernah menulis kepada Anda tetapi belum memiliki catatan. Tekan <strong>Link</strong> untuk menautkannya ke orang yang tepat, atau <strong>Create person</strong>.",
+      "<strong>Merge suggestions</strong> menampilkan dua kontak yang tampak seperti orang yang sama, dengan alasannya — telepon sama, email sama, nama sama. Tekan <strong>Review</strong>, pilih mana yang disimpan, lalu <strong>Merge</strong>; <strong>Unmerge</strong> membatalkannya. <strong>Not the same</strong> menutup saran itu.",
+      "Ketika pelanggan menyebut detail baru dalam pesan — rekan baru, nomor telepon — blok <strong>Found in this message</strong> menawarkan untuk menambahkannya. Tekan <strong>Add</strong>, atau tutup.",
+      "<strong>Fields</strong>, di bagian atas People dan Businesses, memungkinkan pemilik atau admin tim menambahkan kolom khusus seperti nomor keanggotaan atau tanggal kontrak."
+    ]
+  },
+  "words": {
+    "title": "Arti kata-katanya",
+    "terms": [
+      {
+        "term": "Contact (Kontak)",
+        "meaning": "Siapa pun yang menulis ke saluran yang terhubung, atau yang Anda tambahkan."
+      },
+      {
+        "term": "People (Orang)",
+        "meaning": "Semua orang di CRM Anda, dengan email dan nomor tempat mereka menulis."
+      },
+      {
+        "term": "Not in your CRM yet (Belum ada di CRM Anda)",
+        "meaning": "Seseorang yang menulis ke saluran tetapi belum memiliki orang di CRM Anda."
+      },
+      {
+        "term": "Business (Bisnis)",
+        "meaning": "Perusahaan yang Anda jual: calon klien atau klien."
+      },
+      {
+        "term": "Location (Lokasi)",
+        "meaning": "Tempat yang dimiliki bisnis: toko, kantor, atau lokasi."
+      },
+      {
+        "term": "Lifecycle stage (Tahap siklus hidup)",
+        "meaning": "Posisi seseorang, dari calon hingga klien, menurut tahap milik CRM Anda."
+      },
+      {
+        "term": "Merge suggestions (Saran penggabungan)",
+        "meaning": "Dua kontak yang mungkin orang yang sama."
+      }
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "Daftar dan kontak dimiliki oleh tim yang dipilih. Tim lain di organisasi Anda tidak melihatnya.",
+      "Menggabungkan kontak memerlukan peran manajer di setiap saluran tempat kontak itu datang.",
+      "Impor tidak pernah mengirim pesan ke siapa pun. Pemasaran hanya menjangkau orang setelah persetujuannya dikonfirmasi di catatan mereka.",
+      "Pemantauan catatan menggunakan kredit tim Anda untuk memeriksa perubahan saat masuk."
+    ]
+  }
+}

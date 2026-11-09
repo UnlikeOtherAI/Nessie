@@ -1,6 +1,10 @@
 {
   "sales": "영업",
   "crm": "crm",
+  "clients": "고객",
+  "customer-channels": "고객-채널",
+  "newsletters": "뉴스레터",
+  "outreach": "아웃리치",
   "employees": "직원",
   "browsers": "브라우저",
   "industries": "업종",
