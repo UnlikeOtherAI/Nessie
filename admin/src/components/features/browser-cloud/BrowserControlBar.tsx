@@ -46,7 +46,7 @@ export const BrowserControlBar = ({
       : {
           label: state.controller === 'youElsewhere' ? t('control.takeHere') : t('viewer.takeControl'),
           onSelect: onTake,
-          tone: 'primary',
+          tone: 'secondary',
         }
   return (
     <div className={['browser-control-bar', className ?? ''].filter(Boolean).join(' ')} data-controller={state.controller}>

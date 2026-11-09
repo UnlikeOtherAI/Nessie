@@ -24,6 +24,28 @@ const luminance = (red: number, green: number, blue: number): number => {
   return 0.2126 * channel(red) + 0.7152 * channel(green) + 0.0722 * channel(blue)
 }
 
+/** The median colour of the picture's top strip. */
+const readTint = (image: HTMLImageElement): FrameTint | null => {
+  const canvas = document.createElement('canvas')
+  canvas.width = SAMPLE_WIDTH
+  canvas.height = SAMPLE_HEIGHT
+  const context = canvas.getContext('2d', { willReadFrequently: true })
+  if (!context) return null
+  const stripHeight = Math.max(1, Math.round(image.naturalHeight * STRIP_FRACTION))
+  context.drawImage(image, 0, 0, image.naturalWidth, stripHeight, 0, 0, SAMPLE_WIDTH, SAMPLE_HEIGHT)
+  const { data } = context.getImageData(0, 0, SAMPLE_WIDTH, SAMPLE_HEIGHT)
+  const reds: number[] = []
+  const greens: number[] = []
+  const blues: number[] = []
+  for (let index = 0; index < data.length; index += 4) {
+    reds.push(data[index] ?? 0)
+    greens.push(data[index + 1] ?? 0)
+    blues.push(data[index + 2] ?? 0)
+  }
+  const [red, green, blue] = [median(reds), median(greens), median(blues)]
+  return { color: `rgb(${red} ${green} ${blue})`, lightInk: luminance(red, green, blue) < 0.4 }
+}
+
 /**
  * The browser chrome takes the colour of the page it frames, as Kelpie's
  * does: the top strip of the latest picture is read on a tiny canvas and its
@@ -35,40 +57,28 @@ const luminance = (red: number, green: number, blue: number): number => {
  */
 export const useFrameTint = (picture: string | null): FrameTint | null => {
   const [tint, setTint] = useState<FrameTint | null>(null)
-  const sampledAt = useRef(0)
+  const sampledAt = useRef(Number.NEGATIVE_INFINITY)
 
+  // At most once a second, and always the latest picture: a frame arriving
+  // inside the second is sampled when the second is up, so the last page a
+  // window settles on is never missed because it arrived early.
   useEffect(() => {
     if (!picture) return undefined
-    const now = performance.now()
-    if (now - sampledAt.current < SAMPLE_EVERY_MS) return undefined
-    sampledAt.current = now
     let cancelled = false
-    const image = new Image()
-    image.onload = () => {
-      if (cancelled || image.naturalWidth === 0) return
-      const canvas = document.createElement('canvas')
-      canvas.width = SAMPLE_WIDTH
-      canvas.height = SAMPLE_HEIGHT
-      const context = canvas.getContext('2d', { willReadFrequently: true })
-      if (!context) return
-      const stripHeight = Math.max(1, Math.round(image.naturalHeight * STRIP_FRACTION))
-      context.drawImage(image, 0, 0, image.naturalWidth, stripHeight, 0, 0, SAMPLE_WIDTH, SAMPLE_HEIGHT)
-      const { data } = context.getImageData(0, 0, SAMPLE_WIDTH, SAMPLE_HEIGHT)
-      const reds: number[] = []
-      const greens: number[] = []
-      const blues: number[] = []
-      for (let index = 0; index < data.length; index += 4) {
-        reds.push(data[index] ?? 0)
-        greens.push(data[index + 1] ?? 0)
-        blues.push(data[index + 2] ?? 0)
+    const sample = (): void => {
+      sampledAt.current = performance.now()
+      const image = new Image()
+      image.onload = () => {
+        if (cancelled || image.naturalWidth === 0) return
+        const next = readTint(image)
+        if (next) setTint((current) => current?.color === next.color ? current : next)
       }
-      const [red, green, blue] = [median(reds), median(greens), median(blues)]
-      const next = { color: `rgb(${red} ${green} ${blue})`, lightInk: luminance(red, green, blue) < 0.4 }
-      setTint((current) => current?.color === next.color ? current : next)
+      image.src = picture
     }
-    image.src = picture
+    const timer = window.setTimeout(sample, Math.max(0, sampledAt.current + SAMPLE_EVERY_MS - performance.now()))
     return () => {
       cancelled = true
+      window.clearTimeout(timer)
     }
   }, [picture])
 
