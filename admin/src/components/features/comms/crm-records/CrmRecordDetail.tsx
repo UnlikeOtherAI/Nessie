@@ -20,6 +20,9 @@ import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { PageBody, PageFooter } from '../../../shared/PageBody'
 import { EmptyState } from '../../../shared/EmptyState'
 import { QueryState } from '../../../shared/QueryState'
+import { CrmRecordLifecycle } from './CrmRecordLifecycle'
+import { CrmReadOnlyValue } from './CrmReadOnlyValue'
+import { Notice } from '../../../primitives/Notice'
 import { CrmRecordForm } from './CrmRecordForm'
 import { CrmRelatedRecords } from './CrmRelatedRecords'
 import { CrmAffiliationEnd } from './CrmAffiliationEnd'
@@ -70,10 +73,11 @@ export const CrmRecordDetail = ({ below, kind }: {
           : {}),
       }
     : null
-  const query = useCrmRecordDetail(scope, recordId ?? '')
+  const query = useCrmRecordDetail(scope, recordId ?? '', true)
   const detail = query.isSuccess ? query.data : null
   const watchScope = authorityScope ?? (provider === 'deepcrm' && teamId ? { provider, teamId } : null)
   const watchSource = useCrmRecordWatch(watchScope, recordId ?? '', detail?.schema ?? null)
+  const [lifecycleOpen, setLifecycleOpen] = useState(false)
   const [watchOpen, setWatchOpen] = useState(false)
   const watch = watchSource.query.data?.watch
   // Basic contact access remains independent when field metadata is refused.
@@ -93,11 +97,11 @@ export const CrmRecordDetail = ({ below, kind }: {
   // A person's record is the one page about them: who they are in Clients
   // sits beside what the CRM holds (docs/plans/2026-10-16-clients-people-list.md §2).
   const person = usePersonRecord({
-    authority: authority && detail && (kind === 'contacts' || role === 'person') ? authority : null,
+    authority: authority && detail && !detail.record.deletedAt && (kind === 'contacts' || role === 'person') ? authority : null,
     record: detail ? { displayName: detail.record.displayName, id: detail.record.id,
       objectId: detail.schema.objectId } : null,
   })
-  const isPerson = Boolean(detail && (kind === 'contacts' || role === 'person'))
+  const isPerson = Boolean(detail && !detail.record.deletedAt && (kind === 'contacts' || role === 'person'))
   const panels: { value: string; label?: string; roles?: ClientRelationRole[] }[] = [
     ...(isPerson ? [{ value: 'overview', label: t('personJournal.overview') },
       { value: 'timeline', label: t('personJournal.timeline') }] : []),
@@ -134,7 +138,7 @@ export const CrmRecordDetail = ({ below, kind }: {
         },
       ]
     : []
-  if (watchScope?.provider === 'deepcrm' && recordId) actions.push({ id: 'record-watch', icon: 'eye',
+  if (!detail?.record.deletedAt && watchScope?.provider === 'deepcrm' && recordId) actions.push({ id: 'record-watch', icon: 'eye',
     compact: !watch || (watch.enabled && watch.health === 'ok'), collapse: 'never', priority: 100,
     selected: Boolean(watch?.enabled && watch.health === 'ok'),
     label: t(!watch ? 'watch.open' : !watch.enabled ? 'watch.pausedLabel' : watch.health === 'ok'
@@ -142,6 +146,9 @@ export const CrmRecordDetail = ({ below, kind }: {
     title: t(!watch ? 'watch.open' : !watch.enabled ? 'watch.pausedLabel' : watch.health === 'ok'
       ? 'watch.watching' : watch.health === 'unavailable' ? 'watch.retrying' : 'watch.needsAttention'),
     onSelect: () => { watchSource.update.reset(); setWatchOpen(true) } })
+  if (detail && scope?.provider === 'deepcrm') actions.push({ id: 'record-lifecycle',
+    label: t(detail.record.deletedAt ? 'recordLifecycle.restore' : 'recordLifecycle.delete'),
+    priority: 10, onSelect: () => setLifecycleOpen(true) })
   return (
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader
@@ -182,6 +189,17 @@ export const CrmRecordDetail = ({ below, kind }: {
                   {() =>
                     detail ? (
                       <>
+                        <CrmRecordLifecycle key={`${identity}:${detail.schema.authorityId}:${detail.record.id}`}
+                          schema={detail.schema} record={detail.record} open={lifecycleOpen}
+                          onClose={() => setLifecycleOpen(false)} />
+                        {detail.record.deletedAt ? <>
+                          <Notice tone="warning">{t('recordLifecycle.deletedHelp')}</Notice>
+                          <dl className="grid gap-4">{detail.schema.fields.map(field => <div key={field.key}>
+                            <dt className="text-sm text-[color:var(--tx3)]">{field.label}</dt>
+                            <dd>{detail.record.redactedKeys.includes(field.key) ? t('fields.restricted')
+                              : <CrmReadOnlyValue value={detail.record.values[field.key]} />}</dd>
+                          </div>)}</dl>
+                        </> : <>
                         {person?.intro}
                         <TabBar
                           ariaLabel={t('profiles.sections')}
@@ -262,6 +280,7 @@ export const CrmRecordDetail = ({ below, kind }: {
                             {t('profiles.openDirectory')}
                           </Link>
                         ) : null}
+                        </>}
                       </>
                     ) : null
                   }
@@ -273,7 +292,7 @@ export const CrmRecordDetail = ({ below, kind }: {
           }
         </QueryState>
       </PageBody>
-      {section.value === 'tasks' ? <PageFooter><PaginationFooter {...taskRows} /></PageFooter> : null}
+      {!detail?.record.deletedAt && section.value === 'tasks' ? <PageFooter><PaginationFooter {...taskRows} /></PageFooter> : null}
       {person?.dialogs}
     </div>
   )

@@ -449,7 +449,9 @@
       "CRM_RELATION_REPLACEMENT_REQUIRED": "Aktuální nadřazená položka se změnila. Obnovte stránku a zkontrolujte nahrazení.",
       "CRM_PARENT_INVALID": "Aktuální nadřazená položka se změnila. Obnovte stránku a zkontrolujte nahrazení.",
       "CRM_REFERENCE_INVALID": "Změna nebyla uložena. Zkontrolujte oprávnění v CRM a zkuste to znovu.",
-      "CRM_RELATION_NOT_FOUND": "Typ záznamu není dostupný nebo jeho klíč již existuje. Obnovte typy záznamů."
+      "CRM_RELATION_NOT_FOUND": "Typ záznamu není dostupný nebo jeho klíč již existuje. Obnovte typy záznamů.",
+      "CRM_DELETE_RESTRICTED": "Propojené záznamy brání smazání. Před dalším pokusem zkontrolujte vztahy.",
+      "CRM_RESTORE_CONFLICT": "Záznam nebo jeho vazby jsou v konfliktu s aktuálními daty CRM. Před obnovením konflikt vyřešte."
     },
     "addValue": "Přidat hodnotu",
     "remove": "Odebrat",
@@ -1261,5 +1263,27 @@
     "retrying": "Obnovování sledování",
     "startHelp": "Sledování zahrnuje jen změny uložené po jeho spuštění.",
     "noAgents": "Nejsou zde dostupní žádní agenti. Vyberte „Poslat mi zprávu“."
+  },
+  "recordLifecycle": {
+    "show": "Zobrazit záznamy",
+    "active": "Aktivní",
+    "deleted": "Smazané",
+    "empty": "Žádné smazané záznamy.",
+    "delete": "Smazat",
+    "restore": "Obnovit",
+    "deleteTitle": "Smazat {{name}}?",
+    "restoreTitle": "Obnovit {{name}}?",
+    "deleteHelp": "Záznam zmizí z aktivních přehledů, ale nebude trvale vymazán. Pravidla vztahů v CRM mohou také smazat propojené záznamy nebo odstranit vazby. Samostatné poznámky zůstanou. Záznam najdete mezi smazanými a můžete jej obnovit, pokud k tomu máte oprávnění.",
+    "restoreHelp": "Záznam a obnovitelné vazby se vrátí do aktivních přehledů. CRM může obnovení odmítnout, pokud jiný záznam používá stejnou jedinečnou hodnotu nebo je vztah v konfliktu.",
+    "deletedHelp": "Tento záznam je smazaný. Před úpravami nebo dalšími akcemi jej obnovte.",
+    "openRecord": "Otevřít záznam",
+    "close": "Zavřít",
+    "unknown": "Výsledek není znám. Než provedete další akci, zkontrolujte záznam. Smazání ani obnovení se znovu neodešle.",
+    "pending": "Čeká se na rozhodnutí v CRM. Znovu jej otevřete a pokračujte, nebo zkontrolujte záznam.",
+    "resume": "Zkontrolovat čekající akci",
+    "check": "Zkontrolovat záznam",
+    "stillUnknown": "Požadovaná změna zatím není vidět. Výsledek stále není znám. Můžete jej znovu zkontrolovat; nezačínejte další akci.",
+    "readFailed": "Záznam se nepodařilo zkontrolovat. Ověřte přístup nebo připojení a zkuste to znovu.",
+    "storageFailed": "Stav pro obnovení se v tomto prohlížeči nepodařilo uložit. Nechte okno otevřené a zkuste to znovu."
   }
 }

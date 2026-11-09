@@ -4,6 +4,7 @@
   "pullRequest": 1680,
   "changes": [
     "Added a repository tutorial covering a sales agent's document access, Computer access, local inference setup and preparation of messages for the Client Outbox. It records verified steps and remaining setup.",
-    "Fixed organisation policy access for AI on people's own computers by passing the signed-in person's assurance to the live UnlikeOtherAI administrator check. Live members remain denied, and unavailable assurance does not fall back to a local role."
+    "Fixed organisation policy access for AI on people's own computers by passing the signed-in person's assurance to the live UnlikeOtherAI administrator check. Live members remain denied, and unavailable assurance does not fall back to a local role.",
+    "Clients record pages now offer soft deletion and restoration through DeepCRM, with a Deleted directory, independent note records and pending-action recovery after reload. CRM policy, linked-record restrictions and restore conflicts remain enforced."
   ]
 }

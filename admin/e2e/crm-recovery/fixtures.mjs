@@ -1,0 +1,78 @@
+import { createPersonFixture } from '../crm-person/fixtures.mjs'
+
+const json = (route, data) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ data }) })
+const failure = (route, code) => route.fulfill({ status: code === 'CRM_UNAUTHORIZED' ? 403 : 409,
+  contentType: 'application/json', body: JSON.stringify({ error: { code, message: code } }) })
+export const createRecoveryFixture = () => {
+  const base = createPersonFixture()
+  const records = { 'record-1': { ...base.records.contacts, deletedAt: null },
+    'note-1': { id: 'note-1', displayName: 'A useful introduction', version: '1', deletedAt: null,
+      values: { title: 'A useful introduction', body: 'Casey leads partnerships.' }, redactedKeys: [] } }
+  const calls = []
+  let mode = 'normal'
+  let challenge = null
+  const schema = (kind, objectId) => ({ kind, objectId, provider: 'deepcrm', teamId: base.ids.team,
+    authorityId: 'fixture-authority', objectType: objectId === 'obj-note' ? 'note' : 'person', nameField: 'name',
+    authorityVersion: '1', schemaVersion: '1', canConfigure: true,
+    fields: objectId === 'obj-note' ? ['title', 'body'].map(key => ({ ...base.fields.contacts[0], key, label: key }))
+      : base.fields.contacts })
+  const apply = (id, operation) => {
+    records[id].deletedAt = operation === 'delete' ? '2026-11-09T10:00:00Z' : null
+    records[id].version = String(Number(records[id].version) + 1)
+  }
+  return { ...base, lifecycleRecords: records, calls, setMode: value => { mode = value },
+    async respond(route, request) {
+      const url = new URL(request.url()); const path = url.pathname
+      if (path.startsWith('/api/comms/crm-profiles/') && path.endsWith('/catalog'))
+        return json(route, { provider: 'deepcrm', teamId: base.ids.team, authorityId: 'fixture-authority',
+          authorityVersion: '1', schemaVersion: '1', canConfigure: true, mapping: null,
+          objects: [{ id: 'obj-person', key: 'person', label: 'People', nameField: 'name' },
+            { id: 'obj-company', key: 'company', label: 'Companies', nameField: 'name' },
+            { id: 'obj-note', key: 'note', label: 'Notes', nameField: 'title' }], relations: [],
+          capabilities: { records: { state: 'ready' }, objectDefinition: { state: 'ready' },
+            associationMetadata: { state: 'ready' }, associationWrite: { state: 'ready' } } })
+      if (path.endsWith('/journal/timeline')) return json(route, { items: base.entries.filter(item => !records[item.id]?.deletedAt)
+        .map(item => ({ ...item, objectId: 'obj-note' })), nextCursor: null })
+      if (!path.startsWith('/api/comms/crm-records/')) return base.respond(route, request)
+      const parts = path.split('/'); const kind = parts[4]; const team = parts[6]
+      const objectId = parts[7] === 'objects' ? parts[8] : 'obj-person'
+      if (team && team !== base.ids.team) return failure(route, 'CRM_UNAUTHORIZED')
+      if (parts.length === 5) {
+        const deleted = url.searchParams.get('recordState') === 'deleted'
+        const note = url.searchParams.get('objectId') === 'obj-note'
+        const row = records[note ? 'note-1' : 'record-1']
+        return json(route, { records: Boolean(row.deletedAt) === deleted ? [{ ...row, teamId: base.ids.team,
+          provider: 'deepcrm', objectId: note ? 'obj-note' : 'obj-person', authorityId: 'fixture-authority',
+          authorityVersion: '1' }] : [], scopes: [{ teamId: base.ids.team, status: 'ready', nextCursor: null }],
+        nextCursor: null })
+      }
+      if (request.method() === 'GET') {
+        if (path.endsWith('/schema')) return json(route, schema(kind, objectId))
+        const id = parts.at(-1); const row = records[id]
+        if (!row || row.deletedAt && url.searchParams.get('includeDeleted') !== 'true')
+          return failure(route, 'CRM_RECORD_NOT_FOUND')
+        return json(route, { schema: schema(kind, objectId), record: row })
+      }
+      const body = request.postDataJSON(); calls.push({ path, body })
+      if (path.endsWith('/continue')) {
+        if (!challenge || body.continuation !== 'fixture-sealed-delete') return failure(route, 'CRM_CONFIRMATION_INVALID')
+        apply(challenge.id, challenge.operation); challenge = null
+        return json(route, { state: 'done' })
+      }
+      const operation = parts.at(-1); const id = parts.at(-2)
+      if (!['delete', 'restore'].includes(operation)) return base.respond(route, request)
+      if (mode === 'deny') return failure(route, 'CRM_UNAUTHORIZED')
+      if (mode === 'stale') return failure(route, 'CRM_RECORD_CHANGED')
+      if (mode === 'restrict') return failure(route, 'CRM_DELETE_RESTRICTED')
+      if (mode === 'conflict') return failure(route, 'CRM_RESTORE_CONFLICT')
+      if (mode === 'approval') return json(route, { state: 'approval_required' })
+      if (mode === 'confirm') {
+        challenge = { id, operation }
+        return json(route, { state: 'confirmation', message: 'Confirm deleting this shared CRM record.',
+          continuation: 'fixture-sealed-delete' })
+      }
+      if (mode !== 'unknown-no-change') apply(id, operation)
+      if (mode.startsWith('unknown')) return route.abort('failed')
+      return json(route, { state: 'done' })
+    } }
+}

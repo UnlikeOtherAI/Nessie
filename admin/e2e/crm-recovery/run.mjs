@@ -1,0 +1,132 @@
+import assert from 'node:assert/strict'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { chromium } from 'playwright-core'
+import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
+import { createCommsPage } from '../comms/page.mjs'
+import { settled } from '../deepcrm-tools/helpers.mjs'
+import { createRecoveryFixture } from './fixtures.mjs'
+
+process.env.NESSIE_CRM_PERSON_E2E_FIXTURE = '1'
+const before = process.env.CRM_RECOVERY_BEFORE === '1'
+const output = resolve(process.env.CRM_RECOVERY_SHOTS_DIR ?? '../tmp/crm-recovery')
+await mkdir(output, { recursive: true })
+const admin = await startAdmin()
+const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
+const evidence = []
+let activePage
+const headerAction = async (page, name) => {
+  const direct = page.getByRole('button', { name, exact: true })
+  if (!await direct.isVisible()) {
+    await page.getByRole('button', { name: 'More', exact: true }).click()
+    const option = page.getByRole('menuitem', { name, exact: true })
+    if (await option.isVisible()) return option.click()
+  }
+  await direct.click()
+}
+try {
+  await warmAdmin(browser, '/comms/customers')
+  for (const width of [1280, 390]) {
+    const fixture = createRecoveryFixture()
+    const { page, context } = await createCommsPage(browser, fixture, width, 900)
+    activePage = page
+    const errors = []
+    page.on('pageerror', error => errors.push(String(error)))
+    const person = `${adminUrl}/comms/customers/deepcrm/${fixture.ids.team}/record-1`
+    const directory = `${adminUrl}/comms/objects/deepcrm/${fixture.ids.team}/obj-person`
+    const take = async state => {
+      await settled(page)
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
+      await page.screenshot({ path: resolve(output, `${before ? 'before' : 'after'}-${width}-${state}.png`), fullPage: true })
+      evidence.push({ width, state, url: page.url() })
+    }
+    await page.goto(person)
+    await page.getByRole('heading', { name: 'Casey Morgan', exact: true }).waitFor()
+    await take('active-detail')
+    await page.goto(`${person}?section=timeline`)
+    await page.getByRole('heading', { name: 'A useful introduction', exact: true }).waitFor()
+    await take('timeline')
+    await page.goto(directory)
+    await page.getByRole('link', { name: /Casey Morgan/ }).first().waitFor()
+    await take('directory')
+    if (before) { await context.close(); continue }
+    await page.goto(person)
+    await headerAction(page, 'Delete')
+    await page.getByRole('dialog').waitFor()
+    await take('delete-confirmation')
+    await page.getByRole('button', { name: 'Cancel', exact: true }).click()
+    assert.equal(fixture.calls.length, 0, 'cancel never dispatches')
+    for (const [mode, message] of [['deny', 'You'], ['stale', 'The CRM changed.'],
+      ['restrict', 'Linked records prevent deletion.']]) {
+      fixture.setMode(mode)
+      await headerAction(page, 'Delete')
+      await page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click()
+      await page.getByRole('alert').waitFor()
+      assert.equal(fixture.lifecycleRecords['record-1'].deletedAt, null, `${mode} never reports deleted`)
+      await take(mode)
+      await page.getByRole('dialog').getByRole('button', { name: 'Cancel', exact: true }).click()
+    }
+    fixture.setMode('confirm')
+    await headerAction(page, 'Delete')
+    await page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click()
+    await page.getByText('Confirm deleting this shared CRM record.', { exact: true }).waitFor()
+    await take('native-confirmation')
+    await page.reload()
+    await page.getByRole('button', { name: 'Review pending action', exact: true }).click()
+    await page.getByRole('button', { name: 'Confirm', exact: true }).click()
+    await page.getByText('This record is deleted. Restore it to edit it or use its other actions.', { exact: true }).waitFor()
+    await take('deleted-detail')
+    await page.goto(`${directory}?state=active`)
+    await page.getByText('No records yet.', { exact: true }).waitFor()
+    await page.getByRole('combobox', { name: 'Show records', exact: true }).selectOption('deleted')
+    await page.getByRole('link', { name: /Casey Morgan/ }).first().waitFor()
+    await page.reload()
+    assert.equal(await page.getByRole('combobox', { name: 'Show records', exact: true }).inputValue(), 'deleted')
+    await take('deleted-directory')
+    await page.getByRole('link', { name: /Casey Morgan/ }).first().click()
+    fixture.setMode('conflict')
+    await headerAction(page, 'Restore')
+    await page.getByRole('dialog').getByRole('button', { name: 'Restore', exact: true }).click()
+    await page.getByText('The record or its links conflict with current CRM data. Resolve the conflict before restoring.', { exact: true }).waitFor()
+    await take('restore-conflict')
+    await page.getByRole('dialog').getByRole('button', { name: 'Cancel', exact: true }).click()
+    fixture.setMode('normal')
+    await headerAction(page, 'Restore')
+    await page.getByRole('dialog').getByRole('button', { name: 'Restore', exact: true }).click()
+    await page.getByRole('tab', { name: 'Overview', exact: true }).or(page.getByRole('button', { name: 'Record sections', exact: true })).waitFor()
+    assert.equal(fixture.lifecycleRecords['record-1'].deletedAt, null)
+    fixture.setMode('unknown')
+    await headerAction(page, 'Delete')
+    await page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click()
+    await page.getByRole('button', { name: 'Check record', exact: true }).waitFor()
+    await take('unknown')
+    const count = fixture.calls.length
+    await page.reload()
+    await page.getByRole('button', { name: 'Review pending action', exact: true }).click()
+    await page.getByRole('button', { name: 'Check record', exact: true }).click()
+    await page.getByRole('dialog').waitFor({ state: 'hidden' })
+    assert.equal(fixture.calls.length, count, 'read reconciliation never resends a mutation')
+    await page.goto(`${person}?section=timeline`)
+    // Deleted person keeps its independent note. Open the note by its supported directory/detail doorway.
+    assert.equal(fixture.lifecycleRecords['note-1'].deletedAt, null)
+    await page.goto(`${adminUrl}/comms/objects/deepcrm/${fixture.ids.team}/obj-note`)
+    await page.getByRole('link', { name: /A useful introduction/ }).first().click()
+    fixture.setMode('normal')
+    await headerAction(page, 'Delete')
+    await page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click()
+    await page.getByText('This record is deleted. Restore it to edit it or use its other actions.', { exact: true }).waitFor()
+    assert.ok(fixture.lifecycleRecords['note-1'].deletedAt)
+    await take('deleted-note')
+    assert.deepEqual(errors, [])
+    await context.close()
+  }
+  await writeFile(resolve(output, 'evidence.json'), JSON.stringify({ revision: process.env.CRM_RECOVERY_REVISION,
+    before, evidence }, null, 2))
+  console.log(JSON.stringify({ passed: true, states: evidence.length, before }))
+} catch (error) {
+  if (activePage && !activePage.isClosed()) {
+    console.error(await activePage.locator('body').innerText())
+    await activePage.screenshot({ path: resolve(output, 'failure.png'), fullPage: true })
+  }
+  throw error
+} finally { await browser.close(); await admin.stop() }

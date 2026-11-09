@@ -84,10 +84,10 @@ export const useCrmRecordSchemas = (scopes: CrmScope[]) => {
  * Anything else that differs — who is reading, the team, the CRM, the
  * record — starts from nothing.
  */
-export const useCrmRecordDetail = (scope: CrmScope | null, id: string) => {
+export const useCrmRecordDetail = (scope: CrmScope | null, id: string, includeDeleted = false) => {
   const api = useApiClient()
   const identity = useCrmIdentity()
-  const queryKey = commsCrmKeys.recordDetail(
+  const queryKey = [...commsCrmKeys.recordDetail(
     identity,
     scope?.kind,
     scope?.provider,
@@ -96,7 +96,7 @@ export const useCrmRecordDetail = (scope: CrmScope | null, id: string) => {
     scope?.objectId,
     scope?.authorityId,
     scope?.authorityVersion,
-  )
+  ), includeDeleted]
   return useQuery({
     queryKey,
     enabled: Boolean(scope && id),
@@ -105,7 +105,7 @@ export const useCrmRecordDetail = (scope: CrmScope | null, id: string) => {
         ? previous : undefined,
     queryFn: async () =>
       CrmRecordDetailSchema.parse(
-        await api.get(`${crmScopeBase(scope!)}/records/${encodeURIComponent(id)}`),
+        await api.get(`${crmScopeBase(scope!)}/records/${encodeURIComponent(id)}${includeDeleted ? '?includeDeleted=true' : ''}`),
       ),
   })
 }
@@ -114,7 +114,7 @@ export const useCrmDirectory = (
   teamId: string,
   query: string,
   objectId?: string,
-  options?: { prefix?: string; enabled?: boolean; scope?: string; role?: string },
+  options?: { prefix?: string; enabled?: boolean; scope?: string; role?: string; recordState?: 'active' | 'deleted' },
 ) => {
   const identity = useCrmIdentity()
   return usePagedList({ preferenceKey: `crm-directory:${kind}:${objectId ?? ''}:${options?.prefix ?? ''}`,
@@ -133,6 +133,7 @@ export const useCrmDirectory = (
       query: query || undefined,
       objectId,
       role: options?.role,
+      recordState: options?.recordState,
     },
     path: `/api/comms/crm-records/${kind}`,
     queryKey: commsCrmKeys.recordDirectory(identity, kind),

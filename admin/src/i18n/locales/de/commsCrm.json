@@ -445,7 +445,9 @@
       "CRM_RELATION_REPLACEMENT_REQUIRED": "Die aktuelle übergeordnete Zuordnung wurde geändert. Laden Sie neu und prüfen Sie den Ersatz.",
       "CRM_PARENT_INVALID": "Die aktuelle übergeordnete Zuordnung wurde geändert. Laden Sie neu und prüfen Sie den Ersatz.",
       "CRM_REFERENCE_INVALID": "Die Änderung wurde nicht gespeichert. Prüfen Sie Ihre CRM-Berechtigungen und versuchen Sie es erneut.",
-      "CRM_RELATION_NOT_FOUND": "Der Datensatztyp ist nicht verfügbar oder sein Schlüssel existiert bereits. Aktualisieren Sie die Datensatztypen."
+      "CRM_RELATION_NOT_FOUND": "Der Datensatztyp ist nicht verfügbar oder sein Schlüssel existiert bereits. Aktualisieren Sie die Datensatztypen.",
+      "CRM_DELETE_RESTRICTED": "Verknüpfte Datensätze verhindern das Löschen. Prüfen Sie vor einem erneuten Versuch die Beziehungen.",
+      "CRM_RESTORE_CONFLICT": "Der Datensatz oder seine Verknüpfungen stehen im Konflikt mit aktuellen CRM-Daten. Beheben Sie den Konflikt vor der Wiederherstellung."
     },
     "addValue": "Wert hinzufügen",
     "remove": "Entfernen",
@@ -1247,5 +1249,27 @@
     "retrying": "Erneuter Versuch",
     "startHelp": "Nur Änderungen, die nach dem Start der Beobachtung gespeichert werden, sind enthalten.",
     "noAgents": "Hier sind keine Agenten verfügbar. Wählen Sie „Mir eine Nachricht senden“."
+  },
+  "recordLifecycle": {
+    "show": "Datensätze anzeigen",
+    "active": "Aktiv",
+    "deleted": "Gelöscht",
+    "empty": "Keine gelöschten Datensätze.",
+    "delete": "Löschen",
+    "restore": "Wiederherstellen",
+    "deleteTitle": "{{name}} löschen?",
+    "restoreTitle": "{{name}} wiederherstellen?",
+    "deleteHelp": "Der Datensatz wird aus aktiven Ansichten entfernt, aber nicht endgültig gelöscht. Die Beziehungsregeln des CRM können auch verknüpfte Datensätze löschen oder Verknüpfungen entfernen. Eigenständige Notizen bleiben erhalten. Sie finden den Datensatz unter Gelöscht und können ihn mit entsprechender Berechtigung wiederherstellen.",
+    "restoreHelp": "Der Datensatz und wiederherstellbare Verknüpfungen werden wieder aktiv. Das CRM kann dies ablehnen, wenn ein anderer Datensatz einen eindeutigen Wert verwendet oder eine Beziehung im Konflikt steht.",
+    "deletedHelp": "Dieser Datensatz ist gelöscht. Stellen Sie ihn wieder her, um ihn zu bearbeiten oder andere Aktionen zu nutzen.",
+    "openRecord": "Datensatz öffnen",
+    "close": "Schließen",
+    "unknown": "Das Ergebnis ist unbekannt. Prüfen Sie den Datensatz vor einer weiteren Aktion. Löschen oder Wiederherstellen wird nicht erneut gesendet.",
+    "pending": "Eine CRM-Entscheidung steht noch aus. Öffnen Sie sie erneut, um fortzufahren, oder prüfen Sie den Datensatz.",
+    "resume": "Ausstehende Aktion prüfen",
+    "check": "Datensatz prüfen",
+    "stillUnknown": "Die angeforderte Änderung ist noch nicht sichtbar. Das Ergebnis ist weiterhin unbekannt. Sie können erneut prüfen; starten Sie keine weitere Aktion.",
+    "readFailed": "Der Datensatz konnte nicht geprüft werden. Prüfen Sie Ihren Zugriff oder Ihre Verbindung und versuchen Sie es erneut.",
+    "storageFailed": "Der Wiederherstellungsstatus konnte in diesem Browser nicht gespeichert werden. Lassen Sie das Fenster geöffnet und versuchen Sie es erneut."
   }
 }

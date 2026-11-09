@@ -400,6 +400,7 @@
     "test:e2e:document-folder-upload": "node e2e/document-folder-upload/run.mjs",
     "test:document-link-share": "node scripts/run-tests.mjs unit test/document-link-share.test.ts",
     "test:crm-storage": "node --import tsx --test test/admin-menu-model.test.ts test/add-contacts-model.test.ts test/comms-crm-setup-errors.test.ts test/personal-settings-navigation.test.ts test/deep-crm-readiness-copy.test.ts",
+    "test:e2e:crm-recovery": "node e2e/crm-recovery/run.mjs",
     "test:e2e:crm-person": "node e2e/crm-person/run.mjs",
     "test:e2e:crm-storage": "node e2e/crm-storage/run.mjs",
     "test:e2e:crm-record-watch": "node e2e/crm-record-watch/run.mjs",
