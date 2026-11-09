@@ -15,7 +15,9 @@ const browser = process.argv.includes('--webkit') ? await webkit.launch({ headle
 const results = []
 try {
   for (const width of [1280, 768, 390]) {
-    const context = await browser.newContext({ viewport: { width, height: width === 390 ? 844 : 1000 }, hasTouch: width < 1000 })
+    const context = await browser.newContext({
+      viewport: { width, height: width === 390 ? 844 : 1000 }, hasTouch: width < 1000,
+    })
     const page = await context.newPage()
     const errors = []
     page.on('pageerror', (error) => { errors.push(String(error)); console.error(String(error)) })
