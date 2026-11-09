@@ -4,6 +4,39 @@ The production goal remains active. No final PR, production promotion, signed
 candidate installation or positive native execution journey is established by
 this record. Source checkpoint reports retain their original verification limits.
 
+## Recovery projection inputs, 9 November 2026
+
+The original projection reader and Windows held-file observer now share the
+pinned thread and ten section SELECTs. Prepared shutdown binds their exact
+logical TEXT digest as well as decoded inputs. Raw whitespace therefore refuses
+a stale conditional write even when the original decoded projection is unchanged.
+This supplies unsigned input evidence, not complete native shutdown selection
+or current permission for its affected targets.
+
+After implementation and self-review, one combined root build passed all 15
+tasks on Maxis/Windows 11, Node 24.19.0, pnpm 10.22.0 and TypeScript 5.9.3.
+The single serial batch passed 229 runtime, 14 engine and 14 combined-source
+cases, plus 38 common, 18 service destination-reader and 11 native source-reader
+cases; all had zero skips or ignored cases. Native production checking passed.
+Three fixture formatting findings were corrected and lint rerun; no build or
+passing behavioral suite repeated. Changed-code caps and whitespace passed.
+
+An outside-runner package-interface probe used actual original SQLite with
+synthetic records. It observed the physical TEXT change, preserved the decoded
+projection, refused the stale shutdown and left zero outbox rows. Native tests
+used actual held-file snapshots and the original-generated schema/rows; no
+installed authenticated graph was exercised. Logs and retained databases remain
+under `C:\Users\ondre\.local\state\nessie-verification\t3-7a4698a9\recovery-inputs-20261109`.
+
+Extraction has 437 operations, digest
+`b163923c1a0de143424f1f38c1301e6fd2f6e26309b2fcf7b0fa2664134ee96d`;
+the complete ten-family digest is
+`47e5698ee59cc09526ebacf5ea4cd59603a771b958df715a467284b7bb06ceea`.
+The indexed executor pin stays `7bfc7da`. No PostgreSQL change, signed install,
+provider activation, PR, deployment or production flow is qualified here.
+Full native lifecycle selection/admission and the real activation hosts remain
+unfinished; production `open` still refuses.
+
 ## Delegated recovery failure propagation, 9 November 2026
 
 The original orchestrator and startup now share one delegated-recovery loop.

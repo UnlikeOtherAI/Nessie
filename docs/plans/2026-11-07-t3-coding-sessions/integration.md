@@ -18,7 +18,10 @@ The acceptance order is:
    for every affected target. Legacy-shell reconciliation and shutdown preparation
    now have whole-plan writers. The Windows held-file shell reader reproduces
    the original complete plan, with a checked cross-language fixture. The
-   positive lifecycle owner and the other three action plans remain incomplete.
+   original recovery projection and held-file observer now share exact input
+   SELECTs and cross-language digests, including codec-normalized whitespace.
+   Complete independent shutdown selection, the positive lifecycle owner and
+   the other three action plans remain incomplete.
 2. Bind real original settings/filesystem/workspace, execution adapters, runtime
    policy and MCP owners in the same graph/memo/scope. The protected execution
    projection does not require product status snapshots or text generation;

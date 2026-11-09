@@ -11,6 +11,15 @@ current public build. The complete `test:t3-session-runtime` and engine gates
 remain the wider regressions. Synthetic fixture owners supply no production
 lifecycle permission; see [the lifecycle contract](../../../executor/docs/t3-lifecycle-authority.md).
 
+The lifecycle gate includes the actual original recovery-input SELECTs and
+shutdown plans over SQLite. Check that unrelated threads do not change the
+digest, raw payload whitespace invalidates a prepared write, row ordering is
+preserved, and row/byte limits refuse. On Windows, locked `windows-common`
+tests filtered to `execution_recovery_inputs` and service tests filtered to
+`destination::read` exercise the same generated query/fixture data, actual held
+snapshots, view refusal and SQLite VM expiry. Check native/service manifests
+after changing the local request. These unsigned facts grant no lifecycle action.
+
 `test:t3-session-claude-sdk` on `@nessie/t3-session-source` builds the source
 package, then exercises the pinned original SDK through a real Node echo
 subprocess. It covers encoder capture, ACK ordering, token bounds and joined
