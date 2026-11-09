@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Diagnose app errors and broken links",
+  "changes": [
+    "Sentry reports JavaScript and React errors, failed requests, handled failures and missing pages with standard stack traces and navigation breadcrumbs when configured.",
+    "Native apps and Nessie Computer use standard Sentry SDKs for their supported crash and error reporting. Mobile retains Firebase Crashlytics. CLI reporting contains errors, without product analytics."
+  ]
+}

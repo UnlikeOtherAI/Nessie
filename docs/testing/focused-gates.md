@@ -1,5 +1,7 @@
 # Focused verification gates
 
+Error reporting: `turbo run test:error-reporting --filter=@nessie/admin` with `DATABASE_URL` exported, and local headless `pnpm --filter @nessie/admin test:e2e:error-reporting`; see [reporting coverage](../standards/error-reporting.md#verification).
+
 Agent pairing: local headless `pnpm --filter @nessie/admin test:e2e:agent-pairing`
 exercises the Security doorway, code entry/correction and decision recovery at
 desktop, tablet and phone sizes. Add `--webkit` for WebKit. The fixture enables

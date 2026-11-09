@@ -14,6 +14,10 @@ permissions:
   contents: read
   id-token: write
 
+env:
+  NESSIE_COMPUTER_SENTRY_DSN: ${{ secrets.NESSIE_COMPUTER_SENTRY_DSN }}
+  NESSIE_DESKTOP_SENTRY_DSN: ${{ secrets.NESSIE_DESKTOP_SENTRY_DSN }}
+
 jobs:
   preflight:
     name: Release preflight
@@ -390,6 +394,10 @@ jobs:
       NESSIE_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.NESSIE_ANDROID_KEYSTORE_PASSWORD }}
       NESSIE_ANDROID_KEY_ALIAS: ${{ secrets.NESSIE_ANDROID_KEY_ALIAS }}
       NESSIE_ANDROID_KEY_PASSWORD: ${{ secrets.NESSIE_ANDROID_KEY_PASSWORD }}
+      EXPO_PUBLIC_SENTRY_DSN: ${{ secrets.NESSIE_MOBILE_SENTRY_DSN }}
+      SENTRY_AUTH_TOKEN: ${{ secrets.NESSIE_SENTRY_AUTH_TOKEN }}
+      SENTRY_ORG: ${{ secrets.NESSIE_SENTRY_ORG }}
+      SENTRY_PROJECT: ${{ secrets.NESSIE_MOBILE_SENTRY_PROJECT }}
       EXPO_PUBLIC_ADMIN_URL: https://app.nessie.works
       EXPO_PUBLIC_RELEASE_CHANNEL: direct
     steps:

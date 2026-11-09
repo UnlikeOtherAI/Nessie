@@ -70,7 +70,7 @@
     "test:finance-browser": "node --test --test-concurrency=1 --test-timeout=180000 --import tsx test/browser-sign-in-progress.test.ts test/browser-sign-in-card.test.ts test/agent-card-browser-field.test.ts test/browser-direct-routes.test.ts test/browser-uoa-direct-authority-postgres.test.ts test/browser-cloud-viewer-races.test.ts",
     "build": "node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc -p tsconfig.build.json && node scripts/copy-static.mjs",
     "predev": "node scripts/check-dev-port.mjs",
-    "dev": "nodemon --legacy-watch --watch src --watch ../worker/dist --ext ts,js,json,mjs --exec \"tsx --env-file=../.env src/index.ts\"",
+    "dev": "nodemon --legacy-watch --watch src --watch ../worker/dist --ext ts,js,json,mjs --exec \"tsx --env-file=../.env --import ./src/instrument.ts src/index.ts\"",
     "db:validate": "DATABASE_URL=${DATABASE_URL:-postgresql://${PGUSER:-$USER}@localhost:5432/nessie} prisma validate --schema prisma/schema.prisma",
     "lint": "eslint src --max-warnings 0",
     "test:agent-suggestions": "node --test --import tsx test/agent-conversation-suggestions.test.ts",
@@ -186,7 +186,8 @@
     "test:appearance-navigation": "node --test --import tsx test/navigation-sections.test.ts test/preferences-merge.test.ts",
     "test:super-users": "node --test --test-concurrency=1 --import tsx test/super-users-routes.test.ts test/policy-default-rules.test.ts test/auth-debug-login.test.ts",
     "test:executor-owner-confirmation": "node --test --test-concurrency=1 --import tsx test/executor-owner-confirmation.test.ts",
-    "test:executor-team-names": "node --test --test-concurrency=1 --import tsx test/executor-team-names.test.ts test/executor-pairing-routes.test.ts test/executor-pairing-identity.test.ts test/executor-owner-confirmation.test.ts test/auth-rate-limit.test.ts test/global-rate-limit-hook.test.ts"
+    "test:executor-team-names": "node --test --test-concurrency=1 --import tsx test/executor-team-names.test.ts test/executor-pairing-routes.test.ts test/executor-pairing-identity.test.ts test/executor-owner-confirmation.test.ts test/auth-rate-limit.test.ts test/global-rate-limit-hook.test.ts",
+    "test:error-reporting": "node --test --import tsx test/error-reporting.test.ts"
   },
   "dependencies": {
     "@aws-sdk/client-sns": "^3.1124.0",
@@ -240,7 +241,8 @@
     "tldts": "^7.4.11",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
     "zod": "^3.25.76",
-    "ws": "8.22.0"
+    "ws": "8.22.0",
+    "@sentry/node": "11.11.0"
   },
   "devDependencies": {
     "@types/adm-zip": "^0.5.8",
