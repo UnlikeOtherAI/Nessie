@@ -4,6 +4,39 @@ The production goal remains active. No final PR, production promotion, signed
 candidate installation or positive native execution journey is established by
 this record. Source checkpoint reports retain their original verification limits.
 
+## Execution-provider self-review, 9 November 2026
+
+Public `8420b6de5bfe60e9e569dbad2798c4ae92d96455` is pushed. Selected
+execution now reuses the actual original adapter and registry checks without
+constructing product snapshots, text generation or excluded usage-limit probes.
+The protected graph requires an explicit runtime-policy owner and wraps it in
+the original managed ceiling. Lifecycle no longer constructs an unused
+credential-reference host or requires a generic spawner that it never calls.
+The actual adapters retain their own effect-host requirements.
+
+On Maxis/Windows 11, Node 24.19.0 and TypeScript 5.9.3, six public build tasks,
+205 runtime tests, 14 engine/package tests, 11 producer tests and 14 privacy-source
+tests passed, with zero skips. Both strict consumer modes passed; the composite
+consumer still uses 77 contract declarations and zero dependency implementations.
+Scoped lint, 500-line caps and whitespace passed. Compilers were bounded to
+5120 MiB and test runners to 512 MiB. Initial consumer-assertion and synthetic
+Claude-fixture mistakes were corrected; their failed logs remain retained.
+
+The new construction cases use the original adapters and SQLite/event code with
+synthetic configuration, catalog and host sentinels. They prove construction,
+credential guards, scope retirement and event persistence, not provider execution.
+An ordinary package call outside the test runner still refuses activation at
+`SessionLifecycleAuthority`, before provider startup. No PostgreSQL suite, native
+build, signed installation or production session journey ran for this correction.
+
+All reported implementation heads were checked as integrated ancestors. The
+remaining block is implementation of actual lifecycle/effect admission and
+production `open`, followed by the installed journey and release. No final PR or
+release is claimed; the indexed executor remains `7bfc7da24ecc5908004c367e6f21121ad3c83bd8`.
+The ten-family digest is `08ab7345422ebe7ef58b496772d9b319b7a8a03355fafcc11093298cbc986d94`.
+Evidence is retained under
+`C:/Users/ondre/.local/state/nessie-verification/t3-7a4698a9/execution-projection-20261109`.
+
 ## Initial Codex association and writes, 9 November 2026
 
 Public `ede63ebaf8ee990a61600f239cfc75b01e6dea0c` connects the original
