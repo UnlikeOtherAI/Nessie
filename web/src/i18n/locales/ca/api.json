@@ -1,7 +1,7 @@
 {
   "what": {
     "heading": "Què és l’API",
-    "oneApi": "Nessie té una sola API HTTP. El client web d’administració, els clients de macOS i iOS i el dimoni de l’executor remot són clients ordinaris seus, i res del que poden fer no és accessible d’una altra manera. És una API JSON sobre un servidor Fastify, no és GraphQL, i no té cap subconjunt «públic» a part: la superfície que crides des dels teus propis scripts és la mateixa que utilitza el producte.",
+    "oneApi": "Nessie té una sola API HTTP. El client web d’administració, els clients de macOS i iOS i Nessie Computer són clients ordinaris seus, i res del que poden fer no és accessible d’una altra manera. És una API JSON sobre un servidor Fastify, no és GraphQL, i no té cap subconjunt «públic» a part: la superfície que crides des dels teus propis scripts és la mateixa que utilitza el producte.",
     "versioning": "No hi ha cap segment de versió al camí. Totes les rutes són sota <code>/api</code>, tret de l’endpoint MCP d’entrada <code>POST /mcp</code> i d’uns quants documents de descobriment <code>/.well-known/</code>. La compatibilitat es gestiona afegint només camps nous, de manera que un client que ignora el que no reconeix continua funcionant."
   },
   "baseUrl": {
@@ -127,8 +127,8 @@
         "family": "Cost i ús"
       },
       "executors": {
-        "covers": "Les màquines on treballen els agents, els seus entorns i el canal d’emparellament del dimoni.",
-        "family": "Executors"
+        "covers": "Els ordinadors on treballen els agents, els seus entorns i el canal pel qual es connecta Nessie Computer.",
+        "family": "Ordinadors"
       },
       "health": {
         "covers": "Vitalitat i preparació, totes dues públiques. <code>/api/health/ready</code> també comprova la base de dades.",
@@ -151,7 +151,7 @@
         "family": "Projectes i taulers"
       },
       "runs": {
-        "covers": "Execucions d’agents en curs: cancel·lar, continuar, reiniciar, vincular a un executor.",
+        "covers": "Execucions d’agents en curs: cancel·lar, continuar, reiniciar, vincular a un ordinador.",
         "family": "Execucions"
       },
       "search": {

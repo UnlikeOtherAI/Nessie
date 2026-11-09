@@ -102,7 +102,7 @@
       "installation": "इंस्टॉलेशन",
       "api": "API",
       "mcp": "MCP",
-      "executors": "रिमोट एक्ज़ीक्यूटर"
+      "executors": "Nessie Computer"
     },
     "why": {
       "title": "Nessie क्यों",
@@ -164,13 +164,13 @@
       "summary": "Nessie को MCP सर्वर से जोड़ें, और किसी बाहरी एजेंट को पेयर करें ताकि वह आपकी ओर से Nessie में काम कर सके।"
     },
     "executors": {
-      "navLabel": "रिमोट एक्ज़ीक्यूटर",
-      "title": "रिमोट एक्ज़ीक्यूटर",
+      "navLabel": "Nessie Computer",
+      "title": "Nessie Computer",
       "summary": "किसी एजेंट को असली कंप्यूटर दें जिस पर वह काम कर सके: Linux, macOS या Windows पर।"
     },
     "executorSetup": {
-      "navLabel": "एक्ज़ीक्यूटर इंस्टॉल करें",
-      "title": "रिमोट एक्ज़ीक्यूटर सेट करें",
+      "navLabel": "Nessie Computer इंस्टॉल करें",
+      "title": "Nessie Computer सेट अप करें",
       "summary": "एक ऐसा कंप्यूटर इंस्टॉल करें, पेयर करें और प्रबंधित करें जो Nessie एजेंटों के साथ काम करता है।"
     },
     "eu": {

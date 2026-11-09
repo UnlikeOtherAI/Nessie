@@ -9,7 +9,7 @@
   "modelsNone": "This computer runs no AI models of its own.",
   "deviceDialog": "On this device",
   "ownerConfirmation": {
-    "body": "Nessie can’t confirm you still own this computer, so it can’t show its team or use your personal AI plans. Confirm it to fix that.",
+    "body": "Nessie can’t confirm you still own this computer, so it can’t show its team or use its ChatGPT plans. Confirm it to fix that.",
     "action": "Confirm it’s mine",
     "failed": "This computer could not be confirmed."
   },
@@ -47,7 +47,7 @@
     },
     "unfinished": {
       "label": "Not finished",
-      "title": "Connecting it was not finished. Open Nessie Computer on the computer to confirm or cancel."
+      "title": "Nessie Computer on it has not been in touch since it was added. Keep the app open there; this page updates by itself."
     }
   },
   "overview": {
@@ -213,7 +213,7 @@
     "state": {
       "not_requested": {
         "label": "Not set up",
-        "line": "Open Nessie Computer on {{name}}, choose a folder and turn on Sync documents. Its request shows up here."
+        "line": "In Nessie Computer on {{name}}, open Documents and turn on keeping a copy. Its request shows up here."
       },
       "requested": {
         "label": "Waiting for you",
@@ -248,7 +248,7 @@
       },
       "disabled": {
         "label": "Off",
-        "line": "Sync is off. The files already on {{name}} stay there. To start again, turn on Sync documents in Nessie Computer."
+        "line": "Sync is off. The files already on {{name}} stay there. To start again, turn it on under Documents in Nessie Computer."
       },
       "root_missing": {
         "label": "Folder missing",
@@ -270,19 +270,14 @@
       "engine_error": "Sync on {{name}} hit a problem. Check Nessie Computer there."
     },
     "allow": {
-      "disclosure": "Allowing this stores copies of your documents unencrypted on {{name}}’s disk, in the {{folder}} folder, where anyone who can use that computer account can read them.",
-      "sensitive": "Include documents marked sensitive",
-      "sensitiveHint": "Restricted documents and agents’ own spaces are never copied.",
+      "disclosure": "Allowing this stores copies of every document you can read in this team, sensitive and restricted ones included, unencrypted on {{name}}’s disk in the {{folder}} folder. Anyone who can use that computer account can read them.",
       "button": "Allow sync on this computer"
     },
     "facts": {
       "folder": "Folder",
       "files": "Files and folders",
       "lastReport": "Last report",
-      "never": "Not yet",
-      "sensitive": "Sensitive documents",
-      "sensitiveIncluded": "Included",
-      "sensitiveExcluded": "Left out"
+      "never": "Not yet"
     },
     "notSynced": "{{count}} items aren’t synced: spaces left out on purpose, such as restricted ones, documents with nothing to copy yet, and links.",
     "notSynced_one": "One item isn’t synced: a space left out on purpose, a document with nothing to copy yet, or a link.",

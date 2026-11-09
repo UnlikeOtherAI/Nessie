@@ -336,7 +336,7 @@
       "host": { "label": "host", "value": "Docker Compose atau Terraform", "detail": "PostgreSQL 17 dengan pgvector" },
       "api": { "label": "api", "value": "API HTTP", "detail": "Token Bearer, API yang sama dengan yang dipakai aplikasi" },
       "mcp": { "label": "mcp", "value": "Konektor MCP", "detail": "Pasangkan Claude Code atau Codex untuk bekerja atas nama Anda" },
-      "executors": { "label": "executors", "value": "Eksekutor jarak jauh", "detail": "Mesin macOS, Linux, dan Windows" },
+      "executors": { "label": "komputer", "value": "Nessie Computer", "detail": "Mesin macOS, Linux, dan Windows" },
       "data": { "label": "data", "value": "Buatan Eropa", "detail": "Infrastruktur Anda, data Anda" }
     }
   },

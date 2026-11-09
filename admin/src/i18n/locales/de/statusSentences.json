@@ -142,7 +142,7 @@
     },
     "pending_pairing": {
       "label": "Nicht abgeschlossen",
-      "sentence": "Nicht abgeschlossen: Bestätige die Kopplung am Computer."
+      "sentence": "Nicht abgeschlossen: Lassen Sie Nessie Computer darauf geöffnet, bis er sich verbindet."
     },
     "revoked": {
       "label": "Getrennt",
@@ -207,6 +207,7 @@
     "descriptor_unreviewed": "der Eigentümer hat dies auf dem Computer noch nicht freigegeben",
     "executor_not_discoverable": "hier ist kein Computer für diesen Agenten freigegeben",
     "executor_offline": "alle Computer, die er nutzen könnte, sind offline",
+    "owner_paused": "der Besitzer hat den Computer pausiert, den er nutzen würde",
     "local_policy_denied": "die Einstellungen des Computers erlauben dies nicht",
     "logical_tool_ungranted": "dem Agenten wurde dieses Tool nicht freigegeben",
     "operation_ungranted": "der Agent darf dies auf keinem Computer tun",

@@ -46,7 +46,7 @@
     },
     "tools": {
       "heading": "Giving an agent a tool",
-      "projection": "Connecting a server does not hand its tools to anybody. When an instance is installed, Nessie probes it and projects each tool it advertises into the tool registry, which is what the admin shows at <code>/admin/advanced/tools</code> — built-in tools, MCP tools, bundle tools and executor tools in one list, each with its source and status.",
+      "projection": "Connecting a server does not hand its tools to anybody. When an instance is installed, Nessie probes it and projects each tool it advertises into the tool registry, which is what the admin shows at <code>/admin/advanced/tools</code> — built-in tools, MCP tools, bundle tools and computer tools in one list, each with its source and status.",
       "status": "A projected tool has one of three statuses: <code>active</code>, <code>pending_review</code> or <code>disabled</code>. Tools from a shared-scope install arrive as <code>pending_review</code> and have to be approved on that page before an agent sees them; tools from your own <code>user</code>-scope install are active straight away, because the only person exposed is you. Review is recurring, not a one-off ceremony: if a later probe finds that a tool’s description or schema has drifted, it goes back to <code>pending_review</code> and stops being offered until somebody looks at the change.",
       "whoMayCall": "Which agents may then call an active tool is decided one of two ways:",
       "callItems": [

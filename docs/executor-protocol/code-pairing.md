@@ -3,7 +3,8 @@
 Back to the [executor protocol overview](overview.md#42-machine-first-pairing).
 The person-facing guide is [executor pairing](../executor-pairing.md).
 
-1. The machine enters pairing mode in Nessie Executor or its interactive CLI.
+1. The machine enters pairing mode in Nessie Computer (**Connect a team**) or
+   its interactive CLI.
    It prepares an Ed25519 key and signed descriptor in owner-only local state
    before asking for a code. The private key and selected workspace stay local.
 2. A signed start request registers the machine before any organisation is
@@ -11,9 +12,14 @@ The person-facing guide is [executor pairing](../executor-pairing.md).
    with a ten-minute lifetime. The code locates this attempt; it cannot
    authenticate a daemon or replace the registered public key.
 3. In **Admin › Computers › Add a computer**, a signed-in person enters the
-   code. It shows
-   the machine and fingerprint, asks for organisation/team and existing access
-   scope, and requires fingerprint confirmation before the claim.
+   code, or arrives with it: the app's **Open Nessie to finish** opens
+   `/admin/computers?create=1&code=<code>`, a one-shot intent the page strips
+   on capture, so the code never stays in history. Nessie looks the code up
+   (`POST /api/executor-pairing/preview`), shows the computer's name and system and
+   asks **Connect**; nothing is claimed before that press. No fingerprint is
+   shown: the claim still sends the previewed fingerprint, which binds it to
+   the key the person was shown. The computer is added to the selected team as
+   the person's own private computer.
 4. **The claim is the pairing.** In one transaction it consumes the code,
    takes the machine key's lock and refuses a key already bound to another
    executor row, creates the executor with the code's public key and
@@ -92,10 +98,11 @@ replacement is offered. Replacement requires explicit local agreement and a
 proof from the old machine key; it revokes the old executor instead of leaving
 an abandoned active row. Several teams on one machine remain deferred.
 
-Organisation and team names are live projections from UOA for SSO-bound
-installs. Only stable references are retained; pairing creates no duplicate
-identity, membership, or organisation hierarchy store. An unbound install uses
-its existing local organisation and team authority.
+Organisation and team names on a claim are display-only projections resolved
+without a person: UOA's public team lookup for SSO-bound installs, the local
+names otherwise ([team names](team-names.md)). Only stable references are
+retained; pairing creates no duplicate identity, membership, or organisation
+hierarchy store. The claimant's authority is decided live when they claim.
 
 The older enrollment endpoints remain an operator/older-client protocol;
 the current website, tray and menu bar no longer present invitations or shell

@@ -1,7 +1,7 @@
 {
   "what": {
     "heading": "Mis on API",
-    "oneApi": "Nessie’l on üks HTTP-API. Administraatori veebirakendus, macOS- ja iOS-kliendid ning kaug-executori deemon on kõik selle tavalised kliendid ja ükski toiming ei ole kättesaadav muul teel. See on Fastify serveril põhinev JSON-API. See ei ole GraphQL ega ole sellel eraldi „avalikku“ alamhulka: pind, mida teie enda skriptid kutsuvad, on see, mida toode ise kasutab.",
+    "oneApi": "Nessiel on üks HTTP API. Haldusveebirakendus, macOS- ja iOS-kliendid ning Nessie Computer on kõik selle tavalised kliendid ja miski, mida nad teha saavad, ei ole muul viisil kättesaadav. See on JSON API Fastify serveri peal, see ei ole GraphQL ega oma eraldi „avalikku“ alamhulka: pind, mida teie enda skriptid kutsuvad, on see, mida toode kutsub.",
     "versioning": "Teeosas ei ole versiooninumbrit. Kõik marsruudid asuvad <code>/api</code> all, välja arvatud sissetulev MCP-lõpp-punkt <code>POST /mcp</code> ja mõned <code>/.well-known/</code> avastamisdokumendid. Ühilduvust hoitakse sellega, et välju ainult lisatakse, nii et klient, mis ei tunne ära kõike, mida saab, töötab edasi."
   },
   "baseUrl": {
@@ -127,8 +127,8 @@
         "family": "Kulud ja kasutus"
       },
       "executors": {
-        "covers": "Masinad, millel agendid töötavad, nende keskkonnad ja deemoni sidumiskanal.",
-        "family": "Executorid"
+        "covers": "Arvutid, millel agendid töötavad, nende keskkonnad ning kanal, mille kaudu Nessie Computer ühendub.",
+        "family": "Arvutid"
       },
       "health": {
         "covers": "Elujõulisus ja valmisolek, mõlemad avalikud. <code>/api/health/ready</code> kontrollib ka andmebaasi.",
@@ -151,7 +151,7 @@
         "family": "Projektid ja tahvlid"
       },
       "runs": {
-        "covers": "Elavad agendikäivitused: tühistamine, jätkamine, uuesti alustamine ja sidumine executoriga.",
+        "covers": "Käimasolevad agendi töötlused: tühistamine, jätkamine, taaskäivitamine, sidumine arvutiga.",
         "family": "Käivitused"
       },
       "search": {

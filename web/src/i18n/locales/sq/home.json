@@ -389,8 +389,8 @@
         "detail": "Çiftoni Claude Code ose Codex që të punojnë si ju"
       },
       "executors": {
-        "label": "executors",
-        "value": "Ekzekutues në distancë",
+        "label": "kompjuterë",
+        "value": "Nessie Computer",
         "detail": "Makina macOS, Linux dhe Windows"
       },
       "data": {

@@ -102,7 +102,7 @@
       "installation": "Installatie",
       "api": "API",
       "mcp": "MCP",
-      "executors": "Externe executors"
+      "executors": "Nessie Computer"
     },
     "why": {
       "title": "Waarom Nessie",
@@ -164,13 +164,13 @@
       "summary": "Verbind Nessie met MCP-servers en koppel een externe agent, zodat die namens jou in Nessie kan werken."
     },
     "executors": {
-      "navLabel": "Externe executors",
-      "title": "Externe executors",
+      "navLabel": "Nessie Computer",
+      "title": "Nessie Computer",
       "summary": "Geef een agent een echte computer om mee te werken: op Linux, macOS of Windows."
     },
     "executorSetup": {
-      "navLabel": "Een executor installeren",
-      "title": "Een externe executor instellen",
+      "navLabel": "Nessie Computer installeren",
+      "title": "Nessie Computer instellen",
       "summary": "Installeer, koppel en beheer een computer die werkt met Nessie-agents."
     },
     "eu": {

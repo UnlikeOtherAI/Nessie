@@ -389,8 +389,8 @@
         "detail": "Подключите Claude Code или Codex, чтобы они работали от вашего имени"
       },
       "executors": {
-        "label": "исполнители",
-        "value": "Удалённые исполнители",
+        "label": "компьютеры",
+        "value": "Nessie Computer",
         "detail": "Компьютеры с macOS, Linux и Windows"
       },
       "data": {

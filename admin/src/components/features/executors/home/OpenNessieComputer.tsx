@@ -1,0 +1,38 @@
+import { useTranslation } from 'react-i18next'
+import { Icon } from '../../../primitives/icons'
+
+/** The server Nessie Computer asks for a code from unless its owner picks their organisation's own. */
+export const NESSIE_COMPUTER_DEFAULT_SERVER = 'https://api.nessie.works'
+
+/** The window's sections a link may open (`nessie-computer://open?section=`). */
+export type NessieComputerSection = 'access' | 'ai' | 'documents' | 'overview' | 'settings'
+
+/**
+ * A link into Nessie Computer on this device: one of its sections, for one
+ * team when the computer is known (the team's id there is this computer's id
+ * here), or its Connect a team dialog. Links only navigate; they never change
+ * anything on the computer.
+ */
+export const nessieComputerLink = (
+  target: { connect: true } | { executorId?: string; section: NessieComputerSection },
+): string =>
+  'connect' in target
+    ? 'nessie-computer://connect'
+    : `nessie-computer://open?section=${target.section}${target.executorId
+      ? `&team=${encodeURIComponent(target.executorId)}` : ''}`
+
+/**
+ * "Open Nessie Computer": where Nessie sends a person to the computer, the
+ * button that takes them there. It opens the app only on a device that has
+ * it, which is the device the sentence beside it asks them to be at.
+ */
+export const OpenNessieComputer = (props: Parameters<typeof nessieComputerLink>[0]) => {
+  const { t } = useTranslation('computersHome')
+  return (
+    <a className="admin-button admin-button-secondary inline-flex items-center gap-1.5 self-start"
+      data-open-nessie-computer href={nessieComputerLink(props)}>
+      <Icon name="arrowUpRight" size="sm" />
+      {t('openApp')}
+    </a>
+  )
+}

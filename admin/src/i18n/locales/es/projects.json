@@ -135,7 +135,7 @@
       "board": "Tableros",
       "dashboards": "Paneles",
       "docs": "Documentos",
-      "executors": "Ejecutores",
+      "executors": "Ordenadores",
       "insights": "Análisis",
       "settings": "Configuración",
       "channels": "Canales",
@@ -924,12 +924,12 @@
     "startSprint": "Inicia un sprint con fechas de inicio y fin para ver su burndown."
   },
   "executors": {
-    "share": "Compartir un ejecutor",
-    "description": "Ejecutores compartidos con este proyecto o con todo el equipo. Abre un ejecutor para administrar sus agentes y permisos.",
-    "title": "Ejecutores del proyecto",
-    "loadError": "No se pudieron cargar los ejecutores del proyecto.",
-    "loading": "Cargando ejecutores…",
-    "empty": "No hay ningún ejecutor compartido con este proyecto. Compártelo desde la pestaña Permisos del ejecutor."
+    "share": "Compartir un ordenador",
+    "description": "Ordenadores compartidos con este proyecto o con todo su equipo. Abre uno para gestionar sus agentes y con quién se comparte.",
+    "title": "Ordenadores del proyecto",
+    "loadError": "No se pudieron cargar los ordenadores del proyecto.",
+    "loading": "Cargando ordenadores…",
+    "empty": "No hay ningún ordenador compartido con este proyecto. Compártelo desde su pestaña Personas."
   },
   "index": {
     "loadFailed": "No se pudieron cargar los proyectos.",

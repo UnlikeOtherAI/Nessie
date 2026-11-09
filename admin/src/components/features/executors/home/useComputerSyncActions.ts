@@ -33,7 +33,7 @@ export const useComputerSyncActions = (executorId: string) => {
     })
   }
   const actions: ComputerSyncActions = {
-    onAllow: (includeSensitive) => run(() => sync.confirm.mutateAsync(includeSensitive)),
+    onAllow: () => run(() => sync.confirm.mutateAsync()),
     onHeldDeletes: (batchId, decision) => run(() => sync.heldDeletes.mutateAsync({ batchId, decision })),
     onOpenDocument: (pageId) => run(async () => {
       const inPlace = (spaceId?: string) => void navigate(spaceId

@@ -102,7 +102,7 @@
       "installation": "التثبيت",
       "api": "API",
       "mcp": "MCP",
-      "executors": "المنفّذون عن بُعد"
+      "executors": "Nessie Computer"
     },
     "why": {
       "title": "لماذا Nessie",
@@ -164,13 +164,13 @@
       "summary": "اربط Nessie بخوادم MCP، واقترن بوكيل خارجي ليعمل داخل Nessie باسمك."
     },
     "executors": {
-      "navLabel": "المنفّذون عن بُعد",
-      "title": "المنفّذون عن بُعد",
+      "navLabel": "Nessie Computer",
+      "title": "Nessie Computer",
       "summary": "امنح الوكيل حاسوبًا حقيقيًا يعمل عليه، على Linux أو macOS أو Windows."
     },
     "executorSetup": {
-      "navLabel": "تثبيت منفّذ",
-      "title": "إعداد منفّذ عن بُعد",
+      "navLabel": "تثبيت Nessie Computer",
+      "title": "إعداد Nessie Computer",
       "summary": "ثبّت حاسوبًا واقرنه وأدره ليعمل مع وكلاء Nessie."
     },
     "eu": {

@@ -5,6 +5,7 @@ Initialize the public `executor/` submodule with `git submodule update --init --
 When designing or building UI in the admin or Nessie, consult [the UI design skill](skills/ui-design/SKILL.md).
 
 Use the internal [Unslop skill](https://github.com/UnlikeOtherAI/nessie-skills/blob/main/skills/unslop/SKILL.md) for all copy and composition.
+The local app is **Nessie Computer** ("Computers" in navigation): user-visible copy never says executor, while identifiers, routes and tables keep it ([vocabulary](executor/docs/plans/2026-11-08-nessie-computer.md#2-vocabulary-user-visible-cli-help-uses-the-same-words)).
 
 ## Rule zero — a capability is not done until a person can reach it
 
@@ -603,8 +604,8 @@ when one changes, the same turn updates it, not this section.
   Read it before writing code here.
 - Who is in a document or spreadsheet — people and agents, the `collab.*` lane events, `kb_page_presence` — is one stateless layer; read [collaboration presence](docs/standards/collaboration-presence.md) before changing it.
 - **Executor-fronted local MCP servers.** `mcp.tools` and `mcp.call` are a
-  transport onto servers the reviewed policy names, never a capability of their
-  own; only a server's name travels, so its launch spec stays on the host and
+  transport onto servers the reviewed policy names (by default every installed
+  local app, minus those its owner switched off), never a capability of their own; only a server's name travels, so its launch spec stays on the host and
   out of every message; availability rides the heartbeat rather than the signed
   descriptor, because installing the software must cost no revision; and absent
   never means empty, at any layer — a policy that names nothing permits nothing,
@@ -783,8 +784,8 @@ when one changes, the same turn updates it, not this section.
 - Executor terminal sessions are built in: the agent names the program, the computer's command rules decide whether it starts, and they use tmux on Mac/Linux and ConPTY on Windows; agent writes send exact text or a named key; read [the session guide](docs/executor-protocol/terminal-sessions.md) for the launch rules, sharing, agent tools and native verification.
 - Live coding sessions — the daemon doorbell socket and its wake triggers, `executor.session.changed` to a session's watchers, the owner's `executor_session` alerts and sealed request answers — follow [live sessions](docs/executor-protocol/live-sessions.md).
 - **Dev** is the section below Projects: every piece of coding work running on the computers a reader can reach, updated the moment a session changes. A session's owner can send it input and answer what it asks — approvals, questions and secrets — from cards on its page; people it is shared with only read. `/dev/:computer/:task` and `/admin/computers/:id/sessions/:sid` render one component. Read [the Dev section](docs/standards/dev-section.md) before changing it.
-- Executor sharing is direct: people receive use or admin access, projects and the current team receive use access; read [executor sharing](docs/standards/executor-sharing.md) before changing it.
-- Folder sync mirrors a private computer owner's Documents to a local folder two ways, with the server as arbiter and every write revision-checked and receipted; read [folder sync](docs/standards/folder-sync.md) and its [focused verification gates](docs/testing/folder-sync-verification.md#focused-gates) before changing the journal, routes or engine.
+- Executor sharing is direct: people receive use or admin access, projects and the current team receive use access; read [executor sharing](docs/standards/executor-sharing.md) before changing it. The computer's owner's pause there is presence **Paused on the computer** and availability `owner_paused` ([owner pause](docs/executor-protocol/owner-pause.md)); it reads its teams' names person-free through the signed `POST /api/executor-daemon/teams` ([team names](docs/executor-protocol/team-names.md)).
+- Folder sync mirrors every document a private computer's owner can read in its team, sensitive and restricted included, to a local folder two ways, with the server as arbiter and every write revision-checked and receipted; read [folder sync](docs/standards/folder-sync.md) and its [focused verification gates](docs/testing/folder-sync-verification.md#focused-gates) before changing the journal, routes or engine.
 - Existing Codex/Claude session discovery and experimental Queue/Push use the
   existing executor authorization and one default-on local disable switch; see
   [existing coding sessions](docs/plans/2026-09-26-existing-coding-sessions/overview.md).

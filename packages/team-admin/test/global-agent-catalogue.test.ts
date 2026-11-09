@@ -671,7 +671,7 @@ const executorGrantEntry = {
   group: 'Executors',
   key: 'executor_agent_grant_prepare',
   kind: 'builtin',
-  label: 'Prepare Executor Agent Grant',
+  label: 'Prepare Computer Agent Grant',
   restriction: 'personal_assistant_only',
   summary: 'Prepare a whole-suite executor grant for an agent.',
 } as const
@@ -691,7 +691,7 @@ test('a restricted verb this face resolved is its own, never somebody else\'s', 
     heldToolIds: new Set(['executor_agent_grant_prepare']),
   })
   const heldSection = sectionOf(rendered, /Verbs you hold in this conversation/)
-  assert.match(heldSection, /executor_agent_grant_prepare \(Prepare Executor Agent Grant\)/)
+  assert.match(heldSection, /executor_agent_grant_prepare \(Prepare Computer Agent Grant\)/)
   // The not-yours section keeps the entries the face does not hold, and only those.
   const notYours = sectionOf(rendered, /not yours to grant/)
   assert.match(notYours, /agent_create/)

@@ -1,7 +1,7 @@
 {
   "what": {
     "heading": "Cad é an API",
-    "oneApi": "Tá API HTTP amháin ag Nessie. Is cliaint dá chuid iad an feidhmchlár riaracháin gréasáin, na cliaint macOS agus iOS agus an daemon executor cianda, agus níl aon rud is féidir leo a dhéanamh inrochtana ar bhealach ar bith eile. Is API JSON é os cionn freastalaí Fastify, ní GraphQL é, agus níl fo-thacar “poiblí” ar leith aige: an dromchla a ghlaonn do scripteanna féin is é an dromchla a ghlaonn an táirge.",
+    "oneApi": "Tá aon API HTTP amháin ag Nessie. Is cliaint choitianta de é an aip ghréasáin riaracháin, na cliaint macOS agus iOS, agus Nessie Computer, agus ní féidir aon rud a dhéanann siad a bhaint amach ar shlí eile. Is API JSON é ar fhreastalaí Fastify, ní GraphQL é, agus níl fo-thacar “poiblí” ar leith aige: is é an dromchla a ghlaonn do scripteanna féin an dromchla a ghlaonn an táirge.",
     "versioning": "Níl aon chuid leagana sa chosán. Tá gach bealach faoi <code>/api</code>, ach amháin an deireadh-phointe isteach MCP ag <code>POST /mcp</code> agus cúpla doiciméad fionnachtana faoi <code>/.well-known/</code>. Bainistear comhoiriúnacht trí réimsí a chur leis amháin, ionas gur féidir le cliant nach aithníonn réimse áirithe neamhaird a dhéanamh air agus leanúint ar aghaidh ag obair."
   },
   "baseUrl": {
@@ -127,8 +127,8 @@
         "family": "Costas agus úsáid"
       },
       "executors": {
-        "covers": "Na meaisíní a oibríonn gníomhairí orthu, a dtimpeallachtaí, agus an cainéal péireála don daemon.",
-        "family": "Executors"
+        "covers": "Na ríomhairí a oibríonn gníomhairí orthu, a dtimpeallachtaí, agus an bealach trína nascann Nessie Computer.",
+        "family": "Ríomhairí"
       },
       "health": {
         "covers": "Inmharthanacht agus réidhe, araon poiblí. Déanann <code>/api/health/ready</code> seiceáil ar an mbunachar sonraí freisin.",
@@ -151,7 +151,7 @@
         "family": "Tionscadail agus boird"
       },
       "runs": {
-        "covers": "Ritheanna beo gníomhaire: cealaigh, lean ar aghaidh, atosaigh, ceangail le executor.",
+        "covers": "Rithimh ghníomhaire bheo: cealaigh, lean ar aghaidh, atosaigh, ceangail le ríomhaire.",
         "family": "Ritheanna"
       },
       "search": {

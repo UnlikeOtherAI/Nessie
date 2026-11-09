@@ -1,14 +1,14 @@
-// How an executor connects, pairs, publishes what it can do and receives
+// How a computer connects, publishes what it can do and receives
 // work, plus where to install it and how far each platform has been proven.
 import { useCopy } from '../../i18n/catalog'
 import { Code, Para, Table } from './parts'
 
 const availabilityFormula = `available(operation, human, agent, immutableRunContext) =
-  human may discover executor
-  ∩ exact executor-agent-operation grant allows operation
+  human may discover computer
+  ∩ exact computer-agent-operation grant allows operation
   ∩ stable logical tool grant allows operation
   ∩ scope matches immutable run context
-  ∩ executor is online and descriptor is approved
+  ∩ computer is online, not paused by its owner, and descriptor is approved
   ∩ local policy permits operation`
 
 export const ExecutorMechanism = () => {

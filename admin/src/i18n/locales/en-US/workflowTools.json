@@ -114,14 +114,14 @@
     "source": {
       "builtin": "Built-in",
       "custom": "Custom",
-      "executor": "Executor",
+      "executor": "Computer",
       "mcp": "MCP",
       "session": "Session"
     }
   },
   "transport": {
     "direct": "Direct",
-    "executor": "Executor",
+    "executor": "Computer",
     "mcp": "MCP",
     "http": "HTTP",
     "stdio": "stdio",

@@ -3,6 +3,7 @@
   "titlePersonal": "Your computers",
   "description": "Your own Macs, PCs and Linux machines that agents may work on, with Nessie Computer installed.",
   "appName": "Nessie Computer",
+  "openApp": "Open Nessie Computer",
   "addComputer": "Add a computer",
   "connectThisComputer": "Connect this computer",
   "sessions": "Sessions",
@@ -42,6 +43,10 @@
     "error": {
       "label": "Problem",
       "title": "It reported a problem. Open it to see what happened."
+    },
+    "ownerPaused": {
+      "label": "Paused on the computer",
+      "title": "Its owner paused it in Nessie Computer. Work waits until they resume it there."
     }
   },
   "ago": {
@@ -70,14 +75,14 @@
       "title": "What agents can do on a computer",
       "read": "Read files in the folders you share",
       "edit": "Edit a copy of a folder, which you approve before the real files change",
-      "run": "Run the programs you allow",
+      "run": "Run apps from UnlikeOtherAI, Claude Code, Codex and T3 Code; any other program asks you first",
       "browse": "Use the websites you allow, in a browser of its own",
       "code": "Run coding assistants (Claude Code, Codex) that you can watch",
-      "apps": "Use apps on that computer that you allow"
+      "apps": "Use the local apps installed on that computer, unless you switch them off"
     },
     "decides": {
       "title": "Who decides",
-      "body": "You do, on the computer: which folders, programs and websites agents may use is set in Nessie Computer on that machine, and only there. Here you choose which agents and which people may use the computer at all."
+      "body": "You do, on the computer. Nessie Computer there sets which folders, programs, websites and local apps agents may use. Here you choose which agents and people may use the computer at all."
     },
     "connects": {
       "title": "How it connects",
@@ -86,6 +91,7 @@
     "words": {
       "title": "What the words mean",
       "online": "connected, agents can use it now.",
+      "ownerPaused": "connected, but its owner paused it in Nessie Computer; work waits until they resume it.",
       "offline": "asleep or Nessie Computer is not running; work waits.",
       "paused": "paused here in Nessie until someone turns it back on.",
       "disconnected": "its connection to Nessie was ended; add it again to use it.",
@@ -115,7 +121,7 @@
     "syncing": "Keeps your documents in a folder"
   },
   "connectRow": {
-    "body": "Open <strong>Nessie Computer</strong> on that machine and choose <strong>Add team</strong>. When it asks for Nessie’s web address, enter <addr/>. It then shows an eight-digit code: press Add a computer here and type the code in.",
+    "body": "Open <strong>Nessie Computer</strong> on that machine and choose <strong>Connect a team</strong>. It shows an eight-digit code: press <strong>Open Nessie to finish</strong> there, or press Add a computer here and type it in. On your organisation’s own Nessie server, its address is <addr/>.",
     "then": "Then connect it",
     "step2": "Step 2 · Connect it to Nessie"
   },
@@ -153,7 +159,7 @@
     "intro": {
       "lead": "An agent in Nessie has no computer of its own. To open files, run programs or use a website, it needs one of yours.",
       "app": "Install <strong>Nessie Computer</strong> on the Mac, PC or Linux machine the agent should use — every computer needs its own copy. It is a separate app from Nessie itself: look for the icon with the plus.",
-      "choose": "You choose which folders, programs and websites it may use, on that computer. Nothing changes until you approve it."
+      "choose": "On that computer you choose its folders and websites. Apps from UnlikeOtherAI, Claude Code, Codex and T3 Code run by default; any other program asks you first."
     },
     "phone": "On a phone? Do the install on the computer itself. Come back here afterwards to type in its code.",
     "anotherComputer": "Install on another computer",
@@ -189,14 +195,14 @@
       "text": "On that computer, not here:",
       "steps": {
         "open": "Open <strong>Nessie Computer</strong> — the icon with the plus.",
-        "addTeam": "Choose <strong>Add team</strong> — that is how the app joins your Nessie team.",
-        "address": "When it asks for Nessie’s web address, enter <addr/>.",
-        "copy": "It shows an eight-digit code with a <strong>Copy</strong> button. Press it."
+        "addTeam": "Choose <strong>Connect a team</strong>. It shows an eight-digit code straight away.",
+        "address": "This Nessie runs on your organisation’s own server: choose <strong>Use your organisation’s own Nessie server</strong> and enter <addr/>.",
+        "copy": "Press <strong>Open Nessie to finish</strong> there, or press <strong>Copy</strong> and type the code here."
       },
       "exampleCaption": "Example of what Nessie Computer shows. Your code will be different.",
       "exampleLabel": "Your code",
       "exampleCopy": "Copy code",
-      "cli": "On the command line, <code>nessie-executor login</code> prints the same code.",
+      "cli": "On the command line, <code>nessie-computer connect</code> prints the same code.",
       "next": "I have the code"
     },
     "enter": {
@@ -204,10 +210,10 @@
       "text": "Paste the code you copied, or type its eight digits.",
       "label": "Eight-digit code from Nessie Computer",
       "checking": "Checking…",
-      "connect": "Connect"
+      "next": "Continue"
     },
     "refusal": {
-      "invalid": "That code did not work. Codes last ten minutes and work once: choose Add team again on the computer for a new one.",
+      "invalid": "That code did not work. Codes last ten minutes and work once: choose Get a new code on the computer.",
       "tooMany": "Too many tries in a row. Wait a minute, then try again.",
       "noTeam": "Choose a team in Nessie first, then add the computer to it.",
       "unavailable": "Nessie could not check the code just now. Try again."
@@ -250,6 +256,14 @@
       "onlyMe": "Only me for now",
       "save": "Save and choose agents",
       "saving": "Saving…"
+    },
+    "confirm": {
+      "title": "Is this your computer?",
+      "text": "The code belongs to the computer below. Connect adds it to {{team}} as yours.",
+      "notYours": "Not the computer you expected? Don’t connect it. Use another code instead.",
+      "otherCode": "Use another code",
+      "connect": "Connect",
+      "connecting": "Connecting…"
     }
   },
   "sharing": {

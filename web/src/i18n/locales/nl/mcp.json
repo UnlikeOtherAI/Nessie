@@ -46,7 +46,7 @@
     },
     "tools": {
       "heading": "Een agent een tool geven",
-      "projection": "Een server koppelen geeft zijn tools aan niemand. Wanneer een instantie wordt geïnstalleerd, controleert Nessie de server en projecteert hij elke tool die die adverteert in het toolregister. Dat register toont de admin op <code>/admin/advanced/tools</code>: ingebouwde tools, MCP-tools, bundeltools en executortools in één lijst, elk met zijn bron en status.",
+      "projection": "Een server koppelen geeft zijn tools aan niemand. Wanneer een instantie wordt geïnstalleerd, controleert Nessie hem en projecteert het elke tool die hij adverteert in het toolregister. Dat is wat de admin toont op <code>/admin/advanced/tools</code>: ingebouwde tools, MCP-tools, bundeltools en computertools in één lijst, elk met zijn bron en status.",
       "status": "Een geprojecteerde tool heeft één van drie statussen: <code>active</code>, <code>pending_review</code> of <code>disabled</code>. Tools van een installatie op gedeeld niveau komen binnen als <code>pending_review</code> en moeten op die pagina worden goedgekeurd voordat een agent ze ziet. Tools van je eigen installatie op <code>user</code>-niveau zijn meteen actief, omdat de enige persoon die erbij komt jijzelf bent. Beoordeling is terugkerend en geen eenmalige ceremonie: als een latere controle vindt dat de beschrijving of het schema van een tool is veranderd, gaat die terug naar <code>pending_review</code> en wordt die niet meer aangeboden totdat iemand de wijziging heeft bekeken.",
       "whoMayCall": "Welke agents een actieve tool mogen aanroepen, wordt op één van twee manieren bepaald:",
       "callItems": [

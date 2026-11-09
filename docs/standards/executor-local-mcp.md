@@ -468,6 +468,18 @@ person reviews. A name is resolved by **lookup in the configured list, never by
 path arithmetic**, which makes "call a server the policy did not name"
 unrepresentable rather than merely refused.
 
+**Every installed local app is usable by default.** A team connected by
+Nessie Computer from the redesign on writes
+`mcpPolicy: { mode: 'installed', disabled: [] }`: the daemon names every local
+MCP server it discovers on the computer — known UnlikeOtherAI servers such as
+Kelpie, and the stdio servers declared in the owner's Claude Code, Codex and
+T3 Code configurations — minus the ones the owner switched off, and a change
+in that discovered set is a live-applied revision. Nessie still sees only the
+named servers in the descriptor, so nothing on this side changes: the policy
+names what may be reached, and a policy that names nothing permits nothing.
+Teams connected before keep `mode: 'listed'` and their reviewed list
+([the Nessie Computer contract](../../executor/docs/plans/2026-11-08-nessie-computer.md#45-local-apps-mcp)).
+
 ## Absent is not empty, at every layer
 
 This distinction carries the whole feature and every layer must preserve it.

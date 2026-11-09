@@ -46,7 +46,7 @@
     },
     "tools": {
       "heading": "Agendile tööriista andmine",
-      "projection": "Serveri ühendamine ei anna selle tööriistu kellelegi. Kui eksemplar paigaldatakse, sondeerib Nessie seda ja projitseerib iga reklaamitud tööriista tööriistaregistrisse, mida admin kuvab aadressil <code>/admin/advanced/tools</code> — sisseehitatud tööriistad, MCP-tööriistad, pakettööriistad ja täitmistööriistad ühel loendis, igaüks oma allika ja olekuga.",
+      "projection": "Serveri ühendamine ei anna selle tööriistu kellelegi. Kui eksemplar paigaldatakse, uurib Nessie seda ja projitseerib iga tööriista, mida see reklaamib, tööriistaregistrisse, mida haldur kuvab aadressil <code>/admin/advanced/tools</code> — sisseehitatud tööriistad, MCP-tööriistad, paketitööriistad ja arvutitööriistad ühes loendis, igaüks oma allika ja olekuga.",
       "status": "Projitseeritud tööriistal on üks kolmest olekust: <code>active</code>, <code>pending_review</code> või <code>disabled</code>. Jagatud ulatusega paigaldusest pärinevad tööriistad saabuvad olekuga <code>pending_review</code> ja need tuleb sellel lehel heaks kiita, enne kui agent neid näeb; teie enda <code>user</code>-ulatuse paigaldusest pärinevad tööriistad on kohe aktiivsed, sest ainus inimene, keda need puudutavad, olete teie. Ülevaatus on korduv, mitte ühekordne tseremoonia: kui hilisem probe leiab, et tööriista kirjeldus või skeem on nihkunud, läheb see tagasi olekusse <code>pending_review</code> ja seda ei pakuta enam, kuni keegi muudatust ei vaata.",
       "whoMayCall": "Seda, millised agendid võivad aktiivset tööriista siis kutsuda, otsustatakse kahel viisil:",
       "callItems": [

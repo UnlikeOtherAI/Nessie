@@ -343,14 +343,14 @@ export const archiveFolderSyncPage = async (
         expectedRevision: body.baseRevision,
         expectedDescendantCount: body.descendantCount,
         // Every page the archive would take must be one this computer shows:
-        // a restricted, agent-private, excluded or undisclosed child is never
+        // an agent-private, excluded or undisclosed child is never
         // archived (and later purged) by a delete on a computer that never saw it.
         admitLivePages: async (pageIds) => {
           const { pages } = await readMirroredPages(tx, deps, {
             viewer: admission.viewer,
             where: {
               organizationId, id: { in: [...pageIds] },
-              ...mirroredPageWhere([...target.mirrored.spaces.keys()], target.mirrored.includeSensitive),
+              ...mirroredPageWhere([...target.mirrored.spaces.keys()]),
             },
           })
           const shown = new Set(pages.map((page) => page.record.id))

@@ -102,7 +102,7 @@
       "installation": "Asennus",
       "api": "API",
       "mcp": "MCP",
-      "executors": "Etäsuorittimet"
+      "executors": "Nessie Computer"
     },
     "why": {
       "title": "Miksi Nessie",
@@ -164,13 +164,13 @@
       "summary": "Yhdistä Nessie MCP-palvelimiin ja liitä ulkopuolinen agentti, jotta se voi työskennellä Nessiessä puolestasi."
     },
     "executors": {
-      "navLabel": "Etäsuorittimet",
-      "title": "Etäsuorittimet",
+      "navLabel": "Nessie Computer",
+      "title": "Nessie Computer",
       "summary": "Anna agentille oikea tietokone työskentelyyn: Linuxissa, macOS:ssä tai Windowsissa."
     },
     "executorSetup": {
-      "navLabel": "Asenna suoritin",
-      "title": "Ota etäsuoritin käyttöön",
+      "navLabel": "Asenna Nessie Computer",
+      "title": "Ota Nessie Computer käyttöön",
       "summary": "Asenna, liitä ja hallitse tietokone, joka toimii Nessie-agenttien kanssa."
     },
     "eu": {

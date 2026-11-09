@@ -1,10 +1,10 @@
 {
-  "intro": "The executor connects a computer you control to Nessie. Install it under the OS account whose files and programs it should use. You do not need Node.js or a source checkout.",
+  "intro": "Nessie Computer connects a computer you control to Nessie. Install it under the OS account whose files and programs it should use. You do not need Node.js or a source checkout.",
   "macos": {
     "heading": "macOS",
     "cli": "The CLI requires macOS 15 or later on Apple Silicon:",
-    "apps": "For the full Nessie desktop app, or the standalone executor with its local permissions window:",
-    "choose": "Choose the interface you want to use. Run one supervisor for each pairing. In the executor app, <strong>Settings → Open Nessie Executor when I log in</strong> controls automatic startup."
+    "apps": "For the full Nessie desktop app, or Nessie Computer on its own:",
+    "choose": "Choose the interface you want to use. In Nessie Computer, <strong>Settings → Open Nessie Computer when I log in</strong> controls automatic startup."
   },
   "debian": {
     "heading": "Debian and Ubuntu",
@@ -16,32 +16,32 @@
     "services": "Linux background services require systemd. The packages include the runtime; APT or DNF installs Git and tmux as dependencies."
   },
   "windows": {
-    "heading": "Windows executor",
-    "intro": "Install the signed standalone executor using WinGet:",
-    "open": "Open <strong>Nessie Executor</strong> from Start or the tray. New team connections run as your signed-in Windows account. The installer also provides the independent service-account supervisor. Interactive terminal programs run only in a user-session connection, where their login credentials are available."
+    "heading": "Nessie Computer for Windows",
+    "intro": "Install the signed Nessie Computer using WinGet:",
+    "open": "Open <strong>Nessie Computer</strong> from Start or the notification area. Teams you connect run as your signed-in Windows account. Interactive terminal programs run only in your own session, where their sign-ins are available."
   },
   "pair": {
-    "heading": "Pair a team",
-    "intro": "Run the CLI as your ordinary account, without sudo:",
-    "ownServer": "For your own Nessie server, replace <code>nessie</code> with its HTTPS API URL. The desktop executor's <strong>Add team</strong> starts the same flow.",
+    "heading": "Connect a team",
+    "intro": "In Nessie Computer, choose <strong>Connect a team</strong>. On the command line, run it as your ordinary account, without sudo:",
+    "ownServer": "For your organization’s own Nessie server, replace <code>nessie</code> with its HTTPS API address; in the app, choose <strong>Use your organization’s own Nessie server</strong>.",
     "steps": [
-      "Copy the eight-digit code shown on the computer.",
-      "In Nessie, open <strong>Admin › Computers › Add a computer</strong>. Paste the code, select the organization, team and access scope, and review the fingerprint.",
-      "Confirm the claimed organization and team on the computer.",
-      "Check that the executor is online, review its capabilities in Nessie and grant the intended agents access."
+      "Nessie Computer shows an eight-digit pairing code right away.",
+      "Press <strong>Open Nessie to finish</strong>, or in Nessie open <strong>Admin › Computers › Add a computer</strong> and type the code.",
+      "Nessie shows the computer’s name and system. Press <strong>Connect</strong> if it is yours.",
+      "Check that the computer is online, then choose on its page which agents and people may use it."
     ],
-    "another": "Codes expire after ten minutes and work once. Repeat <code>login</code> or <strong>Add team</strong> to pair another team. Each connection has its own machine key, folders, command rules and startup service.",
-    "permissions": "All commands are allowed by default, subject to structural safety checks; the local denylist wins over the allowlist. Folder and command permissions are stored only on this computer and cannot be changed through Nessie. Nessie controls which people and agents may use the connection within its team. Stop the local daemon before changing permissions, then start it again.",
-    "terminal": "Agents can also start Codex, Gemini, Claude, a shell or any other installed program in an interactive terminal on this computer, as far as these command rules allow; nothing else is configured. Such programs must already be installed and signed in under the same account, and macOS and Linux need tmux. A terminal program has the OS account's access, and its folder is not a sandbox. Sandboxed <code>command.run</code> separately requires the <executors>guest runtime</executors>."
+    "another": "Codes expire after ten minutes and work once. Choose <strong>Connect a team</strong> again, or repeat <code>login</code>, to connect another team. Each team has its own machine key, folders, program rules and startup service.",
+    "permissions": "A new team may run apps from UnlikeOtherAI, Claude Code, Codex and T3 Code; any other program asks you on the computer first, where you answer Allow once, Always allow or Don’t allow. Every local app installed on the computer is usable unless you switch it off. Folders, programs, websites and local apps are set only on this computer, under Access, and Nessie cannot change them. Nessie decides which people and agents in the team may use it. Changes apply at once, without restarting.",
+    "terminal": "Agents can also start Codex, Claude Code, a shell or any other installed program in an interactive terminal on this computer, as far as its program rules allow. Such programs must already be installed and signed in under the same account, and macOS and Linux need tmux. A terminal program has the OS account’s access, and its folder is not a sandbox. Sandboxed <code>command.run</code> separately requires the <executors>guest runtime</executors>."
   },
   "startup": {
     "heading": "Startup, status and updates",
-    "autostart": "Interactive <code>login</code> enables automatic startup after you confirm pairing. On macOS, a launchd agent starts that team when you log in. On Linux, a systemd user service and lingering keep it connected across logout and reboot.",
-    "foreground": "<code>disable</code> stops the service without deleting its pairing or permissions. For a foreground session, disable its service first, then use <daemonCommand/>. Pairings created with an explicit <code>--state-dir</code> use foreground supervision.",
+    "autostart": "Interactive <code>login</code> turns on automatic startup once the team is connected. On macOS, a launchd agent starts that team when you log in. On Linux, a systemd user service and lingering keep it connected across logout and reboot. <strong>Pause</strong> stops agents using the computer until you resume it, and stays paused across restarts.",
+    "foreground": "<code>disable</code> stops the service without removing the team or its permissions. For a foreground session, disable its service first, then use <daemonCommand/>. Teams connected with an explicit <code>--state-dir</code> run in the foreground.",
     "logs": "Mac CLI logs are in <macLog/>. Linux logs are available with <linuxLog/>.",
     "upgrade": "Upgrade with your package manager:",
-    "windowsUpgrade": "On Windows, use <wingetUpgrade/>. Restart each CLI service with <code>disable</code> followed by <code>enable</code> after upgrading. CLI pairing keys and local permissions live at <stateDir/>. Desktop apps keep their state in the account's application data directory. Both are outside the installed package, so upgrades preserve them.",
-    "remove": "To remove the software, disable every CLI service or turn off the app's login setting and quit it, then uninstall through the same package manager. Uninstalling preserves pairing state. <strong>Disconnect</strong> or <strong>Delete</strong> the executor in Nessie to revoke access; deleting local files alone does not revoke the server record.",
+    "windowsUpgrade": "On Windows, use <wingetUpgrade/>. Restart each CLI service with <code>disable</code> followed by <code>enable</code> after upgrading. CLI machine keys and local permissions live at <stateDir/>. Desktop apps keep their state in the account’s application data directory. Both are outside the installed package, so upgrades keep them.",
+    "remove": "To remove the software, disable every CLI service or turn off the app’s login setting and quit it, then uninstall through the same package manager. Uninstalling keeps the connection’s local state. <strong>Disconnect</strong> or <strong>Delete</strong> the computer in Nessie to revoke access; deleting local files alone does not revoke the server record.",
     "details": "For local configuration details, see <executors>local controls</executors>."
   }
 }

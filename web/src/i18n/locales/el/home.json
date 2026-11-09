@@ -389,8 +389,8 @@
         "detail": "Συνδέστε το Claude Code ή το Codex για να δουλεύουν εκ μέρους σας"
       },
       "executors": {
-        "label": "εκτελεστές",
-        "value": "Απομακρυσμένοι εκτελεστές",
+        "label": "υπολογιστές",
+        "value": "Nessie Computer",
         "detail": "Υπολογιστές macOS, Linux και Windows"
       },
       "data": {

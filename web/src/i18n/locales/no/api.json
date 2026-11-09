@@ -1,7 +1,7 @@
 {
   "what": {
     "heading": "Hva API-et er",
-    "oneApi": "Nessie har ett HTTP-API. Admin-webappen, macOS- og iOS-klientene og den eksterne executor-demonen er alle vanlige klienter av det, og det de kan gjøre, kan ikke nås på noen annen måte. Det er et JSON-API over en Fastify-server. Det er ikke GraphQL, og det finnes ingen egen «offentlig» delmengde: flaten egne skript kaller, er den produktet kaller.",
+    "oneApi": "Nessie har ett HTTP-API. Admin-webappen, macOS- og iOS-klientene og Nessie Computer er alle vanlige klienter av det, og det de kan gjøre, kan ikke nås på noen annen måte. Det er et JSON-API over en Fastify-server. Det er ikke GraphQL, og det finnes ingen egen «offentlig» delmengde: flaten dine egne skript kaller, er den produktet kaller.",
     "versioning": "Stien har ikke noe versjonssegment. Alle ruter ligger under <code>/api</code>, bortsett fra det innkommende MCP-endepunktet <code>POST /mcp</code> og en håndfull <code>/.well-known/</code>-dokumenter for oppdagelse. Kompatibilitet ivaretas ved bare å legge til felt, slik at en klient som ignorerer det den ikke gjenkjenner, fortsetter å fungere."
   },
   "baseUrl": {
@@ -127,8 +127,8 @@
         "family": "Kostnad og bruk"
       },
       "executors": {
-        "covers": "Maskinene agentene arbeider på, deres miljøer, og paringskanalen for demonen.",
-        "family": "Executorer"
+        "covers": "Datamaskinene agentene jobber på, deres miljøer og kanalen Nessie Computer kobler til gjennom.",
+        "family": "Datamaskiner"
       },
       "health": {
         "covers": "Aktivitets- og klarsjekk, begge offentlige. <code>/api/health/ready</code> sjekker også databasen.",
@@ -151,7 +151,7 @@
         "family": "Prosjekter og tavler"
       },
       "runs": {
-        "covers": "Aktive agentkjøringer: avbryt, fortsett, start på nytt, knytt til en executor.",
+        "covers": "Aktive agentkjøringer: avbryt, fortsett, start på nytt, knytt til en datamaskin.",
         "family": "Kjøringer"
       },
       "search": {

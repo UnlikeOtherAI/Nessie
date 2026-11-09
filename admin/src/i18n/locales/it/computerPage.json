@@ -9,7 +9,7 @@
   "modelsNone": "Questo computer non esegue modelli di IA propri.",
   "deviceDialog": "Su questo dispositivo",
   "ownerConfirmation": {
-    "body": "Nessie non può confermare che questo computer sia ancora tuo, quindi non mostra il suo team e non può usare i tuoi piani di IA personali. Confermalo per risolvere.",
+    "body": "Nessie non può confermare che questo computer sia ancora tuo, quindi non mostra il suo team e non può usare i suoi piani ChatGPT. Confermalo per risolvere.",
     "action": "Conferma che è mio",
     "failed": "Impossibile confermare questo computer."
   },
@@ -47,7 +47,7 @@
     },
     "unfinished": {
       "label": "Non completato",
-      "title": "Il collegamento non è stato completato. Apri Nessie Computer sul computer per confermarlo o annullarlo."
+      "title": "Nessie Computer su quel computer non si è fatto sentire da quando è stato aggiunto. Lascia l’app aperta lì; questa pagina si aggiorna da sola."
     }
   },
   "overview": {
@@ -213,7 +213,7 @@
     "state": {
       "not_requested": {
         "label": "Non configurata",
-        "line": "Apri Nessie Computer su {{name}}, scegli una cartella e attiva Sincronizza documenti. La richiesta comparirà qui."
+        "line": "In Nessie Computer su {{name}}, apri Documenti e attiva la copia. La richiesta comparirà qui."
       },
       "requested": {
         "label": "Ti aspetta",
@@ -248,7 +248,7 @@
       },
       "disabled": {
         "label": "Disattivata",
-        "line": "La sincronizzazione è disattivata. I file già su {{name}} restano lì. Per ricominciare, attiva Sincronizza documenti in Nessie Computer."
+        "line": "La sincronizzazione è disattivata. I file già su {{name}} restano lì. Per ricominciare, attivala in Documenti di Nessie Computer."
       },
       "root_missing": {
         "label": "Cartella mancante",
@@ -270,19 +270,14 @@
       "engine_error": "La sincronizzazione su {{name}} ha avuto un problema. Controlla Nessie Computer su quel computer."
     },
     "allow": {
-      "disclosure": "Consentendolo, le copie dei tuoi documenti vengono salvate senza crittografia sul disco di {{name}}, nella cartella {{folder}}, dove chiunque usi quell’account del computer può leggerle.",
-      "sensitive": "Includi i documenti contrassegnati come sensibili",
-      "sensitiveHint": "I documenti riservati e gli spazi propri degli agenti non vengono mai copiati.",
+      "disclosure": "Consentendolo, le copie di tutti i documenti che puoi leggere in questo team, compresi quelli sensibili e riservati, vengono salvate senza crittografia sul disco di {{name}}, nella cartella {{folder}}. Chiunque usi quell’account del computer può leggerle.",
       "button": "Consenti la sincronizzazione su questo computer"
     },
     "facts": {
       "folder": "Cartella",
       "files": "File e cartelle",
       "lastReport": "Ultimo rapporto",
-      "never": "Non ancora",
-      "sensitive": "Documenti sensibili",
-      "sensitiveIncluded": "Inclusi",
-      "sensitiveExcluded": "Esclusi"
+      "never": "Non ancora"
     },
     "notSynced": "{{count}} elementi non vengono sincronizzati: spazi esclusi di proposito, come quelli riservati, documenti che non hanno ancora nulla da copiare e collegamenti.",
     "notSynced_one": "Un elemento non viene sincronizzato: uno spazio escluso di proposito, un documento che non ha ancora nulla da copiare o un collegamento.",

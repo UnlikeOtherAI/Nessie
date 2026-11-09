@@ -7,7 +7,7 @@ revision; no bytes are ever discarded. This file is the authoritative
 standard. The daemon's wire format is in
 [the executor protocol](../executor-protocol/folder-sync.md), the CLI in
 [executor packages](../running-the-apps/executor-cli.md#folder-sync), the
-console's Sync tab in [local executor controls](../executor-local-controls.md),
+Nessie Computer's Documents tab in [local executor controls](../executor-local-controls.md),
 and the real-data check in
 [the verification runbook](../testing/folder-sync-verification.md). The design
 and its reasoning are in [the plan](../done/2026-11-03-nessie-folder-sync.md)
@@ -15,7 +15,7 @@ and [its amendments](../done/2026-11-03-nessie-folder-sync-amendments.md);
 where they and this file disagree, this file states what was built.
 
 Status: built end to end — the change journal, the server service, the daemon
-and person routes, the engine, the CLI, the native consoles' Sync tab, and the
+and person routes, the engine, the CLI, Nessie Computer's Documents tab, and the
 admin's Sync tab with its doorways and bell arm.
 
 ## Where the code lives
@@ -32,7 +32,7 @@ admin's Sync tab with its doorways and bell arm.
 | Multipart bytes | `packages/runtime/src/files/multipart-store.ts` (part of `FileService`) |
 | Retention sweeps | `packages/executor-manage/src/folder-sync-sweeps.ts`, ticked by `worker/src/control/folder-sync-sweeps.ts` |
 | Engine | `executor/src/folder-sync/` — `reconciler.ts` and `reconcile-*.ts` are pure; `engine*.ts` (the pass, with the folder's identity in `engine-folder.ts`), `local-fs.ts`, `transport.ts` do the I/O |
-| Console | `executor/packages/executor-console/sync.js`, `sync-words.js`, `sync-reasons-words.js`; native bridges in `executor/tray-windows/src-tauri/src/console_commands.rs` and `executor/menubar-macos/Sources/App/ExecutorConsoleBridge.swift` |
+| Console | `executor/packages/executor-console/documents.js`, `documents-words.js` (the Documents tab, renamed from `sync*.js` by the Nessie Computer redesign); native bridges in `executor/tray-windows/src-tauri/src/console_commands.rs` and `executor/menubar-macos/Sources/App/ExecutorConsoleBridge.swift` |
 
 The engine's own types, `SyncEntry` and the `ReconcileAction` union, are in
 `executor/src/folder-sync/types.ts`.
@@ -64,10 +64,12 @@ The engine's own types, `SyncEntry` and the `ReconcileAction` union, are in
   owner. A shared computer is refused with `EXECUTOR_FOLDER_SYNC_PRIVATE_ONLY`
   and its console shows `not_private`.
 - Enabling takes two acts. On the machine, the person picks a folder (default
-  `~/Documents/Nessie`) and turns **Sync documents** on; the daemon's
+  `~/Documents/Nessie`) and, on Nessie Computer's Documents tab, turns on
+  **Keep a copy of {team}'s documents on this computer**; the daemon's
   handshake creates the row as `requested` and its heartbeat carries
   `folderSync.requested = true`. In Nessie, the owner allows sync on the
-  computer, which captures their live `AuthorizedActionContext` (the owner, with
+  computer with one press (the app's **Allow in Nessie** button opens that
+  step directly), which captures their live `AuthorizedActionContext` (the owner, with
   the computer's team selected) as the row's `humanAuthority` and sets it
   `live`. There is no password step-up: it is the person's own documents on
   their own computer.
@@ -113,12 +115,18 @@ Spaces are `readableKnowledgeSpaceWhere` for the owner, filtered by
 | Project and organisation spaces the owner can read | yes | `SyncSpace` |
 | The owner's personal space | yes, as `<Team>/My Documents/` | `SyncSpace.personal = true` |
 | Agent homes and agent-private spaces | no | `excludedSpaces`, `agent_private_space` |
-| `restricted` tier | never | `excludedSpaces`, `restricted_space` |
-| `sensitive` tier | yes, unless the owner left it out or the organisation or team locks `folderSync.includeSensitive` to false | `excludedSpaces`, `sensitive_excluded` |
+| `sensitive` and `restricted` tiers | yes, like any other space the owner can read; `SyncSpace.sensitivity` is `sensitive` for both | `SyncSpace` |
 
-Pages inside a mirrored space are left out when archived or deleted, when
-private to an agent, and when their own tier is `restricted` (or `sensitive`
-while sensitive is excluded). A page is readable when every version's
+Syncing means syncing all of it: there is no per-space, per-tier or
+per-document choice, and no organisation or team lock. The retired
+`includeSensitive` choice and its `folderSync.includeSensitive` lock were
+removed (migration `20261108180000_executor_owner_pause_and_full_folder_sync`
+deleted the stored lock rows); the `include_sensitive` column stays unread
+only because dropping it is deploy-incompatible, and `restricted_space` and
+`sensitive_excluded` stay in the wire's skip vocabulary unsent.
+
+Pages inside a mirrored space are left out when archived or deleted and when
+private to an agent. A page is readable when every version's
 disclosure basis is satisfied (`readableKnowledgePageFromVersions`); otherwise
 its released published body is mirrored read-only (`readOnlyReason:
 published`); otherwise the page is absent — not listed, not counted, never
@@ -307,7 +315,7 @@ below the floor, or a paging cursor older than 6 hours answers
 `EXECUTOR_FOLDER_SYNC_CURSOR_EXPIRED` and the snapshot restarts. A changes
 answer describes every page its rows name: each is in `pages` (readable now,
 as the owner) or in `gonePageIds`. A row about a page the owner may not read
-there (restricted, agent-private, sensitive and left out, undisclosed) keeps
+there (agent-private, undisclosed) keeps
 only the page id, and the version id a version row needs — never a title or a
 parent.
 
@@ -408,8 +416,8 @@ after the pull therefore wins over the old folder delete even when the root
 revision and descendant count did not change.
 
 An archive takes only pages the mirror shows: if any live page under it is
-one the computer was never shown (restricted, agent-private, excluded as
-sensitive, undisclosed), the whole archive is refused
+one the computer was never shown (agent-private, undisclosed), the whole
+archive is refused
 `EXECUTOR_FOLDER_SYNC_READ_ONLY` and the daemon restores the folder (R1); a
 `descendantCount` is required on every archive. A move or archive of a page
 read-only on the computer is refused the same way.
@@ -742,7 +750,7 @@ wrapper over `folder-sync-person.ts`, which decides who may do what:
 | Route | Who | Does |
 |---|---|---|
 | `GET /api/executors/:executorId/folder-sync` | owner; org owner or admin | `FolderSyncStatusResponse`; file names (conflicts, held deletes) for the owner only; `?conflictsCursor=` pages open and resolving rows, 50 at a time |
-| `POST …/confirm` `{ includeSensitive }` | owner, with the computer's team selected | `requested` → `live`, capturing the owner's `AuthorizedActionContext` |
+| `POST …/confirm` `{}` | owner, with the computer's team selected | `requested` → `live`, capturing the owner's `AuthorizedActionContext`; one press, nothing to choose (an older admin's `includeSensitive` is accepted and ignored) |
 | `POST …/pause`, `…/resume` | owner | `live` ⇄ `paused` |
 | `POST …/disable` | owner; org owner or admin | any but `disabled` → `disabled`; authority dropped, health cleared |
 | `POST …/reauthorize` | owner, team selected | re-captures authority; clears `needs_reauthorization` |
@@ -771,7 +779,9 @@ fetches the new contents. Metadata-only changes preserve the cached body.
 **The Sync tab** (Computers › computer › Sync, `ComputerSyncTab.tsx`) is the
 home. It is hidden on a shared computer, and from an administrator who is not
 the owner until the computer has asked. The owner sees the state pill, the
-folder's name, counts, the allow step with its disclosure (documents stored
+folder's name, counts, the allow step — one press, reached in one click from
+the computer's own "Allow in Nessie" link (`manageUrl`) — with its disclosure
+(every document they can read, sensitive and restricted ones included, stored
 unencrypted on that computer's disk), Pause/Resume, Reauthorize, held
 deletions (Put the files back, Delete in Nessie too), the rows in two groups
 (`syncConflictGroups`) — "Needs your decision" holds only conflicted copies,
@@ -798,7 +808,7 @@ person's folder:
 
 | Path | Holds |
 |---|---|
-| `config.json` | `{ version, root, rootRealPath, enabled, paused, includeSensitive, syncId, teamFolder }`. Not in the executor descriptor, so turning sync on or off is never a policy revision |
+| `config.json` | `{ version, root, rootRealPath, enabled, paused, includeSensitive, syncId, teamFolder }` (`includeSensitive` is retired; the server ignores it). Not in the executor descriptor, so turning sync on or off is never a policy revision |
 | `index.json` | Entries, the server manifest, the per-space cursors, each space's last directory (`spaceDirs`), conflict ids already told, merge bases held, actions started but not finished, and the last journal sequence folded in. Written whole and atomically |
 | `journal.ndjson` | One record per line, flushed before the side effect it announces; replayed at start and folded into the index |
 | `bases/<pageId>` | The base text of a mergeable entry (A7), replaced when its base advances |

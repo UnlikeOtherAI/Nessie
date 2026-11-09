@@ -102,7 +102,7 @@
       "installation": "インストール",
       "api": "API",
       "mcp": "MCP",
-      "executors": "リモートエグゼキューター"
+      "executors": "Nessie Computer"
     },
     "why": {
       "title": "Nessieを選ぶ理由",
@@ -164,13 +164,13 @@
       "summary": "NessieをMCPサーバーに接続し、外部のエージェントを連携させて、ご自身の代わりにNessie内で作業できるようにします。"
     },
     "executors": {
-      "navLabel": "リモートエグゼキューター",
-      "title": "リモートエグゼキューター",
+      "navLabel": "Nessie Computer",
+      "title": "Nessie Computer",
       "summary": "エージェントに実際のコンピューターを与えて作業させます。Linux、macOS、Windowsに対応しています。"
     },
     "executorSetup": {
-      "navLabel": "エグゼキューターのインストール",
-      "title": "リモートエグゼキューターをセットアップ",
+      "navLabel": "Nessie Computerをインストール",
+      "title": "Nessie Computerをセットアップ",
       "summary": "Nessieのエージェントと連携するコンピューターを、インストール、ペアリング、管理できます。"
     },
     "eu": {

@@ -1,7 +1,7 @@
 {
   "what": {
     "heading": "Wat de API is",
-    "oneApi": "Nessie heeft één HTTP-API. De admin-webapp, de macOS- en iOS-clients en de externe executor-daemon zijn allemaal gewone clients daarvan, en niets wat zij kunnen doen is op een andere manier bereikbaar. Het is een JSON-API op een Fastify-server, geen GraphQL, en er bestaat geen aparte „publieke” subset: wat jouw eigen scripts aanroepen, is precies wat het product aanroept.",
+    "oneApi": "Nessie heeft één HTTP-API. De adminwebapp, de macOS- en iOS-clients en Nessie Computer zijn er allemaal gewone clients van, en niets wat zij kunnen doen is op een andere manier bereikbaar. Het is een JSON-API op een Fastify-server, geen GraphQL, en er is geen aparte „publieke” subset: het oppervlak dat je eigen scripts aanroepen, is hetzelfde oppervlak dat het product aanroept.",
     "versioning": "Er zit geen versiesegment in het pad. Elke route staat onder <code>/api</code>, behalve het inkomende MCP-endpoint <code>POST /mcp</code> en een handvol <code>/.well-known/</code>-discoverydocumenten. Compatibiliteit wordt beheerd door alleen velden toe te voegen, zodat een client die niet-herkende velden negeert gewoon blijft werken."
   },
   "baseUrl": {
@@ -127,8 +127,8 @@
         "family": "Kosten en gebruik"
       },
       "executors": {
-        "covers": "De machines waarop agents werken, hun omgevingen en het koppelkanaal van de daemon.",
-        "family": "Executors"
+        "covers": "De computers waarop agents werken, hun omgevingen en het kanaal waarlangs Nessie Computer verbinding maakt.",
+        "family": "Computers"
       },
       "health": {
         "covers": "Liveness en readiness, beide openbaar. <code>/api/health/ready</code> controleert ook de database.",
@@ -151,7 +151,7 @@
         "family": "Projecten en borden"
       },
       "runs": {
-        "covers": "Lopende agent-runs: annuleren, voortzetten, opnieuw starten, koppelen aan een executor.",
+        "covers": "Lopende agentruns: annuleren, voortzetten, opnieuw starten, koppelen aan een computer.",
         "family": "Runs"
       },
       "search": {
