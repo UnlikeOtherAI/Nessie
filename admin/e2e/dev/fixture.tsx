@@ -11,6 +11,7 @@ import { PhoneNavigationProvider } from '../../src/layouts/admin-shell/PhoneNavi
 import { ShellStateProvider } from '../../src/providers/ShellStateContext'
 import { DevCiPage } from '../../src/pages/DevCiPage'
 import { DevComputerPage } from '../../src/pages/DevComputerPage'
+import { answerGithubCi } from './ci-fixture'
 import { MONITORS } from './monitors'
 import { dashboardFixture } from './dashboard-fixture'
 import { DevDashboardPage, DevHomePage } from '../../src/pages/DevHomePage'
@@ -214,6 +215,8 @@ const refuse = (code: string, sessionId: string, requestId: string): Response =>
  * in the picture instead of reading as "there is none".
  */
 const answer = (url: string, init?: RequestInit): unknown => {
+  const githubCi = answerGithubCi(url, init)
+  if (githubCi !== undefined) return githubCi
   const attentionAnswer = answerAttention(url, init)
   if (attentionAnswer !== undefined) return attentionAnswer
   if (url.includes('/actions')) {

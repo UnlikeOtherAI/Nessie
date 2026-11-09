@@ -328,3 +328,5 @@ export * from './task-document-links.js'
 export * from '@nessie/executor-protocol'
 
 export * from './kelpie-host.js'
+
+export * from './github-ci.js'

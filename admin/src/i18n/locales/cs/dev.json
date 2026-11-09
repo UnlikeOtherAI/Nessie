@@ -309,13 +309,7 @@
     "resetIn": "Obnovení za",
     "accountStale": "Poslední údaje o účtu: {{time}}",
     "ci": "Neúspěšné kontroly CI",
-    "ciNoComputers": "Nejsou připojené žádné počítače. Připojte počítač a uvidíte zde jeho kontroly GitHubu.",
-    "ciLoadFailed": "Kontroly GitHubu se nepodařilo načíst.",
     "ciPullRequests": "Pull requesty",
-    "ciWaiting": "Čeká se na údaje z GitHubu.",
-    "ciClear": "Nejsou hlášeny žádné neúspěšné kontroly.",
-    "ciIncomplete": "Některé údaje z GitHubu nejsou dostupné.",
-    "ciTruncated": "Zkontrolováno bylo pouze 30 nejnovějších pull requestů.",
     "ciChecked": "GitHub zkontrolován {{time}}",
     "layouts": {
       "1a": "Ukazatele",
@@ -329,11 +323,6 @@
       "unavailable": "Čeká se na systémové údaje",
       "stale": "Poslední údaje",
       "error": "Údaje se nepodařilo načíst"
-    },
-    "ciState": {
-      "signed_out": "Pro zobrazení neúspěšných kontrol se na počítači přihlaste ke GitHubu.",
-      "not_installed": "Na tomto počítači není nainstalováno GitHub CLI.",
-      "unavailable": "Údaje z GitHubu nejsou dostupné."
     },
     "duration": {
       "days": "{{days}} d {{hours}} h",
@@ -367,5 +356,42 @@
     "windowResetsIn": "{{window}} · obnova za",
     "accountReadFailed": "Limity {{program}} na {{computer}} se nepodařilo načíst. Přihlaste se tam a zkuste to znovu.",
     "connectTitle": "Připojte počítač a sledujte jeho údaje"
+  },
+  "ciPage": {
+    "connectTitle": "Sledujte kontroly na GitHubu",
+    "connect": "Stačí připojit GitHub",
+    "connectDescription": "Připojte GitHub pro tento tým a vyberte repozitáře, které chcete sledovat.",
+    "manageConnection": "Spravovat připojení GitHubu",
+    "reconnect": "Znovu připojte svůj účet GitHub, abyste mohli číst jeho kontroly.",
+    "unsupported": "Toto připojení GitHubu nepodporuje vyhledávání repozitářů a pull requestů. V Aplikacích vyberte podporované připojení GitHubu.",
+    "connectionError": "Připojení GitHubu tohoto týmu se nepodařilo načíst.",
+    "repositories": "Repozitáře",
+    "chooseRepositories": "Vybrat repozitáře ({{count}})",
+    "searchRepositories": "Hledat repozitáře na GitHubu",
+    "searchPlaceholder": "Název organizace nebo repozitáře",
+    "repositoryHint": "Vyberte repozitáře, které chcete sledovat. Kontrolují se pouze vybrané repozitáře.",
+    "searchError": "Repozitáře na GitHubu se nepodařilo vyhledat.",
+    "searching": "Hledání repozitářů…",
+    "noRepositories": "Žádné repozitáře nebyly nalezeny. Zkuste zadat vlastníka a název repozitáře.",
+    "searchIncomplete": "Odpovídá více repozitářů. Upřesněte hledání.",
+    "done": "Hotovo",
+    "perRepository": "Položek na repozitář",
+    "sort": "Řadit podle",
+    "sortBy": {
+      "newest": "Nejnovější aktualizace",
+      "oldest": "Nejstarší aktualizace",
+      "repository": "Název repozitáře"
+    },
+    "refresh": "Obnovit",
+    "savedOnDevice": "Výběr repozitářů, limity a řazení se ukládají v tomto prohlížeči na tomto zařízení.",
+    "notSaved": "Výběr nyní platí, ale prohlížeč ho nemohl uložit pro příště.",
+    "chooseTitle": "Vyberte repozitáře ke sledování",
+    "chooseDescription": "Pomocí tlačítka Vybrat repozitáře nahoře přidejte repozitáře, jejichž neúspěšné kontroly chcete zobrazit.",
+    "loading": "Načítání kontrol z GitHubu…",
+    "loadError": "Kontroly z GitHubu se nepodařilo načíst.",
+    "incomplete": "Některé repozitáře se nepodařilo zkontrolovat. Zkuste je znovu načíst.",
+    "unconfirmed": "V repozitářích, které se podařilo zkontrolovat, nebyly nalezeny neúspěšné kontroly.",
+    "clear": "Ve vybraných repozitářích nejsou žádné neúspěšné kontroly.",
+    "updated": "Aktualizováno {{time}}"
   }
 }

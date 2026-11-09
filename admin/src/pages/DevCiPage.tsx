@@ -1,36 +1,42 @@
 import { useTranslation } from 'react-i18next'
-import { useExecutors } from '../facades/executors/hooks'
 import { useOpenRoute } from '../navigation/useOpenRoute'
-import { useComputerReadings } from '../components/features/dev/dashboard/useComputerReadings'
-import { CiPanel } from '../components/features/dev/dashboard/CiPanel'
+import { useOverlayLayerCovered } from '../navigation/overlay-layer'
+import { useGitHubCiConnection } from '../facades/github-ci/hooks'
+import { CiConnectedPanel } from '../components/features/dev/ci/CiConnectedPanel'
+import { EmptyState } from '../components/shared/EmptyState'
+import { QueryState } from '../components/shared/QueryState'
 import { PageBody } from '../components/shared/PageBody'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { Icon } from '../components/primitives/icons'
 
-/** CI reports have their own home; computer monitoring stays about the computer. */
+/** GitHub apps own CI. This surface never requests computer monitor reports. */
 export const DevCiPage = () => {
   const { t } = useTranslation('dev')
   const openRoute = useOpenRoute()
-  const inventory = useExecutors()
-  const readings = useComputerReadings()
-  const failed = readings.filter(reading => reading.error)
-  return (
-    <div className="flex h-full min-h-0 flex-col">
-      <ScreenHeader title={t('dashboard.ci')} leading={<Icon name="code" />}
-        backLabel={t('dashboard.back')} onBack={() => openRoute('/dev')} />
-      <PageBody>
-        <div className="space-y-4" data-testid="failing-ci-page">
-          {inventory.isError ? <div role="alert"><p>{t('list.error')}</p>
-            <button className="admin-button admin-button-secondary" type="button"
-              onClick={() => { void inventory.refetch() }}>{t('monitor.retry')}</button></div> : null}
-          {failed.length ? <div role="alert"><p>{t('dashboard.ciLoadFailed')}</p>
-            <button className="admin-button admin-button-secondary" type="button"
-              onClick={() => { failed.forEach(reading => reading.retry?.()) }}>{t('monitor.retry')}</button></div> : null}
-          {!inventory.isError && !inventory.isPending && !inventory.data?.length
-            ? <p>{t('dashboard.ciNoComputers')}</p>
-            : !inventory.isError ? <CiPanel readings={readings} loading={inventory.isPending} /> : null}
-        </div>
-      </PageBody>
-    </div>
-  )
+  const covered = useOverlayLayerCovered()
+  const source = useGitHubCiConnection(!covered)
+  const connection = source.data
+  return <div className="flex h-full min-h-0 flex-col" data-testid="failing-ci-page">
+    <ScreenHeader title={t('dashboard.ci')} leading={<Icon name="code" />}
+      backLabel={t('dashboard.back')} onBack={() => openRoute('/dev')} />
+    <PageBody>
+      <QueryState query={source} errorLabel={t('ciPage.connectionError')} loadingLabel={t('ciPage.loading')}>
+        {() => connection?.status === 'ready'
+          ? <CiConnectedPanel key={connection.preferenceScope} connection={connection} />
+          : <div className="mx-auto flex min-h-[60dvh] w-full max-w-[608px] items-center px-5 py-8 text-center">
+            <EmptyState className="w-full"
+              illustration={<img alt="" aria-hidden="true" className="h-auto w-full max-w-[300px]"
+                width={600} height={548} src="/illustrations/github-connect.png" />}
+              title={<h2 className="text-xl font-semibold">{t('ciPage.connectTitle')}</h2>}
+              action={<button className="admin-button admin-button-primary min-h-11" type="button"
+                onClick={() => openRoute(connection?.appPath ?? '/admin/apps?query=GitHub')}>
+                {t(connection?.status === 'disconnected' ? 'ciPage.connect' : 'ciPage.manageConnection')}
+              </button>}>
+              {t(connection?.status === 'reconnect' ? 'ciPage.reconnect'
+                : connection?.status === 'unsupported' ? 'ciPage.unsupported' : 'ciPage.connectDescription')}
+            </EmptyState>
+          </div>}
+      </QueryState>
+    </PageBody>
+  </div>
 }

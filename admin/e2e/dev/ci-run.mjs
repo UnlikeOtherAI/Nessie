@@ -7,83 +7,118 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 
 const baseline = process.env.CI_PAGE_BASELINE === '1'
-const output = process.env.CI_PAGE_EVIDENCE_DIR ?? join(homedir(), '.nessie/testing/failing-ci', baseline ? 'before' : 'after')
+const output = process.env.CI_PAGE_EVIDENCE_DIR ?? join(homedir(), '.nessie/testing/github-ci', baseline ? 'before' : 'after')
 await mkdir(output, { recursive: true })
 const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 const errors = []
 const captures = []
 const capture = async (page, name) => {
-  await page.screenshot({ path: join(output, `${name}.png`), fullPage: true, animations: 'disabled' })
+  await page.screenshot({ path: join(output, name + '.png'), fullPage: true, animations: 'disabled' })
   captures.push(name)
+}
+const fixture = query => ADMIN_URL + '/e2e/dev/index.html?dashboard=full&page=ci&' + query
+const follow = async (page, names) => {
+  await page.getByRole('button', { name: /Choose repositories/ }).click()
+  const dialog = page.getByRole('dialog', { name: 'Repositories', exact: true })
+  await dialog.getByRole('searchbox').fill('UnlikeOtherAI')
+  for (const name of names) await dialog.getByRole('checkbox', { name, exact: true }).check()
+  return dialog
 }
 try {
   assert((await (await fetch(ADMIN_URL)).text()).includes('@vite/client'))
-  for (const width of [1280, 390, 1920]) {
-    const page = await browser.newPage({ viewport: { width, height: width === 1920 ? 720 : 900 }, locale: 'en-GB' })
+  for (const width of [1280, 390]) {
+    const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'en-GB' })
+    const page = await context.newPage()
     page.on('pageerror', error => errors.push(error.message))
-    await page.goto(`${ADMIN_URL}/e2e/dev/index.html?dashboard=full&page=dashboard`)
-    await page.getByTestId('dashboard-account').first().waitFor()
-    if (!baseline) assert.equal(await page.locator('.monitor-ci').count(), 0)
-    await capture(page, `fleet-${width}`)
-    await page.getByTestId('dashboard-computer-11111111-0000-4000-8000-000000000002').getByRole('button').first().click()
-    await page.getByRole('heading', { name: 'Top processes', exact: true }).waitFor()
-    if (!baseline) assert.equal(await page.locator('.monitor-ci').count(), 0)
-    await capture(page, `computer-${width}`)
-    if (!baseline) {
-      // On a phone return through the screen's real Back before choosing the menu row.
-      if (width === 390) await page.getByRole('button', { name: 'Back to Computers', exact: true }).click()
-      await page.getByTestId('dev-failing-ci').click()
+    if (baseline) {
+      await page.goto(fixture('ci=disconnected&state=first'))
       await page.getByTestId('failing-ci-page').waitFor()
+      await page.getByText('No computers connected.', { exact: false }).waitFor()
+      await capture(page, 'ci-disconnected-' + width)
+      await page.goto(fixture('ci=ready'))
       await page.locator('.ci-pull-link').waitFor()
-      assert.equal(await page.locator('.ci-pull-link').count(), 1, 'reports deduplicate by PR URL')
-      assert.equal(await page.locator('.ci-pull-link').getAttribute('href'), 'https://github.com/UnlikeOtherAI/Nessie/pull/100')
-      assert.equal(await page.locator('.monitor-machine').count(), 0)
-      assert.equal(await page.getByTestId('dev-failing-ci').getAttribute('aria-current'), 'page')
-      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
-      await capture(page, `ci-${width}`)
-      if (width === 1280) {
-        const reads = await page.evaluate(() => window.devFixture.monitorReads)
-        await page.evaluate(() => { document.querySelector('main').setAttribute('inert', '') })
-        await page.waitForTimeout(5500)
-        assert.equal(await page.evaluate(() => window.devFixture.monitorReads), reads, 'Covered CI page stops demand')
-        await page.evaluate(() => { document.querySelector('main').removeAttribute('inert') })
-        await page.waitForFunction(value => window.devFixture.monitorReads > value, reads, { timeout: 7000 })
-      }
-      await page.evaluate(() => { window.devFixture.monitorError = 403 })
-      await page.waitForFunction(() => !document.querySelector('.ci-pull-link'), null, { timeout: 8000 })
-      await capture(page, `ci-denied-${width}`)
-      await page.evaluate(() => { window.devFixture.monitorError = 0 })
-      await page.getByRole('button', { name: 'Try again', exact: true }).click()
-      await page.locator('.ci-pull-link').waitFor()
+      await capture(page, 'ci-connected-' + width)
+      await context.close()
+      continue
     }
-    await page.close()
-  }
-  if (!baseline) for (const [state, query, text] of [
-    ['empty', 'state=first', 'No computers connected.'],
-    ['private', 'accounts=readonly', 'GitHub readings are unavailable.'],
-    ['unavailable', 'readings=none', 'GitHub readings are unavailable.'],
-    ['clear', 'ci=clear', 'No failing checks reported.'],
-    ['signed-out', 'ci=signed_out', 'Sign in to GitHub on the computer'],
-    ['truncated', 'ci=truncated', 'Only the newest 30 pull requests were checked.'],
-    ['incomplete', 'ci=unavailable', 'Some GitHub readings are unavailable.'],
-  ]) for (const width of [1280, 390]) {
-    const page = await browser.newPage({ viewport: { width, height: 900 }, locale: 'en-GB' })
-    page.on('pageerror', error => errors.push(error.message))
-    await page.goto(`${ADMIN_URL}/e2e/dev/index.html?dashboard=full&page=ci&${query}`)
-    await page.getByTestId('failing-ci-page').waitFor()
-    await page.getByText(text, { exact: false }).first().waitFor()
-    if (['private', 'empty', 'unavailable', 'clear', 'signed-out'].includes(state)) {
-      assert.equal(await page.locator('.ci-pull-link').count(), 0)
+    await page.goto(ADMIN_URL + '/e2e/dev/index.html?dashboard=full&state=first&ci=disconnected')
+    await page.getByTestId('dev-failing-ci').click()
+    await page.getByRole('button', { name: 'Just connect to GitHub', exact: true }).waitFor()
+    assert.equal(await page.evaluate(() => window.devFixture.monitorReads), 0)
+    assert.equal(await page.getByTestId('dev-failing-ci').getAttribute('aria-current'), 'page')
+    await capture(page, 'ci-disconnected-' + width)
+    await page.getByRole('button', { name: 'Just connect to GitHub', exact: true }).click()
+    await page.waitForFunction(() => document.querySelector('main')?.dataset.fixturePath === '/admin/apps/github')
+    assert.equal(await page.locator('main').getAttribute('data-fixture-search'), '?connect=true')
+    await page.goto(fixture('ci=ready'))
+    await page.getByText('Choose repositories to follow', { exact: true }).waitFor()
+    assert.equal(await page.evaluate(() => window.githubCiFixture.reads.filter(read => read.path.endsWith('/pull-requests')).length), 0)
+    const dialog = await follow(page, ['UnlikeOtherAI/Nessie', 'UnlikeOtherAI/nessie-executor'])
+    await capture(page, 'ci-picker-' + width)
+    await dialog.getByRole('button', { name: 'Done', exact: true }).click()
+    await page.waitForFunction(() => document.querySelectorAll('.ci-pull-link').length === 6)
+    assert.equal(await page.getByLabel('Items per repository', { exact: true }).inputValue(), '3')
+    assert((await page.locator('.ci-pull-link').allTextContents()).every(text =>
+      text.includes('UnlikeOtherAI/Nessie') || text.includes('UnlikeOtherAI/nessie-executor')))
+    assert.equal(await page.evaluate(() => window.devFixture.monitorReads), 0)
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    await capture(page, 'ci-connected-' + width)
+    await page.getByLabel('Items per repository', { exact: true }).selectOption('1')
+    await page.waitForFunction(() => document.querySelectorAll('.ci-pull-link').length === 2)
+    for (const sort of ['oldest', 'repository', 'newest']) {
+      await page.getByLabel('Sort by', { exact: true }).selectOption(sort)
+      await page.waitForFunction(value => window.githubCiFixture.reads.some(read =>
+        read.path.endsWith('/pull-requests') && read.body.sort === value), sort)
+      await page.locator('.ci-pull-link').first().waitFor()
     }
-    await capture(page, `ci-${state}-${width}`)
     await page.reload()
-    await page.getByTestId('failing-ci-page').waitFor()
-    await page.close()
+    await page.waitForFunction(() => document.querySelectorAll('.ci-pull-link').length === 2)
+    assert.equal(await page.getByLabel('Items per repository', { exact: true }).inputValue(), '1')
+    await page.goto(fixture('ci=ready&ciTeam=team-b'))
+    await page.getByText('Choose repositories to follow', { exact: true }).waitFor()
+    assert.equal(await page.getByLabel('Items per repository', { exact: true }).inputValue(), '3')
+    await page.goto(fixture('ci=ready'))
+    await page.waitForFunction(() => document.querySelectorAll('.ci-pull-link').length === 2)
+    await page.evaluate(() => { window.githubCiFixture.error = 503 })
+    await page.getByRole('button', { name: 'Refresh', exact: true }).click()
+    await page.getByText('Could not read GitHub checks.', { exact: false }).waitFor()
+    assert.equal(await page.locator('.ci-pull-link').count(), 0)
+    await capture(page, 'ci-read-error-' + width)
+    await page.evaluate(() => { window.githubCiFixture.error = 0 })
+    await page.getByRole('button', { name: 'Retry', exact: true }).click()
+    await page.waitForFunction(() => document.querySelectorAll('.ci-pull-link').length === 2)
+    await page.getByRole('button', { name: /Choose repositories/ }).click()
+    const picker = page.getByRole('dialog', { name: 'Repositories', exact: true })
+    for (const name of ['UnlikeOtherAI/Nessie', 'UnlikeOtherAI/nessie-executor']) {
+      await picker.getByRole('checkbox', { name, exact: true }).uncheck()
+    }
+    await picker.getByRole('button', { name: 'Done', exact: true }).click()
+    await page.getByText('Choose repositories to follow', { exact: true }).waitFor()
+    await page.reload()
+    await page.getByText('Choose repositories to follow', { exact: true }).waitFor()
+    await context.close()
+  }
+  if (!baseline) for (const state of ['reconnect', 'unsupported', 'error', 'clear', 'partial']) {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'en-GB' })
+    const page = await context.newPage()
+    page.on('pageerror', error => errors.push(error.message))
+    await page.goto(fixture('ci=' + state))
+    if (state === 'clear' || state === 'partial') {
+      const picker = await follow(page, ['UnlikeOtherAI/Nessie'])
+      await picker.getByRole('button', { name: 'Done', exact: true }).click()
+      await page.getByText(state === 'clear' ? 'No failing checks in your selected repositories.'
+        : 'Some repositories could not be checked. Refresh to try again.', { exact: true }).waitFor()
+    } else await page.getByText(state === 'error' ? 'Could not read this team’s GitHub connection.'
+      : state === 'reconnect' ? 'Reconnect your GitHub account to read its checks.'
+        : 'This GitHub connection does not offer repository and pull request search. Open Apps to choose a supported GitHub connection.',
+    { exact: false }).waitFor()
+    await capture(page, 'ci-' + state + '-1280')
+    await context.close()
   }
   assert.deepEqual(errors, [])
   await writeFile(join(output, 'manifest.json'), JSON.stringify({ baseline, captures }, null, 2))
-  console.log(`Failing CI journeys passed: ${output}`)
+  console.log('GitHub CI journeys passed: ' + output)
 } catch (error) {
   console.error(admin.output().slice(-4000))
   throw error
