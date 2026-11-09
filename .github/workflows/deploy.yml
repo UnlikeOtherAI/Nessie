@@ -232,10 +232,12 @@ jobs:
           build-args: |
             ${{ matrix.build-args }}
             VITE_SENTRY_DSN=${{ matrix.name == 'admin' && secrets.NESSIE_SENTRY_DSN || '' }}
+            VITE_SENTRY_RELEASE=${{ needs.gate.outputs.sha }}
           tags: ${{ steps.repo.outputs.prefix }}-${{ matrix.name }}:${{ needs.gate.outputs.sha }}
           secrets: |
             "deep_agent_read_token=${{ secrets.DEEP_AGENT_READ_TOKEN }}"
             "remember_read_token=${{ secrets.REMEMBER_READ_TOKEN }}"
+            "sentry_auth_token=${{ secrets.NESSIE_SENTRY_AUTH_TOKEN }}"
           # Scoped per image so the three matrix legs don't evict each other.
           cache-from: type=gha,scope=${{ matrix.name }}
           cache-to: type=gha,mode=max,scope=${{ matrix.name }}
@@ -438,6 +440,18 @@ jobs:
           bash "$RUNNER_TEMP/ssh-retry.sh" --stdin-var DEEPWATER_EVENTS_SECRET -- \
             ssh -i ~/.ssh/id_ed25519 "$DEPLOY_USER@$DEPLOY_HOST" \
               'cd /srv/nessie && bash infrastructure/compose/set-deepwater-events-secret.sh'
+
+      - name: Configure server error reporting
+        env:
+          NESSIE_SERVER_SENTRY_DSN: ${{ secrets.NESSIE_SERVER_SENTRY_DSN }}
+        run: |
+          if [ ! -f infrastructure/compose/set-sentry-dsn.mjs ]; then
+            echo "::notice::This verified tree predates server error reporting configuration."
+            exit 0
+          fi
+          bash "$RUNNER_TEMP/ssh-retry.sh" --stdin-var NESSIE_SERVER_SENTRY_DSN -- \
+            ssh -i ~/.ssh/id_ed25519 "$DEPLOY_USER@$DEPLOY_HOST" \
+              'cd /srv/nessie && node infrastructure/compose/set-sentry-dsn.mjs'
 
       - name: Configure GitHub board-source credentials
         env:

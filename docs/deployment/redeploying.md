@@ -33,6 +33,11 @@ the verified branch commit rather than the main commit used for its tag.
 An unlabelled local image leaves the value unknown; a failed metadata read
 stops deployment. Existing claims are never backfilled with a later revision.
 
+Server error reporting uses `NESSIE_SERVER_SENTRY_DSN` from Actions Secrets.
+Deploy sends it over SSH stdin to `set-sentry-dsn.mjs`, which atomically updates
+the host-only Compose environment without printing it. An empty secret removes
+that setting. See [error reporting](../standards/error-reporting.md).
+
 ## Redeploying a new version
 
 **Automatic (default):** a push to `main` or a completed `CI` run for `main`

@@ -33,6 +33,8 @@ await initializeLocalization()
 
 ReactDOM.createRoot(document.getElementById('root')!, {
   onUncaughtError: (error) => reportError(error, 'react'),
+  onCaughtError: (error) => reportError(error, 'react'),
+  onRecoverableError: (error) => reportError(error, 'react'),
 }).render(
   <React.StrictMode>
     <AppProvider renderTeamOpening={(message) => <TeamOpeningCard message={message} />} />
