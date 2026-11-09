@@ -388,5 +388,42 @@
     "unconfirmed": "Aucun échec trouvé dans les dépôts qui ont pu être vérifiés.",
     "clear": "Aucune vérification en échec dans les dépôts sélectionnés.",
     "updated": "Mis à jour {{time}}"
+  },
+  "newSession": {
+    "action": "Nouvelle session",
+    "title": "Nouvelle session Codex",
+    "description": "Codex travaille sur {{computer}} en votre nom, dans le dossier que vous choisissez. Votre assistant personnel la démarre et vous la suivez ici.",
+    "folder": "Dossier",
+    "path": "Sous-dossier",
+    "pathPlaceholder": "Facultatif, par exemple apps/web",
+    "pathHint": "Dans {{folder}}. Laissez vide pour travailler directement dans {{folder}}.",
+    "prompt": "Que doit faire Codex ?",
+    "promptPlaceholder": "Décrivez la tâche, à quoi ressemble le travail terminé et s’il faut ouvrir une pull request.",
+    "start": "Démarrer",
+    "retry": "Réessayer",
+    "starting": "Démarrage de Codex sur {{computer}}…",
+    "waitingApproval": "Votre assistant personnel a besoin de votre approbation avant de démarrer Codex. Approuvez-la dans la conversation.",
+    "openConversation": "Ouvrir la conversation",
+    "openAgents": "Ouvrir les agents de l’ordinateur",
+    "sendFailed": "Le démarrage n’a pas atteint Nessie. Réessayez — il ne démarrera pas deux fois.",
+    "message": "Démarre une session Codex sur {{computer}} dans {{folder}} avec la tâche ci-dessous. Je la suivrai dans Dev, inutile donc de la surveiller.\n\n{{prompt}}",
+    "unavailable": {
+      "computer_offline": "Les nouvelles sessions Codex nécessitent que cet ordinateur soit en ligne.",
+      "computer_paused": "Cet ordinateur est en pause et n’accepte pas de nouvelles sessions. Reprenez-le sur l’ordinateur pour en démarrer une.",
+      "coding_sessions_off": "Les sessions de programmation ne sont pas activées sur cet ordinateur, une session Codex ne peut donc pas démarrer ici.",
+      "codex_missing": "Codex n’est pas configuré sur cet ordinateur, une session Codex ne peut donc pas démarrer ici.",
+      "roots_missing": "Cet ordinateur n’a aucun dossier configuré pour les sessions de programmation, une session Codex ne peut donc pas démarrer ici.",
+      "assistant_no_access": "Votre assistant personnel ne peut pas encore utiliser cet ordinateur. Ajoutez-le dans l’onglet Agents de l’ordinateur, puis réessayez.",
+      "assistant_busy": "Votre assistant personnel est occupé dans sa conversation. Réessayez quand il aura terminé."
+    },
+    "refused": {
+      "coding_session_root_unknown": "Cet ordinateur ne propose plus {{folder}}. Choisissez un autre dossier.",
+      "coding_session_root_unavailable": "{{folder}} n’est pas disponible sur cet ordinateur pour le moment.",
+      "coding_session_path_invalid": "Ce sous-dossier n’existe pas dans {{folder}}.",
+      "coding_session_quota_exceeded": "Cet ordinateur exécute déjà autant de sessions qu’il le permet. Fermez-en une et réessayez.",
+      "outcome_unknown": "Nessie n’a pas pu savoir si Codex a démarré. Consultez la conversation avant de réessayer.",
+      "not_started": "Codex n’a pas démarré. Votre assistant personnel explique pourquoi dans sa conversation.",
+      "other": "Codex n’a pas démarré. Votre assistant personnel explique pourquoi dans sa conversation."
+    }
   }
 }
