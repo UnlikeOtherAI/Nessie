@@ -4,6 +4,67 @@ The production goal remains active. No final PR, production promotion, signed
 candidate installation or positive native execution journey is established by
 this record. Source checkpoint reports retain their original verification limits.
 
+## Atomic process-loss recovery, 9 November 2026
+
+Public `d872913b9ce59fb2f84a4a6b1633015c90cf1bb6` fixes the actual original
+outbox process-loss transition. Its cancellation and requeue UPDATEs share one
+SQLite transaction, and worker notification uses the outermost after-commit
+hook. The original global effect classification and physical field updates
+remain intact.
+
+The regression uncovered a second defect: a deferred foreign-key COMMIT failure
+left the original Node SQLite connection's transaction open. Each actual
+connection now reuses Effect's existing SQLite cleanup owner while retaining
+the original routing locks. Failed cleanup refuses reuse until a later
+acquisition completes rollback on that same connection. No database is reopened,
+failed row edited or uncertain transaction retried. An uncertain response after
+actual COMMIT remains a failure and publishes no successful worker notification.
+
+On Maxis, Windows 11, Node 24.19.0, pnpm 10.22.0 and TypeScript 5.9.3:
+
+| Check | Observed result |
+| --- | --- |
+| Public source/protocol/support/CLI builds | Six tasks passed |
+| Runtime Turbo suite | 155 passed, zero skips; nine new SQL/fault cases |
+| Packaged engine Turbo suite | 14 passed, zero skips |
+| Source-producer Turbo suite | 11 passed, zero skips |
+| Privacy-source Turbo suite | 14 passed, zero skips |
+| Ordinary composite | 470 inputs; 77 contracts; zero implementations |
+| Separate package-interface SQL probes | Success, second-UPDATE and COMMIT failure passed |
+| Scoped source/fixture lint and public guide Markdown | Passed |
+| Markdown structure gate | 1337 tracked documents passed |
+
+The nine cases cover the complete effect/status matrix, second-UPDATE failure,
+outer commit notification, outer rollback, savepoint rollback, actual deferred
+foreign-key COMMIT failure, interruption, cleanup failure across acquisitions
+and an uncertain committed response. The separate probes confirmed unchanged
+physical rows after both failures and a successful later transaction on the
+same connection. Failed rows, triggers and databases remain in the external
+fixture root; no fixture was reset to obtain a pass.
+
+Compilers stayed serial at 5120 MiB or less; runners used at most 512 MiB.
+The isolated `DATABASE_URL` was exported; these checks ran no PostgreSQL tests.
+The ten-family manifest has 349 extraction and 48 privacy operations, with
+combined SHA-256
+`82d36e1ffe2c0110ae71356f84128e48ed3ac2c8a6f5c917669b427c3e47482b`.
+Frozen legacy producer evidence and the privacy transformations are unchanged.
+Logs/probes use `process-loss-*` in the qualification artifact directories and
+are copied to
+`D:\BuildArtifacts\nessie\t3-7a4698a9-verification\process-loss-20261109`,
+including the initial failures.
+
+This does not produce lifecycle authority. Original recovery mutates runtime
+projections/events before its final outbox transition; shell import and shutdown
+preparation also write state. Those complete original actions still require
+independently observed targets and current authority. The existing graph Scope,
+Layer memo map and owned SQLite destination must remain shared. Production
+`open`, actual host activation and signed installed journeys remain unfinished.
+
+No new private API/worker compiler, PostgreSQL, Rust/native, provider, browser,
+signed installation or production journey ran for this change. Packaged Node 22
+remains unqualified. The private indexed executor pin remains
+`7bfc7da24ecc5908004c367e6f21121ad3c83bd8`.
+
 ## Selected original Claude host, 9 November 2026
 
 Public `8c8288e750e27c9698ff2c1d8c3a6505d8b62c62` adds the actual original

@@ -657,3 +657,14 @@ executing composition and prove passive reads do not require it. An ordinary
 package-interface activation probe must refuse that missing owner before SQL or
 provider construction. These tests establish no enrolled positive recovery
 authority; see the [lifecycle contract](../../../executor/docs/t3-lifecycle-authority.md).
+
+The same runtime gate exercises the actual original global process-loss SQL
+transition: the complete effect/status matrix, second-UPDATE and COMMIT failure,
+outer/savepoint rollback, interruption and notification after the outermost
+commit. It preserves external failed fixture databases and proves transaction
+ordering rather than enrolled recovery permission. Run source-engine, composite
+declaration and request-source checks after changing the extraction manifest.
+Connection-interface fault cases cover cleanup failure across acquisitions and
+an uncertain response after actual COMMIT. They must retain failure, avoid
+transaction retries and allow reuse only after cleanup succeeds on the same
+connection. See [the qualification record](../t3-integration-qualification.md#atomic-process-loss-recovery-9-november-2026).
