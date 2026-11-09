@@ -14,7 +14,9 @@ import { buildVisibleAgentWhere } from '@nessie/db'
 import { registerAgentDeleteRoutes } from '../src/routes/agent-delete.js'
 import { updateAgentAvatar } from '@nessie/team-admin'
 
-import { deleteAgent } from '../src/services/agent-delete.js'
+import { createLocalHumanAuthorityFixture } from './fixtures/local-human-authority.js'
+
+import { deleteAgent as deleteUnpreparedAgent } from '../src/services/agent-delete.js'
 
 /**
  * Deleting an agent, against a real database.
@@ -29,6 +31,9 @@ import { deleteAgent } from '../src/services/agent-delete.js'
  * `onDelete: NoAction` knowledge-space foreign key and the `@unique` mailbox
  * constraint are all database facts.
  */
+
+const deleteAgent = async (prisma: PrismaClient, actor: AuthorizedActionContext, id: string) =>
+  deleteUnpreparedAgent(prisma, await createLocalHumanAuthorityFixture(prisma).prepare(actor), id)
 
 const suite = 'd7b2'
 const orgId = `00000000-0000-4000-8000-${suite}00000001`
@@ -273,7 +278,7 @@ dbTest('an agent in another organisation is not found', async () => {
       ...actorFor(adminUserId, 'admin'),
       tenant: { organizationId: parseOrganizationId(projectId), teamId: parseTeamId(teamId) },
     }
-    assert.equal((await deleteAgent(prisma, stranger, agentId)).kind, 'not_found')
+    assert.equal((await deleteUnpreparedAgent(prisma, stranger, agentId)).kind, 'not_found')
     const row = await prisma.agent.findUniqueOrThrow({ where: { id: agentId } })
     assert.equal(row.deletedAt, null)
   })
@@ -289,7 +294,7 @@ const withDeleteRoute = async (
   registerAgentDeleteRoutes(app, {
     prisma,
     realtimeHub: { publishWs: async () => undefined },
-    requireActorContext: () => state.actor,
+    requireActorContext: createLocalHumanAuthorityFixture(prisma).install(app, () => state.actor),
     requireUserActor: () => true,
   } as never)
   try {

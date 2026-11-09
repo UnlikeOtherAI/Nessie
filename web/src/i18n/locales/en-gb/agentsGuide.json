@@ -170,7 +170,7 @@
   },
   "delete": {
     "title": "Delete an agent",
-    "text": "<strong>Settings</strong> → <strong>Delete this agent</strong> → <strong>Delete agent</strong>. It is removed from every channel, its schedules are deleted and any run in progress is cancelled. Its past work stays in the record."
+    "text": "Open <strong>Admin</strong> → <strong>Agents</strong> in the agent’s team. You can delete your own agents; organisation owners and admins can also delete shared agents. Use the row’s delete button, or open the agent → <strong>Settings</strong> → <strong>Delete this agent</strong> → <strong>Delete agent</strong>. It is removed from every channel, its schedules are deleted and any run in progress is cancelled. Its past work stays in the record."
   },
   "words": {
     "title": "What the words mean",

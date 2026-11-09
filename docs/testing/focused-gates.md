@@ -480,7 +480,7 @@ gate, with the hosted-mode test encryption ring exported as described in
 [testing](../standards/testing.md); see [DeepWater](../standards/deepwater.md).
 The same task on `@nessie/runtime` and `@nessie/worker` verifies independent stages and verified early-summary receipts.
 
-Agent/dashboard route responsibilities and the retained Documents owner follow [route size boundaries](../standards/route-size-boundaries.md); the focused `test:route-size-boundaries` Turbo gate and `lint:size-boundaries` static checks preserve normal prerequisites. DB build metadata stays with its cached outputs; see [incremental build cache](../standards/build-and-release.md#database-incremental-build-cache).
+Agent/dashboard route responsibilities and the retained Documents owner follow [route size boundaries](../standards/route-size-boundaries.md); the focused `test:route-size-boundaries` Turbo gate and `lint:size-boundaries` static checks preserve normal prerequisites. DB build metadata stays with its cached outputs; see [incremental build cache](../standards/build-and-release.md#database-incremental-build-cache). Agent deletion uses `DATABASE_URL=… pnpm exec turbo run test:agent-delete --filter=@nessie/api --concurrency=1`. It covers original UOA request authority, copied/revoked custody refusal, system and sibling-team protection, local ownership, capability revocation and site-agent deletion. Manually delete an owned agent through Admin → Agents and confirm it disappears after reloading.
 
 The same API gate includes `agent-detail-authority-postgres.test.ts`: a listed
 UOA agent must open through `GET /api/agents/:agentId` with the request's original

@@ -13,6 +13,7 @@ import { createAgentRecord, listAgentsPage, listAgentConversationsForUser,
   loadConversationForUser, startAgentConversation } from '@nessie/team-admin'
 import { createNativeKnowledgeProvider } from '@nessie/knowledge'
 import { resolveKnowledgeSpaceTeamId } from '@nessie/db'
+import { registerAgentDeleteRoutes } from '../src/routes/agent-delete.js'
 import { registerAgentIndexRoutes } from '../src/routes/agent-index.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -129,6 +130,14 @@ databaseTest('the UOA agent offered by the list opens with original custody and 
   registerAgentIndexRoutes(app, {
     prisma, requireActorContext: () => actor,
   } as unknown as Parameters<typeof registerAgentIndexRoutes>[1])
+  registerAgentDeleteRoutes(app, {
+    prisma, requireActorContext: () => actor, requireUserActor: () => true,
+    realtimeHub: { publishWs: async () => undefined },
+  } as unknown as Parameters<typeof registerAgentDeleteRoutes>[1])
+  const removable = await prisma.agent.create({ data: {
+    name: 'Extra coordinator', organizationId: organization.id, teamId: team.id, ownerUserId: user.id,
+  } })
+  const remove = (id = removable.id) => app.inject({ method: 'DELETE', url: `/api/agents/${id}` })
   const detail = await app.inject({ url: `/api/agents/${agent.id}` })
   assert.equal(detail.statusCode, 200, detail.body)
   assert.equal(detail.json().data.id, agent.id)
@@ -175,7 +184,10 @@ databaseTest('the UOA agent offered by the list opens with original custody and 
   assert.equal(viewerSatisfiesBasis([basis[0]!], memberViewer), false, 'discovery cannot read protected content')
   assert.equal(viewerSatisfiesBasis([basis[2]!], memberViewer), true, 'public content does not require joining')
   assert.equal((await app.inject({ url: `/api/agents/${foreignAgent.id}` })).statusCode, 404)
+  assert.equal((await remove(foreignAgent.id)).statusCode, 404)
+  assert.equal((await remove(systemAgent.id)).statusCode, 403)
   actor = JSON.parse(JSON.stringify(originalActor))
+  assert.equal((await remove()).statusCode, 403, 'copied identity cannot delete an agent')
   // Serializing an actor cannot recreate its admission receipt. Missing custody
   // is unavailable rather than a refusal, so no read answers from the copy.
   const unavailable = (error: unknown) => error instanceof AgentAccessUnavailableError
@@ -192,8 +204,14 @@ databaseTest('the UOA agent offered by the list opens with original custody and 
   assert.equal((await app.inject({ url: `/api/agents/${agent.id}` })).statusCode, 404)
   actor = originalActor
   await prisma.uoaAssuranceCredential.update({ where: { id: credentialId }, data: { revokedAt: new Date() } })
+  assert.equal((await remove()).statusCode, 403, 'revoked custody cannot delete an agent')
+  assert.equal((await prisma.agent.findUniqueOrThrow({ where: { id: removable.id } })).deletedAt, null)
   await refuseSystemConversation(originalActor)
   assert.equal((await app.inject({ url: `/api/agents/${agent.id}` })).statusCode, 404)
+  await prisma.uoaAssuranceCredential.update({ where: { id: credentialId }, data: { revokedAt: null } })
+  const deleted = await remove()
+  assert.equal(deleted.statusCode, 204, deleted.body)
+  assert.ok((await prisma.agent.findUniqueOrThrow({ where: { id: removable.id } })).deletedAt)
   assert.equal(await prisma.organizationMember.count({ where: { organizationId: organization.id } }), 0)
   assert.equal(await prisma.teamMember.count({ where: { teamId: team.id } }), 0)
 })
