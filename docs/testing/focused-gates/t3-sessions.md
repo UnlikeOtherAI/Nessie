@@ -11,6 +11,9 @@ cancellation; it does not run Claude or prove native/provider authority. See
 The runtime gate also checks the shared original Claude queue and controls,
 actual SDK descriptor handoff, denied callback/MCP hosts and parent-scope
 retirement for both factories; see [runner composition](../../../executor/docs/claude-original-runner.md).
+Selected Claude construction adds actual application/derived privacy canaries,
+explicit-image/home and cross-instance refusal, shared assembly and packaged
+JSON provenance checks; see [the host contract](../../../executor/docs/claude-selected-host.md).
 
 API and worker dependency declaration boundaries use `turbo run
 test:build-declarations --filter=@nessie/api --concurrency=1`, with the isolated
