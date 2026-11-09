@@ -8,6 +8,7 @@ import { BrowserControlBar } from '../BrowserControlBar'
 import { browserControlState, isLiveBrowserSession } from '../browser-control-state'
 import { useBrowserCanvas } from '../useBrowserCanvas'
 import { BrowserWindowLights } from './BrowserWindowLights'
+import { useBrowserNames } from './useBrowserNames'
 import {
   readBrowserPipPreference,
   writeBrowserPipPreference,
@@ -65,8 +66,9 @@ export const BrowserPip = ({
   // ends the claim wherever it was taken.
   const control = useBrowserControl(sessionId)
   const state = browserControlState(session.data, { controlling: true })
-  const agent = session.data?.agentName ?? agentName
-  const owner = session.data?.agentId === null || agent === null ? t('direct.you') : agent
+  const direct = session.data?.agentId === null || (session.data === undefined && agentName === null)
+  const agent = direct ? null : session.data?.agentName ?? agentName ?? t('common.agent')
+  const names = useBrowserNames(agent)
   const portrait = canvas.viewport !== null && canvas.viewport.height > canvas.viewport.width
 
   const choose = (next: BrowserPipPreference): void => {
@@ -97,9 +99,9 @@ export const BrowserPip = ({
     <div className="browser-pip-dock">
       {mounted.card ? (
         <OverlayCard className="browser-pip-face" onClosed={() => settle('card')} open={target === 'card'}>
-          <section aria-label={t('pip.region', { agent: owner })} className="browser-pip">
+          <section aria-label={names.title} className="browser-pip">
             <button
-              aria-label={t('pip.open', { agent: owner })}
+              aria-label={names.open}
               className="browser-pip-picture"
               onClick={onOpen}
               type="button"
@@ -128,14 +130,14 @@ export const BrowserPip = ({
       {mounted.pill ? (
         <OverlayCard className="browser-pip-face" onClosed={() => settle('pill')} open={target === 'pill'}>
           <button
-            aria-label={t('pip.restore', { agent: owner })}
+            aria-label={names.restore}
             className="browser-pip-pill"
             data-controller={state.controller}
             onClick={() => choose('shown')}
             type="button"
           >
             <span aria-hidden="true" className="browser-control-bar-mark" />
-            <span className="browser-pip-pill-label">{t('pip.region', { agent: owner })}</span>
+            <span className="browser-pip-pill-label">{names.title}</span>
             <Icon name="chevronUp" size="xs" />
           </button>
         </OverlayCard>

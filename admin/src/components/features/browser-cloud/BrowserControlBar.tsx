@@ -42,8 +42,13 @@ export const BrowserControlBar = ({
     : state.controller === 'you' && stopped && onReconnect
       ? { label: t('viewer.reconnect'), onSelect: onReconnect, tone: 'primary' }
     : state.controller === 'you'
-      ? { label: t('viewer.handBack'), onSelect: onHandBack, tone: 'secondary' }
+      ? {
+          label: agentName ? t('handoff.handBackTo', { agent: agentName }) : t('viewer.handBack'),
+          onSelect: onHandBack,
+          tone: 'secondary',
+        }
       : {
+          hint: agentName ? t('control.takeHint', { agent: agentName }) : undefined,
           label: state.controller === 'youElsewhere' ? t('control.takeHere') : t('viewer.takeControl'),
           onSelect: onTake,
           tone: 'secondary',
@@ -60,6 +65,7 @@ export const BrowserControlBar = ({
             event.stopPropagation()
             button.onSelect()
           }}
+          title={'hint' in button ? button.hint : undefined}
           type="button"
         >
           {button.label}

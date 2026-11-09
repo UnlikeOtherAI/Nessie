@@ -33,7 +33,7 @@ try {
     await page.getByText('Ada has control').waitFor()
     await page.screenshot({ path: resolve(evidence, 'miniature-1280.png') })
     await page.getByRole('button', { name: 'Preview window controls' }).hover()
-    await page.getByRole('button', { name: 'Close preview' }).waitFor({ state: 'visible' })
+    await page.getByRole('button', { name: 'Hide preview' }).waitFor({ state: 'visible' })
     await page.waitForTimeout(400)
     await card.screenshot({ path: resolve(evidence, 'miniature-lights.png') })
     await page.getByRole('button', { name: 'Minimise preview' }).click()
@@ -51,7 +51,7 @@ try {
     const sockets = await page.evaluate(() => window.__browserPip.inputs.length)
     assert.equal(sockets, 0, 'the miniature never sends a gesture')
     await page.getByRole('button', { name: 'Preview window controls' }).hover()
-    await page.getByRole('button', { name: 'Close preview' }).click()
+    await page.getByRole('button', { name: 'Hide preview' }).click()
     await card.waitFor({ state: 'detached' })
     assert.equal(await pill.count(), 0, 'closing leaves nothing in the corner')
     await context.close()
@@ -122,7 +122,8 @@ try {
     await page.locator('.floating-browser img').waitFor()
     await page.waitForTimeout(1_000)
     const frame = page.getByTestId('float-frame')
-    for (const [width, height] of [[360, 230], [460, 290], [560, 350], [680, 430], [820, 520], [460, 290], [300, 190]]) {
+    const steps = [[360, 230], [460, 290], [560, 350], [680, 430], [820, 520], [460, 290], [300, 190]]
+    for (const [width, height] of steps) {
       await frame.evaluate((element, size) => {
         element.style.transition = 'width 600ms cubic-bezier(0.22, 1, 0.36, 1), height 600ms cubic-bezier(0.22, 1, 0.36, 1)'
         element.style.width = `${size.width}px`
@@ -151,7 +152,7 @@ try {
     await frame.getByRole('tab', { name: /Getting started/, selected: true }).waitFor()
     await page.waitForTimeout(1_400)
     await frame.screenshot({ path: resolve(evidence, `window-driving-${platform}.png`) })
-    await frame.getByRole('button', { name: 'Hand back' }).first().click()
+    await frame.getByRole('button', { name: 'Hand back to Ada' }).first().click()
     await frame.getByText('Ada has control').first().waitFor()
     await context.close()
   }

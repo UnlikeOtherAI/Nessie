@@ -187,7 +187,8 @@
     "closing": "Browser wird geschlossen.",
     "closesIn": "Wird in {{time}} geschlossen.",
     "keeping": "Wird verlängert…",
-    "continue": "Fortsetzen"
+    "continue": "Fortsetzen",
+    "keepFailed": "Der Browser konnte nicht offen gehalten werden."
   },
   "lastState": {
     "seen": "Zuletzt gesehen: {{date}}",
@@ -284,24 +285,28 @@
     }
   },
   "control": {
-    "you": "Sie haben die Steuerung",
-    "youElsewhere": "Sie steuern in einem anderen Fenster",
+    "you": "Du hast die Steuerung",
+    "youElsewhere": "Du steuerst in einem anderen Fenster",
     "agent": "{{agent}} hat die Steuerung",
     "someone": "Jemand anderes steuert",
     "nobody": "Niemand steuert",
     "viewOnly": "Nur ansehen",
     "closed": "Browser geschlossen",
-    "takeHere": "Hier übernehmen"
+    "takeHere": "Hier übernehmen",
+    "takeFailed": "Die Steuerung konnte nicht übernommen werden.",
+    "takeHint": "{{agent}} wartet, bis du zurückgibst."
   },
   "pip": {
     "region": "Browser von {{agent}}",
     "open": "Browser von {{agent}} öffnen",
     "restore": "Browser von {{agent}} anzeigen",
     "windowControls": "Steuerung des Vorschaufensters",
-    "close": "Vorschau schließen",
+    "close": "Vorschau ausblenden",
     "minimise": "Vorschau minimieren",
     "popOut": "In eigenem Fenster öffnen",
     "waiting": "Warte auf das erste Bild…",
-    "tabs": "Tabs"
+    "tabs": "Tabs",
+    "openOwn": "Deinen Browser öffnen",
+    "restoreOwn": "Deinen Browser anzeigen"
   }
 }

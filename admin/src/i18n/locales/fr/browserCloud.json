@@ -187,7 +187,8 @@
     "closing": "Le navigateur se ferme.",
     "closesIn": "Fermeture dans {{time}}.",
     "keeping": "Prolongation…",
-    "continue": "Continuer"
+    "continue": "Continuer",
+    "keepFailed": "Impossible de garder le navigateur ouvert."
   },
   "lastState": {
     "seen": "Vu le {{date}}",
@@ -291,17 +292,21 @@
     "nobody": "Personne n’a le contrôle",
     "viewOnly": "Lecture seule",
     "closed": "Navigateur fermé",
-    "takeHere": "Prendre le contrôle ici"
+    "takeHere": "Prendre le contrôle ici",
+    "takeFailed": "Impossible de prendre le contrôle.",
+    "takeHint": "{{agent}} attend que vous lui rendiez le contrôle."
   },
   "pip": {
     "region": "Navigateur de {{agent}}",
     "open": "Ouvrir le navigateur de {{agent}}",
     "restore": "Afficher le navigateur de {{agent}}",
     "windowControls": "Commandes de la fenêtre d’aperçu",
-    "close": "Fermer l’aperçu",
+    "close": "Masquer l’aperçu",
     "minimise": "Réduire l’aperçu",
     "popOut": "Ouvrir dans sa propre fenêtre",
     "waiting": "En attente de la première image…",
-    "tabs": "Onglets"
+    "tabs": "Onglets",
+    "openOwn": "Ouvrir votre navigateur",
+    "restoreOwn": "Afficher votre navigateur"
   }
 }

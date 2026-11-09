@@ -15,6 +15,7 @@ import { browserCountdown, formatCountdown } from '../session-countdown'
 import { useBrowserCanvas } from '../useBrowserCanvas'
 import { FloatingBrowserTabs } from './FloatingBrowserTabs'
 import { FloatingBrowserToolbar } from './FloatingBrowserToolbar'
+import { useBrowserNames } from './useBrowserNames'
 import { useFrameTint } from './useFrameTint'
 
 /** How long a closed browser's window stays to say so before it goes. */
@@ -65,15 +66,21 @@ export const FloatingBrowser = ({ frame, onEnded, sessionId, visibilityDocument 
   const tint = useFrameTint(canvas.picture)
   const keepAlive = useKeepBrowserAlive(sessionId)
   const [askTeamShare, setAskTeamShare] = useState(false)
+  const [keepFailed, setKeepFailed] = useState(false)
   const [now, setNow] = useState(() => Date.now())
   const direct = session.data?.agentId === null
-  const agent = session.data?.agentName ?? null
-  const owner = direct ? t('direct.you') : agent ?? t('common.agent')
+  const agent = direct ? null : session.data?.agentName ?? t('common.agent')
+  const names = useBrowserNames(agent)
   const canDrive = state.controller === 'you' && canvas.connected && !canvas.inputStopped
   const ended = session.data !== undefined && !state.live
   const resumed = session.data?.runId === null
   const countdown = browserCountdown(resumed ? session.data?.expiresAt : null, now)
   const needsTeamShare = direct && session.data?.sessionKind === 'team' && !control.teamShareConfirmed
+  // This window says why a press failed itself: the app's toast would appear
+  // in the window behind it.
+  const teamShareRefused = control.error instanceof ApiClientError
+    && control.error.code === 'CLOUD_BROWSER_TEAM_SHARE_UNCONFIRMED'
+  const takeFailed = control.error !== null && control.error !== undefined && !teamShareRefused
 
   useEffect(() => {
     if (!resumed || !session.data?.expiresAt) return undefined
@@ -88,10 +95,8 @@ export const FloatingBrowser = ({ frame, onEnded, sessionId, visibilityDocument 
   // The server refuses an unconfirmed team sign-in wherever it is attempted;
   // that refusal is answered with the same question.
   useEffect(() => {
-    if (control.error instanceof ApiClientError && control.error.code === 'CLOUD_BROWSER_TEAM_SHARE_UNCONFIRMED') {
-      setAskTeamShare(true)
-    }
-  }, [control.error])
+    if (teamShareRefused) setAskTeamShare(true)
+  }, [teamShareRefused])
 
   const take = (): void => {
     canvas.resumeInput()
@@ -132,10 +137,12 @@ export const FloatingBrowser = ({ frame, onEnded, sessionId, visibilityDocument 
           <div className="fb-row-inner">
             <div className="fb-top" data-tauri-drag-region={frame.kind === 'desktop' ? true : undefined}>
               <span className="fb-title" data-tauri-drag-region={frame.kind === 'desktop' ? true : undefined}>
-                {t('pip.region', { agent: owner })}
+                {names.title}
               </span>
               <div className="fb-top-tabs">
-                <FloatingBrowserTabs canDrive={canDrive} pageUrl={canvas.pageUrl} send={canvas.send} tabs={canvas.tabs} />
+                <FloatingBrowserTabs
+                  canDrive={canDrive} pageUrl={canvas.pageUrl} send={canvas.send} tabs={canvas.tabs}
+                />
               </div>
             </div>
           </div>
@@ -153,7 +160,7 @@ export const FloatingBrowser = ({ frame, onEnded, sessionId, visibilityDocument 
         {canvas.picture ? (
           <BrowserCanvasSurface
             canDrive={canDrive}
-            label={direct ? t('direct.yourBrowser') : t('viewer.agentBrowser', { agent: owner })}
+            label={agent === null ? t('direct.yourBrowser') : t('viewer.agentBrowser', { agent })}
             picture={canvas.picture}
             send={canvas.send}
             viewport={canvas.viewport ?? session.data?.viewport ?? null}
@@ -166,12 +173,22 @@ export const FloatingBrowser = ({ frame, onEnded, sessionId, visibilityDocument 
         </div>
         {countdown?.warning ? (
           <div className="fb-notice" role="status">
-            <span>{countdown.expired ? t('preview.closing') : t('preview.closesIn', { time: formatCountdown(countdown.secondsLeft) })}</span>
+            <span>
+              {keepFailed ? t('preview.keepFailed')
+                : countdown.expired ? t('preview.closing')
+                  : t('preview.closesIn', { time: formatCountdown(countdown.secondsLeft) })}
+            </span>
             <button className="admin-button admin-button-primary admin-button-compact" disabled={keepAlive.isPending}
-              onClick={() => keepAlive.mutate()} type="button">
+              onClick={() => {
+                setKeepFailed(false)
+                keepAlive.mutate(undefined, { onError: () => setKeepFailed(true) })
+              }} type="button">
               {keepAlive.isPending ? t('preview.keeping') : t('preview.continue')}
             </button>
           </div>
+        ) : null}
+        {takeFailed && !countdown?.warning ? (
+          <div className="fb-notice" role="alert">{t('control.takeFailed')}</div>
         ) : null}
         {askTeamShare ? (
           <div className="fb-notice fb-notice--question" role="alertdialog" aria-label={t('direct.teamShare.title')}>

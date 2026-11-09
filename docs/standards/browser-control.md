@@ -152,6 +152,12 @@ fixture is shared by TypeScript and guest Go regression tests; the worker verifi
 filtered reference-to-node mapping, private metadata omission, and older-guest
 refusal. This fixture uses no Browserbase session or user browser profile.
 
+## Watching and taking over
+
+The conversation's miniature of a live browser, its pop-out window and the
+one control line every face of the browser shares follow
+[watching a live browser](browser-watching.md).
+
 ## Cloud and private browser transport invariants
 
 Agents drive a real Chromium in the cloud (Browserbase) as well as the one the executor runs on a person's machine (phase 1 shipped 2026-09-02). The browser verbs are the executor's own closed grammar reused verbatim under their own `requiresExplicitGrant` key; connection scope follows the surface that accepted the key; and because browser-hours are money, release is fused to `updateRunStatus` while a reaper stops strays by calling Browserbase. Those invariants, their rationale and the as-built deltas (§5a) live in [docs/plans/2026-09-02-browserbase-cloud-browsers.md](../plans/2026-09-02-browserbase-cloud-browsers.md) — read it before touching this.
