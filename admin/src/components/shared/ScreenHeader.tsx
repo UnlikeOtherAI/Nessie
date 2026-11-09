@@ -24,7 +24,7 @@ import { titleInputFrame, titleInputHandlers, type PageHeaderTitleInput } from '
 import { useAdminContentFrame } from './AdminContentFrame'
 import { RenameableTitle, type TitleRename } from './RenameableTitle'
 import { useHelpRailHeader } from './HelpRailHeaderContext'
-import { useSiteAgentDrawer, useSiteAgentHelp } from '../../providers/site-agent-context'
+import { useSiteAgentDrawer, useSiteAgentHelp, useSiteAgentRail } from '../../providers/site-agent-context'
 
 // The one header every screen renders (docs/navigation/overview.md §9, plan §4.9).
 //
@@ -113,15 +113,18 @@ export const ScreenHeader = ({
 }: ScreenHeaderProps) => {
   const { t } = useTranslation('common')
   const siteAgent = useSiteAgentDrawer()
-  const openHelpRail = useHelpRailHeader()
+  const helpRail = useHelpRailHeader()
   const location = useLocation()
-  const hasHelp = useSiteAgentHelp(location.pathname) || Boolean(openHelpRail)
-  const showHelp = siteAgent?.enabled ? () => siteAgent.show(hasHelp ? siteAgent.mode : 'chat') : openHelpRail
-  const actions: PageHeaderAction[] | undefined = showHelp && role === 'screen'
+  const rail = useSiteAgentRail(location.pathname)
+  const hasHelp = useSiteAgentHelp(location.pathname) || Boolean(helpRail)
+  const toggleHelp = siteAgent?.enabled
+    ? () => rail.open ? rail.close() : siteAgent.show(hasHelp ? siteAgent.mode : 'chat')
+    : helpRail ? () => helpRail.open ? helpRail.close() : helpRail.show() : null
+  const actions: PageHeaderAction[] | undefined = toggleHelp && role === 'screen'
     ? [...suppliedActions ?? [], { id: 'site-agent-help',
       label: t(siteAgent?.enabled ? 'siteAgent.chat' : 'helpRail.show'),
       icon: siteAgent?.enabled && !hasHelp ? 'message' : 'circleHelp',
-      compact: true, trailing: true, priority: 0, onSelect: showHelp }]
+      compact: true, trailing: true, priority: 0, onSelect: toggleHelp }]
     : suppliedActions
   const navigate = useOpenRoute()
   const shell = useShellState()

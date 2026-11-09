@@ -166,7 +166,7 @@ export const HelpRailLayout = ({ children, onClose, onOpen, open, rail, wide }: 
   <div className="flex h-full min-h-0 min-w-0">
     {/* Keep this bounded column when Help moves to the shared site-agent rail:
         the page body's own scrolling depends on it. */}
-    <HelpRailHeaderContext.Provider value={onOpen}>
+    <HelpRailHeaderContext.Provider value={{ open, show: onOpen, close: onClose }}>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">{children}</div>
     </HelpRailHeaderContext.Provider>
     {globalRail ? <div data-nessie-site-agent-ignore hidden>{rail}</div> : wide ? (

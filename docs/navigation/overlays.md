@@ -12,8 +12,8 @@ modal, or the attachment viewer opened from inside one — a screenshot in the
 thought-process dialog, or a file in the ticket dialog's Attachments or its
 comments, `useAttachmentViewer(token, { blocking: true })` — since two modals
 tie on layer and Back and the one beneath would win). App update decisions
-also use blocking so the shared Help/assistant rail cannot sit above their
-scrim or intercept the update decision. Each
+and the Clients trial introduction also use blocking so the shared Help/assistant
+rail cannot sit above their scrim or intercept the decision. Each
 kind has one layer, one Back precedence and one motion, declared
 once in `navigation/overlay.ts` and mirrored as tokens:
 
