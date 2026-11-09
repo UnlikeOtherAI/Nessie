@@ -12,4 +12,3 @@ URL does not add that coverage. After deployment, verify the signed-in Admin →
 AI models → organisation policy “AI on people's own computers” reads and saves
 through `/api/settings/scoped`; the fixture does not establish that live flow.
 See [scoped-settings authority](../../standards/scoped-settings.md).
-
