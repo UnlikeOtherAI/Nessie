@@ -4,6 +4,65 @@ The production goal remains active. No final PR, production promotion, signed
 candidate installation or positive native execution journey is established by
 this record. Source checkpoint reports retain their original verification limits.
 
+## Recovery failures remain failures, 9 November 2026
+
+Public `3af14d53064a2928d392b29206eaf04007aa5f09` removes the protected
+original recovery service's best-effort success conversions. Failed settings
+reads now return `ProviderRuntimeRecoveryError` at `read-settings` before
+projection selection or mutation. Shutdown preparation retains a selected
+projection/enqueue failure with its thread, and defects remain failures. The
+original project policy, restart planner, deterministic IDs and concurrency of
+two remain. In-flight work is interrupted and joined; a continuation already
+committed by another iteration remains durable. This is no whole-action
+transaction or lifecycle grant.
+
+On Maxis/Windows 11, Node 24.19.0, pnpm 10.22.0 and TypeScript 5.9.3:
+
+| Check | Observed result |
+| --- | --- |
+| Public source/protocol/support/CLI build | Six tasks passed |
+| Runtime Turbo gate | 175 passed, zero skips |
+| Engine/producer/privacy-source gates | 14 / 11 / 14 passed, zero skips |
+| Ordinary composite | 470 inputs; 77 contracts; zero implementations |
+| Package-interface probe | Refused unavailable inputs; rows unchanged |
+| Scoped source/fixture lint, caps, whitespace | Passed |
+
+The eight new runtime cases use the actual original recovery service, SQLite,
+event sink and outbox with synthetic settings/projection inputs. They cover
+unavailable settings, disabled/empty/eligible selections, original IDs and
+idempotence, projection errors/defects, real SQL refusal, joined concurrent
+rollback and provider cleanup. Preparation failure still closes providers,
+skips subsequent reconciliation and retains failed lifecycle completion.
+
+Outside the test runner, the ordinary `Recovery.make` interface refused all
+three entry points on unavailable settings, selected no projections and
+preserved every physical outbox field. A disabled setting completed preparation.
+The retained fixture database and probe use the source ACL helper with synthetic
+inputs; no installed graph or positive lifecycle authority was established.
+
+The initial test invocation used an invalid public-root package filter and ran
+no tests. Later failures exposed two fixture mistakes: a nine-family digest was
+used for the ten-family package, and synthetic settings omitted original
+defaults. Both were corrected and the affected suites passed. Initial logs and
+failed databases remain under
+`D:\BuildArtifacts\nessie\t3-7a4698a9-verification\recovery-failures-20261109`.
+
+The real Markdown CLI reports 66 preexisting style findings across the four
+touched guides: five public and 61 private, with zero introduced. Their complete
+style checks remain unqualified. The project structure gate passed for all
+1337 tracked documents.
+
+The ten-family source digest is
+`41a396ba4f86dc1ad6fd4305cac1ef0c73dcfc02104b89003166523347d03e31`;
+extraction has 361 operations and privacy has 48. Compilers ran serially with
+heaps at most 5120 MiB; runners used at most 512 MiB. The isolated
+`DATABASE_URL` was exported; no PostgreSQL tests ran. Native inputs were
+unchanged, so no native build/check/install was run for this correction.
+No fresh private API/worker compiler, browser/provider, signed installation or
+production flow ran. Packaged Node 22 and the complete lifecycle permission
+producer remain unqualified. Production `open` still refuses; indexed executor
+`7bfc7da24ecc5908004c367e6f21121ad3c83bd8` remains unchanged.
+
 ## Observed process-loss row plans, 9 November 2026
 
 Public `d50d7244acd58261e56761cd646290a0300b9c3d` adds the actual original

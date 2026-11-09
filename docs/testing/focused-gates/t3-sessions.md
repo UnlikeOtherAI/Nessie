@@ -658,6 +658,17 @@ package-interface activation probe must refuse that missing owner before SQL or
 provider construction. These tests establish no enrolled positive recovery
 authority; see the [lifecycle contract](../../../executor/docs/t3-lifecycle-authority.md).
 
+The runtime gate also calls the actual original recovery service over SQLite,
+event sink and outbox with synthetic settings/projection inputs. Unavailable
+settings must refuse before any recovery selection or write. Selected projection
+failures, defects and real enqueue SQL failures must not become successful
+shutdown preparation. Check original disabled/empty selections, project policy,
+deterministic IDs and enqueue idempotence. A failed parallel preparation must
+interrupt and join its in-flight writer transaction. The lifecycle must still
+close providers, skip later reconciliation and retain the failure. These checks
+do not establish atomicity across already committed continuations or positive
+whole-action authority.
+
 The same runtime gate exercises the actual original global process-loss SQL
 transition: the complete effect/status matrix, second-UPDATE and COMMIT failure,
 outer/savepoint rollback, interruption and notification after the outermost
