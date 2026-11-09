@@ -4,6 +4,42 @@ The production goal remains active. No final PR, production promotion, signed
 candidate installation or positive native execution journey is established by
 this record. Source checkpoint reports retain their original verification limits.
 
+## Complete legacy-shell conditional action, 9 November 2026
+
+The original importer now prepares its complete repair/import input over the
+same graph, writer connection, scope and memo map. The required lifecycle owner
+receives its opaque plan; consumption rechecks the complete input and applies
+the shared original writer atomically. Finite deadlines reach actual SQLite
+steps and COMMIT while permitting rollback cleanup. The dedicated lifecycle
+gate covers these actions without rerunning unrelated runtime cases.
+
+On Maxis/Windows 11, Node 24.19.0 and TypeScript 5.9.3, six public build tasks,
+61 lifecycle tests, 14 engine/package tests, 11 producer tests and 14 privacy-source
+tests passed with zero skips. The broader 216-test runtime pass preceded the
+final exact event-owner check; all 61 lifecycle cases passed after that fix,
+including a collision between two selected threads. The package runs exposed
+stale expected digests and then a nine-family/ten-family fixture mix-up; the
+corrected ten-family engine gate passed.
+Strict NodeNext/Bundler consumers, scoped lint, line caps and whitespace passed.
+Compilers used at most 5120 MiB and runners at most 512 MiB.
+
+Outside the test runner, the ordinary
+`makeSessionEngineGraphWithAdapters.legacyShells` interface prepared a synthetic
+legacy thread without changing its projection, persisted the original import
+and refused replay. The retained database and result are under
+`C:/Users/ondre/.local/state/nessie-verification/t3-7a4698a9/legacy-shell-plan-20261109`.
+The first probe had an incorrect package-resolution location; the corrected
+probe used the normal executor package dependency.
+
+These are conditional component checks with synthetic inputs and owners.
+No enrolled native observer or backend lifecycle grant exists for this action.
+No PostgreSQL, native build, signing, installation, provider or production flow
+ran. Production `open` remains refused; the executor gitlink is not advanced.
+The extraction has 412 operations, SHA-256
+`34b21f0b3db130c89eccc77e297ccb33b3c3426db99a5c3975ed08509a5db2e2`;
+the ten-family package digest is
+`3d00b1e01c6fe38014384bcc20f2bb23351bfd3cb942811ccebe9f735713218b`.
+
 ## Execution-provider self-review, 9 November 2026
 
 Public `8420b6de5bfe60e9e569dbad2798c4ae92d96455` is pushed. Selected

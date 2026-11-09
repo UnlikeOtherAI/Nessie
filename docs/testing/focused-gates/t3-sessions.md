@@ -3,6 +3,14 @@
 Root's observed compiler, migration and focused test results, with their exact
 limits, are recorded in [combined qualification](../t3-integration-qualification.md).
 
+`test:t3-session-lifecycle` on `@nessie/executor` runs the actual original
+legacy-shell plans, process-loss transactions, recovery failures and whole
+shutdown preparation. Export `DATABASE_URL` and an external
+`T3_RUNTIME_FIXTURE_ROOT`; run through Turbo with concurrency one after the
+current public build. The complete `test:t3-session-runtime` and engine gates
+remain the wider regressions. Synthetic fixture owners supply no production
+lifecycle permission; see [the lifecycle contract](../../../executor/docs/t3-lifecycle-authority.md).
+
 `test:t3-session-claude-sdk` on `@nessie/t3-session-source` builds the source
 package, then exercises the pinned original SDK through a real Node echo
 subprocess. It covers encoder capture, ACK ordering, token bounds and joined
