@@ -162,6 +162,17 @@
   --duration-base: 200ms;
   --easing-standard: ease;
   --desktop-window-control-inactive: #b8b8b8;
+  /* A window's three lights, wherever Nessie draws them: the desktop frame's
+     own controls and the browser miniature's. */
+  --window-light-close: #ff5f57;
+  --window-light-minimize: #febc2e;
+  --window-light-zoom: #28c840;
+  /* Text over a page's own colour, which no theme chooses: the popped-out
+     browser's chrome takes the colour of the page it frames. */
+  --chrome-ink-on-dark: rgb(255 255 255 / 0.94);
+  --chrome-ink-on-dark-soft: rgb(255 255 255 / 0.62);
+  --chrome-ink-on-light: rgb(20 20 22 / 0.92);
+  --chrome-ink-on-light-soft: rgb(20 20 22 / 0.56);
   --desktop-window-layout-scale: 0.5;
   /* Navigation motion. The numbers live in admin/src/navigation/motion.ts
      and are mirrored here for the static poses; a test pins them equal. */
@@ -1975,15 +1986,15 @@ html[data-desktop-platform='linux'] #root {
 }
 
 .desktop-window-control--close {
-  background: #ff5f57;
+  background: var(--window-light-close);
 }
 
 .desktop-window-control--minimize {
-  background: #febc2e;
+  background: var(--window-light-minimize);
 }
 
 .desktop-window-control--maximize {
-  background: #28c840;
+  background: var(--window-light-zoom);
 }
 
 .desktop-window-controls--inactive .desktop-window-control {
@@ -2368,6 +2379,717 @@ html[data-desktop-platform='linux'] #root {
 
 .overlay-card {
   pointer-events: auto;
+}
+
+/* ── The browser's miniature and its window of its own ─────────────────────
+   One live browser, three sizes: the miniature in the conversation's corner
+   (`BrowserPip`), the pill it minimises to, and a popped-out window
+   (`FloatingBrowser`) that grows its chrome as it is given room. Every change
+   of size or face fades and unfolds; reduced motion makes each one instant. */
+
+/* The slot lies over the message area without taking a pointer from it, and
+   measures it: it is the miniature's container, never an ancestor of the
+   messages, so nothing in the conversation answers to its size. */
+.browser-pip-slot {
+  position: absolute;
+  z-index: var(--layer-card);
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 12px;
+  inset: 0;
+  pointer-events: none;
+  container-type: inline-size;
+}
+
+/* Both faces share the corner, so a minimise is a cross-fade in place. */
+.browser-pip-dock {
+  display: grid;
+  align-items: end;
+  justify-items: end;
+}
+
+/* A conversation squeezed narrow by its side panels keeps its words. */
+@container (max-width: 520px) {
+  .browser-pip-dock {
+    display: none;
+  }
+}
+
+.browser-pip-dock > .browser-pip-face {
+  grid-area: 1 / 1;
+}
+
+.browser-pip {
+  position: relative;
+  width: clamp(208px, 34cqi, 288px);
+  overflow: hidden;
+  border: 1px solid var(--sep);
+  border-radius: var(--radius-md);
+  background: var(--main);
+  box-shadow: 0 14px 36px var(--scrim), 0 1px 3px var(--scrim-weak);
+}
+
+.browser-pip-picture {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: var(--overlay-weak);
+  cursor: pointer;
+}
+
+.browser-pip-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  transition: transform 320ms var(--nav-easing), filter 200ms ease;
+  user-select: none;
+}
+
+/* A phone-shaped page is shown whole rather than cropped to its header. */
+.browser-pip-image--contain {
+  object-fit: contain;
+}
+
+.browser-pip-picture:hover .browser-pip-image,
+.browser-pip-picture:focus-visible .browser-pip-image {
+  filter: brightness(0.94);
+  transform: scale(1.015);
+}
+
+.browser-pip-waiting {
+  display: grid;
+  height: 100%;
+  place-items: center;
+  padding: 12px;
+  color: var(--tx3);
+  font-size: 12px;
+}
+
+.browser-pip-expand {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--scrim-strong);
+  color: var(--on-accent);
+  opacity: 0;
+  transform: translate3d(0, 3px, 0);
+  transition: opacity 160ms ease, transform 220ms var(--nav-easing);
+}
+
+.browser-pip-picture:hover .browser-pip-expand,
+.browser-pip-picture:focus-visible .browser-pip-expand {
+  opacity: 1;
+  transform: none;
+}
+
+.browser-pip-bar {
+  min-height: 40px;
+  padding: 6px 6px 6px 10px;
+  border-top: 1px solid var(--sep);
+}
+
+.browser-pip-pill {
+  display: inline-flex;
+  max-width: 260px;
+  height: 34px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid var(--sep);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--main) 90%, transparent);
+  box-shadow: 0 8px 22px var(--scrim);
+  color: var(--tx);
+  font-size: 12px;
+  cursor: pointer;
+  backdrop-filter: blur(14px) saturate(1.4);
+  transition: box-shadow 160ms ease, transform 220ms var(--nav-easing);
+}
+
+.browser-pip-pill:hover {
+  box-shadow: 0 10px 28px var(--scrim);
+  transform: translate3d(0, -1px, 0);
+}
+
+.browser-pip-pill-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The one quiet dot that unfolds into the window's lights. */
+.browser-window-lights {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  height: 24px;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 7px;
+  border-radius: 999px;
+  transition: background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.browser-window-lights-dot {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--on-accent) 90%, transparent);
+  box-shadow: 0 0 0 1px var(--scrim), 0 1px 4px var(--scrim);
+  cursor: pointer;
+  transition:
+    opacity 140ms ease,
+    transform 200ms var(--nav-easing),
+    width 220ms var(--nav-easing);
+}
+
+.browser-window-lights .browser-window-lights-set {
+  flex: 0 0 auto;
+  min-width: 0;
+  max-width: 0;
+  gap: 7px;
+  overflow: hidden;
+  padding-left: 0;
+  opacity: 0;
+  transition: max-width 240ms var(--nav-easing), opacity 160ms ease;
+}
+
+.browser-window-lights-set .desktop-window-control {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  font-size: 8px;
+  transform: scale(0.4);
+  transition:
+    transform 220ms var(--nav-easing),
+    background-color 120ms ease,
+    filter 120ms ease;
+}
+
+.browser-window-lights-set .desktop-window-control:nth-child(2) {
+  transition-delay: 30ms;
+}
+
+.browser-window-lights-set .desktop-window-control:nth-child(3) {
+  transition-delay: 60ms;
+}
+
+.browser-window-lights:is(:hover, :focus-within, [data-open='true']) {
+  background: color-mix(in srgb, var(--main) 80%, transparent);
+  box-shadow: 0 0 0 1px var(--sep), 0 4px 14px var(--scrim);
+  backdrop-filter: blur(12px) saturate(1.4);
+}
+
+.browser-window-lights:is(:hover, :focus-within, [data-open='true']) .browser-window-lights-dot {
+  width: 0;
+  opacity: 0;
+  transform: scale(0.3);
+}
+
+.browser-window-lights:is(:hover, :focus-within, [data-open='true']) .browser-window-lights-set {
+  max-width: 64px;
+  opacity: 1;
+}
+
+.browser-window-lights:is(:hover, :focus-within, [data-open='true']) .desktop-window-control {
+  transform: scale(1);
+}
+
+.browser-window-lights:is(:hover, :focus-within, [data-open='true']) .desktop-window-control:hover {
+  transform: scale(1.12);
+}
+
+/* Who has control, and the button that changes it — every face shares it. */
+.browser-control-bar {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  color: var(--tx2);
+  font-size: 12px;
+}
+
+.browser-control-bar-label {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.browser-control-bar-action {
+  flex: none;
+}
+
+.browser-control-bar-mark {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 999px;
+  background: var(--tx3);
+  transition: background-color 200ms ease, box-shadow 200ms ease;
+}
+
+[data-controller='agent'] .browser-control-bar-mark {
+  background: var(--accent);
+  animation: browser-control-working 1.8s ease-in-out infinite;
+}
+
+[data-controller='you'] .browser-control-bar-mark {
+  background: var(--success);
+}
+
+[data-controller='youElsewhere'] .browser-control-bar-mark {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--success);
+}
+
+[data-controller='someone'] .browser-control-bar-mark {
+  background: var(--warning);
+}
+
+@keyframes browser-control-working {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 var(--accent-soft);
+  }
+
+  50% {
+    box-shadow: 0 0 0 4px var(--accent-soft);
+  }
+}
+
+/* The popped-out window. Its chrome arrives with the room for it. */
+.browser-float-body {
+  margin: 0;
+  overflow: hidden;
+  background: var(--main);
+}
+
+.browser-float-root {
+  height: 100vh;
+}
+
+.floating-browser {
+  --fb-ink: var(--tx);
+  --fb-ink-soft: var(--tx3);
+  --fb-surface: var(--fb-tint, var(--main));
+
+  position: relative;
+  z-index: calc(var(--layer-stack) + 1);
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--fb-surface);
+  color: var(--fb-ink);
+  container: floating-browser / size;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+.floating-browser[data-ink='light'] {
+  --fb-ink: var(--chrome-ink-on-dark);
+  --fb-ink-soft: var(--chrome-ink-on-dark-soft);
+}
+
+.floating-browser[data-ink='dark'] {
+  --fb-ink: var(--chrome-ink-on-light);
+  --fb-ink-soft: var(--chrome-ink-on-light-soft);
+}
+
+.fb-chrome {
+  flex: none;
+  background: color-mix(in srgb, var(--fb-surface) 94%, transparent);
+  transition: background-color 200ms ease;
+  backdrop-filter: saturate(1.5) blur(18px);
+}
+
+/* A row of chrome folds to nothing and fades; crossing its size unfolds it. */
+.fb-row {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows 280ms var(--nav-easing),
+    opacity 180ms ease,
+    visibility 0s linear 280ms;
+}
+
+.fb-row-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.fb-top {
+  display: grid;
+  height: 38px;
+  align-items: center;
+  padding: 0 10px;
+}
+
+/* Nessie Desktop's window: the top row is its title bar at every size, and
+   it leaves the window's own lights their room. */
+.floating-browser[data-frame='desktop'] .fb-row--top {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.floating-browser[data-frame='desktop'] .fb-top {
+  height: var(--topbar-h);
+  padding-left: 80px;
+}
+
+.floating-browser[data-frame='desktop']:is([data-platform='windows'], [data-platform='linux']) .fb-top {
+  padding-left: calc(12px + 76.8px + 12px);
+}
+
+.fb-title,
+.fb-top-tabs {
+  grid-area: 1 / 1;
+  min-width: 0;
+  transition: opacity 180ms ease, transform 240ms var(--nav-easing);
+}
+
+.fb-title {
+  overflow: hidden;
+  color: var(--fb-ink);
+  font-size: 12px;
+  font-weight: var(--font-weight-semibold);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fb-top-tabs {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(0, 4px, 0);
+}
+
+.fb-tabs {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+}
+
+.fb-tab {
+  display: flex;
+  min-width: 72px;
+  height: 28px;
+  flex: 0 1 200px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 10px 0 6px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--fb-ink-soft);
+  font-size: 12px;
+  transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+
+.fb-tab:not(:disabled):hover {
+  background: color-mix(in srgb, var(--fb-ink) 8%, transparent);
+  color: var(--fb-ink);
+}
+
+.fb-tab[data-active='true'] {
+  background: color-mix(in srgb, var(--fb-ink) 12%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fb-ink) 8%, transparent);
+  color: var(--fb-ink);
+}
+
+.fb-tab-mark {
+  display: grid;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  place-items: center;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--fb-ink) 16%, transparent);
+  color: var(--fb-ink);
+  font-size: 9px;
+  font-weight: var(--font-weight-bold);
+}
+
+.fb-tab-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fb-toolbar-row {
+  display: flex;
+  height: 40px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+}
+
+.fb-toolbar {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 6px;
+}
+
+.fb-nav {
+  display: flex;
+  flex: none;
+  gap: 2px;
+}
+
+.fb-icon-button {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--fb-ink);
+  transition: background-color 140ms ease, opacity 140ms ease;
+}
+
+.fb-icon-button:not(:disabled):hover {
+  background: color-mix(in srgb, var(--fb-ink) 10%, transparent);
+}
+
+.fb-icon-button:disabled {
+  opacity: 0.38;
+}
+
+.fb-address {
+  display: flex;
+  min-width: 0;
+  height: 28px;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 7px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fb-ink) 8%, transparent);
+  color: var(--fb-ink-soft);
+  font-size: 12px;
+  text-align: left;
+  transition: background-color 140ms ease, box-shadow 140ms ease;
+}
+
+button.fb-address:not(:disabled):hover {
+  background: color-mix(in srgb, var(--fb-ink) 12%, transparent);
+}
+
+form.fb-address {
+  padding: 0;
+}
+
+.fb-address-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fb-address-host {
+  color: var(--fb-ink);
+}
+
+.fb-address-input {
+  width: 100%;
+  height: 100%;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--main);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+  color: var(--tx);
+  font: inherit;
+  outline: none;
+}
+
+.fb-address[data-invalid='true'] .fb-address-input {
+  box-shadow: 0 0 0 2px var(--danger-border);
+}
+
+.fb-control {
+  flex: 0 1 auto;
+  color: var(--fb-ink-soft);
+}
+
+/* Beside the address the line keeps to its mark and button until the window
+   is wide enough to say it in words. */
+.fb-control .browser-control-bar-label {
+  max-width: 0;
+  opacity: 0;
+  transition: max-width 260ms var(--nav-easing), opacity 180ms ease;
+}
+
+.fb-stage {
+  position: relative;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  transition: box-shadow 200ms ease;
+}
+
+.floating-browser[data-driving='true'] .fb-stage {
+  box-shadow: inset 0 0 0 2px var(--success);
+}
+
+.floating-browser[data-ended='true'] .fb-stage {
+  opacity: 0.55;
+  transition: opacity 400ms ease;
+}
+
+.fb-stage-note {
+  display: grid;
+  height: 100%;
+  margin: 0;
+  place-items: center;
+  padding: 16px;
+  color: var(--fb-ink-soft);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* Small, the window is the page: who has control rises on a pointer. */
+.fb-hover-bar {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  left: 8px;
+  display: flex;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(0, 6px, 0);
+  transition: opacity 180ms ease, transform 240ms var(--nav-easing);
+}
+
+.fb-hover-bar > .browser-control-bar {
+  max-width: 100%;
+  padding: 4px 4px 4px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--main) 86%, transparent);
+  box-shadow: 0 0 0 1px var(--sep), 0 6px 20px var(--scrim);
+  backdrop-filter: blur(14px) saturate(1.4);
+}
+
+.floating-browser:hover .fb-hover-bar,
+.fb-hover-bar:focus-within {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+
+.fb-notice {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  display: flex;
+  max-width: calc(100% - 24px);
+  align-items: center;
+  gap: 10px;
+  padding: 6px 6px 6px 12px;
+  border-radius: 12px;
+  background: var(--main);
+  box-shadow: 0 0 0 1px var(--sep), 0 8px 24px var(--scrim);
+  color: var(--tx);
+  font-size: 12px;
+  transform: translateX(-50%);
+}
+
+.fb-notice--question {
+  width: min(340px, calc(100% - 24px));
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 12px;
+}
+
+.fb-notice-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+/* Wider: Back, Forward, Reload and the address arrive. */
+@container floating-browser (min-width: 440px) and (min-height: 260px) {
+  .fb-row--toolbar {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  .fb-hover-bar {
+    display: none;
+  }
+}
+
+/* Larger still: the tabs line up along the top, and the line says who has
+   control in words. */
+@container floating-browser (min-width: 640px) and (min-height: 400px) {
+  .fb-row--top {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  .fb-title {
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(0, -4px, 0);
+  }
+
+  .fb-top-tabs {
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+  }
+
+  .fb-control .browser-control-bar-label {
+    max-width: 220px;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .browser-pip-dock *,
+  .floating-browser,
+  .floating-browser * {
+    animation: none !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
 }
 
 .mobile-tabbar {

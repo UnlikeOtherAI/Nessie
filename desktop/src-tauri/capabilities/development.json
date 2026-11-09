@@ -4,7 +4,8 @@
   "description": "Development-only permissions for the local Nessie Desktop window",
   "windows": [
     "main",
-    "document-*"
+    "document-*",
+    "browser-*"
   ],
   "remote": {
     "urls": [

@@ -282,5 +282,26 @@
       "removal": "Es bleibt, bis du oder ein Inhaber oder Admin der Organisation den Team-Browser mit Abmelden und zurücksetzen in dieser Browser-Spalte zurücksetzt.",
       "confirm": "Mit dem Team teilen"
     }
+  },
+  "control": {
+    "you": "Sie haben die Steuerung",
+    "youElsewhere": "Sie steuern in einem anderen Fenster",
+    "agent": "{{agent}} hat die Steuerung",
+    "someone": "Jemand anderes steuert",
+    "nobody": "Niemand steuert",
+    "viewOnly": "Nur ansehen",
+    "closed": "Browser geschlossen",
+    "takeHere": "Hier übernehmen"
+  },
+  "pip": {
+    "region": "Browser von {{agent}}",
+    "open": "Browser von {{agent}} öffnen",
+    "restore": "Browser von {{agent}} anzeigen",
+    "windowControls": "Steuerung des Vorschaufensters",
+    "close": "Vorschau schließen",
+    "minimise": "Vorschau minimieren",
+    "popOut": "In eigenem Fenster öffnen",
+    "waiting": "Warte auf das erste Bild…",
+    "tabs": "Tabs"
   }
 }

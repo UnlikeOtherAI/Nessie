@@ -452,10 +452,13 @@ export const SURFACES: Surface[] = [
 // are, not as an exemption: it is a whole OS window holding one document, so
 // there is no stack to push onto, no tab bar to light and nowhere for a Back
 // to return to. Its in-shell twin — the same document opened into the pane —
-// is the Knowledge row below, and that one is fully classified.
+// is the Knowledge row below, and that one is fully classified. A browser
+// popped out of a conversation is the same kind of window: one live browser
+// above the others, whose in-shell twin is the conversation's Browser column.
 export const OUTSIDE_STACK_PATHS = [
   '/team-archived',
   '/bootstrap',
+  '/browser-window/:sessionId',
   '/documents/:spaceId/:pageId',
   '/newsletter/unsubscribe/:token',
   '/newsletter/subscribe/:formId',

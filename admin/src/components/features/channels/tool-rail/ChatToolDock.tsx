@@ -12,6 +12,7 @@ import { useViewport } from '../../../../hooks/useViewport'
 import { useNavigationLayout } from '../../../../navigation/mobile-shell'
 import { AgentScreenPanel } from '../../browser-cloud/AgentScreenPanel'
 import { AgentConversationsPanel } from '../../agents/conversations/AgentConversationsPanel'
+import { ChatBrowserPip } from './ChatBrowserPip'
 import { ChatToolRail } from './ChatToolRail'
 import {
   anyConversationRunning,
@@ -47,6 +48,11 @@ type ChatToolDockProps = {
   activeChannelId: string | null
   /** The conversation on screen, so its own row is never the reason for a dot. */
   activeThreadId: string | null
+  /**
+   * A run is working in this conversation — when an agent is most likely to
+   * open a browser, so the miniature looks for one sooner.
+   */
+  agentWorking?: boolean
   onClose: () => void
   onToggle: (tool: ChatToolId) => void
   openTool: ChatToolId | null
@@ -55,6 +61,8 @@ type ChatToolDockProps = {
    * column.
    */
   otherPanelOpen: boolean
+  /** Where the conversation sets aside room for the browser's miniature. */
+  pipSlot?: HTMLElement | null
   /**
    * This tool is open because the URL says so, not because the rail was
    * pressed — the single-column doorway. A screen the reader navigated to is
@@ -112,6 +120,7 @@ export const ChatToolDock = ({
   embedded = false,
   activeChannelId,
   activeThreadId,
+  agentWorking = false,
   agents,
   hideConversations,
   onClose,
@@ -119,6 +128,7 @@ export const ChatToolDock = ({
   onToggle,
   openTool,
   otherPanelOpen,
+  pipSlot = null,
   routed,
   selectedAgent,
   selfBrowser = false,
@@ -147,7 +157,19 @@ export const ChatToolDock = ({
   // does *not* close the tool, because a window resize is not a decision and
   // must not erase what the reader chose.
   const crowded = otherPanelOpen && !atLeast['2xl'] && !routed
-  const browserOpen = browserEnabled && openTool === 'browser' && !crowded
+  // Full screen covers everything, so it never needs the column's room: a
+  // request from the miniature (Take control, or opening it while the column
+  // is crowded out) and a full screen already open both hold the panel up.
+  const [fullscreenRequest, setFullscreenRequest] = useState<{ claim: boolean; sessionId: string } | null>(null)
+  const [panelFullscreen, setPanelFullscreen] = useState(false)
+  const browserOpen = browserEnabled && openTool === 'browser'
+    && (!crowded || panelFullscreen || fullscreenRequest !== null)
+  // Retired only once full screen is up, so a crowded column is never
+  // dropped in the moment between the request and the full screen.
+  useEffect(() => {
+    if (panelFullscreen) setFullscreenRequest(null)
+  }, [panelFullscreen])
+  const clearFullscreenRequest = useCallback(() => setFullscreenRequest(null), [])
   // Existing conversation links keep working after the DM doorway moves.
   const conversationsOpen = selectedAgent !== null
     && (conversationsEnabled || routed) && openTool === 'conversations' && !crowded
@@ -155,9 +177,11 @@ export const ChatToolDock = ({
   // Watching wants a fresh answer; a rail dot does not, and a layout with no
   // rail wants none at all. Both callers share one query key, so a
   // conversation with the column open polls once, quickly.
+  // While a run works here, the miniature has to appear when its browser
+  // does; at rest the rail's dot can afford to be a little behind.
   const sessions = useThreadBrowserSessions(threadId, {
     enabled: browserEnabled && (browserOpen || !single),
-    refetchInterval: browserOpen ? WATCHING_POLL_MS : RAIL_POLL_MS,
+    refetchInterval: browserOpen || agentWorking ? WATCHING_POLL_MS : RAIL_POLL_MS,
   })
   // This agent's session, not the newest in the thread: the panel is per
   // agent, and a room with several agents must not hand one agent's browser
@@ -217,9 +241,28 @@ export const ChatToolDock = ({
           allowCookieImport={allowCookieImport}
           embedded={embedded}
           agent={selectedAgent}
+          fullscreenRequest={fullscreenRequest}
           onClose={onClose}
+          onFullscreenChange={setPanelFullscreen}
+          onFullscreenRequestHandled={clearFullscreenRequest}
           sessionId={liveSessionId}
           threadId={threadId}
+        />
+      ) : null}
+      {browserEnabled && !single ? (
+        <ChatBrowserPip
+          agentName={selfBrowser ? null : selectedAgent?.name ?? null}
+          liveSessionId={liveSessionId}
+          onOpen={() => {
+            if (liveSessionId !== null && crowded) setFullscreenRequest({ claim: false, sessionId: liveSessionId })
+            if (openTool !== 'browser') onToggle('browser')
+          }}
+          onTakeControl={(sessionId) => {
+            setFullscreenRequest({ claim: true, sessionId })
+            if (openTool !== 'browser') onToggle('browser')
+          }}
+          panelOpen={browserOpen}
+          slot={pipSlot}
         />
       ) : null}
       {/*

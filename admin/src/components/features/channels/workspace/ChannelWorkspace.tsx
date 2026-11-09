@@ -132,6 +132,8 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
 
   const [selectedMessageUser, setSelectedMessageUser] = useState<MessageUserIdentity | null>(null)
   const [selectedMessageAgent, setSelectedMessageAgent] = useState<ChannelAgentParticipant | null>(null)
+  // The conversation's corner for the browser miniature, handed to the tool dock.
+  const [browserPipSlot, setBrowserPipSlot] = useState<HTMLDivElement | null>(null)
 
   const isPersonalAssistantConversation = isPersonalAssistantActiveChannel
   const isConversationSurface =
@@ -357,6 +359,7 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
             agentTabAvailable={agentTabAvailable}
             agentsTabAvailable={agentsTabAvailable}
             chatToolAgents={chatToolAgents}
+            browserPipSlot={setBrowserPipSlot}
             selfBrowser={selfBrowser}
             conversationAgent={conversationAgent}
             conversationRename={conversationRename}
@@ -420,6 +423,7 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
             openTool: scope ? routeTool : openTool,
             otherPanelOpen: Boolean(messageSurface.replyThread.openRootMessageId) || Boolean(dashboardId),
             routed: routeTool !== null, selectedAgent, selfBrowser, threadId: messageSurface.browserThreadId ?? null,
+            agentWorking: messageSurface.pendingMessages.length > 0, pipSlot: scope ? null : browserPipSlot,
           } : null}
           dashboardId={dashboardId}
           activeCall={activeCall}

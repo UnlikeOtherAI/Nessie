@@ -23,6 +23,9 @@ export const EmailAddressAccountPage = lazy(() =>
 // table. The reason they are lazy — and the one Suspense boundary that renders
 // them — stay in `router.tsx`.
 
+export const BrowserWindowPage = lazy(() =>
+  import('./pages/BrowserWindowPage').then((m) => ({ default: m.BrowserWindowPage })),
+)
 export const DocumentWindowPage = lazy(() =>
   import('./pages/DocumentWindowPage').then((m) => ({ default: m.DocumentWindowPage })),
 )

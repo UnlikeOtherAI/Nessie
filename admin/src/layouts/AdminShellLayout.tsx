@@ -9,6 +9,7 @@ import { openingTeamIdentity } from '../lib/opening-team'
 import { AdminContentFrameProvider } from '../components/shared/AdminContentFrame';
 import { adminContentFrame } from './admin-shell/admin-content-frame';
 import { TeamQueryProvider } from '../providers/TeamQueryProvider'
+import { BrowserFloatProvider } from '../components/features/browser-cloud/pip/BrowserFloatProvider'
 import { NativeNavigationTabsBridge } from '../bridges/NativeNavigationTabsBridge'
 import { useEffect, useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -131,6 +132,8 @@ const AdminShellGate = () => {
     <SectionFeatureGate><HostedBrowserEntry>
     <TeamQueryProvider key={contentContext.generation}>
       <NativeNavigationTabsBridge />
+    {/* A popped-out browser outlives the page it came from, within the team. */}
+    <BrowserFloatProvider>
     <LocalBackProvider>
       {/* One persistent provider for the whole authenticated shell: its
           route-history ledger, the shared Back doorway, the web tab bar, and
@@ -143,6 +146,7 @@ const AdminShellGate = () => {
         </AdminContentFrameProvider>
       </PhoneNavigationProvider>
     </LocalBackProvider>
+    </BrowserFloatProvider>
     </TeamQueryProvider>
     </HostedBrowserEntry></SectionFeatureGate>
   );

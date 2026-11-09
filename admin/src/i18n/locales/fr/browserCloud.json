@@ -282,5 +282,26 @@
       "removal": "Cela reste jusqu’à ce que vous, ou un propriétaire ou un administrateur de l’organisation, réinitialisiez le navigateur de l’équipe avec Se déconnecter et réinitialiser dans cette colonne Navigateur.",
       "confirm": "Partager avec l’équipe"
     }
+  },
+  "control": {
+    "you": "Vous avez le contrôle",
+    "youElsewhere": "Vous avez le contrôle dans une autre fenêtre",
+    "agent": "{{agent}} a le contrôle",
+    "someone": "Quelqu’un d’autre a le contrôle",
+    "nobody": "Personne n’a le contrôle",
+    "viewOnly": "Lecture seule",
+    "closed": "Navigateur fermé",
+    "takeHere": "Prendre le contrôle ici"
+  },
+  "pip": {
+    "region": "Navigateur de {{agent}}",
+    "open": "Ouvrir le navigateur de {{agent}}",
+    "restore": "Afficher le navigateur de {{agent}}",
+    "windowControls": "Commandes de la fenêtre d’aperçu",
+    "close": "Fermer l’aperçu",
+    "minimise": "Réduire l’aperçu",
+    "popOut": "Ouvrir dans sa propre fenêtre",
+    "waiting": "En attente de la première image…",
+    "tabs": "Onglets"
   }
 }
