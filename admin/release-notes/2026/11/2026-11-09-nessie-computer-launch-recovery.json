@@ -7,7 +7,8 @@
     "On macOS, a team whose details the installed runtime refuses stays in the Nessie Computer window instead of vanishing, so the window no longer opens Add another team over a team that exists.",
     "A Nessie Computer tab that could not read its team (Access, or the AI tab's Claude Code, Codex and model-server checks) tries again by itself within a minute.",
     "When the computer's background program refuses to start something, Nessie Computer says so in a sentence in all seven languages instead of showing its machine message.",
-    "On macOS, Nessie runs Nessie Computer's commands through the installed runtime and declares that it does, so Nessie Computer can finish an update while Nessie stays open."
+    "On macOS, Nessie runs Nessie Computer's commands through the installed runtime and declares that it does, so Nessie Computer can finish an update while Nessie stays open.",
+    "Connecting a team now finishes instead of waiting forever, so the Mac app and the Windows service go on to start the team."
   ],
   "pullRequest": 1660
 }
