@@ -84,7 +84,7 @@ export const OutboxReader = ({
             <Notice role="status" size="sm" tone="success">{t('notice.justSent', { name: justSent, next: title })}</Notice>
           ) : null}
           {problem && !dialog ? <Notice role="alert" size="sm" tone="danger">{problem}</Notice> : null}
-          {waiting && item.failure ? (
+          {waiting && item.failure && !problem ? (
             <Notice size="sm" tone="danger">
               {t('notice.notSent', { time: when(item.failure.at) })} {t(`failure.${item.failure.code}`)}
             </Notice>

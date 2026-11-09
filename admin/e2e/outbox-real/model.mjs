@@ -53,7 +53,8 @@ const agentStep = (body) => {
       const read = toolResult(messages, 'clients_outbox_read') ?? ''
       const json = JSON.parse(read.slice(read.indexOf('{'), read.lastIndexOf('}') + 1).split('\n')[0] || '{}')
       const items = json.messages ?? []
-      return call('clients_message_revise', { messages: items.map((item) => ({ body: REWRITE, itemId: item.itemId })) })
+      return call('clients_message_revise', { messages: items.map((item) => ({
+        body: REWRITE.replace('Dave', item.to?.name?.split(' ')[0] ?? 'there'), itemId: item.itemId })) })
     }
     return { text: 'Rewritten as a tasting invitation. It is back in your Outbox for you to check.' }
   }
