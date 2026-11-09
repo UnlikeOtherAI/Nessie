@@ -253,15 +253,15 @@ const AddComputerFlow = ({
         {step === 'enter' && !found ? (
           <form className="grid gap-4" onSubmit={(event) => {
             event.preventDefault()
-            if (code.length === 8 && !busy) void accept(() => onLookUpCode(code), 'enter')
+            if (/^\d{8}$/.test(code) && !busy) void accept(() => onLookUpCode(code), 'enter')
           }}>
             <Heading text={t('add.enter.text')} title={t('add.enter.title')} />
-            <CodeInput groupSize={4} label={t('add.enter.label')} length={8}
-              onChange={(value) => { setCode(value.replace(/\D/g, '')); setRefusal(null) }} value={code} />
+            <CodeInput groupSize={4} label={t('add.enter.label')} length={8} numeric
+              onChange={(value) => { setCode(value); setRefusal(null) }} value={code} />
             <FormError>{refusal ? t(`add.refusal.${refusal}`) : null}</FormError>
             <FormActions>
               <button className={secondary} disabled={busy} onClick={() => setStep('code')} type="button">{t('back')}</button>
-              <button className={primary} disabled={busy || code.length !== 8} type="submit">
+              <button className={primary} disabled={busy || !/^\d{8}$/.test(code)} type="submit">
                 {busy ? t('add.enter.checking') : t('add.enter.next')}
               </button>
             </FormActions>
