@@ -391,7 +391,13 @@ completed command with another digest. It emits structured results only.
 
 The daemon polls `/api/executor-daemon/commands/poll` with a fresh signed
 `poll` payload; this signature domain is separate from claim, heartbeat, and
-receipt. A command is released only while its existing queue job is processing.
+receipt. This Nessie hands out one command at a time: a concurrent poll
+(`concurrency: 1` with `capacity`, `activeCommands`, `waiting`,
+`stoppedSessions`; executor `docs/sessions-and-concurrency.md`) is refused with
+`400 VALIDATION_ERROR` naming those fields, and the daemon then polls one
+command at a time for the rest of that connection epoch. Its signature is never
+checked against the old fields, which the daemon could not tell from a real
+refusal. A command is released only while its existing queue job is processing.
 Signature, liveness, connection epoch, and binding-fence checks are linearized
 in the same executor-locked transaction as command selection. Duplicate polls
 for a still-leased command recover the same idempotency-keyed envelope; they
