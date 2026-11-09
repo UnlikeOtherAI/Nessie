@@ -1,9 +1,9 @@
 import { useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { useTranslation } from 'react-i18next'
 
 import { BrowserPip } from '../../browser-cloud/pip/BrowserPip'
 import { useBrowserFloat } from '../../browser-cloud/pip/BrowserFloatProvider'
+import { useBrowserNames } from '../../browser-cloud/pip/useBrowserNames'
 
 type ChatBrowserPipProps = {
   /** The agent whose browser this is; null in the person's conversation with themselves. */
@@ -30,8 +30,8 @@ type ChatBrowserPipProps = {
 export const ChatBrowserPip = ({
   agentName, liveSessionId, onOpen, onTakeControl, panelOpen, slot,
 }: ChatBrowserPipProps) => {
-  const { t } = useTranslation('browserCloud')
   const float = useBrowserFloat()
+  const { title } = useBrowserNames(agentName)
   const [shownSessionId, setShownSessionId] = useState(liveSessionId)
   if (liveSessionId !== null && liveSessionId !== shownSessionId) setShownSessionId(liveSessionId)
   const liveRef = useRef(liveSessionId)
@@ -39,7 +39,6 @@ export const ChatBrowserPip = ({
   if (!slot || shownSessionId === null) return null
   const sessionId = shownSessionId
   const present = liveSessionId === sessionId && !panelOpen && !float.floating.has(sessionId)
-  const title = t('pip.region', { agent: agentName ?? t('direct.you') })
   return createPortal(
     <BrowserPip
       agentName={agentName}

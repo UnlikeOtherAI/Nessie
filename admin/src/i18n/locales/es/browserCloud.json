@@ -187,7 +187,8 @@
     "closing": "El navegador se está cerrando.",
     "closesIn": "Se cierra en {{time}}.",
     "keeping": "Ampliando…",
-    "continue": "Continuar"
+    "continue": "Continuar",
+    "keepFailed": "No se pudo mantener abierto el navegador."
   },
   "lastState": {
     "seen": "Visto {{date}}",
@@ -291,17 +292,21 @@
     "nobody": "Nadie tiene el control",
     "viewOnly": "Solo lectura",
     "closed": "Navegador cerrado",
-    "takeHere": "Tomar el control aquí"
+    "takeHere": "Tomar el control aquí",
+    "takeFailed": "No se pudo tomar el control.",
+    "takeHint": "{{agent}} espera hasta que le devuelvas el control."
   },
   "pip": {
     "region": "Navegador de {{agent}}",
     "open": "Abrir el navegador de {{agent}}",
     "restore": "Mostrar el navegador de {{agent}}",
     "windowControls": "Controles de la ventana de vista previa",
-    "close": "Cerrar vista previa",
+    "close": "Ocultar vista previa",
     "minimise": "Minimizar vista previa",
     "popOut": "Abrir en su propia ventana",
     "waiting": "Esperando la primera imagen…",
-    "tabs": "Pestañas"
+    "tabs": "Pestañas",
+    "openOwn": "Abrir tu navegador",
+    "restoreOwn": "Mostrar tu navegador"
   }
 }

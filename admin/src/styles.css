@@ -2937,9 +2937,10 @@ form.fb-address {
   box-shadow: 0 0 0 2px var(--danger-border);
 }
 
+/* Who has control keeps its words; the address gives way instead. */
 .fb-control {
-  flex: 0 1 auto;
-  color: var(--fb-ink-soft);
+  flex: 0 0 auto;
+  color: var(--fb-ink);
 }
 
 /* On the page's own colour the button takes the chrome's ink rather than
@@ -2950,12 +2951,11 @@ form.fb-address {
   color: var(--fb-ink);
 }
 
-/* Beside the address the line keeps to its mark and button until the window
-   is wide enough to say it in words. */
+/* Beside the address the line says who has control in as much room as it is
+   given, and in full once the window is large. */
 .fb-control .browser-control-bar-label {
-  max-width: 0;
-  opacity: 0;
-  transition: max-width 260ms var(--nav-easing), opacity 180ms ease;
+  max-width: 132px;
+  transition: max-width 260ms var(--nav-easing);
 }
 
 .fb-stage {
@@ -2966,7 +2966,20 @@ form.fb-address {
   transition: box-shadow 200ms ease;
 }
 
-.floating-browser[data-driving='true'] .fb-stage {
+/* Driving, the whole window is outlined: the next thing that happens on the
+   page is the person's, not the agent's. */
+.floating-browser::after {
+  position: absolute;
+  z-index: var(--layer-card);
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2px transparent;
+  content: '';
+  inset: 0;
+  pointer-events: none;
+  transition: box-shadow 200ms ease;
+}
+
+.floating-browser[data-driving='true']::after {
   box-shadow: inset 0 0 0 2px var(--success);
 }
 
@@ -3085,8 +3098,7 @@ form.fb-address {
   }
 
   .fb-control .browser-control-bar-label {
-    max-width: 220px;
-    opacity: 1;
+    max-width: 240px;
   }
 }
 

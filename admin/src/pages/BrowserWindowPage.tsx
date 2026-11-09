@@ -4,6 +4,7 @@ import { Navigate, useParams } from 'react-router-dom'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 
 import { FloatingBrowser } from '../components/features/browser-cloud/pip/FloatingBrowser'
+import { useBrowserNames } from '../components/features/browser-cloud/pip/useBrowserNames'
 import { useCloudBrowserSession } from '../facades/browser-cloud/hooks'
 import { desktopPlatform, isDesktopApp } from '../lib/desktop'
 import { useAuthSession } from '../providers/AuthSessionProvider'
@@ -14,12 +15,12 @@ import { useTeamContentContext } from '../providers/useTeamContentContext'
 const BrowserWindowTitle = ({ sessionId }: { sessionId: string }) => {
   const { t } = useTranslation('browserCloud')
   const session = useCloudBrowserSession(sessionId)
-  const owner = session.data?.agentId === null
-    ? t('direct.you')
-    : session.data?.agentName ?? t('common.agent')
+  const { title } = useBrowserNames(session.data?.agentId === null
+    ? null
+    : session.data?.agentName ?? t('common.agent'))
   useEffect(() => {
-    document.title = `${t('pip.region', { agent: owner })} — Nessie`
-  }, [owner, t])
+    document.title = `${title} — Nessie`
+  }, [title])
   return null
 }
 

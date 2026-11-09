@@ -22,7 +22,15 @@ import { Pill } from '../../primitives/Pill'
 type AgentScreenViewerProps = {
   sessionId: string
   variant: 'panel' | 'fullscreen'
+  /** A resumed browser the person asked to drive: claimed once it is live. */
   claimOnLive?: boolean
+  /**
+   * Take control was pressed elsewhere — the conversation's miniature. One
+   * claim, whoever's run the browser is in, unless another person holds it;
+   * `onTakeRequestHandled` retires the request so a later visit never repeats it.
+   */
+  takeRequested?: boolean
+  onTakeRequestHandled?: () => void
   threadId?: string | null
   onDone?: () => void
   /** What Done is called while a sign-in card waits: "Hand back to <agent>". */
@@ -46,6 +54,8 @@ export const AgentScreenViewer = ({
   control,
   doneLabel,
   onDone,
+  onTakeRequestHandled,
+  takeRequested = false,
   sessionId,
   threadId = null,
   variant,
@@ -99,11 +109,9 @@ export const AgentScreenViewer = ({
   }, [countdownFor])
   const countdown = browserCountdown(countdownFor, now)
   const { take } = control
-  // `claimOnLive` is always a person's own request — a resume they asked to
-  // drive, or Take control pressed on the conversation's miniature — so it
-  // claims an agent's running browser as readily as a resumed one.
   useEffect(() => {
     const shouldClaim = session.data?.canControl === true
+      && session.data?.runId === null
       && claimOnLive
     if (!shouldClaim || claimed.current || session.data?.status !== 'active'
       || session.data.controlledByUserId) return
@@ -122,6 +130,14 @@ export const AgentScreenViewer = ({
     if (needsTeamShare) setAskTeamShare(true)
     else control.take()
   }
+  // Runs after every render until the request is retired, which it is the
+  // moment the browser can be claimed, so it acts exactly once.
+  useEffect(() => {
+    if (!takeRequested || session.data?.status !== 'active' || session.data.canControl !== true) return
+    onTakeRequestHandled?.()
+    const heldByAnother = session.data.controlLeaseActive && session.data.viewerMode !== 'controller'
+    if (!heldByAnother && !control.controlling) requestTake()
+  })
   const submit = (input: HumanBrowserInput): void => {
     if (canDrive) canvas.send(input)
   }

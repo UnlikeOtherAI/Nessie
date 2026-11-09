@@ -9,6 +9,10 @@ They run locally on request, never in GitHub Actions; the rules are in
   journeys at 390px and 1280px against this worktree's real admin. See
   [scope and limitations](enterprise-sso-ui.md).
 
+- **Browser miniature and pop-out window:** `pnpm --filter @nessie/admin test:e2e:browser-pip`
+  drives the miniature's lights, Take control, a real picture-in-picture
+  pop-out and the window at each size over a fake browser. See
+  [watching a live browser](../standards/browser-watching.md#verification).
 - Project peer tools and task-owned Checklist (independent of private agent to-dos) are covered by
   [the collaboration standard](../standards/global-agents.md) and
   [the sales verification walkthrough](../testing/sales-agent-collaboration.md).

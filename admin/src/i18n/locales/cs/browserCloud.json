@@ -187,7 +187,8 @@
     "closing": "Prohlížeč se zavírá.",
     "closesIn": "Zavře se za {{time}}.",
     "keeping": "Prodlužování…",
-    "continue": "Pokračovat"
+    "continue": "Pokračovat",
+    "keepFailed": "Prohlížeč se nepodařilo udržet otevřený."
   },
   "lastState": {
     "seen": "Naposledy viděno {{date}}",
@@ -291,17 +292,21 @@
     "nobody": "Nikdo neovládá",
     "viewOnly": "Jen ke sledování",
     "closed": "Prohlížeč je zavřený",
-    "takeHere": "Převzít zde"
+    "takeHere": "Převzít zde",
+    "takeFailed": "Ovládání se nepodařilo převzít.",
+    "takeHint": "{{agent}} počká, dokud ovládání nevrátíte."
   },
   "pip": {
     "region": "Prohlížeč – {{agent}}",
     "open": "Otevřít prohlížeč – {{agent}}",
     "restore": "Zobrazit prohlížeč – {{agent}}",
     "windowControls": "Ovládání okna náhledu",
-    "close": "Zavřít náhled",
+    "close": "Skrýt náhled",
     "minimise": "Minimalizovat náhled",
     "popOut": "Otevřít ve vlastním okně",
     "waiting": "Čekám na první obrázek…",
-    "tabs": "Karty"
+    "tabs": "Karty",
+    "openOwn": "Otevřít váš prohlížeč",
+    "restoreOwn": "Zobrazit váš prohlížeč"
   }
 }

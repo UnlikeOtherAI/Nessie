@@ -110,6 +110,10 @@ export const AgentScreenPanel = ({
   // set directly, because full screen with no session yet is an empty layer.
   const [awaitingSessionId, setAwaitingSessionId] = useState<string | null>(null)
   const [claimForPerson, setClaimForPerson] = useState(false)
+  // Take control pressed on the conversation's miniature: one claim, made
+  // once full screen is up, whoever's run the browser is in.
+  const [takeRequested, setTakeRequested] = useState(false)
+  const takeRequestHandled = useCallback(() => setTakeRequested(false), [])
   useEffect(() => {
     if (awaitingSessionId !== null && sessionId === awaitingSessionId) {
       setFullscreen(true)
@@ -124,7 +128,7 @@ export const AgentScreenPanel = ({
     if (!fullscreenRequest) return
     if (fullscreenRequest.sessionId === sessionId) {
       setFullscreen(true)
-      if (fullscreenRequest.claim) setClaimForPerson(true)
+      if (fullscreenRequest.claim) setTakeRequested(true)
     } else if (sessionId === null) onFullscreenRequestHandled?.()
   }, [fullscreenRequest, onFullscreenRequestHandled, sessionId])
   // A sign-in card's "Open computer" lands here: the agent's browser comes
@@ -245,6 +249,8 @@ export const AgentScreenPanel = ({
             <AgentScreenViewer
               agent={agent}
               claimOnLive={claimForPerson}
+              onTakeRequestHandled={takeRequestHandled}
+              takeRequested={takeRequested}
               control={control}
               doneLabel={handBackLabel}
               onDone={finishHandover}
