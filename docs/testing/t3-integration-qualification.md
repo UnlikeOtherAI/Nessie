@@ -992,6 +992,37 @@ lifecycle owner and remaining original hosts are still missing. Production
 `open` refuses, so this does not complete the session goal or authorize advancing
 the indexed executor pin.
 
+## Windows termination follow-up, 9 November 2026
+
+Public `bea7978ff1c04cd1b9fba421120a7c21e91d7f85` fixes the actual process
+termination branch. A semicolon before PowerShell `else` had turned that branch
+into a command error, caught by the per-target catch; the exchange falsely
+reported completion. The current deadline still executes the real kill, while
+expired input reports refusal and leaves the process alive. The interrupted
+standby fixture now follows the real verdict suffix; its original orphan and
+cold-cleanup assertions remain intact.
+
+On Maxis/Windows 11 and Node 24.19.0, all six public build tasks passed, four
+cached. The focused Turbo Windows source run passed five actual selected cases:
+identity replacement, completed/interrupted PowerShell exchanges, warm then cold
+cleanup, actual Job descendants, and current/expired deadlines. Node reports 16
+because 11 unmatched files count as successful wrappers. This is not 16
+behavioral cases. A direct outside-runner before/after probe observed the child
+survive the old script and terminate under the corrected script.
+
+Scoped lint and whitespace passed. The Markdown CLI still reports existing
+style findings. Comparing six changed guides against the prior public/private
+parents gives 73 prior and 72 current findings, with none introduced; full
+Markdown style remains unqualified. Evidence is retained under
+`C:/Users/ondre/.local/state/nessie-verification/t3-7a4698a9/termination-20261109`.
+
+The broader Windows gate was not rerun after this repair. Its four containment
+failures now pass the focused run; unavailable original session authority still
+blocks the positive session-start cases. No native source/build, private server
+compiler, signed install or production flow was added by this repair. This is
+not acceptance of the full session capability, and the indexed executor remains
+`7bfc7da24ecc5908004c367e6f21121ad3c83bd8`.
+
 ## Isolated database
 
 The verification cluster listens only on `127.0.0.1:57832` under

@@ -1,5 +1,19 @@
 # Runtime composition handoff
 
+## Windows termination correction, 9 November 2026
+
+Public `bea7978ff1c04cd1b9fba421120a7c21e91d7f85` is committed and pushed.
+The deadline branch had separated PowerShell `else` with a semicolon. The
+enclosing catch swallowed the resulting command error and emitted completion
+without killing the child. Keeping it in the same statement restores actual
+termination while expired input still leaves its target alive.
+
+The six public build tasks and all five selected Windows behavior cases passed.
+All four previously failing containment cases now pass, including the actual
+Job descendant. The full Windows session-start gate was not rerun; original
+authority remains unavailable, and production `open` still refuses. The
+private executor pin remains unchanged. See [qualification](../../testing/t3-integration-qualification.md#windows-termination-follow-up-9-november-2026).
+
 ## Completion review and whole shutdown boundary, 9 November 2026
 
 Public `71d5ab58b40fc9aa029c1d9da1be7b03221139a1` is committed and pushed.
