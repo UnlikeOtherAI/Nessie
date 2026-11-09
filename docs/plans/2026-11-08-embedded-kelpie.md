@@ -423,3 +423,13 @@ while its debug equivalent is 258. MSVC reports C1083 for that release path.
 Windows SDK preparation now uses the short ignored `.artifacts/k` directory in
 the owning worktree, shared by that worktree’s debug and release builds. Apple
 SDK output paths and the pinned CEF source, sandbox and runtime checks are unchanged.
+
+At Kelpie a02d5bb7 the Windows Browser's Settings, Local AI, Bookmarks, History
+and Network windows open centred over the Browser on its monitor at its DPI.
+Bookmarks, History and Network reopen after their title-bar close, close on
+Escape and move between controls with Tab through `ProcessMessage`, which
+`native/kelpie/windows/main.cpp` already calls. Network follows the Chrome
+DevTools layout, and the toolbar uses the Favorites-list and transfer-arrow
+glyphs and a circular account control. UnlikeOtherAI/kelpie#183 verified these in
+the standalone Windows host at 200% scaling; the embedded Nessie Browser has not
+been launched with this pin.
