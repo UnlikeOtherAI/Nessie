@@ -143,9 +143,15 @@ kqueue retains exit observations during nonce-bound native probes. Unmanaged,
 elevated or superseded product processes and unresolved journals refuse admission.
 
 macOS does not have Linux's subreaper or Windows Job Objects. Process-group
-absence is therefore insufficient for escaped arbitrary-host execution: an
-unresolved host lease keeps its creation journal, and a same-boot orphan remains
-fenced. The creator observes descendants while live and retains release handles
+absence is therefore insufficient for escaped arbitrary-host execution: a
+runtime whose own host lease is unresolved (a `host_execution` registration its
+child made in this boot) keeps its creation journal, and a same-boot orphan
+remains fenced. Another runtime's leases, and leases from an earlier boot, never
+keep a journal, and each launch drops this boot's ended one-shot journals with
+no lease of their own; counting every lease had left 371 journals on one Mac in
+half an hour and blocked both its team and its runtime swap. The guard drops
+host and runtime registrations from earlier boots when a new one is made. The
+creator observes descendants while live and retains release handles
 until closure. This custody path is not a claim of credential-inaccessible sandbox
 isolation. Packaging, launch consumers and signed installed verification still
 gate activation; the unsigned native path never grants personal credentials.
