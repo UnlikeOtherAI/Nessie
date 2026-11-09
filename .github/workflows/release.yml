@@ -170,6 +170,16 @@ jobs:
       - name: Build the Developer ID signed and notarized desktop
         run: node desktop/scripts/build-signed-macos.mjs "${{ matrix.target }}"
 
+      - name: Upload desktop Apple symbols
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.NESSIE_SENTRY_AUTH_TOKEN }}
+        run: |
+          if [ -z "$SENTRY_AUTH_TOKEN" ]; then
+            echo "Native symbol upload is not configured."
+            exit 0
+          fi
+          pnpm exec sentry-cli debug-files upload --org unlikeotherai --project nessie-desktop desktop/src-tauri/target
+
       - name: Stage verified desktop and Homebrew cask
         run: |
           set -euo pipefail
@@ -252,6 +262,16 @@ jobs:
       # the labelled development image, and a release must never be able to.
       - name: Build the signed, notarized, stapled DMG
         run: node executor/packaging/macos/build-dmg.mjs --require-signed
+
+      - name: Upload Computer Apple symbols
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.NESSIE_SENTRY_AUTH_TOKEN }}
+        run: |
+          if [ -z "$SENTRY_AUTH_TOKEN" ]; then
+            echo "Native symbol upload is not configured."
+            exit 0
+          fi
+          pnpm exec sentry-cli debug-files upload --org unlikeotherai --project nessie-computer executor/dist/nessie-executor-macos-app/DerivedData/Build/Products/Release
 
       - name: Verify the published image independently of its build
         run: |
@@ -358,6 +378,16 @@ jobs:
           pnpm --dir desktop run prepare:executor-runtime
           pnpm --dir desktop exec tauri build --features direct-updater --bundles deb,appimage \
             --config src-tauri/tauri.direct-updater.conf.json
+
+      - name: Upload desktop Linux symbols
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.NESSIE_SENTRY_AUTH_TOKEN }}
+        run: |
+          if [ -z "$SENTRY_AUTH_TOKEN" ]; then
+            echo "Native symbol upload is not configured."
+            exit 0
+          fi
+          pnpm exec sentry-cli debug-files upload --org unlikeotherai --project nessie-desktop desktop/src-tauri/target/release
 
       - name: Verify and stage Linux downloads
         run: |

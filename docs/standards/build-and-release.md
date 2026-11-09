@@ -62,6 +62,10 @@ both CI's image build and Deploy's legacy fallback, so an exact-SHA image keeps
 the same error-reporting destination. A manual Compose build reads
 `NESSIE_SENTRY_DSN` from its host-only `.env`; when absent, browser error
 reporting is off. The DSN is a public ingestion key, never an API access token.
+Sentry source maps upload during the admin build using a BuildKit-mounted
+`NESSIE_SENTRY_AUTH_TOKEN`; hidden maps are removed after upload. Native
+release jobs upload their debug files separately. See
+[error reporting](error-reporting.md).
 The admin nginx `connect-src` allows only the UnlikeOtherAI project's exact EU
 Sentry ingestion origin. Keep it aligned with the DSN when rotating the project;
 after deployment, send a synthetic browser error and confirm Sentry

@@ -64,8 +64,10 @@ RUN pnpm --filter @nessie/api exec prisma generate --schema prisma/schema.prisma
 # exports, so every package it depends on must be built before the Vite bundle.
 # Build the admin's full dependency graph via turbo so the order is resolved
 # automatically and adding a new workspace dep never silently breaks the image.
-RUN pnpm exec turbo run lint --filter=@nessie/admin \
-  && pnpm exec turbo run build --filter=@nessie/admin --concurrency=2
+RUN --mount=type=secret,id=sentry_auth_token \
+    pnpm exec turbo run lint --filter=@nessie/admin \
+  && SENTRY_AUTH_TOKEN="$(cat /run/secrets/sentry_auth_token 2>/dev/null || true)" \
+    pnpm exec turbo run build --filter=@nessie/admin --concurrency=2
 
 FROM nginx:alpine
 
