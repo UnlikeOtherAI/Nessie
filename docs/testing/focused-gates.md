@@ -561,7 +561,7 @@ identity-snapshot migration, in-memory entitlement retirement, route dispatch, k
 Local-only `test:ui:admin-architecture` covers scoped Knowledge selection,
 policy command refusal/invalidation, cache retirement and avatar presentation.
 The unit-only ordinary admin test command remains unchanged.
-[Navigation gates](admin-homes-navigation.md) cover route admission, shared Agents tabs, Super users access and the Workflows menu.
+[Navigation gates](admin-homes-navigation.md) cover route admission, shared Agents tabs, Super users access and the Workflows menu; local headless `@nessie/admin test:e2e:admin-menu-placement` covers menu placement, the red Danger tab and tool-review selection/recovery.
 
 `test:e2e:admin-architecture` runs the actual team settings and Ops routes with
 controlled HTTP at desktop/phone widths: parsed externally managed teams,

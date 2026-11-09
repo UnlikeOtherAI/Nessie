@@ -78,6 +78,11 @@
     "denied": "denied"
   },
   "review": {
+    "selectedHeading_one": "Review {{count}} selected tool",
+    "selectedHeading_other": "Review {{count}} selected tools",
+    "selectedHeading_few": "Review {{count}} selected tools",
+    "selectedTitle": "Review selected tools",
+    "disableHelp": "Disable: no agent can use these tools.",
     "title": "Review",
     "pending": "Awaiting review — agents cannot call this tool until it is approved.",
     "approved": "Approved. Agents granted this tool below can call it.",
@@ -85,7 +90,7 @@
     "approve": "Approve",
     "disable": "Disable",
     "error": "Could not update this tool. Try again.",
-    "selectedCount": "{{selected}} of {{total}} selected",
+    "selectedCount": "{{selected}} of {{total}} selectable tools selected",
     "availableCount_one": "{{count}} connector tool you can review",
     "availableCount_other": "{{count}} connector tools you can review",
     "clear": "Clear selection",
@@ -93,7 +98,7 @@
     "applying": "Applying…",
     "approveSelected": "Approve selected",
     "disableSelected": "Disable selected",
-    "help": "Approving lets agents that are granted a tool call it. Review what each one does first — a connector can expose destructive actions alongside read-only ones.",
+    "help": "Approve: agents with permission can use these tools. Check what each tool does first; some tools can change or delete data.",
     "batchError": "Could not update those tools. Try again.",
     "availableCount": "{{count}} connector tool you can review",
     "availableCount_few": "{{count}} connector tools you can review"

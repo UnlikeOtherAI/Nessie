@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Find Super users directly in Admin",
+  "changes": [
+    "Super users is in the Admin menu immediately below Advanced.",
+    "The Danger tab stays red, including its phone dropdown.",
+    "Select app tools and open Review selected tools to approve or disable them in a dialog. Select all shown from the table header."
+  ]
+}
