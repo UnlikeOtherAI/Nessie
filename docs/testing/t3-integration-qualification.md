@@ -330,6 +330,77 @@ Public `20efd20c997d49db7bac276888b1e1212d67ae87` adds the probe record and a
 writer-generation ownership comment after the implementation checkpoint; no
 runtime behavior changed in that follow-up.
 
+## Independent pending rows and live claim schema, 9 November 2026
+
+Public `2038a46af023a35e701a103f2702699225a40a57` adds unsigned service-side
+destination row/receipt observation through the existing resource companion.
+The service selects its already-held capture-stage file, verifies the actual
+SQLite main/WAL handles and required sidecars, and reads both records in one
+read-only transaction. It rechecks source/custody/accepted Graph and resource
+witnesses before returning identifiers and hashes. Raw payload/error text never
+crosses the wire. Missing/foreign/nonpending work or an absent matching accepted
+receipt returns no observation; malformed schema/JSON or file substitution refuses.
+
+The shared native system-SQLite implementation was refactored before service
+reuse. Its original source authorizer, fixed read catalogue, bounds and public
+file-control checks remain. The service has a separate fixed table policy;
+neither reader accepts caller SQL or paths. Observation time begins before I/O.
+
+The actual migrated outbox has 14 physical columns. Its original internal
+`EffectRow` omitted `lease_expires_at`; the protected candidate now retains,
+hashes and conditionally compares that value as well. A shared Unicode/raw-JSON
+fixture gives native and original TypeScript the same full-row digest. No
+migration, imported row or existing durable command was rewritten.
+
+The direct interface probe exposed a second gap: cached `SELECT *` metadata can
+hide columns added after a previous read. The original outbox now queries live
+`pragma_table_xinfo` rows and requires its ordinary table/exact column list.
+That predicate also runs in the actual selection and conditional UPDATE, so a
+schema change after preparation cannot acquire an attempt/lease. The regression
+warms the cached statement and changes the schema after preparing a candidate.
+
+On Maxis, Node 24.19.0, the final six-task build passed, followed by 13 engine and
+112 runtime cases, all zero skips. The composite consumer used 470 files, 77
+contract declarations and zero dependency implementations. Producer/source
+checks passed 15/14/40 cases with zero skips. Common passed 63, service 77
+(including six actual destination-reader cases), native 78 plus five Job cases,
+all zero ignored. Locked service/helper debug binaries built serially. Producer
+and focused TypeScript lint, changed-code line caps and whitespace passed. The
+runtime schema case also passed through Turbo after making its no-mutation
+assertion independent of cached metadata refresh. The final manifest has 298
+extraction/36 privacy operations, combined
+`505c6d86bcba8853ad2defb2b2d5cfc8752c2827b86ee83321241f1b789da987`.
+
+The earlier portable-declaration handoff `aa4d54f` is already an ancestor. Its
+privacy-source mismatch and missing private `remark-math` lock records are
+resolved in this integrated graph: current engine/protocol/CLI compilation and
+the ordinary composite declaration consumer pass. Private API/worker and full
+installed qualification have not been repeated at this new public revision.
+
+The committed revision's supported package interface was exercised directly,
+outside the test runner, against isolated synthetic SQLite rows. Preparation
+retained all fields; a changed physical lease expiry refused without mutation;
+one fresh low-level transition acquired exactly one attempt/lease; consumed-token
+and live unknown-column checks refused. No native authority or provider ran.
+The database, exact source SHA and JSON evidence remain under
+`D:/BuildArtifacts/nessie/t3-7a4698a9-verification/pending-row-interface-aeh4hN`.
+The engine provenance hash is
+`8b37e9fcde4f9fb0dea3812b2f32e82503c9be154f8fa5b3b40ac957c15b2cc4`.
+
+The unsigned helper's actual `t3-execution-resource` entry again refused the
+unprotected launch with exit 1 and `t3_source_resource_changed_or_unavailable`.
+Helper SHA-256 is `d36c585dc497841614673ec5c62d6e4a34c044d18282f7a1a078ad35face8976`;
+service SHA-256 is `581d6bef880e64983cf7240d8a50b90e305e7ada42489c2a49ca7ef9ac8e02de`.
+Logs are `.artifacts/qualification/pending-row-{manifest,source-final,final-build,final-runtime-engine,common-tests,service-full,native-regression,service-build,native-build,producer-lint,eslint,schema-regression,committed-interface,unprotected-entry}.log`.
+
+These are unsigned facts, not `T3ExecutionReceipt` or preclaim permission. The
+original durable command receipt lacks a parent-operation edge; its accepted
+status cannot replace the live original launch recorder. No claim signer,
+backend consumer, admission owner or startup/recovery permission is added.
+Signed installed enrollment/provider/revocation/clearance remains unqualified;
+production `open` still refuses. Migrations 11000–11005 and indexed executor
+`7bfc7da24ecc5908004c367e6f21121ad3c83bd8` remain unchanged.
+
 ## Isolated database
 
 The verification cluster listens only on `127.0.0.1:57832` under
