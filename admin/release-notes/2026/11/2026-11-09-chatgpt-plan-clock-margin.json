@@ -3,5 +3,6 @@
   "title": "Add a ChatGPT plan on a computer whose clock runs slightly behind",
   "changes": [
     "Adding or signing in to a ChatGPT plan in Nessie Computer no longer fails with \"Connect the team again with your own Nessie account\" when the computer's clock is a fraction of a second behind Nessie's. Nessie now issues the sign-in challenge for 40 seconds and the plan's authority for 14 minutes, inside what the computer accepts, so a clock up to 20 seconds behind still works."
-  ]
+  ],
+  "pullRequest": 1678
 }
