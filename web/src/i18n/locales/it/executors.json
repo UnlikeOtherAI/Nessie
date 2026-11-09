@@ -4,38 +4,32 @@
     "agentHasNoComputer": "Un agente in Nessie non ha un computer. Può leggere ciò che c’è in Nessie, parlare con le persone e richiamare strumenti collegati attraverso la rete, ma non può aprire un file su un portatile, eseguire un comando o guardare una pagina che esiste solo dietro il login di qualcuno. Nessie Computer è il modo per dargli una macchina su cui lavorare.",
     "daemon": "Nessie Computer è una piccola app che installi su un computer che controlli. Si collega verso l’esterno con la tua istanza di Nessie, dimostra quale macchina è con una chiave che non lascia mai il computer, e poi offre un insieme fisso e denominato di operazioni — niente altro. Il lavoro arriva come singoli comandi firmati; i risultati tornano come ricevute strutturate e di dimensione limitata. La macchina non accetta mai una connessione in entrata da Nessie.",
     "isNot": "Vale la pena essere precisi su ciò che Nessie Computer <strong>non</strong> è, perché la maggior parte degli strumenti di accesso remoto è una di queste cose, e Nessie Computer di proposito non è nessuna. Non c’è SSH, non c’è una shell remota ambientale, non c’è il collegamento a un multiplexer di terminale che hai già aperto, nessuno standard input dal cloud e nessun proxy generale della rete locale. Non è un server MCP, e non è un container né un ambiente di esecuzione in cloud — Nessie ha già quelli, ed è un’altra cosa. Un computer è un endpoint che porta con sé delle capacità, con un elenco chiuso di operazioni, e quell’elenco è l’intera superficie.",
-    "development": "Per dare lavoro di programmazione a un computer — ticket che un agente prende in carico, e sessioni di Claude Code e Codex che segui e a cui rispondi in Dev — vedi <development>Sviluppo</development>.",
     "owner": {
-      "heading": "Chi può usare un computer",
-      "intro": "Un computer appartiene a chi l’ha collegato, e all’inizio solo a lui. Questa persona — o chiunque nomini amministratore — decide nella scheda <strong>Persone</strong> del computer chi altro può usarlo, e nella scheda <strong>Agenti</strong> quali agenti.",
+      "heading": "A chi appartiene un computer",
+      "intro": "Ogni computer viene collegato con esattamente un ambito, che non può essere cambiato in seguito. L’ambito decide chi può usare il computer e chi può amministrarlo.",
       "headers": {
-        "scope": "Chi",
-        "invoke": "Cosa può fare",
-        "manage": "Come lo ottiene"
+        "scope": "Ambito",
+        "invoke": "Chi può invocarlo",
+        "manage": "Chi gestisce gli accessi"
       },
       "rows": [
         {
-          "scope": "Proprietario",
-          "invoke": "Lo usa, lo gestisce e risponde alle sue sessioni di programmazione e le chiude. Ogni sessione gira come questa persona.",
-          "manage": "Collegando il computer. La proprietà non passa a nessun altro."
+          "scope": "Privato",
+          "invoke": "La persona che fa la richiesta e l’agente esatto che viene invocato devono <em>entrambi</em> essere assegnatari indicati. Uno solo non basta.",
+          "manage": "Un amministratore umano assegnato. Gli agenti possono usare un computer privato, ma non amministrarlo."
         },
         {
-          "scope": "Una persona indicata",
-          "invoke": "<strong>Può usare</strong>: avvia qualsiasi agente consentito sul computer, per il proprio lavoro. <strong>Amministratore</strong>: gestisce anche i suoi agenti, la condivisione e il ciclo di vita.",
-          "manage": "<strong>Aggiungi persone</strong> nella scheda Persone."
+          "scope": "Progetto",
+          "invoke": "Una persona autorizzata su quel preciso progetto, e solo da un’esecuzione in quel progetto.",
+          "manage": "Un responsabile dell’organizzazione, oppure un proprietario o un amministratore del progetto."
         },
         {
-          "scope": "Un progetto",
-          "invoke": "I suoi membri lo usano per il lavoro di quel progetto.",
-          "manage": "<strong>Aggiungi un progetto</strong> nella scheda Persone."
-        },
-        {
-          "scope": "Tutti nel team",
-          "invoke": "Tutti nel team, ora o in futuro, possono usarlo.",
-          "manage": "L’interruttore <strong>Tutti nel team</strong> nella scheda Persone."
+          "scope": "Organizzazione",
+          "invoke": "Una persona con l’autorizzazione dell’organizzazione.",
+          "manage": "Un responsabile dell’organizzazione."
         }
       ],
-      "lastAdmin": "Condividerlo con un progetto o con tutto il team permette anche agli amministratori del team di gestire il computer. Possedere l’organizzazione non dà di per sé accesso al computer personale di qualcuno, e un computer collegato a un team non compare mai in un altro. Usare un computer non apre le conversazioni degli altri su di esso."
+      "lastAdmin": "Un computer privato deve avere sempre almeno un amministratore umano attivo. Rimuovere direttamente l’ultimo fallisce; se una transazione di offboarding ne lascerebbe nessuno, il computer smette di accettare nuovo lavoro, finisce il lavoro che ha già in corso e si disconnette da solo. Un proprietario dell’organizzazione ha un percorso di emergenza che serve solo a revocare: termina un computer che non gestisce altrimenti, senza mostrargli il suo elenco privato, le sue sessioni o i suoi contenuti. L’accesso privato non viene mai trasferito in silenzio a qualcun altro."
     }
   },
   "operations": {
@@ -79,7 +73,7 @@
     "descriptor": {
       "heading": "Il descrittore è l’affermazione firmata della macchina su sé stessa",
       "claim": "Un computer collegato pubblica un <strong>descrittore</strong>: un’affermazione firmata, con revisione monotona, che contiene solo fatti strutturali — quali schemi di operazione supporta, i suoi limiti di risorse e di rete, la sua piattaforma e un digest della sua politica locale. Non contiene percorsi dell’host e non crea alcuna autorità nel cloud.",
-      "review": "Una revisione firmata correttamente vale non appena arriva; non c’è un passaggio di revisione separato. Quello che il computer offre resta deciso dalle sue impostazioni locali, e le revisioni vanno solo avanti, quindi una dichiarazione più vecchia non può essere riproposta.",
+      "review": "Una nuova revisione non viene mai attivata appena arriva. Viene conservata in attesa di revisione, e una persona autorizzata deve vederla e confermarla prima che possa influire su ciò che è disponibile. È ciò che impedisce a un aggiornamento delle capacità di concedere in silenzio nuovi poteri: un’operazione appena annunciata parte negata.",
       "signature": "Sii chiaro su che cosa prova la firma. Un descrittore firmato dalla chiave di un computer collegato prova che quella chiave ha fatto l’affermazione. Non prova che l’host sia integro, e l’interfaccia è tenuta a dirlo."
     },
     "dispatch": {
@@ -163,11 +157,11 @@
     },
     "grants": {
       "heading": "Che cosa concede un operatore, e come lo revoca",
-      "exact": "Il permesso di usare un computer non è un singolo interruttore. Un agente può invocare un’operazione solo se ha un’autorizzazione per <em>esattamente</em> quel computer e <em>esattamente</em> quell’operazione, <em>e</em> la normale politica logica degli strumenti lo consente, <em>e</em> l’ambito dell’esecuzione corrisponde, <em>e</em> la politica locale della macchina lo permette. Consentire un’operazione su un computer quindi non autorizza nulla su un altro, e nulla va oltre ciò che il proprietario della macchina vi consente.",
+      "exact": "Il permesso di usare un computer non è un interruttore unico. Un agente può invocare un’operazione solo se possiede una concessione per quel <em>esatto</em> computer e per quella <em>esatta</em> operazione, <em>e</em> la normale politica logica dello strumento lo consente, <em>e</em> l’ambito dell’esecuzione corrisponde, <em>e</em> la politica locale della macchina lo permette. Concedere un’operazione a un computer, quindi, non autorizza nulla su un altro, e un aggiornamento delle capacità non può allargare nulla, perché le nuove operazioni arrivano negate.",
       "immediate": "L’accesso degli agenti e la condivisione hanno effetto subito nella pagina stessa, senza una continuazione di approvazione, una richiesta di password o un passaggio di riautenticazione. Nella scheda <strong>Agenti</strong> del computer un responsabile attiva o disattiva direttamente l’accesso alla macchina per un agente; nella scheda <strong>Condivisione</strong> concede a una persona Può usare o Admin, oppure estende l’uso a un progetto o a tutti nel team corrente, nello stesso modo. Solo nella tua conversazione con l’assistente personale — mai in un canale condiviso, in un job programmato o nell’esecuzione di un altro agente — l’assistente può invece preparare una modifica di accesso di un agente o un’assegnazione, che pubblica una scheda di conferma in quella conversazione. Non cambia nulla finché non premi Consenti accesso su di essa, e il testo della chat non è mai una conferma.",
-      "password": "Due modifiche richiedono ancora di reinserire la password attuale al momento della conferma: un’assegnazione preparata dall’assistente che dà la macchina a una persona anziché a un agente, e una politica permanente che permette ai colleghi di avviarvi comandi come suo proprietario, la politica per il lavoro sui ticket senza supervisione. Scollegare o rimuovere una macchina volutamente non richiede né l’una né l’altra, perché un interruttore di emergenza non deve mai essere più difficile da raggiungere di ciò che ferma. Applicare una bozza revisionata la richiede sempre. Il registro di controllo annota separatamente la persona che agisce e il contributo dell’assistente.",
+      "password": "Tre modifiche richiedono ancora che tu reinserisca la password attuale al momento della conferma: attivare una revisione del descrittore; un’assegnazione preparata dall’assistente che dà la macchina a una persona, non a un agente; e una politica permanente che permette ai colleghi di avviare comandi su di essa a nome del proprietario, la politica di lavoro sui ticket senza sorveglianza. Disconnettere o eliminare una macchina non richiede di proposito né l’una né l’altra cosa, perché un interruttore di emergenza non deve mai essere più difficile da raggiungere di ciò che ferma. L’applicazione di una bozza verificata richiede sempre la password. Il registro di audit registra separatamente la persona che agisce e il coinvolgimento dell’assistente.",
       "states": "Un computer passa attraverso un piccolo insieme esplicito di stati:",
-      "lifecycle": "Il menu <strong>Spegni o rimuovi</strong> nella pagina del computer raccoglie ogni cambiamento del suo ciclo di vita: <strong>Spegni per ora</strong>, <strong>Accendi</strong>, <strong>Disconnetti</strong> e <strong>Rimuovi da Nessie</strong>. Un computer spento resta online ma smette di accettare comandi; Nessie lo mostra come <strong>Disattivato</strong>. Il proprietario può anche metterlo in pausa in Nessie Computer stesso; Nessie lo mostra allora come <strong>In pausa sul computer</strong> e non gli invia nulla finché non riprende lì. Disconnettere invalida le sue credenziali e tutti gli handle candidati in sospeso, e non si può annullare: un computer disconnesso si ricollega come nuovo. Rimuovi fa lo stesso e in più lo toglie dall’elenco; a differenza della disconnessione è disponibile in qualsiasi stato, incompleto e già disconnesso compresi, perché è l’unico modo per farlo uscire dall’elenco. Lo svuotamento — finire il lavoro che ha senza accettarne altro — è un vero terzo stato del protocollo, e l’interfaccia può mostrare un computer in quello stato, ma qui nulla lo avvia: lo fa solo una chiamata diretta all’API. Ogni modifica di accesso confermata e ogni transizione del ciclo di vita, svuotamento compreso, fa anche avanzare l’epoca di connessione del computer, così la sua successiva interrogazione di controllo — al massimo un secondo dopo — fallisce in modo sicuro e ferma ogni ospite in esecuzione prima che possa ricollegarsi. Una revoca non è una richiesta che la macchina possa ignorare."
+      "lifecycle": "Il menu <strong>Computer</strong> nell’intestazione è dove un responsabile prepara ogni cambio di ciclo di vita: metterlo in pausa, riprenderlo una volta in pausa, disconnetterlo o eliminarlo. La pausa lascia il computer online ma gli impedisce di accettare comandi. Il suo proprietario può anche metterlo in pausa in Nessie Computer stesso; Nessie lo mostra allora come <strong>In pausa sul computer</strong> e non gli invia nulla finché non viene ripreso lì. La disconnessione invalida le sue credenziali e ogni candidato in sospeso, e non può essere annullata: un computer disconnesso va associato di nuovo come nuovo computer. Elimina fa lo stesso e in più rimuove il computer dall’elenco; a differenza della disconnessione, è offerta qualunque sia lo stato del computer, anche se l’associazione è in attesa o se è già disconnesso, perché è l’unico modo per uscire dall’elenco. Lo svuotamento, cioè completare il lavoro che ha già prima di smettere di accettarne altro, è un terzo stato reale nel protocollo, e l’interfaccia può mostrare un computer in quello stato. Nulla qui lo avvia, però: solo una chiamata diretta all’API. Ogni modifica di accesso, revisione del descrittore e transizione del ciclo di vita confermata, compreso lo svuotamento, fa avanzare anche l’epoca di connessione del computer. Così il suo prossimo controllo di stato, al massimo un secondo dopo, fallisce in modo sicuro e ferma ogni guest attiva prima che possa riconnettersi. La revoca non è una richiesta che la macchina possa ignorare."
     }
   },
   "operating": {

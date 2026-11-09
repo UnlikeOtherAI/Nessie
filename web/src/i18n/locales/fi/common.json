@@ -46,10 +46,6 @@
           "label": "Selaimia käyttävät agentit",
           "summary": "Kirjaa tili sisään kerran; agentit työskentelevät missä tahansa verkkosivustolla, liittimellä tai ilman."
         },
-        "development": {
-          "label": "Ohjelmistokehitys",
-          "summary": "CTO-agentti kirjoittaa tiketit ja toteuttaa ne omilla tietokoneillasi."
-        },
         "industries": {
           "label": "Toimialat",
           "summary": "Pakohuoneet, ravintolat, arkkitehdit, rakentajat, panimot ja muut."
@@ -99,7 +95,6 @@
       "crm": "CRM ja asiakaskanavat",
       "employees": "Digitaaliset työntekijät",
       "browsers": "Selaimia käyttävät agentit",
-      "development": "Ohjelmistokehitys",
       "industries": "Toimialat"
     },
     "documentation": {
@@ -148,11 +143,6 @@
       "title": "Agentit, jotka käyttävät selainta kuten kuka tahansa",
       "summary": "Kirjaa tili sisään kerran, ja agentit työskentelevät missä tahansa yrityksesi käyttämällä verkkosivustolla, liittimellä tai ilman."
     },
-    "development": {
-      "navLabel": "Ohjelmistokehitys",
-      "title": "Ohjelmistokehitys CTO-agentin ja omien tietokoneidesi kanssa",
-      "summary": "Agentti kirjoittaa tiketit ja toteuttaa ne tietokoneillasi Claude Codella tai Codexilla, ja sinä vastaat jokaiseen ohjelmointi-istuntoon Devistä."
-    },
     "siteAgents": {
       "navLabel": "Sivuagentin asennus",
       "title": "Site Agent Toolbox",
@@ -177,11 +167,6 @@
       "navLabel": "MCP",
       "title": "MCP ja yhdistetyt työkalut",
       "summary": "Yhdistä Nessie MCP-palvelimiin ja liitä ulkopuolinen agentti, jotta se voi työskennellä Nessiessä puolestasi."
-    },
-    "developmentGuide": {
-      "navLabel": "Kehitys",
-      "title": "Kehitys",
-      "summary": "Ota CTO-agentti käyttöön, lähetä tikettejä tietokoneillesi ja seuraa ohjelmointi-istuntoja Devissä ja vastaa niihin."
     },
     "executors": {
       "navLabel": "Nessie Computer",

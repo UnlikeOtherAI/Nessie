@@ -46,10 +46,6 @@
           "label": "Agents with browsers",
           "summary": "Sign an account in once; agents work in any website, connector or not."
         },
-        "development": {
-          "label": "Software development",
-          "summary": "A CTO agent writes the tickets and builds them on your own computers."
-        },
         "industries": {
           "label": "Industries",
           "summary": "Escape rooms, restaurants, architects, builders, breweries and more."
@@ -99,7 +95,6 @@
       "crm": "CRM and customer channels",
       "employees": "Digital employees",
       "browsers": "Agents with browsers",
-      "development": "Software development",
       "industries": "Industries"
     },
     "documentation": {
@@ -148,11 +143,6 @@
       "title": "Agents that use a browser like anyone else",
       "summary": "Sign an account in once, and agents work in any website your business uses, connector or not."
     },
-    "development": {
-      "navLabel": "Software development",
-      "title": "Software development with a CTO agent and your own computers",
-      "summary": "An agent writes the tickets and builds them on your computers with Claude Code or Codex, and you answer every coding session from Dev."
-    },
     "siteAgents": {
       "navLabel": "Site agent setup",
       "title": "Site Agent Toolbox",
@@ -177,11 +167,6 @@
       "navLabel": "MCP",
       "title": "MCP and connected tools",
       "summary": "Connect Nessie to MCP servers, and pair an outside agent so it can work in Nessie as you."
-    },
-    "developmentGuide": {
-      "navLabel": "Development",
-      "title": "Development",
-      "summary": "Set up the CTO agent, send tickets to your computers, and watch and answer coding sessions in Dev."
     },
     "executors": {
       "navLabel": "Nessie Computer",

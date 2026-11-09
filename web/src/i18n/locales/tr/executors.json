@@ -4,38 +4,32 @@
     "agentHasNoComputer": "Nessie’deki bir ajanın bilgisayarı yoktur. Nessie’deki bilgileri okuyabilir, insanlarla konuşabilir ve ağ üzerinden bağlı araçları çağırabilir; ancak bir dizüstü bilgisayardaki dosyayı açamaz, komut çalıştıramaz ya da yalnızca birinin oturumunun ardında bulunan bir sayfaya bakamaz. Nessie Computer, ona üzerinde çalışacağı bir makine vermenin yoludur.",
     "daemon": "Nessie Computer, kontrol ettiğiniz bir bilgisayara kurduğunuz küçük bir uygulamadır. Nessie örneğinize dışarıya doğru bağlanır, hangi makine olduğunu asla ana makineden ayrılmayan bir anahtarla kanıtlar ve ardından sabit, adlandırılmış bir işlem kümesi sunar; başka hiçbir şey sunmaz. İşler tek tek imzalı komutlar olarak gelir; sonuçlar sınırlı, yapılandırılmış makbuzlar olarak geri döner. Makine, Nessie’den gelen hiçbir gelen bağlantıyı kabul etmez.",
     "isNot": "Nessie Computer’ın <strong>ne olmadığını</strong> kesin olarak belirtmek değerlidir, çünkü çoğu uzaktan erişim aracı bunlardan biridir ve Nessie Computer bilerek bunların hiçbiri değildir. SSH yoktur, genel bir uzak kabuk yoktur, zaten açık olan bir terminal çoklayıcıya bağlanma yoktur, bulut tarafında standart girdi yoktur ve genel bir yerel ağ proxy’si yoktur. MCP sunucusu değildir; konteyner ya da bulut çalıştırma ortamı da değildir. Nessie bunlara zaten sahiptir ve bunlar farklı şeylerdir. Bilgisayar, kapalı bir işlem listesi olan ve yetki taşıyan bir uç noktadır; bu liste tüm yüzeydir.",
-    "development": "Bir bilgisayara kodlama işi vermek — bir ajanın üstlendiği biletler ve Dev’de izleyip yanıtladığınız Claude Code ve Codex oturumları — için <development>Geliştirme</development> sayfasına bakın.",
     "owner": {
-      "heading": "Bir bilgisayarı kimler kullanabilir",
-      "intro": "Bir bilgisayar onu bağlayan kişiye aittir ve başlangıçta yalnızca onundur. Bu kişi — ya da yönetici yaptığı herhangi biri — bilgisayarın <strong>People</strong> sekmesinde başka kimlerin kullanabileceğine, <strong>Agents</strong> sekmesinde hangi ajanların kullanabileceğine karar verir.",
+      "heading": "Bir bilgisayar kime aittir?",
+      "intro": "Her bilgisayar tam olarak bir kapsamla bağlanır ve bu kapsam sonradan değiştirilemez. Bilgisayarı kimin kullanabileceğini ve kimin yönetebileceğini belirler.",
       "headers": {
-        "scope": "Kim",
-        "invoke": "Ne yapabilir",
-        "manage": "Nasıl elde eder"
+        "scope": "Kapsam",
+        "invoke": "Kim çağırabilir",
+        "manage": "Erişimi kim yönetir"
       },
       "rows": [
         {
-          "scope": "Sahip",
-          "invoke": "Kullanır, yönetir, kodlama oturumlarını yanıtlar ve kapatır. Üzerindeki her oturum bu kişi olarak çalışır.",
-          "manage": "Bilgisayarı bağlayarak. Sahiplik başka kimseye geçmez."
+          "scope": "Özel",
+          "invoke": "İsteyen kişi ve çağrılan tam ajan, <em>ikisi birden</em> atanmış kullanıcılar olarak adlandırılmış olmalıdır. Yalnızca biri yetmez.",
+          "manage": "Atanmış bir insan yöneticisi. Ajanlar yalnızca özel bir bilgisayarı kullanabilir, asla yönetemez."
         },
         {
-          "scope": "Adı verilen bir kişi",
-          "invoke": "<strong>Can use</strong>: üzerinde izin verilen herhangi bir ajanı kendi işi için başlatır. <strong>Admin</strong>: ayrıca ajanlarını, paylaşımını ve yaşam döngüsünü yönetir.",
-          "manage": "People sekmesinde <strong>Add people</strong>."
+          "scope": "Proje",
+          "invoke": "Tam olarak o projeye yetkisi olan bir kişi ve yalnızca o projedeki bir çalışmadan.",
+          "manage": "Bir kuruluş yöneticisi ya da proje sahibi veya admin."
         },
         {
-          "scope": "Bir proje",
-          "invoke": "Üyeleri onu o projenin işi için kullanır.",
-          "manage": "People sekmesinde <strong>Add a project</strong>."
-        },
-        {
-          "scope": "Ekipteki herkes",
-          "invoke": "Ekipteki herkes, şimdi ya da sonra, kullanabilir.",
-          "manage": "People sekmesindeki <strong>Everyone in</strong> anahtarı."
+          "scope": "Kuruluş",
+          "invoke": "Kuruluş yetkisi olan bir kişi.",
+          "manage": "Bir kuruluş yöneticisi."
         }
       ],
-      "lastAdmin": "Bir projeyle ya da tüm ekiple paylaşmak, ekip yöneticilerinin de bilgisayarı yönetmesine izin verir. Kuruluşun sahibi olmak tek başına kimsenin kişisel bilgisayarına erişim vermez ve bir ekibe bağlı bilgisayar hiçbir zaman başka bir ekipte görünmez. Bir bilgisayarı kullanmak, üzerindeki başkalarının konuşmalarını açmaz."
+      "lastAdmin": "Özel bir bilgisayarda her zaman en az bir etkin insan yöneticisi olmalıdır. Son yöneticiyi doğrudan kaldırmak başarısız olur; bir ayrılma işlemi hiç yönetici bırakmayacaksa bilgisayar yeni iş kabul etmeyi durdurur, elindekini bitirir ve kendi bağlantısını keser. Bir kuruluş sahibinin yalnızca iptal yetkisi olan bir acil durum yolu vardır: yönetmediği bir bilgisayarı, özel listesini, oturumlarını ya da içeriğini göstermeden sonlandırır. Özel erişim asla sessizce başka birine devredilmez."
     }
   },
   "operations": {
@@ -79,7 +73,7 @@
     "descriptor": {
       "heading": "Tanımlayıcı, makinenin kendisi hakkındaki imzalı beyanıdır",
       "claim": "Bağlı bir bilgisayar bir <strong>tanımlayıcı</strong> yayımlar: yalnızca yapısal gerçekleri içeren, imzalı ve sürekli artan bir revizyonla güncellenen bir beyan. Hangi işlem şemalarını desteklediğini, kaynak ve ağ sınırlarını, platformunu ve yerel politikasının bir özetini içerir. Ana makine yollarını taşımaz ve bulutta hiçbir yetki oluşturmaz.",
-      "review": "Doğru imzalanmış bir revizyon geldiği anda geçerli olur; ayrı bir inceleme adımı yoktur. Bilgisayarın ne sunduğuna yine kendi yerel ayarları karar verir ve revizyonlar yalnızca ileri gider, bu yüzden eski bir beyan yeniden oynatılamaz.",
+      "review": "Yeni bir revizyon geldiğinde hiçbir zaman hemen etkinleşmez. Beklemeye alınır ve yetkili bir kişinin bunu görüp onaylaması gerekir; bu olana kadar kullanılabilir olanı etkilemez. Böylece bir yetenek yenilemesinin sessizce yeni güç vermesi önlenir: yeni ilan edilen bir işlem reddedilmiş olarak başlar.",
       "signature": "İmzanın neyi kanıtladığı konusunda net olun. Bağlı bir bilgisayarın anahtarının imzaladığı bir tanımlayıcı, o anahtarın iddiayı yaptığını kanıtlar. Ana makinenin güvenli olduğunu kanıtlamaz ve arayüzün bunu açıkça söylemesi gerekir."
     },
     "dispatch": {
@@ -163,11 +157,11 @@
     },
     "grants": {
       "heading": "Bir operatörün ne verdiği ve bunu nasıl geri aldığı",
-      "exact": "Bir bilgisayarı kullanma izni tek bir anahtar değildir. Bir ajan bir işlemi yalnızca <em>tam olarak</em> o bilgisayar ve <em>tam olarak</em> o işlem için yetkisi olduğunda, <em>ve</em> olağan mantıksal araç politikası buna izin verdiğinde, <em>ve</em> çalıştırmanın kapsamı eşleştiğinde, <em>ve</em> makinenin kendi yerel politikası izin verdiğinde çağırabilir. Bu nedenle bir bilgisayarda bir işleme izin vermek başka bir bilgisayarda hiçbir şeye izin vermez ve hiçbir şey makinenin sahibinin orada izin verdiğinin ötesine geçmez.",
+      "exact": "Bir bilgisayarı kullanma izni tek bir anahtar değildir. Bir ajan bir işlemi yalnızca o <em>tam</em> bilgisayar ve o <em>tam</em> işlem için izne sahipse çağırabilir; <em>ve</em> olağan mantıksal araç politikası buna izin veriyorsa, <em>ve</em> çalışmanın kapsamı eşleşiyorsa, <em>ve</em> makinenin kendi yerel politikası izin veriyorsa. Bir bilgisayara bir işlem vermek, bu nedenle başka birinde hiçbir şeyi yetkilendirmez; yetenek yenilemesi de hiçbir şeyi genişletemez, çünkü yeni işlemler reddedilmiş olarak gelir.",
       "immediate": "Ajan erişimi ve paylaşım, sayfanın kendisinde hemen etkili olur; onay devamı, şifre istemi ya da yeniden kimlik doğrulama adımı yoktur. Bilgisayarın <strong>Agents</strong> sekmesinde bir yönetici, bir ajanın makineye erişimini doğrudan açıp kapatır. <strong>People</strong> sekmesinde bir kişiye Can use ya da Admin verir ya da kullanımı aynı şekilde bir projeye ya da mevcut ekipteki herkese genişletir. Yalnızca kendi asistan konuşmanızda (asla paylaşılan bir kanalda, zamanlanmış bir işte ya da başka bir ajanın çalışmasında değil) asistan bunun yerine bir ajan erişimi ya da atama değişikliği hazırlayabilir. Bu, o konuşmada bir onay kartı yayımlar. Kartta Allow access düğmesine basana kadar hiçbir şey değişmez; sohbet metni asla onay sayılmaz.",
-      "password": "İki değişiklik, onay anında mevcut parolanızı yeniden girmenizi hâlâ gerektirir: makineyi bir ajan yerine bir kişiye veren, asistanın hazırladığı atama ve iş arkadaşlarının üzerinde sahibi olarak komut başlatmasına izin veren kalıcı politika, yani gözetimsiz bilet çalışması politikası. Bir makinenin bağlantısını kesmek veya onu kaldırmak bilerek ikisini de istemez; çünkü bir acil durdurma anahtarına, durdurduğu şeyden daha zor ulaşılmamalıdır. İncelenmiş bir taslağı uygulamak bunu her zaman ister. Denetim kaydı, işlemi yapan kişiyi ve asistanın katkısını ayrı ayrı kaydeder.",
+      "password": "Üç değişiklik, onay anında güncel şifrenizi yeniden girmenizi hâlâ gerektirir: bir tanımlayıcı revizyonunu etkinleştirmek; asistanın hazırladığı ve makineyi bir ajan yerine bir kişiye veren bir atama; ve meslektaşların makineyi sahibi adına komut başlatmasına izin veren kalıcı bir politika, yani gözetimsiz ticket-work politikası. Bir makineyi bağlantıdan kesmek ya da silmek bilerek ikisini de istemez, çünkü bir acil durum kapatma düğmesi, durduracağı şeyden daha zor erişilir olmamalıdır. Gözden geçirilmiş bir taslağın uygulanması her zaman şifre ister. Denetim izi, eylemi yapan kişiyi ve asistanın katılımını ayrı ayrı kaydeder.",
       "states": "Bir bilgisayar küçük ve açık bir durum kümesinde ilerler:",
-      "lifecycle": "Bilgisayarın sayfasındaki <strong>Turn off or remove</strong> menüsü yaşam döngüsündeki her değişikliği içerir: <strong>Turn off for now</strong>, <strong>Turn on</strong>, <strong>Disconnect</strong> ve <strong>Remove from Nessie</strong>. Kapatılan bilgisayar çevrimiçi kalır ama komut kabul etmeyi bırakır; Nessie onu <strong>Turned off</strong> olarak gösterir. Sahibi onu doğrudan Nessie Computer’da da duraklatabilir; o zaman Nessie onu <strong>Paused on the computer</strong> olarak gösterir ve orada sürdürülene kadar ona hiçbir şey göndermez. Bağlantıyı kesmek kimlik bilgilerini ve bekleyen tüm aday tanıtıcılarını geçersiz kılar ve geri alınamaz — bağlantısı kesilen bilgisayar yeni bir bilgisayar olarak yeniden bağlanır. Kaldırma aynısını yapar ve bilgisayarı listeden de çıkarır; bağlantı kesmenin aksine, tamamlanmamış ve zaten bağlantısı kesilmiş dahil her durumda sunulur, çünkü bir bilgisayarın listeden çıkmasının tek yolu budur. Boşaltma — yeni iş almadan elindeki işi bitirme — protokolde gerçek bir üçüncü durumdur ve arayüz bu durumdaki bir bilgisayarı gösterebilir, ancak burada hiçbir şey onu başlatmaz: bunu yalnızca API’ye doğrudan bir çağrı yapar. Onaylanan her erişim değişikliği ve her yaşam döngüsü geçişi, boşaltma dahil, bilgisayarın bağlantı dönemini de ilerletir; böylece sonraki denetim sorgusu — en geç bir saniye sonra — güvenli biçimde başarısız olur ve çalışan her konuğu yeniden bağlanamadan durdurur. İptal, makinenin görmezden gelebileceği bir istek değildir."
+      "lifecycle": "Başlıktaki <strong>Computer</strong> menüsü, bir yöneticinin her yaşam döngüsü değişikliğini hazırladığı yerdir: kapatmak, yeniden açmak, bağlantısını kesmek ya da silmek. Kapatmak, bilgisayarı çevrimiçi bırakır ama komut kabul etmesini durdurur. Sahibi ayrıca bilgisayarı Nessie Computer’ın kendisinde duraklatabilir; Nessie bu durumda onu <strong>Paused on the computer</strong> olarak gösterir ve orada devam ettirilene kadar ona hiçbir şey göndermez. Bağlantıyı kesmek kimlik bilgilerini ve bekleyen bütün aday tutamaçlarını geçersiz kılar ve geri alınamaz; bağlantısı kesilen bir bilgisayar yeni bir bilgisayar olarak yeniden bağlanır. Silme aynısını yapar ve bilgisayarı listeden de kaldırır. Bağlantı kesmenin aksine, bilgisayarın durumu ne olursa olsun, tamamlanmamış ve zaten bağlantısı kesilmiş olanlar dahil, sunulur; çünkü listeden çıkmanın tek yoludur. Boşaltma, yani daha fazla kabul etmeden önce zaten sahip olduğu işi bitirmek, protokolde gerçek bir üçüncü durumdur ve arayüz bir bilgisayarı bu durumda gösterebilir; ancak burada hiçbir şey bunu başlatmaz, yalnızca doğrudan bir API çağrısı başlatır. Onaylanan her erişim değişikliği, tanımlayıcı incelemesi ve yaşam döngüsü geçişi, boşaltma dahil, bilgisayarın bağlantı dönemini de ilerletir. Bu nedenle sonraki kontrol yoklaması, en fazla bir saniye içinde başarısız olur ve bilgisayar yeniden bağlanmadan önce her canlı konuğu durdurur. İptal, makinenin yok sayabileceği bir istek değildir."
     }
   },
   "operating": {

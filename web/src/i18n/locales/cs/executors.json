@@ -4,38 +4,32 @@
     "agentHasNoComputer": "Agent v Nessie nemá počítač. Umí číst, co je v Nessie, mluvit s lidmi a přes síť volat připojené nástroje, ale nedokáže otevřít soubor na notebooku, spustit příkaz ani se podívat na stránku, která existuje jen za něčím přihlášením. Nessie Computer je způsob, jak mu dát počítač, na kterém bude pracovat.",
     "daemon": "Nessie Computer je malá aplikace, kterou nainstalujete na počítač, jenž máte pod kontrolou. Připojuje se směrem ven k vaší instanci Nessie, prokazuje, o jaký počítač jde, pomocí klíče, který počítač nikdy neopustí, a pak nabízí pevně daný, pojmenovaný soubor operací — nic dalšího. Práce přichází jako jednotlivé podepsané příkazy; výsledky se vracejí jako omezená, strukturovaná potvrzení. Počítač nikdy nepřijme příchozí spojení z Nessie.",
     "isNot": "Stojí za to být přesný v tom, čím Nessie Computer <strong>není</strong>, protože většina nástrojů pro vzdálený přístup je některá z těchto věcí a Nessie Computer je záměrně žádnou z nich. Není to SSH, není to obecný vzdálený shell, není to připojení k terminálovému multiplexeru, který už máte otevřený, není to standardní vstup na straně cloudu ani obecný proxy server do místní sítě. Není to server MCP a není to kontejner ani cloudové výpočetní prostředí — Nessie tyto věci už má a jsou to něco jiného. Počítač je koncový bod nesoucí oprávnění s uzavřeným seznamem operací a tento seznam je jeho celý povrch.",
-    "development": "Jak dát počítači programátorskou práci — tikety, které převezme agent, a relace Claude Code a Codexu, které sledujete a na které odpovídáte ve Vývoji — popisuje stránka <development>Vývoj</development>.",
     "owner": {
-      "heading": "Kdo smí počítač používat",
-      "intro": "Počítač patří tomu, kdo ho připojil, a zpočátku jen jemu. On — nebo kdokoli, koho udělá správcem — rozhoduje na kartě <strong>Lidé</strong>, kdo další ho smí používat, a na kartě <strong>Agenti</strong>, kteří agenti.",
+      "heading": "Komu počítač patří",
+      "intro": "Každý počítač se připojuje s přesně jedním rozsahem a ten se později nedá změnit. Určuje, kdo ho smí používat a kdo ho smí spravovat.",
       "headers": {
-        "scope": "Kdo",
-        "invoke": "Co může",
-        "manage": "Jak k tomu přijde"
+        "scope": "Rozsah",
+        "invoke": "Kdo ho smí vyvolat",
+        "manage": "Kdo spravuje přístup"
       },
       "rows": [
         {
-          "scope": "Vlastník",
-          "invoke": "Používá ho, spravuje ho a odpovídá na jeho relace programování a ukončuje je. Každá relace na něm běží jako tento člověk.",
-          "manage": "Připojením počítače. Vlastnictví na nikoho jiného nepřechází."
+          "scope": "Soukromý",
+          "invoke": "Osoba, která požádala, a přesně vyvolaný agent musí <em>oba</em> být uvedeni jako přiřazení. Samotný jeden z nich nestačí.",
+          "manage": "Přiřazený lidský správce. Agenti mohou soukromý počítač jen používat, nikdy ho nemohou spravovat."
         },
         {
-          "scope": "Jmenovaný člověk",
-          "invoke": "<strong>Může používat</strong>: spouští kteréhokoli agenta, který je na počítači povolen, pro svou vlastní práci. <strong>Správce</strong>: navíc spravuje jeho agenty, sdílení a životní cyklus.",
-          "manage": "<strong>Přidat lidi</strong> na kartě Lidé."
+          "scope": "Projektový",
+          "invoke": "Osoba s oprávněním k přesně tomuto projektu a pouze z běhu v tomto projektu.",
+          "manage": "Správce organizace, nebo vlastník či administrátor projektu."
         },
         {
-          "scope": "Projekt",
-          "invoke": "Jeho členové ho používají pro práci na tomto projektu.",
-          "manage": "<strong>Přidat projekt</strong> na kartě Lidé."
-        },
-        {
-          "scope": "Všichni v týmu",
-          "invoke": "Používat ho mohou všichni v týmu, teď i později.",
-          "manage": "Přepínač <strong>Všichni v týmu</strong> na kartě Lidé."
+          "scope": "Organizační",
+          "invoke": "Osoba s oprávněním k organizaci.",
+          "manage": "Správce organizace."
         }
       ],
-      "lastAdmin": "Sdílení s projektem nebo celým týmem dovoluje počítač spravovat i správcům týmu. Vlastnictví organizace samo o sobě nedává přístup k něčímu osobnímu počítači a počítač připojený k jednomu týmu se v jiném nikdy neobjeví. Používání počítače neotevírá konverzace ostatních na něm."
+      "lastAdmin": "Soukromý počítač musí mít vždy alespoň jednoho aktivního lidského správce. Přímé odebrání posledního selže; pokud by odchodová transakce žádného nenechala, počítač přestane přijímat novou práci, dokončí to, co už má, a sám se odpojí. Vlastník organizace má nouzovou cestu, která umí pouze odvolat počítač, který jinak nespravuje, a to bez zobrazení jeho soukromého seznamu osob, relací nebo obsahu. Soukromý přístup se nikdy tiše nepředá jinému člověku."
     }
   },
   "operations": {
@@ -79,7 +73,7 @@
     "descriptor": {
       "heading": "Descriptor je podepsané tvrzení stroje o sobě samém",
       "claim": "Připojený počítač publikuje <strong>descriptor</strong>: podepsané, monotónně zvyšované tvrzení pouze o strukturálních faktech — která schémata operací podporuje, jaké má limity zdrojů a sítě, svou platformu a digest své místní politiky. Neobsahuje žádné cesty na hostiteli a v cloudu nevytváří žádné oprávnění.",
-      "review": "Správně podepsaná revize platí, jakmile dorazí; samostatný krok kontroly neexistuje. Co počítač nabízí, dál rozhodují jeho místní nastavení a revize se posouvají jen dopředu, takže starší tvrzení nelze přehrát znovu.",
+      "review": "Nová revize se nikdy neaktivuje hned po příchodu. Uloží se jako čekající na kontrolu a oprávněná osoba ji musí vidět a potvrdit, než může ovlivnit, co je dostupné. Právě to brání tomu, aby obnovení schopností tiše udělilo novou moc: nově oznámená operace začíná zamítnutá.",
       "signature": "Buďte jasní v tom, co podpis dokazuje. Descriptor podepsaný klíčem připojeného počítače dokazuje, že ten klíč tvrzení učinil. Neprokazuje, že hostitel není kompromitovaný, a rozhraní to musí říct."
     },
     "dispatch": {
@@ -163,11 +157,11 @@
     },
     "grants": {
       "heading": "Co provozovatel uděluje a jak to zase odebírá",
-      "exact": "Oprávnění používat počítač není jeden přepínač. Agent může operaci vyvolat, jen když má oprávnění pro <em>přesně</em> tento počítač a <em>přesně</em> tuto operaci, <em>a</em> běžná logická politika nástrojů to dovoluje, <em>a</em> rozsah běhu odpovídá, <em>a</em> místní politika stroje to povoluje. Povolení operace na jednom počítači tedy nepovoluje nic na jiném a nic nesahá dál, než vlastník stroje na něm dovolí.",
+      "exact": "Oprávnění použít počítač není jeden přepínač. Agent může vyvolat operaci, jen když drží grant pro <em>přesný</em> počítač a <em>přesnou</em> operaci, <em>a zároveň</em> běžná logická politika nástrojů to povoluje, <em>a zároveň</em> rozsah běhu sedí, <em>a zároveň</em> místní politika samotného stroje to dovoluje. Udělení jedné operace na jednom počítači tedy nic neautorizuje na jiném a obnovení schopností nemůže nic rozšířit, protože nové operace přicházejí zamítnuté.",
       "immediate": "Přístup agentů i sdílení se projeví hned na samotné stránce, bez pokračování schválením, bez výzvy k heslu a bez nového ověřování. Na záložce <strong>Agents</strong> u počítače správce přímo zapíná nebo vypíná přístup agenta ke stroji; na záložce <strong>Lidé</strong> dává osobě oprávnění Can use nebo Admin, nebo rozšiřuje použití na projekt či na všechny v aktuálním týmu, stejným způsobem. Ve vaší vlastní konverzaci s asistentem — jen tam, nikdy ve sdíleném kanálu, v naplánované úloze nebo v běhu jiného agenta — může asistent místo toho připravit změnu přístupu agenta nebo přiřazení. Ta zveřejní potvrzovací kartu do té konverzace a nic se nezmění, dokud na ní nestisknete Allow access. Text v chatu se nikdy nepočítá jako potvrzení.",
-      "password": "Dvě změny stále vyžadují, abyste v okamžiku potvrzení znovu zadali své aktuální heslo: přiřazení připravené asistentem, které dá stroj člověku místo agenta, a trvalá politika, která kolegům dovolí spouštět na něm příkazy jako jeho vlastník — politika práce na tiketech bez dozoru. Odpojení nebo odebrání stroje záměrně nevyžaduje ani jedno, protože vypínač nesmí být nikdy hůř dosažitelný než to, co zastavuje. Převzetí zkontrolovaného konceptu ho vyžaduje vždy. Auditní záznam zaznamenává jednajícího člověka a podíl asistenta odděleně.",
+      "password": "Tři změny stále vyžadují, abyste při potvrzení znovu zadali své aktuální heslo: aktivaci revize descriptoru; asistentem připravené přiřazení, které dává stroj osobě, nikoli agentovi; a trvalou politiku, která kolegům dovoluje spouštět na stroji příkazy jako jeho vlastník, tedy politiku neobslužené práce na úkolech. Odpojení nebo smazání stroje záměrně ani jedno nevyžaduje, protože vypínač nesmí být těžší k dosažení než to, co zastavuje. Povýšení zkontrolovaného konceptu to vždy vyžaduje. Auditní záznam zvlášť eviduje jednajícího člověka a zapojení asistenta.",
       "states": "Počítač prochází malou, explicitní sadou stavů:",
-      "lifecycle": "Nabídka <strong>Vypnout nebo odebrat</strong> na stránce počítače obsahuje každou změnu jeho životního cyklu: <strong>Prozatím vypnout</strong>, <strong>Zapnout</strong>, <strong>Odpojit</strong> a <strong>Odebrat z Nessie</strong>. Vypnutý počítač zůstává online, ale přestane přijímat příkazy; Nessie ho ukazuje jako <strong>Vypnuto</strong>. Vlastník ho také může pozastavit přímo v Nessie Computer; Nessie ho pak ukazuje jako <strong>Pozastaveno na počítači</strong> a neposílá mu nic, dokud tam činnost neobnoví. Odpojení zneplatní jeho přihlašovací údaje a všechny otevřené kandidátní odkazy a nejde vrátit — odpojený počítač se připojuje znovu jako nový. Odebrání udělá totéž a navíc počítač odstraní ze seznamu; na rozdíl od odpojení se nabízí v jakémkoli stavu, včetně nedokončeného a již odpojeného, protože jen tak může počítač ze seznamu zmizet. Dobíhání — dokončení práce, kterou už má, bez přijímání další — je v protokolu skutečný třetí stav a rozhraní v něm počítač umí ukázat, ale nic tady ho nespouští: to dělá jen přímé volání API. Každá potvrzená změna přístupu a každý přechod životního cyklu, včetně dobíhání, navíc posune epochu připojení počítače, takže jeho další řídicí dotaz — nejvýš o sekundu později — bezpečně selže a zastaví každého běžícího hosta dřív, než se může znovu připojit. Odvolání není prosba, kterou by stroj mohl ignorovat."
+      "lifecycle": "Nabídka <strong>Computer</strong> v hlavičce je místo, kde správce připravuje každou změnu životního cyklu: vypnout ji, znovu zapnout, odpojit nebo smazat. Vypnutí ponechá počítač online, ale přestane přijímat příkazy. Jeho vlastník jej může pozastavit i přímo v Nessie Computer; Nessie jej pak zobrazí jako <strong>Pozastaveno na počítači</strong> a nic mu neodešle, dokud tam nebude obnoven. Odpojení zneplatní jeho přihlašovací údaje a všechny čekající identifikátory kandidátů a nelze jej vrátit zpět — odpojený počítač se musí znovu připojit jako nový. Smazání dělá totéž a navíc odstraní počítač ze seznamu; na rozdíl od odpojení se nabízí bez ohledu na stav počítače, včetně nedokončeného nebo už odpojeného připojení, protože je to jediný způsob, jak ze seznamu odejít. Vyprázdnění — dokončení práce, kterou už má, než přestane brát další — je v protokolu skutečný třetí stav a rozhraní může počítač v tomto stavu zobrazit, ale nic zde jej nespustí; jen přímé volání API. Každá potvrzená změna přístupu, kontrola descriptoru a přechod životního cyklu, včetně vyprázdnění, také posune epochu připojení počítače, takže jeho další řídicí dotaz — nejdéle za jednu sekundu — selže uzavřeně (fail closed) a zastaví každý běžící guest dřív, než se může znovu připojit. Odvolání je žádost, kterou počítač nemůže ignorovat."
     }
   },
   "operating": {

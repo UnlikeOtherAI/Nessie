@@ -46,10 +46,6 @@
           "label": "ブラウザを使うエージェント",
           "summary": "アカウントに一度サインインすれば、コネクタの有無にかかわらず、エージェントがどのWebサイトでも作業します。"
         },
-        "development": {
-          "label": "ソフトウェア開発",
-          "summary": "CTOエージェントがチケットを書き、あなた自身のコンピューターで実装します。"
-        },
         "industries": {
           "label": "業種別",
           "summary": "脱出ゲーム、飲食店、建築設計、建設業、醸造所など。"
@@ -99,7 +95,6 @@
       "crm": "CRMと顧客チャンネル",
       "employees": "デジタル社員",
       "browsers": "ブラウザを使うエージェント",
-      "development": "ソフトウェア開発",
       "industries": "業種別"
     },
     "documentation": {
@@ -148,11 +143,6 @@
       "title": "ほかの人と同じようにブラウザを使うエージェント",
       "summary": "アカウントに一度サインインするだけで、コネクタの有無にかかわらず、エージェントが御社で使うどのWebサイトでも作業します。"
     },
-    "development": {
-      "navLabel": "ソフトウェア開発",
-      "title": "CTOエージェントと自分のコンピューターで進めるソフトウェア開発",
-      "summary": "エージェントがチケットを書き、Claude CodeやCodexであなたのコンピューター上で実装します。あなたはすべてのコーディングセッションにDevから答えます。"
-    },
     "siteAgents": {
       "navLabel": "サイトエージェントの設定",
       "title": "サイトエージェント・ツールボックス",
@@ -177,11 +167,6 @@
       "navLabel": "MCP",
       "title": "MCPと接続済みツール",
       "summary": "NessieをMCPサーバーに接続し、外部のエージェントを連携させて、ご自身の代わりにNessie内で作業できるようにします。"
-    },
-    "developmentGuide": {
-      "navLabel": "開発",
-      "title": "開発",
-      "summary": "CTOエージェントを設定し、チケットをコンピューターに送り、Devでコーディングセッションを見守って答えます。"
     },
     "executors": {
       "navLabel": "Nessie Computer",
