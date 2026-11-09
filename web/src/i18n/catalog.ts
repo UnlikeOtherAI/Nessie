@@ -14,6 +14,8 @@
 import { use } from 'react'
 
 import type api from './locales/en-gb/api.json'
+import type boardSourcesGuide from './locales/en-gb/boardSourcesGuide.json'
+import type boardsGuide from './locales/en-gb/boardsGuide.json'
 import type browsers from './locales/en-gb/browsers.json'
 import type common from './locales/en-gb/common.json'
 import type connect from './locales/en-gb/connect.json'
@@ -32,6 +34,8 @@ import type installation from './locales/en-gb/installation.json'
 import type mcp from './locales/en-gb/mcp.json'
 import type newsletter from './locales/en-gb/newsletter.json'
 import type privacy from './locales/en-gb/privacy.json'
+import type projectManagement from './locales/en-gb/projectManagement.json'
+import type projectsGuide from './locales/en-gb/projectsGuide.json'
 import type sales from './locales/en-gb/sales.json'
 import type scenes from './locales/en-gb/scenes.json'
 import type signedInTeams from './locales/en-gb/signedInTeams.json'
@@ -42,6 +46,8 @@ import type { LocaleCode } from './locales'
 
 export type Catalogs = {
   api: typeof api
+  boardSourcesGuide: typeof boardSourcesGuide
+  boardsGuide: typeof boardsGuide
   browsers: typeof browsers
   common: typeof common
   connect: typeof connect
@@ -60,6 +66,8 @@ export type Catalogs = {
   mcp: typeof mcp
   newsletter: typeof newsletter
   privacy: typeof privacy
+  projectManagement: typeof projectManagement
+  projectsGuide: typeof projectsGuide
   sales: typeof sales
   scenes: typeof scenes
   signedInTeams: typeof signedInTeams
