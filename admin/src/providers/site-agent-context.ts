@@ -49,6 +49,22 @@ export type SiteAgentDrawerContextValue = Pick<SiteAgentContextValue,
 export const SiteAgentDrawerContext = createContext<SiteAgentDrawerContextValue | null>(null)
 export const useSiteAgentDrawer = (): SiteAgentDrawerContextValue | null => useContext(SiteAgentDrawerContext)
 
+/** The shared rail and its header action read and dismiss the same visible state. */
+export const useSiteAgentRail = (path: string) => {
+  const drawer = useSiteAgentDrawer()
+  const store = drawer?.railStore
+  useSyncExternalStore(store?.subscribe ?? NEVER_CHANGES, store?.getSnapshot ?? ZERO, ZERO)
+  const rail = store?.rail(path)
+  const open = Boolean(drawer?.enabled && ((rail?.open ?? drawer.fallbackOpen)
+    || (drawer.chatOpen && !drawer.actionHidden)))
+  const close = () => {
+    drawer?.suspend?.()
+    if (rail) rail.close()
+    else drawer?.closeFallback()
+  }
+  return { open, close }
+}
+
 const NEVER_CHANGES = () => () => undefined
 const ZERO = () => 0
 
