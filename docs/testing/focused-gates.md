@@ -422,6 +422,13 @@ Contact forms follow [contact forms](../standards/contact-forms.md#verification)
   `SPREADSHEET_EVIDENCE_DIR` keeps screenshots outside the checkout. The folder welcome
   journey also checks all three creation doorways and their absence for readers.
 
+- Large spreadsheet snapshots and diffs use `test:collab-presence` on `@nessie/schemas`
+  through Turbo with `DATABASE_URL` exported. The local headless admin
+  `test:e2e:spreadsheet-bootstrap` journey opens a synthetic large workbook at
+  desktop and phone widths and checks malformed-response Retry recovery.
+  Set `SPREADSHEET_EVIDENCE_DIR` outside the checkout; see
+  [large binary snapshots](../standards/spreadsheets.md#large-binary-snapshots-and-diffs).
+
 - Selected-folder guidance, illustrated empty states and uploads use the local headless `@nessie/admin test:e2e:docs-folder-welcome` journey. Set `DOCS_FOLDER_EVIDENCE_DIR` outside the checkout; see [folder welcome](../plans/2026-09-16-documents-finder-ui/uploads-and-indexing.md#selected-folder-welcome). Shared `EmptyState` composition also uses local-only `node scripts/run-tests.mjs ui test/content-kit.test.ts` from `admin/`.
 
 - Agent memory placement uses local headless `@nessie/admin test:e2e:agent-memories`

@@ -186,7 +186,15 @@ export const SpreadsheetBatchSummarySchema = z.object({
 })
 export type SpreadsheetBatchSummary = z.infer<typeof SpreadsheetBatchSummarySchema>
 
-const Base64Schema = z.string().base64()
+// Zod's repeated four-character group exhausts browser regexp limits on large
+// snapshots (and can overflow V8's stack). Check the alphabet/padding with one
+// character repetition and the quartet length separately, preserving the wire
+// format and the original base64 validation issue.
+const Base64Schema = z.string().superRefine((value, context) => {
+  if (value.length % 4 !== 0 || !/^[A-Za-z0-9+/]*={0,2}$/.test(value)) {
+    context.addIssue({ code: 'invalid_string', validation: 'base64' })
+  }
+})
 
 export const SpreadsheetOpBatchInputSchema = z.object({
   clientOpId: z.string().uuid(),
