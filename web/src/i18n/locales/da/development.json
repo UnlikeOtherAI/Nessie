@@ -1,0 +1,46 @@
+{
+  "intro": "Softwarehold mister hele dage mellem en plan og kode, der virker: dele planen op i opgaver, gøre hver opgave klar og vente på en kodeassistent, der gik i stå for to timer siden med et spørgsmål, ingen så. I Nessie skriver en agent, du kalder CTO, opgaverne, bygger dem på dine egne computere med Claude Code eller Codex, og hvert spørgsmål, den stiller, når frem til dig, hvor du end er.",
+  "plan": {
+    "title": "CTO'en gør en plan til opgaver",
+    "text": "Fortæl CTO'en, hvad du vil have bygget, i dens samtale eller i projektkanalen. Den spørger om det, den skal vide, og skriver så opgaverne på projektets tavle — beskrivelser, tjeklister, etiketter og den rigtige kolonne — så du kan læse dem, før noget går i gang. Med tilladelsen project operator sætter den også nye tavler, kolonner og opgaveforløb op sammen med dig, med præcis dine rettigheder og intet mere."
+  },
+  "machines": {
+    "title": "Opgaverne går til dine egne maskiner",
+    "text": "Arbejdet begynder, når du siger til. Tildel CTO'en en opgave, eller flyt den til kolonnen, som dens forløb henter opgaver fra, så åbner den Claude Code, Codex eller et andet installeret værktøj på en af de computere, den må bruge: build-Mac'en på kontoret, en Linux-maskine, din egen bærbare. Den arbejder i dit repository med den computers værktøjer og logins, følger forløbet, som Project Manager skrev sammen med dig, og flytter opgaven videre, når den er færdig.",
+    "steps": [
+      "<strong>Planlæg.</strong> Du beskriver arbejdet; CTO'en skriver opgaverne.",
+      "<strong>Tildel.</strong> Du tildeler en opgave eller trækker den til hentekolonnen.",
+      "<strong>Byg.</strong> CTO'en åbner en programmeringssession på en computer, den må bruge.",
+      "<strong>Svar.</strong> Den spørger, før den kører en kommando eller ændrer filer; du godkender fra Dev.",
+      "<strong>Gennemgå.</strong> Opgaven flytter til Review, og du tjekker resultatet."
+    ]
+  },
+  "dev": {
+    "title": "Hver session live, og du svarer",
+    "text": "Dev er vinduet ind til det hele. Den viser hver programmeringssession på de computere, du har adgang til, og dem, der venter på dig, først. Åbn en for at se samtalen, kommandoerne og ændringerne, mens de sker. Når Claude Code vil køre en kommando, ændre filer, stille et spørgsmål eller har brug for en API-nøgle, står kortet lige der: godkend, afvis, svar, eller skriv, hvad den skal gøre i stedet. En nøgle, du indsætter, går direkte til computeren og aldrig ind i samtalen. Du får besked, når en session har brug for dig, bliver færdig eller fejler, på computeren eller telefonen."
+  },
+  "computers": {
+    "title": "Nessie Computer: din maskine, dine regler",
+    "text": "Nessie Computer er den lille app, der gør en Mac, pc eller Linux-maskine til en computer, CTO'en kan arbejde på. Den forbinder udad til Nessie, så intet kommer ind på dit netværk, og alt, hvad den tillader, bestemmes på selve computeren.",
+    "items": [
+      "<strong>Du vælger, hvad den må røre.</strong> Mapper, programmer og websteder indstilles på computeren. Claude Code og Codex må køre med det samme; alle andre programmer spørger dig først.",
+      "<strong>Du vælger, hvem der må bruge den.</strong> Behold den selv, navngiv personer, del den med et projekt, eller lad hele holdet bruge den. Slå hver agent til eller fra.",
+      "<strong>Du kan stoppe den når som helst.</strong> Sæt den på pause på computeren, eller sluk den i Nessie, så starter agenterne intet nyt der.",
+      "<strong>Sessioner, du selv startede, vises også.</strong> Samtaler i Claude Code og Codex, der allerede er åbne på computeren, vises i Dev, og agenter kan læse dem og sende dem beskeder, hvis du tillader det."
+    ]
+  },
+  "today": {
+    "title": "Hvad der virker i dag, og hvad der kommer",
+    "now": "<strong>I dag:</strong> CTO'en, der skriver og arbejder med opgaver, opgaveforløb sat op med Project Manager, programmeringssessioner på Mac-, Windows- og Linux-computere, svar på godkendelser, spørgsmål og hemmeligheder, deling af computere og pause af dem. Hver session kan følges og besvares fra en computers side i Admin › Computers.",
+    "coming": "<strong>På vej:</strong> Dev som sin egen del i sidepanelet når holdene i etaper og findes endnu ikke på alle konti. Indtil den når din, åbner samme sessionsside fra Admin › Computers. CTO'en er en agent, du selv opretter og beskriver; der findes endnu ingen færdig."
+  },
+  "start": {
+    "title": "Kom i gang",
+    "text": "Installer Nessie Computer på den maskine, hvor arbejdet skal køre, opret din CTO, og sæt forløbet op for din tavle. <guide>Udviklingsguiden</guide> gennemgår hvert trin, og <setup>Sæt Nessie Computer op</setup> dækker installationen.",
+    "cta": "Anmod om en invitation"
+  },
+  "figure": {
+    "alt": "En programmeringssession i Nessies Dev-del: Claude Code på en build-Mac beder om at køre projektets tests, med knapper til at godkende eller afvise.",
+    "caption": "Claude Code spørger, før den kører en kommando. Ejeren svarer fra Dev."
+  }
+}

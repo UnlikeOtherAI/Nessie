@@ -25,12 +25,12 @@
     "title": "Configurer l’agent CTO",
     "intro": "Le CTO est un agent Nessie ordinaire que vous créez et nommez ; Nessie n’en installe pas pour vous. Décrivez-lui le travail avec des mots simples, et il planifie avec vous, rédige les tickets et fait le travail de programmation.",
     "steps": [
-      "Ouvrez <strong>Agents</strong>, choisissez <strong>Nouvel agent</strong> et décrivez le travail au <strong>Agent Designer</strong> — par exemple : « Un CTO qui transforme nos plans en tickets sur le tableau Site web et les réalise sur notre Mac de build. »",
+      "Ouvrez <strong>Agents</strong>, choisissez <strong>Nouvel agent</strong> et décrivez le travail au <strong>Concepteur d’agents</strong> — par exemple : « Un CTO qui transforme nos plans en tickets sur le tableau Site web et les réalise sur notre Mac de build. »",
       "Ajoutez l’agent au canal du projet, pour qu’il puisse lire le tableau et parler avec l’équipe.",
       "Sur la page de l’ordinateur, ouvrez <strong>Agents</strong> et activez le CTO. Les changements sont enregistrés aussitôt.",
       "Demandez-lui un plan dans sa conversation ou dans le canal du projet. Il peut créer des tickets, rédiger leurs descriptions et listes de contrôle, les étiqueter et les placer dans la bonne colonne."
     ],
-    "operator": "Pour que le CTO puisse aussi mettre en place des projets, tableaux, colonnes, étiquettes et processus de tickets pour vous, un propriétaire ou administrateur de l’organisation peut lui donner l’autorisation <strong>project operator</strong> — demandez-le à l’Agent Designer ou à votre assistant personnel. Il agit alors avec exactement les droits de la personne qui lui parle, seulement dans un canal de projet dont il fait partie, et jamais dans ses propres tâches planifiées ou son travail sur tickets. Il ne peut pas changer qui fait partie d’un projet ni qui peut utiliser un ordinateur."
+    "operator": "Pour que le CTO puisse aussi mettre en place des projets, tableaux, colonnes, étiquettes et processus de tickets pour vous, un propriétaire ou administrateur de l’organisation peut lui donner l’autorisation <strong>project operator</strong> — demandez-le au concepteur d’agents ou à votre assistant personnel. Il agit alors avec exactement les droits de la personne qui lui parle, seulement dans un canal de projet dont il fait partie, et jamais dans ses propres tâches planifiées ou son travail sur tickets. Il ne peut pas changer qui fait partie d’un projet ni qui peut utiliser un ordinateur."
   },
   "tickets": {
     "title": "Envoyer des tickets à un ordinateur",
