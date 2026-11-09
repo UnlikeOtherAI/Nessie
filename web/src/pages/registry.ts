@@ -18,6 +18,8 @@ import { BrowsersPage } from './browsers'
 import { ConnectPage } from './connect'
 import { ContactPage } from './contact'
 import { CrmPage } from './crm'
+import { DevelopmentPage } from './development'
+import { DevelopmentGuidePage } from './development-guide'
 import { EmployeesPage } from './employees'
 import { EuPage } from './eu'
 import { ExecutorsPage } from './executors'
@@ -113,6 +115,13 @@ export const pages: Page[] = [
     namespaces: ['browsers', 'demos'],
     path: '/browsers',
   },
+  {
+    Component: DevelopmentPage,
+    copy: commonCopy('development'),
+    group: 'solutions',
+    namespaces: ['development'],
+    path: '/development',
+  },
   ...industryStructures.map((industry): Page => ({
     Component: industryComponent(industry),
     copy: (get) => {
@@ -130,6 +139,14 @@ export const pages: Page[] = [
     group: 'why',
     namespaces: ['siteAgents'],
     path: '/site-agents',
+  },
+  {
+    Component: DevelopmentGuidePage,
+    copy: commonCopy('developmentGuide'),
+    docsSection: 'guides',
+    group: 'resources',
+    namespaces: ['developmentGuide'],
+    path: '/docs/development',
   },
   {
     Component: InstallationPage,

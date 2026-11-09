@@ -10,6 +10,7 @@ import { Rich } from '../i18n/rich'
 const literal = (text: string) => () => <code>{text}</code>
 
 const tags: Record<string, (children: ReactNode) => ReactNode> = {
+  development: (children) => <LocalLink to="/docs/development">{children}</LocalLink>,
   daemonCommand: literal('nessie-executor daemon --executor <executor-id>'),
   executors: (children) => <LocalLink to="/docs/executors">{children}</LocalLink>,
   linuxLog: literal('journalctl --user -u nessie-executor@<executor-id>'),
@@ -70,6 +71,7 @@ sudo dnf install nessie-executor`}</Command>
           <li key={step}><Rich tags={tags} text={step} /></li>
         ))}
       </ol>
+      <Prose text={copy.pair.next} />
       <Prose text={copy.pair.another} />
       <Command>{`nessie-executor teams
 nessie-executor permissions --executor <executor-id>
