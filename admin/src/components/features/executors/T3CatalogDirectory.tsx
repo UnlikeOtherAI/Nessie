@@ -9,6 +9,7 @@ import { buildThreadListV2Items, buildThreadListV2ListItems, buildArchivedThread
 import { useApiClient } from '../../../providers/ApiClientProvider'
 import { useTeamContentContext } from '../../../providers/useTeamContentContext'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
+import { useOverlayLayerCovered } from '../../../navigation/overlay-layer'
 import { executorKeys } from '../../../facades/executors/keys'
 import { createT3CatalogTransport } from '../../../facades/executors/t3-session/catalog'
 import { useT3CatalogSiteAgent } from '../../../hooks/useT3CatalogSiteAgent'
@@ -61,12 +62,16 @@ function T3EnvironmentRows({ environment, home, compact, view, threadId, onFamil
   const { t } = useTranslation('executors')
   const api = useApiClient()
   const context = useTeamContentContext()
+  const covered = useOverlayLayerCovered()
   const transport = useMemo(() => createT3CatalogTransport(api, context), [api, context])
   const navigate = useOpenRoute()
   const query = useInfiniteQuery({
-    queryKey: executorKeys.t3Catalog(context.generation, environment.executorId, environment.environmentId, view, threadId),
+    queryKey: executorKeys.t3Catalog(
+      context.generation, environment.executorId, environment.environmentId, view, threadId,
+    ),
     gcTime: 0, placeholderData: undefined, initialPageParam: undefined as string | undefined,
-    enabled: context.key !== null,
+    enabled: context.key !== null && !covered,
+    refetchInterval: 15_000, refetchIntervalInBackground: false,
     queryFn: ({ pageParam, signal }) => transport.read({ executorId: environment.executorId,
       environmentId: environment.environmentId, view, ...(threadId ? { threadId } : {}),
       ...(pageParam ? { cursor: pageParam } : {}) }, { signal }),
