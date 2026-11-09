@@ -87,6 +87,7 @@ import { useDirectAndroidUpdate } from './src/lib/use-direct-android-update'
 import { useNativeBootRecovery } from './src/lib/use-native-boot-recovery'
 import { isCancelledNativeLoad, isMainDocumentHttpError } from './src/lib/native-load-recovery'
 import { useNativePhoneBack } from './src/lib/use-native-phone-back'
+import { useNativeKelpie } from './src/lib/use-native-kelpie'
 import { useNativeShellDisplay } from './src/lib/use-native-shell-display'
 
 const IS_IPAD = Platform.OS === 'ios' && Platform.isPad
@@ -140,6 +141,7 @@ const Shell = (): React.JSX.Element => {
   const runScript = useCallback((script: string): void => {
     webRef.current?.injectJavaScript(wrapNativeWebViewScript(script))
   }, [])
+  const kelpie = useNativeKelpie(ADMIN_URL, runScript)
   const fileExporter = useMemo(() => createNativeFileExporter(
     createNativeExportFile,
     (result) => runScript(fileExportResultScript(result)),
@@ -320,6 +322,7 @@ const Shell = (): React.JSX.Element => {
     } catch {
       return
     }
+    if (kelpie.receive(msg, event.nativeEvent.url)) return
     const shareId = linkShareRequestId(msg, event.nativeEvent.url, ADMIN_URL)
     if (shareId) {
       const linkShare = parseLinkShareMessage(msg, event.nativeEvent.url, ADMIN_URL)
@@ -423,14 +426,20 @@ const Shell = (): React.JSX.Element => {
           formFactor={nativeFormFactor}
           initialPushPathResolved={initialPushPathResolved}
           nativeAppForeground={nativeAppForeground}
+          onCacheFailure={bootRecovery.noteLoadFailure}
+          onCachePreparing={bootRecovery.noteDocumentPreparing}
           onError={(event) => {
             if (!isCancelledNativeLoad(event.nativeEvent.code)) bootRecovery.noteLoadFailure()
           }}
           onHttpError={(event) => {
             if (isMainDocumentHttpError(event.nativeEvent.url, loadingUrl.current)) bootRecovery.noteLoadFailure()
           }}
-          onLoadEnd={() => { flushExternalAuthDelivery(); bootRecovery.noteLoadEnd() }}
+          onLoadEnd={() => {
+            void kelpie.loaded(loadingUrl.current ?? sourceUri).catch(() => undefined)
+            flushExternalAuthDelivery(); bootRecovery.noteLoadEnd()
+          }}
           onLoadStart={(url) => {
+            kelpie.retire()
             fileExporter.retire()
             linkSharer.retire()
             loadingUrl.current = url
@@ -439,7 +448,7 @@ const Shell = (): React.JSX.Element => {
             bootRecovery.noteLoadStart()
           }}
           onMessage={onMessage}
-          onRenderProcessGone={bootRecovery.remountWebView}
+          onRenderProcessGone={() => { kelpie.retire(); bootRecovery.remountWebView() }}
           onShouldStartLoadWithRequest={onShouldStartLoadWithRequest}
           pendingPushPath={pendingPushPath}
           platform={Platform.OS}

@@ -226,3 +226,15 @@ test('docs-only and admin-only main diffs leave native jobs off', () => {
     assert.equal(scope.windows_native, false);
   }
 });
+
+test('the embedded browser SDK rebuilds its Windows consumer without Linux or server images', () => {
+  for (const file of ['vendor/kelpie', 'native/kelpie/windows/main.cpp', 'scripts/prepare-kelpie-windows.ps1']) {
+    const scope = scopesForFiles([file]);
+    assert.equal(scope.windows_native, true, file);
+    for (const key of ['desktop', 'image_app', 'image_admin', 'image_web']) assert.equal(scope[key], false, key);
+    assert.deepEqual(filterNativeInputs([file], () => null, () => null, 'linux'), []);
+  }
+  for (const file of ['native/kelpie/apple/NessieKelpieSession.swift', 'scripts/prepare-kelpie-apple.sh']) {
+    assert.equal(scopesForFiles([file]).windows_native, false, file);
+  }
+});

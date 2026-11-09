@@ -80,7 +80,7 @@
         "expo-build-properties",
         {
           "ios": {
-            "deploymentTarget": "16.0",
+            "deploymentTarget": "16.4",
             "useFrameworks": "static"
           },
           "android": {
@@ -96,12 +96,15 @@
       "expo-web-browser",
       "./plugins/with-android-release-signing",
       "./plugins/with-android-gradle-version",
+      "./plugins/with-kelpie-android",
       [
         "./plugins/with-light-app-icon",
         {
           "image": "./assets/icon-light.png"
         }
-      ]
+      ],
+      "./plugins/with-kelpie-ios",
+      "./plugins/with-native-admin-cache"
     ],
     "extra": {
       "eas": {
