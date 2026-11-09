@@ -1,0 +1,92 @@
+{
+  "purpose": {
+    "title": "Til hvers tengdar heimildir eru",
+    "text": [
+      "Ef vinnan þín er þegar í GitHub, Jira, Linear eða Trello þarftu ekki að flytja hana. Tengdu hana við töflu, og málin þaðan birtast þar sem miðar við hlið miða Nessie sjálfs, svo fólk og fulltrúar vinna út frá einni töflu. Þú ákveður hvort taflan aðeins les þau eða má líka breyta þeim."
+    ]
+  },
+  "where": {
+    "title": "Hvar þær eru",
+    "items": [
+      "Á töflunni: <strong>Configure</strong> → <strong>Board settings…</strong> → <strong>Connected sources</strong>.",
+      "Á töflu með heimildum sýnir <strong>Configure</strong> líka hverja heimild með <strong>Sync</strong>, og segir hvenær hún uppfærðist síðast."
+    ]
+  },
+  "before": {
+    "title": "Áður en þú byrjar",
+    "items": [
+      "Þú þarft að vera meðlimur verkefnisins, eða eigandi eða stjórnandi stofnunarinnar.",
+      "Þú þarft aðgang hjá þjónustunni sem sér vinnuna. Samstillingin keyrir sem þú, svo taflan sýnir það sem aðgangurinn þinn sér.",
+      "Fyrir GitHub býrðu til klassískan persónulegan aðgangslykil (personal access token) með heimildunum <code>repo</code>, <code>read:project</code> og <code>read:org</code>. Bættu við <code>admin:repo_hook</code> fyrir lifandi uppfærslur; án hennar athugar Nessie breytingar reglulega."
+    ]
+  },
+  "connect": {
+    "title": "Tengja heimild",
+    "steps": [
+      "Opnaðu <strong>Board settings…</strong> → <strong>Connected sources</strong> og veldu <strong>Connect a source</strong>.",
+      "Undir <strong>Account</strong> velur þú aðgang sem þú hefur þegar tengt, eða tengir nýjan: <strong>Sign in to</strong> þjónustuna, límdu inn lykil, eða límdu fyrir GitHub inn <strong>Personal access token</strong>.",
+      "Undir <strong>What to bring in</strong> velur þú gagnasafnið, verkefnið, töfluna eða teymið.",
+      "Veldu <strong>Add source</strong>. Fyrsta samstillingin hefst, og vinnan birtist á töflunni."
+    ],
+    "after": [
+      "Tafla getur haft fleiri en eina heimild, og eigin miðar Nessie haldast á henni við hlið þeirra."
+    ]
+  },
+  "mapping": {
+    "title": "Para saman stöður, reiti og fólk",
+    "text": [
+      "Eftir fyrstu samstillinguna sýna stillingar heimildarinnar hvað Nessie fann, og þú ákveður hvert hver hluti fer:"
+    ],
+    "items": [
+      "<strong>States</strong>: hvaða dálkstigi hver staða þjónustunnar tilheyrir. Veldu eina <strong>Default</strong> fyrir hvern dálk, svo Nessie viti hvaða stöðu á að nota þegar spjald er fært.",
+      "<strong>Fields</strong>: hvort hver reitur þjónustunnar er fluttur inn, til dæmis sem merki, eða <strong>Not imported</strong>.",
+      "<strong>People</strong>: hver hjá þjónustunni er hver í Nessie. Fólk er <strong>Matched by email</strong> þar sem þjónustan gefur upp netfang; veldu hina. Allir sem eru <strong>Not linked</strong> halda nafni sínu frá þjónustunni á spjaldinu.",
+      "<strong>Write mode</strong>: <strong>Read only</strong> lætur þjónustuna ráða, svo færslu sem myndi breyta stigi miða er hafnað. <strong>Read & write</strong> lætur færslu á töflunni færa málið í þjónustunni, undir aðganginum sem tengdi hana."
+    ]
+  },
+  "sync": {
+    "title": "Halda henni uppfærðri",
+    "text": [
+      "Hver heimild segir hvernig hún helst uppfærð: <strong>Live updates</strong>, <strong>Checks every</strong> (athugun á nokkurra mínútna fresti) eða <strong>Manual sync only</strong>. <strong>Sync now</strong> sækir breytingar strax. Ef eitthvað fer úrskeiðis segir heimildin hvað og býður lausnina við hliðina: <strong>Reconnect</strong>, <strong>Connect as me</strong>, <strong>Edit the mapping below</strong> eða <strong>Retry now</strong>. <strong>Pause</strong> og <strong>Resume</strong> stöðva samstillingu og hefja hana aftur."
+    ]
+  },
+  "watchers": {
+    "title": "Láta fólk vita þegar tengt verk breytist",
+    "text": [
+      "<strong>Board settings…</strong> → <strong>Watchers</strong> tilgreinir fólkið sem fær tilkynningu þegar tengdur miði er færður eða honum úthlutað öðrum í þjónustunni eftir að hann var fyrst fluttur inn. Breytingar sem gerðar eru í Nessie, og eigin miðar Nessie, senda þeim ekki tilkynningu."
+    ]
+  },
+  "linear": {
+    "title": "Linear-teymi á mörgum töflum",
+    "text": [
+      "Linear-tenging getur flutt inn heilt teymi eða valin Linear-verkefni, og sent hvert verkefni á sína eigin töflu, í þessu verkefni eða öðru. Aðeins sá sem tengdi Linear-aðganginn getur sett þetta upp. Á þeim töflum stýrir Linear dálkunum: heiti þeirra, röð og nýjar stöður fylgja Linear, og færslur nota nákvæma Linear-stöðu."
+    ]
+  },
+  "remove": {
+    "title": "Fjarlægja heimild",
+    "text": [
+      "Veldu <strong>Remove</strong> á heimildinni. Miðar hennar haldast á töflunni sem venjulegir miðar og hætta að uppfærast. Engu er eytt í þjónustunni."
+    ]
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "items": [
+      "<strong>Ready</strong>: samstillir eðlilega.",
+      "<strong>Paused</strong>: samstilling er stöðvuð þar til einhver heldur henni áfram.",
+      "<strong>The provider stopped accepting this connection</strong>: skráðu þig aftur inn með <strong>Reconnect</strong>.",
+      "<strong>Its account owner is no longer an active member</strong>: einhver annar tengir hana með <strong>Connect as me</strong>.",
+      "<strong>Something in its mapping needs a decision</strong>: ný staða eða nýr reitur þarf stað.",
+      "<strong>Syncing keeps failing</strong>: reyndu <strong>Retry now</strong>; ef það heldur áfram að mistakast skaltu athuga aðgangsheimildir aðgangsins hjá þjónustunni."
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "Tengdur miði sýnir auðkenni þjónustunnar og hlekk aftur í málið.",
+      "Í lesham ræður þjónustan stöðu, ábyrgðaraðila og titli miðans. Athugasemdir sem skrifaðar eru í Nessie haldast í Nessie.",
+      "Forgangur og sérsniðnir reitir eru ekki skrifaðir aftur til þjónustunnar.",
+      "GitHub Projects töflur eru aðeins til lestrar.",
+      "Þegar tafla er fjarlægð býðst að flytja heimildir hennar á aðra töflu ásamt miðunum; sjá <boards>Töflur og miðar</boards>."
+    ]
+  }
+}

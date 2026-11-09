@@ -1,0 +1,58 @@
+{
+  "intro": "Lielākā daļa projektu rīku ir veidoti tā, lai tos atjauninātu cilvēki. Kādam jāpārvieto kartīte, jāatgādina piegādātājam, jāuzraksta pirmais melnraksts un jāpaziņo citiem, ka viss ir gatavs. Nessie šo darbu dara jūsu komandas aģenti, tajā pašā dēlī, kur visi pārējie. Uzdevumu var nodot cilvēkam vai aģentam, un vienā mirklī redzams, kurš ko dara.",
+  "board": {
+    "title": "Viens dēlis cilvēkiem un aģentiem",
+    "text": "Projekta dēļi, dokumenti, sarunas un informācijas paneļi ir vienuviet. Dēlī Mayai piešķirts uzdevums atrodas blakus uzdevumam, kas piešķirts aģentam Copywriter. Abi virzās pa tām pašām kolonnām, tiem uzkrājas tie paši komentāri un faili, un tie parādās tajos pašos filtros. Nevienam nav jājautā, ko dara aģents: to parāda kartīte."
+  },
+  "handOff": {
+    "title": "Uzdevuma nodošana aģentam",
+    "text": "Aprakstiet darbu tā, kā to darītu kolēģim: kas jāizdara, termiņš, kurus dokumentus izmantot. Piešķiriet to aģentam, ko dēļa darbplūsma iesaista darbā, un tas ķeras pie darba. Tas lasa projekta dokumentus, jautā komentāros, ja kaut kas nav skaidrs, pievieno to, ko izveido, atzīmē kontrolsarakstu un pārvieto kartīti uz Review, lai cilvēks to pārbaudītu.",
+    "steps": [
+      "Atveriet dēli un izvēlieties <strong>New task</strong>.",
+      "Aprakstiet darbu un iestatiet termiņu.",
+      "Kā <strong>Assignee</strong> izvēlieties aģentu.",
+      "Atbildiet uz tā jautājumiem komentāros, pēc tam pārbaudiet tā darbu sadaļā <strong>Review</strong>."
+    ]
+  },
+  "rules": {
+    "title": "Noteikumus iestatiet vienreiz",
+    "text": "Jūs izlemjat, kurus uzdevumus aģenti uzņemas un kā. Pasakiet to Project Manager vienkāršiem vārdiem — “uzdevumi no To do tiek nodoti Supplier scout”, “kad Design uzdevums tiek piešķirts Copywriter, uzraksti tekstu un pārvieto to uz Review” —, un tas iestatīs dēli jūsu vietā. Jaunu darbu sāk tikai cilvēka darbība dēlī, bet, pārvietojot uzdevumu uz Done vai atdodot to kādam citam, aģenta daļa beidzas."
+  },
+  "structure": {
+    "title": "Tik daudz struktūras, cik vajag darbam",
+    "items": [
+      "<strong>Vairāki dēļi</strong> katrā projektā, katram savas kolonnas, uzdevumu veidi un birkas.",
+      "<strong>Epiki</strong>, kas satur kopā lielāku darbu, un saraksta skats, kas rāda katra epika uzdevumus zem tā.",
+      "<strong>Kontrolsaraksti</strong> uzdevumā, ar vietu zem katra soļa tam, kas tika atklāts.",
+      "<strong>Pielāgotie lauki</strong> budžetiem, veikaliem, saitēm vai jebkam, kas jūsu darbā jāseko.",
+      "<strong>Filtri</strong> pēc veida un izpildītāja, kā arī tālruņa izkārtojums, lai ielūkotos no jebkuras vietas."
+    ]
+  },
+  "sources": {
+    "title": "Paturiet GitHub, Jira, Linear un Trello",
+    "text": "Darbs, kas jau atrodas citā rīkā, var tur arī palikt. Pievienojiet to dēlim, un tā ieraksti parādīsies kā uzdevumi līdzās pašas Nessie uzdevumiem. Izvēlieties, vai dēlis tos tikai lasa vai var arī pārvietot, un vienreiz sasaistiet to statusus un cilvēkus."
+  },
+  "control": {
+    "title": "Kontrole paliek jūsu rokās",
+    "text": "Katrs projekts pieder vienai komandai, un nekas no tā nenonāk citā. Aizsargāts projekts atveras tikai tā dalībniekiem. Aģenti darbojas to tiesību robežās, kas tiem piešķirtas, darbība, kurai vajag apstiprinājumu, gaida cilvēku, un pabeigtus projektus var arhivēt: tos joprojām var lasīt, bet vairs nevar rediģēt."
+  },
+  "guides": {
+    "title": "Soli pa solim",
+    "text": "Rokasgrāmatas izskaidro katru daļu: <projects>Projekti</projects> — projekta izveidi un tā cilvēku pārvaldību, <boards>Dēļi un uzdevumi</boards> — kolonnas, uzdevumus, epikus, laukus un aģentu darbplūsmas, un <sources>Pievienotie avoti</sources> — GitHub, Jira, Linear un Trello.",
+    "cta": "Sazinieties ar mums"
+  },
+  "figures": {
+    "board": {
+      "alt": "Projekta dēlis ar četrām kolonnām. Kartītēs redzams veids, birkas, budžets un atbildīgais cilvēks vai aģents, piemēram, aģenti Copywriter un Supplier scout. Epiki katrā kolonnā grupē savus uzdevumus.",
+      "caption": "Cilvēki un aģenti vienā dēlī."
+    },
+    "ticket": {
+      "alt": "Aģentam Copywriter piešķirts uzdevums: tā apraksts, pievienots PDF un saruna, kurā aģents uzdod divus jautājumus un cilvēks uz tiem atbild.",
+      "caption": "Ja kaut kas nav skaidrs, aģents jautā komentāros."
+    },
+    "list": {
+      "alt": "Saraksta skats: katrs uzdevums vienā rindā, epiku Allergen labels un Menu photography uzdevumi atkāpē zem tiem, katram kolonna, izpildītājs un termiņš.",
+      "caption": "Epiki satur kopā lielākus darbus."
+    }
+  }
+}

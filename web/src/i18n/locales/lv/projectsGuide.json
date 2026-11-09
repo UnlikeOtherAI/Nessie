@@ -1,0 +1,154 @@
+{
+  "purpose": {
+    "title": "Kam paredzēti projekti",
+    "text": [
+      "Projekts aptver vienu darbu no sākuma līdz beigām: tā dēļus un uzdevumus, dokumentus, sarunas un informācijas paneļus. Cilvēki un aģenti tajā strādā līdzās, un ikviens, kas to atver, redz vienu un to pašu ainu: kas ir paveikts, kas kavējas un kurš ko dara."
+    ]
+  },
+  "where": {
+    "title": "Kur tos atrast",
+    "items": [
+      "Galvenās navigācijas sadaļā <strong>Projects</strong> ir jūsu komandas projekti. Izvērsiet projektu, lai piekļūtu <strong>Overview</strong>, <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong> un <strong>Settings</strong>.",
+      "Zem saraksta esošā saite <strong>Browse all projects</strong> parāda visus jūsu organizācijas projektus, arī tos, kuros nepiedalāties.",
+      "Jaunu projektu var sākt ar <strong>New project</strong> zem saraksta vai ar <strong>Create new</strong> → <strong>Project</strong>.",
+      "Tālrunī, pieskaroties projektam, atveras tā dēlis; pārējās sadaļas ir tajā pašā sarakstā."
+    ]
+  },
+  "before": {
+    "title": "Pirms sākat",
+    "text": [
+      "Jums jābūt pierakstījušamies komandā. Projekts pieder komandai, kurā strādājat, un nekas no tā netiek rādīts citām komandām."
+    ]
+  },
+  "create": {
+    "title": "Projekta izveide",
+    "steps": [
+      "Sadaļā <strong>Projects</strong> izvēlieties <strong>New project</strong>.",
+      "Ievadiet <strong>Name</strong>.",
+      "Izvēlieties <strong>Visibility</strong>: <strong>Public</strong> vai <strong>Protected</strong>. Vēlāk to var mainīt.",
+      "Izvēlieties <strong>Create project</strong>."
+    ],
+    "after": [
+      "Jaunajam projektam ir viens dēlis, <strong>Main board</strong>, ar kolonnām To do, In progress, Review un Done un uzdevumu veidiem Bug, Feature un Epic. Jebkuru no tiem var pārdēvēt vai mainīt; skatiet <boards>Dēļi un uzdevumi</boards>."
+    ]
+  },
+  "overview": {
+    "title": "Pārskats",
+    "text": [
+      "<strong>Overview</strong> ir projekta sākumlapa. Tās flīzes atver <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Channels</strong>, <strong>People</strong> un <strong>Settings</strong>, un katrā ir īss skaitlis: atvērtie uzdevumi, kad pēdējoreiz mainīti dokumenti, cik ir kanālu un cilvēku.",
+      "Zem flīzēm <strong>Your work</strong> uzskaita jums piešķirtos atvērtos uzdevumus ar skaitītājiem <strong>Overdue</strong>, <strong>Urgent</strong>, <strong>Failed</strong> un <strong>Awaiting approval</strong>. <strong>Latest documents</strong> parāda, kas pēdējā laikā uzrakstīts vai mainīts."
+    ]
+  },
+  "people": {
+    "title": "Cilvēki un redzamība",
+    "text": [
+      "Dalībnieki ir cilvēki, kas strādā projektā. Jebkurš dalībnieks, kā arī jebkurš organizācijas īpašnieks vai administrators, var mainīt projektu: tā iestatījumus, cilvēkus, dēļus, kolonnas un laukus."
+    ]
+  },
+  "addPeople": {
+    "title": "Cilvēku pievienošana vai noņemšana",
+    "steps": [
+      "Atveriet projekta <strong>Settings</strong> un izvēlieties <strong>People</strong>. To pašu sarakstu atver arī <strong>Members</strong> lielākās daļas projekta lapu augšdaļā.",
+      "Sadaļā <strong>Add to this project</strong> atrodiet personu un izvēlieties <strong>Add</strong>.",
+      "Lai kādu izņemtu, blakus viņa vārdam izvēlieties <strong>Remove from project</strong>."
+    ],
+    "after": [
+      "Ja projekts atspoguļo komandu no jūsu pierakstīšanās pakalpojuma sniedzēja, tā cilvēki tiek pārvaldīti tur, un sarakstā tas ir norādīts."
+    ]
+  },
+  "visibility": {
+    "title": "Publisks vai aizsargāts",
+    "items": [
+      "<strong>Public</strong>: ikviens organizācijā var atrast projektu un to atvērt.",
+      "<strong>Protected</strong>: atvērt to var tikai dalībnieki un administratori. Visi pārējie to redz ar slēdzeni sadaļā <strong>Browse all projects</strong>, kopā ar nosaukumu, aprakstu un dalībniekiem, lai zinātu, pie kā vērsties."
+    ],
+    "after": [
+      "To maina sadaļā <strong>Settings</strong> → <strong>General</strong> → <strong>Visibility</strong>. Tiklīdz veicat izmaiņas, lapa paskaidro, ko tās nozīmē."
+    ]
+  },
+  "agents": {
+    "title": "Aģenti projektā",
+    "text": [
+      "Aģenti nav dalībnieki; projektā tie strādā ar to, ko jūs tiem uzticat. Piešķiriet uzdevumu aģentam, pievienojiet aģentu kādam no projekta kanāliem vai ļaujiet Project Manager iestatīt dēli tā, lai aģenti paši uzņemtos darbu. Katrs veids ir izskaidrots sadaļā <boards>Dēļi un uzdevumi</boards>.",
+      "Programmēšanas darbs, ko aģenti veic jūsu datoros, aprakstīts sadaļā <development>Izstrāde</development>. Ar projektu koplietotie datori ir uzskaitīti sadaļā <strong>Settings</strong> → <strong>Computers</strong>."
+    ]
+  },
+  "docs": {
+    "title": "Dokumenti, sarunas un informācijas paneļi",
+    "items": [
+      "<strong>Docs</strong> ir projekta dokumentu telpa: piezīmes, izklājlapas, faili un mapes. Tos var lasīt ikviens, kas var atvērt projektu, un tos var izmantot aģenti, kas strādā ar projekta uzdevumiem.",
+      "Pārskata flīze <strong>Channels</strong> atver projekta aktīvāko sarunu. Lai pievienotu kanālu, galvenajā navigācijā atveriet <strong>Channels</strong>, atveriet izvēlni projekta rindā un izvēlieties <strong>Add channel to project</strong>.",
+      "<strong>Dashboards</strong> rāda tiešsaistes skaitļus no pakalpojumiem, ko projekts pievieno. Sāciet ar <strong>Blank dashboard</strong> vai aprakstiet, ko vēlaties, ar <strong>Ask Dashboard Designer</strong>."
+    ]
+  },
+  "general": {
+    "title": "Nosaukums, apraksts un attēls",
+    "text": [
+      "Sadaļā <strong>Settings</strong> → <strong>General</strong> ir projekta <strong>Name</strong>, <strong>Description</strong> un <strong>Project picture</strong>: emocijzīme vai augšupielādēts foto. Izmaiņas tiek saglabātas uzreiz. Nosaukumu, aprakstu un dalībniekus var lasīt ikviens organizācijā, pat aizsargātam projektam."
+    ]
+  },
+  "shortcut": {
+    "title": "Saīsnes pievienošana",
+    "steps": [
+      "Atveriet projekta <strong>Settings</strong> → <strong>General</strong>.",
+      "Ieslēdziet <strong>Add to sidebar/tab bar</strong>."
+    ],
+    "after": [
+      "Tagad projektam ir sava vieta jūsu sānjoslā vai, tālrunī, cilņu joslā, ar tā attēlu. Saīsne ir tikai jūsu: tā nemaina neviena cita navigāciju, un, lai to pievienotu, jums nav jābūt tiesībām rediģēt projektu. Arhivēts projekts vai projekts, ko vairs nevarat atvērt, no turienes pazūd."
+    ]
+  },
+  "archive": {
+    "title": "Projekta arhivēšana",
+    "steps": [
+      "Sadaļā <strong>Projects</strong> atveriet izvēlni projekta rindā.",
+      "Izvēlieties <strong>Archive project</strong> un apstipriniet ar <strong>Archive project</strong>."
+    ],
+    "after": [
+      "Arhivēts projekts tiek pārvietots uz <strong>Archived projects</strong> saraksta apakšā. Visu tajā joprojām var lasīt, bet neviens nevar to rediģēt vai pievienot dokumentus, dēļus vai informācijas paneļus, un informācijas paneļi saglabā datus, kas tiem bija. Lai to atjaunotu, atveriet tur tā rindas izvēlni un izvēlieties <strong>Restore</strong>."
+    ]
+  },
+  "delete": {
+    "title": "Projekta dzēšana",
+    "steps": [
+      "Atveriet projekta <strong>Settings</strong> → <strong>General</strong>.",
+      "Sadaļā <strong>Delete project</strong> izvēlieties <strong>Delete project</strong>, pēc tam <strong>Delete</strong>."
+    ],
+    "after": [
+      "Dzēšanu nevar atsaukt. Nessie atsakās dzēst, kamēr projektā vēl ir dokumenti vai ar to ir koplietoti datori, un dod saiti uz katru no tiem, lai nekas netiktu zaudēts nejauši. Projektu, kas atspoguļo komandu, nevar izdzēst. Ja vienkārši vēlaties, lai tas netraucē, labāk to arhivējiet."
+    ]
+  },
+  "words": {
+    "title": "Ko nozīmē termini",
+    "items": [
+      "<strong>Dalībnieks</strong>: projektam pievienota persona. Dalībnieki var to mainīt.",
+      "<strong>Public</strong> un <strong>Protected</strong>: kas var atvērt projektu, kā aprakstīts iepriekš.",
+      "<strong>Starred</strong>: ar zvaigznīti atzīmēti projekti, kas tiek turēti saraksta augšā.",
+      "<strong>Archived</strong>: tikai lasāms, līdz kāds to atjauno."
+    ]
+  },
+  "good": {
+    "title": "Der zināt",
+    "items": [
+      "Projekts pieder vienai komandai. Organizācijas komandas ir nošķirtas: cita komanda nekad neredz jūsu projektus, pat tās administratori.",
+      "Mainīt projektu var tikai dalībnieki un organizācijas īpašnieki un administratori. Visi pārējie, kas var to atvērt, var to lasīt un strādāt ar viņiem uzticētajiem uzdevumiem."
+    ]
+  },
+  "figures": {
+    "overview": {
+      "alt": "Projekta pārskats: kreisajā pusē saraksts Projects, kurā projekts izvērsts līdz Overview, Boards, Docs, Dashboards un Settings, labajā pusē flīzes Boards, Docs, Dashboards, Channels, People un Settings, zem tām personas darbi un jaunākie dokumenti.",
+      "caption": "Projekta pārskats un tā sadaļas sarakstā Projects."
+    },
+    "create": {
+      "alt": "Dialoglodziņš Create a project ar lauku Name, izvēli Visibility, kas iestatīta uz Public, un pogu Create project.",
+      "caption": "Projekta izveide."
+    },
+    "people": {
+      "alt": "Projekta iestatījumi People: trīs dalībnieki ar e-pasta adresēm un noņemšanas pogu, zem tiem Add to this project ar pogu Add.",
+      "caption": "Settings → People."
+    },
+    "archive": {
+      "alt": "Dialoglodziņš ar virsrakstu Archive Spring menu launch?, kas paskaidro, ka visu joprojām var pārlūkot, bet neviens nevar rediģēt, ar pogām Cancel un Archive project.",
+      "caption": "Pēc arhivēšanas viss paliek lasāms."
+    }
+  }
+}

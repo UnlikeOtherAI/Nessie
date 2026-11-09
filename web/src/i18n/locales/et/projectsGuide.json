@@ -1,0 +1,154 @@
+{
+  "purpose": {
+    "title": "Milleks projektid on",
+    "text": [
+      "Projekt hoiab koos üht tööd algusest lõpuni: selle tahvleid ja pileteid, dokumente, vestlusi ja töölaudu. Inimesed ja agendid töötavad selles kõrvuti ning igaüks, kes selle avab, näeb sama pilti sellest, mis on tehtud, mis hilineb ja kelle käes mis on."
+    ]
+  },
+  "where": {
+    "title": "Kust need leida",
+    "items": [
+      "Põhinavigatsiooni <strong>Projects</strong> loetleb teie meeskonna projektid. Laiendage projekti, et jõuda selle jaotisteni <strong>Overview</strong>, <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong> ja <strong>Settings</strong>.",
+      "Loendi all olev <strong>Browse all projects</strong> näitab kõiki teie organisatsiooni projekte, ka neid, milles te ei osale.",
+      "Uue projekti alustavad nii loendi all olev <strong>New project</strong> kui ka <strong>Create new</strong> → <strong>Project</strong>.",
+      "Telefonis avab projekti puudutamine selle tahvli; ülejäänud jaotised on samas loendis."
+    ]
+  },
+  "before": {
+    "title": "Enne alustamist",
+    "text": [
+      "Peate olema meeskonda sisse logitud. Projekt kuulub meeskonnale, milles töötate, ja midagi sellest ei näidata teistele meeskondadele."
+    ]
+  },
+  "create": {
+    "title": "Projekti loomine",
+    "steps": [
+      "Valige jaotises <strong>Projects</strong> <strong>New project</strong>.",
+      "Andke sellele nimi väljale <strong>Name</strong>.",
+      "Valige selle nähtavus (<strong>Visibility</strong>): <strong>Public</strong> või <strong>Protected</strong>. Seda saab hiljem muuta.",
+      "Valige <strong>Create project</strong>."
+    ],
+    "after": [
+      "Uuel projektil on üks tahvel, <strong>Main board</strong>, veergudega To do, In progress, Review ja Done ning piletitüüpidega Bug, Feature ja Epic. Neid kõiki saab ümber nimetada või muuta; vaadake <boards>Tahvlid ja piletid</boards>."
+    ]
+  },
+  "overview": {
+    "title": "Ülevaade",
+    "text": [
+      "<strong>Overview</strong> on projekti esileht. Selle paanid avavad jaotised <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Channels</strong>, <strong>People</strong> ja <strong>Settings</strong>, igaühel lühike arv: avatud piletid, millal dokumendid viimati muutusid, mitu kanalit ja inimest on.",
+      "Paanide all loetleb <strong>Your work</strong> teile määratud avatud piletid koos loenduritega <strong>Overdue</strong>, <strong>Urgent</strong>, <strong>Failed</strong> ja <strong>Awaiting approval</strong>. <strong>Latest documents</strong> näitab, mida viimati kirjutati või muudeti."
+    ]
+  },
+  "people": {
+    "title": "Inimesed ja nähtavus",
+    "text": [
+      "Liikmed on inimesed, kes projektis töötavad. Iga liige ning iga organisatsiooni omanik või administraator saab projekti muuta: selle seadeid, inimesi, tahvleid, veerge ja välju."
+    ]
+  },
+  "addPeople": {
+    "title": "Inimeste lisamine või eemaldamine",
+    "steps": [
+      "Avage projekti <strong>Settings</strong> ja valige <strong>People</strong>. Sama loendi avab ka enamiku projektilehtede ülaosas olev <strong>Members</strong>.",
+      "Leidke jaotises <strong>Add to this project</strong> inimene ja valige <strong>Add</strong>.",
+      "Kellegi eemaldamiseks valige tema nime kõrval <strong>Remove from project</strong>."
+    ],
+    "after": [
+      "Kui projekt peegeldab teie sisselogimisteenuse pakkuja meeskonda, hallatakse selle inimesi seal ja loend ütleb seda."
+    ]
+  },
+  "visibility": {
+    "title": "Avalik või kaitstud",
+    "items": [
+      "<strong>Public</strong>: igaüks organisatsioonis saab projekti leida ja avada.",
+      "<strong>Protected</strong>: avada saavad ainult liikmed ja administraatorid. Kõik teised näevad seda jaotises <strong>Browse all projects</strong> lukuga koos nime, kirjelduse ja liikmetega, et nad teaksid, kellelt küsida."
+    ],
+    "after": [
+      "Muutke seda jaotises <strong>Settings</strong> → <strong>General</strong> → <strong>Visibility</strong>. Leht ütleb kohe, mida muudatus tähendab."
+    ]
+  },
+  "agents": {
+    "title": "Agendid projektis",
+    "text": [
+      "Agendid ei ole liikmed; nad töötavad projektis selle kaudu, mida te neile annate. Määrake pilet agendile, lisage agent mõnda projekti kanalisse või laske Project Manageril tahvel seadistada nii, et agendid võtavad töö ise üles. <boards>Tahvlid ja piletid</boards> selgitab igat võimalust.",
+      "Programmeerimistööd, mida agendid teie arvutites teevad, käsitleb <development>Arendus</development>. Projektiga jagatud arvutid on loetletud jaotises <strong>Settings</strong> → <strong>Computers</strong>."
+    ]
+  },
+  "docs": {
+    "title": "Dokumendid, vestlused ja töölauad",
+    "items": [
+      "<strong>Docs</strong> on projekti oma dokumendiruum: märkmed, arvutustabelid, failid ja kaustad. Neid saab lugeda igaüks, kes saab projekti avada, ja neid saavad kasutada projekti piletitega töötavad agendid.",
+      "Ülevaate <strong>Channels</strong> avab projekti kõige aktiivsema vestluse. Kanali lisamiseks minge põhinavigatsioonis jaotisse <strong>Channels</strong>, avage projekti rea menüü ja valige <strong>Add channel to project</strong>.",
+      "<strong>Dashboards</strong> näitab reaalajas numbreid teenustest, mille projekt ühendab. Alustage töölauda valikuga <strong>Blank dashboard</strong> või kirjeldage soovitut valikuga <strong>Ask Dashboard Designer</strong>."
+    ]
+  },
+  "general": {
+    "title": "Nimi, kirjeldus ja pilt",
+    "text": [
+      "Jaotises <strong>Settings</strong> → <strong>General</strong> on projekti <strong>Name</strong>, <strong>Description</strong> ja <strong>Project picture</strong>: emotikon või üleslaaditud foto. Muudatused salvestuvad kohe. Nime, kirjeldust ja liikmeid saab lugeda igaüks organisatsioonis, ka kaitstud projekti puhul."
+    ]
+  },
+  "shortcut": {
+    "title": "Otsetee lisamine",
+    "steps": [
+      "Avage projekti <strong>Settings</strong> → <strong>General</strong>.",
+      "Lülitage sisse <strong>Add to sidebar/tab bar</strong>."
+    ],
+    "after": [
+      "Projektil on nüüd oma koht teie külgribal või telefonis vahekaardiribal koos selle pildiga. Otsetee on ainult teie oma: see ei muuda kellegi teise navigatsiooni ja selle lisamiseks ei pea teil olema õigust projekti muuta. Arhiveeritud projekt või projekt, mida te enam avada ei saa, kaob sealt."
+    ]
+  },
+  "archive": {
+    "title": "Projekti arhiveerimine",
+    "steps": [
+      "Avage jaotises <strong>Projects</strong> projekti rea menüü.",
+      "Valige <strong>Archive project</strong> ja kinnitage nupuga <strong>Archive project</strong>."
+    ],
+    "after": [
+      "Arhiveeritud projekt liigub loendi lõpus olevasse jaotisse <strong>Archived projects</strong>. Kõike selles saab endiselt lugeda, kuid keegi ei saa seda muuta ega lisada dokumente, tahvleid või töölaudu, ja selle töölauad säilitavad olemasolevad andmed. Taastamiseks avage seal selle rea menüü ja valige <strong>Restore</strong>."
+    ]
+  },
+  "delete": {
+    "title": "Projekti kustutamine",
+    "steps": [
+      "Avage projekti <strong>Settings</strong> → <strong>General</strong>.",
+      "Valige jaotises <strong>Delete project</strong> <strong>Delete project</strong> ja seejärel <strong>Delete</strong>."
+    ],
+    "after": [
+      "Kustutamist ei saa tagasi võtta. Nessie keeldub, kuni projektis on veel dokumente või sellega on jagatud arvuteid, ja annab lingi igaühele neist, et midagi kogemata ei kaoks. Meeskonda peegeldavat projekti ei saa kustutada. Kui soovite selle lihtsalt eest ära, arhiveerige see."
+    ]
+  },
+  "words": {
+    "title": "Mida sõnad tähendavad",
+    "items": [
+      "<strong>Liige</strong>: projekti lisatud inimene. Liikmed saavad projekti muuta.",
+      "<strong>Public</strong> ja <strong>Protected</strong>: kes saab projekti avada, nagu eespool kirjeldatud.",
+      "<strong>Starred</strong>: tärniga märgitud projektid, mis püsivad teie loendi tipus.",
+      "<strong>Archived</strong>: kirjutuskaitstud, kuni keegi selle taastab."
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "Projekt kuulub ühele meeskonnale. Organisatsiooni meeskonnad on teineteisest eraldi: teine meeskond ei näe kunagi teie projekte, ka selle administraatorid mitte.",
+      "Projekti saavad muuta ainult liikmed ning organisatsiooni omanikud ja administraatorid. Kõik teised, kes saavad seda avada, saavad seda lugeda ja töötada neile antud piletitega."
+    ]
+  },
+  "figures": {
+    "overview": {
+      "alt": "Projekti ülevaade: vasakul Projects-loend, kus projekt on laiendatud jaotisteks Overview, Boards, Docs, Dashboards ja Settings, ning paremal paanid Boards, Docs, Dashboards, Channels, People ja Settings inimese töö ja viimaste dokumentide kohal.",
+      "caption": "Projekti ülevaade koos selle jaotistega Projects-loendis."
+    },
+    "create": {
+      "alt": "Dialoog Create a project väljaga Name, nähtavusvalikuga Public ja nupuga Create project.",
+      "caption": "Projekti loomine."
+    },
+    "people": {
+      "alt": "Projekti People-seaded: kolm liiget koos e-posti aadresside ja eemaldamisnupuga ning nende all Add to this project nupuga Add.",
+      "caption": "Settings → People."
+    },
+    "archive": {
+      "alt": "Dialoog pealkirjaga Archive Spring menu launch?, mis selgitab, et kõike saab endiselt sirvida, kuid keegi ei saa muuta, nuppudega Cancel ja Archive project.",
+      "caption": "Arhiveerimine jätab kõik loetavaks."
+    }
+  }
+}

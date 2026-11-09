@@ -1,0 +1,254 @@
+{
+  "purpose": {
+    "title": "Čemu služe table",
+    "text": [
+      "Tabla prikazuje posao projekta kao zadatke u kolonama, tako da svako može da vidi šta čeka, šta napreduje, a šta je zapelo. Zadatak je jedan posao za koji je odgovorna jedna osoba ili jedan agent, a sve o tom poslu nalazi se u zadatku: opis, fajlovi, komentari, kontrolna lista."
+    ]
+  },
+  "where": {
+    "title": "Gde ih naći",
+    "items": [
+      "U odeljku <strong>Projects</strong> proširite projekat i izaberite <strong>Boards</strong>. Svaka tabla je navedena ispod; prvo se otvara podrazumevana tabla projekta.",
+      "Na telefonu otvorite projekat; table su traka na vrhu table.",
+      "<strong>Create new</strong> → <strong>Ticket</strong> dodaje zadatak u bilo koji projekat i na bilo koju tablu, sa bilo kog mesta u aplikaciji.",
+      "Kada zadatak potražite po naslovu, otvara se na svojoj tabli."
+    ]
+  },
+  "before": {
+    "title": "Pre nego što počnete",
+    "text": [
+      "Potreban vam je projekat; pogledajte <projects>Projekti</projects>. Svako ko može da otvori projekat može da čita njegove table. Menjanje tabli, kolona, tipova, oznaka i polja je za članove projekta i vlasnike i administratore organizacije."
+    ]
+  },
+  "boards": {
+    "title": "Table",
+    "text": [
+      "Projekat može da ima više tabli, na primer po jednu za svaki tim ili za svaku vrstu posla. Svaka tabla ima svoje kolone, tipove zadataka i oznake, i samo zadatke koji su na nju stavljeni."
+    ]
+  },
+  "createBoard": {
+    "title": "Pravljenje table",
+    "steps": [
+      "U listi projekata izaberite <strong>+</strong> pored <strong>Boards</strong>. Možete koristiti i <strong>Configure</strong> → <strong>New board…</strong> na bilo kojoj tabli, ili <strong>New board</strong> u <strong>Settings</strong> → <strong>Boards</strong> projekta.",
+      "Unesite naziv u <strong>Name</strong> i, ako želite, izaberite ikonu. Tabla se sa tom ikonom prikazuje u listi projekata.",
+      "U odeljku <strong>Columns</strong> počnite sa podrazumevanim kolonama ili kopirajte kolone neke druge table.",
+      "Izaberite <strong>Create board</strong>. Nova tabla se otvara."
+    ]
+  },
+  "boardSettings": {
+    "title": "Podešavanja table",
+    "text": [
+      "Otvorite tablu i izaberite <strong>Configure</strong> → <strong>Board settings…</strong>. Kartice su <strong>General</strong>, <strong>Columns</strong>, <strong>Watchers</strong>, <strong>Labels</strong>, <strong>Types</strong> i <strong>Connected sources</strong>. Na kartici <strong>General</strong> menjate naziv i ikonu table, a izborom <strong>Make default</strong> postavljate je kao tablu na kojoj se projekat otvara."
+    ]
+  },
+  "columns": {
+    "title": "Kolone",
+    "text": [
+      "Svaka kolona pripada jednoj fazi: <strong>To do</strong>, <strong>In progress</strong>, <strong>Review</strong> ili <strong>Done</strong>. Status zadatka prati fazu, pa agenti i odobrenja nastavljaju da rade kako god da nazovete kolonu."
+    ],
+    "steps": [
+      "Otvorite <strong>Board settings…</strong> → <strong>Columns</strong>.",
+      "Da biste dodali kolonu, upišite naziv pored <strong>Add column</strong>, izaberite njenu fazu i izaberite <strong>Add column</strong>. Emodži nije obavezan.",
+      "Kolonu preimenujete izmenom naziva, pomerate je strelicama, a fazu menjate u meniju pored nje.",
+      "<strong>Delete</strong> uklanja kolonu. Njeni zadaci prelaze u prvu kolonu iste faze; nijedan posao se ne briše."
+    ]
+  },
+  "removeBoard": {
+    "title": "Arhiviranje, premeštanje ili brisanje table",
+    "text": [
+      "U <strong>Board settings…</strong> → <strong>General</strong> izaberite <strong>Delete board</strong> i odlučite šta će se desiti sa zadacima:"
+    ],
+    "items": [
+      "<strong>Archive board</strong> čuva tablu i njene zadatke kao arhivu samo za čitanje u <strong>Settings</strong> → <strong>Boards</strong> → <strong>Archived boards</strong> i zaustavlja njenu sinhronizaciju i zakazane poslove.",
+      "<strong>Move to another board</strong> premešta sve zadatke i povezane izvore na tablu koju izaberete, uz zadržavanje njihovih statusa, a zatim briše ovu tablu.",
+      "<strong>Delete all tickets</strong> briše tablu i sve njene zadatke, uključujući komentare, posle druge potvrde. Stavke u GitHub-u, Jiri, Linear-u ili Trello-u ostaju netaknute."
+    ],
+    "after": [
+      "Projekat uvek zadržava najmanje jednu tablu. Kada uklonite podrazumevanu tablu, istovremeno birate novu podrazumevanu."
+    ]
+  },
+  "views": {
+    "title": "Prikazi i filteri",
+    "text": [
+      "Kontrole na vrhu table menjaju ono što vidite, nikada sam posao. Pamte se u adresi, pa veza koju podelite otvara isti prikaz."
+    ],
+    "items": [
+      "<strong>Configure</strong> → <strong>Cards</strong>, <strong>Lines</strong> ili <strong>List</strong>. Cards prikazuje zadatke u njihovim kolonama. Lines prikazuje jedan red po kartici. List prikazuje sve zadatke u jednoj listi, sa zadacima svakog epika ispod njega; <strong>Collapse all</strong> i <strong>Expand all</strong> skupljaju i proširuju epike.",
+      "Filter tipa (<strong>All types</strong>) prikazuje jedan tip zadatka ili zadatke bez tipa (<strong>No type</strong>).",
+      "Filter izvršioca (<strong>All assignees</strong>) prikazuje <strong>My issues</strong>, <strong>Unassigned</strong> ili zadatke jedne osobe ili jednog agenta.",
+      "<strong>Configure</strong> → <strong>Show archived</strong> dodaje poslednju kolonu sa otkazanim, neuspelim i arhiviranim poslom."
+    ]
+  },
+  "tickets": {
+    "title": "Zadaci"
+  },
+  "createTicket": {
+    "title": "Pravljenje zadatka",
+    "steps": [
+      "Na tabli izaberite <strong>New task</strong>. Sa drugih mesta koristite <strong>Create new</strong> → <strong>Ticket</strong> i izaberite projekat i tablu.",
+      "Napišite <strong>Title</strong>. Sve ostalo nije obavezno: <strong>Excerpt</strong>, <strong>Description</strong> (u njega možete nalepiti ili prevući slike), <strong>Type</strong>, <strong>Epic</strong>, <strong>Priority</strong>, <strong>Assignee</strong>, <strong>Deadline</strong>, <strong>Labels</strong> i prilagođena polja.",
+      "Izaberite <strong>Create task</strong>. Zadatak se pojavljuje u prvoj koloni table."
+    ],
+    "after": [
+      "Ako zatvorite dijalog pre nego što napravite zadatak, vaš nacrt se čuva za sledeći put."
+    ]
+  },
+  "assign": {
+    "title": "Dodela osobi ili agentu",
+    "text": [
+      "Otvorite zadatak i izaberite <strong>Assignee</strong>. Lista sadrži i ljude i agente. Osoba vidi zadatak u <strong>Your work</strong> na pregledu projekta, a pločica <strong>Boards</strong> ga uračunava. Agent počinje da radi na zadatku kada tabla ima radni tok za njega; pogledajte <agents>Agenti na tabli</agents>."
+    ]
+  },
+  "moveTicket": {
+    "title": "Premeštanje zadatka",
+    "text": [
+      "Prevucite karticu u drugu kolonu ili promenite <strong>Column</strong> u zadatku. Status zadatka prati fazu kolone. Prevucite karticu na drugu karticu da biste obe stavili u isti epik."
+    ]
+  },
+  "ticketDetails": {
+    "title": "Komentari, fajlovi, dokumenti i oznake",
+    "text": [
+      "Kliknite na karticu da biste je otvorili. Svako polje se čuva čim ga promenite."
+    ],
+    "items": [
+      "<strong>Comments</strong>: pišite u polje na dnu i izaberite <strong>Post</strong>. <strong>Attach</strong> dodaje fajl, kao dokument ili kao prilog. Svoje komentare možete izmeniti ili obrisati iz njihovog menija.",
+      "<strong>Attachments</strong>: <strong>Upload file</strong> ili prevucite fajlove na listu. Uklanjanjem se fajl označava kao uklonjen, uz vaše ime i opcioni razlog; i dalje može da se preuzme.",
+      "<strong>Documents</strong>: povežite dokument ili folder iz dokumenata projekta, otpremite fajl ili započnite <strong>New note</strong> ili <strong>New spreadsheet</strong> koji pripada zadatku.",
+      "<strong>Labels</strong>: izaberite postojeće ili upišite novi naziv i napravite oznaku. <strong>Manage labels…</strong> otvara podešavanja oznaka table."
+    ]
+  },
+  "checklist": {
+    "title": "Kontrolne liste",
+    "text": [
+      "Kontrolna lista deli zadatak na korake, svaki sa prostorom za ono što je utvrđeno. Ljudi i agenti koji rade na zadatku štikliraju korake usput."
+    ],
+    "steps": [
+      "Otvorite zadatak i izaberite karticu <strong>Checklist</strong>.",
+      "Dajte kontrolnoj listi naslov i izaberite <strong>Create checklist</strong>.",
+      "Upišite svaki korak i izaberite <strong>Add step</strong>. <strong>Edit step</strong> dodaje uputstva; strelice menjaju redosled; <strong>Remove</strong> briše korak.",
+      "Štiklirajte korak kada je završen i ispod njega upišite ishod."
+    ]
+  },
+  "finish": {
+    "title": "Završavanje, arhiviranje ili otkazivanje",
+    "items": [
+      "Zadatak je završen kada stigne u kolonu <strong>Done</strong>.",
+      "<strong>Configure</strong> → <strong>Archive all done</strong> ili <strong>Archive older than a week</strong> uklanja završene zadatke iz kolone Done. Oni ostaju završeni i vraćaju se uz <strong>Show archived</strong>, gde <strong>Unarchive</strong> vraća pojedinačni zadatak.",
+      "<strong>Cancel task</strong>, na dnu zadatka, uklanja ga sa table. Otkazan ili neuspeo zadatak može da se vrati pomoću <strong>Restore</strong>."
+    ]
+  },
+  "types": {
+    "title": "Tipovi zadataka i epici",
+    "text": [
+      "Tip zadatka govori šta je zadatak: greška, funkcija, dizajnerski posao. Svaka tabla ima svoje tipove; nova tabla počinje sa Bug, Feature i Epic. Upravljajte njima u <strong>Board settings…</strong> → <strong>Types</strong>: <strong>New type</strong> dodaje tip sa nazivom, bojom i oznakom, a svaki tip može da se preimenuje, dobije drugu boju, premesti u redosledu ili obriše. Pri brisanju tipa bićete upitani koji tip njegovi zadaci treba da dobiju umesto njega."
+    ]
+  },
+  "epics": {
+    "title": "Epici",
+    "text": [
+      "Epik je zadatak koji sadrži druge zadatke sa iste table, tako da se veći posao može pratiti kao celina. Tip je ili standardni zadatak ili epik, što se bira prilikom pravljenja tipa."
+    ],
+    "items": [
+      "Da biste zadatak stavili u epik, izaberite <strong>Epic</strong> u zadatku ili prevucite njegovu karticu na karticu epika.",
+      "Epik prikazuje <strong>Tickets in this epic</strong> i koliko ih je završeno. <strong>Add ticket</strong> pravi novi zadatak u njemu; <strong>Add existing…</strong> dodaje zadatak koji je već na tabli.",
+      "Epik ne može da se nalazi u drugom epiku."
+    ]
+  },
+  "labels": {
+    "title": "Oznake",
+    "text": [
+      "Oznake služe za razvrstavanje zadataka: prodavnica, klijent, tim. Pripadaju tabli. Dodajte ih iz zadatka ili u <strong>Board settings…</strong> → <strong>Labels</strong> pomoću <strong>New label</strong>, gde svaka može da se preimenuje, promeni boju ili obriše."
+    ]
+  },
+  "fields": {
+    "title": "Prilagođena polja",
+    "text": [
+      "Prilagođena polja beleže sve što je zadatku potrebno pored naslova, prioriteta i roka, na primer budžet, prodavnicu ili vezu. Pripadaju projektu, pa zadatak ima ista polja na svakoj tabli."
+    ],
+    "steps": [
+      "Otvorite <strong>Settings</strong> → <strong>Fields</strong> projekta ili <strong>Manage fields…</strong> u bilo kom zadatku.",
+      "Upišite naziv pored <strong>Add field</strong>, izaberite tip (<strong>Text</strong>, <strong>Number</strong>, <strong>Date</strong>, <strong>Link</strong>, <strong>Choice</strong>, <strong>Multiple choice</strong> ili <strong>Person</strong>) i izaberite <strong>Add field</strong>.",
+      "Za polje izbora dodajte opcije. Uključite <strong>Show on card</strong> da biste vrednost videli na tabli."
+    ],
+    "after": [
+      "Tip polja ne može da se promeni kada polje već postoji; umesto toga dodajte novo polje. Brisanjem polja njegova vrednost se uklanja iz svih zadataka u projektu."
+    ]
+  },
+  "agents": {
+    "title": "Agenti na tabli",
+    "text": [
+      "Agenti rade na zadacima kao i ljudi: čitaju zadatak i dokumente projekta, komentarišu, prilažu ono što naprave, štikliraju kontrolnu listu i pomeraju karticu. Pokreće ih radni tok na tabli, napisan jednom, običnim rečima.",
+      "Rad na zadacima koji se odvija na vašim računarima, kao što je programiranje, opisan je u odeljku <development>Razvoj</development>."
+    ]
+  },
+  "projectManager": {
+    "title": "Podešavanje radnog toka uz Project Manager-a",
+    "steps": [
+      "Otvorite tablu i izaberite <strong>Configure</strong> → <strong>Board settings…</strong>.",
+      "Na kartici <strong>General</strong>, u odeljku <strong>Project Manager</strong>, izaberite <strong>Set up with Project Manager</strong>. Otvara se vaš privatni razgovor sa Project Manager-om, koji već zna o kojoj je tabli reč.",
+      "Recite mu koje zadatke agenti treba da preuzmu i kako, na primer „kada se Design zadatak dodeli Copywriter-u, napiši tekst i premesti ga u Review“ ili „svaki zadatak koji stigne u To do na ovoj tabli ide Supplier scout-u“.",
+      "Project Manager podešava radni tok i javlja vam šta je sačuvao."
+    ],
+    "after": [
+      "Kolona čije zadatke preuzima agent prikazuje <strong>Agent workflow</strong> i ime agenta. Kartica na kojoj agent radi to prikazuje, a zadatak prikazuje napredak agenta. Premeštanje zadatka u Done ili dodela nekom drugom okončava rad agenta na njemu. Novi posao pokreće samo radnja neke osobe na tabli; agent nikada ne pokreće sam sebe."
+    ]
+  },
+  "words": {
+    "title": "Šta znače izrazi",
+    "items": [
+      "<strong>To do</strong>, <strong>In progress</strong>, <strong>Review</strong>, <strong>Done</strong>: četiri faze kojima kolona može da pripada.",
+      "<strong>Priority</strong>: <strong>Low</strong>, <strong>Medium</strong>, <strong>High</strong> ili <strong>Urgent</strong>.",
+      "<strong>Default</strong> tabla: tabla na kojoj se projekat otvara i na koju stižu zadaci napravljeni bez table.",
+      "<strong>Archived</strong>: završen posao premešten iz kolone Done ili tabla zadržana samo za čitanje.",
+      "<strong>Awaiting approval</strong>: agent je zatražio od osobe da odobri korak pre nego što nastavi."
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Tabla prikazuje do 500 zadataka, prvo one koji su poslednji ažurirani, i navodi kada ih ima više.",
+      "Zadaci se otkazuju ili arhiviraju, ne brišu se jedan po jedan. Brisanje svih zadataka jedne table je jedna od opcija u <strong>Delete board</strong>.",
+      "Zadatak ostaje na svojoj tabli. Da biste sve zadatke premestili na drugu tablu, koristite <strong>Move to another board</strong> pri uklanjanju table.",
+      "Oznake i tipovi pripadaju tabli; prilagođena polja pripadaju celom projektu.",
+      "Posao iz GitHub-a, Jire, Linear-a ili Trello-a takođe može da se pojavi na tabli; pogledajte <sources>Povezivanje GitHub-a, Jire, Linear-a ili Trello-a</sources>."
+    ]
+  },
+  "figures": {
+    "board": {
+      "alt": "Tabla Launch board sa četiri kolone: To do, In progress, Review i Done. Kartice prikazuju tip, oznake, budžet, odgovornu osobu ili agenta kao što je Copywriter, broj komentara i rokove. Epici kao što je Menu photography grupišu svoje zadatke u svakoj koloni.",
+      "caption": "Tabla u prikazu Cards. Epici grupišu svoje zadatke u svakoj koloni."
+    },
+    "phone": {
+      "alt": "Ista tabla na telefonu: naziv table, New task, traka sa dve table i kartice kolone To do.",
+      "caption": "Na telefonu su table traka na vrhu."
+    },
+    "newBoard": {
+      "alt": "Dijalog New board sa poljem Name i ikonom, izborom Columns podešenim na Start with the default columns i dugmetom Create board.",
+      "caption": "Pravljenje table."
+    },
+    "columns": {
+      "alt": "Kartica Columns u podešavanjima table: To do, In progress, Review i Done, svaka sa emodžijem, nazivom, fazom i dugmetom Delete, i red za dodavanje kolone.",
+      "caption": "Podešavanja table → Columns."
+    },
+    "list": {
+      "alt": "Prikaz List: svaki zadatak u jednom redu sa tipom, kolonom, izvršiocem, prioritetom i rokom; zadaci epika Allergen labels i Menu photography uvučeni su ispod njih.",
+      "caption": "Prikaz List stavlja zadatke svakog epika ispod njega."
+    },
+    "ticket": {
+      "alt": "Otvoren zadatak Write the menu descriptions: naslov, izvod, opis, dokumenti, priloženi PDF i komentari koje su napisali Maya, agent Copywriter i Tom; desno tip, epik, prioritet, izvršilac Copywriter, rok, kolona, oznake i prilagođena polja.",
+      "caption": "Zadatak dodeljen agentu, sa razgovorom o njemu."
+    },
+    "checklist": {
+      "alt": "Kartica Checklist zadatka, naslovljena Menu copy, sa četiri koraka; prva dva su štiklirana i imaju beleške o tome šta je utvrđeno.",
+      "caption": "Kontrolna lista sa dva završena koraka."
+    },
+    "fields": {
+      "alt": "Prilagođena polja projekta: Budget (€) kao broj, Shop kao izbor sa Harbour Street, Old Town i Both shops, i Recipe sheet kao veza, svako sa prekidačem Show on card.",
+      "caption": "Settings → Fields."
+    },
+    "projectManager": {
+      "alt": "Kartica General u podešavanjima table sa nazivom table, ikonom, napomenom da je ovo podrazumevana tabla, odeljkom Project Manager sa dugmetom Set up with Project Manager i opcijom Delete board.",
+      "caption": "Podešavanja table → General, gde se nalazi Project Manager."
+    }
+  }
+}

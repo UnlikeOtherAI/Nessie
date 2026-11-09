@@ -1,0 +1,92 @@
+{
+  "purpose": {
+    "title": "Vad anslutna källor är till för",
+    "text": [
+      "Om ditt arbete redan finns i GitHub, Jira, Linear eller Trello behöver du inte flytta det. Anslut det till en tavla, så visas dess issues där som ärenden bredvid Nessies egna, och människor och agenter arbetar från en och samma tavla. Du bestämmer om tavlan bara läser dem eller också kan ändra dem."
+    ]
+  },
+  "where": {
+    "title": "Var du hittar dem",
+    "items": [
+      "På tavlan: <strong>Configure</strong> → <strong>Board settings…</strong> → <strong>Connected sources</strong>.",
+      "På en tavla med källor listar <strong>Configure</strong> också varje källa med <strong>Sync</strong> och visar när den senast uppdaterades."
+    ]
+  },
+  "before": {
+    "title": "Innan du börjar",
+    "items": [
+      "Du behöver vara medlem i projektet, eller ägare eller administratör i organisationen.",
+      "Du behöver ett konto hos tjänsten som kan se arbetet. Synkroniseringen körs som du, så tavlan visar det som ditt konto kan se.",
+      "För GitHub skapar du en klassisk personlig åtkomsttoken med behörigheterna <code>repo</code>, <code>read:project</code> och <code>read:org</code>. Lägg till <code>admin:repo_hook</code> för liveuppdateringar; utan den kontrollerar Nessie regelbundet om något har ändrats."
+    ]
+  },
+  "connect": {
+    "title": "Anslut en källa",
+    "steps": [
+      "Öppna <strong>Board settings…</strong> → <strong>Connected sources</strong> och välj <strong>Connect a source</strong>.",
+      "Under <strong>Account</strong> väljer du ett konto som du redan har anslutit, eller ansluter ett nytt: logga in hos tjänsten med <strong>Sign in to</strong>, klistra in en nyckel, eller klistra för GitHub in din <strong>Personal access token</strong>.",
+      "Under <strong>What to bring in</strong> väljer du repository, projekt, tavla eller team.",
+      "Välj <strong>Add source</strong>. Den första synkroniseringen startar och arbetet visas på tavlan."
+    ],
+    "after": [
+      "En tavla kan ha mer än en källa, och tavlans egna Nessie-ärenden ligger kvar bredvid dem."
+    ]
+  },
+  "mapping": {
+    "title": "Matcha statusar, fält och personer",
+    "text": [
+      "Efter den första synkroniseringen visar källans inställningar vad Nessie hittade, och du bestämmer vart varje del ska:"
+    ],
+    "items": [
+      "<strong>States</strong>: vilket kolumnsteg som varje status hos tjänsten hör till. Välj en <strong>Default</strong> per kolumn, så att Nessie vet vilken status som ska användas när ett kort flyttas.",
+      "<strong>Fields</strong>: om varje fält hos tjänsten importeras, till exempel som etiketter, eller är <strong>Not imported</strong>.",
+      "<strong>People</strong>: vem i tjänsten som är vem i Nessie. Personer matchas med <strong>Matched by email</strong> där tjänsten delar en adress; resten väljer du själv. Den som lämnas som <strong>Not linked</strong> behåller sitt namn från tjänsten på kortet.",
+      "<strong>Write mode</strong>: <strong>Read only</strong> låter tjänsten bestämma, så en flytt som skulle ändra ett ärendes steg nekas. <strong>Read & write</strong> gör att en flytt på tavlan också flyttar ärendet hos tjänsten, med kontot som anslöt källan."
+    ]
+  },
+  "sync": {
+    "title": "Håll det uppdaterat",
+    "text": [
+      "Varje källa visar hur den hålls aktuell: <strong>Live updates</strong>, <strong>Checks every</strong> några minuter, eller <strong>Manual sync only</strong>. <strong>Sync now</strong> hämtar ändringar direkt. Om något går fel talar källan om vad och erbjuder lösningen bredvid: <strong>Reconnect</strong>, <strong>Connect as me</strong>, <strong>Edit the mapping below</strong> eller <strong>Retry now</strong>. <strong>Pause</strong> och <strong>Resume</strong> stoppar och startar om synkroniseringen."
+    ]
+  },
+  "watchers": {
+    "title": "Meddela personer när anslutet arbete ändras",
+    "text": [
+      "Under <strong>Board settings…</strong> → <strong>Watchers</strong> anger du de personer som får en avisering när ett anslutet ärende flyttas eller tilldelas någon annan hos tjänsten efter att det först importerades. Ändringar som görs i Nessie, och Nessies egna ärenden, ger dem ingen avisering."
+    ]
+  },
+  "linear": {
+    "title": "Linear-team över flera tavlor",
+    "text": [
+      "En Linear-anslutning kan importera ett helt team eller utvalda Linear-projekt, och skicka varje projekt till en egen tavla, i det här projektet eller ett annat. Bara den person som anslöt Linear-kontot kan ställa in detta. På de tavlorna styr Linear kolumnerna: deras namn, ordning och nya statusar följer Linear, och flyttar använder exakt den status som finns i Linear."
+    ]
+  },
+  "remove": {
+    "title": "Ta bort en källa",
+    "text": [
+      "Välj <strong>Remove</strong> på källan. Dess ärenden ligger kvar på tavlan som vanliga ärenden och slutar uppdateras. Inget tas bort hos tjänsten."
+    ]
+  },
+  "words": {
+    "title": "Vad orden betyder",
+    "items": [
+      "<strong>Ready</strong>: synkroniserar som vanligt.",
+      "<strong>Paused</strong>: synkroniseringen är stoppad tills någon återupptar den.",
+      "<strong>The provider stopped accepting this connection</strong>: logga in igen med <strong>Reconnect</strong>.",
+      "<strong>Its account owner is no longer an active member</strong>: någon annan ansluter källan med <strong>Connect as me</strong>.",
+      "<strong>Something in its mapping needs a decision</strong>: en ny status eller ett nytt fält behöver en plats.",
+      "<strong>Syncing keeps failing</strong>: prova <strong>Retry now</strong>; om det fortsätter att misslyckas, kontrollera kontots åtkomst hos tjänsten."
+    ]
+  },
+  "good": {
+    "title": "Bra att veta",
+    "items": [
+      "Ett anslutet ärende visar tjänstens nyckel och en länk tillbaka till ärendet där.",
+      "I skrivskyddat läge äger tjänsten ett ärendes status, ansvarig och titel. Kommentarer som skrivs i Nessie stannar i Nessie.",
+      "Prioritet och egna fält skrivs inte tillbaka till tjänsten.",
+      "Tavlor i GitHub Projects är skrivskyddade.",
+      "När du tar bort en tavla erbjuds du att flytta dess källor till en annan tavla tillsammans med dess ärenden; se <boards>Tavlor och ärenden</boards>."
+    ]
+  }
+}

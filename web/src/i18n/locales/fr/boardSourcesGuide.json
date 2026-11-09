@@ -1,0 +1,92 @@
+{
+  "purpose": {
+    "title": "À quoi servent les sources connectées",
+    "text": [
+      "Si votre travail se trouve déjà dans GitHub, Jira, Linear ou Trello, vous n’avez pas à le déplacer. Connectez-le à un tableau, et ses tickets y apparaissent à côté de ceux de Nessie, pour que les personnes et les agents travaillent depuis un seul tableau. Vous décidez si le tableau se contente de les lire ou s’il peut aussi les modifier."
+    ]
+  },
+  "where": {
+    "title": "Où les trouver",
+    "items": [
+      "Sur le tableau : <strong>Configurer</strong> → <strong>Paramètres du tableau…</strong> → <strong>Sources connectées</strong>.",
+      "Sur un tableau qui a des sources, <strong>Configurer</strong> liste aussi chaque source avec <strong>Synchroniser</strong>, et indique quand elle a été mise à jour pour la dernière fois."
+    ]
+  },
+  "before": {
+    "title": "Avant de commencer",
+    "items": [
+      "Vous devez être membre du projet, ou propriétaire ou administrateur de l’organisation.",
+      "Il vous faut, chez le fournisseur, un compte qui voit le travail. La synchronisation s’exécute en votre nom, donc le tableau montre ce que votre compte peut voir.",
+      "Pour GitHub, créez un jeton d’accès personnel classique avec les portées <code>repo</code>, <code>read:project</code> et <code>read:org</code>. Ajoutez <code>admin:repo_hook</code> pour les mises à jour en direct ; sans elle, Nessie vérifie les changements à intervalles réguliers."
+    ]
+  },
+  "connect": {
+    "title": "Connecter une source",
+    "steps": [
+      "Ouvrez <strong>Paramètres du tableau…</strong> → <strong>Sources connectées</strong> et choisissez <strong>Connecter une source</strong>.",
+      "Sous <strong>Compte</strong>, choisissez un compte déjà connecté, ou connectez-en un : <strong>Se connecter à</strong> le fournisseur, collez une clé, ou pour GitHub collez votre <strong>Jeton d’accès personnel</strong>.",
+      "Sous <strong>Éléments à importer</strong>, choisissez le dépôt, le projet, le tableau ou l’équipe.",
+      "Choisissez <strong>Ajouter la source</strong>. La première synchronisation démarre, et le travail apparaît sur le tableau."
+    ],
+    "after": [
+      "Un tableau peut avoir plusieurs sources, et ses propres tickets Nessie y restent à côté d’elles."
+    ]
+  },
+  "mapping": {
+    "title": "Faire correspondre statuts, champs et personnes",
+    "text": [
+      "Après la première synchronisation, les paramètres de la source montrent ce que Nessie a trouvé, et vous décidez où va chaque élément :"
+    ],
+    "items": [
+      "<strong>États</strong> : à quelle étape de colonne appartient chacun des statuts du fournisseur. Choisissez un état <strong>Par défaut</strong> par colonne, pour que le déplacement d’une carte dans Nessie sache quel statut utiliser.",
+      "<strong>Champs</strong> : si chaque champ du fournisseur est importé, par exemple sous forme de libellés, ou réglé sur <strong>Ne pas importer</strong>.",
+      "<strong>Personnes</strong> : qui est qui entre le fournisseur et Nessie. Les personnes sont <strong>Associé par e-mail</strong> quand le fournisseur partage une adresse ; choisissez pour les autres. Une personne restée <strong>Non associé</strong> garde sur la carte son nom chez le fournisseur.",
+      "<strong>Mode d’écriture</strong> : <strong>Lecture seule</strong> laisse le fournisseur aux commandes, si bien qu’un déplacement qui changerait l’étape d’un ticket est refusé. <strong>Lecture et écriture</strong> fait qu’un déplacement sur le tableau déplace aussi le ticket chez le fournisseur, sous le compte qui l’a connecté."
+    ]
+  },
+  "sync": {
+    "title": "Rester à jour",
+    "text": [
+      "Chaque source indique comment elle reste à jour : <strong>Mises à jour en direct</strong>, <strong>Vérification toutes les</strong> quelques minutes, ou <strong>Synchronisation manuelle uniquement</strong>. <strong>Synchroniser maintenant</strong> récupère les changements tout de suite. En cas de problème, la source dit lequel et propose la solution à côté : <strong>Reconnecter</strong>, <strong>Me connecter</strong>, <strong>Modifier le mappage ci-dessous</strong> ou <strong>Réessayer</strong>. <strong>Mettre en pause</strong> et <strong>Reprendre</strong> arrêtent et relancent la synchronisation."
+    ]
+  },
+  "watchers": {
+    "title": "Prévenir des personnes quand le travail connecté change",
+    "text": [
+      "<strong>Paramètres du tableau…</strong> → <strong>Observateurs</strong> désigne les personnes qui reçoivent une alerte quand un ticket connecté est déplacé ou réattribué chez le fournisseur après sa première importation. Les changements faits dans Nessie, et les tickets propres à Nessie, ne les alertent pas."
+    ]
+  },
+  "linear": {
+    "title": "Équipes Linear sur plusieurs tableaux",
+    "text": [
+      "Une connexion Linear peut importer une équipe entière ou une sélection de projets Linear, et envoyer chaque projet vers son propre tableau, dans ce projet ou dans un autre. Seule la personne qui a connecté le compte Linear peut configurer cela. Sur ces tableaux, c’est Linear qui gère les colonnes : leurs noms, leur ordre et les nouveaux états suivent Linear, et les déplacements utilisent l’état Linear exact."
+    ]
+  },
+  "remove": {
+    "title": "Retirer une source",
+    "text": [
+      "Choisissez <strong>Supprimer</strong> sur la source. Ses tickets restent sur le tableau comme des tickets ordinaires et ne sont plus mis à jour. Rien n’est supprimé chez le fournisseur."
+    ]
+  },
+  "words": {
+    "title": "Ce que les mots veulent dire",
+    "items": [
+      "<strong>Prête</strong> : la synchronisation fonctionne normalement.",
+      "<strong>En pause</strong> : la synchronisation est arrêtée jusqu’à ce que quelqu’un la reprenne.",
+      "<strong>Le fournisseur n’accepte plus cette connexion</strong> : reconnectez-vous avec <strong>Reconnecter</strong>.",
+      "<strong>Le propriétaire du compte n’est plus membre actif</strong> : quelqu’un d’autre la connecte avec <strong>Me connecter</strong>.",
+      "<strong>Le mappage nécessite une décision</strong> : un nouveau statut ou un nouveau champ a besoin d’une place.",
+      "<strong>La synchronisation échoue régulièrement</strong> : essayez <strong>Réessayer</strong> ; si l’échec persiste, vérifiez les accès du compte chez le fournisseur."
+    ]
+  },
+  "good": {
+    "title": "Bon à savoir",
+    "items": [
+      "Un ticket connecté affiche la clé du fournisseur et un lien vers le ticket d’origine.",
+      "En lecture seule, le fournisseur maîtrise le statut, le responsable et le titre d’un ticket. Les commentaires écrits dans Nessie restent dans Nessie.",
+      "La priorité et les champs personnalisés ne sont pas renvoyés au fournisseur.",
+      "Les tableaux GitHub Projects sont en lecture seule.",
+      "Le retrait d’un tableau propose de déplacer ses sources vers un autre tableau avec ses tickets ; voir <boards>Tableaux et tickets</boards>."
+    ]
+  }
+}

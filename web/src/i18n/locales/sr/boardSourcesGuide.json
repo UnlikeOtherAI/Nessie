@@ -1,0 +1,92 @@
+{
+  "purpose": {
+    "title": "Čemu služe povezani izvori",
+    "text": [
+      "Ako se vaš posao već nalazi u GitHub-u, Jiri, Linear-u ili Trello-u, ne morate da ga premeštate. Povežite ga sa tablom i njegove stavke će se tamo pojaviti kao zadaci pored Nessie-jevih, pa ljudi i agenti rade sa jedne table. Vi odlučujete da li tabla samo čita te stavke ili može i da ih menja."
+    ]
+  },
+  "where": {
+    "title": "Gde ih naći",
+    "items": [
+      "Na tabli: <strong>Configure</strong> → <strong>Board settings…</strong> → <strong>Connected sources</strong>.",
+      "Na tabli sa izvorima, <strong>Configure</strong> takođe prikazuje svaki izvor sa opcijom <strong>Sync</strong> i navodi kada je poslednji put ažuriran."
+    ]
+  },
+  "before": {
+    "title": "Pre nego što počnete",
+    "items": [
+      "Morate biti član projekta ili vlasnik ili administrator organizacije.",
+      "Potreban vam je nalog kod servisa koji vidi taj posao. Sinhronizacija radi u vaše ime, pa tabla prikazuje ono što vaš nalog vidi.",
+      "Za GitHub napravite klasični lični pristupni token sa opsezima <code>repo</code>, <code>read:project</code> i <code>read:org</code>. Dodajte <code>admin:repo_hook</code> za ažuriranja uživo; bez toga Nessie redovno proverava ima li promena."
+    ]
+  },
+  "connect": {
+    "title": "Povezivanje izvora",
+    "steps": [
+      "Otvorite <strong>Board settings…</strong> → <strong>Connected sources</strong> i izaberite <strong>Connect a source</strong>.",
+      "U odeljku <strong>Account</strong> izaberite nalog koji ste već povezali ili povežite novi: prijavite se kod servisa pomoću <strong>Sign in to</strong>, nalepite ključ, ili za GitHub nalepite svoj <strong>Personal access token</strong>.",
+      "U odeljku <strong>What to bring in</strong> izaberite repozitorijum, projekat, tablu ili tim.",
+      "Izaberite <strong>Add source</strong>. Prva sinhronizacija počinje i posao se pojavljuje na tabli."
+    ],
+    "after": [
+      "Tabla može da ima više izvora, a njeni sopstveni Nessie zadaci ostaju na njoj pored njih."
+    ]
+  },
+  "mapping": {
+    "title": "Usklađivanje statusa, polja i ljudi",
+    "text": [
+      "Posle prve sinhronizacije podešavanja izvora prikazuju šta je Nessie pronašao, a vi odlučujete gde ide svaki deo:"
+    ],
+    "items": [
+      "<strong>States</strong>: kojoj fazi kolone pripada svaki status servisa. Izaberite po jedan <strong>Default</strong> za svaku kolonu, kako bi Nessie pri pomeranju kartice znao koji status da koristi.",
+      "<strong>Fields</strong>: da li se svako polje servisa uvozi, na primer kao oznake, ili je <strong>Not imported</strong>.",
+      "<strong>People</strong>: ko je iz servisa ko u Nessie-ju. Ljudi su <strong>Matched by email</strong> kada servis deli adresu; ostale izaberite sami. Svako ko ostane <strong>Not linked</strong> zadržava na kartici ime iz servisa.",
+      "<strong>Write mode</strong>: <strong>Read only</strong> prepušta kontrolu servisu, pa se pomeranje koje bi promenilo fazu zadatka odbija. <strong>Read & write</strong> omogućava da pomeranje na tabli pomeri i stavku u servisu, u ime naloga koji ju je povezao."
+    ]
+  },
+  "sync": {
+    "title": "Održavanje ažurnosti",
+    "text": [
+      "Svaki izvor navodi kako ostaje ažuran: <strong>Live updates</strong>, <strong>Checks every</strong> nekoliko minuta ili <strong>Manual sync only</strong>. <strong>Sync now</strong> odmah preuzima promene. Ako nešto pođe naopako, izvor kaže šta i nudi rešenje pored toga: <strong>Reconnect</strong>, <strong>Connect as me</strong>, <strong>Edit the mapping below</strong> ili <strong>Retry now</strong>. <strong>Pause</strong> i <strong>Resume</strong> zaustavljaju i ponovo pokreću sinhronizaciju."
+    ]
+  },
+  "watchers": {
+    "title": "Obaveštavanje ljudi kada se povezani posao promeni",
+    "text": [
+      "<strong>Board settings…</strong> → <strong>Watchers</strong> određuje ljude koji dobijaju obaveštenje kada se povezani zadatak u servisu premesti ili dodeli nekom drugom nakon prvog uvoza. Promene napravljene u Nessie-ju i Nessie-jevi sopstveni zadaci ne šalju im obaveštenja."
+    ]
+  },
+  "linear": {
+    "title": "Linear timovi na više tabli",
+    "text": [
+      "Linear veza može da uveze ceo tim ili izabrane Linear projekte i da svaki projekat pošalje na zasebnu tablu, u ovom ili u nekom drugom projektu. To može da podesi samo osoba koja je povezala Linear nalog. Na tim tablama kolonama upravlja Linear: njihovi nazivi, redosled i novi statusi prate Linear, a pomeranja koriste tačan Linear status."
+    ]
+  },
+  "remove": {
+    "title": "Uklanjanje izvora",
+    "text": [
+      "Izaberite <strong>Remove</strong> na izvoru. Njegovi zadaci ostaju na tabli kao obični zadaci i prestaju da se ažuriraju. U servisu se ništa ne briše."
+    ]
+  },
+  "words": {
+    "title": "Šta znače izrazi",
+    "items": [
+      "<strong>Ready</strong>: sinhronizacija teče normalno.",
+      "<strong>Paused</strong>: sinhronizacija je zaustavljena dok je neko ne nastavi.",
+      "<strong>The provider stopped accepting this connection</strong>: ponovo se prijavite pomoću <strong>Reconnect</strong>.",
+      "<strong>Its account owner is no longer an active member</strong>: neko drugi ga povezuje pomoću <strong>Connect as me</strong>.",
+      "<strong>Something in its mapping needs a decision</strong>: novom statusu ili polju treba odrediti mesto.",
+      "<strong>Syncing keeps failing</strong>: pokušajte <strong>Retry now</strong>; ako i dalje ne uspeva, proverite pristup naloga u servisu."
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Povezani zadatak prikazuje ključ iz servisa i vezu nazad do stavke.",
+      "U režimu samo za čitanje servis upravlja statusom, izvršiocem i naslovom zadatka. Komentari napisani u Nessie-ju ostaju u Nessie-ju.",
+      "Prioritet i prilagođena polja se ne upisuju nazad u servis.",
+      "Table iz GitHub Projects su samo za čitanje.",
+      "Pri uklanjanju table nudi vam se da njene izvore, zajedno sa zadacima, premestite na drugu tablu; pogledajte <boards>Table i zadaci</boards>."
+    ]
+  }
+}

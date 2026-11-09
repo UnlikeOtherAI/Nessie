@@ -1,0 +1,254 @@
+{
+  "purpose": {
+    "title": "Para qué sirven los tableros",
+    "text": [
+      "Un tablero muestra el trabajo de un proyecto como tareas en columnas, para que cualquiera vea qué está esperando, qué avanza y qué está atascado. Una tarea es un trabajo con una persona o un agente responsable, y todo lo relacionado con él está en la tarea: la descripción, los archivos, los comentarios, la lista de comprobación."
+    ]
+  },
+  "where": {
+    "title": "Dónde encontrarlos",
+    "items": [
+      "En <strong>Proyectos</strong>, despliega un proyecto y elige <strong>Tableros</strong>. Debajo aparece cada tablero; primero se abre el tablero predeterminado del proyecto.",
+      "En el móvil, abre el proyecto; los tableros están en una franja en la parte superior del tablero.",
+      "<strong>Crear nuevo</strong> → <strong>Ticket</strong> añade una tarea a cualquier proyecto y tablero desde cualquier parte de la aplicación.",
+      "Si buscas una tarea por su título, se abre en su tablero."
+    ]
+  },
+  "before": {
+    "title": "Antes de empezar",
+    "text": [
+      "Necesitas un proyecto; consulta <projects>Proyectos</projects>. Cualquiera que pueda abrir un proyecto puede leer sus tableros. Cambiar tableros, columnas, tipos, etiquetas y campos corresponde a los miembros del proyecto y a los propietarios y administradores de la organización."
+    ]
+  },
+  "boards": {
+    "title": "Tableros",
+    "text": [
+      "Un proyecto puede tener varios tableros, por ejemplo uno por equipo o uno por tipo de trabajo. Cada tablero tiene sus propias columnas, tipos de tarea y etiquetas, y solo las tareas que se le asignan."
+    ]
+  },
+  "createBoard": {
+    "title": "Crear un tablero",
+    "steps": [
+      "En la lista Proyectos, elige <strong>+</strong> junto a <strong>Tableros</strong>. También puedes usar <strong>Configurar</strong> → <strong>Nuevo tablero…</strong> en cualquier tablero, o <strong>Nuevo tablero</strong> en <strong>Configuración</strong> → <strong>Tableros</strong> del proyecto.",
+      "Escribe un <strong>Nombre</strong> y, si quieres, elige un icono. El icono es como aparece el tablero en la lista Proyectos.",
+      "En <strong>Columnas</strong>, empieza con las columnas predeterminadas o copia las de otro tablero.",
+      "Elige <strong>Crear tablero</strong>. Se abre el tablero nuevo."
+    ]
+  },
+  "boardSettings": {
+    "title": "Ajustes del tablero",
+    "text": [
+      "Abre un tablero y elige <strong>Configurar</strong> → <strong>Ajustes del tablero…</strong>. Sus pestañas son <strong>General</strong>, <strong>Columnas</strong>, <strong>Observadores</strong>, <strong>Etiquetas</strong>, <strong>Tipos</strong> y <strong>Fuentes conectadas</strong>. En <strong>General</strong> renombras el tablero, cambias su icono y eliges <strong>Establecer como predeterminado</strong> para que sea el tablero con el que se abre el proyecto."
+    ]
+  },
+  "columns": {
+    "title": "Columnas",
+    "text": [
+      "Cada columna pertenece a una fase: <strong>Por hacer</strong>, <strong>En curso</strong>, <strong>Revisión</strong> o <strong>Hecho</strong>. El estado de una tarea sigue a la fase, así que los agentes y las aprobaciones siguen funcionando llames como llames a la columna."
+    ],
+    "steps": [
+      "Abre <strong>Ajustes del tablero…</strong> → <strong>Columnas</strong>.",
+      "Para añadir una, escribe un nombre junto a <strong>Añadir columna</strong>, elige su fase y elige <strong>Añadir columna</strong>. El emoji es opcional.",
+      "Renombra una columna editando su nombre; muévela con las flechas; cambia su fase con el menú que tiene al lado.",
+      "<strong>Eliminar</strong> quita una columna. Sus tareas pasan a la primera columna de la misma fase; no se elimina ningún trabajo."
+    ]
+  },
+  "removeBoard": {
+    "title": "Archivar, mover o eliminar un tablero",
+    "text": [
+      "En <strong>Ajustes del tablero…</strong> → <strong>General</strong>, elige <strong>Eliminar tablero</strong> y decide qué pasa con las tareas:"
+    ],
+    "items": [
+      "<strong>Archivar tablero</strong> conserva el tablero y sus tareas como archivo de solo lectura en <strong>Configuración</strong> → <strong>Tableros</strong> → <strong>Tableros archivados</strong>, y detiene su sincronización y su trabajo programado.",
+      "<strong>Mover a otro tablero</strong> mueve todas las tareas y fuentes conectadas al tablero que elijas, manteniendo sus estados, y después elimina este tablero.",
+      "<strong>Eliminar todas las tareas</strong> elimina el tablero y todas sus tareas, comentarios incluidos, tras una segunda confirmación. Las incidencias de GitHub, Jira, Linear o Trello no se tocan."
+    ],
+    "after": [
+      "Un proyecto siempre conserva al menos un tablero. Cuando quitas el tablero predeterminado, eliges el nuevo predeterminado en el mismo paso."
+    ]
+  },
+  "views": {
+    "title": "Vistas y filtros",
+    "text": [
+      "Los controles de la parte superior de un tablero cambian lo que ves, nunca el trabajo en sí. Se guardan en la dirección, así que un enlace que compartas abre la misma vista."
+    ],
+    "items": [
+      "<strong>Configurar</strong> → <strong>Tarjetas</strong>, <strong>Líneas</strong> o <strong>Lista</strong>. Tarjetas muestra las tareas en sus columnas. Líneas muestra una línea por tarjeta. Lista muestra todas las tareas en una sola lista, con las tareas de cada épica debajo de ella; <strong>Contraer todo</strong> y <strong>Expandir todo</strong> pliegan y despliegan las épicas.",
+      "El filtro de tipo (<strong>Todos los tipos</strong>) muestra un tipo de tarea, o las tareas <strong>Sin tipo</strong>.",
+      "El filtro de asignación (<strong>Todas las personas asignadas</strong>) muestra <strong>Mis tareas</strong>, <strong>Sin asignar</strong> o las tareas de una persona o un agente.",
+      "<strong>Configurar</strong> → <strong>Mostrar archivadas</strong> añade una última columna con el trabajo cancelado, fallido y archivado."
+    ]
+  },
+  "tickets": {
+    "title": "Tareas"
+  },
+  "createTicket": {
+    "title": "Crear una tarea",
+    "steps": [
+      "En el tablero, elige <strong>Nueva tarea</strong>. Desde otro sitio, usa <strong>Crear nuevo</strong> → <strong>Ticket</strong> y elige el proyecto y el tablero.",
+      "Escribe un <strong>Título</strong>. Todo lo demás es opcional: un <strong>Resumen</strong>, una <strong>Descripción</strong> (puedes pegar o arrastrar imágenes en ella), el <strong>Tipo</strong>, la <strong>Épica</strong>, la <strong>Prioridad</strong>, la <strong>Persona asignada</strong>, la <strong>Fecha límite</strong>, las <strong>Etiquetas</strong> y cualquier campo personalizado.",
+      "Elige <strong>Crear tarea</strong>. La tarea aparece en la primera columna del tablero."
+    ],
+    "after": [
+      "Si cierras el cuadro de diálogo antes de crear la tarea, el borrador se guarda para la próxima vez."
+    ]
+  },
+  "assign": {
+    "title": "Asignarla a una persona o a un agente",
+    "text": [
+      "Abre la tarea y elige la <strong>Persona asignada</strong>. La lista incluye personas y agentes. Una persona ve la tarea en <strong>Tu trabajo</strong>, en el resumen del proyecto, y la entrada <strong>Tableros</strong> la cuenta. Un agente empieza con una tarea cuando el tablero tiene un flujo de trabajo para ella; consulta <agents>Agentes en el tablero</agents>."
+    ]
+  },
+  "moveTicket": {
+    "title": "Mover una tarea",
+    "text": [
+      "Arrastra una tarjeta a otra columna o cambia la <strong>Columna</strong> en la tarea. El estado de la tarea sigue a la fase de la columna. Arrastra una tarjeta sobre otra para juntar las dos en una épica."
+    ]
+  },
+  "ticketDetails": {
+    "title": "Comentarios, archivos, documentos y etiquetas",
+    "text": [
+      "Haz clic en una tarjeta para abrirla. Cada campo se guarda en cuanto lo cambias."
+    ],
+    "items": [
+      "<strong>Comentarios</strong>: escribe en el cuadro de abajo y elige <strong>Publicar</strong>. <strong>Adjuntar</strong> añade un archivo, como documento o como adjunto. Tus propios comentarios se pueden editar o eliminar desde su menú.",
+      "<strong>Archivos adjuntos</strong>: <strong>Subir archivo</strong>, o arrastra archivos a la lista. Al quitar un archivo, queda marcado como quitado, con tu nombre y un motivo opcional; se puede seguir descargando.",
+      "<strong>Documentos</strong>: vincula un documento o una carpeta de los Documentos del proyecto, sube un archivo o crea una <strong>Nueva nota</strong> o una <strong>Nueva hoja de cálculo</strong> que pertenezca a la tarea.",
+      "<strong>Etiquetas</strong>: elige las que ya existen, o escribe un nombre nuevo y créala. <strong>Administrar etiquetas…</strong> abre la configuración de etiquetas del tablero."
+    ]
+  },
+  "checklist": {
+    "title": "Listas de comprobación",
+    "text": [
+      "Una lista de comprobación divide una tarea en pasos, cada uno con espacio para lo que se ha encontrado. Las personas y los agentes que trabajan en la tarea van marcando los pasos a medida que avanzan."
+    ],
+    "steps": [
+      "Abre la tarea y elige la pestaña <strong>Lista de comprobación</strong>.",
+      "Ponle un título a la lista y elige <strong>Crear lista</strong>.",
+      "Escribe cada paso y elige <strong>Añadir paso</strong>. <strong>Editar paso</strong> añade instrucciones; las flechas cambian el orden; <strong>Eliminar</strong> borra un paso.",
+      "Marca un paso cuando esté hecho y escribe el resultado debajo."
+    ]
+  },
+  "finish": {
+    "title": "Terminar, archivar o cancelar",
+    "items": [
+      "Una tarea está terminada cuando llega a una columna de <strong>Hecho</strong>.",
+      "<strong>Configurar</strong> → <strong>Archivar todas las completadas</strong> o <strong>Archivar las de hace más de una semana</strong> saca de Hecho las tareas terminadas. Siguen terminadas y vuelven a verse con <strong>Mostrar archivadas</strong>, donde <strong>Restaurar del archivo</strong> devuelve una.",
+      "<strong>Cancelar tarea</strong>, al final de una tarea, la quita del tablero. Una tarea cancelada o fallida se puede recuperar con <strong>Restaurar</strong>."
+    ]
+  },
+  "types": {
+    "title": "Tipos de tarea y épicas",
+    "text": [
+      "Un tipo de tarea dice qué es una tarea: un error, una funcionalidad, un trabajo de diseño. Cada tablero tiene sus propios tipos; un tablero nuevo empieza con Error, Funcionalidad y Épica. Gestiónalos en <strong>Ajustes del tablero…</strong> → <strong>Tipos</strong>: <strong>Nuevo tipo</strong> añade uno con nombre, color y marca, y cada tipo se puede renombrar, cambiar de color, reordenar o eliminar. Al eliminar un tipo, se te pregunta qué tipo deben tomar sus tareas en su lugar."
+    ]
+  },
+  "epics": {
+    "title": "Épicas",
+    "text": [
+      "Una épica es una tarea que contiene otras tareas del mismo tablero, para seguir un trabajo más grande como un todo. Un tipo es o una tarea normal o una épica, y se decide al crear el tipo."
+    ],
+    "items": [
+      "Para meter una tarea en una épica, elige la <strong>Épica</strong> en la tarea, o arrastra su tarjeta sobre la tarjeta de la épica.",
+      "Una épica muestra <strong>Tareas de esta épica</strong> y cuántas están hechas. <strong>Añadir tarea</strong> crea una nueva dentro de ella; <strong>Añadir existente…</strong> incorpora una tarea que ya está en el tablero.",
+      "Una épica no puede estar dentro de otra épica."
+    ]
+  },
+  "labels": {
+    "title": "Etiquetas",
+    "text": [
+      "Las etiquetas sirven para clasificar tareas: una tienda, un cliente, un equipo. Pertenecen al tablero. Añádelas desde una tarea, o en <strong>Ajustes del tablero…</strong> → <strong>Etiquetas</strong> con <strong>Nueva etiqueta</strong>, donde cada una se puede renombrar, cambiar de color o eliminar."
+    ]
+  },
+  "fields": {
+    "title": "Campos personalizados",
+    "text": [
+      "Los campos personalizados recogen todo lo que una tarea necesita además de su título, prioridad y fecha límite, como un presupuesto, una tienda o un enlace. Pertenecen al proyecto, así que una tarea tiene los mismos campos en todos los tableros."
+    ],
+    "steps": [
+      "Abre <strong>Configuración</strong> → <strong>Campos</strong> del proyecto, o <strong>Gestionar campos…</strong> en cualquier tarea.",
+      "Escribe un nombre junto a <strong>Añadir campo</strong>, elige su tipo — <strong>Texto</strong>, <strong>Número</strong>, <strong>Fecha</strong>, <strong>Enlace</strong>, <strong>Opción</strong>, <strong>Opción múltiple</strong> o <strong>Persona</strong> — y elige <strong>Añadir campo</strong>.",
+      "Para una opción, añade las alternativas. Activa <strong>Mostrar en la tarjeta</strong> para ver el valor en el tablero."
+    ],
+    "after": [
+      "El tipo de un campo no se puede cambiar una vez creado; añade un campo nuevo en su lugar. Al eliminar un campo, su valor desaparece de todas las tareas del proyecto."
+    ]
+  },
+  "agents": {
+    "title": "Agentes en el tablero",
+    "text": [
+      "Los agentes trabajan las tareas como las personas: leen la tarea y los documentos del proyecto, comentan, adjuntan lo que hacen, marcan la lista de comprobación y mueven la tarjeta. Lo que los pone en marcha es un flujo de trabajo del tablero, escrito una vez con palabras sencillas.",
+      "El trabajo en tareas que se ejecuta en tus ordenadores, como la programación, se explica en <development>Desarrollo</development>."
+    ]
+  },
+  "projectManager": {
+    "title": "Configurar un flujo de trabajo con el Gestor de proyectos",
+    "steps": [
+      "Abre el tablero y elige <strong>Configurar</strong> → <strong>Ajustes del tablero…</strong>.",
+      "En <strong>General</strong>, bajo <strong>Gestor de proyectos</strong>, elige <strong>Configurar con el gestor de proyectos</strong>. Se abre tu conversación privada con el Gestor de proyectos, que ya conoce el tablero.",
+      "Dile qué tareas deben tomar los agentes y cómo: por ejemplo, «cuando se asigne una tarea de Design al Copywriter, escribe el texto y muévela a Revisión», o «cualquier tarea que llegue a Por hacer en este tablero va al Supplier scout».",
+      "El Gestor de proyectos configura el flujo de trabajo y te dice qué ha guardado."
+    ],
+    "after": [
+      "Una columna cuyas tareas toma un agente muestra <strong>Flujo del agente</strong> y el nombre del agente. Una tarjeta en la que trabaja un agente lo indica, y la tarea muestra el avance del agente. Mover la tarea a Hecho, o reasignarla, termina el trabajo del agente en ella. Solo una acción de una persona en el tablero inicia trabajo nuevo; un agente nunca se pone en marcha solo."
+    ]
+  },
+  "words": {
+    "title": "Qué significan los términos",
+    "items": [
+      "<strong>Por hacer</strong>, <strong>En curso</strong>, <strong>Revisión</strong>, <strong>Hecho</strong>: las cuatro fases a las que puede pertenecer una columna.",
+      "<strong>Prioridad</strong>: <strong>Baja</strong>, <strong>Media</strong>, <strong>Alta</strong> o <strong>Urgente</strong>.",
+      "Tablero <strong>Predeterminado</strong>: el tablero con el que se abre el proyecto, y donde caen las tareas creadas sin tablero.",
+      "<strong>Archivado</strong>: trabajo terminado que se ha sacado de Hecho, o un tablero conservado en solo lectura.",
+      "<strong>Pendiente de aprobación</strong>: un agente ha pedido a una persona que apruebe un paso antes de continuar."
+    ]
+  },
+  "good": {
+    "title": "Conviene saber",
+    "items": [
+      "Un tablero muestra hasta 500 tareas, primero las actualizadas más recientemente, y avisa cuando hay más.",
+      "Las tareas se cancelan o se archivan, no se eliminan una a una. Eliminar todas las tareas de un tablero es una opción de <strong>Eliminar tablero</strong>.",
+      "Una tarea se queda en su tablero. Para mover todas las tareas a otro tablero, usa <strong>Mover a otro tablero</strong> al quitar un tablero.",
+      "Las etiquetas y los tipos pertenecen a un tablero; los campos personalizados, a todo el proyecto.",
+      "El trabajo de GitHub, Jira, Linear o Trello también puede aparecer en un tablero; consulta <sources>Conectar GitHub, Jira, Linear o Trello</sources>."
+    ]
+  },
+  "figures": {
+    "board": {
+      "alt": "Un tablero llamado Launch board con cuatro columnas: Por hacer, En curso, Revisión y Hecho. Las tarjetas muestran su tipo, etiquetas, un presupuesto, la persona asignada —una persona o un agente como Copywriter—, el número de comentarios y las fechas límite. Épicas como Menu photography agrupan sus tareas en cada columna.",
+      "caption": "Un tablero en la vista Tarjetas. Las épicas agrupan sus tareas en cada columna."
+    },
+    "phone": {
+      "alt": "El mismo tablero en un móvil: el nombre del tablero, Nueva tarea, una franja con los dos tableros y las tarjetas de la columna Por hacer.",
+      "caption": "En el móvil, los tableros están en una franja en la parte superior."
+    },
+    "newBoard": {
+      "alt": "El cuadro de diálogo Nuevo tablero con un campo Nombre y un icono, una opción Columnas en empezar con las columnas predeterminadas y un botón Crear tablero.",
+      "caption": "Crear un tablero."
+    },
+    "columns": {
+      "alt": "La pestaña Columnas de los ajustes del tablero: Por hacer, En curso, Revisión y Hecho, cada una con un emoji, un nombre, una fase y Eliminar, y una fila para añadir una columna.",
+      "caption": "Ajustes del tablero → Columnas."
+    },
+    "list": {
+      "alt": "La vista Lista: cada tarea en una línea con su tipo, columna, persona asignada, prioridad y fecha límite; las tareas de las épicas Allergen labels y Menu photography aparecen sangradas debajo de ellas.",
+      "caption": "La vista Lista pone las tareas de cada épica debajo de ella."
+    },
+    "ticket": {
+      "alt": "Una tarea abierta, Write the menu descriptions: título, resumen, descripción, documentos, un PDF adjunto y comentarios de Maya, el agente Copywriter y Tom; a la derecha, su tipo, épica, prioridad, persona asignada Copywriter, fecha límite, columna, etiquetas y campos personalizados.",
+      "caption": "Una tarea asignada a un agente, con la conversación sobre ella."
+    },
+    "checklist": {
+      "alt": "La pestaña Lista de comprobación de la tarea, titulada Menu copy, con cuatro pasos; los dos primeros están marcados y tienen notas sobre lo encontrado.",
+      "caption": "Una lista de comprobación con dos pasos hechos."
+    },
+    "fields": {
+      "alt": "Los campos personalizados del proyecto: Budget (€) como número, Shop como opción con Harbour Street, Old Town y Both shops, y Recipe sheet como enlace, cada uno con un interruptor Mostrar en la tarjeta.",
+      "caption": "Configuración → Campos."
+    },
+    "projectManager": {
+      "alt": "La pestaña General de los ajustes del tablero con el nombre del tablero, el icono, una nota de que es el tablero predeterminado, la sección Gestor de proyectos con un botón Configurar con el gestor de proyectos y Eliminar tablero.",
+      "caption": "Ajustes del tablero → General, donde está el Gestor de proyectos."
+    }
+  }
+}

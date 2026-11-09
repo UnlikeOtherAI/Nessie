@@ -1,0 +1,92 @@
+{
+  "purpose": {
+    "title": "Cad chuige a bhfuil foinsí nasctha",
+    "text": [
+      "Má tá do chuid oibre in GitHub, Jira, Linear nó Trello cheana, ní gá duit í a bhogadh. Nasc í le clár, agus tagann a saincheisteanna ann mar thicéid in aice le ticéid Nessie féin, ionas go n-oibríonn daoine agus gníomhairí ó chlár amháin. Socraíonn tusa an léann an clár amháin iad nó an féidir leis iad a athrú freisin."
+    ]
+  },
+  "where": {
+    "title": "Cá bhfaighidh tú iad",
+    "items": [
+      "Ar an gclár: <strong>Configure</strong> → <strong>Board settings…</strong> → <strong>Connected sources</strong>.",
+      "Ar chlár a bhfuil foinsí aige, liostaíonn <strong>Configure</strong> freisin gach foinse le <strong>Sync</strong>, agus deir sé cathain a nuashonraíodh í go deireanach."
+    ]
+  },
+  "before": {
+    "title": "Sula dtosaíonn tú",
+    "items": [
+      "Caithfidh tú a bheith i do bhall den tionscadal, nó i d’úinéir nó i do riarthóir eagraíochta.",
+      "Tá cuntas de dhíth ort leis an soláthraí atá in ann an obair a fheiceáil. Ritheann an sioncrónú mar tusa, mar sin taispeánann an clár an méid is féidir le do chuntas a fheiceáil.",
+      "Do GitHub, cruthaigh comhartha rochtana pearsanta clasaiceach leis na raonta <code>repo</code>, <code>read:project</code> agus <code>read:org</code>. Cuir <code>admin:repo_hook</code> leis le haghaidh nuashonruithe beo; gan é, seiceálann Nessie le haghaidh athruithe go rialta."
+    ]
+  },
+  "connect": {
+    "title": "Nasc foinse",
+    "steps": [
+      "Oscail <strong>Board settings…</strong> → <strong>Connected sources</strong> agus roghnaigh <strong>Connect a source</strong>.",
+      "Faoi <strong>Account</strong>, roghnaigh cuntas atá nasctha agat cheana, nó nasc ceann: <strong>Sign in to</strong> an soláthraí, greamaigh eochair, nó i gcás GitHub greamaigh do <strong>Personal access token</strong>.",
+      "Faoi <strong>What to bring in</strong>, roghnaigh an stór, an tionscadal, an clár nó an fhoireann.",
+      "Roghnaigh <strong>Add source</strong>. Tosaíonn an chéad sioncrónú, agus tagann an obair ar an gclár."
+    ],
+    "after": [
+      "Is féidir níos mó ná foinse amháin a bheith ag clár, agus fanann a thicéid Nessie féin air in éineacht leo."
+    ]
+  },
+  "mapping": {
+    "title": "Meaitseáil stádais, réimsí agus daoine",
+    "text": [
+      "Tar éis an chéad sioncrónaithe, taispeánann socruithe na foinse an méid a d’aimsigh Nessie, agus socraíonn tusa cá dtéann gach cuid:"
+    ],
+    "items": [
+      "<strong>States</strong>: cén chéim cholúin lena mbaineann gach ceann de stádais an tsoláthraí. Roghnaigh <strong>Default</strong> amháin in aghaidh an cholúin, ionas go mbeidh a fhios, nuair a bhogtar cárta in Nessie, cén stádas atá le húsáid.",
+      "<strong>Fields</strong>: an iompórtáiltear gach ceann de réimsí an tsoláthraí, mar shampla mar lipéid, nó <strong>Not imported</strong>.",
+      "<strong>People</strong>: cé hé cé in Nessie i measc na ndaoine ag an soláthraí. Bíonn daoine <strong>Matched by email</strong> nuair a roinneann an soláthraí seoladh; roghnaigh an chuid eile. Coinníonn aon duine a fhágtar <strong>Not linked</strong> a ainm ón soláthraí ar an gcárta.",
+      "<strong>Write mode</strong>: fágann <strong>Read only</strong> an soláthraí i gceannas, mar sin diúltaítear do bhogadh a d’athródh céim ticéid. Ligeann <strong>Read & write</strong> do bhogadh ar an gclár an tsaincheist a bhogadh ag an soláthraí, faoin gcuntas a nasc í."
+    ]
+  },
+  "sync": {
+    "title": "Coinnigh suas chun dáta é",
+    "text": [
+      "Deir gach foinse conas a fhanann sí cothrom le dáta: <strong>Live updates</strong>, <strong>Checks every</strong> cúpla nóiméad, nó <strong>Manual sync only</strong>. Faigheann <strong>Sync now</strong> athruithe láithreach. Má théann rud éigin mícheart, deir an fhoinse cad é agus tairgeann sí an réiteach in aice leis: <strong>Reconnect</strong>, <strong>Connect as me</strong>, <strong>Edit the mapping below</strong> nó <strong>Retry now</strong>. Stopann agus atosaíonn <strong>Pause</strong> agus <strong>Resume</strong> an sioncrónú."
+    ]
+  },
+  "watchers": {
+    "title": "Cuir in iúl do dhaoine nuair a athraíonn obair nasctha",
+    "text": [
+      "Ainmníonn <strong>Board settings…</strong> → <strong>Watchers</strong> na daoine a fhaigheann foláireamh nuair a bhogtar nó a athshanntar ticéad nasctha ag an soláthraí tar éis é a iompórtáil den chéad uair. Ní thugann athruithe a rinneadh in Nessie, ná ticéid Nessie féin, foláireamh dóibh."
+    ]
+  },
+  "linear": {
+    "title": "Foirne Linear thar roinnt clár",
+    "text": [
+      "Is féidir le nasc Linear foireann iomlán nó tionscadail roghnaithe Linear a iompórtáil, agus gach tionscadal a sheoladh chuig clár dá chuid féin, sa tionscadal seo nó i gceann eile. Ní féidir ach leis an duine a nasc an cuntas Linear é seo a shocrú. Ar na cláir sin bainistíonn Linear na colúin: leanann a n-ainmneacha, a n-ord agus stáit nua Linear, agus úsáideann bogthaí an stát Linear cruinn."
+    ]
+  },
+  "remove": {
+    "title": "Bain foinse",
+    "text": [
+      "Roghnaigh <strong>Remove</strong> ar an bhfoinse. Fanann a ticéid ar an gclár mar ghnáth-thicéid agus stopann siad de bheith á nuashonrú. Ní scriostar aon rud ag an soláthraí."
+    ]
+  },
+  "words": {
+    "title": "Cad is brí leis na focail",
+    "items": [
+      "<strong>Ready</strong>: ag sioncrónú go gnáthach.",
+      "<strong>Paused</strong>: tá an sioncrónú stoptha go dtí go n-atosaíonn duine éigin é.",
+      "<strong>The provider stopped accepting this connection</strong>: sínigh isteach arís le <strong>Reconnect</strong>.",
+      "<strong>Its account owner is no longer an active member</strong>: nascann duine eile é le <strong>Connect as me</strong>.",
+      "<strong>Something in its mapping needs a decision</strong>: tá áit de dhíth ar stádas nó réimse nua.",
+      "<strong>Syncing keeps failing</strong>: bain triail as <strong>Retry now</strong>; má leanann sé ag teip, seiceáil rochtain an chuntais ag an soláthraí."
+    ]
+  },
+  "good": {
+    "title": "Is maith a fhios",
+    "items": [
+      "Taispeánann ticéad nasctha eochair an tsoláthraí agus nasc ar ais chuig an tsaincheist.",
+      "I mód inléite amháin is leis an soláthraí stádas, sannaí agus teideal ticéid. Fanann tráchtanna a scríobhadh in Nessie in Nessie.",
+      "Ní scríobhtar tosaíocht ná réimsí saincheaptha ar ais chuig an soláthraí.",
+      "Tá cláir GitHub Projects inléite amháin.",
+      "Nuair a bhaintear clár, tairgtear a fhoinsí a bhogadh go clár eile lena thicéid; féach <boards>Cláir agus ticéid</boards>."
+    ]
+  }
+}

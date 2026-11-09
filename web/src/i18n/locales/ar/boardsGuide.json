@@ -1,0 +1,254 @@
+{
+  "purpose": {
+    "title": "الغرض من اللوحات",
+    "text": [
+      "تعرض اللوحة عمل المشروع على شكل تذاكر في أعمدة، فيرى أي شخص ما الذي ينتظر، وما الذي يتقدّم، وما الذي تعثّر. التذكرة مهمة واحدة يتولى مسؤوليتها شخص واحد أو وكيل واحد، وكل ما يخص المهمة موجود في التذكرة: الوصف والملفات والتعليقات وقائمة المراجعة."
+    ]
+  },
+  "where": {
+    "title": "أين تجدها",
+    "items": [
+      "في <strong>Projects</strong>، وسّع مشروعًا واختر <strong>Boards</strong>. تظهر كل لوحة تحته، وتُفتح اللوحة الافتراضية للمشروع أولًا.",
+      "على الهاتف، افتح المشروع؛ تظهر اللوحات في شريط أعلى اللوحة.",
+      "يضيف <strong>Create new</strong> → <strong>Ticket</strong> تذكرة إلى أي مشروع وأي لوحة من أي مكان في التطبيق.",
+      "البحث عن تذكرة بعنوانها يفتحها على لوحتها."
+    ]
+  },
+  "before": {
+    "title": "قبل أن تبدأ",
+    "text": [
+      "تحتاج إلى مشروع؛ راجع <projects>المشاريع</projects>. يستطيع كل من يقدر على فتح مشروع قراءة لوحاته. أما تعديل اللوحات والأعمدة والأنواع والتصنيفات والحقول فمتاح لأعضاء المشروع ولمالكي المؤسسة ومسؤوليها."
+    ]
+  },
+  "boards": {
+    "title": "اللوحات",
+    "text": [
+      "يمكن أن يضم المشروع عدة لوحات، مثلًا لوحة لكل فريق أو لكل نوع من العمل. لكل لوحة أعمدتها وأنواع تذاكرها وتصنيفاتها الخاصة، ولا تحوي إلا التذاكر الموضوعة عليها."
+    ]
+  },
+  "createBoard": {
+    "title": "إنشاء لوحة",
+    "steps": [
+      "في قائمة Projects، اختر <strong>+</strong> بجانب <strong>Boards</strong>. ويمكنك أيضًا استخدام <strong>Configure</strong> → <strong>New board…</strong> في أي لوحة، أو <strong>New board</strong> في <strong>Settings</strong> → <strong>Boards</strong> الخاصة بالمشروع.",
+      "اكتب لها اسمًا في <strong>Name</strong>، واختر أيقونة إن شئت. بهذه الأيقونة تظهر اللوحة في قائمة Projects.",
+      "تحت <strong>Columns</strong>، ابدأ بالأعمدة الافتراضية أو انسخ أعمدة لوحة أخرى.",
+      "اختر <strong>Create board</strong>. تُفتح اللوحة الجديدة."
+    ]
+  },
+  "boardSettings": {
+    "title": "إعدادات اللوحة",
+    "text": [
+      "افتح لوحة واختر <strong>Configure</strong> → <strong>Board settings…</strong>. تبويباتها هي <strong>General</strong> و<strong>Columns</strong> و<strong>Watchers</strong> و<strong>Labels</strong> و<strong>Types</strong> و<strong>Connected sources</strong>. في <strong>General</strong> تعيد تسمية اللوحة، وتغيّر أيقونتها، وتختار <strong>Make default</strong> لتجعلها اللوحة التي يُفتح عليها المشروع."
+    ]
+  },
+  "columns": {
+    "title": "الأعمدة",
+    "text": [
+      "ينتمي كل عمود إلى مرحلة: <strong>To do</strong> أو <strong>In progress</strong> أو <strong>Review</strong> أو <strong>Done</strong>. المرحلة هي ما تتبعه حالة التذكرة، لذا يواصل الوكلاء والموافقات العمل أيًّا كان الاسم الذي تعطيه للعمود."
+    ],
+    "steps": [
+      "افتح <strong>Board settings…</strong> → <strong>Columns</strong>.",
+      "لإضافة عمود، اكتب اسمًا بجانب <strong>Add column</strong>، واختر مرحلته، ثم اختر <strong>Add column</strong>. الرمز التعبيري اختياري.",
+      "أعد تسمية العمود بتعديل اسمه، وحرّكه بالأسهم، وغيّر مرحلته من القائمة المجاورة له.",
+      "يزيل <strong>Delete</strong> العمود. تنتقل تذاكره إلى أول عمود من المرحلة نفسها، ولا يُحذف أي عمل."
+    ]
+  },
+  "removeBoard": {
+    "title": "أرشفة لوحة أو نقلها أو حذفها",
+    "text": [
+      "في <strong>Board settings…</strong> → <strong>General</strong>، اختر <strong>Delete board</strong> وقرّر مصير التذاكر:"
+    ],
+    "items": [
+      "يحتفظ <strong>Archive board</strong> باللوحة وتذاكرها كأرشيف للقراءة فقط تحت <strong>Settings</strong> → <strong>Boards</strong> → <strong>Archived boards</strong>، ويوقف المزامنة والعمل المجدول فيها.",
+      "ينقل <strong>Move to another board</strong> كل تذكرة وكل مصدر متصل إلى اللوحة التي تختارها، مع الحفاظ على حالاتها، ثم يحذف هذه اللوحة.",
+      "يحذف <strong>Delete all tickets</strong> اللوحة وكل تذاكرها، بما فيها التعليقات، بعد تأكيد ثانٍ. لا يُمسّ شيء من المهام في GitHub أو Jira أو Linear أو Trello."
+    ],
+    "after": [
+      "يحتفظ المشروع دائمًا بلوحة واحدة على الأقل. وعند إزالة اللوحة الافتراضية، تختار اللوحة الافتراضية الجديدة في الوقت نفسه."
+    ]
+  },
+  "views": {
+    "title": "طرق العرض والمرشحات",
+    "text": [
+      "تغيّر عناصر التحكم أعلى اللوحة ما تراه، ولا تغيّر العمل نفسه أبدًا. وهي تُحفظ في العنوان، فيفتح الرابط الذي تشاركه طريقة العرض نفسها."
+    ],
+    "items": [
+      "<strong>Configure</strong> → <strong>Cards</strong> أو <strong>Lines</strong> أو <strong>List</strong>. يعرض Cards التذاكر في أعمدتها. ويعرض Lines سطرًا واحدًا لكل بطاقة. ويعرض List كل التذاكر في قائمة واحدة، وتذاكر كل ملحمة تحتها؛ ويطوي <strong>Collapse all</strong> و<strong>Expand all</strong> الملاحم أو يفتحانها.",
+      "يعرض مرشح النوع (<strong>All types</strong>) نوعًا واحدًا من التذاكر، أو التذاكر التي ليس لها نوع (<strong>No type</strong>).",
+      "يعرض مرشح المسند إليه (<strong>All assignees</strong>) <strong>My issues</strong> أو <strong>Unassigned</strong> أو تذاكر شخص واحد أو وكيل واحد.",
+      "يضيف <strong>Configure</strong> → <strong>Show archived</strong> عمودًا أخيرًا فيه العمل الملغى والفاشل والمؤرشف."
+    ]
+  },
+  "tickets": {
+    "title": "التذاكر"
+  },
+  "createTicket": {
+    "title": "إنشاء تذكرة",
+    "steps": [
+      "على اللوحة، اختر <strong>New task</strong>. ومن أي مكان آخر، استخدم <strong>Create new</strong> → <strong>Ticket</strong> واختر المشروع واللوحة.",
+      "اكتب عنوانًا في <strong>Title</strong>. كل ما عداه اختياري: <strong>Excerpt</strong>، و<strong>Description</strong> (الصق الصور فيه أو أفلتها)، و<strong>Type</strong>، و<strong>Epic</strong>، و<strong>Priority</strong>، و<strong>Assignee</strong>، و<strong>Deadline</strong>، و<strong>Labels</strong>، وأي حقول مخصصة.",
+      "اختر <strong>Create task</strong>. تظهر التذكرة في أول عمود من اللوحة."
+    ],
+    "after": [
+      "إذا أغلقت النافذة قبل إنشاء التذكرة، تُحفظ مسودتك للمرة القادمة."
+    ]
+  },
+  "assign": {
+    "title": "إسنادها إلى شخص أو وكيل",
+    "text": [
+      "افتح التذكرة واختر <strong>Assignee</strong>. تضم القائمة الأشخاص والوكلاء معًا. يرى الشخص التذكرة في <strong>Your work</strong> في النظرة العامة للمشروع، ويحتسبها عنصر <strong>Boards</strong>. ويبدأ الوكيل العمل على التذكرة حين يكون للوحة سير عمل خاص بها؛ راجع <agents>الوكلاء على اللوحة</agents>."
+    ]
+  },
+  "moveTicket": {
+    "title": "نقل تذكرة",
+    "text": [
+      "اسحب البطاقة إلى عمود آخر، أو غيّر <strong>Column</strong> في التذكرة. تتبع حالة التذكرة مرحلة العمود. واسحب بطاقة فوق بطاقة أخرى لتضعهما معًا في ملحمة واحدة."
+    ]
+  },
+  "ticketDetails": {
+    "title": "التعليقات والملفات والوثائق والتصنيفات",
+    "text": [
+      "انقر على بطاقة لفتحها. يُحفظ كل حقل فور تغييره."
+    ],
+    "items": [
+      "<strong>Comments</strong>: اكتب في المربع أسفل الصفحة واختر <strong>Post</strong>. يضيف <strong>Attach</strong> ملفًا، إما كوثيقة أو كمرفق. ويمكنك تعديل تعليقاتك أو حذفها من قائمتها.",
+      "<strong>Attachments</strong>: اختر <strong>Upload file</strong>، أو أفلت الملفات على القائمة. إزالة ملف تضع عليه علامة «أُزيل» مع اسمك وسبب اختياري، ويبقى قابلًا للتنزيل.",
+      "<strong>Documents</strong>: اربط وثيقة أو مجلدًا من Docs الخاصة بالمشروع، أو ارفع ملفًا، أو ابدأ <strong>New note</strong> أو <strong>New spreadsheet</strong> تنتمي إلى التذكرة.",
+      "<strong>Labels</strong>: اختر من الموجود، أو اكتب اسمًا جديدًا وأنشئه. يفتح <strong>Manage labels…</strong> إعدادات التصنيفات في اللوحة."
+    ]
+  },
+  "checklist": {
+    "title": "قوائم المراجعة",
+    "text": [
+      "تقسّم قائمة المراجعة التذكرة إلى خطوات، لكلٍّ منها مساحة لتسجيل ما تبيّن. ويضع الأشخاص والوكلاء العاملون على التذكرة علامة على كل خطوة عند إنجازها."
+    ],
+    "steps": [
+      "افتح التذكرة واختر تبويب <strong>Checklist</strong>.",
+      "أعطِ قائمة المراجعة عنوانًا واختر <strong>Create checklist</strong>.",
+      "اكتب كل خطوة واختر <strong>Add step</strong>. يضيف <strong>Edit step</strong> تعليمات، وتعيد الأسهم الترتيب، ويحذف <strong>Remove</strong> الخطوة.",
+      "ضع علامة على الخطوة عند إنجازها، واكتب النتيجة تحتها."
+    ]
+  },
+  "finish": {
+    "title": "الإنهاء أو الأرشفة أو الإلغاء",
+    "items": [
+      "تنتهي التذكرة حين تصل إلى عمود <strong>Done</strong>.",
+      "يُخلي <strong>Configure</strong> → <strong>Archive all done</strong> أو <strong>Archive older than a week</strong> عمود Done من التذاكر المنتهية. تبقى منتهية وتعود للظهور مع <strong>Show archived</strong>، حيث يعيد <strong>Unarchive</strong> أي واحدة منها.",
+      "يُخرج <strong>Cancel task</strong>، أسفل التذكرة، التذكرةَ من اللوحة. ويمكن إعادة التذكرة الملغاة أو الفاشلة بـ<strong>Restore</strong>."
+    ]
+  },
+  "types": {
+    "title": "أنواع التذاكر والملاحم",
+    "text": [
+      "يحدد نوع التذكرة ماهيتها: خلل، أو ميزة، أو مهمة تصميم. لكل لوحة أنواعها الخاصة، وتبدأ اللوحة الجديدة بـBug وFeature وEpic. أدِرها من <strong>Board settings…</strong> → <strong>Types</strong>: يضيف <strong>New type</strong> نوعًا باسم ولون وعلامة، ويمكن إعادة تسمية كل نوع أو تغيير لونه أو ترتيبه أو حذفه. وعند حذف نوع، يُطلب منك اختيار النوع الذي تأخذه تذاكره بدلًا منه."
+    ]
+  },
+  "epics": {
+    "title": "الملاحم",
+    "text": [
+      "الملحمة (Epic) تذكرة تضم تذاكر أخرى على اللوحة نفسها، فيمكن متابعة عمل أكبر كوحدة واحدة. يكون النوع إما تذكرة عادية أو ملحمة، ويُحدَّد ذلك عند إنشاء النوع."
+    ],
+    "items": [
+      "لوضع تذكرة في ملحمة، اختر <strong>Epic</strong> في التذكرة، أو اسحب بطاقتها فوق بطاقة الملحمة.",
+      "تعرض الملحمة <strong>Tickets in this epic</strong> وعدد المنتهي منها. ينشئ <strong>Add ticket</strong> تذكرة جديدة داخلها، ويضيف <strong>Add existing…</strong> تذكرة موجودة بالفعل على اللوحة.",
+      "لا يمكن أن تكون ملحمة داخل ملحمة أخرى."
+    ]
+  },
+  "labels": {
+    "title": "التصنيفات",
+    "text": [
+      "التصنيفات وسوم لفرز التذاكر: متجر، أو عميل، أو فريق. وهي تنتمي إلى اللوحة. أضفها من تذكرة، أو من <strong>Board settings…</strong> → <strong>Labels</strong> عبر <strong>New label</strong>، حيث يمكن إعادة تسمية كل تصنيف أو تغيير لونه أو حذفه."
+    ]
+  },
+  "fields": {
+    "title": "الحقول المخصصة",
+    "text": [
+      "تسجّل الحقول المخصصة أي شيء تحتاجه التذكرة غير عنوانها وأولويتها وموعدها النهائي، مثل ميزانية أو متجر أو رابط. وهي تنتمي إلى المشروع، فتحمل التذكرة الحقول نفسها على كل لوحة."
+    ],
+    "steps": [
+      "افتح <strong>Settings</strong> → <strong>Fields</strong> الخاصة بالمشروع، أو <strong>Manage fields…</strong> في أي تذكرة.",
+      "اكتب اسمًا بجانب <strong>Add field</strong>، واختر نوعه — <strong>Text</strong> أو <strong>Number</strong> أو <strong>Date</strong> أو <strong>Link</strong> أو <strong>Choice</strong> أو <strong>Multiple choice</strong> أو <strong>Person</strong> — ثم اختر <strong>Add field</strong>.",
+      "إذا كان الحقل اختيارًا، فأضف الخيارات. فعّل <strong>Show on card</strong> لترى القيمة على اللوحة."
+    ],
+    "after": [
+      "لا يمكن تغيير نوع الحقل بعد إنشائه؛ أضف حقلًا جديدًا بدلًا من ذلك. وحذف الحقل يزيل قيمته من كل تذكرة في المشروع."
+    ]
+  },
+  "agents": {
+    "title": "الوكلاء على اللوحة",
+    "text": [
+      "يعمل الوكلاء على التذاكر كما يعمل الأشخاص: يقرؤون التذكرة ووثائق المشروع، ويعلّقون، ويرفقون ما ينتجونه، ويضعون العلامات على قائمة المراجعة، وينقلون البطاقة. وما يحرّكهم هو سير عمل على اللوحة، يُكتب مرة واحدة بكلمات بسيطة.",
+      "عمل التذاكر الذي يجري على أجهزة الكمبيوتر لديك، كالبرمجة، مشروح في <development>التطوير</development>."
+    ]
+  },
+  "projectManager": {
+    "title": "إعداد سير عمل مع Project Manager",
+    "steps": [
+      "افتح اللوحة واختر <strong>Configure</strong> → <strong>Board settings…</strong>.",
+      "في <strong>General</strong>، تحت <strong>Project Manager</strong>، اختر <strong>Set up with Project Manager</strong>. تُفتح محادثتك الخاصة مع Project Manager، وهو يعرف اللوحة مسبقًا.",
+      "أخبره بالتذاكر التي يجب أن يتولاها الوكلاء وكيف: مثلًا، \"عندما تُسند تذكرة Design إلى Copywriter، اكتب النص وانقلها إلى Review\"، أو \"أي تذكرة تصل إلى To do في هذه اللوحة تذهب إلى Supplier scout\".",
+      "يُعدّ Project Manager سير العمل ويخبرك بما حفظه."
+    ],
+    "after": [
+      "يعرض العمود الذي يتولى وكيلٌ تذاكره <strong>Agent workflow</strong> واسم الوكيل. وتُظهر البطاقة التي يعمل عليها وكيل ذلك، وتعرض التذكرة تقدّم الوكيل. نقل التذكرة إلى Done، أو إسنادها إلى غيره، يُنهي عمل الوكيل عليها. لا يبدأ عمل جديد إلا بإجراء يتخذه شخص على اللوحة؛ ولا يبدأ الوكيل من تلقاء نفسه أبدًا."
+    ]
+  },
+  "words": {
+    "title": "معاني المصطلحات",
+    "items": [
+      "<strong>To do</strong> و<strong>In progress</strong> و<strong>Review</strong> و<strong>Done</strong>: المراحل الأربع التي يمكن أن ينتمي إليها العمود.",
+      "<strong>Priority</strong>: <strong>Low</strong> أو <strong>Medium</strong> أو <strong>High</strong> أو <strong>Urgent</strong>.",
+      "اللوحة <strong>Default</strong>: اللوحة التي يُفتح عليها المشروع، وحيث تصل التذاكر المُنشأة من دون تحديد لوحة.",
+      "<strong>Archived</strong>: عمل منتهٍ أُخرج من Done، أو لوحة محفوظة للقراءة فقط.",
+      "<strong>Awaiting approval</strong>: طلب وكيلٌ من شخص الموافقة على خطوة قبل المتابعة."
+    ]
+  },
+  "good": {
+    "title": "من المفيد معرفته",
+    "items": [
+      "تعرض اللوحة ما يصل إلى 500 تذكرة، الأحدث تحديثًا أولًا، وتشير إلى ذلك حين يكون هناك المزيد.",
+      "تُلغى التذاكر أو تُؤرشف، ولا تُحذف واحدة تلو الأخرى. حذف كل تذاكر لوحة هو خيار ضمن <strong>Delete board</strong>.",
+      "تبقى التذكرة على لوحتها. لنقل كل التذاكر إلى لوحة أخرى، استخدم <strong>Move to another board</strong> عند إزالة لوحة.",
+      "التصنيفات والأنواع تنتمي إلى اللوحة، أما الحقول المخصصة فتنتمي إلى المشروع كله.",
+      "يمكن أن يظهر على اللوحة أيضًا عمل من GitHub أو Jira أو Linear أو Trello؛ راجع <sources>ربط GitHub أو Jira أو Linear أو Trello</sources>."
+    ]
+  },
+  "figures": {
+    "board": {
+      "alt": "لوحة باسم Launch board بأربعة أعمدة: To do وIn progress وReview وDone. تعرض البطاقات نوعها وتصنيفاتها وميزانية والمسند إليه — شخصًا أو وكيلًا مثل Copywriter — وعدد التعليقات والمواعيد النهائية. وتجمع ملاحم مثل Menu photography تذاكرها في كل عمود.",
+      "caption": "لوحة في طريقة العرض Cards. تجمع الملاحم تذاكرها في كل عمود."
+    },
+    "phone": {
+      "alt": "اللوحة نفسها على هاتف: اسم اللوحة، وNew task، وشريط باللوحتين، وبطاقات عمود To do.",
+      "caption": "على الهاتف، تظهر اللوحات في شريط في الأعلى."
+    },
+    "newBoard": {
+      "alt": "نافذة New board مع حقل Name وأيقونة، وخيار Columns مضبوط على Start with the default columns، وزر Create board.",
+      "caption": "إنشاء لوحة."
+    },
+    "columns": {
+      "alt": "تبويب Columns في إعدادات اللوحة: To do وIn progress وReview وDone، لكلٍّ منها رمز تعبيري واسم ومرحلة وDelete، وصف لإضافة عمود.",
+      "caption": "Board settings → Columns."
+    },
+    "list": {
+      "alt": "طريقة العرض List: كل تذكرة في سطر واحد مع نوعها وعمودها والمسند إليه وأولويتها وموعدها النهائي؛ وتذاكر الملحمتين Allergen labels وMenu photography مُزاحة تحتهما.",
+      "caption": "تضع طريقة العرض List تذاكر كل ملحمة تحتها."
+    },
+    "ticket": {
+      "alt": "تذكرة مفتوحة بعنوان Write the menu descriptions: العنوان والمقتطف والوصف والوثائق وملف PDF مرفق وتعليقات من Maya والوكيل Copywriter وTom؛ وعلى اليمين نوعها وملحمتها وأولويتها والمسند إليه Copywriter وموعدها النهائي وعمودها وتصنيفاتها وحقولها المخصصة.",
+      "caption": "تذكرة مسندة إلى وكيل، مع المحادثة الدائرة حولها."
+    },
+    "checklist": {
+      "alt": "تبويب Checklist في التذكرة بعنوان Menu copy، بأربع خطوات؛ الأوليان عليهما علامة إنجاز وملاحظات عما تبيّن.",
+      "caption": "قائمة مراجعة، أُنجزت منها خطوتان."
+    },
+    "fields": {
+      "alt": "الحقول المخصصة للمشروع: Budget (€) كرقم، وShop كاختيار بين Harbour Street وOld Town وBoth shops، وRecipe sheet كرابط، ولكلٍّ منها مفتاح Show on card.",
+      "caption": "Settings → Fields."
+    },
+    "projectManager": {
+      "alt": "تبويب General في إعدادات اللوحة مع اسم اللوحة وأيقونتها، وملاحظة بأنها اللوحة الافتراضية، وقسم Project Manager مع زر Set up with Project Manager، وDelete board.",
+      "caption": "Board settings → General، حيث يوجد Project Manager."
+    }
+  }
+}

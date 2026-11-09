@@ -1,0 +1,154 @@
+{
+  "purpose": {
+    "title": "الغرض من المشاريع",
+    "text": [
+      "يضم المشروع عملًا واحدًا من بدايته إلى نهايته: لوحاته وتذاكره، ووثائقه، ومحادثاته، ولوحات معلوماته. يعمل فيه الأشخاص والوكلاء جنبًا إلى جنب، ويرى كل من يفتحه الصورة نفسها: ما الذي أُنجز، وما الذي تأخر، ومن المسؤول عن ماذا."
+    ]
+  },
+  "where": {
+    "title": "أين تجدها",
+    "items": [
+      "يعرض <strong>Projects</strong> في قائمة التنقل الرئيسية مشاريع فريقك. وسّع أي مشروع للوصول إلى <strong>Overview</strong> و<strong>Boards</strong> و<strong>Docs</strong> و<strong>Dashboards</strong> و<strong>Settings</strong>.",
+      "يعرض <strong>Browse all projects</strong>، أسفل القائمة، كل مشاريع مؤسستك، بما فيها المشاريع التي لست عضوًا فيها.",
+      "يبدأ كلٌّ من <strong>New project</strong>، أسفل القائمة، و<strong>Create new</strong> → <strong>Project</strong> مشروعًا جديدًا.",
+      "على الهاتف، يؤدي النقر على مشروع إلى فتح لوحته؛ أما بقية الأقسام فتجدها في القائمة نفسها."
+    ]
+  },
+  "before": {
+    "title": "قبل أن تبدأ",
+    "text": [
+      "يجب أن تكون مسجّل الدخول إلى فريق. ينتمي المشروع إلى الفريق الذي تعمل فيه، ولا يظهر شيء منه للفرق الأخرى."
+    ]
+  },
+  "create": {
+    "title": "إنشاء مشروع",
+    "steps": [
+      "في <strong>Projects</strong>، اختر <strong>New project</strong>.",
+      "اكتب له اسمًا في <strong>Name</strong>.",
+      "اختر مستوى الظهور في <strong>Visibility</strong>: <strong>Public</strong> أو <strong>Protected</strong>. يمكنك تغييره لاحقًا.",
+      "اختر <strong>Create project</strong>."
+    ],
+    "after": [
+      "يحتوي المشروع الجديد على لوحة واحدة، <strong>Main board</strong>، بأعمدة To do وIn progress وReview وDone، وأنواع التذاكر Bug وFeature وEpic. يمكنك إعادة تسمية أيٍّ منها أو تغييره؛ راجع <boards>اللوحات والتذاكر</boards>."
+    ]
+  },
+  "overview": {
+    "title": "النظرة العامة",
+    "text": [
+      "<strong>Overview</strong> هي الصفحة الأولى للمشروع. تفتح مربعاتها <strong>Boards</strong> و<strong>Docs</strong> و<strong>Dashboards</strong> و<strong>Channels</strong> و<strong>People</strong> و<strong>Settings</strong>، ويحمل كلٌّ منها رقمًا موجزًا: التذاكر المفتوحة، وآخر تغيير في الوثائق، وعدد القنوات والأشخاص.",
+      "تحت المربعات، يعرض <strong>Your work</strong> التذاكر المفتوحة المسندة إليك، مع عدّادات لـ<strong>Overdue</strong> و<strong>Urgent</strong> و<strong>Failed</strong> و<strong>Awaiting approval</strong>. ويعرض <strong>Latest documents</strong> أحدث ما كُتب أو عُدّل."
+    ]
+  },
+  "people": {
+    "title": "الأشخاص ومستوى الظهور",
+    "text": [
+      "الأعضاء هم الأشخاص الذين يعملون في المشروع. يستطيع أي عضو، وأي مالك أو مسؤول في المؤسسة، تعديل المشروع: إعداداته وأشخاصه ولوحاته وأعمدته وحقوله."
+    ]
+  },
+  "addPeople": {
+    "title": "إضافة الأشخاص أو إزالتهم",
+    "steps": [
+      "افتح <strong>Settings</strong> الخاصة بالمشروع واختر <strong>People</strong>. يفتح <strong>Members</strong>، أعلى معظم صفحات المشروع، القائمة نفسها.",
+      "تحت <strong>Add to this project</strong>، ابحث عن الشخص واختر <strong>Add</strong>.",
+      "لإخراج شخص من المشروع، اختر <strong>Remove from project</strong> بجانب اسمه."
+    ],
+    "after": [
+      "إذا كان المشروع يعكس فريقًا من مزوّد تسجيل الدخول لديك، فإن أشخاصه يُدارون هناك، وتشير القائمة إلى ذلك."
+    ]
+  },
+  "visibility": {
+    "title": "عام أو محمي",
+    "items": [
+      "<strong>Public</strong>: يستطيع أي شخص في المؤسسة العثور على المشروع وفتحه.",
+      "<strong>Protected</strong>: لا يستطيع فتحه إلا الأعضاء والمسؤولون. يراه الآخرون في <strong>Browse all projects</strong> مع رمز قفل، ومعه اسمه ووصفه وأعضاؤه، ليعرفوا من يسألون."
+    ],
+    "after": [
+      "غيّره من <strong>Settings</strong> → <strong>General</strong> → <strong>Visibility</strong>. توضّح الصفحة معنى التغيير بمجرد إجرائه."
+    ]
+  },
+  "agents": {
+    "title": "الوكلاء في المشروع",
+    "text": [
+      "الوكلاء ليسوا أعضاء؛ إنهم يعملون في المشروع من خلال ما تمنحهم إياه. أسند تذكرة إلى وكيل، أو أضف وكيلًا إلى إحدى قنوات المشروع، أو دع Project Manager يُعدّ لوحة بحيث يتولى الوكلاء العمل من تلقاء أنفسهم. يشرح دليل <boards>اللوحات والتذاكر</boards> كل طريقة.",
+      "أعمال البرمجة التي ينفّذها الوكلاء على أجهزة الكمبيوتر لديك مشروحة في <development>التطوير</development>. وتظهر أجهزة الكمبيوتر المشتركة مع المشروع في <strong>Settings</strong> → <strong>Computers</strong>."
+    ]
+  },
+  "docs": {
+    "title": "الوثائق والمحادثات ولوحات المعلومات",
+    "items": [
+      "<strong>Docs</strong> هي مساحة الوثائق الخاصة بالمشروع: ملاحظات وجداول بيانات وملفات ومجلدات. يستطيع كل من يقدر على فتح المشروع قراءتها، ويستطيع الوكلاء العاملون على تذاكر المشروع استخدامها.",
+      "يفتح <strong>Channels</strong> في النظرة العامة أنشط محادثة في المشروع. لإضافة قناة، انتقل إلى <strong>Channels</strong> في قائمة التنقل الرئيسية، وافتح القائمة في صف المشروع، واختر <strong>Add channel to project</strong>.",
+      "تعرض <strong>Dashboards</strong> أرقامًا حيّة من الخدمات التي يتصل بها المشروع. ابدأ لوحة من <strong>Blank dashboard</strong>، أو صِف ما تريده عبر <strong>Ask Dashboard Designer</strong>."
+    ]
+  },
+  "general": {
+    "title": "الاسم والوصف والصورة",
+    "text": [
+      "يضم <strong>Settings</strong> → <strong>General</strong> اسم المشروع <strong>Name</strong> ووصفه <strong>Description</strong> وصورته <strong>Project picture</strong>: رمز تعبيري أو صورة مرفوعة. تُحفظ التغييرات فور إجرائها. يستطيع كل من في المؤسسة قراءة الاسم والوصف والأعضاء، حتى في المشروع المحمي."
+    ]
+  },
+  "shortcut": {
+    "title": "إضافة اختصار",
+    "steps": [
+      "افتح <strong>Settings</strong> → <strong>General</strong> الخاصة بالمشروع.",
+      "فعّل <strong>Add to sidebar/tab bar</strong>."
+    ],
+    "after": [
+      "صار للمشروع الآن مكانه الخاص في الشريط الجانبي، أو في شريط التبويبات على الهاتف، مع صورته. الاختصار لك وحدك: لا يغيّر تنقّل أي شخص آخر، ولا تحتاج إلى صلاحية تعديل المشروع لإضافته. يختفي الاختصار إذا أُرشف المشروع أو لم تعد قادرًا على فتحه."
+    ]
+  },
+  "archive": {
+    "title": "أرشفة مشروع",
+    "steps": [
+      "في <strong>Projects</strong>، افتح القائمة في صف المشروع.",
+      "اختر <strong>Archive project</strong>، ثم أكّد بـ<strong>Archive project</strong>."
+    ],
+    "after": [
+      "ينتقل المشروع المؤرشف إلى <strong>Archived projects</strong> أسفل القائمة. يبقى كل ما فيه قابلًا للقراءة، لكن لا يستطيع أحد تعديله أو إضافة وثائق أو لوحات أو لوحات معلومات إليه، وتحتفظ لوحات معلوماته بالبيانات التي كانت لديها. لاستعادته، افتح القائمة في صفه هناك واختر <strong>Restore</strong>."
+    ]
+  },
+  "delete": {
+    "title": "حذف مشروع",
+    "steps": [
+      "افتح <strong>Settings</strong> → <strong>General</strong> الخاصة بالمشروع.",
+      "تحت <strong>Delete project</strong>، اختر <strong>Delete project</strong>، ثم <strong>Delete</strong>."
+    ],
+    "after": [
+      "لا يمكن التراجع عن الحذف. يرفض Nessie الحذف ما دام المشروع يحتوي على وثائق أو كانت هناك أجهزة كمبيوتر مشتركة معه، ويضع لك رابطًا إلى كلٍّ منها، حتى لا يضيع شيء عن غير قصد. لا يمكن حذف مشروع يعكس فريقًا. وإن كنت تريد فقط إبعاده عن طريقك، فأرشفه بدلًا من ذلك."
+    ]
+  },
+  "words": {
+    "title": "معاني المصطلحات",
+    "items": [
+      "<strong>عضو</strong>: شخص أُضيف إلى المشروع. يستطيع الأعضاء تعديله.",
+      "<strong>Public</strong> و<strong>Protected</strong>: من يستطيع فتح المشروع، كما سبق.",
+      "<strong>Starred</strong>: المشاريع التي ميّزتها بنجمة، وتبقى في أعلى قائمتك.",
+      "<strong>Archived</strong>: للقراءة فقط إلى أن يستعيده أحد."
+    ]
+  },
+  "good": {
+    "title": "من المفيد معرفته",
+    "items": [
+      "ينتمي المشروع إلى فريق واحد. الفرق داخل المؤسسة منفصلة: لا يرى فريق آخر مشاريعك أبدًا، ولا حتى مسؤولوه.",
+      "لا يستطيع تعديل المشروع إلا أعضاؤه، ومالكو المؤسسة ومسؤولوها. أما كل من سواهم ممن يستطيعون فتحه، فيمكنهم قراءته والعمل على التذاكر المسندة إليهم."
+    ]
+  },
+  "figures": {
+    "overview": {
+      "alt": "النظرة العامة لمشروع: قائمة Projects على اليسار والمشروع موسّع إلى Overview وBoards وDocs وDashboards وSettings، وعلى اليمين مربعات Boards وDocs وDashboards وChannels وPeople وSettings فوق عمل الشخص وأحدث الوثائق.",
+      "caption": "النظرة العامة لمشروع، مع أقسامه في قائمة Projects."
+    },
+    "create": {
+      "alt": "نافذة Create a project مع حقل Name، وخيار Visibility مضبوط على Public، وزر Create project.",
+      "caption": "إنشاء مشروع."
+    },
+    "people": {
+      "alt": "إعدادات People الخاصة بالمشروع: ثلاثة أعضاء مع عناوين بريدهم الإلكتروني وزر إزالة، وتحتهم Add to this project مع زر Add.",
+      "caption": "Settings → People."
+    },
+    "archive": {
+      "alt": "نافذة بعنوان Archive Spring menu launch? توضّح أن كل شيء يبقى قابلًا للتصفح لكن لا يستطيع أحد التعديل، مع زرّي Cancel وArchive project.",
+      "caption": "تُبقي الأرشفة كل شيء قابلًا للقراءة."
+    }
+  }
+}

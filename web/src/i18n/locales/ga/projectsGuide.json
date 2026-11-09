@@ -1,0 +1,154 @@
+{
+  "purpose": {
+    "title": "Cad chuige a bhfuil tionscadail",
+    "text": [
+      "Coinníonn tionscadal píosa oibre amháin ó thús go deireadh: a chláir agus a thicéid, a dhoiciméid, a chomhráite agus a dheaiseanna. Oibríonn daoine agus gníomhairí ann taobh le taobh, agus feiceann gach duine a osclaíonn é an pictiúr céanna: cad atá déanta, cad atá déanach agus cé atá freagrach as cad."
+    ]
+  },
+  "where": {
+    "title": "Cá bhfaighidh tú iad",
+    "items": [
+      "Liostaíonn <strong>Projects</strong> sa phríomhnascleanúint na tionscadail i d’fhoireann. Leathnaigh ceann acu chun <strong>Overview</strong>, <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong> agus <strong>Settings</strong> a bhaint amach.",
+      "Taispeánann <strong>Browse all projects</strong>, faoin liosta, gach tionscadal i d’eagraíocht, lena n-áirítear na cinn nach bhfuil tú iontu.",
+      "Tosaíonn <strong>New project</strong>, faoin liosta, agus <strong>Create new</strong> → <strong>Project</strong> araon tionscadal nua.",
+      "Ar fhón, osclaíonn tapáil ar thionscadal a chlár; tá na codanna eile sa liosta céanna."
+    ]
+  },
+  "before": {
+    "title": "Sula dtosaíonn tú",
+    "text": [
+      "Caithfidh tú a bheith sínithe isteach i bhfoireann. Baineann tionscadal leis an bhfoireann ina bhfuil tú ag obair, agus ní thaispeántar aon rud ann d’fhoirne eile."
+    ]
+  },
+  "create": {
+    "title": "Cruthaigh tionscadal",
+    "steps": [
+      "In <strong>Projects</strong>, roghnaigh <strong>New project</strong>.",
+      "Tabhair <strong>Name</strong> dó.",
+      "Roghnaigh a <strong>Visibility</strong>: <strong>Public</strong> nó <strong>Protected</strong>. Is féidir é seo a athrú níos déanaí.",
+      "Roghnaigh <strong>Create project</strong>."
+    ],
+    "after": [
+      "Tá clár amháin sa tionscadal nua, <strong>Main board</strong>, leis na colúin To do, In progress, Review agus Done, agus na cineálacha ticéid Bug, Feature agus Epic. Is féidir aon cheann acu a athainmniú nó a athrú; féach <boards>Cláir agus ticéid</boards>."
+    ]
+  },
+  "overview": {
+    "title": "An forbhreathnú",
+    "text": [
+      "Is é <strong>Overview</strong> príomhleathanach an tionscadail. Osclaíonn a thíleanna <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Channels</strong>, <strong>People</strong> agus <strong>Settings</strong>, gach ceann acu le comhaireamh gearr: ticéid oscailte, cathain a athraíodh na doiciméid go deireanach, cé mhéad cainéal agus duine atá ann.",
+      "Faoi na tíleanna, liostaíonn <strong>Your work</strong> na ticéid oscailte atá sannta duit, le háiritheoirí do <strong>Overdue</strong>, <strong>Urgent</strong>, <strong>Failed</strong> agus <strong>Awaiting approval</strong>. Liostaíonn <strong>Latest documents</strong> an méid a scríobhadh nó a athraíodh is déanaí."
+    ]
+  },
+  "people": {
+    "title": "Daoine agus infheictheacht",
+    "text": [
+      "Is iad na baill na daoine atá ag obair sa tionscadal. Is féidir le haon bhall, agus le haon úinéir nó riarthóir eagraíochta, an tionscadal a athrú: a shocruithe, a dhaoine, a chláir, a cholúin agus a réimsí."
+    ]
+  },
+  "addPeople": {
+    "title": "Cuir daoine leis nó bain amach iad",
+    "steps": [
+      "Oscail <strong>Settings</strong> an tionscadail agus roghnaigh <strong>People</strong>. Osclaíonn <strong>Members</strong> ag barr fhormhór leathanaigh an tionscadail an liosta céanna.",
+      "Faoi <strong>Add to this project</strong>, aimsigh an duine agus roghnaigh <strong>Add</strong>.",
+      "Chun duine a bhaint amach, roghnaigh <strong>Remove from project</strong> in aice lena ainm."
+    ],
+    "after": [
+      "Má léiríonn an tionscadal foireann ó do sholáthraí sínithe isteach, bainistítear a dhaoine ansin, agus deir an liosta é sin."
+    ]
+  },
+  "visibility": {
+    "title": "Poiblí nó cosanta",
+    "items": [
+      "<strong>Public</strong>: is féidir le duine ar bith san eagraíocht an tionscadal a aimsiú agus a oscailt.",
+      "<strong>Protected</strong>: ní féidir ach le baill agus le riarthóirí é a oscailt. Feiceann gach duine eile é le glas in <strong>Browse all projects</strong>, lena ainm, a thuairisc agus a bhaill, ionas go mbeidh a fhios acu cé leis a labhairt."
+    ],
+    "after": [
+      "Athraigh é in <strong>Settings</strong> → <strong>General</strong> → <strong>Visibility</strong>. Míníonn an leathanach cad is brí leis an athrú a luaithe a dhéanann tú é."
+    ]
+  },
+  "agents": {
+    "title": "Gníomhairí i dtionscadal",
+    "text": [
+      "Ní baill iad gníomhairí; oibríonn siad i dtionscadal tríd an méid a thugann tú dóibh. Sann ticéad do ghníomhaire, cuir gníomhaire le ceann de chainéil an tionscadail, nó lig don Project Manager clár a shocrú ionas go dtógfaidh gníomhairí obair chucu féin. Míníonn <boards>Cláir agus ticéid</boards> gach ceann díobh.",
+      "Clúdaítear obair chódaithe a dhéanann gníomhairí ar do ríomhairí in <development>Forbairt</development>. Liostaítear na ríomhairí atá roinnte leis an tionscadal in <strong>Settings</strong> → <strong>Computers</strong>."
+    ]
+  },
+  "docs": {
+    "title": "Doiciméid, comhráite agus deaiseanna",
+    "items": [
+      "Is é <strong>Docs</strong> spás doiciméad an tionscadail féin: nótaí, scarbhileoga, comhaid agus fillteáin. Is féidir le duine ar bith a osclaíonn an tionscadal iad a léamh, agus is féidir le gníomhairí atá ag obair ar thicéid an tionscadail iad a úsáid.",
+      "Osclaíonn <strong>Channels</strong> ar an bhforbhreathnú an comhrá is gnóthaí sa tionscadal. Chun ceann a chur leis, téigh go <strong>Channels</strong> sa phríomhnascleanúint, oscail an roghchlár ar shraith an tionscadail agus roghnaigh <strong>Add channel to project</strong>.",
+      "Taispeánann <strong>Dashboards</strong> uimhreacha beo ó na seirbhísí a nascann an tionscadal. Tosaigh ceann ó <strong>Blank dashboard</strong>, nó déan cur síos ar an méid atá uait le <strong>Ask Dashboard Designer</strong>."
+    ]
+  },
+  "general": {
+    "title": "Ainm, tuairisc agus pictiúr",
+    "text": [
+      "Coinníonn <strong>Settings</strong> → <strong>General</strong> <strong>Name</strong>, <strong>Description</strong> agus <strong>Project picture</strong> an tionscadail: emoji nó grianghraf uaslódáilte. Sábháiltear athruithe a luaithe a dhéanann tú iad. Is féidir le gach duine san eagraíocht an t-ainm, an tuairisc agus na baill a léamh, fiú i gcás tionscadail chosanta."
+    ]
+  },
+  "shortcut": {
+    "title": "Cuir aicearra leis",
+    "steps": [
+      "Oscail <strong>Settings</strong> → <strong>General</strong> an tionscadail.",
+      "Cas air <strong>Add to sidebar/tab bar</strong>."
+    ],
+    "after": [
+      "Anois tá áit dá chuid féin ag an tionscadal i do bharra taoibh, nó sa bharra cluaisíní ar fhón, lena phictiúr. Is leatsa amháin an t-aicearra: ní athraíonn sé nascleanúint aon duine eile, agus ní gá duit a bheith in ann an tionscadal a chur in eagar chun é a chur leis. Imíonn tionscadal atá cartlannaithe, nó nach féidir leat a oscailt a thuilleadh, as."
+    ]
+  },
+  "archive": {
+    "title": "Cartlannaigh tionscadal",
+    "steps": [
+      "In <strong>Projects</strong>, oscail an roghchlár ar shraith an tionscadail.",
+      "Roghnaigh <strong>Archive project</strong>, ansin deimhnigh le <strong>Archive project</strong>."
+    ],
+    "after": [
+      "Bogann tionscadal cartlannaithe go <strong>Archived projects</strong> ag bun an liosta. Is féidir gach rud ann a léamh fós, ach ní féidir le duine ar bith é a chur in eagar ná doiciméid, cláir ná deaiseanna a chur leis, agus coinníonn a dheaiseanna na sonraí a bhí acu. Chun é a thabhairt ar ais, oscail an roghchlár ar a shraith ansin agus roghnaigh <strong>Restore</strong>."
+    ]
+  },
+  "delete": {
+    "title": "Scrios tionscadal",
+    "steps": [
+      "Oscail <strong>Settings</strong> → <strong>General</strong> an tionscadail.",
+      "Faoi <strong>Delete project</strong>, roghnaigh <strong>Delete project</strong>, ansin <strong>Delete</strong>."
+    ],
+    "after": [
+      "Ní féidir scriosadh a chealú. Diúltaíonn Nessie fad is atá doiciméid fós sa tionscadal nó ríomhairí roinnte leis, agus tugann sé nasc duit chuig gach ceann díobh, ionas nach gcaillfear aon rud trí thimpiste. Ní féidir tionscadal a léiríonn foireann a scriosadh. Más as an mbealach amháin atá uait é, cartlannaigh é ina ionad sin."
+    ]
+  },
+  "words": {
+    "title": "Cad is brí leis na focail",
+    "items": [
+      "<strong>Ball</strong>: duine a cuireadh leis an tionscadal. Is féidir le baill é a athrú.",
+      "<strong>Public</strong> agus <strong>Protected</strong>: cé atá in ann an tionscadal a oscailt, mar atá thuas.",
+      "<strong>Starred</strong>: tionscadail ar chuir tú réalta leo, coinnithe ag barr do liosta.",
+      "<strong>Archived</strong>: inléite amháin go dtí go n-athbhunaíonn duine éigin é."
+    ]
+  },
+  "good": {
+    "title": "Is maith a fhios",
+    "items": [
+      "Baineann tionscadal le foireann amháin. Tá foirne in eagraíocht ar leith óna chéile: ní fheiceann foireann eile do thionscadail riamh, fiú a riarthóirí.",
+      "Ní féidir ach le baill, agus le húinéirí agus riarthóirí eagraíochta, tionscadal a athrú. Is féidir le gach duine eile atá in ann é a oscailt é a léamh agus obair ar na ticéid a thugtar dóibh."
+    ]
+  },
+  "figures": {
+    "overview": {
+      "alt": "Forbhreathnú tionscadail: an liosta Projects ar chlé agus an tionscadal leathnaithe go Overview, Boards, Docs, Dashboards agus Settings, agus ar dheis tíleanna do Boards, Docs, Dashboards, Channels, People agus Settings os cionn obair an duine agus na doiciméad is déanaí.",
+      "caption": "Forbhreathnú tionscadail, lena chodanna sa liosta Projects."
+    },
+    "create": {
+      "alt": "An dialóg Create a project le réimse Name, rogha Visibility socraithe ar Public agus cnaipe Create project.",
+      "caption": "Tionscadal á chruthú."
+    },
+    "people": {
+      "alt": "Socruithe People an tionscadail: triúr ball lena seoltaí ríomhphoist agus cnaipe bainte, agus fúthu Add to this project le cnaipe Add.",
+      "caption": "Settings → People."
+    },
+    "archive": {
+      "alt": "Dialóg dar teideal Archive Spring menu launch? a mhíníonn gur féidir gach rud a bhrabhsáil fós ach nach féidir le duine ar bith eagarthóireacht a dhéanamh, le cnaipí Cancel agus Archive project.",
+      "caption": "Fanann gach rud inléite nuair a chartlannaítear é."
+    }
+  }
+}

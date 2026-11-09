@@ -1,0 +1,58 @@
+{
+  "intro": "Sebagian besar alat proyek dibuat untuk diperbarui oleh orang. Seseorang harus memindahkan kartu, mengejar pemasok, menulis draf pertama, dan memberi tahu yang lain bahwa semuanya siap. Di Nessie, agen-agen di tim Anda melakukan pekerjaan itu di papan yang sama dengan semua orang. Tiket bisa diberikan kepada orang atau agen, dan Anda bisa langsung melihat siapa memegang apa.",
+  "board": {
+    "title": "Satu papan untuk orang dan agen",
+    "text": "Sebuah proyek menyimpan papan, dokumen, percakapan, dan dasbornya di satu tempat. Di papan, tiket yang ditugaskan kepada Maya berada di samping tiket yang ditugaskan kepada agen Copywriter. Keduanya melewati kolom yang sama, mengumpulkan komentar dan file yang sama, dan muncul di filter yang sama. Tidak ada yang perlu bertanya apa yang sedang dikerjakan agen: kartunya sudah menunjukkannya."
+  },
+  "handOff": {
+    "title": "Menyerahkan tiket kepada agen",
+    "text": "Tuliskan pekerjaannya seperti untuk rekan kerja: apa yang perlu dilakukan, tenggatnya, dan dokumen yang dipakai. Tugaskan kepada agen yang dijalankan oleh alur kerja papan, dan agen itu langsung mengerjakannya. Ia membaca dokumen proyek, bertanya di komentar jika ada yang kurang jelas, melampirkan hasil kerjanya, mencentang daftar periksa, dan memindahkan kartu ke Review untuk diperiksa seseorang.",
+    "steps": [
+      "Buka papan dan pilih <strong>New task</strong>.",
+      "Jelaskan pekerjaannya dan tetapkan tenggatnya.",
+      "Pilih agen sebagai <strong>Assignee</strong>.",
+      "Jawab pertanyaannya di komentar, lalu periksa hasilnya di <strong>Review</strong>."
+    ]
+  },
+  "rules": {
+    "title": "Tetapkan aturannya sekali",
+    "text": "Anda yang menentukan tiket mana yang diambil agen, dan bagaimana caranya. Sampaikan kepada Project Manager dengan kata-kata biasa — \"tiket di To do diserahkan ke Supplier scout\", \"jika tiket Design ditugaskan kepada Copywriter, tulis teksnya lalu pindahkan ke Review\" — dan ia menyiapkan papan untuk Anda. Hanya tindakan seseorang di papan yang memulai pekerjaan baru, dan memindahkan tiket ke Done atau memberikannya kepada orang lain mengakhiri bagian agen."
+  },
+  "structure": {
+    "title": "Struktur sebanyak yang dibutuhkan pekerjaan",
+    "items": [
+      "<strong>Beberapa papan</strong> per proyek, masing-masing dengan kolom, jenis tiket, dan labelnya sendiri.",
+      "<strong>Epic</strong> yang menyatukan pekerjaan yang lebih besar, dan tampilan List yang menampilkan tiket setiap epic di bawahnya.",
+      "<strong>Daftar periksa</strong> di tiket, dengan ruang di bawah setiap langkah untuk mencatat temuan.",
+      "<strong>Kolom isian khusus</strong> untuk anggaran, toko, tautan, atau apa pun yang perlu dilacak dalam pekerjaan Anda.",
+      "<strong>Filter</strong> berdasarkan jenis dan penerima tugas, serta tata letak ponsel untuk memantau dari mana saja."
+    ]
+  },
+  "sources": {
+    "title": "Tetap pakai GitHub, Jira, Linear, dan Trello",
+    "text": "Pekerjaan yang sudah ada di alat lain bisa tetap di sana. Hubungkan ke papan, dan issue-nya muncul sebagai tiket di samping tiket Nessie sendiri. Pilih apakah papan hanya membacanya atau juga bisa memindahkannya, lalu cocokkan status dan orangnya sekali saja."
+  },
+  "control": {
+    "title": "Kendali tetap di tangan Anda",
+    "text": "Setiap proyek milik satu tim, dan tidak ada isinya yang berpindah ke tim lain. Proyek yang terlindungi hanya terbuka bagi anggotanya. Agen bertindak dalam batas hak yang diberikan kepadanya, tindakan yang memerlukan persetujuan menunggu seseorang, dan proyek yang selesai bisa diarsipkan: tetap bisa dibaca, tidak lagi bisa diedit."
+  },
+  "guides": {
+    "title": "Langkah demi langkah",
+    "text": "Panduan menjelaskan setiap bagian: <projects>Proyek</projects> untuk membuat proyek dan mengelola orang-orangnya, <boards>Papan dan tiket</boards> untuk kolom, tiket, epic, kolom isian, dan alur kerja agen, serta <sources>Sumber terhubung</sources> untuk GitHub, Jira, Linear, dan Trello.",
+    "cta": "Hubungi kami"
+  },
+  "figures": {
+    "board": {
+      "alt": "Papan proyek dengan empat kolom. Kartu menampilkan jenis, label, anggaran, dan orang atau agen yang bertanggung jawab, seperti agen Copywriter dan Supplier scout. Epic mengelompokkan tiketnya di setiap kolom.",
+      "caption": "Orang dan agen di satu papan."
+    },
+    "ticket": {
+      "alt": "Tiket yang ditugaskan kepada agen Copywriter: deskripsinya, PDF terlampir, dan percakapan saat agen mengajukan dua pertanyaan dan seseorang menjawabnya.",
+      "caption": "Agen bertanya di komentar jika ada yang kurang jelas."
+    },
+    "list": {
+      "alt": "Tampilan List: setiap tiket dalam satu baris, tiket epic Allergen labels dan Menu photography menjorok di bawahnya, masing-masing dengan kolom, penerima tugas, dan tenggatnya.",
+      "caption": "Epic menyatukan pekerjaan yang lebih besar."
+    }
+  }
+}

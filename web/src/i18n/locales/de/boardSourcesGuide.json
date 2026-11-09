@@ -1,0 +1,92 @@
+{
+  "purpose": {
+    "title": "Wofür verbundene Quellen da sind",
+    "text": [
+      "Wenn Ihre Arbeit schon in GitHub, Jira, Linear oder Trello liegt, müssen Sie sie nicht umziehen. Verbinden Sie sie mit einem Board, und ihre Issues erscheinen dort als Tickets neben den eigenen Tickets von Nessie, sodass Menschen und Agenten von einem Board aus arbeiten. Sie entscheiden, ob das Board sie nur liest oder auch ändern darf."
+    ]
+  },
+  "where": {
+    "title": "Wo Sie sie finden",
+    "items": [
+      "Auf dem Board: <strong>Konfigurieren</strong> → <strong>Board-Einstellungen…</strong> → <strong>Verbundene Quellen</strong>.",
+      "Auf einem Board mit Quellen listet <strong>Konfigurieren</strong> außerdem jede Quelle mit <strong>Synchronisieren</strong> auf und zeigt, wann sie zuletzt aktualisiert wurde."
+    ]
+  },
+  "before": {
+    "title": "Bevor Sie beginnen",
+    "items": [
+      "Sie müssen Mitglied des Projekts oder Inhaber bzw. Administrator der Organisation sein.",
+      "Sie brauchen beim Anbieter ein Konto, das die Arbeit sehen kann. Die Synchronisierung läuft in Ihrem Namen, daher zeigt das Board, was Ihr Konto sehen kann.",
+      "Erstellen Sie für GitHub ein klassisches persönliches Zugriffstoken mit den Scopes <code>repo</code>, <code>read:project</code> und <code>read:org</code>. Fügen Sie für Live-Updates <code>admin:repo_hook</code> hinzu; ohne diesen Scope prüft Nessie regelmäßig auf Änderungen."
+    ]
+  },
+  "connect": {
+    "title": "Eine Quelle verbinden",
+    "steps": [
+      "Öffnen Sie <strong>Board-Einstellungen…</strong> → <strong>Verbundene Quellen</strong> und wählen Sie <strong>Quelle verbinden</strong>.",
+      "Wählen Sie unter <strong>Konto</strong> ein bereits verbundenes Konto oder verbinden Sie ein neues: Melden Sie sich mit <strong>Bei … anmelden</strong> beim Anbieter an, fügen Sie einen Schlüssel ein oder bei GitHub Ihr <strong>Persönliches Zugriffstoken</strong>.",
+      "Wählen Sie unter <strong>Was importiert werden soll</strong> das Repository, das Projekt, das Board oder das Team.",
+      "Wählen Sie <strong>Quelle hinzufügen</strong>. Die erste Synchronisierung startet, und die Arbeit erscheint auf dem Board."
+    ],
+    "after": [
+      "Ein Board kann mehrere Quellen haben, und seine eigenen Nessie-Tickets bleiben daneben bestehen."
+    ]
+  },
+  "mapping": {
+    "title": "Status, Felder und Personen zuordnen",
+    "text": [
+      "Nach der ersten Synchronisierung zeigen die Einstellungen der Quelle, was Nessie gefunden hat, und Sie entscheiden, wohin jeder Teil gehört:"
+    ],
+    "items": [
+      "<strong>Status</strong>: zu welcher Spaltenphase jeder Status des Anbieters gehört. Wählen Sie pro Spalte einen <strong>Standard</strong>, damit beim Verschieben einer Karte in Nessie klar ist, welcher Status verwendet wird.",
+      "<strong>Felder</strong>: ob jedes Feld des Anbieters importiert wird, zum Beispiel als Labels, oder <strong>Nicht importieren</strong>.",
+      "<strong>Personen</strong>: wer beim Anbieter wer in Nessie ist. Wo der Anbieter eine Adresse teilt, sind Personen <strong>Per E-Mail zugeordnet</strong>; die übrigen wählen Sie aus. Wer <strong>Nicht verknüpft</strong> bleibt, behält auf der Karte seinen Namen vom Anbieter.",
+      "<strong>Schreibmodus</strong>: <strong>Nur Lesen</strong> lässt den Anbieter bestimmen, sodass eine Verschiebung, die die Phase eines Tickets ändern würde, abgelehnt wird. <strong>Lesen und Schreiben</strong> sorgt dafür, dass eine Verschiebung auf dem Board das Issue auch beim Anbieter verschiebt, unter dem Konto, das die Quelle verbunden hat."
+    ]
+  },
+  "sync": {
+    "title": "Auf dem neuesten Stand bleiben",
+    "text": [
+      "Jede Quelle zeigt, wie sie aktuell bleibt: <strong>Live-Updates</strong>, <strong>Prüfung alle</strong> paar Minuten oder <strong>Nur manuelle Synchronisierung</strong>. <strong>Jetzt synchronisieren</strong> holt Änderungen sofort ab. Wenn etwas schiefgeht, sagt die Quelle, was, und bietet die Lösung gleich daneben an: <strong>Erneut verbinden</strong>, <strong>Als ich verbinden</strong>, <strong>Zuordnung unten bearbeiten</strong> oder <strong>Jetzt erneut versuchen</strong>. <strong>Pausieren</strong> und <strong>Fortsetzen</strong> halten die Synchronisierung an und starten sie wieder."
+    ]
+  },
+  "watchers": {
+    "title": "Personen benachrichtigen, wenn sich verbundene Arbeit ändert",
+    "text": [
+      "<strong>Board-Einstellungen…</strong> → <strong>Beobachter</strong> legt fest, wer eine Benachrichtigung bekommt, wenn ein verbundenes Ticket nach dem ersten Import beim Anbieter verschoben oder neu zugewiesen wird. Änderungen in Nessie und Nessies eigene Tickets lösen keine Benachrichtigung aus."
+    ]
+  },
+  "linear": {
+    "title": "Linear-Teams auf mehreren Boards",
+    "text": [
+      "Eine Linear-Verbindung kann ein ganzes Team oder ausgewählte Linear-Projekte importieren und jedes Projekt auf ein eigenes Board schicken, in diesem oder einem anderen Projekt. Einrichten kann das nur die Person, die das Linear-Konto verbunden hat. Auf diesen Boards verwaltet Linear die Spalten: Ihre Namen, ihre Reihenfolge und neue Status folgen Linear, und Verschiebungen verwenden genau den Linear-Status."
+    ]
+  },
+  "remove": {
+    "title": "Eine Quelle entfernen",
+    "text": [
+      "Wählen Sie bei der Quelle <strong>Entfernen</strong>. Ihre Tickets bleiben als gewöhnliche Tickets auf dem Board und werden nicht mehr aktualisiert. Beim Anbieter wird nichts gelöscht."
+    ]
+  },
+  "words": {
+    "title": "Was die Begriffe bedeuten",
+    "items": [
+      "<strong>Bereit</strong>: Die Synchronisierung läuft normal.",
+      "<strong>Pausiert</strong>: Die Synchronisierung ist angehalten, bis jemand sie fortsetzt.",
+      "<strong>Der Anbieter akzeptiert diese Verbindung nicht mehr</strong>: Melden Sie sich mit <strong>Erneut verbinden</strong> wieder an.",
+      "<strong>Der Kontoinhaber ist kein aktives Mitglied mehr</strong>: Jemand anderes verbindet die Quelle mit <strong>Als ich verbinden</strong>.",
+      "<strong>Die Zuordnung erfordert eine Entscheidung</strong>: Ein neuer Status oder ein neues Feld braucht einen Platz.",
+      "<strong>Die Synchronisierung schlägt wiederholt fehl</strong>: Wählen Sie <strong>Jetzt erneut versuchen</strong>; wenn es weiter fehlschlägt, prüfen Sie den Zugriff des Kontos beim Anbieter."
+    ]
+  },
+  "good": {
+    "title": "Gut zu wissen",
+    "items": [
+      "Ein verbundenes Ticket zeigt den Schlüssel des Anbieters und einen Link zurück zum Issue.",
+      "Im Modus Nur Lesen bestimmt der Anbieter Status, Zuständigkeit und Titel eines Tickets. In Nessie geschriebene Kommentare bleiben in Nessie.",
+      "Priorität und benutzerdefinierte Felder werden nicht an den Anbieter zurückgeschrieben.",
+      "GitHub-Projects-Boards sind schreibgeschützt.",
+      "Beim Entfernen eines Boards können Sie seine Quellen zusammen mit seinen Tickets auf ein anderes Board verschieben; siehe <boards>Boards und Tickets</boards>."
+    ]
+  }
+}

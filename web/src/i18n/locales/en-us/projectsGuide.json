@@ -1,0 +1,154 @@
+{
+  "purpose": {
+    "title": "What projects are for",
+    "text": [
+      "A project holds one piece of work from start to finish: its boards and tickets, its documents, its conversations and its dashboards. People and agents work in it side by side, and everyone who opens it sees the same picture of what is done, what is late and who holds what."
+    ]
+  },
+  "where": {
+    "title": "Where to find them",
+    "items": [
+      "<strong>Projects</strong> in the main navigation lists the projects in your team. Expand one to reach its <strong>Overview</strong>, <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong> and <strong>Settings</strong>.",
+      "<strong>Browse all projects</strong>, under the list, shows every project in your organization, including ones you are not in.",
+      "<strong>New project</strong>, under the list, and <strong>Create new</strong> → <strong>Project</strong> both start a new one.",
+      "On a phone, tapping a project opens its board; the other sections are in the same list."
+    ]
+  },
+  "before": {
+    "title": "Before you start",
+    "text": [
+      "You need to be signed in to a team. A project belongs to the team you are working in, and nothing in it is shown to other teams."
+    ]
+  },
+  "create": {
+    "title": "Create a project",
+    "steps": [
+      "In <strong>Projects</strong>, choose <strong>New project</strong>.",
+      "Give it a <strong>Name</strong>.",
+      "Choose its <strong>Visibility</strong>: <strong>Public</strong> or <strong>Protected</strong>. You can change this later.",
+      "Choose <strong>Create project</strong>."
+    ],
+    "after": [
+      "The new project has one board, <strong>Main board</strong>, with the columns To do, In progress, Review and Done, and the ticket types Bug, Feature and Epic. Rename or change any of them; see <boards>Boards and tickets</boards>."
+    ]
+  },
+  "overview": {
+    "title": "The overview",
+    "text": [
+      "<strong>Overview</strong> is the project's front page. Its tiles open <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Channels</strong>, <strong>People</strong> and <strong>Settings</strong>, each with a short count: open tickets, when the documents last changed, how many channels and people there are.",
+      "Below the tiles, <strong>Your work</strong> lists the open tickets assigned to you, with counters for <strong>Overdue</strong>, <strong>Urgent</strong>, <strong>Failed</strong> and <strong>Awaiting approval</strong>. <strong>Latest documents</strong> lists what was written or changed most recently."
+    ]
+  },
+  "people": {
+    "title": "People and visibility",
+    "text": [
+      "Members are the people working in the project. Any member, and any organization owner or admin, can change the project: its settings, people, boards, columns and fields."
+    ]
+  },
+  "addPeople": {
+    "title": "Add or remove people",
+    "steps": [
+      "Open the project's <strong>Settings</strong> and choose <strong>People</strong>. <strong>Members</strong> at the top of most project pages opens the same list.",
+      "Under <strong>Add to this project</strong>, find the person and choose <strong>Add</strong>.",
+      "To take someone out, choose <strong>Remove from project</strong> beside their name."
+    ],
+    "after": [
+      "If the project mirrors a team from your sign-in provider, its people are managed there, and the list says so."
+    ]
+  },
+  "visibility": {
+    "title": "Public or protected",
+    "items": [
+      "<strong>Public</strong>: anyone in the organization can find the project and open it.",
+      "<strong>Protected</strong>: only members and administrators can open it. Everyone else sees it with a lock in <strong>Browse all projects</strong>, with its name, description and members, so they know whom to ask."
+    ],
+    "after": [
+      "Change it in <strong>Settings</strong> → <strong>General</strong> → <strong>Visibility</strong>. The page says what the change means as soon as you make it."
+    ]
+  },
+  "agents": {
+    "title": "Agents in a project",
+    "text": [
+      "Agents are not members; they work in a project through what you give them. Assign a ticket to an agent, add an agent to one of the project's channels, or let the Project Manager set up a board so agents pick up work on their own. <boards>Boards and tickets</boards> explains each.",
+      "Coding work that agents do on your computers is covered in <development>Development</development>. Computers shared with the project are listed in <strong>Settings</strong> → <strong>Computers</strong>."
+    ]
+  },
+  "docs": {
+    "title": "Docs, conversations and dashboards",
+    "items": [
+      "<strong>Docs</strong> is the project's own document space: notes, spreadsheets, files and folders. Anyone who can open the project can read them, and agents working on the project's tickets can use them.",
+      "<strong>Channels</strong> on the overview opens the project's busiest conversation. To add one, go to <strong>Channels</strong> in the main navigation, open the menu on the project's row and choose <strong>Add channel to project</strong>.",
+      "<strong>Dashboards</strong> shows live numbers from the services the project connects. Start one from a <strong>Blank dashboard</strong>, or describe what you want with <strong>Ask Dashboard Designer</strong>."
+    ]
+  },
+  "general": {
+    "title": "Name, description and picture",
+    "text": [
+      "<strong>Settings</strong> → <strong>General</strong> holds the project's <strong>Name</strong>, <strong>Description</strong> and <strong>Project picture</strong>: an emoji or an uploaded photo. Changes save as you make them. Everyone in the organization can read the name, description and members, even of a protected project."
+    ]
+  },
+  "shortcut": {
+    "title": "Add a shortcut",
+    "steps": [
+      "Open the project's <strong>Settings</strong> → <strong>General</strong>.",
+      "Turn on <strong>Add to sidebar/tab bar</strong>."
+    ],
+    "after": [
+      "The project now has its own place in your sidebar, or in the tab bar on a phone, with its picture. The shortcut is yours alone: it changes nobody else's navigation, and you do not need to be able to edit the project to add it. A project that is archived, or that you can no longer open, drops out."
+    ]
+  },
+  "archive": {
+    "title": "Archive a project",
+    "steps": [
+      "In <strong>Projects</strong>, open the menu on the project's row.",
+      "Choose <strong>Archive project</strong>, then confirm with <strong>Archive project</strong>."
+    ],
+    "after": [
+      "An archived project moves to <strong>Archived projects</strong> at the bottom of the list. Everything in it can still be read, but nobody can edit it or add documents, boards or dashboards, and its dashboards keep the data they had. To bring it back, open the menu on its row there and choose <strong>Restore</strong>."
+    ]
+  },
+  "delete": {
+    "title": "Delete a project",
+    "steps": [
+      "Open the project's <strong>Settings</strong> → <strong>General</strong>.",
+      "Under <strong>Delete project</strong>, choose <strong>Delete project</strong>, then <strong>Delete</strong>."
+    ],
+    "after": [
+      "Deleting cannot be undone. Nessie refuses while the project still holds documents or has computers shared with it, and links you to each, so nothing is lost by accident. A project that mirrors a team cannot be deleted. When you only want it out of the way, archive it instead."
+    ]
+  },
+  "words": {
+    "title": "What the words mean",
+    "items": [
+      "<strong>Member</strong>: a person added to the project. Members can change it.",
+      "<strong>Public</strong> and <strong>Protected</strong>: who can open the project, as above.",
+      "<strong>Starred</strong>: projects you starred, kept at the top of your list.",
+      "<strong>Archived</strong>: read-only until someone restores it."
+    ]
+  },
+  "good": {
+    "title": "Good to know",
+    "items": [
+      "A project belongs to one team. Teams in an organization are separate: another team never sees your projects, even its administrators.",
+      "Only members, and organization owners and admins, can change a project. Everyone else who can open it can read it and work on the tickets they are given."
+    ]
+  },
+  "figures": {
+    "overview": {
+      "alt": "A project's overview: the Projects list on the left with the project expanded into Overview, Boards, Docs, Dashboards and Settings, and on the right tiles for Boards, Docs, Dashboards, Channels, People and Settings above the person's work and the latest documents.",
+      "caption": "A project's overview, with its sections in the Projects list."
+    },
+    "create": {
+      "alt": "The Create a project dialog with a Name field, a Visibility choice set to Public and a Create project button.",
+      "caption": "Creating a project."
+    },
+    "people": {
+      "alt": "The project's People settings: three members with their email addresses and a remove button, and below them Add to this project with an Add button.",
+      "caption": "Settings → People."
+    },
+    "archive": {
+      "alt": "A dialog titled Archive Spring menu launch? explaining that everything can still be browsed but nobody can edit, with Cancel and Archive project buttons.",
+      "caption": "Archiving keeps everything readable."
+    }
+  }
+}

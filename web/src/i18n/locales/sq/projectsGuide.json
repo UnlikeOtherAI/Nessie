@@ -1,0 +1,154 @@
+{
+  "purpose": {
+    "title": "Për çfarë shërbejnë projektet",
+    "text": [
+      "Një projekt mban një punë nga fillimi në fund: tabelat dhe detyrat e saj, dokumentet, bisedat dhe panelet. Njerëzit dhe agjentët punojnë në të krah për krah, dhe kushdo që e hap sheh të njëjtën pamje të asaj që është kryer, asaj që është vonuar dhe kush merret me çfarë."
+    ]
+  },
+  "where": {
+    "title": "Ku i gjeni",
+    "items": [
+      "<strong>Projects</strong> në navigimin kryesor liston projektet e ekipit tuaj. Zgjeroni një projekt për të arritur te <strong>Overview</strong>, <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong> dhe <strong>Settings</strong>.",
+      "<strong>Browse all projects</strong>, poshtë listës, shfaq çdo projekt të organizatës suaj, përfshirë ato ku nuk jeni pjesë.",
+      "<strong>New project</strong>, poshtë listës, dhe <strong>Create new</strong> → <strong>Project</strong> nisin të dyja një projekt të ri.",
+      "Në telefon, kur prekni një projekt hapet tabela e tij; seksionet e tjera janë në të njëjtën listë."
+    ]
+  },
+  "before": {
+    "title": "Para se të filloni",
+    "text": [
+      "Duhet të jeni të identifikuar në një ekip. Një projekt i përket ekipit ku punoni, dhe asgjë prej tij nuk u shfaqet ekipeve të tjera."
+    ]
+  },
+  "create": {
+    "title": "Krijoni një projekt",
+    "steps": [
+      "Te <strong>Projects</strong>, zgjidhni <strong>New project</strong>.",
+      "Shkruani një emër te <strong>Name</strong>.",
+      "Zgjidhni dukshmërinë te <strong>Visibility</strong>: <strong>Public</strong> ose <strong>Protected</strong>. Mund ta ndryshoni më vonë.",
+      "Zgjidhni <strong>Create project</strong>."
+    ],
+    "after": [
+      "Projekti i ri ka një tabelë, <strong>Main board</strong>, me kolonat To do, In progress, Review dhe Done, dhe llojet e detyrave Bug, Feature dhe Epic. Mund ta riemërtoni ose ta ndryshoni secilin prej tyre; shihni <boards>Tabelat dhe detyrat</boards>."
+    ]
+  },
+  "overview": {
+    "title": "Pamja e përgjithshme",
+    "text": [
+      "<strong>Overview</strong> është faqja kryesore e projektit. Pllakat e saj hapin <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Channels</strong>, <strong>People</strong> dhe <strong>Settings</strong>, secila me një përmbledhje të shkurtër: detyrat e hapura, kur u ndryshuan dokumentet për herë të fundit, sa kanale dhe sa njerëz ka.",
+      "Poshtë pllakave, <strong>Your work</strong> liston detyrat e hapura të caktuara për ju, me numërues për <strong>Overdue</strong>, <strong>Urgent</strong>, <strong>Failed</strong> dhe <strong>Awaiting approval</strong>. <strong>Latest documents</strong> liston atë që u shkrua ose u ndryshua së fundi."
+    ]
+  },
+  "people": {
+    "title": "Njerëzit dhe dukshmëria",
+    "text": [
+      "Anëtarët janë njerëzit që punojnë në projekt. Çdo anëtar, si dhe çdo pronar ose administrator i organizatës, mund ta ndryshojë projektin: cilësimet, njerëzit, tabelat, kolonat dhe fushat e tij."
+    ]
+  },
+  "addPeople": {
+    "title": "Shtoni ose hiqni njerëz",
+    "steps": [
+      "Hapni <strong>Settings</strong> të projektit dhe zgjidhni <strong>People</strong>. <strong>Members</strong> në krye të shumicës së faqeve të projektit hap të njëjtën listë.",
+      "Te <strong>Add to this project</strong>, gjeni personin dhe zgjidhni <strong>Add</strong>.",
+      "Për të hequr dikë, zgjidhni <strong>Remove from project</strong> pranë emrit të tij."
+    ],
+    "after": [
+      "Nëse projekti pasqyron një ekip nga ofruesi juaj i identifikimit, njerëzit e tij menaxhohen atje, dhe lista e tregon këtë."
+    ]
+  },
+  "visibility": {
+    "title": "Publik apo i mbrojtur",
+    "items": [
+      "<strong>Public</strong>: kushdo në organizatë mund ta gjejë projektin dhe ta hapë.",
+      "<strong>Protected</strong>: vetëm anëtarët dhe administratorët mund ta hapin. Të gjithë të tjerët e shohin me një dry te <strong>Browse all projects</strong>, me emrin, përshkrimin dhe anëtarët, që të dinë kë të pyesin."
+    ],
+    "after": [
+      "Ndryshojeni te <strong>Settings</strong> → <strong>General</strong> → <strong>Visibility</strong>. Faqja shpjegon se çfarë do të thotë ndryshimi sapo e bëni."
+    ]
+  },
+  "agents": {
+    "title": "Agjentët në një projekt",
+    "text": [
+      "Agjentët nuk janë anëtarë; ata punojnë në projekt përmes asaj që u jepni. Caktojini një detyrë një agjenti, shtoni një agjent në një nga kanalet e projektit, ose lëreni Project Manager të konfigurojë një tabelë që agjentët ta marrin punën vetë. <boards>Tabelat dhe detyrat</boards> shpjegon secilën mënyrë.",
+      "Puna me kod që agjentët bëjnë në kompjuterët tuaj trajtohet te <development>Zhvillimi</development>. Kompjuterët e ndarë me projektin listohen te <strong>Settings</strong> → <strong>Computers</strong>."
+    ]
+  },
+  "docs": {
+    "title": "Dokumentet, bisedat dhe panelet",
+    "items": [
+      "<strong>Docs</strong> është hapësira e dokumenteve të vetë projektit: shënime, fletëllogaritëse, skedarë dhe dosje. Kushdo që mund ta hapë projektin mund t’i lexojë, dhe agjentët që punojnë në detyrat e projektit mund t’i përdorin.",
+      "<strong>Channels</strong> në pamjen e përgjithshme hap bisedën më aktive të projektit. Për të shtuar një kanal, shkoni te <strong>Channels</strong> në navigimin kryesor, hapni menynë në rreshtin e projektit dhe zgjidhni <strong>Add channel to project</strong>.",
+      "<strong>Dashboards</strong> shfaq shifra të drejtpërdrejta nga shërbimet me të cilat lidhet projekti. Nisni një panel nga <strong>Blank dashboard</strong>, ose përshkruani atë që doni me <strong>Ask Dashboard Designer</strong>."
+    ]
+  },
+  "general": {
+    "title": "Emri, përshkrimi dhe fotografia",
+    "text": [
+      "<strong>Settings</strong> → <strong>General</strong> përmban <strong>Name</strong>, <strong>Description</strong> dhe <strong>Project picture</strong> të projektit: një emoji ose një foto e ngarkuar. Ndryshimet ruhen ndërsa i bëni. Kushdo në organizatë mund të lexojë emrin, përshkrimin dhe anëtarët, edhe të një projekti të mbrojtur."
+    ]
+  },
+  "shortcut": {
+    "title": "Shtoni një shkurtore",
+    "steps": [
+      "Hapni <strong>Settings</strong> → <strong>General</strong> të projektit.",
+      "Aktivizoni <strong>Add to sidebar/tab bar</strong>."
+    ],
+    "after": [
+      "Projekti tani ka vendin e vet në shiritin anësor, ose në shiritin e skedave në telefon, me fotografinë e tij. Shkurtorja është vetëm e juaja: nuk ndryshon navigimin e askujt tjetër, dhe nuk ju duhet të keni të drejtë redaktimi në projekt për ta shtuar. Një projekt që arkivohet, ose që nuk mund ta hapni më, largohet prej andej."
+    ]
+  },
+  "archive": {
+    "title": "Arkivoni një projekt",
+    "steps": [
+      "Te <strong>Projects</strong>, hapni menynë në rreshtin e projektit.",
+      "Zgjidhni <strong>Archive project</strong>, pastaj konfirmoni me <strong>Archive project</strong>."
+    ],
+    "after": [
+      "Një projekt i arkivuar kalon te <strong>Archived projects</strong> në fund të listës. Gjithçka në të mund të lexohet ende, por askush nuk mund ta redaktojë ose t’i shtojë dokumente, tabela apo panele, dhe panelet e tij ruajnë të dhënat që kishin. Për ta rikthyer, hapni menynë në rreshtin e tij atje dhe zgjidhni <strong>Restore</strong>."
+    ]
+  },
+  "delete": {
+    "title": "Fshini një projekt",
+    "steps": [
+      "Hapni <strong>Settings</strong> → <strong>General</strong> të projektit.",
+      "Te <strong>Delete project</strong>, zgjidhni <strong>Delete project</strong>, pastaj <strong>Delete</strong>."
+    ],
+    "after": [
+      "Fshirja nuk mund të zhbëhet. Nessie refuzon sa kohë që projekti ka ende dokumente ose kompjuterë të ndarë me të, dhe ju jep një lidhje për secilin, që asgjë të mos humbasë gabimisht. Një projekt që pasqyron një ekip nuk mund të fshihet. Kur thjesht doni ta largoni nga rruga, arkivojeni."
+    ]
+  },
+  "words": {
+    "title": "Çfarë do të thonë termat",
+    "items": [
+      "<strong>Anëtar</strong>: një person i shtuar në projekt. Anëtarët mund ta ndryshojnë atë.",
+      "<strong>Public</strong> dhe <strong>Protected</strong>: kush mund ta hapë projektin, si më lart.",
+      "<strong>Starred</strong>: projektet që keni shënuar me yll, të mbajtura në krye të listës suaj.",
+      "<strong>Archived</strong>: vetëm për lexim derisa dikush ta rikthejë."
+    ]
+  },
+  "good": {
+    "title": "Mirë të dini",
+    "items": [
+      "Një projekt i përket një ekipi. Ekipet në një organizatë janë të ndara: një ekip tjetër nuk i sheh kurrë projektet tuaja, as administratorët e tij.",
+      "Vetëm anëtarët, si dhe pronarët dhe administratorët e organizatës, mund ta ndryshojnë një projekt. Të gjithë të tjerët që mund ta hapin mund ta lexojnë dhe të punojnë në detyrat që u jepen."
+    ]
+  },
+  "figures": {
+    "overview": {
+      "alt": "Pamja e përgjithshme e një projekti: lista Projects majtas me projektin të zgjeruar në Overview, Boards, Docs, Dashboards dhe Settings, dhe djathtas pllaka për Boards, Docs, Dashboards, Channels, People dhe Settings mbi punën e personit dhe dokumentet më të fundit.",
+      "caption": "Pamja e përgjithshme e një projekti, me seksionet e tij në listën Projects."
+    },
+    "create": {
+      "alt": "Dritarja Create a project me fushën Name, zgjedhjen Visibility të vendosur në Public dhe butonin Create project.",
+      "caption": "Krijimi i një projekti."
+    },
+    "people": {
+      "alt": "Cilësimet People të projektit: tre anëtarë me adresat e email-it dhe një buton heqjeje, dhe poshtë tyre Add to this project me butonin Add.",
+      "caption": "Settings → People."
+    },
+    "archive": {
+      "alt": "Një dritare me titullin Archive Spring menu launch? që shpjegon se gjithçka mund të shfletohet ende, por askush nuk mund të redaktojë, me butonat Cancel dhe Archive project.",
+      "caption": "Arkivimi e mban gjithçka të lexueshme."
+    }
+  }
+}

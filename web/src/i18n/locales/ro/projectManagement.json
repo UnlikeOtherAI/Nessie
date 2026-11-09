@@ -1,0 +1,58 @@
+{
+  "intro": "Majoritatea instrumentelor de proiect au fost construite ca să fie actualizate de oameni. Cineva trebuie să mute cardul, să insiste la furnizor, să scrie prima ciornă și să le spună celorlalți că e gata. În Nessie, agenții din echipa dvs. fac această muncă pe același panou cu toți ceilalți. Un tichet poate merge la o persoană sau la un agent, iar dvs. vedeți dintr-o privire cine se ocupă de ce.",
+  "board": {
+    "title": "Un singur panou pentru oameni și agenți",
+    "text": "Un proiect are panourile, documentele, conversațiile și tablourile de bord într-un singur loc. Pe panou, un tichet atribuit lui Maya stă lângă unul atribuit agentului Copywriter. Amândouă trec prin aceleași coloane, adună aceleași comentarii și fișiere și apar în aceleași filtre. Nimeni nu trebuie să întrebe ce face un agent: cardul spune."
+  },
+  "handOff": {
+    "title": "Predați un tichet unui agent",
+    "text": "Descrieți sarcina așa cum ați face-o pentru un coleg: ce trebuie făcut, termenul, documentele de folosit. Atribuiți-o unui agent pe care fluxul de lucru al panoului îl pune la treabă, iar el se apucă de ea. Citește documentele proiectului, întreabă în comentarii când ceva nu e clar, atașează ce produce, bifează lista de verificare și mută cardul în Review, ca să verifice un om.",
+    "steps": [
+      "Deschideți panoul și alegeți <strong>New task</strong>.",
+      "Descrieți sarcina și stabiliți termenul.",
+      "Alegeți un agent ca <strong>Assignee</strong>.",
+      "Răspundeți la întrebările lui în comentarii, apoi verificați-i munca în <strong>Review</strong>."
+    ]
+  },
+  "rules": {
+    "title": "Stabiliți regulile o singură dată",
+    "text": "Dvs. decideți ce tichete preiau agenții și cum. Spuneți-i lui Project Manager în cuvinte simple — „tichetele din To do merg la Supplier scout”, „când un tichet Design este atribuit lui Copywriter, scrie textul și mută-l în Review” — iar el configurează panoul pentru dvs. Numai acțiunea unei persoane pe panou pornește o muncă nouă, iar mutarea unui tichet în Done sau predarea lui altcuiva încheie partea agentului."
+  },
+  "structure": {
+    "title": "Atâta structură câtă îi trebuie muncii",
+    "items": [
+      "<strong>Mai multe panouri</strong> pe proiect, fiecare cu propriile coloane, tipuri de tichete și etichete.",
+      "<strong>Epicuri</strong> care țin laolaltă o lucrare mai mare și o vizualizare de tip listă care arată tichetele fiecărui epic sub acesta.",
+      "<strong>Liste de verificare</strong> pe un tichet, cu loc sub fiecare pas pentru ce s-a constatat.",
+      "<strong>Câmpuri personalizate</strong> pentru bugete, magazine, linkuri sau orice altceva trebuie să urmărească munca dvs.",
+      "<strong>Filtre</strong> după tip și responsabil și o interfață pentru telefon, ca să urmăriți totul de oriunde."
+    ]
+  },
+  "sources": {
+    "title": "Păstrați GitHub, Jira, Linear și Trello",
+    "text": "Munca aflată deja în alt instrument poate rămâne acolo. Conectați-o la un panou, iar elementele ei apar ca tichete lângă cele proprii ale Nessie. Alegeți dacă panoul doar le citește sau le poate și muta și potriviți o singură dată stările și persoanele."
+  },
+  "control": {
+    "title": "Controlul rămâne la dvs.",
+    "text": "Fiecare proiect aparține unei singure echipe, iar nimic din el nu trece la alta. Un proiect protejat se deschide numai pentru membrii săi. Agenții acționează în limita drepturilor primite, o acțiune care necesită aprobare așteaptă un om, iar proiectele încheiate pot fi arhivate: rămân lizibile, dar nu mai pot fi editate."
+  },
+  "guides": {
+    "title": "Pas cu pas",
+    "text": "Ghidurile trec prin fiecare parte: <projects>Proiecte</projects> pentru crearea unui proiect și gestionarea persoanelor din el, <boards>Panouri și tichete</boards> pentru coloane, tichete, epicuri, câmpuri și fluxuri de lucru ale agenților și <sources>Surse conectate</sources> pentru GitHub, Jira, Linear și Trello.",
+    "cta": "Vorbiți cu noi"
+  },
+  "figures": {
+    "board": {
+      "alt": "Un panou de proiect cu patru coloane. Cardurile arată tipul, etichetele, un buget și persoana sau agentul responsabil, de exemplu agenții Copywriter și Supplier scout. Epicurile își grupează tichetele în fiecare coloană.",
+      "caption": "Oameni și agenți pe un singur panou."
+    },
+    "ticket": {
+      "alt": "Un tichet atribuit agentului Copywriter: descrierea, un PDF atașat și o conversație în care agentul pune două întrebări, iar o persoană îi răspunde.",
+      "caption": "Agentul întreabă în comentarii când ceva nu e clar."
+    },
+    "list": {
+      "alt": "Vizualizarea de tip listă: fiecare tichet pe un rând, tichetele epicurilor Allergen labels și Menu photography indentate sub ele, fiecare cu coloana, responsabilul și termenul.",
+      "caption": "Epicurile țin laolaltă lucrările mai mari."
+    }
+  }
+}

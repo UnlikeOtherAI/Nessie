@@ -46,6 +46,10 @@
           "label": "Böngészőt használó ügynökök",
           "summary": "Jelentkezz be egyszer egy fiókba; az ügynökök bármely weboldalon dolgoznak, akár van csatlakozó, akár nincs."
         },
+        "projectManagement": {
+          "label": "Projektmenedzsment",
+          "summary": "Táblák és jegyek, ahol emberek és ügynökök dolgoznak egymás mellett."
+        },
         "industries": {
           "label": "Iparágak",
           "summary": "Szabadulószobák, éttermek, építészek, kivitelezők, sörfőzdék és még sok más."
@@ -95,6 +99,7 @@
       "crm": "CRM és ügyfélcsatornák",
       "employees": "Digitális munkatársak",
       "browsers": "Böngészőt használó ügynökök",
+      "projectManagement": "Projektmenedzsment",
       "industries": "Iparágak"
     },
     "documentation": {
@@ -143,10 +148,30 @@
       "title": "Ügynökök, akik úgy használnak böngészőt, mint bárki más",
       "summary": "Jelentkezz be egyszer egy fiókba, és az ügynökök a céged bármely weboldalán dolgoznak, akár van hozzá csatlakozó, akár nincs."
     },
+    "projectManagement": {
+      "navLabel": "Projektmenedzsment",
+      "title": "Projektmenedzsment ügynökökkel a táblán",
+      "summary": "Táblák és jegyek, ahol emberek és ügynökök dolgoznak egymás mellett, minden feladat látható, és minden szabályt hétköznapi szavakkal adsz meg."
+    },
     "siteAgents": {
       "navLabel": "Weboldali ügynök beállítása",
       "title": "Site Agent Toolbox",
       "summary": "Hogyan telepítünk digitális munkatársat: az oldal címét (origin), a szkriptet, azt, mit tehet, és azt, ki fizeti az AI-használatát."
+    },
+    "projectsGuide": {
+      "navLabel": "Projektek",
+      "title": "Projektek",
+      "summary": "Hozz létre egy projektet, döntsd el, ki láthatja, és tartsd egy helyen a munkáját, dokumentumait és beszélgetéseit."
+    },
+    "boardsGuide": {
+      "navLabel": "Táblák és jegyek",
+      "title": "Táblák és jegyek",
+      "summary": "Rendezd egy projekt munkáját táblákba, oszlopokba és jegyekbe, és add át a jegyeket embereknek vagy ügynököknek."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "Kapcsolt források",
+      "title": "GitHub, Jira, Linear vagy Trello kapcsolása",
+      "summary": "Hozd át a munkát a GitHubból, a Jirából, a Linearből vagy a Trellóból egy projekttáblára, és döntsd el, hogy a Nessie módosíthatja-e."
     },
     "installation": {
       "navLabel": "Telepítés",

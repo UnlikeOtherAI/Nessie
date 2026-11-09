@@ -1,0 +1,92 @@
+{
+  "purpose": {
+    "title": "K čemu jsou připojené zdroje",
+    "text": [
+      "Pokud vaše práce už žije v GitHubu, Jiře, Linearu nebo Trellu, nemusíte ji přesouvat. Připojte ji k nástěnce a její položky se tam objeví jako úkoly vedle vlastních úkolů Nessie, takže lidé i agenti pracují z jedné nástěnky. Sami rozhodnete, zda je nástěnka jen čte, nebo je může i měnit."
+    ]
+  },
+  "where": {
+    "title": "Kde je najdete",
+    "items": [
+      "Na nástěnce: <strong>Nastavit</strong> → <strong>Nastavení tabule…</strong> → <strong>Připojené zdroje</strong>.",
+      "Na nástěnce se zdroji uvádí nabídka <strong>Nastavit</strong> také každý zdroj s volbou <strong>Synchronizovat</strong> a s informací, kdy se naposledy aktualizoval."
+    ]
+  },
+  "before": {
+    "title": "Než začnete",
+    "items": [
+      "Musíte být členem projektu, nebo vlastníkem či správcem organizace.",
+      "Potřebujete u poskytovatele účet, který práci vidí. Synchronizace běží pod vaším jménem, takže nástěnka ukazuje to, co vidí váš účet.",
+      "Pro GitHub vytvořte klasický osobní přístupový token s oprávněními <code>repo</code>, <code>read:project</code> a <code>read:org</code>. Pro živé aktualizace přidejte <code>admin:repo_hook</code>; bez něj Nessie kontroluje změny v pravidelných intervalech."
+    ]
+  },
+  "connect": {
+    "title": "Připojení zdroje",
+    "steps": [
+      "Otevřete <strong>Nastavení tabule…</strong> → <strong>Připojené zdroje</strong> a zvolte <strong>Připojit zdroj</strong>.",
+      "V části <strong>Účet</strong> vyberte účet, který už máte připojený, nebo připojte nový: <strong>Přihlásit se k</strong> poskytovateli, vložte klíč, nebo u GitHubu vložte svůj <strong>Osobní přístupový token</strong>.",
+      "V části <strong>Co importovat</strong> vyberte repozitář, projekt, nástěnku nebo tým.",
+      "Zvolte <strong>Přidat zdroj</strong>. Spustí se první synchronizace a práce se objeví na nástěnce."
+    ],
+    "after": [
+      "Nástěnka může mít více zdrojů a její vlastní úkoly Nessie na ní zůstávají vedle nich."
+    ]
+  },
+  "mapping": {
+    "title": "Spárování stavů, polí a lidí",
+    "text": [
+      "Po první synchronizaci ukazuje nastavení zdroje, co Nessie našla, a vy rozhodnete, kam která část patří:"
+    ],
+    "items": [
+      "<strong>Stavy</strong>: do které fáze sloupce patří každý stav poskytovatele. U každého sloupce zvolte jeden stav jako <strong>Výchozí</strong>, aby přesun karty v Nessie věděl, který stav použít.",
+      "<strong>Pole</strong>: zda se jednotlivá pole poskytovatele importují, například jako štítky, nebo zda zvolíte <strong>Neimportovat</strong>.",
+      "<strong>Lidé</strong>: kdo je kdo u poskytovatele a v Nessie. Kde poskytovatel sdílí e-mailovou adresu, jsou lidé <strong>Spárováno podle e-mailu</strong>; ostatní vyberte sami. Kdo zůstane <strong>Nepřiřazeno</strong>, ponechá si na kartě jméno od poskytovatele.",
+      "<strong>Režim zápisu</strong>: <strong>Pouze pro čtení</strong> nechává řízení na poskytovateli, takže přesun, který by změnil fázi úkolu, se odmítne. <strong>Čtení i zápis</strong> umožní, aby přesun na nástěnce přesunul položku i u poskytovatele, pod účtem, který zdroj připojil."
+    ]
+  },
+  "sync": {
+    "title": "Udržení aktuálnosti",
+    "text": [
+      "Každý zdroj uvádí, jak zůstává aktuální: <strong>Živé aktualizace</strong>, <strong>Kontrola každých</strong> několik minut, nebo <strong>Pouze ruční synchronizace</strong>. <strong>Synchronizovat nyní</strong> načte změny okamžitě. Když se něco pokazí, zdroj řekne co a hned vedle nabídne nápravu: <strong>Znovu připojit</strong>, <strong>Připojit jako já</strong>, <strong>Upravit mapování níže</strong> nebo <strong>Zkusit znovu</strong>. <strong>Pozastavit</strong> a <strong>Pokračovat</strong> synchronizaci zastaví a znovu spustí."
+    ]
+  },
+  "watchers": {
+    "title": "Upozornění, když se připojená práce změní",
+    "text": [
+      "<strong>Nastavení tabule…</strong> → <strong>Sledující</strong> určuje lidi, kteří dostanou upozornění, když se připojený úkol po prvním importu u poskytovatele přesune nebo přeřadí. Změny provedené v Nessie a vlastní úkoly Nessie je neupozorňují."
+    ]
+  },
+  "linear": {
+    "title": "Týmy z Linearu na více nástěnkách",
+    "text": [
+      "Připojení Linearu může importovat celý tým nebo vybrané projekty v Linearu a každý projekt poslat na vlastní nástěnku, v tomto nebo jiném projektu. Nastavit to může jen ten, kdo účet Linearu připojil. Na těchto nástěnkách spravuje sloupce Linear: jejich názvy, pořadí i nové stavy se řídí Linearem a přesuny používají přesný stav z Linearu."
+    ]
+  },
+  "remove": {
+    "title": "Odebrání zdroje",
+    "text": [
+      "U zdroje zvolte <strong>Odebrat</strong>. Jeho úkoly zůstanou na nástěnce jako běžné úkoly a přestanou se aktualizovat. U poskytovatele se nic nesmaže."
+    ]
+  },
+  "words": {
+    "title": "Co znamenají pojmy",
+    "items": [
+      "<strong>Připraveno</strong>: synchronizace běží normálně.",
+      "<strong>Pozastaveno</strong>: synchronizace je zastavená, dokud ji někdo neobnoví.",
+      "<strong>Poskytovatel přestal toto připojení přijímat</strong>: přihlaste se znovu volbou <strong>Znovu připojit</strong>.",
+      "<strong>Vlastník jeho účtu už není aktivním členem</strong>: zdroj připojí někdo jiný volbou <strong>Připojit jako já</strong>.",
+      "<strong>V mapování je třeba rozhodnout o nastavení</strong>: nový stav nebo pole potřebuje své místo.",
+      "<strong>Synchronizace opakovaně selhává</strong>: zvolte <strong>Zkusit znovu</strong>; pokud selhává dál, zkontrolujte přístup účtu u poskytovatele."
+    ]
+  },
+  "good": {
+    "title": "Dobré vědět",
+    "items": [
+      "Připojený úkol ukazuje klíč od poskytovatele a odkaz zpět na původní položku.",
+      "V režimu jen pro čtení vlastní stav, přiřazení a název úkolu poskytovatel. Komentáře napsané v Nessie zůstávají v Nessie.",
+      "Priorita a vlastní pole se k poskytovateli nezapisují.",
+      "Nástěnky GitHub Projects jsou jen pro čtení.",
+      "Při odstraňování nástěnky můžete její zdroje přesunout spolu s úkoly na jinou nástěnku; viz <boards>Nástěnky a úkoly</boards>."
+    ]
+  }
+}

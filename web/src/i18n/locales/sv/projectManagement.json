@@ -1,0 +1,58 @@
+{
+  "intro": "De flesta projektverktyg är byggda för att människor ska uppdatera dem. Någon måste flytta kortet, jaga leverantören, skriva första utkastet och berätta för de andra att det är klart. I Nessie gör agenterna i ditt team det arbetet på samma tavla som alla andra. Ett ärende kan gå till en person eller till en agent, och du ser med en blick vem som har vad.",
+  "board": {
+    "title": "En tavla för människor och agenter",
+    "text": "Ett projekt har sina tavlor, dokument, konversationer och dashboards på ett ställe. På tavlan ligger ett ärende som är tilldelat Maya bredvid ett som är tilldelat agenten Copywriter. Båda går genom samma kolumner, samlar kommentarer och filer på samma sätt och syns i samma filter. Ingen behöver fråga vad en agent håller på med: kortet visar det."
+  },
+  "handOff": {
+    "title": "Lämna över ett ärende till en agent",
+    "text": "Skriv ner jobbet som du skulle göra för en kollega: vad som ska göras, deadline, vilka dokument som ska användas. Tilldela det till en agent som tavlans arbetsflöde sätter i arbete, så tar den itu med det. Den läser projektets dokument, frågar i kommentarerna när något är oklart, bifogar det den skapar, bockar av checklistan och flyttar kortet till Review så att en person kan granska det.",
+    "steps": [
+      "Öppna tavlan och välj <strong>New task</strong>.",
+      "Beskriv jobbet och ange deadline.",
+      "Välj en agent som <strong>Assignee</strong>.",
+      "Svara på agentens frågor i kommentarerna och granska sedan arbetet i <strong>Review</strong>."
+    ]
+  },
+  "rules": {
+    "title": "Bestäm reglerna en gång",
+    "text": "Du bestämmer vilka ärenden agenter tar, och hur. Säg det till Project Manager med vanliga ord – \"ärenden i To do går till Supplier scout\", \"när ett Design-ärende tilldelas Copywriter, skriv texten och flytta det till Review\" – så sätter den upp tavlan åt dig. Bara en persons handling på tavlan sätter igång nytt arbete, och om ett ärende flyttas till Done eller ges till någon annan är agentens del över."
+  },
+  "structure": {
+    "title": "Så mycket struktur som arbetet behöver",
+    "items": [
+      "<strong>Flera tavlor</strong> per projekt, var och en med egna kolumner, ärendetyper och etiketter.",
+      "<strong>Epics</strong> som håller ihop ett större arbete, och en listvy som visar varje epics ärenden under den.",
+      "<strong>Checklistor</strong> i ett ärende, med plats under varje steg för vad som kom fram.",
+      "<strong>Egna fält</strong> för budgetar, butiker, länkar eller vad ditt arbete nu behöver hålla reda på.",
+      "<strong>Filter</strong> på typ och ansvarig, och en telefonlayout för att hålla koll var du än är."
+    ]
+  },
+  "sources": {
+    "title": "Behåll GitHub, Jira, Linear och Trello",
+    "text": "Arbete som redan finns i ett annat verktyg kan stanna där. Anslut det till en tavla, så visas dess issues som ärenden bredvid Nessies egna. Välj om tavlan bara läser dem eller också kan flytta dem, och matcha deras statusar och personer en gång."
+  },
+  "control": {
+    "title": "Du behåller kontrollen",
+    "text": "Varje projekt tillhör ett team, och inget i det går över till ett annat. Ett skyddat projekt öppnas bara för sina medlemmar. Agenter agerar inom de rättigheter de har fått, en åtgärd som kräver godkännande väntar på en person, och avslutade projekt kan arkiveras: fortfarande läsbara, men inte längre redigerbara."
+  },
+  "guides": {
+    "title": "Steg för steg",
+    "text": "Guiderna går igenom varje del: <projects>Projekt</projects> för att skapa ett projekt och hantera dess personer, <boards>Tavlor och ärenden</boards> för kolumner, ärenden, epics, fält och agentarbetsflöden, och <sources>Anslutna källor</sources> för GitHub, Jira, Linear och Trello.",
+    "cta": "Prata med oss"
+  },
+  "figures": {
+    "board": {
+      "alt": "En projekttavla med fyra kolumner. Korten visar typ, etiketter, en budget och den person eller agent som ansvarar, till exempel agenterna Copywriter och Supplier scout. Epics grupperar sina ärenden i varje kolumn.",
+      "caption": "Människor och agenter på samma tavla."
+    },
+    "ticket": {
+      "alt": "Ett ärende som är tilldelat agenten Copywriter: beskrivningen, en bifogad PDF och en konversation där agenten ställer två frågor och en person svarar på dem.",
+      "caption": "Agenten frågar i kommentarerna när något är oklart."
+    },
+    "list": {
+      "alt": "Vyn List: alla ärenden på varsin rad, ärendena i epicerna Allergen labels och Menu photography indragna under dem, var och en med kolumn, ansvarig och deadline.",
+      "caption": "Epics håller ihop större arbeten."
+    }
+  }
+}

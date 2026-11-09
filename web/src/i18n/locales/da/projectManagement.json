@@ -1,0 +1,58 @@
+{
+  "intro": "De fleste projektværktøjer er bygget til, at mennesker opdaterer dem. Nogen skal flytte kortet, rykke leverandøren, skrive det første udkast og fortælle de andre, at det er klar. I Nessie gør agenterne i dit team det arbejde på den samme tavle som alle andre. En opgave kan gå til en person eller til en agent, og du kan med ét blik se, hvem der har hvad.",
+  "board": {
+    "title": "Én tavle for mennesker og agenter",
+    "text": "Et projekt har sine tavler, sine dokumenter, sine samtaler og sine dashboards samlet ét sted. På tavlen ligger en opgave tildelt Maya ved siden af en, der er tildelt agenten Copywriter. Begge bevæger sig gennem de samme kolonner, samler de samme kommentarer og filer og dukker op i de samme filtre. Ingen behøver spørge, hvad en agent laver: kortet siger det."
+  },
+  "handOff": {
+    "title": "Giv en opgave til en agent",
+    "text": "Skriv jobbet ned, som du ville gøre for en kollega: hvad der skal gøres, deadlinen, de dokumenter, der skal bruges. Tildel det til en agent, som tavlens arbejdsgang sætter i gang, så går den i gang. Den læser projektets dokumenter, spørger i kommentarerne, når noget er uklart, vedhæfter det, den laver, krydser tjeklisten af og flytter kortet til Review, så en person kan tjekke det.",
+    "steps": [
+      "Åbn tavlen, og vælg <strong>New task</strong>.",
+      "Beskriv jobbet, og sæt deadlinen.",
+      "Vælg en agent som <strong>Assignee</strong>.",
+      "Svar på dens spørgsmål i kommentarerne, og tjek derefter dens arbejde i <strong>Review</strong>."
+    ]
+  },
+  "rules": {
+    "title": "Sæt reglerne én gang",
+    "text": "Du bestemmer, hvilke opgaver agenterne tager, og hvordan. Fortæl Project Manager det med almindelige ord — \"opgaver i To do går til Supplier scout\", \"når en Design-opgave tildeles Copywriter, så skriv teksten og flyt den til Review\" — så sætter den tavlen op for dig. Kun en persons handling på tavlen sætter nyt arbejde i gang, og når en opgave flyttes til Done eller gives til en anden, slutter agentens del."
+  },
+  "structure": {
+    "title": "Så meget struktur, som arbejdet kræver",
+    "items": [
+      "<strong>Flere tavler</strong> pr. projekt, hver med sine egne kolonner, opgavetyper og etiketter.",
+      "<strong>Epics</strong>, der holder et større stykke arbejde samlet, og en listevisning, der viser hvert epics opgaver under det.",
+      "<strong>Tjeklister</strong> på en opgave med plads under hvert trin til det, der blev fundet.",
+      "<strong>Brugerdefinerede felter</strong> til budgetter, butikker, links eller hvad dit arbejde nu skal holde styr på.",
+      "<strong>Filtre</strong> efter type og ansvarlig og et telefonlayout, så du kan følge med hvor som helst fra."
+    ]
+  },
+  "sources": {
+    "title": "Behold GitHub, Jira, Linear og Trello",
+    "text": "Arbejde, der allerede ligger i et andet værktøj, kan blive dér. Forbind det til en tavle, så vises dets issues som opgaver ved siden af Nessies egne. Vælg, om tavlen kun læser dem eller også kan flytte dem, og afstem deres statusser og personer én gang."
+  },
+  "control": {
+    "title": "Du bevarer kontrollen",
+    "text": "Hvert projekt hører til ét team, og intet i det krydser over til et andet. Et beskyttet projekt åbner kun for sine medlemmer. Agenter handler inden for de rettigheder, de har fået, en handling, der kræver godkendelse, venter på en person, og færdige projekter kan arkiveres: de kan stadig læses, men ikke længere redigeres."
+  },
+  "guides": {
+    "title": "Trin for trin",
+    "text": "Vejledningerne gennemgår hver del: <projects>Projekter</projects> om at oprette et projekt og styre dets personer, <boards>Tavler og opgaver</boards> om kolonner, opgaver, epics, felter og agenters arbejdsgange, og <sources>Forbundne kilder</sources> om GitHub, Jira, Linear og Trello.",
+    "cta": "Tal med os"
+  },
+  "figures": {
+    "board": {
+      "alt": "En projekttavle med fire kolonner. Kortene viser deres type, etiketter, et budget og den ansvarlige person eller agent, for eksempel agenterne Copywriter og Supplier scout. Epics samler deres opgaver i hver kolonne.",
+      "caption": "Mennesker og agenter på én tavle."
+    },
+    "ticket": {
+      "alt": "En opgave tildelt agenten Copywriter: dens beskrivelse, en vedhæftet PDF og en samtale, hvor agenten stiller to spørgsmål, og en person svarer på dem.",
+      "caption": "Agenten spørger i kommentarerne, når noget er uklart."
+    },
+    "list": {
+      "alt": "Visningen List: hver opgave på én linje, opgaverne i epics Allergen labels og Menu photography rykket ind under dem, hver med kolonne, ansvarlig og deadline.",
+      "caption": "Epics holder større stykker arbejde samlet."
+    }
+  }
+}

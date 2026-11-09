@@ -1,0 +1,254 @@
+{
+  "purpose": {
+    "title": "Kam paredzēti dēļi",
+    "text": [
+      "Dēlis rāda projekta darbu kā uzdevumus kolonnās, lai ikviens redzētu, kas gaida, kas virzās un kas ir iestrēdzis. Uzdevums ir viens darbs ar vienu atbildīgo cilvēku vai aģentu, un viss par šo darbu ir uzdevumā: apraksts, faili, komentāri, kontrolsaraksts."
+    ]
+  },
+  "where": {
+    "title": "Kur tos atrast",
+    "items": [
+      "Sadaļā <strong>Projects</strong> izvērsiet projektu un izvēlieties <strong>Boards</strong>. Katrs dēlis ir uzskaitīts zem tā; vispirms atveras projekta noklusējuma dēlis.",
+      "Tālrunī atveriet projektu; dēļi ir joslā dēļa augšdaļā.",
+      "<strong>Create new</strong> → <strong>Ticket</strong> no jebkuras lietotnes vietas pievieno uzdevumu jebkuram projektam un dēlim.",
+      "Meklējot uzdevumu pēc nosaukuma, tas atveras savā dēlī."
+    ]
+  },
+  "before": {
+    "title": "Pirms sākat",
+    "text": [
+      "Jums vajag projektu; skatiet <projects>Projekti</projects>. Dēļus var lasīt ikviens, kas var atvērt projektu. Mainīt dēļus, kolonnas, veidus, birkas un laukus var projekta dalībnieki un organizācijas īpašnieki un administratori."
+    ]
+  },
+  "boards": {
+    "title": "Dēļi",
+    "text": [
+      "Projektam var būt vairāki dēļi, piemēram, viens katrai komandai vai katram darba veidam. Katram dēlim ir savas kolonnas, uzdevumu veidi un birkas, un tajā ir tikai tam piešķirtie uzdevumi."
+    ]
+  },
+  "createBoard": {
+    "title": "Dēļa izveide",
+    "steps": [
+      "Sarakstā Projects izvēlieties <strong>+</strong> blakus <strong>Boards</strong>. Var izmantot arī <strong>Configure</strong> → <strong>New board…</strong> jebkurā dēlī vai <strong>New board</strong> projekta sadaļā <strong>Settings</strong> → <strong>Boards</strong>.",
+      "Ievadiet <strong>Name</strong> un, ja vēlaties, izvēlieties ikonu. Ar šo ikonu dēlis tiek rādīts sarakstā Projects.",
+      "Sadaļā <strong>Columns</strong> sāciet ar noklusējuma kolonnām vai nokopējiet cita dēļa kolonnas.",
+      "Izvēlieties <strong>Create board</strong>. Atveras jaunais dēlis."
+    ]
+  },
+  "boardSettings": {
+    "title": "Dēļa iestatījumi",
+    "text": [
+      "Atveriet dēli un izvēlieties <strong>Configure</strong> → <strong>Board settings…</strong>. Cilnes ir <strong>General</strong>, <strong>Columns</strong>, <strong>Watchers</strong>, <strong>Labels</strong>, <strong>Types</strong> un <strong>Connected sources</strong>. Cilnē <strong>General</strong> varat pārdēvēt dēli, mainīt tā ikonu un ar <strong>Make default</strong> padarīt to par dēli, kas atveras, atverot projektu."
+    ]
+  },
+  "columns": {
+    "title": "Kolonnas",
+    "text": [
+      "Katra kolonna pieder posmam: <strong>To do</strong>, <strong>In progress</strong>, <strong>Review</strong> vai <strong>Done</strong>. Uzdevuma statuss seko posmam, tāpēc aģenti un apstiprinājumi turpina darboties neatkarīgi no tā, kā nosaucat kolonnu."
+    ],
+    "steps": [
+      "Atveriet <strong>Board settings…</strong> → <strong>Columns</strong>.",
+      "Lai pievienotu kolonnu, ievadiet nosaukumu blakus <strong>Add column</strong>, izvēlieties tās posmu un izvēlieties <strong>Add column</strong>. Emocijzīme nav obligāta.",
+      "Pārdēvējiet kolonnu, rediģējot tās nosaukumu; pārvietojiet to ar bultiņām; mainiet posmu ar izvēlni blakus.",
+      "<strong>Delete</strong> noņem kolonnu. Tās uzdevumi pārvietojas uz pirmo tā paša posma kolonnu; neviens darbs netiek izdzēsts."
+    ]
+  },
+  "removeBoard": {
+    "title": "Dēļa arhivēšana, pārvietošana vai dzēšana",
+    "text": [
+      "Sadaļā <strong>Board settings…</strong> → <strong>General</strong> izvēlieties <strong>Delete board</strong> un izlemiet, kas notiks ar uzdevumiem:"
+    ],
+    "items": [
+      "<strong>Archive board</strong> saglabā dēli un tā uzdevumus kā tikai lasāmu arhīvu sadaļā <strong>Settings</strong> → <strong>Boards</strong> → <strong>Archived boards</strong> un aptur tā sinhronizāciju un ieplānoto darbu.",
+      "<strong>Move to another board</strong> pārvieto visus uzdevumus un pievienotos avotus uz izvēlēto dēli, saglabājot to statusus, un pēc tam izdzēš šo dēli.",
+      "<strong>Delete all tickets</strong> pēc otrā apstiprinājuma izdzēš dēli un visus tā uzdevumus, ieskaitot komentārus. Ieraksti GitHub, Jira, Linear vai Trello netiek skarti."
+    ],
+    "after": [
+      "Projektam vienmēr paliek vismaz viens dēlis. Noņemot noklusējuma dēli, jūs vienlaikus izvēlaties jauno noklusējuma dēli."
+    ]
+  },
+  "views": {
+    "title": "Skati un filtri",
+    "text": [
+      "Vadīklas dēļa augšdaļā maina to, ko redzat, nevis pašu darbu. Tās tiek atcerētas adresē, tāpēc saite, ko kopīgojat, atver to pašu skatu."
+    ],
+    "items": [
+      "<strong>Configure</strong> → <strong>Cards</strong>, <strong>Lines</strong> vai <strong>List</strong>. Cards rāda uzdevumus to kolonnās. Lines rāda vienu rindu katrai kartītei. List rāda visus uzdevumus vienā sarakstā, katra epika uzdevumus zem tā; <strong>Collapse all</strong> un <strong>Expand all</strong> sakļauj un izvērš epikus.",
+      "Veida filtrs (<strong>All types</strong>) rāda vienu uzdevumu veidu vai uzdevumus ar <strong>No type</strong>.",
+      "Izpildītāja filtrs (<strong>All assignees</strong>) rāda <strong>My issues</strong>, <strong>Unassigned</strong> vai viena cilvēka vai aģenta uzdevumus.",
+      "<strong>Configure</strong> → <strong>Show archived</strong> pievieno pēdējo kolonnu ar atceltiem, neizdevušamies un arhivētiem darbiem."
+    ]
+  },
+  "tickets": {
+    "title": "Uzdevumi"
+  },
+  "createTicket": {
+    "title": "Uzdevuma izveide",
+    "steps": [
+      "Dēlī izvēlieties <strong>New task</strong>. No citurienes izmantojiet <strong>Create new</strong> → <strong>Ticket</strong> un izvēlieties projektu un dēli.",
+      "Ierakstiet <strong>Title</strong>. Viss pārējais nav obligāts: <strong>Excerpt</strong>, <strong>Description</strong> (tajā var ielīmēt vai ievilkt attēlus), <strong>Type</strong>, <strong>Epic</strong>, <strong>Priority</strong>, <strong>Assignee</strong>, <strong>Deadline</strong>, <strong>Labels</strong> un jebkuri pielāgotie lauki.",
+      "Izvēlieties <strong>Create task</strong>. Uzdevums parādās dēļa pirmajā kolonnā."
+    ],
+    "after": [
+      "Ja aizverat dialoglodziņu pirms uzdevuma izveides, melnraksts tiek saglabāts nākamajai reizei."
+    ]
+  },
+  "assign": {
+    "title": "Piešķiršana cilvēkam vai aģentam",
+    "text": [
+      "Atveriet uzdevumu un izvēlieties <strong>Assignee</strong>. Sarakstā ir gan cilvēki, gan aģenti. Cilvēks redz uzdevumu projekta pārskata sadaļā <strong>Your work</strong>, un ieraksts <strong>Boards</strong> to ieskaita. Aģents sāk strādāt ar uzdevumu, kad dēlim tam ir darbplūsma; skatiet <agents>Aģenti dēlī</agents>."
+    ]
+  },
+  "moveTicket": {
+    "title": "Uzdevuma pārvietošana",
+    "text": [
+      "Velciet kartīti uz citu kolonnu vai mainiet <strong>Column</strong> uzdevumā. Uzdevuma statuss seko kolonnas posmam. Ievelkot kartīti uz citas kartītes, abas tiek apvienotas vienā epikā."
+    ]
+  },
+  "ticketDetails": {
+    "title": "Komentāri, faili, dokumenti un birkas",
+    "text": [
+      "Noklikšķiniet uz kartītes, lai to atvērtu. Katrs lauks tiek saglabāts, tiklīdz to maināt."
+    ],
+    "items": [
+      "<strong>Comments</strong>: rakstiet lodziņā apakšā un izvēlieties <strong>Post</strong>. <strong>Attach</strong> pievieno failu kā dokumentu vai kā pielikumu. Savus komentārus varat rediģēt vai dzēst to izvēlnē.",
+      "<strong>Attachments</strong>: <strong>Upload file</strong> vai ievelciet failus sarakstā. Noņemts fails tiek atzīmēts kā noņemts, ar jūsu vārdu un neobligātu iemeslu; to joprojām var lejupielādēt.",
+      "<strong>Documents</strong>: piesaistiet dokumentu vai mapi no projekta Docs, augšupielādējiet failu vai sāciet uzdevumam piederošu <strong>New note</strong> vai <strong>New spreadsheet</strong>.",
+      "<strong>Labels</strong>: izvēlieties esošās vai ievadiet jaunu nosaukumu un izveidojiet birku. <strong>Manage labels…</strong> atver dēļa birku iestatījumus."
+    ]
+  },
+  "checklist": {
+    "title": "Kontrolsaraksti",
+    "text": [
+      "Kontrolsaraksts sadala uzdevumu soļos, katrā atstājot vietu tam, kas tika atklāts. Cilvēki un aģenti, kas strādā ar uzdevumu, atzīmē soļus, virzoties uz priekšu."
+    ],
+    "steps": [
+      "Atveriet uzdevumu un izvēlieties cilni <strong>Checklist</strong>.",
+      "Ievadiet kontrolsaraksta nosaukumu un izvēlieties <strong>Create checklist</strong>.",
+      "Ierakstiet katru soli un izvēlieties <strong>Add step</strong>. <strong>Edit step</strong> pievieno norādījumus; bultiņas maina secību; <strong>Remove</strong> izdzēš soli.",
+      "Atzīmējiet soli, kad tas ir paveikts, un zem tā ierakstiet rezultātu."
+    ]
+  },
+  "finish": {
+    "title": "Pabeigšana, arhivēšana vai atcelšana",
+    "items": [
+      "Uzdevums ir pabeigts, kad tas nonāk kolonnā <strong>Done</strong>.",
+      "<strong>Configure</strong> → <strong>Archive all done</strong> vai <strong>Archive older than a week</strong> izvāc pabeigtos uzdevumus no Done. Tie paliek pabeigti un atgriežas ar <strong>Show archived</strong>, kur <strong>Unarchive</strong> atjauno kādu no tiem.",
+      "<strong>Cancel task</strong> uzdevuma apakšā noņem to no dēļa. Atceltu vai neizdevušos uzdevumu var atgriezt ar <strong>Restore</strong>."
+    ]
+  },
+  "types": {
+    "title": "Uzdevumu veidi un epiki",
+    "text": [
+      "Uzdevuma veids norāda, kas ir uzdevums: kļūda, funkcija, dizaina darbs. Katram dēlim ir savi veidi; jauns dēlis sākas ar Bug, Feature un Epic. Pārvaldiet tos sadaļā <strong>Board settings…</strong> → <strong>Types</strong>: <strong>New type</strong> pievieno veidu ar nosaukumu, krāsu un zīmi, un katru veidu var pārdēvēt, pārkrāsot, pārkārtot vai izdzēst. Dzēšot veidu, tiek jautāts, kādu veidu tā vietā saņems tā uzdevumi."
+    ]
+  },
+  "epics": {
+    "title": "Epiki",
+    "text": [
+      "Epiks ir uzdevums, kas ietver citus tā paša dēļa uzdevumus, lai lielāku darbu varētu sekot kā vienu veselu. Veids ir vai nu parasts uzdevums, vai epiks; to izvēlas, veidojot veidu."
+    ],
+    "items": [
+      "Lai ievietotu uzdevumu epikā, uzdevumā izvēlieties <strong>Epic</strong> vai ievelciet tā kartīti uz epika kartītes.",
+      "Epikā redzams <strong>Tickets in this epic</strong> un cik no tiem ir pabeigti. <strong>Add ticket</strong> izveido tajā jaunu uzdevumu; <strong>Add existing…</strong> pievieno uzdevumu, kas jau ir dēlī.",
+      "Epiks nevar atrasties cita epika iekšpusē."
+    ]
+  },
+  "labels": {
+    "title": "Birkas",
+    "text": [
+      "Birkas ir atzīmes uzdevumu kārtošanai: veikals, klients, komanda. Tās pieder dēlim. Pievienojiet tās no uzdevuma vai sadaļā <strong>Board settings…</strong> → <strong>Labels</strong> ar <strong>New label</strong>, kur katru var pārdēvēt, pārkrāsot vai izdzēst."
+    ]
+  },
+  "fields": {
+    "title": "Pielāgotie lauki",
+    "text": [
+      "Pielāgotajos laukos ieraksta visu, kas uzdevumam vajadzīgs bez nosaukuma, prioritātes un termiņa, piemēram, budžetu, veikalu vai saiti. Tie pieder projektam, tāpēc uzdevumam visos dēļos ir vieni un tie paši lauki."
+    ],
+    "steps": [
+      "Atveriet projekta <strong>Settings</strong> → <strong>Fields</strong> vai <strong>Manage fields…</strong> jebkurā uzdevumā.",
+      "Ievadiet nosaukumu blakus <strong>Add field</strong>, izvēlieties tā veidu — <strong>Text</strong>, <strong>Number</strong>, <strong>Date</strong>, <strong>Link</strong>, <strong>Choice</strong>, <strong>Multiple choice</strong> vai <strong>Person</strong> — un izvēlieties <strong>Add field</strong>.",
+      "Izvēles laukam pievienojiet opcijas. Ieslēdziet <strong>Show on card</strong>, lai vērtība būtu redzama dēlī."
+    ],
+    "after": [
+      "Lauka veidu pēc izveides mainīt nevar; tā vietā pievienojiet jaunu lauku. Dzēšot lauku, tā vērtība tiek noņemta no visiem projekta uzdevumiem."
+    ]
+  },
+  "agents": {
+    "title": "Aģenti dēlī",
+    "text": [
+      "Aģenti strādā ar uzdevumiem tāpat kā cilvēki: lasa uzdevumu un projekta dokumentus, komentē, pievieno to, ko izveido, atzīmē kontrolsarakstu un pārvieto kartīti. Tos iedarbina dēļa darbplūsma, vienreiz uzrakstīta vienkāršiem vārdiem.",
+      "Uzdevumu darbs, kas notiek jūsu datoros, piemēram, programmēšana, aprakstīts sadaļā <development>Izstrāde</development>."
+    ]
+  },
+  "projectManager": {
+    "title": "Darbplūsmas iestatīšana ar Project Manager",
+    "steps": [
+      "Atveriet dēli un izvēlieties <strong>Configure</strong> → <strong>Board settings…</strong>.",
+      "Cilnē <strong>General</strong>, sadaļā <strong>Project Manager</strong>, izvēlieties <strong>Set up with Project Manager</strong>. Atveras jūsu privātā saruna ar Project Manager, kas jau zina dēli.",
+      "Pastāstiet, kurus uzdevumus aģentiem jāuzņemas un kā: piemēram, “kad Design uzdevums tiek piešķirts Copywriter, uzraksti tekstu un pārvieto to uz Review” vai “katrs uzdevums, kas šajā dēlī nonāk To do, tiek nodots Supplier scout”.",
+      "Project Manager iestata darbplūsmu un pastāsta, ko saglabāja."
+    ],
+    "after": [
+      "Kolonnā, kuras uzdevumus uzņemas aģents, redzams <strong>Agent workflow</strong> un aģenta vārds. Kartītē, ar kuru strādā aģents, tas ir redzams, un uzdevumā redzams aģenta progress. Pārvietojot uzdevumu uz Done vai piešķirot to citam, aģenta darbs ar to beidzas. Jaunu darbu sāk tikai cilvēka darbība dēlī; aģents nekad nesāk pats."
+    ]
+  },
+  "words": {
+    "title": "Ko nozīmē termini",
+    "items": [
+      "<strong>To do</strong>, <strong>In progress</strong>, <strong>Review</strong>, <strong>Done</strong>: četri posmi, kuriem var piederēt kolonna.",
+      "<strong>Priority</strong>: <strong>Low</strong>, <strong>Medium</strong>, <strong>High</strong> vai <strong>Urgent</strong>.",
+      "<strong>Default</strong> dēlis: dēlis, kas atveras, atverot projektu, un kurā nonāk bez dēļa izveidotie uzdevumi.",
+      "<strong>Archived</strong>: pabeigts darbs, kas izvākts no Done, vai dēlis, kas saglabāts tikai lasāms.",
+      "<strong>Awaiting approval</strong>: aģents ir lūdzis cilvēku apstiprināt soli, pirms tas turpina."
+    ]
+  },
+  "good": {
+    "title": "Der zināt",
+    "items": [
+      "Dēlis rāda līdz 500 uzdevumiem, vispirms nesen atjauninātos, un paziņo, ja to ir vairāk.",
+      "Uzdevumus atceļ vai arhivē, nevis dzēš pa vienam. Visu dēļa uzdevumu dzēšana ir viena no <strong>Delete board</strong> izvēlēm.",
+      "Uzdevums paliek savā dēlī. Lai pārvietotu visus uzdevumus uz citu dēli, noņemot dēli, izmantojiet <strong>Move to another board</strong>.",
+      "Birkas un veidi pieder dēlim; pielāgotie lauki pieder visam projektam.",
+      "Dēlī var parādīties arī darbs no GitHub, Jira, Linear vai Trello; skatiet <sources>GitHub, Jira, Linear vai Trello pievienošana</sources>."
+    ]
+  },
+  "figures": {
+    "board": {
+      "alt": "Dēlis ar nosaukumu Launch board un četrām kolonnām: To do, In progress, Review un Done. Kartītēs redzams veids, birkas, budžets, izpildītājs — cilvēks vai aģents, piemēram, Copywriter —, komentāru skaits un termiņi. Epiki, piemēram, Menu photography, katrā kolonnā grupē savus uzdevumus.",
+      "caption": "Dēlis skatā Cards. Epiki katrā kolonnā grupē savus uzdevumus."
+    },
+    "phone": {
+      "alt": "Tas pats dēlis tālrunī: dēļa nosaukums, New task, josla ar abiem dēļiem un kolonnas To do kartītes.",
+      "caption": "Tālrunī dēļi ir joslā augšā."
+    },
+    "newBoard": {
+      "alt": "Dialoglodziņš New board ar lauku Name un ikonu, izvēli Columns, kas iestatīta uz Start with the default columns, un pogu Create board.",
+      "caption": "Dēļa izveide."
+    },
+    "columns": {
+      "alt": "Dēļa iestatījumu cilne Columns: To do, In progress, Review un Done, katrai emocijzīme, nosaukums, posms un Delete, un rinda kolonnas pievienošanai.",
+      "caption": "Board settings → Columns."
+    },
+    "list": {
+      "alt": "Skats List: katrs uzdevums vienā rindā ar veidu, kolonnu, izpildītāju, prioritāti un termiņu; epiku Allergen labels un Menu photography uzdevumi ir atkāpē zem tiem.",
+      "caption": "Skatā List katra epika uzdevumi ir zem tā."
+    },
+    "ticket": {
+      "alt": "Atvērts uzdevums Write the menu descriptions: nosaukums, izvilkums, apraksts, dokumenti, pievienots PDF un komentāri no Maya, aģenta Copywriter un Tom; labajā pusē veids, epiks, prioritāte, izpildītājs Copywriter, termiņš, kolonna, birkas un pielāgotie lauki.",
+      "caption": "Aģentam piešķirts uzdevums ar sarunu par to."
+    },
+    "checklist": {
+      "alt": "Uzdevuma cilne Checklist ar nosaukumu Menu copy un četriem soļiem; pirmie divi ir atzīmēti, un tiem ir piezīmes par atklāto.",
+      "caption": "Kontrolsaraksts ar diviem paveiktiem soļiem."
+    },
+    "fields": {
+      "alt": "Projekta pielāgotie lauki: Budget (€) kā skaitlis, Shop kā izvēle ar Harbour Street, Old Town un Both shops, un Recipe sheet kā saite, katram slēdzis Show on card.",
+      "caption": "Settings → Fields."
+    },
+    "projectManager": {
+      "alt": "Dēļa iestatījumu cilne General ar dēļa nosaukumu, ikonu, piezīmi, ka šis ir noklusējuma dēlis, sadaļu Project Manager ar pogu Set up with Project Manager un Delete board.",
+      "caption": "Board settings → General, kur atrodas Project Manager."
+    }
+  }
+}

@@ -1,0 +1,154 @@
+{
+  "purpose": {
+    "title": "Na čo slúžia projekty",
+    "text": [
+      "Projekt drží pohromade jednu prácu od začiatku do konca: jej nástenky a tikety, dokumenty, konverzácie a dashboardy. Ľudia a agenti v ňom pracujú bok po boku a každý, kto ho otvorí, vidí ten istý obraz: čo je hotové, čo mešká a kto má čo na starosti."
+    ]
+  },
+  "where": {
+    "title": "Kde ich nájdete",
+    "items": [
+      "<strong>Projects</strong> v hlavnej navigácii zobrazuje projekty vášho tímu. Rozbaľte projekt a dostanete sa do <strong>Overview</strong>, <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong> a <strong>Settings</strong>.",
+      "<strong>Browse all projects</strong> pod zoznamom zobrazuje všetky projekty vo vašej organizácii vrátane tých, v ktorých nie ste.",
+      "Nový projekt vytvoríte tlačidlom <strong>New project</strong> pod zoznamom aj cez <strong>Create new</strong> → <strong>Project</strong>.",
+      "Na telefóne ťuknutím na projekt otvoríte jeho nástenku; ostatné sekcie sú v tom istom zozname."
+    ]
+  },
+  "before": {
+    "title": "Skôr než začnete",
+    "text": [
+      "Musíte byť prihlásení do tímu. Projekt patrí tímu, v ktorom pracujete, a nič z neho sa nezobrazuje iným tímom."
+    ]
+  },
+  "create": {
+    "title": "Vytvorenie projektu",
+    "steps": [
+      "V sekcii <strong>Projects</strong> vyberte <strong>New project</strong>.",
+      "Zadajte názov do poľa <strong>Name</strong>.",
+      "Vyberte viditeľnosť v poli <strong>Visibility</strong>: <strong>Public</strong> alebo <strong>Protected</strong>. Neskôr ju môžete zmeniť.",
+      "Vyberte <strong>Create project</strong>."
+    ],
+    "after": [
+      "Nový projekt má jednu nástenku, <strong>Main board</strong>, so stĺpcami To do, In progress, Review a Done a typmi tiketov Bug, Feature a Epic. Ktorýkoľvek z nich môžete premenovať alebo zmeniť; pozrite si <boards>Nástenky a tikety</boards>."
+    ]
+  },
+  "overview": {
+    "title": "Prehľad",
+    "text": [
+      "<strong>Overview</strong> je titulná stránka projektu. Jej dlaždice otvárajú <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Channels</strong>, <strong>People</strong> a <strong>Settings</strong>, každá s krátkym údajom: otvorené tikety, kedy sa naposledy zmenili dokumenty, koľko je kanálov a ľudí.",
+      "Pod dlaždicami <strong>Your work</strong> zobrazuje otvorené tikety priradené vám spolu s počítadlami <strong>Overdue</strong>, <strong>Urgent</strong>, <strong>Failed</strong> a <strong>Awaiting approval</strong>. <strong>Latest documents</strong> zobrazuje to, čo bolo naposledy napísané alebo zmenené."
+    ]
+  },
+  "people": {
+    "title": "Ľudia a viditeľnosť",
+    "text": [
+      "Členovia sú ľudia, ktorí na projekte pracujú. Každý člen, ako aj každý vlastník alebo administrátor organizácie, môže projekt meniť: jeho nastavenia, ľudí, nástenky, stĺpce a polia."
+    ]
+  },
+  "addPeople": {
+    "title": "Pridanie alebo odobratie ľudí",
+    "steps": [
+      "Otvorte <strong>Settings</strong> projektu a vyberte <strong>People</strong>. Ten istý zoznam otvára aj <strong>Members</strong> v hornej časti väčšiny stránok projektu.",
+      "V časti <strong>Add to this project</strong> nájdite osobu a vyberte <strong>Add</strong>.",
+      "Ak chcete niekoho odobrať, vyberte <strong>Remove from project</strong> vedľa jeho mena."
+    ],
+    "after": [
+      "Ak projekt zrkadlí tím od vášho poskytovateľa prihlásenia, ľudia sa spravujú tam a zoznam vás na to upozorní."
+    ]
+  },
+  "visibility": {
+    "title": "Verejný alebo chránený",
+    "items": [
+      "<strong>Public</strong>: ktokoľvek v organizácii môže projekt nájsť a otvoriť.",
+      "<strong>Protected</strong>: otvoriť ho môžu len členovia a administrátori. Ostatní ho vidia so zámkom v <strong>Browse all projects</strong> spolu s názvom, popisom a členmi, aby vedeli, koho sa opýtať."
+    ],
+    "after": [
+      "Zmeníte to v <strong>Settings</strong> → <strong>General</strong> → <strong>Visibility</strong>. Stránka vám hneď vysvetlí, čo zmena znamená."
+    ]
+  },
+  "agents": {
+    "title": "Agenti v projekte",
+    "text": [
+      "Agenti nie sú členovia; v projekte pracujú prostredníctvom toho, čo im zveríte. Priraďte tiket agentovi, pridajte agenta do jedného z kanálov projektu alebo nechajte Project Manager nastaviť nástenku tak, aby si agenti brali prácu sami. Každú z týchto možností vysvetľuje <boards>Nástenky a tikety</boards>.",
+      "Programátorskú prácu, ktorú agenti robia na vašich počítačoch, opisuje <development>Vývoj</development>. Počítače zdieľané s projektom nájdete v <strong>Settings</strong> → <strong>Computers</strong>."
+    ]
+  },
+  "docs": {
+    "title": "Dokumenty, konverzácie a dashboardy",
+    "items": [
+      "<strong>Docs</strong> je vlastný priestor dokumentov projektu: poznámky, tabuľky, súbory a priečinky. Čítať ich môže každý, kto môže otvoriť projekt, a agenti pracujúci na tiketoch projektu ich môžu používať.",
+      "<strong>Channels</strong> v prehľade otvára najaktívnejšiu konverzáciu projektu. Ak chcete pridať kanál, prejdite do <strong>Channels</strong> v hlavnej navigácii, otvorte ponuku v riadku projektu a vyberte <strong>Add channel to project</strong>.",
+      "<strong>Dashboards</strong> zobrazuje aktuálne čísla zo služieb, ktoré projekt prepája. Začnite od <strong>Blank dashboard</strong> alebo opíšte, čo chcete, pomocou <strong>Ask Dashboard Designer</strong>."
+    ]
+  },
+  "general": {
+    "title": "Názov, popis a obrázok",
+    "text": [
+      "<strong>Settings</strong> → <strong>General</strong> obsahuje <strong>Name</strong>, <strong>Description</strong> a <strong>Project picture</strong> projektu: emoji alebo nahranú fotografiu. Zmeny sa ukladajú priebežne. Názov, popis a členov môže vidieť ktokoľvek v organizácii, aj pri chránenom projekte."
+    ]
+  },
+  "shortcut": {
+    "title": "Pridanie skratky",
+    "steps": [
+      "Otvorte <strong>Settings</strong> → <strong>General</strong> projektu.",
+      "Zapnite <strong>Add to sidebar/tab bar</strong>."
+    ],
+    "after": [
+      "Projekt má teraz vlastné miesto na vašom bočnom paneli, na telefóne na lište kariet, aj so svojím obrázkom. Skratka je len vaša: nemení nikomu inému navigáciu a na jej pridanie nemusíte mať právo projekt upravovať. Projekt, ktorý sa archivuje alebo ktorý už nemôžete otvoriť, z nej zmizne."
+    ]
+  },
+  "archive": {
+    "title": "Archivácia projektu",
+    "steps": [
+      "V sekcii <strong>Projects</strong> otvorte ponuku v riadku projektu.",
+      "Vyberte <strong>Archive project</strong> a potvrďte tlačidlom <strong>Archive project</strong>."
+    ],
+    "after": [
+      "Archivovaný projekt sa presunie do <strong>Archived projects</strong> na konci zoznamu. Všetko v ňom sa dá ďalej čítať, ale nikto ho nemôže upravovať ani doň pridávať dokumenty, nástenky či dashboardy a dashboardy si ponechajú údaje, ktoré mali. Ak ho chcete vrátiť, otvorte tam ponuku v jeho riadku a vyberte <strong>Restore</strong>."
+    ]
+  },
+  "delete": {
+    "title": "Odstránenie projektu",
+    "steps": [
+      "Otvorte <strong>Settings</strong> → <strong>General</strong> projektu.",
+      "V časti <strong>Delete project</strong> vyberte <strong>Delete project</strong> a potom <strong>Delete</strong>."
+    ],
+    "after": [
+      "Odstránenie sa nedá vrátiť späť. Nessie ho odmietne, kým projekt ešte obsahuje dokumenty alebo má zdieľané počítače, a ku každému z nich vám dá odkaz, aby sa nič nestratilo omylom. Projekt, ktorý zrkadlí tím, sa odstrániť nedá. Ak ho chcete len odložiť z cesty, archivujte ho."
+    ]
+  },
+  "words": {
+    "title": "Čo znamenajú pojmy",
+    "items": [
+      "<strong>Člen</strong>: osoba pridaná do projektu. Členovia ho môžu meniť.",
+      "<strong>Public</strong> a <strong>Protected</strong>: kto môže projekt otvoriť, ako je uvedené vyššie.",
+      "<strong>Starred</strong>: projekty, ktoré ste označili hviezdičkou, držia sa na vrchu vášho zoznamu.",
+      "<strong>Archived</strong>: len na čítanie, kým ho niekto neobnoví."
+    ]
+  },
+  "good": {
+    "title": "Dobré vedieť",
+    "items": [
+      "Projekt patrí jednému tímu. Tímy v organizácii sú oddelené: iný tím vaše projekty nikdy nevidí, ani jeho administrátori.",
+      "Projekt môžu meniť len členovia a vlastníci a administrátori organizácie. Všetci ostatní, ktorí ho môžu otvoriť, ho môžu čítať a pracovať na tiketoch, ktoré dostanú."
+    ]
+  },
+  "figures": {
+    "overview": {
+      "alt": "Prehľad projektu: vľavo zoznam Projects s projektom rozbaleným na Overview, Boards, Docs, Dashboards a Settings, vpravo dlaždice Boards, Docs, Dashboards, Channels, People a Settings nad prácou danej osoby a najnovšími dokumentmi.",
+      "caption": "Prehľad projektu s jeho sekciami v zozname Projects."
+    },
+    "create": {
+      "alt": "Dialóg na vytvorenie projektu s poľom Name, voľbou Visibility nastavenou na Public a tlačidlom Create project.",
+      "caption": "Vytvorenie projektu."
+    },
+    "people": {
+      "alt": "Nastavenia People projektu: traja členovia s e-mailovými adresami a tlačidlom na odobratie, pod nimi Add to this project s tlačidlom Add.",
+      "caption": "Settings → People."
+    },
+    "archive": {
+      "alt": "Dialóg s názvom Archive Spring menu launch?, ktorý vysvetľuje, že všetko sa dá ďalej prezerať, ale nikto nemôže upravovať, s tlačidlami Cancel a Archive project.",
+      "caption": "Archivácia ponechá všetko čitateľné."
+    }
+  }
+}

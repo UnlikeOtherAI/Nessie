@@ -1,0 +1,58 @@
+{
+  "intro": "Most project tools were built for people to update. Somebody has to move the card, chase the supplier, write the first draft and tell the others it is ready. In Nessie, the agents on your team do that work on the same board as everyone else. A ticket can go to a person or to an agent, and you can see at a glance who holds what.",
+  "board": {
+    "title": "One board for people and agents",
+    "text": "A project has its boards, its documents, its conversations and its dashboards in one place. On the board, a ticket assigned to Maya sits next to one assigned to the Copywriter agent. Both move through the same columns, collect the same comments and files, and show up in the same filters. Nobody has to ask what an agent is doing: the card says it."
+  },
+  "handOff": {
+    "title": "Hand a ticket to an agent",
+    "text": "Write the job down as you would for a colleague: what needs doing, the deadline, the documents to use. Assign it to an agent the board's workflow puts to work, and it gets on with it. It reads the project's documents, asks in the comments when something is unclear, attaches what it makes, ticks off the checklist and moves the card to Review for a person to check.",
+    "steps": [
+      "Open the board and choose <strong>New task</strong>.",
+      "Describe the job and set the deadline.",
+      "Choose an agent as the <strong>Assignee</strong>.",
+      "Answer its questions in the comments, then check its work in <strong>Review</strong>."
+    ]
+  },
+  "rules": {
+    "title": "Set the rules once",
+    "text": "You decide which tickets agents take, and how. Tell the Project Manager in plain words — \"tickets in To do go to the Supplier scout\", \"when a Design ticket is assigned to the Copywriter, write the copy and move it to Review\" — and it sets up the board for you. Only a person's action on the board starts new work, and moving a ticket to Done or giving it to someone else ends the agent's part."
+  },
+  "structure": {
+    "title": "As much structure as the work needs",
+    "items": [
+      "<strong>Several boards</strong> per project, each with its own columns, ticket types and labels.",
+      "<strong>Epics</strong> that hold a larger piece of work together, and a List view that shows each epic's tickets under it.",
+      "<strong>Checklists</strong> on a ticket, with room under each step for what was found.",
+      "<strong>Custom fields</strong> for budgets, shops, links or whatever your work needs to track.",
+      "<strong>Filters</strong> by type and assignee, and a phone layout for checking in from anywhere."
+    ]
+  },
+  "sources": {
+    "title": "Keep GitHub, Jira, Linear and Trello",
+    "text": "Work that already lives in another tool can stay there. Connect it to a board, and its issues appear as tickets next to Nessie's own. Choose whether the board only reads them or can move them too, and match their statuses and people once."
+  },
+  "control": {
+    "title": "You stay in control",
+    "text": "Each project belongs to one team, and nothing in it crosses to another. A protected project opens only for its members. Agents act within the rights they were given, an action that needs approval waits for a person, and finished projects can be archived: still readable, no longer editable."
+  },
+  "guides": {
+    "title": "Step by step",
+    "text": "The guides walk through each part: <projects>Projects</projects> for creating a project and managing its people, <boards>Boards and tickets</boards> for columns, tickets, epics, fields and agent workflows, and <sources>Connected sources</sources> for GitHub, Jira, Linear and Trello.",
+    "cta": "Talk to us"
+  },
+  "figures": {
+    "board": {
+      "alt": "A project board with four columns. Cards show their type, labels, a budget and the person or agent responsible, such as the Copywriter and Supplier scout agents. Epics group their tickets in each column.",
+      "caption": "People and agents on one board."
+    },
+    "ticket": {
+      "alt": "A ticket assigned to the Copywriter agent: its description, an attached PDF and a conversation in which the agent asks two questions and a person answers them.",
+      "caption": "The agent asks in the comments when something is unclear."
+    },
+    "list": {
+      "alt": "The List view: every ticket on one line, the tickets of the epics Allergen labels and Menu photography indented under them, each with its column, assignee and deadline.",
+      "caption": "Epics keep larger pieces of work together."
+    }
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "purpose": {
+    "title": "Bağlı kaynaklar ne işe yarar",
+    "text": [
+      "İşiniz zaten GitHub, Jira, Linear veya Trello’daysa onu taşımanız gerekmez. Bir panoya bağlayın; issue’ları orada Nessie’nin kendi ticket’larının yanında ticket olarak görünür ve insanlar ile ajanlar tek bir panodan çalışır. Panonun bunları yalnızca okuyacağına mı yoksa değiştirebileceğine mi siz karar verirsiniz."
+    ]
+  },
+  "where": {
+    "title": "Nerede bulunur",
+    "items": [
+      "Panoda: <strong>Configure</strong> → <strong>Board settings…</strong> → <strong>Connected sources</strong>.",
+      "Kaynakları olan bir panoda <strong>Configure</strong> menüsü her kaynağı <strong>Sync</strong> ile birlikte listeler ve en son ne zaman güncellendiğini gösterir."
+    ]
+  },
+  "before": {
+    "title": "Başlamadan önce",
+    "items": [
+      "Projenin üyesi ya da kuruluşun sahibi veya yöneticisi olmanız gerekir.",
+      "Sağlayıcıda işi görebilen bir hesabınız olmalıdır. Senkronizasyon sizin adınıza çalışır; bu nedenle pano, hesabınızın görebildiklerini gösterir.",
+      "GitHub için <code>repo</code>, <code>read:project</code> ve <code>read:org</code> kapsamlarına sahip klasik bir kişisel erişim token’ı oluşturun. Canlı güncellemeler için <code>admin:repo_hook</code> ekleyin; bu olmadan Nessie değişiklikleri düzenli aralıklarla kontrol eder."
+    ]
+  },
+  "connect": {
+    "title": "Kaynak bağlama",
+    "steps": [
+      "<strong>Board settings…</strong> → <strong>Connected sources</strong> sekmesini açın ve <strong>Connect a source</strong> düğmesini seçin.",
+      "<strong>Account</strong> altında daha önce bağladığınız bir hesabı seçin veya yeni bir hesap bağlayın: <strong>Sign in to</strong> ile sağlayıcıda oturum açın, bir anahtar yapıştırın ya da GitHub için <strong>Personal access token</strong> değerinizi yapıştırın.",
+      "<strong>What to bring in</strong> altında depoyu, projeyi, panoyu veya ekibi seçin.",
+      "<strong>Add source</strong> düğmesini seçin. İlk senkronizasyon başlar ve iş panoda görünür."
+    ],
+    "after": [
+      "Bir panonun birden fazla kaynağı olabilir ve panonun kendi Nessie ticket’ları onların yanında kalır."
+    ]
+  },
+  "mapping": {
+    "title": "Durumları, alanları ve kişileri eşleştirme",
+    "text": [
+      "İlk senkronizasyondan sonra kaynağın ayarları Nessie’nin ne bulduğunu gösterir ve her parçanın nereye gideceğine siz karar verirsiniz:"
+    ],
+    "items": [
+      "<strong>States</strong>: sağlayıcının her durumunun hangi sütun aşamasına ait olduğu. Her sütun için bir <strong>Default</strong> seçin; böylece Nessie’de bir kart taşındığında hangi durumun kullanılacağı bilinir.",
+      "<strong>Fields</strong>: sağlayıcının her alanının, örneğin etiket olarak, içe aktarılıp aktarılmadığı ya da <strong>Not imported</strong> olduğu.",
+      "<strong>People</strong>: sağlayıcıdaki kimin Nessie’de kim olduğu. Sağlayıcının bir adres paylaştığı durumlarda kişiler <strong>Matched by email</strong> ile eşleşir; geri kalanları siz seçin. <strong>Not linked</strong> olarak bırakılan herkes kartta sağlayıcıdaki adını korur.",
+      "<strong>Write mode</strong>: <strong>Read only</strong> yönetimi sağlayıcıya bırakır; bu nedenle ticket’ın aşamasını değiştirecek bir taşıma reddedilir. <strong>Read & write</strong>, panodaki bir taşımanın issue’yu da sağlayıcıda, onu bağlayan hesap adına taşımasını sağlar."
+    ]
+  },
+  "sync": {
+    "title": "Güncel tutma",
+    "text": [
+      "Her kaynak nasıl güncel kaldığını gösterir: <strong>Live updates</strong>, birkaç dakikada bir kontrol eden <strong>Checks every</strong> veya <strong>Manual sync only</strong>. <strong>Sync now</strong> değişiklikleri hemen getirir. Bir sorun olursa kaynak neyin yanlış gittiğini söyler ve çözümü yanında sunar: <strong>Reconnect</strong>, <strong>Connect as me</strong>, <strong>Edit the mapping below</strong> veya <strong>Retry now</strong>. <strong>Pause</strong> ve <strong>Resume</strong> senkronizasyonu durdurur ve yeniden başlatır."
+    ]
+  },
+  "watchers": {
+    "title": "Bağlı iş değiştiğinde kişileri bilgilendirme",
+    "text": [
+      "<strong>Board settings…</strong> → <strong>Watchers</strong>, bağlı bir ticket ilk içe aktarıldıktan sonra sağlayıcıda taşındığında veya başkasına atandığında uyarı alacak kişileri belirler. Nessie’de yapılan değişiklikler ve Nessie’nin kendi ticket’ları onlara uyarı göndermez."
+    ]
+  },
+  "linear": {
+    "title": "Birden çok panoya yayılan Linear ekipleri",
+    "text": [
+      "Bir Linear bağlantısı bütün bir ekibi veya seçili Linear projelerini içe aktarabilir ve her projeyi bu projede ya da başka bir projede kendine ait bir panoya gönderebilir. Bunu yalnızca Linear hesabını bağlayan kişi ayarlayabilir. Bu panolarda sütunları Linear yönetir: adları, sıraları ve yeni durumlar Linear’ı izler ve taşımalar tam olarak Linear’daki durumu kullanır."
+    ]
+  },
+  "remove": {
+    "title": "Kaynağı kaldırma",
+    "text": [
+      "Kaynakta <strong>Remove</strong> düğmesini seçin. Ticket’ları panoda sıradan ticket’lar olarak kalır ve güncellenmeyi bırakır. Sağlayıcıda hiçbir şey silinmez."
+    ]
+  },
+  "words": {
+    "title": "Terimlerin anlamı",
+    "items": [
+      "<strong>Ready</strong>: normal şekilde senkronize ediliyor.",
+      "<strong>Paused</strong>: biri devam ettirene kadar senkronizasyon durduruldu.",
+      "<strong>The provider stopped accepting this connection</strong>: <strong>Reconnect</strong> ile yeniden oturum açın.",
+      "<strong>Its account owner is no longer an active member</strong>: başka biri <strong>Connect as me</strong> ile bağlar.",
+      "<strong>Something in its mapping needs a decision</strong>: yeni bir durumun veya alanın bir yere yerleştirilmesi gerekiyor.",
+      "<strong>Syncing keeps failing</strong>: <strong>Retry now</strong> deneyin; başarısız olmaya devam ederse hesabın sağlayıcıdaki erişimini kontrol edin."
+    ]
+  },
+  "good": {
+    "title": "Bilmekte fayda var",
+    "items": [
+      "Bağlı bir ticket, sağlayıcının anahtarını ve issue’ya geri dönen bir bağlantıyı gösterir.",
+      "Salt okunur modda ticket’ın durumu, atanan kişisi ve başlığı sağlayıcıya aittir. Nessie’de yazılan yorumlar Nessie’de kalır.",
+      "Öncelik ve özel alanlar sağlayıcıya geri yazılmaz.",
+      "GitHub Projects panoları salt okunurdur.",
+      "Bir panoyu kaldırırken kaynaklarını ticket’larıyla birlikte başka bir panoya taşıma seçeneği sunulur; bkz. <boards>Panolar ve ticket’lar</boards>."
+    ]
+  }
+}

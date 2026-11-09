@@ -46,6 +46,10 @@
           "label": "Gníomhairí le brabhsálaithe",
           "summary": "Logáil isteach i gcuntas uair amháin; oibríonn gníomhairí in aon suíomh gréasáin, le nascóir nó gan nascóir."
         },
+        "projectManagement": {
+          "label": "Bainistíocht tionscadail",
+          "summary": "Cláir agus ticéid ina n-oibríonn daoine agus gníomhairí taobh le taobh."
+        },
         "industries": {
           "label": "Tionscail",
           "summary": "Seomraí éalaithe, bialanna, ailtirí, tógálaithe, grúdlanna agus go leor eile."
@@ -95,6 +99,7 @@
       "crm": "CRM agus cainéil custaiméirí",
       "employees": "Fostaithe digiteacha",
       "browsers": "Gníomhairí le brabhsálaithe",
+      "projectManagement": "Bainistíocht tionscadail",
       "industries": "Tionscail"
     },
     "documentation": {
@@ -143,10 +148,30 @@
       "title": "Gníomhairí a úsáideann brabhsálaí mar aon duine eile",
       "summary": "Logáil isteach i gcuntas uair amháin, agus oibríonn gníomhairí in aon suíomh gréasáin a úsáideann do ghnó, le nascóir nó gan nascóir."
     },
+    "projectManagement": {
+      "navLabel": "Bainistíocht tionscadail",
+      "title": "Bainistíocht tionscadail le gníomhairí ar an gclár",
+      "summary": "Cláir agus ticéid ina n-oibríonn daoine agus gníomhairí taobh le taobh, gach jab le feiceáil agus gach riail socraithe i bhfocail shimplí."
+    },
     "siteAgents": {
       "navLabel": "Socrú gníomhaire suímh",
       "title": "Site Agent Toolbox",
       "summary": "Conas a shuiteáiltear fostaí digiteach: an bunadh, an script, cad is féidir leis a dhéanamh agus cé a íocann as a úsáid intleachta shaorga."
+    },
+    "projectsGuide": {
+      "navLabel": "Tionscadail",
+      "title": "Tionscadail",
+      "summary": "Cruthaigh tionscadal, roghnaigh cé atá in ann é a fheiceáil, agus coinnigh a chuid oibre, a dhoiciméid agus a chomhráite in aon áit amháin."
+    },
+    "boardsGuide": {
+      "navLabel": "Cláir agus ticéid",
+      "title": "Cláir agus ticéid",
+      "summary": "Eagraigh obair tionscadail i gcláir, i gcolúin agus i dticéid, agus tabhair ticéid do dhaoine nó do ghníomhairí."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "Foinsí nasctha",
+      "title": "Nasc GitHub, Jira, Linear nó Trello",
+      "summary": "Tabhair obair ó GitHub, Jira, Linear nó Trello isteach ar chlár tionscadail, agus roghnaigh an féidir le Nessie í a athrú."
     },
     "installation": {
       "navLabel": "Suiteáil",

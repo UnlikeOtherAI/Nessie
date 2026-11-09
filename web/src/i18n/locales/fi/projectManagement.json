@@ -1,0 +1,58 @@
+{
+  "intro": "Useimmat projektityökalut on tehty ihmisten päivitettäviksi. Jonkun on siirrettävä kortti, karhuttava toimittajaa, kirjoitettava ensimmäinen luonnos ja kerrottava muille, että se on valmis. Nessiessä tiimisi agentit tekevät tämän työn samalla taululla kuin kaikki muut. Tiketin voi antaa ihmiselle tai agentille, ja yhdellä silmäyksellä näet, kenellä on mitäkin.",
+  "board": {
+    "title": "Yksi taulu ihmisille ja agenteille",
+    "text": "Projektin taulut, dokumentit, keskustelut ja koontinäytöt ovat yhdessä paikassa. Taululla Mayalle osoitettu tiketti on Copywriter-agentille osoitetun vieressä. Molemmat kulkevat samojen sarakkeiden läpi, keräävät samanlaisia kommentteja ja tiedostoja ja näkyvät samoissa suodattimissa. Kenenkään ei tarvitse kysyä, mitä agentti tekee: kortti kertoo sen."
+  },
+  "handOff": {
+    "title": "Anna tiketti agentille",
+    "text": "Kirjoita tehtävä ylös kuten kollegalle: mitä pitää tehdä, määräaika ja käytettävät dokumentit. Osoita tiketti agentille, jonka taulun työnkulku panee töihin, ja se ryhtyy toimeen. Se lukee projektin dokumentit, kysyy kommenteissa, kun jokin on epäselvää, liittää tekemänsä, ruksii tarkistuslistan ja siirtää kortin Reviewiin ihmisen tarkistettavaksi.",
+    "steps": [
+      "Avaa taulu ja valitse <strong>New task</strong>.",
+      "Kuvaile tehtävä ja aseta määräaika.",
+      "Valitse agentti kohtaan <strong>Assignee</strong>.",
+      "Vastaa sen kysymyksiin kommenteissa ja tarkista sen työ sarakkeessa <strong>Review</strong>."
+    ]
+  },
+  "rules": {
+    "title": "Määritä säännöt kerran",
+    "text": "Sinä päätät, mitkä tiketit agentit ottavat ja miten. Kerro Project Managerille tavallisin sanoin – \"To do -sarakkeen tiketit menevät Supplier scoutille\", \"kun Design-tiketti osoitetaan Copywriterille, kirjoita teksti ja siirrä tiketti Reviewiin\" – niin se määrittää taulun puolestasi. Vain ihmisen toimi taululla käynnistää uutta työtä, ja tiketin siirtäminen Doneen tai antaminen jollekulle muulle päättää agentin osuuden."
+  },
+  "structure": {
+    "title": "Juuri niin paljon rakennetta kuin työ vaatii",
+    "items": [
+      "<strong>Useita tauluja</strong> projektia kohden, kullakin omat sarakkeensa, tikettityyppinsä ja tunnisteensa.",
+      "<strong>Epicit</strong>, jotka pitävät isomman työkokonaisuuden koossa, ja List-näkymä, joka näyttää kunkin epicin tiketit sen alla.",
+      "<strong>Tarkistuslistat</strong> tiketissä, ja jokaisen vaiheen alla tilaa sille, mitä löytyi.",
+      "<strong>Mukautetut kentät</strong> budjeteille, myymälöille, linkeille tai mille tahansa, mitä työssäsi pitää seurata.",
+      "<strong>Suodattimet</strong> tyypin ja vastuuhenkilön mukaan sekä puhelinnäkymä, jolla voi tarkistaa tilanteen mistä tahansa."
+    ]
+  },
+  "sources": {
+    "title": "Pidä GitHub, Jira, Linear ja Trello",
+    "text": "Toisessa työkalussa jo oleva työ voi jäädä sinne. Yhdistä se tauluun, niin sen issuet näkyvät tiketteinä Nessien omien vieressä. Valitse, lukeeko taulu niitä vain vai voiko se myös siirtää niitä, ja yhdistä niiden tilat ja ihmiset kerran."
+  },
+  "control": {
+    "title": "Sinä pidät ohjat",
+    "text": "Jokainen projekti kuuluu yhdelle tiimille, eikä mikään siitä siirry toiseen. Suojattu projekti aukeaa vain jäsenilleen. Agentit toimivat niille annettujen oikeuksien rajoissa, hyväksyntää vaativa toimi odottaa ihmistä, ja valmiit projektit voi arkistoida: yhä luettaviksi, mutta ei enää muokattaviksi."
+  },
+  "guides": {
+    "title": "Vaihe vaiheelta",
+    "text": "Oppaat käyvät läpi jokaisen osan: <projects>Projektit</projects> projektin luomisesta ja sen ihmisten hallinnasta, <boards>Taulut ja tiketit</boards> sarakkeista, tiketeistä, epiceistä, kentistä ja agenttien työnkuluista sekä <sources>Yhdistetyt lähteet</sources> GitHubista, Jirasta, Linearista ja Trellosta.",
+    "cta": "Ota yhteyttä"
+  },
+  "figures": {
+    "board": {
+      "alt": "Projektitaulu, jossa on neljä saraketta. Korteissa näkyvät tyyppi, tunnisteet, budjetti ja vastuussa oleva ihminen tai agentti, kuten Copywriter- ja Supplier scout -agentit. Epicit ryhmittelevät tikettinsä kussakin sarakkeessa.",
+      "caption": "Ihmiset ja agentit samalla taululla."
+    },
+    "ticket": {
+      "alt": "Copywriter-agentille osoitettu tiketti: sen kuvaus, liitetty PDF ja keskustelu, jossa agentti esittää kaksi kysymystä ja ihminen vastaa niihin.",
+      "caption": "Agentti kysyy kommenteissa, kun jokin on epäselvää."
+    },
+    "list": {
+      "alt": "List-näkymä: jokainen tiketti yhdellä rivillä, epicien Allergen labels ja Menu photography tiketit sisennettyinä niiden alla, kullakin sarake, vastuuhenkilö ja määräaika.",
+      "caption": "Epicit pitävät isommat työkokonaisuudet koossa."
+    }
+  }
+}

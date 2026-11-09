@@ -1,0 +1,92 @@
+{
+  "purpose": {
+    "title": "Për çfarë shërbejnë burimet e lidhura",
+    "text": [
+      "Nëse puna juaj ndodhet tashmë në GitHub, Jira, Linear ose Trello, nuk keni pse ta zhvendosni. Lidheni me një tabelë dhe çështjet e saj shfaqen atje si detyra pranë atyre të Nessie-t, që njerëzit dhe agjentët të punojnë nga një tabelë e vetme. Ju vendosni nëse tabela vetëm i lexon apo mund edhe t’i ndryshojë."
+    ]
+  },
+  "where": {
+    "title": "Ku i gjeni",
+    "items": [
+      "Në tabelë: <strong>Configure</strong> → <strong>Board settings…</strong> → <strong>Connected sources</strong>.",
+      "Në një tabelë me burime, <strong>Configure</strong> liston gjithashtu çdo burim me <strong>Sync</strong> dhe tregon kur u përditësua për herë të fundit."
+    ]
+  },
+  "before": {
+    "title": "Para se të filloni",
+    "items": [
+      "Duhet të jeni anëtar i projektit, ose pronar apo administrator i organizatës.",
+      "Ju duhet një llogari te ofruesi që e sheh punën. Sinkronizimi kryhet në emrin tuaj, ndaj tabela shfaq atë që sheh llogaria juaj.",
+      "Për GitHub, krijoni një token klasik qasjeje personale me fushëveprimet <code>repo</code>, <code>read:project</code> dhe <code>read:org</code>. Shtoni <code>admin:repo_hook</code> për përditësime të drejtpërdrejta; pa të, Nessie kontrollon rregullisht për ndryshime."
+    ]
+  },
+  "connect": {
+    "title": "Lidhni një burim",
+    "steps": [
+      "Hapni <strong>Board settings…</strong> → <strong>Connected sources</strong> dhe zgjidhni <strong>Connect a source</strong>.",
+      "Te <strong>Account</strong>, zgjidhni një llogari që e keni lidhur tashmë, ose lidhni një të re: hyni te ofruesi me <strong>Sign in to</strong>, ngjitni një çelës, ose për GitHub ngjitni <strong>Personal access token</strong> tuaj.",
+      "Te <strong>What to bring in</strong>, zgjidhni depon, projektin, tabelën ose ekipin.",
+      "Zgjidhni <strong>Add source</strong>. Sinkronizimi i parë nis dhe puna shfaqet në tabelë."
+    ],
+    "after": [
+      "Një tabelë mund të ketë më shumë se një burim, dhe detyrat e saj të Nessie-t mbeten në të krah tyre."
+    ]
+  },
+  "mapping": {
+    "title": "Përputhni statuset, fushat dhe njerëzit",
+    "text": [
+      "Pas sinkronizimit të parë, cilësimet e burimit tregojnë çfarë gjeti Nessie, dhe ju vendosni ku shkon secila pjesë:"
+    ],
+    "items": [
+      "<strong>States</strong>: cilës fazë kolone i përket secili status i ofruesit. Zgjidhni një <strong>Default</strong> për çdo kolonë, që kur zhvendoset një kartë në Nessie të dihet cili status duhet përdorur.",
+      "<strong>Fields</strong>: nëse secila fushë e ofruesit importohet, për shembull si etiketa, apo është <strong>Not imported</strong>.",
+      "<strong>People</strong>: kush te ofruesi është kush në Nessie. Njerëzit janë <strong>Matched by email</strong> kur ofruesi ndan një adresë; të tjerët zgjidhini vetë. Kushdo që mbetet <strong>Not linked</strong> e ruan emrin nga ofruesi në kartë.",
+      "<strong>Write mode</strong>: <strong>Read only</strong> ia lë kontrollin ofruesit, ndaj një zhvendosje që do të ndryshonte fazën e detyrës refuzohet. <strong>Read & write</strong> lejon që një zhvendosje në tabelë ta zhvendosë çështjen edhe te ofruesi, me llogarinë që e lidhi."
+    ]
+  },
+  "sync": {
+    "title": "Mbajeni të përditësuar",
+    "text": [
+      "Çdo burim tregon si qëndron i përditësuar: <strong>Live updates</strong>, <strong>Checks every</strong> disa minuta, ose <strong>Manual sync only</strong>. <strong>Sync now</strong> merr ndryshimet menjëherë. Nëse diçka shkon keq, burimi tregon çfarë dhe ofron zgjidhjen pranë saj: <strong>Reconnect</strong>, <strong>Connect as me</strong>, <strong>Edit the mapping below</strong> ose <strong>Retry now</strong>. <strong>Pause</strong> dhe <strong>Resume</strong> e ndalojnë dhe e rinisin sinkronizimin."
+    ]
+  },
+  "watchers": {
+    "title": "Njoftoni njerëzit kur ndryshon puna e lidhur",
+    "text": [
+      "<strong>Board settings…</strong> → <strong>Watchers</strong> përcakton njerëzit që marrin një njoftim kur një detyrë e lidhur zhvendoset ose i caktohet dikujt tjetër te ofruesi pasi është importuar për herë të parë. Ndryshimet e bëra në Nessie, dhe detyrat e vetë Nessie-t, nuk u dërgojnë njoftime."
+    ]
+  },
+  "linear": {
+    "title": "Ekipet e Linear në disa tabela",
+    "text": [
+      "Një lidhje Linear mund të importojë një ekip të tërë ose projekte të zgjedhura të Linear, dhe ta dërgojë secilin projekt në një tabelë më vete, në këtë projekt ose në një tjetër. Këtë mund ta konfigurojë vetëm personi që lidhi llogarinë Linear. Në ato tabela kolonat i menaxhon Linear: emrat, radha dhe statuset e reja ndjekin Linear, dhe zhvendosjet përdorin saktësisht statusin e Linear."
+    ]
+  },
+  "remove": {
+    "title": "Hiqni një burim",
+    "text": [
+      "Zgjidhni <strong>Remove</strong> te burimi. Detyrat e tij mbeten në tabelë si detyra të zakonshme dhe nuk përditësohen më. Asgjë nuk fshihet te ofruesi."
+    ]
+  },
+  "words": {
+    "title": "Çfarë do të thonë termat",
+    "items": [
+      "<strong>Ready</strong>: sinkronizohet normalisht.",
+      "<strong>Paused</strong>: sinkronizimi është ndalur derisa dikush ta rinisë.",
+      "<strong>The provider stopped accepting this connection</strong>: hyni përsëri me <strong>Reconnect</strong>.",
+      "<strong>Its account owner is no longer an active member</strong>: dikush tjetër e lidh me <strong>Connect as me</strong>.",
+      "<strong>Something in its mapping needs a decision</strong>: një status ose fushë e re ka nevojë për një vend.",
+      "<strong>Syncing keeps failing</strong>: provoni <strong>Retry now</strong>; nëse vazhdon të dështojë, kontrolloni qasjen e llogarisë te ofruesi."
+    ]
+  },
+  "good": {
+    "title": "Mirë të dini",
+    "items": [
+      "Një detyrë e lidhur shfaq çelësin e ofruesit dhe një lidhje për t’u kthyer te çështja.",
+      "Në mënyrën vetëm për lexim, statusi, i caktuari dhe titulli i detyrës i përkasin ofruesit. Komentet e shkruara në Nessie mbeten në Nessie.",
+      "Prioriteti dhe fushat e personalizuara nuk shkruhen prapa te ofruesi.",
+      "Tabelat e GitHub Projects janë vetëm për lexim.",
+      "Kur hiqni një tabelë, ju ofrohet t’i zhvendosni burimet e saj në një tabelë tjetër bashkë me detyrat; shihni <boards>Tabelat dhe detyrat</boards>."
+    ]
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "purpose": {
+    "title": "जुड़े स्रोत किसलिए हैं",
+    "text": [
+      "अगर आपका काम पहले से GitHub, Jira, Linear या Trello में है, तो उसे कहीं ले जाने की ज़रूरत नहीं। उसे किसी बोर्ड से जोड़ें, और उसके issues वहाँ Nessie के अपने टिकटों के बगल में टिकट बनकर दिखेंगे, ताकि लोग और एजेंट एक ही बोर्ड से काम करें। आप तय करते हैं कि बोर्ड उन्हें केवल पढ़े या बदल भी सके।"
+    ]
+  },
+  "where": {
+    "title": "ये कहाँ मिलते हैं",
+    "items": [
+      "बोर्ड पर: <strong>Configure</strong> → <strong>Board settings…</strong> → <strong>Connected sources</strong>।",
+      "जिस बोर्ड पर स्रोत हैं, वहाँ <strong>Configure</strong> हर स्रोत को <strong>Sync</strong> के साथ दिखाता है, और बताता है कि वह आखिरी बार कब अपडेट हुआ।"
+    ]
+  },
+  "before": {
+    "title": "शुरू करने से पहले",
+    "items": [
+      "आपको प्रोजेक्ट का सदस्य, या संगठन का मालिक या एडमिन होना चाहिए।",
+      "आपके पास प्रदाता पर ऐसा खाता होना चाहिए जो उस काम को देख सके। सिंक आपके नाम से चलता है, इसलिए बोर्ड वही दिखाता है जो आपका खाता देख सकता है।",
+      "GitHub के लिए <code>repo</code>, <code>read:project</code> और <code>read:org</code> स्कोप वाला एक classic personal access token बनाएँ। लाइव अपडेट के लिए <code>admin:repo_hook</code> जोड़ें; इसके बिना Nessie नियमित अंतराल पर बदलाव जाँचता है।"
+    ]
+  },
+  "connect": {
+    "title": "स्रोत जोड़ें",
+    "steps": [
+      "<strong>Board settings…</strong> → <strong>Connected sources</strong> खोलें और <strong>Connect a source</strong> चुनें।",
+      "<strong>Account</strong> के नीचे वह खाता चुनें जिसे आप पहले जोड़ चुके हैं, या नया जोड़ें: प्रदाता में <strong>Sign in to</strong> करें, कोई key पेस्ट करें, या GitHub के लिए अपना <strong>Personal access token</strong> पेस्ट करें।",
+      "<strong>What to bring in</strong> के नीचे रिपॉज़िटरी, प्रोजेक्ट, बोर्ड या टीम चुनें।",
+      "<strong>Add source</strong> चुनें। पहला सिंक शुरू होता है, और काम बोर्ड पर दिखने लगता है।"
+    ],
+    "after": [
+      "एक बोर्ड के एक से ज़्यादा स्रोत हो सकते हैं, और उसके अपने Nessie टिकट उनके साथ उसी पर रहते हैं।"
+    ]
+  },
+  "mapping": {
+    "title": "स्थितियाँ, फ़ील्ड और लोग मिलाएँ",
+    "text": [
+      "पहले सिंक के बाद स्रोत की सेटिंग्स दिखाती हैं कि Nessie को क्या मिला, और आप तय करते हैं कि हर हिस्सा कहाँ जाए:"
+    ],
+    "items": [
+      "<strong>States</strong>: प्रदाता की हर स्थिति किस कॉलम चरण की है। हर कॉलम के लिए एक <strong>Default</strong> चुनें, ताकि Nessie में कार्ड खिसकाने पर पता रहे कि कौन सी स्थिति लगानी है।",
+      "<strong>Fields</strong>: प्रदाता का हर फ़ील्ड आयात होगा या नहीं, जैसे लेबल के रूप में, या <strong>Not imported</strong>।",
+      "<strong>People</strong>: प्रदाता का कौन व्यक्ति Nessie में कौन है। जहाँ प्रदाता ईमेल पता साझा करता है, वहाँ लोग <strong>Matched by email</strong> होते हैं; बाकी को आप चुनें। जो <strong>Not linked</strong> रह जाता है, उसका नाम कार्ड पर प्रदाता से आता है।",
+      "<strong>Write mode</strong>: <strong>Read only</strong> नियंत्रण प्रदाता के पास रहने देता है, इसलिए ऐसा कोई भी खिसकाव जो टिकट का चरण बदले, अस्वीकार कर दिया जाता है। <strong>Read & write</strong> से बोर्ड पर खिसकाने पर प्रदाता में भी issue खिसकता है, उस खाते से जिसने उसे जोड़ा था।"
+    ]
+  },
+  "sync": {
+    "title": "इसे अद्यतन रखें",
+    "text": [
+      "हर स्रोत बताता है कि वह कैसे अद्यतन रहता है: <strong>Live updates</strong>, <strong>Checks every</strong> (हर कुछ मिनट में जाँच), या <strong>Manual sync only</strong>। <strong>Sync now</strong> तुरंत बदलाव लाता है। अगर कुछ गड़बड़ हो, तो स्रोत बताता है कि क्या हुआ और बगल में समाधान देता है: <strong>Reconnect</strong>, <strong>Connect as me</strong>, <strong>Edit the mapping below</strong> या <strong>Retry now</strong>। <strong>Pause</strong> और <strong>Resume</strong> सिंकिंग को रोकते और फिर शुरू करते हैं।"
+    ]
+  },
+  "watchers": {
+    "title": "जुड़ा काम बदलने पर लोगों को बताएँ",
+    "text": [
+      "<strong>Board settings…</strong> → <strong>Watchers</strong> उन लोगों को चुनता है जिन्हें तब अलर्ट मिलता है जब कोई जुड़ा टिकट पहली बार आयात होने के बाद प्रदाता में खिसकाया या किसी और को सौंपा जाता है। Nessie में किए गए बदलाव, और Nessie के अपने टिकट, उन्हें अलर्ट नहीं भेजते।"
+    ]
+  },
+  "linear": {
+    "title": "कई बोर्डों पर Linear टीमें",
+    "text": [
+      "Linear कनेक्शन पूरी टीम या चुने हुए Linear प्रोजेक्ट आयात कर सकता है, और हर प्रोजेक्ट को उसके अपने बोर्ड पर भेज सकता है, इसी प्रोजेक्ट में या किसी दूसरे में। इसे केवल वही व्यक्ति सेट कर सकता है जिसने Linear खाता जोड़ा था। उन बोर्डों पर कॉलम Linear संभालता है: उनके नाम, क्रम और नई स्थितियाँ Linear के अनुसार चलती हैं, और खिसकाने पर ठीक वही Linear स्थिति लगती है।"
+    ]
+  },
+  "remove": {
+    "title": "स्रोत हटाएँ",
+    "text": [
+      "स्रोत पर <strong>Remove</strong> चुनें। उसके टिकट सामान्य टिकटों की तरह बोर्ड पर बने रहते हैं और अपडेट होना बंद हो जाते हैं। प्रदाता में कुछ भी नहीं हटता।"
+    ]
+  },
+  "words": {
+    "title": "शब्दों का मतलब",
+    "items": [
+      "<strong>Ready</strong>: सिंक सामान्य रूप से चल रहा है।",
+      "<strong>Paused</strong>: जब तक कोई फिर से शुरू न करे, सिंक रुका है।",
+      "<strong>The provider stopped accepting this connection</strong>: <strong>Reconnect</strong> से फिर साइन इन करें।",
+      "<strong>Its account owner is no longer an active member</strong>: कोई और <strong>Connect as me</strong> से इसे जोड़े।",
+      "<strong>Something in its mapping needs a decision</strong>: किसी नई स्थिति या फ़ील्ड को जगह चाहिए।",
+      "<strong>Syncing keeps failing</strong>: <strong>Retry now</strong> आज़माएँ; अगर फिर भी विफल हो, तो प्रदाता में खाते की पहुँच जाँचें।"
+    ]
+  },
+  "good": {
+    "title": "जानने योग्य बातें",
+    "items": [
+      "जुड़ा टिकट प्रदाता की key और issue पर वापस जाने का लिंक दिखाता है।",
+      "केवल-पढ़ने वाले मोड में टिकट की स्थिति, असाइनी और शीर्षक प्रदाता के होते हैं। Nessie में लिखी टिप्पणियाँ Nessie में ही रहती हैं।",
+      "प्राथमिकता और कस्टम फ़ील्ड प्रदाता में वापस नहीं लिखे जाते।",
+      "GitHub Projects बोर्ड केवल पढ़ने के लिए होते हैं।",
+      "बोर्ड हटाते समय उसके स्रोतों को उसके टिकटों के साथ दूसरे बोर्ड पर ले जाने का विकल्प मिलता है; देखें <boards>बोर्ड और टिकट</boards>।"
+    ]
+  }
+}

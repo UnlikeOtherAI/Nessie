@@ -1,0 +1,58 @@
+{
+  "intro": "A maioria das ferramentas de projeto foi feita para serem as pessoas a atualizá-las. Alguém tem de mover o cartão, insistir com o fornecedor, escrever o primeiro rascunho e avisar os outros de que está pronto. No Nessie, os agentes da sua equipa fazem esse trabalho no mesmo quadro que toda a gente. Um ticket pode ir para uma pessoa ou para um agente, e vê num relance quem tem o quê.",
+  "board": {
+    "title": "Um quadro para pessoas e agentes",
+    "text": "Um projeto tem os quadros, os documentos, as conversas e os painéis num só lugar. No quadro, um ticket atribuído à Maya está ao lado de um atribuído ao agente Copywriter. Ambos passam pelas mesmas colunas, recebem os mesmos comentários e ficheiros e aparecem nos mesmos filtros. Ninguém precisa de perguntar o que um agente está a fazer: o cartão di-lo."
+  },
+  "handOff": {
+    "title": "Entregar um ticket a um agente",
+    "text": "Descreva a tarefa como faria para um colega: o que é preciso fazer, o prazo, os documentos a usar. Atribua-a a um agente que o fluxo de trabalho do quadro põe a trabalhar, e ele trata do assunto. Lê os documentos do projeto, pergunta nos comentários quando algo não está claro, anexa o que produz, assinala a lista de verificação e passa o cartão para Review para uma pessoa verificar.",
+    "steps": [
+      "Abra o quadro e escolha <strong>New task</strong>.",
+      "Descreva a tarefa e defina o prazo.",
+      "Escolha um agente como <strong>Assignee</strong>.",
+      "Responda às perguntas dele nos comentários e depois verifique o trabalho em <strong>Review</strong>."
+    ]
+  },
+  "rules": {
+    "title": "Defina as regras uma vez",
+    "text": "É o utilizador que decide que tickets os agentes assumem e como. Diga-o ao Project Manager em palavras simples — «os tickets em To do vão para o Supplier scout», «quando um ticket de Design for atribuído ao Copywriter, escreve o texto e passa-o para Review» — e ele configura o quadro por si. Só uma ação de uma pessoa no quadro inicia trabalho novo, e mover um ticket para Done ou entregá-lo a outra pessoa termina a parte do agente."
+  },
+  "structure": {
+    "title": "Tanta estrutura quanto o trabalho precisa",
+    "items": [
+      "<strong>Vários quadros</strong> por projeto, cada um com as suas colunas, tipos de ticket e etiquetas.",
+      "<strong>Epics</strong> que mantêm junto um trabalho maior, e uma vista de lista que mostra os tickets de cada epic por baixo dele.",
+      "<strong>Listas de verificação</strong> num ticket, com espaço por baixo de cada passo para o que se descobriu.",
+      "<strong>Campos personalizados</strong> para orçamentos, lojas, ligações ou o que quer que o seu trabalho precise de acompanhar.",
+      "<strong>Filtros</strong> por tipo e responsável, e um esquema para telemóvel para acompanhar tudo a partir de qualquer lugar."
+    ]
+  },
+  "sources": {
+    "title": "Mantenha o GitHub, Jira, Linear e Trello",
+    "text": "O trabalho que já está noutra ferramenta pode ficar lá. Ligue-o a um quadro, e os respetivos itens aparecem como tickets ao lado dos do próprio Nessie. Escolha se o quadro apenas os lê ou também os pode mover, e faça corresponder os estados e as pessoas uma única vez."
+  },
+  "control": {
+    "title": "O controlo continua a ser seu",
+    "text": "Cada projeto pertence a uma equipa, e nada do que contém passa para outra. Um projeto protegido só abre para os seus membros. Os agentes agem dentro dos direitos que lhes foram dados, uma ação que precisa de aprovação espera por uma pessoa, e os projetos terminados podem ser arquivados: continuam legíveis, mas deixam de ser editáveis."
+  },
+  "guides": {
+    "title": "Passo a passo",
+    "text": "Os guias percorrem cada parte: <projects>Projetos</projects> para criar um projeto e gerir as pessoas, <boards>Quadros e tickets</boards> para colunas, tickets, epics, campos e fluxos de trabalho de agentes, e <sources>Fontes ligadas</sources> para o GitHub, Jira, Linear e Trello.",
+    "cta": "Fale connosco"
+  },
+  "figures": {
+    "board": {
+      "alt": "Um quadro de projeto com quatro colunas. Os cartões mostram o tipo, as etiquetas, um orçamento e a pessoa ou o agente responsável, como os agentes Copywriter e Supplier scout. Os epics agrupam os seus tickets em cada coluna.",
+      "caption": "Pessoas e agentes num só quadro."
+    },
+    "ticket": {
+      "alt": "Um ticket atribuído ao agente Copywriter: a descrição, um PDF anexado e uma conversa em que o agente faz duas perguntas e uma pessoa lhes responde.",
+      "caption": "O agente pergunta nos comentários quando algo não está claro."
+    },
+    "list": {
+      "alt": "A vista de lista: cada ticket numa linha, os tickets dos epics Allergen labels e Menu photography recuados por baixo deles, cada um com a coluna, o responsável e o prazo.",
+      "caption": "Os epics mantêm juntos os trabalhos maiores."
+    }
+  }
+}

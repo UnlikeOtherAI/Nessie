@@ -1,0 +1,92 @@
+{
+  "purpose": {
+    "title": "接続ソースの役割",
+    "text": [
+      "仕事がすでに GitHub、Jira、Linear、Trello にあるなら、移す必要はありません。ボードに接続すれば、そのイシューが Nessie のチケットと並んでチケットとして表示され、人とエージェントが 1 つのボードで作業できます。ボードが読み取るだけにするか、変更もできるようにするかは、あなたが決めます。"
+    ]
+  },
+  "where": {
+    "title": "どこにあるか",
+    "items": [
+      "ボードで <strong>Configure</strong> → <strong>Board settings…</strong> → <strong>Connected sources</strong> を開きます。",
+      "ソースのあるボードでは、<strong>Configure</strong> に各ソースが <strong>Sync</strong> とともに表示され、最終更新日時もわかります。"
+    ]
+  },
+  "before": {
+    "title": "始める前に",
+    "items": [
+      "プロジェクトのメンバー、または組織のオーナーか管理者である必要があります。",
+      "その仕事を閲覧できる、プロバイダーのアカウントが必要です。同期はあなたとして実行されるため、ボードにはあなたのアカウントで見えるものが表示されます。",
+      "GitHub の場合は、<code>repo</code>、<code>read:project</code>、<code>read:org</code> のスコープを持つクラシックな個人アクセストークンを作成します。ライブ更新を使うには <code>admin:repo_hook</code> も追加します。これがない場合、Nessie は定期的に変更を確認します。"
+    ]
+  },
+  "connect": {
+    "title": "ソースを接続する",
+    "steps": [
+      "<strong>Board settings…</strong> → <strong>Connected sources</strong> を開き、<strong>Connect a source</strong> を選びます。",
+      "<strong>Account</strong> で、接続済みのアカウントを選ぶか、新たに接続します。プロバイダーに <strong>Sign in to</strong> でサインインする、キーを貼り付ける、GitHub なら <strong>Personal access token</strong> を貼り付ける方法があります。",
+      "<strong>What to bring in</strong> で、リポジトリ、プロジェクト、ボード、またはチームを選びます。",
+      "<strong>Add source</strong> を選びます。最初の同期が始まり、仕事がボードに表示されます。"
+    ],
+    "after": [
+      "1 つのボードに複数のソースを接続でき、ボード独自の Nessie チケットもそのまま並んで残ります。"
+    ]
+  },
+  "mapping": {
+    "title": "ステータス、フィールド、人を対応付ける",
+    "text": [
+      "最初の同期が終わると、ソースの設定に Nessie が見つけたものが表示されます。それぞれをどこに対応させるかを決めます。"
+    ],
+    "items": [
+      "<strong>States</strong>：プロバイダーの各ステータスを、どの列のステージに対応させるか。列ごとに <strong>Default</strong> を 1 つ選ぶと、Nessie でカードを移動したときにどのステータスを使うかが決まります。",
+      "<strong>Fields</strong>：プロバイダーの各フィールドを、たとえばラベルとして取り込むか、<strong>Not imported</strong> にするか。",
+      "<strong>People</strong>：プロバイダー側の誰が Nessie の誰にあたるか。プロバイダーがメールアドレスを共有している場合は <strong>Matched by email</strong> で対応付けられます。残りは自分で選びます。<strong>Not linked</strong> のままの人は、カード上でプロバイダーでの名前が表示されます。",
+      "<strong>Write mode</strong>：<strong>Read only</strong> ではプロバイダー側が主導権を持つため、チケットのステージを変える移動は拒否されます。<strong>Read & write</strong> では、ボード上での移動が、接続したアカウントでプロバイダーのイシューにも反映されます。"
+    ]
+  },
+  "sync": {
+    "title": "最新の状態に保つ",
+    "text": [
+      "各ソースには、どのように最新の状態を保つかが表示されます。<strong>Live updates</strong>、数分ごとの <strong>Checks every</strong>、または <strong>Manual sync only</strong> です。<strong>Sync now</strong> で変更をすぐに取得します。問題が起きると、ソースに内容が表示され、その横に解決策が示されます。<strong>Reconnect</strong>、<strong>Connect as me</strong>、<strong>Edit the mapping below</strong>、<strong>Retry now</strong> のいずれかです。<strong>Pause</strong> と <strong>Resume</strong> で同期を停止・再開できます。"
+    ]
+  },
+  "watchers": {
+    "title": "接続した仕事が変わったら知らせる",
+    "text": [
+      "<strong>Board settings…</strong> → <strong>Watchers</strong> で、通知を受け取る人を指定します。対象は、最初の取り込みのあとに、接続されたチケットがプロバイダー側で移動されたり担当者が変わったりした場合です。Nessie で行った変更や、Nessie 独自のチケットでは通知は送られません。"
+    ]
+  },
+  "linear": {
+    "title": "複数のボードにまたがる Linear のチーム",
+    "text": [
+      "Linear の接続では、チーム全体、または選んだ Linear プロジェクトを取り込み、プロジェクトごとに専用のボードへ送れます。送り先はこのプロジェクトでも別のプロジェクトでもかまいません。設定できるのは、Linear アカウントを接続した本人だけです。そうしたボードでは列を Linear が管理します。列の名前、順序、新しいステータスは Linear に従い、移動には Linear の正確なステータスが使われます。"
+    ]
+  },
+  "remove": {
+    "title": "ソースを削除する",
+    "text": [
+      "ソースの <strong>Remove</strong> を選びます。そのチケットは通常のチケットとしてボードに残り、更新されなくなります。プロバイダー側では何も削除されません。"
+    ]
+  },
+  "words": {
+    "title": "用語の意味",
+    "items": [
+      "<strong>Ready</strong>：正常に同期しています。",
+      "<strong>Paused</strong>：誰かが再開するまで同期が停止しています。",
+      "<strong>The provider stopped accepting this connection</strong>：<strong>Reconnect</strong> でサインインし直してください。",
+      "<strong>Its account owner is no longer an active member</strong>：ほかの人が <strong>Connect as me</strong> で接続し直します。",
+      "<strong>Something in its mapping needs a decision</strong>：新しいステータスやフィールドの対応先を決める必要があります。",
+      "<strong>Syncing keeps failing</strong>：<strong>Retry now</strong> を試してください。それでも失敗する場合は、プロバイダーでアカウントのアクセス権を確認してください。"
+    ]
+  },
+  "good": {
+    "title": "知っておくと便利なこと",
+    "items": [
+      "接続されたチケットには、プロバイダーのキーと、元のイシューへのリンクが表示されます。",
+      "読み取り専用モードでは、チケットのステータス、担当者、タイトルはプロバイダーが管理します。Nessie で書いたコメントは Nessie に残ります。",
+      "優先度とカスタムフィールドはプロバイダーに書き戻されません。",
+      "GitHub Projects のボードは読み取り専用です。",
+      "ボードを削除するときは、チケットと一緒にソースを別のボードへ移すこともできます。<boards>ボードとチケット</boards>をご覧ください。"
+    ]
+  }
+}

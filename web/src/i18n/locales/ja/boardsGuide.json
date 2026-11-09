@@ -1,0 +1,254 @@
+{
+  "purpose": {
+    "title": "ボードの役割",
+    "text": [
+      "ボードは、プロジェクトの仕事を列に並んだチケットとして表示します。何が待ち状態で、何が進んでいて、何が止まっているかが誰にでもわかります。チケットは 1 つの仕事で、責任を持つ人またはエージェントが 1 人います。説明、ファイル、コメント、チェックリストなど、その仕事に関するものはすべてチケットにまとまっています。"
+    ]
+  },
+  "where": {
+    "title": "どこにあるか",
+    "items": [
+      "<strong>Projects</strong> でプロジェクトを展開し、<strong>Boards</strong> を選びます。その下に各ボードが並び、プロジェクトのデフォルトボードが最初に開きます。",
+      "スマートフォンでは、プロジェクトを開くと、ボードの上部に帯状にボードが並びます。",
+      "<strong>Create new</strong> → <strong>Ticket</strong> を使うと、アプリのどこからでも任意のプロジェクトとボードにチケットを追加できます。",
+      "チケットをタイトルで検索すると、そのチケットがボード上で開きます。"
+    ]
+  },
+  "before": {
+    "title": "始める前に",
+    "text": [
+      "プロジェクトが必要です。<projects>プロジェクト</projects>をご覧ください。プロジェクトを開ける人は誰でもそのボードを読めます。ボード、列、タイプ、ラベル、フィールドを変更できるのは、プロジェクトのメンバーと、組織のオーナーおよび管理者です。"
+    ]
+  },
+  "boards": {
+    "title": "ボード",
+    "text": [
+      "1 つのプロジェクトに複数のボードを持てます。たとえばチームごと、仕事の種類ごとに 1 つずつです。各ボードには独自の列、チケットタイプ、ラベルがあり、そのボードに置かれたチケットだけが表示されます。"
+    ]
+  },
+  "createBoard": {
+    "title": "ボードを作成する",
+    "steps": [
+      "Projects 一覧で、<strong>Boards</strong> の横の <strong>+</strong> を選びます。任意のボードの <strong>Configure</strong> → <strong>New board…</strong>、またはプロジェクトの <strong>Settings</strong> → <strong>Boards</strong> にある <strong>New board</strong> からも作成できます。",
+      "<strong>Name</strong> を入力し、必要ならアイコンを選びます。このアイコンが Projects 一覧でのボードの表示になります。",
+      "<strong>Columns</strong> で、デフォルトの列から始めるか、ほかのボードの列をコピーします。",
+      "<strong>Create board</strong> を選びます。新しいボードが開きます。"
+    ]
+  },
+  "boardSettings": {
+    "title": "ボードの設定",
+    "text": [
+      "ボードを開き、<strong>Configure</strong> → <strong>Board settings…</strong> を選びます。タブは <strong>General</strong>、<strong>Columns</strong>、<strong>Watchers</strong>、<strong>Labels</strong>、<strong>Types</strong>、<strong>Connected sources</strong> です。<strong>General</strong> では、ボードの名前やアイコンを変更したり、<strong>Make default</strong> を選んでプロジェクトを開いたときに表示されるボードにしたりできます。"
+    ]
+  },
+  "columns": {
+    "title": "列",
+    "text": [
+      "各列はいずれかのステージに属します。<strong>To do</strong>、<strong>In progress</strong>、<strong>Review</strong>、<strong>Done</strong> のいずれかです。チケットのステータスはこのステージに従うため、列の名前を何にしても、エージェントや承認はそのまま機能します。"
+    ],
+    "steps": [
+      "<strong>Board settings…</strong> → <strong>Columns</strong> を開きます。",
+      "列を追加するには、<strong>Add column</strong> の横に名前を入力してステージを選び、<strong>Add column</strong> を選びます。絵文字は任意です。",
+      "列の名前は、名前を編集すれば変わります。矢印で移動し、横のメニューでステージを変更します。",
+      "<strong>Delete</strong> で列を削除します。その列のチケットは同じステージの最初の列に移り、仕事が消えることはありません。"
+    ]
+  },
+  "removeBoard": {
+    "title": "ボードをアーカイブ・移動・削除する",
+    "text": [
+      "<strong>Board settings…</strong> → <strong>General</strong> で <strong>Delete board</strong> を選び、チケットをどうするかを決めます。"
+    ],
+    "items": [
+      "<strong>Archive board</strong>：ボードとチケットを読み取り専用のアーカイブとして <strong>Settings</strong> → <strong>Boards</strong> → <strong>Archived boards</strong> に残し、同期と予定された作業を停止します。",
+      "<strong>Move to another board</strong>：すべてのチケットと接続ソースを、ステータスを保ったまま選んだボードに移し、このボードを削除します。",
+      "<strong>Delete all tickets</strong>：2 回目の確認のあと、ボードとそのすべてのチケットをコメントも含めて削除します。GitHub、Jira、Linear、Trello のイシューには影響しません。"
+    ],
+    "after": [
+      "プロジェクトには常に少なくとも 1 つのボードが残ります。デフォルトボードを削除するときは、同時に新しいデフォルトを選びます。"
+    ]
+  },
+  "views": {
+    "title": "表示とフィルター",
+    "text": [
+      "ボード上部のコントロールで変わるのは表示だけで、仕事そのものは変わりません。設定はアドレスに記録されるので、共有したリンクを開くと同じ表示になります。"
+    ],
+    "items": [
+      "<strong>Configure</strong> → <strong>Cards</strong>、<strong>Lines</strong>、<strong>List</strong>。Cards はチケットを列の中に表示します。Lines はカードごとに 1 行で表示します。List はすべてのチケットを 1 つの一覧にまとめ、各エピックのチケットをその下に並べます。<strong>Collapse all</strong> と <strong>Expand all</strong> でエピックを折りたたんだり広げたりできます。",
+      "タイプフィルター（<strong>All types</strong>）では、1 つのチケットタイプ、または <strong>No type</strong> のチケットを表示できます。",
+      "担当者フィルター（<strong>All assignees</strong>）では、<strong>My issues</strong>、<strong>Unassigned</strong>、または特定の人やエージェントのチケットを表示できます。",
+      "<strong>Configure</strong> → <strong>Show archived</strong> で、キャンセル、失敗、アーカイブされた仕事の列が最後に追加されます。"
+    ]
+  },
+  "tickets": {
+    "title": "チケット"
+  },
+  "createTicket": {
+    "title": "チケットを作成する",
+    "steps": [
+      "ボードで <strong>New task</strong> を選びます。ほかの場所からは <strong>Create new</strong> → <strong>Ticket</strong> を使い、プロジェクトとボードを選びます。",
+      "<strong>Title</strong> を入力します。ほかはすべて任意です。<strong>Excerpt</strong>、<strong>Description</strong>（画像を貼り付けたりドロップしたりできます）、<strong>Type</strong>、<strong>Epic</strong>、<strong>Priority</strong>、<strong>Assignee</strong>、<strong>Deadline</strong>、<strong>Labels</strong>、それにカスタムフィールドがあります。",
+      "<strong>Create task</strong> を選びます。チケットがボードの最初の列に表示されます。"
+    ],
+    "after": [
+      "チケットを作成する前にダイアログを閉じても、下書きは次回のために保存されます。"
+    ]
+  },
+  "assign": {
+    "title": "人またはエージェントに割り当てる",
+    "text": [
+      "チケットを開いて <strong>Assignee</strong> を選びます。一覧には人とエージェントの両方が表示されます。人に割り当てると、プロジェクトの概要ページの <strong>Your work</strong> にそのチケットが表示され、<strong>Boards</strong> の件数にも含まれます。エージェントは、ボードにそのチケット用のワークフローがあると作業を始めます。<agents>ボード上のエージェント</agents>をご覧ください。"
+    ]
+  },
+  "moveTicket": {
+    "title": "チケットを移動する",
+    "text": [
+      "カードを別の列にドラッグするか、チケットの <strong>Column</strong> を変更します。チケットのステータスは列のステージに従います。カードを別のカードの上にドラッグすると、両方が 1 つのエピックにまとまります。"
+    ]
+  },
+  "ticketDetails": {
+    "title": "コメント、ファイル、ドキュメント、ラベル",
+    "text": [
+      "カードをクリックすると開きます。各フィールドは変更した時点で保存されます。"
+    ],
+    "items": [
+      "<strong>Comments</strong>：下部の入力欄に書き、<strong>Post</strong> を選びます。<strong>Attach</strong> でファイルをドキュメントまたは添付ファイルとして追加できます。自分のコメントは、そのメニューから編集や削除ができます。",
+      "<strong>Attachments</strong>：<strong>Upload file</strong> を使うか、一覧にファイルをドロップします。ファイルを削除すると、あなたの名前と任意の理由とともに「削除済み」と記録されます。ダウンロードは引き続き可能です。",
+      "<strong>Documents</strong>：プロジェクトの Docs にあるドキュメントやフォルダーをリンクする、ファイルをアップロードする、あるいはチケット専用の <strong>New note</strong> や <strong>New spreadsheet</strong> を作成できます。",
+      "<strong>Labels</strong>：既存のラベルを選ぶか、新しい名前を入力して作成します。<strong>Manage labels…</strong> でボードのラベル設定が開きます。"
+    ]
+  },
+  "checklist": {
+    "title": "チェックリスト",
+    "text": [
+      "チェックリストはチケットをいくつかのステップに分け、それぞれにわかったことを書く欄を設けます。チケットに取り組む人やエージェントは、進めながらステップにチェックを入れていきます。"
+    ],
+    "steps": [
+      "チケットを開き、<strong>Checklist</strong> タブを選びます。",
+      "チェックリストにタイトルを付け、<strong>Create checklist</strong> を選びます。",
+      "各ステップを入力して <strong>Add step</strong> を選びます。<strong>Edit step</strong> で手順の説明を追加でき、矢印で並べ替え、<strong>Remove</strong> でステップを削除します。",
+      "終わったステップにはチェックを入れ、その下に結果を書きます。"
+    ]
+  },
+  "finish": {
+    "title": "完了・アーカイブ・キャンセル",
+    "items": [
+      "チケットは <strong>Done</strong> の列に入ると完了です。",
+      "<strong>Configure</strong> → <strong>Archive all done</strong> または <strong>Archive older than a week</strong> で、完了したチケットを Done から片付けられます。完了扱いのまま、<strong>Show archived</strong> で再び表示され、そこで <strong>Unarchive</strong> を選ぶと元に戻ります。",
+      "チケット下部の <strong>Cancel task</strong> で、チケットをボードから外せます。キャンセルされたチケットや失敗したチケットは <strong>Restore</strong> で戻せます。"
+    ]
+  },
+  "types": {
+    "title": "チケットタイプとエピック",
+    "text": [
+      "チケットタイプは、そのチケットが何であるかを表します。バグ、機能、デザイン作業などです。タイプはボードごとにあり、新しいボードには Bug、Feature、Epic が最初から用意されています。<strong>Board settings…</strong> → <strong>Types</strong> で管理します。<strong>New type</strong> で名前、色、マークを指定して追加でき、各タイプは名前の変更、色の変更、並べ替え、削除ができます。タイプを削除するときは、そのチケットを代わりにどのタイプにするかを尋ねられます。"
+    ]
+  },
+  "epics": {
+    "title": "エピック",
+    "text": [
+      "エピックは、同じボード上のほかのチケットをまとめるチケットです。大きな仕事をひとまとまりとして追えます。タイプは通常のチケットかエピックのどちらかで、タイプを作成するときに選びます。"
+    ],
+    "items": [
+      "チケットをエピックに入れるには、チケットで <strong>Epic</strong> を選ぶか、カードをエピックのカードの上にドラッグします。",
+      "エピックには <strong>Tickets in this epic</strong> と、そのうち完了した数が表示されます。<strong>Add ticket</strong> でエピック内に新しいチケットを作成し、<strong>Add existing…</strong> でボード上の既存のチケットを取り込めます。",
+      "エピックをほかのエピックの中に入れることはできません。"
+    ]
+  },
+  "labels": {
+    "title": "ラベル",
+    "text": [
+      "ラベルはチケットを分類するためのタグです。店舗、顧客、チームなどに使えます。ラベルはボードに属します。チケットから追加するか、<strong>Board settings…</strong> → <strong>Labels</strong> の <strong>New label</strong> で追加します。そこで各ラベルの名前の変更、色の変更、削除ができます。"
+    ]
+  },
+  "fields": {
+    "title": "カスタムフィールド",
+    "text": [
+      "カスタムフィールドには、タイトル、優先度、期限以外にチケットで必要な情報を記録します。予算、店舗、リンクなどです。フィールドはプロジェクトに属するので、チケットはどのボードでも同じフィールドを持ちます。"
+    ],
+    "steps": [
+      "プロジェクトの <strong>Settings</strong> → <strong>Fields</strong> を開くか、任意のチケットで <strong>Manage fields…</strong> を選びます。",
+      "<strong>Add field</strong> の横に名前を入力し、タイプ（<strong>Text</strong>、<strong>Number</strong>、<strong>Date</strong>、<strong>Link</strong>、<strong>Choice</strong>、<strong>Multiple choice</strong>、<strong>Person</strong>）を選んで、<strong>Add field</strong> を選びます。",
+      "選択肢のフィールドでは、選択肢を追加します。<strong>Show on card</strong> をオンにすると、ボード上で値が見えます。"
+    ],
+    "after": [
+      "フィールドのタイプは作成後に変更できません。その場合は新しいフィールドを追加してください。フィールドを削除すると、プロジェクト内のすべてのチケットからその値が消えます。"
+    ]
+  },
+  "agents": {
+    "title": "ボード上のエージェント",
+    "text": [
+      "エージェントは人と同じようにチケットに取り組みます。チケットとプロジェクトのドキュメントを読み、コメントし、作ったものを添付し、チェックリストにチェックを入れ、カードを移動します。エージェントが動き出すきっかけは、ボードのワークフローです。これは普段の言葉で一度書くだけです。",
+      "コーディングなど、あなたのコンピューターで実行されるチケットの作業については、<development>開発</development>をご覧ください。"
+    ]
+  },
+  "projectManager": {
+    "title": "Project Manager でワークフローを設定する",
+    "steps": [
+      "ボードを開き、<strong>Configure</strong> → <strong>Board settings…</strong> を選びます。",
+      "<strong>General</strong> の <strong>Project Manager</strong> で <strong>Set up with Project Manager</strong> を選びます。Project Manager との非公開の会話が開きます。Project Manager はすでにそのボードを把握しています。",
+      "どのチケットをエージェントに任せ、どう進めるかを伝えます。たとえば「Design チケットが Copywriter に割り当てられたら、コピーを書いて Review に移す」や「このボードで To do に入ったチケットはすべて Supplier scout に回す」のように伝えます。",
+      "Project Manager がワークフローを設定し、何を保存したかを知らせます。"
+    ],
+    "after": [
+      "エージェントがチケットを引き受ける列には、<strong>Agent workflow</strong> とエージェントの名前が表示されます。エージェントが作業中のカードにはその旨が表示され、チケットにはエージェントの進捗が表示されます。チケットを Done に移すか、別の担当者に割り当てると、そのチケットでのエージェントの作業は終わります。新しい作業を始めるのは、ボード上での人の操作だけです。エージェントが自分から作業を始めることはありません。"
+    ]
+  },
+  "words": {
+    "title": "用語の意味",
+    "items": [
+      "<strong>To do</strong>、<strong>In progress</strong>、<strong>Review</strong>、<strong>Done</strong>：列が属することのできる 4 つのステージ。",
+      "<strong>Priority</strong>：<strong>Low</strong>、<strong>Medium</strong>、<strong>High</strong>、<strong>Urgent</strong> のいずれか。",
+      "<strong>Default</strong> ボード：プロジェクトを開いたときに表示されるボード。ボードを指定せずに作成されたチケットもここに入ります。",
+      "<strong>Archived</strong>：Done から片付けられた完了済みの仕事、または読み取り専用で残されたボード。",
+      "<strong>Awaiting approval</strong>：エージェントが、次へ進む前にステップの承認を人に求めている状態。"
+    ]
+  },
+  "good": {
+    "title": "知っておくと便利なこと",
+    "items": [
+      "ボードには最大 500 件のチケットが、更新の新しい順に表示されます。それより多い場合はその旨が表示されます。",
+      "チケットはキャンセルまたはアーカイブするもので、1 件ずつ削除はしません。ボードのチケットをまとめて削除するのは、<strong>Delete board</strong> の選択肢の 1 つです。",
+      "チケットは自分のボードに留まります。すべてのチケットを別のボードに移すには、ボードを削除するときに <strong>Move to another board</strong> を使います。",
+      "ラベルとタイプはボードに属し、カスタムフィールドはプロジェクト全体に属します。",
+      "GitHub、Jira、Linear、Trello の仕事をボードに表示することもできます。<sources>GitHub、Jira、Linear、Trello を接続する</sources>をご覧ください。"
+    ]
+  },
+  "figures": {
+    "board": {
+      "alt": "Launch board というボード。To do、In progress、Review、Done の 4 列があります。カードにはタイプ、ラベル、予算、担当者（人、または Copywriter などのエージェント）、コメント数、期限が表示されています。Menu photography などのエピックが、各列でそのチケットをまとめています。",
+      "caption": "Cards 表示のボード。エピックが各列でチケットをまとめています。"
+    },
+    "phone": {
+      "alt": "同じボードをスマートフォンで表示したところ。ボード名、New task、2 つのボードが並ぶ帯、To do 列のカードがあります。",
+      "caption": "スマートフォンでは、ボードは上部の帯に並びます。"
+    },
+    "newBoard": {
+      "alt": "New board ダイアログ。Name フィールドとアイコン、Start with the default columns に設定された Columns の選択、Create board ボタンがあります。",
+      "caption": "ボードの作成。"
+    },
+    "columns": {
+      "alt": "ボード設定の Columns タブ。To do、In progress、Review、Done があり、それぞれに絵文字、名前、ステージ、Delete があります。列を追加する行もあります。",
+      "caption": "Board settings → Columns。"
+    },
+    "list": {
+      "alt": "List 表示。各チケットが 1 行で、タイプ、列、担当者、優先度、期限とともに並んでいます。エピック Allergen labels と Menu photography のチケットは、その下に字下げされています。",
+      "caption": "List 表示では、各エピックのチケットがその下に並びます。"
+    },
+    "ticket": {
+      "alt": "開いたチケット Write the menu descriptions。タイトル、抜粋、説明、ドキュメント、添付された PDF、Maya、Copywriter エージェント、Tom のコメントがあり、右側にタイプ、エピック、優先度、担当者 Copywriter、期限、列、ラベル、カスタムフィールドがあります。",
+      "caption": "エージェントに割り当てられたチケットと、それについての会話。"
+    },
+    "checklist": {
+      "alt": "チケットの Checklist タブ。タイトルは Menu copy で、4 つのステップがあり、最初の 2 つにはチェックが入り、わかったことのメモが付いています。",
+      "caption": "2 つのステップが完了したチェックリスト。"
+    },
+    "fields": {
+      "alt": "プロジェクトのカスタムフィールド。数値の Budget (€)、Harbour Street、Old Town、Both shops を選択肢に持つ Shop、リンクの Recipe sheet があり、それぞれに Show on card スイッチがあります。",
+      "caption": "Settings → Fields。"
+    },
+    "projectManager": {
+      "alt": "ボード設定の General タブ。ボード名、アイコン、これがデフォルトボードであるという表示、Set up with Project Manager ボタンのある Project Manager セクション、Delete board があります。",
+      "caption": "Board settings → General。Project Manager はここにあります。"
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "intro": "Väčšina projektových nástrojov vznikla s tým, že ich aktualizujú ľudia. Niekto musí presunúť kartu, súriť dodávateľa, napísať prvý návrh a dať ostatným vedieť, že je hotový. V Nessie túto prácu robia agenti vo vašom tíme, na tej istej nástenke ako všetci ostatní. Tiket môže ísť osobe alebo agentovi a vy na prvý pohľad vidíte, kto má čo na starosti.",
+  "board": {
+    "title": "Jedna nástenka pre ľudí aj agentov",
+    "text": "Projekt má svoje nástenky, dokumenty, konverzácie a dashboardy na jednom mieste. Na nástenke stojí tiket, ktorý rieši Maya, vedľa tiketu priradeného agentovi Copywriter. Oba prechádzajú tými istými stĺpcami, zbierajú tie isté komentáre a súbory a zobrazujú sa v tých istých filtroch. Nikto sa nemusí pýtať, čo agent robí: karta to povie."
+  },
+  "handOff": {
+    "title": "Odovzdajte tiket agentovi",
+    "text": "Zadanie opíšte tak, ako by ste ho opísali kolegovi: čo treba urobiť, termín, s akými dokumentmi pracovať. Priraďte ho agentovi, ktorého pracovný postup nástenky zapája do práce, a on sa do toho pustí. Prečíta si dokumenty projektu, v komentároch sa opýta, keď niečo nie je jasné, priloží, čo vytvorí, odškrtne kontrolný zoznam a presunie kartu do Review, aby ju skontroloval človek.",
+    "steps": [
+      "Otvorte nástenku a vyberte <strong>New task</strong>.",
+      "Opíšte zadanie a nastavte termín.",
+      "Ako <strong>Assignee</strong> vyberte agenta.",
+      "Odpovedzte na jeho otázky v komentároch a potom skontrolujte jeho prácu v <strong>Review</strong>."
+    ]
+  },
+  "rules": {
+    "title": "Nastavte pravidlá raz",
+    "text": "Vy rozhodujete, ktoré tikety si agenti berú a ako. Povedzte to Project Manager bežnými slovami — „tikety v To do idú agentovi Supplier scout“, „keď sa tiket Design priradí agentovi Copywriter, napíš text a presuň ho do Review“ — a on vám nástenku nastaví. Novú prácu spustí len úkon človeka na nástenke a presun tiketu do Done alebo jeho odovzdanie niekomu inému ukončí úlohu agenta."
+  },
+  "structure": {
+    "title": "Toľko štruktúry, koľko práca potrebuje",
+    "items": [
+      "<strong>Viac násteniek</strong> v projekte, každá s vlastnými stĺpcami, typmi tiketov a štítkami.",
+      "<strong>Epicy</strong>, ktoré držia pohromade väčšiu prácu, a zobrazenie zoznamu, ktoré ukazuje tikety každého epicu pod ním.",
+      "<strong>Kontrolné zoznamy</strong> na tikete s miestom pod každým krokom na zistenia.",
+      "<strong>Vlastné polia</strong> pre rozpočty, obchody, odkazy alebo čokoľvek, čo vaša práca potrebuje sledovať.",
+      "<strong>Filtre</strong> podľa typu a riešiteľa a rozloženie pre telefón, aby ste mali prehľad odkiaľkoľvek."
+    ]
+  },
+  "sources": {
+    "title": "Ponechajte si GitHub, Jira, Linear a Trello",
+    "text": "Práca, ktorá už je v inom nástroji, tam môže zostať. Pripojte ju k nástenke a jej položky sa zobrazia ako tikety vedľa vlastných tiketov Nessie. Vyberte, či ich nástenka len číta, alebo ich môže aj presúvať, a raz priraďte stavy a ľudí."
+  },
+  "control": {
+    "title": "Kontrola zostáva vo vašich rukách",
+    "text": "Každý projekt patrí jednému tímu a nič z neho neprechádza do iného. Chránený projekt sa otvorí len jeho členom. Agenti konajú v rámci práv, ktoré dostali, úkon, ktorý vyžaduje schválenie, čaká na človeka, a dokončené projekty sa dajú archivovať: zostanú čitateľné, ale už sa nedajú upravovať."
+  },
+  "guides": {
+    "title": "Krok za krokom",
+    "text": "Návody prechádzajú každú časť: <projects>Projekty</projects> o vytvorení projektu a správe jeho ľudí, <boards>Nástenky a tikety</boards> o stĺpcoch, tiketoch, epicoch, poliach a pracovných postupoch agentov a <sources>Pripojené zdroje</sources> o GitHub, Jira, Linear a Trello.",
+    "cta": "Ozvite sa nám"
+  },
+  "figures": {
+    "board": {
+      "alt": "Projektová nástenka so štyrmi stĺpcami. Karty zobrazujú typ, štítky, rozpočet a zodpovednú osobu alebo agenta, napríklad agentov Copywriter a Supplier scout. Epicy zoskupujú svoje tikety v každom stĺpci.",
+      "caption": "Ľudia a agenti na jednej nástenke."
+    },
+    "ticket": {
+      "alt": "Tiket priradený agentovi Copywriter: popis, priložený PDF a konverzácia, v ktorej agent kladie dve otázky a človek na ne odpovedá.",
+      "caption": "Keď niečo nie je jasné, agent sa opýta v komentároch."
+    },
+    "list": {
+      "alt": "Zobrazenie zoznamu: každý tiket na jednom riadku, tikety epicov Allergen labels a Menu photography odsadené pod nimi, každý so stĺpcom, riešiteľom a termínom.",
+      "caption": "Epicy držia väčšiu prácu pohromade."
+    }
+  }
+}

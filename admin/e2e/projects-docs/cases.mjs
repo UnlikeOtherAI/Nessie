@@ -6,7 +6,9 @@ const T = 'db000000-0000-4000-8000-000000000001'
 const dialog = async (page) => {
   const box = await page.getByRole('dialog').last().boundingBox()
   const pad = 32
-  return { height: box.height + 2 * pad, width: box.width + 2 * pad, x: Math.max(0, box.x - pad), y: Math.max(0, box.y - pad) }
+  return {
+    height: box.height + 2 * pad, width: box.width + 2 * pad, x: Math.max(0, box.x - pad), y: Math.max(0, box.y - pad),
+  }
 }
 const top = (height) => async () => ({ height, width: 1280, x: 0, y: 0 })
 const project = (path = '') => ({ path: `/projects/${P}${path}` })

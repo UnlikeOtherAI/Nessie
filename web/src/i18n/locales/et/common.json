@@ -46,6 +46,10 @@
           "label": "Brauseritega agendid",
           "summary": "Logige konto korra sisse; agendid töötavad igal veebisaidil, olgu ühendust või mitte."
         },
+        "projectManagement": {
+          "label": "Projektijuhtimine",
+          "summary": "Tahvlid ja piletid, kus inimesed ja agendid töötavad kõrvuti."
+        },
         "industries": {
           "label": "Tegevusalad",
           "summary": "Põgenemistoad, restoranid, arhitektid, ehitajad, pruulikojad ja palju muud."
@@ -95,6 +99,7 @@
       "crm": "CRM ja kliendikanalid",
       "employees": "Digitaalsed töötajad",
       "browsers": "Brauseritega agendid",
+      "projectManagement": "Projektijuhtimine",
       "industries": "Tegevusalad"
     },
     "documentation": {
@@ -143,10 +148,30 @@
       "title": "Agendid, kes kasutavad brauserit nagu igaüks teine",
       "summary": "Logige konto korra sisse ja agendid töötavad igal veebisaidil, mida teie ettevõte kasutab, olgu ühendust või mitte."
     },
+    "projectManagement": {
+      "navLabel": "Projektijuhtimine",
+      "title": "Projektijuhtimine, kus agendid on tahvlil",
+      "summary": "Tahvlid ja piletid, kus inimesed ja agendid töötavad kõrvuti, iga töö on nähtav ja iga reegel on kirjas lihtsate sõnadega."
+    },
     "siteAgents": {
       "navLabel": "Saidiagendi seadistus",
       "title": "Saidiagendi tööriistakast",
       "summary": "Kuidas digitaalne töötaja paigaldatakse: päritolu, skript, see, mida tohib teha, ja see, kes maksab tema AI-kasutuse eest."
+    },
+    "projectsGuide": {
+      "navLabel": "Projektid",
+      "title": "Projektid",
+      "summary": "Looge projekt, valige, kes seda näeb, ja hoidke selle töö, dokumendid ja vestlused ühes kohas."
+    },
+    "boardsGuide": {
+      "navLabel": "Tahvlid ja piletid",
+      "title": "Tahvlid ja piletid",
+      "summary": "Korraldage projekti töö tahvliteks, veergudeks ja piletiteks ning andke pileteid inimestele või agentidele."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "Ühendatud allikad",
+      "title": "GitHubi, Jira, Lineari või Trello ühendamine",
+      "summary": "Tooge töö GitHubist, Jirast, Linearist või Trellost projekti tahvlile ja valige, kas Nessie saab seda muuta."
     },
     "installation": {
       "navLabel": "Paigaldus",

@@ -129,7 +129,9 @@ const nameOf = (who: Who) => who.agent
   ? agents.find((item) => item.id === who.agent)?.name ?? null
   : users.find((item) => item.id === who.user)?.displayName ?? null
 
-const ticket = (n: number, title: string, typeName: string | null, status: Status, who: Who, extra: Record<string, unknown> = {}) => ({
+const ticket = (
+  n: number, title: string, typeName: string | null, status: Status, who: Who, extra: Record<string, unknown> = {},
+) => ({
   id: taskId(n), organizationId: ORG, projectId: PROJECT, boardId: BOARD, iterationId: null, storyPoints: null,
   fieldValues: {}, externalLink: null, agentId: null, parentTaskId: null, parentPosition: null,
   type: typeName ? typeSummary(typeName) : null, runId: null, status, priority: 'medium', dueDate: null, archivedAt: null,
@@ -221,7 +223,8 @@ export const channels = [
   { id: CHANNEL, label: 'spring-menu', name: 'spring-menu', type: 'standard', visibility: 'public', projectId: PROJECT,
     teamName: null, unreadCount: 2, systemChannelType: null, archivedAt: null, lastMessageAt: recent(1) },
   { id: 'd6000000-0000-4000-8000-000000000002', label: 'kitchen', name: 'kitchen', type: 'standard', visibility: 'public',
-    projectId: PROJECT, teamName: null, unreadCount: 0, systemChannelType: null, archivedAt: null, lastMessageAt: recent(4) },
+    projectId: PROJECT, teamName: null, unreadCount: 0, systemChannelType: null, archivedAt: null,
+    lastMessageAt: recent(4) },
 ]
 
 const SPACE = 'df000000-0000-4000-8000-000000000001'

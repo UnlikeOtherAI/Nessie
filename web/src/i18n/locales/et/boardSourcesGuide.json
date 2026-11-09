@@ -1,0 +1,92 @@
+{
+  "purpose": {
+    "title": "Milleks ühendatud allikad on",
+    "text": [
+      "Kui teie töö on juba GitHubis, Jiras, Linearis või Trellos, ei pea te seda ümber kolima. Ühendage see tahvliga ja selle probleemid ilmuvad sinna piletitena Nessie omade kõrvale, nii et inimesed ja agendid töötavad ühelt tahvlilt. Teie otsustate, kas tahvel ainult loeb neid või saab neid ka muuta."
+    ]
+  },
+  "where": {
+    "title": "Kust need leida",
+    "items": [
+      "Tahvlil: <strong>Configure</strong> → <strong>Board settings…</strong> → <strong>Connected sources</strong>.",
+      "Allikatega tahvlil loetleb <strong>Configure</strong> ka iga allika koos valikuga <strong>Sync</strong> ja ütleb, millal see viimati uuenes."
+    ]
+  },
+  "before": {
+    "title": "Enne alustamist",
+    "items": [
+      "Peate olema projekti liige või organisatsiooni omanik või administraator.",
+      "Teil on vaja teenusepakkuja kontot, mis näeb seda tööd. Sünkroonimine toimub teie nimel, nii et tahvel näitab seda, mida teie konto näeb.",
+      "GitHubi jaoks looge klassikaline isiklik juurdepääsuluba (personal access token) õigustega <code>repo</code>, <code>read:project</code> ja <code>read:org</code>. Reaalajas uuenduste jaoks lisage <code>admin:repo_hook</code>; ilma selleta kontrollib Nessie muudatusi korrapäraselt."
+    ]
+  },
+  "connect": {
+    "title": "Allika ühendamine",
+    "steps": [
+      "Avage <strong>Board settings…</strong> → <strong>Connected sources</strong> ja valige <strong>Connect a source</strong>.",
+      "Valige jaotises <strong>Account</strong> juba ühendatud konto või ühendage uus: valige <strong>Sign in to</strong> ja logige teenusepakkuja juurde sisse, kleepige võti või GitHubi puhul kleepige oma <strong>Personal access token</strong>.",
+      "Valige jaotises <strong>What to bring in</strong> hoidla, projekt, tahvel või meeskond.",
+      "Valige <strong>Add source</strong>. Algab esimene sünkroonimine ja töö ilmub tahvlile."
+    ],
+    "after": [
+      "Tahvlil võib olla rohkem kui üks allikas ja selle enda Nessie piletid jäävad nende kõrvale alles."
+    ]
+  },
+  "mapping": {
+    "title": "Olekute, väljade ja inimeste sobitamine",
+    "text": [
+      "Pärast esimest sünkroonimist näitavad allika seaded, mida Nessie leidis, ja teie otsustate, kuhu iga osa läheb:"
+    ],
+    "items": [
+      "<strong>States</strong>: millisesse veeru etappi kuulub iga teenusepakkuja olek. Valige iga veeru jaoks üks <strong>Default</strong>, et kaardi liigutamisel Nessies oleks teada, millist olekut kasutada.",
+      "<strong>Fields</strong>: kas iga teenusepakkuja välja imporditakse, näiteks siltidena, või mitte (<strong>Not imported</strong>).",
+      "<strong>People</strong>: kes teenusepakkuja juures on kes Nessies. Inimesed sobitatakse e-posti järgi (<strong>Matched by email</strong>), kui teenusepakkuja aadressi jagab; ülejäänud valige ise. Kes jääb sidumata (<strong>Not linked</strong>), selle nimi kuvatakse kaardil teenusepakkujalt saadud kujul.",
+      "<strong>Write mode</strong>: <strong>Read only</strong> jätab otsustamise teenusepakkujale, nii et liigutus, mis muudaks pileti etappi, lükatakse tagasi. <strong>Read & write</strong> laseb tahvlil tehtud liigutusel liigutada probleemi ka teenusepakkuja juures selle konto nimel, mis allika ühendas."
+    ]
+  },
+  "sync": {
+    "title": "Ajakohasena hoidmine",
+    "text": [
+      "Iga allikas ütleb, kuidas see ajakohane püsib: <strong>Live updates</strong>, <strong>Checks every</strong> paari minuti järel või <strong>Manual sync only</strong>. <strong>Sync now</strong> toob muudatused kohe. Kui midagi läheb valesti, ütleb allikas, mis, ja pakub kõrval lahendust: <strong>Reconnect</strong>, <strong>Connect as me</strong>, <strong>Edit the mapping below</strong> või <strong>Retry now</strong>. <strong>Pause</strong> ja <strong>Resume</strong> peatavad ja taaskäivitavad sünkroonimise."
+    ]
+  },
+  "watchers": {
+    "title": "Inimeste teavitamine ühendatud töö muutumisest",
+    "text": [
+      "<strong>Board settings…</strong> → <strong>Watchers</strong> määrab inimesed, kes saavad teavituse, kui ühendatud piletit pärast esmast importi teenusepakkuja juures liigutatakse või ümber määratakse. Nessies tehtud muudatused ja Nessie enda piletid neid ei teavita."
+    ]
+  },
+  "linear": {
+    "title": "Lineari meeskonnad mitmel tahvlil",
+    "text": [
+      "Lineari ühendus saab importida terve meeskonna või valitud Lineari projektid ja saata iga projekti eraldi tahvlile, kas selles või mõnes teises projektis. Seda saab seadistada ainult inimene, kes Lineari konto ühendas. Nendel tahvlitel haldab veerge Linear: nende nimed, järjekord ja uued olekud järgivad Lineari ning liigutused kasutavad täpset Lineari olekut."
+    ]
+  },
+  "remove": {
+    "title": "Allika eemaldamine",
+    "text": [
+      "Valige allikal <strong>Remove</strong>. Selle piletid jäävad tahvlile tavaliste piletitena ja lakkavad uuenemast. Teenusepakkuja juures ei kustutata midagi."
+    ]
+  },
+  "words": {
+    "title": "Mida sõnad tähendavad",
+    "items": [
+      "<strong>Ready</strong>: sünkroonimine toimib tavapäraselt.",
+      "<strong>Paused</strong>: sünkroonimine on peatatud, kuni keegi selle jätkab.",
+      "<strong>The provider stopped accepting this connection</strong>: logige uuesti sisse valikuga <strong>Reconnect</strong>.",
+      "<strong>Its account owner is no longer an active member</strong>: keegi teine ühendab selle valikuga <strong>Connect as me</strong>.",
+      "<strong>Something in its mapping needs a decision</strong>: uus olek või väli vajab kohta.",
+      "<strong>Syncing keeps failing</strong>: proovige valikut <strong>Retry now</strong>; kui see ikka ebaõnnestub, kontrollige konto juurdepääsu teenusepakkuja juures."
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "Ühendatud pilet näitab teenusepakkuja võtit ja linki tagasi probleemile.",
+      "Kirjutuskaitstud režiimis kuuluvad pileti olek, täitja ja pealkiri teenusepakkujale. Nessies kirjutatud kommentaarid jäävad Nessiesse.",
+      "Prioriteeti ja kohandatud välju teenusepakkujale tagasi ei kirjutata.",
+      "GitHub Projectsi tahvlid on ainult loetavad.",
+      "Tahvli eemaldamisel pakutakse selle allikate teisaldamist koos piletitega teisele tahvlile; vaadake <boards>Tahvlid ja piletid</boards>."
+    ]
+  }
+}

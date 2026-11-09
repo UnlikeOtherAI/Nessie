@@ -1,0 +1,254 @@
+{
+  "purpose": {
+    "title": "Për çfarë shërbejnë tabelat",
+    "text": [
+      "Një tabelë e shfaq punën e projektit si detyra në kolona, që kushdo të shohë çfarë pret, çfarë po ecën dhe çfarë ka ngecur. Një detyrë është një punë me një person ose agjent përgjegjës, dhe gjithçka për atë punë gjendet te detyra: përshkrimi, skedarët, komentet, lista e kontrollit."
+    ]
+  },
+  "where": {
+    "title": "Ku i gjeni",
+    "items": [
+      "Te <strong>Projects</strong>, zgjeroni një projekt dhe zgjidhni <strong>Boards</strong>. Çdo tabelë listohet poshtë; tabela e paracaktuar e projektit hapet e para.",
+      "Në telefon, hapni projektin; tabelat janë një shirit në krye të tabelës.",
+      "<strong>Create new</strong> → <strong>Ticket</strong> shton një detyrë në çdo projekt dhe tabelë, nga kudo në aplikacion.",
+      "Kur kërkoni një detyrë sipas titullit, ajo hapet në tabelën e saj."
+    ]
+  },
+  "before": {
+    "title": "Para se të filloni",
+    "text": [
+      "Ju duhet një projekt; shihni <projects>Projektet</projects>. Kushdo që mund ta hapë një projekt mund t’i lexojë tabelat e tij. Ndryshimi i tabelave, kolonave, llojeve, etiketave dhe fushave u takon anëtarëve të projektit dhe pronarëve e administratorëve të organizatës."
+    ]
+  },
+  "boards": {
+    "title": "Tabelat",
+    "text": [
+      "Një projekt mund të ketë disa tabela, për shembull një për çdo ekip ose një për çdo lloj pune. Çdo tabelë ka kolonat, llojet e detyrave dhe etiketat e veta, dhe vetëm detyrat e vendosura në të."
+    ]
+  },
+  "createBoard": {
+    "title": "Krijoni një tabelë",
+    "steps": [
+      "Në listën e projekteve, zgjidhni <strong>+</strong> pranë <strong>Boards</strong>. Mund të përdorni edhe <strong>Configure</strong> → <strong>New board…</strong> në çdo tabelë, ose <strong>New board</strong> te <strong>Settings</strong> → <strong>Boards</strong> të projektit.",
+      "Shkruani një emër te <strong>Name</strong> dhe, nëse doni, zgjidhni një ikonë. Me këtë ikonë shfaqet tabela në listën e projekteve.",
+      "Te <strong>Columns</strong>, nisni me kolonat e paracaktuara ose kopjoni kolonat e një tabele tjetër.",
+      "Zgjidhni <strong>Create board</strong>. Tabela e re hapet."
+    ]
+  },
+  "boardSettings": {
+    "title": "Cilësimet e tabelës",
+    "text": [
+      "Hapni një tabelë dhe zgjidhni <strong>Configure</strong> → <strong>Board settings…</strong>. Skedat e saj janë <strong>General</strong>, <strong>Columns</strong>, <strong>Watchers</strong>, <strong>Labels</strong>, <strong>Types</strong> dhe <strong>Connected sources</strong>. Te <strong>General</strong> e riemërtoni tabelën, i ndryshoni ikonën dhe zgjidhni <strong>Make default</strong> që ajo të jetë tabela me të cilën hapet projekti."
+    ]
+  },
+  "columns": {
+    "title": "Kolonat",
+    "text": [
+      "Çdo kolonë i përket një faze: <strong>To do</strong>, <strong>In progress</strong>, <strong>Review</strong> ose <strong>Done</strong>. Statusi i detyrës ndjek fazën, ndaj agjentët dhe miratimet vazhdojnë të funksionojnë, sido që ta quani kolonën."
+    ],
+    "steps": [
+      "Hapni <strong>Board settings…</strong> → <strong>Columns</strong>.",
+      "Për të shtuar një kolonë, shkruani një emër pranë <strong>Add column</strong>, zgjidhni fazën e saj dhe zgjidhni <strong>Add column</strong>. Emoji-ja është opsionale.",
+      "Riemërtoni një kolonë duke ndryshuar emrin; zhvendoseni me shigjetat; ndryshoni fazën e saj me menynë pranë saj.",
+      "<strong>Delete</strong> heq një kolonë. Detyrat e saj kalojnë në kolonën e parë të së njëjtës fazë; asnjë punë nuk fshihet."
+    ]
+  },
+  "removeBoard": {
+    "title": "Arkivoni, zhvendosni ose fshini një tabelë",
+    "text": [
+      "Te <strong>Board settings…</strong> → <strong>General</strong>, zgjidhni <strong>Delete board</strong> dhe vendosni çfarë ndodh me detyrat:"
+    ],
+    "items": [
+      "<strong>Archive board</strong> e mban tabelën dhe detyrat e saj si arkiv vetëm për lexim te <strong>Settings</strong> → <strong>Boards</strong> → <strong>Archived boards</strong>, dhe ndalon sinkronizimin dhe punën e planifikuar të saj.",
+      "<strong>Move to another board</strong> zhvendos çdo detyrë dhe burim të lidhur në tabelën që zgjidhni, duke ruajtur statuset e tyre, pastaj e fshin këtë tabelë.",
+      "<strong>Delete all tickets</strong> fshin tabelën dhe të gjitha detyrat e saj, bashkë me komentet, pas një konfirmimi të dytë. Çështjet në GitHub, Jira, Linear ose Trello nuk preken."
+    ],
+    "after": [
+      "Një projekt mban gjithmonë të paktën një tabelë. Kur hiqni tabelën e paracaktuar, zgjidhni njëkohësisht tabelën e re të paracaktuar."
+    ]
+  },
+  "views": {
+    "title": "Pamjet dhe filtrat",
+    "text": [
+      "Kontrollet në krye të tabelës ndryshojnë atë që shihni, kurrë vetë punën. Ato mbahen mend në adresë, ndaj një lidhje që ndani hap të njëjtën pamje."
+    ],
+    "items": [
+      "<strong>Configure</strong> → <strong>Cards</strong>, <strong>Lines</strong> ose <strong>List</strong>. Cards i shfaq detyrat në kolonat e tyre. Lines shfaq një rresht për çdo kartë. List shfaq çdo detyrë në një listë të vetme, me detyrat e çdo epiku poshtë tij; <strong>Collapse all</strong> dhe <strong>Expand all</strong> i palosin dhe i hapin epikët.",
+      "Filtri i llojit (<strong>All types</strong>) shfaq një lloj detyre, ose detyrat pa lloj (<strong>No type</strong>).",
+      "Filtri i të caktuarit (<strong>All assignees</strong>) shfaq <strong>My issues</strong>, <strong>Unassigned</strong> ose detyrat e një personi apo agjenti.",
+      "<strong>Configure</strong> → <strong>Show archived</strong> shton një kolonë të fundit me punën e anuluar, të dështuar dhe të arkivuar."
+    ]
+  },
+  "tickets": {
+    "title": "Detyrat"
+  },
+  "createTicket": {
+    "title": "Krijoni një detyrë",
+    "steps": [
+      "Në tabelë, zgjidhni <strong>New task</strong>. Nga vende të tjera, përdorni <strong>Create new</strong> → <strong>Ticket</strong> dhe zgjidhni projektin dhe tabelën.",
+      "Shkruani një <strong>Title</strong>. Gjithçka tjetër është opsionale: <strong>Excerpt</strong>, <strong>Description</strong> (mund të ngjitni ose të lëshoni imazhe në të), <strong>Type</strong>, <strong>Epic</strong>, <strong>Priority</strong>, <strong>Assignee</strong>, <strong>Deadline</strong>, <strong>Labels</strong> dhe çdo fushë e personalizuar.",
+      "Zgjidhni <strong>Create task</strong>. Detyra shfaqet në kolonën e parë të tabelës."
+    ],
+    "after": [
+      "Nëse e mbyllni dritaren para se të krijoni detyrën, drafti juaj ruhet për herën tjetër."
+    ]
+  },
+  "assign": {
+    "title": "Caktojeni te një person ose agjent",
+    "text": [
+      "Hapni detyrën dhe zgjidhni <strong>Assignee</strong>. Lista përmban edhe njerëz, edhe agjentë. Një person e sheh detyrën te <strong>Your work</strong> në pamjen e përgjithshme të projektit, dhe pllaka <strong>Boards</strong> e numëron. Një agjent fillon punën me një detyrë kur tabela ka një rrjedhë pune për të; shihni <agents>Agjentët në tabelë</agents>."
+    ]
+  },
+  "moveTicket": {
+    "title": "Zhvendosni një detyrë",
+    "text": [
+      "Tërhiqni një kartë në një kolonë tjetër, ose ndryshoni <strong>Column</strong> te detyra. Statusi i detyrës ndjek fazën e kolonës. Tërhiqni një kartë mbi një kartë tjetër për t’i vendosur të dyja në një epik."
+    ]
+  },
+  "ticketDetails": {
+    "title": "Komentet, skedarët, dokumentet dhe etiketat",
+    "text": [
+      "Klikoni një kartë për ta hapur. Çdo fushë ruhet sapo e ndryshoni."
+    ],
+    "items": [
+      "<strong>Comments</strong>: shkruani në kutinë në fund dhe zgjidhni <strong>Post</strong>. <strong>Attach</strong> shton një skedar, si dokument ose si bashkëngjitje. Komentet tuaja mund t’i redaktoni ose t’i fshini nga menyja e tyre.",
+      "<strong>Attachments</strong>: <strong>Upload file</strong>, ose lëshoni skedarë mbi listë. Heqja e një skedari e shënon atë si të hequr, me emrin tuaj dhe një arsye opsionale; ai mund të shkarkohet ende.",
+      "<strong>Documents</strong>: lidhni një dokument ose dosje nga dokumentet e projektit, ngarkoni një skedar, ose nisni një <strong>New note</strong> ose <strong>New spreadsheet</strong> që i përket detyrës.",
+      "<strong>Labels</strong>: zgjidhni etiketa ekzistuese, ose shkruani një emër të ri dhe krijojeni. <strong>Manage labels…</strong> hap cilësimet e etiketave të tabelës."
+    ]
+  },
+  "checklist": {
+    "title": "Listat e kontrollit",
+    "text": [
+      "Një listë kontrolli e ndan një detyrë në hapa, secili me vend për atë që u gjet. Njerëzit dhe agjentët që punojnë në detyrë i shënojnë hapat si të kryer ndërsa ecin përpara."
+    ],
+    "steps": [
+      "Hapni detyrën dhe zgjidhni skedën <strong>Checklist</strong>.",
+      "Jepini listës një titull dhe zgjidhni <strong>Create checklist</strong>.",
+      "Shkruani çdo hap dhe zgjidhni <strong>Add step</strong>. <strong>Edit step</strong> shton udhëzime; shigjetat ndryshojnë radhën; <strong>Remove</strong> fshin një hap.",
+      "Shënoni një hap kur të jetë kryer, dhe shkruani rezultatin poshtë tij."
+    ]
+  },
+  "finish": {
+    "title": "Përfundoni, arkivoni ose anuloni",
+    "items": [
+      "Një detyrë përfundon kur arrin në një kolonë <strong>Done</strong>.",
+      "<strong>Configure</strong> → <strong>Archive all done</strong> ose <strong>Archive older than a week</strong> i largon detyrat e përfunduara nga Done. Ato mbeten të përfunduara dhe rikthehen me <strong>Show archived</strong>, ku <strong>Unarchive</strong> rikthen një prej tyre.",
+      "<strong>Cancel task</strong>, në fund të një detyre, e heq atë nga tabela. Një detyrë e anuluar ose e dështuar mund të rikthehet me <strong>Restore</strong>."
+    ]
+  },
+  "types": {
+    "title": "Llojet e detyrave dhe epikët",
+    "text": [
+      "Lloji i detyrës tregon çfarë është detyra: një gabim, një veçori, një punë dizajni. Çdo tabelë ka llojet e veta; një tabelë e re nis me Bug, Feature dhe Epic. Menaxhojini te <strong>Board settings…</strong> → <strong>Types</strong>: <strong>New type</strong> shton një lloj me emër, ngjyrë dhe shenjë, dhe çdo lloj mund të riemërtohet, t’i ndryshohet ngjyra, të rirenditet ose të fshihet. Kur fshini një lloj, ju pyet cilin lloj duhet të marrin detyrat e tij në vend të tij."
+    ]
+  },
+  "epics": {
+    "title": "Epikët",
+    "text": [
+      "Një epik është një detyrë që mban detyra të tjera në të njëjtën tabelë, që një punë më e madhe të ndiqet si një e tërë. Një lloj është ose detyrë standarde ose epik, dhe kjo zgjidhet kur krijohet lloji."
+    ],
+    "items": [
+      "Për ta vendosur një detyrë në një epik, zgjidhni <strong>Epic</strong> te detyra, ose tërhiqni kartën e saj mbi kartën e epikut.",
+      "Një epik shfaq <strong>Tickets in this epic</strong> dhe sa prej tyre janë kryer. <strong>Add ticket</strong> krijon një detyrë të re brenda tij; <strong>Add existing…</strong> sjell një detyrë që është tashmë në tabelë.",
+      "Një epik nuk mund të jetë brenda një epiku tjetër."
+    ]
+  },
+  "labels": {
+    "title": "Etiketat",
+    "text": [
+      "Etiketat janë shenja për renditjen e detyrave: një dyqan, një klient, një ekip. Ato i përkasin tabelës. Shtojini nga një detyrë, ose te <strong>Board settings…</strong> → <strong>Labels</strong> me <strong>New label</strong>, ku secila mund të riemërtohet, t’i ndryshohet ngjyra ose të fshihet."
+    ]
+  },
+  "fields": {
+    "title": "Fushat e personalizuara",
+    "text": [
+      "Fushat e personalizuara regjistrojnë çdo gjë që i duhet një detyre përtej titullit, prioritetit dhe afatit, si një buxhet, një dyqan ose një lidhje. Ato i përkasin projektit, ndaj një detyrë ka të njëjtat fusha në çdo tabelë."
+    ],
+    "steps": [
+      "Hapni <strong>Settings</strong> → <strong>Fields</strong> të projektit, ose <strong>Manage fields…</strong> në çdo detyrë.",
+      "Shkruani një emër pranë <strong>Add field</strong>, zgjidhni llojin e saj — <strong>Text</strong>, <strong>Number</strong>, <strong>Date</strong>, <strong>Link</strong>, <strong>Choice</strong>, <strong>Multiple choice</strong> ose <strong>Person</strong> — dhe zgjidhni <strong>Add field</strong>.",
+      "Për një fushë zgjedhjeje, shtoni opsionet. Aktivizoni <strong>Show on card</strong> për ta parë vlerën në tabelë."
+    ],
+    "after": [
+      "Lloji i një fushe nuk mund të ndryshojë pasi ajo ekziston; shtoni një fushë të re në vend të saj. Fshirja e një fushe e heq vlerën e saj nga çdo detyrë e projektit."
+    ]
+  },
+  "agents": {
+    "title": "Agjentët në tabelë",
+    "text": [
+      "Agjentët punojnë me detyrat ashtu si njerëzit: lexojnë detyrën dhe dokumentet e projektit, komentojnë, bashkëngjitin atë që krijojnë, shënojnë listën e kontrollit dhe zhvendosin kartën. Ata vihen në punë nga një rrjedhë pune në tabelë, e shkruar një herë me fjalë të thjeshta.",
+      "Puna me detyra që kryhet në kompjuterët tuaj, si programimi, trajtohet te <development>Zhvillimi</development>."
+    ]
+  },
+  "projectManager": {
+    "title": "Konfiguroni një rrjedhë pune me Project Manager",
+    "steps": [
+      "Hapni tabelën dhe zgjidhni <strong>Configure</strong> → <strong>Board settings…</strong>.",
+      "Te <strong>General</strong>, nën <strong>Project Manager</strong>, zgjidhni <strong>Set up with Project Manager</strong>. Hapet biseda juaj private me Project Manager, i cili e njeh tashmë tabelën.",
+      "I tregoni cilat detyra duhet të marrin agjentët dhe si: për shembull, \"kur një detyrë Design i caktohet Copywriter, shkruaj tekstin dhe zhvendose te Review\", ose \"çdo detyrë që bie në To do në këtë tabelë shkon te Supplier scout\".",
+      "Project Manager e konfiguron rrjedhën e punës dhe ju tregon çfarë ruajti."
+    ],
+    "after": [
+      "Një kolonë, detyrat e së cilës i merr një agjent, shfaq <strong>Agent workflow</strong> dhe emrin e agjentit. Një kartë me të cilën po punon një agjent e tregon këtë, dhe detyra shfaq përparimin e agjentit. Zhvendosja e detyrës te Done, ose caktimi i saj dikujt tjetër, i jep fund punës së agjentit me të. Vetëm një veprim i një personi në tabelë nis punë të re; një agjent nuk e nis kurrë veten."
+    ]
+  },
+  "words": {
+    "title": "Çfarë do të thonë termat",
+    "items": [
+      "<strong>To do</strong>, <strong>In progress</strong>, <strong>Review</strong>, <strong>Done</strong>: katër fazat të cilave mund t’u përkasë një kolonë.",
+      "<strong>Priority</strong>: <strong>Low</strong>, <strong>Medium</strong>, <strong>High</strong> ose <strong>Urgent</strong>.",
+      "Tabela <strong>Default</strong>: tabela me të cilën hapet projekti, dhe ku përfundojnë detyrat e krijuara pa tabelë.",
+      "<strong>Archived</strong>: punë e përfunduar e nxjerrë nga Done, ose një tabelë e mbajtur vetëm për lexim.",
+      "<strong>Awaiting approval</strong>: një agjent i ka kërkuar një personi të miratojë një hap para se të vazhdojë."
+    ]
+  },
+  "good": {
+    "title": "Mirë të dini",
+    "items": [
+      "Një tabelë shfaq deri në 500 detyra, të përditësuarat më së fundi të parat, dhe e tregon kur ka më shumë.",
+      "Detyrat anulohen ose arkivohen, nuk fshihen një nga një. Fshirja e të gjitha detyrave të një tabele është një zgjedhje te <strong>Delete board</strong>.",
+      "Një detyrë mbetet në tabelën e saj. Për t’i zhvendosur të gjitha detyrat në një tabelë tjetër, përdorni <strong>Move to another board</strong> kur hiqni një tabelë.",
+      "Etiketat dhe llojet i përkasin një tabele; fushat e personalizuara i përkasin gjithë projektit.",
+      "Puna nga GitHub, Jira, Linear ose Trello mund të shfaqet gjithashtu në një tabelë; shihni <sources>Lidhni GitHub, Jira, Linear ose Trello</sources>."
+    ]
+  },
+  "figures": {
+    "board": {
+      "alt": "Një tabelë e quajtur Launch board me katër kolona: To do, In progress, Review dhe Done. Kartat shfaqin llojin, etiketat, një buxhet, përgjegjësin — një person ose një agjent si Copywriter — numrin e komenteve dhe afatet. Epikë si Menu photography grupojnë detyrat e tyre në çdo kolonë.",
+      "caption": "Një tabelë në pamjen Cards. Epikët grupojnë detyrat e tyre në çdo kolonë."
+    },
+    "phone": {
+      "alt": "E njëjta tabelë në telefon: emri i tabelës, New task, një shirit me dy tabelat dhe kartat e kolonës To do.",
+      "caption": "Në telefon, tabelat janë një shirit në krye."
+    },
+    "newBoard": {
+      "alt": "Dritarja New board me fushën Name dhe ikonën, zgjedhjen Columns të vendosur në Start with the default columns dhe butonin Create board.",
+      "caption": "Krijimi i një tabele."
+    },
+    "columns": {
+      "alt": "Skeda Columns e cilësimeve të tabelës: To do, In progress, Review dhe Done, secila me emoji, emër, fazë dhe Delete, si dhe një rresht për të shtuar kolonë.",
+      "caption": "Cilësimet e tabelës → Columns."
+    },
+    "list": {
+      "alt": "Pamja List: çdo detyrë në një rresht me llojin, kolonën, të caktuarin, prioritetin dhe afatin; detyrat e epikëve Allergen labels dhe Menu photography janë të zhvendosura poshtë tyre.",
+      "caption": "Pamja List i vendos detyrat e çdo epiku poshtë tij."
+    },
+    "ticket": {
+      "alt": "Një detyrë e hapur, Write the menu descriptions: titulli, fragmenti, përshkrimi, dokumentet, një PDF i bashkëngjitur dhe komente nga Maya, agjenti Copywriter dhe Tom; djathtas lloji, epiku, prioriteti, i caktuari Copywriter, afati, kolona, etiketat dhe fushat e personalizuara.",
+      "caption": "Një detyrë e caktuar te një agjent, me bisedën rreth saj."
+    },
+    "checklist": {
+      "alt": "Skeda Checklist e detyrës me titullin Menu copy, me katër hapa; dy të parët janë shënuar si të kryer dhe kanë shënime për atë që u gjet.",
+      "caption": "Një listë kontrolli me dy hapa të kryer."
+    },
+    "fields": {
+      "alt": "Fushat e personalizuara të projektit: Budget (€) si numër, Shop si zgjedhje me Harbour Street, Old Town dhe Both shops, dhe Recipe sheet si lidhje, secila me çelësin Show on card.",
+      "caption": "Settings → Fields."
+    },
+    "projectManager": {
+      "alt": "Skeda General e cilësimeve të tabelës me emrin e tabelës, ikonën, një shënim që kjo është tabela e paracaktuar, seksionin Project Manager me butonin Set up with Project Manager dhe Delete board.",
+      "caption": "Cilësimet e tabelës → General, ku gjendet Project Manager."
+    }
+  }
+}

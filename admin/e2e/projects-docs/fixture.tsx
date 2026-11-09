@@ -61,7 +61,8 @@ const routes: [RegExp, (match: RegExpExecArray) => unknown][] = [
   [/^\/api\/projects\/[^/]+\/boards\/[^/]+\/types$/, () => ({ types: data.types })],
   [/^\/api\/projects\/[^/]+\/boards\/[^/]+\/labels$/, () => ({ labels: data.labels })],
   [/^\/api\/projects\/[^/]+\/labels$/, () => ({ labels: data.labels })],
-  [/^\/api\/projects\/[^/]+\/boards\/[^/]+\/ticket-work$/, () => ({ cards: [], pickups: [], viewerCanCreateTriggers: true })],
+  [/^\/api\/projects\/[^/]+\/boards\/[^/]+\/ticket-work$/,
+    () => ({ cards: [], pickups: [], viewerCanCreateTriggers: true })],
   [/^\/api\/projects\/[^/]+\/boards\/[^/]+\/watchers$/, () => ({ watchers: [] })],
   [/^\/api\/projects\/[^/]+\/fields$/, () => data.fields],
   [/^\/api\/projects\/[^/]+\/sources$/, () => []],
@@ -75,7 +76,8 @@ const routes: [RegExp, (match: RegExpExecArray) => unknown][] = [
   [/^\/api\/tasks\/[^/]+\/comments$/, (m) => (m.input.includes(data.WRITE_MENU)
     ? { comments: data.comments, nextCursor: null, total: data.comments.length }
     : { comments: [], nextCursor: null, total: 0 })],
-  [/^\/api\/tasks\/[^/]+\/attachments$/, (m) => ({ attachments: m.input.includes(data.WRITE_MENU) ? data.attachments : [] })],
+  [/^\/api\/tasks\/[^/]+\/attachments$/,
+    (m) => ({ attachments: m.input.includes(data.WRITE_MENU) ? data.attachments : [] })],
   [/^\/api\/tasks\/[^/]+\/checklist$/, (m) => (m.input.includes(data.WRITE_MENU) ? data.checklist : null)],
   [/^\/api\/tasks\/[^/]+\/work$/, (m) => ({ taskId: m[0], records: [], history: [], skipped: [] })],
   [/^\/api\/tasks\/[^/]+\/children/, (m) => ({ tasks: data.tasks.filter((task) => m.input.includes(task.parentTaskId ?? '-')), nextCursor: null })],
@@ -106,7 +108,7 @@ const get = async (path: string) => {
   console.warn('[projects-docs] unknown GET', path)
   return []
 }
-const write = async (path: string, body?: unknown) => ({ ok: true, ...(body as object | undefined) })
+const write = async (_path: string, body?: unknown) => ({ ok: true, ...(body as object | undefined) })
 const client = {
   delete: write,
   get,

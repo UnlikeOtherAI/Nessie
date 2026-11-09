@@ -1,0 +1,92 @@
+{
+  "purpose": {
+    "title": "Hva tilkoblede kilder er til",
+    "text": [
+      "Hvis arbeidet ditt allerede ligger i GitHub, Jira, Linear eller Trello, trenger du ikke flytte det. Koble det til en tavle, så vises sakene der som saker ved siden av Nessies egne, og mennesker og agenter jobber fra én tavle. Du bestemmer om tavlen bare skal lese dem, eller også kunne endre dem."
+    ]
+  },
+  "where": {
+    "title": "Hvor du finner dem",
+    "items": [
+      "På tavlen: <strong>Configure</strong> → <strong>Board settings…</strong> → <strong>Connected sources</strong>.",
+      "På en tavle med kilder viser <strong>Configure</strong> også hver kilde med <strong>Sync</strong>, og når den sist ble oppdatert."
+    ]
+  },
+  "before": {
+    "title": "Før du begynner",
+    "items": [
+      "Du må være medlem av prosjektet, eller eier eller administrator i organisasjonen.",
+      "Du trenger en konto hos leverandøren som kan se arbeidet. Synkroniseringen kjører som deg, så tavlen viser det kontoen din kan se.",
+      "For GitHub oppretter du et klassisk personlig tilgangstoken med omfangene <code>repo</code>, <code>read:project</code> og <code>read:org</code>. Legg til <code>admin:repo_hook</code> for direkte oppdateringer; uten det ser Nessie etter endringer med jevne mellomrom."
+    ]
+  },
+  "connect": {
+    "title": "Koble til en kilde",
+    "steps": [
+      "Åpne <strong>Board settings…</strong> → <strong>Connected sources</strong> og velg <strong>Connect a source</strong>.",
+      "Under <strong>Account</strong> velger du en konto du allerede har koblet til, eller kobler til en ny: <strong>Sign in to</strong> leverandøren, lim inn en nøkkel, eller for GitHub lim inn ditt <strong>Personal access token</strong>.",
+      "Under <strong>What to bring in</strong> velger du repositoriet, prosjektet, tavlen eller teamet.",
+      "Velg <strong>Add source</strong>. Den første synkroniseringen starter, og arbeidet vises på tavlen."
+    ],
+    "after": [
+      "En tavle kan ha mer enn én kilde, og tavlens egne Nessie-saker blir liggende der ved siden av dem."
+    ]
+  },
+  "mapping": {
+    "title": "Koble statuser, felt og personer",
+    "text": [
+      "Etter den første synkroniseringen viser kildens innstillinger hva Nessie fant, og du bestemmer hvor hver del skal:"
+    ],
+    "items": [
+      "<strong>States</strong>: hvilket kolonnetrinn hver av leverandørens statuser hører til. Velg én <strong>Default</strong> per kolonne, slik at Nessie vet hvilken status som skal brukes når et kort flyttes.",
+      "<strong>Fields</strong>: om hvert av leverandørens felt importeres, for eksempel som etiketter, eller er <strong>Not imported</strong>.",
+      "<strong>People</strong>: hvem hos leverandøren som er hvem i Nessie. Personer er <strong>Matched by email</strong> der leverandøren deler en adresse; resten velger du selv. Den som står igjen som <strong>Not linked</strong>, beholder navnet fra leverandøren på kortet.",
+      "<strong>Write mode</strong>: <strong>Read only</strong> lar leverandøren styre, så en flytting som ville endret en saks trinn, avvises. <strong>Read & write</strong> gjør at en flytting på tavlen også flytter saken hos leverandøren, under kontoen som koblet den til."
+    ]
+  },
+  "sync": {
+    "title": "Hold den oppdatert",
+    "text": [
+      "Hver kilde viser hvordan den holdes oppdatert: <strong>Live updates</strong>, <strong>Checks every</strong> noen få minutter, eller <strong>Manual sync only</strong>. <strong>Sync now</strong> henter endringer med en gang. Går noe galt, sier kilden hva og tilbyr løsningen rett ved siden av: <strong>Reconnect</strong>, <strong>Connect as me</strong>, <strong>Edit the mapping below</strong> eller <strong>Retry now</strong>. <strong>Pause</strong> og <strong>Resume</strong> stopper og starter synkroniseringen igjen."
+    ]
+  },
+  "watchers": {
+    "title": "Varsle folk når tilkoblet arbeid endres",
+    "text": [
+      "<strong>Board settings…</strong> → <strong>Watchers</strong> angir personene som får et varsel når en tilkoblet sak flyttes eller tildeles på nytt hos leverandøren etter at den først ble importert. Endringer gjort i Nessie, og Nessies egne saker, varsler dem ikke."
+    ]
+  },
+  "linear": {
+    "title": "Linear-team fordelt på flere tavler",
+    "text": [
+      "En Linear-tilkobling kan importere et helt team eller utvalgte Linear-prosjekter, og sende hvert prosjekt til en egen tavle, i dette prosjektet eller et annet. Bare personen som koblet til Linear-kontoen, kan sette dette opp. På disse tavlene styrer Linear kolonnene: navnene, rekkefølgen og nye statuser følger Linear, og flyttinger bruker nøyaktig Linear-status."
+    ]
+  },
+  "remove": {
+    "title": "Fjern en kilde",
+    "text": [
+      "Velg <strong>Remove</strong> på kilden. Sakene blir liggende på tavlen som vanlige saker og slutter å oppdateres. Ingenting slettes hos leverandøren."
+    ]
+  },
+  "words": {
+    "title": "Hva ordene betyr",
+    "items": [
+      "<strong>Ready</strong>: synkroniserer som normalt.",
+      "<strong>Paused</strong>: synkroniseringen er stoppet til noen gjenopptar den.",
+      "<strong>The provider stopped accepting this connection</strong>: logg inn på nytt med <strong>Reconnect</strong>.",
+      "<strong>Its account owner is no longer an active member</strong>: noen andre kobler den til med <strong>Connect as me</strong>.",
+      "<strong>Something in its mapping needs a decision</strong>: en ny status eller et nytt felt trenger en plass.",
+      "<strong>Syncing keeps failing</strong>: prøv <strong>Retry now</strong>; hvis det fortsetter å mislykkes, sjekker du kontoens tilgang hos leverandøren."
+    ]
+  },
+  "good": {
+    "title": "Greit å vite",
+    "items": [
+      "En tilkoblet sak viser leverandørens nøkkel og en lenke tilbake til saken.",
+      "I skrivebeskyttet modus eier leverandøren saksstatusen, den ansvarlige og tittelen. Kommentarer skrevet i Nessie blir i Nessie.",
+      "Prioritet og egendefinerte felt skrives ikke tilbake til leverandøren.",
+      "GitHub Projects-tavler er skrivebeskyttet.",
+      "Når du fjerner en tavle, kan du flytte kildene til en annen tavle sammen med sakene; se <boards>Tavler og saker</boards>."
+    ]
+  }
+}

@@ -1,0 +1,254 @@
+{
+  "purpose": {
+    "title": "Hva tavler er til",
+    "text": [
+      "En tavle viser arbeidet i et prosjekt som saker i kolonner, slik at alle kan se hva som venter, hva som er i gang og hva som står fast. En sak er én oppgave med én person eller agent som har ansvaret, og alt om oppgaven ligger på saken: beskrivelsen, filene, kommentarene og sjekklisten."
+    ]
+  },
+  "where": {
+    "title": "Hvor du finner dem",
+    "items": [
+      "Utvid et prosjekt i <strong>Projects</strong> og velg <strong>Boards</strong>. Hver tavle står oppført under; prosjektets standardtavle åpnes først.",
+      "På telefonen åpner du prosjektet; tavlene ligger som en stripe øverst på tavlen.",
+      "<strong>Create new</strong> → <strong>Ticket</strong> legger til en sak i hvilket som helst prosjekt og hvilken som helst tavle, fra hvor som helst i appen.",
+      "Søker du etter en sak på tittelen, åpnes den på tavlen sin."
+    ]
+  },
+  "before": {
+    "title": "Før du begynner",
+    "text": [
+      "Du trenger et prosjekt; se <projects>Prosjekter</projects>. Alle som kan åpne et prosjekt, kan lese tavlene. Å endre tavler, kolonner, typer, etiketter og felt er forbeholdt prosjektets medlemmer og organisasjonens eiere og administratorer."
+    ]
+  },
+  "boards": {
+    "title": "Tavler",
+    "text": [
+      "Et prosjekt kan ha flere tavler, for eksempel én per team eller én per type arbeid. Hver tavle har egne kolonner, sakstyper og etiketter, og bare de sakene som er lagt på den."
+    ]
+  },
+  "createBoard": {
+    "title": "Opprett en tavle",
+    "steps": [
+      "Velg <strong>+</strong> ved siden av <strong>Boards</strong> i Projects-listen. Du kan også bruke <strong>Configure</strong> → <strong>New board…</strong> på en hvilken som helst tavle, eller <strong>New board</strong> i prosjektets <strong>Settings</strong> → <strong>Boards</strong>.",
+      "Gi tavlen et navn i <strong>Name</strong> og, om du vil, et ikon. Ikonet er det tavlen vises med i Projects-listen.",
+      "Under <strong>Columns</strong> begynner du med standardkolonnene eller kopierer kolonnene fra en annen tavle.",
+      "Velg <strong>Create board</strong>. Den nye tavlen åpnes."
+    ]
+  },
+  "boardSettings": {
+    "title": "Tavleinnstillinger",
+    "text": [
+      "Åpne en tavle og velg <strong>Configure</strong> → <strong>Board settings…</strong>. Fanene er <strong>General</strong>, <strong>Columns</strong>, <strong>Watchers</strong>, <strong>Labels</strong>, <strong>Types</strong> og <strong>Connected sources</strong>. I <strong>General</strong> gir du tavlen nytt navn, bytter ikon og velger <strong>Make default</strong> for å gjøre den til tavlen prosjektet åpnes på."
+    ]
+  },
+  "columns": {
+    "title": "Kolonner",
+    "text": [
+      "Hver kolonne hører til et trinn: <strong>To do</strong>, <strong>In progress</strong>, <strong>Review</strong> eller <strong>Done</strong>. Det er trinnet en saks status følger, så agenter og godkjenninger fortsetter å virke uansett hva du kaller kolonnen."
+    ],
+    "steps": [
+      "Åpne <strong>Board settings…</strong> → <strong>Columns</strong>.",
+      "For å legge til en kolonne skriver du et navn ved siden av <strong>Add column</strong>, velger trinn og velger <strong>Add column</strong>. En emoji er valgfri.",
+      "Gi en kolonne nytt navn ved å redigere navnet; flytt den med pilene; endre trinnet med menyen ved siden av.",
+      "<strong>Delete</strong> fjerner en kolonne. Sakene flyttes til den første kolonnen med samme trinn; ikke noe arbeid slettes."
+    ]
+  },
+  "removeBoard": {
+    "title": "Arkiver, flytt eller slett en tavle",
+    "text": [
+      "I <strong>Board settings…</strong> → <strong>General</strong> velger du <strong>Delete board</strong> og bestemmer hva som skal skje med sakene:"
+    ],
+    "items": [
+      "<strong>Archive board</strong> beholder tavlen og sakene som et skrivebeskyttet arkiv under <strong>Settings</strong> → <strong>Boards</strong> → <strong>Archived boards</strong>, og stopper synkroniseringen og det planlagte arbeidet.",
+      "<strong>Move to another board</strong> flytter alle saker og tilkoblede kilder til tavlen du velger, med statusene beholdt, og sletter deretter denne tavlen.",
+      "<strong>Delete all tickets</strong> sletter tavlen og alle sakene, også kommentarene, etter en ekstra bekreftelse. Saker i GitHub, Jira, Linear eller Trello røres ikke."
+    ],
+    "after": [
+      "Et prosjekt har alltid minst én tavle. Når du fjerner standardtavlen, velger du den nye standardtavlen samtidig."
+    ]
+  },
+  "views": {
+    "title": "Visninger og filtre",
+    "text": [
+      "Kontrollene øverst på en tavle endrer hva du ser, aldri selve arbeidet. De huskes i adressen, så en lenke du deler, åpner den samme visningen."
+    ],
+    "items": [
+      "<strong>Configure</strong> → <strong>Cards</strong>, <strong>Lines</strong> eller <strong>List</strong>. Cards viser sakene i kolonnene sine. Lines viser én linje per kort. List viser alle sakene i én liste, med sakene i hver epic under den; <strong>Collapse all</strong> og <strong>Expand all</strong> folder epicene sammen og ut.",
+      "Typefilteret (<strong>All types</strong>) viser én sakstype, eller saker med <strong>No type</strong>.",
+      "Filteret for ansvarlig (<strong>All assignees</strong>) viser <strong>My issues</strong>, <strong>Unassigned</strong> eller sakene til én person eller agent.",
+      "<strong>Configure</strong> → <strong>Show archived</strong> legger til en siste kolonne med kansellert, mislykket og arkivert arbeid."
+    ]
+  },
+  "tickets": {
+    "title": "Saker"
+  },
+  "createTicket": {
+    "title": "Opprett en sak",
+    "steps": [
+      "Velg <strong>New task</strong> på tavlen. Fra andre steder bruker du <strong>Create new</strong> → <strong>Ticket</strong> og velger prosjekt og tavle.",
+      "Skriv en <strong>Title</strong>. Alt annet er valgfritt: <strong>Excerpt</strong>, <strong>Description</strong> (lim inn eller slipp bilder i den), <strong>Type</strong>, <strong>Epic</strong>, <strong>Priority</strong>, <strong>Assignee</strong>, <strong>Deadline</strong>, <strong>Labels</strong> og eventuelle egendefinerte felt.",
+      "Velg <strong>Create task</strong>. Saken dukker opp i tavlens første kolonne."
+    ],
+    "after": [
+      "Lukker du dialogen før saken er opprettet, tas utkastet vare på til neste gang."
+    ]
+  },
+  "assign": {
+    "title": "Tildel den til en person eller en agent",
+    "text": [
+      "Åpne saken og velg <strong>Assignee</strong>. Listen inneholder både personer og agenter. En person ser saken i <strong>Your work</strong> i prosjektets oversikt, og <strong>Boards</strong> teller den med. En agent begynner på en sak når tavlen har en arbeidsflyt for den; se <agents>Agenter på tavlen</agents>."
+    ]
+  },
+  "moveTicket": {
+    "title": "Flytt en sak",
+    "text": [
+      "Dra et kort til en annen kolonne, eller endre <strong>Column</strong> i saken. Saksstatusen følger kolonnens trinn. Dra et kort over på et annet kort for å legge begge i én epic."
+    ]
+  },
+  "ticketDetails": {
+    "title": "Kommentarer, filer, dokumenter og etiketter",
+    "text": [
+      "Klikk på et kort for å åpne det. Hvert felt lagres når du endrer det."
+    ],
+    "items": [
+      "<strong>Comments</strong>: skriv i feltet nederst og velg <strong>Post</strong>. <strong>Attach</strong> legger til en fil, enten som dokument eller som vedlegg. Dine egne kommentarer kan redigeres eller slettes fra menyen deres.",
+      "<strong>Attachments</strong>: <strong>Upload file</strong>, eller slipp filer på listen. Når du fjerner en fil, merkes den som fjernet, med navnet ditt og en valgfri begrunnelse; den kan fortsatt lastes ned.",
+      "<strong>Documents</strong>: lenk til et dokument eller en mappe i prosjektets Docs, last opp en fil, eller start et <strong>New note</strong> eller <strong>New spreadsheet</strong> som hører til saken.",
+      "<strong>Labels</strong>: velg eksisterende etiketter, eller skriv et nytt navn og opprett den. <strong>Manage labels…</strong> åpner tavlens etikettinnstillinger."
+    ]
+  },
+  "checklist": {
+    "title": "Sjekklister",
+    "text": [
+      "En sjekkliste deler en sak opp i trinn, hvert med plass til det som ble funnet. Personer og agenter som jobber med saken, krysser av trinnene underveis."
+    ],
+    "steps": [
+      "Åpne saken og velg fanen <strong>Checklist</strong>.",
+      "Gi sjekklisten en tittel og velg <strong>Create checklist</strong>.",
+      "Skriv hvert trinn og velg <strong>Add step</strong>. <strong>Edit step</strong> legger til instruksjoner; pilene endrer rekkefølgen; <strong>Remove</strong> sletter et trinn.",
+      "Kryss av et trinn når det er gjort, og skriv resultatet under det."
+    ]
+  },
+  "finish": {
+    "title": "Fullfør, arkiver eller kanseller",
+    "items": [
+      "En sak er fullført når den når en <strong>Done</strong>-kolonne.",
+      "<strong>Configure</strong> → <strong>Archive all done</strong> eller <strong>Archive older than a week</strong> rydder fullførte saker ut av Done. De forblir fullførte og kommer tilbake med <strong>Show archived</strong>, der <strong>Unarchive</strong> henter fram en sak igjen.",
+      "<strong>Cancel task</strong>, nederst i en sak, tar den av tavlen. En kansellert eller mislykket sak kan settes tilbake med <strong>Restore</strong>."
+    ]
+  },
+  "types": {
+    "title": "Sakstyper og epicer",
+    "text": [
+      "En sakstype sier hva en sak er: en feil, en funksjon, en designoppgave. Hver tavle har egne typer; en ny tavle starter med Bug, Feature og Epic. Administrer dem i <strong>Board settings…</strong> → <strong>Types</strong>: <strong>New type</strong> legger til en type med navn, farge og merke, og hver type kan få nytt navn, ny farge, ny plassering eller slettes. Når du sletter en type, blir du spurt om hvilken type sakene skal få i stedet."
+    ]
+  },
+  "epics": {
+    "title": "Epicer",
+    "text": [
+      "En epic er en sak som samler andre saker på samme tavle, slik at et større arbeid kan følges som ett. En type er enten en vanlig sak eller en epic, og det velges når typen opprettes."
+    ],
+    "items": [
+      "For å legge en sak i en epic velger du <strong>Epic</strong> i saken, eller drar kortet over på epicens kort.",
+      "En epic viser <strong>Tickets in this epic</strong> og hvor mange som er fullført. <strong>Add ticket</strong> oppretter en ny sak i den; <strong>Add existing…</strong> henter inn en sak som allerede ligger på tavlen.",
+      "En epic kan ikke ligge i en annen epic."
+    ]
+  },
+  "labels": {
+    "title": "Etiketter",
+    "text": [
+      "Etiketter er merker for å sortere saker: en butikk, en kunde, et team. De hører til tavlen. Legg dem til fra en sak, eller i <strong>Board settings…</strong> → <strong>Labels</strong> med <strong>New label</strong>, der hver etikett kan få nytt navn, ny farge eller slettes."
+    ]
+  },
+  "fields": {
+    "title": "Egendefinerte felt",
+    "text": [
+      "Egendefinerte felt registrerer alt en sak trenger utover tittel, prioritet og frist, for eksempel et budsjett, en butikk eller en lenke. De hører til prosjektet, så en sak har de samme feltene på hver tavle."
+    ],
+    "steps": [
+      "Åpne prosjektets <strong>Settings</strong> → <strong>Fields</strong>, eller <strong>Manage fields…</strong> i en hvilken som helst sak.",
+      "Skriv et navn ved siden av <strong>Add field</strong>, velg type — <strong>Text</strong>, <strong>Number</strong>, <strong>Date</strong>, <strong>Link</strong>, <strong>Choice</strong>, <strong>Multiple choice</strong> eller <strong>Person</strong> — og velg <strong>Add field</strong>.",
+      "For et valgfelt legger du til alternativene. Slå på <strong>Show on card</strong> for å se verdien på tavlen."
+    ],
+    "after": [
+      "Typen til et felt kan ikke endres når feltet først finnes; legg til et nytt felt i stedet. Sletter du et felt, fjernes verdien fra alle saker i prosjektet."
+    ]
+  },
+  "agents": {
+    "title": "Agenter på tavlen",
+    "text": [
+      "Agenter jobber med saker slik mennesker gjør: de leser saken og prosjektets dokumenter, kommenterer, legger ved det de lager, krysser av sjekklisten og flytter kortet. Det som setter dem i gang, er en arbeidsflyt på tavlen, skrevet én gang med vanlige ord.",
+      "Saksarbeid som kjører på datamaskinene dine, for eksempel koding, er beskrevet i <development>Utvikling</development>."
+    ]
+  },
+  "projectManager": {
+    "title": "Sett opp en arbeidsflyt med Project Manager",
+    "steps": [
+      "Åpne tavlen og velg <strong>Configure</strong> → <strong>Board settings…</strong>.",
+      "I <strong>General</strong>, under <strong>Project Manager</strong>, velger du <strong>Set up with Project Manager</strong>. Den private samtalen din med Project Manager åpnes, og den kjenner allerede tavlen.",
+      "Fortell hvilke saker agentene skal ta, og hvordan: for eksempel «når en Design-sak tildeles Copywriter, skriv teksten og flytt den til Review», eller «alle saker som havner i To do på denne tavlen, går til Supplier scout».",
+      "Project Manager setter opp arbeidsflyten og forteller deg hva den lagret."
+    ],
+    "after": [
+      "En kolonne der en agent tar sakene, viser <strong>Agent workflow</strong> og agentens navn. Et kort som en agent jobber med, viser det, og saken viser hvor langt agenten har kommet. Flytter du saken til Done, eller tildeler den til noen andre, avsluttes agentens arbeid med den. Bare en persons handling på tavlen starter nytt arbeid; en agent starter aldri seg selv."
+    ]
+  },
+  "words": {
+    "title": "Hva ordene betyr",
+    "items": [
+      "<strong>To do</strong>, <strong>In progress</strong>, <strong>Review</strong>, <strong>Done</strong>: de fire trinnene en kolonne kan høre til.",
+      "<strong>Priority</strong>: <strong>Low</strong>, <strong>Medium</strong>, <strong>High</strong> eller <strong>Urgent</strong>.",
+      "<strong>Default</strong>-tavle: tavlen prosjektet åpnes på, og der saker som opprettes uten tavle, havner.",
+      "<strong>Archived</strong>: fullført arbeid som er flyttet ut av Done, eller en tavle som er beholdt skrivebeskyttet.",
+      "<strong>Awaiting approval</strong>: en agent har bedt en person godkjenne et trinn før den går videre."
+    ]
+  },
+  "good": {
+    "title": "Greit å vite",
+    "items": [
+      "En tavle viser opptil 500 saker, de sist oppdaterte først, og sier fra når det finnes flere.",
+      "Saker kanselleres eller arkiveres, de slettes ikke én og én. Å slette alle sakene på en tavle er et valg i <strong>Delete board</strong>.",
+      "En sak blir på tavlen sin. For å flytte alle sakene til en annen tavle bruker du <strong>Move to another board</strong> når du fjerner en tavle.",
+      "Etiketter og typer hører til en tavle; egendefinerte felt hører til hele prosjektet.",
+      "Arbeid fra GitHub, Jira, Linear eller Trello kan også vises på en tavle; se <sources>Koble til GitHub, Jira, Linear eller Trello</sources>."
+    ]
+  },
+  "figures": {
+    "board": {
+      "alt": "En tavle som heter Launch board, med fire kolonner: To do, In progress, Review og Done. Kortene viser type, etiketter, et budsjett, den ansvarlige — en person eller en agent som Copywriter — antall kommentarer og frister. Epicer som Menu photography samler sakene sine i hver kolonne.",
+      "caption": "En tavle i visningen Cards. Epicer samler sakene sine i hver kolonne."
+    },
+    "phone": {
+      "alt": "Den samme tavlen på en telefon: tavlenavnet, New task, en stripe med de to tavlene og kortene i To do-kolonnen.",
+      "caption": "På telefonen ligger tavlene som en stripe øverst."
+    },
+    "newBoard": {
+      "alt": "Dialogen New board med feltet Name og et ikon, valget Columns satt til Start with the default columns, og knappen Create board.",
+      "caption": "Opprette en tavle."
+    },
+    "columns": {
+      "alt": "Fanen Columns i tavleinnstillingene: To do, In progress, Review og Done, hver med emoji, navn, trinn og Delete, og en rad for å legge til en kolonne.",
+      "caption": "Tavleinnstillinger → Columns."
+    },
+    "list": {
+      "alt": "Visningen List: hver sak på én linje med type, kolonne, ansvarlig, prioritet og frist; sakene i epicene Allergen labels og Menu photography er rykket inn under dem.",
+      "caption": "Visningen List legger sakene i hver epic under den."
+    },
+    "ticket": {
+      "alt": "En åpen sak, Write the menu descriptions: tittel, utdrag, beskrivelse, dokumenter, en vedlagt PDF og kommentarer fra Maya, agenten Copywriter og Tom; til høyre type, epic, prioritet, ansvarlig Copywriter, frist, kolonne, etiketter og egendefinerte felt.",
+      "caption": "En sak tildelt en agent, med samtalen om den."
+    },
+    "checklist": {
+      "alt": "Fanen Checklist i saken, med tittelen Menu copy og fire trinn; de to første er krysset av og har notater om det som ble funnet.",
+      "caption": "En sjekkliste med to trinn fullført."
+    },
+    "fields": {
+      "alt": "Prosjektets egendefinerte felt: Budget (€) som tall, Shop som valg med Harbour Street, Old Town og Both shops, og Recipe sheet som lenke, hver med en Show on card-bryter.",
+      "caption": "Settings → Fields."
+    },
+    "projectManager": {
+      "alt": "Fanen General i tavleinnstillingene med tavlenavnet, ikonet, en merknad om at dette er standardtavlen, delen Project Manager med knappen Set up with Project Manager, og Delete board.",
+      "caption": "Tavleinnstillinger → General, der Project Manager ligger."
+    }
+  }
+}

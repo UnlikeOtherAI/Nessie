@@ -1,0 +1,92 @@
+{
+  "purpose": {
+    "title": "Hvad forbundne kilder bruges til",
+    "text": [
+      "Hvis dit arbejde allerede ligger i GitHub, Jira, Linear eller Trello, behøver du ikke flytte det. Forbind det til en tavle, så vises dets issues dér som opgaver ved siden af Nessies egne, og mennesker og agenter arbejder ud fra én tavle. Du bestemmer, om tavlen kun læser dem eller også kan ændre dem."
+    ]
+  },
+  "where": {
+    "title": "Hvor du finder dem",
+    "items": [
+      "På tavlen: <strong>Configure</strong> → <strong>Board settings…</strong> → <strong>Connected sources</strong>.",
+      "På en tavle med kilder viser <strong>Configure</strong> også hver kilde med <strong>Sync</strong> og fortæller, hvornår den sidst blev opdateret."
+    ]
+  },
+  "before": {
+    "title": "Før du går i gang",
+    "items": [
+      "Du skal være medlem af projektet eller ejer eller administrator i organisationen.",
+      "Du skal have en konto hos udbyderen, som kan se arbejdet. Synkroniseringen kører som dig, så tavlen viser det, din konto kan se.",
+      "Til GitHub opretter du et klassisk personligt adgangstoken med scopes <code>repo</code>, <code>read:project</code> og <code>read:org</code>. Tilføj <code>admin:repo_hook</code> for live opdateringer; uden det tjekker Nessie jævnligt for ændringer."
+    ]
+  },
+  "connect": {
+    "title": "Forbind en kilde",
+    "steps": [
+      "Åbn <strong>Board settings…</strong> → <strong>Connected sources</strong>, og vælg <strong>Connect a source</strong>.",
+      "Under <strong>Account</strong> vælger du en konto, du allerede har forbundet, eller forbinder en ny: brug <strong>Sign in to</strong> hos udbyderen, indsæt en nøgle, eller indsæt dit <strong>Personal access token</strong> til GitHub.",
+      "Under <strong>What to bring in</strong> vælger du repository, projekt, tavle eller team.",
+      "Vælg <strong>Add source</strong>. Den første synkronisering starter, og arbejdet vises på tavlen."
+    ],
+    "after": [
+      "En tavle kan have mere end én kilde, og dens egne Nessie-opgaver bliver på den side om side med dem."
+    ]
+  },
+  "mapping": {
+    "title": "Afstem statusser, felter og personer",
+    "text": [
+      "Efter den første synkronisering viser kildens indstillinger, hvad Nessie fandt, og du bestemmer, hvor hver del skal hen:"
+    ],
+    "items": [
+      "<strong>States</strong>: hvilket kolonnetrin hver af udbyderens statusser hører til. Vælg én <strong>Default</strong> pr. kolonne, så Nessie ved, hvilken status der skal bruges, når et kort flyttes.",
+      "<strong>Fields</strong>: om hvert af udbyderens felter importeres, for eksempel som etiketter, eller er <strong>Not imported</strong>.",
+      "<strong>People</strong>: hvem der hos udbyderen er hvem i Nessie. Personer er <strong>Matched by email</strong>, hvor udbyderen deler en adresse; resten vælger du selv. Den, der står som <strong>Not linked</strong>, beholder sit navn fra udbyderen på kortet.",
+      "<strong>Write mode</strong>: <strong>Read only</strong> lader udbyderen bestemme, så en flytning, der ville ændre en opgaves trin, afvises. <strong>Read & write</strong> lader en flytning på tavlen flytte issuet hos udbyderen under den konto, der forbandt det."
+    ]
+  },
+  "sync": {
+    "title": "Hold det opdateret",
+    "text": [
+      "Hver kilde fortæller, hvordan den holdes opdateret: <strong>Live updates</strong>, <strong>Checks every</strong> par minutter eller <strong>Manual sync only</strong>. <strong>Sync now</strong> henter ændringer med det samme. Går noget galt, fortæller kilden hvad og tilbyder løsningen lige ved siden af: <strong>Reconnect</strong>, <strong>Connect as me</strong>, <strong>Edit the mapping below</strong> eller <strong>Retry now</strong>. <strong>Pause</strong> og <strong>Resume</strong> stopper og genstarter synkroniseringen."
+    ]
+  },
+  "watchers": {
+    "title": "Giv besked, når forbundet arbejde ændres",
+    "text": [
+      "<strong>Board settings…</strong> → <strong>Watchers</strong> angiver de personer, der får en besked, når en forbundet opgave flyttes eller tildeles en anden hos udbyderen, efter at den første gang blev importeret. Ændringer foretaget i Nessie og Nessies egne opgaver giver dem ingen besked."
+    ]
+  },
+  "linear": {
+    "title": "Linear-teams fordelt på flere tavler",
+    "text": [
+      "En Linear-forbindelse kan importere et helt team eller udvalgte Linear-projekter og sende hvert projekt til sin egen tavle, i dette projekt eller et andet. Kun den person, der forbandt Linear-kontoen, kan sætte det op. På de tavler styrer Linear kolonnerne: deres navne, rækkefølge og nye statusser følger Linear, og flytninger bruger den præcise Linear-status."
+    ]
+  },
+  "remove": {
+    "title": "Fjern en kilde",
+    "text": [
+      "Vælg <strong>Remove</strong> på kilden. Dens opgaver bliver på tavlen som almindelige opgaver og opdateres ikke længere. Intet slettes hos udbyderen."
+    ]
+  },
+  "words": {
+    "title": "Hvad ordene betyder",
+    "items": [
+      "<strong>Ready</strong>: synkroniserer normalt.",
+      "<strong>Paused</strong>: synkroniseringen er stoppet, indtil nogen genoptager den.",
+      "<strong>The provider stopped accepting this connection</strong>: log ind igen med <strong>Reconnect</strong>.",
+      "<strong>Its account owner is no longer an active member</strong>: en anden forbinder den med <strong>Connect as me</strong>.",
+      "<strong>Something in its mapping needs a decision</strong>: en ny status eller et nyt felt skal have en plads.",
+      "<strong>Syncing keeps failing</strong>: prøv <strong>Retry now</strong>; bliver det ved med at mislykkes, så tjek kontoens adgang hos udbyderen."
+    ]
+  },
+  "good": {
+    "title": "Godt at vide",
+    "items": [
+      "En forbundet opgave viser udbyderens nøgle og et link tilbage til issuet.",
+      "I skrivebeskyttet tilstand ejer udbyderen en opgaves status, ansvarlige og titel. Kommentarer skrevet i Nessie bliver i Nessie.",
+      "Prioritet og brugerdefinerede felter skrives ikke tilbage til udbyderen.",
+      "Tavler fra GitHub Projects er skrivebeskyttede.",
+      "Når du fjerner en tavle, får du tilbudt at flytte dens kilder til en anden tavle sammen med dens opgaver; se <boards>Tavler og opgaver</boards>."
+    ]
+  }
+}

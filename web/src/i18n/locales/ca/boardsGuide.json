@@ -1,0 +1,254 @@
+{
+  "purpose": {
+    "title": "Per a què serveixen els taulers",
+    "text": [
+      "Un tauler mostra la feina d'un projecte com a tiquets en columnes, perquè tothom pugui veure què espera, què avança i què està encallat. Un tiquet és una tasca amb una persona o un agent responsable, i tot el que té a veure amb la tasca és al tiquet: la descripció, els fitxers, els comentaris i la llista de comprovació."
+    ]
+  },
+  "where": {
+    "title": "On trobar-los",
+    "items": [
+      "A <strong>Projects</strong>, desplegueu un projecte i trieu <strong>Boards</strong>. Cada tauler apareix a sota; primer s'obre el tauler per defecte del projecte.",
+      "En un telèfon, obriu el projecte; els taulers són una franja a la part superior del tauler.",
+      "<strong>Create new</strong> → <strong>Ticket</strong> afegeix un tiquet a qualsevol projecte i tauler des de qualsevol lloc de l'aplicació.",
+      "Si cerqueu un tiquet pel títol, s'obre al seu tauler."
+    ]
+  },
+  "before": {
+    "title": "Abans de començar",
+    "text": [
+      "Necessiteu un projecte; vegeu <projects>Projectes</projects>. Qualsevol persona que pugui obrir un projecte pot llegir-ne els taulers. Canviar taulers, columnes, tipus, etiquetes i camps correspon als membres del projecte i als propietaris i administradors de l'organització."
+    ]
+  },
+  "boards": {
+    "title": "Taulers",
+    "text": [
+      "Un projecte pot tenir diversos taulers, per exemple un per equip o un per tipus de feina. Cada tauler té les seves pròpies columnes, tipus de tiquet i etiquetes, i només els tiquets que s'hi posen."
+    ]
+  },
+  "createBoard": {
+    "title": "Crear un tauler",
+    "steps": [
+      "A la llista Projects, trieu <strong>+</strong> al costat de <strong>Boards</strong>. També podeu fer servir <strong>Configure</strong> → <strong>New board…</strong> a qualsevol tauler, o <strong>New board</strong> a <strong>Settings</strong> → <strong>Boards</strong> del projecte.",
+      "Doneu-li un <strong>Name</strong> i, si voleu, una icona. La icona és com apareix el tauler a la llista Projects.",
+      "A <strong>Columns</strong>, comenceu amb les columnes per defecte o copieu les columnes d'un altre tauler.",
+      "Trieu <strong>Create board</strong>. S'obre el tauler nou."
+    ]
+  },
+  "boardSettings": {
+    "title": "Configuració del tauler",
+    "text": [
+      "Obriu un tauler i trieu <strong>Configure</strong> → <strong>Board settings…</strong>. Les pestanyes són <strong>General</strong>, <strong>Columns</strong>, <strong>Watchers</strong>, <strong>Labels</strong>, <strong>Types</strong> i <strong>Connected sources</strong>. A <strong>General</strong> podeu canviar el nom del tauler i la icona, i triar <strong>Make default</strong> perquè sigui el tauler amb què s'obre el projecte."
+    ]
+  },
+  "columns": {
+    "title": "Columnes",
+    "text": [
+      "Cada columna pertany a una fase: <strong>To do</strong>, <strong>In progress</strong>, <strong>Review</strong> o <strong>Done</strong>. L'estat d'un tiquet segueix la fase, de manera que els agents i les aprovacions continuen funcionant sigui quin sigui el nom de la columna."
+    ],
+    "steps": [
+      "Obriu <strong>Board settings…</strong> → <strong>Columns</strong>.",
+      "Per afegir-ne una, escriviu un nom al costat de <strong>Add column</strong>, trieu-ne la fase i trieu <strong>Add column</strong>. L'emoji és opcional.",
+      "Per canviar el nom d'una columna, editeu-ne el nom; moveu-la amb les fletxes; canvieu-ne la fase amb el menú del costat.",
+      "<strong>Delete</strong> elimina una columna. Els seus tiquets passen a la primera columna de la mateixa fase; no se suprimeix cap feina."
+    ]
+  },
+  "removeBoard": {
+    "title": "Arxivar, moure o suprimir un tauler",
+    "text": [
+      "A <strong>Board settings…</strong> → <strong>General</strong>, trieu <strong>Delete board</strong> i decidiu què passa amb els tiquets:"
+    ],
+    "items": [
+      "<strong>Archive board</strong> conserva el tauler i els seus tiquets com a arxiu de només lectura a <strong>Settings</strong> → <strong>Boards</strong> → <strong>Archived boards</strong>, i n'atura la sincronització i la feina programada.",
+      "<strong>Move to another board</strong> mou tots els tiquets i les fonts connectades al tauler que trieu, conservant-ne els estats, i després suprimeix aquest tauler.",
+      "<strong>Delete all tickets</strong> suprimeix el tauler i tots els seus tiquets, comentaris inclosos, després d'una segona confirmació. Les incidències de GitHub, Jira, Linear o Trello no es toquen."
+    ],
+    "after": [
+      "Un projecte sempre conserva com a mínim un tauler. Quan elimineu el tauler per defecte, trieu alhora el nou tauler per defecte."
+    ]
+  },
+  "views": {
+    "title": "Vistes i filtres",
+    "text": [
+      "Els controls de la part superior d'un tauler canvien el que veieu, mai la feina en si. Queden recordats a l'adreça, de manera que un enllaç que compartiu obre la mateixa vista."
+    ],
+    "items": [
+      "<strong>Configure</strong> → <strong>Cards</strong>, <strong>Lines</strong> o <strong>List</strong>. Cards mostra els tiquets a les seves columnes. Lines mostra una línia per targeta. List mostra tots els tiquets en una sola llista, amb els tiquets de cada èpica a sota; <strong>Collapse all</strong> i <strong>Expand all</strong> plegen i despleguen les èpiques.",
+      "El filtre de tipus (<strong>All types</strong>) mostra un sol tipus de tiquet, o els tiquets amb <strong>No type</strong>.",
+      "El filtre de persona assignada (<strong>All assignees</strong>) mostra <strong>My issues</strong>, <strong>Unassigned</strong> o els tiquets d'una persona o d'un agent.",
+      "<strong>Configure</strong> → <strong>Show archived</strong> afegeix una última columna amb la feina cancel·lada, fallida i arxivada."
+    ]
+  },
+  "tickets": {
+    "title": "Tiquets"
+  },
+  "createTicket": {
+    "title": "Crear un tiquet",
+    "steps": [
+      "Al tauler, trieu <strong>New task</strong>. Des d'un altre lloc, feu servir <strong>Create new</strong> → <strong>Ticket</strong> i trieu el projecte i el tauler.",
+      "Escriviu un <strong>Title</strong>. Tota la resta és opcional: un <strong>Excerpt</strong>, una <strong>Description</strong> (hi podeu enganxar o deixar anar imatges), el <strong>Type</strong>, l'<strong>Epic</strong>, la <strong>Priority</strong>, l'<strong>Assignee</strong>, la <strong>Deadline</strong>, les <strong>Labels</strong> i qualsevol camp personalitzat.",
+      "Trieu <strong>Create task</strong>. El tiquet apareix a la primera columna del tauler."
+    ],
+    "after": [
+      "Si tanqueu el diàleg abans de crear el tiquet, l'esborrany es conserva per a la propera vegada."
+    ]
+  },
+  "assign": {
+    "title": "Assignar-lo a una persona o a un agent",
+    "text": [
+      "Obriu el tiquet i trieu l'<strong>Assignee</strong>. La llista inclou tant persones com agents. Una persona veu el tiquet a <strong>Your work</strong> a la visió general del projecte, i l'entrada <strong>Boards</strong> el compta. Un agent comença a treballar en un tiquet quan el tauler té un flux de treball per a ell; vegeu <agents>Agents al tauler</agents>."
+    ]
+  },
+  "moveTicket": {
+    "title": "Moure un tiquet",
+    "text": [
+      "Arrossegueu una targeta a una altra columna, o canvieu <strong>Column</strong> al tiquet. L'estat del tiquet segueix la fase de la columna. Arrossegueu una targeta sobre una altra per posar-les totes dues en una mateixa èpica."
+    ]
+  },
+  "ticketDetails": {
+    "title": "Comentaris, fitxers, documents i etiquetes",
+    "text": [
+      "Feu clic en una targeta per obrir-la. Cada camp es desa a mesura que el canvieu."
+    ],
+    "items": [
+      "<strong>Comments</strong>: escriviu al quadre de la part inferior i trieu <strong>Post</strong>. <strong>Attach</strong> afegeix un fitxer, com a document o com a fitxer adjunt. Els vostres comentaris es poden editar o suprimir des del seu menú.",
+      "<strong>Attachments</strong>: <strong>Upload file</strong>, o deixeu anar fitxers a la llista. En treure un fitxer, queda marcat com a tret, amb el vostre nom i un motiu opcional; encara es pot baixar.",
+      "<strong>Documents</strong>: enllaceu un document o una carpeta dels Docs del projecte, pugeu un fitxer o comenceu una <strong>New note</strong> o un <strong>New spreadsheet</strong> que pertanyi al tiquet.",
+      "<strong>Labels</strong>: trieu-ne d'existents, o escriviu un nom nou i creeu-la. <strong>Manage labels…</strong> obre la configuració d'etiquetes del tauler."
+    ]
+  },
+  "checklist": {
+    "title": "Llistes de comprovació",
+    "text": [
+      "Una llista de comprovació divideix un tiquet en passos, cadascun amb espai per anotar què s'ha trobat. Les persones i els agents que treballen en el tiquet marquen els passos a mesura que avancen."
+    ],
+    "steps": [
+      "Obriu el tiquet i trieu la pestanya <strong>Checklist</strong>.",
+      "Doneu un títol a la llista de comprovació i trieu <strong>Create checklist</strong>.",
+      "Escriviu cada pas i trieu <strong>Add step</strong>. <strong>Edit step</strong> hi afegeix instruccions; les fletxes canvien l'ordre; <strong>Remove</strong> suprimeix un pas.",
+      "Marqueu un pas quan estigui fet i escriviu-ne el resultat a sota."
+    ]
+  },
+  "finish": {
+    "title": "Acabar, arxivar o cancel·lar",
+    "items": [
+      "Un tiquet està acabat quan arriba a una columna <strong>Done</strong>.",
+      "<strong>Configure</strong> → <strong>Archive all done</strong> o <strong>Archive older than a week</strong> treu els tiquets acabats de Done. Continuen acabats i tornen a aparèixer amb <strong>Show archived</strong>, on <strong>Unarchive</strong> en recupera un.",
+      "<strong>Cancel task</strong>, a la part inferior d'un tiquet, el treu del tauler. Un tiquet cancel·lat o fallit es pot tornar a posar amb <strong>Restore</strong>."
+    ]
+  },
+  "types": {
+    "title": "Tipus de tiquet i èpiques",
+    "text": [
+      "Un tipus de tiquet indica què és un tiquet: un error, una funcionalitat, una feina de disseny. Cada tauler té els seus propis tipus; un tauler nou comença amb Bug, Feature i Epic. Gestioneu-los a <strong>Board settings…</strong> → <strong>Types</strong>: <strong>New type</strong> n'afegeix un amb nom, color i marca, i a cada tipus se li pot canviar el nom, el color o l'ordre, o es pot suprimir. En suprimir un tipus, se us demana quin tipus han de prendre els seus tiquets."
+    ]
+  },
+  "epics": {
+    "title": "Èpiques",
+    "text": [
+      "Una èpica és un tiquet que conté altres tiquets del mateix tauler, de manera que una feina més gran es pot seguir com un tot. Un tipus és o bé un tiquet estàndard o bé una èpica, i es tria en crear el tipus."
+    ],
+    "items": [
+      "Per posar un tiquet en una èpica, trieu l'<strong>Epic</strong> al tiquet, o arrossegueu-ne la targeta sobre la targeta de l'èpica.",
+      "Una èpica mostra <strong>Tickets in this epic</strong> i quants n'hi ha d'acabats. <strong>Add ticket</strong> en crea un de nou a dins; <strong>Add existing…</strong> hi incorpora un tiquet que ja és al tauler.",
+      "Una èpica no pot estar dins d'una altra èpica."
+    ]
+  },
+  "labels": {
+    "title": "Etiquetes",
+    "text": [
+      "Les etiquetes serveixen per classificar tiquets: una botiga, un client, un equip. Pertanyen al tauler. Afegiu-les des d'un tiquet, o a <strong>Board settings…</strong> → <strong>Labels</strong> amb <strong>New label</strong>, on a cadascuna se li pot canviar el nom o el color, o es pot suprimir."
+    ]
+  },
+  "fields": {
+    "title": "Camps personalitzats",
+    "text": [
+      "Els camps personalitzats registren tot allò que un tiquet necessita més enllà del títol, la prioritat i la data límit, com ara un pressupost, una botiga o un enllaç. Pertanyen al projecte, de manera que un tiquet té els mateixos camps a tots els taulers."
+    ],
+    "steps": [
+      "Obriu <strong>Settings</strong> → <strong>Fields</strong> del projecte, o <strong>Manage fields…</strong> a qualsevol tiquet.",
+      "Escriviu un nom al costat de <strong>Add field</strong>, trieu-ne el tipus — <strong>Text</strong>, <strong>Number</strong>, <strong>Date</strong>, <strong>Link</strong>, <strong>Choice</strong>, <strong>Multiple choice</strong> o <strong>Person</strong> — i trieu <strong>Add field</strong>.",
+      "Per a un camp d'opcions, afegiu-hi les opcions. Activeu <strong>Show on card</strong> per veure el valor al tauler."
+    ],
+    "after": [
+      "El tipus d'un camp no es pot canviar un cop creat; afegiu-ne un de nou. Suprimir un camp n'elimina el valor de tots els tiquets del projecte."
+    ]
+  },
+  "agents": {
+    "title": "Agents al tauler",
+    "text": [
+      "Els agents treballen els tiquets com ho fan les persones: llegeixen el tiquet i els documents del projecte, comenten, adjunten el que fan, marquen la llista de comprovació i mouen la targeta. El que els posa en marxa és un flux de treball al tauler, escrit una sola vegada en llenguatge planer.",
+      "La feina de tiquets que s'executa als vostres ordinadors, com ara la programació, s'explica a <development>Desenvolupament</development>."
+    ]
+  },
+  "projectManager": {
+    "title": "Configurar un flux de treball amb el Project Manager",
+    "steps": [
+      "Obriu el tauler i trieu <strong>Configure</strong> → <strong>Board settings…</strong>.",
+      "A <strong>General</strong>, sota <strong>Project Manager</strong>, trieu <strong>Set up with Project Manager</strong>. S'obre la vostra conversa privada amb el Project Manager, que ja coneix el tauler.",
+      "Digueu-li quins tiquets han d'agafar els agents i com: per exemple, \"quan s'assigni un tiquet de Design al Copywriter, escriu el text i mou-lo a Review\", o \"qualsevol tiquet que arribi a To do en aquest tauler va al Supplier scout\".",
+      "El Project Manager configura el flux de treball i us explica què ha desat."
+    ],
+    "after": [
+      "Una columna els tiquets de la qual agafa un agent mostra <strong>Agent workflow</strong> i el nom de l'agent. Una targeta en què treballa un agent ho indica, i el tiquet mostra el progrés de l'agent. Moure el tiquet a Done, o reassignar-lo, posa fi a la feina de l'agent en aquell tiquet. Només l'acció d'una persona al tauler inicia feina nova; un agent no es posa mai en marxa pel seu compte."
+    ]
+  },
+  "words": {
+    "title": "Què volen dir els termes",
+    "items": [
+      "<strong>To do</strong>, <strong>In progress</strong>, <strong>Review</strong>, <strong>Done</strong>: les quatre fases a què pot pertànyer una columna.",
+      "<strong>Priority</strong>: <strong>Low</strong>, <strong>Medium</strong>, <strong>High</strong> o <strong>Urgent</strong>.",
+      "Tauler <strong>Default</strong>: el tauler amb què s'obre el projecte, i on van a parar els tiquets creats sense tauler.",
+      "<strong>Archived</strong>: feina acabada que s'ha tret de Done, o un tauler conservat en mode de només lectura.",
+      "<strong>Awaiting approval</strong>: un agent ha demanat a una persona que aprovi un pas abans de continuar."
+    ]
+  },
+  "good": {
+    "title": "Cal saber",
+    "items": [
+      "Un tauler mostra fins a 500 tiquets, primer els actualitzats més recentment, i ho indica quan n'hi ha més.",
+      "Els tiquets es cancel·len o s'arxiven, no se suprimeixen d'un en un. Suprimir tots els tiquets d'un tauler és una opció de <strong>Delete board</strong>.",
+      "Un tiquet es queda al seu tauler. Per moure tots els tiquets a un altre tauler, feu servir <strong>Move to another board</strong> en eliminar un tauler.",
+      "Les etiquetes i els tipus pertanyen a un tauler; els camps personalitzats pertanyen a tot el projecte.",
+      "La feina de GitHub, Jira, Linear o Trello també pot aparèixer en un tauler; vegeu <sources>Connectar GitHub, Jira, Linear o Trello</sources>."
+    ]
+  },
+  "figures": {
+    "board": {
+      "alt": "Un tauler anomenat Launch board amb quatre columnes, To do, In progress, Review i Done. Les targetes mostren el tipus, les etiquetes, un pressupost, la persona assignada (una persona o un agent com el Copywriter), el nombre de comentaris i les dates límit. Èpiques com Menu photography agrupen els seus tiquets a cada columna.",
+      "caption": "Un tauler a la vista Cards. Les èpiques agrupen els seus tiquets a cada columna."
+    },
+    "phone": {
+      "alt": "El mateix tauler en un telèfon: el nom del tauler, New task, una franja amb els dos taulers i les targetes de la columna To do.",
+      "caption": "En un telèfon, els taulers són una franja a la part superior."
+    },
+    "newBoard": {
+      "alt": "El diàleg New board amb un camp Name i una icona, l'opció Columns establerta a Start with the default columns i un botó Create board.",
+      "caption": "Creació d'un tauler."
+    },
+    "columns": {
+      "alt": "La pestanya Columns de la configuració del tauler: To do, In progress, Review i Done, cadascuna amb un emoji, un nom, una fase i Delete, i una fila per afegir una columna.",
+      "caption": "Board settings → Columns."
+    },
+    "list": {
+      "alt": "La vista List: cada tiquet en una línia amb el tipus, la columna, la persona assignada, la prioritat i la data límit; els tiquets de les èpiques Allergen labels i Menu photography apareixen sagnats a sota.",
+      "caption": "La vista List posa els tiquets de cada èpica a sota."
+    },
+    "ticket": {
+      "alt": "Un tiquet obert, Write the menu descriptions: títol, extracte, descripció, documents, un PDF adjunt i comentaris de Maya, l'agent Copywriter i Tom; a la dreta, el tipus, l'èpica, la prioritat, la persona assignada Copywriter, la data límit, la columna, les etiquetes i els camps personalitzats.",
+      "caption": "Un tiquet assignat a un agent, amb la conversa que s'hi ha generat."
+    },
+    "checklist": {
+      "alt": "La pestanya Checklist del tiquet, titulada Menu copy, amb quatre passos; els dos primers estan marcats i tenen notes sobre el que s'ha trobat.",
+      "caption": "Una llista de comprovació amb dos passos fets."
+    },
+    "fields": {
+      "alt": "Els camps personalitzats del projecte: Budget (€) com a número, Shop com a opció amb Harbour Street, Old Town i Both shops, i Recipe sheet com a enllaç, cadascun amb un interruptor Show on card.",
+      "caption": "Settings → Fields."
+    },
+    "projectManager": {
+      "alt": "La pestanya General de la configuració del tauler amb el nom del tauler, la icona, una nota que indica que és el tauler per defecte, la secció Project Manager amb un botó Set up with Project Manager, i Delete board.",
+      "caption": "Board settings → General, on hi ha el Project Manager."
+    }
+  }
+}
