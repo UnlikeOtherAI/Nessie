@@ -263,7 +263,7 @@ differently there (`surfaceScreen(pathname, layout)`):
   exactly as on a phone.
 - A nested row whose parent page renders it itself on split declares
   `splitInline: true` (a conversation's Details and its reply thread, a
-  status's detail) and classifies as its parent's screen there, so it neither
+  Docs agent home) and classifies as its parent's screen there, so it neither
   pushes nor animates. Declared per row, never inferred.
 - No edge swipe arms on split: the column has no edge of its own, and on
   iPad the native swipe stays on until step 9.
@@ -375,6 +375,10 @@ Tree and column views all preserve that same ancestry.
 On `single`, each route owns its base Finder column and only a folder or
 document opened beneath that route becomes a nested stage; retained route
 instances must suspend their local Back owners while covered by a newer route.
+On `split` the agent home row is `splitInline`: the one Finder composes the
+agent beside its tree or columns, so opening an agent selects it in place
+instead of sliding a second Finder over the first. Every Docs route is then
+one floor of the split stack (`desktop-knowledge-agent-tree`).
 
 **`AgentDetailPage` is built.** It registers no local Back: `/admin/agents/:id` is a
 real depth-2 route whose parent is Agents, so the shared route Back returns
