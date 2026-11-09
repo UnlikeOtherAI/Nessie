@@ -337,6 +337,7 @@ jobs:
           secrets: |
             "deep_agent_read_token=${{ secrets.DEEP_AGENT_READ_TOKEN }}"
             "remember_read_token=${{ secrets.REMEMBER_READ_TOKEN }}"
+            "sentry_auth_token=${{ secrets.NESSIE_SENTRY_AUTH_TOKEN }}"
             ${{ steps.turbo.outcome == 'success' && format('turbo_token={0}', env.TURBO_TOKEN) || '' }}
           cache-from: type=gha,scope=${{ matrix.name }}
           cache-to: ${{ github.ref == 'refs/heads/main' && format('type=gha,mode=max,scope={0}', matrix.name) || '' }}

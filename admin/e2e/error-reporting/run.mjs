@@ -24,6 +24,7 @@ try {
     'Load missing resource', 'Load failed resource', 'Report handled failures']) {
     await page.getByRole('button', { name, exact: true }).click()
   }
+  assert.equal(await page.evaluate(() => window.flushDiagnostics()), true)
   await page.getByRole('link', { name: 'Open missing page' }).click()
   await page.getByRole('heading', { name: 'Page not found', exact: true }).waitFor()
   await page.evaluate(() => window.flushDiagnostics())

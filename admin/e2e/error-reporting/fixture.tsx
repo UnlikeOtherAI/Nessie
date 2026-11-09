@@ -1,4 +1,3 @@
-import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, Link, RouterProvider } from 'react-router-dom'
 import * as Sentry from '@sentry/browser'
@@ -8,9 +7,13 @@ import { NotFoundPage } from '../../src/pages/NotFoundPage'
 import '../../src/styles.css'
 
 const dsn = location.origin.replace('://', '://public@') + '/1'
-Sentry.init(browserErrorOptions(dsn, 'diagnostics-fixture'))
+// Playwright interception retains Chromium keepalive bytes across synthetic replies.
+Sentry.init({ ...browserErrorOptions(dsn, 'diagnostics-fixture'),
+  transportOptions: { fetchOptions: { keepalive: false } },
+})
 await initializeLocalization()
-Object.assign(window, { flushDiagnostics: () => Sentry.flush(5000) })
+let pendingReports: Promise<void> = Promise.resolve()
+Object.assign(window, { flushDiagnostics: async () => { await pendingReports; return Sentry.flush(5000) } })
 
 const Home = () => <main>
   <h1>Diagnostics fixture</h1>
@@ -26,7 +29,12 @@ const Home = () => <main>
   <button onClick={() => { void fetch('/api/diagnostics/missing') }}>Load missing resource</button>
   <button onClick={() => { void fetch('/api/diagnostics/failed') }}>Load failed resource</button>
   <button onClick={() => {
-    for (let index = 0; index < 12; index += 1) reportError(new Error('Handled diagnostic failure ' + index), 'query')
+    pendingReports = (async () => {
+      for (let index = 0; index < 12; index += 1) {
+        reportError(new Error('Handled diagnostic failure ' + index), 'query')
+        await Sentry.flush(5000)
+      }
+    })()
   }}>Report handled failures</button>
   <Link to="/e2e/error-reporting/missing">Open missing page</Link>
 </main>

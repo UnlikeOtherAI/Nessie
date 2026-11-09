@@ -4,8 +4,6 @@ if (process.env.NESSIE_CLI_SENTRY_DSN) {
   Sentry.init({
     dsn: process.env.NESSIE_CLI_SENTRY_DSN,
     release: process.env.SENTRY_RELEASE,
-    enableLogs: false,
-    enableMetrics: false,
     initialScope: { tags: { component: 'cli' } },
     integrations: [Sentry.captureConsoleIntegration({ levels: ['error'] })],
   })

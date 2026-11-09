@@ -64,6 +64,12 @@ API and worker entry points preload instrument.js before application dependencie
 The embedded worker reuses the API process's Sentry client. SDKs keep the existing
 process exit behavior; short CLI commands flush pending reports for up to two seconds.
 
+Deploy installs the server DSN from Actions Secrets over SSH stdin into the
+host-only Compose environment. The installer validates input, preserves other
+settings and never prints the value. Browser builds use the standard Sentry
+Vite plugin to upload hidden source maps, then delete them from the output.
+The upload token is a BuildKit secret and never enters the shipped image.
+
 Mobile's Expo plugin and Metro configuration use Sentry's standard symbol and
 source-map upload integration. Configure SENTRY_AUTH_TOKEN, SENTRY_ORG,
 SENTRY_PROJECT and EXPO_PUBLIC_SENTRY_DSN in the existing EAS preview/production
@@ -71,10 +77,11 @@ environments as well as the protected GitHub Android release job. The upload
 credential is a secret, not an EXPO_PUBLIC_ value. Keep the existing ignored
 Firebase Apple/Android client files and Crashlytics Expo plugin.
 
-The existing first-party product-count collector exports to Google Analytics;
-see [product counts](../testing/product-usage.md). Its live production/export
-status must be checked in the connected account before adding another Analytics
-SDK or property. Native Firebase Analytics has not been added by this change.
+Firebase project `nessie-509313` already has Android and iOS registrations and
+live Android Crashlytics events. Mobile now includes the standard Firebase
+Analytics SDK for automatic native lifecycle events and Crashlytics breadcrumbs.
+The existing first-party product-count collector remains separate; see
+[product counts](../testing/product-usage.md). CLI reporting remains error-only.
 
 ## Verification
 
@@ -101,8 +108,9 @@ compile or a locally accepted envelope does not prove any of them.
 
 ## Additional setup
 
-Complete readable browser source-map uploads and native symbol uploads for each
-release, tag events with the actual source revision, and set alerts for new and
+Native release jobs upload debug files to their matching Sentry projects;
+Rust release builds retain line tables and use the build SHA as their release.
+Verify readable frames after an installed crash, and set alerts for new and
 regressed issues. Add uptime checks for the public entry points and alert on
 sustained API failures. Define a small number of actual journeys before measuring
 abandonment. Consider Sentry Session Replay separately for diagnosing confusing
