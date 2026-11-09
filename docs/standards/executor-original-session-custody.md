@@ -128,6 +128,8 @@ same-subject login is insufficient. Confirmation audits the accepted transition
 and updates only the current custody reference; it never changes the generation
 or history. Cross-subject, unknown, invalidated or unproven continuity reports
 the existing verification-required error. A retired proof is never spent.
+A newer current UOA token epoch exposes owner confirmation even while the old
+proof is live; explicit confirmation replaces only the proven current carrier.
 
 Explicit session output shares pin recipient UUID/subject, grantor UUID/subject,
 selected local team and original admitted session generation. Fresh canonical
