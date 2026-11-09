@@ -42,6 +42,10 @@ catalogs in agreement.
   shared demos included — read British English, and carry `lang="en-GB"`.
 - **Search engines.** Each copy names the British English address as its
   canonical and `hreflang` alternate; only that address is in the sitemap.
+- **Addresses.** A new English-only page needs no `routes.json` segment: a
+  missing one keeps its English spelling under every language
+  (`/cs/dokumentace/clients`). Segments already published stay, so their
+  addresses keep working.
 
 ## Docs search
 
