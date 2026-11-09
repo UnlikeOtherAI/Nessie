@@ -46,6 +46,10 @@
           "label": "Agents met browsers",
           "summary": "Log één keer in op een account; agents werken in elke website, met of zonder connector."
         },
+        "projectManagement": {
+          "label": "Projectmanagement",
+          "summary": "Borden en tickets waarop mensen en agents naast elkaar werken."
+        },
         "industries": {
           "label": "Sectoren",
           "summary": "Escape rooms, restaurants, architecten, bouwbedrijven, brouwerijen en meer."
@@ -95,6 +99,7 @@
       "crm": "CRM en klantkanalen",
       "employees": "Digitale medewerkers",
       "browsers": "Agents met browsers",
+      "projectManagement": "Projectmanagement",
       "industries": "Sectoren"
     },
     "documentation": {
@@ -143,10 +148,30 @@
       "title": "Agents die een browser gebruiken zoals ieder ander",
       "summary": "Log één keer in op een account en agents werken in elke website die je bedrijf gebruikt, met of zonder connector."
     },
+    "projectManagement": {
+      "navLabel": "Projectmanagement",
+      "title": "Projectmanagement met agents op het bord",
+      "summary": "Borden en tickets waarop mensen en agents naast elkaar werken, met elke klus zichtbaar en elke regel in gewone woorden vastgelegd."
+    },
     "siteAgents": {
       "navLabel": "Instellen van siteagent",
       "title": "Site Agent Toolbox",
       "summary": "Hoe een digitale medewerker wordt geïnstalleerd: de oorsprong, het script, wat hij mag doen en wie betaalt voor zijn AI-gebruik."
+    },
+    "projectsGuide": {
+      "navLabel": "Projecten",
+      "title": "Projecten",
+      "summary": "Maak een project, kies wie het kan zien en houd het werk, de documenten en de gesprekken op één plek."
+    },
+    "boardsGuide": {
+      "navLabel": "Borden en tickets",
+      "title": "Borden en tickets",
+      "summary": "Orden het werk van een project in borden, kolommen en tickets, en geef tickets aan mensen of agents."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "Gekoppelde bronnen",
+      "title": "GitHub, Jira, Linear of Trello koppelen",
+      "summary": "Haal werk uit GitHub, Jira, Linear of Trello naar een projectbord, en kies of Nessie het mag wijzigen."
     },
     "installation": {
       "navLabel": "Installatie",

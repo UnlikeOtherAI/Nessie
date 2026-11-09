@@ -1,0 +1,254 @@
+{
+  "purpose": {
+    "title": "看板的用途",
+    "text": [
+      "看板把项目的工作以工单的形式排在各列中，让每个人都能看到哪些在等待、哪些在推进、哪些卡住了。一张工单就是一项工作，由一个人或一个智能体负责，有关这项工作的一切都在工单上：描述、文件、评论和检查清单。"
+    ]
+  },
+  "where": {
+    "title": "在哪里找到",
+    "items": [
+      "在 <strong>Projects</strong> 中展开一个项目，选择 <strong>Boards</strong>。每个看板都列在下方；最先打开的是项目的默认看板。",
+      "在手机上打开项目；各个看板以一排标签的形式显示在看板顶部。",
+      "<strong>Create new</strong> → <strong>Ticket</strong> 可以在应用的任何位置向任意项目和看板添加工单。",
+      "按标题搜索工单，会在它所在的看板上打开它。"
+    ]
+  },
+  "before": {
+    "title": "开始之前",
+    "text": [
+      "你需要一个项目；参见<projects>项目</projects>。能打开项目的人都可以查看它的看板。修改看板、列、类型、标签和字段则仅限项目成员以及组织的所有者和管理员。"
+    ]
+  },
+  "boards": {
+    "title": "看板",
+    "text": [
+      "一个项目可以有多个看板，例如每个团队一个，或每类工作一个。每个看板都有自己的列、工单类型和标签，并且只包含放在它上面的工单。"
+    ]
+  },
+  "createBoard": {
+    "title": "创建看板",
+    "steps": [
+      "在项目列表中，选择 <strong>Boards</strong> 旁边的 <strong>+</strong>。也可以在任意看板上使用 <strong>Configure</strong> → <strong>New board…</strong>，或者在项目的 <strong>Settings</strong> → <strong>Boards</strong> 中使用 <strong>New board</strong>。",
+      "在 <strong>Name</strong> 中填写名称，如果需要，再选一个图标。看板在项目列表中就以这个图标显示。",
+      "在 <strong>Columns</strong> 中，使用默认的列，或者复制另一个看板的列。",
+      "选择 <strong>Create board</strong>。新看板随即打开。"
+    ]
+  },
+  "boardSettings": {
+    "title": "看板设置",
+    "text": [
+      "打开一个看板，选择 <strong>Configure</strong> → <strong>Board settings…</strong>。其中的标签页有 <strong>General</strong>、<strong>Columns</strong>、<strong>Watchers</strong>、<strong>Labels</strong>、<strong>Types</strong> 和 <strong>Connected sources</strong>。在 <strong>General</strong> 中可以重命名看板、更换图标，以及选择 <strong>Make default</strong>，让项目默认打开这个看板。"
+    ]
+  },
+  "columns": {
+    "title": "列",
+    "text": [
+      "每一列都属于一个阶段：<strong>To do</strong>、<strong>In progress</strong>、<strong>Review</strong> 或 <strong>Done</strong>。工单的状态跟随阶段，因此无论你给列起什么名字，智能体和审批都能照常运作。"
+    ],
+    "steps": [
+      "打开 <strong>Board settings…</strong> → <strong>Columns</strong>。",
+      "要添加一列，在 <strong>Add column</strong> 旁输入名称，选择它的阶段，然后选择 <strong>Add column</strong>。表情符号可选。",
+      "编辑列名即可重命名；用箭头调整位置；用旁边的菜单更改阶段。",
+      "<strong>Delete</strong> 会删除一列。列中的工单会移到同一阶段的第一列；不会删除任何工作。"
+    ]
+  },
+  "removeBoard": {
+    "title": "归档、迁移或删除看板",
+    "text": [
+      "在 <strong>Board settings…</strong> → <strong>General</strong> 中选择 <strong>Delete board</strong>，然后决定如何处理其中的工单："
+    ],
+    "items": [
+      "<strong>Archive board</strong> 会把看板及其工单作为只读归档保留在 <strong>Settings</strong> → <strong>Boards</strong> → <strong>Archived boards</strong> 中，并停止它的同步和计划任务。",
+      "<strong>Move to another board</strong> 会把所有工单和已连接的来源移到你选择的看板上，保留它们的状态，然后删除这个看板。",
+      "<strong>Delete all tickets</strong> 会在第二次确认后删除看板及其所有工单，包括评论。GitHub、Jira、Linear 或 Trello 中的 issue 不受影响。"
+    ],
+    "after": [
+      "一个项目始终至少保留一个看板。移除默认看板时，你需要同时选择新的默认看板。"
+    ]
+  },
+  "views": {
+    "title": "视图和筛选",
+    "text": [
+      "看板顶部的控件只改变你看到的内容，从不改变工作本身。这些设置会保存在地址中，因此你分享的链接会打开相同的视图。"
+    ],
+    "items": [
+      "<strong>Configure</strong> → <strong>Cards</strong>、<strong>Lines</strong> 或 <strong>List</strong>。Cards 在各列中显示工单。Lines 每张卡片显示一行。List 把所有工单显示在一个列表中，每个史诗的工单排在它下面；<strong>Collapse all</strong> 和 <strong>Expand all</strong> 用于折叠和展开史诗。",
+      "类型筛选（<strong>All types</strong>）显示某一种工单类型，或没有类型的工单（<strong>No type</strong>）。",
+      "负责人筛选（<strong>All assignees</strong>）显示 <strong>My issues</strong>、<strong>Unassigned</strong>，或某个人或智能体的工单。",
+      "<strong>Configure</strong> → <strong>Show archived</strong> 会在最后添加一列，显示已取消、失败和已归档的工作。"
+    ]
+  },
+  "tickets": {
+    "title": "工单"
+  },
+  "createTicket": {
+    "title": "创建工单",
+    "steps": [
+      "在看板上选择 <strong>New task</strong>。在其他位置，使用 <strong>Create new</strong> → <strong>Ticket</strong>，并选择项目和看板。",
+      "填写 <strong>Title</strong>。其余都是可选的：<strong>Excerpt</strong>、<strong>Description</strong>（可以粘贴或拖入图片）、<strong>Type</strong>、<strong>Epic</strong>、<strong>Priority</strong>、<strong>Assignee</strong>、<strong>Deadline</strong>、<strong>Labels</strong>，以及任何自定义字段。",
+      "选择 <strong>Create task</strong>。工单会出现在看板的第一列。"
+    ],
+    "after": [
+      "如果在创建工单前关闭了对话框，你的草稿会保留到下次。"
+    ]
+  },
+  "assign": {
+    "title": "分配给人或智能体",
+    "text": [
+      "打开工单，选择 <strong>Assignee</strong>。列表中既有人也有智能体。被分配的人会在项目概览的 <strong>Your work</strong> 中看到这张工单，<strong>Boards</strong> 磁贴也会把它计入。当看板上有针对这张工单的工作流时，智能体就会开始处理；参见<agents>看板上的智能体</agents>。"
+    ]
+  },
+  "moveTicket": {
+    "title": "移动工单",
+    "text": [
+      "把卡片拖到另一列，或者在工单中更改 <strong>Column</strong>。工单的状态跟随列所属的阶段。把一张卡片拖到另一张卡片上，可以把两者放进同一个史诗。"
+    ]
+  },
+  "ticketDetails": {
+    "title": "评论、文件、文档和标签",
+    "text": [
+      "点击卡片即可打开。每个字段在更改时都会自动保存。"
+    ],
+    "items": [
+      "<strong>Comments</strong>：在底部的输入框中书写，然后选择 <strong>Post</strong>。<strong>Attach</strong> 可以添加文件，作为文档或附件均可。你自己的评论可以通过其菜单编辑或删除。",
+      "<strong>Attachments</strong>：选择 <strong>Upload file</strong>，或把文件拖到列表中。移除文件只会把它标记为已移除，并记下你的名字和可选的原因；它仍然可以下载。",
+      "<strong>Documents</strong>：链接项目文档中的文档或文件夹，上传文件，或新建属于这张工单的 <strong>New note</strong> 或 <strong>New spreadsheet</strong>。",
+      "<strong>Labels</strong>：选择已有标签，或输入新名称来创建标签。<strong>Manage labels…</strong> 会打开看板的标签设置。"
+    ]
+  },
+  "checklist": {
+    "title": "检查清单",
+    "text": [
+      "检查清单把一张工单拆分成多个步骤，每一步都留有记录发现的空间。处理这张工单的人和智能体会边做边勾选步骤。"
+    ],
+    "steps": [
+      "打开工单，选择 <strong>Checklist</strong> 标签页。",
+      "为检查清单取一个标题，然后选择 <strong>Create checklist</strong>。",
+      "输入每个步骤并选择 <strong>Add step</strong>。<strong>Edit step</strong> 可添加说明；箭头用于调整顺序；<strong>Remove</strong> 用于删除步骤。",
+      "完成一个步骤后勾选它，并在下方写下结果。"
+    ]
+  },
+  "finish": {
+    "title": "完成、归档或取消",
+    "items": [
+      "工单到达 <strong>Done</strong> 列即为完成。",
+      "<strong>Configure</strong> → <strong>Archive all done</strong> 或 <strong>Archive older than a week</strong> 会把已完成的工单从 Done 中清走。它们仍保持完成状态，可通过 <strong>Show archived</strong> 重新显示，在那里用 <strong>Unarchive</strong> 可以恢复单张工单。",
+      "工单底部的 <strong>Cancel task</strong> 会把它从看板上移走。已取消或失败的工单可以用 <strong>Restore</strong> 放回。"
+    ]
+  },
+  "types": {
+    "title": "工单类型和史诗",
+    "text": [
+      "工单类型说明一张工单是什么：缺陷、功能、设计任务。每个看板都有自己的类型；新看板默认带有 Bug、Feature 和 Epic。在 <strong>Board settings…</strong> → <strong>Types</strong> 中管理它们：<strong>New type</strong> 可以添加带有名称、颜色和标记的类型，每种类型都可以重命名、更换颜色、调整顺序或删除。删除类型时，系统会询问其工单应改用哪种类型。"
+    ]
+  },
+  "epics": {
+    "title": "史诗",
+    "text": [
+      "史诗是一种包含同一看板上其他工单的工单，让一项较大的工作可以作为整体来跟进。一种类型要么是普通工单，要么是史诗，在创建类型时选择。"
+    ],
+    "items": [
+      "要把工单放进史诗，请在工单中选择 <strong>Epic</strong>，或者把它的卡片拖到史诗的卡片上。",
+      "史诗会显示 <strong>Tickets in this epic</strong> 以及其中已完成的数量。<strong>Add ticket</strong> 在其中新建工单；<strong>Add existing…</strong> 把看板上已有的工单加进来。",
+      "史诗不能放在另一个史诗中。"
+    ]
+  },
+  "labels": {
+    "title": "标签",
+    "text": [
+      "标签用于给工单分类：一家店铺、一位客户、一个团队。标签属于看板。可以在工单中添加，也可以在 <strong>Board settings…</strong> → <strong>Labels</strong> 中通过 <strong>New label</strong> 添加，在那里每个标签都可以重命名、更换颜色或删除。"
+    ]
+  },
+  "fields": {
+    "title": "自定义字段",
+    "text": [
+      "自定义字段用于记录工单在标题、优先级和截止日期之外需要的任何信息，例如预算、店铺或链接。它们属于项目，因此一张工单在每个看板上都带有相同的字段。"
+    ],
+    "steps": [
+      "打开项目的 <strong>Settings</strong> → <strong>Fields</strong>，或在任意工单中选择 <strong>Manage fields…</strong>。",
+      "在 <strong>Add field</strong> 旁输入名称，选择类型（<strong>Text</strong>、<strong>Number</strong>、<strong>Date</strong>、<strong>Link</strong>、<strong>Choice</strong>、<strong>Multiple choice</strong> 或 <strong>Person</strong>），然后选择 <strong>Add field</strong>。",
+      "对于选项字段，请添加选项。打开 <strong>Show on card</strong>，即可在看板上看到字段值。"
+    ],
+    "after": [
+      "字段创建后不能更改类型；请改为添加新字段。删除字段会从项目的所有工单中移除它的值。"
+    ]
+  },
+  "agents": {
+    "title": "看板上的智能体",
+    "text": [
+      "智能体处理工单的方式和人一样：阅读工单和项目文档，发表评论，附上自己的成果，勾选检查清单，并移动卡片。让它们开始工作的是看板上的工作流，只需用平实的语言写一次。",
+      "在你的电脑上进行的工单工作（例如编码），请参见<development>开发</development>。"
+    ]
+  },
+  "projectManager": {
+    "title": "用 Project Manager 设置工作流",
+    "steps": [
+      "打开看板，选择 <strong>Configure</strong> → <strong>Board settings…</strong>。",
+      "在 <strong>General</strong> 中的 <strong>Project Manager</strong> 下，选择 <strong>Set up with Project Manager</strong>。你与 Project Manager 的私人对话随即打开，它已经知道是哪个看板。",
+      "告诉它智能体应该领取哪些工单、如何处理，例如“当 Design 工单分配给 Copywriter 时，撰写文案并把它移到 Review”，或者“这个看板上进入 To do 的任何工单都交给 Supplier scout”。",
+      "Project Manager 会设置好工作流，并告诉你它保存了什么。"
+    ],
+    "after": [
+      "由智能体领取工单的列会显示 <strong>Agent workflow</strong> 和智能体的名字。智能体正在处理的卡片会显示这一点，工单中也会显示智能体的进展。把工单移到 Done，或把它重新分配给别人，就会结束智能体在这张工单上的工作。只有人在看板上的操作才会启动新工作；智能体从不自行启动。"
+    ]
+  },
+  "words": {
+    "title": "术语说明",
+    "items": [
+      "<strong>To do</strong>、<strong>In progress</strong>、<strong>Review</strong>、<strong>Done</strong>：列可以归属的四个阶段。",
+      "<strong>Priority</strong>：<strong>Low</strong>、<strong>Medium</strong>、<strong>High</strong> 或 <strong>Urgent</strong>。",
+      "<strong>Default</strong> 看板：项目打开时显示的看板，也是未指定看板创建的工单所在的看板。",
+      "<strong>Archived</strong>：从 Done 中移出的已完成工作，或以只读方式保留的看板。",
+      "<strong>Awaiting approval</strong>：智能体请求某人批准一个步骤，之后才会继续。"
+    ]
+  },
+  "good": {
+    "title": "须知",
+    "items": [
+      "一个看板最多显示 500 张工单，最近更新的排在前面；如果还有更多，看板会提示。",
+      "工单是取消或归档，而不是逐张删除。删除整个看板的所有工单是 <strong>Delete board</strong> 中的一个选项。",
+      "工单会留在它所在的看板上。要把所有工单移到另一个看板，请在移除看板时使用 <strong>Move to another board</strong>。",
+      "标签和类型属于看板；自定义字段属于整个项目。",
+      "来自 GitHub、Jira、Linear 或 Trello 的工作也可以显示在看板上；参见<sources>连接 GitHub、Jira、Linear 或 Trello</sources>。"
+    ]
+  },
+  "figures": {
+    "board": {
+      "alt": "名为 Launch board 的看板，有 To do、In progress、Review 和 Done 四列。卡片显示类型、标签、预算、负责人（某个人或像 Copywriter 这样的智能体）、评论数和截止日期。Menu photography 等史诗在每一列中把各自的工单归为一组。",
+      "caption": "Cards 视图中的看板。史诗在每一列中把各自的工单归为一组。"
+    },
+    "phone": {
+      "alt": "手机上的同一个看板：看板名称、New task、一排显示两个看板的标签，以及 To do 列中的卡片。",
+      "caption": "在手机上，各个看板以一排标签的形式显示在顶部。"
+    },
+    "newBoard": {
+      "alt": "New board 对话框，其中有 Name 字段和图标、设为 Start with the default columns 的 Columns 选项，以及 Create board 按钮。",
+      "caption": "创建看板。"
+    },
+    "columns": {
+      "alt": "看板设置中的 Columns 标签页：To do、In progress、Review 和 Done，每一列都有表情符号、名称、阶段和 Delete，另有一行用于添加列。",
+      "caption": "看板设置 → Columns。"
+    },
+    "list": {
+      "alt": "List 视图：每张工单占一行，显示类型、列、负责人、优先级和截止日期；史诗 Allergen labels 和 Menu photography 的工单缩进显示在它们下方。",
+      "caption": "List 视图把每个史诗的工单排在它下面。"
+    },
+    "ticket": {
+      "alt": "已打开的工单 Write the menu descriptions：标题、摘要、描述、文档、一个附加的 PDF，以及 Maya、智能体 Copywriter 和 Tom 的评论；右侧是类型、史诗、优先级、负责人 Copywriter、截止日期、列、标签和自定义字段。",
+      "caption": "分配给智能体的工单，以及围绕它的对话。"
+    },
+    "checklist": {
+      "alt": "工单的 Checklist 标签页，标题为 Menu copy，有四个步骤；前两个已勾选，并附有关于发现内容的备注。",
+      "caption": "已完成两个步骤的检查清单。"
+    },
+    "fields": {
+      "alt": "项目的自定义字段：数字类型的 Budget (€)，选项类型的 Shop（含 Harbour Street、Old Town 和 Both shops），以及链接类型的 Recipe sheet，每个字段都有 Show on card 开关。",
+      "caption": "Settings → Fields。"
+    },
+    "projectManager": {
+      "alt": "看板设置中的 General 标签页，包含看板名称、图标、说明这是默认看板的提示、带有 Set up with Project Manager 按钮的 Project Manager 部分，以及 Delete board。",
+      "caption": "看板设置 → General，Project Manager 就在这里。"
+    }
+  }
+}

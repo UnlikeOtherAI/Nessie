@@ -46,6 +46,10 @@
           "label": "Agenti con browser",
           "summary": "Accedi a un account una volta; gli agenti lavorano su qualsiasi sito web, con o senza connettore."
         },
+        "projectManagement": {
+          "label": "Gestione dei progetti",
+          "summary": "Bacheche e ticket in cui persone e agenti lavorano fianco a fianco."
+        },
         "industries": {
           "label": "Settori",
           "summary": "Escape room, ristoranti, architetti, edili, birrifici e altro."
@@ -95,6 +99,7 @@
       "crm": "CRM e canali con i clienti",
       "employees": "Dipendenti digitali",
       "browsers": "Agenti con browser",
+      "projectManagement": "Gestione dei progetti",
       "industries": "Settori"
     },
     "documentation": {
@@ -143,10 +148,30 @@
       "title": "Agenti che usano un browser come chiunque altro",
       "summary": "Accedi a un account una volta, e gli agenti lavorano su qualsiasi sito web che la tua azienda usa, con o senza connettore."
     },
+    "projectManagement": {
+      "navLabel": "Gestione dei progetti",
+      "title": "Gestione dei progetti con gli agenti sulla bacheca",
+      "summary": "Bacheche e ticket in cui persone e agenti lavorano fianco a fianco, con ogni lavoro in vista e ogni regola fissata con parole semplici."
+    },
     "siteAgents": {
       "navLabel": "Configurazione degli agenti del sito",
       "title": "Site Agent Toolbox",
       "summary": "Come si installa un dipendente digitale: l’origine, lo script, cosa può fare e chi paga il suo utilizzo di AI."
+    },
+    "projectsGuide": {
+      "navLabel": "Progetti",
+      "title": "Progetti",
+      "summary": "Crea un progetto, scegli chi può vederlo e tieni in un solo posto il suo lavoro, i documenti e le conversazioni."
+    },
+    "boardsGuide": {
+      "navLabel": "Bacheche e ticket",
+      "title": "Bacheche e ticket",
+      "summary": "Organizza il lavoro di un progetto in bacheche, colonne e ticket, e affida i ticket a persone o agenti."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "Fonti collegate",
+      "title": "Collegare GitHub, Jira, Linear o Trello",
+      "summary": "Porta il lavoro da GitHub, Jira, Linear o Trello su una bacheca di progetto e scegli se Nessie può modificarlo."
     },
     "installation": {
       "navLabel": "Installazione",

@@ -2,14 +2,14 @@
   "purpose": {
     "title": "À quoi servent les tableaux",
     "text": [
-      "Un tableau montre le travail d’un projet sous forme de tickets en colonnes, pour que chacun voie ce qui attend, ce qui avance et ce qui bloque. Un ticket est une tâche dont une personne ou un agent est responsable, et tout ce qui la concerne se trouve sur le ticket : la description, les fichiers, les commentaires, la liste de contrôle."
+      "Un tableau montre le travail d’un projet sous forme de tickets en colonnes, pour que chacun voie ce qui attend, ce qui avance et ce qui bloque. Un ticket est une tâche dont une personne ou un agent est responsable, et tout ce qui la concerne se trouve sur le ticket : la description, les fichiers, les commentaires, la liste de contrôle."
     ]
   },
   "where": {
     "title": "Où les trouver",
     "items": [
-      "Dans <strong>Projets</strong>, dépliez un projet et choisissez <strong>Tableaux</strong>. Chaque tableau est listé en dessous ; le tableau par défaut du projet s’ouvre en premier.",
-      "Sur un téléphone, ouvrez le projet ; les tableaux forment une bande en haut du tableau.",
+      "Dans <strong>Projets</strong>, dépliez un projet et choisissez <strong>Tableaux</strong>. Chaque tableau est listé en dessous ; le tableau par défaut du projet s’ouvre en premier.",
+      "Sur un téléphone, ouvrez le projet ; les tableaux forment une bande en haut du tableau.",
       "<strong>Créer un élément</strong> → <strong>Ticket</strong> ajoute un ticket à n’importe quel projet et tableau, depuis n’importe où dans l’application.",
       "Rechercher un ticket par son titre l’ouvre sur son tableau."
     ]
@@ -17,7 +17,7 @@
   "before": {
     "title": "Avant de commencer",
     "text": [
-      "Il vous faut un projet ; voir <projects>Projets</projects>. Toute personne qui peut ouvrir un projet peut lire ses tableaux. La modification des tableaux, colonnes, types, libellés et champs est réservée aux membres du projet et aux propriétaires et administrateurs de l’organisation."
+      "Il vous faut un projet ; voir <projects>Projets</projects>. Toute personne qui peut ouvrir un projet peut lire ses tableaux. La modification des tableaux, colonnes, types, libellés et champs est réservée aux membres du projet et aux propriétaires et administrateurs de l’organisation."
     ]
   },
   "boards": {
@@ -44,19 +44,19 @@
   "columns": {
     "title": "Colonnes",
     "text": [
-      "Chaque colonne appartient à une étape : <strong>À faire</strong>, <strong>En cours</strong>, <strong>À vérifier</strong> ou <strong>Terminé</strong>. C’est l’étape que suit le statut d’un ticket, si bien que les agents et les approbations continuent de fonctionner quel que soit le nom de la colonne."
+      "Chaque colonne appartient à une étape : <strong>À faire</strong>, <strong>En cours</strong>, <strong>À vérifier</strong> ou <strong>Terminé</strong>. C’est l’étape que suit le statut d’un ticket, si bien que les agents et les approbations continuent de fonctionner quel que soit le nom de la colonne."
     ],
     "steps": [
       "Ouvrez <strong>Paramètres du tableau…</strong> → <strong>Colonnes</strong>.",
       "Pour en ajouter une, saisissez un nom à côté de <strong>Ajouter une colonne</strong>, choisissez son étape, puis choisissez <strong>Ajouter une colonne</strong>. L’emoji est facultatif.",
-      "Renommez une colonne en modifiant son nom ; déplacez-la avec les flèches ; changez son étape avec le menu à côté.",
-      "<strong>Supprimer</strong> retire une colonne. Ses tickets passent dans la première colonne de la même étape ; aucun travail n’est supprimé."
+      "Renommez une colonne en modifiant son nom ; déplacez-la avec les flèches ; changez son étape avec le menu à côté.",
+      "<strong>Supprimer</strong> retire une colonne. Ses tickets passent dans la première colonne de la même étape ; aucun travail n’est supprimé."
     ]
   },
   "removeBoard": {
     "title": "Archiver, déplacer ou supprimer un tableau",
     "text": [
-      "Dans <strong>Paramètres du tableau…</strong> → <strong>Général</strong>, choisissez <strong>Supprimer le tableau</strong> et décidez de ce que deviennent les tickets :"
+      "Dans <strong>Paramètres du tableau…</strong> → <strong>Général</strong>, choisissez <strong>Supprimer le tableau</strong> et décidez de ce que deviennent les tickets :"
     ],
     "items": [
       "<strong>Archiver le tableau</strong> conserve le tableau et ses tickets comme archive en lecture seule sous <strong>Paramètres</strong> → <strong>Tableaux</strong> → <strong>Tableaux archivés</strong>, et arrête sa synchronisation et son travail planifié.",
@@ -73,7 +73,7 @@
       "Les commandes en haut d’un tableau changent ce que vous voyez, jamais le travail lui-même. Elles sont mémorisées dans l’adresse, si bien qu’un lien partagé ouvre la même vue."
     ],
     "items": [
-      "<strong>Configurer</strong> → <strong>Cartes</strong>, <strong>Lignes</strong> ou <strong>Liste</strong>. Cartes montre les tickets dans leurs colonnes. Lignes montre une ligne par carte. Liste montre tous les tickets dans une seule liste, avec les tickets de chaque epic en dessous ; <strong>Tout replier</strong> et <strong>Tout déplier</strong> replient et déplient les epics.",
+      "<strong>Configurer</strong> → <strong>Cartes</strong>, <strong>Lignes</strong> ou <strong>Liste</strong>. Cartes montre les tickets dans leurs colonnes. Lignes montre une ligne par carte. Liste montre tous les tickets dans une seule liste, avec les tickets de chaque epic en dessous ; <strong>Tout replier</strong> et <strong>Tout déplier</strong> replient et déplient les epics.",
       "Le filtre de type (<strong>Tous les types</strong>) montre un seul type de ticket, ou les tickets avec <strong>Aucun type</strong>.",
       "Le filtre de responsable (<strong>Toutes les personnes assignées</strong>) montre <strong>Mes tickets</strong>, <strong>Non assigné</strong> ou les tickets d’une personne ou d’un agent.",
       "<strong>Configurer</strong> → <strong>Afficher les archives</strong> ajoute une dernière colonne avec le travail annulé, en échec et archivé."
@@ -86,7 +86,7 @@
     "title": "Créer un ticket",
     "steps": [
       "Sur le tableau, choisissez <strong>Nouvelle tâche</strong>. Depuis ailleurs, utilisez <strong>Créer un élément</strong> → <strong>Ticket</strong> et choisissez le projet et le tableau.",
-      "Saisissez un <strong>Titre</strong>. Tout le reste est facultatif : un <strong>Résumé</strong>, une <strong>Description</strong> (vous pouvez y coller ou y déposer des images), le <strong>Type</strong>, l’<strong>Epic</strong>, la <strong>Priorité</strong>, le <strong>Responsable</strong>, l’<strong>Échéance</strong>, les <strong>Libellés</strong> et d’éventuels champs personnalisés.",
+      "Saisissez un <strong>Titre</strong>. Tout le reste est facultatif : un <strong>Résumé</strong>, une <strong>Description</strong> (vous pouvez y coller ou y déposer des images), le <strong>Type</strong>, l’<strong>Epic</strong>, la <strong>Priorité</strong>, le <strong>Responsable</strong>, l’<strong>Échéance</strong>, les <strong>Libellés</strong> et d’éventuels champs personnalisés.",
       "Choisissez <strong>Créer la tâche</strong>. Le ticket apparaît dans la première colonne du tableau."
     ],
     "after": [
@@ -96,7 +96,7 @@
   "assign": {
     "title": "L’attribuer à une personne ou à un agent",
     "text": [
-      "Ouvrez le ticket et choisissez le <strong>Responsable</strong>. La liste contient à la fois des personnes et des agents. Une personne voit le ticket dans <strong>Votre travail</strong>, sur la vue d’ensemble du projet, et l’entrée <strong>Tableaux</strong> le compte. Un agent commence un ticket quand le tableau a un processus pour lui ; voir <agents>Les agents sur le tableau</agents>."
+      "Ouvrez le ticket et choisissez le <strong>Responsable</strong>. La liste contient à la fois des personnes et des agents. Une personne voit le ticket dans <strong>Votre travail</strong>, sur la vue d’ensemble du projet, et l’entrée <strong>Tableaux</strong> le compte. Un agent commence un ticket quand le tableau a un processus pour lui ; voir <agents>Les agents sur le tableau</agents>."
     ]
   },
   "moveTicket": {
@@ -111,10 +111,10 @@
       "Cliquez sur une carte pour l’ouvrir. Chaque champ est enregistré dès que vous le modifiez."
     ],
     "items": [
-      "<strong>Commentaires</strong> : écrivez dans la zone du bas et choisissez <strong>Publier</strong>. <strong>Joindre</strong> ajoute un fichier, soit comme document, soit comme pièce jointe. Vos propres commentaires peuvent être modifiés ou supprimés depuis leur menu.",
-      "<strong>Pièces jointes</strong> : <strong>Téléverser un fichier</strong>, ou déposez des fichiers sur la liste. Retirer un fichier le marque comme retiré, avec votre nom et une raison facultative ; il reste téléchargeable.",
-      "<strong>Documents</strong> : liez un document ou un dossier des Documents du projet, téléversez un fichier, ou créez une <strong>Nouvelle note</strong> ou un <strong>Nouveau tableur</strong> rattaché au ticket.",
-      "<strong>Libellés</strong> : choisissez-en parmi ceux qui existent, ou saisissez un nouveau nom et créez-le. <strong>Gérer les libellés…</strong> ouvre les paramètres des libellés du tableau."
+      "<strong>Commentaires</strong> : écrivez dans la zone du bas et choisissez <strong>Publier</strong>. <strong>Joindre</strong> ajoute un fichier, soit comme document, soit comme pièce jointe. Vos propres commentaires peuvent être modifiés ou supprimés depuis leur menu.",
+      "<strong>Pièces jointes</strong> : <strong>Téléverser un fichier</strong>, ou déposez des fichiers sur la liste. Retirer un fichier le marque comme retiré, avec votre nom et une raison facultative ; il reste téléchargeable.",
+      "<strong>Documents</strong> : liez un document ou un dossier des Documents du projet, téléversez un fichier, ou créez une <strong>Nouvelle note</strong> ou un <strong>Nouveau tableur</strong> rattaché au ticket.",
+      "<strong>Libellés</strong> : choisissez-en parmi ceux qui existent, ou saisissez un nouveau nom et créez-le. <strong>Gérer les libellés…</strong> ouvre les paramètres des libellés du tableau."
     ]
   },
   "checklist": {
@@ -125,7 +125,7 @@
     "steps": [
       "Ouvrez le ticket et choisissez l’onglet <strong>Liste de contrôle</strong>.",
       "Donnez un titre à la liste et choisissez <strong>Créer une liste</strong>.",
-      "Saisissez chaque étape et choisissez <strong>Ajouter une étape</strong>. <strong>Modifier l’étape</strong> ajoute des instructions ; les flèches changent l’ordre ; <strong>Supprimer</strong> retire une étape.",
+      "Saisissez chaque étape et choisissez <strong>Ajouter une étape</strong>. <strong>Modifier l’étape</strong> ajoute des instructions ; les flèches changent l’ordre ; <strong>Supprimer</strong> retire une étape.",
       "Cochez une étape quand elle est faite, et notez le résultat en dessous."
     ]
   },
@@ -140,7 +140,7 @@
   "types": {
     "title": "Types de ticket et epics",
     "text": [
-      "Un type de ticket dit ce qu’est un ticket : un bug, une fonctionnalité, un travail de design. Chaque tableau a ses propres types ; un nouveau tableau commence avec Bug, Fonctionnalité et Epic. Gérez-les dans <strong>Paramètres du tableau…</strong> → <strong>Types</strong> : <strong>Nouveau type</strong> en ajoute un avec un nom, une couleur et un symbole, et chaque type peut être renommé, recoloré, réordonné ou supprimé. La suppression d’un type vous demande quel type ses tickets doivent prendre à la place."
+      "Un type de ticket dit ce qu’est un ticket : un bug, une fonctionnalité, un travail de design. Chaque tableau a ses propres types ; un nouveau tableau commence avec Bug, Fonctionnalité et Epic. Gérez-les dans <strong>Paramètres du tableau…</strong> → <strong>Types</strong> : <strong>Nouveau type</strong> en ajoute un avec un nom, une couleur et un symbole, et chaque type peut être renommé, recoloré, réordonné ou supprimé. La suppression d’un type vous demande quel type ses tickets doivent prendre à la place."
     ]
   },
   "epics": {
@@ -150,14 +150,14 @@
     ],
     "items": [
       "Pour placer un ticket dans un epic, choisissez l’<strong>Epic</strong> dans le ticket, ou faites glisser sa carte sur celle de l’epic.",
-      "Un epic affiche <strong>Tickets de cet epic</strong> et combien sont terminés. <strong>Ajouter un ticket</strong> en crée un nouveau à l’intérieur ; <strong>Ajouter un ticket existant…</strong> y intègre un ticket déjà présent sur le tableau.",
+      "Un epic affiche <strong>Tickets de cet epic</strong> et combien sont terminés. <strong>Ajouter un ticket</strong> en crée un nouveau à l’intérieur ; <strong>Ajouter un ticket existant…</strong> y intègre un ticket déjà présent sur le tableau.",
       "Un epic ne peut pas se trouver dans un autre epic."
     ]
   },
   "labels": {
     "title": "Libellés",
     "text": [
-      "Les libellés sont des étiquettes pour trier les tickets : une boutique, un client, une équipe. Ils appartiennent au tableau. Ajoutez-les depuis un ticket, ou dans <strong>Paramètres du tableau…</strong> → <strong>Libellés</strong> avec <strong>Nouveau libellé</strong>, où chacun peut être renommé, recoloré ou supprimé."
+      "Les libellés sont des étiquettes pour trier les tickets : une boutique, un client, une équipe. Ils appartiennent au tableau. Ajoutez-les depuis un ticket, ou dans <strong>Paramètres du tableau…</strong> → <strong>Libellés</strong> avec <strong>Nouveau libellé</strong>, où chacun peut être renommé, recoloré ou supprimé."
     ]
   },
   "fields": {
@@ -171,13 +171,13 @@
       "Pour un choix, ajoutez les options. Activez <strong>Afficher sur la carte</strong> pour voir la valeur sur le tableau."
     ],
     "after": [
-      "Le type d’un champ ne peut plus changer une fois créé ; ajoutez plutôt un nouveau champ. Supprimer un champ efface sa valeur de tous les tickets du projet."
+      "Le type d’un champ ne peut plus changer une fois créé ; ajoutez plutôt un nouveau champ. Supprimer un champ efface sa valeur de tous les tickets du projet."
     ]
   },
   "agents": {
     "title": "Les agents sur le tableau",
     "text": [
-      "Les agents traitent les tickets comme les personnes : ils lisent le ticket et les documents du projet, commentent, joignent ce qu’ils produisent, cochent la liste de contrôle et déplacent la carte. Ce qui les déclenche, c’est un processus sur le tableau, écrit une fois en termes simples.",
+      "Les agents traitent les tickets comme les personnes : ils lisent le ticket et les documents du projet, commentent, joignent ce qu’ils produisent, cochent la liste de contrôle et déplacent la carte. Ce qui les déclenche, c’est un processus sur le tableau, écrit une fois en termes simples.",
       "Le travail sur les tickets qui s’exécute sur vos ordinateurs, comme le développement, est décrit dans <development>Développement</development>."
     ]
   },
@@ -185,22 +185,22 @@
     "title": "Configurer un processus avec le Chef de projet",
     "steps": [
       "Ouvrez le tableau et choisissez <strong>Configurer</strong> → <strong>Paramètres du tableau…</strong>.",
-      "Dans <strong>Général</strong>, sous <strong>Chef de projet</strong>, choisissez <strong>Configurer avec le chef de projet</strong>. Votre conversation privée avec le Chef de projet s’ouvre ; il connaît déjà le tableau.",
-      "Dites-lui quels tickets les agents doivent prendre et comment : par exemple « quand un ticket Design est attribué au Copywriter, rédige le texte et déplace-le dans À vérifier », ou « tout ticket qui arrive dans À faire sur ce tableau va au Supplier scout ».",
+      "Dans <strong>Général</strong>, sous <strong>Chef de projet</strong>, choisissez <strong>Configurer avec le chef de projet</strong>. Votre conversation privée avec le Chef de projet s’ouvre ; il connaît déjà le tableau.",
+      "Dites-lui quels tickets les agents doivent prendre et comment : par exemple « quand un ticket Design est attribué au Copywriter, rédige le texte et déplace-le dans À vérifier », ou « tout ticket qui arrive dans À faire sur ce tableau va au Supplier scout ».",
       "Le Chef de projet configure le processus et vous dit ce qu’il a enregistré."
     ],
     "after": [
-      "Une colonne dont les tickets sont pris par un agent affiche <strong>Processus de l’agent</strong> et le nom de l’agent. Une carte sur laquelle un agent travaille l’indique, et le ticket montre l’avancement de l’agent. Déplacer le ticket vers Terminé, ou le réattribuer, met fin au travail de l’agent sur ce ticket. Seule l’action d’une personne sur le tableau lance un nouveau travail ; un agent ne se lance jamais de lui-même."
+      "Une colonne dont les tickets sont pris par un agent affiche <strong>Processus de l’agent</strong> et le nom de l’agent. Une carte sur laquelle un agent travaille l’indique, et le ticket montre l’avancement de l’agent. Déplacer le ticket vers Terminé, ou le réattribuer, met fin au travail de l’agent sur ce ticket. Seule l’action d’une personne sur le tableau lance un nouveau travail ; un agent ne se lance jamais de lui-même."
     ]
   },
   "words": {
     "title": "Ce que les mots veulent dire",
     "items": [
-      "<strong>À faire</strong>, <strong>En cours</strong>, <strong>À vérifier</strong>, <strong>Terminé</strong> : les quatre étapes auxquelles une colonne peut appartenir.",
-      "<strong>Priorité</strong> : <strong>Basse</strong>, <strong>Moyenne</strong>, <strong>Élevée</strong> ou <strong>Urgente</strong>.",
-      "Tableau <strong>Par défaut</strong> : le tableau sur lequel le projet s’ouvre, et où arrivent les tickets créés sans tableau.",
-      "<strong>Archivé</strong> : du travail terminé retiré de Terminé, ou un tableau conservé en lecture seule.",
-      "<strong>En attente d’approbation</strong> : un agent a demandé à une personne d’approuver une étape avant de continuer."
+      "<strong>À faire</strong>, <strong>En cours</strong>, <strong>À vérifier</strong>, <strong>Terminé</strong> : les quatre étapes auxquelles une colonne peut appartenir.",
+      "<strong>Priorité</strong> : <strong>Basse</strong>, <strong>Moyenne</strong>, <strong>Élevée</strong> ou <strong>Urgente</strong>.",
+      "Tableau <strong>Par défaut</strong> : le tableau sur lequel le projet s’ouvre, et où arrivent les tickets créés sans tableau.",
+      "<strong>Archivé</strong> : du travail terminé retiré de Terminé, ou un tableau conservé en lecture seule.",
+      "<strong>En attente d’approbation</strong> : un agent a demandé à une personne d’approuver une étape avant de continuer."
     ]
   },
   "good": {
@@ -209,17 +209,17 @@
       "Un tableau affiche jusqu’à 500 tickets, les plus récemment mis à jour en premier, et le signale quand il y en a davantage.",
       "Les tickets sont annulés ou archivés, pas supprimés un par un. Supprimer tous les tickets d’un tableau est un choix proposé dans <strong>Supprimer le tableau</strong>.",
       "Un ticket reste sur son tableau. Pour déplacer tous les tickets vers un autre tableau, utilisez <strong>Déplacer vers un autre tableau</strong> en retirant un tableau.",
-      "Les libellés et les types appartiennent à un tableau ; les champs personnalisés appartiennent à tout le projet.",
-      "Du travail venant de GitHub, Jira, Linear ou Trello peut aussi apparaître sur un tableau ; voir <sources>Connecter GitHub, Jira, Linear ou Trello</sources>."
+      "Les libellés et les types appartiennent à un tableau ; les champs personnalisés appartiennent à tout le projet.",
+      "Du travail venant de GitHub, Jira, Linear ou Trello peut aussi apparaître sur un tableau ; voir <sources>Connecter GitHub, Jira, Linear ou Trello</sources>."
     ]
   },
   "figures": {
     "board": {
-      "alt": "Un tableau nommé Launch board avec quatre colonnes : À faire, En cours, À vérifier et Terminé. Les cartes affichent leur type, leurs libellés, un budget, le responsable — une personne ou un agent comme Copywriter —, le nombre de commentaires et les échéances. Des epics comme Menu photography regroupent leurs tickets dans chaque colonne.",
+      "alt": "Un tableau nommé Launch board avec quatre colonnes : À faire, En cours, À vérifier et Terminé. Les cartes affichent leur type, leurs libellés, un budget, le responsable — une personne ou un agent comme Copywriter —, le nombre de commentaires et les échéances. Des epics comme Menu photography regroupent leurs tickets dans chaque colonne.",
       "caption": "Un tableau en vue Cartes. Les epics regroupent leurs tickets dans chaque colonne."
     },
     "phone": {
-      "alt": "Le même tableau sur un téléphone : le nom du tableau, Nouvelle tâche, une bande avec les deux tableaux et les cartes de la colonne À faire.",
+      "alt": "Le même tableau sur un téléphone : le nom du tableau, Nouvelle tâche, une bande avec les deux tableaux et les cartes de la colonne À faire.",
       "caption": "Sur un téléphone, les tableaux forment une bande en haut."
     },
     "newBoard": {
@@ -227,23 +227,23 @@
       "caption": "Créer un tableau."
     },
     "columns": {
-      "alt": "L’onglet Colonnes des paramètres du tableau : À faire, En cours, À vérifier et Terminé, chacune avec un emoji, un nom, une étape et Supprimer, et une ligne pour ajouter une colonne.",
+      "alt": "L’onglet Colonnes des paramètres du tableau : À faire, En cours, À vérifier et Terminé, chacune avec un emoji, un nom, une étape et Supprimer, et une ligne pour ajouter une colonne.",
       "caption": "Paramètres du tableau → Colonnes."
     },
     "list": {
-      "alt": "La vue Liste : chaque ticket sur une ligne avec son type, sa colonne, son responsable, sa priorité et son échéance ; les tickets des epics Allergen labels et Menu photography sont en retrait sous eux.",
+      "alt": "La vue Liste : chaque ticket sur une ligne avec son type, sa colonne, son responsable, sa priorité et son échéance ; les tickets des epics Allergen labels et Menu photography sont en retrait sous eux.",
       "caption": "La vue Liste place les tickets de chaque epic sous celui-ci."
     },
     "ticket": {
-      "alt": "Un ticket ouvert, Write the menu descriptions : titre, résumé, description, documents, un PDF joint et des commentaires de Maya, de l’agent Copywriter et de Tom ; à droite, son type, son epic, sa priorité, le responsable Copywriter, l’échéance, la colonne, les libellés et les champs personnalisés.",
+      "alt": "Un ticket ouvert, Write the menu descriptions : titre, résumé, description, documents, un PDF joint et des commentaires de Maya, de l’agent Copywriter et de Tom ; à droite, son type, son epic, sa priorité, le responsable Copywriter, l’échéance, la colonne, les libellés et les champs personnalisés.",
       "caption": "Un ticket attribué à un agent, avec la conversation qui s’y rapporte."
     },
     "checklist": {
-      "alt": "L’onglet Liste de contrôle du ticket, intitulé Menu copy, avec quatre étapes ; les deux premières sont cochées et accompagnées de notes sur ce qui a été trouvé.",
+      "alt": "L’onglet Liste de contrôle du ticket, intitulé Menu copy, avec quatre étapes ; les deux premières sont cochées et accompagnées de notes sur ce qui a été trouvé.",
       "caption": "Une liste de contrôle, deux étapes faites."
     },
     "fields": {
-      "alt": "Les champs personnalisés du projet : Budget (€) en nombre, Shop en choix avec Harbour Street, Old Town et Both shops, et Recipe sheet en lien, chacun avec un interrupteur Afficher sur la carte.",
+      "alt": "Les champs personnalisés du projet : Budget (€) en nombre, Shop en choix avec Harbour Street, Old Town et Both shops, et Recipe sheet en lien, chacun avec un interrupteur Afficher sur la carte.",
       "caption": "Paramètres → Champs."
     },
     "projectManager": {

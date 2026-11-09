@@ -46,6 +46,10 @@
           "label": "Agjentë me shfletues",
           "summary": "Hyni një herë në një llogari; agjentët punojnë në çdo faqe interneti, me lidhës ose pa lidhës."
         },
+        "projectManagement": {
+          "label": "Menaxhimi i projekteve",
+          "summary": "Tabela dhe detyra ku njerëzit dhe agjentët punojnë krah për krah."
+        },
         "industries": {
           "label": "Industritë",
           "summary": "Dhoma arratisjeje, restorante, arkitektë, ndërtues, birrari dhe të tjera."
@@ -95,6 +99,7 @@
       "crm": "CRM dhe kanalet e klientëve",
       "employees": "Punonjësit digjitalë",
       "browsers": "Agjentë me shfletues",
+      "projectManagement": "Menaxhimi i projekteve",
       "industries": "Industritë"
     },
     "documentation": {
@@ -143,10 +148,30 @@
       "title": "Agjentë që përdorin një shfletues si kushdo tjetër",
       "summary": "Hyni një herë në një llogari, dhe agjentët punojnë në çdo faqe interneti që përdor biznesi juaj, me lidhës ose pa lidhës."
     },
+    "projectManagement": {
+      "navLabel": "Menaxhimi i projekteve",
+      "title": "Menaxhimi i projekteve me agjentë në tabelë",
+      "summary": "Tabela dhe detyra ku njerëzit dhe agjentët punojnë krah për krah, ku çdo punë duket dhe çdo rregull vendoset me fjalë të thjeshta."
+    },
     "siteAgents": {
       "navLabel": "Konfigurimi i agjentit të faqes",
       "title": "Site Agent Toolbox",
       "summary": "Si instalohet një punonjës digjital: origjina, skripti, çfarë mund të bëjë dhe kush paguan për përdorimin e tij të AI."
+    },
+    "projectsGuide": {
+      "navLabel": "Projektet",
+      "title": "Projektet",
+      "summary": "Krijoni një projekt, zgjidhni kush mund ta shohë dhe mbajini punën, dokumentet dhe bisedat e tij në një vend."
+    },
+    "boardsGuide": {
+      "navLabel": "Tabelat dhe detyrat",
+      "title": "Tabelat dhe detyrat",
+      "summary": "Organizoni punën e një projekti në tabela, kolona dhe detyra, dhe ua kaloni detyrat njerëzve ose agjentëve."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "Burimet e lidhura",
+      "title": "Lidhni GitHub, Jira, Linear ose Trello",
+      "summary": "Sillni punën nga GitHub, Jira, Linear ose Trello në një tabelë projekti dhe zgjidhni nëse Nessie mund ta ndryshojë."
     },
     "installation": {
       "navLabel": "Instalimi",

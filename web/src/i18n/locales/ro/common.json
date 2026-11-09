@@ -46,6 +46,10 @@
           "label": "Agenți cu browsere",
           "summary": "Autentificați un cont o singură dată; agenții lucrează în orice site, cu sau fără conector."
         },
+        "projectManagement": {
+          "label": "Managementul proiectelor",
+          "summary": "Panouri și tichete pe care oamenii și agenții lucrează unii lângă alții."
+        },
         "industries": {
           "label": "Industrii",
           "summary": "Camere de evadare, restaurante, arhitecți, constructori, berării și multe altele."
@@ -95,6 +99,7 @@
       "crm": "CRM și canale de comunicare cu clienții",
       "employees": "Angajați digitali",
       "browsers": "Agenți cu browsere",
+      "projectManagement": "Managementul proiectelor",
       "industries": "Industrii"
     },
     "documentation": {
@@ -143,10 +148,30 @@
       "title": "Agenți care folosesc un browser ca oricine altcineva",
       "summary": "Autentificați un cont o singură dată, iar agenții lucrează în orice site pe care îl folosește afacerea dvs., cu sau fără conector."
     },
+    "projectManagement": {
+      "navLabel": "Managementul proiectelor",
+      "title": "Managementul proiectelor cu agenți pe panou",
+      "summary": "Panouri și tichete pe care oamenii și agenții lucrează unii lângă alții, cu fiecare sarcină la vedere și fiecare regulă stabilită în cuvinte simple."
+    },
     "siteAgents": {
       "navLabel": "Configurarea agentului de site",
       "title": "Site Agent Toolbox",
       "summary": "Cum se instalează un angajat digital: originea, scriptul, ce are voie să facă și cine plătește utilizarea AI."
+    },
+    "projectsGuide": {
+      "navLabel": "Proiecte",
+      "title": "Proiecte",
+      "summary": "Creați un proiect, alegeți cine îl poate vedea și păstrați munca, documentele și conversațiile lui într-un singur loc."
+    },
+    "boardsGuide": {
+      "navLabel": "Panouri și tichete",
+      "title": "Panouri și tichete",
+      "summary": "Organizați munca unui proiect în panouri, coloane și tichete și predați tichete oamenilor sau agenților."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "Surse conectate",
+      "title": "Conectarea GitHub, Jira, Linear sau Trello",
+      "summary": "Aduceți munca din GitHub, Jira, Linear sau Trello pe un panou de proiect și alegeți dacă Nessie o poate modifica."
     },
     "installation": {
       "navLabel": "Instalare",

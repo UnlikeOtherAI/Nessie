@@ -46,6 +46,10 @@
           "label": "Agentes con navegador",
           "summary": "Inicia sesión en una cuenta una vez; los agentes trabajan en cualquier web, tenga conector o no."
         },
+        "projectManagement": {
+          "label": "Gestión de proyectos",
+          "summary": "Tableros y tareas en los que personas y agentes trabajan codo con codo."
+        },
         "industries": {
           "label": "Sectores",
           "summary": "Salas de escape, restaurantes, arquitectos, constructoras, cervecerías y más."
@@ -95,6 +99,7 @@
       "crm": "CRM y canales de clientes",
       "employees": "Empleados digitales",
       "browsers": "Agentes con navegador",
+      "projectManagement": "Gestión de proyectos",
       "industries": "Sectores"
     },
     "documentation": {
@@ -143,10 +148,30 @@
       "title": "Agentes que usan un navegador como cualquier otra persona",
       "summary": "Inicia sesión en una cuenta una vez y los agentes trabajan en cualquier web que use tu negocio, tenga conector o no."
     },
+    "projectManagement": {
+      "navLabel": "Gestión de proyectos",
+      "title": "Gestión de proyectos con agentes en el tablero",
+      "summary": "Tableros y tareas en los que personas y agentes trabajan codo con codo, con cada encargo a la vista y cada regla definida con palabras sencillas."
+    },
     "siteAgents": {
       "navLabel": "Configuración del agente de sitio",
       "title": "Site Agent Toolbox",
       "summary": "Cómo se instala un empleado digital: el origen, el script, lo que puede hacer y quién paga su uso de IA."
+    },
+    "projectsGuide": {
+      "navLabel": "Proyectos",
+      "title": "Proyectos",
+      "summary": "Crea un proyecto, elige quién puede verlo y reúne su trabajo, sus documentos y sus conversaciones en un solo lugar."
+    },
+    "boardsGuide": {
+      "navLabel": "Tableros y tareas",
+      "title": "Tableros y tareas",
+      "summary": "Organiza el trabajo de un proyecto en tableros, columnas y tareas, y asigna tareas a personas o agentes."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "Fuentes conectadas",
+      "title": "Conectar GitHub, Jira, Linear o Trello",
+      "summary": "Lleva el trabajo de GitHub, Jira, Linear o Trello a un tablero de proyecto y elige si Nessie puede cambiarlo."
     },
     "installation": {
       "navLabel": "Instalación",

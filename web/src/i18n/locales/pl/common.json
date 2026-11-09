@@ -46,6 +46,10 @@
           "label": "Agenci z przeglądarkami",
           "summary": "Zaloguj konto raz, a agenci będą pracować w dowolnej witrynie, z konektorem lub bez."
         },
+        "projectManagement": {
+          "label": "Zarządzanie projektami",
+          "summary": "Tablice i zgłoszenia, na których ludzie i agenci pracują ramię w ramię."
+        },
         "industries": {
           "label": "Branże",
           "summary": "Escape roomy, restauracje, architekci, budowlańcy, browary i nie tylko."
@@ -95,6 +99,7 @@
       "crm": "CRM i kanały kontaktu z klientami",
       "employees": "Cyfrowi pracownicy",
       "browsers": "Agenci z przeglądarkami",
+      "projectManagement": "Zarządzanie projektami",
       "industries": "Branże"
     },
     "documentation": {
@@ -143,10 +148,30 @@
       "title": "Agenci, którzy używają przeglądarki jak każdy inny",
       "summary": "Zaloguj konto raz, a agenci będą pracować w każdej witrynie, z której korzysta twoja firma, z konektorem lub bez."
     },
+    "projectManagement": {
+      "navLabel": "Zarządzanie projektami",
+      "title": "Zarządzanie projektami z agentami na tablicy",
+      "summary": "Tablice i zgłoszenia, na których ludzie i agenci pracują ramię w ramię: każde zadanie jest widoczne, a każdą zasadę ustala się zwykłymi słowami."
+    },
     "siteAgents": {
       "navLabel": "Konfiguracja agenta witryny",
       "title": "Site Agent Toolbox",
       "summary": "Tak instaluje się cyfrowego pracownika: origin, skrypt, to, co może robić, i kto płaci za jego użycie AI."
+    },
+    "projectsGuide": {
+      "navLabel": "Projekty",
+      "title": "Projekty",
+      "summary": "Utwórz projekt, wybierz, kto może go widzieć, i trzymaj jego pracę, dokumenty i rozmowy w jednym miejscu."
+    },
+    "boardsGuide": {
+      "navLabel": "Tablice i zgłoszenia",
+      "title": "Tablice i zgłoszenia",
+      "summary": "Uporządkuj pracę projektu w tablice, kolumny i zgłoszenia i przekazuj zgłoszenia ludziom lub agentom."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "Połączone źródła",
+      "title": "Połącz GitHub, Jira, Linear lub Trello",
+      "summary": "Przenieś pracę z GitHub, Jira, Linear lub Trello na tablicę projektu i wybierz, czy Nessie może ją zmieniać."
     },
     "installation": {
       "navLabel": "Instalacja",

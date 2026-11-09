@@ -1,0 +1,154 @@
+{
+  "purpose": {
+    "title": "项目的用途",
+    "text": [
+      "一个项目从头到尾承载一项工作：它的看板和工单、文档、对话和仪表板。人和智能体在其中并肩工作，任何打开项目的人看到的都是同一幅图景：哪些已完成，哪些已延误，哪项工作由谁负责。"
+    ]
+  },
+  "where": {
+    "title": "在哪里找到",
+    "items": [
+      "主导航中的 <strong>Projects</strong> 列出你所在团队的项目。展开一个项目，即可进入 <strong>Overview</strong>、<strong>Boards</strong>、<strong>Docs</strong>、<strong>Dashboards</strong> 和 <strong>Settings</strong>。",
+      "列表下方的 <strong>Browse all projects</strong> 显示你所在组织的所有项目，包括你没有参与的项目。",
+      "列表下方的 <strong>New project</strong> 和 <strong>Create new</strong> → <strong>Project</strong> 都可以新建项目。",
+      "在手机上，轻点项目会打开它的看板；其他部分在同一个列表中。"
+    ]
+  },
+  "before": {
+    "title": "开始之前",
+    "text": [
+      "你需要登录到一个团队。项目属于你当前工作的团队，其中的任何内容都不会向其他团队显示。"
+    ]
+  },
+  "create": {
+    "title": "创建项目",
+    "steps": [
+      "在 <strong>Projects</strong> 中选择 <strong>New project</strong>。",
+      "在 <strong>Name</strong> 中填写名称。",
+      "在 <strong>Visibility</strong> 中选择 <strong>Public</strong> 或 <strong>Protected</strong>。之后可以更改。",
+      "选择 <strong>Create project</strong>。"
+    ],
+    "after": [
+      "新项目有一个看板 <strong>Main board</strong>，包含 To do、In progress、Review 和 Done 四列，以及 Bug、Feature 和 Epic 三种工单类型。它们都可以重命名或修改；参见<boards>看板和工单</boards>。"
+    ]
+  },
+  "overview": {
+    "title": "概览",
+    "text": [
+      "<strong>Overview</strong> 是项目的首页。页面上的磁贴可打开 <strong>Boards</strong>、<strong>Docs</strong>、<strong>Dashboards</strong>、<strong>Channels</strong>、<strong>People</strong> 和 <strong>Settings</strong>，每个磁贴都附有简短的摘要：未完成的工单、文档最近一次修改的时间、频道和成员的数量。",
+      "磁贴下方，<strong>Your work</strong> 列出分配给你的未完成工单，并显示 <strong>Overdue</strong>、<strong>Urgent</strong>、<strong>Failed</strong> 和 <strong>Awaiting approval</strong> 的计数。<strong>Latest documents</strong> 列出最近写下或修改的内容。"
+    ]
+  },
+  "people": {
+    "title": "成员和可见性",
+    "text": [
+      "成员是在项目中工作的人。任何成员，以及组织的任何所有者或管理员，都可以修改项目：包括它的设置、成员、看板、列和字段。"
+    ]
+  },
+  "addPeople": {
+    "title": "添加或移除成员",
+    "steps": [
+      "打开项目的 <strong>Settings</strong>，选择 <strong>People</strong>。大多数项目页面顶部的 <strong>Members</strong> 也会打开同一个列表。",
+      "在 <strong>Add to this project</strong> 下找到这个人，然后选择 <strong>Add</strong>。",
+      "要移除某人，选择其名字旁边的 <strong>Remove from project</strong>。"
+    ],
+    "after": [
+      "如果项目对应的是你的登录服务中的某个团队，其成员就在那里管理，列表中也会注明这一点。"
+    ]
+  },
+  "visibility": {
+    "title": "公开或受保护",
+    "items": [
+      "<strong>Public</strong>：组织中的任何人都可以找到并打开项目。",
+      "<strong>Protected</strong>：只有成员和管理员可以打开。其他人在 <strong>Browse all projects</strong> 中看到的项目带有锁形图标，并显示名称、描述和成员，方便他们知道该找谁。"
+    ],
+    "after": [
+      "在 <strong>Settings</strong> → <strong>General</strong> → <strong>Visibility</strong> 中更改。一旦更改，页面会立即说明这项更改意味着什么。"
+    ]
+  },
+  "agents": {
+    "title": "项目中的智能体",
+    "text": [
+      "智能体不是成员；它们通过你交给它们的工作参与项目。你可以把工单分配给智能体，把智能体加入项目的某个频道，或者让 Project Manager 设置看板，让智能体自行领取工作。<boards>看板和工单</boards>分别介绍了每种方式。",
+      "智能体在你的电脑上进行的编码工作，请参见<development>开发</development>。与项目共享的电脑列在 <strong>Settings</strong> → <strong>Computers</strong> 中。"
+    ]
+  },
+  "docs": {
+    "title": "文档、对话和仪表板",
+    "items": [
+      "<strong>Docs</strong> 是项目自己的文档空间：笔记、电子表格、文件和文件夹。能打开项目的人都可以阅读，处理项目工单的智能体也可以使用它们。",
+      "概览中的 <strong>Channels</strong> 会打开项目中最活跃的对话。要添加频道，请前往主导航中的 <strong>Channels</strong>，打开项目所在行的菜单，选择 <strong>Add channel to project</strong>。",
+      "<strong>Dashboards</strong> 显示来自项目所连接服务的实时数据。可以从 <strong>Blank dashboard</strong> 开始，也可以通过 <strong>Ask Dashboard Designer</strong> 描述你想要的内容。"
+    ]
+  },
+  "general": {
+    "title": "名称、描述和图片",
+    "text": [
+      "<strong>Settings</strong> → <strong>General</strong> 中包含项目的 <strong>Name</strong>、<strong>Description</strong> 和 <strong>Project picture</strong>：可以是一个表情符号，也可以是上传的照片。更改会随时自动保存。组织中的任何人都能看到项目的名称、描述和成员，受保护的项目也不例外。"
+    ]
+  },
+  "shortcut": {
+    "title": "添加快捷方式",
+    "steps": [
+      "打开项目的 <strong>Settings</strong> → <strong>General</strong>。",
+      "打开 <strong>Add to sidebar/tab bar</strong>。"
+    ],
+    "after": [
+      "现在，项目会带着它的图片出现在你的侧边栏中（在手机上则出现在标签栏中）。这个快捷方式只属于你：它不会改变其他人的导航，添加它也不需要你拥有项目的编辑权限。项目一旦被归档，或者你无法再打开它，快捷方式就会消失。"
+    ]
+  },
+  "archive": {
+    "title": "归档项目",
+    "steps": [
+      "在 <strong>Projects</strong> 中，打开项目所在行的菜单。",
+      "选择 <strong>Archive project</strong>，然后点击 <strong>Archive project</strong> 确认。"
+    ],
+    "after": [
+      "已归档的项目会移到列表底部的 <strong>Archived projects</strong> 中。其中的一切仍然可以阅读，但没有人能编辑它，也不能添加文档、看板或仪表板，它的仪表板会保留原有的数据。要恢复项目，请在那里打开其所在行的菜单，选择 <strong>Restore</strong>。"
+    ]
+  },
+  "delete": {
+    "title": "删除项目",
+    "steps": [
+      "打开项目的 <strong>Settings</strong> → <strong>General</strong>。",
+      "在 <strong>Delete project</strong> 下选择 <strong>Delete project</strong>，然后选择 <strong>Delete</strong>。"
+    ],
+    "after": [
+      "删除后无法撤销。只要项目中还有文档，或者还有与它共享的电脑，Nessie 就会拒绝删除，并为每一项提供链接，以免意外丢失任何内容。对应某个团队的项目无法删除。如果你只是想让它不再碍事，请改为归档。"
+    ]
+  },
+  "words": {
+    "title": "术语说明",
+    "items": [
+      "<strong>成员</strong>：被添加到项目中的人。成员可以修改项目。",
+      "<strong>Public</strong> 和 <strong>Protected</strong>：谁可以打开项目，见上文。",
+      "<strong>Starred</strong>：你加了星标的项目，固定显示在列表顶部。",
+      "<strong>Archived</strong>：在有人恢复之前为只读状态。"
+    ]
+  },
+  "good": {
+    "title": "须知",
+    "items": [
+      "一个项目只属于一个团队。组织中的各个团队彼此独立：其他团队永远看不到你的项目，即使是该团队的管理员也不能。",
+      "只有成员以及组织的所有者和管理员可以修改项目。其他能打开项目的人可以阅读项目，并处理分配给他们的工单。"
+    ]
+  },
+  "figures": {
+    "overview": {
+      "alt": "项目概览：左侧是 Projects 列表，其中的项目展开为 Overview、Boards、Docs、Dashboards 和 Settings；右侧是 Boards、Docs、Dashboards、Channels、People 和 Settings 磁贴，下方是此人的工作和最新文档。",
+      "caption": "项目概览，以及它在 Projects 列表中的各个部分。"
+    },
+    "create": {
+      "alt": "Create a project 对话框，其中有 Name 字段、设为 Public 的 Visibility 选项和 Create project 按钮。",
+      "caption": "创建项目。"
+    },
+    "people": {
+      "alt": "项目的 People 设置：三位成员及其电子邮件地址和移除按钮，下方是带有 Add 按钮的 Add to this project。",
+      "caption": "Settings → People。"
+    },
+    "archive": {
+      "alt": "标题为 Archive Spring menu launch? 的对话框，说明所有内容仍可浏览但无人可以编辑，带有 Cancel 和 Archive project 按钮。",
+      "caption": "归档后一切内容仍可阅读。"
+    }
+  }
+}

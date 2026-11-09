@@ -46,6 +46,10 @@
           "label": "Agenti s prehliadačmi",
           "summary": "Raz prihláste účet; agenti pracujú na ktoromkoľvek webe, s konektorom alebo bez."
         },
+        "projectManagement": {
+          "label": "Riadenie projektov",
+          "summary": "Nástenky a tikety, na ktorých ľudia a agenti pracujú bok po boku."
+        },
         "industries": {
           "label": "Odvetvia",
           "summary": "Únikové miestnosti, reštaurácie, architekti, stavbári, pivovary a ďalšie."
@@ -95,6 +99,7 @@
       "crm": "CRM a zákaznícke kanály",
       "employees": "Digitálni zamestnanci",
       "browsers": "Agenti s prehliadačmi",
+      "projectManagement": "Riadenie projektov",
       "industries": "Odvetvia"
     },
     "documentation": {
@@ -143,10 +148,30 @@
       "title": "Agenti, ktorí používajú prehliadač ako každý iný",
       "summary": "Raz prihláste účet a agenti pracujú na ktoromkoľvek webe, ktorý vaša firma používa, s konektorom alebo bez."
     },
+    "projectManagement": {
+      "navLabel": "Riadenie projektov",
+      "title": "Riadenie projektov s agentmi na nástenke",
+      "summary": "Nástenky a tikety, na ktorých ľudia a agenti pracujú bok po boku: každá úloha je na očiach a každé pravidlo nastavené bežnými slovami."
+    },
     "siteAgents": {
       "navLabel": "Nastavenie agenta pre web",
       "title": "Site Agent Toolbox",
       "summary": "Ako sa inštaluje digitálny zamestnanec: povolená doména, skript, čo smie robiť a kto platí za jeho používanie AI."
+    },
+    "projectsGuide": {
+      "navLabel": "Projekty",
+      "title": "Projekty",
+      "summary": "Vytvorte projekt, vyberte, kto ho môže vidieť, a majte jeho prácu, dokumenty a konverzácie na jednom mieste."
+    },
+    "boardsGuide": {
+      "navLabel": "Nástenky a tikety",
+      "title": "Nástenky a tikety",
+      "summary": "Usporiadajte prácu projektu do násteniek, stĺpcov a tiketov a odovzdávajte tikety ľuďom alebo agentom."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "Pripojené zdroje",
+      "title": "Pripojenie GitHub, Jira, Linear alebo Trello",
+      "summary": "Preneste prácu z GitHub, Jira, Linear alebo Trello na projektovú nástenku a vyberte, či ju Nessie môže meniť."
     },
     "installation": {
       "navLabel": "Inštalácia",

@@ -46,6 +46,10 @@
           "label": "Agenti sa pregledačima",
           "summary": "Jednom prijavite nalog; agenti rade na svakom sajtu, bilo da ima konektor ili ne."
         },
+        "projectManagement": {
+          "label": "Upravljanje projektima",
+          "summary": "Table i zadaci na kojima ljudi i agenti rade jedni pored drugih."
+        },
         "industries": {
           "label": "Delatnosti",
           "summary": "Sobe za bekstvo, restorani, arhitekte, građevinari, pivare i još mnogo toga."
@@ -95,6 +99,7 @@
       "crm": "CRM i kanali sa kupcima",
       "employees": "Digitalni zaposleni",
       "browsers": "Agenti sa pregledačima",
+      "projectManagement": "Upravljanje projektima",
       "industries": "Delatnosti"
     },
     "documentation": {
@@ -143,10 +148,30 @@
       "title": "Agenti koji koriste pregledač kao i svako drugi",
       "summary": "Jednom prijavite nalog, a agenti rade na svakom sajtu koji vaša firma koristi, bilo da ima konektor ili ne."
     },
+    "projectManagement": {
+      "navLabel": "Upravljanje projektima",
+      "title": "Upravljanje projektima uz agente na tabli",
+      "summary": "Table i zadaci na kojima ljudi i agenti rade jedni pored drugih, gde se vidi svaki posao, a svako pravilo je postavljeno običnim rečima."
+    },
     "siteAgents": {
       "navLabel": "Podešavanje agenta za sajt",
       "title": "Site Agent Toolbox",
       "summary": "Kako se instalira digitalni zaposleni: dozvoljeni domen, skripta, šta sme da radi i ko plaća njegovu upotrebu AI-ja."
+    },
+    "projectsGuide": {
+      "navLabel": "Projekti",
+      "title": "Projekti",
+      "summary": "Napravite projekat, izaberite ko može da ga vidi i držite njegov posao, dokumente i razgovore na jednom mestu."
+    },
+    "boardsGuide": {
+      "navLabel": "Table i zadaci",
+      "title": "Table i zadaci",
+      "summary": "Organizujte posao projekta u table, kolone i zadatke i predajte zadatke ljudima ili agentima."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "Povezani izvori",
+      "title": "Povezivanje GitHub-a, Jire, Linear-a ili Trello-a",
+      "summary": "Prenesite posao iz GitHub-a, Jire, Linear-a ili Trello-a na tablu projekta i izaberite da li Nessie sme da ga menja."
     },
     "installation": {
       "navLabel": "Instalacija",

@@ -46,6 +46,10 @@
           "label": "带浏览器的智能体",
           "summary": "登录一次账户；无论有没有连接器，智能体都能在任何网站中工作。"
         },
+        "projectManagement": {
+          "label": "项目管理",
+          "summary": "人和智能体并肩工作的看板和工单。"
+        },
         "industries": {
           "label": "行业",
           "summary": "密室逃脱、餐厅、建筑师、建筑商、啤酒厂等。"
@@ -95,6 +99,7 @@
       "crm": "CRM 与客户渠道",
       "employees": "数字员工",
       "browsers": "带浏览器的智能体",
+      "projectManagement": "项目管理",
       "industries": "行业"
     },
     "documentation": {
@@ -143,10 +148,30 @@
       "title": "像任何人一样使用浏览器的智能体",
       "summary": "登录一次账户，智能体就能在你的企业使用的任何网站中工作，无论有没有连接器。"
     },
+    "projectManagement": {
+      "navLabel": "项目管理",
+      "title": "智能体参与看板的项目管理",
+      "summary": "人和智能体并肩工作的看板和工单，每项工作都清晰可见，每条规则都用平实的语言设定。"
+    },
     "siteAgents": {
       "navLabel": "网站智能体设置",
       "title": "网站智能体工具箱",
       "summary": "数字员工如何安装：可使用的网站域名、脚本、它可以做什么，以及由谁为它的 AI 用量付费。"
+    },
+    "projectsGuide": {
+      "navLabel": "项目",
+      "title": "项目",
+      "summary": "创建项目，选择谁能看到它，并把它的工作、文档和对话集中在一处。"
+    },
+    "boardsGuide": {
+      "navLabel": "看板和工单",
+      "title": "看板和工单",
+      "summary": "用看板、列和工单组织项目的工作，并把工单交给人或智能体。"
+    },
+    "boardSourcesGuide": {
+      "navLabel": "已连接的来源",
+      "title": "连接 GitHub、Jira、Linear 或 Trello",
+      "summary": "把 GitHub、Jira、Linear 或 Trello 中的工作接入项目看板，并选择 Nessie 是否可以修改它。"
     },
     "installation": {
       "navLabel": "安装",
