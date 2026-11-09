@@ -72,6 +72,23 @@ reconnect cases. Tool registration alone is not delivery. Follow the existing
 - [Admitted roots, native associations and capture completeness](source-mapping.md)
 - [Retained-session import and privacy qualification](retained-import.md)
 - [Integrated checkpoints and blocking review findings](review-closure.md)
+- [Integration and qualification](integration.md)
+- [Runtime composition](runtime-composition.md)
+- [Environment admission](environment-admission.md)
+- [Broker intake and reconciliation](broker-intake.md)
+- [Gateway transport](gateway.md)
+- [Coding-session MCP tools](mcp-tools.md)
+- [Composition decisions](composition-decisions.md)
+- [Session files](files.md)
+- [Session controls](session-control.md)
+- [Session answers](session-answers.md)
+- [Workspace ownership](workspace.md)
+- [Retained import authority](retained-import-authority.md)
+- [Retained original-owner admission](retained-owner-admission.md)
+- [Native execution authority](native-execution-authority.md)
+- [Native Codex source](native-codex-source.md)
+- [Native Claude source](native-claude-source.md)
+- [Interactive custody checkpoint](t16-interactive-checkpoint.md)
 
 Coding-session questions retain their structured forms and delivery semantics.
 Every supplied secret goes through Nessie's existing internal security secret

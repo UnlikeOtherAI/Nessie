@@ -4,6 +4,70 @@ The production goal remains active. No final PR, production promotion, signed
 candidate installation or positive native execution journey is established by
 this record. Source checkpoint reports retain their original verification limits.
 
+## Original Claude query runner, 9 November 2026
+
+Public `636d6880e5796bab86785bf79367f55db2698d3d` connects the original T3
+Claude runner tag, prompt queue, controls, MCP initialization and diagnostics to
+the pinned SDK capsule and reserved native launch. The application and protected
+paths share the extracted implementations. Exact SDK bytes are captured before
+the original queue offer; its notification follows actual native write ACK.
+Codex and Claude share finite native serialization after a refactor, retaining
+their distinct encoders and metadata decoders. Both factories reject work as
+soon as their actual owning scope or an ancestor starts closing.
+
+On Maxis, Windows 11, Node 24.19.0, pnpm 10.22.0 and TypeScript 5.9.3:
+
+| Check | Observed result |
+| --- | --- |
+| Source/protocol/support/CLI builds | Passed, serial, at most 5120 MiB |
+| Executor-management build | 13 tasks passed, including backend declarations |
+| API/worker build | 43 tasks passed, including both final server compilers |
+| Server declaration boundary | 240 passed, zero skips |
+| Runtime Turbo suite | 142 passed, zero skips |
+| Engine Turbo suite | 14 passed, zero skips |
+| SDK Turbo suite | 15 passed, zero skips |
+| Source/privacy Turbo suite | 14 passed, zero skips |
+| Composite | 470 inputs; 77 contracts; zero dependency implementations |
+| Scoped source/fixture/guide lint, caps and whitespace | Passed |
+
+The real supported SDK interface and original T3 queue were exercised with a
+real Node echo subprocess: Unicode/client composition, delayed write ACK,
+MCP credentials on stdin, cancellation during input/write, terminal preparation
+failure and refusal during ancestor-scope cleanup. Native association is only
+requested on the original `system/init` turn-start edge; native still must
+independently observe its actual held stdout, UUID and initialization write.
+No actual Claude CLI, Windows SYSTEM/Job, signed installation or production
+journey ran in these fixtures.
+
+The ten-family replay contains 330 extraction and 36 privacy operations;
+combined SHA-256 is
+`d119f1166b95792fd9f7e8a69892f3310630bebcb58c8519ab231dc6478474c5`.
+Built provenance matches the current SDK inputs and contains zero stock SDK
+runtime inputs in the ordinary engine bundle. Logs are in this worktree's
+`.artifacts/qualification/claude-original-runner-{gates,engine,backend-build}.log`.
+The API/worker result is in `claude-original-runner-api-worker-build.log` in
+the same directory. Compiler limits remained unchanged and serial.
+The declaration guard initially found the missing Claude SDK subpath in the
+shared server map. An explicit mapping now targets the actual built
+`dist/claude-sdk/runtime.d.ts`; all 240 checks pass without implementation
+fallback. The failed result and correction remain in the `server-declarations`
+and `server-declarations-fixed` logs under that same prefix.
+The final API/worker rebuild with that mapping passed all 43 tasks (40 cached),
+including both server compilers; its log ends in `api-worker-final-build.log`.
+
+Production `open` remains refused. Full original activation, selected Claude
+construction, MCP credential owners, startup/recovery authority, preparation
+effects, post-association writes and admitted history remain unfinished. SDK
+host callbacks and SDK/stdio MCP hosts refuse before startup because their
+pre-effect owners are absent. No PostgreSQL or Rust source changed in this
+tranche; no new database/native/install verification is claimed. The repository
+Markdown structure gate now passes: T3 gate entries moved into their existing
+chapter with corrected relative links, and the plan overview lists all chapters.
+The six qualification/plan/gate guides retain 196 baseline Markdownlint findings
+(197 before these edits), with zero new findings; their style gate is not green.
+The private indexed executor pin remains
+`7bfc7da24ecc5908004c367e6f21121ad3c83bd8`.
+
 ## Original Claude SDK consumer, 9 November 2026
 
 Public `d4c2d25268287f9f76c43be8fc59e8db6a66a1f5` includes the original SDK
