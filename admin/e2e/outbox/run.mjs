@@ -104,7 +104,7 @@ try {
     await tab.goto(`${FIXTURE}?${page(item('plough'), 'state=held')}`)
     await see(tab, 'suggests sending it')
     await tab.getByRole('button', { name: 'Send text', exact: true }).click()
-    await see(tab, 'already has a conversation someone else is handling')
+    await see(tab, 'already has a conversation that is not yours to answer')
     await shoot(tab, `send-refused-${width}.png`, false)
     await context.close()
   }

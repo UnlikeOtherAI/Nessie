@@ -111,7 +111,7 @@
   "failure": {
     "credits": "The team has run out of text credits.",
     "address": "The address or number cannot be sent to.",
-    "held": "This number already has a conversation someone else is handling.",
+    "held": "This number already has a conversation that is not yours to answer. Open it from the Inbox instead.",
     "sender": "The account could not send it.",
     "authorization": "The person who scheduled it can no longer send from this account.",
     "rejected": "The provider refused the message.",

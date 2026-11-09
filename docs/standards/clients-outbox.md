@@ -246,3 +246,11 @@ seconds while an item is being sent. Every answer refreshes them all.
   pictures every list and state, the dialogs, the request card and the Inbox
   doorway at 1280 and 390 px. It then edits and sends, schedules, and checks a
   refused send.
+- `DATABASE_URL=<fresh migrated database> pnpm --filter @nessie/admin test:e2e:outbox-real`
+  runs the real API with its embedded worker, the admin and a scripted model
+  (the only double), local and headless only. An agent on the team's SMS
+  channel prepares three introductions from a person's ask in a room, and its
+  request card appears. The person then edits and sends one, which is refused
+  because the deployment has no SMS provider. They schedule one, and the
+  worker takes it at its time. They send one back, and the agent rewrites it.
+  Finally they skip and restore one.

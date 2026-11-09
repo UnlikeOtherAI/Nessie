@@ -111,7 +111,7 @@
   "failure": {
     "credits": "Il team ha finito il credito SMS.",
     "address": "Non si può inviare a questo indirizzo o numero.",
-    "held": "Con questo numero c'è già una conversazione gestita da qualcun altro.",
+    "held": "Con questo numero esiste già una conversazione che non gestisci tu. Aprila invece dalla posta in arrivo.",
     "sender": "L'account non è riuscito a inviarlo.",
     "authorization": "Chi lo ha programmato non può più inviare da questo account.",
     "rejected": "Il fornitore ha rifiutato il messaggio.",
