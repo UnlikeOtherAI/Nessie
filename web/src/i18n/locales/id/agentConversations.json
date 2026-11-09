@@ -1,0 +1,110 @@
+{
+  "intro": "Anda bekerja dengan agen seperti dengan rekan kerja: Anda meminta di percakapan atau kanal, ia mengerjakan dan menjawab di sana. Selama ia bekerja, Anda bisa menonton, menambahkan sesuatu yang perlu diketahuinya, atau menghentikannya. Saat ia butuh keputusan, ia bertanya kepada Anda lewat kartu.",
+  "where": {
+    "title": "Di mana menemukannya",
+    "items": [
+      "<strong>Personal Assistant</strong> di menu kiri adalah percakapan asisten Anda sendiri.",
+      "Setiap agen yang Anda ajak bicara punya percakapannya di bawah namanya di menu. <strong>New conversation</strong> memulai percakapan lain.",
+      "Di halaman agen, <strong>Open conversation</strong>.",
+      "Di kanal, ketik <strong>@</strong> lalu nama agen."
+    ]
+  },
+  "start": {
+    "title": "Memulai percakapan",
+    "steps": [
+      "Buka agen dari menu, atau tekan <strong>Open conversation</strong> di halamannya.",
+      "Pilih percakapan sebelumnya, atau tekan <strong>New conversation</strong>. Setiap percakapan menyimpan konteksnya sendiri, jadi topik baru sebaiknya dimulai dari awal.",
+      "Tulis apa yang Anda butuhkan, seperti kepada rekan kerja, dan lampirkan berkas jika membantu. <strong>Try asking</strong> menawarkan beberapa ide di percakapan yang masih kosong.",
+      "Agen menjawab di percakapan. Statusnya terlihat di daftar di samping setiap percakapan."
+    ]
+  },
+  "channels": {
+    "title": "Agen di kanal",
+    "items": [
+      "Tambahkan agen bersama ke kanal dari <strong>Details</strong> → <strong>Agents</strong> milik kanal. Agen pribadi hanya bekerja di percakapan pribadi pemiliknya.",
+      "Sebut agen dengan <strong>@</strong> untuk menanyakan sesuatu. Di kanal yang berisi orang lain, ia menjawab di utas balasan di bawah pesan Anda, sehingga chat utama tetap terbaca; di percakapan hanya dengan Anda, ia menjawab di chat utama.",
+      "Selama ia mengerjakan sebuah pesan, pesan itu diberi reaksi 👀.",
+      "Tanpa sebutan, Jev, model pengambil keputusan Nessie, menilai apakah sebuah pesan memerlukan agen sama sekali. <strong>Details</strong> → <strong>How agents respond</strong> mengatur pilihan itu untuk kanal: reaksi mana yang boleh dipakai agen, dan keputusan mana yang mengarah ke pekerjaan lanjutan."
+    ]
+  },
+  "watch": {
+    "title": "Menonton agen bekerja",
+    "text": "Selama agen bekerja, gelembung di ujung percakapan menampilkan namanya dan pikiran terbarunya. Pilih gelembung itu untuk membuka proses berpikir: setiap langkah, alat, dan hasil sejauh ini. Halaman agen menampilkan hal yang sama di <strong>Activity</strong> → <strong>Right now</strong>.",
+    "figureAlt": "Dua agen sedang bekerja: setiap gelembung menampilkan nama agen, pikiran terbarunya, dan tombol jeda serta berhenti",
+    "figureCaption": "Gelembung agen yang sedang bekerja, dengan jeda dan berhenti."
+  },
+  "steer": {
+    "title": "Ubah arah saat agen bekerja",
+    "steps": [
+      "Ketik di percakapan selagi agen masih bekerja. Kotak pesan menyatakan <strong>it reads this at its next step</strong>.",
+      "Kirim. Agen mengambil pesan Anda sebelum langkah berikutnya dan menyesuaikan diri, tanpa mulai dari awal.",
+      "Untuk menyampaikan sesuatu kepada agen saja, tulis di proses berpikirnya. Pesan itu <strong>kept in its thought process</strong> dan tidak diposting ke percakapan, dan Anda bisa melihat di mana agen membacanya."
+    ],
+    "notes": [
+      "Bila agen tidak bisa menerima pesan di tengah proses, kotak pesan menyatakan <strong>it will see this after it finishes</strong>.",
+      "Jika proses berakhir sebelum agen membaca pesan dari proses berpikir, pesan itu ditandai <strong>didn’t read this</strong>. Kirim lagi jika masih penting."
+    ]
+  },
+  "stop": {
+    "title": "Menghentikan proses",
+    "steps": [
+      "Tekan tombol berhenti pada gelembung agen di percakapan atau utas balasan, atau pada statusnya di halaman agen. Gelembung juga punya tombol jeda.",
+      "Tampil <strong>Stopping…</strong> selagi agen menyelesaikan langkah yang sedang dikerjakan. Ia berhenti di titik yang aman, bukan di tengah tindakan.",
+      "Apa yang sudah dikerjakannya tetap ada di percakapan. Bila pemberitahuan proses yang dihentikan atau dijeda menawarkan <strong>Continue</strong>, agen melanjutkan dari tempat ia berhenti."
+    ],
+    "document": "Saat agen menulis dokumen secara langsung, dokumen itu punya <strong>Stop</strong> sendiri: <strong>Stop — nothing is saved</strong>. <strong>Hide</strong> membuatnya terus menulis di latar belakang."
+  },
+  "approvals": {
+    "title": "Menjawab pertanyaannya",
+    "intro": "Sebelum tindakan yang membutuhkan seseorang, agen berhenti dan memposting kartu di percakapan tempat ia bekerja. Kartu itu menyatakan apa yang ingin dilakukannya dan mengapa.",
+    "steps": [
+      "Baca kartunya. <strong>Show the details</strong> membuka seluruh email, komentar, atau perubahan yang ingin dibuatnya.",
+      "Tekan <strong>Approve</strong>, atau <strong>Send</strong> untuk email, agar ia melanjutkan. Agen meneruskan dari tempat ia berhenti.",
+      "Tekan <strong>Cancel</strong> untuk menolak. Agen tidak melakukan tindakan itu."
+    ],
+    "notes": [
+      "Setiap kartu dijawab sekali. Kartu yang tidak dijawab siapa pun kedaluwarsa, dan tidak terjadi apa-apa.",
+      "Sebagian kartu menawarkan lebih dari satu jawaban. Usulan Agent Designer, misalnya, punya <strong>Accept</strong>, <strong>Edit</strong>, dan <strong>Decline</strong>.",
+      "Jika Anda orang yang harus menyetujui tetapi tidak bisa melihat percakapan itu, kartunya juga masuk ke percakapan Personal Assistant Anda.",
+      "Untuk email dari Gmail Anda sendiri, <strong>Approve, and don’t ask again</strong> atau <strong>Stop asking before sending email</strong> (<strong>for today</strong>, <strong>for 30 days</strong>, atau <strong>until I turn it off</strong>) menyimpan sebuah aturan. Anda bisa membatalkannya di <strong>Connected accounts</strong>. Aturan itu tidak pernah berlaku untuk jadwal atau otomatisasi.",
+      "Tidak ada daftar persetujuan yang terpisah. Persetujuan selalu ada di percakapan asalnya."
+    ],
+    "figureAlt": "Kartu dari Agent Designer yang mengusulkan agen penjualan, dengan Accept, Edit, dan Decline",
+    "figureCaption": "Kartu adalah pertanyaan sekaligus jawabannya di satu tempat."
+  },
+  "cards": {
+    "title": "Kartu dan isian aman",
+    "items": [
+      "Agen memakai kartu untuk apa pun yang perlu Anda putuskan atau isi: draf email untuk dikirim, pilihan di antara opsi, rencana untuk disetujui.",
+      "Menekan tombol di kartu menuliskan pesan biasa dari Anda ke percakapan, sehingga semua orang bisa melihat apa yang diputuskan dan oleh siapa.",
+      "Saat sebuah situs web atau layanan membutuhkan kata sandi atau kode, agen memposting kartu isian aman. Yang Anda ketik langsung menuju tempat yang membutuhkannya; agen tidak pernah melihatnya dan tidak pernah muncul di percakapan."
+    ]
+  },
+  "failures": {
+    "title": "Saat ada yang salah",
+    "items": [
+      "Jika sebuah proses gagal, agen menyebut penyebabnya di percakapan dengan kata-kata: model yang sedang sibuk, kredensial yang perlu diperbarui, percakapan yang terlalu panjang untuk modelnya.",
+      "Halaman agen mendaftarkannya di <strong>Activity</strong> → <strong>Runs that failed</strong>.",
+      "Sebagian besar kegagalan menyebut siapa yang bisa memperbaikinya. Tanyakan lagi setelah diperbaiki."
+    ]
+  },
+  "words": {
+    "title": "Arti istilah-istilahnya",
+    "items": [
+      "<strong>Running</strong> — agen sedang bekerja sekarang.",
+      "<strong>Queued</strong> — akan dimulai secepatnya.",
+      "<strong>Waiting for approval</strong> — ia memposting kartu dan menunggu seseorang.",
+      "<strong>Needs a reply</strong> — ia mengajukan pertanyaan kepada Anda.",
+      "<strong>Done</strong>, <strong>Failed</strong>, <strong>Cancelled</strong> — bagaimana proses terakhir berakhir."
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "Percakapan Anda dengan Personal Assistant, atau dengan agen bawaan, bersifat pribadi bagi Anda, dan di sana agen bekerja dengan izin Anda.",
+      "Agen menjawab dengan panjang yang wajar bagi rekan kerja. Minta lebih banyak detail dan mereka memberikannya.",
+      "Agen bisa menjadwalkan pekerjaan untuk nanti bila Anda memintanya; lihat <automations>pemicu dan otomatisasi</automations>.",
+      "Untuk menyiapkan agen, alatnya, dan modelnya, lihat <agents>agen</agents>."
+    ]
+  }
+}

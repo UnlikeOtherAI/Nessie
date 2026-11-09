@@ -1,0 +1,194 @@
+{
+  "intro": "Fulltrúi er gervigreindarsamstarfsmaður með nafn, leiðbeiningar, líkan og þau verkfæri sem þú leyfir honum. Þú ákveður hvað hann gerir, hvað hann má nota og hverjir mega vinna með honum. Hann vinnur síðan í samtölum, rásum og verkefnum þínum og spyr manneskju áður en hann gerir nokkuð sem krefst þess.",
+  "where": {
+    "title": "Hvar það er að finna",
+    "items": [
+      "<strong>Admin</strong> á vinstri stikunni → <strong>Agents</strong>. Listinn hefur þrjá flipa: <strong>Mine</strong>, <strong>Shared</strong> og <strong>Built-in</strong>.",
+      "<strong>New agent</strong> efst á listanum, eða <strong>Create</strong>-valmyndin → <strong>Agent</strong>, býr til nýjan fulltrúa.",
+      "Veldu fulltrúa á listanum til að opna síðuna hans. <strong>Open conversation</strong> á þeirri síðu opnar samtal við hann."
+    ]
+  },
+  "kinds": {
+    "title": "Þrjár gerðir fulltrúa",
+    "items": [
+      "<strong>Persónulegur aðstoðarmaður þinn.</strong> Allir eiga einn. Samtalið við hann er einkamál þitt og þar vinnur hann með þínum heimildum: skjölunum þínum, reikningum og verkefnum.",
+      "<strong>Innbyggðir fulltrúar.</strong> Merktir <strong>Provided by Nessie</strong> og eins í öllum teymum. Hver þeirra á einkasamtal við þig, vinnur þar með þínum heimildum og breytist aðeins þegar Nessie er uppfært.",
+      "<strong>Þínir eigin fulltrúar.</strong> Þeir sem teymið þitt býr til. Einkafulltrúi birtist undir <strong>Mine</strong>, sameiginlegur undir <strong>Shared</strong>."
+    ],
+    "builtInIntro": "Innbyggðu fulltrúarnir eru:",
+    "builtIn": [
+      "<strong>Agent Designer</strong> — hannar og setur upp fulltrúa og teymi fulltrúa með þér.",
+      "<strong>Delivery Manager</strong> — leiðir umbeðna niðurstöðu í gegnum áætlanagerð, sérfræðivinnu, yfirferð og afhendingu.",
+      "<strong>Project Manager</strong> — skipuleggur verkefnatöflur og ákveður hvaða fulltrúar vinna úr verkbeiðnum og hvernig.",
+      "<strong>Dashboard Designer</strong> — býr til mælaborð úr gögnunum þínum.",
+      "<strong>CFO</strong> — endurbyggir og heldur bókhald fyrirtækis út frá raunverulegum gögnum þess, sem drög eða að fullu.",
+      "<strong>Wireframe Designer</strong> — breytir smellanlegum drögum að viðmóti."
+    ]
+  },
+  "designer": {
+    "title": "Búðu til fulltrúa með Agent Designer",
+    "intro": "Fljótlegast er að lýsa fulltrúanum og láta Agent Designer setja hann upp.",
+    "steps": [
+      "Opnaðu <strong>Admin</strong> → <strong>Agents</strong> → <strong>New agent</strong>. Flipinn <strong>Create</strong> er opinn.",
+      "Lýstu fulltrúanum í spjallinu með eigin orðum: til hvers hann er, með hverjum hann vinnur og hvað hann má aldrei gera.",
+      "Agent Designer spyr um það sem hann vantar og fyllir út <strong>Draft</strong> við hlið spjallsins: nafn, hlutverk, leiðbeiningar, líkan, vefaðgang og hverjir mega nota hann.",
+      "Breyttu hverju sem er í drögunum með <strong>Edit details</strong>, eða haltu áfram að spjalla. <strong>Start over</strong> hreinsar þau.",
+      "Ýttu á <strong>Create agent</strong>. Síða fulltrúans opnast og hann er tilbúinn til vinnu."
+    ],
+    "continue": "<strong>Continue in chat</strong> flytur samtalið yfir í þitt eigið samtal við Agent Designer með drögin með. Þar getur hann líka sett upp nokkra fulltrúa sem vinna saman og sýnt þér áætlunina áður en nokkuð er vistað.",
+    "figureAlt": "New agent á flipanum Create: spjall Agent Designer öðrum megin og drög að fulltrúa hinum megin",
+    "figureCaption": "New agent → Create. Drögin fyllast út þegar þú lýsir fulltrúanum.",
+    "phoneAlt": "New agent í síma, með spjalli Agent Designer"
+  },
+  "advanced": {
+    "title": "Stilltu allt með höndunum",
+    "steps": [
+      "Opnaðu <strong>New agent</strong> og veldu flipann <strong>Advanced</strong>.",
+      "Undir <strong>Identity</strong> gefurðu honum <strong>Name</strong> og <strong>Short description</strong>, sem birtist við hlið nafnsins.",
+      "Undir <strong>What it does</strong> skrifarðu <strong>Instructions</strong>: til hvers hann er og hvernig hann á að fara að.",
+      "Undir <strong>Model</strong> velurðu hversu öflugur hann á að vera.",
+      "Undir <strong>Access</strong> kveikirðu á <strong>Shared with the team</strong> ef teymið á að geta notað fulltrúann í rásum, eða hefur slökkt svo aðeins þú getir notað hann.",
+      "Undir <strong>Tools and apps</strong> slekkurðu á öllu sem hann á ekki að nota og ýtir svo á <strong>Create agent</strong>."
+    ],
+    "note": "Innbyggð verkfæri eru kveikt nema þú slökkvir á þeim; tengd forrit og varin verkfæri eru slökkt í upphafi."
+  },
+  "page": {
+    "title": "Síða fulltrúans",
+    "intro": "Allt um einn fulltrúa er á síðunni hans, í flipum. Sá sem stýrir fulltrúanum breytir beint á síðunni og hver breyting vistast um leið; aðrir sjá sömu flipa í skrifvörðu formi.",
+    "items": [
+      "<strong>About</strong> — hvað hann er, hvar hann vinnur, hver stýrir honum og allt sem þarfnast athygli.",
+      "<strong>Instructions</strong> — leiðbeiningarnar hans, hvernig hann talar við fólk, gátlistar hans og skjöl.",
+      "<strong>Memories</strong> — það sem hann hefur lært og þú getur leiðrétt eða látið hann gleyma.",
+      "<strong>Skills</strong> — færnin sem leiðbeinir því hvernig hann vinnur.",
+      "<strong>Access</strong> — verkfærin, forritin, vafrinn og netfangið sem hann má nota.",
+      "<strong>To-dos</strong> — endurnýtanlegir gátlistar sem hann vinnur eftir, þegar verkefnalistar eru í notkun.",
+      "<strong>Sub-agents</strong> — sérfræðingarnir sem hann getur falið verk.",
+      "<strong>Schedule</strong> — allt sem vekur hann sjálfkrafa. Sjá <automations>kveikjur og sjálfvirkni</automations>.",
+      "<strong>Activity</strong> — samtölin hans, hvað hann er að gera núna, keyrslur sem mistókust og pósthólfið hans.",
+      "<strong>Settings</strong> — nafn, líkan, símarödd, eignarhald og eyðing."
+    ],
+    "header": "Efst á síðunni opnar <strong>Open conversation</strong> samtal við fulltrúann og <strong>Publish to the Agent Store</strong> býður öðrum afrit af honum. Á fulltrúa sem þú getur ekki breytt býr <strong>Create a copy you own</strong> til þitt eigið afrit til að laga.",
+    "figureAlt": "Síða fulltrúa á flipanum About, með fliparöðinni frá About til Settings",
+    "figureCaption": "Síða fulltrúa. Hver flipi er einn hluti uppsetningarinnar."
+  },
+  "instructions": {
+    "title": "Segðu honum hvað hann á að gera",
+    "items": [
+      "<strong>Instructions</strong> eru upphaf hverrar keyrslu. Segðu til hvers fulltrúinn er, hvernig hann á að vinna og hvenær hann á að spyrja. Þær vistast sem skjalið <code>AGENTS.md</code> hjá fulltrúanum.",
+      "<strong>More options</strong> undir leiðbeiningunum geymir <strong>Voice and manner</strong>: hvernig fulltrúinn talar við fólk (veldu stíl eins og <strong>Brief and direct</strong> og lagaðu síðan orðalagið) og röddina sem hann talar með í símtali. Vinnulag hans er geymt í <code>personality.md</code>.",
+      "<strong>Its documents</strong> er skjalasvæði fulltrúans sjálfs. Settu heimildaefni þangað og hann les það þegar hann vinnur. Skjal má deila þrengra en fulltrúanum.",
+      "Hafðu engin leyndarmál í leiðbeiningum eða skjölum: allir sem geta lesið skjöl fulltrúans geta lesið þau."
+    ]
+  },
+  "access": {
+    "title": "Veldu hvað hann má nota",
+    "intro": "Opnaðu flipann <strong>Access</strong> hjá fulltrúanum. Hver rofi vistast um leið og þú ýtir á hann og rofi heils hluta kveikir eða slekkur á honum öllum.",
+    "items": [
+      "<strong>Tools and apps</strong> — eigin verkfæri Nessie, svo sem vefleit, skjöl og verkbeiðnir, og forritin sem teymið hefur tengt.",
+      "<strong>Cloud browser</strong> — leyfir fulltrúanum að nota vefsíður í vafra teymisins. Eigandi eða stjórnandi stofnunarinnar kveikir á því. Sjá <browsers>fulltrúa með vafra</browsers>.",
+      "<strong>Email</strong> — gefur fulltrúanum sitt eigið netfang.",
+      "<strong>Computers, apps and research</strong> — á hvaða tölvum hann má vinna er valið á flipanum <strong>Agents</strong> hjá hverri tölvu, hvaða tengdu forrit á <strong>Agents with access</strong> hjá hverju forriti og rannsóknir á síðu rannsóknarþjónustunnar. Hver lína vísar þangað."
+    ],
+    "check": "<strong>Check access</strong> útskýrir á mannamáli hvað fulltrúinn kemst í og hvers vegna.",
+    "protected": "Cloud browser, verkefni og önnur varin verkfæri veitir eigandi eða stjórnandi stofnunarinnar.",
+    "figureAlt": "Flipinn Access hjá fulltrúa, með rofum fyrir verkfæri hans og tengd forrit",
+    "figureCaption": "Access: hver rofi vistast um leið og þú ýtir á hann."
+  },
+  "email": {
+    "title": "Gefðu honum netfang",
+    "steps": [
+      "Á flipanum <strong>Access</strong> hjá fulltrúanum farðu í <strong>Email</strong>.",
+      "Sláðu inn <strong>Name before the @</strong>. Nessie segir hvort það er <strong>Available</strong> eða <strong>Taken</strong>.",
+      "Kveiktu á <strong>Can write emails for you to send</strong> ef hann á að semja drög að svörum. Þú ýtir á <strong>Send</strong> fyrir hvern tölvupóst.",
+      "Lestu póstinn hans undir <strong>Activity</strong> → <strong>Open its mail</strong>, eða <strong>Open inbox</strong>. Póstur sem fluttur er í <strong>Spam</strong> er eyddur eftir sjö daga; <strong>Restore to Inbox</strong> sækir hann aftur."
+    ],
+    "note": "Tölvupóstur fer eftir því hvernig Nessie er sett upp hjá þér. Þar sem hann er ekki í boði stendur á flipanum <strong>Email is not available here yet.</strong>"
+  },
+  "phone": {
+    "title": "Röddin hans í síma",
+    "text": "<strong>Settings</strong> → <strong>Telephone voice</strong> velur líkanið og röddina sem fulltrúinn talar með í símtali. Símanúmer teymisins sjálf eru sett upp í Clients; sjá <crm>símanúmer og samskiptaleiðir viðskiptavina</crm>."
+  },
+  "model": {
+    "title": "Veldu líkanið hans",
+    "steps": [
+      "Opnaðu flipann <strong>Settings</strong> hjá fulltrúanum og farðu í <strong>Model</strong>.",
+      "Undir <strong>How capable should it be?</strong> velurðu stig. Hvert stig sýnir um það bil hversu mörg svör eða lengri verk tiltekinn fjöldi eininga kaupir; öflugra stig hugsar meira og kostar meira fyrir sama verk.",
+      "Opnaðu <strong>More options</strong> fyrir nákvæmt líkan, <strong>Effort</strong> (hversu mikið líkanið hugsar) og <strong>Working context</strong>, sem getur leyft fulltrúanum að ákveða hvað hann heldur í huga í löngum verkum."
+    ],
+    "notes": [
+      "Hvaða líkön stofnunin þín býður er valið í <strong>Admin</strong> → <strong>AI models</strong>. Líkan sem þú finnur ekki hefur ekki verið virkjað þar.",
+      "Til að keyra fulltrúa á gervigreindaráskrift sem þú borgar nú þegar fyrir tengirðu hana í <strong>Connected accounts</strong>. Fulltrúi getur líka keyrt á líkani á þinni eigin tölvu; sjá <computers>Nessie Computer</computers>.",
+      "Ef líkan fulltrúa er ekki lengur í boði segir flipinn About það og hann hefst ekki handa við ný verk fyrr en þú velur annað."
+    ]
+  },
+  "sharing": {
+    "title": "Hver má nota hann og hver má breyta honum",
+    "items": [
+      "<strong>Private</strong> — aðeins þú sérð fulltrúann og getur sent honum skilaboð og hann vinnur aðeins í einkasamtali ykkar.",
+      "<strong>Shared</strong> — fulltrúinn getur unnið í sameiginlegum rásum. Fólk sem sér þær rásir finnur hann; fólk sem má skrifa þar getur ávarpað hann. Bættu honum í rás undir <strong>Details</strong> → <strong>Agents</strong> í rásinni.",
+      "Hvort fulltrúi er einka eða sameiginlegur er valið þegar hann er búinn til og því verður ekki breytt eftir á."
+    ],
+    "ownershipIntro": "<strong>Settings</strong> → <strong>Ownership</strong> segir hver stýrir fulltrúanum:",
+    "ownership": [
+      "<strong>Owned by you</strong> — þú, og eigendur og stjórnendur stofnunarinnar, getið breytt honum.",
+      "<strong>Transfer ownership to team</strong> — allir sem ná til fulltrúans í gegnum rás geta þá breytt leiðbeiningum hans, líkani, verkfærum og mörkum. Hann birtist sem <strong>Team-owned</strong>.",
+      "<strong>Take ownership</strong> — gerir fulltrúa í eigu teymisins aftur að þínum, svo aðeins þú og eigendur og stjórnendur stofnunarinnar getið breytt honum."
+    ],
+    "store": "Til að gefa öðrum teymum afrit birtirðu hann í <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). Birting býr til tilbúið afrit: sá sem setur það upp fær sjálfstæðan fulltrúa í eigin eigu, og þinn fulltrúi og aðgangur hans haldast þín.",
+    "figureAlt": "Flipinn Settings hjá fulltrúa: nafn, stutt lýsing, líkanastig og símarödd",
+    "figureCaption": "Settings: hver hann er og hvað knýr hann."
+  },
+  "memories": {
+    "title": "Hvað hann man",
+    "intro": "Fulltrúar læra við vinnuna: hvernig þú vilt láta ávarpa þig, skrefin í verki sem þeir leystu vel, staðreyndir um vinnuna þína. Flipinn <strong>Memories</strong> sýnir hvað fulltrúi hefur lært.",
+    "items": [
+      "<strong>Yours</strong> geymir hvernig þú vilt að komið sé fram við þig og það sem fulltrúinn lærði með þér. <strong>Shared with the team</strong> geymir það sem hann man fyrir alla.",
+      "Veldu minningu til að sjá hvar hún var lærð. <strong>Correct</strong> vistar leiðréttingu þína sem drög og útgáfan í notkun er áfram í notkun þar til hún er samþykkt. <strong>Forget</strong> fjarlægir hana fyrir alla sem hún var geymd fyrir.",
+      "Rofinn <strong>Keep memories for this agent</strong> stöðvar námið. Fyrirliggjandi minningar eru áfram læsilegar, svo þú getur enn látið gleyma þeim."
+    ],
+    "note": "Þú sérð aðeins minningar sem lærðar voru á stöðum sem þú getur opnað. Minningar krefjast minnisþjónustunnar, sem eigandi stofnunar tengir.",
+    "figureAlt": "Flipinn Memories hjá fulltrúa, með eina minningu opna við hlið listans",
+    "figureCaption": "Memories: lestu, leiðréttu eða láttu gleyma því sem fulltrúinn lærði."
+  },
+  "specialists": {
+    "title": "Gefðu honum teymi sérfræðinga",
+    "intro": "Fulltrúi getur falið öðrum fulltrúum hluta verks: rannsakanda, yfirlesara, rithöfundi. Hver sérfræðingur er venjulegur fulltrúi með eigið líkan, eigin leiðbeiningar og eigin aðgang.",
+    "steps": [
+      "Opnaðu flipann <strong>Sub-agents</strong> hjá samræmingarfulltrúanum.",
+      "Ýttu á <strong>Add specialist</strong> og veldu fulltrúann undir <strong>Choose an agent</strong>.",
+      "Undir <strong>Responsibility</strong> segirðu hvenær á að leita til þessa sérfræðings, hvað hann á að skila og hvernig samræmingarfulltrúinn fer yfir það.",
+      "Ýttu á <strong>Add specialist</strong>. Síðar geturðu slökkt á <strong>Available for delegation</strong> til að hætta að fela honum verk, eða valið <strong>Remove</strong> til að taka hann úr teyminu."
+    ],
+    "notes": [
+      "Agent Designer getur hannað allt teymið með þér í samtali sínu og sýnir myndritið áður en það er vistað.",
+      "Samræmingarfulltrúi lánar aldrei sinn eigin aðgang. Hver sérfræðingur vinnur með eigin uppsetningu og aðgangi þess sem bað um verkið.",
+      "Fyrir einstakt verk getur fulltrúi líka ræst tímabundinn hjálpara. Hjálparar birtast undir <strong>Activity</strong> → <strong>Helpers it started</strong> og eru aldrei vistaðir í teyminu.",
+      "Þegar verk er í gangi geturðu valið það á myndritinu til að sjá greinar þess; <strong>Stop job</strong> stöðvar það."
+    ],
+    "figureAlt": "Sérfræðiteymi teiknað sem myndrit: samræmingarfulltrúi með verkefnastjóra, rannsakanda og yfirlesara",
+    "figureCaption": "Teymi er sýnt sem myndrit áður en það er vistað."
+  },
+  "delete": {
+    "title": "Eyða fulltrúa",
+    "text": "<strong>Settings</strong> → <strong>Delete this agent</strong> → <strong>Delete agent</strong>. Hann er fjarlægður úr öllum rásum, tímasetningum hans er eytt og keyrslur í gangi eru felldar niður. Fyrri vinna hans helst í skránni."
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "items": [
+      "<strong>Provided by Nessie</strong> — innbyggður fulltrúi. Þú getur lesið síðuna hans en uppsetningu hans breytir aðeins uppfærsla á Nessie.",
+      "<strong>Private</strong> / <strong>Shared</strong> — hverjir sjá og nota fulltrúann.",
+      "<strong>Owned by you</strong> / <strong>Team-owned</strong> — hverjir mega breyta honum.",
+      "<strong>Helper</strong> — tímabundinn fulltrúi sem annar fulltrúi ræsti fyrir hluta af vinnu sinni.",
+      "<strong>Needs attention</strong> — á flipanum About: eitthvað hindrar fulltrúann í að vinna eins og hann á að gera, til dæmis líkan sem er ekki lengur í boði eða tímasetning sem stöðvaðist. Þar er tengill á lausnina."
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "Fulltrúi tilheyrir einu teymi. Önnur teymi í stofnun þinni sjá hann aldrei, né samtöl hans eða skjöl.",
+      "Enginn annar sér einkafulltrúana þína, ekki heldur eigendur og stjórnendur stofnunarinnar.",
+      "Hver tölvupóstur sem fulltrúi skrifar bíður þess að manneskja ýti á <strong>Send</strong>.",
+      "Um samtöl við fulltrúa, að stýra vinnu þeirra og svara spurningum þeirra, sjá <conversations>að vinna með fulltrúa</conversations>."
+    ]
+  }
+}

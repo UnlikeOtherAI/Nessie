@@ -1,0 +1,58 @@
+{
+  "intro": "Každý tím má prácu, ktorá je jasná, opakuje sa a nikto ju nemá rád: ranná kontrola, prvá odpoveď, zhrnutie, pripomienka. V Nessie ju zveríte agentovi — AI kolegovi s menom, popisom práce a len takým prístupom, aký mu dáte — a on ju urobí tam, kde váš tím už komunikuje.",
+  "channelDemo": {
+    "channel": "prevadzka",
+    "members": "8 ľudí · 2 agenti",
+    "person": "Jana Dvořák",
+    "agent": "Ops",
+    "ask": "skontroluj včerajšie meškajúce dodávky a priprav ospravedlňujúce e-maily",
+    "reply": "Našiel som 4. Návrhy sú pripravené na odoslanie.",
+    "chip": "Hotovo vo vlákne · 4 návrhy na schválenie"
+  },
+  "describe": {
+    "title": "Opíšte prácu a agent je nastavený",
+    "text": "Otvorte <strong>New agent</strong> a vlastnými slovami povedzte Agent Designer, čo potrebujete. Opýta sa, čo ešte musí vedieť, a vedľa chatu vyplní návrh — meno, pokyny, model, prístup na web, kto ho môže používať. Čokoľvek zmeňte, stlačte <strong>Create agent</strong> a je pripravený pracovať.",
+    "figureAlt": "Chat Agent Designer vedľa návrhu nového agenta s názvom Delivery Helper",
+    "link": "Krok za krokom: <guide>vytvorte agenta</guide>."
+  },
+  "access": {
+    "title": "Len prístup, ktorý mu dáte",
+    "text": "Agent predvolene nedosiahne nič okrem vlastných nástrojov Nessie. Vy zapínate aplikácie, ktoré môže používať, či môže používať prehliadač tímu, počítače, na ktorých môže pracovať, a či má e-mailovú adresu. Každý prepínač sa uloží, keď ho stlačíte, a <strong>Check access</strong> jednoducho vysvetlí, k čomu sa dostane a prečo.",
+    "figureAlt": "Karta Access agenta s prepínačom pre každý nástroj a aplikáciu",
+    "link": "Pozrite <guide>vyberte, čo môže používať</guide> a <browsers>agentov s prehliadačmi</browsers>."
+  },
+  "where": {
+    "title": "Pracuje tam, kde pracuje váš tím",
+    "text": "Požiadajte Personal Assistant vo vlastnej konverzácii, napíšte agentovi priamo alebo ho spomeňte v kanáli. V rušnom kanáli odpovedá vo vlákne pod vašou správou, aby hlavný chat zostal čitateľný. Zdieľaní agenti pracujú pre celý tím, súkromní len pre vás."
+  },
+  "control": {
+    "title": "Kým pracuje, riadite vy",
+    "items": [
+      "<strong>Vidíte, čo robí.</strong> Bublina ukazuje poslednú myšlienku agenta; otvorte ju a uvidíte každý krok.",
+      "<strong>Zmeňte smer.</strong> Píšte, kým pracuje, a správu si prečíta pri ďalšom kroku, namiesto aby začínal odznova.",
+      "<strong>Zastavte ho.</strong> Jedno tlačidlo, na bubline alebo na stránke agenta.",
+      "<strong>Schváľte, na čom záleží.</strong> Pred odoslaním e-mailu či čohokoľvek, čo vyžaduje človeka, sa opýta na karte v konverzácii. Jedno stlačenie ho pustí ďalej."
+    ],
+    "figureAlt": "Dvaja agenti pri práci v konverzácii, každý s poslednou myšlienkou a tlačidlom zastavenia",
+    "link": "Pozrite <guide>prácu s agentom</guide>."
+  },
+  "automations": {
+    "title": "Pokračuje, aj keď tam nikto nie je",
+    "text": "Dajte agenta na plán alebo ho nechajte zobudiť sa, keď príde e-mail, presunie sa tiket alebo sa uloží dokument. Alebo mu len povedzte: „každý pracovný deň o deviatej skontroluj spoločnú schránku a povedz mi, čo vyžaduje mňa.“ Kontrola bez noviniek upraví vlastný stavový riadok namiesto zahlcovania kanála.",
+    "link": "Pozrite <guide>spúšťače a automatizácie</guide>."
+  },
+  "approvalDemo": {
+    "ask": "Poslať štyri ospravedlňujúce e-maily zákazníkom, ktorým včera meškali dodávky?",
+    "chip": "Schválila Jana · odoslané"
+  },
+  "team": {
+    "title": "Tím špecialistov, nie jeden agent na všetko",
+    "text": "Koordinujúci agent môže odovzdať časti práce špecialistom — výskumníkovi, recenzentovi, pisateľovi — každý s vlastným modelom, pokynmi a prístupom. Agent Designer s vami vie navrhnúť celý tím a pred uložením ho ukáže ako diagram. Agenti sa učia aj pri práci a to, čo si pamätajú, môžete čítať, opravovať alebo nechať zabudnúť.",
+    "link": "Pozrite <guide>tímy špecialistov</guide> a <memories>čo si pamätá</memories>."
+  },
+  "start": {
+    "title": "Začnite jednou úlohou",
+    "text": "Vyberte jednu úlohu, ktorú váš tím opakuje každý týždeň, a zverte ju agentovi. <agents>Príručka agentov</agents>, <conversations>práca s agentom</conversations> a <automations>spúšťače a automatizácie</automations> ukazujú každý krok.",
+    "cta": "Požiadať o pozvánku"
+  }
+}

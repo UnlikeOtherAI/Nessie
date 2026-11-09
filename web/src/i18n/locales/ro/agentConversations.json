@@ -1,0 +1,110 @@
+{
+  "intro": "Lucrați cu un agent ca și cu un coleg: cereți într-o conversație sau într-un canal, el face treaba și răspunde acolo. Cât timp lucrează, puteți privi, puteți adăuga ceva ce ar trebui să știe sau îl puteți opri. Când are nevoie de o decizie, vă întreabă pe un card.",
+  "where": {
+    "title": "Unde îl găsiți",
+    "items": [
+      "<strong>Personal Assistant</strong> în meniul din stânga este conversația propriului dvs. asistent.",
+      "Fiecare agent cu care vorbiți are conversațiile sub numele lui din meniu. <strong>New conversation</strong> începe alta.",
+      "Pe pagina unui agent, <strong>Open conversation</strong>.",
+      "Într-un canal, tastați <strong>@</strong> și numele agentului."
+    ]
+  },
+  "start": {
+    "title": "Începeți o conversație",
+    "steps": [
+      "Deschideți agentul din meniu sau apăsați <strong>Open conversation</strong> pe pagina lui.",
+      "Alegeți o conversație anterioară sau apăsați <strong>New conversation</strong>. Fiecare conversație își păstrează propriul context, așa că un subiect nou e mai bine început de la zero.",
+      "Scrieți ce vă trebuie, ca unui coleg, și atașați fișiere dacă ajută. <strong>Try asking</strong> propune câteva idei într-o conversație goală.",
+      "Agentul răspunde în conversație. Starea lui apare în listă, lângă fiecare conversație."
+    ]
+  },
+  "channels": {
+    "title": "Agenți într-un canal",
+    "items": [
+      "Adăugați un agent partajat la un canal din <strong>Details</strong> → <strong>Agents</strong> al canalului. Agenții privați lucrează doar în conversația privată a proprietarului lor.",
+      "Menționați agentul cu <strong>@</strong> ca să-l întrebați ceva. Într-un canal cu alte persoane, răspunde în firul de răspunsuri de sub mesajul dvs., ca discuția principală să rămână lizibilă; într-o conversație doar cu dvs., răspunde în chatul principal.",
+      "Cât timp lucrează pornind de la un mesaj, acel mesaj are o reacție 👀.",
+      "Fără mențiune, Jev, modelul de decizie al Nessie, judecă dacă un mesaj are nevoie deloc de un agent. <strong>Details</strong> → <strong>How agents respond</strong> stabilește aceste alegeri pentru canal: ce reacții pot folosi agenții și ce decizii duc la lucru ulterior."
+    ]
+  },
+  "watch": {
+    "title": "Priviți-l cum lucrează",
+    "text": "Cât timp lucrează un agent, o bulă de la sfârșitul conversației arată numele lui și ultimul lui gând. Selectați-o ca să deschideți procesul de gândire: fiecare pas, unealtă și rezultat de până acum. Pagina agentului arată același lucru în <strong>Activity</strong> → <strong>Right now</strong>.",
+    "figureAlt": "Doi agenți la lucru: fiecare bulă arată numele agentului, ultimul lui gând și butoanele de pauză și oprire",
+    "figureCaption": "Bula unui agent la lucru, cu pauză și oprire."
+  },
+  "steer": {
+    "title": "Schimbați direcția cât timp lucrează",
+    "steps": [
+      "Scrieți în conversație cât timp agentul încă lucrează. Câmpul de mesaj spune <strong>it reads this at its next step</strong>.",
+      "Trimiteți. Agentul preia mesajul înainte de pasul următor și se ajustează, fără s-o ia de la capăt.",
+      "Ca să-i spuneți ceva doar agentului, scrieți în procesul lui de gândire. Acel mesaj este <strong>kept in its thought process</strong>, nu postat în conversație, și vedeți unde l-a citit agentul."
+    ],
+    "notes": [
+      "Când agentul nu poate primi un mesaj în mijlocul unei rulări, câmpul spune în schimb <strong>it will see this after it finishes</strong>.",
+      "Dacă rularea se termină înainte să citească un mesaj din procesul de gândire, mesajul e marcat <strong>didn’t read this</strong>. Trimiteți-l din nou, dacă mai contează."
+    ]
+  },
+  "stop": {
+    "title": "Opriți o rulare",
+    "steps": [
+      "Apăsați butonul de oprire de pe bula agentului din conversație sau din firul de răspunsuri, sau pe starea lui de pe pagina agentului. Bula are și un buton de pauză.",
+      "Se afișează <strong>Stopping…</strong> cât timp agentul termină pasul la care e. Se oprește într-un punct sigur, nu în mijlocul unei acțiuni.",
+      "Ce a făcut deja rămâne în conversație. Când anunțul unei rulări oprite sau puse pe pauză oferă <strong>Continue</strong>, agentul reia de unde a rămas."
+    ],
+    "document": "Când un agent scrie un document în direct, documentul are propriul <strong>Stop</strong>: <strong>Stop — nothing is saved</strong>. <strong>Hide</strong> îl lasă să scrie în fundal."
+  },
+  "approvals": {
+    "title": "Răspundeți la ce întreabă",
+    "intro": "Înainte de o acțiune care cere un om, agentul se oprește și postează un card în conversația în care lucrează. Cardul spune ce vrea să facă și de ce.",
+    "steps": [
+      "Citiți cardul. <strong>Show the details</strong> deschide întregul e-mail, comentariu sau modificare pe care vrea să-l facă.",
+      "Apăsați <strong>Approve</strong>, sau <strong>Send</strong> pentru un e-mail, ca să-l lăsați să continue. Agentul reia de unde s-a oprit.",
+      "Apăsați <strong>Cancel</strong> ca să refuzați. Agentul nu face acea acțiune."
+    ],
+    "notes": [
+      "La fiecare card se răspunde o singură dată. Un card la care nu răspunde nimeni expiră și nu se întâmplă nimic.",
+      "Unele carduri oferă mai multe răspunsuri. Propunerea lui Agent Designer, de pildă, are <strong>Accept</strong>, <strong>Edit</strong> și <strong>Decline</strong>.",
+      "Dacă sunteți persoana care trebuie să aprobe, dar nu vedeți acea conversație, cardul ajunge și în conversația cu Personal Assistant.",
+      "Pentru e-mailul din propriul Gmail, <strong>Approve, and don’t ask again</strong> sau <strong>Stop asking before sending email</strong> (<strong>for today</strong>, <strong>for 30 days</strong> sau <strong>until I turn it off</strong>) salvează o regulă. O puteți retrage în <strong>Connected accounts</strong>. Nu se aplică niciodată unei programări sau unei automatizări.",
+      "Nu există o listă separată de aprobări. Sunt mereu în conversația din care provin."
+    ],
+    "figureAlt": "Un card de la Agent Designer care propune un agent de vânzări, cu Accept, Edit și Decline",
+    "figureCaption": "Un card este întrebarea și răspunsul într-un singur loc."
+  },
+  "cards": {
+    "title": "Carduri și introducere securizată",
+    "items": [
+      "Agenții folosesc carduri pentru tot ce trebuie să decideți sau să completați: o ciornă de e-mail de trimis, o alegere între variante, un plan de aprobat.",
+      "Apăsarea unui buton de pe card scrie în conversație un mesaj obișnuit din partea dvs., ca toți să vadă ce s-a hotărât și de către cine.",
+      "Când un site sau un serviciu cere o parolă sau un cod, agentul postează un card de introducere securizată. Ce tastați ajunge direct unde trebuie; agentul nu vede nimic și nu apare nimic în conversație."
+    ]
+  },
+  "failures": {
+    "title": "Când ceva nu merge",
+    "items": [
+      "Dacă o rulare eșuează, agentul spune în conversație de ce, în cuvinte: un model ocupat, o credențială care trebuie actualizată, o conversație prea lungă pentru modelul lui.",
+      "Pagina agentului le listează în <strong>Activity</strong> → <strong>Runs that failed</strong>.",
+      "Cele mai multe eșecuri spun cine le poate remedia. Cereți din nou după ce s-a remediat."
+    ]
+  },
+  "words": {
+    "title": "Ce înseamnă cuvintele",
+    "items": [
+      "<strong>Running</strong> — agentul lucrează acum.",
+      "<strong>Queued</strong> — va începe de îndată ce poate.",
+      "<strong>Waiting for approval</strong> — a postat un card și așteaptă un om.",
+      "<strong>Needs a reply</strong> — v-a pus o întrebare.",
+      "<strong>Done</strong>, <strong>Failed</strong>, <strong>Cancelled</strong> — cum s-a încheiat ultima rulare."
+    ]
+  },
+  "good": {
+    "title": "Bine de știut",
+    "items": [
+      "Conversația dvs. cu Personal Assistant sau cu un agent încorporat este privată, doar a dvs., iar agentul lucrează acolo cu permisiunile dvs.",
+      "Agenții răspund cu lungimea unui coleg. Cereți mai multe detalii și le dau.",
+      "Un agent poate programa lucru pentru mai târziu, dacă îi cereți; vezi <automations>declanșatoare și automatizări</automations>.",
+      "Ca să configurați un agent, uneltele și modelul lui, vezi <agents>agenți</agents>."
+    ]
+  }
+}

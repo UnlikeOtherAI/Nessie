@@ -1,0 +1,58 @@
+{
+  "intro": "Igal meeskonnal on töid, mis on selged, korduvad ja kellegi lemmikud pole: hommikune kontroll, esimene vastus, kokkuvõte, järelküsimine. Nessies annate need agendile — tehisintellektist kolleegile, kellel on nimi, ametijuhend ja ainult see juurdepääs, mille te talle annate — ja ta teeb töö seal, kus teie meeskond juba räägib.",
+  "channelDemo": {
+    "channel": "operatsioonid",
+    "members": "8 inimest · 2 agenti",
+    "person": "Jana Dvořák",
+    "agent": "Ops",
+    "ask": "kontrolli eilseid hilinenud tarneid ja koosta vabanduskirjade mustandid",
+    "reply": "Leidsin 4. Mustandid on teile saatmiseks valmis.",
+    "chip": "Valmis lõimes · 4 mustandit kinnitamiseks"
+  },
+  "describe": {
+    "title": "Kirjeldage töö ja agent on seadistatud",
+    "text": "Avage <strong>New agent</strong> ja öelge Agent Designerile oma sõnadega, mida vajate. Ta küsib, mida ta veel teadma peab, ja täidab vestluse kõrval mustandi — nime, juhised, mudeli, veebipääsu, selle, kes seda kasutada võib. Muutke, mida soovite, vajutage <strong>Create agent</strong> ja ta on tööks valmis.",
+    "figureAlt": "Agent Designeri vestlus uue agendi Delivery Helper mustandi kõrval",
+    "link": "Samm-sammult: <guide>looge agent</guide>."
+  },
+  "access": {
+    "title": "Ainult juurdepääs, mille te annate",
+    "text": "Vaikimisi ei ulatu agent millelegi peale Nessie enda tööriistade. Teie lülitate sisse rakendused, mida ta kasutada võib, kas ta tohib kasutada meeskonna brauserit, millistes arvutites ta töötada võib ja kas tal on e-posti aadress. Iga lüliti salvestub vajutamisel ja <strong>Check access</strong> selgitab lihtsate sõnadega, mida ta saavutab ja miks.",
+    "figureAlt": "Agendi vaheleht Access lülitiga iga tööriista ja rakenduse jaoks",
+    "link": "Vt <guide>valige, mida ta kasutada võib</guide> ja <browsers>brauseriga agendid</browsers>."
+  },
+  "where": {
+    "title": "Ta töötab seal, kus teie meeskond",
+    "text": "Küsige oma Personal Assistantilt oma vestluses, kirjutage agendile otse või mainige üht kanalis. Elavas kanalis vastab ta lõimes teie sõnumi all, et peamine vestlus jääks loetavaks. Jagatud agendid töötavad kogu meeskonnale; privaatsed ainult teile."
+  },
+  "control": {
+    "title": "Te jääte juhtima, kuni ta töötab",
+    "items": [
+      "<strong>Vaadake, mida ta teeb.</strong> Mull näitab agendi viimast mõtet; avage see, et näha iga sammu.",
+      "<strong>Muutke suunda.</strong> Kirjutage töö ajal ja ta loeb teie sõnumi järgmisel sammul, mitte ei alusta otsast peale.",
+      "<strong>Peatage ta.</strong> Üks nupp, mullil või agendi lehel.",
+      "<strong>Kinnitage olulist.</strong> Enne e-kirja saatmist või muud, mis vajab inimest, küsib ta vestluses kaardil. Üks vajutus laseb tal edasi minna."
+    ],
+    "figureAlt": "Kaks agenti töötamas vestluses, mõlemal viimane mõte ja peatamisnupp",
+    "link": "Vt <guide>agendiga töötamine</guide>."
+  },
+  "automations": {
+    "title": "Ta jätkab, kui kedagi pole kohal",
+    "text": "Pange agent ajakavale või laske tal ärgata, kui saabub e-kiri, tööülesanne liigub või dokument salvestatakse. Või öelge talle lihtsalt: „igal tööpäeval üheksa ajal kontrolli ühist postkasti ja ütle mulle, mis vajab mind.“ Kontroll, kus midagi uut pole, muudab oma olekurida, selle asemel et kanalit täita.",
+    "link": "Vt <guide>päästikud ja automatiseerimine</guide>."
+  },
+  "approvalDemo": {
+    "ask": "Kas saata neli vabanduskirja eilsetele hilinenud klientidele?",
+    "chip": "Jana kinnitas · saadetud"
+  },
+  "team": {
+    "title": "Eriagentide meeskond, mitte üks agent, kes teeb kõike",
+    "text": "Koordineeriv agent võib anda osa tööst edasi eriagentidele — uurijale, ülevaatajale, kirjutajale —, igaühel oma mudel, juhised ja juurdepääs. Agent Designer saab kogu meeskonna teiega koos kavandada ja näitab seda diagrammina enne salvestamist. Agendid õpivad ka töö käigus ning te saate lugeda, parandada või unustada, mida nad mäletavad.",
+    "link": "Vt <guide>eriagentide meeskonnad</guide> ja <memories>mida ta mäletab</memories>."
+  },
+  "start": {
+    "title": "Alustage ühest tööst",
+    "text": "Valige üks ülesanne, mida teie meeskond igal nädalal kordab, ja andke see agendile. <agents>Agentide juhend</agents>, <conversations>agendiga töötamine</conversations> ja <automations>päästikud ja automatiseerimine</automations> näitavad iga sammu.",
+    "cta": "Taotlege kutset"
+  }
+}

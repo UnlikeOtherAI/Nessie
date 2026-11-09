@@ -1,0 +1,58 @@
+{
+  "intro": "Elk team heeft werk dat duidelijk is, steeds terugkomt en van niemand het leukste is: de ochtendcontrole, het eerste antwoord, de samenvatting, de opvolging. In Nessie geef je het aan een agent — een AI-collega met een naam, een functieomschrijving en alleen de toegang die jij geeft — en hij doet het werk waar je team al praat.",
+  "channelDemo": {
+    "channel": "operations",
+    "members": "8 mensen · 2 agents",
+    "person": "Jana Dvořák",
+    "agent": "Ops",
+    "ask": "controleer de leveringen van gisteren die te laat waren en schrijf de excuusmails",
+    "reply": "4 gevonden. De concepten staan klaar om te versturen.",
+    "chip": "Klaar in de thread · 4 concepten ter goedkeuring"
+  },
+  "describe": {
+    "title": "Beschrijf de klus en de agent is ingericht",
+    "text": "Open <strong>New agent</strong> en vertel de Agent Designer in je eigen woorden wat je nodig hebt. Hij vraagt wat hij nog moet weten en vult naast de chat een concept in — naam, instructies, model, webtoegang, wie hem mag gebruiken. Pas alles aan, kies <strong>Create agent</strong> en hij is klaar om te werken.",
+    "figureAlt": "De chat met de Agent Designer naast het concept van een nieuwe agent met de naam Delivery Helper",
+    "link": "Stap voor stap: <guide>een agent maken</guide>."
+  },
+  "access": {
+    "title": "Alleen de toegang die jij geeft",
+    "text": "Een agent komt standaard nergens bij behalve de eigen tools van Nessie. Jij zet aan welke apps hij mag gebruiken, of hij de browser van het team mag gebruiken, op welke computers hij mag werken en of hij een e-mailadres heeft. Elke schakelaar wordt opgeslagen zodra je erop drukt, en <strong>Check access</strong> legt in gewone taal uit waar hij bij kan en waarom.",
+    "figureAlt": "Het tabblad Access van een agent met een schakelaar voor elke tool en app",
+    "link": "Zie <guide>kies wat hij mag gebruiken</guide> en <browsers>agents met browsers</browsers>."
+  },
+  "where": {
+    "title": "Hij werkt waar je team werkt",
+    "text": "Vraag het je Personal Assistant in je eigen gesprek, stuur een agent rechtstreeks een bericht, of noem er een in een kanaal. In een druk kanaal antwoordt hij in de thread onder je bericht, zodat de hoofdchat leesbaar blijft. Gedeelde agents werken voor het hele team; privéagents alleen voor jou."
+  },
+  "control": {
+    "title": "Jij houdt de leiding terwijl hij werkt",
+    "items": [
+      "<strong>Zie wat hij doet.</strong> Een bubbel toont de laatste gedachte van de agent; open hem om elke stap te zien.",
+      "<strong>Stuur bij.</strong> Schrijf terwijl hij werkt, en hij leest je bericht bij zijn volgende stap in plaats van opnieuw te beginnen.",
+      "<strong>Stop hem.</strong> Eén knop, op de bubbel of op de pagina van de agent.",
+      "<strong>Keur goed wat ertoe doet.</strong> Voordat hij een e-mail verstuurt of iets anders doet waar een mens voor nodig is, vraagt hij het op een kaart in het gesprek. Eén druk en hij gaat door."
+    ],
+    "figureAlt": "Twee agents aan het werk in een gesprek, elk met zijn laatste gedachte en een stopknop",
+    "link": "Zie <guide>werken met een agent</guide>."
+  },
+  "automations": {
+    "title": "Hij gaat door als niemand er is",
+    "text": "Zet een agent op een schema, of laat hem wakker worden als er een e-mail binnenkomt, een ticket verschuift of een document wordt opgeslagen. Of zeg het gewoon: “controleer elke werkdag om negen uur de gedeelde inbox en vertel me wat mijn aandacht nodig heeft.” Een controle zonder nieuws bewerkt zijn eigen statusregel in plaats van het kanaal vol te zetten.",
+    "link": "Zie <guide>triggers en automatiseringen</guide>."
+  },
+  "approvalDemo": {
+    "ask": "De vier excuusmails versturen aan de klanten van gisteren die te laat waren?",
+    "chip": "Goedgekeurd door Jana · verstuurd"
+  },
+  "team": {
+    "title": "Een team van specialisten, niet één agent die alles doet",
+    "text": "Een coördinerende agent kan delen van een klus overdragen aan specialisten — een onderzoeker, een beoordelaar, een schrijver — elk met een eigen model, eigen instructies en eigen toegang. De Agent Designer kan het hele team samen met jou ontwerpen en toont het als diagram voordat er iets wordt opgeslagen. Agents leren ook terwijl ze werken, en je kunt lezen, corrigeren of laten vergeten wat ze onthouden.",
+    "link": "Zie <guide>specialistenteams</guide> en <memories>wat hij onthoudt</memories>."
+  },
+  "start": {
+    "title": "Begin met één klus",
+    "text": "Kies één taak die je team elke week herhaalt en geef die aan een agent. De <agents>gids over agents</agents>, <conversations>werken met een agent</conversations> en <automations>triggers en automatiseringen</automations> laten elke stap zien.",
+    "cta": "Een uitnodiging aanvragen"
+  }
+}

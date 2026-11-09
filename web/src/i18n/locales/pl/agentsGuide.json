@@ -1,0 +1,194 @@
+{
+  "intro": "Agent to współpracownik AI z imieniem, instrukcjami, modelem i narzędziami, które mu udostępnisz. Ty decydujesz, co robi, z czego może korzystać i kto może z nim pracować. Potem pracuje w twoich rozmowach, kanałach i projektach, a przed wszystkim, co wymaga człowieka, pyta człowieka.",
+  "where": {
+    "title": "Gdzie to znaleźć",
+    "items": [
+      "<strong>Admin</strong> na lewym pasku → <strong>Agents</strong>. Lista ma trzy karty: <strong>Mine</strong>, <strong>Shared</strong> i <strong>Built-in</strong>.",
+      "<strong>New agent</strong> u góry tej listy albo menu <strong>Create</strong> → <strong>Agent</strong> zaczyna nowego agenta.",
+      "Wybierz agenta z listy, żeby otworzyć jego stronę. <strong>Open conversation</strong> na tej stronie otwiera rozmowę z nim."
+    ]
+  },
+  "kinds": {
+    "title": "Trzy rodzaje agentów",
+    "items": [
+      "<strong>Twój Personal Assistant.</strong> Każdy ma jednego. Jego rozmowa jest prywatna i tam pracuje z twoimi uprawnieniami: twoimi dokumentami, kontami i projektami.",
+      "<strong>Agenci wbudowani.</strong> Oznaczeni <strong>Provided by Nessie</strong> i tacy sami w każdym zespole. Każdy ma z tobą prywatną rozmowę, pracuje tam z twoimi uprawnieniami i zmienia się tylko wtedy, gdy Nessie jest aktualizowana.",
+      "<strong>Twoi własni agenci.</strong> Ci, których tworzy twój zespół. Agent prywatny pojawia się w <strong>Mine</strong>, udostępniony w <strong>Shared</strong>."
+    ],
+    "builtInIntro": "Agenci wbudowani to:",
+    "builtIn": [
+      "<strong>Agent Designer</strong> — razem z tobą projektuje i konfiguruje agentów oraz zespoły agentów.",
+      "<strong>Delivery Manager</strong> — prowadzi zamówiony wynik przez planowanie, pracę specjalistów, sprawdzanie i dostarczenie.",
+      "<strong>Project Manager</strong> — porządkuje tablice projektów i decyduje, którzy agenci podejmują zgłoszenia i jak.",
+      "<strong>Dashboard Designer</strong> — buduje pulpity z twoich danych.",
+      "<strong>CFO</strong> — odtwarza i prowadzi księgi firmy na podstawie jej prawdziwych dokumentów, jako szkice lub w całości.",
+      "<strong>Wireframe Designer</strong> — edytuje klikalne makiety."
+    ]
+  },
+  "designer": {
+    "title": "Utwórz agenta z Agent Designer",
+    "intro": "Najszybciej jest opisać agenta i pozwolić Agent Designer go skonfigurować.",
+    "steps": [
+      "Otwórz <strong>Admin</strong> → <strong>Agents</strong> → <strong>New agent</strong>. Karta <strong>Create</strong> jest otwarta.",
+      "W czacie opisz agenta własnymi słowami: do czego służy, z kim pracuje i czego nigdy nie wolno mu robić.",
+      "Agent Designer pyta o to, czego jeszcze potrzebuje, i wypełnia obok czatu <strong>Draft</strong>: nazwę, rolę, instrukcje, model, dostęp do sieci i to, kto może z niego korzystać.",
+      "Zmień cokolwiek w szkicu przez <strong>Edit details</strong> albo po prostu rozmawiaj dalej. <strong>Start over</strong> czyści szkic.",
+      "Wybierz <strong>Create agent</strong>. Otworzy się jego strona i agent jest gotowy do pracy."
+    ],
+    "continue": "<strong>Continue in chat</strong> przenosi rozmowę do twojej własnej rozmowy z Agent Designer, razem ze szkicem. Tam może też skonfigurować kilku agentów, którzy pracują razem, i pokazać plan, zanim cokolwiek zostanie zapisane.",
+    "figureAlt": "New agent na karcie Create: z jednej strony czat z Agent Designer, z drugiej szkic agenta",
+    "figureCaption": "New agent → Create. Szkic wypełnia się, gdy opisujesz agenta.",
+    "phoneAlt": "New agent na telefonie, z czatem Agent Designer"
+  },
+  "advanced": {
+    "title": "Ustaw każdą opcję samodzielnie",
+    "steps": [
+      "Otwórz <strong>New agent</strong> i wybierz kartę <strong>Advanced</strong>.",
+      "W sekcji <strong>Identity</strong> nadaj mu <strong>Name</strong> i <strong>Short description</strong>, która wyświetla się obok nazwy.",
+      "W sekcji <strong>What it does</strong> napisz jego <strong>Instructions</strong>: do czego służy i jak ma postępować.",
+      "W sekcji <strong>Model</strong> wybierz, jak zaawansowany ma być.",
+      "W sekcji <strong>Access</strong> włącz <strong>Shared with the team</strong>, jeśli to agent, z którego zespół może korzystać na kanałach, albo zostaw wyłączone, żeby tylko ty mógł go używać.",
+      "W sekcji <strong>Tools and apps</strong> wyłącz wszystko, czego nie powinien używać, a potem wybierz <strong>Create agent</strong>."
+    ],
+    "note": "Wbudowane narzędzia są włączone, dopóki ich nie wyłączysz; połączone aplikacje i chronione narzędzia są domyślnie wyłączone."
+  },
+  "page": {
+    "title": "Strona agenta",
+    "intro": "Wszystko o jednym agencie jest na jego stronie, na kartach. Osoba, która zarządza agentem, edytuje na miejscu, a każda zmiana zapisuje się od razu; wszyscy pozostali widzą te same karty tylko do odczytu.",
+    "items": [
+      "<strong>About</strong> — czym jest, gdzie pracuje, kto nim zarządza i wszystko, co wymaga uwagi.",
+      "<strong>Instructions</strong> — jego instrukcje, sposób rozmowy z ludźmi, listy kontrolne i dokumenty.",
+      "<strong>Memories</strong> — czego się nauczył; możesz to poprawić lub kazać mu zapomnieć.",
+      "<strong>Skills</strong> — umiejętności, które kierują jego pracą.",
+      "<strong>Access</strong> — narzędzia, aplikacje, przeglądarka i adres e-mail, z których może korzystać.",
+      "<strong>To-dos</strong> — listy zadań do wielokrotnego użytku, które realizuje, gdy zadania są włączone.",
+      "<strong>Sub-agents</strong> — specjaliści, którym może przekazać pracę.",
+      "<strong>Schedule</strong> — wszystko, co budzi go samoczynnie. Zobacz <automations>wyzwalacze i automatyzacje</automations>.",
+      "<strong>Activity</strong> — jego rozmowy, to, co robi w tej chwili, nieudane uruchomienia i jego skrzynka pocztowa.",
+      "<strong>Settings</strong> — nazwa, model, głos telefoniczny, własność i usuwanie."
+    ],
+    "header": "U góry strony <strong>Open conversation</strong> otwiera rozmowę z agentem, a <strong>Publish to the Agent Store</strong> oferuje innym jego kopię. Przy agencie, którego nie możesz zmieniać, <strong>Create a copy you own</strong> tworzy własną kopię do dostosowania.",
+    "figureAlt": "Strona agenta na karcie About, z rzędem kart od About do Settings",
+    "figureCaption": "Strona agenta. Każda karta to jedna część jego konfiguracji."
+  },
+  "instructions": {
+    "title": "Powiedz mu, co ma robić",
+    "items": [
+      "<strong>Instructions</strong> to miejsce, od którego zaczyna się każde uruchomienie. Napisz, do czego służy agent, jak ma pracować i kiedy ma pytać. Zapisują się jako dokument agenta <code>AGENTS.md</code>.",
+      "<strong>More options</strong> pod instrukcjami zawiera <strong>Voice and manner</strong>: jak agent rozmawia z ludźmi (wybierz styl, np. <strong>Brief and direct</strong>, i popraw sformułowania) oraz głos, którym mówi w rozmowie telefonicznej. Jego styl pracy jest zapisany w <code>personality.md</code>.",
+      "<strong>Its documents</strong> to własna przestrzeń dokumentów agenta. Umieść tam materiały źródłowe, a przeczyta je podczas pracy. Dokument można udostępnić węższemu gronu niż sam agent.",
+      "Nie umieszczaj sekretów w instrukcjach ani dokumentach: każdy, kto może czytać dokumenty agenta, może je przeczytać."
+    ]
+  },
+  "access": {
+    "title": "Wybierz, z czego może korzystać",
+    "intro": "Otwórz kartę <strong>Access</strong> agenta. Każdy przełącznik zapisuje się od razu po naciśnięciu, a przełącznik sekcji włącza lub wyłącza całą sekcję.",
+    "items": [
+      "<strong>Tools and apps</strong> — własne narzędzia Nessie, takie jak wyszukiwanie w sieci, dokumenty i zgłoszenia, oraz aplikacje podłączone przez twój zespół.",
+      "<strong>Cloud browser</strong> — pozwala agentowi korzystać ze stron w przeglądarce zespołu. Włącza go właściciel lub administrator organizacji. Zobacz <browsers>agenci z przeglądarką</browsers>.",
+      "<strong>Email</strong> — daje agentowi własny adres e-mail.",
+      "<strong>Computers, apps and research</strong> — na których komputerach może pracować, wybierasz na karcie <strong>Agents</strong> każdego komputera, z jakich połączonych aplikacji, w <strong>Agents with access</strong> każdej aplikacji, a research na stronie usługi researchu. Każda linia prowadzi tam."
+    ],
+    "check": "<strong>Check access</strong> wyjaśnia prostym językiem, do czego agent ma dostęp i dlaczego.",
+    "protected": "Cloud browser, narzędzia projektowe i inne chronione narzędzia przyznaje właściciel lub administrator organizacji.",
+    "figureAlt": "Karta Access agenta z przełącznikami jego narzędzi i połączonych aplikacji",
+    "figureCaption": "Access: każdy przełącznik zapisuje się od razu po naciśnięciu."
+  },
+  "email": {
+    "title": "Nadaj mu adres e-mail",
+    "steps": [
+      "Na karcie <strong>Access</strong> agenta przejdź do <strong>Email</strong>.",
+      "Wpisz <strong>Name before the @</strong>. Nessie podpowie, czy jest <strong>Available</strong>, czy <strong>Taken</strong>.",
+      "Włącz <strong>Can write emails for you to send</strong>, jeśli ma przygotowywać szkice odpowiedzi. Każdą z nich wysyłasz ty przyciskiem <strong>Send</strong>.",
+      "Czytaj jego pocztę przez <strong>Activity</strong> → <strong>Open its mail</strong> lub <strong>Open inbox</strong>. Poczta przeniesiona do <strong>Spam</strong> jest usuwana po siedmiu dniach; <strong>Restore to Inbox</strong> przywraca wiadomość."
+    ],
+    "note": "E-mail zależy od tego, jak skonfigurowano twoją Nessie. Tam, gdzie go nie ma, karta pokazuje <strong>Email is not available here yet.</strong>"
+  },
+  "phone": {
+    "title": "Jego głos przez telefon",
+    "text": "<strong>Settings</strong> → <strong>Telephone voice</strong> wybiera model i głos, którym agent mówi w rozmowie telefonicznej. Same numery telefonów zespołu konfiguruje się w Clients; zobacz <crm>numery telefonów i kanały klientów</crm>."
+  },
+  "model": {
+    "title": "Wybierz jego model",
+    "steps": [
+      "Otwórz kartę <strong>Settings</strong> agenta i przejdź do <strong>Model</strong>.",
+      "W sekcji <strong>How capable should it be?</strong> wybierz poziom. Każdy pokazuje mniej więcej, ile odpowiedzi lub dłuższych zadań daje określona liczba kredytów; bardziej zaawansowany poziom myśli intensywniej i kosztuje więcej za tę samą pracę.",
+      "Otwórz <strong>More options</strong>, żeby wybrać dokładny model, jego <strong>Effort</strong> (jak intensywnie myśli model) i <strong>Working context</strong>, który może pozwolić agentowi decydować, co zachować w pamięci przy długich zadaniach."
+    ],
+    "notes": [
+      "Które modele oferuje twoja organizacja, wybiera się w <strong>Admin</strong> → <strong>AI models</strong>. Model, którego nie możesz znaleźć, nie został tam włączony.",
+      "Żeby uruchamiać agenta w ramach planu AI, za który już płacisz, połącz go w <strong>Connected accounts</strong>. Agent może też działać na modelu na twoim własnym komputerze; zobacz <computers>Nessie Computer</computers>.",
+      "Jeśli model agenta nie jest już dostępny, informuje o tym jego karta About, a agent nie zaczyna nowej pracy, dopóki nie wybierzesz innego."
+    ]
+  },
+  "sharing": {
+    "title": "Kto może go używać, a kto zmieniać",
+    "items": [
+      "<strong>Private</strong> — tylko ty możesz widzieć agenta i do niego pisać, a on pracuje wyłącznie w twojej prywatnej rozmowie z nim.",
+      "<strong>Shared</strong> — agent może pracować na wspólnych kanałach. Osoby, które widzą te kanały, mogą go znaleźć; osoby, które mogą tam pisać, mogą się do niego zwracać. Dodaj go do kanału w <strong>Details</strong> → <strong>Agents</strong> tego kanału.",
+      "To, czy agent jest prywatny, czy udostępniony, wybiera się przy tworzeniu i potem nie można tego zmienić."
+    ],
+    "ownershipIntro": "<strong>Settings</strong> → <strong>Ownership</strong> pokazuje, kto zarządza agentem:",
+    "ownership": [
+      "<strong>Owned by you</strong> — możesz go zmieniać ty oraz właściciele i administratorzy organizacji.",
+      "<strong>Transfer ownership to team</strong> — każdy, kto ma dostęp do agenta przez kanał, może wtedy edytować jego instrukcje, model, narzędzia i limity. Pojawia się jako <strong>Team-owned</strong>.",
+      "<strong>Take ownership</strong> — znów robi z agenta zespołowego twojego agenta, tak że edytować go możesz tylko ty oraz właściciele i administratorzy organizacji."
+    ],
+    "store": "Żeby dać kopię innym zespołom, opublikuj go w <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). Publikacja tworzy przygotowaną kopię: kto ją zainstaluje, dostaje niezależnego, własnego agenta, a twój agent i jego dostęp pozostają twoje.",
+    "figureAlt": "Karta Settings agenta: jego nazwa, krótki opis, poziom modelu i głos telefoniczny",
+    "figureCaption": "Settings: kim jest i na czym działa."
+  },
+  "memories": {
+    "title": "Co zapamiętuje",
+    "intro": "Agenci uczą się w trakcie pracy: jak chcesz, żeby się do ciebie zwracali, kroków dobrze wykonanego zadania, faktów o twojej pracy. Karta <strong>Memories</strong> pokazuje, czego agent się nauczył.",
+    "items": [
+      "<strong>Yours</strong> zawiera to, jak chcesz być traktowany, i to, czego agent nauczył się z tobą. <strong>Shared with the team</strong> zawiera to, co zachowuje dla wszystkich.",
+      "Wybierz wspomnienie, żeby zobaczyć, gdzie je poznał. <strong>Correct</strong> zapisuje twoją poprawkę jako szkic, a do tego czasu obowiązuje używana wersja. <strong>Forget</strong> usuwa je dla wszystkich, dla których było zachowane.",
+      "Przełącznik <strong>Keep memories for this agent</strong> wyłącza uczenie się. Istniejące wspomnienia nadal można czytać, więc wciąż możesz kazać je zapomnieć."
+    ],
+    "note": "Widzisz tylko wspomnienia nabyte w miejscach, które możesz otworzyć. Wspomnienia wymagają usługi pamięci, którą podłącza właściciel organizacji.",
+    "figureAlt": "Karta Memories agenta, z otwartym wspomnieniem obok listy",
+    "figureCaption": "Memories: czytaj, poprawiaj lub zapominaj to, czego nauczył się agent."
+  },
+  "specialists": {
+    "title": "Daj mu zespół specjalistów",
+    "intro": "Agent może przekazać części zadania innym agentom: badaczowi, recenzentowi, autorowi. Każdy specjalista to zwykły agent z własnym modelem, instrukcjami i dostępem.",
+    "steps": [
+      "Otwórz kartę <strong>Sub-agents</strong> agenta koordynującego.",
+      "Wybierz <strong>Add specialist</strong> i wskaż agenta w <strong>Choose an agent</strong>.",
+      "W polu <strong>Responsibility</strong> napisz, kiedy pytać tego specjalistę, co ma zwrócić i jak koordynator to sprawdza.",
+      "Wybierz <strong>Add specialist</strong>. Później wyłącz <strong>Available for delegation</strong>, żeby przestać przekazywać mu pracę, albo <strong>Remove</strong>, żeby usunąć go z zespołu."
+    ],
+    "notes": [
+      "Agent Designer może zaprojektować cały zespół razem z tobą w swojej rozmowie i pokazuje diagram przed zapisaniem.",
+      "Koordynator nigdy nie pożycza własnego dostępu. Każdy specjalista pracuje ze swoją konfiguracją i z dostępem osoby, która o to poprosiła.",
+      "Przy pojedynczym zadaniu agent może też uruchomić tymczasowego pomocnika. Pomocnicy pojawiają się w <strong>Activity</strong> → <strong>Helpers it started</strong> i nigdy nie są zapisywani w zespole.",
+      "Gdy zadanie trwa, wybierz je na diagramie, żeby zobaczyć jego gałęzie; <strong>Stop job</strong> je zatrzymuje."
+    ],
+    "figureAlt": "Zespół specjalistów narysowany jako diagram: agent koordynujący z kierownikiem projektu, badaczem i recenzentem",
+    "figureCaption": "Zespół jest pokazany jako diagram, zanim zostanie zapisany."
+  },
+  "delete": {
+    "title": "Usuń agenta",
+    "text": "<strong>Settings</strong> → <strong>Delete this agent</strong> → <strong>Delete agent</strong>. Agent znika ze wszystkich kanałów, jego harmonogramy są usuwane, a każde trwające uruchomienie jest anulowane. Jego dotychczasowa praca zostaje w historii."
+  },
+  "words": {
+    "title": "Co znaczą te słowa",
+    "items": [
+      "<strong>Provided by Nessie</strong> — agent wbudowany. Możesz czytać jego stronę, ale jego konfiguracja zmienia się tylko przy aktualizacji Nessie.",
+      "<strong>Private</strong> / <strong>Shared</strong> — kto może widzieć agenta i z niego korzystać.",
+      "<strong>Owned by you</strong> / <strong>Team-owned</strong> — kto może go zmieniać.",
+      "<strong>Helper</strong> — tymczasowy agent, którego inny agent uruchomił do części swojej pracy.",
+      "<strong>Needs attention</strong> — na karcie About: coś przeszkadza agentowi działać jak trzeba, na przykład model, którego już nie ma w ofercie, albo zatrzymany harmonogram. Prowadzi do rozwiązania."
+    ]
+  },
+  "good": {
+    "title": "Warto wiedzieć",
+    "items": [
+      "Agent należy do jednego zespołu. Inne zespoły w twojej organizacji nigdy nie widzą ani jego, ani jego rozmów, ani dokumentów.",
+      "Nikt inny nie widzi twoich prywatnych agentów, także właściciele i administratorzy organizacji.",
+      "Każdy e-mail napisany przez agenta czeka, aż człowiek naciśnie <strong>Send</strong>.",
+      "O rozmowach z agentami, kierowaniu ich pracą i odpowiadaniu na ich pytania przeczytasz w <conversations>pracy z agentem</conversations>."
+    ]
+  }
+}

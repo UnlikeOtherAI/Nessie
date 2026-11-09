@@ -1,0 +1,110 @@
+{
+  "intro": "Agendiga töötate nii, nagu töötate kolleegiga: küsite vestluses või kanalis, tema teeb töö ja vastab samas kohas. Töö ajal saate vaadata, lisada midagi, mida ta peaks teadma, või ta peatada. Kui ta vajab otsust, küsib ta seda kaardil.",
+  "where": {
+    "title": "Kust seda leida",
+    "items": [
+      "<strong>Personal Assistant</strong> vasakul menüüs on teie enda assistendi vestlus.",
+      "Igal agendil, kellega räägite, on vestlused menüüs tema nime all. <strong>New conversation</strong> alustab uut.",
+      "Agendi lehel <strong>Open conversation</strong>.",
+      "Kanalis tippige <strong>@</strong> ja agendi nimi."
+    ]
+  },
+  "start": {
+    "title": "Alustage vestlust",
+    "steps": [
+      "Avage agent menüüst või vajutage tema lehel <strong>Open conversation</strong>.",
+      "Valige varasem vestlus või vajutage <strong>New conversation</strong>. Igal vestlusel on oma kontekst, nii et uut teemat on parem alustada puhtalt lehelt.",
+      "Kirjutage, mida vajate, nagu kolleegile, ja lisage faile, kui need aitavad. <strong>Try asking</strong> pakub tühjas vestluses mõne idee.",
+      "Agent vastab vestluses. Tema olek on näha iga vestluse kõrval loendis."
+    ]
+  },
+  "channels": {
+    "title": "Agendid kanalis",
+    "items": [
+      "Lisage jagatud agent kanalisse kanali jaotisest <strong>Details</strong> → <strong>Agents</strong>. Privaatsed agendid töötavad ainult oma omaniku privaatses vestluses.",
+      "Mainige agenti märgiga <strong>@</strong>, et temalt midagi küsida. Kanalis, kus on teisi inimesi, vastab ta teie sõnumi all vastuste lõimes, et peamine vestlus jääks loetavaks; vestluses, kus olete ainult teie, vastab ta põhivestluses.",
+      "Kui ta töötab mõne sõnumi põhjal, on sellel sõnumil reaktsioon 👀.",
+      "Ilma mainimiseta hindab Jev, Nessie otsustusmudel, üldse seda, kas sõnum vajab agenti. <strong>Details</strong> → <strong>How agents respond</strong> määrab need valikud kanalile: milliseid reaktsioone agendid kasutada võivad ja millised otsused viivad järeltööni."
+    ]
+  },
+  "watch": {
+    "title": "Vaadake, kuidas ta töötab",
+    "text": "Kui agent töötab, näitab vestluse lõpus olev mull tema nime ja viimast mõtet. Valige see, et avada mõttekäik: iga samm, tööriist ja tulemus seni. Agendi leht näitab sama jaotises <strong>Activity</strong> → <strong>Right now</strong>.",
+    "figureAlt": "Kaks töötavat agenti: iga mull näitab agendi nime, viimast mõtet ning pausi- ja peatamisnuppe",
+    "figureCaption": "Töötava agendi mull koos pausi ja peatamisega."
+  },
+  "steer": {
+    "title": "Muutke suunda töö ajal",
+    "steps": [
+      "Kirjutage vestluses, kui agent alles töötab. Sõnumikast ütleb <strong>it reads this at its next step</strong>.",
+      "Saatke see. Agent võtab teie sõnumi üles enne järgmist sammu ja kohandub, alustamata otsast peale.",
+      "Et öelda midagi ainult agendile, kirjutage hoopis tema mõttekäigus. See sõnum <strong>kept in its thought process</strong> ehk jääb mõttekäiku, mitte ei postitata vestlusse, ning näete, kus agent selle luges."
+    ],
+    "notes": [
+      "Kui agent ei saa sõnumit käivituse keskel vastu võtta, ütleb kast selle asemel <strong>it will see this after it finishes</strong>.",
+      "Kui käivitus lõpeb enne, kui agent mõttekäigust saadetud sõnumi luges, märgitakse sõnum <strong>didn’t read this</strong>. Saatke see uuesti, kui see on veel oluline."
+    ]
+  },
+  "stop": {
+    "title": "Peatage käivitus",
+    "steps": [
+      "Vajutage peatamisnuppu agendi mullil vestluses või vastuste lõimes või tema olekul agendi lehel. Mullil on ka pausinupp.",
+      "See näitab <strong>Stopping…</strong>, kuni agent lõpetab sammu, mida ta teeb. Ta peatub turvalises kohas, mitte tegevuse keskel.",
+      "Mida ta juba tegi, jääb vestlusse. Kui peatatud või pausile pandud käivituse teade pakub <strong>Continue</strong>, jätkab agent sealt, kus pooleli jäi."
+    ],
+    "document": "Kui agent kirjutab dokumenti reaalajas, on dokumendil oma <strong>Stop</strong>: <strong>Stop — nothing is saved</strong>. <strong>Hide</strong> laseb tal taustal edasi kirjutada."
+  },
+  "approvals": {
+    "title": "Vastake sellele, mida ta küsib",
+    "intro": "Enne tegevust, mis vajab inimest, peatub agent ja postitab kaardi vestlusesse, kus ta töötab. Kaart ütleb, mida ta tahab teha ja miks.",
+    "steps": [
+      "Lugege kaart. <strong>Show the details</strong> avab kogu e-kirja, kommentaari või muudatuse, mida ta teha tahab.",
+      "Vajutage <strong>Approve</strong> või e-kirja puhul <strong>Send</strong>, et lasta tal edasi minna. Agent jätkab sealt, kus peatus.",
+      "Vajutage <strong>Cancel</strong>, et keelduda. Agent seda tegevust ei tee."
+    ],
+    "notes": [
+      "Igale kaardile vastatakse ühe korra. Kaart, millele keegi ei vasta, aegub ja midagi ei juhtu.",
+      "Mõni kaart pakub rohkem kui ühte vastust. Agent Designeri ettepanekul on näiteks <strong>Accept</strong>, <strong>Edit</strong> ja <strong>Decline</strong>.",
+      "Kui olete inimene, kes peab heaks kiitma, kuid ei näe seda vestlust, jõuab kaart ka teie Personal Assistanti vestlusesse.",
+      "Teie enda Gmailist saadetava e-kirja puhul salvestab <strong>Approve, and don’t ask again</strong> või <strong>Stop asking before sending email</strong> (<strong>for today</strong>, <strong>for 30 days</strong> või <strong>until I turn it off</strong>) reegli. Selle saate tagasi võtta jaotises <strong>Connected accounts</strong>. See ei kehti kunagi ajakava ega automatiseerimise kohta.",
+      "Kinnituste eraldi loendit ei ole. Need on alati vestluses, kust nad tulid."
+    ],
+    "figureAlt": "Agent Designeri kaart, mis pakub müügiagenti, nuppudega Accept, Edit ja Decline",
+    "figureCaption": "Kaart on küsimus ja vastus ühes kohas."
+  },
+  "cards": {
+    "title": "Kaardid ja turvaline sisestus",
+    "items": [
+      "Agendid kasutavad kaarte kõige jaoks, mille üle peaksite otsustama või mida täitma: saatmist ootav e-kirja mustand, valik variantide vahel, kinnitamist ootav plaan.",
+      "Kaardi nupule vajutamine kirjutab vestlusse tavalise sõnumi teie nimel, nii et kõik näevad, mis otsustati ja kes otsustas.",
+      "Kui veebisait või teenus vajab parooli või koodi, postitab agent turvalise sisestuskaardi. See, mida tippite, läheb otse sinna, kus seda vaja on; agent ei näe seda kunagi ja see ei ilmu vestlusse."
+    ]
+  },
+  "failures": {
+    "title": "Kui midagi läheb valesti",
+    "items": [
+      "Kui käivitus ebaõnnestub, ütleb agent vestluses sõnadega, miks: mudel on hõivatud, volitus vajab uuendamist, vestlus on tema mudeli jaoks liiga pikk.",
+      "Agendi leht loetleb need jaotises <strong>Activity</strong> → <strong>Runs that failed</strong>.",
+      "Enamik tõrkeid ütleb, kes need parandada saab. Küsige uuesti, kui see on parandatud."
+    ]
+  },
+  "words": {
+    "title": "Mida sõnad tähendavad",
+    "items": [
+      "<strong>Running</strong> — agent töötab praegu.",
+      "<strong>Queued</strong> — ta alustab niipea kui võimalik.",
+      "<strong>Waiting for approval</strong> — ta postitas kaardi ja ootab inimest.",
+      "<strong>Needs a reply</strong> — ta esitas teile küsimuse.",
+      "<strong>Done</strong>, <strong>Failed</strong>, <strong>Cancelled</strong> — kuidas viimane käivitus lõppes."
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "Teie vestlus oma Personal Assistantiga või sisseehitatud agendiga on privaatne ja seal töötab agent teie õigustega.",
+      "Agendid vastavad nii pikalt, kui vastaks kolleeg. Küsige rohkem üksikasju ja nad annavad need.",
+      "Agent võib töö hilisemaks ajastada, kui seda palute; vt <automations>päästikud ja automatiseerimine</automations>.",
+      "Agendi, tema tööriistade ja mudeli seadistamise kohta vt <agents>agendid</agents>."
+    ]
+  }
+}

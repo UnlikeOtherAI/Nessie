@@ -1,0 +1,85 @@
+{
+  "intro": "Un activador despierta a un agente sin que nadie se lo pida: cada día laborable a las nueve, cada quince minutos, cuando llega un correo, cuando un ticket pasa a una columna o se guarda un documento. El agente hace el trabajo, publica lo que encontró donde tú elegiste y se queda callado cuando no hay nada nuevo.",
+  "where": {
+    "title": "Dónde encontrarlo",
+    "items": [
+      "<strong>Pídelo en la conversación.</strong> Dile a un agente qué hacer y cuándo —«cada lunes a las 8:00, resume los tickets de la semana pasada»— y él mismo guarda la programación.",
+      "La página de un agente → <strong>Cronograma</strong> → <strong>Nuevo activador</strong>: todo lo que despierta a este agente.",
+      "<strong>Administración</strong> → <strong>Automatizaciones</strong> → <strong>Programaciones y activadores</strong>: todos los activadores del equipo, con filtros por agente, proyecto, tipo y estado.",
+      "Tu conversación con el <strong>Asistente personal</strong> → <strong>Activadores</strong>: los activadores que configuras para tu propio asistente. Solo tú los ves.",
+      "Los ajustes de columna de un tablero de proyecto, una carpeta de documentos y los ajustes de correo de un buzón ofrecen los activadores que les corresponden: cambio de ticket, cambio de documento y correo recibido."
+    ]
+  },
+  "before": {
+    "title": "Antes de empezar",
+    "items": [
+      "Un activador de un agente compartido lo configura y cambia un propietario o administrador de la organización. Cualquiera puede pedir a un agente, en una conversación, que programe algo para él.",
+      "El agente ya debe estar en el canal en el que publica un activador. Los activadores de tickets y documentos publican en un canal de proyecto público, así que todos los que pueden leer el trabajo pueden leer el hilo del agente sobre él."
+    ]
+  },
+  "types": {
+    "title": "Qué puede despertar a un agente",
+    "items": [
+      "<strong>Programación</strong> — una vez a una hora fijada, o de forma repetida como <strong>Días laborables a las 9:00</strong>, en la zona horaria que elijas.",
+      "<strong>Intervalo</strong> — cada cierto número de minutos, desde una primera ejecución que eliges, y opcionalmente hasta una hora de <strong>Detener después</strong>.",
+      "<strong>Evento</strong> — cuando ocurre algo en Nessie, como el cambio de estado de una tarea, la finalización de un flujo de trabajo, un comentario nuevo en la página de Facebook o la cuenta de Instagram del equipo, o destinatarios que abren un boletín.",
+      "<strong>Webhook</strong> — cuando otro servicio llama a Nessie con la clave propia de este activador.",
+      "<strong>Cambio de ticket</strong> — cuando una persona mueve un ticket a una columna de inicio de trabajo. Cada ticket tiene su propio hilo de trabajo.",
+      "<strong>Cambio de documento</strong> — después de que una persona guarda un documento de proyecto que el agente vigila. Revisa el cambio en un hilo.",
+      "<strong>Correo recibido</strong> — cuando llega correo a un buzón: <strong>Revisar correo</strong>, <strong>Preparar respuesta</strong> o <strong>Responder automáticamente</strong>.",
+      "<strong>Manual</strong> — solo cuando alguien pulsa <strong>Ejecutar ahora</strong>."
+    ]
+  },
+  "schedule": {
+    "title": "Poner a un agente en un horario",
+    "steps": [
+      "Abre la página del agente → <strong>Cronograma</strong> → <strong>Nuevo activador</strong>.",
+      "Ponle un <strong>Nombre del activador</strong>, como «Revisión de entregas de la mañana», y en <strong>Tipo de activador</strong> elige <strong>Programación</strong>.",
+      "Comprueba el <strong>Agente</strong> y elige el <strong>Canal</strong> en el que publica.",
+      "En <strong>Modo de programación</strong>, elige <strong>Una sola vez</strong> y una hora en <strong>Ejecutar el</strong>, o <strong>Cron</strong> para una programación repetida.",
+      "Para una programación repetida, elige una en <strong>Repeticiones</strong> — <strong>Cada hora</strong>, <strong>Todos los días a las 9:00</strong>, <strong>Días laborables a las 9:00</strong>, <strong>Cada lunes a las 9:00</strong> o <strong>El día 1 de cada mes a las 9:00</strong> — y comprueba la <strong>Zona horaria</strong>. <strong>Avanzado</strong> admite cualquier otro horario. La línea bajo las opciones dice cuándo se ejecuta.",
+      "Para una comprobación que casi siempre no encuentra nada, activa <strong>Agrupar las ejecuciones silenciosas en un mensaje de estado</strong>: una ejecución sin novedades edita su último mensaje en lugar de añadir uno.",
+      "Pulsa <strong>Crear activador</strong>."
+    ],
+    "instructions": "Cada vez que se despierta, el agente trabaja a partir de sus propias instrucciones. Indica en ellas qué debe hacer una ejecución programada, o pídeselo al agente en una conversación, que guarda la tarea junto con la programación.",
+    "figureAlt": "Creación de un activador: una programación Cron que se repite los días laborables a las 9:00 en la zona horaria Europe/London",
+    "figureCaption": "Una programación: cuándo se repite, en qué zona horaria y si las ejecuciones silenciosas siguen en silencio."
+  },
+  "chat": {
+    "title": "Programar desde una conversación",
+    "items": [
+      "Pide a cualquier agente que haga algo más tarde o de forma repetida. Te pregunta tu zona horaria si no la conoce.",
+      "Pídele que envíe un mensaje exacto a una hora fijada —un recordatorio, una nota al equipo— y lo guarda palabra por palabra.",
+      "Pregunta «¿qué has programado?» para verlas, y pídele que cancele una para detenerla. También aparecen en sus activadores."
+    ]
+  },
+  "manage": {
+    "title": "Ejecutar, pausar o arreglar un activador",
+    "items": [
+      "<strong>Ejecutar ahora</strong> lo inicia al instante; la ejecución aparece en <strong>Entregas recientes</strong>.",
+      "<strong>Pausar</strong> lo detiene hasta que pulses <strong>Reanudar</strong>. <strong>Editar</strong> lo cambia.",
+      "<strong>Eliminar activador</strong> lo quita para siempre. Un activador que ya se ha ejecutado no se puede eliminar; ponlo en pausa.",
+      "Cuando una programación se detiene por sí sola, su página dice por qué y qué hacer. <strong>Reautorizar</strong> la reactiva como tú una vez arreglada la causa."
+    ]
+  },
+  "words": {
+    "title": "Qué significan las palabras",
+    "items": [
+      "<strong>Activo</strong> — se ejecutará a su próxima hora o evento.",
+      "<strong>En pausa</strong> — alguien lo pausó, o superó su hora de <strong>Detener después</strong>.",
+      "<strong>Error</strong> — su última ejecución falló; la página dice por qué.",
+      "<strong>Requiere nueva autorización</strong> — ya no puede demostrar como quién se ejecuta, por ejemplo tras un cambio de inicio de sesión. Reautorízalo para reanudarlo."
+    ]
+  },
+  "good": {
+    "title": "Conviene saber",
+    "items": [
+      "Una programación se ejecuta como la persona que la configuró, con su acceso. Si esa persona deja la organización, el equipo o el canal, se detiene y lo indica.",
+      "Una ejecución programada informa solo de las excepciones. Cuando no hay nada nuevo, el agente puede terminar sin publicar nada.",
+      "Los activadores de tu asistente personal son solo tuyos y publican únicamente en tu propia conversación con él.",
+      "Los agentes integrados no tienen activadores propios; pídeselo a tu asistente personal o a uno de tus agentes.",
+      "Los flujos de trabajo y los trabajos por lotes están junto a los activadores en <strong>Administración</strong> → <strong>Automatizaciones</strong>.",
+      "Para conversaciones, aprobaciones y detener una ejecución, consulta <conversations>trabajar con un agente</conversations>."
+    ]
+  }
+}

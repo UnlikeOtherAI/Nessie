@@ -1,0 +1,85 @@
+{
+  "intro": "En trigger vekker en agent uten at noen ber om det: hver ukedag klokken ni, hvert kvarter, når en e-post kommer, når en ticket flyttes til en kolonne eller et dokument lagres. Agenten gjør jobben, legger ut det den fant der du valgte, og holder seg stille når det ikke er noe nytt.",
+  "where": {
+    "title": "Her finner du det",
+    "items": [
+      "<strong>Spør i samtalen.</strong> Si til en agent hva den skal gjøre og når – «hver mandag kl. 8:00, oppsummer forrige ukes tickets» – så lagrer den tidsplanen selv.",
+      "Siden til en agent → <strong>Schedule</strong> → <strong>New trigger</strong>: alt som vekker denne agenten.",
+      "<strong>Admin</strong> → <strong>Automations</strong> → <strong>Schedules and triggers</strong>: alle triggere i teamet, med filtre for agent, prosjekt, type og status.",
+      "Samtalen med din <strong>Personal Assistant</strong> → <strong>Triggers</strong>: triggerne du har satt opp for din egen assistent. Bare du ser dem.",
+      "Kolonneinnstillingene på en prosjekttavle, en dokumentmappe og e-postinnstillingene til en postkasse tilbyr triggerne som hører hjemme der: ticketendring, dokumentendring og e-post mottatt."
+    ]
+  },
+  "before": {
+    "title": "Før du starter",
+    "items": [
+      "En trigger på en delt agent settes opp og endres av en eier eller administrator i organisasjonen. Alle kan be en agent i en samtale om å planlegge noe for dem.",
+      "Agenten må allerede være i kanalen en trigger legger ut i. Ticket- og dokumenttriggere legger ut i en åpen prosjektkanal, så alle som kan lese arbeidet, kan lese agentens tråd om det."
+    ]
+  },
+  "types": {
+    "title": "Hva som kan vekke en agent",
+    "items": [
+      "<strong>Schedule</strong> — én gang til et bestemt tidspunkt, eller etter en gjentakende tidsplan som <strong>Weekdays 9:00</strong>, i tidssonen du velger.",
+      "<strong>Interval</strong> — med et visst antall minutters mellomrom, fra en første kjøring du velger, eventuelt til et <strong>Stop after</strong>-tidspunkt.",
+      "<strong>Event</strong> — når noe skjer i Nessie, for eksempel at en oppgave endrer status, en arbeidsflyt avsluttes, en ny kommentar kommer på teamets Facebook-side eller Instagram-konto, eller mottakere åpner et nyhetsbrev.",
+      "<strong>Webhook</strong> — når en annen tjeneste kaller Nessie med triggerens egen nøkkel.",
+      "<strong>Ticket change</strong> — når en person flytter en ticket til en kolonne der arbeidet starter. Hver ticket får sin egen arbeidstråd.",
+      "<strong>Document change</strong> — etter at en person lagrer et prosjektdokument agenten følger med på. Den gjennomgår endringen i en tråd.",
+      "<strong>Email received</strong> — når e-post kommer til en postkasse: <strong>Review email</strong>, <strong>Prepare a reply</strong> eller <strong>Reply automatically</strong>.",
+      "<strong>Manual</strong> — bare når noen trykker <strong>Run now</strong>."
+    ]
+  },
+  "schedule": {
+    "title": "Sett en agent på en tidsplan",
+    "steps": [
+      "Åpne siden til agenten → <strong>Schedule</strong> → <strong>New trigger</strong>.",
+      "Gi den et <strong>Trigger name</strong>, for eksempel «Morning delivery check», og velg <strong>Schedule</strong> under <strong>Trigger type</strong>.",
+      "Sjekk <strong>Agent</strong> og velg <strong>Channel</strong> den legger ut i.",
+      "Under <strong>Schedule mode</strong> velger du <strong>One-off</strong> og et tidspunkt under <strong>Run at</strong>, eller <strong>Cron</strong> for en gjentakende tidsplan.",
+      "For en gjentakende tidsplan velger du en under <strong>Repeats</strong> — <strong>Hourly</strong>, <strong>Daily 9:00</strong>, <strong>Weekdays 9:00</strong>, <strong>Weekly Mon 9:00</strong> eller <strong>Monthly 1st 9:00</strong> — og sjekker <strong>Timezone</strong>. <strong>Advanced</strong> tar imot alle andre tidspunkter. Linjen under valgene sier når den kjører.",
+      "For en kontroll som som regel ikke finner noe, slår du på <strong>Roll quiet runs into one status message</strong>: en kjøring uten nyheter redigerer den forrige meldingen i stedet for å legge til en ny.",
+      "Velg <strong>Create trigger</strong>."
+    ],
+    "instructions": "Hver gang den våkner, jobber agenten ut fra sine egne instruksjoner. Skriv der hva en planlagt kjøring skal gjøre, eller be agenten i en samtale, så lagres oppgaven sammen med tidsplanen.",
+    "figureAlt": "Oppretting av en trigger: en Cron-tidsplan som gjentas på ukedager kl. 9:00 i tidssonen Europe/London",
+    "figureCaption": "En tidsplan: når den gjentas, i hvilken tidssone, og om rolige kjøringer holder seg stille."
+  },
+  "chat": {
+    "title": "Planlegg fra en samtale",
+    "items": [
+      "Be en agent gjøre noe senere eller gjentatte ganger. Den spør om tidssonen din hvis den ikke kjenner den.",
+      "Be den sende en nøyaktig melding til et bestemt tidspunkt – en påminnelse, en beskjed til teamet – så lagrer den meldingen ord for ord.",
+      "Spør «hva har du planlagt?» for å få en liste, og be den avlyse en for å stoppe den. De vises også under triggerne dens."
+    ]
+  },
+  "manage": {
+    "title": "Kjør, pause eller rett en trigger",
+    "items": [
+      "<strong>Run now</strong> starter den med én gang. Kjøringen vises under <strong>Recent deliveries</strong>.",
+      "<strong>Pause</strong> stopper den til du trykker <strong>Resume</strong>. <strong>Edit</strong> endrer den.",
+      "<strong>Delete trigger</strong> fjerner den for godt. En trigger som allerede har kjørt, kan ikke slettes. Sett den på pause i stedet.",
+      "Når en tidsplan stopper av seg selv, sier siden hvorfor og hva du kan gjøre. <strong>Reauthorise</strong> starter den igjen som deg når du har rettet årsaken."
+    ]
+  },
+  "words": {
+    "title": "Hva ordene betyr",
+    "items": [
+      "<strong>Active</strong> — den kjører ved neste tidspunkt eller hendelse.",
+      "<strong>Paused</strong> — noen satte den på pause, eller den passerte <strong>Stop after</strong>-tidspunktet.",
+      "<strong>Error</strong> — siste kjøring feilet. Siden sier hvorfor.",
+      "<strong>Needs reauthorisation</strong> — den kan ikke lenger bevise hvem den kjører som, for eksempel etter at en innlogging har endret seg. Autoriser den på nytt for å fortsette."
+    ]
+  },
+  "good": {
+    "title": "Greit å vite",
+    "items": [
+      "En tidsplan kjører som personen som satte den opp, med vedkommendes tilgang. Hvis personen forlater organisasjonen, teamet eller kanalen, stopper den og sier fra om det.",
+      "En planlagt kjøring melder bare avvik. Når det ikke er noe nytt, kan agenten bli ferdig uten å legge ut noe.",
+      "Triggere på Personal Assistant er bare dine og legger bare ut i din egen samtale med den.",
+      "Innebygde agenter har ingen egne triggere. Spør Personal Assistant eller en av dine egne agenter i stedet.",
+      "Arbeidsflyter og batchjobber ligger ved siden av triggere i <strong>Admin</strong> → <strong>Automations</strong>.",
+      "For samtaler, godkjenninger og å stoppe en kjøring, se <conversations>å jobbe med en agent</conversations>."
+    ]
+  }
+}

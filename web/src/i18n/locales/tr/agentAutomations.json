@@ -1,0 +1,85 @@
+{
+  "intro": "Bir tetikleyici, kimse istemeden bir ajanı uyandırır: her hafta içi dokuzda, on beş dakikada bir, bir e-posta geldiğinde, bir talep bir sütuna taşındığında ya da bir belge kaydedildiğinde. Ajan işi yapar, bulduğunu sizin seçtiğiniz yere gönderir ve yeni bir şey yoksa sessiz kalır.",
+  "where": {
+    "title": "Nerede bulunur",
+    "items": [
+      "<strong>Konuşmada isteyin.</strong> Bir ajana ne yapacağını ve ne zaman yapacağını söyleyin — “her pazartesi 8:00’de geçen haftanın taleplerini özetle” — zamanlamayı kendisi kaydeder.",
+      "Bir ajanın sayfası → <strong>Schedule</strong> → <strong>New trigger</strong>: bu ajanı uyandıran her şey.",
+      "<strong>Admin</strong> → <strong>Automations</strong> → <strong>Schedules and triggers</strong>: ekibin tüm tetikleyicileri; ajana, projeye, türe ve duruma göre filtrelerle.",
+      "<strong>Personal Assistant</strong> konuşmanız → <strong>Triggers</strong>: kendi asistanınız için kurduğunuz tetikleyiciler. Onları yalnızca siz görürsünüz.",
+      "Bir proje panosunun sütun ayarları, bir belge klasörü ve bir posta kutusunun e-posta ayarları, kendilerine ait tetikleyicileri sunar: talep değişikliği, belge değişikliği ve alınan e-posta."
+    ]
+  },
+  "before": {
+    "title": "Başlamadan önce",
+    "items": [
+      "Paylaşılan bir ajandaki tetikleyiciyi bir kuruluş sahibi ya da yönetici kurar ve değiştirir. Herkes bir ajandan konuşmada kendisi için bir şey zamanlamasını isteyebilir.",
+      "Ajan, tetikleyicinin gönderi yaptığı kanalda zaten bulunmalıdır. Talep ve belge tetikleyicileri herkese açık bir proje kanalına gönderir; böylece işi okuyabilen herkes ajanın bununla ilgili dizisini de okuyabilir."
+    ]
+  },
+  "types": {
+    "title": "Bir ajanı ne uyandırabilir",
+    "items": [
+      "<strong>Schedule</strong> — belirli bir saatte bir kez ya da seçtiğiniz saat diliminde <strong>Weekdays 9:00</strong> gibi yinelenen bir zamanlamayla.",
+      "<strong>Interval</strong> — seçtiğiniz ilk çalıştırmadan başlayarak her birkaç dakikada bir; isteğe bağlı olarak bir <strong>Stop after</strong> zamanına kadar.",
+      "<strong>Event</strong> — Nessie’de bir şey olduğunda; örneğin bir görevin durumu değiştiğinde, bir iş akışı bittiğinde, ekibin Facebook Sayfasında ya da Instagram hesabında yeni bir yorum geldiğinde veya alıcılar bir bültenin açtığında.",
+      "<strong>Webhook</strong> — başka bir hizmet Nessie’yi bu tetikleyicinin kendi anahtarıyla çağırdığında.",
+      "<strong>Ticket change</strong> — bir kişi bir talebi işe başlama sütununa taşıdığında. Her talebin kendi çalışma dizisi olur.",
+      "<strong>Document change</strong> — bir kişi ajanın izlediği bir proje belgesini kaydettikten sonra. Ajan değişikliği bir dizide inceler.",
+      "<strong>Email received</strong> — bir posta kutusuna posta geldiğinde: <strong>Review email</strong>, <strong>Prepare a reply</strong> ya da <strong>Reply automatically</strong>.",
+      "<strong>Manual</strong> — yalnızca biri <strong>Run now</strong> düğmesine bastığında."
+    ]
+  },
+  "schedule": {
+    "title": "Bir ajanı zamanlamaya alın",
+    "steps": [
+      "Ajanın sayfasını açın → <strong>Schedule</strong> → <strong>New trigger</strong>.",
+      "Ona “Sabah teslimat kontrolü” gibi bir <strong>Trigger name</strong> verin ve <strong>Trigger type</strong> altında <strong>Schedule</strong> seçin.",
+      "<strong>Agent</strong> değerini kontrol edin ve gönderi yapacağı <strong>Channel</strong> kanalını seçin.",
+      "<strong>Schedule mode</strong> altında <strong>One-off</strong> seçip <strong>Run at</strong> altında bir saat girin ya da yinelenen bir zamanlama için <strong>Cron</strong> seçin.",
+      "Yinelenen zamanlama için <strong>Repeats</strong> altından birini seçin — <strong>Hourly</strong>, <strong>Daily 9:00</strong>, <strong>Weekdays 9:00</strong>, <strong>Weekly Mon 9:00</strong> ya da <strong>Monthly 1st 9:00</strong> — ve <strong>Timezone</strong> değerini kontrol edin. <strong>Advanced</strong> başka her zamanlamayı kabul eder. Seçeneklerin altındaki satır ne zaman çalışacağını söyler.",
+      "Çoğunlukla bir şey bulamayan bir kontrol için <strong>Roll quiet runs into one status message</strong> seçeneğini açın: yeni bir şey bulmayan çalıştırma, yeni mesaj eklemek yerine son mesajını düzenler.",
+      "<strong>Create trigger</strong> düğmesine basın."
+    ],
+    "instructions": "Ajan her uyandığında kendi talimatlarına göre çalışır. Zamanlanmış bir çalıştırmanın ne yapacağını talimatlarına yazın ya da konuşmada ajandan isteyin; bu, görevi zamanlamayla birlikte kaydeder.",
+    "figureAlt": "Tetikleyici oluşturma: Europe/London saat diliminde hafta içi her gün 9:00’da yinelenen bir Cron zamanlaması",
+    "figureCaption": "Bir zamanlama: ne zaman yinelendiği, hangi saat diliminde olduğu ve sessiz çalıştırmaların sessiz kalıp kalmayacağı."
+  },
+  "chat": {
+    "title": "Bir konuşmadan zamanlayın",
+    "items": [
+      "Herhangi bir ajandan bir şeyi daha sonra ya da yinelenen biçimde yapmasını isteyin. Saat diliminizi bilmiyorsa size sorar.",
+      "Belirli bir saatte tam bir mesaj göndermesini isteyin — bir hatırlatma, ekibe bir not — mesajı kelimesi kelimesine kaydeder.",
+      "Zamanlananları listelemesi için “Neleri zamanladın?” diye sorun, birini durdurmak için iptal etmesini isteyin. Bunlar tetikleyicileri arasında da görünür."
+    ]
+  },
+  "manage": {
+    "title": "Bir tetikleyiciyi çalıştırın, duraklatın ya da düzeltin",
+    "items": [
+      "<strong>Run now</strong> onu hemen başlatır; çalıştırma <strong>Recent deliveries</strong> altında görünür.",
+      "<strong>Pause</strong>, siz <strong>Resume</strong> düğmesine basana kadar onu durdurur. <strong>Edit</strong> onu değiştirir.",
+      "<strong>Delete trigger</strong> onu kalıcı olarak kaldırır. Daha önce çalışmış bir tetikleyici silinemez; onun yerine duraklatın.",
+      "Bir zamanlama kendiliğinden durduğunda sayfası nedenini ve ne yapılacağını söyler. Nedeni giderdikten sonra <strong>Reauthorise</strong>, onu yeniden sizin adınıza başlatır."
+    ]
+  },
+  "words": {
+    "title": "Sözcükler ne anlama gelir",
+    "items": [
+      "<strong>Active</strong> — bir sonraki zamanında ya da olayında çalışacak.",
+      "<strong>Paused</strong> — biri duraklattı ya da <strong>Stop after</strong> zamanını geçti.",
+      "<strong>Error</strong> — son çalıştırması başarısız oldu; sayfa nedenini söyler.",
+      "<strong>Needs reauthorisation</strong> — örneğin bir oturum açma değiştikten sonra, kimin adına çalıştığını artık kanıtlayamıyor. Devam etmesi için yeniden yetkilendirin."
+    ]
+  },
+  "good": {
+    "title": "Bilmekte fayda var",
+    "items": [
+      "Bir zamanlama, onu kuran kişi olarak ve onun erişimiyle çalışır. Kişi kuruluştan, ekipten ya da kanaldan ayrılırsa zamanlama durur ve bunu söyler.",
+      "Zamanlanmış bir çalıştırma istisnaları bildirir. Yeni bir şey yoksa ajan hiçbir şey göndermeden bitirebilir.",
+      "Kişisel Asistanınızdaki tetikleyiciler yalnızca sizindir ve yalnızca onunla olan kendi konuşmanıza gönderi yapar.",
+      "Yerleşik ajanların kendi tetikleyicileri yoktur; bunun yerine Kişisel Asistanınıza ya da ajanlarınızdan birine söyleyin.",
+      "İş akışları ve toplu işler, tetikleyicilerin yanında <strong>Admin</strong> → <strong>Automations</strong> altındadır.",
+      "Konuşmalar, onaylar ve bir çalıştırmayı durdurma için bkz. <conversations>ajanla çalışmak</conversations>."
+    ]
+  }
+}

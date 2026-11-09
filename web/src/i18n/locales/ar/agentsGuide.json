@@ -1,0 +1,194 @@
+{
+  "intro": "الوكيل هو زميل يعمل بالذكاء الاصطناعي، له اسم وتعليمات ونموذج وأدوات تسمح له بها. أنت من يقرّر ما الذي يفعله، وما الذي يحق له استخدامه، ومن يستطيع العمل معه. ثم يعمل في محادثاتك وقنواتك ومشاريعك، ويسأل شخصًا قبل أي أمر يحتاج إلى ذلك.",
+  "where": {
+    "title": "أين تجده",
+    "items": [
+      "<strong>Admin</strong> في الشريط الأيسر ← <strong>Agents</strong>. للقائمة ثلاثة تبويبات: <strong>Mine</strong> و<strong>Shared</strong> و<strong>Built-in</strong>.",
+      "<strong>New agent</strong> أعلى تلك القائمة، أو قائمة <strong>Create</strong> ← <strong>Agent</strong>، لبدء وكيل جديد.",
+      "اختر وكيلًا من القائمة لفتح صفحته. يتيح <strong>Open conversation</strong> في تلك الصفحة التحدث إليه."
+    ]
+  },
+  "kinds": {
+    "title": "الأنواع الثلاثة للوكلاء",
+    "items": [
+      "<strong>مساعدك الشخصي.</strong> لكل شخص مساعد. محادثته خاصة بك، ويعمل فيها بصلاحياتك: مستنداتك وحساباتك ومشاريعك.",
+      "<strong>الوكلاء المضمَّنون.</strong> يحملون علامة <strong>Provided by Nessie</strong> وهم أنفسهم في كل فريق. لكل واحد منهم محادثة خاصة معك، ويعمل فيها بصلاحياتك، ولا يتغيّر إلا عند تحديث Nessie.",
+      "<strong>وكلاؤك الخاصون.</strong> هم الذين ينشئهم فريقك. يظهر الوكيل الخاص تحت <strong>Mine</strong>، والوكيل المشترك تحت <strong>Shared</strong>."
+    ],
+    "builtInIntro": "الوكلاء المضمَّنون هم:",
+    "builtIn": [
+      "<strong>Agent Designer</strong> — يصمّم معك الوكلاء وفرق الوكلاء ويُعدّها.",
+      "<strong>Delivery Manager</strong> — يقود نتيجة مطلوبة عبر التخطيط وعمل المتخصصين والمراجعة والتسليم.",
+      "<strong>Project Manager</strong> — ينظّم لوحات المشاريع ويقرّر أي الوكلاء يعملون على التذاكر وكيف.",
+      "<strong>Dashboard Designer</strong> — يبني لوحات المعلومات من بياناتك.",
+      "<strong>CFO</strong> — يعيد بناء دفاتر الشركة ويحافظ عليها انطلاقًا من سجلاتها الفعلية، مسوّداتٍ أو كاملةً.",
+      "<strong>Wireframe Designer</strong> — يحرّر النماذج الأولية القابلة للنقر."
+    ]
+  },
+  "designer": {
+    "title": "أنشئ وكيلًا مع Agent Designer",
+    "intro": "أسرع طريقة هي أن تصف الوكيل وتترك Agent Designer يُعدّه.",
+    "steps": [
+      "افتح <strong>Admin</strong> ← <strong>Agents</strong> ← <strong>New agent</strong>. يكون تبويب <strong>Create</strong> مفتوحًا.",
+      "في المحادثة، صف الوكيل بكلماتك: لأي غرض هو، ومع من يعمل، وما الذي يجب ألا يفعله أبدًا.",
+      "يسأل Agent Designer عمّا ما زال يحتاج إلى معرفته، ويملأ <strong>Draft</strong> بجانب المحادثة: الاسم والدور والتعليمات والنموذج والوصول إلى الويب ومن يستطيع استخدامه.",
+      "عدّل أي شيء في المسوّدة عبر <strong>Edit details</strong>، أو واصل الحديث. يمسحها <strong>Start over</strong>.",
+      "اضغط <strong>Create agent</strong>. تُفتح صفحته، وهو جاهز للعمل."
+    ],
+    "continue": "ينقل <strong>Continue in chat</strong> المحادثة إلى محادثتك الخاصة مع Agent Designer، مع المسوّدة كما هي. وهناك يستطيع أيضًا إعداد عدة وكلاء يعملون معًا، ويعرض لك الخطة قبل حفظ أي شيء.",
+    "figureAlt": "New agent في تبويب Create: محادثة Agent Designer في جانب والوكيل المسوّد في الجانب الآخر",
+    "figureCaption": "New agent ← Create. تمتلئ المسوّدة وأنت تصف الوكيل.",
+    "phoneAlt": "New agent على الهاتف، مع محادثة Agent Designer"
+  },
+  "advanced": {
+    "title": "اضبط كل خيار بنفسك",
+    "steps": [
+      "افتح <strong>New agent</strong> واختر تبويب <strong>Advanced</strong>.",
+      "تحت <strong>Identity</strong>، أعطه <strong>Name</strong> و<strong>Short description</strong> تظهر بجانب اسمه.",
+      "تحت <strong>What it does</strong>، اكتب <strong>Instructions</strong>: لأي غرض هو وكيف ينبغي أن يؤدي عمله.",
+      "تحت <strong>Model</strong>، اختر مدى قدرته.",
+      "تحت <strong>Access</strong>، فعّل <strong>Shared with the team</strong> إذا أردت وكيلًا يستخدمه فريقك في القنوات، أو اتركه معطّلًا ليبقى الاستخدام لك وحدك.",
+      "تحت <strong>Tools and apps</strong>، عطّل كل ما لا ينبغي أن يستخدمه، ثم اضغط <strong>Create agent</strong>."
+    ],
+    "note": "تبدأ الأدوات المضمَّنة مفعّلة ما لم تعطّلها؛ أما التطبيقات المتصلة والأدوات المحمية فتبدأ معطّلة."
+  },
+  "page": {
+    "title": "صفحة الوكيل",
+    "intro": "كل ما يخص وكيلًا واحدًا موجود في صفحته، موزّعًا على تبويبات. من يدير الوكيل يحرّر مباشرة في مكانه، ويُحفظ كل تغيير فور إجرائه؛ وأي شخص آخر يرى التبويبات نفسها للقراءة فقط.",
+    "items": [
+      "<strong>About</strong> — ما هو الوكيل، وأين يعمل، ومن يديره، وأي أمر يحتاج إلى انتباه.",
+      "<strong>Instructions</strong> — تعليماته، وطريقة حديثه مع الناس، وقوائمه المرجعية، ومستنداته.",
+      "<strong>Memories</strong> — ما تعلّمه، ويمكنك تصحيحه أو جعله ينساه.",
+      "<strong>Skills</strong> — المهارات التي توجّه طريقة عمله.",
+      "<strong>Access</strong> — الأدوات والتطبيقات والمتصفح وعنوان البريد الإلكتروني التي يحق له استخدامها.",
+      "<strong>To-dos</strong> — قوائم مرجعية قابلة لإعادة الاستخدام ينجزها، عندما تكون قوائم المهام مفعّلة.",
+      "<strong>Sub-agents</strong> — المتخصصون الذين يستطيع إسناد العمل إليهم.",
+      "<strong>Schedule</strong> — كل ما يوقظه من تلقاء نفسه. راجع <automations>المشغّلات والأتمتة</automations>.",
+      "<strong>Activity</strong> — محادثاته، وما يفعله الآن، والتشغيلات التي فشلت، وصندوق بريده.",
+      "<strong>Settings</strong> — الاسم والنموذج وصوت الهاتف والملكية وحذفه."
+    ],
+    "header": "في أعلى الصفحة، يتيح <strong>Open conversation</strong> التحدث إلى الوكيل، ويعرض <strong>Publish to the Agent Store</strong> نسخة منه على الآخرين. وعلى وكيل لا تستطيع تعديله، ينشئ <strong>Create a copy you own</strong> نسختك الخاصة لتضبطها.",
+    "figureAlt": "صفحة وكيل في تبويب About، مع صف التبويبات من About إلى Settings",
+    "figureCaption": "صفحة الوكيل. كل تبويب جزء من إعداده."
+  },
+  "instructions": {
+    "title": "أخبره بما يفعله",
+    "items": [
+      "<strong>Instructions</strong> هي نقطة بداية كل تشغيل. قل لأي غرض الوكيل، وكيف ينبغي أن يعمل، ومتى يجب أن يسأل. تُحفظ بوصفها مستند <code>AGENTS.md</code> الخاص بالوكيل.",
+      "يضم <strong>More options</strong> تحت التعليمات خيار <strong>Voice and manner</strong>: طريقة حديث الوكيل مع الناس (اختر أسلوبًا مثل <strong>Brief and direct</strong> ثم عدّل الصياغة) والصوت الذي يتكلم به في المكالمة. ويُحفظ أسلوب عمله في <code>personality.md</code>.",
+      "<strong>Its documents</strong> هي مساحة المستندات الخاصة بالوكيل. ضع فيها المواد المرجعية، فيقرؤها حين يعمل. ويمكن مشاركة المستند مع نطاق أضيق من نطاق الوكيل.",
+      "أبقِ الأسرار بعيدًا عن التعليمات والمستندات: كل من يستطيع قراءة مستندات الوكيل يستطيع قراءتها."
+    ]
+  },
+  "access": {
+    "title": "اختر ما يحق له استخدامه",
+    "intro": "افتح تبويب <strong>Access</strong> للوكيل. يُحفظ كل مفتاح لحظة الضغط عليه، ومفتاح القسم نفسه يشغّل القسم كله أو يطفئه.",
+    "items": [
+      "<strong>Tools and apps</strong> — أدوات Nessie نفسها، مثل البحث على الويب والمستندات والتذاكر، والتطبيقات التي ربطها فريقك.",
+      "<strong>Cloud browser</strong> — يتيح للوكيل استخدام المواقع في متصفح الفريق. يفعّله مالك المؤسسة أو مسؤولها. راجع <browsers>الوكلاء مع المتصفحات</browsers>.",
+      "<strong>Email</strong> — يمنح الوكيل عنوان بريد إلكتروني خاصًا به.",
+      "<strong>Computers, apps and research</strong> — تُحدَّد الحواسيب التي يعمل عليها في تبويب <strong>Agents</strong> لكل حاسوب، والتطبيقات المتصلة في <strong>Agents with access</strong> لكل تطبيق، والأبحاث في صفحة خدمة الأبحاث. كل سطر يقود إلى هناك."
+    ],
+    "check": "يشرح <strong>Check access</strong> بكلمات بسيطة ما الذي يستطيع الوكيل الوصول إليه ولماذا.",
+    "protected": "منح Cloud browser والمشاريع وغيرها من الأدوات المحمية من اختصاص مالك المؤسسة أو مسؤولها.",
+    "figureAlt": "تبويب Access لوكيل، مع مفاتيح لأدواته وتطبيقاته المتصلة",
+    "figureCaption": "Access: يُحفظ كل مفتاح لحظة الضغط عليه."
+  },
+  "email": {
+    "title": "امنحه عنوان بريد إلكتروني",
+    "steps": [
+      "في تبويب <strong>Access</strong> للوكيل، انتقل إلى <strong>Email</strong>.",
+      "اكتب <strong>Name before the @</strong>. تخبرك Nessie إن كان <strong>Available</strong> أم <strong>Taken</strong>.",
+      "فعّل <strong>Can write emails for you to send</strong> إذا كان عليه أن يصوغ الردود. وأنت تضغط <strong>Send</strong> على كل رد.",
+      "اقرأ بريده من <strong>Activity</strong> ← <strong>Open its mail</strong>، أو <strong>Open inbox</strong>. تُحذف الرسائل المنقولة إلى <strong>Spam</strong> بعد سبعة أيام؛ ويعيد <strong>Restore to Inbox</strong> رسالة منها."
+    ],
+    "note": "يعتمد البريد الإلكتروني على طريقة إعداد Nessie لديك. وحيث لا يتوفر، يكتب التبويب <strong>Email is not available here yet.</strong>"
+  },
+  "phone": {
+    "title": "صوته على الهاتف",
+    "text": "يحدّد <strong>Settings</strong> ← <strong>Telephone voice</strong> النموذج والصوت اللذين يتكلم بهما الوكيل في المكالمة الهاتفية. أما أرقام هواتف الفريق نفسها فتُعدّ في Clients؛ راجع <crm>أرقام الهواتف وقنوات العملاء</crm>."
+  },
+  "model": {
+    "title": "اختر نموذجه",
+    "steps": [
+      "افتح تبويب <strong>Settings</strong> للوكيل وانتقل إلى <strong>Model</strong>.",
+      "تحت <strong>How capable should it be?</strong>، اختر مستوى. يعرض كل مستوى تقريبًا كم رد أو مهمة أطول يشتريها عدد من الأرصدة؛ والمستوى الأقدر يفكّر بجهد أكبر ويكلّف أكثر للعمل نفسه.",
+      "افتح <strong>More options</strong> لتجد النموذج بعينه، و<strong>Effort</strong> (مقدار جهد تفكير النموذج) و<strong>Working context</strong>، الذي قد يتيح للوكيل أن يقرّر ما يحتفظ به في ذهنه في المهام الطويلة."
+    ],
+    "notes": [
+      "تُحدَّد النماذج التي تعرضها مؤسستك في <strong>Admin</strong> ← <strong>AI models</strong>. النموذج الذي لا تجده لم يُفعَّل هناك.",
+      "لتشغيل وكيل على خطة ذكاء اصطناعي تدفع ثمنها أصلًا، اربطها في <strong>Connected accounts</strong>. ويمكن أيضًا تشغيل الوكيل على نموذج موجود على حاسوبك؛ راجع <computers>Nessie Computer</computers>.",
+      "إذا لم يعد نموذج الوكيل متاحًا، يذكر تبويب About ذلك، ولا يبدأ الوكيل أي عمل جديد حتى تختار نموذجًا آخر."
+    ]
+  },
+  "sharing": {
+    "title": "من يستطيع استخدامه ومن يستطيع تغييره",
+    "items": [
+      "<strong>Private</strong> — أنت وحدك ترى الوكيل وتراسله، ولا يعمل إلا في محادثتك الخاصة معه.",
+      "<strong>Shared</strong> — يستطيع الوكيل العمل في القنوات المشتركة. من يرى تلك القنوات يستطيع العثور عليه، ومن يستطيع النشر فيها يستطيع مخاطبته. أضفه إلى قناة من <strong>Details</strong> ← <strong>Agents</strong> في القناة.",
+      "يُحدَّد كون الوكيل خاصًا أو مشتركًا عند إنشائه، ولا يمكن تغييره بعد ذلك."
+    ],
+    "ownershipIntro": "يخبرك <strong>Settings</strong> ← <strong>Ownership</strong> بمن يدير الوكيل:",
+    "ownership": [
+      "<strong>Owned by you</strong> — تستطيع أنت، ومعك مالكو المؤسسة ومسؤولوها، تغييره.",
+      "<strong>Transfer ownership to team</strong> — يستطيع حينها كل من يصل إلى الوكيل عبر قناة تحرير تعليماته ونموذجه وأدواته وحدوده. ويظهر بوصفه <strong>Team-owned</strong>.",
+      "<strong>Take ownership</strong> — يعيد وكيلًا يملكه الفريق إلى ملكيتك، فلا يستطيع تحريره إلا أنت ومالكو المؤسسة ومسؤولوها."
+    ],
+    "store": "لإعطاء فرق أخرى نسخة، انشره في <strong>Agent Store</strong> (<strong>Admin</strong> ← <strong>Agent Store</strong>). النشر ينشئ نسخة مُعدّة: من يثبّتها يحصل على وكيل مستقل خاص به، ويبقى وكيلك ووصوله ملكًا لك.",
+    "figureAlt": "تبويب Settings لوكيل: اسمه ووصفه المختصر ومستوى نموذجه وصوته الهاتفي",
+    "figureCaption": "Settings: من هو وما الذي يشغّله."
+  },
+  "memories": {
+    "title": "ما الذي يتذكره",
+    "intro": "تتعلم الوكلاء أثناء العمل: كيف تحب أن يُخاطَب، وخطوات مهمة أنجزتها جيدًا، وحقائق عن عملك. يعرض تبويب <strong>Memories</strong> ما تعلّمه الوكيل.",
+    "items": [
+      "يضم <strong>Yours</strong> كيف تحب أن يُعامَل وما تعلّمه الوكيل معك. ويضم <strong>Shared with the team</strong> ما يحتفظ به للجميع.",
+      "اختر ذاكرة لترى أين تُعلّمت. يحفظ <strong>Correct</strong> تصحيحك مسوّدةً، وتبقى النسخة المستخدمة قيد الاستخدام حتى ذلك الحين. ويزيل <strong>Forget</strong> الذاكرة لكل من احتُفظ بها لأجله.",
+      "يوقف مفتاح <strong>Keep memories for this agent</strong> تعلّمه. وتبقى الذكريات الموجودة قابلة للقراءة، فتستطيع جعله ينساها."
+    ],
+    "note": "لا ترى إلا الذكريات التي تعلّمها الوكيل في أماكن تستطيع فتحها. وتحتاج الذكريات إلى خدمة الذاكرة، التي يربطها مالك المؤسسة.",
+    "figureAlt": "تبويب Memories لوكيل، مع ذاكرة مفتوحة بجانب القائمة",
+    "figureCaption": "Memories: اقرأ ما تعلّمه الوكيل أو صحّحه أو اجعله ينساه."
+  },
+  "specialists": {
+    "title": "امنحه فريقًا من المتخصصين",
+    "intro": "يستطيع الوكيل أن يسند أجزاء من المهمة إلى وكلاء آخرين: باحث ومراجع وكاتب. كل متخصص وكيل عادي له نموذجه وتعليماته ووصوله.",
+    "steps": [
+      "افتح تبويب <strong>Sub-agents</strong> للوكيل المنسّق.",
+      "اضغط <strong>Add specialist</strong> واختر الوكيل تحت <strong>Choose an agent</strong>.",
+      "تحت <strong>Responsibility</strong>، اذكر متى يُطلب من هذا المتخصص، وما الذي ينبغي أن يعيده، وكيف يراجعه المنسّق.",
+      "اضغط <strong>Add specialist</strong>. ولاحقًا، عطّل <strong>Available for delegation</strong> لتتوقف عن إسناد العمل إليه، أو اضغط <strong>Remove</strong> لإخراجه من الفريق."
+    ],
+    "notes": [
+      "يستطيع Agent Designer تصميم الفريق كله معك في محادثته، ويعرض المخطط قبل حفظه.",
+      "لا يُعير المنسّق وصوله الخاص أبدًا. يعمل كل متخصص بإعداده الخاص وبوصول الشخص الذي طلب العمل.",
+      "ولمهمة واحدة، قد يُشغّل الوكيل مساعدًا مؤقتًا. تظهر المساعدات تحت <strong>Activity</strong> ← <strong>Helpers it started</strong> ولا تُحفظ في الفريق أبدًا.",
+      "وأثناء تشغيل مهمة، اخترها على المخطط لترى فروعها؛ ويوقفها <strong>Stop job</strong>."
+    ],
+    "figureAlt": "فريق متخصصين مرسوم على شكل مخطط: وكيل منسّق مع مدير مشروع وباحث ومراجع",
+    "figureCaption": "يُعرض الفريق على شكل مخطط قبل حفظه."
+  },
+  "delete": {
+    "title": "احذف وكيلًا",
+    "text": "<strong>Settings</strong> ← <strong>Delete this agent</strong> ← <strong>Delete agent</strong>. يُزال من كل قناة، وتُحذف جداوله، ويُلغى أي تشغيل جارٍ. أما عمله السابق فيبقى في السجل."
+  },
+  "words": {
+    "title": "ماذا تعني الكلمات",
+    "items": [
+      "<strong>Provided by Nessie</strong> — وكيل مضمَّن. تستطيع قراءة صفحته، لكن إعداده لا يتغيّر إلا عند تحديث Nessie.",
+      "<strong>Private</strong> / <strong>Shared</strong> — من يستطيع رؤية الوكيل واستخدامه.",
+      "<strong>Owned by you</strong> / <strong>Team-owned</strong> — من يستطيع تغييره.",
+      "<strong>Helper</strong> — وكيل مؤقت شغّله وكيل آخر لجزء من عمله.",
+      "<strong>Needs attention</strong> — في تبويب About: ثمة ما يمنع الوكيل من العمل كما ينبغي، كنموذج لم يعد معروضًا أو جدول توقف. ويقود إلى الحل."
+    ]
+  },
+  "good": {
+    "title": "من المفيد أن تعرف",
+    "items": [
+      "ينتمي الوكيل إلى فريق واحد. ولا ترى الفرق الأخرى في مؤسستك الوكيل ولا محادثاته ولا مستنداته أبدًا.",
+      "لا أحد غيرك يرى وكلاءك الخاصين، حتى مالكو المؤسسة ومسؤولوها.",
+      "كل بريد إلكتروني يكتبه الوكيل ينتظر أن يضغط شخص <strong>Send</strong>.",
+      "للتحدث إلى الوكلاء وتوجيه عملهم والرد على أسئلتهم، راجع <conversations>العمل مع وكيل</conversations>."
+    ]
+  }
+}

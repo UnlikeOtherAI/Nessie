@@ -1,0 +1,194 @@
+{
+  "intro": "Agent on tehisintellektist kolleeg, kellel on nimi, juhised, mudel ja tööriistad, mille te talle lubate. Teie otsustate, mida ta teeb, mida ta kasutada võib ja kes temaga töötada saab. Seejärel töötab ta teie vestlustes, kanalites ja projektides ning küsib inimeselt enne iga sammu, mis seda vajab.",
+  "where": {
+    "title": "Kust seda leida",
+    "items": [
+      "<strong>Admin</strong> vasakul ribal → <strong>Agents</strong>. Loendis on kolm vahelehte: <strong>Mine</strong>, <strong>Shared</strong> ja <strong>Built-in</strong>.",
+      "<strong>New agent</strong> loendi ülaosas või menüü <strong>Create</strong> → <strong>Agent</strong> alustab uut agenti.",
+      "Valige loendist agent, et avada tema leht. Nupp <strong>Open conversation</strong> sellel lehel avab vestluse temaga."
+    ]
+  },
+  "kinds": {
+    "title": "Kolm liiki agente",
+    "items": [
+      "<strong>Teie isiklik assistent.</strong> See on kõigil olemas. Tema vestlus on privaatne ja seal töötab ta teie õigustega: teie dokumentide, kontode ja projektidega.",
+      "<strong>Sisseehitatud agendid.</strong> Märgitud kui <strong>Provided by Nessie</strong> ja igas meeskonnas samad. Igaühel on teiega privaatne vestlus, kus ta töötab teie õigustega, ning ta muutub ainult Nessie uuendamisel.",
+      "<strong>Teie enda agendid.</strong> Need, mille teie meeskond loob. Privaatne agent ilmub vahelehele <strong>Mine</strong>, jagatud agent vahelehele <strong>Shared</strong>."
+    ],
+    "builtInIntro": "Sisseehitatud agendid on:",
+    "builtIn": [
+      "<strong>Agent Designer</strong> — kavandab ja seadistab teiega koos agente ja agentide meeskondi.",
+      "<strong>Delivery Manager</strong> — juhib tellitud tulemust läbi planeerimise, eriotstarbelise töö, kontrolli ja üleandmise.",
+      "<strong>Project Manager</strong> — korraldab projektitahvlid ja otsustab, millised agendid tööülesandeid täidavad ja kuidas.",
+      "<strong>Dashboard Designer</strong> — koostab teie andmetest armatuurlaudu.",
+      "<strong>CFO</strong> — taastab ja peab ettevõtte raamatupidamist selle tegelike andmete põhjal, kas mustanditena või täielikult.",
+      "<strong>Wireframe Designer</strong> — muudab klikitavaid prototüüpe."
+    ]
+  },
+  "designer": {
+    "title": "Looge agent Agent Designeriga",
+    "intro": "Kiireim viis on agent kirjeldada ja lasta Agent Designeril ta seadistada.",
+    "steps": [
+      "Avage <strong>Admin</strong> → <strong>Agents</strong> → <strong>New agent</strong>. Avatud on vaheleht <strong>Create</strong>.",
+      "Kirjeldage vestluses agenti oma sõnadega: milleks ta on, kellega ta töötab ja mida ta ei tohi kunagi teha.",
+      "Agent Designer küsib, mida ta veel teadma peab, ja täidab vestluse kõrval <strong>Draft</strong>: nime, rolli, juhised, mudeli, veebipääsu ja selle, kes agenti kasutada võib.",
+      "Muutke mustandis midagi nupuga <strong>Edit details</strong> või rääkige edasi. <strong>Start over</strong> tühjendab selle.",
+      "Vajutage <strong>Create agent</strong>. Agendi leht avaneb ja ta on tööks valmis."
+    ],
+    "continue": "<strong>Continue in chat</strong> viib vestluse üle teie enda vestlusesse Agent Designeriga, mustand kaasas. Seal saab ta seadistada ka mitu koos töötavat agenti ning näitab plaani enne, kui midagi salvestatakse.",
+    "figureAlt": "New agent vahelehel Create: ühel pool Agent Designeri vestlus, teisel pool agendi mustand",
+    "figureCaption": "New agent → Create. Mustand täieneb, kui agenti kirjeldate.",
+    "phoneAlt": "New agent telefonis, Agent Designeri vestlusega"
+  },
+  "advanced": {
+    "title": "Seadistage kõik ise",
+    "steps": [
+      "Avage <strong>New agent</strong> ja valige vaheleht <strong>Advanced</strong>.",
+      "Jaotises <strong>Identity</strong> andke talle <strong>Name</strong> ja <strong>Short description</strong>, mida näidatakse nime kõrval.",
+      "Jaotises <strong>What it does</strong> kirjutage tema <strong>Instructions</strong>: milleks ta on ja kuidas ta peaks tegutsema.",
+      "Jaotises <strong>Model</strong> valige, kui võimekas ta olema peab.",
+      "Jaotises <strong>Access</strong> lülitage <strong>Shared with the team</strong> sisse, kui agent on meeskonnale kanalites kasutamiseks, või jätke välja, et ainult teie saaksite teda kasutada.",
+      "Jaotises <strong>Tools and apps</strong> lülitage välja kõik, mida ta kasutama ei peaks, ning vajutage <strong>Create agent</strong>."
+    ],
+    "note": "Sisseehitatud tööriistad on vaikimisi sees, kuni need välja lülitate; ühendatud rakendused ja kaitstud tööriistad on vaikimisi väljas."
+  },
+  "page": {
+    "title": "Agendi leht",
+    "intro": "Kõik ühe agendi kohta on tema lehel, vahelehtedena. Agenti haldav inimene muudab kohapeal ja iga muudatus salvestub kohe; kõik teised näevad samu vahelehti ainult lugemiseks.",
+    "items": [
+      "<strong>About</strong> — mis ta on, kus ta töötab, kes teda haldab ja kõik, mis vajab tähelepanu.",
+      "<strong>Instructions</strong> — tema juhised, see, kuidas ta inimestega räägib, tema kontrollnimekirjad ja dokumendid.",
+      "<strong>Memories</strong> — mida ta on õppinud; seda saate parandada või unustada.",
+      "<strong>Skills</strong> — oskused, mis suunavad tema tööd.",
+      "<strong>Access</strong> — tööriistad, rakendused, brauser ja e-posti aadress, mida ta kasutada võib.",
+      "<strong>To-dos</strong> — korduvkasutatavad kontrollnimekirjad, mille ta läbi töötab, kui ülesandenimekirjad on sees.",
+      "<strong>Sub-agents</strong> — eriagendid, kellele ta tööd edasi anda võib.",
+      "<strong>Schedule</strong> — kõik, mis teda ise äratab. Vt <automations>päästikud ja automatiseerimine</automations>.",
+      "<strong>Activity</strong> — tema vestlused, see, mida ta praegu teeb, ebaõnnestunud käivitused ja postkast.",
+      "<strong>Settings</strong> — nimi, mudel, telefonihääl, omandiõigus ja kustutamine."
+    ],
+    "header": "Lehe ülaosas avab <strong>Open conversation</strong> vestluse agendiga ja <strong>Publish to the Agent Store</strong> pakub tema koopiat teistele. Agendil, mida te muuta ei saa, teeb <strong>Create a copy you own</strong> teie enda koopia, mida kohandada.",
+    "figureAlt": "Agendi leht vahelehel About, vahelehtede reaga alates About'ist kuni Settingsini",
+    "figureCaption": "Agendi leht. Iga vaheleht on üks osa tema seadistusest."
+  },
+  "instructions": {
+    "title": "Öelge talle, mida teha",
+    "items": [
+      "<strong>Instructions</strong> on koht, kust iga käivitus algab. Öelge, milleks agent on, kuidas ta töötama peaks ja millal küsima. Need salvestatakse agendi dokumendina <code>AGENTS.md</code>.",
+      "<strong>More options</strong> juhiste all sisaldab jaotist <strong>Voice and manner</strong>: kuidas agent inimestega räägib (valige stiil, näiteks <strong>Brief and direct</strong>, ja muutke sõnastust) ning hääl, millega ta kõnes räägib. Tema töölaad on salvestatud faili <code>personality.md</code>.",
+      "<strong>Its documents</strong> on agendi enda dokumendiruum. Pange sinna taustamaterjal ja ta loeb seda töö ajal. Dokumenti võib jagada kitsamalt kui agenti ennast.",
+      "Hoidke saladused juhistest ja dokumentidest eemal: igaüks, kes agendi dokumente näha saab, näeb ka neid."
+    ]
+  },
+  "access": {
+    "title": "Valige, mida ta kasutada võib",
+    "intro": "Avage agendi vaheleht <strong>Access</strong>. Iga lüliti salvestub vajutamisel ja jaotise enda lüliti lülitab kogu jaotise sisse või välja.",
+    "items": [
+      "<strong>Tools and apps</strong> — Nessie enda tööriistad, näiteks veebiotsing, dokumendid ja tööülesanded, ning rakendused, mille teie meeskond on ühendanud.",
+      "<strong>Cloud browser</strong> — lubab agendil kasutada veebisaite meeskonna brauseris. Selle lülitab sisse organisatsiooni omanik või administraator. Vt <browsers>brauseriga agendid</browsers>.",
+      "<strong>Email</strong> — annab agendile oma e-posti aadressi.",
+      "<strong>Computers, apps and research</strong> — milliste arvutitega ta töötada võib, valitakse iga arvuti vahelehel <strong>Agents</strong>, milliseid ühendatud rakendusi, iga rakenduse jaotises <strong>Agents with access</strong>, ja uuringuid uuringuteenuse lehel. Iga rida viib sinna."
+    ],
+    "check": "<strong>Check access</strong> selgitab lihtsate sõnadega, mida agent saavutab ja miks.",
+    "protected": "Cloud browser, projekti- ja muud kaitstud tööriistad on organisatsiooni omaniku või administraatori antavad.",
+    "figureAlt": "Agendi vaheleht Access lülititega tema tööriistadele ja ühendatud rakendustele",
+    "figureCaption": "Access: iga lüliti salvestub vajutamisel."
+  },
+  "email": {
+    "title": "Andke talle e-posti aadress",
+    "steps": [
+      "Agendi vahelehel <strong>Access</strong> minge jaotisse <strong>Email</strong>.",
+      "Sisestage <strong>Name before the @</strong>. Nessie ütleb, kas see on <strong>Available</strong> või <strong>Taken</strong>.",
+      "Lülitage sisse <strong>Can write emails for you to send</strong>, kui ta peaks koostama vastuste mustandeid. Igaühel vajutate ise <strong>Send</strong>.",
+      "Lugege tema posti jaotisest <strong>Activity</strong> → <strong>Open its mail</strong> või <strong>Open inbox</strong>. Kiri, mis viiakse kausta <strong>Spam</strong>, kustutatakse seitsme päeva pärast; <strong>Restore to Inbox</strong> toob selle tagasi."
+    ],
+    "note": "E-post sõltub sellest, kuidas teie Nessie on seadistatud. Kui see pole saadaval, ütleb vaheleht <strong>Email is not available here yet.</strong>"
+  },
+  "phone": {
+    "title": "Tema hääl telefonis",
+    "text": "<strong>Settings</strong> → <strong>Telephone voice</strong> valib mudeli ja hääle, millega agent telefonikõnes räägib. Meeskonna telefoninumbrid ise seadistatakse jaotises Clients; vt <crm>telefoninumbrid ja klienditeekonnad</crm>."
+  },
+  "model": {
+    "title": "Valige tema mudel",
+    "steps": [
+      "Avage agendi vaheleht <strong>Settings</strong> ja minge jaotisse <strong>Model</strong>.",
+      "Jaotises <strong>How capable should it be?</strong> valige tase. Igaüks näitab ligikaudu, mitu vastust või pikemat ülesannet teatud arv krediiti ostab; võimekam tase mõtleb rohkem ja maksab sama töö eest rohkem.",
+      "Avage <strong>More options</strong>, et näha täpset mudelit, selle <strong>Effort</strong> (kui põhjalikult mudel mõtleb) ja <strong>Working context</strong>, mis võib lasta agendil pikkade ülesannete ajal ise otsustada, mida meeles pidada."
+    ],
+    "notes": [
+      "Milliseid mudeleid teie organisatsioon pakub, valitakse jaotises <strong>Admin</strong> → <strong>AI models</strong>. Mudel, mida te ei leia, ei ole seal sisse lülitatud.",
+      "Et käitada agenti AI-plaanil, mille eest te juba maksate, siduge see jaotises <strong>Connected accounts</strong>. Agent võib töötada ka teie enda arvutis oleval mudelil; vt <computers>Nessie Computer</computers>.",
+      "Kui agendi mudel pole enam saadaval, ütleb tema vaheleht About seda ning ta ei alusta uut tööd enne, kui valite teise."
+    ]
+  },
+  "sharing": {
+    "title": "Kes saab teda kasutada ja kes muuta",
+    "items": [
+      "<strong>Private</strong> — ainult teie näete agenti ja saate talle kirjutada ning ta töötab ainult teie privaatses vestluses temaga.",
+      "<strong>Shared</strong> — agent saab töötada jagatud kanalites. Inimesed, kes neid kanaleid näevad, leiavad ta üles; need, kes seal postitada saavad, saavad talle pöörduda. Lisage ta kanalisse kanali jaotisest <strong>Details</strong> → <strong>Agents</strong>.",
+      "Kas agent on privaatne või jagatud, valitakse loomisel ja seda hiljem muuta ei saa."
+    ],
+    "ownershipIntro": "<strong>Settings</strong> → <strong>Ownership</strong> ütleb, kes agenti haldab:",
+    "ownership": [
+      "<strong>Owned by you</strong> — teie ning organisatsiooni omanikud ja administraatorid saavad teda muuta.",
+      "<strong>Transfer ownership to team</strong> — siis saab igaüks, kes agendini kanali kaudu jõuab, muuta tema juhiseid, mudelit, tööriistu ja piiranguid. Ta kuvatakse kui <strong>Team-owned</strong>.",
+      "<strong>Take ownership</strong> — teeb meeskonna omandis oleva agendi uuesti teie omaks, nii et teda saate muuta ainult teie ning organisatsiooni omanikud ja administraatorid."
+    ],
+    "store": "Et anda teistele meeskondadele koopia, avaldage ta jaotises <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). Avaldamine teeb ettevalmistatud koopia: kes selle paigaldab, saab iseseisva oma agendi ning teie agent ja tema juurdepääs jäävad teie omaks.",
+    "figureAlt": "Agendi vaheleht Settings: tema nimi, lühikirjeldus, mudeli tase ja telefonihääl",
+    "figureCaption": "Settings: kes ta on ja mis teda käitab."
+  },
+  "memories": {
+    "title": "Mida ta mäletab",
+    "intro": "Agendid õpivad töö käigus: kuidas soovite, et teid kõnetataks, hästi tehtud töö sammud, fakte teie töö kohta. Vaheleht <strong>Memories</strong> näitab, mida agent on õppinud.",
+    "items": [
+      "<strong>Yours</strong> sisaldab seda, kuidas soovite, et teiega käitutaks, ja mida agent teiega õppis. <strong>Shared with the team</strong> sisaldab seda, mida ta hoiab kõigi jaoks.",
+      "Valige mälestus, et näha, kus see õpiti. <strong>Correct</strong> salvestab teie parandust mustandina ja kasutusel olev versioon jääb kasutusse seni. <strong>Forget</strong> eemaldab selle kõigile, kelle jaoks seda hoiti.",
+      "Lüliti <strong>Keep memories for this agent</strong> peatab õppimise. Olemasolevad mälestused jäävad loetavaks, nii et saate neid ikka unustada."
+    ],
+    "note": "Näete ainult mälestusi, mis on õpitud kohtades, mida te avada saate. Mälestused vajavad mäluteenust, mille ühendab organisatsiooni omanik.",
+    "figureAlt": "Agendi vaheleht Memories, loendi kõrval avatud mälestus",
+    "figureCaption": "Memories: lugege, parandage või unustage, mida agent on õppinud."
+  },
+  "specialists": {
+    "title": "Andke talle eriagentide meeskond",
+    "intro": "Agent võib anda osa tööst edasi teistele agentidele: uurijale, ülevaatajale, kirjutajale. Iga eriagent on tavaline agent oma mudeli, juhiste ja juurdepääsuga.",
+    "steps": [
+      "Avage koordineeriva agendi vaheleht <strong>Sub-agents</strong>.",
+      "Vajutage <strong>Add specialist</strong> ja valige agent jaotises <strong>Choose an agent</strong>.",
+      "Jaotises <strong>Responsibility</strong> öelge, millal seda eriagenti paluda, mida ta peaks tagastama ja kuidas koordinaator seda kontrollib.",
+      "Vajutage <strong>Add specialist</strong>. Hiljem lülitage <strong>Available for delegation</strong> välja, et talle tööd mitte enam anda, või <strong>Remove</strong> ta meeskonnast."
+    ],
+    "notes": [
+      "Agent Designer saab kogu meeskonna teiega koos oma vestluses kavandada ja näitab diagrammi enne salvestamist.",
+      "Koordinaator ei laena kunagi oma juurdepääsu. Iga eriagent töötab oma seadistuse ja küsija õigustega.",
+      "Üksiku töö jaoks võib agent käivitada ka ajutise abilise. Abilised ilmuvad jaotises <strong>Activity</strong> → <strong>Helpers it started</strong> ja neid ei salvestata kunagi meeskonda.",
+      "Kui töö käib, valige see diagrammil, et näha selle harusid; <strong>Stop job</strong> peatab selle."
+    ],
+    "figureAlt": "Eriagentide meeskond diagrammina: koordineeriv agent koos projektijuhi, uurija ja ülevaatajaga",
+    "figureCaption": "Meeskonda näidatakse diagrammina enne salvestamist."
+  },
+  "delete": {
+    "title": "Kustutage agent",
+    "text": "<strong>Settings</strong> → <strong>Delete this agent</strong> → <strong>Delete agent</strong>. Ta eemaldatakse igast kanalist, tema ajakavad kustutatakse ja pooleliolevad käivitused tühistatakse. Tema varasem töö jääb kirjetesse."
+  },
+  "words": {
+    "title": "Mida sõnad tähendavad",
+    "items": [
+      "<strong>Provided by Nessie</strong> — sisseehitatud agent. Tema lehte saate lugeda, kuid tema seadistus muutub ainult Nessie uuendamisel.",
+      "<strong>Private</strong> / <strong>Shared</strong> — kes agenti näha ja kasutada saab.",
+      "<strong>Owned by you</strong> / <strong>Team-owned</strong> — kes teda muuta saab.",
+      "<strong>Helper</strong> — ajutine agent, mille mõni teine agent käivitas oma töö osaks.",
+      "<strong>Needs attention</strong> — vahelehel About: miski takistab agendil nii töötada, nagu peab, näiteks mudel, mida enam ei pakuta, või ajakava, mis peatus. See viitab lahendusele."
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "Agent kuulub ühele meeskonnale. Teised teie organisatsiooni meeskonnad ei näe teda, tema vestlusi ega dokumente kunagi.",
+      "Teie privaatseid agente ei näe keegi teine, ka organisatsiooni omanikud ja administraatorid mitte.",
+      "Iga agendi kirjutatud e-kiri ootab, kuni inimene vajutab <strong>Send</strong>.",
+      "Agentidega rääkimise, nende töö suunamise ja nende küsimustele vastamise kohta vt <conversations>agendiga töötamine</conversations>."
+    ]
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "intro": "Alle team har arbeid som er klart, gjentas og ikke er noens favoritt: morgenkontrollen, det første svaret, oppsummeringen, oppfølgingen. I Nessie gir du det til en agent – en AI-kollega med navn, stillingsbeskrivelse og bare den tilgangen du gir – og den gjør jobben der teamet ditt allerede snakker sammen.",
+  "channelDemo": {
+    "channel": "drift",
+    "members": "8 personer · 2 agenter",
+    "person": "Jana Dvořák",
+    "agent": "Ops",
+    "ask": "sjekk gårsdagens forsinkede leveranser og skriv utkast til unnskyldningene",
+    "reply": "Fant 4. Utkastene er klare til å sendes.",
+    "chip": "Ferdig i tråden · 4 utkast til godkjenning"
+  },
+  "describe": {
+    "title": "Beskriv jobben, så er agenten satt opp",
+    "text": "Åpne <strong>New agent</strong> og fortell Agent Designer hva du trenger med egne ord. Den spør om det den ennå trenger å vite, og fyller ut et utkast ved siden av chatten – navn, instruksjoner, modell, nettilgang, hvem som kan bruke den. Endre hva du vil, velg <strong>Create agent</strong>, og den er klar til å jobbe.",
+    "figureAlt": "Chatten med Agent Designer ved siden av utkastet til en ny agent som heter Delivery Helper",
+    "link": "Steg for steg: <guide>lag en agent</guide>."
+  },
+  "access": {
+    "title": "Bare den tilgangen du gir",
+    "text": "En agent kommer som standard ikke til noe utover Nessies egne verktøy. Du slår på appene den får bruke, om den får bruke teamets nettleser, hvilke datamaskiner den får jobbe på og om den har en e-postadresse. Hver bryter lagres så snart du trykker, og <strong>Check access</strong> forklarer på vanlig språk hva den kommer til og hvorfor.",
+    "figureAlt": "Fanen Access hos en agent, med en bryter for hvert verktøy og hver app",
+    "link": "Se <guide>velg hva den får bruke</guide> og <browsers>agenter med nettleser</browsers>."
+  },
+  "where": {
+    "title": "Den jobber der teamet ditt jobber",
+    "text": "Spør din Personal Assistant i din egen samtale, skriv direkte til en agent, eller nevn en i en kanal. I en travel kanal svarer den i tråden under meldingen din, slik at hovedchatten er lett å lese. Delte agenter jobber for hele teamet, private bare for deg."
+  },
+  "control": {
+    "title": "Du har styringen mens den jobber",
+    "items": [
+      "<strong>Se hva den gjør.</strong> En boble viser agentens siste tanke. Åpne den for å se hvert trinn.",
+      "<strong>Endre kurs.</strong> Skriv mens den jobber, så leser den meldingen din ved neste trinn i stedet for å begynne på nytt.",
+      "<strong>Stopp den.</strong> Én knapp, på boblen eller på agentens side.",
+      "<strong>Godkjenn det som betyr noe.</strong> Før den sender en e-post eller gjør noe annet som krever et menneske, spør den på et kort i samtalen. Ett trykk, og den går videre."
+    ],
+    "figureAlt": "To agenter i arbeid i en samtale, hver med siste tanke og en stoppknapp",
+    "link": "Se <guide>å jobbe med en agent</guide>."
+  },
+  "automations": {
+    "title": "Den fortsetter når ingen er der",
+    "text": "Sett en agent på en tidsplan, eller la den våkne når en e-post kommer, en ticket flyttes eller et dokument lagres. Eller bare si det: «hver ukedag klokken ni, sjekk den delte innboksen og si fra hva som trenger meg.» En kontroll uten nyheter redigerer sin egen statuslinje i stedet for å fylle opp kanalen.",
+    "link": "Se <guide>triggere og automatiseringer</guide>."
+  },
+  "approvalDemo": {
+    "ask": "Sende de fire unnskyldningene til gårsdagens forsinkede kunder?",
+    "chip": "Godkjent av Jana · sendt"
+  },
+  "team": {
+    "title": "Et team av spesialister, ikke én agent som gjør alt",
+    "text": "En koordinerende agent kan gi deler av en jobb videre til spesialister – en researcher, en kontrollør, en skribent – hver med egen modell, egne instruksjoner og egen tilgang. Agent Designer kan designe hele teamet sammen med deg og viser det som et diagram før noe lagres. Agenter lærer også mens de jobber, og du kan lese, rette eller få dem til å glemme det de husker.",
+    "link": "Se <guide>spesialistteam</guide> og <memories>hva den husker</memories>."
+  },
+  "start": {
+    "title": "Start med én jobb",
+    "text": "Velg én oppgave teamet ditt gjentar hver uke, og gi den til en agent. <agents>Veiledningen om agenter</agents>, <conversations>å jobbe med en agent</conversations> og <automations>triggere og automatiseringer</automations> viser hvert steg.",
+    "cta": "Be om en invitasjon"
+  }
+}

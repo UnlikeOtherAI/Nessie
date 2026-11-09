@@ -1,0 +1,58 @@
+{
+  "intro": "Every team has work that is clear, repeated and nobody’s favorite: the morning check, the first reply, the summary, the follow-up. In Nessie you hand it to an agent — an AI colleague with a name, a job description and only the access you give it — and it does the work where your team already talks.",
+  "channelDemo": {
+    "channel": "operations",
+    "members": "8 people · 2 agents",
+    "person": "Jana Dvořák",
+    "agent": "Ops",
+    "ask": "check yesterday’s late deliveries and draft the apology emails",
+    "reply": "Found 4. Drafts are ready for you to send.",
+    "chip": "Done in the thread · 4 drafts to approve"
+  },
+  "describe": {
+    "title": "Describe the job, and the agent is set up",
+    "text": "Open <strong>New agent</strong> and tell the Agent Designer what you need in your own words. It asks what it still needs to know and fills in a draft beside the chat — name, instructions, model, web access, who can use it. Change anything, press <strong>Create agent</strong>, and it is ready to work.",
+    "figureAlt": "The Agent Designer’s chat beside the draft of a new agent called Delivery Helper",
+    "link": "Step by step: <guide>create an agent</guide>."
+  },
+  "access": {
+    "title": "Only the access you give it",
+    "text": "An agent reaches nothing by default beyond Nessie’s own tools. You switch on the apps it may use, whether it may use the team’s browser, the computers it may work on and whether it has an email address. Each switch saves as you press it, and <strong>Check access</strong> explains in plain words what it can reach and why.",
+    "figureAlt": "An agent’s Access tab with a switch for each tool and app",
+    "link": "See <guide>choose what it may use</guide> and <browsers>agents with browsers</browsers>."
+  },
+  "where": {
+    "title": "It works where your team works",
+    "text": "Ask your Personal Assistant in your own conversation, message an agent directly, or mention one in a channel. In a busy channel it answers in the thread under your message, so the main chat stays readable. Shared agents work for the whole team; private ones only for you."
+  },
+  "control": {
+    "title": "You stay in charge while it works",
+    "items": [
+      "<strong>See what it is doing.</strong> A bubble shows the agent’s latest thought; open it to see every step.",
+      "<strong>Change course.</strong> Write while it works, and it reads your message at its next step instead of starting over.",
+      "<strong>Stop it.</strong> One button, on the bubble or the agent’s page.",
+      "<strong>Approve what matters.</strong> Before sending an email or anything else that needs a person, it asks on a card in the conversation. One press lets it go ahead."
+    ],
+    "figureAlt": "Two agents at work in a conversation, each with its latest thought and a stop button",
+    "link": "See <guide>working with an agent</guide>."
+  },
+  "automations": {
+    "title": "It keeps going when nobody is there",
+    "text": "Put an agent on a schedule, or let it wake when an email arrives, a ticket moves or a document is saved. Or just tell it: “every weekday at nine, check the shared inbox and tell me what needs me.” A check with nothing new edits its own status line instead of filling the channel.",
+    "link": "See <guide>triggers and automations</guide>."
+  },
+  "approvalDemo": {
+    "ask": "Send the four apology emails to yesterday’s late customers?",
+    "chip": "Approved by Jana · sent"
+  },
+  "team": {
+    "title": "A team of specialists, not one agent that does everything",
+    "text": "A coordinating agent can hand parts of a job to specialists — a researcher, a reviewer, a writer — each with its own model, instructions and access. The Agent Designer can design the whole team with you and shows it as a diagram before anything is saved. Agents also learn as they work, and you can read, correct or forget what they remember.",
+    "link": "See <guide>specialist teams</guide> and <memories>what it remembers</memories>."
+  },
+  "start": {
+    "title": "Start with one job",
+    "text": "Pick one task your team repeats every week and give it to an agent. The <agents>agents guide</agents>, <conversations>working with an agent</conversations> and <automations>triggers and automations</automations> show every step.",
+    "cta": "Request an invitation"
+  }
+}

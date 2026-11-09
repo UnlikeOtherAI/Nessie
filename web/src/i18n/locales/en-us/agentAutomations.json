@@ -1,0 +1,85 @@
+{
+  "intro": "A trigger wakes an agent without anybody asking: every weekday at nine, every fifteen minutes, when an email arrives, when a ticket moves to a column or a document is saved. The agent does the job, posts what it found where you chose, and keeps quiet when there is nothing new.",
+  "where": {
+    "title": "Where to find it",
+    "items": [
+      "<strong>Ask in the conversation.</strong> Tell an agent what to do and when — “every Monday at 8:00 AM, summarize last week’s tickets” — and it saves the schedule itself.",
+      "An agent’s page → <strong>Schedule</strong> → <strong>New trigger</strong>: everything that wakes this agent.",
+      "<strong>Admin</strong> → <strong>Automations</strong> → <strong>Schedules and triggers</strong>: every trigger in the team, with filters by agent, project, type and status.",
+      "Your <strong>Personal Assistant</strong> conversation → <strong>Triggers</strong>: the triggers you set up for your own assistant. Only you see them.",
+      "A project board’s column settings, a document folder and a mailbox’s email settings offer the triggers that belong there: ticket change, document change and email received."
+    ]
+  },
+  "before": {
+    "title": "Before you start",
+    "items": [
+      "A trigger on a shared agent is set up and changed by an organization owner or admin. Anybody can ask an agent in conversation to schedule something for them.",
+      "The agent must already be in the channel a trigger posts to. Ticket and document triggers post to a public project channel, so everyone who can read the work can read the agent’s thread about it."
+    ]
+  },
+  "types": {
+    "title": "What can wake an agent",
+    "items": [
+      "<strong>Schedule</strong> — once at a set time, or on a repeating schedule such as <strong>Weekdays 9:00</strong>, in the timezone you choose.",
+      "<strong>Interval</strong> — every so many minutes, from a first run you choose, optionally until a <strong>Stop after</strong> time.",
+      "<strong>Event</strong> — when something happens in Nessie, such as a task changing state, a workflow finishing, a new comment on the team’s Facebook Page or Instagram account, or recipients opening a newsletter.",
+      "<strong>Webhook</strong> — when another service calls Nessie with this trigger’s own key.",
+      "<strong>Ticket change</strong> — when a person moves a ticket into a start-work column. Each ticket gets its own work thread.",
+      "<strong>Document change</strong> — after a person saves a project document the agent watches. It reviews the change in a thread.",
+      "<strong>Email received</strong> — when mail arrives in a mailbox: <strong>Review email</strong>, <strong>Prepare a reply</strong> or <strong>Reply automatically</strong>.",
+      "<strong>Manual</strong> — only when somebody presses <strong>Run now</strong>."
+    ]
+  },
+  "schedule": {
+    "title": "Put an agent on a schedule",
+    "steps": [
+      "Open the agent’s page → <strong>Schedule</strong> → <strong>New trigger</strong>.",
+      "Give it a <strong>Trigger name</strong>, such as “Morning delivery check”, and under <strong>Trigger type</strong> choose <strong>Schedule</strong>.",
+      "Check the <strong>Agent</strong> and choose the <strong>Channel</strong> it posts to.",
+      "Under <strong>Schedule mode</strong>, choose <strong>One-off</strong> and a time under <strong>Run at</strong>, or <strong>Cron</strong> for a repeating schedule.",
+      "For a repeating schedule, pick one under <strong>Repeats</strong> — <strong>Hourly</strong>, <strong>Daily 9:00</strong>, <strong>Weekdays 9:00</strong>, <strong>Weekly Mon 9:00</strong> or <strong>Monthly 1st 9:00</strong> — and check the <strong>Timezone</strong>. <strong>Advanced</strong> takes any other timing. The line under the choices says when it runs.",
+      "For a check that usually finds nothing, switch on <strong>Roll quiet runs into one status message</strong>: a run with nothing new edits its last message instead of adding one.",
+      "Press <strong>Create trigger</strong>."
+    ],
+    "instructions": "Each time it wakes, the agent works from its own instructions. Say in them what a scheduled run should do, or ask the agent in conversation, which saves the task together with the schedule.",
+    "figureAlt": "Creating a trigger: a Cron schedule repeating on weekdays at 9:00 in the Europe/London timezone",
+    "figureCaption": "A schedule: when it repeats, in which timezone, and whether quiet runs stay quiet."
+  },
+  "chat": {
+    "title": "Schedule from a conversation",
+    "items": [
+      "Ask any agent to do something later or on repeat. It asks for your timezone if it does not know it.",
+      "Ask it to send an exact message at a set time — a reminder, a note to the team — and it saves that message word for word.",
+      "Ask “what have you scheduled?” to list them, and ask it to cancel one to stop it. They also appear under its triggers."
+    ]
+  },
+  "manage": {
+    "title": "Run, pause or fix a trigger",
+    "items": [
+      "<strong>Run now</strong> starts it at once; the run appears under <strong>Recent deliveries</strong>.",
+      "<strong>Pause</strong> stops it until you press <strong>Resume</strong>. <strong>Edit</strong> changes it.",
+      "<strong>Delete trigger</strong> removes it for good. A trigger that has already run cannot be deleted; pause it instead.",
+      "When a schedule stops by itself, its page says why and what to do. <strong>Reauthorize</strong> starts it again as you once you have fixed the cause."
+    ]
+  },
+  "words": {
+    "title": "What the words mean",
+    "items": [
+      "<strong>Active</strong> — it will run at its next time or event.",
+      "<strong>Paused</strong> — somebody paused it, or it passed its <strong>Stop after</strong> time.",
+      "<strong>Error</strong> — its last run failed; the page says why.",
+      "<strong>Needs reauthorization</strong> — it can no longer prove who it runs as, for example after a sign-in changed. Reauthorize it to resume."
+    ]
+  },
+  "good": {
+    "title": "Good to know",
+    "items": [
+      "A schedule runs as the person who set it up, with their access. If they leave the organization, the team or the channel, it stops and says so.",
+      "A scheduled run reports by exception. When there is nothing new, the agent may finish without posting.",
+      "Triggers on your Personal Assistant are yours alone and post only in your own conversation with it.",
+      "Built-in agents hold no triggers of their own; ask your Personal Assistant or one of your agents instead.",
+      "Workflows and batch jobs live beside triggers in <strong>Admin</strong> → <strong>Automations</strong>.",
+      "For conversations, approvals and stopping a run, see <conversations>working with an agent</conversations>."
+    ]
+  }
+}

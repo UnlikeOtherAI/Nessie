@@ -1,0 +1,58 @@
+{
+  "intro": "Jokaisella tiimillä on työtä, joka on selkeää, toistuvaa eikä kenenkään lempipuuhaa: aamun tarkistus, ensimmäinen vastaus, yhteenveto, seuranta. Nessiessä annat sen agentille — tekoälykollegalle, jolla on nimi, toimenkuva ja vain ne oikeudet, jotka annat — ja se tekee työn siellä, missä tiimisi jo puhuu.",
+  "channelDemo": {
+    "channel": "operaatiot",
+    "members": "8 ihmistä · 2 agenttia",
+    "person": "Jana Dvořák",
+    "agent": "Ops",
+    "ask": "tarkista eilisen myöhästyneet toimitukset ja luonnostele anteeksipyyntösähköpostit",
+    "reply": "Löysin 4. Luonnokset ovat valmiina lähetettäviksi.",
+    "chip": "Valmis ketjussa · 4 luonnosta hyväksyttäväksi"
+  },
+  "describe": {
+    "title": "Kuvaile työ, niin agentti on määritetty",
+    "text": "Avaa <strong>New agent</strong> ja kerro Agent Designerille omin sanoin, mitä tarvitset. Se kysyy, mitä sen vielä pitää tietää, ja täyttää keskustelun viereen luonnoksen — nimen, ohjeet, mallin, verkkoyhteyden, sen, ketkä voivat käyttää sitä. Muuta mitä haluat, paina <strong>Create agent</strong>, ja se on valmis töihin.",
+    "figureAlt": "Agent Designerin chat uuden Delivery Helper -agentin luonnoksen vieressä",
+    "link": "Vaihe vaiheelta: <guide>luo agentti</guide>."
+  },
+  "access": {
+    "title": "Vain ne oikeudet, jotka annat",
+    "text": "Agentti ei oletuksena yllä mihinkään Nessien omia työkaluja pidemmälle. Sinä kytket päälle sovellukset, joita se saa käyttää, saako se käyttää tiimin selainta, millä koneilla se saa työskennellä ja onko sillä sähköpostiosoite. Jokainen kytkin tallentuu painettaessa, ja <strong>Check access</strong> selittää tavallisin sanoin, mihin se yltää ja miksi.",
+    "figureAlt": "Agentin Access-välilehti, jossa on kytkin jokaiselle työkalulle ja sovellukselle",
+    "link": "Katso <guide>valitse, mitä se saa käyttää</guide> ja <browsers>selaimia käyttävät agentit</browsers>."
+  },
+  "where": {
+    "title": "Se työskentelee siellä, missä tiimisi työskentelee",
+    "text": "Kysy Personal Assistantiltasi omassa keskustelussasi, lähetä viesti suoraan agentille tai mainitse sellainen kanavalla. Vilkkaalla kanavalla se vastaa viestisi alla olevassa ketjussa, jotta pääkeskustelu pysyy luettavana. Jaetut agentit työskentelevät koko tiimille; yksityiset vain sinulle."
+  },
+  "control": {
+    "title": "Pysyt ohjaksissa sen työskennellessä",
+    "items": [
+      "<strong>Näe, mitä se tekee.</strong> Kupla näyttää agentin viimeisimmän ajatuksen; avaa se nähdäksesi jokaisen vaiheen.",
+      "<strong>Muuta suuntaa.</strong> Kirjoita työn aikana, niin se lukee viestisi seuraavassa vaiheessa aloittamatta alusta.",
+      "<strong>Pysäytä se.</strong> Yksi painike, kuplassa tai agentin sivulla.",
+      "<strong>Hyväksy se, mikä on tärkeää.</strong> Ennen sähköpostin lähettämistä tai muuta, mikä vaatii ihmisen, se kysyy kortilla keskustelussa. Yksi painallus päästää sen etenemään."
+    ],
+    "figureAlt": "Kaksi agenttia työskentelemässä keskustelussa, kummallakin viimeisin ajatus ja pysäytyspainike",
+    "link": "Katso <guide>työskentely agentin kanssa</guide>."
+  },
+  "automations": {
+    "title": "Se jatkaa, vaikka kukaan ei ole paikalla",
+    "text": "Aseta agentti aikataululle tai anna sen herätä, kun sähköposti saapuu, tehtävä siirtyy tai dokumentti tallennetaan. Tai kerro sille vain: ”joka arkipäivä yhdeksältä tarkista yhteinen postilaatikko ja kerro, mikä vaatii minua.” Tarkistus, jossa ei ole mitään uutta, muokkaa omaa tilariviään eikä täytä kanavaa.",
+    "link": "Katso <guide>liipaisimet ja automaatiot</guide>."
+  },
+  "approvalDemo": {
+    "ask": "Lähetetäänkö neljä anteeksipyyntösähköpostia eilisille myöhästyneille asiakkaille?",
+    "chip": "Jana hyväksyi · lähetetty"
+  },
+  "team": {
+    "title": "Erikoisagenttien tiimi, ei yksi agentti, joka tekee kaiken",
+    "text": "Koordinoiva agentti voi antaa osia työstä erikoisagenteille — tutkijalle, tarkastajalle, kirjoittajalle —, joilla kullakin on oma mallinsa, ohjeensa ja oikeutensa. Agent Designer voi suunnitella koko tiimin kanssasi ja näyttää sen kaaviona ennen kuin mitään tallennetaan. Agentit myös oppivat työssään, ja voit lukea, korjata tai unohtaa sen, mitä ne muistavat.",
+    "link": "Katso <guide>erikoisagenttien tiimit</guide> ja <memories>mitä se muistaa</memories>."
+  },
+  "start": {
+    "title": "Aloita yhdellä työllä",
+    "text": "Valitse yksi tehtävä, jota tiimisi toistaa joka viikko, ja anna se agentille. <agents>Agenttiopas</agents>, <conversations>työskentely agentin kanssa</conversations> ja <automations>liipaisimet ja automaatiot</automations> näyttävät jokaisen vaiheen.",
+    "cta": "Pyydä kutsu"
+  }
+}

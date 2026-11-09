@@ -1,0 +1,194 @@
+{
+  "intro": "Agen adalah rekan kerja AI dengan nama, instruksi, model, dan alat yang Anda izinkan. Anda yang menentukan apa yang dikerjakannya, apa yang boleh dipakainya, dan siapa yang boleh bekerja dengannya. Setelah itu ia bekerja di percakapan, kanal, dan proyek Anda, dan bertanya kepada seseorang sebelum melakukan hal yang membutuhkan persetujuan.",
+  "where": {
+    "title": "Di mana menemukannya",
+    "items": [
+      "<strong>Admin</strong> di bilah kiri → <strong>Agents</strong>. Daftarnya punya tiga tab: <strong>Mine</strong>, <strong>Shared</strong>, dan <strong>Built-in</strong>.",
+      "<strong>New agent</strong> di bagian atas daftar itu, atau menu <strong>Create</strong> → <strong>Agent</strong>, untuk membuat agen baru.",
+      "Pilih agen di daftar untuk membuka halamannya. <strong>Open conversation</strong> di halaman itu untuk berbicara dengannya."
+    ]
+  },
+  "kinds": {
+    "title": "Tiga jenis agen",
+    "items": [
+      "<strong>Personal Assistant Anda.</strong> Setiap orang punya satu. Percakapannya bersifat pribadi untuk Anda, dan di sana ia bekerja dengan izin Anda: dokumen, akun, dan proyek Anda.",
+      "<strong>Agen bawaan.</strong> Ditandai <strong>Provided by Nessie</strong> dan sama di setiap tim. Masing-masing punya percakapan pribadi dengan Anda, bekerja dengan izin Anda di sana, dan hanya berubah saat Nessie diperbarui.",
+      "<strong>Agen buatan Anda sendiri.</strong> Agen yang dibuat tim Anda. Agen pribadi muncul di <strong>Mine</strong>; agen bersama muncul di <strong>Shared</strong>."
+    ],
+    "builtInIntro": "Agen bawaan adalah:",
+    "builtIn": [
+      "<strong>Agent Designer</strong> — merancang dan menyiapkan agen serta tim agen bersama Anda.",
+      "<strong>Delivery Manager</strong> — memimpin hasil yang diminta lewat perencanaan, pekerjaan spesialis, pemeriksaan, dan pengiriman.",
+      "<strong>Project Manager</strong> — mengatur papan proyek dan menentukan agen mana yang mengerjakan tiket serta bagaimana caranya.",
+      "<strong>Dashboard Designer</strong> — membuat dasbor dari data Anda.",
+      "<strong>CFO</strong> — membangun ulang dan menjaga pembukuan perusahaan dari catatan aslinya, sebagai draf atau secara lengkap.",
+      "<strong>Wireframe Designer</strong> — mengedit wireframe yang bisa diklik."
+    ]
+  },
+  "designer": {
+    "title": "Membuat agen dengan Agent Designer",
+    "intro": "Cara tercepat adalah menjelaskan agennya dan membiarkan Agent Designer menyiapkannya.",
+    "steps": [
+      "Buka <strong>Admin</strong> → <strong>Agents</strong> → <strong>New agent</strong>. Tab <strong>Create</strong> terbuka.",
+      "Di chat, jelaskan agen itu dengan kata-kata Anda sendiri: untuk apa, dengan siapa ia bekerja, dan apa yang tidak boleh dilakukannya.",
+      "Agent Designer menanyakan apa lagi yang perlu diketahuinya dan mengisi <strong>Draft</strong> di samping chat: nama, peran, instruksi, model, akses web, dan siapa yang boleh memakainya.",
+      "Ubah apa pun di draf dengan <strong>Edit details</strong>, atau lanjutkan mengobrol. <strong>Start over</strong> mengosongkannya.",
+      "Tekan <strong>Create agent</strong>. Halamannya terbuka, dan agen siap bekerja."
+    ],
+    "continue": "<strong>Continue in chat</strong> memindahkan percakapan ke percakapan Anda sendiri dengan Agent Designer, lengkap dengan draf tadi. Di sana ia juga bisa menyiapkan beberapa agen yang bekerja sama dan menunjukkan rencananya sebelum apa pun disimpan.",
+    "figureAlt": "New agent di tab Create: chat Agent Designer di satu sisi dan draf agen di sisi lain",
+    "figureCaption": "New agent → Create. Draf terisi saat Anda menjelaskan agennya.",
+    "phoneAlt": "New agent di ponsel, dengan chat Agent Designer"
+  },
+  "advanced": {
+    "title": "Atur setiap opsi sendiri",
+    "steps": [
+      "Buka <strong>New agent</strong> dan pilih tab <strong>Advanced</strong>.",
+      "Di bawah <strong>Identity</strong>, isi <strong>Name</strong> dan <strong>Short description</strong>, yang ditampilkan di samping namanya.",
+      "Di bawah <strong>What it does</strong>, tulis <strong>Instructions</strong>: untuk apa agen itu dan bagaimana ia harus bekerja.",
+      "Di bawah <strong>Model</strong>, pilih seberapa mampu agen itu.",
+      "Di bawah <strong>Access</strong>, aktifkan <strong>Shared with the team</strong> agar tim bisa memakai agen itu di kanal, atau biarkan nonaktif agar hanya Anda yang bisa memakainya.",
+      "Di bawah <strong>Tools and apps</strong>, nonaktifkan apa pun yang tidak boleh dipakainya, lalu tekan <strong>Create agent</strong>."
+    ],
+    "note": "Alat bawaan aktif sejak awal kecuali Anda menonaktifkannya; aplikasi yang terhubung dan alat yang dilindungi mulai dalam keadaan nonaktif."
+  },
+  "page": {
+    "title": "Halaman agen",
+    "intro": "Semua tentang satu agen ada di halamannya, dalam tab. Orang yang mengelola agen mengedit langsung di tempat, dan setiap perubahan tersimpan saat dibuat; orang lain melihat tab yang sama dalam mode baca saja.",
+    "items": [
+      "<strong>About</strong> — apa agen itu, di mana ia bekerja, siapa yang mengelolanya, dan apa pun yang perlu perhatian.",
+      "<strong>Instructions</strong> — instruksinya, cara ia berbicara dengan orang, daftar periksanya, dan dokumennya.",
+      "<strong>Memories</strong> — apa yang telah dipelajarinya, yang bisa Anda koreksi atau lupakan.",
+      "<strong>Skills</strong> — keterampilan yang memandu cara kerjanya.",
+      "<strong>Access</strong> — alat, aplikasi, browser, dan alamat email yang boleh dipakainya.",
+      "<strong>To-dos</strong> — daftar periksa yang bisa dipakai ulang dan dikerjakannya, bila to-do diaktifkan.",
+      "<strong>Sub-agents</strong> — spesialis yang bisa diberi pekerjaan olehnya.",
+      "<strong>Schedule</strong> — semua yang membangunkannya dengan sendirinya. Lihat <automations>pemicu dan otomatisasi</automations>.",
+      "<strong>Activity</strong> — percakapannya, apa yang sedang dikerjakannya sekarang, proses yang gagal, dan kotak suratnya.",
+      "<strong>Settings</strong> — nama, model, suara telepon, kepemilikan, dan penghapusan."
+    ],
+    "header": "Di bagian atas halaman, <strong>Open conversation</strong> untuk berbicara dengan agen dan <strong>Publish to the Agent Store</strong> untuk menawarkan salinannya kepada orang lain. Pada agen yang tidak bisa Anda ubah, <strong>Create a copy you own</strong> membuat salinan milik Anda sendiri untuk disesuaikan.",
+    "figureAlt": "Halaman agen di tab About, dengan deretan tab dari About sampai Settings",
+    "figureCaption": "Halaman agen. Setiap tab adalah satu bagian dari penyiapannya."
+  },
+  "instructions": {
+    "title": "Beri tahu apa yang harus dikerjakan",
+    "items": [
+      "<strong>Instructions</strong> adalah titik awal setiap proses. Tulis untuk apa agen itu, bagaimana ia harus bekerja, dan kapan ia harus bertanya. Instruksi disimpan sebagai dokumen <code>AGENTS.md</code> milik agen.",
+      "<strong>More options</strong> di bawah instruksi berisi <strong>Voice and manner</strong>: cara agen berbicara dengan orang (pilih gaya seperti <strong>Brief and direct</strong>, lalu sunting kata-katanya) dan suara yang dipakainya saat menelepon. Gaya kerjanya disimpan di <code>personality.md</code>.",
+      "<strong>Its documents</strong> adalah ruang dokumen milik agen sendiri. Taruh bahan acuan di sana, dan agen membacanya saat bekerja. Sebuah dokumen bisa dibagikan lebih terbatas daripada agennya.",
+      "Jangan taruh rahasia di instruksi atau dokumen: siapa pun yang bisa membaca dokumen agen bisa membacanya."
+    ]
+  },
+  "access": {
+    "title": "Pilih apa yang boleh dipakainya",
+    "intro": "Buka tab <strong>Access</strong> milik agen. Setiap sakelar tersimpan saat Anda menekannya, dan sakelar milik sebuah bagian mengaktifkan atau menonaktifkan seluruh bagian itu.",
+    "items": [
+      "<strong>Tools and apps</strong> — alat bawaan Nessie, seperti pencarian web, dokumen, dan tiket, serta aplikasi yang telah dihubungkan tim Anda.",
+      "<strong>Cloud browser</strong> — memungkinkan agen memakai situs web di browser tim. Pemilik atau admin organisasi yang mengaktifkannya. Lihat <browsers>agen dengan browser</browsers>.",
+      "<strong>Email</strong> — memberi agen alamat email sendiri.",
+      "<strong>Computers, apps and research</strong> — komputer mana yang boleh dipakainya dipilih di tab <strong>Agents</strong> setiap komputer, aplikasi terhubung mana di <strong>Agents with access</strong> setiap aplikasi, dan riset di halaman layanan riset. Setiap baris menautkan ke sana."
+    ],
+    "check": "<strong>Check access</strong> menjelaskan dengan kata-kata sederhana apa yang bisa dijangkau agen dan mengapa.",
+    "protected": "Cloud browser, proyek, dan alat terlindungi lainnya hanya bisa diberikan oleh pemilik atau admin organisasi.",
+    "figureAlt": "Tab Access milik agen, dengan sakelar untuk alat dan aplikasi terhubungnya",
+    "figureCaption": "Access: setiap sakelar tersimpan saat Anda menekannya."
+  },
+  "email": {
+    "title": "Beri alamat email",
+    "steps": [
+      "Di tab <strong>Access</strong> milik agen, buka <strong>Email</strong>.",
+      "Ketik <strong>Name before the @</strong>. Nessie memberi tahu apakah statusnya <strong>Available</strong> atau <strong>Taken</strong>.",
+      "Aktifkan <strong>Can write emails for you to send</strong> jika agen boleh menyusun draf balasan. Anda menekan <strong>Send</strong> untuk setiap email.",
+      "Baca emailnya lewat <strong>Activity</strong> → <strong>Open its mail</strong>, atau <strong>Open inbox</strong>. Email yang dipindahkan ke <strong>Spam</strong> dihapus setelah tujuh hari; <strong>Restore to Inbox</strong> mengembalikannya."
+    ],
+    "note": "Email bergantung pada cara Nessie Anda disiapkan. Jika belum tersedia, tab itu menampilkan <strong>Email is not available here yet.</strong>"
+  },
+  "phone": {
+    "title": "Suaranya di telepon",
+    "text": "<strong>Settings</strong> → <strong>Telephone voice</strong> memilih model dan suara yang dipakai agen saat menelepon. Nomor telepon tim sendiri diatur di Clients; lihat <crm>nomor telepon dan kanal pelanggan</crm>."
+  },
+  "model": {
+    "title": "Pilih modelnya",
+    "steps": [
+      "Buka tab <strong>Settings</strong> milik agen dan masuk ke <strong>Model</strong>.",
+      "Di bawah <strong>How capable should it be?</strong>, pilih satu tingkat. Masing-masing menunjukkan kira-kira berapa balasan atau tugas yang lebih panjang yang bisa dibeli dengan sejumlah kredit; tingkat yang lebih mampu berpikir lebih keras dan lebih mahal untuk pekerjaan yang sama.",
+      "Buka <strong>More options</strong> untuk model yang tepat, <strong>Effort</strong> (seberapa keras model berpikir), dan <strong>Working context</strong>, yang bisa membiarkan agen memutuskan apa yang perlu diingat pada tugas panjang."
+    ],
+    "notes": [
+      "Model mana yang ditawarkan organisasi Anda dipilih di <strong>Admin</strong> → <strong>AI models</strong>. Model yang tidak bisa Anda temukan belum diaktifkan di sana.",
+      "Untuk menjalankan agen dengan paket AI yang sudah Anda bayar, hubungkan di <strong>Connected accounts</strong>. Agen juga bisa berjalan di model pada komputer Anda sendiri; lihat <computers>Nessie Computer</computers>.",
+      "Jika model sebuah agen tidak lagi tersedia, tab About-nya menyatakan hal itu, dan ia tidak memulai pekerjaan baru sampai Anda memilih model lain."
+    ]
+  },
+  "sharing": {
+    "title": "Siapa yang bisa memakainya dan siapa yang bisa mengubahnya",
+    "items": [
+      "<strong>Private</strong> — hanya Anda yang bisa melihat dan mengirim pesan ke agen, dan agen hanya bekerja di percakapan pribadi Anda dengannya.",
+      "<strong>Shared</strong> — agen bisa bekerja di kanal bersama. Orang yang bisa melihat kanal itu bisa menemukannya; orang yang bisa mengirim pesan di sana bisa memanggilnya. Tambahkan ke kanal dari <strong>Details</strong> → <strong>Agents</strong> milik kanal.",
+      "Apakah agen bersifat pribadi atau bersama dipilih saat dibuat dan tidak bisa diubah sesudahnya."
+    ],
+    "ownershipIntro": "<strong>Settings</strong> → <strong>Ownership</strong> menyatakan siapa yang mengelola agen:",
+    "ownership": [
+      "<strong>Owned by you</strong> — Anda, serta pemilik dan admin organisasi, bisa mengubahnya.",
+      "<strong>Transfer ownership to team</strong> — semua orang yang bisa menjangkau agen lewat kanal kemudian bisa mengedit instruksi, model, alat, dan batasnya. Statusnya tampil sebagai <strong>Team-owned</strong>.",
+      "<strong>Take ownership</strong> — menjadikan agen milik tim kembali milik Anda, sehingga hanya Anda serta pemilik dan admin organisasi yang bisa mengeditnya."
+    ],
+    "store": "Untuk memberi tim lain sebuah salinan, publikasikan di <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). Publikasi membuat salinan yang sudah disiapkan: siapa pun yang memasangnya mendapat agen mandiri miliknya sendiri, sementara agen Anda dan aksesnya tetap milik Anda.",
+    "figureAlt": "Tab Settings milik agen: nama, deskripsi singkat, tingkat model, dan suara telepon",
+    "figureCaption": "Settings: siapa agen itu dan apa yang menjalankannya."
+  },
+  "memories": {
+    "title": "Apa yang diingatnya",
+    "intro": "Agen belajar sambil bekerja: bagaimana Anda ingin disapa, langkah-langkah pekerjaan yang mereka lakukan dengan baik, fakta tentang pekerjaan Anda. Tab <strong>Memories</strong> menampilkan apa yang telah dipelajari agen.",
+    "items": [
+      "<strong>Yours</strong> berisi cara Anda ingin diperlakukan dan apa yang dipelajari agen bersama Anda. <strong>Shared with the team</strong> berisi apa yang disimpannya untuk semua orang.",
+      "Pilih satu ingatan untuk melihat di mana ingatan itu dipelajari. <strong>Correct</strong> menyimpan koreksi Anda sebagai draf, dan versi yang dipakai tetap dipakai sampai saat itu. <strong>Forget</strong> menghapusnya untuk semua orang yang ingatan itu disimpan baginya.",
+      "Sakelar <strong>Keep memories for this agent</strong> menghentikan agen belajar. Ingatan yang ada tetap bisa dibaca, jadi Anda masih bisa melupakannya."
+    ],
+    "note": "Anda hanya melihat ingatan yang dipelajari di tempat yang bisa Anda buka. Ingatan membutuhkan layanan memori, yang dihubungkan oleh pemilik organisasi.",
+    "figureAlt": "Tab Memories milik agen, dengan satu ingatan terbuka di samping daftar",
+    "figureCaption": "Memories: baca, koreksi, atau lupakan apa yang dipelajari agen."
+  },
+  "specialists": {
+    "title": "Beri tim spesialis",
+    "intro": "Agen bisa menyerahkan bagian dari suatu pekerjaan kepada agen lain: peneliti, peninjau, penulis. Setiap spesialis adalah agen biasa dengan model, instruksi, dan akses sendiri.",
+    "steps": [
+      "Buka tab <strong>Sub-agents</strong> milik agen koordinator.",
+      "Tekan <strong>Add specialist</strong> dan pilih agennya di bawah <strong>Choose an agent</strong>.",
+      "Di bawah <strong>Responsibility</strong>, tulis kapan spesialis ini perlu dimintai tolong, apa yang harus dikembalikannya, dan bagaimana koordinator memeriksanya.",
+      "Tekan <strong>Add specialist</strong>. Nanti, nonaktifkan <strong>Available for delegation</strong> agar berhenti menyerahkan pekerjaan kepadanya, atau <strong>Remove</strong> dari tim."
+    ],
+    "notes": [
+      "Agent Designer bisa merancang seluruh tim bersama Anda di percakapannya, dan menampilkan diagramnya sebelum menyimpan.",
+      "Koordinator tidak pernah meminjamkan aksesnya sendiri. Setiap spesialis bekerja dengan penyiapannya sendiri dan akses orang yang meminta.",
+      "Untuk satu pekerjaan, agen juga bisa memulai pembantu sementara. Pembantu muncul di <strong>Activity</strong> → <strong>Helpers it started</strong> dan tidak pernah disimpan ke tim.",
+      "Saat pekerjaan berjalan, pilih pekerjaan itu di diagram untuk melihat cabangnya; <strong>Stop job</strong> menghentikannya."
+    ],
+    "figureAlt": "Tim spesialis digambar sebagai diagram: agen koordinator dengan manajer proyek, peneliti, dan peninjau",
+    "figureCaption": "Tim ditampilkan sebagai diagram sebelum disimpan."
+  },
+  "delete": {
+    "title": "Menghapus agen",
+    "text": "<strong>Settings</strong> → <strong>Delete this agent</strong> → <strong>Delete agent</strong>. Agen dikeluarkan dari setiap kanal, jadwalnya dihapus, dan proses yang sedang berjalan dibatalkan. Pekerjaan sebelumnya tetap ada dalam catatan."
+  },
+  "words": {
+    "title": "Arti istilah-istilahnya",
+    "items": [
+      "<strong>Provided by Nessie</strong> — agen bawaan. Anda bisa membaca halamannya, tetapi penyiapannya hanya berubah saat Nessie diperbarui.",
+      "<strong>Private</strong> / <strong>Shared</strong> — siapa yang bisa melihat dan memakai agen.",
+      "<strong>Owned by you</strong> / <strong>Team-owned</strong> — siapa yang bisa mengubahnya.",
+      "<strong>Helper</strong> — agen sementara yang dimulai agen lain untuk sebagian pekerjaannya.",
+      "<strong>Needs attention</strong> — di tab About: ada yang menghalangi agen bekerja sebagaimana mestinya, seperti model yang tidak lagi ditawarkan atau jadwal yang berhenti. Ada tautan ke perbaikannya."
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "Agen milik satu tim. Tim lain di organisasi Anda tidak pernah melihatnya, percakapannya, atau dokumennya.",
+      "Tidak ada orang lain yang melihat agen pribadi Anda, termasuk pemilik dan admin organisasi.",
+      "Setiap email yang ditulis agen menunggu seseorang menekan <strong>Send</strong>.",
+      "Untuk berbicara dengan agen, mengarahkan pekerjaannya, dan menjawab pertanyaannya, lihat <conversations>bekerja dengan agen</conversations>."
+    ]
+  }
+}

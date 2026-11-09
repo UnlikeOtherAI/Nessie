@@ -1,0 +1,110 @@
+{
+  "intro": "Met een agent werk je zoals met een collega: je vraagt het in een gesprek of kanaal, hij doet het werk en antwoordt daar. Terwijl hij bezig is, kun je meekijken, iets toevoegen wat hij moet weten, of hem stoppen. Heeft hij een beslissing nodig, dan vraagt hij het je op een kaart.",
+  "where": {
+    "title": "Waar je het vindt",
+    "items": [
+      "<strong>Personal Assistant</strong> in het linkermenu is het gesprek met je eigen assistent.",
+      "Elke agent met wie je praat, heeft zijn gesprekken onder zijn naam in het menu. <strong>New conversation</strong> start een nieuw gesprek.",
+      "Op de pagina van een agent: <strong>Open conversation</strong>.",
+      "In een kanaal typ je <strong>@</strong> en de naam van de agent."
+    ]
+  },
+  "start": {
+    "title": "Een gesprek beginnen",
+    "steps": [
+      "Open de agent via het menu, of kies <strong>Open conversation</strong> op zijn pagina.",
+      "Kies een eerder gesprek, of kies <strong>New conversation</strong>. Elk gesprek heeft zijn eigen context, dus begin bij een nieuw onderwerp het best een nieuw gesprek.",
+      "Schrijf wat je nodig hebt, zoals je het aan een collega zou vragen, en voeg bestanden toe als die helpen. <strong>Try asking</strong> geeft in een leeg gesprek een paar ideeën.",
+      "De agent antwoordt in het gesprek. Zijn status staat in de lijst naast elk gesprek."
+    ]
+  },
+  "channels": {
+    "title": "Agents in een kanaal",
+    "items": [
+      "Voeg een gedeelde agent toe aan een kanaal via <strong>Details</strong> → <strong>Agents</strong> van het kanaal. Privéagents werken alleen in het privégesprek van hun eigenaar.",
+      "Noem de agent met <strong>@</strong> om hem iets te vragen. In een kanaal met andere mensen antwoordt hij in de antwoordthread onder je bericht, zodat de hoofdchat leesbaar blijft; in een gesprek met alleen jou antwoordt hij in de hoofdchat.",
+      "Terwijl hij aan een bericht werkt, krijgt dat bericht een 👀-reactie.",
+      "Zonder vermelding beoordeelt Jev, het beslismodel van Nessie, of een bericht überhaupt een agent nodig heeft. <strong>Details</strong> → <strong>How agents respond</strong> stelt die keuzes in voor het kanaal: welke reacties agents mogen gebruiken en welke beslissingen tot vervolgwerk leiden."
+    ]
+  },
+  "watch": {
+    "title": "Zie hem werken",
+    "text": "Terwijl een agent werkt, toont een bubbel aan het eind van het gesprek zijn naam en zijn laatste gedachte. Selecteer die om het denkproces te openen: elke stap, tool en elk resultaat tot nu toe. De pagina van de agent toont hetzelfde onder <strong>Activity</strong> → <strong>Right now</strong>.",
+    "figureAlt": "Twee agents aan het werk: elke bubbel toont de naam van de agent, zijn laatste gedachte en knoppen voor pauzeren en stoppen",
+    "figureCaption": "De bubbel van een werkende agent, met pauzeren en stoppen."
+  },
+  "steer": {
+    "title": "Bijsturen terwijl hij werkt",
+    "steps": [
+      "Typ in het gesprek terwijl de agent nog bezig is. Het berichtvak zegt <strong>it reads this at its next step</strong>.",
+      "Verstuur het. De agent pakt je bericht op vóór zijn volgende stap en past zich aan, zonder opnieuw te beginnen.",
+      "Wil je iets alleen tegen de agent zeggen, schrijf dan in zijn denkproces. Dat bericht wordt <strong>kept in its thought process</strong> in plaats van in het gesprek geplaatst, en je ziet waar de agent het las."
+    ],
+    "notes": [
+      "Kan de agent halverwege een uitvoering geen bericht aannemen, dan staat er in het vak in plaats daarvan <strong>it will see this after it finishes</strong>.",
+      "Eindigt de uitvoering voordat hij een bericht uit het denkproces las, dan krijgt het bericht de markering <strong>didn’t read this</strong>. Stuur het opnieuw als het nog van belang is."
+    ]
+  },
+  "stop": {
+    "title": "Een uitvoering stoppen",
+    "steps": [
+      "Druk op de stopknop op de bubbel van de agent in het gesprek of de antwoordthread, of op zijn status op de pagina van de agent. De bubbel heeft ook een pauzeknop.",
+      "Er staat <strong>Stopping…</strong> terwijl de agent de stap afmaakt waar hij mee bezig is. Hij stopt op een veilig punt, niet midden in een handeling.",
+      "Wat hij al deed, blijft in het gesprek staan. Biedt de melding van een gestopte of gepauzeerde uitvoering <strong>Continue</strong> aan, dan gaat de agent verder waar hij stopte."
+    ],
+    "document": "Schrijft een agent live aan een document, dan heeft het document een eigen <strong>Stop</strong>: <strong>Stop — nothing is saved</strong>. <strong>Hide</strong> laat hem op de achtergrond verder schrijven."
+  },
+  "approvals": {
+    "title": "Beantwoord wat hij vraagt",
+    "intro": "Vóór een handeling waarvoor een mens nodig is, stopt de agent en plaatst hij een kaart in het gesprek waarin hij werkt. De kaart zegt wat hij wil doen en waarom.",
+    "steps": [
+      "Lees de kaart. <strong>Show the details</strong> opent de volledige e-mail, reactie of wijziging die hij wil maken.",
+      "Kies <strong>Approve</strong>, of <strong>Send</strong> bij een e-mail, om hem door te laten gaan. De agent gaat verder waar hij stopte.",
+      "Kies <strong>Cancel</strong> om te weigeren. De agent voert die handeling niet uit."
+    ],
+    "notes": [
+      "Elke kaart wordt één keer beantwoord. Een kaart die niemand beantwoordt, verloopt en er gebeurt niets.",
+      "Sommige kaarten bieden meer dan één antwoord. Het voorstel van de Agent Designer heeft bijvoorbeeld <strong>Accept</strong>, <strong>Edit</strong> en <strong>Decline</strong>.",
+      "Moet jij goedkeuren maar kun je dat gesprek niet zien, dan komt de kaart ook in het gesprek met je Personal Assistant.",
+      "Bij e-mail vanuit je eigen Gmail slaat <strong>Approve, and don’t ask again</strong> of <strong>Stop asking before sending email</strong> (<strong>for today</strong>, <strong>for 30 days</strong> of <strong>until I turn it off</strong>) een regel op. Je kunt die intrekken in <strong>Connected accounts</strong>. Hij geldt nooit voor een schema of automatisering.",
+      "Er is geen aparte lijst met goedkeuringen. Ze staan altijd in het gesprek waar ze vandaan komen."
+    ],
+    "figureAlt": "Een kaart van de Agent Designer met het voorstel voor een salesagent, met Accept, Edit en Decline",
+    "figureCaption": "Een kaart is de vraag en het antwoord op één plek."
+  },
+  "cards": {
+    "title": "Kaarten en beveiligde invoer",
+    "items": [
+      "Agents gebruiken kaarten voor alles wat jij moet beslissen of invullen: een e-mailconcept om te versturen, een keuze tussen opties, een plan om goed te keuren.",
+      "Een knop op een kaart indrukken plaatst een gewoon bericht van jou in het gesprek, zodat iedereen kan zien wat er is besloten en door wie.",
+      "Heeft een website of dienst een wachtwoord of code nodig, dan plaatst de agent een kaart voor beveiligde invoer. Wat je typt, gaat rechtstreeks naar waar het nodig is; de agent ziet het nooit en het komt nooit in het gesprek."
+    ]
+  },
+  "failures": {
+    "title": "Als er iets misgaat",
+    "items": [
+      "Mislukt een uitvoering, dan zegt de agent in het gesprek waarom, in gewone woorden: een model dat het druk heeft, een inlogsleutel die moet worden vernieuwd, een gesprek dat te lang is voor zijn model.",
+      "De pagina van de agent toont ze onder <strong>Activity</strong> → <strong>Runs that failed</strong>.",
+      "Bij de meeste fouten staat wie ze kan oplossen. Vraag het opnieuw zodra het is opgelost."
+    ]
+  },
+  "words": {
+    "title": "Wat de woorden betekenen",
+    "items": [
+      "<strong>Running</strong> — de agent is nu aan het werk.",
+      "<strong>Queued</strong> — hij begint zodra hij kan.",
+      "<strong>Waiting for approval</strong> — hij heeft een kaart geplaatst en wacht op een mens.",
+      "<strong>Needs a reply</strong> — hij heeft je een vraag gesteld.",
+      "<strong>Done</strong>, <strong>Failed</strong>, <strong>Cancelled</strong> — hoe de laatste uitvoering eindigde."
+    ]
+  },
+  "good": {
+    "title": "Goed om te weten",
+    "items": [
+      "Je gesprek met je Personal Assistant, of met een ingebouwde agent, is privé voor jou en daar werkt de agent met jouw rechten.",
+      "Agents antwoorden zo lang als een collega zou doen. Vraag om meer detail en je krijgt het.",
+      "Een agent kan werk voor later inplannen als je dat vraagt; zie <automations>triggers en automatiseringen</automations>.",
+      "Om een agent, zijn tools en zijn model in te richten, zie <agents>agents</agents>."
+    ]
+  }
+}

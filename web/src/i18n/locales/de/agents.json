@@ -1,0 +1,58 @@
+{
+  "intro": "Jedes Team hat Arbeit, die klar umrissen ist, sich wiederholt und die niemand gern macht: die Morgenprüfung, die erste Antwort, die Zusammenfassung, das Nachfassen. In Nessie übergeben Sie sie einem Agenten – einem KI-Kollegen mit Namen, Stellenbeschreibung und genau dem Zugriff, den Sie ihm geben –, und er erledigt sie dort, wo Ihr Team ohnehin spricht.",
+  "channelDemo": {
+    "channel": "betrieb",
+    "members": "8 Personen · 2 Agenten",
+    "person": "Jana Dvořák",
+    "agent": "Ops",
+    "ask": "prüfe die verspäteten Lieferungen von gestern und entwirf die Entschuldigungs-E-Mails",
+    "reply": "4 gefunden. Die Entwürfe liegen zum Senden bereit.",
+    "chip": "Im Thread erledigt · 4 Entwürfe zur Genehmigung"
+  },
+  "describe": {
+    "title": "Beschreiben Sie die Aufgabe, und der Agent ist eingerichtet",
+    "text": "Öffnen Sie <strong>Neuer Agent</strong> und sagen Sie dem Agenten-Designer in eigenen Worten, was Sie brauchen. Er fragt nach, was er noch wissen muss, und füllt neben dem Chat einen Entwurf aus – Name, Anweisungen, Modell, Webzugriff, wer ihn nutzen darf. Ändern Sie, was Sie möchten, klicken Sie auf <strong>Agenten erstellen</strong>, und er ist einsatzbereit.",
+    "figureAlt": "Der Chat des Agenten-Designers neben dem Entwurf eines neuen Agenten namens Delivery Helper",
+    "link": "Schritt für Schritt: <guide>einen Agenten erstellen</guide>."
+  },
+  "access": {
+    "title": "Nur der Zugriff, den Sie ihm geben",
+    "text": "Ein Agent erreicht standardmäßig nichts außer den eigenen Tools von Nessie. Sie schalten ein, welche Apps er nutzen darf, ob er den Browser des Teams nutzen darf, an welchen Computern er arbeiten darf und ob er eine E-Mail-Adresse hat. Jeder Schalter speichert sofort beim Umlegen, und <strong>Zugriff prüfen</strong> erklärt in einfachen Worten, worauf er zugreifen kann und warum.",
+    "figureAlt": "Der Tab „Zugang“ eines Agenten mit einem Schalter für jedes Tool und jede App",
+    "link": "Siehe <guide>festlegen, was er nutzen darf</guide> und <browsers>Agenten mit Browser</browsers>."
+  },
+  "where": {
+    "title": "Er arbeitet dort, wo Ihr Team arbeitet",
+    "text": "Fragen Sie Ihren Persönlichen Assistenten in Ihrer eigenen Unterhaltung, schreiben Sie einem Agenten direkt oder erwähnen Sie einen in einem Kanal. In einem belebten Kanal antwortet er im Thread unter Ihrer Nachricht, damit der Hauptchat lesbar bleibt. Geteilte Agenten arbeiten für das ganze Team, private nur für Sie."
+  },
+  "control": {
+    "title": "Sie behalten die Kontrolle, während er arbeitet",
+    "items": [
+      "<strong>Sehen, was er tut.</strong> Eine Blase zeigt den letzten Gedanken des Agenten; öffnen Sie sie, um jeden Schritt zu sehen.",
+      "<strong>Den Kurs ändern.</strong> Schreiben Sie, während er arbeitet, und er liest Ihre Nachricht beim nächsten Schritt, statt von vorn zu beginnen.",
+      "<strong>Ihn stoppen.</strong> Eine Schaltfläche, an der Blase oder auf der Seite des Agenten.",
+      "<strong>Genehmigen, was zählt.</strong> Bevor er eine E-Mail sendet oder etwas anderes tut, das eine Person braucht, fragt er auf einer Karte in der Unterhaltung. Ein Klick lässt ihn weitermachen."
+    ],
+    "figureAlt": "Zwei Agenten bei der Arbeit in einer Unterhaltung, jeder mit seinem letzten Gedanken und einer Stopp-Schaltfläche",
+    "link": "Siehe <guide>Arbeiten mit einem Agenten</guide>."
+  },
+  "automations": {
+    "title": "Er macht weiter, wenn niemand da ist",
+    "text": "Setzen Sie einen Agenten auf einen Zeitplan oder lassen Sie ihn aufwachen, wenn eine E-Mail eingeht, ein Ticket wandert oder ein Dokument gespeichert wird. Oder sagen Sie es ihm einfach: „Prüfe jeden Werktag um neun das gemeinsame Postfach und sag mir, was mich braucht.“ Eine Prüfung ohne Neuigkeiten bearbeitet ihre eigene Statuszeile, statt den Kanal vollzuschreiben.",
+    "link": "Siehe <guide>Auslöser und Automatisierungen</guide>."
+  },
+  "approvalDemo": {
+    "ask": "Die vier Entschuldigungs-E-Mails an die Kunden mit den gestrigen Verspätungen senden?",
+    "chip": "Von Jana genehmigt · gesendet"
+  },
+  "team": {
+    "title": "Ein Team von Spezialisten statt eines Agenten, der alles macht",
+    "text": "Ein koordinierender Agent kann Teile einer Aufgabe an Spezialisten übergeben – eine Rechercheurin, einen Prüfer, eine Texterin –, jeder mit eigenem Modell, eigenen Anweisungen und eigenem Zugriff. Der Agenten-Designer kann das ganze Team mit Ihnen entwerfen und zeigt es als Diagramm, bevor etwas gespeichert wird. Agenten lernen auch bei der Arbeit, und Sie können lesen, korrigieren oder vergessen lassen, woran sie sich erinnern.",
+    "link": "Siehe <guide>ihm ein Team von Spezialisten geben</guide> und <memories>woran er sich erinnert</memories>."
+  },
+  "start": {
+    "title": "Beginnen Sie mit einer Aufgabe",
+    "text": "Wählen Sie eine Aufgabe, die Ihr Team jede Woche wiederholt, und geben Sie sie einem Agenten. Die <agents>Anleitung zu Agenten</agents>, <conversations>Arbeiten mit einem Agenten</conversations> und <automations>Auslöser und Automatisierungen</automations> zeigen jeden Schritt.",
+    "cta": "Einladung anfordern"
+  }
+}

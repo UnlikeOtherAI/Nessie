@@ -1,0 +1,85 @@
+{
+  "intro": "Pemicu membangunkan agen tanpa ada yang memintanya: setiap hari kerja pukul sembilan, setiap lima belas menit, saat email masuk, saat tiket dipindahkan ke kolom tertentu, atau saat dokumen disimpan. Agen mengerjakan tugasnya, memposting temuannya di tempat yang Anda pilih, dan diam bila tidak ada yang baru.",
+  "where": {
+    "title": "Di mana menemukannya",
+    "items": [
+      "<strong>Minta di percakapan.</strong> Beri tahu agen apa yang harus dikerjakan dan kapan — “setiap Senin pukul 8:00, ringkas tiket minggu lalu” — dan ia menyimpan jadwalnya sendiri.",
+      "Halaman agen → <strong>Schedule</strong> → <strong>New trigger</strong>: semua yang membangunkan agen ini.",
+      "<strong>Admin</strong> → <strong>Automations</strong> → <strong>Schedules and triggers</strong>: setiap pemicu di tim, dengan filter menurut agen, proyek, jenis, dan status.",
+      "Percakapan <strong>Personal Assistant</strong> Anda → <strong>Triggers</strong>: pemicu yang Anda siapkan untuk asisten Anda sendiri. Hanya Anda yang melihatnya.",
+      "Pengaturan kolom papan proyek, folder dokumen, dan pengaturan email sebuah kotak surat menawarkan pemicu yang sesuai di sana: perubahan tiket, perubahan dokumen, dan email diterima."
+    ]
+  },
+  "before": {
+    "title": "Sebelum mulai",
+    "items": [
+      "Pemicu pada agen bersama disiapkan dan diubah oleh pemilik atau admin organisasi. Siapa pun bisa meminta agen di percakapan untuk menjadwalkan sesuatu baginya.",
+      "Agen harus sudah ada di kanal tempat pemicu memposting. Pemicu tiket dan dokumen memposting ke kanal proyek publik, sehingga semua orang yang bisa membaca pekerjaannya bisa membaca utas agen tentang pekerjaan itu."
+    ]
+  },
+  "types": {
+    "title": "Apa yang bisa membangunkan agen",
+    "items": [
+      "<strong>Schedule</strong> — sekali pada waktu tertentu, atau pada jadwal berulang seperti <strong>Weekdays 9:00</strong>, dalam zona waktu yang Anda pilih.",
+      "<strong>Interval</strong> — setiap sekian menit, dari proses pertama yang Anda pilih, dan bila perlu sampai waktu <strong>Stop after</strong>.",
+      "<strong>Event</strong> — saat sesuatu terjadi di Nessie, seperti tugas berganti status, alur kerja selesai, komentar baru di Halaman Facebook atau akun Instagram tim, atau penerima membuka buletin.",
+      "<strong>Webhook</strong> — saat layanan lain memanggil Nessie dengan kunci milik pemicu ini.",
+      "<strong>Ticket change</strong> — saat seseorang memindahkan tiket ke kolom mulai kerja. Setiap tiket mendapat utas kerjanya sendiri.",
+      "<strong>Document change</strong> — setelah seseorang menyimpan dokumen proyek yang dipantau agen. Agen meninjau perubahannya di sebuah utas.",
+      "<strong>Email received</strong> — saat email masuk ke kotak surat: <strong>Review email</strong>, <strong>Prepare a reply</strong>, atau <strong>Reply automatically</strong>.",
+      "<strong>Manual</strong> — hanya saat seseorang menekan <strong>Run now</strong>."
+    ]
+  },
+  "schedule": {
+    "title": "Menjadwalkan agen",
+    "steps": [
+      "Buka halaman agen → <strong>Schedule</strong> → <strong>New trigger</strong>.",
+      "Beri <strong>Trigger name</strong>, misalnya “Morning delivery check”, dan di bawah <strong>Trigger type</strong> pilih <strong>Schedule</strong>.",
+      "Periksa <strong>Agent</strong> dan pilih <strong>Channel</strong> tempat ia memposting.",
+      "Di bawah <strong>Schedule mode</strong>, pilih <strong>One-off</strong> dan waktu di <strong>Run at</strong>, atau <strong>Cron</strong> untuk jadwal berulang.",
+      "Untuk jadwal berulang, pilih satu di <strong>Repeats</strong> — <strong>Hourly</strong>, <strong>Daily 9:00</strong>, <strong>Weekdays 9:00</strong>, <strong>Weekly Mon 9:00</strong>, atau <strong>Monthly 1st 9:00</strong> — dan periksa <strong>Timezone</strong>. <strong>Advanced</strong> menerima waktu lain apa pun. Baris di bawah pilihan menyatakan kapan jadwal berjalan.",
+      "Untuk pemeriksaan yang biasanya tidak menemukan apa-apa, aktifkan <strong>Roll quiet runs into one status message</strong>: proses tanpa hal baru mengedit pesan terakhirnya, bukan menambah pesan.",
+      "Tekan <strong>Create trigger</strong>."
+    ],
+    "instructions": "Setiap kali bangun, agen bekerja menurut instruksinya sendiri. Tulis di sana apa yang harus dilakukan proses terjadwal, atau minta agen di percakapan, yang menyimpan tugas beserta jadwalnya.",
+    "figureAlt": "Membuat pemicu: jadwal Cron yang berulang pada hari kerja pukul 9:00 dalam zona waktu Europe/London",
+    "figureCaption": "Sebuah jadwal: kapan berulang, di zona waktu mana, dan apakah proses tanpa hal baru tetap diam."
+  },
+  "chat": {
+    "title": "Menjadwalkan dari percakapan",
+    "items": [
+      "Minta agen mana pun mengerjakan sesuatu nanti atau berulang. Ia menanyakan zona waktu Anda bila belum tahu.",
+      "Minta ia mengirim pesan yang persis sama pada waktu tertentu — pengingat, catatan untuk tim — dan ia menyimpan pesan itu kata demi kata.",
+      "Tanyakan “apa yang sudah kamu jadwalkan?” untuk melihat daftarnya, dan minta ia membatalkan satu untuk menghentikannya. Jadwal itu juga muncul di pemicunya."
+    ]
+  },
+  "manage": {
+    "title": "Menjalankan, menjeda, atau memperbaiki pemicu",
+    "items": [
+      "<strong>Run now</strong> menjalankannya seketika; prosesnya muncul di <strong>Recent deliveries</strong>.",
+      "<strong>Pause</strong> menghentikannya sampai Anda menekan <strong>Resume</strong>. <strong>Edit</strong> mengubahnya.",
+      "<strong>Delete trigger</strong> menghapusnya selamanya. Pemicu yang sudah pernah berjalan tidak bisa dihapus; jeda saja.",
+      "Saat jadwal berhenti sendiri, halamannya menyatakan alasannya dan apa yang harus dilakukan. <strong>Reauthorise</strong> menjalankannya lagi atas nama Anda setelah penyebabnya diperbaiki."
+    ]
+  },
+  "words": {
+    "title": "Arti istilah-istilahnya",
+    "items": [
+      "<strong>Active</strong> — akan berjalan pada waktu atau kejadian berikutnya.",
+      "<strong>Paused</strong> — seseorang menjedanya, atau sudah melewati waktu <strong>Stop after</strong>.",
+      "<strong>Error</strong> — proses terakhirnya gagal; halamannya menyatakan alasannya.",
+      "<strong>Needs reauthorisation</strong> — ia tidak bisa lagi membuktikan atas nama siapa ia berjalan, misalnya setelah proses masuk berubah. Otorisasi ulang untuk melanjutkan."
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "Jadwal berjalan atas nama orang yang menyiapkannya, dengan aksesnya. Jika orang itu keluar dari organisasi, tim, atau kanal, jadwal berhenti dan menyatakannya.",
+      "Proses terjadwal melapor berdasarkan pengecualian. Bila tidak ada yang baru, agen boleh selesai tanpa memposting.",
+      "Pemicu pada Personal Assistant Anda hanya milik Anda dan hanya memposting di percakapan Anda sendiri dengannya.",
+      "Agen bawaan tidak punya pemicu sendiri; mintalah kepada Personal Assistant Anda atau salah satu agen Anda.",
+      "Alur kerja dan pekerjaan batch ada di samping pemicu di <strong>Admin</strong> → <strong>Automations</strong>.",
+      "Untuk percakapan, persetujuan, dan menghentikan proses, lihat <conversations>bekerja dengan agen</conversations>."
+    ]
+  }
+}
