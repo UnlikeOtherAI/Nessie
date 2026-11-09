@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Follow CI through your team’s GitHub app",
+  "changes": [
+    "Failing CI opens GitHub setup when the team has no connection. Computer monitoring no longer queries GitHub.",
+    "Choose repositories to follow, show up to three failing pull requests per repository by default, and save repository choices, limits and sorting in this browser on this device."
+  ]
+}
