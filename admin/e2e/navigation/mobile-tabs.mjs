@@ -106,7 +106,7 @@ try {
       assert.equal(await more.getAttribute('aria-current'), 'page')
       await more.click()
       await menu.getByRole('menuitem', { name: copy.search, exact: true }).click()
-      await page.waitForURL((url) => url.pathname === '/search')
+      await page.getByRole('searchbox').waitFor()
       await menu.waitFor({ state: 'hidden' })
       await selected(copy.more)
       assert.equal(await more.getAttribute('aria-current'), 'page')
@@ -202,7 +202,7 @@ try {
     await page.waitForTimeout(220)
     await page.screenshot({ path: join(output, 'native-iphone-more.png') })
     await menu.getByRole('menuitem', { name: 'Search', exact: true }).click()
-    await page.waitForURL((url) => url.pathname === '/search')
+    await page.getByRole('searchbox').waitFor()
     await menu.waitFor({ state: 'hidden' })
   } finally { await context.close() }
   console.log(`Mobile web tabs and iPhone hosted-menu regression passed. Screenshots: ${output}`)
