@@ -341,8 +341,10 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
       {!title ? <p role="alert">{t('notFound')}</p> : !screen ? <p role="status">{t('loading')}</p>
         : <div className="grid min-w-0 gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            <MockNodes nodes={screen.context.filter(node => !financeAuthoredMenus.has(screenId)
-              || (navigation.controls as Record<string, string>)[node.id] !== 'financeMenu')}
+            <MockNodes nodes={screen.context.filter(node => {
+              const control = (navigation.controls as Record<string, string>)[node.id]
+              return control !== 'switchTeam' && (!financeAuthoredMenus.has(screenId) || control !== 'financeMenu')
+            })}
               runtime={{ ...runtime, compactControls: true }} /></div>
           {financeAuthoredMenus.has(screenId)
             ? <FinanceMenu screen={screenId} menuScreen={snapshot.menuScreen} frame="pane" />
