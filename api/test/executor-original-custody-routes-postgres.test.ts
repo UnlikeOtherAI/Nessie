@@ -26,7 +26,8 @@ test('owning HTTP viewer route issues a finite signed lease and refuses replaced
       payload: { ...payload, signature: f.signControl('session_authority', payload) } })
     assert.equal(checked.statusCode, 200, checked.body)
     assert.equal(checked.json().data.purpose, 'read')
-    assert.deepEqual(executorCodingSessionResultScope(checked.json().data.authority), executorCodingSessionResultScope(scope))
+    assert.deepEqual(executorCodingSessionResultScope(checked.json().data.authority),
+      executorCodingSessionResultScope(scope))
     const replaced = await f.app.inject({ method: 'GET', url: path })
     assert.equal(replaced.statusCode, 200, replaced.body)
     const publish = { ...payload, phase: 'publish', requestNonce: randomUUID(), observedAt: new Date().toISOString() }
@@ -40,6 +41,11 @@ test('real sessions HTTP/realtime admit the same original human on A0 and unrela
   const f = await executorCustodyHttpFixture()
   try {
     const started = await f.start()
+    const original = await f.raw.executor.findUniqueOrThrow({ where: { id: f.executorId } })
+    const sameFamily = await f.app.inject({ method: 'POST', url: `/api/executors/${f.executorId}/owner-confirmation` })
+    assert.equal(sameFamily.statusCode, 200, sameFamily.body)
+    assert.deepEqual((await f.raw.executor.findUniqueOrThrow({ where: { id: f.executorId } })).pairingUoaIdentity,
+      original.pairingUoaIdentity, 'a valid no-op confirmation preserves the captured carrier')
     const phone = await mintPrivateAssignmentProof(f, f.ownerId, { sameFamily: false })
     f.as(phone)
     const list = await f.app.inject({ method: 'GET', url: '/api/executor-sessions' })
@@ -50,7 +56,8 @@ test('real sessions HTTP/realtime admit the same original human on A0 and unrela
     assert.equal(view.statusCode, 200, view.body)
     assert.equal(view.json().data.canInteract, false)
     assert.equal(await f.delivery.canAccessExecutorSessionEvent({ organizationId: f.organizationId, teamId: f.teamId,
-      userId: f.ownerId, uoaIdentity: phone.actionContext.uoaIdentity, executorId: f.executorId, sessionId: started.sessionId }), true)
+      userId: f.ownerId, uoaIdentity: phone.actionContext.uoaIdentity,
+      executorId: f.executorId, sessionId: started.sessionId }), true)
     const before = await f.raw.executor.findUniqueOrThrow({ where: { id: f.executorId } })
     const renewal = await f.app.inject({ method: 'POST', url: `/api/executors/${f.executorId}/owner-confirmation` })
     assert.equal(renewal.statusCode, 401, renewal.body)
@@ -102,7 +109,8 @@ test('People and prepared-confirmation HTTP really commit B Admin; retained A in
     assert.equal((await f.app.inject({ method: 'POST', url: `/api/executors/${f.executorId}/coding-sessions/close`,
       payload: { sessionId: started.sessionId, ownerKey: f.ownerKey } })).statusCode, 403)
     assert.equal(await f.delivery.canAccessExecutorSessionEvent({ organizationId: f.organizationId, teamId: f.teamId,
-      userId: f.ownerId, uoaIdentity: b.actionContext.uoaIdentity, executorId: f.executorId, sessionId: started.sessionId }), false)
+      userId: f.ownerId, uoaIdentity: b.actionContext.uoaIdentity,
+      executorId: f.executorId, sessionId: started.sessionId }), false)
     const retained = await f.raw.executorPrivateSessionOwner.findUniqueOrThrow({ where: { executorId: f.executorId } })
     assert.equal(retained.generationId, original.generationId)
     assert.equal(retained.ownerUoaSubject, original.ownerUoaSubject)

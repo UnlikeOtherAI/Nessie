@@ -34,7 +34,8 @@ const matchesSavedInitiator = (
   if (current.kind !== 'actor' || typeof wrapper.credential !== 'object') return false
   const original = wrapper.credential as Record<string, unknown>
   if (original.kind !== 'actor' || original.version !== 1 || typeof original.expiresAt !== 'string'
-    || !Number.isFinite(Date.parse(original.expiresAt)) || requireLiveActor && Date.parse(original.expiresAt) <= Date.now()
+    || !Number.isFinite(Date.parse(original.expiresAt))
+    || requireLiveActor && Date.parse(original.expiresAt) <= Date.now()
     || !matchesActorAuthorityReference(original.actor, actualActor)
     || !original.actor || typeof original.actor !== 'object'
     || !original.operation || !original.target || !original.initiation) return false

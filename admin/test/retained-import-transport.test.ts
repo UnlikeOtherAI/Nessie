@@ -18,7 +18,9 @@ const issuer = RetainedIssuerReviewSchema.parse({ enrollmentId, status: 'pending
   delegation: 'prospective-source-issuer', historicalOwnership: 'unproven' })
 const input = { requestId, issuerEnrollmentId: enrollmentId, selection: { kind: 'whole_source' as const },
   acceptedBaseline: 'not_attested_by_original_source' as const, grantExpiresAtMs: source.expiresAtMs }
-const { publicKey: _publicKey, keyId: _keyId, expiresAtMs: _expiresAtMs, ...physicalSource } = source
+const physicalSource = { executorId, environmentId: source.environmentId, physicalRootKey: source.physicalRootKey,
+  admittedRootKey: source.admittedRootKey, databaseIdentity: source.databaseIdentity,
+  environmentIdentity: source.environmentIdentity }
 const challenge = RetainedImportChallengeSchema.parse({ ...input, ...physicalSource, version: 1, challengeId: grantId,
   nonce: 'a'.repeat(43), captureGeneration: 'server-issued-generation', grantGeneration: requestId,
   organizationId: executorId, teamId: enrollmentId, recipient: issuer.challenge.recipient,

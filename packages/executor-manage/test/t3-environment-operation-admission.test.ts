@@ -53,7 +53,8 @@ test('unlocked socket status follows the consumed ticket parent, family and capt
   const actor = { actor: { actorType: 'user' as const, actorId: randomUUID() },
     tenant: { organizationId: randomUUID(), teamId: randomUUID() }, actionContext: { requestId: randomUUID() } }
   const family = { id: familyId, userId: actor.actor.actorId, organizationId: actor.tenant.organizationId,
-    teamId: actor.tenant.teamId, humanAuthority: actor, expiresAt: new Date(Date.now() + 600_000), revokedAt: null as Date | null }
+    teamId: actor.tenant.teamId, humanAuthority: actor, expiresAt: new Date(Date.now() + 600_000),
+    revokedAt: null as Date | null }
   const access = { id: accessId, familyId, kind: 'access', parentId: null, consumedAt: null,
     expiresAt: new Date(Date.now() + 60_000), revokedAt: null as Date | null }
   const socket = { id: socketId, familyId, kind: 'socket', parentId: accessId, consumedAt: new Date(),

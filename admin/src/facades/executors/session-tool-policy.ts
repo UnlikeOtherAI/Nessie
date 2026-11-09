@@ -1,6 +1,6 @@
 import { executorSessionAnswerProblem, type ExecutorSessionActionBody } from '@nessie/schemas'
-import type { ExecutorSessionToolView } from '../facades/executors/session-transport'
-import { approvalDeclinedByMessage } from '../components/features/executors/executor-session-requests'
+import type { ExecutorSessionToolView } from './session-transport'
+import { approvalDeclinedByMessage } from '../../lib/executor-session-requests'
 
 /** These are prerequisite reports, never executable placeholders or a second session protocol. */
 export const SESSION_TOOL_UNAVAILABLE = {

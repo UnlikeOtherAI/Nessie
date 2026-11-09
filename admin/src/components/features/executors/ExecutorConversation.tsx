@@ -12,7 +12,7 @@ import { Textarea } from '../../shared/FormControls'
 import { FormField } from '../../shared/FormField'
 import {
   answeredHere, answerRefusalKey, approvalDeclinedByMessage, type LocalAnswer,
-} from './executor-session-requests'
+} from '../../../lib/executor-session-requests'
 import { ExecutorSessionDelivery, type SessionDeliveryState } from './ExecutorSessionDelivery'
 import { ExecutorSessionRequests } from './ExecutorSessionRequests'
 

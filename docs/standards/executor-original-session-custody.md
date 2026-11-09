@@ -130,6 +130,9 @@ or history. Cross-subject, unknown, invalidated or unproven continuity reports
 the existing verification-required error. A retired proof is never spent.
 A newer current UOA token epoch exposes owner confirmation even while the old
 proof is live; explicit confirmation replaces only the proven current carrier.
+The HTTP endpoint checks this continuity even when the captured proof is still
+live and confirmation would make no change; an unrelated phone cannot receive
+a successful confirmation through that no-op path.
 
 Explicit session output shares pin recipient UUID/subject, grantor UUID/subject,
 selected local team and original admitted session generation. Fresh canonical

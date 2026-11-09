@@ -740,3 +740,8 @@ native manifests too. These qualify the readonly components and transport
 consumers; installed graph authentication and positive lifecycle signing remain
 separate acceptance. Record the actual Markdown CLI entry
 `markdownlint-cli2-bin.mjs` and baseline findings; loading its library is no check.
+
+The `test:session-local-pairing` public executor gate covers all real bridge and
+terminal fixtures sharing the explicit unbound-local enrollment helper. Run it
+through Turbo after the public build when that helper or reserved metadata
+changes; bound authority and missing-source refusals remain separate checks.

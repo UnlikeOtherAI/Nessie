@@ -21,6 +21,7 @@ export const CiPanel = ({ readings, loading = false }: { readings: DashboardRead
   return (
     <section aria-label={t('dashboard.ci')} className="space-y-4">
       <DataTable label={t('dashboard.ci')} expandable={false} rows={[...pulls.values()]}
+        loading={!pulls.size && (loading || readings.some(reading => reading.loading && !reading.snapshot))}
         rowKey={pull => pull.url} columns={[{ key: 'pull', header: t('dashboard.ciPullRequests'), render: pull => (
           <a className="ci-pull-link flex min-h-11 flex-col justify-center gap-1 break-words"
             href={pull.url} rel="noopener noreferrer" target="_blank">

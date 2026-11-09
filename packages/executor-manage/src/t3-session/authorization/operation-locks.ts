@@ -72,7 +72,9 @@ export const lockT3OperationAdmissions = async (
   // Invoke the canonical grant consumer before executor locks. Later consumption
   // reacquires only these already-held rows and repeats the persisted predicate.
   for (const reference of references) if (reference.kind === 'actor') {
-    await consumeT3ActorToolGrant(tx, reference.actor, reference.purpose, reference.operation, reference.initiation.entrypoint)
+    await consumeT3ActorToolGrant(
+      tx, reference.actor, reference.purpose, reference.operation, reference.initiation.entrypoint,
+    )
   }
   for (const id of [...families].sort()) {
     await tx.$queryRaw(Prisma.sql`SELECT id FROM executor_t3_credential_families WHERE id = ${id}::uuid FOR UPDATE`)

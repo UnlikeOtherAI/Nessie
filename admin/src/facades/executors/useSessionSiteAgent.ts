@@ -1,13 +1,13 @@
 import { useLayoutEffect, useMemo, useRef, type RefObject } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { useApiClient } from '../providers/ApiClientProvider'
-import { useTeamContentContext } from '../providers/useTeamContentContext'
-import { isCurrentTeamContent } from '../lib/team-content-context'
-import { createSessionSiteAgentCapabilities } from '../lib/session-site-agent'
-import { sessionPageControlBlocked } from '../lib/session-page-controls'
-import { createExecutorSessionTransport, type ExecutorSessionToolView } from '../facades/executors/session-transport'
-import { executorKeys } from '../facades/executors/keys'
-import { useSiteAgentCapabilities } from './useSiteAgentCapabilities'
+import { useApiClient } from '../../providers/ApiClientProvider'
+import { useTeamContentContext } from '../../providers/useTeamContentContext'
+import { isCurrentTeamContent } from '../../lib/team-content-context'
+import { createSessionSiteAgentCapabilities } from './session-site-agent'
+import { sessionPageControlBlocked } from '../../lib/session-page-controls'
+import { createExecutorSessionTransport, type ExecutorSessionToolView } from './session-transport'
+import { executorKeys } from './keys'
+import { useSiteAgentCapabilities } from '../../hooks/useSiteAgentCapabilities'
 
 /** Both Dev and computer-detail routes mount this registration on their one shared session screen. */
 export const useSessionSiteAgent = (

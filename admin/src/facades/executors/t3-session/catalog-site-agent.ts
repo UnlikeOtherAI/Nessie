@@ -2,7 +2,7 @@ import { ApiClientError } from '@nessie/client-core'
 import { T3_CATALOG_TOOL_OPERATIONS, projectT3CatalogToolResult } from '@nessie/schemas/t3-session/catalog'
 import { zodToJsonSchema } from 'zod-to-json-schema'
 import type { SiteAgentCapabilityDefinition } from '@nessie/site-agent-browser'
-import type { T3CatalogTransport } from '../facades/executors/t3-session/catalog'
+import type { T3CatalogTransport } from './catalog'
 
 export type T3CatalogPageTarget = Readonly<{ executorId: string; environmentId: string }>
 type Page = {

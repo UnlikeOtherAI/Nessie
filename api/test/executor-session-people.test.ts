@@ -10,7 +10,8 @@ dbTest('share names and email resolve from live UOA after actual original sessio
   const f = await executorCustodyHttpFixture()
   try {
     const started = await f.start(), input = { executorId: f.executorId, sessionId: started.sessionId }
-    await changeExecutorSessionShare(f.prisma, f.owner, input, { userId: f.memberId }, await f.people(f.owner))
+    const recipient = await prepareExecutorSessionRecipient(f.deps, f.owner, input, `${f.memberId}@uoa.test`)
+    await changeExecutorSessionShare(f.prisma, f.owner, input, recipient.change, recipient.prepared)
     const people = await readExecutorSessionShares(f.deps, f.owner, input)
     assert.equal(people.length, 1)
     assert.equal(people[0]!.userId, f.memberId)

@@ -1,12 +1,12 @@
 import { useLayoutEffect, useMemo, type RefObject } from 'react'
 import { useLocation } from 'react-router-dom'
 import { isSiteAgentVisible } from '@nessie/site-agent-browser'
-import { useApiClient } from '../providers/ApiClientProvider'
-import { useTeamContentContext } from '../providers/useTeamContentContext'
-import { isCurrentTeamContent } from '../lib/team-content-context'
-import { createT3CatalogSiteAgentCapabilities, type T3CatalogPageTarget } from '../lib/t3-catalog-site-agent'
-import { createT3CatalogTransport } from '../facades/executors/t3-session/catalog'
-import { useSiteAgentCapabilities } from './useSiteAgentCapabilities'
+import { useApiClient } from '../../providers/ApiClientProvider'
+import { useTeamContentContext } from '../../providers/useTeamContentContext'
+import { isCurrentTeamContent } from '../../lib/team-content-context'
+import { createT3CatalogSiteAgentCapabilities, type T3CatalogPageTarget } from './t3-session/catalog-site-agent'
+import { createT3CatalogTransport } from './t3-session/catalog'
+import { useSiteAgentCapabilities } from '../../hooks/useSiteAgentCapabilities'
 
 /** One registration for the existing directory, never one copy per source or
  * inferred live thread. Catalog reads re-admit the current human on the server.

@@ -68,7 +68,8 @@ try {
       await catalog.getByLabel('Session source', { exact: true }).waitFor()
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no horizontal overflow')
       await page.screenshot({ path: resolve(output, `${width}-${source.toLowerCase()}.png`), fullPage: true })
-      flows.push({ width, source, availability: data.sections.map(({ source: origin, availability }) => ({ origin, availability })) })
+      flows.push({ width, source,
+        availability: data.sections.map(({ source: origin, availability }) => ({ origin, availability })) })
     }
     await pick('T3')
     const original = catalog.locator('[data-t3-catalog-state="available"]').first()

@@ -13,7 +13,8 @@ import { lockT3Source, advanceT3Capture } from './currentness.js'
 /** Machine-only publication. Machine proof is checked before refreshing the
  * actual source-owner grant's saved human. A read credential cannot enter here.
  */
-export async function recordT3CatalogPublication(deps: { prisma: PrismaClient; humanAuthority: HumanAuthorityAdmission },
+export async function recordT3CatalogPublication(
+  deps: { prisma: PrismaClient; humanAuthority: HumanAuthorityAdmission },
   value: unknown) {
   const input = T3CatalogPublicationExchangeSchema.parse(value)
   const publication = parseT3Publication(input.publication)

@@ -13,8 +13,9 @@ export async function recordT3InspectionRuntimeAnnouncements(tx: Prisma.Transact
     const root = await lockT3Source(tx, { executorId, ...runtime })
     requireT3(root.captureGeneration === runtime.captureGeneration, 'T3_CAPTURE_GENERATION_CONFLICT')
     if (root.availability !== 'available') continue
-    const { role: _role, ...descriptor } = runtime
-    const data = { ...descriptor, connectionEpoch: BigInt(connectionEpoch),
+    const data = { environmentId: runtime.environmentId, runtimeGeneration: runtime.runtimeGeneration,
+      sourceRevision: runtime.sourceRevision, physicalRootKey: runtime.physicalRootKey,
+      captureGeneration: runtime.captureGeneration, connectionEpoch: BigInt(connectionEpoch),
       expiresAt: new Date(now.getTime() + T3_LANE_LIMITS.leaseMs) }
     await tx.executorT3InspectionRuntime.upsert({ where: { executorId_environmentId: {
       executorId, environmentId: runtime.environmentId,
@@ -40,6 +41,8 @@ export async function resolveT3InspectionRouting(tx: Prisma.TransactionClient,
     sourceRevision: runtime.sourceRevision, executorId: runtime.executorId, environmentId: runtime.environmentId,
     connectionEpoch: runtime.connectionEpoch.toString(), runtimeGeneration: runtime.runtimeGeneration,
     correlationId: 'inspection-routing-validation', relayOrdinal: 0 })
-  const { correlationId: _correlationId, relayOrdinal: _ordinal, ...routing } = decoded
-  return routing
+  const { transportVersion, protocolVersion, sourceRevision, executorId, environmentId,
+    connectionEpoch, runtimeGeneration } = decoded
+  return { transportVersion, protocolVersion, sourceRevision, executorId, environmentId,
+    connectionEpoch, runtimeGeneration }
 }

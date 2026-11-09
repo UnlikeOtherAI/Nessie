@@ -48,7 +48,8 @@ export const listExecutorSessionCatalog = async (
     const directory = await listT3Environments(prisma, actor, publicOrigin)
     sections.push({ source: 't3', availability: 'directory', environments: directory.environments
       .filter(row => !query.executorId || row.executorId === query.executorId)
-      .map(({ executorId, environmentId, label, availability }) => ({ executorId, environmentId, label, availability })) })
+      .map(({ executorId, environmentId, label, availability }) =>
+        ({ executorId, environmentId, label, availability })) })
   }
   const sources: NativeSessionSource[] = query.pageSource ? [query.pageSource]
     : query.source === 'all' ? ['codex', 'claude', 'terminal'] : query.source === 't3' ? [] : [query.source]

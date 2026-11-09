@@ -16,7 +16,8 @@ async function publication(tx: Prisma.TransactionClient, input: T3CatalogPublica
   requireT3(root.captureGeneration === input.captureGeneration && root.availability === 'available',
     'T3_CAPTURE_GENERATION_CONFLICT')
   const identity = { executorId: input.executorId, environmentId: input.environmentId,
-    physicalRootKey: input.physicalRootKey, captureGeneration: input.captureGeneration, selectionKey: input.selectionKey }
+    physicalRootKey: input.physicalRootKey, captureGeneration: input.captureGeneration,
+    selectionKey: input.selectionKey }
   const row = await tx.executorT3CatalogPublication.upsert({
     where: { executorId_environmentId_physicalRootKey_captureGeneration_selectionKey: identity },
     create: { ...input, sourceHighWater: BigInt(input.sourceHighWater) }, update: {},

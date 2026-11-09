@@ -11,6 +11,14 @@ database. It covers desktop (1280) and phone (390) menu states, individual
 computer readings, offline/unavailable/missing computers, session watching,
 computer switching and independent menu folds. Sample readings live only in
 `admin/e2e/dev/monitors.ts`; they do not ship as live telemetry.
+The `test:e2e:computer-dashboard` journey also holds inventory and monitor reads
+on desktop and phone, checks shared animated skeletons against the page layout,
+releases the reads and verifies the real content replaces them in Gauges, Bars
+and History, including the process table. It checks reduced motion and recovers
+from a refused monitor read through Try again. It also checks that
+peer pages have no redundant wide-layout Back and phone Back still reaches the
+menu. The desktop dashboard menu targets the existing `/dev` home.
+
 Run the admin Turbo typecheck, translation lint and navigation-surface lint
 for route or monitor changes. No native component changes in this flow.
 

@@ -50,7 +50,8 @@ export function parseT3LaneExchange(value: unknown): T3LaneExchange {
     return { environmentId: text(target.environmentId), correlationId: text(target.correlationId),
       runtimeGeneration: text(target.runtimeGeneration) }
   })
-  requireT3(new Set(active.map(target => JSON.stringify([target.environmentId, target.correlationId]))).size === active.length,
+  requireT3(new Set(active.map(target =>
+    JSON.stringify([target.environmentId, target.correlationId]))).size === active.length,
     'T3_DUPLICATE_ACTIVE_ATTEMPT')
   requireT3(Array.isArray(row.runtimes) && row.runtimes.length <= 64, 'T3_LANE_CAPACITY')
   const runtimes: T3LaneExchange['runtimes'] = row.runtimes.map(value => {

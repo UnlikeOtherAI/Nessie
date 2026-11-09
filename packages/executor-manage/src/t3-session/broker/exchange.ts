@@ -98,7 +98,8 @@ export async function exchangeExecutorT3Operations(deps: T3BrokerDeps, input: un
     let buffered = (await tx.executorT3Relay.aggregate({ where: { executorId: parsed.executorId },
       _sum: { responseBytes: true } }))._sum.responseBytes ?? 0
     for (const frame of parsed.frames) {
-      const key = { executorId: parsed.executorId, environmentId: frame.environmentId, correlationId: frame.correlationId }
+      const key = { executorId: parsed.executorId,
+        environmentId: frame.environmentId, correlationId: frame.correlationId }
       const row = await tx.executorT3Relay.findUnique({ where: t3RelayKey(key) })
       if (!row || row.expiresAt <= new Date() || row.state === 'cancelled' || row.state === 'expired') {
         result.controls.push({ ...key, state: 'cancel', nextOrdinal: 0 })
@@ -196,7 +197,9 @@ export async function exchangeExecutorT3Operations(deps: T3BrokerDeps, input: un
       }
     }
     for (const target of parsed.active) {
-      const row = await tx.executorT3Relay.findUnique({ where: t3RelayKey({ ...target, executorId: parsed.executorId }) })
+      const row = await tx.executorT3Relay.findUnique({
+        where: t3RelayKey({ ...target, executorId: parsed.executorId }),
+      })
       const current = row && row.expiresAt > new Date() && row.connectionEpoch === BigInt(parsed.connectionEpoch)
         && row.runtimeGeneration === target.runtimeGeneration && ['offered', 'responding'].includes(row.state)
       if (!current) result.controls.push({ ...target, state: 'cancel', nextOrdinal: 0 })

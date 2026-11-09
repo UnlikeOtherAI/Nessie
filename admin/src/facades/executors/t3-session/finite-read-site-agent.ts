@@ -7,7 +7,7 @@ import {
   T3FiniteReadMethodSchema, T3FiniteReadBodySchema, T3FiniteReadResultSchema, type T3FiniteReadBody,
 } from '@nessie/schemas/t3-session/finite-read'
 import { validateSiteAgentCapabilityInput, type SiteAgentCapabilityDefinition } from '@nessie/site-agent-browser'
-import type { T3FiniteReadTransport } from '../facades/executors/t3-session/finite-read'
+import type { T3FiniteReadTransport } from './finite-read'
 
 type Page = Readonly<{
   executorId: string

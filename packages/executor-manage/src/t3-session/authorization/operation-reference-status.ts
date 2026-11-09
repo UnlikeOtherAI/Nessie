@@ -47,7 +47,9 @@ export const readT3OperationReferenceStatus = async (
     if (value.initiation.actorId !== value.actor.actor.actorId
       || value.initiation.actorType !== value.actor.actor.actorType
       || Date.parse(value.expiresAt) <= Date.now()) return absent()
-    const grant = await readT3ActorToolGrantStatus(tx, value.actor, value.purpose, value.operation, value.initiation.entrypoint)
+    const grant = await readT3ActorToolGrantStatus(
+      tx, value.actor, value.purpose, value.operation, value.initiation.entrypoint,
+    )
     if (!grant.current) return absent()
     const expiresAt = new Date(Math.min(Date.parse(value.expiresAt), grant.expiresAt?.getTime() ?? Infinity))
     return { current: expiresAt.getTime() > Date.now(), expiresAt }

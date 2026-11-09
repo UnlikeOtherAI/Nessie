@@ -41,7 +41,8 @@ export async function consumeT3OperationCatalogLeases(tx: Prisma.TransactionClie
     const lease = await issueRetainedImportLease(tx, ledger.actor, { grantId: source.grantId,
       purpose: 'catalog', captureGeneration: source.captureGeneration, projectIds: [],
       threadIds: scope.scope.kind === 'thread' ? [scope.scope.threadId] : [] },
-    Math.min(new Date(ledger.expiresAt).getTime(), source.expiresAt.getTime(), relay.expiresAt.getTime()), operationBinding)
+    Math.min(new Date(ledger.expiresAt).getTime(), source.expiresAt.getTime(), relay.expiresAt.getTime()),
+    operationBinding)
     if (lease.generation !== source.generation || lease.selectionKey !== source.selectionKey
       || lease.physicalRootKey !== source.physicalRootKey || lease.captureGeneration !== source.captureGeneration
       || lease.executorId !== scope.executorId || lease.environmentId !== scope.environmentId

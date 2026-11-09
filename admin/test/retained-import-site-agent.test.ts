@@ -4,7 +4,7 @@ import { RETAINED_IMPORT_TOOL_OPERATIONS, type RetainedImportToolMethod } from '
 import { registerSiteAgentCapabilities } from '@nessie/site-agent-browser'
 import { siteAgentCapabilities } from '../../packages/site-agent-browser/src/capability-registry'
 import { createRetainedImportTransport } from '../src/facades/executors/retained-import-transport'
-import { createRetainedImportSiteAgentCapabilities } from '../src/lib/retained-import-site-agent'
+import { createRetainedImportSiteAgentCapabilities } from '../src/facades/executors/retained-import-site-agent'
 import { retainedImportToolFixture, retainedToolIds as ids } from './support/retained-import-tool-fixture'
 
 const fixture = () => {

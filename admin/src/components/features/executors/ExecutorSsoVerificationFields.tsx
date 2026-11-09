@@ -4,7 +4,9 @@ import { useTranslation } from 'react-i18next'
 /** These fields collect a UOA challenge response; only the server verifies it.
  * Private DOM also prevents page automation from reading or entering the code.
  */
-export const ExecutorSsoVerificationFields = ({ verification, twoFactorRequired, pending, onChange, onResend, onConfirm }: {
+export const ExecutorSsoVerificationFields = ({
+  verification, twoFactorRequired, pending, onChange, onResend, onConfirm,
+}: {
   verification: ExecutorSsoVerification | null
   twoFactorRequired: boolean
   pending: boolean

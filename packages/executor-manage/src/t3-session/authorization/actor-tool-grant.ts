@@ -56,7 +56,8 @@ const readExternalGrant = async (
   const credentialId = actor.actionContext.agentCredentialId!
   const row = await tx.agentAccessCredential.findUnique({ where: { id: credentialId },
     select: { organizationId: true, userId: true, teamId: true, uoaIdentity: true, tokenVersion: true,
-      scopes: true, expiresAt: true, accessExpiresAt: true, revokedAt: true, user: { select: { tokenVersion: true } } } })
+      scopes: true, expiresAt: true, accessExpiresAt: true, revokedAt: true,
+      user: { select: { tokenVersion: true } } } })
   const now = Date.now()
   const userId = actor.actor.actorType === 'user' ? actor.actor.actorId : actor.actionContext.effectiveUserId
   const scope = purpose === 'command' ? 'coding_sessions_execute' : 'coding_sessions_read'

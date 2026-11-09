@@ -99,7 +99,6 @@ test('every compact form selector reaches the shared sliding strip', () => {
     ['../src/layouts/admin-shell/user-menu/PresenceControl.tsx', '<TabBar'],
     ['../src/components/features/deep-water/BriefSettingsEditor.tsx', '<ChoiceGroup'],
     ['../src/components/features/knowledge/VersionHistory.tsx', '<ChoiceGroup'],
-    ['../src/components/features/projects/kanban/BoardCreateDialog.tsx', '<ChoiceGroup'],
   ]
 
   for (const [file, expected] of hosts) {

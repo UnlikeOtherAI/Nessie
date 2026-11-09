@@ -6,7 +6,7 @@ import { T3FiniteReadMethodSchema } from '@nessie/schemas/t3-session/finite-read
 import { registerSiteAgentCapabilities } from '@nessie/site-agent-browser'
 import { siteAgentCapabilities } from '../../packages/site-agent-browser/src/capability-registry'
 import { createT3FiniteReadTransport } from '../src/facades/executors/t3-session/finite-read'
-import { createT3FiniteReadSiteAgentCapabilities } from '../src/lib/t3-finite-read-site-agent'
+import { createT3FiniteReadSiteAgentCapabilities } from '../src/facades/executors/t3-session/finite-read-site-agent'
 import { activateTeamContent, retireTeamContent } from '../src/lib/team-content-context'
 
 const executorId = '11111111-1111-4111-8111-111111111111'

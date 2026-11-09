@@ -18,7 +18,8 @@ export function snapshotT3ToolInput(operation: ExecutorT3ToolOperation, request:
     && operation.command === canonical.command && request.method === canonical.method,
   'T3_TOOL_OPERATION_MISMATCH')
   object(request, ['method', 'executorId', 'environmentId', 'commandId', 'input'])
-  const { method: _method, ...input } = request
+  const input = { ...request }
+  Reflect.deleteProperty(input, 'method')
   return decodeExecutorT3ToolInput(canonical,
     Schema.encodeSync(Schema.toCodecJson(canonical.inputCodec))(input))
 }

@@ -288,6 +288,13 @@ live in `executor/windows-common`; run its tests as well as each native host.
   the Claude SDK subpath resolves to `dist/claude-sdk/runtime.d.ts`;
   the vendored billing protocol has its own explicit declaration mapping.
   These explicit entries precede the general workspace wildcard.
+  Admin, team-admin, dashboard and mcp-manage use the same declaration map:
+  checking their transitive dependency implementations exhausted the 5 GiB cap.
+  Their typechecks retain `^typecheck` and require `^build`; the declaration
+  boundary gate also checks the three shared server packages.
+  Declaration paths live only in `tsconfig.build.json` and
+  `tsconfig.typecheck.json`. Their ordinary `tsconfig.json` retains runtime
+  package resolution: `tsx` must load real exports rather than execute `.d.ts`.
     The worker build and typecheck both inherit this map; the API build inherits
     the same file. Both typechecks retain `^typecheck` and require `^build` first.
     Run `turbo run test:build-declarations --filter=@nessie/api --concurrency=1`

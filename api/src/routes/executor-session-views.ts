@@ -30,7 +30,9 @@ export const registerExecutorSessionViewRoutes = (app: FastifyInstance, deps: Ro
     if (!query) return reply
     reply.header('Cache-Control', 'no-store')
     try {
-      const catalog = await listExecutorSessionCatalog(deps.prisma, actor, query, resolvePublicOrigin(request, deps.config))
+      const catalog = await listExecutorSessionCatalog(
+        deps.prisma, actor, query, resolvePublicOrigin(request, deps.config),
+      )
       return createApiResponse(ExecutorSessionCatalogSchema.parse(catalog))
     } catch (error) {
       if (sendExecutorError(reply, error)) return reply
