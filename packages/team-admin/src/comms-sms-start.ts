@@ -3,6 +3,7 @@ import { sendCommsSmsReply, type CommsSmsReplyDeps, type CommsSmsReplyInput } fr
 import { SmsDomainError } from './sms-domain.js'
 import { SmsE164 } from './sms-provider-request.js'
 import { resolveContactIdentity } from './comms-contact-identity.js'
+import type { CommsReplyAuthor } from './comms-reply-admission.js'
 
 export type CommsSmsStartInput = Omit<CommsSmsReplyInput, 'conversationId' | 'streamId' | 'inReplyToMessageId'
   | 'expectedRevision' | 'expectedSendFenceRevision'> & {
@@ -68,4 +69,37 @@ export const startCommsSmsConversation = async (
     streamId: opened.streamId, inReplyToMessageId: null, expectedRevision: conversation.revision,
     expectedSendFenceRevision: conversation.sendFenceRevision }, deps)
   return { ...opened, ...sent }
+}
+
+/**
+ * Whether an author may write in the conversation a number already has, as any reply's author could: a person
+ * into one they hold; an agent into one nobody holds and automation has not been paused in.
+ */
+export const mayWriteInCommsConversation = (author: CommsReplyAuthor,
+  conversation: { assignedUserId: string | null; automationPausedAt: Date | null }): boolean =>
+  author.kind === 'person' ? conversation.assignedUserId === author.userId
+    : !conversation.assignedUserId && !conversation.automationPausedAt
+
+/**
+ * A first text that is always written somewhere: a new conversation for the number, or — when it already has one
+ * on the channel — that conversation, as a reply would be, if its author may write there. Otherwise `held`, and
+ * nothing is sent, because that conversation is somebody else's to answer.
+ */
+export const sendCommsFirstSms = async (
+  prisma: PrismaClient, input: CommsSmsStartInput, deps: CommsSmsReplyDeps,
+): Promise<{ kind: 'sent' | 'held'; conversationId: string }> => {
+  const started = await startCommsSmsConversation(prisma, input, deps)
+  if (!started.existing) return { conversationId: started.conversationId, kind: 'sent' }
+  const conversation = await prisma.commsConversation.findUnique({ where: { id: started.conversationId },
+    select: { assignedUserId: true, automationPausedAt: true, revision: true, sendFenceRevision: true } })
+  if (!conversation || !mayWriteInCommsConversation(input.author, conversation)) {
+    return { conversationId: started.conversationId, kind: 'held' }
+  }
+  await sendCommsSmsReply(prisma, { author: input.author, authorize: input.authorize, body: input.body,
+    idempotencyKey: input.idempotencyKey, organizationId: input.organizationId,
+    ...(input.prepaid ? { prepaid: input.prepaid } : {}), ...(input.limits ? { limits: input.limits } : {}),
+    conversationId: started.conversationId,
+    expectedRevision: conversation.revision, expectedSendFenceRevision: conversation.sendFenceRevision,
+    inReplyToMessageId: null, streamId: started.streamId }, deps)
+  return { conversationId: started.conversationId, kind: 'sent' }
 }

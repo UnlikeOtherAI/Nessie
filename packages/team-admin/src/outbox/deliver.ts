@@ -1,0 +1,210 @@
+import { randomUUID } from 'node:crypto'
+
+import { Prisma, type PrismaClient } from '@prisma/client'
+import { OUTBOX_LIMITS, type OutboxChannel, type OutboxFailure, type OutboxMessage } from '@nessie/schemas'
+
+import { startCommsEmailConversation } from '../comms-email-start.js'
+import { CommsMailboxReplyError } from '../comms-mailbox-reply.js'
+import { sendCommsFirstSms } from '../comms-sms-start.js'
+import type { ConnectedMailDeps } from '../connected-mail.js'
+import { SmsDomainError } from '../sms-domain.js'
+import type { SmsPrepaidAuthority } from '../sms-prepaid.js'
+import { smsReplyDependencies } from '../sms-reply-readiness.js'
+import type { CommsSmsRuntime } from '../sms-runtime.js'
+import { OUTBOX_UNSCHEDULED } from './answers.js'
+import type { OutboxScope } from './errors.js'
+import { outboxMessageFor } from './message.js'
+import { lockOutboxItem, requireOutboxRevision, requireOutboxStatus } from './rows.js'
+
+/**
+ * Sending one item (docs/standards/clients-outbox.md → "Sending"): a claim
+ * that writes a fresh send key under the item's lock, the channel's own
+ * first-message sender under that key, and a settlement read from the
+ * message the key left. A person's Send now and a scheduled send share all
+ * three; only who the sender is asked to act as differs.
+ *
+ * Nothing is sent twice on a guess: a key with a message under it that has
+ * not failed may have left, so the item is sent and its conversation's
+ * delivery state tells the rest.
+ */
+
+type Tx = Prisma.TransactionClient
+
+export type OutboxSendClaim = {
+  itemId: string
+  sendKey: string
+  organizationId: string
+  teamId: string
+  endpointId: string
+  channel: OutboxChannel
+  to: string
+  subject: string | null
+  body: string
+  /** Who it is sent as: the person pressing Send, or the one who scheduled it. */
+  byUserId: string
+  /** Set when the send is a scheduled one, so a passing fault can be tried again. */
+  scheduledFor: Date | null
+}
+
+const claimOf = (row: { id: string; organizationId: string; teamId: string; endpointId: string; channel: string
+  recipientAddress: string }, sendKey: string, words: { subject: string | null; body: string }, byUserId: string,
+scheduledFor: Date | null): OutboxSendClaim => ({
+  body: words.body, byUserId, channel: row.channel === 'sms' ? 'sms' : 'email', endpointId: row.endpointId,
+  itemId: row.id, organizationId: row.organizationId, scheduledFor, sendKey, subject: words.subject,
+  teamId: row.teamId, to: row.recipientAddress,
+})
+
+/**
+ * A person's Send now, on a message waiting for review or a scheduled one: the
+ * words they saw become the item's, and a fresh key is written before any
+ * sender is asked.
+ */
+export const claimOutboxItemForSend = async (
+  tx: Tx, scope: OutboxScope, id: string, input: { expectedRevision: number; message: OutboxMessage },
+): Promise<OutboxSendClaim> => {
+  const row = await lockOutboxItem(tx, scope, id)
+  requireOutboxStatus(row, ['to_review', 'scheduled'])
+  requireOutboxRevision(row, input.expectedRevision)
+  const words = outboxMessageFor(row.channel === 'sms' ? 'sms' : 'email', input.message)
+  const sendKey = randomUUID()
+  await tx.outboxItem.update({ where: { id }, data: { ...OUTBOX_UNSCHEDULED, body: words.body, claimedAt: new Date(),
+    failedAt: null, failureCode: null, revision: { increment: 1 }, sendKey, sendingByUserId: scope.userId,
+    status: 'sending', subject: words.subject } })
+  return claimOf(row, sendKey, words, scope.userId, null)
+}
+
+/** A scheduled item whose time has come, claimed only under the scheduling act its job carries. */
+export const claimScheduledOutboxSend = async (
+  tx: Tx, input: { itemId: string; scheduleId: string; now: Date },
+): Promise<OutboxSendClaim | null> => {
+  await tx.$queryRaw(Prisma.sql`SELECT id FROM outbox_items WHERE id = ${input.itemId}::uuid FOR UPDATE`)
+  const row = await tx.outboxItem.findUnique({ where: { id: input.itemId } })
+  if (!row || row.status !== 'scheduled' || row.scheduleId !== input.scheduleId || !row.scheduledByUserId
+    || !row.scheduledFor || row.scheduledFor.getTime() > input.now.getTime()) return null
+  const sendKey = randomUUID()
+  await tx.outboxItem.update({ where: { id: row.id }, data: { claimedAt: input.now, sendKey,
+    sendingByUserId: row.scheduledByUserId, status: 'sending' } })
+  return claimOf(row, sendKey, { body: row.body, subject: row.subject }, row.scheduledByUserId, row.scheduledFor)
+}
+
+export type OutboxSenders = {
+  /** The sender's standing, asked again by the channel's sender under its own locks. */
+  authorize: () => Promise<boolean>
+  /** Null when this deployment cannot send email from a team mailbox. */
+  email: ConnectedMailDeps | null
+  /** Null when this deployment has no SMS provider. */
+  sms: { runtime: CommsSmsRuntime; prepaid: () => Promise<SmsPrepaidAuthority | null> } | null
+}
+
+export type OutboxSendAnswer =
+  | { kind: 'sent' }
+  /** The number already has a conversation somebody else is handling. Nothing was sent. */
+  | { kind: 'held' }
+  /** The sender threw; its code. What it means is read from the message under the key. */
+  | { kind: 'refused'; code: string }
+
+const refusalCode = (error: unknown): string =>
+  error instanceof SmsDomainError || error instanceof CommsMailboxReplyError ? error.code : 'SENDER_FAULT'
+
+export const sendOutboxClaim = async (
+  prisma: PrismaClient, claim: OutboxSendClaim, senders: OutboxSenders,
+): Promise<OutboxSendAnswer> => {
+  const author = { kind: 'person' as const, userId: claim.byUserId }
+  try {
+    if (claim.channel === 'sms') {
+      if (!senders.sms) return { code: 'REPLY_UNAVAILABLE', kind: 'refused' }
+      const prepaid = await senders.sms.prepaid()
+      if (!prepaid) return { code: 'PREPAID_UNAVAILABLE', kind: 'refused' }
+      const send = { author, authorize: senders.authorize, body: claim.body, idempotencyKey: claim.sendKey,
+        organizationId: claim.organizationId, prepaid }
+      const sent = await sendCommsFirstSms(prisma, { ...send, endpointId: claim.endpointId, to: claim.to },
+        smsReplyDependencies(senders.sms.runtime, send))
+      return sent.kind === 'held' ? { kind: 'held' } : { kind: 'sent' }
+    }
+    if (!senders.email) return { code: 'REPLY_UNAVAILABLE', kind: 'refused' }
+    await startCommsEmailConversation(prisma, { author, authorize: senders.authorize, body: claim.body,
+      endpointId: claim.endpointId, idempotencyKey: claim.sendKey, organizationId: claim.organizationId,
+      subject: claim.subject ?? '', teamId: claim.teamId, to: claim.to }, senders.email)
+    return { kind: 'sent' }
+  } catch (error) {
+    return { code: refusalCode(error), kind: 'refused' }
+  }
+}
+
+const FAILURES: Readonly<Record<string, OutboxFailure>> = {
+  ADDRESS_INVALID: 'address',
+  AUTHORITY_DENIED: 'authorization',
+  BILLING_SMS_INSUFFICIENT_CREDITS: 'credits',
+  FORBIDDEN: 'authorization',
+  INTERRUPTED: 'interrupted',
+  MESSAGE_TOO_LONG: 'rejected',
+  NOT_FOUND: 'authorization',
+  PREPAID_AUTHORIZATION_REQUIRED: 'authorization',
+  PREPAID_SCOPE_CHANGED: 'authorization',
+  PROVIDER_FAILED: 'rejected',
+  PROVIDER_REJECTED: 'rejected',
+}
+
+/** Faults that pass by themselves: a scheduled send is tried again before it returns to review. */
+const PASSING = new Set(['AUTHORITY_UNAVAILABLE', 'CONVERSATION_CHANGED', 'PREPAID_DISPATCH_UNAVAILABLE',
+  'PREPAID_UNAVAILABLE', 'SENDER_FAULT'])
+
+export const outboxFailureFor = (answer: OutboxSendAnswer): OutboxFailure =>
+  answer.kind === 'held' ? 'held' : answer.kind === 'sent' ? 'interrupted' : FAILURES[answer.code] ?? 'sender'
+
+export type OutboxSettlement =
+  | { status: 'sent'; conversationId: string }
+  | { status: 'to_review' | 'scheduled'; failure: OutboxFailure }
+  /** Somebody else settled it first; nothing was written. */
+  | { status: 'stale' }
+
+/**
+ * Settle from the message the key left: one that has not failed may have
+ * left, so the item is sent; none, or a failed one, means nothing left, and
+ * the item goes back with the reason — to the schedule when a passing fault
+ * still has time to clear, else to To review.
+ */
+export const settleOutboxSend = async (
+  prisma: PrismaClient | Tx, claim: OutboxSendClaim, answer: OutboxSendAnswer, now: Date = new Date(),
+): Promise<OutboxSettlement> => {
+  const message = await prisma.commsMessage.findUnique({ where: { clientRequestId: claim.sendKey },
+    select: { conversationId: true, deliveryState: true, id: true } })
+  const guard = { id: claim.itemId, sendKey: claim.sendKey, status: 'sending' }
+  if (message && message.deliveryState !== 'failed') {
+    const moved = await prisma.outboxItem.updateMany({ where: guard, data: { ...OUTBOX_UNSCHEDULED, claimedAt: null,
+      conversationId: message.conversationId, failedAt: null, failureCode: null, messageId: message.id,
+      revision: { increment: 1 }, sentAt: now, sentByUserId: claim.byUserId, status: 'sent' } })
+    return moved.count === 1 ? { conversationId: message.conversationId, status: 'sent' } : { status: 'stale' }
+  }
+  const failure = outboxFailureFor(answer)
+  const retry = claim.scheduledFor !== null && answer.kind === 'refused' && PASSING.has(answer.code)
+    && now.getTime() - claim.scheduledFor.getTime() < OUTBOX_LIMITS.scheduleGiveUpMs
+  const moved = await prisma.outboxItem.updateMany({ where: guard, data: {
+    claimedAt: null, failedAt: now, failureCode: failure, revision: { increment: 1 }, sendKey: null,
+    sendingByUserId: null, ...(retry ? { status: 'scheduled' } : { ...OUTBOX_UNSCHEDULED, status: 'to_review' }),
+  } })
+  return moved.count === 1 ? { failure, status: retry ? 'scheduled' : 'to_review' } : { status: 'stale' }
+}
+
+/**
+ * Claims a process left behind when it stopped between the claim and the
+ * settlement: settled from the message the key left, exactly as the process
+ * would have, with "interrupted" when nothing left.
+ */
+export const settleStaleOutboxClaims = async (prisma: PrismaClient, now: Date = new Date()): Promise<number> => {
+  const stale = await prisma.outboxItem.findMany({
+    where: { claimedAt: { lt: new Date(now.getTime() - OUTBOX_LIMITS.staleClaimMs) }, status: 'sending',
+      sendKey: { not: null } },
+    select: { channel: true, endpointId: true, id: true, organizationId: true, recipientAddress: true, sendKey: true,
+      sendingByUserId: true, teamId: true },
+    take: 50,
+  })
+  let settled = 0
+  for (const row of stale) {
+    if (!row.sendKey || !row.sendingByUserId) continue
+    const claim = claimOf(row, row.sendKey, { body: '', subject: null }, row.sendingByUserId, null)
+    const outcome = await settleOutboxSend(prisma, claim, { code: 'INTERRUPTED', kind: 'refused' }, now)
+    if (outcome.status !== 'stale') settled += 1
+  }
+  return settled
+}
