@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { usePhoneLayout } from '../../navigation/mobile-shell'
+import { useNativeTabletSidebarApp, usePhoneLayout } from '../../navigation/mobile-shell'
 import { useTranslation } from 'react-i18next'
 import { faChevronDown } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
@@ -48,7 +48,8 @@ type TeamSwitcherProps = {
 export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
   const { t } = useTranslation('shell')
   const phoneLayout = usePhoneLayout()
-  const nativeTablet = variant === 'native-bridge' && !phoneLayout
+  const tabletSidebar = useNativeTabletSidebarApp()
+  const nativeTablet = variant === 'native-bridge' && (tabletSidebar || !phoneLayout)
   const { me, refreshSession, sessionMode, token } = useAuthSession()
   const { data: organization } = useCurrentOrganization()
   const avatarRevision = useTeamAvatarRevision()
@@ -293,7 +294,7 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
           aria-hidden
           className="pointer-events-none fixed top-0 z-[69] h-px w-px"
           ref={nativeAnchorRef}
-          style={nativeTablet ? { right: 12 } : { left: nativeAnchorLeft }}
+          style={{ left: nativeAnchorLeft }}
         />
       )}
       <TeamMenu
@@ -313,7 +314,7 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
         ssoProviderId={ssoProviderId}
         token={token}
         teams={teams}
-        placement={nativeTablet ? 'bottom-end' : 'right'}
+        placement={nativeTablet ? 'bottom-start' : 'right'}
       />
       <CreateTeamDialog
         canCreateTeam={canCreateTeam && Boolean(active?.uoaTeam)}

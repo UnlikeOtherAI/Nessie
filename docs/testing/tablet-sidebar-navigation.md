@@ -15,6 +15,17 @@ It requires no sidebar account trigger, publishes the native account menu on
 every tablet route, and opens its canonical web menu including Sign out. Phone
 contexts retain their existing tabs and headers.
 
+`pnpm --filter @nessie/admin test:e2e:tablet-team-menu` checks the iPad team
+button's real screen-bar bridge in portrait, landscape, narrow Split View and
+keyboard-height windows. Its shared Teams popover must open below the toolbar
+at the left coordinate supplied by native chrome, remain within the viewport,
+dismiss on an outside tap, and use a fresh coordinate when reopened. Selecting
+the active team closes it; the account menu retains its top-right anchor.
+The journey uses workspace sources and synthetic UOA directory responses, saves
+screenshots outside the checkout, and never runs in CI. Set
+`TABLET_TEAM_MENU_BASELINE=1` only to capture matching screenshots of the base
+revision; that mode does not claim the placement checks passed.
+
 On tablets advertising the native toolbar, the rail's Create new plus is its
 last control: it sits 8 CSS pixels above the safe-area/dock clearance, without
 the account footer's extra gap. Check portrait and landscape, tap the plus and

@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Open iPad teams beside the team button",
+  "changes": [
+    "The team dropdown in the iPad app opens on the left below the team button, instead of on the right below your account avatar."
+  ]
+}
