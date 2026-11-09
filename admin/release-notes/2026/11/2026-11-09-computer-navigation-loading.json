@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Clearer computer navigation and loading",
+  "changes": [
+    "Computer dashboard, Failing CI and computer monitors no longer show redundant Back buttons beside the menu. The dashboard menu opens the existing home on wide screens.",
+    "Computer readings, account quotas and Failing CI use animated skeletons while loading. Phone navigation still returns to the Computers menu."
+  ]
+}
