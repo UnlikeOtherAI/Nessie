@@ -93,6 +93,7 @@ export default defineConfig(({ command, mode }) => {
   const includeChannelDecisionsFixture = env.NESSIE_CHANNEL_DECISIONS_E2E_FIXTURE === '1'
   const includeExecutorLocalMcpFixture = env.NESSIE_EXECUTOR_LOCAL_MCP_E2E_FIXTURE === '1'
   const includeExecutorPairingFixture = env.NESSIE_EXECUTOR_PAIRING_E2E_FIXTURE === '1'
+  const includeAgentPairingFixture = env.NESSIE_AGENT_PAIRING_E2E_FIXTURE === '1'
   const includeExecutorDetailFixture = env.NESSIE_EXECUTOR_DETAIL_E2E_FIXTURE === '1'
   const includeComputersHomeFixture = env.NESSIE_COMPUTERS_HOME_E2E_FIXTURE === '1'
   const includeExecutorRunLauncherFixture =
@@ -338,7 +339,8 @@ export default defineConfig(({ command, mode }) => {
     // These isolated fixtures read workspace sources without production builds.
     ...(includeAgentEmailFixture || includeAttachmentViewerFixture || includeEmailSignaturesFixture
       || includeUiCatalogFixture || includeReplyBroadcastFixture || includePopoverDismissFixture
-      || includeAgentSetupFixture || includeAgentStoreFixture || includeCrmPersonFixture ? { alias: {
+      || includeAgentPairingFixture || includeAgentSetupFixture
+      || includeAgentStoreFixture || includeCrmPersonFixture ? { alias: {
       '@nessie/client-core': resolve(__dirname, '../packages/client-core/src/index.ts'),
       '@nessie/schemas': resolve(__dirname, '../packages/schemas/src/index.ts'),
       '@nessie/executor-protocol': resolve(__dirname, '../executor/packages/protocol/src'),

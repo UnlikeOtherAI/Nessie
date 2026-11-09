@@ -57,8 +57,13 @@ const client = {
     if (path === `/api/projects/${id(801)}/iterations`) return [...iterations]
     if (path === `/api/tasks?project=${id(801)}`) return []
     if (path === '/api/auth/sessions') return sessions
-    if (path.startsWith('/api/mcp/agent-access/pending?')) return { clientName: 'Fixture pairing program',
-      credentialExpiresAt: stamp, requestedScopes: [] }
+    if (path === '/api/mcp/agent-access/authorization/in-progress') return null
+    if (path.startsWith('/api/mcp/agent-access/pending?')) {
+      const code = new URLSearchParams(path.split('?')[1]).get('code')
+      if (code !== 'WXYZ2345') throw new ApiClientError('Invalid code', 'PAIRING_CODE_INVALID', 404)
+      return { clientName: 'Fixture pairing program', credentialExpiresAt: '2027-01-01T10:00:00Z',
+        requestedScopes: ['boards_read', 'boards_write', 'documents_read', 'documents_write'] }
+    }
     if (path === '/api/mcp/agent-access/credentials') return { credentials: [] }
     throw new Error(`Unhandled ${path}`)
   },
@@ -76,6 +81,7 @@ const client = {
         { fieldErrors: { url: ['Invalid URL'] } })
     }
     if (failed) throw new ApiClientError('Unavailable', 'UNAVAILABLE', 503)
+    if (path === '/api/mcp/agent-access/decide') return { approved: body.approve }
     if (path === '/api/policy/rules') {
       const row = { ...rules[1]!, ...body, id: id(100) }; rules.unshift(row as typeof rules[number]); return row
     }
@@ -112,7 +118,7 @@ const client = {
 } as unknown as ApiClient
 const session = { token: null, me: { user: { id: id(900), roleIds: ['owner'], superAdmin: true },
   auth: { providerType: 'local-bootstrap' },
-  context: { organizationId: id(901), teamId: id(902) } } } as never
+  context: { organizationId: id(901), projectId: id(801), teamId: id(902) } } } as never
 Object.assign(window, { formsFixture: { calls, allowWrite: () => { failed = false },
   saved: () => ({ customApps: customApps.length, rules: rules.length, articles: articles.map((row) => row.title) }) } })
 const TrackLocation = () => {
