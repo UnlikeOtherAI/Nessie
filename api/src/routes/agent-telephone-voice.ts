@@ -79,7 +79,8 @@ export const registerAgentTelephoneVoiceRoutes = (app: FastifyInstance, deps: Ro
       userId: selected.actor.actor.actorId, teamId: selected.actor.tenant.teamId }
     const assertCanChooseVoice = async (agent: typeof selected.agent) => {
       if (agent.systemManaged && agent.agentKind === 'personal_assistant') {
-        const access = await resolveSelectedTeamManagement(prisma, selected.actor)
+        const access = await resolveSelectedTeamManagement(prisma, selected.actor,
+          { assuranceResolver: deps.uoaAssuranceResolver })
         if (!access.canManageOrganization) throw new AgentEditAuthorityError(
           AGENT_EDIT_AUTHORITY_ERROR_CODES.SYSTEM_IMMUTABLE,
           'Only an organisation admin can choose the Personal Assistant telephone voice')
