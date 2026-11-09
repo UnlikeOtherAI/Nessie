@@ -6,5 +6,6 @@
     "Bookmarks, History and Network can be resized, close with Escape, and open again after you close them.",
     "Network works like the Chrome DevTools network panel: filter by address or request type, clear the log, and see failed requests in red.",
     "The Browser toolbar has clearer Bookmarks and Network icons, and the account picture is round."
-  ]
+  ],
+  "pullRequest": 1661
 }
