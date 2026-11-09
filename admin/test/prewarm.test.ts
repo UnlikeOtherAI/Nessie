@@ -13,6 +13,9 @@ import {
   matchPrewarm,
   prewarmRowHandlers,
 } from '../src/navigation/prewarm.js'
+import { activateTeamContent, readTeamContentContext, retireTeamContent } from '../src/lib/team-content-context'
+import { createReadQueryCache } from '../src/lib/read-query-cache'
+import { deniedReadFamilies } from '../src/providers/read-cache-policy'
 import { agentKeys } from '../src/facades/agents/keys.js'
 import { appKeys } from '../src/facades/apps/keys.js'
 import { channelKeys } from '../src/facades/channels/keys.js'
@@ -111,6 +114,8 @@ test('the registry maps each destination to its screen\'s own keys and fetchers'
   await runFor('/projects/proj-1/board', queryClient, apiClient)
   await runFor('/projects/proj-1/settings?section=boards', queryClient, apiClient)
   await runFor('/projects/proj-1/boards/board-1/settings?tab=watchers', queryClient, apiClient)
+  activateTeamContent({ apiOrigin: 'https://prewarm.test', userId: 'reader',
+    organizationId: 'organization', teamId: 'selected-team' })
   await runFor('/admin/agents/agent-1', queryClient, apiClient)
   await runFor('/knowledge-base/agents/agent-docs-1', queryClient, apiClient)
   await runFor('/projects/proj-1/dashboards/dash-1', queryClient, apiClient)
@@ -120,7 +125,7 @@ test('the registry maps each destination to its screen\'s own keys and fetchers'
   assert.deepEqual(calls, [
     'GET /api/threads/thread-9/messages',
     'GET /api/projects/proj-1/boards',
-    'GET /api/agents/agent-1/status',
+    'GET /api/agents/agent-1',
     'GET /api/agents/agent-docs-1/docs',
     'GET /api/dashboards/dash-1',
     'GET /api/knowledge-base/spaces/space-1',
@@ -133,7 +138,7 @@ test('the registry maps each destination to its screen\'s own keys and fetchers'
   for (const key of [
     threadKeys.messages('thread-9'),
     projectKeys.boards('proj-1'),
-    agentKeys.status('agent-1'),
+    agentKeys.detail('agent-1', readTeamContentContext().generation),
     agentKeys.documents('agent-docs-1'),
     dashboardKeys.detail('dash-1'),
     knowledgeKeys.space('space-1'),
@@ -257,4 +262,54 @@ test('navigating rows prewarm before the click', () => {
 
 test('the registry is a small closed set, not a growing switch', () => {
   assert.equal(PREWARM_REGISTRY.length, 10)
+})
+
+test('agent-row intent warms the detail page without a forbidden built-in activity read', async () => {
+  activateTeamContent({ apiOrigin: 'https://prewarm.test', userId: 'reader',
+    organizationId: 'organization', teamId: 'selected-team' })
+  const content = readTeamContentContext()
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })
+  const cache = createReadQueryCache({ queryClient, storage: () => ({
+    getItem: () => null, setItem: () => undefined, removeItem: () => undefined,
+  }), project: () => undefined, deniedFamilies: deniedReadFamilies })
+  cache.activate('selected-team')
+  cache.start()
+  const record = { id: 'assistant', name: 'Personal Assistant', systemManaged: true }
+  const calls: string[] = []
+  const apiClient = fakeApiClient(calls)
+  apiClient.get = async (path: string) => {
+    calls.push(path)
+    if (path.endsWith('/status')) throw Object.assign(new Error('Activity is private'), { status: 404 })
+    return record as never
+  }
+  try {
+    await runFor('/admin/agents/assistant?tab=settings', queryClient, apiClient)
+    assert.deepEqual(queryClient.getQueryData(agentKeys.detail('assistant', content.generation)), record)
+    assert.deepEqual(calls, ['/api/agents/assistant'])
+    assert.equal(queryClient.getQueryState(agentKeys.status('assistant')), undefined)
+  } finally { cache.stop(); queryClient.clear() }
+})
+
+test('agent intent needs admitted team content and fences a late read after the team changes', async () => {
+  retireTeamContent()
+  const calls: string[] = []
+  const apiClient = fakeApiClient(calls)
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })
+  try {
+    await runFor('/admin/agents/assistant', queryClient, apiClient)
+    assert.deepEqual(calls, [], 'signed-out intent cannot request an agent')
+    activateTeamContent({ apiOrigin: 'https://prewarm.test', userId: 'reader',
+      organizationId: 'organization', teamId: 'first-team' })
+    const content = readTeamContentContext()
+    let release!: () => void
+    apiClient.get = async () => new Promise(resolve => { release = () => resolve({ id: 'assistant' } as never) })
+    const matched = matchPrewarm('/admin/agents/assistant')!
+    matched.entry.run(matched.id, { apiClient, queryClient })
+    activateTeamContent({ apiOrigin: 'https://prewarm.test', userId: 'reader',
+      organizationId: 'organization', teamId: 'second-team' })
+    release()
+    await new Promise(resolve => setTimeout(resolve, 0))
+    assert.equal(queryClient.getQueryData(agentKeys.detail('assistant', content.generation)), undefined)
+    assert.equal(queryClient.getQueryData(agentKeys.detail('assistant', readTeamContentContext().generation)), undefined)
+  } finally { queryClient.clear() }
 })
