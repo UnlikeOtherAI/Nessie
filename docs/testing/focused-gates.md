@@ -1216,3 +1216,24 @@ source invalidation. Neither case family establishes a signature or claim grant.
 The direct volume-path probe and signed installed limits are recorded in
 [execution resources](../../executor/docs/t3-execution-resources.md#native-execution-destination-ownership)
 and [integration qualification](t3-integration-qualification.md#native-destination-ownership-9-november-2026).
+
+### T3 finite original SQL preclaims
+
+Run `pnpm exec turbo run test:t3-environment-authority test:t3-session-broker
+--filter=@nessie/executor-manage --concurrency=1` with the dedicated migrated
+`DATABASE_URL`, regenerated Prisma and additive `11006`. The new crypto/context
+cases verify enrolled exact bytes, original message/parent, Graph/custody,
+observation deadline, persisted evidence matching and unsealed signer/consumer
+refusal. Actual PostgreSQL cases cover immutable Graph/effect/BIGINT-attempt
+identity, concurrent issuance, replacement/expiry, FK/window constraints and
+parent-only cleanup. They do not simulate a successful enrolled production grant.
+
+The public `test:t3-session-runtime` and `test:t3-session-broker` tasks cover the
+actual SQLite monotonic deadline after transaction waits, unknown trigger
+refusal, false host/source rejection, cancellation joins, command-read wake
+preservation, finite relay ports and exact HTTP evidence/deadline checks with
+no retries. Run source-engine and request-source gates for the shared original
+function and declaration changes. Use the preceding locked Windows Cargo gates
+for the shared Unicode claim identity and native/service consumers. The
+[preclaim contract](../../executor/docs/t3-execution-preclaims.md) records the
+remaining signed installed positive journey and reconciliation requirements.

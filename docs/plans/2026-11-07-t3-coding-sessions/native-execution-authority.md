@@ -347,3 +347,41 @@ deadline, unsealed-authority and real-PostgreSQL storage fixtures. This source
 checkpoint performs only non-evaluating syntax/JSON and whitespace checks;
 compiler, Prisma generation, migration application, tests and native/user-facing
 qualification remain with root. No successful secret read is claimed.
+
+## Finite original SQL preclaim admission
+
+The existing native-execution route also accepts `execution.preclaim` with only
+the shared `{preparationReceipt}` schema. This machine-only operation restores
+the original saved relay, takes the same full admission batch prelocks, consumes
+current canonical authority and verifies the enrolled native preparation. It
+authorizes only the exact original conditional pending-to-running lease/attempt
+UPDATE for a captured `provider-turn.start`, not execution of that effect.
+
+`consumeT3NativeExecutionPreclaimAdmission` verifies the accepted Graph nonce,
+source evidence, custody and original parent/initial/run/release relationship.
+The parent type must match the original launch's `reuseExistingThread`, and the
+initial message must exist and match its supplied ID. Its opaque result captures
+the exact persisted payload string; `signT3NativeExecutionPreclaimAdmission`
+signs only those bytes under `nessie.t3.execution.sql-preclaim.v1`, using RSA
+with at least 2048 bits. Reconsumption before signing retains current authority.
+
+Additive migration `20261108011006_t3_execution_preclaims` preserves one immutable
+Graph/effect/pre-update-attempt identity, exact receipt/payload and original
+observation/expiry. Attempt counts use BIGINT to preserve the public safe-integer
+range. Concurrent identical issuance uses insert-on-conflict followed by exact
+winner comparison; it adds no Graph lock upgrade. Replacement evidence and
+nonces cannot renew an expired or uncertain attempt. Removal of the parent
+evidence Graph may cascade; direct deletion while it exists is denied.
+
+The total cap starts at native observation and is at most five seconds, shortened
+by current operation/source/Graph/relay/issuer bounds. Native independently
+verifies the backend signature and rereads original SQLite evidence before
+durable consumption. Runtime supplies both wall and monotonic deadlines to the
+actual original conditional SQL. Full details are in the public
+[preclaim contract](../../../executor/docs/t3-execution-preclaims.md).
+
+Startup/import/recovery writes, pending-claim reconciliation, real activation,
+provider effects and signed installed positive preclaim execution remain
+unfinished. No server identity data is added. Cryptographic context fixtures
+and real PostgreSQL storage constraints do not establish an enrolled successful
+production admission or permission to launch a provider.

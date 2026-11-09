@@ -8256,6 +8256,7 @@ model ExecutorT3ExecutionGraph {
   inspection ExecutorT3ExecutionInspection @relation(fields: [inspectionId], references: [id], onDelete: Cascade)
   reservations ExecutorT3ExecutionReservation[]
   secretReads ExecutorT3ExecutionSecretRead[]
+  preclaims ExecutorT3ExecutionPreclaim[]
   @@index([executorId, environmentId, correlationId], map: "t3_execution_graph_operation_idx")
   @@map("executor_t3_execution_graphs")
 }
@@ -8313,6 +8314,23 @@ model ExecutorT3ExecutionSecretRead {
   graph ExecutorT3ExecutionGraph @relation(fields: [graphId], references: [id], onDelete: Cascade)
   @@unique([graphId, environmentIndex], map: "t3_execution_secret_read_graph_slot_key")
   @@map("executor_t3_execution_secret_reads")
+}
+
+/// Immutable finite admission for one original graph/effect/attempt SQL claim.
+model ExecutorT3ExecutionPreclaim {
+  id String @id @db.Char(64)
+  graphId String @map("graph_id") @db.Char(64)
+  effectId String @map("effect_id")
+  attemptCount BigInt @map("attempt_count")
+  preparationReceipt Json @map("preparation_receipt")
+  preparationReceiptDigest String @map("preparation_receipt_digest")
+  payload String
+  observedAt DateTime @map("observed_at")
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  graph ExecutorT3ExecutionGraph @relation(fields: [graphId], references: [id], onDelete: Cascade)
+  @@unique([graphId, effectId, attemptCount], map: "t3_execution_preclaim_graph_effect_attempt_key")
+  @@map("executor_t3_execution_preclaims")
 }
 
 model ExecutorT3NativeAlias {

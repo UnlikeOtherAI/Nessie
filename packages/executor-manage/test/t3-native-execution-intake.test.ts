@@ -9,6 +9,7 @@ import { signT3NativeExecutionInspection } from '../src/t3-session/broker/inspec
 import type { T3NativeExecutionInspection } from '../src/t3-session/authorization/native-execution-inspection.js'
 import { parseT3LaneExchange } from '../src/t3-session/broker/lane-codec.js'
 import { T3_EXECUTION_FRAME_PREPARATION_DOMAIN, T3_EXECUTION_SECRET_READ_PREPARATION_DOMAIN,
+  T3_EXECUTION_PRECLAIM_PREPARATION_DOMAIN, T3NativeExecutionPreclaimInputSchema,
   T3NativeExecutionSecretReadInputSchema,
   T3_SOURCE_COMMIT } from '@nessie/schemas/t3-session'
 import { signT3NativeExecutionFrameAdmission } from '../src/t3-session/broker/native-frame-signing.js'
@@ -26,6 +27,19 @@ const frameInput = { reservationId: 'b'.repeat(64), frameReceipt: {
 } }
 const secretReadInput = { preparationReceipt: { domain: T3_EXECUTION_SECRET_READ_PREPARATION_DOMAIN,
   payload: '{}', keyId: 'c'.repeat(64), signature: 'a'.repeat(86) } }
+const preclaimInput = { preparationReceipt: { ...secretReadInput.preparationReceipt,
+  domain: T3_EXECUTION_PRECLAIM_PREPARATION_DOMAIN } }
+
+test('preclaim intake has no caller-selected SQL, original row or lifetime authority', () => {
+  const input = { ...selection, operation: 'execution.preclaim', input: preclaimInput }
+  assert.equal(T3NativeExecutionPreclaimInputSchema.safeParse(preclaimInput).success, true)
+  assert.equal(T3NativeExecutionIntakeSchema.safeParse(input).success, true)
+  for (const field of ['binding', 'sql', 'effectId', 'rowDigest', 'attemptCount', 'claimId', 'expiresAtMs']) {
+    assert.equal(T3NativeExecutionIntakeSchema.safeParse({ ...input, [field]: 'injected' }).success, false)
+    assert.equal(T3NativeExecutionIntakeSchema.safeParse({ ...input,
+      input: { ...preclaimInput, [field]: 'injected' } }).success, false)
+  }
+})
 
 test('secret read intake accepts only the preparation envelope, never a tool or recipient assertion', () => {
   assert.equal(ConsumerSecretReadInputSchema, T3NativeExecutionSecretReadInputSchema)
@@ -161,5 +175,10 @@ databaseTest('native machine intake verifies the enrolled daemon key and purpose
   await assert.rejects(exchangeT3NativeExecution(deps, signer, f.signed('t3_effect_authority', secretRead)),
     { code: 'EXECUTOR_DAEMON_PROOF_INVALID' })
   await assert.rejects(exchangeT3NativeExecution(deps, signer, f.signed('t3_native_execution', secretRead)),
+    { code: 'T3_EXECUTION_RELAY_UNAVAILABLE' })
+  const preclaim = { ...frame, operation: 'execution.preclaim', input: preclaimInput }
+  await assert.rejects(exchangeT3NativeExecution(deps, signer, f.signed('t3_effect_authority', preclaim)),
+    { code: 'EXECUTOR_DAEMON_PROOF_INVALID' })
+  await assert.rejects(exchangeT3NativeExecution(deps, signer, f.signed('t3_native_execution', preclaim)),
     { code: 'T3_EXECUTION_RELAY_UNAVAILABLE' })
 })

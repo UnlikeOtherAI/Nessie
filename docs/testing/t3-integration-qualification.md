@@ -468,6 +468,65 @@ startup/recovery, full activation and installed journeys are unfinished.
 Production `open` remains refused. No migration or UOA authority changed, and
 indexed executor `7bfc7da24ecc5908004c367e6f21121ad3c83bd8` remains unchanged.
 
+## Finite original SQL preclaims, 9 November 2026
+
+Public `beb580de13ccc3ee95914f2038b02979035db018` adds enrolled native
+preparation/consume, the finite daemon port and the same original worker's
+conditional SQL handoff. Private migration `11006`, consumer and opaque signer
+persist only the exact original Graph/effect/pre-update-attempt identity. This
+machine-only permission admits the lease/attempt UPDATE, not provider execution,
+FRAME, workspace effects, secret hydration, startup/import recovery or retry.
+
+The service claims first observation before publishing a receipt; expiry,
+failed publication and uncertainty cannot renew it. One consume attempt removes
+the held preparation before verification, and positive consumption journals both
+the logical identity and backend nonce before responding. The total cap remains
+at most five seconds from native observation, shortened by current upstream
+authorities. Native preserves any shorter backend expiry monotonically. The
+actual SQLite UPDATE checks both wall and direct-only monotonic clocks after
+connection/transaction waits, and refuses unexpected outbox triggers.
+
+Qualified on Maxis/Windows 11 with Node 24.19.0, serial compilers capped at
+5120 MiB and test runners at 512 MiB:
+
+- Six-task public and 13-task backend prerequisite builds passed. A final
+  six-task CLI/protocol/management build/typecheck passed.
+- Prisma generation and all 764 migrations applied to the isolated API database;
+  `11000`–`11005` were not edited. Migration immutability lint passed.
+- Turbo passed 125 runtime, 27 public broker, 43 environment-authority,
+  49 backend broker, 13 engine and 14 privacy tests, with zero skips. Coverage
+  includes real SQLite transaction-wait expiry, trigger refusal, false resource/
+  host rejection, joined cancellation and wake preservation; synthetic enrolled
+  crypto/context checks; and real PostgreSQL immutable identity/race/FK/window
+  constraints. Synthetic contexts and storage do not seal a production grant.
+- Locked Cargo passed 70 common, 81 service, 78 native unit and five Job
+  integration cases, with zero ignored tests. Both locked debug binaries built.
+- Focused TypeScript and producer lint, new Rust formatting, line caps and
+  whitespace checks passed. The engine consumer still reaches 77 contract
+  declarations and zero dependency implementations.
+
+The ten-family engine manifest is
+`2216828f6c4b83c2c13a5ce7a2870566484197d8fe7775b66c3c0e66f953f976`,
+with 300 extraction operations. The nine-family privacy probe reports
+`97e1bbb26a12fbac237b71af613cbc68c2018617b8cbdcc2bf3195180b3e10db`.
+
+Outside the test runner, the actual package interface left preparation and
+expired/stale synthetic rows unchanged, performed one low-level lease/attempt
+transition and refused replay. Evidence/databases remain under
+`D:/BuildArtifacts/nessie/t3-7a4698a9-verification/manual-probes`, including
+`effect-claim-interface-yVdOpW` and `pending-row-interface-F8KSn0`. Their base is
+public `64803bea2c51f3e0fd077a4d7a42712f94b23aa7` with staged patch SHA-256
+`70ef917c78e2b954fe248b59cc535054fae7e3b2555462feb208c139f2493033`.
+These low-level probes supplied no native/backend admission or provider.
+
+The rebuilt unsigned helper's actual `t3-execution-resource` entry refused with
+exit 1 and `t3_source_resource_changed_or_unavailable`. Its 11,566,592 bytes hash
+to `b103e6baaee1fe4d018b3dcd7953e8d05e301f85b9a5cee71badcf2648cf6839`.
+No signing, installation, positive protected preclaim or provider ran. Logs use
+`.artifacts/qualification/preclaim-*`. Production `open`, reconciliation,
+startup/recovery and complete real host/effect composition remain unfinished.
+The private indexed executor pin remains `7bfc7da24ecc5908004c367e6f21121ad3c83bd8`.
+
 ## Isolated database
 
 The verification cluster listens only on `127.0.0.1:57832` under
