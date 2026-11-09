@@ -1,0 +1,206 @@
+{
+  "purpose": {
+    "title": "Mihin sitä käytetään",
+    "text": "Ohjelmistotyö toimii Nessiessä tietokoneilla, jotka yhdistät. Agentti — yleensä se, jota kutsut CTO:ksi — kirjoittaa ja järjestää tikettejä projektin taululla, ottaa ne, kun annat ne sille, ja tekee työn jollakin tietokoneellasi Claude Codella, Codexilla tai muulla siihen asennetulla ohjelmalla. Seuraat jokaista ohjelmointi-istuntoa livenä ja vastaat sen kysymyksiin selaimesta tai puhelimesta."
+  },
+  "where": {
+    "title": "Mistä sen löytää",
+    "items": [
+      "<strong>CTO-agentti:</strong> avaa se kohdasta <strong>Agents</strong>, tai puhu sille projektikanavalla, jolla se on.",
+      "<strong>Tikettien työnkulut:</strong> avaa projektin taulu ja sitten <strong>Configure → Board settings… → Set up with Project Manager</strong>.",
+      "<strong>Ohjelmointi-istunnot:</strong> <strong>Dev</strong>, sivupalkissa kohdan Projects alla. Sama istuntosivu avautuu kohdasta <strong>Admin › Computers</strong> → tietokone → <strong>Sessions</strong> → <strong>Watch</strong>.",
+      "<strong>Kuka voi käyttää tietokonetta:</strong> <strong>Admin › Computers</strong> → tietokone → <strong>Agents</strong> ja <strong>People</strong>. Projekti luettelee tietokoneensa kohdassa <strong>Settings › Computers</strong>."
+    ]
+  },
+  "before": {
+    "title": "Ennen kuin aloitat",
+    "items": [
+      "Asenna <strong>Nessie Computer</strong> Macille, PC:lle tai Linux-koneelle, jolla työn pitää toimia, ja yhdistä se tiimiisi. <setup>Käyttöönotto-opas</setup> neuvoo vaihe vaiheelta.",
+      "Asenna tietokoneelle koodausavustajat, joita agenttien pitää käyttää — Claude Code, Codex tai muu komentorivityökalu — ja kirjaudu niihin samalla tilillä, jolla Nessie Computer toimii. macOS:ssä ja Linuxissa pääteistunnot tarvitsevat myös tmuxin.",
+      "Avaa kyseisen tietokoneen Nessie Computerissa <strong>Access</strong> ja lisää projektin kansio kohtaan <strong>Folders</strong>. Claude Code, Codex ja T3 Code saavat toimia heti; kaikki muut ohjelmat kysyvät sinulta ensin tietokoneella.",
+      "Tarvitset projektin, jossa on taulu työtä varten. Kuka tahansa projektin jäsen voi muuttaa taulun asetuksia."
+    ]
+  },
+  "cto": {
+    "title": "CTO-agentin käyttöönotto",
+    "intro": "CTO on tavallinen Nessie-agentti, jonka luot ja nimeät itse; Nessie ei asenna sellaista puolestasi. Kuvaa tehtävä tavallisin sanoin, niin se suunnittelee kanssasi, kirjoittaa tiketit ja tekee ohjelmointityön.",
+    "steps": [
+      "Avaa <strong>Agents</strong>, valitse <strong>New agent</strong> ja kuvaa tehtävä <strong>Agent Designer</strong> -työkalulle — esimerkiksi: ”CTO, joka tekee suunnitelmistamme tikettejä Website-taululle ja toteuttaa ne käännös-Macillamme.”",
+      "Lisää agentti projektin kanavalle, jotta se voi lukea taulua ja puhua siellä tiimin kanssa.",
+      "Avaa tietokoneen sivulla <strong>Agents</strong> ja kytke CTO päälle. Muutokset tallentuvat heti.",
+      "Pyydä siltä suunnitelma sen keskustelussa tai projektikanavalla. Se osaa luoda tikettejä, kirjoittaa kuvauksia ja tarkistuslistoja, lisätä tunnisteita ja sijoittaa ne oikeaan sarakkeeseen."
+    ],
+    "operator": "Jos haluat CTO:n myös perustavan sinulle projekteja, tauluja, sarakkeita, tunnisteita ja tikettien työnkulkuja, organisaation omistaja tai ylläpitäjä voi antaa sille <strong>project operator</strong> -oikeuden — pyydä sitä Agent Designerilta tai henkilökohtaiselta avustajaltasi. Silloin se toimii täsmälleen sen henkilön oikeuksilla, joka puhuu sille, vain projektikanavalla, jolla se on, eikä koskaan omissa ajastuksissaan tai tikettityössään. Se ei voi muuttaa, kuka kuuluu projektiin tai kuka saa käyttää tietokonetta."
+  },
+  "tickets": {
+    "title": "Tikettien lähettäminen tietokoneelle",
+    "intro": "Tikettien työnkulku kertoo agentille, mitä tikettejä se työstää, miten ja milloin se lopettaa. Project Manager perustaa sen kanssasi.",
+    "steps": [
+      "Avaa taulu, sitten <strong>Configure → Board settings…</strong>, ja paina <strong>Set up with Project Manager</strong>.",
+      "Kerro Project Managerille, mitä pitää tapahtua — esimerkiksi: ”Kun tiketti annetaan CTO:lle, toteuta se tietokoneella, avaa pull request ja siirrä tiketti kohtaan Review.” Se perustaa työnkulun ja lukee sen sinulle.",
+      "Anna tiketti CTO:lle tai siirrä se sarakkeeseen, josta työnkulku poimii työn. Työ alkaa heti: sarakkeessa näkyy <strong>Agent workflow: CTO</strong>, ja tiketissä näkyvät agentti, sen tila ja aloitusaika.",
+      "Agentti avaa ohjelmointi-istunnon jollakin tietokoneella, jota se saa käyttää. Se näkyy heti kohdassa <strong>Dev</strong>."
+    ],
+    "rules": "Uusi työ alkaa vain, kun ihminen antaa tiketin tai siirtää sen poimintasarakkeeseen. Tiketit, jotka agentti itse luo tai siirtää, eivät käynnistä työtä, joten CTO:n kirjoittama suunnitelma odottaa sinua. Tiketin siirtäminen kohtaan Done — tai työnkulun nimeämään loppusarakkeeseen — päättää työn. Voit perustaa työnkulun myös agentin sivulta: <strong>Triggers → New trigger → Ticket change</strong>.",
+    "computers": "Jokaiselle ajolle tarjotaan kaikki vapaat tietokoneet, joita agentti saa käyttää. Jos mikään ei ole verkossa, agentti voi valita toisen tai tarkistaa myöhemmin uudelleen, kuten työnkulku sanoo. Omassa keskustelussasi CTO:n kanssa voit myös vain pyytää sitä tekemään jotain jollakin sen tietokoneista; tikettiä ei tarvita."
+  },
+  "dev": {
+    "title": "Seuraa ja vastaa Devissä",
+    "intro": "<strong>Dev</strong> luettelee ohjelmointityön jokaisella tietokoneella, johon sinulla on pääsy: agenttien aloittaman ja itse aloittamasi. Avaa istunto nähdäksesi sen keskustelun ja tavallisen komentoikkunan kohdalla myös näytön livenä.",
+    "sections": "Luettelossa on neljä osaa. <strong>Computers</strong> näyttää jokaisen koneen ja kuinka paljon työstäsi siinä on käynnissä; avaa se nähdäksesi lukemat ja omilla tietokoneillasi Claude Coden ja Codexin rajat. <strong>Active sessions</strong> on käynnissä oleva työ, ja ylimpänä se, mikä tarvitsee sinua. <strong>Idle sessions</strong> ja <strong>Finished sessions</strong> ovat aluksi suljettuina.",
+    "rollout": "Dev tulee tiimeille vaiheittain. Jos et vielä näe sitä sivupalkissa, avaa <strong>Admin › Computers</strong>, valitse tietokone ja sitten <strong>Sessions → Watch</strong>: se on sama sivu samoine painikkeineen."
+  },
+  "answer": {
+    "title": "Vastaa istunnon kysymyksiin",
+    "intro": "Koodausavustajat pysähtyvät kysymään ennen kuin ajavat komennon, muuttavat tiedostoja tai käyttävät työkalua, tai kun ne tarvitsevat vastauksen tai avaimen. Jokainen kysymys on kortti istunnon keskustelun lopussa.",
+    "steps": [
+      "Avaa istunto kohdasta <strong>Active sessions</strong>. Sen rivillä lukee <strong>Needs approval</strong>, <strong>Has a question</strong> tai <strong>Asks for a secret</strong>.",
+      "Lue kortti: tarkka komento ja kansio, tiedostot ja <strong>Show the changes</strong>, tai kysymys.",
+      "Paina jotain avustajan tarjoamista painikkeista. Kortti näyttää, kun tietokone on vastaanottanut vastauksesi.",
+      "Jos haluat ohjata sitä toisin, kirjoita viestikenttään ja paina <strong>Send</strong>. Kun hyväksyntä odottaa, painike on <strong>Decline and send</strong>: se hylkää pyynnön ja antaa avustajalle viestisi seuraavaksi ohjeeksi."
+    ],
+    "headers": {
+      "asks": "Kun se pyytää",
+      "answer": "Voit"
+    },
+    "rows": [
+      {
+        "asks": "Ajaa komennon",
+        "answer": "<strong>Approve</strong>, <strong>Approve for this session</strong>, <strong>Decline</strong> tai <strong>Stop the turn</strong>"
+      },
+      {
+        "asks": "Muuttaa tiedostoja",
+        "answer": "Tarkistaa ne kohdasta <strong>Show the changes</strong> ja vastata sitten kuten komentoon"
+      },
+      {
+        "asks": "Käyttää työkalua",
+        "answer": "<strong>Allow</strong>, <strong>Allow for this session</strong> tai <strong>Decline</strong>"
+      },
+      {
+        "asks": "Vastauksia kysymyksiin",
+        "answer": "Valita tai kirjoittaa vastauksen, siirtyä painikkeilla <strong>Previous</strong> ja <strong>Next</strong> ja sitten <strong>Submit</strong>"
+      },
+      {
+        "asks": "Salaisuutta, kuten API-avainta",
+        "answer": "Liitä se omaan kenttäänsä ja tallenna. Se menee suoraan tietokoneelle, ei näy koskaan keskustelussa, eikä Nessie säilytä sitä"
+      }
+    ],
+    "alerts": "Saat tiedon, vaikka olisit muualla: ilmoitus ja <strong>Open session</strong>, kun Nessie on auki, sekä merkintä kellossa, kun tietokoneesi istunto odottaa sinua, päättää vuoronsa, epäonnistuu tai sulkeutuu. <strong>Settings › Notifications › Coding sessions</strong> kytkee laitteidesi push-ilmoitukset päälle tai pois."
+  },
+  "words": {
+    "title": "Mitä sanat tarkoittavat",
+    "headers": {
+      "word": "Näytöllä",
+      "meaning": "Mitä se tarkoittaa"
+    },
+    "rows": [
+      {
+        "word": "Needs you",
+        "meaning": "Istunto odottaa vastaustasi tai seuraavaa viestiäsi."
+      },
+      {
+        "word": "Running",
+        "meaning": "Käynnistyy tai työskentelee. Ei tehtävää."
+      },
+      {
+        "word": "Idle",
+        "meaning": "Tallennettu keskustelu, jonka reaaliaikaista tilaa tietokone ei näe; usein Nessien ulkopuolella aloitettu."
+      },
+      {
+        "word": "Finished",
+        "meaning": "Keskeytetty, epäonnistunut tai suljettu."
+      },
+      {
+        "word": "Waiting for approval in Codex",
+        "meaning": "Kysymys kuuluu ohjelman omaan ikkunaan sillä tietokoneella. Vastaa siellä."
+      },
+      {
+        "word": "started outside Nessie",
+        "meaning": "Sinä tai joku muu aloitti istunnon suoraan tietokoneella."
+      },
+      {
+        "word": "Read only",
+        "meaning": "Istunto on jaettu kanssasi. Vain tietokoneen yhdistänyt henkilö voi vastata tai lähettää syötettä."
+      },
+      {
+        "word": "Paused on the computer",
+        "meaning": "Omistaja on keskeyttänyt sen Nessie Computerissa. Työ odottaa, kunnes omistaja jatkaa sitä siellä."
+      },
+      {
+        "word": "Turned off",
+        "meaning": "Keskeytetty Nessiessä. Agentit eivät voi käyttää sitä, ennen kuin joku kytkee sen taas päälle."
+      },
+      {
+        "word": "Not answering",
+        "meaning": "Tietokone on lepotilassa tai Nessie Computer ei ole käynnissä. Vastaukset odottavat, kunnes se yhdistää uudelleen."
+      }
+    ]
+  },
+  "existing": {
+    "title": "Tietokoneellasi jo olevat Claude Coden ja Codexin istunnot",
+    "text": "Nessie löytää myös Claude Coden ja Codexin keskustelut, jotka olet itse aloittanut yhdistetyllä tietokoneella. Ne näkyvät Devissä merkinnällä <strong>started outside Nessie</strong>, yleensä kohdassa Idle, koska tietokone ei aina tiedä, työskentelevätkö ne. Agentit, joilla on pääsy siihen tietokoneeseen, voivat lukea niitä ja lähettää niille viestin.",
+    "switch": "Kytkin on tietokoneella: Nessie Computerissa <strong>Access → Coding assistants → Let agents read and message your Claude Code and Codex conversations</strong>. Kun kytket sen pois, keskustelut jatkuvat.",
+    "send": "Viestien lähettäminen niille on kokeellista: <strong>Queue for Codex</strong> lisää viestisi Codexin jonoon, ja <strong>Send to Claude</strong> tavoittaa Claude Coden istunnon, joka on asetettu vastaanottamaan viestejä Nessiestä. Nessie ei kummassakaan tapauksessa voi vahvistaa, milloin viesti luetaan. Tällaisessa ohjelmassa odottavaan pyyntöön vastataan siinä ohjelmassa."
+  },
+  "sharing": {
+    "title": "Tietokoneen jakaminen",
+    "intro": "Tietokone on aluksi vain sinun. Jaa se sen sivulta kohdassa <strong>Admin › Computers</strong> tai luettelossa sen vieressä olevasta valikosta <strong>Access</strong>.",
+    "steps": [
+      "Kytke välilehdellä <strong>People</strong> tiimisi <strong>Everyone in</strong> päälle, tai valitse <strong>Add people</strong> ja anna jokaiselle oikeus <strong>Can use</strong> tai <strong>Admin</strong>.",
+      "Valitse kohdassa <strong>Projects</strong> <strong>Add a project</strong>, jotta projektin jäsenet voivat käyttää tietokonetta projektin työhön.",
+      "Kytke välilehdellä <strong>Agents</strong> päälle jokainen agentti, joka saa käyttää sitä."
+    ],
+    "who": "Ne, jotka voivat käyttää tietokonetta, voivat käynnistää siinä minkä tahansa sallitun agentin omaan työhönsä. <strong>Admin</strong> hallinnoi lisäksi sen agentteja, jakamista ja elinkaarta. Jakaminen tiimille tai projektille antaa myös tiimin ylläpitäjien hallinnoida sitä. Tietokoneen käyttäminen ei avaa muiden keskusteluja siinä.",
+    "drive": "Jokainen tietokoneen istunto toimii sen yhdistäneen henkilön nimissä. Hän vastaa istunnon pyyntöihin, lähettää sille syötettä ja sulkee sen. Henkilöt, joille istunto on jaettu, lukevat keskustelun ja kortit ilman painikkeita."
+  },
+  "pause": {
+    "title": "Tietokoneen keskeyttäminen tai sammuttaminen",
+    "headers": {
+      "action": "Toiminto",
+      "where": "Missä",
+      "effect": "Mitä se tekee"
+    },
+    "rows": [
+      {
+        "action": "<strong>Pause</strong> / <strong>Resume</strong>",
+        "where": "Nessie Computer, valikkorivillä tai ilmoitusalueella",
+        "effect": "Agentit eivät aloita tällä tietokoneella mitään uutta. Jo aloitettu työ valmistuu. Nessie näyttää <strong>Paused on the computer</strong>. Voit keskeyttää yhden tiimin tai kaikki."
+      },
+      {
+        "action": "<strong>Turn off for now</strong> / <strong>Turn on</strong>",
+        "where": "Nessie, tietokoneen valikko <strong>Turn off or remove</strong>",
+        "effect": "Nessie ei lähetä tietokoneelle työtä, ennen kuin se kytketään taas päälle."
+      },
+      {
+        "action": "<strong>Disconnect</strong> tai <strong>Remove from Nessie</strong>",
+        "where": "Nessie, sama valikko",
+        "effect": "Päättää yhteyden lopullisesti. Yhdistä tietokone uudelleen, jos haluat käyttää sitä."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hyvä tietää",
+    "items": [
+      "<strong>Ohjelmat toimivat sinun nimissäsi.</strong> Agentin käynnistämä koodausavustaja toimii tietokoneen omistajan tilillä sen tiedostoin ja kirjautumisin. Nessie Computerin ohjelmasäännöt päättävät, mitkä ohjelmat saavat käynnistyä; ne eivät rajoita sitä, mitä ohjelma tekee sen jälkeen.",
+      "<strong>Säännöt ovat tietokoneella.</strong> Kansiot, ohjelmat, verkkosivustot ja paikalliset sovellukset asetetaan Nessie Computerissa eikä missään muualla. Nessie päättää, ketkä tiimin henkilöt ja agentit saavat käyttää tietokonetta.",
+      "<strong>Päätteitä katsotaan, niihin ei kirjoiteta.</strong> Tavallinen komentoikkuna näyttää näyttönsä livenä Nessiessä; kukaan ei voi kirjoittaa siihen Nessiestä.",
+      "<strong>Jokainen tiimi on erillään.</strong> Yhteen tiimiin yhdistetty tietokone ei koskaan näy toisessa, ei edes samalle henkilölle.",
+      "<strong>Katsominen ei käynnistä mitään.</strong> Istunnon avaaminen vain lukee sen. Vain tietokoneen yhdistänyt henkilö voi painaa <strong>Close</strong>."
+    ],
+    "more": "Miten Nessie Computer suojaa koneen, kerrotaan sivulla <computers>Nessie Computer</computers>. Asennuksesta lisää: <setup>Nessie Computerin käyttöönotto</setup>. Kokonaiskuvan saat artikkelista <article>Ohjelmistokehitys Nessiellä</article>."
+  },
+  "figures": {
+    "session": {
+      "alt": "Ohjelmointi-istunto Devissä: vasemmalla istuntoluettelo, oikealla Claude Code pyytää lupaa ajaa projektin testit, ja painikkeina Approve, Approve for this session, Decline ja Stop the turn.",
+      "caption": "Istunto odottaa hyväksyntää. Kortti näyttää tarkan komennon ja kansion, jossa se ajetaan."
+    },
+    "phone": {
+      "alt": "Sama hyväksyntäkortti puhelimessa, komento ja neljä painiketta näkyvissä.",
+      "caption": "Sama vastaus puhelimesta."
+    },
+    "people": {
+      "alt": "Tietokoneen People-välilehti Nessiessä: kytkin koko tiimille, omistaja ja henkilö, jolla on Can use, sekä projekti.",
+      "caption": "People päättää, kuka saa käyttää tietokonetta; Agents päättää, mitkä agentit."
+    }
+  }
+}
