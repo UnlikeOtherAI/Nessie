@@ -1,0 +1,226 @@
+/* The demo video's stage: a desktop, the Nessie window on it, and the
+   popped-out browser floating above both. Only the stage is styled here; the
+   conversation miniature and the window are the product's own components. */
+html,
+body {
+  margin: 0;
+  overflow: hidden;
+  user-select: none;
+}
+
+.scene-desktop {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(1200px 700px at 85% 110%, #c7b7ff 0%, transparent 60%),
+    radial-gradient(900px 600px at 0% 0%, #b9e6ff 0%, transparent 55%),
+    linear-gradient(135deg, #e9eefc 0%, #f6efff 100%);
+  font-family: var(--font-family-body);
+}
+
+.scene-app {
+  position: absolute;
+  top: 22px;
+  left: 26px;
+  width: 1010px;
+  height: 750px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--main);
+  box-shadow: 0 30px 80px rgb(30 20 60 / 0.25), 0 0 0 1px rgb(0 0 0 / 0.08);
+}
+
+.scene-titlebar {
+  position: relative;
+  height: 38px;
+  border-bottom: 1px solid var(--sep);
+  background: var(--rail);
+  color: var(--tx2);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 38px;
+  text-align: center;
+}
+
+.scene-lights {
+  position: absolute;
+  z-index: 50;
+  top: 13px;
+  left: 14px;
+  display: flex;
+  gap: 8px;
+}
+
+.scene-lights i {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: #ff5f57;
+  box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.12);
+}
+
+.scene-lights i:nth-child(2) { background: #febc2e; }
+.scene-lights i:nth-child(3) { background: #28c840; }
+
+.scene-app-body {
+  display: flex;
+  height: calc(100% - 38px);
+}
+
+.scene-rail {
+  display: flex;
+  flex: 0 0 190px;
+  flex-direction: column;
+  gap: 2px;
+  padding: 16px 10px;
+  border-right: 1px solid var(--sep);
+  background: var(--rail);
+  color: var(--tx);
+  font-size: 14px;
+}
+
+.scene-rail strong {
+  padding: 4px 10px 12px;
+}
+
+.scene-rail span {
+  padding: 7px 10px;
+  border-radius: 8px;
+}
+
+.scene-rail-on {
+  background: var(--overlay);
+  font-weight: 600;
+}
+
+.scene-chat {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.scene-chat-head {
+  display: flex;
+  height: 54px;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--sep);
+  color: var(--tx);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.scene-avatar {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #7c3aed, #c026d3);
+  color: #fff;
+  font-size: 14px;
+}
+
+.scene-feed-wrap {
+  position: relative;
+  min-height: 0;
+  flex: 1;
+}
+
+.scene-feed {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  gap: 14px;
+  overflow: hidden;
+  padding: 24px 28px;
+}
+
+.scene-message {
+  max-width: 520px;
+  margin: 0;
+  color: var(--tx);
+  font-size: 15px;
+  line-height: 1.5;
+  animation: scene-arrive 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.scene-message-user {
+  align-self: flex-end;
+  padding: 10px 16px;
+  border-radius: 18px;
+  background: var(--overlay);
+}
+
+.scene-working {
+  display: flex;
+  gap: 5px;
+  margin: 0;
+  padding: 6px 0;
+}
+
+.scene-working span {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--accent);
+  animation: scene-dot 1.2s ease-in-out infinite;
+}
+
+.scene-working span:nth-child(2) { animation-delay: 0.15s; }
+.scene-working span:nth-child(3) { animation-delay: 0.3s; }
+
+.scene-composer {
+  flex: none;
+  margin: 0 16px 16px;
+  padding: 14px 18px;
+  border: 1px solid var(--sep);
+  border-radius: 14px;
+  color: var(--tx3);
+  font-size: 15px;
+}
+
+.scene-window {
+  position: absolute;
+  z-index: 40;
+  overflow: hidden;
+  border-radius: 12px;
+  box-shadow: 0 34px 90px rgb(20 10 50 / 0.35), 0 0 0 1px rgb(0 0 0 / 0.12);
+  opacity: 0;
+  transform: scale(0.94);
+  transform-origin: 85% 90%;
+  transition:
+    opacity 320ms ease,
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    left 900ms cubic-bezier(0.22, 1, 0.36, 1),
+    top 900ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 900ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.scene-window-on {
+  opacity: 1;
+  transform: none;
+}
+
+.scene-pointer {
+  position: fixed;
+  z-index: 100;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+@keyframes scene-arrive {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes scene-dot {
+  0%, 80%, 100% { opacity: 0.25; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-3px); }
+}
