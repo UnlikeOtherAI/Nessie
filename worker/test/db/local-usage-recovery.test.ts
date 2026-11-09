@@ -4,6 +4,8 @@ import { recoverClosedLocalRuns } from '../../src/run/local-inference-run-recove
 import { closedLocalExecutionFixture } from '../../src/run/execute/local-inference-legacy-usage.fixture.js'
 import { startOneOnOneHarness, type OneOnOneHarness } from './one-on-one-run-fixture.js'
 import { runDatabaseTest } from './support.js'
+import { claimRunForExecution, withRunExecutorFence } from '../../src/run/execute/lifecycle.js'
+import { runRootBudgetedTool } from '../../src/run/execute/root-tool-admission.js'
 
 let harness: OneOnOneHarness | null = null
 const useHarness = async () => { harness ??= await startOneOnOneHarness(); return harness }
@@ -36,6 +38,7 @@ const seedFailedExecution = async (t: Parameters<OneOnOneHarness['seedRoom']>[0]
   for (const receipt of evidence.invocations) await h.prisma.runInvocation.create({ data: {
     id: receipt.id, runId: started.runId, rootRunId: started.runId, executorToken: receipt.executorToken,
     kind: receipt.kind, state: receipt.state, closedReason: receipt.closedReason,
+    orchestration: receipt.orchestration ?? false,
   } })
   await h.prisma.tokenLedgerEvent.create({ data: { ...evidence.ledger[0]!, runId: started.runId,
     agentId: room.agentId, organizationId: room.organizationId, actorId: room.people[0]!, actorType: 'user',
@@ -73,6 +76,19 @@ runDatabaseTest('overlapping progress sweeps reconcile once and requeue the same
     eventType: 'run.local_usage_reconciled' } }), 1)
   await recoverClosedLocalRuns(h.prisma, evidence.keyRing)
   assert.equal(await h.prisma.queueJob.count({ where: { runId: started.runId } }), 2)
+  await withRunExecutorFence(started.runId, async () => {
+    const claimed = await claimRunForExecution(h.prisma, started.runId)
+    assert.ok(claimed.claimed)
+    let resumed = 0
+    assert.equal(await runRootBudgetedTool(h.prisma, { rootRunId: started.runId, runId: started.runId,
+      toolCallId: 'helper', orchestration: true }, async () => { resumed++; return 'saved worker outcome' }),
+    'saved worker outcome')
+    assert.equal(resumed, 1)
+    let effectRepeated = false
+    await assert.rejects(runRootBudgetedTool(h.prisma, { rootRunId: started.runId, runId: started.runId,
+      toolCallId: 'helper', orchestration: false }, async () => { effectRepeated = true }), /reservation replay/)
+    assert.equal(effectRepeated, false)
+  })
 })
 
 runDatabaseTest('missing responses, a human Stop and newer work preserve the failed run without replay', async t => {
