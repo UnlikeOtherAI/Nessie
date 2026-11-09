@@ -90,7 +90,7 @@ Bulk document selection, ZIP downloads, move/delete and their focused checks fol
 - Native CI and automatic releases share the resolved dependency and build-input filter, including audited browser-only schema exports; unrelated lockfile records, test commands, docs, artwork generators and other platforms' packaging do not rebuild native apps. See [verification scope](docs/standards/testing.md#verification-scope).
 - Linux CI dependency installation uses bounded retries; see [CI dependencies](docs/standards/testing.md#ci-with-isolated-databases).
 - Commit and push after every turn. No exceptions. If there is nothing to commit, skip.
-- Do not create a PR until every user-visible string has an accurate translation in every supported language and `pnpm lint:translations` passes; CI must reject missing translations.
+- Do not create a PR until every user-visible string has an accurate translation in every supported language and `pnpm lint:translations` passes; CI must reject missing translations. The website's docs and Solutions articles are the exception: English only, never translated ([English-only pages](docs/standards/website-localisation.md#english-only-pages)).
 - **No screenshots in the repository; every PR embeds its screenshots in its description** with `gh pr create|edit|comment --attach`, which uploads them to GitHub rather than the repo, and `pnpm lint` rejects any tracked image outside the product asset folders: follow [pull request screenshots](docs/standards/pull-request-screenshots.md).
 - **Production promotion is exact-SHA gated.** The serialized Deploy workflow
   Server Codex retirement and UOA identity cutover require the protected external compatibility floor (UOA capability `2`) and non-rolling holder stop proof; follow [credential-authority cutover](docs/deployment/server-codex-retirement.md), including its exception to backup rollback.
@@ -298,7 +298,7 @@ The Site agent script and Help/Chat pilot, selected-team inference billing, curr
 - **Worker** (`worker/`) — async execution service: agentic loop, task scheduling, trigger delivery, mailbox processing
 - **Admin** (`admin/`, default port 5455) — full product interface for operators and knowledge workers
 - **Desktop** (`desktop/`) — Tauri shell for the hosted admin. Developer ID releases include the local executor; the sandboxed Mac App Store/TestFlight variant deliberately does not. Signing policy and build recipes: [docs/standards/build-and-release.md](docs/standards/build-and-release.md).
-- **Web** (`web/`) — public landing page only, prerendered in 41 languages; read [website localisation](docs/standards/website-localisation.md) before changing its copy, addresses or build
+- **Web** (`web/`) — public landing page only, prerendered in 41 languages, its docs and Solutions articles in English only; read [website localisation](docs/standards/website-localisation.md) before changing its copy, addresses or build
 - **Packages** (`packages/`) — shared runtime, scheduling, policy, and type libraries
 - **Guardrails** ([docs/architecture.md](docs/architecture.md)) — things to avoid when creating files, organizing code, sharing logic, and preserving security/testability boundaries
 

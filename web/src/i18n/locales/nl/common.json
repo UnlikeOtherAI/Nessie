@@ -110,78 +110,11 @@
     "cookiePreferences": "Cookievoorkeuren",
     "copyright": "© {{year}} UnlikeOtherAI."
   },
-  "docs": {
-    "sidebar": "Documentatie",
-    "sections": {
-      "guides": "Nessie gebruiken",
-      "setup": "Instellen en koppelen"
-    },
-    "search": {
-      "label": "Doorzoek de documentatie",
-      "placeholder": "Doorzoek de documentatie",
-      "noResults": "Niets in de documentatie komt overeen met ‘{{query}}’."
-    }
-  },
   "pages": {
-    "sales": {
-      "navLabel": "Verkoopafdeling",
-      "title": "Je verkoopafdeling, met agents die het voorwerk doen",
-      "summary": "Agents maken de leadlijsten, nemen het eerste contact op en doen elke opvolging. Je verkopers praten met de warme leads."
-    },
-    "crm": {
-      "navLabel": "CRM en klantkanalen",
-      "title": "CRM, telefoonnummers en elk klantkanaal",
-      "summary": "Eén CRM voor mensen en agents, met telefoonnummers, WhatsApp, sms, gedeelde mailboxen, nieuwsbrieven en social media."
-    },
-    "employees": {
-      "navLabel": "Digitale medewerkers",
-      "title": "Digitale medewerkers, binnen je eigen software",
-      "summary": "Met één snippet zet je een Nessie-agent in de webapplicatie of het beheerpaneel dat je team al gebruikt."
-    },
-    "browsers": {
-      "navLabel": "Agents met browsers",
-      "title": "Agents die een browser gebruiken zoals ieder ander",
-      "summary": "Log één keer in op een account en agents werken in elke website die je bedrijf gebruikt, met of zonder connector."
-    },
     "siteAgents": {
       "navLabel": "Instellen van siteagent",
       "title": "Site Agent Toolbox",
       "summary": "Hoe een digitale medewerker wordt geïnstalleerd: de oorsprong, het script, wat hij mag doen en wie betaalt voor zijn AI-gebruik."
-    },
-    "docs": {
-      "navLabel": "Overzicht",
-      "title": "Nessie-documentatie",
-      "summary": "Hoe je met Nessie en zijn agents werkt, en hoe je het instelt en koppelt aan de tools die je al gebruikt."
-    },
-    "installation": {
-      "navLabel": "Installatie",
-      "title": "Nessie installeren",
-      "summary": "Draai Nessie op infrastructuur die je zelf kiest, van één machine tot een beheerde cloud."
-    },
-    "api": {
-      "navLabel": "API",
-      "title": "API",
-      "summary": "De HTTP-API achter elke Nessie-client, en hoe je je daarmee authenticeert."
-    },
-    "connect": {
-      "navLabel": "ChatGPT en Claude verbinden",
-      "title": "ChatGPT, Claude en andere AI-apps verbinden",
-      "summary": "Voeg Nessie toe aan ChatGPT, Claude, Claude Code of elke MCP-client, en kies wat het namens jou mag doen."
-    },
-    "mcp": {
-      "navLabel": "MCP",
-      "title": "MCP en verbonden tools",
-      "summary": "Verbind Nessie met MCP-servers en koppel een externe agent, zodat die namens jou in Nessie kan werken."
-    },
-    "executors": {
-      "navLabel": "Nessie Computer",
-      "title": "Nessie Computer",
-      "summary": "Geef een agent een echte computer om mee te werken: op Linux, macOS of Windows."
-    },
-    "executorSetup": {
-      "navLabel": "Nessie Computer installeren",
-      "title": "Nessie Computer instellen",
-      "summary": "Installeer, koppel en beheer een computer die werkt met Nessie-agents."
     },
     "eu": {
       "navLabel": "Made in de EU en dataopslag",

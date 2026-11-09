@@ -110,78 +110,11 @@
     "cookiePreferences": "Cookieindstillinger",
     "copyright": "© {{year}} UnlikeOtherAI."
   },
-  "docs": {
-    "sidebar": "Dokumentation",
-    "sections": {
-      "guides": "Brug Nessie",
-      "setup": "Opsætning og forbindelser"
-    },
-    "search": {
-      "label": "Søg i dokumentationen",
-      "placeholder": "Søg i dokumentationen",
-      "noResults": "Intet i dokumentationen matcher “{{query}}”."
-    }
-  },
   "pages": {
-    "sales": {
-      "navLabel": "Salgsafdeling",
-      "title": "Din salgsafdeling, hvor agenterne gør det tunge arbejde",
-      "summary": "Agenterne står for leadlisterne, den første kontakt og hver opfølgning. Dine sælgere taler med de varme leads."
-    },
-    "crm": {
-      "navLabel": "CRM og kundekanaler",
-      "title": "CRM, telefonnumre og alle kundekanaler",
-      "summary": "Ét CRM til både mennesker og agenter, med telefonnumre, WhatsApp, sms, delte postkasser, nyhedsbreve og sociale medier."
-    },
-    "employees": {
-      "navLabel": "Digitale medarbejdere",
-      "title": "Digitale medarbejdere inde i din egen software",
-      "summary": "Et enkelt uddrag sætter en Nessie-agent ind i den webapplikation eller det administrationspanel, dit team allerede bruger."
-    },
-    "browsers": {
-      "navLabel": "Agenter med browsere",
-      "title": "Agenter, der bruger en browser som alle andre",
-      "summary": "Log en konto ind én gang, og agenter arbejder på ethvert websted, din virksomhed bruger, med eller uden connector."
-    },
     "siteAgents": {
       "navLabel": "Opsætning af site-agent",
       "title": "Site Agent Toolbox",
       "summary": "Sådan installeres en digital medarbejder: oprindelsen, scriptet, hvad den må gøre, og hvem der betaler for dens AI-forbrug."
-    },
-    "docs": {
-      "navLabel": "Overblik",
-      "title": "Nessie-dokumentation",
-      "summary": "Sådan arbejder du med Nessie og dets agenter, og sådan sætter du det op og forbinder det med de værktøjer, du allerede bruger."
-    },
-    "installation": {
-      "navLabel": "Installation",
-      "title": "Installation af Nessie",
-      "summary": "Kør Nessie på den infrastruktur, du vælger, fra en enkelt maskine til en administreret sky."
-    },
-    "api": {
-      "navLabel": "API",
-      "title": "API",
-      "summary": "HTTP-API'et bag hver Nessie-klient, og hvordan du godkender dig over for det."
-    },
-    "connect": {
-      "navLabel": "Forbind ChatGPT og Claude",
-      "title": "Forbind ChatGPT, Claude og andre AI-apps",
-      "summary": "Tilføj Nessie til ChatGPT, Claude, Claude Code eller en hvilken som helst MCP-klient, og vælg, hvad den må gøre som dig."
-    },
-    "mcp": {
-      "navLabel": "MCP",
-      "title": "MCP og forbundne værktøjer",
-      "summary": "Forbind Nessie til MCP-servere, og par en ekstern agent, så den kan arbejde i Nessie som dig."
-    },
-    "executors": {
-      "navLabel": "Nessie Computer",
-      "title": "Nessie Computer",
-      "summary": "Giv en agent en rigtig computer at arbejde på — på Linux, macOS eller Windows."
-    },
-    "executorSetup": {
-      "navLabel": "Installer Nessie Computer",
-      "title": "Opsæt Nessie Computer",
-      "summary": "Installer, par og administrer en computer, der virker sammen med Nessie-agenter."
     },
     "eu": {
       "navLabel": "Lavet i EU og dataplacering",

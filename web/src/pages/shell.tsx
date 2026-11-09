@@ -12,10 +12,12 @@ import { CookieBar, Header } from '../home/header'
 import { Footer } from '../home/closing'
 import { Wave } from '../home/wave'
 import { fill, useCopy, useNamespaces } from '../i18n/catalog'
-import { useLocale } from '../i18n/locale-context'
+import { EnglishCopy, useLocale } from '../i18n/locale-context'
 import { LocalLink, localizePath } from '../i18n/paths'
 import { DocsSearch } from './docs-search'
-import { DOCS_SECTIONS, docsPages, docsSectionOf, type Page, type PageCopy } from './registry'
+import {
+  DOCS_SECTIONS, docsCopy, docsPages, docsSectionOf, englishPageCopy, isEnglishOnlyPage, type Page, type PageCopy,
+} from './registry'
 
 /**
  * A page is a place, so its tab and its description are part of it. The
@@ -74,8 +76,7 @@ export const ScrollToLocation = () => {
 const DocsSidebar = () => {
   const { pathname } = useLocation()
   const { code } = useLocale()
-  const get = useNamespaces(['common'])
-  const docs = get('common').docs
+  const docs = docsCopy
   return (
     <nav aria-label={docs.sidebar} className="n-doc-side">
       <LocalLink className="n-doc-side-home" to="/docs">{docs.sidebar}</LocalLink>
@@ -96,7 +97,7 @@ const DocsSidebar = () => {
                       className={here ? 'n-doc-side-link n-doc-side-link-on' : 'n-doc-side-link'}
                       to={page.path}
                     >
-                      {page.copy(get).navLabel}
+                      {englishPageCopy(page).navLabel}
                     </LocalLink>
                   </li>
                 )
@@ -116,29 +117,44 @@ const TranslationNotice = () => {
   return tag.startsWith('en') ? null : <p className="n-translation-notice">{notice}</p>
 }
 
+/**
+ * An English-only page's body: its catalogs, and the demos and pictures inside
+ * it, read in British English while the header and footer stay in the reader's
+ * language.
+ */
+const EnglishBody = ({ page }: { page: Page }) => {
+  useNamespaces(page.namespaces)
+  const { Component } = page
+  return <Component />
+}
+
 export const PageShell = ({ page }: { page: Page }) => {
-  const get = useNamespaces(['common', ...page.namespaces])
+  const english = isEnglishOnlyPage(page)
+  const get = useNamespaces(english ? ['common'] : ['common', ...page.namespaces])
   const copy = page.copy(get)
   useDocumentTitle(copy)
   useHeadingAnchors(page.path)
   const { Component } = page
+  const body = english ? <EnglishCopy><EnglishBody page={page} /></EnglishCopy> : <Component />
+  // English words read left to right, under Arabic's header too.
+  const language = english ? { dir: 'ltr' as const, lang: 'en-GB' } : {}
   const isDoc = page.path.startsWith('/docs/')
   return (
     <>
       <Header />
       {page.wide ? (
-        <main className="n-page-wide">
-          <Component />
+        <main className="n-page-wide" {...language}>
+          {body}
         </main>
       ) : (
         <main className="n-page">
-          <div className={isDoc ? 'n-page-inner n-page-inner-doc' : 'n-page-inner'}>
+          <div className={isDoc ? 'n-page-inner n-page-inner-doc' : 'n-page-inner'} {...language}>
             {isDoc ? <DocsSidebar /> : null}
             <article className="n-prose">
               <h1>{copy.title}</h1>
               <p className="n-page-lede">{copy.summary}</p>
               {page.legal ? <TranslationNotice /> : null}
-              <Component />
+              {body}
             </article>
           </div>
         </main>

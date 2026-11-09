@@ -110,78 +110,11 @@
     "cookiePreferences": "Küpsiste eelistused",
     "copyright": "© {{year}} UnlikeOtherAI."
   },
-  "docs": {
-    "sidebar": "Dokumentatsioon",
-    "sections": {
-      "guides": "Nessie kasutamine",
-      "setup": "Seadistamine ja ühendamine"
-    },
-    "search": {
-      "label": "Otsi dokumentatsioonist",
-      "placeholder": "Otsi dokumentatsioonist",
-      "noResults": "Dokumentatsioonis ei vasta miski otsingule „{{query}}“."
-    }
-  },
   "pages": {
-    "sales": {
-      "navLabel": "Müügiosakond",
-      "title": "Teie müügiosakond, kus eeltöö on agentide käes",
-      "summary": "Agendid koostavad kontaktide nimekirjad, teevad esimese kontakti ja iga järelkontakti. Teie müügitöötajad tegelevad soojade huvilistega."
-    },
-    "crm": {
-      "navLabel": "CRM ja kliendikanalid",
-      "title": "CRM, telefoninumbrid ja kõik kliendikanalid",
-      "summary": "Üks CRM inimestele ja agentidele, koos telefoninumbrite, WhatsAppi, tekstsõnumite, jagatud postkastide, uudiskirjade ja sotsiaalmeediaga."
-    },
-    "employees": {
-      "navLabel": "Digitaalsed töötajad",
-      "title": "Digitaalsed töötajad teie enda tarkvara sees",
-      "summary": "Üks koodilõik paneb Nessie agendi sisse veebirakendusse või halduspaneeli, mida teie meeskond juba kasutab."
-    },
-    "browsers": {
-      "navLabel": "Brauseritega agendid",
-      "title": "Agendid, kes kasutavad brauserit nagu igaüks teine",
-      "summary": "Logige konto korra sisse ja agendid töötavad igal veebisaidil, mida teie ettevõte kasutab, olgu ühendust või mitte."
-    },
     "siteAgents": {
       "navLabel": "Saidiagendi seadistus",
       "title": "Saidiagendi tööriistakast",
       "summary": "Kuidas digitaalne töötaja paigaldatakse: päritolu, skript, see, mida tohib teha, ja see, kes maksab tema AI-kasutuse eest."
-    },
-    "docs": {
-      "navLabel": "Ülevaade",
-      "title": "Nessie dokumentatsioon",
-      "summary": "Kuidas Nessie ja selle agentidega töötada ning kuidas see seadistada ja ühendada tööriistadega, mida juba kasutad."
-    },
-    "installation": {
-      "navLabel": "Paigaldus",
-      "title": "Nessie paigaldamine",
-      "summary": "Käivitage Nessie infrastruktuuril, mille valite, alates ühest masinast kuni hallatud pilveni."
-    },
-    "api": {
-      "navLabel": "API",
-      "title": "API",
-      "summary": "HTTP API, mis on iga Nessie kliendi aluseks, ning kuidas sellele autentida."
-    },
-    "connect": {
-      "navLabel": "ChatGPT ja Claude ühendamine",
-      "title": "Ühendage ChatGPT, Claude ja teised AI-rakendused",
-      "summary": "Lisage Nessie ChatGPT-sse, Claude’ile, Claude Code’ile või mis tahes MCP-kliendile ning valige, mida see teie nimel teha tohib."
-    },
-    "mcp": {
-      "navLabel": "MCP",
-      "title": "MCP ja ühendatud tööriistad",
-      "summary": "Ühendage Nessie MCP-serveritega ja siduge väline agent, et see saaks Nessies teie nimel töötada."
-    },
-    "executors": {
-      "navLabel": "Nessie Computer",
-      "title": "Nessie Computer",
-      "summary": "Andke agendile päris arvuti, millel töötada, Linuxis, macOS-is või Windowsis."
-    },
-    "executorSetup": {
-      "navLabel": "Nessie Computeri paigaldamine",
-      "title": "Nessie Computeri seadistamine",
-      "summary": "Paigaldage, siduge ja hallake arvutit, mis töötab koos Nessie agentidega."
     },
     "eu": {
       "navLabel": "Loodud ELis ja andmete asukoht",

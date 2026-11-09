@@ -110,78 +110,11 @@
     "cookiePreferences": "Preferințele pentru cookie-uri",
     "copyright": "© {{year}} UnlikeOtherAI."
   },
-  "docs": {
-    "sidebar": "Documentație",
-    "sections": {
-      "guides": "Folosirea Nessie",
-      "setup": "Configurare și conectare"
-    },
-    "search": {
-      "label": "Caută în documentație",
-      "placeholder": "Caută în documentație",
-      "noResults": "Nimic din documentație nu se potrivește cu „{{query}}”."
-    }
-  },
   "pages": {
-    "sales": {
-      "navLabel": "Departamentul de vânzări",
-      "title": "Departamentul dvs. de vânzări, cu agenți care fac munca de pregătire",
-      "summary": "Agenții se ocupă de listele de potențiali clienți, de primul contact și de fiecare urmărire. Vânzătorii dvs. vorbesc cu cei interesați."
-    },
-    "crm": {
-      "navLabel": "CRM și canale de comunicare cu clienții",
-      "title": "CRM, numere de telefon și toate canalele prin care vă contactează clienții",
-      "summary": "Un singur CRM pentru oameni și agenți, cu numere de telefon, WhatsApp, SMS, căsuțe de e-mail partajate, newslettere și rețele sociale."
-    },
-    "employees": {
-      "navLabel": "Angajați digitali",
-      "title": "Angajați digitali, în propriile programe",
-      "summary": "Un fragment de cod pune un agent Nessie în aplicația web sau în panoul de administrare pe care echipa dvs. le folosește deja."
-    },
-    "browsers": {
-      "navLabel": "Agenți cu browsere",
-      "title": "Agenți care folosesc un browser ca oricine altcineva",
-      "summary": "Autentificați un cont o singură dată, iar agenții lucrează în orice site pe care îl folosește afacerea dvs., cu sau fără conector."
-    },
     "siteAgents": {
       "navLabel": "Configurarea agentului de site",
       "title": "Site Agent Toolbox",
       "summary": "Cum se instalează un angajat digital: originea, scriptul, ce are voie să facă și cine plătește utilizarea AI."
-    },
-    "docs": {
-      "navLabel": "Prezentare generală",
-      "title": "Documentația Nessie",
-      "summary": "Cum lucrezi cu Nessie și agenții săi și cum îl configurezi și îl conectezi la instrumentele pe care le folosești deja."
-    },
-    "installation": {
-      "navLabel": "Instalare",
-      "title": "Instalarea Nessie",
-      "summary": "Rulați Nessie pe infrastructura pe care o alegeți, de la o singură mașină până la un cloud gestionat."
-    },
-    "api": {
-      "navLabel": "API",
-      "title": "API",
-      "summary": "API-ul HTTP din spatele fiecărui client Nessie și cum vă autentificați în fața lui."
-    },
-    "connect": {
-      "navLabel": "Conectați ChatGPT și Claude",
-      "title": "Conectați ChatGPT, Claude și alte aplicații AI",
-      "summary": "Adăugați Nessie în ChatGPT, Claude, Claude Code sau în orice client MCP și alegeți ce are voie să facă în numele dvs."
-    },
-    "mcp": {
-      "navLabel": "MCP",
-      "title": "MCP și instrumente conectate",
-      "summary": "Conectați Nessie la serverele MCP și asociați un agent extern, ca să poată lucra în Nessie în numele dvs."
-    },
-    "executors": {
-      "navLabel": "Nessie Computer",
-      "title": "Nessie Computer",
-      "summary": "Oferiți unui agent un calculator real cu care să lucreze, pe Linux, macOS sau Windows."
-    },
-    "executorSetup": {
-      "navLabel": "Instalați Nessie Computer",
-      "title": "Configurați Nessie Computer",
-      "summary": "Instalați, asociați și gestionați un calculator care lucrează cu agenții Nessie."
     },
     "eu": {
       "navLabel": "Realizat în UE și rezidența datelor",

@@ -110,78 +110,11 @@
     "cookiePreferences": "Preferenzi tal-cookies",
     "copyright": "© {{year}} UnlikeOtherAI."
   },
-  "docs": {
-    "sidebar": "Dokumentazzjoni",
-    "sections": {
-      "guides": "Kif tuża Nessie",
-      "setup": "Twaqqif u konnessjoni"
-    },
-    "search": {
-      "label": "Fittex fid-dokumentazzjoni",
-      "placeholder": "Fittex fid-dokumentazzjoni",
-      "noResults": "Xejn fid-dokumentazzjoni ma jaqbel ma’ “{{query}}”."
-    }
-  },
   "pages": {
-    "sales": {
-      "navLabel": "Dipartiment tal-bejgħ",
-      "title": "Id-dipartiment tal-bejgħ tiegħek, bl-aġenti li jagħmlu l-ħidma preparatorja",
-      "summary": "L-aġenti jagħmlu l-listi tal-leads, l-ewwel kuntatt u kull segwiment. In-nies tal-bejgħ tiegħek jitkellmu mal-leads sħan."
-    },
-    "crm": {
-      "navLabel": "CRM u kanali tal-klijenti",
-      "title": "CRM, numri tat-telefon u kull kanal tal-klijenti",
-      "summary": "CRM wieħed għall-persuni u għall-aġenti, b’numri tat-telefon, WhatsApp, SMS, kaxxi tal-posta kondiviżi, newsletters u midja soċjali."
-    },
-    "employees": {
-      "navLabel": "Impjegati diġitali",
-      "title": "Impjegati diġitali, ġewwa s-softwer tiegħek stess",
-      "summary": "Snippet wieħed iqiegħed aġent ta’ Nessie ġewwa l-applikazzjoni web jew il-pannell tal-amministrazzjoni li t-tim tiegħek diġà juża."
-    },
-    "browsers": {
-      "navLabel": "Aġenti bil-browsers",
-      "title": "Aġenti li jużaw browser bħal kull persuna oħra",
-      "summary": "Idħol f’kont darba biss, u l-aġenti jaħdmu f’kull sit li juża n-negozju tiegħek, ikollu konnettur jew le."
-    },
     "siteAgents": {
       "navLabel": "Setup tal-aġent tas-sit",
       "title": "Kaxxa tal-għodod tal-aġent tas-sit",
       "summary": "Kif jiġi installat impjegat diġitali: l-oriġini, l-iskript, x’jista’ jagħmel u min iħallas għall-użu tal-AI tiegħu."
-    },
-    "docs": {
-      "navLabel": "Ħarsa ġenerali",
-      "title": "Dokumentazzjoni ta’ Nessie",
-      "summary": "Kif taħdem ma’ Nessie u l-aġenti tiegħu, u kif twaqqfu u tqabbdu mal-għodod li diġà tuża."
-    },
-    "installation": {
-      "navLabel": "Installazzjoni",
-      "title": "L-installazzjoni ta’ Nessie",
-      "summary": "Tħaddem Nessie fuq infrastruttura li tagħżel int, minn magna waħda sa cloud immaniġġjat."
-    },
-    "api": {
-      "navLabel": "API",
-      "title": "API",
-      "summary": "L-API tal-HTTP li hemm wara kull klijent ta’ Nessie, u kif tawtentika ruħek magħha."
-    },
-    "connect": {
-      "navLabel": "Konnettja ChatGPT u Claude",
-      "title": "Konnettja ChatGPT, Claude u applikazzjonijiet oħra tal-AI",
-      "summary": "Żid lil Nessie ma’ ChatGPT, Claude, Claude Code jew kwalunkwe klijent tal-MCP, u agħżel x’jista’ jagħmel f’isimek."
-    },
-    "mcp": {
-      "navLabel": "MCP",
-      "title": "MCP u għodod konnessi",
-      "summary": "Konnettja lil Nessie ma’ servers tal-MCP, u ipparja aġent ta’ barra biex jaħdem f’Nessie f’isimek."
-    },
-    "executors": {
-      "navLabel": "Nessie Computer",
-      "title": "Nessie Computer",
-      "summary": "Agħti lill-aġent kompjuter reali biex jaħdem fuqu, fuq Linux, macOS jew Windows."
-    },
-    "executorSetup": {
-      "navLabel": "Installa Nessie Computer",
-      "title": "Issettja Nessie Computer",
-      "summary": "Installa, ipparja u immaniġġja kompjuter li jaħdem ma’ aġenti ta’ Nessie."
     },
     "eu": {
       "navLabel": "Magħmul fl-UE u fejn tinsab id-dejta",

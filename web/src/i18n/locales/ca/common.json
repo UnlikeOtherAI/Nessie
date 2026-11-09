@@ -110,78 +110,11 @@
     "cookiePreferences": "Preferències de galetes",
     "copyright": "© {{year}} UnlikeOtherAI."
   },
-  "docs": {
-    "sidebar": "Documentació",
-    "sections": {
-      "guides": "Fer servir Nessie",
-      "setup": "Configurar i connectar"
-    },
-    "search": {
-      "label": "Cerca a la documentació",
-      "placeholder": "Cerca a la documentació",
-      "noResults": "No hi ha res a la documentació que coincideixi amb «{{query}}»."
-    }
-  },
   "pages": {
-    "sales": {
-      "navLabel": "Departament de vendes",
-      "title": "El teu departament de vendes, amb agents que fan la feina de base",
-      "summary": "Els agents preparen les llistes de clients potencials, el primer contacte i cada seguiment. La teva gent de vendes parla amb els més interessats."
-    },
-    "crm": {
-      "navLabel": "CRM i canals de clients",
-      "title": "CRM, números de telèfon i tots els canals de clients",
-      "summary": "Un sol CRM per a persones i agents, amb números de telèfon, WhatsApp, SMS, bústies compartides, butlletins i xarxes socials."
-    },
-    "employees": {
-      "navLabel": "Empleats digitals",
-      "title": "Empleats digitals, dins del teu propi programari",
-      "summary": "Un fragment de codi posa un agent de Nessie dins de l’aplicació web o del panell d’administració que el teu equip ja fa servir."
-    },
-    "browsers": {
-      "navLabel": "Agents amb navegadors",
-      "title": "Agents que fan servir un navegador com qualsevol persona",
-      "summary": "Inicia la sessió d’un compte una vegada, i els agents treballen en qualsevol web que faci servir el teu negoci, tingui connector o no."
-    },
     "siteAgents": {
       "navLabel": "Configuració de l’agent de lloc",
       "title": "Caixa d’eines de l’agent de lloc",
       "summary": "Com s’instal·la un empleat digital: l’origen, el script, què pot fer i qui paga l’ús que fa de la IA."
-    },
-    "docs": {
-      "navLabel": "Visió general",
-      "title": "Documentació de Nessie",
-      "summary": "Com treballar amb Nessie i els seus agents, i com configurar-lo i connectar-lo a les eines que ja feu servir."
-    },
-    "installation": {
-      "navLabel": "Instal·lació",
-      "title": "Instal·lar Nessie",
-      "summary": "Executa Nessie en la infraestructura que tu triïs, des d’una sola màquina fins a un núvol gestionat."
-    },
-    "api": {
-      "navLabel": "API",
-      "title": "API",
-      "summary": "L’API HTTP que hi ha darrere de cada client de Nessie i com t’hi autentiques."
-    },
-    "connect": {
-      "navLabel": "Connecta ChatGPT i Claude",
-      "title": "Connecta ChatGPT, Claude i altres aplicacions d’IA",
-      "summary": "Afegeix Nessie a ChatGPT, Claude, Claude Code o qualsevol client MCP, i tria què pot fer en nom teu."
-    },
-    "mcp": {
-      "navLabel": "MCP",
-      "title": "MCP i eines connectades",
-      "summary": "Connecta Nessie a servidors MCP i empareja un agent extern perquè pugui treballar a Nessie en nom teu."
-    },
-    "executors": {
-      "navLabel": "Nessie Computer",
-      "title": "Nessie Computer",
-      "summary": "Dona a un agent un ordinador de veritat on treballar, amb Linux, macOS o Windows."
-    },
-    "executorSetup": {
-      "navLabel": "Instal·la Nessie Computer",
-      "title": "Configura Nessie Computer",
-      "summary": "Instal·la, empareja i gestiona un ordinador que funciona amb els agents de Nessie."
     },
     "eu": {
       "navLabel": "Fet a la UE i residència de les dades",

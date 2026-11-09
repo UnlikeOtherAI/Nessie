@@ -110,78 +110,11 @@
     "cookiePreferences": "Cookie 偏好设置",
     "copyright": "© {{year}} UnlikeOtherAI."
   },
-  "docs": {
-    "sidebar": "文档",
-    "sections": {
-      "guides": "使用 Nessie",
-      "setup": "设置与连接"
-    },
-    "search": {
-      "label": "搜索文档",
-      "placeholder": "搜索文档",
-      "noResults": "文档中没有与“{{query}}”匹配的内容。"
-    }
-  },
   "pages": {
-    "sales": {
-      "navLabel": "销售部门",
-      "title": "你的销售部门，由智能体完成跑腿工作",
-      "summary": "智能体负责潜在客户名单、首次联系以及每一次跟进。你的销售人员只与有意向的客户交谈。"
-    },
-    "crm": {
-      "navLabel": "CRM 与客户渠道",
-      "title": "CRM、电话号码与所有客户渠道",
-      "summary": "一个同时服务于人与智能体的 CRM，配有电话号码、WhatsApp、短信、共享邮箱、电子报和社交媒体。"
-    },
-    "employees": {
-      "navLabel": "数字员工",
-      "title": "数字员工，嵌入你自己的软件",
-      "summary": "一段代码即可把 Nessie 智能体放入你的团队已在使用的网页应用或管理后台。"
-    },
-    "browsers": {
-      "navLabel": "带浏览器的智能体",
-      "title": "像任何人一样使用浏览器的智能体",
-      "summary": "登录一次账户，智能体就能在你的企业使用的任何网站中工作，无论有没有连接器。"
-    },
     "siteAgents": {
       "navLabel": "网站智能体设置",
       "title": "网站智能体工具箱",
       "summary": "数字员工如何安装：可使用的网站域名、脚本、它可以做什么，以及由谁为它的 AI 用量付费。"
-    },
-    "docs": {
-      "navLabel": "概览",
-      "title": "Nessie 文档",
-      "summary": "如何与 Nessie 及其智能体协作，以及如何设置 Nessie 并将其连接到你已在使用的工具。"
-    },
-    "installation": {
-      "navLabel": "安装",
-      "title": "安装 Nessie",
-      "summary": "在你选择的基础设施上运行 Nessie，从单台机器到托管云均可。"
-    },
-    "api": {
-      "navLabel": "API",
-      "title": "API",
-      "summary": "所有 Nessie 客户端背后的 HTTP API，以及如何对其进行身份验证。"
-    },
-    "connect": {
-      "navLabel": "连接 ChatGPT 与 Claude",
-      "title": "连接 ChatGPT、Claude 及其他 AI 应用",
-      "summary": "将 Nessie 添加到 ChatGPT、Claude、Claude Code 或任意 MCP 客户端，并选择它可以以你的身份做什么。"
-    },
-    "mcp": {
-      "navLabel": "MCP",
-      "title": "MCP 与已连接的工具",
-      "summary": "将 Nessie 连接到 MCP 服务器，并配对外部智能体，使其能以你的身份在 Nessie 中工作。"
-    },
-    "executors": {
-      "navLabel": "Nessie Computer",
-      "title": "Nessie Computer",
-      "summary": "为智能体提供一台可以实际操作的电脑，支持 Linux、macOS 或 Windows。"
-    },
-    "executorSetup": {
-      "navLabel": "安装 Nessie Computer",
-      "title": "设置 Nessie Computer",
-      "summary": "安装、配对并管理可与 Nessie 智能体协同工作的电脑。"
     },
     "eu": {
       "navLabel": "欧盟制造与数据驻留",

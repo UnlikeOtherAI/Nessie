@@ -110,78 +110,11 @@
     "cookiePreferences": "Çerez tercihleri",
     "copyright": "© {{year}} UnlikeOtherAI."
   },
-  "docs": {
-    "sidebar": "Dokümantasyon",
-    "sections": {
-      "guides": "Nessie'yi kullanma",
-      "setup": "Kurulum ve bağlantı"
-    },
-    "search": {
-      "label": "Belgelerde ara",
-      "placeholder": "Belgelerde ara",
-      "noResults": "Belgelerde “{{query}}” ile eşleşen bir şey yok."
-    }
-  },
   "pages": {
-    "sales": {
-      "navLabel": "Satış departmanı",
-      "title": "Ön işi ajanların yaptığı satış departmanınız",
-      "summary": "Ajanlar potansiyel müşteri listelerini, ilk temasları ve her takibi yapar. Satış ekibiniz sıcak olanlarla konuşur."
-    },
-    "crm": {
-      "navLabel": "CRM ve müşteri kanalları",
-      "title": "CRM, telefon numaraları ve her müşteri kanalı",
-      "summary": "Hem kişiler hem ajanlar için tek bir CRM; telefon numaraları, WhatsApp, kısa mesaj, ortak posta kutuları, bültenler ve sosyal medya ile."
-    },
-    "employees": {
-      "navLabel": "Dijital çalışanlar",
-      "title": "Dijital çalışanlar, kendi yazılımınızın içinde",
-      "summary": "Tek bir kod parçasıyla bir Nessie ajanı, ekibinizin zaten kullandığı web uygulamasının ya da yönetim panelinin içine yerleşir."
-    },
-    "browsers": {
-      "navLabel": "Tarayıcılı ajanlar",
-      "title": "Herkes gibi tarayıcı kullanan ajanlar",
-      "summary": "Bir hesaba bir kez giriş yapın; ajanlar işletmenizin kullandığı her web sitesinde, bağlayıcı olsun olmasın çalışır."
-    },
     "siteAgents": {
       "navLabel": "Site ajanı kurulumu",
       "title": "Site Ajanı Araç Kutusu",
       "summary": "Bir dijital çalışan nasıl kurulur: kaynak, betik, neler yapabileceği ve yapay zekâ kullanımının bedelini kimin ödediği."
-    },
-    "docs": {
-      "navLabel": "Genel bakış",
-      "title": "Nessie belgeleri",
-      "summary": "Nessie ve ajanlarıyla nasıl çalışılır; Nessie nasıl kurulur ve zaten kullandığınız araçlara nasıl bağlanır."
-    },
-    "installation": {
-      "navLabel": "Kurulum",
-      "title": "Nessie’yi kurma",
-      "summary": "Nessie’yi seçtiğiniz altyapıda çalıştırın: tek bir makineden yönetilen bulut ortamına kadar."
-    },
-    "api": {
-      "navLabel": "API",
-      "title": "API",
-      "summary": "Her Nessie istemcisinin arkasındaki HTTP API ve buna nasıl kimlik doğrulanacağı."
-    },
-    "connect": {
-      "navLabel": "ChatGPT ve Claude bağlantısı",
-      "title": "ChatGPT, Claude ve diğer yapay zekâ uygulamalarını bağlayın",
-      "summary": "Nessie’yi ChatGPT, Claude, Claude Code veya herhangi bir MCP istemcisine ekleyin; sizin adınıza neler yapabileceğini siz seçin."
-    },
-    "mcp": {
-      "navLabel": "MCP",
-      "title": "MCP ve bağlı araçlar",
-      "summary": "Nessie’yi MCP sunucularına bağlayın ve dış bir ajanı eşleştirerek sizin adınıza Nessie içinde çalışmasını sağlayın."
-    },
-    "executors": {
-      "navLabel": "Nessie Computer",
-      "title": "Nessie Computer",
-      "summary": "Bir ajana üzerinde çalışacağı gerçek bir bilgisayar verin: Linux, macOS veya Windows üzerinde."
-    },
-    "executorSetup": {
-      "navLabel": "Nessie Computer’ı kurun",
-      "title": "Nessie Computer’ı ayarlayın",
-      "summary": "Nessie ajanlarıyla çalışan bir bilgisayarı kurun, eşleştirin ve yönetin."
     },
     "eu": {
       "navLabel": "AB yapımı ve veri konumu",

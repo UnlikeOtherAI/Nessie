@@ -110,78 +110,11 @@
     "cookiePreferences": "Cookieの設定",
     "copyright": "© {{year}} UnlikeOtherAI."
   },
-  "docs": {
-    "sidebar": "ドキュメント",
-    "sections": {
-      "guides": "Nessie の使い方",
-      "setup": "セットアップと接続"
-    },
-    "search": {
-      "label": "ドキュメントを検索",
-      "placeholder": "ドキュメントを検索",
-      "noResults": "ドキュメントに「{{query}}」に一致するものはありません。"
-    }
-  },
   "pages": {
-    "sales": {
-      "navLabel": "営業部門",
-      "title": "エージェントが下準備を担う、あなたの営業部門",
-      "summary": "見込み客リスト、初回連絡、すべてのフォローアップはエージェントが行います。有望な見込み客には、営業担当者が直接対応します。"
-    },
-    "crm": {
-      "navLabel": "CRMと顧客チャンネル",
-      "title": "CRM、電話番号、すべての顧客チャンネル",
-      "summary": "人とエージェントが共有する1つのCRMで、電話番号、WhatsApp、SMS、共有メールボックス、ニュースレター、SNSを管理できます。"
-    },
-    "employees": {
-      "navLabel": "デジタル社員",
-      "title": "お使いのソフトウェアの中で働くデジタル社員",
-      "summary": "1つのスニペットを貼るだけで、チームが既に使っているWebアプリケーションや管理画面の中に、Nessieのエージェントを組み込めます。"
-    },
-    "browsers": {
-      "navLabel": "ブラウザを使うエージェント",
-      "title": "ほかの人と同じようにブラウザを使うエージェント",
-      "summary": "アカウントに一度サインインするだけで、コネクタの有無にかかわらず、エージェントが御社で使うどのWebサイトでも作業します。"
-    },
     "siteAgents": {
       "navLabel": "サイトエージェントの設定",
       "title": "サイトエージェント・ツールボックス",
       "summary": "デジタル社員の導入方法です。接続元（オリジン）、スクリプト、できること、AIの利用料の負担者について説明します。"
-    },
-    "docs": {
-      "navLabel": "概要",
-      "title": "Nessie ドキュメント",
-      "summary": "Nessie とそのエージェントでの作業方法、そしてセットアップと、すでに使っているツールとの接続方法。"
-    },
-    "installation": {
-      "navLabel": "インストール",
-      "title": "Nessieのインストール",
-      "summary": "1台のマシンから、マネージドクラウドまで、お選びの基盤でNessieを動かせます。"
-    },
-    "api": {
-      "navLabel": "API",
-      "title": "API",
-      "summary": "すべてのNessieクライアントを支えるHTTP APIと、その認証方法です。"
-    },
-    "connect": {
-      "navLabel": "ChatGPTとClaudeに接続",
-      "title": "ChatGPT、Claude、その他のAIアプリに接続",
-      "summary": "ChatGPT、Claude、Claude Code、その他のMCPクライアントにNessieを追加し、ご自身の代わりに何をできるかを選択できます。"
-    },
-    "mcp": {
-      "navLabel": "MCP",
-      "title": "MCPと接続済みツール",
-      "summary": "NessieをMCPサーバーに接続し、外部のエージェントを連携させて、ご自身の代わりにNessie内で作業できるようにします。"
-    },
-    "executors": {
-      "navLabel": "Nessie Computer",
-      "title": "Nessie Computer",
-      "summary": "エージェントに実際のコンピューターを与えて作業させます。Linux、macOS、Windowsに対応しています。"
-    },
-    "executorSetup": {
-      "navLabel": "Nessie Computerをインストール",
-      "title": "Nessie Computerをセットアップ",
-      "summary": "Nessieのエージェントと連携するコンピューターを、インストール、ペアリング、管理できます。"
     },
     "eu": {
       "navLabel": "欧州製とデータの所在地",

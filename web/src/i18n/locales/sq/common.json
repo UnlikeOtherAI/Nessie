@@ -110,78 +110,11 @@
     "cookiePreferences": "Preferencat e cookie-ve",
     "copyright": "© {{year}} UnlikeOtherAI."
   },
-  "docs": {
-    "sidebar": "Dokumentacioni",
-    "sections": {
-      "guides": "Përdorimi i Nessie",
-      "setup": "Konfigurimi dhe lidhja"
-    },
-    "search": {
-      "label": "Kërko në dokumentacion",
-      "placeholder": "Kërko në dokumentacion",
-      "noResults": "Asgjë në dokumentacion nuk përputhet me “{{query}}”."
-    }
-  },
   "pages": {
-    "sales": {
-      "navLabel": "Departamenti i shitjeve",
-      "title": "Departamenti juaj i shitjeve, me agjentë që bëjnë punën paraprake",
-      "summary": "Agjentët bëjnë listat e kontakteve, kontaktin e parë dhe çdo ndjekje. Shitësit tuaj flasin me ata që janë të interesuar."
-    },
-    "crm": {
-      "navLabel": "CRM dhe kanalet e klientëve",
-      "title": "CRM, numra telefoni dhe çdo kanal i klientit",
-      "summary": "Një CRM për njerëzit dhe agjentët, me numra telefoni, WhatsApp, SMS, kutitë e përbashkëta të emailit, buletinet dhe rrjetet sociale."
-    },
-    "employees": {
-      "navLabel": "Punonjësit digjitalë",
-      "title": "Punonjës digjitalë, brenda softuerit tuaj",
-      "summary": "Një fragment kodi e vendos një agjent Nessie brenda aplikacionit web ose panelit të administrimit që ekipi juaj përdor tashmë."
-    },
-    "browsers": {
-      "navLabel": "Agjentë me shfletues",
-      "title": "Agjentë që përdorin një shfletues si kushdo tjetër",
-      "summary": "Hyni një herë në një llogari, dhe agjentët punojnë në çdo faqe interneti që përdor biznesi juaj, me lidhës ose pa lidhës."
-    },
     "siteAgents": {
       "navLabel": "Konfigurimi i agjentit të faqes",
       "title": "Site Agent Toolbox",
       "summary": "Si instalohet një punonjës digjital: origjina, skripti, çfarë mund të bëjë dhe kush paguan për përdorimin e tij të AI."
-    },
-    "docs": {
-      "navLabel": "Përmbledhje",
-      "title": "Dokumentacioni i Nessie",
-      "summary": "Si të punoni me Nessie dhe agjentët e tij, dhe si ta konfiguroni e ta lidhni me mjetet që përdorni tashmë."
-    },
-    "installation": {
-      "navLabel": "Instalimi",
-      "title": "Instalimi i Nessie",
-      "summary": "Ekzekutojeni Nessie në infrastrukturën që zgjidhni, nga një makinë e vetme deri te një cloud i menaxhuar."
-    },
-    "api": {
-      "navLabel": "API",
-      "title": "API",
-      "summary": "API-ja HTTP që qëndron pas çdo klienti të Nessie dhe si autentikoheni me të."
-    },
-    "connect": {
-      "navLabel": "Lidhni ChatGPT dhe Claude",
-      "title": "Lidhni ChatGPT, Claude dhe aplikacione të tjera AI",
-      "summary": "Shtoni Nessie te ChatGPT, Claude, Claude Code ose çdo klient MCP, dhe zgjidhni çfarë mund të bëjë në emrin tuaj."
-    },
-    "mcp": {
-      "navLabel": "MCP",
-      "title": "MCP dhe mjetet e lidhura",
-      "summary": "Lidhni Nessie me serverë MCP, dhe çiftoni një agjent të jashtëm që të mund të punojë në Nessie në emrin tuaj."
-    },
-    "executors": {
-      "navLabel": "Nessie Computer",
-      "title": "Nessie Computer",
-      "summary": "Jepni një agjenti një kompjuter të vërtetë për të punuar — në Linux, macOS ose Windows."
-    },
-    "executorSetup": {
-      "navLabel": "Instalo Nessie Computer",
-      "title": "Konfiguro Nessie Computer",
-      "summary": "Instaloni, çiftoni dhe menaxhoni një kompjuter që funksionon me agjentët e Nessie."
     },
     "eu": {
       "navLabel": "Prodhuar në BE dhe vendndodhja e të dhënave",

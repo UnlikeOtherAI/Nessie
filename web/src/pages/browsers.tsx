@@ -4,15 +4,18 @@ import { Button } from '../home/ui'
 import { useCopy } from '../i18n/catalog'
 import { linkTags } from '../i18n/link-tags'
 import { Rich } from '../i18n/rich'
+import { DocVideo } from './doc-media'
 
 // Agents use a browser like anyone else. Most of the software a business runs
 // on has no connector and was never built for agents; a browser signed in
 // once by a person reaches all of it. The mechanics named here are the ones
 // in docs/standards/browser-control.md: a cloud or local browser, the team's
-// saved sign-in, secure entry, take-over, and approval before a new site.
+// saved sign-in, secure entry, take-over, and approval before a new site. The
+// video is the browser guide's (/docs/browsers), and so are its words.
 
 export const BrowsersPage = () => {
   const copy = useCopy('browsers')
+  const guide = useCopy('browsersGuide')
   return (
     <>
       <p>{copy.intro}</p>
@@ -31,6 +34,15 @@ export const BrowsersPage = () => {
 
       <h2 id="control">{copy.control.title}</h2>
       <p>{copy.control.text}</p>
+      <DocVideo
+        caption={guide.window.videoCaption}
+        height={1000}
+        label={guide.window.videoLabel}
+        poster="/media/browsers/browser-pip-poster.webp"
+        src="/media/browsers/browser-pip.mp4"
+        width={1600}
+      />
+      <p><Rich tags={linkTags({ guide: '/docs/browsers' })} text={copy.control.guide} /></p>
 
       <h2 id="jobs">{copy.jobs.title}</h2>
       <ul>
