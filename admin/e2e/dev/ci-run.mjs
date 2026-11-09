@@ -57,6 +57,7 @@ try {
     await page.getByTestId('dev-failing-ci').click()
     await page.getByRole('button', { name: 'Just connect to GitHub', exact: true }).waitFor()
     assert.equal(await page.evaluate(() => window.devFixture.monitorReads), 0)
+    assert.equal(await page.locator('main').getByRole('button', { name: /Back/ }).count(), width === 390 ? 1 : 0)
     assert.equal(await page.getByTestId('dev-failing-ci').getAttribute('aria-current'), 'page')
     await assertConnectionCentered(page)
     await capture(page, 'ci-disconnected-' + width)
@@ -113,6 +114,10 @@ try {
     await page.getByText('Choose repositories to follow', { exact: true }).waitFor()
     await page.reload()
     await page.getByText('Choose repositories to follow', { exact: true }).waitFor()
+    if (width === 390) {
+      await page.locator('main').getByRole('button', { name: /Back/ }).click()
+      await page.getByTestId('dev-dashboard').waitFor({ state: 'visible' })
+    }
     await context.close()
   }
   if (!baseline) for (const width of [1280, 390]) for (const state of [
@@ -137,6 +142,24 @@ try {
     if (state === 'reconnect' || state === 'unsupported') await assertConnectionCentered(page)
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     await capture(page, 'ci-' + state + '-' + width)
+    await context.close()
+  }
+  if (!baseline) for (const width of [1280, 390]) for (const kind of ['connection', 'report']) {
+    const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'en-GB',
+      isMobile: width === 390, hasTouch: width === 390 })
+    const page = await context.newPage()
+    page.on('pageerror', error => errors.push(error.message))
+    await page.goto(fixture('ci=ready&loading=github-ci-' + kind))
+    if (kind === 'report') {
+      const picker = await follow(page, ['UnlikeOtherAI/Nessie'])
+      await picker.getByRole('button', { name: 'Done', exact: true }).click()
+      await page.locator('.admin-table-frame .animate-pulse').first().waitFor({ state: 'visible' })
+    } else await page.getByTestId('github-ci-connection-loading').waitFor({ state: 'visible' })
+    assert.equal(await page.locator('.ci-pull-link').count(), 0)
+    await capture(page, 'ci-' + kind + '-loading-' + width)
+    await page.evaluate(() => window.releaseDevReads())
+    if (kind === 'report') await page.waitForFunction(() => document.querySelectorAll('.ci-pull-link').length === 3)
+    else await page.getByText('Choose repositories to follow', { exact: true }).waitFor()
     await context.close()
   }
   assert.deepEqual(errors, [])

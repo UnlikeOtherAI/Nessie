@@ -1,18 +1,20 @@
 # Computers dashboard
 
 The owning surface is Computers. The desktop section root shows the fleet;
-the **Computer dashboard** menu row opens `/dev/dashboard` on every viewport.
+the **Computer dashboard** menu row opens that same `/dev` home on split layouts
+and `/dev/dashboard` when the menu occupies its own screen.
 Each computer row opens `/dev/computers/:executorId`, reusing the same dashboard
 for that computer and retaining its full process table. Admin owns configuration.
 
 Failing CI has a separate home at `/dev/failing-ci`, reached from the **Failing CI**
-row in the Computers menu on desktop and phone. Back returns to Computers.
+row in the Computers menu on desktop and phone. These are peer destinations:
+no page Back appears beside the pinned menu. On single-column layouts, the
+shared Back returns to the Computers menu.
 Neither the fleet dashboard nor an individual computer monitor renders CI.
 The page reads the selected team's GitHub app with explicit followed repositories
 and device-local limits and sorting; see [GitHub CI](github-ci.md). It never
 reads computer reports. The existing super-admin Computers rollout gate also
 covers direct links.
-
 
 The URL `layout` choice selects SysMon's 1a gauges, 1b bars or 1c numerals/history.
 The last choice is also saved on the person's device. Account quotas stay beside
@@ -25,6 +27,11 @@ that the provider has confirmed a reset. Blank accounts have no reset countdown.
 First-time screens offer Connect without layout controls. Detail pages show
 presence above the layout and do not link the computer card to itself. Failed
 reads use one retry notice and neutral marks, independently of cached presence.
+
+Initial inventory and monitor reads use the shared animated skeleton blocks in
+the selected layout. Known table columns use DataTable loading rows for CI and
+processes. Existing readings remain visible during refresh; unavailable readings
+and failures leave loading and show their existing status or retry action.
 
 ## Data and privacy
 

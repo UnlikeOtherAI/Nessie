@@ -13,6 +13,7 @@ import { QuotaPanel } from './QuotaPanel'
 import { useComputerReadings } from './useComputerReadings'
 import { ComputerProcesses } from '../ComputerProcesses'
 import { ComputerReadingStatus } from './ComputerReadingStatus'
+import { ComputerDashboardSkeleton } from './ComputerDashboardSkeleton'
 import './dashboard.css'
 
 const LAYOUT_STORAGE = 'nessie.computers.dashboard.layout'
@@ -40,6 +41,9 @@ export const ComputersDashboard = ({ computerId }: { computerId?: string }) => {
   const locale = i18n.resolvedLanguage ?? i18n.language
   const failed = readings.filter(reading => reading.error)
   const failedNames = new Intl.ListFormat(locale, { type: 'conjunction' }).format(failed.map(reading => reading.computer.label))
+  if (computers.isPending && !inventory.isError) {
+    return <ComputerDashboardSkeleton layout={layout} detail={Boolean(computerId)} />
+  }
   return (
     <div className="computers-dashboard" data-layout={layout} data-testid="computers-dashboard">
       {computerId && readings[0] && !readings[0].error ? <ComputerReadingStatus reading={readings[0]} /> : null}
@@ -65,10 +69,10 @@ export const ComputersDashboard = ({ computerId }: { computerId?: string }) => {
       {inventory.isError ? <div className="monitor-inventory-error" role="alert"><p>{t('list.error')}</p>
         <button className="admin-button" type="button" onClick={() => { void inventory.refetch() }}>{t('monitor.retry')}</button></div> : null}
       {!readings.length && !inventory.isError ? <div className="monitor-first">
-        <h2>{t(computers.isPending ? 'home.loading' : 'dashboard.connectTitle')}</h2>
-        {!computers.isPending ? <><p>{t('dashboard.connectBody')}</p>
+        <h2>{t('dashboard.connectTitle')}</h2>
+        <p>{t('dashboard.connectBody')}</p>
           <button className="admin-button admin-button-primary" type="button"
-            onClick={() => openRoute(`${COMPUTERS_PATH}?create=private`)}>{t('home.connect')}</button></> : null}
+            onClick={() => openRoute(`${COMPUTERS_PATH}?create=private`)}>{t('home.connect')}</button>
       </div> : readings.length ? <div className="monitor-board">
         <section aria-label={t('sections.computers')} className="monitor-machines">
           {!computerId ? readings.filter(reading => !reading.loading && !reading.error && !reading.online)
@@ -84,9 +88,9 @@ export const ComputersDashboard = ({ computerId }: { computerId?: string }) => {
         </section>
         <QuotaPanel readings={readings} layout={layout} now={now} />
       </div> : null}
-      {computerId && readings[0]?.snapshot ? <div className="mt-6">
-        <ComputerProcesses processes={readings[0].snapshot.processes}
-          os={readings[0].snapshot.os} /></div> : null}
+      {computerId && readings[0] && (readings[0].snapshot || readings[0].loading) ? <div className="mt-6">
+        <ComputerProcesses processes={readings[0].snapshot?.processes ?? []}
+          loading={readings[0].loading && !readings[0].snapshot} os={readings[0].snapshot?.os} /></div> : null}
     </div>
   )
 }
