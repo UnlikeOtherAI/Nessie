@@ -22,18 +22,29 @@ const BRIEF_OPEN_KEY = 'nessie.comms.outboxBriefOpen'
  * never moves the reader.
  */
 export const OutboxScreen = ({
-  actionsFor, criteria, items, justSent, now, onBack, onClearRequest, requests, selectedId,
+  actionsFor, busyId, criteria, items, justSent, loading = false, now, onBack, onClearRequest, problem, requests,
+  selectedId, totalCount, truncated = false,
 }: {
   actionsFor: (item: OutboxItem) => OutboxReaderActions
+  /** The message an answer is on its way for; its buttons wait. */
+  busyId?: string
   criteria: OutboxCriteria
   items: readonly OutboxItem[]
   justSent?: string
+  /** The list has not answered yet. */
+  loading?: boolean
   now: number
   /** Back from a message to its list, where the two do not fit side by side. */
   onBack: () => void
   onClearRequest: () => void
+  /** Why the last answer on the open message was refused. */
+  problem?: string
   requests: readonly OutboxRequest[]
   selectedId?: string
+  /** How many items the reader has in every list; none at all is the first-time Outbox. */
+  totalCount?: number
+  /** The list holds more than one read returns. */
+  truncated?: boolean
 }) => {
   const { t } = useTranslation('commsOutbox')
   const layout = useNavigationLayout()
@@ -66,7 +77,9 @@ export const OutboxScreen = ({
         {showQueue ? (
           <OutboxQueue
             criteria={criteria}
+            firstTime={!loading && (totalCount ?? items.length) === 0}
             items={items}
+            loading={loading}
             now={now}
             onClearRequest={onClearRequest}
             requests={requests}
@@ -80,17 +93,21 @@ export const OutboxScreen = ({
               width: widths.queue,
             } : undefined}
             selectedId={selectedId}
+            truncated={truncated}
           />
         ) : null}
         {selected ? (
           <OutboxReader
             actions={actionsFor(selected)}
             briefOpen={briefOpen}
+            busy={busyId === selected.id}
             item={selected}
             justSent={justSent}
             key={selected.id}
+            now={now}
             onToggleBrief={toggleBrief}
             othersWaiting={othersWaiting}
+            problem={problem}
           />
         ) : adjacentReader && outboxItemsIn(items, criteria).length > 0 ? (
           <div className="flex flex-1 items-center justify-center text-sm text-[color:var(--tx3)]">{t('reader.select')}</div>

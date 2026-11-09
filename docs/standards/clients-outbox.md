@@ -1,0 +1,264 @@
+# Clients › Outbox
+
+The Outbox holds messages an agent prepared for a person to send: one email
+or text per person, each written for them, with the agent's reason and
+evidence. Nothing leaves until a person sends it now, schedules it, sends it
+back to the agent with a note, or skips it. The design history is
+[the finished plan](../done/2026-11-05-clients-outbox.md). The contract is
+`packages/schemas/src/outbox.ts`, `outbox-tools.ts` and `outbox-words.ts`. The
+rules are `packages/team-admin/src/outbox/`. The tables are `OutboxRequest`
+and `OutboxItem`.
+
+## Preparing and sending are different paths
+
+- **Send** tools (`clients_text`, `clients_reply`) send as soon as the call is
+  allowed. They are for when a person asked the agent to send.
+- **Prepare** (`clients_message_prepare`) sends nothing. It adds one item per
+  person to the Outbox. An agent prepares when a person asked it to prepare,
+  draft or write messages for them to check, or did not ask it to send. That
+  judgement is the model's: the tool descriptions and the `clients` category's
+  operating guide (`packages/schemas/src/tool-categories.ts`) state the two
+  paths, and no code reads a message for intent.
+- An outreach batch (`clients_batch_propose`) is a third thing: one message to
+  many people, approved once. The Outbox is one message per person, reviewed
+  one by one. They stay separate sections.
+
+## Words
+
+- **Request**: what a person asked an agent for, like "Pubs within ten miles"
+  (`OutboxRequest`). It belongs to its agent and team, and remembers the
+  conversation it came from (`threadId`), the live person whose turn it was
+  (`requestedByUserId`), and its card (`cardMessageId`).
+- **Item**: one prepared message to one address (`OutboxItem`). It holds the
+  agent's version (`agentSubject`, `agentBody`) and the words as they will go
+  (`subject`, `body`). A request never holds the same address twice
+  (`@@unique([requestId, recipientAddress])`).
+- **Evidence** is a reference: kind, title, detail and an `href` that is a
+  Nessie path or an `https` address. Nothing is copied into the Outbox. The
+  page it opens applies its own access.
+
+## Lifecycle
+
+`to_review` → `sending` → `sent`, or `to_review` → `scheduled` → `sending` →
+`sent`. `to_review` → `with_agent` (sent back) → `to_review` (rewritten).
+`to_review` → `skipped` → `to_review` (Review again). `with_agent` →
+`to_review` (Review it myself). `scheduled` → `to_review` (Cancel schedule).
+A send that does not leave returns the item to `to_review` with its reason
+(`failureCode`, `failedAt`).
+
+Every answer names the `revision` the person saw and holds the item's row
+lock (`lockOutboxItem`). A newer revision is refused
+(`OUTBOX_REVISION_CONFLICT`), never merged. The status vocabulary, the
+channel and the failure codes are SQL `CHECK` constraints.
+
+Each list is a view: To review, Scheduled, With the agent, Sent (sent and
+sending), Skipped (`outboxViewOfStatus`).
+
+## Who may do what
+
+Everything is inside the selected team, while the reader is a live member of
+it ([team model](team-model.md#the-team-is-the-data-boundary)). An item is
+read by anyone with a responder or manager grant on its channel, and by the
+person whose request it answers (`outboxReadableWhere`). Another team's item
+answers exactly as a missing one does. Narrowing to one request is an
+explicit filter (`?request=`), never a session default.
+
+- **Send and Schedule** need the reader's own responder or manager grant on
+  the channel, live, through the Inbox's first-message check
+  (`maySendFromCommsEndpoint`). A reader without one sees "Only people who
+  answer on … can send this" in place of Send.
+- **Edit, Skip, Review again, Cancel schedule** are open to every reader of
+  the item.
+- **Send back** needs the reader to be able to write in the conversation the
+  request came from (`findThreadForUser`), because the note is their message
+  there. Anyone else is told so (`OUTBOX_NOT_ANSWERABLE`, `reason:
+  conversation`).
+- No item is an approval request, and none opens an approval gate
+  ([approval gating](../approval-gating-spec.md#2-core-rules)). The request
+  card is the conversation's only trace.
+
+## Sending
+
+One claim, one sender, one settlement, shared by a person's Send now (API) and
+a scheduled send (worker) (`packages/team-admin/src/outbox/deliver.ts`):
+
+1. **Claim.** Under the item's lock, the words become the item's, a fresh
+   `sendKey` is written and the item moves to `sending`
+   (`claimOutboxItemForSend`, `claimScheduledOutboxSend`).
+2. **Send** through the channel's own first-message sender with the key as its
+   idempotency key, so the key becomes the `CommsMessage.clientRequestId`
+   (`sendOutboxClaim`). Email is `startCommsEmailConversation`. A text is
+   `sendCommsFirstSms`: a new conversation, or the one the number already has
+   on the channel when its author holds it. Otherwise the item is `held` and
+   nothing is sent. Outreach sends its texts through the same function.
+   Signatures, translation of the conversation and delivery state are the
+   sender's, unchanged.
+3. **Settle from the message the key left** (`settleOutboxSend`). A message
+   that has not failed may have left, so the item is `sent`, linked to its
+   message and conversation; its delivery ticks tell the rest. No message, or
+   a failed one, means nothing left: the item goes back with the reason.
+   Nothing is sent twice on a guess.
+
+| Sender answer | Failure the reader sees |
+| --- | --- |
+| `BILLING_SMS_INSUFFICIENT_CREDITS` | `credits` |
+| `ADDRESS_INVALID` | `address` |
+| the number is held by someone else | `held` |
+| `FORBIDDEN`, `NOT_FOUND`, a prepaid authority refusal, a denied saved authority | `authorization` |
+| `PROVIDER_REJECTED`, `PROVIDER_FAILED`, `MESSAGE_TOO_LONG` | `rejected` |
+| a claim a stopped process left | `interrupted` |
+| anything else | `sender` |
+
+A person's text is paid from the team's prepaid credits on their own UOA
+standing (`humanSmsPrepaid` in the API, `personSmsPrepaidAuthority` in the
+worker). Send now answers the item, or `OUTBOX_SEND_FAILED` with
+`details.failure` when nothing left. WhatsApp is not an Outbox channel: there
+is no one-to-one WhatsApp sender, so `OUTBOX_CHANNELS` is email and SMS.
+
+## Scheduling
+
+Schedule… asks for a time in the reader's zone, at most 90 days ahead. The
+default is the agent's `sendAt` suggestion while it is ahead, else 09:00
+tomorrow (`OutboxScheduleDialog`). Scheduling (`scheduleOutboxItem`):
+
+- fixes the words as they stand;
+- checks the scheduler's grant on the channel;
+- captures their original authority once (`captureSavedActorAuthority` into
+  `scheduleAuthority`);
+- writes a new `scheduleId`;
+- queues one `outbox.send` job for that moment (`enqueueOutboxSend`,
+  `availableAt`).
+
+Rescheduling or cancelling makes an older job a no-op, because it carries
+another `scheduleId`.
+
+The job (`worker/src/control/outbox/send-scheduled.ts`) re-admits the
+captured authority (`prepareSavedActorAuthority`). It sends only while the
+scheduler still holds their grant and their authority is consumed afresh, so
+a person who lost the team or the channel is never sent as. A standing nobody
+can read yet waits. A "no" returns the item to To review as `authorization`.
+A passing fault (`PREPAID_UNAVAILABLE`, `SENDER_FAULT`, `CONVERSATION_CHANGED`,
+an unreadable standing) keeps it scheduled for up to an hour after its time,
+then returns it to To review.
+
+The sweep (`worker/src/control/outbox/register.ts`, `withSweepLock('outbox-sweep')`,
+every minute) does two things:
+
+- settles claims older than four minutes from the message their key left
+  (`settleStaleOutboxClaims`);
+- queues a job, keyed per five-minute slot, for every scheduled item a minute
+  past its time, which covers a lost job and a retry.
+
+## Sending back
+
+Send back… asks what should change, and offers the same note for the
+request's other waiting messages. `sendBackOutboxItems` marks them
+`with_agent` with the note. The API (`api/src/services/comms/outbox-send-back.ts`)
+then writes the reviewer's own message under the request card:
+
+- The message is in the reviewer's UI language (`outboxSendBackContent`),
+  carries `metadata.outboxSendBack` with the item ids, and inherits the card's
+  disclosure basis.
+- It wakes only the preparing agent, structurally, as a card press does. The
+  same transaction writes the note's message id on every item it sent back
+  (`OutboxItem.sentBackMessageId`, a column no client writes) and enqueues the
+  decision with only that agent offered (`buildCardOrchestrationPayload`,
+  `enqueueOrchestrateDecide`). The orchestrator answers it from that column
+  (`resolveOutboxSendBackDecisions`), never from the note's words and never
+  through the room's engagement judgement, which may choose to stay out.
+- The agent reads the messages with `clients_outbox_read`, which returns the
+  words as they stand, including the reviewer's edits, and the note.
+- It rewrites them with `clients_message_revise`. Each returns to To review
+  marked rewritten, with the note above the new words, so the change is
+  checked rather than trusted.
+
+## Agent tools
+
+`packages/runtime/src/builtin-clients-outbox-tools.ts`, run by
+`worker/src/run/pa-tools/clients-outbox-tool.ts`. All three are Clients tools:
+an agent on no SMS or email channel holds none of them, the Personal Assistant
+and global agents never do (`sharedAgentOnly`), and a customer's wake never
+does (`clientsReplyRunHolds`).
+
+- `clients_message_prepare` starts a request with `request` (a few words) or
+  adds to one with `requestId`. It takes at most 25 messages a call and 1,000
+  a request. Each message has the recipient, the words (an email needs a
+  subject; a text has none and at most 1,600 characters), the reason,
+  findings that point at the message's own evidence ids, and an optional
+  `sendAt` suggestion. A run nobody is live in may prepare. The answer names
+  what was added, what was a duplicate and what was refused and why.
+- The first call of a request posts the request card in the run's
+  conversation: a presentational pointer, `metadata.outboxRequestRef`, written
+  only by the server ([agent cards](agent-cards.md)). The admin's
+  `OutboxRequestCard` renders `GET /api/comms/outbox/requests/:id` for the
+  viewer right now, with counts per list and a link into the Outbox narrowed
+  to the request. A viewer who can see none of its messages, and did not make
+  it, is told so.
+- `clients_message_revise` and `clients_outbox_read` act only on the agent's
+  own requests in the run's team, and only on items `with_agent`.
+
+## API
+
+`api/src/routes/comms/outbox.ts`, under `/api/comms/outbox`:
+
+| Route | Does |
+| --- | --- |
+| `GET summary` | counts per list and the requests with messages waiting (the menu) |
+| `GET items?view=&request=&conversationId=` | one list, at most 500, oldest work first (`truncated` beyond) |
+| `GET items/:id`, `GET requests/:id` | one item; one request for its card |
+| `PATCH items/:id` | the words, while it waits for review |
+| `POST items/:id/send` | send now, with the words on screen |
+| `POST items/:id/schedule` | send later, with the words on screen and `sendAt` |
+| `POST items/:id/{unschedule,skip,restore}` | the answers that send nothing |
+| `POST items/:id/send-back` | the note, and `everyWaiting` |
+
+Every change is a person's, from a permitted browser origin
+(`requireMailMutationRequest`), with `expectedRevision`. Refusals are
+`OutboxError` codes (`OUTBOX_ERROR_CODES`). People are named at read time by
+the people directory (`personDisplays`), never stored. Realtime is not used:
+the lists, the menu and the card poll every 30 seconds, and every four
+seconds while an item is being sent. Every answer refreshes them all.
+
+## The admin
+
+- **Home:** Clients › Outbox, a section above Inbox (`outbox-menu-group.ts`,
+  fed by `useOutboxSummary` in `CommsSidebarNav`). Its rows are the five
+  lists. To review, Scheduled and With the agent carry a count. A Requests
+  heading lists each request with messages waiting when there is more than
+  one.
+- **Page:** `/comms/outbox` and `/comms/outbox/:itemId` (`CommsOutboxPage`,
+  surfaces in `clients-surfaces.ts`). The list sits beside the open message
+  as the Inbox lays out, and one of them at a time on a phone. Edits are saved
+  a moment after typing stops, before every answer and when the page goes
+  away (`useOutboxDrafts`). A draft keeps the revision it started from: a
+  version somebody else saved meanwhile refuses the save, and the draft gives
+  way to that version with a notice, never saved over it. A save that fails
+  for any other reason stops the answer and keeps the draft.
+  Answering opens the next message in the same list, which says what just
+  went. A refused answer stays on the message and says why.
+- **Doorways:** the request card in the conversation the request came from,
+  and "Sent from the Outbox: … Why" under a conversation's header when its
+  message was sent from the Outbox (`OutboxConversationChip`,
+  `GET items?conversationId=`). The sent item links forward to its
+  conversation.
+
+## Verification
+
+- `pnpm exec turbo run test:outbox --filter=@nessie/schemas --filter=@nessie/team-admin --filter=@nessie/worker --filter=@nessie/api --filter=@nessie/admin`
+  runs the focused gates. Export `DATABASE_URL` for an exclusive migrated
+  database first. The gates cover the contract, the lifecycle and its
+  refusals, the claim/send/settle table, the scheduled job's authority
+  re-admission, stale claims, the agent tools and the menu.
+- `pnpm --filter @nessie/admin test:e2e:outbox` serves the real page over a
+  mocked API (`admin/e2e/outbox/`), local and headless only, never in CI. It
+  pictures every list and state, the dialogs, the request card and the Inbox
+  doorway at 1280 and 390 px. It then edits and sends, schedules, and checks a
+  refused send.
+- `DATABASE_URL=<fresh migrated database> pnpm --filter @nessie/admin test:e2e:outbox-real`
+  runs the real API with its embedded worker, the admin and a scripted model
+  (the only double), local and headless only. An agent on the team's SMS
+  channel prepares three introductions from a person's ask in a room, and its
+  request card appears. The person then edits and sends one, which is refused
+  because the deployment has no SMS provider. They schedule one, and the
+  worker takes it at its time. They send one back, and the agent rewrites it.
+  Finally they skip and restore one.

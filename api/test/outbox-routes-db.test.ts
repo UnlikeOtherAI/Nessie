@@ -1,0 +1,173 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+import { Prisma, PrismaClient } from '@prisma/client'
+import Fastify from 'fastify'
+import {
+  OutboxItemListSchema,
+  OutboxItemSchema,
+  OutboxSendBackMessageMetadataSchema,
+  OutboxSummarySchema,
+  type OutboxItem,
+} from '@nessie/schemas'
+import { createLivePersonDisplayResolver, prepareOutboxItems } from '@nessie/team-admin'
+
+import { registerCommsOutboxRoutes } from '../src/routes/comms/outbox.js'
+import type { RouteDeps } from '../src/routes/types.js'
+import { actorFor, ORIGIN, seedContacts } from './comms-contacts-fixture.js'
+
+/*
+ * Clients › Outbox's routes against the database
+ * (docs/standards/clients-outbox.md → "API"): every read is the selected
+ * team's and the reader's own; every answer names its revision; a send that
+ * did not leave comes back to review saying why; a schedule captures the
+ * sender and queues its moment; a note sent back is the person's own message
+ * under the request's card and wakes only the agent that prepared it.
+ */
+
+const databaseTest = process.env.DATABASE_URL ? test : test.skip
+const ROOT = '/api/comms/outbox'
+
+const world = async (t: test.TestContext) => {
+  const prisma = new PrismaClient()
+  const seed = await seedContacts(prisma)
+  await prisma.commsEndpoint.updateMany({ where: { organizationId: seed.organizationId }, data: { status: 'active' } })
+  const agent = await prisma.agent.create({ data: { name: 'Rush Sales', organizationId: seed.organizationId,
+    role: 'Sales' } })
+  const app = Fastify()
+  let current = actorFor(seed.organizationId, seed.manager.id)
+  const published: unknown[] = []
+  const deps = {
+    personDisplays: createLivePersonDisplayResolver(),
+    prisma,
+    encryptionKeyRing: 'isolated-test-encryption-key',
+    requireActorContext: () => current,
+    requireUserActor: () => true,
+    parseHeaderValue: (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value),
+    isJsonContentType: (request: { headers: Record<string, unknown> }) =>
+      /^application\/json/i.test(String(request.headers['content-type'] ?? '')),
+    allowedCorsOrigins: new Set([ORIGIN]),
+    config: { mode: 'local' },
+    buildChannelRealtimeScopes: () => [],
+    realtimeHub: { publishWs: async (_scopes: unknown, event: unknown) => { published.push(event) } },
+  } as unknown as RouteDeps
+  registerCommsOutboxRoutes(app, deps, null)
+  t.after(async () => {
+    await app.close()
+    const items = await prisma.outboxItem.findMany({ where: { organizationId: seed.organizationId },
+      select: { id: true } })
+    if (items.length > 0) {
+      await prisma.queueJob.deleteMany({ where: { OR: items.map((item) => ({
+        idempotencyKey: { startsWith: `outbox-send:${item.id}` } })) } })
+    }
+    await prisma.$executeRaw(Prisma.sql`DELETE FROM queue_jobs WHERE idempotency_key LIKE 'orchestrate:outbox:%'
+      AND payload->'actorContext'->'tenant'->>'organizationId' = ${seed.organizationId}`)
+    await prisma.agent.deleteMany({ where: { organizationId: seed.organizationId } })
+    await seed.cleanup()
+    await prisma.$disconnect()
+  })
+  const prepare = async (addresses: string[], threadId: string | null = null) => prisma.$transaction((tx) =>
+    prepareOutboxItems(tx, { agentId: agent.id, channel: 'email', endpointId: seed.endpoints.mail.id,
+      messages: addresses.map((address) => ({ body: `Hi — a guest ale for ${address}?`, reason: 'A free house.',
+        subject: 'A guest ale', to: { address, name: 'Sarah Mills' } })),
+      now: new Date(), organizationId: seed.organizationId, request: { title: 'Pubs within ten miles' },
+      requestedByUserId: seed.manager.id, runId: null, teamId: seed.teamA, threadId }))
+  const get = (url: string) => app.inject({ method: 'GET', url })
+  const send = (method: 'PATCH' | 'POST', url: string, payload: object) => app.inject({ method, url,
+    headers: { origin: ORIGIN }, payload })
+  const item = async (id: string): Promise<OutboxItem> =>
+    OutboxItemSchema.parse((await get(`${ROOT}/items/${id}`)).json().data)
+  return { agent, as: (userId: string) => { current = actorFor(seed.organizationId, userId) }, get, item, prepare,
+    prisma, published, seed, send }
+}
+
+databaseTest('the Outbox reads only the selected team’s items the reader may answer or asked for', async (t) => {
+  const w = await world(t)
+  const prepared = await w.prepare(['sarah@crown.example', 'jo@bell.example'])
+  const summary = OutboxSummarySchema.parse((await w.get(`${ROOT}/summary`)).json().data)
+  assert.equal(summary.counts.to_review, 2)
+  assert.deepEqual(summary.requests.map((request) => request.waiting), [2])
+  const list = OutboxItemListSchema.parse((await w.get(`${ROOT}/items?view=to_review`)).json().data)
+  assert.equal(list.items.length, 2)
+  assert.ok(list.items.every((entry) => entry.canSend && entry.requestTitle === 'Pubs within ten miles'))
+  w.as(w.seed.outsider.id)
+  assert.equal((await w.get(`${ROOT}/items/${prepared.created[0]!.id}`)).statusCode, 404,
+    'another team’s item answers as a missing one')
+  assert.equal(OutboxSummarySchema.parse((await w.get(`${ROOT}/summary`)).json().data).counts.to_review, 0)
+  assert.equal((await w.get(`${ROOT}/requests/${prepared.request.id}`)).statusCode, 404)
+})
+
+databaseTest('an edit names its revision, and a send that did not leave comes back saying why', async (t) => {
+  const w = await world(t)
+  const prepared = await w.prepare(['sarah@crown.example'])
+  const id = prepared.created[0]!.id
+  const edited = await w.send('PATCH', `${ROOT}/items/${id}`, { expectedRevision: 0,
+    message: { body: 'Ahoj Sarah, ochutnávka?', subject: 'Pivo z Mill Lane' } })
+  assert.equal(edited.statusCode, 200)
+  assert.equal((await w.send('PATCH', `${ROOT}/items/${id}`, { expectedRevision: 0,
+    message: { body: 'stale', subject: 'stale' } })).json().error.code, 'OUTBOX_REVISION_CONFLICT')
+  // This server has no thread-token secret, so its mailboxes cannot send: nothing leaves.
+  const sent = await w.send('POST', `${ROOT}/items/${id}/send`, { expectedRevision: 1,
+    message: { body: 'Ahoj Sarah, ochutnávka?', subject: 'Pivo z Mill Lane' } })
+  assert.equal(sent.statusCode, 409)
+  assert.equal(sent.json().error.code, 'OUTBOX_SEND_FAILED')
+  assert.equal(sent.json().error.details.failure, 'sender')
+  const back = await w.item(id)
+  assert.equal(back.status, 'to_review')
+  assert.equal(back.failure?.code, 'sender')
+  assert.equal(back.message.subject, 'Pivo z Mill Lane', 'the words the person sent with are kept')
+  w.as(w.seed.outsider.id)
+  assert.equal((await w.send('POST', `${ROOT}/items/${id}/send`, { expectedRevision: back.revision,
+    message: { body: 'x', subject: 'x' } })).statusCode, 404)
+})
+
+databaseTest('a person without a grant reads what they asked for but cannot send it', async (t) => {
+  const w = await world(t)
+  const prepared = await w.prepare(['sarah@crown.example'])
+  await w.prisma.commsEndpointGrant.deleteMany({ where: { endpointId: w.seed.endpoints.mail.id,
+    userId: w.seed.manager.id } })
+  const seen = await w.item(prepared.created[0]!.id)
+  assert.equal(seen.canSend, false, 'the requester reads it')
+  const refused = await w.send('POST', `${ROOT}/items/${seen.id}/schedule`, { expectedRevision: 0,
+    message: seen.message, sendAt: new Date(Date.now() + 3_600_000).toISOString() })
+  assert.equal(refused.json().error.code, 'OUTBOX_SENDER_UNAVAILABLE')
+})
+
+databaseTest('a note sent back is the person’s own message under the card, waking only the preparing agent',
+  async (t) => {
+    const w = await world(t)
+    const project = await w.prisma.project.findFirstOrThrow({ where: { organizationId: w.seed.organizationId } })
+    const room = await w.prisma.channel.create({ data: { label: 'sales', organizationId: w.seed.organizationId,
+      projectId: project.id, slug: `sales-${w.agent.id.slice(0, 8)}`, teamId: w.seed.teamA, visibility: 'public' } })
+    await w.prisma.channelMember.create({ data: { channelId: room.id, userId: w.seed.manager.id } })
+    await w.prisma.agentBinding.create({ data: { agentId: w.agent.id, channelId: room.id } })
+    const thread = await w.prisma.thread.create({ data: { channelId: room.id, title: 'Pubs' } })
+    const card = await w.prisma.message.create({ data: { agentId: w.agent.id, content: 'Prepared messages',
+      role: 'assistant', threadId: thread.id } })
+    const prepared = await w.prepare(['sarah@crown.example', 'jo@bell.example'], thread.id)
+    await w.prisma.outboxRequest.update({ where: { id: prepared.request.id }, data: { cardMessageId: card.id } })
+    const unthreaded = await w.prepare(['priya@redlion.example'])
+    const [first] = prepared.created
+
+    const refused = await w.send('POST', `${ROOT}/items/${unthreaded.created[0]!.id}/send-back`,
+      { everyWaiting: false, expectedRevision: 0, note: 'Shorter, please.' })
+    assert.equal(refused.json().error.code, 'OUTBOX_NOT_ANSWERABLE')
+    assert.equal(refused.json().error.details.reason, 'conversation')
+
+    const answered = await w.send('POST', `${ROOT}/items/${first!.id}/send-back`,
+      { everyWaiting: true, expectedRevision: 0, note: 'Neuvádějte cenu, pozvěte je na ochutnávku.' })
+    assert.equal(answered.statusCode, 200, answered.body)
+    assert.equal(OutboxItemSchema.parse(answered.json().data).status, 'with_agent')
+    assert.equal((await w.item(prepared.created[1]!.id)).status, 'with_agent', 'every waiting message went back')
+    const note = await w.prisma.message.findFirstOrThrow({ where: { threadId: thread.id, rootMessageId: card.id } })
+    assert.equal(note.userId, w.seed.manager.id)
+    assert.match(note.content,
+      /Sent back from the Outbox: 2 messages for “Pubs within ten miles”\.\n\nNeuvádějte cenu/u)
+    const metadata = OutboxSendBackMessageMetadataSchema.parse(note.metadata)
+    assert.deepEqual([...metadata.outboxSendBack.itemIds].sort(), prepared.created.map((row) => row.id).sort())
+    const marked = await w.prisma.outboxItem.findMany({ where: { sentBackMessageId: note.id } })
+    assert.equal(marked.length, 2, 'the note is recorded on every message it sent back, for the structural wake')
+    const wake = await w.prisma.queueJob.findUniqueOrThrow({ where: { idempotencyKey: `orchestrate:outbox:${note.id}` } })
+    const offered = (wake.payload as { channelAgents: Array<{ id: string }> }).channelAgents.map((entry) => entry.id)
+    assert.deepEqual(offered, [w.agent.id], 'only the agent that prepared them is woken')
+  })

@@ -58,6 +58,9 @@ export const NEWSLETTER_EXPANSION_ID = groupExpansionId('newsletter')
 /** Outreach's section id, likewise. */
 export const OUTREACH_EXPANSION_ID = groupExpansionId('outreach')
 
+/** The Outbox's section id, likewise. */
+export const OUTBOX_EXPANSION_ID = groupExpansionId('outbox')
+
 /** Contacts' section id, likewise. */
 export const CONTACTS_EXPANSION_ID = groupExpansionId('contacts')
 
@@ -150,7 +153,7 @@ export type ClientsMenuInput = {
   mailboxOrder?: readonly string[]
   /**
    * The Outbox section, above the Inbox: messages agents prepared for a person
-   * to send. Absent until the Outbox is served (docs/plans/2026-11-05-clients-outbox.md).
+   * to send (docs/standards/clients-outbox.md). Absent only where a caller draws no Outbox.
    */
   outbox?: ClientsMenuOutbox
   onReorderMailboxes?: (ids: string[]) => void

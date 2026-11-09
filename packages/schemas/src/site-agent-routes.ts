@@ -81,6 +81,8 @@ export const SITE_AGENT_ROUTE_TEMPLATES = [
   "/comms/newsletter/campaigns/:campaignId",
   "/comms/newsletter/campaigns/:campaignId/content",
   "/comms/newsletter/forms/:formId",
+  "/comms/outbox",
+  "/comms/outbox/:itemId",
   "/comms/outreach",
   "/comms/outreach/batches/:batchId",
   "/comms/outreach/templates/:templateId",

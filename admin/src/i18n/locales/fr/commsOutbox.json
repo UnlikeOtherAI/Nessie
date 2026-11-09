@@ -2,6 +2,7 @@
   "title": "Boîte d'envoi",
   "views": {
     "to_review": "À vérifier",
+    "scheduled": "Planifiés",
     "with_agent": "Chez l'agent",
     "sent": "Envoyés",
     "skipped": "Ignorés"
@@ -15,19 +16,22 @@
     "count_one": "{{count}} message",
     "count_other": "{{count}} messages",
     "requestChip": "Demande : {{request}}",
-    "resize": "Redimensionner la liste"
+    "resize": "Redimensionner la liste",
+    "truncated": "Les 500 premiers sont affichés. Répondez-y pour voir la suite."
   },
   "empty": {
     "firstTitle": "Rien à vérifier pour l'instant",
-    "firstBody": "Quand vous demandez à un agent de préparer des messages plutôt que de les envoyer — une présentation à chaque pub qu'il trouve, par exemple —, chacun attend ici avec les raisons et les preuves de l'agent. Rien ne part tant que vous n'appuyez pas sur Envoyer.",
+    "firstBody": "Quand vous demandez à un agent de préparer des messages plutôt que de les envoyer — une présentation à chaque pub qu'il trouve, par exemple —, chacun attend ici avec les raisons et les preuves de l'agent. Rien ne part tant que vous n'appuyez pas sur Envoyer ou ne le planifiez pas.",
     "to_review": "Tous les messages ont été traités. Les nouveaux apparaissent ici dès que les agents les préparent.",
     "with_agent": "Aucun message n'est chez un agent. Un message renvoyé avec une note attend ici que l'agent le réécrive.",
     "sent": "Rien n'a encore été envoyé depuis la boîte d'envoi.",
-    "skipped": "Aucun message n'a été ignoré."
+    "skipped": "Aucun message n'a été ignoré.",
+    "scheduled": "Rien n'est planifié. Un message planifié attend ici jusqu'à son départ."
   },
   "row": {
     "rewritten": "Réécrit",
-    "edited": "Modifié"
+    "edited": "Modifié",
+    "notSent": "Non envoyé"
   },
   "reader": {
     "title": "Message",
@@ -65,8 +69,6 @@
     "body": "Texte",
     "edited": "Vous avez modifié ce message.",
     "restore": "Annuler mes modifications",
-    "length_one": "{{count}} caractère",
-    "length_other": "{{count}} caractères",
     "smsLength_one": "{{count}} caractère · {{parts}} × SMS",
     "smsLength_other": "{{count}} caractères · {{parts}} × SMS"
   },
@@ -75,8 +77,11 @@
     "sendBack": "Renvoyer à l'agent…",
     "restore": "Revoir",
     "sendEmail": "Envoyer l'e-mail",
-    "sendWhatsapp": "Envoyer sur WhatsApp",
-    "sendSms": "Envoyer le SMS"
+    "sendSms": "Envoyer le SMS",
+    "takeBack": "Le vérifier moi-même",
+    "unschedule": "Annuler la planification",
+    "schedule": "Planifier…",
+    "sendNow": "Envoyer maintenant"
   },
   "notice": {
     "justSent": "Envoyé à {{name}}. Voici maintenant {{next}}.",
@@ -84,7 +89,13 @@
     "withAgent": "{{by}} l'a renvoyé à {{agent}} {{time}} avec la note ci-dessous. Il reviendra dans À vérifier une fois réécrit ; rien n'a été envoyé.",
     "sent": "Envoyé par {{by}} {{time}}.",
     "openConversation": "Ouvrir la conversation",
-    "skipped": "Ignoré par {{by}} {{time}}. Rien n'a été envoyé."
+    "skipped": "Ignoré par {{by}} {{time}}. Rien n'a été envoyé.",
+    "someone": "Quelqu'un",
+    "notSent": "Il n'a pas été envoyé ({{time}}).",
+    "suggested": "{{agent}} propose de l'envoyer {{when}}.",
+    "scheduled": "Part {{when}}, planifié par {{by}}. Annulez la planification pour le modifier.",
+    "sending": "Envoi en cours…",
+    "cannotSend": "Seules les personnes qui répondent sur {{from}} peuvent l’envoyer."
   },
   "sendBack": {
     "title": "Renvoyer à {{agent}}",
@@ -96,5 +107,59 @@
     "submit": "Renvoyer",
     "every_one": "Utiliser aussi cette note pour l'autre message en attente de cette demande ({{count}})",
     "every_other": "Utiliser aussi cette note pour les {{count}} autres messages en attente de cette demande"
+  },
+  "failure": {
+    "credits": "L'équipe n'a plus de crédits SMS.",
+    "address": "Impossible d'envoyer à cette adresse ou à ce numéro.",
+    "held": "Ce numéro a déjà une conversation dont vous n'avez pas la charge. Ouvrez-la plutôt depuis la boîte de réception.",
+    "sender": "Le compte n'a pas pu l'envoyer.",
+    "authorization": "La personne qui l'a planifié ne peut plus envoyer depuis ce compte.",
+    "rejected": "Le fournisseur a refusé le message.",
+    "interrupted": "L'envoi s'est arrêté avant le départ du message."
+  },
+  "problem": {
+    "generic": "Cela n'a pas fonctionné. Réessayez.",
+    "conflict": "Ce message a changé depuis que vous l’avez ouvert. Vérifiez-le et réessayez.",
+    "sender": "Vous ne pouvez pas envoyer depuis ce compte.",
+    "notAuthorized": "Votre connexion n'a pas pu autoriser un envoi ultérieur. Reconnectez-vous, puis planifiez-le.",
+    "subject": "Un e-mail a besoin d'un objet.",
+    "body": "Le message n'a pas de texte.",
+    "tooLong": "Le message est trop long pour ce canal.",
+    "conversation": "Seules les personnes de la conversation d'où vient la demande peuvent envoyer une note à l'agent.",
+    "answered": "Quelqu'un a déjà répondu à ce message."
+  },
+  "schedule": {
+    "title": "Planifier l'envoi",
+    "lead": "Choisissez quand le message à {{name}} part. Il est envoyé en votre nom, avec le texte tel qu’il est maintenant.",
+    "when": "Envoyer le",
+    "help": "Les heures sont en {{zone}}.",
+    "past": "Choisissez un moment dans le futur.",
+    "tooFar": "Choisissez un moment dans les 90 prochains jours.",
+    "summary": "Part pour {{name}} {{when}}.",
+    "cancel": "Annuler",
+    "confirm": "Planifier"
+  },
+  "card": {
+    "title_one": "{{count}} message préparé pour « {{title}} »",
+    "title_other": "{{count}} messages préparés pour « {{title}} »",
+    "toReview_one": "{{count}} à vérifier",
+    "toReview_other": "{{count}} à vérifier",
+    "scheduled_one": "{{count}} planifié",
+    "scheduled_other": "{{count}} planifiés",
+    "withAgent_one": "{{count}} chez l'agent",
+    "withAgent_other": "{{count}} chez l'agent",
+    "sent_one": "{{count}} envoyé",
+    "sent_other": "{{count}} envoyés",
+    "skipped_one": "{{count}} ignoré",
+    "skipped_other": "{{count}} ignorés",
+    "nothingYet": "Aucun de ces messages n'est à vérifier par vous.",
+    "review": "Vérifier dans la boîte d'envoi",
+    "open": "Ouvrir dans la boîte d'envoi",
+    "withheld": "Des messages ont été préparés pour la boîte d'envoi. Vous ne pouvez pas les ouvrir.",
+    "failed": "Les messages préparés n'ont pas pu être chargés."
+  },
+  "doorway": {
+    "sentFrom": "Envoyé depuis la boîte d'envoi : {{request}}",
+    "why": "Pourquoi"
   }
 }

@@ -2,6 +2,7 @@
   "title": "Postausgang",
   "views": {
     "to_review": "Zu prüfen",
+    "scheduled": "Geplant",
     "with_agent": "Beim Agenten",
     "sent": "Gesendet",
     "skipped": "Übersprungen"
@@ -15,19 +16,22 @@
     "count_one": "{{count}} Nachricht",
     "count_other": "{{count}} Nachrichten",
     "requestChip": "Auftrag: {{request}}",
-    "resize": "Listenbreite ändern"
+    "resize": "Listenbreite ändern",
+    "truncated": "Die ersten 500 werden angezeigt. Beantworten Sie diese, um den Rest zu sehen."
   },
   "empty": {
     "firstTitle": "Noch nichts zu prüfen",
-    "firstBody": "Wenn Sie einen Agenten bitten, Nachrichten vorzubereiten statt sie zu senden – etwa eine Vorstellung für jeden Pub, den er findet –, wartet jede hier mit den Gründen und Belegen des Agenten. Nichts geht hinaus, bevor Sie auf Senden drücken.",
+    "firstBody": "Wenn Sie einen Agenten bitten, Nachrichten vorzubereiten statt sie zu senden – etwa eine Vorstellung für jeden Pub, den er findet –, wartet jede hier mit den Gründen und Belegen des Agenten. Nichts geht hinaus, bevor Sie auf Senden drücken oder sie planen.",
     "to_review": "Alle Nachrichten sind beantwortet. Neue erscheinen hier, sobald Agenten sie vorbereiten.",
     "with_agent": "Keine Nachricht liegt bei einem Agenten. Eine Nachricht, die Sie mit einer Notiz zurückschicken, wartet hier, bis der Agent sie neu schreibt.",
     "sent": "Aus dem Postausgang wurde noch nichts gesendet.",
-    "skipped": "Es wurden keine Nachrichten übersprungen."
+    "skipped": "Es wurden keine Nachrichten übersprungen.",
+    "scheduled": "Nichts ist geplant. Eine geplante Nachricht wartet hier, bis sie hinausgeht."
   },
   "row": {
     "rewritten": "Neu geschrieben",
-    "edited": "Bearbeitet"
+    "edited": "Bearbeitet",
+    "notSent": "Nicht gesendet"
   },
   "reader": {
     "title": "Nachricht",
@@ -65,8 +69,6 @@
     "body": "Text",
     "edited": "Sie haben diese Nachricht bearbeitet.",
     "restore": "Meine Änderungen verwerfen",
-    "length_one": "{{count}} Zeichen",
-    "length_other": "{{count}} Zeichen",
     "smsLength_one": "{{count}} Zeichen · {{parts}} × SMS",
     "smsLength_other": "{{count}} Zeichen · {{parts}} × SMS"
   },
@@ -75,8 +77,11 @@
     "sendBack": "An Agenten zurückschicken…",
     "restore": "Erneut prüfen",
     "sendEmail": "E-Mail senden",
-    "sendWhatsapp": "WhatsApp senden",
-    "sendSms": "SMS senden"
+    "sendSms": "SMS senden",
+    "takeBack": "Selbst prüfen",
+    "unschedule": "Planung aufheben",
+    "schedule": "Planen…",
+    "sendNow": "Jetzt senden"
   },
   "notice": {
     "justSent": "An {{name}} gesendet. Jetzt angezeigt: {{next}}.",
@@ -84,7 +89,13 @@
     "withAgent": "{{by}} hat dies {{time}} mit der Notiz unten an {{agent}} zurückgeschickt. Nach dem Umschreiben kommt sie zurück zu „Zu prüfen“; gesendet wurde nichts.",
     "sent": "Gesendet von {{by}} {{time}}.",
     "openConversation": "Konversation öffnen",
-    "skipped": "Übersprungen von {{by}} {{time}}. Es wurde nichts gesendet."
+    "skipped": "Übersprungen von {{by}} {{time}}. Es wurde nichts gesendet.",
+    "someone": "Jemand",
+    "notSent": "Sie wurde nicht gesendet ({{time}}).",
+    "suggested": "{{agent}} schlägt vor, sie {{when}} zu senden.",
+    "scheduled": "Geht {{when}} hinaus, geplant von {{by}}. Heben Sie die Planung auf, um sie zu ändern.",
+    "sending": "Wird gesendet…",
+    "cannotSend": "Nur wer auf {{from}} antwortet, kann sie senden."
   },
   "sendBack": {
     "title": "An {{agent}} zurückschicken",
@@ -96,5 +107,59 @@
     "submit": "Zurückschicken",
     "every_one": "Diese Notiz auch für die {{count}} weitere wartende Nachricht aus diesem Auftrag verwenden",
     "every_other": "Diese Notiz auch für die {{count}} weiteren wartenden Nachrichten aus diesem Auftrag verwenden"
+  },
+  "failure": {
+    "credits": "Das SMS-Guthaben des Teams ist aufgebraucht.",
+    "address": "An diese Adresse oder Nummer kann nicht gesendet werden.",
+    "held": "Mit dieser Nummer gibt es schon ein Gespräch, das nicht Sie beantworten. Öffnen Sie es stattdessen im Posteingang.",
+    "sender": "Das Konto konnte sie nicht senden.",
+    "authorization": "Wer sie geplant hat, darf von diesem Konto nicht mehr senden.",
+    "rejected": "Der Anbieter hat die Nachricht abgelehnt.",
+    "interrupted": "Das Senden brach ab, bevor die Nachricht hinausging."
+  },
+  "problem": {
+    "generic": "Das hat nicht geklappt. Versuchen Sie es erneut.",
+    "conflict": "Die Nachricht hat sich geändert, seit Sie sie geöffnet haben. Prüfen Sie sie und versuchen Sie es erneut.",
+    "sender": "Sie können von diesem Konto nicht senden.",
+    "notAuthorized": "Ihre Anmeldung konnte ein späteres Senden nicht freigeben. Melden Sie sich erneut an und planen Sie sie dann.",
+    "subject": "Eine E-Mail braucht einen Betreff.",
+    "body": "Die Nachricht hat keinen Text.",
+    "tooLong": "Die Nachricht ist für diesen Kanal zu lang.",
+    "conversation": "Nur wer im Gespräch ist, aus dem der Auftrag kam, kann dem Agenten eine Notiz schicken.",
+    "answered": "Diese Nachricht wurde schon beantwortet."
+  },
+  "schedule": {
+    "title": "Senden planen",
+    "lead": "Wählen Sie, wann die Nachricht an {{name}} hinausgeht. Sie wird in Ihrem Namen gesendet, mit dem Text, wie er jetzt ist.",
+    "when": "Senden um",
+    "help": "Zeiten gelten in {{zone}}.",
+    "past": "Wählen Sie einen Zeitpunkt in der Zukunft.",
+    "tooFar": "Wählen Sie einen Zeitpunkt innerhalb der nächsten 90 Tage.",
+    "summary": "Geht {{when}} an {{name}}.",
+    "cancel": "Abbrechen",
+    "confirm": "Planen"
+  },
+  "card": {
+    "title_one": "{{count}} Nachricht für „{{title}}“ vorbereitet",
+    "title_other": "{{count}} Nachrichten für „{{title}}“ vorbereitet",
+    "toReview_one": "{{count}} zu prüfen",
+    "toReview_other": "{{count}} zu prüfen",
+    "scheduled_one": "{{count}} geplant",
+    "scheduled_other": "{{count}} geplant",
+    "withAgent_one": "{{count}} beim Agenten",
+    "withAgent_other": "{{count}} beim Agenten",
+    "sent_one": "{{count}} gesendet",
+    "sent_other": "{{count}} gesendet",
+    "skipped_one": "{{count}} übersprungen",
+    "skipped_other": "{{count}} übersprungen",
+    "nothingYet": "Keine dieser Nachrichten liegt bei Ihnen zur Prüfung.",
+    "review": "Im Postausgang prüfen",
+    "open": "Im Postausgang öffnen",
+    "withheld": "Für den Postausgang wurden Nachrichten vorbereitet. Sie können sie nicht öffnen.",
+    "failed": "Die vorbereiteten Nachrichten konnten nicht geladen werden."
+  },
+  "doorway": {
+    "sentFrom": "Aus dem Postausgang gesendet: {{request}}",
+    "why": "Warum"
   }
 }
