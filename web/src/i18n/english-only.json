@@ -1,6 +1,8 @@
 {
   "namespaces": [
     "api",
+    "boardsGuide",
+    "boardSourcesGuide",
     "browsers",
     "browsersGuide",
     "connect",
@@ -15,6 +17,8 @@
     "executorSetup",
     "installation",
     "mcp",
+    "projectManagement",
+    "projectsGuide",
     "sales"
   ]
 }

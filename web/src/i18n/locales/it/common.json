@@ -46,6 +46,10 @@
           "label": "Agenti con browser",
           "summary": "Accedi a un account una volta; gli agenti lavorano su qualsiasi sito web, con o senza connettore."
         },
+        "projectManagement": {
+          "label": "Gestione dei progetti",
+          "summary": "Bacheche e ticket in cui persone e agenti lavorano fianco a fianco."
+        },
         "industries": {
           "label": "Settori",
           "summary": "Escape room, ristoranti, architetti, edili, birrifici e altro."
@@ -95,6 +99,7 @@
       "crm": "CRM e canali con i clienti",
       "employees": "Dipendenti digitali",
       "browsers": "Agenti con browser",
+      "projectManagement": "Gestione dei progetti",
       "industries": "Settori"
     },
     "documentation": {

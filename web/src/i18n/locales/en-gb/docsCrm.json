@@ -73,13 +73,34 @@
   "words": {
     "title": "What the words mean",
     "terms": [
-      { "term": "Contact", "meaning": "Anyone who wrote to a connected channel, or whom you added." },
-      { "term": "People", "meaning": "Everyone in your CRM, with the emails and numbers they write from." },
-      { "term": "Not in your CRM yet", "meaning": "Someone who wrote to a channel but has no person in your CRM yet." },
-      { "term": "Business", "meaning": "A company you sell to: a prospect or a client." },
-      { "term": "Location", "meaning": "A place a business has: a shop, an office, a site." },
-      { "term": "Lifecycle stage", "meaning": "Where a person is, from prospect to client, in your CRM's own stages." },
-      { "term": "Merge suggestions", "meaning": "Two contacts that may be the same person." }
+      {
+        "term": "Contact",
+        "meaning": "Anyone who wrote to a connected channel, or whom you added."
+      },
+      {
+        "term": "People",
+        "meaning": "Everyone in your CRM, with the emails and numbers they write from."
+      },
+      {
+        "term": "Not in your CRM yet",
+        "meaning": "Someone who wrote to a channel but has no person in your CRM yet."
+      },
+      {
+        "term": "Business",
+        "meaning": "A company you sell to: a prospect or a client."
+      },
+      {
+        "term": "Location",
+        "meaning": "A place a business has: a shop, an office, a site."
+      },
+      {
+        "term": "Lifecycle stage",
+        "meaning": "Where a person is, from prospect to client, in your CRM's own stages."
+      },
+      {
+        "term": "Merge suggestions",
+        "meaning": "Two contacts that may be the same person."
+      }
     ]
   },
   "good": {

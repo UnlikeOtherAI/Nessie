@@ -46,6 +46,10 @@
           "label": "Fulltrúar með vafra",
           "summary": "Skráðu reikning inn einu sinni; fulltrúar vinna á hvaða vefsíðu sem er, með tengingu eða án."
         },
+        "projectManagement": {
+          "label": "Verkefnastjórnun",
+          "summary": "Töflur og miðar þar sem fólk og fulltrúar vinna hlið við hlið."
+        },
         "industries": {
           "label": "Atvinnugreinar",
           "summary": "Flóttaherbergi, veitingastaðir, arkitektar, byggingaverktakar, brugghús og fleira."
@@ -95,6 +99,7 @@
       "crm": "CRM og samskiptarásir viðskiptavina",
       "employees": "Stafrænt starfsfólk",
       "browsers": "Fulltrúar með vafra",
+      "projectManagement": "Verkefnastjórnun",
       "industries": "Atvinnugreinar"
     },
     "documentation": {

@@ -46,6 +46,10 @@
           "label": "Aġenti bil-browsers",
           "summary": "Idħol f’kont darba biss; l-aġenti jaħdmu f’kull sit, ikollu konnettur jew le."
         },
+        "projectManagement": {
+          "label": "Ġestjoni tal-proġetti",
+          "summary": "Bordijiet u biljetti fejn in-nies u l-aġenti jaħdmu ħdejn xulxin."
+        },
         "industries": {
           "label": "Setturi",
           "summary": "Kmamar tal-ħarba, ristoranti, arkitetti, bennejja, birreriji u oħrajn."
@@ -95,6 +99,7 @@
       "crm": "CRM u kanali tal-klijenti",
       "employees": "Impjegati diġitali",
       "browsers": "Aġenti bil-browsers",
+      "projectManagement": "Ġestjoni tal-proġetti",
       "industries": "Setturi"
     },
     "documentation": {

@@ -46,6 +46,10 @@
           "label": "Agentai su naršyklėmis",
           "summary": "Prisijunkite prie paskyros vieną kartą — agentai dirba bet kurioje svetainėje, ar yra jungtis, ar ne."
         },
+        "projectManagement": {
+          "label": "Projektų valdymas",
+          "summary": "Lentos ir užduotys, kuriose žmonės ir agentai dirba greta."
+        },
         "industries": {
           "label": "Sektoriai",
           "summary": "Pabėgimo kambariai, restoranai, architektai, statybininkai, alaus daryklos ir kt."
@@ -95,6 +99,7 @@
       "crm": "CRM ir klientų kanalai",
       "employees": "Skaitmeniniai darbuotojai",
       "browsers": "Agentai su naršyklėmis",
+      "projectManagement": "Projektų valdymas",
       "industries": "Sektoriai"
     },
     "documentation": {

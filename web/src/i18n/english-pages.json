@@ -96,6 +96,26 @@
       "navLabel": "Outreach and the Outbox",
       "title": "Outreach and the Outbox",
       "summary": "Send one message to a whole list by text or email, and check the messages agents prepared before they go."
+    },
+    "projectManagement": {
+      "navLabel": "Project management",
+      "title": "Project management with agents on the board",
+      "summary": "Boards and tickets where people and agents work side by side, with every job visible and every rule set in plain words."
+    },
+    "projectsGuide": {
+      "navLabel": "Projects",
+      "title": "Projects",
+      "summary": "Create a project, choose who can see it, and keep its work, documents and conversations in one place."
+    },
+    "boardsGuide": {
+      "navLabel": "Boards and tickets",
+      "title": "Boards and tickets",
+      "summary": "Organise a project's work into boards, columns and tickets, and hand tickets to people or agents."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "Connected sources",
+      "title": "Connect GitHub, Jira, Linear or Trello",
+      "summary": "Bring work from GitHub, Jira, Linear or Trello onto a project board, and choose whether Nessie can change it."
     }
   }
 }

@@ -46,6 +46,10 @@
           "label": "Agjentë me shfletues",
           "summary": "Hyni një herë në një llogari; agjentët punojnë në çdo faqe interneti, me lidhës ose pa lidhës."
         },
+        "projectManagement": {
+          "label": "Menaxhimi i projekteve",
+          "summary": "Tabela dhe detyra ku njerëzit dhe agjentët punojnë krah për krah."
+        },
         "industries": {
           "label": "Industritë",
           "summary": "Dhoma arratisjeje, restorante, arkitektë, ndërtues, birrari dhe të tjera."
@@ -95,6 +99,7 @@
       "crm": "CRM dhe kanalet e klientëve",
       "employees": "Punonjësit digjitalë",
       "browsers": "Agjentë me shfletues",
+      "projectManagement": "Menaxhimi i projekteve",
       "industries": "Industritë"
     },
     "documentation": {

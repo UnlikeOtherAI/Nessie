@@ -32,7 +32,9 @@
       "In <strong>Keep it safe</strong>, add your site under <strong>Allowed websites</strong> and set how many automatic replies a day it may send.",
       "In <strong>Put it on your website</strong>, press <strong>Copy code</strong> and paste the line into your site, just before the closing body tag."
     ],
-    "after": "The page shows <strong>Live on …</strong> once the bubble loads on your site. Messages arrive in the Clients inbox.",
+    "after": [
+      "The page shows <strong>Live on …</strong> once the bubble loads on your site. Messages arrive in the Clients inbox."
+    ],
     "figure": {
       "alt": "The website chat design page, with the steps on the left and a live preview of the chat bubble and panel on the right.",
       "caption": "Design the bubble and see it as visitors will, then copy one line of code."
@@ -46,7 +48,9 @@
       "Leave <strong>Send replies from Nessie</strong> on to answer from the Inbox. Turn it off to only read for now — and if another tool already answers these accounts, switch that one off first, so customers do not get two replies.",
       "Press the button that counts the channels you ticked, such as <strong>Connect 2 channels</strong>. The first channel's page opens."
     ],
-    "after": "For Instagram, turn on <strong>Allow access to messages</strong> in the Instagram app, under Message controls, or no messages arrive. Nessie handles private messages only, not posts or comments."
+    "after": [
+      "For Instagram, turn on <strong>Allow access to messages</strong> in the Instagram app, under Message controls, or no messages arrive. Nessie handles private messages only, not posts or comments."
+    ]
   },
   "email": {
     "title": "Answer a shared email address",
@@ -55,7 +59,9 @@
       "The channel starts as <strong>Read only</strong>. When nothing else answers from that address any more, fill in <strong>Start sending from Nessie</strong> and press <strong>Activate sending</strong>.",
       "Under <strong>Reads incoming mail as</strong>, choose someone who stays on the team; Nessie reads the mailbox with their access."
     ],
-    "after": "On email, an agent prepares replies and a person always presses Send."
+    "after": [
+      "On email, an agent prepares replies and a person always presses Send."
+    ]
   },
   "sms": {
     "title": "Add a mobile number",
@@ -84,12 +90,30 @@
   "words": {
     "title": "What the words mean",
     "terms": [
-      { "term": "Helps when asked", "meaning": "The agent reads and drafts when somebody asks it. A person approves anything it sends." },
-      { "term": "Drafts for approval", "meaning": "The agent drafts a reply to every new message. A person approves each one." },
-      { "term": "Replies automatically", "meaning": "The agent answers new messages on its own." },
-      { "term": "On request · Draft", "meaning": "The two roles on email. The agent prepares replies; a person reviews and presses Send." },
-      { "term": "Read only", "meaning": "Messages arrive, but nobody can reply from Nessie yet." },
-      { "term": "Needs reconnecting", "meaning": "The service stopped accepting Nessie's access. Press <strong>Reconnect</strong>." }
+      {
+        "term": "Helps when asked",
+        "meaning": "The agent reads and drafts when somebody asks it. A person approves anything it sends."
+      },
+      {
+        "term": "Drafts for approval",
+        "meaning": "The agent drafts a reply to every new message. A person approves each one."
+      },
+      {
+        "term": "Replies automatically",
+        "meaning": "The agent answers new messages on its own."
+      },
+      {
+        "term": "On request · Draft",
+        "meaning": "The two roles on email. The agent prepares replies; a person reviews and presses Send."
+      },
+      {
+        "term": "Read only",
+        "meaning": "Messages arrive, but nobody can reply from Nessie yet."
+      },
+      {
+        "term": "Needs reconnecting",
+        "meaning": "The service stopped accepting Nessie's access. Press <strong>Reconnect</strong>."
+      }
     ]
   },
   "good": {

@@ -46,6 +46,10 @@
           "label": "Agenti s preglednicima",
           "summary": "Jednom prijavite nalog; agenti rade na bilo kojoj web stranici, s konektorom ili bez njega."
         },
+        "projectManagement": {
+          "label": "Upravljanje projektima",
+          "summary": "Ploče i tiketi na kojima ljudi i agenti rade jedni uz druge."
+        },
         "industries": {
           "label": "Djelatnosti",
           "summary": "Escape sobe, restorani, arhitekti, građevinari, pivare i još mnogo toga."
@@ -95,6 +99,7 @@
       "crm": "CRM i kanali komunikacije s kupcima",
       "employees": "Digitalni zaposlenici",
       "browsers": "Agenti s preglednicima",
+      "projectManagement": "Upravljanje projektima",
       "industries": "Djelatnosti"
     },
     "documentation": {

@@ -15,6 +15,8 @@ import englishPages from '../i18n/english-pages.json'
 import { industryPath, industryStructures } from '../industries'
 import { industryComponent } from '../industries/UseCasePage'
 import { ApiPage } from './api'
+import { BoardSourcesGuidePage } from './board-sources-guide'
+import { BoardsGuidePage } from './boards-guide'
 import { BrowsersPage } from './browsers'
 import { BrowsersGuidePage } from './browsers-guide'
 import { ConnectPage } from './connect'
@@ -31,6 +33,8 @@ import { ExecutorSetupPage } from './executor-setup'
 import { InstallationPage } from './installation'
 import { McpPage } from './mcp'
 import { PrivacyPage } from './privacy'
+import { ProjectManagementPage } from './project-management'
+import { ProjectsGuidePage } from './projects-guide'
 import { SalesPage } from './sales'
 import { SiteAgentsPage } from './site-agents'
 import { TermsPage } from './terms'
@@ -136,6 +140,13 @@ export const pages: Page[] = [
     namespaces: ['browsers', 'browsersGuide', 'demos'],
     path: '/browsers',
   },
+  {
+    Component: ProjectManagementPage,
+    copy: englishCopy('projectManagement'),
+    group: 'solutions',
+    namespaces: ['projectManagement'],
+    path: '/project-management',
+  },
   ...industryStructures.map((industry): Page => ({
     Component: industryComponent(industry),
     copy: (get) => {
@@ -161,6 +172,30 @@ export const pages: Page[] = [
     group: 'resources',
     namespaces: [],
     path: '/docs',
+  },
+  {
+    Component: ProjectsGuidePage,
+    copy: englishCopy('projectsGuide'),
+    docsSection: 'guides',
+    group: 'resources',
+    namespaces: ['projectsGuide'],
+    path: '/docs/projects',
+  },
+  {
+    Component: BoardsGuidePage,
+    copy: englishCopy('boardsGuide'),
+    docsSection: 'guides',
+    group: 'resources',
+    namespaces: ['boardsGuide'],
+    path: '/docs/boards',
+  },
+  {
+    Component: BoardSourcesGuidePage,
+    copy: englishCopy('boardSourcesGuide'),
+    docsSection: 'guides',
+    group: 'resources',
+    namespaces: ['boardSourcesGuide'],
+    path: '/docs/board-sources',
   },
   {
     Component: ClientsGuidePage,

@@ -46,6 +46,10 @@
           "label": "Brauseritega agendid",
           "summary": "Logige konto korra sisse; agendid töötavad igal veebisaidil, olgu ühendust või mitte."
         },
+        "projectManagement": {
+          "label": "Projektijuhtimine",
+          "summary": "Tahvlid ja piletid, kus inimesed ja agendid töötavad kõrvuti."
+        },
         "industries": {
           "label": "Tegevusalad",
           "summary": "Põgenemistoad, restoranid, arhitektid, ehitajad, pruulikojad ja palju muud."
@@ -95,6 +99,7 @@
       "crm": "CRM ja kliendikanalid",
       "employees": "Digitaalsed töötajad",
       "browsers": "Brauseritega agendid",
+      "projectManagement": "Projektijuhtimine",
       "industries": "Tegevusalad"
     },
     "documentation": {

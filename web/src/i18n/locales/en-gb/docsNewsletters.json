@@ -33,7 +33,9 @@
       "Press <strong>Send a test to my inbox</strong> and read it as a recipient will.",
       "Press <strong>Send…</strong>. Nessie reads the list and tells you who is left out and why. Press <strong>Send to … people</strong>, or use <strong>Schedule…</strong> to pick a time."
     ],
-    "after": "Emails go out about twenty a minute. A sent email cannot be taken back, and a sent campaign cannot be edited; use <strong>Duplicate</strong> to start a new one from it.",
+    "after": [
+      "Emails go out about twenty a minute. A sent email cannot be taken back, and a sent campaign cannot be edited; use <strong>Duplicate</strong> to start a new one from it."
+    ],
     "figure": {
       "alt": "The newsletter builder with an email made of a heading, a picture, text and a button, and the list of blocks beside it.",
       "caption": "The builder: blocks on the left, the email as it will look in the middle."
@@ -64,7 +66,9 @@
       "On the <strong>Form</strong> tab, write what the form says, add a first or last name field if you want one, choose a <strong>Look</strong>, and pick the mailbox the confirmation email comes from.",
       "On <strong>Add to your site</strong>, press <strong>Copy code</strong> and paste it into your website, or share the <strong>Link to the form</strong> that Nessie hosts."
     ],
-    "after": "Every signup is confirmed by email before it counts, so nobody is added by someone else typing their address. The <strong>Signups</strong> tab shows each one, flags throwaway or suspicious ones, and can send the confirmation again."
+    "after": [
+      "Every signup is confirmed by email before it counts, so nobody is added by someone else typing their address. The <strong>Signups</strong> tab shows each one, flags throwaway or suspicious ones, and can send the confirmation again."
+    ]
   },
   "contact": {
     "title": "Take messages with a contact form",
@@ -74,17 +78,37 @@
       "On the <strong>Form</strong> tab, set the <strong>Fields</strong> — email, name, phone, message, choices, tick boxes — and under <strong>Tell this mailbox</strong>, choose who gets an email for each message.",
       "Copy the code from <strong>Add to your site</strong>, or share the link."
     ],
-    "after": "Each message is kept on the <strong>Messages</strong> tab, and the person is matched to a record in your CRM or added as a new one. The marketing tick box is never required. Someone who ticks it gets a confirmation email, and campaigns reach them only after they confirm."
+    "after": [
+      "Each message is kept on the <strong>Messages</strong> tab, and the person is matched to a record in your CRM or added as a new one. The marketing tick box is never required. Someone who ticks it gets a confirmation email, and campaigns reach them only after they confirm."
+    ]
   },
   "words": {
     "title": "What the words mean",
     "terms": [
-      { "term": "Draft", "meaning": "A campaign being written. It saves itself and nothing is sent." },
-      { "term": "Scheduled", "meaning": "It goes out at the time shown. <strong>Unschedule</strong> turns it back into a draft." },
-      { "term": "Sending", "meaning": "Going out, with how many have gone so far." },
-      { "term": "Paused", "meaning": "Your mail provider asked for a pause, or the mailbox could not be reached. The page says when it carries on." },
-      { "term": "Left out", "meaning": "On the list but not sent to: unsubscribed, declined marketing, bounced before, no address, or a duplicate address." },
-      { "term": "Taking signups", "meaning": "The signup form works. It stops when it has no list or no mailbox for the confirmation." }
+      {
+        "term": "Draft",
+        "meaning": "A campaign being written. It saves itself and nothing is sent."
+      },
+      {
+        "term": "Scheduled",
+        "meaning": "It goes out at the time shown. <strong>Unschedule</strong> turns it back into a draft."
+      },
+      {
+        "term": "Sending",
+        "meaning": "Going out, with how many have gone so far."
+      },
+      {
+        "term": "Paused",
+        "meaning": "Your mail provider asked for a pause, or the mailbox could not be reached. The page says when it carries on."
+      },
+      {
+        "term": "Left out",
+        "meaning": "On the list but not sent to: unsubscribed, declined marketing, bounced before, no address, or a duplicate address."
+      },
+      {
+        "term": "Taking signups",
+        "meaning": "The signup form works. It stops when it has no list or no mailbox for the confirmation."
+      }
     ]
   },
   "good": {

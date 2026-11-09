@@ -46,6 +46,10 @@
           "label": "Agents met browsers",
           "summary": "Log één keer in op een account; agents werken in elke website, met of zonder connector."
         },
+        "projectManagement": {
+          "label": "Projectmanagement",
+          "summary": "Borden en tickets waarop mensen en agents naast elkaar werken."
+        },
         "industries": {
           "label": "Sectoren",
           "summary": "Escape rooms, restaurants, architecten, bouwbedrijven, brouwerijen en meer."
@@ -95,6 +99,7 @@
       "crm": "CRM en klantkanalen",
       "employees": "Digitale medewerkers",
       "browsers": "Agents met browsers",
+      "projectManagement": "Projectmanagement",
       "industries": "Sectoren"
     },
     "documentation": {

@@ -37,7 +37,9 @@
       "Switch to <strong>Note</strong> to leave something only your team sees, and press <strong>Add note</strong>.",
       "When it is done, press <strong>Resolve</strong>. If you are waiting for the customer, choose <strong>Waiting on customer</strong> from the arrow beside it."
     ],
-    "after": "A message that needs no answer, such as a thank you, can be marked <strong>No reply needed</strong> from its menu, so the conversation stops counting as waiting.",
+    "after": [
+      "A message that needs no answer, such as a thank you, can be marked <strong>No reply needed</strong> from its menu, so the conversation stops counting as waiting."
+    ],
     "figure": {
       "alt": "A Facebook conversation in the Clients inbox after Take over, with Resume auto replies above the messages and the reply box underneath.",
       "caption": "After Take over you answer yourself; Resume auto replies hands the conversation back to the agent."
@@ -71,14 +73,38 @@
   "words": {
     "title": "What the words mean",
     "terms": [
-      { "term": "Mine", "meaning": "Conversations assigned to you." },
-      { "term": "Unassigned", "meaning": "Conversations nobody has taken yet." },
-      { "term": "Needs reply", "meaning": "The customer wrote last and is waiting for an answer." },
-      { "term": "Waiting on customer", "meaning": "You answered and are waiting for them." },
-      { "term": "Resolved", "meaning": "Someone on the team marked it done." },
-      { "term": "Closed after inactivity", "meaning": "It closed by itself after a time with no messages." },
-      { "term": "Lifecycle", "meaning": "The stage a customer is at, from prospect to client, as your CRM names it." },
-      { "term": "Delivery unconfirmed", "meaning": "The channel took your reply but never said whether it arrived." }
+      {
+        "term": "Mine",
+        "meaning": "Conversations assigned to you."
+      },
+      {
+        "term": "Unassigned",
+        "meaning": "Conversations nobody has taken yet."
+      },
+      {
+        "term": "Needs reply",
+        "meaning": "The customer wrote last and is waiting for an answer."
+      },
+      {
+        "term": "Waiting on customer",
+        "meaning": "You answered and are waiting for them."
+      },
+      {
+        "term": "Resolved",
+        "meaning": "Someone on the team marked it done."
+      },
+      {
+        "term": "Closed after inactivity",
+        "meaning": "It closed by itself after a time with no messages."
+      },
+      {
+        "term": "Lifecycle",
+        "meaning": "The stage a customer is at, from prospect to client, as your CRM names it."
+      },
+      {
+        "term": "Delivery unconfirmed",
+        "meaning": "The channel took your reply but never said whether it arrived."
+      }
     ]
   },
   "good": {

@@ -46,6 +46,10 @@
           "label": "Agen dengan browser",
           "summary": "Masukkan akun sekali; agen bekerja di situs web mana pun, ada konektor atau tidak."
         },
+        "projectManagement": {
+          "label": "Manajemen proyek",
+          "summary": "Papan dan tiket tempat orang dan agen bekerja berdampingan."
+        },
         "industries": {
           "label": "Industri",
           "summary": "Ruang escape, restoran, arsitek, kontraktor, pabrik bir, dan lainnya."
@@ -95,6 +99,7 @@
       "crm": "CRM dan kanal pelanggan",
       "employees": "Karyawan digital",
       "browsers": "Agen dengan browser",
+      "projectManagement": "Manajemen proyek",
       "industries": "Industri"
     },
     "documentation": {

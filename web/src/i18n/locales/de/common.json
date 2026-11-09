@@ -46,6 +46,10 @@
           "label": "Agenten mit Browser",
           "summary": "Ein Konto einmal anmelden; Agenten arbeiten auf jeder Website, mit oder ohne Connector."
         },
+        "projectManagement": {
+          "label": "Projektmanagement",
+          "summary": "Boards und Tickets, auf denen Menschen und Agenten Seite an Seite arbeiten."
+        },
         "industries": {
           "label": "Branchen",
           "summary": "Escape Rooms, Restaurants, Architekturbüros, Bauunternehmen, Brauereien und mehr."
@@ -95,6 +99,7 @@
       "crm": "CRM und Kundenkanäle",
       "employees": "Digitale Mitarbeitende",
       "browsers": "Agenten mit Browser",
+      "projectManagement": "Projektmanagement",
       "industries": "Branchen"
     },
     "documentation": {

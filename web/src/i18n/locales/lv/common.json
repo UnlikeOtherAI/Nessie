@@ -46,6 +46,10 @@
           "label": "Aģenti ar pārlūkprogrammu",
           "summary": "Vienreiz pieteiciet kontu, un aģenti strādā jebkurā vietnē, vai tai ir savienotājs vai nav."
         },
+        "projectManagement": {
+          "label": "Projektu vadība",
+          "summary": "Dēļi un uzdevumi, kuros cilvēki un aģenti strādā līdzās."
+        },
         "industries": {
           "label": "Nozares",
           "summary": "Izbēgšanas istabas, restorāni, arhitekti, būvnieki, alus darītavas un citi."
@@ -95,6 +99,7 @@
       "crm": "CRM un klientu kanāli",
       "employees": "Digitālie darbinieki",
       "browsers": "Aģenti ar pārlūkprogrammu",
+      "projectManagement": "Projektu vadība",
       "industries": "Nozares"
     },
     "documentation": {

@@ -1,6 +1,6 @@
 import { useCopy, type Catalogs } from '../i18n/catalog'
 import { linkTags } from '../i18n/link-tags'
-import { GuideSections, type GuideFigure, type GuideSectionSpec } from './guide-sections'
+import { GuideSections, type GuidePicture, type GuideSectionSpec } from './guide-section'
 
 // The Clients guides: the inbox, the CRM, the channels customers write on,
 // newsletters and forms, and outreach with the Outbox. Each page is one area a
@@ -8,11 +8,11 @@ import { GuideSections, type GuideFigure, type GuideSectionSpec } from './guide-
 // against the admin's Clients screens and their en-GB labels. The `/crm`
 // article sells the same ground and links here.
 
-const shot = (name: string, width: number, height: number, narrow?: GuideFigure): GuideFigure =>
+const shot = (name: string, width: number, height: number, narrow?: GuidePicture): GuidePicture =>
   ({ height, narrow, src: `/media/crm/${name}.webp`, width })
 
 /** A screen captured on a phone too: 390 by 844 at twice the density. */
-const phone = (name: string): GuideFigure => shot(`${name}-phone`, 780, 1688)
+const phone = (name: string): GuidePicture => shot(`${name}-phone`, 780, 1688)
 
 /** The links a Clients guide sentence may carry, by tag. */
 const tags = linkTags({

@@ -46,6 +46,10 @@
           "label": "Agenti s prohlížeči",
           "summary": "Přihlaste účet jednou; agenti pracují na jakémkoli webu, s konektorem i bez něj."
         },
+        "projectManagement": {
+          "label": "Řízení projektů",
+          "summary": "Nástěnky a úkoly, kde lidé a agenti pracují bok po boku."
+        },
         "industries": {
           "label": "Odvětví",
           "summary": "Únikové hry, restaurace, architekti, stavitelé, pivovary a další."
@@ -95,6 +99,7 @@
       "crm": "CRM a kanály pro zákazníky",
       "employees": "Digitální zaměstnanci",
       "browsers": "Agenti s prohlížeči",
+      "projectManagement": "Řízení projektů",
       "industries": "Odvětví"
     },
     "documentation": {

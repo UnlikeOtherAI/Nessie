@@ -46,6 +46,10 @@
           "label": "Tarayıcılı ajanlar",
           "summary": "Bir hesaba bir kez giriş yapın; ajanlar bağlayıcı olsun olmasın her web sitesinde çalışır."
         },
+        "projectManagement": {
+          "label": "Proje yönetimi",
+          "summary": "İnsanların ve ajanların yan yana çalıştığı panolar ve ticket’lar."
+        },
         "industries": {
           "label": "Sektörler",
           "summary": "Kaçış odaları, restoranlar, mimarlar, inşaatçılar, bira fabrikaları ve daha fazlası."
@@ -95,6 +99,7 @@
       "crm": "CRM ve müşteri kanalları",
       "employees": "Dijital çalışanlar",
       "browsers": "Tarayıcılı ajanlar",
+      "projectManagement": "Proje yönetimi",
       "industries": "Sektörler"
     },
     "documentation": {
