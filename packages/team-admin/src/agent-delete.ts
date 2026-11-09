@@ -44,6 +44,8 @@ export const deleteAgent = async (
     && ((agent.siteAgentInstallation && !agent.siteAgentInstallation.conversationEnabled) || siteAgentInstallationId)) return { kind: 'not_found' }
   const authority = await resolveAgentEditAuthority(prisma, {
     organizationId: actorContext.tenant.organizationId,
+    // Preserve the admitted request: identity fields alone cannot consume its UOA custody.
+    sourceActor: actorContext,
     teamId: actorContext.tenant.teamId ?? null,
     ...(actorContext.actionContext.uoaIdentity
       ? { uoaIdentity: actorContext.actionContext.uoaIdentity }

@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Delete agents you own",
+  "changes": ["Fixed a permission error when deleting an agent you own while signed in through UnlikeOtherAI. Other-team agents and built-in agents remain protected."]
+}
