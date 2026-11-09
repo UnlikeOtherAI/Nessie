@@ -64,6 +64,8 @@ controls; hiding a public identifier in Git does not authenticate submissions.
 API and worker entry points preload instrument.js before application dependencies.
 The embedded worker reuses the API process's Sentry client. SDKs keep the existing
 process exit behavior; short CLI commands flush pending reports for up to two seconds.
+Both CLIs disable SDK process sessions and performance sampling, including when
+a release or tracing environment variable is present, so successful use sends nothing.
 
 Deploy installs the server DSN from Actions Secrets over SSH stdin into the
 host-only Compose environment. The installer validates input, preserves other

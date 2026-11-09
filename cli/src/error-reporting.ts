@@ -5,7 +5,11 @@ if (process.env.NESSIE_CLI_SENTRY_DSN) {
     dsn: process.env.NESSIE_CLI_SENTRY_DSN,
     release: process.env.SENTRY_RELEASE,
     initialScope: { tags: { component: 'cli' } },
-    integrations: [Sentry.captureConsoleIntegration({ levels: ['error'] })],
+    tracesSampleRate: 0,
+    integrations: defaults => [
+      ...defaults.filter(integration => integration.name !== 'ProcessSession'),
+      Sentry.captureConsoleIntegration({ levels: ['error'] }),
+    ],
   })
 }
 
