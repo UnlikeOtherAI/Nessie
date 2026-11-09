@@ -1,3 +1,5 @@
+import { LOCAL_CLI_ENGINES } from '@nessie/schemas'
+import i18n from '../../../../i18n/i18n'
 import type { AgentModelOption } from '../../../../lib/api-client'
 
 export const modelOptionKey = (
@@ -20,7 +22,14 @@ export const modelFundingLabel = (option: AgentModelOption): string =>
   option.fundingTeamName && option.fundingOwnerName
     ? `${option.fundingTeamName} (${option.fundingOwnerName})` : option.fundingOwnerName ?? ''
 
+/** Claude Code or Codex on a computer: named for where it runs, and whose plan it spends. */
+const cliOptionLabel = (option: AgentModelOption): string | null => option.localCliEngine
+  ? i18n.t('localInference.cli.option', { ns: 'settingsConnections', engine: option.displayName,
+    computer: option.localComputerLabel ?? '' }) : null
+
 export const modelOptionLabel = (option: AgentModelOption): string => {
+  const cli = cliOptionLabel(option)
+  if (cli) return cli
   const model = option.source === 'personal_plan' ? option.displayName
     : option.source === 'subscription' && option.fundingOwnerName
     ? option.providerDisplayName
@@ -33,7 +42,9 @@ export const modelOptionLabel = (option: AgentModelOption): string => {
 // run actually sends to Ledger; the catalogue description follows it when the
 // provider ships one.
 export const modelOptionSubtitle = (option: AgentModelOption): string =>
-  option.source === 'personal_plan' ? option.providerDisplayName :
+  option.source === 'personal_plan' ? option.providerDisplayName
+  : option.localCliEngine ? i18n.t('localInference.cli.optionSubtitle', { ns: 'settingsConnections',
+    vendor: LOCAL_CLI_ENGINES[option.localCliEngine].vendor }) :
   [
     option.source === 'subscription' || option.displayName !== option.model ? option.model : undefined,
     option.description,

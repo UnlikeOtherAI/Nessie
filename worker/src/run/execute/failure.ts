@@ -129,6 +129,7 @@ export const handleRunExecutionFailure = async (
       // "{{agent}} stopped waiting: {{subject}} showed no sign of life for {{count}} minutes."
       ...(input.error instanceof WorkIdleError
         ? { agent: context.agent.name, subject: input.error.subject, minutes: input.error.minutes } : {}),
+      ...(input.error instanceof LocalInferenceDispatchError ? input.error.noticeDetail : {}),
     } }
   }
   // A repaired service must have a doorway back to the original request.

@@ -22,10 +22,14 @@ const localModelIsStillEligible = (
   modelName: string,
   manifestDigest: string,
   inferenceSource: unknown,
+  /** A `local_cli` host's engine: only that engine, signed in, is still its model. */
+  cliEngine: string | null,
 ): boolean => {
   const models = ObservedLocalModelSchema.array().safeParse(inventory)
   return models.success && models.data.some((model) =>
     model.name === modelName
+    && (model.cliEngine ?? null) === cliEngine
+    && (cliEngine === null || model.cliEngineState === 'ready')
     && (inferenceSource ? (() => {
       const source = ExecutorInferenceSourceSchema.safeParse(inferenceSource)
       return source.success && sameExecutorInferenceSource(source.data, model.inferenceSource)
@@ -143,6 +147,7 @@ export const activateLocalInferenceBinding = async (
         connectionEpoch: true,
         custodianUserId: true,
         inventory: true, inventoryObservedAt: true, lastSeenAt: true, role: true, personalProfileId: true,
+        cliEngine: true, cliWithdrawnAt: true,
       },
     }),
     tx.localInferencePolicyVersion.upsert({
@@ -214,7 +219,9 @@ export const activateLocalInferenceBinding = async (
     || host.connectionEpoch !== binding.hostConnectionEpoch
     || policy.version !== binding.policyVersion
     || setting?.value !== true
-    || !localModelIsStillEligible(host.inventory, binding.modelName, binding.manifestDigest, binding.inferenceSource)
+    || host.cliWithdrawnAt !== null
+    || !localModelIsStillEligible(host.inventory, binding.modelName, binding.manifestDigest, binding.inferenceSource,
+      host.cliEngine)
   ) {
     throw new AgentManagementError(
       AGENT_MANAGEMENT_ERROR_CODES.LOCAL_BINDING_CONFLICT,

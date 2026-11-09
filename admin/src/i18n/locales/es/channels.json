@@ -1197,7 +1197,13 @@
     "skill_unavailable": "Una habilidad necesaria no está disponible o se ha retirado. Corrige la selección en Habilidades de este agente y vuelve a intentarlo.",
     "skill_context_limit": "Las habilidades que se cargan siempre superan el límite de contexto de esta tarea. Selecciona menos en Habilidades de este agente y vuelve a intentarlo.",
     "skill_parent_policy": "Este agente delegado necesita una habilidad que su ejecución principal no permite. Revisa las habilidades de ambos agentes antes de volver a intentarlo.",
-    "local_source_permission": "Esta solicitud incluye fuentes que tu ordenador no está autorizado a recibir. Revisa los permisos de las fuentes o usa un ordenador autorizado. No se envió ninguna solicitud al modelo local."
+    "local_source_permission": "Esta solicitud incluye fuentes que tu ordenador no está autorizado a recibir. Revisa los permisos de las fuentes o usa un ordenador autorizado. No se envió ninguna solicitud al modelo local.",
+    "local_cli_signed_out": "{{subject}} en {{computer}} no tiene la sesión iniciada. Ejecuta `{{command}}` en ese ordenador para iniciar sesión e inténtalo de nuevo.",
+    "local_cli_not_installed": "{{subject}} ya no está en {{computer}}. Instálalo allí e inicia sesión, o elige otro modelo en Modelo y límites de este agente.",
+    "local_cli_unsupported": "A {{subject}} en {{computer}} le falta un ajuste que Nessie necesita. Actualiza {{subject}} allí e inténtalo de nuevo.",
+    "local_cli_stopped": "Esta solicitud se ha detenido en {{computer}}. Vuelve a enviar tu mensaje para continuar.",
+    "local_cli_incomplete": "{{subject}} en {{computer}} terminó sin una respuesta completa. Inténtalo de nuevo.",
+    "local_cli_changed": "{{subject}} en {{computer}} se actualizó o cambió de cuenta durante esta solicitud. Inténtalo de nuevo."
   },
   "runNotice": {
     "budgetPartial": "⚠️ Me detuve aquí porque esta ejecución alcanzó {{limit}}. La respuesta anterior puede estar incompleta. {{continuation}}",

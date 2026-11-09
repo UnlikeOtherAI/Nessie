@@ -1197,7 +1197,13 @@
     "skill_unavailable": "A required skill is unavailable or was withdrawn. Repair this agent’s selection in Skills, then retry.",
     "skill_context_limit": "Always loaded skills exceed this task’s context limit. Choose fewer in this agent’s Skills tab, then retry.",
     "skill_parent_policy": "This delegate requires a skill its parent run does not allow. Review both agents’ Skills selections before retrying.",
-    "local_source_permission": "This request includes sources your computer is not currently allowed to receive. Review the source permissions or use an authorized computer. No request was sent to the local model."
+    "local_source_permission": "This request includes sources your computer is not currently allowed to receive. Review the source permissions or use an authorized computer. No request was sent to the local model.",
+    "local_cli_signed_out": "{{subject}} on {{computer}} is signed out. Run `{{command}}` on that computer to sign in, then try again.",
+    "local_cli_not_installed": "{{subject}} is no longer on {{computer}}. Install it there and sign in, or choose another model in this agent's Model and limits.",
+    "local_cli_unsupported": "{{subject}} on {{computer}} is missing a setting Nessie needs. Update {{subject}} there, then try again.",
+    "local_cli_stopped": "This request was stopped on {{computer}}. Send your message again to continue.",
+    "local_cli_incomplete": "{{subject}} on {{computer}} ended without a complete answer. Try again.",
+    "local_cli_changed": "{{subject}} on {{computer}} was updated or switched account during this request. Try again."
   },
   "runNotice": {
     "budgetPartial": "⚠️ I stopped here because this run reached {{limit}}. The answer above may be incomplete. {{continuation}}",

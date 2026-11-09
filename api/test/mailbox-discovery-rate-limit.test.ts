@@ -54,6 +54,7 @@ test('local daemon pairing is tight before proof and flood-limited after proof',
   for (const routePath of [
     '/api/local-inference/daemon/claim',
     '/api/local-inference/daemon/executor-host',
+    '/api/local-inference/daemon/executor-cli-host',
   ]) {
     assert.equal(
       resolveGlobalRateLimitBucket({ isPublic: true, method: 'POST', routePath }),

@@ -510,6 +510,27 @@
       "invalid": "Introduce un número entero de tokens, hasta 1.000.000.",
       "failed": "No se pudo guardar la ventana de contexto. Inténtalo de nuevo.",
       "required": "Introduce abajo la ventana de contexto de este modelo para usarlo."
+    },
+    "cli": {
+      "option": "{{engine}} en {{computer}}",
+      "optionSubtitle": "Tu propio plan · las solicitudes van a {{vendor}}",
+      "disclosure": "{{engine}} en {{computer}} responde con tu propio plan de {{vendor}}. Las solicitudes y las respuestas van a {{vendor}}; no se quedan en el ordenador. Nessie no añade ninguna tarifa de inferencia.",
+      "ready": "En línea: los agentes para los que lo elijas envían sus solicitudes a {{vendor}} con tu plan.",
+      "notReady": "En línea: {{engine}} todavía no ha indicado que esté listo.",
+      "switchedOff": "Desactivado en {{computer}}. Activa allí «Poner a disposición» para {{engine}} en Nessie Computer para volver a usarlo.",
+      "signedOut": "{{engine}} en {{computer}} no tiene la sesión iniciada. Ejecuta `{{command}}` en ese ordenador para iniciar sesión.",
+      "notInstalled": "{{engine}} no está en {{computer}}. Instálalo allí e inicia sesión para usarlo.",
+      "terminationUncertain": "Es posible que la solicitud anterior siga ejecutándose en {{engine}}. Compruébalo en este ordenador antes de reanudar.",
+      "actionFailed": "Nessie no ha podido actualizar este programa. Inténtalo de nuevo.",
+      "loadFailed": "No se han podido cargar los programas de IA de tus ordenadores.",
+      "loading": "Cargando los programas de IA de tus ordenadores…",
+      "capacityFailed": "No se han podido cambiar las solicitudes simultáneas. Inténtalo de nuevo.",
+      "resume": "Reanudar {{engine}}",
+      "pause": "Pausar {{engine}}",
+      "disconnect": "Desconectar {{engine}}",
+      "disconnectBody": "Los agentes dejarán de usar {{engine}} en este ordenador. Seguirá desconectado hasta que vuelvas a vincular el ordenador.",
+      "disconnectTitle": "¿Desconectar {{engine}}?",
+      "sharedCapacity": "Cuántas solicitudes responde {{engine}} a la vez en este ordenador."
     }
   },
   "accountsPresentation": {

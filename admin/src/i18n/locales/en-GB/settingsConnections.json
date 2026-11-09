@@ -510,6 +510,27 @@
       "invalid": "Enter a whole number of tokens, up to 1,000,000.",
       "failed": "The context window couldn’t be saved. Try again.",
       "required": "Enter this model’s context window below to use it."
+    },
+    "cli": {
+      "option": "{{engine}} on {{computer}}",
+      "optionSubtitle": "Your own plan · prompts go to {{vendor}}",
+      "disclosure": "{{engine}} on {{computer}} answers with your own {{vendor}} plan. Prompts and replies go to {{vendor}}; they do not stay on the computer. Nessie adds no inference fee.",
+      "ready": "Online — agents you choose it for send their prompts to {{vendor}} under your plan.",
+      "notReady": "Online — {{engine}} has not reported that it is ready yet.",
+      "switchedOff": "Turned off on {{computer}}. Turn on Make available for {{engine}} in Nessie Computer there to use it again.",
+      "signedOut": "{{engine}} on {{computer}} is signed out. Run `{{command}}` on that computer to sign in.",
+      "notInstalled": "{{engine}} is not on {{computer}}. Install it there and sign in to use it.",
+      "terminationUncertain": "The previous request may still be running in {{engine}}. Check it on this computer before resuming.",
+      "actionFailed": "Nessie could not update this program. Try again.",
+      "loadFailed": "Could not load the AI programs on your computers.",
+      "loading": "Loading the AI programs on your computers…",
+      "capacityFailed": "Could not update requests at once. Try again.",
+      "resume": "Resume {{engine}}",
+      "pause": "Pause {{engine}}",
+      "disconnect": "Disconnect {{engine}}",
+      "disconnectBody": "Agents will stop using {{engine}} on this computer. It stays disconnected until the computer is paired again.",
+      "disconnectTitle": "Disconnect {{engine}}?",
+      "sharedCapacity": "How many requests {{engine}} answers at the same time on this computer."
     }
   },
   "accountsPresentation": {

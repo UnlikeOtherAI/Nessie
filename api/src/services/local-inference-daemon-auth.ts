@@ -15,6 +15,8 @@ type LocalInferenceHostRecord = {
   publicKey: string | null
   publicKeyFingerprint: string | null
   role: string
+  /** Set while a `local_cli` engine is not offered; such a host takes no socket. */
+  cliWithdrawnAt?: Date | null
   personalDelegationId: string | null
   personalProfileId: string | null
   personalTeamId: string | null
@@ -83,6 +85,7 @@ export const authorizeLocalInferenceDaemon = async (
       publicKey: true,
       publicKeyFingerprint: true,
       role: true,
+      cliWithdrawnAt: true,
       personalDelegationId: true,
       personalProfileId: true,
       personalTeamId: true,
@@ -103,7 +106,10 @@ export const authorizeLocalInferenceDaemon = async (
       host, machinePublicKey: host.publicKey, personalAuthority } : null
   }
   if (host.revokedAt) return null
-  if (host.role !== undefined && host.role !== 'local_weights') return null
+  // A Claude Code or Codex engine authenticates exactly like an executor
+  // local-weights host, and only while its computer offers it.
+  if (host.role !== undefined && host.role !== 'local_weights' && host.role !== 'local_cli') return null
+  if (host.role === 'local_cli' && (host.transport !== 'executor' || host.cliWithdrawnAt)) return null
   if (host.transport === 'desktop') {
     if (host.executorId !== null || !host.publicKey || input.executorConnectionEpoch !== undefined) return null
     return { executorConnectionEpoch: null, host, machinePublicKey: host.publicKey }
@@ -134,6 +140,12 @@ export const executorLocalInferenceDaemonStillAuthorized = async (
   }
   if (authorization.executorConnectionEpoch === null) return true
   const executor = await currentExecutor(tx, authorization.host)
-  return executor !== null
-    && executor.activeConnectionEpoch.toString() === authorization.executorConnectionEpoch
+  if (executor === null || executor.activeConnectionEpoch.toString() !== authorization.executorConnectionEpoch) {
+    return false
+  }
+  // A withdrawn engine advanced its epoch: the socket of the old one takes no
+  // more work. Receipts of what it already ran still settle.
+  if (authorization.host.role !== 'local_cli' || purpose === 'result' || purpose === 'termination') return true
+  return await tx.localInferenceHost.count({ where: { id: authorization.host.id, revokedAt: null,
+    cliWithdrawnAt: null, connectionEpoch: authorization.host.connectionEpoch } }) === 1
 }

@@ -214,10 +214,11 @@ const EXECUTOR_DAEMON_SESSION_ROUTES = new Set([
   '/api/executor-daemon/teams',
   '/api/executor-enrollments/submit',
   // Local inference uses the same already-paired machine class: only the claim
-  // handshake and the executor-host enrollment stay on HTTP; attempts, frames
-  // and heartbeats ride the host's signed socket.
+  // handshake and the executor-host and CLI-engine registrations stay on HTTP;
+  // attempts, frames and heartbeats ride the host's signed socket.
   '/api/local-inference/daemon/claim',
   '/api/local-inference/daemon/executor-host',
+  '/api/local-inference/daemon/executor-cli-host',
 ])
 
 const POST_ROUTE_BUCKETS: ReadonlyMap<string, RateLimitBucketName> = new Map([
