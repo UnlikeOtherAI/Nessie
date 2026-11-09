@@ -14,6 +14,8 @@ import type { Catalogs, CopyGetter, Namespace } from '../i18n/catalog'
 import { industryPath, industryStructures } from '../industries'
 import { industryComponent } from '../industries/UseCasePage'
 import { ApiPage } from './api'
+import { BoardSourcesGuidePage } from './board-sources-guide'
+import { BoardsGuidePage } from './boards-guide'
 import { BrowsersPage } from './browsers'
 import { ConnectPage } from './connect'
 import { ContactPage } from './contact'
@@ -25,6 +27,8 @@ import { ExecutorSetupPage } from './executor-setup'
 import { InstallationPage } from './installation'
 import { McpPage } from './mcp'
 import { PrivacyPage } from './privacy'
+import { ProjectManagementPage } from './project-management'
+import { ProjectsGuidePage } from './projects-guide'
 import { SalesPage } from './sales'
 import { SiteAgentsPage } from './site-agents'
 import { TermsPage } from './terms'
@@ -113,6 +117,13 @@ export const pages: Page[] = [
     namespaces: ['browsers', 'demos'],
     path: '/browsers',
   },
+  {
+    Component: ProjectManagementPage,
+    copy: commonCopy('projectManagement'),
+    group: 'solutions',
+    namespaces: ['projectManagement'],
+    path: '/project-management',
+  },
   ...industryStructures.map((industry): Page => ({
     Component: industryComponent(industry),
     copy: (get) => {
@@ -130,6 +141,30 @@ export const pages: Page[] = [
     group: 'why',
     namespaces: ['siteAgents'],
     path: '/site-agents',
+  },
+  {
+    Component: ProjectsGuidePage,
+    copy: commonCopy('projectsGuide'),
+    docsSection: 'guides',
+    group: 'resources',
+    namespaces: ['projectsGuide'],
+    path: '/docs/projects',
+  },
+  {
+    Component: BoardsGuidePage,
+    copy: commonCopy('boardsGuide'),
+    docsSection: 'guides',
+    group: 'resources',
+    namespaces: ['boardsGuide'],
+    path: '/docs/boards',
+  },
+  {
+    Component: BoardSourcesGuidePage,
+    copy: commonCopy('boardSourcesGuide'),
+    docsSection: 'guides',
+    group: 'resources',
+    namespaces: ['boardSourcesGuide'],
+    path: '/docs/board-sources',
   },
   {
     Component: InstallationPage,

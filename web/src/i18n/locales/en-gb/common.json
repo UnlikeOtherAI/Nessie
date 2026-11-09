@@ -46,6 +46,10 @@
           "label": "Agents with browsers",
           "summary": "Sign an account in once; agents work in any website, connector or not."
         },
+        "projectManagement": {
+          "label": "Project management",
+          "summary": "Boards and tickets where people and agents work side by side."
+        },
         "industries": {
           "label": "Industries",
           "summary": "Escape rooms, restaurants, architects, builders, breweries and more."
@@ -95,6 +99,7 @@
       "crm": "CRM and customer channels",
       "employees": "Digital employees",
       "browsers": "Agents with browsers",
+      "projectManagement": "Project management",
       "industries": "Industries"
     },
     "documentation": {
@@ -143,10 +148,30 @@
       "title": "Agents that use a browser like anyone else",
       "summary": "Sign an account in once, and agents work in any website your business uses, connector or not."
     },
+    "projectManagement": {
+      "navLabel": "Project management",
+      "title": "Project management with agents on the board",
+      "summary": "Boards and tickets where people and agents work side by side, with every job visible and every rule set in plain words."
+    },
     "siteAgents": {
       "navLabel": "Site agent setup",
       "title": "Site Agent Toolbox",
       "summary": "How a digital employee is installed: the origin, the script, what it may do and who pays for its AI usage."
+    },
+    "projectsGuide": {
+      "navLabel": "Projects",
+      "title": "Projects",
+      "summary": "Create a project, choose who can see it, and keep its work, documents and conversations in one place."
+    },
+    "boardsGuide": {
+      "navLabel": "Boards and tickets",
+      "title": "Boards and tickets",
+      "summary": "Organise a project's work into boards, columns and tickets, and hand tickets to people or agents."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "Connected sources",
+      "title": "Connect GitHub, Jira, Linear or Trello",
+      "summary": "Bring work from GitHub, Jira, Linear or Trello onto a project board, and choose whether Nessie can change it."
     },
     "installation": {
       "navLabel": "Installation",
