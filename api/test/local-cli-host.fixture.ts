@@ -46,14 +46,16 @@ export const seedCliWorld = async (t: TestContext) => {
   const actor = { userId: ownerId }
   registerLocalInferenceRoutes(app, { prisma, config: { mode: 'local' },
     requireActorContext: () => ({ actor: { actorType: 'user', actorId: actor.userId, roles: ['member'] },
-      tenant: { organizationId, teamId: team.id }, actionContext: { requestId: `req-${randomUUID()}`, teamId: team.id } }),
+      tenant: { organizationId, teamId: team.id },
+      actionContext: { requestId: `req-${randomUUID()}`, teamId: team.id } }),
     requireUserActor: () => true,
   } as unknown as RouteDeps)
   t.after(async () => {
     await app.close()
     await prisma.agent.updateMany({ where: { organizationId }, data: { localInferenceBindingId: null } })
     await prisma.agentLocalInferenceBinding.deleteMany({ where: { organizationId } })
-    await prisma.localInferenceHost.deleteMany({ where: { organizationId: { in: [organizationId, otherOrganizationId] } } })
+    await prisma.localInferenceHost.deleteMany({
+      where: { organizationId: { in: [organizationId, otherOrganizationId] } } })
     await prisma.localInferencePolicyVersion.deleteMany({ where: { organizationId } })
     await prisma.executorTeamAccess.deleteMany({ where: { executorId: executor.id } })
     await prisma.teamMember.deleteMany({ where: { teamId: team.id } })
@@ -72,7 +74,8 @@ export const seedCliWorld = async (t: TestContext) => {
       observedAt: input.observedAt ?? new Date().toISOString(), profileId: input.profileId ?? null,
       ...(input.reason ? { reason: input.reason } : {}) }
     const signature = sign(null, Buffer.from(canonicalExecutorPayload(
-      'nessie.executor.daemon.local_inference.cli_host.v1', input.tamper ? { ...payload, engine: 'claude-code' } : payload)),
+      'nessie.executor.daemon.local_inference.cli_host.v1',
+      input.tamper ? { ...payload, engine: 'claude-code' } : payload)),
     keys.privateKey).toString('base64url')
     return app.inject({ method: 'POST', url: ROUTE, payload: { ...payload, signature } })
   }

@@ -69,7 +69,8 @@ dbTest('only the computer\'s owner pins Codex to an agent; the binding takes the
     organizationId: w.organizationId, ownerUserId, projectId: w.project.id, role: 'assistant', teamId: w.team.id } })
   const mine = await agentOf(w.ownerId)
   const theirs = await agentOf(w.teammateId)
-  const prepare = (agentId: string) => w.app.inject({ method: 'POST', url: `/api/agents/${agentId}/local-inference/prepare`,
+  const prepare = (agentId: string) => w.app.inject({ method: 'POST',
+    url: `/api/agents/${agentId}/local-inference/prepare`,
     payload: { hostId: w.hostId, manifestDigest: DIGEST, modelName: 'cli:codex' } })
 
   const prepared = await prepare(mine.id)
