@@ -13,23 +13,23 @@ type ExecutorLogicalTool = {
 }
 
 const logicalToolDetails = {
-  'file.list': { label: 'List workspace files', description: 'List files within an approved executor workspace.' },
-  'file.read': { label: 'Read workspace file', description: 'Read a bounded file from an approved executor workspace.' },
-  'file.write': { label: 'Write workspace file', description: 'Write a file only within an approved executor workspace.' },
+  'file.list': { label: 'List workspace files', description: 'List files within an approved computer folder.' },
+  'file.read': { label: 'Read workspace file', description: 'Read a bounded file from an approved computer folder.' },
+  'file.write': { label: 'Write workspace file', description: 'Write a file only within an approved computer folder.' },
   'command.run': { label: 'Run workspace command', description: 'Run a bounded shell-free argv command in an isolated copy-on-write workspace.' },
-  'browser.open': { label: 'Open sandbox browser', description: 'Open a URL in an isolated executor browser.' },
-  'browser.observe': { label: 'Observe sandbox browser', description: 'Observe bounded state from an isolated executor browser.' },
-  'browser.act': { label: 'Act in sandbox browser', description: 'Perform a bounded accessibility-node action in an isolated executor browser.' },
+  'browser.open': { label: 'Open sandbox browser', description: 'Open a URL in an isolated browser on the computer.' },
+  'browser.observe': { label: 'Observe sandbox browser', description: 'Observe bounded state from an isolated browser on the computer.' },
+  'browser.act': { label: 'Act in sandbox browser', description: 'Perform a bounded accessibility-node action in an isolated browser on the computer.' },
   'browser.connected.open': { label: 'Open connected browser', description: 'Open an approved URL in a person-approved browser tab.' },
   'browser.connected.observe': { label: 'Observe connected browser', description: 'Observe bounded accessibility state from a person-approved browser tab.' },
   'browser.connected.act': { label: 'Act in connected browser', description: 'Perform a bounded accessibility-node action in a person-approved browser tab.' },
-  'coding.launch': { label: 'Launch coding session', description: 'Launch a dedicated executor coding session.' },
+  'coding.launch': { label: 'Launch coding session', description: 'Launch a dedicated coding session on the computer.' },
   'coding.observe': { label: 'Observe coding session', description: 'Observe bounded output from a dedicated coding session.' },
   'workspace.review': { label: 'Review sandbox changes', description: 'Produce a bounded, read-only manifest of copy-on-write workspace changes.' },
   'workspace.promote': { label: 'Promote workspace changes', description: 'Promote a reviewed workspace change back to its approved host root.' },
-  'sandbox.stop': { label: 'Stop executor sandbox', description: 'Stop an executor sandbox or session.' },
-  'mcp.tools': { label: 'List local MCP tools', description: 'List the tools of a program the executor\'s owner named in its reviewed policy: each tool\'s name and first sentence, or one tool\'s full input schema when you name the tool.' },
-  'mcp.call': { label: 'Call local MCP tool', description: 'Call one tool of a program the executor\'s owner named in its reviewed policy, with arguments that match that tool\'s input schema.' },
+  'sandbox.stop': { label: 'Stop computer sandbox', description: 'Stop a sandbox or session on the computer.' },
+  'mcp.tools': { label: 'List local MCP tools', description: 'List the tools of a program the computer\'s owner named in its reviewed policy: each tool\'s name and first sentence, or one tool\'s full input schema when you name the tool.' },
+  'mcp.call': { label: 'Call local MCP tool', description: 'Call one tool of a program the computer\'s owner named in its reviewed policy, with arguments that match that tool\'s input schema.' },
 } satisfies Record<ImplementedExecutorOperationKey, Omit<ExecutorLogicalTool, 'key'>>
 
 const logicalTools: readonly ExecutorLogicalTool[] = IMPLEMENTED_EXECUTOR_OPERATION_KEYS.map((key) => ({

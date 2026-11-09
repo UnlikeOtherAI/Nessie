@@ -291,13 +291,13 @@
   },
   "localOllama": {
     "title": "Místní Ollama",
-    "description": "Spouštějte vlastní agenty na modelu nainstalovaném ve vašem počítači. Nessie Desktop nebo spárovaný vykonavatel najde Ollamu, jakmile tomuto počítači udělíte oprávnění. Tento prohlížeč vaše zařízení nikdy neprohledává.",
+    "description": "Spouštějte vlastní agenty na modelu nainstalovaném ve vašem počítači. Nessie Desktop nebo Nessie Computer tam najde Ollamu, jakmile tomuto počítači udělíte oprávnění. Tento prohlížeč vaše zařízení nikdy neprohledává.",
     "looking": "Hledání místních modelů Ollama v tomto počítači. Nechte Nessie Desktop a Ollamu spuštěné. Připojení se zobrazí, až bude ověřen místní chatovací model.",
     "finding": "Hledání Ollamy…",
     "find": "Najít Ollamu v tomto počítači",
-    "pairedExecutors": "Otevřít spárované vykonavatele",
+    "pairedExecutors": "Otevřít vaše počítače",
     "prepareFailed": "Nessie nemohla tento počítač připravit.",
-    "notConnected": "Zatím není připojen žádný místní počítač. Na tomto počítači připravte Nessie Desktop, případně na jiném počítači otevřete spárovaný vykonavatel. Až nahlásí místní model, vyberte ho v části Model některého agenta.",
+    "notConnected": "Zatím není připojen žádný počítač. Na tomto počítači nastavte Nessie Desktop; na jiném tam otevřete Nessie Computer. Až nahlásí místní model, vyberte ho v části Model některého agenta.",
     "desktopLabel": "Nessie Desktop"
   },
   "googleCapability": {
@@ -456,7 +456,7 @@
       "terminationUncertain": "Před obnovením místních modelů na tomto počítači ověřte, že se předchozí požadavek na Ollamu zastavil.",
       "paused": "Pozastaveno — až bude počítač připraven přijmout požadavek agenta, obnovte provoz.",
       "unknown": "Neznámý stav — Nessie teď nemůže toto připojení ověřit.",
-      "offline": "Offline — spusťte na tomto počítači Nessie Desktop nebo jeho executor.",
+      "offline": "Offline: na tomto počítači otevřete Nessie Desktop nebo Nessie Computer.",
       "onlineNoModels": "Online — zatím nebyl zveřejněn žádný ověřený místní chatovací model.",
       "onlineReady": "Online — připraveno pro vybraný místní model.",
       "onlineLabel": "Online",
@@ -470,7 +470,7 @@
       "resume": "Obnovit místní modely",
       "pause": "Pozastavit místní modely",
       "disconnect": "Odpojit místní modely",
-      "disconnectBody": "Agenti přestanou používat místní modely na tomto počítači. Spárování executoru a další oprávnění počítače zůstanou zachována.",
+      "disconnectBody": "Agenti přestanou používat místní modely tohoto počítače. Počítač zůstane připojený k Nessie se svými dalšími oprávněními.",
       "disconnectConfirm": "Odpojit",
       "disconnectTitle": "Odpojit místní modely?"
     },
@@ -478,7 +478,7 @@
       "modelUnavailable": "Tento místní model už není dostupný. Obnovte Připojené účty a vyberte ho znovu."
     },
     "chatgpt": {
-      "setup": "Přihlaste se k ChatGPT místně na podporovaném připojeném počítači a pak jej vyberte pro své soukromé agenty.",
+      "setup": "Přidejte plán ChatGPT v Nessie Computer na některém ze svých počítačů v části AI a pak ho vyberte pro své soukromé agenty.",
       "unavailableHere": "Plány ChatGPT nelze k této službě Nessie připojit. Agenti zde používají modely AI týmu nebo vaše další plány AI.",
       "terminationUncertain": "Předchozí požadavek může u OpenAI stále běžet. Před obnovením jej zkontrolujte na tomto počítači.",
       "actionFailed": "Připojení ChatGPT se nepodařilo změnit. Zkuste to znovu.",
@@ -490,7 +490,7 @@
       "disconnect": "Odpojit ChatGPT od Nessie",
       "disconnectBody": "Vaši soukromí agenti přestanou toto připojení používat. Místní přihlášení k ChatGPT odstraníte odhlášením na počítači.",
       "disconnectTitle": "Odpojit ChatGPT od Nessie?",
-      "title": "ChatGPT"
+      "title": "Plány ChatGPT"
     },
     "openComputer": "Otevřít počítač",
     "advanced": "Pokročilé",

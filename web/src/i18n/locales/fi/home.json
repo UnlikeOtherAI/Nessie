@@ -389,8 +389,8 @@
         "detail": "Parita Claude Code tai Codex työskentelemään sinuna"
       },
       "executors": {
-        "label": "suorittimet",
-        "value": "Etäsuorittimet",
+        "label": "tietokoneet",
+        "value": "Nessie Computer",
         "detail": "macOS-, Linux- ja Windows-koneet"
       },
       "data": {

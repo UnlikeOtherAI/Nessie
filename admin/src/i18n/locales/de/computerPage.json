@@ -9,7 +9,7 @@
   "modelsNone": "Auf diesem Computer laufen keine eigenen KI-Modelle.",
   "deviceDialog": "Auf diesem Gerät",
   "ownerConfirmation": {
-    "body": "Nessie kann nicht bestätigen, dass dieser Computer noch Ihnen gehört. Daher zeigt er sein Team nicht an und kann Ihre persönlichen KI-Tarife nicht nutzen. Bestätigen Sie ihn, um das zu beheben.",
+    "body": "Nessie kann nicht bestätigen, dass dieser Computer noch Ihnen gehört. Daher zeigt er sein Team nicht an und kann seine ChatGPT-Tarife nicht nutzen. Bestätigen Sie ihn, um das zu beheben.",
     "action": "Bestätigen, dass er mir gehört",
     "failed": "Der Computer konnte nicht bestätigt werden."
   },
@@ -47,7 +47,7 @@
     },
     "unfinished": {
       "label": "Nicht abgeschlossen",
-      "title": "Die Verbindung wurde nicht abgeschlossen. Öffnen Sie Nessie Computer auf dem Computer, um sie zu bestätigen oder abzubrechen."
+      "title": "Nessie Computer darauf hat sich seit dem Hinzufügen nicht gemeldet. Lassen Sie die App dort geöffnet; diese Seite aktualisiert sich selbst."
     }
   },
   "overview": {
@@ -213,7 +213,7 @@
     "state": {
       "not_requested": {
         "label": "Nicht eingerichtet",
-        "line": "Öffnen Sie Nessie Computer auf {{name}}, wählen Sie einen Ordner und schalten Sie Dokumente synchronisieren ein. Die Anfrage erscheint dann hier."
+        "line": "Öffnen Sie in Nessie Computer auf {{name}} den Bereich Dokumente und schalten Sie die Kopie ein. Die Anfrage erscheint dann hier."
       },
       "requested": {
         "label": "Wartet auf Sie",
@@ -248,7 +248,7 @@
       },
       "disabled": {
         "label": "Aus",
-        "line": "Die Synchronisierung ist aus. Die Dateien, die schon auf {{name}} liegen, bleiben dort. Zum Neustart schalten Sie Dokumente synchronisieren in Nessie Computer ein."
+        "line": "Die Synchronisierung ist aus. Die Dateien, die schon auf {{name}} liegen, bleiben dort. Zum Neustart schalten Sie sie in Nessie Computer unter Dokumente ein."
       },
       "root_missing": {
         "label": "Ordner fehlt",
@@ -270,19 +270,14 @@
       "engine_error": "Die Synchronisierung auf {{name}} hat ein Problem. Sehen Sie dort in Nessie Computer nach."
     },
     "allow": {
-      "disclosure": "Damit werden Kopien Ihrer Dokumente unverschlüsselt auf der Festplatte von {{name}} gespeichert, im Ordner {{folder}}, wo jeder sie lesen kann, der dieses Benutzerkonto des Computers verwendet.",
-      "sensitive": "Als vertraulich markierte Dokumente einschließen",
-      "sensitiveHint": "Eingeschränkte Dokumente und eigene Bereiche von Agenten werden nie kopiert.",
+      "disclosure": "Damit werden Kopien aller Dokumente, die Sie in diesem Team lesen können, auch sensible und eingeschränkte, unverschlüsselt auf der Festplatte von {{name}} im Ordner {{folder}} gespeichert. Jeder, der dieses Benutzerkonto des Computers verwendet, kann sie lesen.",
       "button": "Synchronisierung auf diesem Computer erlauben"
     },
     "facts": {
       "folder": "Ordner",
       "files": "Dateien und Ordner",
       "lastReport": "Letzter Bericht",
-      "never": "Noch nicht",
-      "sensitive": "Vertrauliche Dokumente",
-      "sensitiveIncluded": "Eingeschlossen",
-      "sensitiveExcluded": "Ausgelassen"
+      "never": "Noch nicht"
     },
     "notSynced": "{{count}} Elemente werden nicht synchronisiert: absichtlich ausgelassene Bereiche, etwa eingeschränkte, Dokumente, die noch nichts zum Kopieren haben, und Links.",
     "notSynced_one": "Ein Element wird nicht synchronisiert: ein absichtlich ausgelassener Bereich, ein Dokument, das noch nichts zum Kopieren hat, oder ein Link.",

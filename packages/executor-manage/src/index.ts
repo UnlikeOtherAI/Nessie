@@ -111,6 +111,7 @@ export {
 export {
   EXECUTOR_HEARTBEAT_FRESHNESS_MS,
   executorHeartbeatCutoff,
+  executorTakesWork,
   expireStaleExecutorHeartbeats,
 } from './executor-liveness.js'
 export { canonicalExecutorPayload } from './executor-canonical-json.js'
@@ -232,6 +233,7 @@ export * from './executor-standing-policy-views.js'
 export * from './executor-standing-policy-agent.js'
 
 export * from './executor-sharing.js'
+export { verifyExecutorTeamEntries, type VerifiedExecutorTeamEntry } from './executor-team-entries.js'
 export * from './executor-rename.js'
 
 export * from './executor-direct-access.js'

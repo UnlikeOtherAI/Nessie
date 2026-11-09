@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, useLocation } from 'react-router-dom'
 import {
-  ADD_STEPS, AddComputerDialog, type AddConnection,
+  ADD_STEPS, AddComputerDialog, type AddConnection, type FoundComputer,
 } from '../../src/components/features/executors/home/AddComputerDialog'
 import { COMPUTER_DOWNLOADS } from '../../src/components/features/executors/home/computer-downloads'
 import { ComputerOwnerConfirmation } from '../../src/components/features/executors/home/ComputerOwnerConfirmation'
@@ -22,6 +22,7 @@ import type { UserRecord } from '../../src/lib/api-client'
 import i18n, { initializeLocalization } from '../../src/i18n/i18n'
 import { AdminSidebarNav } from '../../src/layouts/admin-shell/AdminSidebarNav'
 import '../../src/styles.css'
+import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
 
 /**
  * The Computers screens over mock data, the same components the routed page
@@ -198,6 +199,9 @@ const Fixture = () => {
   }
   const manifest = params.get('downloads') === 'live' ? COMPUTER_DOWNLOADS : published
   const [adding, setAdding] = useState(params.get('add') === '1')
+  // `found=1` opens on the computer a code named; `link=1` arrives with the code a computer's link carried.
+  const [found, setFound] = useState<FoundComputer | null>(params.get('found') === '1'
+    ? { machineName: shell.kind === 'desktop' ? 'MINIS' : 'Studio Mac', os: 'macos' } : null)
   const step = ADD_STEPS.find((value) => value === params.get('step')) ?? 'installed'
   const machine = shell.kind === 'desktop' ? 'MINIS' : 'Studio Mac'
   const connection: AddConnection = {
@@ -244,16 +248,24 @@ const Fixture = () => {
         <AddComputerDialog
           connection={connection}
           {...(params.get('code') === 'bad' ? { initialCodeRefusal: 'invalid' as const } : {})}
+          found={found}
+          {...(params.get('link') === '1' ? { initialCode: '01234567' } : {})}
           initialShowInstall={params.get('how') === '1'}
           initialStep={step}
           manifest={manifest}
           nessieAddress="https://api.nessie.works"
           onClose={() => setAdding(false)}
+          onConnect={async () => ({ ok: true })}
           onConnectThisComputer={async () => ({ ok: true })}
           onFinished={() => setAdding(false)}
           onKeepWaiting={() => undefined}
+          onLookUpCode={async (code) => {
+            if (code !== '01234567') return { ok: false, refusal: 'invalid' }
+            setFound({ machineName: machine, os: shell.kind === 'desktop' ? 'windows' : 'macos' })
+            return { ok: true }
+          }}
+          onOtherCode={() => setFound(null)}
           onShare={async () => true}
-          onSubmitCode={async (code) => (code === '01234567' ? { ok: true } : { ok: false, refusal: 'invalid' })}
           open={adding}
           shell={shell}
           teamName={TEAM}
@@ -265,6 +277,15 @@ const Fixture = () => {
 }
 
 const client = createApiClient({ baseUrl: '', token: 'computers-home-fixture' })
+// The sidebar and the owner's confirmation read the signed-in person; the
+// fixture is that person, in the fixture team, with no live session behind it.
+const session = { me: { auth: { providerType: 'uoa' }, context: { organizationId: 'aaaaaaaa-0000-4000-8000-000000000001',
+  teamId: TEAM_ID }, session: { sessionId: 'computers-home-fixture' },
+  uoaTeams: [{ active: true, label: TEAM, teamId: 'uoa-team', organizationId: 'uoa-org', avatarTeamId: TEAM_ID }],
+  user: { id: USERS[0]!.id, roleIds: ['owner'], preferences: {} } },
+  token: 'computers-home-fixture', startupSettled: true, sessionState: 'authenticated',
+  readCurrentToken: () => 'computers-home-fixture', readCurrentUserId: () => USERS[0]!.id,
+  reconcileSession: async () => null, setUoaLocale: async () => undefined } as unknown as AuthSessionContextValue
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 const root = document.querySelector('#root')
 if (!(root instanceof HTMLElement)) throw new Error('Computers home fixture root is missing.')
@@ -272,9 +293,11 @@ document.documentElement.dataset.theme = new URLSearchParams(window.location.sea
 void initializeLocalization().then(() => {
   createRoot(root).render(
     <QueryClientProvider client={queries}>
-      <ApiClientProvider client={client}>
-        <BrowserRouter><AssistantFixtureProvider><Fixture /></AssistantFixtureProvider></BrowserRouter>
-      </ApiClientProvider>
+      <AuthSessionContext.Provider value={session}>
+        <ApiClientProvider client={client}>
+          <BrowserRouter><AssistantFixtureProvider><Fixture /></AssistantFixtureProvider></BrowserRouter>
+        </ApiClientProvider>
+      </AuthSessionContext.Provider>
     </QueryClientProvider>,
   )
 })

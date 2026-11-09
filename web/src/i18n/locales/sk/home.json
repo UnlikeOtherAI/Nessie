@@ -336,7 +336,7 @@
       "host": { "label": "hosting", "value": "Docker Compose alebo Terraform", "detail": "PostgreSQL 17 s pgvector" },
       "api": { "label": "api", "value": "HTTP API", "detail": "Bearer tokeny, to isté API ako v aplikáciách" },
       "mcp": { "label": "mcp", "value": "Konektory MCP", "detail": "Spárujte Claude Code alebo Codex, aby pracovali ako vy" },
-      "executors": { "label": "executory", "value": "Vzdialené executory", "detail": "Počítače s macOS, Linuxom a Windowsom" },
+      "executors": { "label": "počítače", "value": "Nessie Computer", "detail": "Počítače s macOS, Linuxom a Windowsom" },
       "data": { "label": "dáta", "value": "Vyrobené v EÚ", "detail": "Vaša infraštruktúra, vaše dáta" }
     }
   },

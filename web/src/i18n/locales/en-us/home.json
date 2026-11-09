@@ -389,8 +389,8 @@
         "detail": "Pair Claude Code or Codex to work as you"
       },
       "executors": {
-        "label": "executors",
-        "value": "Remote executors",
+        "label": "computers",
+        "value": "Nessie Computer",
         "detail": "macOS, Linux and Windows machines"
       },
       "data": {

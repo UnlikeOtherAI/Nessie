@@ -46,7 +46,7 @@
     },
     "tools": {
       "heading": "Dare uno strumento a un agente",
-      "projection": "Collegare un server non consegna i suoi strumenti a nessuno. Quando un’istanza viene installata, Nessie la sonda e proietta ogni strumento che pubblica nel registro degli strumenti, che è ciò che l’admin mostra su <code>/admin/advanced/tools</code>: strumenti integrati, strumenti MCP, strumenti di bundle e strumenti dell’executor in un unico elenco, ciascuno con la propria origine e il proprio stato.",
+      "projection": "Collegare un server non consegna i suoi strumenti a nessuno. Quando un’istanza viene installata, Nessie la sonda e proietta ogni strumento che pubblica nel registro degli strumenti, che è ciò che l’admin mostra su <code>/admin/advanced/tools</code>: strumenti integrati, strumenti MCP, strumenti di bundle e strumenti dei computer in un unico elenco, ciascuno con la propria origine e il proprio stato.",
       "status": "Uno strumento proiettato ha uno di tre stati: <code>active</code>, <code>pending_review</code> o <code>disabled</code>. Gli strumenti di un’installazione con ambito condiviso arrivano come <code>pending_review</code> e devono essere approvati su quella pagina prima che un agente li veda. Gli strumenti della tua installazione con ambito <code>user</code> sono attivi subito, perché l’unica persona esposta sei tu. La revisione è ricorrente e non è un adempimento una tantum: se un sondaggio successivo rileva che la descrizione o lo schema di uno strumento è cambiato, lo strumento torna in <code>pending_review</code> e smette di essere offerto finché qualcuno non controlla la modifica.",
       "whoMayCall": "Quali agenti possono richiamare uno strumento attivo è deciso in due modi:",
       "callItems": [

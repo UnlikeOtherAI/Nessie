@@ -142,7 +142,7 @@
     },
     "pending_pairing": {
       "label": "Incompleto",
-      "sentence": "Incompleto: conferma l’associazione sul computer."
+      "sentence": "Incompleto: lascia Nessie Computer aperto su quel computer finché non si connette."
     },
     "revoked": {
       "label": "Disconnesso",
@@ -207,6 +207,7 @@
     "descriptor_unreviewed": "il proprietario non ha ancora approvato questa operazione sul computer",
     "executor_not_discoverable": "qui non è condiviso alcun computer con questo agente",
     "executor_offline": "i computer che potrebbe usare sono offline",
+    "owner_paused": "il proprietario ha messo in pausa il computer che userebbe",
     "local_policy_denied": "le impostazioni del computer non lo consentono",
     "logical_tool_ungranted": "all’agente non è stato assegnato questo strumento",
     "operation_ungranted": "l’agente non è autorizzato a farlo su nessun computer",

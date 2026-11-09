@@ -46,7 +46,7 @@
     },
     "tools": {
       "heading": "Kif tagħti għodda lil aġent",
-      "projection": "Il-konnessjoni ta’ server ma tagħtix l-għodod tiegħu lil ħadd. Meta tiġi installata istanza, Nessie jagħmel probe fuqha u jipproġetta kull għodda li tiddikjara fir-registru tal-għodod, dak li l-admin juri f’<code>/admin/advanced/tools</code> — għodod tal-builtin, għodod tal-MCP, għodod tal-bundles u għodod tal-executor f’lista waħda, kull wieħed bis-sors u l-istatus tiegħu.",
+      "projection": "Il-konnessjoni ta’ server ma tagħtix l-għodod tiegħu lil ħadd. Meta tiġi installata istanza, Nessie jagħmel probe fuqha u jipproġetta kull għodda li tiddikjara fir-registru tal-għodod, dak li l-admin juri f’<code>/admin/advanced/tools</code> — għodod integrati, għodod MCP, għodod tal-bundles u għodod tal-kompjuter f’lista waħda, kull wieħed bis-sors u l-istatus tiegħu.",
       "status": "Għodda proġettata għandha wieħed minn tliet statusi: <code>active</code>, <code>pending_review</code> jew <code>disabled</code>. L-għodod minn installazzjoni ta’ ambitu kondiviż jaslu bħala <code>pending_review</code> u jridu jiġu approvati f’dik il-paġna qabel ma l-aġent jarahom; l-għodod mill-installazzjoni tiegħek stess fl-ambitu <code>user</code> ikunu attivi minnufih, għax l-unika persuna esposta int. Ir-reviżjoni hija rikorrenti, mhux ċerimonja waħda: jekk probe sussegwenti jsib li d-deskrizzjoni jew l-iskema ta’ għodda inbidlu, dik tmur lura għal <code>pending_review</code> u ma tibqax tiġi offruta sakemm xi ħadd ma jħares lejn il-bidla.",
       "whoMayCall": "Liema aġenti jistgħu jsejħu għodda attiva jiġi deċiż b’wieħed minn żewġ modi:",
       "callItems": [

@@ -231,7 +231,7 @@ const COMPUTER: Record<ExecutorStatus, StatusSentence> = {
   },
   pending_pairing: {
     label: 'Not finished',
-    sentence: 'Not finished: confirm the pairing on the computer.',
+    sentence: 'Not finished: keep Nessie Computer open on it until it connects.',
     tone: 'warning',
   },
   revoked: {
@@ -312,6 +312,7 @@ const AVAILABILITY_REASON: Record<string, string> = {
   descriptor_unreviewed: 'its owner has not approved this on the computer yet',
   executor_not_discoverable: 'no computer is shared with this agent here',
   executor_offline: 'the computers it could use are offline',
+  owner_paused: 'its owner paused the computer it would use',
   local_policy_denied: 'the computer’s own settings do not allow it',
   logical_tool_ungranted: 'the agent has not been given this tool',
   operation_ungranted: 'the agent may not do this on any computer',

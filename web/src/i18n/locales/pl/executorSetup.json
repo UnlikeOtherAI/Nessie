@@ -1,10 +1,10 @@
 {
-  "intro": "Executor łączy komputer, którym zarządzasz, z Nessie. Zainstaluj go na koncie systemowym, którego pliki i programy ma używać. Nie potrzebujesz Node.js ani kopii źródeł.",
+  "intro": "Nessie Computer łączy komputer, którym zarządzasz, z Nessie. Zainstaluj go na koncie systemowym, którego pliki i programy ma używać. Nie potrzebujesz Node.js ani kopii źródeł.",
   "macos": {
     "heading": "macOS",
     "cli": "CLI wymaga macOS 15 lub nowszego na procesorach Apple Silicon:",
-    "apps": "Dla pełnej aplikacji desktopowej Nessie albo samodzielnego executora z lokalnym oknem uprawnień:",
-    "choose": "Wybierz interfejs, którego chcesz używać. Uruchamiaj jednego nadzorcę dla każdego parowania. W aplikacji executora <strong>Ustawienia → Otwórz Nessie Executor po zalogowaniu</strong> steruje automatycznym uruchamianiem."
+    "apps": "Dla pełnej aplikacji desktopowej Nessie albo samego Nessie Computer:",
+    "choose": "Wybierz interfejs, którego chcesz używać. W Nessie Computer <strong>Settings → Open Nessie Computer when I log in</strong> steruje automatycznym uruchamianiem."
   },
   "debian": {
     "heading": "Debian i Ubuntu",
@@ -16,32 +16,32 @@
     "services": "Usługi działające w tle w Linuksie wymagają systemd. Pakiety zawierają środowisko uruchomieniowe; APT lub DNF instaluje Git i tmux jako zależności."
   },
   "windows": {
-    "heading": "Executor dla Windows",
-    "intro": "Zainstaluj podpisany samodzielny executor przez WinGet:",
-    "open": "Otwórz <strong>Nessie Executor</strong> z menu Start lub z zasobnika. Nowe połączenia z zespołami działają na koncie Windows, na którym jesteś zalogowany. Instalator dostarcza też niezależnego nadzorcę usługi działającej na koncie usługowym. Interaktywne programy terminalowe działają tylko w połączeniu z sesją użytkownika, gdzie dostępne są ich dane logowania."
+    "heading": "Nessie Computer dla Windows",
+    "intro": "Zainstaluj podpisany Nessie Computer przez WinGet:",
+    "open": "Otwórz <strong>Nessie Computer</strong> z menu Start lub z zasobnika. Połączone zespoły działają na koncie Windows, na którym jesteś zalogowany. Interaktywne programy terminalowe działają tylko w twojej własnej sesji, gdzie dostępne są ich dane logowania."
   },
   "pair": {
-    "heading": "Sparuj zespół",
-    "intro": "Uruchom CLI na swoim zwykłym koncie, bez sudo:",
-    "ownServer": "Dla własnego serwera Nessie zastąp <code>nessie</code> jego adresem API HTTPS. <strong>Dodaj zespół</strong> w desktopowym executorze uruchamia ten sam proces.",
+    "heading": "Połącz zespół",
+    "intro": "W Nessie Computer wybierz <strong>Connect a team</strong>. W wierszu poleceń uruchom to na swoim zwykłym koncie, bez sudo:",
+    "ownServer": "Dla własnego serwera Nessie organizacji zastąp <code>nessie</code> jego adresem API HTTPS; w aplikacji wybierz <strong>Use your organisation’s own Nessie server</strong>.",
     "steps": [
-      "Skopiuj ośmiocyfrowy kod wyświetlony na komputerze.",
-      "W Nessie otwórz <strong>Admin › Komputery › Dodaj komputer</strong>. Wklej kod, wybierz organizację, zespół i zakres dostępu, a następnie sprawdź odcisk palca.",
-      "Potwierdź na komputerze zgłoszoną organizację i zespół.",
-      "Sprawdź, czy executor jest online, przejrzyj jego możliwości w Nessie i przyznaj dostęp zamierzonym agentom."
+      "Nessie Computer od razu pokazuje ośmiocyfrowy kod parowania.",
+      "Naciśnij <strong>Open Nessie to finish</strong> albo w Nessie otwórz <strong>Admin › Computers › Add a computer</strong> i wpisz kod.",
+      "Nessie pokazuje nazwę komputera i jego system. Naciśnij <strong>Connect</strong>, jeśli to twój komputer.",
+      "Sprawdź, czy komputer jest online, a potem na jego stronie wybierz, którzy agenci i osoby mogą z niego korzystać."
     ],
-    "another": "Kody wygasają po dziesięciu minutach i działają jeden raz. Powtórz <code>login</code> lub <strong>Dodaj zespół</strong>, aby sparować kolejny zespół. Każde połączenie ma własny klucz maszyny, foldery, reguły poleceń i usługę startową.",
-    "permissions": "Wszystkie polecenia są domyślnie dozwolone, z zastrzeżeniem strukturalnych kontroli bezpieczeństwa; lokalna lista zablokowanych wygrywa z listą dozwolonych. Uprawnienia do folderów i poleceń są przechowywane wyłącznie na tym komputerze i nie mogą być zmieniane przez Nessie. Nessie kontroluje, które osoby i agenci mogą korzystać z połączenia w obrębie zespołu. Przed zmianą uprawnień zatrzymaj lokalnego demona, a potem uruchom go ponownie.",
-    "terminal": "Agenci mogą też uruchamiać Codex, Gemini, Claude, powłokę lub dowolny inny zainstalowany program w interaktywnym terminalu na tym komputerze, o ile pozwalają na to te reguły poleceń; nic innego nie jest skonfigurowane. Takie programy muszą być już zainstalowane i zalogowane na tym samym koncie, a macOS i Linux wymagają tmux. Program terminalowy ma dostęp konta systemowego, a jego folder nie jest piaskownicą. Uruchamianie w piaskownicy (<code>command.run</code>) wymaga osobno <executors>środowiska gościa</executors>."
+    "another": "Kody wygasają po dziesięciu minutach i działają jeden raz. Aby połączyć kolejny zespół, wybierz ponownie <strong>Connect a team</strong> albo powtórz <code>login</code>. Każdy zespół ma własny klucz maszyny, foldery, reguły programów i usługę startową.",
+    "permissions": "Nowy zespół może uruchamiać aplikacje z UnlikeOtherAI, Claude Code, Codex i T3 Code; każdy inny program najpierw zapyta cię na komputerze, gdzie odpowiadasz Allow once, Always allow albo Don’t allow. Każda lokalna aplikacja zainstalowana na komputerze jest dostępna, dopóki jej nie wyłączysz. Foldery, programy, strony internetowe i lokalne aplikacje ustawia się wyłącznie na tym komputerze, w sekcji Access, a Nessie nie może ich zmienić. Nessie decyduje, które osoby i agenci z zespołu mogą go używać. Zmiany obowiązują od razu, bez ponownego uruchamiania.",
+    "terminal": "Agenci mogą też uruchamiać Codex, Claude Code, powłokę albo dowolny inny zainstalowany program w interaktywnym terminalu na tym komputerze, o ile pozwalają na to reguły programów. Takie programy muszą być już zainstalowane i zalogowane na tym samym koncie, a macOS i Linux wymagają tmux. Program terminalowy ma dostęp konta systemowego, a jego folder nie jest piaskownicą. Polecenie <code>command.run</code> uruchamiane w piaskownicy wymaga osobno <executors>środowiska gościa</executors>."
   },
   "startup": {
     "heading": "Uruchamianie, status i aktualizacje",
-    "autostart": "Interaktywne <code>login</code> włącza automatyczne uruchamianie po potwierdzeniu parowania. Na macOS agent launchd uruchamia ten zespół, gdy się zalogujesz. W Linuksie usługa użytkownika systemd oraz włączona opcja lingering utrzymują połączenie po wylogowaniu i restarcie.",
-    "foreground": "<code>disable</code> zatrzymuje usługę bez usuwania jej parowania i uprawnień. Dla sesji na pierwszym planie najpierw wyłącz jej usługę, a następnie użyj <daemonCommand/>. Parowania utworzone z jawnym <code>--state-dir</code> działają pod nadzorem na pierwszym planie.",
+    "autostart": "Interaktywne <code>login</code> włącza automatyczne uruchamianie po połączeniu zespołu. Na macOS agent launchd uruchamia ten zespół po zalogowaniu. W Linuksie usługa użytkownika systemd i lingering utrzymują połączenie po wylogowaniu i restarcie. <strong>Pause</strong> wstrzymuje korzystanie z komputera przez agentów, aż go wznowisz, i pozostaje po restartach.",
+    "foreground": "<code>disable</code> zatrzymuje usługę bez usuwania zespołu i jego uprawnień. Dla sesji na pierwszym planie najpierw wyłącz jej usługę, a potem użyj <daemonCommand/>. Zespoły połączone z jawnym <code>--state-dir</code> działają na pierwszym planie.",
     "logs": "Dzienniki CLI na Macu znajdują się w <macLog/>. Dzienniki Linuksa są dostępne przez <linuxLog/>.",
     "upgrade": "Aktualizuj za pomocą menedżera pakietów:",
-    "windowsUpgrade": "W Windows użyj <wingetUpgrade/>. Po aktualizacji uruchom ponownie każdą usługę CLI poleceniami <code>disable</code>, a następnie <code>enable</code>. Klucze parowania CLI i lokalne uprawnienia znajdują się w <stateDir/>. Aplikacje desktopowe przechowują stan w katalogu danych aplikacji na koncie użytkownika. Oba leżą poza zainstalowanym pakietem, więc aktualizacje je zachowują.",
-    "remove": "Aby usunąć oprogramowanie, wyłącz każdą usługę CLI albo wyłącz ustawienie logowania w aplikacji i zamknij ją, a następnie odinstaluj tym samym menedżerem pakietów. Odinstalowanie zachowuje stan parowania. W Nessie <strong>Rozłącz</strong> lub <strong>Usuń</strong> executor, aby cofnąć dostęp; samo usunięcie plików lokalnych nie usuwa rekordu serwera.",
+    "windowsUpgrade": "W Windows użyj <wingetUpgrade/>. Po aktualizacji uruchom ponownie każdą usługę CLI poleceniami <code>disable</code>, a potem <code>enable</code>. Klucze maszyny CLI i lokalne uprawnienia znajdują się w <stateDir/>. Aplikacje desktopowe przechowują stan w katalogu danych aplikacji na koncie. Oba miejsca leżą poza zainstalowanym pakietem, więc aktualizacje ich nie usuwają.",
+    "remove": "Aby usunąć oprogramowanie, wyłącz każdą usługę CLI albo wyłącz ustawienie logowania w aplikacji i ją zamknij, a następnie odinstaluj tym samym menedżerem pakietów. Odinstalowanie zachowuje lokalny stan połączenia. W Nessie <strong>Disconnect</strong> lub <strong>Delete</strong> komputer, aby cofnąć dostęp; samo usunięcie lokalnych plików nie usuwa rekordu z serwera.",
     "details": "Szczegóły lokalnej konfiguracji znajdziesz w <executors>lokalnych ustawieniach</executors>."
   }
 }

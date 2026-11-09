@@ -1,7 +1,7 @@
 {
   "what": {
     "heading": "Mi az API",
-    "oneApi": "A Nessie-nek egyetlen HTTP API-ja van. Az admin webalkalmazás, a macOS- és iOS-kliensek és a távoli executor-démon mind ugyanennek az API-nak a hagyományos kliensei, és amit csak tesznek, azt máshogy nem lehet elérni. Ez egy JSON API, amely Fastify szerveren fut, nem GraphQL, és nincs külön „nyilvános” részhalmaza: amelyet a saját szkriptjeid hívnak, az ugyanaz a felület, amelyet a termék is hív.",
+    "oneApi": "A Nessie-nek egyetlen HTTP API-ja van. Az adminisztrációs webalkalmazás, a macOS- és iOS-kliensek és a Nessie Computer mind ennek hagyományos kliensei, és amit csinálni tudnak, máshogy nem érhető el. Fastify-szerveren futó JSON API, nem GraphQL, és nincs külön „nyilvános” részhalmaza: a saját szkriptjei által hívott felület ugyanaz, mint amit a termék hív.",
     "versioning": "Az útvonalban nincs verziószegmens. Minden útvonal a <code>/api</code> alatt van, kivéve a bejövő MCP-végpontot, a <code>POST /mcp</code>-t, és néhány <code>/.well-known/</code> felfedező dokumentumot. A kompatibilitást úgy tartjuk fenn, hogy csak mezőket adunk hozzá, így az a kliens, amely figyelmen kívül hagyja az általa nem ismert dolgokat, továbbra is működik."
   },
   "baseUrl": {
@@ -127,8 +127,8 @@
         "family": "Költség és használat"
       },
       "executors": {
-        "covers": "Azok a gépek, amelyeken az ügynökök dolgoznak, a hozzájuk tartozó környezetek, és a démon-párosítási csatorna.",
-        "family": "Executorok"
+        "covers": "Azok a gépek, amelyeken az ügynökök dolgoznak, a környezetük, valamint az a csatorna, amelyen a Nessie Computer csatlakozik.",
+        "family": "Számítógépek"
       },
       "health": {
         "covers": "Élő állapot és készenlét, mindkettő nyilvános. A <code>/api/health/ready</code> az adatbázist is ellenőrzi.",
@@ -151,7 +151,7 @@
         "family": "Projektek és táblák"
       },
       "runs": {
-        "covers": "Élő ügynökfutások: megszakítás, folytatás, újraindítás, kötés egy executorhoz.",
+        "covers": "Élő ügynökfutások: megszakítás, folytatás, újraindítás, kötés egy számítógéphez.",
         "family": "Futások"
       },
       "search": {

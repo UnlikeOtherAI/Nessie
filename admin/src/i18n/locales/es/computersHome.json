@@ -3,6 +3,7 @@
   "titlePersonal": "Tus ordenadores",
   "description": "Tus propios Mac, PC y equipos Linux con Nessie Computer instalado, en los que pueden trabajar los agentes.",
   "appName": "Nessie Computer",
+  "openApp": "Abrir Nessie Computer",
   "addComputer": "Añadir un ordenador",
   "connectThisComputer": "Conectar este ordenador",
   "sessions": "Sesiones",
@@ -42,6 +43,10 @@
     "error": {
       "label": "Problema",
       "title": "Ha informado de un problema. Ábrelo para ver qué ha pasado."
+    },
+    "ownerPaused": {
+      "label": "En pausa en el ordenador",
+      "title": "Su propietario lo puso en pausa en Nessie Computer. El trabajo espera hasta que lo reanude allí."
     }
   },
   "ago": {
@@ -70,14 +75,14 @@
       "title": "Lo que pueden hacer los agentes en un ordenador",
       "read": "Leer archivos de las carpetas que compartes",
       "edit": "Editar una copia de una carpeta, que apruebas antes de que cambien los archivos reales",
-      "run": "Ejecutar los programas que permites",
+      "run": "Ejecutar apps de UnlikeOtherAI, Claude Code, Codex y T3 Code; cualquier otro programa te pregunta antes",
       "browse": "Usar los sitios web que permites, en un navegador propio",
       "code": "Ejecutar asistentes de programación (Claude Code, Codex) que puedes observar",
-      "apps": "Usar las aplicaciones de ese ordenador que permites"
+      "apps": "Usar las apps locales instaladas en ese ordenador, salvo que las desactives"
     },
     "decides": {
       "title": "Quién decide",
-      "body": "Tú, en el ordenador: qué carpetas, programas y sitios web pueden usar los agentes se configura en Nessie Computer en ese equipo, y solo allí. Aquí eliges qué agentes y qué personas pueden usar el ordenador."
+      "body": "Tú, en el ordenador. Allí Nessie Computer define qué carpetas, programas, sitios web y apps locales pueden usar los agentes. Aquí eliges qué agentes y personas pueden usar el ordenador."
     },
     "connects": {
       "title": "Cómo se conecta",
@@ -86,6 +91,7 @@
     "words": {
       "title": "Qué significan las palabras",
       "online": "conectado, los agentes pueden usarlo ahora.",
+      "ownerPaused": "conectado, pero su propietario lo puso en pausa en Nessie Computer; el trabajo espera hasta que lo reanude.",
       "offline": "en reposo o Nessie Computer no se está ejecutando; el trabajo espera.",
       "paused": "en pausa aquí en Nessie hasta que alguien lo vuelva a activar.",
       "disconnected": "su conexión con Nessie terminó; vuelve a añadirlo para usarlo.",
@@ -115,7 +121,7 @@
     "syncing": "Guarda tus documentos en una carpeta"
   },
   "connectRow": {
-    "body": "Abre <strong>Nessie Computer</strong> en ese equipo y elige <strong>Añadir equipo</strong>. Cuando pida la dirección web de Nessie, introduce <addr/>. Luego muestra un código de ocho dígitos: pulsa aquí Añadir un ordenador e introduce el código.",
+    "body": "Abre <strong>Nessie Computer</strong> en ese equipo y elige <strong>Conectar un equipo</strong>. Muestra un código de ocho dígitos: pulsa allí <strong>Abrir Nessie para terminar</strong>, o pulsa aquí Añadir un ordenador e introdúcelo. En el servidor de Nessie de tu organización, su dirección es <addr/>.",
     "then": "Después, conéctalo",
     "step2": "Paso 2 · Conéctalo a Nessie"
   },
@@ -153,7 +159,7 @@
     "intro": {
       "lead": "Un agente en Nessie no tiene ordenador propio. Para abrir archivos, ejecutar programas o usar un sitio web, necesita uno de los tuyos.",
       "app": "Instala <strong>Nessie Computer</strong> en el Mac, PC o equipo Linux que deba usar el agente — cada ordenador necesita su propia copia. Es una aplicación distinta de Nessie: busca el icono con el más.",
-      "choose": "Tú eliges, en ese ordenador, qué carpetas, programas y sitios web puede usar. Nada cambia hasta que lo apruebes."
+      "choose": "En ese ordenador eliges sus carpetas y sitios web. Las apps de UnlikeOtherAI, Claude Code, Codex y T3 Code funcionan de forma predeterminada; cualquier otro programa te pregunta antes."
     },
     "phone": "¿Estás en un teléfono? Haz la instalación en el propio ordenador. Después vuelve aquí para introducir su código.",
     "anotherComputer": "Instalar en otro ordenador",
@@ -189,14 +195,14 @@
       "text": "En ese ordenador, no aquí:",
       "steps": {
         "open": "Abre <strong>Nessie Computer</strong> — el icono con el más.",
-        "addTeam": "Elige <strong>Añadir equipo</strong> — así la aplicación se une a tu equipo de Nessie.",
-        "address": "Cuando pida la dirección web de Nessie, introduce <addr/>.",
-        "copy": "Muestra un código de ocho dígitos con un botón <strong>Copiar</strong>. Púlsalo."
+        "addTeam": "Elige <strong>Conectar un equipo</strong>. Muestra al momento un código de ocho dígitos.",
+        "address": "Este Nessie funciona en el servidor de tu organización: elige <strong>Usar el servidor de Nessie de tu organización</strong> e introduce <addr/>.",
+        "copy": "Pulsa allí <strong>Abrir Nessie para terminar</strong>, o pulsa <strong>Copiar</strong> e introduce el código aquí."
       },
       "exampleCaption": "Ejemplo de lo que muestra Nessie Computer. Tu código será distinto.",
       "exampleLabel": "Tu código",
       "exampleCopy": "Copiar código",
-      "cli": "En la línea de comandos, <code>nessie-executor login</code> muestra el mismo código.",
+      "cli": "En la línea de comandos, <code>nessie-computer connect</code> muestra el mismo código.",
       "next": "Tengo el código"
     },
     "enter": {
@@ -204,10 +210,10 @@
       "text": "Pega el código que copiaste, o escribe sus ocho dígitos.",
       "label": "Código de ocho dígitos de Nessie Computer",
       "checking": "Comprobando…",
-      "connect": "Conectar"
+      "next": "Continuar"
     },
     "refusal": {
-      "invalid": "Ese código no ha funcionado. Un código dura diez minutos y sirve una sola vez: vuelve a elegir Añadir equipo en el ordenador para obtener otro.",
+      "invalid": "Ese código no ha funcionado. Un código dura diez minutos y sirve una sola vez: elige Obtener un código nuevo en el ordenador.",
       "tooMany": "Demasiados intentos seguidos. Espera un minuto y vuelve a intentarlo.",
       "noTeam": "Elige primero un equipo en Nessie y después añádele el ordenador.",
       "unavailable": "Nessie no ha podido comprobar el código ahora mismo. Vuelve a intentarlo."
@@ -250,6 +256,14 @@
       "onlyMe": "Solo yo por ahora",
       "save": "Guardar y elegir agentes",
       "saving": "Guardando…"
+    },
+    "confirm": {
+      "title": "¿Es este tu ordenador?",
+      "text": "El código pertenece al ordenador de abajo. Al conectarlo, se añade a {{team}} como tuyo.",
+      "notYours": "¿No es el ordenador que esperabas? No lo conectes y usa otro código.",
+      "otherCode": "Usar otro código",
+      "connect": "Conectar",
+      "connecting": "Conectando…"
     }
   },
   "sharing": {

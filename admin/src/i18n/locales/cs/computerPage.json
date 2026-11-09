@@ -9,7 +9,7 @@
   "modelsNone": "Tento počítač nespouští žádné vlastní modely AI.",
   "deviceDialog": "Na tomto zařízení",
   "ownerConfirmation": {
-    "body": "Nessie nemůže ověřit, že tento počítač stále patří vám, takže nezobrazí jeho tým ani nepoužije vaše osobní plány AI. Potvrďte ho a bude to v pořádku.",
+    "body": "Nessie nemůže ověřit, že tento počítač stále patří vám, takže nezobrazí jeho tým ani nepoužije jeho plány ChatGPT. Potvrďte ho a bude to v pořádku.",
     "action": "Potvrdit, že je můj",
     "failed": "Počítač se nepodařilo potvrdit."
   },
@@ -47,7 +47,7 @@
     },
     "unfinished": {
       "label": "Nedokončeno",
-      "title": "Připojení nebylo dokončeno. Otevřete Nessie Computer na tom počítači a potvrďte ho, nebo zrušte."
+      "title": "Nessie Computer na něm se od přidání neozval. Nechte aplikaci tam otevřenou; tato stránka se aktualizuje sama."
     }
   },
   "overview": {
@@ -217,7 +217,7 @@
     "state": {
       "not_requested": {
         "label": "Nenastaveno",
-        "line": "Otevřete Nessie Computer na počítači {{name}}, vyberte složku a zapněte Synchronizovat dokumenty. Žádost se objeví tady."
+        "line": "V Nessie Computer na počítači {{name}} otevřete Dokumenty a zapněte ukládání kopie. Žádost se objeví tady."
       },
       "requested": {
         "label": "Čeká na vás",
@@ -252,7 +252,7 @@
       },
       "disabled": {
         "label": "Vypnuto",
-        "line": "Synchronizace je vypnutá. Soubory, které už na počítači {{name}} jsou, tam zůstanou. Znovu ji spustíte zapnutím Synchronizovat dokumenty v Nessie Computer."
+        "line": "Synchronizace je vypnutá. Soubory, které už na počítači {{name}} jsou, tam zůstanou. Znovu ji spustíte v Nessie Computer v části Dokumenty."
       },
       "root_missing": {
         "label": "Chybí složka",
@@ -274,19 +274,14 @@
       "engine_error": "Synchronizace na počítači {{name}} narazila na problém. Podívejte se do Nessie Computer."
     },
     "allow": {
-      "disclosure": "Povolením uložíte kopie svých dokumentů nešifrovaně na disk počítače {{name}}, do složky {{folder}}, kde je může číst kdokoli, kdo používá tento účet počítače.",
-      "sensitive": "Zahrnout dokumenty označené jako citlivé",
-      "sensitiveHint": "Omezené dokumenty a vlastní prostory agentů se nikdy nekopírují.",
+      "disclosure": "Povolením uložíte kopie všech dokumentů, které v tomto týmu můžete číst, včetně citlivých a omezených, nešifrovaně na disk počítače {{name}} do složky {{folder}}. Může je číst kdokoli, kdo používá tento účet počítače.",
       "button": "Povolit synchronizaci na tomto počítači"
     },
     "facts": {
       "folder": "Složka",
       "files": "Soubory a složky",
       "lastReport": "Poslední zpráva",
-      "never": "Zatím ne",
-      "sensitive": "Citlivé dokumenty",
-      "sensitiveIncluded": "Zahrnuty",
-      "sensitiveExcluded": "Vynechány"
+      "never": "Zatím ne"
     },
     "notSynced": "{{count}} položek se nesynchronizuje: záměrně vynechané prostory, například omezené, dokumenty, ve kterých zatím nic není, a odkazy.",
     "notSynced_one": "Jedna položka se nesynchronizuje: záměrně vynechaný prostor, dokument, ve kterém zatím nic není, nebo odkaz.",

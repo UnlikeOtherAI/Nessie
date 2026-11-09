@@ -1,12 +1,12 @@
 {
   "what": {
-    "heading": "Šta je udaljeni executor",
-    "agentHasNoComputer": "Agent u Nessie-ju nema računar. Može da čita šta je u Nessie-ju, razgovara sa ljudima i poziva povezane alate preko mreže, ali ne može da otvori datoteku na laptopu, pokrene komandu ili pogleda stranicu koja postoji samo iza nečijeg korisničkog naloga. Udaljeni executor je način da mu date mašinu na kojoj će raditi.",
-    "daemon": "Executor je mali daemon koji instalirate na računar kojim upravljate. Povezuje se ka vašoj Nessie instanci, dokazuje koja je to mašina ključem koji nikad ne napušta host, i zatim nudi fiksan, imenovan skup operacija — ništa više. Poslovi stižu kao pojedinačne potpisane komande, a rezultati se vraćaju kao ograničeni, strukturirani izveštaji. Mašina nikad ne prihvata dolaznu vezu od Nessie-ja.",
-    "isNot": "Vredi biti precizan u tome šta executor <strong>nije</strong>, jer većina alata za udaljeni pristup spada u jednu od ovih kategorija, a executor je namerno nijedna od njih. Nema SSH-a, nema ambijentnog udaljenog shell-a, nema priključivanja na multiplekser terminala koji već imate otvoren, nema cloud standardnog ulaza i nema opšteg lokalnog mrežnog proksija. Nije MCP server, i nije kontejner ni cloud okruženje za izvršavanje — Nessie to već ima, i to je nešto drugo. Executor je krajnja tačka sa sposobnostima (capability-bearing) i zatvorenim spiskom operacija, a taj spisak je cela površina koju izlaže.",
+    "heading": "Šta je Nessie Computer",
+    "agentHasNoComputer": "Agent u Nessie-ju nema računar. Može da čita šta je u Nessie-ju, razgovara sa ljudima i poziva povezane alate preko mreže, ali ne može da otvori fajl na laptopu, pokrene komandu ili pogleda stranicu koja postoji samo iza nečijeg korisničkog naloga. Nessie Computer je način da mu date mašinu na kojoj će raditi.",
+    "daemon": "Nessie Computer je mala aplikacija koju instalirate na računar kojim upravljate. Povezuje se ka vašoj Nessie instanci, dokazuje koja je to mašina ključem koji nikad ne napušta host, i zatim nudi fiksan, imenovan skup operacija — ništa više. Poslovi stižu kao pojedinačne potpisane komande, a rezultati se vraćaju kao ograničeni, strukturisani izveštaji. Mašina nikad ne prihvata dolaznu vezu od Nessie-ja.",
+    "isNot": "Vredi biti precizan u tome šta Nessie Computer <strong>nije</strong>, jer većina alata za udaljeni pristup spada u jednu od ovih kategorija, a Nessie Computer je namerno nijedna od njih. Nema SSH-a, nema ambijentnog udaljenog shell-a, nema priključivanja na multiplekser terminala koji već imate otvoren, nema standardnog ulaza iz clouda i nema opšteg lokalnog mrežnog proksija. Nije MCP server, i nije kontejner ni cloud okruženje za izvršavanje — Nessie to već ima, i to je nešto drugo. Računar je krajnja tačka sa sposobnostima i zatvorenim spiskom operacija, a taj spisak je cela površina koju izlaže.",
     "owner": {
-      "heading": "Kome executor pripada",
-      "intro": "Svaki executor se pravi sa tačno jednim obimom, a taj obim se kasnije ne može promeniti. On određuje ko sme da ga pokreće i ko sme da ga administrira.",
+      "heading": "Kome računar pripada",
+      "intro": "Svaki računar se povezuje sa tačno jednim obimom, a taj obim se kasnije ne može promeniti. On određuje ko sme da ga koristi i ko sme da ga administrira.",
       "headers": {
         "scope": "Obim",
         "invoke": "Ko ga sme pokretati",
@@ -16,7 +16,7 @@
         {
           "scope": "Privatni",
           "invoke": "Osoba koja traži i tačno pozvani agent moraju <em>oba</em> biti imenovani kao dodeljeni. Nijedno samo nije dovoljno.",
-          "manage": "Dodeljeni ljudski administrator. Agenti mogu da koriste privatni executor, ali ga nikad ne mogu administrirati."
+          "manage": "Dodeljeni ljudski administrator. Agenti mogu da koriste samo privatni računar, nikad ga ne mogu administrirati."
         },
         {
           "scope": "Projektni",
@@ -29,12 +29,12 @@
           "manage": "Menadžer organizacije."
         }
       ],
-      "lastAdmin": "Privatni executor uvek mora imati bar jednog aktivnog ljudskog administratora. Uklanjanje poslednjeg direktno ne uspeva; ako bi transakcija pri odlasku iz tima (offboarding) ostavila nijednog, executor prestaje da prihvata nove poslove, završava ono što već ima i sam sebe opoziva. Vlasnik organizacije ima put hitnog opoziva (break-glass) samo za opoziv, kojim završava executor koji inače ne održava, bez prikazivanja njegovog privatnog spiska, sesija ili sadržaja. Privatni pristup se nikad tiho ne prenosi na nekog drugog."
+      "lastAdmin": "Privatni računar uvek mora imati bar jednog aktivnog ljudskog administratora. Uklanjanje poslednjeg direktno ne uspeva; ako bi transakcija pri odlasku iz tima (offboarding) ostavila nijednog, računar prestaje da prihvata nove poslove, završava ono što već ima i sam sebe prekida. Vlasnik organizacije ima put hitnog opoziva (break-glass) samo za opoziv, kojim se završava računar koji inače ne održava, bez prikazivanja njegovog privatnog spiska, sesija ili sadržaja — privatni pristup se nikad tiho ne prenosi na nekog drugog."
     }
   },
   "operations": {
     "heading": "Šta agent zapravo može da uradi sa njim",
-    "intro": "Vokabular operacija je fiksiran u kodu, a ne podešava se po instalaciji. Deli se na dva dela, i ta podela određuje šta treba instalirati: neke operacije daemon služi iz sopstvenog privremenog direktorijuma bez ikakve virtuelne mašine, a ostale traže gost VM po sesiji na hostu.",
+    "intro": "Vokabular operacija je fiksiran u kodu, ne podešava se po instalaciji. Deli se na dva dela, a ta podela određuje šta treba instalirati: neke operacije Nessie Computer služi iz sopstvenog privremenog direktorijuma bez ikakve virtuelne mašine, a ostale traže gost VM po sesiji na hostu.",
     "headers": {
       "operation": "Operacija",
       "does": "Šta radi",
@@ -52,7 +52,7 @@
       "coding": "Pokreće upravljanu Codex sesiju u gostu i čita tipizirano stanje životnog ciklusa. Nema priključivanja na terminal i nema kanala za upite: agent saznaje da li sesija radi, ali ne i šta je na njenom ekranu.",
       "promote": "Primenjuje pregledani nacrt na pravi radni prostor. Ovo je jedina operacija koja piše na host, i namerno se uopšte ne nudi modelima."
     },
-    "bundle": "Operacije koje ne traže gost čine <strong>paket radnog prostora</strong>. Host koji ne može da pokrene gost nije pokvaren executor: normalno se uparuje, prijavljuje svoj sandbox backend kao <code>none</code> i oglašava samo paket radnog prostora i ništa više. U tom stanju se nađe Windows izdanje bez Hyper-V-a ili Linux računar čiji korisnik ne može da koristi <code>/dev/kvm</code>, a interfejs to pokazuje umesto da pukne nejasno.",
+    "bundle": "Operacije koje ne traže gosta čine <strong>paket radnog prostora</strong>. Host koji ne može da pokrene gosta nije pokvaren računar: normalno se povezuje, prijavljuje svoj sandbox backend kao <code>none</code> i nudi samo paket radnog prostora i ništa više. U tom stanju se nađe Windows izdanje bez Hyper-V-a ili Linux mašina čiji korisnik ne može da koristi <code>/dev/kvm</code>, a interfejs to pokazuje umesto da pukne nejasno.",
     "browserNote": "Rad sa pregledačem agent nikad ne pokreće sam od sebe. Obična ruta za vezivanje jedne operacije bez izuzetka odbija <code>browser.open</code> i <code>browser.observe</code>; posao sa pregledačem pokreće osoba iz kanala, kao jedan paket od četiri operacije u novom poslu, i posle toga se na njega ne može dodati nijedno vezivanje. Upravljane Codex sesije funkcionišu isto.",
     "unavailable": "Postoje još dve grupe koje su u kodu, ali su namerno nedostupne. Operacije za upravljanje Chrome tabom u koji ste već prijavljeni imaju kompletnu lokalnu implementaciju i native-messaging ekstenziju, ali kontrolna ravan ih ne oglašava dok server ne može da dokaže da je konverzacija koja ih je pokrenula bila privatna i da zabeleži ko je šta otkrio — osnova je namerno neaktivna, a ekstenzija se ne isporučuje ni u jednom instalateru. Nekoliko operacija za Codex (attach, prompt, interrupt i close) pomenuto je u šemi, ali nema njihove implementacije, pa ne mogu biti dodeljene."
   },
@@ -60,30 +60,30 @@
     "heading": "Kako radi",
     "outbound": {
       "heading": "Veza je uvek odlazna",
-      "body": "Daemon uspostavlja odlazne HTTPS i WSS veze samo ka vašem Nessie API-ju i ni ka čemu drugom. Nessie nikad ne poziva laptop, nikad ne čuva njegovu adresu i nikad ne tretira nijedan katalog krajnjih tačaka kao transport do mašine. Zato executor radi iz kućne mreže, iza NAT-a, na korporativnom VPN-u, bez prosleđivanja porta i bez ulaznog pravila u zaštitnom zidu — i zato je zaustavljanje daemona potpun i trenutan prekid veze.",
+      "body": "Nessie Computer uspostavlja odlazne HTTPS i WSS veze samo ka vašem Nessie API-ju i ni ka čemu drugom. Nessie nikad ne poziva laptop, nikad ne čuva njegovu adresu i nikad ne tretira nijednu krajnju tačku kataloga kao transport do mašine. Zato radi iz kućne mreže, iza NAT-a, na korporativnom VPN-u, bez prosleđivanja porta i bez ulaznog pravila u zaštitnom zidu — i zato je zatvaranje Nessie Computer-a potpun i trenutan prekid veze.",
       "https": "API origin mora biti HTTPS. Jedini izuzetak je loopback adresa za ljude koji pokreću Nessie na sopstvenoj mašini, preko sopstvene promenljive okruženja; nijedna obična zastavica ne pretvara produkcijski origin u običan HTTP."
     },
     "pairing": {
       "heading": "Uparivanje dokazuje mašinu, a osoba je potvrđuje",
-      "twoSided": "Uparivanje je dvostrani dokaz. Ovlašćena osoba pravi executor u Nessie-ju sa njegovim obimom, a Nessie izdaje upis (enrolment): 256-bitni slučajni izazov (challenge), čiji samo SHA-256 verifikator Nessie čuva, važi deset minuta i može se iskoristiti jednom.",
-      "machine": "Na mašini daemon generiše Ed25519 par ključeva, čuva ga u privatnom skladištu zaštićenom operativnim sistemom i zapisuje tačno potpisani zahtev na disk <em>pre</em> bilo kakvog mrežnog poziva — da bi se izgubljen odgovor mogao ponoviti sa istim pripremljenim ključem, a ne da bi se tiho uparilo dva puta. Zatim šalje ID upisa, izazov, svoj javni ključ i dokaz potpisa. Nessie čuva javni ključ i njegov otisak. Privatni ključ nikad ne čuva.",
-      "confirm": "Nessie zatim prikazuje taj otisak osobi, koja ga potvrđuje. Dok se to ne potvrdi i ne dokaže posedovanje ključa, executor ostaje van mreže. Uparivanje se nikad ne može završiti iz teksta u četu ili iz transkripta terminala: traži namernu ljudsku radnju u veb ili desktop interfejsu.",
-      "lostKey": "Mašina koja izgubi ključ ne može da povrati svoj executor. On se opoziva i upisuje ponovo kao novi executor. Rotacija ključa je, nasuprot tome, jedna transakcija potpisana i starim i novim ključem."
+      "twoSided": "Povezivanje je dvostrani dokaz. Nessie Computer od Nessie-ja traži osmocifreni kod za uparivanje, koji važi deset minuta i radi jednom; Nessie čuva samo ono što mu treba da pronađe taj pokušaj.",
+      "machine": "Na mašini Nessie Computer generiše Ed25519 par ključeva, čuva ga u privatnom skladištu zaštićenom operativnim sistemom i dostupnom samo vlasniku, i zapisuje tačno potpisani zahtev na disk <em>pre</em> bilo kakvog mrežnog poziva — da bi se izgubljen odgovor mogao ponoviti sa istim pripremljenim ključem, a ne da bi se tiho povezao dvaput. Nessie čuva javni ključ i njegov otisak. Privatni ključ nikad ne čuva.",
+      "confirm": "Prijavljena osoba zatim unosi kod u Nessie ili prati vezu aplikacije. Nessie joj prikazuje ime i sistem računara i traži <strong>Connect</strong>; ništa se ne preuzima pre tog pritiska. Povezivanje se nikad ne može završiti iz teksta u četu ili iz transkripta terminala: traži namernu ljudsku radnju u veb ili desktop interfejsu.",
+      "lostKey": "Mašina koja izgubi ključ ne može da povrati svoj zapis. Ona se prekida i povezuje ponovo kao novi računar. Rotacija ključa je, nasuprot tome, jedna transakcija potpisana i starim i novim ključem."
     },
     "descriptor": {
       "heading": "Deskriptor je potpisana tvrdnja mašine o sebi",
-      "claim": "Upareni daemon objavljuje <strong>deskriptor</strong>: potpisanu, monotono revidiranu izjavu samo o strukturnim činjenicama — koje šeme operacija podržava, koja su mu ograničenja resursa i mreže, platforma i sažetak lokalne politike. Ne sadrži putanje sa hosta i ne stvara nikakvo ovlašćenje u cloudu.",
+      "claim": "Povezani računar objavljuje <strong>deskriptor</strong>: potpisanu, monotono revidiranu izjavu samo o strukturnim činjenicama — koje šeme operacija podržava, koja su mu ograničenja resursa i mreže, platforma i sažetak lokalne politike. Ne sadrži putanje sa hosta i ne stvara nikakvo ovlašćenje u cloudu.",
       "review": "Nova revizija se nikad ne aktivira čim stigne. Čuva se kao na čekanju, a ovlašćena osoba je mora videti i potvrditi pre nego što može da utiče na to šta je dostupno. Upravo to sprečava da osveženje mogućnosti tiho dodeli novu moć: novooglašena operacija počinje odbijena.",
-      "signature": "Budite jasni u tome šta potpis dokazuje. Deskriptor potpisan ključem uparenog executora dokazuje da je taj ključ napravio tvrdnju. Ne dokazuje da je host neokrnjen, a interfejs je dužan to da kaže."
+      "signature": "Budite jasni u tome šta potpis dokazuje. Deskriptor potpisan ključem povezanog računara dokazuje da je taj ključ napravio tvrdnju. Ne dokazuje da je host neokrnjen, a interfejs je dužan to da kaže."
     },
     "dispatch": {
       "heading": "Raspodela: kandidat, vezivanje, komanda, izveštaj",
-      "candidate": "Agent nikad ne imenuje executor. Pre nego što posao može da ga koristi, Nessie logičku operaciju pretvara u neprozirnog, kratkotrajnog <em>kandidata za dostupnost</em>. Odgovor ne sadrži ID executora; baza čuva samo sažetak ručke, uz to ko je i za šta je kandidat razrešen. Modeli i klijenti dobijaju ručku, a ne mašinu koju mogu da biraju.",
+      "candidate": "Agent nikad ne imenuje računar. Pre nego što posao može da ga koristi, Nessie logičku operaciju pretvara u neprozirnog, kratkotrajnog <em>kandidata za dostupnost</em>. Odgovor ne sadrži ID računara; baza čuva samo sažetak ručke, uz to ko je i za šta je kandidat razrešen. Modeli i klijenti dobijaju ručku, a ne mašinu koju mogu da biraju.",
       "resolver": "Dostupnost je jedan razrešivač, koji isto koriste API, worker, interfejs i asistent:",
-      "binding": "Potrošnja kandidata pravi <strong>vezivanje</strong> pod zaključavanjem u bazi, koje ponovo proverava svaku od tih kapija i uvećava monotoni brojač (fence). Raspodela ih proverava još jednom. Posledica je da povučen grant, sužena politika ili opozvani executor između dva koraka zaustavljaju posao, umesto da se to primeti kasnije — a ponovni pokušaj nikad ne može da sleti na drugu mašinu od one za koju je posao vezan.",
-      "queue": "Sama komanda ide preko Nessie-jevog uobičajenog reda poslova i životnog ciklusa tool poziva, a ne preko sopstvenog drugog. Daemon sam proverava da li ima posla preko svog autentifikovanog kontrolnog kanala; ka njemu se nikad ne gura. Komanda prolazi kroz četiri vrste izveštaja i nijednu drugu:",
-      "frames": "Svaki okvir vezuje ID komande, poreklo posla, fence vezivanja, reviziju mogućnosti, rok isteka, ključ idempotentnosti i sažetke argumenata i sadržaja (payload). Daemon odbija neslaganje, zastarelu politiku, ponovljenu poruku ili drugi rezultat za komandu koju je već završio. Argumenti i konačni rezultati se šifruju AES-256-GCM tokom čuvanja; baza čuva ograničen šifrovani tekst i kanonske sažetke, a ne sadržaj.",
-      "unknown": "Ako se potvrda prijema izgubi, Nessie <em>ne</em> pretpostavlja uspeh. Komanda se beleži kao neizvestan ishod, a posao ide normalnim putem oporavka; daemon, koji svaku isporučenu komandu lokalno beleži u dnevnik pre nego što krene da radi, neće ponoviti nuspojavu. Kasni izveštaj i dalje može iskreno razrešiti nejasnoću."
+      "binding": "Potrošnja kandidata pravi <strong>vezivanje</strong> pod zaključavanjem u bazi, koje ponovo proverava svaku od tih kapija i uvećava monotoni brojač. Otpremanje ih proverava još jednom. Posledica je da povučen grant, sužena politika ili odvojen računar između dva koraka zaustavljaju posao, umesto da se to primeti kasnije — a ponovni pokušaj nikad ne može da sleti na drugu mašinu od one za koju je posao vezan.",
+      "queue": "Sama komanda ide preko Nessie-jevog uobičajenog reda poslova i životnog ciklusa poziva alata, a ne preko sopstvenog drugog reda. Nessie Computer traži posao preko svog autentifikovanog kontrolnog kanala; ka njemu se nikad ne gura. Komanda prolazi kroz četiri potvrde i nijednu drugu:",
+      "frames": "Svaki okvir vezuje ID komande, poreklo posla, fence vezivanja, reviziju mogućnosti, rok isteka, ključ idempotentnosti i sažetke argumenata i sadržaja. Nessie Computer odbija neslaganje, zastarelu politiku, ponovljenu poruku ili drugi rezultat za komandu koju je već završio. Argumenti i konačni rezultati se šifruju AES-256-GCM tokom čuvanja; baza čuva ograničen šifrovani tekst i kanonske sažetke, a ne sadržaj.",
+      "unknown": "Ako se potvrda izgubi, Nessie <em>ne</em> pretpostavlja uspeh. Komanda se beleži kao neizvestan ishod, a posao ide normalnim putem oporavka; Nessie Computer, koji svaku isporučenu komandu lokalno beleži pre nego što krene da radi, neće ponoviti nuspojavu. Kasni izveštaj i dalje može iskreno razrešiti nejasnoću."
     },
     "trust": {
       "heading": "Granica poverenja",
@@ -95,7 +95,7 @@
       "rows": [
         {
           "principal": "Osoba",
-          "can": "Upariti executor, upravljati njim kad ima pravo, potvrđivati pristup i promene politike.",
+          "can": "Povezati računar, upravljati njime kad ima pravo, potvrđivati promene pristupa i politike i pauzirati ga na samom računaru.",
           "cannot": "Proširiti politiku koju sama mašina odbija, niti delovati bez važećeg ovlašćenja."
         },
         {
@@ -109,8 +109,8 @@
           "cannot": "Pozivati mašinu, proširiti lokalnu politiku, dosezati akreditive hosta ili tretirati tekst iz terminala kao ovlašćenje ili ishod."
         },
         {
-          "principal": "Daemon executora",
-          "can": "Sprovoditi lokalnu politiku, uparivati se ka spolja, pokretati gost i gateway, potvrđivati komande.",
+          "principal": "Nessie Computer",
+          "can": "Sprovoditi lokalnu politiku, povezivati se ka spolja, pokretati gost i gateway, potvrđivati komande i odbijati sav novi posao dok ga vlasnik pauzira.",
           "cannot": "Širiti sopstveni obim, prihvatiti zastarel ili ponovljen posao, direktno izložiti radni prostor ili akreditive hosta ili slati sirove lokalne podatke u revizioni trag."
         },
         {
@@ -122,9 +122,9 @@
     }
   },
   "install": {
-    "heading": "Instaliranje i uparivanje executora",
-    "summary": "Instalirajte Mac CLI preko Homebrew-a, Mac aplikacije preko Homebrew casks-a, Linux CLI preko APT-a ili DNF-a, a Windows executor preko WinGet-a. Svaki upareni tim ima odvojene dozvole koje se čuvaju na računaru. Nessie kontroliše pristup unutar tima; ne može da menja lokalne resurse.",
-    "guide": "<setup>Vodič za instalaciju i uparivanje</setup> sadrži tačne komande, dvostrani tok sa osmocifrenim kodom, lokalna podešavanja, pokretanje, ažuriranja i uklanjanje.",
+    "heading": "Instaliranje Nessie Computer-a i povezivanje tima",
+    "summary": "Instalirajte Mac CLI preko Homebrew-a, Mac aplikacije preko Homebrew casks-a, Linux CLI preko APT-a ili DNF-a, ili Nessie Computer za Windows preko WinGet-a. Svaki povezani tim ima sopstvene dozvole, koje se čuvaju na računaru. Nessie kontroliše pristup unutar tima; ne može da menja lokalne resurse.",
+    "guide": "<setup>Vodič za instalaciju</setup> sadrži tačne komande, tok sa osmocifrenim kodom sa obe strane, lokalna podešavanja, pokretanje, ažuriranja i uklanjanje.",
     "proven": {
       "heading": "Koliko je svaka platforma zaista potvrđena",
       "body": "Stanje tri gost sandboxa se razlikuje, i razlika je bitna. macOS je backend sa radnom, proverenom gost putanjom. Firecracker backend na Linuxu i Hyper-V backend na Windowsu su implementirani i pokriveni testovima na strani hosta — tok pokretanja, diskovi, transporti za kontrolu i izlaz, protokol nacrta — ali nijedan gost još nije podignut na pravom hardveru u kontinuiranoj integraciji ovog projekta, jer su za to potrebne mašine sa KVM-om ili Hyper-V-om, a poslovi koji bi to dokazali nikad ih nisu imali. Paket radnog prostora, kojem gost nije potreban, testiran je od kraja do kraja na Windowsu nad pravom kontrolnom petljom. Operacije sa gostom na Linuxu i Windowsu smatrajte nepotvrđenim dok ih ne potvrdite na sopstvenom hardveru. Ekran za uparivanje u Nessie-ju kaže isto svojim rečima."
@@ -139,38 +139,38 @@
     },
     "writes": {
       "heading": "Pisanje ide u kopiju, a samo osoba primenjuje",
-      "draft": "Agent nikad ne piše u vaše datoteke. <code>file.write</code> pravi ograničeno copy-on-write stablo pod sopstvenim direktorijumom stanja daemona, vezano za posao, a kasnija čitanja i listanja za taj posao vide nacrt. Rad u gostu, uključujući Codex sesije, koristi isti copy-on-write privremeni prostor.",
-      "promote": "Primena nacrta na pravi radni prostor je jedna operacija — <code>workspace.promote</code> — i to je jedini upis na hostu u celom sistemu. Nema nikakvu šemu okrenutu modelu: nijedan agent, asistent ni putanja koju zadaje pozivalac ne mogu nacrt pretvoriti u upis na hostu. Umesto toga osoba otvara <strong>Vaši pregledani nacrti</strong>, pritiska <strong>Pregledaj primenu</strong> i potvrđuje svojom trenutnom lozinkom. Server zatim ponovo proverava potvrđeni sažetak pregleda, sažetak manifesta, posao, korisnika i agenta koji su ga pokrenuli, reviziju ovlašćenja, grant za operaciju i aktivnu lokalnu politiku, pre nego što napravi komandu. Na mašini daemon sam ponovo gradi manifest i odbija sažetak koji se promenio — tako izmena načinjena posle pregleda ne može da se provuče uz odobrenje pregleda.",
+      "draft": "Agent nikad ne piše u vaše fajlove. <code>file.write</code> pravi ograničeno copy-on-write stablo pod sopstvenim direktorijumom stanja Nessie Computer-a, vezano za posao, a kasnija čitanja i listanja za taj posao vide nacrt. Rad u gostu, uključujući sesije kodiranja, koristi isti copy-on-write privremeni prostor.",
+      "promote": "Primena nacrta na pravi radni prostor je jedna operacija — <code>workspace.promote</code> — i to je jedini upis na hostu u celom sistemu. Nema nikakvu šemu okrenutu modelu: nijedan agent, asistent ni putanja koju zadaje pozivalac ne mogu nacrt pretvoriti u upis na hostu. Umesto toga osoba otvara <strong>Your reviewed drafts</strong>, pritiska <strong>Review promotion</strong> i potvrđuje svojom trenutnom lozinkom. Server zatim ponovo proverava potvrđeni sažetak pregleda, sažetak manifesta, posao, korisnika i agenta koji su ga pokrenuli, reviziju ovlašćenja, grant za operaciju i aktivnu lokalnu politiku, pre nego što napravi komandu. Na mašini Nessie Computer sam ponovo gradi manifest i odbija sažetak koji se promenio — tako izmena načinjena posle pregleda ne može da se provuče uz odobrenje pregleda.",
       "apply": "Sama primena zasniva se na deskriptorima i beleži se u dnevnik. Nativni pomoćni program dobija koren radnog prostora i nacrt kao već otvorene deskriptore direktorijuma, nikad kao putanje; proverava svaku komponentu operacijama bez praćenja simboličkih veza, odbija simboličke i tvrde veze, posebne datoteke i prelazak preko tačaka montiranja, i vodi dnevnik koji ili u potpunosti dovršava proveren manifest ili u potpunosti vraća original pre bilo čega drugog."
     },
     "guest": {
       "heading": "Gost nema mrežu, a izlaz je prinudno usmeren",
       "isolation": "Kad operacija zaista treba gost, to je mikro-VM za Linux po sesiji, bez domaćeg početnog direktorijuma hosta, bez Docker socketa, bez SSH agenta, bez nasleđenog okruženja i bez montiranja hosta osim deljenja radnog prostora. Izvršni runtime montira se samo za čitanje; zapisivi montaž radnog prostora zabranjuje izvršavanje, pa sve što se pokreće dolazi iz proverenog runtime paketa, a ne iz nečega što je agent napisao. Gost prelazi na neprivilegovan identitet pre nego što otvori bilo kakav soket, a deljenje u vlasništvu root-a obara pokretanje umesto da ostavi privilegovani posao da radi.",
-      "noNetwork": "Najvažnije je da gost nema mrežni interfejs. Na Linuxu tok pokretanja namerno nikad ne podešava mrežu i ne pravi TAP uređaj; na Windowsu se virtuelni mrežni adapter koji Hyper-V podrazumevano dodaje uklanja tokom podešavanja. Jedina ruta gosta van mašine je loopback proksi unutar njega, tuneliran preko virtuelnog soketa do mosta na hostu, koji bajtove predaje gatewayu daemona — lokalnom osluškivaču soketa dostupnom samo vlasniku, bez TCP osluškivača i bez opšteg režima prosleđivanja. Upravo tamo se sprovodi politika za HTTP, CONNECT, WebSocket, preusmeravanje, origin, preuzimanje i otpremanje, koristeći Nessie-jev postojeći fiksirani fetch (pinned-fetch), a ne drugu implementaciju istih pravila. Nema NAT mosta i nema direktnog DNS razrešivača: alternativni DNS, sirovi TCP, QUIC i zaobilaženje proksija su svi zabranjeni.",
-      "origins": "Listu origin-a koju taj gateway primenjuje podešava na mašini njen vlasnik, i ona se namerno nikad ne otprema. Interfejs to odsustvo navodi umesto da se pravi da je Nessie uređivač politike origin-a: ako želite da znate šta pregledački executor sme da dosegne, pitajte osobu koja poseduje mašinu."
+      "noNetwork": "Najvažnije je da gost nema mrežni interfejs. Na Linux-u tok pokretanja namerno nikad ne podešava mrežu i ne pravi TAP uređaj; na Windows-u se virtuelni mrežni adapter koji Hyper-V podrazumevano dodaje uklanja tokom podešavanja. Jedina ruta gosta van mašine je loopback proksi unutar njega, tuneliran preko virtuelnog soketa do mosta na hostu, koji bajtove predaje sopstvenom gateway-u Nessie Computer-a — lokalnom osluškivaču soketa dostupnom samo vlasniku, bez TCP osluškivača i bez opšteg režima prosleđivanja. Upravo tamo se sprovodi politika za HTTP, CONNECT, WebSocket, preusmeravanje, origin, preuzimanje i otpremanje, koristeći Nessie-jev postojeći pinned-fetch mehanizam, a ne drugu implementaciju istih pravila. Nema NAT mosta i nema direktnog DNS razrešivača: alternativni DNS, sirovi TCP, QUIC i zaobilaženje proksija su svi zabranjeni.",
+      "origins": "Listu origin-a koju taj gateway primenjuje podešava na mašini njen vlasnik u okviru Access › Websites i ona se namerno nikad ne otprema. Interfejs to odsustvo navodi umesto da se pravi da je Nessie uređivač politike origin-a: ako želite da znate koje veb sajtove agent sme da dosegne na računaru, pitajte osobu koja ga poseduje."
     },
     "credentials": {
       "heading": "Akreditivi",
       "store": "Nijedno skladište akreditiva hosta se nikad ne montira u gost. Ni privezak ključeva (keychain), ni <code>~/.codex</code> ni <code>~/.claude</code>, ni globalni CLI token, ni promenljiva okruženja sa API ključem. Jedina podržana prijava za upravljanu Codex sesiju je datoteka za autentifikaciju privatna za vlasnika, čiji sadržaj čita isključivo alat za izradu initrd-a pod kontrolom vlasnika — nikad Nessie, nikad deskriptor, nikad log ili argument komande — i jednom se premešta u privatni početni direktorijum unutar gosta, koji se uništava zajedno sa VM-om. Taj gost može da dostigne tačno jedan origin.",
-      "browser": "Pregledački executor je još stroži: svaka sesija dobija novi privatni profil pregledača i odbija onaj koji je pripremio radni prostor, pa počinje bez kolačića, bez proširenja i bez ikakvog ambijentalnog stanja prijave.",
+      "browser": "Pregledač gosta je još stroži: svaka sesija dobija novi privatni profil pregledača i odbija onaj koji je pripremio radni prostor, pa počinje bez kolačića, bez proširenja i bez ikakvog ambijentalnog stanja prijave.",
       "persisted": "Sirovi lokalni podaci mogu stići do provajdera modela samo unutar eksplicitnog, ograničenog posla. Nessie trajno čuva redigovane manifeste, sažetke argumenata i politika, sažetke rezultata i strukturiran status. Sadržaj datoteka, izlaz terminala, DOM pregledača, akreditivi i faktori autentifikacije zabranjeni su u zapisima baze, revizionim unosima, logovima, događajima u realnom vremenu i izveštajima o greškama."
     },
     "grants": {
       "heading": "Šta operator dodeljuje i kako to oduzima",
-      "exact": "Dozvola za korišćenje executora nije jedan prekidač. Agent može da pozove operaciju samo ako ima grant za <em>tačan</em> executor i <em>tačnu</em> operaciju, <em>i</em> obična logička politika alata to dozvoljava, <em>i</em> obim posla se poklapa, <em>i</em> lokalna politika mašine je dozvoljava. Dodeljivanje jednog executora jedne operacije zato ne ovlašćuje ništa na drugom, a osveženje mogućnosti ne može ništa da proširi, jer nove operacije stižu odbijene.",
-      "immediate": "Pristup agenata i deljenje oba stupaju na snagu odmah, na samoj stranici, bez nastavka odobrenja, zahteva za lozinku ili novog koraka autentifikacije. Na kartici <strong>Agenti</strong> executora menadžer direktno uključuje ili isključuje pristup mašini za agenta; na kartici <strong>Deljenje</strong> dodeljuje osobi pravo Može da koristi ili Administrator, ili proširuje korišćenje na projekat ili na sve iz tekućeg tima, na isti način. U vašem sopstvenom razgovoru sa asistentom — samo tamo, nikad u deljenom kanalu, zakazanom poslu ili tuđem radu drugog agenta — asistent umesto toga može da pripremi promenu pristupa agenta ili dodele, što objavljuje kartica za potvrdu u tom razgovoru; ništa se ne menja dok ne pritisnete Dozvoli pristup na njoj, a tekst u četu se nikad ne računa kao potvrda.",
+      "exact": "Dozvola za korišćenje računara nije jedan prekidač. Agent može da pozove operaciju samo ako ima grant za <em>tačan</em> računar i <em>tačnu</em> operaciju, <em>i</em> obična logička politika alata to dozvoljava, <em>i</em> obim posla se poklapa, <em>i</em> lokalna politika same mašine je dozvoljava. Dodeljivanje jednom računaru jedne operacije zato ne ovlašćuje ništa na drugom, a osveženje mogućnosti ne može ništa da proširi, jer nove operacije stižu odbijene.",
+      "immediate": "Pristup agenata i deljenje oba stupaju na snagu odmah, na samoj stranici, bez nastavka odobrenja, zahteva za lozinku ili novog koraka autentifikacije. Na kartici <strong>Agents</strong> računara menadžer direktno uključuje ili isključuje pristup mašini za agenta; na kartici <strong>People</strong> dodeljuje osobi pravo Can use ili Admin, ili proširuje korišćenje na projekat ili na sve iz tekućeg tima, na isti način. U vašem sopstvenom razgovoru sa asistentom — samo tamo, nikad u deljenom kanalu, zakazanom poslu ili tuđem izvršavanju drugog agenta — asistent umesto toga može da pripremi promenu pristupa agenta ili dodele, što objavljuje kartica za potvrdu u tom razgovoru; ništa se ne menja dok na njoj ne pritisnete Allow access, a tekst u četu se nikad ne računa kao potvrda.",
       "password": "Tri promene i dalje zahtevaju da u trenutku potvrde ponovo unesete trenutnu lozinku: aktiviranje revizije deskriptora; asistentom pripremljena dodela koja mašinu daje osobi, a ne agentu; i stalna politika koja kolegama dozvoljava da na njoj pokreću komande kao njen vlasnik, odnosno politika rada na zadacima bez nadzora. Isključivanje ili brisanje mašine namerno ne traži ni jedno ni drugo, jer prekidač za hitno zaustavljanje (kill switch) nikad ne sme biti teži za dostizanje od onoga što zaustavlja. Primena potvrđenog nacrta uvek traži lozinku. Revizioni zapis beleži zasebno osobu koja je delovala i učešće asistenta.",
-      "states": "Executor prolazi kroz mali, eksplicitan skup stanja:",
-      "lifecycle": "Meni <strong>Računar</strong> u zaglavlju je mesto gde menadžer priprema svaku promenu životnog ciklusa: pauzira ga, nastavlja ga kad je pauziran, prekida mu vezu ili ga briše. Pauziranje ostavlja executor na mreži, ali ga zaustavlja da prima komande. Prekidanje veze poništava njegove klijentske sertifikate i svaku otvorenu kandidat-ručku i ne može se poništiti — prekinut executor se ponovo uparuje kao novi. Brisanje radi isto i uklanja executor sa spiska; za razliku od prekida veze, nudi se bez obzira na stanje executora, uključujući i čekanje uparivanja i već prekinute, jer je to jedini način da neko napusti spisak. Pražnjenje — završavanje posla koji već ima pre nego što prestane da prihvata nove — je pravo treće stanje u protokolu, a interfejs može da prikaže računar u tom stanju, ali ga ovde ništa ne pokreće: to radi samo direktan poziv API-ju. Svaka potvrđena promena pristupa, pregled deskriptora i prelaz životnog ciklusa, uključujući pražnjenje, takođe pomera epohu veze daemona, pa njegovo sledeće kontrolno proveravanje — najkasnije za sekundu — neuspešno se zatvara (fail closed) i zaustavlja svaki aktivni gost pre nego što se ponovo poveže. Opoziv je zahtev koji mašina ne sme da ignoriše."
+      "states": "Računar prolazi kroz mali, eksplicitan skup stanja:",
+      "lifecycle": "Meni <strong>Computer</strong> u zaglavlju je mesto gde menadžer priprema svaku promenu životnog ciklusa: isključi ga, ponovo uključi, prekine mu vezu ili ga obriše. Isključivanje ostavlja računar na mreži, ali ga zaustavlja da prima komande. Vlasnik ga može pauzirati i u samom Nessie Computer-u; Nessie ga tada prikazuje kao <strong>Paused on the computer</strong> i ne šalje mu ništa dok se tamo ne nastavi. Prekidanje veze poništava njegove akreditive i svaku otvorenu kandidat-ručku i ne može se poništiti — prekinut računar se ponovo povezuje kao novi. Brisanje radi isto i uklanja računar sa spiska; za razliku od prekida veze, nudi se bez obzira na stanje računara, uključujući i nedovršeno i već prekinuto povezivanje, jer je to jedini način da neko napusti spisak. Pražnjenje — završavanje posla koji već ima pre nego što prestane da prihvata nove — je pravo treće stanje u protokolu, a interfejs može da prikaže računar u tom stanju, ali ga ovde ništa ne pokreće: to radi samo direktan poziv API-ju. Svaka potvrđena promena pristupa, pregled deskriptora i prelaz životnog ciklusa, uključujući pražnjenje, takođe pomera epohu veze računara, pa njegovo sledeće kontrolno proveravanje — najkasnije za sekundu — neuspešno se zatvara (fail closed) i zaustavlja svaki aktivni gost pre nego što se ponovo poveže. Opoziv je zahtev koji mašina ne sme da ignoriše."
     }
   },
   "operating": {
-    "heading": "Rad sa executorom",
+    "heading": "Rad sa Nessie Computer-om",
     "health": {
       "heading": "Provera da li je ispravan",
-      "liveness": "Nessie-jev sopstveni odgovor je provera aktivnosti (liveness). Daemon potpisuje heartbeat, a executor čija je poslednja autentifikovana aktivnost starija od šezdeset sekundi trajno se označava kao van mreže pre nego što može biti izlistan, izabran ili mu se šalje posao. Executor koji se prikazuje kao na mreži dokazao je da je aktivan u poslednjih minut.",
-      "noEndpoint": "Na mašini ne postoji krajnja tačka za proveru zdravlja — daemon ne sluša nijedan port namenjen operateru, po dizajnu. Na macOS-u i Linuxu pitajte CLI direktno:",
-      "where": "Na macOS-u status prikazuje launchd agent svakog tima. Komanda systemctl je samo za Linux. Na Windowsu je ikonica u području obaveštenja odgovor na prvi pogled, njen meni navodi razlog, a log servisa nosi detalje. Na obe platforme kartica <strong>Pregled</strong> executora u Nessie-ju prikazuje njegove odobrene profile, granicu podataka, kad je poslednji put viđen i svaki lokalni predlog politike koji čeka pregled."
+      "liveness": "Nessie-jev sopstveni odgovor je provera aktivnosti (liveness). Nessie Computer potpisuje heartbeat, a računar čija je poslednja autentifikovana aktivnost starija od šezdeset sekundi trajno se označava kao van mreže pre nego što može biti izlistan, izabran ili mu se šalje posao. Računar koji se prikazuje kao na mreži dokazao je da je aktivan u poslednjih minut.",
+      "noEndpoint": "Na mašini ne postoji krajnja tačka za proveru zdravlja — Nessie Computer po dizajnu ne sluša nijedan port namenjen operateru. Na macOS-u i Linux-u pitajte CLI direktno:",
+      "where": "Na macOS-u status prikazuje launchd agent svakog tima. Komanda systemctl je samo za Linux. Na Windows-u je ikonica u oblasti obaveštenja odgovor na prvi pogled, njen meni navodi razlog, a log servisa nosi detalje. Na svakoj platformi kartica <strong>Overview</strong> računara u Nessie-ju prikazuje šta on dozvoljava, granicu podataka i kada je poslednji put viđen."
     },
     "logs": {
       "heading": "Logovi",
@@ -178,21 +178,21 @@
         "platform": "Platforma",
         "where": "Gde se nalazi"
       },
-      "linux": "<linuxLog/>; daemon ne vodi sopstvenu log datoteku",
-      "windows": "<windowsLog/>, koju otvara stavka <strong>Otvori fasciklu logova</strong> u meniju ikonice",
-      "refusals": "Svako odbijanje na koje osoba može da reaguje završava tamo: nepotpisan ili izmenjen runtime, direktorijum stanja koji se ne može zaštititi, executor koji se nije pokrenuo pri podizanju sistema. Tamo nikad ne završava izazov za uparivanje, ključ niti izlaz procesa deteta. Ne postoji podešavanje nivoa logovanja koje bi trebalo podići, jer nema ničega opširnijeg da se uključi.",
+      "linux": "<linuxLog/>; Nessie Computer ne vodi sopstveni log fajl",
+      "windows": "<windowsLog/>, koji otvara <strong>Settings › Help › Open logs folder</strong> u Nessie Computer-u",
+      "refusals": "Svako odbijanje na koje osoba može da reaguje završava tamo: nepotpisan ili izmenjen runtime, direktorijum stanja koji se ne može zaštititi, tim koji se nije pokrenuo pri podizanju sistema. Tamo nikad ne završava kod za uparivanje, ključ niti izlaz procesa deteta. Ne postoji podešavanje nivoa logovanja koje bi trebalo podići, jer nema ničega opširnijeg da se uključi.",
       "mac": "Mac CLI upisuje log servisa svakog tima u <macLog/>."
     },
     "upgrading": {
       "heading": "Ažuriranje",
-      "body": "Ažurirajte CLI preko Homebrew-a, APT-a ili DNF-a, zatim ponovo pokrenite servis svakog tima komandama <code>disable</code> pa <code>enable</code>. WinGet ažurira Windows executor. Direktni instalateri Nessie Desktop-a nude potpisana ažuriranja unutar aplikacije; MSI i Debian instalacije koriste svoj menadžer paketa. Uparivanja i lokalne dozvole ostaju posle ažuriranja."
+      "body": "Ažurirajte CLI preko Homebrew-a, APT-a ili DNF-a, zatim ponovo pokrenite servis svakog tima komandama <code>disable</code> pa <code>enable</code>. WinGet ažurira Nessie Computer za Windows. Direktni instalateri Nessie Desktop-a nude potpisana ažuriranja unutar aplikacije; MSI i Debian instalacije koriste svoj menadžer paketa. Povezani timovi i lokalne dozvole ostaju posle ažuriranja."
     },
     "removing": {
       "heading": "Zaustavljanje i uklanjanje",
-      "stopping": "Zaustavljanje je uredna putanja koju daemon sam vodi, a ne prisilno gašenje. Daemon prima signal za završetak, zaustavlja svaku sesiju gosta, oslobađa svoju rezervaciju i izlazi. Na Linuxu jedinica (unit) čeka petnaest sekundi za budžet gašenja od deset sekundi i namerno nikad ne prelazi na neuhvatljivo prisilno gašenje (kill), jer daemon ubijen usred gašenja ostavlja mikro-VM i radni overlay bez procesa koji bi ih očistio. Zaustavljanje koje visi zato je vidljivo u <code>systemctl --user status</code> umesto da je tiho, a eskalacija je isključivo ljudska odluka.",
+      "stopping": "Zaustavljanje je uredna putanja koju sam Nessie Computer vodi, a ne prisilno gašenje. Prima signal za završetak, zaustavlja svaku sesiju gosta, oslobađa svoju rezervaciju i izlazi. Na Linux-u jedinica (unit) čeka petnaest sekundi za budžet gašenja od deset sekundi i namerno nikad ne prelazi na neuhvatljivo prisilno gašenje (kill), jer proces ubijen usred gašenja ostavlja mikro-VM i radni overlay bez ičega što bi ih očistilo. Zaustavljanje koje visi zato je vidljivo u <code>systemctl --user status</code> umesto da je tiho, a eskalacija je isključivo ljudska odluka.",
       "linux": "Da biste uklonili Linux paket:",
-      "windows": "Na Windowsu <code>msiexec /x</code> zaustavlja i uklanja servis, njegove unose u registru i stavku za pokretanje ikonice. Na obe platforme upareno stanje namerno ostaje — <linuxState/> na Linuxu i <windowsState/> na Windowsu. Uparivanje je ključ mašine i potpisana revizija politike, a deinstaliranje programa nije zahtev da se ona uništi; ponovna instalacija ih nađe tamo gde su bili. Da biste zaboravili uparivanje, obrišite direktorijum ručno, a da ga prekinete i sa druge strane, opozovite executor u Nessie-ju.",
-      "forget": "Windows tray ikonica i desktop pomoćnik nude <strong>Zaboravi uparivanje na ovom računaru</strong> kao osnovnu radnju: ona zaustavlja lokalni daemon, uklanja ključ mašine i izbor fascikle, i trajno briše lokalne kopije nacrta nakon jedne native potvrde — ali ostavlja executor na serveru i njegovu istoriju revizije da ih vlasnik zadrži ili opozove."
+      "windows": "Na Windows-u <code>msiexec /x</code> zaustavlja i uklanja servis, njegove unose u registru i stavku za pokretanje. Na obe platforme stanje veze namerno ostaje — <linuxState/> na Linux-u i <windowsState/> na Windows-u. Veza je ključ mašine i potpisana revizija politike, a deinstaliranje programa nije zahtev da se oni unište; ponovna instalacija ih nađe tamo gde su bili. Da biste zaboravili vezu, obrišite direktorijum ručno, a da je prekinete i sa druge strane, prekinite vezu za računar u Nessie-ju.",
+      "forget": "Nessie Computer nudi <strong>Disconnect</strong> za svaki tim kao osnovnu radnju: zaustavlja rad tog tima, uklanja ključ mašine i izbor fascikle i trajno briše lokalne kopije nacrta nakon jedne potvrde — a zapis na serveru i njegovu istoriju revizije ostavlja vlasniku da ih zadrži ili opozove."
     },
     "failures": {
       "heading": "Česte greške",
@@ -202,24 +202,24 @@
       },
       "rows": [
         {
-          "symptom": "Executor se upari, ali nudi samo operacije sa datotekama",
+          "symptom": "Računar se poveže, ali nudi samo operacije sa fajlovima",
           "meaning": "Host nije prijavio nijedan upotrebljiv sandbox backend. Na Linuxu proverite da li možete da čitate i pišete <code>/dev/kvm</code> i da li ste u grupi <code>kvm</code> — odjavite se i ponovo prijavite nakon što se dodate. Na Windowsu izdanje nema Hyper-V; to je izdanje, a ne podešavanje."
         },
         {
-          "symptom": "Kontrole executora uopšte nedostaju",
+          "symptom": "Kontrole Nessie Computer-a uopšte nedostaju",
           "meaning": "Build nije proverljivo od očekivanog izdavača. Na Linuxu runtime mora biti u vlasništvu root-a bez upisnog bita za grupu ili za sve; na Windowsu i macOS-u potpis mora odgovarati izdavaču ili timu pinovanom u build. Svaki od ovih slučajeva odbija uz objašnjenje i navodi rešenje umesto da sakrije kontrole."
         },
         {
-          "symptom": "Servis radi, ali ne pokreće daemon i odbija svaku komandu",
-          "meaning": "Nešto je u instalaciji zamenjeno posle pakovanja. Ovo je namerno ponašanje: izmenjena instalacija odgovara razlogom umesto da nestane, jer bi zaustavljen servis naterao ikonicu da navede pogrešno rešenje."
+          "symptom": "Servis radi, ali ne pokreće nijedan tim i odbija svaku komandu",
+          "meaning": "Nešto je u instalaciji zamenjeno posle pakovanja. Ovo je namerno ponašanje: izmenjena instalacija odgovara razlogom umesto da nestane, jer bi zaustavljen servis naterao Nessie Computer da navede pogrešno rešenje."
         },
         {
           "symptom": "Posao se završava sa neizvesnim ishodom",
-          "meaning": "Potvrda završnog prijema se izgubila. Nessie ne prijavljuje rezultat koji nije primio: komanda se obeležava kao neizvesna, posao ide putem oporavka, a nuspojava se ne ponavlja. Kasni izveštaj od daemona i dalje može to razrešiti."
+          "meaning": "Potvrda završnog prijema se izgubila. Nessie ne prijavljuje rezultat koji nije primio: komanda se obeležava kao neizvesna, posao ide putem oporavka, a nuspojava se ne ponavlja. Kasni izveštaj od računara i dalje može to razrešiti."
         },
         {
           "symptom": "Operacija koja je juče radila danas je odbijena",
-          "meaning": "Kapija se promenila između vezivanja i raspodele, a provere se ponavljaju na svakom koraku: povučen grant, revizija deskriptora koja čeka pregled, sužena lokalna politika, obim koji se više ne poklapa sa poslom ili opoziv. Odbijanje kaže koji."
+          "meaning": "Kapija se promenila između vezivanja i otpremanja, a provere se ponavljaju na svakom koraku: povučen grant, revizija deskriptora koja čeka pregled, sužena lokalna politika, obim koji se više ne poklapa sa poslom, pauza na računaru ili opoziv. Odbijanje kaže koji."
         },
         {
           "symptom": "Agent traži pregledač i kaže mu se da ne može",

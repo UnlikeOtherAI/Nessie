@@ -102,7 +102,7 @@
       "installation": "Installazzjoni",
       "api": "API",
       "mcp": "MCP",
-      "executors": "Eżekuturi remoti"
+      "executors": "Nessie Computer"
     },
     "why": {
       "title": "Għaliex Nessie",
@@ -164,13 +164,13 @@
       "summary": "Konnettja lil Nessie ma’ servers tal-MCP, u ipparja aġent ta’ barra biex jaħdem f’Nessie f’isimek."
     },
     "executors": {
-      "navLabel": "Eżekuturi remoti",
-      "title": "Eżekuturi remoti",
+      "navLabel": "Nessie Computer",
+      "title": "Nessie Computer",
       "summary": "Agħti lill-aġent kompjuter reali biex jaħdem fuqu, fuq Linux, macOS jew Windows."
     },
     "executorSetup": {
-      "navLabel": "Installa eżekutur",
-      "title": "Issettja eżekutur remot",
+      "navLabel": "Installa Nessie Computer",
+      "title": "Issettja Nessie Computer",
       "summary": "Installa, ipparja u immaniġġja kompjuter li jaħdem ma’ aġenti ta’ Nessie."
     },
     "eu": {

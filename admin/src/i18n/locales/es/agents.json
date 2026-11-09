@@ -341,8 +341,8 @@
       "protectedHelp": "Las herramientas con permisos explícitos no se pueden modificar desde el Diseñador de agentes.",
       "manageIn": "Administrar en",
       "ownerManages": "Un propietario o administrador de la organización las administra en Herramientas.",
-      "executorGrantHelp": "Las operaciones del ejecutor requieren un permiso independiente y específico entre agente y ejecutor.",
-      "manageExecutors": "Administrar ejecutores y acceso",
+      "executorGrantHelp": "El trabajo en un ordenador requiere un permiso propio para este agente y para cada cosa que pueda hacer allí.",
+      "manageExecutors": "Administrar ordenadores y acceso",
       "enabledCount": "{{enabled}}/{{total}} activadas",
       "enabled": "{{name}} está activada",
       "disabled": "{{name}} está desactivada",
@@ -747,8 +747,8 @@
     "managedByTeam": "Lo gestiona el equipo",
     "toolRegistryLead": "Gestiónalos en el",
     "toolRegistry": "Registro de herramientas",
-    "executorGrant": "Las operaciones del ejecutor requieren un permiso executor-agent-operation exacto y aparte.",
-    "executorAccess": "Gestionar ejecutores y acceso",
+    "executorGrant": "El trabajo en un ordenador requiere un permiso propio para este agente y para cada cosa que pueda hacer allí.",
+    "executorAccess": "Gestionar ordenadores y acceso",
     "localIntro": "Para ejecutar este agente localmente, conecta Ollama en tu ordenador en",
     "connectedAccounts": "Cuentas conectadas",
     "localNoCloud": ". Los modelos locales nunca recurren a un proveedor en la nube.",
@@ -836,7 +836,7 @@
         "description": "Registrado para esta organización sin una categoría declarada."
       },
       "executors": {
-        "label": "Equipos de ejecución",
+        "label": "Ordenadores",
         "description": "Emparejar y controlar equipos que ejecutan tareas localmente."
       },
       "dashboards": {

@@ -389,8 +389,8 @@
         "detail": "Koppel Claude Code of Codex om als jou te werken"
       },
       "executors": {
-        "label": "executors",
-        "value": "Externe executors",
+        "label": "computers",
+        "value": "Nessie Computer",
         "detail": "macOS-, Linux- en Windows-machines"
       },
       "data": {

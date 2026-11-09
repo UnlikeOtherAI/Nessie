@@ -1,7 +1,7 @@
 {
   "what": {
     "heading": "O que é a API",
-    "oneApi": "O Nessie tem uma única API HTTP. A aplicação de administração Web, os clientes para macOS e iOS e o daemon do executor remoto são todos clientes normais dela, e nada do que podem fazer é acessível de outra forma. É uma API JSON sobre um servidor Fastify, não é GraphQL, e não tem um subconjunto separado «público»: a superfície que os scripts próprios chamam é a mesma que o produto chama.",
+    "oneApi": "O Nessie tem uma única API HTTP. A aplicação de administração Web, os clientes para macOS e iOS e o Nessie Computer são todos clientes normais dela, e nada do que podem fazer é acessível de outra forma. É uma API JSON sobre um servidor Fastify, não é GraphQL, e não tem um subconjunto separado «público»: a superfície que os scripts próprios chamam é a mesma que o produto chama.",
     "versioning": "Não há nenhum segmento de versão no caminho. Todas as rotas estão em <code>/api</code>, exceto o endpoint MCP de entrada em <code>POST /mcp</code> e alguns documentos de descoberta em <code>/.well-known/</code>. A compatibilidade é assegurada por só se acrescentarem campos, pelo que um cliente que ignora o que não reconhece continua a funcionar."
   },
   "baseUrl": {
@@ -127,8 +127,8 @@
         "family": "Custos e utilização"
       },
       "executors": {
-        "covers": "As máquinas em que os agentes trabalham, os respetivos ambientes e o canal de associação do daemon.",
-        "family": "Executores"
+        "covers": "Os computadores onde os agentes trabalham, os respetivos ambientes e o canal através do qual o Nessie Computer se liga.",
+        "family": "Computadores"
       },
       "health": {
         "covers": "Verificações de funcionamento e de prontidão, ambas públicas. <code>/api/health/ready</code> verifica também a base de dados.",
@@ -151,7 +151,7 @@
         "family": "Projetos e quadros"
       },
       "runs": {
-        "covers": "Execuções de agentes em curso: cancelar, continuar, reiniciar e associar a um executor.",
+        "covers": "Execuções de agentes em curso: cancelar, continuar, reiniciar e associar a um computador.",
         "family": "Execuções"
       },
       "search": {

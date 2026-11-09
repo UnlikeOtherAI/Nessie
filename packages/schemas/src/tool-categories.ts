@@ -280,7 +280,7 @@ export const TOOL_CATEGORIES = [
       'For example, inspect a paired computer, open its approved program group, load a read operation, and call it only after the requester’s permission is confirmed.',
     ],
     id: 'executors',
-    label: 'Executors',
+    label: 'Computers',
   },
   {
     description: 'Building and reading dashboards and their widgets.',
