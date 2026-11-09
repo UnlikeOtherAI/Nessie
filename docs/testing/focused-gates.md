@@ -105,6 +105,13 @@ readiness in conversation headers and the Channels menu, including bottom-right
 avatar placement for online and offline agents. Run it locally and headless;
 see [local model availability](local-ollama-agents.md).
 
+## Claude Code and Codex engines
+
+`pnpm exec turbo run test:local-cli-engines --filter=@nessie/api --filter=@nessie/worker`
+with `DATABASE_URL` exported covers the signed CLI-engine registration, daemon
+authorization, selection, sharing and the attempt shape; see
+[Claude Code and Codex as engines](../standards/local-cli-engines.md#verification).
+
 ## Sidebar rows
 
 See [Docs browsing gates](focused-gates/docs-browsing.md) for filename, category,

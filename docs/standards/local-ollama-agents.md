@@ -9,6 +9,10 @@ agent runtime: it assembles context, enforces disclosure, authorizes tools,
 records usage and writes conversation state. A local host is only an inference
 processor.
 
+Claude Code and Codex signed in on the computer are hosts of role `local_cli`
+under the same rules; what differs for them is in
+[Claude Code and Codex as engines](local-cli-engines.md).
+
 The complete design and decision inventory live in
 [`docs/plans/2026-09-20-local-ollama-agents/`](../plans/2026-09-20-local-ollama-agents/overview.md).
 The rules below are the standing implementation contract.

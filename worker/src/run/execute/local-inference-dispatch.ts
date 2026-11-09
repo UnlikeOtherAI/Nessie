@@ -100,6 +100,42 @@ export const localInferenceFrameEvent = (
 }
 
 /**
+ * The sealed request a host receives, without its deadline or claim fence. A
+ * Claude Code or Codex engine (`binding.cli`) has no per-call output cap,
+ * takes no inference source and only text, and is told its effort on every
+ * turn; it ignores thinking (executor docs/local-cli-engines.md §3).
+ */
+export const localInferenceRequestIdentity = (input: {
+  binding: RunLocalInferenceBinding
+  maxOutputTokens?: number
+  messages: LocalInferenceAttemptRequest['messages']
+  reasoningEffort?: LocalInferenceReasoningEffort
+  runId: string
+  thinking: boolean
+  tools: ToolSchemaDescriptor[]
+}) => {
+  const personal = input.binding.personalInference
+  const cli = input.binding.cli
+  if (cli && input.messages.some((message) => message.content !== null && typeof message.content !== 'string')) {
+    throw new LocalInferenceDispatchError('unsupported_capability')
+  }
+  const cliEffort = cli ? localCliReasoningEffort(input.reasoningEffort) : undefined
+  return {
+    ...(personal ? personalInferenceRequestAuthority(personal, input.runId) : {}),
+    bindingId: input.binding.bindingId,
+    bindingRevision: input.binding.revision,
+    hostEpoch: input.binding.hostEpoch, hostId: input.binding.hostId,
+    ...(personal || cli || input.maxOutputTokens === undefined ? {} : { maxOutputTokens: input.maxOutputTokens }),
+    messages: input.messages, modelDigest: input.binding.manifestDigest,
+    modelName: input.binding.modelName, numCtx: input.binding.numCtx, protocolVersion: 1 as const,
+    runId: input.runId, ...(input.thinking && !cli ? { thinking: true } : {}),
+    ...(cli ? cliEffort ? { reasoningEffort: cliEffort } : {}
+      : (personal || input.thinking) && input.reasoningEffort ? { reasoningEffort: input.reasoningEffort } : {}),
+    tools: input.tools,
+  }
+}
+
+/**
  * Durable local-device handoff.  The worker writes one sealed attempt then
  * waits on the receipt row; it never dials an endpoint or retries accepted
  * inference.  A restarted worker recovers the same invocation id/result.
@@ -171,26 +207,7 @@ export const dispatchLocalInference = async (input: {
   if (personal && input.maxOutputTokens !== undefined && input.maxOutputTokens < personal.naturalMaxOutputTokens) {
     throw new LocalInferenceDispatchError('This ChatGPT route cannot enforce a smaller output cap. Remove the cap.')
   }
-  // A Claude Code or Codex engine has no per-call output cap, takes no
-  // inference source and is told its effort on every turn; it ignores thinking.
-  const cli = input.binding.cli
-  if (cli && messages.some((message) => message.content !== null && typeof message.content !== 'string')) {
-    throw new LocalInferenceDispatchError('unsupported_capability')
-  }
-  const cliEffort = cli ? localCliReasoningEffort(input.reasoningEffort) : undefined
-  const requestIdentity = {
-    ...(personal ? personalInferenceRequestAuthority(personal, input.context.run.id) : {}),
-    bindingId: input.binding.bindingId,
-    bindingRevision: input.binding.revision,
-    hostEpoch: input.binding.hostEpoch, hostId: input.binding.hostId,
-    ...(personal || cli || input.maxOutputTokens === undefined ? {} : { maxOutputTokens: input.maxOutputTokens }),
-    messages, modelDigest: input.binding.manifestDigest,
-    modelName: input.binding.modelName, numCtx: input.binding.numCtx, protocolVersion: 1 as const,
-    runId: input.context.run.id, ...(input.thinking && !cli ? { thinking: true } : {}),
-    ...(cli ? cliEffort ? { reasoningEffort: cliEffort } : {}
-      : (personal || input.thinking) && input.reasoningEffort ? { reasoningEffort: input.reasoningEffort } : {}),
-    tools: input.tools,
-  }
+  const requestIdentity = localInferenceRequestIdentity({ ...input, messages, runId: input.context.run.id })
   const requestDigest = localInferenceRequestDigest({
     ...requestIdentity, deadlineAt: proposedDeadline.toISOString(), runFence: input.runFence,
   })
