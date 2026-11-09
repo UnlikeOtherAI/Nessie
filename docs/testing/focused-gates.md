@@ -66,7 +66,7 @@ Whole-file preparation, research, source access, indexing recovery and bulk docu
 `turbo run test:document-workflow` on worker, API, knowledge and admin with
 `DATABASE_URL` exported. Run the headless admin `test:e2e:document-preview`
 journey locally for desktop and phone viewer states; see
-[document preview evidence](document-preview/README.md). Bulk selection, ZIP download, move/delete and `test:e2e:documents-bulk` follow [bulk document actions](documents-bulk-actions.md).
+[document preview evidence](document-preview/README.md). Bulk selection, ZIP download, move/delete and `test:e2e:documents-bulk` follow [bulk document actions](documents-bulk-actions.md). Right-click menus, the Move to picker, one-or-two-question Delete and `test:e2e:documents-context-menu` follow [documents context menu](documents-context-menu.md).
 
 Find each changed component's gate here before verifying. Follow
 [the testing standard](../standards/testing.md): use Turbo, export `DATABASE_URL`,

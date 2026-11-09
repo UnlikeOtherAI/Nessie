@@ -15,10 +15,13 @@ import { initializeLocalization } from '../src/i18n/i18n.js'
 before(async () => {
   await initializeLocalization()
 })
+import { spaceAccessSummary } from '../src/components/features/knowledge/finder/finder-menu-context.js'
 import {
+  deleteAsksTwice,
   deleteConfirmCopy,
-  spaceAccessSummary,
-} from '../src/components/features/knowledge/finder/finder-menu-context.js'
+  deleteFinalCopy,
+  type DeleteFolderContents,
+} from '../src/components/features/knowledge/finder/delete-confirmation.js'
 import { sharingSurfaceFor } from '../src/components/features/knowledge/finder/finder-menu.js'
 import {
   agentReadout,
@@ -223,14 +226,42 @@ const page = (overrides: Partial<KnowledgePageRecord> = {}): KnowledgePageRecord
   ...overrides,
 })
 
-test('delete says what happens to the bytes, and never says Trash', () => {
-  const folder = deleteConfirmCopy([page({ kind: 'folder', title: '2026' })])
-  assert.equal(folder.title, 'Delete “2026”?')
-  assert.match(folder.body, /Everything inside it will be deleted too\./)
-  assert.match(folder.body, /removed from storage straight away/)
-  assert.equal(folder.confirmLabel, 'Delete')
+const counted = (count: number, truncated = false): DeleteFolderContents => ({ count, state: 'counted', truncated })
+
+test('one document, an empty folder or a folder with one item asks once; anything more asks twice', () => {
+  const folder = page({ kind: 'folder', title: '2026' })
+  assert.equal(deleteAsksTwice([page()]), false)
+  assert.equal(deleteAsksTwice([page({ kind: 'file', title: 'Lease.pdf' })]), false)
+  assert.equal(deleteAsksTwice([folder], counted(0)), false)
+  assert.equal(deleteAsksTwice([folder], counted(1)), false)
+  assert.equal(deleteAsksTwice([folder], counted(2)), true)
+  // A walk cut short at its bound has found plenty; a count that could not be
+  // read is never taken as "nothing inside".
+  assert.equal(deleteAsksTwice([folder], counted(1, true)), true)
+  assert.equal(deleteAsksTwice([folder], { state: 'unknown' }), true)
+  assert.equal(deleteAsksTwice([folder], { state: 'counting' }), null)
+  assert.equal(deleteAsksTwice([page(), page({ id: 'p2' })]), true)
+})
+
+test('the first question asks, says what happens to the bytes, and never says Trash', () => {
+  const file = deleteConfirmCopy([page({ kind: 'file', title: 'Lease.pdf' })])
+  assert.equal(file.title, 'Delete “Lease.pdf”?')
+  assert.equal(file.body, 'Are you sure you want to delete this file? Its versions are removed from storage straight away.')
+  assert.equal(file.confirmLabel, 'Delete')
+  const empty = deleteConfirmCopy([page({ kind: 'folder', title: '2026' })], counted(0))
+  assert.equal(empty.body, 'Are you sure you want to delete this folder? It is empty.')
+  assert.equal(empty.confirmLabel, 'Delete')
+  const one = deleteConfirmCopy([page({ kind: 'folder', title: '2026' })], counted(1))
+  assert.match(one.body, /It contains 1 item, which will be deleted too\. Uploaded files inside it are removed/)
+  assert.equal(one.confirmLabel, 'Delete')
+  const full = deleteConfirmCopy([page({ kind: 'folder', title: '2026' })], counted(4))
+  assert.match(full.body, /It contains 4 items, which will be deleted too\./)
+  // The first of two answers continues; only the second deletes.
+  assert.equal(full.confirmLabel, 'Yes, continue')
+  assert.match(deleteConfirmCopy([page({ kind: 'folder' })], { state: 'counting' }).body, /Counting what is inside…/)
   // There is no Trash to restore from, so no dialog may imply one.
-  for (const copy of [folder, deleteConfirmCopy([page(), page({ id: 'p2' })])]) {
+  for (const copy of [file, full, deleteFinalCopy([page({ kind: 'folder' })], counted(4)),
+    deleteConfirmCopy([page(), page({ id: 'p2' })])]) {
     assert.doesNotMatch(`${copy.title} ${copy.body} ${copy.confirmLabel}`, /trash/i)
   }
 })
@@ -241,10 +272,24 @@ test('deleting something shared warns that those people lose it', () => {
   assert.doesNotMatch(deleteConfirmCopy([page()]).body, /shared with/)
 })
 
-test('a multi-selection confirms with its count', () => {
-  const copy = deleteConfirmCopy([page(), page({ id: 'p2' }), page({ id: 'p3' })])
-  assert.equal(copy.title, 'Delete 3 items?')
-  assert.equal(copy.confirmLabel, 'Delete 3 items')
+test('a multi-selection asks with its count, then asks again', () => {
+  const pages = [page(), page({ id: 'p2' }), page({ id: 'p3' })]
+  const first = deleteConfirmCopy(pages)
+  assert.equal(first.title, 'Delete 3 items?')
+  assert.match(first.body, /^Are you sure you want to delete these 3 items\?/)
+  assert.equal(first.confirmLabel, 'Yes, continue')
+  const final = deleteFinalCopy(pages)
+  assert.equal(final.title, 'Are you really, really sure?')
+  assert.match(final.body, /^You are deleting everything, for everyone: 3 items and everything inside them\./)
+  assert.equal(final.confirmLabel, 'Yes, delete everything')
+})
+
+test('the second question names the folder and how much goes with it', () => {
+  const folder = page({ kind: 'folder', title: 'Laundry' })
+  assert.equal(deleteFinalCopy([folder], counted(4)).body, 'You are deleting everything, for everyone: “Laundry” '
+    + 'and the 4 items inside it. Nobody will be able to open any of it again, and this cannot be undone.')
+  assert.match(deleteFinalCopy([folder], { state: 'unknown' }).body, /“Laundry” and everything inside it\./)
+  assert.match(deleteFinalCopy([folder], counted(10_000, true)).body, /“Laundry” and everything inside it\./)
 })
 
 // ── Copy link (§9) ─────────────────────────────────────────────────────────

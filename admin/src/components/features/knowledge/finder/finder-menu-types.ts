@@ -8,6 +8,7 @@ import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import type { GetInfoTarget } from './GetInfoDialog'
 import type { FinderRowRename } from './RenameRow'
 import type { FinderMenuColumnRef, FinderMenuRowRef } from './finder-menu-target'
+import type { FinderRootRow } from './FinderRootColumn'
 
 /**
  * The shapes `useFinderMenus` hands out and takes in.
@@ -63,6 +64,8 @@ export type UseFinderMenusOptions = {
   onUnarchive?: (pageId: string, title: string) => void
   /** The rows selected in the active column; a menu on one of them acts on all. */
   selectedIds?: readonly string[]
+  /** Opens a root folder's row — the menu's Open on My Documents, a project, an agent or a space. */
+  onOpenRoot?: (row: FinderRootRow) => void
   /** Starts the inline "new folder" row in a folder the browser owns. */
   onNewFolderIn?: (parentPageId: string | null) => void
   /** Opens the hidden file input for this folder; the input lives with the host. */

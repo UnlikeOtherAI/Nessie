@@ -147,6 +147,9 @@ test('the heading quotes one item by name and counts the rest', () => {
   )
   assert.equal(moveToDialogTitle({ count: 2, crossRoot: false }), 'Move 2 items to…')
   assert.equal(moveToDialogTitle({ count: 2, crossRoot: true }), 'Move or copy 2 items…')
+  // One item is named rather than counted, so it never reads "1 items".
+  assert.equal(moveToDialogTitle({ count: 1, crossRoot: false, title: 'Plan' }), 'Move “Plan” to…')
+  assert.equal(moveToDialogTitle({ count: 1, crossRoot: true, title: 'Plan' }), 'Move or copy “Plan”…')
 })
 
 test('the sharing line is singular for one person and absent for none', () => {
