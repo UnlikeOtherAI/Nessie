@@ -4,7 +4,7 @@ The production goal remains active. No final PR, production promotion, signed
 candidate installation or positive native execution journey is established by
 this record. Source checkpoint reports retain their original verification limits.
 
-## Recorded checks, 8 November 2026
+## Recorded checks, 8–9 November 2026
 
 Host: Maxis, Windows 11, Node 24.19.0, pnpm 10.22.0. Compilers use at most
 5120 MiB and run serially; test runners use at most 512 MiB. The executor pin
@@ -19,8 +19,8 @@ combined qualification.
 | Server declaration boundary Turbo suite | 236 passed, zero skips | API and worker exports and transitive declarations; explicit browser-client and billing-protocol mappings |
 | Ordinary NodeNext composite consumer | Passed; 470 files, 77 contract declarations, zero dependency implementations | Full library checking, explicit rootDir, declaration emit and negative type fixtures |
 | Mounted gateway HTTP/RPC Turbo suite | 23 passed, zero skips | Real loopback WebSockets and original Effect client with synthetic broker bindings; multipart, ACK, interrupt, canonical-lease rejection and existing HTTP/ingress refusals |
-| Windows service `cargo check --locked` | Passed | Public `a8c282ad3d8666396262c2383391c6ce60eae88c`, including SYSTEM session host, provider homes and finite frame/effect producer |
-| Native helper `cargo check --locked` | Passed | Same public revision; original immutable serializer hook and installed journeys remain pending |
+| Windows service Cargo check/build | Passed, locked and serial | Includes SYSTEM session host, provider homes, finite frame/effect producer and native destination ownership/clearance through `f914883` |
+| Native helper Cargo check/build | Passed, locked and serial | Same destination checkpoint; signed installed journeys remain pending |
 | Translation lint | Passed in all seven locales | Integrated enrollment UI and catalog strings |
 | Navigation surface gate | Passed; seven regression tests, zero skips | 204 classified routes and existing route-action rules |
 | Prisma generation and migration deploy | Passed through 763 migrations | Dedicated local API database; includes `11000`–`11004` and immutable graph/environment-index secret-read identity `11005` |
@@ -32,14 +32,14 @@ combined qualification.
 | Retained-owner Turbo suite | 19 passed, zero skips | Honest legacy diagnostic exclusion plus actual retained-import authority/SQL fixtures |
 | Original native session authority Turbo suite | 19 passed, zero skips | Actual accepted starts/shares, UOA grant guard, epoch fencing, local viewer and selected-team cases |
 | Public signed-lane/effect Turbo suite | 23 passed, zero skips | Actual effect signatures, exact correlation, finite fragments, cold inspection ACK lifecycle and finite native HTTP fetch boundaries |
-| Executor runtime Turbo suite | 105 passed, zero skips | Real external state/writer, original selection, inspection cleanup, Codex encoder/write ACK, correlated native relay, shared secret-plan codec, terminal slots, selected original provider/factory refusals, persisted effect metadata, accepted initial-run/release relationships and actual conditional SQLite preclaims |
+| Executor runtime Turbo suite | 109 passed, zero skips | Real external state/writer, original selection, inspection cleanup, Codex encoder/write ACK, correlated native relay, shared secret-plan codec, terminal slots, selected original provider/factory refusals, persisted effect metadata, accepted initial-run/release relationships, conditional SQLite preclaims and destination metadata/refusal/drain boundaries |
 | Source-package publication | 11 package-source tests passed, zero skips; real Windows directory-lock recovery passed | Finite rename retries, previous/failed generation retention, rollback failure, provenance binding and real FILE_LIST_DIRECTORY share exclusion; no native executor build or installed custody claim |
 | Packaged-runtime/personal-inference Turbo suite | 63 passed, zero skips | Real copied host runtime/CLI, both licence layouts, missing-authorizer refusal and personal process fences |
 | Private assignment/lifecycle Turbo suite | 43 passed, zero skips | Actual isolated PostgreSQL after `11004`; deletion/placement invalidation, change-and-restore rejection, no-op/reprepare/token rotation and canonical owner/admin lifecycle authority |
 | Public private-assignment/byte Turbo suite | 42 passed, zero skips | Synthetic ChildProcess uses its actual pipe array; dedicated secret-delivery MAC/ACK boundary; byte-stream EOF remains separate from native positive clearance |
-| Windows common Cargo suite | 59 passed, zero ignored | Actual Windows schemas, signatures, custody/handles, permanent graph/index claim identity and original codec digests with ordered duplicate slots |
-| Windows service Cargo suite | 69 passed, zero ignored | Directory share-accounting repair, actual home/ancestor replacement denial, finite write deadlines and held-pin cleanup; fixture finishes unrelated ACL setup before sticky watches |
-| Native helper Cargo suite | 75 unit and five Job integration tests passed; zero ignored | Actual source/SQLite/ACL/namespace boundaries; fixtures restore the saved DACL directly and send valid strict requests at every replacement boundary |
+| Windows common Cargo suite | 61 passed, zero ignored | Actual Windows schemas, signatures, custody/handles, permanent graph/index claim identity, original codec digests, fixed destination layout and strict path-free local wire |
+| Windows service Cargo suite | 71 passed, zero ignored | Directory share-accounting repair, home/ancestor replacement denial, finite deadlines, destination file duplication and graph-process retirement/clearance |
+| Native helper Cargo suite | 78 unit and five Job integration tests passed; zero ignored | Actual source/SQLite/ACL/namespace boundaries plus exclusive destination writer, mutable pinned main DB, incompatible handles and hard-link refusal |
 | Selected Node runtime probe | Node 24.19.0 passed; installed Node 22.23.4 refused | Real SQLite denied-operation and transaction-state checks; no installation performed |
 | Admin typecheck | 18 tasks passed | Integrated enrollment, catalog WebMCP and original browser contracts through public `90297a9` |
 | Admin catalog/transport unit gate | 19 passed, zero skips | Canonical catalog and enrollment HTTP targets, uncertainty and retirement fences |
@@ -280,11 +280,55 @@ and the database remain at
 `D:/BuildArtifacts/nessie/t3-7a4698a9-verification/effect-claim-interface-rE9UCK`.
 The engine provenance SHA-256 is
 `72eeeac02b6a073d0029e097be5c95d67a02df47c95a2a4bf3eebbeffd7a76d1`.
-No native authority or provider was exercised. The native source-resource map
-still has no destination database/writer registration; no positive row receipt
-or recovery permit was invented to bridge that gap. Public
+No native authority or provider was exercised. At that checkpoint the native
+source-resource map had no destination database/writer registration; no positive
+row receipt or recovery permit was invented to bridge that gap. Public
 `d7a9be80e0990422107a4f5dec96040707aabd4e` records this interface probe and
 destination-custody audit; its change after `354cd5c` is documentation only.
+
+## Native destination ownership, 9 November 2026
+
+Public `f914883154099963d50c125e9568eab60d8f1d87` binds the fixed actual-token
+destination directory, native exclusive writer, journal and capture-stage file
+handles into the existing protected resource lifetime. The service issues the
+execution writer generation and graph acceptance checks its exact stage mapping.
+Original SQL opens in the native volume namespace after the file pins are held.
+On source loss or uncertain cleanup, the service retains its handle copies until
+the actual graph ends; creator/custody clearance joins that release.
+
+All six source/protocol/CLI build tasks passed, followed by a final CLI-only
+rebuild and 109 runtime cases with zero skips against those exact prerequisites.
+The common, service and native suites passed 61, 71 and 78 unit cases respectively,
+plus five native Job cases, all zero ignored. Both actual Windows debug binaries
+built with locked dependencies, one compiler at a time. Focused TypeScript lint,
+new Rust-file formatting, line caps and whitespace checks passed. The extraction
+manifest remains unchanged at 297 operations and combined `2b94d9362ec510c1e8ad32de5a011f3fc941da4998d5222169a860fba1206a4c`.
+
+The first full native run rejected an elevated fixture's Administrators-owned
+SQLite file. The fixture now stamps the actual user at file creation before
+opening SQLite. It does not relax strict native owner checks or reset watches;
+the production protected graph already requires a non-elevated owner.
+
+The direct package interface also passed a separate actual Windows handle probe:
+the original writer/Sqlite layer updated and read a database using its volume-GUID
+spelling while directory, exclusive-writer and main-file pins stayed live. A
+competing writer and directory rename refused; rename succeeded after release.
+The source revision, SQL files, JSON evidence and logs remain under
+`D:/BuildArtifacts/nessie/t3-7a4698a9-verification/destination-volume-61655e98-3b67-4cb7-801d-04fc6c2a4df5`.
+This fixture supplies no native/backend authority and starts no provider.
+
+The newly built unsigned helper's real `t3-execution-resource` entry refused an
+unprotected launch with exit 1 and `t3_source_resource_changed_or_unavailable`.
+Its SHA-256 is `92129f7e977194e0d47b364945f5a83861bf4ad07b7eba760d6333016d15016f`.
+Logs are `.artifacts/qualification/destination-{build,cli-final-build,runtime-tests,common-tests,service-final,native-final,service-build,native-build,unprotected-entry}.log`.
+
+No pending-row observation/signing producer, startup/recovery permit or provider
+success is implied by storage custody. Signed installed source enrollment,
+activation and production journeys remain unfinished; production `open` refuses.
+No migration changed and indexed executor `7bfc7da` remains unchanged.
+Public `20efd20c997d49db7bac276888b1e1212d67ae87` adds the probe record and a
+writer-generation ownership comment after the implementation checkpoint; no
+runtime behavior changed in that follow-up.
 
 ## Isolated database
 
