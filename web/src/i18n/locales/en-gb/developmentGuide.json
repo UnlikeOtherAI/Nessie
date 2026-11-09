@@ -57,7 +57,7 @@
       "Open the session from <strong>Active sessions</strong>. Its row says <strong>Needs approval</strong>, <strong>Has a question</strong> or <strong>Asks for a secret</strong>.",
       "Read the card: the exact command and folder, the files with <strong>Show the changes</strong>, or the question.",
       "Press one of the buttons the assistant offers. The card says when the computer has accepted your answer.",
-      "To steer instead, type in the message field and press <strong>Send</strong>. While an approval waits, sending declines it and gives the assistant your message as its next instruction."
+      "To steer instead, type in the message field and press <strong>Send</strong>. While an approval waits, the button reads <strong>Decline and send</strong>: it declines the request and gives the assistant your message as its next instruction."
     ],
     "headers": {
       "asks": "When it asks to",
