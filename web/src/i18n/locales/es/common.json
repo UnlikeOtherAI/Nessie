@@ -98,11 +98,7 @@
       "industries": "Sectores"
     },
     "documentation": {
-      "title": "Documentación",
-      "installation": "Instalación",
-      "api": "API",
-      "mcp": "MCP",
-      "executors": "Nessie Computer"
+      "title": "Documentación"
     },
     "why": {
       "title": "Por qué Nessie",
@@ -115,7 +111,16 @@
     "copyright": "© {{year}} UnlikeOtherAI."
   },
   "docs": {
-    "sidebar": "Documentación"
+    "sidebar": "Documentación",
+    "sections": {
+      "guides": "Usar Nessie",
+      "setup": "Configurar y conectar"
+    },
+    "search": {
+      "label": "Buscar en la documentación",
+      "placeholder": "Buscar en la documentación",
+      "noResults": "Nada en la documentación coincide con «{{query}}»."
+    }
   },
   "pages": {
     "sales": {

@@ -98,11 +98,7 @@
       "industries": "Industri"
     },
     "documentation": {
-      "title": "Dokumentasi",
-      "installation": "Instalasi",
-      "api": "API",
-      "mcp": "MCP",
-      "executors": "Nessie Computer"
+      "title": "Dokumentasi"
     },
     "why": {
       "title": "Mengapa Nessie",
@@ -115,7 +111,16 @@
     "copyright": "© {{year}} UnlikeOtherAI."
   },
   "docs": {
-    "sidebar": "Dokumentasi"
+    "sidebar": "Dokumentasi",
+    "sections": {
+      "guides": "Menggunakan Nessie",
+      "setup": "Penyiapan dan koneksi"
+    },
+    "search": {
+      "label": "Cari di dokumentasi",
+      "placeholder": "Cari di dokumentasi",
+      "noResults": "Tidak ada yang cocok dengan “{{query}}” di dokumentasi."
+    }
   },
   "pages": {
     "sales": {

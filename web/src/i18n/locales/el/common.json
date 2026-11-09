@@ -98,11 +98,7 @@
       "industries": "Κλάδοι"
     },
     "documentation": {
-      "title": "Τεκμηρίωση",
-      "installation": "Εγκατάσταση",
-      "api": "API",
-      "mcp": "MCP",
-      "executors": "Nessie Computer"
+      "title": "Τεκμηρίωση"
     },
     "why": {
       "title": "Γιατί το Nessie",
@@ -115,7 +111,16 @@
     "copyright": "© {{year}} UnlikeOtherAI."
   },
   "docs": {
-    "sidebar": "Τεκμηρίωση"
+    "sidebar": "Τεκμηρίωση",
+    "sections": {
+      "guides": "Χρήση του Nessie",
+      "setup": "Ρύθμιση και σύνδεση"
+    },
+    "search": {
+      "label": "Αναζήτηση στην τεκμηρίωση",
+      "placeholder": "Αναζήτηση στην τεκμηρίωση",
+      "noResults": "Τίποτα στην τεκμηρίωση δεν ταιριάζει με «{{query}}»."
+    }
   },
   "pages": {
     "sales": {

@@ -98,11 +98,7 @@
       "industries": "उद्योग"
     },
     "documentation": {
-      "title": "दस्तावेज़ीकरण",
-      "installation": "इंस्टॉलेशन",
-      "api": "API",
-      "mcp": "MCP",
-      "executors": "Nessie Computer"
+      "title": "दस्तावेज़ीकरण"
     },
     "why": {
       "title": "Nessie क्यों",
@@ -115,7 +111,16 @@
     "copyright": "© {{year}} UnlikeOtherAI."
   },
   "docs": {
-    "sidebar": "दस्तावेज़ीकरण"
+    "sidebar": "दस्तावेज़ीकरण",
+    "sections": {
+      "guides": "Nessie का उपयोग",
+      "setup": "सेटअप और कनेक्ट करें"
+    },
+    "search": {
+      "label": "दस्तावेज़ों में खोजें",
+      "placeholder": "दस्तावेज़ों में खोजें",
+      "noResults": "दस्तावेज़ों में “{{query}}” से मेल खाता कुछ नहीं मिला।"
+    }
   },
   "pages": {
     "sales": {

@@ -14,7 +14,7 @@ import { Wave } from '../home/wave'
 import { fill, useCopy, useNamespaces } from '../i18n/catalog'
 import { useLocale } from '../i18n/locale-context'
 import { LocalLink, localizePath } from '../i18n/paths'
-import { docsPages, type Page, type PageCopy } from './registry'
+import { DOCS_SECTIONS, docsPages, docsSectionOf, type Page, type PageCopy } from './registry'
 
 /**
  * A page is a place, so its tab and its description are part of it. The
@@ -57,26 +57,34 @@ const DocsSidebar = () => {
   const { pathname } = useLocation()
   const { code } = useLocale()
   const get = useNamespaces(['common'])
-  const label = get('common').docs.sidebar
+  const docs = get('common').docs
   return (
-    <nav aria-label={label} className="n-doc-side">
-      <span className="n-doc-side-title">{label}</span>
-      <ul>
-        {docsPages.map((page) => {
-          const here = localizePath(page.path, code) === pathname
-          return (
-            <li key={page.path}>
-              <LocalLink
-                aria-current={here ? 'page' : undefined}
-                className={here ? 'n-doc-side-link n-doc-side-link-on' : 'n-doc-side-link'}
-                to={page.path}
-              >
-                {page.copy(get).navLabel}
-              </LocalLink>
-            </li>
-          )
-        })}
-      </ul>
+    <nav aria-label={docs.sidebar} className="n-doc-side">
+      {DOCS_SECTIONS.map((section) => {
+        const sectionPages = docsPages.filter((page) => docsSectionOf(page) === section)
+        if (sectionPages.length === 0) return null
+        return (
+          <div className="n-doc-side-section" key={section}>
+            <span className="n-doc-side-title">{docs.sections[section]}</span>
+            <ul>
+              {sectionPages.map((page) => {
+                const here = localizePath(page.path, code) === pathname
+                return (
+                  <li key={page.path}>
+                    <LocalLink
+                      aria-current={here ? 'page' : undefined}
+                      className={here ? 'n-doc-side-link n-doc-side-link-on' : 'n-doc-side-link'}
+                      to={page.path}
+                    >
+                      {page.copy(get).navLabel}
+                    </LocalLink>
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
+        )
+      })}
     </nav>
   )
 }

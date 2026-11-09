@@ -98,11 +98,7 @@
       "industries": "Tegevusalad"
     },
     "documentation": {
-      "title": "Dokumentatsioon",
-      "installation": "Paigaldus",
-      "api": "API",
-      "mcp": "MCP",
-      "executors": "Nessie Computer"
+      "title": "Dokumentatsioon"
     },
     "why": {
       "title": "Miks Nessie",
@@ -115,7 +111,16 @@
     "copyright": "© {{year}} UnlikeOtherAI."
   },
   "docs": {
-    "sidebar": "Dokumentatsioon"
+    "sidebar": "Dokumentatsioon",
+    "sections": {
+      "guides": "Nessie kasutamine",
+      "setup": "Seadistamine ja ühendamine"
+    },
+    "search": {
+      "label": "Otsi dokumentatsioonist",
+      "placeholder": "Otsi dokumentatsioonist",
+      "noResults": "Dokumentatsioonis ei vasta miski otsingule „{{query}}“."
+    }
   },
   "pages": {
     "sales": {

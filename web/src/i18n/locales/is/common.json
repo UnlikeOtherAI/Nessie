@@ -98,11 +98,7 @@
       "industries": "Atvinnugreinar"
     },
     "documentation": {
-      "title": "Skjöl",
-      "installation": "Uppsetning",
-      "api": "API",
-      "mcp": "MCP",
-      "executors": "Nessie Computer"
+      "title": "Skjöl"
     },
     "why": {
       "title": "Af hverju Nessie",
@@ -115,7 +111,16 @@
     "copyright": "© {{year}} UnlikeOtherAI."
   },
   "docs": {
-    "sidebar": "Skjöl"
+    "sidebar": "Skjöl",
+    "sections": {
+      "guides": "Að nota Nessie",
+      "setup": "Uppsetning og tengingar"
+    },
+    "search": {
+      "label": "Leita í skjölunum",
+      "placeholder": "Leita í skjölunum",
+      "noResults": "Ekkert í skjölunum passar við „{{query}}“."
+    }
   },
   "pages": {
     "sales": {

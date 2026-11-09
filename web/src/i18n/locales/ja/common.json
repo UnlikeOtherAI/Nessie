@@ -98,11 +98,7 @@
       "industries": "業種別"
     },
     "documentation": {
-      "title": "ドキュメント",
-      "installation": "インストール",
-      "api": "API",
-      "mcp": "MCP",
-      "executors": "Nessie Computer"
+      "title": "ドキュメント"
     },
     "why": {
       "title": "Nessieを選ぶ理由",
@@ -115,7 +111,16 @@
     "copyright": "© {{year}} UnlikeOtherAI."
   },
   "docs": {
-    "sidebar": "ドキュメント"
+    "sidebar": "ドキュメント",
+    "sections": {
+      "guides": "Nessie の使い方",
+      "setup": "セットアップと接続"
+    },
+    "search": {
+      "label": "ドキュメントを検索",
+      "placeholder": "ドキュメントを検索",
+      "noResults": "ドキュメントに「{{query}}」に一致するものはありません。"
+    }
   },
   "pages": {
     "sales": {
