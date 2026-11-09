@@ -123,6 +123,7 @@ export const registerPhoneCallRoutes = (app: FastifyInstance, deps: RouteDeps, s
       })
       if (call.dispatchState !== 'pending') return { id: call.id, state: call.dispatchState }
       await configurePhoneVoiceGrants({ prisma: deps.prisma, sms, actor, numberId: body.numberId,
+        assuranceResolver: deps.uoaAssuranceResolver,
         teamId: actor.tenant.teamId!, outboundDestination: body.to })
       const paid = await admitPaidPhoneCall({ prisma: deps.prisma, call,
         identity: deps.ledgerIdentity, resolveModel })

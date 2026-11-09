@@ -30,7 +30,8 @@ export const registerSmsTeamAgentRoutes = (app: FastifyInstance, context: SmsAdm
     if (actor.tenant.teamId !== params.teamId) {
       sendApiError(reply, 404, 'NOT_FOUND', 'Number unavailable'); return null
     }
-    const access = await resolveSelectedTeamManagement(deps.prisma, actor)
+    const access = await resolveSelectedTeamManagement(deps.prisma, actor,
+      { assuranceResolver: deps.uoaAssuranceResolver })
     if (!access.canManageTeam || !access.isTeamMember || access.teamId !== params.teamId) {
       sendApiError(reply, 404, 'NOT_FOUND', 'Number unavailable'); return null
     }
@@ -61,11 +62,13 @@ export const registerSmsTeamAgentRoutes = (app: FastifyInstance, context: SmsAdm
         numberId: selected.params.id, teamId: selected.params.teamId,
         revision: body.revision, agentId: body.agentId, allowed: body.allowed,
         authorizeTeamManagement: async () => {
-          const access = await resolveSelectedTeamManagement(deps.prisma, selected.actor)
+          const access = await resolveSelectedTeamManagement(deps.prisma, selected.actor,
+            { assuranceResolver: deps.uoaAssuranceResolver })
           return access.isTeamMember && access.canManageTeam && access.teamId === selected.params.teamId
         },
       })
       await configurePhoneVoiceGrants({ prisma: deps.prisma, sms, actor: selected.actor,
+        assuranceResolver: deps.uoaAssuranceResolver,
         numberId: selected.params.id, teamId: selected.params.teamId })
       return { id: selected.params.id }
     })
@@ -104,13 +107,15 @@ export const registerSmsTeamAgentRoutes = (app: FastifyInstance, context: SmsAdm
         numberId: selected.params.id, teamId: selected.params.teamId,
         revision: body.revision, ownerSubject: body.ownerSubject, authorizeOwner,
         authorizeTeamManagement: async () => {
-          const access = await resolveSelectedTeamManagement(deps.prisma, selected.actor)
+          const access = await resolveSelectedTeamManagement(deps.prisma, selected.actor,
+            { assuranceResolver: deps.uoaAssuranceResolver })
           return access.isTeamMember && access.canManageTeam && access.teamId === selected.params.teamId
         },
       })
       // Reassignment turns calling off in the same number revision. Retire the
       // previous owner's grant and remove Twilio's VoiceUrl before returning.
       await configurePhoneVoiceGrants({ prisma: deps.prisma, sms, actor: selected.actor,
+        assuranceResolver: deps.uoaAssuranceResolver,
         numberId: selected.params.id, teamId: selected.params.teamId })
       return { id: selected.params.id }
     })
@@ -194,12 +199,14 @@ export const registerSmsTeamAgentRoutes = (app: FastifyInstance, context: SmsAdm
       if (agentId && body.prepaidConsent) {
         const machine = createUoaSmsRuntime()
         if (!machine) throw new SmsDomainError('PREPAID_UNAVAILABLE', 503)
-        prepaid = { machine, billing: createUoaSmsBilling(await createUoaBillingClient(deps.prisma, actor,
+        prepaid = { machine, assuranceResolver: deps.uoaAssuranceResolver,
+          billing: createUoaSmsBilling(await createUoaBillingClient(deps.prisma, actor,
           { assuranceResolver: deps.uoaAssuranceResolver }),
           actor.tenant.organizationId) }
       }
       const authorize: NonNullable<Parameters<typeof setCommsEndpointAgentAccess>[1]['authorize']> = async (tx) => {
-        const live = await resolveSelectedTeamManagement(deps.prisma, actor)
+        const live = await resolveSelectedTeamManagement(deps.prisma, actor,
+      { assuranceResolver: deps.uoaAssuranceResolver })
         if (!live.isTeamMember || !live.canManageTeam || live.teamId !== params.teamId) return false
         const current = await tx.smsAllocation.findFirst({ where: {
           id: allocation.id, endedAt: null, number: { revision: body.revision,
