@@ -4,6 +4,51 @@ The production goal remains active. No final PR, production promotion, signed
 candidate installation or positive native execution journey is established by
 this record. Source checkpoint reports retain their original verification limits.
 
+## Original Claude SDK consumer, 9 November 2026
+
+Public `d4c2d25268287f9f76c43be8fc59e8db6a66a1f5` includes the original SDK
+capture implementation `c3a0ab7` and the package lock/cache correction. The
+machine-only `/claude-sdk` export reuses pinned SDK `0.3.316` query/encoder/parser
+code; its package identifies Claude Code as `2.1.316`. The original T3 runner,
+admitted native launch/frame owner and full host activation remain unbound.
+Production `open` still refuses.
+
+On Maxis, Node 24.19.0, pnpm 10.22.0 and TypeScript 5.9.3, the final focused
+Turbo invocation completed all four tasks without a cached build: strict source
+package production, 15 SDK checks and 13 engine checks, with zero skips. The
+SDK's strict normal subpath consumer retains the exact original `Query` type.
+The ordinary composite engine consumer remains 470 files, 77 contract
+declarations and zero dependency implementations. SDK declaration checking
+records 506 inputs. Compilers stayed at 5120 MiB; test runners at 512 MiB.
+
+The actual package entry was exercised with a real Node echo subprocess:
+Unicode/client composition, capture before queue, delayed native acknowledgment,
+actual write order, foreign/replayed tokens, byte bounds, cancellation during
+startup/write/input take, retained clearance failure and stderr drainage. A
+stderr regression failed against an earlier generated transport; the corrected
+fresh build passes, and fixture children now have a ten-second failure deadline.
+This is SDK interface verification, not a Claude CLI, SYSTEM/Job custody,
+signed installed launch, native association or production journey.
+
+The public lock is now an explicit build/typecheck input. The ordinary engine
+test checks its exact provenance digest and nested SDK outputs; final built
+provenance matches the committed lock. All three locks parse and omit the eight
+optional SDK CLI packages. Public/standalone frozen preparation and the private
+script-disabled frozen install passed. Existing private dependency versions and
+peer bindings were retained. The eight scoped private-package preparation
+canaries passed, and real identity/memory/agent/learning declaration outputs
+were restored without running their lifecycle hooks.
+
+Scoped source/fixture lint, the new capture guide's Markdown lint, line caps
+and whitespace passed. The other touched documents retain 82 Markdownlint
+findings from their baselines, with zero new findings. The repository-wide
+Markdown structure gate still reports
+18 existing violations in unchanged files: the 1255-line focused-gates index
+and missing chapter links in the coding-session plan overview. This gate remains
+unqualified until those are repaired. No new PostgreSQL, native, browser, install
+or production verification ran for this tranche. The indexed executor pin
+remains `7bfc7da24ecc5908004c367e6f21121ad3c83bd8`.
+
 ## Recorded checks, 8–9 November 2026
 
 Host: Maxis, Windows 11, Node 24.19.0, pnpm 10.22.0. Compilers use at most
