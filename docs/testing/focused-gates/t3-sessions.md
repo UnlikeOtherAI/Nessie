@@ -678,6 +678,14 @@ package-interface activation probe must refuse that missing owner before SQL or
 provider construction. These tests establish no enrolled positive recovery
 authority; see the [lifecycle contract](../../../executor/docs/t3-lifecycle-authority.md).
 
+The delegated-task cases use the shared original recovery loop, real keyed
+thread locks and real SQLite writes with synthetic selected inputs. SQL selection
+and completion failures must remain failures; a failing child must interrupt and
+join another child's transaction and leave its inserted row rolled back. Check
+ordinary child/delivery selection, rolled-back terminal runs and retained defects
+and cancellation. Single-task restart recovery must share the typed error boundary.
+These cases are in both the full runtime and focused lifecycle gates.
+
 The runtime gate also calls the actual original recovery service over SQLite,
 event sink and outbox with synthetic settings/projection inputs. Unavailable
 settings must refuse before any recovery selection or write. Selected projection

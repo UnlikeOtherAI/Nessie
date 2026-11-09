@@ -4,6 +4,36 @@ The production goal remains active. No final PR, production promotion, signed
 candidate installation or positive native execution journey is established by
 this record. Source checkpoint reports retain their original verification limits.
 
+## Delegated recovery failure propagation, 9 November 2026
+
+The original orchestrator and startup now share one delegated-recovery loop.
+Original selection, keyed thread locks, completion refresh and concurrency stay
+intact. Failed selection, child finalization and completion writes remain typed
+failures. The nested question dismissal and individual restart recovery also
+retain failure. Defects and interruption keep their original causes, and failed
+parallel work interrupts and joins its siblings before return. No recovery or
+provider permission is introduced.
+
+On Maxis/Windows 11, Node 24.19.0, TypeScript 5.9.3 and pnpm 10.22.0, one combined
+root build passed 15 tasks, compiling the original source and both public/private
+consumers. The initial full runtime run passed 225 cases and failed one new
+fixture assertion because actual SQLite rows have null prototypes. The assertion
+now compares the selected IDs. All five new cases passed a filtered lifecycle
+rerun; its nine other passing entries are file containers, not executed cases.
+The unaffected full-run results were reused; the full runtime gate was not rerun
+after this test-only fix. Engine and combined-source gates each passed 14 cases,
+zero skips. No build repeated after the fixture correction.
+
+The tests use actual original recovery, keyed locks and SQLite transactions,
+with synthetic selected read inputs and write callbacks. They prove retained SQL
+failure, joined concurrent rollback, completion refusal, ordinary selection and
+defect/cancellation handling. They do not establish enrolled mutation authority.
+Logs remain under
+`C:\Users\ondre\.local\state\nessie-verification\t3-7a4698a9\delegated-recovery-20261109`.
+Native and database implementations were unchanged and their prior checks were
+reused. No signed install, provider activation or production journey ran. The
+remaining real lifecycle owners and host/entry composition are still unfinished.
+
 ## Finite complete-shell admission, 9 November 2026
 
 The complete legacy-shell action now has enrolled native preparation, current
