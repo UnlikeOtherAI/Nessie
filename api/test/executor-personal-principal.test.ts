@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import { loadConfig } from '@nessie/config'
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { resolvePublicOrigin } from '../src/lib/public-origin.js'
 import { assertExecutorPersonalOrigin } from '../src/services/executor-personal-origin.js'
 import { resolveExecutorPersonalPrincipal } from '../src/services/executor-personal-principal.js'
@@ -43,7 +44,7 @@ const principalFixture = (uoaSub: string | null, boundTeam: boolean) => {
       pairingOwnerUserId: userId, pairingTeamId: teamId }) },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     user: { findUnique: async () => ({ uoaSub, tokenVersion: 0 }) },
-    team: { findFirst: async () => ({ externalOrgId: boundTeam ? 'uoa-org' : null,
+    team: { findFirst: async () => ({ id: teamId, externalOrgId: boundTeam ? 'uoa-org' : null,
       externalTeamId: boundTeam ? 'uoa-team' : null }) },
     teamMember: { findFirst: async () => { membershipReads += 1; return { userId } } },
   } as unknown as PrismaClient
@@ -67,4 +68,29 @@ test('a bound team never falls back to mirror membership, while genuinely unboun
   const principal = await resolveExecutorPersonalPrincipal(unbound.prisma, input)
   assert.equal(principal.ownerSubject, `local:${userId}`)
   assert.equal(unbound.reads(), 2)
+})
+
+// 9 November: a Mac paired to a UOA-bound team stores the UOA team id, and the
+// principal passed it on, so the plan never matched the agents' local team.
+test('a UOA-bound computer names the local team, whichever team id its pairing stored', async () => {
+  const uoaIdentity = { subject: 'uoa-subject', organizationId: 'uoa-org', teamId: 'uoa-team', tokenVersion: 3,
+    assuranceCredentialId: '00000000-0000-4000-8000-000000000005' }
+  const prisma = {
+    $transaction: async () => { throw new Error('Fixture uses read-only client only') },
+    $queryRaw: async () => [],
+    executor: { findFirst: async () => ({ activeConnectionEpoch: 1n, machinePublicKey: null, organizationId: orgId,
+      pairingOwnerUserId: userId, pairingTeamId: 'uoa-team', pairingUoaIdentity: uoaIdentity }) },
+    organization: { findUnique: async () => ({ externalOrgId: 'uoa-org' }) },
+    user: { findUnique: async () => ({ uoaSub: 'uoa-subject', tokenVersion: 0 }) },
+    team: { findFirst: async () => ({ id: teamId, externalTeamId: 'uoa-team' }) },
+  } as unknown as PrismaClient
+  const humanAuthority = {
+    prepare: async () => ({ decision: { status: 'allowed' }, receipt: {} }),
+    consume: async () => ({ status: 'allowed' }),
+  } as unknown as HumanAuthorityAdmission
+  const principal = await resolveExecutorPersonalPrincipal(prisma, {
+    executorId, connectionEpoch: '1', serverOrigin: 'http://127.0.0.1:5454', config,
+  }, { humanAuthority })
+  assert.equal(principal.teamId, teamId)
+  assert.equal(principal.ownerSubject, 'uoa-subject')
 })
