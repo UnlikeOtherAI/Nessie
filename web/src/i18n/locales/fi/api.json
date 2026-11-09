@@ -1,7 +1,7 @@
 {
   "what": {
     "heading": "Mitä API on",
-    "oneApi": "Nessiessä on yksi HTTP-rajapinta. Hallintasovellus, macOS- ja iOS-asiakkaat sekä etäsuorittimen daemon ovat kaikki tavallisia tämän rajapinnan asiakkaita, eikä niiden tekemiseen ole mitään muuta reittiä. Kyseessä on JSON-rajapinta, joka toimii Fastify-palvelimen päällä. Se ei ole GraphQL, eikä sillä ole erillistä ”julkista” osajoukkoa: rajapinta, jota omat skriptisi kutsuvat, on sama, jota tuote itse kutsuu.",
+    "oneApi": "Nessiellä on yksi HTTP-API. Hallinnan web-sovellus, macOS- ja iOS-asiakkaat sekä Nessie Computer ovat kaikki tavallisia sen asiakkaita, eikä mikään, mitä ne voivat tehdä, ole saavutettavissa muuta kautta. Se on JSON-API Fastify-palvelimen päällä, se ei ole GraphQL, eikä sillä ole erillistä ”julkista” osajoukkoa: pinta, jota omat skriptisi kutsuvat, on se, jota tuote kutsuu.",
     "versioning": "Polussa ei ole versiosegmenttiä. Jokainen reitti on polun <code>/api</code> alla, paitsi sisääntuleva MCP-päätepiste <code>POST /mcp</code> ja muutama <code>/.well-known/</code>-löytöasiakirja. Yhteensopivuus hoidetaan lisäämällä vain kenttiä, joten asiakas, joka ohittaa tuntemattomat kentät, toimii edelleen."
   },
   "baseUrl": {
@@ -127,8 +127,8 @@
         "family": "Kustannukset ja käyttö"
       },
       "executors": {
-        "covers": "Koneet, joilla agentit työskentelevät, niiden ympäristöt ja daemonin parituskanava.",
-        "family": "Suorittimet"
+        "covers": "Tietokoneet, joilla agentit työskentelevät, niiden ympäristöt ja kanava, jonka kautta Nessie Computer yhdistyy.",
+        "family": "Tietokoneet"
       },
       "health": {
         "covers": "Elinkelpoisuus ja valmius, molemmat julkisia. <code>/api/health/ready</code> tarkistaa myös tietokannan.",
@@ -151,7 +151,7 @@
         "family": "Projektit ja taulut"
       },
       "runs": {
-        "covers": "Käynnissä olevat agenttiajot: peruutus, jatkaminen, uudelleenkäynnistys ja sitominen suorittimeen.",
+        "covers": "Käynnissä olevat agenttiajot: peruuta, jatka, käynnistä uudelleen, sido tietokoneeseen.",
         "family": "Ajot"
       },
       "search": {

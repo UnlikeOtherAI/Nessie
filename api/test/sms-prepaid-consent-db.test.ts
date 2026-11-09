@@ -29,6 +29,7 @@ for (const scenario of ['hold_only', 'grant_only', 'retirement_wins', 'membershi
         revision: number.revision, idempotencyKey: randomUUID(), reserveCredits: scenario === 'hold_only' ? '20' : null,
         authorizeAgent: scenario !== 'hold_only',
       }, {
+        assuranceResolver: async () => 'fixture-assurance',
         machine: { revokeGrant: async () => { revoked++ }, retireStanding: async () => { retired++ } },
         billing: { subject: { organizationId: 'fixture-uoa-org', teamId: 'fixture-uoa-team', userId: 'fixture-uoa-user', tokenVersion: 7 },
           standingHold: async (resource, captured, credits) => {

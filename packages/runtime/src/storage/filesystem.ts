@@ -4,7 +4,7 @@ import { dirname, isAbsolute, normalize, resolve, sep } from 'node:path'
 import { pipeline } from 'node:stream/promises'
 import type { Readable } from 'node:stream'
 
-import { type PutStreamOptions, byteCounter, StreamingStorage } from './base.js'
+import { type PutStreamOptions, type StorageByteRange, byteCounter, StreamingStorage } from './base.js'
 
 // Reject keys that would escape the storage base directory (path traversal).
 const resolveSafePath = (baseDir: string, key: string): string => {
@@ -42,7 +42,7 @@ export class FilesystemStorage extends StreamingStorage {
     return { bytesWritten: counter.bytes }
   }
 
-  async getStream(key: string): Promise<Readable | null> {
+  async getStream(key: string, range?: StorageByteRange): Promise<Readable | null> {
     const fullPath = resolveSafePath(this.baseDir, key)
     try {
       await stat(fullPath)
@@ -52,7 +52,7 @@ export class FilesystemStorage extends StreamingStorage {
       }
       throw error
     }
-    return createReadStream(fullPath)
+    return createReadStream(fullPath, range)
   }
 
   async delete(key: string): Promise<void> {

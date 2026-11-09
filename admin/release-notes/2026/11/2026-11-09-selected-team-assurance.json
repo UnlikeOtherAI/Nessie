@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Languages & translation settings load again",
+  "changes": [
+    "Admin › Clients › Languages & translation no longer fails with \"Translation settings could not be loaded\" for people signed in through UnlikeOtherAI.",
+    "The same team-permission check also stopped failing on phone number administration, SMS agent assignment and prepaid consent, phone calls, and the Personal Assistant telephone voice."
+  ]
+}

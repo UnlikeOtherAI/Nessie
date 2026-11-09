@@ -46,7 +46,7 @@
     },
     "tools": {
       "heading": "Dhënia e një mjeti një agjenti",
-      "projection": "Lidhja e një serveri nuk ua jep mjetet e tij askujt. Kur instalohet një instancë, Nessie e provon dhe e projekton çdo mjet që reklamon në regjistrin e mjeteve, dhe kjo është ajo që admin-i shfaq te <code>/admin/advanced/tools</code> — mjetet e integruara, mjetet MCP, mjetet e paketave dhe mjetet e ekzekutuesit në një listë të vetme, secila me burimin dhe statusin e vet.",
+      "projection": "Lidhja e një serveri nuk ua jep mjetet e tij askujt. Kur instalohet një instancë, Nessie e provon dhe e projekton çdo mjet që reklamon në regjistrin e mjeteve, dhe kjo është ajo që admin-i shfaq te <code>/admin/advanced/tools</code> — mjetet e integruara, mjetet MCP, mjetet e paketave dhe mjetet e kompjuterit në një listë të vetme, secila me burimin dhe statusin e vet.",
       "status": "Një mjet i projektuar ka një nga tre statuset: <code>active</code>, <code>pending_review</code> ose <code>disabled</code>. Mjetet nga një instalim me fushëveprim të përbashkët vijnë si <code>pending_review</code> dhe duhet të miratohen në atë faqe përpara se një agjent t'i shohë; mjetet nga instalimi juaj me fushëveprim <code>user</code> janë aktive menjëherë, sepse i vetmi person i ekspozuar jeni ju. Rishikimi është i përsëritur, jo një ceremoni e njëhershme: nëse një provë e mëvonshme gjen që përshkrimi ose skema e një mjeti është zhvendosur, ai kthehet në <code>pending_review</code> dhe pushon së qeni i ofruar derisa dikush ta shikojë ndryshimin.",
       "whoMayCall": "Cilët agjentë mund ta thërrasin pastaj një mjet aktiv vendoset në dy mënyra:",
       "callItems": [

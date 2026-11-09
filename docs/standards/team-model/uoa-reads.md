@@ -30,3 +30,11 @@ shows the count; it reads the counts on its own (`useTeamMemberCounts`,
 nested under the roster query family so a roster write recounts) and keeps
 the shell's list for everything else. Other bound teams' counts stay `null`,
 and an unbound team's count is its `TeamMember` rows.
+
+## Coalesced-read source guard
+
+The runtime `test:identity-ci-correction` gate checks callers of the exact
+`/org/me` endpoint, including query strings. Child routes have separate request
+semantics: `POST /org/me/kelpie/session` issues a scoped credential and must not
+be converted into a coalesced directory read. The source guard distinguishes
+those paths and keeps the existing reader allow-list unchanged.

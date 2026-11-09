@@ -218,6 +218,16 @@ test('partial browser image contexts carry the shared session producer preparati
   }
 });
 
+test('admin archive and numbering entrypoints rebuild only the admin image', () => {
+  for (const file of ['infrastructure/docker/publish-admin-archive.sh', 'infrastructure/docker/number-admin-release.sh']) {
+    const scope = scopesForFiles([file]);
+    assert.equal(scope.image_admin, true, file);
+    for (const key of ['image_app', 'image_web', 'desktop', 'windows_native', 'smoke']) {
+      assert.equal(scope[key], false, `${file}: ${key}`);
+    }
+  }
+});
+
 test('main scope uses a successful ancestor of its own workflow, leaving failed changes in the diff', () => {
   const run = (id, extra = {}) => ({ id, conclusion: 'success', event: 'push', head_branch: 'main',
     path: '.github/workflows/ci.yml', head_repository: { full_name: 'UnlikeOtherAI/Nessie' },
@@ -239,5 +249,17 @@ test('docs-only and admin-only main diffs leave native jobs off', () => {
     const scope = scopesForFiles(files);
     assert.equal(scope.desktop, false);
     assert.equal(scope.windows_native, false);
+  }
+});
+
+test('the embedded browser SDK rebuilds its Windows consumer without Linux or server images', () => {
+  for (const file of ['vendor/kelpie', 'native/kelpie/windows/main.cpp', 'scripts/prepare-kelpie-windows.ps1']) {
+    const scope = scopesForFiles([file]);
+    assert.equal(scope.windows_native, true, file);
+    for (const key of ['desktop', 'image_app', 'image_admin', 'image_web']) assert.equal(scope[key], false, key);
+    assert.deepEqual(filterNativeInputs([file], () => null, () => null, 'linux'), []);
+  }
+  for (const file of ['native/kelpie/apple/NessieKelpieSession.swift', 'scripts/prepare-kelpie-apple.sh']) {
+    assert.equal(scopesForFiles([file]).windows_native, false, file);
   }
 });

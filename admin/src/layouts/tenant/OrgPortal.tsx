@@ -113,9 +113,12 @@ export const OrgPortal = ({
       {!signedIn ? (
         <TenantSignInButton signInOrigin={signInOrigin} />
       ) : teams.length === 0 ? (
-        <p className="max-w-sm text-center text-sm text-[color:var(--tx3)]">
-          {t('tenantPortal.noTeams', { name: organisation.name })}
-        </p>
+        <div className="grid justify-items-center gap-4">
+          <p className="max-w-sm text-center text-sm text-[color:var(--tx3)]">
+            {t('tenantPortal.noTeams', { name: organisation.name })}
+          </p>
+          <TenantSignInButton signInOrigin={signInOrigin} chooseTeam={Boolean(signInOrigin)} />
+        </div>
       ) : (
         <div className="grid justify-items-center gap-3">
         <ul className="flex flex-wrap items-stretch justify-center gap-3">

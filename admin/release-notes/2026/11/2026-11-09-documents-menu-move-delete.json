@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "title": "Docs: safer folder deletes and a Move to picker that looks like the Docs menu",
+  "changes": [
+    "Deleting a folder that holds two or more items, or several items at once, now asks twice. The second question says you are deleting everything inside, for everyone.",
+    "Deleting one document or file, an empty folder, or a folder with a single item still asks once: “Are you sure you want to delete this file?”",
+    "Move to… shows My Documents, Projects, Agents and Spaces under the same headings and pictures as the Docs menu, with folders that open and close. The folder the item is in now starts open and is marked.",
+    "Right-click, long press or “⋯” on an agent’s documents in the Docs menu now opens its menu, and Open on any top-level folder in that menu opens it.",
+    "Moving one item names it in the title instead of saying “1 items”."
+  ],
+  "pullRequest": 1669
+}

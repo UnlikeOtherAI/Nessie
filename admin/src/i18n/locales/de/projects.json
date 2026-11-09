@@ -135,7 +135,7 @@
       "board": "Boards",
       "dashboards": "Dashboards",
       "docs": "Dokumente",
-      "executors": "Ausführungsumgebungen",
+      "executors": "Computer",
       "insights": "Einblicke",
       "settings": "Einstellungen",
       "channels": "Kanäle",
@@ -623,6 +623,9 @@
     "projectManagerError": "Der Projektmanager konnte nicht geöffnet werden. Versuchen Sie es erneut."
   },
   "projectSettings": {
+    "navigationShortcutLimit": "Entferne eine andere Projektverknüpfung in diesem Team, um diese hinzuzufügen.",
+    "navigationShortcut": "Zur Seitenleiste/Tableiste hinzufügen",
+    "navigationShortcutError": "Die Verknüpfung konnte nicht gespeichert werden. Bitte erneut versuchen.",
     "permission": "Nur Projektmitglieder sowie Organisationsinhaber oder -administratoren können die Einstellungen ändern.",
     "sections": "Projekt-Einstellungsbereiche",
     "fields": "Felder",
@@ -921,12 +924,12 @@
     "startSprint": "Starte einen Sprint mit Start- und Enddatum, um den Burndown zu sehen."
   },
   "executors": {
-    "share": "Executor teilen",
-    "description": "Mit diesem Projekt oder dem ganzen Team geteilte Executors. Öffne einen Executor, um Agenten und Freigaben zu verwalten.",
-    "title": "Projekt-Executors",
-    "loadError": "Projekt-Executors konnten nicht geladen werden.",
-    "loading": "Executors werden geladen…",
-    "empty": "Für dieses Projekt ist kein Executor freigegeben. Teile ihn über den Tab „Berechtigungen“ des Executors."
+    "share": "Computer teilen",
+    "description": "Mit diesem Projekt oder dem ganzen Team geteilte Computer. Öffnen Sie einen, um seine Agenten und Freigaben zu verwalten.",
+    "title": "Projekt-Computer",
+    "loadError": "Die Computer des Projekts konnten nicht geladen werden.",
+    "loading": "Computer werden geladen…",
+    "empty": "Für dieses Projekt ist kein Computer freigegeben. Teilen Sie einen über seinen Tab „Personen“."
   },
   "index": {
     "loadFailed": "Projekte konnten nicht geladen werden.",

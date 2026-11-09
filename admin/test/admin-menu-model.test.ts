@@ -136,6 +136,23 @@ test('a page is a link with its name and its mark from the library', () => {
   }
 })
 
+test('Super users sits directly below Advanced and owns selection for its nested pages', () => {
+  const viewer = { ...owner, isSuperAdmin: true }
+  const homes = (pathname: string) => rows(group(admin({ viewer, pathname }), 'admin-homes'))
+  const listed = homes('/admin/advanced/super-users')
+  const index = listed.findIndex(item => item.id === 'admin-home-advanced')
+  assert.deepEqual([listed[index + 1]?.label, listed[index + 1]?.to],
+    ['Super users', '/admin/advanced/super-users'])
+  for (const path of ['/admin/advanced/super-users', '/admin/advanced/access-rules',
+    '/admin/advanced/skills/one/pages/two', '/admin/advanced/tool-feedback/report']) {
+    assert.deepEqual(homes(path).filter(item => item.selection === 'current').map(item => item.id),
+      ['admin-home-superUsers'], path)
+  }
+  assert.deepEqual(homes('/admin/advanced/tools/tool').filter(item => item.selection === 'current').map(item => item.id),
+    ['admin-home-advanced'])
+  assert.equal(rows(group(admin(), 'admin-homes')).some(item => item.id === 'admin-home-superUsers'), false)
+})
+
 test('a page stays current on everything beneath it', () => {
   const current = (pathname: string) =>
     admin({ pathname }).groups.flatMap(rows).filter((held) => held.selection === 'current')
@@ -200,14 +217,14 @@ test('Your settings is one list under a title that does not fold', () => {
   assert.equal(rows(group(superuserModel, 'settings')).some((item) => item.to === '/settings/hubspot'), false)
 })
 
-test('Usage is offered only where the billing service answers for this person', () => {
+test('Personal settings never expose a member financial projection', () => {
   const t = i18n.getFixedT('en-GB', 'shell')
   const paths = (billingAvailable: boolean) =>
     rows(group(buildSettingsMenuModel({ pathname: '/settings', t, viewer: { billingAvailable } }), 'settings'))
       .map((held) => held.to)
 
   assert.equal(paths(false).includes('/settings/usage'), false)
-  assert.equal(paths(true).includes('/settings/usage'), true)
+  assert.equal(paths(true).includes('/settings/usage'), false)
 })
 
 test('a settings page stays current on the records opened from it', () => {
@@ -254,12 +271,14 @@ test('Admin route groups use vertical home doorways and preserve only true scope
           // A destination whose content is a section of the home itself is
           // not also a row under it.
           : section.items.filter((item) => item.path !== home.path && !item.embeddedInHome
+            && (item.parentPath ?? home.path) === home.path
             && (item.visibleTo ? item.visibleTo(viewer) : !item.organizationAdminOnly
               || viewer.isOwner || viewer.isAdmin)).map((item) => item.path),
         `${section.id} home links must match the visible nav destinations`)
       for (const destination of links?.destinations ?? []) {
-        assert.equal(getAdminHomeDoorways(destination.path, viewer), null,
-          `${destination.path} must not render its own siblings again`)
+        const nested = getAdminHomeDoorways(destination.path, viewer)
+        assert.ok((nested?.destinations ?? []).every((item) => item.parentPath === destination.path),
+          `${destination.path} may render only its own nested destinations`)
       }
     }
   }

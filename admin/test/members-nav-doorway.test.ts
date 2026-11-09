@@ -25,6 +25,14 @@ const navItem = (path: string) => {
 }
 
 const peopleItem = () => navItem('/admin/people')
+
+test('UOA team readers reach the billing home without organisation management authority', () => {
+  const reader = viewer({ isUoaSession: true, canReadTeamUsage: true, canManageBilling: false })
+  assert.equal(isAdminNavItemVisible(navItem('/admin/billing'), reader), true)
+  assert.equal(isAdminNavItemVisible(navItem('/admin/billing'), viewer({ isAdmin: true })), false)
+  assert.equal(isAdminNavItemVisible(navItem('/admin/usage'), reader), false)
+})
+
 const peopleGroup = () => {
   const group = ADMIN_NAV.find((entry) => entry.id === 'people')
   assert.ok(group, 'no People nav group')
@@ -98,7 +106,7 @@ test('a current UOA billing manager can reach credit limits without a local admi
 })
 
 test('organisation destinations keep their existing entitlement gates under content headings', () => {
-  const admin = viewer({ canManageOrganization: true, isAdmin: true })
+  const admin = viewer({ canManageOrganization: true, isAdmin: true, canManageBilling: true })
   const organisationPaths = new Set([
     '/admin/people', '/admin/overview', '/admin/teams', '/admin/organisation', '/admin/models',
     '/admin/connections', '/admin/keys', '/admin/usage', '/admin/billing', '/admin/security',
@@ -114,7 +122,7 @@ test('organisation destinations keep their existing entitlement gates under cont
       '/admin/overview', '/admin/teams', '/admin/organisation', '/admin/models',
     ],
   )
-  const owner = viewer({ canManageOrganization: true, isOwner: true })
+  const owner = viewer({ canManageOrganization: true, isOwner: true, canManageBilling: true })
   assert.deepEqual(
     visibleOrganisationPaths(owner),
     [

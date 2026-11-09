@@ -117,7 +117,13 @@
     "hint": "Connexions à Claude Code et Codex sur cet ordinateur.",
     "program": {
       "claude": "Claude Code",
-      "codex": "Codex"
+      "codex": "Codex",
+      "kimi": "Kimi",
+      "grok": "Grok sur le Web",
+      "grok_build": "Grok Build",
+      "cursor": "Cursor",
+      "antigravity": "Antigravity",
+      "opencode": "OpenCode Go"
     }
   },
   "chat": {
@@ -316,5 +322,83 @@
     "body": "{{title}} · {{computer}}",
     "open": "Ouvrir la session",
     "turnEnded": "{{program}} attend votre prochain message"
+  },
+  "dashboard": {
+    "title": "Tableau des ordinateurs",
+    "layout": "Disposition du tableau",
+    "accounts": "Quotas des comptes",
+    "left": "restants",
+    "allowance": "Quota restant",
+    "up": "Actif depuis {{days}} j {{hours}} h",
+    "cores": "Cœurs : {{value}}",
+    "load": "charge {{value}}",
+    "vram": "VRAM",
+    "capacity": "{{used}} / {{total}} GiB",
+    "free": "{{value}} GiB libres",
+    "history": "Utilisation du CPU et du GPU sur 60 secondes",
+    "noProcesses": "Aucune donnée sur les processus.",
+    "privateAccounts": "Seule la personne qui a connecté un ordinateur peut voir les quotas de ses comptes.",
+    "resetDue": "Réinitialisation attendue",
+    "resetIn": "Réinitialisation dans",
+    "accountStale": "Dernier relevé du compte : {{time}}",
+    "ci": "Échecs CI",
+    "ciNoComputers": "Aucun ordinateur connecté. Connectez un ordinateur pour voir ses vérifications GitHub ici.",
+    "ciLoadFailed": "Impossible de charger les vérifications GitHub.",
+    "ciPullRequests": "Pull requests",
+    "ciWaiting": "En attente des données GitHub.",
+    "ciClear": "Aucun contrôle en échec signalé.",
+    "ciIncomplete": "Certaines données GitHub sont indisponibles.",
+    "ciTruncated": "Seules les 30 dernières pull requests ont été vérifiées.",
+    "ciChecked": "GitHub vérifié {{time}}",
+    "layouts": {
+      "1a": "Jauges",
+      "1b": "Barres",
+      "1c": "Historique"
+    },
+    "state": {
+      "live": "En direct",
+      "connecting": "Connexion…",
+      "offline": "Ne répond pas",
+      "unavailable": "En attente des données système",
+      "stale": "Dernier relevé",
+      "error": "Impossible de charger les relevés"
+    },
+    "ciState": {
+      "signed_out": "Connectez-vous à GitHub sur l’ordinateur pour voir les contrôles en échec.",
+      "not_installed": "GitHub CLI n’est pas installé sur cet ordinateur.",
+      "unavailable": "Les données GitHub sont indisponibles."
+    },
+    "duration": {
+      "days": "{{days}} j {{hours}} h",
+      "hours": "{{hours}} h {{minutes}} min",
+      "minutes": "{{minutes}} min {{seconds}} s"
+    },
+    "quotaLoading": "Lecture des quotas des comptes…",
+    "noAccounts": "Aucune donnée de compte pour le moment. Connectez-vous à vos applications de programmation sur un ordinateur connecté.",
+    "accountsUnavailable": "Impossible de charger les données des comptes.",
+    "grokSource": "Ouvrez l’application SysMon sur {{computer}} et connectez-vous à Grok pour lire les limites du site.",
+    "back": "Retour aux ordinateurs",
+    "resetCredits": "Réinitialisations disponibles : {{count}}",
+    "accountsIncomplete": "Certaines données de compte n’ont pas pu être affichées. Vérifiez la configuration des fournisseurs sur vos ordinateurs.",
+    "cursorWindows": {
+      "totalPercentUsed": "Global",
+      "autoPercentUsed": "Modèles Cursor",
+      "apiPercentUsed": "Autres modèles"
+    },
+    "connectBody": "Consultez le CPU, la mémoire et le disque de chaque ordinateur, ainsi que les quotas restants de vos forfaits Claude, Codex et autres services d’IA.",
+    "accessDenied": "Vous n’avez pas accès aux mesures de {{computers}}.",
+    "readingsFailed": "Impossible de charger les mesures de {{computers}}.",
+    "accountsDenied": "Vous n’avez pas accès à ces données de compte.",
+    "accountsOffline": "Les quotas des comptes reviendront lorsque vos ordinateurs se reconnecteront.",
+    "accountsOfflineComputer": "Les quotas des comptes reviendront lorsque {{computer}} se reconnectera.",
+    "privateComputer": "Seule la personne qui a connecté {{computer}} peut voir les quotas de ses comptes.",
+    "offlineNumbers": "{{computer}} ne répond pas ; les chiffres proviennent de la dernière mesure {{time}}.",
+    "offlineComputer": "{{computer}} ne répond pas. Les mesures reviendront après sa reconnexion.",
+    "lastReading": "Dernière mesure {{time}}",
+    "accountUnnamed": "Nom du compte indisponible",
+    "accountUnknown": "Compte inconnu · affiché par ordinateur",
+    "windowResetsIn": "{{window}} · réinitialisation dans",
+    "accountReadFailed": "Impossible de lire les limites de {{program}} sur {{computer}}. Connectez-vous sur cet ordinateur et réessayez.",
+    "connectTitle": "Connectez un ordinateur pour voir ses mesures"
   }
 }

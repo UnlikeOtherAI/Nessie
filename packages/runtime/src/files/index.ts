@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { Readable } from 'node:stream'
 import { lockAttachmentOwnershipInTransaction } from '@nessie/db'
 
 import type { Attachment, PrismaClient } from '@prisma/client'
@@ -330,12 +331,18 @@ export const createFileService = (deps: {
     return attachment && attachment.organizationId === organizationId ? attachment : null
   }
 
-  const openStream: FileService['openStream'] = async (attachmentId, organizationId) => {
+  const openStream: FileService['openStream'] = async (attachmentId, organizationId, range) => {
     const attachment = await readOwnAttachment(attachmentId, organizationId)
     if (!attachment) {
       return null
     }
-    const stream = await storage.getStream(attachment.storageKey)
+    if (range && (!Number.isSafeInteger(range.start) || !Number.isSafeInteger(range.end)
+      || range.start < 0 || range.end < range.start)) throw new RangeError('Invalid attachment byte range')
+    if (range && BigInt(range.start) >= attachment.sizeBytes) {
+      return { stream: Readable.from([]), attachment }
+    }
+    const stream = await storage.getStream(attachment.storageKey,
+      range ? { start: range.start, end: Math.min(range.end, Number(attachment.sizeBytes) - 1) } : undefined)
     if (!stream) {
       return null
     }

@@ -1,7 +1,7 @@
 {
   "what": {
     "heading": "Kas yra API",
-    "oneApi": "Nessie turi vieną HTTP API. Administravimo žiniatinklio programa, macOS ir iOS klientai bei nuotolinio vykdytojo fono tarnyba yra įprasti jo klientai, ir nieko, ką jie gali daryti, nepasieksite kitu būdu. Tai JSON API, veikianti per Fastify serverį; tai ne GraphQL, ir jis neturi atskiro „viešo“ poaibio: sąsaja, kurią kviečia jūsų skriptai, yra ta pati, kurią kviečia produktas.",
+    "oneApi": "Nessie turi vieną HTTP API. Administravimo žiniatinklio programa, macOS ir iOS klientai bei Nessie Computer yra įprasti jo klientai, ir nieko, ką jie gali daryti, nepasiekiama kitu būdu. Tai JSON API, veikianti per Fastify serverį; tai ne GraphQL, ir ji neturi atskiro „viešo“ poaibio: sąsaja, kurią kviečia jūsų skriptai, yra ta pati, kurią kviečia produktas.",
     "versioning": "Kelyje versijos segmento nėra. Visi maršrutai yra po <code>/api</code>, išskyrus gaunamą MCP galinį tašką <code>POST /mcp</code> ir keletą <code>/.well-known/</code> atradimo dokumentų. Suderinamumas užtikrinamas tik nuolat pridedant laukus, todėl klientas, kuris ignoruoja tai, ko neatpažįsta, toliau veikia."
   },
   "baseUrl": {
@@ -127,8 +127,8 @@
         "family": "Sąnaudos ir naudojimas"
       },
       "executors": {
-        "covers": "Mašinos, kuriose dirba agentai, jų aplinkos ir vykdytojo susiejimo kanalas.",
-        "family": "Vykdytojai"
+        "covers": "Kompiuteriai, kuriais dirba agentai, jų aplinkos ir kanalas, per kurį jungiasi Nessie Computer.",
+        "family": "Kompiuteriai"
       },
       "health": {
         "covers": "Gyvybingumas ir parengtis, abu vieši. <code>/api/health/ready</code> taip pat tikrina duomenų bazę.",
@@ -151,7 +151,7 @@
         "family": "Projektai ir lentos"
       },
       "runs": {
-        "covers": "Gyvi agentų paleidimai: atšaukti, tęsti, paleisti iš naujo, susieti su vykdytoju.",
+        "covers": "Veikiantys agentų paleidimai: atšaukti, tęsti, paleisti iš naujo, susieti su kompiuteriu.",
         "family": "Paleidimai"
       },
       "search": {

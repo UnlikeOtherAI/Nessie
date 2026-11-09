@@ -1390,6 +1390,7 @@ model User {
   userAlerts                            UserAlert[]
   newsletterSubscriberAlertPreferences NewsletterSubscriberAlertPreference[]
   billingAttentionReconciliations       BillingAttentionReconciliation[]
+  billingOrganizationAttentionReconciliations BillingOrganizationAttentionReconciliation[]
   disclosureGrants                      DisclosureGrant[]
   scopeDisclosureGrants                 ScopeDisclosureGrant[]
   messageDisclosureSources              MessageDisclosureSource[]
@@ -1723,6 +1724,7 @@ model Organization {
   messageTemplates MessageTemplate[]
   outreachBatches OutreachBatch[]
   outreachSettings OutreachSettings[]
+  outboxRequests OutboxRequest[]
   newsletterAssets NewsletterAsset[]
   newsletterSignupForms NewsletterSignupForm[]
   newsletterSignups NewsletterSignup[]
@@ -1796,6 +1798,7 @@ model Organization {
   userStatuses                          UserStatus[]
   userAlerts                            UserAlert[]
   billingAttentionReconciliations       BillingAttentionReconciliation[]
+  billingOrganizationAttentionReconciliations BillingOrganizationAttentionReconciliation[]
   feedback                              Feedback[]
   favorites                             Favorite[]
   productAccountLinks                   ProductAccountLink[]
@@ -3024,6 +3027,7 @@ model Team {
   messageTemplates MessageTemplate[]
   outreachBatches OutreachBatch[]
   outreachSettings OutreachSettings?
+  outboxRequests OutboxRequest[]
   newsletterAssets NewsletterAsset[]
   newsletterSignupForms NewsletterSignupForm[]
   newsletterSignups NewsletterSignup[]
@@ -3517,6 +3521,21 @@ model BillingAttentionReconciliation {
 
   @@id([organizationId, teamId, userId])
   @@map("billing_attention_reconciliations")
+}
+
+/// Orders organisation billing notifications across selected teams and API
+/// instances. This is a delivery fence, never a financial or membership store.
+model BillingOrganizationAttentionReconciliation {
+  organizationId String   @map("organization_id") @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  generation     BigInt   @default(0)
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade, map: "billing_org_attention_organization_fkey")
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade, map: "billing_org_attention_user_fkey")
+
+  @@id([organizationId, userId])
+  @@map("billing_organization_attention_reconciliations")
 }
 
 // A scoped notification entitlement, including UOA members who have never
@@ -4256,6 +4275,7 @@ model Agent {
   newsletterDefaultFor NewsletterSettings[] @relation("NewsletterSettingsAgent")
   newsletterLists NewsletterListAgent[] @relation("NewsletterListAgent")
   outreachBatchesProposed OutreachBatch[] @relation("OutreachBatchProposer")
+  outboxRequests OutboxRequest[] @relation("OutboxRequestAgent")
 
   @@unique([organizationId, id])
   @@unique([organizationId, systemSlug])
@@ -7487,6 +7507,7 @@ model ToolCall {
   run               Run              @relation(fields: [runId], references: [id], onDelete: Cascade)
   executorBinding   ExecutorBinding? @relation(fields: [executorBindingId], references: [id], onDelete: SetNull)
   executorCommand   ExecutorCommand?
+  kelpiePresentation KelpiePresentation?
 
   // The only reader (agents.ts buildToolCallTimeline) always filters by runId
   // (plus agentId) and orders by startedAt — served by [runId, startedAt]. The
@@ -7573,6 +7594,11 @@ model Executor {
   nextBindingFence       BigInt                          @default(0) @map("next_binding_fence")
   lastSeenAt             DateTime?                       @map("last_seen_at")
   statusDetail           String?                         @map("status_detail")
+  /// Set while the computer's owner has paused this team on the computer
+  /// itself (heartbeat `ownerPaused`): from the first paused heartbeat until
+  /// the first one without it. The computer's own decision, never written by a
+  /// person in Nessie, and distinct from the `paused` status ("Turned off").
+  ownerPausedAt          DateTime?                       @map("owner_paused_at")
   /// Set when a person deletes the executor. A removed executor is always
   /// revoked too, so every revoked-status guard still refuses it; the row
   /// stays because run bindings, leases and audit history point at it, and
@@ -8474,6 +8500,9 @@ model ExecutorFolderSync {
   humanAuthority             Json?     @map("human_authority")
   /// `basename(root)` only; a host path never leaves the machine.
   rootLabel                  String?   @map("root_label")
+  /// Retired: sync mirrors every document the owner can read, sensitive and
+  /// restricted included. Nothing reads or writes it; it stays only because
+  /// dropping a column is deploy-incompatible (docs/deployment/redeploying.md).
   includeSensitive           Boolean   @default(true) @map("include_sensitive")
   /// The last `FolderSyncReport`, held deletes included.
   lastReport                 Json?     @map("last_report")
@@ -14217,6 +14246,7 @@ model CommsEndpoint {
   websiteChat CommsWebsiteChatWidget?
   websiteChatVisitors CommsWebsiteChatVisitor[]
   outreachBatches OutreachBatch[]
+  outboxItems OutboxItem[]
 
   @@unique([organizationId, provider, externalAccountId])
   // Target of the composite key that pins a service to its endpoint's team.
@@ -16861,6 +16891,99 @@ model OutreachSettings {
   @@map("outreach_settings")
 }
 
+/// What a person asked an agent to prepare messages for (docs/standards/clients-outbox.md).
+/// The request card in its conversation points here; its items wait in the Outbox.
+model OutboxRequest {
+  id                String   @id @default(uuid()) @db.Uuid
+  organizationId    String   @map("organization_id") @db.Uuid
+  teamId            String   @map("team_id") @db.Uuid
+  agentId           String   @map("agent_id") @db.Uuid
+  title             String
+  /// The live person whose turn the request was made on; null for a run nobody was live in.
+  requestedByUserId String?  @map("requested_by_user_id") @db.Uuid
+  /// The conversation the request came from, where its card is and a sent-back note is answered.
+  threadId          String?  @map("thread_id") @db.Uuid
+  cardMessageId     String?  @map("card_message_id") @db.Uuid
+  createdInRunId    String?  @map("created_in_run_id") @db.Uuid
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team         Team         @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  agent        Agent        @relation("OutboxRequestAgent", fields: [agentId], references: [id], onDelete: Cascade)
+  items        OutboxItem[]
+
+  @@unique([createdInRunId, title])
+  @@index([organizationId, teamId, createdAt])
+  @@map("outbox_requests")
+}
+
+/// One message an agent prepared for one person, waiting for a person to send,
+/// schedule, send back or skip. Sent through the channel's own first-message
+/// sender under `sendKey`, which becomes the `CommsMessage.clientRequestId`.
+model OutboxItem {
+  id                String    @id @default(uuid()) @db.Uuid
+  organizationId    String    @map("organization_id") @db.Uuid
+  teamId            String    @map("team_id") @db.Uuid
+  requestId         String    @map("request_id") @db.Uuid
+  endpointId        String    @map("endpoint_id") @db.Uuid
+  /// email | sms
+  channel           String
+  /// to_review | scheduled | with_agent | sending | sent | skipped
+  status            String    @default("to_review")
+  revision          Int       @default(0)
+  /// E.164 or lowercased email.
+  recipientAddress  String    @map("recipient_address")
+  recipientName     String    @map("recipient_name")
+  recipientBusiness String?   @map("recipient_business")
+  recipientRole     String?   @map("recipient_role")
+  reason            String
+  findings          Json      @default("[]") @db.JsonB
+  evidence          Json      @default("[]") @db.JsonB
+  agentSubject      String?   @map("agent_subject")
+  agentBody         String    @map("agent_body")
+  subject           String?
+  body              String
+  suggestedSendAt   DateTime? @map("suggested_send_at")
+  rewrittenAt       DateTime? @map("rewritten_at")
+  sentBackNote      String?   @map("sent_back_note")
+  sentBackAt        DateTime? @map("sent_back_at")
+  sentBackByUserId  String?   @map("sent_back_by_user_id") @db.Uuid
+  /// The person's note in the request's conversation; the orchestrator wakes the preparing agent from it.
+  sentBackMessageId String?   @map("sent_back_message_id") @db.Uuid
+  scheduledFor      DateTime? @map("scheduled_for")
+  scheduledByUserId String?   @map("scheduled_by_user_id") @db.Uuid
+  /// One scheduling act; a job carrying another is stale.
+  scheduleId        String?   @map("schedule_id") @db.Uuid
+  /// The scheduler's captured original authority (captureSavedActorAuthority).
+  scheduleAuthority Json?     @map("schedule_authority") @db.JsonB
+  sendKey           String?   @unique @map("send_key") @db.Uuid
+  claimedAt         DateTime? @map("claimed_at")
+  sendingByUserId   String?   @map("sending_by_user_id") @db.Uuid
+  sentAt            DateTime? @map("sent_at")
+  sentByUserId      String?   @map("sent_by_user_id") @db.Uuid
+  messageId         String?   @unique @map("message_id") @db.Uuid
+  conversationId    String?   @map("conversation_id") @db.Uuid
+  skippedAt         DateTime? @map("skipped_at")
+  skippedByUserId   String?   @map("skipped_by_user_id") @db.Uuid
+  failureCode       String?   @map("failure_code")
+  failedAt          DateTime? @map("failed_at")
+  preparedInRunId   String?   @map("prepared_in_run_id") @db.Uuid
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+
+  request  OutboxRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  endpoint CommsEndpoint @relation(fields: [endpointId], references: [id], onDelete: Cascade)
+
+  @@unique([requestId, recipientAddress])
+  @@index([organizationId, teamId, status, createdAt])
+  @@index([requestId, status])
+  @@index([status, scheduledFor])
+  @@index([conversationId])
+  @@index([sentBackMessageId])
+  @@map("outbox_items")
+}
+
 /// A proof-of-work challenge a public form's submit spent, by the challenge's
 /// own signature: one spent is refused the next time, until it would have
 /// expired anyway and the sweep forgets it. No form is named: every public
@@ -17297,4 +17420,23 @@ model ExecutorSessionAction {
 
   @@index([executorId, state, expiresAt])
   @@map("executor_session_actions")
+}
+
+model KelpiePresentation {
+  id String @id @map("tool_call_id") @db.Uuid
+  runId String @map("run_id") @db.Uuid
+  threadId String @map("thread_id") @db.Uuid
+  teamId String @map("team_id") @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  requesterUserId String @map("requester_user_id") @db.Uuid
+  ownerIssuer String @map("owner_issuer")
+  ownerSubject String @map("owner_subject")
+  clientId String @map("client_id") @db.Uuid
+  deviceId String? @map("device_id") @db.Uuid
+  status String @default("pending")
+  expiresAt DateTime @map("expires_at")
+  toolCall ToolCall @relation(fields: [id], references: [id], onDelete: Cascade)
+
+  @@index([requesterUserId, teamId, threadId, clientId, expiresAt], map: "kelpie_presentation_client_expiry")
+  @@map("kelpie_presentations")
 }

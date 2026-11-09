@@ -1,4 +1,5 @@
 import { registerTeamDirectoryRoutes } from './team-directory.js'
+import { registerTeamArchiveRoutes } from './team-archive.js'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { resolvePageLimit } from '@nessie/schemas'
@@ -84,6 +85,7 @@ export const registerTeamRoutes = (
   const renameOnUnlikeOtherAI = createTeamIdentityRelay(prisma, rosterDeps)
 
   registerTeamDirectoryRoutes(app, deps)
+  registerTeamArchiveRoutes(app, deps, rosterDeps)
 
   app.post('/api/teams/:teamId/members', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)

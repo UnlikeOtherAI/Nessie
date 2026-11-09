@@ -25,7 +25,6 @@ import {
 import { folderSyncError } from './folder-sync-errors.js'
 import {
   describePage,
-  effectiveIncludeSensitive,
   listMirroredSpaces,
   mirroredPageWhere,
   readMirroredPages,
@@ -103,7 +102,7 @@ const readChanges = async (
   if (named.length > 0 && mirroredIds.length > 0) {
     const readable = await readMirroredPages(prisma, deps, {
       viewer: input.viewer,
-      where: { organizationId, id: { in: named }, ...mirroredPageWhere(mirroredIds, mirrored.includeSensitive) },
+      where: { organizationId, id: { in: named }, ...mirroredPageWhere(mirroredIds) },
     })
     for (const page of readable.pages) {
       pages.push(await describePage(prisma, deps, page, mirrored.spaces.get(page.record.spaceId)!))
@@ -111,8 +110,8 @@ const readChanges = async (
   }
   const present = new Set(pages.map((page) => page.id))
   return {
-    // A row about a page the owner cannot read now (a restricted or
-    // agent-private page in a mirrored space, a version they may not see)
+    // A row about a page the owner cannot read now (an agent-private page
+    // in a mirrored space, a version they may not see)
     // names it by id only: its title and place stay out, as in the Finder.
     changes: rows.map((row) => (row.pageId === null || present.has(row.pageId)
       ? row
@@ -198,10 +197,7 @@ export const pullFolderSyncChanges = async (
   const read = async (sync: ExecutorFolderSync, viewer: SpaceViewer) => readChanges(prisma, deps, {
     organizationId,
     viewer,
-    mirrored: await listMirroredSpaces(prisma, {
-      organizationId, ownerUserId: sync.ownerUserId, viewer,
-      includeSensitive: await effectiveIncludeSensitive(prisma, sync),
-    }),
+    mirrored: await listMirroredSpaces(prisma, { organizationId, ownerUserId: sync.ownerUserId, viewer }),
     cursors: body.cursors,
   })
   const first = await read(admission.sync, admission.viewer)
@@ -220,7 +216,7 @@ export const pullFolderSyncChanges = async (
     stopped: async () => (await row())?.status !== 'live',
   })
   // Up to 25 s passed: the answer is read as the owner may read now — the
-  // row's status, the live authority, the spaces and sensitive setting anew.
+  // row's status, the live authority, and the spaces anew.
   const sync = await row()
   if (!sync) throw folderSyncError('NOT_REQUESTED', 'Turn sync on for this computer first.')
   assertFolderSyncStatusAdmits(sync)

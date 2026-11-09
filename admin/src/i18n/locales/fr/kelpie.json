@@ -1,5 +1,5 @@
 {
-  "browsers": "Vos navigateurs Kelpie",
+  "browsers": "Vos navigateurs",
   "browser": "Navigateur",
   "action": "Action",
   "empty": "Ouvrez Kelpie et connectez-vous avec le même compte.",
@@ -21,7 +21,7 @@
   "actionFailed": "Impossible de terminer cette action. Réessayez.",
   "disconnectBody": "Ce navigateur cessera d’accepter du travail de Nessie. Le travail en cours sera arrêté.",
   "cancel": "Annuler",
-  "choose": "Choisir votre navigateur Kelpie",
+  "choose": "Choisir un navigateur",
   "choiceHelp": "Choisissez le navigateur pour vos messages dans cette conversation. L’agent peut contrôler ses onglets visibles ; l’extraction locale nécessite un modèle texte prêt.",
   "clear": "Effacer le choix du navigateur",
   "conversationActivity": "Activité dans cette conversation",
@@ -36,7 +36,7 @@
   },
   "status": {
     "ready": "Prêt",
-    "paused": "En pause dans Kelpie",
+    "paused": "En pause",
     "signed_out": "Déconnecté du compte",
     "offline": "Hors ligne",
     "revoked": "Déconnecté"
@@ -64,5 +64,11 @@
     "extract": "Extraire avec l’IA locale"
   },
   "allow": "Autoriser la connexion",
-  "allowNamed": "Autoriser la connexion de {{name}}"
+  "allowNamed": "Autoriser la connexion de {{name}}",
+  "openBrowser": "Ouvrir le navigateur sur cet appareil",
+  "openingBrowser": "Ouverture du navigateur…",
+  "openFailed": "Impossible d’ouvrir le navigateur. Réessayez.",
+  "nativeEmpty": "Ouvrez le navigateur sur cet appareil. Votre assistant peut utiliser ses onglets.",
+  "signOutFailed": "Déconnexion impossible. Réessayez depuis le menu du compte. Accès au navigateur interrompu.",
+  "nativeIntro": "Utilisez le navigateur de cet appareil ou choisissez un autre navigateur connecté. Vous seul pouvez voir cette liste. L’activité appartient à l’équipe sélectionnée."
 }

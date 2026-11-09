@@ -1,14 +1,15 @@
 {
   "loadingTeam": "Načítání týmu…",
   "tenantPortal": {
-    "noTeams": "Jste přihlášeni, ale nejste členem žádného týmu v organizaci {{name}}. Požádejte někoho z organizace o pozvání.",
+    "noTeams": "V organizaci {{name}} nemáte k dispozici žádné týmy. Pokud ji spravujete, vytvořte tým a pokračujte.",
     "openingTeam": "Otevírání vašeho týmu…",
     "addressUnavailable": "Tuto adresu nelze otevřít s vaším současným přihlášením.",
     "openNessie": "Otevřít Nessie",
     "tryAgain": "Zkusit znovu",
     "signIn": "Přihlásit se",
     "signInToOpen": "Přihlaste se a otevřete tento tým v Nessie.",
-    "openFailed": "Tento tým se nepodařilo otevřít. Zkuste to za chvíli znovu."
+    "openFailed": "Tento tým se nepodařilo otevřít. Zkuste to za chvíli znovu.",
+    "chooseOrCreateTeam": "Vybrat nebo vytvořit tým"
   },
   "navigation": {
     "comms": "Klienti",
@@ -36,7 +37,7 @@
       "agentStore": "Obchod s agenty",
       "agentStoreReview": "Kontrola obchodu s agenty",
       "backAgents": "Zpět na agenty",
-      "backExecutors": "Zpět na vykonavatele",
+      "backExecutors": "Zpět na Počítače",
       "backTools": "Zpět na nástroje",
       "backTriggers": "Zpět na spouštěče",
       "backWorkflows": "Zpět na pracovní postupy",
@@ -81,7 +82,9 @@
       "backContactForms": "Zpět na kontaktní formuláře",
       "backTemplates": "Zpět na šablony",
       "backOutreach": "Zpět na Oslovení",
-      "backFinance": "Zpět do Financí"
+      "backOutbox": "Zpět na K odeslání",
+      "backFinance": "Zpět do Financí",
+      "superUsers": "Superuživatelé"
     },
     "projectsRail": "Projekty",
     "helpAndFeedback": "Nápověda a zpětná vazba",
@@ -152,7 +155,7 @@
       "taskSets": "Sady úkolů",
       "triggers": "Spouštěče",
       "tools": "Nástroje",
-      "executors": "Executors",
+      "executors": "Počítače",
       "apps": "Aplikace",
       "settings": "Nastavení",
       "secrets": "Tajné údaje",
@@ -192,6 +195,7 @@
         "phoneNumbers": "Telefonní čísla",
         "emailAddresses": "E-mailové adresy",
         "advanced": "Pokročilé",
+        "superUsers": "Superuživatelé",
         "appearance": "Vzhled"
       },
       "agentsHome": {
@@ -232,13 +236,15 @@
         "phoneNumbers": "Telefonní čísla",
         "emailAddresses": "E-mailové adresy",
         "skills": "Dovednosti",
-        "toolFeedback": "Zpětná vazba k systémovým nástrojům"
+        "toolFeedback": "Zpětná vazba k systémovým nástrojům",
+        "danger": "Nebezpečí",
+        "superUsers": "Superuživatelé"
       },
       "scopeLabel": "Rozsah",
       "moreInSection": "Další v této oblasti",
       "doorways": {
-        "billingTitle": "Fakturace a provoz",
-        "billingDescription": "Vyberte osobní využití, organizační kredity a fakturaci nebo provozní využití.",
+        "billingTitle": "Fakturace a využití",
+        "billingDescription": "Spravujte fakturaci organizace nebo nastavte limity využití.",
         "connectionsTitle": "Aplikace a připojení",
         "connectionsDescription": "Spravujte dostupné aplikace, osobní účty a firemní připojení.",
         "preferencesTitle": "Profil a komunikace",
@@ -305,7 +311,7 @@
     "insights": "Přehledy",
     "docs": "Dokumenty",
     "dashboards": "Řídicí panely",
-    "executors": "Executory",
+    "executors": "Počítače",
     "settings": "Nastavení",
     "withCount": "{{label}} ({{total}})",
     "collapseBoards": "Sbalit nástěnky",

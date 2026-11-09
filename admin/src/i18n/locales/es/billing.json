@@ -1,6 +1,6 @@
 {
   "title": "Créditos y facturación",
-  "signInRequired": "Inicia sesión para ver los créditos del equipo",
+  "signInRequired": "Inicia sesión para ver la facturación de la organización.",
   "checkout": {
     "title": "Pago",
     "cancelled": "Ha vuelto del pago. Estamos comprobando su estado.",
@@ -66,18 +66,19 @@
     "yourUsageTeamTotals": "Tu uso y los totales del equipo",
     "summary": "{{added}} añadidos · {{used}} usados · {{pending}} pendientes",
     "attention": {
-      "low_credits": "Al equipo le quedan pocos créditos.",
-      "credits_exhausted": "El equipo se ha quedado sin créditos.",
-      "payment_action_required": "Hay que revisar el pago del equipo.",
-      "card_expired": "La tarjeta de pago del equipo ha caducado.",
+      "low_credits": "A la organización le quedan pocos créditos.",
+      "credits_exhausted": "La organización se ha quedado sin créditos.",
+      "payment_action_required": "Un pago requiere tu atención.",
+      "card_expired": "La tarjeta de pago de la organización ha caducado.",
       "auto_top_up_paused": "La recarga automática se ha detenido."
     },
     "fundingRequestSending": "Enviando…",
     "fundingRequestDelivered": "Se lo hemos dicho al responsable de facturación.",
-    "fundingRequestNotDelivered": "No se pudo entregar el aviso. Contacta con el administrador del equipo.",
+    "fundingRequestNotDelivered": "No pudimos contactar con los administradores de facturación. Inténtalo de nuevo o avísales directamente.",
     "fundingRequestFailed": "No se pudo enviar la solicitud. Inténtalo de nuevo.",
     "about": "unos {{credits}} créditos",
-    "askForCredits": "Pedir créditos"
+    "askForCredits": "Pedir créditos",
+    "reviewUpdatedOptions": "Revisar las opciones actualizadas"
   },
   "buy": {
     "redirecting": "Redirigiendo…",
@@ -135,7 +136,8 @@
     "keep": "Mantener complemento",
     "confirming": "Confirmando…",
     "confirmCancellation": "Confirmar cancelación",
-    "capabilityUnavailable": "No se puede acceder al servicio de facturación, así que no se pueden mostrar los créditos, planes ni complementos."
+    "capabilityUnavailable": "No se puede acceder al servicio de facturación, así que no se pueden mostrar los créditos, planes ni complementos.",
+    "forTeam": "Complementos para {{name}}"
   },
   "details": {
     "thisApp": "Esta aplicación",
@@ -263,7 +265,7 @@
   "cycles": {
     "view": "Ver ciclos de facturación",
     "title": "Ciclos de facturación",
-    "intro": "Cargos mensuales y documentos del equipo seleccionado.",
+    "intro": "Cargos mensuales y documentos de todos los equipos de esta organización.",
     "managerOnly": "Solo los responsables de facturación pueden ver los ciclos de facturación.",
     "loading": "Cargando ciclos de facturación…",
     "allCycles": "Todos los ciclos",
@@ -271,7 +273,7 @@
     "retry": "Intentar de nuevo",
     "empty": "Aún no hay ciclos de facturación disponibles.",
     "organisation": "Suscripción de la organización",
-    "team": "Equipo seleccionado",
+    "team": "Facturación anterior del equipo",
     "openPreview": "Abrir vista previa",
     "pendingReconciliation": "Calculando el uso",
     "finalized": "Cerrado",
@@ -311,9 +313,11 @@
     "customerCreditDue": "Crédito pendiente para el cliente {{amount}}"
   },
   "invoices": {
+    "pendingReconciliation": "El historial de facturas se está conciliando. La lista completa aún no está disponible.",
+    "refreshHistory": "Actualizar historial",
     "view": "Facturas y pagos",
     "title": "Facturas y pagos",
-    "intro": "Cargos reales y facturas legales del equipo seleccionado. El uso y los saldos de créditos están en los ciclos de facturación.",
+    "intro": "Cargos y facturas de todos los equipos de esta organización. El uso y los saldos de créditos están en los periodos de facturación.",
     "managerOnly": "Solo los responsables de facturación pueden ver las facturas.",
     "month": "Mes del cargo",
     "all": "Todas las facturas",
@@ -369,7 +373,7 @@
     "unavailable": "No podemos comprobar el acceso a facturación ahora.",
     "retry": "Intentar de nuevo",
     "back": "Volver al trabajo",
-    "smsCreditsNotSent": "Mensaje no enviado: tu equipo no tenía suficientes créditos.",
+    "smsCreditsNotSent": "Mensaje no enviado: tu organización no tenía suficientes créditos.",
     "smsBillingNotSent": "Mensaje no enviado: no se pudo confirmar la facturación. Vuelve a intentarlo o contacta con el servicio de asistencia.",
     "smsManagerNext": "Añade créditos y vuelve a enviar el mensaje.",
     "smsMemberNext": "Pide al responsable de facturación que añada créditos y vuelve a enviar el mensaje.",
@@ -406,5 +410,26 @@
     "BILLING_CONTEXT_REQUIRED": "Estas opciones de pago ya no son válidas. Revisa las opciones actualizadas e inténtalo de nuevo.",
     "BILLING_CONTEXT_STALE": "Estas opciones de pago ya no son válidas. Revisa las opciones actualizadas e inténtalo de nuevo.",
     "BILLING_CONTEXT_INVALID": "Estas opciones de pago ya no son válidas. Revisa las opciones actualizadas e inténtalo de nuevo."
+  },
+  "overview": {
+    "billToday": "Gasto hasta ahora",
+    "organisation": "Todos los equipos de esta organización",
+    "live": "Facturación real",
+    "sandbox": "Sandbox · pagos de prueba",
+    "asOf": "Actualizado a {{time}}",
+    "reserved": "{{amount}} reservados para tareas pendientes",
+    "managerOnly": "Solo los propietarios y administradores de la organización pueden ver su facturación.",
+    "unavailable": "No se pudo cargar la facturación de la organización. Vuelve a intentarlo.",
+    "attentionUnavailable": "No se pudieron comprobar las notificaciones de facturación. Abre la facturación para consultar el saldo actual y las opciones de pago.",
+    "history": "Historial de facturación"
+  },
+  "teamUsage": {
+    "unavailable": "No se pudo cargar el uso del equipo. Inténtalo de nuevo.",
+    "title": "Uso del equipo",
+    "activity": "Actividad registrada",
+    "recorded": "Consumo de créditos registrado",
+    "waived": "Consumo exonerado",
+    "retained": "Historial conservado de créditos del equipo",
+    "empty": "No hay registros para este período."
   }
 }

@@ -32,7 +32,7 @@ try {
     page.on('pageerror', error => errors.push(String(error)))
     const at = async id => {
       await page.locator(`[data-finance-screen="${id}"]`).waitFor()
-      await page.getByRole('status').filter({ hasText: 'Loading mock screen' }).waitFor({ state: 'detached' })
+      await page.getByRole('status').filter({ hasText: 'Loading page' }).waitFor({ state: 'detached' })
     }
     const start = async id => {
       await page.goto(`${ADMIN_URL}/e2e/finance-mock/index.html?screen=${id}`)
@@ -57,7 +57,7 @@ try {
       await click('Choose another team', 'permitted_teams')
       await click('Open Retail', 'retail_empty')
     }
-    await page.getByRole('button', { name: 'Reset mock data', exact: true }).click()
+    await page.reload()
     const retailBefore = await capture(page, `retail-before-${width}`)
     if (width === 390) {
       await page.getByRole('navigation', { name: 'Main navigation', exact: true })

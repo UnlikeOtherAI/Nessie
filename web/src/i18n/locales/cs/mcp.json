@@ -46,7 +46,7 @@
     },
     "tools": {
       "heading": "Jak dát agentovi nástroj",
-      "projection": "Připojení serveru nepředává jeho nástroje nikomu. Když se instance nainstaluje, Nessie ji prozkoumá a každý nástroj, který nabízí, promítne do registru nástrojů. Ten administrace ukazuje na <code>/admin/advanced/tools</code> — vestavěné nástroje, nástroje MCP, nástroje balíčků a nástroje executoru v jednom seznamu, každý se svým zdrojem a stavem.",
+      "projection": "Připojení serveru nepředává jeho nástroje nikomu. Když se instance nainstaluje, Nessie ji prozkoumá a každý nástroj, který nabízí, promítne do registru nástrojů. Ten administrace ukazuje na <code>/admin/advanced/tools</code> — vestavěné nástroje, nástroje MCP, nástroje balíčků a nástroje počítačů v jednom seznamu, každý se svým zdrojem a stavem.",
       "status": "Promítnutý nástroj má jeden ze tří stavů: <code>active</code>, <code>pending_review</code> nebo <code>disabled</code>. Nástroje ze sdílené instalace přicházejí jako <code>pending_review</code> a musí být na této stránce schváleny, než je agent uvidí. Nástroje z vaší vlastní instalace v rozsahu <code>user</code> jsou aktivní hned, protože jediná osoba, která je vystavena, jste vy. Kontrola se opakuje; není to jednorázový obřad. Pokud pozdější prozkoumání zjistí, že popis nebo schéma nástroje se změnilo, vrátí se do <code>pending_review</code> a přestane být nabízen, dokud se někdo na změnu nepodívá.",
       "whoMayCall": "O tom, které agenty smějí aktivní nástroj volat, se rozhoduje jedním ze dvou způsobů:",
       "callItems": [

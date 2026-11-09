@@ -1,14 +1,26 @@
 import { z } from 'zod'
-import { ExecutorIdSchema, ExecutorStatusSchema } from '@nessie/executor-protocol/executor'
+import { ExecutorIdSchema, ExecutorRecordResponseSchema, ExecutorStatusSchema } from '@nessie/executor-protocol/executor'
 import { TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 import { ExecutorCodingSessionStatusSchema } from '@nessie/executor-protocol/executor-coding-sessions'
 import { ExecutorSessionPendingSummarySchema } from '@nessie/executor-protocol/executor-session-requests'
+
+/**
+ * A computer as Nessie's own reads return it: the wire record, plus whether
+ * its owner has paused it on the computer itself (heartbeat `ownerPaused`).
+ * Present only while paused; Nessie's own pause is `status: 'paused'`.
+ */
+export const ExecutorComputerRecordSchema = ExecutorRecordResponseSchema.extend({
+  ownerPausedAt: TimestampSchema.optional(),
+})
+export type ExecutorComputerRecord = z.infer<typeof ExecutorComputerRecordSchema>
 
 /** Live presence only. Machine policy, programs and paths never travel here. */
 export const ExecutorStatusChangedSchema = z.object({
   executorId: ExecutorIdSchema,
   status: ExecutorStatusSchema,
   lastSeenAt: TimestampSchema.nullable(),
+  /** Set while its owner has paused it on the computer; absent from a server that predates it. */
+  ownerPausedAt: TimestampSchema.nullable().optional(),
   statusDetail: z.string().nullable(),
   updatedAt: TimestampSchema,
   removed: z.boolean(),

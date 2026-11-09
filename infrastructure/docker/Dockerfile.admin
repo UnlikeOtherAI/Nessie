@@ -42,6 +42,7 @@ COPY admin/ admin/
 COPY api/package.json api/package.json
 COPY api/prisma/ api/prisma/
 COPY mobile/package.json mobile/package.json
+COPY mobile/patches/ mobile/patches/
 COPY desktop/package.json desktop/package.json
 COPY gateway/package.json gateway/package.json
 
@@ -70,9 +71,13 @@ RUN pnpm exec turbo run lint --filter=@nessie/admin \
 
 FROM nginx:alpine
 
+# flock serializes version allocation across blue-green replicas on their shared archive.
+RUN apk add --no-cache util-linux
+
 COPY infrastructure/docker/admin-nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=builder /app/admin/dist /usr/share/nginx/html
 COPY --from=builder /app/admin/dist/.nessie-native-admin /opt/nessie-admin-release
 COPY --chmod=755 infrastructure/docker/publish-admin-archive.sh /docker-entrypoint.d/45-publish-admin-archive.sh
+COPY --chmod=755 infrastructure/docker/number-admin-release.sh /docker-entrypoint.d/46-number-admin-release.sh
 
 EXPOSE 80

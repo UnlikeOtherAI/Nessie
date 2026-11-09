@@ -36,8 +36,11 @@ export const reservePersonalInferenceAttempt = async (
   }
   const parent = await tx.executor.findFirst({ where: { id: host.executorId, removedAt: null, status: 'online',
     activeConnectionEpoch: delegation.parentConnectionEpoch, organizationId: principal.organizationId,
-    pairingOwnerUserId: principal.ownerUserId, pairingTeamId: principal.teamId }, select: { id: true } })
+    pairingOwnerUserId: principal.ownerUserId, pairingTeamId: principal.teamId },
+  select: { id: true, ownerPausedAt: true } })
   if (!parent) throw new Error('The personal inference parent connection changed before dispatch.')
+  // Paused on the computer: it refuses new work itself, so nothing is sent to it (`owner_paused`).
+  if (parent.ownerPausedAt) throw new Error('The computer\'s owner paused it on the computer.')
   const personalDelegationSnapshot = PersonalInferenceDelegationSnapshotSchema.parse({
     delegationId: delegation.id, executorId: host.executorId,
     parentConnectionEpoch: delegation.parentConnectionEpoch.toString(),

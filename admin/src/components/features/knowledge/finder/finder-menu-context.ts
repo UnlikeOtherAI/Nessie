@@ -1,14 +1,10 @@
 import type { KnowledgeAccessSummary } from '@nessie/schemas'
-import type {
-  KnowledgePageRecord,
-  KnowledgeSpaceRecord,
-} from '../../../../facades/knowledge/hooks'
-import { finderText } from './finder-text'
+import type { KnowledgeSpaceRecord } from '../../../../facades/knowledge/hooks'
 
 /**
- * The small, testable facts the menus need about what they are acting on: the
- * link a row copies, the sentence a delete confirms with, and — the one that
- * matters — which kind of container an item is in.
+ * The small, testable facts the menus need about what they are acting on —
+ * the one that matters being which kind of container an item is in. What a
+ * delete asks is `delete-confirmation.ts`.
  *
  * They are pure and they are here rather than in the hook because each one is
  * a decision rather than a rendering: whether "Sharing…" can grant at all
@@ -58,40 +54,5 @@ export const spaceAccessSummary = (
     spaceName: space.name,
     visibility: space.visibility,
     writeRestricted: space.writeRestricted,
-  }
-}
-
-export type DeleteConfirmCopy = { title: string; body: string; confirmLabel: string }
-
-/**
- * Delete, in the words of what actually happens (menus-and-dialogs.md §8).
- *
- * The verb is "Delete" because the bytes go: `DELETE /pages/:id` archives the
- * row and purges its stored files through `FileService` first, and there is no
- * Trash to restore from. "Move to Trash" would be a lie about recoverable
- * data, which is the one kind of lie a confirm dialog cannot afford.
- */
-export const deleteConfirmCopy = (pages: KnowledgePageRecord[]): DeleteConfirmCopy => {
-  if (pages.length > 1) {
-    return {
-      body: finderText('deleteUploadsNotice', 'Uploaded files inside them are removed from storage straight away.'),
-      confirmLabel: finderText('deleteItemsConfirm', 'Delete {{count}} items', { count: pages.length }),
-      title: finderText('deleteItemsTitle', 'Delete {{count}} items?', { count: pages.length }),
-    }
-  }
-  const page = pages[0]
-  if (!page) return { body: '', confirmLabel: finderText('delete', 'Delete'), title: finderText('deleteQuestion', 'Delete?') }
-  const shared = (page.shareCount ?? 0) > 0
-    ? ` ${finderText(page.shareCount === 1 ? 'deleteShared_one' : 'deleteShared_other', page.shareCount === 1 ? 'It is shared with {{count}} person, who will lose access.' : 'It is shared with {{count}} people, who will lose access.', { count: page.shareCount ?? 0 })}`
-    : ''
-  const body = page.kind === 'folder'
-    ? finderText('deleteFolderBody', 'Everything inside it will be deleted too. Uploaded files are removed from storage straight away.')
-    : page.kind === 'file'
-      ? finderText('deleteFileBody', 'Its versions are removed from storage straight away.')
-      : finderText('deleteDocumentBody', 'Its versions and comments are removed.')
-  return {
-    body: `${body}${shared}`,
-    confirmLabel: finderText('delete', 'Delete'),
-    title: finderText('deleteItemTitle', 'Delete “{{title}}”?', { title: page.title }),
   }
 }

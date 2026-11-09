@@ -163,7 +163,7 @@ only the generic Help/Chat tab strip.
 
 Before the guarded paid phase and after all three controlled cases and the Help
 return check, the driver opens the ordinary `/admin/billing` UI. It awaits its normal GETs to
-`/api/billing/capability` and `/api/billing/credits`; it does not construct an
+`/api/billing/capability` and the manager-only `/api/billing/overview`; it does not construct an
 authenticated fetch or extract a bearer. These owners read UOA's authoritative
 `/billing/v1/credits` projection using its existing exact selected-team authority.
 

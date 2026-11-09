@@ -1,14 +1,15 @@
 {
   "loadingTeam": "Cargando el equipo…",
   "tenantPortal": {
-    "noTeams": "Has iniciado sesión, pero no perteneces a ningún equipo de {{name}}. Pide a alguien de la organización que te invite.",
+    "noTeams": "No tienes equipos disponibles en {{name}}. Si administras esta organización, crea un equipo para continuar.",
     "openingTeam": "Abriendo tu equipo…",
     "addressUnavailable": "No se puede abrir esta dirección con tu sesión actual.",
     "openNessie": "Abrir Nessie",
     "tryAgain": "Reintentar",
     "signIn": "Iniciar sesión",
     "signInToOpen": "Inicia sesión para abrir este equipo en Nessie.",
-    "openFailed": "No se ha podido abrir este equipo. Vuelve a intentarlo en un momento."
+    "openFailed": "No se ha podido abrir este equipo. Vuelve a intentarlo en un momento.",
+    "chooseOrCreateTeam": "Elegir o crear un equipo"
   },
   "navigation": {
     "comms": "Clientes",
@@ -36,7 +37,7 @@
       "agentStore": "Tienda de agentes",
       "agentStoreReview": "Revisión de la tienda de agentes",
       "backAgents": "Volver a los agentes",
-      "backExecutors": "Volver a los ejecutores",
+      "backExecutors": "Volver a Ordenadores",
       "backTools": "Volver a las herramientas",
       "backTriggers": "Volver a los activadores",
       "backWorkflows": "Volver a los flujos de trabajo",
@@ -81,7 +82,9 @@
       "backContactForms": "Volver a formularios de contacto",
       "backTemplates": "Volver a las plantillas",
       "backOutreach": "Volver a Outreach",
-      "backFinance": "Volver a Finanzas"
+      "backOutbox": "Volver a la bandeja de salida",
+      "backFinance": "Volver a Finanzas",
+      "superUsers": "Superusuarios"
     },
     "projectsRail": "Proy.",
     "helpAndFeedback": "Ayuda y comentarios",
@@ -152,7 +155,7 @@
       "taskSets": "Conjuntos de tareas",
       "triggers": "Disparadores",
       "tools": "Herramientas",
-      "executors": "Ejecutores",
+      "executors": "Ordenadores",
       "apps": "Aplicaciones",
       "settings": "Configuración",
       "secrets": "Secretos",
@@ -192,6 +195,7 @@
         "phoneNumbers": "Números de teléfono",
         "emailAddresses": "Direcciones de correo",
         "advanced": "Avanzado",
+        "superUsers": "Superusuarios",
         "appearance": "Apariencia"
       },
       "agentsHome": {
@@ -232,13 +236,15 @@
         "phoneNumbers": "Números de teléfono",
         "emailAddresses": "Direcciones de correo",
         "skills": "Habilidades",
-        "toolFeedback": "Comentarios sobre herramientas del sistema"
+        "toolFeedback": "Comentarios sobre herramientas del sistema",
+        "danger": "Peligro",
+        "superUsers": "Superusuarios"
       },
       "scopeLabel": "Ámbito",
       "moreInSection": "Más en esta sección",
       "doorways": {
-        "billingTitle": "Facturación y operaciones",
-        "billingDescription": "Elige el uso personal, los créditos y la facturación de la organización o el uso operativo.",
+        "billingTitle": "Facturación y uso",
+        "billingDescription": "Gestiona la facturación de la organización o establece límites de uso.",
         "connectionsTitle": "Aplicaciones y conexiones",
         "connectionsDescription": "Gestiona las aplicaciones disponibles, las cuentas personales y las conexiones de empresa.",
         "preferencesTitle": "Perfil y comunicación",
@@ -305,7 +311,7 @@
     "insights": "Análisis",
     "docs": "Documentos",
     "dashboards": "Paneles",
-    "executors": "Ejecutores",
+    "executors": "Ordenadores",
     "settings": "Configuración",
     "withCount": "{{label}} ({{total}})",
     "collapseBoards": "Contraer tableros",

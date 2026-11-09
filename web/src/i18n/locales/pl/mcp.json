@@ -46,7 +46,7 @@
     },
     "tools": {
       "heading": "Przyznawanie agentowi narzędzia",
-      "projection": "Podłączenie serwera nie przekazuje jego narzędzi nikomu. Gdy instancja jest zainstalowana, Nessie ją sprawdza i rzutuje każde ogłaszane przez nią narzędzie do rejestru narzędzi — to ten rejestr administrator widzi pod <code>/admin/advanced/tools</code>: narzędzia wbudowane, narzędzia MCP, narzędzia pakietów i narzędzia executorów na jednej liście, każde ze źródłem i statusem.",
+      "projection": "Podłączenie serwera nie przekazuje jego narzędzi nikomu. Gdy instancja jest zainstalowana, Nessie ją sprawdza i rzutuje każde ogłaszane przez nią narzędzie do rejestru narzędzi — to ten rejestr administrator widzi pod <code>/admin/advanced/tools</code>: narzędzia wbudowane, narzędzia MCP, narzędzia pakietów i narzędzia komputerów na jednej liście, każde ze źródłem i statusem.",
       "status": "Rzutowane narzędzie ma jeden z trzech statusów: <code>active</code>, <code>pending_review</code> lub <code>disabled</code>. Narzędzia z instalacji o zakresie współdzielonym trafiają jako <code>pending_review</code> i muszą zostać zatwierdzone na tej stronie, zanim agent je zobaczy; narzędzia z własnej instalacji o zakresie <code>user</code> są od razu aktywne, bo jedyną osobą, której to dotyczy, jest właściciel połączenia. Przegląd jest cykliczny, a nie jednorazowy: jeśli późniejsze sprawdzenie wykryje, że opis lub schemat narzędzia się zmienił, narzędzie wraca do <code>pending_review</code> i nie jest oferowane, dopóki ktoś nie sprawdzi zmiany.",
       "whoMayCall": "O tym, którzy agenci mogą wywołać aktywne narzędzie, decyduje jeden z dwóch sposobów:",
       "callItems": [

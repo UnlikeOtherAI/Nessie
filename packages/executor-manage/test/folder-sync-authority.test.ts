@@ -198,9 +198,9 @@ dbTest('a long-poll answers with what the owner may read after the wait, not bef
     const waiting = pullFolderSyncChanges(prisma, { ...world.deps, fallbackPollMs: 100 },
       world.signed('changes', { cursors, wait: true }) as never)
     await new Promise((resolve) => setTimeout(resolve, 300))
-    // While it waits, sensitive spaces are left out, then a sensitive page changes.
-    await prisma.executorFolderSync.update({
-      where: { executorId: world.executorId }, data: { includeSensitive: false },
+    // While it waits, the space becomes an agent's own, then one of its pages changes.
+    await prisma.knowledgeSpace.update({
+      where: { id: world.spaces.sensitive.id }, data: { privateToAgentId: world.agent.id },
     })
     await world.provider.updatePage(secret.id, {
       organizationId: world.organizationId, body: '<p>Two</p>', authorType: 'user', authorId: world.colleagueId,

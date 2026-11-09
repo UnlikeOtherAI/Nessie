@@ -112,7 +112,7 @@ try {
   const popup = () => page.getByRole('dialog', { name: 'Update Nessie?', exact: true })
   await popup().waitFor()
   await page.screenshot({ path: resolve(output, 'windows-update-available.png') })
-  await popup().getByRole('button', { name: 'Cancel', exact: true }).click()
+  await popup().getByRole('button', { name: 'Not now', exact: true }).click()
   await popup().waitFor({ state: 'hidden' })
   await stop(); await connect(); await row().waitFor()
   assert.equal(await page.locator('meta[name="nessie-admin-release"]').getAttribute('content'), releases.final.version)

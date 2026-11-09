@@ -1,10 +1,10 @@
 {
-  "intro": "Suoritin yhdistää tietokoneen, jota hallitset, Nessieen. Asenna se sen käyttäjätilin alle, jonka tiedostoja ja ohjelmia sen pitää käyttää. Et tarvitse Node.js:ää tai lähdekoodivarastoa.",
+  "intro": "Nessie Computer yhdistää Nessieen tietokoneen, jota hallitset. Asenna se sen käyttöjärjestelmätilin alle, jonka tiedostoja ja ohjelmia sen pitää käyttää. Et tarvitse Node.js:ää etkä lähdekoodin kopiota.",
   "macos": {
     "heading": "macOS",
     "cli": "Komentoriviliittymä vaatii macOS 15:n tai uudemman Apple Silicon -koneessa:",
-    "apps": "Täyttä Nessie-työpöytäsovellusta varten tai erillistä suoritinta varten, jolla on oma paikallinen käyttöoikeusikkuna:",
-    "choose": "Valitse käyttöliittymä, jota haluat käyttää. Suorita yksi valvoja jokaista paritusta kohden. Suoritinsovelluksessa <strong>Asetukset → Avaa Nessie Executor kirjautuessani</strong> hallitsee automaattista käynnistystä."
+    "apps": "Täyttä Nessie-työpöytäsovellusta tai pelkkää Nessie Computeria varten:",
+    "choose": "Valitse käyttöliittymä, jota haluat käyttää. Nessie Computerissa <strong>Settings → Open Nessie Computer when I log in</strong> ohjaa automaattista käynnistystä."
   },
   "debian": {
     "heading": "Debian ja Ubuntu",
@@ -16,32 +16,32 @@
     "services": "Linux-taustapalvelut vaativat systemd:n. Paketit sisältävät ajoympäristön, ja APT tai DNF asentaa Gitin ja tmuxin riippuvuuksina."
   },
   "windows": {
-    "heading": "Windows-suoritin",
-    "intro": "Asenna allekirjoitettu erillinen suoritin WinGetillä:",
-    "open": "Avaa <strong>Nessie Executor</strong> Käynnistä-valikosta tai ilmoitusalueelta. Uudet tiimiyhteydet toimivat kirjautuneena Windows-tilillesi. Asennusohjelma tarjoaa myös itsenäisen palvelutilin valvojan. Interaktiiviset terminaaliohjelmat toimivat vain käyttäjäistuntoyhteydessä, jossa niiden kirjautumistiedot ovat käytettävissä."
+    "heading": "Nessie Computer Windowsille",
+    "intro": "Asenna allekirjoitettu Nessie Computer WinGetillä:",
+    "open": "Avaa <strong>Nessie Computer</strong> Käynnistä-valikosta tai ilmoitusalueelta. Yhdistämäsi tiimit toimivat kirjautuneena Windows-tilinäsi. Interaktiiviset terminaaliohjelmat toimivat vain omassa istunnossasi, jossa niiden kirjautumistiedot ovat käytettävissä."
   },
   "pair": {
-    "heading": "Parita tiimi",
-    "intro": "Aja CLI tavallisella tililläsi ilman sudoa:",
-    "ownServer": "Omalle Nessie-palvelimellesi korvaa <code>nessie</code> sen HTTPS-API-osoitteella. Työpöytäsuorittimen <strong>Lisää tiimi</strong> käynnistää saman prosessin.",
+    "heading": "Yhdistä tiimi",
+    "intro": "Valitse Nessie Computerissa <strong>Connect a team</strong>. Suorita komentoriviltä tavallisella tililläsi ilman sudoa:",
+    "ownServer": "Omalle Nessie-palvelimellesi korvaa <code>nessie</code> sen HTTPS-API-osoitteella; sovelluksessa valitse <strong>Use your organisation’s own Nessie server</strong>.",
     "steps": [
-      "Kopioi tietokoneessa näkyvä kahdeksannumeroinen koodi.",
-      "Avaa Nessiessä kohta <strong>Ylläpito › Tietokoneet › Lisää tietokone</strong>. Liitä koodi, valitse organisaatio, tiimi ja käyttöoikeuden laajuus ja tarkista sormenjälki.",
-      "Vahvista väitetty organisaatio ja tiimi tietokoneella.",
-      "Tarkista, että suoritin on verkossa, tarkista sen ominaisuudet Nessiessä ja anna tarkoitetuille agenteille pääsy."
+      "Nessie Computer näyttää heti kahdeksannumeroisen parituskoodin.",
+      "Paina <strong>Open Nessie to finish</strong> tai avaa Nessiessä <strong>Admin › Computers › Add a computer</strong> ja kirjoita koodi.",
+      "Nessie näyttää tietokoneen nimen ja järjestelmän. Paina <strong>Connect</strong>, jos tietokone on sinun.",
+      "Tarkista, että tietokone on verkossa, ja valitse sitten sen sivulla, mitkä agentit ja ihmiset saavat käyttää sitä."
     ],
-    "another": "Koodit vanhenevat kymmenessä minuutissa ja toimivat kerran. Toista <code>login</code> tai <strong>Lisää tiimi</strong> parittaaksesi toisen tiimin. Jokaisella yhteydellä on oma koneavain, kansionsa, komentosääntönsä ja käynnistyspalvelunsa.",
-    "permissions": "Kaikki komennot ovat oletuksena sallittuja rakenteellisin turvatarkistuksin, ja paikallinen estolista voittaa sallittujen listan. Kansio- ja komento-oikeudet tallennetaan vain tähän tietokoneeseen, eikä niitä voi muuttaa Nessiestä. Nessie hallitsee, mitkä henkilöt ja agentit saavat käyttää yhteyttä tiimissään. Pysäytä paikallinen daemon ennen oikeuksien muuttamista ja käynnistä se sitten uudelleen.",
-    "terminal": "Agentit voivat myös käynnistää Codexin, Geminin, Clauden, shellin tai minkä tahansa muun asennetun ohjelman interaktiivisessa päätteessä tällä tietokoneella, siltä osin kuin nämä komentosäännöt sallivat. Mitään muuta ei ole määritetty. Tällaisten ohjelmien on oltava jo asennettuja ja kirjautuneina samalla käyttäjätilillä, ja macOS sekä Linux tarvitsevat tmuxin. Päätteen ohjelmalla on käyttöjärjestelmän tilin oikeudet, eikä sen kansio ole hiekkalaatikko. Hiekkalaatikoitu <code>command.run</code> vaatii erikseen <executors>vierasajoympäristön</executors>."
+    "another": "Koodit vanhenevat kymmenessä minuutissa ja toimivat kerran. Valitse uudelleen <strong>Connect a team</strong> tai suorita <code>login</code> uudelleen yhdistääksesi toisen tiimin. Jokaisella tiimillä on oma koneavaimensa, omat kansionsa, omat ohjelmasääntönsä ja oma käynnistyspalvelunsa.",
+    "permissions": "Uusi tiimi saa ajaa sovelluksia UnlikeOtherAI:lta, Claude Codelta, Codexilta ja T3 Codelta; mikä tahansa muu ohjelma kysyy ensin tietokoneella, jossa vastaat Allow once, Always allow tai Don’t allow. Jokainen tietokoneelle asennettu paikallinen sovellus on käytettävissä, ellet poista sitä käytöstä. Kansiot, ohjelmat, verkkosivustot ja paikalliset sovellukset määritetään vain tällä tietokoneella kohdassa Access, eikä Nessie voi muuttaa niitä. Nessie päättää, mitkä tiimin ihmiset ja agentit saavat käyttää konetta. Muutokset astuvat voimaan heti ilman uudelleenkäynnistystä.",
+    "terminal": "Agentit voivat myös käynnistää Claude Coden, Codexin, shellin tai minkä tahansa muun asennetun ohjelman interaktiivisessa päätteessä tällä tietokoneella, sikäli kuin ohjelman säännöt sallivat. Tällaisten ohjelmien täytyy olla jo asennettuja ja kirjauduttuina samalla tilillä, ja macOS ja Linux tarvitsevat tmux:n. Päätteessä toimivalla ohjelmalla on käyttöjärjestelmätilin oikeudet, eikä sen kansio ole hiekkalaatikko. Hiekkalaatikossa toimiva <code>command.run</code> vaatii erikseen <executors>vierasajoympäristön</executors>."
   },
   "startup": {
     "heading": "Käynnistys, tila ja päivitykset",
-    "autostart": "Interaktiivinen <code>login</code> ottaa automaattisen käynnistyksen käyttöön, kun vahvistat parituksen. macOS:ssä launchd-agentti käynnistää tiimin, kun kirjaudut sisään. Linuxissa systemd-käyttäjäpalvelu ja lingering pitävät yhteyden yllä uloskirjautumisen ja uudelleenkäynnistyksen yli.",
-    "foreground": "<code>disable</code> pysäyttää palvelun poistamatta sen paritusta tai oikeuksia. Etualan ajoa varten poista ensin sen palvelu käytöstä ja käytä sitten <daemonCommand/>-komentoa. Paritukset, jotka luotiin nimenomaisella <code>--state-dir</code>-valitsimella, käyttävät etualan valvontaa.",
+    "autostart": "Interaktiivinen <code>login</code> ottaa automaattisen käynnistyksen käyttöön, kun tiimi on yhdistetty. macOS:ssa launchd-agentti käynnistää tiimin kirjautumisen yhteydessä. Linuxissa systemd-käyttäjäpalvelu ja lingering pitävät yhteyden yllä uloskirjautumisen ja uudelleenkäynnistyksen yli. <strong>Pause</strong> pysäyttää agenttien käytön tietokoneella, kunnes jatkat sitä, ja tauko säilyy uudelleenkäynnistysten yli.",
+    "foreground": "<code>disable</code> pysäyttää palvelun poistamatta tiimiä tai sen oikeuksia. Etualaistunnossa poista ensin sen palvelu käytöstä ja käytä sitten <daemonCommand/>. Tiimit, jotka on yhdistetty eksplisiittisellä <code>--state-dir</code>-asetuksella, toimivat etualalla.",
     "logs": "Mac-CLI:n lokit ovat kohdassa <macLog/>. Linuxin lokit ovat saatavilla komennolla <linuxLog/>.",
     "upgrade": "Päivitä pakettihallinnallasi:",
-    "windowsUpgrade": "Windowsissa käytä komentoa <wingetUpgrade/>. Käynnistä jokainen CLI-palvelu uudelleen: suorita <code>disable</code> ja sen jälkeen <code>enable</code> päivityksen jälkeen. CLI:n paritusavaimet ja paikalliset oikeudet ovat kohdassa <stateDir/>. Työpöytäsovellukset säilyttävät tilansa tilin sovellustietohakemistossa. Molemmat sijaitsevat asennetun paketin ulkopuolella, joten päivitykset säilyttävät ne.",
-    "remove": "Poistaaksesi ohjelmiston, poista käytöstä jokainen CLI-palvelu tai kytke sovelluksen kirjautumisasetus pois ja sulje sovellus, ja poista sitten asennus samalla pakettihallinnalla. Asennuksen poisto säilyttää paritustilan. <strong>Katkaise yhteys</strong> tai <strong>Poista</strong> suoritin Nessiessä peruaksesi pääsyn. Pelkkä paikallisten tiedostojen poistaminen ei peru palvelimen tietuetta.",
+    "windowsUpgrade": "Windowsissa käytä <wingetUpgrade/>. Käynnistä jokainen CLI-palvelu uudelleen päivityksen jälkeen komennoilla <code>disable</code> ja sitten <code>enable</code>. CLI:n koneavaimet ja paikalliset oikeudet ovat kohteessa <stateDir/>. Työpöytäsovellukset säilyttävät tilansa tilin sovellustietokansiossa. Molemmat ovat asennetun paketin ulkopuolella, joten päivitykset säilyttävät ne.",
+    "remove": "Poistaaksesi ohjelmiston poista käytöstä jokainen CLI-palvelu tai ota sovelluksen kirjautumisasetus pois päältä ja sulje se, ja poista asennus sitten samalla paketinhallinnalla. Asennuksen poistaminen säilyttää yhteyden paikallisen tilan. Poista pääsy Nessiessä tietokoneelta painamalla <strong>Disconnect</strong> tai <strong>Delete</strong>; pelkkä paikallisten tiedostojen poistaminen ei kumoa palvelimen tietuetta.",
     "details": "Paikallisten asetusten yksityiskohdat ovat kohdassa <executors>paikalliset ohjaimet</executors>."
   }
 }

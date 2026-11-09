@@ -1,5 +1,5 @@
 {
-  "browsers": "Tus navegadores Kelpie",
+  "browsers": "Tus navegadores",
   "browser": "Navegador",
   "action": "Acción",
   "empty": "Abre Kelpie e inicia sesión con la misma cuenta.",
@@ -21,7 +21,7 @@
   "actionFailed": "No se pudo completar la acción. Inténtalo de nuevo.",
   "disconnectBody": "Este navegador dejará de aceptar trabajo de Nessie. El trabajo en curso se detendrá.",
   "cancel": "Cancelar",
-  "choose": "Elige tu navegador Kelpie",
+  "choose": "Elegir un navegador",
   "choiceHelp": "Elige el navegador para tus mensajes en esta conversación. El agente puede controlar sus pestañas visibles; la extracción local necesita un modelo de texto listo.",
   "clear": "Borrar selección del navegador",
   "conversationActivity": "Actividad en esta conversación",
@@ -36,7 +36,7 @@
   },
   "status": {
     "ready": "Listo",
-    "paused": "En pausa en Kelpie",
+    "paused": "En pausa",
     "signed_out": "Sesión cerrada",
     "offline": "Sin conexión",
     "revoked": "Desconectado"
@@ -64,5 +64,11 @@
     "extract": "Extraer con IA local"
   },
   "allow": "Permitir conexión",
-  "allowNamed": "Permitir la conexión de {{name}}"
+  "allowNamed": "Permitir la conexión de {{name}}",
+  "openBrowser": "Abrir navegador en este dispositivo",
+  "openingBrowser": "Abriendo el navegador…",
+  "openFailed": "No se pudo abrir el navegador. Inténtalo de nuevo.",
+  "nativeEmpty": "Abre el navegador en este dispositivo. Tu asistente puede usar sus pestañas.",
+  "signOutFailed": "No se pudo cerrar sesión. Reinténtalo desde el menú de tu cuenta. Acceso al navegador detenido.",
+  "nativeIntro": "Usa el navegador de este dispositivo o elige otro navegador conectado. Solo tú puedes ver esta lista. La actividad pertenece al equipo seleccionado."
 }

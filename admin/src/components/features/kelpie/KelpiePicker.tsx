@@ -1,3 +1,5 @@
+import { OpenNativeKelpie } from './OpenNativeKelpie'
+import { useNativeKelpieAvailable } from './useNativeKelpieAvailable'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import type { KelpieAccountDevice, KelpieJobSummary } from '@nessie/schemas'
@@ -14,13 +16,15 @@ export const KelpiePicker = ({ open, onClose, devices, jobs, selectedId, onSelec
   onStop: (id: string) => void; loading?: boolean; failed?: boolean; pending?: boolean; actionError?: string
 }) => {
   const { t } = useTranslation('kelpie')
+  const nativeAvailable = useNativeKelpieAvailable()
   const settingsPath = usePersonalSettingsPath()
   return <Dialog open={open} onClose={onClose} size="lg" title={t('choose')}>
     <div className="space-y-4">
       <p className="text-sm text-[color:var(--tx3)]">{t('choiceHelp')}</p>
+      <OpenNativeKelpie />
       {failed ? <FormError>{t('loadFailed')}</FormError> : null}
       {actionError ? <FormError>{actionError}</FormError> : null}
-      <KelpieDeviceList devices={devices} loading={loading} selectedId={selectedId} pending={pending}
+      <KelpieDeviceList emptyMessage={nativeAvailable ? t('nativeEmpty') : undefined} devices={devices} loading={loading} selectedId={selectedId} pending={pending}
         onSelect={device => { onSelect(device); onClose() }} />
       {selectedId ? <button type="button" className="admin-button admin-button-secondary min-h-11"
         style={{ minHeight: 44 }} onClick={onClear} disabled={pending}>{t('clear')}</button> : null}

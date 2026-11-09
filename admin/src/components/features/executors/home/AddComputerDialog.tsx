@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import type { UserRecord } from '../../../../lib/api-client'
 import { CodeInput } from '../../../primitives/CodeInput'
@@ -6,7 +6,8 @@ import { Icon } from '../../../primitives/icons'
 import { Dialog } from '../../../shared/Dialog'
 import { FormActions, FormError } from '../../../shared/FormActions'
 import {
-  ConnectedStep, Heading, ShareStep, TestingStep, type AddConnection, type ShareChoice,
+  ConfirmStep, ConnectedStep, Heading, ShareStep, TestingStep, type AddConnection, type FoundComputer,
+  type ShareChoice,
 } from './AddComputerConnectSteps'
 import { NessieComputerIcon } from './computer-glyphs'
 import { useComputerWords } from './computer-presentation'
@@ -14,9 +15,10 @@ import { publishedTerminalChannels, type ComputersShell, type DownloadsManifest 
 import { CopyAddress } from './CopyAddress'
 import { MacDownloadTile, WindowsDownloadTile } from './DownloadTiles'
 import { ExampleScreen } from './ExampleScreen'
+import { NESSIE_COMPUTER_DEFAULT_SERVER, OpenNessieComputer } from './OpenNessieComputer'
 import { InstallTerminal } from './InstallTerminal'
 
-export type { AddConnection, ShareChoice } from './AddComputerConnectSteps'
+export type { AddConnection, FoundComputer, ShareChoice } from './AddComputerConnectSteps'
 
 export const ADD_STEPS = ['installed', 'code', 'enter', 'testing', 'connected', 'share'] as const
 export type AddStep = (typeof ADD_STEPS)[number]
@@ -28,6 +30,10 @@ export type CodeOutcome = { ok: true } | { ok: false; refusal: CodeRefusal }
 export type AddComputerDialogProps = {
   /** The connection the accepted code started; null until a code is accepted. */
   connection: AddConnection | null
+  /** The computer the looked-up code names, waiting for Connect; null before a look-up. */
+  found: FoundComputer | null
+  /** A code a link brought (`?create=1&code=`): the dialog opens on "Enter it", filled, and looks it up. */
+  initialCode?: string
   /** Step "Enter it" opened with a refused code, for the picture of that state. */
   initialCodeRefusal?: CodeRefusal
   /** Step 1 opened with the downloads already shown. */
@@ -36,13 +42,18 @@ export type AddComputerDialogProps = {
   manifest: DownloadsManifest
   nessieAddress: string
   onClose: () => void
+  /** Claim the found computer for this team. */
+  onConnect: () => Promise<CodeOutcome>
   /** Inside Nessie Desktop: connect the computer it runs on, which then reports its own code. */
   onConnectThisComputer?: () => Promise<CodeOutcome>
   /** Done: open the new computer, on its Agents tab when the person asked to choose agents. */
   onFinished: (destination: 'agents' | 'computer') => void
   onKeepWaiting: () => void
+  /** Look a code up: the dialog then shows the computer it names. Nothing is claimed yet. */
+  onLookUpCode: (code: string) => Promise<CodeOutcome>
+  /** Forget the found computer, to type another code. */
+  onOtherCode: () => void
   onShare: (choice: ShareChoice) => Promise<boolean>
-  onSubmitCode: (code: string) => Promise<CodeOutcome>
   open: boolean
   shell: ComputersShell
   teamName: string
@@ -106,19 +117,22 @@ export const AddComputerDialog = (props: AddComputerDialogProps) => (props.open 
 
 /**
  * Add a computer, as the steps a person would say out loud: is the app
- * installed, get a code from it, type it in, wait while Nessie hears from the
- * computer, see it connected, and share it if they want to. Nothing here asks
- * the person to compare a fingerprint; the code is the whole proof they give.
+ * installed, get a code from it, type it in, see which computer it names and
+ * press Connect, wait while Nessie hears from the computer, see it
+ * connected, and share it if they want to. Nothing here asks the person to
+ * compare a fingerprint: the code and the computer's name are what they check.
+ * A link from the computer itself brings its code and opens on "Enter it".
  */
 const AddComputerFlow = ({
-  connection, initialCodeRefusal, initialShowInstall = false, initialStep = 'installed', manifest, nessieAddress, onClose,
-  onConnectThisComputer, onFinished, onKeepWaiting, onShare, onSubmitCode, shell, teamName, users,
+  connection, found, initialCode, initialCodeRefusal, initialShowInstall = false, initialStep = 'installed', manifest,
+  nessieAddress, onClose, onConnect, onConnectThisComputer, onFinished, onKeepWaiting, onLookUpCode, onOtherCode,
+  onShare, shell, teamName, users,
 }: AddComputerDialogProps) => {
   const { t } = useTranslation('computersHome')
   const words = useComputerWords()
-  const [step, setStep] = useState<AddStep>(initialStep)
+  const [step, setStep] = useState<AddStep>(initialCode ? 'enter' : initialStep)
   const [showInstall, setShowInstall] = useState(initialShowInstall)
-  const [code, setCode] = useState(initialCodeRefusal ? '01234567' : '')
+  const [code, setCode] = useState(initialCode ?? (initialCodeRefusal ? '01234567' : ''))
   const [refusal, setRefusal] = useState<CodeRefusal | null>(initialCodeRefusal ?? null)
   const [busy, setBusy] = useState(false)
   const secondary = 'admin-button admin-button-secondary'
@@ -131,15 +145,25 @@ const AddComputerFlow = ({
     if (online && step === 'testing') setStep('connected')
   }, [online, step])
 
-  const accept = async (attempt: () => Promise<CodeOutcome>) => {
+  // `then` runs after an accepted outcome: a look-up stays on "Enter it" to show the computer.
+  const accept = async (attempt: () => Promise<CodeOutcome>, then: AddStep = 'testing') => {
     setBusy(true)
     setRefusal(null)
     try {
       const outcome = await attempt()
-      if (outcome.ok) setStep('testing')
+      if (outcome.ok) setStep(then)
       else setRefusal(outcome.refusal)
     } finally { setBusy(false) }
   }
+
+  // A code the computer's own link brought is looked up at once; the person still presses Connect.
+  const linkedCode = useRef(initialCode)
+  useEffect(() => {
+    const linked = linkedCode.current
+    linkedCode.current = undefined
+    if (linked && /^\d{8}$/.test(linked)) void accept(() => onLookUpCode(linked), 'enter')
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, for the code the dialog opened with
+  }, [])
 
   return (
     <Dialog dismissDisabled={busy} onClose={onClose} open size="lg" title={t('add.title')}>
@@ -194,7 +218,9 @@ const AddComputerFlow = ({
           <div className="grid gap-4">
             <Heading text={t('add.code.text')} title={t('add.code.title')} />
             <ol className="grid gap-2 text-sm text-[color:var(--tx2)]">
-              {(['open', 'addTeam', 'address', 'copy'] as const).map((key, index) => (
+              {/* Nessie Computer asks for Nessie's own server unless told otherwise; another is one step more. */}
+              {(nessieAddress === NESSIE_COMPUTER_DEFAULT_SERVER
+                ? ['open', 'addTeam', 'copy'] as const : ['open', 'addTeam', 'address', 'copy'] as const).map((key, index) => (
                 <li className="flex gap-2" key={key}>
                   <span className="font-semibold text-[color:var(--tx)]">{index + 1}.</span>
                   <span>
@@ -204,6 +230,7 @@ const AddComputerFlow = ({
                 </li>
               ))}
             </ol>
+            <OpenNessieComputer connect />
             <CodeExample />
             {hasTerminal ? (
               <p className="text-xs text-[color:var(--tx3)]">
@@ -217,19 +244,25 @@ const AddComputerFlow = ({
           </div>
         ) : null}
 
-        {step === 'enter' ? (
+        {step === 'enter' && found ? (
+          <ConfirmStep busy={busy} machine={found.machineName} onConnect={() => void accept(onConnect)}
+            onOtherCode={() => { onOtherCode(); setCode(''); setRefusal(null) }} os={found.os} teamName={teamName} />
+        ) : null}
+        {step === 'enter' && found && refusal ? <FormError>{t(`add.refusal.${refusal}`)}</FormError> : null}
+
+        {step === 'enter' && !found ? (
           <form className="grid gap-4" onSubmit={(event) => {
             event.preventDefault()
-            if (code.length === 8 && !busy) void accept(() => onSubmitCode(code))
+            if (/^\d{8}$/.test(code) && !busy) void accept(() => onLookUpCode(code), 'enter')
           }}>
             <Heading text={t('add.enter.text')} title={t('add.enter.title')} />
-            <CodeInput groupSize={4} label={t('add.enter.label')} length={8}
-              onChange={(value) => { setCode(value.replace(/\D/g, '')); setRefusal(null) }} value={code} />
+            <CodeInput groupSize={4} label={t('add.enter.label')} length={8} numeric
+              onChange={(value) => { setCode(value); setRefusal(null) }} value={code} />
             <FormError>{refusal ? t(`add.refusal.${refusal}`) : null}</FormError>
             <FormActions>
               <button className={secondary} disabled={busy} onClick={() => setStep('code')} type="button">{t('back')}</button>
-              <button className={primary} disabled={busy || code.length !== 8} type="submit">
-                {busy ? t('add.enter.checking') : t('add.enter.connect')}
+              <button className={primary} disabled={busy || !/^\d{8}$/.test(code)} type="submit">
+                {busy ? t('add.enter.checking') : t('add.enter.next')}
               </button>
             </FormActions>
           </form>
@@ -238,7 +271,7 @@ const AddComputerFlow = ({
         {step === 'testing' && connection ? (
           <TestingStep connection={connection} onClose={onClose} onKeepWaiting={onKeepWaiting}
             onOpenComputer={() => onFinished('computer')}
-            onStartAgain={() => { setCode(''); setStep('code') }} />
+            onStartAgain={() => { onOtherCode(); setCode(''); setStep('code') }} />
         ) : null}
 
         {step === 'connected' && connection ? (

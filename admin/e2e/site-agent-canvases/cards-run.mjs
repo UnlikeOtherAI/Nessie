@@ -27,9 +27,9 @@ try {
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
     await verifyCardOperations({ page, width, inspect, invoke, semantic, clickObserved,
-      url: `${ADMIN_URL}/e2e/site-agent-canvases/index.html?surface=kanban${native ? '&native=1' : ''}` })
+      url: `${ADMIN_URL}/e2e/site-agent-canvases/index.html?surface=kanban&crowded=1${native ? '&native=1' : ''}` })
     await verifyArchivedCards({ page, width, inspect, invoke, semantic, clickObserved,
-      url: `${ADMIN_URL}/e2e/site-agent-canvases/index.html?surface=kanban${native ? '&native=1' : ''}` })
+      url: `${ADMIN_URL}/e2e/site-agent-canvases/index.html?surface=kanban&crowded=1${native ? '&native=1' : ''}` })
     assert.deepEqual(errors, [])
     await page.screenshot({ path: resolve(evidence, `cards-${width}.png`) })
     records.push({ width, transport: native ? 'native WebMCP' : 'page MCP', cardOpen: true,

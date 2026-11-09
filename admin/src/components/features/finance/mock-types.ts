@@ -11,15 +11,29 @@ export type MockAction = {
 export type MockNode = {
   id: string
   component: string
+  /** Rendering intent, supplied by the owning projection, never inferred from row count or values. */
+  presentation?: FinanceNodePresentation
+  /** Owning projection's explicit dismissal command for the shared compact task footer. */
+  taskDismiss?: boolean
+  headerAction?: 'create' | 'upload' | 'open' | 'download' | 'edit' | 'save' | 'archive' | 'delete' | 'retry'
   props?: Record<string, unknown>
   children?: MockNode[]
-  layout?: { type?: string; columns?: number; gap?: number }
+  layout?: { type?: string; columns?: number; gap?: number; separators?: string }
   state?: Record<string, MockValue>
   pane?: { side?: string; state?: { collapsedKey?: string } }
   stateBindings?: Record<string, string>
   visibility?: { condition: { type: string; scope?: string; key?: string; equals?: MockValue } }
   interaction?: MockAction[]
 }
+export type FinanceNodePresentation =
+  | { kind: 'facts'; label: string; value: string; numericRows?: number[] }
+  | { kind: 'table'; numericColumns?: string[]; stack?: boolean; rowKey?: string; controlColumn?: string
+      rowActions?: Record<string, { id: string; actions: MockAction[] }> }
+  | { kind: 'calendar' }
+  | { kind: 'record'; numericValue?: boolean; table?: boolean; identity?: { label: string; initials: string } }
+  | { kind: 'comparison' }
+  | { kind: 'empty' }
+  | { kind: 'toolbar' }
 export type MockScreen = {
   id: string
   content: MockNode[]
@@ -27,14 +41,21 @@ export type MockScreen = {
   overlays: { id: string; content: MockNode[] }[]
 }
 export type MockRuntime = {
+  screenId?: string
+  /** Retained inert backgrounds keep distinct label/help/error IDs from the active screen. */
+  fieldIdPrefix?: string
   state: MockState
   fields: Record<string, string>
+  fieldErrors?: Record<string, string | FinanceFieldIssue>
   act: (actions: MockAction[], nodeId?: string) => void
   labels?: Record<string, string>
   compactControls?: boolean
   field: (id: string, value: string) => void
+  files?: (id: string, files: File[]) => void
   navigate: (route: string) => void
 }
+/** Multiple choices may describe one group error, announced once by its first visible control. */
+export type FinanceFieldIssue = { key: string; group: string; render: boolean }
 
 export const mockText = (value: unknown): string => value == null ? '' : String(value)
 

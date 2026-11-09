@@ -159,7 +159,11 @@ test('browser actions are issued after admission for the exact original registra
   const encrypted = encryptWithKeyRing(ENCRYPTION_KEY_RING, AT_REST_SECRET_PURPOSE.pushCredential, 'fixture')
   const prisma = ringPrisma(encrypted, subscription)
   const vapid = createECDH('prime256v1')
-  const publicKey = vapid.generateKeys().toString('base64url')
+  // Keep the leading zero: ECDH.getPrivateKey() strips it, but VAPID requires all 32 bytes.
+  const privateKey = Buffer.alloc(32, 1)
+  privateKey[0] = 0
+  vapid.setPrivateKey(privateKey)
+  const publicKey = vapid.getPublicKey().toString('base64url')
   const sent: PushPayload[] = []
   t.mock.method(WebPushClient.prototype, 'send', async (_target, payload) => {
     sent.push(payload)
@@ -167,9 +171,9 @@ test('browser actions are issued after admission for the exact original registra
   })
   const result = await handleCallRingDispatch({ prisma, authSecret: AUTH_SECRET,
     encryptionKeyRing: ENCRYPTION_KEY_RING, now: () => at,
-    webPush: { publicKey, privateKey: vapid.getPrivateKey().toString('base64url'), subject: 'mailto:ops@example.test' },
+    webPush: { publicKey, privateKey: privateKey.toString('base64url'), subject: 'mailto:ops@example.test' },
   }, { callId: ids.call, userId: ids.user })
-  assert.equal(result.sent, 1)
+  assert.deepEqual(result, { failed: 0, pruned: 0, sent: 1 })
   const payload = sent[0]!
   assert.equal(payload.data?.meetingUri, undefined)
   assert.ok(!JSON.stringify(payload.data).includes('https://meet.'))

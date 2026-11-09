@@ -121,6 +121,7 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
       domId: 'sidebar-nav-starred',
       header: { icon: 'star' as const, label: t.shell('sidebar.starred') },
       id: 'starred',
+      starActions: 'menu' as const,
       items: { items: input.visibleStarredEntries.map(starredEntry), status: 'ready' as const },
     }]),
     {

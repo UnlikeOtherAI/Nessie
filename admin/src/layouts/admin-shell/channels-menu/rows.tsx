@@ -84,7 +84,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
     label?: string
     labelNode?: ReactNode
     localInference?: Pick<AgentRecord, 'provider' | 'localInferenceBindingId' | 'systemManaged'>
-    leading: SidebarMenuRow['leading']
+    leading: ReactNode
     name: string
     onSelect: () => void
     /** Where the row leads when the agent has no DM to warm. */
@@ -107,12 +107,20 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
       kind: 'row',
       label: options.label ?? name,
       labelNode: options.labelNode,
-      labelSuffix: agentId && options.localInference ? <AgentAvailability
-        agentId={agentId} canRepair={false} compact
-        provider={options.localInference.provider} localBindingId={options.localInference.localInferenceBindingId}
-        systemManaged={options.localInference.systemManaged}
-      /> : undefined,
-      leading: options.leading,
+      leading: agentId && options.localInference ? (
+        <span className="relative inline-flex shrink-0">
+          {options.leading}
+          <AgentAvailability
+            agentId={agentId} canRepair={false} compact
+            className={[
+              'absolute -bottom-px -right-px rounded-full',
+              input.touch ? 'ring-[3px] ring-[color:var(--sb)]' : 'ring-2 ring-[color:var(--panel)]',
+            ].join(' ')}
+            provider={options.localInference.provider} localBindingId={options.localInference.localInferenceBindingId}
+            systemManaged={options.localInference.systemManaged}
+          />
+        </span>
+      ) : options.leading,
       onSelect: options.onSelect,
       prewarm: channelId ? `/channels/${channelId}` : options.prewarm,
       selection: roomSelection(channelId),
@@ -408,7 +416,8 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
       const { channels, project } = entry
       return {
         children: {
-          items: channels.map((channel) => channelRow(channel, true, `starred:${project.id}:`)),
+          items: channels.map((channel) =>
+            channelRow(channel, input.starredChannelIds.has(channel.id), `starred:${project.id}:`)),
           status: 'ready',
         },
         emphasis: 'strong',

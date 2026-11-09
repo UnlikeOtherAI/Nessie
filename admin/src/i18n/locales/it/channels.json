@@ -375,7 +375,7 @@
     "dismiss": "Ignora",
     "mentionPersonAgent": "Menziona una persona o un agente",
     "mentionChannel": "Menziona un canale",
-    "runOnExecutor": "Esegui nell’executor",
+    "runOnExecutor": "Esegui su un computer",
     "attachFiles": "Allega file",
     "sendMessage": "Invia messaggio",
     "retrySend": "Riprova a inviare questo messaggio",

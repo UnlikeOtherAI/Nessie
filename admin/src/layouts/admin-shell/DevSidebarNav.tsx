@@ -29,6 +29,8 @@ export const DevSidebarNav = ({ pathname }: { pathname: string }) => {
     computerPath: computerId => `/dev/computers/${computerId}`,
     computersState: executors.isPending ? { label: t('list.loading'), status: 'loading' } : { status: 'ready' },
     currentTaskId: null,
+    ciCurrent: pathname === '/dev/failing-ci',
+    dashboardCurrent: pathname === '/dev' || pathname === '/dev/dashboard',
     currentComputerId: /^\/dev\/computers\/([^/]+)/.exec(pathname)?.[1] ?? null,
     since: updatedAt => formatRelativeTime(updatedAt, locale),
     state: { status: 'ready' }, t, tasks: groupDevTasks([]),

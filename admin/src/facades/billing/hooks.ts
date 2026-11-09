@@ -1,20 +1,11 @@
+import { ApiClientError } from '@nessie/client-core'
+import type { OrganisationCancellationPreview, OrganisationCancellationConfirmation, OrganisationAddons,
+  OrganisationAddonCancellationPreview, OrganisationAddonCancellationConfirmation } from './organisation-types'
 import type { RefObject } from 'react'
 import { useQuery,
   useQueryClient, } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
-import type {
-  BillingCancellationConfirmRequest,
-  BillingCancellationConfirmationV1,
-  BillingCancellationPreviewV1,
-  BillingCreditsV1,
-  BillingCustomerLocale,
-  BillingHostedRedirectResponse,
-  BillingModeBoundAction,
-  BillingRecurringAddonCancellationConfirmationV1,
-  BillingRecurringAddonCancellationPreviewV1,
-  BillingRecurringAddonsV1,
-  BillingStatementV2,
-} from '@unlikeotherai/billing-statement-protocol'
+import type { BillingCancellationConfirmRequest, BillingCreditsV1, BillingCustomerLocale, BillingHostedRedirectResponse, BillingModeBoundAction, BillingStatementV2, BillingOrganisationFinancialScopeV1 } from '@unlikeotherai/billing-statement-protocol'
 import type {
   MeResponse,
   UoaBillingCapability,
@@ -66,6 +57,7 @@ export const billingCreditsKey = (
 export const billingRecurringAddonsKey = (
   scope: UoaBillingCapability['scope'],
   locale: BillingCustomerLocale,
+  financialScope?: BillingOrganisationFinancialScopeV1,
 ) => [
   ...billingKeys.recurringAddons,
   scope.userId,
@@ -73,6 +65,7 @@ export const billingRecurringAddonsKey = (
   scope.teamId,
   scope.tokenVersion,
   locale,
+  ...(financialScope ? [financialScope.mode, financialScope.epoch, financialScope.revision] : []),
 ] as const
 
 export const billingStatementKey = (
@@ -118,10 +111,8 @@ export const useUoaBillingCapability = (options: {
     enabled: scope !== null && (!options.uoaSessionOnly || session?.me?.auth.providerType === 'uoa'),
     queryKey: billingCapabilityKey(scope),
     queryFn: () => apiClient.get('/api/billing/capability'),
-    refetchOnWindowFocus: options.pollForAttention === true,
-    refetchInterval: options.pollForAttention
-      ? (query) => query.state.status === 'error' ? 60_000 : false
-      : false,
+    refetchOnWindowFocus: true,
+    refetchInterval: options.pollForAttention ? 60_000 : false,
     refetchIntervalInBackground: false,
     retry: false,
     // About fifteen surfaces observe this one projection; with no stale window
@@ -141,8 +132,9 @@ export const useUoaBillingCredits =(options: { pollForAttention?: boolean } = {}
     pollForAttention,
   })
   const locale = useBillingLocale()
-  return useQuery<BillingCreditsV1>({
-    enabled: capability.data !== undefined && (!pollForAttention || foregroundUoaSession),
+  const canRead = capability.isSuccess && capability.data.canManageBilling
+  const query = useQuery<BillingCreditsV1>({
+    enabled: canRead && (!pollForAttention || foregroundUoaSession),
     queryKey: billingCreditsKey(capability.data?.scope ?? {
       organisationId: 'pending', teamId: 'pending', tokenVersion: -1, userId: 'pending',
     }, locale),
@@ -153,37 +145,61 @@ export const useUoaBillingCredits =(options: { pollForAttention?: boolean } = {}
     retry: false,
     staleTime: 0,
   })
+  // Disabled queries retain cached data; revoked authority must not expose it.
+  return { ...query, data: canRead ? query.data : undefined }
 }
 
-export const useUoaBillingRecurringAddons = () => {
+export const useUoaBillingRecurringAddons = (financialScope: BillingOrganisationFinancialScopeV1) => {
   const apiClient = useApiClient()
+  const queryClient = useQueryClient()
   const capability = useUoaBillingCapability()
   const locale = useBillingLocale()
-  return useQuery<BillingRecurringAddonsV1>({
-    enabled: capability.data !== undefined,
+  const canRead = capability.isSuccess && capability.data.canManageBilling
+  const query = useQuery<OrganisationAddons>({
+    enabled: canRead,
     queryKey: billingRecurringAddonsKey(capability.data?.scope ?? {
       organisationId: 'pending', teamId: 'pending', tokenVersion: -1, userId: 'pending',
-    }, locale),
-    queryFn: () => apiClient.get(billingApiUrl('/api/billing/recurring-addons', locale)),
+    }, locale, financialScope),
+    queryFn: async () => {
+      const params = new URLSearchParams({ billing_organisation_id: financialScope.organisation_id,
+        billing_mode: financialScope.mode, billing_epoch: financialScope.epoch,
+        billing_revision: String(financialScope.revision) })
+      try {
+        const result = await apiClient.get<OrganisationAddons>(billingApiUrl(`/api/billing/recurring-addons?${params}`, locale))
+        const expectedMode = financialScope.mode === 'live' ? 'live' : 'test'
+        if (result.collection.stripe_mode !== null && result.collection.stripe_mode !== expectedMode) {
+          throw new ApiClientError('Review the updated billing options.', 'BILLING_CONTEXT_STALE', 409)
+        }
+        return result
+      } catch (error) {
+        if (isBillingContextError(error)) await queryClient.invalidateQueries({ queryKey: billingKeys.overview })
+        if (error instanceof ApiClientError && error.status === 403) {
+          await queryClient.invalidateQueries({ queryKey: billingKeys.capability })
+        }
+        throw error
+      }
+    },
     refetchOnWindowFocus: false,
     retry: false,
     staleTime: 0,
   })
+  // Disabled queries retain cached data; revoked authority must not expose it.
+  return { ...query, data: canRead ? query.data : undefined }
 }
 
-const invalidateFunding = (
+const invalidateFunding = async (
   queryClient: ReturnType<typeof useQueryClient>,
-): void => {
-  void queryClient.invalidateQueries({ queryKey: billingKeys.credits })
-  void queryClient.invalidateQueries({ queryKey: billingKeys.recurringAddons })
-  void queryClient.invalidateQueries({ queryKey: billingKeys.statement })
-  void queryClient.invalidateQueries({ queryKey: billingKeys.capability })
+): Promise<void> => {
+  await Promise.all([billingKeys.credits, billingKeys.recurringAddons, billingKeys.statement,
+    billingKeys.overview, billingKeys.capability].map((queryKey) => queryClient.invalidateQueries({ queryKey })))
 }
 
 const useBillingActionRefusal = () => {
   const queryClient = useQueryClient()
-  return (error: unknown) => {
-    if (isBillingContextError(error)) invalidateFunding(queryClient)
+  return async (error: unknown) => {
+    if (isBillingContextError(error) || (error instanceof ApiClientError && error.status === 403)) {
+      await invalidateFunding(queryClient)
+    }
   }
 }
 
@@ -283,7 +299,7 @@ export const useUoaBillingRecurringAddonCancellationPreview = () => {
   const locale = useBillingLocale()
   const onError = useBillingActionRefusal()
   return useMutation<
-    BillingRecurringAddonCancellationPreviewV1, unknown, BillingModeBoundAction & { subscriptionId: string }
+    OrganisationAddonCancellationPreview, unknown, BillingModeBoundAction & { subscriptionId: string }
   >({
     onError,
     retry: false,
@@ -299,7 +315,7 @@ export const useUoaBillingRecurringAddonCancellationConfirm = () => {
   const queryClient = useQueryClient()
   const locale = useBillingLocale()
   return useMutation<
-    BillingRecurringAddonCancellationConfirmationV1,
+    OrganisationAddonCancellationConfirmation,
     unknown,
     { choice: 'cancel_addon'; idempotency_key: string; preview_token: string }
   >({
@@ -314,8 +330,9 @@ export const useUoaBillingStatement = () => {
   const apiClient = useApiClient()
   const capability = useUoaBillingCapability()
   const locale = useBillingLocale()
-  return useQuery<BillingStatementV2>({
-    enabled: capability.data?.canReadStatement === true,
+  const canRead = capability.isSuccess && capability.data.canManageBilling
+  const query = useQuery<BillingStatementV2>({
+    enabled: canRead && capability.data.canReadStatement,
     queryKey: billingStatementKey(capability.data?.scope ?? {
       organisationId: 'pending', teamId: 'pending', tokenVersion: -1, userId: 'pending',
     }, locale),
@@ -324,6 +341,8 @@ export const useUoaBillingStatement = () => {
     retry: false,
     staleTime: 0,
   })
+  // Disabled queries retain cached data; revoked authority must not expose it.
+  return { ...query, data: canRead ? query.data : undefined }
 }
 
 export const useUoaBillingHostedAction = () => useHostedBillingMutation<
@@ -337,7 +356,7 @@ export const useUoaBillingCancellationPreview = () => {
   const apiClient = useApiClient()
   const locale = useBillingLocale()
   const onError = useBillingActionRefusal()
-  return useMutation<BillingCancellationPreviewV1, unknown, BillingModeBoundAction>({
+  return useMutation<OrganisationCancellationPreview, unknown, BillingModeBoundAction>({
     onError,
     retry: false,
     mutationFn: (action) => apiClient.post(billingApiUrl('/api/billing/cancellation/preview', locale), displayedContext(action)),
@@ -349,7 +368,7 @@ export const useUoaBillingCancellationConfirm = () => {
   const queryClient = useQueryClient()
   const locale = useBillingLocale()
   return useMutation<
-    BillingCancellationConfirmationV1,
+    OrganisationCancellationConfirmation,
     unknown,
     BillingCancellationConfirmRequest
   >({

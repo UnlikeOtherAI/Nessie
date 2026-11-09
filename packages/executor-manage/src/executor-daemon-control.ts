@@ -1,5 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
-import type { ExecutorCommandEnvelope, ExecutorCommandCancellationTarget, ExecutorDaemonCommandPollResponse } from '@nessie/schemas'
+import type {
+  ExecutorCommandEnvelope, ExecutorCommandCancellationTarget, ExecutorDaemonLegacyCommandPollResponse,
+} from '@nessie/schemas'
 import { pollExecutorCommandCancellation } from './executor-command-cancellation.js'
 
 import {
@@ -66,7 +68,7 @@ export const pollAuthorizedExecutorControl = async (
   input: DaemonPollInput,
   now = new Date(),
   deps: ExecutorCommandAuthorityDeps = {},
-): Promise<ExecutorDaemonCommandPollResponse> => {
+): Promise<ExecutorDaemonLegacyCommandPollResponse> => {
   if (!input.activeCommand) {
     return { command: await pollAuthorizedExecutorCommand(prisma, encryptionSecret, input, now, deps) }
   }

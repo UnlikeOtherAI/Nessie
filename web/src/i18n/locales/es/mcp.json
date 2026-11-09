@@ -46,7 +46,7 @@
     },
     "tools": {
       "heading": "Dar una herramienta a un agente",
-      "projection": "Conectar un servidor no entrega sus herramientas a nadie. Cuando se instala una instancia, Nessie la sondea y proyecta cada herramienta que anuncia en el registro de herramientas, que es lo que el admin muestra en <code>/admin/advanced/tools</code>: herramientas integradas, herramientas MCP, herramientas de paquete y herramientas del ejecutor, todas en una sola lista, cada una con su origen y su estado.",
+      "projection": "Conectar un servidor no entrega sus herramientas a nadie. Cuando se instala una instancia, Nessie la sondea y proyecta cada herramienta que anuncia en el registro de herramientas, que el administrador muestra en <code>/admin/advanced/tools</code> — herramientas integradas, herramientas MCP, herramientas de paquetes y herramientas de ordenadores en una sola lista, cada una con su origen y su estado.",
       "status": "Una herramienta proyectada tiene uno de tres estados: <code>active</code>, <code>pending_review</code> o <code>disabled</code>. Las herramientas de una instalación de ámbito compartido llegan como <code>pending_review</code> y hay que aprobarlas en esa página antes de que un agente las vea; las herramientas de tu propia instalación de ámbito <code>user</code> están activas desde el primer momento, porque la única persona expuesta eres tú. La revisión es recurrente, no una ceremonia única: si un sondeo posterior detecta que la descripción o el esquema de una herramienta ha cambiado, vuelve a <code>pending_review</code> y deja de ofrecerse hasta que alguien revise el cambio.",
       "whoMayCall": "Qué agentes pueden llamar después a una herramienta activa se decide de dos formas:",
       "callItems": [

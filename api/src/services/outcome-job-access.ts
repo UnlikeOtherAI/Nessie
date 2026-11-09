@@ -112,6 +112,7 @@ const verifyExecutor = async (
       (key) => key === operationKey)),
     logicalToolAllowed: Boolean(logicalTool && record(agent.toolPolicy)[logicalTool.id] === true),
     operationGrantState: executor.operationGrants[0]?.state ?? null,
+    ownerPaused: executor.ownerPausedAt !== null,
     scope,
   }).available
 }

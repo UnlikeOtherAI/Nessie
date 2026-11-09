@@ -142,7 +142,7 @@
     },
     "pending_pairing": {
       "label": "Nedokončeno",
-      "sentence": "Nedokončeno: potvrďte spárování na počítači."
+      "sentence": "Nedokončeno: nechte na něm otevřený Nessie Computer, dokud se nepřipojí."
     },
     "revoked": {
       "label": "Odpojeno",
@@ -207,6 +207,7 @@
     "descriptor_unreviewed": "jeho vlastník to na počítači zatím neschválil",
     "executor_not_discoverable": "s tímto agentem zde není sdílen žádný počítač",
     "executor_offline": "počítače, které by mohl použít, jsou offline",
+    "owner_paused": "vlastník pozastavil počítač, který by použil",
     "local_policy_denied": "nastavení samotného počítače to neumožňují",
     "logical_tool_ungranted": "agent tento nástroj nedostal k dispozici",
     "operation_ungranted": "agent to nesmí provést na žádném počítači",

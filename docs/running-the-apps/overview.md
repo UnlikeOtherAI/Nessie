@@ -16,10 +16,10 @@ App Store delivery.
 - [executor-cli.md](executor-cli.md) — Homebrew, APT, RPM and WinGet installation, code pairing and per-team startup.
 - This file: physical-device delivery, prerequisites, the Mac desktop shell, desktop notifications, Mac TestFlight, status and caveats.
 - [mobile.md](mobile.md) — the mobile WebView shell, device builds, push, iOS TestFlight, Android.
-- [windows-desktop.md](windows-desktop.md) — the Windows desktop app, signed release, the Nessie Executor service and tray.
+- [windows-desktop.md](windows-desktop.md) — the Windows desktop app, signed release, the Nessie Computer service and tray.
 - [linux-desktop.md](linux-desktop.md) — the Linux desktop app and the standalone `nessie-executor` daemon.
 - [chrome-cookie-import-macos.md](chrome-cookie-import-macos.md) — the prepared macOS Chrome selected-site import package and its release prerequisites.
-- [executor-menu-bar-macos.md](executor-menu-bar-macos.md) — the Nessie Executor menu bar app for macOS: installing the signed, notarized DMG, first-run pairing, where state lives, and building the installer.
+- [executor-menu-bar-macos.md](executor-menu-bar-macos.md) — the Nessie Computer menu bar app for macOS: installing the signed, notarized DMG, first-run pairing, where state lives, and building the installer.
 - [Pair a machine](../executor-pairing.md) — eight-digit pairing, local confirmation, and replacing an existing connection.
 
 ## Default physical-device delivery

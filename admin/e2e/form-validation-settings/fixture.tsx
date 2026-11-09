@@ -96,8 +96,8 @@ const Screen = () => {
     calls.push({ body: input, path: 'create-secret' })
   }} onSaved={() => undefined} open pageScope="organization" pending={false} projects={[]}
     scopeId={ids.organization} viewerIsOrganizationAdmin />
-  if (surface === 'team-create') return <CreateTeamDialog canCreateTeam onClose={() => undefined}
-    open organizationName="Fixture Organization" />
+  if (surface === 'team-create') return <ThemeProvider><CreateTeamDialog canCreateTeam onClose={() => undefined}
+    open organizationName="Fixture Organization" /></ThemeProvider>
   if (surface === 'telephone') return <TelephoneProfileSection />
   if (surface === 'apns') return <ApnsCard status={{ configured: false }} />
   if (surface === 'fcm') return <FcmCard status={{ configured: false }} />

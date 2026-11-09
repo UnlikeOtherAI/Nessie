@@ -544,7 +544,7 @@ included. Crashlytics remains responsible for native mobile crashes.
 - React Native Firebase 26 defaults to Swift Package Manager, which cannot
   share Firebase libraries across Expo's static iOS pod frameworks. The
   `with-firebase-cocoapods` Expo plugin selects CocoaPods before native pod
-  installation and raises older dependency pod targets to the app's iOS 16
+  installation and raises older dependency pod targets to the app's iOS 16.4
   minimum for Xcode 27; keep it when updating Firebase packages or Expo SDK.
 - Build a release, cause one test crash on a disposable installation, relaunch
   it, and confirm that the matching app and version appear in Firebase
@@ -773,3 +773,8 @@ Screenshots are saved outside the worktree under `/tmp/nessie-connection-recover
 JavaScript lifecycle; a new mobile binary is needed for installed apps, and a
 physical-device offline/reconnect check remains distinct from this preview.
 Set `CHROMIUM_PATH` if Chromium is installed outside Playwright's browser cache.
+
+The iOS EAS post-install hook and local Android build use Turbo to build
+`@nessie/schemas` and its workspace dependencies before Metro bundles the app.
+A manual Xcode candidate also needs that generated workspace output from its
+exact source revision; compiling schemas alone omits executor-protocol exports.

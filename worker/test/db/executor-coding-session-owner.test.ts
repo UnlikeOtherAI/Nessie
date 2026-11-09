@@ -9,6 +9,7 @@ import { AuthorizedActionContextSchema, type ExecutorCodingSessionsFacts } from 
 
 import { CODING_SESSIONS_CONFIG_DIGEST_ENV } from '../../../executor/src/coding-session/config.js'
 import { codingSessionOwnerKey, createCodingSessionsDaemon } from '../../../executor/src/coding-sessions-daemon.js'
+import { newLocalCommandPolicy } from '../../../executor/src/command-policy.js'
 import type { ExecutorLocalMcpServer } from '../../../executor/src/mcp-servers.js'
 import { createExecutorMcpSessionManager } from '../../../executor/src/mcp-session-manager.js'
 import { createExecutorToolExecution } from '../../src/run/execute/executor-tool-execution.js'
@@ -74,7 +75,9 @@ runDatabaseTest('the bridge gets the binding’s owner, other programs none, and
   const sessions = createExecutorMcpSessionManager(servers, { maxResultBytes: 65_536 }, {
     log: () => undefined, startTimeoutMs: 15_000,
   })
-  const codingBridge = createCodingSessionsDaemon({ executorId, facts, servers, sessions, log: () => undefined })
+  const codingBridge = createCodingSessionsDaemon({
+    executorId, commandRules: newLocalCommandPolicy, facts, servers, sessions, log: () => undefined,
+  })
   let daemon: ReturnType<typeof startStandInDaemon> | undefined
   const actor = AuthorizedActionContextSchema.parse({
     actor: { actorType: 'user', actorId: userId }, tenant: { organizationId, teamId },

@@ -65,6 +65,9 @@ alerts, Focus and the account menu, on every tablet route. The hosted admin owns
 the existing SidebarRail and its creation menu; it hides its duplicate team,
 Focus and bottom-left account triggers and the web top bar. The account menu
 continues through the canonical hidden web anchor at the top right.
+The team menu uses its own hidden web anchor at the left coordinate supplied
+by the native team button and opens below the toolbar, aligned to that anchor's
+left edge. It shares the ordinary Teams popover and viewport bounds.
 Sidebar builds without `tabletToolbar` keep their web toolbar until updated.
 The native frame reserves the toolbar and safe area around the persistent WebView. Android reports `formFactor: tablet`
 when the physical display short edge is at least 600 dp; iPad keeps `ipad`.
@@ -222,7 +225,7 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   overlay, and a modal covers the column without unmounting it — so a bridge
   that kept reporting geometry left the iPad's `+` floating over the
   full-screen browser, a control for a list that was no longer on screen.
-  `useOverlay` holds a count for every open `kind: 'modal'`
+  `useOverlay` holds a count for every open `kind: 'modal'` or `kind: 'blocking'`
   (`admin/src/navigation/full-bleed-layers.ts`) and the bridge posts the
   retired message while that count is above zero. A count, not a flag, because
   overlays nest: a dialog opened from inside a full-screen layer must not
@@ -261,7 +264,7 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   sent while the person has a project `GET /api/projects` returns, and `false`
   on sign-out); a shell that never hears it — an admin predating Ticket — draws
   no row, because that admin's handler would ignore it. The same message
-  carries `suspended`, true while any web `kind: 'modal'` overlay is open (the
+  carries `suspended`, true while any web `kind: 'modal'` or `kind: 'blocking'` overlay is open (the
   `full-bleed-layers.ts` count that also retires the iPad's list column): the
   phone hides the floating control then, because over a dialog it covered the
   dialog's own fields and acted on a list nobody could see. Choosing it calls
@@ -620,7 +623,9 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   chrome tracks the screen. New
   shells accept `comms` directly and select the Clients tab. The native badge
   stays zero until the admin publishes an authorized Clients count.
-  On iPhone the native tab bar has four direct destinations — Channels,
+  [Personal project shortcuts](../testing/project-shortcuts.md) extend the shared
+  navigation with bounded project paths and inline pictures on current phone shells.
+  With no project shortcuts, the iPhone native tab bar has four direct destinations — Channels,
   Clients, Projects and Knowledge — plus **More**. More opens a
   web popover with Admin and Search; those choices select their original sections
   through the same tab ledger; dismissing the popover preserves the current section.
@@ -727,3 +732,73 @@ hosted UI and uses the existing system file input.
 
 Focused bridge and local browser checks are in
 [mobile document actions](../testing/mobile-document-actions.md).
+
+### Embedded Kelpie browser
+
+The complete browser belongs to the pinned Kelpie SDK. The hosted admin's
+Browsers home and conversation picker share OpenNativeKelpie. NativeKelpieBridge
+requests the existing person's scoped grant at POST /api/kelpie/session; it handles
+provider renewal and returns sign-in/sign-out to the existing Nessie account flow.
+The host does not construct another toolbar, tabs or identity store.
+
+Protocol1 is defined by packages/schemas/src/kelpie-host.ts. A capable shell
+publishes __nessieNativeKelpie with a document nonce. Messages carry the protocol,
+nonce, request UUID and explicit open/session/retire/reject action. Only an open
+or session action carries the ephemeral grant. Native host requests contain only
+renewal/sign-in/sign-out intent and the current session fence. No refresh token
+or original assurance reference crosses this bridge.
+
+The desktop Tauri command is desktop_kelpie. Only the main WebView on its configured
+admin origin can call it with the current nonce. Navigation retires authority;
+completion publishes a new nonce and shell-info event after the native adapter
+is ready. Native callbacks target that document only. Window, origin and nonce
+are checked again after dispatch to the main thread. The published capability
+also checks the top frame, because Windows initialization scripts can execute in
+subframes ([Tauri contract](https://docs.rs/tauri/latest/tauri/webview/struct.WebviewWindowBuilder.html#method.initialization_script)).
+SDK browser pages have neither Tauri IPC nor these globals.
+
+The native providers verify the bearer owner with UOA before selecting the SDK's
+per-person profile and creating
+a browser runtime. Different people receive distinct cookies, partitions, files,
+history and preferences. Proof/team changes for the same person preserve browser
+data. Retirement closes the provider and runtime; late responses cannot enter
+its replacement. Presentation acknowledgement follows the actual native window.
+Mac and Windows registration and packaging are implemented; installed-app verification
+and iOS presentation are still in progress. Android uses the same document nonce
+and acknowledgement contract through its Expo module and private same-UID Binder
+service. Its browser Activity runs in :kelpie, and retirement closes that process
+before another person opens the SDK. Browser files, preferences and WebView data
+are separate from Nessie and from other UOA subjects. The module requires Android
+28, a 64-bit process and WebView MULTI_PROFILE; it advertises no capability on
+older devices. The Android containing app keeps its existing minimum OS version.
+
+Desktop bridge origin selection follows Tauri’s resolved App URL: an explicit
+window URL, the dev server in dev mode, the hosted frontend in production, or
+the platform’s custom protocol for packaged assets. An App("index.html") value
+alone does not mean the document uses the custom protocol. The nonce and current
+window URL must still match at dispatch.
+
+### Returning from the embedded Browser
+
+The Apple host Close action and Android Back return to the existing Nessie
+surface while retaining the browser runtime and tabs. Hidden browsing pauses
+remote commands. Android uses a private task excluded from Recents so returning
+to Nessie preserves its Activity and conversation without leaving Browser under
+the app's own Back stack. Identity replacement, sign-out and trusted-document
+retirement terminate the browser rather than hiding it. Windows Close hides its retained native window and pauses agent work; terminal
+retirement remains a separate host operation.
+
+The nonce-matched `__nessieNativeKelpieLocalBrowser` descriptor admits `openLocal` with the cached
+UOA subject reference and a document-local session fence. `authorize` carries a
+separately verified short-lived UOA grant; `deauthorize` removes remote authority
+while retaining local tabs. Native adapters advertise the capability only after
+they implement these actions. Older shells keep the existing grant-before-open
+protocol. The subject reference comes from `/me.auth.uoaSubject`, not Nessie's
+product user id, and never authorizes a gateway connection.
+
+The nonce-matched `__nessieNativeKelpiePresentation` descriptor additionally
+advertises assistant presentation. After a successful native open, a
+`nessie:kelpie-host-request` event with action `connection` carries the
+profile-scoped installation UUID and existing local session fence. This
+reference selects the already authenticated gateway inventory and grants no
+authority by itself. Browser website documents receive no host bridge.

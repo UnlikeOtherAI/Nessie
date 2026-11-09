@@ -454,6 +454,7 @@ export const SURFACES: Surface[] = [
 // to return to. Its in-shell twin — the same document opened into the pane —
 // is the Knowledge row below, and that one is fully classified.
 export const OUTSIDE_STACK_PATHS = [
+  '/team-archived',
   '/bootstrap',
   '/documents/:spaceId/:pageId',
   '/newsletter/unsubscribe/:token',

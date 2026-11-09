@@ -46,7 +46,7 @@ export const EXECUTOR_DOWNLOADS = {
   macAppleSilicon: {
     asset: 'Nessie-Executor-macOS-Apple-Silicon.dmg',
     detail: 'Apple silicon',
-    label: 'Mac executor',
+    label: 'Nessie Computer for Mac',
   },
 } as const satisfies Record<string, AppDownload>
 

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import { Checkbox } from '../../../primitives/Checkbox'
 import { Dialog } from '../../../shared/Dialog'
-import { FormActions } from '../../../shared/FormActions'
+import { FormActions, FormError } from '../../../shared/FormActions'
 import { Textarea } from '../../../shared/FormControls'
 import { FormField } from '../../../shared/FormField'
 
@@ -14,12 +14,16 @@ import { FormField } from '../../../shared/FormField'
  * the same request has others waiting, the note can go with all of them —
  * "don't quote the price" should not be typed four hundred times.
  */
-export const OutboxSendBackDialog = ({ agentName, onClose, onSendBack, othersWaiting }: {
+export const OutboxSendBackDialog = ({ agentName, busy = false, onClose, onSendBack, othersWaiting, problem }: {
   agentName: string
+  /** The note is on its way; the dialog waits for the answer. */
+  busy?: boolean
   onClose: () => void
   onSendBack: (note: string, everyWaiting: boolean) => void
   /** The request's other messages still waiting for review. */
   othersWaiting: number
+  /** Why the note was refused, said in the dialog that sent it. */
+  problem?: string
 }) => {
   const { t } = useTranslation('commsOutbox')
   const { t: common } = useTranslation('common')
@@ -36,12 +40,13 @@ export const OutboxSendBackDialog = ({ agentName, onClose, onSendBack, othersWai
   return (
     <Dialog
       description={t('sendBack.lead', { agent: agentName })}
+      dismissDisabled={busy}
       footer={(
         <FormActions>
-          <button className="admin-button admin-button-secondary" onClick={onClose} type="button">
+          <button className="admin-button admin-button-secondary" disabled={busy} onClick={onClose} type="button">
             {t('sendBack.cancel')}
           </button>
-          <button className="admin-button admin-button-primary" form={formId} type="submit">
+          <button className="admin-button admin-button-primary" disabled={busy} form={formId} type="submit">
             {t('sendBack.submit')}
           </button>
         </FormActions>
@@ -68,6 +73,7 @@ export const OutboxSendBackDialog = ({ agentName, onClose, onSendBack, othersWai
             onChange={setEveryWaiting}
           />
         ) : null}
+        <FormError>{problem}</FormError>
       </form>
     </Dialog>
   )

@@ -135,7 +135,7 @@
       "board": "Bacheche",
       "dashboards": "Dashboard",
       "docs": "Documenti",
-      "executors": "Executor",
+      "executors": "Computer",
       "insights": "Analisi",
       "settings": "Impostazioni",
       "channels": "Canali",
@@ -623,6 +623,9 @@
     "projectManagerError": "Impossibile aprire il responsabile di progetto. Riprova."
   },
   "projectSettings": {
+    "navigationShortcutLimit": "Rimuovi un’altra scorciatoia di progetto in questo team per aggiungere questa.",
+    "navigationShortcut": "Aggiungi alla barra laterale/delle schede",
+    "navigationShortcutError": "Impossibile salvare la scorciatoia. Riprova.",
     "permission": "Solo i membri del progetto, i proprietari o gli amministratori dell’organizzazione possono modificarne le impostazioni.",
     "sections": "Sezioni delle impostazioni del progetto",
     "fields": "Campi",
@@ -921,12 +924,12 @@
     "startSprint": "Avvia uno sprint con data di inizio e fine per visualizzare il burndown."
   },
   "executors": {
-    "share": "Condividi un executor",
-    "description": "Executor condivisi con questo progetto o con tutto il team. Apri un executor per gestire agenti e condivisione.",
-    "title": "Executor del progetto",
-    "loadError": "Impossibile caricare gli executor del progetto.",
-    "loading": "Caricamento executor…",
-    "empty": "Nessun executor è condiviso con questo progetto. Condividilo dalla scheda Autorizzazioni dell’executor."
+    "share": "Condividi un computer",
+    "description": "Computer condivisi con questo progetto o con tutto il team. Aprine uno per gestirne agenti e condivisione.",
+    "title": "Computer del progetto",
+    "loadError": "Impossibile caricare i computer del progetto.",
+    "loading": "Caricamento dei computer…",
+    "empty": "Nessun computer è condiviso con questo progetto. Condividine uno dalla sua scheda Persone."
   },
   "index": {
     "loadFailed": "Impossibile caricare i progetti.",

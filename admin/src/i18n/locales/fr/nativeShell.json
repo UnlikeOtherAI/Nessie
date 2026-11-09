@@ -5,12 +5,26 @@
     "retry": "Réessayer"
   },
   "adminUpdate": {
+    "currentVersion": "Version actuelle",
+    "newVersion": "Nouvelle version",
+    "earlierVersion": "Version antérieure",
+    "apiFailure": "Certains contenus n’ont pas pu être chargés. Une version plus récente de Nessie est disponible. Mettre à jour recharge Nessie. « Pas maintenant » conserve votre version actuelle.",
     "title": "Mettre Nessie à jour ?",
-    "description": "Une nouvelle version est disponible. La mise à jour recharge Nessie. Annuler conserve votre version actuelle.",
+    "description": "Une nouvelle version est disponible. Mettre à jour recharge Nessie. « Pas maintenant » conserve votre version actuelle.",
     "update": "Mettre à jour",
-    "cancel": "Annuler",
     "updating": "Mise à jour…",
-    "failed": "La mise à jour n’a pas pu être terminée. Votre version actuelle reste disponible. Réessayez."
+    "failed": "La mise à jour n’a pas abouti. Votre version actuelle n’a pas changé. Réessayez ou choisissez Pas maintenant pour continuer à l’utiliser.",
+    "notNow": "Pas maintenant",
+    "showReleaseNotes": "Afficher les notes de version",
+    "hideReleaseNotes": "Masquer les notes de version",
+    "releaseNotes": "Notes de version",
+    "notesEnglish": "Les notes de version sont rédigées en anglais.",
+    "notesLoading": "Chargement des notes de version…",
+    "notesFailed": "Les notes de version n’ont pas pu être chargées. Réessayez.",
+    "notesEmpty": "Il n’y a pas de nouvelles notes pour cette mise à jour.",
+    "notesUnavailable": "Les notes de version ne sont pas disponibles pour cette version.",
+    "notesRetry": "Réessayer",
+    "notesMore": "Charger la suite"
   },
   "desktopUpdate": {
     "title": "Mettre Nessie à jour ?",

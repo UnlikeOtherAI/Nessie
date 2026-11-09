@@ -11,6 +11,12 @@ cleanup. The floor never substitutes for the reviewed migration digest.
 
 ## Runtime source revision
 
+Changed admin bundles receive an automatic SemVer patch number when the verified
+image starts; unchanged bundles retain their number. Allocation lives in the
+durable archive and preserves the tested image's application bytes and integrity
+hashes. Minor/major declarations, retry recovery and backup requirements follow
+[admin release versions](../standards/admin-releases.md).
+
 The admin's native release archive is the explicit Docker volume
 `nessie-admin-release-archive`. Each nginx image publishes its verified immutable
 objects before its manifests at startup; blue-green replicas share the volume.

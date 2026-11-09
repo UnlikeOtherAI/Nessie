@@ -1,4 +1,8 @@
 import assert from 'node:assert/strict'
+import type { PrismaClient } from '@prisma/client'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import type { FastifyReply } from 'fastify'
+import { requireSuperAdmin } from '../src/lib/super-admin.js'
 import test from 'node:test'
 import Fastify from 'fastify'
 import cookie from '@fastify/cookie'
@@ -107,7 +111,7 @@ test('redeem creates a fresh session using current UOA roles and a matching inde
   } finally { await app.close() }
 })
 
-test('issue relays renewal only for a live, exact source refresh/session binding', async () => {
+test('admin issue requires the live platform flag and exact source binding; personal handoff remains available', async () => {
   const app = Fastify()
   await app.register(cookie)
   const identity = { subject: 'uoa-person', organizationId: 'uoa-org', teamId: 'uoa-team', tokenVersion: 2 }
@@ -115,10 +119,17 @@ test('issue relays renewal only for a live, exact source refresh/session binding
   let expiresAt = new Date(Date.now() + 60000)
   let sessionId = 'source-session'
   let expectedIdentity = identity
+  let superAdmin = true
+  const platformPrisma = { user: { findUnique: async () => ({ superAdmin }) } } as unknown as PrismaClient
   const relays: unknown[] = []
   const scopedConfig = 'https://api.nessie.test/api/auth/uoa/config?organizationId=uoa-org&theme=nessie'
   const siteAgent = { installationId: '78000000-0000-4000-8000-000000000011', hostOrigin: 'https://app.nessie.test' }
   const deps = { config, rateLimiter, authSecret: 'fixture-secret',
+    requireActorContext: () => ({
+      actor: { actorId: 'person', actorType: 'user', roles: ['member'] },
+    } as AuthorizedActionContext),
+    requireSuperAdmin: (actor: AuthorizedActionContext, reply: FastifyReply) =>
+      requireSuperAdmin(platformPrisma, actor, reply),
     allowedCorsOrigins: new Set(['https://app.nessie.test']),
     authenticateRequest: async () => ({ claims: { providerType: 'uoa', sub: 'person',
       sid: 'source-session', uoaIdentity: identity } }),
@@ -134,7 +145,7 @@ test('issue relays renewal only for a live, exact source refresh/session binding
       refreshToken: 'source-upstream-refresh', expectedIdentity }) as Awaited<ReturnType<typeof prepareUoaRefresh>>,
     resolveContext: resolveUoaLocalSessionContext, loadUser: loadSessionUserById, buildMe: buildMeResponse,
   })
-  const issue = () => app.inject({ method: 'POST', url: '/api/auth/debug-login/issue',
+  const issue = () => app.inject({ method: 'POST', url: '/api/auth/debug-login/admin-issue',
     headers: { cookie: 'nessie_refresh=source-local-refresh', origin: 'https://app.nessie.test' },
     payload: { previousToken: token } })
   try {
@@ -145,6 +156,8 @@ test('issue relays renewal only for a live, exact source refresh/session binding
     assert.equal(success.headers['set-cookie'], undefined)
     assert.deepEqual(relays, [{ configUrl: scopedConfig,
       refreshToken: 'source-upstream-refresh', previousToken: token }])
+    superAdmin = false
+    assert.equal((await issue()).statusCode, 403)
     const frame = await app.inject({ method: 'POST', url: '/api/auth/debug-login/issue',
       headers: { cookie: 'nessie_refresh=source-local-refresh', origin: siteAgent.hostOrigin },
       payload: { siteAgent } })
@@ -152,6 +165,7 @@ test('issue relays renewal only for a live, exact source refresh/session binding
     const handoff = readSiteAgentSessionHandoff(frame.json().data.token, siteAgent, 'fixture-secret')
     assert.equal(handoff?.configUrl, scopedConfig)
     assert.equal(handoff?.code, token)
+    superAdmin = true
     revokedAt = new Date()
     assert.equal((await issue()).statusCode, 403)
     revokedAt = null

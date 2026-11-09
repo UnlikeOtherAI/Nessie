@@ -1,7 +1,7 @@
 {
   "what": {
     "heading": "Che cos’è l’API",
-    "oneApi": "Nessie ha una sola API HTTP. L’app web di amministrazione, i client per macOS e iOS e il daemon dell’executor remoto sono client normali di questa API, e tutto ciò che possono fare è raggiungibile solo così. È un’API JSON su un server Fastify, non è GraphQL e non ha un sottoinsieme separato «pubblico»: l’insieme di endpoint che usano i tuoi script è lo stesso che usa il prodotto.",
+    "oneApi": "Nessie ha una sola API HTTP. L’app web di amministrazione, i client per macOS e iOS e Nessie Computer sono client normali di questa API, e tutto ciò che possono fare è raggiungibile solo così. È un’API JSON su un server Fastify, non è GraphQL e non ha un sottoinsieme separato «pubblico»: l’insieme di endpoint che usano i tuoi script è lo stesso che usa il prodotto.",
     "versioning": "Il percorso non contiene alcun segmento di versione. Tutte le rotte stanno sotto <code>/api</code>, tranne l’endpoint MCP in ingresso <code>POST /mcp</code> e alcuni documenti di scoperta sotto <code>/.well-known/</code>. La compatibilità è garantita aggiungendo solo campi, così un client che ignora ciò che non riconosce continua a funzionare."
   },
   "baseUrl": {
@@ -127,8 +127,8 @@
         "family": "Costi e utilizzo"
       },
       "executors": {
-        "covers": "Le macchine su cui lavorano gli agenti, i loro ambienti e il canale di associazione del daemon.",
-        "family": "Executor"
+        "covers": "I computer su cui lavorano gli agenti, i loro ambienti e il canale attraverso cui si collega Nessie Computer.",
+        "family": "Computer"
       },
       "health": {
         "covers": "Verifica di attività (liveness) e di prontezza (readiness), entrambe pubbliche. <code>/api/health/ready</code> controlla anche il database.",
@@ -151,7 +151,7 @@
         "family": "Progetti e bacheche"
       },
       "runs": {
-        "covers": "Esecuzioni di agenti in corso: annullare, continuare, riavviare, collegare a un executor.",
+        "covers": "Esecuzioni di agenti in corso: annullare, continuare, riavviare, collegare a un computer.",
         "family": "Esecuzioni"
       },
       "search": {

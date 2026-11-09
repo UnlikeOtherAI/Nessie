@@ -54,7 +54,7 @@ const InlineAction = ({ action }: { action: SidebarMenuAction }) => (
  * held before it was drawn here.
  */
 export const SidebarMenuRowShell = ({ childrenId, dragHandle, expanded, row, shape }: SidebarMenuRowShellProps) => {
-  const { expansion, prewarm, touch } = useSidebarMenu()
+  const { expansion, prewarm, starActionsInMenu, touch } = useSidebarMenu()
   const hasDisclosure = rowHasDisclosure(row)
   const startDisclosure = rowHasStartDisclosure(row)
   // A row with nothing under it, in a list whose rows carry a mark, draws its
@@ -63,6 +63,15 @@ export const SidebarMenuRowShell = ({ childrenId, dragHandle, expanded, row, sha
   const leadInSlot = shape.leading && !startDisclosure && !title
   const current = row.selection === 'current'
   const unread = (row.unread ?? 0) > 0
+  // Starred already names the state. Keep its removal action in the row menu.
+  const starInMenu = starActionsInMenu && (!row.menu || 'items' in row.menu)
+  const menu = starInMenu && row.star ? {
+    items: [
+      ...(row.menu && 'items' in row.menu ? row.menu.items : []),
+      { icon: 'star' as const, id: 'toggle-star', label: row.star.label, onPress: row.star.onToggle },
+    ],
+    label: row.menu?.label ?? row.star.label,
+  } : row.menu
 
   const toggle = () => {
     if (row.expansion?.mode === 'toggle') expansion.toggle(row.expansion.id ?? row.id, expanded)
@@ -154,7 +163,7 @@ export const SidebarMenuRowShell = ({ childrenId, dragHandle, expanded, row, sha
           {content}
         </button>
       )}
-      {row.star ? (
+      {row.star && !starInMenu ? (
         <button
           aria-label={row.star.label}
           aria-pressed={row.star.starred}
@@ -168,10 +177,10 @@ export const SidebarMenuRowShell = ({ childrenId, dragHandle, expanded, row, sha
         </button>
       ) : null}
       {row.actions?.map((action) => <InlineAction action={action} key={action.id} />)}
-      {row.menu ? (
-        'items' in row.menu
-          ? <SidebarRowMenu items={row.menu.items} label={row.menu.label} rowId={row.id} />
-          : <SidebarRowMenuTrigger label={row.menu.label} onOpen={row.menu.onOpen} />
+      {menu ? (
+        'items' in menu
+          ? <SidebarRowMenu items={menu.items} label={menu.label} rowId={row.id} />
+          : <SidebarRowMenuTrigger label={menu.label} onOpen={menu.onOpen} />
       ) : null}
       {dragHandle}
       {hasDisclosure && !startDisclosure ? disclosure : null}

@@ -5,6 +5,13 @@ export class KnowledgeConflictError extends Error {
   }
 }
 
+export class KnowledgeFileVersionConflictError extends KnowledgeConflictError {
+  constructor() {
+    super('The file changed after this editor opened')
+    this.name = 'KnowledgeFileVersionConflictError'
+  }
+}
+
 export const isKnowledgeConflictError = (
   error: unknown,
 ): error is KnowledgeConflictError => error instanceof KnowledgeConflictError

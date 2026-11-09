@@ -13,7 +13,7 @@ const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
 const output = resolve(process.env.NATIVE_ADMIN_CACHE_EVIDENCE ?? resolve(repo, '.nessie/testing/native-admin-cache/worker-journeys'))
 const root = resolve(output, 'server')
 await mkdir(resolve(root, 'admin-assets'), { recursive: true })
-for (const file of ['sw.js', 'native-admin-cache-store.js', 'native-admin-cache-worker.js']) {
+for (const file of ['sw.js', 'native-admin-cache-store.js', 'native-admin-cache-controller.js', 'native-admin-cache-worker.js']) {
   await cp(resolve(repo, 'admin/public', file), resolve(root, file))
 }
 const icon = Buffer.concat(Array.from({ length: 32 }, (_, index) => createHash('sha256').update(String(index)).digest()))
@@ -32,6 +32,7 @@ const a = await release('A')
 const fixture = await serveAdminCache({ directory: root, latencyMs: 20, gzipArchive: true })
 let context
 let publicContext
+let documentContext
 let page
 const results = []
 const record = async (name) => {
@@ -224,8 +225,61 @@ try {
   assert.equal((await rpc(publicPage, { action: 'status', version: f.version })).cacheable, true)
   assert.equal((await stage(f, 'seed', publicPage)).active, f.version)
   await record('public first visits cannot select, pin or seed the native admin installation')
+
+  documentContext = await chromium.launchPersistentContext(resolve(output, 'document-profile'), {
+    executablePath: process.env.CHROMIUM_PATH || undefined, headless: true,
+    args: ['--host-resolver-rules=MAP app.localhost 127.0.0.1'],
+  })
+  const nativePage = documentContext.pages()[0]
+  await nativePage.goto(fixture.origin + '/channels')
+  assert.equal(await nativePage.evaluate(() => navigator.serviceWorker.controller), null)
+  for (const script of ['native-admin-cache-store.js', 'native-admin-cache-controller.js']) {
+    await nativePage.addScriptTag({ url: fixture.origin + '/' + script })
+  }
+  const nativeResult = await nativePage.evaluate(async (candidate) => {
+    const source = { id: 'native-document', url: location.href }
+    const controller = self.createNessieNativeAdminCacheController(async () => [source])
+    const command = (message, client = source) => controller.command({ type: 'nessie.native-admin-cache', ...message }, client)
+    let forgedError
+    try { await command({ action: 'status', version: candidate.version }, { ...source, url: 'https://untrusted.invalid/' }) }
+    catch (error) { forgedError = error.code }
+    const before = await self.nessieNativeAdminStore.state()
+    const initial = await command({ action: 'status', version: candidate.version })
+    const operationId = crypto.randomUUID()
+    const seed = { action: 'seed', version: candidate.version, manifestSha256: candidate.manifestSha256,
+      operationId, expectedGeneration: initial.generation, deadline: Date.now() + 60_000 }
+    const prepared = await command(seed)
+    const replayed = await command(seed)
+    let ownerError
+    try { await command({ action: 'cancel', version: candidate.version, operationId }, { ...source, id: 'other-document' }) }
+    catch (error) { ownerError = error.code }
+    const publicStatus = await command({ action: 'status', version: candidate.version },
+      { id: 'public-document', url: location.origin + '/newsletter/subscribe/example' })
+    const release = await self.nessieNativeAdminStore.read('release:' + candidate.version)
+    const script = await (await (await caches.open(release.cacheName)).match('/admin-assets/main.js')).text()
+    return { forgedError, before, prepared, replayed, ownerError, publicStatus, script }
+  }, f)
+  assert.equal(nativeResult.forgedError, 'invalid-client')
+  assert.equal(nativeResult.before.selected, null, 'forged origins cannot establish a selection')
+  assert.equal(nativeResult.prepared.active, f.version)
+  assert.equal(nativeResult.replayed.operation.id, nativeResult.prepared.operation.id)
+  assert.equal(nativeResult.replayed.operation.status, 'committed')
+  assert.equal(nativeResult.ownerError, 'operation-owner')
+  assert.equal(nativeResult.publicStatus.cacheable, false)
+  assert.equal(nativeResult.publicStatus.pinnedVersion, null)
+  assert.equal(nativeResult.script, "window.release = 'F'")
+  await record('document transport uses the same verified cache, idempotent operations, origin boundary and owner fences')
+
 } catch (error) {
   await page?.screenshot({ path: resolve(output, 'failure.png') }).catch(() => undefined)
-  await writeFile(resolve(output, 'failure.json'), JSON.stringify({ error: String(error), requests: fixture.requests }, null, 2))
+  await writeFile(
+    resolve(output, 'failure.json'),
+    JSON.stringify({ error: String(error), requests: fixture.requests }, null, 2),
+  )
   throw error
-} finally { await publicContext?.close(); await context?.close(); await fixture.close() }
+} finally {
+  await documentContext?.close()
+  await publicContext?.close()
+  await context?.close()
+  await fixture.close()
+}

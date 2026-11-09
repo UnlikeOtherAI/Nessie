@@ -15,7 +15,6 @@ import {
   type FolderSyncExecutor,
 } from './folder-sync-authority.js'
 import { folderSyncError } from './folder-sync-errors.js'
-import { effectiveIncludeSensitive } from './folder-sync-projection.js'
 
 /**
  * The machine's half of enabling sync: the daemon's handshake is the only path
@@ -49,7 +48,6 @@ const startOver = (
   confirmedAt: null,
   confirmedByUserId: null,
   rootLabel: requested.rootLabel,
-  includeSensitive: requested.includeSensitive,
   healthReason: null,
   healthDetail: null,
   heldDeletesBatchId: null,
@@ -85,7 +83,7 @@ export const handshakeFolderSync = async (
       data: [{
         executorId: executor.id, organizationId: executor.organizationId, teamId: team.id,
         ownerUserId: executor.pairingOwnerUserId, status: 'requested',
-        rootLabel: requested.rootLabel, includeSensitive: requested.includeSensitive,
+        rootLabel: requested.rootLabel,
       }],
       skipDuplicates: true,
     })
@@ -107,10 +105,7 @@ export const handshakeFolderSync = async (
   } else {
     sync = existing
   }
-  const [includeSensitive, floor] = await Promise.all([
-    effectiveIncludeSensitive(prisma, sync),
-    readKnowledgeChangeFloor(prisma),
-  ])
+  const floor = await readKnowledgeChangeFloor(prisma)
   return {
     executor,
     requested: becameRequested,
@@ -119,7 +114,9 @@ export const handshakeFolderSync = async (
       status: sync.status as FolderSyncHandshakeResponse['status'],
       teamLabel: team.name?.slice(0, 255) || 'Team',
       computerLabel: executor.label.trim().slice(0, 255) || 'Computer',
-      includeSensitive,
+      // Every document the owner can read is mirrored. A daemon still sends its
+      // own `requested.includeSensitive`, which nothing reads, and reads this.
+      includeSensitive: true,
       manageUrl: folderSyncManageUrl(deps.adminOrigin, executor.id),
       limits: {
         maxUploadBytes: Math.max(1, Math.min(FOLDER_SYNC_MAX_FILE_BYTES, deps.maxUploadBytes)),

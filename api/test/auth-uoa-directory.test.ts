@@ -44,6 +44,8 @@ const databaseTest = process.env.DATABASE_URL ? test : test.skip
 databaseTest('signed-in profile and hierarchy come from current UOA, without reading local identity rows',async () => {
   const me = MeResponseSchema.parse(await buildMeResponse(prisma,user,claims,config,depsFor(payload)))
   assert.equal(me.user.email,'current@example.com')
+  assert.equal(me.auth.uoaSubject, identity.subject)
+  assert.notEqual(me.auth.uoaSubject, me.user.id)
   assert.equal(me.user.displayName,'Current person')
   assert.equal(me.user.avatarUrl,'https://uoa.test/avatar')
   assert.equal(me.user.avatarAttachmentId,undefined)

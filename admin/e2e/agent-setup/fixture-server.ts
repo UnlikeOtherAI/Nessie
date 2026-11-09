@@ -130,7 +130,7 @@ const get = async (path: string): Promise<unknown> => {
     // The credit refusal's way to billing: this person manages it.
     case '/api/billing/capability': return {
       canManageBilling: true,
-      canReadStatement: true,
+      canReadTeamUsage: false, canReadStatement: true,
       scope: { organisationId: ORG, teamId: TEAM, tokenVersion: 1, userId: USER },
     }
     // The shell's own reads, which these screens do not draw from.

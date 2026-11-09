@@ -230,13 +230,14 @@ export const createAdminSurfaces = (adminRoot: string): Surface[] => [
 
   // ── Computers ────────────────────────────────────────────────────────────
   {
-    // The pairing doorways (`?create=`, a project's `scopeProjectId`, a
-    // review link's `#confirmationToken=`) are one-shot; a prepared change it
-    // is showing is state, not history.
+    // The pairing doorways (`?create=`, a project's `scopeProjectId`, the
+    // pairing `code` Nessie Computer's own link carries, a review link's
+    // `#confirmationToken=`) are one-shot; a prepared change it is showing is
+    // state, not history.
     fillsViewport: true,
     depth: 1,
     intent: {
-      consume: ['create', 'scopeProjectId'],
+      consume: ['create', 'scopeProjectId', 'code'],
       hash: ['confirmationToken'],
       state: ['accessChange', 'promotion'],
     },

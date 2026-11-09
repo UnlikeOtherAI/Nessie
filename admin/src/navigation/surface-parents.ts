@@ -58,3 +58,7 @@ export const toStatus = (): SurfaceParent => ({
   label: 'Back to Status',
   pathname: '/settings/status',
 })
+
+export const toSuperUsers = (): SurfaceParent => ({
+  label: 'Super users', pathname: '/admin/advanced/super-users',
+})

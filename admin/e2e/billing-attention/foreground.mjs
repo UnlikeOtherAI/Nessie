@@ -75,7 +75,7 @@ const openFixture = async (browser, {
       if (!availability.capability) {
         return route.fulfill({ status: 503, json: { error: { code: 'TEST_UNAVAILABLE' } } })
       }
-      return json({ canManageBilling: false, canReadStatement: false, scope: {
+      return json({ canManageBilling: false, canReadTeamUsage: false, canReadStatement: false, scope: {
         organisationId: ids.org, teamId: ids.team, tokenVersion: 4, userId: ids.user,
       } })
     }

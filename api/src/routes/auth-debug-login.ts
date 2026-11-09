@@ -41,7 +41,7 @@ export const registerAuthDebugLoginRoutes = (
     reply.header('Cache-Control', 'no-store')
     return guardAuthRequest(deps.rateLimiter, rateLimitFor(deps.config, 'loginIp'), request, reply)
   }
-  app.post('/api/auth/debug-login/issue', async (request, reply) => {
+  const issue = async (request: FastifyRequest, reply: FastifyReply) => {
     if (!(await guard(request, reply))) return reply
     const source = await deps.authenticateRequest(request, reply)
     if (!source) return reply
@@ -90,6 +90,12 @@ export const registerAuthDebugLoginRoutes = (
         : sendApiError(reply, 403, 'LOGIN_CODE_UNAVAILABLE',
           'A login code could not be created. Sign in again and retry.')
     }
+  }
+  app.post('/api/auth/debug-login/issue', issue)
+  app.post('/api/auth/debug-login/admin-issue', async (request, reply) => {
+    const actor = deps.requireActorContext(request, reply)
+    if (!actor || !await deps.requireSuperAdmin(actor, reply)) return reply
+    return issue(request, reply)
   })
   app.post('/api/auth/debug-login/redeem', { config: { public: true } }, async (request, reply) => {
     if (!(await guard(request, reply))) return reply

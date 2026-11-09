@@ -389,8 +389,8 @@
         "detail": "Ipparja Claude Code jew Codex biex jaħdmu f’ismek"
       },
       "executors": {
-        "label": "eżekuturi",
-        "value": "Eżekuturi remoti",
+        "label": "kompjuters",
+        "value": "Nessie Computer",
         "detail": "Magni macOS, Linux u Windows"
       },
       "data": {

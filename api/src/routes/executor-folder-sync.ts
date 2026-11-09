@@ -16,7 +16,7 @@ import type { PrismaClient } from '@prisma/client'
 
 import {
   FolderSyncComputersResponseSchema,
-  FolderSyncConfirmRequestSchema,
+  FolderSyncConfirmBodySchema,
   FolderSyncConflictParamsSchema,
   FolderSyncExecutorParamsSchema,
   FolderSyncHeldDeletesDecisionRequestSchema,
@@ -117,13 +117,10 @@ export const registerExecutorFolderSyncRoutes = (app: FastifyInstance, deps: Rou
     if (!actor) return reply
     const executorId = executorIdOf(request, reply)
     if (!executorId) return reply
-    const body = parseInput(FolderSyncConfirmRequestSchema, request.body ?? {}, reply)
-    if (!body) return reply
-    const answer = await attempt(reply, () => confirmFolderSync(prisma, actor, executorId, body))
+    if (!parseInput(FolderSyncConfirmBodySchema, request.body ?? {}, reply)) return reply
+    const answer = await attempt(reply, () => confirmFolderSync(prisma, actor, executorId))
     if (!answer) return reply
-    await audit(request, actor, 'executor.folder_sync.confirmed', executorId, {
-      includeSensitive: body.includeSensitive, rootLabel: answer.rootLabel,
-    })
+    await audit(request, actor, 'executor.folder_sync.confirmed', executorId, { rootLabel: answer.rootLabel })
     await announce(request, executorId)
     return createApiResponse(FolderSyncStatusResponseSchema.parse(answer))
   })

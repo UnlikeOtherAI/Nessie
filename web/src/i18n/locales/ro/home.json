@@ -389,8 +389,8 @@
         "detail": "Asociați Claude Code sau Codex să lucreze în numele dvs."
       },
       "executors": {
-        "label": "executori",
-        "value": "Executori la distanță",
+        "label": "calculatoare",
+        "value": "Nessie Computer",
         "detail": "Calculatoare cu macOS, Linux și Windows"
       },
       "data": {

@@ -1,8 +1,9 @@
-import type { RefObject } from 'react'
+import type { RefObject, ReactNode } from 'react'
 import type { ScreenBarItem } from '@nessie/screen-bar'
 import type { PageHeaderCustomAction } from './page-header-action-types'
 
 export type HeaderPresentation = {
+  leading?: ReactNode
   buttonRef?: RefObject<HTMLButtonElement | null>
   compact?: boolean
   trailing?: boolean

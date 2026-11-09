@@ -154,7 +154,7 @@ export const createRequestAdmission = (deps: RequestAdmissionDependencies) => {
       const selected = await deps.prisma.team.findFirst({ where: { id: verification.claims.team,
         project: { organizationId: verification.claims.org }, externalOrgId: identity.organizationId,
         externalTeamId: identity.teamId, systemManaged: false }, select: { id: true } })
-      if (!selected) return reject(403, 'UOA_SELECTED_TEAM_REQUIRED',
+      if (!selected && request.routeOptions.config.sessionAuthority !== 'billing') return reject(403, 'UOA_SELECTED_TEAM_REQUIRED',
         'Renew your session to verify your current team access.')
     } else {
       // Local installs retain their local membership/deactivation policy; UOA subjects cannot cross into it.
@@ -172,10 +172,12 @@ export const createRequestAdmission = (deps: RequestAdmissionDependencies) => {
 
     let actorContext = createActorContextFromClaims(verification.claims)
     if (localRole) actorContext.actor.roles = [localRole]
+    const billingAuthority = request.routeOptions.config.sessionAuthority === 'billing'
     const organizationAuthority = Boolean(organization.externalOrgId
-      && request.routeOptions.config.sessionAuthority === 'organization')
+      && (request.routeOptions.config.sessionAuthority === 'organization' || billingAuthority))
     let selectedTeamAdmitted = true
     if (organization.externalOrgId && organizationAuthority) {
+      const selectedTenant = actorContext.tenant
       // Organisation-only recovery: no selected-team carrier and no reusable read scope.
       actorContext.tenant = { organizationId: actorContext.tenant.organizationId }
       const authorization = await authorize(organization.externalOrgId, verification.claims.uoaIdentity)
@@ -189,6 +191,11 @@ export const createRequestAdmission = (deps: RequestAdmissionDependencies) => {
         organizationId: verification.claims.org, externalOrganizationId: organization.externalOrgId,
         teamId: verification.claims.team,
       }, authorization)
+      // Financial requests may retain an admitted actor team, never a project.
+      // Without one, only UOA's explicit org-manager financial branch can admit money.
+      if (billingAuthority && selectedTeamAdmitted && selectedTenant.teamId) {
+        actorContext.tenant = { organizationId: selectedTenant.organizationId, teamId: selectedTenant.teamId }
+      }
       actorContext.actor.roles = [authorization.role]
       actorContext.actionContext.uoaTeamRoles = authorization.teamRoles ?? {}
     } else if (organization.externalOrgId) {

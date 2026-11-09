@@ -46,7 +46,7 @@
     },
     "tools": {
       "heading": "Donar una eina a un agent",
-      "projection": "Connectar un servidor no passa les seves eines a ningú. Quan s’instal·la una instància, Nessie la sondeja i projecta cada eina que anuncia al registre d’eines, que és el que l’administració mostra a <code>/admin/advanced/tools</code>: eines integrades, eines de MCP, eines de paquets i eines de l’executor en una sola llista, cadascuna amb el seu origen i el seu estat.",
+      "projection": "Connectar un servidor no passa les seves eines a ningú. Quan s’instal·la una instància, Nessie la sondeja i projecta cada eina que anuncia al registre d’eines, que és el que l’administració mostra a <code>/admin/advanced/tools</code>: eines integrades, eines de MCP, eines de paquets i eines d’ordinadors en una sola llista, cadascuna amb el seu origen i el seu estat.",
       "status": "Una eina projectada té un de tres estats: <code>active</code>, <code>pending_review</code> o <code>disabled</code>. Les eines d’una instal·lació d’àmbit compartit arriben com a <code>pending_review</code> i s’han d’aprovar en aquella pàgina abans que un agent les vegi; les eines de la teva pròpia instal·lació d’àmbit <code>user</code> són actives de seguida, perquè l’única persona exposada ets tu. La revisió és recurrent, no un tràmit d’un sol cop: si un sondeig posterior troba que la descripció o l’esquema d’una eina han canviat, torna a <code>pending_review</code> i deixa de ser ofertada fins que algú revisi el canvi.",
       "whoMayCall": "Quins agents poden cridar després una eina activa es decideix de dues maneres:",
       "callItems": [

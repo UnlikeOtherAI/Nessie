@@ -4326,6 +4326,17 @@ html[data-desktop-platform='linux'] #root {
   opacity: 0.55;
 }
 
+.tabbar-item[data-tone='danger'],
+.tabbar-trigger[data-tone='danger'],
+.tabbar-option[data-tone='danger'] {
+  color: var(--danger-text);
+}
+
+.tabbar-indicator[data-tone='danger'] {
+  background: var(--danger-soft);
+  box-shadow: 0 1px 2px var(--scrim-weak), 0 0 0 1px var(--danger-border);
+}
+
 .tabbar-option-label {
   min-width: 0;
   flex: 1 1 auto;
@@ -6836,6 +6847,34 @@ select.admin-input.admin-input-compact {
   align-items: center;
   justify-content: space-between;
   margin-bottom: 20px;
+}
+
+.code-input-large {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(44px, 56px));
+  gap: 8px;
+  justify-content: center;
+}
+
+.code-input-large .code-input-character {
+  width: 100%;
+  height: 56px;
+  padding: 0;
+  font-size: 1.5rem;
+  font-weight: var(--font-weight-medium);
+}
+
+.code-input-separator {
+  display: none;
+  align-self: center;
+  color: var(--tx3);
+}
+
+@media (min-width: 640px) {
+  .code-input-large {
+    grid-template-columns: repeat(4, minmax(44px, 56px)) 12px repeat(4, minmax(44px, 56px));
+  }
+  .code-input-separator { display: block; }
 }
 
 /* Knowledge rich text — the TipTap editor and the read-only renderer share

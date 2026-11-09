@@ -376,7 +376,7 @@ export const createSidebarMenuFixtures = ({
     if (path === '/api/announcements/banner') return null
     if (path === '/api/billing/capability') {
       return {
-        canManageBilling: false, canReadStatement: false,
+        canManageBilling: false, canReadTeamUsage: false, canReadStatement: false,
         scope: { organisationId: ids.org, teamId: ids.team, tokenVersion: 0, userId: ids.user },
       }
     }

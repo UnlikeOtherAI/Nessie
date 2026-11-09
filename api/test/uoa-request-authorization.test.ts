@@ -244,6 +244,48 @@ test('missing identity and cross-organisation credentials never reach UOA', asyn
   assert.deepEqual(await authorizeUoaRequest('org_other', identity, deps), { status: 'forbidden' })
 })
 
+test('financial admission retains only an admitted actor team and never grants project or content scope', async (t) => {
+  const id = '00000000-0000-4000-8000-000000000001'
+  const secret = 'synthetic-financial-admission'
+  const token = (await issueSessionToken({ sub: id, org: id, proj: id, team: id, roles: ['owner'],
+    providerId: 'uoa', providerType: 'uoa', tv: 0,
+    uoaIdentity: { ...identity, assuranceCredentialId: '00000000-0000-4000-8000-000000000002' },
+  }, secret, 60)).token
+  let selected = true
+  const prisma = {
+    user: { findUnique: async () => ({ id, tokenVersion: 0, uoaSub: identity.subject }) },
+    organization: { findUnique: async () => ({ externalOrgId: identity.organizationId }) },
+    team: { findFirst: async () => selected ? { id, externalTeamId: identity.teamId } : null },
+    refreshToken: { findFirst: async () => ({ id: 'active-refresh' }) },
+  } as unknown as PrismaClient
+  const admit = createRequestAdmission({ authSecret: secret, getAuthorizationToken,
+    isSessionRevokedById: async () => false, prisma,
+    authorizeUoaRequest: async () => ({ status: 'allowed', role: selected ? 'member' : 'admin',
+      externalTeamIds: selected ? [identity.teamId] : [], teamRoles: { [identity.teamId]: 'admin' } }),
+  })
+  const app = Fastify()
+  t.after(() => app.close())
+  app.get('/api/billing/overview', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
+    const state = await admit(request, reply)
+    return state ? { tenant: state.actorContext.tenant, roles: state.actorContext.actor.roles } : reply
+  })
+  app.get('/api/content-probe', async (request, reply) => {
+    const state = await admit(request, reply)
+    return state ? { allowed: true } : reply
+  })
+  const headers = { authorization: `Bearer ${token}` }
+  const teamManager = await app.inject({ url: '/api/billing/overview', headers })
+  assert.equal(teamManager.statusCode, 200)
+  assert.deepEqual(teamManager.json(), { tenant: { organizationId: id, teamId: id }, roles: ['member'] })
+  selected = false
+  const orgManager = await app.inject({ url: '/api/billing/overview', headers })
+  assert.equal(orgManager.statusCode, 200)
+  assert.deepEqual(orgManager.json(), { tenant: { organizationId: id }, roles: ['admin'] })
+  const content = await app.inject({ url: '/api/content-probe', headers })
+  assert.equal(content.statusCode, 403)
+  assert.equal(content.json().error.code, 'UOA_SELECTED_TEAM_REQUIRED')
+})
+
 test('unknown roles and wrong organisation responses never recover local owner powers', async () => {
   for (const [org, expected] of [
     [{ org_id: 'org_acme', org_role: 'unknown' }, { status: 'forbidden' }],

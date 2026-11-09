@@ -2,31 +2,31 @@ import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
   BILLING_CREDIT_PURCHASE_STATUS_PATH,
-  type BillingCreditPurchaseStatusV1,
+  type BillingOrganisationFinancialTypes,
 } from '@unlikeotherai/billing-statement-protocol'
 import {
-  createUoaBillingClient,
+  createUoaOrganisationBillingClient,
   createUoaBillingSubjectBody,
   invalidUoaBillingResponse,
   type UoaBillingClientDeps,
 } from './uoa-billing-client.js'
-import { parseBillingCreditPurchaseStatusV1 } from './uoa-billing-protocol.js'
+import { parseOrganisationFinancial } from './uoa-billing-organisation-protocol.js'
 import { parseUoaBillingHostedRedirect } from './uoa-billing-redirect.js'
 
-type BillingPurchaseStatusPrisma = Pick<PrismaClient, 'user' | 'team'>
+type BillingPurchaseStatusPrisma = Pick<PrismaClient, 'user' | 'team' | 'organization'>
 
 export const getUoaBillingCreditPurchaseStatus = async (
   prisma: BillingPurchaseStatusPrisma,
   actorContext: AuthorizedActionContext,
   purchaseId: string,
   deps?: UoaBillingClientDeps,
-): Promise<BillingCreditPurchaseStatusV1> => {
-  const client = await createUoaBillingClient(prisma, actorContext, deps)
+): Promise<BillingOrganisationFinancialTypes['purchase_status_response']> => {
+  const client = await createUoaOrganisationBillingClient(prisma, actorContext, deps)
   const sourceValue = await client.post(
     BILLING_CREDIT_PURCHASE_STATUS_PATH,
     { ...createUoaBillingSubjectBody(client.subject), purchase_id: purchaseId },
   )
-  const result = parseBillingCreditPurchaseStatusV1(sourceValue)
+  const result = parseOrganisationFinancial('purchase_status_response', sourceValue)
   if (!result || result.purchase_id !== purchaseId) {
     return invalidUoaBillingResponse('an invalid credit purchase status')
   }

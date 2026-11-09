@@ -1,0 +1,184 @@
+import {
+  OutboxItemRevisionSchema,
+  OutboxItemScheduleSchema,
+  OutboxItemSendBackSchema,
+  OutboxItemSendSchema,
+  OutboxItemUpdateSchema,
+  outboxViewOfStatus,
+  type OutboxErrorCode,
+  type OutboxItem,
+  type OutboxView,
+  type OutboxViewCounts,
+} from '@nessie/schemas'
+
+import { CONVERSATION_ID, ID, REQUESTS, REVIEWER } from './mock-data'
+
+/**
+ * The fixture's API: `fetch` answered in the browser, in the contract's own
+ * words (docs/standards/clients-outbox.md), so the Outbox page runs on exactly
+ * what the server sends it. A request the contract would not accept, and an
+ * Outbox route the mock does not know, are page errors.
+ *
+ * Switches (`state=`): empty (no agent has prepared anything), held (sending
+ * The Plough Inn's text finds the number held by someone else), changed
+ * (another reviewer saves a message just before this one's first edit), and
+ * unsaved (every edit fails on the server).
+ */
+
+/** The other reviewer's subject in `state=changed`. */
+export const OTHER_SUBJECT = 'A word from another reviewer'
+
+const ROOT = '/api/comms/outbox'
+
+class Refusal extends Error {
+  constructor(readonly status: number,
+    readonly code: OutboxErrorCode | 'INTERNAL_ERROR' | 'NOT_FOUND' | 'VALIDATION_ERROR',
+    readonly details?: Record<string, unknown>) {
+    super(code)
+  }
+}
+
+const problem = (text: string): void => { window.setTimeout(() => { throw new Error(`Outbox mock API: ${text}`) }) }
+
+type Parser<Output> = { safeParse: (value: unknown) => { data: Output; success: true } | { error: { message: string };
+  success: false } }
+const parse = <Output>(schema: Parser<Output>, value: unknown, what: string): Output => {
+  const result = schema.safeParse(value)
+  if (result.success) return result.data
+  problem(`${what} does not match the contract: ${result.error.message}`)
+  throw new Refusal(400, 'VALIDATION_ERROR')
+}
+
+const json = (data: unknown, status = 200): Response => new Response(JSON.stringify(status < 400 ? { data }
+  : { error: data }), { headers: { 'content-type': 'application/json' }, status })
+
+const countsOf = (items: readonly OutboxItem[]): OutboxViewCounts => {
+  const counts: OutboxViewCounts = { scheduled: 0, sent: 0, skipped: 0, to_review: 0, with_agent: 0 }
+  for (const item of items) counts[outboxViewOfStatus(item.status)] += 1
+  return counts
+}
+
+export const installOutboxApi = (seed: readonly OutboxItem[],
+  options: { changed?: boolean; held?: boolean; unsaved?: boolean } = {}): void => {
+  let items = seed.map((item) => ({ ...item }))
+  let changedByOther = false
+  const at = () => new Date().toISOString()
+  const find = (id: string): OutboxItem => {
+    const found = items.find((item) => item.id === id)
+    if (!found) throw new Refusal(404, 'OUTBOX_ITEM_NOT_FOUND')
+    return found
+  }
+  const write = (id: string, change: (item: OutboxItem) => OutboxItem): OutboxItem => {
+    const next = { ...change(find(id)), revision: find(id).revision + 1 }
+    items = items.map((item) => (item.id === id ? next : item))
+    return next
+  }
+  const answerable = (item: OutboxItem, expected: number, allowed: OutboxItem['status'][]) => {
+    if (!allowed.includes(item.status)) throw new Refusal(409, 'OUTBOX_NOT_ANSWERABLE')
+    if (item.revision !== expected) throw new Refusal(409, 'OUTBOX_REVISION_CONFLICT')
+  }
+
+  const routes: Array<{ method: string; pattern: RegExp; handle: (match: RegExpMatchArray, body: unknown,
+    query: URLSearchParams) => unknown }> = [
+    { method: 'GET', pattern: /^\/summary$/, handle: () => ({
+      counts: countsOf(items),
+      requests: REQUESTS.map((request) => ({ agentName: request.agentName, id: request.id, title: request.title,
+        waiting: items.filter((item) => item.requestId === request.id && item.status === 'to_review').length }))
+        .filter((request) => request.waiting > 0),
+    }) },
+    { method: 'GET', pattern: /^\/items$/, handle: (_match, _body, query) => {
+      const conversationId = query.get('conversationId')
+      const view = query.get('view') as OutboxView | null
+      const request = query.get('request')
+      return { items: items.filter((item) => (conversationId ? item.sent?.conversationId === conversationId
+        : outboxViewOfStatus(item.status) === (view ?? 'to_review')) && (!request || item.requestId === request)),
+      truncated: false }
+    } },
+    { method: 'GET', pattern: /^\/items\/([^/]+)$/, handle: (match) => find(match[1]!) },
+    { method: 'GET', pattern: /^\/requests\/([^/]+)$/, handle: (match) => {
+      const request = REQUESTS.find((entry) => entry.id === match[1])
+      if (!request) throw new Refusal(404, 'OUTBOX_REQUEST_NOT_FOUND')
+      return { agent: { id: '00000000-0000-4000-8000-0000000000a1', name: request.agentName },
+        counts: countsOf(items.filter((item) => item.requestId === request.id)), createdAt: at(), id: request.id,
+        title: request.title }
+    } },
+    { method: 'PATCH', pattern: /^\/items\/([^/]+)$/, handle: (match, body) => {
+      const input = parse(OutboxItemUpdateSchema, body, 'An edit')
+      if (options.unsaved) throw new Refusal(500, 'INTERNAL_ERROR')
+      if (options.changed && !changedByOther) {
+        changedByOther = true
+        write(match[1]!, (item) => ({ ...item, message: { ...item.message, subject: OTHER_SUBJECT } }))
+      }
+      answerable(find(match[1]!), input.expectedRevision, ['to_review'])
+      return write(match[1]!, (item) => ({ ...item, message: input.message }))
+    } },
+    { method: 'POST', pattern: /^\/items\/([^/]+)\/send$/, handle: (match, body) => {
+      const input = parse(OutboxItemSendSchema, body, 'A send')
+      answerable(find(match[1]!), input.expectedRevision, ['to_review', 'scheduled'])
+      if (options.held && match[1] === ID.plough) {
+        write(match[1]!, (item) => ({ ...item, failure: { at: at(), code: 'held' }, message: input.message,
+          scheduled: undefined, status: 'to_review' }))
+        throw new Refusal(409, 'OUTBOX_SEND_FAILED', { failure: 'held' })
+      }
+      return write(match[1]!, (item) => ({ ...item, failure: undefined, message: input.message, scheduled: undefined,
+        sent: { at: at(), by: REVIEWER, conversationId: CONVERSATION_ID }, status: 'sent' }))
+    } },
+    { method: 'POST', pattern: /^\/items\/([^/]+)\/schedule$/, handle: (match, body) => {
+      const input = parse(OutboxItemScheduleSchema, body, 'A schedule')
+      answerable(find(match[1]!), input.expectedRevision, ['to_review', 'scheduled'])
+      if (Date.parse(input.sendAt) <= Date.now()) throw new Refusal(400, 'OUTBOX_SCHEDULE_IN_PAST')
+      return write(match[1]!, (item) => ({ ...item, failure: undefined, message: input.message,
+        scheduled: { at: input.sendAt, by: REVIEWER }, status: 'scheduled' }))
+    } },
+    { method: 'POST', pattern: /^\/items\/([^/]+)\/unschedule$/, handle: (match, body) => {
+      const input = parse(OutboxItemRevisionSchema, body, 'An unschedule')
+      answerable(find(match[1]!), input.expectedRevision, ['scheduled'])
+      return write(match[1]!, (item) => ({ ...item, scheduled: undefined, status: 'to_review' }))
+    } },
+    { method: 'POST', pattern: /^\/items\/([^/]+)\/skip$/, handle: (match, body) => {
+      const input = parse(OutboxItemRevisionSchema, body, 'A skip')
+      answerable(find(match[1]!), input.expectedRevision, ['to_review'])
+      return write(match[1]!, (item) => ({ ...item, skipped: { at: at(), by: REVIEWER }, status: 'skipped' }))
+    } },
+    { method: 'POST', pattern: /^\/items\/([^/]+)\/restore$/, handle: (match, body) => {
+      const input = parse(OutboxItemRevisionSchema, body, 'A restore')
+      answerable(find(match[1]!), input.expectedRevision, ['skipped', 'with_agent'])
+      return write(match[1]!, (item) => ({ ...item, skipped: undefined, status: 'to_review' }))
+    } },
+    { method: 'POST', pattern: /^\/items\/([^/]+)\/send-back$/, handle: (match, body) => {
+      const input = parse(OutboxItemSendBackSchema, body, 'A send-back')
+      const first = find(match[1]!)
+      answerable(first, input.expectedRevision, ['to_review'])
+      const sentBack = { at: at(), by: REVIEWER, note: input.note }
+      const ids = [first.id, ...(input.everyWaiting ? items.filter((item) => item.id !== first.id
+        && item.requestId === first.requestId && item.status === 'to_review').map((item) => item.id) : [])]
+      for (const id of ids) write(id, (item) => ({ ...item, rewritten: false, sentBack, status: 'with_agent' }))
+      return find(first.id)
+    } },
+  ]
+
+  const network = window.fetch.bind(window)
+  window.fetch = async (input, init) => {
+    const href = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+    const url = new URL(href, window.location.href)
+    if (!url.pathname.startsWith('/api/')) return network(input, init)
+    if (!url.pathname.startsWith(ROOT)) {
+      return json({ code: 'NOT_FOUND', message: 'The Outbox fixture has no such API.' }, 404)
+    }
+    const method = (init?.method ?? 'GET').toUpperCase()
+    const path = url.pathname.slice(ROOT.length)
+    const route = routes.find((entry) => entry.method === method && entry.pattern.test(path))
+    if (!route) {
+      problem(`${method} ${url.pathname} is not an Outbox route`)
+      return json({ code: 'NOT_FOUND', message: 'Unknown Outbox route' }, 404)
+    }
+    try {
+      const body = typeof init?.body === 'string' ? JSON.parse(init.body) as unknown : undefined
+      return json(route.handle(path.match(route.pattern)!, body, url.searchParams))
+    } catch (error) {
+      if (!(error instanceof Refusal)) throw error
+      return json({ code: error.code, message: error.code, ...(error.details ? { details: error.details } : {}) },
+        error.status)
+    }
+  }
+}

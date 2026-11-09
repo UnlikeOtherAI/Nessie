@@ -38,7 +38,7 @@ try {
       await context.route('**/api/**', async (route) => {
         const path = new URL(route.request().url()).pathname
         if (path === '/api/billing/capability') return route.fulfill({ json: { data: {
-          canManageBilling: manager, canReadStatement: manager, scope,
+          canManageBilling: manager, canReadTeamUsage: false, canReadStatement: manager, scope,
         } } })
         if (path === '/api/billing/credit-budgets') {
           if (route.request().method() === 'PUT') {

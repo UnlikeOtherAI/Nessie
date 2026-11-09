@@ -291,13 +291,13 @@
   },
   "localOllama": {
     "title": "Ollama locale",
-    "description": "Esegui i tuoi agenti con un modello installato sul tuo computer. Nessie Desktop o un esecutore associato rileva Ollama dopo che hai autorizzato il computer. Questo browser non esegue mai la scansione del dispositivo.",
+    "description": "Esegui i tuoi agenti su un modello installato sul tuo computer. Nessie Desktop o Nessie Computer trova Ollama lì dopo che hai dato il permesso a quel computer; questo browser non analizza mai il tuo dispositivo.",
     "looking": "Ricerca dei modelli Ollama locali su questo computer. Lascia aperti Nessie Desktop e Ollama. La connessione apparirà dopo la verifica di un modello di chat locale.",
     "finding": "Ricerca di Ollama…",
     "find": "Trova Ollama su questo computer",
-    "pairedExecutors": "Apri gli esecutori associati",
+    "pairedExecutors": "Apri i tuoi computer",
     "prepareFailed": "Nessie non ha potuto preparare questo computer.",
-    "notConnected": "Nessun computer locale è ancora connesso. Configura Nessie Desktop su questo computer o apri l’esecutore associato su un altro computer. Quando viene rilevato un modello locale, selezionalo nella sezione Modello di un agente.",
+    "notConnected": "Nessun computer è ancora connesso. Su questo computer, configura Nessie Desktop; su un altro, apri lì Nessie Computer. Quando segnala un modello locale, sceglilo nella sezione Modello di un agente.",
     "desktopLabel": "Nessie Desktop"
   },
   "googleCapability": {
@@ -456,7 +456,7 @@
       "terminationUncertain": "Prima di riprendere i modelli locali, verifica su questo computer che la precedente richiesta a Ollama sia terminata.",
       "paused": "In pausa: riprendi quando il computer è pronto ad accettare una richiesta dell’agente.",
       "unknown": "Stato sconosciuto: Nessie non può verificare questa connessione al momento.",
-      "offline": "Offline: avvia Nessie Desktop o il suo executor su questo computer.",
+      "offline": "Offline: apri Nessie Desktop o Nessie Computer su questo computer.",
       "onlineNoModels": "Online: non è stato pubblicato alcun modello di chat locale verificato.",
       "onlineReady": "Online: pronto per il modello locale selezionato.",
       "onlineLabel": "Online",
@@ -470,7 +470,7 @@
       "resume": "Riprendi i modelli locali",
       "pause": "Metti in pausa i modelli locali",
       "disconnect": "Disconnetti i modelli locali",
-      "disconnectBody": "Gli agenti smetteranno di usare i modelli locali di questo computer. L’associazione dell’executor e gli altri permessi della macchina resteranno attivi.",
+      "disconnectBody": "Gli agenti smetteranno di usare i modelli locali di questo computer. Il computer resta connesso a Nessie con le sue altre autorizzazioni.",
       "disconnectConfirm": "Disconnetti",
       "disconnectTitle": "Disconnettere i modelli locali?"
     },
@@ -478,7 +478,7 @@
       "modelUnavailable": "Questo modello locale non è più disponibile. Aggiorna Account collegati e selezionalo di nuovo."
     },
     "chatgpt": {
-      "setup": "Accedi a ChatGPT localmente su un computer collegato supportato, poi sceglilo per i tuoi agenti privati.",
+      "setup": "Aggiungi un piano ChatGPT in Nessie Computer su uno dei tuoi computer, in IA, poi sceglilo per i tuoi agenti privati.",
       "unavailableHere": "I piani ChatGPT non possono essere collegati a questo servizio Nessie. Qui gli agenti usano i modelli di IA del team o gli altri tuoi piani di IA.",
       "terminationUncertain": "La richiesta precedente potrebbe essere ancora in corso presso OpenAI. Controllala su questo computer prima di riprendere.",
       "actionFailed": "Impossibile aggiornare la connessione ChatGPT. Riprova.",
@@ -490,7 +490,7 @@
       "disconnect": "Disconnetti ChatGPT da Nessie",
       "disconnectBody": "I tuoi agenti privati smetteranno di usare questa connessione. Esci dall’account sul computer per rimuovere il suo accesso locale a ChatGPT.",
       "disconnectTitle": "Disconnettere ChatGPT da Nessie?",
-      "title": "ChatGPT"
+      "title": "Piani ChatGPT"
     },
     "openComputer": "Apri computer",
     "advanced": "Avanzate",

@@ -9,6 +9,7 @@ import { checkBudget, isCreditsExhaustedError, isRequesterIdentityRefusal, Ledge
 import { loadSiteAgentAuthority, SiteAgentError } from './site-agent-authority.js'
 import { buildSiteAgentModelMessages } from './site-agent-model-contract.js'
 import { recordSiteAgentPage, requireSiteAgentObservation, requireSiteAgentRoute } from './site-agent-observations.js'
+import { executableSiteAgentCapabilities } from './site-agent-capability-access.js'
 import { buildSiteAgentModelTools } from './site-agent-model-tools.js'
 import type { SiteAgentDecisionClient } from './site-agent-decision-client.js'
 import type { SiteAgentPilotConfig } from './site-agent-pilot-config.js'
@@ -83,9 +84,8 @@ export const answerSiteAgent = async (
     throw new SiteAgentError('SITE_AGENT_MODEL_INVALID', 'The assistant could not prepare a valid page action.')
   }
   const action = parsed.data.action
-  if (action?.name === 'page_tool_execute' && (input.page.capabilityStatus !== 'ready'
-    || action.arguments.capabilityFingerprint !== input.page.capabilityFingerprint
-    || !input.page.capabilities.some((capability) => capability.ref === action.arguments.ref))) {
+  if (action?.name === 'page_tool_execute' && (action.arguments.capabilityFingerprint !== input.page.capabilityFingerprint
+    || !executableSiteAgentCapabilities(input.page).some((capability) => capability.ref === action.arguments.ref))) {
     deps.onModelRefusal?.('capability')
     throw new SiteAgentError('SITE_AGENT_MODEL_INVALID', 'The assistant could not prepare a valid page action.')
   }

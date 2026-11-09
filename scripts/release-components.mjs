@@ -25,7 +25,7 @@ import fs from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { EXECUTOR_PACKAGE_INPUTS, filterNativeInputs, NATIVE_CONFIG_FILES } from './native-build-inputs.mjs';
+import { EXECUTOR_PACKAGE_INPUTS, filterNativeInputs, KELPIE_WINDOWS_INPUTS, NATIVE_CONFIG_FILES } from './native-build-inputs.mjs';
 import { expandExecutorChanges, readRepositoryFile } from './executor-source.mjs';
 
 const repositoryDirectory = resolve(fileURLToPath(new URL('..', import.meta.url)));
@@ -50,7 +50,7 @@ export const COMPONENTS = {
   desktop: {
     manifest: 'desktop/src-tauri/tauri.conf.json',
     edgeTag: 'desktop-edge',
-    inputs: ['desktop/', ...EXECUTOR_INPUTS],
+    inputs: ['desktop/', ...KELPIE_WINDOWS_INPUTS, ...EXECUTOR_INPUTS],
   },
   executor: {
     manifest: 'executor/package.json',

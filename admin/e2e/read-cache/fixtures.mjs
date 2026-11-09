@@ -1,4 +1,5 @@
 // The real app, with only its HTTP boundary controlled to expose loading states.
+import { TeamDirectoryRecordSchema } from '@nessie/schemas'
 const uuid = (n) => `11111111-1111-4111-8111-${String(n).padStart(12, '0')}`
 export const ids = { org: uuid(1), project: uuid(2), team: uuid(3), user: uuid(4), board: uuid(5) }
 const timestamp = '2026-09-26T08:00:00.000Z'
@@ -108,10 +109,11 @@ export const createReadCacheFixtures = ({ navigationStyle: initialStyle = 'tree'
       id: ids.project, organizationId: ids.org, name: 'Delivery', avatarEmoji: null,
       avatarAttachmentId: null, memberCount: 1, channelCount: 2, teamCount: 1, createdAt: timestamp,
     }])
-    if (path === '/api/teams') return json([{
+    if (path === '/api/teams') return json([TeamDirectoryRecordSchema.parse({
       id: ids.team, name: 'Team', projectId: ids.project, projectIds: [ids.project], memberCount: 1,
-      callProvider: 'jitsi', createdAt: timestamp,
-    }])
+      callProvider: 'jitsi', createdAt: timestamp, externallyManaged: false,
+      callProviderAvailability: { google_meet: false, jitsi: true, microsoft_teams: false },
+    })])
     if (path === '/api/channels') return json([...channels, ...dmChannels])
     if (path === '/api/agents') return json([agent])
     if (path === '/api/favorites') return json([{ targetId: sidebar.personId, targetType: 'user', createdAt: timestamp }])

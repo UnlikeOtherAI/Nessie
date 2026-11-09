@@ -19,5 +19,12 @@ packages:
 # workspace. See mobile/metro.config.js.
 nodeLinker: hoisted
 
+# pnpm 10 patch application changes process cwd while hoisted copies run on workers.
+# Serialize dependency builds so patches cannot overlap those relative-path copies.
+# See docs/standards/build-and-release.md#private-git-dependencies.
+childConcurrency: 1
+
 patchedDependencies:
+  react-native-webview@13.16.0: mobile/patches/react-native-webview@13.16.0.patch
   exceljs@4.4.0: packages/knowledge/patches/exceljs@4.4.0.patch
+  react-native-bottom-tabs@1.3.0: mobile/patches/react-native-bottom-tabs@1.3.0.patch

@@ -16,13 +16,16 @@ const EmptyBodySchema = z.object({}).strict()
 const InvoiceIdSchema = z.string().regex(/^[A-Za-z0-9_:-]{1,256}$/)
 const InvoiceListQuerySchema = BillingLocaleQuerySchema.extend({
   charge_month: z.string().regex(/^\d{4}-(?:0[1-9]|1[0-2])$/),
-  cursor: z.string().regex(/^[A-Za-z0-9_:.-]{1,512}$/).optional(),
+  cursor: z.string().min(1).max(2048).optional(),
+  billing_mode: z.enum(['live', 'sandbox']).optional(),
 }).strict()
 const InvoiceDetailQuerySchema = BillingLocaleQuerySchema.extend({
+  billing_mode: z.enum(['live', 'sandbox']).optional(),
   invoice_id: InvoiceIdSchema,
   charge_month: z.string().regex(/^\d{4}-(?:0[1-9]|1[0-2])$/).optional(),
 }).strict()
 const InvoiceDownloadBodySchema = z.object({
+  billing_mode: z.enum(['live', 'sandbox']).optional(),
   invoice_id: InvoiceIdSchema,
   document_id: InvoiceIdSchema,
 }).strict()
@@ -39,7 +42,7 @@ export const registerBillingInvoiceRoutes = (app: FastifyInstance, deps: RouteDe
     }
   }
 
-  app.get('/api/billing/invoices', async (request, reply) => {
+  app.get('/api/billing/invoices', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     const query = parseInput(InvoiceListQuerySchema, request.query, reply, 'query')
@@ -48,7 +51,8 @@ export const registerBillingInvoiceRoutes = (app: FastifyInstance, deps: RouteDe
       await requireManager(actor)
       reply.header('Cache-Control', 'private, no-store')
       return createApiResponse(await listUoaBillingInvoices(
-        prisma, actor, query.charge_month, query.cursor, billingPresentation(query.locale, deps.uoaAssuranceResolver)))
+        prisma, actor, query.charge_month, query.cursor,
+        billingPresentation(query.locale, deps.uoaAssuranceResolver), query.billing_mode))
     } catch (error) {
       const response = sendBillingError(reply, error)
       if (response) return response
@@ -56,7 +60,7 @@ export const registerBillingInvoiceRoutes = (app: FastifyInstance, deps: RouteDe
     }
   })
 
-  app.get('/api/billing/invoices/detail', async (request, reply) => {
+  app.get('/api/billing/invoices/detail', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     const query = parseInput(InvoiceDetailQuerySchema, request.query, reply, 'query')
@@ -66,7 +70,7 @@ export const registerBillingInvoiceRoutes = (app: FastifyInstance, deps: RouteDe
       reply.header('Cache-Control', 'private, no-store')
       return createApiResponse(await getUoaBillingInvoice(
         prisma, actor, query.invoice_id, query.charge_month, billingPresentation(query.locale,
-          deps.uoaAssuranceResolver)))
+          deps.uoaAssuranceResolver), query.billing_mode))
     } catch (error) {
       const response = sendBillingError(reply, error)
       if (response) return response
@@ -74,7 +78,7 @@ export const registerBillingInvoiceRoutes = (app: FastifyInstance, deps: RouteDe
     }
   })
 
-  app.post('/api/billing/invoices/download', async (request, reply) => {
+  app.post('/api/billing/invoices/download', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     if (!parseInput(EmptyBodySchema, request.query, reply, 'query')) return reply
@@ -83,7 +87,8 @@ export const registerBillingInvoiceRoutes = (app: FastifyInstance, deps: RouteDe
     try {
       await requireManager(actor)
       const document = await downloadUoaBillingInvoice(
-        prisma, actor, body.invoice_id, body.document_id)
+        prisma, actor, body.invoice_id, body.document_id,
+        { assuranceResolver: deps.uoaAssuranceResolver }, body.billing_mode)
       await requireManager(actor)
       return reply.header('Cache-Control', 'private, no-store')
         .header('Content-Disposition', `attachment; filename="${document.filename}"`)

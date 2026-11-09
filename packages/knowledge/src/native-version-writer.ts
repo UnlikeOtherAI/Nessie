@@ -1,7 +1,7 @@
 import { assertPackageContent } from './document-package.js'
 import { admitVersionAttachmentInTransaction } from './version-attachment-ownership.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { KnowledgeConflictError } from './errors.js'
+import { KnowledgeConflictError, KnowledgeFileVersionConflictError } from './errors.js'
 import { replaceLabels } from './native-labels.js'
 import { mapVersion, versionInclude } from './native-mappers.js'
 import { resolveLinksToPage } from './native-links.js'
@@ -205,7 +205,7 @@ export const addFileVersionInTransaction = async (
     include: versionInclude,
   })
   if (input.expectedLatestVersionId && latest?.id !== input.expectedLatestVersionId) {
-    throw new KnowledgeConflictError('The file changed after this Markdown editor opened')
+    throw new KnowledgeFileVersionConflictError()
   }
   const intent = input.versionIntent
   const author = { id: input.authorId, type: input.authorType }

@@ -1,3 +1,4 @@
+import { outboxEvidenceExternal } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
@@ -21,6 +22,7 @@ const rowClass = [
 
 const Row = ({ evidence }: { evidence: OutboxEvidence }) => {
   const { t } = useTranslation('commsOutbox')
+  const external = outboxEvidenceExternal(evidence)
   const body = (
     <>
       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[color:var(--overlay)] text-[color:var(--tx2)]">
@@ -33,13 +35,13 @@ const Row = ({ evidence }: { evidence: OutboxEvidence }) => {
         </span>
       </span>
       <span className="shrink-0 text-[color:var(--tx3)]">
-        <Icon name={evidence.external ? 'arrowUpRight' : 'chevronRight'} size="sm" />
+        <Icon name={external ? 'arrowUpRight' : 'chevronRight'} size="sm" />
       </span>
     </>
   )
   // What lives in Nessie opens in place; a web page opens in a tab of its own,
   // so the review stays where the person left it.
-  return evidence.external ? (
+  return external ? (
     <a
       aria-label={t('evidence.openExternal', { title: evidence.title })}
       className={rowClass}

@@ -1,10 +1,10 @@
 {
-  "intro": "Ekzekutuesi lidh me Nessie një kompjuter që ju kontrolloni. Instalojeni nën llogarinë e sistemit operativ, skedarët dhe programet e së cilës duhet t’i përdorë. Nuk ju duhen Node.js ose një kopje e kodit burim.",
+  "intro": "Nessie Computer lidh me Nessie një kompjuter që ju kontrolloni. Instalojeni nën llogarinë e sistemit operativ, skedarët dhe programet e së cilës duhet t’i përdorë. Nuk ju duhen Node.js ose një kopje e kodit burim.",
   "macos": {
     "heading": "macOS",
     "cli": "CLI kërkon macOS 15 ose më të ri në Apple Silicon:",
-    "apps": "Për aplikacionin e plotë desktop të Nessie, ose për ekzekutuesin e pavarur me dritaren e vet lokale të lejeve:",
-    "choose": "Zgjidhni ndërfaqen që doni të përdorni. Ekzekutoni një mbikëqyrës për çdo lidhje. Te aplikacioni i ekzekutuesit, <strong>Cilësimet → Hap Nessie Executor kur hyj në llogari</strong> kontrollon nisjen automatike."
+    "apps": "Për aplikacionin e plotë desktop të Nessie, ose për Nessie Computer të pavarur:",
+    "choose": "Zgjidhni ndërfaqen që doni të përdorni. Te Nessie Computer, <strong>Settings → Open Nessie Computer when I log in</strong> kontrollon nisjen automatike."
   },
   "debian": {
     "heading": "Debian dhe Ubuntu",
@@ -16,32 +16,32 @@
     "services": "Shërbimet e sfondit në Linux kërkojnë systemd. Paketat përfshijnë ambientin e ekzekutimit; APT ose DNF instalon Git dhe tmux si varësi."
   },
   "windows": {
-    "heading": "Ekzekutuesi për Windows",
-    "intro": "Instaloni ekzekutuesin e pavarur të nënshkruar me WinGet:",
-    "open": "Hapni <strong>Nessie Executor</strong> nga Start ose nga zona e njoftimeve. Lidhjet e reja të ekipit ekzekutohen me llogarinë Windows me të cilën keni hyrë. Instaluesi ofron gjithashtu mbikëqyrësin e pavarur të llogarisë së shërbimit. Programet terminale interaktive ekzekutohen vetëm në një lidhje të sesionit të përdoruesit, ku janë të disponueshme kredencialet e tyre të hyrjes."
+    "heading": "Nessie Computer për Windows",
+    "intro": "Instaloni Nessie Computer të nënshkruar me WinGet:",
+    "open": "Hapni <strong>Nessie Computer</strong> nga Start ose nga zona e njoftimeve. Ekipet që lidhni ekzekutohen me llogarinë tuaj Windows me të cilën keni hyrë. Programet terminale interaktive ekzekutohen vetëm në sesionin tuaj, ku janë të disponueshme kredencialet e tyre të hyrjes."
   },
   "pair": {
     "heading": "Lidhni një ekip",
-    "intro": "Ekzekutoni CLI me llogarinë tuaj të zakonshme, pa sudo:",
-    "ownServer": "Për serverin tuaj Nessie, zëvendësoni <code>nessie</code> me adresën e tij HTTPS të API-t. <strong>Shto ekip</strong> te ekzekutuesi desktop nis të njëjtin proces.",
+    "intro": "Në Nessie Computer, zgjidhni <strong>Connect a team</strong>. Në linjën e komandave, ekzekutojeni me llogarinë tuaj të zakonshme, pa sudo:",
+    "ownServer": "Për serverin Nessie të organizatës suaj, zëvendësoni <code>nessie</code> me adresën HTTPS të API-t; në aplikacion, zgjidhni <strong>Use your organisation’s own Nessie server</strong>.",
     "steps": [
-      "Kopjoni kodin tetëshifror që shfaqet në kompjuter.",
-      "Në Nessie, hapni <strong>Admin › Kompjuterët › Shto një kompjuter</strong>. Ngjitni kodin, zgjidhni organizatën, ekipin dhe shtrirjen e aksesit, dhe kontrolloni gjurmën e gishtit.",
-      "Konfirmoni organizatën dhe ekipin e deklaruar në kompjuter.",
-      "Kontrolloni që ekzekutuesi është online, shqyrtoni aftësitë e tij në Nessie dhe jepni akses agjentëve të synuar."
+      "Nessie Computer shfaq menjëherë një kod çiftimi tetëshifror.",
+      "Shtypni <strong>Open Nessie to finish</strong>, ose në Nessie hapni <strong>Admin › Computers › Add a computer</strong> dhe shkruani kodin.",
+      "Nessie shfaq emrin dhe sistemin e kompjuterit. Shtypni <strong>Connect</strong> nëse është i juaji.",
+      "Kontrolloni që kompjuteri është online, pastaj zgjidhni në faqen e tij cilët agjentë dhe persona mund ta përdorin."
     ],
-    "another": "Kodet skadojnë pas dhjetë minutash dhe funksionojnë vetëm një herë. Përsëritni <code>login</code> ose <strong>Shto ekip</strong> për të lidhur një ekip tjetër. Çdo lidhje ka çelësin e vet të makinës, dosjet, rregullat e komandave dhe shërbimin e vet të nisjes.",
-    "permissions": "Të gjitha komandat lejohen si parazgjedhje, me kusht që të kalojnë kontrollet strukturore të sigurisë; lista lokale e ndaluar ka përparësi ndaj listës së lejuar. Lejet për dosjet dhe komandat ruhen vetëm në këtë kompjuter dhe nuk mund të ndryshohen përmes Nessie. Nessie kontrollon cilët persona dhe agjentë mund ta përdorin lidhjen brenda ekipit të vet. Ndaloni daemon-in lokal përpara se të ndryshoni lejet, pastaj nisni përsëri.",
-    "terminal": "Agjentët mund të nisin gjithashtu Codex, Gemini, Claude, një shell ose çdo program tjetër të instaluar në një terminal interaktiv në këtë kompjuter, deri aty ku lejojnë këto rregulla të komandave; asgjë tjetër nuk është konfiguruar. Këto programe duhet të jenë tashmë të instaluara dhe të identifikuara me të njëjtën llogari të sistemit, dhe macOS e Linux kanë nevojë për tmux. Një program terminal ka aksesin e llogarisë së sistemit operativ, dhe dosja e tij nuk është kuti rëre. <code>command.run</code> me kuti rëre kërkon veçmas <executors>ambientin e ekzekutimit për mysafirë</executors>."
+    "another": "Kodet skadojnë pas dhjetë minutash dhe funksionojnë vetëm një herë. Zgjidhni <strong>Connect a team</strong> sërish, ose përsëritni <code>login</code>, për të lidhur një ekip tjetër. Çdo ekip ka çelësin e vet të kompjuterit, dosjet, rregullat e programeve dhe shërbimin e vet të nisjes.",
+    "permissions": "Një ekip i ri mund të ekzekutojë aplikacione nga UnlikeOtherAI, Claude Code, Codex dhe T3 Code; çdo program tjetër ju pyet së pari në kompjuter, ku mund të përgjigjeni Allow once, Always allow ose Don’t allow. Çdo aplikacion lokal i instaluar në kompjuter është i përdorshëm, përveç nëse e çaktivizoni. Dosjet, programet, faqet e internetit dhe aplikacionet lokale vendosen vetëm në këtë kompjuter, nën Access, dhe Nessie nuk mund t’i ndryshojë. Nessie vendos cilët persona dhe agjentë të ekipit mund ta përdorin. Ndryshimet zbatohen menjëherë, pa rinisje.",
+    "terminal": "Agjentët mund të nisin gjithashtu Codex, Claude Code, një shell ose çdo program tjetër të instaluar në një terminal interaktiv në këtë kompjuter, deri aty ku lejojnë rregullat e programeve. Këto programe duhet të jenë tashmë të instaluara dhe të hyra me të njëjtën llogari, dhe macOS dhe Linux kanë nevojë për tmux. Një program terminal ka aksesin e llogarisë së sistemit operativ, dhe dosja e tij nuk është një sandbox. <code>command.run</code> në sandbox kërkon veçmas <executors>mjedisin e ekzekutimit për mysafirë</executors>."
   },
   "startup": {
     "heading": "Nisja, statusi dhe përditësimet",
-    "autostart": "<code>login</code> interaktiv aktivizon nisjen automatike pasi konfirmoni lidhjen. Në macOS, një agjent launchd e nis atë ekip kur hyni në llogari. Në Linux, një shërbim përdoruesi systemd dhe lingering e mbajnë lidhjen aktive gjatë daljes nga llogaria dhe gjatë rinisjes.",
-    "foreground": "<code>disable</code> ndalon shërbimin pa e fshirë lidhjen dhe lejet e tij. Për një sesion në prim plan, çaktivizoni më parë shërbimin e tij, pastaj përdorni <daemonCommand/>. Lidhjet e krijuara me një <code>--state-dir</code> të përcaktuar qartë përdorin mbikëqyrjen në prim plan.",
+    "autostart": "<code>login</code> interaktiv aktivizon nisjen automatike pasi të lidhet ekipi. Në macOS, një agjent launchd e nis atë ekip kur hyni në llogari. Në Linux, një shërbim përdoruesi systemd dhe lingering e mbajnë lidhjen aktive gjatë daljes nga llogaria dhe rinisjes. <strong>Pause</strong> ndalon agjentët nga përdorimi i kompjuterit deri sa ta rifilloni, dhe pauza mbetet edhe pas rinisjeve.",
+    "foreground": "<code>disable</code> ndalon shërbimin pa e hequr ekipin ose lejet e tij. Për një sesion në plan të parë, çaktivizoni më parë shërbimin e tij, pastaj përdorni <daemonCommand/>. Ekipet e lidhura me një <code>--state-dir</code> të qartë ekzekutohen në plan të parë.",
     "logs": "Regjistrat e CLI-së në Mac janë te <macLog/>. Regjistrat e Linux janë të disponueshëm me <linuxLog/>.",
     "upgrade": "Përditësoni me menaxherin tuaj të paketave:",
-    "windowsUpgrade": "Në Windows, përdorni <wingetUpgrade/>. Pas përditësimit, rinisni çdo shërbim CLI me <code>disable</code> dhe më pas me <code>enable</code>. Çelësat e lidhjes CLI dhe lejet lokale ruhen te <stateDir/>. Aplikacionet desktop e mbajnë gjendjen te direktoria e të dhënave të aplikacioneve të llogarisë. Të dyja janë jashtë paketës së instaluar, prandaj përditësimet i ruajnë.",
-    "remove": "Për të hequr programin, çaktivizoni çdo shërbim CLI ose fikni cilësimin e hyrjes së aplikacionit dhe mbylleni, pastaj çinstaloni me të njëjtin menaxher paketash. Çinstalimi e ruan gjendjen e lidhjes. Për të shfuqizuar aksesin, përdorni <strong>Shkëput</strong> ose <strong>Fshi</strong> te ekzekutuesi në Nessie; fshirja vetëm e skedarëve lokalë nuk e fshin regjistrimin në server.",
+    "windowsUpgrade": "Në Windows, përdorni <wingetUpgrade/>. Pas përditësimit, rinisni çdo shërbim CLI me <code>disable</code> dhe më pas me <code>enable</code>. Çelësat e makinës së CLI dhe lejet lokale ndodhen te <stateDir/>. Aplikacionet desktop e mbajnë gjendjen te direktoria e të dhënave të aplikacioneve të llogarisë. Të dyja janë jashtë paketës së instaluar, prandaj përditësimet i ruajnë.",
+    "remove": "Për të hequr softuerin, çaktivizoni çdo shërbim CLI ose fikni cilësimin e hyrjes së aplikacionit dhe mbylleni, pastaj çinstaloni me të njëjtin menaxher paketash. Çinstalimi e ruan gjendjen lokale të lidhjes. <strong>Disconnect</strong> ose <strong>Delete</strong> kompjuterin në Nessie për të shfuqizuar aksesin; fshirja vetëm e skedarëve lokalë nuk e fshin regjistrimin në server.",
     "details": "Për detajet e konfigurimit lokal, shihni <executors>kontrollet lokale</executors>."
   }
 }

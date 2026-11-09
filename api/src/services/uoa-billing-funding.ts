@@ -4,7 +4,6 @@ import {
   BILLING_CREDITS_AUTO_TOP_UP_RECOVER_PATH,
   BILLING_CREDITS_AUTO_TOP_UP_SETUP_PATH,
   BILLING_CREDITS_AUTO_TOP_UP_UPDATE_PATH,
-  BILLING_CREDIT_FUNDING_REQUEST_PATH,
   BILLING_CREDITS_READ_PATH,
   BILLING_CREDITS_TOP_UP_PATH,
   BILLING_RECURRING_ADDONS_CANCELLATION_CONFIRM_PATH,
@@ -12,14 +11,10 @@ import {
   BILLING_RECURRING_ADDONS_CHECKOUT_PATH,
   BILLING_RECURRING_ADDONS_READ_PATH,
   type BillingCreditsV1,
-  type BillingCreditsManagerV1,
-  type BillingCreditFundingRequestActionV1,
   type BillingCreditFundingRequestV1,
   type BillingHostedRedirectResponse,
-  type BillingRecurringAddonCancellationConfirmationV1,
-  type BillingRecurringAddonCancellationPreviewV1,
-  type BillingRecurringAddonsManagerV1,
-  type BillingRecurringAddonsV1,
+  type BillingOrganisationFinancialTypes as Financial,
+  type BillingOrganisationFinancialScopeV1,
 } from '@unlikeotherai/billing-statement-protocol'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
@@ -29,29 +24,32 @@ import {
 } from './uoa-billing-action.js'
 import {
   createUoaBillingClient,
+  createUoaOrganisationBillingClient,
   createUoaBillingSubjectBody,
+  requestUoaBillingFunding,
   invalidUoaBillingResponse,
   UoaBillingError,
   type UoaBillingClient,
+  type UoaOrganisationBillingClient,
   type UoaBillingClientDeps,
-  type UoaBillingSubject,
+  type UoaOrganisationBillingSubject,
 } from './uoa-billing-client.js'
 import {
   parseBillingCreditsV1,
-  parseBillingRecurringAddonCancellationConfirmationV1,
-  parseBillingRecurringAddonCancellationPreviewV1,
-  parseBillingRecurringAddonsV1,
 } from './uoa-billing-protocol.js'
 import { parseUoaBillingHostedRedirect } from './uoa-billing-redirect.js'
 import { recordUoaBillingFundingRequest } from './uoa-billing-alerts.js'
 import { parseBillingCreditFundingRequestV1 } from './uoa-billing-protocol.js'
 import { displayedBillingActionBody, type DisplayedBillingAction } from './uoa-billing-displayed-action.js'
+import { confirmedOrganisationSection, loadUoaBillingOrganisationOverview,
+  loadUoaBillingOrganisationCapabilities } from './uoa-billing-organisation.js'
+import { parseOrganisationFinancial } from './uoa-billing-organisation-protocol.js'
 
 const NESSIE_PRODUCT = 'nessie'
 
 export type BillingFundingPrisma = Pick<
   PrismaClient,
-  'user' | 'team'
+  'user' | 'team' | 'organization'
 >
 
 const hasExactSubject = (
@@ -59,10 +57,10 @@ const hasExactSubject = (
     subject: {
       user_id: string
       organisation_id: string
-      team_id: string
+      team_id: string | null
     }
   },
-  subject: UoaBillingSubject,
+  subject: Pick<UoaOrganisationBillingSubject, 'userId' | 'organizationId' | 'teamId'>,
 ): boolean =>
   value.subject.user_id === subject.userId
   && value.subject.organisation_id === subject.organizationId
@@ -88,9 +86,9 @@ const loadCredits = async (
 }
 
 const loadRecurringAddons = async (
-  client: UoaBillingClient,
-): Promise<BillingRecurringAddonsV1> => {
-  const addons = parseBillingRecurringAddonsV1(
+  client: UoaOrganisationBillingClient,
+): Promise<Financial['addons_response']> => {
+  const addons = parseOrganisationFinancial('addons_response',
     await client.post(
       BILLING_RECURRING_ADDONS_READ_PATH,
       createUoaBillingSubjectBody(client.subject),
@@ -118,27 +116,10 @@ export const createUoaBillingFundingRequest = async (
   actorContext: AuthorizedActionContext,
   deps?: UoaBillingClientDeps,
 ): Promise<{ delivered: boolean }> => {
-  const client = await createUoaBillingClient(prisma, actorContext, deps)
-  const credits = await loadCredits(client)
-  const action: BillingCreditFundingRequestActionV1 | undefined = credits.funding_request
-  if (!action) return unavailable()
-  if (!action.enabled) {
-    throw new UoaBillingError(
-      'UOA_BILLING_ACTION_UNAVAILABLE',
-      action.disabled_reason ?? 'This billing action is unavailable.',
-      409,
-    )
-  }
-  if (
-    action.request.method !== 'POST'
-    || action.request.path !== BILLING_CREDIT_FUNDING_REQUEST_PATH
-    || !hasExactUoaActionBody(action.request.body, createUoaBillingSubjectBody(client.subject))
-  ) {
-    return invalidUoaBillingResponse('an invalid funding-request action')
-  }
-
+  // A notification is not a financial read or a frozen money action. UOA checks
+  // current member admission and manager recipients directly on this POST.
   const result: BillingCreditFundingRequestV1 | null = parseBillingCreditFundingRequestV1(
-    await client.post(action.request.path, action.request.body),
+    await requestUoaBillingFunding(prisma, actorContext, deps),
   )
   if (!result) return invalidUoaBillingResponse('an invalid funding-request response')
   return recordUoaBillingFundingRequest(prisma, actorContext, result)
@@ -148,43 +129,49 @@ export const getUoaBillingRecurringAddons = async (
   prisma: BillingFundingPrisma,
   actorContext: AuthorizedActionContext,
   deps?: UoaBillingClientDeps,
-): Promise<BillingRecurringAddonsV1> =>
-  loadRecurringAddons(await createUoaBillingClient(prisma, actorContext, deps))
-
-const unavailable = (): never => {
-  throw new UoaBillingError(
-    'UOA_BILLING_ACTION_UNAVAILABLE',
-    'This billing action is unavailable.',
-    409,
-  )
+  displayedScope?: BillingOrganisationFinancialScopeV1,
+): Promise<Financial['addons_response']> => {
+  if (!displayedScope) throw new UoaBillingError('BILLING_CONTEXT_REQUIRED', 'Refresh billing options first.', 409)
+  const client = await createUoaOrganisationBillingClient(prisma, actorContext, deps)
+  const addons = managerAddons(await loadRecurringAddons(client))
+  // The final lightweight read is the publication point. A mode round-trip
+  // still changes the revision, so an intervening change cannot pass this check.
+  const capability = await loadUoaBillingOrganisationCapabilities(client)
+  if (!capability.capabilities.can_manage_billing || !capability.capabilities.can_view_billing
+    || !capability.financial_scope) {
+    throw new UoaBillingError('UOA_BILLING_FORBIDDEN', 'Only organisation owners and admins can view billing.', 403)
+  }
+  const current = capability.financial_scope
+  const mode = displayedScope.mode === 'live' ? 'live' : 'test'
+  if (current.organisation_id !== displayedScope.organisation_id || current.mode !== displayedScope.mode
+    || current.epoch !== displayedScope.epoch || current.revision !== displayedScope.revision
+    || (addons.collection.stripe_mode !== null && addons.collection.stripe_mode !== mode)
+    || (addons.collection.stripe_mode === null && addons.offers.some((offer) =>
+      offer.actions.some((action) => action.enabled)))) {
+    throw new UoaBillingError('BILLING_CONTEXT_STALE', 'Review the updated billing options.', 409)
+  }
+  return addons
 }
-
-const isManagerCredits = (
-  credits: BillingCreditsV1,
-): credits is BillingCreditsManagerV1 =>
-  credits.viewer.role === 'billing_manager'
 
 const isManagerAddons = (
-  addons: BillingRecurringAddonsV1,
-): addons is BillingRecurringAddonsManagerV1 =>
+  addons: Financial['addons_response'],
+): addons is Extract<Financial['addons_response'], { viewer: { role: 'billing_manager' } }> =>
   addons.viewer.role === 'billing_manager'
 
-const managerCredits = (
-  credits: BillingCreditsV1,
-): BillingCreditsManagerV1 => {
-  if (!isManagerCredits(credits)) return unavailable()
-  return credits
-}
+const loadOrganisationFunding = async (client: UoaOrganisationBillingClient) =>
+  confirmedOrganisationSection((await loadUoaBillingOrganisationOverview(client)).sections.funding)
 
 const managerAddons = (
-  addons: BillingRecurringAddonsV1,
-): BillingRecurringAddonsManagerV1 => {
-  if (!isManagerAddons(addons)) return unavailable()
+  addons: Financial['addons_response'],
+): Extract<Financial['addons_response'], { viewer: { role: 'billing_manager' } }> => {
+  if (!isManagerAddons(addons)) {
+    throw new UoaBillingError('UOA_BILLING_FORBIDDEN', 'Only organisation owners and admins can view billing.', 403)
+  }
   return addons
 }
 
 const hostedAction = async (
-  client: UoaBillingClient,
+  client: Pick<UoaBillingClient, 'post'>,
   action: {
     request: {
       body: Readonly<Record<string, unknown>>
@@ -203,9 +190,9 @@ export const createUoaBillingCreditTopUp = async (
   selection: DisplayedBillingAction & { offerId: string },
   deps?: UoaBillingClientDeps,
 ): Promise<BillingHostedRedirectResponse> => {
-  const client = await createUoaBillingClient(prisma, actorContext, deps)
+  const client = await createUoaOrganisationBillingClient(prisma, actorContext, deps)
   const { offerId } = selection
-  const credits = managerCredits(await loadCredits(client))
+  const credits = await loadOrganisationFunding(client)
   const matches = credits.funding_policy.offers
     .filter((offer) => offer.id === offerId)
     .map((offer) => offer.action)
@@ -226,8 +213,8 @@ const autoTopUpOptionAction = async (
   actionKind: 'setup' | 'update',
   deps?: UoaBillingClientDeps,
 ) => {
-  const client = await createUoaBillingClient(prisma, actorContext, deps)
-  const credits = managerCredits(await loadCredits(client))
+  const client = await createUoaOrganisationBillingClient(prisma, actorContext, deps)
+  const credits = await loadOrganisationFunding(client)
   const matches = credits.automatic_top_up.options
     .map((option) => actionKind === 'setup'
       ? option.setup_action
@@ -283,8 +270,8 @@ const topLevelAutoTopUpAction = async (
   kind: 'disable' | 'recover',
   deps?: UoaBillingClientDeps,
 ) => {
-  const client = await createUoaBillingClient(prisma, actorContext, deps)
-  const credits = managerCredits(await loadCredits(client))
+  const client = await createUoaOrganisationBillingClient(prisma, actorContext, deps)
+  const credits = await loadOrganisationFunding(client)
   const candidate = kind === 'disable'
     ? credits.automatic_top_up.disable_action
     : credits.automatic_top_up.recover_action
@@ -336,7 +323,7 @@ export const createUoaBillingRecurringAddonCheckout = async (
   selection: DisplayedBillingAction & { offerId: string },
   deps?: UoaBillingClientDeps,
 ): Promise<BillingHostedRedirectResponse> => {
-  const client = await createUoaBillingClient(prisma, actorContext, deps)
+  const client = await createUoaOrganisationBillingClient(prisma, actorContext, deps)
   const { offerId } = selection
   const addons = managerAddons(await loadRecurringAddons(client))
   const matches = addons.offers
@@ -358,8 +345,8 @@ export const createUoaBillingRecurringAddonCancellationPreview = async (
   actorContext: AuthorizedActionContext,
   selection: DisplayedBillingAction & { subscriptionId: string },
   deps?: UoaBillingClientDeps,
-): Promise<BillingRecurringAddonCancellationPreviewV1> => {
-  const client = await createUoaBillingClient(prisma, actorContext, deps)
+): Promise<Financial['addon_cancellation_preview_response']> => {
+  const client = await createUoaOrganisationBillingClient(prisma, actorContext, deps)
   const { subscriptionId } = selection
   const addons = managerAddons(await loadRecurringAddons(client))
   const matches = addons.offers
@@ -377,7 +364,7 @@ export const createUoaBillingRecurringAddonCancellationPreview = async (
     kind: 'confirmation_dialog',
     path: BILLING_RECURRING_ADDONS_CANCELLATION_PREVIEW_PATH,
   })
-  const preview = parseBillingRecurringAddonCancellationPreviewV1(
+  const preview = parseOrganisationFinancial('addon_cancellation_preview_response',
     await client.post(action.request.path, displayedBillingActionBody(action.request.body, selection)),
   )
   if (
@@ -409,10 +396,10 @@ export const confirmUoaBillingRecurringAddonCancellation = async (
   actorContext: AuthorizedActionContext,
   request: UoaRecurringAddonCancellationConfirmationRequest,
   deps?: UoaBillingClientDeps,
-): Promise<BillingRecurringAddonCancellationConfirmationV1> => {
-  const client = await createUoaBillingClient(prisma, actorContext, deps)
+): Promise<Financial['addon_cancellation_confirmation_response']> => {
+  const client = await createUoaOrganisationBillingClient(prisma, actorContext, deps)
   const confirmation =
-    parseBillingRecurringAddonCancellationConfirmationV1(
+    parseOrganisationFinancial('addon_cancellation_confirmation_response',
       await client.post(BILLING_RECURRING_ADDONS_CANCELLATION_CONFIRM_PATH, {
         ...createUoaBillingSubjectBody(client.subject),
         ...request,

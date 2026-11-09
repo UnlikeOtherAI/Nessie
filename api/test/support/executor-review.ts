@@ -10,7 +10,7 @@ import type { RouteDeps } from '../../src/routes/types.js'
 
 export const REVIEW_CARD = {
   schemaVersion: 1,
-  title: 'Confirm an executor change',
+  title: 'Confirm a computer change',
   subtitle: 'Pause this executor',
   blocks: [{ type: 'text', markdown: 'Review opens exactly what changes.' }],
   actions: [{ key: 'review', label: 'Review', style: 'primary', submits: true }],
@@ -103,7 +103,7 @@ export const prepareWithCard = async (
 ) => {
   const prepared = await prepareExecutorAccessChange(prisma, s.actor, { change, executorId: s.executorId })
   const message = await prisma.message.create({
-    data: { agentId: s.agentId, content: 'Confirm an executor change', role: 'assistant', threadId: s.threadId },
+    data: { agentId: s.agentId, content: 'Confirm a computer change', role: 'assistant', threadId: s.threadId },
   })
   const card = await prisma.agentCard.create({
     data: {

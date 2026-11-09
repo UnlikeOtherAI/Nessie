@@ -1,136 +1,106 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
-
 import { PrismaClient } from '@prisma/client'
 import { visibleUserAlertWhere } from '@nessie/db'
 import {
-  reconcileUoaBillingAttentionAlerts,
-  reserveUoaBillingAttentionGeneration,
+  billingAttentionScopeKey, reconcileUoaBillingAttentionAlerts, reserveUoaBillingAttentionGeneration,
 } from '../src/services/uoa-billing-alerts.js'
 
-const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
+const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
-const deferred = <T = void>() => {
-  let resolve!: (value: T) => void
-  const promise = new Promise<T>((done) => { resolve = done })
-  return { promise, resolve }
-}
-
-runDatabaseTest('overlapping credits reads reconcile attention in reserved order across database clients', async () => {
+databaseTest('organisation attention orders cross-team API reads, isolates mode and survives last-team removal', async () => {
   const prisma = new PrismaClient()
-  const otherApiInstance = new PrismaClient()
-  const suffix = randomUUID()
-  const user = await prisma.user.create({
-    data: { displayName: 'Billing reader', email: `billing-reader-${suffix}@example.test` },
-  })
-  const organization = await prisma.organization.create({ data: { name: `billing ${suffix}` } })
-  const project = await prisma.project.create({
-    data: { name: `billing-project-${suffix}`, organizationId: organization.id },
-  })
-  const team = await prisma.team.create({ data: { name: `billing-team-${suffix}`, projectId: project.id } })
-  await prisma.organizationMember.create({ data: { organizationId: organization.id, userId: user.id } })
-  await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id } })
-
-  const actorContext = {
-    actor: { actorId: user.id, actorType: 'user' },
-    actionContext: { teamId: team.id },
-    tenant: { organizationId: organization.id, teamId: team.id },
-  } as never
-  const scope = { organizationId: organization.id, teamId: team.id, userId: user.id }
-
+  const other = new PrismaClient()
+  const id = randomUUID()
+  const organisationId = 'uoa-org-' + id
+  const user = await prisma.user.create({ data: { uoaSub: 'uoa-reader-' + id } })
+  const organization = await prisma.organization.create({ data: { name: 'Billing ' + id, externalOrgId: organisationId } })
+  const financialScope = { kind: 'organisation' as const, organisation_id: organisationId,
+    mode: 'live' as const, revision: 0, epoch: '2026-11-07T00:00:00.000Z' }
+  const scope = { organizationId: organization.id, userId: user.id }
+  const createTeam = async (name: string) => {
+    const project = await prisma.project.create({ data: { organizationId: organization.id, name } })
+    return prisma.team.create({ data: { projectId: project.id, name } })
+  }
+  const actor = (teamId: string) => ({
+    actor: { actorId: user.id, actorType: 'user' }, tenant: { organizationId: organization.id, teamId },
+    actionContext: { uoaIdentity: { organizationId: organisationId } },
+  }) as never
+  // The producer/reader UOA decisions are explicit inputs to this persistence
+  // test. It exercises real SQL and publication ordering, not the remote issuer.
+  const visible = (teamId: string, manager = true, key = billingAttentionScopeKey(financialScope)) =>
+    visibleUserAlertWhere({ ...scope, teamId, currentAuthority: {
+      ...scope, teamId, organizationRole: 'admin', billingManager: manager, billingScopeKey: key,
+    } })
   try {
-    const oldAtProvider = deferred<bigint>()
-    const bothAtProvider = deferred<void>()
-    const releaseOld = deferred<void>()
-    const releaseNew = deferred<void>()
-    let providerArrivals = 0
-
-    const request = async (
-      database: PrismaClient,
-      attention: readonly { event_key: string; kind: 'low_credits' }[],
-      release: Promise<void>,
-      onReserved?: (generation: bigint) => void,
-    ) => {
-      const generation = await reserveUoaBillingAttentionGeneration(database, actorContext)
-      assert.notEqual(generation, undefined)
-      providerArrivals += 1
-      onReserved?.(generation!)
-      if (providerArrivals === 2) bothAtProvider.resolve()
-      await release
-      await reconcileUoaBillingAttentionAlerts(database, actorContext, attention, generation)
-    }
-
-    const staleWarning = request(
-      prisma,
-      [{ event_key: 'low-balance', kind: 'low_credits' }],
-      releaseOld.promise,
-      (generation) => oldAtProvider.resolve(generation),
-    )
-    const oldGeneration = await oldAtProvider.promise
-    const newerEmpty = request(otherApiInstance, [], releaseNew.promise)
-    await bothAtProvider.promise
-    const cursor = await prisma.billingAttentionReconciliation.findUniqueOrThrow({
-      where: {
-        organizationId_teamId_userId: {
-          organizationId: organization.id,
-          teamId: team.id,
-          userId: user.id,
-        },
-      },
+    const firstTeam = await createTeam('First')
+    const secondTeam = await createTeam('Second')
+    const first = actor(firstTeam.id)
+    const second = actor(secondTeam.id)
+    const reservations = await Promise.allSettled([
+      reserveUoaBillingAttentionGeneration(prisma, first), reserveUoaBillingAttentionGeneration(other, second),
+    ])
+    const tickets = reservations.map((result) => {
+      assert.equal(result.status, 'fulfilled')
+      return result.value
     })
-    assert.ok(cursor.generation > oldGeneration, 'both reads reached the upstream boundary with ordered tickets')
+    const [left, right] = tickets
+    assert.ok(left !== undefined && right !== undefined && left !== right)
+    const old = left < right ? left : right
+    const newer = left > right ? left : right
+    await reconcileUoaBillingAttentionAlerts(other, second, [], newer, financialScope)
+    await reconcileUoaBillingAttentionAlerts(prisma, first,
+      [{ event_key: 'old-warning', kind: 'low_credits' }], old, financialScope)
+    assert.equal(await prisma.userAlert.count({ where: scope }), 0, 'late older team response cannot restore a warning')
 
-    releaseNew.resolve()
-    await newerEmpty
-    releaseOld.resolve()
-    await staleWarning
-    assert.equal(await prisma.userAlert.count({
-      where: {
-        organizationId: organization.id,
-        userId: user.id,
-        billingTeamId: team.id,
-        kind: 'billing_attention',
-      },
-    }), 0,
-      'the late older warning cannot restore an alert removed by the newer empty projection')
+    const seed = await reserveUoaBillingAttentionGeneration(prisma, first)
+    const attention = [{ event_key: 'current-warning', kind: 'low_credits' as const }]
+    await reconcileUoaBillingAttentionAlerts(prisma, first, attention, seed, financialScope)
+    const readAt = new Date('2026-11-07T10:00:00.000Z')
+    await prisma.userAlert.updateMany({ where: scope, data: { readAt } })
+    const refresh = await reserveUoaBillingAttentionGeneration(other, second)
+    await reconcileUoaBillingAttentionAlerts(other, second, attention, refresh, financialScope)
+    const rows = await prisma.userAlert.findMany({ where: scope })
+    assert.equal(rows.length, 1, 'one organisation source does not duplicate across actor teams')
+    assert.equal(rows[0]?.billingTeamId, null)
+    assert.equal(rows[0]?.readAt?.getTime(), readAt.getTime(), 'a refresh preserves read state')
+    assert.equal(await prisma.userAlert.count({ where: visible(secondTeam.id) }), 1)
+    assert.equal(await prisma.userAlert.count({ where: visible(secondTeam.id, false) }), 0)
+    const changedMode = billingAttentionScopeKey({ ...financialScope, mode: 'sandbox', revision: 1 })
+    assert.equal(await prisma.userAlert.count({ where: visible(secondTeam.id, true, changedMode) }), 0,
+      'a prior-mode warning stays hidden even when the new projection is unavailable')
 
-    // Seed a current notice, then simulate an older clear behind a newer read
-    // whose UOA request fails. Since no snapshot was received, the latest read
-    // performs no reconciliation and the stale clear must not delete the row.
-    const seedGeneration = await reserveUoaBillingAttentionGeneration(prisma, actorContext)
-    await reconcileUoaBillingAttentionAlerts(
-      prisma, actorContext, [{ event_key: 'existing-warning', kind: 'low_credits' }], seedGeneration,
-    )
-    const olderClearGeneration = await reserveUoaBillingAttentionGeneration(prisma, actorContext)
-    const failedLatestGeneration = await reserveUoaBillingAttentionGeneration(prisma, actorContext)
-    assert.ok(failedLatestGeneration! > olderClearGeneration!)
-    await reconcileUoaBillingAttentionAlerts(prisma, actorContext, [], olderClearGeneration)
-    assert.equal(await prisma.userAlert.count({
-      where: {
-        organizationId: organization.id,
-        userId: user.id,
-        billingTeamId: team.id,
-        kind: 'billing_attention',
-        eventKey: `billing-attention:${team.id}:existing-warning`,
-      },
-    }), 1, 'a failed newest read conservatively retains the last known alert')
+    const staleClear = await reserveUoaBillingAttentionGeneration(prisma, first)
+    const failedLatest = await reserveUoaBillingAttentionGeneration(other, second)
+    assert.ok(failedLatest! > staleClear!)
+    await reconcileUoaBillingAttentionAlerts(prisma, first, [], staleClear, financialScope)
+    assert.equal(await prisma.userAlert.count({ where: scope }), 1, 'a failed newest read retains last known attention')
 
-    const visibleBeforeRemoval = await prisma.userAlert.findMany({
-      where: { AND: [visibleUserAlertWhere({ ...scope }), { billingTeamId: team.id, kind: 'billing_attention' }] },
-    })
-    assert.equal(visibleBeforeRemoval.length, 1)
-    await prisma.teamMember.delete({ where: { teamId_userId: { teamId: team.id, userId: user.id } } })
-    const visibleAfterRemoval = await prisma.userAlert.findMany({
-      where: { AND: [visibleUserAlertWhere({ ...scope }), { billingTeamId: team.id, kind: 'billing_attention' }] },
-    })
-    assert.equal(visibleAfterRemoval.length, 0, 'the ordering cursor grants no alert access after team removal')
-    assert.equal(await prisma.billingAttentionReconciliation.count({ where: scope }), 1,
-      'the cursor is ordering metadata, not a membership grant')
+    await prisma.team.delete({ where: { id: firstTeam.id } })
+    await prisma.team.delete({ where: { id: secondTeam.id } })
+    assert.equal(await prisma.billingOrganizationAttentionReconciliation.count({ where: scope }), 1)
+    assert.equal(await prisma.userAlert.count({ where: scope }), 1, 'organisation delivery metadata survives no-team state')
+    const replacement = await createTeam('Replacement')
+    assert.equal(await prisma.userAlert.count({ where: visible(replacement.id) }), 1)
+    const current = await reserveUoaBillingAttentionGeneration(prisma, actor(replacement.id))
+    await reconcileUoaBillingAttentionAlerts(prisma, actor(replacement.id), [], current,
+      { ...financialScope, mode: 'sandbox', revision: 1 })
+    assert.equal(await prisma.userAlert.count({ where: scope }), 1,
+      'confirmed empty in the new mode does not claim an old-mode event has resolved')
+    assert.equal(await prisma.userAlert.count({ where: visible(replacement.id, true, changedMode) }), 0)
+    const sandbox = { ...financialScope, mode: 'sandbox' as const, revision: 1 }
+    const repeated = await reserveUoaBillingAttentionGeneration(prisma, actor(replacement.id))
+    await reconcileUoaBillingAttentionAlerts(prisma, actor(replacement.id), attention, repeated, sandbox)
+    const separated = await prisma.userAlert.findMany({ where: scope })
+    assert.equal(separated.length, 2, 'a repeated source key cannot overwrite a prior-mode event')
+    const currentRows = await prisma.userAlert.findMany({ where: visible(replacement.id, true, changedMode) })
+    assert.equal(currentRows.length, 1)
+    assert.equal(currentRows[0]?.readAt, null, 'prior-mode read state cannot suppress a new-mode notice')
   } finally {
     await prisma.organization.deleteMany({ where: { id: organization.id } })
     await prisma.user.deleteMany({ where: { id: user.id } })
     await prisma.$disconnect()
-    await otherApiInstance.$disconnect()
+    await other.$disconnect()
   }
 })

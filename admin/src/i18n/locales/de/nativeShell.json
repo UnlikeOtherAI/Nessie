@@ -5,12 +5,26 @@
     "retry": "Erneut versuchen"
   },
   "adminUpdate": {
+    "currentVersion": "Aktuelle Version",
+    "newVersion": "Neue Version",
+    "earlierVersion": "Frühere Version",
+    "apiFailure": "Einige Inhalte konnten nicht geladen werden. Eine neuere Version von Nessie ist verfügbar. Aktualisieren lädt Nessie neu. „Jetzt nicht“ behält Ihre aktuelle Version bei.",
     "title": "Nessie aktualisieren?",
-    "description": "Eine neue Version ist verfügbar. Die Aktualisierung lädt Nessie neu. Mit Abbrechen behalten Sie Ihre aktuelle Version.",
+    "description": "Eine neue Version ist verfügbar. Aktualisieren lädt Nessie neu. „Jetzt nicht“ behält Ihre aktuelle Version bei.",
     "update": "Aktualisieren",
-    "cancel": "Abbrechen",
     "updating": "Wird aktualisiert…",
-    "failed": "Die Aktualisierung konnte nicht abgeschlossen werden. Ihre aktuelle Version ist weiterhin verfügbar. Versuchen Sie es erneut."
+    "failed": "Die Aktualisierung wurde nicht abgeschlossen. Ihre aktuelle Version ist unverändert. Versuchen Sie es erneut oder wählen Sie Jetzt nicht, um sie weiterzuverwenden.",
+    "notNow": "Jetzt nicht",
+    "showReleaseNotes": "Versionshinweise anzeigen",
+    "hideReleaseNotes": "Versionshinweise ausblenden",
+    "releaseNotes": "Versionshinweise",
+    "notesEnglish": "Die Versionshinweise sind auf Englisch verfasst.",
+    "notesLoading": "Versionshinweise werden geladen…",
+    "notesFailed": "Die Versionshinweise konnten nicht geladen werden. Versuchen Sie es erneut.",
+    "notesEmpty": "Für dieses Update gibt es keine neuen Versionshinweise.",
+    "notesUnavailable": "Für diese Version sind keine Versionshinweise verfügbar.",
+    "notesRetry": "Erneut versuchen",
+    "notesMore": "Mehr laden"
   },
   "desktopUpdate": {
     "title": "Nessie aktualisieren?",

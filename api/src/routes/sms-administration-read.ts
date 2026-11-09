@@ -70,7 +70,8 @@ export const registerSmsAdministrationReads = (app: FastifyInstance, context: Sm
       return sendApiError(reply, 404, 'NOT_FOUND', 'Team unavailable')
     }
     return operation(reply, async (runtime) => {
-      const permissions = await resolveSelectedTeamManagement(deps.prisma, actor)
+      const permissions = await resolveSelectedTeamManagement(deps.prisma, actor,
+        { assuranceResolver: deps.uoaAssuranceResolver })
       if (!permissions.isTeamMember || permissions.teamId !== params.teamId) {
         throw new SmsDomainError('NOT_FOUND', 404)
       }

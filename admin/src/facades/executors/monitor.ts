@@ -1,5 +1,6 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQueries, useQuery } from '@tanstack/react-query'
 import { useSyncExternalStore } from 'react'
+import { ApiClientError } from '@nessie/client-core'
 import { EXECUTOR_MONITOR_UPLOAD_INTERVAL_MS, ExecutorMonitorViewSchema } from '@nessie/schemas'
 
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -10,18 +11,37 @@ const subscribeVisibility = (changed: () => void) => {
   return () => document.removeEventListener('visibilitychange', changed)
 }
 const visible = () => document.visibilityState !== 'hidden'
+const useMonitorForeground = () => useSyncExternalStore(subscribeVisibility, visible, () => false)
 
-export const useExecutorMonitor = (executorId: string, enabled = true) => {
-  const api = useApiClient()
-  const foreground = useSyncExternalStore(subscribeVisibility, visible, () => false)
-  return useQuery({
+/** Network outages retain last readings; an authoritative access denial retires them immediately. */
+export const monitorAccessDenied = (error: unknown): boolean =>
+  error instanceof ApiClientError && [401, 403, 404].includes(error.status)
+export const monitorDataAfterError = (
+  data: ReturnType<typeof ExecutorMonitorViewSchema.parse> | undefined, error: unknown,
+) => monitorAccessDenied(error) ? undefined : data
+
+/** One query contract for the fleet board and the individual computer page. */
+const monitorOptions = (api: ReturnType<typeof useApiClient>, executorId: string, enabled: boolean) => ({
     queryKey: executorKeys.monitor(executorId),
-    enabled: enabled && Boolean(executorId) && foreground,
+    enabled: enabled && Boolean(executorId),
     placeholderData: undefined,
     queryFn: () => api.get(`/api/executors/${executorId}/monitor`, ExecutorMonitorViewSchema),
     refetchInterval: EXECUTOR_MONITOR_UPLOAD_INTERVAL_MS,
     refetchIntervalInBackground: false,
     staleTime: 0,
     gcTime: 0,
-  })
+})
+
+export const useExecutorMonitor = (executorId: string, enabled = true) => {
+  const api = useApiClient()
+  const foreground = useMonitorForeground()
+  const query = useQuery(monitorOptions(api, executorId, enabled && foreground))
+  return { ...query, data: monitorDataAfterError(query.data, query.error) }
+}
+
+export const useExecutorMonitors = (executorIds: readonly string[], enabled = true) => {
+  const api = useApiClient()
+  const foreground = useMonitorForeground()
+  return useQueries({ queries: executorIds.map(id => monitorOptions(api, id, enabled && foreground)) })
+    .map(query => ({ ...query, data: monitorDataAfterError(query.data, query.error) }))
 }

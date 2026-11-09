@@ -46,7 +46,7 @@
     },
     "tools": {
       "heading": "Memberi agen sebuah alat",
-      "projection": "Menghubungkan server tidak memberikan alatnya kepada siapa pun. Saat sebuah instans dipasang, Nessie memeriksanya dan memproyeksikan setiap alat yang diiklankannya ke dalam registri alat, yang ditampilkan admin di <code>/admin/advanced/tools</code> — alat builtin, alat MCP, alat bundel, dan alat eksekutor dalam satu daftar, masing-masing dengan sumber dan statusnya.",
+      "projection": "Menghubungkan server tidak memberikan alatnya kepada siapa pun. Saat sebuah instans dipasang, Nessie memeriksanya dan memproyeksikan setiap alat yang diiklankannya ke dalam registri alat, yang ditampilkan admin di <code>/admin/advanced/tools</code>: alat bawaan, alat MCP, alat bundel, dan alat komputer dalam satu daftar, masing-masing dengan sumber dan statusnya.",
       "status": "Alat yang diproyeksikan memiliki salah satu dari tiga status: <code>active</code>, <code>pending_review</code>, atau <code>disabled</code>. Alat dari instalasi cakupan bersama masuk sebagai <code>pending_review</code> dan harus disetujui di halaman itu sebelum agen melihatnya; alat dari instalasi cakupan <code>user</code> milik Anda langsung aktif, karena satu-satunya orang yang terpapar adalah Anda. Peninjauan bersifat berulang, bukan seremoni sekali saja: jika probe berikutnya menemukan bahwa deskripsi atau skema sebuah alat telah bergeser, alat itu kembali ke <code>pending_review</code> dan tidak lagi ditawarkan sampai ada yang memeriksa perubahannya.",
       "whoMayCall": "Agen mana yang kemudian boleh memanggil alat aktif ditentukan dengan salah satu dari dua cara:",
       "callItems": [

@@ -1,6 +1,6 @@
 {
   "title": "Guthaben & Abrechnung",
-  "signInRequired": "Melden Sie sich an, um das Teamguthaben zu sehen",
+  "signInRequired": "Melden Sie sich an, um die Abrechnung der Organisation anzuzeigen.",
   "checkout": {
     "title": "Zahlung",
     "cancelled": "Sie sind vom Bezahlvorgang zurück. Wir prüfen den Status.",
@@ -66,18 +66,19 @@
     "yourUsageTeamTotals": "Ihre Nutzung und Teamsummen",
     "summary": "{{added}} hinzugefügt · {{used}} verbraucht · {{pending}} ausstehend",
     "attention": {
-      "low_credits": "Dem Team gehen die Credits aus.",
-      "credits_exhausted": "Das Team hat keine Credits mehr.",
-      "payment_action_required": "Die Teamzahlung muss überprüft werden.",
-      "card_expired": "Die Zahlungskarte des Teams ist abgelaufen.",
+      "low_credits": "Der Organisation gehen die Credits aus.",
+      "credits_exhausted": "Die Organisation hat keine Credits mehr.",
+      "payment_action_required": "Eine Zahlung erfordert Ihre Aufmerksamkeit.",
+      "card_expired": "Die Zahlungskarte der Organisation ist abgelaufen.",
       "auto_top_up_paused": "Die automatische Aufladung wurde angehalten."
     },
     "fundingRequestSending": "Wird gesendet…",
     "fundingRequestDelivered": "Die Abrechnungsverantwortlichen wissen jetzt Bescheid.",
-    "fundingRequestNotDelivered": "Die Benachrichtigung konnte nicht zugestellt werden. Bitte wende dich an die Teamadministration.",
+    "fundingRequestNotDelivered": "Ihre Abrechnungsadministratoren konnten nicht erreicht werden. Versuchen Sie es erneut oder benachrichtigen Sie sie direkt.",
     "fundingRequestFailed": "Die Anfrage konnte nicht gesendet werden. Bitte versuche es erneut.",
     "about": "etwa {{credits}} Credits",
-    "askForCredits": "Credits anfragen"
+    "askForCredits": "Credits anfragen",
+    "reviewUpdatedOptions": "Aktualisierte Optionen prüfen"
   },
   "buy": {
     "redirecting": "Weiterleitung…",
@@ -135,7 +136,8 @@
     "keep": "Extra behalten",
     "confirming": "Wird bestätigt…",
     "confirmCancellation": "Kündigung bestätigen",
-    "capabilityUnavailable": "Der Abrechnungsdienst ist nicht erreichbar. Guthaben, Tarife und Zusatzangebote können nicht angezeigt werden."
+    "capabilityUnavailable": "Der Abrechnungsdienst ist nicht erreichbar. Guthaben, Tarife und Zusatzangebote können nicht angezeigt werden.",
+    "forTeam": "Zusatzangebote für {{name}}"
   },
   "details": {
     "thisApp": "Diese App",
@@ -263,7 +265,7 @@
   "cycles": {
     "view": "Rechnungszeiträume anzeigen",
     "title": "Rechnungszeiträume",
-    "intro": "Monatliche Gebühren und Belege für das ausgewählte Team.",
+    "intro": "Monatliche Gebühren und Belege für alle Teams dieser Organisation.",
     "managerOnly": "Nur Abrechnungsmanager können Rechnungszeiträume anzeigen.",
     "loading": "Rechnungszeiträume werden geladen…",
     "allCycles": "Alle Zeiträume",
@@ -271,7 +273,7 @@
     "retry": "Erneut versuchen",
     "empty": "Noch keine Rechnungszeiträume verfügbar.",
     "organisation": "Organisationsabo",
-    "team": "Ausgewähltes Team",
+    "team": "Frühere Teamabrechnung",
     "openPreview": "Vorschau öffnen",
     "pendingReconciliation": "Nutzung wird abgerechnet",
     "finalized": "Abgeschlossen",
@@ -311,9 +313,11 @@
     "customerCreditDue": "Dem Kunden zustehendes Guthaben {{amount}}"
   },
   "invoices": {
+    "pendingReconciliation": "Der Rechnungsverlauf wird abgeglichen. Die vollständige Liste ist noch nicht verfügbar.",
+    "refreshHistory": "Verlauf aktualisieren",
     "view": "Rechnungen und Zahlungen",
     "title": "Rechnungen und Zahlungen",
-    "intro": "Tatsächliche Belastungen und rechtsgültige Rechnungen für das ausgewählte Team. Nutzung und Guthaben stehen in den Abrechnungszyklen.",
+    "intro": "Belastungen und Rechnungen für alle Teams dieser Organisation. Nutzung und Guthaben stehen in den Abrechnungszeiträumen.",
     "managerOnly": "Nur Abrechnungsverwalter können Rechnungen sehen.",
     "month": "Belastungsmonat",
     "all": "Alle Rechnungen",
@@ -369,7 +373,7 @@
     "unavailable": "Der Abrechnungszugriff kann gerade nicht geprüft werden.",
     "retry": "Erneut versuchen",
     "back": "Zurück zur Arbeit",
-    "smsCreditsNotSent": "Nachricht nicht gesendet: Dein Team hatte nicht genug Credits.",
+    "smsCreditsNotSent": "Nachricht nicht gesendet: Ihrer Organisation fehlten die nötigen Credits.",
     "smsBillingNotSent": "Nachricht nicht gesendet: Die Abrechnung konnte nicht bestätigt werden. Versuche es erneut oder kontaktiere den Support.",
     "smsManagerNext": "Lade Credits auf und sende deine Nachricht dann erneut.",
     "smsMemberNext": "Bitte die Abrechnungsverantwortlichen, Credits aufzuladen, und sende deine Nachricht dann erneut.",
@@ -406,5 +410,26 @@
     "BILLING_CONTEXT_REQUIRED": "Diese Zahlungsoptionen sind nicht mehr gültig. Prüfen Sie die aktualisierten Optionen und versuchen Sie es erneut.",
     "BILLING_CONTEXT_STALE": "Diese Zahlungsoptionen sind nicht mehr gültig. Prüfen Sie die aktualisierten Optionen und versuchen Sie es erneut.",
     "BILLING_CONTEXT_INVALID": "Diese Zahlungsoptionen sind nicht mehr gültig. Prüfen Sie die aktualisierten Optionen und versuchen Sie es erneut."
+  },
+  "overview": {
+    "billToday": "Bisherige Kosten",
+    "organisation": "Alle Teams dieser Organisation",
+    "live": "Live-Abrechnung",
+    "sandbox": "Sandbox · Testzahlungen",
+    "asOf": "Stand: {{time}}",
+    "reserved": "{{amount}} für ausstehende Aufgaben reserviert",
+    "managerOnly": "Nur Eigentümer und Administratoren der Organisation können deren Abrechnung einsehen.",
+    "unavailable": "Die Organisationsabrechnung konnte nicht geladen werden. Versuchen Sie es erneut.",
+    "attentionUnavailable": "Abrechnungshinweise konnten nicht geprüft werden. Öffnen Sie die Abrechnung, um den aktuellen Kontostand und die Zahlungsoptionen zu prüfen.",
+    "history": "Abrechnungsverlauf"
+  },
+  "teamUsage": {
+    "unavailable": "Die Teamnutzung konnte nicht geladen werden. Versuchen Sie es erneut.",
+    "title": "Teamnutzung",
+    "activity": "Erfasste Aktivität",
+    "recorded": "Erfasster Credit-Verbrauch",
+    "waived": "Erlassener Verbrauch",
+    "retained": "Aufbewahrte Team-Credit-Historie",
+    "empty": "Keine Einträge für diesen Zeitraum."
   }
 }

@@ -135,7 +135,7 @@
       "board": "Tableaux",
       "dashboards": "Tableaux de bord",
       "docs": "Documents",
-      "executors": "Machines",
+      "executors": "Ordinateurs",
       "insights": "Analyses",
       "settings": "Paramètres",
       "channels": "Canaux",
@@ -623,6 +623,9 @@
     "projectManagerError": "Impossible d’ouvrir le chef de projet. Réessayez."
   },
   "projectSettings": {
+    "navigationShortcutLimit": "Supprimez un autre raccourci de projet de cette équipe pour ajouter celui-ci.",
+    "navigationShortcut": "Ajouter à la barre latérale/d’onglets",
+    "navigationShortcutError": "Impossible d’enregistrer le raccourci. Veuillez réessayer.",
     "permission": "Seuls les membres du projet, les propriétaires ou les administrateurs de l’organisation peuvent modifier ses paramètres.",
     "sections": "Sections des paramètres du projet",
     "fields": "Champs",
@@ -921,12 +924,12 @@
     "startSprint": "Démarrez un sprint avec des dates de début et de fin pour afficher son burndown."
   },
   "executors": {
-    "share": "Partager un exécuteur",
-    "description": "Exécuteurs partagés avec ce projet ou toute son équipe. Ouvrez un exécuteur pour gérer ses agents et son partage.",
-    "title": "Exécuteurs du projet",
-    "loadError": "Impossible de charger les exécuteurs du projet.",
-    "loading": "Chargement des exécuteurs…",
-    "empty": "Aucun exécuteur n’est partagé avec ce projet. Partagez-en un depuis l’onglet Permissions de l’exécuteur."
+    "share": "Partager un ordinateur",
+    "description": "Ordinateurs partagés avec ce projet ou toute son équipe. Ouvrez-en un pour gérer ses agents et son partage.",
+    "title": "Ordinateurs du projet",
+    "loadError": "Impossible de charger les ordinateurs du projet.",
+    "loading": "Chargement des ordinateurs…",
+    "empty": "Aucun ordinateur n’est partagé avec ce projet. Partagez-en un depuis son onglet Personnes."
   },
   "index": {
     "loadFailed": "Impossible de charger les projets.",

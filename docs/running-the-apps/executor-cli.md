@@ -21,7 +21,7 @@ brew install --cask unlikeotherai/tap/nessie-executor-app
 ```
 
 Choose the interface you want to use. Run one supervisor for each pairing.
-In the executor app, **Settings → Open Nessie Executor when I log in**
+In the executor app, **Settings → Open Nessie Computer when I log in**
 controls automatic startup.
 
 ## Debian and Ubuntu
@@ -58,7 +58,7 @@ Install the signed standalone executor using WinGet:
 winget install --exact --id UnlikeOtherAI.NessieExecutor
 ```
 
-Open **Nessie Executor** from Start or the tray. New team connections run as
+Open **Nessie Computer** from Start or the tray. New team connections run as
 your signed-in Windows account. The installer also provides the independent
 service-account supervisor. Interactive terminal programs run only in a
 user-session connection, where their login credentials are available.
@@ -133,7 +133,7 @@ A service starts its daemon again if it stops without being asked to.
 `autorestart <executor-id> off` turns that off for one team, `on` turns it back
 on, and without a value it says which; `status` shows it too. On macOS the change
 re-registers an enabled agent, which restarts its daemon once. On Windows the
-Nessie Executor app runs CLI teams: use its **Restart a connection if it stops**
+Nessie Computer app runs CLI teams: use its **Restart a connection if it stops**
 setting.
 For a foreground session, disable its service first, then use
 `nessie-executor daemon --executor <executor-id>`.

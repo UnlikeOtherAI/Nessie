@@ -187,7 +187,7 @@ const prepare = async (
     expiresAt: prepared.expiresAt,
     requiresFreshVerification: prepared.requiresFreshVerification,
     subtitle: reviewCardSubtitle(change),
-    title: 'Confirm an executor change',
+    title: 'Confirm a computer change',
   })
   return {
     // The card is this turn's message: it says what to do, so the run may end

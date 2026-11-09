@@ -3,7 +3,7 @@ import test from 'node:test'
 import { navigationTabIndex, parseNavigationTabs } from './navigation-tabs'
 import { applyNativeTabIndexChange } from './native-tab-index-change'
 import { createNativeTabNavigationState } from './native-shell-layout'
-import { iphoneTabNavigationState } from './iphone-tab-navigation'
+import { compactNativeTabNavigationState } from './compact-native-tab-navigation'
 
 const project = '12345678-1234-4234-8234-123456789012'
 const entries = [
@@ -17,14 +17,14 @@ const entries = [
 
 test('native navigation accepts translated ordered sections and project shortcuts with fixed icons', () => {
   const tabs = parseNavigationTabs(entries)!
-  assert.equal(tabs[0].sfSymbol, 'arrow.up.forward.square')
+  assert.equal(tabs[0].sfSymbol, 'folder')
   assert.equal(tabs[0].title, 'Launch')
   assert.equal(navigationTabIndex(tabs, 'projects', `/projects/${project}/boards/board`), 0)
   assert.equal(navigationTabIndex(tabs, 'admin', '/admin/agents'), 1)
   assert.equal(navigationTabIndex(tabs, 'unknown'), 2)
   const state = createNativeTabNavigationState(5, { admin: 2, search: 3 }, undefined, tabs)
   assert.deepEqual(state.routes.map(route => route.title), entries.map(entry => entry.title))
-  const phone = iphoneTabNavigationState(state, 'Více')
+  const phone = compactNativeTabNavigationState(state, 'Více')
   assert.equal(phone.index, 4); assert.equal(phone.routes[4].badge, '3')
 })
 

@@ -19,17 +19,23 @@ Public executor extraction: [source pins, portable builds and consumer checks](e
 
 T3 sessions: [contracts, source preparation, request privacy and PostgreSQL mapping](focused-gates/t3-sessions.md).
 T13 answer and canonical-vault source: [scoped qualification and current blockers](secret-session-answers.md).
+Agent pairing: local headless `pnpm --filter @nessie/admin test:e2e:agent-pairing`
+exercises the Security doorway, code entry/correction and decision recovery at
+desktop, tablet and phone sizes. Add `--webkit` for WebKit. The fixture enables
+`NESSIE_AGENT_PAIRING_E2E_FIXTURE=1` source aliases only in its own dev server;
+it does not add a production entry point. See [the dialog contract](../standards/paired-agents.md#personal-security-navigation).
+
+Shared UOA team archive: [authority, source withdrawal and signed-out recovery checks](team-archives.md#focused-checks).
+
+Remember Git preparation: run `pnpm --filter @remember-ninja/learning test:install`
+in Remember, then the focused `@nessie/memory` `test:remember-protocol` Turbo gate
+with `DATABASE_URL` exported. Production image checks verify the compiler-free
+app, admin and web install stages; see [private Git dependencies](../standards/build-and-release.md#private-git-dependencies).
 
 Photo input, private-source recovery and read-only CRM hours follow [photo and CRM gates](focused-gates/photo-and-crm.md).
 
-Finance mock workspace: [source parity and headless desktop/phone journeys](finance-mock.md#local-verification).
-Finance shared Help/assistant and native WebMCP: [local flows and complete control inventory](finance-mock.md#shared-help-assistant-and-webmcp).
-Finance WF prototype: `node docs/plans/2026-11-04-finance/verify-prototype.cjs`
-checks desktop/phone routes, actions and layout. `node docs/plans/2026-11-04-finance/verify-journeys.cjs`
-checks intake, evidence, financial outcomes and leave/reopen continuity.
-Use the local environment in the [proposal](../plans/2026-11-04-finance/README.md#reproduce-the-preview)
-and [journey audit](../plans/2026-11-04-finance/journey-audit.md). Neither runs in CI,
-builds Nessie applications, uses a database or verifies production Finance behavior.
+Finance mock workspace: [focused unit, source and local browser gates](focused-gates/finance.md).
+
 `test:web-gathering`: [public web gathering](web-gathering.md#verification-and-cost).
 `test:tool-results`: [tool-result bounds and retained originals](context-recovery-evaluation.md#deterministic-tool-result-gate).
 
@@ -77,15 +83,11 @@ Whole-file preparation, research, source access, indexing recovery and bulk docu
 `turbo run test:document-workflow` on worker, API, knowledge and admin with
 `DATABASE_URL` exported. Run the headless admin `test:e2e:document-preview`
 journey locally for desktop and phone viewer states; see
-[document preview evidence](document-preview/README.md). Bulk selection, ZIP download, move/delete and `test:e2e:documents-bulk` follow [bulk document actions](documents-bulk-actions.md).
+[document preview evidence](document-preview/README.md). Bulk selection, ZIP download, move/delete and `test:e2e:documents-bulk` follow [bulk document actions](documents-bulk-actions.md). Right-click menus, the Move to picker, one-or-two-question Delete and `test:e2e:documents-context-menu` follow [documents context menu](documents-context-menu.md).
 
-The per-feature Turbo gates and local headless journeys that used to sit in
-`AGENTS.md`, moved here verbatim on 2026-10-15 so that file carries only what
-every session needs. Each entry names what it covers, the gate to run and the
-document that owns the contract. Find every component your diff touches here
-before verifying; the general rules (Turbo only, `DATABASE_URL` exported, UI
-suites never in CI, Playwright headless) are in
-[the testing standard](../standards/testing.md) and `AGENTS.md`.
+Find each changed component's gate here before verifying. Follow
+[the testing standard](../standards/testing.md): use Turbo, export `DATABASE_URL`,
+and run UI suites locally with headless Playwright, never in CI.
 
 ## Worker receipts
 
@@ -113,10 +115,18 @@ reach from an unbound visibility flag. Existing ticket publication, canonical
 creation lock-order and version-writer tests run in the same gate. No browser or
 native build is needed for this machine-only adapter.
 
-## Sidebar name resizing
+## Channel agent readiness
+
+`pnpm --filter @nessie/admin test:e2e:local-ollama-agents` checks server-derived
+readiness in conversation headers and the Channels menu, including bottom-right
+avatar placement for online and offline agents. Run it locally and headless;
+see [local model availability](local-ollama-agents.md).
+
+## Sidebar rows
 
 See [Docs browsing gates](focused-gates/docs-browsing.md) for filename, category,
 resize-pill and headless shrink/grow checks.
+Starred row menus use `@nessie/admin test:e2e:sidebar-menu-component` locally and headless on desktop and phone.
 
 ## Page loading
 
@@ -238,6 +248,11 @@ the request names the current team even when UOA's active team ID differs from
 the local session context, and a roster for another team still sends to that
 named team at desktop and phone widths. See
 [member management](member-management-e2e.md).
+
+## Admin release versions and native updates
+
+Release versions, cached updates, per-PR notes and their focused and headless checks
+follow [admin release gates](focused-gates/admin-release-notes.md).
 
 ## Native build and release scope
 
@@ -377,6 +392,8 @@ Public website language selection and chat use the [website focused checks](webs
 - Mail arrival receivers, leased listeners and account recovery intervals use the focused `test:mail-events` Turbo gate and local headless account journey in [mail arrivals](mail-arrival-events.md).
 
 - SMS Admin mock review and Twilio field/flow evidence follow [the provider contract](clients-sms-provider-contract.md) and [journey evaluation](clients-sms-ui-evaluation.md); `dev:sms-review` uses the worktree's normal port resolver and no live provider calls.
+- `pnpm --filter @nessie/admin test:e2e:sms-editing` starts its own isolated SMS mock and Vite preview. It checks native pointer focus and keyboard typing through Phone numbers → Add number at desktop and phone widths, draft-save failure/recovery, document selection, reload and resume. Add `--webkit` for WebKit; `SMS_SHOTS_DIR` selects the evidence directory. Run locally and headless, never in CI.
+- Shared dialog/sheet focus, native input types, rich editors, framed controls and representative product forms use local headless `test:e2e:input-focus`; see [scope and audit](input-focus-audit.md). Add `--webkit` for WebKit. This suite never runs in CI.
 
 - Production SMS credentials, shared API/worker runtime and unavailable UOA quotation/admission boundaries follow [deployment configuration](../deployment/configuration.md#clients-sms-runtime); provider recovery and source evidence follow [the production ledger](clients-sms-production-provider.md).
 
@@ -429,10 +446,8 @@ Contact forms follow [contact forms](../standards/contact-forms.md#verification)
   `two-browsers` and `agent-presence` cases. See
   [collaboration presence verification](collab-presence.md).
 
-- Floating spreadsheet controls use local headless `@nessie/admin test:e2e:spreadsheet-shell`
-  and local UI `node scripts/run-tests.mjs ui test/spreadsheet-pane.test.tsx` from `admin/`.
-  `SPREADSHEET_EVIDENCE_DIR` keeps screenshots outside the checkout. The folder welcome
-  journey also checks all three creation doorways and their absence for readers.
+- Spreadsheet opening, large snapshots, Retry recovery and floating controls use
+  the focused gates in [spreadsheet browser verification](spreadsheet-browser.md).
 
 - Selected-folder guidance, illustrated empty states and uploads use the local headless `@nessie/admin test:e2e:docs-folder-welcome` journey. Set `DOCS_FOLDER_EVIDENCE_DIR` outside the checkout; see [folder welcome](../plans/2026-09-16-documents-finder-ui/uploads-and-indexing.md#selected-folder-welcome). Shared `EmptyState` composition also uses local-only `node scripts/run-tests.mjs ui test/content-kit.test.ts` from `admin/`.
 
@@ -573,7 +588,7 @@ identity-snapshot migration, in-memory entitlement retirement, route dispatch, k
 Local-only `test:ui:admin-architecture` covers scoped Knowledge selection,
 policy command refusal/invalidation, cache retirement and avatar presentation.
 The unit-only ordinary admin test command remains unchanged.
-[Navigation gates](admin-homes-navigation.md) cover route admission, shared Agents tabs and the Workflows menu.
+[Navigation gates](admin-homes-navigation.md) cover route admission, shared Agents tabs, Super users access and the Workflows menu; local headless `@nessie/admin test:e2e:admin-menu-placement` covers menu placement, the red Danger tab and tool-review selection/recovery.
 
 `test:e2e:admin-architecture` runs the actual team settings and Ops routes with
 controlled HTTP at desktop/phone widths: parsed externally managed teams,
@@ -792,18 +807,14 @@ race suites plus the confidential original-proof wire fixtures. Export
 substitution, original revocation during I/O, legacy no-proof refusal to upgrade,
 exact ordinary selected scope/version, stable custody IDs and interaction-required
 source-family preservation. Provider HTTP is synthetic; no live sign-in is issued.
+## Document editing through agents
+
+The focused Turbo gates and desktop/phone journeys are in [document agent gates](focused-gates/document-agents.md).
+
 ## Page Help and chat
 
-The local-only `@nessie/admin test:e2e:help-header` journey audits Dashboard,
-Inbox, connected mail, newsletter pages, models/choices/profiles, Computers,
-platform Skills, Website chat, Email addresses and SMS at 1280 and 390 px.
-Set `HELP_HEADER_EVIDENCE_DIR` outside the checkout and enable the existing
-newsletter/models/computers/platform-skills fixture flags for its Vite server.
-It checks one trailing header action or one existing More item, no body Help
-buttons, help-present versus chat-only panels, closing/reopening, and browser
-errors. `HELP_HEADER_PHASE=before` captures matching base-revision evidence;
-`HELP_HEADER_CASES` can narrow a debugging run. Its API and inference answers
-are controlled; this does not establish live model inference or native builds.
+See [Page Help and chat gates](focused-gates/page-help.md) for the header, drawer
+and Clients trial popup journeys.
 
 Organisation-scoped tenant sign-in uses `test:tenant-organization` through Turbo
 for `@nessie/api`, `@nessie/admin` and `@nessie/client-core`, with `DATABASE_URL`
@@ -943,12 +954,8 @@ For shared source changes also run Turbo lint/typecheck for
 
 ### Team rename from General settings
 
-Run `pnpm exec turbo run test:team-rename --filter=@nessie/api --concurrency=2`
-with `DATABASE_URL` exported. The two route suites cover the team profile and
-legacy project settings doorway, the signed upstream PUT and normalized name,
-provider refusals and outages, missing identity, selected-team isolation,
-organisation administration, unchanged names and ordinary local project edits.
-No admin rendering or native inputs change in this backend gate. The local headless [profile forms journey](team-organization-profile.md) covers layout and rename controls.
+Team rename uses the focused Turbo gate with an isolated `DATABASE_URL`;
+[profile forms](team-organization-profile.md) lists the backend and rendered checks.
 
 The knowledge `test:live-directory` gate also covers spreadsheet inference
 provenance: separate CSV imports into project folders with nullable visibility
@@ -975,6 +982,7 @@ employment-link policy, local browser journey and manual follow-up checks.
 Board connected sources: see [board source settings](board-source-settings.md) for the board-scoped connection journey and GitHub token authentication gates.
 
 Tablet sidebar navigation: [browser flow and native checks](tablet-sidebar-navigation.md).
+The same guide lists `test:e2e:tablet-team-menu` for native team-dropdown placement and dismissal.
 Appearance tabs, personal team navigation and shortcuts: [Appearance navigation](appearance-navigation.md). Startup theme ordering, reading size, locale and UOA avatar bytes: [startup appearance](startup-appearance.md).
 
 ## Live Computers and conversations
@@ -997,3 +1005,21 @@ section gate and navigation controls; unrelated backend reads are synthetic.
 
 T3 effects, MCP, WebMCP, native enrollment, preclaims and lifecycle checks use
 [the T3 session gates](focused-gates/t3-sessions.md).
+Personal project sidebar/tab shortcuts: [settings, bridge and focused checks](project-shortcuts.md).
+
+## Organisation billing usability
+
+See [organisation billing verification](organisation-billing.md) for Turbo gates,
+headless journeys, team-reader admission and recovery, and integration boundaries.
+
+## Executor AI connections and owner confirmation
+
+See [Executor AI connection and owner-confirmation checks](focused-gates/executor-ai-connections.md)
+for public executor, shared console and API owner-recovery verification.
+
+[Popover outside-press checks](popover-dismiss.md) cover mouse and touch dismissal, nested menus, search, history and dialog ownership.
+
+## Embedded Kelpie host session
+
+See [embedded Browser verification](focused-gates/embedded-browser.md)
+for native sessions, API gates, browser journeys and iOS cache probes.

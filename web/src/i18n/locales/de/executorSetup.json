@@ -1,10 +1,10 @@
 {
-  "intro": "Der Executor verbindet einen Rechner, den Sie kontrollieren, mit Nessie. Installieren Sie ihn unter dem Betriebssystemkonto, dessen Dateien und Programme er verwenden soll. Sie brauchen weder Node.js noch einen Quellcode-Checkout.",
+  "intro": "Nessie Computer verbindet einen Computer, den Sie kontrollieren, mit Nessie. Installieren Sie es unter dem Betriebssystemkonto, dessen Dateien und Programme es verwenden soll. Sie brauchen weder Node.js noch einen Quellcode-Checkout.",
   "macos": {
     "heading": "macOS",
     "cli": "Die CLI erfordert macOS 15 oder neuer auf Apple Silicon:",
-    "apps": "Für die vollständige Nessie-Desktop-App oder den eigenständigen Executor mit seinem lokalen Berechtigungsfenster:",
-    "choose": "Wählen Sie die Oberfläche, die Sie nutzen möchten. Betreiben Sie je Kopplung genau einen Supervisor. In der Executor-App steuert <strong>Einstellungen → Nessie Executor beim Anmelden öffnen</strong> den automatischen Start."
+    "apps": "Für die vollständige Nessie-Desktop-App oder Nessie Computer allein:",
+    "choose": "Wählen Sie die Oberfläche, die Sie nutzen möchten. In Nessie Computer steuert <strong>Einstellungen → Nessie Computer beim Anmelden öffnen</strong> den automatischen Start."
   },
   "debian": {
     "heading": "Debian und Ubuntu",
@@ -16,32 +16,32 @@
     "services": "Linux-Hintergrunddienste benötigen systemd. Die Pakete enthalten die Laufzeitumgebung; APT oder DNF installiert Git und tmux als Abhängigkeiten."
   },
   "windows": {
-    "heading": "Windows-Executor",
-    "intro": "Installieren Sie den signierten eigenständigen Executor mit WinGet:",
-    "open": "Öffnen Sie <strong>Nessie Executor</strong> über das Startmenü oder das Infobereich-Symbol. Neue Teamverbindungen laufen unter Ihrem angemeldeten Windows-Konto. Der Installer stellt außerdem den unabhängigen Supervisor für das Dienstkonto bereit. Interaktive Terminalprogramme laufen nur in einer Benutzersitzungsverbindung, weil dort ihre Anmeldedaten verfügbar sind."
+    "heading": "Nessie Computer für Windows",
+    "intro": "Installieren Sie das signierte Nessie Computer mit WinGet:",
+    "open": "Öffnen Sie <strong>Nessie Computer</strong> über das Startmenü oder den Infobereich. Verbundene Teams laufen unter Ihrem angemeldeten Windows-Konto. Interaktive Terminalprogramme laufen nur in Ihrer eigenen Sitzung, weil dort ihre Anmeldungen verfügbar sind."
   },
   "pair": {
-    "heading": "Ein Team koppeln",
-    "intro": "Führen Sie die CLI mit Ihrem gewöhnlichen Konto aus, ohne sudo:",
-    "ownServer": "Für Ihren eigenen Nessie-Server ersetzen Sie <code>nessie</code> durch dessen HTTPS-API-URL. <strong>Team hinzufügen</strong> in der Desktop-Executor-App startet denselben Ablauf.",
+    "heading": "Team verbinden",
+    "intro": "Wählen Sie in Nessie Computer <strong>Team verbinden</strong>. In der Kommandozeile führen Sie es mit Ihrem gewöhnlichen Konto aus, ohne sudo:",
+    "ownServer": "Für den eigenen Nessie-Server Ihrer Organisation ersetzen Sie <code>nessie</code> durch dessen HTTPS-API-Adresse; in der App wählen Sie <strong>Eigenen Nessie-Server Ihrer Organisation verwenden</strong>.",
     "steps": [
-      "Kopieren Sie den achtstelligen Code, der auf dem Rechner angezeigt wird.",
-      "Öffnen Sie in Nessie <strong>Admin › Computer › Computer hinzufügen</strong>. Fügen Sie den Code ein, wählen Sie Organisation, Team und Zugriffsbereich und prüfen Sie den Fingerabdruck.",
-      "Bestätigen Sie auf dem Rechner die angegebene Organisation und das Team.",
-      "Prüfen Sie, ob der Executor online ist, sehen Sie sich seine Fähigkeiten in Nessie an und gewähren Sie den vorgesehenen Agenten Zugriff."
+      "Nessie Computer zeigt sofort einen achtstelligen Kopplungscode an.",
+      "Drücken Sie <strong>Zum Abschließen Nessie öffnen</strong>, oder öffnen Sie in Nessie <strong>Admin › Computer › Computer hinzufügen</strong> und geben Sie den Code ein.",
+      "Nessie zeigt den Namen und das System des Computers. Drücken Sie <strong>Verbinden</strong>, wenn er Ihnen gehört.",
+      "Prüfen Sie, ob der Computer online ist, und wählen Sie dann auf seiner Seite, welche Agenten und Personen ihn nutzen dürfen."
     ],
-    "another": "Codes laufen nach zehn Minuten ab und funktionieren nur einmal. Wiederholen Sie <code>login</code> oder <strong>Team hinzufügen</strong>, um ein weiteres Team zu koppeln. Jede Verbindung hat ihren eigenen Maschinenschlüssel, eigene Ordner, eigene Befehlsregeln und einen eigenen Startdienst.",
-    "permissions": "Alle Befehle sind standardmäßig erlaubt, vorbehaltlich struktureller Sicherheitsprüfungen; die lokale Sperrliste hat Vorrang vor der Erlaubnisliste. Ordner- und Befehlsberechtigungen werden nur auf diesem Rechner gespeichert und lassen sich nicht über Nessie ändern. Nessie legt fest, welche Personen und Agenten die Verbindung innerhalb ihres Teams nutzen dürfen. Beenden Sie den lokalen Daemon, bevor Sie Berechtigungen ändern, und starten Sie ihn danach wieder.",
-    "terminal": "Agenten können außerdem Codex, Gemini, Claude, eine Shell oder ein anderes installiertes Programm in einem interaktiven Terminal auf diesem Rechner starten, soweit es diese Befehlsregeln zulassen; sonst ist nichts konfiguriert. Solche Programme müssen bereits installiert und unter demselben Konto angemeldet sein; macOS und Linux brauchen tmux. Ein Terminalprogramm hat den Zugriff des Betriebssystemkontos, und sein Ordner ist keine Sandbox. Für eine abgeschottete <code>command.run</code> ist zusätzlich die <executors>Gast-Laufzeitumgebung</executors> erforderlich."
+    "another": "Codes laufen nach zehn Minuten ab und funktionieren nur einmal. Wählen Sie <strong>Team verbinden</strong> erneut oder führen Sie <code>login</code> erneut aus, um ein weiteres Team zu verbinden. Jedes Team hat seinen eigenen Schlüssel des Computers, eigene Ordner, eigene Programmregeln und einen eigenen Startdienst.",
+    "permissions": "Ein neues Team darf Apps von UnlikeOtherAI, Claude Code, Codex und T3 Code ausführen. Jedes andere Programm fragt Sie zuerst auf dem Computer, wo Sie mit „Einmal erlauben“, „Immer erlauben“ oder „Nicht erlauben“ antworten. Jede lokale App auf dem Computer ist nutzbar, sofern Sie sie nicht abschalten. Ordner, Programme, Websites und lokale Apps werden nur auf diesem Computer unter Zugriff festgelegt; Nessie kann sie nicht ändern. Nessie legt fest, welche Personen und Agenten im Team den Computer nutzen dürfen. Änderungen wirken sofort, ohne Neustart.",
+    "terminal": "Agenten können außerdem Codex, Claude Code, eine Shell oder jedes andere installierte Programm in einem interaktiven Terminal auf diesem Computer starten, soweit die Programmregeln es zulassen. Solche Programme müssen bereits installiert und unter demselben Konto angemeldet sein; macOS und Linux brauchen tmux. Ein Terminalprogramm hat den Zugriff des Betriebssystemkontos, und sein Ordner ist keine Sandbox. Eine abgeschottete <code>command.run</code> benötigt zusätzlich die <executors>Gast-Laufzeitumgebung</executors>."
   },
   "startup": {
     "heading": "Start, Status und Updates",
-    "autostart": "Interaktives <code>login</code> aktiviert den automatischen Start, nachdem Sie die Kopplung bestätigt haben. Unter macOS startet ein launchd-Agent dieses Team, wenn Sie sich anmelden. Unter Linux hält ein systemd-Benutzerdienst mit Lingering die Verbindung über Abmeldung und Neustart hinweg aufrecht.",
-    "foreground": "<code>disable</code> beendet den Dienst, ohne Kopplung oder Berechtigungen zu löschen. Für eine Sitzung im Vordergrund deaktivieren Sie zuerst dessen Dienst und verwenden dann <daemonCommand/>. Kopplungen, die mit einem expliziten <code>--state-dir</code> angelegt wurden, werden im Vordergrund überwacht.",
+    "autostart": "Die interaktive Anmeldung mit <code>login</code> aktiviert den automatischen Start, sobald das Team verbunden ist. Unter macOS startet ein launchd-Agent das Team, wenn Sie sich anmelden. Unter Linux hält ein systemd-Benutzerdienst mit Lingering die Verbindung über Abmeldung und Neustart hinweg aufrecht. <strong>Pausieren</strong> beendet die Nutzung des Computers durch Agenten, bis Sie ihn fortsetzen; die Pause bleibt auch nach Neustarts bestehen.",
+    "foreground": "<code>disable</code> beendet den Dienst, ohne das Team oder seine Berechtigungen zu entfernen. Für eine Sitzung im Vordergrund deaktivieren Sie zuerst deren Dienst und verwenden dann <daemonCommand/>. Teams, die mit einem expliziten <code>--state-dir</code> verbunden wurden, laufen im Vordergrund.",
     "logs": "Die Protokolle der Mac-CLI liegen in <macLog/>. Linux-Protokolle erhalten Sie mit <linuxLog/>.",
     "upgrade": "Aktualisieren Sie mit Ihrem Paketmanager:",
-    "windowsUpgrade": "Unter Windows verwenden Sie <wingetUpgrade/>. Starten Sie nach dem Update jeden CLI-Dienst mit <code>disable</code> und anschließend <code>enable</code> neu. CLI-Kopplungsschlüssel und lokale Berechtigungen liegen unter <stateDir/>. Desktop-Apps speichern ihren Zustand im Anwendungsdatenverzeichnis des Kontos. Beides liegt außerhalb des installierten Pakets und bleibt deshalb bei Updates erhalten.",
-    "remove": "Zum Entfernen der Software deaktivieren Sie jeden CLI-Dienst oder schalten die Anmeldeoption der App aus und beenden die App; anschließend deinstallieren Sie über denselben Paketmanager. Das Deinstallieren bewahrt den Kopplungszustand. <strong>Trennen</strong> oder <strong>Löschen</strong> Sie den Executor in Nessie, um den Zugriff zu widerrufen; das Löschen lokaler Dateien allein widerruft den Serverdatensatz nicht.",
+    "windowsUpgrade": "Unter Windows verwenden Sie <wingetUpgrade/>. Starten Sie nach dem Upgrade jeden CLI-Dienst neu, indem Sie <code>disable</code> und danach <code>enable</code> ausführen. Die Schlüssel des Computers und die lokalen Berechtigungen der CLI liegen unter <stateDir/>. Desktop-Apps bewahren ihren Zustand im Anwendungsdatenverzeichnis des Kontos. Beides liegt außerhalb des installierten Pakets und bleibt daher bei Upgrades erhalten.",
+    "remove": "Zum Entfernen der Software deaktivieren Sie jeden CLI-Dienst oder schalten die Anmeldeoption der App aus und beenden die App; deinstallieren Sie dann über denselben Paketmanager. Das Deinstallieren bewahrt den lokalen Zustand der Verbindung. <strong>Trennen</strong> oder <strong>Löschen</strong> Sie den Computer in Nessie, um den Zugriff zu widerrufen; das Löschen lokaler Dateien allein widerruft den Serverdatensatz nicht.",
     "details": "Lokale Konfigurationsdetails finden Sie unter <executors>lokale Steuerung</executors>."
   }
 }

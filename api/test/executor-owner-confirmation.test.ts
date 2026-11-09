@@ -20,12 +20,29 @@ const original = { id: randomUUID(), organizationId: randomUUID(), pairingUoaIde
 
 test('a live proof alone cannot hide missing or invalidated original ownership', async () => {
   assert.equal(await executorOwnerConfirmationNeeded(projection({ live: true }), original), true)
-  assert.equal(await executorOwnerConfirmationNeeded(projection({ original: true, invalidated: true, live: true }), original), true)
+  assert.equal(await executorOwnerConfirmationNeeded(
+    projection({ original: true, invalidated: true, live: true }), original,
+  ), true)
   assert.equal(await executorOwnerConfirmationNeeded(projection({ original: true, live: true }), original), false)
 })
 
 test('spent/missing custody requires explicit continuity; local unbound computers need no UOA confirmation', async () => {
   assert.equal(await executorOwnerConfirmationNeeded(projection({ original: true }), original), true)
-  assert.equal(await executorOwnerConfirmationNeeded(projection({ original: true }), { ...original, pairingUoaIdentity: null }), true)
+  assert.equal(await executorOwnerConfirmationNeeded(
+    projection({ original: true }), { ...original, pairingUoaIdentity: null },
+  ), true)
   assert.equal(await executorOwnerConfirmationNeeded(projection({ bound: false }), original), false)
+})
+
+test('a newer live UOA token epoch exposes owner confirmation before captured custody expires', async () => {
+  const db = projection({ original: true, live: true })
+  const identity = { ...original.pairingUoaIdentity, tokenVersion: 4 }
+  assert.equal(await executorOwnerConfirmationNeeded(db, original, identity), true)
+  assert.equal(await executorOwnerConfirmationNeeded(db, original, {
+    ...identity, teamId: 'another-team',
+  }), false)
+  assert.equal(await executorOwnerConfirmationNeeded(db, original, {
+    ...identity, subject: 'another-person',
+  }), false)
+  assert.equal(original.pairingUoaIdentity.tokenVersion, 1, 'reading recovery never replaces the captured proof')
 })

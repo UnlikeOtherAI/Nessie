@@ -1,0 +1,141 @@
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  OutboxItemListSchema,
+  OutboxItemSchema,
+  OutboxRequestSchema,
+  OutboxSummarySchema,
+  type OutboxItem,
+  type OutboxItemList,
+  type OutboxMessage,
+  type OutboxView,
+} from '@nessie/schemas'
+
+import { useApiClient } from '../../providers/ApiClientProvider'
+import { useMutation } from '../../providers/useContentMutation'
+import { customerCommsKeys } from './keys'
+
+/**
+ * Clients › Outbox (docs/standards/clients-outbox.md). The server answers the
+ * team the reader is in and only the items they may read; nothing here names
+ * a team. Every Outbox screen, card and doorway reads through these hooks,
+ * and every answer is one of these mutations.
+ */
+const ROOT = '/api/comms/outbox'
+const itemPath = (id: string) => `${ROOT}/items/${encodeURIComponent(id)}`
+
+/** A message being sent changes by the second; everything else as agents prepare, by the half minute. */
+const MOVING_POLL_MS = 4_000
+const POLL_MS = 30_000
+
+export type OutboxListFilter = { view?: OutboxView; request?: string; conversationId?: string }
+
+const filterQuery = (filter: OutboxListFilter): string => {
+  const params = new URLSearchParams()
+  if (filter.view) params.set('view', filter.view)
+  if (filter.request) params.set('request', filter.request)
+  if (filter.conversationId) params.set('conversationId', filter.conversationId)
+  return params.toString()
+}
+
+/** The menu's counts and the requests with messages waiting. */
+export const useOutboxSummary = (enabled = true) => {
+  const api = useApiClient()
+  return useQuery({
+    enabled,
+    queryKey: customerCommsKeys.outboxSummary,
+    placeholderData: keepPreviousData,
+    refetchInterval: POLL_MS,
+    queryFn: async () => OutboxSummarySchema.parse(await api.get(`${ROOT}/summary`)),
+  })
+}
+
+/** One list, optionally one request's; or the item a conversation was sent from. */
+export const useOutboxItems = (filter: OutboxListFilter, enabled = true) => {
+  const api = useApiClient()
+  const query = filterQuery(filter)
+  return useQuery({
+    enabled,
+    queryKey: customerCommsKeys.outboxItems(query),
+    placeholderData: keepPreviousData,
+    refetchInterval: (state) =>
+      state.state.data?.items.some((item) => item.status === 'sending') ? MOVING_POLL_MS : POLL_MS,
+    queryFn: async (): Promise<OutboxItemList> =>
+      OutboxItemListSchema.parse(await api.get(`${ROOT}/items${query ? `?${query}` : ''}`)),
+  })
+}
+
+export const useOutboxItem = (id: string | undefined) => {
+  const api = useApiClient()
+  return useQuery({
+    enabled: Boolean(id),
+    queryKey: customerCommsKeys.outboxItem(id ?? ''),
+    refetchInterval: (state) => (state.state.data?.status === 'sending' ? MOVING_POLL_MS : POLL_MS),
+    queryFn: async () => OutboxItemSchema.parse(await api.get(itemPath(id!))),
+  })
+}
+
+/** A request for its card in the conversation it came from: counts as this reader sees them. */
+export const useOutboxRequest = (id: string) => {
+  const api = useApiClient()
+  return useQuery({
+    queryKey: customerCommsKeys.outboxRequest(id),
+    refetchInterval: POLL_MS,
+    queryFn: async () => OutboxRequestSchema.parse(await api.get(`${ROOT}/requests/${encodeURIComponent(id)}`)),
+  })
+}
+
+/** Every answer lands the item where it now is, then refreshes the counts, lists and cards together. */
+const useSettle = () => {
+  const client = useQueryClient()
+  return async (item: OutboxItem): Promise<OutboxItem> => {
+    client.setQueryData(customerCommsKeys.outboxItem(item.id), item)
+    await client.invalidateQueries({ queryKey: customerCommsKeys.outbox })
+    return item
+  }
+}
+
+/** A refused answer still refreshes: the item may have moved (a send that did not leave is back in review). */
+const useRefreshOnError = () => {
+  const client = useQueryClient()
+  return () => { void client.invalidateQueries({ queryKey: customerCommsKeys.outbox }) }
+}
+
+const itemOf = (value: unknown): OutboxItem => OutboxItemSchema.parse(value)
+
+type Answer = { id: string; expectedRevision: number }
+
+/**
+ * A person's edit while it waits; lands only the item, so typing never
+ * reorders the list. A refused edit refreshes, so a version somebody else
+ * saved is what the reviewer reads next.
+ */
+export const useUpdateOutboxItem = () => {
+  const api = useApiClient()
+  const client = useQueryClient()
+  const refresh = useRefreshOnError()
+  return useMutation({
+    mutationFn: async ({ id, ...body }: Answer & { message: OutboxMessage }) => {
+      const item = itemOf(await api.patch(itemPath(id), body))
+      client.setQueryData(customerCommsKeys.outboxItem(id), item)
+      return item
+    },
+    onError: refresh,
+  })
+}
+
+const useAnswer = <Body extends Answer>(action: string) => {
+  const api = useApiClient()
+  const settle = useSettle()
+  const refresh = useRefreshOnError()
+  return useMutation({
+    mutationFn: async ({ id, ...body }: Body) => settle(itemOf(await api.post(`${itemPath(id)}/${action}`, body))),
+    onError: refresh,
+  })
+}
+
+export const useSendOutboxItem = () => useAnswer<Answer & { message: OutboxMessage }>('send')
+export const useScheduleOutboxItem = () => useAnswer<Answer & { message: OutboxMessage; sendAt: string }>('schedule')
+export const useUnscheduleOutboxItem = () => useAnswer<Answer>('unschedule')
+export const useSkipOutboxItem = () => useAnswer<Answer>('skip')
+export const useRestoreOutboxItem = () => useAnswer<Answer>('restore')
+export const useSendBackOutboxItem = () => useAnswer<Answer & { note: string; everyWaiting: boolean }>('send-back')

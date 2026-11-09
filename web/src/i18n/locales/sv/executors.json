@@ -1,12 +1,12 @@
 {
   "what": {
-    "heading": "Vad en fjärrexecutor är",
-    "agentHasNoComputer": "En agent i Nessie har ingen dator. Den kan läsa det som finns i Nessie, prata med människor och anropa kopplade verktyg över nätverket – men den kan inte öppna en fil på en bärbar dator, köra ett kommando eller titta på en sida som bara finns bakom någons inloggning. En fjärrexecutor är hur du ger den en dator att arbeta på.",
-    "daemon": "En executor är en liten daemon som du installerar på en dator du kontrollerar. Den parkopplar sig utåt mot din Nessie-instans, bevisar vilken maskin den är med en nyckel som aldrig lämnar värddatorn och erbjuder sedan en fast, namngiven uppsättning operationer – inget annat. Arbete kommer in som enskilda signerade kommandon, och resultaten skickas tillbaka som avgränsade, strukturerade kvitton. Maskinen tar aldrig emot en inkommande anslutning från Nessie.",
-    "isNot": "Det är värt att vara exakt om vad en executor <strong>inte</strong> är, eftersom de flesta fjärråtkomstverktyg är något av dessa och en executor är medvetet inget av dem. Det finns ingen SSH, inget allmänt fjärrskal, ingen koppling till en terminalmultiplexer du redan har öppen, ingen standardindata från molnsidan och ingen allmän proxy för det lokala nätverket. Den är inte en MCP-server, och den är inte en container eller en exekveringsmiljö i molnet – Nessie har redan sådant, och det är något annat. En executor är en slutpunkt som bara ger åtkomst via explicit beviljade förmågor, med en sluten lista över operationer, och den listan är hela ytan.",
+    "heading": "Vad Nessie Computer är",
+    "agentHasNoComputer": "En agent i Nessie har ingen dator. Den kan läsa det som finns i Nessie, prata med människor och anropa anslutna verktyg över nätverket, men den kan inte öppna en fil på en bärbar dator, köra ett kommando eller titta på en sida som bara finns bakom någons inloggning. Nessie Computer är hur du ger den en dator att arbeta på.",
+    "daemon": "Nessie Computer är en liten app som du installerar på en dator du kontrollerar. Den ansluter utåt till din Nessie-instans, bevisar vilken maskin den är med en nyckel som aldrig lämnar värddatorn och erbjuder sedan en fast, namngiven uppsättning operationer, och ingenting annat. Arbete kommer in som enskilda signerade kommandon, och resultaten skickas tillbaka som avgränsade, strukturerade kvitton. Datorn tar aldrig emot en inkommande anslutning från Nessie.",
+    "isNot": "Det är värt att vara exakt om vad Nessie Computer <strong>inte</strong> är, eftersom de flesta fjärråtkomstverktyg är något av detta och Nessie Computer är medvetet inget av dem. Det finns ingen SSH, inget allmänt fjärrskal, ingen koppling till en terminalmultiplexer du redan har öppen, ingen standardindata från molnsidan och ingen allmän proxy för det lokala nätverket. Det är inte en MCP-server, och det är inte en container eller en molnbaserad exekveringsmiljö. Nessie har redan sådant, och det är något annat. En dator är en slutpunkt som bara ger åtkomst genom beviljade förmågor, med en sluten lista över operationer, och den listan är hela ytan.",
     "owner": {
-      "heading": "Vem en executor tillhör",
-      "intro": "Varje executor skapas med exakt en omfattning, och den omfattningen kan inte ändras efteråt. Den avgör vem som får anropa executorn och vem som får administrera den.",
+      "heading": "Vem en dator tillhör",
+      "intro": "Varje dator ansluts med exakt en omfattning, och den omfattningen kan inte ändras efteråt. Den avgör vem som får använda datorn och vem som får administrera den.",
       "headers": {
         "scope": "Omfattning",
         "invoke": "Vem som får anropa den",
@@ -16,7 +16,7 @@
         {
           "scope": "Privat",
           "invoke": "Den begärande personen och den exakta anropade agenten måste <em>båda</em> vara namngivna tilldelade. Den ena räcker inte ensam.",
-          "manage": "En tilldelad mänsklig administratör. Agenter kan bara använda en privat executor, aldrig administrera den."
+          "manage": "En tilldelad mänsklig administratör. Agenter kan bara använda en privat dator, aldrig administrera den."
         },
         {
           "scope": "Projekt",
@@ -29,12 +29,12 @@
           "manage": "En organisationsadministratör."
         }
       ],
-      "lastAdmin": "En privat executor måste alltid ha minst en aktiv mänsklig administratör. Att ta bort den sista direkt misslyckas; om en person som lämnar organisationen skulle lämna ingen kvar slutar executorn ta emot nya uppdrag, slutför det den redan har och återkallar sig själv. En organisationsägare har en återkallningsväg för nödfall som avslutar en executor de inte annars administrerar, utan att visa dem dess privata lista över personer, dess sessioner eller dess innehåll – privat åtkomst överförs aldrig tyst till någon annan."
+      "lastAdmin": "En privat dator måste alltid ha minst en aktiv mänsklig administratör. Att ta bort den sista misslyckas direkt. Om en avslutad anställning skulle lämna ingen kvar slutar datorn ta emot nytt arbete, slutför det den redan har och kopplar bort sig själv. En organisationsägare har en nödväg som bara återkallar: den avslutar en dator de inte annars administrerar, utan att visa dem dess privata lista över personer, sessioner eller innehåll. Privat åtkomst överförs aldrig tyst till någon annan."
     }
   },
   "operations": {
     "heading": "Vad en agent faktiskt kan göra med en executor",
-    "intro": "Uppsättningen operationer är fast i koden, inte konfigurerbar per installation. Den delas i två: vissa operationer betjänas av daemonen från dess egen temporära arbetskatalog utan någon virtuell maskin alls, och resten kräver en gäst-VM per session på värddatorn. Det avgör vad du behöver installera.",
+    "intro": "Uppsättningen operationer är fast i koden, inte konfigurerbar per installation. Den delas i två delar: vissa operationer betjänas av Nessie Computer från dess egen tillfälliga arbetskatalog utan någon virtuell maskin alls, och resten kräver en gäst-VM per session på värddatorn. Det avgör vad du behöver installera.",
     "headers": {
       "operation": "Operation",
       "does": "Vad den gör",
@@ -52,7 +52,7 @@
       "coding": "Startar en hanterad Codex-session i gästen och läser tillbaka typat livscykeltillstånd. Det finns ingen terminalanslutning och ingen kanal för prompter: agenten får veta om sessionen kör, inte vad som visas på dess skärm.",
       "promote": "Tillämpar ett granskat utkast på den riktiga arbetsytan. Det är den enda operationen som skriver till värddatorn, och den erbjuds med avsikt inte till modeller alls."
     },
-    "bundle": "Operationerna som inte behöver någon gäst är <strong>arbetsytepaketet</strong>. En värd som inte kan starta en gäst är inte en trasig executor: den parkopplas normalt, rapporterar sin sandbox-backend som <code>none</code> och annonserar bara arbetsytepaketet och inget annat. Det är läget en Windows-utgåva utan Hyper-V, eller en Linux-maskin vars användare inte kan använda <code>/dev/kvm</code>, hamnar i, och gränssnittet anger det i stället för att misslyckas på ett otydligt sätt.",
+    "bundle": "Operationerna som inte behöver någon gäst är <strong>arbetsytepaketet</strong>. En värd som inte kan starta en gäst är inte en trasig dator: den ansluts normalt, rapporterar sin sandlådebackend som <code>none</code> och erbjuder bara arbetsytepaketet och inget annat. Det är läget en Windows-utgåva utan Hyper-V, eller en Linux-maskin vars användare inte kan använda <code>/dev/kvm</code>, hamnar i, och gränssnittet anger det i stället för att misslyckas på ett otydligt sätt.",
     "browserNote": "Webbläsararbete är aldrig något en agent startar på eget initiativ. Den vanliga enkeloperationsvägen för bindning vägrar <code>browser.open</code> och <code>browser.observe</code> helt och hållet; en webbläsarkörning startas av en person från en kanal, som ett paket med fyra operationer i en ny körning, och ingen ytterligare bindning kan läggas till i den efteråt. Hanterade kodsessioner fungerar på samma sätt.",
     "unavailable": "Två grupper till finns i koden och är medvetet otillgängliga. Operationer för att styra en Chrome-flik som du redan är inloggad i har en fullständig lokal implementation och ett tillägg för native messaging, men kontrollplanet vägrar annonsera dem tills servern kan bevisa att den ursprungliga konversationen var privat och registrera vem som lämnat ut vad. Grunden är medvetet overksam, och tillägget levereras inte i någon av installationsprogrammen. Dessutom är flera kodoperationer – attach, prompt, interrupt och close – namngivna i schemat men saknar implementation, så de kan inte beviljas."
   },
@@ -60,30 +60,30 @@
     "heading": "Hur det fungerar",
     "outbound": {
       "heading": "Anslutningen är alltid utgående",
-      "body": "Daemonen gör utgående HTTPS- och WSS-anslutningar till ditt Nessie-API och ingenting annat. Nessie ringer aldrig upp en bärbar dator, har aldrig en adress till en sådan och behandlar aldrig någon katalogslutpunkt som en maskintransport. Därför fungerar en executor från ett hemnätverk, bakom NAT, på ett företags-VPN, utan portvidarebefordran och utan regel i brandväggen för inkommande trafik – och därför är det att stoppa daemonen en fullständig och omedelbar frånkoppling.",
+      "body": "Nessie Computer gör utgående HTTPS- och WSS-anslutningar till ditt Nessie-API och ingenting annat. Nessie ringer aldrig upp en bärbar dator, har aldrig en adress till en sådan och behandlar aldrig någon katalogslutpunkt som en maskintransport. Därför fungerar datorn från ett hemnätverk, bakom NAT, på ett företags-VPN, utan portvidarebefordran och utan regel i brandväggen för inkommande trafik. Därför är det också att avsluta Nessie Computer en fullständig och omedelbar frånkoppling.",
       "https": "API:ets ursprung måste vara HTTPS. Det enda undantaget är en loopback-adress för personer som kör Nessie på sin egen maskin, styrd av en egen miljövariabel; ingen vanlig flagga gör ett produktionsursprung till vanlig HTTP."
     },
     "pairing": {
-      "heading": "Parkoppling bevisar en maskin, och en person bekräftar den",
-      "twoSided": "Parkopplingen är ett tvåsidigt bevis. En behörig person skapar executorn i Nessie med dess omfattning, och Nessie utfärdar en registrering: en slumpmässig 256-bitars utmaning, av vilken Nessie bara lagrar en SHA-256-verifierare. Registreringen är giltig i tio minuter och kan bara användas en gång.",
-      "machine": "På maskinen genererar daemonen ett Ed25519-nyckelpar, lagrar det i lagring som bara ägaren kan läsa och som operativsystemet skyddar, och skriver den exakta signerade begäran till disk <em>innan</em> den gör något nätverksanrop. Så kan ett förlorat svar försökas igen med samma förberedda nyckel i stället för att tyst parkopplas två gånger. Den skickar sedan registreringens id, utmaningen, sin publika nyckel och en bevissignatur. Nessie lagrar den publika nyckeln och dess fingeravtryck. Den lagrar aldrig den privata nyckeln.",
-      "confirm": "Nessie visar sedan fingeravtrycket för en person, som bekräftar det. Tills den bekräftelsen och ett efterföljande bevis på innehav är gjorda förblir executorn offline. Parkoppling kan aldrig slutföras från chattext eller en terminalutskrift: det krävs en avsiktlig mänsklig handling i webb- eller skrivbordsgränssnittet.",
-      "lostKey": "En maskin som tappar sin nyckel kan inte återta sin executor-post. Den återkallas och registreras på nytt som en ny executor. Nyckelrotation är däremot en enda transaktion som signeras av både den gamla och den nya nyckeln."
+      "heading": "Anslutning bevisar en maskin, och en person bekräftar den",
+      "twoSided": "Anslutning är ett tvåsidigt bevis. Nessie Computer ber Nessie om en åttasiffrig parkopplingskod, som gäller i tio minuter och fungerar en gång. Nessie behåller bara det som behövs för att hitta just det försöket.",
+      "machine": "På maskinen genererar Nessie Computer ett Ed25519-nyckelpar, lagrar det i OS-skyddad lagring som bara ägaren kan läsa och skriver den exakta signerade begäran till disk <em>innan</em> den gör något nätverksanrop. Så kan ett förlorat svar försökas igen med samma förberedda nyckel i stället för att tyst ansluta två gånger. Nessie lagrar den publika nyckeln och dess fingeravtryck. Den lagrar aldrig den privata nyckeln.",
+      "confirm": "En inloggad person anger sedan koden i Nessie, eller följer appens egen länk. Nessie visar datorns namn och system och frågar om <strong>Connect</strong>. Inget görs anspråk på före det trycket. Anslutning kan aldrig slutföras från chattext eller en terminalutskrift: den kräver en avsiktlig mänsklig handling i webb- eller skrivbordsgränssnittet.",
+      "lostKey": "En maskin som tappar sin nyckel kan inte återta sin post. Den kopplas bort och ansluts på nytt som en ny dator. Nyckelrotation är däremot en enda transaktion som signeras av både den gamla och den nya nyckeln."
     },
     "descriptor": {
       "heading": "Deskriptorn är maskinens signerade påstående om sig själv",
-      "claim": "En parkopplad daemon publicerar en <strong>deskriptor</strong>: ett signerat påstående vars revision alltid ökar och som bara innehåller strukturella fakta – vilka operationsscheman den stöder, dess resurs- och nätverksgränser, dess plattform och ett digest av dess lokala policy. Den innehåller inga värdsökvägar och skapar ingen behörighet i molnet.",
+      "claim": "En ansluten dator publicerar en <strong>deskriptor</strong>: ett signerat påstående med alltid ökande revision som bara innehåller strukturella fakta. Det gäller vilka operationsscheman den stöder, dess resurs- och nätverksgränser, dess plattform och ett digest av dess lokala policy. Den innehåller inga värdsökvägar och skapar ingen behörighet i molnet.",
       "review": "En ny revision aktiveras aldrig när den anländer. Den lagras som väntande granskning, och en behörig person måste se den och bekräfta den innan den kan påverka vad som finns tillgängligt. Det är det som hindrar att en uppdatering av förmågor tyst beviljar ny makt: en nyligen annonserad operation börjar nekad.",
-      "signature": "Var tydlig med vad signaturen bevisar. En deskriptor signerad av en parkopplad executor-nyckel bevisar att nyckeln gjorde påståendet. Den bevisar inte att värddatorn är oförstörd, och gränssnittet måste säga det."
+      "signature": "Var tydlig med vad signaturen bevisar. En deskriptor signerad av en ansluten dators nyckel bevisar att nyckeln gjorde påståendet. Den bevisar inte att värddatorn är oskadad, och gränssnittet måste säga det."
     },
     "dispatch": {
       "heading": "Dispatch: kandidat, bindning, kommando, kvitto",
-      "candidate": "En agent väljer aldrig en executor. Innan en körning kan använda en löser Nessie den logiska operationen till en ogenomskinlig, kortlivad <em>tillgänglighetskandidat</em>. Svaret innehåller inget executor-id; databasen behåller bara ett digest av handtaget tillsammans med vem och vad det löstes för. Modeller och klienter får ett handtag, inte en maskin att välja.",
+      "candidate": "En agent väljer aldrig en dator. Innan en körning kan använda en dator löser Nessie den logiska operationen till en ogenomskinlig, kortlivad <em>tillgänglighetskandidat</em>. Svaret innehåller inget dator-id. Databasen behåller bara ett digest av handtaget tillsammans med vem och vad det löstes för. Modeller och klienter får ett handtag, inte en maskin att välja.",
       "resolver": "Tillgänglighet hanteras av en enda resolver, som används identiskt av API:et, workern, gränssnittet och assistenten:",
-      "binding": "Att konsumera kandidaten skapar en <strong>bindning</strong> under ett databaslås som kontrollerar var och en av dessa spärrar en andra gång och flyttar fram en fence-räknare som bara ökar. Dispatch kontrollerar dem igen. Följden är att en tilldelning som dras tillbaka, en policy som snävas åt eller en executor som återkallas mellan två steg stoppar arbetet i stället för att märkas efteråt – och ett återförsök kan aldrig landa på en annan maskin än den som körningen blev bunden till.",
-      "queue": "Själva kommandot går via Nessies vanliga kötjobb och livscykeln för verktygsanrop i stället för via ett eget. Daemonen frågar efter arbete över sin autentiserade kontrollkanal; den får aldrig push. Ett kommando rör sig genom fyra kvitton och inga andra:",
-      "frames": "Varje meddelande binder kommando-id, körningens ursprung, bindningens fence-värde, förmågerevisionen, en förfallotid, en idempotensnyckel och digest av både argumenten och nyttolasten. Daemonen vägrar en avvikelse, en inaktuell policy, en återspelning eller ett andra resultat för ett kommando den redan har slutfört. Argument och slutresultat krypteras med AES-256-GCM i vila; databasen behåller avgränsad chiffertext och kanoniska digest, inte innehållet.",
-      "unknown": "Om en bekräftelse går förlorad antar Nessie <em>inte</em> att det lyckades. Kommandot registreras som ett okänt utfall och körningen följer den vanliga återhämtningsvägen. Daemonen, som journalför varje levererat kommando lokalt innan den börjar arbeta, upprepar inte sidoeffekten. Ett sent kvitto kan fortfarande lösa tvetydigheten ärligt."
+      "binding": "Att konsumera kandidaten skapar en <strong>bindning</strong> under ett databaslås. Låset kontrollerar var och en av dessa spärrar en gång till och flyttar fram en fence-räknare som bara ökar. Dispatch kontrollerar dem igen. Följden är att en tilldelning som dras tillbaka, en policy som snävas åt eller en dator som kopplas bort mellan två steg stoppar arbetet i stället för att märkas efteråt. Ett återförsök kan dessutom aldrig landa på en annan maskin än den som körningen blev bunden till.",
+      "queue": "Själva kommandot går via Nessies vanliga kötjobb och livscykel för verktygsanrop i stället för via ett eget. Nessie Computer frågar efter arbete över sin autentiserade kontrollkanal. Arbete skickas aldrig dit med push. Ett kommando rör sig genom fyra kvitton och inga andra:",
+      "frames": "Varje meddelande binder kommando-id, körningens ursprung, bindningens fence-värde, förmågerevisionen, en förfallotid, en idempotensnyckel samt digest av både argumenten och nyttolasten. Nessie Computer vägrar en avvikelse, en inaktuell policy, en återspelning eller ett andra resultat för ett kommando som den redan har slutfört. Argument och slutresultat krypteras med AES-256-GCM i vila. Databasen behåller avgränsad chiffertext och kanoniska digest, inte innehållet.",
+      "unknown": "Om en bekräftelse går förlorad antar Nessie <em>inte</em> att det lyckades. Kommandot registreras som ett okänt utfall och körningen följer den vanliga återhämtningsvägen. Nessie Computer journalför varje levererat kommando lokalt innan det börjar arbeta, och upprepar därför inte sidoeffekten. Ett sent kvitto kan fortfarande lösa tvetydigheten ärligt."
     },
     "trust": {
       "heading": "Förtroendegräns",
@@ -95,7 +95,7 @@
       "rows": [
         {
           "principal": "Person",
-          "can": "Parkoppla en executor, administrera den när man har behörighet, bekräfta åtkomst- och policyändringar.",
+          "can": "Ansluta en dator, administrera den när man har behörighet, bekräfta åtkomst- och policyändringar och pausa den på datorn själv.",
           "cannot": "Vidga en policy som maskinen själv nekar, eller agera utan aktuell behörighet."
         },
         {
@@ -109,8 +109,8 @@
           "cannot": "Ringa upp maskinen, vidga lokal policy, nå värdens autentiseringsuppgifter eller behandla terminaltext som en auktorisering eller ett utfall."
         },
         {
-          "principal": "Executor-daemonen",
-          "can": "Tillämpa lokal policy, parkoppla utåt, köra gästen och gatewayen, bekräfta kommandon.",
+          "principal": "Nessie Computer",
+          "can": "Tillämpa lokal policy, ansluta utåt, köra gästen och gatewayen, bekräfta kommandon och vägra allt nytt arbete medan ägaren har pausat den.",
           "cannot": "Utöka sin egen omfattning, acceptera inaktuellt eller återspelat arbete, exponera värdens arbetsyta eller autentiseringsuppgifter direkt eller skicka rådata från den lokala maskinen till granskningsloggen."
         },
         {
@@ -122,9 +122,9 @@
     }
   },
   "install": {
-    "heading": "Installera och parkoppla en executor",
-    "summary": "Installera Mac-CLI:t med Homebrew, Mac-apparna med Homebrew-casks, Linux-CLI:t via APT eller DNF, eller Windows-executorn via WinGet. Varje parkopplat team har egna behörigheter, lagrade på datorn. Nessie styr åtkomsten inom teamet; det kan inte ändra lokala resurser.",
-    "guide": "Guiden för <setup>installation och parkoppling</setup> har exakta kommandon, det tvåsidiga flödet med åttasiffrig kod, lokala inställningar, start, uppdateringar och avinstallation.",
+    "heading": "Installera Nessie Computer och ansluta ett team",
+    "summary": "Installera Mac-CLI:t med Homebrew, Mac-apparna med Homebrew-casks, Linux-CLI:t via APT eller DNF, eller Nessie Computer för Windows via WinGet. Varje anslutet team har egna behörigheter, lagrade på datorn. Nessie styr åtkomsten inom teamet. Nessie kan inte ändra lokala resurser.",
+    "guide": "<setup>Installationsguiden</setup> innehåller exakta kommandon, flödet med åttasiffrig kod, lokala inställningar, start, uppdateringar och borttagning.",
     "proven": {
       "heading": "Hur långt varje plattform faktiskt har bevisats",
       "body": "Läget för de tre gästsandboxarna skiljer sig åt, och skillnaden är väsentlig. macOS är backenden med en fungerande, testad gästväg. Firecracker-backenden på Linux och Hyper-V-backenden på Windows är implementerade och täckta av tester på värdsidan – startsekvensen, diskavbilderna, kontroll- och utgående transporterna, utkastprotokollet – men ingen gäst har ännu startats på riktig hårdvara i projektets kontinuerliga integration, eftersom det kräver en maskin med KVM eller Hyper-V och de jobb som skulle bevisa det har aldrig haft en sådan. Arbetsytepaketet, som inte behöver någon gäst, är testat från början till slut på Windows mot en verklig kontrollslinga. Behandla gäststödda operationer på Linux och Windows som obevisade tills du har bevisat dem på din egen hårdvara. Parkopplingsskärmen i Nessie säger samma sak med sina egna ord."
@@ -139,38 +139,38 @@
     },
     "writes": {
       "heading": "Skrivningar går till en kopia, och bara en person tillämpar dem",
-      "draft": "En agent skriver aldrig till dina filer. <code>file.write</code> skapar ett avgränsat kopiera-vid-skrivning-träd under daemonens egen tillståndskatalog, nycklat till körningen, och senare läsningar och listningar för den körningen ser utkastet. Arbete i gästen, inklusive kodsessioner, använder samma kopiera-vid-skrivning-utrymme för tillfälliga filer.",
-      "promote": "Att tillämpa ett utkast på den riktiga arbetsytan är en enda operation – <code>workspace.promote</code> – och det är den enda skrivningen till värden i systemet. Den har inget modellriktat schema alls: ingen agent, ingen assistent och ingen sökväg från anroparen kan göra ett utkast till en skrivning på värden. I stället öppnar en person <strong>Dina granskade utkast</strong>, trycker på <strong>Granska tillämpning</strong> och bekräftar med sitt nuvarande lösenord. Servern kontrollerar sedan på nytt det bekräftade granskningsdigestet, manifestdigestet, den ursprungliga körningen, användaren och agenten, auktoriseringsrevisionen, operationstilldelningen och den aktiva lokala policyn innan den skapar kommandot. På maskinen bygger daemonen om manifestet själv och vägrar ett digest som har ändrats – så en redigering som görs efter granskningen kan inte åka med på granskningens godkännande.",
+      "draft": "En agent skriver aldrig till dina filer. <code>file.write</code> skapar ett avgränsat kopiera-vid-skrivning-träd under Nessie Computers egen tillståndskatalog, nycklat till körningen. Senare läsningar och listningar för den körningen ser utkastet. Arbete i gästen, inklusive kodsessioner, använder samma kopiera-vid-skrivning-utrymme för tillfälliga filer.",
+      "promote": "Att tillämpa ett utkast på den riktiga arbetsytan är en enda operation, <code>workspace.promote</code>, och det är den enda skrivningen till värddatorn i systemet. Den har inget schema riktat mot modeller alls. Ingen agent, ingen assistent och ingen sökväg från anroparen kan göra ett utkast till en skrivning på värddatorn. I stället öppnar en person <strong>Your reviewed drafts</strong>, trycker på <strong>Review promotion</strong> och bekräftar med sitt nuvarande lösenord. Servern kontrollerar sedan på nytt det bekräftade granskningsdigestet, manifestdigestet, den ursprungliga körningen, användaren och agenten, auktoriseringsrevisionen, operationstilldelningen och den aktiva lokala policyn innan den skapar kommandot. På maskinen bygger Nessie Computer om manifestet själv och vägrar ett digest som har ändrats. En redigering som görs efter granskningen kan därmed inte åka med på granskningens godkännande.",
       "apply": "Själva tillämpningen är deskriptorbaserad och journalförd. Den inbyggda hjälpen tar emot arbetsytans rot och utkastet som redan öppnade katalogdeskriptorer, aldrig som sökvägar. Den validerar varje komponent med operationer som inte följer symboliska länkar, avvisar symboliska länkar, hårda länkar, specialfiler och monteringspunkter som korsas, och håller en allt-eller-återställ-journal. Så antingen slutför en krasch det validerade manifestet eller återställer originalet innan något annat körs."
     },
     "guest": {
       "heading": "Gästen har inget nätverk, och utgående trafik tvingas",
       "isolation": "När en operation kräver en gäst är det en Linux-mikro-VM per session, utan hemkatalog på värden, ingen Docker-socket, ingen SSH-agent, ingen ärvd miljö och ingen värdmontering utöver arbetsytans delning. Den körbara körningsmiljön är monterad skrivskyddad; den skrivbara arbetsytemonteringen förbjuder körning. Allt som körs kommer därför från den verifierade körningsnyttolasten och inte från något en agent skrivit. Gästen går ner till en oprivilegierad identitet innan den öppnar någon socket, och en delning som ägs av root gör att starten misslyckas i stället för att lämna en privilegierad arbetslast igång.",
-      "noNetwork": "Viktigast av allt har gästen inget nätverksgränssnitt. På Linux konfigurerar startsekvensen medvetet aldrig ett, och ingen TAP-enhet skapas; på Windows tas det virtuella nätverkskort som Hyper-V lägger till som standard bort under installationen. Gästens enda väg ut från maskinen är en loopback-proxy inuti den, tunnlad över en virtuell socket till en brygga på värden. Bryggan lämnar över byten till daemonens egen gateway – en lyssnare på en lokal socket som bara ägaren kan använda, utan TCP-lyssnare och utan allmänt vidarebefordringsläge. Där tillämpas policyn för HTTP, CONNECT, WebSocket, omdirigering, ursprung, nedladdning och uppladdning, med Nessies befintliga pinnade hämtningsmekanism (pinned-fetch) i stället för en andra implementation av samma regler. Det finns ingen NAT-brygga och ingen direkt DNS-resolver: alternativ DNS, rå TCP, QUIC och förbikoppling av proxy är alla nekade.",
-      "origins": "Ursprungslistan som gatewayen tillämpar konfigureras på maskinen, av dess ägare, och laddas medvetet aldrig upp. Gränssnittet säger att den saknas i stället för att låtsas att Nessie är en redigerare av ursprungspolicy. För att veta vad en webbläsarexecutor får nå, fråga personen som äger maskinen."
+      "noNetwork": "Viktigast av allt har gästen inget nätverksgränssnitt. På Linux konfigurerar startsekvensen medvetet aldrig ett, och ingen TAP-enhet skapas. På Windows tas det virtuella nätverkskort som Hyper-V lägger till som standard bort under installationen. Gästens enda väg ut från maskinen är en loopback-proxy inuti den, tunnlad över en virtuell socket till en brygga på värden. Bryggan lämnar över byten till Nessie Computers egen gateway, en lyssnare på en lokal socket som bara ägaren kan använda, utan TCP-lyssnare och utan allmänt vidarebefordringsläge. Där tillämpas policyn för HTTP, CONNECT, WebSocket, omdirigering, ursprung, nedladdning och uppladdning, med Nessies befintliga pinnade hämtningsmekanism i stället för en andra implementation av samma regler. Det finns ingen NAT-brygga och ingen direkt DNS-resolver. Alternativ DNS, rå TCP, QUIC och förbikoppling av proxy är alla nekade.",
+      "origins": "Webbplatslistan som gatewayen tillämpar ställs in på maskinen, av dess ägare, under Åtkomst › Webbplatser, och laddas medvetet aldrig upp. Gränssnittet anger att den saknas i stället för att låtsas att Nessie är en redigerare av ursprungspolicy. För att veta vilka webbplatser en agent får nå på en dator, fråga personen som äger den."
     },
     "credentials": {
       "heading": "Autentiseringsuppgifter",
       "store": "Inget värdlager för autentiseringsuppgifter monteras någonsin i en gäst. Varken nyckelringen, <code>~/.codex</code> eller <code>~/.claude</code>, inte en global CLI-token och inte en miljövariabel med en API-nyckel. Den enda stödda inloggningen för en hanterad kodsession är en autentiseringsfil som bara ägaren kan läsa. Dess innehåll läses enbart av den ägarstyrda initrd-byggaren – aldrig av Nessie, aldrig av deskriptorn, aldrig av en logg eller ett kommandoargument. Filen flyttas en gång till ett privat hem i gästen, som förstörs tillsammans med VM:en. Den gästen kan nå exakt ett ursprung.",
-      "browser": "Webbläsarexecutorn är ännu strängare: varje session får en ny privat webbläsarprofil och vägrar en profil som förberetts av arbetsytan. Den startar därför utan cookies, utan tillägg och utan något omgivande inloggat tillstånd.",
+      "browser": "Webbläsaren i gästen är ännu striktare: varje session får en ny privat webbläsarprofil och vägrar en profil som förberetts av arbetsytan. Den startar därför utan cookies, utan tillägg och utan något omgivande inloggat tillstånd.",
       "persisted": "Rådata från den lokala maskinen kan nå en modellleverantör bara inuti en tydlig, avgränsad körning. Det Nessie sparar är redigerade manifest, digest för argument och policy, digest för resultat och strukturerad status. Filinnehåll, terminalutdata, webbläsarens DOM, autentiseringsuppgifter och autentiseringsfaktorer är förbjudna i databasposter, revisionsposter, loggar, realtidshändelser och felrapporter."
     },
     "grants": {
       "heading": "Vad en operatör tilldelar, och hur tilldelningen återtas",
-      "exact": "Behörighet att använda en executor är inte en enda strömbrytare. En agent kan anropa en operation bara när den har en tilldelning för <em>just den</em> executorn och <em>just den</em> operationen, <em>och</em> den vanliga logiska verktygspolicyn tillåter den, <em>och</em> körningens omfattning stämmer, <em>och</em> maskinens egen lokala policy tillåter den. Att tilldela en executor en operation ger därför ingen rätt på en annan, och en uppdatering av förmågor kan inte vidga något, eftersom nya operationer kommer in nekade.",
-      "immediate": "Agentåtkomst och delning träder båda i kraft direkt på själva sidan, utan godkännandesteg, lösenordsprompt eller steg för ny autentisering. På executorns flik <strong>Agenter</strong> slår en administratör av eller på en agents åtkomst till maskinen direkt. Under <strong>Delning</strong> ger de en person Kan använda eller Admin, eller utökar användningen till ett projekt eller till alla i det aktuella teamet, på samma sätt. I din egen assistentkonversation – bara där, aldrig i en delad kanal, ett schemalagt jobb eller en annan agents körning – kan assistenten i stället förbereda en ändring av agentåtkomst eller tilldelning. Det lägger ett bekräftelsekort i den konversationen. Ingenting ändras förrän du trycker på Tillåt åtkomst på kortet, och chattext räknas aldrig som bekräftelse.",
+      "exact": "Behörighet att använda en dator är inte en enda strömbrytare. En agent kan anropa en operation bara när den har en tilldelning för <em>just den</em> datorn och <em>just den</em> operationen, <em>och</em> den vanliga logiska verktygspolicyn tillåter den, <em>och</em> körningens omfång stämmer, <em>och</em> maskinens egen lokala policy tillåter den. Att tilldela en dator en operation ger därför ingen rätt på en annan, och en uppdatering av förmågor kan inte vidga något, eftersom nya operationer kommer in nekade.",
+      "immediate": "Agentåtkomst och delning träder båda i kraft direkt på själva sidan, utan godkännandesteg, lösenordsprompt eller steg för ny autentisering. På datorns flik <strong>Agents</strong> slår en ansvarig av eller på en agents åtkomst till maskinen direkt. Under <strong>People</strong> ger de en person Kan använda eller Admin, eller utökar användningen till ett projekt eller till alla i det aktuella teamet, på samma sätt. I din egen assistentkonversation, bara där och aldrig i en delad kanal, ett schemalagt jobb eller en annan agents körning, kan assistenten i stället förbereda en ändring av agentåtkomst eller tilldelning. Det lägger ett bekräftelsekort i den konversationen. Ingenting ändras förrän du trycker på Tillåt åtkomst på kortet, och chattext räknas aldrig som bekräftelse.",
       "password": "Tre ändringar kräver fortfarande att du anger ditt nuvarande lösenord igen i ögonblicket för bekräftelsen: att aktivera en deskriptorrevision; en assistentförberedd tilldelning som ger en person, snarare än en agent, maskinen; och en stående policy som låter kollegor starta kommandon på den som ägaren, policyn för obevakat ärendearbete. Att koppla från eller ta bort en maskin begär medvetet varken det ena eller det andra, eftersom en nödbroms aldrig får vara svårare att nå än det den stoppar. Tillämpning av ett granskat utkast kräver alltid lösenordet. Granskningsloggen registrerar den handlande personen och assistentens inblandning separat.",
-      "states": "En executor rör sig genom en liten, tydlig uppsättning tillstånd:",
-      "lifecycle": "Menyn <strong>Dator</strong> i sidhuvudet är där en administratör förbereder varje livscykeländring: pausa den, återuppta den när den är pausad, koppla från den eller ta bort den. Att pausa lämnar executorn online men slutar ta emot kommandon. Att koppla från ogiltigförklarar dess klientcertifikat och varje utestående kandidathandtag, och det kan inte ångras – en frånkopplad executor parkopplas om som en ny. Ta bort gör samma sak och tar dessutom bort executorn från listan. Till skillnad från frånkoppling erbjuds den oavsett executorns tillstånd, även väntande parkoppling och redan frånkopplad, eftersom det är det enda sättet att lämna listan. Dränering – att slutföra arbetet den redan har innan den slutar ta emot mer – är ett verkligt tredje tillstånd i protokollet. Gränssnittet kan visa en dator i det, men ingenting här startar det; bara ett direkt anrop till API:t gör det. Varje bekräftad åtkomständring, deskriptorgranskning och livscykelövergång, dränering inräknad, höjer också daemonens anslutningsepok. Så misslyckas dess nästa kontrollfråga – högst en sekund senare – stängt och stoppar varje levande gäst innan den kan återansluta. Återkallelse är ingen begäran som maskinen kan välja att ignorera."
+      "states": "En dator går genom en liten, tydlig uppsättning tillstånd:",
+      "lifecycle": "Menyn <strong>Computer</strong> i sidhuvudet är där en ansvarig förbereder varje livscykeländring: stäng av datorn, slå på den igen, koppla bort den eller ta bort den. Att stänga av den lämnar datorn online men stoppar den från att ta emot kommandon. Dess ägare kan också pausa den i Nessie Computer själv. Nessie visar den då som <strong>Paused on the computer</strong> och skickar ingenting till den förrän den återupptas där. Att koppla bort ogiltigförklarar dess uppgifter och varje utestående kandidathandtag, och det kan inte ångras. En bortkopplad dator ansluts på nytt som en ny. Ta bort gör samma sak och tar dessutom bort datorn från listan. Till skillnad från bortkoppling erbjuds den oavsett datorns tillstånd, även ofärdiga och redan bortkopplade, eftersom det är det enda sättet att lämna listan. Dränering, alltså att slutföra arbete som den redan har innan den tar emot mer, är ett verkligt tredje tillstånd i protokollet. Gränssnittet kan visa en dator i det tillståndet, men ingenting här startar det. Bara ett direkt anrop till API:t gör det. Varje bekräftad åtkomständring, deskriptorgranskning och livscykelövergång, dränering inräknad, höjer också datorns anslutningsepok. Så misslyckas dess nästa kontrollfråga, högst en sekund senare, stängt och stoppar varje levande gäst innan den kan återansluta. Återkallelse är inte en begäran som maskinen får välja att ignorera."
     }
   },
   "operating": {
-    "heading": "Att driva en executor",
+    "heading": "Att använda Nessie Computer",
     "health": {
       "heading": "Kontrollera att den är frisk",
-      "liveness": "Nessies eget svar är liveness. En daemon signerar ett heartbeat, och en executor vars senaste autentiserade aktivitet är äldre än sextio sekunder markeras varaktigt som offline innan den kan listas, väljas eller få dispatch. En executor som visas som online har bevisat sig själv under den senaste minuten.",
-      "noEndpoint": "Det finns ingen hälsoslutpunkt på maskinen. Daemonen lyssnar inte på någon port riktad mot en operatör, med avsikt. På macOS och Linux frågar du CLI:t direkt:",
-      "where": "På macOS rapporterar status varje teams launchd-agent. Kommandot systemctl gäller bara Linux. På Windows är ikonen i aktivitetsfältet svaret vid första anblicken, dess meny anger orsaken och tjänstloggen innehåller detaljerna. På båda plattformarna visar executorns flik <strong>Översikt</strong> i Nessie dess godkända profiler, dess dataavgränsning, när den senast syntes och eventuellt ett lokalt policyförslag som väntar på granskning."
+      "liveness": "Nessies eget svar är liveness. Nessie Computer signerar ett heartbeat, och en dator vars senaste autentiserade aktivitet är äldre än sextio sekunder markeras varaktigt som offline innan den kan listas, väljas eller få arbete skickat till sig. En dator som visas som online har bevisat sig själv under den senaste minuten.",
+      "noEndpoint": "Det finns ingen hälsoslutpunkt på maskinen. Nessie Computer lyssnar medvetet inte på någon port riktad mot en operatör. På macOS och Linux frågar du CLI:t direkt:",
+      "where": "På macOS visar status varje teams launchd-agent. Kommandot systemctl gäller bara Linux. På Windows är ikonen i aktivitetsfältet svaret vid första anblicken, dess meny anger orsaken och tjänstloggen innehåller detaljerna. På alla plattformar visar datorns flik <strong>Overview</strong> i Nessie vad den tillåter, dess dataavgränsning och när den senast syntes."
     },
     "logs": {
       "heading": "Loggar",
@@ -178,21 +178,21 @@
         "platform": "Plattform",
         "where": "Var"
       },
-      "linux": "<linuxLog/>; daemonen för ingen egen loggfil",
-      "windows": "<windowsLog/>, som öppnas av <strong>Öppna loggmappen</strong> i aktivitetsfältets meny",
-      "refusals": "Varje avvisning en person kan agera på hamnar där: en osignerad eller manipulerad körningsmiljö, en tillståndskatalog som inte kan säkras, en executor som inte startade vid uppstart. Det som aldrig hamnar där är en parkopplingsutmaning, en nyckel eller en barnprocess utdata. Det finns ingen loggnivå att höja, eftersom det inte finns något mer utförligt att slå på.",
+      "linux": "<linuxLog/>. Nessie Computer för ingen egen loggfil",
+      "windows": "<windowsLog/>, som <strong>Settings › Help › Open logs folder</strong> i Nessie Computer öppnar",
+      "refusals": "Varje avvisning en person kan agera på hamnar där: en osignerad eller manipulerad körmiljö, en tillståndskatalog som inte går att säkra, en dator som inte startade vid uppstart. Det som aldrig hamnar där är en parkopplingskod, en nyckel eller utdata från en barnprocess. Det finns ingen loggnivå att höja, eftersom det inte finns något mer utförligt att slå på.",
       "mac": "Mac-CLI:t skriver varje teams tjänstlogg till <macLog/>."
     },
     "upgrading": {
       "heading": "Uppgradering",
-      "body": "Uppgradera CLI:t via Homebrew, APT eller DNF och starta sedan om varje teams tjänst med <code>disable</code> följt av <code>enable</code>. WinGet uppgraderar Windows-executorn. Direkta Nessie Desktop-installationsprogram erbjuder signerade uppdateringar i appen; MSI- och Debian-installationer använder sin pakethanterare. Parkopplingar och lokala behörigheter består efter uppgraderingar."
+      "body": "Uppgradera CLI:t via Homebrew, APT eller DNF och starta sedan om varje teams tjänst med <code>disable</code> följt av <code>enable</code>. WinGet uppgraderar Nessie Computer för Windows. Direkta Nessie Desktop-installationsprogram erbjuder signerade uppdateringar i appen. MSI- och Debian-installationer använder sin pakethanterare. Anslutna team och lokala behörigheter består efter uppgraderingar."
     },
     "removing": {
       "heading": "Stoppa och ta bort",
-      "stopping": "Att stoppa är en mjuk väg som daemonen själv äger, inte en kill. Den tar emot en avslutningssignal, stoppar varje gästsession, släpper sin lease och avslutas. På Linux väntar enheten femton sekunder på en nedstängningsbudget på tio sekunder och eskalerar medvetet aldrig till en kill som inte kan fångas. Skälet är att en daemon som dödas under nedstängningen lämnar kvar en mikro-VM och ett overlay för arbetsytan utan någon process kvar som kan städa upp dem. Ett stopp som hänger sig syns därför i <code>systemctl --user status</code> i stället för att vara tyst, och eskalering är ett uttryckligt mänskligt beslut.",
+      "stopping": "Att stoppa är en mjuk väg som Nessie Computer själv äger, inte en kill. Den tar emot en avslutningssignal, stoppar varje gästsession, släpper sin lease och avslutas. På Linux väntar enheten femton sekunder på en nedstängningsbudget på tio sekunder och eskalerar medvetet aldrig till en kill som inte kan fångas. En process som dödas mitt i nedstängningen lämnar kvar en mikro-VM och ett overlay för arbetsytan, utan att något finns kvar som kan städa upp. Ett stopp som hänger sig syns därför i <code>systemctl --user status</code> i stället för att vara tyst, och eskalering är ett uttryckligt mänskligt beslut.",
       "linux": "För att ta bort Linux-paketet:",
-      "windows": "På Windows stoppar och tar <code>msiexec /x</code> bort tjänsten, dess registerposter och aktivitetsfältets startpost. På båda plattformarna lämnas den parkopplade tillståndet medvetet kvar – <linuxState/> på Linux och <windowsState/> på Windows. En parkoppling är en maskinnyckel och en signerad policyrevision, och att avinstallera ett program är ingen begäran om att förstöra dem. En ny installation hittar dem där de var. Ta bort katalogen för hand för att glömma en parkoppling, och återkalla executorn i Nessie för att avsluta den från andra sidan.",
-      "forget": "Windows-aktivitetsfältsappen och skrivbordskompanjonen erbjuder båda <strong>Glöm parkopplingen på den här datorn</strong> som en förstklassig åtgärd. Den stoppar den lokala daemonen, tar bort maskinnyckeln och mappvalet och raderar permanent de lokala utkastkopiorna efter en bekräftelse i operativsystemet. Executorn på servern och dess revisionshistorik lämnas kvar för en ägare att behålla eller återkalla."
+      "windows": "På Windows stoppar och tar <code>msiexec /x</code> bort tjänsten, dess registerposter och startposten i aktivitetsfältet. På båda plattformarna lämnas anslutningens tillstånd medvetet kvar: <linuxState/> på Linux och <windowsState/> på Windows. En anslutning är en maskinnyckel och en signerad policyrevision, och att avinstallera ett program är ingen begäran om att förstöra dem. En ny installation hittar dem där de var. Ta bort katalogen för hand för att glömma en anslutning, och koppla bort datorn i Nessie för att avsluta den från andra sidan.",
+      "forget": "Nessie Computer erbjuder <strong>Disconnect</strong> för varje team som en förstklassig åtgärd. Den stoppar teamets arbete, tar bort maskinnyckeln och mappvalet och raderar permanent de lokala utkastkopiorna efter en bekräftelse. Serverposten och dess granskningshistorik lämnas kvar för en ägare att behålla eller återkalla."
     },
     "failures": {
       "heading": "Vanliga fel",
@@ -202,24 +202,24 @@
       },
       "rows": [
         {
-          "symptom": "Executorn parkopplas men erbjuder bara filoperationer",
+          "symptom": "Datorn ansluts men erbjuder bara filoperationer",
           "meaning": "Värden rapporterade ingen användbar sandbox-backend. På Linux, kontrollera om du kan läsa och skriva <code>/dev/kvm</code> och om du är med i gruppen <code>kvm</code> – logga ut och in igen efter att du lagt till dig själv. På Windows saknar utgåvan Hyper-V; det är en utgåva, inte en inställning."
         },
         {
-          "symptom": "Executorkontroller saknas helt",
+          "symptom": "Nessie Computers kontroller saknas helt",
           "meaning": "Bygget är inte verifierbart från den förväntade utgivaren. På Linux måste körningsmiljön ägas av root och sakna skrivbit för grupp eller alla. På Windows och macOS måste signaturen matcha utgivaren eller teamet som är fastlagt i bygget. Var och en av dessa vägrar med ord och anger åtgärden i stället för att dölja kontrollerna."
         },
         {
-          "symptom": "Tjänsten körs men startar ingen daemon och vägrar varje kommando",
-          "meaning": "Något i installationen ersattes efter paketeringen. Det är avsett beteende: en manipulerad installation svarar med orsaken i stället för att försvinna, eftersom en stoppad tjänst skulle få aktivitetsfältet att ange fel åtgärd."
+          "symptom": "Tjänsten körs men startar inget team och vägrar varje kommando",
+          "meaning": "Något i installationen ersattes efter paketeringen. Det är avsett beteende: en manipulerad installation svarar med orsaken i stället för att försvinna, eftersom en stoppad tjänst skulle få Nessie Computer att ange fel åtgärd."
         },
         {
           "symptom": "En körning slutar med ett okänt utfall",
-          "meaning": "En avslutande bekräftelse gick förlorad. Nessie rapporterar inget resultat som den inte tog emot: kommandot markeras som okänt, körningen tar återhämtningsvägen och sidoeffekten upprepas inte. Ett sent kvitto från daemonen kan fortfarande lösa det."
+          "meaning": "En avslutande bekräftelse gick förlorad. Nessie rapporterar inget resultat som den inte tog emot: kommandot markeras som okänt, körningen tar återhämtningsvägen och sidoeffekten upprepas inte. Ett sent kvitto från datorn kan fortfarande lösa det."
         },
         {
           "symptom": "En operation som fungerade i går nekas i dag",
-          "meaning": "En spärr ändrades mellan bindning och dispatch, och kontrollerna upprepas vid varje steg: en tilldelning som dragits tillbaka, en deskriptorrevision som väntar på granskning, en snävare lokal policy, ett omfång som inte längre stämmer med körningen eller en återkallelse. Nekandet anger vilken."
+          "meaning": "En spärr ändrades mellan bindning och dispatch, och kontrollerna upprepas vid varje steg: en tilldelning som dragits tillbaka, en deskriptorrevision som väntar på granskning, en snävare lokal policy, ett omfång som inte längre stämmer med körningen, en pausning på datorn eller en återkallelse. Nekandet anger vilken."
         },
         {
           "symptom": "En agent begär en webbläsare och får veta att det inte går",

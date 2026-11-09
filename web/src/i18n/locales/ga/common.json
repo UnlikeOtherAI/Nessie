@@ -102,7 +102,7 @@
       "installation": "Suiteáil",
       "api": "API",
       "mcp": "MCP",
-      "executors": "Executors cianda"
+      "executors": "Nessie Computer"
     },
     "why": {
       "title": "Cén fáth Nessie",
@@ -164,13 +164,13 @@
       "summary": "Ceangail Nessie le freastalaithe MCP, agus péireáil gníomhaire seachtrach ionas go bhféadfaidh sé oibriú i Nessie mar thusa."
     },
     "executors": {
-      "navLabel": "Executors cianda",
-      "title": "Executors cianda",
+      "navLabel": "Nessie Computer",
+      "title": "Nessie Computer",
       "summary": "Tabhair ríomhaire iarbhír do ghníomhaire le hoibriú air, ar Linux, macOS nó Windows."
     },
     "executorSetup": {
-      "navLabel": "Suiteáil executor",
-      "title": "Socraigh executor cianda",
+      "navLabel": "Suiteáil Nessie Computer",
+      "title": "Socraigh Nessie Computer",
       "summary": "Suiteáil, péireáil agus bainistigh ríomhaire a oibríonn le gníomhairí Nessie."
     },
     "eu": {

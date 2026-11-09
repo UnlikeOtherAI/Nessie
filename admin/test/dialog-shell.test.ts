@@ -213,6 +213,7 @@ test('every close path the shell owns reaches onClose', async () => {
 test('dismissDisabled refuses every one of them', async () => {
   const view = await mount(true)
   try {
+    assert.equal(view.panel.querySelector<HTMLButtonElement>('button[aria-label="Close"]')?.disabled, true)
     await view.clickClose()
     await view.pressEscape()
     await view.scrimClick()

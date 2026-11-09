@@ -48,14 +48,6 @@ export const SETTINGS_NAV: SettingsNavItem[] = [
   { path: '/settings/accounts', labelKey: 'accounts', leading: { icon: 'connections' } },
   { path: '/settings/computers', labelKey: 'computers', leading: { icon: 'computer' } },
   { path: '/settings/keys', labelKey: 'keys', leading: { icon: 'lock' } },
-  {
-    // A person's own usage of the billing service's credits. Present only
-    // where the billing service is configured and answers for this person.
-    path: '/settings/usage',
-    labelKey: 'usage',
-    visibleTo: ({ billingAvailable }) => billingAvailable,
-    leading: { icon: 'credits' },
-  },
   { path: '/settings/security', labelKey: 'security', leading: { icon: 'security' } },
 ];
 

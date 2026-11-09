@@ -96,10 +96,11 @@ test('the list of files still drawing their own marks only shrinks', () => {
   }
 })
 
-test('the library is the one place lucide is named, and draws one line at every size', () => {
+test('the library owns navigation strokes and the smaller corner badge', () => {
   const registry = readFileSync(`${sourceRoot}${LIBRARY}registry.ts`, 'utf8')
   const imports = [...registry.matchAll(/from '([^']+)'/g)].map((match) => match[1])
-  assert.deepEqual(imports, ['lucide-react'], 'the registry draws from lucide alone')
+  assert.deepEqual(imports, ['lucide-react', '../../../lib/project-icon-geometry'],
+    'the registry draws from lucide with the shared web/native shortcut geometry')
 
   // The design system's 1.8 stroke on a 24-unit grid, at the 16px it names.
   assert.equal(ICON_SIZES.md, 16)
@@ -107,13 +108,14 @@ test('the library is the one place lucide is named, and draws one line at every 
 
   const icon = readFileSync(`${sourceRoot}${LIBRARY}Icon.tsx`, 'utf8')
   assert.match(icon, /absoluteStrokeWidth/, 'the line, not the stroke, is what stays constant')
-  assert.match(icon, /strokeWidth=\{ICON_LINE_PX\}/)
+  assert.match(icon, /absoluteStrokeWidth: true, strokeWidth: ICON_LINE_PX/)
+  assert.equal(ICON_SIZES.badge, 6)
 })
 
 test('every mark the menus draw today has a name in the library', () => {
   const needed = [
     // Controls.
-    'chevronDown', 'plus', 'ellipsis', 'star', 'settings', 'lock', 'channel', 'refresh', 'users',
+    'chevronDown', 'plus', 'ellipsis', 'star', 'settings', 'lock', 'channel', 'refresh', 'users', 'shortcutArrow',
     // Admin, Your settings and Clients.
     'person', 'team', 'organisation', 'checklist', 'aiModels', 'connections', 'computer', 'apps',
     'automations', 'barChart', 'credits', 'security', 'tools', 'accessRules', 'pricing',

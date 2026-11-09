@@ -23,6 +23,8 @@ import type { GcsStorageClient } from '../gcs-storage.js'
  * directly (`filesystem`, `gcs`) ignores it.
  */
 export type PutStreamOptions = { mime: string; abortSignal?: AbortSignal; cacheControl?: string }
+/** Inclusive byte bounds; implementations must request only this range from the store. */
+export type StorageByteRange = { start: number; end: number }
 
 export type Storage = {
   putStream(
@@ -30,7 +32,7 @@ export type Storage = {
     body: Readable,
     opts: PutStreamOptions,
   ): Promise<{ bytesWritten: number }>
-  getStream(key: string): Promise<Readable | null>
+  getStream(key: string, range?: StorageByteRange): Promise<Readable | null>
   put(key: string, bytes: Buffer, mime: string): Promise<void>
   get(key: string): Promise<Buffer | null>
   delete(key: string): Promise<void>
@@ -121,7 +123,7 @@ export abstract class StreamingStorage implements Storage {
     opts: PutStreamOptions,
   ): Promise<{ bytesWritten: number }>
 
-  abstract getStream(key: string): Promise<Readable | null>
+  abstract getStream(key: string, range?: StorageByteRange): Promise<Readable | null>
 
   abstract delete(key: string): Promise<void>
 

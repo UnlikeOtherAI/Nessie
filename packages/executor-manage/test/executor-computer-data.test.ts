@@ -14,6 +14,9 @@ const snapshot = (at: string): ExecutorMonitorSnapshot => ({
   memoryUsedBytes: 100, memoryTotalBytes: 1000, diskUsedBytes: null, diskTotalBytes: null,
   uptimeSeconds: 42, processes: [], subscriptions: [{ provider: 'codex', status: 'ready', checkedAt: at,
     account: 'private-provider@example.test', plan: 'pro', windows: [] }],
+  subscriptionsIncomplete: true,
+  ci: { status: 'ready', checkedAt: at, truncated: false, pullRequests: [{ repository: 'private/repository',
+    number: 42, title: 'Private CI failure', url: 'https://github.com/private/repository/pull/42' }] },
 })
 
 dbTest('signed monitor intake is encrypted, monotonic, scoped and redacts personal accounts for other readers', async () => {
@@ -45,12 +48,17 @@ dbTest('signed monitor intake is encrypted, monotonic, scoped and redacts person
     await heartbeat(snapshot(now.toISOString()))
     const stored = await prisma.executor.findUniqueOrThrow({ where: { id: world.executorId } })
     assert(!stored.monitorCiphertext?.includes('private-provider'))
+    assert(!stored.monitorCiphertext?.includes('private/repository'))
+    assert.equal((await readExecutorMonitor(prisma, secret, world.holderContext,
+      world.executorId, now))?.snapshot?.ci?.pullRequests[0]?.number, 42)
     const owner = await readExecutorMonitor(prisma, secret, world.holderContext, world.executorId, now)
     assert.equal(owner?.snapshot?.subscriptions[0]?.account, 'private-provider@example.test')
     const other = await readExecutorMonitor(prisma, secret, world.adminContext, world.executorId, now)
     assert.equal(other?.snapshot?.cpu, 23)
     assert.deepEqual(other?.snapshot?.subscriptions, [])
     assert.equal(other?.subscriptionsVisible, false)
+    assert.equal(other?.snapshot?.ci, undefined, 'computer access does not disclose its owner’s private CI')
+    assert.equal(other?.snapshot?.subscriptionsIncomplete, undefined)
     const old = { ...snapshot(new Date(now.getTime() - 1000).toISOString()), cpu: 99 }
     await heartbeat(old)
     assert.equal((await readExecutorMonitor(prisma, secret, world.holderContext,

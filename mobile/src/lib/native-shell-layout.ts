@@ -23,6 +23,7 @@ export type NativeSafeAreaInsets = {
 export type NativeAttentionBadges = Partial<Record<TabKey, number>>
 
 type NativeTabRoute = {
+  image?: string
   badge?: string
   key: string
   preventsDefault?: boolean

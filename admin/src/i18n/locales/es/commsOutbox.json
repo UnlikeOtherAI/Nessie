@@ -2,6 +2,7 @@
   "title": "Bandeja de salida",
   "views": {
     "to_review": "Por revisar",
+    "scheduled": "Programados",
     "with_agent": "Con el agente",
     "sent": "Enviados",
     "skipped": "Omitidos"
@@ -15,19 +16,22 @@
     "count_one": "{{count}} mensaje",
     "count_other": "{{count}} mensajes",
     "requestChip": "Solicitud: {{request}}",
-    "resize": "Cambiar el ancho de la lista"
+    "resize": "Cambiar el ancho de la lista",
+    "truncated": "Se muestran los primeros 500. Responde a estos para ver el resto."
   },
   "empty": {
     "firstTitle": "Aún no hay nada que revisar",
-    "firstBody": "Cuando pides a un agente que prepare mensajes en lugar de enviarlos —por ejemplo, una presentación para cada pub que encuentre—, cada uno espera aquí con los motivos y las pruebas del agente. No sale nada hasta que pulsas Enviar.",
+    "firstBody": "Cuando pides a un agente que prepare mensajes en lugar de enviarlos —por ejemplo, una presentación para cada pub que encuentre—, cada uno espera aquí con los motivos y las pruebas del agente. No sale nada hasta que pulsas Enviar o lo programas.",
     "to_review": "Todos los mensajes tienen respuesta. Los nuevos aparecen aquí a medida que los agentes los preparan.",
     "with_agent": "Ningún mensaje está con un agente. Un mensaje que devuelves con una nota espera aquí hasta que el agente lo reescribe.",
     "sent": "Todavía no se ha enviado nada desde la bandeja de salida.",
-    "skipped": "No se ha omitido ningún mensaje."
+    "skipped": "No se ha omitido ningún mensaje.",
+    "scheduled": "No hay nada programado. Un mensaje que programes espera aquí hasta que sale."
   },
   "row": {
     "rewritten": "Reescrito",
-    "edited": "Editado"
+    "edited": "Editado",
+    "notSent": "No enviado"
   },
   "reader": {
     "title": "Mensaje",
@@ -65,8 +69,6 @@
     "body": "Texto",
     "edited": "Has editado este mensaje.",
     "restore": "Deshacer mis cambios",
-    "length_one": "{{count}} carácter",
-    "length_other": "{{count}} caracteres",
     "smsLength_one": "{{count}} carácter · {{parts}} × SMS",
     "smsLength_other": "{{count}} caracteres · {{parts}} × SMS"
   },
@@ -75,8 +77,11 @@
     "sendBack": "Devolver al agente…",
     "restore": "Revisar de nuevo",
     "sendEmail": "Enviar correo",
-    "sendWhatsapp": "Enviar por WhatsApp",
-    "sendSms": "Enviar SMS"
+    "sendSms": "Enviar SMS",
+    "takeBack": "Revisarlo yo",
+    "unschedule": "Cancelar programación",
+    "schedule": "Programar…",
+    "sendNow": "Enviar ahora"
   },
   "notice": {
     "justSent": "Enviado a {{name}}. Ahora ves {{next}}.",
@@ -84,7 +89,13 @@
     "withAgent": "{{by}} lo devolvió a {{agent}} {{time}} con la nota de abajo. Vuelve a Por revisar cuando esté reescrito; no se ha enviado nada.",
     "sent": "Enviado por {{by}} {{time}}.",
     "openConversation": "Abrir la conversación",
-    "skipped": "Omitido por {{by}} {{time}}. No se envió nada."
+    "skipped": "Omitido por {{by}} {{time}}. No se envió nada.",
+    "someone": "Alguien",
+    "notSent": "No se envió ({{time}}).",
+    "suggested": "{{agent}} propone enviarlo {{when}}.",
+    "scheduled": "Sale {{when}}, programado por {{by}}. Cancela la programación para cambiarlo.",
+    "sending": "Enviando…",
+    "cannotSend": "Solo quienes responden en {{from}} pueden enviarlo."
   },
   "sendBack": {
     "title": "Devolver a {{agent}}",
@@ -96,5 +107,59 @@
     "submit": "Devolver",
     "every_one": "Usar también esta nota para el otro mensaje pendiente de esta solicitud ({{count}})",
     "every_other": "Usar también esta nota para los otros {{count}} mensajes pendientes de esta solicitud"
+  },
+  "failure": {
+    "credits": "Al equipo se le acabó el crédito de SMS.",
+    "address": "No se puede enviar a esta dirección o número.",
+    "held": "Este número ya tiene una conversación que no te toca responder a ti. Ábrela desde la bandeja de entrada.",
+    "sender": "La cuenta no pudo enviarlo.",
+    "authorization": "Quien lo programó ya no puede enviar desde esta cuenta.",
+    "rejected": "El proveedor rechazó el mensaje.",
+    "interrupted": "El envío se detuvo antes de que saliera el mensaje."
+  },
+  "problem": {
+    "generic": "No ha funcionado. Inténtalo de nuevo.",
+    "conflict": "El mensaje ha cambiado desde que lo abriste. Revísalo e inténtalo de nuevo.",
+    "sender": "No puedes enviar desde esta cuenta.",
+    "notAuthorized": "Tu sesión no pudo autorizar un envío posterior. Vuelve a iniciar sesión y prográmalo.",
+    "subject": "Un correo necesita un asunto.",
+    "body": "El mensaje no tiene texto.",
+    "tooLong": "El mensaje es demasiado largo para este canal.",
+    "conversation": "Solo quienes están en la conversación de la que vino la solicitud pueden enviar una nota al agente.",
+    "answered": "Alguien ya respondió a este mensaje."
+  },
+  "schedule": {
+    "title": "Programar envío",
+    "lead": "Elige cuándo sale el mensaje para {{name}}. Se envía en tu nombre, con el texto tal como está ahora.",
+    "when": "Enviar el",
+    "help": "Las horas están en {{zone}}.",
+    "past": "Elige un momento en el futuro.",
+    "tooFar": "Elige un momento dentro de los próximos 90 días.",
+    "summary": "Sale para {{name}} {{when}}.",
+    "cancel": "Cancelar",
+    "confirm": "Programar"
+  },
+  "card": {
+    "title_one": "{{count}} mensaje preparado para «{{title}}»",
+    "title_other": "{{count}} mensajes preparados para «{{title}}»",
+    "toReview_one": "{{count}} por revisar",
+    "toReview_other": "{{count}} por revisar",
+    "scheduled_one": "{{count}} programado",
+    "scheduled_other": "{{count}} programados",
+    "withAgent_one": "{{count}} con el agente",
+    "withAgent_other": "{{count}} con el agente",
+    "sent_one": "{{count}} enviado",
+    "sent_other": "{{count}} enviados",
+    "skipped_one": "{{count}} omitido",
+    "skipped_other": "{{count}} omitidos",
+    "nothingYet": "Ninguno de estos mensajes te toca revisarlo a ti.",
+    "review": "Revisar en la bandeja de salida",
+    "open": "Abrir en la bandeja de salida",
+    "withheld": "Se prepararon mensajes para la bandeja de salida. No puedes abrirlos.",
+    "failed": "No se pudieron cargar los mensajes preparados."
+  },
+  "doorway": {
+    "sentFrom": "Enviado desde la bandeja de salida: {{request}}",
+    "why": "Por qué"
   }
 }

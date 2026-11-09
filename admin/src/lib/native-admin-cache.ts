@@ -1,14 +1,17 @@
 import { isNativeShell } from './tenant-navigation'
 import { refreshNativeServiceWorker, registerServiceWorker } from './web-push'
 
-type Release = { schema: 1; version: string; manifestSha256: string }
+type Release = { schema: 1; version: string; manifestSha256: string; releaseVersion?: string }
 type Operation = { id: string; version: string; status: string }
 type CacheStatus = {
   protocol: number; active: string | null; selected: string | null; dismissed: string | null
   generation: number; maxOperationMs: number; operation?: Operation | null
   pinnedVersion?: string | null; cacheable?: boolean
 }
-type UpdateState = { release: Release | null; updating: boolean; failed: boolean }
+type UpdateState = {
+  release: Release | null; updating: boolean; failed: boolean
+  currentVersion?: string | null; currentReleaseVersion?: string | null; apiFailure?: boolean
+}
 type Command = {
   action: string; version?: string; manifestSha256?: string; operationId?: string
   expectedGeneration?: number; deadline?: number
@@ -16,6 +19,7 @@ type Command = {
 type PendingUpdate = { id: string; release: Release; epoch: number; uncertain?: boolean }
 const EMPTY: UpdateState = { release: null, updating: false, failed: false }
 const HEX = /^[a-f0-9]{64}$/
+const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/
 const listeners = new Set<() => void>()
 let snapshot = EMPTY
 let installed = false
@@ -23,9 +27,12 @@ let registration: Promise<ServiceWorkerRegistration> | undefined
 let readyTarget: ServiceWorker | undefined
 let readiness: Promise<ServiceWorker> | undefined
 let currentVersion: string | null = null
+let currentReleaseVersion: string | null = null
+let lastApiFailureCheck = -Infinity
+const recoveryPrompts = new Set<string>()
 let epoch = 0
 let lastCheck = -Infinity
-let checking: { epoch: number; manual: boolean; promise: Promise<void> } | undefined
+let checking: { epoch: number; manual: boolean; apiFailure: boolean; promise: Promise<void> } | undefined
 let pendingUpdate: PendingUpdate | undefined
 let reconciling: Promise<void> | undefined
 let seedAttempt = 0
@@ -34,7 +41,11 @@ let seedRunning = false
 class CacheError extends Error {
   constructor(readonly code: string) { super(code) }
 }
-const publish = (next: UpdateState): void => { snapshot = next; listeners.forEach((listener) => listener()) }
+const publish = (next: UpdateState): void => {
+  snapshot = { ...next, currentVersion, currentReleaseVersion,
+    apiFailure: next.apiFailure ?? (next.release?.version === snapshot.release?.version && snapshot.apiFailure) }
+  listeners.forEach((listener) => listener())
+}
 export const nativeAdminUpdateSnapshot = (): UpdateState => snapshot
 export const subscribeNativeAdminUpdate = (listener: () => void): (() => void) => {
   listeners.add(listener)
@@ -135,17 +146,33 @@ const latestRelease = async (): Promise<Release> => {
   const release = JSON.parse(text) as Partial<Release>
   if (release.schema !== 1 || typeof release.version !== 'string' || !HEX.test(release.version)
     || typeof release.manifestSha256 !== 'string' || !HEX.test(release.manifestSha256)) throw new CacheError('invalid-version')
+  if (release.releaseVersion !== undefined && !SEMVER.test(release.releaseVersion)) throw new CacheError('invalid-version')
   return release as Release
 }
-export const checkNativeAdminUpdate = (manual = false, reloadIfCurrent = manual): Promise<void> => {
+const readCurrentReleaseVersion = async (): Promise<void> => {
+  if (currentReleaseVersion || !currentVersion) return
+  try {
+    const response = await fetch(`/.nessie-native-admin/releases/${currentVersion}.json`, {
+      cache: 'force-cache', credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(1_000),
+    })
+    if (!response.ok) return
+    const text = await response.text()
+    if (text.length > 1024) return
+    const record = JSON.parse(text) as { version?: string; releaseVersion?: string }
+    if (record.version === currentVersion && record.releaseVersion && SEMVER.test(record.releaseVersion)) {
+      currentReleaseVersion = record.releaseVersion
+    }
+  } catch { /* Releases installed before numbering have no numeric version. */ }
+}
+export const checkNativeAdminUpdate = (manual = false, reloadIfCurrent = manual, apiFailure = false): Promise<void> => {
   if (!registration || !currentVersion || snapshot.updating) return Promise.resolve()
   if (checking?.epoch === epoch) {
-    if (!manual || checking.manual) return checking.promise
+    if ((!manual || checking.manual) && (!apiFailure || checking.apiFailure)) return checking.promise
     const previous = checking
     return previous.promise.then(() => {
       if (epoch !== previous.epoch) return
       if (checking === previous) checking = undefined
-      return checkNativeAdminUpdate(true, reloadIfCurrent)
+      return checkNativeAdminUpdate(true, reloadIfCurrent, apiFailure)
     })
   }
   if (!manual && Date.now() - lastCheck < 30_000) return Promise.resolve()
@@ -154,18 +181,26 @@ export const checkNativeAdminUpdate = (manual = false, reloadIfCurrent = manual)
   const work = (async () => {
     try {
       const [release, status] = await Promise.all([
-        latestRelease(), command({ action: 'status', version: currentVersion! }),
+        latestRelease(), command({ action: 'status', version: currentVersion! }), readCurrentReleaseVersion(),
       ])
       if (captured !== epoch || snapshot.updating) return
       if (status.cacheable === false) return
       if (release.version !== currentVersion && (manual || status.dismissed !== release.version)) {
-        publish({ release, updating: false, failed: false })
+        if (apiFailure && recoveryPrompts.has(release.version)) return
+        if (apiFailure) recoveryPrompts.add(release.version)
+        publish({ release, updating: false, failed: false, apiFailure })
       } else if (reloadIfCurrent) window.location.reload()
     } catch { if (captured === epoch && reloadIfCurrent) window.location.reload() }
   })()
-  const check = { epoch: captured, manual, promise: work }
+  const check = { epoch: captured, manual, apiFailure, promise: work }
   checking = check
   return work.finally(() => { if (checking === check) checking = undefined })
+}
+/** A failed read can reopen a declined update once per candidate in this document. */
+export const checkNativeAdminUpdateAfterApiFailure = (): void => {
+  if (!hasNativeAdminCache() || snapshot.updating || Date.now() - lastApiFailureCheck < 60_000) return
+  lastApiFailureCheck = Date.now()
+  void checkNativeAdminUpdate(true, false, true)
 }
 export const dismissNativeAdminUpdate = async (): Promise<void> => {
   const release = snapshot.release

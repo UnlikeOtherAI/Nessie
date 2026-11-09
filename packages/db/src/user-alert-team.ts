@@ -43,7 +43,10 @@ export const userAlertTeamWhere = (
   { kind: 'agent_store', agentListingVersion: { is: { listing: { is: { teamId } } } } },
   { kind: 'agent_store', metadata: { path: ['reason'], equals: 'submitted' },
     user: { id: reader.userId, superAdmin: true } },
-  { kind: { in: ['billing_attention', 'billing_funding_request'] }, billingTeamId: teamId },
+  { kind: 'billing_attention', billingTeamId: null,
+    metadata: { path: ['financial_scope'], equals: 'organisation' } },
+  // A member's nonfinancial request is addressed to organisation billing managers.
+  { kind: 'billing_funding_request' },
   { kind: 'budget_alert', OR: [
     { budgetAlert: { is: { organizationId: reader.organizationId, scopeType: 'organization' } } },
     { budgetAlert: { is: { organizationId: reader.organizationId, scopeType: 'team', scopeId: teamId } } },

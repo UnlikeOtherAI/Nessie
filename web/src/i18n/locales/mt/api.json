@@ -1,7 +1,7 @@
 {
   "what": {
     "heading": "X’inhu l-API",
-    "oneApi": "Nessie għandu API HTTP wieħed. L-applikazzjoni web tal-amministrazzjoni, il-klijenti għal macOS u iOS, u d-daemon tal-executor remot huma kollha klijenti normali tiegħu, u ebda ħaġa li jistgħu jagħmlu ma tintlaħaq b’mod ieħor. Hija API JSON fuq server Fastify, mhijiex GraphQL, u m’għandhiex sett “pubbliku” separat: l-interfaċċa li jsejħu is-skripts tiegħek hija l-istess li jsejħu l-prodott.",
+    "oneApi": "Nessie għandu API HTTP wieħed. L-applikazzjoni web tal-amministrazzjoni, il-klijenti għal macOS u iOS, u Nessie Computer huma kollha klijenti normali tiegħu, u ebda ħaġa li jistgħu jagħmlu ma tintlaħaq b’mod ieħor. Hija API JSON fuq server Fastify, mhijiex GraphQL, u m’għandhiex sett “pubbliku” separat: l-interfaċċa li jsejħu l-iskripts tiegħek hija l-istess li jsejħu l-prodott.",
     "versioning": "M’hemm l-ebda segment ta’ verżjoni fil-mogħdija. Kull rotta tinsab taħt <code>/api</code>, ħlief l-endpoint MCP tad-dħul f’<code>POST /mcp</code> u ftit dokumenti ta’ skoperta <code>/.well-known/</code>. Il-kompatibbiltà tinżamm billi jiżdiedu dejjem biss oqsma, għalhekk klijent li jinjora dak li ma jagħrafx ikompli jaħdem."
   },
   "baseUrl": {
@@ -127,8 +127,8 @@
         "family": "Spejjeż u użu"
       },
       "executors": {
-        "covers": "Il-magni fejn jaħdmu l-aġenti, l-ambjenti tagħhom, u l-kanal tal-ipparjar tad-daemon.",
-        "family": "Executors"
+        "covers": "Il-kompjuters fuq liema jaħdmu l-aġenti, l-ambjenti tagħhom, u l-kanal permezz ta’ liema jikkonnettja ruħu Nessie Computer.",
+        "family": "Kompjuters"
       },
       "health": {
         "covers": "Il-ħajja u l-prontezza, it-tnejn pubbliċi. <code>/api/health/ready</code> jiċċekkja wkoll id-database.",
@@ -151,7 +151,7 @@
         "family": "Proġetti u bords"
       },
       "runs": {
-        "covers": "Runs ta’ aġenti li għaddejjin: ikkanċellar, tkomplija, erġa’ tibda, u rbit ma’ executor.",
+        "covers": "Runs ta’ aġenti li għaddejjin: ikkanċellar, tkomplija, erġa’ tibda, u rbit ma’ kompjuter.",
         "family": "Runs"
       },
       "search": {

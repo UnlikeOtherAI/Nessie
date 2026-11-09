@@ -1,3 +1,4 @@
+import { NativeKelpieBridge } from '../bridges/NativeKelpieBridge';
 import { Outlet } from 'react-router-dom';
 import { ExternalAuthRouterBridge } from '../bridges/ExternalAuthRouterBridge';
 import { DirectDesktopUpdatePrompt } from '../bridges/DirectDesktopUpdatePrompt';
@@ -16,6 +17,7 @@ export const RootLayout = () => (
   <ShakeFeedbackProvider>
     <IncomingCallProvider>
       <NativeShellBridge />
+      <NativeKelpieBridge />
       <ExternalAuthRouterBridge />
       <TenantReturnHandoff>
         <DirectDesktopUpdatePrompt />

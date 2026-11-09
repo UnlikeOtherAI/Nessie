@@ -375,7 +375,7 @@
     "dismiss": "Dismiss",
     "mentionPersonAgent": "Mention person or agent",
     "mentionChannel": "Mention channel",
-    "runOnExecutor": "Run on executor",
+    "runOnExecutor": "Run on a computer",
     "attachFiles": "Attach files",
     "sendMessage": "Send message",
     "retrySend": "Retry sending this message",

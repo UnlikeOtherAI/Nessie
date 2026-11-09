@@ -131,7 +131,7 @@ claim that Safari cannot support the feature.
 ## Windows follow-up
 
 Windows needs a separate implementation. Its paired state belongs to the
-Nessie Executor service under `%ProgramData%`, so an interactive Chrome native
+Nessie Computer service under `%ProgramData%`, so an interactive Chrome native
 host cannot read it. The Windows design must add an authenticated named-pipe
 bridge from a per-user host launcher to the service, enforce the caller's SID
 and bounded native-message framing, and have the service perform the protected

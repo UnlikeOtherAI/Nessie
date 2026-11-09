@@ -1,7 +1,7 @@
 {
   "what": {
     "heading": "Šta je API",
-    "oneApi": "Nessie ima jedan HTTP API. Web aplikacija za administraciju, klijenti za macOS i iOS i daemon izvršitelja na udaljenom računaru su obični klijenti tog API-ja, i ništa što oni mogu da rade nije dostupno na drugi način. To je JSON API zasnovan na Fastify serveru, nije GraphQL, i nema posebnu „javnu“ podgrupu: površina koju vaše vlastite skripte pozivaju je ista površina koju poziva proizvod.",
+    "oneApi": "Nessie ima jedan HTTP API. Web aplikacija za administraciju, klijenti za macOS i iOS i Nessie Computer su obični klijenti tog API-ja, i ništa što oni mogu da rade nije dostupno na drugi način. To je JSON API zasnovan na Fastify serveru, nije GraphQL i nema poseban „javni“ podskup: površina koju pozivaju vaše vlastite skripte je ista površina koju poziva proizvod.",
     "versioning": "U putanji nema segmenta za verziju. Sve rute nalaze se pod <code>/api</code>, osim ulaznog MCP endpointa na <code>POST /mcp</code> i nekoliko dokumenata za otkrivanje pod <code>/.well-known/</code>. Kompatibilnost se održava tako što se uvijek samo dodaju polja, pa klijent koji ignoriše ono što ne prepoznaje nastavlja da radi."
   },
   "baseUrl": {
@@ -127,8 +127,8 @@
         "family": "Troškovi i upotreba"
       },
       "executors": {
-        "covers": "Računari na kojima agenti rade, njihova okruženja i kanal za uparivanje daemona.",
-        "family": "Izvršitelji"
+        "covers": "Računari na kojima agenti rade, njihova okruženja i kanal preko kojeg se povezuje Nessie Computer.",
+        "family": "Računari"
       },
       "health": {
         "covers": "Provjera živosti i spremnosti, obje javne. <code>/api/health/ready</code> takođe provjerava bazu podataka.",
@@ -151,7 +151,7 @@
         "family": "Projekti i table"
       },
       "runs": {
-        "covers": "Aktivna izvršavanja agenata: otkazivanje, nastavak, ponovno pokretanje, vezivanje za izvršitelja.",
+        "covers": "Aktivna izvršavanja agenata: otkazivanje, nastavak, ponovno pokretanje, vezivanje za računar.",
         "family": "Izvršavanja"
       },
       "search": {

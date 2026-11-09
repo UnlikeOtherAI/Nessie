@@ -6,12 +6,13 @@ const origin = process.env.DEBUG_LOGIN_ADMIN_URL || 'http://localhost:5575'
 const canonicalOrigin = process.env.DEBUG_LOGIN_CANONICAL_ORIGIN || origin
 const expectCanonicalRejection = process.env.DEBUG_LOGIN_EXPECT_CANONICAL_REJECTION === '1'
 const shots = process.env.DEBUG_LOGIN_SCREENSHOTS || 'admin/e2e/screenshots/debug-login'
+const captureScreenshots = process.env.DEBUG_LOGIN_CAPTURE_SCREENSHOTS !== '0'
 const ids = { user: '88888888-8888-4888-8888-888888888888', org: '55555555-5555-4555-8555-555555555555',
   project: '66666666-6666-4666-8666-666666666666', team: '99999999-9999-4999-8999-999999999999' }
 const me = { auth: { autoRedirectToSso: false, providerId: 'uoa', providerType: 'uoa' },
   context: { bootstrapMode: false, channelId: null, organizationId: ids.org, projectId: ids.project, teamId: ids.team },
   session: { issuedAt: new Date().toISOString(), sessionId: 'source-session' },
-  user: { displayName: 'Debug Test', email: 'debug@example.test', id: ids.user, roleIds: ['owner'], preferences: { fontScale: 'medium', language: 'en-GB', theme: 'nessie' } }, memberships: [{ organizationId: ids.org, role: 'owner', projects: [{ projectId: ids.project,
+  user: { superAdmin: true, displayName: 'Debug Test', email: 'debug@example.test', id: ids.user, roleIds: ['owner'], preferences: { fontScale: 'medium', language: 'en-GB', theme: 'nessie' } }, memberships: [{ organizationId: ids.org, role: 'owner', projects: [{ projectId: ids.project,
       teams: [{ teamId: ids.team, teamName: 'Debug Team' }] }] }],
   uoaTeams: [{ organizationId: 'uoa-org', teamId: 'uoa-team', localTeamId: ids.team, teamName: 'Debug Team', active: true }] }
 const jwt = sid => `${Buffer.from('{}').toString('base64url')}.${Buffer.from(JSON.stringify({ sid,
@@ -59,7 +60,7 @@ const setup = async (authenticated, signedOutEarlier = false, holdRedemption = f
       }
       return currentMe ? reply({ token: jwt(currentMe.session.sessionId), me: currentMe }) : reply(null,401)
     }
-    if (path === '/api/auth/debug-login/issue') {
+    if (path === '/api/auth/debug-login/admin-issue') {
       const body = req.postDataJSON()
       if (body.previousToken) grants.delete(body.previousToken)
       const token = Buffer.alloc(32, ++serial).toString('base64url')
@@ -73,7 +74,8 @@ const setup = async (authenticated, signedOutEarlier = false, holdRedemption = f
       await redemptionGate
       grants.delete(token)
       slots.push(req.headers()['x-nessie-account-slot'])
-      currentMe = { ...me, session: { ...me.session, sessionId: `recipient-${serial}` } }
+      currentMe = { ...me, user: { ...me.user, superAdmin: false },
+        session: { ...me.session, sessionId: `recipient-${serial}` } }
       return reply({ token: jwt(currentMe.session.sessionId), me: currentMe })
     }
     if (path === '/api/organizations/current' || path === '/api/personal-assistant'
@@ -121,7 +123,7 @@ try {
   assert.equal((await source.page.evaluate(() => navigator.clipboard.readText())).replaceAll('\r\n', '\n'),json)
   // The button confirms the copy, then returns to its resting label.
   await dialog.getByRole('button', { name: 'Copied', exact:true }).waitFor()
-  await source.page.screenshot({ path: `${shots}/admin-code.png`, fullPage: true })
+  if (captureScreenshots) await source.page.screenshot({ path: `${shots}/admin-code.png`, fullPage: true })
   await dialog.getByRole('button', { name: 'Copy to clipboard', exact:true }).waitFor({ timeout: 4000 })
   await dialog.getByRole('button', { name: 'Cancel', exact:true }).click()
   await source.page.getByRole('button', { name: 'Switch account', exact:true }).click()
@@ -136,7 +138,7 @@ try {
     await recipient.page.getByRole('button',{name:'One-off login code',exact:true}).click()
     dialog = recipient.page.getByRole('dialog')
     await dialog.getByRole('textbox').fill(raw)
-    await recipient.page.screenshot({path:`${shots}/login-${raw.startsWith('{')?'json':'code'}.png`})
+    if (captureScreenshots) await recipient.page.screenshot({path:`${shots}/login-${raw.startsWith('{')?'json':'code'}.png`})
     await dialog.getByRole('button',{name:'Sign in',exact:true}).click()
     await recipient.page.waitForURL('**/channels')
     const stored = await recipient.page.evaluate(() => ({ token:localStorage.getItem('nessie.admin.token'),
@@ -159,7 +161,7 @@ try {
   await dialog.getByRole('textbox').fill(grant.token)
   await dialog.getByRole('button',{name:'Sign in',exact:true}).click()
   await dialog.getByRole('alert').waitFor()
-  await replay.page.screenshot({path:`${shots}/replay.png`})
+  if (captureScreenshots) await replay.page.screenshot({path:`${shots}/replay.png`})
   await replay.context.close()
   for (const width of [390, 1280]) {
     const recipient = await setup(false, true, true)
@@ -167,36 +169,36 @@ try {
     await recipient.page.goto(`${origin}/login`, { waitUntil: 'domcontentloaded' })
     const open = recipient.page.getByRole('button', { name: 'One-off login code', exact: true })
     await open.waitFor()
-    await recipient.page.screenshot({ path: `${shots}/canonical-entry-${width}.png` })
+    if (captureScreenshots) await recipient.page.screenshot({ path: `${shots}/canonical-entry-${width}.png` })
     await open.click()
     const form = recipient.page.getByRole('dialog')
     await form.waitFor()
-    await recipient.page.screenshot({ path: `${shots}/canonical-empty-${width}.png` })
+    if (captureScreenshots) await recipient.page.screenshot({ path: `${shots}/canonical-empty-${width}.png` })
     const token = Buffer.alloc(32, ++serial).toString('base64url')
     grants.set(token, true)
     await form.getByRole('textbox').fill(JSON.stringify({ url: 'https://foreign.example', token }, null, 2))
     await form.getByRole('button', { name: 'Sign in', exact: true }).click()
     await form.getByRole('alert').waitFor()
-    await recipient.page.screenshot({ path: `${shots}/canonical-wrong-server-${width}.png` })
+    if (captureScreenshots) await recipient.page.screenshot({ path: `${shots}/canonical-wrong-server-${width}.png` })
     assert.equal(grants.has(token), true)
     await form.getByRole('textbox').fill(JSON.stringify({ url: canonicalOrigin, token }, null, 2))
-    await recipient.page.screenshot({ path: `${shots}/canonical-pasted-${width}.png` })
+    if (captureScreenshots) await recipient.page.screenshot({ path: `${shots}/canonical-pasted-${width}.png` })
     await form.getByRole('button', { name: 'Sign in', exact: true }).click()
     if (expectCanonicalRejection) {
       await form.getByRole('alert').waitFor()
-      await recipient.page.screenshot({ path: `${shots}/canonical-result-${width}.png` })
+      if (captureScreenshots) await recipient.page.screenshot({ path: `${shots}/canonical-result-${width}.png` })
       assert.equal(grants.has(token), true)
       await form.getByRole('textbox').fill(token)
       await form.getByRole('button', { name: 'Sign in', exact: true }).click()
     }
     await recipient.redemptionStarted
-    await recipient.page.screenshot({ path: `${shots}/canonical-pending-${width}.png` })
+    if (captureScreenshots) await recipient.page.screenshot({ path: `${shots}/canonical-pending-${width}.png` })
     recipient.releaseRedemption()
     await recipient.page.waitForURL('**/channels')
     await recipient.page.getByRole('button', { name: 'Account menu', exact: true }).waitFor()
-    await recipient.page.screenshot({ path: `${shots}/canonical-signed-in-${width}.png` })
+    if (captureScreenshots) await recipient.page.screenshot({ path: `${shots}/canonical-signed-in-${width}.png` })
     if (!expectCanonicalRejection) {
-      await recipient.page.screenshot({ path: `${shots}/canonical-result-${width}.png` })
+      if (captureScreenshots) await recipient.page.screenshot({ path: `${shots}/canonical-result-${width}.png` })
     }
     await recipient.context.close()
   }
@@ -206,22 +208,22 @@ try {
     await shell.page.goto(`${origin}/channels`, { waitUntil:'domcontentloaded' })
     await shell.page.getByRole('button', { name:'Account menu', exact:true }).waitFor()
     assert.equal(await shell.page.getByRole('button', { name:'One-off login code', exact:true }).count(), 0)
-    await shell.page.screenshot({ path:`${shots}/actual-shell-${width}.png` })
+    if (captureScreenshots) await shell.page.screenshot({ path:`${shots}/actual-shell-${width}.png` })
     await openIssuer(shell.page)
     await shell.page.getByRole('dialog').getByRole('button', { name:'Create code', exact:true }).click()
     await shell.page.waitForFunction(() => document.querySelector('textarea')?.value.startsWith('{'))
-    await shell.page.screenshot({ path:`${shots}/actual-menu-code-${width}.png` })
+    if (captureScreenshots) await shell.page.screenshot({ path:`${shots}/actual-menu-code-${width}.png` })
     await shell.page.goto(`${origin}/admin/advanced/debug`, { waitUntil:'domcontentloaded' })
     await shell.page.getByRole('dialog').getByRole('button', { name:'Create code', exact:true }).click()
     await shell.page.waitForFunction(() => document.querySelector('textarea')?.value.startsWith('{'))
-    await shell.page.screenshot({ path:`${shots}/actual-advanced-code-${width}.png` })
+    if (captureScreenshots) await shell.page.screenshot({ path:`${shots}/actual-advanced-code-${width}.png` })
     await shell.context.close()
     const login = await setup(false)
     await login.page.setViewportSize({ width, height:844 })
     await login.page.goto(`${origin}/login`, { waitUntil:'domcontentloaded' })
     await login.page.getByRole('button', { name:'One-off login code', exact:true }).click()
     await login.page.getByRole('dialog').waitFor()
-    await login.page.screenshot({ path:`${shots}/actual-login-${width}.png` })
+    if (captureScreenshots) await login.page.screenshot({ path:`${shots}/actual-login-${width}.png` })
     await login.context.close()
   }
   assert.deepEqual(pageErrors, [])

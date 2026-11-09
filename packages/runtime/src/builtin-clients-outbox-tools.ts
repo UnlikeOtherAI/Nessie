@@ -1,0 +1,149 @@
+import {
+  CLIENTS_MESSAGE_PREPARE_TOOL_ID,
+  CLIENTS_MESSAGE_REVISE_TOOL_ID,
+  CLIENTS_OUTBOX_READ_TOOL_ID,
+  OUTBOX_EVIDENCE_KINDS,
+  OUTBOX_LIMITS,
+} from '@nessie/schemas'
+
+import type { BuiltinToolDefinition } from './builtin-tools-types.js'
+
+/**
+ * Clients › Outbox (docs/standards/clients-outbox.md → "Agent tools"). An
+ * agent prepares one message per person for a person to send; nothing here
+ * sends. The send tools (`clients_text`, `clients_reply`) are the other path,
+ * for when the person asked the agent to send.
+ */
+
+const MESSAGE_PROPERTIES = {
+  to: {
+    properties: {
+      address: { description: 'Email address, or mobile number in international form (+447700900123).',
+        type: 'string' },
+      name: { description: 'The person’s name.', type: 'string' },
+      business: { description: 'The place they are reached at, when the message is to a business.', type: 'string' },
+      role: { description: 'Their role there, like "Landlord".', type: 'string' },
+    },
+    required: ['address', 'name'],
+    type: 'object',
+  },
+  subject: { description: 'Email only: the subject.', type: 'string' },
+  body: { description: 'The message as it would be sent, written for this person.', type: 'string' },
+  reason: { description: 'Why this person, and why now, in your own words.', type: 'string' },
+  findings: {
+    description: 'The facts you relied on, each pointing at the evidence it came from.',
+    items: {
+      properties: {
+        text: { type: 'string' },
+        evidenceId: { description: 'The id of an entry in this message’s evidence.', type: 'string' },
+      },
+      required: ['text'],
+      type: 'object',
+    },
+    type: 'array',
+  },
+  evidence: {
+    description: 'Where each thing you looked at lives, as a reference — never a copy.',
+    items: {
+      properties: {
+        id: { description: 'A short id the findings point at.', type: 'string' },
+        kind: { enum: [...OUTBOX_EVIDENCE_KINDS], type: 'string' },
+        title: { type: 'string' },
+        detail: { description: 'Where it lives or what it shows, in a few words.', type: 'string' },
+        href: { description: 'A Nessie path (/documents/…, /dashboards/…) or an https address.', type: 'string' },
+      },
+      required: ['id', 'kind', 'title', 'href'],
+      type: 'object',
+    },
+    type: 'array',
+  },
+  sendAt: { description: 'ISO time you suggest it goes at; the person decides.', type: 'string' },
+}
+
+export const OUTBOX_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
+  {
+    category: 'clients',
+    description:
+      'Prepare messages for a person to send: one email or text per person, each written for them, with your '
+      + 'reason and evidence. Nothing is sent. Each message waits in Clients › Outbox until a person reads it, '
+      + 'changes it if needed and sends it now or schedules it — or sends it back to you with a note, or skips it. '
+      + 'Prepare whenever the person asked you to prepare, draft or write messages for them to check, or did not '
+      + 'ask you to send. Sending is the other path: `clients_text` and `clients_reply` send as soon as the call is '
+      + 'allowed, and are for when the person asked you to send. Start a request with `request` — what the person asked for, in a '
+      + 'few words — and add to it in later calls with the `requestId` this returns; at most '
+      + `${OUTBOX_LIMITS.itemsPerPrepare} messages a call and ${OUTBOX_LIMITS.itemsPerRequest} a request. `
+      + '`findings` are the facts you relied on, each with the `evidenceId` of the `evidence` entry it came from; '
+      + 'evidence points at where a thing lives. An email needs `subject`; a text has none and at most '
+      + `${OUTBOX_LIMITS.smsBodyCharacters} characters. \`sendAt\` only suggests a time. A message to an address `
+      + 'the request already holds is not added twice. Returns the request id and what was added, left out as a '
+      + 'duplicate, or refused and why; tell the person the messages wait for them in the Outbox.',
+    id: CLIENTS_MESSAGE_PREPARE_TOOL_ID,
+    label: 'Prepare Client Messages',
+    parameters: {
+      properties: {
+        endpointId: { description: 'The SMS or email channel they would leave from; needed when you are on several.',
+          type: 'string' },
+        request: { description: 'Starting a request: what the person asked for, like "Pubs within ten miles".',
+          type: 'string' },
+        requestId: { description: 'Adding to a request you started: its id.', type: 'string' },
+        messages: { items: { properties: MESSAGE_PROPERTIES, required: ['to', 'body', 'reason'], type: 'object' },
+          type: 'array' },
+      },
+      required: ['messages'],
+      type: 'object',
+    },
+    requiresLiveRequester: false,
+    safe: false,
+    sharedAgentOnly: true,
+    summary: 'Prepare one message per person for a person to review and send.',
+  },
+  {
+    category: 'clients',
+    description:
+      'Rewrite messages a person sent back to you from the Outbox with a note. Read them first with '
+      + '`clients_outbox_read`: each has its id, its words as they stand — including the person’s own edits — and '
+      + 'the note saying what to change. Give each one’s `itemId` and the new `body` (and `subject` for email); '
+      + 'it returns to the person’s To review marked rewritten, beside their note. Nothing is sent.',
+    id: CLIENTS_MESSAGE_REVISE_TOOL_ID,
+    label: 'Rewrite Client Messages',
+    parameters: {
+      properties: {
+        messages: {
+          items: {
+            properties: {
+              itemId: { type: 'string' },
+              subject: { description: 'Email only.', type: 'string' },
+              body: { type: 'string' },
+              reason: { description: 'Only when the note changed why this person is written to.', type: 'string' },
+            },
+            required: ['itemId', 'body'],
+            type: 'object',
+          },
+          type: 'array',
+        },
+      },
+      required: ['messages'],
+      type: 'object',
+    },
+    requiresLiveRequester: false,
+    safe: false,
+    sharedAgentOnly: true,
+    summary: 'Rewrite Outbox messages a person sent back with a note.',
+  },
+  {
+    category: 'clients',
+    description:
+      'Read the messages people sent back to you from the Outbox: each one’s id, who it is to, its words as they '
+      + 'stand and the note saying what to change. Give `requestId` for one request. Rewrite them with '
+      + '`clients_message_revise`. Read only.',
+    id: CLIENTS_OUTBOX_READ_TOOL_ID,
+    label: 'Read Sent-Back Messages',
+    parameters: {
+      properties: { requestId: { type: 'string' } },
+      type: 'object',
+    },
+    safe: true,
+    sharedAgentOnly: true,
+    summary: 'Read the Outbox messages sent back to you with a note.',
+  },
+]

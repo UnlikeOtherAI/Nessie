@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import {
-  EXECUTOR_CODING_SESSION_OPEN_STATUSES, ExecutorHostSessionListSchema, ExecutorRecordResponseSchema,
+  EXECUTOR_CODING_SESSION_OPEN_STATUSES, ExecutorComputerRecordSchema, ExecutorHostSessionListSchema,
   ExecutorViewerAccessSchema, MAX_PAGE_LIMIT,
 } from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -13,7 +13,7 @@ import { executorKeys } from './keys'
  * it — and a list from a server that predates it fails as a read the page can
  * retry rather than guessing who shared what.
  */
-export const ExecutorListRecordSchema = ExecutorRecordResponseSchema.extend({
+export const ExecutorListRecordSchema = ExecutorComputerRecordSchema.extend({
   viewerAccess: ExecutorViewerAccessSchema,
 })
 
@@ -60,7 +60,7 @@ export const useComputerOwnerConfirmation = (executorId: string, owner: boolean)
   return useQuery({
     enabled: owner,
     queryKey: executorKeys.detail(executorId),
-    queryFn: () => client.get(`/api/executors/${executorId}`, ExecutorRecordResponseSchema),
+    queryFn: () => client.get(`/api/executors/${executorId}`, ExecutorComputerRecordSchema),
     select: (record) => record.ownerConfirmationNeeded === true,
   })
 }
@@ -87,7 +87,7 @@ export const useComputerConnection = (executorId: string | null) => {
     queryKey: executorKeys.pairingStatus(executorId),
     // A previous computer's answer must never mark a fresh one as connected.
     placeholderData: undefined,
-    queryFn: () => client.get(`/api/executors/${executorId}`, ExecutorRecordResponseSchema),
+    queryFn: () => client.get(`/api/executors/${executorId}`, ExecutorComputerRecordSchema),
     refetchInterval: (query) => (['online', 'revoked'].includes(query.state.data?.status ?? '') ? false : 3_000),
     retry: false,
   })

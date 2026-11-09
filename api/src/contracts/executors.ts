@@ -8,20 +8,22 @@ import {
   ExecutorDaemonCommandAttachmentRequestSchema,
   ExecutorDaemonCommandAttachmentResponseSchema,
   ExecutorDaemonCommandPollRequestSchema,
-  ExecutorDaemonCommandPollResponseSchema,
+  ExecutorDaemonLegacyCommandPollResponseSchema,
   ExecutorDaemonCommandReceiptRequestSchema,
   ExecutorDaemonConnectionResponseSchema,
   ExecutorDaemonDescriptorRequestSchema,
   ExecutorDaemonDescriptorResponseSchema,
   ExecutorDaemonHeartbeatWithFolderSyncRequestSchema,
   ExecutorDaemonHeartbeatResponseSchema,
+  ExecutorDaemonTeamsRequestSchema,
+  ExecutorDaemonTeamsResponseSchema,
   ExecutorEnrollmentRequestSchema,
   ExecutorPrivateAssignmentSchema,
   ExecutorAccessViewResponseSchema,
   ExecutorAvailabilityRequestSchema,
   ExecutorAvailabilityResponseSchema as ExecutorAvailabilityResponseContractSchema,
   ExecutorPairingInvitationResponseSchema,
-  ExecutorRecordResponseSchema,
+  ExecutorComputerRecordSchema,
   ExecutorRunBindRequestSchema,
   ExecutorRunBindResponseSchema,
   ExecutorRunLaunchRequestSchema,
@@ -40,7 +42,8 @@ import { z } from 'zod'
 
 import { NonEmptyStringSchema } from './shared.js'
 
-export const ExecutorRecordSchema = ExecutorRecordResponseSchema
+// The wire record plus the owner's pause on the computer (`ExecutorComputerRecordSchema`).
+export const ExecutorRecordSchema = ExecutorComputerRecordSchema
 export type ExecutorRecord = z.infer<typeof ExecutorRecordSchema>
 
 export const ExecutorAvailabilityRequestBodySchema = ExecutorAvailabilityRequestSchema
@@ -105,6 +108,10 @@ export const ExecutorDaemonChallengeBodySchema = z.object({
 }).strict()
 export type ExecutorDaemonChallengeBody = z.infer<typeof ExecutorDaemonChallengeBodySchema>
 
+export const ExecutorDaemonTeamsBodySchema = ExecutorDaemonTeamsRequestSchema
+export type ExecutorDaemonTeamsBody = z.infer<typeof ExecutorDaemonTeamsBodySchema>
+export const ExecutorDaemonTeamsSchema = ExecutorDaemonTeamsResponseSchema
+
 export const ExecutorDaemonClaimBodySchema = ExecutorDaemonClaimRequestSchema
 export type ExecutorDaemonClaimBody = z.infer<typeof ExecutorDaemonClaimBodySchema>
 
@@ -115,7 +122,15 @@ export type ExecutorDaemonHeartbeatBody = z.infer<typeof ExecutorDaemonHeartbeat
 export const ExecutorDaemonDescriptorBodySchema = ExecutorDaemonDescriptorRequestSchema
 export type ExecutorDaemonDescriptorBody = z.infer<typeof ExecutorDaemonDescriptorBodySchema>
 
-export const ExecutorDaemonCommandPollBodySchema = ExecutorDaemonCommandPollRequestSchema
+// This Nessie hands out one command at a time. A concurrent poll's fields
+// (`concurrency`, `capacity`, `activeCommands`, `waiting`, `stoppedSessions`)
+// are refused with 400 VALIDATION_ERROR naming them, which the daemon reads as
+// "ask one at a time" (executor `docs/sessions-and-concurrency.md` → "Opt-in
+// and fallback"). Accepting them while verifying only the old fields would
+// fail the poll's signature, which the daemon cannot tell from a real refusal.
+export const ExecutorDaemonCommandPollBodySchema = ExecutorDaemonCommandPollRequestSchema.innerType().omit({
+  activeCommands: true, capacity: true, concurrency: true, stoppedSessions: true, waiting: true,
+})
 export type ExecutorDaemonCommandPollBody = z.infer<typeof ExecutorDaemonCommandPollBodySchema>
 
 export const ExecutorDaemonCommandReceiptBodySchema = ExecutorDaemonCommandReceiptRequestSchema
@@ -129,7 +144,7 @@ export const ExecutorDaemonChallengeSchema = ExecutorDaemonChallengeResponseSche
 export const ExecutorDaemonConnectionSchema = ExecutorDaemonConnectionResponseSchema
 export const ExecutorDaemonHeartbeatSchema = ExecutorDaemonHeartbeatResponseSchema
 export const ExecutorDaemonDescriptorSchema = ExecutorDaemonDescriptorResponseSchema
-export const ExecutorDaemonCommandPollSchema = ExecutorDaemonCommandPollResponseSchema
+export const ExecutorDaemonCommandPollSchema = ExecutorDaemonLegacyCommandPollResponseSchema
 
 export const ExecutorAccessChangeSchema = ExecutorAccessChangeRequestSchema
 export type ExecutorAccessChange = z.infer<typeof ExecutorAccessChangeSchema>

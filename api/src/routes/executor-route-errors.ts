@@ -3,6 +3,7 @@ import type { FastifyReply } from 'fastify'
 import { UoaInteractiveActionRequiredError } from '@nessie/runtime'
 
 import { sendApiError } from '../lib/api.js'
+import { UoaPublicTeamLookupUnavailableError } from '../services/uoa-public-team-lookup.js'
 
 export const sendExecutorError = (reply: FastifyReply, error: unknown): boolean => {
   if (error instanceof UoaInteractiveActionRequiredError) {
@@ -53,5 +54,13 @@ export const sendExecutorError = (reply: FastifyReply, error: unknown): boolean 
           ? 409
           : 400
   sendApiError(reply, status, error.code, error.message)
+  return true
+}
+
+/** UOA's public team lookup did not answer: temporary, so the computer asks again later. */
+export const sendTeamNamesUnavailable = (reply: FastifyReply, error: unknown): boolean => {
+  if (!(error instanceof UoaPublicTeamLookupUnavailableError)) return false
+  reply.header('Retry-After', '60')
+  sendApiError(reply, 503, 'EXECUTOR_TEAM_NAMES_UNAVAILABLE', 'Team names are temporarily unavailable.')
   return true
 }

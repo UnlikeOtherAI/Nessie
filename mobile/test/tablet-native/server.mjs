@@ -2,21 +2,30 @@
 // Run beside this worktree's Vite dev server; never publish this fixture.
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
-import { resolve, sep, extname } from 'node:path'
+import { resolve, sep, extname, delimiter } from 'node:path'
 import { createTabletNavigationFixtures } from '../../../admin/e2e/navigation/tablet-sidebar-fixtures.mjs'
 import { createAppearanceFixture } from '../../../admin/e2e/appearance/fixtures.mjs'
+import { createProjectIconsFixture } from '../../../admin/e2e/appearance/project-icons-fixture.mjs'
+import { createProjectShortcutFixtures, ids } from '../../../admin/e2e/navigation/project-shortcut-fixtures.mjs'
 
-const appearance = process.env.APPEARANCE_NATIVE_FIXTURE === '1'
-const fixtures = appearance ? await createAppearanceFixture() : createTabletNavigationFixtures()
-if (appearance) fixtures.preferences[0].navigationSections = { [fixtures.teamId]: ['admin', 'channels', 'comms'] }
+const projectIcons = process.env.PROJECT_ICONS_NATIVE_FIXTURE === '1'
+const appearance = process.env.APPEARANCE_NATIVE_FIXTURE === '1' || projectIcons
+const projectShortcuts = process.env.TABLET_NATIVE_PROJECT_SHORTCUTS === '1'
+const fixtures = projectIcons ? await createProjectIconsFixture()
+  : projectShortcuts ? createProjectShortcutFixtures({ pinned: [ids.project],
+  identity: process.env.TABLET_NATIVE_PROJECT_IDENTITY === 'emoji' ? 'emoji' : 'image' })
+  : appearance ? await createAppearanceFixture() : createTabletNavigationFixtures()
+if (appearance && !projectIcons) fixtures.preferences[0].navigationSections = { [fixtures.teamId]: ['admin', 'channels', 'comms'] }
 const recentRequests = []
 const clientStates = []
 const clientErrors = []
 const vite = process.env.TABLET_NATIVE_VITE_URL || 'http://127.0.0.1:6515'
 const staticRoot = process.env.TABLET_NATIVE_ADMIN_DIST ? resolve(process.env.TABLET_NATIVE_ADMIN_DIST) : null
+const archiveRoots = (process.env.TABLET_NATIVE_ARCHIVE_DIRS || '').split(delimiter).filter(Boolean).map(path => resolve(path))
 const port = Number(process.env.TABLET_NATIVE_PORT || 6517)
 const bootstrap = '<script>localStorage.setItem("nessie.admin.token","connected-mail-e2e-token");'
-  + `if(location.pathname==="/")history.replaceState(null,"",${JSON.stringify(appearance ? '/settings/appearance?tab=sections' : '/admin/agents')});`
+  + `if(location.pathname==="/")history.replaceState(null,"",${JSON.stringify(projectShortcuts
+    ? `/projects/${ids.project}/settings` : appearance ? '/settings/appearance?tab=sections' : '/admin/agents')});`
   + 'const report=console.error.bind(console);console.error=(...args)=>{report(...args);'
   + 'fetch("/__tablet-state",{method:"POST",body:JSON.stringify({error:args.map(a=>a?.stack||String(a)).join(" ").slice(0,4000)})})};'
   + 'window.addEventListener("unhandledrejection",e=>fetch("/__tablet-state",{method:"POST",body:JSON.stringify({rejection:String(e.reason)})}));'
@@ -73,10 +82,20 @@ const server = createServer(async (incoming, response) => {
       if (!target.startsWith(staticRoot + sep) && target !== staticRoot) { response.writeHead(403); response.end(); return }
       let bytes
       try { bytes = await readFile(target) } catch {
-        target = resolve(staticRoot, 'index.html')
-        bytes = await readFile(target)
+        // Keep previously accepted releases available when comparing builds, as hosting does.
+        if (url.pathname.startsWith('/.nessie-native-admin/')) {
+          for (const root of archiveRoots) {
+            const archived = resolve(root, '.' + decodeURIComponent(url.pathname))
+            if (!archived.startsWith(root + sep)) continue
+            try { bytes = await readFile(archived); break } catch { /* Try the next retained release. */ }
+          }
+          if (!bytes) { response.writeHead(404); response.end(); return }
+        } else {
+          target = resolve(staticRoot, 'index.html')
+          bytes = await readFile(target)
+        }
       }
-      const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
+      const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
         '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' }
       response.setHeader('content-type', types[extname(target)] || 'application/octet-stream')
       const inject = extname(target) === '.html' && !url.pathname.startsWith('/.nessie-native-admin/')

@@ -3,7 +3,7 @@ import type { PillTone } from '../../../primitives/Pill'
 import type { ComputerAccess, ComputerOs, ComputerPresence } from './computers-home-model'
 
 const PRESENCE_TONES: Record<ComputerPresence, PillTone> = {
-  disconnected: 'muted', error: 'danger', offline: 'muted', online: 'success', paused: 'warning',
+  disconnected: 'muted', error: 'danger', offline: 'muted', online: 'success', ownerPaused: 'warning', paused: 'warning',
 }
 
 const UNITS: Array<[Intl.RelativeTimeFormatUnit, number]> = [['minute', 60], ['hour', 48], ['day', Infinity]]

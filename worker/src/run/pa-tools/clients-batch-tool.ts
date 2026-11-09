@@ -31,7 +31,7 @@ import { toolPersonReader } from '../person-displays.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { resolveEffectiveUserId, resolveRunTeamId } from './access.js'
 import { outreachProposalPreview } from './clients-batch-audience.js'
-import { agentClientChannels, channelName, runConversationId, stampClientsRead } from './clients-conversations.js'
+import { agentClientChannels, channelName, chooseAgentChannel, stampClientsRead } from './clients-conversations.js'
 
 /*
  * `clients_batch_propose` and `clients_template_list` (docs/standards/outreach.md
@@ -83,27 +83,10 @@ const refusal = (error: unknown): Error => {
   }
 }
 
-/** The named channel; else the conversation's own; else the one channel the agent sends batches from. */
-const chooseChannel = async (
-  context: BuiltinToolRuntimeContext, endpointId: string | undefined,
-): Promise<OutreachAgentChannel> => {
-  const channels = (await agentClientChannels(context)).filter(isOutreachChannel)
-  if (channels.length === 0) throw new Error('You were not added to an SMS or email channel, so you cannot propose a batch.')
-  if (endpointId) {
-    const named = channels.find((channel) => channel.endpointId === endpointId)
-    if (!named) throw new Error('That is not an SMS or email channel you were added to.')
-    return named
-  }
-  const conversationId = runConversationId(context)
-  const stream = conversationId ? await context.prisma.commsConversationStream.findFirst({
-    where: { conversationId }, orderBy: { streamId: 'asc' }, select: { stream: { select: { endpointId: true } } },
-  }) : null
-  const own = stream ? channels.find((channel) => channel.endpointId === stream.stream.endpointId) : undefined
-  if (own) return own
-  if (channels.length === 1) return channels[0]!
-  throw new Error(`Say which channel to send from: ${channels
-    .map((channel) => `${channel.endpointId} (${channelName(channel)})`).join(', ')}.`)
-}
+/** The batch's channel: an SMS, email or WhatsApp one the agent was added to (see `chooseAgentChannel`). */
+const chooseChannel = (context: BuiltinToolRuntimeContext, endpointId: string | undefined) =>
+  chooseAgentChannel(context, endpointId, isOutreachChannel,
+    'You were not added to an SMS or email channel, so you cannot propose a batch.')
 
 const translationOn = async (context: BuiltinToolRuntimeContext, teamId: string): Promise<boolean> => {
   const policy = await context.prisma.commsTranslationPolicy.findUnique({ where: { teamId },

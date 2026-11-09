@@ -1,7 +1,7 @@
 {
   "what": {
     "heading": "Kaj je API",
-    "oneApi": "Nessie ima en sam HTTP API. Skrbniška spletna aplikacija, odjemalca za macOS in iOS ter oddaljeni demon izvajalca so vsi običajni odjemalci tega API-ja, do česar koli, kar lahko počnejo, pa ni mogoče priti drugače. Gre za JSON API na strežniku Fastify, ni GraphQL in nima ločenega „javnega“ podnabora: površina, ki jo kličejo vaše lastne skripte, je ista, ki jo kliče izdelek.",
+    "oneApi": "Nessie ima en sam HTTP API. Skrbniška spletna aplikacija, odjemalca za macOS in iOS ter Nessie Computer so vsi njegovi običajni odjemalci, do česar koli, kar lahko počnejo, pa ni mogoče priti drugače. Gre za JSON API na strežniku Fastify, ni GraphQL in nima ločenega „javnega“ podnabora: površina, ki jo kličejo vaše lastne skripte, je ista, ki jo kliče izdelek.",
     "versioning": "V poti ni segmenta z različico. Vse poti so pod <code>/api</code>, razen dohodne končne točke MCP <code>POST /mcp</code> in nekaj dokumentov za odkrivanje v <code>/.well-known/</code>. Združljivost zagotavljamo tako, da polja zgolj dodajamo, zato odjemalec, ki ne prepozna nekaterih polj, še naprej deluje."
   },
   "baseUrl": {
@@ -127,8 +127,8 @@
         "family": "Stroški in poraba"
       },
       "executors": {
-        "covers": "Stroji, na katerih agenti delajo, njihova okolja in kanal za povezovanje demona.",
-        "family": "Izvajalci"
+        "covers": "Računalniki, na katerih agenti delajo, njihova okolja in kanal, prek katerega se povezuje Nessie Computer.",
+        "family": "Računalniki"
       },
       "health": {
         "covers": "Živost in pripravljenost, obe javni. <code>/api/health/ready</code> preveri tudi bazo podatkov.",
@@ -151,7 +151,7 @@
         "family": "Projekti in table"
       },
       "runs": {
-        "covers": "Izvajanja agentov v živo: preklic, nadaljevanje, ponovni zagon, povezava z izvajalcem.",
+        "covers": "Izvajanja agentov v živo: preklic, nadaljevanje, ponovni zagon, povezava z računalnikom.",
         "family": "Izvajanja"
       },
       "search": {

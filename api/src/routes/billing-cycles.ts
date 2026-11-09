@@ -13,10 +13,12 @@ import type { RouteDeps } from './types.js'
 
 const EmptyBodySchema = z.object({}).strict()
 const CycleCursorQuerySchema = BillingLocaleQuerySchema.extend({
-  cursor: z.string().regex(/^\d{4}-(?:0[1-9]|1[0-2]):(?:team|organisation)$/).optional(),
+  cursor: z.string().min(1).max(2048).optional(),
+  billing_mode: z.enum(['live', 'sandbox']).optional(),
 }).strict()
 const CycleDetailQuerySchema = BillingLocaleQuerySchema.extend({
-  cycle_id: z.string().regex(/^(?:[A-Za-z0-9_-]{1,256}|preview:\d{4}-(?:0[1-9]|1[0-2]):team)$/),
+  billing_mode: z.enum(['live', 'sandbox']).optional(),
+  cycle_id: z.string().regex(/^(?:[A-Za-z0-9_-]{1,256}|preview:\d{4}-(?:0[1-9]|1[0-2]):(?:team|organisation))$/),
 }).strict()
 const CycleDownloadBodySchema = CycleDetailQuerySchema.omit({ locale: true }).extend({
   document_id: z.string().regex(/^[A-Za-z0-9_-]{1,256}$/),
@@ -34,7 +36,7 @@ export const registerBillingCycleRoutes = (app: FastifyInstance, deps: RouteDeps
     }
   }
 
-  app.get('/api/billing/cycles', async (request, reply) => {
+  app.get('/api/billing/cycles', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     const query = parseInput(CycleCursorQuerySchema, request.query, reply, 'query')
@@ -43,7 +45,7 @@ export const registerBillingCycleRoutes = (app: FastifyInstance, deps: RouteDeps
       await requireCycleManager(actor)
       reply.header('Cache-Control', 'private, no-store')
       return createApiResponse(await listUoaBillingCycles(
-        prisma, actor, query.cursor, billingPresentation(query.locale, deps.uoaAssuranceResolver)))
+        prisma, actor, query.cursor, billingPresentation(query.locale, deps.uoaAssuranceResolver), query.billing_mode))
     } catch (error) {
       const response = sendBillingError(reply, error)
       if (response) return response
@@ -51,7 +53,7 @@ export const registerBillingCycleRoutes = (app: FastifyInstance, deps: RouteDeps
     }
   })
 
-  app.get('/api/billing/cycles/detail', async (request, reply) => {
+  app.get('/api/billing/cycles/detail', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     const query = parseInput(CycleDetailQuerySchema, request.query, reply, 'query')
@@ -60,7 +62,8 @@ export const registerBillingCycleRoutes = (app: FastifyInstance, deps: RouteDeps
       await requireCycleManager(actor)
       reply.header('Cache-Control', 'private, no-store')
       return createApiResponse(await getUoaBillingCycle(
-        prisma, actor, query.cycle_id, billingPresentation(query.locale, deps.uoaAssuranceResolver)))
+        prisma, actor, query.cycle_id, billingPresentation(query.locale,
+          deps.uoaAssuranceResolver), query.billing_mode))
     } catch (error) {
       const response = sendBillingError(reply, error)
       if (response) return response
@@ -68,7 +71,7 @@ export const registerBillingCycleRoutes = (app: FastifyInstance, deps: RouteDeps
     }
   })
 
-  app.post('/api/billing/cycles/download', async (request, reply) => {
+  app.post('/api/billing/cycles/download', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     if (!parseInput(EmptyBodySchema, request.query, reply, 'query')) return reply
@@ -77,7 +80,8 @@ export const registerBillingCycleRoutes = (app: FastifyInstance, deps: RouteDeps
     try {
       await requireCycleManager(actor)
       const document = await downloadUoaBillingCycleDocument(
-        prisma, actor, body.cycle_id, body.document_id)
+        prisma, actor, body.cycle_id, body.document_id,
+        { assuranceResolver: deps.uoaAssuranceResolver }, body.billing_mode)
       return reply.header('Cache-Control', 'private, no-store')
         .header('Content-Disposition', `attachment; filename="${document.filename}"`)
         .header('X-Content-Type-Options', 'nosniff')

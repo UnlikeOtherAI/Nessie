@@ -86,7 +86,8 @@ try {
       await context.route('**/api/**', async (route) => {
         const path = new URL(route.request().url()).pathname
         const data = (value) => route.fulfill({ json: { data: value } })
-        if (path === '/api/billing/capability') return data({ canManageBilling: true, canReadStatement: false,
+        if (path === '/api/billing/capability') return data({ canManageBilling: true,
+          canReadTeamUsage: false, canReadStatement: false,
           scope: { organisationId: ids.org, teamId: ids.team, tokenVersion: 7, userId: ids.user } })
         if (path === '/api/billing/credits') return data(region === 'EUROPE' ? eurCredits : usdCredits)
         if (path === '/api/billing/recurring-addons') return data(addonsFixture.recurring_addons)

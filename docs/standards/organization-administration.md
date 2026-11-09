@@ -36,8 +36,8 @@ has a doorway in **Overrides → Available keys**, selecting
 `/admin/keys?scope=team:<id>`. Both roles can create, rotate, revoke, lock and
 delegate shared keys. Personal keys remain in **Personal → Saved keys**.
 
-The same parity covers model catalogues and pricing, usage and budgets, audit,
-access rules, apps and connectors, execution environments, automations,
+The same parity covers model catalogues, usage and budgets, audit,
+apps and connectors, execution environments, automations,
 workflows, protected agent grants, to-dos, ownership changes for shared agents,
 and local people/team management. Operational notifications reach both roles
 and revalidate their current standing before displaying a doorway.
@@ -73,7 +73,13 @@ or displayed role names. The following boundaries apply equally to both roles:
   Admin together, with fresh actor and target checks under ordered row locks.
   Existing local owners can hand over their own role; other owners remain protected.
 - Platform super-admin is a separate user flag. Organisation management does not
-  grant platform announcements, health or push credentials.
+  grant platform administration. Admin → Super users and every page it owns
+  require the live app-wide super-user flag, including direct URLs. Policy
+  management and admin session-debug issuance recheck that flag on the server.
+  Danger stays in Advanced as a separate tab; team archive retains its existing
+  live UOA organisation owner/admin authority for archiving. Selected-team admins
+  can see the tab, but UOA does not permit them to archive a team. A global
+  super-user flag alone does not grant archive access.
 
 `isOwnerActor`/`isOwnerRole` describe actual owner identity for an external
 contract, continuity rule, or the ownership handover action. Every other Nessie

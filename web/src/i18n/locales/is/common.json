@@ -102,7 +102,7 @@
       "installation": "Uppsetning",
       "api": "API",
       "mcp": "MCP",
-      "executors": "Fjarkeyrsluaðilar"
+      "executors": "Nessie Computer"
     },
     "why": {
       "title": "Af hverju Nessie",
@@ -164,13 +164,13 @@
       "summary": "Tengdu Nessie við MCP-þjóna og paraðu utanaðkomandi fulltrúa svo hann geti unnið í Nessie fyrir þína hönd."
     },
     "executors": {
-      "navLabel": "Fjarkeyrsluaðilar",
-      "title": "Fjarkeyrsluaðilar",
+      "navLabel": "Nessie Computer",
+      "title": "Nessie Computer",
       "summary": "Gefðu fulltrúa alvöru tölvu til að vinna á — á Linux, macOS eða Windows."
     },
     "executorSetup": {
-      "navLabel": "Settu upp fjarkeyrsluaðila",
-      "title": "Settu upp fjarkeyrsluaðila",
+      "navLabel": "Setja upp Nessie Computer",
+      "title": "Setja upp Nessie Computer",
       "summary": "Settu upp, paraðu og stýrðu tölvu sem vinnur með Nessie-fulltrúum."
     },
     "eu": {

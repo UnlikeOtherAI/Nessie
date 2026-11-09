@@ -1,12 +1,12 @@
 {
   "what": {
-    "heading": "Kaj je oddaljeni izvajalec",
-    "agentHasNoComputer": "Agent v Nessie nima računalnika. Lahko prebere, kaj je v Nessie, se pogovarja z ljudmi in kliče povezana orodja prek omrežja, vendar ne more odpreti datoteke na prenosniku, zagnati ukaza ali pogledati strani, ki obstaja samo za prijavo nekoga. Oddaljeni izvajalec je način, kako mu dati stroj, na katerem lahko dela.",
-    "daemon": "Izvajalec je majhen demon, ki ga namestite na računalnik, ki ga nadzirate. Navzven se seznani z vašo instanco Nessie, z ključem, ki nikoli ne zapusti gostitelja, dokaže, kateri stroj je, nato pa ponudi fiksni, poimenovani nabor operacij — nič drugega. Delo prihaja kot posamezni podpisani ukazi; rezultati se vračajo kot omejena, strukturirana potrdila. Stroj nikoli ne sprejme dohodne povezave iz Nessie.",
-    "isNot": "Pomembno je natančno vedeti, kaj izvajalec <strong>ni</strong>, ker je večina orodij za oddaljeni dostop ena od teh stvari, izvajalec pa namerno ni nobena. Ni SSH, ni splošne oddaljene lupine, ni priklopa na terminalski multipleksor, ki ga že imate odprtega, ni vhoda za standardni vnos iz oblaka in ni splošnega proxyja za lokalno omrežje. Ni strežnik MCP in ni vsebnik ali oblačno izvajalno okolje — Nessie take že ima, in so nekaj drugega. Izvajalec je končna točka z zmogljivostjo in zaprtim seznamom operacij, ta seznam pa je celotna površina.",
+    "heading": "Kaj je Nessie Computer",
+    "agentHasNoComputer": "Agent v Nessieju nima računalnika. Lahko prebere, kaj je v Nessieju, se pogovarja z ljudmi in kliče povezana orodja prek omrežja, vendar ne more odpreti datoteke na prenosniku, zagnati ukaza ali pogledati strani, ki obstaja samo za prijavo nekoga. Nessie Computer je način, kako mu dati stroj, na katerem lahko dela.",
+    "daemon": "Nessie Computer je majhna aplikacija, ki jo namestite na računalnik, ki ga nadzirate. Navzven se poveže z vašim primerkom Nessieja, z ključem, ki nikoli ne zapusti gostitelja, dokaže, kateri stroj je, nato pa ponudi fiksen, poimenovan nabor operacij — nič drugega. Delo prihaja kot posamezni podpisani ukazi; rezultati se vračajo kot omejena, strukturirana potrdila. Stroj nikoli ne sprejme dohodne povezave iz Nessieja.",
+    "isNot": "Pomembno je natančno vedeti, kaj Nessie Computer <strong>ni</strong>, ker je večina orodij za oddaljeni dostop ena od teh stvari, Nessie Computer pa namerno ni nobena. Ni SSH, ni splošne oddaljene lupine, ni priklopa na terminalski multipleksor, ki ga že imate odprtega, ni vhoda za standardni vnos iz oblaka in ni splošnega proxyja za lokalno omrežje. Ni strežnik MCP in ni vsebnik ali oblačno izvajalno okolje — Nessie take že ima, in to je nekaj drugega. Računalnik je končna točka z zmožnostmi in zaprtim seznamom operacij, ta seznam pa je celotna površina.",
     "owner": {
-      "heading": "Komu pripada izvajalec",
-      "intro": "Vsak izvajalec se ustvari z natanko enim obsegom, ki ga kasneje ni mogoče spremeniti. Obseg določa, kdo ga lahko kliče in kdo ga lahko upravlja.",
+      "heading": "Komu pripada računalnik",
+      "intro": "Vsak računalnik se poveže z natanko enim obsegom, ki ga kasneje ni mogoče spremeniti. Obseg določa, kdo ga lahko uporablja in kdo ga lahko upravlja.",
       "headers": {
         "scope": "Obseg",
         "invoke": "Kdo ga lahko kliče",
@@ -16,7 +16,7 @@
         {
           "scope": "Zasebni",
           "invoke": "Oseba, ki zahteva, in točno kliceni agent morata <em>oba</em> biti imenovana kot dodeljena. Sam eden ne zadostuje.",
-          "manage": "Dodeljen človek-skrbnik. Agenti lahko uporabljajo samo zasebnega izvajalca, nikoli ga ne morejo upravljati."
+          "manage": "Dodeljen človeški skrbnik. Agenti lahko uporabljajo samo zasebni računalnik, nikoli ga ne morejo upravljati."
         },
         {
           "scope": "Projekt",
@@ -29,12 +29,12 @@
           "manage": "Upravitelj organizacije."
         }
       ],
-      "lastAdmin": "Zasebni izvajalec mora imeti vedno vsaj enega aktivnega človeka-skrbnika. Neposredna odstranitev zadnjega ne uspe; če bi transakcija ob odjavi pustila nobenega, izvajalec preneha sprejemati novo delo, izprazni, kar ima, in se sam prekliče. Lastnik organizacije ima pot za izredni preklic, ki samo prekliče izvajalca, ki ga sicer ne upravlja, brez prikaza njegovega zasebnega seznama, sej ali vsebine — zasebni dostop se nikoli tiho ne prenese na nekoga drugega."
+      "lastAdmin": "Zasebni računalnik mora imeti vedno vsaj enega aktivnega človeškega skrbnika. Neposredna odstranitev zadnjega ne uspe; če bi transakcija ob odjavi pustila nobenega, računalnik preneha sprejemati novo delo, dokonča, kar ima, in se sam odklopi. Lastnik organizacije ima pot za izredni preklic, ki samo prekliče računalnik, ki ga sicer ne upravlja, brez prikaza njegovega zasebnega seznama, sej ali vsebine — zasebni dostop se nikoli tiho ne prenese na nekoga drugega."
     }
   },
   "operations": {
     "heading": "Kaj lahko agent z njim dejansko naredi",
-    "intro": "Vokabular operacij je fiksiran v kodi, ne nastavljen za posamezno namestitev. Deli se na dva dela, in ta delitev določa, kaj morate namestiti: nekatere operacije demon postreže iz lastnega delovnega imenika brez virtualnega stroja, ostale pa potrebujejo gostujoči VM na gostitelju za vsako sejo.",
+    "intro": "Nabor operacij je fiksiran v kodi in ni nastavljiv za posamezno namestitev. Deli se na dva dela, in ta delitev določa, kaj morate namestiti: nekatere operacije Nessie Computer postreže iz lastnega delovnega imenika brez virtualnega stroja, ostale pa potrebujejo gostujoči VM na gostitelju za vsako sejo.",
     "headers": {
       "operation": "Operacija",
       "does": "Kaj naredi",
@@ -52,7 +52,7 @@
       "coding": "Zažene upravljano sejo Codex v gostu in prebere tipizirano stanje življenjskega cikla. Ni priklopa na terminal in ni kanala za pozive: agent izve, ali seja teče, ne pa, kaj je na njenem zaslonu.",
       "promote": "Uveljavi pregledan osnutek v pravi delovni prostor. To je edina operacija, ki piše na gostitelja, in je namerno sploh ne ponudijo modelom."
     },
-    "bundle": "Operacije, ki ne potrebujejo gosta, so <strong>paket delovnega prostora</strong>. Gostitelj, ki ne more zagnati gosta, ni pokvarjen izvajalec: normalno se seznani, svoj peskovnik prijavi kot <code>none</code> in oglaša samo paket delovnega prostora in nič drugega. V tem stanju končajo Windows izdaja brez Hyper-V ali Linux stroj, na katerem uporabnik ne more uporabljati <code>/dev/kvm</code>, vmesnik pa to imenuje in ne odpove nejasno.",
+    "bundle": "Operacije, ki ne potrebujejo gosta, so <strong>paket delovnega prostora</strong>. Gostitelj, ki ne more zagnati gosta, ni pokvarjen računalnik: normalno se poveže, svoj peskovnik prijavi kot <code>none</code> in oglaša samo paket delovnega prostora in nič drugega. V tem stanju končajo izdaja Windows brez Hyper-V ali Linux stroj, na katerem uporabnik ne more uporabljati <code>/dev/kvm</code>, vmesnik pa to imenuje in ne odpove nejasno.",
     "browserNote": "Delo z brskalnikom agent nikoli ne začne sam od sebe. Običajna pot za vezavo ene operacije zavrne <code>browser.open</code> in <code>browser.observe</code> brez izjeme; zagon brskalnika sproži oseba iz kanala kot en paket štirih operacij na novem zagonu, nadaljnje vezave pa nanj ni več mogoče dodati. Upravljane seje kodiranja delujejo enako.",
     "unavailable": "V kodi obstajata še dve skupini, ki sta namenoma nedosegljivi. Operacije za upravljanje zavihka Chrome, v katerega ste že prijavljeni, imajo popolno lokalno izvedbo in razširitev za nativno sporočanje, vendar nadzorna ravnina tega ne oglasi, dokler strežnik ne more dokazati, da je bil izvorni pogovor zaseben, in zabeležiti, kdo je kaj razkril — temelj je namenoma neaktiven, razširitev pa ni priložena nobenemu namestitvenemu paketu. Več operacij kodiranja — priklop, poziv, prekinitev in zapiranje — je imenovanih v shemi, vendar nimajo izvedbe, zato jih ni mogoče dodeliti."
   },
@@ -60,30 +60,30 @@
     "heading": "Kako deluje",
     "outbound": {
       "heading": "Povezava je vedno odhodna",
-      "body": "Demon vzpostavlja odhodne povezave HTTPS in WSS samo do vašega API-ja Nessie. Nessie nikoli ne kliče prenosnika, nikoli ne hrani naslova zanj in nikoli ne obravnava katere koli končne točke iz kataloga kot prenosa do stroja. Zato izvajalec deluje z domačega omrežja, za NAT-om, v podjetnem VPN-ju, brez posredovanja vrat in brez pravila za vhodno požarno steno — in zato je ustavitev demona popolna in takojšnja prekinitev povezave.",
+      "body": "Nessie Computer vzpostavlja odhodne povezave HTTPS in WSS samo do vašega API-ja Nessie. Nessie nikoli ne kliče prenosnika, nikoli ne hrani naslova zanj in nikoli ne obravnava katere koli končne točke iz kataloga kot prenosa do stroja. Zato deluje z domačega omrežja, za NAT-om, v podjetnem VPN-ju, brez posredovanja vrat in brez pravila za vhodno požarno steno — in zato je zaustavitev Nessie Computer popolna in takojšnja prekinitev povezave.",
       "https": "Izvor API-ja mora biti HTTPS. Edina izjema je naslov zanke za ljudi, ki zaženejo Nessie na lastnem računalniku, prek lastne okoljske spremenljivke; noben običajni prapor ne spremeni produkcijskega izvora v navaden HTTP."
     },
     "pairing": {
       "heading": "Seznanitev dokaže stroj, osebo pa potrdi",
-      "twoSided": "Seznanitev je dvostranski dokaz. Upravičena oseba ustvari izvajalca v Nessie z njegovim obsegom, Nessie pa izda vpis: 256-bitni naključni izziv, od katerega shrani samo preverjalnik SHA-256, veljaven deset minut in uporaben enkrat.",
-      "machine": "Na stroju demon ustvari par ključev Ed25519, ga shrani v z OS zaščiteno shrambo, dostopno samo lastniku, in točno podpisano zahtevo zapiše na disk <em>preden</em> opravi kakršen koli omrežni klic — tako se lahko izgubljen odgovor ponovi z istim pripravljenim ključem in ne seznani dvakrat. Nato pošlje id vpisa, izziv, svoj javni ključ in podpis dokaza. Nessie shrani javni ključ in njegov prstni odtis. Zasebnega ključa nikoli ne shrani.",
-      "confirm": "Nessie nato pokaže prstni odtis osebi, ki ga potrdi. Dokler ta potrditev in naknadni dokaz posedovanja ne obstajata, izvajalec ostane brez povezave. Seznanitve ni mogoče nikoli dokončati iz klepetalnega besedila ali zapisa terminala: zahteva namerno človeško dejanje v spletnem ali namiznem vmesniku.",
-      "lostKey": "Stroj, ki izgubi svoj ključ, ne more ponovno prevzeti svojega zapisa izvajalca. Ta se prekliče in ponovno vpiše kot nov izvajalec. Zamenjava ključa pa je nasprotno ena transakcija, podpisana s starim in novim ključem."
+      "twoSided": "Povezava je dvostranski dokaz. Nessie Computer od Nessieja zahteva osemmestno kodo za seznanitev, ki velja deset minut in deluje enkrat; Nessie hrani samo tisto, kar potrebuje, da najde ta poskus.",
+      "machine": "Na stroju Nessie Computer ustvari par ključev Ed25519, ga shrani v shrambo, zaščiteno z operacijskim sistemom in dostopno samo lastniku, in točno podpisano zahtevo zapiše na disk <em>preden</em> opravi kakršen koli omrežni klic — tako se lahko izgubljen odgovor ponovi z istim pripravljenim ključem in se ne poveže dvakrat tiho. Nessie shrani javni ključ in njegov prstni odtis. Zasebnega ključa nikoli ne shrani.",
+      "confirm": "Prijavljena oseba nato vnese kodo v Nessie ali sledi povezavi aplikacije. Nessie ji prikaže ime in sistem računalnika ter zahteva <strong>Connect</strong>; pred tem pritiskom nič ne prevzame. Povezave ni mogoče nikoli dokončati iz klepetalnega besedila ali zapisa terminala: zahteva namerno človeško dejanje v spletnem ali namiznem vmesniku.",
+      "lostKey": "Stroj, ki izgubi svoj ključ, ne more ponovno prevzeti svojega zapisa. Povezava se prekine in znova vzpostavi kot nov računalnik. Zamenjava ključa pa je ena transakcija, podpisana s starim in novim ključem."
     },
     "descriptor": {
       "heading": "Opisnik je podpisana trditev stroja o samem sebi",
-      "claim": "Seznanjen demon objavi <strong>opisnik</strong>: podpisano, monotono revidirano izjavo samo o strukturnih dejstvih — katere sheme operacij podpira, svoje vire in omejitve omrežja, platformo in povzetek lokalne politike. Ne vsebuje gostiteljskih poti in v oblaku ne ustvarja pooblastil.",
+      "claim": "Povezan računalnik objavi <strong>deskriptor</strong>: podpisano, monotono revidirano izjavo samo o strukturnih dejstvih — katere sheme operacij podpira, svoje vire in omejitve omrežja, platformo in povzetek lokalne politike. Ne vsebuje poti na gostitelju in v oblaku ne ustvarja pooblastil.",
       "review": "Nova revizija se ob prihodu nikoli ne aktivira. Shrani se kot čakajoča na pregled, oseba s pravico jo mora videti in potrditi, preden lahko vpliva na to, kaj je na voljo. Prav to preprečuje, da bi osveževanje zmogljivosti tiho dalo novo moč: novo oglaševana operacija se začne kot zavrnjena.",
-      "signature": "Bodite jasni, kaj podpis dokazuje. Opisnik, podpisan s ključem seznanjenega izvajalca, dokazuje, da je ta ključ podal trditev. Ne dokazuje, da je gostitelj nekompromitiran, in vmesnik to mora povedati."
+      "signature": "Bodite jasni, kaj podpis dokazuje. Deskriptor, podpisan s ključem povezanega računalnika, dokazuje, da je ta ključ podal trditev. Ne dokazuje, da je gostitelj nekompromitiran, in vmesnik to mora povedati."
     },
     "dispatch": {
       "heading": "Pošiljanje: kandidat, vezava, ukaz, potrdilo",
-      "candidate": "Agent nikoli ne imenuje izvajalca. Preden lahko zagon uporabi enega, Nessie logično operacijo razreši v neprozoren, kratkotrajen <em>kandidat za razpoložljivost</em>. Odgovor ne vsebuje id-ja izvajalca; baza hrani samo povzetek ročaja skupaj s tem, za koga in za kaj je bil razrešen. Modeli in odjemalci prejmejo ročaj, ne izbirnega stroja.",
+      "candidate": "Agent nikoli ne imenuje računalnika. Preden lahko zagon uporabi enega, Nessie logično operacijo razreši v neprozoren, kratkotrajen <em>kandidat za razpoložljivost</em>. Odgovor ne vsebuje ID-ja računalnika; baza hrani samo povzetek ročaja skupaj s tem, za koga in za kaj je bil razrešen. Modeli in odjemalci prejmejo ročaj, ne izbirnega stroja.",
       "resolver": "Razpoložljivost je en razreševalnik, ki ga enako uporabljajo API, delavec, uporabniški vmesnik in pomočnik:",
-      "binding": "Poraba kandidata ustvari <strong>vezavo</strong> pod zaklepom baze, ki vsako od teh vrat znova preveri in napreduje monotoni števec. Pošiljanje jih preveri še enkrat. Posledica: odvzeto dovoljenje, zožena politika ali preklicani izvajalec med dvema korakoma ustavi delo, namesto da bi bilo opaženo šele pozneje — in poskus ponovitve nikoli ne more pristati na drugem stroju, kot je bil tisti, na katerega je bil zagon vezan.",
-      "queue": "Sam ukaz teče prek Nessiejeve običajne vrste opravil in življenjskega cikla klica orodja, ne prek lastne druge. Demon išče delo prek svojega overjenega kontrolnega kanala; nanj se nikoli ne potiska. Ukaz se premakne skozi štiri potrdila in nobenega drugega:",
-      "frames": "Vsak okvir veže id ukaza, izvor zagona, števec vezave, revizijo zmogljivosti, rok veljavnosti, ključ idempotentnosti ter povzetke argumentov in podatkov. Demon zavrne neujemanje, zastarelo politiko, ponovitev ali drugi rezultat za ukaz, ki ga je že dokončal. Argumenti in končni rezultati so šifrirani z AES-256-GCM v mirovanju; baza hrani omejeno šifrirano besedilo in kanonične povzetke, ne vsebin.",
-      "unknown": "Če se potrditev izgubi, Nessie <em>ne</em> predpostavi uspeha. Ukaz se zabeleži kot neznan izid, zagon pa sledi običajni poti obnove; demon, ki vsak prejeti ukaz pred začetkom dela lokalno zabeleži v dnevnik, stranskega učinka ne bo ponovil. Pozno potrdilo lahko nejasnost še vedno pošteno razreši."
+      "binding": "Poraba kandidata ustvari <strong>vezavo</strong> pod zaklepom baze, ki vsako od teh vrat znova preveri in napreduje monotoni števec. Pošiljanje jih preveri še enkrat. Posledica je, da odvzeto dovoljenje, zožena politika ali odklopljen računalnik med dvema korakoma ustavi delo, namesto da bi bilo opaženo šele pozneje — in poskus ponovitve nikoli ne more pristati na drugem stroju, kot je bil tisti, na katerega je bil zagon vezan.",
+      "queue": "Sam ukaz teče prek Nessiejeve običajne vrste opravil in življenjskega cikla klica orodja, ne prek lastne druge. Nessie Computer zahteva delo prek svojega overjenega kontrolnega kanala; nanj se nikoli ne potiska. Ukaz se premakne skozi štiri potrdila in nobenega drugega:",
+      "frames": "Vsak okvir veže ID ukaza, izvor zagona, vezavni števec, revizijo zmogljivosti, rok veljavnosti, ključ idempotentnosti ter povzetke argumentov in podatkov. Nessie Computer zavrne neujemanje, zastarelo politiko, ponovitev ali drugi rezultat za ukaz, ki ga je že dokončal. Argumenti in končni rezultati so šifrirani z AES-256-GCM v mirovanju; baza hrani omejeno šifrirano besedilo in kanonične povzetke, ne vsebin.",
+      "unknown": "Če se potrditev izgubi, Nessie <em>ne</em> predpostavi uspeha. Ukaz se zabeleži kot neznan izid, zagon pa sledi običajni poti obnove; Nessie Computer, ki vsak prejeti ukaz pred začetkom dela lokalno zabeleži v dnevnik, stranskega učinka ne bo ponovil. Pozno potrdilo lahko nejasnost še vedno pošteno razreši."
     },
     "trust": {
       "heading": "Meja zaupanja",
@@ -95,7 +95,7 @@
       "rows": [
         {
           "principal": "Oseba",
-          "can": "Seznani izvajalca, ga upravlja, ko je upravičena, potrjuje dostop in spremembe politike.",
+          "can": "Povezati računalnik, ga upravljati, kadar je upravičen, potrjevati spremembe dostopa in politike ter ga začasno ustaviti na samem računalniku.",
           "cannot": "Razširi politiko, ki jo stroj sam zavrne, ali deluje brez trenutne upravičenosti."
         },
         {
@@ -109,8 +109,8 @@
           "cannot": "Kliče stroj, razširi lokalno politiko, doseže gostiteljske poverilnice ali obravnava besedilo terminala kot pooblastilo ali izid."
         },
         {
-          "principal": "Demon izvajalca",
-          "can": "Uveljavlja lokalno politiko, se seznani navzven, zažene gosta in prehod, potrjuje ukaze.",
+          "principal": "Nessie Computer",
+          "can": "Uveljavljati lokalno politiko, vzpostavljati odhodne povezave, zagnati gosta in prehod, potrjevati ukaze ter zavračati vse novo delo, dokler ga lastnik začasno ustavlja.",
           "cannot": "Razširi svoj obseg, sprejme zastarelo ali ponovljeno delo, izpostavi gostiteljski delovni prostor ali poverilnice neposredno ali pošlje surove lokalne podatke v revizijski dnevnik."
         },
         {
@@ -122,9 +122,9 @@
     }
   },
   "install": {
-    "heading": "Namestitev in seznanitev izvajalca",
-    "summary": "Namestite CLI za Mac z Homebrew, aplikacije za Mac z Homebrew casks, CLI za Linux prek APT ali DNF ali izvajalca za Windows prek WinGet. Vsaka seznanjena ekipa ima ločena dovoljenja, shranjena na računalniku. Nessie upravlja dostop znotraj ekipe; lokalnih virov ne more spremeniti.",
-    "guide": "<setup>Vodnik za namestitev in seznanitev</setup> vsebuje natančne ukaze, dvostranski postopek s osemmestno kodo, lokalne nastavitve, zagon, posodobitve in odstranitev.",
+    "heading": "Namestitev Nessie Computer in povezava ekipe",
+    "summary": "CLI za Mac namestite z Homebrew, aplikacije za Mac z Homebrew casks, CLI za Linux prek APT ali DNF, Nessie Computer za Windows pa prek WinGet. Vsaka povezana ekipa ima svoja dovoljenja, shranjena na računalniku. Nessie upravlja dostop znotraj ekipe; lokalnih virov ne more spremeniti.",
+    "guide": "<setup>Vodnik za namestitev</setup> vsebuje natančne ukaze, postopek z osemmestno kodo na obeh straneh, lokalne nastavitve, zagon, posodobitve in odstranitev.",
     "proven": {
       "heading": "Kako daleč je vsaka platforma dejansko preizkušena",
       "body": "Stanje treh gostujočih peskovnikov se razlikuje, in razlika je pomembna. macOS je zaledje z delujočo, preizkušeno gostujočo potjo. Zaledje Firecracker v Linuxu in zaledje Hyper-V v Windows sta implementirana in pokrita s testi na strani gostitelja — zagonsko zaporedje, diski slik, kontrolni in izhodni prenosi, protokol osnutkov — vendar v stalni integraciji tega projekta še noben gost ni bil zagnan na pravi strojni opremi, ker potrebuje stroj s KVM ali Hyper-V, opravila, ki bi to dokazala, pa ga še nikoli niso imela. Paket delovnega prostora, ki ne potrebuje gosta, je od začetka do konca preizkušen v Windows na pravi kontrolni zanki. Operacije z gostom v Linuxu in Windows obravnavajte kot nepreizkušene, dokler jih ne preizkusite na lastni strojni opremi. Zaslon seznanitve v Nessie pove isto z lastnimi besedami."
@@ -139,38 +139,38 @@
     },
     "writes": {
       "heading": "Pisanja gredo v kopijo, uveljavi jih samo oseba",
-      "draft": "Agent nikoli ne piše v vaše datoteke. <code>file.write</code> ustvari omejeno drevo kopiraj-ob-pisanju pod lastnim imenikom stanja demona, ključeno na zagon, in poznejša branja ter seznami za ta zagon vidijo osnutek. Delo v gostu, vključno s sejami kodiranja, uporablja isti delovni prostor kopiraj-ob-pisanju.",
-      "promote": "Uveljavitev osnutka v pravi delovni prostor je ena operacija — <code>workspace.promote</code> — in je edini zapis na gostitelja v sistemu. Nima sheme, vidne modelom: noben agent, pomočnik ali pot, ki jo poda klicatelj, ne more osnutka spremeniti v zapis na gostitelja. Namesto tega oseba odpre <strong>Vaši pregledani osnutki</strong>, pritisne <strong>Preglej uveljavitev</strong> in potrdi s trenutnim geslom. Strežnik nato ponovno preveri potrjen povzetek pregleda, povzetek manifesta, zagon, uporabnika in agenta, revizijo pooblastila, dovoljenje za operacijo in aktivno lokalno politiko, preden ustvari ukaz. Na stroju demon sam znova zgradi manifest in zavrne povzetek, ki se je spremenil — tako sprememba po pregledu ne more priti skozi odobritev pregleda.",
+      "draft": "Agent nikoli ne piše v vaše datoteke. <code>file.write</code> ustvari omejeno drevo kopiraj-ob-pisanju v lastnem imeniku stanja Nessie Computer, vezano na zagon, in poznejša branja ter seznami za ta zagon vidijo osnutek. Delo v gostu, vključno s sejami kodiranja, uporablja isti delovni prostor kopiraj-ob-pisanju.",
+      "promote": "Uveljavitev osnutka v pravi delovni prostor je ena operacija — <code>workspace.promote</code> — in je edini zapis na gostitelja v sistemu. Nima sheme, vidne modelom: noben agent, pomočnik ali pot, ki jo poda klicatelj, ne more osnutka spremeniti v zapis na gostitelja. Namesto tega oseba odpre <strong>Your reviewed drafts</strong>, pritisne <strong>Review promotion</strong> in potrdi s trenutnim geslom. Strežnik nato ponovno preveri potrjen povzetek pregleda, povzetek manifesta, izvorni zagon, uporabnika in agenta, revizijo pooblastila, dovoljenje za operacijo in aktivno lokalno politiko, preden ustvari ukaz. Na računalniku Nessie Computer sam znova zgradi manifest in zavrne povzetek, ki se je spremenil — tako sprememba po pregledu ne more priti skozi odobritev pregleda.",
       "apply": "Sama uveljavitev temelji na deskriptorjih in je dnevniško beležena. Namenski pomočnik prejme koren delovnega prostora in osnutek kot že odprta deskriptorja imenika, nikoli kot poti; vsako komponento preveri z operacijami brez sledenja simboličnim povezavam, zavrne simbolne in trde povezave, posebne datoteke ter prehode čez priklope, dnevnik pa je vse-ali-obnovi, tako da zrušitev bodisi dokonča preverjeni manifest bodisi pred vsem drugim obnovi prvotno stanje."
     },
     "guest": {
       "heading": "Gost nima omrežja, izhod pa je vsiljen",
       "isolation": "Kadar operacija res potrebuje gosta, je to mikro-VM Linux za sejo, brez domačega imenika gostitelja, brez vtiča Docker, brez agenta SSH, brez podedovanega okolja in brez gostiteljskega priklopa razen deljenja delovnega prostora. Izvršljivi priklop izvajalnega okolja je samo za branje; zapisljivi priklop delovnega prostora prepoveduje izvajanje, zato vse, kar teče, prihaja iz preverjenega izvajalnega paketa in ne iz nečesa, kar je napisal agent. Gost se pred odprtjem katere koli vtičnice preklopi na neprivilegirano identiteto, deljenje v lasti korena pa zaustavi zagon, namesto da bi pustilo privilegirano obremenitev teči.",
-      "noNetwork": "Najpomembneje: gost nima omrežnega vmesnika. V Linuxu zagonsko zaporedje namenoma nikoli ne konfigurira enega in ne ustvari naprave TAP; v Windows se virtualni omrežni adapter, ki ga Hyper-V privzeto doda, med namestitvijo odstrani. Edina pot gosta ven z gostitelja je lokalni proxy zanke znotraj njega, tuneliran prek virtualne vtičnice do mostu na gostitelju, ki bajte preda lastnemu prehodu demona — lokalnemu poslušalcu vtičnice v lasti lastnika brez TCP poslušalca in brez splošnega načina posredovanja. Ta prehod je mesto, kjer se uveljavljajo pravila za HTTP, CONNECT, WebSocket, preusmeritve, izvor, prenos in nalaganje, pri čemer se uporabi obstoječi mehanizem pinned-fetch iz Nessie, ne druga izvedba enakih pravil. NAT mostu ni in neposrednega razreševalnika DNS prav tako ne: alternativni DNS, surovi TCP, QUIC in obhod proxyja so vsi zavrnjeni.",
-      "origins": "Seznam izvorov, ki ga prehod uveljavlja, nastavi na stroju njegov lastnik in se namenoma nikoli ne naloži. Vmesnik to odsotnost imenuje, namesto da bi se pretvarjal, da je Nessie urejevalnik pravil za izvore: če želite vedeti, kaj lahko brskalni izvajalec doseže, vprašajte osebo, ki je lastnik stroja."
+      "noNetwork": "Najpomembneje: gost nima omrežnega vmesnika. V Linuxu zagonsko zaporedje namenoma nikoli ne konfigurira enega in ne ustvari naprave TAP; v Windows se virtualni omrežni adapter, ki ga Hyper-V privzeto doda, med namestitvijo odstrani. Edina pot gosta z računalnika je lokalni proxy zanke znotraj njega, tuneliran prek virtualne vtičnice do mostu na gostitelju, ki bajte preda lastnemu prehodu Nessie Computer — lokalnemu poslušalcu vtičnice, dostopnemu samo lastniku, brez TCP poslušalca in brez splošnega načina posredovanja. Ta prehod je mesto, kjer se uveljavljajo pravila za HTTP, CONNECT, WebSocket, preusmeritve, izvor, prenos in nalaganje, pri čemer se uporabi obstoječi mehanizem pinned-fetch iz Nessieja, ne druga izvedba enakih pravil. NAT mostu ni in neposrednega razreševalnika DNS prav tako ne: alternativni DNS, surovi TCP, QUIC in obhod proxyja so vsi zavrnjeni.",
+      "origins": "Seznam spletnih mest, ki ga prehod uveljavlja, na računalniku nastavi njegov lastnik v razdelku Access › Websites in se namenoma nikoli ne naloži. Vmesnik to odsotnost imenuje, namesto da bi se pretvarjal, da je Nessie urejevalnik pravil za izvore: če želite vedeti, na katera spletna mesta lahko agent doseže na računalniku, vprašajte osebo, ki je njegov lastnik."
     },
     "credentials": {
       "heading": "Poverilnice",
       "store": "V noben gost ni nikoli priklopljena shramba poverilnic gostitelja. Ne keychain, ne <code>~/.codex</code> ali <code>~/.claude</code>, ne globalni žeton CLI, ne okoljska spremenljivka z API-ključem. Edina podprta prijava za upravljano sejo kodiranja je z lastnikom zasebna datoteka za overitev, katere vsebino prebere samo graditelj initrd pod nadzorom lastnika — nikoli Nessie, nikoli deskriptor, nikoli dnevnik ali argument ukaza — in se enkrat premakne v zasebni domači imenik znotraj gosta, ki se uniči skupaj z VM. Ta gost lahko doseže natanko en izvor.",
-      "browser": "Izvajalec brskalnika je še strožji: vsaka seja dobi nov zasebni profil brskalnika in zavrne tistega, ki ga je pripravil delovni prostor, zato začne brez piškotkov, razširitev in kakršnega koli prijavljenega stanja iz okolja.",
+      "browser": "Brskalnik gosta je še strožji: vsaka seja dobi nov zasebni profil brskalnika in zavrne tistega, ki ga je pripravil delovni prostor, zato začne brez piškotkov, razširitev in kakršnega koli prijavljenega stanja iz okolja.",
       "persisted": "Surovi lokalni podatki lahko dosežejo ponudnika modela samo znotraj izrecnega, omejenega zagona. Nessie trajno hrani redigirane manifeste, povzetke argumentov in politik, povzetke rezultatov ter strukturiran status. Vsebine datotek, izhod terminala, DOM brskalnika, poverilnice in dejavniki overjanja so prepovedani v zapisih baze, revizijskih vnosih, dnevnikih, dogodkih v realnem času in poročilih o napakah."
     },
     "grants": {
       "heading": "Kaj upravljavec dodeli in kako to spet vzame",
-      "exact": "Pravica do uporabe izvajalca ni eno stikalo. Agent lahko kliče operacijo samo, če ima dovoljenje za <em>točno</em> tega izvajalca in <em>točno</em> to operacijo, <em>in</em> običajna logična politika orodij to dovoli, <em>in</em> obseg zagona se ujema, <em>in</em> lastna lokalna politika stroja to dopušča. Dodelitev ene operacije enemu izvajalcu zato ne dovoljuje ničesar na drugem, osveževanje zmogljivosti pa ne more ničesar razširiti, ker nove operacije prispejo zavrnjene.",
-      "immediate": "Dostop agenta in deljenje začneta veljati takoj na samih straneh, brez nadaljevanja potrditve, poziva za geslo ali nove overitve. Na zavihku izvajalca <strong>Agenti</strong> upravitelj neposredno vklopi ali izklopi dostop agenta do stroja; na <strong>Deljenje</strong> pa osebi dodeli pravico Lahko uporablja ali Skrbnik ali razširi uporabo na projekt ali na vse v trenutni ekipi na enak način. V vašem lastnem pogovoru z osebnim pomočnikom — samo tam, nikoli v deljenem kanalu, načrtovanem opravilu ali zagonu drugega agenta — lahko pomočnik namesto tega pripravi spremembo dostopa agenta ali dodelitve, kar v tem pogovoru objavi potrditveno kartico; nič se ne spremeni, dokler ne pritisnete Dovoli dostop, klepetalno besedilo pa nikoli ni potrditev.",
+      "exact": "Pravica do uporabe računalnika ni eno stikalo. Agent lahko kliče operacijo samo, če ima dovoljenje za <em>točno</em> ta računalnik in <em>točno</em> to operacijo, <em>in</em> običajna logična politika orodij to dovoli, <em>in</em> obseg zagona se ujema, <em>in</em> lastna lokalna politika stroja to dopušča. Dodelitev ene operacije enemu računalniku zato ne dovoljuje ničesar na drugem, osveževanje zmogljivosti pa ne more ničesar razširiti, ker nove operacije prispejo zavrnjene.",
+      "immediate": "Dostop agentov in deljenje začneta veljati takoj na samih straneh, brez nadaljevanja potrditve, poziva za geslo ali novega overjanja. Na zavihku <strong>Agents</strong> računalnika upravitelj neposredno vklopi ali izklopi dostop agenta do stroja; na <strong>People</strong> osebi dodeli pravico Can use ali Admin ali razširi uporabo na projekt ali na vse v trenutni ekipi na enak način. Samo v vašem lastnem pogovoru z osebnim pomočnikom — nikoli v deljenem kanalu, načrtovanem opravilu ali zagonu drugega agenta — lahko pomočnik namesto tega pripravi spremembo dostopa agenta ali dodelitve, kar v tem pogovoru objavi potrditveno kartico; nič se ne spremeni, dokler na njej ne pritisnete Allow access, klepetalno besedilo pa nikoli ni potrditev.",
       "password": "Pri treh spremembah morate še vedno ob potrditvi ponovno vnesti trenutno geslo: aktivacija revizije deskriptorja; pomočnikova pripravljena dodelitev, ki stroj da osebi in ne agentu; in trajna politika, ki sodelavcem dovoli zagon ukazov na njem kot lastniku — politika za delo na nalogah brez nadzora. Odklop ali brisanje stroja namenoma ne zahtevata nobenega od teh, saj stikalo za izklop ne sme biti težje dosegljivo kot to, kar ustavlja. Uveljavitev pregledanega osnutka vedno zahteva geslo. Dnevnik revizije ločeno beleži osebo, ki je ukrepala, in sodelovanje pomočnika.",
-      "states": "Izvajalec se premika skozi majhen, eksplicitno določen nabor stanj:",
-      "lifecycle": "Meni <strong>Računalnik</strong> v glavi je mesto, kjer upravitelj pripravi vsako spremembo življenjskega cikla: ga začasno ustavi, po začasni ustavitvi nadaljuje, odklopi ali izbriše. Začasna ustavitev pusti izvajalca na spletu, vendar preneha sprejemati ukaze. Odklop razveljavi njegova potrdila odjemalca in vse neizpolnjene ročaje kandidatov ter ga ni mogoče razveljaviti — odklopljenega izvajalca je treba ponovno seznaniti kot novega. Brisanje naredi enako in ga poleg tega odstrani s seznama; za razliko od odklopa je na voljo ne glede na stanje izvajalca, tudi če čaka na seznanitev ali je že odklopljen, ker je to edini način, kako zapusti seznam. Izpraznitev — dokončanje dela, ki ga že ima, preden preneha sprejemati novo — je pravo tretje stanje v protokolu, vmesnik ga lahko prikaže, vendar tukaj ničesar ne sproži: to naredi samo neposredni klic API-ja. Vsaka potrjena sprememba dostopa, pregled deskriptorja in prehod življenjskega cikla, tudi izpraznitev, poveča tudi epoho povezave demona, zato njegovo naslednje kontrolno poizvedovanje — najkasneje po sekundi — ne uspe in zaustavi vse žive goste, preden se lahko ponovno poveže. Preklic je zahteva, ki je stroj ne sme ignorirati."
+      "states": "Računalnik se premika skozi majhen, eksplicitno določen nabor stanj:",
+      "lifecycle": "Meni <strong>Computer</strong> v glavi je mesto, kjer upravitelj pripravi vsako spremembo življenjskega cikla: izklop, ponovni vklop, odklop ali brisanje. Izklop pusti računalnik na spletu, vendar preneha sprejemati ukaze. Lastnik ga lahko začasno ustavi tudi v samem Nessie Computer; Nessie ga nato prikaže kot <strong>Paused on the computer</strong> in mu ne pošilja ničesar, dokler ga tam ne nadaljuje. Odklop razveljavi njegove poverilnice in vse neizpolnjene ročaje kandidatov ter ga ni mogoče razveljaviti — odklopljen računalnik se ponovno poveže kot nov. Brisanje naredi enako in računalnik poleg tega odstrani s seznama; za razliko od odklopa je na voljo ne glede na stanje računalnika, tudi nedokončano in že odklopljeno, ker je to edini način, kako zapusti seznam. Izpraznitev — dokončanje dela, ki ga že ima, preden preneha sprejemati več — je v protokolu pravo tretje stanje, vmesnik ga lahko prikaže računalnik v njem, vendar tukaj ničesar ne sproži: to naredi samo neposredni klic API-ja. Vsaka potrjena sprememba dostopa, pregled deskriptorja in prehod življenjskega cikla, tudi izpraznitev, poveča tudi epoho povezave računalnika, zato njegovo naslednje kontrolno poizvedovanje — najkasneje po sekundi — ne uspe in zaustavi vse žive goste, preden se lahko znova poveže. Preklic je zahteva, ki je stroj ne sme ignorirati."
     }
   },
   "operating": {
-    "heading": "Upravljanje izvajalca",
+    "heading": "Upravljanje Nessie Computer",
     "health": {
       "heading": "Preverjanje, ali deluje",
-      "liveness": "Odgovor Nessie je živost. Demon podpiše srčni utrip, izvajalec, čigar zadnja overjena aktivnost je starejša od šestdeset sekund, pa je trajno označen kot brez povezave, preden ga je mogoče izpisati, izbrati ali mu poslati delo. Izvajalec, ki je prikazan kot na spletu, se je dokazal v zadnji minuti.",
-      "noEndpoint": "Na stroju ni končne točke za stanje — demon po zasnovi ne posluša na nobenih vratih, namenjenih upravljavcu. Na macOS in Linuxu vprašajte CLI neposredno:",
-      "where": "Na macOS status poroča o launchd agentu vsake ekipe. Ukaz systemctl je samo za Linux. V Windows je ikona v sistemski vrstici hitri odgovor, njen meni navede razlog, dnevnik storitve pa vsebuje podrobnosti. Na obeh platformah zavihek izvajalca <strong>Pregled</strong> v Nessie prikaže njegove odobrene profile, mejo podatkov, kdaj je bil nazadnje viden, in vsak čakajoč predlog lokalne politike, ki čaka na pregled."
+      "liveness": "Odgovor Nessieja je živost. Nessie Computer podpiše srčni utrip, računalnik, katerega zadnja overjena dejavnost je starejša od šestdeset sekund, pa je trajno označen kot brez povezave, preden ga je mogoče izpisati, izbrati ali mu poslati delo. Računalnik, ki je prikazan kot na spletu, se je dokazal v zadnji minuti.",
+      "noEndpoint": "Na stroju ni končne točke za stanje — Nessie Computer po zasnovi ne posluša na nobenih vratih, namenjenih upravljavcu. Na macOS in Linuxu vprašajte CLI neposredno:",
+      "where": "Na macOS stanje poroča o launchd agentu vsake ekipe. Ukaz systemctl je samo za Linux. V Windows je ikona v sistemski vrstici hitri odgovor, njen meni navede razlog, dnevnik storitve pa vsebuje podrobnosti. Na vseh platformah zavihek <strong>Overview</strong> računalnika v Nessieju prikaže, kaj dovoljuje, njegovo mejo podatkov in kdaj je bil nazadnje viden."
     },
     "logs": {
       "heading": "Dnevniki",
@@ -178,21 +178,21 @@
         "platform": "Platforma",
         "where": "Kje"
       },
-      "linux": "<linuxLog/>; demon nima lastne dnevniške datoteke",
-      "windows": "<windowsLog/>, ki ga odpre <strong>Odpri mapo dnevnikov</strong> v sistemski vrstici",
-      "refusals": "Vsaka zavrnitev, ki jo lahko oseba ukrepa, konča tukaj: nepodpisan ali spremenjen izvajalni paket, imenik stanja, ki se ne bi dal zavarovati, izvajalec, ki se ob zagonu ni zagnal. Nikoli tukaj ne konča izziv seznanitve, ključ ali izhod procesa otroka. Ni nastavitve ravni dnevnika, ki bi jo bilo treba dvigniti, ker ni nič bolj podrobnega, kar bi lahko vklopili.",
+      "linux": "<linuxLog/>; Nessie Computer nima lastne dnevniške datoteke",
+      "windows": "<windowsLog/>, ki ga odpre <strong>Settings › Help › Open logs folder</strong> v Nessie Computer",
+      "refusals": "Vsaka zavrnitev, ki jo lahko oseba ukrepa, konča tukaj: nepodpisan ali spremenjen izvajalni paket, imenik stanja, ki se ne bi dal zavarovati, ekipa, ki se ob zagonu ni zagnala. Nikoli tukaj ne konča kodo za seznanitev, ključ ali izhod procesa otroka. Ni nastavitve ravni dnevnika, ki bi jo bilo treba dvigniti, ker ni nič bolj podrobnega, kar bi lahko vklopili.",
       "mac": "CLI za Mac zapisuje dnevnik storitve vsake ekipe v <macLog/>."
     },
     "upgrading": {
       "heading": "Posodabljanje",
-      "body": "Posodobite CLI prek Homebrew, APT ali DNF in nato znova zaženite storitev vsake ekipe z <code>disable</code>, ki mu sledi <code>enable</code>. WinGet posodobi izvajalca za Windows. Neposredni namestitveni programi Nessie Desktop ponujajo podpisane posodobitve v aplikaciji; namestitve MSI in Debian uporabljajo svoj upravitelj paketov. Seznanitve in lokalna dovoljenja ostanejo ohranjena pri posodobitvah."
+      "body": "CLI posodobite prek Homebrew, APT ali DNF, nato pa znova zaženite storitev vsake ekipe z <code>disable</code>, ki mu sledi <code>enable</code>. WinGet posodobi Nessie Computer za Windows. Neposredni namestitveni programi Nessie Desktop ponujajo podpisane posodobitve v aplikaciji; namestitve MSI in Debian uporabljajo svoj upravitelj paketov. Povezane ekipe in lokalna dovoljenja ostanejo ohranjena pri posodobitvah."
     },
     "removing": {
       "heading": "Ustavitev in odstranitev",
-      "stopping": "Ustavitev je postopek, ki ga vodi demon sam, ne prisilna prekinitev. Prejme signal za zaključek, ustavi vse seje gosta, sprosti svoj zakup in izstopi. V Linuxu enota čaka petnajst sekund za proračun čiščenja desetih sekund in namenoma nikoli ne preide na nepreklicno prisilno prekinitev — ker demon, ubit sredi čiščenja, pusti mikro-VM in prekrivanje delovnega prostora brez procesa, ki bi ju očistil. Ustavitev, ki visi, je zato vidna v <code>systemctl --user status</code> in ni tiha, odločitev za prisilno prekinitev pa je izrecna človeška odločitev.",
+      "stopping": "Ustavitev je postopek, ki ga vodi sam Nessie Computer, ne prisilna prekinitev. Prejme signal za zaključek, ustavi vse seje gosta, sprosti svoj zakup in izstopi. V Linuxu enota čaka petnajst sekund za proračun čiščenja desetih sekund in namenoma nikoli ne preide na nepreklicno prisilno prekinitev — ker proces, ubit sredi čiščenja, pusti mikro-VM in prekrivanje delovnega prostora brez česar koli, kar bi ju očistilo. Ustavitev, ki visi, je zato vidna v <code>systemctl --user status</code> in ni tiha, odločitev za prisilno prekinitev pa je izrecna človeška odločitev.",
       "linux": "Za odstranitev paketa v Linuxu:",
-      "windows": "V Windows <code>msiexec /x</code> ustavi in odstrani storitev, njene vnose v registru in vnos za zagon v sistemski vrstici. Na obeh platformah ostane seznanjeno stanje namenoma: <linuxState/> v Linuxu in <windowsState/> v Windows. Seznanitev je ključ stroja in podpisana revizija politike, odstranitev programa pa ni zahteva za njuno uničenje; ponovna namestitev ju najde tam, kjer sta bila. Seznanitev pozabite tako, da mapo izbrišete ročno, izvajalca pa prekličete v Nessie, da ga končate z druge strani.",
-      "forget": "Sistemska vrstica v Windows in namizni pomočnik ponujata <strong>Pozabi seznanitev na tem računalniku</strong> kot polnovredno dejanje: ustavi lokalnega demona, odstrani ključ stroja in izbor mape ter po enem nativnem potrdilu trajno izbriše lokalne kopije osnutkov — pri tem pa pusti izvajalca na strežniku in njegovo revizijsko zgodovino, da jo lastnik obdrži ali prekliče."
+      "windows": "V Windows <code>msiexec /x</code> ustavi in odstrani storitev, njene vnose v registru in vnos za zagon. Na obeh platformah ostane stanje povezave namenoma: <linuxState/> v Linuxu in <windowsState/> v Windows. Povezava je ključ stroja in podpisana revizija politike, odstranitev programa pa ni zahteva za njuno uničenje; ponovna namestitev ju najde tam, kjer sta bila. Povezavo pozabite tako, da mapo izbrišete ročno, računalnik pa v Nessieju odklopite, da jo končate z druge strani.",
+      "forget": "Nessie Computer za vsako ekipo ponuja <strong>Disconnect</strong> kot polnovredno dejanje: ustavi delo te ekipe, odstrani ključ računalnika in izbor mape ter po enem potrdilu trajno izbriše lokalne kopije osnutkov — pri tem pa pusti zapis na strežniku in njegovo revizijsko zgodovino, da jo lastnik obdrži ali prekliče."
     },
     "failures": {
       "heading": "Pogoste napake",
@@ -202,24 +202,24 @@
       },
       "rows": [
         {
-          "symptom": "Izvajalec se seznani, vendar ponuja samo datotečne operacije",
+          "symptom": "Računalnik se poveže, vendar ponuja samo datotečne operacije",
           "meaning": "Gostitelj ni prijavil uporabnega peskovnika. V Linuxu preverite, ali lahko berete in pišete <code>/dev/kvm</code> in ali ste v skupini <code>kvm</code> — po dodajanju sebe se odjavite in znova prijavite. V Windows izdaja nima Hyper-V; to je lastnost izdaje, ne nastavitev."
         },
         {
-          "symptom": "Kontrole izvajalca popolnoma manjkajo",
+          "symptom": "Kontrole Nessie Computer popolnoma manjkajo",
           "meaning": "Gradnja ni preverljivo iz pričakovanega izdajatelja. V Linuxu mora biti izvajalni paket v lasti korena brez pravice pisanja za skupino ali vse; v Windows in macOS se podpis mora ujemati z izdajateljem ali ekipo, pripeto v gradnjo. Vsaka od teh zavrne z besedami in navede popravek, namesto da bi kontrole skrila."
         },
         {
-          "symptom": "Storitev teče, vendar ne zažene demona in zavrne vsak ukaz",
-          "meaning": "Nekaj v namestitvi je bilo zamenjano po pakiranju. To je namerno vedenje: pokvarjena namestitev odgovori z razlogom, namesto da izgine, saj bi ustavljena storitev povzročila, da ikona v sistemski vrstici navede napačen popravek."
+          "symptom": "Storitev teče, vendar ne zažene nobene ekipe in zavrne vsak ukaz",
+          "meaning": "Nekaj v namestitvi je bilo zamenjano po pakiranju. To je namerno vedenje: pokvarjena namestitev odgovori z razlogom, namesto da izgine, saj bi ustavljena storitev povzročila, da Nessie Computer navede napačen popravek."
         },
         {
           "symptom": "Zagon se konča z neznanim izidom",
-          "meaning": "Potrditev zaključka se je izgubila. Nessie ne bo poročal o rezultatu, ki ga ni prejel: ukaz je označen kot neznan, zagon gre na pot obnove, stranski učinek pa se ne ponovi. Pozno potrdilo od demona lahko nejasnost še vedno razreši."
+          "meaning": "Potrditev zaključka se je izgubila. Nessie ne bo poročal o rezultatu, ki ga ni prejel: ukaz je označen kot neznan, zagon gre na pot obnove, stranski učinek pa se ne ponovi. Pozno potrdilo od računalnika lahko nejasnost še vedno razreši."
         },
         {
           "symptom": "Operacija, ki je včeraj delovala, danes zavrnjena",
-          "meaning": "Vrata so se spremenila med vezavo in pošiljanjem, preverjanja pa se ponovijo na vsakem koraku: odvzeto dovoljenje, revizija deskriptorja, ki čaka na pregled, zožena lokalna politika, obseg, ki se ne ujema več z zagonom, ali preklic. Zavrnitev navede, kateri."
+          "meaning": "Vrata so se spremenila med vezavo in pošiljanjem, preverjanja pa se ponovijo na vsakem koraku: odvzeto dovoljenje, revizija deskriptorja, ki čaka na pregled, zožena lokalna politika, obseg, ki se ne ujema več z zagonom, začasna ustavitev na računalniku ali preklic. Zavrnitev navede, kateri."
         },
         {
           "symptom": "Agent zahteva brskalnik in mu je rečeno, da ne more",

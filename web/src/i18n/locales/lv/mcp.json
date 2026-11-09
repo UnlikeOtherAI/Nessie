@@ -46,7 +46,7 @@
     },
     "tools": {
       "heading": "Aģenta rīka piešķiršana",
-      "projection": "Servera pieslēgšana nevienam neatdod tā rīkus. Kad instance tiek uzstādīta, Nessie to pārbauda un projicē katru rīku, ko tā reklamē, rīku reģistrā — to, ko administrators rāda adresē <code>/admin/advanced/tools</code> — iebūvētie rīki, MCP rīki, paku rīki un executor rīki vienā sarakstā, katrs ar savu avotu un statusu.",
+      "projection": "Servera pieslēgšana nevienam neatdod tā rīkus. Kad instance tiek uzstādīta, Nessie to pārbauda un katru tās reklamēto rīku projicē rīku reģistrā — to, ko administrators rāda adresē <code>/admin/advanced/tools</code>: iebūvētie rīki, MCP rīki, paku rīki un datora rīki vienā sarakstā, katrs ar savu avotu un statusu.",
       "status": "Projicētajam rīkam ir viens no trim statusiem: <code>active</code>, <code>pending_review</code> vai <code>disabled</code>. Rīki no kopīgā apjoma uzstādījuma nonāk kā <code>pending_review</code>, un tie ir jāapstiprina šajā lapā, pirms aģents tos redz; rīki no jūsu paša <code>user</code> apjoma uzstādījuma ir uzreiz aktīvi, jo vienīgā persona, kas tiek pakļauta, esat jūs. Pārskatīšana ir atkārtota, nevis vienreizēja ceremonija: ja vēlāka pārbaude atklāj, ka rīka apraksts vai shēma ir novirzījusies, tas atgriežas <code>pending_review</code> un vairs netiek piedāvāts, kamēr kāds izmaiņas nepārbauda.",
       "whoMayCall": "To, kuri aģenti pēc tam drīkst izsaukt aktīvu rīku, nosaka divos veidos:",
       "callItems": [

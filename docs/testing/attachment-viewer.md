@@ -25,6 +25,13 @@ scroll geometry as canvases enter and leave the viewport. Zoomed pages
 scroll within the preview rather than widening the overlay or chat. Download
 errors remain visible and retryable from the same header button.
 
+Browser-local authored/generated files may supply `ViewableAttachment.localBlob`
+instead of a download route. The same viewer classifies their bytes, renders
+HTML/SVG as inert text, bounds text to 512 KiB, and sends downloads through
+`saveDownloadBlob` under the current team fence. Local previews do not make an
+attachment API request or expose Save to Docs. Their object URLs are revoked
+on close or replacement. Finance's authored originals use this byte owner.
+
 Run `pnpm --filter @nessie/admin test:e2e:attachment-viewer` locally and headless.
 The runner owns a fresh Vite server at this worktree's configured admin port,
 sets `NESSIE_ATTACHMENT_VIEWER_E2E_FIXTURE=1` to read workspace sources, and uses

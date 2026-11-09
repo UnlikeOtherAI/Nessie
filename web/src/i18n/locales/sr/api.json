@@ -1,7 +1,7 @@
 {
   "what": {
     "heading": "Šta je API",
-    "oneApi": "Nessie ima jedan HTTP API. Admin veb aplikacija, klijenti za macOS i iOS i udaljeni executor daemon su obični klijenti tog API-ja, i ništa što oni mogu da urade nije dostupno nijednim drugim putem. Reč je o JSON API-ju nad Fastify serverom, to nije GraphQL i nema poseban „javni“ podskup: skup mogućnosti koje pozivaju vaše skripte isti je onaj koji poziva i sam proizvod.",
+    "oneApi": "Nessie ima jedan HTTP API. Admin veb aplikacija, klijenti za macOS i iOS i Nessie Computer su obični klijenti tog API-ja, i ništa što oni mogu da urade nije dostupno nijednim drugim putem. Reč je o JSON API-ju nad Fastify serverom, to nije GraphQL i nema poseban „javni“ podskup: skup mogućnosti koje pozivaju vaše skripte isti je onaj koji poziva i sam proizvod.",
     "versioning": "Putanja nema segment za verziju. Sve rute nalaze se pod <code>/api</code>, osim dolazne MCP krajnje tačke <code>POST /mcp</code> i nekoliko dokumenata za otkrivanje pod <code>/.well-known/</code>. Kompatibilnost se održava tako što se polja samo dodaju, pa klijent koji ignoriše ono što ne prepoznaje nastavlja da radi."
   },
   "baseUrl": {
@@ -127,8 +127,8 @@
         "family": "Troškovi i potrošnja"
       },
       "executors": {
-        "covers": "Mašine na kojima agenti rade, njihova okruženja i kanal za uparivanje daemona.",
-        "family": "Executori"
+        "covers": "Računari na kojima agenti rade, njihova okruženja i kanal preko kojeg se Nessie Computer povezuje.",
+        "family": "Računari"
       },
       "health": {
         "covers": "Provera živosti i spremnosti, obe javne. <code>/api/health/ready</code> takođe proverava bazu podataka.",
@@ -151,7 +151,7 @@
         "family": "Projekti i table"
       },
       "runs": {
-        "covers": "Aktivna izvršavanja agenata: otkazivanje, nastavak, ponovno pokretanje, vezivanje za executor.",
+        "covers": "Aktivna izvršavanja agenata: otkazivanje, nastavak, ponovno pokretanje, vezivanje za računar.",
         "family": "Izvršavanja"
       },
       "search": {

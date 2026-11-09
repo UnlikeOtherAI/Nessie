@@ -2,6 +2,8 @@
 // that prefixes its members, and no key spelled as a literal at a call site —
 // are documented in src/lib/query-keys.ts and enforced by
 // test/query-key-invariants.test.ts.
+import type { UoaBillingCapability } from '@nessie/schemas'
+import type { BillingCustomerLocale } from '@unlikeotherai/billing-statement-protocol'
 
 /**
  * Roots only. The scoped keys are built in the billing facade, which owns the
@@ -13,6 +15,9 @@ export const billingKeys = {
   credits: ['uoa-billing-credits'] as const,
   recurringAddons: ['uoa-billing-recurring-addons'] as const,
   statement: ['uoa-billing-statement'] as const,
+  overview: ['uoa-billing-overview'] as const,
+  teamUsage: (scope: UoaBillingCapability['scope'] | undefined, locale: BillingCustomerLocale) =>
+    ['billing-team-usage', scope?.organisationId, scope?.teamId, scope?.userId, scope?.tokenVersion, locale] as const,
   purchaseStatus: ['uoa-billing-purchase-status'] as const,
   region: ['uoa-billing-region'] as const,
   creditBudgets: (scope: string) => ['uoa-credit-budgets', scope] as const,

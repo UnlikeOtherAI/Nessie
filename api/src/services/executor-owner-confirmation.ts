@@ -1,7 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { UoaOrgRequestDeps } from '@nessie/runtime'
 import { ExecutorError, EXECUTOR_ERROR_CODES, renewExecutorOwnerInTransaction } from '@nessie/executor-manage'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 import { UoaSessionIdentitySchema } from '@nessie/schemas'
 import { pairingAuthorityForActor } from './executor-pairing-identity.js'
 
@@ -26,13 +26,24 @@ const liveProof = async (db: Database, value: unknown): Promise<boolean> => {
  * Whether the computer's owner proof is missing or spent. Only a UOA-bound
  * organisation captures one; computers paired before capture existed have none.
  */
-export const executorOwnerConfirmationNeeded = async (db: Database, executor: OwnerProofRow): Promise<boolean> => {
+export const executorOwnerConfirmationNeeded = async (
+  db: Database, executor: OwnerProofRow, currentIdentity?: UoaSessionIdentity,
+): Promise<boolean> => {
   const organization = await db.organization.findUnique({ where: { id: executor.organizationId },
     select: { externalOrgId: true } })
   if (!organization?.externalOrgId) return false
   const original = executor.id ? await db.executorPrivateSessionOwner.findUnique({ where: { executorId: executor.id },
     select: { invalidatedAt: true } }) : null
-  return !original || Boolean(original.invalidatedAt) || !await liveProof(db, executor.pairingUoaIdentity)
+  if (!original || original.invalidatedAt || !await liveProof(db, executor.pairingUoaIdentity)) return true
+  const captured = UoaSessionIdentitySchema.safeParse(executor.pairingUoaIdentity)
+  // The request has already passed live UOA admission. A newer token epoch for
+  // this exact person/team invalidates the captured proof even before local expiry.
+  // This only exposes recovery; replacing the proof still requires the owner's act.
+  return Boolean(captured.success && currentIdentity && currentIdentity.tokenVersion !== null
+    && captured.data.subject === currentIdentity.subject
+    && captured.data.organizationId === currentIdentity.organizationId
+    && captured.data.teamId === currentIdentity.teamId
+    && captured.data.tokenVersion !== null && currentIdentity.tokenVersion > captured.data.tokenVersion)
 }
 
 /** Management detail exposes this state only to the stored pairing reference, never another administrator. */
@@ -42,14 +53,14 @@ export const executorOwnerConfirmationNeededForViewer = async (
   if (actor.actor.actorType !== 'user') return false
   const row = await db.executor.findFirst({ where: { id: executorId, organizationId: actor.tenant.organizationId,
     pairingOwnerUserId: actor.actor.actorId }, select: { id: true, organizationId: true, pairingUoaIdentity: true } })
-  return row ? executorOwnerConfirmationNeeded(db, row) : false
+  return row ? executorOwnerConfirmationNeeded(db, row, actor.actionContext.uoaIdentity) : false
 }
 
 /**
  * The pairing owner attaches their current original proof to a computer whose
  * captured proof is missing or spent. It is the owner's explicit act from a live
  * session, verified like a pairing claim, never a later login reused silently;
- * a live proof is never replaced, so delegations bound to it keep their source.
+ * a proof from the current UOA token epoch is never replaced, so delegations bound to it keep their source.
  */
 export const confirmExecutorOwner = async (
   prisma: PrismaClient, actor: AuthorizedActionContext, executorId: string, deps: UoaOrgRequestDeps = {},
@@ -63,6 +74,9 @@ export const confirmExecutorOwner = async (
     select: { externalOrgId: true } })
   if (organization?.externalOrgId === null && !actor.actionContext.uoaIdentity) {
     await prisma.$transaction(tx => renewExecutorOwnerInTransaction(tx, actor, executorId))
+    return { confirmed: true }
+  }
+  if (!await executorOwnerConfirmationNeeded(prisma, executor, actor.actionContext.uoaIdentity)) {
     return { confirmed: true }
   }
   const identity = actor.actionContext.uoaIdentity

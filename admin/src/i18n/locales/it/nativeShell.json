@@ -5,12 +5,26 @@
     "retry": "Riprova"
   },
   "adminUpdate": {
+    "currentVersion": "Versione attuale",
+    "newVersion": "Nuova versione",
+    "earlierVersion": "Versione precedente",
+    "apiFailure": "Non è stato possibile caricare alcuni contenuti. È disponibile una versione più recente di Nessie. Aggiorna ricarica Nessie. «Non ora» mantiene la versione attuale.",
     "title": "Aggiornare Nessie?",
-    "description": "È disponibile una nuova versione. L’aggiornamento ricarica Nessie. Annulla mantiene la versione attuale.",
+    "description": "È disponibile una nuova versione. Aggiorna ricarica Nessie. «Non ora» mantiene la versione attuale.",
     "update": "Aggiorna",
-    "cancel": "Annulla",
     "updating": "Aggiornamento…",
-    "failed": "Impossibile completare l’aggiornamento. La versione attuale è ancora disponibile. Riprova."
+    "failed": "L’aggiornamento non è stato completato. La versione attuale non è cambiata. Riprova oppure scegli Non ora per continuare a usarla.",
+    "notNow": "Non ora",
+    "showReleaseNotes": "Mostra le note di rilascio",
+    "hideReleaseNotes": "Nascondi le note di rilascio",
+    "releaseNotes": "Note di rilascio",
+    "notesEnglish": "Le note di rilascio sono scritte in inglese.",
+    "notesLoading": "Caricamento delle note di rilascio…",
+    "notesFailed": "Non è stato possibile caricare le note di rilascio. Riprova.",
+    "notesEmpty": "Non ci sono nuove note per questo aggiornamento.",
+    "notesUnavailable": "Le note di rilascio non sono disponibili per questa versione.",
+    "notesRetry": "Riprova",
+    "notesMore": "Carica altre"
   },
   "desktopUpdate": {
     "title": "Aggiornare Nessie?",

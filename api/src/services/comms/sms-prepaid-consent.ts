@@ -15,10 +15,10 @@ export const SmsPrepaidConsentSchema = z.object({ revision: z.number().int().non
 /** Selected-team consent uses its signed member subject and the existing UOA prepaid account. */
 export const setSmsPrepaidConsent = async (prisma: PrismaClient, actor: AuthorizedActionContext,
   numberId: string, teamId: string, raw: z.infer<typeof SmsPrepaidConsentSchema>, ports: {
-    assuranceResolver?: UoaAssuranceResolver
+    assuranceResolver: UoaAssuranceResolver
     billing?: Pick<ReturnType<typeof createUoaSmsBilling>, 'subject' | 'standingHold' | 'grant'>
     machine?: Pick<NonNullable<ReturnType<typeof createUoaSmsRuntime>>, 'revokeGrant' | 'retireStanding'>
-  } = {}) => {
+  }) => {
   const input = SmsPrepaidConsentSchema.parse(raw)
   if (actor.tenant.teamId !== teamId) throw new SmsDomainError('PREPAID_SCOPE_CHANGED')
   const machine = ports.machine ?? createUoaSmsRuntime()
@@ -28,7 +28,8 @@ export const setSmsPrepaidConsent = async (prisma: PrismaClient, actor: Authoriz
     actor.tenant.organizationId)
   const fingerprint = createHash('sha256').update(stableStringify({ ...input, numberId, teamId })).digest('hex')
   const operation = await prisma.$transaction(async (tx) => {
-    const permission = await resolveSelectedTeamManagement(prisma, actor)
+    const permission = await resolveSelectedTeamManagement(prisma, actor,
+      { assuranceResolver: ports.assuranceResolver })
     if (!permission.isTeamMember || !permission.canManageTeam || permission.teamId !== teamId) {
       throw new SmsDomainError('FORBIDDEN', 403)
     }
@@ -70,7 +71,8 @@ export const setSmsPrepaidConsent = async (prisma: PrismaClient, actor: Authoriz
   const changed = await prisma.$transaction(async (tx) => {
     await lockSmsNumber(tx, numberId)
     const current = await tx.smsOperation.findUniqueOrThrow({ where: { id: operation.id } })
-    const permission = await resolveSelectedTeamManagement(prisma, actor)
+    const permission = await resolveSelectedTeamManagement(prisma, actor,
+      { assuranceResolver: ports.assuranceResolver })
     const allocation = await tx.smsAllocation.findFirst({ where: { id: frozen.allocationId, endedAt: null } })
     const delegate = frozen.delegateId ? await tx.commsEndpointAgentAccess.findUnique({
       where: { id: frozen.delegateId } }) : null

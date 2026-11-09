@@ -1,10 +1,10 @@
 {
-  "intro": "Executor připojuje počítač, který ovládáte, k Nessie. Nainstalujte jej pod účtem operačního systému, jehož soubory a programy má používat. Nepotřebujete Node.js ani zdrojový kód.",
+  "intro": "Nessie Computer připojuje počítač, který ovládáte, k Nessie. Nainstalujte jej pod účtem operačního systému, jehož soubory a programy má používat. Nepotřebujete Node.js ani zdrojový kód.",
   "macos": {
     "heading": "macOS",
     "cli": "CLI vyžaduje macOS 15 nebo novější na Apple Silicon:",
-    "apps": "Pro celou desktopovou aplikaci Nessie, nebo pro samostatný executor s jeho místním oknem oprávnění:",
-    "choose": "Zvolte rozhraní, které chcete používat. Pro každé párování spusťte jeden supervizor. V aplikaci executoru řídí automatické spouštění při přihlášení volba <strong>Nastavení → Otevřít Nessie Executor při mém přihlášení</strong>."
+    "apps": "Pro celou desktopovou aplikaci Nessie, nebo pro samotný Nessie Computer:",
+    "choose": "Zvolte rozhraní, které chcete používat. V Nessie Computer řídí automatické spouštění při přihlášení volba <strong>Nastavení → Otevřít Nessie Computer při přihlášení</strong>."
   },
   "debian": {
     "heading": "Debian a Ubuntu",
@@ -16,32 +16,32 @@
     "services": "Linuxové služby na pozadí vyžadují systemd. Balíčky obsahují běhové prostředí; APT nebo DNF nainstaluje Git a tmux jako závislosti."
   },
   "windows": {
-    "heading": "Executor pro Windows",
-    "intro": "Nainstalujte podepsaný samostatný executor pomocí WinGet:",
-    "open": "Otevřete <strong>Nessie Executor</strong> z nabídky Start nebo z oblasti oznámení. Nová připojení týmů běží pod vaším přihlášeným účtem Windows. Instalátor dodává také nezávislý supervizor služby s vlastním účtem služby. Interaktivní terminálové programy běží jen v připojení v uživatelské relaci, kde jsou k dispozici jejich přihlašovací údaje."
+    "heading": "Nessie Computer pro Windows",
+    "intro": "Nainstalujte podepsaný Nessie Computer pomocí WinGet:",
+    "open": "Otevřete <strong>Nessie Computer</strong> z nabídky Start nebo z oblasti oznámení. Připojené týmy běží pod vaším přihlášeným účtem Windows. Interaktivní terminálové programy běží jen ve vaší vlastní relaci, kde jsou k dispozici jejich přihlašovací údaje."
   },
   "pair": {
-    "heading": "Spárování týmu",
-    "intro": "Spusťte CLI pod svým běžným účtem, bez sudo:",
-    "ownServer": "Pro vlastní server Nessie nahraďte <code>nessie</code> jeho HTTPS adresou API. Tlačítko <strong>Přidat tým</strong> v desktopovém executoru spustí stejný postup.",
+    "heading": "Připojit tým",
+    "intro": "V Nessie Computer zvolte <strong>Připojit tým</strong>. Na příkazovém řádku jej spusťte pod svým běžným účtem, bez sudo:",
+    "ownServer": "Pro vlastní server Nessie vaší organizace nahraďte <code>nessie</code> jeho HTTPS adresou API; v aplikaci zvolte <strong>Použít vlastní server Nessie vaší organizace</strong>.",
     "steps": [
-      "Zkopírujte osmimístný kód zobrazený na počítači.",
-      "V Nessie otevřete <strong>Správa › Počítače › Přidat počítač</strong>. Vložte kód, vyberte organizaci, tým a rozsah přístupu a zkontrolujte otisk.",
-      "Na počítači potvrďte uvedenou organizaci a tým.",
-      "Zkontrolujte, že je executor online, prohlédněte si jeho schopnosti v Nessie a udělte záměrným agentům přístup."
+      "Nessie Computer hned zobrazí osmimístný párovací kód.",
+      "Stiskněte <strong>Otevřít Nessie a dokončit</strong>, nebo v Nessie otevřete <strong>Admin › Počítače › Přidat počítač</strong> a zadejte kód.",
+      "Nessie zobrazí název a systém počítače. Pokud je váš, stiskněte <strong>Připojit</strong>.",
+      "Ověřte, že je počítač online, a na jeho stránce pak zvolte, které agenty a osoby ho smějí používat."
     ],
-    "another": "Kódy platí deset minut a fungují jen jednou. Pro spárování dalšího týmu opakujte <code>login</code> nebo <strong>Přidat tým</strong>. Každé připojení má vlastní strojový klíč, složky, pravidla příkazů a spouštěcí službu.",
-    "permissions": "Všechny příkazy jsou ve výchozím nastavení povoleny, s výhradou strukturálních bezpečnostních kontrol; místní seznam zakázaných má přednost před seznamem povolených. Oprávnění ke složkám a příkazům jsou uložena pouze na tomto počítači a nelze je měnit přes Nessie. Nessie řídí, které osoby a agenti smějí připojení v rámci svého týmu používat. Před změnou oprávnění zastavte místní démon a pak jej spusťte znovu.",
-    "terminal": "Agenti mohou také spustit Codex, Gemini, Claude, shell nebo jakýkoli jiný nainstalovaný program v interaktivním terminálu na tomto počítači, pokud to dovolují tato pravidla příkazů; nic dalšího nastaveno není. Takové programy musí být už nainstalované a přihlášené pod stejným účtem a macOS a Linux potřebují tmux. Terminálový program má přístup účtu operačního systému a jeho složka není sandbox. Sandboxovaný <code>command.run</code> navíc vyžaduje <executors>běhové prostředí hosta</executors>."
+    "another": "Kódy platí deset minut a fungují jen jednou. Pro připojení dalšího týmu zvolte znovu <strong>Připojit tým</strong>, nebo opakujte <code>login</code>. Každý tým má vlastní klíč počítače, vlastní složky, pravidla programů a vlastní službu spouštění.",
+    "permissions": "Nový tým může spouštět aplikace z UnlikeOtherAI, Claude Code, Codex a T3 Code; každý jiný program se nejdřív zeptá na počítači, kde odpovíte volbou Allow once, Always allow nebo Don’t allow. Každá místní aplikace nainstalovaná na počítači je použitelná, pokud ji nevypnete. Složky, programy, weby a místní aplikace se nastavují jen na tomto počítači, pod Access, a Nessie je změnit nemůže. Nessie rozhoduje, které osoby a agenti v týmu ho smějí používat. Změny platí okamžitě, bez restartu.",
+    "terminal": "Agenti mohou také spustit Codex, Claude Code, shell nebo jakýkoli jiný nainstalovaný program v interaktivním terminálu na tomto počítači, pokud to dovolují pravidla programů. Takové programy musí být už nainstalované a přihlášené pod stejným účtem a macOS a Linux potřebují tmux. Terminálový program má přístup účtu operačního systému a jeho složka není sandbox. Sandboxovaný <code>command.run</code> navíc vyžaduje <executors>běhové prostředí hosta</executors>."
   },
   "startup": {
     "heading": "Spuštění, stav a aktualizace",
-    "autostart": "Interaktivní <code>login</code> zapne automatické spouštění, jakmile potvrdíte párování. Na macOS agent launchd spustí daný tým při vašem přihlášení. Na Linuxu služba systemd pro uživatele a funkce lingering udrží připojení i přes odhlášení a restart.",
-    "foreground": "<code>disable</code> zastaví službu, aniž by smazal její párování a oprávnění. U relace na popředí nejdřív vypněte její službu a pak použijte <daemonCommand/>. Párování vytvořená s explicitním <code>--state-dir</code> běží pod dohledem na popředí.",
+    "autostart": "Interaktivní <code>login</code> zapne automatické spouštění, jakmile je tým připojen. Na macOS agent launchd spustí tento tým při vašem přihlášení. Na Linuxu služba systemd pro uživatele a funkce lingering udrží připojení i přes odhlášení a restart. <strong>Pozastavit</strong> zastaví používání počítače agenty, dokud jej znovu nespustíte, a zůstane pozastavený i přes restarty.",
+    "foreground": "<code>disable</code> zastaví službu, aniž by odstranil tým nebo jeho oprávnění. U relace na popředí nejdřív vypněte její službu a pak použijte <daemonCommand/>. Týmy připojené s explicitním <code>--state-dir</code> běží na popředí.",
     "logs": "Logy CLI na macOS jsou v <macLog/>. Logy Linuxu jsou dostupné přes <linuxLog/>.",
     "upgrade": "Aktualizujte pomocí svého správce balíčků:",
-    "windowsUpgrade": "Na Windows použijte <wingetUpgrade/>. Po aktualizaci restartujte každou službu CLI příkazem <code>disable</code> a poté <code>enable</code>. Klíče párování CLI a místní oprávnění jsou uloženy v <stateDir/>. Desktopové aplikace si drží stav v adresáři dat aplikací daného účtu. Obojí je mimo nainstalovaný balíček, takže aktualizace je zachovají.",
-    "remove": "Software odstraníte tak, že vypnete každou službu CLI nebo v aplikaci vypnete nastavení přihlášení a aplikaci ukončíte, a pak ji odinstalujete stejným správcem balíčků. Odinstalace zachová stav párování. Chcete-li přístup zrušit, v Nessie <strong>Odpojte</strong> nebo <strong>Smažte</strong> executor; samotné smazání místních souborů serverový záznam nezruší.",
+    "windowsUpgrade": "Na Windows použijte <wingetUpgrade/>. Po aktualizaci restartujte každou službu CLI příkazem <code>disable</code> a poté <code>enable</code>. Klíče počítače pro CLI a místní oprávnění jsou uloženy v <stateDir/>. Desktopové aplikace si drží stav v adresáři dat aplikací daného účtu. Obojí je mimo nainstalovaný balíček, takže aktualizace je zachovají.",
+    "remove": "Software odstraníte tak, že vypnete každou službu CLI nebo vypnete v aplikaci nastavení přihlášení a aplikaci ukončíte, a pak ji odinstalujete stejným správcem balíčků. Odinstalace zachová místní stav připojení. Chcete-li zrušit přístup, v Nessie <strong>Odpojte</strong> nebo <strong>Smažte</strong> počítač; samotné smazání místních souborů serverový záznam nezruší.",
     "details": "Podrobnosti o místní konfiguraci najdete v <executors>místních ovládacích prvcích</executors>."
   }
 }

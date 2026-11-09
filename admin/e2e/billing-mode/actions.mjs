@@ -1,15 +1,18 @@
 import assert from 'node:assert/strict'
 import { resolve } from 'node:path'
+import { readFile, writeFile } from 'node:fs/promises'
 import { fixtureContext } from '../billing-recovery/fixture.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 
 const copy = 'Tyto možnosti platby už nejsou platné. Zkontrolujte aktualizované možnosti a zkuste to znovu.'
 const enable = (action) => Object.assign(action, { enabled: true, disabled_reason: null })
+const activeAutomatic = JSON.parse(await readFile(new URL(
+  '../../../packages/billing-statement-protocol/fixtures/billing-credits-v1.example.json', import.meta.url))).automatic_top_up
 
 export const verifyActionFlows = async ({ browser, before, output, report }) => {
   for (const [device, width] of [['desktop', 1280], ['phone', 390]]) {
     for (const name of ['setup', 'update', 'disable', 'recover', 'addon-subscribe', 'addon-cancel',
-      'upgrade-summary', 'upgrade-fixed-seats', 'upgrade-statement', 'portal', 'cancel']) {
+      'upgrade-summary', 'upgrade-fixed-seats', 'portal', 'cancel']) {
       // Before evidence covers only the distinct rendered refusal surfaces.
       const capture = ['setup', 'addon-subscribe', 'upgrade-summary', 'portal'].includes(name)
       if (before && !capture) continue
@@ -17,6 +20,7 @@ export const verifyActionFlows = async ({ browser, before, output, report }) => 
       const errors = []
       page.on('pageerror', (error) => errors.push(String(error)))
       const automatic = state.credits.automatic_top_up
+      if (['update', 'disable', 'recover'].includes(name)) Object.assign(automatic, structuredClone(activeAutomatic))
       const option = automatic.options[0]
       const addon = state.addons.offers[0]
       let source
@@ -28,9 +32,6 @@ export const verifyActionFlows = async ({ browser, before, output, report }) => 
           source = option[`${name === 'setup' ? 'setup' : 'update'}_action`]
           path = `/api/billing/credits/auto-top-up/options/${option.setup_action.request.body.option_id}/${name === 'setup' ? 'setup' : 'select'}`
         } else {
-          if (name === 'disable') automatic.disable_action = { ...structuredClone(automatic.recover_action),
-            id: 'auto_top_up_disable', kind: 'mutation', label: 'Zastavit automatické dobíjení',
-            request: { ...automatic.recover_action.request, path: '/billing/v1/credits/auto-top-up/disable' } }
           source = automatic[`${name}_action`]
           path = `/api/billing/credits/auto-top-up/${name}`
         }
@@ -67,10 +68,9 @@ export const verifyActionFlows = async ({ browser, before, output, report }) => 
         await page.goto(`${ADMIN_URL}/admin/billing`, { timeout: 300_000 })
         await page.getByTestId('remaining-credits').waitFor()
         if (['setup', 'update', 'disable', 'recover'].includes(name)) {
-          await page.getByRole('button', { name: 'Automatické dobíjení · Vypnuto', exact: false }).click()
+          await page.getByRole('button', { name: 'Automatické dobíjení', exact: true }).click()
           button = page.getByRole('dialog').getByRole('button', { name: source.label, exact: true })
-        } else if (['upgrade-statement', 'portal', 'cancel'].includes(name)) {
-          await page.getByRole('button', { name: 'Zobrazit výpis', exact: true }).click()
+        } else if (['portal', 'cancel'].includes(name)) {
           button = page.getByTestId(`uoa-billing-action-${source.id}`)
         } else button = page.getByRole('button', { name: source.label, exact: true })
         if (name === 'upgrade-fixed-seats') await page.getByRole('spinbutton').fill('12')
@@ -91,6 +91,18 @@ export const verifyActionFlows = async ({ browser, before, output, report }) => 
           // Hosted and consent mutations can succeed after a deliberate new click.
           if (!['addon-cancel', 'cancel'].includes(name)) {
             refusal = false
+            source.request.body.billing_context = `refreshed:${name}`
+            if (['setup', 'update', 'disable', 'recover'].includes(name)) {
+              await page.getByRole('button', { name: 'Zkontrolovat aktuální možnosti', exact: true }).click()
+            }
+            // A fresh display is a new choice; a refused open dialog never
+            // substitutes current source context into its original click.
+            await page.reload()
+            await page.getByTestId('remaining-credits').waitFor()
+            if (['setup', 'update', 'disable', 'recover'].includes(name)) {
+              await page.getByRole('button', { name: 'Automatické dobíjení', exact: true }).click()
+            }
+            if (name === 'upgrade-fixed-seats') await page.getByRole('spinbutton').fill('12')
             const response = page.waitForResponse((response) => new URL(response.url()).pathname === path)
             await button.click()
             await response
@@ -98,9 +110,17 @@ export const verifyActionFlows = async ({ browser, before, output, report }) => 
               await page.waitForFunction(() => window.__billingOpened.length > 0)
             }
             assert.equal(posts.length, 2)
+            assert.equal(posts[1].billing_context, `refreshed:${name}`)
           }
         }
         report.push({ device, case: name, status: before ? 'captured' : 'passed' })
+      } catch (error) {
+        await writeFile(resolve(output, `failure-${device}-${name}.txt`), JSON.stringify({
+          url: page.url(), body: await page.locator('body').innerText(), posts, errors,
+          billingRequests: state.billingRequests.map((url) => url.pathname),
+        }, null, 2))
+        await page.screenshot({ path: resolve(output, `failure-${device}-${name}.png`), fullPage: true })
+        throw error
       } finally { await context.close() }
     }
   }

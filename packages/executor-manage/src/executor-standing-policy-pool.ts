@@ -13,7 +13,7 @@ import {
 
 import { reportedExecutorCodingSessions } from './executor-coding-session-closes.js'
 import { executorCodingSessionOwnerKey } from './executor-coding-session-owner.js'
-import { executorHeartbeatCutoff } from './executor-liveness.js'
+import { executorTakesWork } from './executor-liveness.js'
 import {
   queuedTicketWorkOutranks,
   renumberTicketWorkQueueInTransaction,
@@ -168,11 +168,10 @@ const machineState = async (
 ): Promise<TicketWorkMachineState> => {
   const executor = await tx.executor.findUnique({
     where: { id: input.executorId },
-    select: { lastSeenAt: true, localMcp: true, removedAt: true, status: true },
+    select: { lastSeenAt: true, localMcp: true, ownerPausedAt: true, removedAt: true, status: true },
   })
   if (!executor || executor.removedAt || executor.status === 'revoked') return 'gone'
-  if (executor.status !== 'online' || !executor.lastSeenAt
-    || executor.lastSeenAt < executorHeartbeatCutoff(input.now)) return 'offline'
+  if (!executorTakesWork(executor, input.now)) return 'offline'
   const held = await tx.agentTicketWork.count({
     where: {
       executorId: input.executorId,
@@ -233,10 +232,9 @@ export const standingPolicyPoolReason = async (
   const now = input.now ?? new Date()
   const pool = await tx.executorStandingPolicyExecutor.findMany({
     where: { policyId: input.policyId },
-    select: { executor: { select: { lastSeenAt: true, removedAt: true, status: true } } },
+    select: { executor: { select: { lastSeenAt: true, ownerPausedAt: true, removedAt: true, status: true } } },
   })
-  const online = pool.some(({ executor }) => !executor.removedAt && executor.status === 'online'
-    && executor.lastSeenAt !== null && executor.lastSeenAt >= executorHeartbeatCutoff(now))
+  const online = pool.some(({ executor }) => executorTakesWork(executor, now))
   return online ? 'queued_no_free_machine' : 'queued_machines_offline'
 }
 

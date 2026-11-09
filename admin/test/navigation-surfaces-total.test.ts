@@ -65,7 +65,7 @@ test('only sign-in, recipient pages, not-found and standalone windows live outsi
     [
       '*', '/bootstrap', '/contact/:formId', '/contact/:formId/:outcome', '/documents/:spaceId/:pageId', '/login',
       '/newsletter/subscribe/:formId', '/newsletter/subscribe/:formId/:outcome', '/newsletter/unsubscribe/:token',
-      '/site-agent/embed/:publicId', '/site-agent/sign-in/:publicId',
+      '/site-agent/embed/:publicId', '/site-agent/sign-in/:publicId', '/team-archived',
     ],
   )
   // They are outside deliberately: no section, no depth, no Back.
@@ -89,7 +89,7 @@ test('a redirect route is listed but never classifies a screen', () => {
   )
   for (const retired of [
     '/work', '/chats', '/workflows', '/settings/tools', '/settings/account', '/agents', '/agents/a1',
-    '/apps', '/tokens', '/audit', '/policy', '/ops', '/ops/usage', '/settings/members',
+    '/admin/advanced/danger', '/apps', '/tokens', '/audit', '/policy', '/ops', '/ops/usage', '/settings/members',
   ]) {
     assert.equal(matchSurface(retired), null, retired)
   }

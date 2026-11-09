@@ -30,13 +30,29 @@ const walk = (dir: string): string[] =>
     return statSync(path).isDirectory() ? walk(path) : [path]
   })
 
-// A file sends `/org/me` when it passes the path to the two UOA request
-// helpers or builds it into a fetch URL template. A comment that merely
-// mentions `/org/me` matches none of these shapes.
+// Only the exact /org/me endpoint is a coalesced read. Child routes can issue
+// credentials or mutate state and must keep their own request semantics.
 const sendsOrgMeRead = (source: string): boolean =>
-  /requestUoaOrganization\([\s\S]{0,200}?\/org\/me/.test(source)
-  || /rosterRequest\([\s\S]{0,200}?\/org\/me/.test(source)
-  || /`\$\{[^`]*\/org\/me/.test(source)
+  /requestUoaOrganization\([\s\S]{0,200}?(['"])\/org\/me(?:[?#][^'"]*)?\1/.test(source)
+  || /rosterRequest\([\s\S]{0,200}?(['"])\/org\/me(?:[?#][^'"]*)?\1/.test(source)
+  || /`\$\{[^`]*\/org\/me(?:[?#][^`]*)?`/.test(source)
+
+test('the reader guard matches the exact endpoint and excludes credential-issuing child routes', () => {
+  for (const source of [
+    'requestUoaOrganization(settings, "/org/me", { method: "GET" })',
+    "requestUoaOrganization(settings, '/org/me?domain=app', { method: 'GET' })",
+    'rosterRequest(settings, "/org/me", token)',
+    'fetch(`${base}/org/me`)',
+    'fetch(`${base}/org/me?domain=${domain}`)',
+  ]) assert.equal(sendsOrgMeRead(source), true, source)
+  for (const source of [
+    'requestUoaOrganization(settings, "/org/me/kelpie/session", { method: "POST" })',
+    'rosterRequest(settings, "/org/me/members", token)',
+    'fetch(`${base}/org/member`)',
+    'fetch(`${base}/org/me/kelpie/session`)',
+    '// A comment mentions /org/me without making a request.',
+  ]) assert.equal(sendsOrgMeRead(source), false, source)
+})
 
 const ALLOWED_READERS: Record<string, string> = {
   'api/src/services/executor-pairing-identity.ts':

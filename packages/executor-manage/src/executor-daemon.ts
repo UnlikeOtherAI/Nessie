@@ -144,6 +144,8 @@ export const reportExecutorHeartbeat = async (
     monitorVersion?: 1
     software?: ExecutorSoftwareStatus
     localMcp?: ExecutorLocalMcpReport
+    /** Present, and true, exactly while the owner has paused this team on the computer. */
+    ownerPaused?: true
     observedAt: string
     signature: string
   },
@@ -183,6 +185,8 @@ export const reportExecutorHeartbeat = async (
         observedAt: input.observedAt,
         ...(input.monitor === undefined ? {} : { monitor: input.monitor }),
         ...(input.monitorVersion === undefined ? {} : { monitorVersion: input.monitorVersion }),
+        // Absent while not paused, so an unpaused daemon signs what an older one did.
+        ...(input.ownerPaused === undefined ? {} : { ownerPaused: input.ownerPaused }),
         ...(input.software === undefined ? {} : { software: input.software }),
       },
       input.signature,
@@ -212,6 +216,11 @@ export const reportExecutorHeartbeat = async (
               localMcp: withLastKnownCodingSessions(previousLocalMcp, input.localMcp),
               localMcpObservedAt: observedAt,
             }),
+        // Every heartbeat states the owner's pause: present means paused (since
+        // the first report that said so), absent means not. Nessie routes
+        // nothing to a paused computer (`owner_paused`) and shows it as
+        // "Paused on the computer"; the status stays the computer's presence.
+        ownerPausedAt: input.ownerPaused === true ? executor.ownerPausedAt ?? observedAt : null,
         status: executor.status === 'offline' ? 'online' : executor.status,
         statusDetail: executor.status === 'offline'
           ? 'Authenticated executor daemon connected.'

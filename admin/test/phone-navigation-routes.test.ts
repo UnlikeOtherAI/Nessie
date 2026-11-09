@@ -274,17 +274,14 @@ test('a board’s settings return to wherever they were opened from', () => {
   assert.deepEqual(resolvePhoneNavigationBackAction(boardSettings, null), { mode: 'replace', to: settings })
 })
 
-test('admin: /admin depth0 and every admin page depth1 under it', () => {
+test('ordinary Admin homes keep depth1 and return to Admin', () => {
   assert.equal(getPhoneNavigationScreen('/admin')?.depth, 0)
   assert.equal(isPhoneTabRoot('/admin'), true)
   for (const pathname of [
     '/admin/agents', '/admin/apps', '/admin/computers', '/admin/automations',
     '/admin/people', '/admin/teams', '/admin/organisation', '/admin/models', '/admin/connections',
     '/admin/keys', '/admin/usage', '/admin/billing', '/admin/security',
-    '/admin/advanced/tools', '/admin/advanced/access-rules', '/admin/advanced/pricing',
-    '/admin/advanced/model-levels',
-    '/admin/advanced/telemetry', '/admin/advanced/health', '/admin/advanced/push',
-    '/admin/advanced/debug',
+    '/admin/advanced/tools',
   ]) {
     assert.equal(getPhoneNavigationScreen(pathname)?.depth, 1, pathname)
     assert.equal(getPhoneNavigationScreen(pathname)?.section, 'admin', pathname)

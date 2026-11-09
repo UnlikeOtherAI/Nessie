@@ -219,6 +219,7 @@ export const resolveExecutorAvailabilityCandidates = async (
       const decision = resolveExecutorAvailability({
         descriptorApproved: latest?.reviewStatus === 'active' && Boolean(descriptor?.success),
         executorStatus: executor.status,
+        ownerPaused: executor.ownerPausedAt !== null,
         localPolicyAllows: Boolean(descriptor?.success
           && descriptor.data.operationKeys.includes(operationKey)),
         logicalToolAllowed: policy[logicalTools.get(operationKey) ?? ''] === true,

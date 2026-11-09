@@ -1,3 +1,4 @@
+import { organisationOverview } from './uoa-billing-organisation-fixtures.js'
 import assert from 'node:assert/strict'
 import {
   createPublicKey,
@@ -141,8 +142,8 @@ test('proxies only the frozen enabled action and preserves its UOA body', async 
           body: JSON.parse(String(init?.body)) as unknown,
           path,
         })
-        if (path === '/billing/v2/customer-statement') {
-          return new Response(JSON.stringify(statement))
+        if (path === '/billing/v1/organisation/overview') {
+          return new Response(JSON.stringify(organisationOverview({ statement })))
         }
         return new Response(JSON.stringify({
           checkout_session_id: 'cs_test_nessie',
@@ -159,9 +160,9 @@ test('proxies only the frozen enabled action and preserves its UOA body', async 
   })
   assert.deepEqual(requests, [
     {
-      audience: 'https://1.1.1.1/billing/v2/customer-statement',
+      audience: 'https://1.1.1.1/billing/v1/organisation/overview',
       body: subjectBody,
-      path: '/billing/v2/customer-statement',
+      path: '/billing/v1/organisation/overview',
     },
     {
       // The frozen action's relay is asserted for its own endpoint.
@@ -252,8 +253,8 @@ test('renders cancellation choices from UOA and sends only opaque confirmation',
       fetchImpl: (async (input) => {
         const path = new URL(input.toString()).pathname
         return new Response(JSON.stringify(
-          path === '/billing/v2/customer-statement'
-            ? cancellable
+          path === '/billing/v1/organisation/overview'
+            ? organisationOverview({ statement: cancellable })
             : preview,
         ))
       }) as typeof fetch,
@@ -319,7 +320,7 @@ test('rejects path drift, team drift, and cross-tenant statements', async () => 
       {
         env,
         fetchImpl: (async () =>
-          new Response(JSON.stringify({
+          new Response(JSON.stringify(organisationOverview({ statement: {
             ...statement,
             actions: statement.actions.map((action) =>
               action.id === 'upgrade'
@@ -331,7 +332,7 @@ test('rejects path drift, team drift, and cross-tenant statements', async () => 
                     },
                   }
                 : action),
-          }))) as typeof fetch,
+          } })))) as typeof fetch,
       },
     ),
     (error: unknown) =>

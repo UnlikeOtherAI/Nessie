@@ -3,6 +3,7 @@
   "titlePersonal": "Ihre Computer",
   "description": "Ihre eigenen Macs, PCs und Linux-Rechner mit installiertem Nessie Computer, auf denen Agenten arbeiten dürfen.",
   "appName": "Nessie Computer",
+  "openApp": "Nessie Computer öffnen",
   "addComputer": "Computer hinzufügen",
   "connectThisComputer": "Diesen Computer verbinden",
   "sessions": "Sitzungen",
@@ -42,6 +43,10 @@
     "error": {
       "label": "Problem",
       "title": "Er hat ein Problem gemeldet. Öffnen Sie ihn, um zu sehen, was passiert ist."
+    },
+    "ownerPaused": {
+      "label": "Auf dem Computer pausiert",
+      "title": "Der Besitzer hat ihn in Nessie Computer pausiert. Die Arbeit wartet, bis er ihn dort fortsetzt."
     }
   },
   "ago": {
@@ -70,14 +75,14 @@
       "title": "Was Agenten auf einem Computer tun können",
       "read": "Dateien in den Ordnern lesen, die Sie freigeben",
       "edit": "Eine Kopie eines Ordners bearbeiten, die Sie genehmigen, bevor sich die echten Dateien ändern",
-      "run": "Die Programme ausführen, die Sie erlauben",
+      "run": "Apps von UnlikeOtherAI, Claude Code, Codex und T3 Code ausführen; bei jedem anderen Programm fragt er Sie zuerst",
       "browse": "Die Websites, die Sie erlauben, in einem eigenen Browser nutzen",
       "code": "Programmierassistenten (Claude Code, Codex) ausführen, denen Sie zusehen können",
-      "apps": "Apps auf diesem Computer nutzen, die Sie erlauben"
+      "apps": "Die auf diesem Computer installierten lokalen Apps nutzen, sofern Sie sie nicht ausschalten"
     },
     "decides": {
       "title": "Wer entscheidet",
-      "body": "Sie, auf dem Computer: Welche Ordner, Programme und Websites Agenten nutzen dürfen, wird in Nessie Computer auf diesem Rechner festgelegt, und nur dort. Hier wählen Sie, welche Agenten und welche Personen den Computer überhaupt nutzen dürfen."
+      "body": "Sie, auf dem Computer. Nessie Computer legt dort fest, welche Ordner, Programme, Websites und lokalen Apps Agenten nutzen dürfen. Hier wählen Sie, welche Agenten und Personen den Computer überhaupt nutzen dürfen."
     },
     "connects": {
       "title": "Wie er sich verbindet",
@@ -86,6 +91,7 @@
     "words": {
       "title": "Was die Begriffe bedeuten",
       "online": "verbunden, Agenten können ihn jetzt nutzen.",
+      "ownerPaused": "verbunden, aber der Besitzer hat ihn in Nessie Computer pausiert; die Arbeit wartet, bis er ihn fortsetzt.",
       "offline": "im Ruhezustand oder Nessie Computer läuft nicht; die Arbeit wartet.",
       "paused": "hier in Nessie pausiert, bis ihn jemand wieder einschaltet.",
       "disconnected": "seine Verbindung zu Nessie wurde beendet; fügen Sie ihn erneut hinzu, um ihn zu nutzen.",
@@ -115,7 +121,7 @@
     "syncing": "Hält Ihre Dokumente in einem Ordner"
   },
   "connectRow": {
-    "body": "Öffnen Sie <strong>Nessie Computer</strong> auf diesem Rechner und wählen Sie <strong>Team hinzufügen</strong>. Wenn nach der Webadresse von Nessie gefragt wird, geben Sie <addr/> ein. Danach erscheint ein achtstelliger Code: Drücken Sie hier auf Computer hinzufügen und geben Sie den Code ein.",
+    "body": "Öffnen Sie <strong>Nessie Computer</strong> auf diesem Rechner und wählen Sie <strong>Team verbinden</strong>. Es erscheint ein achtstelliger Code: Drücken Sie dort <strong>Zum Abschließen Nessie öffnen</strong> oder hier Computer hinzufügen und geben Sie ihn ein. Auf dem eigenen Nessie-Server Ihrer Organisation lautet seine Adresse <addr/>.",
     "then": "Dann verbinden",
     "step2": "Schritt 2 · Mit Nessie verbinden"
   },
@@ -153,7 +159,7 @@
     "intro": {
       "lead": "Ein Agent in Nessie hat keinen eigenen Computer. Um Dateien zu öffnen, Programme auszuführen oder eine Website zu nutzen, braucht er einen von Ihren.",
       "app": "Installieren Sie <strong>Nessie Computer</strong> auf dem Mac, PC oder Linux-Rechner, den der Agent nutzen soll — jeder Computer braucht seine eigene Kopie. Es ist eine eigene App, nicht Nessie selbst: Achten Sie auf das Symbol mit dem Plus.",
-      "choose": "Sie wählen auf diesem Computer, welche Ordner, Programme und Websites er nutzen darf. Nichts ändert sich, bis Sie es genehmigen."
+      "choose": "Auf diesem Computer wählen Sie seine Ordner und Websites. Apps von UnlikeOtherAI, Claude Code, Codex und T3 Code laufen standardmäßig; bei jedem anderen Programm fragt er Sie zuerst."
     },
     "phone": "Am Handy? Installieren Sie auf dem Computer selbst. Kommen Sie danach hierher zurück, um seinen Code einzugeben.",
     "anotherComputer": "Auf einem anderen Computer installieren",
@@ -189,14 +195,14 @@
       "text": "Auf diesem Computer, nicht hier:",
       "steps": {
         "open": "Öffnen Sie <strong>Nessie Computer</strong> — das Symbol mit dem Plus.",
-        "addTeam": "Wählen Sie <strong>Team hinzufügen</strong> — so tritt die App Ihrem Nessie-Team bei.",
-        "address": "Wenn nach der Webadresse von Nessie gefragt wird, geben Sie <addr/> ein.",
-        "copy": "Es erscheint ein achtstelliger Code mit einer Schaltfläche <strong>Kopieren</strong>. Drücken Sie sie."
+        "addTeam": "Wählen Sie <strong>Team verbinden</strong>. Es zeigt sofort einen achtstelligen Code.",
+        "address": "Dieses Nessie läuft auf dem eigenen Server Ihrer Organisation: Wählen Sie <strong>Eigenen Nessie-Server Ihrer Organisation verwenden</strong> und geben Sie <addr/> ein.",
+        "copy": "Drücken Sie dort <strong>Zum Abschließen Nessie öffnen</strong>, oder drücken Sie <strong>Kopieren</strong> und geben Sie den Code hier ein."
       },
       "exampleCaption": "Beispiel dafür, was Nessie Computer anzeigt. Ihr Code wird ein anderer sein.",
       "exampleLabel": "Ihr Code",
       "exampleCopy": "Code kopieren",
-      "cli": "In der Befehlszeile gibt <code>nessie-executor login</code> denselben Code aus.",
+      "cli": "In der Befehlszeile gibt <code>nessie-computer connect</code> denselben Code aus.",
       "next": "Ich habe den Code"
     },
     "enter": {
@@ -204,10 +210,10 @@
       "text": "Fügen Sie den kopierten Code ein oder tippen Sie seine acht Ziffern.",
       "label": "Achtstelliger Code von Nessie Computer",
       "checking": "Wird geprüft…",
-      "connect": "Verbinden"
+      "next": "Weiter"
     },
     "refusal": {
-      "invalid": "Dieser Code hat nicht funktioniert. Codes gelten zehn Minuten und nur einmal: Wählen Sie auf dem Computer erneut Team hinzufügen, um einen neuen zu erhalten.",
+      "invalid": "Dieser Code hat nicht funktioniert. Codes gelten zehn Minuten und nur einmal: Wählen Sie auf dem Computer Neuen Code holen.",
       "tooMany": "Zu viele Versuche hintereinander. Warten Sie eine Minute und versuchen Sie es dann erneut.",
       "noTeam": "Wählen Sie zuerst in Nessie ein Team und fügen Sie den Computer dann diesem hinzu.",
       "unavailable": "Nessie konnte den Code gerade nicht prüfen. Versuchen Sie es erneut."
@@ -250,6 +256,14 @@
       "onlyMe": "Vorerst nur ich",
       "save": "Speichern und Agenten wählen",
       "saving": "Wird gespeichert…"
+    },
+    "confirm": {
+      "title": "Ist das Ihr Computer?",
+      "text": "Der Code gehört zum Computer unten. Mit Verbinden wird er als Ihrer zu {{team}} hinzugefügt.",
+      "notYours": "Nicht der erwartete Computer? Verbinden Sie ihn nicht, sondern verwenden Sie einen anderen Code.",
+      "otherCode": "Anderen Code verwenden",
+      "connect": "Verbinden",
+      "connecting": "Wird verbunden…"
     }
   },
   "sharing": {

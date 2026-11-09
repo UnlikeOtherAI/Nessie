@@ -82,6 +82,9 @@ const Fixture = () => {
           return [...rest.slice(0, index), { ...task, columnId }, ...rest.slice(index)]
         })
       }} /></BoardEpicsProvider>}
+    {params.has('crowded') ? <section aria-label="Other page actions">
+      {Array.from({ length: 240 }, (_, index) => <button key={index} type="button">Other action {index}</button>)}
+    </section> : null}
   </main></ApiClientProvider>
 }
 activateTeamContent({ apiOrigin: location.origin, userId: id(50), organizationId: id(51), teamId: id(52) })

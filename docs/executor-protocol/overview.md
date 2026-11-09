@@ -171,6 +171,10 @@ deadline and is cancelled during daemon shutdown. A heartbeat still in flight
 suppresses the next interval, so network delay cannot accumulate overlapping
 liveness or reconnect requests.
 
+The owner's pause on the computer (heartbeat `ownerPaused`) is in
+[owner pause](owner-pause.md); the computer's connectionless read of its
+teams' names is in [team names](team-names.md).
+
 While it owns the current connection epoch, a daemon may submit a higher
 descriptor revision. The descriptor's own `nessie.executor.descriptor.v1`
 signature is verified against the paired raw Ed25519 key. Reusing a revision
@@ -393,7 +397,13 @@ completed command with another digest. It emits structured results only.
 
 The daemon polls `/api/executor-daemon/commands/poll` with a fresh signed
 `poll` payload; this signature domain is separate from claim, heartbeat, and
-receipt. A command is released only while its existing queue job is processing.
+receipt. This Nessie hands out one command at a time: a concurrent poll
+(`concurrency: 1` with `capacity`, `activeCommands`, `waiting`,
+`stoppedSessions`; executor `docs/sessions-and-concurrency.md`) is refused with
+`400 VALIDATION_ERROR` naming those fields, and the daemon then polls one
+command at a time for the rest of that connection epoch. Its signature is never
+checked against the old fields, which the daemon could not tell from a real
+refusal. A command is released only while its existing queue job is processing.
 Signature, liveness, connection epoch, and binding-fence checks are linearized
 in the same executor-locked transaction as command selection. Duplicate polls
 for a still-leased command recover the same idempotency-keyed envelope; they
@@ -950,7 +960,10 @@ pending_pairing → online ↔ offline
                        error
 ```
 
-`paused` is an online executor with command acceptance disabled. `draining`
+`paused` is an online executor with command acceptance disabled (Nessie's
+own pause, **Turned off**). The owner's pause on the computer is not a state:
+it is `ownerPausedAt` beside an `online` status, and availability answers
+`owner_paused`. `draining`
 accepts no new binding and sends cancellation to active commands. `revoked`
 invalidates client certificates and all candidate handles. `error` exposes a
 sanitized reason but no raw machine diagnostics.

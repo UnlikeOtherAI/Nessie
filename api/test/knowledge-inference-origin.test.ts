@@ -4,7 +4,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { KnowledgeInferenceOriginError } from '@nessie/knowledge'
 
-import { enqueueKnowledgeExtract } from '../src/routes/knowledge-base-file-extract.js'
+import { enqueueKnowledgeExtract } from '../src/services/knowledge-file-extract.js'
 import {
   enterKnowledgeInferenceActorContext,
   requireApiKnowledgeInferenceOrigin,

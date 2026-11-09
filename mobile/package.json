@@ -18,7 +18,10 @@
     "test:file-download": "tsx --test src/lib/native-file-export.test.ts src/lib/native-shell.test.ts src/lib/native-webview-script.test.ts",
     "test:e2e:connection-recovery": "node test/connection-recovery/run.mjs",
     "test:document-link-share": "tsx --test src/lib/native-link-share.test.ts src/lib/native-shell.test.ts src/lib/native-webview-script.test.ts",
-    "test:appearance-navigation": "tsx --test src/lib/navigation-tabs.test.ts src/lib/native-shell-message-handler.test.ts src/lib/native-shell.test.ts src/lib/iphone-tab-navigation.test.ts"
+    "test:appearance-navigation": "tsx --test src/lib/navigation-tabs.test.ts src/lib/native-shell-message-handler.test.ts src/lib/native-shell.test.ts src/lib/compact-native-tab-navigation.test.ts",
+    "eas-build-pre-install": "node scripts/prepare-kelpie-ios.mjs",
+    "test:e2e:native-admin-document": "node test/native-admin-cache-probe/run.mjs",
+    "eas-build-post-install": "pnpm exec turbo run build --filter=@nessie/schemas --concurrency=2"
   },
   "expo": {
     "install": {
@@ -61,6 +64,8 @@
     "@typescript-eslint/parser": "^8.58.0",
     "eslint": "^10.2.0",
     "eslint-plugin-react-hooks": "^7.0.1",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "esbuild": "0.25.12",
+    "acorn": "8.16.0"
   }
 }

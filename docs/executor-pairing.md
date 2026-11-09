@@ -61,24 +61,31 @@ Error — and its page's Overview says it as a sentence.
 
 ## Pair a computer
 
-Open **Nessie Executor** on the machine and choose **Add team**. A dialog
-asks only for the Nessie address; the team may reach the computer's default
-folders (a `Nessie` folder in the home folder and the shared folder), which
-the Folders tab changes afterwards. The dialog displays eight digits, a
-fingerprint and the time remaining.
+Open **Nessie Computer** on the machine and choose **Connect a team**. It asks
+for a code from `https://api.nessie.works` straight away (**Use your
+organisation's own Nessie server** asks another address), and shows eight
+digits with a countdown, **Copy** and **Open Nessie to finish**; no
+fingerprint. The team may reach the computer's default folders (a `Nessie`
+folder in the home folder and the shared folder), which Access changes
+afterwards.
 
-In Nessie, press **Add a computer** on Admin › Computers (or Your settings ›
-Your computers). The dialog asks whether Nessie Computer is installed, shows
-where its code appears, and takes the eight digits. Nessie looks the code up
-and claims it for the current team as your own computer, under the name the
-machine gave itself; nobody is asked to compare a fingerprint. That is the
-whole pairing: there is no second step on the machine. Nessie binds the
-machine's key at once, and the machine's next status check (every three
-seconds) saves the connection and starts the executor. The dialog then
-tests the connection until the computer is heard from — after about a minute
-it says what to check and offers to keep waiting or open the computer — shows
-**Computer connected** with the folders and programs it lets agents use, and
-offers to share it with the whole team or named people. Add agents on the
+**Open Nessie to finish** opens `/admin/computers?create=1&code=<code>` on the
+paired server: a one-shot link the page strips at once, which opens **Add a
+computer** on its code step with the code filled in and looked up. Otherwise
+press **Add a computer** on Admin › Computers (or Your settings › Your
+computers); the dialog asks whether Nessie Computer is installed, shows where
+its code appears, and takes the eight digits. Either way Nessie looks the code
+up and shows the computer's name and system with one question, **Connect**;
+nothing is claimed before that press, and nobody compares a fingerprint. A
+computer the person does not recognise is left alone with **Use another
+code**. Connect claims it for the current team as their own computer, under
+the name the machine gave itself. That is the whole pairing: there is no second
+step on the machine. Nessie binds the machine's key at once, and the machine's
+next status check (every three seconds) saves the connection and starts its
+work. The dialog then tests the connection until the computer is heard from —
+after about a minute it says what to check and offers to keep waiting or open
+the computer — shows **Computer connected** with the folders and programs it
+lets agents use, and offers to share it with the whole team or named people. Add agents on the
 machine's page, where the dialog finishes.
 
 The machine then says **Connected to** the organisation and team that took
@@ -111,10 +118,10 @@ Each connection has its own machine key, server, workspace policy and agent
 permissions. Adding another account preserves existing connections. Approving
 one account never grants another account access.
 
-- macOS: choose **Add team** in the menu bar or Paired teams tab. Settings,
+- macOS: choose **Connect a team** in Nessie Computer. Settings,
   folders and tools apply to the selected connection. Quitting stops the app's
   managed daemons.
-- Windows tray: choose **Add team**, select the server and workspace, and
+- Windows: choose **Connect a team** in Nessie Computer, select the server and workspace, and
   claim the code from the intended account. Start and Stop act on one row.
 - Windows and Linux Desktop: **Computers → Add a computer → Connect this
   computer** opens the native folder picker and reuses the normal account/team
@@ -281,8 +288,9 @@ detail-page element remains, moves into a dialog, or is removed.
 The [executor protocol](executor-protocol/code-pairing.md)
 defines machine proof, expiry, atomic claims and replacement. The code is a
 lookup value, never a machine credential.
-UOA-bound organisation and team names are read from UOA; Nessie retains only
-stable references for the connection.
+UOA-bound organisation and team names are read from UOA's public team lookup,
+never through a person's session; Nessie retains only stable references for the
+connection ([team names](executor-protocol/team-names.md)).
 
 `pnpm --filter @nessie/admin test:e2e:executor-pairing` runs the wired Add a
 computer dialog headlessly against controlled API answers on this worktree's

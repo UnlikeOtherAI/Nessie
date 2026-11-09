@@ -3,7 +3,7 @@
 // home, where both canonical files are ordinary readable file nodes. This is
 // the phone flow that originally exposed the inline-agent menu defect.
 import { createChecks } from '../lib/expect.mjs'
-import { waitForStackSettled } from '../lib/freeze.mjs'
+import { startLayerFrames, stopLayerFrames, waitForStackSettled } from '../lib/freeze.mjs'
 import { clickBackTo, gotoPath, shot } from '../lib/page.mjs'
 import { seedKnowledgeAgent } from '../lib/agent-seed.mjs'
 
@@ -54,9 +54,29 @@ export const phoneKnowledgeAgentsDirectory = {
     )
     frames.push(await shot(page, caseName, '01-agents-directory'))
 
+    await startLayerFrames(page)
     await agentRow.click()
     await page.waitForURL(new RegExp(`/knowledge-base/agents/${agent.id}$`, 'u'))
     await waitForStackSettled(page)
+    const pushFrames = await stopLayerFrames(page)
+    // On a phone the agent home stays a pushed screen over Agents: frame by
+    // frame, the agent layer enters from the right over the directory and
+    // comes to rest. (Desktop selects it in place instead.)
+    const agentPath = `/knowledge-base/agents/${agent.id}`
+    const entering = pushFrames.flatMap((frame) => frame.layers)
+      .filter((layer) => layer.pathname === agentPath && layer.animated)
+    checks.ok(
+      `${caseName}: the agent home slides in over Agents`,
+      entering.some((layer) => layer.offset > 0.3) && pushFrames.some((frame) => frame.layers.length === 2),
+      entering.map((layer) => layer.offset).join(', '),
+    )
+    const rested = pushFrames.at(-1)?.layers ?? []
+    checks.ok(
+      `${caseName}: the agent home comes to rest as the current layer`,
+      rested.some((layer) => layer.name === 'current' && layer.pathname === agentPath
+        && layer.offset === 0 && !layer.animated),
+      JSON.stringify(rested),
+    )
     const agentsDocument = coreByName.get('AGENTS.md')
     const personalityDocument = coreByName.get('personality.md')
     if (!agentsDocument || !personalityDocument) {

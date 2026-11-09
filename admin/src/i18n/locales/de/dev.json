@@ -117,7 +117,13 @@
     "hint": "Claude-Code- und Codex-Anmeldungen auf diesem Computer.",
     "program": {
       "claude": "Claude Code",
-      "codex": "Codex"
+      "codex": "Codex",
+      "kimi": "Kimi",
+      "grok": "Grok-Website",
+      "grok_build": "Grok Build",
+      "cursor": "Cursor",
+      "antigravity": "Antigravity",
+      "opencode": "OpenCode Go"
     }
   },
   "chat": {
@@ -316,5 +322,83 @@
     "body": "{{title}} · {{computer}}",
     "open": "Sitzung öffnen",
     "turnEnded": "{{program}} wartet auf Ihre nächste Nachricht"
+  },
+  "dashboard": {
+    "title": "Computerübersicht",
+    "layout": "Layout der Übersicht",
+    "accounts": "Kontolimits",
+    "left": "übrig",
+    "allowance": "Verbleibendes Kontingent",
+    "up": "Läuft seit {{days}} T {{hours}} Std",
+    "cores": "Kerne: {{value}}",
+    "load": "Last {{value}}",
+    "vram": "VRAM",
+    "capacity": "{{used}} / {{total}} GiB",
+    "free": "{{value}} GiB frei",
+    "history": "CPU- und GPU-Auslastung über 60 Sekunden",
+    "noProcesses": "Keine Prozessdaten.",
+    "privateAccounts": "Nur die Person, die einen Computer verbunden hat, kann dessen Kontolimits sehen.",
+    "resetDue": "Zurücksetzung fällig",
+    "resetIn": "Zurücksetzung in",
+    "accountStale": "Letzte Kontodaten: {{time}}",
+    "ci": "Fehlgeschlagene CI-Prüfungen",
+    "ciNoComputers": "Keine Computer verbunden. Verbinde einen Computer, um hier seine GitHub-Prüfungen zu sehen.",
+    "ciLoadFailed": "GitHub-Prüfungen konnten nicht geladen werden.",
+    "ciPullRequests": "Pull Requests",
+    "ciWaiting": "Warten auf GitHub-Daten.",
+    "ciClear": "Keine fehlgeschlagenen Prüfungen gemeldet.",
+    "ciIncomplete": "Einige GitHub-Daten sind nicht verfügbar.",
+    "ciTruncated": "Nur die neuesten 30 Pull Requests wurden geprüft.",
+    "ciChecked": "GitHub geprüft {{time}}",
+    "layouts": {
+      "1a": "Anzeigen",
+      "1b": "Balken",
+      "1c": "Verlauf"
+    },
+    "state": {
+      "live": "Live",
+      "connecting": "Verbindung wird hergestellt…",
+      "offline": "Antwortet nicht",
+      "unavailable": "Warten auf Systemdaten",
+      "stale": "Letzte Daten",
+      "error": "Daten konnten nicht geladen werden"
+    },
+    "ciState": {
+      "signed_out": "Melde dich auf dem Computer bei GitHub an, um fehlgeschlagene Prüfungen zu sehen.",
+      "not_installed": "GitHub CLI ist auf diesem Computer nicht installiert.",
+      "unavailable": "GitHub-Daten sind nicht verfügbar."
+    },
+    "duration": {
+      "days": "{{days}} T {{hours}} Std",
+      "hours": "{{hours}} Std {{minutes}} Min",
+      "minutes": "{{minutes}} Min {{seconds}} Sek"
+    },
+    "quotaLoading": "Kontolimits werden gelesen…",
+    "noAccounts": "Noch keine Kontodaten. Melden Sie sich in Ihren Programmier-Apps auf einem verbundenen Computer an.",
+    "accountsUnavailable": "Kontodaten konnten nicht geladen werden.",
+    "grokSource": "Öffnen Sie die SysMon-App auf {{computer}} und melden Sie sich bei Grok an, um die Website-Limits zu lesen.",
+    "back": "Zurück zu Computern",
+    "resetCredits": "Verfügbare Zurücksetzungen: {{count}}",
+    "accountsIncomplete": "Einige Kontodaten konnten nicht angezeigt werden. Prüfen Sie die Anbietereinstellungen auf Ihren Computern.",
+    "cursorWindows": {
+      "totalPercentUsed": "Gesamt",
+      "autoPercentUsed": "Cursor-Modelle",
+      "apiPercentUsed": "Andere Modelle"
+    },
+    "connectBody": "Sehen Sie CPU, Arbeitsspeicher und Festplatte jedes Computers sowie die verbleibenden Kontingente Ihrer Claude-, Codex- und anderen KI-Tarife.",
+    "accessDenied": "Sie haben keinen Zugriff auf Messwerte von {{computers}}.",
+    "readingsFailed": "Messwerte von {{computers}} konnten nicht geladen werden.",
+    "accountsDenied": "Sie haben keinen Zugriff auf diese Kontodaten.",
+    "accountsOffline": "Kontingente erscheinen wieder, sobald Ihre Computer verbunden sind.",
+    "accountsOfflineComputer": "Kontingente erscheinen wieder, sobald {{computer}} verbunden ist.",
+    "privateComputer": "Nur die Person, die {{computer}} verbunden hat, kann dessen Kontingente sehen.",
+    "offlineNumbers": "{{computer}} antwortet nicht; die Zahlen stammen aus der letzten Messung {{time}}.",
+    "offlineComputer": "{{computer}} antwortet nicht. Messwerte erscheinen nach der erneuten Verbindung.",
+    "lastReading": "Aus der letzten Messung {{time}}",
+    "accountUnnamed": "Kontoname nicht verfügbar",
+    "accountUnknown": "Konto unbekannt · separat pro Computer angezeigt",
+    "windowResetsIn": "{{window}} · Zurücksetzung in",
+    "accountReadFailed": "Die Limits von {{program}} auf {{computer}} konnten nicht gelesen werden. Melden Sie sich dort an und versuchen Sie es erneut.",
+    "connectTitle": "Verbinden Sie einen Computer, um seine Messwerte zu sehen"
   }
 }

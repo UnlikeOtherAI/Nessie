@@ -41,6 +41,7 @@ const executor = {
   ],
   scopeKind: 'private',
   status: 'online',
+  ownerPausedAt: null,
 }
 
 const candidate = {

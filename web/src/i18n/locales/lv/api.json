@@ -1,7 +1,7 @@
 {
   "what": {
     "heading": "Kas ir API",
-    "oneApi": "Nessie ir viens HTTP API. Administratora tīmekļa lietotne, macOS un iOS klienti un attālais izpildītāja fona process ir parasti tā klienti, un nekas, ko tie var darīt, nav sasniedzams citādi. Tas ir JSON API virs Fastify servera, tas nav GraphQL, un tam nav atsevišķas „publiskas” apakškopas: virsma, ko izsauc jūsu pašu skripti, ir tā pati, ko izsauc produkts.",
+    "oneApi": "Nessie ir viena HTTP API. Administrācijas tīmekļa lietotne, macOS un iOS klienti un Nessie Computer ir tās parasti klienti, un nekas, ko tie var darīt, nav sasniedzams citādi. Tā ir JSON API virs Fastify servera, tā nav GraphQL, un tai nav atsevišķas „publiskas” apakškopas: virsma, ko izsauc jūsu skripti, ir tā pati, ko izsauc produkts.",
     "versioning": "Ceļā nav versijas segmenta. Visi maršruti atrodas zem <code>/api</code>, izņemot ienākošo MCP galapunktu <code>POST /mcp</code> un dažus <code>/.well-known/</code> atklāšanas dokumentus. Saderību nodrošina tikai lauku pievienošana, tāpēc klients, kas ignorē to, ko neatpazīst, turpina darboties."
   },
   "baseUrl": {
@@ -127,8 +127,8 @@
         "family": "Izmaksas un lietojums"
       },
       "executors": {
-        "covers": "Mašīnas, uz kurām strādā aģenti, to vide un fona procesa savienošanas kanāls.",
-        "family": "Izpildītāji"
+        "covers": "Datori, uz kuriem strādā aģenti, to vides un kanāls, caur kuru savienojas Nessie Computer.",
+        "family": "Datori"
       },
       "health": {
         "covers": "Darbspēja un gatavība, abi publiski. <code>/api/health/ready</code> papildus pārbauda datubāzi.",
@@ -151,7 +151,7 @@
         "family": "Projekti un dēļi"
       },
       "runs": {
-        "covers": "Aktīvas aģentu darbības: atcelt, turpināt, restartēt, piesaistīt izpildītājam.",
+        "covers": "Aktīvas aģentu darbības: atcelt, turpināt, restartēt, piesaistīt datoram.",
         "family": "Darbības"
       },
       "search": {

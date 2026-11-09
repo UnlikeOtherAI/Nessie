@@ -46,7 +46,7 @@
     },
     "tools": {
       "heading": "Dajanje orodja agentu",
-      "projection": "Povezava strežnika ne izroči njegovih orodij nikomur. Ko je primerek nameščen, ga Nessie preveri in vsako orodje, ki ga oglasi, prenese v register orodij — ta je tisto, kar skrbniški vmesnik prikaže na <code>/admin/advanced/tools</code>: vgrajena orodja, orodja MCP, orodja paketov in orodja izvajalca na enem seznamu, vsako z virom in stanjem.",
+      "projection": "Povezava strežnika ne izroči njegovih orodij nikomur. Ko je primerek nameščen, ga Nessie preveri in vsako orodje, ki ga oglasi, prenese v register orodij — ta je tisto, kar skrbniški vmesnik prikaže na <code>/admin/advanced/tools</code>: vgrajena orodja, orodja MCP, orodja paketov in orodja računalnikov na enem seznamu, vsako z virom in stanjem.",
       "status": "Preneseno orodje ima eno od treh stanj: <code>active</code>, <code>pending_review</code> ali <code>disabled</code>. Orodja iz namestitve na skupnem obsegu pridejo kot <code>pending_review</code> in jih je treba odobriti na tej strani, preden jih agent vidi; orodja iz vaše namestitve na obsegu <code>user</code> so takoj aktivna, ker ste v njej edina izpostavljena oseba. Pregled je ponavljajoč, ne enkraten obred: če kasnejše preverjanje pokaže, da se je opis ali shema orodja premaknila, se vrne v <code>pending_review</code> in ni več ponujeno, dokler nekdo ne pogleda spremembe.",
       "whoMayCall": "Kateri agenti smejo klicati aktivno orodje, se odloča na dva načina:",
       "callItems": [

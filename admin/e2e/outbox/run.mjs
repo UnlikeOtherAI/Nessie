@@ -5,35 +5,53 @@ import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
 /**
- * Pictures of Clients › Outbox over invented data at 1280 and 390 px — the
- * list, a message on each channel, a message in each state, a list narrowed
- * to one request, the first-time Outbox and the send-back dialog — then the
- * journey a reviewer makes: change a word, see it marked, send, and land on
- * the next message told what just went. Each screen must render its headline
- * without a page error. Run with `pnpm --filter @nessie/admin test:e2e:outbox`.
+ * Pictures of Clients › Outbox — the real page over a mocked API — at 1280
+ * and 390 px: the list, a message on each channel, a message in each state
+ * (scheduled included), a list narrowed to one request, the first-time
+ * Outbox, the request card and the Inbox doorway, and the send-back and
+ * schedule dialogs; then the journeys a reviewer makes: change a word, send,
+ * and land on the next message told what just went; schedule one; a send
+ * the channel refuses; an edit somebody else's change refuses; an edit the
+ * server cannot save, which stops the answer; and an edit made just before
+ * leaving the Outbox. Each screen must render its headline without a page
+ * error. Run with `pnpm --filter @nessie/admin test:e2e:outbox`.
  */
 const output = resolve(process.env.OUTBOX_SHOTS_DIR ?? resolve(REPO_ROOT, 'e2e/screenshots/outbox'))
 const FIXTURE = `${ADMIN_URL}/e2e/outbox/index.html`
 const page = (path, query = '') => `path=${encodeURIComponent(path)}${query ? `&${query}` : ''}`
-const item = (id, view) => `/comms/outbox/${id}${view ? `?view=${view}` : ''}`
+// The fixture's stable ids (e2e/outbox/mock-data.ts → ID).
+const ID = {
+  bell: '00000000-0000-4000-8000-0000000000b1', 'bottle-shops': '00000000-0000-4000-8000-0000000000e2',
+  'crown-and-anchor': '00000000-0000-4000-8000-0000000000c1', george: '00000000-0000-4000-8000-0000000000c7',
+  'old-forge': '00000000-0000-4000-8000-0000000000c2', plough: '00000000-0000-4000-8000-0000000000c4',
+  railway: '00000000-0000-4000-8000-0000000000c6', 'red-lion': '00000000-0000-4000-8000-0000000000c3',
+  ship: '00000000-0000-4000-8000-0000000000c5',
+}
+const item = (name, view) => `/comms/outbox/${ID[name]}${view ? `?view=${view}` : ''}`
 
 const SCREENS = [
   { headline: 'The Crown & Anchor', name: 'list-to-review', query: page('/comms/outbox') },
   { headline: 'Why Rush Sales chose them', name: 'email', query: page(item('crown-and-anchor')) },
-  { headline: 'Tom Hale', name: 'whatsapp', query: page(item('old-forge')) },
-  { headline: '× SMS', name: 'sms', query: page(item('plough')) },
+  { headline: '× SMS', name: 'sms', query: page(item('old-forge')) },
+  { headline: 'suggests sending it', name: 'suggested', query: page(item('plough')) },
   { headline: 'rewrote this after your note', name: 'rewritten', query: page(item('red-lion')) },
   { headline: 'sent this back to Rush Sales', name: 'with-agent', query: page(item('ship', 'with_agent')) },
   { headline: 'Open the conversation', name: 'sent', query: page(item('bell', 'sent')) },
   { headline: 'Nothing was sent', name: 'skipped', query: page(item('railway', 'skipped')) },
-  { headline: 'Request: Bottle shops in town', name: 'request', query: page('/comms/outbox?request=bottle-shops') },
+  { headline: 'scheduled by Alex Example', name: 'scheduled', query: page(item('george', 'scheduled')) },
+  { headline: 'Request: Bottle shops in town', name: 'request',
+    query: page(`/comms/outbox?request=${ID['bottle-shops']}`) },
   { headline: 'Nothing to review yet', name: 'first-time', query: page('/comms/outbox', 'state=empty') },
+  { headline: 'messages prepared for “Pubs within ten miles”', name: 'request-card', query: page('/fixture/card') },
+  { headline: 'Sent from the Outbox: Pubs within ten miles', name: 'conversation-chip',
+    query: page('/fixture/conversation') },
 ]
 
 const widths = (process.env.OUTBOX_WIDTHS ?? '1280,390').split(',').map(Number)
 const admin = await startAdmin({ reuseExisting: true })
 const browser = await launchBrowser()
 const errors = []
+const OTHER_SUBJECT = 'A word from another reviewer' // e2e/outbox/mock-api.ts → OTHER_SUBJECT
 const see = (tab, text) =>
   tab.locator('main').getByText(text, { exact: false }).locator('visible=true').first().waitFor({ timeout: 300_000 })
 const shoot = async (tab, name, fullPage = true) => {
@@ -70,13 +88,66 @@ try {
     await see(tab, 'You edited this message.')
     await shoot(tab, `edited-${width}.png`, false)
     await tab.getByRole('button', { name: 'Send email', exact: true }).click()
-    await see(tab, 'Sent to The Crown & Anchor. Now showing The Old Forge.')
-    await see(tab, 'Tom Hale')
+    await see(tab, 'Sent to The Crown & Anchor. Now showing')
     await shoot(tab, `after-send-${width}.png`, false)
+
+    // Scheduling asks when, says when it goes, and the message waits in Scheduled until then.
+    await tab.goto(`${FIXTURE}?${page(item('plough'))}`)
+    await see(tab, 'suggests sending it')
+    await tab.getByRole('button', { name: 'Schedule…' }).click()
+    await tab.getByRole('dialog').getByText('Goes to The Plough Inn', { exact: false }).waitFor()
+    await shoot(tab, `dialog-schedule-${width}.png`, false)
+    await tab.getByRole('dialog').getByRole('button', { name: 'Schedule', exact: true }).click()
+    await tab.getByRole('dialog').waitFor({ state: 'detached' })
+    // The mock's state lives in the page, so the Scheduled list is opened from the menu rather than a reload.
+    if (width >= 768) {
+      await tab.getByRole('link', { name: /^Scheduled/u }).click()
+      await tab.locator('main').getByText('The Plough Inn').first().click()
+      await see(tab, 'scheduled by Alex Example')
+      await tab.getByRole('button', { name: 'Cancel schedule' }).waitFor()
+    }
+
+    // A send that did not leave stays on the message and says why.
+    await tab.goto(`${FIXTURE}?${page(item('plough'), 'state=held')}`)
+    await see(tab, 'suggests sending it')
+    await tab.getByRole('button', { name: 'Send text', exact: true }).click()
+    await see(tab, 'already has a conversation that is not yours to answer')
+    await shoot(tab, `send-refused-${width}.png`, false)
+
+    // Somebody else's change wins: the edit is refused, not saved over theirs, and their words show at once.
+    await tab.goto(`${FIXTURE}?${page(item('crown-and-anchor'), 'state=changed')}`)
+    await see(tab, 'Why Rush Sales chose them')
+    await subject.fill('Our own subject line')
+    await see(tab, 'This message changed since you opened it.')
+    await tab.waitForFunction((expected) => [...document.querySelectorAll('input')]
+      .some((field) => field.value === expected), OTHER_SUBJECT)
+    await shoot(tab, `edit-conflict-${width}.png`, false)
+
+    // An edit the server cannot save stops the answer, and the edit stays.
+    await tab.goto(`${FIXTURE}?${page(item('crown-and-anchor'), 'state=unsaved')}`)
+    await see(tab, 'Why Rush Sales chose them')
+    await subject.fill('Kept while the save fails')
+    await tab.getByRole('button', { name: 'Skip', exact: true }).click()
+    await see(tab, 'That did not work. Try again.')
+    await tab.getByRole('button', { name: 'Skip', exact: true }).waitFor()
+    if (await subject.inputValue() !== 'Kept while the save fails') throw new Error(`${width}px: the edit was lost`)
+
+    // An edit made just before leaving the Outbox is saved on the way out.
+    if (width >= 768) {
+      await tab.goto(`${FIXTURE}?${page(item('crown-and-anchor'))}`)
+      await see(tab, 'Why Rush Sales chose them')
+      await subject.fill('Saved on the way out')
+      await tab.getByRole('link', { name: 'Contact forms' }).click()
+      await see(tab, 'A page outside the Outbox.')
+      await tab.getByRole('link', { name: /^To review/u }).click()
+      await tab.locator('main').getByText('The Crown & Anchor').first().click()
+      await see(tab, 'Why Rush Sales chose them')
+      if (await subject.inputValue() !== 'Saved on the way out') throw new Error('The edit made before leaving was lost')
+    }
     await context.close()
   }
   if (errors.length > 0) throw new Error(`Page errors:\n${errors.join('\n')}`)
-  console.log(`outbox e2e: ${widths.length * (SCREENS.length + 3)} screenshots in ${output}`)
+  console.log(`outbox e2e: ${widths.length * (SCREENS.length + 6)} screenshots in ${output}`)
 } finally {
   await browser.close()
   await stopProcess(admin)

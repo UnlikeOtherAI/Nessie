@@ -30,6 +30,7 @@ import { AndroidTabletTabBar } from './AndroidTabletTabBar'
 import { IpadNativeChrome } from './IpadNativeChrome'
 import { NativeCreationMenu } from './NativeCreationMenu'
 import { IphoneNativeTabBar } from './IphoneNativeTabBar'
+import { withProjectShortcutPictures } from '../lib/project-shortcuts'
 import { NativeScreenBar } from './NativeScreenBar'
 import type { TabDef } from '../lib/tabs'
 
@@ -160,7 +161,10 @@ export const NativeShellFrame = ({
     top: webviewInsets.top,
     bottom: Math.max(webviewInsets.bottom, keyboardOverlap),
   }
-  const navigationState = createNativeTabNavigationState(index, attentionBadges, nativeCopy.tabs, navigationTabs)
+  const navigationState = withProjectShortcutPictures(
+    createNativeTabNavigationState(index, attentionBadges, nativeCopy.tabs, navigationTabs),
+    presentation.projectShortcuts,
+  )
   const hasNativeStatusBackdrop = showNativeScreenBar || (tablet && showBar)
   const nativeStatusBackdropIsDark = showNativeScreenBar
     ? isDark(phoneHeaderSurface)
@@ -185,6 +189,7 @@ export const NativeShellFrame = ({
       {showBar && IS_ANDROID && !tablet ? (
         <AndroidTabletTabBar
           tabs={navigationTabs}
+          navigationState={navigationState}
           onMore={nativeActions.toggleTabMenu}
           activeIndex={index}
           badgeCounts={attentionBadges}

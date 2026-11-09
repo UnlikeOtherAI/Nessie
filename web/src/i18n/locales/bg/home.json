@@ -336,7 +336,7 @@
       "host": { "label": "хост", "value": "Docker Compose или Terraform", "detail": "PostgreSQL 17 с pgvector" },
       "api": { "label": "api", "value": "HTTP API", "detail": "Bearer токени, същото API като в приложенията" },
       "mcp": { "label": "mcp", "value": "MCP конектори", "detail": "Свържете Claude Code или Codex да работят от ваше име" },
-      "executors": { "label": "изпълнители", "value": "Отдалечени изпълнители", "detail": "Машини с macOS, Linux и Windows" },
+      "executors": { "label": "компютри", "value": "Nessie Computer", "detail": "Машини с macOS, Linux и Windows" },
       "data": { "label": "данни", "value": "Създадено в ЕС", "detail": "Вашата инфраструктура, вашите данни" }
     }
   },

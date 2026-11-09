@@ -7,6 +7,7 @@ import { PresenceBadge } from '../../primitives/PresenceBadge'
 type AgentAvailabilityProps = {
   agentId: string
   canRepair: boolean
+  className?: string
   compact?: boolean
   localBindingId?: string | null
   provider?: string | null
@@ -23,6 +24,7 @@ type AgentAvailabilityProps = {
 export const AgentAvailability = ({
   agentId,
   canRepair,
+  className,
   compact = false,
   localBindingId,
   provider,
@@ -61,7 +63,9 @@ export const AgentAvailability = ({
   const repair = (!compact || repairInCompact) && state !== 'online' && (canRepair || systemManaged) && shown !== 'notShared'
 
   return (
-    <span className="inline-flex shrink-0 items-center gap-1.5 text-xs text-[color:var(--tx3)]"
+    <span className={[
+      'inline-flex shrink-0 items-center gap-1.5 text-xs text-[color:var(--tx3)]', className,
+    ].filter(Boolean).join(' ')}
       data-local-model-state={state} title={label}>
       {state === 'offline' ? (
         <span aria-hidden className="block h-2 w-2 rounded-full bg-[color:var(--danger)]" />

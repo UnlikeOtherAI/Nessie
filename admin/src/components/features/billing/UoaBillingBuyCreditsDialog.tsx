@@ -1,7 +1,7 @@
 import { useState, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { BillingCreditsManagerV1 } from '@unlikeotherai/billing-statement-protocol'
-import { billingActionErrorMessage } from '../../../facades/billing/action-errors'
+import type { BillingOrganisationFundingV1 } from '@unlikeotherai/billing-statement-protocol'
+import { billingActionErrorMessage, isBillingContextError } from '../../../facades/billing/action-errors'
 import { creditOfferRate, creditOfferTerms } from '../../../facades/billing/credit-offers'
 
 import { useUoaBillingCreditTopUp } from '../../../facades/billing/hooks'
@@ -14,20 +14,23 @@ import { Dialog } from '../../shared/Dialog'
  * `UoaBillingCreditsPanel`'s always-open section into a modal the balance
  * row's "Buy credits" button opens, matching the prototype's interaction.
  */
-export const UoaBillingBuyCreditsDialog = ({
-  credits,
-  checkoutWindow,
-  onClose,
-  open,
-}: {
+type BuyCreditsProps = {
   checkoutWindow?: RefObject<Window | null>
-  credits: BillingCreditsManagerV1
+  credits: BillingOrganisationFundingV1
   onClose: () => void
   open: boolean
-}) => {
+}
+
+export const UoaBillingBuyCreditsDialog = (props: BuyCreditsProps) => props.open
+  ? <BuyCreditsSession {...props} /> : null
+
+/** A background refresh cannot change the terms or binding of an open choice. */
+const BuyCreditsSession = ({ credits: current, checkoutWindow, onClose, open }: BuyCreditsProps) => {
+  const [credits] = useState(() => structuredClone(current))
   const { t, i18n } = useTranslation('billing')
   const locale = i18n.resolvedLanguage
   const topUp = useUoaBillingCreditTopUp(checkoutWindow)
+  const stale = isBillingContextError(topUp.error)
   const offers = credits.funding_policy.offers
   const [selectedId, setSelectedId] = useState(
     offers.find((offer) => offer.available && offer.action.enabled)?.id
@@ -81,7 +84,7 @@ export const UoaBillingBuyCreditsDialog = ({
       <div className="mt-5 flex gap-2">
         <button
           className="admin-button admin-button-primary flex-1"
-          disabled={!selected || !selected.action.enabled || topUp.isPending}
+          disabled={!selected || !selected.action.enabled || topUp.isPending || stale}
           onClick={() => {
             if (!selected) return
             if (checkoutWindow) checkoutWindow.current = window.open('about:blank', '_blank')
@@ -99,10 +102,12 @@ export const UoaBillingBuyCreditsDialog = ({
       </div>
 
       {topUp.error instanceof Error && (
-        <div className="mt-3 text-xs text-[color:var(--danger-text)]">
+        <div className="mt-3 text-xs text-[color:var(--danger-text)]" role="alert">
           {billingActionErrorMessage(topUp.error)}
         </div>
       )}
+      {stale && <button className="admin-button admin-button-secondary mt-3 w-full" type="button"
+        onClick={onClose}>{t('credits.reviewUpdatedOptions')}</button>}
     </Dialog>
   )
 }

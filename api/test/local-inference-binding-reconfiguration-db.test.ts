@@ -103,6 +103,16 @@ dbTest('a changed Strata revision and output ceiling are mirrored', async t => {
   assert.deepEqual([snapshot.modelRevision, snapshot.maxOutputTokens], ['next-IQ3_S', 16_384])
 })
 
+dbTest('a limit or revision the server no longer reports is dropped, not kept from the old one', async t => {
+  const f = await seed(t, { modelName: STRATA, snapshot: strataSnapshot, numCtx: 262_144 })
+  assert.equal(await f.follow([strata({ modelRevision: undefined, maxOutputTokens: undefined })]), 1)
+  const snapshot = (await f.read()).capabilitySnapshot as Record<string, unknown>
+  assert.equal(snapshot.maxOutputTokens, undefined)
+  assert.equal(snapshot.modelRevision, undefined)
+  assert.equal(snapshot.identitySource, 'owner_configuration')
+  assert.equal(await f.follow([strata({ modelRevision: undefined, maxOutputTokens: undefined })]), 0)
+})
+
 dbTest('when the saved name is gone, the one model the computer runs is used and named', async t => {
   const f = await seed(t, { modelName: STRATA, snapshot: strataSnapshot, numCtx: 32_768 })
   assert.equal(await f.follow([strata({ name: 'qwen3.9-next' })]), 1)

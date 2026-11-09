@@ -5,7 +5,8 @@ export const inspect = async (page) => {
   return page.evaluate(async () => {
   for (let attempt = 0; attempt < 8; attempt++) {
     const snapshot = await window.__siteAgentCanvasTools.inspect()
-    if (snapshot.status === 'observed' && snapshot.value.capabilityStatus === 'ready') return snapshot.value
+    if (snapshot.status === 'observed' && (snapshot.value.capabilityStatus === 'ready'
+      || (snapshot.value.capabilityStatus === 'truncated' && snapshot.value.capabilities.some(tool => tool.scope)))) return snapshot.value
     await new Promise((done) => setTimeout(done, 50))
   }
   throw new Error('current_capability_index_not_ready')

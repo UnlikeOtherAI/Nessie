@@ -46,7 +46,7 @@
     },
     "tools": {
       "heading": "At give en agent et værktøj",
-      "projection": "At forbinde en server giver ikke dens værktøjer til nogen. Når en instans installeres, prober Nessie den og projicerer hvert værktøj, den annoncerer, ind i værktøjsregistret — det er det, admin viser på <code>/admin/advanced/tools</code>: indbyggede værktøjer, MCP-værktøjer, bundle-værktøjer og executor-værktøjer på én liste, hver med kilde og status.",
+      "projection": "At forbinde en server giver ikke dens værktøjer til nogen. Når en instans installeres, undersøger Nessie den og projicerer hvert værktøj, den annoncerer, ind i værktøjsregistret — det er det, admin viser på <code>/admin/advanced/tools</code>: indbyggede værktøjer, MCP-værktøjer, bundle-værktøjer og computerværktøjer på én liste, hver med kilde og status.",
       "status": "Et projiceret værktøj har en af tre statusser: <code>active</code>, <code>pending_review</code> eller <code>disabled</code>. Værktøjer fra en installation på delt niveau kommer som <code>pending_review</code> og skal godkendes på den side, før en agent ser dem; værktøjer fra din egen <code>user</code>-niveau-installation er aktive med det samme, fordi den eneste person, der er eksponeret, er dig. Gennemgang er tilbagevendende, ikke en engangsceremoni: finder en senere probe, at et værktøjs beskrivelse eller skema er drevet, går det tilbage til <code>pending_review</code> og tilbydes ikke, før nogen kigger på ændringen.",
       "whoMayCall": "Hvilke agenter der så må kalde et aktivt værktøj, afgøres på to måder:",
       "callItems": [

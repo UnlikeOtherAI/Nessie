@@ -341,8 +341,8 @@
       "protectedHelp": "Les outils soumis à une autorisation explicite ne peuvent pas être modifiés dans le concepteur d’agents.",
       "manageIn": "Gérer dans",
       "ownerManages": "Un propriétaire ou administrateur de l’organisation les gère dans Outils.",
-      "executorGrantHelp": "Les opérations de l’exécuteur nécessitent une autorisation distincte et précise pour l’association agent-exécuteur.",
-      "manageExecutors": "Gérer les exécuteurs et les accès",
+      "executorGrantHelp": "Le travail sur un ordinateur nécessite une autorisation propre pour cet agent et pour chaque action qu’il peut y faire.",
+      "manageExecutors": "Gérer les ordinateurs et les accès",
       "enabledCount": "{{enabled}}/{{total}} activés",
       "enabled": "{{name}} est activé",
       "disabled": "{{name}} est désactivé",
@@ -747,8 +747,8 @@
     "managedByTeam": "Géré par l’équipe",
     "toolRegistryLead": "Gérez-les dans le",
     "toolRegistry": "Registre des outils",
-    "executorGrant": "Les opérations d’exécuteur nécessitent une autorisation distincte et précise executor-agent-operation.",
-    "executorAccess": "Gérer les exécuteurs et les accès",
+    "executorGrant": "Le travail sur un ordinateur nécessite une autorisation propre pour cet agent et pour chaque action qu’il peut y faire.",
+    "executorAccess": "Gérer les ordinateurs et les accès",
     "localIntro": "Pour exécuter cet agent localement, connectez Ollama sur votre ordinateur dans",
     "connectedAccounts": "Comptes connectés",
     "localNoCloud": ". Les modèles locaux ne basculent jamais vers un fournisseur cloud.",
@@ -836,7 +836,7 @@
         "description": "Enregistré pour cette organisation sans catégorie déclarée."
       },
       "executors": {
-        "label": "Machines d’exécution",
+        "label": "Ordinateurs",
         "description": "Appairer et contrôler les machines qui exécutent le travail localement."
       },
       "dashboards": {

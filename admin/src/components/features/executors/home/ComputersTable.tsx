@@ -4,7 +4,7 @@ import { Pill } from '../../../primitives/Pill'
 import { DataTable } from '../../../shared/DataTable'
 import { OsGlyph } from './computer-glyphs'
 import { ComputerAccessControl } from './ComputerAccessControl'
-import type { ComputerSummary } from './computers-home-model'
+import { presenceIsConnected, type ComputerSummary } from './computers-home-model'
 import { useComputerWords } from './computer-presentation'
 
 type ComputersTableProps = {
@@ -53,7 +53,7 @@ export const ComputersTable = ({
               </span>
               <span className="whitespace-normal text-xs text-[color:var(--tx3)]">
                 {words.os(computer.os)}
-                {computer.presence === 'online' ? ''
+                {presenceIsConnected(computer.presence) ? ''
                   : ` · ${t('table.lastSeen', { when: words.ago(computer.lastSeenAt, now) })}`}
                 <span className="@3xl:hidden">
                   {computer.running > 0 ? ` · ${t('table.running', { count: computer.running })}` : ''}

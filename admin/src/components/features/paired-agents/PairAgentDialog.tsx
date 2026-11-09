@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   useDecideAgentAuthorization,
@@ -33,8 +33,10 @@ export const PairAgentDialog = ({ initialCode, onClose, open }: PairAgentDialogP
   // A failed decision has to be visible: silently leaving a credential live is
   // the one outcome a person must never be left guessing at.
   const [actionError, setActionError] = useState<string | null>(null)
+  const firstInput = useRef<HTMLInputElement | null>(null)
+  const complete = /^[A-Z0-9]{8}$/.test(code)
 
-  const pending = usePendingAgentAuthorization(open ? code : '')
+  const pending = usePendingAgentAuthorization(open && complete && !decided ? code : '')
   const decide = useDecideAgentAuthorization()
 
   const requested = useMemo(
@@ -52,6 +54,7 @@ export const PairAgentDialog = ({ initialCode, onClose, open }: PairAgentDialogP
   }, [initialCode, open])
 
   const tenantReady = usePairingTenantReady()
+  const canReview = complete && Boolean(pending.data) && !pending.isError
 
   const close = () => {
     setCode('')
@@ -61,6 +64,7 @@ export const PairAgentDialog = ({ initialCode, onClose, open }: PairAgentDialogP
   }
 
   const submit = (approve: boolean) => {
+    if (!canReview || decide.isPending || (approve && (!tenantReady || granted.length === 0))) return
     setActionError(null)
     decide.mutate(
       { approve, scopes: approve ? granted : [], userCode: code },
@@ -75,6 +79,24 @@ export const PairAgentDialog = ({ initialCode, onClose, open }: PairAgentDialogP
     <Dialog
       description={t('pairedAgents.dialogDescription')}
       dismissDisabled={decide.isPending}
+      initialFocusRef={firstInput}
+      footer={<>{decided ? (
+        <FormActions>
+          <button className="admin-button admin-button-primary" onClick={close} type="button">
+            {t('pairedAgents.done')}
+          </button>
+        </FormActions>
+      ) : canReview ? (
+        <FormActions>
+          <button className="admin-button admin-button-secondary" disabled={decide.isPending}
+            onClick={() => submit(false)} type="button">{t('pairedAgents.dontAllow')}</button>
+          <button className="admin-button admin-button-primary"
+            disabled={decide.isPending || granted.length === 0 || !tenantReady}
+            onClick={() => submit(true)} type="button">
+            {decide.isPending ? t('pairedAgents.pairing') : t('pairedAgents.allow')}
+          </button>
+        </FormActions>
+      ) : null}</>}
       onClose={close}
       open={open}
       size="lg"
@@ -82,6 +104,8 @@ export const PairAgentDialog = ({ initialCode, onClose, open }: PairAgentDialogP
     >
       <div className="grid gap-4">
         <CodeInput
+          disabled={decide.isPending || Boolean(decided)}
+          initialFocusRef={firstInput}
           label={t('pairedAgents.code')}
           onChange={(next) => {
             setDecided(null)
@@ -89,6 +113,7 @@ export const PairAgentDialog = ({ initialCode, onClose, open }: PairAgentDialogP
             setCode(next)
           }}
           value={code}
+          size="large"
         />
 
         {!tenantReady ? (
@@ -108,12 +133,12 @@ export const PairAgentDialog = ({ initialCode, onClose, open }: PairAgentDialogP
         ) : null}
 
         <FormError>
-          {code.trim().length > 0 && !decided && pending.isError
+          {complete && !decided && pending.isError
             ? t('pairedAgents.invalidCode')
             : undefined}
         </FormError>
 
-        {pending.data && !decided ? (
+        {canReview && pending.data && !decided ? (
           <PairingDecision
             clientName={pending.data.clientName}
             credentialExpiresAt={pending.data.credentialExpiresAt}
@@ -127,32 +152,6 @@ export const PairAgentDialog = ({ initialCode, onClose, open }: PairAgentDialogP
           />
         ) : null}
 
-        <FormActions>
-          {decided ? (
-            <button className="admin-button admin-button-primary" onClick={close} type="button">
-              {t('pairedAgents.done')}
-            </button>
-          ) : (
-            <>
-              <button
-                className="admin-button admin-button-secondary"
-                disabled={decide.isPending || !pending.data}
-                onClick={() => submit(false)}
-                type="button"
-              >
-                {t('pairedAgents.dontAllow')}
-              </button>
-              <button
-                className="admin-button admin-button-primary"
-                disabled={decide.isPending || granted.length === 0 || !tenantReady}
-                onClick={() => submit(true)}
-                type="button"
-              >
-                {decide.isPending ? t('pairedAgents.pairing') : t('pairedAgents.allow')}
-              </button>
-            </>
-          )}
-        </FormActions>
       </div>
     </Dialog>
   )

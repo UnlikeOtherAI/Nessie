@@ -481,6 +481,32 @@ the product. The vocabulary here is **pair**, **paired agent**, and
 
 ### Personal Security navigation
 
+The device-code dialog uses the shared `CodeInput`: typing converts lowercase
+letters to uppercase and advances one position; tapping a filled position
+selects it for replacement. Backspace, Delete and native keyboard deletion
+clear that position without moving later characters. Pasting a whole code
+works from any position, with or without the separator. Mobile autofill may
+deliver the whole code in one input event. The larger pairing fields fit in
+two rows on a phone and one grouped row on a wider screen.
+
+An incomplete code makes no authorization lookup. Allow and Don't allow appear
+after a complete code resolves to a pending request, with the program and
+permissions available to review. Invalid and expired codes show an error;
+failed decisions preserve the code for retry. The shared dialog keeps the
+decision buttons outside its scrolling body. Closing before a request is
+loaded simply dismisses the dialog; it does not refuse an unknown request.
+
+Run the local headless `@nessie/admin test:e2e:agent-pairing` journey for
+desktop, tablet and phone typing, correction, paste, invalid-code recovery,
+decision failure/retry, Allow and Don't allow. Add `--webkit` to exercise
+WebKit. `NESSIE_PAIRING_ARTIFACTS_DIR` selects a durable screenshot directory;
+`--before` captures the same states against the base revision. This fixture
+uses the real Security entry point and controlled API responses; live client
+redemption remains a separate check. A device request appears in Programs only
+after its originating client redeems the approved device code before expiry.
+The runner enables `NESSIE_AGENT_PAIRING_E2E_FIXTURE=1` for source aliases in
+its own hot-reload server; ordinary production bundles keep their normal inputs.
+
 The personal Security page owns Devices and Programs tabs, including its
 `/admin/personal` mirror. Programs retains the self-only list and pairing
 review; `?code=` and `?authorize=` select Programs before their consumed

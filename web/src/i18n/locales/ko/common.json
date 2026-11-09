@@ -102,7 +102,7 @@
       "installation": "설치",
       "api": "API",
       "mcp": "MCP",
-      "executors": "원격 실행기"
+      "executors": "Nessie Computer"
     },
     "why": {
       "title": "Nessie를 선택하는 이유",
@@ -164,13 +164,13 @@
       "summary": "Nessie를 MCP 서버에 연결하고, 외부 에이전트를 페어링해 사용자를 대신해 Nessie에서 일하게 하세요."
     },
     "executors": {
-      "navLabel": "원격 실행기",
-      "title": "원격 실행기",
+      "navLabel": "Nessie Computer",
+      "title": "Nessie Computer",
       "summary": "에이전트에게 실제로 작업할 컴퓨터를 제공하세요. Linux, macOS, Windows를 지원합니다."
     },
     "executorSetup": {
-      "navLabel": "실행기 설치",
-      "title": "원격 실행기 설정하기",
+      "navLabel": "Nessie Computer 설치",
+      "title": "Nessie Computer 설정",
       "summary": "Nessie 에이전트와 함께 작동하는 컴퓨터를 설치하고, 페어링하고, 관리하세요."
     },
     "eu": {

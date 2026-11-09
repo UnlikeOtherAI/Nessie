@@ -1,4 +1,5 @@
 import { lazy } from 'react'
+export const SuperUsersPage = lazy(() => import('./pages/admin/SuperUsersPage').then((m) => ({ default: m.SuperUsersPage })))
 export const SiteAgentEmbedPage = lazy(() =>
   import('./pages/SiteAgentEmbedPage').then((m) => ({ default: m.SiteAgentEmbedPage })))
 export const SiteAgentSignInPage = lazy(() =>
@@ -86,6 +87,9 @@ export const CommsNewsletterContentPage = lazy(() =>
 export const CommsOutreachHomePage = lazy(() =>
   import('./pages/comms/CommsOutreachHomePage').then((m) => ({ default: m.CommsOutreachHomePage })),
 )
+export const CommsOutboxPage = lazy(() =>
+  import('./pages/comms/CommsOutboxPage').then((m) => ({ default: m.CommsOutboxPage })),
+)
 export const CommsOutreachBatchPage = lazy(() =>
   import('./pages/comms/CommsOutreachBatchPage').then((m) => ({ default: m.CommsOutreachBatchPage })),
 )
@@ -149,6 +153,12 @@ export const DevComputerPage = lazy(() =>
 )
 export const DevHomePage = lazy(() =>
   import('./pages/DevHomePage').then((m) => ({ default: m.DevHomePage })),
+)
+export const DevCiPage = lazy(() =>
+  import('./pages/DevCiPage').then((m) => ({ default: m.DevCiPage })),
+)
+export const DevDashboardPage = lazy(() =>
+  import('./pages/DevHomePage').then((m) => ({ default: m.DevDashboardPage })),
 )
 export const DevSessionPage = lazy(() =>
   import('./pages/DevSessionPage').then((m) => ({ default: m.DevSessionPage })),
@@ -279,6 +289,9 @@ export const PushCredentialsPage = lazy(() =>
 )
 export const SessionDebugPage = lazy(() =>
   import('./pages/admin/SessionDebugPage').then((m) => ({ default: m.SessionDebugPage })),
+)
+export const TeamArchiveReceiptPage = lazy(() =>
+  import('./pages/TeamArchiveReceiptPage').then(m => ({ default: m.TeamArchiveReceiptPage })),
 )
 export const UsagePage = lazy(() =>
   import('./pages/admin/UsagePage').then((m) => ({ default: m.UsagePage })),

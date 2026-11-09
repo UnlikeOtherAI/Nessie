@@ -46,7 +46,7 @@
     },
     "tools": {
       "heading": "Einem Agenten ein Tool geben",
-      "projection": "Einen Server zu verbinden, gibt seine Tools niemandem automatisch. Wenn eine Instanz installiert wird, prüft Nessie sie und überträgt jedes Tool, das sie anbietet, in die Tool-Registry. Diese Registry zeigt die Admin-Oberfläche unter <code>/admin/advanced/tools</code>: eingebaute Tools, MCP-Tools, Bundle-Tools und Executor-Tools in einer Liste, jeweils mit Quelle und Status.",
+      "projection": "Einen Server zu verbinden, gibt seine Tools niemandem automatisch frei. Wenn eine Instanz installiert wird, prüft Nessie sie und überträgt jedes Tool, das sie anbietet, in die Tool-Registry. Diese zeigt die Admin-Oberfläche unter <code>/admin/advanced/tools</code>: integrierte Tools, MCP-Tools, Bundle-Tools und Computer-Tools in einer Liste, jeweils mit Quelle und Status.",
       "status": "Ein übertragenes Tool hat einen von drei Status: <code>active</code>, <code>pending_review</code> oder <code>disabled</code>. Tools aus einer Installation mit gemeinsamem Bereich kommen als <code>pending_review</code> und müssen auf dieser Seite genehmigt werden, bevor ein Agent sie sieht. Tools aus Ihrer eigenen Installation im Bereich <code>user</code> sind sofort aktiv, denn die einzige betroffene Person sind Sie. Die Prüfung wiederholt sich und ist kein einmaliges Ritual. Stellt eine spätere Prüfung fest, dass sich Beschreibung oder Schema eines Tools verändert haben, geht es zurück auf <code>pending_review</code> und wird nicht mehr angeboten, bis jemand die Änderung ansieht.",
       "whoMayCall": "Welche Agenten ein aktives Tool dann aufrufen dürfen, entscheidet sich auf zwei Wegen:",
       "callItems": [

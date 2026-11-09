@@ -2,6 +2,7 @@
   "title": "Outbox",
   "views": {
     "to_review": "To review",
+    "scheduled": "Scheduled",
     "with_agent": "With the agent",
     "sent": "Sent",
     "skipped": "Skipped"
@@ -15,19 +16,22 @@
     "count_one": "{{count}} message",
     "count_other": "{{count}} messages",
     "requestChip": "Request: {{request}}",
-    "resize": "Resize the list"
+    "resize": "Resize the list",
+    "truncated": "Showing the first 500. Answer these to see the rest."
   },
   "empty": {
     "firstTitle": "Nothing to review yet",
-    "firstBody": "When you ask an agent to prepare messages rather than send them — an introduction to every pub it finds, say — each one waits here with the agent's reasons and evidence. Nothing goes out until you press Send.",
+    "firstBody": "When you ask an agent to prepare messages rather than send them — an introduction to every pub it finds, say — each one waits here with the agent's reasons and evidence. Nothing goes out until you press Send or schedule it.",
     "to_review": "Every message has been answered. New ones appear here as agents prepare them.",
     "with_agent": "No messages are with an agent. One you send back with a note waits here until the agent rewrites it.",
     "sent": "Nothing has been sent from the Outbox yet.",
-    "skipped": "No messages have been skipped."
+    "skipped": "No messages have been skipped.",
+    "scheduled": "Nothing is scheduled. A message you schedule waits here until it goes."
   },
   "row": {
     "rewritten": "Rewritten",
-    "edited": "Edited"
+    "edited": "Edited",
+    "notSent": "Not sent"
   },
   "reader": {
     "title": "Message",
@@ -65,8 +69,6 @@
     "body": "Text",
     "edited": "You edited this message.",
     "restore": "Undo my edits",
-    "length_one": "{{count}} character",
-    "length_other": "{{count}} characters",
     "smsLength_one": "{{count}} character · {{parts}} × SMS",
     "smsLength_other": "{{count}} characters · {{parts}} × SMS"
   },
@@ -75,8 +77,11 @@
     "sendBack": "Send back to agent…",
     "restore": "Review again",
     "sendEmail": "Send email",
-    "sendWhatsapp": "Send WhatsApp",
-    "sendSms": "Send text"
+    "sendSms": "Send text",
+    "takeBack": "Review it myself",
+    "unschedule": "Cancel schedule",
+    "schedule": "Schedule…",
+    "sendNow": "Send now"
   },
   "notice": {
     "justSent": "Sent to {{name}}. Now showing {{next}}.",
@@ -84,7 +89,13 @@
     "withAgent": "{{by}} sent this back to {{agent}} {{time}} with the note below. It returns to To review once rewritten; nothing has been sent.",
     "sent": "Sent by {{by}} {{time}}.",
     "openConversation": "Open the conversation",
-    "skipped": "Skipped by {{by}} {{time}}. Nothing was sent."
+    "skipped": "Skipped by {{by}} {{time}}. Nothing was sent.",
+    "someone": "Someone",
+    "notSent": "It was not sent ({{time}}).",
+    "suggested": "{{agent}} suggests sending it {{when}}.",
+    "scheduled": "Goes {{when}}, scheduled by {{by}}. Cancel the schedule to change it.",
+    "sending": "Sending…",
+    "cannotSend": "Only people who answer on {{from}} can send this."
   },
   "sendBack": {
     "title": "Send back to {{agent}}",
@@ -96,5 +107,59 @@
     "submit": "Send back",
     "every_one": "Also use this note for the {{count}} other message waiting from this request",
     "every_other": "Also use this note for the {{count}} other messages waiting from this request"
+  },
+  "failure": {
+    "credits": "The team has run out of text credits.",
+    "address": "The address or number cannot be sent to.",
+    "held": "This number already has a conversation that is not yours to answer. Open it from the Inbox instead.",
+    "sender": "The account could not send it.",
+    "authorization": "The person who scheduled it can no longer send from this account.",
+    "rejected": "The provider refused the message.",
+    "interrupted": "Sending stopped before the message left."
+  },
+  "problem": {
+    "generic": "That did not work. Try again.",
+    "conflict": "This message changed since you opened it. Check it and try again.",
+    "sender": "You cannot send from this account.",
+    "notAuthorized": "Your sign-in could not authorize a later send. Sign in again, then schedule it.",
+    "subject": "An email needs a subject.",
+    "body": "The message has no text.",
+    "tooLong": "The message is too long for this channel.",
+    "conversation": "Only people in the conversation the request came from can send a note to the agent.",
+    "answered": "Someone has already answered this message."
+  },
+  "schedule": {
+    "title": "Schedule send",
+    "lead": "Choose when the message to {{name}} goes. It is sent as you, with the words as they are now.",
+    "when": "Send at",
+    "help": "Times are in {{zone}}.",
+    "past": "Choose a time in the future.",
+    "tooFar": "Choose a time within the next 90 days.",
+    "summary": "Goes to {{name}} {{when}}.",
+    "cancel": "Cancel",
+    "confirm": "Schedule"
+  },
+  "card": {
+    "title_one": "{{count}} message prepared for “{{title}}”",
+    "title_other": "{{count}} messages prepared for “{{title}}”",
+    "toReview_one": "{{count}} to review",
+    "toReview_other": "{{count}} to review",
+    "scheduled_one": "{{count}} scheduled",
+    "scheduled_other": "{{count}} scheduled",
+    "withAgent_one": "{{count}} with the agent",
+    "withAgent_other": "{{count}} with the agent",
+    "sent_one": "{{count}} sent",
+    "sent_other": "{{count}} sent",
+    "skipped_one": "{{count}} skipped",
+    "skipped_other": "{{count}} skipped",
+    "nothingYet": "None of these messages are yours to review.",
+    "review": "Review in the Outbox",
+    "open": "Open in the Outbox",
+    "withheld": "Messages were prepared for the Outbox. You cannot open them.",
+    "failed": "The prepared messages could not be loaded."
+  },
+  "doorway": {
+    "sentFrom": "Sent from the Outbox: {{request}}",
+    "why": "Why"
   }
 }

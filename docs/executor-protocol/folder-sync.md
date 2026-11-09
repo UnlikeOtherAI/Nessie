@@ -65,12 +65,14 @@ the table below.
 ### Handshake
 
 `{ requested: { rootLabel, includeSensitive } }`. `rootLabel` is
-`basename(root)`, never a path. The only route that creates the sync row (as
+`basename(root)`, never a path. `includeSensitive` is retired: a daemon still
+sends it and nothing reads it, because sync mirrors every document the owner
+can read. The only route that creates the sync row (as
 `requested`); see the standard for re-asking and re-pairing. The answer:
 `status`, `teamLabel` (the team's display name, for the team folder),
 `computerLabel` (the computer's name as Nessie shows it, for conflicted copies
-and change comments), effective `includeSensitive` (false when the organisation or team locks it
-off), `manageUrl` (`<admin origin>/admin/computers/<executorId>?tab=sync`, the
+and change comments), `includeSensitive` (always `true` now; kept for daemons that read it),
+`manageUrl` (`<admin origin>/admin/computers/<executorId>?tab=sync`, the
 console's Open Nessie), `limits` (`maxUploadBytes`, the lower of 5 GiB and the
 server's upload ceiling; `partBytes`; `markdownMaxBytes`) and
 `retentionFloorSeq`.
@@ -128,7 +130,7 @@ The daemon verifies the SHA-256 against the `SyncPage` head before installing.
   its bytes and answers `{ archivedPageIds }`. `heldDeleteBatchId` is set when
   a person released this delete from a held batch. `descendantCount` is
   required: an archive that would take a live page the mirror does not show
-  (restricted, agent-private, excluded as sensitive, undisclosed) is refused
+  (agent-private, undisclosed) is refused
   with `EXECUTOR_FOLDER_SYNC_READ_ONLY`, and the rest are counted against it
   under the tree lock.
 - A move or an archive of a page that is read-only on the computer (a

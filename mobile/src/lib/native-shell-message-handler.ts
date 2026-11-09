@@ -203,6 +203,9 @@ export const handleNativeShellMessage = (message: NativeShellMessage, input: Inp
   input.currentPathRef.current = message.path
   input.dismissNotifications()
   input.setCurrentPath(message.path)
+  if (isAuthGateRoute(message.path)) {
+    input.dispatchPresentation({ type: 'nessie:project-shortcuts', shortcuts: [] })
+  }
   if (input.acknowledgePushPath(message.path)) {
     input.runScript(nativePushPathScript(null))
   } else {

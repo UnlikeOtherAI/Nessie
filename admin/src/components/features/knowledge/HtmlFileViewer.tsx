@@ -107,6 +107,7 @@ export const HtmlFileViewer = ({
       <iframe
         className="h-[70vh] w-full rounded-lg border border-[color:var(--sep)] bg-white"
         data-testid="html-file-detail"
+        data-nessie-document-editing={editing ? '' : undefined}
         ref={frame}
         sandbox="allow-same-origin"
         srcDoc={prepared.html}

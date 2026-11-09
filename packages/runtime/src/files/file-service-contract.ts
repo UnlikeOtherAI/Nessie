@@ -1,4 +1,5 @@
 import type { Readable } from 'node:stream'
+import type { StorageByteRange } from '../storage/base.js'
 import type { BudgetScope } from '../budget.js'
 import type { StorageQuotaDecision } from '../storage-quota.js'
 import type { StorageUsageScope } from '../ledger.js'
@@ -108,9 +109,11 @@ export type StoredFileDigest = { contentDigest?: string }
 // ./multipart-store.ts and is part of this service too.
 export type FileService = ThumbnailOps & FileTransferOps & PublicObjectOps & MultipartStoreOps & {
   store(input: StoreFileInput): Promise<{ attachment: Attachment; bytesWritten: number } & StoredFileDigest>
+  /** Optional inclusive byte bounds reach storage only after the attachment's tenancy check. */
   openStream(
     attachmentId: string,
     organizationId: string,
+    range?: StorageByteRange,
   ): Promise<{ stream: Readable; attachment: Attachment } | null>
   /**
    * What a download route serves: the same tenancy check `openStream` makes,
