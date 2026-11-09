@@ -152,6 +152,7 @@
     "test:e2e:clients-loading": "node e2e/comms/menu-loading.mjs",
     "test:e2e:clients-menu": "node e2e/comms/clients-menu.mjs",
     "test:e2e:tablet-sidebar": "node e2e/navigation/tablet-sidebar.mjs",
+    "test:e2e:tablet-team-menu": "node e2e/navigation/tablet-team-menu.mjs",
     "test:e2e:startup-appearance": "node e2e/navigation/startup-appearance.mjs",
     "test:e2e:tablet-account-help": "node e2e/navigation/tablet-account-help.mjs",
     "test:e2e:mobile-tabs": "node e2e/navigation/mobile-tabs.mjs",
