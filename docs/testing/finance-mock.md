@@ -202,8 +202,9 @@ The user explicitly approved keeping imported wireframe copy in English for
 this mock. The Nessie navigation and loading/error messages are translated
 into all seven supported languages. Production Finance remains a separate
 implementation with its own access, money and agent contracts.
-This includes the contextual Switch team and Finance menu controls; the
-fictional team names and imported financial screen copy remain authored data.
+The contextual Finance menu control is translated. Page-top Switch team controls
+are omitted on desktop and phone; team selection remains in the shared shell.
+Fictional team names and imported financial screen copy remain authored data.
 The Finance and Dev sections are now behind the shared superuser rollout flags
 in `admin/src/navigation/section-feature-flags.ts`. Only the platform
 `user.superAdmin` flag enables them; organisation owners and admins without it
