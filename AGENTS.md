@@ -636,6 +636,7 @@ when one changes, the same turn updates it, not this section.
   before touching local discovery, bindings, host transport, presence or its
   user/executor surfaces.
   A saved choice mirrors whatever model its computer runs: its reported (or owner-entered) context and vision; follow [the endpoint contract](docs/plans/2026-10-09-executor-openai-endpoints.md#images).
+  Claude Code and Codex signed in on a paired computer are `local_cli` hosts under the same rules, paid by their owner's own plan; read [local CLI engines](docs/standards/local-cli-engines.md).
 - **Sequential task sets** use deterministic import, scheduling and output;
   native agent tools share the UI's authority, and configured Ollama search
   stays on the selected executor. Read
