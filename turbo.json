@@ -40,6 +40,8 @@
     "test:t3-session-import": { "dependsOn": ["build"], "cache": false },
     "test:t3-session-runtime": { "dependsOn": ["build"], "cache": false,
       "env": ["T3_RUNTIME_FIXTURE_ROOT"] },
+    "@nessie/executor#test:t3-session-lifecycle": { "dependsOn": ["build"], "cache": false,
+      "env": ["T3_RUNTIME_FIXTURE_ROOT", "DATABASE_URL"] },
     "@nessie/api#test:t3-session-source-mapping": { "dependsOn": [], "cache": false,
       "env": ["DATABASE_URL", "TZ", "T3_SESSION_PSQL"] },
     "test:t3-session-request-prepare": { "dependsOn": [], "cache": false,
