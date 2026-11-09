@@ -22,6 +22,10 @@ export const executorKeys = {
   sessionView: (executorId: string, sessionId: string) => ['executors', executorId, 'session-view', sessionId] as const,
   sessionAction: (executorId: string, sessionId: string, id?: string) =>
     ['executors', executorId, 'session-view', sessionId, 'action', id] as const,
+  /** What Dev's New session may offer on one computer, for its pairing owner. */
+  sessionStartOptions: (executorId: string) => ['executors', executorId, 'session-start-options'] as const,
+  /** Where one New session request stands. */
+  sessionStart: (executorId: string, id?: string) => ['executors', executorId, 'session-start', id ?? 'none'] as const,
   /** Dev's cross-machine list of the coding work this reader may watch. */
   devTasks: () => ['executors', 'dev-tasks'] as const,
   /** The host sessions the viewer may open, on one machine or on every one. */
