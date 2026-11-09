@@ -184,9 +184,11 @@ re-pins anything.
 - Every provider-input component carries closed provenance. An unclassified
   component prevents attempt persistence and delivery. Recipient entitlement
   is re-read at dispatch; an empty disclosure basis is not sufficient proof.
-- Attempts and receipts are bounded, encrypted at rest, deadline- and
-  epoch-fenced, idempotent across retries and deleted after the documented
-  retention window. Frames are never stored.
+- Attempts and receipts are encrypted at rest, deadline- and epoch-fenced,
+  idempotent across retries and retained while the original work or usage can
+  recover. The one-hour transport purge starts only after the physical run and
+  its accounting root have closed, with no queued execution or unresolved
+  reservation. Frames are never stored.
   A request has a five-minute **pickup** deadline the worker keeps: a computer
   that has not taken it up by then is nobody being there, and the attempt ends
   (`local_pickup_deadline`). Once a host has taken it, there is no generation
@@ -480,3 +482,11 @@ then run `pnpm exec turbo run test:local-usage-recovery --filter=@nessie/worker
 --concurrency=1`. The gate checks atomic publication, completed-response replay,
 receipt-only takeover, concurrent progress sweeps and refusals for missing,
 foreign, inconsistent or superseded work.
+
+Transport retirement checks the original run and root under the accounting and
+run locks, then rechecks eligibility before deleting an attempt. Active work,
+pending delivery and unknown legacy or invocation usage preserve all receipts
+needed for replay and reconciliation, even after an individual attempt is an
+hour old. Closed, settled work retains its receipts for one further hour. A
+purged historical receipt cannot be reconstructed from a released capacity slot;
+missing usage evidence remains blocked.
