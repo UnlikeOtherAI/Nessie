@@ -220,12 +220,19 @@ consumer starts Node directly, remains an explicit compatibility blocker until
 replaced; merely stopping its current process is insufficient.
 
 The macOS Desktop producer includes the same native helper and inside-out
-manifest update as the standalone menu bar/CLI producers. Every Desktop executor
-invocation selects its exact manifest's installed root release when available;
-the native creator proves immutable bytes, publisher and custody before Node.
-Without that matching custody package, ordinary local operations retain their
-existing runtime, while personal authentication remains ineligible. Independent
-app versions with different manifest digests cannot borrow one another's release.
+manifest update as the standalone menu bar/CLI producers. Once Nessie Computer's
+protected root exists, every Desktop executor invocation runs through the
+installed factory, `current/nessie-executor-native managed-runtime`, exactly as
+the Nessie Computer menu app does; the native creator proves immutable bytes,
+publisher and custody before Node. A partial install fails at that factory and
+never falls back to the Node bundled in the app. Without a protected root,
+ordinary local operations use the app's own runtime, and personal authentication
+remains ineligible. The app's `Info.plist` declares the sealed consumer floor
+(`NessieExecutorManagedLaunchProtocol` 1, `NessieExecutorPersonalInferenceGuardVersion`
+2, `NessieExecutorIndependentRuntime` 1), so a signed Developer ID build may stay
+open while Nessie Computer swaps in a new runtime. Before 9 November the Desktop
+pinned its own manifest's release and otherwise started its bundled Node, so the
+swap that repairs a stale install waited for Nessie to quit.
 
 Shared Windows host admissions retain a native service machine lease before the
 local guard grants terminal, coding or custom stdio execution. Release first
