@@ -46,6 +46,10 @@
           "label": "Fulltrúar með vafra",
           "summary": "Skráðu reikning inn einu sinni; fulltrúar vinna á hvaða vefsíðu sem er, með tengingu eða án."
         },
+        "agents": {
+          "label": "Gervigreindarfulltrúar",
+          "summary": "Lýstu fulltrúa í samtali; ráddu áfram meðan hann vinnur."
+        },
         "projectManagement": {
           "label": "Verkefnastjórnun",
           "summary": "Töflur og miðar þar sem fólk og fulltrúar vinna hlið við hlið."
@@ -99,6 +103,7 @@
       "crm": "CRM og samskiptarásir viðskiptavina",
       "employees": "Stafrænt starfsfólk",
       "browsers": "Fulltrúar með vafra",
+      "agents": "Gervigreindarfulltrúar",
       "projectManagement": "Verkefnastjórnun",
       "industries": "Atvinnugreinar"
     },

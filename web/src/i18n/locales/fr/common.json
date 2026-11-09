@@ -46,6 +46,10 @@
           "label": "Agents avec navigateurs",
           "summary": "Connectez un compte une fois ; les agents travaillent sur n’importe quel site web, avec ou sans connecteur."
         },
+        "agents": {
+          "label": "Agents IA",
+          "summary": "Décrivez un agent dans une conversation ; gardez la main pendant qu’il travaille."
+        },
         "projectManagement": {
           "label": "Gestion de projet",
           "summary": "Des tableaux et des tickets où personnes et agents travaillent côte à côte."
@@ -99,6 +103,7 @@
       "crm": "CRM et canaux clients",
       "employees": "Employés numériques",
       "browsers": "Agents avec navigateurs",
+      "agents": "Agents IA",
       "projectManagement": "Gestion de projet",
       "industries": "Secteurs"
     },

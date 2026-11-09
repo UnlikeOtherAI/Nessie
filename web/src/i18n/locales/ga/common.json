@@ -46,6 +46,10 @@
           "label": "Gníomhairí le brabhsálaithe",
           "summary": "Logáil isteach i gcuntas uair amháin; oibríonn gníomhairí in aon suíomh gréasáin, le nascóir nó gan nascóir."
         },
+        "agents": {
+          "label": "Gníomhairí AI",
+          "summary": "Déan cur síos ar ghníomhaire i gcomhrá; fan i gceannas agus é ag obair."
+        },
         "projectManagement": {
           "label": "Bainistíocht tionscadail",
           "summary": "Cláir agus ticéid ina n-oibríonn daoine agus gníomhairí taobh le taobh."
@@ -99,6 +103,7 @@
       "crm": "CRM agus cainéil custaiméirí",
       "employees": "Fostaithe digiteacha",
       "browsers": "Gníomhairí le brabhsálaithe",
+      "agents": "Gníomhairí AI",
       "projectManagement": "Bainistíocht tionscadail",
       "industries": "Tionscail"
     },

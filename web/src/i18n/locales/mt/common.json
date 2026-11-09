@@ -46,6 +46,10 @@
           "label": "Aġenti bil-browsers",
           "summary": "Idħol f’kont darba biss; l-aġenti jaħdmu f’kull sit, ikollu konnettur jew le."
         },
+        "agents": {
+          "label": "Aġenti tal-IA",
+          "summary": "Iddeskrivi aġent f’konversazzjoni; tibqa’ inti li tmexxi waqt li jaħdem."
+        },
         "projectManagement": {
           "label": "Ġestjoni tal-proġetti",
           "summary": "Bordijiet u biljetti fejn in-nies u l-aġenti jaħdmu ħdejn xulxin."
@@ -99,6 +103,7 @@
       "crm": "CRM u kanali tal-klijenti",
       "employees": "Impjegati diġitali",
       "browsers": "Aġenti bil-browsers",
+      "agents": "Aġenti tal-IA",
       "projectManagement": "Ġestjoni tal-proġetti",
       "industries": "Setturi"
     },

@@ -46,6 +46,10 @@
           "label": "Tarayıcılı ajanlar",
           "summary": "Bir hesaba bir kez giriş yapın; ajanlar bağlayıcı olsun olmasın her web sitesinde çalışır."
         },
+        "agents": {
+          "label": "Yapay zekâ ajanları",
+          "summary": "Bir ajanı konuşarak tarif edin; o çalışırken kontrol sizde kalsın."
+        },
         "projectManagement": {
           "label": "Proje yönetimi",
           "summary": "İnsanların ve ajanların yan yana çalıştığı panolar ve ticket’lar."
@@ -99,6 +103,7 @@
       "crm": "CRM ve müşteri kanalları",
       "employees": "Dijital çalışanlar",
       "browsers": "Tarayıcılı ajanlar",
+      "agents": "Yapay zekâ ajanları",
       "projectManagement": "Proje yönetimi",
       "industries": "Sektörler"
     },

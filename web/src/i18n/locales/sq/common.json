@@ -46,6 +46,10 @@
           "label": "Agjentë me shfletues",
           "summary": "Hyni një herë në një llogari; agjentët punojnë në çdo faqe interneti, me lidhës ose pa lidhës."
         },
+        "agents": {
+          "label": "Agjentë AI",
+          "summary": "Përshkruani një agjent në një bisedë; mbeteni në drejtim ndërsa punon."
+        },
         "projectManagement": {
           "label": "Menaxhimi i projekteve",
           "summary": "Tabela dhe detyra ku njerëzit dhe agjentët punojnë krah për krah."
@@ -99,6 +103,7 @@
       "crm": "CRM dhe kanalet e klientëve",
       "employees": "Punonjësit digjitalë",
       "browsers": "Agjentë me shfletues",
+      "agents": "Agjentë AI",
       "projectManagement": "Menaxhimi i projekteve",
       "industries": "Industritë"
     },

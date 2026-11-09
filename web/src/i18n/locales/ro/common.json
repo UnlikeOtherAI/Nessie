@@ -46,6 +46,10 @@
           "label": "Agenți cu browsere",
           "summary": "Autentificați un cont o singură dată; agenții lucrează în orice site, cu sau fără conector."
         },
+        "agents": {
+          "label": "Agenți AI",
+          "summary": "Descrieți un agent într-o conversație; rămâneți la comandă cât timp lucrează."
+        },
         "projectManagement": {
           "label": "Managementul proiectelor",
           "summary": "Panouri și tichete pe care oamenii și agenții lucrează unii lângă alții."
@@ -99,6 +103,7 @@
       "crm": "CRM și canale de comunicare cu clienții",
       "employees": "Angajați digitali",
       "browsers": "Agenți cu browsere",
+      "agents": "Agenți AI",
       "projectManagement": "Managementul proiectelor",
       "industries": "Industrii"
     },

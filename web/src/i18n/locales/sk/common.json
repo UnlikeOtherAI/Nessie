@@ -46,6 +46,10 @@
           "label": "Agenti s prehliadačmi",
           "summary": "Raz prihláste účet; agenti pracujú na ktoromkoľvek webe, s konektorom alebo bez."
         },
+        "agents": {
+          "label": "AI agenti",
+          "summary": "Opíšte agenta v konverzácii; kým pracuje, riaďte vy."
+        },
         "projectManagement": {
           "label": "Riadenie projektov",
           "summary": "Nástenky a tikety, na ktorých ľudia a agenti pracujú bok po boku."
@@ -99,6 +103,7 @@
       "crm": "CRM a zákaznícke kanály",
       "employees": "Digitálni zamestnanci",
       "browsers": "Agenti s prehliadačmi",
+      "agents": "AI agenti",
       "projectManagement": "Riadenie projektov",
       "industries": "Odvetvia"
     },

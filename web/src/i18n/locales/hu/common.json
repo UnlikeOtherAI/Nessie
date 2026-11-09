@@ -46,6 +46,10 @@
           "label": "Böngészőt használó ügynökök",
           "summary": "Jelentkezz be egyszer egy fiókba; az ügynökök bármely weboldalon dolgoznak, akár van csatlakozó, akár nincs."
         },
+        "agents": {
+          "label": "MI-ügynökök",
+          "summary": "Írj le egy ügynököt egy beszélgetésben; maradj az irányító, amíg dolgozik."
+        },
         "projectManagement": {
           "label": "Projektmenedzsment",
           "summary": "Táblák és jegyek, ahol emberek és ügynökök dolgoznak egymás mellett."
@@ -99,6 +103,7 @@
       "crm": "CRM és ügyfélcsatornák",
       "employees": "Digitális munkatársak",
       "browsers": "Böngészőt használó ügynökök",
+      "agents": "MI-ügynökök",
       "projectManagement": "Projektmenedzsment",
       "industries": "Iparágak"
     },

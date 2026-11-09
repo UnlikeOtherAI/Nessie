@@ -1,5 +1,9 @@
 {
   "namespaces": [
+    "agentAutomations",
+    "agentConversations",
+    "agents",
+    "agentsGuide",
     "api",
     "boardsGuide",
     "boardSourcesGuide",

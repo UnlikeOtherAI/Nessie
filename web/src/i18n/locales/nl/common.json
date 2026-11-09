@@ -46,6 +46,10 @@
           "label": "Agents met browsers",
           "summary": "Log één keer in op een account; agents werken in elke website, met of zonder connector."
         },
+        "agents": {
+          "label": "AI-agents",
+          "summary": "Beschrijf een agent in een gesprek; houd de leiding terwijl hij werkt."
+        },
         "projectManagement": {
           "label": "Projectmanagement",
           "summary": "Borden en tickets waarop mensen en agents naast elkaar werken."
@@ -99,6 +103,7 @@
       "crm": "CRM en klantkanalen",
       "employees": "Digitale medewerkers",
       "browsers": "Agents met browsers",
+      "agents": "AI-agents",
       "projectManagement": "Projectmanagement",
       "industries": "Sectoren"
     },

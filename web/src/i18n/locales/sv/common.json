@@ -46,6 +46,10 @@
           "label": "Agenter med webbläsare",
           "summary": "Logga in på ett konto en gång; agenterna arbetar på vilken webbplats som helst, med eller utan koppling."
         },
+        "agents": {
+          "label": "AI-agenter",
+          "summary": "Beskriv en agent i en konversation och behåll kontrollen medan den arbetar."
+        },
         "projectManagement": {
           "label": "Projektledning",
           "summary": "Tavlor och ärenden där människor och agenter arbetar sida vid sida."
@@ -99,6 +103,7 @@
       "crm": "CRM och kundkanaler",
       "employees": "Digitala medarbetare",
       "browsers": "Agenter med webbläsare",
+      "agents": "AI-agenter",
       "projectManagement": "Projektledning",
       "industries": "Branscher"
     },

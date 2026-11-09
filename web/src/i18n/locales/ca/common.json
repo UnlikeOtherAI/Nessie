@@ -46,6 +46,10 @@
           "label": "Agents amb navegadors",
           "summary": "Inicia la sessió d’un compte una vegada; els agents treballen en qualsevol web, tingui connector o no."
         },
+        "agents": {
+          "label": "Agents d’IA",
+          "summary": "Descriu un agent en una conversa; segueix al capdavant mentre treballa."
+        },
         "projectManagement": {
           "label": "Gestió de projectes",
           "summary": "Taulers i tiquets on persones i agents treballen colze a colze."
@@ -99,6 +103,7 @@
       "crm": "CRM i canals de clients",
       "employees": "Empleats digitals",
       "browsers": "Agents amb navegadors",
+      "agents": "Agents d’IA",
       "projectManagement": "Gestió de projectes",
       "industries": "Sectors"
     },
