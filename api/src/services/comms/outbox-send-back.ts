@@ -76,6 +76,8 @@ export const sendOutboxItemBack = async (
     const created = rootMessageId
       ? (await createSystemAuthoredReply(tx, { ...message, authorId: scope.userId, rootMessageId })).message
       : await createSystemAuthoredMessage(tx, message)
+    // The structural fact the orchestrator wakes the preparing agent from, as a card press's response row is.
+    await tx.outboxItem.updateMany({ where: { id: { in: sent.itemIds } }, data: { sentBackMessageId: created.id } })
     await enqueueOrchestrateDecide(tx, buildCardOrchestrationPayload({ actorContext: actor, agent,
       channelId: thread.channelId, content, messageId: created.id, threadId }), `orchestrate:outbox:${created.id}`)
     return { content, messageId: created.id, restricted: message.basisScopes.length > 0, rootMessageId }

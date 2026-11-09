@@ -16153,6 +16153,8 @@ model OutboxItem {
   sentBackNote      String?   @map("sent_back_note")
   sentBackAt        DateTime? @map("sent_back_at")
   sentBackByUserId  String?   @map("sent_back_by_user_id") @db.Uuid
+  /// The person's note in the request's conversation; the orchestrator wakes the preparing agent from it.
+  sentBackMessageId String?   @map("sent_back_message_id") @db.Uuid
   scheduledFor      DateTime? @map("scheduled_for")
   scheduledByUserId String?   @map("scheduled_by_user_id") @db.Uuid
   /// One scheduling act; a job carrying another is stale.
@@ -16182,6 +16184,7 @@ model OutboxItem {
   @@index([requestId, status])
   @@index([status, scheduledFor])
   @@index([conversationId])
+  @@index([sentBackMessageId])
   @@map("outbox_items")
 }
 

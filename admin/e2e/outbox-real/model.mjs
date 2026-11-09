@@ -115,8 +115,11 @@ export const openModel = async () => {
       })), model: body.model, usage: { prompt_tokens: 12, total_tokens: 12 } }))
       return
     }
-    const step = body.response_format || !(body.tools?.length) ? { text: body.response_format ? '{}' : 'Noted.' }
-      : agentStep(body)
+    // The completion review asks whether the turn finished its work; this agent's turns always do.
+    const review = JSON.stringify(body.messages ?? []).includes('needsFollowUp')
+    const step = review ? { text: JSON.stringify({ needsFollowUp: false, reason: 'The requested work is complete.' }) }
+      : body.response_format || !(body.tools?.length) ? { text: body.response_format ? '{}' : 'Noted.' }
+        : agentStep(body)
     const id = `outbox-model-${calls.length}`
     const message = step.tool
       ? { content: '', role: 'assistant', tool_calls: [{ function: step.tool, id: `call-${calls.length}`, type: 'function' }] }

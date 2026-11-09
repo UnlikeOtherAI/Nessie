@@ -165,6 +165,8 @@ databaseTest('a note sent back is the person’s own message under the card, wak
       /Sent back from the Outbox: 2 messages for “Pubs within ten miles”\.\n\nNeuvádějte cenu/u)
     const metadata = OutboxSendBackMessageMetadataSchema.parse(note.metadata)
     assert.deepEqual([...metadata.outboxSendBack.itemIds].sort(), prepared.created.map((row) => row.id).sort())
+    const marked = await w.prisma.outboxItem.findMany({ where: { sentBackMessageId: note.id } })
+    assert.equal(marked.length, 2, 'the note is recorded on every message it sent back, for the structural wake')
     const wake = await w.prisma.queueJob.findUniqueOrThrow({ where: { idempotencyKey: `orchestrate:outbox:${note.id}` } })
     const offered = (wake.payload as { channelAgents: Array<{ id: string }> }).channelAgents.map((entry) => entry.id)
     assert.deepEqual(offered, [w.agent.id], 'only the agent that prepared them is woken')

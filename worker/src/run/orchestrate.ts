@@ -26,6 +26,7 @@ import { isDelegatedSystemDmChannelType } from './delegated-identity.js'
 import type { LearnedMemoryService } from './learned-memory.js'
 import { loadOrchestrationContext } from './orchestrate-context.js'
 import { answerInMainChat, decideOneOnOneTurn } from './orchestrate-one-on-one.js'
+import { resolveOutboxSendBackDecisions } from './orchestrate-outbox.js'
 import { evaluateChannelPolicy } from './orchestrate-policy.js'
 import { postOrchestrationNotice } from './orchestration-notice.js'
 import {
@@ -319,12 +320,21 @@ export const executeOrchestrateDecideJob = async (
       rootMessageId: triggerMessage.rootMessageId,
     })
     : null
+  // A note sent back from the Outbox wakes the agent that prepared those messages, as a card press does.
+  const sentBack = triggerMessage && !answeredCard
+    ? await resolveOutboxSendBackDecisions(deps.prisma, {
+      channelAgents,
+      messageId: triggerMessage.id,
+      role: triggerMessage.role,
+      rootMessageId: triggerMessage.rootMessageId,
+    })
+    : null
   // One person and one agent: Jev decides how the agent answers — a reply, the
   // work done and marked, or a reaction — and whether the message goes back to
   // an earlier one. Null means there is no judgement to act on, and the room
   // answers the way it always has, below.
   const oneOnOne = triggerMessage !== null && isOneOnOneAgentRoom(room, channelAgents)
-  let decisions = answeredCard ?? (triggerMessage && oneOnOne
+  let decisions = answeredCard ?? sentBack ?? (triggerMessage && oneOnOne
     ? await decideOneOnOneTurn(deps, {
       agent: channelAgents[0]!,
       channel,
@@ -332,7 +342,7 @@ export const executeOrchestrateDecideJob = async (
       trigger: triggerMessage,
     })
     : null)
-  const judgedOneOnOne = answeredCard === null && decisions !== null
+  const judgedOneOnOne = answeredCard === null && sentBack === null && decisions !== null
   // A typed answer claimed while it was being judged is owed its card's run
   // whatever judgement won the pin: a concurrent delivery that lost the card
   // claim may have pinned "only react" first.
