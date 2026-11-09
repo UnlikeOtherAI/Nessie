@@ -1,5 +1,37 @@
 # T3 integration and qualification
 
+## Completion review, 9 November 2026
+
+The session is unfinished because the production daemon still explicitly refuses
+`open`. Source components and focused passing checks have not been joined into
+an admitted original activation. The remaining work is implementation, followed
+by installed verification; it is not just a release or compiler queue.
+
+The acceptance order is:
+
+1. Finish complete original lifecycle plans and independent current admission
+   for every affected target. Shutdown preparation now has a whole-plan writer;
+   the positive lifecycle owner and four other actions remain incomplete.
+2. Bind real original settings/filesystem/workspace, provider, MCP, snapshot and
+   text-generation owners in the same graph/memo/scope. Bind original command
+   lineage, post-association input and admitted Codex/Claude history. Empty
+   secret plans do not satisfy these hosts. Nonempty plans additionally require
+   the live protected reader and verified noninteractive tool behavior.
+3. Connect the existing daemon's `open` to that composition, then use actual
+   Codex and Claude sessions through their normal doorways. Exercise input,
+   continuation/history, cancellation, source withdrawal and recovery.
+4. Qualify the changed signed installed packages and complete scoped browser
+   journeys, the final integrated PR/checks/merge, deployment and production Dev
+   verification. Advance the private executor pin only after combined
+   qualification.
+
+Inspection availability, a successful source parse and a positive child cleanup
+are separate facts. None establishes a working session. Historical checkpoints
+below retain their original verification limits; they are not acceptance of the
+complete capability. No new parallel assignments are active for this review.
+
+## Integration baseline
+
 The combined source is not yet a qualified capability. The home is shared
 Computer Sessions and Dev session lists; source-aware Watch and retained-import
 review are the in-context doorways. Human verification and local owner approval

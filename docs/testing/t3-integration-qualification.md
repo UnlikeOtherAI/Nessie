@@ -939,6 +939,59 @@ already recorded component tests were not repeated. No signed install or
 positive startup/recovery/provider journey ran. Production `open` remains refused,
 and indexed executor `7bfc7da24ecc5908004c367e6f21121ad3c83bd8` is preserved.
 
+## Whole shutdown and Windows paths, 9 November 2026
+
+Public revision: `71d5ab58b40fc9aa029c1d9da1be7b03221139a1`, pushed on
+`t3/executor-backed-t3-sessions`.
+
+The complete original shutdown preparation now uses a scoped candidate and one
+conditional transaction through the actual lifecycle. Settings, selected thread
+membership, encoded projections and existing physical outbox slots recheck
+before and after writes. Denial, changed inputs, replay, ambient transactions,
+triggers, expiry and failed concurrent writes preserve refused work and join
+cleanup. Readonly planning also times out from a masked graph finalizer.
+
+Windows file opens use extended filenames for the original SQLite writer and
+workers, capture journal/writer lock and native ACL helper. Direct probes
+reproduced the 259-character SQLite sidecar failure and a 286-character native
+ACL failure; extended filenames succeeded under the same policy. Existing
+workspace cases now exercise longer private paths and pass migration, write,
+reopen, competing ownership and cancellation. Failed artifacts remain intact.
+
+On Maxis/Windows 11 with Node 24.19.0, pnpm 10.22.0 and TypeScript 5.9.3, six
+public build tasks passed, with serial compilers at or below 5120 MiB. All 190
+runtime, 14 engine, 11 producer and 14 privacy-source tests passed, with zero
+skips. The 15 new runtime cases include actual original SQL and synthetic
+authority/input owners, never production grants. The composite consumer still
+uses 77 contract declarations and no dependency implementations. Scoped lint,
+caps and whitespace passed. The ordered ten-family digest is
+`034924675b7a5b5e2951f2b5bcb4764ee866ffcd26501b2970046c2642016326`, with
+384 extraction and 48 privacy operations.
+
+The broader Windows source gate was also run: 85 cases, 51 passed, 27 failed,
+seven platform skips. All eight applicable state-security cases passed; two
+POSIX state-security cases skipped. Session-start cases fail because actual
+original authority is unavailable. Four containment assertions also fail and
+require repair; the Windows gate is unqualified. No assertion was skipped or
+weakened to grant production authority. A direct normal `session_start` probe
+returned `coding_session_authority_unavailable` before starting a provider.
+
+An ordinary package-interface probe outside the runner denied shutdown without
+writing, observed two original selected threads, wrote their original
+continuations, refused an escaped writer and preserved rows on a fresh plan.
+Its synthetic database remains at `runtime-fixtures/claims-nI9BMj`. Evidence and
+failed intermediate runs are retained under
+`C:/Users/ondre/.local/state/nessie-verification/t3-7a4698a9/shutdown-plan-20261109`;
+the original slow D: run remains separate. An intermediate provenance check was
+invalidated by changing inputs during its run; the final recorded run used
+frozen inputs. Tests used at most 512 MiB.
+
+No new Rust/native compiler, PostgreSQL, private API/worker compiler, signed
+installation, real provider/browser or production journey ran. The positive
+lifecycle owner and remaining original hosts are still missing. Production
+`open` refuses, so this does not complete the session goal or authorize advancing
+the indexed executor pin.
+
 ## Isolated database
 
 The verification cluster listens only on `127.0.0.1:57832` under
@@ -959,8 +1012,8 @@ settings/source linkage, original provider serialization and lifecycle, signed
 release installation and the local owner/UOA enrollment-to-launch journey.
 Compiler success supplies none of those runtime proofs.
 
-Use the real shared Computer/Dev doorways at desktop and phone widths, with
-matching base/final screenshots for visibly changed states. Test WebMCP and
+Use the real shared Computer/Dev doorways at desktop and phone widths.
+The requester waived screenshots for this work. Test WebMCP and
 internal/external MCP through their production registrations. The focused gate
 catalogue and each feature's browser guide retain the detailed cases.
 

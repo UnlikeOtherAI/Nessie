@@ -1,5 +1,29 @@
 # Runtime composition handoff
 
+## Completion review and whole shutdown boundary, 9 November 2026
+
+Public `71d5ab58b40fc9aa029c1d9da1be7b03221139a1` is committed and pushed.
+
+The pending shutdown work is now connected to the actual lifecycle: it prepares
+the full original candidate, invokes a required whole-plan authority owner, and
+consumes that owner's finite deadline through the conditional original writer.
+Readonly planning and writer acquisition cannot strand masked shutdown cleanup.
+The original selection, continuation IDs and eventless writer are shared rather
+than reconstructed. Windows SQLite and ACL-helper opens now keep long state
+paths usable, including SQLite's own sidecars.
+
+Six public build tasks and all 229 focused tests passed on Maxis. The broader
+Windows source gate is red, including unavailable original session authority
+and four containment failures. A direct session-start probe returns
+`coding_session_authority_unavailable`. This is an implementation blocker, not
+release readiness. See [qualification](../../testing/t3-integration-qualification.md#whole-shutdown-and-windows-paths-9-november-2026)
+and the [completion order](integration.md#completion-review-9-november-2026).
+
+No positive lifecycle owner, full host activation or post-association writer is
+supplied by these fixes. The goal remains unfinished and the indexed executor
+pin remains `7bfc7da24ecc5908004c367e6f21121ad3c83bd8`. Screenshots are waived
+for this work by the requester; functional verification remains required.
+
 ## Root recovery failure checkpoint, 9 November 2026
 
 Public `3af14d53064a2928d392b29206eaf04007aa5f09` preserves protected
