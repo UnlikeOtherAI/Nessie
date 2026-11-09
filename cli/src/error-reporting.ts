@@ -9,4 +9,5 @@ if (process.env.NESSIE_CLI_SENTRY_DSN) {
   })
 }
 
+export const reportError = Sentry.captureException
 export const flushErrors = (): Promise<boolean> => Sentry.flush(2000)
