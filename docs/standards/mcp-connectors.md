@@ -222,8 +222,14 @@ caller list, and the DNS-rebinding rationale in
 [docs/standards/egress.md](egress.md); see also
 [docs/security-audit-2026-06.md](../security-audit-2026-06.md). User-authored
 MCP connectors are HTTP/SSE remote endpoints only (no stdio, and never the
-first-party transport, which is Nessie's own), and deep.agent crawl scanning
-stays behind the MCP connector path — both rules in `AGENTS.md`.
+first-party transport, which is Nessie's own; the stdio rule is in `AGENTS.md`).
+
+deep.agent crawl web scanning is an MCP connector template: install a
+Nessie-reachable SSE endpoint (`/mcp/sse`) with bearer auth, then approve and
+grant the discovered tools. The crawl library implementation belongs behind
+the deep.agent service boundary; do not embed Crawl4AI's Python package in the
+API or worker, and never expose an unauthenticated crawler to the public
+internet.
 
 > **Legacy JSON-RPC MCP server removed.** The old `GET /mcp` / `POST /mcp`
 > JSON-RPC server lived only in the legacy `src/` tree, which is being
