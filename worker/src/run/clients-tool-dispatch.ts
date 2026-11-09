@@ -17,6 +17,7 @@ import {
   CLIENTS_TASKS_TOOL_ID,
 } from '@nessie/runtime'
 import { CLIENTS_BATCH_PROPOSE_TOOL_ID, CLIENTS_SERVICE_REQUEST_TOOL_ID,
+  CLIENTS_MESSAGE_PREPARE_TOOL_ID, CLIENTS_MESSAGE_REVISE_TOOL_ID, CLIENTS_OUTBOX_READ_TOOL_ID,
   CLIENTS_SERVICES_TOOL_ID, CLIENTS_TEMPLATE_LIST_TOOL_ID,
   CLIENTS_CRM_WATCH_TOOL_ID, CLIENTS_OUTREACH_MANAGE_TOOL_ID, CLIENTS_TEMPLATE_MANAGE_TOOL_ID,
   CLIENTS_CRM_PROFILE_READ_TOOL_ID, CLIENTS_CRM_PROFILE_WRITE_TOOL_ID,
@@ -24,6 +25,11 @@ import { CLIENTS_BATCH_PROPOSE_TOOL_ID, CLIENTS_SERVICE_REQUEST_TOOL_ID,
 import { runClientsManagementTool } from './pa-tools/clients-management.js'
 
 import { runClientsBatchProposeTool, runClientsTemplateListTool } from './pa-tools/clients-batch-tool.js'
+import {
+  runClientsMessagePrepareTool,
+  runClientsMessageReviseTool,
+  runClientsOutboxReadTool,
+} from './pa-tools/clients-outbox-tool.js'
 import {
   runClientsHandoverTool,
   runClientsListTool,
@@ -78,6 +84,12 @@ export const dispatchClientsTool = (
       return wrapTool(inputSummary, () => runClientsBatchProposeTool(context, args))
     case CLIENTS_TEMPLATE_LIST_TOOL_ID:
       return wrapTool(inputSummary, () => runClientsTemplateListTool(context, args))
+    case CLIENTS_MESSAGE_PREPARE_TOOL_ID:
+      return wrapTool(inputSummary, () => runClientsMessagePrepareTool(context, args))
+    case CLIENTS_MESSAGE_REVISE_TOOL_ID:
+      return wrapTool(inputSummary, () => runClientsMessageReviseTool(context, args))
+    case CLIENTS_OUTBOX_READ_TOOL_ID:
+      return wrapTool(inputSummary, () => runClientsOutboxReadTool(context, args))
     case CLIENTS_TASKS_TOOL_ID:
     case CLIENTS_IDENTITY_LOOKUP_TOOL_ID:
     case CLIENTS_IDENTITY_CRM_SEARCH_TOOL_ID:
