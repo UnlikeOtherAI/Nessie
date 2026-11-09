@@ -17,7 +17,9 @@ export const runRootBudgetedTool = async <T>(prisma: PrismaClient, input: {
     const receipt = await prisma.runInvocation.findUnique({ where: { id: reservation.reservationId } })
     if (receipt?.rootRunId === input.rootRunId && receipt.runId === input.runId
       && receipt.kind === 'tool' && receipt.orchestration && receipt.state === 'confirmed'
-      && receipt.evidenceKind === 'closed_local_execution') {
+      && await prisma.taskEvent.findFirst({ where: { eventType: 'run.local_usage_reconciled',
+        task: { runId: input.runId }, payload: { path: ['reservationIds'],
+          array_contains: [reservation.reservationId] } }, select: { id: true } })) {
       // Resume the same durable inline worker, rather than dispatching a new effect.
       // Its nested requests/tools retain their own admission and replay protection.
       input.signal?.throwIfAborted()

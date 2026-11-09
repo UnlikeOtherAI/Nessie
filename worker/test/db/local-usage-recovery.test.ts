@@ -73,7 +73,7 @@ runDatabaseTest('overlapping progress sweeps reconcile once and requeue the same
   const recovery = jobs.find(row => row.idempotencyKey?.startsWith('run-local-receipt-recovery:'))!
   assert.deepEqual(recovery.payload, JSON.parse(JSON.stringify(started.payload)))
   assert.equal((await h.prisma.runInvocation.findMany({ where: { runId: started.runId,
-    evidenceKind: 'closed_local_execution', state: 'confirmed' } })).length, 3)
+    id: { in: evidence.invocations.map(receipt => receipt.id) }, state: 'confirmed' } })).length, 3)
   assert.equal(await h.prisma.taskEvent.count({ where: { taskId: started.taskId,
     eventType: 'run.local_usage_reconciled' } }), 1)
   await recoverClosedLocalRuns(h.prisma, evidence.keyRing)

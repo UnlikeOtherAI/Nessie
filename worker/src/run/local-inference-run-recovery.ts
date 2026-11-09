@@ -27,7 +27,7 @@ const reconcileClosedExecution = async (tx: Prisma.TransactionClient, run: Run, 
       rootRunId: run.id, state: 'closed_unknown', closedReason: 'owner_lease_expired' }, data: {
       state: 'confirmed', actualTokens: receipt.tokens, actualCalls: receipt.calls,
       actualToolCalls: receipt.toolCalls, actualActiveMs: receipt.activeMs,
-      closedReason: null, evidenceKind: 'closed_local_execution', evidenceKey: proof.evidenceKey,
+      closedReason: null,
     } })
     if (changed.count !== 1) throw new Error('Local receipt evidence changed during reconciliation')
   }
