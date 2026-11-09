@@ -46,6 +46,10 @@
           "label": "Agenter med browsere",
           "summary": "Log en konto ind én gang; agenter arbejder på ethvert websted, med eller uden connector."
         },
+        "sharedDocuments": {
+          "label": "Delte dokumenter",
+          "summary": "Dokumenter, regneark og filer, som personer og agenter arbejder i sammen."
+        },
         "agents": {
           "label": "AI-agenter",
           "summary": "Beskriv en agent i en samtale; bestem, mens den arbejder."
@@ -103,6 +107,7 @@
       "crm": "CRM og kundekanaler",
       "employees": "Digitale medarbejdere",
       "browsers": "Agenter med browsere",
+      "sharedDocuments": "Delte dokumenter",
       "agents": "AI-agenter",
       "projectManagement": "Projektstyring",
       "industries": "Brancher"

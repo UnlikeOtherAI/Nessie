@@ -46,6 +46,10 @@
           "label": "Böngészőt használó ügynökök",
           "summary": "Jelentkezz be egyszer egy fiókba; az ügynökök bármely weboldalon dolgoznak, akár van csatlakozó, akár nincs."
         },
+        "sharedDocuments": {
+          "label": "Megosztott dokumentumok",
+          "summary": "Dokumentumok, táblázatok és fájlok, amelyeken az emberek és az ügynökök együtt dolgoznak."
+        },
         "agents": {
           "label": "MI-ügynökök",
           "summary": "Írj le egy ügynököt egy beszélgetésben; maradj az irányító, amíg dolgozik."
@@ -103,6 +107,7 @@
       "crm": "CRM és ügyfélcsatornák",
       "employees": "Digitális munkatársak",
       "browsers": "Böngészőt használó ügynökök",
+      "sharedDocuments": "Megosztott dokumentumok",
       "agents": "MI-ügynökök",
       "projectManagement": "Projektmenedzsment",
       "industries": "Iparágak"

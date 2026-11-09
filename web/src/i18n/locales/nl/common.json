@@ -46,6 +46,10 @@
           "label": "Agents met browsers",
           "summary": "Log één keer in op een account; agents werken in elke website, met of zonder connector."
         },
+        "sharedDocuments": {
+          "label": "Gedeelde documenten",
+          "summary": "Documenten, spreadsheets en bestanden waarin mensen en agents samen werken."
+        },
         "agents": {
           "label": "AI-agents",
           "summary": "Beschrijf een agent in een gesprek; houd de leiding terwijl hij werkt."
@@ -103,6 +107,7 @@
       "crm": "CRM en klantkanalen",
       "employees": "Digitale medewerkers",
       "browsers": "Agents met browsers",
+      "sharedDocuments": "Gedeelde documenten",
       "agents": "AI-agents",
       "projectManagement": "Projectmanagement",
       "industries": "Sectoren"

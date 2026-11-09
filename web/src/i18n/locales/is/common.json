@@ -46,6 +46,10 @@
           "label": "Fulltrúar með vafra",
           "summary": "Skráðu reikning inn einu sinni; fulltrúar vinna á hvaða vefsíðu sem er, með tengingu eða án."
         },
+        "sharedDocuments": {
+          "label": "Sameiginleg skjöl",
+          "summary": "Skjöl, töflureiknar og skrár sem fólk og fulltrúar vinna í saman."
+        },
         "agents": {
           "label": "Gervigreindarfulltrúar",
           "summary": "Lýstu fulltrúa í samtali; ráddu áfram meðan hann vinnur."
@@ -103,6 +107,7 @@
       "crm": "CRM og samskiptarásir viðskiptavina",
       "employees": "Stafrænt starfsfólk",
       "browsers": "Fulltrúar með vafra",
+      "sharedDocuments": "Sameiginleg skjöl",
       "agents": "Gervigreindarfulltrúar",
       "projectManagement": "Verkefnastjórnun",
       "industries": "Atvinnugreinar"

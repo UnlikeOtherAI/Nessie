@@ -46,6 +46,10 @@
           "label": "Agentes com navegador",
           "summary": "Inicie sessão numa conta uma só vez; os agentes trabalham em qualquer site, haja ou não conector."
         },
+        "sharedDocuments": {
+          "label": "Documentos partilhados",
+          "summary": "Documentos, folhas de cálculo e ficheiros em que as pessoas e os agentes trabalham em conjunto."
+        },
         "agents": {
           "label": "Agentes de IA",
           "summary": "Descreva um agente numa conversa; continue no comando enquanto ele trabalha."
@@ -103,6 +107,7 @@
       "crm": "CRM e canais de clientes",
       "employees": "Colaboradores digitais",
       "browsers": "Agentes com navegador",
+      "sharedDocuments": "Documentos partilhados",
       "agents": "Agentes de IA",
       "projectManagement": "Gestão de projetos",
       "industries": "Setores"

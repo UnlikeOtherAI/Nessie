@@ -1084,7 +1084,7 @@ button {
 }
 
 .n-price-note {
-  max-width: 440px;
+  max-width: 560px;
   margin-top: 14px !important;
   color: var(--n-muted);
   font-size: 14px;
@@ -4359,6 +4359,24 @@ button {
   color: var(--n-muted);
   font-size: 14px;
   line-height: 1.5;
+}
+
+/* Phone screenshots in a guide (pages/guide.tsx): drawn at phone size, side by
+   side, wrapping on a narrow screen. */
+.n-guide-phones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 24px 0 32px;
+}
+
+.n-guide-phones .n-doc-figure {
+  flex: 0 1 260px;
+  margin: 0;
+}
+
+.n-guide-narrow {
+  max-width: 560px;
 }
 
 .n-prose-demo .n-demo {

@@ -46,6 +46,10 @@
           "label": "Agents with browsers",
           "summary": "Sign an account in once; agents work in any website, connector or not."
         },
+        "sharedDocuments": {
+          "label": "Shared documents",
+          "summary": "Documents, spreadsheets and files that people and agents work in together."
+        },
         "agents": {
           "label": "AI agents",
           "summary": "Describe an agent in a conversation; stay in charge while it works."
@@ -103,6 +107,7 @@
       "crm": "CRM and customer channels",
       "employees": "Digital employees",
       "browsers": "Agents with browsers",
+      "sharedDocuments": "Shared documents",
       "agents": "AI agents",
       "projectManagement": "Project management",
       "industries": "Industries"
