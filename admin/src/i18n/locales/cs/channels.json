@@ -1200,7 +1200,13 @@
     "skill_unavailable": "Požadovaná dovednost není dostupná nebo byla stažena. Opravte výběr na kartě Dovednosti tohoto agenta a zkuste to znovu.",
     "skill_context_limit": "Vždy načítané dovednosti překračují limit kontextu této úlohy. Na kartě Dovednosti tohoto agenta jich vyberte méně a zkuste to znovu.",
     "skill_parent_policy": "Delegovaný agent potřebuje dovednost, kterou nadřazený běh nepovoluje. Před dalším pokusem zkontrolujte výběr dovedností obou agentů.",
-    "local_source_permission": "Požadavek obsahuje zdroje, které váš počítač nyní nesmí přijmout. Zkontrolujte oprávnění ke zdrojům nebo použijte oprávněný počítač. Místnímu modelu nebyl požadavek odeslán."
+    "local_source_permission": "Požadavek obsahuje zdroje, které váš počítač nyní nesmí přijmout. Zkontrolujte oprávnění ke zdrojům nebo použijte oprávněný počítač. Místnímu modelu nebyl požadavek odeslán.",
+    "local_cli_signed_out": "{{subject}} na počítači {{computer}} je odhlášen. Přihlaste se spuštěním `{{command}}` na tom počítači a zkuste to znovu.",
+    "local_cli_not_installed": "{{subject}} už na počítači {{computer}} není. Nainstalujte ho tam a přihlaste se, nebo v sekci Model a limity tohoto agenta vyberte jiný model.",
+    "local_cli_unsupported": "{{subject}} na počítači {{computer}} postrádá nastavení, které Nessie potřebuje. Aktualizujte tam {{subject}} a zkuste to znovu.",
+    "local_cli_stopped": "Tento požadavek byl zastaven na počítači {{computer}}. Pokračujte tím, že zprávu pošlete znovu.",
+    "local_cli_incomplete": "{{subject}} na počítači {{computer}} skončil bez úplné odpovědi. Zkuste to znovu.",
+    "local_cli_changed": "{{subject}} na počítači {{computer}} se během tohoto požadavku aktualizoval nebo přepnul účet. Zkuste to znovu."
   },
   "runNotice": {
     "budgetPartial": "⚠️ Tady jsem se zastavil, protože tento běh dosáhl {{limit}}. Odpověď výše může být neúplná. {{continuation}}",

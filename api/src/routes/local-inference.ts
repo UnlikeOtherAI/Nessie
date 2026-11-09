@@ -1,14 +1,15 @@
 import { selectedTeamIdOf } from '@nessie/db'
 import { personalChatgptDeploymentAvailable } from '@nessie/team-admin'
 import type { FastifyInstance } from 'fastify'
-import { LocalInferenceHostListSchema, ObservedLocalModelSchema, isExecutorLocalWeightsSource,
+import { LocalCliWithdrawReasonSchema, ObservedLocalModelSchema, isExecutorLocalWeightsSource,
   sameExecutorInferenceSource } from '@nessie/schemas'
 
-import { LocalInferenceGoodbyeRequestSchema } from '../contracts/local-inference.js'
+import { LocalInferenceGoodbyeRequestSchema, LocalInferenceHostListViewSchema } from '../contracts/local-inference.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { registerLocalInferenceDaemonClaimRoutes } from './local-inference-daemon-claim.js'
 import { registerLocalInferenceBindingRoutes } from './local-inference-binding-routes.js'
 import { registerLocalInferenceExecutorHostRoute } from './local-inference-executor-host.js'
+import { registerLocalInferenceExecutorCliHostRoute } from './local-inference-executor-cli-host.js'
 import { registerExecutorPersonalDelegationRoutes } from './executor-personal-delegation.js'
 import { registerLocalInferenceDesktopEnrollmentRoute } from './local-inference-desktop-enrollment.js'
 import { registerLocalInferenceAttemptRoutes } from './local-inference-attempt-routes.js'
@@ -18,6 +19,11 @@ import { localInferenceHostComputers } from '@nessie/team-admin'
 import { authenticateLocalInferenceDaemonEnvelope } from '../services/local-inference-daemon-intake.js'
 import type { RouteDeps } from './types.js'
 
+const withdrawnReason = (value: string | null) => {
+  const parsed = LocalCliWithdrawReasonSchema.safeParse(value)
+  return parsed.success ? parsed.data : null
+}
+
 /** Owner-host-only surfaces. Browser sessions may list/select their own host;
  * daemon traffic remains signature-proven and cannot be replaced with a session
  * cookie. The status projection is intentionally derived from current host and
@@ -26,6 +32,7 @@ export const registerLocalInferenceRoutes = (app: FastifyInstance, deps: RouteDe
   const { prisma, requireActorContext, requireUserActor } = deps
   registerLocalInferenceDaemonClaimRoutes(app, deps)
   registerLocalInferenceExecutorHostRoute(app, deps)
+  registerLocalInferenceExecutorCliHostRoute(app, deps)
   registerExecutorPersonalDelegationRoutes(app, deps)
   registerLocalInferenceBindingRoutes(app, deps)
   registerLocalInferenceDesktopEnrollmentRoute(app, deps)
@@ -39,7 +46,7 @@ export const registerLocalInferenceRoutes = (app: FastifyInstance, deps: RouteDe
       where: {
         custodianUserId: actor.actor.actorId,
         organizationId: actor.tenant.organizationId,
-        OR: [{ role: 'local_weights' },
+        OR: [{ role: { in: ['local_weights', 'local_cli'] } },
           ...(selectedTeamId ? [{ role: 'chatgpt', personalTeamId: selectedTeamId }] : [])],
       },
       orderBy: { createdAt: 'asc' },
@@ -48,6 +55,7 @@ export const registerLocalInferenceRoutes = (app: FastifyInstance, deps: RouteDe
         role: true, displayLabel: true, personalProfileId: true, personalTeamId: true,
         executorId: true, id: true, inventory: true, inventoryObservedAt: true, lastSeenAt: true,
         pausedAt: true, revokedAt: true, transport: true, inferenceResourceId: true,
+        cliEngine: true, cliProfileId: true, cliWithdrawnReason: true,
       },
     })
     const resources = await prisma.localInferenceResource.findMany({
@@ -84,12 +92,12 @@ export const registerLocalInferenceRoutes = (app: FastifyInstance, deps: RouteDe
       return inventory.data.filter(model => host.role === 'chatgpt'
         ? model.inferenceSource?.kind === 'chatgpt' && model.inferenceSource.profileId === host.personalProfileId
           && sameExecutorInferenceSource(model.inferenceSource, source)
-        : isExecutorLocalWeightsSource(model))
+        : isExecutorLocalWeightsSource(model) && (model.cliEngine ?? null) === host.cliEngine)
     }
     const computers = await localInferenceHostComputers(prisma, { hostIds: rows.map((host) => host.id),
       organizationId: actor.tenant.organizationId, teamId: selectedTeamId })
     const now = Date.now()
-    return createApiResponse(LocalInferenceHostListSchema.parse({
+    return createApiResponse(LocalInferenceHostListViewSchema.parse({
       chatgptAvailable: personalChatgptDeploymentAvailable(deps.config),
       hosts: rows.map((host) => ({
         availability: host.revokedAt || host.pausedAt || !host.lastSeenAt || now - host.lastSeenAt.getTime() > 60_000
@@ -101,7 +109,10 @@ export const registerLocalInferenceRoutes = (app: FastifyInstance, deps: RouteDe
         lastSeenAt: host.lastSeenAt?.toISOString() ?? null,
         models: visibleModels(host),
         paused: host.pausedAt !== null,
-        ...(host.role === 'local_weights' ? { sharedWithTeam: computers.get(host.id)?.sharedWithTeam ?? false } : {}),
+        ...(host.role !== 'chatgpt' ? { sharedWithTeam: computers.get(host.id)?.sharedWithTeam ?? false } : {}),
+        ...(host.role === 'local_cli' && host.cliEngine ? { cli: { engine: host.cliEngine,
+          profileId: host.cliProfileId,
+          withdrawnReason: withdrawnReason(host.cliWithdrawnReason) } } : {}),
         ...(host.inferenceResourceId ? { resource: byResource.get(host.inferenceResourceId) } : {}),
         status: host.revokedAt ? 'revoked' : bindingStatus.get(host.id) ?? 'unconfigured',
         transport: host.transport,

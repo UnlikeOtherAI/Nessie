@@ -20,6 +20,9 @@ export const agentMessageDisplayText = (message: {
     // `work_idle`: who stopped waiting, on what, and the idle limit in minutes.
     agent: notice.agent ?? '',
     subject: notice.subject ?? '',
+    // `local_cli_*`: the computer Claude Code or Codex is on, and the command that signs it in.
+    computer: notice.computer ?? '',
+    command: notice.command ?? '',
     ...(notice.minutes === undefined ? {} : { count: notice.minutes }),
   })
   return message.content

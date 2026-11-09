@@ -2,7 +2,7 @@ import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
 import { resolvePersonalInferenceHostPrincipal, personalInferenceCloudPolicyAllows,
-  personalInferenceHostSourceIsCurrent } from '@nessie/team-admin'
+  personalInferenceHostSourceIsCurrent, localInferenceHostComputers } from '@nessie/team-admin'
 import { isExecutorLocalWeightsSource, ObservedLocalModelSchema, type AgentModelOption } from '@nessie/schemas'
 import { LOCAL_INFERENCE_ENABLED_SETTING_KEY, resolveScopedSetting } from '@nessie/runtime'
 import { enteredModelContexts, modelContext } from './local-inference-model-context.js'
@@ -36,8 +36,13 @@ export const listLocalInferenceModelOptions = async (
     },
     orderBy: { createdAt: 'asc' },
     take: 100,
-    select: { id: true, inventory: true, transport: true, role: true, personalProfileId: true, personalTeamId: true },
+    select: { id: true, inventory: true, transport: true, role: true, personalProfileId: true, personalTeamId: true,
+      cliEngine: true, cliWithdrawnAt: true },
   })
+  // A Claude Code or Codex choice is named for the computer it runs on.
+  const computers = hosts.some((host) => host.role === 'local_cli') ? await localInferenceHostComputers(prisma, {
+    hostIds: hosts.filter((host) => host.role === 'local_cli').map((host) => host.id),
+    organizationId: input.organizationId }) : new Map<string, { label: string }>()
 
   const agent = input.agentId ? await prisma.agent.findFirst({ where: {
     id: input.agentId, deletedAt: null,
@@ -75,10 +80,24 @@ export const listLocalInferenceModelOptions = async (
     }
     const inventory = ObservedLocalModelSchema.array().safeParse(host.inventory)
     if (!inventory.success) return []
+    if (host.role === 'local_cli') {
+      const computer = computers.get(host.id)?.label
+      // Only an engine its computer offers and reports signed in can be chosen.
+      return host.cliWithdrawnAt || !computer ? [] : inventory.data.flatMap((model) =>
+        model.cliEngine && model.cliEngine === host.cliEngine && model.cliEngineState === 'ready'
+          && isExecutorLocalWeightsSource(model) && model.remoteHost === null && model.remoteModel === null
+          && model.capabilities.includes('text') ? [{
+            displayName: model.displayName ?? model.name, localInferenceHostId: host.id,
+            localManifestDigest: model.manifestDigest, model: model.name, provider: 'local/ollama',
+            providerDisplayName: model.displayName ?? model.name, source: 'local' as const,
+            localCliEngine: model.cliEngine, localComputerLabel: computer,
+            contextWindowTokens: modelContext(model, new Map()) ?? undefined,
+          }] : [])
+    }
     const entered = await enteredModelContexts(prisma, host.id)
     return inventory.data.flatMap((model) => {
-      if (!isExecutorLocalWeightsSource(model) || model.remoteHost !== null || model.remoteModel !== null
-        || !model.capabilities.includes('text')) return []
+      if (!isExecutorLocalWeightsSource(model) || model.cliEngine || model.remoteHost !== null
+        || model.remoteModel !== null || !model.capabilities.includes('text')) return []
       const context = modelContext(model, entered)
       return [{
         description: `Runs on your ${host.transport === 'desktop' ? 'Nessie Desktop' : 'paired executor'}.`,

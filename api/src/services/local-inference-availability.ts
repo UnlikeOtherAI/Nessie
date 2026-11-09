@@ -63,9 +63,10 @@ export const projectAgentLocalInferenceAvailability = async (prisma: PrismaClien
   }
   const host = await prisma.localInferenceHost.findFirst({ where: { id: binding.hostId,
     organizationId: input.organizationId, ...(personal ? { role: 'chatgpt', personalTeamId: input.selectedTeamId,
-      custodianUserId: ownerUserId! } : { role: 'local_weights' }) },
+      custodianUserId: ownerUserId! } : { role: { in: ['local_weights', 'local_cli'] } }) },
     select: { id: true, displayLabel: true, executorId: true, custodianUserId: true, inventory: true,
-      inventoryObservedAt: true, lastSeenAt: true, pausedAt: true, revokedAt: true, inferenceResourceId: true } })
+      inventoryObservedAt: true, lastSeenAt: true, pausedAt: true, revokedAt: true, inferenceResourceId: true,
+      cliEngine: true, cliWithdrawnAt: true } })
   if (!host) return describe('offline', 'needs_reauthorization', revision)
   const ownerViewing = input.callerUserId === ownerUserId && host.custodianUserId === ownerUserId
   // A teammate sees where the model runs only while its owner shares that
@@ -89,6 +90,8 @@ export const projectAgentLocalInferenceAvailability = async (prisma: PrismaClien
   if (binding.status === 'revoked' || host.revokedAt) return describe('offline', 'revoked', revision)
   if (binding.status !== 'active') return describe('offline', 'needs_reauthorization', revision)
   if (host.pausedAt) return describe('offline', 'paused', revision)
+  // Turned off, signed out or not on the computer: the model is not offered there now.
+  if (host.cliWithdrawnAt) return describe('offline', 'model_missing', revision)
   if (!host.lastSeenAt || host.lastSeenAt.getTime() + 60_000 <= now.getTime()) {
     return describe('offline', 'offline', revision)
   }
@@ -119,9 +122,11 @@ export const projectAgentLocalInferenceAvailability = async (prisma: PrismaClien
   const models = ObservedLocalModelSchema.array().safeParse(host.inventory)
   const model = models.success ? models.data.find(item => item.name === binding.modelName
     && item.manifestDigest === binding.manifestDigest && item.remoteHost === null && item.remoteModel === null
-    && (personal ? sameExecutorInferenceSource(item.inferenceSource, source.data) : isExecutorLocalWeightsSource(item)))
+    && (personal ? sameExecutorInferenceSource(item.inferenceSource, source.data) : isExecutorLocalWeightsSource(item))
+    && (item.cliEngine ?? null) === host.cliEngine)
     : null
   if (!model) return describe('offline', 'model_changed', revision)
+  if (model.cliEngine && model.cliEngineState !== 'ready') return describe('offline', 'model_missing', revision)
   if (personal) {
     if (input.config?.mode === 'hosted') return describe('offline', 'policy_denied', revision)
     const prepared = PersonalInferencePrincipalSchema.safeParse(binding.personalPrincipal)

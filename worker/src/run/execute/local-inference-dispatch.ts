@@ -28,6 +28,7 @@ import { authorizeLocalInferenceRecipient } from './local-inference-recipient.js
 import { localInferenceMessages } from './local-inference-messages.js'
 import { watchLocalInferenceAttempt, type LocalInferenceAttemptWatch } from './local-inference-attempt-watch.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
+import { localCliFrameError, localCliReasoningEffort } from './local-cli-engine.js'
 import { RunDrainedError } from '../loop-resume.js'
 import { WorkIdleError } from '../work-idle.js'
 
@@ -170,16 +171,24 @@ export const dispatchLocalInference = async (input: {
   if (personal && input.maxOutputTokens !== undefined && input.maxOutputTokens < personal.naturalMaxOutputTokens) {
     throw new LocalInferenceDispatchError('This ChatGPT route cannot enforce a smaller output cap. Remove the cap.')
   }
+  // A Claude Code or Codex engine has no per-call output cap, takes no
+  // inference source and is told its effort on every turn; it ignores thinking.
+  const cli = input.binding.cli
+  if (cli && messages.some((message) => message.content !== null && typeof message.content !== 'string')) {
+    throw new LocalInferenceDispatchError('unsupported_capability')
+  }
+  const cliEffort = cli ? localCliReasoningEffort(input.reasoningEffort) : undefined
   const requestIdentity = {
     ...(personal ? personalInferenceRequestAuthority(personal, input.context.run.id) : {}),
     bindingId: input.binding.bindingId,
     bindingRevision: input.binding.revision,
     hostEpoch: input.binding.hostEpoch, hostId: input.binding.hostId,
-    ...(personal || input.maxOutputTokens === undefined ? {} : { maxOutputTokens: input.maxOutputTokens }),
+    ...(personal || cli || input.maxOutputTokens === undefined ? {} : { maxOutputTokens: input.maxOutputTokens }),
     messages, modelDigest: input.binding.manifestDigest,
     modelName: input.binding.modelName, numCtx: input.binding.numCtx, protocolVersion: 1 as const,
-    runId: input.context.run.id, ...(input.thinking ? { thinking: true } : {}),
-    ...((personal || input.thinking) && input.reasoningEffort ? { reasoningEffort: input.reasoningEffort } : {}),
+    runId: input.context.run.id, ...(input.thinking && !cli ? { thinking: true } : {}),
+    ...(cli ? cliEffort ? { reasoningEffort: cliEffort } : {}
+      : (personal || input.thinking) && input.reasoningEffort ? { reasoningEffort: input.reasoningEffort } : {}),
     tools: input.tools,
   }
   const requestDigest = localInferenceRequestDigest({
@@ -361,7 +370,7 @@ const awaitLocalInferenceReceipt = async (input: {
       }
       const { error, reasoning, text } = localInferenceFrameEvent(event)
       stream.next += 1
-      if (error) throw new LocalInferenceDispatchError(error)
+      if (error) throw localCliFrameError(error, input.binding.cli)
       if (reasoning) {
         stream.reasoningLength += reasoning.length
         await input.onReasoningDelta?.(reasoning)
