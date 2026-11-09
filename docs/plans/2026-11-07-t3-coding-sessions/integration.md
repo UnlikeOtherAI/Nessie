@@ -15,8 +15,10 @@ specific input blocker; it does not supply the missing activation composition.
 The acceptance order is:
 
 1. Finish complete original lifecycle plans and independent current admission
-   for every affected target. Shutdown preparation now has a whole-plan writer;
-   the positive lifecycle owner and four other actions remain incomplete.
+   for every affected target. Legacy-shell reconciliation and shutdown preparation
+   now have whole-plan writers. The Windows held-file shell reader reproduces
+   the original complete plan, with a checked cross-language fixture. The
+   positive lifecycle owner and the other three action plans remain incomplete.
 2. Bind real original settings/filesystem/workspace, execution adapters, runtime
    policy and MCP owners in the same graph/memo/scope. The protected execution
    projection does not require product status snapshots or text generation;
