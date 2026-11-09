@@ -36,7 +36,8 @@ try {
     assert.ok(events.some(event => JSON.stringify(event).includes('/api/diagnostics/')
       && JSON.stringify(event).includes(String(status))), 'HTTP ' + status + ' reached the collector')
   }
-  assert.equal(events.filter(event => event.tags?.['error.kind'] === 'query').length, 12)
+  const handled = events.filter(event => event.tags?.['error.kind'] === 'query')
+  assert.equal(handled.length, 12, JSON.stringify(handled.map(event => event.exception?.values)))
   const missing = events.find(event => event.message === 'Page not found')
   assert.equal(missing.tags['http.status_code'], 404)
   assert.ok(missing.breadcrumbs.some(crumb => crumb.category === 'navigation'
