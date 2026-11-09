@@ -1,0 +1,87 @@
+{
+  "intro": "Klasör senkronizasyonu, ekibinizin belgelerinin bir kopyasını kendi bilgisayarınızdaki bir klasörde tutar. Oradaki bir dosyayı değiştirirseniz Nessie değişikliği alır; Nessie’de değiştirirseniz klasör onu izler. Alışık olduğunuz uygulamalarda çalışmak ya da belgelerinizi çevrimdışıyken elinizin altında tutmak için kullanın.",
+  "sections": {
+    "where": {
+      "title": "Nerede bulunur",
+      "items": [
+        "Bilgisayarınızda: <strong>Nessie Computer</strong> uygulaması → <strong>Documents</strong>.",
+        "Nessie’de: <strong>Admin</strong> → <strong>Computers</strong> → bilgisayarınız → <strong>Sync</strong>.",
+        "Belgeler’de ekranın altındaki bir not, <strong>Synced to</strong> bilgisayarınızı ya da senkronizasyonun sizi beklediğini söyler. Sync sayfasını açmak için buna basın."
+      ]
+    },
+    "before": {
+      "title": "Başlamadan önce",
+      "items": [
+        "Nessie Computer’ı bilgisayara kurun ve hesabınıza bağlayın. Bkz. <computers>Nessie Computer’ı kurun</computers>.",
+        "Bilgisayar yalnızca sizin olmalı. Bir ekiple paylaşılan bir bilgisayarda senkronizasyon sunulmaz."
+      ]
+    },
+    "turnOn": {
+      "title": "Açın",
+      "steps": [
+        "Nessie Computer’da <strong>Documents</strong>’u açın.",
+        "<strong>Choose folder…</strong>’a basın ve belgelerin nereye gideceğini seçin. Nessie, Belgeler klasörünüzde bir Nessie klasörü önerir.",
+        "<strong>Keep a copy of</strong> seçeneğini açın: ekibinizin belgelerinin bir kopyası <strong>on this computer</strong> tutulsun. Klasörde zaten dosyalar varsa uygulama bunları Nessie’ye eklemek isteyip istemediğinizi sorar.",
+        "<strong>Allow in Nessie</strong>’ye basın. Nessie, bilgisayarınızın <strong>Waiting for you</strong> yazan <strong>Sync</strong> sayfasını açar.",
+        "Onaylamanın ne anlama geldiğini okuyun, ardından <strong>Allow sync on this computer</strong>’a basın. İlk kopya başlar; sayfa önce <strong>Starting</strong>, sonra <strong>Syncing</strong>, en sonunda <strong>Up to date</strong> gösterir."
+      ],
+      "after": [
+        "Onay, senkronizasyonun sizin adınıza hareket etmesini sağlar: bu ekipte okuyabildiğiniz her belgeyi, hassas ve kısıtlı olanlar dahil, kopyalar ve değişikliklerinizi kendi erişiminizle geri yazar. Bilgisayardaki kopyalar şifreli değildir; dolayısıyla o bilgisayar hesabını kullanabilen herkes bunları okuyabilir."
+      ]
+    },
+    "what": {
+      "title": "Klasörde neler var",
+      "items": [
+        "<strong>Folders</strong>, okuyabildiğiniz her space ve proje için bir klasör olarak görünür; kendi belgeleriniz My Documents altındadır.",
+        "<strong>Uploaded files</strong> özgün biçimlerini korur ve düzenleyebildiğinizde iki yönlü senkronize olur.",
+        "<strong>Documents</strong>, Markdown (.md) dosyalarına dönüşür ve iki yönlü senkronize olur. Bir Markdown dosyasının tutamayacağı biçimlendirmeye sahip bir belge bilgisayarda salt okunurdur.",
+        "<strong>Spreadsheets</strong>, en son kaydedilen sürümlerinin .xlsx dosyalarına dönüşür ve bilgisayarda salt okunurdur. Bunları Nessie’de düzenleyin."
+      ],
+      "after": [
+        "Kopyalanmaz: ajanların kendi belgeleri, tek tek sizinle paylaşılan belgeler, arşivlenmiş belgeler, bağlantılar ve kısayollar ile 5 GB üzerindeki dosyalar. Yeni bir elektronik tablo, ilk sürümü kaydedildiğinde görünür."
+      ]
+    },
+    "decide": {
+      "title": "Senkronizasyon sizi beklediğinde",
+      "text": [
+        "Senkronizasyon çoğu şeyi kendi başına çözer. Çözemediğinde Sync sayfası <strong>Needs you</strong> yazar ve Belgeler’deki not senkronizasyonun sizi beklediğini söyler."
+      ],
+      "items": [
+        "<strong>Needs your decision</strong> — bir dosya iki yerde aynı anda değişti. İki sürüm de saklanır. Önce bakmak için <strong>Keep mine</strong>, <strong>Keep Nessie’s</strong> ya da <strong>Open document</strong>’a basın.",
+        "<strong>Deletions waiting for you</strong> — bilgisayarda birçok dosya aynı anda silindi. Nessie, siz <strong>Put the files back</strong> ya da <strong>Delete in Nessie too</strong> seçene kadar bunları tutar.",
+        "<strong>Notes from sync</strong> — senkronizasyonun kendi başına çözdükleri; örneğin yanına kaydedilen salt okunur bir dosyadaki bir düzenleme. Birini okuduktan sonra <strong>Dismiss</strong>’e basın."
+      ],
+      "after": [
+        "Nessie Computer, aynı kararlar için kendi <strong>Files to check</strong> listesine sahiptir ve senkronizasyonun kaldırdığı dosyaları 30 gün boyunca <strong>Deleted files</strong> altında tutar."
+      ]
+    },
+    "stop": {
+      "title": "Duraklatın veya kapatın",
+      "items": [
+        "<strong>Pause</strong>, <strong>Resume</strong>’a basana kadar Nessie ile bilgisayar arasında hareket eden her şeyi durdurur.",
+        "<strong>Turn off</strong> senkronizasyonu durdurur. Bilgisayardaki dosyalar orada kalır; hiçbir şey silinmez."
+      ]
+    },
+    "words": {
+      "title": "Sözcüklerin anlamı",
+      "items": [
+        "<strong>Up to date</strong> — klasör Nessie ile eşleşiyor.",
+        "<strong>Syncing</strong> — dosyalar güncelleniyor.",
+        "<strong>Needs you</strong> — bir şey kararınızı bekliyor.",
+        "<strong>Paused</strong> — siz duraklattınız.",
+        "<strong>Stopped</strong> — senkronizasyon artık sizin adınıza hareket edemez; örneğin erişiminiz değiştiği için. <strong>Allow again</strong>’e basın.",
+        "<strong>Offline</strong> — bilgisayar bağlı değil. Değişiklikler iki tarafta da bekler.",
+        "<strong>Folder missing</strong> ya da <strong>Disk full</strong> — bilgisayarda düzeltin, senkronizasyon devam eder."
+      ]
+    },
+    "good": {
+      "title": "Bilmeniz iyi olacak şeyler",
+      "items": [
+        "Senkronizasyon bir seferde bir ekibi kapsar ve orada okuyabildiğiniz her şeyi. Tek tek klasörleri seçemezsiniz.",
+        "Dosyalar, senkronize klasördeki space’ler arasında taşınamaz. Bunun yerine Nessie’de taşıyın.",
+        "Kuruluş sahipleri ve yöneticiler bir bilgisayarın senkronize olduğunu görebilir ve kapatabilir, ama dosya adlarını asla görmez.",
+        "Belgelerle ilgili diğer her şey için bkz. <documents>Belgeler</documents>."
+      ]
+    }
+  }
+}

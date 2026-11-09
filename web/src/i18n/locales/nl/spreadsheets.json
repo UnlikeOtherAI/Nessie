@@ -1,0 +1,94 @@
+{
+  "intro": "Spreadsheets in Nessie staan in Documenten, naast alles wat je team schrijft. Meerdere mensen en agents kunnen tegelijk in dezelfde spreadsheet werken, elke wijziging is meteen zichtbaar, en er worden versies voor je gemaakt zodat een fout nooit definitief is.",
+  "sections": {
+    "find": {
+      "title": "Waar je het vindt",
+      "items": [
+        "Open <strong>Docs</strong> in de linkerkolom, ga naar een map en open een spreadsheet. Spreadsheets hebben een rasterpictogram.",
+        "In een project open je <strong>Docs</strong> in het projectmenu.",
+        "De balk onderaan een geopende spreadsheet bevat de acties: sorteren, filteren, zoeken, <strong>Save version</strong>, <strong>History</strong>, <strong>Export</strong> en <strong>Fullscreen</strong>."
+      ]
+    },
+    "create": {
+      "title": "Een spreadsheet maken",
+      "steps": [
+        "Open de map waarin hij moet komen.",
+        "Druk op <strong>New</strong> → <strong>Spreadsheet</strong>.",
+        "Typ een <strong>Title</strong> en druk op <strong>Create</strong>. Het lege raster opent."
+      ]
+    },
+    "import": {
+      "title": "Een Excel- of CSV-bestand importeren",
+      "steps": [
+        "Open de map en kies <strong>New</strong> → <strong>Upload…</strong>, of sleep het bestand naar de map.",
+        "Kies een .xlsx-, .csv- of .tsv-bestand. Het wordt een spreadsheet die je hier kunt bewerken.",
+        "Lees de melding als de import klaar is: <strong>Imported with nothing dropped.</strong>, of een lijst met wat deze versie niet kan overnemen."
+      ],
+      "after": [
+        "Oude .xls-bestanden kunnen niet worden geïmporteerd. Open ze in Excel, sla ze op als .xlsx en upload dat."
+      ]
+    },
+    "edit": {
+      "title": "Werken in het raster",
+      "items": [
+        "<strong>Formules en opmaak.</strong> Formules, getalnotaties, lettertypen, kleuren, randen, vastgezette rijen en kolommen, en meerdere bladen in één spreadsheet werken allemaal. <strong>Format</strong> toont of verbergt de opmaakbalk.",
+        "<strong>Sorteren.</strong> Selecteer een bereik en druk op <strong>Sort…</strong>. Sorteer op een of meer kolommen, en vink <strong>Data has header row</strong> aan om de koppen bovenaan te houden.",
+        "<strong>Filteren.</strong> <strong>Filter</strong> voegt een filter toe aan elke kolom. Filter op de waarden die je aanvinkt, of op een voorwaarde zoals <strong>Greater than</strong> of <strong>Text contains</strong>. De balk boven het raster toont de gebruikte filters; <strong>Clear all</strong> verwijdert ze.",
+        "<strong>Zoeken &amp; vervangen.</strong> Zoek in dit blad, in alle bladen of in een bereik, met opties om hoofdlettergevoelig te zoeken, op hele cellen te zoeken, binnen formules te zoeken of reguliere expressies te gebruiken.",
+        "<strong>Volledig scherm.</strong> Vult het venster met het raster."
+      ]
+    },
+    "together": {
+      "title": "Samen werken",
+      "text": [
+        "Iedereen die de spreadsheet open heeft, ziet elkaars wijzigingen terwijl ze gebeuren, en ziet bovenaan wie erin zit. Als je verbinding wegvalt, kun je doorgaan met typen: je bewerkingen wachten en worden verstuurd zodra je weer online bent."
+      ]
+    },
+    "versions": {
+      "title": "Versies en teruggaan",
+      "text": [
+        "Een spreadsheet heeft geen concept en geen Publish: wat je typt wordt meteen opgeslagen. Versies zijn je vangnet."
+      ],
+      "items": [
+        "<strong>Save version</strong> slaat een benoemde versie op waarnaar je kunt teruggaan.",
+        "Nessie maakt ook zelf een versie vóór iets destructiefs, zoals het verwijderen van rijen, na een paar rustige minuten, en elke 200 bewerkingen. Een banner noemt wat er gebeurde en wie het deed, met <strong>Restore</strong> ernaast.",
+        "<strong>History</strong> toont de versies. Download er elke als .xlsx, of zet er één terug; de huidige stand wordt eerst als versie opgeslagen, dus terugzetten verliest nooit iets."
+      ]
+    },
+    "export": {
+      "title": "Downloaden",
+      "steps": [
+        "Druk op <strong>Export</strong>.",
+        "Kies <strong>Excel workbook (.xlsx) — every sheet</strong>, of <strong>CSV (.csv) — one sheet, values as displayed</strong>, en het blad.",
+        "Druk op <strong>Download</strong>."
+      ],
+      "after": [
+        "Rijen die een filter verbergt, blijven verborgen in het bestand, maar het filter zelf wordt niet opgeslagen."
+      ]
+    },
+    "agents": {
+      "title": "Agents in spreadsheets",
+      "text": [
+        "Vraag een agent in een gesprek om een spreadsheet in te vullen, op te ruimen of te controleren. Hij werkt in dezelfde live spreadsheet die je open hebt, zodat je de cellen ziet veranderen. Bewerkingen van een agent wachten niet op goedkeuring: de automatische versies maken het mogelijk ze ongedaan te maken, en de banner laat zien welke agent wat heeft gedaan."
+      ]
+    },
+    "good": {
+      "title": "Goed om te weten",
+      "items": [
+        "Samengevoegde cellen uit een geïmporteerd bestand blijven in het bestand, maar worden niet als samengevoegd getoond. Gegevensvalidatie, celopmerkingen, grafieken, afbeeldingen en draaitabellen worden nog niet ondersteund.",
+        "Een spreadsheet volgt de toegang van de map waarin hij staat, net als elk ander document. Zie <documents>Wie wat kan zien</documents>.",
+        "Een wijziging in een spreadsheet wekt geen agent die een map op wijzigingen bewaakt."
+      ]
+    }
+  },
+  "figures": {
+    "grid": {
+      "alt": "Een spreadsheet met een filter op de kolom Owner, een banner voor een automatische versie, de opmaakbalk en de actiebalk.",
+      "caption": "Een filter in gebruik, en de banner voor een versie die Nessie maakte voordat een agent rijen verwijderde."
+    },
+    "phone": {
+      "alt": "Dezelfde spreadsheet op een telefoon.",
+      "caption": "Spreadsheets werken ook op telefoons."
+    }
+  }
+}

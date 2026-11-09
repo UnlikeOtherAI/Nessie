@@ -1,0 +1,71 @@
+{
+  "intro": "Dauguma komandų žinias vienu metu laiko keturiose vietose: bendrame diske, vikyje, kurio niekas neatnaujina, skaičiuoklėse, kurios perduodamos el. paštu, ir pašto dėžutėje to, kas paskutinį variantą parašė. Agentai negali padėti su dokumentais, kurių neranda. Nessie planai, pastabos, skaičiuoklės ir failai, su kuriais dirba jūsų komanda, gyvena vienoje vietoje, o jūsų agentai dirba juose šalia jūsų – su tokia pačia prieiga kaip visi kiti.",
+  "figures": {
+    "tree": {
+      "alt": "Nessie Dokumentai su aplankų medžiu kairėje ir atidarytu dokumentu Launch plan dešinėje.",
+      "caption": "Kavinių tinklo pavasario paleidimas: planas, receptai, tiekėjų pasiūlymai, meniu kainos ir nuotraukos viename aplanke."
+    },
+    "spreadsheet": {
+      "alt": "Nessie skaičiuoklė su taikomu filtru ir juosta apie versiją, išsaugotą prieš agentui ištrinant eilutes.",
+      "caption": "Agentas ištrynė tris eilutes. Nessie pirmiausia išsaugojo versiją ir apie tai praneša."
+    },
+    "share": {
+      "alt": "Dokumento bendrinimo dialogo langas, kuriame yra vienas žmogus, galintis jį redaguoti.",
+      "caption": "Bendrinkite iš savo dokumentų kaip peržiūrą ar redagavimą – per du paspaudimus."
+    }
+  },
+  "sections": {
+    "one": {
+      "title": "Viena vieta tam, ką jūsų komanda užrašo",
+      "text": [
+        "Kiekvienas žmogus turi <strong>My Documents</strong>. Kiekvienas projektas turi savo aplanką – projekte ir Dokumentuose. Erdvės laiko tai, ką grupė bendrina, pavyzdžiui, visos įmonės politikas. Įkelkite bet ką – PDF, Office failus, nuotraukas, archyvus – arba rašykite Nessie: dokumentus, skaičiuokles, kurias kelis žmonės redaguoja vienu metu, ir spustelėjamus maketus. Viską naršykite stulpeliais, medžiu ar sąrašu, kompiuteryje ar telefone."
+      ]
+    },
+    "agents": {
+      "title": "Agentai skaito ir rašo ten, kur dirbate",
+      "items": [
+        "<strong>Paklauskite – jis suras dokumentą.</strong> Agentas ieško dokumentų, kuriuos leidžiama skaityti, ir atsako remdamasis jais.",
+        "<strong>Stebėkite, kaip rašo.</strong> Kai agentas rašo ataskaitą, matote, kaip tekstas atsiranda. Bet kuriuo metu galite jį sustabdyti, ir nieko neišsaugoma.",
+        "<strong>Asistentas šalia kiekvieno dokumento.</strong> Spustelėkite <strong>Assistant</strong> bet kuriame atidarytame dokumente ir paprašykite pakeitimo; agentas redaguoja puslapį, kurį žiūrite.",
+        "<strong>Gyvos skaičiuoklės.</strong> Agentas užpildo ar sutvarko skaičiuoklę, o jūs matote, kaip keičiasi ląstelės, ir visi mato, kas joje yra."
+      ]
+    },
+    "control": {
+      "title": "Jūs nusprendžiate, kas ką mato",
+      "text": [
+        "Tai, kur dokumentas yra, nusako, kas jį mato: jūsų pačių dokumentai yra jūsų, projekto dokumentai – projekto, o erdvė atvira žmonėms, kuriuos pridedate. Agentai laikosi visiškai tų pačių taisyklių – agentas, kuriam neleidžiama patekti į erdvę, jos neskaito, kad ir kas prašytų. Get Info paprastais žodžiais pasako, kas gali matyti bet kurį dokumentą."
+      ],
+      "items": [
+        "<strong>Agento juodraščiai laukia jūsų.</strong> Tai, ką agentas parengia, pažymima peržiūrai. Matote pakeitimus, komentare prašote kitų ir galite paskelbti.",
+        "<strong>Kiekvienas pakeitimas yra versija.</strong> Grįžkite prie bet kurios ankstesnės versijos, kurią padarė žmogus ar agentas. Prieš bet ką, kas negrįžtamai pakeičia, skaičiuoklės pačios išsaugo versiją.",
+        "<strong>Trynimas klausia du kartus</strong>, kai būtų ištrintas aplankas, pilnas darbo visiems."
+      ]
+    },
+    "watch": {
+      "title": "Agentai, kurie stebi",
+      "text": [
+        "Pasakykite agentui peržiūrėti projekto aplanką, kai kas nors jame išsaugo. Jis laukia, kol pakeitimai baigiasi, perskaito tiksliai tai, kas pasikeitė, ir praneša jūsų pasirinktame kanale – tikrina sutartį pagal jūsų taisykles, atnaujina santrauką arba praneša komandai, kad kainų sąrašas pasikeitė."
+      ]
+    },
+    "anywhere": {
+      "title": "Telefone, kompiuteryje, ChatGPT",
+      "text": [
+        "Įkelkite nuotraukas tiesiai iš telefono į aplanką ir siųskite dokumentą per telefono bendrinimo langą. Su Nessie Computer programėle aplanke jūsų kompiuteryje laikoma jūsų komandos dokumentų kopija, sinchronizuojama abiem kryptimis. O ChatGPT, Claude ir kitos DI programos, prie kurių prijungiate, gali skaityti ir redaguoti tuos pačius dokumentus kaip jūs."
+      ]
+    },
+    "try": {
+      "title": "Išbandykite per penkias minutes",
+      "steps": [
+        "Atidarykite <strong>Docs</strong> ir pasirinkite <strong>New</strong> → <strong>Folder</strong>. Pavadinkite jį pagal tai, ką dabar darote.",
+        "Įkelkite į jį kelis failus: kainų sąrašą, sutartį, praėjusio mėnesio pastabas.",
+        "Pokalbyje paprašykite savo Personal Assistant perskaityti juos ir parašyti vieno puslapio santrauką į tą patį aplanką. Stebėkite, kaip ji rašoma.",
+        "Atidarykite santrauką, spustelėkite <strong>Edit</strong> ir pakeiskite vieną eilutę. Tada atidarykite <strong>Version history</strong> ir pažiūrėkite abi versijas.",
+        "Dešiniuoju pelės mygtuku spustelėkite santrauką, pasirinkite <strong>Sharing…</strong> ir pasidalykite ja su kolega."
+      ],
+      "after": [
+        "Kiekvieną žingsnį paaiškina vadovai: <documents>Dokumentai</documents>, <spreadsheets>Skaičiuoklės</spreadsheets> ir <folderSync>Sinchronizuoti dokumentus su kompiuteriu</folderSync>."
+      ]
+    }
+  },
+  "cta": "Pakalbėkite su mumis apie savo dokumentus"
+}

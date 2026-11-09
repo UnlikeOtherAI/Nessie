@@ -1,0 +1,87 @@
+{
+  "intro": "Synchronizácia priečinka uchováva kópiu dokumentov vášho tímu v priečinku na vašom počítači. Zmeníte tam súbor a Nessie zmenu dostane; zmeníte ho v Nessie a priečinok sa podľa toho upraví. Používajte ju, keď chcete pracovať vo svojich obvyklých aplikáciách alebo mať dokumenty po ruke aj offline.",
+  "sections": {
+    "where": {
+      "title": "Kde to nájdete",
+      "items": [
+        "Na počítači: aplikácia <strong>Nessie Computer</strong> → <strong>Documents</strong>.",
+        "V Nessie: <strong>Admin</strong> → <strong>Computers</strong> → váš počítač → <strong>Sync</strong>.",
+        "V Dokumentoch sa dole na obrazovke zobrazí poznámka <strong>Synced to</strong> váš počítač alebo že synchronizácia potrebuje vás. Stlačte ju a otvorí sa stránka Sync."
+      ]
+    },
+    "before": {
+      "title": "Predtým, ako začnete",
+      "items": [
+        "Nainštalujte Nessie Computer do počítača a pripojte ho k svojmu účtu. Pozrite <computers>Nastavenie Nessie Computer</computers>.",
+        "Počítač musí patriť len vám. Synchronizácia sa neponúka na počítači zdieľanom s tímom."
+      ]
+    },
+    "turnOn": {
+      "title": "Zapnutie",
+      "steps": [
+        "V Nessie Computer otvorte <strong>Documents</strong>.",
+        "Stlačte <strong>Choose folder…</strong> a vyberte, kam majú dokumenty ísť. Nessie navrhuje priečinok Nessie vo vašom priečinku Dokumenty.",
+        "Zapnite <strong>Keep a copy of</strong> dokumentov tímu <strong>on this computer</strong>. Ak už priečinok obsahuje súbory, aplikácia sa opýta, či ich chcete pridať do Nessie.",
+        "Stlačte <strong>Allow in Nessie</strong>. Nessie otvorí stránku <strong>Sync</strong> vášho počítača, ktorá hovorí <strong>Waiting for you</strong>.",
+        "Prečítajte si, čo povolenie znamená, potom stlačte <strong>Allow sync on this computer</strong>. Spustí sa prvé kopírovanie; stránka zobrazí <strong>Starting</strong>, potom <strong>Syncing</strong>, potom <strong>Up to date</strong>."
+      ],
+      "after": [
+        "Povolenie umožňuje synchronizácii konať za vás: skopíruje každý dokument, ktorý v tíme môžete čítať, vrátane citlivých a obmedzených, a vaše zmeny zapíše späť s vaším prístupom. Kópie v počítači nie sú šifrované, takže ich môže čítať každý, kto dokáže použiť účet na tomto počítači."
+      ]
+    },
+    "what": {
+      "title": "Čo je v priečinku",
+      "items": [
+        "<strong>Priečinky</strong> sa zobrazujú ako priečinky, jeden pre každý priestor a projekt, ktorý môžete čítať, a vaše vlastné dokumenty pod My Documents.",
+        "<strong>Nahrané súbory</strong> si zachovávajú pôvodný formát a synchronizujú sa v oboch smeroch, ak ich môžete upravovať.",
+        "<strong>Dokumenty</strong> sa stanú súbormi Markdown (.md) a synchronizujú sa v oboch smeroch. Dokument s formátovaním, ktoré súbor Markdown nezvládne, je na počítači len na čítanie.",
+        "<strong>Tabuľky</strong> sa stanú súbormi .xlsx z ich poslednej uloženej verzie a sú na počítači len na čítanie. Upravujte ich v Nessie."
+      ],
+      "after": [
+        "Nekopíruje sa: vlastné dokumenty agentov, dokumenty, ktoré s vami zdieľali jednotlivo, archivované dokumenty, odkazy a skratky a súbory väčšie ako 5 GB. Úplne nová tabuľka sa zobrazí, keď sa uloží jej prvá verzia."
+      ]
+    },
+    "decide": {
+      "title": "Kedy vás synchronizácia potrebuje",
+      "text": [
+        "Synchronizácia väčšinu vecí vyrieši sama. Keď to nedokáže, stránka Sync zobrazí <strong>Needs you</strong> a poznámka v Dokumentoch hovorí, že synchronizácia potrebuje vás."
+      ],
+      "items": [
+        "<strong>Needs your decision</strong> — súbor sa zmenil naraz na oboch miestach. Obe verzie sa uchovajú. Stlačte <strong>Keep mine</strong>, <strong>Keep Nessie’s</strong> alebo <strong>Open document</strong>, ak sa najprv chcete pozrieť.",
+        "<strong>Deletions waiting for you</strong> — mnoho súborov bolo naraz vymazaných v počítači. Nessie ich uchováva, kým nevyberiete <strong>Put the files back</strong> alebo <strong>Delete in Nessie too</strong>.",
+        "<strong>Notes from sync</strong> — čo synchronizácia vyriešila sama, napríklad úprava súboru len na čítanie, ktorá sa uložila vedľa neho. Po prečítaní stlačte <strong>Dismiss</strong>."
+      ],
+      "after": [
+        "Nessie Computer má vlastný zoznam <strong>Files to check</strong> pre tie isté rozhodnutia a súbory, ktoré synchronizácia odstránila, uchováva v sekcii <strong>Deleted files</strong> 30 dní."
+      ]
+    },
+    "stop": {
+      "title": "Pozastavenie alebo vypnutie",
+      "items": [
+        "<strong>Pause</strong> zastaví všetok pohyb medzi Nessie a počítačom, kým nestlačíte <strong>Resume</strong>.",
+        "<strong>Turn off</strong> zastaví synchronizáciu. Súbory, ktoré sú už v počítači, tam zostanú; nič sa nevymaže."
+      ]
+    },
+    "words": {
+      "title": "Čo znamenajú slová",
+      "items": [
+        "<strong>Up to date</strong> — priečinok sa zhoduje s Nessie.",
+        "<strong>Syncing</strong> — súbory sa aktualizujú.",
+        "<strong>Needs you</strong> — niečo čaká na vaše rozhodnutie.",
+        "<strong>Paused</strong> — pozastavili ste ju.",
+        "<strong>Stopped</strong> — synchronizácia už nemôže konať za vás, napríklad preto, že sa zmenil váš prístup. Stlačte <strong>Allow again</strong>.",
+        "<strong>Offline</strong> — počítač nie je pripojený. Zmeny čakajú na oboch stranách.",
+        "<strong>Folder missing</strong> alebo <strong>Disk full</strong> — opravte to na počítači a synchronizácia bude pokračovať."
+      ]
+    },
+    "good": {
+      "title": "Dobré vedieť",
+      "items": [
+        "Synchronizácia sa vzťahuje na jeden tím naraz a na všetko, čo v ňom môžete čítať. Nemôžete vybrať jednotlivé priečinky.",
+        "Súbory sa nedajú presúvať medzi priestormi v synchronizovanom priečinku. Presuňte ich namiesto toho v Nessie.",
+        "Vlastníci a správcovia organizácie môžu vidieť, že počítač synchronizuje, a vypnúť ju, ale nikdy nevidia názvy súborov.",
+        "Všetko ostatné o dokumentoch nájdete v <documents>Dokumenty</documents>."
+      ]
+    }
+  }
+}

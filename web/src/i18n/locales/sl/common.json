@@ -46,6 +46,10 @@
           "label": "Agenti z brskalnikom",
           "summary": "Račun enkrat prijavite, agenti pa delajo v vsakem spletnem mestu, s povezavo ali brez nje."
         },
+        "sharedDocuments": {
+          "label": "Skupni dokumenti",
+          "summary": "Dokumenti, preglednice in datoteke, na katerih skupaj delajo ljudje in agenti."
+        },
         "industries": {
           "label": "Panoge",
           "summary": "Sobe za pobeg, restavracije, arhitekti, gradbeniki, pivovarne in še več."
@@ -95,6 +99,7 @@
       "crm": "CRM in komunikacijski kanali",
       "employees": "Digitalni zaposleni",
       "browsers": "Agenti z brskalnikom",
+      "sharedDocuments": "Skupni dokumenti",
       "industries": "Panoge"
     },
     "documentation": {
@@ -142,6 +147,26 @@
       "navLabel": "Agenti z brskalnikom",
       "title": "Agenti, ki brskalnik uporabljajo kot vsak drug",
       "summary": "Račun enkrat prijavite, agenti pa delajo v vsakem spletnem mestu, ki ga vaše podjetje uporablja, s povezavo ali brez nje."
+    },
+    "sharedDocuments": {
+      "navLabel": "Skupni dokumenti",
+      "title": "Skupni dokumenti, v katerih lahko delajo vaši agenti",
+      "summary": "Eno mesto za dokumente, preglednice in datoteke vaše ekipe, kjer agenti berejo in pišejo ob vas po enakih pravilih dostopa."
+    },
+    "documents": {
+      "navLabel": "Dokumenti",
+      "title": "Dokumenti",
+      "summary": "Organizirajte, pišite, delite in pregledujte dokumente in datoteke, na katerih skupaj delajo ljudje in agenti."
+    },
+    "spreadsheets": {
+      "navLabel": "Preglednice",
+      "title": "Preglednice",
+      "summary": "Ustvarjajte, uvažajte, urejajte in izvažajte preglednice, v katerih hkrati delajo ljudje in agenti."
+    },
+    "folderSync": {
+      "navLabel": "Sinhronizacija dokumentov z računalnikom",
+      "title": "Sinhronizacija dokumentov z računalnikom",
+      "summary": "Hranite kopijo dokumentov vaše ekipe v mapi na svojem računalniku, usklajeno v obe smeri."
     },
     "siteAgents": {
       "navLabel": "Namestitev spletnega agenta",

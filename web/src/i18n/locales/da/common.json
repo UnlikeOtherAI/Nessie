@@ -46,6 +46,10 @@
           "label": "Agenter med browsere",
           "summary": "Log en konto ind én gang; agenter arbejder på ethvert websted, med eller uden connector."
         },
+        "sharedDocuments": {
+          "label": "Delte dokumenter",
+          "summary": "Dokumenter, regneark og filer, som personer og agenter arbejder i sammen."
+        },
         "industries": {
           "label": "Brancher",
           "summary": "Escape rooms, restauranter, arkitekter, håndværkere, bryggerier og mange flere."
@@ -95,6 +99,7 @@
       "crm": "CRM og kundekanaler",
       "employees": "Digitale medarbejdere",
       "browsers": "Agenter med browsere",
+      "sharedDocuments": "Delte dokumenter",
       "industries": "Brancher"
     },
     "documentation": {
@@ -142,6 +147,26 @@
       "navLabel": "Agenter med browsere",
       "title": "Agenter, der bruger en browser som alle andre",
       "summary": "Log en konto ind én gang, og agenter arbejder på ethvert websted, din virksomhed bruger, med eller uden connector."
+    },
+    "sharedDocuments": {
+      "navLabel": "Delte dokumenter",
+      "title": "Delte dokumenter, dine agenter kan arbejde i",
+      "summary": "Ét sted til dit teams dokumenter, regneark og filer, hvor agenter læser og skriver ved din side under de samme adgangsregler."
+    },
+    "documents": {
+      "navLabel": "Dokumenter",
+      "title": "Dokumenter",
+      "summary": "Organisér, skriv, del og gennemgå dokumenter og filer, med personer og agenter, der arbejder i dem sammen."
+    },
+    "spreadsheets": {
+      "navLabel": "Regneark",
+      "title": "Regneark",
+      "summary": "Opret, importér, redigér og eksportér regneark, som personer og agenter arbejder i samtidig."
+    },
+    "folderSync": {
+      "navLabel": "Synkroniser dokumenter til din computer",
+      "title": "Synkroniser dokumenter til din computer",
+      "summary": "Behold en kopi af dit teams dokumenter i en mappe på din egen computer, i takt begge veje."
     },
     "siteAgents": {
       "navLabel": "Opsætning af site-agent",

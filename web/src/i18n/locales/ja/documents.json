@@ -1,0 +1,318 @@
+{
+  "intro": "ドキュメントは、チームが書き留めるものを保管する場所です。計画、メモ、スプレッドシート、ワイヤーフレーム、アップロードしたすべてのファイルが入ります。人とエージェントは同じドキュメントで、同じアクセスルールに従って作業し、すべての変更はいつでも戻せるバージョンとして残ります。",
+  "sections": {
+    "find": {
+      "title": "見つけ方",
+      "items": [
+        "左のレールの<strong>Docs</strong>を開くと、いま参加しているチームのドキュメントが開きます。スマートフォンでは、下部のバーにある<strong>Docs</strong>です。",
+        "プロジェクトのドキュメントは、プロジェクトの中にもあります。<strong>Projects</strong>を開き、プロジェクトを選んで<strong>Docs</strong>を開いてください。",
+        "エージェント自身のドキュメントは、ドキュメント内の<strong>Agents</strong>の下にあります。",
+        "ドキュメントへのリンクを受け取った場合、閲覧が許可されていれば直接開きます。"
+      ]
+    },
+    "before": {
+      "title": "始める前に",
+      "text": [
+        "設定は必要ありません。全員に最初から<strong>My Documents</strong>があり、各プロジェクトには専用のフォルダーがあります。見られるのは、参加しているチームのドキュメントだけです。別のチームのものを見るには、チームを切り替えてください。"
+      ]
+    },
+    "browse": {
+      "title": "ドキュメントを閲覧する",
+      "text": [
+        "左の列には、ドキュメントが置かれている場所が並びます。ひとつ開くと、その中のフォルダーとドキュメントが横に表示されます。ツールバーの<strong>View</strong>で表示方法を選べます。"
+      ],
+      "items": [
+        "<strong>Columns</strong> — フォルダーを開くたびに右側に新しい列が開くので、どこから来たかがいつも分かります。",
+        "<strong>Tree</strong> — すべてのフォルダーを左側の一つのツリーに表示し、開いたドキュメントを横に置きます。",
+        "<strong>List</strong> — 一度に一つのフォルダーを表示し、各項目の更新日、サイズ、種類を示します。"
+      ],
+      "after": [
+        "<strong>Sort</strong>は、フォルダーを名前、更新日、作成日、サイズ、種類で並べ替えます。下部の帯はフォルダー内の項目数を数え、組織のストレージがどれだけ使われているかを示します。"
+      ]
+    },
+    "places": {
+      "title": "Latest、Shared with me、My Documents、Agents、spaces",
+      "items": [
+        "<strong>Latest</strong> — あなたとチームが最近編集したものを、新しい順に表示します。",
+        "<strong>Shared with me</strong> — 他の人があなたに直接共有したドキュメントです。横の数字はその件数です。",
+        "<strong>My Documents</strong> — あなた自身のドキュメントです。見られるのはあなたと、共有した相手だけです。",
+        "<strong>Projects</strong> — 参加している各プロジェクトのフォルダーです。プロジェクトの全員が見られます。",
+        "<strong>Agents</strong> — 各エージェントが保持するドキュメントです。そのエージェントを見られる人は、それらを読めます。",
+        "<strong>Spaces</strong> — 会社全体など、グループ向けの共有フォルダーです。"
+      ]
+    },
+    "spaces": {
+      "title": "spaceを作成する",
+      "text": [
+        "spaceは、独自のアクセス権を持つ共有フォルダーです。特定のプロジェクトや一人の個人ではなく、グループに属するドキュメントに使います。"
+      ],
+      "steps": [
+        "ドキュメントを開き、<strong>New</strong> → <strong>Space…</strong>を選ぶか、ツリーの<strong>Spaces</strong>の横にある<strong>+</strong>を押します。",
+        "<strong>Name</strong>に名前を入力します。",
+        "<strong>Visibility</strong>を選びます。<strong>Organisation</strong>はチーム全員に、<strong>Project</strong>は一つのプロジェクトの全員に公開されます。<strong>Private</strong>、<strong>Team</strong>、<strong>Channel</strong>のspaceは、追加した人とエージェントだけが開けます。",
+        "読み書きできるようにする<strong>Agents</strong>にチェックを入れます。",
+        "<strong>Create space</strong>を押します。"
+      ]
+    },
+    "spaceSettings": {
+      "title": "spaceにいる人を変更する",
+      "text": [
+        "spaceを開き、<strong>Sharing &amp; settings</strong>（ツールバーのスライダーボタン）を押すか、そのメニューから<strong>Sharing &amp; settings…</strong>を選びます。ここで名前、説明、公開範囲を変更し、<strong>People with access</strong>と<strong>Agents with access</strong>を追加または削除できます。<strong>Restrict editing</strong>をオンにすると、一覧の人だけが変更でき、他の人は読むことだけできます。変更は行うたびに保存されます。"
+      ]
+    },
+    "create": {
+      "title": "ドキュメント、スプレッドシート、ワイヤーフレームを作成する",
+      "steps": [
+        "作成先のフォルダーを開きます。",
+        "<strong>New</strong>を押し、<strong>Folder</strong>、<strong>Document</strong>、<strong>Spreadsheet</strong>、<strong>Wireframe</strong>、<strong>Upload…</strong>のいずれかを選びます。",
+        "タイトルを入力します。新しいドキュメントはエディターで開き、スプレッドシートまたはワイヤーフレームは使える状態で開きます。"
+      ],
+      "after": [
+        "フォルダーの空いている部分を右クリックすると、同じ選択肢が表示されます。空のフォルダーには、それぞれのボタンも表示されます。"
+      ]
+    },
+    "write": {
+      "title": "ドキュメントを書いて公開する",
+      "steps": [
+        "ドキュメントを開き、<strong>Edit</strong>を押します。",
+        "書きます。見出し、リスト、表、リンク、画像はすべて使え、入力すると変更が自動保存されます。",
+        "準備ができたら<strong>Publish</strong>を押して他の人に公開するか、下書きのままにします。編集をやめるには<strong>Done</strong>を押します。"
+      ],
+      "items": [
+        "<strong>下書き。</strong> <strong>Draft</strong>と表示されたドキュメントはまだ公開されていません。公開されるまで検索には表示されません。",
+        "<strong>ラベル。</strong> 本文の下にラベルを入力します。カンマまたはスペースを入れるごとに、ドキュメントを探すためのタグになります。",
+        "<strong>ドキュメント間のリンク。</strong> <strong>[[</strong>と、リンク先のタイトルの最初の数文字を入力します。まだ存在しない場合、Nessieが作成を提案します。ドキュメントは、それにリンクしているドキュメントを<strong>Linked from</strong>の下に一覧表示します。",
+        "<strong>添付ファイル。</strong> ドキュメントの下部にある<strong>Add attachment</strong>は、フォルダーに入れずに、ファイルをそのドキュメントに追加します。",
+        "<strong>Assistant。</strong> 右上の<strong>Assistant</strong>ボタンを押すと、開いているドキュメントの横にエージェントが開きます。エージェントは今開いているドキュメントを読み、あなたが使うのと同じEditと保存の仕組みで編集できます。"
+      ]
+    },
+    "files": {
+      "title": "ファイルをアップロードして開く",
+      "steps": [
+        "フォルダーを開き、<strong>New</strong> → <strong>Upload…</strong>を選ぶか、コンピューターからフォルダーにファイルをドラッグします。",
+        "フォルダーの下部でアップロードの進行状況を確認します。一度にアップロードできるのは最大500ファイル、5 GBまでです。"
+      ],
+      "items": [
+        "<strong>プレビュー。</strong> PDF、画像、動画、音声、テキストファイルはドキュメントで開きます。Officeファイル、書籍、その他の長いファイルは、検索できる読みやすいテキストプレビューとして開きます。元のレイアウトが必要な場合はファイルをダウンロードしてください。",
+        "<strong>スプレッドシートファイル。</strong> アップロードした.xlsx、.csv、.tsvファイルは、ここで編集できるスプレッドシートになります。<spreadsheets>スプレッドシート</spreadsheets>を参照してください。",
+        "<strong>テキストファイル。</strong> Markdown、HTML、プレーンテキストのファイルは、<strong>Edit Markdown</strong>、<strong>Edit HTML</strong>、<strong>Edit text file</strong>で直接編集できます。",
+        "<strong>ファイルの新しいバージョン。</strong> ファイルのメニューから<strong>Upload new version…</strong>を選びます。古いバージョンは履歴に残ります。",
+        "<strong>アーカイブ。</strong> .zipなどのアーカイブは、<strong>View archive contents</strong>で中身を表示します。<strong>Unarchive</strong>を選ぶと、隣に新しいフォルダーを作り、その中に中身を展開します。"
+      ],
+      "after": [
+        "検索はアップロードしたファイルのテキストを読みます。ファイルの<strong>Get Info</strong>には、<strong>Searchable</strong>かどうか、そうでない場合はその理由が表示されます。たとえば下書きである、テキストのない画像である、読み込むには大きすぎる、といった理由です。"
+      ]
+    },
+    "wireframes": {
+      "title": "ワイヤーフレーム",
+      "text": [
+        "ワイヤーフレームは、Webサイトやアプリのクリックできるスケッチです。ページ同士をクリックで行き来でき、<strong>Cards</strong>または<strong>Lines</strong>で描かれます。<strong>New</strong> → <strong>Wireframe</strong>を選び、<strong>Edit with agent</strong>を押して変更内容を伝えます。エージェントは、あなたにしか見えない会話の中で編集し、ワイヤーフレームを開く全員が保存された結果を見ます。<strong>Download .wf.zip</strong>で書き出し、そのファイルをアップロードすると、編集可能なワイヤーフレームとして戻ります。"
+      ]
+    },
+    "versions": {
+      "title": "以前のバージョンに戻る",
+      "steps": [
+        "ドキュメントのメニューから<strong>Version history</strong>を選ぶか、開いているドキュメントの下部の時計ボタンを押します。",
+        "バージョンを選びます。2つの列に、そのバージョンの内容と現在の内容が、違いを示して表示されます。",
+        "<strong>Restore as new version</strong>を押すと、そのバージョンが戻ります。現在のテキストも履歴に残るので、何も失われません。"
+      ],
+      "after": [
+        "ドキュメントの編集メニューにある<strong>Name this version…</strong>で、現在のバージョンに名前を付けられます。1か月後も一覧が分かりやすいままです。ファイルの履歴では、過去のどのバージョンもダウンロードできます。"
+      ]
+    },
+    "comments": {
+      "title": "コメントとメモ",
+      "items": [
+        "<strong>Comments</strong>はドキュメントの下に表示されます。<strong>Add a comment…</strong>に書き込み、返信やリアクションができます。終わったら<strong>Resolve</strong>でスレッドを解決し、<strong>Reopen</strong>で再び開けます。",
+        "<strong>Notes</strong>は文章の一部に紐づきます。テキストを選んで<strong>Add note</strong>を押すと、その部分がハイライトされたままになります。後で誰かがそのテキストを削除しても、メモは一覧に残り、対応する文章がないものとして表示されます。"
+      ],
+      "after": [
+        "エージェントはコメントとメモを読み、書き込むこともできます。そのため、伝えたい正確な文にエージェント向けのメモを残せます。"
+      ]
+    },
+    "sharing": {
+      "title": "誰が何を見られるか",
+      "text": [
+        "ドキュメントの置かれた場所によって、誰が見られるかが決まります。任意のドキュメントについて分かりやすく確認するには、<strong>Get Info</strong>、またはメニューの<strong>Sharing…</strong>を開きます。"
+      ],
+      "items": [
+        "<strong>My Documents</strong> — あなたと、ドキュメントを共有した相手だけです。",
+        "<strong>プロジェクトのDocs</strong> — プロジェクトの全員です。見られる人を変えるには、プロジェクトのメンバーを変更します。個別の共有設定はありません。",
+        "<strong>space</strong> — その公開範囲と設定で許可された人です。",
+        "<strong>エージェントのドキュメント</strong> — そのエージェントを見られる人です。"
+      ]
+    },
+    "share": {
+      "title": "My Documentsのドキュメントを共有する",
+      "steps": [
+        "ドキュメント、ファイル、フォルダーを右クリックし、<strong>Sharing…</strong>を選びます。",
+        "<strong>Add a person…</strong>で人を選びます。",
+        "読んでダウンロードだけさせる場合は<strong>Can view</strong>、変更もさせる場合は<strong>Can edit</strong>を選びます。",
+        "<strong>Done</strong>を押します。相手はすぐに<strong>Shared with me</strong>の下に表示され、承認は不要です。"
+      ],
+      "after": [
+        "ドキュメントを編集できる相手も、共有、移動、公開、削除はできません。相手の変更は相手の名前で保存されたバージョンになり、あなたが公開します。フォルダーを共有すると、後から追加されたものも含めて中身がすべて共有されます。共有されたドキュメントは、相手の検索には表示されません。"
+      ]
+    },
+    "links": {
+      "title": "リンクを送る",
+      "text": [
+        "ドキュメントのメニューの<strong>Copy link</strong>は、そのアドレスをコピーします。開いているドキュメントの上部にある<strong>Share link</strong>も同じことをし、スマートフォンでは端末の共有シートを開きます。リンクでアクセス権が付与されることはありません。すでにドキュメントを見られる人だけが開けます。"
+      ]
+    },
+    "organise": {
+      "title": "名前の変更、移動、削除",
+      "text": [
+        "任意のドキュメントまたはフォルダーを右クリックするか、<strong>⋯</strong>ボタンを押すか、タッチ画面で長押しすると、メニューが表示されます。"
+      ],
+      "items": [
+        "<strong>Rename</strong>（F2）は、その場で名前を変更します。",
+        "<strong>Move to…</strong>はフォルダーの選択画面を開きます。項目をフォルダーにドラッグすることもできます。移動によって見られる人が変わる場合、Nessieは移動後に誰が見られるかを伝え、先に確認します。",
+        "<strong>Delete</strong>は、1つのドキュメントまたは小さなフォルダーの場合は一度確認します。中身が多いフォルダーや複数の項目を削除する場合は、中身すべてが全員にとって削除されるため、もう一度確認します。削除は元に戻せません。"
+      ]
+    },
+    "bulk": {
+      "title": "複数をまとめてダウンロード、移動、削除する",
+      "steps": [
+        "フォルダーを開き、<strong>Select documents</strong>を押します。",
+        "必要な項目にチェックを入れるか、<strong>Select all</strong>を選びます。",
+        "<strong>Download ZIP</strong>、<strong>Move to…</strong>、<strong>Delete</strong>のいずれかを押します。"
+      ],
+      "after": [
+        "ZIPには最大500項目、60 MiBまで入ります。フォルダーは、あなたが見られる中身もすべて含みます。ドキュメントはMarkdownまたはHTML、スプレッドシートは.xlsx、ワイヤーフレームは.wf.zip、ファイルはアップロード時の形式で届きます。一部の項目の移動や削除に失敗しても、ほかの項目は完了したままなので、残りを再試行できます。"
+      ]
+    },
+    "phone": {
+      "title": "スマートフォンで使う",
+      "text": [
+        "ドキュメントはスマートフォンでも同じように使えます。フォルダーは一度に一つずつ開きます。<strong>New</strong> → <strong>Upload…</strong>で、スマートフォンの写真やファイルを今いるフォルダーに追加でき、<strong>Share link</strong>で端末の共有シートからドキュメントを送れます。"
+      ]
+    },
+    "project": {
+      "title": "プロジェクトのDocs",
+      "text": [
+        "各プロジェクトには専用のドキュメントフォルダーがあり、プロジェクト内の<strong>Docs</strong>と、ドキュメントの<strong>Projects</strong>の下に表示されます。両方とも同じフォルダーです。プロジェクトの全員が読み書きでき、プロジェクトで作業するエージェントも同様です。"
+      ]
+    },
+    "agents": {
+      "title": "エージェントとドキュメント",
+      "text": [
+        "エージェントは人と同じようにドキュメントを使い、許可された範囲を超えて見ることはありません。エージェントがspaceを読めるのは、そのspaceの公開範囲や設定がエージェントを許可している場合だけです。"
+      ]
+    },
+    "agentsRead": {
+      "title": "エージェントに読み書きを頼む",
+      "text": [
+        "会話で、エージェントにドキュメントの検索、読み取り、要約、作成を頼みます。エージェントは読めるドキュメントを検索し、開いて、その内容をもとに回答します。新しいドキュメントを書くと、ウィンドウにエージェントの書いた文章が順に表示されます。<strong>Hide</strong>を押せば完了を待たずに作業を続けられ、<strong>Stop — nothing is saved</strong>を押すとキャンセルできます。保存されたら、<strong>Open document</strong>でそのドキュメントを開けます。"
+      ]
+    },
+    "agentsReview": {
+      "title": "エージェントの変更を確認する",
+      "text": [
+        "エージェントが作成したドキュメントには<strong>Agent draft</strong>のマークが付き、フォルダーのツールバーには、確認を待っている件数とともに<strong>Needs review</strong>が表示されます。開いて<strong>Review changes</strong>を押すと変更内容を確認でき、<strong>Request changes</strong>でコメントを通じてエージェントに伝えられます。<strong>Publish</strong>を押すこともできます。エージェントによる編集はすべてバージョンとして残るので、いつでも以前のバージョンに戻せます。"
+      ]
+    },
+    "agentsLive": {
+      "title": "ドキュメントにいる人を確認する",
+      "text": [
+        "人またはエージェントが同じドキュメントやスプレッドシートを開くと、その人の画像が上部に表示され、本文内の位置も示されます。画像にカーソルを合わせると、その位置が分かります。"
+      ]
+    },
+    "triggers": {
+      "title": "ドキュメントが変わったらエージェントに知らせる",
+      "text": [
+        "エージェントは、誰かが保存するたびに、プロジェクトのドキュメントを確認できます。契約書を確認する、要約を更新する、変更内容をチャンネルに伝える、といったことができます。"
+      ],
+      "steps": [
+        "プロジェクトのDocs、または組織の全員が見られるspaceで、フォルダー、ドキュメント、ファイルを右クリックし、<strong>Tell an agent when this changes…</strong>を選びます。",
+        "エージェントと、報告先のチャンネルを選びます。",
+        "起動条件を選びます。ドキュメント、ファイル、またはその両方について、<strong>Every save</strong>（保存のたび）か、<strong>A publish</strong>（公開時のみ）かを選びます。",
+        "<strong>Quiet window</strong>を設定します。最初の保存後にエージェントが待つ時間で、短時間に続いた編集を1回の確認にまとめます。",
+        "エージェントの<strong>Instructions</strong>を書いて保存します。"
+      ],
+      "after": [
+        "ドキュメントには、確認のためにエージェントへ<strong>Sent to</strong>と表示され、エージェントが確認すると<strong>Reviewed by</strong>と表示されます。メニューの<strong>Open review thread</strong>で会話を開けます。一時停止や変更は、<strong>Admin</strong> → <strong>Automations</strong>で行います。エージェントは自分の編集で起動することはなく、スプレッドシートでも起動しません。"
+      ]
+    },
+    "sync": {
+      "title": "コンピューターにコピーを残す",
+      "text": [
+        "Nessie Computerアプリを使うと、ご自身のコンピューターのフォルダーに、チームのドキュメントのコピーを置けます。このコピーは双方向で同期されます。<folderSync>ドキュメントをコンピューターに同期</folderSync>を参照してください。"
+      ]
+    },
+    "words": {
+      "title": "用語の意味",
+      "items": [
+        "<strong>Draft</strong> — まだ公開されていません。公開されると検索に表示されます。",
+        "<strong>Agent draft</strong> — エージェントが作成または変更し、まだ人が確認していないものです。",
+        "<strong>Needs review</strong> — このフォルダーで、あなたの確認を待っているエージェントの下書きです。",
+        "<strong>Searchable</strong> — 検索できます。<strong>Indexing…</strong>は読み込み中を、<strong>Not indexed</strong>は見つけられない理由を示します。",
+        "<strong>Can view</strong> / <strong>Can edit</strong> — 共有相手にできることです。",
+        "<strong>Synced to</strong> — これらのドキュメントのコピーがコンピューターに保存されています。"
+      ]
+    },
+    "good": {
+      "title": "知っておくと役立つこと",
+      "items": [
+        "ドキュメントは1つのチームに属します。ほかのチームのものは、組織のオーナーや管理者であっても表示されません。",
+        "削除したドキュメントは復元できません。アーカイブしたドキュメントはフォルダーから消えますが、そのバージョンは残ります。",
+        "エージェントは人と同じアクセス権に従います。spaceへの入室を許可されていないエージェントは、誰が頼んでも、その中身を読めません。",
+        "ChatGPTやClaudeなど、接続されたAIアプリは、あなたとして、あなたのドキュメントを読んだり編集したりできます。<connect>ChatGPTとClaudeを接続する</connect>を参照してください。"
+      ]
+    }
+  },
+  "figures": {
+    "columns": {
+      "alt": "Columnsビューのドキュメント。Browse、My Documents、Spring menu launchのフォルダーが並んでいます。",
+      "caption": "Columns：フォルダーは、そこから来たフォルダーの隣に開きます。"
+    },
+    "tree": {
+      "alt": "Treeビューのドキュメント。フォルダーツリーの横に、Launch planのドキュメントが開いています。",
+      "caption": "Tree：左にすべてのフォルダー、右に開いたドキュメント。"
+    },
+    "list": {
+      "alt": "フォルダーのListビュー。各項目の更新日、サイズ、種類が表示されています。",
+      "caption": "List：1つのフォルダーを、日付、サイズ、種類とともに表示します。"
+    },
+    "newSpace": {
+      "alt": "Create a spaceダイアログ。Name、Visibilityの選択肢、Agentsが表示されています。",
+      "caption": "Create a space：名前、見られる人、そこで作業できるエージェントを設定します。"
+    },
+    "newMenu": {
+      "alt": "Newメニュー：Folder、Document、Spreadsheet、Wireframe、Uploadが表示されています。",
+      "caption": "Newでは、フォルダー、ドキュメント、スプレッドシート、ワイヤーフレームを追加するか、ファイルをアップロードできます。"
+    },
+    "archive": {
+      "alt": "ダイアログにアーカイブの中身が一覧表示され、Unarchiveボタンがあります。",
+      "caption": "アーカイブの中身を確認し、その後、隣のフォルダーに展開します。"
+    },
+    "versions": {
+      "alt": "Version historyでは、Launch planの以前のバージョンと現在のバージョンを比較しています。",
+      "caption": "Version historyは変更箇所を示します。Restore as new versionで以前のバージョンを戻します。"
+    },
+    "share": {
+      "alt": "Launch plan用のShareダイアログ。編集できる人が1人います。",
+      "caption": "My Documentsから共有：相手を選び、閲覧か編集かを決めます。"
+    },
+    "menu": {
+      "alt": "ドキュメントのメニュー：Open、Edit、Get Info、Sharing、Version history、Rename、Move to、Copy link、Delete。",
+      "caption": "ドキュメントまたはフォルダーを右クリックするとメニューが表示されます。"
+    },
+    "select": {
+      "alt": "フォルダー内の項目を選択した状態。2つにチェックが入り、Download ZIP、Move to、Deleteボタンがあります。",
+      "caption": "Select documents：ZIPをダウンロードする、または複数を一度に移動、削除します。"
+    },
+    "phoneFolder": {
+      "alt": "スマートフォン上のドキュメントのフォルダー。",
+      "caption": "スマートフォン上のフォルダー。"
+    },
+    "phoneDocument": {
+      "alt": "スマートフォンで開いたドキュメント。上部にShare link、下部にEditがあります。",
+      "caption": "Share linkのあるスマートフォン上のドキュメント。"
+    },
+    "project": {
+      "alt": "プロジェクトのDocs。プロジェクトメニューにフォルダーがあり、ファイル用の空のフォルダーが準備されています。",
+      "caption": "プロジェクトのDocs：プロジェクト内にある、ドキュメントと同じフォルダーです。"
+    }
+  }
+}

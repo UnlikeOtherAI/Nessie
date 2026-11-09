@@ -1,0 +1,87 @@
+{
+  "intro": "Sinkronizimi i dosjes mban një kopje të dokumenteve të ekipit tuaj në një dosje në kompjuterin tuaj. Ndryshoni atje një skedar dhe Nessie e merr ndryshimin; ndryshojeni në Nessie dhe dosja ndjek. Përdoreni për të punuar në aplikacionet tuaja të zakonshme, ose për të pasur dokumentet pranë jush pa internet.",
+  "sections": {
+    "where": {
+      "title": "Ku ta gjeni",
+      "items": [
+        "Në kompjuterin tuaj: aplikacioni <strong>Nessie Computer</strong> → <strong>Documents</strong>.",
+        "Në Nessie: <strong>Admin</strong> → <strong>Computers</strong> → kompjuteri juaj → <strong>Sync</strong>.",
+        "Në Dokumente, një shënim në fund të ekranit thotë <strong>Synced to</strong> kompjuterin tuaj, ose që sinkronizimi ju kërkon. Shtypeni për të hapur faqen Sync."
+      ]
+    },
+    "before": {
+      "title": "Përpara se të filloni",
+      "items": [
+        "Instaloni Nessie Computer në kompjuter dhe lidheni me llogarinë tuaj. Shihni <computers>Konfiguroni Nessie Computer</computers>.",
+        "Kompjuteri duhet të jetë vetëm yti. Sinkronizimi nuk ofrohet në një kompjuter të ndarë me ekipin."
+      ]
+    },
+    "turnOn": {
+      "title": "Aktivizojeni",
+      "steps": [
+        "Në Nessie Computer, hapni <strong>Documents</strong>.",
+        "Shtypni <strong>Choose folder…</strong> dhe zgjidhni ku duhet të shkojnë dokumentet. Nessie sugjeron një dosje Nessie brenda dosjes suaj Documents.",
+        "Aktivizoni <strong>Keep a copy of</strong> dokumentet e ekipit <strong>on this computer</strong>. Nëse dosja ka tashmë skedarë, aplikacioni pyet nëse t’i shtojë në Nessie.",
+        "Shtypni <strong>Allow in Nessie</strong>. Nessie hap faqen <strong>Sync</strong> të kompjuterit tuaj, që shfaq <strong>Waiting for you</strong>.",
+        "Lexoni çfarë do të thotë leja, pastaj shtypni <strong>Allow sync on this computer</strong>. Fillon kopjimi i parë; faqja shfaq <strong>Starting</strong>, pastaj <strong>Syncing</strong>, pastaj <strong>Up to date</strong>."
+      ],
+      "after": [
+        "Leja e lejon sinkronizimin të veprojë në emrin tuaj: kopjon çdo dokument që mund ta lexoni në këtë ekip, duke përfshirë ato të ndjeshme dhe të kufizuara, dhe i shkruan ndryshimet tuaja prapa me aksesin tuaj. Kopjet në kompjuter nuk janë të enkriptuara, kështu që mund t’i lexojë kushdo që mund ta përdorë llogarinë e atij kompjuteri."
+      ]
+    },
+    "what": {
+      "title": "Çfarë ka në dosje",
+      "items": [
+        "<strong>Dosjet</strong> shfaqen si dosje, një për çdo hapësirë dhe projekt që mund ta lexoni, me dokumentet tuaja nën My Documents.",
+        "<strong>Skedarët e ngarkuar</strong> mbajnë formatin e tyre origjinal dhe sinkronizohen në të dy drejtimet kur mund t’i redaktoni.",
+        "<strong>Dokumentet</strong> bëhen skedarë Markdown (.md) dhe sinkronizohen në të dy drejtimet. Një dokument me formatim që një skedar Markdown s’mund ta mbajë është vetëm për lexim në kompjuter.",
+        "<strong>Fletët e llogaritjes</strong> bëhen skedarë .xlsx të versionit të fundit të ruajtur, dhe janë vetëm për lexim në kompjuter. Redaktojini në Nessie."
+      ],
+      "after": [
+        "Nuk kopjohen: dokumentet e vetë agjentëve, dokumentet e ndara me ju një nga një, dokumentet e arkivuara, lidhjet dhe shkurtoret, dhe skedarët mbi 5 GB. Një fletë llogaritëse e re shfaqet kur ruhet versioni i saj i parë."
+      ]
+    },
+    "decide": {
+      "title": "Kur sinkronizimi ju kërkon",
+      "text": [
+        "Sinkronizimi zgjidh shumicën e gjërave vetë. Kur s’mund, faqja Sync shfaq <strong>Needs you</strong>, dhe shënimi në Dokumente thotë se sinkronizimi ju kërkon."
+      ],
+      "items": [
+        "<strong>Needs your decision</strong> — një skedar u ndryshua në të dy vendet njëkohësisht. Të dy versionet ruhen. Shtypni <strong>Keep mine</strong>, <strong>Keep Nessie’s</strong> ose <strong>Open document</strong> për të parë më parë.",
+        "<strong>Deletions waiting for you</strong> — shumë skedarë u fshinë në kompjuter njëkohësisht. Nessie i mban derisa të zgjidhni <strong>Put the files back</strong> ose <strong>Delete in Nessie too</strong>.",
+        "<strong>Notes from sync</strong> — çfarë zgjidhi sinkronizimi vetë, si një redaktim i një skedari vetëm për lexim, i ruajtur pranë tij. Shtypni <strong>Dismiss</strong> kur ta keni lexuar."
+      ],
+      "after": [
+        "Nessie Computer ka një listë të vetën <strong>Files to check</strong> për të njëjtat vendime, dhe mban skedarët që sinkronizimi i hoqi te <strong>Deleted files</strong> për 30 ditë."
+      ]
+    },
+    "stop": {
+      "title": "Pauzojeni ose fikeni",
+      "items": [
+        "<strong>Pause</strong> ndalon çdo lëvizje mes Nessie dhe kompjuterit derisa të shtypni <strong>Resume</strong>.",
+        "<strong>Turn off</strong> ndalon sinkronizimin. Skedarët që janë tashmë në kompjuter mbeten atje; asgjë s’fshihet."
+      ]
+    },
+    "words": {
+      "title": "Çfarë do të thonë fjalët",
+      "items": [
+        "<strong>Up to date</strong> — dosja përputhet me Nessie.",
+        "<strong>Syncing</strong> — skedarët po përditësohen.",
+        "<strong>Needs you</strong> — diçka pret vendimin tuaj.",
+        "<strong>Paused</strong> — e keni pauzuar ju.",
+        "<strong>Stopped</strong> — sinkronizimi s’mund të veprojë më në emrin tuaj, p.sh. sepse aksesi juaj ndryshoi. Shtypni <strong>Allow again</strong>.",
+        "<strong>Offline</strong> — kompjuteri s’është i lidhur. Ndryshimet presin në të dy anët.",
+        "<strong>Folder missing</strong> ose <strong>Disk full</strong> — rregulloni në kompjuter dhe sinkronizimi vazhdon."
+      ]
+    },
+    "good": {
+      "title": "Gjëra që duhet t’i dini",
+      "items": [
+        "Sinkronizimi mbulon një ekip në çdo kohë, dhe gjithçka që mund të lexoni në të. Nuk mund të zgjidhni dosje të veçanta.",
+        "Skedarët s’mund të zhvendosen mes hapësirave në dosjen e sinkronizuar. Zhvendoseni në Nessie.",
+        "Pronarët dhe administratorët e organizatës mund të shohin që një kompjuter po sinkronizon dhe ta fikin, por s’i shohin kurrë emrat e skedarëve.",
+        "Për çdo gjë tjetër rreth dokumenteve, shihni <documents>Dokumentet</documents>."
+      ]
+    }
+  }
+}

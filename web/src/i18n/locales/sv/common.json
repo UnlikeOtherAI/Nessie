@@ -46,6 +46,10 @@
           "label": "Agenter med webbläsare",
           "summary": "Logga in på ett konto en gång; agenterna arbetar på vilken webbplats som helst, med eller utan koppling."
         },
+        "sharedDocuments": {
+          "label": "Delade dokument",
+          "summary": "Dokument, kalkylblad och filer som personer och agenter arbetar i tillsammans."
+        },
         "industries": {
           "label": "Branscher",
           "summary": "Escape rooms, restauranger, arkitekter, byggare, bryggerier och fler."
@@ -95,6 +99,7 @@
       "crm": "CRM och kundkanaler",
       "employees": "Digitala medarbetare",
       "browsers": "Agenter med webbläsare",
+      "sharedDocuments": "Delade dokument",
       "industries": "Branscher"
     },
     "documentation": {
@@ -142,6 +147,26 @@
       "navLabel": "Agenter med webbläsare",
       "title": "Agenter som använder en webbläsare som alla andra",
       "summary": "Logga in på ett konto en gång, så arbetar agenterna på vilken webbplats ditt företag använder, med eller utan koppling."
+    },
+    "sharedDocuments": {
+      "navLabel": "Delade dokument",
+      "title": "Delade dokument som dina agenter kan arbeta i",
+      "summary": "En plats för ditt teams dokument, kalkylblad och filer, där agenter läser och skriver bredvid dig under samma åtkomstregler."
+    },
+    "documents": {
+      "navLabel": "Dokument",
+      "title": "Dokument",
+      "summary": "Organisera, skriv, dela och granska dokument och filer, med personer och agenter som arbetar i dem tillsammans."
+    },
+    "spreadsheets": {
+      "navLabel": "Kalkylblad",
+      "title": "Kalkylblad",
+      "summary": "Skapa, importera, redigera och exportera kalkylblad som personer och agenter arbetar i samtidigt."
+    },
+    "folderSync": {
+      "navLabel": "Synkronisera dokument till din dator",
+      "title": "Synkronisera dokument till din dator",
+      "summary": "Behåll en kopia av ditt teams dokument i en mapp på din egen dator, i takt åt båda hållen."
     },
     "siteAgents": {
       "navLabel": "Installation av webbplatsagent",

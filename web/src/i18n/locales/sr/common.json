@@ -46,6 +46,10 @@
           "label": "Agenti sa pregledačima",
           "summary": "Jednom prijavite nalog; agenti rade na svakom sajtu, bilo da ima konektor ili ne."
         },
+        "sharedDocuments": {
+          "label": "Zajednički dokumenti",
+          "summary": "Dokumenti, tabele i fajlovi u kojima zajedno rade ljudi i agenti."
+        },
         "industries": {
           "label": "Delatnosti",
           "summary": "Sobe za bekstvo, restorani, arhitekte, građevinari, pivare i još mnogo toga."
@@ -95,6 +99,7 @@
       "crm": "CRM i kanali sa kupcima",
       "employees": "Digitalni zaposleni",
       "browsers": "Agenti sa pregledačima",
+      "sharedDocuments": "Zajednički dokumenti",
       "industries": "Delatnosti"
     },
     "documentation": {
@@ -142,6 +147,26 @@
       "navLabel": "Agenti sa pregledačima",
       "title": "Agenti koji koriste pregledač kao i svako drugi",
       "summary": "Jednom prijavite nalog, a agenti rade na svakom sajtu koji vaša firma koristi, bilo da ima konektor ili ne."
+    },
+    "sharedDocuments": {
+      "navLabel": "Zajednički dokumenti",
+      "title": "Zajednički dokumenti u kojima mogu da rade vaši agenti",
+      "summary": "Jedno mesto za dokumente, tabele i fajlove vašeg tima, gde agenti čitaju i pišu pored vas, po istim pravilima pristupa."
+    },
+    "documents": {
+      "navLabel": "Dokumenti",
+      "title": "Dokumenti",
+      "summary": "Organizujte, pišite, delite i pregledajte dokumente i fajlove u kojima zajedno rade ljudi i agenti."
+    },
+    "spreadsheets": {
+      "navLabel": "Tabele",
+      "title": "Tabele",
+      "summary": "Kreirajte, uvozite, uređujte i izvozite tabele u kojima istovremeno rade ljudi i agenti."
+    },
+    "folderSync": {
+      "navLabel": "Sinhronizacija dokumenata sa računarom",
+      "title": "Sinhronizacija dokumenata sa računarom",
+      "summary": "Čuvajte kopiju dokumenata vašeg tima u fascikli na svom računaru, usklađenu u oba smera."
     },
     "siteAgents": {
       "navLabel": "Podešavanje agenta za sajt",

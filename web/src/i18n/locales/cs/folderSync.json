@@ -1,0 +1,87 @@
+{
+  "intro": "Synchronizace složky uchovává kopii dokumentů vašeho týmu ve složce na vašem počítači. Změníte-li tam soubor, Nessie změnu dostane; změníte-li ho v Nessie, složka ho následuje. Využijte ji, když chcete pracovat ve svých obvyklých aplikacích, nebo mít dokumenty po ruce i offline.",
+  "sections": {
+    "where": {
+      "title": "Kde to najdete",
+      "items": [
+        "Ve vašem počítači: aplikace <strong>Nessie Computer</strong> → <strong>Dokumenty</strong>.",
+        "V Nessie: <strong>Správa</strong> → <strong>Počítače</strong> → váš počítač → <strong>Synchronizace</strong>.",
+        "V Dokumentech poznámka dole na obrazovce říká, že jsou dokumenty <strong>Synchronizováno s</strong> vaším počítačem, nebo že synchronizace potřebuje vás. Stisknutím otevřete stránku Synchronizace."
+      ]
+    },
+    "before": {
+      "title": "Než začnete",
+      "items": [
+        "Nainstalujte Nessie Computer na počítač a připojte ho ke svému účtu. Viz <computers>Nastavení Nessie Computer</computers>.",
+        "Počítač musí být jen váš. Na počítači sdíleném s týmem se synchronizace nenabízí."
+      ]
+    },
+    "turnOn": {
+      "title": "Zapnutí",
+      "steps": [
+        "V Nessie Computer otevřete <strong>Dokumenty</strong>.",
+        "Stiskněte <strong>Vybrat složku…</strong> a vyberte, kam mají dokumenty přijít. Nessie navrhne složku Nessie ve vaší složce Dokumenty.",
+        "Zapněte <strong>Uchovávat kopii</strong> dokumentů vašeho týmu <strong>na tomto počítači</strong>. Pokud už složka obsahuje soubory, aplikace se zeptá, zda je přidat do Nessie.",
+        "Stiskněte <strong>Povolit v Nessie</strong>. Nessie otevře stránku <strong>Synchronizace</strong> vašeho počítače, na které stojí <strong>Čeká na vás</strong>.",
+        "Přečtěte si, co povolení znamená, a stiskněte <strong>Povolit synchronizaci na tomto počítači</strong>. Začne první kopírování; stránka ukáže <strong>Spouští se</strong>, pak <strong>Synchronizuje se</strong> a nakonec <strong>Aktuální</strong>."
+      ],
+      "after": [
+        "Povolení dovolí synchronizaci jednat vaším jménem: zkopíruje každý dokument, který v tomto týmu smíte číst, včetně citlivých a omezených, a vaše změny zapisuje zpět s vaším přístupem. Kopie v počítači nejsou šifrované, takže je může číst každý, kdo smí tento uživatelský účet počítače používat."
+      ]
+    },
+    "what": {
+      "title": "Co je ve složce",
+      "items": [
+        "<strong>Složky</strong> se objeví jako složky, jedna pro každý prostor a projekt, které smíte číst, a vaše vlastní dokumenty pod Moje dokumenty.",
+        "<strong>Nahrané soubory</strong> si zachovají původní formát a synchronizují se oběma směry, pokud je smíte upravovat.",
+        "<strong>Dokumenty</strong> se stanou soubory Markdown (.md) a synchronizují se oběma směry. Dokument s formátováním, které Markdown neunese, je v počítači jen ke čtení.",
+        "<strong>Tabulky</strong> se stanou soubory .xlsx své poslední uložené verze a jsou v počítači jen ke čtení. Upravujte je v Nessie."
+      ],
+      "after": [
+        "Nekopíruje se: vlastní dokumenty agentů, dokumenty sdílené s vámi po jednom, archivované dokumenty, odkazy a zástupci a soubory nad 5 GB. Zbrusu nová tabulka se objeví, až se uloží její první verze."
+      ]
+    },
+    "decide": {
+      "title": "Když synchronizace potřebuje vás",
+      "text": [
+        "Synchronizace většinu věcí vyřeší sama. Když to nejde, stránka Synchronizace ukáže <strong>Čeká na vás</strong> a poznámka v Dokumentech říká, že synchronizace potřebuje vás."
+      ],
+      "items": [
+        "<strong>Čeká na vaše rozhodnutí</strong> — soubor se změnil na obou místech najednou. Obě verze zůstanou zachované. Stiskněte <strong>Ponechat moji</strong>, <strong>Ponechat z Nessie</strong>, nebo si nejdřív prohlédněte přes <strong>Otevřít dokument</strong>.",
+        "<strong>Mazání čeká na vás</strong> — v počítači se najednou smazalo mnoho souborů. Nessie je drží, dokud nezvolíte <strong>Vrátit soubory zpět</strong> nebo <strong>Smazat i v Nessie</strong>.",
+        "<strong>Poznámky synchronizace</strong> — co synchronizace vyřešila sama, například úprava souboru jen ke čtení, která se uložila vedle něj. Až si poznámku přečtete, stiskněte <strong>Zavřít</strong>."
+      ],
+      "after": [
+        "Nessie Computer má pro stejná rozhodnutí vlastní seznam <strong>Soubory ke kontrole</strong> a soubory, které synchronizace odstranila, drží 30 dní v části <strong>Smazané soubory</strong>."
+      ]
+    },
+    "stop": {
+      "title": "Pozastavení nebo vypnutí",
+      "items": [
+        "<strong>Pozastavit</strong> zastaví veškerý přenos mezi Nessie a počítačem, dokud nestisknete <strong>Obnovit</strong>.",
+        "<strong>Vypnout</strong> synchronizaci zastaví. Soubory, které už v počítači jsou, tam zůstanou; nic se nesmaže."
+      ]
+    },
+    "words": {
+      "title": "Co která slova znamenají",
+      "items": [
+        "<strong>Aktuální</strong> — složka odpovídá Nessie.",
+        "<strong>Synchronizuje se</strong> — soubory se právě aktualizují.",
+        "<strong>Čeká na vás</strong> — něco čeká na vaše rozhodnutí.",
+        "<strong>Pozastaveno</strong> — pozastavili jste to.",
+        "<strong>Zastaveno</strong> — synchronizace už nemůže jednat vaším jménem, například proto, že se změnil váš přístup. Stiskněte <strong>Povolit znovu</strong>.",
+        "<strong>Offline</strong> — počítač není připojený. Změny čekají na obou stranách.",
+        "<strong>Chybí složka</strong> nebo <strong>Plný disk</strong> — opravte to v počítači a synchronizace pokračuje."
+      ]
+    },
+    "good": {
+      "title": "Dobré vědět",
+      "items": [
+        "Synchronizace pokrývá vždy jeden tým a všechno, co v něm smíte číst. Jednotlivé složky vybírat nelze.",
+        "Soubory se v synchronizované složce nedají přesouvat mezi prostory. Přesuňte je raději v Nessie.",
+        "Vlastníci a správci organizace vidí, že počítač synchronizuje, a mohou to vypnout, ale názvy souborů nikdy neuvidí.",
+        "Všechno ostatní o dokumentech najdete v <documents>Dokumenty</documents>."
+      ]
+    }
+  }
+}

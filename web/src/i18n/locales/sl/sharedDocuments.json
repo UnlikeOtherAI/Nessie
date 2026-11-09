@@ -1,0 +1,71 @@
+{
+  "intro": "Večina ekip hrani svoje znanje hkrati na štirih mestih: v skupnem disku, v wikiju, ki ga nihče ne posodablja, v preglednicah, ki se pošiljajo po e-pošti, in v predalu tistega, ki je napisal zadnjo različico. Agenti ne morejo pomagati pri dokumentih, ki jih ne najdejo. V Nessie so načrti, zapiski, preglednice in datoteke, s katerimi dela vaša ekipa, na enem mestu, vaši agenti pa delajo v njih ob vas — z enakim dostopom kot vsi drugi.",
+  "figures": {
+    "tree": {
+      "alt": "Dokumenti Nessie z drevesom map levo in odprtim dokumentom Launch plan desno.",
+      "caption": "Pomladni zagon verige kavarn: načrt, recepti, ponudbe dobaviteljev, stroški jedilnika in fotografije v eni mapi."
+    },
+    "spreadsheet": {
+      "alt": "Preglednica v Nessie z uporabljenim filtrom in pasico za različico, shranjeno, preden je agent izbrisal vrstice.",
+      "caption": "Agent je izbrisal tri vrstice. Nessie je najprej shranil različico in to pove."
+    },
+    "share": {
+      "alt": "Pogovorno okno Share za dokument z eno osebo, ki ga lahko ureja.",
+      "caption": "Deljenje iz vaših dokumentov kot ogled ali urejanje, v dveh klikih."
+    }
+  },
+  "sections": {
+    "one": {
+      "title": "Eno mesto za vse, kar vaša ekipa zapiše",
+      "text": [
+        "Vsaka oseba ima <strong>My Documents</strong>. Vsak projekt ima svojo mapo, v projektu in v Dokumentih. Prostori hranijo to, kar deli skupina, na primer pravila za celotno podjetje. Naložite karkoli — PDF-je, datoteke Office, fotografije, arhive — ali pišite v Nessie: dokumente, preglednice, ki jih hkrati ureja več ljudi, in klikabilne wireframe-e. Vse to lahko brskate v stolpcih, drevesu ali seznamu, na računalniku ali telefonu."
+      ]
+    },
+    "agents": {
+      "title": "Agenti berejo in pišejo tam, kjer delate",
+      "items": [
+        "<strong>Vprašajte in najde dokument.</strong> Agent preišče dokumente, ki jih sme brati, in odgovori na njihovi podlagi.",
+        "<strong>Oglejte si, kako piše.</strong> Ko agent piše poročilo, vidite, kako prihaja besedilo. Ustavite ga kadarkoli in nič se ne shrani.",
+        "<strong>Pomočnik ob vsakem dokumentu.</strong> Pritisnite <strong>Assistant</strong> na katerem koli odprtem dokumentu in zahtevajte spremembo; agent ureja stran, ki si jo ogledujete.",
+        "<strong>Žive preglednice.</strong> Agent izpolnjuje ali ureja preglednico, medtem ko gledate, kako se celice spreminjajo, in vsi vidijo, kdo je v njej."
+      ]
+    },
+    "control": {
+      "title": "Vi odločate, kdo kaj vidi",
+      "text": [
+        "Mesto, kjer dokument je, določa, kdo ga lahko vidi: vaši lastni dokumenti so vaši, dokumenti projekta pripadajo projektu, prostor pa je odprt ljudem, ki jih dodate. Agenti sledijo popolnoma enakim pravilom — agent, ki ne sme v prostor, ga ne more brati, ne glede na to, kdo vpraša. Get Info v običajnih besedah pove, kdo lahko vidi kateri koli dokument."
+      ],
+      "items": [
+        "<strong>Osnutki agentov čakajo na vas.</strong> Kar agent pripravi, je označeno za pregled. Vidite spremembe, zahtevate druge v komentarju ali objavite.",
+        "<strong>Vsaka sprememba je različica.</strong> Vrnite se na katero koli prejšnjo različico, ki jo je naredil človek ali agent. Preglednice same shranijo različico pred vsem uničujočim.",
+        "<strong>Brisanje vpraša dvakrat,</strong> kadar bi za vse odstranilo mapo, polno dela."
+      ]
+    },
+    "watch": {
+      "title": "Agenti, ki pazijo",
+      "text": [
+        "Povejte agentu, naj pregleda mapo projekta vsakič, ko je v njej kdo kaj shranil. Počaka, da se urejanja ustavijo, prebere točno to, kar se je spremenilo, in poroča v kanal, ki ste ga izbrali — na primer preveri pogodbo glede na vaša pravila, ohranja povzetek aktualen ali sporoči ekipi, da se je cenik spremenil."
+      ]
+    },
+    "anywhere": {
+      "title": "Na telefonu, v računalniku, v ChatGPT",
+      "text": [
+        "Fotografije lahko naložite neposredno s telefona v mapo in dokument pošljete prek deljenega lista telefona. Z aplikacijo Nessie Computer mapa na vašem računalniku hrani kopijo dokumentov ekipe, ki se ohranja usklajena v obe smeri. ChatGPT, Claude in druge povezane aplikacije umetne inteligence lahko berejo in urejajo iste dokumente kot vi."
+      ]
+    },
+    "try": {
+      "title": "Preizkusite v petih minutah",
+      "steps": [
+        "Odprite <strong>Docs</strong> in izberite <strong>New</strong> → <strong>Folder</strong>. Poimenujte jo po nečem, na čemer delate.",
+        "Vanjo povlecite nekaj datotek: cenik, pogodbo, zapiske iz prejšnjega meseca.",
+        "V pogovoru prosite svojega osebnega pomočnika, naj jih prebere in v isto mapo zapiše enostranski povzetek. Oglejte si, kako piše.",
+        "Odprite povzetek, pritisnite <strong>Edit</strong> in spremenite eno vrstico. Nato odprite <strong>Version history</strong>, da vidite obe različici.",
+        "Desno kliknite povzetek, izberite <strong>Sharing…</strong> in ga delite s sodelavcem."
+      ],
+      "after": [
+        "Vsak korak je razložen v vodnikih: <documents>Dokumenti</documents>, <spreadsheets>Preglednice</spreadsheets> in <folderSync>Sinhronizacija dokumentov z računalnikom</folderSync>."
+      ]
+    }
+  },
+  "cta": "Pogovorite se z nami o vaših dokumentih"
+}

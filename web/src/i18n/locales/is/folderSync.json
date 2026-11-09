@@ -1,0 +1,87 @@
+{
+  "intro": "Samstilling mappa geymir afrit af skjölum teymisins þíns í möppu á þinni eigin tölvu. Breyttu skrá þar og Nessie fær breytinguna; breyttu henni í Nessie og mappan fylgir á eftir. Notaðu það til að vinna í forritunum sem þú notar venjulega, eða til að hafa skjölin þín við höndina án nettengingar.",
+  "sections": {
+    "where": {
+      "title": "Hvar hún er",
+      "items": [
+        "Á tölvunni þinni: <strong>Nessie Computer</strong> forritið → <strong>Documents</strong>.",
+        "Í Nessie: <strong>Admin</strong> → <strong>Computers</strong> → tölvan þín → <strong>Sync</strong>.",
+        "Í Skjölum segir athugasemd neðst á skjánum að <strong>Synced to</strong> tölvan þín, eða að samstilling þurfi á þér að halda. Ýttu á hana til að opna Sync-síðuna."
+      ]
+    },
+    "before": {
+      "title": "Áður en þú byrjar",
+      "items": [
+        "Settu upp Nessie Computer á tölvunni og tengdu hana við aðganginn þinn. Sjá <computers>Settu upp Nessie Computer</computers>.",
+        "Tölvan þarf að vera þín ein. Samstilling er ekki í boði á tölvu sem deilt er með teymi."
+      ]
+    },
+    "turnOn": {
+      "title": "Kveiktu á henni",
+      "steps": [
+        "Í Nessie Computer, opnaðu <strong>Documents</strong>.",
+        "Ýttu á <strong>Choose folder…</strong> og veldu hvar skjölin eiga að fara. Nessie stingur upp á Nessie-möppu í Documents-möppunni þinni.",
+        "Kveiktu á <strong>Keep a copy of</strong> skjölum teymisins þíns <strong>on this computer</strong>. Ef mappan er þegar með skrám spyr forritið hvort bæta eigi þeim við Nessie.",
+        "Ýttu á <strong>Allow in Nessie</strong>. Nessie opnar <strong>Sync</strong>-síðu tölvunnar þinnar, sem segir <strong>Waiting for you</strong>.",
+        "Lestu hvað leyfið þýðir og ýttu síðan á <strong>Allow sync on this computer</strong>. Fyrsta afritið hefst; síðan sýnir <strong>Starting</strong>, svo <strong>Syncing</strong> og loks <strong>Up to date</strong>."
+      ],
+      "after": [
+        "Leyfið gerir samstillingu kleift að starfa sem þú: hún afritar hvert skjal sem þú getur lesið í þessu teymi, líka þau viðkvæmu og takmörkuðu, og skrifar breytingar þínar til baka með aðganginum þínum. Afritin á tölvunni eru ekki dulkóðuð, svo hver sem getur notað tölvureikninginn getur lesið þau."
+      ]
+    },
+    "what": {
+      "title": "Hvað er í möppunni",
+      "items": [
+        "<strong>Möppur</strong> birtast sem möppur, ein fyrir hvert svæði og verkefni sem þú getur lesið, með þínum eigin skjölum undir My Documents.",
+        "<strong>Hlaðnar skrár</strong> halda upprunalegu sniði sínu og samstillast í báðar áttir þegar þú getur breytt þeim.",
+        "<strong>Skjöl</strong> verða Markdown (.md) skrár og samstillast í báðar áttir. Skjal með sniði sem Markdown-skrá getur ekki geymt er aðeins lesanlegt á tölvunni.",
+        "<strong>Töflureiknar</strong> verða .xlsx skrár af nýjustu vistuðu útgáfu og eru aðeins lesanlegir á tölvunni. Breyttu þeim í Nessie."
+      ],
+      "after": [
+        "Ekki afritað: eigin skjöl fulltrúa, skjöl sem deilt er með þér eitt og eitt, skjöl í safni, hlekkir og flýtileiðir, og skrár stærri en 5 GB. Splunkunýr töflureiknir birtist þegar fyrsta útgáfa hans hefur verið vistuð."
+      ]
+    },
+    "decide": {
+      "title": "Þegar samstilling þarf á þér að halda",
+      "text": [
+        "Samstilling leysir flest sjálf. Þegar hún getur það ekki segir Sync-síðan <strong>Needs you</strong> og athugasemdin í Skjölum segir að samstilling þurfi á þér að halda."
+      ],
+      "items": [
+        "<strong>Needs your decision</strong> — skrá var breytt á báðum stöðum í einu. Báðar útgáfur eru geymdar. Ýttu á <strong>Keep mine</strong>, <strong>Keep Nessie’s</strong> eða <strong>Open document</strong> til að skoða fyrst.",
+        "<strong>Deletions waiting for you</strong> — margar skrár voru eyddar á tölvunni í einu. Nessie geymir þær þar til þú velur <strong>Put the files back</strong> eða <strong>Delete in Nessie too</strong>.",
+        "<strong>Notes from sync</strong> — það sem samstilling leysti sjálf, eins og breyting á skrifvarinni skrá sem var geymd við hliðina. Ýttu á <strong>Dismiss</strong> þegar þú hefur lesið eina."
+      ],
+      "after": [
+        "Nessie Computer er með sinn eigin lista <strong>Files to check</strong> fyrir sömu ákvarðanir, og geymir skrár sem samstilling fjarlægði undir <strong>Deleted files</strong> í 30 daga."
+      ]
+    },
+    "stop": {
+      "title": "Gerðu hlé eða slökktu á henni",
+      "items": [
+        "<strong>Pause</strong> stöðvar allt sem fer á milli Nessie og tölvunnar þar til þú ýtir á <strong>Resume</strong>.",
+        "<strong>Turn off</strong> stöðvar samstillingu. Skrárnar sem þegar eru á tölvunni haldast þar; engu er eytt."
+      ]
+    },
+    "words": {
+      "title": "Hvað orðin þýða",
+      "items": [
+        "<strong>Up to date</strong> — mappan er í samræmi við Nessie.",
+        "<strong>Syncing</strong> — verið er að uppfæra skrárnar.",
+        "<strong>Needs you</strong> — eitthvað bíður eftir ákvörðun þinni.",
+        "<strong>Paused</strong> — þú gerðir hlé á henni.",
+        "<strong>Stopped</strong> — samstilling getur ekki lengur starfað fyrir þig, til dæmis af því að aðgangurinn þinn breyttist. Ýttu á <strong>Allow again</strong>.",
+        "<strong>Offline</strong> — tölvan er ekki tengd. Breytingar bíða beggja megin.",
+        "<strong>Folder missing</strong> eða <strong>Disk full</strong> — lagaðu það á tölvunni og samstilling heldur áfram."
+      ]
+    },
+    "good": {
+      "title": "Gott að vita",
+      "items": [
+        "Samstilling nær yfir eitt teymi í einu, og allt sem þú getur lesið í því. Þú getur ekki valið einstakar möppur.",
+        "Skrár geta ekki færst milli svæða í samstilltu möppunni. Færðu þær í Nessie í staðinn.",
+        "Eigendur fyrirtækis og stjórnendur geta séð að tölva samstillist og slökkt á henni, en sjá aldrei skráarnöfnin.",
+        "Um allt annað varðandi skjöl, sjá <documents>Skjöl</documents>."
+      ]
+    }
+  }
+}

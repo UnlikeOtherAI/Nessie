@@ -46,6 +46,10 @@
           "label": "Böngészőt használó ügynökök",
           "summary": "Jelentkezz be egyszer egy fiókba; az ügynökök bármely weboldalon dolgoznak, akár van csatlakozó, akár nincs."
         },
+        "sharedDocuments": {
+          "label": "Megosztott dokumentumok",
+          "summary": "Dokumentumok, táblázatok és fájlok, amelyeken az emberek és az ügynökök együtt dolgoznak."
+        },
         "industries": {
           "label": "Iparágak",
           "summary": "Szabadulószobák, éttermek, építészek, kivitelezők, sörfőzdék és még sok más."
@@ -95,6 +99,7 @@
       "crm": "CRM és ügyfélcsatornák",
       "employees": "Digitális munkatársak",
       "browsers": "Böngészőt használó ügynökök",
+      "sharedDocuments": "Megosztott dokumentumok",
       "industries": "Iparágak"
     },
     "documentation": {
@@ -142,6 +147,26 @@
       "navLabel": "Böngészőt használó ügynökök",
       "title": "Ügynökök, akik úgy használnak böngészőt, mint bárki más",
       "summary": "Jelentkezz be egyszer egy fiókba, és az ügynökök a céged bármely weboldalán dolgoznak, akár van hozzá csatlakozó, akár nincs."
+    },
+    "sharedDocuments": {
+      "navLabel": "Megosztott dokumentumok",
+      "title": "Megosztott dokumentumok, amelyekben az ügynökeid dolgozhatnak",
+      "summary": "Egy hely a csapatod dokumentumainak, táblázatainak és fájljainak, ahol az ügynökök veled együtt olvasnak és írnak, ugyanazon hozzáférési szabályok szerint."
+    },
+    "documents": {
+      "navLabel": "Dokumentumok",
+      "title": "Dokumentumok",
+      "summary": "Dokumentumok és fájlok rendezése, írása, megosztása és átnézése, az emberek és az ügynökök együtt dolgoznak bennük."
+    },
+    "spreadsheets": {
+      "navLabel": "Táblázatok",
+      "title": "Táblázatok",
+      "summary": "Táblázatok létrehozása, importálása, szerkesztése és exportálása, amelyeken az emberek és az ügynökök egyszerre dolgoznak."
+    },
+    "folderSync": {
+      "navLabel": "Dokumentumok szinkronizálása a számítógépedre",
+      "title": "Dokumentumok szinkronizálása a számítógépedre",
+      "summary": "A csapatod dokumentumainak másolata a saját számítógéped egy mappájában, mindkét irányban naprakészen."
     },
     "siteAgents": {
       "navLabel": "Weboldali ügynök beállítása",

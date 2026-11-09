@@ -1,0 +1,87 @@
+{
+  "intro": "Kansion synkronointi pitää kopion tiimisi dokumenteista kansiossa omalla tietokoneellasi. Muuta tiedostoa siellä, ja Nessie saa muutoksen; muuta sitä Nessiessä, ja kansio seuraa perässä. Käytä sitä omissa sovelluksissasi työskentelyyn tai pitääksesi dokumentit käden ulottuvilla ilman verkkoyhteyttä.",
+  "sections": {
+    "where": {
+      "title": "Mistä sen löydät",
+      "items": [
+        "Tietokoneella: <strong>Nessie Computer</strong> -sovellus → <strong>Documents</strong>.",
+        "Nessiessä: <strong>Admin</strong> → <strong>Computers</strong> → oma tietokone → <strong>Sync</strong>.",
+        "Dokumenteissa näytön alareunan ilmoitus kertoo <strong>Synced to</strong> -tilan tietokoneellesi tai siitä, että synkronointi tarvitsee sinua. Paina sitä avataksesi Sync-sivun."
+      ]
+    },
+    "before": {
+      "title": "Ennen kuin aloitat",
+      "items": [
+        "Asenna Nessie Computer tietokoneelle ja yhdistä se tiliisi. Katso <computers>Määritä Nessie Computer</computers>.",
+        "Tietokoneen pitää olla vain sinun käytössäsi. Synkronointia ei tarjota tietokoneella, joka on jaettu tiimin kesken."
+      ]
+    },
+    "turnOn": {
+      "title": "Ota se käyttöön",
+      "steps": [
+        "Avaa Nessie Computerissa <strong>Documents</strong>.",
+        "Paina <strong>Choose folder…</strong> ja valitse, minne dokumentit kuuluvat. Nessie ehdottaa Nessie-kansiota Dokumentit-kansiosi sisällä.",
+        "Ota käyttöön <strong>Keep a copy of</strong> tiimisi dokumenteista <strong>on this computer</strong>. Jos kansiossa on jo tiedostoja, sovellus kysyy, lisätäänkö ne Nessieen.",
+        "Paina <strong>Allow in Nessie</strong>. Nessie avaa tietokoneesi <strong>Sync</strong>-sivun, jossa lukee <strong>Waiting for you</strong>.",
+        "Lue, mitä lupa tarkoittaa, ja paina sitten <strong>Allow sync on this computer</strong>. Ensimmäinen kopiointi alkaa; sivulla näkyy <strong>Starting</strong>, sitten <strong>Syncing</strong> ja lopuksi <strong>Up to date</strong>."
+      ],
+      "after": [
+        "Lupa antaa synkronoinnin toimia puolestasi: se kopioi jokaisen dokumentin, jonka voit lukea tässä tiimissä, myös arkaluonteiset ja rajoitetut, ja kirjoittaa muutoksesi takaisin käyttöoikeuksiesi mukaisesti. Tietokoneen kopiot eivät ole salattuja, joten kuka tahansa, joka voi käyttää kyseisen tietokoneen käyttäjätiliä, voi lukea ne."
+      ]
+    },
+    "what": {
+      "title": "Mitä kansiossa on",
+      "items": [
+        "<strong>Folders</strong> näkyvät kansioina, yksi jokaiselle tilalle ja projektille, jonka voit lukea. Omat dokumenttisi ovat kohdassa My Documents.",
+        "<strong>Uploaded files</strong> säilyttävät alkuperäisen muotonsa ja synkronoituvat molempiin suuntiin, kun voit muokata niitä.",
+        "<strong>Documents</strong> muuttuvat Markdown (.md) -tiedostoiksi ja synkronoituvat molempiin suuntiin. Dokumentti, jonka muotoilu ei mahdu Markdown-tiedostoon, on tietokoneella vain luettavissa.",
+        "<strong>Spreadsheets</strong> muuttuvat .xlsx-tiedostoiksi viimeisimmästä tallennetusta versiosta ja ovat tietokoneella vain luettavissa. Muokkaa niitä Nessiessä."
+      ],
+      "after": [
+        "Ei kopioida: agenttien omat dokumentit, yksittäin sinulle jaetut dokumentit, arkistoidut dokumentit, linkit ja pikakuvakkeet sekä yli 5 GB:n tiedostot. Uusi taulukko ilmestyy kansioon, kun sen ensimmäinen versio on tallennettu."
+      ]
+    },
+    "decide": {
+      "title": "Milloin synkronointi tarvitsee sinua",
+      "text": [
+        "Synkronointi hoitaa useimmat asiat itse. Kun se ei pysty siihen, Sync-sivulla lukee <strong>Needs you</strong> ja Dokumenteissa oleva ilmoitus kertoo, että synkronointi tarvitsee sinua."
+      ],
+      "items": [
+        "<strong>Needs your decision</strong> — tiedosto muuttui molemmissa paikoissa samaan aikaan. Molemmat versiot säilytetään. Paina <strong>Keep mine</strong>, <strong>Keep Nessie’s</strong> tai <strong>Open document</strong> katsoaksesi ensin.",
+        "<strong>Deletions waiting for you</strong> — monta tiedostoa poistettiin tietokoneelta kerralla. Nessie säilyttää ne, kunnes valitset <strong>Put the files back</strong> tai <strong>Delete in Nessie too</strong>.",
+        "<strong>Notes from sync</strong> — mitä synkronointi hoiti itse, kuten muokkaus vain luettavaan tiedostoon, jonka rinnalle se jätettiin. Paina <strong>Dismiss</strong>, kun olet lukenut sen."
+      ],
+      "after": [
+        "Nessie Computerissa on samoihin päätöksiin oma <strong>Files to check</strong> -luettelo, ja synkronoinnin poistamia tiedostoja säilytetään kohdassa <strong>Deleted files</strong> 30 päivää."
+      ]
+    },
+    "stop": {
+      "title": "Keskeytä tai sammuta",
+      "items": [
+        "<strong>Pause</strong> pysäyttää kaiken siirron Nessien ja tietokoneen välillä, kunnes painat <strong>Resume</strong>.",
+        "<strong>Turn off</strong> lopettaa synkronoinnin. Tietokoneella jo olevat tiedostot jäävät sinne; mitään ei poisteta."
+      ]
+    },
+    "words": {
+      "title": "Mitä sanat tarkoittavat",
+      "items": [
+        "<strong>Up to date</strong> — kansio vastaa Nessieä.",
+        "<strong>Syncing</strong> — tiedostoja päivitetään.",
+        "<strong>Needs you</strong> — jokin odottaa päätöstäsi.",
+        "<strong>Paused</strong> — keskeytit synkronoinnin.",
+        "<strong>Stopped</strong> — synkronointi ei voi enää toimia puolestasi, esimerkiksi koska käyttöoikeutesi muuttuivat. Paina <strong>Allow again</strong>.",
+        "<strong>Offline</strong> — tietokone ei ole yhteydessä. Muutokset odottavat molemmilla puolilla.",
+        "<strong>Folder missing</strong> tai <strong>Disk full</strong> — korjaa asia tietokoneella, niin synkronointi jatkuu."
+      ]
+    },
+    "good": {
+      "title": "Hyvä tietää",
+      "items": [
+        "Synkronointi kattaa kerrallaan yhden tiimin ja kaiken, minkä voit siinä lukea. Yksittäisiä kansioita ei voi valita.",
+        "Tiedostot eivät voi siirtyä tilojen välillä synkronoidussa kansiossa. Siirrä ne sen sijaan Nessiessä.",
+        "Organisaation omistajat ja ylläpitäjät näkevät, että tietokone synkronoi, ja voivat sammuttaa synkronoinnin, mutta eivät näe tiedostojen nimiä.",
+        "Kaikki muu dokumentteihin liittyvä on kohdassa <documents>Dokumentit</documents>."
+      ]
+    }
+  }
+}

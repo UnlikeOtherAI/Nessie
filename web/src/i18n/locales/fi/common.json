@@ -46,6 +46,10 @@
           "label": "Selaimia käyttävät agentit",
           "summary": "Kirjaa tili sisään kerran; agentit työskentelevät missä tahansa verkkosivustolla, liittimellä tai ilman."
         },
+        "sharedDocuments": {
+          "label": "Jaetut dokumentit",
+          "summary": "Dokumentit, taulukot ja tiedostot, joissa ihmiset ja agentit työskentelevät yhdessä."
+        },
         "industries": {
           "label": "Toimialat",
           "summary": "Pakohuoneet, ravintolat, arkkitehdit, rakentajat, panimot ja muut."
@@ -95,6 +99,7 @@
       "crm": "CRM ja asiakaskanavat",
       "employees": "Digitaaliset työntekijät",
       "browsers": "Selaimia käyttävät agentit",
+      "sharedDocuments": "Jaetut dokumentit",
       "industries": "Toimialat"
     },
     "documentation": {
@@ -142,6 +147,26 @@
       "navLabel": "Selaimia käyttävät agentit",
       "title": "Agentit, jotka käyttävät selainta kuten kuka tahansa",
       "summary": "Kirjaa tili sisään kerran, ja agentit työskentelevät missä tahansa yrityksesi käyttämällä verkkosivustolla, liittimellä tai ilman."
+    },
+    "sharedDocuments": {
+      "navLabel": "Jaetut dokumentit",
+      "title": "Jaetut dokumentit, joissa agenttisi voivat työskennellä",
+      "summary": "Yksi paikka tiimisi dokumenteille, taulukoille ja tiedostoille. Agentit lukevat ja kirjoittavat niihin rinnallasi samoilla käyttöoikeuksilla."
+    },
+    "documents": {
+      "navLabel": "Dokumentit",
+      "title": "Dokumentit",
+      "summary": "Järjestä, kirjoita, jaa ja tarkista dokumentteja ja tiedostoja. Ihmiset ja agentit työskentelevät niissä yhdessä."
+    },
+    "spreadsheets": {
+      "navLabel": "Taulukkolaskennat",
+      "title": "Taulukkolaskennat",
+      "summary": "Luo, tuo, muokkaa ja vie taulukoita, joissa ihmiset ja agentit työskentelevät samaan aikaan."
+    },
+    "folderSync": {
+      "navLabel": "Synkronoi dokumentit tietokoneellesi",
+      "title": "Synkronoi dokumentit tietokoneellesi",
+      "summary": "Pidä kopio tiimisi dokumenteista kansiossa omalla tietokoneellasi. Se pysyy ajan tasalla molempiin suuntiin."
     },
     "siteAgents": {
       "navLabel": "Sivuagentin asennus",

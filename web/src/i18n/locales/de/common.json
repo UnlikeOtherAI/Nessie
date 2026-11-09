@@ -46,6 +46,10 @@
           "label": "Agenten mit Browser",
           "summary": "Ein Konto einmal anmelden; Agenten arbeiten auf jeder Website, mit oder ohne Connector."
         },
+        "sharedDocuments": {
+          "label": "Geteilte Dokumente",
+          "summary": "Dokumente, Tabellen und Dateien, in denen Menschen und Agenten gemeinsam arbeiten."
+        },
         "industries": {
           "label": "Branchen",
           "summary": "Escape Rooms, Restaurants, Architekturbüros, Bauunternehmen, Brauereien und mehr."
@@ -95,6 +99,7 @@
       "crm": "CRM und Kundenkanäle",
       "employees": "Digitale Mitarbeitende",
       "browsers": "Agenten mit Browser",
+      "sharedDocuments": "Geteilte Dokumente",
       "industries": "Branchen"
     },
     "documentation": {
@@ -142,6 +147,26 @@
       "navLabel": "Agenten mit Browser",
       "title": "Agenten, die einen Browser nutzen wie jeder andere auch",
       "summary": "Ein Konto einmal anmelden, und Agenten arbeiten auf jeder Website, die Ihr Unternehmen nutzt, mit oder ohne Connector."
+    },
+    "sharedDocuments": {
+      "navLabel": "Geteilte Dokumente",
+      "title": "Geteilte Dokumente, in denen Ihre Agenten arbeiten können",
+      "summary": "Ein Ort für die Dokumente, Tabellen und Dateien Ihres Teams, an dem Agenten neben Ihnen lesen und schreiben – nach denselben Zugriffsregeln."
+    },
+    "documents": {
+      "navLabel": "Dokumente",
+      "title": "Dokumente",
+      "summary": "Dokumente und Dateien ordnen, schreiben, teilen und prüfen – mit Menschen und Agenten, die gemeinsam darin arbeiten."
+    },
+    "spreadsheets": {
+      "navLabel": "Tabellen",
+      "title": "Tabellen",
+      "summary": "Tabellen erstellen, importieren, bearbeiten und exportieren – mit Menschen und Agenten, die gleichzeitig darin arbeiten."
+    },
+    "folderSync": {
+      "navLabel": "Dokumente mit Ihrem Computer synchronisieren",
+      "title": "Dokumente mit Ihrem Computer synchronisieren",
+      "summary": "Halten Sie eine Kopie der Dokumente Ihres Teams in einem Ordner auf Ihrem eigenen Computer, in beide Richtungen aktuell."
     },
     "siteAgents": {
       "navLabel": "Einrichtung der Site-Agenten",

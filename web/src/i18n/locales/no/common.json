@@ -46,6 +46,10 @@
           "label": "Agenter med nettleser",
           "summary": "Logg inn på en konto én gang; agentene jobber på alle nettsteder, med eller uten kobling."
         },
+        "sharedDocuments": {
+          "label": "Delte dokumenter",
+          "summary": "Dokumenter, regneark og filer som folk og agenter jobber i sammen."
+        },
         "industries": {
           "label": "Bransjer",
           "summary": "Escape rooms, restauranter, arkitekter, byggmestere, bryggerier og mer."
@@ -95,6 +99,7 @@
       "crm": "CRM og kundekanaler",
       "employees": "Digitale ansatte",
       "browsers": "Agenter med nettleser",
+      "sharedDocuments": "Delte dokumenter",
       "industries": "Bransjer"
     },
     "documentation": {
@@ -142,6 +147,26 @@
       "navLabel": "Agenter med nettleser",
       "title": "Agenter som bruker en nettleser som alle andre",
       "summary": "Logg inn på en konto én gang, så jobber agentene på alle nettsteder bedriften din bruker, med eller uten kobling."
+    },
+    "sharedDocuments": {
+      "navLabel": "Delte dokumenter",
+      "title": "Delte dokumenter agentene dine kan jobbe i",
+      "summary": "Ett sted for teamets dokumenter, regneark og filer, der agenter leser og skriver sammen med deg under de samme tilgangsreglene."
+    },
+    "documents": {
+      "navLabel": "Dokumenter",
+      "title": "Dokumenter",
+      "summary": "Organiser, skriv, del og gjennomgå dokumenter og filer, der folk og agenter jobber i dem sammen."
+    },
+    "spreadsheets": {
+      "navLabel": "Regneark",
+      "title": "Regneark",
+      "summary": "Lag, importer, rediger og eksporter regneark som folk og agenter jobber i samtidig."
+    },
+    "folderSync": {
+      "navLabel": "Synkroniser dokumenter til datamaskinen din",
+      "title": "Synkroniser dokumenter til datamaskinen din",
+      "summary": "Behold en kopi av teamets dokumenter i en mappe på din egen datamaskin, i takt begge veier."
     },
     "siteAgents": {
       "navLabel": "Oppsett av nettstedsagent",

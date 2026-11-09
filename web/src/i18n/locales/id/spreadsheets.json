@@ -1,0 +1,94 @@
+{
+  "intro": "Lembar kerja di Nessie tersimpan di Dokumen, di samping semua yang ditulis tim Anda. Beberapa orang dan agen dapat bekerja di lembar kerja yang sama sekaligus, setiap perubahan langsung terlihat, dan versi dibuat untuk Anda sehingga kesalahan tidak pernah bersifat final.",
+  "sections": {
+    "find": {
+      "title": "Di mana menemukannya",
+      "items": [
+        "Buka <strong>Docs</strong> di bilah kiri, masuk ke sebuah folder, lalu buka lembar kerja. Lembar kerja memakai ikon kisi.",
+        "Dalam sebuah proyek, buka <strong>Docs</strong> di menu proyek.",
+        "Bilah di bagian bawah lembar kerja yang terbuka memuat tindakannya: urutkan, filter, cari, <strong>Save version</strong>, <strong>History</strong>, <strong>Export</strong>, dan <strong>Fullscreen</strong>."
+      ]
+    },
+    "create": {
+      "title": "Membuat lembar kerja",
+      "steps": [
+        "Buka folder tempat lembar kerja itu seharusnya berada.",
+        "Tekan <strong>New</strong> → <strong>Spreadsheet</strong>.",
+        "Ketik <strong>Title</strong> lalu tekan <strong>Create</strong>. Kisi kosong akan terbuka."
+      ]
+    },
+    "import": {
+      "title": "Membawa berkas Excel atau CSV",
+      "steps": [
+        "Buka folder lalu pilih <strong>New</strong> → <strong>Upload…</strong>, atau seret berkasnya ke folder.",
+        "Pilih berkas .xlsx, .csv, atau .tsv. Berkas itu menjadi lembar kerja yang dapat Anda sunting di sini.",
+        "Baca catatannya saat impor selesai: <strong>Imported with nothing dropped.</strong>, atau daftar hal yang tidak dapat dibawa oleh versi ini."
+      ],
+      "after": [
+        "Berkas .xls lama tidak dapat diimpor. Bukalah di Excel, simpan sebagai .xlsx, lalu unggah berkas itu."
+      ]
+    },
+    "edit": {
+      "title": "Bekerja di kisi",
+      "items": [
+        "<strong>Rumus dan pemformatan.</strong> Rumus, format angka, font, warna, batas, baris dan kolom yang dibekukan, serta beberapa lembar dalam satu lembar kerja, semuanya berfungsi. <strong>Format</strong> menampilkan atau menyembunyikan bilah pemformatan.",
+        "<strong>Urutkan.</strong> Pilih rentang lalu tekan <strong>Sort…</strong>. Urutkan menurut satu atau lebih kolom, dan centang <strong>Data has header row</strong> agar judulnya tetap di atas.",
+        "<strong>Filter.</strong> <strong>Filter</strong> menambahkan filter ke setiap kolom. Filter menurut nilai yang Anda centang, atau menurut kondisi seperti <strong>Greater than</strong> atau <strong>Text contains</strong>. Deretan di atas kisi mencantumkan filter yang sedang dipakai; <strong>Clear all</strong> menghapusnya.",
+        "<strong>Find &amp; replace.</strong> Cari di lembar ini, di semua lembar, atau di suatu rentang, dengan opsi untuk mencocokkan huruf besar-kecil, mencocokkan seluruh sel, mencari di dalam rumus, atau memakai ekspresi reguler.",
+        "<strong>Fullscreen.</strong> Mengisi jendela dengan kisi."
+      ]
+    },
+    "together": {
+      "title": "Bekerja bersama",
+      "text": [
+        "Semua orang yang membuka lembar kerja melihat perubahan satu sama lain saat terjadi, dan melihat siapa yang sedang ada di dalamnya di bagian atas. Jika koneksi Anda terputus, Anda tetap bisa mengetik: suntingan Anda menunggu dan dikirim saat Anda kembali daring."
+      ]
+    },
+    "versions": {
+      "title": "Versi dan kembali ke versi sebelumnya",
+      "text": [
+        "Lembar kerja tidak punya draf dan tidak ada Publish: apa yang Anda ketik langsung tersimpan. Versi adalah jaring pengaman Anda."
+      ],
+      "items": [
+        "<strong>Save version</strong> menyimpan versi bernama yang dapat Anda kembali ke sana.",
+        "Nessie juga membuat versi sendiri sebelum tindakan yang merusak, seperti menghapus baris, setelah beberapa menit tanpa perubahan, dan setiap 200 suntingan. Sebuah spanduk menyebutkan apa yang terjadi dan siapa yang melakukannya, dengan <strong>Restore</strong> di sebelahnya.",
+        "<strong>History</strong> mencantumkan versi-versinya. Unduh salah satunya sebagai .xlsx, atau pulihkan; keadaan saat ini disimpan sebagai versi terlebih dahulu, jadi memulihkan tidak pernah menghilangkan apa pun."
+      ]
+    },
+    "export": {
+      "title": "Unduh",
+      "steps": [
+        "Tekan <strong>Export</strong>.",
+        "Pilih <strong>Excel workbook (.xlsx) — every sheet</strong>, atau <strong>CSV (.csv) — one sheet, values as displayed</strong> lalu pilih lembarnya.",
+        "Tekan <strong>Download</strong>."
+      ],
+      "after": [
+        "Baris yang disembunyikan filter tetap tersembunyi di berkas, tetapi filternya sendiri tidak disimpan."
+      ]
+    },
+    "agents": {
+      "title": "Agen di lembar kerja",
+      "text": [
+        "Mintalah agen dalam percakapan untuk mengisi, merapikan, atau memeriksa lembar kerja. Ia bekerja di lembar kerja langsung yang sedang Anda buka, sehingga Anda melihat sel-selnya berubah. Suntingan agen tidak ditahan untuk persetujuan: versi otomatislah yang memungkinkan Anda membatalkannya, dan spanduk memberi tahu agen mana yang melakukan apa."
+      ]
+    },
+    "good": {
+      "title": "Perlu diketahui",
+      "items": [
+        "Sel gabungan dari berkas yang diimpor tetap disimpan di berkas, tetapi tidak ditampilkan sebagai tergabung. Validasi data, komentar sel, bagan, gambar, dan tabel pivot belum didukung.",
+        "Lembar kerja mengikuti akses folder tempatnya berada, seperti dokumen lainnya. Lihat <documents>Siapa yang dapat melihat apa</documents>.",
+        "Perubahan pada lembar kerja tidak membangunkan agen yang memantau folder untuk perubahan."
+      ]
+    }
+  },
+  "figures": {
+    "grid": {
+      "alt": "Lembar kerja dengan filter pada kolom Owner, spanduk versi otomatis, bilah pemformatan, dan bilah tindakan.",
+      "caption": "Filter yang sedang dipakai, dan spanduk untuk versi yang dibuat Nessie sebelum agen menghapus baris."
+    },
+    "phone": {
+      "alt": "Lembar kerja yang sama di ponsel.",
+      "caption": "Lembar kerja juga berfungsi di ponsel."
+    }
+  }
+}

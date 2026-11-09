@@ -1,0 +1,318 @@
+{
+  "intro": "Documents는 팀이 적어 두는 모든 것을 보관하는 곳입니다. 계획, 메모, 스프레드시트, 와이어프레임, 그리고 여러분이 올리는 모든 파일이 여기에 있습니다. 사람과 에이전트가 같은 접근 규칙 아래 같은 문서에서 함께 작업하며, 모든 변경은 언제든 되돌아갈 수 있는 버전으로 남습니다.",
+  "sections": {
+    "find": {
+      "title": "찾는 방법",
+      "items": [
+        "왼쪽 메뉴의 <strong>Docs</strong> 버튼을 누르면 현재 팀의 Documents가 열립니다. 휴대폰에서는 아래쪽 바에 있는 <strong>Docs</strong> 버튼을 누르세요.",
+        "프로젝트 문서는 프로젝트 안에서도 볼 수 있습니다. <strong>Projects</strong>에서 프로젝트를 고른 다음 <strong>Docs</strong> 탭을 여세요.",
+        "에이전트가 보관하는 문서는 Documents의 <strong>Agents</strong> 아래에 있습니다.",
+        "누군가 보낸 문서 링크를 열면, 그 문서를 볼 수 있는 경우 바로 열립니다."
+      ]
+    },
+    "before": {
+      "title": "시작하기 전에",
+      "text": [
+        "따로 설정할 것은 없습니다. 모든 사람에게는 처음부터 <strong>My Documents</strong> 폴더가 있고, 모든 프로젝트에는 자기 폴더가 있습니다. 여러분은 지금 들어가 있는 팀의 문서만 볼 수 있습니다. 다른 팀의 문서를 보려면 팀을 바꾸세요."
+      ]
+    },
+    "browse": {
+      "title": "문서 둘러보기",
+      "text": [
+        "왼쪽 열에는 문서가 보관된 장소가 나열됩니다. 하나를 열면 그 안의 폴더와 문서가 옆에 나타납니다. 도구 모음의 <strong>View</strong>에서 보는 방식을 고르세요:"
+      ],
+      "items": [
+        "<strong>Columns</strong> — 폴더를 열 때마다 오른쪽에 새 열이 열리므로, 어디에서 왔는지 항상 보입니다.",
+        "<strong>Tree</strong> — 모든 폴더를 왼쪽의 한 트리에 보여 주고, 열린 문서를 그 옆에 표시합니다.",
+        "<strong>List</strong> — 한 번에 폴더 하나를 보여 주며, 각 항목의 수정한 날짜, 크기, 종류를 함께 표시합니다."
+      ],
+      "after": [
+        "<strong>Sort</strong> 메뉴로 폴더를 이름, 수정한 날짜, 만든 날짜, 크기 또는 종류 순으로 정렬할 수 있습니다. 아래쪽 띠에는 폴더에 든 항목 수와 조직의 저장 공간이 얼마나 쓰였는지 표시됩니다."
+      ]
+    },
+    "places": {
+      "title": "최신 문서, 나와 공유됨, My Documents, 에이전트, 공간",
+      "items": [
+        "<strong>Latest</strong> — 여러분과 팀이 최근에 가장 많이 편집한 문서를 최신순으로 보여 줍니다.",
+        "<strong>Shared with me</strong> — 다른 사람이 여러분과 직접 공유한 문서입니다. 옆의 숫자는 그 개수입니다.",
+        "<strong>My Documents</strong> — 여러분의 문서입니다. 여러분과, 여러분이 공유한 사람만 볼 수 있습니다.",
+        "<strong>Projects</strong> — 여러분이 속한 프로젝트마다 하나씩 있는 폴더입니다. 프로젝트의 모든 구성원이 볼 수 있습니다.",
+        "<strong>Agents</strong> — 각 에이전트가 보관하는 문서입니다. 그 에이전트를 볼 수 있는 사람은 문서도 읽을 수 있습니다.",
+        "<strong>Spaces</strong> — 한 집단이 함께 쓰는 공유 폴더입니다. 예를 들어 회사 전체를 위한 폴더가 있습니다."
+      ]
+    },
+    "spaces": {
+      "title": "공간 만들기",
+      "text": [
+        "공간은 자체 접근 권한을 가진 공유 폴더입니다. 하나의 프로젝트나 한 사람이 아니라 집단에 속한 문서를 둘 때 쓰세요."
+      ],
+      "steps": [
+        "Documents에서 <strong>New</strong> → <strong>Space…</strong> 항목을 고르거나, 트리에서 <strong>Spaces</strong> 옆의 <strong>+</strong> 버튼을 누르세요.",
+        "<strong>Name</strong> 칸에 이름을 입력하세요.",
+        "<strong>Visibility</strong>에서 공개 범위를 고르세요. <strong>Organisation</strong> 옵션을 고르면 팀 전체에, <strong>Project</strong> 옵션을 고르면 한 프로젝트의 모든 구성원에게 열립니다. <strong>Private</strong>, <strong>Team</strong>, <strong>Channel</strong> 공간은 여러분이 추가한 사람과 에이전트만 열 수 있습니다.",
+        "공간에서 읽고 쓸 수 있어야 하는 <strong>Agents</strong>를 체크하세요.",
+        "<strong>Create space</strong> 버튼을 누르세요."
+      ]
+    },
+    "spaceSettings": {
+      "title": "공간에 누가 있는지 바꾸기",
+      "text": [
+        "공간을 열고 도구 모음의 슬라이더 모양 버튼인 <strong>Sharing &amp; settings</strong> 버튼을 누르거나, 공간 메뉴에서 <strong>Sharing &amp; settings…</strong> 항목을 고르세요. 여기서 이름, 설명, 공개 범위를 바꿀 수 있고, <strong>People with access</strong> 및 <strong>Agents with access</strong> 목록에 사람과 에이전트를 추가하거나 뺄 수 있습니다. <strong>Restrict editing</strong> 스위치를 켜면 목록에 있는 사람만 내용을 바꿀 수 있고, 나머지 사람은 계속 읽을 수 있습니다. 변경한 내용은 그때그때 바로 저장됩니다."
+      ]
+    },
+    "create": {
+      "title": "문서, 스프레드시트 또는 와이어프레임 만들기",
+      "steps": [
+        "문서를 둘 폴더를 여세요.",
+        "<strong>New</strong> 버튼을 누르고 <strong>Folder</strong>, <strong>Document</strong>, <strong>Spreadsheet</strong>, <strong>Wireframe</strong> 또는 <strong>Upload…</strong> 중에서 고르세요.",
+        "제목을 입력하세요. 새 문서는 편집기에서 열리고, 스프레드시트나 와이어프레임은 바로 쓸 수 있는 상태로 열립니다."
+      ],
+      "after": [
+        "폴더의 빈 곳을 마우스 오른쪽 버튼으로 누르면 같은 선택지가 나옵니다. 빈 폴더에는 각 항목의 버튼도 표시됩니다."
+      ]
+    },
+    "write": {
+      "title": "문서 쓰고 게시하기",
+      "steps": [
+        "문서를 열고 <strong>Edit</strong> 버튼을 누르세요.",
+        "쓰세요. 제목, 목록, 표, 링크, 이미지를 모두 쓸 수 있고, 입력한 내용은 입력하는 동시에 저장됩니다.",
+        "다른 사람에게 공개할 준비가 되면 <strong>Publish</strong> 버튼을 누르고, 아직이면 초안으로 두세요. 편집을 마치려면 <strong>Done</strong> 버튼을 누르세요."
+      ],
+      "items": [
+        "<strong>초안.</strong> <strong>Draft</strong> 표시가 붙은 문서는 아직 게시되지 않았습니다. 게시된 뒤에야 검색에서 찾을 수 있습니다.",
+        "<strong>라벨.</strong> 본문 아래에 라벨을 입력하세요. 쉼표나 띄어쓰기를 넣으면 각 라벨이 문서를 찾는 데 쓰는 태그가 됩니다.",
+        "<strong>문서 사이의 링크.</strong> <strong>[[</strong>에 이어 다른 문서 제목의 앞부분을 입력하면 그 문서로 링크할 수 있습니다. 아직 없는 문서라면 Nessie가 새로 만들겠다고 제안합니다. 문서에는 자신을 링크하는 문서가 <strong>Linked from</strong> 아래에 나열됩니다.",
+        "<strong>첨부 파일.</strong> 문서 아래쪽의 <strong>Add attachment</strong> 버튼은 폴더에 넣지 않고 그 문서에 파일을 첨부합니다.",
+        "<strong>도우미.</strong> 오른쪽 위의 <strong>Assistant</strong> 버튼을 누르면 문서 옆에 에이전트가 열립니다. 에이전트는 여러분이 보고 있는 문서를 읽고, 여러분이 쓰는 것과 같은 Edit 및 저장 기능으로 대신 고칠 수 있습니다."
+      ]
+    },
+    "files": {
+      "title": "파일 올리고 열기",
+      "steps": [
+        "폴더를 열고 <strong>New</strong> → <strong>Upload…</strong> 항목을 고르거나, 내 컴퓨터의 파일을 폴더 위로 끌어다 놓으세요.",
+        "폴더 아래쪽에서 업로드 진행 상황을 확인하세요. 한 번에 최대 500개 파일, 5 GB까지 올릴 수 있습니다."
+      ],
+      "items": [
+        "<strong>미리보기.</strong> PDF, 이미지, 동영상, 오디오, 텍스트 파일은 Documents에서 바로 열립니다. Office 파일, 전자책, 그 밖의 긴 파일은 검색할 수 있는 읽기용 텍스트 미리보기로 열립니다. 원래 서식으로 보려면 파일을 내려받으세요.",
+        "<strong>스프레드시트 파일.</strong> 업로드한 .xlsx, .csv 또는 .tsv 파일은 여기서 편집할 수 있는 스프레드시트가 됩니다. <spreadsheets>스프레드시트</spreadsheets> 가이드를 참고하세요.",
+        "<strong>텍스트 파일.</strong> Markdown, HTML, 일반 텍스트 파일은 <strong>Edit Markdown</strong>, <strong>Edit HTML</strong> 또는 <strong>Edit text file</strong>로 그 자리에서 고칠 수 있습니다.",
+        "<strong>파일의 새 버전.</strong> 파일 메뉴에서 <strong>Upload new version…</strong> 항목을 고르세요. 이전 버전은 기록에 남습니다.",
+        "<strong>압축 파일.</strong> .zip 등 압축 파일은 <strong>View archive contents</strong> 버튼으로 안의 내용을 볼 수 있습니다. <strong>Unarchive</strong> 버튼을 누르면 그 내용이 옆에 새 폴더로 풀립니다."
+      ],
+      "after": [
+        "검색은 올린 파일의 텍스트를 읽습니다. 파일의 <strong>Get Info</strong>에서 <strong>Searchable</strong> 여부를 확인할 수 있고, 검색할 수 없다면 그 이유도 나옵니다. 예를 들어 초안, 글자가 없는 이미지, 또는 읽기에 너무 큰 파일일 수 있습니다."
+      ]
+    },
+    "wireframes": {
+      "title": "와이어프레임",
+      "text": [
+        "와이어프레임은 웹사이트나 앱을 클릭해 볼 수 있도록 대략 그린 스케치입니다. 페이지 사이를 클릭해 이동할 수 있고, <strong>Cards</strong> 또는 <strong>Lines</strong> 방식으로 그립니다. <strong>New</strong> → <strong>Wireframe</strong>을 고른 다음 <strong>Edit with agent</strong> 버튼을 누르고 바꿀 내용을 말하세요. 에이전트는 여러분만 볼 수 있는 대화에서 와이어프레임을 고치고, 와이어프레임을 여는 모든 사람은 저장된 결과를 봅니다. <strong>Download .wf.zip</strong>으로 내보낼 수 있고, 그 파일을 올리면 다시 편집할 수 있는 와이어프레임으로 돌아옵니다."
+      ]
+    },
+    "versions": {
+      "title": "이전 버전으로 되돌리기",
+      "steps": [
+        "문서 메뉴에서 <strong>Version history</strong>를 고르거나, 열린 문서 아래쪽의 시계 버튼을 누르세요.",
+        "버전을 고르세요. 두 개의 열에 그 버전의 내용과 지금 문서의 내용이 나란히 표시되고, 달라진 부분이 표시됩니다.",
+        "<strong>Restore as new version</strong> 버튼을 누르면 그 버전이 돌아옵니다. 현재 내용도 기록에 남으므로 아무것도 잃지 않습니다."
+      ],
+      "after": [
+        "문서의 편집 메뉴에 있는 <strong>Name this version…</strong> 항목으로 현재 버전에 이름을 붙이면, 한 달 뒤에도 목록이 이해하기 쉽게 남습니다. 파일의 기록에서는 이전 버전을 모두 내려받을 수 있습니다."
+      ]
+    },
+    "comments": {
+      "title": "댓글과 메모",
+      "items": [
+        "<strong>Comments</strong>는 문서 아래에 놓입니다. <strong>Add a comment…</strong>에 입력하고, 답하고, 반응을 남기고, 끝나면 스레드를 <strong>Resolve</strong>하세요. <strong>Reopen</strong>을 누르면 다시 열립니다.",
+        "<strong>Notes</strong>는 특정 문장에 붙습니다. 글을 선택하고 <strong>Add note</strong> 버튼을 누르세요. 그 부분은 계속 강조 표시됩니다. 나중에 누군가 그 글을 지우면 메모는 목록에 남고, 연결이 끊긴 메모로 표시됩니다."
+      ],
+      "after": [
+        "에이전트는 댓글과 메모를 읽고 쓸 수 있으므로, 정확히 뜻하는 문장에 에이전트에게 남기는 메모를 달 수 있습니다."
+      ]
+    },
+    "sharing": {
+      "title": "누가 무엇을 볼 수 있나요",
+      "text": [
+        "문서가 어디에 있는지가 누가 볼 수 있는지를 정합니다. <strong>Get Info</strong>를 열거나 문서 메뉴의 <strong>Sharing…</strong> 항목을 열면, 어떤 문서든 누가 볼 수 있는지 쉬운 말로 확인할 수 있습니다."
+      ],
+      "items": [
+        "<strong>My Documents</strong> — 여러분만, 그리고 여러분이 문서를 공유한 사람만.",
+        "<strong>프로젝트의 Docs</strong> — 프로젝트의 모든 구성원이 봅니다. 볼 사람을 바꾸려면 프로젝트 구성원을 바꾸세요. 따로 공유하는 기능은 없습니다.",
+        "<strong>공간</strong> — 공간의 공개 범위와 설정이 허용하는 사람.",
+        "<strong>에이전트의 문서</strong> — 그 에이전트를 볼 수 있는 사람."
+      ]
+    },
+    "share": {
+      "title": "My Documents에 있는 문서 공유하기",
+      "steps": [
+        "문서, 파일 또는 폴더를 마우스 오른쪽 버튼으로 누르고 <strong>Sharing…</strong> 항목을 고르세요.",
+        "<strong>Add a person…</strong>에서 사람을 고르세요.",
+        "<strong>Can view</strong>는 읽고 내려받을 수 있게 하고, <strong>Can edit</strong>는 문서를 바꿀 수도 있게 합니다. 둘 중 하나를 고르세요.",
+        "<strong>Done</strong> 버튼을 누르세요. 상대는 바로 <strong>Shared with me</strong> 아래에서 문서를 봅니다. 승인은 필요 없습니다."
+      ],
+      "after": [
+        "문서를 편집할 수 있는 사람도 공유, 이동, 게시, 삭제는 할 수 없습니다. 그 사람의 변경 내용은 그 사람 이름으로 버전이 저장되고, 여러분이 게시합니다. 폴더를 공유하면 안에 있는 모든 항목이 공유되며, 나중에 추가되는 항목도 포함됩니다. 공유된 문서는 상대방의 검색 결과에 나타나지 않습니다."
+      ]
+    },
+    "links": {
+      "title": "링크 보내기",
+      "text": [
+        "문서 메뉴의 <strong>Copy link</strong>는 문서의 주소를 복사합니다. 열린 문서 위쪽의 <strong>Share link</strong>도 같은 일을 하며, 휴대폰에서는 휴대폰의 공유 시트가 열립니다. 링크만으로는 접근 권한이 생기지 않습니다. 문서를 이미 볼 수 있는 사람만 링크로 열 수 있습니다."
+      ]
+    },
+    "organise": {
+      "title": "이름 바꾸기, 이동, 삭제",
+      "text": [
+        "문서나 폴더를 마우스 오른쪽 버튼으로 누르거나 <strong>⋯</strong> 버튼을 누르세요. 터치스크린에서는 길게 누르면 메뉴가 나옵니다."
+      ],
+      "items": [
+        "<strong>Rename</strong>(F2) 명령은 이름을 그 자리에서 바꿉니다.",
+        "<strong>Move to…</strong> 항목은 폴더 선택 창을 엽니다. 항목을 폴더 위로 끌어다 놓아도 됩니다. 이동하면 누가 볼 수 있는지가 바뀌는 경우, Nessie가 이동 후 누가 보게 되는지 알려 주고 먼저 묻습니다.",
+        "<strong>Delete</strong> 항목은 문서 하나나 작은 폴더 하나를 지울 때 한 번 묻습니다. 안에 많은 항목이 든 폴더를 지우거나 여러 항목을 한꺼번에 지우면, 모든 사람에게서 안의 내용이 모두 지워지므로 한 번 더 묻습니다. 삭제는 되돌릴 수 없습니다."
+      ]
+    },
+    "bulk": {
+      "title": "여러 항목을 한꺼번에 내려받거나, 옮기거나, 삭제하기",
+      "steps": [
+        "폴더를 열고 <strong>Select documents</strong> 버튼을 누르세요.",
+        "원하는 항목을 체크하거나 <strong>Select all</strong>을 누르세요.",
+        "<strong>Download ZIP</strong>, <strong>Move to…</strong> 또는 <strong>Delete</strong> 버튼을 누르세요."
+      ],
+      "after": [
+        "ZIP 파일 하나에는 최대 500개 항목, 60 MiB까지 담을 수 있습니다. 폴더는 여러분이 볼 수 있는 내용을 모두 담아 함께 옵니다. 문서는 Markdown 또는 HTML로, 스프레드시트는 .xlsx로, 와이어프레임은 .wf.zip으로, 파일은 올렸을 때의 형식 그대로 내려받습니다. 항목 하나를 옮기거나 지우지 못해도 나머지는 그대로 완료되며, 남은 항목만 다시 시도할 수 있습니다."
+      ]
+    },
+    "phone": {
+      "title": "휴대폰에서",
+      "text": [
+        "Documents는 휴대폰에서도 같은 방식으로 동작합니다. 폴더는 한 번에 하나씩 열립니다. <strong>New</strong> → <strong>Upload…</strong> 메뉴에서 휴대폰의 사진과 파일을 지금 있는 폴더에 올릴 수 있고, <strong>Share link</strong> 버튼을 누르면 휴대폰의 공유 시트로 문서를 보낼 수 있습니다."
+      ]
+    },
+    "project": {
+      "title": "프로젝트의 Docs",
+      "text": [
+        "모든 프로젝트에는 자기만의 문서 폴더가 있습니다. 프로젝트 안의 <strong>Docs</strong> 및 Documents의 <strong>Projects</strong> 아래에 같은 폴더로 표시됩니다. 두 곳은 같은 폴더입니다. 프로젝트의 모든 구성원이 여기서 읽고 쓸 수 있고, 프로젝트에서 일하는 에이전트도 마찬가지입니다."
+      ]
+    },
+    "agents": {
+      "title": "에이전트와 문서",
+      "text": [
+        "에이전트는 사람과 같은 방식으로 Documents를 사용하며, 허용된 범위를 넘어서 보지 않습니다. 에이전트는 공간의 공개 범위와 설정이 허용할 때만 그 공간을 읽습니다."
+      ]
+    },
+    "agentsRead": {
+      "title": "에이전트에게 읽거나 쓰라고 요청하기",
+      "text": [
+        "대화에서 에이전트에게 문서를 찾거나, 읽거나, 요약하거나, 쓰라고 요청하세요. 에이전트는 읽을 수 있는 문서를 검색하고, 열어서, 그 내용으로 답합니다. 새 문서를 쓸 때는 에이전트가 쓰는 대로 글이 나타나는 창이 열립니다. 끝날 때까지 다른 일을 하려면 <strong>Hide</strong> 버튼을, 취소하려면 <strong>Stop — nothing is saved</strong> 버튼을 누르세요. 저장되면 <strong>Open document</strong> 버튼으로 그 문서를 열 수 있습니다."
+      ]
+    },
+    "agentsReview": {
+      "title": "에이전트가 바꾼 내용 검토하기",
+      "text": [
+        "에이전트가 초안을 쓴 문서에는 <strong>Agent draft</strong> 표시가 붙고, 폴더의 도구 모음에는 기다리는 개수와 함께 <strong>Needs review</strong>가 나타납니다. 문서를 열고 <strong>Review changes</strong> 버튼을 누르면 무엇이 바뀌었는지 볼 수 있습니다. <strong>Request changes</strong> 버튼을 누르면 댓글로 에이전트에게 알리고, <strong>Publish</strong>를 누르면 게시합니다. 에이전트가 하는 모든 편집은 버전으로 남으므로, 언제든 이전 버전으로 되돌릴 수 있습니다."
+      ]
+    },
+    "agentsLive": {
+      "title": "문서를 보고 있는 사람 보기",
+      "text": [
+        "사람이나 에이전트가 같은 문서나 스프레드시트를 열고 있으면 그들의 사진이 맨 위에 나타나고, 본문에서 그들의 위치가 표시됩니다. 사진 위에 마우스를 올리면 그들이 어디에 있는지 볼 수 있습니다."
+      ]
+    },
+    "triggers": {
+      "title": "문서가 바뀌면 에이전트에게 알리기",
+      "text": [
+        "에이전트는 누군가 프로젝트 문서를 저장할 때마다 그 문서를 검토할 수 있습니다. 계약서를 확인하거나, 요약을 갱신하거나, 채널에 무엇이 바뀌었는지 알리는 식입니다."
+      ],
+      "steps": [
+        "프로젝트의 Docs나, 조직의 모든 구성원이 볼 수 있는 공간에서 폴더, 문서 또는 파일을 마우스 오른쪽 버튼으로 누르고 <strong>Tell an agent when this changes…</strong> 항목을 고르세요.",
+        "에이전트와 결과를 보고할 채널을 고르세요.",
+        "무엇이 에이전트를 깨울지 고르세요. 문서, 파일, 또는 둘 다이고, <strong>Every save</strong>(저장할 때마다) 또는 <strong>A publish</strong>(게시할 때만) 중 하나입니다.",
+        "<strong>Quiet window</strong> 시간을 설정하세요. 첫 저장 뒤 에이전트가 기다리는 시간이며, 연이은 편집이 하나의 검토로 묶입니다.",
+        "에이전트의 <strong>Instructions</strong>를 쓰고 저장하세요."
+      ],
+      "after": [
+        "그러면 문서에 검토를 위해 에이전트에게 보낸 상태인 <strong>Sent to</strong>가 나타나고, 에이전트가 살펴본 뒤에는 <strong>Reviewed by</strong>가 나타납니다. 메뉴의 <strong>Open review thread</strong>를 누르면 대화가 열립니다. 일시 중지하거나 바꾸려면 <strong>Admin</strong> → <strong>Automations</strong>에서 하세요. 에이전트는 자기 편집으로는 깨어나지 않으며, 스프레드시트 변경으로도 깨어나지 않습니다."
+      ]
+    },
+    "sync": {
+      "title": "내 컴퓨터에 사본 보관하기",
+      "text": [
+        "Nessie Computer 앱을 쓰면, 내 컴퓨터의 폴더가 팀 문서의 사본을 보관하고 양방향으로 계속 맞춰 줍니다. <folderSync>내 컴퓨터로 문서 동기화</folderSync>를 참고하세요."
+      ]
+    },
+    "words": {
+      "title": "단어의 뜻",
+      "items": [
+        "<strong>Draft</strong> — 아직 게시되지 않았습니다. 게시되면 검색에서 찾을 수 있습니다.",
+        "<strong>Agent draft</strong> — 에이전트가 쓰거나 바꿨고, 아직 사람이 검토하지 않았습니다.",
+        "<strong>Needs review</strong> — 이 폴더에서 여러분의 확인을 기다리는 에이전트 초안입니다.",
+        "<strong>Searchable</strong> — 검색으로 찾을 수 있습니다. <strong>Indexing…</strong>은 읽는 중이라는 뜻이고, <strong>Not indexed</strong>는 찾을 수 없는 이유를 알려 줍니다.",
+        "<strong>Can view</strong> / <strong>Can edit</strong> — 공유받은 사람이 할 수 있는 일입니다.",
+        "<strong>Synced to</strong> — 이 문서들의 사본이 어떤 컴퓨터에 보관되어 있다는 뜻입니다."
+      ]
+    },
+    "good": {
+      "title": "알아 두면 좋은 점",
+      "items": [
+        "문서는 팀 하나에 속합니다. 조직의 소유자와 관리자도 다른 팀의 내용은 여기서 볼 수 없습니다.",
+        "삭제한 문서는 복원할 수 없습니다. 보관한 문서는 폴더에서 사라지지만, 버전은 남아 있습니다.",
+        "에이전트는 사람과 같은 접근 규칙을 따릅니다. 공간에 들어갈 수 없는 에이전트는, 누가 요청하든 그 안의 내용을 읽을 수 없습니다.",
+        "ChatGPT, Claude 같은 연결된 AI 앱은 여러분 자신으로서 문서를 읽고 편집할 수 있습니다. <connect>ChatGPT와 Claude 연결</connect>을 참고하세요."
+      ]
+    }
+  },
+  "figures": {
+    "columns": {
+      "alt": "Columns 보기의 Documents 화면. Browse, My Documents, Spring 메뉴가 연 폴더가 나란히 있습니다.",
+      "caption": "Columns: 각 폴더가 온 곳 옆에 열립니다."
+    },
+    "tree": {
+      "alt": "Tree 보기의 Documents 화면. 폴더 트리 옆에 Launch plan 문서가 열려 있습니다.",
+      "caption": "Tree: 왼쪽에는 모든 폴더, 오른쪽에는 열린 문서."
+    },
+    "list": {
+      "alt": "폴더의 List 보기. 각 항목의 수정한 날짜, 크기, 종류가 보입니다.",
+      "caption": "List: 폴더 하나, 날짜, 크기, 종류."
+    },
+    "newSpace": {
+      "alt": "Create a space 대화상자. Name, Visibility 선택지, Agents가 있습니다.",
+      "caption": "Create a space: 이름, 누가 볼 수 있는지, 그리고 어떤 에이전트가 작업할 수 있는지 정합니다."
+    },
+    "newMenu": {
+      "alt": "New 메뉴: Folder, Document, Spreadsheet, Wireframe, Upload.",
+      "caption": "New로 폴더, 문서, 스프레드시트 또는 와이어프레임을 만들거나 파일을 올립니다."
+    },
+    "archive": {
+      "alt": "압축 파일의 내용이 대화상자에 나열되고, Unarchive 버튼이 있습니다.",
+      "caption": "압축 파일 안을 본 다음, 옆의 새 폴더에 풀어 넣으세요."
+    },
+    "versions": {
+      "alt": "Version history 화면. 이전 버전의 Launch plan과 현재 버전을 비교합니다.",
+      "caption": "Version history는 바뀐 부분을 표시합니다. Restore as new version은 이전 버전을 다시 가져옵니다."
+    },
+    "share": {
+      "alt": "Launch plan의 공유 대화상자. 편집할 수 있는 사람이 한 명 있습니다.",
+      "caption": "My Documents에서 공유: 사람을 고르고, 볼 수만 있는지 편집할 수 있는지 정하세요."
+    },
+    "menu": {
+      "alt": "문서 메뉴: Open, Edit, Get Info, Sharing, Version history, Rename, Move to, Copy link, Delete.",
+      "caption": "문서나 폴더를 마우스 오른쪽 버튼으로 누르면 메뉴가 나옵니다."
+    },
+    "select": {
+      "alt": "폴더 안 항목 선택 화면. 두 항목이 체크되어 있고 Download ZIP, Move to, Delete 버튼이 있습니다.",
+      "caption": "Select documents: 여러 항목을 ZIP으로 내려받거나, 옮기거나, 한꺼번에 삭제하세요."
+    },
+    "phoneFolder": {
+      "alt": "휴대폰에서 본 문서 폴더.",
+      "caption": "휴대폰의 폴더."
+    },
+    "phoneDocument": {
+      "alt": "휴대폰에서 열린 문서. 위쪽에 Share link, 아래쪽에 Edit가 있습니다.",
+      "caption": "Share link가 있는 휴대폰의 문서."
+    },
+    "project": {
+      "alt": "프로젝트의 Docs. 프로젝트 메뉴에 폴더가 있고, 파일을 받을 준비가 된 빈 폴더가 보입니다.",
+      "caption": "프로젝트의 Docs: Documents와 같은 폴더가 프로젝트 안에 있습니다."
+    }
+  }
+}

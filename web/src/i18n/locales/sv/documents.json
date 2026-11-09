@@ -1,0 +1,318 @@
+{
+  "intro": "Dokument är där ditt team sparar det det skriver ner: planer, anteckningar, kalkylblad, wireframes och varje fil du laddar upp. Personer och agenter arbetar i samma dokument, med samma åtkomstregler, och varje ändring sparas som en version du kan gå tillbaka till.",
+  "sections": {
+    "find": {
+      "title": "Så hittar du dem",
+      "items": [
+        "<strong>Docs</strong> i den vänstra listen öppnar Dokument för teamet du är i. På en telefon är det <strong>Docs</strong> i fältet längst ner.",
+        "Ett projekts dokument finns också i projektet: öppna <strong>Projects</strong>, välj projektet och öppna <strong>Docs</strong>.",
+        "En agents egna dokument finns under <strong>Agents</strong> i Dokument.",
+        "En länk som någon skickar dig till ett dokument öppnar det direkt, om du får se det."
+      ]
+    },
+    "before": {
+      "title": "Innan du börjar",
+      "text": [
+        "Inget behöver ställas in. Varje person har <strong>My Documents</strong> från början, och varje projekt har sin egen mapp. Du ser bara dokumenten i teamet du är i; byt team för att se ett annat teams."
+      ]
+    },
+    "browse": {
+      "title": "Bläddra bland dina dokument",
+      "text": [
+        "Den vänstra kolumnen listar de platser där dokument finns. Öppnar du en, visas dess mappar och dokument bredvid. Välj hur du vill se dem med <strong>View</strong> i verktygsfältet:"
+      ],
+      "items": [
+        "<strong>Columns</strong> — varje mapp öppnas i en ny kolumn till höger, så du ser alltid var du kom ifrån.",
+        "<strong>Tree</strong> — varje mapp i ett träd till vänster, med det öppna dokumentet bredvid.",
+        "<strong>List</strong> — en mapp i taget, med ändringsdatum, storlek och typ för varje objekt."
+      ],
+      "after": [
+        "<strong>Sort</strong> sorterar en mapp efter namn, ändringsdatum, skapandedatum, storlek eller typ. Raden längst ner räknar vad som finns i mappen och visar hur mycket av organisationens lagringsutrymme som används."
+      ]
+    },
+    "places": {
+      "title": "Latest, Shared with me, My Documents, Agents and spaces",
+      "items": [
+        "<strong>Latest</strong> — det du och ditt team redigerade senast, nyast först.",
+        "<strong>Shared with me</strong> — dokument som andra delat direkt med dig. Siffran bredvid räknar dem.",
+        "<strong>My Documents</strong> — dina egna dokument. Bara du och de du delar dem med ser dem.",
+        "<strong>Projects</strong> — en mapp för varje projekt du är med i. Alla i projektet ser den.",
+        "<strong>Agents</strong> — de dokument varje agent sparar. Personer som kan se agenten kan läsa dem.",
+        "<strong>Spaces</strong> — delade mappar för en grupp personer, till exempel en för hela företaget."
+      ]
+    },
+    "spaces": {
+      "title": "Skapa en space",
+      "text": [
+        "En space är en delad mapp med egen åtkomst. Använd den för dokument som tillhör en grupp snarare än ett projekt eller en person."
+      ],
+      "steps": [
+        "Öppna Dokument och välj <strong>New</strong> → <strong>Space…</strong>, eller tryck på <strong>+</strong> bredvid <strong>Spaces</strong> i trädet.",
+        "Ge den ett <strong>Name</strong>.",
+        "Välj dess <strong>Visibility</strong>. <strong>Organisation</strong> öppnar den för alla i teamet, och <strong>Project</strong> för alla i ett projekt. <strong>Private</strong>, <strong>Team</strong> och <strong>Channel</strong> spaces är öppna bara för de personer och agenter du lägger till.",
+        "Bocka i de <strong>Agents</strong> som ska kunna läsa och skriva i den.",
+        "Tryck på <strong>Create space</strong>."
+      ]
+    },
+    "spaceSettings": {
+      "title": "Ändra vem som finns i en space",
+      "text": [
+        "Öppna spacen och tryck på <strong>Sharing &amp; settings</strong> (reglagesknappen i verktygsfältet), eller välj <strong>Sharing &amp; settings…</strong> i dess meny. Där ändrar du namn, beskrivning och synlighet, lägger till eller tar bort <strong>People with access</strong> och <strong>Agents with access</strong>, och slår på <strong>Restrict editing</strong> så att bara de du listar kan ändra något; alla andra kan fortfarande läsa. Varje ändring sparas när du gör den."
+      ]
+    },
+    "create": {
+      "title": "Skapa ett dokument, kalkylblad eller en wireframe",
+      "steps": [
+        "Öppna mappen där det ska ligga.",
+        "Tryck på <strong>New</strong> och välj <strong>Folder</strong>, <strong>Document</strong>, <strong>Spreadsheet</strong>, <strong>Wireframe</strong> eller <strong>Upload…</strong>.",
+        "Skriv en titel. Ett nytt dokument öppnas i redigeraren; ett kalkylblad eller en wireframe öppnas redo att användas."
+      ],
+      "after": [
+        "Högerklick på en tom del av en mapp ger samma val. En tom mapp visar också knappar för var och en av dem."
+      ]
+    },
+    "write": {
+      "title": "Skriv och publicera ett dokument",
+      "steps": [
+        "Öppna dokumentet och tryck på <strong>Edit</strong>.",
+        "Skriv. Rubriker, listor, tabeller, länkar och bilder fungerar, och dina ändringar sparas medan du skriver.",
+        "Tryck på <strong>Publish</strong> när det är klart för andra, eller behåll det som utkast. Tryck på <strong>Done</strong> för att sluta redigera."
+      ],
+      "items": [
+        "<strong>Utkast.</strong> Ett dokument markerat <strong>Draft</strong> är inte publicerat än. Sökningen hittar det först när det är publicerat.",
+        "<strong>Etiketter.</strong> Skriv etiketter under texten; ett komma eller mellanslag gör var och en till en tagg som du kan hitta dokument med.",
+        "<strong>Länkar mellan dokument.</strong> Skriv <strong>[[</strong> och början på en titel för att länka till ett annat dokument. Om det inte finns ännu erbjuder Nessie att skapa det. Ett dokument listar de dokument som länkar till det under <strong>Linked from</strong>.",
+        "<strong>Bilagor.</strong> <strong>Add attachment</strong> längst ner i ett dokument lägger till en fil i det, utan att lägga den i mappen.",
+        "<strong>Assistant.</strong> Knappen <strong>Assistant</strong> uppe till höger öppnar en agent bredvid dokumentet. Den läser dokumentet du är på och kan redigera det åt dig, via samma Edit och spara som du använder."
+      ]
+    },
+    "files": {
+      "title": "Ladda upp filer och öppna dem",
+      "steps": [
+        "Öppna en mapp och välj <strong>New</strong> → <strong>Upload…</strong>, eller dra filer från din dator till mappen.",
+        "Följ uppladdningens förlopp längst ner i mappen. Du kan ladda upp högst 500 filer och 5 GB åt gången."
+      ],
+      "items": [
+        "<strong>Previews.</strong> PDF-filer, bilder, video, ljud och textfiler öppnas i Dokument. Office-filer, böcker och andra långa filer öppnas som en läsbar textförhandsvisning som du kan söka i; ladda ner filen för dess ursprungliga layout.",
+        "<strong>Spreadsheet files.</strong> En uppladdad .xlsx-, .csv- eller .tsv-fil blir ett kalkylblad som du kan redigera här. Se <spreadsheets>Kalkylblad</spreadsheets>.",
+        "<strong>Text files.</strong> Markdown-, HTML- och textfiler kan redigeras på plats med <strong>Edit Markdown</strong>, <strong>Edit HTML</strong> eller <strong>Edit text file</strong>.",
+        "<strong>A new version of a file.</strong> Välj <strong>Upload new version…</strong> i filens meny. De äldre versionerna finns kvar i dess historik.",
+        "<strong>Archives.</strong> En .zip- eller annan arkivfil visar sitt innehåll med <strong>View archive contents</strong>. <strong>Unarchive</strong> lägger innehållet i en ny mapp bredvid."
+      ],
+      "after": [
+        "Sökningen läser texten i det du laddar upp. Filens <strong>Get Info</strong> säger om den är <strong>Searchable</strong> än, och varför inte när den inte är det — till exempel ett utkast, en bild utan text eller en fil som är för stor för att läsas."
+      ]
+    },
+    "wireframes": {
+      "title": "Wireframes",
+      "text": [
+        "En wireframe är en klickbar skiss av en webbplats eller en app: sidor du kan klicka dig mellan, ritade som <strong>Cards</strong> eller <strong>Lines</strong>. Välj <strong>New</strong> → <strong>Wireframe</strong>, tryck sedan på <strong>Edit with agent</strong> och säg vad som ska ändras; en agent redigerar den i en konversation som bara du ser, och alla som öppnar wireframen ser det sparade resultatet. <strong>Download .wf.zip</strong> exporterar den, och om du laddar upp filen igen blir den en redigerbar wireframe."
+      ]
+    },
+    "versions": {
+      "title": "Gå tillbaka till en tidigare version",
+      "steps": [
+        "Öppna dokumentets meny och välj <strong>Version history</strong>, eller tryck på klockknappen längst ner i ett öppet dokument.",
+        "Välj en version. De två kolumnerna visar vad den sa och vad dokumentet säger nu, med skillnaderna markerade.",
+        "Tryck på <strong>Restore as new version</strong> för att föra tillbaka den. Den nuvarande texten finns kvar i historiken också, så ingenting går förlorat."
+      ],
+      "after": [
+        "<strong>Name this version…</strong> i ett dokuments redigeringsmeny ger den aktuella versionen ett namn, så listan fortfarande är begriplig en månad senare. En fils historik låter dig ladda ner vilken tidigare version som helst."
+      ]
+    },
+    "comments": {
+      "title": "Kommentarer och anteckningar",
+      "items": [
+        "<strong>Comments</strong> visas under dokumentet. Skriv i <strong>Add a comment…</strong>, svara, reagera och <strong>Resolve</strong> en tråd när den är klar; <strong>Reopen</strong> öppnar den igen.",
+        "<strong>Notes</strong> hör till ett avsnitt. Markera lite text och tryck på <strong>Add note</strong>; avsnittet förblir markerat. Om någon senare tar bort den texten ligger anteckningen kvar i listan, markerad som föräldralös."
+      ],
+      "after": [
+        "Agenter läser och kan skriva kommentarer och anteckningar, så du kan lämna en anteckning till en agent på exakt den mening du menar."
+      ]
+    },
+    "sharing": {
+      "title": "Vem som kan se vad",
+      "text": [
+        "Var ett dokument finns avgör vem som kan se det. Öppna <strong>Get Info</strong>, eller <strong>Sharing…</strong> i dess meny, för att se svaret för vilket dokument som helst med enkla ord."
+      ],
+      "items": [
+        "<strong>My Documents</strong> — bara du, plus alla du delar ett dokument med.",
+        "<strong>A project’s Docs</strong> — alla i projektet. För att ändra vem som ser dem ändrar du projektets medlemmar; det finns ingen separat delning.",
+        "<strong>A space</strong> — de personer som dess synlighet och inställningar tillåter.",
+        "<strong>An agent’s documents</strong> — de personer som kan se den agenten."
+      ]
+    },
+    "share": {
+      "title": "Dela ett dokument från My Documents",
+      "steps": [
+        "Högerklicka på dokumentet, filen eller mappen och välj <strong>Sharing…</strong>.",
+        "Välj en person under <strong>Add a person…</strong>.",
+        "Välj <strong>Can view</strong> för att låta dem läsa och ladda ner det, eller <strong>Can edit</strong> för att låta dem ändra det också.",
+        "Tryck på <strong>Done</strong>. De ser det direkt under <strong>Shared with me</strong>; ingen behöver godkänna det."
+      ],
+      "after": [
+        "Någon som kan redigera ditt dokument kan ändå inte dela, flytta, publicera eller ta bort det. Deras ändringar sparas som versioner under deras namn, och du publicerar dem. Att dela en mapp delar allt i den, även sådant som läggs till senare. Delade dokument syns inte i den andra personens sökning."
+      ]
+    },
+    "links": {
+      "title": "Skicka en länk",
+      "text": [
+        "<strong>Copy link</strong> i ett dokuments meny kopierar dess adress. <strong>Share link</strong> överst i ett öppet dokument gör detsamma, och på en telefon öppnas telefonens egna delningsblad. En länk ger aldrig åtkomst: bara personer som redan kan se dokumentet kan öppna det."
+      ]
+    },
+    "organise": {
+      "title": "Byt namn, flytta och ta bort",
+      "text": [
+        "Högerklicka på valfritt dokument eller mapp — eller tryck på dess <strong>⋯</strong>-knapp, eller håll ned den på en pekskärm — för dess meny."
+      ],
+      "items": [
+        "<strong>Rename</strong> (F2) byter namn på det på plats.",
+        "<strong>Move to…</strong> öppnar en mappväljare. Du kan också dra objekt till en mapp. Om flytten ändrar vem som kan se det säger Nessie vem som kommer att se det efteråt och frågar först.",
+        "<strong>Delete</strong> frågar en gång för ett enskilt dokument eller en liten mapp. Att ta bort en mapp med mer i, eller flera objekt samtidigt, frågar en gång till, eftersom allt inuti tas bort för alla. Borttagning kan inte ångras."
+      ]
+    },
+    "bulk": {
+      "title": "Ladda ner, flytta eller ta bort flera samtidigt",
+      "steps": [
+        "Öppna mappen och tryck på <strong>Select documents</strong>.",
+        "Bocka i de objekt du vill ha, eller <strong>Select all</strong>.",
+        "Tryck på <strong>Download ZIP</strong>, <strong>Move to…</strong> eller <strong>Delete</strong>."
+      ],
+      "after": [
+        "En ZIP-fil rymmer upp till 500 objekt och 60 MiB. Mappar kommer med allt i dem som du kan se. Dokument kommer som Markdown eller HTML, kalkylblad som .xlsx, wireframes som .wf.zip och filer som de laddades upp. Om ett objekt inte går att flytta eller ta bort blir de övriga klara, och du kan försöka igen med resten."
+      ]
+    },
+    "phone": {
+      "title": "På din telefon",
+      "text": [
+        "Dokument fungerar på samma sätt på en telefon. Mappar öppnas en i taget; <strong>New</strong> → <strong>Upload…</strong> lägger till foton och filer från telefonen i mappen du är i, och <strong>Share link</strong> skickar ett dokument via telefonens delningsblad."
+      ]
+    },
+    "project": {
+      "title": "Ett projekts Docs",
+      "text": [
+        "Varje projekt har sin egen mapp med dokument, som visas i projektet under <strong>Docs</strong> och i Dokument under <strong>Projects</strong>. Det är samma mapp på båda ställena. Alla i projektet kan läsa och skriva i den, och det kan agenterna som arbetar i projektet också."
+      ]
+    },
+    "agents": {
+      "title": "Agenter och dokument",
+      "text": [
+        "Agenter använder Dokument på samma sätt som personer, och ser aldrig mer än de får: en agent läser en space bara när spacens synlighet eller inställningar släpper in den."
+      ]
+    },
+    "agentsRead": {
+      "title": "Be en agent läsa eller skriva",
+      "text": [
+        "I en konversation ber du en agent hitta, läsa, sammanfatta eller skriva ett dokument. Den söker bland de dokument den kan läsa, öppnar dem och svarar utifrån dem. När den skriver ett nytt dokument visar ett fönster texten när agenten skriver den. Tryck på <strong>Hide</strong> för att fortsätta arbeta medan den slutför, eller <strong>Stop — nothing is saved</strong> för att avbryta. När den är sparad tar <strong>Open document</strong> dig dit."
+      ]
+    },
+    "agentsReview": {
+      "title": "Granska vad en agent ändrade",
+      "text": [
+        "Ett dokument som en agent utarbetat markeras <strong>Agent draft</strong>, och mappens verktygsfält visar <strong>Needs review</strong> med antalet som väntar. Öppna ett och tryck på <strong>Review changes</strong> för att se vad som ändrats, <strong>Request changes</strong> för att be agenten om ändringar i en kommentar, eller <strong>Publish</strong>. Varje redigering en agent gör är en version, så du kan alltid återställa en tidigare."
+      ]
+    },
+    "agentsLive": {
+      "title": "Se vem som finns i ett dokument",
+      "text": [
+        "När andra — personer eller agenter — har samma dokument eller kalkylblad öppet, visas deras bilder överst och deras plats i texten markeras. Håll muspekaren över en bild för att se var de är."
+      ]
+    },
+    "triggers": {
+      "title": "Låt en agent veta när ett dokument ändras",
+      "text": [
+        "En agent kan granska ett projekts dokument varje gång någon sparar dem — kontrollera ett avtal, uppdatera en sammanfattning eller berätta i en kanal vad som ändrats."
+      ],
+      "steps": [
+        "I ett projekts Docs, eller i en space som alla i organisationen kan se, högerklicka på en mapp, ett dokument eller en fil och välj <strong>Tell an agent when this changes…</strong>.",
+        "Välj agenten och kanalen där den rapporterar.",
+        "Välj vad som väcker den: dokument, filer eller båda, vid <strong>Every save</strong> eller bara vid <strong>A publish</strong>.",
+        "Ställ in <strong>Quiet window</strong>: hur länge agenten väntar efter den första sparningen, så att en skur av redigeringar blir en enda granskning.",
+        "Skriv agentens <strong>Instructions</strong> och spara."
+      ],
+      "after": [
+        "Dokumentet visar sedan <strong>Sent to</strong> agenten för granskning, och <strong>Reviewed by</strong> när den har tittat; <strong>Open review thread</strong> i dess meny öppnar konversationen. Du pausar eller ändrar den under <strong>Admin</strong> → <strong>Automations</strong>. Agenten väcks aldrig av sina egna redigeringar, och kalkylblad väcker den inte."
+      ]
+    },
+    "sync": {
+      "title": "Behåll en kopia på din dator",
+      "text": [
+        "Med appen Nessie Computer kan en mapp på din egen dator hålla en kopia av teamets dokument, som hålls i takt åt båda hållen. Se <folderSync>Synkronisera dokument till din dator</folderSync>."
+      ]
+    },
+    "words": {
+      "title": "Vad orden betyder",
+      "items": [
+        "<strong>Draft</strong> — inte publicerat än. Sökningen hittar det när det är publicerat.",
+        "<strong>Agent draft</strong> — en agent skrev eller ändrade det, och ingen person har granskat det än.",
+        "<strong>Needs review</strong> — agentutkast i den här mappen som väntar på dig.",
+        "<strong>Searchable</strong> — sökningen kan hitta det. <strong>Indexing…</strong> betyder att det läses; <strong>Not indexed</strong> säger varför det inte kan hittas.",
+        "<strong>Can view</strong> / <strong>Can edit</strong> — vad någon du delat med får göra.",
+        "<strong>Synced to</strong> — en kopia av dessa dokument hålls på en dator."
+      ]
+    },
+    "good": {
+      "title": "Bra att veta",
+      "items": [
+        "Dokument hör till ett team. Inget från ett annat team syns här, varken för organisationsägare eller administratörer.",
+        "Ett borttaget dokument kan inte återställas. Ett arkiverat dokument är borta från sin mapp, men dess versioner sparas.",
+        "Agenter följer samma åtkomst som personer. En agent som inte får gå in i en space kan inte läsa vad som finns i den, oavsett vem som frågar.",
+        "Anslutna AI-appar som ChatGPT och Claude kan läsa och redigera dina dokument som du. Se <connect>Anslut ChatGPT och Claude</connect>."
+      ]
+    }
+  },
+  "figures": {
+    "columns": {
+      "alt": "Dokument i vyn Columns: Browse, My Documents och mappen för Spring menu launch sida vid sida.",
+      "caption": "Columns: varje mapp öppnas bredvid den du kom från."
+    },
+    "tree": {
+      "alt": "Dokument i vyn Tree, med dokumentet Launch plan öppet bredvid mappträdet.",
+      "caption": "Tree: alla mappar till vänster, det öppna dokumentet till höger."
+    },
+    "list": {
+      "alt": "Vyn List för en mapp, med ändringsdatum, storlek och typ för varje objekt.",
+      "caption": "List: en mapp, med datum, storlekar och typer."
+    },
+    "newSpace": {
+      "alt": "Dialogrutan Create a space med Name, valen för Visibility och Agents.",
+      "caption": "Create a space: ett namn, vem som kan se den och vilka agenter som kan arbeta i den."
+    },
+    "newMenu": {
+      "alt": "Menyn New: Folder, Document, Spreadsheet, Wireframe och Upload.",
+      "caption": "New lägger till en mapp, ett dokument, ett kalkylblad eller en wireframe, eller laddar upp filer."
+    },
+    "archive": {
+      "alt": "Innehållet i ett arkiv visas i en dialogruta, med en knapp för Unarchive.",
+      "caption": "Titta i ett arkiv och packa sedan upp det i en mapp bredvid."
+    },
+    "versions": {
+      "alt": "Version history som jämför en tidigare version av Launch plan med den aktuella.",
+      "caption": "Version history markerar vad som ändrats. Restore as new version återställer en tidigare."
+    },
+    "share": {
+      "alt": "Dialogrutan Share för Launch plan, med en person som kan redigera.",
+      "caption": "Dela från My Documents: välj en person och om hen kan visa eller redigera."
+    },
+    "menu": {
+      "alt": "Menyn för ett dokument: Open, Edit, Get Info, Sharing, Version history, Rename, Move to, Copy link och Delete.",
+      "caption": "Högerklicka på valfritt dokument eller mapp för dess meny."
+    },
+    "select": {
+      "alt": "Markera objekt i en mapp, med två bockade objekt och knapparna Download ZIP, Move to och Delete.",
+      "caption": "Select documents: ladda ner en ZIP, flytta eller ta bort flera samtidigt."
+    },
+    "phoneFolder": {
+      "alt": "En mapp med dokument på en telefon.",
+      "caption": "En mapp på en telefon."
+    },
+    "phoneDocument": {
+      "alt": "Ett dokument öppet på en telefon, med Share link överst och Edit längst ner.",
+      "caption": "Ett dokument på en telefon, med Share link."
+    },
+    "project": {
+      "alt": "Ett projekts Docs, med dess mappar i projektmenyn och en tom mapp redo för filer.",
+      "caption": "Ett projekts Docs: samma mapp som i Dokument, inne i projektet."
+    }
+  }
+}

@@ -46,6 +46,10 @@
           "label": "Agentes con navegador",
           "summary": "Inicia sesión en una cuenta una vez; los agentes trabajan en cualquier web, tenga conector o no."
         },
+        "sharedDocuments": {
+          "label": "Documentos compartidos",
+          "summary": "Documentos, hojas de cálculo y archivos en los que personas y agentes trabajan juntos."
+        },
         "industries": {
           "label": "Sectores",
           "summary": "Salas de escape, restaurantes, arquitectos, constructoras, cervecerías y más."
@@ -95,6 +99,7 @@
       "crm": "CRM y canales de clientes",
       "employees": "Empleados digitales",
       "browsers": "Agentes con navegador",
+      "sharedDocuments": "Documentos compartidos",
       "industries": "Sectores"
     },
     "documentation": {
@@ -142,6 +147,26 @@
       "navLabel": "Agentes con navegador",
       "title": "Agentes que usan un navegador como cualquier otra persona",
       "summary": "Inicia sesión en una cuenta una vez y los agentes trabajan en cualquier web que use tu negocio, tenga conector o no."
+    },
+    "sharedDocuments": {
+      "navLabel": "Documentos compartidos",
+      "title": "Documentos compartidos en los que tus agentes pueden trabajar",
+      "summary": "Un solo lugar para los documentos, hojas de cálculo y archivos de tu equipo, donde los agentes leen y escriben a tu lado con las mismas reglas de acceso."
+    },
+    "documents": {
+      "navLabel": "Documentos",
+      "title": "Documentos",
+      "summary": "Organiza, escribe, comparte y revisa documentos y archivos, con personas y agentes trabajando en ellos juntos."
+    },
+    "spreadsheets": {
+      "navLabel": "Hojas de cálculo",
+      "title": "Hojas de cálculo",
+      "summary": "Crea, importa, edita y exporta hojas de cálculo en las que personas y agentes trabajan a la vez."
+    },
+    "folderSync": {
+      "navLabel": "Sincroniza los documentos con tu ordenador",
+      "title": "Sincroniza los documentos con tu ordenador",
+      "summary": "Guarda una copia de los documentos de tu equipo en una carpeta de tu propio ordenador, al día en los dos sentidos."
     },
     "siteAgents": {
       "navLabel": "Configuración del agente de sitio",

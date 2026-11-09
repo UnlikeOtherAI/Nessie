@@ -1,0 +1,87 @@
+{
+  "intro": "A sincronização de pastas mantém uma cópia dos documentos da sua equipa numa pasta do seu próprio computador. Altere lá um ficheiro e o Nessie recebe a alteração; altere-o no Nessie e a pasta acompanha. Use-a para trabalhar nas suas aplicações habituais, ou para ter os documentos à mão sem ligação.",
+  "sections": {
+    "where": {
+      "title": "Onde encontrar",
+      "items": [
+        "No seu computador: a aplicação <strong>Nessie Computer</strong> → <strong>Documents</strong>.",
+        "No Nessie: <strong>Admin</strong> → <strong>Computers</strong> → o seu computador → <strong>Sync</strong>.",
+        "Nos Documentos, uma nota na parte inferior do ecrã diz <strong>Synced to</strong> o seu computador, ou que a sincronização precisa de si. Carregue nela para abrir a página Sync."
+      ]
+    },
+    "before": {
+      "title": "Antes de começar",
+      "items": [
+        "Instale o Nessie Computer no computador e ligue-o à sua conta. Veja <computers>Configurar o Nessie Computer</computers>.",
+        "O computador tem de ser só seu. A sincronização não é oferecida num computador partilhado com uma equipa."
+      ]
+    },
+    "turnOn": {
+      "title": "Ativar",
+      "steps": [
+        "No Nessie Computer, abra <strong>Documents</strong>.",
+        "Carregue em <strong>Choose folder…</strong> e escolha onde devem ficar os documentos. O Nessie sugere uma pasta Nessie dentro da pasta Documentos.",
+        "Ative <strong>Keep a copy of</strong> os documentos da equipa <strong>on this computer</strong>. Se a pasta já tiver ficheiros, a aplicação pergunta se os deve acrescentar ao Nessie.",
+        "Carregue em <strong>Allow in Nessie</strong>. O Nessie abre a página <strong>Sync</strong> do seu computador, que diz <strong>Waiting for you</strong>.",
+        "Leia o que significa permitir e carregue em <strong>Allow sync on this computer</strong>. A primeira cópia começa; a página mostra <strong>Starting</strong>, depois <strong>Syncing</strong> e por fim <strong>Up to date</strong>."
+      ],
+      "after": [
+        "Permitir faz com que a sincronização atue em seu nome: copia todos os documentos que pode ler nesta equipa, incluindo os sensíveis e os restritos, e escreve as suas alterações de volta com o seu acesso. As cópias no computador não são encriptadas, por isso quem puder usar essa conta do computador pode lê-las."
+      ]
+    },
+    "what": {
+      "title": "O que está na pasta",
+      "items": [
+        "<strong>Pastas</strong> aparecem como pastas, uma para cada espaço e projeto que pode ler, com os seus próprios documentos em My Documents.",
+        "<strong>Ficheiros carregados</strong> mantêm o formato original e sincronizam nos dois sentidos quando pode editá-los.",
+        "<strong>Documentos</strong> tornam-se ficheiros Markdown (.md) e sincronizam nos dois sentidos. Um documento com formatação que um ficheiro Markdown não consegue guardar fica só de leitura no computador.",
+        "<strong>Folhas de cálculo</strong> tornam-se ficheiros .xlsx da última versão guardada e ficam só de leitura no computador. Edite-as no Nessie."
+      ],
+      "after": [
+        "Não são copiados: os documentos próprios dos agentes, os documentos partilhados consigo um a um, os documentos arquivados, as ligações e os atalhos, e os ficheiros com mais de 5 GB. Uma folha de cálculo nova só aparece quando a primeira versão for guardada."
+      ]
+    },
+    "decide": {
+      "title": "Quando a sincronização precisa de si",
+      "text": [
+        "A sincronização resolve a maioria das situações sozinha. Quando não consegue, a página Sync diz <strong>Needs you</strong> e a nota nos Documentos diz que a sincronização precisa de si."
+      ],
+      "items": [
+        "<strong>Needs your decision</strong> — um ficheiro foi alterado nos dois sítios ao mesmo tempo. As duas versões são mantidas. Carregue em <strong>Keep mine</strong>, <strong>Keep Nessie’s</strong> ou <strong>Open document</strong> para ver primeiro.",
+        "<strong>Deletions waiting for you</strong> — muitos ficheiros foram apagados no computador de uma vez. O Nessie guarda-os até escolher <strong>Put the files back</strong> ou <strong>Delete in Nessie too</strong>.",
+        "<strong>Notes from sync</strong> — o que a sincronização resolveu sozinha, como uma edição a um ficheiro só de leitura guardada ao lado. Carregue em <strong>Dismiss</strong> depois de ler uma nota."
+      ],
+      "after": [
+        "O Nessie Computer tem a sua própria lista <strong>Files to check</strong> para as mesmas decisões, e guarda os ficheiros que a sincronização removeu em <strong>Deleted files</strong> durante 30 dias."
+      ]
+    },
+    "stop": {
+      "title": "Pausar ou desligar",
+      "items": [
+        "<strong>Pause</strong> interrompe tudo o que se move entre o Nessie e o computador até carregar em <strong>Resume</strong>.",
+        "<strong>Turn off</strong> interrompe a sincronização. Os ficheiros que já estão no computador continuam lá; nada é apagado."
+      ]
+    },
+    "words": {
+      "title": "O que significam os termos",
+      "items": [
+        "<strong>Up to date</strong> — a pasta corresponde ao Nessie.",
+        "<strong>Syncing</strong> — os ficheiros estão a ser atualizados.",
+        "<strong>Needs you</strong> — algo aguarda a sua decisão.",
+        "<strong>Paused</strong> — foi pausada por si.",
+        "<strong>Stopped</strong> — a sincronização já não pode atuar em seu nome, por exemplo porque o seu acesso mudou. Carregue em <strong>Allow again</strong>.",
+        "<strong>Offline</strong> — o computador não está ligado. As alterações ficam à espera dos dois lados.",
+        "<strong>Folder missing</strong> ou <strong>Disk full</strong> — resolva o problema no computador e a sincronização continua."
+      ]
+    },
+    "good": {
+      "title": "Bom saber",
+      "items": [
+        "A sincronização abrange uma equipa de cada vez, e tudo o que nela pode ler. Não é possível escolher pastas individuais.",
+        "Os ficheiros não podem passar de um espaço para outro na pasta sincronizada. Mova-os no Nessie.",
+        "Os proprietários e administradores da organização conseguem ver que um computador sincroniza e desligá-lo, mas nunca veem os nomes dos ficheiros.",
+        "Para tudo o resto sobre documentos, veja <documents>Documentos</documents>."
+      ]
+    }
+  }
+}

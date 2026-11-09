@@ -46,6 +46,10 @@
           "label": "Agents avec navigateurs",
           "summary": "Connectez un compte une fois ; les agents travaillent sur n’importe quel site web, avec ou sans connecteur."
         },
+        "sharedDocuments": {
+          "label": "Documents partagés",
+          "summary": "Documents, feuilles de calcul et fichiers dans lesquels personnes et agents travaillent ensemble."
+        },
         "industries": {
           "label": "Secteurs",
           "summary": "Salles d’évasion, restaurants, architectes, entrepreneurs du bâtiment, brasseries et bien d’autres."
@@ -95,6 +99,7 @@
       "crm": "CRM et canaux clients",
       "employees": "Employés numériques",
       "browsers": "Agents avec navigateurs",
+      "sharedDocuments": "Documents partagés",
       "industries": "Secteurs"
     },
     "documentation": {
@@ -142,6 +147,26 @@
       "navLabel": "Agents avec navigateurs",
       "title": "Des agents qui utilisent un navigateur comme n’importe qui",
       "summary": "Connectez un compte une fois, et les agents travaillent sur tous les sites web que votre entreprise utilise, avec ou sans connecteur."
+    },
+    "sharedDocuments": {
+      "navLabel": "Documents partagés",
+      "title": "Des documents partagés où vos agents peuvent travailler",
+      "summary": "Un seul endroit pour les documents, feuilles de calcul et fichiers de votre équipe, où les agents lisent et écrivent à vos côtés, avec les mêmes règles d’accès."
+    },
+    "documents": {
+      "navLabel": "Documents",
+      "title": "Documents",
+      "summary": "Organisez, rédigez, partagez et examinez des documents et des fichiers, avec des personnes et des agents qui y travaillent ensemble."
+    },
+    "spreadsheets": {
+      "navLabel": "Feuilles de calcul",
+      "title": "Feuilles de calcul",
+      "summary": "Créez, importez, modifiez et exportez des feuilles de calcul dans lesquelles personnes et agents travaillent en même temps."
+    },
+    "folderSync": {
+      "navLabel": "Synchroniser les documents avec votre ordinateur",
+      "title": "Synchroniser les documents avec votre ordinateur",
+      "summary": "Gardez une copie des documents de votre équipe dans un dossier de votre propre ordinateur, tenue à jour dans les deux sens."
     },
     "siteAgents": {
       "navLabel": "Configuration de l’agent de site",

@@ -1,0 +1,87 @@
+{
+  "intro": "Coinníonn sioncronú fillteáin cóip de cháipéisí do fhoirne i bhfillteán ar do ríomhaire féin. Athraigh comhad ansin agus faigheann Nessie an t-athrú; athraigh i Nessie é agus leanann an fillteán é. Úsáid é chun oibriú i do ghnáthaipeanna, nó chun do chuid cáipéisí a bheith agat gan nasc.",
+  "sections": {
+    "where": {
+      "title": "Cá bhfaighidh tú é",
+      "items": [
+        "Ar do ríomhaire: aip <strong>Nessie Computer</strong> → <strong>Documents</strong>.",
+        "I Nessie: <strong>Admin</strong> → <strong>Computers</strong> → do ríomhaire → <strong>Sync</strong>.",
+        "I Documents, deir nóta ag bun an scáileáin <strong>Synced to</strong> do ríomhaire, nó go dteastaíonn sioncronú uait. Brúigh é chun leathanach Sync a oscailt."
+      ]
+    },
+    "before": {
+      "title": "Sula dtosaíonn tú",
+      "items": [
+        "Suiteáil Nessie Computer ar an ríomhaire agus ceangail le do chuntas é. Féach <computers>Socraigh Nessie Computer</computers>.",
+        "Caithfidh an ríomhaire a bheith leatsa amháin. Ní thairgtear sioncronú ar ríomhaire a roinntear le foireann."
+      ]
+    },
+    "turnOn": {
+      "title": "Cas air é",
+      "steps": [
+        "I Nessie Computer, oscail <strong>Documents</strong>.",
+        "Brúigh <strong>Choose folder…</strong> agus roghnaigh cá gcaithfidh na cáipéisí dul. Molann Nessie fillteán Nessie i bhfillteán Documents do ríomhaire.",
+        "Cas air <strong>Keep a copy of</strong> cáipéisí do fhoirne <strong>on this computer</strong>. Má tá comhaid sa fhillteán cheana féin, fiafraíonn an aip an gcuirfidh tú leo i Nessie iad.",
+        "Brúigh <strong>Allow in Nessie</strong>. Osclaíonn Nessie leathanach <strong>Sync</strong> do ríomhaire, a deir <strong>Waiting for you</strong>.",
+        "Léigh cad a chiallaíonn cead, ansin brúigh <strong>Allow sync on this computer</strong>. Tosaíonn an chéad chóip; taispeánann an leathanach <strong>Starting</strong>, ansin <strong>Syncing</strong>, ansin <strong>Up to date</strong>."
+      ],
+      "after": [
+        "Ligeann cead do shioncronú gníomhú mar tusa: cóipeálann sé gach cáipéis is féidir leat a léamh sa fhoireann seo, a bhfuil íogair nó srianta iad san áireamh, agus scríobhann sé d’athruithe ar ais le do rochtain. Ní ionchódaítear na cóipeanna ar an ríomhaire, mar sin is féidir le duine ar bith a fhéadann cuntas an ríomhaire sin a úsáid iad a léamh."
+      ]
+    },
+    "what": {
+      "title": "Cad atá sa fhillteán",
+      "items": [
+        "<strong>Fillteáin</strong> le feiceáil mar fhillteáin, ceann do gach spás agus tionscadal is féidir leat a léamh, agus do chuid cáipéisí féin faoi My Documents.",
+        "<strong>Comhaid uaslódáilte</strong> coinníonn siad a bhformáid bhunaidh, agus sioncronaíonn siad an dá bhealach nuair is féidir leat iad a chur in eagar.",
+        "<strong>Cáipéisí</strong> bíonn siad ina gcomhaid Markdown (.md) agus sioncronaíonn siad an dá bhealach. Is léite amháin ar an ríomhaire cáipéis a bhfuil formáidiú inti nach féidir le comhad Markdown a choinneáil.",
+        "<strong>Scarbhileoga</strong> bíonn siad ina gcomhaid .xlsx de na leaganacha is déanaí a sábháladh, agus is léite amháin ar an ríomhaire iad. Cuir in eagar iad i Nessie."
+      ],
+      "after": [
+        "Ní chóipeáiltear cáipéisí féin na ngníomhairí, cáipéisí a roinntear leat ceann ar cheann, cáipéisí cartlainne, naisc agus giorrúcháin, ná comhaid thar 5 GB. Ní thaispeántar scarbhileog nua go dtí go sábhálfar a chéad leagan."
+      ]
+    },
+    "decide": {
+      "title": "Nuair a theastaíonn uait ó sioncronú",
+      "text": [
+        "Socraíonn sioncronú an chuid is mó de rudaí leis féin. Nuair nach féidir leis, deir leathanach Sync <strong>Needs you</strong>, agus deir an nóta i Documents go dteastaíonn sioncronú uait."
+      ],
+      "items": [
+        "<strong>Needs your decision</strong> — athraíodh comhad in dhá áit ag an am céanna. Coinnítear an dá leagan. Brúigh <strong>Keep mine</strong>, <strong>Keep Nessie’s</strong> nó <strong>Open document</strong> chun breathnú air ar dtús.",
+        "<strong>Deletions waiting for you</strong> — scriosadh go leor comhad ar an ríomhaire ag an am céanna. Coinníonn Nessie iad go dtí go roghnaíonn tú <strong>Put the files back</strong> nó <strong>Delete in Nessie too</strong>.",
+        "<strong>Notes from sync</strong> — an rud a shocraigh sioncronú leis féin, mar shampla athrú ar chomhad inléite amháin a coinníodh in aice leis. Brúigh <strong>Dismiss</strong> nuair a bheidh ceann léite agat."
+      ],
+      "after": [
+        "Tá liosta <strong>Files to check</strong> ag Nessie Computer féin do na cinntí céanna, agus coinníonn sé comhaid a bhain sioncronú faoi <strong>Deleted files</strong> ar feadh 30 lá."
+      ]
+    },
+    "stop": {
+      "title": "Cuir ar sos é nó múch é",
+      "items": [
+        "<strong>Pause</strong> stopann gach rud ag bogadh idir Nessie agus an ríomhaire go dtí go mbrúnn tú <strong>Resume</strong>.",
+        "<strong>Turn off</strong> stopann sioncronú. Fanann na comhaid atá ar an ríomhaire ansin; ní scriosfar aon rud."
+      ]
+    },
+    "words": {
+      "title": "Cad a chiallaíonn na focail",
+      "items": [
+        "<strong>Up to date</strong> — tá an fillteán ag teacht le Nessie.",
+        "<strong>Syncing</strong> — tá comhaid á dtabhairt cothrom le dáta.",
+        "<strong>Needs you</strong> — tá rud éigin ag fanacht le do chinneadh.",
+        "<strong>Paused</strong> — chuir tú ar sos é.",
+        "<strong>Stopped</strong> — ní féidir le sioncronú gníomhú duit a thuilleadh, mar shampla mar athraigh do rochtain. Brúigh <strong>Allow again</strong>.",
+        "<strong>Offline</strong> — níl an ríomhaire ceangailte. Fanann athruithe ar an dá thaobh.",
+        "<strong>Folder missing</strong> nó <strong>Disk full</strong> — socraigh ar an ríomhaire é agus leanann an sioncronú ar aghaidh."
+      ]
+    },
+    "good": {
+      "title": "Rud le bheith ar an eolas",
+      "items": [
+        "Clúdaíonn sioncronú foireann amháin ag an am, agus gach rud is féidir leat a léamh inti. Ní féidir leat fillteáin aonair a roghnú.",
+        "Ní féidir comhaid a bhogadh idir spásanna sa fhillteán sioncronaithe. Bog iad i Nessie ina ionad.",
+        "Is féidir le húinéirí agus riarthóirí eagraíochta a fheiceáil go sioncronaíonn ríomhaire agus é a mhúchadh, ach ní fheiceann siad ainmneacha comhad riamh.",
+        "Maidir le gach rud eile faoi cháipéisí, féach <documents>Documents</documents>."
+      ]
+    }
+  }
+}

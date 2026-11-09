@@ -1,0 +1,318 @@
+{
+  "intro": "Dokumentit on paikka, johon tiimisi tallentaa kirjoittamansa asiat: suunnitelmat, muistiinpanot, taulukot, wireframe-luonnokset ja jokainen lataamasi tiedosto. Ihmiset ja agentit työskentelevät samoissa dokumenteissa samoilla käyttöoikeuksilla, ja jokainen muutos tallentuu versiona, johon voit palata.",
+  "sections": {
+    "find": {
+      "title": "Mistä sen löydät",
+      "items": [
+        "Vasemmassa reunapalkissa oleva <strong>Docs</strong> avaa Dokumentit tiimille, jossa olet. Puhelimessa se on alareunan palkissa oleva <strong>Docs</strong>.",
+        "Projektin dokumentit löytyvät myös projektista: avaa <strong>Projects</strong>, valitse projekti ja avaa <strong>Docs</strong>.",
+        "Agentin omat dokumentit ovat Dokumenteissa kohdassa <strong>Agents</strong>.",
+        "Jos joku lähettää sinulle linkin dokumenttiin, linkki avaa sen suoraan, jos sinulla on oikeus nähdä se."
+      ]
+    },
+    "before": {
+      "title": "Ennen kuin aloitat",
+      "text": [
+        "Mitään ei tarvitse ottaa käyttöön. Jokaisella henkilöllä on alusta asti <strong>My Documents</strong>, ja jokaisella projektilla on oma kansio. Näet vain sen tiimin dokumentit, jossa olet; vaihda tiimiä nähdäksesi toisen tiimin dokumentit."
+      ]
+    },
+    "browse": {
+      "title": "Selaa dokumenttejasi",
+      "text": [
+        "Vasen sarake listaa paikat, joissa dokumentit sijaitsevat. Kun avaat jonkin, sen kansiot ja dokumentit näkyvät sen vieressä. Valitse, miten ne näet, työkalupalkin <strong>View</strong>-valinnalla:"
+      ],
+      "items": [
+        "<strong>Columns</strong> — jokainen kansio avautuu uuteen sarakkeeseen oikealle, joten näet aina, mistä tulit.",
+        "<strong>Tree</strong> — jokainen kansio yhdessä puussa vasemmalla, avoin dokumentti vieressä.",
+        "<strong>List</strong> — yksi kansio kerrallaan, ja jokaisen kohteen muokkauspäivä, koko ja tyyppi näkyvät."
+      ],
+      "after": [
+        "<strong>Sort</strong> järjestää kansion nimen, muokkauspäivän, luontipäivän, koon tai tyypin mukaan. Alareunan palkki laskee kansion sisällön ja kertoo, kuinka suuri osa organisaatiosi tallennustilasta on käytössä."
+      ]
+    },
+    "places": {
+      "title": "Latest, Shared with me, My Documents, Agents ja tilat",
+      "items": [
+        "<strong>Latest</strong> — mitä sinä ja tiimisi muokkasitte viimeksi, uusimmat ensin.",
+        "<strong>Shared with me</strong> — dokumentit, jotka muut ovat jakaneet sinulle suoraan. Viereinen luku laskee ne.",
+        "<strong>My Documents</strong> — omat dokumenttisi. Näet ne vain sinä ja ne, joiden kanssa jaat ne.",
+        "<strong>Projects</strong> — yksi kansio jokaiselle projektille, johon kuulut. Kaikki projektissa näkevät sen.",
+        "<strong>Agents</strong> — dokumentit, joita kukin agentti ylläpitää. Ihmiset, jotka näkevät agentin, voivat lukea ne.",
+        "<strong>Spaces</strong> — ryhmän yhteiset kansiot, esimerkiksi yhtiön kaikille yhteinen kansio."
+      ]
+    },
+    "spaces": {
+      "title": "Luo tila",
+      "text": [
+        "Tila on yhteinen kansio omilla käyttöoikeuksillaan. Käytä sitä dokumenteille, jotka kuuluvat ryhmälle eivätkä yhdelle projektille tai yhdelle henkilölle."
+      ],
+      "steps": [
+        "Avaa Dokumentit ja valitse <strong>New</strong> → <strong>Space…</strong>, tai paina <strong>+</strong>-painiketta puussa <strong>Spaces</strong>-kohdan vieressä.",
+        "Kirjoita <strong>Name</strong>-kenttään nimi.",
+        "Valitse <strong>Visibility</strong>. <strong>Organisation</strong> avaa tilan kaikille tiimissä, ja <strong>Project</strong> kaikille yhdessä projektissa. <strong>Private</strong>-, <strong>Team</strong>- ja <strong>Channel</strong>-tilat ovat auki vain niille ihmisille ja agenteille, jotka lisäät.",
+        "Rastita ne <strong>Agents</strong>, jotka saavat lukea ja kirjoittaa siinä.",
+        "Paina <strong>Create space</strong>."
+      ]
+    },
+    "spaceSettings": {
+      "title": "Muuta tilan jäseniä",
+      "text": [
+        "Avaa tila ja paina <strong>Sharing &amp; settings</strong> (työkalupalkin säätimien kuvakepainike) tai valitse <strong>Sharing &amp; settings…</strong> sen valikosta. Siellä voit muuttaa nimeä, kuvausta ja näkyvyyttä, lisätä tai poistaa kohtia <strong>People with access</strong> ja <strong>Agents with access</strong> sekä kytkeä päälle <strong>Restrict editing</strong>, jolloin vain luettelemasi ihmiset voivat muuttaa mitään. Muut voivat silti lukea. Jokainen muutos tallentuu heti, kun teet sen."
+      ]
+    },
+    "create": {
+      "title": "Luo dokumentti, taulukko tai wireframe",
+      "steps": [
+        "Avaa kansio, johon sen pitää tulla.",
+        "Paina <strong>New</strong> ja valitse <strong>Folder</strong>, <strong>Document</strong>, <strong>Spreadsheet</strong>, <strong>Wireframe</strong> tai <strong>Upload…</strong>.",
+        "Kirjoita otsikko. Uusi dokumentti avautuu muokkausnäkymään; taulukko tai wireframe avautuu valmiina käytettäväksi."
+      ],
+      "after": [
+        "Kun napsautat kansion tyhjää kohtaa hiiren oikealla, sama valinta aukeaa. Tyhjässä kansiossa on myös painikkeet jokaiselle niistä."
+      ]
+    },
+    "write": {
+      "title": "Kirjoita ja julkaise dokumentti",
+      "steps": [
+        "Avaa dokumentti ja paina <strong>Edit</strong>.",
+        "Kirjoita. Otsikot, luettelot, taulukot, linkit ja kuvat toimivat, ja muutokset tallentuvat kirjoittaessasi.",
+        "Paina <strong>Publish</strong>, kun dokumentti on valmis muille, tai pidä se luonnoksena. Lopeta muokkaus painamalla <strong>Done</strong>."
+      ],
+      "items": [
+        "<strong>Luonnokset.</strong> Dokumentti, jonka merkintä on <strong>Draft</strong>, ei ole vielä julkaistu. Haku löytää sen vasta julkaisun jälkeen.",
+        "<strong>Tunnisteet.</strong> Kirjoita tunnisteet tekstin alle; pilkku tai välilyönti muuttaa jokaisen tunnisteeksi, jolla dokumentteja voi etsiä.",
+        "<strong>Linkit dokumenttien välillä.</strong> Kirjoita <strong>[[</strong> ja otsikon alku linkittääksesi toisen dokumentin. Jos sitä ei ole vielä olemassa, Nessie tarjoutuu luomaan sen. Dokumentti listaa dokumentit, jotka linkittävät siihen, kohdassa <strong>Linked from</strong>.",
+        "<strong>Liitteet.</strong> Dokumentin alareunan <strong>Add attachment</strong> lisää tiedoston dokumenttiin laittamatta sitä kansioon.",
+        "<strong>Assistant.</strong> Oikeassa yläkulmassa oleva <strong>Assistant</strong>-painike avaa agentin dokumentin viereen. Agentti lukee dokumentin, jolla olet, ja voi muokata sitä puolestasi samoja Edit- ja tallennustoimintoja käyttäen, joita sinäkin käytät."
+      ]
+    },
+    "files": {
+      "title": "Lataa tiedostoja ja avaa ne",
+      "steps": [
+        "Avaa kansio ja valitse <strong>New</strong> → <strong>Upload…</strong>, tai vedä tiedostoja tietokoneeltasi kansioon.",
+        "Seuraa latauksen edistymistä kansion alareunassa. Voit ladata kerralla enintään 500 tiedostoa ja 5 GB."
+      ],
+      "items": [
+        "<strong>Esikatselut.</strong> PDF-tiedostot, kuvat, video, ääni ja tekstitiedostot avautuvat Dokumenteissa. Office-tiedostot, kirjat ja muut pitkät tiedostot avautuvat luettavana, haettavana tekstiesikatseluna; lataa tiedosto, jos haluat sen alkuperäisen asettelun.",
+        "<strong>Taulukkotiedostot.</strong> Ladattu .xlsx-, .csv- tai .tsv-tiedosto muuttuu tässä muokattavaksi taulukoksi. Katso <spreadsheets>Taulukkolaskennat</spreadsheets>.",
+        "<strong>Tekstitiedostot.</strong> Markdown-, HTML- ja tekstitiedostoja voi muokata paikan päällä: <strong>Edit Markdown</strong>, <strong>Edit HTML</strong> tai <strong>Edit text file</strong>.",
+        "<strong>Tiedoston uusi versio.</strong> Valitse tiedoston valikosta <strong>Upload new version…</strong>. Vanhemmat versiot säilyvät sen historiassa.",
+        "<strong>Arkistot.</strong> .zip- tai muu arkisto näyttää sisältönsä valinnalla <strong>View archive contents</strong>. <strong>Unarchive</strong> sijoittaa sisällön uuteen kansioon sen viereen."
+      ],
+      "after": [
+        "Haku lukee ladattujen tiedostojen tekstin. Tiedoston <strong>Get Info</strong> kertoo, onko se jo <strong>Searchable</strong>, ja jos ei ole, miksi — esimerkiksi luonnos, kuva ilman tekstiä tai liian suuri tiedosto luettavaksi."
+      ]
+    },
+    "wireframes": {
+      "title": "Wireframet",
+      "text": [
+        "Wireframe on klikattava luonnos verkkosivusta tai sovelluksesta: sivut, joiden välillä voi klikata, piirrettynä <strong>Cards</strong>- tai <strong>Lines</strong>-muodossa. Valitse <strong>New</strong> → <strong>Wireframe</strong>, paina <strong>Edit with agent</strong> ja kerro, mitä muutetaan. Agentti muokkaa sitä keskustelussa, jonka vain sinä näet, ja jokainen, joka avaa wireframen, näkee tallennetun tuloksen. <strong>Download .wf.zip</strong> vie sen tiedostoksi, ja kun lataat sen takaisin, siitä tulee muokattava wireframe."
+      ]
+    },
+    "versions": {
+      "title": "Palaa aiempaan versioon",
+      "steps": [
+        "Avaa dokumentin valikko ja valitse <strong>Version history</strong>, tai paina avoimen dokumentin alareunan kellopainiketta.",
+        "Valitse versio. Kaksi saraketta näyttävät, mitä se sanoi ja mitä dokumentti sanoo nyt, ja erot on merkitty.",
+        "Palauta se painamalla <strong>Restore as new version</strong>. Nykyinen teksti säilyy myös historiassa, joten mitään ei katoa."
+      ],
+      "after": [
+        "<strong>Name this version…</strong> dokumentin muokkausvalikossa antaa nykyiselle versiolle nimen, jotta luettelo on järkevä vielä kuukauden päästäkin. Tiedoston historiasta voit ladata minkä tahansa aiemman version."
+      ]
+    },
+    "comments": {
+      "title": "Kommentit ja muistiinpanot",
+      "items": [
+        "<strong>Comments</strong> ovat dokumentin alla. Kirjoita kohtaan <strong>Add a comment…</strong>, vastaa, reagoi ja paina <strong>Resolve</strong>, kun ketju on valmis; <strong>Reopen</strong> avaa sen uudelleen.",
+        "<strong>Notes</strong> kuuluvat tiettyyn tekstikohtaan. Valitse tekstiä ja paina <strong>Add note</strong>; kohta pysyy korostettuna. Jos joku poistaa tekstin myöhemmin, muistiinpano jää luetteloon merkittynä orvoksi."
+      ],
+      "after": [
+        "Agentit lukevat kommentit ja muistiinpanot ja voivat kirjoittaa niitä, joten voit jättää agentille muistiinpanon juuri siihen lauseeseen, jonka tarkoitat."
+      ]
+    },
+    "sharing": {
+      "title": "Kuka näkee mitä",
+      "text": [
+        "Se, missä dokumentti sijaitsee, määrää, kuka sen näkee. Avaa <strong>Get Info</strong> tai valitse valikosta <strong>Sharing…</strong>, niin näet vastauksen minkä tahansa dokumentin kohdalla selkeästi sanottuna."
+      ],
+      "items": [
+        "<strong>My Documents</strong> — vain sinä ja ne, joiden kanssa jaat dokumentin.",
+        "<strong>Projektin dokumentit</strong> — kaikki projektissa. Jos haluat muuttaa, keitä ne koskevat, muuta projektin jäseniä; erillistä jakamista ei ole.",
+        "<strong>Tila</strong> — ne ihmiset, joille sen näkyvyys ja asetukset sallivat pääsyn.",
+        "<strong>Agentin dokumentit</strong> — ihmiset, jotka voivat nähdä kyseisen agentin."
+      ]
+    },
+    "share": {
+      "title": "Jaa dokumentti kohdasta My Documents",
+      "steps": [
+        "Napsauta dokumenttia, tiedostoa tai kansiota hiiren oikealla ja valitse <strong>Sharing…</strong>.",
+        "Valitse henkilö kentästä <strong>Add a person…</strong>.",
+        "Valitse <strong>Can view</strong>, jos haluat antaa lukemis- ja latausoikeuden, tai <strong>Can edit</strong>, jos hänen pitää saada muokata myös.",
+        "Paina <strong>Done</strong>. Hän näkee dokumentin heti kohdassa <strong>Shared with me</strong>; kenenkään ei tarvitse hyväksyä sitä."
+      ],
+      "after": [
+        "Henkilö, jolla on muokkausoikeus dokumenttiisi, ei silti voi jakaa, siirtää, julkaista tai poistaa sitä. Hänen muutoksensa tallentuvat versioina hänen nimellään, ja sinä julkaiset ne. Kansion jakaminen jakaa kaiken siinä olevan, myös myöhemmin lisättävän. Jaetut dokumentit eivät näy toisen henkilön haussa."
+      ]
+    },
+    "links": {
+      "title": "Lähetä linkki",
+      "text": [
+        "<strong>Copy link</strong> dokumentin valikossa kopioi sen osoitteen. <strong>Share link</strong> avoimen dokumentin yläreunassa tekee saman, ja puhelimella se avaa puhelimen oman jakovalikon. Linkki ei koskaan anna pääsyä: dokumentin voi avata vain henkilö, jolla on jo oikeus nähdä se."
+      ]
+    },
+    "organise": {
+      "title": "Nimeä uudelleen, siirrä ja poista",
+      "text": [
+        "Napsauta mitä tahansa dokumenttia tai kansiota hiiren oikealla — tai paina sen <strong>⋯</strong>-painiketta, tai pidä sitä painettuna kosketusnäytöllä — nähdäksesi sen valikon."
+      ],
+      "items": [
+        "<strong>Rename</strong> (F2) muuttaa nimen paikan päällä.",
+        "<strong>Move to…</strong> avaa kansionvalitsimen. Voit myös vetää kohteita kansion päälle. Jos siirto muuttaisi sitä, kuka näkee kohteen, Nessie kertoo, ketkä näkevät sen siirron jälkeen, ja kysyy ensin.",
+        "<strong>Delete</strong> kysyy kerran yhdeltä dokumentilta tai pieneltä kansiolta. Kun poistetaan kansio, jonka sisällä on enemmän, tai useita kohteita kerralla, kysytään toisen kerran, koska silloin kaikki sisältö poistuu kaikilta. Poistamista ei voi perua."
+      ]
+    },
+    "bulk": {
+      "title": "Lataa, siirrä tai poista useita kerralla",
+      "steps": [
+        "Avaa kansio ja paina <strong>Select documents</strong>.",
+        "Rastita haluamasi kohteet tai valitse <strong>Select all</strong>.",
+        "Paina <strong>Download ZIP</strong>, <strong>Move to…</strong> tai <strong>Delete</strong>."
+      ],
+      "after": [
+        "ZIP-tiedostoon mahtuu enintään 500 kohdetta ja 60 MiB. Kansiot tulevat mukaan kaikkine sisältöineen, jonka voit nähdä. Dokumentit tulevat Markdown- tai HTML-muodossa, taulukot .xlsx-muodossa, wireframet .wf.zip-muodossa ja tiedostot alkuperäisessä muodossaan. Jos yhden kohteen siirto tai poisto epäonnistuu, muut pysyvät tehtyinä, ja loput voit yrittää uudelleen."
+      ]
+    },
+    "phone": {
+      "title": "Puhelimella",
+      "text": [
+        "Dokumentit toimii puhelimella samalla tavalla. Kansiot avautuvat yksi kerrallaan; <strong>New</strong> → <strong>Upload…</strong> lisää puhelimen kuvat ja tiedostot kansioon, jossa olet, ja <strong>Share link</strong> lähettää dokumentin puhelimen jakovalikon kautta."
+      ]
+    },
+    "project": {
+      "title": "Projektin dokumentit",
+      "text": [
+        "Jokaisella projektilla on oma dokumenttikansio. Se näkyy projektissa kohdassa <strong>Docs</strong> ja Dokumenteissa kohdassa <strong>Projects</strong>. Kyseessä on sama kansio molemmissa paikoissa. Kaikki projektissa voivat lukea ja kirjoittaa siihen, ja samoin projektissa työskentelevät agentit."
+      ]
+    },
+    "agents": {
+      "title": "Agentit ja dokumentit",
+      "text": [
+        "Agentit käyttävät Dokumentteja samoin kuin ihmiset, eivätkä koskaan näe enempää kuin saavat: agentti lukee tilaa vain silloin, kun tilan näkyvyys tai asetukset sallivat sen."
+      ]
+    },
+    "agentsRead": {
+      "title": "Pyydä agenttia lukemaan tai kirjoittamaan",
+      "text": [
+        "Pyydä agenttia keskustelussa etsimään, lukemaan, tiivistämään tai kirjoittamaan dokumentti. Se etsii dokumentit, joita sillä on oikeus lukea, avaa ne ja vastaa niiden perusteella. Kun se kirjoittaa uutta dokumenttia, ikkuna näyttää tekstin ilmestyvän agentin kirjoittaessa; paina <strong>Hide</strong>, jos haluat jatkaa työskentelyä sen valmistuessa, tai <strong>Stop — nothing is saved</strong> peruaksesi. Kun dokumentti on tallennettu, <strong>Open document</strong> vie sinut siihen."
+      ]
+    },
+    "agentsReview": {
+      "title": "Tarkista, mitä agentti muutti",
+      "text": [
+        "Agentin laatima dokumentti on merkitty <strong>Agent draft</strong>-merkinnällä, ja kansion työkalupalkki näyttää <strong>Needs review</strong> -määrän, joka odottaa sinua. Avaa dokumentti ja paina <strong>Review changes</strong> nähdäksesi muutokset, <strong>Request changes</strong> kertoaksesi agentille kommentissa tai <strong>Publish</strong>. Jokainen agentin tekemä muokkaus on versio, joten aiemman voi aina palauttaa."
+      ]
+    },
+    "agentsLive": {
+      "title": "Katso, kuka on dokumentissa",
+      "text": [
+        "Kun muut — ihmiset tai agentit — ovat avanneet saman dokumentin tai taulukon, heidän kuvansa näkyvät yläreunassa ja heidän kohtansa tekstissä on merkitty. Vie hiiri kuvan päälle nähdäksesi, missä he ovat."
+      ]
+    },
+    "triggers": {
+      "title": "Kerro agentille, kun dokumentti muuttuu",
+      "text": [
+        "Agentti voi tarkistaa projektin dokumentit aina, kun joku tallentaa ne — tarkistaen sopimuksen, päivittäen yhteenvedon tai kertoen kanavalle, mitä muuttui."
+      ],
+      "steps": [
+        "Projektin Docs -kohdassa tai tilassa, jonka kaikki organisaatiossa näkevät, napsauta kansiota, dokumenttia tai tiedostoa hiiren oikealla ja valitse <strong>Tell an agent when this changes…</strong>.",
+        "Valitse agentti ja kanava, johon se raportoi.",
+        "Valitse, mikä herättää sen: dokumentit, tiedostot tai molemmat, <strong>Every save</strong> -tallennuksella tai vain <strong>A publish</strong> -julkaisulla.",
+        "Aseta <strong>Quiet window</strong>: kuinka kauan agentti odottaa ensimmäisen tallennuksen jälkeen, jotta muokkausten sarja muuttuu yhdeksi tarkistukseksi.",
+        "Kirjoita agentin <strong>Instructions</strong> ja tallenna."
+      ],
+      "after": [
+        "Dokumentissa näkyy sitten <strong>Sent to</strong> -kohta agentille tarkistusta varten ja <strong>Reviewed by</strong> sen jälkeen, kun se on katsonut. <strong>Open review thread</strong> valikossa avaa keskustelun. Voit keskeyttää tai muuttaa sitä kohdassa <strong>Admin</strong> → <strong>Automations</strong>. Agentti ei koskaan herää omiin muokkauksiinsa, eikä taulukot herätä sitä."
+      ]
+    },
+    "sync": {
+      "title": "Pidä kopio tietokoneellasi",
+      "text": [
+        "Nessie Computer -sovelluksella kansio tietokoneellasi voi pitää kopion tiimisi dokumenteista, joka pysyy ajan tasalla molempiin suuntiin. Katso <folderSync>Synkronoi dokumentit tietokoneellesi</folderSync>."
+      ]
+    },
+    "words": {
+      "title": "Mitä sanat tarkoittavat",
+      "items": [
+        "<strong>Draft</strong> — ei vielä julkaistu. Haku löytää sen, kun se on julkaistu.",
+        "<strong>Agent draft</strong> — agentti kirjoitti tai muutti sitä, eikä ihminen ole vielä tarkistanut sitä.",
+        "<strong>Needs review</strong> — tämän kansion agenttiluonnokset, jotka odottavat sinua.",
+        "<strong>Searchable</strong> — haku löytää sen. <strong>Indexing…</strong> tarkoittaa, että sitä luetaan; <strong>Not indexed</strong> kertoo, miksi sitä ei löydetä.",
+        "<strong>Can view</strong> / <strong>Can edit</strong> — mitä jaettu henkilö saa tehdä.",
+        "<strong>Synced to</strong> — näistä dokumenteista pidetään kopio tietokoneella."
+      ]
+    },
+    "good": {
+      "title": "Hyvä tietää",
+      "items": [
+        "Dokumentit kuuluvat yhdelle tiimille. Mitään muun tiimin sisältöä ei näy täällä, ei edes organisaation omistajille ja ylläpitäjille.",
+        "Poistettua dokumenttia ei voi palauttaa. Arkistoitu dokumentti on poistunut kansiostaan, mutta sen versiot säilytetään.",
+        "Agentit noudattavat samoja käyttöoikeuksia kuin ihmiset. Agentti, jolla ei ole lupaa tilaan, ei voi lukea sen sisältöä, kuka tahansa sitä pyytäisikin.",
+        "Yhdistetyt tekoälysovellukset, kuten ChatGPT ja Claude, voivat lukea ja muokata dokumenttejasi sinun puolestasi. Katso <connect>Yhdistä ChatGPT ja Claude</connect>."
+      ]
+    }
+  },
+  "figures": {
+    "columns": {
+      "alt": "Dokumentit Columns-näkymässä: Browse, My Documents ja Spring menu -käynnistyskansio vierekkäin.",
+      "caption": "Columns: jokainen kansio avautuu sen viereen, josta tulit."
+    },
+    "tree": {
+      "alt": "Dokumentit Tree-näkymässä, Launch plan -dokumentti auki kansiopuun vieressä.",
+      "caption": "Tree: jokainen kansio vasemmalla, avoin dokumentti oikealla."
+    },
+    "list": {
+      "alt": "Kansion List-näkymä, jossa jokaisen kohteen muokkauspäivä, koko ja tyyppi näkyvät.",
+      "caption": "List: yksi kansio, päivämäärät, koot ja tyypit."
+    },
+    "newSpace": {
+      "alt": "Create a space -ikkuna, jossa ovat Name, näkyvyysvaihtoehdot ja Agents.",
+      "caption": "Create a space: nimi, se, kuka voi nähdä tilan, ja mitkä agentit voivat työskennellä siinä."
+    },
+    "newMenu": {
+      "alt": "New-valikko: Folder, Document, Spreadsheet, Wireframe ja Upload.",
+      "caption": "New lisää kansion, dokumentin, taulukon tai wireframen tai lataa tiedostoja."
+    },
+    "archive": {
+      "alt": "Arkiston sisältö luetteloituna ikkunassa, ja Unarchive-painike.",
+      "caption": "Katso arkiston sisältö ja pura se uuteen kansioon sen viereen."
+    },
+    "versions": {
+      "alt": "Version history vertaa Launch planin aiempaa versiota nykyiseen.",
+      "caption": "Version history merkitsee muutokset. Restore as new version palauttaa aiemman version."
+    },
+    "share": {
+      "alt": "Launch planin Share-ikkuna, jossa yksi henkilö voi muokata.",
+      "caption": "Jaa My Documents -kohdasta: valitse henkilö ja se, saako hän katsoa vai muokata."
+    },
+    "menu": {
+      "alt": "Dokumentin valikko: Open, Edit, Get Info, Sharing, Version history, Rename, Move to, Copy link ja Delete.",
+      "caption": "Napsauta mitä tahansa dokumenttia tai kansiota hiiren oikealla nähdäksesi valikon."
+    },
+    "select": {
+      "alt": "Kansion kohteita valittuna: kaksi rastitettua kohdetta ja painikkeet Download ZIP, Move to ja Delete.",
+      "caption": "Select documents: lataa ZIP, siirrä tai poista useita kerralla."
+    },
+    "phoneFolder": {
+      "alt": "Kansio dokumentteja puhelimella.",
+      "caption": "Kansio puhelimella."
+    },
+    "phoneDocument": {
+      "alt": "Dokumentti auki puhelimella, Share link yläreunassa ja Edit alareunassa.",
+      "caption": "Dokumentti puhelimella, Share link -painikkeella."
+    },
+    "project": {
+      "alt": "Projektin Docs, kansiot projektin valikossa ja tyhjä kansio tiedostoja varten.",
+      "caption": "Projektin dokumentit: sama kansio kuin Dokumenteissa, projektin sisällä."
+    }
+  }
+}

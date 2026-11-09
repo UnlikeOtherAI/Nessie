@@ -1,0 +1,87 @@
+{
+  "intro": "Kaustade sünkroonimine hoiab koopiat teie meeskonna dokumentidest kaustas teie enda arvutis. Muutke seal faili ja Nessie saab muudatuse; muutke seda Nessies ja kaust järgib. Kasutage seda oma tavaliste rakenduste kaudu töötamiseks või selleks, et hoida dokumendid käeulatuses ka ilma ühenduseta.",
+  "sections": {
+    "where": {
+      "title": "Kust seda leida",
+      "items": [
+        "Arvutis: rakendus <strong>Nessie Computer</strong> → <strong>Documents</strong>.",
+        "Nessies: <strong>Admin</strong> → <strong>Computers</strong> → teie arvuti → <strong>Sync</strong>.",
+        "Dokumentides ütleb märkus ekraani all, et <strong>Synced to</strong> teie arvuti, või et sünkroonimine vajab teid. Vajutage seda, et avada sünkroonimise leht."
+      ]
+    },
+    "before": {
+      "title": "Enne alustamist",
+      "items": [
+        "Paigaldage arvutisse Nessie Computer ja ühendage see oma kontoga. Vt <computers>Nessie Computeri seadistamine</computers>.",
+        "Arvuti peab olema ainult teie oma. Sünkroonimine ei ole saadaval arvutis, mida jagatakse meeskonnaga."
+      ]
+    },
+    "turnOn": {
+      "title": "Lülitage sisse",
+      "steps": [
+        "Avage rakenduses Nessie Computer <strong>Documents</strong>.",
+        "Vajutage <strong>Choose folder…</strong> ja valige, kuhu dokumendid peaksid minema. Nessie soovitab Nessie kausta teie dokumentide kaustas.",
+        "Lülitage sisse <strong>Keep a copy of</strong> ja teie meeskonna dokumendid <strong>on this computer</strong>. Kui kaustas on juba faile, küsib rakendus, kas need lisada Nessiesse.",
+        "Vajutage <strong>Allow in Nessie</strong>. Nessie avab teie arvuti lehe <strong>Sync</strong>, kus on <strong>Waiting for you</strong>.",
+        "Lugege, mida lubamine tähendab, ja vajutage <strong>Allow sync on this computer</strong>. Esimene koopia algab; leht näitab <strong>Starting</strong>, seejärel <strong>Syncing</strong> ja lõpuks <strong>Up to date</strong>."
+      ],
+      "after": [
+        "Lubamine laseb sünkroonimisel tegutseda teie nimel: see kopeerib iga dokumendi, mida te selles meeskonnas lugeda saate, sealhulgas tundlikud ja piiratud dokumendid, ning kirjutab teie muudatused tagasi teie juurdepääsuga. Arvutis olevad koopiad ei ole krüpteeritud, seega võib neid lugeda igaüks, kes saab sellele arvutikontole juurde."
+      ]
+    },
+    "what": {
+      "title": "Mis kaustas on",
+      "items": [
+        "<strong>Kaustad</strong> ilmuvad kaustadena, iga ruumi ja projekti kohta, mida saate lugeda, ning teie enda dokumendid jaotises My Documents.",
+        "<strong>Üleslaaditud failid</strong> säilitavad oma algse vormingu ja sünkroonivad mõlemas suunas, kui saate neid muuta.",
+        "<strong>Dokumendid</strong> muutuvad Markdown-failideks (.md) ja sünkroonivad mõlemas suunas. Dokument, mille vormingut Markdown-fail ei mahuta, on arvutis ainult lugemiseks.",
+        "<strong>Tabelid</strong> muutuvad .xlsx-failideks oma viimasest salvestatud versioonist ja on arvutis ainult lugemiseks. Muutke neid Nessies."
+      ],
+      "after": [
+        "Ei kopeerita: agendite enda dokumente, dokumente, mis on teiega jagatud ükshaaval, arhiveeritud dokumente, linke ja otseteid ning üle 5 GB suuruseid faile. Täiesti uus tabel ilmub kausta alles pärast esimese versiooni salvestamist."
+      ]
+    },
+    "decide": {
+      "title": "Millal sünkroonimine vajab teid",
+      "text": [
+        "Sünkroonimine lahendab enamiku asju iseseisvalt. Kui ei suuda, ütleb sünkroonimise leht <strong>Needs you</strong> ja märkus dokumentides ütleb, et sünkroonimine vajab teid."
+      ],
+      "items": [
+        "<strong>Needs your decision</strong> — fail on muutunud mõlemas kohas korraga. Mõlemad versioonid säilitatakse. Vajutage <strong>Keep mine</strong>, <strong>Keep Nessie’s</strong> või <strong>Open document</strong>, et enne vaadata.",
+        "<strong>Deletions waiting for you</strong> — paljud failid kustutati arvutis korraga. Nessie hoiab neid, kuni valite <strong>Put the files back</strong> või <strong>Delete in Nessie too</strong>.",
+        "<strong>Notes from sync</strong> — mida sünkroonimine ise lahendas, näiteks muudatus kõrvale jäetud ainult lugemiseks failis. Vajutage <strong>Dismiss</strong>, kui olete ühe läbi lugenud."
+      ],
+      "after": [
+        "Nessie Computeril on samade otsuste jaoks oma loend <strong>Files to check</strong>. Failid, mida sünkroonimine eemaldas, hoitakse jaotises <strong>Deleted files</strong> 30 päeva."
+      ]
+    },
+    "stop": {
+      "title": "Peatage või lülitage välja",
+      "items": [
+        "<strong>Pause</strong> peatab kõik liikumise Nessie ja arvuti vahel, kuni vajutate <strong>Resume</strong>.",
+        "<strong>Turn off</strong> lõpetab sünkroonimise. Arvutis juba olevad failid jäävad sinna; midagi ei kustutata."
+      ]
+    },
+    "words": {
+      "title": "Mida sõnad tähendavad",
+      "items": [
+        "<strong>Up to date</strong> — kaust vastab Nessiele.",
+        "<strong>Syncing</strong> — faile viiakse ajakohasteks.",
+        "<strong>Needs you</strong> — miski ootab teie otsust.",
+        "<strong>Paused</strong> — te peatasite sünkroonimise.",
+        "<strong>Stopped</strong> — sünkroonimine ei saa enam teie nimel tegutseda, näiteks seetõttu, et teie juurdepääs muutus. Vajutage <strong>Allow again</strong>.",
+        "<strong>Offline</strong> — arvuti pole ühendatud. Muudatused ootavad mõlemal pool.",
+        "<strong>Folder missing</strong> või <strong>Disk full</strong> — parandage see arvutis ja sünkroonimine jätkub."
+      ]
+    },
+    "good": {
+      "title": "Hea teada",
+      "items": [
+        "Sünkroonimine käib korraga ühes meeskonnas ja kõigis selles, mida saate lugeda. Üksikuid kaustu valida ei saa.",
+        "Faile ei saa sünkroonitud kaustas ruumide vahel liigutada. Liigutage neid selle asemel Nessies.",
+        "Organisatsiooni omanikud ja administraatorid näevad, et arvuti sünkroonib, ning saavad selle välja lülitada, kuid ei näe kunagi failinimesid.",
+        "Kõige muu dokumentide kohta vt <documents>Dokumendid</documents>."
+      ]
+    }
+  }
+}

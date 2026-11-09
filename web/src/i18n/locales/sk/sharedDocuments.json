@@ -1,0 +1,71 @@
+{
+  "intro": "Väčšina tímov uchováva svoje znalosti naraz na štyroch miestach: na zdieľanom disku, vo wiki, ktorú nikto neaktualizuje, v tabuľkách posielaných e-mailom a v schránke toho, kto napísal poslednú verziu. Agenti nemôžu pomôcť s dokumentmi, ktoré nenájdu. V Nessie sú plány, poznámky, tabuľky a súbory, s ktorými váš tím pracuje, na jednom mieste a vaši agenti v nich pracujú vedľa vás — s rovnakým prístupom ako všetci ostatní.",
+  "figures": {
+    "tree": {
+      "alt": "Nessie Dokumenty s stromom priečinkov vľavo a otvoreným dokumentom Launch plan vpravo.",
+      "caption": "Jarné spustenie kaviarenskej siete: plán, recepty, ponuky dodávateľov, náklady na menu a fotografie v jednom priečinku."
+    },
+    "spreadsheet": {
+      "alt": "Tabuľka v Nessie s použitým filtrom a bannerom verzie uloženej predtým, ako agent vymazal riadky.",
+      "caption": "Agent vymazal tri riadky. Nessie najprv uložil verziu a povedal to."
+    },
+    "share": {
+      "alt": "Dialóg Share pre dokument s jednou osobou, ktorá ho môže upravovať.",
+      "caption": "Zdieľanie z vašich dokumentov ako zobrazenie alebo úprava, na dve kliknutia."
+    }
+  },
+  "sections": {
+    "one": {
+      "title": "Jedno miesto pre všetko, čo váš tím zapisuje",
+      "text": [
+        "Každý človek má <strong>My Documents</strong>. Každý projekt má vlastný priečinok, v projekte aj v Dokumentoch. Priestory obsahujú to, čo zdieľa skupina, napríklad pravidlá celej firmy. Nahrajte čokoľvek — PDF, súbory Office, fotky, archívy — alebo pište priamo v Nessie: dokumenty, tabuľky, ktoré upravuje naraz viacero ľudí, a klikateľné wireframy. Všetko si môžete prezerať v stĺpcoch, strome alebo zozname — na počítači aj na telefóne."
+      ]
+    },
+    "agents": {
+      "title": "Agenti čítajú a píšu tam, kde pracujete",
+      "items": [
+        "<strong>Opýtajte sa a nájde dokument.</strong> Agent prehľadá dokumenty, ktoré smie čítať, a odpovie na ich základe.",
+        "<strong>Sledujte, ako píše.</strong> Keď agent píše správu, vidíte, ako text prichádza. Kedykoľvek ho zastavte a nič sa neuloží.",
+        "<strong>Asistent pri každom dokumente.</strong> Stlačte <strong>Assistant</strong> pri ľubovoľnom otvorenom dokumente a požiadajte o zmenu; agent upraví stránku, ktorú si práve prezeráte.",
+        "<strong>Živé tabuľky.</strong> Agent vypĺňa alebo upratuje tabuľku, zatiaľ čo sledujete, ako sa bunky menia, a každý vidí, kto je v nej."
+      ]
+    },
+    "control": {
+      "title": "Vy rozhodujete, kto čo vidí",
+      "text": [
+        "Miesto, kde dokument je, rozhoduje o tom, kto ho uvidí: vaše vlastné dokumenty sú vaše, dokumenty projektu patria projektu a priestor je otvorený ľuďom, ktorých pridáte. Agenti sa riadia presne rovnakými pravidlami — agent, ktorý nesmie do priestoru, ho nemôže čítať, bez ohľadu na to, kto sa pýta. Get Info jednoducho povie, kto môže vidieť ktorýkoľvek dokument."
+      ],
+      "items": [
+        "<strong>Koncepty agentov čakajú na vás.</strong> Čo agent pripraví, je označené na kontrolu. Vidíte zmeny, požiadate o úpravy v komentári alebo zverejníte.",
+        "<strong>Každá zmena je verzia.</strong> Vráťte sa k ľubovoľnej staršej verzii, či ju vytvoril človek alebo agent. Tabuľky si pred čímkoľvek deštruktívnym uložia verziu sami.",
+        "<strong>Vymazanie sa pýta dvakrát,</strong> keď by odstránilo priečinok plný práce pre všetkých."
+      ]
+    },
+    "watch": {
+      "title": "Agenti, ktorí dohliadajú",
+      "text": [
+        "Povedzte agentovi, aby kontroloval priečinok projektu vždy, keď v ňom niekto niečo uloží. Počká, kým úpravy ustanú, prečíta presne to, čo sa zmenilo, a nahlási to do kanála, ktorý ste zvolili — napríklad skontroluje zmluvu podľa vašich pravidiel, udržiava zhrnutie aktuálne alebo povie tímu, že cenník sa zmenil."
+      ]
+    },
+    "anywhere": {
+      "title": "V telefóne, v počítači, v ChatGPT",
+      "text": [
+        "Fotky môžete nahrať priamo z telefónu do priečinka a dokument poslať cez zdieľací panel telefónu. S aplikáciou Nessie Computer priečinok vo vašom počítači uchováva kópiu dokumentov tímu, ktorá sa udržiava v súlade v oboch smeroch. A ChatGPT, Claude a ďalšie AI aplikácie, ktoré pripojíte, môžu čítať a upravovať tie isté dokumenty ako vy."
+      ]
+    },
+    "try": {
+      "title": "Vyskúšajte to za päť minút",
+      "steps": [
+        "Otvorte <strong>Docs</strong> a vyberte <strong>New</strong> → <strong>Folder</strong>. Pomenujte ho podľa niečoho, na čom pracujete.",
+        "Pretiahnite doň niekoľko súborov: cenník, zmluvu, poznámky z minulého mesiaca.",
+        "V konverzácii požiadajte svojho osobného asistenta, aby ich prečítal a zapísal jednostranové zhrnutie do rovnakého priečinka. Sledujte, ako píše.",
+        "Otvorte zhrnutie, stlačte <strong>Edit</strong> a zmeňte jeden riadok. Potom otvorte <strong>Version history</strong> a uvidíte obe verzie.",
+        "Kliknite pravým tlačidlom na zhrnutie, vyberte <strong>Sharing…</strong> a zdieľajte ho s kolegom."
+      ],
+      "after": [
+        "Každý krok je vysvetlený v príručkách: <documents>Dokumenty</documents>, <spreadsheets>Tabuľky</spreadsheets> a <folderSync>Synchronizácia dokumentov do počítača</folderSync>."
+      ]
+    }
+  },
+  "cta": "Porozprávajte sa s nami o svojich dokumentoch"
+}

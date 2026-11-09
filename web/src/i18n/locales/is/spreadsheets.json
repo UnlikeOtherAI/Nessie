@@ -1,0 +1,94 @@
+{
+  "intro": "Töflureiknar í Nessie eiga heima í Skjölum, við hliðina á öllu öðru sem teymið þitt skrifar. Nokkrir einstaklingar og fulltrúar geta unnið í sama töflureikni í einu, hver breyting er lifandi og útgáfur eru teknar fyrir þig, svo mistök séu aldrei endanleg.",
+  "sections": {
+    "find": {
+      "title": "Hvar hann er",
+      "items": [
+        "Opnaðu <strong>Docs</strong> í vinstri valmyndinni, farðu í möppu og opnaðu töflureikni. Töflureiknar eru með reitatákni.",
+        "Í verkefni opnarðu <strong>Docs</strong> í verkefnisvalmyndinni.",
+        "Stikan neðst á opnum töflureikni geymir aðgerðir hans: raða, sía, leita, <strong>Save version</strong>, <strong>History</strong>, <strong>Export</strong> og <strong>Fullscreen</strong>."
+      ]
+    },
+    "create": {
+      "title": "Búðu til töflureikni",
+      "steps": [
+        "Opnaðu möppuna þar sem hann á að vera.",
+        "Ýttu á <strong>New</strong> → <strong>Spreadsheet</strong>.",
+        "Skrifaðu <strong>Title</strong> og ýttu á <strong>Create</strong>. Tómt reitanet opnast."
+      ]
+    },
+    "import": {
+      "title": "Fluttu inn Excel- eða CSV-skrá",
+      "steps": [
+        "Opnaðu möppuna og veldu <strong>New</strong> → <strong>Upload…</strong>, eða dragðu skrána yfir á möppuna.",
+        "Veldu .xlsx, .csv eða .tsv skrá. Hún verður töflureikni sem þú getur breytt hér.",
+        "Lestu athugasemdina þegar innflutningnum lýkur: <strong>Imported with nothing dropped.</strong>, eða lista yfir það sem þessi útgáfa getur ekki borið."
+      ],
+      "after": [
+        "Gamlar .xls skrár er ekki hægt að flytja inn. Opnaðu þær í Excel, vistaðu sem .xlsx og hladdu því upp."
+      ]
+    },
+    "edit": {
+      "title": "Vinna í reitanetinu",
+      "items": [
+        "<strong>Formulas and formatting.</strong> Formúlur, talnasnið, leturgerðir, litir, kantlínur, frosnar raðir og dálkar og nokkur blöð í einum töflureikni virka öll. <strong>Format</strong> sýnir eða felur sniðstikuna.",
+        "<strong>Sort.</strong> Veldu svæði og ýttu á <strong>Sort…</strong>. Raðaðu eftir einum eða fleiri dálkum, og hakaðu við <strong>Data has header row</strong> til að halda fyrirsögnunum efst.",
+        "<strong>Filter.</strong> <strong>Filter</strong> bætir síu við hvern dálk. Síaðu eftir gildum sem þú hakar við, eða eftir skilyrði eins og <strong>Greater than</strong> eða <strong>Text contains</strong>. Röndin fyrir ofan reitanetið sýnir síurnar í notkun; <strong>Clear all</strong> fjarlægir þær.",
+        "<strong>Find &amp; replace.</strong> Leitaðu í þessu blaði, öllum blöðum eða svæði, með valkostum til að passa við stafstöðu, heil reit, leita í formúlum eða nota reglulegar segðir.",
+        "<strong>Fullscreen.</strong> Fyllir gluggann með reitanetinu."
+      ]
+    },
+    "together": {
+      "title": "Vinnið saman",
+      "text": [
+        "Allir sem hafa töflureikninn opinn sjá breytingar hvers annars jafnóðum og sjá hver er í honum efst. Ef tengingin rofnar geturðu haldið áfram að skrifa: breytingar þínar bíða og eru sendar þegar þú ert kominn aftur á netið."
+      ]
+    },
+    "versions": {
+      "title": "Útgáfur og að fara aftur",
+      "text": [
+        "Töflureiknir hefur engin drög og enga Publish-aðgerð: það sem þú skrifar er vistað strax. Útgáfur eru öryggisnetið þitt."
+      ],
+      "items": [
+        "<strong>Save version</strong> vistar nefnda útgáfu sem þú getur farið aftur til.",
+        "Nessie tekur líka útgáfu sjálft áður en eitthvað óafturkræft gerist, svo sem að eyða röðum, eftir nokkrar rólegar mínútur og á 200 breytinga fresti. Borði segir hvað gerðist og hver gerði það, með <strong>Restore</strong> við hliðina.",
+        "<strong>History</strong> listar útgáfurnar. Sæktu hverja sem er sem .xlsx, eða endurheimtu eina; núverandi staða er vistuð sem útgáfa fyrst, svo endurheimt tapar aldrei neinu."
+      ]
+    },
+    "export": {
+      "title": "Sæktu hann",
+      "steps": [
+        "Ýttu á <strong>Export</strong>.",
+        "Veldu <strong>Excel workbook (.xlsx) — every sheet</strong>, eða <strong>CSV (.csv) — one sheet, values as displayed</strong> og blaðið.",
+        "Ýttu á <strong>Download</strong>."
+      ],
+      "after": [
+        "Raðir sem sía felur haldast faldar í skránni, en síunin sjálf er ekki vistuð."
+      ]
+    },
+    "agents": {
+      "title": "Fulltrúar í töflureiknum",
+      "text": [
+        "Biddu fulltrúa í samtali um að fylla inn, taka til eða yfirfara töflureikni. Hann vinnur í sama lifandi töflureikni og þú hefur opinn, svo þú sérð reitina breytast. Breytingar fulltrúa bíða ekki eftir samþykki: sjálfvirku útgáfurnar eru það sem gerir þér kleift að afturkalla þær, og borðinn segir þér hvaða fulltrúi gerði hvað."
+      ]
+    },
+    "good": {
+      "title": "Gott að vita",
+      "items": [
+        "Sameinaðir reitir úr innfluttri skrá eru varðveittir í skránni en ekki sýndir sem sameinaðir. Gagnastaðfesting, athugasemdir á reitum, töflur, myndir og snúningstöflur eru ekki studd enn.",
+        "Töflureiknir fylgir aðgangi möppunnar sem hann er í, eins og hvert annað skjal. Sjá <documents>Hver getur séð hvað</documents>.",
+        "Breyting á töflureikni vekur ekki fulltrúa sem fylgist með möppunni fyrir breytingum."
+      ]
+    }
+  },
+  "figures": {
+    "grid": {
+      "alt": "Töflureiknir með síu á Owner-dálkinum, sjálfvirkum útgáfuborða, sniðstikunni og aðgerðastikunni.",
+      "caption": "Sía í notkun, og borðinn fyrir útgáfu sem Nessie tók áður en fulltrúi eyddi röðum."
+    },
+    "phone": {
+      "alt": "Sami töflureikni í síma.",
+      "caption": "Töflureiknar virka líka í símum."
+    }
+  }
+}

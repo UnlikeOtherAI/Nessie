@@ -1,0 +1,71 @@
+{
+  "intro": "Większość zespołów trzyma wiedzę jednocześnie w czterech miejscach: we wspólnym dysku, w wiki, którego nikt nie aktualizuje, w arkuszach rozsyłanych e-mailem i w skrzynce tego, kto napisał ostatnią wersję. Agenci nie pomogą z dokumentami, których nie mogą znaleźć. W Nessie plany, notatki, arkusze i pliki, na których pracuje twój zespół, leżą w jednym miejscu, a twoi agenci pracują w nich obok ciebie — z takim samym dostępem jak wszyscy.",
+  "figures": {
+    "tree": {
+      "alt": "Dokumenty w Nessie, z drzewem folderów po lewej i otwartym dokumentem Launch plan po prawej.",
+      "caption": "Wiosenna kampania sieci kawiarni: plan, przepisy, wyceny dostawców, koszty menu i zdjęcia w jednym folderze."
+    },
+    "spreadsheet": {
+      "alt": "Arkusz w Nessie z zastosowanym filtrem i banerem wersji zapisanej, zanim agent usunął wiersze.",
+      "caption": "Agent usunął trzy wiersze. Nessie najpierw zapisał wersję i o tym mówi."
+    },
+    "share": {
+      "alt": "Okno udostępniania dokumentu z jedną osobą, która może go edytować.",
+      "caption": "Udostępnij ze swoich dokumentów jako podgląd albo edycję, w dwóch kliknięciach."
+    }
+  },
+  "sections": {
+    "one": {
+      "title": "Jedno miejsce na to, co zespół zapisuje",
+      "text": [
+        "Każda osoba ma <strong>My Documents</strong>. Każdy projekt ma własny folder, w projekcie i w Dokumentach. Przestrzenie przechowują to, co wspólne dla grupy, na przykład zasady obowiązujące w całej firmie. Wrzucisz tu wszystko — pliki PDF, pliki Office, zdjęcia, archiwa — albo napiszesz w Nessie: dokumenty, arkusze, które kilka osób edytuje naraz, i klikalne wireframe’y. Przeglądaj to wszystko w kolumnach, drzewie lub na liście, na komputerze albo na telefonie."
+      ]
+    },
+    "agents": {
+      "title": "Agenci czytają i piszą tam, gdzie pracujesz",
+      "items": [
+        "<strong>Zapytaj, a agent znajdzie dokument.</strong> Agent przeszukuje dokumenty, które wolno mu czytać, i odpowiada na ich podstawie.",
+        "<strong>Patrz, jak pisze.</strong> Gdy agent pisze raport, widzisz, jak tekst się pojawia. Zatrzymaj go w dowolnym momencie, a nic nie zostanie zapisane.",
+        "<strong>Asystent przy każdym dokumencie.</strong> Naciśnij <strong>Assistant</strong> przy dowolnym otwartym dokumencie i poproś o zmianę; agent edytuje stronę, na którą patrzysz.",
+        "<strong>Żywe arkusze.</strong> Agent uzupełnia lub porządkuje arkusz, a ty widzisz, jak zmieniają się komórki, i wszyscy widzą, kto jest w arkuszu."
+      ]
+    },
+    "control": {
+      "title": "Ty decydujesz, kto co widzi",
+      "text": [
+        "To, gdzie leży dokument, decyduje o tym, kto może go zobaczyć: twoje własne dokumenty są twoje, dokumenty projektu należą do projektu, a przestrzeń jest otwarta dla osób, które do niej dodasz. Agenci podlegają dokładnie tym samym zasadom — agent, który nie ma wstępu do przestrzeni, nie może jej czytać, bez względu na to, kto prosi. Get Info mówi prostym językiem, kto może zobaczyć dowolny dokument."
+      ],
+      "items": [
+        "<strong>Szkice agentów czekają na ciebie.</strong> To, co agent przygotuje, jest oznaczone do przeglądu. Widzisz zmiany, prosisz o inne w komentarzu albo publikujesz.",
+        "<strong>Każda zmiana to wersja.</strong> Wróć do dowolnej wcześniejszej wersji, zapisanej przez człowieka lub agenta. Arkusze zapisują jedną same, zanim zrobią coś destrukcyjnego.",
+        "<strong>Usuwanie pyta dwa razy,</strong> gdy miałoby skasować folder pełen pracy dla wszystkich."
+      ]
+    },
+    "watch": {
+      "title": "Agenci, którzy czuwają",
+      "text": [
+        "Poproś agenta, żeby przeglądał folder projektu za każdym razem, gdy ktoś w nim zapisze. Czeka, aż zmiany ustaną, czyta dokładnie to, co się zmieniło, i raportuje w kanale, który wybrałeś — sprawdza umowę pod kątem twoich zasad, aktualizuje podsumowanie albo informuje zespół, że cennik się zmienił."
+      ]
+    },
+    "anywhere": {
+      "title": "W telefonie, na komputerze, w ChatGPT",
+      "text": [
+        "Wysyłaj zdjęcia prosto z telefonu do folderu i udostępniaj dokument przez systemowe okno udostępniania telefonu. Z aplikacją Nessie Computer folder na twoim komputerze trzyma kopię dokumentów zespołu, zsynchronizowaną w obu kierunkach. A ChatGPT, Claude i inne połączone aplikacje AI mogą czytać i edytować te same dokumenty co ty."
+      ]
+    },
+    "try": {
+      "title": "Wypróbuj w pięć minut",
+      "steps": [
+        "Otwórz <strong>Docs</strong> i wybierz <strong>New</strong> → <strong>Folder</strong>. Nazwij go tak, jak coś, nad czym pracujesz.",
+        "Przeciągnij do niego kilka plików: cennik, umowę, notatki z zeszłego miesiąca.",
+        "W rozmowie poproś swojego Personal Assistant, żeby je przeczytał i zapisał jednostronicowe podsumowanie w tym samym folderze. Patrz, jak pisze.",
+        "Otwórz podsumowanie, naciśnij <strong>Edit</strong> i zmień jedną linijkę. Potem otwórz <strong>Version history</strong>, żeby zobaczyć obie wersje.",
+        "Kliknij prawym przyciskiem podsumowanie, wybierz <strong>Sharing…</strong> i udostępnij je koledze."
+      ],
+      "after": [
+        "Każdy krok jest opisany w przewodnikach: <documents>Dokumenty</documents>, <spreadsheets>Arkusze kalkulacyjne</spreadsheets> i <folderSync>Synchronizacja dokumentów z komputerem</folderSync>."
+      ]
+    }
+  },
+  "cta": "Porozmawiaj z nami o swoich dokumentach"
+}

@@ -1,0 +1,94 @@
+{
+  "intro": "Nessie tabelid elavad dokumentides, kõige muu kõrval, mida teie meeskond kirjutab. Mitu inimest ja agenti saavad sama tabelit korraga muuta, iga muudatus on kohe nähtav ja versioonid tehakse teie eest, nii et viga ei ole kunagi lõplik.",
+  "sections": {
+    "find": {
+      "title": "Kust seda leida",
+      "items": [
+        "Avage vasakpoolsel ribal <strong>Docs</strong>, minge kausta ja avage tabel. Tabelitel on ruudustiku ikoon.",
+        "Projektis avage projekti menüüst <strong>Docs</strong>.",
+        "Avatud tabeli alumine riba sisaldab selle toiminguid: sorteerimine, filtrid, otsing, <strong>Save version</strong>, <strong>History</strong>, <strong>Export</strong> ja <strong>Fullscreen</strong>."
+      ]
+    },
+    "create": {
+      "title": "Tabeli loomine",
+      "steps": [
+        "Avage kaust, kuhu see peaks minema.",
+        "Vajutage <strong>New</strong> → <strong>Spreadsheet</strong>.",
+        "Sisestage <strong>Title</strong> ja vajutage <strong>Create</strong>. Avaneb tühi ruudustik."
+      ]
+    },
+    "import": {
+      "title": "Exceli- või CSV-faili toomine",
+      "steps": [
+        "Avage kaust ja valige <strong>New</strong> → <strong>Upload…</strong> või lohistage fail kausta.",
+        "Valige .xlsx-, .csv- või .tsv-fail. See muutub siin muudetavaks tabeliks.",
+        "Lugege märkust, kui import lõpeb: <strong>Imported with nothing dropped.</strong> või loend asjadest, mida see versioon ei suuda kanda."
+      ],
+      "after": [
+        "Vanu .xls-faile ei saa importida. Avage need Excelis, salvestage .xlsx-vormingus ja laadige see üles."
+      ]
+    },
+    "edit": {
+      "title": "Töötamine ruudustikus",
+      "items": [
+        "<strong>Valemid ja vormindus.</strong> Valemid, arvuvormingud, fondid, värvid, äärised, külmutatud read ja veerud ning mitu lehte ühes tabelis töötavad kõik. <strong>Format</strong> näitab või peidab vormindusriba.",
+        "<strong>Sorteerimine.</strong> Valige vahemik ja vajutage <strong>Sort…</strong>. Sorteerige ühe või mitme veeru järgi ja märkige <strong>Data has header row</strong>, et pealkirjad jääksid üles.",
+        "<strong>Filtrid.</strong> <strong>Filter</strong> lisab filtri igale veerule. Filtreerige märgitud väärtuste või tingimuse järgi, näiteks <strong>Greater than</strong> või <strong>Text contains</strong>. Ruudustiku kohal olev riba loetleb kasutusel olevad filtrid; <strong>Clear all</strong> eemaldab need.",
+        "<strong>Otsi &amp; asenda.</strong> Otsige seda lehte, kõiki lehti või vahemikku; saate valida, kas arvestada suurtähti, otsida terveid lahtreid, valemite seest või kasutada regulaarseid avaldisi.",
+        "<strong>Fullscreen.</strong> Täidab akna ruudustikuga."
+      ]
+    },
+    "together": {
+      "title": "Koos töötamine",
+      "text": [
+        "Kõik, kellel tabel on avatud, näevad teiste muudatusi nende toimumise ajal ja näevad ülaosas, kes on tabelis. Kui ühendus katkeb, võite edasi kirjutada: teie muudatused ootavad ja saadetakse, kui olete taas võrgus."
+      ]
+    },
+    "versions": {
+      "title": "Versioonid ja tagasipöördumine",
+      "text": [
+        "Tabelil pole mustandit ega Publish-nuppu: see, mida kirjutate, salvestatakse kohe. Versioonid on teie turvavõrk."
+      ],
+      "items": [
+        "<strong>Save version</strong> salvestab nimega versiooni, millele saate tagasi pöörduda.",
+        "Nessie võtab ka ise versiooni enne mis tahes hävitavat toimingut, näiteks ridade kustutamist, pärast mõnda vaikset minutit ja iga 200 muudatuse järel. Banner ütleb, mis juhtus ja kes seda tegi, ning selle kõrval on <strong>Restore</strong>.",
+        "<strong>History</strong> loetleb versioonid. Igat neist saab alla laadida .xlsx-vormingus või taastada; praegune olek salvestatakse enne versioonina, nii et taastamine ei kaota midagi."
+      ]
+    },
+    "export": {
+      "title": "Allalaadimine",
+      "steps": [
+        "Vajutage <strong>Export</strong>.",
+        "Valige <strong>Excel workbook (.xlsx) — every sheet</strong> või <strong>CSV (.csv) — one sheet, values as displayed</strong> ja leht.",
+        "Vajutage <strong>Download</strong>."
+      ],
+      "after": [
+        "Filtriga peidetud read jäävad failis peidetuks, kuid filtrit ennast ei salvestata."
+      ]
+    },
+    "agents": {
+      "title": "Agendid tabelites",
+      "text": [
+        "Paluge agendil vestluses tabel täita, korda teha või kontrollida. Ta töötab samas elavas tabelis, mis teil avatud on, nii et näete lahtrite muutumist. Agendi muudatusi ei hoita kinnitamiseks: just automaatsed versioonid võimaldavad neid tagasi võtta ning banner ütleb, milline agent mida tegi."
+      ]
+    },
+    "good": {
+      "title": "Hea teada",
+      "items": [
+        "Imporditud failist pärit ühendatud lahtrid säilivad failis, kuid neid ei kuvata ühendatuna. Andmete valideerimist, lahtrikommentaare, diagramme, pilte ja pivot-tabeleid ei toetata veel.",
+        "Tabel järgib kausta juurdepääsu, kus see asub, nagu iga muu dokument. Vt <documents>Kes mida näeb</documents>.",
+        "Muudatus tabelis ei ärata agenti, kes jälgib kausta muudatusi."
+      ]
+    }
+  },
+  "figures": {
+    "grid": {
+      "alt": "Tabel, kus on filter veerul Owner, automaatse versiooni banner, vormindusriba ja toiminguriba.",
+      "caption": "Kasutusel olev filter ja banner versiooni kohta, mille Nessie võttis enne, kui agent kustutas read."
+    },
+    "phone": {
+      "alt": "Sama tabel telefonis.",
+      "caption": "Tabelid töötavad ka telefonides."
+    }
+  }
+}

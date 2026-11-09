@@ -1,0 +1,71 @@
+{
+  "intro": "Većina timova čuva svoje znanje na četiri mesta istovremeno: deljeni disk, wiki koji niko ne ažurira, tabele koje se šalju imejlom i sanduče onoga ko je napisao poslednju verziju. Agenti ne mogu da pomognu s dokumentima koje ne mogu da nađu. U Nessie-ju planovi, beleške, tabele i fajlovi s kojima radi vaš tim žive na jednom mestu, a vaši agenti rade u njima pored vas — sa istim pristupom kao svi ostali.",
+  "figures": {
+    "tree": {
+      "alt": "Nessie Dokumenti sa stablom fascikli levo i otvorenim dokumentom Launch plan desno.",
+      "caption": "Prolećno lansiranje lanca kafića: plan, recepti, ponude dobavljača, troškovi jelovnika i fotografije u jednoj fascikli."
+    },
+    "spreadsheet": {
+      "alt": "Tabela u Nessie-ju sa primenjenim filterom i trakom za verziju sačuvanu pre nego što je agent obrisao redove.",
+      "caption": "Agent je obrisao tri reda. Nessie je prvo sačuvao verziju i to kaže."
+    },
+    "share": {
+      "alt": "Dijalog Share za dokument sa jednom osobom koja ga može uređivati.",
+      "caption": "Deljenje iz vaših dokumenata, kao pregled ili izmena, u dva klika."
+    }
+  },
+  "sections": {
+    "one": {
+      "title": "Jedno mesto za sve što vaš tim zapisuje",
+      "text": [
+        "Svaka osoba ima <strong>My Documents</strong>. Svaki projekat ima svoju fasciklu, u projektu i u Dokumentima. Prostori čuvaju ono što grupa deli, kao što su politike cele kompanije. Otpremite šta god — PDF-ove, Office fajlove, fotografije, arhive — ili pišite u Nessie-ju: dokumente, tabele koje više ljudi uređuje istovremeno i klikabilne wireframe-ove. Sve to možete pregledati u kolonama, stablu ili listi, na računaru ili na telefonu."
+      ]
+    },
+    "agents": {
+      "title": "Agenti čitaju i pišu tamo gde radite",
+      "items": [
+        "<strong>Pitajte, i on pronalazi dokument.</strong> Agent pretražuje dokumente koje sme da čita i odgovara na osnovu njih.",
+        "<strong>Gledajte kako piše.</strong> Kada agent piše izveštaj, vidite kako tekst stiže dok piše. Zaustavite ga u bilo kom trenutku i ništa se ne čuva.",
+        "<strong>Asistent pored svakog dokumenta.</strong> Pritisnite <strong>Assistant</strong> na bilo kom otvorenom dokumentu i zatražite promenu; agent menja stranicu koju gledate.",
+        "<strong>Žive tabele.</strong> Agent popunjava ili sređuje tabelu dok vi gledate kako se ćelije menjaju, i svi vide ko je u njoj."
+      ]
+    },
+    "control": {
+      "title": "Vi odlučujete ko šta vidi",
+      "text": [
+        "Mesto na kojem dokument stoji određuje ko ga može videti: vaši sopstveni dokumenti su vaši, dokumenti projekta pripadaju projektu, a prostor je otvoren ljudima koje dodate. Agenti prate potpuno ista pravila — agent kome nije dozvoljen ulazak u prostor ne može da ga čita, ko god pita. Get Info jednostavnim rečima kaže ko može da vidi bilo koji dokument."
+      ],
+      "items": [
+        "<strong>Nacrti agenata čekaju vas.</strong> Ono što agent napiše obeleženo je za pregled. Vidite izmene, tražite druge u komentaru ili objavljujete.",
+        "<strong>Svaka izmena je verzija.</strong> Vratite se na bilo koju raniju verziju, bilo da je napravila osoba ili agent. Tabele same čuvaju verziju pre bilo koje destruktivne radnje.",
+        "<strong>Brisanje pita dva puta</strong> kada bi za sve uklonilo fasciklu punu posla."
+      ]
+    },
+    "watch": {
+      "title": "Agenti koji paze",
+      "text": [
+        "Recite agentu da pregleda fasciklu projekta kad god neko u njoj nešto sačuva. Čeka dok izmene ne prestanu, čita tačno ono što se promenilo i izveštava u kanal koji izaberete — na primer, proverava ugovor prema vašim pravilima, održava sažetak aktuelnim ili kaže timu da se cenovnik promenio."
+      ]
+    },
+    "anywhere": {
+      "title": "Na telefonu, na računaru, u ChatGPT-u",
+      "text": [
+        "Fotografije možete otpremiti direktno sa telefona u fasciklu, a dokument poslati kroz telefonov prozor za deljenje. Uz aplikaciju Nessie Computer, fascikla na vašem računaru čuva kopiju dokumenata tima koja ostaje usklađena u oba smera. A ChatGPT, Claude i druge AI aplikacije koje povežete mogu da čitaju i menjaju iste dokumente kao vi."
+      ]
+    },
+    "try": {
+      "title": "Isprobajte za pet minuta",
+      "steps": [
+        "Otvorite <strong>Docs</strong> i izaberite <strong>New</strong> → <strong>Folder</strong>. Nazovite je po nečemu na čemu radite.",
+        "Prevucite u nju nekoliko fajlova: cenovnik, ugovor, beleške s prošlog meseca.",
+        "U razgovoru zamolite svog ličnog asistenta da ih pročita i u istu fasciklu napiše sažetak na jednoj strani. Gledajte kako piše.",
+        "Otvorite sažetak, pritisnite <strong>Edit</strong> i promenite jedan red. Zatim otvorite <strong>Version history</strong> da vidite obe verzije.",
+        "Desnim klikom kliknite sažetak, izaberite <strong>Sharing…</strong> i podelite ga s kolegom."
+      ],
+      "after": [
+        "Svaki korak je objašnjen u vodičima: <documents>Dokumenti</documents>, <spreadsheets>Tabele</spreadsheets> i <folderSync>Sinhronizacija dokumenata sa računarom</folderSync>."
+      ]
+    }
+  },
+  "cta": "Razgovarajte s nama o svojim dokumentima"
+}
