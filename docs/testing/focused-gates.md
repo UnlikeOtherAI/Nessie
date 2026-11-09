@@ -1,7 +1,5 @@
 # Focused verification gates
 
-Error reporting: `turbo run test:error-reporting --filter=@nessie/admin` with `DATABASE_URL` exported, and local headless `pnpm --filter @nessie/admin test:e2e:error-reporting`; see [reporting coverage](../standards/error-reporting.md#verification).
-
 Agent pairing: local headless `pnpm --filter @nessie/admin test:e2e:agent-pairing`
 exercises the Security doorway, code entry/correction and decision recovery at
 desktop, tablet and phone sizes. Add `--webkit` for WebKit. The fixture enables
@@ -10,7 +8,8 @@ it does not add a production entry point. See [the dialog contract](../standards
 
 Shared UOA team archive: [authority, source withdrawal and signed-out recovery checks](team-archives.md#focused-checks).
 
-Public executor extraction: [source pins, portable builds and consumer checks](executor-public-source.md).
+- Error reporting: [focused SDK tests and local browser journey](../standards/error-reporting.md#verification).
+- Public executor extraction: [source pins, portable builds and consumer checks](executor-public-source.md).
 
 Remember Git preparation: run `pnpm --filter @remember-ninja/learning test:install`
 in Remember, then the focused `@nessie/memory` `test:remember-protocol` Turbo gate

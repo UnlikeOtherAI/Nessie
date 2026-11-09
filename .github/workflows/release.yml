@@ -178,6 +178,8 @@ jobs:
             echo "Native symbol upload is not configured."
             exit 0
           fi
+          xcrun dsymutil desktop/src-tauri/target/${{ matrix.target }}/release/nessie-desktop \
+            -o desktop/src-tauri/target/${{ matrix.target }}/release/nessie-desktop.dSYM
           pnpm exec sentry-cli debug-files upload --org unlikeotherai --project nessie-desktop desktop/src-tauri/target
 
       - name: Stage verified desktop and Homebrew cask

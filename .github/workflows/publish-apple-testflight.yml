@@ -123,6 +123,7 @@ jobs:
     runs-on: macos-15
     environment: app-store-production
     env:
+      NESSIE_DESKTOP_SENTRY_DSN: ${{ secrets.NESSIE_DESKTOP_SENTRY_DSN }}
       APPLE_SIGNING_IDENTITY: ${{ vars.MACOS_APPLICATION_SIGNING_IDENTITY }}
       APP_STORE_CONNECT_API_KEY_ID: ${{ vars.APP_STORE_CONNECT_API_KEY_ID }}
       APP_STORE_CONNECT_API_ISSUER_ID: ${{ vars.APP_STORE_CONNECT_API_ISSUER_ID }}
@@ -201,6 +202,17 @@ jobs:
           codesign --verify --deep --strict "$APP"
           codesign -dvv --entitlements :- "$APP"
           test ! -e "$APP/Contents/Resources/executor-runtime"
+
+      - name: Upload desktop Apple symbols
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.NESSIE_SENTRY_AUTH_TOKEN }}
+        run: |
+          if [ -z "$SENTRY_AUTH_TOKEN" ]; then
+            echo "Native symbol upload is not configured."
+            exit 0
+          fi
+          xcrun dsymutil desktop/src-tauri/target/release/nessie-desktop -o desktop/src-tauri/target/release/nessie-desktop.dSYM
+          pnpm exec sentry-cli debug-files upload --org unlikeotherai --project nessie-desktop desktop/src-tauri/target/release
 
       - name: Package the Store app
         run: |
