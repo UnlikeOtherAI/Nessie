@@ -273,6 +273,8 @@ const decideFixture = (thread: { agentId: string | null; startedByUserId: string
     prisma: {
       // No card was answered by this message.
       agentCard: { findUnique: async () => null },
+      // Nor was anything sent back from the Outbox.
+      outboxItem: { findFirst: async () => null },
       attachment: { findMany: async () => [] },
       budget: { findMany: async () => [] },
       channel: {

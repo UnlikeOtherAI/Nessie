@@ -7,8 +7,11 @@ import type { IconName } from '../../../components/primitives/icons'
 import type { SidebarMenuGroup, SidebarMenuItem, SidebarMenuRow } from '../../../components/shared/sidebar-menu'
 
 const VIEW_ICONS: Record<OutboxView, IconName> = {
-  sent: 'check', skipped: 'x', to_review: 'eye', with_agent: 'bot',
+  scheduled: 'clock', sent: 'check', skipped: 'x', to_review: 'eye', with_agent: 'bot',
 }
+
+/** The lists a person works carry a count; how many were sent or skipped is not news. */
+const COUNTED: ReadonlySet<OutboxView> = new Set(['to_review', 'scheduled', 'with_agent'])
 
 /** What the Outbox section shows: each list's size, and the requests messages are waiting from. */
 export type ClientsMenuOutbox = {
@@ -29,8 +32,8 @@ const current = (row: OutboxCriteria, pathname: string, search: string): boolean
 /**
  * Clients › Outbox, above the Inbox: what agents prepared and nobody has
  * sent yet sits over what customers wrote. Only the lists a person works
- * carry a count — To review and With the agent; how many were sent or
- * skipped is not news. The requests appear while more than one has
+ * carry a count — To review, Scheduled and With the agent; how many were
+ * sent or skipped is not news. The requests appear while more than one has
  * messages waiting, so a reviewer can finish one before starting the next.
  */
 export const outboxMenuGroup = (
@@ -50,7 +53,7 @@ export const outboxMenuGroup = (
   const waitingRequests = requests.filter((request) => request.waiting > 0)
   const items: SidebarMenuItem[] = [
     ...OUTBOX_VIEWS.map((view) => row(`outbox:${view}`, t(`views.${view}`), VIEW_ICONS[view], { view },
-      view === 'to_review' || view === 'with_agent' ? counts[view] : undefined)),
+      COUNTED.has(view) ? counts[view] : undefined)),
     ...(waitingRequests.length > 1 ? [
       { id: 'outbox:requests', kind: 'heading' as const, label: t('menu.requests') },
       ...waitingRequests.map((request) => row(`outbox:request:${request.id}`, request.title, 'list',

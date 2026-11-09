@@ -19,7 +19,10 @@ import {
   TOOL_CATALOG_NAME,
   type ToolCatalog,
 } from '@nessie/runtime'
-import { CLIENTS_BATCH_PROPOSE_TOOL_ID, CLIENTS_REPLY_PURPOSE, CLIENTS_TEMPLATE_LIST_TOOL_ID } from '@nessie/schemas'
+import {
+  CLIENTS_BATCH_PROPOSE_TOOL_ID, CLIENTS_MESSAGE_PREPARE_TOOL_ID, CLIENTS_MESSAGE_REVISE_TOOL_ID,
+  CLIENTS_OUTBOX_READ_TOOL_ID, CLIENTS_REPLY_PURPOSE, CLIENTS_TEMPLATE_LIST_TOOL_ID,
+} from '@nessie/schemas'
 
 import { clientsReplyRunRefusal, runForeignToolsets } from '../src/run/execute/clients-reply-setup.js'
 import { resolveWithheldRunToolIds } from '../src/run/execute/run-tool-admission.js'
@@ -44,7 +47,9 @@ const personOnlyClients = new Set([CLIENTS_TASKS_TOOL_ID, CLIENTS_TEXT_TOOL_ID, 
   CLIENTS_AFFILIATION_PREPARE_TOOL_ID, CLIENTS_AFFILIATION_CREATE_TOOL_ID,
   CLIENTS_AFFILIATION_CONFIRM_TOOL_ID, CLIENTS_CRM_SUGGESTIONS_TOOL_ID,
   CLIENTS_CRM_SUGGESTION_DECIDE_TOOL_ID, CLIENTS_CRM_SUGGESTION_CONFIRM_TOOL_ID,
-  CLIENTS_BATCH_PROPOSE_TOOL_ID, CLIENTS_TEMPLATE_LIST_TOOL_ID])
+  CLIENTS_BATCH_PROPOSE_TOOL_ID, CLIENTS_TEMPLATE_LIST_TOOL_ID,
+  // Preparing messages for other people is a person's ask, never a customer's (docs/standards/clients-outbox.md).
+  CLIENTS_MESSAGE_PREPARE_TOOL_ID, CLIENTS_MESSAGE_REVISE_TOOL_ID, CLIENTS_OUTBOX_READ_TOOL_ID])
 
 /** What the agent could reach on any other run: a CRM connector and a paired machine. */
 const connector = (): McpToolset => ({

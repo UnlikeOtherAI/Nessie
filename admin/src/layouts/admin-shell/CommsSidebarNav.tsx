@@ -18,6 +18,7 @@ import { useCommsTeams } from '../../facades/comms/teams'
 import { commsReadAccessDenied, retainCommsReadAfterError } from '../../facades/comms/refresh'
 import { useCustomerAuthorities } from '../../facades/comms-crm/hooks'
 import { useConnectedMailAccounts } from '../../facades/mail/hooks'
+import { useOutboxSummary } from '../../facades/comms/outbox'
 import { buildClientsMenuModel, type ClientsMenuStageState } from './clients-menu/buildClientsMenuModel'
 import { useClientsMenuExpansion } from './clients-menu/useClientsMenuExpansion'
 import { useMailboxOrder } from './clients-menu/useMailboxOrder'
@@ -31,6 +32,8 @@ import { withNativeFinanceDoorway } from '../../components/features/finance/nati
  * is the one the native shells clear their tab bar and compose button below,
  * as they do the Channels list, so its last rows stay reachable.
  */
+const NO_OUTBOX_COUNTS = { scheduled: 0, sent: 0, skipped: 0, to_review: 0, with_agent: 0 } as const
+
 /** The menu's dialog never holds an import: one that is staged moves to the Contacts page. */
 const noImportToForget = () => undefined
 
@@ -106,6 +109,9 @@ export const CommsSidebarNav = () => {
     }
     return query.isPending ? { status: 'loading', label: comms('dashboard.lifecycle.loading') } : undefined
   }
+  // The Outbox section is always drawn: its home says what it is for before any agent has prepared a message.
+  const outbox = useOutboxSummary()
+  const { t: outboxT } = useTranslation('commsOutbox')
   // The Mailboxes section is drawn for a reader with a mailbox of their own.
   const mailAccounts = useConnectedMailAccounts()
   const mailboxOrder = useMailboxOrder()
@@ -141,7 +147,8 @@ export const CommsSidebarNav = () => {
           onCreateContact: addContacts,
           onCreateList: () => setListDialog({ kind: 'new' }),
           onDeleteList: (id) => setListDialog({ id, kind: 'delete' }),
-
+          outbox: { counts: outbox.data?.counts ?? NO_OUTBOX_COUNTS, requests: outbox.data?.requests ?? [],
+            t: outboxT },
           pathname,
           search,
           t: { comms },

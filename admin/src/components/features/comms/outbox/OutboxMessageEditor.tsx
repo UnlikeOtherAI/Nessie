@@ -58,9 +58,7 @@ export const OutboxMessageEditor = ({ editable, item, onChange }: {
           </FormField>
           {!email ? (
             <span className="text-right text-xs tabular-nums text-[color:var(--tx3)]">
-              {item.channel === 'sms'
-                ? t('message.smsLength', { count: characters, parts: Math.max(1, Math.ceil(characters / SMS_SEGMENT)) })
-                : t('message.length', { count: characters })}
+              {t('message.smsLength', { count: characters, parts: Math.max(1, Math.ceil(characters / SMS_SEGMENT)) })}
             </span>
           ) : null}
         </div>

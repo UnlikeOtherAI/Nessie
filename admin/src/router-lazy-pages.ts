@@ -87,6 +87,9 @@ export const CommsNewsletterContentPage = lazy(() =>
 export const CommsOutreachHomePage = lazy(() =>
   import('./pages/comms/CommsOutreachHomePage').then((m) => ({ default: m.CommsOutreachHomePage })),
 )
+export const CommsOutboxPage = lazy(() =>
+  import('./pages/comms/CommsOutboxPage').then((m) => ({ default: m.CommsOutboxPage })),
+)
 export const CommsOutreachBatchPage = lazy(() =>
   import('./pages/comms/CommsOutreachBatchPage').then((m) => ({ default: m.CommsOutreachBatchPage })),
 )

@@ -1,0 +1,86 @@
+import { Prisma } from '@prisma/client'
+import type { OutboxItemSendBack, OutboxMessage } from '@nessie/schemas'
+
+import type { OutboxScope } from './errors.js'
+import { outboxMessageFor } from './message.js'
+import {
+  lockOutboxItem, outboxReadableWhere, requireOutboxRevision, requireOutboxStatus, type OutboxItemRow,
+} from './rows.js'
+
+/**
+ * A person's answers that send nothing (docs/standards/clients-outbox.md →
+ * "The lists"): change the words, skip, take back, unschedule, or send back
+ * to the agent with a note. Each is made against the revision the person
+ * saw, with the item held, and moves it by exactly one step.
+ */
+
+type Tx = Prisma.TransactionClient
+
+const requireStatus = requireOutboxStatus
+
+const channelOf = (row: OutboxItemRow) => (row.channel === 'sms' ? 'sms' : 'email') as 'sms' | 'email'
+
+/** The words a person changed while it waits for review; nothing else moves. */
+export const updateOutboxItemMessage = async (
+  tx: Tx, scope: OutboxScope, id: string, input: { expectedRevision: number; message: OutboxMessage },
+): Promise<void> => {
+  const row = await lockOutboxItem(tx, scope, id)
+  requireStatus(row, ['to_review'])
+  requireOutboxRevision(row, input.expectedRevision)
+  const words = outboxMessageFor(channelOf(row), input.message)
+  await tx.outboxItem.update({ where: { id }, data: { body: words.body, revision: { increment: 1 },
+    subject: words.subject } })
+}
+
+export const skipOutboxItem = async (tx: Tx, scope: OutboxScope, id: string, expectedRevision: number) => {
+  const row = await lockOutboxItem(tx, scope, id)
+  requireStatus(row, ['to_review'])
+  requireOutboxRevision(row, expectedRevision)
+  await tx.outboxItem.update({ where: { id }, data: { failedAt: null, failureCode: null, revision: { increment: 1 },
+    skippedAt: new Date(), skippedByUserId: scope.userId, status: 'skipped' } })
+}
+
+/** A skipped message, or one waiting on the agent, back in To review as it stands. */
+export const restoreOutboxItem = async (tx: Tx, scope: OutboxScope, id: string, expectedRevision: number) => {
+  const row = await lockOutboxItem(tx, scope, id)
+  requireStatus(row, ['skipped', 'with_agent'])
+  requireOutboxRevision(row, expectedRevision)
+  await tx.outboxItem.update({ where: { id }, data: { revision: { increment: 1 }, skippedAt: null,
+    skippedByUserId: null, status: 'to_review' } })
+}
+
+/** Clears a schedule: its time, its person and the authority captured for it. */
+export const OUTBOX_UNSCHEDULED = { scheduleAuthority: Prisma.DbNull, scheduleId: null, scheduledByUserId: null,
+  scheduledFor: null } as const
+
+/** A scheduled message back in To review; the job already queued for it finds nothing to send. */
+export const unscheduleOutboxItem = async (tx: Tx, scope: OutboxScope, id: string, expectedRevision: number) => {
+  const row = await lockOutboxItem(tx, scope, id)
+  requireStatus(row, ['scheduled'])
+  requireOutboxRevision(row, expectedRevision)
+  await tx.outboxItem.update({ where: { id }, data: { ...OUTBOX_UNSCHEDULED, revision: { increment: 1 },
+    status: 'to_review' } })
+}
+
+/**
+ * Back to the agent with a note: this message, and with `everyWaiting` the
+ * request's other messages waiting for review that the person may read, so
+ * one note is never typed four hundred times. Returns what was sent back.
+ */
+export const sendBackOutboxItems = async (
+  tx: Tx, scope: OutboxScope, id: string, input: OutboxItemSendBack,
+): Promise<{ request: OutboxItemRow['request']; itemIds: string[] }> => {
+  const row = await lockOutboxItem(tx, scope, id)
+  requireStatus(row, ['to_review'])
+  requireOutboxRevision(row, input.expectedRevision)
+  const others = input.everyWaiting ? await tx.outboxItem.findMany({
+    where: { AND: [outboxReadableWhere(scope), { requestId: row.requestId, status: 'to_review', id: { not: id } }] },
+    select: { id: true },
+  }) : []
+  const itemIds = [id, ...others.map((other) => other.id)]
+  await tx.outboxItem.updateMany({ where: { id: { in: itemIds }, status: 'to_review' }, data: {
+    failedAt: null, failureCode: null, revision: { increment: 1 }, rewrittenAt: null, sentBackAt: new Date(),
+    sentBackByUserId: scope.userId, sentBackNote: input.note, status: 'with_agent',
+  } })
+  return { itemIds, request: row.request }
+}

@@ -46,6 +46,7 @@ import { registerWorkerAgentStoreSubscriptions } from './worker-subscriptions-ag
 import { registerWorkerCatalogContentSubscriptions } from './worker-subscriptions-catalog-content.js'
 import { startWorkerSweeps } from './worker-sweeps.js'
 import { startClientsSweeps } from './worker-sweeps-clients.js'
+import { registerOutboxSendSubscription } from './control/outbox/register.js'
 import { registerOutreachSendSubscription } from './control/outreach/register.js'
 import { startDeepWaterWorker } from './control/deepwater-worker.js'
 import { startDeepCrmToolsSweep } from './control/deepcrm-tools-sweep.js'
@@ -325,6 +326,11 @@ export const startWorker = async (
   registerOutreachSendSubscription({
     abortSignal: abortController.signal, config, deepCrm, encryptionKeyRing, fileService,
     humanAuthorityAdmission, prisma, secretResolver: mcpSecrets.resolver,
+    subscribe, uoaAssuranceResolver,
+  })
+  // Clients › Outbox: a scheduled message, when its time comes, as the person who scheduled it.
+  registerOutboxSendSubscription({
+    abortSignal: abortController.signal, config, encryptionKeyRing, fileService, humanAuthorityAdmission, prisma,
     subscribe, uoaAssuranceResolver,
   })
   // A website visitor who gave an email, into the team's CRM as the widget's CRM identity.
