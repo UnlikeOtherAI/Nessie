@@ -31,6 +31,7 @@ import { registerAlertRoutes } from './routes/alerts.js'
 import { createAgentStoreDeps, registerAgentStoreRoutes } from './routes/agent-store.js'
 import { registerAgentStorePublishRoutes } from './routes/agent-store-publish.js'
 import { registerAgentStoreReviewRoutes } from './routes/agent-store-review.js'
+import { registerGitHubCiRoutes } from './routes/github-ci.js'
 import { registerAppRoutes } from './routes/apps.js'
 import { registerAppConnectionRequestRoutes } from './routes/app-connection-requests.js'
 import { registerAppsConnectRoutes } from './routes/apps-connect.js'
@@ -390,6 +391,7 @@ export const registerApiRoutes = (
   registerFeedbackRoutes(app, deps)
   registerPlatformAnnouncementRoutes(app, deps)
   registerAppRoutes(app, deps)
+  registerGitHubCiRoutes(app, deps)
   // The Agent Store: its services' dependencies on the API, wired once.
   const agentStore = createAgentStoreDeps(deps)
   registerAgentStoreRoutes(app, deps, agentStore)

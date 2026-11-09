@@ -3,7 +3,9 @@
 The three SysMon layouts, account pooling and fleet/individual browser journeys
 follow [the computer dashboard guide](../computer-dashboard.md).
 The separate Failing CI page uses local headless `test:e2e:failing-ci` for its
-menu doorway, report states, deduplication, access-denial recovery and evidence.
+menu doorway, app connection states, saved repository selection, limits, sorting,
+read-error recovery and evidence; see [GitHub CI](../github-ci.md).
+Its API and preference gate is `test:github-ci` on admin and API through Turbo.
 
 On-demand statistics: `test:computer-data` and local `@nessie/admin test:e2e:monitor-demand`;
 [setup and assertions](../../executor-protocol/computer-monitoring.md).

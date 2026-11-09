@@ -131,7 +131,7 @@ Starred row menus use `@nessie/admin test:e2e:sidebar-menu-component` locally an
 ## Page loading
 
 Channel recency, unread DMs, agent activity and conversation lists, background
-suggestions, and alert reads use the [page-loading gates](page-loading.md).
+suggestions, and alert reads use the [page-loading gates](page-loading.md). Personal Assistant model settings use local headless `@nessie/admin test:e2e:agent-detail` ([checks](page-loading.md#agent-list-to-model-settings)).
 Whether a screen moves while its reads arrive is measured by the local headless
 `@nessie/admin test:e2e:loading-stability` suite ([loading stability](loading-stability.md)).
 
@@ -896,7 +896,7 @@ For shared source changes also run Turbo lint/typecheck for
 
 ### Team rename from General settings
 
-Team rename uses the focused Turbo gate with an isolated `DATABASE_URL`;
+Independent project/team rename uses the focused Turbo gate with an isolated `DATABASE_URL`;
 [profile forms](team-organization-profile.md) lists the backend and rendered checks.
 
 The knowledge `test:live-directory` gate also covers spreadsheet inference

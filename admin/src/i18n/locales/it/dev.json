@@ -342,13 +342,7 @@
     "resetIn": "Ripristino tra",
     "accountStale": "Ultimi dati dell’account: {{time}}",
     "ci": "Controlli CI non riusciti",
-    "ciNoComputers": "Nessun computer connesso. Connetti un computer per vedere qui i suoi controlli GitHub.",
-    "ciLoadFailed": "Impossibile caricare i controlli GitHub.",
-    "ciPullRequests": "Pull request",
-    "ciWaiting": "In attesa dei dati GitHub.",
-    "ciClear": "Nessun controllo non riuscito segnalato.",
-    "ciIncomplete": "Alcuni dati di GitHub non sono disponibili.",
-    "ciTruncated": "Sono state controllate solo le 30 pull request più recenti.",
+    "ciPullRequests": "Pull request con controlli non riusciti",
     "ciChecked": "GitHub controllato {{time}}",
     "layouts": {
       "1a": "Indicatori",
@@ -362,11 +356,6 @@
       "unavailable": "In attesa dei dati di sistema",
       "stale": "Ultimi dati",
       "error": "Impossibile caricare i dati"
-    },
-    "ciState": {
-      "signed_out": "Accedi a GitHub sul computer per vedere i controlli non riusciti.",
-      "not_installed": "GitHub CLI non è installato su questo computer.",
-      "unavailable": "I dati GitHub non sono disponibili."
     },
     "duration": {
       "days": "{{days}} g {{hours}} h",
@@ -400,5 +389,42 @@
     "windowResetsIn": "{{window}} · ripristino tra",
     "accountReadFailed": "Impossibile leggere i limiti di {{program}} su {{computer}}. Accedi su quel computer e riprova.",
     "connectTitle": "Connetti un computer per vedere le sue letture"
+  },
+  "ciPage": {
+    "connectTitle": "Segui i controlli di GitHub",
+    "connect": "Basta collegare GitHub",
+    "connectDescription": "Collega GitHub per questo team, poi scegli i repository da seguire.",
+    "manageConnection": "Gestisci connessione GitHub",
+    "reconnect": "Ricollega GitHub per questo team per vedere le pull request con controlli non riusciti.",
+    "unsupported": "Questa connessione GitHub non offre la ricerca di repository e pull request. Apri App per scegliere una connessione compatibile.",
+    "connectionError": "Impossibile leggere la connessione GitHub di questo team.",
+    "repositories": "Repository",
+    "chooseRepositories": "Scegli repository ({{count}})",
+    "searchRepositories": "Cerca repository GitHub",
+    "searchPlaceholder": "Nome dell’organizzazione o del repository",
+    "repositoryHint": "Seleziona i repository da seguire. Verranno controllati solo quelli selezionati.",
+    "searchError": "Impossibile cercare i repository GitHub.",
+    "searching": "Ricerca dei repository…",
+    "noRepositories": "Nessun repository trovato. Prova con proprietario/repository.",
+    "searchIncomplete": "Ci sono altri repository corrispondenti. Restringi la ricerca.",
+    "done": "Fatto",
+    "perRepository": "Pull request per repository",
+    "sort": "Ordina per",
+    "sortBy": {
+      "newest": "Aggiornamenti più recenti prima",
+      "oldest": "Aggiornamenti meno recenti prima",
+      "repository": "Nome del repository"
+    },
+    "refresh": "Aggiorna",
+    "savedOnDevice": "La scelta dei repository, i limiti e l’ordinamento vengono salvati in questo browser su questo dispositivo.",
+    "notSaved": "Le scelte sono applicate ora, ma il browser non ha potuto salvarle per la prossima volta.",
+    "chooseTitle": "Scegli i repository da seguire",
+    "chooseDescription": "Scegli i repository per vedere le pull request con controlli non riusciti.",
+    "loading": "Lettura dei controlli GitHub…",
+    "loadError": "Impossibile leggere i controlli GitHub.",
+    "incomplete": "Non è stato possibile caricare alcuni risultati di GitHub. Questo elenco potrebbe essere incompleto. Aggiorna per riprovare.",
+    "unconfirmed": "Nessun errore trovato nei repository che è stato possibile controllare.",
+    "clear": "Nessun controllo non riuscito nei repository selezionati.",
+    "updated": "Aggiornato {{time}}"
   }
 }

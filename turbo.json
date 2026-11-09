@@ -94,6 +94,7 @@
     "test:t3-session-engine-browser": { "dependsOn": ["build"], "cache": false,
       "env": ["T3_SESSION_BROWSER_EXECUTABLE"] },
     "@nessie/t3-session-source#test": { "dependsOn": ["build"], "cache": false },
+    "test:github-ci": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:super-users": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:executor-owner-confirmation": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:executor-team-names": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },

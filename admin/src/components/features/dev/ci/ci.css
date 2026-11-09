@@ -1,0 +1,10 @@
+/* Keep the shared Retry affordance and give phone users a full touch target. */
+@media (any-pointer: coarse) {
+  .github-ci-query button {
+    display: inline-flex;
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+  }
+}
