@@ -4,6 +4,43 @@ The production goal remains active. No final PR, production promotion, signed
 candidate installation or positive native execution journey is established by
 this record. Source checkpoint reports retain their original verification limits.
 
+## Independent native shell observation, 9 November 2026
+
+The fixed resource companion now asks SYSTEM to read the complete legacy-shell
+plan from its already-held destination file. The service independently uses
+the pinned original repair/import and preview SQL, current schema, existing
+positions/imports/projections and exact event-slot ownership. It returns only
+unsigned digest/time/target facts. The same original engine owner compares the
+complete result with its scoped candidate, before any lifecycle grant or write.
+
+On Maxis/Windows 11, Node 24.19.0, TypeScript 5.9.3 and Cargo 1.99.0:
+
+| Check | Observed result |
+| --- | --- |
+| Public prerequisite and CLI build | Six tasks passed |
+| Full runtime Turbo gate | 218 passed, zero skips |
+| Engine/package gate | 14 passed, zero skips |
+| Actual Windows destination-reader tests | 16 passed; includes three shell cases |
+| Native companion `cargo check --locked` | Passed |
+| Scoped lint and whitespace | Passed |
+
+The native tests use the actual Windows SQLite DLL, held files, private ACLs and
+WAL snapshot reader. They match both original repair/import targets, Unicode and
+apostrophe IDs and the complete original digest. Changes to previews or selected
+membership change the result; foreign event ownership, views, extra triggers,
+incoming foreign keys, oversized inputs, private reads, writes, extension loading
+and mode changes refuse. The cross-language fixture is synthetic and independently
+rechecked through the original package importer. The fixture export initially
+used `rowid` on a WITHOUT ROWID table; its corrected export is retained with the
+failed log. The native test build retains two existing home-module warnings.
+
+This exercised native reader components, not a running installed SYSTEM service,
+enrolled signature, lifecycle admission, provider process or production session.
+No PostgreSQL, signing, installation, release or browser flow ran. A signed
+one-use action still needs current authority for every observed target and the
+actual conditional writer. Production `open` remains refused, and the executor
+gitlink remains at `7bfc7da24ecc5908004c367e6f21121ad3c83bd8`.
+
 ## Complete legacy-shell conditional action, 9 November 2026
 
 The original importer now prepares its complete repair/import input over the
