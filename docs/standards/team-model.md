@@ -58,9 +58,10 @@ Three facts, each load-bearing:
 1. **A team IS a UOA team.** Not a copy of one, not a container for one —
    the same thing, named differently. The product says *team*; the SSO says
    *team*.
-2. **A project is a construct within Nessie.** UOA has never heard of it. It is
-   a body of work — boards, tasks, plans, approvals, knowledge — living inside
-   one team.
+2. **A project is a construct within Nessie.** UOA has no counterpart for it.
+   Its name belongs to Nessie, including the original project at `Team.projectId`.
+   Project and team renames never change each other's names. The [rename guide](../testing/team-organization-profile.md)
+   defines their separate settings surfaces, permissions and repair path.
 3. **A project belongs to exactly one team.** "Which team does this
    project belong to?" must always have exactly one answer.
 

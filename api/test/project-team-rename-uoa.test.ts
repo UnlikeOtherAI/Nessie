@@ -8,13 +8,11 @@ import type { PinnedFetch } from '@nessie/runtime'
 
 import { withUoaEnv, actorContextFor as originalActor, originalTransport } from './uoa-organization-members-fixture.js'
 import { registerProjectRoutes } from '../src/routes/projects.js'
+import { registerTeamRoutes } from '../src/routes/teams.js'
 
 /**
- * The legacy project settings doorway must reach the same UOA rename.
- * Renaming a UOA-bound team is a write to UnlikeOtherAI, not to the local
- * mirror. This route used to answer `409 TEAM_NAME_OWNED_BY_IDP` and send
- * people to UOA's own admin, which left the product they were standing in
- * unable to rename the team they were looking at.
+ * Even the team's original project is Nessie-owned. Its name is independent
+ * of the UOA team name, and changing either must leave the other untouched.
  */
 
 const organizationId = '00000000-0000-4000-8000-0000000000e1'
@@ -37,12 +35,14 @@ const makeApp = (options: {
   respond?: (call: UpstreamCall) => Response
   withoutUoaIdentity?: boolean
   admin?: boolean
-  otherTeam?: boolean
+  canModify?: boolean
+  missingProject?: boolean
 }) => {
   const bound = options.bound ?? true
   const calls: UpstreamCall[] = []
   const teamUpdates: Array<Record<string, unknown>> = []
   const projectUpdates: Array<Record<string, unknown>> = []
+  let projectName = 'UnlikeOtherAI'
 
   const prisma = {
     attachment: { findUnique: async () => null },
@@ -62,12 +62,13 @@ const makeApp = (options: {
       },
     },
     project: {
-      findFirst: async () => ({ id: projectId, name: 'Old name',
-        teams: bound ? [{ id: options.otherTeam ? '00000000-0000-4000-8000-0000000000e5' : teamId }] : [],
+      findFirst: async () => options.missingProject ? null : ({ id: projectId, name: projectName,
+        teams: bound ? [{ id: teamId }] : [],
       }),
       update: async ({ data }: { data: Record<string, unknown> }) => {
         projectUpdates.push(data)
-        return { id: projectId, name: 'Old name', organizationId,
+        if (typeof data.name === 'string') projectName = data.name
+        return { id: projectId, name: projectName, organizationId,
           avatarEmoji: null, avatarAttachmentId: null, description: null,
           visibility: 'public', createdAt: new Date(),
           members: [], channels: [], teams: [{ id: teamId }], team: { id: teamId }, ...data }
@@ -80,37 +81,43 @@ const makeApp = (options: {
   } as unknown as PrismaClient
 
   const app = Fastify({ logger: false })
-  registerProjectRoutes(
-    app,
-    {
-      config: { mode: 'local' },
-      prisma,
-      requireActorContext: () =>
-        ({
-          actionContext: {
-            requestId: 'request-team-rename',
-            ...(options.withoutUoaIdentity
-              ? {}
-              : {
-                uoaIdentity: {
-                  organizationId: externalOrgId,
-                  ...originalActor(['admin']).actionContext.uoaIdentity,
-                },
-              }),
-          },
-          actor: { actorId: userId, actorType: 'user', roles: [options.admin === false ? 'member' : 'admin'] },
-          tenant: { organizationId, teamId },
-        }) as unknown as AuthorizedActionContext,
+  const deps = {
+    config: { mode: 'local' },
+    prisma,
+    requireActorContext: () =>
+      ({
+        actionContext: {
+          requestId: 'request-team-rename',
+          ...(options.withoutUoaIdentity
+            ? {}
+            : {
+              uoaIdentity: {
+                organizationId: externalOrgId,
+                ...originalActor(['admin']).actionContext.uoaIdentity,
+              },
+            }),
+        },
+        actor: { actorId: userId, actorType: 'user', roles: [options.admin === false ? 'member' : 'admin'] },
+        tenant: { organizationId, teamId },
+      }) as unknown as AuthorizedActionContext,
 
-      requireProjectModifier: async () => true,
-      requireOrgAdmin: (_actor: unknown, reply: import('fastify').FastifyReply) => {
-        if (options.admin !== false) return true
-        reply.code(403).send({ error: { code: 'FORBIDDEN' } })
-        return false
-      },
-      resolveMembershipRole: () => 'member',
-      MEMBERSHIP_ROLES: ['owner', 'admin', 'member'],
-    } as unknown as Parameters<typeof registerProjectRoutes>[1],
+    requireProjectModifier: async (_actor: unknown, _id: string, reply: import('fastify').FastifyReply) => {
+      if (options.canModify !== false) return true
+      reply.code(404).send({ error: { code: 'PROJECT_NOT_FOUND' } })
+      return false
+    },
+    requireOrgAdmin: (_actor: unknown, reply: import('fastify').FastifyReply) => {
+      if (options.admin !== false) return true
+      reply.code(403).send({ error: { code: 'FORBIDDEN' } })
+      return false
+    },
+    resolveMembershipRole: () => 'member',
+    MEMBERSHIP_ROLES: ['owner', 'admin', 'member'],
+  } as unknown as Parameters<typeof registerProjectRoutes>[1]
+  registerProjectRoutes(app, deps)
+  registerTeamRoutes(
+    app,
+    deps,
     originalTransport((async (url: URL, init) => {
         const headers = new Headers(init?.headers as HeadersInit)
         const call: UpstreamCall = {
@@ -125,13 +132,13 @@ const makeApp = (options: {
         return (options.respond ?? (() => json({ id: externalTeamId, name: 'Design guild' })))(call)
       }) as PinnedFetch),
   )
-  return { app, calls, projectUpdates, teamUpdates }
+  return { app, calls, projectUpdates, teamUpdates, projectName: () => projectName }
 }
 
-const rename = (app: ReturnType<typeof makeApp>['app'], payload = { name: 'Design guild' }) =>
+const rename = (app: ReturnType<typeof makeApp>['app'], payload = { name: 'Nessie' }) =>
   app.inject({ method: 'PATCH', url: `/api/projects/${projectId}`, payload })
 
-test('the General form relays the name and retains the normalized product label', async () => {
+test('renaming the original project leaves the UOA team name untouched', async () => {
   await withUoaEnv(async () => {
     const { app, calls, projectUpdates, teamUpdates } = makeApp({
       respond: () => json({ name: 'Design Guild' }),
@@ -139,40 +146,37 @@ test('the General form relays the name and retains the normalized product label'
     try {
       const response = await rename(app)
       assert.equal(response.statusCode, 200, response.body)
-      assert.equal(calls.length, 1)
-      assert.equal(calls[0]?.method, 'PUT')
-      assert.match(calls[0]?.url ?? '', /\/org\/organisations\/org_acme\/teams\/team_design\?/)
-      assert.deepEqual(JSON.parse(calls[0]?.body ?? '{}'), { name: 'Design guild' })
-      assert.ok(calls[0]?.subjectAssertion)
-      assert.deepEqual(projectUpdates, [{ name: 'Design Guild' }])
+      assert.deepEqual(calls, [])
+      assert.deepEqual(projectUpdates, [{ name: 'Nessie' }])
       assert.deepEqual(teamUpdates, [])
-      assert.equal(response.json().data.name, 'Design Guild')
+      assert.equal(response.json().data.name, 'Nessie')
     } finally { await app.close() }
   })
 })
 
-for (const [status, expected] of [[403, 403], [503, 502]]) {
-  test(`upstream ${status} leaves the project untouched`, async () => {
+for (const status of [403, 503]) {
+  test(`project rename does not depend on an upstream that would return ${status}`, async () => {
     await withUoaEnv(async () => {
-      const { app, projectUpdates } = makeApp({ respond: () => json({}, status) })
+      const { app, calls, projectUpdates } = makeApp({ respond: () => json({}, status) })
       try {
         const response = await rename(app)
-        assert.equal(response.statusCode, expected, response.body)
-        assert.deepEqual(projectUpdates, [])
+        assert.equal(response.statusCode, 200, response.body)
+        assert.deepEqual(calls, [])
+        assert.deepEqual(projectUpdates, [{ name: 'Nessie' }])
       } finally { await app.close() }
     })
   })
 }
 
-for (const options of [{ withoutUoaIdentity: true }, { admin: false }, { otherTeam: true }]) {
-  test(`unauthorized team rename is refused before mutation: ${JSON.stringify(options)}`, async () => {
+for (const options of [{ withoutUoaIdentity: true }, { admin: false }]) {
+  test(`project permission does not require team rename authority: ${JSON.stringify(options)}`, async () => {
     await withUoaEnv(async () => {
       const { app, calls, projectUpdates } = makeApp(options)
       try {
         const response = await rename(app)
-        assert.equal(response.statusCode, options.otherTeam ? 404 : 403, response.body)
+        assert.equal(response.statusCode, 200, response.body)
         assert.deepEqual(calls, [])
-        assert.deepEqual(projectUpdates, [])
+        assert.deepEqual(projectUpdates, [{ name: 'Nessie' }])
       } finally { await app.close() }
     })
   })
@@ -185,7 +189,7 @@ test('ordinary projects remain locally renamable by project members', async () =
       const response = await rename(app)
       assert.equal(response.statusCode, 200, response.body)
       assert.deepEqual(calls, [])
-      assert.deepEqual(projectUpdates, [{ name: 'Design guild' }])
+      assert.deepEqual(projectUpdates, [{ name: 'Nessie' }])
     } finally { await app.close() }
   })
 })
@@ -194,14 +198,14 @@ test('unchanged names do not send an upstream mutation', async () => {
   await withUoaEnv(async () => {
     const { app, calls } = makeApp({})
     try {
-      const response = await rename(app, { name: 'Old name' })
+      const response = await rename(app, { name: 'UnlikeOtherAI' })
       assert.equal(response.statusCode, 200, response.body)
       assert.deepEqual(calls, [])
     } finally { await app.close() }
   })
 })
 
-test('invalid local fields are refused before the upstream write', async () => {
+test('invalid local fields prevent the project rename', async () => {
   await withUoaEnv(async () => {
     const { app, calls, projectUpdates } = makeApp({})
     try {
@@ -210,6 +214,44 @@ test('invalid local fields are refused before the upstream write', async () => {
       assert.equal(response.statusCode, 404, response.body)
       assert.deepEqual(calls, [])
       assert.deepEqual(projectUpdates, [])
+    } finally { await app.close() }
+  })
+})
+
+for (const options of [{ canModify: false }, { missingProject: true }]) {
+  test(`unavailable projects refuse a rename without any writes: ${JSON.stringify(options)}`, async () => {
+    await withUoaEnv(async () => {
+      const { app, calls, projectUpdates, teamUpdates } = makeApp(options)
+      try {
+        const response = await rename(app)
+        assert.equal(response.statusCode, 404, response.body)
+        assert.deepEqual(calls, [])
+        assert.deepEqual(projectUpdates, [])
+        assert.deepEqual(teamUpdates, [])
+      } finally { await app.close() }
+    })
+  })
+}
+
+test('restoring the team name after a project rename preserves the project name', async () => {
+  await withUoaEnv(async () => {
+    const { app, calls, projectUpdates, teamUpdates, projectName } = makeApp({
+      respond: () => json({ id: externalTeamId, name: 'UnlikeOtherAI' }),
+    })
+    try {
+      assert.equal((await rename(app)).statusCode, 200)
+      const response = await app.inject({ method: 'PATCH', url: `/api/teams/${teamId}`,
+        payload: { name: 'UnlikeOtherAI' } })
+      assert.equal(response.statusCode, 200, response.body)
+      assert.equal(response.json().data.name, 'UnlikeOtherAI')
+      assert.equal(calls.length, 1)
+      assert.equal(calls[0]?.method, 'PUT')
+      assert.match(calls[0]?.url ?? '', /\/org\/organisations\/org_acme\/teams\/team_design\?/)
+      assert.deepEqual(JSON.parse(calls[0]?.body ?? '{}'), { name: 'UnlikeOtherAI' })
+      assert.ok(calls[0]?.subjectAssertion)
+      assert.deepEqual(teamUpdates, [])
+      assert.deepEqual(projectUpdates, [{ name: 'Nessie' }])
+      assert.equal(projectName(), 'Nessie')
     } finally { await app.close() }
   })
 })
