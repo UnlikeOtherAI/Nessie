@@ -1,5 +1,5 @@
-// Desktop Docs in the Tree view: opening an agent's documents from the tree
-// selects it in place. On a phone an agent home is pushed over the Agents
+// Desktop Docs: opening an agent's documents from the Tree view, or from the
+// Agents column in Columns, selects it in place. On a phone an agent home is pushed over the Agents
 // directory; on a split layout the Finder composes the agent beside the tree,
 // so a push slid a second Finder — tree included — over the first one, and the
 // person landed on what looked like the same screen. This case starts from a
@@ -46,7 +46,7 @@ const hop = async ({ checks, label, page, row, url, visible }) => {
   checks.ok(`${label}: no frame slides or animates a layer`, moved.length === 0,
     moved.slice(0, 4).map(describe).join(' | '))
   for (const target of visible) {
-    checks.ok(`${label}: the tree shows the opened home's files`, await target.isVisible())
+    checks.ok(`${label}: the opened home's files are on screen`, await target.isVisible())
   }
 }
 
@@ -91,6 +91,24 @@ export const desktopKnowledgeAgentTree = {
 
     await hop({ checks, label: 'My Documents → agent', page, row: agentRow, url: agentUrl, visible: fileRows })
     frames.push(await shot(page, CASE, '03-agent-again'))
+
+    // Columns composes the same ancestry side by side: Agents → agent opens
+    // the agent's column beside the directory, never a second browser.
+    await gotoPath(page, '/knowledge-base/agents?view=columns')
+    const agentColumnRow = page.locator(`[data-column-browser-track] [data-finder-row="${agent.id}"]`).first()
+    await agentColumnRow.waitFor({ timeout: 60_000 })
+    await waitForStackSettled(page)
+    frames.push(await shot(page, CASE, '04-columns-agents'))
+    await hop({
+      checks,
+      label: 'Columns Agents → agent',
+      page,
+      row: agentColumnRow,
+      url: agentUrl,
+      visible: documents.coreDocuments.map((document) => page
+        .locator(`[data-column-browser-track] [data-finder-row="${document.pageId}"]`).first()),
+    })
+    frames.push(await shot(page, CASE, '05-columns-agent-open'))
 
     checks.close()
     return { checks: checks.checks, frames }
