@@ -5,5 +5,6 @@
     "On Windows, Nessie Computer no longer refuses every Documents, Claude Code, Codex and model-server check when Windows gives a finished helper's process ID to an unrelated program, and it releases the leases it used to keep forever, which would have blocked every launch after about three days.",
     "On macOS, restarting the update helper waits until macOS has removed the old one before registering it again, so the helper is no longer refused with \"Operation not permitted\" and the app's own runtime can replace an outdated one.",
     "When the computer's background program refuses to start something, Nessie Computer says so in a sentence in all seven languages instead of showing its machine message."
-  ]
+  ],
+  "pullRequest": 1660
 }
