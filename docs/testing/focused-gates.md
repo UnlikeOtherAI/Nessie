@@ -1207,6 +1207,12 @@ The service's pending-row cases use its own actual read-only SQLite transaction,
 verify VFS main/WAL identity and required sidecars, and reject schema/private-table/
 write/extension/namespace substitution without releasing raw payloads or errors.
 They return unsigned observations and prove no parent-operation edge or grant.
+The original-capture cases additionally match live captured parent/message/run/
+release IDs against actual accepted receipts and run events, rejecting pruned/
+duplicate/ambiguous records, wrong correlation and sequence order. Runtime cases
+exercise the actual original recorder against a metadata-only channel double,
+including retirement, immutable arguments, cancellation joins and uncertain-close
+source invalidation. Neither case family establishes a signature or claim grant.
 The direct volume-path probe and signed installed limits are recorded in
 [execution resources](../../executor/docs/t3-execution-resources.md#native-execution-destination-ownership)
 and [integration qualification](t3-integration-qualification.md#native-destination-ownership-9-november-2026).
