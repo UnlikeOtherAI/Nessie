@@ -1,30 +1,69 @@
-import type { PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
+import { lockRootInferenceReservationInTransaction } from '@nessie/team-admin'
 
 const RETENTION_MS = 60 * 60_000
 
+/** The transport clock starts after the work closes, not while a receipt is still needed. */
+const mayRetire = (cutoff: Date) => Prisma.sql`
+  a.terminal_at <= ${cutoff} AND NOT EXISTS (
+    SELECT 1 FROM runs r LEFT JOIN runs root
+      ON root.id = COALESCE(r.goal_budget_root_run_id, r.delegation_root_run_id, r.id)
+    WHERE r.id = a.run_id AND (
+      r.status IN ('pending', 'running', 'waiting_approval', 'waiting_input')
+      OR root.status IN ('pending', 'running', 'waiting_approval', 'waiting_input')
+      OR r.finished_at IS NULL OR r.finished_at > ${cutoff}
+      OR (root.id IS NOT NULL AND (root.finished_at IS NULL OR root.finished_at > ${cutoff}))
+      OR EXISTS (SELECT 1 FROM queue_jobs q WHERE q.run_id IN (r.id, root.id)
+        AND q.status IN ('pending', 'processing'))
+      OR EXISTS (SELECT 1 FROM run_invocations i
+        WHERE i.root_run_id = COALESCE(root.id, r.id) AND i.state IN ('reserved', 'closed_unknown'))
+      OR (root.goal_budget_state IS NOT NULL
+        AND jsonb_typeof(root.goal_budget_state->'reservations') IS DISTINCT FROM 'array')
+      OR EXISTS (SELECT 1 FROM jsonb_array_elements(CASE
+        WHEN jsonb_typeof(root.goal_budget_state->'reservations') = 'array'
+          THEN root.goal_budget_state->'reservations' ELSE '[]'::jsonb END) liability
+        WHERE liability->>'state' IN ('reserved', 'unknown'))
+    )
+  )`
+
 /**
- * Bounds encrypted local prompt and receipt storage independently of a
- * host's liveness. Frames are never stored, so the attempt row is all there
- * is to retire. The caller owns the cluster-wide sweep lock.
+ * Retain replayable receipts while their original work or accounting can recover.
+ * Scope is optional for bounded maintenance; the ordinary cluster sweep covers all runs.
  */
 export const sweepExpiredLocalInferenceTransport = async (
   prisma: PrismaClient,
   now = new Date(),
+  scope?: { runId: string },
 ): Promise<void> => {
   await prisma.localInferenceAttempt.updateMany({
     where: {
+      ...(scope ? { runId: scope.runId } : {}),
       deadlineAt: { lte: now },
       state: { in: ['queued', 'leased', 'accepted'] },
     },
     data: { failureReason: 'deadline_exceeded', state: 'expired', terminalAt: now },
   })
   const cutoff = new Date(now.getTime() - RETENTION_MS)
-  const terminal = await prisma.localInferenceAttempt.findMany({
-    where: { terminalAt: { lte: cutoff } },
-    select: { id: true },
-    take: 200,
-  })
-  if (terminal.length) {
-    await prisma.localInferenceAttempt.deleteMany({ where: { id: { in: terminal.map((attempt) => attempt.id) } } })
+  const candidates = await prisma.$queryRaw<Array<{ id: string; runId: string }>>(Prisma.sql`
+    SELECT a.id::text AS id, a.run_id::text AS "runId" FROM local_inference_attempts a
+    WHERE ${mayRetire(cutoff)} ${scope ? Prisma.sql`AND a.run_id = ${scope.runId}::uuid` : Prisma.empty}
+    ORDER BY a.terminal_at, a.id LIMIT 200`)
+  for (const runId of new Set(candidates.map(attempt => attempt.runId))) {
+    await prisma.$transaction(async tx => {
+      const run = await tx.run.findUnique({ where: { id: runId },
+        select: { goalBudgetRootRunId: true, delegationRootRunId: true, goalBudgetState: true } })
+      const rootRunId = run?.goalBudgetRootRunId ?? run?.delegationRootRunId ?? runId
+      // Match admission and receipt settlement: root, physical run, then attempt.
+      const root = rootRunId === runId ? run : await tx.run.findUnique({
+        where: { id: rootRunId }, select: { goalBudgetState: true },
+      })
+      if (root?.goalBudgetState) await lockRootInferenceReservationInTransaction(tx, rootRunId)
+      await tx.$queryRaw(Prisma.sql`SELECT id FROM runs
+        WHERE id IN (${rootRunId}::uuid, ${runId}::uuid) ORDER BY id FOR NO KEY UPDATE`)
+      const ids = candidates.filter(attempt => attempt.runId === runId).map(attempt => Prisma.sql`${attempt.id}::uuid`)
+      // Admission may have resumed the run after selection; recheck under its locks.
+      await tx.$executeRaw(Prisma.sql`DELETE FROM local_inference_attempts a
+        WHERE a.id IN (${Prisma.join(ids)}) AND ${mayRetire(cutoff)}`)
+    })
   }
 }

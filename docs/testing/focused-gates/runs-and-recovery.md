@@ -15,6 +15,12 @@ Local inference usage reconciliation and automatic recovery use worker
 `test:local-usage-recovery` through Turbo with an exclusive migrated
 `DATABASE_URL`; see [local model recovery](../../standards/local-ollama-agents.md#usage-recovery-after-a-worker-restart).
 
+Transport retention uses API `test:local-inference-retention` through Turbo with
+an exported migrated `DATABASE_URL`. Its scoped database cases cover active work,
+legacy and invocation usage, queued delivery, closed roots, the post-closure
+hour, orphan cleanup and a concurrent resume. It does not run mail triage or
+invoke a model.
+
 The memory block budget, its packer and caps, the per-section prompt telemetry
 and the prompt-size gate run with `pnpm exec turbo run test:prompt-budget
 --filter=@nessie/worker` (no database). A failing ceiling names the adapter and
