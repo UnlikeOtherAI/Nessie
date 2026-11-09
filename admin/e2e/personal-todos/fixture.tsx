@@ -1,7 +1,10 @@
-import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
+import { ApiClientProvider, ApiClientError, type ApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { AgentsPage } from '../../src/pages/AgentsPage'
+import { createReadQueryCache } from '../../src/lib/read-query-cache'
+import { deniedReadFamilies } from '../../src/providers/read-cache-policy'
 import { AgentDetailPage } from '../../src/pages/AgentDetailPage'
 import { AgentTodoDetailPage } from '../../src/pages/AgentTodoDetailPage'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
@@ -24,6 +27,7 @@ const channelId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
 const activeRunId = '77777777-7777-4777-8777-777777777777'
 const time = '2026-10-01T12:00:00.000Z'
 const persona = new URLSearchParams(location.search).get('persona') ?? 'personal-assistant'
+const detailMissing = new URLSearchParams(location.search).get('detail') === 'missing'
 const detailFailsOnce = new URLSearchParams(location.search).get('detail') === 'fails-once'
 let detailReadFailures = 0
 const storageKey = `todo-table-evaluation:${persona}`
@@ -203,13 +207,22 @@ const newTodo = (body: Record<string, unknown>): Todo => {
   }
 }
 
+const hostedModel = { displayName: 'Fixture model', model: 'fixture-model', provider: 'openai',
+  providerDisplayName: 'OpenAI', source: 'ledger' }
+
 const client = {
   get: async (path: string) => {
     requests.push(`GET ${path}`)
     if (path === '/api/agents?scope=all' || path === '/api/agents') return [agent]
     if (path === `/api/agents/${agentId}`) {
+      if (detailMissing) throw new ApiClientError('Agent not found', 'AGENT_NOT_FOUND', 404)
       if (detailFailsOnce && detailReadFailures++ === 0) throw new Error('Fixture detail read failed once')
       return agent
+    }
+    // Generic activity status deliberately refuses built-in blueprints.
+    if (path === `/api/agents/${agentId}/status`) {
+      await new Promise(resolve => setTimeout(resolve, 1_500))
+      throw new ApiClientError('Agent not found', 'AGENT_NOT_FOUND', 404)
     }
     if (path === '/api/voice/telephone/models') return { protocolVersion: 'fixture', models: [], unavailable: [] }
     if (path === `/api/agents/${agentId}/telephone-voice`) return {
@@ -218,8 +231,8 @@ const client = {
     if (path.startsWith('/api/settings/scoped?')) return { settings: [] }
     if (path === '/api/channels') return [{ id: channelId, label: 'A very long rehearsal channel name that must wrap on a phone', systemChannelType: 'personal_assistant' }]
     if (path === `/api/agents/${agentId}/triggers`) return []
-    if (path.includes('/model-funding')) return { current: null, sharedDefault: null, version: null, canRevoke: false, options: [] }
-    if (path.includes('/models?')) return []
+    if (path.includes('/model-funding')) return { current: null, sharedDefault: hostedModel, version: null, canRevoke: false, options: [] }
+    if (path.includes('/models?')) return [hostedModel]
     if (path.includes('/model-tiers?')) return { enabled: false, tiers: [] }
     if (path.includes('/docs')) return { coreDocuments: [] }
     if (path.includes('/todo-templates')) {
@@ -239,6 +252,7 @@ const client = {
   },
   getPage: async (path: string) => {
     requests.push(`GET_PAGE ${path}`)
+    if (path.startsWith('/api/agents?')) return { data: [agent], meta: { hasMore: false, nextCursor: null, prevCursor: null, total: 1 } }
     return responseList(path)
   },
   post: async (path: string, body: Record<string, unknown> = {}) => {
@@ -341,6 +355,12 @@ window.__todoFixture = {
 }
 saveStore()
 
+const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+const cache = createReadQueryCache({ queryClient, storage: () => localStorage,
+  project: () => undefined, deniedFamilies: deniedReadFamilies })
+cache.activate('agent-detail-fixture')
+cache.start()
+
 const session = { me: {
   user: { id: userId, email: 'todo-fixture@example.test', displayName: 'Todo Fixture', roleIds: persona === 'admin' ? ['owner'] : ['member'] },
   context: { organizationId, projectId: makeUuid(950), teamId: makeUuid(951), channelId: null, bootstrapMode: false },
@@ -350,7 +370,7 @@ const session = { me: {
 activateTeamContent({ apiOrigin: location.origin, userId, organizationId, teamId: makeUuid(951) })
 await initializeLocalization()
 createRoot(document.getElementById('root')!).render(
-  <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+  <QueryClientProvider client={queryClient}>
     <AuthSessionContext.Provider value={session}>
       <ApiClientProvider client={client}>
         <BrowserRouter>
@@ -363,6 +383,7 @@ createRoot(document.getElementById('root')!).render(
               <ToastProvider>
                 <main className="min-h-screen bg-[color:var(--main)] p-4 text-[color:var(--tx)]">
                   <Routes>
+                    <Route path="/admin/agents" element={<AgentsPage />} />
                     <Route path="/admin/agents/:agentId" element={<AgentDetailPage />} />
                     <Route path="/admin/agents/:agentId/todos/:todoId" element={<AgentTodoDetailPage />} />
                     <Route path="/admin/agents/:agentId/todo-templates/:templateId" element={<AgentTodoDetailPage />} />

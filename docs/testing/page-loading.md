@@ -72,3 +72,24 @@ The two admin changes affect request parameters and polling only. Rendered
 labels, layout and navigation are unchanged, so the PR has no visibly changed
 screen requiring a Before/After pair. Inspect the existing desktop and phone
 surfaces during the headless flows.
+
+## Agent list to model settings
+
+Agent profile intent preloads the same admitted, generation-scoped detail query
+as `useAgentDetail`. It never requests generic activity status: that endpoint
+deliberately withholds system-managed activity, and its 404 retires the agent's
+cached family. Warming it used to replace a successfully loaded Personal
+Assistant Settings page with “agent not found.”
+
+Run `pnpm exec turbo run test --filter=@nessie/admin --concurrency=1` with
+`DATABASE_URL` exported. `admin/test/prewarm.test.ts` covers the shared key and
+fetcher, built-in status refusal, signed-out intent and late responses after a
+team change. No database connection is used by these admin unit cases.
+
+Run `pnpm --filter @nessie/admin test:e2e:agent-detail` locally and headless,
+with free `NAV_E2E_API_PORT` / `NAV_E2E_ADMIN_PORT` and
+`AGENT_DETAIL_EVIDENCE` outside the worktree. The existing Personal Assistant
+fixture uses the real Agents list, detail page and refusal-retirement policy.
+It keeps generic status unavailable while checking keyboard and phone row entry,
+one detail request, the displayed model, the picker, reload, transient read
+recovery and a genuine missing-agent refusal. No native build is required.
