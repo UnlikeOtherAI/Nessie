@@ -28,6 +28,12 @@ const SECTIONS: Array<{ id: DestinationSection; heading?: 'projects' | 'agents' 
 const MAX_DEPTH = 12
 const PICTURE = 20
 
+// The Documents menu's own default order, by name — numbers as numbers, case
+// ignored — so a folder sits where the person last saw it there.
+const byName = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })
+const menuOrder = (left: KnowledgePageSummary, right: KnowledgePageSummary): number =>
+  byName.compare(left.title, right.title) || left.position - right.position || left.id.localeCompare(right.id)
+
 const foldersByParent = (pages: readonly KnowledgePageSummary[]) => {
   const children = new Map<string | null, KnowledgePageSummary[]>()
   const parents = new Map<string, string | null>()
@@ -37,6 +43,7 @@ const foldersByParent = (pages: readonly KnowledgePageSummary[]) => {
     children.set(parent, [...(children.get(parent) ?? []), page])
     parents.set(page.id, parent)
   }
+  for (const siblings of children.values()) siblings.sort(menuOrder)
   return { children, parents }
 }
 
