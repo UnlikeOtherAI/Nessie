@@ -89,7 +89,7 @@
       "<strong>Email</strong> — dà all’agente un indirizzo email tutto suo.",
       "<strong>Computer, app e ricerca</strong> — i computer su cui può lavorare si scelgono nella scheda <strong>Agenti</strong> di ciascun computer, le app collegate in <strong>Agenti con accesso</strong> di ciascuna app, e la ricerca nella pagina del servizio di ricerca. Ogni riga rimanda lì."
     ],
-    "check": "<strong>Controlla l’accesso</strong> spiega in parole semplici a cosa può arrivare l’agente e perché.",
+    "check": "<strong>Controlla l'accesso</strong> spiega in parole semplici a cosa può arrivare l’agente e perché.",
     "protected": "Navigatore cloud, progetti e altri strumenti protetti possono essere concessi solo da un proprietario o amministratore dell’organizzazione.",
     "figureAlt": "La scheda Accesso di un agente, con gli interruttori per i suoi strumenti e le app collegate",
     "figureCaption": "Accesso: ogni interruttore si salva appena lo premi."

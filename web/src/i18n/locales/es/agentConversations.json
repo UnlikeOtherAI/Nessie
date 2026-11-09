@@ -5,14 +5,14 @@
     "items": [
       "<strong>Asistente personal</strong>, en el menú de la izquierda, es la conversación de tu propio asistente.",
       "Cada agente con el que hablas tiene sus conversaciones bajo su nombre en el menú. <strong>Nueva conversación</strong> inicia otra.",
-      "En la página de un agente, <strong>Conversación abierta</strong>.",
+      "En la página de un agente, <strong>Conversacion abierta</strong>.",
       "En un canal, escribe <strong>@</strong> y el nombre del agente."
     ]
   },
   "start": {
     "title": "Iniciar una conversación",
     "steps": [
-      "Abre el agente desde el menú, o pulsa <strong>Conversación abierta</strong> en su página.",
+      "Abre el agente desde el menú, o pulsa <strong>Conversacion abierta</strong> en su página.",
       "Elige una conversación anterior o pulsa <strong>Nueva conversación</strong>. Cada conversación conserva su propio contexto, así que lo mejor es empezar una nueva para un tema nuevo.",
       "Escribe lo que necesitas, como lo harías con un compañero, y adjunta archivos si ayudan. <strong>Prueba a preguntar</strong> ofrece algunas ideas en una conversación vacía.",
       "El agente responde en la conversación. Su estado aparece en la lista, junto a cada conversación."

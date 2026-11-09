@@ -17,7 +17,7 @@
   },
   "access": {
     "title": "Solo gli accessi che gli dai",
-    "text": "Per impostazione predefinita un agente non raggiunge nulla oltre agli strumenti propri di Nessie. Sei tu ad attivare le app che può usare, se può usare il browser del team, i computer su cui può lavorare e se ha un indirizzo email. Ogni interruttore si salva appena lo premi, e <strong>Controlla l’accesso</strong> spiega in parole semplici a cosa può arrivare e perché.",
+    "text": "Per impostazione predefinita un agente non raggiunge nulla oltre agli strumenti propri di Nessie. Sei tu ad attivare le app che può usare, se può usare il browser del team, i computer su cui può lavorare e se ha un indirizzo email. Ogni interruttore si salva appena lo premi, e <strong>Controlla l'accesso</strong> spiega in parole semplici a cosa può arrivare e perché.",
     "figureAlt": "La scheda Accesso di un agente, con un interruttore per ogni strumento e app",
     "link": "Vedi <guide>scegliere cosa può usare</guide> e <browsers>agenti con browser</browsers>."
   },
