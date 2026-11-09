@@ -385,3 +385,30 @@ provider effects and signed installed positive preclaim execution remain
 unfinished. No server identity data is added. Cryptographic context fixtures
 and real PostgreSQL storage constraints do not establish an enrolled successful
 production admission or permission to launch a provider.
+
+## Original lifecycle mutation consumer
+
+The protected runtime requires `SessionLifecycleAuthority` before building its
+original executing host graph. It guards five actual startup/shutdown calls:
+legacy shell reconciliation, runtime recovery, delegated-task recovery,
+shutdown preparation and shutdown reconciliation. Its one-use finite action
+wrapper preserves the actual original result, rejects escaped or repeated
+mutation Effects and joins interrupted work. Provider shutdown still runs when
+shutdown SQL authority is refused; that failure never becomes a successful
+lifecycle stop or native clearance receipt.
+
+The source audit found source-wide writes in these original paths. In particular,
+`reconcileAfterProcessLoss` cancels pending/running process-bound effects and
+requeues running replay-safe effects, including imported rows. A selected launch,
+source inspection, reserve or SQL preclaim cannot authorize that entire set.
+The real producer must independently establish the affected rows and their
+original operation/resource ownership, then consume current authority for each
+affected target before mutation. It must also fence the observed plan against
+changes before the actual SQL/event commit. No positive lifecycle schema, domain,
+receipt or signer is introduced by this consumer boundary.
+
+The public [lifecycle contract](../../../executor/docs/t3-lifecycle-authority.md)
+records the exact original methods and current qualification. This machine-only
+guard does not enable startup/recovery, continuation intake, provider activation
+or imported pending effects. Those producers and complete signed installed
+journeys remain required by the original goal.
