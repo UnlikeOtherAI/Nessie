@@ -401,6 +401,73 @@ Signed installed enrollment/provider/revocation/clearance remains unqualified;
 production `open` still refuses. Migrations 11000–11005 and indexed executor
 `7bfc7da24ecc5908004c367e6f21121ad3c83bd8` remain unchanged.
 
+## Protected original command capture, 9 November 2026
+
+Public `64803bea2c51f3e0fd077a4d7a42712f94b23aa7` connects the existing actual
+original creation/acceptance callbacks to the same protected resource owner.
+`withReservedSessionLaunch` opens that capture after reserve/receipt acceptance;
+the service requires its exact accepted Graph and current source/destination.
+The parent, initial-message, accepted run and prepared-release IDs come from
+those callbacks. Neither command suffixes nor event correlation infer parentage:
+the original persistence layer stores the child command in `correlation_id`.
+
+The service independently reads accepted parent/initial receipts and the actual
+`run.created` event. Accepted release rechecks those digests and matches the
+accepted release receipt and `run.updated`. Ordinary table/physical column
+checks, duplicate-key-free JSON and selected run/message/provider/status/sequence
+checks refuse missing/pruned, duplicate or substituted evidence. This checks the
+selected original structural fields and hashes full rows; it is not a second
+implementation of every original event codec. The shared source fixture covers
+the actual migrated 14-column event table and eight-column receipt table.
+
+A distinct bound-row read matches pending `provider-turn.start` to that captured
+release/run, rechecking all five accepted receipt/event digests in the same
+transaction as its actual full raw row. Wrong command/run returns no match;
+changed accepted evidence refuses. The response is unsigned ID/hash metadata
+without raw payload/error text, source paths, signing material or a claim callback.
+The existing unsigned row inspection remains a separate operation.
+
+Captures retain the original canonical ACK deadline as a local cap only. Exact
+replay cannot change the graph digest or cap; changed nonce/cap, invalid phases,
+substitution, expiry and retirement cannot reopen the original parent in that
+resource incarnation. Monotonic elapsed time and terminal observed expiry prevent
+clock rollback from restoring a capture. Original-owner closure/interruption and
+parent/source cancellation withdraw it; pending calls join. Uncertain open or
+retirement invalidates the source instead of preserving reusable metadata.
+
+Normal provider cleanup aborts its local signal before returning. The capture
+therefore follows the enclosing accepted graph parent and the actual recorder's
+explicit retirement; normal negative cleanup does not turn a completed callback
+into a false refusal. Parent/source loss and deadline expiry still reject return.
+No durable SQL row, stage, journal or live job was reset or deleted for recovery.
+
+Maxis/Node 24.19.0 passed the six-task build (one unchanged source-engine cache
+hit), final strict CLI rebuild and all 117 runtime cases, zero skips. Common
+passed 67; service passed 81, including four real Windows SQL lineage cases;
+native passed 78 unit plus five Job cases, all zero ignored. Four new common
+cases cover state/SQL evidence and terminal/monotonic expiry. Five new runtime
+cases invoke the actual original recorder with a metadata-only channel double;
+they cover phase order, retirement, argument capture, cancellation joins and
+uncertain-close source invalidation. Source-family manifests and the previously
+qualified original-engine artifact remain unchanged; no broader engine/client/
+private-server tests were repeated for this source/runtime/native tranche.
+
+Both locked debug binaries built serially. Focused TypeScript lint, new Rust
+formatting, changed-code line caps and whitespace passed. The newly built
+unsigned helper's actual `t3-execution-resource` entry refused the unprotected
+launch with exit 1 and `t3_source_resource_changed_or_unavailable`. Its SHA-256
+is `3583185b164344c856b27feaa0eee7efe9a5468460dd9d211cb53b79aab628ea`;
+service SHA-256 is `3999313ecfe71c710b72ae21990f2e0362e98ff3b90db6bfa41d166229b4cade`.
+Logs are `.artifacts/qualification/lineage-{build,cli-final-build,runtime,common-final,service-final,native-final,service-build,native-build,eslint,unprotected-entry}.log`.
+
+The positive protected capture/read interface remains unverified through a signed
+installed entry. These component positives do not prove SYSTEM creation, native
+receipt signing, current backend claim permission or provider execution. A finite
+preclaim signer/consumer and the original conditional SQL handoff remain required;
+startup/recovery, full activation and installed journeys are unfinished.
+Production `open` remains refused. No migration or UOA authority changed, and
+indexed executor `7bfc7da24ecc5908004c367e6f21121ad3c83bd8` remains unchanged.
+
 ## Isolated database
 
 The verification cluster listens only on `127.0.0.1:57832` under
