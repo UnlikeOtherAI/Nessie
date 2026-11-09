@@ -18,6 +18,9 @@ import { BrowsersPage } from './browsers'
 import { ConnectPage } from './connect'
 import { ContactPage } from './contact'
 import { CrmPage } from './crm'
+import {
+  ChannelsGuidePage, ClientsGuidePage, CrmGuidePage, NewslettersGuidePage, OutreachGuidePage,
+} from './crm-guides'
 import { EmployeesPage } from './employees'
 import { EuPage } from './eu'
 import { ExecutorsPage } from './executors'
@@ -130,6 +133,46 @@ export const pages: Page[] = [
     group: 'why',
     namespaces: ['siteAgents'],
     path: '/site-agents',
+  },
+  {
+    Component: ClientsGuidePage,
+    copy: commonCopy('docsClients'),
+    docsSection: 'guides',
+    group: 'resources',
+    namespaces: ['docsClients'],
+    path: '/docs/clients',
+  },
+  {
+    Component: CrmGuidePage,
+    copy: commonCopy('docsCrm'),
+    docsSection: 'guides',
+    group: 'resources',
+    namespaces: ['docsCrm'],
+    path: '/docs/crm',
+  },
+  {
+    Component: ChannelsGuidePage,
+    copy: commonCopy('docsChannels'),
+    docsSection: 'guides',
+    group: 'resources',
+    namespaces: ['docsChannels'],
+    path: '/docs/customer-channels',
+  },
+  {
+    Component: NewslettersGuidePage,
+    copy: commonCopy('docsNewsletters'),
+    docsSection: 'guides',
+    group: 'resources',
+    namespaces: ['docsNewsletters'],
+    path: '/docs/newsletters',
+  },
+  {
+    Component: OutreachGuidePage,
+    copy: commonCopy('docsOutreach'),
+    docsSection: 'guides',
+    group: 'resources',
+    namespaces: ['docsOutreach'],
+    path: '/docs/outreach',
   },
   {
     Component: InstallationPage,

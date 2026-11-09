@@ -1,53 +1,93 @@
-import { Demo, type DemoSpec } from '../demos'
+import { Demo } from '../demos'
 import { contactUrl } from '../home/content'
 import { Button } from '../home/ui'
 import { useCopy } from '../i18n/catalog'
 import { linkTags } from '../i18n/link-tags'
 import { Rich } from '../i18n/rich'
+import { DocFigure } from './doc-media'
 
-// The Clients side of Nessie as one page: the CRM, the channels a customer
-// can use, the shared mailboxes, support from your own documents, every
-// language, newsletters, and social media through a browser the agent drives.
-// Each `id` is linked from the industry pages' "What this stands on" chips.
+// The Clients side of Nessie as one article: the shared inbox, the CRM, the
+// channels a customer can use, shared mailboxes, support from your own
+// documents, every language, newsletters and outreach, and social media
+// through a browser. It sells and shows: each section says what a team gets,
+// and links to the guide that walks through it (skills/product-docs/SKILL.md
+// §4). Each `id` is linked from the homepage and the industry pages' "What
+// this stands on" chips, so they stay as they are.
+
+const media = (name: string) => `/media/crm/${name}.webp`
+
+const guides = linkTags({
+  channels: '/docs/customer-channels',
+  crm: '/docs/crm',
+  newsletters: '/docs/newsletters',
+  outreach: '/docs/outreach',
+})
+
+const guide = (to: string) => linkTags({ guide: to })
 
 export const CrmPage = () => {
   const copy = useCopy('crm')
   return (
     <>
       <p>{copy.intro}</p>
+      <div className="n-prose-demo">
+        <Demo index={0} spec={{ kind: 'mail', to: 'support@harbouroutfitters.example', ...copy.demo }} />
+      </div>
+
+      <h2 id="people">{copy.people.title}</h2>
+      <p><Rich text={copy.people.text} /></p>
+      <DocFigure
+        alt={copy.people.figure.alt}
+        caption={copy.people.figure.caption}
+        height={800}
+        src={media('inbox-conversation')}
+        width={1280}
+      />
+      <p><Rich tags={guide('/docs/clients')} text={copy.people.guide} /></p>
 
       <h2 id="crm">{copy.crm.title}</h2>
       <p>{copy.crm.text}</p>
+      <p><Rich tags={guide('/docs/crm')} text={copy.crm.guide} /></p>
 
       <h2 id="phone">{copy.phone.title}</h2>
       <p>{copy.phone.text}</p>
-      <div className="n-prose-demo">
-        <Demo index={0} spec={{ kind: 'broadcast', ...copy.phone.demo } as DemoSpec} />
-      </div>
+      <DocFigure
+        alt={copy.phone.figure.alt}
+        caption={copy.phone.figure.caption}
+        height={800}
+        src={media('website-chat')}
+        width={1280}
+      />
+      <p><Rich tags={guide('/docs/customer-channels')} text={copy.phone.guide} /></p>
 
       <h2 id="mailboxes">{copy.mailboxes.title}</h2>
       <p><Rich text={copy.mailboxes.text} /></p>
 
       <h2 id="support">{copy.support.title}</h2>
       <p>{copy.support.text}</p>
-      <div className="n-prose-demo">
-        <Demo index={1} spec={{ kind: 'mail', to: 'support@harbouroutfitters.example', ...copy.support.demo }} />
-      </div>
 
       <h2 id="translation">{copy.translation.title}</h2>
-      <p>{copy.translation.text}</p>
+      <p><Rich text={copy.translation.text} /></p>
 
       <h2 id="newsletter">{copy.newsletter.title}</h2>
       <p>{copy.newsletter.text}</p>
+      <DocFigure
+        alt={copy.newsletter.figure.alt}
+        caption={copy.newsletter.figure.caption}
+        height={800}
+        src={media('outreach-review')}
+        width={1280}
+      />
+      <p><Rich tags={guides} text={copy.newsletter.guide} /></p>
 
       <h2 id="social">{copy.social.title}</h2>
       <p><Rich tags={linkTags({ browsers: '/browsers' })} text={copy.social.text} /></p>
-      <div className="n-prose-demo">
-        <Demo index={2} spec={{ kind: 'social', ...copy.social.demo }} />
-      </div>
 
-      <h2 id="people">{copy.people.title}</h2>
-      <p>{copy.people.text}</p>
+      <h2 id="get-started">{copy.start.title}</h2>
+      <ol>
+        {copy.start.steps.map((step) => <li key={step}><Rich tags={guides} text={step} /></li>)}
+      </ol>
+
       <p>
         <Rich
           tags={linkTags({
@@ -57,10 +97,10 @@ export const CrmPage = () => {
             sales: '/sales',
             shop: '/industries/shops',
           })}
-          text={copy.people.see}
+          text={copy.close.see}
         />
       </p>
-      <p><Button href={contactUrl}>{copy.people.cta}</Button></p>
+      <p><Button href={contactUrl}>{copy.close.cta}</Button></p>
     </>
   )
 }
