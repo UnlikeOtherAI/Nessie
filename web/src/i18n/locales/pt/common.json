@@ -46,10 +46,6 @@
           "label": "Agentes com navegador",
           "summary": "Inicie sessão numa conta uma só vez; os agentes trabalham em qualquer site, haja ou não conector."
         },
-        "development": {
-          "label": "Desenvolvimento de software",
-          "summary": "Um agente CTO escreve os tickets e implementa-os nos seus próprios computadores."
-        },
         "industries": {
           "label": "Setores",
           "summary": "Salas de escape, restaurantes, arquitetos, construtores, cervejarias e muito mais."
@@ -99,7 +95,6 @@
       "crm": "CRM e canais de clientes",
       "employees": "Colaboradores digitais",
       "browsers": "Agentes com navegador",
-      "development": "Desenvolvimento de software",
       "industries": "Setores"
     },
     "documentation": {
@@ -148,11 +143,6 @@
       "title": "Agentes que usam um navegador como qualquer pessoa",
       "summary": "Inicie sessão numa conta uma só vez e os agentes trabalham em qualquer site que a sua empresa utilize, haja ou não conector."
     },
-    "development": {
-      "navLabel": "Desenvolvimento de software",
-      "title": "Desenvolvimento de software com um agente CTO e os seus próprios computadores",
-      "summary": "Um agente escreve os tickets e implementa-os nos seus computadores com Claude Code ou Codex, e responde a cada sessão de programação a partir do Dev."
-    },
     "siteAgents": {
       "navLabel": "Configuração do agente de site",
       "title": "Site Agent Toolbox",
@@ -177,11 +167,6 @@
       "navLabel": "MCP",
       "title": "MCP e ferramentas ligadas",
       "summary": "Ligar o Nessie a servidores MCP e emparelhar um agente externo para que possa trabalhar no Nessie em nome do utilizador."
-    },
-    "developmentGuide": {
-      "navLabel": "Desenvolvimento",
-      "title": "Desenvolvimento",
-      "summary": "Configure o agente CTO, envie tickets para os seus computadores e acompanhe e responda às sessões de programação no Dev."
     },
     "executors": {
       "navLabel": "Nessie Computer",

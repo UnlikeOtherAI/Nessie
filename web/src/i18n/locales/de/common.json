@@ -46,10 +46,6 @@
           "label": "Agenten mit Browser",
           "summary": "Ein Konto einmal anmelden; Agenten arbeiten auf jeder Website, mit oder ohne Connector."
         },
-        "development": {
-          "label": "Softwareentwicklung",
-          "summary": "Ein CTO-Agent schreibt die Tickets und setzt sie auf Ihren eigenen Computern um."
-        },
         "industries": {
           "label": "Branchen",
           "summary": "Escape Rooms, Restaurants, Architekturbüros, Bauunternehmen, Brauereien und mehr."
@@ -99,7 +95,6 @@
       "crm": "CRM und Kundenkanäle",
       "employees": "Digitale Mitarbeitende",
       "browsers": "Agenten mit Browser",
-      "development": "Softwareentwicklung",
       "industries": "Branchen"
     },
     "documentation": {
@@ -148,11 +143,6 @@
       "title": "Agenten, die einen Browser nutzen wie jeder andere auch",
       "summary": "Ein Konto einmal anmelden, und Agenten arbeiten auf jeder Website, die Ihr Unternehmen nutzt, mit oder ohne Connector."
     },
-    "development": {
-      "navLabel": "Softwareentwicklung",
-      "title": "Softwareentwicklung mit einem CTO-Agenten und Ihren eigenen Computern",
-      "summary": "Ein Agent schreibt die Tickets und setzt sie mit Claude Code oder Codex auf Ihren Computern um, und Sie beantworten jede Programmiersitzung in Dev."
-    },
     "siteAgents": {
       "navLabel": "Einrichtung der Site-Agenten",
       "title": "Site Agent Toolbox",
@@ -177,11 +167,6 @@
       "navLabel": "MCP",
       "title": "MCP und verbundene Tools",
       "summary": "Verbinden Sie Nessie mit MCP-Servern und koppeln Sie einen externen Agenten, damit er in Nessie in Ihrem Namen arbeiten kann."
-    },
-    "developmentGuide": {
-      "navLabel": "Entwicklung",
-      "title": "Entwicklung",
-      "summary": "Den CTO-Agenten einrichten, Tickets an Ihre Computer schicken und Programmiersitzungen in Dev verfolgen und beantworten."
     },
     "executors": {
       "navLabel": "Nessie Computer",

@@ -46,10 +46,6 @@
           "label": "Agentes con navegador",
           "summary": "Inicia sesión en una cuenta una vez; los agentes trabajan en cualquier web, tenga conector o no."
         },
-        "development": {
-          "label": "Desarrollo de software",
-          "summary": "Un agente CTO escribe los tickets y los construye en tus propios ordenadores."
-        },
         "industries": {
           "label": "Sectores",
           "summary": "Salas de escape, restaurantes, arquitectos, constructoras, cervecerías y más."
@@ -99,7 +95,6 @@
       "crm": "CRM y canales de clientes",
       "employees": "Empleados digitales",
       "browsers": "Agentes con navegador",
-      "development": "Desarrollo de software",
       "industries": "Sectores"
     },
     "documentation": {
@@ -148,11 +143,6 @@
       "title": "Agentes que usan un navegador como cualquier otra persona",
       "summary": "Inicia sesión en una cuenta una vez y los agentes trabajan en cualquier web que use tu negocio, tenga conector o no."
     },
-    "development": {
-      "navLabel": "Desarrollo de software",
-      "title": "Desarrollo de software con un agente CTO y tus propios ordenadores",
-      "summary": "Un agente escribe los tickets y los construye en tus ordenadores con Claude Code o Codex, y tú respondes a cada sesión de programación desde Dev."
-    },
     "siteAgents": {
       "navLabel": "Configuración del agente de sitio",
       "title": "Site Agent Toolbox",
@@ -177,11 +167,6 @@
       "navLabel": "MCP",
       "title": "MCP y herramientas conectadas",
       "summary": "Conecta Nessie a servidores MCP y empareja un agente externo para que pueda trabajar en Nessie en tu nombre."
-    },
-    "developmentGuide": {
-      "navLabel": "Desarrollo",
-      "title": "Desarrollo",
-      "summary": "Configura el agente CTO, envía tickets a tus ordenadores y sigue y responde las sesiones de programación en Dev."
     },
     "executors": {
       "navLabel": "Nessie Computer",

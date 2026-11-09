@@ -46,10 +46,6 @@
           "label": "Böngészőt használó ügynökök",
           "summary": "Jelentkezz be egyszer egy fiókba; az ügynökök bármely weboldalon dolgoznak, akár van csatlakozó, akár nincs."
         },
-        "development": {
-          "label": "Szoftverfejlesztés",
-          "summary": "Egy CTO-ügynök megírja a jegyeket, és a saját számítógépein valósítja meg őket."
-        },
         "industries": {
           "label": "Iparágak",
           "summary": "Szabadulószobák, éttermek, építészek, kivitelezők, sörfőzdék és még sok más."
@@ -99,7 +95,6 @@
       "crm": "CRM és ügyfélcsatornák",
       "employees": "Digitális munkatársak",
       "browsers": "Böngészőt használó ügynökök",
-      "development": "Szoftverfejlesztés",
       "industries": "Iparágak"
     },
     "documentation": {
@@ -148,11 +143,6 @@
       "title": "Ügynökök, akik úgy használnak böngészőt, mint bárki más",
       "summary": "Jelentkezz be egyszer egy fiókba, és az ügynökök a céged bármely weboldalán dolgoznak, akár van hozzá csatlakozó, akár nincs."
     },
-    "development": {
-      "navLabel": "Szoftverfejlesztés",
-      "title": "Szoftverfejlesztés CTO-ügynökkel és a saját számítógépeivel",
-      "summary": "Egy ügynök megírja a jegyeket, és Claude Code-dal vagy Codexszel megvalósítja őket a számítógépein, ön pedig minden programozási munkamenetre a Devből válaszol."
-    },
     "siteAgents": {
       "navLabel": "Weboldali ügynök beállítása",
       "title": "Site Agent Toolbox",
@@ -177,11 +167,6 @@
       "navLabel": "MCP",
       "title": "MCP és csatlakoztatott eszközök",
       "summary": "Csatlakoztasd a Nessie-t MCP-szerverekhez, és párosíts egy külső ügynököt, hogy a nevedben dolgozhasson a Nessie-ben."
-    },
-    "developmentGuide": {
-      "navLabel": "Fejlesztés",
-      "title": "Fejlesztés",
-      "summary": "Állítsa be a CTO-ügynököt, küldjön jegyeket a számítógépeire, és kövesse és válaszolja meg a programozási munkameneteket a Devben."
     },
     "executors": {
       "navLabel": "Nessie Computer",

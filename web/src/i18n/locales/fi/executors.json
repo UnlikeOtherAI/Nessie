@@ -4,38 +4,32 @@
     "agentHasNoComputer": "Nessien agentilla ei ole tietokonetta. Se voi lukea Nessiessä olevaa sisältöä, puhua ihmisten kanssa ja kutsua yhdistettyjä työkaluja verkon yli, mutta se ei voi avata tiedostoa kannettavalta, suorittaa komentoa tai nähdä sivua, joka on olemassa vain jonkun kirjautumisen takana. Nessie Computer on tapa antaa sille kone, jolla työskennellä.",
     "daemon": "Nessie Computer on pieni sovellus, jonka asennat hallitsemallesi tietokoneelle. Se yhdistää ulospäin Nessie-instanssiisi, todistaa, mikä kone se on avaimella, joka ei koskaan poistu koneelta, ja tarjoaa sitten kiinteän, nimetyn joukon toimintoja — ei mitään muuta. Työ saapuu yksittäisinä allekirjoitettuina komentoina; tulokset palautuvat rajattuina, rakenteisina kuitteina. Kone ei koskaan hyväksy saapuvaa yhteyttä Nessieltä.",
     "isNot": "On syytä olla tarkka siitä, mitä Nessie Computer <strong>ei</strong> ole, koska useimmat etäyhteystyökalut ovat jotakin näistä, ja Nessie Computer on tarkoituksella mitään näistä. Siinä ei ole SSH:ta, yleistä etäshelliä, kiinnittymistä jo avoinna olevaan päätteen multiplexeriin, pilvestä tulevaa vakiosyötettä eikä yleistä lähiverkon välityspalvelinta. Se ei ole MCP-palvelin, eikä se ole kontti tai pilvisuoritusympäristö — Nessiellä on jo sellaiset, ja ne ovat eri asia. Tietokone on kyvykkyyksillä varustettu päätepiste, jossa on suljettu luettelo toimintoja, ja tuo luettelo on koko pinta.",
-    "development": "Ohjelmointityön antaminen tietokoneelle — agentin ottamat tiketit sekä Claude Coden ja Codexin istunnot, joita seuraat ja joihin vastaat Devissä — kerrotaan sivulla <development>Kehitys</development>.",
     "owner": {
-      "heading": "Kuka voi käyttää tietokonetta",
-      "intro": "Tietokone kuuluu sille, joka sen yhdisti, ja aluksi vain hänelle. Hän — tai kuka tahansa, jonka hän tekee ylläpitäjäksi — päättää tietokoneen välilehdellä <strong>People</strong>, kuka muu saa käyttää sitä, ja välilehdellä <strong>Agents</strong>, mitkä agentit.",
+      "heading": "Kenelle tietokone kuuluu",
+      "intro": "Jokainen tietokone yhdistetään täsmälleen yhteen laajuuteen, eikä sitä voi muuttaa jälkikäteen. Laajuus päättää, kuka saa käyttää konetta ja kuka saa hallita sitä.",
       "headers": {
-        "scope": "Kuka",
-        "invoke": "Mitä hän voi tehdä",
-        "manage": "Miten hän sen saa"
+        "scope": "Laajuus",
+        "invoke": "Kuka voi kutsua sitä",
+        "manage": "Kuka hallinnoi käyttöoikeuksia"
       },
       "rows": [
         {
-          "scope": "Omistaja",
-          "invoke": "Käyttää ja hallinnoi sitä sekä vastaa sen ohjelmointi-istuntoihin ja sulkee ne. Jokainen istunto siinä toimii tämän henkilön nimissä.",
-          "manage": "Yhdistämällä tietokoneen. Omistajuus ei siirry kenellekään muulle."
-        },
-        {
-          "scope": "Nimetty henkilö",
-          "invoke": "<strong>Can use</strong>: käynnistää minkä tahansa siinä sallitun agentin omaan työhönsä. <strong>Admin</strong>: hallinnoi lisäksi sen agentteja, jakamista ja elinkaarta.",
-          "manage": "<strong>Add people</strong> välilehdellä People."
+          "scope": "Yksityinen",
+          "invoke": "Pyytävän henkilön ja juuri kutsutun agentin on <em>molempien</em> olla nimettyjä vastuuhenkilöitä. Pelkkä toinen ei riitä.",
+          "manage": "Nimetty ihmisylläpitäjä. Agentit voivat käyttää yksityistä konetta, mutta eivät koskaan hallita sitä."
         },
         {
           "scope": "Projekti",
-          "invoke": "Sen jäsenet käyttävät sitä projektin työhön.",
-          "manage": "<strong>Add a project</strong> välilehdellä People."
+          "invoke": "Henkilö, jolla on oikeus juuri siihen projektiin, ja vain projektissa käynnistetystä ajosta.",
+          "manage": "Organisaation hallinnoija, tai projektin omistaja tai ylläpitäjä."
         },
         {
-          "scope": "Koko tiimi",
-          "invoke": "Koko tiimi, nyt tai myöhemmin, voi käyttää sitä.",
-          "manage": "Kytkin <strong>Everyone in</strong> välilehdellä People."
+          "scope": "Organisaatio",
+          "invoke": "Henkilö, jolla on organisaation oikeus.",
+          "manage": "Organisaation hallinnoija."
         }
       ],
-      "lastAdmin": "Jakaminen projektille tai koko tiimille antaa myös tiimin ylläpitäjien hallinnoida tietokonetta. Organisaation omistaminen ei sinänsä anna pääsyä kenenkään henkilökohtaiseen tietokoneeseen, eikä yhteen tiimiin yhdistetty tietokone näy koskaan toisessa. Tietokoneen käyttäminen ei avaa muiden keskusteluja siinä."
+      "lastAdmin": "Yksityisellä tietokoneella on aina oltava vähintään yksi aktiivinen ihmisylläpitäjä. Viimeisen poistaminen epäonnistuu suoraan; jos lähtötapahtuma jättäisi ketään jäljelle, tietokone lopettaa uuden työn vastaanottamisen, viimeistelee jo tekemänsä työn ja irrottautuu itse. Organisaation omistajalla on vain peruutukseen tarkoitettu hätäreitti (break-glass), joka lopettaa tietokoneen, jota hän ei muuten hallitse, näyttämättä hänelle sen yksityistä henkilölistaa, istuntoja tai sisältöä. Yksityistä pääsyä ei siirretä koskaan hiljaa toiselle henkilölle."
     }
   },
   "operations": {
@@ -79,7 +73,7 @@
     "descriptor": {
       "heading": "Descriptor on koneen allekirjoitettu väite itsestään",
       "claim": "Yhdistetty tietokone julkaisee <strong>kuvaajan</strong>: allekirjoitetun, monotonisesti tarkistetun lausunnon pelkistä rakenteellisista tosiasioista — mitä toimintojen skeemoja se tukee, sen resurssi- ja verkkorajat, alusta ja tiivistelmä sen paikallisesta käytännöstä. Se ei sisällä isännän polkuja eikä luo valtuuksia pilveen.",
-      "review": "Oikein allekirjoitettu revisio tulee voimaan heti saapuessaan; erillistä tarkistusvaihetta ei ole. Sen, mitä tietokone tarjoaa, päättävät edelleen sen omat paikalliset asetukset, ja revisiot etenevät vain eteenpäin, joten vanhempaa ilmoitusta ei voi toistaa.",
+      "review": "Uutta versiota ei aktivoida heti saapuessaan. Se tallennetaan odottamaan tarkistusta, ja valtuutetun henkilön on nähtävä se ja vahvistettava se, ennen kuin se voi vaikuttaa siihen, mitä on saatavilla. Tämä estää kyvykkyyspäivitystä hiljaa myöntämästä uutta valtaa: juuri mainostettu toiminto alkaa kiellettynä.",
       "signature": "Ole selvä siitä, mitä allekirjoitus todistaa. Yhdistetyn tietokoneen avaimella allekirjoitettu kuvaaja todistaa, että tuo avain teki väitteen. Se ei todista, että isäntä on turvallinen, ja käyttöliittymän on sanottava se."
     },
     "dispatch": {
@@ -163,11 +157,11 @@
     },
     "grants": {
       "heading": "Mitä ylläpitäjä myöntää ja miten hän perii sen takaisin",
-      "exact": "Lupa käyttää tietokonetta ei ole yksi kytkin. Agentti voi kutsua toimintoa vain, kun sillä on oikeus <em>juuri</em> siihen tietokoneeseen ja <em>juuri</em> siihen toimintoon, <em>ja</em> tavallinen looginen työkalukäytäntö sallii sen, <em>ja</em> ajon laajuus täsmää, <em>ja</em> koneen oma paikallinen käytäntö sallii sen. Toiminnon salliminen yhdellä tietokoneella ei siis salli mitään toisella, eikä mikään ulotu pidemmälle kuin koneen omistaja siinä sallii.",
+      "exact": "Oikeus käyttää tietokonetta ei ole yksi kytkin. Agentti voi kutsua toimintoa vain, jos sillä on oikeus <em>juuri tähän</em> tietokoneeseen ja <em>juuri tähän</em> toimintoon, <em>ja</em> tavallinen loogisten työkalujen käytäntö sallii sen, <em>ja</em> ajon laajuus täsmää, <em>ja</em> koneen oma paikallinen käytäntö sallii sen. Toiminnon myöntäminen yhdelle tietokoneelle ei siis valtuuta mitään toisella, eikä kyvykkyyksien päivitys voi laajentaa mitään, koska uudet toiminnot saapuvat evättyinä.",
       "immediate": "Agentin pääsy ja jakaminen astuvat voimaan heti itse sivulla, ilman hyväksyntävaihetta, salasanakehotetta tai uutta todennusta. Tietokoneen välilehdellä <strong>Agents</strong> ylläpitäjä kytkee agentin pääsyn koneeseen suoraan päälle tai pois; välilehdellä <strong>People</strong> hän antaa henkilölle Can use tai Admin tai laajentaa käytön projektiin tai kaikille nykyisessä tiimissä samalla tavalla. Vain omassa avustajakeskustelussasi — ei koskaan jaetussa kanavassa, ajastetussa työssä tai toisen agentin ajossa — avustaja voi valmistella agentin pääsyn tai tehtävämuutoksen, joka julkaisee vahvistuskortin siihen keskusteluun; mikään ei muutu ennen kuin painat sen kohdalla Allow access, eikä keskustelutekstiä koskaan lasketa vahvistukseksi.",
-      "password": "Kaksi muutosta vaatii yhä nykyisen salasanan syöttämistä uudelleen vahvistushetkellä: avustajan valmistelema määritys, joka antaa koneen henkilölle eikä agentille, sekä pysyvä käytäntö, joka antaa kollegoiden käynnistää siinä komentoja omistajan nimissä, eli valvomattoman tikettityön käytäntö. Koneen yhteyden katkaiseminen tai poistaminen ei tarkoituksella vaadi kumpaakaan, koska hätäkatkaisimen ei koskaan pidä olla vaikeammin saatavilla kuin sen, minkä se pysäyttää. Tarkistetun luonnoksen käyttöönotto vaatii sen aina. Auditointiloki kirjaa toimivan henkilön ja avustajan osuuden erikseen.",
+      "password": "Kolme muutosta vaatii vielä, että syötät nykyisen salasanasi vahvistushetkellä. Ne ovat descriptor-version aktivointi, avustajan valmistelema tehtävä, joka antaa koneen henkilölle eikä agentille, ja pysyvä käytäntö, joka sallii kollegoiden käynnistää komentoja koneella sen omistajana eli valvomattoman tikettityön käytäntö. Koneen irrottaminen tai poistaminen ei vaadi salasanaa, koska hätäkatkaisimen ei pidä olla vaikeampi tavoittaa kuin se, mitä se pysäyttää. Tarkistetun luonnoksen siirto vaatii aina salasanan. Tarkastusloki kirjaa toimivan henkilön ja avustajan osuuden erikseen.",
       "states": "Tietokone kulkee pienen, eksplisiittisen tilajoukon läpi:",
-      "lifecycle": "Tietokoneen sivun valikossa <strong>Turn off or remove</strong> ovat kaikki sen elinkaaren muutokset: <strong>Turn off for now</strong>, <strong>Turn on</strong>, <strong>Disconnect</strong> ja <strong>Remove from Nessie</strong>. Sammutettu tietokone pysyy verkossa mutta lakkaa ottamasta vastaan komentoja; Nessie näyttää sen tilassa <strong>Turned off</strong>. Omistaja voi myös keskeyttää sen itse Nessie Computerissa; silloin Nessie näyttää sen tilassa <strong>Paused on the computer</strong> eikä lähetä sille mitään, ennen kuin työtä jatketaan siellä. Yhteyden katkaiseminen mitätöi sen tunnistetiedot ja kaikki avoimet ehdokaskahvat, eikä sitä voi perua — katkaistu tietokone yhdistetään uudelleen uutena. Poistaminen tekee saman ja poistaa tietokoneen myös luettelosta; toisin kuin yhteyden katkaisu, se on tarjolla missä tahansa tilassa, myös keskeneräisenä ja jo katkaistuna, koska se on ainoa tapa poistaa tietokone luettelosta. Tyhjentäminen — jo olemassa olevan työn loppuun vieminen ilman uuden vastaanottamista — on protokollan todellinen kolmas tila, ja käyttöliittymä voi näyttää tietokoneen siinä, mutta mikään täällä ei käynnistä sitä: sen tekee vain suora API-kutsu. Jokainen vahvistettu käyttöoikeusmuutos ja elinkaaren siirtymä, tyhjentäminen mukaan lukien, siirtää myös tietokoneen yhteysepookkia eteenpäin, joten sen seuraava ohjauskysely — viimeistään sekuntia myöhemmin — epäonnistuu turvallisesti ja pysäyttää jokaisen käynnissä olevan vieraan ennen kuin se ehtii yhdistää uudelleen. Peruutus ei ole pyyntö, jonka kone voisi sivuuttaa."
+      "lifecycle": "Otsikon <strong>Computer</strong>-valikosta ylläpitäjä valmistelee jokaisen elinkaarimuutoksen: sammuttaa, käynnistää uudelleen, irrottaa tai poistaa. Sammuttaminen jättää tietokoneen verkkoon, mutta se lopettaa komentojen vastaanottamisen. Sen omistaja voi myös pysäyttää sen itse Nessie Computerissa; Nessie näyttää sen silloin tilassa <strong>Paused on the computer</strong> eikä lähetä sille mitään ennen kuin se jatketaan siellä. Irrottaminen mitätöi sen tunnistetiedot ja kaikki odottavat ehdokaskahvat, eikä sitä voi peruuttaa — irrotettu tietokone yhdistyy uudelleen uutena. Poistaminen tekee saman ja poistaa lisäksi tietokoneen listalta; toisin kuin irrottaminen, sitä tarjotaan tilasta riippumatta, myös kesken jääneelle ja jo irrotetulle, koska se on ainoa tapa poistua listalta. Tyhjennys — keskeneräisen työn loppuun vieminen ennen kuin enempää hyväksytään — on protokollassa todellinen kolmas tila, ja käyttöliittymä voi näyttää tietokoneen siinä, mutta mikään täällä ei käynnistä sitä: vain suora API-kutsu tekee niin. Jokainen vahvistettu pääsymuutos, kuvaajan tarkistus ja elinkaaren siirtymä, tyhjennys mukaan lukien, kasvattaa myös tietokoneen yhteysepookkia, joten sen seuraava ohjauskysely — enintään sekuntia myöhemmin — epäonnistuu suljettuna ja pysäyttää jokaisen käynnissä olevan vieraan ennen kuin se voi yhdistyä uudelleen. Peruutus ei ole pyyntö, jonka kone voi jättää huomiotta."
     }
   },
   "operating": {

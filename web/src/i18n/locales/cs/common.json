@@ -46,10 +46,6 @@
           "label": "Agenti s prohlížeči",
           "summary": "Přihlaste účet jednou; agenti pracují na jakémkoli webu, s konektorem i bez něj."
         },
-        "development": {
-          "label": "Vývoj softwaru",
-          "summary": "Agent CTO napíše tikety a postaví je na vašich vlastních počítačích."
-        },
         "industries": {
           "label": "Odvětví",
           "summary": "Únikové hry, restaurace, architekti, stavitelé, pivovary a další."
@@ -99,7 +95,6 @@
       "crm": "CRM a kanály pro zákazníky",
       "employees": "Digitální zaměstnanci",
       "browsers": "Agenti s prohlížeči",
-      "development": "Vývoj softwaru",
       "industries": "Odvětví"
     },
     "documentation": {
@@ -148,11 +143,6 @@
       "title": "Agenti, kteří používají prohlížeč jako kdokoli jiný",
       "summary": "Přihlaste účet jednou a agenti pracují na jakémkoli webu, který vaše firma používá, s konektorem i bez něj."
     },
-    "development": {
-      "navLabel": "Vývoj softwaru",
-      "title": "Vývoj softwaru s agentem CTO a vašimi vlastními počítači",
-      "summary": "Agent napíše tikety a postaví je na vašich počítačích v Claude Code nebo Codexu a vy odpovídáte na každou relaci programování ve Vývoji."
-    },
     "siteAgents": {
       "navLabel": "Nastavení agenta na webu",
       "title": "Site Agent Toolbox",
@@ -177,11 +167,6 @@
       "navLabel": "MCP",
       "title": "MCP a propojené nástroje",
       "summary": "Propojte Nessie s MCP servery a sparujte externího agenta, aby mohl v Nessie pracovat jako vy."
-    },
-    "developmentGuide": {
-      "navLabel": "Vývoj",
-      "title": "Vývoj",
-      "summary": "Nastavte agenta CTO, posílejte tikety na své počítače a sledujte relace programování ve Vývoji a odpovídejte na ně."
     },
     "executors": {
       "navLabel": "Nessie Computer",

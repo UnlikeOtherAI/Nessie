@@ -4,38 +4,32 @@
     "agentHasNoComputer": "En agent i Nessie har ingen computer. Den kan læse det, der står i Nessie, tale med personer og kalde forbundne værktøjer over netværket — men den kan ikke åbne en fil på en bærbar computer, køre en kommando eller se en side, der kun findes bag nogens login. Nessie Computer er måden, du giver den en maskine at arbejde på.",
     "daemon": "Nessie Computer er en lille app, du installerer på en computer, du styrer. Den forbinder sig udad til din Nessie-instans, beviser, hvilken maskine den er, med en nøgle, der aldrig forlader værten, og tilbyder derefter et fast, navngivet sæt handlinger — intet andet. Arbejde kommer som enkeltstående signerede kommandoer; resultater kommer tilbage som afgrænsede, strukturerede kvitteringer. Maskinen accepterer aldrig en indgående forbindelse fra Nessie.",
     "isNot": "Det er værd at være præcis om, hvad Nessie Computer <strong>ikke</strong> er, for de fleste fjernadgangsværktøjer er en af disse ting, og Nessie Computer er bevidst ingen af dem. Der er ingen SSH, ingen generel fjernshell, ingen tilslutning til en terminalmultiplexer, du allerede har åben, ingen standardinput fra skyen og ingen generel proxy til det lokale netværk. Det er ikke en MCP-server, og det er ikke en container eller et miljø til cloud-eksekvering — Nessie har allerede dem, og de er noget andet. En computer er et endepunkt med egne rettigheder og en lukket liste af handlinger, og den liste er hele overfladen.",
-    "development": "Hvordan du giver en computer programmeringsarbejde — opgaver, som en agent tager, og sessioner i Claude Code og Codex, som du følger og besvarer i Dev — står under <development>Udvikling</development>.",
     "owner": {
-      "heading": "Hvem der må bruge en computer",
-      "intro": "En computer tilhører den, der tilsluttede den, og i starten kun den person. Personen — eller den, personen gør til administrator — bestemmer på computerens fane <strong>People</strong>, hvem der ellers må bruge den, og på fanen <strong>Agents</strong>, hvilke agenter.",
+      "heading": "Hvem en computer tilhører",
+      "intro": "Hver computer forbindes med præcis ét omfang, og det omfang kan ikke ændres bagefter. Det afgør, hvem der må bruge computeren, og hvem der må administrere den.",
       "headers": {
-        "scope": "Hvem",
-        "invoke": "Hvad de kan",
-        "manage": "Hvordan de får det"
+        "scope": "Omfang",
+        "invoke": "Hvem må bruge den",
+        "manage": "Hvem administrerer adgang"
       },
       "rows": [
         {
-          "scope": "Ejer",
-          "invoke": "Bruger og administrerer den og besvarer og lukker dens programmeringssessioner. Hver session på den kører som denne person.",
-          "manage": "Ved at tilslutte computeren. Ejerskabet går ikke over til andre."
+          "scope": "Privat",
+          "invoke": "Den anmodende person og den præcise kaldte agent skal <em>begge</em> være navngivne tildelte. Den ene alene er ikke nok.",
+          "manage": "En tildelt menneskelig administrator. Agenter kan kun bruge en privat computer, aldrig administrere den."
         },
         {
-          "scope": "En navngiven person",
-          "invoke": "<strong>Can use</strong>: starter enhver tilladt agent på den til sit eget arbejde. <strong>Admin</strong>: administrerer desuden dens agenter, deling og livscyklus.",
-          "manage": "<strong>Add people</strong> på fanen People."
+          "scope": "Projekt",
+          "invoke": "En person, der har adgang til netop det projekt, og kun fra en kørsel i det projekt.",
+          "manage": "En organisationsadministrator eller en projektejer eller -administrator."
         },
         {
-          "scope": "Et projekt",
-          "invoke": "Medlemmerne bruger den til projektets arbejde.",
-          "manage": "<strong>Add a project</strong> på fanen People."
-        },
-        {
-          "scope": "Alle på holdet",
-          "invoke": "Alle på holdet, nu eller senere, kan bruge den.",
-          "manage": "Kontakten <strong>Everyone in</strong> på fanen People."
+          "scope": "Organisation",
+          "invoke": "En person med organisationsadgang.",
+          "manage": "En organisationsadministrator."
         }
       ],
-      "lastAdmin": "Deling med et projekt eller hele holdet lader også holdets administratorer administrere computeren. At eje organisationen giver ikke i sig selv adgang til nogens personlige computer, og en computer, der er tilsluttet ét hold, vises aldrig på et andet. At bruge en computer åbner ikke andres samtaler på den."
+      "lastAdmin": "En privat computer skal altid have mindst én aktiv menneskelig administrator. At fjerne den sidste fejler direkte; hvis en offboarding-transaktion ville efterlade ingen, holder computeren op med at acceptere nyt arbejde, afslutter det, den har, og afbryder sin egen forbindelse. En organisationsejer har en nødadgangsvej, der kun kan tilbagekalde: den afslutter en computer, de ikke ellers administrerer, uden at vise dens private liste, sessioner eller indhold. Privat adgang overføres aldrig stille til en anden."
     }
   },
   "operations": {
@@ -79,7 +73,7 @@
     "descriptor": {
       "heading": "Descriptoren er maskinens signerede udsagn om sig selv",
       "claim": "En forbundet computer offentliggør en <strong>descriptor</strong>: et signeret, monotont revideret udsagn om rene strukturelle fakta — hvilke handlingsskemaer den understøtter, dens ressource- og netværksgrænser, dens platform og et digest af dens lokale politik. Den indeholder ingen værtsstier og skaber ingen autoritet i skyen.",
-      "review": "En korrekt signeret revision gælder, så snart den ankommer; der er intet separat gennemgangstrin. Hvad computeren tilbyder, afgøres stadig af dens egne lokale indstillinger, og revisioner går kun fremad, så en ældre erklæring ikke kan afspilles igen.",
+      "review": "En ny revision aktiveres aldrig ved ankomst. Den gemmes som afventende gennemgang, og en berettiget person skal se den og bekræfte den, før den kan påvirke, hvad der er tilgængeligt. Det er det, der forhindrer, at en opdatering af egenskaber stille giver ny magt: en nyannonceret handling starter afvist.",
       "signature": "Vær klar over, hvad signaturen beviser. En descriptor signeret med en forbundet computers nøgle beviser, at nøglen fremsatte udsagnet. Den beviser ikke, at værten er ukompromitteret, og grænsefladen skal sige det."
     },
     "dispatch": {
@@ -163,11 +157,11 @@
     },
     "grants": {
       "heading": "Hvad en operatør giver, og hvordan de tager det tilbage",
-      "exact": "Tilladelse til at bruge en computer er ikke én kontakt. En agent kan kun kalde en handling, når den har en tilladelse til <em>præcis</em> den computer og <em>præcis</em> den handling, <em>og</em> den almindelige logiske værktøjspolitik tillader det, <em>og</em> kørslens omfang passer, <em>og</em> maskinens egen lokale politik tillader det. At tillade en handling på én computer tillader derfor intet på en anden, og intet rækker længere, end maskinens ejer tillader der.",
+      "exact": "Tilladelse til at bruge en computer er ikke én enkelt kontakt. En agent kan kun kalde en handling, når den har en tilladelse til den <em>præcise</em> computer og den <em>præcise</em> handling, <em>og</em> den almindelige logiske værktøjspolitik tillader det, <em>og</em> kørslens omfang matcher, <em>og</em> maskinens egen lokale politik tillader det. At give én computer en handling giver derfor ingen adgang på en anden, og en opdatering af egenskaber kan ikke udvide noget, fordi nye handlinger ankommer nægtet.",
       "immediate": "Agentadgang og deling træder begge i kraft med det samme på selve siden, uden godkendelsesfortsættelse, adgangskodeprompt eller nyt login-trin. På computerens fane <strong>Agents</strong> tænder eller slukker en administrator direkte en agents adgang til maskinen; under <strong>People</strong> giver de en person Can use eller Admin, eller udvider brugen til et projekt eller til alle i det aktuelle team, på samme måde. I din egen assistentsamtale — kun der, aldrig i en delt kanal, et planlagt job eller en anden agents kørsel — kan assistenten i stedet forberede en ændring af agentadgang eller tildeling, som poster et bekræftelseskort i samtalen. Intet ændres, før du trykker Allow access på det, og chattekst er aldrig en bekræftelse.",
-      "password": "To ændringer kræver stadig, at du indtaster din nuværende adgangskode igen, når du bekræfter: en tildeling forberedt af assistenten, der giver maskinen til en person i stedet for en agent, og en stående politik, der lader kolleger starte kommandoer på den som ejeren, politikken for uovervåget opgavearbejde. At afbryde eller fjerne en maskine kræver bevidst ingen af delene, for en nødafbryder må aldrig være sværere at nå end det, den stopper. At anvende et gennemgået udkast kræver det altid. Revisionsloggen registrerer den handlende person og assistentens medvirken hver for sig.",
+      "password": "Tre ændringer kræver stadig, at du indtaster din nuværende adgangskode i det øjeblik, du bekræfter: aktivering af en descriptor-revision, en assistent-forberedt tildeling, der giver en person, ikke en agent, maskinen, og en stående politik, der lader kolleger starte kommandoer på den som dens ejer, den uovervågede ticket-arbejdspolitik. Frakobling eller sletning af en maskine beder bevidst om ingen af delene, da en nødstopskontakt aldrig må være sværere at nå end det, den stopper. Anvendelse af en gennemgået kladde kræver altid adgangskoden. Revisionssporet registrerer den handlende person og assistentens involvering hver for sig.",
       "states": "En computer bevæger sig gennem et lille, eksplicit sæt tilstande:",
-      "lifecycle": "Menuen <strong>Turn off or remove</strong> på computerens side rummer hver ændring i livscyklussen: <strong>Turn off for now</strong>, <strong>Turn on</strong>, <strong>Disconnect</strong> og <strong>Remove from Nessie</strong>. En slukket computer forbliver online, men tager ikke længere imod kommandoer; Nessie viser den som <strong>Turned off</strong>. Ejeren kan også sætte den på pause i selve Nessie Computer; Nessie viser den så som <strong>Paused on the computer</strong> og sender den intet, før den genoptages der. Afbrydelse ugyldiggør dens legitimationsoplysninger og alle udestående kandidathåndtag og kan ikke fortrydes — en afbrudt computer tilsluttes igen som en ny. Fjern gør det samme og tager desuden computeren af listen; i modsætning til afbrydelse tilbydes det i enhver tilstand, også ufærdig og allerede afbrudt, fordi det er den eneste måde, en computer forlader listen på. Dræning — at afslutte det arbejde, den allerede har, uden at tage nyt — er en reel tredje tilstand i protokollen, og grænsefladen kan vise en computer i den, men intet her starter den: det gør kun et direkte kald til API'et. Hver bekræftet adgangsændring og hver overgang i livscyklussen, dræning medregnet, rykker også computerens forbindelsesepoke frem, så dens næste kontrolforespørgsel — senest et sekund senere — fejler sikkert og stopper hver kørende gæst, før den kan forbinde igen. Tilbagekaldelse er ikke en anmodning, maskinen kan ignorere."
+      "lifecycle": "Menuen <strong>Computer</strong> i headeren er der, hvor en administrator forbereder hver livscyklusændring: slå den fra, slå den til igen, afbryd forbindelsen eller slet den. Når den slås fra, forbliver computeren online, men den stopper med at acceptere kommandoer. Dens ejer kan også sætte den på pause i selve Nessie Computer; Nessie viser den så som <strong>Paused on the computer</strong> og sender den intet, før den genoptages der. Afbrydelse ugyldiggør dens legitimationsoplysninger og alle udestående kandidathåndtag og kan ikke fortrydes — en afbrudt computer forbindes igen som en ny. Slet gør det samme og fjerner også computeren fra listen; i modsætning til afbrydelse tilbydes den uanset computerens tilstand, også ufuldførte og allerede afbrudte forbindelser, fordi det er den eneste måde at forlade listen på. Tømning — at færdiggøre det arbejde, den allerede har, før den holder op med at tage mere — er en reel tredje tilstand i protokollen, og grænsefladen kan vise en computer i den, men intet her starter en: kun et direkte kald til API'en gør det. Hver bekræftet adgangsændring, gennemgang af descriptor og livscyklusovergang, også en tømning, rykker desuden computerens forbindelsesepoke frem. Dens næste kontrolforespørgsel — højst et sekund senere — fejler lukket og stopper alle kørende gæster, før den kan genoprette forbindelsen. Tilbagekaldelse er ikke en anmodning, som maskinen kan ignorere."
     }
   },
   "operating": {

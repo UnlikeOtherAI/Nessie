@@ -4,38 +4,32 @@
     "agentHasNoComputer": "A Nessie-ben lévő ügynöknek nincs számítógépe. Olvashatja, ami a Nessie-ben van, beszélhet emberekkel, és hálózaton keresztül hívhat csatlakoztatott eszközöket, de nem nyithat meg fájlt egy laptopon, nem futtathat parancsot, és nem nézhet meg olyan oldalt, amely csak valakinek a bejelentkezése mögött létezik. A Nessie Computer az, amivel egy ügynöknek gépet adhat, amelyen dolgozhat.",
     "daemon": "A Nessie Computer egy kis alkalmazás, amelyet az Ön által felügyelt számítógépre telepít. Kifelé csatlakozik a Nessie-példányához, kulccsal igazolja, melyik gép ő — ez a kulcs soha nem hagyja el a gépet —, majd rögzített, nevesített műveletkészletet kínál, mást semmit. A munka egyedi, aláírt parancsként érkezik; az eredmények korlátos, strukturált nyugtákként térnek vissza. A gép soha nem fogad bejövő kapcsolatot a Nessie-től.",
     "isNot": "Érdemes pontosan tisztázni, mi <strong>nem</strong> a Nessie Computer, mert a legtöbb távoli hozzáférési eszköz ezek egyike, a Nessie Computer viszont szándékosan egyik sem. Nincs SSH, nincs általános távoli shell, nincs csatlakozás egy már megnyitott terminálmultiplexerhez, nincs felhőoldali szabványos bemenet és nincs általános helyi hálózati proxy. Nem MCP-szerver, és nem konténer vagy felhőbeli végrehajtási környezet — ezeket a Nessie már kínálja, és más dolgok. A számítógép egy képességeket hordozó végpont zárt műveletlistával, és ez a lista a teljes felület.",
-    "development": "Arról, hogyan adhat programozási munkát egy számítógépnek — jegyeket, amelyeket egy ügynök vállal el, és Claude Code- és Codex-munkameneteket, amelyeket a Devben követ és megválaszol —, a <development>Fejlesztés</development> oldal szól.",
     "owner": {
-      "heading": "Ki használhat egy számítógépet",
-      "intro": "A számítógép azé, aki csatlakoztatta, és kezdetben csak az övé. Ő — vagy akit rendszergazdává tesz — dönti el a számítógép <strong>People</strong> lapján, ki más használhatja még, és az <strong>Agents</strong> lapon, hogy mely ügynökök.",
+      "heading": "Kihez tartozik a számítógép",
+      "intro": "Minden számítógép pontosan egy hatókörrel csatlakozik, és ezt a hatókört utólag nem lehet megváltoztatni. Ez dönti el, ki használhatja a számítógépet és ki kezelheti.",
       "headers": {
-        "scope": "Ki",
-        "invoke": "Mit tehet",
-        "manage": "Hogyan kapja meg"
+        "scope": "Hatókör",
+        "invoke": "Ki hívhatja meg",
+        "manage": "Ki kezeli a hozzáférést"
       },
       "rows": [
         {
-          "scope": "Tulajdonos",
-          "invoke": "Használja, kezeli, megválaszolja és lezárja a programozási munkameneteit. Minden munkamenet ennek a személynek a nevében fut rajta.",
-          "manage": "A számítógép csatlakoztatásával. A tulajdonjog senki másra nem száll át."
+          "scope": "Privát",
+          "invoke": "A kérő személynek és a pontosan meghívott ügynöknek <em>mindkettőnek</em> megnevezett hozzárendeltnek kell lennie. Egyik önmagában nem elég.",
+          "manage": "Egy hozzárendelt emberi adminisztrátor. Az ügynökök csak privát számítógépet használhatnak, kezelni soha nem tudják."
         },
         {
-          "scope": "Megnevezett személy",
-          "invoke": "<strong>Can use</strong>: bármely engedélyezett ügynököt elindít rajta a saját munkájához. <strong>Admin</strong>: ezen felül kezeli az ügynökeit, a megosztását és az életciklusát.",
-          "manage": "<strong>Add people</strong> a People lapon."
+          "scope": "Projekt",
+          "invoke": "Az a személy, akinek jogosultsága van pontosan arra a projektre, és csak olyan futtatásból, amely abban a projektben zajlik.",
+          "manage": "Szervezeti menedzser, vagy a projekt tulajdonosa vagy adminisztrátora."
         },
         {
-          "scope": "Egy projekt",
-          "invoke": "A tagjai a projekt munkájához használják.",
-          "manage": "<strong>Add a project</strong> a People lapon."
-        },
-        {
-          "scope": "A csapatban mindenki",
-          "invoke": "A csapatban mindenki használhatja, most és később is.",
-          "manage": "Az <strong>Everyone in</strong> kapcsoló a People lapon."
+          "scope": "Szervezet",
+          "invoke": "Szervezeti jogosultsággal rendelkező személy.",
+          "manage": "Szervezeti menedzser."
         }
       ],
-      "lastAdmin": "Ha egy projekttel vagy az egész csapattal osztja meg, a csapat rendszergazdái is kezelhetik a számítógépet. A szervezet tulajdonjoga önmagában nem ad hozzáférést senki személyes számítógépéhez, és az egyik csapathoz csatlakoztatott számítógép soha nem jelenik meg egy másikban. Egy számítógép használata nem nyitja meg mások beszélgetéseit rajta."
+      "lastAdmin": "Egy privát számítógépnek mindig legalább egy aktív emberi adminisztrátora kell legyen. Az utolsó adminisztrátor közvetlen eltávolítása sikertelen; ha egy kilépési tranzakció nem hagyna egyet sem, a számítógép nem fogad új munkát, befejezi a meglévőt, és lecsatlakozik. A szervezet tulajdonosának van egy csak visszavonásra szolgáló vészútja, amellyel olyan számítógépet állíthat le, amelyet egyébként nem kezel, úgy, hogy nem látja a privát névsorát, munkameneteit vagy tartalmát. A privát hozzáférés soha nem száll át csendben másvalakire."
     }
   },
   "operations": {
@@ -79,7 +73,7 @@
     "descriptor": {
       "heading": "A leíró a gép aláírt állítása magáról",
       "claim": "A csatlakoztatott számítógép <strong>leírót</strong> tesz közzé: egy aláírt, monoton módon felülvizsgált nyilatkozatot, amely kizárólag szerkezeti tényeket tartalmaz — mely műveletsémákat támogatja, erőforrás- és hálózati korlátait, platformját és helyi szabályzatának digestjét. Nem tartalmaz gazdagépi elérési utakat, és nem hoz létre jogosultságot a felhőben.",
-      "review": "A helyesen aláírt revízió azonnal érvényes, amint megérkezik; nincs külön ellenőrzési lépés. Hogy mit kínál a számítógép, továbbra is a saját helyi beállításai döntik el, a revíziók pedig csak előre haladnak, így egy régebbi állítás nem játszható vissza.",
+      "review": "Új revíziót érkezéskor soha nem aktiválnak. Függőben tárolják, amíg egy jogosult személy meg nem nézi és meg nem erősíti; csak utána befolyásolhatja, mi érhető el. Ez akadályozza meg, hogy egy képességfrissítés csendben új jogosultságot adjon: a frissen hirdetett műveletet alapból megtagadják.",
       "signature": "Fontos tisztázni, mit igazol az aláírás. A csatlakoztatott számítógép kulcsával aláírt leíró csak azt igazolja, hogy ez a kulcs tette az állítást. Nem igazolja, hogy a gazdagép nincs kompromittálva, és a felületnek ezt ki kell mondania."
     },
     "dispatch": {
@@ -163,11 +157,11 @@
     },
     "grants": {
       "heading": "Mit ad egy üzemeltető, és hogyan vonja vissza",
-      "exact": "A számítógép használatára szóló engedély nem egyetlen kapcsoló. Egy ügynök csak akkor hívhat meg egy műveletet, ha <em>pontosan</em> arra a számítógépre és <em>pontosan</em> arra a műveletre van jogosultsága, <em>és</em> a szokásos logikai eszközszabály engedi, <em>és</em> a futtatás hatóköre egyezik, <em>és</em> a gép saját helyi szabálya megengedi. Egy művelet engedélyezése az egyik számítógépen tehát semmit sem engedélyez a másikon, és semmi sem terjed túl azon, amit a gép tulajdonosa ott megenged.",
+      "exact": "A számítógép használatának jogosultsága nem egyetlen kapcsoló. Egy ügynök csak akkor hívhat meg műveletet, ha birtokolja a jogosultságot <em>pontosan erre</em> a számítógépre és <em>pontosan erre</em> a műveletre, <em>és</em> a szokásos logikai eszközszabályzat engedi, <em>és</em> a futtatás hatóköre egyezik, <em>és</em> a gép saját helyi szabályzata engedi. Egy számítógépnek adott művelet tehát semmit nem enged egy másikon, a képességfrissítés pedig semmit nem szélesíthet, mert az új műveletek megtagadva érkeznek.",
       "immediate": "Az ügynökök hozzáférése és a megosztás egyaránt azonnal érvénybe lép magán az oldalon, jóváhagyási lépés, jelszókérés vagy újrahitelesítés nélkül. A számítógép <strong>Agents</strong> fülén a kezelő közvetlenül be- vagy kikapcsolja egy ügynök gépi hozzáférését; a <strong>People</strong> fülön ugyanígy adhat egy személynek Can use vagy Admin jogot, vagy bővítheti a használatot egy projektre, illetve a jelenlegi csapat mindenkire. Csak a saját asszisztens-beszélgetésében — soha nem megosztott csatornában, ütemezett feladatban vagy másik ügynök futtatásában — az asszisztens ehelyett előkészíthet ügynök-hozzáférési vagy hozzárendelési módosítást; ez megerősítő kártyát tesz közzé abban a beszélgetésben, és semmi nem változik, amíg meg nem nyomja rajta az Allow access gombot. A csevegőszöveg soha nem számít megerősítésnek.",
-      "password": "Két módosítás továbbra is megköveteli, hogy a megerősítéskor újra megadja a jelenlegi jelszavát: az asszisztens által előkészített hozzárendelés, amely a gépet ügynök helyett személynek adja, valamint egy állandó szabály, amely lehetővé teszi a kollégáknak, hogy a tulajdonos nevében parancsokat indítsanak rajta — a felügyelet nélküli jegymunka szabálya. Egy gép leválasztása vagy eltávolítása szándékosan egyiket sem kéri, mert egy vészleállítónak soha nem szabad nehezebben elérhetőnek lennie, mint annak, amit leállít. Egy átnézett piszkozat alkalmazása mindig kéri. Az auditnapló külön rögzíti a cselekvő személyt és az asszisztens közreműködését.",
+      "password": "Három változtatáshoz még mindig újra be kell írnod a jelenlegi jelszavadat a megerősítés pillanatában: egy leíró-revízió aktiválásához; egy asszisztens által előkészített hozzárendeléshez, amely személynek — nem ügynöknek — ad gépet; és egy állandó szabályzathoz, amely lehetővé teszi a kollégák számára, hogy tulajdonosként parancsokat indítsanak rajta, az úgynevezett felügyelet nélküli jegymunka-szabályzathoz. A gép leválasztása vagy törlése szándékosan nem kér egyiket sem, mert a vészkapcsolónak soha nem lehet nehezebben elérhetőnek lennie, mint amit leállít. Az átnézett piszkozat alkalmazása mindig kéri. Az audit-napló külön rögzíti a cselekvő személyt és az asszisztens részvételét.",
       "states": "A számítógép egy kis, egyértelmű állapotsoron halad végig:",
-      "lifecycle": "A számítógép oldalán található <strong>Turn off or remove</strong> menü tartalmazza az életciklus minden változását: <strong>Turn off for now</strong>, <strong>Turn on</strong>, <strong>Disconnect</strong> és <strong>Remove from Nessie</strong>. A kikapcsolt számítógép online marad, de nem fogad több parancsot; a Nessie <strong>Turned off</strong> állapotban mutatja. A tulajdonos magában a Nessie Computerben is szüneteltetheti; ekkor a Nessie <strong>Paused on the computer</strong> állapotban mutatja, és semmit sem küld neki, amíg ott nem folytatják. A leválasztás érvényteleníti a hitelesítő adatait és minden függőben lévő jelöltazonosítóját, és nem vonható vissza — a leválasztott számítógépet újként kell újra csatlakoztatni. Az eltávolítás ugyanezt teszi, és a listáról is leveszi a számítógépet; a leválasztással ellentétben bármilyen állapotban elérhető, a befejezetlen és a már leválasztott állapotban is, mert csak így kerülhet le egy számítógép a listáról. A kiürítés — a már meglévő munka befejezése új munka elfogadása nélkül — a protokoll valódi harmadik állapota, és a felület meg tud mutatni benne egy számítógépet, de itt semmi sem indítja el: ezt csak az API közvetlen hívása teszi. Minden megerősített hozzáférés-módosítás és életciklus-átmenet, a kiürítést is beleértve, előrelépteti a számítógép kapcsolati korszakát is, így a következő vezérlőlekérdezése — legfeljebb egy másodperccel később — biztonságosan sikertelen lesz, és minden futó vendéget leállít, mielőtt az újra csatlakozhatna. A visszavonás nem olyan kérés, amelyet a gép figyelmen kívül hagyhatna."
+      "lifecycle": "A fejléc <strong>Computer</strong> menüjében a kezelő előkészíti az egyes életciklus-változtatásokat: kikapcsolás, újra bekapcsolás, lecsatlakoztatás vagy törlés. A kikapcsolás a számítógépet online hagyja, de leállítja a parancsfogadását. Tulajdonosa a Nessie Computerben magában is szüneteltetheti; a Nessie ekkor <strong>Paused on the computer</strong> jelzéssel mutatja, és addig nem küld neki semmit, amíg ott vissza nem állítják. A lecsatlakoztatás érvényteleníti a hitelesítő adatait és az összes függőben lévő jelölt-fogantyút, és nem vonható vissza: a lecsatlakoztatott számítógép újként csatlakozik újra. A törlés ugyanezt teszi, és emellett eltávolítja a listából; a lecsatlakoztatástól eltérően állapotától függetlenül felajánlják, befejezetlen és már lecsatlakoztatott állapotban is, mert ez az egyetlen mód, hogy valami kikerüljön a listából. A kiürítés — azaz a már meglévő munka befejezése, mielőtt több munkát fogadna — a protokoll valódi harmadik állapota; a felület megjelenítheti, de innen semmi nem indítja el: csak közvetlen API-hívás. Minden megerősített hozzáférés-változtatás, leíró-átnézés és életciklus-átmenet, a kiürítés is beleértve, megemeli a számítógép kapcsolati korszakát is, így a következő vezérlési lekérdezése — legfeljebb egy másodperccel később — hibával zár, és minden élő vendéget leállít, mielőtt újracsatlakozhatna. A visszavonás olyan kérés, amelyet a gép nem hagyhat figyelmen kívül."
     }
   },
   "operating": {

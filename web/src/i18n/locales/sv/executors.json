@@ -4,38 +4,32 @@
     "agentHasNoComputer": "En agent i Nessie har ingen dator. Den kan läsa det som finns i Nessie, prata med människor och anropa anslutna verktyg över nätverket, men den kan inte öppna en fil på en bärbar dator, köra ett kommando eller titta på en sida som bara finns bakom någons inloggning. Nessie Computer är hur du ger den en dator att arbeta på.",
     "daemon": "Nessie Computer är en liten app som du installerar på en dator du kontrollerar. Den ansluter utåt till din Nessie-instans, bevisar vilken maskin den är med en nyckel som aldrig lämnar värddatorn och erbjuder sedan en fast, namngiven uppsättning operationer, och ingenting annat. Arbete kommer in som enskilda signerade kommandon, och resultaten skickas tillbaka som avgränsade, strukturerade kvitton. Datorn tar aldrig emot en inkommande anslutning från Nessie.",
     "isNot": "Det är värt att vara exakt om vad Nessie Computer <strong>inte</strong> är, eftersom de flesta fjärråtkomstverktyg är något av detta och Nessie Computer är medvetet inget av dem. Det finns ingen SSH, inget allmänt fjärrskal, ingen koppling till en terminalmultiplexer du redan har öppen, ingen standardindata från molnsidan och ingen allmän proxy för det lokala nätverket. Det är inte en MCP-server, och det är inte en container eller en molnbaserad exekveringsmiljö. Nessie har redan sådant, och det är något annat. En dator är en slutpunkt som bara ger åtkomst genom beviljade förmågor, med en sluten lista över operationer, och den listan är hela ytan.",
-    "development": "Hur du ger en dator programmeringsarbete — ärenden som en agent tar, och sessioner i Claude Code och Codex som du följer och besvarar i Dev — står under <development>Utveckling</development>.",
     "owner": {
-      "heading": "Vem som får använda en dator",
-      "intro": "En dator tillhör den som anslöt den, och från början bara den personen. Den personen — eller den som hen gör till administratör — bestämmer på datorns flik <strong>People</strong> vem mer som får använda den, och på fliken <strong>Agents</strong> vilka agenter.",
+      "heading": "Vem en dator tillhör",
+      "intro": "Varje dator ansluts med exakt en omfattning, och den omfattningen kan inte ändras efteråt. Den avgör vem som får använda datorn och vem som får administrera den.",
       "headers": {
-        "scope": "Vem",
-        "invoke": "Vad de kan göra",
-        "manage": "Hur de får det"
+        "scope": "Omfattning",
+        "invoke": "Vem som får anropa den",
+        "manage": "Vem som hanterar åtkomsten"
       },
       "rows": [
         {
-          "scope": "Ägare",
-          "invoke": "Använder och hanterar den, och svarar på och stänger dess programmeringssessioner. Varje session på den körs som den här personen.",
-          "manage": "Genom att ansluta datorn. Ägandet går inte över till någon annan."
+          "scope": "Privat",
+          "invoke": "Den begärande personen och den exakta anropade agenten måste <em>båda</em> vara namngivna tilldelade. Den ena räcker inte ensam.",
+          "manage": "En tilldelad mänsklig administratör. Agenter kan bara använda en privat dator, aldrig administrera den."
         },
         {
-          "scope": "En namngiven person",
-          "invoke": "<strong>Can use</strong>: startar vilken tillåten agent som helst på den för sitt eget arbete. <strong>Admin</strong>: hanterar dessutom dess agenter, delning och livscykel.",
-          "manage": "<strong>Add people</strong> på fliken People."
+          "scope": "Projekt",
+          "invoke": "En person som har behörighet till just det projektet, och bara från en körning i det projektet.",
+          "manage": "En organisationsadministratör, eller en projektägare eller projektadministratör."
         },
         {
-          "scope": "Ett projekt",
-          "invoke": "Medlemmarna använder den för projektets arbete.",
-          "manage": "<strong>Add a project</strong> på fliken People."
-        },
-        {
-          "scope": "Alla i teamet",
-          "invoke": "Alla i teamet, nu eller senare, kan använda den.",
-          "manage": "Reglaget <strong>Everyone in</strong> på fliken People."
+          "scope": "Organisation",
+          "invoke": "En person med behörighet i organisationen.",
+          "manage": "En organisationsadministratör."
         }
       ],
-      "lastAdmin": "Att dela med ett projekt eller hela teamet låter också teamets administratörer hantera datorn. Att äga organisationen ger i sig ingen åtkomst till någons personliga dator, och en dator som är ansluten till ett team syns aldrig i ett annat. Att använda en dator öppnar inte andras konversationer på den."
+      "lastAdmin": "En privat dator måste alltid ha minst en aktiv mänsklig administratör. Att ta bort den sista misslyckas direkt. Om en avslutad anställning skulle lämna ingen kvar slutar datorn ta emot nytt arbete, slutför det den redan har och kopplar bort sig själv. En organisationsägare har en nödväg som bara återkallar: den avslutar en dator de inte annars administrerar, utan att visa dem dess privata lista över personer, sessioner eller innehåll. Privat åtkomst överförs aldrig tyst till någon annan."
     }
   },
   "operations": {
@@ -79,7 +73,7 @@
     "descriptor": {
       "heading": "Deskriptorn är maskinens signerade påstående om sig själv",
       "claim": "En ansluten dator publicerar en <strong>deskriptor</strong>: ett signerat påstående med alltid ökande revision som bara innehåller strukturella fakta. Det gäller vilka operationsscheman den stöder, dess resurs- och nätverksgränser, dess plattform och ett digest av dess lokala policy. Den innehåller inga värdsökvägar och skapar ingen behörighet i molnet.",
-      "review": "En korrekt signerad revision gäller så snart den kommer fram; det finns inget separat granskningssteg. Vad datorn erbjuder avgörs fortfarande av dess egna lokala inställningar, och revisioner går bara framåt, så ett äldre anspråk kan inte spelas upp igen.",
+      "review": "En ny revision aktiveras aldrig när den anländer. Den lagras som väntande granskning, och en behörig person måste se den och bekräfta den innan den kan påverka vad som finns tillgängligt. Det är det som hindrar att en uppdatering av förmågor tyst beviljar ny makt: en nyligen annonserad operation börjar nekad.",
       "signature": "Var tydlig med vad signaturen bevisar. En deskriptor signerad av en ansluten dators nyckel bevisar att nyckeln gjorde påståendet. Den bevisar inte att värddatorn är oskadad, och gränssnittet måste säga det."
     },
     "dispatch": {
@@ -163,11 +157,11 @@
     },
     "grants": {
       "heading": "Vad en operatör tilldelar, och hur tilldelningen återtas",
-      "exact": "Tillstånd att använda en dator är inte ett enda reglage. En agent kan bara anropa en åtgärd när den har behörighet för <em>exakt</em> den datorn och <em>exakt</em> den åtgärden, <em>och</em> den vanliga logiska verktygspolicyn tillåter det, <em>och</em> körningens omfång stämmer, <em>och</em> maskinens egen lokala policy medger det. Att tillåta en åtgärd på en dator tillåter alltså ingenting på en annan, och ingenting når längre än vad maskinens ägare tillåter där.",
+      "exact": "Behörighet att använda en dator är inte en enda strömbrytare. En agent kan anropa en operation bara när den har en tilldelning för <em>just den</em> datorn och <em>just den</em> operationen, <em>och</em> den vanliga logiska verktygspolicyn tillåter den, <em>och</em> körningens omfång stämmer, <em>och</em> maskinens egen lokala policy tillåter den. Att tilldela en dator en operation ger därför ingen rätt på en annan, och en uppdatering av förmågor kan inte vidga något, eftersom nya operationer kommer in nekade.",
       "immediate": "Agentåtkomst och delning träder båda i kraft direkt på själva sidan, utan godkännandesteg, lösenordsprompt eller steg för ny autentisering. På datorns flik <strong>Agents</strong> slår en ansvarig av eller på en agents åtkomst till maskinen direkt. Under <strong>People</strong> ger de en person Kan använda eller Admin, eller utökar användningen till ett projekt eller till alla i det aktuella teamet, på samma sätt. I din egen assistentkonversation, bara där och aldrig i en delad kanal, ett schemalagt jobb eller en annan agents körning, kan assistenten i stället förbereda en ändring av agentåtkomst eller tilldelning. Det lägger ett bekräftelsekort i den konversationen. Ingenting ändras förrän du trycker på Tillåt åtkomst på kortet, och chattext räknas aldrig som bekräftelse.",
-      "password": "Två ändringar kräver fortfarande att du anger ditt nuvarande lösenord igen när du bekräftar: en tilldelning som assistenten förberett och som ger maskinen till en person i stället för en agent, och en stående policy som låter kollegor starta kommandon på den som ägaren, policyn för obevakat ärendearbete. Att koppla från eller ta bort en maskin kräver medvetet ingetdera, eftersom en nödbrytare aldrig får vara svårare att nå än det den stoppar. Att tillämpa ett granskat utkast kräver det alltid. Granskningsloggen registrerar den handlande personen och assistentens medverkan var för sig.",
+      "password": "Tre ändringar kräver fortfarande att du anger ditt nuvarande lösenord igen i ögonblicket för bekräftelsen: att aktivera en deskriptorrevision; en assistentförberedd tilldelning som ger en person, snarare än en agent, maskinen; och en stående policy som låter kollegor starta kommandon på den som ägaren, policyn för obevakat ärendearbete. Att koppla från eller ta bort en maskin begär medvetet varken det ena eller det andra, eftersom en nödbroms aldrig får vara svårare att nå än det den stoppar. Tillämpning av ett granskat utkast kräver alltid lösenordet. Granskningsloggen registrerar den handlande personen och assistentens inblandning separat.",
       "states": "En dator går genom en liten, tydlig uppsättning tillstånd:",
-      "lifecycle": "Menyn <strong>Turn off or remove</strong> på datorns sida innehåller varje ändring i livscykeln: <strong>Turn off for now</strong>, <strong>Turn on</strong>, <strong>Disconnect</strong> och <strong>Remove from Nessie</strong>. En avstängd dator förblir online men slutar ta emot kommandon; Nessie visar den som <strong>Turned off</strong>. Ägaren kan också pausa den i själva Nessie Computer; Nessie visar den då som <strong>Paused on the computer</strong> och skickar inget till den förrän den återupptas där. Att koppla från ogiltigförklarar dess inloggningsuppgifter och alla utestående kandidathandtag och kan inte ångras — en frånkopplad dator ansluts igen som en ny. Ta bort gör detsamma och tar dessutom bort datorn från listan; till skillnad från att koppla från erbjuds det i alla tillstånd, även ofullbordat och redan frånkopplat, eftersom det är det enda sättet för en dator att lämna listan. Dränering — att avsluta det arbete den redan har utan att ta emot mer — är ett verkligt tredje tillstånd i protokollet, och gränssnittet kan visa en dator i det, men inget här startar det: bara ett direkt anrop till API:t gör det. Varje bekräftad åtkomständring och varje livscykelövergång, dränering inräknad, flyttar också fram datorns anslutningsepok, så att dess nästa kontrollanrop — högst en sekund senare — misslyckas säkert och stoppar varje körande gäst innan den kan ansluta igen. Återkallelse är ingen begäran som maskinen kan strunta i."
+      "lifecycle": "Menyn <strong>Computer</strong> i sidhuvudet är där en ansvarig förbereder varje livscykeländring: stäng av datorn, slå på den igen, koppla bort den eller ta bort den. Att stänga av den lämnar datorn online men stoppar den från att ta emot kommandon. Dess ägare kan också pausa den i Nessie Computer själv. Nessie visar den då som <strong>Paused on the computer</strong> och skickar ingenting till den förrän den återupptas där. Att koppla bort ogiltigförklarar dess uppgifter och varje utestående kandidathandtag, och det kan inte ångras. En bortkopplad dator ansluts på nytt som en ny. Ta bort gör samma sak och tar dessutom bort datorn från listan. Till skillnad från bortkoppling erbjuds den oavsett datorns tillstånd, även ofärdiga och redan bortkopplade, eftersom det är det enda sättet att lämna listan. Dränering, alltså att slutföra arbete som den redan har innan den tar emot mer, är ett verkligt tredje tillstånd i protokollet. Gränssnittet kan visa en dator i det tillståndet, men ingenting här startar det. Bara ett direkt anrop till API:t gör det. Varje bekräftad åtkomständring, deskriptorgranskning och livscykelövergång, dränering inräknad, höjer också datorns anslutningsepok. Så misslyckas dess nästa kontrollfråga, högst en sekund senare, stängt och stoppar varje levande gäst innan den kan återansluta. Återkallelse är inte en begäran som maskinen får välja att ignorera."
     }
   },
   "operating": {
