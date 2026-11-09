@@ -4,32 +4,38 @@
     "agentHasNoComputer": "Un agent dans Nessie n’a pas d’ordinateur. Il peut lire ce qui se trouve dans Nessie, parler avec des personnes et appeler des outils connectés via le réseau, mais il ne peut pas ouvrir un fichier sur un ordinateur portable, exécuter une commande ou consulter une page qui n’existe que derrière la connexion de quelqu’un. Nessie Computer est le moyen de lui donner une machine sur laquelle travailler.",
     "daemon": "Nessie Computer est une petite application que vous installez sur un ordinateur que vous contrôlez. Elle se connecte vers l’extérieur à votre instance Nessie, prouve quelle machine elle est grâce à une clé qui ne quitte jamais l’hôte, puis propose un ensemble fixe et nommé d’opérations, et rien d’autre. Le travail arrive sous forme de commandes signées individuelles ; les résultats reviennent sous forme de reçus structurés et bornés. La machine n’accepte jamais de connexion entrante depuis Nessie.",
     "isNot": "Il est utile d’être précis sur ce que Nessie Computer <strong>n’est pas</strong>, car la plupart des outils d’accès à distance sont l’une de ces choses, et Nessie Computer n’est délibérément aucune d’elles. Il n’y a pas de SSH, pas de shell distant généralisé, pas de rattachement à un multiplexeur de terminal déjà ouvert, pas d’entrée depuis le cloud et pas de proxy général du réseau local. Ce n’est pas un serveur MCP, ni un conteneur ou un environnement d’exécution dans le cloud : Nessie dispose déjà de ceux-ci, et ce sont des choses différentes. Un ordinateur est un point de terminaison porteur de capacités, avec une liste fermée d’opérations, et cette liste constitue toute sa surface.",
+    "development": "Pour confier du travail de programmation à un ordinateur — des tickets qu’un agent prend en charge, et des sessions Claude Code et Codex que vous suivez et auxquelles vous répondez dans Dev —, voir <development>Développement</development>.",
     "owner": {
-      "heading": "À qui appartient un ordinateur",
-      "intro": "Chaque ordinateur est connecté avec exactement un périmètre, qui ne peut plus être modifié ensuite. Il détermine qui peut l’utiliser et qui peut le gérer.",
+      "heading": "Qui peut utiliser un ordinateur",
+      "intro": "Un ordinateur appartient à la personne qui l’a connecté, et au départ à elle seule. Elle — ou toute personne qu’elle nomme administrateur — décide dans l’onglet <strong>Personnes</strong> de l’ordinateur qui d’autre peut l’utiliser, et dans l’onglet <strong>Agents</strong> quels agents.",
       "headers": {
-        "scope": "Périmètre",
-        "invoke": "Qui peut l’invoquer",
-        "manage": "Qui gère l’accès"
+        "scope": "Qui",
+        "invoke": "Ce qu’ils peuvent faire",
+        "manage": "Comment ils l’obtiennent"
       },
       "rows": [
         {
-          "scope": "Privé",
-          "invoke": "La personne qui fait la demande et l’agent invoqué exact doivent <em>tous les deux</em> être désignés comme assignés. L’un seul ne suffit pas.",
-          "manage": "Un administrateur humain désigné. Les agents peuvent seulement utiliser un ordinateur privé, jamais le gérer."
+          "scope": "Propriétaire",
+          "invoke": "L’utilise, le gère, répond à ses sessions de programmation et les arrête. Chaque session y tourne au nom de cette personne.",
+          "manage": "En connectant l’ordinateur. La propriété ne passe à personne d’autre."
         },
         {
-          "scope": "Projet",
-          "invoke": "Une personne habilitée sur ce projet précis, et seulement depuis une exécution dans ce projet.",
-          "manage": "Un responsable de l’organisation, ou un propriétaire ou administrateur du projet."
+          "scope": "Une personne nommée",
+          "invoke": "<strong>Peut utiliser</strong> : lance tout agent autorisé sur l’ordinateur, pour son propre travail. <strong>Administrateur</strong> : gère en plus ses agents, son partage et son cycle de vie.",
+          "manage": "<strong>Ajouter des personnes</strong> dans l’onglet Personnes."
         },
         {
-          "scope": "Organisation",
-          "invoke": "Une personne disposant des droits de l’organisation.",
-          "manage": "Un responsable de l’organisation."
+          "scope": "Un projet",
+          "invoke": "Ses membres l’utilisent pour le travail de ce projet.",
+          "manage": "<strong>Ajouter un projet</strong> dans l’onglet Personnes."
+        },
+        {
+          "scope": "Toute l’équipe",
+          "invoke": "Toute l’équipe, aujourd’hui ou plus tard, peut l’utiliser.",
+          "manage": "L’interrupteur <strong>Toute l’équipe</strong> dans l’onglet Personnes."
         }
       ],
-      "lastAdmin": "Un ordinateur privé doit toujours avoir au moins un administrateur humain actif. La suppression du dernier échoue directement ; si une transaction de départ n’en laissait aucun, l’ordinateur cesse d’accepter de nouveaux travaux, termine ceux en cours et se déconnecte lui-même. Un propriétaire d’organisation dispose d’une voie de secours (break-glass), réservée à la révocation, qui met fin à un ordinateur qu’il ne gère pas par ailleurs, sans lui montrer sa liste privée de membres, ses sessions ni son contenu. L’accès privé n’est jamais transféré discrètement à quelqu’un d’autre."
+      "lastAdmin": "Partager avec un projet ou toute l’équipe permet aussi aux administrateurs de l’équipe de gérer l’ordinateur. Posséder l’organisation ne donne à lui seul aucun accès à l’ordinateur personnel de quelqu’un, et un ordinateur connecté à une équipe n’apparaît jamais dans une autre. Utiliser un ordinateur n’ouvre pas les conversations des autres sur celui-ci."
     }
   },
   "operations": {
@@ -73,7 +79,7 @@
     "descriptor": {
       "heading": "Le descripteur est la déclaration signée de la machine sur elle-même",
       "claim": "Un ordinateur connecté publie un <strong>descripteur</strong> : une déclaration signée, révisée de façon monotone, ne contenant que des faits structurels — les schémas d’opération qu’il prend en charge, ses limites de ressources et de réseau, sa plateforme et un condensé de sa politique locale. Il ne contient aucun chemin d’hôte et ne crée aucune autorité dans le cloud.",
-      "review": "Une nouvelle révision n’est jamais activée à réception. Elle est stockée en attente d’examen, et une personne habilitée doit la voir et la confirmer avant qu’elle puisse modifier ce qui est disponible. C’est ce qui empêche une actualisation des capacités d’accorder en silence de nouveaux pouvoirs : une opération nouvellement annoncée commence par être refusée.",
+      "review": "Une révision correctement signée prend effet dès son arrivée ; il n’y a pas d’étape de validation séparée. Ce que l’ordinateur propose reste décidé par ses propres réglages locaux, et les révisions ne font qu’avancer, si bien qu’une déclaration plus ancienne ne peut pas être rejouée.",
       "signature": "Soyez clair sur ce que prouve la signature. Un descripteur signé par la clé d’un ordinateur connecté prouve que cette clé a fait l’affirmation. Il ne prouve pas que l’hôte est sain, et l’interface doit le dire."
     },
     "dispatch": {
@@ -157,11 +163,11 @@
     },
     "grants": {
       "heading": "Ce qu’un opérateur accorde, et comment il le retire",
-      "exact": "L’autorisation d’utiliser un ordinateur n’est pas un interrupteur unique. Un agent ne peut invoquer une opération que s’il détient une autorisation pour cet <em>ordinateur exact</em> et cette <em>opération exacte</em>, <em>et</em> la politique logique ordinaire des outils l’autorise, <em>et</em> le périmètre de l’exécution correspond, <em>et</em> la politique locale de la machine la permet. Accorder une opération à un ordinateur n’autorise donc rien sur un autre, et une actualisation des capacités ne peut rien élargir, car les nouvelles opérations arrivent refusées.",
+      "exact": "La permission d’utiliser un ordinateur n’est pas un simple interrupteur. Un agent ne peut invoquer une opération que s’il détient une autorisation pour <em>exactement</em> cet ordinateur et <em>exactement</em> cette opération, <em>et</em> que la politique logique ordinaire des outils l’autorise, <em>et</em> que la portée de l’exécution correspond, <em>et</em> que la politique locale de la machine le permet. Autoriser une opération sur un ordinateur n’autorise donc rien sur un autre, et rien ne va plus loin que ce que le propriétaire de la machine y permet.",
       "immediate": "L’accès des agents et le partage prennent effet immédiatement sur la page elle-même, sans étape d’approbation, invite de mot de passe ni nouvelle authentification. Dans l’onglet <strong>Agents</strong> de l’ordinateur, un gestionnaire active ou désactive directement l’accès d’un agent à la machine ; dans <strong>Personnes</strong>, il accorde à une personne Can use ou Admin, ou étend l’usage à un projet ou à toute l’équipe actuelle, de la même manière. Uniquement dans votre propre conversation avec l’assistant — jamais dans un canal partagé, une tâche planifiée ou l’exécution d’un autre agent — l’assistant peut préparer à la place une modification d’accès d’agent ou d’affectation, qui publie une carte de confirmation dans cette conversation ; rien ne change tant que vous n’appuyez pas sur Allow access, et le texte d’une discussion n’est jamais une confirmation.",
-      "password": "Trois modifications exigent encore que vous ressaisissiez votre mot de passe actuel au moment de la confirmation : l’activation d’une révision de descripteur ; une affectation préparée par l’assistant qui donne la machine à une personne plutôt qu’à un agent ; et une politique permanente permettant aux collègues de lancer des commandes sur la machine en tant que son propriétaire, à savoir la politique de travail sur tickets sans surveillance. La déconnexion ou la suppression d’une machine ne demandent délibérément ni l’un ni l’autre, car un coupe-circuit ne doit jamais être plus difficile d’accès que ce qu’il arrête. La promotion d’un brouillon examiné l’exige toujours. La piste d’audit enregistre séparément la personne qui agit et l’implication de l’assistant.",
+      "password": "Deux changements exigent toujours de saisir à nouveau votre mot de passe actuel au moment de la confirmation : une attribution préparée par l’assistant qui donne la machine à une personne plutôt qu’à un agent ; et une politique permanente qui permet à des collègues d’y lancer des commandes au nom de son propriétaire, la politique de travail sur tickets sans surveillance. Déconnecter ou retirer une machine n’exige délibérément ni l’un ni l’autre, car un arrêt d’urgence ne doit jamais être plus difficile à atteindre que ce qu’il arrête. Appliquer un brouillon relu l’exige toujours. Le journal d’audit enregistre séparément la personne qui agit et la participation de l’assistant.",
       "states": "Un ordinateur passe par un petit ensemble explicite d’états :",
-      "lifecycle": "Le menu <strong>Ordinateur</strong> de l’en-tête est l’endroit où un gestionnaire prépare chaque changement de cycle de vie : l’éteindre, le rallumer, le déconnecter ou le supprimer. L’éteindre le laisse en ligne, mais il cesse d’accepter des commandes. Son propriétaire peut aussi le mettre en pause dans Nessie Computer lui-même ; Nessie l’affiche alors comme <strong>En pause sur l’ordinateur</strong> et ne lui envoie rien tant qu’il n’est pas repris là-bas. Déconnecter invalide ses identifiants et tous les jetons de candidat en attente, et ne peut pas être annulé — un ordinateur déconnecté se reconnecte comme un nouvel ordinateur. Supprimer fait de même et retire en plus l’ordinateur de la liste ; contrairement à la déconnexion, il est proposé quel que soit l’état de l’ordinateur, y compris inachevé ou déjà déconnecté, car c’est la seule façon de le faire sortir de la liste. Le drainage — terminer le travail qu’il a déjà avant d’en accepter davantage — est un véritable troisième état du protocole, et l’interface peut afficher un ordinateur dans cet état, mais rien ici ne le déclenche : seul un appel direct à l’API le fait. Chaque changement d’accès confirmé, chaque revue de descripteur et chaque transition de cycle de vie, drainage compris, fait aussi avancer l’époque de connexion de l’ordinateur ; sa prochaine interrogation de contrôle — au plus une seconde plus tard — échoue en mode fermé et arrête tous les invités actifs avant qu’ils ne puissent se reconnecter. La révocation n’est pas une demande que la machine peut ignorer."
+      "lifecycle": "Le menu <strong>Éteindre ou retirer</strong> sur la page de l’ordinateur regroupe chaque changement de son cycle de vie : <strong>Éteindre pour l’instant</strong>, <strong>Allumer</strong>, <strong>Déconnecter</strong> et <strong>Retirer de Nessie</strong>. Un ordinateur éteint reste en ligne mais n’accepte plus de commandes ; Nessie l’affiche comme <strong>Désactivé</strong>. Son propriétaire peut aussi le mettre en pause dans Nessie Computer ; Nessie l’affiche alors comme <strong>En pause sur l’ordinateur</strong> et ne lui envoie rien tant qu’il n’a pas repris là-bas. Déconnecter invalide ses identifiants et tous les identifiants de candidat en cours, et ne peut pas être annulé — un ordinateur déconnecté se reconnecte comme un nouveau. Retirer fait de même et enlève aussi l’ordinateur de la liste ; contrairement à la déconnexion, c’est proposé quel que soit son état, inachevé et déjà déconnecté compris, car c’est le seul moyen de le faire quitter la liste. La vidange — terminer le travail en cours sans en accepter de nouveau — est un vrai troisième état du protocole, et l’interface peut montrer un ordinateur dans cet état, mais rien ici ne la déclenche : seul un appel direct à l’API le fait. Chaque changement d’accès confirmé et chaque transition de cycle de vie, vidange comprise, fait aussi avancer l’époque de connexion de l’ordinateur, si bien que sa prochaine interrogation de contrôle — au plus une seconde plus tard — échoue de façon sûre et arrête chaque invité en cours avant qu’il puisse se reconnecter. Une révocation n’est pas une demande que la machine pourrait ignorer."
     }
   },
   "operating": {
