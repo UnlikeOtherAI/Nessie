@@ -22,6 +22,9 @@ const navigationFixture = () => {
   const clients = createCommsFixtures()
   return { respond: (route, request) => {
     const path = new URL(request.url()).pathname
+    if (path === '/api/comms/outbox/summary') return route.fulfill({ json: { data: {
+      counts: { to_review: 0, scheduled: 0, with_agent: 0, sent: 0, skipped: 0 }, requests: [],
+    } } })
     if (path === '/api/secrets' || path === '/api/knowledge-base/spaces') {
       return route.fulfill({ json: { data: [], meta: { hasMore: false, nextCursor: null, prevCursor: null } } })
     }
