@@ -5,8 +5,8 @@ import type { ExecutorSessionConversation } from '@nessie/schemas'
 
 import {
   changeExecutorSessionShare, CODING_SESSION_START_TOOL_NAME, executorCodingSessionOwnerKey,
-  readExecutorSessionStartFacts, readExecutorSessionStartOutcome, readExecutorSessionView, requestExecutorCodingSessionClose,
-  requestExecutorSessionAction, resolveExecutorSessionStartCandidate,
+  readExecutorSessionStartFacts, readExecutorSessionStartOutcome, readExecutorSessionView,
+  requestExecutorCodingSessionClose, requestExecutorSessionAction, resolveExecutorSessionStartCandidate,
 } from '../src/index.js'
 import { encryptExecutorCommandJson } from '../src/executor-command-codec.js'
 import {
@@ -70,7 +70,8 @@ dbTest('only the pairing owner in the selected team is answered, with the review
       data: { ownerPausedAt: null, status: 'online' } })
     await offerCodex(world, CODING_SESSIONS_FACTS)
     assert.equal((await facts()).unavailable, 'codex_missing', 'Claude Code alone is not Codex')
-    await offerCodex(world, { ...CODEX_FACTS, rootNames: [] })
+    // Only a bridge that also fronts sessions found open on the computer may name no folder.
+    await offerCodex(world, { ...CODEX_FACTS, existingSessions: true, rootNames: [] })
     assert.equal((await facts()).unavailable, 'roots_missing')
     await world.prisma.executorCapabilityRevision.updateMany({ where: { executorId: world.executorId },
       data: { descriptor: localAppsDescriptor(1) } })
@@ -142,10 +143,10 @@ dbTest('a session the assistant started for its owner takes the owner’s input,
   const { prisma, world, exchange, summary } = live
   const sessionId = randomUUID()
   const input = { executorId: world.executorId, sessionId }
-  // The owner space of a session the Personal Assistant starts: the assistant and its owner.
-  await prisma.agent.update({ where: { id: world.agentId },
-    data: { agentKind: 'personal_assistant', systemManaged: true } })
-  const ownerKey = executorCodingSessionOwnerKey(world.executorId, { actorUserId: world.holderId, agentId: world.agentId })
+  // The owner space of a session the Personal Assistant starts is its agent id and its owner's,
+  // derived exactly as for any agent, so the world's agent stands in for it.
+  const ownerKey = executorCodingSessionOwnerKey(world.executorId,
+    { actorUserId: world.holderId, agentId: world.agentId })
   const conversation: ExecutorSessionConversation = {
     messages: [], truncated: false, capturedAt: new Date().toISOString(), sendMode: 'managed', canInterrupt: true,
   }

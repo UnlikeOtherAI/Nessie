@@ -120,10 +120,12 @@ export const NewSessionDialog = ({ computerLabel, executorId, onClose, open, roo
         {busy ? <p className="text-sm text-[color:var(--tx2)]" data-testid="dev-new-session-starting" role="status">
           {t('newSession.starting', { computer: computerLabel })}</p> : null}
         {current?.state === 'waiting_approval' ? (
-          <Notice data-testid="dev-new-session-approval" role="status" tone="warning">{t('newSession.waitingApproval')}</Notice>
+          <Notice data-testid="dev-new-session-approval" role="status" tone="warning">
+            {t('newSession.waitingApproval')}</Notice>
         ) : null}
         {current?.state === 'unavailable' ? (
-          <Notice data-testid="dev-new-session-refused" role="alert" tone="danger">{t(`newSession.unavailable.${current.reason}`)}</Notice>
+          <Notice data-testid="dev-new-session-refused" role="alert" tone="danger">
+            {t(`newSession.unavailable.${current.reason}`)}</Notice>
         ) : null}
         {current?.state === 'refused' ? (
           <Notice data-testid="dev-new-session-refused" role="alert" tone="danger">{KNOWN_REFUSALS.has(current.code)

@@ -85,7 +85,10 @@ const unavailable = (id: string, reason: Extract<ExecutorSessionStartStatus, { s
 
 export const startExecutorSession = async (
   deps: Deps, actor: AuthorizedActionContext, executorId: string, body: ExecutorSessionStartBody,
-): Promise<{ launched: Extract<ExecutorRunLaunchResult, { kind: 'launched' }> | null; status: ExecutorSessionStartStatus }> => {
+): Promise<{
+  launched: Extract<ExecutorRunLaunchResult, { kind: 'launched' }> | null
+  status: ExecutorSessionStartStatus
+}> => {
   const { encryption, prisma } = deps
   const source = fingerprintSource(executorId, body)
   const replay = async () => {

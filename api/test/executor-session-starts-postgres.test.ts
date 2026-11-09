@@ -106,6 +106,8 @@ const seed = async (prisma: PrismaClient): Promise<World> => {
     await prisma.thread.deleteMany({ where: { channel: { organizationId } } })
     await prisma.channel.deleteMany({ where: { organizationId } })
     await prisma.agent.deleteMany({ where: { organizationId } })
+    // The assistant's system project is owned by the team, and every team by a project.
+    await prisma.project.updateMany({ where: { organizationId }, data: { teamId: null } })
     await prisma.team.deleteMany({ where: { project: { organizationId } } })
     await prisma.project.deleteMany({ where: { organizationId } })
     await prisma.organizationMember.deleteMany({ where: { organizationId } })
@@ -126,7 +128,7 @@ const counts = async (prisma: PrismaClient, world: World) => ({
   runs: await prisma.run.count({ where: { threadId: world.threadId } }),
 })
 
-runDatabaseTest('the owner’s start is one message and one run carrying the exact call; a retry repeats it', async () => {
+runDatabaseTest('the owner’s start is one message and one run with the exact call; a retry repeats it', async () => {
   const prisma = new PrismaClient()
   const world = await seed(prisma)
   const deps = { encryption: KEY, prisma }
@@ -144,7 +146,9 @@ runDatabaseTest('the owner’s start is one message and one run carrying the exa
     const bindings = await prisma.executorBinding.findMany({ where: { runId: run.id } })
     assert.deepEqual(new Set(bindings.map((binding) => binding.executorId)), new Set([world.executorId]),
       'bound to exactly this computer')
-    const job = await prisma.queueJob.findUniqueOrThrow({ where: { idempotencyKey: `run:${request.id}:${world.agentId}` } })
+    const job = await prisma.queueJob.findUniqueOrThrow({
+      where: { idempotencyKey: `run:${request.id}:${world.agentId}` },
+    })
     const payload = RunExecuteJobPayloadSchema.parse(job.payload)
     assert.deepEqual(payload.preparedToolCalls, [{
       arguments: { agent: 'codex', path: 'apps/web', root: 'nessie', task: 'Fix the failing pricing test.' },
