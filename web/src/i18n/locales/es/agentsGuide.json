@@ -5,7 +5,7 @@
     "items": [
       "<strong>Administración</strong> en el menú de la izquierda → <strong>Agentes</strong>. La lista tiene tres pestañas: <strong>Míos</strong>, <strong>Compartidos</strong> e <strong>Integrados</strong>.",
       "<strong>Nuevo agente</strong>, arriba en esa lista, o el menú <strong>Crear</strong> → <strong>Agente</strong>, crea uno nuevo.",
-      "Selecciona un agente en la lista para abrir su página. <strong>Conversación abierta</strong> en esa página sirve para hablar con él."
+      "Selecciona un agente en la lista para abrir su página. <strong>Conversacion abierta</strong> en esa página sirve para hablar con él."
     ]
   },
   "kinds": {
@@ -67,7 +67,7 @@
       "<strong>Actividad</strong> — sus conversaciones, lo que está haciendo ahora mismo, las ejecuciones que fallaron y su buzón.",
       "<strong>Ajustes</strong> — nombre, modelo, voz para llamadas, propiedad y eliminación."
     ],
-    "header": "En la parte superior de la página, <strong>Conversación abierta</strong> sirve para hablar con el agente y <strong>Publicar en la tienda de agentes</strong> ofrece una copia a otros. En un agente que no puedes cambiar, <strong>Crea una copia de tu propiedad</strong> hace tu propia copia para ajustarla.",
+    "header": "En la parte superior de la página, <strong>Conversacion abierta</strong> sirve para hablar con el agente y <strong>Publicar en la tienda de agentes</strong> ofrece una copia a otros. En un agente que no puedes cambiar, <strong>Crea una copia de tu propiedad</strong> hace tu propia copia para ajustarla.",
     "figureAlt": "La página de un agente en la pestaña Acerca de, con la fila de pestañas de Acerca de a Ajustes",
     "figureCaption": "La página de un agente. Cada pestaña es una parte de su configuración."
   },
@@ -76,7 +76,7 @@
     "items": [
       "<strong>Instrucciones</strong> es donde empieza cada ejecución. Di para qué sirve el agente, cómo debe trabajar y cuándo debe preguntar. Se guardan como el documento <code>AGENTS.md</code> del agente.",
       "<strong>Más opciones</strong>, bajo las instrucciones, contiene <strong>Voz y estilo</strong>: cómo habla el agente con las personas (elige un estilo como <strong>Breve y directo</strong> y luego edita el texto) y la voz con la que habla en una llamada. Su forma de trabajar se guarda en <code>personality.md</code>.",
-      "<strong>Sus documentos</strong> es el espacio de documentos propio del agente. Pon ahí el material de referencia y lo leerá cuando trabaje. Un documento puede compartirse con menos gente que el agente.",
+      "La sección <strong>sus documentos</strong> es el espacio de documentos propio del agente. Pon ahí el material de referencia y lo leerá cuando trabaje. Un documento puede compartirse con menos gente que el agente.",
       "No pongas secretos en las instrucciones ni en los documentos: cualquiera que pueda leer los documentos del agente puede leerlos."
     ]
   },
@@ -100,7 +100,7 @@
       "En la pestaña <strong>Acceso</strong> del agente, ve a <strong>Correo electrónico</strong>.",
       "Escribe el <strong>Nombre antes de la @</strong>. Nessie indica si está <strong>Disponible</strong> o <strong>Ocupada</strong>.",
       "Activa <strong>Puede escribir correos para que tú los envíes</strong> si debe preparar respuestas. Tú pulsas <strong>Enviar</strong> en cada una.",
-      "Lee su correo desde <strong>Actividad</strong> → <strong>Abre su correo</strong>, o <strong>Abrir bandeja de entrada</strong>. El correo movido a <strong>Spam</strong> se elimina a los siete días; <strong>Restaurar en la bandeja de entrada</strong> recupera uno."
+      "Lee su correo desde <strong>Actividad</strong> → <strong>abre su correo</strong>, o <strong>Abrir bandeja de entrada</strong>. El correo movido a <strong>Spam</strong> se elimina a los siete días; <strong>Restaurar en la bandeja de entrada</strong> recupera uno."
     ],
     "note": "El correo depende de cómo esté configurado tu Nessie. Donde no lo está, la pestaña dice <strong>El correo aún no está disponible aquí.</strong>"
   },
@@ -179,7 +179,7 @@
       "<strong>Privado</strong> / <strong>Compartido</strong> — quién puede ver y usar el agente.",
       "<strong>De tu propiedad</strong> / <strong>Propiedad del equipo</strong> — quién puede cambiarlo.",
       "<strong>Ayudante</strong> — un agente temporal que otro agente inició para parte de su trabajo.",
-      "<strong>Necesita atención</strong> — en la pestaña Acerca de: algo impide que el agente trabaje como debe, como un modelo que ya no se ofrece o una programación que se detuvo. Enlaza a la solución."
+      "<strong>necesita atencion</strong> — en la pestaña Acerca de: algo impide que el agente trabaje como debe, como un modelo que ya no se ofrece o una programación que se detuvo. Enlaza a la solución."
     ]
   },
   "good": {

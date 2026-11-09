@@ -6,7 +6,7 @@
       "<strong>In der Unterhaltung fragen.</strong> Sagen Sie einem Agenten, was er wann tun soll – „jeden Montag um 8:00 die Tickets der letzten Woche zusammenfassen“ –, und er speichert den Zeitplan selbst.",
       "Die Seite eines Agenten → <strong>Zeitplan</strong> → <strong>Neuer Auslöser</strong>: alles, was diesen Agenten weckt.",
       "<strong>Admin</strong> → <strong>Automatisierungen</strong> → <strong>Zeitpläne und Auslöser</strong>: jeder Auslöser im Team, mit Filtern nach Agent, Projekt, Typ und Status.",
-      "Ihre Unterhaltung mit dem <strong>Persönlichen Assistenten</strong> → <strong>Trigger</strong>: die Auslöser, die Sie für Ihren eigenen Assistenten eingerichtet haben. Nur Sie sehen sie.",
+      "Ihre Unterhaltung <strong>Persönlicher Assistent</strong> → <strong>Trigger</strong>: die Auslöser, die Sie für Ihren eigenen Assistenten eingerichtet haben. Nur Sie sehen sie.",
       "Die Spalteneinstellungen eines Projekt-Boards, ein Dokumentordner und die E-Mail-Einstellungen eines Postfachs bieten die Auslöser an, die dorthin gehören: Ticketänderung, Dokumentänderung und E-Mail eingegangen."
     ]
   },
