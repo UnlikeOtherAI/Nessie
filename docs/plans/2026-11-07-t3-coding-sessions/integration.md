@@ -7,6 +7,11 @@ The session is unfinished because the production daemon still explicitly refuses
 an admitted original activation. The remaining work is implementation, followed
 by installed verification; it is not just a release or compiler queue.
 
+The initial Codex association and finite frame path now pass the focused
+[qualification](../../testing/t3-integration-qualification.md#initial-codex-association-and-writes-9-november-2026):
+199 runtime, 28 broker and 39 engine/producer/privacy checks. This removes a
+specific input blocker; it does not supply the missing activation composition.
+
 The acceptance order is:
 
 1. Finish complete original lifecycle plans and independent current admission
@@ -14,7 +19,7 @@ The acceptance order is:
    the positive lifecycle owner and four other actions remain incomplete.
 2. Bind real original settings/filesystem/workspace, provider, MCP, snapshot and
    text-generation owners in the same graph/memo/scope. Bind original command
-   lineage, post-association input and admitted Codex/Claude history. Empty
+   lineage, later post-association input and admitted Codex/Claude history. Empty
    secret plans do not satisfy these hosts. Nonempty plans additionally require
    the live protected reader and verified noninteractive tool behavior.
 3. Connect the existing daemon's `open` to that composition, then use actual

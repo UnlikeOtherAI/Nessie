@@ -4,6 +4,51 @@ The production goal remains active. No final PR, production promotion, signed
 candidate installation or positive native execution journey is established by
 this record. Source checkpoint reports retain their original verification limits.
 
+## Initial Codex association and writes, 9 November 2026
+
+Public `ede63ebaf8ee990a61600f239cfc75b01e6dea0c` connects the original
+Codex thread response to native association, then captures the initial turn's
+actual command/run and encoded bytes before the queue. The existing backend
+effect verifier and native held-frame writer supply the permit and write ACK.
+No backend route, signer, authority domain or migration was added. Bootstrap
+captures cannot change phase. Cancellation checks the provider lifetime as well
+as its Effect scope, and retirement aborts the provider and pending work.
+
+On Maxis/Windows 11, Node 24.19.0, pnpm 10.22.0 and TypeScript 5.9.3:
+
+| Check | Observed result |
+| --- | --- |
+| Public source/protocol/support/CLI build | Six tasks passed |
+| Full runtime Turbo gate | 199 passed, zero skips |
+| Full broker Turbo gate | 28 passed, zero skips |
+| Engine/producer/privacy-source gates | 14 / 11 / 14 passed, zero skips |
+| Scoped TypeScript lint and whitespace | Passed |
+| Public guide Markdown baseline | 20 existing findings, none introduced |
+
+The new tests use the actual original client, encoder, queue, parser and
+command-lineage code. Transport methods are doubles; receipt and permit
+verification use real Ed25519 and RSA fixture signatures. They establish no
+enrolled provider authority, installed child or positive Job clearance. The
+cancellation regression exposed an actual client lifetime bug; the fix passed
+both the affected cases and the complete runtime suite. Initial failures and
+the stopped owned fixture's log remain in the retained evidence directory.
+
+The final full runtime run used Turbo `--only` after its current prerequisites
+had passed, avoiding another producer compilation on unchanged inputs. The
+ten-family digest is
+`c1d8a8d0640bfb71580fb601006c02066247e450b2bfa2ad8af866135806410f`;
+extraction retains 384 operations. Compilers stayed at 5120 MiB and runners at
+512 MiB. `DATABASE_URL` was exported; no PostgreSQL suite ran. Native inputs
+were unchanged, so no native build, signing or install ran for this correction.
+
+This path supports only the captured initial launch while its demand remains
+open. Later commands, Claude associated input and history remain unfinished.
+Production `open` still refuses because original activation hosts and lifecycle
+admission are absent. No provider/browser/production journey or release is
+claimed. The private executor pin remains `7bfc7da24ecc5908004c367e6f21121ad3c83bd8`.
+Evidence is retained outside the worktree under
+`C:\Users\ondre\.local\state\nessie-verification\t3-7a4698a9\associated-serialization-20261109`.
+
 ## Recovery failures remain failures, 9 November 2026
 
 Public `3af14d53064a2928d392b29206eaf04007aa5f09` removes the protected
