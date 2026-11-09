@@ -17,6 +17,8 @@ import { signT3NativeExecutionSecretReadAdmission } from './native-secret-read-s
 import { signT3NativeExecutionPreclaimAdmission } from './native-preclaim-signing.js'
 import { consumeT3NativeLegacyShellAdmission } from '../authorization/native-execution-legacy-shells.js'
 import { signT3NativeLegacyShellAdmission } from './native-legacy-shell-signing.js'
+import { consumeT3NativeShutdownAdmission } from '../authorization/native-execution-shutdown.js'
+import { signT3NativeShutdownAdmission } from './native-shutdown-signing.js'
 import { requireT3 } from './validation.js'
 
 export type T3NativeExecutionDeps = T3BrokerDeps & { publicOrigin: string }
@@ -80,6 +82,11 @@ export async function exchangeT3NativeExecution(deps: T3NativeExecutionDeps,
         const admission = await consumeT3NativeExecutionPreclaimAdmission(tx, authority.admission, input.input)
         await authority.consume(tx)
         return signT3NativeExecutionPreclaimAdmission(issuer, admission)
+      }
+      if (input.operation === 'execution.prepareShutdown') {
+        const admission = await consumeT3NativeShutdownAdmission(tx, authority.admission, input.input)
+        await authority.consume(tx)
+        return signT3NativeShutdownAdmission(issuer, admission)
       }
       if (input.operation === 'execution.legacyShells') {
         const admission = await consumeT3NativeLegacyShellAdmission(tx, authority.admission, input.input)

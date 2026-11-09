@@ -11,6 +11,15 @@ current public build. The complete `test:t3-session-runtime` and engine gates
 remain the wider regressions. Synthetic fixture owners supply no production
 lifecycle permission; see [the lifecycle contract](../../../executor/docs/t3-lifecycle-authority.md).
 
+Shutdown admission extends those gates with the generated original-codec/native
+selector fixture, exact existing physical slots, source withdrawal/expiry and the
+finite original writer. The public broker gate checks the actual fetch boundary
+and captured child port; the private environment-authority gate includes shutdown
+crypto and real-PostgreSQL graph uniqueness, immutable receipt/payload/selection
+time, deadline and target policy cases. Generate Prisma and apply additive `11008`
+to the isolated database before that batch. These remain component checks;
+signed installed lifecycle and production provider flows require their real hosts.
+
 The lifecycle gate includes the actual original recovery-input SELECTs and
 shutdown plans over SQLite. Check that unrelated threads do not change the
 digest, raw payload whitespace invalidates a prepared write, row ordering is
