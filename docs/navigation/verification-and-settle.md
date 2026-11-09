@@ -46,6 +46,8 @@ so the suite survived the step-2 rewrite unchanged. Every frame also asserts
 | `phone-cold-start` | 390×844 | a cold link to a conversation seeds the channel list beneath it; header Back slides the conversation away over that list (0 → 100 %, -28 % → 0) |
 | `phone-intent-strip` | 390×844 | `#trigger-<id>` and `?messageId=` are consumed and stripped with a replace: the address settles on the screen, the linkable `?tab=` stays, and browser Back lands on the stripped address |
 | `phone-knowledge-navigation` | 390×844 | a Knowledge root row opens its route listing promptly without hiding it under a duplicate column stage; document Back, space Back and a second trip restore live, clickable screens |
+| `phone-knowledge-agents-directory` | 390×844 | Docs → Agents → agent home: the frame log shows the agent home sliding in over Agents and resting as the current layer; its two core files open and Back unwinds agent → Agents → Docs |
+| `desktop-knowledge-agent-tree` | 1280×800 | from a fresh page in the Tree view, Docs home → agent, agent → My Documents and back, then Columns Agents → agent: every recorded frame has one Docs layer at rest, nothing animates, and one press shows the agent's files |
 | `desktop-chat-history` | 1280×800 | a real 50-row message window; reaching the top sends the opaque `before` cursor, prepends older rows, and keeps the first existing row at the same viewport offset |
 
 Each transition case navigates once per saved frame, deliberately: the stack

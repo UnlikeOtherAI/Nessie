@@ -81,6 +81,38 @@ test('on split, root → detail swaps in place and detail → nested pushes insi
   assert.equal(getPhoneNavigationDirection('/channels', '/channels/c1'), 'forward')
 })
 
+test('a Docs agent home selects in place on split and pushes over Agents on a phone', () => {
+  const agentHome = '/knowledge-base/agents/a1'
+  const agentDocument = `${agentHome}/items/d1`
+  // The Finder composes the agent beside the tree or columns on split, so
+  // every Docs destination stays on one floor and nothing slides.
+  for (const from of [
+    '/knowledge-base',
+    '/knowledge-base/agents',
+    '/knowledge-base/latest',
+    '/knowledge-base/spaces/s1',
+    '/knowledge-base/spaces/s1/items/f1',
+    '/knowledge-base/agents/a2',
+  ]) {
+    assert.equal(getPhoneNavigationDirection(from, agentHome, 'split'), null, `${from} → agent`)
+    assert.equal(getPhoneNavigationDirection(agentHome, from, 'split'), null, `agent → ${from}`)
+    assert.equal(getPhoneNavigationDirection(from, agentDocument, 'split'), null, `${from} → document`)
+  }
+  assert.deepEqual(surfaceScreen(agentHome, 'split'), surfaceScreen('/knowledge-base/agents', 'split'))
+  assert.deepEqual(surfaceScreen(agentDocument, 'split'), surfaceScreen('/knowledge-base/agents', 'split'))
+  assert.deepEqual(surfaceSeedChain(agentHome, 'split'), [], 'no second Finder is seeded beneath it')
+  const root = createPhoneNavigationStack('/knowledge-base', 'root', 'split')
+  const opened = advancePhoneNavigationStack(root, agentHome, 'agent', 'split')
+  assert.equal(opened.entries.length, 1, 'opening an agent keeps one Docs layer')
+  assert.equal(opened.entries[0]?.layerKey, root.entries[0]?.layerKey, 'the mounted Finder is kept')
+
+  // A phone keeps its pushed ancestry: Docs → Agents → agent.
+  assert.equal(surfaceScreen(agentHome, 'single')?.depth, 2)
+  assert.equal(getPhoneNavigationDirection('/knowledge-base/agents', agentHome), 'forward')
+  assert.equal(getPhoneNavigationDirection(agentHome, '/knowledge-base/agents'), 'back')
+  assert.deepEqual(surfaceSeedChain(agentHome), ['/knowledge-base/agents', '/knowledge-base'])
+})
+
 test('the shell mounts the split stack in its detail column with no edge swipe', () => {
   const layout = source('../src/layouts/AdminShellLayout.tsx')
   assert.match(layout, /<PhoneNavigationViewport layout="split" pathname=\{shell\.pathname\} seed=\{seedScreen\}>/)
