@@ -78,6 +78,11 @@
     "denied": "refusé"
   },
   "review": {
+    "selectedHeading_one": "Examiner {{count}} outil sélectionné",
+    "selectedHeading_other": "Examiner {{count}} outils sélectionnés",
+    "selectedHeading_few": "Examiner {{count}} outils sélectionnés",
+    "selectedTitle": "Examiner les outils sélectionnés",
+    "disableHelp": "Désactiver : aucun agent ne peut utiliser ces outils.",
     "title": "Vérification",
     "pending": "En attente de vérification — les agents ne peuvent pas appeler cet outil avant son approbation.",
     "approved": "Approuvé. Les agents autorisés ci-dessous peuvent appeler cet outil.",
@@ -85,7 +90,7 @@
     "approve": "Approuver",
     "disable": "Désactiver",
     "error": "Impossible de mettre à jour cet outil. Réessayez.",
-    "selectedCount": "{{selected}} sur {{total}} sélectionnés",
+    "selectedCount": "{{selected}} outils sélectionnés sur {{total}} sélectionnables",
     "availableCount_one": "{{count}} outil de connecteur à vérifier",
     "availableCount_other": "{{count}} outils de connecteur à vérifier",
     "clear": "Effacer la sélection",
@@ -93,7 +98,7 @@
     "applying": "Application…",
     "approveSelected": "Approuver la sélection",
     "disableSelected": "Désactiver la sélection",
-    "help": "L’approbation permet aux agents autorisés d’appeler un outil. Vérifiez d’abord ce que fait chacun : un connecteur peut proposer des actions destructrices en plus des actions en lecture seule.",
+    "help": "Approuver : les agents autorisés peuvent utiliser ces outils. Vérifiez d’abord ce que fait chaque outil ; certains peuvent modifier ou supprimer des données.",
     "batchError": "Impossible de mettre à jour ces outils. Réessayez.",
     "availableCount": "{{count}} outil de connecteur à vérifier",
     "availableCount_few": "{{count}} outils de connecteur à vérifier"

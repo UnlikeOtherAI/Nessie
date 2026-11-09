@@ -87,11 +87,13 @@ its navigation landmark retains the accessible name Admin.
 
 Admin uses flat, direct content homes: Agents, Workflows, Computers, Usage + Billing,
 Security, Access keys, Apps and connections, Preferences, Appearance, People,
-AI models, Client tools, Phone numbers and Email addresses (owners and admins) and Advanced. Each home has one stable shared-library
+AI models, Client tools, Phone numbers and Email addresses (owners and admins), Advanced and Super users. Each home has one stable shared-library
 icon. Its other destinations are vertical sections in the owning home body,
 with headings, short descriptions, and actions; they do not become a second
-route-tab strip. Advanced owns the tool registry, its separate Danger tab and a Super users doorway at
-`/admin/advanced/super-users`. Super users owns the other former lower-list controls;
+route-tab strip. Advanced owns the tool registry and its separate Danger tab, whose label stays red
+in the strip and the narrow-screen dropdown, selected or unselected. Super users is a separate
+Admin menu entry immediately below Advanced, retaining `/admin/advanced/super-users`.
+Its Back destination is Admin. Super users owns the other former lower-list controls;
 its entire route family, including existing nested addresses, requires the live
 app-wide super-user flag. Organisation ownership or administration never grants
 that access. The registry and archive action keep their organisation permissions.

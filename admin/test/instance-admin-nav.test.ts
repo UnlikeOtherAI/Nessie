@@ -95,11 +95,10 @@ test('organisation controls stay owner-scoped while private metering is instance
   }
 })
 
-test('Advanced holds the rarely used controls, folded, for owners and instance operators', () => {
+test('Super users owns platform controls separately from Advanced', () => {
   assert.deepEqual(
-    advanced().items.map((item) => [item.path, item.label]),
+    ADMIN_NAV.find(group => group.id === 'superUsers')!.items.map((item) => [item.path, item.label]),
     [
-      ['/admin/advanced/tools', 'Tool registry'],
       ['/admin/advanced/super-users', 'Super users'],
       ['/admin/advanced/skills', 'Skills'],
       ['/admin/advanced/access-rules', 'Access rules'],
@@ -114,6 +113,7 @@ test('Advanced holds the rarely used controls, folded, for owners and instance o
       ['/admin/advanced/debug', 'Session debug'],
     ],
   )
+  assert.deepEqual(advanced().items.map(item => item.path), ['/admin/advanced/tools'])
   assert.equal(advanced().collapsedByDefault, true)
   assert.equal(isAdminNavGroupVisible(advanced(), viewer({ isOwner: true })), true)
   assert.equal(isAdminNavGroupVisible(advanced(), viewer({ isSuperAdmin: true })), true)

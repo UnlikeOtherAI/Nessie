@@ -55,3 +55,15 @@ flows. The personal site-agent sign-in handoff keeps its existing endpoint;
 only admin debugging uses `/api/auth/debug-login/admin-issue`.
 The database-backed `test:team-archive` gate and the ordinary API suite exercise
 original UOA proof custody and archive effects against migrated PostgreSQL.
+
+`pnpm --filter @nessie/admin test:e2e:admin-menu-placement` runs the actual SPA
+with controlled HTTP at 1280 × 900 and 390 × 900. It checks Super users directly
+below Advanced, its Access rules doorway, reload, Back and live flag revocation.
+It checks Danger's computed red text in the tab, dropdown option and selected
+dropdown trigger, plus no tool-registry read when Danger reloads. Tool selection
+checks cover the initially hidden review action, selecting all displayed app
+tools, opening and cancelling the review dialog, approval, disabling, and
+retaining the selection and dialog after a failed update.
+Set `ADMIN_MENU_EVIDENCE_DIR` outside the checkout; `ADMIN_MENU_PHASE=before`
+captures the base revision without assertions for the new behavior, and `after`
+runs the full journey and writes matching screenshots and a revision report.

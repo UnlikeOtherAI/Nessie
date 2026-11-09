@@ -31,6 +31,8 @@ export type TabBarItem<T extends string> = {
   testId?: string
   /** Native tooltip, for a strip whose labels need a sentence of explanation. */
   title?: string
+  /** Keeps a destructive destination red in both the strip and its dropdown. */
+  tone?: 'danger'
   value: T
 }
 
@@ -254,6 +256,7 @@ export const TabBar = <T extends string>({
             aria-haspopup="listbox"
             aria-label={ariaLabel}
             className={`tabbar-trigger tabbar-trigger-${size} tabbar-trigger-segmented${touchTarget ? ' tabbar-trigger-touch' : ''}`}
+            data-tone={selected?.tone}
             onClick={() => setMenuOpen((open) => !open)}
             ref={triggerRef}
             type="button"
@@ -284,6 +287,7 @@ export const TabBar = <T extends string>({
                 aria-selected={item.value === value}
                 className="tabbar-option"
                 data-testid={item.testId}
+                data-tone={item.tone}
                 disabled={item.disabled}
                 key={item.value}
                 onClick={() => pick(item)}
@@ -316,6 +320,7 @@ export const TabBar = <T extends string>({
             <span
               aria-hidden="true"
               className="tabbar-indicator"
+              data-tone={selected?.tone}
               data-animate={pill.animate ? 'true' : 'false'}
               style={{ transform: `translateX(${pill.left}px)`, width: `${pill.width}px` }}
             />
@@ -332,6 +337,7 @@ export const TabBar = <T extends string>({
                 aria-selected={isTabs ? isSelected : undefined}
                 className="tabbar-item"
                 data-testid={item.testId}
+                data-tone={item.tone}
                 disabled={item.disabled}
                 id={isTabs && idPrefix ? `${idPrefix}-tab-${item.value}` : undefined}
                 key={item.value}

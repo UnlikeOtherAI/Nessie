@@ -58,7 +58,8 @@ export type AdminNavItem = {
 
 export type AdminNavGroupId =
   | 'agents' | 'workflows' | 'computers' | 'billing' | 'security' | 'keys' | 'connections'
-  | 'preferences' | 'appearance' | 'people' | 'models' | 'clients' | 'phoneNumbers' | 'emailAddresses' | 'advanced';
+  | 'preferences' | 'appearance' | 'people' | 'models' | 'clients' | 'phoneNumbers' | 'emailAddresses'
+  | 'advanced' | 'superUsers';
 
 export type AdminNavGroup = {
   id: AdminNavGroupId;
@@ -306,17 +307,22 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     ],
   },
   {
-    // Organisation managers retain the tool registry. Platform administration
-    // lives in the nested Super users home and requires the app-wide flag.
+    // Organisation managers retain the tool registry and its Danger tab.
     id: 'advanced',
     heading: 'Advanced',
     leading: { icon: 'sliders' },
     collapsedByDefault: true,
-    doorwayTitleKey: 'adminNav.adminNavigation.doorways.advancedTitle',
-    doorwayDescriptionKey: 'adminNav.adminNavigation.doorways.advancedDescription',
     items: [
       { path: '/admin/advanced/tools', label: 'Tool registry', leading: { icon: 'tools' },
         visibleTo: (viewer) => ownerOrAdmin(viewer) || viewer.isSuperAdmin || viewer.canSeeTeamDanger === true },
+    ],
+  },
+  {
+    id: 'superUsers',
+    heading: 'Super users',
+    leading: { icon: 'shieldCheck' },
+    visibleTo: ({ isSuperAdmin }) => isSuperAdmin,
+    items: [
       { path: SUPER_USERS_PATH, label: 'Super users', leading: { icon: 'shieldCheck' },
         visibleTo: ({ isSuperAdmin }) => isSuperAdmin },
       {

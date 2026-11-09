@@ -78,6 +78,11 @@
     "denied": "zamítnuto"
   },
   "review": {
+    "selectedHeading_one": "Zkontrolovat {{count}} vybraný nástroj",
+    "selectedHeading_other": "Zkontrolovat {{count}} vybraných nástrojů",
+    "selectedHeading_few": "Zkontrolovat {{count}} vybrané nástroje",
+    "selectedTitle": "Zkontrolovat vybrané nástroje",
+    "disableHelp": "Zakázat: tyto nástroje nebude moci používat žádný agent.",
     "title": "Kontrola",
     "pending": "Čeká na kontrolu — agenti tento nástroj nemohou volat, dokud ho neschválíte.",
     "approved": "Schváleno. Agenti, kterým níže udělíte přístup, mohou nástroj volat.",
@@ -85,7 +90,7 @@
     "approve": "Schválit",
     "disable": "Zakázat",
     "error": "Nástroj se nepodařilo aktualizovat. Zkuste to znovu.",
-    "selectedCount": "Vybráno {{selected}} z {{total}}",
+    "selectedCount": "Vybráno {{selected}} z {{total}} nástrojů, které lze vybrat",
     "availableCount_one": "K revizi je {{count}} nástroj konektoru",
     "availableCount_other": "K revizi je {{count}} nástrojů konektoru",
     "clear": "Zrušit výběr",
@@ -93,7 +98,7 @@
     "applying": "Používá se…",
     "approveSelected": "Schválit vybrané",
     "disableSelected": "Zakázat vybrané",
-    "help": "Schválení umožní agentům s uděleným přístupem nástroj volat. Nejprve zkontrolujte, co každý dělá — konektor může vedle nástrojů pouze pro čtení zpřístupnit i destruktivní akce.",
+    "help": "Schválit: agenti s oprávněním mohou tyto nástroje používat. Nejdřív zkontrolujte, co každý nástroj dělá; některé mohou měnit nebo mazat data.",
     "batchError": "Nástroje se nepodařilo aktualizovat. Zkuste to znovu.",
     "availableCount": "K revizi je {{count}} nástroj konektoru",
     "availableCount_few": "K revizi jsou {{count}} nástroje konektoru"
