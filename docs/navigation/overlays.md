@@ -51,6 +51,19 @@ the native blur/focus sequence, on the next animation frame. A microtask can
 observe the temporary body focus between those events and steal a clicked
 field's focus. Recovery is cancelled when the dialog closes and never moves
 focus away from another active control or a newer overlay.
+WebKit can remove an active field without emitting focusout. A scoped observer
+of the panel's child removals schedules that same settled recovery when the
+last focused control has left the panel; it is disconnected on close.
+
+The shared trap follows native Tab stops, including contenteditable message
+editors, the first summary in a details disclosure, and iframe documents.
+An implicit editable or summary remains eligible when `tabIndex` reports -1;
+an explicit negative tabindex, native disabled controls and the hidden content
+of a closed details disclosure remain excluded.
+Wrapping into a same-origin frame targets its first or last eligible child,
+so the next Tab continues across the frame boundary. Protected frames retain
+browser-owned focus; the trap never reads their document. Coverage and the
+product-wide source inventory are in [input focus](../testing/input-focus-audit.md).
 
 The scale only decides who wins **inside one stacking context**. An overlay
 left where it is declared — a task dialog inside the project board, a popover

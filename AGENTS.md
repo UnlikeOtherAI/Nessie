@@ -933,8 +933,6 @@ before writing code here.
 - [context-window-optimization-audit.md](docs/done/context-window-optimization-audit.md) — Historical audit of LLM context-window usage in the agentic run pipeline
 - [known-limitations.md](docs/known-limitations.md) — Code-verified register of current limitations (status taxonomy; re-verified 2026-10-15)
 
-
-
 Exact agent-authored message scheduling and its always-available agent tools
 follow [personal-assistant tools](docs/standards/personal-assistant-tools.md#exact-scheduled-messages-for-every-agent);
 verify with the focused `test:scheduled-messages` Turbo gate.

@@ -7,6 +7,7 @@ import { CustomAppDialog } from '../../src/components/features/apps/CustomAppDia
 import { PricingDialog } from '../../src/components/features/usage/PricingDialog'
 import { useTrackLocationKey } from '../../src/navigation/redirect'
 import { FooterSurface, footerClient } from './footer-surfaces'
+import { FocusSurfaces } from './focus-surfaces'
 import { PolicyPage } from '../../src/pages/PolicyPage'
 import { AnnouncementsPage } from '../../src/pages/AnnouncementsPage'
 import { CommsSavedRepliesPage } from '../../src/pages/comms/CommsSavedRepliesPage'
@@ -51,6 +52,7 @@ const client = {
   },
   get: async (path: string) => {
     calls.push(path)
+    if (path === '/api/projects') return [{ id: id(801), name: 'Fixture project', teamId: id(902), archivedAt: null }]
     if (path === '/api/platform/announcements') return { banner: null, articles: [...articles] }
     if (path === '/api/teams') return [{ id: id(903), name: 'Foreign first', projectId: id(800) },
       { id: id(902), name: 'Selected team', projectId: id(801) }]
@@ -135,6 +137,7 @@ createRoot(document.getElementById('root')!).render(
         {['contacts', 'todos', 'workflow'].includes(surface) ? <FooterSurface surface={surface} /> : surface === 'backlog' ? <ProjectBacklogTab projectId={id(801)} /> : surface === 'news' ? <AnnouncementsPage /> : surface === 'security' ? <SecurityPage />
           : surface === 'custom-app' ? <CustomAppDialog onAdded={() => undefined} onClose={() => undefined} open />
             : surface === 'pricing' ? <PricingDialog onClose={() => undefined} open replacing={null} serial={1} />
+          : surface === 'focus' ? <FocusSurfaces />
           : surface === 'replies' ? <CommsSavedRepliesPage /> : <PolicyPage />}
       </div>
     </ShakeFeedbackProvider></LocalBackProvider></BrowserRouter>
