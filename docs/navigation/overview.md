@@ -163,7 +163,8 @@ Switching computers replaces
 the selected monitor and its readings; session addresses remain unchanged.
 Failing CI opens `/dev/failing-ci` from its own Computers menu row on every
 viewport. It has the same section gate and Back parent as the dashboard, and
-shows owner-only GitHub reports separately from fleet and computer readings.
+reads the selected team’s GitHub app separately from fleet and computer readings;
+[GitHub CI](../testing/github-ci.md) describes its connection doorway and device-local repository choices.
 The computer icon carries green presence for online/draining and red for other
 states, both in the menu and monitor header. The existing status text remains.
 Known computer names and last-known presence restore from the team's scoped

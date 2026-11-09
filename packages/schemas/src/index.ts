@@ -329,3 +329,5 @@ export * from '@nessie/executor-protocol'
 export * from './executor-session-catalog.js'
 
 export * from './kelpie-host.js'
+
+export * from './github-ci.js'

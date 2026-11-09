@@ -245,6 +245,8 @@ Explicit goal ownership, root technical admission and criterion-linked completio
 
 ## Verification
 
+Failing CI uses the selected team’s GitHub app, with device-local repository choices and limits; routes and focused checks follow [GitHub CI](docs/testing/github-ci.md). Computers never collect GitHub checks.
+
 The per-feature focused Turbo gates and headless journeys are catalogued in
 [docs/testing/focused-gates.md](docs/testing/focused-gates.md) (including [popover dismissal](docs/testing/popover-dismiss.md) and the opt-in [UI catalog](docs/design-system/catalog.md)); find every
 component the diff touches there before verifying, and add a new gate there,

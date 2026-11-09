@@ -11,10 +11,10 @@ row in the Computers menu on desktop and phone. These are peer destinations:
 no page Back appears beside the pinned menu. On single-column layouts, the
 shared Back returns to the Computers menu.
 Neither the fleet dashboard nor an individual computer monitor renders CI.
-The page reads the same entitled computer inventory and owner-only monitor
-reports, deduplicates pull requests by URL, and links to GitHub. Missing or
-incomplete reports never count as a clean CI result. The existing super-admin
-Computers rollout gate also covers direct links; API permissions are unchanged.
+The page reads the selected team's GitHub app with explicit followed repositories
+and device-local limits and sorting; see [GitHub CI](github-ci.md). It never
+reads computer reports. The existing super-admin Computers rollout gate also
+covers direct links.
 
 The URL `layout` choice selects SysMon's 1a gauges, 1b bars or 1c numerals/history.
 The last choice is also saved on the person's device. Account quotas stay beside
@@ -43,8 +43,8 @@ from a computer to the visible desktop fleet keeps that fleet's readings active.
 Network errors can retain a stale reading; authoritative 401/403/404 responses
 immediately retire it. Cached computer names never grant monitor access.
 
-Provider summaries and authored failing GitHub pull requests are pairing-owner
-only. The API strips both for other computer readers. The client groups quotas by
+Provider summaries are pairing-owner only. The API strips them for other
+computer readers and discards legacy CI fields from all monitor snapshots. The client groups quotas by
 provider, normalized account identity and provider workspace, following
 [T3 Code's pooling rules](https://github.com/pingdotgg/t3code/blob/main/packages/shared/src/usageLimits.ts).
 Email takes precedence over an opaque identity/fingerprint. Legacy unscoped rows
@@ -79,14 +79,9 @@ unavailable, signed-out and private-account states. Evidence goes outside the
 checkout under `~/.nessie/testing/computers-dashboard/after`, overridable with
 `DASHBOARD_EVIDENCE_DIR`. No browser tests run in CI.
 
-Run `pnpm --filter @nessie/admin test:e2e:failing-ci` locally and headless for the
-CI menu doorway, Back on phone, direct entry/reload, PR deduplication and URL,
-access-denial retirement and retry, empty/private/unavailable/clear/signed-out,
-truncated and incomplete reports. It also checks CI is absent from both monitor
-surfaces at 1280, 390 and 1920 px. `CI_PAGE_BASELINE=1` captures those same fleet
-and computer states on the base revision. Evidence lives outside the repository
-under `~/.nessie/testing/failing-ci/{before,after}` (`CI_PAGE_EVIDENCE_DIR` overrides
-the output directory).
+The separate [GitHub CI journey](github-ci.md#checks) verifies the CI menu,
+connection states and saved repository choices. CI is absent from fleet and
+individual monitors.
 Captures wait for the rendered layout and the shared selection indicator to
 align, then finish finite animations. Windows performance-counter instance
 suffixes are hidden in process names; process memory uses MiB below one GiB,

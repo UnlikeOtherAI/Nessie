@@ -50,7 +50,7 @@ dbTest('signed monitor intake is encrypted, monotonic, scoped and redacts person
     assert(!stored.monitorCiphertext?.includes('private-provider'))
     assert(!stored.monitorCiphertext?.includes('private/repository'))
     assert.equal((await readExecutorMonitor(prisma, secret, world.holderContext,
-      world.executorId, now))?.snapshot?.ci?.pullRequests[0]?.number, 42)
+      world.executorId, now))?.snapshot?.ci, undefined, 'legacy CI is discarded for the pairing owner too')
     const owner = await readExecutorMonitor(prisma, secret, world.holderContext, world.executorId, now)
     assert.equal(owner?.snapshot?.subscriptions[0]?.account, 'private-provider@example.test')
     const other = await readExecutorMonitor(prisma, secret, world.adminContext, world.executorId, now)

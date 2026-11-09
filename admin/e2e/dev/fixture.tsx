@@ -12,6 +12,7 @@ import { PhoneNavigationProvider } from '../../src/layouts/admin-shell/PhoneNavi
 import { ShellStateProvider } from '../../src/providers/ShellStateContext'
 import { DevCiPage } from '../../src/pages/DevCiPage'
 import { DevComputerPage } from '../../src/pages/DevComputerPage'
+import { answerGithubCi } from './ci-fixture'
 import { MONITORS } from './monitors'
 import { dashboardFixture } from './dashboard-fixture'
 import { DevDashboardPage, DevHomePage } from '../../src/pages/DevHomePage'
@@ -219,6 +220,8 @@ const refuse = (code: string, sessionId: string, requestId: string): Response =>
  * in the picture instead of reading as "there is none".
  */
 const answer = (url: string, init?: RequestInit): unknown => {
+  const githubCi = answerGithubCi(url, init)
+  if (githubCi !== undefined) return githubCi
   const attentionAnswer = answerAttention(url, init)
   if (attentionAnswer !== undefined) return attentionAnswer
   if (url.includes('/actions')) {
@@ -367,7 +370,11 @@ const heldReads: (() => void)[] = []
 Object.assign(window, { releaseDevReads: () => { heldReads.splice(0).forEach(release => release()) } })
 let holdingReads = Boolean(loading)
 const holdRead = async (response: Promise<Response>, pathname: string): Promise<Response> => {
-  if (holdingReads && (loading === 'inventory' ? pathname === '/api/executors' : pathname.endsWith('/monitor'))) {
+  const matches = loading === 'inventory' ? pathname === '/api/executors'
+    : loading === 'github-ci-connection' ? pathname === '/api/dev/github-ci/connection'
+      : loading === 'github-ci-report' ? pathname === '/api/dev/github-ci/pull-requests'
+        : pathname.endsWith('/monitor')
+  if (holdingReads && matches) {
     await new Promise<void>(resolve => { heldReads.push(() => { holdingReads = false; resolve() }) })
   }
   return response
@@ -410,12 +417,14 @@ const Fixture = () => {
   // A phone shows one of the two, as the real shell does: the column is the
   // section's root screen there, and a watched task is pushed over it.
   const watching = pathname !== '/dev'
+  const ciPage = pathname === '/dev/failing-ci'
   return (
-    <div className="flex min-h-screen flex-col bg-[color:var(--bg)] text-[color:var(--tx)] md:flex-row">
+    <div className={`flex flex-col bg-[color:var(--bg)] text-[color:var(--tx)] md:flex-row ${ciPage
+      ? 'h-dvh overflow-hidden' : 'min-h-screen'}`}>
       <div className={`${watching ? 'hidden md:block' : 'block'} w-full shrink-0 md:w-72 md:min-h-screen md:self-stretch`}>
         <DevSidebarNav pathname={pathname} />
       </div>
-      <main data-fixture-path={pathname} data-fixture-search={search} className={`${watching ? 'flex' : 'hidden md:flex'} min-h-screen min-w-0 flex-1 flex-col`}>
+      <main data-fixture-path={pathname} data-fixture-search={search} className={`${watching ? 'flex' : 'hidden md:flex'} ${ciPage ? 'min-h-0' : 'min-h-screen'} min-w-0 flex-1 flex-col`}>
         <Routes>
           <Route element={<OverlayLayerProvider element={monitorLayer}><DevCiPage /></OverlayLayerProvider>} path="/dev/failing-ci" />
           <Route element={<OverlayLayerProvider element={monitorLayer}><DevDashboardPage /></OverlayLayerProvider>}
