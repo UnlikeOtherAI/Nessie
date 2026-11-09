@@ -652,6 +652,18 @@ remaining signed installed positive journey and reconciliation requirements.
 
 ### T3 original lifecycle mutations
 
+The finite complete-shell admission also runs through
+`test:t3-environment-authority` on `@nessie/executor-manage` and
+`test:t3-session-broker` on `@nessie/executor`, with a dedicated database migrated
+through `11007`. Its real PostgreSQL cases cover immutable graph-unique issuance,
+concurrent insertion, expiry and the private owner's complete indexed target set.
+Indexed tombstones may be maintained but remain excluded from ordinary reads;
+unknown/unimported targets, another owner, changed capture and scoped grants deny.
+Run the public lifecycle/runtime gate for original writer deadlines and host
+refusal. The native common `execution_legacy_shell` and service
+`execution_resource` filters cover strict receipts and current resource binding.
+These fixtures do not establish positive installed execution.
+
 Run `pnpm exec turbo run test:t3-session-engine test:t3-session-runtime
 --filter=@nessie/t3-session-source --filter=@nessie/executor --concurrency=1`.
 Export the dedicated `DATABASE_URL`, `TZ=UTC` and external

@@ -15,6 +15,8 @@ import { signT3NativeExecutionAdmission, type T3NativeExecutionSigner } from './
 import { signT3NativeExecutionFrameAdmission } from './native-frame-signing.js'
 import { signT3NativeExecutionSecretReadAdmission } from './native-secret-read-signing.js'
 import { signT3NativeExecutionPreclaimAdmission } from './native-preclaim-signing.js'
+import { consumeT3NativeLegacyShellAdmission } from '../authorization/native-execution-legacy-shells.js'
+import { signT3NativeLegacyShellAdmission } from './native-legacy-shell-signing.js'
 import { requireT3 } from './validation.js'
 
 export type T3NativeExecutionDeps = T3BrokerDeps & { publicOrigin: string }
@@ -78,6 +80,11 @@ export async function exchangeT3NativeExecution(deps: T3NativeExecutionDeps,
         const admission = await consumeT3NativeExecutionPreclaimAdmission(tx, authority.admission, input.input)
         await authority.consume(tx)
         return signT3NativeExecutionPreclaimAdmission(issuer, admission)
+      }
+      if (input.operation === 'execution.legacyShells') {
+        const admission = await consumeT3NativeLegacyShellAdmission(tx, authority.admission, input.input)
+        await authority.consume(tx)
+        return signT3NativeLegacyShellAdmission(issuer, admission)
       }
       if (input.operation === 'execution.frame') {
         // Selector is only reservation + protected FRAME_PREPARATION receipt.

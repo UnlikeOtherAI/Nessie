@@ -8257,6 +8257,7 @@ model ExecutorT3ExecutionGraph {
   reservations ExecutorT3ExecutionReservation[]
   secretReads ExecutorT3ExecutionSecretRead[]
   preclaims ExecutorT3ExecutionPreclaim[]
+  legacyShellReconciliation ExecutorT3LegacyShellReconciliation?
   @@index([executorId, environmentId, correlationId], map: "t3_execution_graph_operation_idx")
   @@map("executor_t3_execution_graphs")
 }
@@ -8331,6 +8332,20 @@ model ExecutorT3ExecutionPreclaim {
   graph ExecutorT3ExecutionGraph @relation(fields: [graphId], references: [id], onDelete: Cascade)
   @@unique([graphId, effectId, attemptCount], map: "t3_execution_preclaim_graph_effect_attempt_key")
   @@map("executor_t3_execution_preclaims")
+}
+
+/// Immutable issuance for the complete actual legacy-shell action in one graph.
+model ExecutorT3LegacyShellReconciliation {
+  id String @id @db.Char(64)
+  graphId String @unique @map("graph_id") @db.Char(64)
+  preparationReceipt Json @map("preparation_receipt")
+  preparationReceiptDigest String @map("preparation_receipt_digest")
+  payload String
+  observedAt DateTime @map("observed_at")
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  graph ExecutorT3ExecutionGraph @relation(fields: [graphId], references: [id], onDelete: Cascade)
+  @@map("executor_t3_legacy_shell_reconciliations")
 }
 
 model ExecutorT3NativeAlias {

@@ -4,6 +4,47 @@ The production goal remains active. No final PR, production promotion, signed
 candidate installation or positive native execution journey is established by
 this record. Source checkpoint reports retain their original verification limits.
 
+## Finite complete-shell admission, 9 November 2026
+
+The complete legacy-shell action now has enrolled native preparation, current
+backend target policy, immutable graph-unique issuance and finite native
+consumption. The runtime host carries the original candidate's monotonic cap to
+the actual conditional writer. It supplies no other lifecycle or provider grant.
+See the [contract](../../executor/docs/t3-lifecycle-authority.md#finite-signed-shell-action-admission).
+
+On Maxis/Windows 11, Node 24.19.0, TypeScript 5.9.3 and pnpm 10.22.0:
+
+| Check | Observed result |
+| --- | --- |
+| Public build | Six tasks passed |
+| Private prerequisite and executor-manage build | 13 tasks passed |
+| Prisma generation and isolated PostgreSQL migration | Passed through `11007` |
+| Private authority gate | 49 passed, zero skips |
+| Runtime gate | 221 passed, zero skips |
+| Broker transport gate | 29 passed, zero skips |
+| Engine/package and request-source gates | 14 each passed, zero skips |
+| Native common and resource tests; companion check | Prior unchanged-source results reused: 34 and 25 passed; check passed |
+| Scoped lint, code caps and whitespace | Passed |
+
+The real database policy test accepts the private owner's current whole-copy
+maintenance, including indexed tombstones, while the ordinary read predicate
+still excludes deleted rows. Unknown/unimported or mismatched targets, another
+owner, a thread-scoped grant and revocation deny. Its synthetic product approvals
+and source rows establish policy coverage, not installed native consent.
+
+One fixture initially retained a pre-SSO assignment; it now creates a fresh exact
+subject-bound assignment. A first runtime invocation omitted the required
+`T3_RUNTIME_FIXTURE_ROOT`; the corrected runtime-only rerun used the existing
+approved external root. Failed and passing logs remain under
+`C:\Users\ondre\.local\state\nessie-verification\t3-7a4698a9\legacy-shell-admission-20261109`.
+No builds repeated after either test-only correction. Future combined build
+batches should select public executor and private executor-manage together from
+the root to avoid compiling the original declaration graph under two cache inputs.
+
+No signed installation, production deployment or positive provider/session
+journey ran. Production opening still requires the complete remaining lifecycle
+owner and actual provider host composition; the original objective remains active.
+
 ## Independent native shell observation, 9 November 2026
 
 The fixed resource companion now asks SYSTEM to read the complete legacy-shell
