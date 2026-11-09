@@ -80,7 +80,7 @@ export const PairAgentDialog = ({ initialCode, onClose, open }: PairAgentDialogP
       description={t('pairedAgents.dialogDescription')}
       dismissDisabled={decide.isPending}
       initialFocusRef={firstInput}
-      footer={decided ? (
+      footer={<>{decided ? (
         <FormActions>
           <button className="admin-button admin-button-primary" onClick={close} type="button">
             {t('pairedAgents.done')}
@@ -96,7 +96,7 @@ export const PairAgentDialog = ({ initialCode, onClose, open }: PairAgentDialogP
             {decide.isPending ? t('pairedAgents.pairing') : t('pairedAgents.allow')}
           </button>
         </FormActions>
-      ) : undefined}
+      ) : null}</>}
       onClose={close}
       open={open}
       size="lg"

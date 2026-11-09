@@ -10,7 +10,7 @@ const before = process.argv.includes('--before')
 const artifacts = process.env.NESSIE_PAIRING_ARTIFACTS_DIR ?? resolve('e2e/screenshots/pair-agent')
 await mkdir(artifacts, { recursive: true })
 await assertFreshServersAvailable()
-const admin = await startAdmin({ reuseExisting: false })
+const admin = await startAdmin({ reuseExisting: false, env: { NESSIE_AGENT_PAIRING_E2E_FIXTURE: '1' } })
 const browser = process.argv.includes('--webkit') ? await webkit.launch({ headless: true }) : await launchBrowser()
 const results = []
 try {
@@ -68,7 +68,7 @@ try {
     assert.equal(await dialog.getByRole('button', { name: 'Allow', exact: true }).count(), 0)
     assert.equal(await dialog.getByRole('button', { name: 'Don’t allow', exact: true }).count(), 0)
     await page.keyboard.type('y')
-    assert.deepEqual(await values(), [...'WXYZ2345'])
+    assert.deepEqual(await values(), [...'WXYZ2345'], 'focus stays on the cleared position when the review actions disappear')
     assert.equal(await fields.nth(3).evaluate((input) => document.activeElement === input), true)
     await page.keyboard.type('z')
     assert.deepEqual(await values(), [...'WXYZ2345'], 'typing over a filled position replaces only that position')
