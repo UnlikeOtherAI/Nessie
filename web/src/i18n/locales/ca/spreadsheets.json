@@ -1,0 +1,94 @@
+{
+  "intro": "Els fulls de càlcul de Nessie viuen a Documents, al costat de tot el que escriu el teu equip. Diverses persones i agents poden treballar al mateix full de càlcul alhora, cada canvi és en directe, i les versions es fan per tu perquè un error mai no sigui definitiu.",
+  "sections": {
+    "find": {
+      "title": "On trobar-ho",
+      "items": [
+        "Obre <strong>Docs</strong> a la barra de l’esquerra, entra en una carpeta i obre un full de càlcul. Els fulls de càlcul tenen una icona de quadrícula.",
+        "Dins d’un projecte, obre <strong>Docs</strong> des del menú del projecte.",
+        "La barra de baix d’un full de càlcul obert conté les seves accions: ordenar, filtrar, cercar, <strong>Save version</strong>, <strong>History</strong>, <strong>Export</strong> i <strong>Fullscreen</strong>."
+      ]
+    },
+    "create": {
+      "title": "Crea un full de càlcul",
+      "steps": [
+        "Obre la carpeta on ha d’anar.",
+        "Prem <strong>New</strong> → <strong>Spreadsheet</strong>.",
+        "Escriu un <strong>Title</strong> i prem <strong>Create</strong>. S’obre la quadrícula buida."
+      ]
+    },
+    "import": {
+      "title": "Porta un fitxer d’Excel o CSV",
+      "steps": [
+        "Obre la carpeta i tria <strong>New</strong> → <strong>Upload…</strong>, o arrossega el fitxer a la carpeta.",
+        "Tria un fitxer .xlsx, .csv o .tsv. Es converteix en un full de càlcul que pots editar aquí.",
+        "Llegeix la nota quan acabi la importació: <strong>Imported with nothing dropped.</strong>, o una llista de tot el que aquesta versió no pot portar."
+      ],
+      "after": [
+        "Els fitxers .xls antics no es poden importar. Obre’ls a Excel, desa’ls com a .xlsx i puja aquesta versió."
+      ]
+    },
+    "edit": {
+      "title": "Treballa a la quadrícula",
+      "items": [
+        "<strong>Fórmules i format.</strong> Les fórmules, els formats de nombres, les tipografies, els colors, les vores, les files i columnes fixades, i diversos fulls en un mateix full de càlcul funcionen. <strong>Format</strong> mostra o amaga la barra de format.",
+        "<strong>Ordenar.</strong> Selecciona un interval i prem <strong>Sort…</strong>. Ordena per una o més columnes, i marca <strong>Data has header row</strong> perquè els títols es quedin a dalt.",
+        "<strong>Filtrar.</strong> <strong>Filter</strong> afegeix un filtre a cada columna. Filtra pels valors que marquis, o per una condició com <strong>Greater than</strong> o <strong>Text contains</strong>. La franja de sobre la quadrícula enumera els filtres en ús; <strong>Clear all</strong> els treu.",
+        "<strong>Cerca &amp; reemplaça.</strong> Cerca en aquest full, en tots els fulls o en un interval, amb opcions per coincidir majúscules i minúscules, cel·les senceres, cercar dins de les fórmules o usar expressions regulars.",
+        "<strong>Fullscreen.</strong> Omple la finestra amb la quadrícula."
+      ]
+    },
+    "together": {
+      "title": "Treballar junts",
+      "text": [
+        "Tothom qui té el full de càlcul obert veu els canvis dels altres a mesura que es fan, i veu a dalt qui hi és. Si la connexió es talla, pots seguir escrivint: les teves edicions esperen i s’envien quan tornes a estar en línia."
+      ]
+    },
+    "versions": {
+      "title": "Versions i tornar enrere",
+      "text": [
+        "Un full de càlcul no té esborrany ni Publish: el que escrius es desa a l’instant. Les versions són la teva xarxa de seguretat."
+      ],
+      "items": [
+        "<strong>Save version</strong> desa una versió amb nom a la qual pots tornar.",
+        "Nessie també fa una versió per si mateixa abans de qualsevol acció destructiva, com esborrar files, després de pocs minuts sense activitat, i cada 200 edicions. Un avís diu què ha passat i qui ho ha fet, amb <strong>Restore</strong> al costat.",
+        "<strong>History</strong> enumera les versions. Descarrega qualsevol d’elles com a .xlsx, o recupera’n una; l’estat actual es desa primer com a versió, així que restaurar mai no perd res."
+      ]
+    },
+    "export": {
+      "title": "Descarrega’l",
+      "steps": [
+        "Prem <strong>Export</strong>.",
+        "Tria <strong>Excel workbook (.xlsx) — every sheet</strong>, o <strong>CSV (.csv) — one sheet, values as displayed</strong>, i el full.",
+        "Prem <strong>Download</strong>."
+      ],
+      "after": [
+        "Les files que amaga un filtre continuen amagades al fitxer, però el filtre en si no es desa."
+      ]
+    },
+    "agents": {
+      "title": "Agents als fulls de càlcul",
+      "text": [
+        "Demana a un agent en una conversa que ompli, ordeni o revisi un full de càlcul. Treballa en el mateix full de càlcul en directe que tens obert, així que veus com canvien les cel·les. Les edicions d’un agent no es retenen per aprovar-les: les versions automàtiques són el que et permet desfer-les, i l’avís et diu quin agent ha fet cada cosa."
+      ]
+    },
+    "good": {
+      "title": "Bon de saber",
+      "items": [
+        "Les cel·les combinades d’un fitxer importat es mantenen al fitxer, però no es mostren com a combinades. La validació de dades, els comentaris de cel·les, els gràfics, les imatges i les taules dinàmiques encara no són compatibles.",
+        "Un full de càlcul segueix l’accés de la carpeta on és, com qualsevol altre document. Consulta <documents>Qui pot veure què</documents>.",
+        "Un canvi en un full de càlcul no desperta un agent que vigila la carpeta per detectar canvis."
+      ]
+    }
+  },
+  "figures": {
+    "grid": {
+      "alt": "Un full de càlcul amb un filtre a la columna Owner, un avís de versió automàtica, la barra de format i la barra d’accions.",
+      "caption": "Un filtre en ús, i l’avís d’una versió que Nessie va fer abans que un agent esborrés files."
+    },
+    "phone": {
+      "alt": "El mateix full de càlcul en un mòbil.",
+      "caption": "Els fulls de càlcul també funcionen als mòbils."
+    }
+  }
+}

@@ -46,6 +46,10 @@
           "label": "Aģenti ar pārlūkprogrammu",
           "summary": "Vienreiz pieteiciet kontu, un aģenti strādā jebkurā vietnē, vai tai ir savienotājs vai nav."
         },
+        "sharedDocuments": {
+          "label": "Kopīgie dokumenti",
+          "summary": "Dokumenti, izklājlapas un faili, ko cilvēki un aģenti kopīgi apstrādā."
+        },
         "industries": {
           "label": "Nozares",
           "summary": "Izbēgšanas istabas, restorāni, arhitekti, būvnieki, alus darītavas un citi."
@@ -95,6 +99,7 @@
       "crm": "CRM un klientu kanāli",
       "employees": "Digitālie darbinieki",
       "browsers": "Aģenti ar pārlūkprogrammu",
+      "sharedDocuments": "Kopīgie dokumenti",
       "industries": "Nozares"
     },
     "documentation": {
@@ -142,6 +147,26 @@
       "navLabel": "Aģenti ar pārlūkprogrammu",
       "title": "Aģenti, kas lieto pārlūkprogrammu kā ikviens cits",
       "summary": "Vienreiz pieteiciet kontu, un aģenti strādā jebkurā vietnē, ko jūsu uzņēmums izmanto, vai tai ir savienotājs vai nav."
+    },
+    "sharedDocuments": {
+      "navLabel": "Kopīgie dokumenti",
+      "title": "Kopīgie dokumenti, kuros var strādāt jūsu aģenti",
+      "summary": "Viena vieta jūsu komandas dokumentiem, izklājlapām un failiem, kur aģenti lasa un raksta blakus jums ar tiem pašiem piekļuves noteikumiem."
+    },
+    "documents": {
+      "navLabel": "Dokumenti",
+      "title": "Dokumenti",
+      "summary": "Organizējiet, rakstiet, kopīgojiet un pārskatiet dokumentus un failus, kur cilvēki un aģenti strādā kopā."
+    },
+    "spreadsheets": {
+      "navLabel": "Izklājlapas",
+      "title": "Izklājlapas",
+      "summary": "Veidojiet, importējiet, rediģējiet un eksportējiet izklājlapas, ar kurām cilvēki un aģenti strādā vienlaikus."
+    },
+    "folderSync": {
+      "navLabel": "Dokumentu sinhronizācija ar datoru",
+      "title": "Dokumentu sinhronizācija ar datoru",
+      "summary": "Glabājiet jūsu komandas dokumentu kopiju mapē savā datorā, abos virzienos sinhronizētu."
     },
     "siteAgents": {
       "navLabel": "Vietnes aģenta uzstādīšana",

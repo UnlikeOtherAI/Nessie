@@ -1,0 +1,94 @@
+{
+  "intro": "Regneark i Nessie ligger i Documents, ved siden av alt annet teamet ditt skriver. Flere personer og agenter kan jobbe i samme regneark samtidig, hver endring er live, og versjoner tas for deg, så en feil blir aldri endelig.",
+  "sections": {
+    "find": {
+      "title": "Hvor du finner det",
+      "items": [
+        "Åpne <strong>Docs</strong> i venstre kolonne, gå til en mappe og åpne et regneark. Regneark har et rutenettikon.",
+        "I et prosjekt åpner du <strong>Docs</strong> i prosjektmenyen.",
+        "Linjen nederst i et åpent regneark har handlingene: sortering, filter, søk, <strong>Save version</strong>, <strong>History</strong>, <strong>Export</strong> og <strong>Fullscreen</strong>."
+      ]
+    },
+    "create": {
+      "title": "Lag et regneark",
+      "steps": [
+        "Åpne mappen det skal ligge i.",
+        "Trykk <strong>New</strong> → <strong>Spreadsheet</strong>.",
+        "Skriv en <strong>Title</strong> og trykk <strong>Create</strong>. Det tomme rutenettet åpnes."
+      ]
+    },
+    "import": {
+      "title": "Hent inn en Excel- eller CSV-fil",
+      "steps": [
+        "Åpne mappen og velg <strong>New</strong> → <strong>Upload…</strong>, eller dra filen inn i mappen.",
+        "Velg en .xlsx-, .csv- eller .tsv-fil. Den blir et regneark du kan redigere her.",
+        "Les merknaden når importen er ferdig: <strong>Imported with nothing dropped.</strong>, eller en liste over det denne versjonen ikke kan ta med."
+      ],
+      "after": [
+        "Gamle .xls-filer kan ikke importeres. Åpne dem i Excel, lagre dem som .xlsx og last opp den filen."
+      ]
+    },
+    "edit": {
+      "title": "Arbeid i rutenettet",
+      "items": [
+        "<strong>Formulas and formatting.</strong> Formler, tallformater, skrifter, farger, kanter, frosne rader og kolonner, og flere ark i samme regneark fungerer. <strong>Format</strong> viser eller skjuler verktøylinjen for formatering.",
+        "<strong>Sort.</strong> Velg et område og trykk <strong>Sort…</strong>. Sorter etter én eller flere kolonner, og kryss av <strong>Data has header row</strong> for å holde overskriftene øverst.",
+        "<strong>Filter.</strong> <strong>Filter</strong> legger til et filter på hver kolonne. Filtrer etter verdiene du krysser av, eller etter en betingelse som <strong>Greater than</strong> eller <strong>Text contains</strong>. Linjen over rutenettet viser filtrene som er i bruk; <strong>Clear all</strong> fjerner dem.",
+        "<strong>Søk &amp; erstatt.</strong> Søk i dette arket, alle ark eller et område, med valg for å skille store og små bokstaver, hele celler, søk i formler eller bruk regulære uttrykk.",
+        "<strong>Fullskjerm.</strong> Fyller vinduet med rutenettet."
+      ]
+    },
+    "together": {
+      "title": "Arbeid sammen om det",
+      "text": [
+        "Alle med regnearket åpent ser hverandres endringer etter hvert som de skjer, og ser hvem som er i det øverst. Mister du forbindelsen, kan du fortsette å skrive: endringene dine venter og sendes når du er tilbake på nett."
+      ]
+    },
+    "versions": {
+      "title": "Versjoner og å gå tilbake",
+      "text": [
+        "Et regneark har ingen utkast og ingen Publish: det du skriver, lagres med én gang. Versjoner er sikkerhetsnettet ditt."
+      ],
+      "items": [
+        "<strong>Save version</strong> lagrer en navngitt versjon du kan gå tilbake til.",
+        "Nessie tar også en versjon selv før noe ødeleggende, som å slette rader, etter noen få stille minutter og etter hver 200. redigering. Et banner forteller hva som skjedde og hvem som gjorde det, med <strong>Restore</strong> ved siden av.",
+        "<strong>History</strong> lister versjonene. Last ned en av dem som .xlsx, eller gjenopprett en; den nåværende tilstanden lagres først som en versjon, så gjenoppretting aldri mister noe."
+      ]
+    },
+    "export": {
+      "title": "Last det ned",
+      "steps": [
+        "Trykk <strong>Export</strong>.",
+        "Velg <strong>Excel workbook (.xlsx) — every sheet</strong>, eller <strong>CSV (.csv) — one sheet, values as displayed</strong>, og arket.",
+        "Trykk <strong>Download</strong>."
+      ],
+      "after": [
+        "Rader et filter skjuler, forblir skjult i filen, men selve filteret lagres ikke."
+      ]
+    },
+    "agents": {
+      "title": "Agenter i regneark",
+      "text": [
+        "Be en agent i en samtale om å fylle ut, rydde eller kontrollere et regneark. Den jobber i samme levende regneark som du har åpent, så du ser cellene endre seg. En agents redigeringer venter ikke på godkjenning: de automatiske versjonene er det som lar deg angre dem, og banneret forteller hvilken agent som gjorde hva."
+      ]
+    },
+    "good": {
+      "title": "Greit å vite",
+      "items": [
+        "Sammenslåtte celler fra en importert fil beholdes i filen, men vises ikke som sammenslått. Datavalidering, cellekommentarer, diagrammer, bilder og pivottabeller støttes ikke ennå.",
+        "Et regneark følger tilgangen til mappen det ligger i, som alle andre dokumenter. Se <documents>Hvem som kan se hva</documents>.",
+        "En endring i et regneark vekker ikke en agent som følger mappen for endringer."
+      ]
+    }
+  },
+  "figures": {
+    "grid": {
+      "alt": "Et regneark med et filter på kolonnen Owner, et banner for en automatisk versjon, verktøylinjen for formatering og handlingslinjen.",
+      "caption": "Et filter i bruk, og banneret for en versjon Nessie tok før en agent slettet rader."
+    },
+    "phone": {
+      "alt": "Det samme regnearket på en telefon.",
+      "caption": "Regneark fungerer også på telefoner."
+    }
+  }
+}

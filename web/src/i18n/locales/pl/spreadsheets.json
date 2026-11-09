@@ -1,0 +1,94 @@
+{
+  "intro": "Arkusze w Nessie znajdują się w Dokumentach, obok wszystkiego, co pisze twój zespół. Kilka osób i agentów może pracować w tym samym arkuszu naraz, każda zmiana jest widoczna na żywo, a wersje zapisują się za ciebie, więc błąd nigdy nie jest ostateczny.",
+  "sections": {
+    "find": {
+      "title": "Gdzie to znaleźć",
+      "items": [
+        "Otwórz <strong>Docs</strong> w lewym pasku, przejdź do folderu i otwórz arkusz. Arkusze mają ikonę siatki.",
+        "W projekcie otwórz <strong>Docs</strong> w menu projektu.",
+        "Pasek na dole otwartego arkusza zawiera jego działania: sortowanie, filtrowanie, wyszukiwanie, <strong>Save version</strong>, <strong>History</strong>, <strong>Export</strong> i <strong>Fullscreen</strong>."
+      ]
+    },
+    "create": {
+      "title": "Utwórz arkusz",
+      "steps": [
+        "Otwórz folder, w którym ma się znaleźć.",
+        "Naciśnij <strong>New</strong> → <strong>Spreadsheet</strong>.",
+        "Wpisz <strong>Title</strong> i naciśnij <strong>Create</strong>. Otworzy się pusta siatka."
+      ]
+    },
+    "import": {
+      "title": "Zaimportuj plik Excel lub CSV",
+      "steps": [
+        "Otwórz folder i wybierz <strong>New</strong> → <strong>Upload…</strong>, albo przeciągnij plik na folder.",
+        "Wybierz plik .xlsx, .csv lub .tsv. Stanie się arkuszem, który możesz tutaj edytować.",
+        "Po zakończeniu importu przeczytaj uwagę: <strong>Imported with nothing dropped.</strong> albo listę rzeczy, których ta wersja nie obsługuje."
+      ],
+      "after": [
+        "Starych plików .xls nie da się zaimportować. Otwórz je w Excelu, zapisz jako .xlsx i wyślij ten plik."
+      ]
+    },
+    "edit": {
+      "title": "Praca w siatce",
+      "items": [
+        "<strong>Formuły i formatowanie.</strong> Formuły, formaty liczb, czcionki, kolory, obramowania, zamrożone wiersze i kolumny oraz kilka arkuszy w jednym pliku działają. <strong>Format</strong> pokazuje lub ukrywa pasek formatowania.",
+        "<strong>Sortowanie.</strong> Zaznacz zakres i naciśnij <strong>Sort…</strong>. Sortuj według jednej lub kilku kolumn i zaznacz <strong>Data has header row</strong>, aby nagłówki zostały na górze.",
+        "<strong>Filtrowanie.</strong> <strong>Filter</strong> dodaje filtr do każdej kolumny. Filtruj po zaznaczonych wartościach albo po warunku, na przykład <strong>Greater than</strong> lub <strong>Text contains</strong>. Pasek nad siatką pokazuje używane filtry; <strong>Clear all</strong> je usuwa.",
+        "<strong>Wyszukiwanie i zamiana.</strong> Szukaj w tym arkuszu, we wszystkich arkuszach lub w zakresie, z opcjami dopasowania wielkości liter, całych komórek, szukania w formułach lub użycia wyrażeń regularnych.",
+        "<strong>Pełny ekran.</strong> Wypełnia okno siatką."
+      ]
+    },
+    "together": {
+      "title": "Praca razem",
+      "text": [
+        "Każdy, kto ma otwarty arkusz, widzi na bieżąco zmiany innych i widzi na górze, kto w nim jest. Jeśli połączenie się zerwie, możesz dalej pisać: twoje zmiany czekają i zostaną wysłane, gdy wrócisz do sieci."
+      ]
+    },
+    "versions": {
+      "title": "Wersje i powroty",
+      "text": [
+        "Arkusz nie ma szkicu ani przycisku Publish: to, co wpiszesz, zapisuje się od razu. Wersje są twoją siatką bezpieczeństwa."
+      ],
+      "items": [
+        "<strong>Save version</strong> zapisuje nazwaną wersję, do której możesz wrócić.",
+        "Nessie sam tworzy wersję przed każdą destrukcyjną operacją, na przykład usunięciem wierszy, po kilku spokojnych minutach i co 200 zmian. Baner pokazuje, co się stało i kto to zrobił, a obok niego jest <strong>Restore</strong>.",
+        "<strong>History</strong> wypisuje wersje. Każdą z nich możesz pobrać jako .xlsx albo przywrócić; bieżący stan zostaje najpierw zapisany jako wersja, więc przywracanie niczego nie zgubi."
+      ]
+    },
+    "export": {
+      "title": "Pobierz arkusz",
+      "steps": [
+        "Naciśnij <strong>Export</strong>.",
+        "Wybierz <strong>Excel workbook (.xlsx) — every sheet</strong> albo <strong>CSV (.csv) — one sheet, values as displayed</strong>, a następnie arkusz.",
+        "Naciśnij <strong>Download</strong>."
+      ],
+      "after": [
+        "Wiersze ukryte przez filtr pozostają ukryte w pliku, ale sam filtr nie jest zapisywany."
+      ]
+    },
+    "agents": {
+      "title": "Agenci w arkuszach",
+      "text": [
+        "Poproś agenta w rozmowie, żeby uzupełnił, uporządkował lub sprawdził arkusz. Pracuje w tym samym, otwartym u ciebie, arkuszu na żywo, więc widzisz, jak zmieniają się komórki. Zmiany agenta nie czekają na zatwierdzenie: to automatyczne wersje pozwalają je cofnąć, a baner mówi, który agent co zrobił."
+      ]
+    },
+    "good": {
+      "title": "Warto wiedzieć",
+      "items": [
+        "Scalone komórki z zaimportowanego pliku są zachowane w pliku, ale nie są pokazywane jako scalone. Walidacja danych, komentarze do komórek, wykresy, obrazy i tabele przestawne nie są jeszcze obsługiwane.",
+        "Arkusz podlega dostępowi folderu, w którym się znajduje, jak każdy inny dokument. Zobacz <documents>Kto co widzi</documents>.",
+        "Zmiana arkusza nie budzi agenta, który obserwuje folder pod kątem zmian."
+      ]
+    }
+  },
+  "figures": {
+    "grid": {
+      "alt": "Arkusz z filtrem na kolumnie Owner, banerem automatycznej wersji, paskiem formatowania i paskiem działań.",
+      "caption": "Używany filtr oraz baner wersji, którą Nessie zapisał, zanim agent usunął wiersze."
+    },
+    "phone": {
+      "alt": "Ten sam arkusz na telefonie.",
+      "caption": "Arkusze działają także na telefonach."
+    }
+  }
+}

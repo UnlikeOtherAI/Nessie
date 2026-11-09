@@ -1,0 +1,87 @@
+{
+  "intro": "Sinhronizacija mape hrani kopijo dokumentov vaše ekipe v mapi na vašem računalniku. Spremenite datoteko tam, in Nessie dobi spremembo; spremenite jo v Nessie, in mapa sledi. Uporabite jo, da delate v svojih običajnih aplikacijah ali da imate dokumente pri roki tudi brez povezave.",
+  "sections": {
+    "where": {
+      "title": "Kje ga najdete",
+      "items": [
+        "Na računalniku: aplikacija <strong>Nessie Computer</strong> → <strong>Documents</strong>.",
+        "V Nessie: <strong>Admin</strong> → <strong>Computers</strong> → vaš računalnik → <strong>Sync</strong>.",
+        "V Dokumentih opomba na dnu zaslona pravi <strong>Synced to</strong> vaš računalnik ali da sinhronizacija potrebuje vas. Pritisnite jo, da odprete stran Sync."
+      ]
+    },
+    "before": {
+      "title": "Preden začnete",
+      "items": [
+        "Namestite Nessie Computer na računalnik in ga povežite z vašim računom. Glejte <computers>Nastavitev Nessie Computer</computers>.",
+        "Računalnik mora biti samo vaš. Sinhronizacija ni na voljo na računalniku, ki ga deli ekipa."
+      ]
+    },
+    "turnOn": {
+      "title": "Vklopite jo",
+      "steps": [
+        "V Nessie Computer odprite <strong>Documents</strong>.",
+        "Pritisnite <strong>Choose folder…</strong> in izberite, kam naj gredo dokumenti. Nessie predlaga mapo Nessie v vaši mapi Dokumenti.",
+        "Vklopite <strong>Keep a copy of</strong> dokumente ekipe <strong>on this computer</strong>. Če mapa že vsebuje datoteke, aplikacija vpraša, ali jih želite dodati v Nessie.",
+        "Pritisnite <strong>Allow in Nessie</strong>. Nessie odpre stran <strong>Sync</strong> vašega računalnika, ki pravi <strong>Waiting for you</strong>.",
+        "Preberite, kaj pomeni dovoljenje, nato pritisnite <strong>Allow sync on this computer</strong>. Začne se prvo kopiranje; stran prikaže <strong>Starting</strong>, nato <strong>Syncing</strong>, nato <strong>Up to date</strong>."
+      ],
+      "after": [
+        "Dovoljenje omogoča, da sinhronizacija deluje kot vi: kopira vsak dokument, ki ga lahko berete v tej ekipi, vključno z občutljivimi in omejenimi, vaše spremembe pa zapiše nazaj z vašim dostopom. Kopije na računalniku niso šifrirane, zato jih lahko prebere vsak, ki lahko uporabi račun tega računalnika."
+      ]
+    },
+    "what": {
+      "title": "Kaj je v mapi",
+      "items": [
+        "<strong>Mape</strong> se prikažejo kot mape, po ena za vsak prostor in projekt, ki ga lahko berete, vaši lastni dokumenti pa pod My Documents.",
+        "<strong>Naložene datoteke</strong> ohranijo prvotno obliko in se sinhronizirajo v obe smeri, če jih lahko urejate.",
+        "<strong>Dokumenti</strong> postanejo datoteke Markdown (.md) in se sinhronizirajo v obe smeri. Dokument z oblikovanjem, ki ga datoteka Markdown ne more hraniti, je na računalniku samo za branje.",
+        "<strong>Preglednice</strong> postanejo datoteke .xlsx z njihovo zadnjo shranjeno različico in so na računalniku samo za branje. Urejajte jih v Nessie."
+      ],
+      "after": [
+        "Ni kopirano: lastni dokumenti agentov, dokumenti, ki so bili z vami deljeni posamično, arhivirani dokumenti, povezave in bližnjice ter datoteke, večje od 5 GB. Nova preglednica se prikaže, ko se shrani njena prva različica."
+      ]
+    },
+    "decide": {
+      "title": "Kdaj vas sinhronizacija potrebuje",
+      "text": [
+        "Sinhronizacija večino stvari uredi sama. Kadar ne more, stran Sync prikaže <strong>Needs you</strong>, opomba v Dokumentih pa pove, da sinhronizacija potrebuje vas."
+      ],
+      "items": [
+        "<strong>Needs your decision</strong> — datoteka je bila hkrati spremenjena na obeh mestih. Obe različici se ohranita. Pritisnite <strong>Keep mine</strong>, <strong>Keep Nessie’s</strong> ali <strong>Open document</strong>, da najprej pogledate.",
+        "<strong>Deletions waiting for you</strong> — na računalniku je bilo hkrati izbrisanih veliko datotek. Nessie jih hrani, dokler ne izberete <strong>Put the files back</strong> ali <strong>Delete in Nessie too</strong>.",
+        "<strong>Notes from sync</strong> — kar je sinhronizacija uredila sama, na primer urejanje datoteke, ki je samo za branje, shranjeno ob njej. Ko preberete, pritisnite <strong>Dismiss</strong>."
+      ],
+      "after": [
+        "Nessie Computer ima svoj seznam <strong>Files to check</strong> za ista odločanja, datoteke, ki jih je sinhronizacija odstranila, pa hrani pod <strong>Deleted files</strong> 30 dni."
+      ]
+    },
+    "stop": {
+      "title": "Pavziranje ali izklop",
+      "items": [
+        "<strong>Pause</strong> ustavi vse premikanje med Nessie in računalnikom, dokler ne pritisnete <strong>Resume</strong>.",
+        "<strong>Turn off</strong> ustavi sinhronizacijo. Datoteke, ki so že na računalniku, tam ostanejo; nič se ne izbriše."
+      ]
+    },
+    "words": {
+      "title": "Kaj pomenijo besede",
+      "items": [
+        "<strong>Up to date</strong> — mapa se ujema z Nessie.",
+        "<strong>Syncing</strong> — datoteke se posodabljajo.",
+        "<strong>Needs you</strong> — nekaj čaka na vašo odločitev.",
+        "<strong>Paused</strong> — vi ste jo pavzirali.",
+        "<strong>Stopped</strong> — sinhronizacija ne more več delovati v vašem imenu, na primer ker se je vaš dostop spremenil. Pritisnite <strong>Allow again</strong>.",
+        "<strong>Offline</strong> — računalnik ni povezan. Spremembe čakajo na obeh straneh.",
+        "<strong>Folder missing</strong> ali <strong>Disk full</strong> — popravite na računalniku in sinhronizacija se nadaljuje."
+      ]
+    },
+    "good": {
+      "title": "Dobro je vedeti",
+      "items": [
+        "Sinhronizacija zajema eno ekipo naenkrat in vse, kar lahko v njej berete. Posamezne mape ne morete izbrati.",
+        "Datoteke se v sinhronizirani mapi ne morejo premikati med prostori. Premaknite jih namesto tega v Nessie.",
+        "Lastniki in skrbniki organizacije lahko vidijo, da računalnik sinhronizira, in jo lahko izklopijo, nikoli pa ne vidijo imen datotek.",
+        "Za vse drugo o dokumentih glejte <documents>Dokumenti</documents>."
+      ]
+    }
+  }
+}

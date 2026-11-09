@@ -1,0 +1,318 @@
+{
+  "intro": "Dokumenti ir vieta, kur jūsu komanda glabā to, ko uzraksta: plānus, piezīmes, izklājlapas, maketus un visus augšupielādētos failus. Cilvēki un aģenti strādā vienos un tajos pašos dokumentos ar vienādiem piekļuves noteikumiem, un katra izmaiņa tiek saglabāta kā versija, uz kuru var atgriezties.",
+  "sections": {
+    "find": {
+      "title": "Kur to atrast",
+      "items": [
+        "<strong>Docs</strong> kreisajā sānjoslā atver dokumentus komandai, kurā jūs atrodaties. Tālrunī tas ir <strong>Docs</strong> apakšējā joslā.",
+        "Projekta dokumenti atrodas arī pašā projektā: atveriet <strong>Projects</strong>, izvēlieties projektu un atveriet <strong>Docs</strong>.",
+        "Aģenta paši dokumenti atrodas zem <strong>Agents</strong> sadaļā dokumentos.",
+        "Saite, ko kāds jums nosūta uz dokumentu, atver to tieši, ja jums ir atļauts to redzēt."
+      ]
+    },
+    "before": {
+      "title": "Pirms sākat",
+      "text": [
+        "Nekas nav jāiestata. Katrai personai ir <strong>My Documents</strong> jau no paša sākuma, un katram projektam ir sava mape. Jūs redzat tikai to komandas dokumentus, kurā atrodaties; lai redzētu citas komandas dokumentus, pārslēdziet komandu."
+      ]
+    },
+    "browse": {
+      "title": "Pārlūkojiet savus dokumentus",
+      "text": [
+        "Kreisajā kolonnā ir uzskaitītas vietas, kur glabājas dokumenti. Atverot vienu, blakus parādās tās mapes un dokumenti. Izvēlieties, kā tos redzēt, ar <strong>View</strong> rīkjoslā:"
+      ],
+      "items": [
+        "<strong>Columns</strong> — katra mape atveras jaunā kolonnā pa labi, tāpēc vienmēr redzat, no kurienes nācāt.",
+        "<strong>Tree</strong> — visas mapes vienā kokā kreisajā pusē, blakus atvērtais dokuments.",
+        "<strong>List</strong> — pa vienai mapei, ar katra vienuma labošanas datumu, izmēru un veidu."
+      ],
+      "after": [
+        "<strong>Sort</strong> kārto mapi pēc nosaukuma, labošanas datuma, izveides datuma, izmēra vai veida. Joslā apakšā redzams, cik vienumu ir mapē un cik no organizācijas krātuves ir izmantots."
+      ]
+    },
+    "places": {
+      "title": "Latest, Shared with me, My Documents, Agents un Spaces",
+      "items": [
+        "<strong>Latest</strong> — tas, ko jūs un jūsu komanda nesen rediģējāt, jaunākais pirmais.",
+        "<strong>Shared with me</strong> — dokumenti, ko citi jums tieši kopīgojuši. Blakus esošais skaitlis tos saskaita.",
+        "<strong>My Documents</strong> — jūsu paši dokumenti. Tos redz tikai jūs un tie, ar ko tos kopīgojat.",
+        "<strong>Projects</strong> — viena mape katram projektam, kurā jūs esat. Ikviens projektā to redz.",
+        "<strong>Agents</strong> — dokumenti, ko glabā katrs aģents. Cilvēki, kas var redzēt aģentu, var šos dokumentus lasīt.",
+        "<strong>Spaces</strong> — kopīgas mapes cilvēku grupai, piemēram, visam uzņēmumam."
+      ]
+    },
+    "spaces": {
+      "title": "Izveidojiet vietu",
+      "text": [
+        "Vieta ir kopīga mape ar savu piekļuvi. Izmantojiet to dokumentiem, kas pieder grupai, nevis vienam projektam vai vienai personai."
+      ],
+      "steps": [
+        "Atveriet dokumentus un izvēlieties <strong>New</strong> → <strong>Space…</strong>, vai nospiediet <strong>+</strong> blakus <strong>Spaces</strong> kokā.",
+        "Ievadiet <strong>Name</strong>.",
+        "Izvēlieties <strong>Visibility</strong>. <strong>Organisation</strong> atver vietu visiem komandas dalībniekiem, bet <strong>Project</strong> — visiem vienā projektā. Vietas <strong>Private</strong>, <strong>Team</strong> un <strong>Channel</strong> ir atvērtas tikai cilvēkiem un aģentiem, ko pievienojat.",
+        "Atzīmējiet visus <strong>Agents</strong>, kuriem vajadzētu varēt lasīt un rakstīt šajā vietā.",
+        "Nospiediet <strong>Create space</strong>."
+      ]
+    },
+    "spaceSettings": {
+      "title": "Mainiet vietas dalībniekus",
+      "text": [
+        "Atveriet vietu un nospiediet <strong>Sharing &amp; settings</strong> (slīdņu poga rīkjoslā) vai izvēlieties <strong>Sharing &amp; settings…</strong> tās izvēlnē. Tur varat mainīt vietas nosaukumu, aprakstu un redzamību, pievienot vai noņemt <strong>People with access</strong> un <strong>Agents with access</strong>, kā arī ieslēgt <strong>Restrict editing</strong>, lai mainīt varētu tikai norādītie cilvēki; visi pārējie joprojām var lasīt. Katra izmaiņa tiek saglabāta uzreiz, kad to veicat."
+      ]
+    },
+    "create": {
+      "title": "Izveidojiet dokumentu, izklājlapu vai maketu",
+      "steps": [
+        "Atveriet mapi, kurā tam jābūt.",
+        "Nospiediet <strong>New</strong> un izvēlieties <strong>Folder</strong>, <strong>Document</strong>, <strong>Spreadsheet</strong>, <strong>Wireframe</strong> vai <strong>Upload…</strong>.",
+        "Ierakstiet nosaukumu. Jauns dokuments atveras redaktorā; izklājlapa vai makets atveras gatavs lietošanai."
+      ],
+      "after": [
+        "Ar peles labo pogu noklikšķinot uz tukšas mapes daļas, parādās tās pašas izvēles. Tukšā mapē ir arī pogas katrai no tām."
+      ]
+    },
+    "write": {
+      "title": "Uzrakstiet un publicējiet dokumentu",
+      "steps": [
+        "Atveriet dokumentu un nospiediet <strong>Edit</strong>.",
+        "Rakstiet. Virsraksti, saraksti, tabulas, saites un attēli darbojas, un jūsu izmaiņas tiek saglabātas, kamēr rakstāt.",
+        "Nospiediet <strong>Publish</strong>, kad dokuments ir gatavs citiem, vai paturiet to kā melnrakstu. Lai pārtrauktu rediģēšanu, nospiediet <strong>Done</strong>."
+      ],
+      "items": [
+        "<strong>Melnraksti.</strong> Dokuments, kas atzīmēts kā <strong>Draft</strong>, vēl nav publicēts. Meklēšana to atrod tikai pēc publicēšanas.",
+        "<strong>Birkas.</strong> Rakstiet birkas zem teksta; komats vai atstarpe katru no tām pārvērš par birku, pēc kuras varat atrast dokumentus.",
+        "<strong>Saites starp dokumentiem.</strong> Ierakstiet <strong>[[</strong> un virsraksta sākumu, lai saistītu citu dokumentu. Ja tāda vēl nav, Nessie piedāvā to izveidot. Dokumentā zem <strong>Linked from</strong> ir uzskaitīti dokumenti, kas uz to ved.",
+        "<strong>Pielikumi.</strong> <strong>Add attachment</strong> dokumenta apakšā pievieno failu, neievietojot to mapē.",
+        "<strong>Asistents.</strong> Poga <strong>Assistant</strong> augšējā labajā stūrī atver aģentu blakus dokumentam. Aģents lasa dokumentu, kurā atrodaties, un var to rediģēt jūsu vietā, izmantojot to pašu rediģēšanas un saglabāšanas ceļu, ko izmantojat jūs."
+      ]
+    },
+    "files": {
+      "title": "Augšupielādējiet un atveriet failus",
+      "steps": [
+        "Atveriet mapi un izvēlieties <strong>New</strong> → <strong>Upload…</strong>, vai velciet failus no sava datora uz mapi.",
+        "Sekojiet augšupielādes norisei mapes apakšā. Vienlaikus varat augšupielādēt līdz 500 failiem un 5 GB."
+      ],
+      "items": [
+        "<strong>Priekšskatījumi.</strong> PDF, attēli, video, audio un teksta faili atveras dokumentos. Biroja faili, grāmatas un citi gari faili atveras kā lasāms teksta priekšskatījums, kurā var meklēt; lai iegūtu sākotnējo izkārtojumu, lejupielādējiet failu.",
+        "<strong>Izklājlapu faili.</strong> Augšupielādēts .xlsx, .csv vai .tsv fails kļūst par izklājlapu, ko šeit varat rediģēt. Skatiet <spreadsheets>Izklājlapas</spreadsheets>.",
+        "<strong>Teksta faili.</strong> Markdown, HTML un vienkārša teksta failus var rediģēt vietā ar <strong>Edit Markdown</strong>, <strong>Edit HTML</strong> vai <strong>Edit text file</strong>.",
+        "<strong>Faila jauna versija.</strong> Izvēlieties <strong>Upload new version…</strong> faila izvēlnē. Vecākās versijas paliek tā vēsturē.",
+        "<strong>Arhīvi.</strong> .zip vai cits arhīvs rāda savu saturu ar <strong>View archive contents</strong>. <strong>Unarchive</strong> ievieto saturu jaunā mapē blakus arhīvam."
+      ],
+      "after": [
+        "Meklēšana nolasa jūsu augšupielādēto failu tekstu. Faila <strong>Get Info</strong> norāda, vai tas jau ir <strong>Searchable</strong>, un, ja nav, — kāpēc. Piemēram, melnraksts, attēls bez teksta vai fails, kas par lielu, lai to nolasītu."
+      ]
+    },
+    "wireframes": {
+      "title": "Maketi",
+      "text": [
+        "Makets ir klikšķināma tīmekļa vietnes vai lietotnes skice: lapas, starp kurām var pārslēgties, zīmētas kā <strong>Cards</strong> vai <strong>Lines</strong>. Izvēlieties <strong>New</strong> → <strong>Wireframe</strong>, tad nospiediet <strong>Edit with agent</strong> un pastāstiet, kas jāmaina; aģents maketu labo sarunā, ko redzat tikai jūs, un ikviens, kas atver maketu, redz saglabāto rezultātu. <strong>Download .wf.zip</strong> to eksportē, un šī faila augšupielāde atgriež to kā rediģējamu maketu."
+      ]
+    },
+    "versions": {
+      "title": "Atgriezieties pie agrākas versijas",
+      "steps": [
+        "Atveriet dokumenta izvēlni un izvēlieties <strong>Version history</strong>, vai nospiediet pulksteņa pogu atvērta dokumenta apakšā.",
+        "Izvēlieties versiju. Divās kolonnās redzams, ko tā saturēja un ko dokuments satur tagad, ar atzīmētām atšķirībām.",
+        "Nospiediet <strong>Restore as new version</strong>, lai to atjaunotu. Pašreizējais teksts arī paliek vēsturē, tāpēc nekas nepazūd."
+      ],
+      "after": [
+        "<strong>Name this version…</strong> dokumenta rediģēšanas izvēlnē dod pašreizējai versijai nosaukumu, lai saraksts joprojām būtu saprotams arī pēc mēneša. Faila vēsture ļauj lejupielādēt jebkuru agrāku versiju."
+      ]
+    },
+    "comments": {
+      "title": "Komentāri un piezīmes",
+      "items": [
+        "<strong>Comments</strong> atrodas zem dokumenta. Rakstiet sadaļā <strong>Add a comment…</strong>, atbildiet, reaģējiet un <strong>Resolve</strong> pavedienu, kad tas ir pabeigts; <strong>Reopen</strong> to atgriež.",
+        "<strong>Notes</strong> ir piesaistītas teksta fragmentam. Atlasiet tekstu un nospiediet <strong>Add note</strong>; fragments paliek izcelts. Ja kāds vēlāk šo tekstu dzēš, piezīme paliek sarakstā, atzīmēta kā bez saistītā teksta."
+      ],
+      "after": [
+        "Aģenti lasa komentārus un piezīmes un var tos rakstīt, tāpēc aģentam varat atstāt piezīmi tieši pie teikuma, ko domājat."
+      ]
+    },
+    "sharing": {
+      "title": "Kas ko var redzēt",
+      "text": [
+        "Vieta, kur dokuments atrodas, nosaka, kas to var redzēt. Atveriet <strong>Get Info</strong> vai <strong>Sharing…</strong> tā izvēlnē, lai jebkura dokumenta atbildi redzētu vienkāršos vārdos."
+      ],
+      "items": [
+        "<strong>My Documents</strong> — tikai jūs un ikviens, ar kuru kopīgojat dokumentu.",
+        "<strong>Projekta Docs</strong> — ikviens projektā. Lai mainītu, kas tos redz, mainiet projekta dalībniekus; atsevišķas kopīgošanas nav.",
+        "<strong>Vieta</strong> — cilvēki, kurus atļauj tās redzamība un iestatījumi.",
+        "<strong>Aģenta dokumenti</strong> — cilvēki, kas var redzēt šo aģentu."
+      ]
+    },
+    "share": {
+      "title": "Kopīgojiet dokumentu no My Documents",
+      "steps": [
+        "Ar peles labo pogu noklikšķiniet uz dokumenta, faila vai mapes un izvēlieties <strong>Sharing…</strong>.",
+        "Izvēlieties personu sadaļā <strong>Add a person…</strong>.",
+        "Izvēlieties <strong>Can view</strong>, lai ļautu to lasīt un lejupielādēt, vai <strong>Can edit</strong>, lai ļautu arī mainīt.",
+        "Nospiediet <strong>Done</strong>. Persona to uzreiz redz sadaļā <strong>Shared with me</strong>; nevienam nav jāapstiprina."
+      ],
+      "after": [
+        "Persona, kas var rediģēt jūsu dokumentu, to tomēr nevar kopīgot, pārvietot, publicēt vai dzēst. Viņas izmaiņas tiek saglabātas kā versijas viņas vārdā, un jūs tās publicējat. Mapes kopīgošana kopīgo visu tajā, arī to, kas pievienots vēlāk. Kopīgotie dokumenti neparādās otras personas meklēšanā."
+      ]
+    },
+    "links": {
+      "title": "Nosūtiet saiti",
+      "text": [
+        "<strong>Copy link</strong> dokumenta izvēlnē kopē tā adresi. <strong>Share link</strong> atvērta dokumenta augšā dara to pašu, bet tālrunī atver tālruņa kopīgošanas lapu. Saite nekad nedod piekļuvi: atvērt to var tikai cilvēki, kas dokumentu jau var redzēt."
+      ]
+    },
+    "organise": {
+      "title": "Pārdēvējiet, pārvietojiet un dzēsiet",
+      "text": [
+        "Ar peles labo pogu noklikšķiniet uz jebkura dokumenta vai mapes — vai nospiediet tās <strong>⋯</strong> pogu, vai uz skārienekrāna turiet to, lai atvērtu izvēlni."
+      ],
+      "items": [
+        "<strong>Rename</strong> (F2) maina nosaukumu uz vietas.",
+        "<strong>Move to…</strong> atver mapju izvēlni. Vienumus var arī ievilkt mapē. Ja pārvietošana mainītu, kas to var redzēt, Nessie pastāsta, kas to redzēs pēc tam, un vispirms jautā.",
+        "<strong>Delete</strong> vienam dokumentam vai nelielai mapei jautā vienreiz. Dzēšot mapi ar vairāk saturu vai vairākus vienumus vienlaikus, jautā vēlreiz, jo tiek dzēsts viss saturs visiem. Dzēšanu nevar atsaukt."
+      ]
+    },
+    "bulk": {
+      "title": "Lejupielādējiet, pārvietojiet vai dzēsiet vairākus vienlaikus",
+      "steps": [
+        "Atveriet mapi un nospiediet <strong>Select documents</strong>.",
+        "Atzīmējiet vienumus, ko vēlaties, vai nospiediet <strong>Select all</strong>.",
+        "Nospiediet <strong>Download ZIP</strong>, <strong>Move to…</strong> vai <strong>Delete</strong>."
+      ],
+      "after": [
+        "ZIP var saturēt līdz 500 vienumiem un 60 MiB. Mapes tiek iekļautas kopā ar visu, ko tajās varat redzēt. Dokumenti tiek iegūti kā Markdown vai HTML, izklājlapas kā .xlsx, maketi kā .wf.zip un faili — tādi, kādi tie augšupielādēti. Ja kāds vienums netiek pārvietots vai dzēsts, pārējie paliek pabeigti, un atlikušos varat mēģināt vēlreiz."
+      ]
+    },
+    "phone": {
+      "title": "Jūsu tālrunī",
+      "text": [
+        "Dokumenti tālrunī darbojas tāpat. Mapes atveras pa vienai; <strong>New</strong> → <strong>Upload…</strong> pievieno fotoattēlus un failus no tālruņa mapei, kurā atrodaties, un <strong>Share link</strong> nosūta dokumentu caur tālruņa kopīgošanas lapu."
+      ]
+    },
+    "project": {
+      "title": "Projekta Docs",
+      "text": [
+        "Katram projektam ir sava dokumentu mape, kas redzama projektā sadaļā <strong>Docs</strong>, bet Dokumentos — sadaļā <strong>Projects</strong>. Abās vietās tā ir viena un tā pati mape. Ikviens projekta dalībnieks var lasīt un rakstīt tajā, tāpat kā projektā strādājošie aģenti."
+      ]
+    },
+    "agents": {
+      "title": "Aģenti un dokumenti",
+      "text": [
+        "Aģenti izmanto dokumentus tāpat kā cilvēki un nekad neredz vairāk, nekā viņiem atļauts: aģents lasa vietu tikai tad, kad tās redzamība vai iestatījumi to ielaiž."
+      ]
+    },
+    "agentsRead": {
+      "title": "Lūdziet aģentam lasīt vai rakstīt",
+      "text": [
+        "Sarunā lūdziet aģentam atrast, izlasīt, apkopot vai uzrakstīt dokumentu. Tas meklē dokumentos, ko drīkst lasīt, atver tos un atbild, balstoties uz tiem. Kad tas raksta jaunu dokumentu, logā redzams teksts, kas parādās, kamēr aģents raksta; nospiediet <strong>Hide</strong>, lai turpinātu darbu, kamēr tas pabeidz, vai <strong>Stop — nothing is saved</strong>, lai atceltu. Kad dokuments ir saglabāts, <strong>Open document</strong> ved jūs uz to."
+      ]
+    },
+    "agentsReview": {
+      "title": "Pārskatiet, ko mainīja aģents",
+      "text": [
+        "Dokuments, ko aģents izstrādājis, ir atzīmēts kā <strong>Agent draft</strong>, un mapes rīkjosla rāda <strong>Needs review</strong> ar gaidāmo skaitu. Atveriet dokumentu un nospiediet <strong>Review changes</strong>, lai redzētu izmaiņas, <strong>Request changes</strong>, lai komentārā pastāstītu aģentam, ko mainīt, vai <strong>Publish</strong>. Katra aģenta rediģēšana ir versija, tāpēc vienmēr varat atjaunot agrāku."
+      ]
+    },
+    "agentsLive": {
+      "title": "Skatiet, kas atrodas dokumentā",
+      "text": [
+        "Kad citi — cilvēki vai aģenti — ir atvēruši to pašu dokumentu vai izklājlapu, viņu attēli parādās augšā, un viņu vieta tekstā ir atzīmēta. Novietojiet peli virs attēla, lai redzētu, kur viņi atrodas."
+      ]
+    },
+    "triggers": {
+      "title": "Pastāstiet aģentam, kad dokuments mainās",
+      "text": [
+        "Aģents var pārskatīt projekta dokumentus katru reizi, kad kāds tos saglabā — pārbaudīt līgumu, atjaunināt kopsavilkumu vai pastāstīt kanālam, kas mainījies."
+      ],
+      "steps": [
+        "Projekta Docs vai vietā, ko var redzēt visa organizācija, ar peles labo pogu noklikšķiniet uz mapes, dokumenta vai faila un izvēlieties <strong>Tell an agent when this changes…</strong>.",
+        "Izvēlieties aģentu un kanālu, kurā tas ziņo.",
+        "Izvēlieties, kas to pamodina: dokumenti, faili vai abi, pie <strong>Every save</strong> vai tikai pie <strong>A publish</strong>.",
+        "Iestatiet <strong>Quiet window</strong> — cik ilgi aģents gaida pēc pirmās saglabāšanas, lai vairākas rediģēšanas kļūtu par vienu pārskatīšanu.",
+        "Uzrakstiet aģenta <strong>Instructions</strong> un saglabājiet."
+      ],
+      "after": [
+        "Dokumentā tad redzams <strong>Sent to</strong> — aģents, kam tas nosūtīts pārskatīšanai, un <strong>Reviewed by</strong> — tas, kas to jau ir apskatījis. <strong>Open review thread</strong> tā izvēlnē atver sarunu. To pauzējat vai maināt sadaļā <strong>Admin</strong> → <strong>Automations</strong>. Aģents nekad nepamostas no savām rediģēšanām, un izklājlapas to nepamodina."
+      ]
+    },
+    "sync": {
+      "title": "Glabājiet kopiju savā datorā",
+      "text": [
+        "Ar lietotni Nessie Computer mape jūsu datorā var glabāt jūsu komandas dokumentu kopiju, kas abos virzienos paliek sinhronizēta. Skatiet <folderSync>Dokumentu sinhronizācija ar datoru</folderSync>."
+      ]
+    },
+    "words": {
+      "title": "Ko nozīmē vārdi",
+      "items": [
+        "<strong>Draft</strong> — vēl nav publicēts. Meklēšana to atrod, tiklīdz tas ir publicēts.",
+        "<strong>Agent draft</strong> — aģents to uzrakstīja vai mainīja, un persona to vēl nav pārskatījusi.",
+        "<strong>Needs review</strong> — šīs mapes aģenta melnraksti, kas gaida jūsu pārskatīšanu.",
+        "<strong>Searchable</strong> — meklēšana to var atrast. <strong>Indexing…</strong> nozīmē, ka to lasa; <strong>Not indexed</strong> norāda, kāpēc to nevar atrast.",
+        "<strong>Can view</strong> / <strong>Can edit</strong> — ko persona, ar kuru kopīgojāt, drīkst darīt.",
+        "<strong>Synced to</strong> — šo dokumentu kopija tiek glabāta datorā."
+      ]
+    },
+    "good": {
+      "title": "Noderīga informācija",
+      "items": [
+        "Dokumenti pieder vienai komandai. Nekas no citas komandas šeit neparādās, arī organizācijas īpašniekiem un administratoriem.",
+        "Dzēstu dokumentu nevar atjaunot. Arhivētais dokuments pazūd no savas mapes, bet tā versijas tiek saglabātas.",
+        "Aģenti ievēro tādu pašu piekļuvi kā cilvēki. Aģents, kam nav atļauts iekļūt vietā, nevar lasīt tajā esošo, neatkarīgi no tā, kurš jautā.",
+        "ChatGPT un Claude, kā arī citas savienotas AI lietotnes var lasīt un rediģēt jūsu dokumentus jūsu vārdā. Skatiet <connect>Savienojiet ChatGPT un Claude</connect>."
+      ]
+    }
+  },
+  "figures": {
+    "columns": {
+      "alt": "Dokumenti skatā Columns: blakus viena otrai atvērtas mapes Browse, My Documents un Spring menu palaišanas mape.",
+      "caption": "Columns: katra mape atveras blakus tai, no kuras nācāt."
+    },
+    "tree": {
+      "alt": "Dokumenti skatā Tree ar atvērtu dokumentu Launch plan blakus mapju kokam.",
+      "caption": "Tree: visas mapes kreisajā pusē, atvērtais dokuments labajā."
+    },
+    "list": {
+      "alt": "Mapes skats List ar labošanas datumu, izmēru un veidu katram vienumam.",
+      "caption": "List: viena mape ar datumiem, izmēriem un veidiem."
+    },
+    "newSpace": {
+      "alt": "Dialogs Create a space ar nosaukuma lauku, redzamības izvēlēm un aģentiem.",
+      "caption": "Izveidojiet vietu: nosaukums, kas var to redzēt un kuri aģenti var tajā strādāt."
+    },
+    "newMenu": {
+      "alt": "Izvēlne New: Folder, Document, Spreadsheet, Wireframe un Upload.",
+      "caption": "New pievieno mapi, dokumentu, izklājlapu vai maketu vai augšupielādē failus."
+    },
+    "archive": {
+      "alt": "Arhīva saturs dialogā ar pogu Unarchive.",
+      "caption": "Apskatiet arhīva saturu un pēc tam atarhivējiet to mapē blakus."
+    },
+    "versions": {
+      "alt": "Version history, kur salīdzināta agrākā Launch plan versija ar pašreizējo.",
+      "caption": "Version history atzīmē, kas mainījies. Restore as new version atgriež agrāko."
+    },
+    "share": {
+      "alt": "Dialogs Share dokumentam Launch plan ar vienu personu, kas var rediģēt.",
+      "caption": "Kopīgojiet no My Documents: izvēlieties personu un to, vai tā var skatīt vai rediģēt."
+    },
+    "menu": {
+      "alt": "Dokumenta izvēlne: Open, Edit, Get Info, Sharing, Version history, Rename, Move to, Copy link un Delete.",
+      "caption": "Ar peles labo pogu noklikšķiniet uz jebkura dokumenta vai mapes, lai atvērtu tās izvēlni."
+    },
+    "select": {
+      "alt": "Vienumi mapē, divi atzīmēti, un pogas Download ZIP, Move to un Delete.",
+      "caption": "Select documents: lejupielādējiet ZIP, pārvietojiet vai dzēsiet vairākus vienlaikus."
+    },
+    "phoneFolder": {
+      "alt": "Dokumentu mape tālrunī.",
+      "caption": "Mape tālrunī."
+    },
+    "phoneDocument": {
+      "alt": "Dokuments tālrunī ar Share link augšā un Edit apakšā.",
+      "caption": "Dokuments tālrunī ar Share link."
+    },
+    "project": {
+      "alt": "Projekta Docs ar tā mapēm projekta izvēlnē un tukšu mapi failiem.",
+      "caption": "Projekta Docs: tā pati mape kā Dokumentos, projekta iekšienē."
+    }
+  }
+}

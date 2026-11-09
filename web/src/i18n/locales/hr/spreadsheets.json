@@ -1,0 +1,94 @@
+{
+  "intro": "Proračunske tablice u Nessieju žive u Dokumentima, uz sve ostalo što vaš tim piše. Više ljudi i agenata može istodobno raditi u istoj tablici, svaka promjena je odmah vidljiva, a verzije se bilježe za vas pa pogreška nikad nije konačna.",
+  "sections": {
+    "find": {
+      "title": "Gdje ih pronaći",
+      "items": [
+        "Otvorite <strong>Docs</strong> u lijevoj traci, uđite u mapu i otvorite proračunsku tablicu. Proračunske tablice imaju ikonu mreže.",
+        "U projektu otvorite <strong>Docs</strong> u izborniku projekta.",
+        "Traka pri dnu otvorene tablice sadrži njezine radnje: sortiranje, filtriranje, traženje, <strong>Save version</strong>, <strong>History</strong>, <strong>Export</strong> i <strong>Fullscreen</strong>."
+      ]
+    },
+    "create": {
+      "title": "Izradite proračunsku tablicu",
+      "steps": [
+        "Otvorite mapu u koju treba ići.",
+        "Pritisnite <strong>New</strong> → <strong>Spreadsheet</strong>.",
+        "Upišite <strong>Title</strong> i pritisnite <strong>Create</strong>. Otvara se prazna mreža."
+      ]
+    },
+    "import": {
+      "title": "Uvezite datoteku iz Excela ili CSV-a",
+      "steps": [
+        "Otvorite mapu i odaberite <strong>New</strong> → <strong>Upload…</strong>, ili povucite datoteku na mapu.",
+        "Odaberite datoteku .xlsx, .csv ili .tsv. Postaje proračunska tablica koju ovdje možete uređivati.",
+        "Kad uvoz završi, pročitajte obavijest: <strong>Imported with nothing dropped.</strong> ili popis onoga što ova verzija ne može prenijeti."
+      ],
+      "after": [
+        "Stare datoteke .xls ne mogu se uvesti. Otvorite ih u Excelu, spremite ih kao .xlsx i prenesite tu datoteku."
+      ]
+    },
+    "edit": {
+      "title": "Radite u mreži",
+      "items": [
+        "<strong>Formule i oblikovanje.</strong> Formule, oblici brojeva, fontovi, boje, obrube, zamrznuti redovi i stupci te više listova u jednoj tablici rade. <strong>Format</strong> prikazuje ili skriva alatnu traku oblikovanja.",
+        "<strong>Sort.</strong> Označite raspon i pritisnite <strong>Sort…</strong>. Sortirajte po jednom ili više stupaca i označite <strong>Data has header row</strong> da zaglavlja ostanu na vrhu.",
+        "<strong>Filter.</strong> <strong>Filter</strong> dodaje filtar svakom stupcu. Filtrirajte po vrijednostima koje označite ili po uvjetu poput <strong>Greater than</strong> ili <strong>Text contains</strong>. Traka iznad mreže navodi filtre u uporabi; <strong>Clear all</strong> ih uklanja.",
+        "<strong>Find &amp; replace.</strong> Tražite u ovom listu, u svim listovima ili u rasponu, uz opcije za razlikovanje velikih i malih slova, cijelih ćelija, pretragu unutar formula ili regularne izraze.",
+        "<strong>Fullscreen.</strong> Ispunjava prozor mrežom."
+      ]
+    },
+    "together": {
+      "title": "Radite zajedno",
+      "text": [
+        "Svi koji imaju tablicu otvorenu vide tuđe promjene čim se dogode i vide tko je u njoj na vrhu. Ako vam veza pukne, možete nastaviti tipkati: vaše izmjene čekaju i šalju se čim ste ponovno na mreži."
+      ]
+    },
+    "versions": {
+      "title": "Verzije i povratak",
+      "text": [
+        "Proračunska tablica nema nacrt ni Publish: sve što upišete odmah se sprema. Verzije su vaša sigurnosna mreža."
+      ],
+      "items": [
+        "<strong>Save version</strong> sprema imenovanu verziju na koju se možete vratiti.",
+        "Nessie sam od sebe uzima verziju prije bilo koje destruktivne radnje, primjerice brisanja redova, nakon nekoliko mirnih minuta i nakon svakih 200 izmjena. Obavijest kaže što se dogodilo i tko je to učinio, uz <strong>Restore</strong> pokraj nje.",
+        "<strong>History</strong> navodi verzije. Bilo koju možete preuzeti kao .xlsx ili vratiti; trenutno se stanje prvo sprema kao verzija, pa povratak nikad ništa ne gubi."
+      ]
+    },
+    "export": {
+      "title": "Preuzmite je",
+      "steps": [
+        "Pritisnite <strong>Export</strong>.",
+        "Odaberite <strong>Excel workbook (.xlsx) — every sheet</strong> ili <strong>CSV (.csv) — one sheet, values as displayed</strong>, pa list.",
+        "Pritisnite <strong>Download</strong>."
+      ],
+      "after": [
+        "Redovi koje filtar skriva ostaju skriveni u datoteci, ali sam filtar se ne sprema."
+      ]
+    },
+    "agents": {
+      "title": "Agenti u proračunskim tablicama",
+      "text": [
+        "Zamolite agenta u razgovoru da popuni, uredi ili provjeri proračunsku tablicu. Radi u istoj živoj tablici koju imate otvorenu, pa vidite kako se ćelije mijenjaju. Izmjene agenata ne čekaju odobrenje: automatske verzije su ono što vam omogućuje da ih poništite, a obavijest kaže koji je agent što napravio."
+      ]
+    },
+    "good": {
+      "title": "Dobro je znati",
+      "items": [
+        "Spojene ćelije iz uvezene datoteke čuvaju se u datoteci, ali se ne prikazuju kao spojene. Validacija podataka, komentari ćelija, grafikoni, slike i zaokretne tablice zasad nisu podržani.",
+        "Proračunska tablica slijedi pristup mape u kojoj se nalazi, kao i svaki drugi dokument. Pogledajte <documents>Tko što može vidjeti</documents>.",
+        "Promjena u proračunskoj tablici ne budi agenta koji prati promjene mape."
+      ]
+    }
+  },
+  "figures": {
+    "grid": {
+      "alt": "Proračunska tablica s filtrom na stupcu Owner, obavijest o automatskoj verziji, alatna traka oblikovanja i traka radnji.",
+      "caption": "Filtar u uporabi i obavijest o verziji koju je Nessie spremio prije nego što je agent obrisao redove."
+    },
+    "phone": {
+      "alt": "Ista proračunska tablica na telefonu.",
+      "caption": "Proračunske tablice rade i na telefonima."
+    }
+  }
+}

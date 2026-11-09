@@ -46,6 +46,10 @@
           "label": "Agen dengan browser",
           "summary": "Masukkan akun sekali; agen bekerja di situs web mana pun, ada konektor atau tidak."
         },
+        "sharedDocuments": {
+          "label": "Dokumen bersama",
+          "summary": "Dokumen, lembar kerja, dan berkas yang dikerjakan orang dan agen bersama-sama."
+        },
         "industries": {
           "label": "Industri",
           "summary": "Ruang escape, restoran, arsitek, kontraktor, pabrik bir, dan lainnya."
@@ -95,6 +99,7 @@
       "crm": "CRM dan kanal pelanggan",
       "employees": "Karyawan digital",
       "browsers": "Agen dengan browser",
+      "sharedDocuments": "Dokumen bersama",
       "industries": "Industri"
     },
     "documentation": {
@@ -142,6 +147,26 @@
       "navLabel": "Agen dengan browser",
       "title": "Agen yang memakai browser seperti orang lain",
       "summary": "Masukkan akun sekali, dan agen bekerja di situs web mana pun yang dipakai bisnis Anda, ada konektor atau tidak."
+    },
+    "sharedDocuments": {
+      "navLabel": "Dokumen bersama",
+      "title": "Dokumen bersama yang dapat dikerjakan agen Anda",
+      "summary": "Satu tempat untuk dokumen, lembar kerja, dan berkas tim Anda; agen membaca dan menulis di samping Anda dengan aturan akses yang sama."
+    },
+    "documents": {
+      "navLabel": "Dokumen",
+      "title": "Dokumen",
+      "summary": "Atur, tulis, bagikan, dan tinjau dokumen serta berkas, dengan orang dan agen yang bekerja di dalamnya bersama-sama."
+    },
+    "spreadsheets": {
+      "navLabel": "Lembar kerja",
+      "title": "Lembar kerja",
+      "summary": "Buat, impor, sunting, dan ekspor lembar kerja yang dikerjakan orang dan agen pada saat yang sama."
+    },
+    "folderSync": {
+      "navLabel": "Sinkronkan dokumen ke komputer Anda",
+      "title": "Sinkronkan dokumen ke komputer Anda",
+      "summary": "Simpan salinan dokumen tim Anda di sebuah folder di komputer Anda sendiri, tetap sinkron dua arah."
     },
     "siteAgents": {
       "navLabel": "Pengaturan agen situs",

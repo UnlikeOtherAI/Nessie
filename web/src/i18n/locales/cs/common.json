@@ -46,6 +46,10 @@
           "label": "Agenti s prohlížeči",
           "summary": "Přihlaste účet jednou; agenti pracují na jakémkoli webu, s konektorem i bez něj."
         },
+        "sharedDocuments": {
+          "label": "Sdílené dokumenty",
+          "summary": "Dokumenty, tabulky a soubory, ve kterých pracují lidé i agenti společně."
+        },
         "industries": {
           "label": "Odvětví",
           "summary": "Únikové hry, restaurace, architekti, stavitelé, pivovary a další."
@@ -95,6 +99,7 @@
       "crm": "CRM a kanály pro zákazníky",
       "employees": "Digitální zaměstnanci",
       "browsers": "Agenti s prohlížeči",
+      "sharedDocuments": "Sdílené dokumenty",
       "industries": "Odvětví"
     },
     "documentation": {
@@ -142,6 +147,26 @@
       "navLabel": "Agenti s prohlížeči",
       "title": "Agenti, kteří používají prohlížeč jako kdokoli jiný",
       "summary": "Přihlaste účet jednou a agenti pracují na jakémkoli webu, který vaše firma používá, s konektorem i bez něj."
+    },
+    "sharedDocuments": {
+      "navLabel": "Sdílené dokumenty",
+      "title": "Sdílené dokumenty, ve kterých mohou pracovat vaši agenti",
+      "summary": "Jedno místo pro dokumenty, tabulky a soubory vašeho týmu, kde agenti čtou a píší vedle vás podle stejných pravidel přístupu."
+    },
+    "documents": {
+      "navLabel": "Dokumenty",
+      "title": "Dokumenty",
+      "summary": "Uspořádejte, pište, sdílejte a kontrolujte dokumenty a soubory, ve kterých pracují lidé i agenti společně."
+    },
+    "spreadsheets": {
+      "navLabel": "Tabulky",
+      "title": "Tabulky",
+      "summary": "Vytvářejte, importujte, upravujte a exportujte tabulky, ve kterých pracují lidé i agenti současně."
+    },
+    "folderSync": {
+      "navLabel": "Synchronizace dokumentů do počítače",
+      "title": "Synchronizace dokumentů do počítače",
+      "summary": "Uchovávejte kopii dokumentů svého týmu ve složce na vlastním počítači, aktuální v obou směrech."
     },
     "siteAgents": {
       "navLabel": "Nastavení agenta na webu",

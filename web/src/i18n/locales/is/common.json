@@ -46,6 +46,10 @@
           "label": "Fulltrúar með vafra",
           "summary": "Skráðu reikning inn einu sinni; fulltrúar vinna á hvaða vefsíðu sem er, með tengingu eða án."
         },
+        "sharedDocuments": {
+          "label": "Sameiginleg skjöl",
+          "summary": "Skjöl, töflureiknar og skrár sem fólk og fulltrúar vinna í saman."
+        },
         "industries": {
           "label": "Atvinnugreinar",
           "summary": "Flóttaherbergi, veitingastaðir, arkitektar, byggingaverktakar, brugghús og fleira."
@@ -95,6 +99,7 @@
       "crm": "CRM og samskiptarásir viðskiptavina",
       "employees": "Stafrænt starfsfólk",
       "browsers": "Fulltrúar með vafra",
+      "sharedDocuments": "Sameiginleg skjöl",
       "industries": "Atvinnugreinar"
     },
     "documentation": {
@@ -142,6 +147,26 @@
       "navLabel": "Fulltrúar með vafra",
       "title": "Fulltrúar sem nota vafra eins og hver annar",
       "summary": "Skráðu reikning inn einu sinni og fulltrúar vinna á hvaða vefsíðu sem fyrirtækið þitt notar, með tengingu eða án."
+    },
+    "sharedDocuments": {
+      "navLabel": "Sameiginleg skjöl",
+      "title": "Sameiginleg skjöl sem fulltrúarnir þínir geta unnið í",
+      "summary": "Einn staður fyrir skjöl, töflureikna og skrár teymisins þíns, þar sem fulltrúar lesa og skrifa við hlið þér samkvæmt sömu aðgangsreglum."
+    },
+    "documents": {
+      "navLabel": "Skjalasafn",
+      "title": "Skjalasafn",
+      "summary": "Skipuleggðu, skrifaðu, deildu og yfirfarðu skjöl og skrár, með fólki og fulltrúum sem vinna í þeim saman."
+    },
+    "spreadsheets": {
+      "navLabel": "Töflureiknar",
+      "title": "Töflureiknar",
+      "summary": "Búðu til, fluttu inn, breyttu og fluttu út töflureikna sem fólk og fulltrúar vinna í á sama tíma."
+    },
+    "folderSync": {
+      "navLabel": "Samstilltu skjöl við tölvuna þína",
+      "title": "Samstilltu skjöl við tölvuna þína",
+      "summary": "Geymdu afrit af skjölum teymisins þíns í möppu á tölvunni þinni, í takt í báðar áttir."
     },
     "siteAgents": {
       "navLabel": "Uppsetning vefsíðufulltrúa",

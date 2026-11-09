@@ -1,0 +1,87 @@
+{
+  "intro": "Mapju sinhronizācija glabā jūsu komandas dokumentu kopiju mapē jūsu datorā. Ja tur maināt failu, Nessie saņem izmaiņu; ja to maināt Nessie, mape seko. Izmantojiet to, lai strādātu savās parastajās lietotnēs vai lai dokumenti būtu pieejami bezsaistē.",
+  "sections": {
+    "where": {
+      "title": "Kur to atrast",
+      "items": [
+        "Datorā: lietotne <strong>Nessie Computer</strong> → <strong>Documents</strong>.",
+        "Nessie: <strong>Admin</strong> → <strong>Computers</strong> → jūsu dators → <strong>Sync</strong>.",
+        "Dokumentos ekrāna apakšā piezīme rāda <strong>Synced to</strong> jūsu datoram vai paziņo, ka sinhronizācijai nepieciešama jūsu iesaiste. Nospiediet to, lai atvērtu lapu Sync."
+      ]
+    },
+    "before": {
+      "title": "Pirms sākat",
+      "items": [
+        "Uzstādiet Nessie Computer datorā un savienojiet to ar savu kontu. Skatiet <computers>Nessie Computer iestatīšana</computers>.",
+        "Dators jāizmanto tikai jums. Sinhronizācija netiek piedāvāta datoram, ko koplieto ar komandu."
+      ]
+    },
+    "turnOn": {
+      "title": "Ieslēdziet to",
+      "steps": [
+        "Lietotnē Nessie Computer atveriet <strong>Documents</strong>.",
+        "Nospiediet <strong>Choose folder…</strong> un izvēlieties, kur jāglabā dokumenti. Nessie iesaka Nessie mapi jūsu mapē Dokumenti.",
+        "Ieslēdziet <strong>Keep a copy of</strong> jūsu komandas dokumentiem <strong>on this computer</strong>. Ja mapē jau ir faili, lietotne jautā, vai tos pievienot Nessie.",
+        "Nospiediet <strong>Allow in Nessie</strong>. Nessie atver jūsu datora lapu <strong>Sync</strong>, kurā rakstīts <strong>Waiting for you</strong>.",
+        "Izlasiet, ko nozīmē atļauja, un nospiediet <strong>Allow sync on this computer</strong>. Pirmā kopija sākas; lapā redzams <strong>Starting</strong>, tad <strong>Syncing</strong>, tad <strong>Up to date</strong>."
+      ],
+      "after": [
+        "Atļauja ļauj sinhronizācijai darboties jūsu vārdā: tā kopē katru dokumentu, ko šajā komandā varat lasīt, arī sensitīvos un ierobežotos, un ieraksta jūsu izmaiņas atpakaļ ar jūsu piekļuvi. Kopijas datorā nav šifrētas, tāpēc ikviens, kas var izmantot šo datora kontu, var tās lasīt."
+      ]
+    },
+    "what": {
+      "title": "Kas ir mapē",
+      "items": [
+        "<strong>Mapes</strong> parādās kā mapes, pa vienai katrai vietai un projektam, ko varat lasīt, un jūsu paši dokumenti atrodas zem My Documents.",
+        "<strong>Augšupielādētie faili</strong> saglabā savu sākotnējo formātu un sinhronizējas abos virzienos, ja tos varat rediģēt.",
+        "<strong>Dokumenti</strong> kļūst par Markdown (.md) failiem un sinhronizējas abos virzienos. Dokuments ar formatējumu, ko Markdown fails nevar saturēt, datorā ir tikai lasāms.",
+        "<strong>Izklājlapas</strong> kļūst par .xlsx failiem no jaunākās saglabātās versijas un datorā ir tikai lasāmas. Rediģējiet tās Nessie."
+      ],
+      "after": [
+        "Nekopē: aģentu paši dokumenti, dokumenti, kas kopīgoti ar jums pa vienam, arhivētie dokumenti, saites un saīsnes, un faili, kas lielāki par 5 GB. Jaunā izklājlapa parādās, tiklīdz tiek saglabāta tās pirmā versija."
+      ]
+    },
+    "decide": {
+      "title": "Kad sinhronizācijai vajadzīga jūsu iesaiste",
+      "text": [
+        "Sinhronizācija lielāko daļu lietu nokārto pati. Kad tā nevar, lapā Sync rakstīts <strong>Needs you</strong>, un piezīme dokumentos norāda, ka sinhronizācijai vajadzīga jūsu iesaiste."
+      ],
+      "items": [
+        "<strong>Needs your decision</strong> — fails ir mainīts vienlaikus abās vietās. Abas versijas tiek saglabātas. Nospiediet <strong>Keep mine</strong>, <strong>Keep Nessie’s</strong> vai <strong>Open document</strong>, lai vispirms apskatītu.",
+        "<strong>Deletions waiting for you</strong> — datorā vienlaikus dzēsts liels failu skaits. Nessie tos glabā, līdz izvēlaties <strong>Put the files back</strong> vai <strong>Delete in Nessie too</strong>.",
+        "<strong>Notes from sync</strong> — ko sinhronizācija nokārtoja pati, piemēram, rediģējums failā tikai lasīšanai, kura kopija saglabāta blakus. Kad esat to izlasījis, nospiediet <strong>Dismiss</strong>."
+      ],
+      "after": [
+        "Nessie Computer ir savs saraksts <strong>Files to check</strong> tiem pašiem lēmumiem, un failus, ko sinhronizācija noņēmusi, tur glabā sadaļā <strong>Deleted files</strong> 30 dienas."
+      ]
+    },
+    "stop": {
+      "title": "Apturiet vai izslēdziet",
+      "items": [
+        "<strong>Pause</strong> aptur visu pārvietošanos starp Nessie un datoru, līdz nospiežat <strong>Resume</strong>.",
+        "<strong>Turn off</strong> aptur sinhronizāciju. Faili, kas jau ir datorā, paliek tur; nekas netiek dzēsts."
+      ]
+    },
+    "words": {
+      "title": "Ko nozīmē vārdi",
+      "items": [
+        "<strong>Up to date</strong> — mape atbilst Nessie.",
+        "<strong>Syncing</strong> — faili tiek atjaunoti.",
+        "<strong>Needs you</strong> — kaut kas gaida jūsu lēmumu.",
+        "<strong>Paused</strong> — jūs to apturējāt.",
+        "<strong>Stopped</strong> — sinhronizācija vairs nevar darboties jūsu vārdā, piemēram, tāpēc, ka mainījusies jūsu piekļuve. Nospiediet <strong>Allow again</strong>.",
+        "<strong>Offline</strong> — dators nav savienots. Izmaiņas gaida abās pusēs.",
+        "<strong>Folder missing</strong> vai <strong>Disk full</strong> — salabojiet to datorā, un sinhronizācija turpinās."
+      ]
+    },
+    "good": {
+      "title": "Noderīga informācija",
+      "items": [
+        "Sinhronizācija aptver vienu komandu vienlaikus un visu, ko tajā varat lasīt. Atsevišķas mapes izvēlēties nevar.",
+        "Failus sinhronizētajā mapē nevar pārvietot starp vietām. Pārvietojiet tos Nessie.",
+        "Organizācijas īpašnieki un administratori var redzēt, ka dators sinhronizējas, un to izslēgt, bet nekad neredz failu nosaukumus.",
+        "Visu pārējo par dokumentiem skatiet sadaļā <documents>Dokumenti</documents>."
+      ]
+    }
+  }
+}

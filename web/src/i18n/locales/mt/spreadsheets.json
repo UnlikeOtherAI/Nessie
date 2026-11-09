@@ -1,0 +1,94 @@
+{
+  "intro": "Il-fuljetti f’Nessie jinsabu f’Documents, flimkien ma’ kull ħaġa oħra li t-tim tiegħek jikteb. Diversi persuni u aġenti jistgħu jaħdmu fl-istess fuljett fl-istess ħin, kull bidla tidher hekk kif issir, u l-verżjonijiet jinħażnu għalik, allura żball qatt ma jibqa’ finali.",
+  "sections": {
+    "find": {
+      "title": "Fejn issibu",
+      "items": [
+        "Iftaħ <strong>Docs</strong> fil-lista tax-xellug, mur f’folder u iftaħ fuljett. Il-fuljetti għandhom ikona ta’ griglja.",
+        "F’proġett, iftaħ <strong>Docs</strong> fil-menu tal-proġett.",
+        "Il-barra fil-qiegħ ta’ fuljett miftuħ fiha l-azzjonijiet tiegħu: sort, filter, find, <strong>Save version</strong>, <strong>History</strong>, <strong>Export</strong> u <strong>Fullscreen</strong>."
+      ]
+    },
+    "create": {
+      "title": "Oħloq fuljett",
+      "steps": [
+        "Iftaħ il-folder fejn għandu jmur.",
+        "Agħfas <strong>New</strong> → <strong>Spreadsheet</strong>.",
+        "Ikteb <strong>Title</strong> u agħfas <strong>Create</strong>. Il-griglja vojta tinfetaħ."
+      ]
+    },
+    "import": {
+      "title": "Ġib fajl ta’ Excel jew CSV",
+      "steps": [
+        "Iftaħ il-folder u agħżel <strong>New</strong> → <strong>Upload…</strong>, jew iġbed il-fajl fuq il-folder.",
+        "Agħżel fajl .xlsx, .csv jew .tsv. Isir fuljett li tista’ teditja hawn.",
+        "Aqra n-nota meta jispiċċa l-import: <strong>Imported with nothing dropped.</strong>, jew lista ta’ kull ħaġa li din il-verżjoni ma tistax iżżommha."
+      ],
+      "after": [
+        "Fajls .xls qodma ma jistgħux jiġu importati. Iftaħhom f’Excel, salvahom bħala .xlsx u gegħlu dak."
+      ]
+    },
+    "edit": {
+      "title": "Ħidma fil-griglja",
+      "items": [
+        "<strong>Formulae u formattjar.</strong> Formulae, formati tan-numri, fonts, kuluri, bordrijiet, ringieli u kolonni iffriżati, u diversi folji f’fuljett wieħed, kollha jaħdmu. <strong>Format</strong> juri jew jaħbi t-toolbar tal-formattjar.",
+        "<strong>Sort.</strong> Agħżel firxa u agħfas <strong>Sort…</strong>. Ittella’ skont kolonna waħda jew aktar, u immarka <strong>Data has header row</strong> biex l-intestaturi jibqgħu fuq.",
+        "<strong>Filter.</strong> <strong>Filter</strong> iżid filtru ma’ kull kolonna. Iffiltra skont il-valuri li timmarka, jew skont kundizzjoni bħal <strong>Greater than</strong> jew <strong>Text contains</strong>. Il-linja ta’ fuq il-griglja telenka l-filtri li qed jintużaw; <strong>Clear all</strong> ineħħihom.",
+        "<strong>Find &amp; replace.</strong> Fittex f’dan il-folju, fil-folji kollha jew f’firxa, bl-għażliet li taqbel il-kbir u z-zgħir tal-ittri, li taqbel iċ-ċelloli sħaħ, li tfittex ġewwa formulae jew li tuża regular expressions.",
+        "<strong>Fullscreen.</strong> Timla t-tieqa bil-griglja."
+      ]
+    },
+    "together": {
+      "title": "Ħadmu flimkien",
+      "text": [
+        "Kulħadd li għandu l-fuljett miftuħ jara l-bidliet ta’ xulxin hekk kif isiru, u jara min qiegħed fih fil-quċċata. Jekk il-konnessjoni tiegħek taqa’, tista’ tkompli tikteb: il-bidliet tiegħek jistennew u jintbagħtu meta terġa’ tkun online."
+      ]
+    },
+    "versions": {
+      "title": "Verżjonijiet u mmorru lura",
+      "text": [
+        "Fuljett m’għandux abbozz u m’għandux Publish: dak li tikteb jinħażen minnufih. Il-verżjonijiet huma r-rete tas-sigurtà tiegħek."
+      ],
+      "items": [
+        "<strong>Save version</strong> jsalva verżjoni b’isem li tista’ terġa’ lura għaliha.",
+        "Nessie jieħu wkoll verżjoni waħdu qabel xi ħaġa distruttiva, bħat-tħassir ta’ ringieli, wara ftit minuti kwieti, u kull 200 editjar. Banner jgħid x’ġara u min għamlu, b’<strong>Restore</strong> ħdejh.",
+        "<strong>History</strong> jelenka l-verżjonijiet. Niżżel kwalunkwe waħda bħala .xlsx, jew erġa’ tpoġġi waħda; l-istat attwali jinħażen l-ewwel bħala verżjoni, allura r-restawr qatt ma jitlef xejn."
+      ]
+    },
+    "export": {
+      "title": "Niżżilha",
+      "steps": [
+        "Agħfas <strong>Export</strong>.",
+        "Agħżel <strong>Excel workbook (.xlsx) — every sheet</strong>, jew <strong>CSV (.csv) — one sheet, values as displayed</strong> u l-folju.",
+        "Agħfas <strong>Download</strong>."
+      ],
+      "after": [
+        "Ringieli li filtru jaħbi jibqgħu moħbija fil-fajl, iżda l-filtru nnifsu ma jinħażinx."
+      ]
+    },
+    "agents": {
+      "title": "Aġenti f’fuljetti",
+      "text": [
+        "Staqsi lil aġent f’konverżazzjoni biex jimla, jnaddaf jew jiċċekkja fuljett. Jaħdem fl-istess fuljett ħaj li għandek miftuħ, allura tara ċ-ċelloli jinbidlu. Il-bidliet ta’ aġent ma jinżammux għall-approvazzjoni: il-verżjonijiet awtomatiċi huma li jippermettulek tħassrhom, u l-banner jgħidlek liema aġent għamel x’."
+      ]
+    },
+    "good": {
+      "title": "Xi affarijiet utli",
+      "items": [
+        "Ċelloli magħquda minn fajl importat jinżammu fil-fajl iżda ma jidhrux bħala magħquda. Validazzjoni tad-dejta, kummenti fuq iċ-ċelloli, graffiċi, stampi u pivot tables għadhom mhux appoġġjati.",
+        "Fuljett isegwi l-aċċess tal-folder li jinsab fih, bħal kull dokument ieħor. Ara <documents>Min jista’ jara x’</documents>.",
+        "Bidla għal fuljett ma tqajjimx aġent li josserva l-folder għal bidliet."
+      ]
+    }
+  },
+  "figures": {
+    "grid": {
+      "alt": "Fuljett b’filtru fuq il-kolonna Owner, banner ta’ verżjoni awtomatika, it-toolbar tal-formattjar u l-barra tal-azzjonijiet.",
+      "caption": "Filtru f’użu, u l-banner għall-verżjoni li Nessie ħadet qabel aġent ħassar ringieli."
+    },
+    "phone": {
+      "alt": "L-istess fuljett fuq it-telefon.",
+      "caption": "Il-fuljetti jaħdmu wkoll fuq it-telefowns."
+    }
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "intro": "Sinkronisasi folder menyimpan salinan dokumen tim Anda di sebuah folder di komputer Anda sendiri. Ubah berkas di sana dan Nessie menerima perubahannya; ubah di Nessie dan folder akan mengikutinya. Gunakan untuk bekerja di aplikasi yang biasa Anda pakai, atau untuk menyimpan dokumen Anda agar tetap bisa dibuka saat luring.",
+  "sections": {
+    "where": {
+      "title": "Di mana menemukannya",
+      "items": [
+        "Di komputer Anda: aplikasi <strong>Nessie Computer</strong> → <strong>Documents</strong>.",
+        "Di Nessie: <strong>Admin</strong> → <strong>Computers</strong> → komputer Anda → <strong>Sync</strong>.",
+        "Di Dokumen, catatan di bagian bawah layar menyebutkan <strong>Synced to</strong> komputer Anda, atau bahwa sinkronisasi membutuhkan Anda. Tekan catatan itu untuk membuka halaman Sync."
+      ]
+    },
+    "before": {
+      "title": "Sebelum mulai",
+      "items": [
+        "Pasang Nessie Computer di komputer dan hubungkan ke akun Anda. Lihat <computers>Siapkan Nessie Computer</computers>.",
+        "Komputer harus milik Anda sendiri. Sinkronisasi tidak ditawarkan pada komputer yang dibagikan dengan tim."
+      ]
+    },
+    "turnOn": {
+      "title": "Menyalakannya",
+      "steps": [
+        "Di Nessie Computer, buka <strong>Documents</strong>.",
+        "Tekan <strong>Choose folder…</strong> dan pilih tempat dokumen seharusnya berada. Nessie menyarankan sebuah folder Nessie di dalam folder Documents Anda.",
+        "Nyalakan <strong>Keep a copy of</strong> dokumen tim Anda <strong>on this computer</strong>. Jika folder itu sudah berisi berkas, aplikasi akan menanyakan apakah berkas tersebut ditambahkan ke Nessie.",
+        "Tekan <strong>Allow in Nessie</strong>. Nessie membuka halaman <strong>Sync</strong> komputer Anda, yang menampilkan <strong>Waiting for you</strong>.",
+        "Baca arti mengizinkannya, lalu tekan <strong>Allow sync on this computer</strong>. Salinan pertama dimulai; halaman menampilkan <strong>Starting</strong>, lalu <strong>Syncing</strong>, lalu <strong>Up to date</strong>."
+      ],
+      "after": [
+        "Mengizinkan membuat sinkronisasi bertindak atas nama Anda: ia menyalin setiap dokumen yang dapat Anda baca dalam tim ini, termasuk yang sensitif dan terbatas, dan menulis kembali perubahan Anda dengan akses Anda. Salinan di komputer tidak terenkripsi, jadi siapa pun yang dapat memakai akun komputer itu dapat membacanya."
+      ]
+    },
+    "what": {
+      "title": "Isi folder",
+      "items": [
+        "<strong>Folder</strong> muncul sebagai folder, satu untuk setiap ruang bersama dan proyek yang dapat Anda baca, dengan dokumen Anda sendiri di bawah My Documents.",
+        "<strong>Berkas yang diunggah</strong> mempertahankan format aslinya, dan tersinkron dua arah jika Anda dapat menyuntingnya.",
+        "<strong>Dokumen</strong> menjadi berkas Markdown (.md) dan tersinkron dua arah. Dokumen dengan format yang tidak dapat ditampung berkas Markdown bersifat hanya-baca di komputer.",
+        "<strong>Lembar kerja</strong> menjadi berkas .xlsx dari versi tersimpan terbarunya, dan bersifat hanya-baca di komputer. Sunting di Nessie."
+      ],
+      "after": [
+        "Tidak disalin: dokumen milik agen, dokumen yang dibagikan kepada Anda satu per satu, dokumen yang diarsipkan, tautan dan pintasan, serta berkas di atas 5 GB. Lembar kerja yang baru dibuat muncul setelah versi pertamanya disimpan."
+      ]
+    },
+    "decide": {
+      "title": "Kapan sinkronisasi membutuhkan Anda",
+      "text": [
+        "Sinkronisasi menyelesaikan sebagian besar hal dengan sendirinya. Jika tidak bisa, halaman Sync menampilkan <strong>Needs you</strong> dan catatan di Documents menyebutkan bahwa sinkronisasi membutuhkan Anda."
+      ],
+      "items": [
+        "<strong>Needs your decision</strong> — sebuah berkas berubah di kedua tempat sekaligus. Kedua versinya disimpan. Tekan <strong>Keep mine</strong>, <strong>Keep Nessie’s</strong>, atau <strong>Open document</strong> untuk melihat dulu.",
+        "<strong>Deletions waiting for you</strong> — banyak berkas dihapus di komputer sekaligus. Nessie menyimpannya sampai Anda memilih <strong>Put the files back</strong> atau <strong>Delete in Nessie too</strong>.",
+        "<strong>Notes from sync</strong> — hal-hal yang diselesaikan sinkronisasi dengan sendirinya, misalnya suntingan pada berkas hanya-baca yang disimpan di sebelahnya. Tekan <strong>Dismiss</strong> setelah Anda membacanya."
+      ],
+      "after": [
+        "Nessie Computer memiliki daftar <strong>Files to check</strong> sendiri untuk keputusan yang sama, dan menyimpan berkas yang dihapus sinkronisasi di bawah <strong>Deleted files</strong> selama 30 hari."
+      ]
+    },
+    "stop": {
+      "title": "Jeda atau matikan",
+      "items": [
+        "<strong>Pause</strong> menghentikan semua pergerakan antara Nessie dan komputer sampai Anda menekan <strong>Resume</strong>.",
+        "<strong>Turn off</strong> menghentikan sinkronisasi. Berkas yang sudah ada di komputer tetap di sana; tidak ada yang dihapus."
+      ]
+    },
+    "words": {
+      "title": "Arti kata-katanya",
+      "items": [
+        "<strong>Up to date</strong> — folder cocok dengan Nessie.",
+        "<strong>Syncing</strong> — berkas sedang diperbarui.",
+        "<strong>Needs you</strong> — ada yang menunggu keputusan Anda.",
+        "<strong>Paused</strong> — Anda yang menjedanya.",
+        "<strong>Stopped</strong> — sinkronisasi tidak lagi dapat bertindak atas nama Anda, misalnya karena akses Anda berubah. Tekan <strong>Allow again</strong>.",
+        "<strong>Offline</strong> — komputer tidak terhubung. Perubahan menunggu di kedua sisi.",
+        "<strong>Folder missing</strong> atau <strong>Disk full</strong> — perbaiki di komputer dan sinkronisasi akan berjalan lagi."
+      ]
+    },
+    "good": {
+      "title": "Perlu diketahui",
+      "items": [
+        "Sinkronisasi mencakup satu tim dalam satu waktu, dan semua yang dapat Anda baca di dalamnya. Anda tidak dapat memilih folder tertentu saja.",
+        "Berkas tidak dapat dipindahkan antar ruang bersama di folder yang disinkronkan. Pindahkan di Nessie sebagai gantinya.",
+        "Pemilik dan admin organisasi dapat melihat bahwa sebuah komputer tersinkronisasi dan mematikannya, tetapi tidak pernah melihat nama berkasnya.",
+        "Untuk hal lain tentang dokumen, lihat <documents>Dokumen</documents>."
+      ]
+    }
+  }
+}

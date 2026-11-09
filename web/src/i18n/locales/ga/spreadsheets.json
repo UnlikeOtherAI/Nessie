@@ -1,0 +1,94 @@
+{
+  "intro": "Maireann scarbhileoga i Nessie i Documents, in aice le gach rud eile a scríobhann do fhoireann. Is féidir le roinnt daoine agus gníomhairí oibriú sa scarbhileog chéanna ag an am céanna, bíonn gach athrú beo, agus déantar leaganacha duit ionas nach mbíonn aon bhotún buan.",
+  "sections": {
+    "find": {
+      "title": "Cá bhfaighidh tú é",
+      "items": [
+        "Oscail <strong>Docs</strong> sa cholún ar thaobh na láimhe clé, téigh go fillteán agus oscail scarbhileog. Tá deilbhín eangach ar scarbhileoga.",
+        "I dtionscadal, oscail <strong>Docs</strong> sa roghchlár tionscadail.",
+        "Coinníonn barra ag bun scarbhileoige oscailte a gníomhartha: sórtáil, scagaire, cuardach, <strong>Save version</strong>, <strong>History</strong>, <strong>Export</strong> agus <strong>Fullscreen</strong>."
+      ]
+    },
+    "create": {
+      "title": "Cruthaigh scarbhileog",
+      "steps": [
+        "Oscail an fillteán ina gcaithfear í a chur.",
+        "Brúigh <strong>New</strong> → <strong>Spreadsheet</strong>.",
+        "Clóscríobh <strong>Title</strong> agus brúigh <strong>Create</strong>. Osclaítear an eangach fholamh."
+      ]
+    },
+    "import": {
+      "title": "Tabhair isteach comhad Excel nó CSV",
+      "steps": [
+        "Oscail an fillteán agus roghnaigh <strong>New</strong> → <strong>Upload…</strong>, nó tarraing an comhad ar an bhfillteán.",
+        "Roghnaigh comhad .xlsx, .csv nó .tsv. Athraíonn sé ina scarbhileog is féidir leat a chur in eagar anseo.",
+        "Léigh an nóta nuair a bhíonn an iompórtáil críochnaithe: <strong>Imported with nothing dropped.</strong>, nó liosta de rud ar bith nach féidir leis an leagan seo a iompar."
+      ],
+      "after": [
+        "Ní féidir comhaid .xls shean a iompórtáil. Oscail in Excel iad, sábháil mar .xlsx iad agus uaslódáil an comhad sin."
+      ]
+    },
+    "edit": {
+      "title": "Oibrigh sa eangach",
+      "items": [
+        "<strong>Foirmlí agus formáidiú.</strong> Oibríonn foirmlí, formáidí uimhreacha, clónna, dathanna, imeall, sraitheanna agus colúin reoite, agus roinnt sraithe i scarbhileog amháin. Taispeánann nó folaíonn <strong>Format</strong> barra an fhormáidithe.",
+        "<strong>Sort.</strong> Roghnaigh raon agus brúigh <strong>Sort…</strong>. Sórtáil de réir colún amháin nó níos mó, agus cuir tic le <strong>Data has header row</strong> chun na ceannteidil a choinneáil ag barr an liosta.",
+        "<strong>Filter.</strong> Cuireann <strong>Filter</strong> scagaire le gach colún. Scag de réir na luachanna a dtarraingíonn tú tic orthu, nó de réir coinníll mar <strong>Greater than</strong> nó <strong>Text contains</strong>. Liostaíonn an stiall os cionn na heangaí na scagairí in úsáid; baineann <strong>Clear all</strong> iad go léir.",
+        "<strong>Find &amp; replace.</strong> Cuardaigh an scarbhileog seo, gach scarbhileog nó raon, le roghanna chun cás a mheaitseáil, cealla iomlána a mheaitseáil, istigh i bhfoirmlí a chuardach nó léirchuntais a úsáid.",
+        "<strong>Fullscreen.</strong> Líonann sé an fhuinneog leis an eangach."
+      ]
+    },
+    "together": {
+      "title": "Oibrigh le chéile ann",
+      "text": [
+        "Feiceann gach duine a bhfuil an scarbhileog oscailte aige athruithe a chéile agus iad ag tarlú, agus feiceann siad cé atá ann ag barr an scáileáin. Má bhriseann do nasc, is féidir leat leanúint de do chlóscríobh: fanann d’eagarthóireachtaí agus seoltar iad nuair a bheidh tú ar líne arís."
+      ]
+    },
+    "versions": {
+      "title": "Leaganacha agus filleadh",
+      "text": [
+        "Níl dréacht ná Publish ag scarbhileog: sábháiltear cad a chlóscríobhann tú láithreach. Is iad na leaganacha do líon sábhálteachta."
+      ],
+      "items": [
+        "<strong>Save version</strong> sábhálann leagan ainmnithe ar féidir leat filleadh air.",
+        "Glacann Nessie leagan leis féin freisin sula ndéantar aon rud millteach, mar shampla sraitheanna a scriosadh, tar éis cúpla nóiméad ciúin, agus gach 200 eagarthóireacht. Luann meirge cad a tharla agus cé a rinne é, agus tá <strong>Restore</strong> in aice leis.",
+        "<strong>History</strong> liostaíonn na leaganacha. Íoslódáil aon cheann acu mar .xlsx, nó cuir ceann acu ar ais; sábháiltear an staid reatha mar leagan ar dtús, mar sin ní chailltear rud ar bith ag filleadh."
+      ]
+    },
+    "export": {
+      "title": "Íoslódáil é",
+      "steps": [
+        "Brúigh <strong>Export</strong>.",
+        "Roghnaigh <strong>Excel workbook (.xlsx) — every sheet</strong>, nó <strong>CSV (.csv) — one sheet, values as displayed</strong> agus an scarbhileog.",
+        "Brúigh <strong>Download</strong>."
+      ],
+      "after": [
+        "Fanann sraitheanna a fholaíonn scagaire folaithe sa chomhad, ach ní shábhálfar an scagaire féin."
+      ]
+    },
+    "agents": {
+      "title": "Gníomhairí i scarbhileoga",
+      "text": [
+        "Iarr ar ghníomhaire i gcomhrá scarbhileog a líonadh, a ghlanadh nó a sheiceáil. Oibríonn sé sa scarbhileog bheo chéanna atá oscailte agat, mar sin feiceann tú na cealla ag athrú. Ní choinnítear eagarthóireachtaí gníomhaire le haghaidh ceadaithe: is iad na leaganacha uathoibríocha a ligeann duit iad a aisiompú, agus insíonn an mheirge duit cén gníomhaire a rinne cad."
+      ]
+    },
+    "good": {
+      "title": "Rud le bheith ar an eolas",
+      "items": [
+        "Coinnítear cealla cumaisc ó chomhad iompórtáilte sa chomhad ach ní thaispeántar mar chumaisc iad. Níl tacaíocht fós le bailíochtú sonraí, nótaí cille, cairteanna, íomhánna ná táblaí pibhóide.",
+        "Leanann scarbhileog rochtain an fhillteáin ina bhfuil sí, mar aon cháipéis eile. Féach <documents>Cé a fheiceann cad</documents>.",
+        "Ní dhúisíonn athrú ar scarbhileog gníomhaire a bhreathnaíonn ar an bhfillteán le haghaidh athruithe."
+      ]
+    }
+  },
+  "figures": {
+    "grid": {
+      "alt": "Scarbhileog le scagaire ar cholún Owner, meirge leagan uathoibríoch, barra an fhormáidithe agus an barra gníomhartha.",
+      "caption": "Scagaire in úsáid, agus an mheirge do leagan a thóg Nessie sula scrios gníomhaire sraitheanna."
+    },
+    "phone": {
+      "alt": "An scarbhileog chéanna ar ghuthán.",
+      "caption": "Oibríonn scarbhileoga ar ghutháin freisin."
+    }
+  }
+}

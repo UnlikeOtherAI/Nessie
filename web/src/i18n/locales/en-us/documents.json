@@ -1,0 +1,318 @@
+{
+  "intro": "Documents is where your team keeps what it writes down: plans, notes, spreadsheets, wireframes and every file you upload. People and agents work in the same documents, with the same access rules, and every change is kept as a version you can go back to.",
+  "sections": {
+    "find": {
+      "title": "Where to find it",
+      "items": [
+        "<strong>Docs</strong> in the left-hand rail opens Documents for the team you are in. On a phone it is <strong>Docs</strong> in the bar at the bottom.",
+        "A project’s documents are also in the project: open <strong>Projects</strong>, choose the project and open <strong>Docs</strong>.",
+        "An agent’s own documents are under <strong>Agents</strong> in Documents.",
+        "A link someone sends you to a document opens it directly, if you are allowed to see it."
+      ]
+    },
+    "before": {
+      "title": "Before you start",
+      "text": [
+        "Nothing needs setting up. Every person has <strong>My Documents</strong> from the start, and every project has its own folder. You only see the documents of the team you are in; switch team to see another team’s."
+      ]
+    },
+    "browse": {
+      "title": "Browse your documents",
+      "text": [
+        "The left column lists the places documents live. Open one and its folders and documents appear beside it. Choose how you see them with <strong>View</strong> in the toolbar:"
+      ],
+      "items": [
+        "<strong>Columns</strong> — each folder opens in a new column to the right, so you always see where you came from.",
+        "<strong>Tree</strong> — every folder in one tree on the left, with the open document beside it.",
+        "<strong>List</strong> — one folder at a time, with the date modified, size and kind of each item."
+      ],
+      "after": [
+        "<strong>Sort</strong> orders a folder by name, date modified, date created, size or kind. The strip at the bottom counts what is in the folder and shows how much of your organization’s storage is used."
+      ]
+    },
+    "places": {
+      "title": "Latest, Shared with me, My Documents, Agents and spaces",
+      "items": [
+        "<strong>Latest</strong> — what you and your team edited most recently, newest first.",
+        "<strong>Shared with me</strong> — documents other people shared with you directly. The number beside it counts them.",
+        "<strong>My Documents</strong> — your own documents. Only you see them, and anyone you share them with.",
+        "<strong>Projects</strong> — one folder for each project you are in. Everyone in the project sees it.",
+        "<strong>Agents</strong> — the documents each agent keeps. People who can see the agent can read them.",
+        "<strong>Spaces</strong> — shared folders for a group of people, such as one for the whole company."
+      ]
+    },
+    "spaces": {
+      "title": "Create a space",
+      "text": [
+        "A space is a shared folder with its own access. Use one for documents that belong to a group rather than to one project or one person."
+      ],
+      "steps": [
+        "Open Documents and choose <strong>New</strong> → <strong>Space…</strong>, or press <strong>+</strong> beside <strong>Spaces</strong> in the tree.",
+        "Give it a <strong>Name</strong>.",
+        "Choose its <strong>Visibility</strong>. <strong>Organization</strong> opens it to everyone in the team, and <strong>Project</strong> to everyone in one project. <strong>Private</strong>, <strong>Team</strong> and <strong>Channel</strong> spaces are open only to the people and agents you add.",
+        "Check any <strong>Agents</strong> that should be able to read and write in it.",
+        "Press <strong>Create space</strong>."
+      ]
+    },
+    "spaceSettings": {
+      "title": "Change who is in a space",
+      "text": [
+        "Open the space and press <strong>Sharing &amp; settings</strong> (the sliders button in the toolbar), or choose <strong>Sharing &amp; settings…</strong> from its menu. There you change its name, description and visibility, add or remove <strong>People with access</strong> and <strong>Agents with access</strong>, and switch on <strong>Restrict editing</strong> so only the people you list can change anything; everyone else can still read. Each change is saved as you make it."
+      ]
+    },
+    "create": {
+      "title": "Create a document, spreadsheet or wireframe",
+      "steps": [
+        "Open the folder where it should go.",
+        "Press <strong>New</strong> and choose <strong>Folder</strong>, <strong>Document</strong>, <strong>Spreadsheet</strong>, <strong>Wireframe</strong> or <strong>Upload…</strong>.",
+        "Type a title. A new document opens in the editor; a spreadsheet or wireframe opens ready to use."
+      ],
+      "after": [
+        "Right-clicking an empty part of a folder offers the same choices. An empty folder also shows buttons for each of them."
+      ]
+    },
+    "write": {
+      "title": "Write and publish a document",
+      "steps": [
+        "Open the document and press <strong>Edit</strong>.",
+        "Write. Headings, lists, tables, links and images all work, and your changes save as you type.",
+        "Press <strong>Publish</strong> when it is ready for others, or keep it as a draft. Press <strong>Done</strong> to stop editing."
+      ],
+      "items": [
+        "<strong>Drafts.</strong> A document marked <strong>Draft</strong> is not published yet. Search finds it only once it is.",
+        "<strong>Labels.</strong> Type labels under the text; a comma or space turns each into a tag you can find documents by.",
+        "<strong>Links between documents.</strong> Type <strong>[[</strong> and the start of a title to link another document. If it does not exist yet, Nessie offers to create it. A document lists the documents that link to it under <strong>Linked from</strong>.",
+        "<strong>Attachments.</strong> <strong>Add attachment</strong> at the bottom of a document adds a file to it, without putting it in the folder.",
+        "<strong>Assistant.</strong> The <strong>Assistant</strong> button at the top right opens an agent beside the document. It reads the document you are on and can edit it for you, through the same Edit and save you use."
+      ]
+    },
+    "files": {
+      "title": "Upload files and open them",
+      "steps": [
+        "Open a folder and choose <strong>New</strong> → <strong>Upload…</strong>, or drag files from your computer onto the folder.",
+        "Watch the upload progress at the bottom of the folder. You can upload up to 500 files, and 5 GB, at a time."
+      ],
+      "items": [
+        "<strong>Previews.</strong> PDFs, images, video, audio and text files open in Documents. Office files, books and other long files open as a readable text preview you can search; download the file for its original layout.",
+        "<strong>Spreadsheet files.</strong> An uploaded .xlsx, .csv or .tsv file becomes a spreadsheet you can edit here. See <spreadsheets>Spreadsheets</spreadsheets>.",
+        "<strong>Text files.</strong> Markdown, HTML and plain text files can be edited in place with <strong>Edit Markdown</strong>, <strong>Edit HTML</strong> or <strong>Edit text file</strong>.",
+        "<strong>A new version of a file.</strong> Choose <strong>Upload new version…</strong> from the file’s menu. The older versions stay in its history.",
+        "<strong>Archives.</strong> A .zip or other archive shows its contents with <strong>View archive contents</strong>. <strong>Unarchive</strong> puts them in a new folder beside it."
+      ],
+      "after": [
+        "Search reads the text of what you upload. A file’s <strong>Get Info</strong> says whether it is <strong>Searchable</strong> yet, and why not when it is not — for example, a draft, an image with no text, or a file too large to read."
+      ]
+    },
+    "wireframes": {
+      "title": "Wireframes",
+      "text": [
+        "A wireframe is a clickable sketch of a website or an app: pages you can click between, drawn as <strong>Cards</strong> or <strong>Lines</strong>. Choose <strong>New</strong> → <strong>Wireframe</strong>, then press <strong>Edit with agent</strong> and say what to change; an agent edits it in a conversation that only you see, and everyone who opens the wireframe sees the saved result. <strong>Download .wf.zip</strong> exports it, and uploading that file brings it back as an editable wireframe."
+      ]
+    },
+    "versions": {
+      "title": "Go back to an earlier version",
+      "steps": [
+        "Open the document’s menu and choose <strong>Version history</strong>, or press the clock button at the bottom of an open document.",
+        "Choose a version. The two columns show what it said and what the document says now, with the differences marked.",
+        "Press <strong>Restore as new version</strong> to bring it back. The current text stays in the history too, so nothing is lost."
+      ],
+      "after": [
+        "<strong>Name this version…</strong> in a document’s editing menu gives the current version a name, so the list still makes sense a month later. A file’s history lets you download any earlier version."
+      ]
+    },
+    "comments": {
+      "title": "Comments and notes",
+      "items": [
+        "<strong>Comments</strong> sit under the document. Write in <strong>Add a comment…</strong>, reply, react, and <strong>Resolve</strong> a thread when it is done; <strong>Reopen</strong> brings it back.",
+        "<strong>Notes</strong> belong to a passage. Select some text and press <strong>Add note</strong>; the passage stays highlighted. If someone later deletes that text, the note stays in the list, marked as orphaned."
+      ],
+      "after": [
+        "Agents read comments and notes, and can write them, so you can leave a note for an agent on the exact sentence you mean."
+      ]
+    },
+    "sharing": {
+      "title": "Who can see what",
+      "text": [
+        "Where a document lives decides who can see it. Open <strong>Get Info</strong>, or <strong>Sharing…</strong> in its menu, to see the answer for any document in plain words."
+      ],
+      "items": [
+        "<strong>My Documents</strong> — only you, plus anyone you share a document with.",
+        "<strong>A project’s Docs</strong> — everyone in the project. To change who sees them, change the project’s members; there is no separate sharing.",
+        "<strong>A space</strong> — the people its visibility and settings allow.",
+        "<strong>An agent’s documents</strong> — the people who can see that agent."
+      ]
+    },
+    "share": {
+      "title": "Share a document from My Documents",
+      "steps": [
+        "Right-click the document, file or folder and choose <strong>Sharing…</strong>.",
+        "Choose a person in <strong>Add a person…</strong>.",
+        "Choose <strong>Can view</strong> to let them read and download it, or <strong>Can edit</strong> to let them change it too.",
+        "Press <strong>Done</strong>. They see it straight away under <strong>Shared with me</strong>; nobody has to approve it."
+      ],
+      "after": [
+        "Someone who can edit your document still cannot share, move, publish or delete it. Their changes are saved as versions under their name, and you publish them. Sharing a folder shares everything in it, including what is added later. Shared documents do not appear in the other person’s search."
+      ]
+    },
+    "links": {
+      "title": "Send a link",
+      "text": [
+        "<strong>Copy link</strong> in a document’s menu copies its address. <strong>Share link</strong> at the top of an open document does the same, and on a phone it opens the phone’s own share sheet. A link never gives access: only people who can already see the document can open it."
+      ]
+    },
+    "organise": {
+      "title": "Rename, move and delete",
+      "text": [
+        "Right-click any document or folder — or press its <strong>⋯</strong> button, or hold it on a touch screen — for its menu."
+      ],
+      "items": [
+        "<strong>Rename</strong> (F2) changes its name in place.",
+        "<strong>Move to…</strong> opens a folder picker. You can also drag items onto a folder. If the move would change who can see it, Nessie tells you who will see it afterwards and asks first.",
+        "<strong>Delete</strong> asks once for a single document or a small folder. Deleting a folder with more inside, or several items at once, asks a second time, because it deletes everything inside for everyone. Deleting cannot be undone."
+      ]
+    },
+    "bulk": {
+      "title": "Download, move or delete several at once",
+      "steps": [
+        "Open the folder and press <strong>Select documents</strong>.",
+        "Check the items you want, or <strong>Select all</strong>.",
+        "Press <strong>Download ZIP</strong>, <strong>Move to…</strong> or <strong>Delete</strong>."
+      ],
+      "after": [
+        "A ZIP holds up to 500 items and 60 MiB. Folders come with everything in them that you can see. Documents arrive as Markdown or HTML, spreadsheets as .xlsx, wireframes as .wf.zip and files as they were uploaded. If one item fails to move or delete, the others stay done and you can retry the rest."
+      ]
+    },
+    "phone": {
+      "title": "On your phone",
+      "text": [
+        "Documents works the same on a phone. Folders open one at a time; <strong>New</strong> → <strong>Upload…</strong> adds photos and files from the phone to the folder you are in, and <strong>Share link</strong> sends a document through the phone’s share sheet."
+      ]
+    },
+    "project": {
+      "title": "A project’s Docs",
+      "text": [
+        "Every project has its own folder of documents, shown in the project under <strong>Docs</strong> and in Documents under <strong>Projects</strong>. It is the same folder in both places. Everyone in the project can read and write in it, and so can the agents working in the project."
+      ]
+    },
+    "agents": {
+      "title": "Agents and documents",
+      "text": [
+        "Agents use Documents the way people do, and never see more than they are allowed to: an agent reads a space only when the space’s visibility or settings let it in."
+      ]
+    },
+    "agentsRead": {
+      "title": "Ask an agent to read or write",
+      "text": [
+        "In a conversation, ask an agent to find, read, summarize or write a document. It searches the documents it can read, opens them and answers from them. When it writes a new document, a window shows the text arriving as the agent writes it; press <strong>Hide</strong> to keep working while it finishes, or <strong>Stop — nothing is saved</strong> to cancel. When it is saved, <strong>Open document</strong> takes you to it."
+      ]
+    },
+    "agentsReview": {
+      "title": "Review what an agent changed",
+      "text": [
+        "A document an agent drafted is marked <strong>Agent draft</strong>, and the folder’s toolbar shows <strong>Needs review</strong> with the number waiting. Open one and press <strong>Review changes</strong> to see what changed, <strong>Request changes</strong> to tell the agent in a comment, or <strong>Publish</strong>. Every edit an agent makes is a version, so you can always restore an earlier one."
+      ]
+    },
+    "agentsLive": {
+      "title": "See who is in a document",
+      "text": [
+        "When others — people or agents — have the same document or spreadsheet open, their pictures appear at the top, and their place in the text is marked. Hover over a picture to see where they are."
+      ]
+    },
+    "triggers": {
+      "title": "Tell an agent when a document changes",
+      "text": [
+        "An agent can review a project’s documents each time someone saves them — checking a contract, updating a summary or telling a channel what changed."
+      ],
+      "steps": [
+        "In a project’s Docs, or in a space everyone in the organization can see, right-click a folder, document or file and choose <strong>Tell an agent when this changes…</strong>.",
+        "Choose the agent and the channel where it reports.",
+        "Choose what wakes it: documents, files or both, on <strong>Every save</strong> or only on <strong>A publish</strong>.",
+        "Set the <strong>Quiet window</strong>: how long the agent waits after the first save, so a burst of edits becomes one review.",
+        "Write the agent’s <strong>Instructions</strong> and save."
+      ],
+      "after": [
+        "The document then shows <strong>Sent to</strong> the agent for review, and <strong>Reviewed by</strong> it once it has looked; <strong>Open review thread</strong> in its menu opens the conversation. You pause or change it in <strong>Admin</strong> → <strong>Automations</strong>. The agent never wakes on its own edits, and spreadsheets do not wake it."
+      ]
+    },
+    "sync": {
+      "title": "Keep a copy on your computer",
+      "text": [
+        "With the Nessie Computer app, a folder on your own computer can hold a copy of your team’s documents that stays in step both ways. See <folderSync>Sync documents to your computer</folderSync>."
+      ]
+    },
+    "words": {
+      "title": "What the words mean",
+      "items": [
+        "<strong>Draft</strong> — not published yet. Search finds it once it is published.",
+        "<strong>Agent draft</strong> — an agent wrote or changed it, and a person has not reviewed it yet.",
+        "<strong>Needs review</strong> — agent drafts in this folder that are waiting for you.",
+        "<strong>Searchable</strong> — search can find it. <strong>Indexing…</strong> means it is being read; <strong>Not indexed</strong> says why it cannot be found.",
+        "<strong>Can view</strong> / <strong>Can edit</strong> — what someone you shared with may do.",
+        "<strong>Synced to</strong> — a copy of these documents is kept on a computer."
+      ]
+    },
+    "good": {
+      "title": "Good to know",
+      "items": [
+        "Documents belong to one team. Nothing from another team appears here, for organization owners and admins either.",
+        "A deleted document cannot be restored. An archived one is gone from its folder, but its versions are kept.",
+        "Agents follow the same access as people. An agent that is not allowed into a space cannot read what is in it, whoever asks.",
+        "Connected AI apps such as ChatGPT and Claude can read and edit your documents as you. See <connect>Connect ChatGPT and Claude</connect>."
+      ]
+    }
+  },
+  "figures": {
+    "columns": {
+      "alt": "Documents in the Columns view: Browse, My Documents and the Spring menu launch folder side by side.",
+      "caption": "Columns: each folder opens beside the one you came from."
+    },
+    "tree": {
+      "alt": "Documents in the Tree view, with the Launch plan document open beside the folder tree.",
+      "caption": "Tree: every folder on the left, the open document on the right."
+    },
+    "list": {
+      "alt": "The List view of a folder, with date modified, size and kind for each item.",
+      "caption": "List: one folder, with dates, sizes and kinds."
+    },
+    "newSpace": {
+      "alt": "The Create a space dialog with Name, Visibility choices and Agents.",
+      "caption": "Create a space: a name, who can see it and which agents can work in it."
+    },
+    "newMenu": {
+      "alt": "The New menu: Folder, Document, Spreadsheet, Wireframe and Upload.",
+      "caption": "New adds a folder, document, spreadsheet or wireframe, or uploads files."
+    },
+    "archive": {
+      "alt": "An archive's contents listed in a dialog, with an Unarchive button.",
+      "caption": "Look inside an archive, then unarchive it into a folder beside it."
+    },
+    "versions": {
+      "alt": "Version history comparing an earlier version of the Launch plan with the current one.",
+      "caption": "Version history marks what changed. Restore as new version brings an earlier one back."
+    },
+    "share": {
+      "alt": "The Share dialog for Launch plan, with one person who can edit.",
+      "caption": "Share from My Documents: choose a person and whether they can view or edit."
+    },
+    "menu": {
+      "alt": "The menu for a document: Open, Edit, Get Info, Sharing, Version history, Rename, Move to, Copy link and Delete.",
+      "caption": "Right-click any document or folder for its menu."
+    },
+    "select": {
+      "alt": "Select items in a folder, with two items checked and Download ZIP, Move to and Delete buttons.",
+      "caption": "Select documents: download a ZIP, move or delete several at once."
+    },
+    "phoneFolder": {
+      "alt": "A folder of documents on a phone.",
+      "caption": "A folder on a phone."
+    },
+    "phoneDocument": {
+      "alt": "A document open on a phone, with Share link at the top and Edit at the bottom.",
+      "caption": "A document on a phone, with Share link."
+    },
+    "project": {
+      "alt": "A project's Docs, with its folders in the project menu and an empty folder ready for files.",
+      "caption": "A project’s Docs: the same folder as in Documents, inside the project."
+    }
+  }
+}

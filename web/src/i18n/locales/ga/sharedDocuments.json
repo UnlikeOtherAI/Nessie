@@ -1,0 +1,71 @@
+{
+  "intro": "Coinníonn an chuid is mó de fhoirne a n-eolas i gceithre áit ag an am céanna: tiomáint roinnte, vicí nach nuashonraíonn duine ar bith, scarbhileoga a sheoltar timpeall le ríomhphost, agus bosca ríomhphoist an duine a scríobh an leagan deireanach. Ní féidir le gníomhairí cabhrú le cáipéisí nach féidir leo a aimsiú. I Nessie, bíonn na pleananna, na nótaí, na scarbhileoga agus na comhaid a n-oibríonn do fhoireann leo in aon áit amháin, agus oibríonn do ghníomhairí in éineacht leat iontu, leis an rochtain chéanna is atá ag gach duine eile.",
+  "figures": {
+    "tree": {
+      "alt": "Documents Nessie le crann fillteán ar thaobh na láimhe clé agus an cháipéis Launch plan oscailte ar dheis.",
+      "caption": "Seoladh earraigh slabhra caife: plean, oidí, tairiscintí soláthraithe, costais roghchláir agus grianghraif i bhfillteán amháin."
+    },
+    "spreadsheet": {
+      "alt": "Scarbhileog i Nessie le scagaire curtha i bhfeidhm agus meirge do leagan sábháilte sula scrios gníomhaire sraitheanna.",
+      "caption": "Scrios gníomhaire trí shraith. Shábháil Nessie leagan ar dtús, agus deir sé sin."
+    },
+    "share": {
+      "alt": "Dialóg Share do chéad cháipéis, le duine amháin ar féidir leis í a chur in eagar.",
+      "caption": "Roinn ó do chuid cáipéisí féin, mar fheicthe nó in eagar, i ndá chliceáil."
+    }
+  },
+  "sections": {
+    "one": {
+      "title": "Áit amháin do rud a scríobhann do fhoireann síos",
+      "text": [
+        "Tá <strong>My Documents</strong> ag gach duine. Tá fillteán dá chuid féin ag gach tionscadal, laistigh den tionscadal agus i Documents. Coinníonn spásanna rud a roinneann grúpa, mar shampla beartais iomlána na cuideachta. Uaslódáil rud ar bith — PDF-anna, comhaid Office, grianghraif, cartlanna — nó scríobh i Nessie: cáipéisí, scarbhileoga a gcuireann roinnt daoine in eagar ag an am céanna, agus creatlacha inchliceáilte. Brabhsáil iad go léir i gcolúin, i gcrann nó i liosta, ar do ríomhaire nó ar do ghuthán."
+      ]
+    },
+    "agents": {
+      "title": "Léann agus scríobhann gníomhairí san áit a n-oibríonn tú",
+      "items": [
+        "<strong>Iarr, agus aimsíonn sé an cháipéis.</strong> Cuardaíonn gníomhaire na cáipéisí a bhfuil cead aige iad a léamh, agus freagraíonn sé astu.",
+        "<strong>Féach air ag scríobh.</strong> Nuair a scríobhann gníomhaire tuarascáil, feiceann tú an téacs ag teacht de réir mar a scríobhann sé. Stop é ag aon phointe agus ní shábhálfar rud ar bith.",
+        "<strong>Cúntóir taobh le gach cáipéis.</strong> Brúigh <strong>Assistant</strong> ar aon cháipéis oscailte agus iarr athrú; cuireann an gníomhaire in eagar an leathanaigh a bhfuil tú ag breathnú air.",
+        "<strong>Scarbhileoga beo.</strong> Líonann gníomhaire nó glanann sé scarbhileog agus tú ag féachaint ar na cealla ag athrú, agus feiceann gach duine cé atá ann."
+      ]
+    },
+    "control": {
+      "title": "Tusa a chinneann cé a fheiceann cad",
+      "text": [
+        "Cinneann an áit a bhfuil cáipéis cé a fheiceann í: is leatsa do chuid cáipéisí féin, is le tionscadal cáipéisí an tionscadail, agus tá spás oscailte do na daoine a chuireann tú leis. Leanann gníomhairí na rialacha céanna go díreach — ní féidir le gníomhaire nach gceadaítear isteach i spás é a léamh, is cuma cé a iarrann. Insíonn Get Info i dtéarmaí simplí cé a fheiceann aon cháipéis."
+      ],
+      "items": [
+        "<strong>Fanann dréachtaí gníomhaire leat.</strong> Marcáiltear rud a dhréachtaíonn gníomhaire le haghaidh athbhreithnithe. Feiceann tú na hathruithe, iarrann tú athruithe eile i dtrácht, nó foilsíonn tú.",
+        "<strong>Is leagan gach athrú.</strong> Fill ar aon leagan níos sine, is cuma le duine nó le gníomhaire é. Sábhálann scarbhileoga leagan leo féin sula ndéantar aon rud millteach.",
+        "<strong>Fiafraíonn scriosadh faoi dhó</strong> nuair a bhainfeadh sé fillteán lán oibre de gach duine."
+      ]
+    },
+    "watch": {
+      "title": "Gníomhairí a fhaireann",
+      "text": [
+        "Abair le gníomhaire fillteán tionscadail a athbhreithniú gach uair a shábhálann duine rud ann. Fanann sé go stopann na heagarthóireachtaí, léann sé cad a athraíodh go beacht, agus tuairiscíonn sé sa chainéal a roghnaigh tú — conradh a sheiceáil i gcoinne do rialacha, achoimre a choinneáil cothrom le dáta nó a rá leis an bhfoireann go n-athraíodh an liosta praghsanna."
+      ]
+    },
+    "anywhere": {
+      "title": "Ar do ghuthán, ar do ríomhaire, i ChatGPT",
+      "text": [
+        "Uaslódáil grianghraif go díreach ó do ghuthán isteach i bhfillteán, agus seol cáipéis tríd an scáileán roinnte an ghutháin. Le haip Nessie Computer, coinníonn fillteán ar do ríomhaire féin cóip de chuid cáipéisí do fhoirne, ag teacht leis an dá bhealach. Agus is féidir le ChatGPT, Claude agus aipeanna AI eile a nascann tú na cáipéisí céanna a léamh agus a chur in eagar mar tusa."
+      ]
+    },
+    "try": {
+      "title": "Bain triail as i gceann cúig nóiméad",
+      "steps": [
+        "Oscail <strong>Docs</strong> agus roghnaigh <strong>New</strong> → <strong>Folder</strong>. Tabhair air ainm an rud a bhfuil tú ag obair air.",
+        "Tarraing roinnt comhad isteach ann: liosta praghsanna, conradh, nótaí na míosa seo caite.",
+        "I gcomhrá, iarr ar do Personal Assistant iad a léamh agus achoimre aon leathanaigh a scríobh isteach sa fhillteán céanna. Féach air ag scríobh.",
+        "Oscail an achoimre, brúigh <strong>Edit</strong> agus athraigh líne amháin. Ansin oscail <strong>Version history</strong> chun an dá leagan a fheiceáil.",
+        "Cliceáil go deas ar an achoimre, roghnaigh <strong>Sharing…</strong> agus roinn le comhghleacaí í."
+      ],
+      "after": [
+        "Tá gach céim mínithe sna treoracha: <documents>Documents</documents>, <spreadsheets>Scarbhileoga</spreadsheets> agus <folderSync>Sioncronaigh cáipéisí le do ríomhaire</folderSync>."
+      ]
+    }
+  },
+  "cta": "Labhair linn faoi do chuid cáipéisí"
+}

@@ -46,6 +46,10 @@
           "label": "Gníomhairí le brabhsálaithe",
           "summary": "Logáil isteach i gcuntas uair amháin; oibríonn gníomhairí in aon suíomh gréasáin, le nascóir nó gan nascóir."
         },
+        "sharedDocuments": {
+          "label": "Cáipéisí roinnte",
+          "summary": "Cáipéisí, scarbhileoga agus comhaid a oibríonn daoine agus gníomhairí iontu le chéile."
+        },
         "industries": {
           "label": "Tionscail",
           "summary": "Seomraí éalaithe, bialanna, ailtirí, tógálaithe, grúdlanna agus go leor eile."
@@ -95,6 +99,7 @@
       "crm": "CRM agus cainéil custaiméirí",
       "employees": "Fostaithe digiteacha",
       "browsers": "Gníomhairí le brabhsálaithe",
+      "sharedDocuments": "Cáipéisí roinnte",
       "industries": "Tionscail"
     },
     "documentation": {
@@ -142,6 +147,26 @@
       "navLabel": "Gníomhairí le brabhsálaithe",
       "title": "Gníomhairí a úsáideann brabhsálaí mar aon duine eile",
       "summary": "Logáil isteach i gcuntas uair amháin, agus oibríonn gníomhairí in aon suíomh gréasáin a úsáideann do ghnó, le nascóir nó gan nascóir."
+    },
+    "sharedDocuments": {
+      "navLabel": "Cáipéisí roinnte",
+      "title": "Cáipéisí roinnte ina bhfuil do ghníomhairí in ann oibriú",
+      "summary": "Áit amháin do chuid cáipéisí, scarbhileog agus comhad do fhoirne, ina léann agus ina scríobhann gníomhairí taobh leat faoi na rialacha rochtana céanna."
+    },
+    "documents": {
+      "navLabel": "Cáipéisí",
+      "title": "Cáipéisí",
+      "summary": "Eagraigh, scríobh, roinn agus athbhreithnigh cáipéisí agus comhaid, le daoine agus gníomhairí ag obair iontu le chéile."
+    },
+    "spreadsheets": {
+      "navLabel": "Scarbhileoga",
+      "title": "Scarbhileoga",
+      "summary": "Cruthaigh, tabhair isteach, cuir in eagar agus easpórtáil scarbhileoga ina n-oibríonn daoine agus gníomhairí ag an am céanna."
+    },
+    "folderSync": {
+      "navLabel": "Sioncronaigh cáipéisí le do ríomhaire",
+      "title": "Sioncronaigh cáipéisí le do ríomhaire",
+      "summary": "Coinnigh cóip de chuid cáipéisí do fhoirne i bhfillteán ar do ríomhaire féin, ag teacht leis an dá bhealach."
     },
     "siteAgents": {
       "navLabel": "Socrú gníomhaire suímh",

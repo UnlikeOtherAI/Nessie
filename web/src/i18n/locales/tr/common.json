@@ -46,6 +46,10 @@
           "label": "Tarayıcılı ajanlar",
           "summary": "Bir hesaba bir kez giriş yapın; ajanlar bağlayıcı olsun olmasın her web sitesinde çalışır."
         },
+        "sharedDocuments": {
+          "label": "Paylaşılan belgeler",
+          "summary": "İnsanların ve ajanların birlikte çalıştığı belgeler, elektronik tablolar ve dosyalar."
+        },
         "industries": {
           "label": "Sektörler",
           "summary": "Kaçış odaları, restoranlar, mimarlar, inşaatçılar, bira fabrikaları ve daha fazlası."
@@ -95,6 +99,7 @@
       "crm": "CRM ve müşteri kanalları",
       "employees": "Dijital çalışanlar",
       "browsers": "Tarayıcılı ajanlar",
+      "sharedDocuments": "Paylaşılan belgeler",
       "industries": "Sektörler"
     },
     "documentation": {
@@ -142,6 +147,26 @@
       "navLabel": "Tarayıcılı ajanlar",
       "title": "Herkes gibi tarayıcı kullanan ajanlar",
       "summary": "Bir hesaba bir kez giriş yapın; ajanlar işletmenizin kullandığı her web sitesinde, bağlayıcı olsun olmasın çalışır."
+    },
+    "sharedDocuments": {
+      "navLabel": "Paylaşılan belgeler",
+      "title": "Ajanlarınızın birlikte çalışabileceği paylaşılan belgeler",
+      "summary": "Ekibinizin belgeleri, elektronik tabloları ve dosyaları için tek bir yer; ajanlar aynı erişim kurallarıyla yanınızda okur ve yazar."
+    },
+    "documents": {
+      "navLabel": "Belgeler",
+      "title": "Belgeler",
+      "summary": "Belgeleri ve dosyaları düzenleyin, yazın, paylaşın ve gözden geçirin; insanlar ve ajanlar onlarda birlikte çalışır."
+    },
+    "spreadsheets": {
+      "navLabel": "Elektronik tablolar",
+      "title": "Elektronik tablolar",
+      "summary": "İnsanların ve ajanların aynı anda çalıştığı elektronik tabloları oluşturun, içe aktarın, düzenleyin ve dışa aktarın."
+    },
+    "folderSync": {
+      "navLabel": "Belgeleri bilgisayarınızla senkronize edin",
+      "title": "Belgeleri bilgisayarınızla senkronize edin",
+      "summary": "Ekibinizin belgelerinin bir kopyasını kendi bilgisayarınızdaki bir klasörde, iki yönlü olarak güncel tutun."
     },
     "siteAgents": {
       "navLabel": "Site ajanı kurulumu",

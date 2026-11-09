@@ -1,0 +1,87 @@
+{
+  "intro": "フォルダー同期は、チームのドキュメントのコピーを、ご自身のコンピューター上のフォルダーに保ちます。そこでファイルを変更すると、その変更がNessieに届きます。Nessieで変更すると、フォルダーにも反映されます。普段お使いのアプリで作業したり、オフラインでもドキュメントを手元に置いたりできます。",
+  "sections": {
+    "where": {
+      "title": "見つけ方",
+      "items": [
+        "コンピューターで: <strong>Nessie Computer</strong>アプリ → <strong>Documents</strong>。",
+        "Nessieで: <strong>Admin</strong> → <strong>Computers</strong> → お使いのコンピューター → <strong>Sync</strong>。",
+        "Documentsでは、画面下部の注意書きに<strong>Synced to</strong>コンピューター、または同期にあなたの対応が必要と表示されます。それを押すとSyncページが開きます。"
+      ]
+    },
+    "before": {
+      "title": "始める前に",
+      "items": [
+        "コンピューターにNessie Computerをインストールし、アカウントに接続します。<computers>Nessie Computerをセットアップする</computers>を参照してください。",
+        "コンピューターはあなた専用である必要があります。チームで共有しているコンピューターでは同期を利用できません。"
+      ]
+    },
+    "turnOn": {
+      "title": "オンにする",
+      "steps": [
+        "Nessie Computerで<strong>Documents</strong>を開きます。",
+        "<strong>Choose folder…</strong>を押し、ドキュメントを置く場所を選びます。Nessieは、ドキュメントフォルダー内のNessieフォルダーを提案します。",
+        "チームのドキュメントを<strong>on this computer</strong>に<strong>Keep a copy of</strong>するスイッチをオンにします。フォルダーにすでにファイルがある場合、アプリはそれらをNessieに追加するかどうかを尋ねます。",
+        "<strong>Allow in Nessie</strong>を押します。Nessieがコンピューターの<strong>Sync</strong>ページを開き、<strong>Waiting for you</strong>と表示されます。",
+        "許可の意味を確認し、<strong>Allow sync on this computer</strong>を押します。最初のコピーが始まり、ページには<strong>Starting</strong>、<strong>Syncing</strong>、<strong>Up to date</strong>の順に表示されます。"
+      ],
+      "after": [
+        "許可すると、同期はあなたとして動作します。このチームで読めるすべてのドキュメントをコピーし、機密のものや制限されたものも含みます。変更内容もあなたのアクセス権で書き戻します。コンピューター上のコピーは暗号化されていないため、そのコンピューターのアカウントを使える人は誰でも読めます。"
+      ]
+    },
+    "what": {
+      "title": "フォルダーの中身",
+      "items": [
+        "<strong>フォルダー</strong>は、読めるスペースとプロジェクトごとにフォルダーとして表示され、あなた自身のドキュメントはMy Documentsの下に入ります。",
+        "<strong>アップロードしたファイル</strong>は元の形式を保ち、編集できる場合は双方向に同期されます。",
+        "<strong>ドキュメント</strong>はMarkdown（.md）ファイルになり、双方向に同期されます。Markdownファイルで表現できない書式を含むドキュメントは、コンピューター上では読み取り専用になります。",
+        "<strong>スプレッドシート</strong>は、最新の保存済みバージョンの.xlsxファイルになり、コンピューター上では読み取り専用です。編集はNessieで行ってください。"
+      ],
+      "after": [
+        "コピーされないもの: エージェント自身のドキュメント、1つずつ共有されたドキュメント、アーカイブされたドキュメント、リンクとショートカット、5 GBを超えるファイルです。新しく作ったスプレッドシートは、最初のバージョンが保存されると表示されます。"
+      ]
+    },
+    "decide": {
+      "title": "同期にあなたの対応が必要なとき",
+      "text": [
+        "同期はほとんどのことを自動で解決します。自動で解決できない場合、Syncページには<strong>Needs you</strong>と表示され、Documentsの注意書きにも同期にあなたの対応が必要だと表示されます。"
+      ],
+      "items": [
+        "<strong>Needs your decision</strong> — ファイルが両方の場所で同時に変更されました。両方のバージョンが保存されます。<strong>Keep mine</strong>、<strong>Keep Nessie’s</strong>、または<strong>Open document</strong>を押して、先に確認してください。",
+        "<strong>Deletions waiting for you</strong> — コンピューター上で多数のファイルが同時に削除されました。<strong>Put the files back</strong>か<strong>Delete in Nessie too</strong>を選ぶまで、Nessieが保持します。",
+        "<strong>Notes from sync</strong> — 同期が自動で解決した内容です。たとえば、読み取り専用ファイルへの編集が、その横に保存されたといったものです。一度読んだら<strong>Dismiss</strong>を押してください。"
+      ],
+      "after": [
+        "Nessie Computerには、同じ判断のための<strong>Files to check</strong>一覧があります。同期によって削除されたファイルは、30日間<strong>Deleted files</strong>の下に保存されます。"
+      ]
+    },
+    "stop": {
+      "title": "一時停止またはオフにする",
+      "items": [
+        "<strong>Pause</strong>は、<strong>Resume</strong>を押すまで、Nessieとコンピューターとのあいだのすべてのやり取りを止めます。",
+        "<strong>Turn off</strong>は同期を止めます。コンピューターにあるファイルはそのまま残り、何も削除されません。"
+      ]
+    },
+    "words": {
+      "title": "用語の意味",
+      "items": [
+        "<strong>Up to date</strong> — フォルダーがNessieと一致しています。",
+        "<strong>Syncing</strong> — ファイルを最新の状態にしています。",
+        "<strong>Needs you</strong> — あなたの判断を待っているものがあります。",
+        "<strong>Paused</strong> — あなたが一時停止しました。",
+        "<strong>Stopped</strong> — アクセス権が変わったなどの理由で、同期があなたとして動けなくなっています。<strong>Allow again</strong>を押してください。",
+        "<strong>Offline</strong> — コンピューターが接続されていません。変更は両側で待機します。",
+        "<strong>Folder missing</strong>または<strong>Disk full</strong> — コンピューター上で修正すると、同期が続きます。"
+      ]
+    },
+    "good": {
+      "title": "知っておくと役立つこと",
+      "items": [
+        "同期は一度に1つのチームを対象とし、そのチームで読めるすべてが含まれます。個別のフォルダーは選べません。",
+        "同期フォルダー内では、ファイルをスペース間で移動できません。代わりにNessieで移動してください。",
+        "組織のオーナーと管理者は、コンピューターが同期していることを確認し、オフにできますが、ファイル名は見られません。",
+        "ドキュメントのその他の内容は、<documents>ドキュメント</documents>を参照してください。"
+      ]
+    }
+  }
+}

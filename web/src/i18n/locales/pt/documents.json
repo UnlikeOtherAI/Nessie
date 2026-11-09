@@ -1,0 +1,318 @@
+{
+  "intro": "Os Documentos são onde a sua equipa guarda o que escreve: planos, notas, folhas de cálculo, wireframes e todos os ficheiros que carrega. Pessoas e agentes trabalham nos mesmos documentos, com as mesmas regras de acesso, e cada alteração fica guardada como uma versão à qual se pode voltar.",
+  "sections": {
+    "find": {
+      "title": "Onde encontrar",
+      "items": [
+        "<strong>Docs</strong> na barra lateral esquerda abre os Documentos da equipa em que está. No telemóvel, é <strong>Docs</strong> na barra de baixo.",
+        "Os documentos de um projeto também estão no próprio projeto: abra <strong>Projects</strong>, escolha o projeto e abra <strong>Docs</strong>.",
+        "Os documentos próprios de um agente estão em <strong>Agents</strong>, nos Documentos.",
+        "Uma ligação que alguém lhe envie para um documento abre-o diretamente, se tiver permissão para o ver."
+      ]
+    },
+    "before": {
+      "title": "Antes de começar",
+      "text": [
+        "Não é preciso configurar nada. Cada pessoa tem <strong>My Documents</strong> desde o início, e cada projeto tem a sua própria pasta. Só vê os documentos da equipa em que está; mude de equipa para ver os de outra."
+      ]
+    },
+    "browse": {
+      "title": "Percorrer os seus documentos",
+      "text": [
+        "A coluna da esquerda lista os locais onde os documentos ficam. Abra um e as suas pastas e documentos aparecem ao lado. Escolha a forma de os ver com <strong>View</strong> na barra de ferramentas:"
+      ],
+      "items": [
+        "<strong>Columns</strong> — cada pasta abre numa nova coluna à direita, para que veja sempre de onde veio.",
+        "<strong>Tree</strong> — todas as pastas numa só árvore, à esquerda, com o documento aberto ao lado.",
+        "<strong>List</strong> — uma pasta de cada vez, com a data de modificação, o tamanho e o tipo de cada item."
+      ],
+      "after": [
+        "<strong>Sort</strong> ordena uma pasta por nome, data de modificação, data de criação, tamanho ou tipo. A faixa em baixo conta o que há na pasta e mostra quanto do armazenamento da sua organização está a ser usado."
+      ]
+    },
+    "places": {
+      "title": "Latest, Shared with me, My Documents, Agents e Spaces",
+      "items": [
+        "<strong>Latest</strong> — o que a sua equipa editou mais recentemente, do mais recente para o mais antigo.",
+        "<strong>Shared with me</strong> — documentos que outras pessoas partilharam diretamente consigo. O número ao lado conta-os.",
+        "<strong>My Documents</strong> — os seus próprios documentos. Apenas o próprio os vê, além das pessoas com quem os partilhar.",
+        "<strong>Projects</strong> — uma pasta para cada projeto em que está. Todos os membros do projeto a veem.",
+        "<strong>Agents</strong> — os documentos que cada agente guarda. As pessoas que podem ver o agente podem lê-los.",
+        "<strong>Spaces</strong> — pastas partilhadas por um grupo de pessoas, como uma para toda a empresa."
+      ]
+    },
+    "spaces": {
+      "title": "Criar um espaço",
+      "text": [
+        "Um espaço é uma pasta partilhada com acesso próprio. Use um para documentos que pertencem a um grupo, e não a um projeto ou a uma pessoa."
+      ],
+      "steps": [
+        "Abra os Documentos e escolha <strong>New</strong> → <strong>Space…</strong>, ou carregue em <strong>+</strong> ao lado de <strong>Spaces</strong> na árvore.",
+        "Dê-lhe um <strong>Name</strong>.",
+        "Escolha a sua <strong>Visibility</strong>. <strong>Organisation</strong> abre-o a todas as pessoas da equipa, e <strong>Project</strong> a todas as pessoas de um projeto. Os espaços <strong>Private</strong>, <strong>Team</strong> e <strong>Channel</strong> ficam abertos apenas às pessoas e aos agentes que acrescentar.",
+        "Marque os <strong>Agents</strong> que devem poder ler e escrever nele.",
+        "Carregue em <strong>Create space</strong>."
+      ]
+    },
+    "spaceSettings": {
+      "title": "Alterar quem está num espaço",
+      "text": [
+        "Abra o espaço e carregue em <strong>Sharing &amp; settings</strong> (o botão dos controlos na barra de ferramentas), ou escolha <strong>Sharing &amp; settings…</strong> no respetivo menu. Aí pode alterar o nome, a descrição e a visibilidade, acrescentar ou remover <strong>People with access</strong> e <strong>Agents with access</strong>, e ativar <strong>Restrict editing</strong> para que apenas as pessoas indicadas possam alterar alguma coisa; todas as outras continuam a poder ler. Cada alteração fica guardada assim que a faz."
+      ]
+    },
+    "create": {
+      "title": "Criar um documento, uma folha de cálculo ou um wireframe",
+      "steps": [
+        "Abra a pasta onde deve ficar.",
+        "Carregue em <strong>New</strong> e escolha <strong>Folder</strong>, <strong>Document</strong>, <strong>Spreadsheet</strong>, <strong>Wireframe</strong> ou <strong>Upload…</strong>.",
+        "Escreva um título. Um novo documento abre-se no editor; uma folha de cálculo ou um wireframe abre-se pronto a usar."
+      ],
+      "after": [
+        "Clicar com o botão direito numa parte vazia de uma pasta oferece as mesmas opções. Uma pasta vazia mostra também botões para cada uma delas."
+      ]
+    },
+    "write": {
+      "title": "Escrever e publicar um documento",
+      "steps": [
+        "Abra o documento e carregue em <strong>Edit</strong>.",
+        "Escreva. Títulos, listas, tabelas, ligações e imagens funcionam, e as suas alterações são guardadas enquanto escreve.",
+        "Carregue em <strong>Publish</strong> quando estiver pronto para os outros, ou mantenha-o como rascunho. Carregue em <strong>Done</strong> para parar de editar."
+      ],
+      "items": [
+        "<strong>Rascunhos.</strong> Um documento marcado como <strong>Draft</strong> ainda não está publicado. A pesquisa só o encontra depois de estar publicado.",
+        "<strong>Etiquetas.</strong> Escreva as etiquetas por baixo do texto; uma vírgula ou um espaço transforma cada uma numa marca pela qual pode encontrar documentos.",
+        "<strong>Ligações entre documentos.</strong> Escreva <strong>[[</strong> e o início de um título para ligar outro documento. Se ainda não existir, o Nessie propõe criá-lo. Um documento lista os documentos que o ligam em <strong>Linked from</strong>.",
+        "<strong>Anexos.</strong> <strong>Add attachment</strong> no fim de um documento acrescenta-lhe um ficheiro, sem o pôr na pasta.",
+        "<strong>Assistente.</strong> O botão <strong>Assistant</strong> no canto superior direito abre um agente ao lado do documento. O agente lê o documento em que está e pode editá-lo por si, através do mesmo Edit e da gravação que usa."
+      ]
+    },
+    "files": {
+      "title": "Carregar ficheiros e abri-los",
+      "steps": [
+        "Abra uma pasta e escolha <strong>New</strong> → <strong>Upload…</strong>, ou arraste ficheiros do seu computador para a pasta.",
+        "Acompanhe o progresso do carregamento na parte inferior da pasta. Pode carregar até 500 ficheiros e 5 GB de cada vez."
+      ],
+      "items": [
+        "<strong>Pré-visualizações.</strong> PDF, imagens, vídeo, áudio e ficheiros de texto abrem nos Documentos. Ficheiros do Office, livros e outros ficheiros longos abrem como uma pré-visualização de texto legível e pesquisável; transfira o ficheiro para ver o formato original.",
+        "<strong>Folhas de cálculo.</strong> Um ficheiro .xlsx, .csv ou .tsv carregado torna-se uma folha de cálculo que pode editar aqui. Veja <spreadsheets>Folhas de cálculo</spreadsheets>.",
+        "<strong>Ficheiros de texto.</strong> Os ficheiros Markdown, HTML e de texto simples podem ser editados no próprio sítio com <strong>Edit Markdown</strong>, <strong>Edit HTML</strong> ou <strong>Edit text file</strong>.",
+        "<strong>Uma nova versão de um ficheiro.</strong> Escolha <strong>Upload new version…</strong> no menu do ficheiro. As versões anteriores ficam no respetivo histórico.",
+        "<strong>Arquivos compactados.</strong> Um .zip ou outro arquivo mostra o seu conteúdo com <strong>View archive contents</strong>. <strong>Unarchive</strong> coloca esse conteúdo numa nova pasta ao lado."
+      ],
+      "after": [
+        "A pesquisa lê o texto do que carrega. O <strong>Get Info</strong> de um ficheiro indica se ele já é <strong>Searchable</strong> e, quando não é, porquê — por exemplo, um rascunho, uma imagem sem texto ou um ficheiro demasiado grande para ser lido."
+      ]
+    },
+    "wireframes": {
+      "title": "Wireframes",
+      "text": [
+        "Um wireframe é um esboço clicável de um site ou de uma aplicação: páginas entre as quais se pode navegar, desenhadas como <strong>Cards</strong> ou <strong>Lines</strong>. Escolha <strong>New</strong> → <strong>Wireframe</strong>, carregue em <strong>Edit with agent</strong> e indique o que deve mudar; um agente edita-o numa conversa que só quem pediu vê, e todas as pessoas que abrirem o wireframe veem o resultado guardado. <strong>Download .wf.zip</strong> exporta-o, e carregar esse ficheiro de volta traz um wireframe editável."
+      ]
+    },
+    "versions": {
+      "title": "Voltar a uma versão anterior",
+      "steps": [
+        "Abra o menu do documento e escolha <strong>Version history</strong>, ou carregue no botão do relógio na parte inferior de um documento aberto.",
+        "Escolha uma versão. As duas colunas mostram o que ela dizia e o que o documento diz agora, com as diferenças assinaladas.",
+        "Carregue em <strong>Restore as new version</strong> para a repor. O texto atual também fica no histórico, por isso nada se perde."
+      ],
+      "after": [
+        "<strong>Name this version…</strong> no menu de edição de um documento dá um nome à versão atual, para que a lista continue a fazer sentido um mês depois. O histórico de um ficheiro permite transferir qualquer versão anterior."
+      ]
+    },
+    "comments": {
+      "title": "Comentários e notas",
+      "items": [
+        "<strong>Comments</strong> ficam por baixo do documento. Escreva em <strong>Add a comment…</strong>, responda, reaja, e carregue em <strong>Resolve</strong> quando uma conversa estiver concluída; <strong>Reopen</strong> reabre-a.",
+        "<strong>Notes</strong> pertencem a uma passagem. Selecione algum texto e carregue em <strong>Add note</strong>; a passagem fica destacada. Se alguém apagar esse texto mais tarde, a nota fica na lista, marcada como órfã."
+      ],
+      "after": [
+        "Os agentes leem comentários e notas, e também os podem escrever; assim pode deixar uma nota para um agente sobre a frase exata que tem em mente."
+      ]
+    },
+    "sharing": {
+      "title": "Quem pode ver o quê",
+      "text": [
+        "O sítio onde um documento está determina quem o pode ver. Abra o <strong>Get Info</strong>, ou <strong>Sharing…</strong> no respetivo menu, para ver a resposta, em termos simples, para qualquer documento."
+      ],
+      "items": [
+        "<strong>My Documents</strong> — apenas a própria pessoa, além de quem receber um documento partilhado.",
+        "<strong>Docs de um projeto</strong> — todos os membros do projeto. Para mudar quem os vê, mude os membros do projeto; não existe partilha separada.",
+        "<strong>Um espaço</strong> — as pessoas que a sua visibilidade e definições permitirem.",
+        "<strong>Os documentos de um agente</strong> — as pessoas que podem ver esse agente."
+      ]
+    },
+    "share": {
+      "title": "Partilhar um documento a partir de My Documents",
+      "steps": [
+        "Clique com o botão direito no documento, ficheiro ou pasta e escolha <strong>Sharing…</strong>.",
+        "Escolha uma pessoa em <strong>Add a person…</strong>.",
+        "Escolha <strong>Can view</strong> para lhe permitir ler e transferir, ou <strong>Can edit</strong> para lhe permitir também alterar.",
+        "Carregue em <strong>Done</strong>. A pessoa vê-o de imediato em <strong>Shared with me</strong>; ninguém tem de aprovar."
+      ],
+      "after": [
+        "Quem pode editar o seu documento continua sem o poder partilhar, mover, publicar ou apagar. As alterações dessa pessoa ficam guardadas como versões com o nome dela, e é você quem as publica. Partilhar uma pasta partilha tudo o que nela está, incluindo o que for acrescentado mais tarde. Os documentos partilhados não aparecem na pesquisa da outra pessoa."
+      ]
+    },
+    "links": {
+      "title": "Enviar uma ligação",
+      "text": [
+        "<strong>Copy link</strong> no menu de um documento copia o respetivo endereço. <strong>Share link</strong> no topo de um documento aberto faz o mesmo, e no telemóvel abre a folha de partilha do próprio telemóvel. Uma ligação nunca dá acesso: só quem já pode ver o documento o consegue abrir."
+      ]
+    },
+    "organise": {
+      "title": "Mudar o nome, mover e apagar",
+      "text": [
+        "Clique com o botão direito em qualquer documento ou pasta — ou carregue no botão <strong>⋯</strong>, ou mantenha o dedo sobre ele num ecrã tátil — para abrir o respetivo menu."
+      ],
+      "items": [
+        "<strong>Rename</strong> (F2) altera o nome no próprio sítio.",
+        "<strong>Move to…</strong> abre um seletor de pastas. Também pode arrastar itens para uma pasta. Se a mudança alterar quem pode ver o item, o Nessie indica quem o verá depois e pergunta primeiro.",
+        "<strong>Delete</strong> pede confirmação uma vez, para um único documento ou uma pequena pasta. Apagar uma pasta com mais conteúdo, ou vários itens de uma vez, pede confirmação uma segunda vez, porque apaga tudo o que está lá dentro, para todos. Apagar não pode ser desfeito."
+      ]
+    },
+    "bulk": {
+      "title": "Transferir, mover ou apagar vários de uma vez",
+      "steps": [
+        "Abra a pasta e carregue em <strong>Select documents</strong>.",
+        "Marque os itens que quer, ou carregue em <strong>Select all</strong>.",
+        "Carregue em <strong>Download ZIP</strong>, <strong>Move to…</strong> ou <strong>Delete</strong>."
+      ],
+      "after": [
+        "Um ZIP contém até 500 itens e 60 MiB. As pastas vêm com tudo o que nelas puder ver. Os documentos chegam como Markdown ou HTML, as folhas de cálculo como .xlsx, os wireframes como .wf.zip e os ficheiros tal como foram carregados. Se um item não puder ser movido ou apagado, os restantes ficam feitos e pode repetir o resto."
+      ]
+    },
+    "phone": {
+      "title": "No seu telemóvel",
+      "text": [
+        "Os Documentos funcionam da mesma forma num telemóvel. As pastas abrem uma de cada vez; <strong>New</strong> → <strong>Upload…</strong> acrescenta à pasta em que está fotografias e ficheiros do telemóvel, e <strong>Share link</strong> envia um documento pela folha de partilha do telemóvel."
+      ]
+    },
+    "project": {
+      "title": "Os Docs de um projeto",
+      "text": [
+        "Cada projeto tem a sua própria pasta de documentos, apresentada no projeto em <strong>Docs</strong> e nos Documentos em <strong>Projects</strong>. É a mesma pasta nos dois sítios. Todos os membros do projeto podem ler e escrever nela, e também os agentes que trabalham no projeto."
+      ]
+    },
+    "agents": {
+      "title": "Agentes e documentos",
+      "text": [
+        "Os agentes usam os Documentos como as pessoas, e nunca veem mais do que lhes é permitido: um agente só lê um espaço quando a visibilidade ou as definições desse espaço o permitem."
+      ]
+    },
+    "agentsRead": {
+      "title": "Pedir a um agente que leia ou escreva",
+      "text": [
+        "Numa conversa, peça a um agente que encontre, leia, resuma ou escreva um documento. Ele pesquisa os documentos que pode ler, abre-os e responde com base neles. Quando escreve um documento novo, uma janela mostra o texto a chegar à medida que o agente escreve; carregue em <strong>Hide</strong> para continuar a trabalhar enquanto ele termina, ou em <strong>Stop — nothing is saved</strong> para cancelar. Quando for guardado, <strong>Open document</strong> leva-o até lá."
+      ]
+    },
+    "agentsReview": {
+      "title": "Rever o que um agente alterou",
+      "text": [
+        "Um documento redigido por um agente fica marcado como <strong>Agent draft</strong>, e a barra de ferramentas da pasta mostra <strong>Needs review</strong> com o número que aguarda. Abra um e carregue em <strong>Review changes</strong> para ver o que mudou, em <strong>Request changes</strong> para indicar ao agente, num comentário, o que corrigir, ou em <strong>Publish</strong>. Cada edição feita por um agente é uma versão, por isso pode sempre repor uma anterior."
+      ]
+    },
+    "agentsLive": {
+      "title": "Ver quem está num documento",
+      "text": [
+        "Quando outras pessoas — ou agentes — têm abertos o mesmo documento ou a mesma folha de cálculo, as suas fotografias aparecem no topo, e a posição de cada um no texto fica assinalada. Passe o cursor sobre uma fotografia para ver onde estão."
+      ]
+    },
+    "triggers": {
+      "title": "Avisar um agente quando um documento muda",
+      "text": [
+        "Um agente pode rever os documentos de um projeto sempre que alguém os guarda — a verificar um contrato, a atualizar um resumo ou a dizer a um canal o que mudou."
+      ],
+      "steps": [
+        "Em Docs de um projeto, ou num espaço que toda a organização pode ver, clique com o botão direito numa pasta, documento ou ficheiro e escolha <strong>Tell an agent when this changes…</strong>.",
+        "Escolha o agente e o canal onde ele reporta.",
+        "Escolha o que o acorda: documentos, ficheiros ou ambos, em <strong>Every save</strong> ou apenas em <strong>A publish</strong>.",
+        "Defina a <strong>Quiet window</strong>: quanto tempo o agente espera depois do primeiro guardar, para que uma sequência de edições dê origem a uma só revisão.",
+        "Escreva as <strong>Instructions</strong> do agente e guarde."
+      ],
+      "after": [
+        "O documento passa a mostrar <strong>Sent to</strong> o agente para revisão, e <strong>Reviewed by</strong> quando ele o tiver visto; <strong>Open review thread</strong> no respetivo menu abre a conversa. Pode pausar ou alterar o aviso em <strong>Admin</strong> → <strong>Automations</strong>. O agente nunca acorda com as suas próprias edições, e as folhas de cálculo também não o acordam."
+      ]
+    },
+    "sync": {
+      "title": "Manter uma cópia no seu computador",
+      "text": [
+        "Com a aplicação Nessie Computer, uma pasta no seu próprio computador pode guardar uma cópia dos documentos da equipa que se mantém em sincronia nos dois sentidos. Veja <folderSync>Sincronizar documentos com o seu computador</folderSync>."
+      ]
+    },
+    "words": {
+      "title": "O que significam os termos",
+      "items": [
+        "<strong>Draft</strong> — ainda não publicado. A pesquisa encontra-o depois de ser publicado.",
+        "<strong>Agent draft</strong> — um agente escreveu ou alterou o documento, e uma pessoa ainda não o reviu.",
+        "<strong>Needs review</strong> — rascunhos de agentes nesta pasta que aguardam a sua revisão.",
+        "<strong>Searchable</strong> — a pesquisa consegue encontrá-lo. <strong>Indexing…</strong> significa que está a ser lido; <strong>Not indexed</strong> indica porque não pode ser encontrado.",
+        "<strong>Can view</strong> / <strong>Can edit</strong> — o que pode fazer uma pessoa com quem partilhou.",
+        "<strong>Synced to</strong> — uma cópia destes documentos é mantida num computador."
+      ]
+    },
+    "good": {
+      "title": "Bom saber",
+      "items": [
+        "Os documentos pertencem a uma só equipa. Nada de outra equipa aparece aqui, nem para os proprietários ou administradores da organização.",
+        "Um documento apagado não pode ser recuperado. Um documento arquivado sai da pasta, mas as suas versões são mantidas.",
+        "Os agentes seguem o mesmo acesso que as pessoas. Um agente que não pode entrar num espaço não consegue ler o que lá está, quem quer que peça.",
+        "As aplicações de IA ligadas, como o ChatGPT e o Claude, podem ler e editar os seus documentos em seu nome. Veja <connect>Ligar o ChatGPT e o Claude</connect>."
+      ]
+    }
+  },
+  "figures": {
+    "columns": {
+      "alt": "Documentos na vista Columns: Browse, My Documents e a pasta Spring menu launch lado a lado.",
+      "caption": "Columns: cada pasta abre ao lado daquela de onde veio."
+    },
+    "tree": {
+      "alt": "Documentos na vista Tree, com o documento Launch plan aberto ao lado da árvore de pastas.",
+      "caption": "Tree: todas as pastas à esquerda, o documento aberto à direita."
+    },
+    "list": {
+      "alt": "A vista List de uma pasta, com a data de modificação, o tamanho e o tipo de cada item.",
+      "caption": "List: uma pasta, com datas, tamanhos e tipos."
+    },
+    "newSpace": {
+      "alt": "A caixa de diálogo Create a space, com Name, as opções de Visibility e Agents.",
+      "caption": "Create a space: um nome, quem pode ver e que agentes podem trabalhar nele."
+    },
+    "newMenu": {
+      "alt": "O menu New: Folder, Document, Spreadsheet, Wireframe e Upload.",
+      "caption": "New acrescenta uma pasta, um documento, uma folha de cálculo ou um wireframe, ou carrega ficheiros."
+    },
+    "archive": {
+      "alt": "O conteúdo de um arquivo listado numa caixa de diálogo, com um botão Unarchive.",
+      "caption": "Veja o interior de um arquivo e depois desarquive-o para uma pasta ao lado."
+    },
+    "versions": {
+      "alt": "Version history a comparar uma versão anterior do Launch plan com a atual.",
+      "caption": "Version history marca o que mudou. Restore as new version traz de volta uma versão anterior."
+    },
+    "share": {
+      "alt": "A caixa de partilha de Launch plan, com uma pessoa que pode editar.",
+      "caption": "Partilhar a partir de My Documents: escolha uma pessoa e se pode ver ou editar."
+    },
+    "menu": {
+      "alt": "O menu de um documento: Open, Edit, Get Info, Sharing, Version history, Rename, Move to, Copy link e Delete.",
+      "caption": "Clique com o botão direito em qualquer documento ou pasta para ver o respetivo menu."
+    },
+    "select": {
+      "alt": "Itens selecionados numa pasta, com dois marcados e os botões Download ZIP, Move to e Delete.",
+      "caption": "Select documents: transfira um ZIP, mova ou apague vários de uma vez."
+    },
+    "phoneFolder": {
+      "alt": "Uma pasta de documentos num telemóvel.",
+      "caption": "Uma pasta no telemóvel."
+    },
+    "phoneDocument": {
+      "alt": "Um documento aberto no telemóvel, com Share link no topo e Edit em baixo.",
+      "caption": "Um documento no telemóvel, com Share link."
+    },
+    "project": {
+      "alt": "Os Docs de um projeto, com as pastas no menu do projeto e uma pasta vazia pronta para ficheiros.",
+      "caption": "Os Docs de um projeto: a mesma pasta que nos Documentos, dentro do projeto."
+    }
+  }
+}

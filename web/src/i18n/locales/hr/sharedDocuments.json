@@ -1,0 +1,71 @@
+{
+  "intro": "Većina timova čuva znanje na četiri mjesta istodobno: zajedničkom disku, wikiju koji nitko ne ažurira, proračunskim tablicama koje se šalju e-poštom i sandučiću onoga tko je napisao zadnju verziju. Agenti ne mogu pomoći s dokumentima koje ne mogu pronaći. U Nessieju planovi, bilješke, proračunske tablice i datoteke na kojima vaš tim radi žive na jednom mjestu, a vaši agenti rade u njima uz vas, uz isti pristup kao i svi ostali.",
+  "figures": {
+    "tree": {
+      "alt": "Nessie Dokumenti s stablom mapa s lijeve strane i otvorenim dokumentom Launch plan s desne.",
+      "caption": "Proljetno lansiranje lanca kafića: plan, recepti, ponude dobavljača, troškovi jelovnika i fotografije u jednoj mapi."
+    },
+    "spreadsheet": {
+      "alt": "Proračunska tablica u Nessieju s primijenjenim filtrom i obavijesti o verziji spremljenoj prije nego što je agent obrisao redove.",
+      "caption": "Agent je obrisao tri reda. Nessie je prvo spremio verziju i to kaže."
+    },
+    "share": {
+      "alt": "Dijaloški okvir Share za dokument, s jednom osobom koja ga može uređivati.",
+      "caption": "Dijelite iz vlastitih dokumenata, kao pregled ili uređivanje, u dva klika."
+    }
+  },
+  "sections": {
+    "one": {
+      "title": "Jedno mjesto za ono što vaš tim zapisuje",
+      "text": [
+        "Svaka osoba ima <strong>My Documents</strong>. Svaki projekt ima vlastitu mapu, unutar projekta i u Dokumentima. Prostori čuvaju ono što skupina dijeli, primjerice politike cijele tvrtke. Prenesite bilo što — PDF-ove, Office datoteke, fotografije, arhive — ili pišite u Nessieju: dokumente, proračunske tablice koje više ljudi uređuje istodobno i klikabilne wireframeove. Sve pregledavajte u stupcima, stablu ili popisu, na računalu ili telefonu."
+      ]
+    },
+    "agents": {
+      "title": "Agenti čitaju i pišu tamo gdje radite",
+      "items": [
+        "<strong>Pitajte, a pronaći će dokument.</strong> Agent pretražuje dokumente koje smije čitati i odgovara na temelju njih.",
+        "<strong>Pratite kako piše.</strong> Kad agent piše izvješće, vidite kako tekst dolazi dok piše. Zaustavite ga bilo kad i ništa se ne sprema.",
+        "<strong>Asistent uz svaki dokument.</strong> Pritisnite <strong>Assistant</strong> na bilo kojem otvorenom dokumentu i zatražite promjenu; agent uređuje stranicu koju gledate.",
+        "<strong>Žive proračunske tablice.</strong> Agent popunjava ili uređuje proračunsku tablicu dok vi pratite kako se ćelije mijenjaju, a svi vide tko je u njoj."
+      ]
+    },
+    "control": {
+      "title": "Vi odlučujete tko što vidi",
+      "text": [
+        "Mjesto na kojem dokument živi određuje tko ga može vidjeti: vaši vlastiti dokumenti su vaši, dokumenti projekta pripadaju projektu, a prostor je otvoren ljudima koje dodate. Agenti slijede potpuno ista pravila — agent kojem nije dopušten ulazak u prostor ne može ga čitati, tko god ga pita. Get Info jednostavnim riječima kaže tko može vidjeti bilo koji dokument."
+      ],
+      "items": [
+        "<strong>Nacrti agenata čekaju vas.</strong> Što agent napiše označeno je za pregled. Vidite promjene, tražite druge u komentaru ili objavljujete.",
+        "<strong>Svaka promjena je verzija.</strong> Vratite se na bilo koju raniju verziju, bez obzira je li je napravila osoba ili agent. Proračunske tablice same spremaju verziju prije svake destruktivne radnje.",
+        "<strong>Brisanje pita dvaput</strong> kad bi uklonilo mapu punu posla za sve."
+      ]
+    },
+    "watch": {
+      "title": "Agenti koji paze",
+      "text": [
+        "Recite agentu da pregleda mapu projekta kad god netko u njoj nešto spremi. Čeka dok izmjene ne prestanu, čita točno ono što se promijenilo i javlja u kanal koji ste odabrali — provjerava ugovor prema vašim pravilima, održava sažetak aktualnim ili javlja timu da se cjenik promijenio."
+      ]
+    },
+    "anywhere": {
+      "title": "Na telefonu, na računalu, u ChatGPT-ju",
+      "text": [
+        "Fotografije prenesite izravno s telefona u mapu i pošaljite dokument preko dijeljenja telefona. Uz aplikaciju Nessie Computer, mapa na vašem računalu čuva kopiju dokumenata vašeg tima koja se u oba smjera drži usklađenom. A ChatGPT, Claude i druge AI aplikacije koje povežete mogu čitati i uređivati iste dokumente kao i vi."
+      ]
+    },
+    "try": {
+      "title": "Isprobajte za pet minuta",
+      "steps": [
+        "Otvorite <strong>Docs</strong> i odaberite <strong>New</strong> → <strong>Folder</strong>. Nazovite je po nečemu na čemu radite.",
+        "Povucite nekoliko datoteka u nju: cjenik, ugovor, bilješke s prošlog mjeseca.",
+        "U razgovoru zamolite svog osobnog asistenta da ih pročita i u istu mapu napiše sažetak na jednu stranicu. Pratite kako piše.",
+        "Otvorite sažetak, pritisnite <strong>Edit</strong> i promijenite jedan redak. Zatim otvorite <strong>Version history</strong> da vidite obje verzije.",
+        "Desnom tipkom kliknite sažetak, odaberite <strong>Sharing…</strong> i podijelite ga s kolegom."
+      ],
+      "after": [
+        "Svaki korak objašnjen je u vodičima: <documents>Dokumenti</documents>, <spreadsheets>Proračunske tablice</spreadsheets> i <folderSync>Sinkronizacija dokumenata na vaše računalo</folderSync>."
+      ]
+    }
+  },
+  "cta": "Razgovarajte s nama o vašim dokumentima"
+}

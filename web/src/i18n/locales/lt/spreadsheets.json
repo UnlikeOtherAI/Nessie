@@ -1,0 +1,94 @@
+{
+  "intro": "Skaičiuoklės Nessie gyvena Dokumentuose, šalia viso kito, ką jūsų komanda rašo. Keli žmonės ir agentai tuo pačiu metu gali dirbti toje pačioje skaičiuoklėje, kiekvienas pakeitimas matomas iš karto, o versijos sukuriamos už jus, kad klaida niekada nebūtų galutinė.",
+  "sections": {
+    "find": {
+      "title": "Kur tai rasti",
+      "items": [
+        "Kairiajame meniu atidarykite <strong>Docs</strong>, eikite į aplanką ir atidarykite skaičiuoklę. Skaičiuoklės turi tinklelio piktogramą.",
+        "Projekte atidarykite <strong>Docs</strong> projekto meniu.",
+        "Atidarytos skaičiuoklės apačioje esanti juosta turi jos veiksmus: rūšiavimą, filtravimą, paiešką, <strong>Save version</strong>, <strong>History</strong>, <strong>Export</strong> ir <strong>Fullscreen</strong>."
+      ]
+    },
+    "create": {
+      "title": "Sukurkite skaičiuoklę",
+      "steps": [
+        "Atidarykite aplanką, kuriame ji turi atsirasti.",
+        "Spustelėkite <strong>New</strong> → <strong>Spreadsheet</strong>.",
+        "Įveskite <strong>Title</strong> ir spustelėkite <strong>Create</strong>. Atsidaro tuščias tinklelis."
+      ]
+    },
+    "import": {
+      "title": "Įkelkite Excel ar CSV failą",
+      "steps": [
+        "Atidarykite aplanką ir pasirinkite <strong>New</strong> → <strong>Upload…</strong>, arba nuvilkite failą ant aplanko.",
+        "Pasirinkite .xlsx, .csv ar .tsv failą. Jis tampa skaičiuokle, kurią čia galite redaguoti.",
+        "Kai importas baigtas, perskaitykite pranešimą: <strong>Imported with nothing dropped.</strong> arba sąrašą to, ko ši versija negali perkelti."
+      ],
+      "after": [
+        "Senų .xls failų importuoti negalima. Atidarykite juos Excel, išsaugokite kaip .xlsx ir įkelkite tą failą."
+      ]
+    },
+    "edit": {
+      "title": "Dirbkite tinklelyje",
+      "items": [
+        "<strong>Formulas and formatting.</strong> Veikia formulės, skaičių formatai, šriftai, spalvos, kraštinės, įšaldytos eilutės ir stulpeliai bei kelios lapos vienoje skaičiuoklėje. <strong>Format</strong> rodo arba slepia formatavimo juostą.",
+        "<strong>Sort.</strong> Pažymėkite sritį ir spustelėkite <strong>Sort…</strong>. Rūšiuokite pagal vieną ar kelis stulpelius ir pažymėkite <strong>Data has header row</strong>, kad antraštės liktų viršuje.",
+        "<strong>Filter.</strong> <strong>Filter</strong> prideda filtrą kiekvienam stulpeliui. Filtruokite pagal pažymėtas reikšmes arba pagal sąlygą, pavyzdžiui <strong>Greater than</strong> ar <strong>Text contains</strong>. Juostoje virš tinklelio matote naudojamus filtrus; <strong>Clear all</strong> pašalina juos visus.",
+        "<strong>Find &amp; replace.</strong> Ieškokite šiame lape, visuose lapuose ar srityje, su parinktimis atitikti didžiąsias ir mažąsias raides, atitikti visas ląsteles, ieškoti formulėse ar naudoti reguliariąsias išraiškas.",
+        "<strong>Fullscreen.</strong> Tinklelis užpildo visą langą."
+      ]
+    },
+    "together": {
+      "title": "Dirbkite kartu",
+      "text": [
+        "Visi, kurie turi skaičiuoklę atidarę, mato vienas kito pakeitimus iš karto, o viršuje matyti, kas joje yra. Jei ryšys nutrūksta, galite toliau rašyti: jūsų pakeitimai laukia ir išsiunčiami, kai vėl prisijungiate."
+      ]
+    },
+    "versions": {
+      "title": "Versijos ir grįžimas atgal",
+      "text": [
+        "Skaičiuoklė neturi nei juodraščio, nei paskelbimo: ką įvedate, iš karto išsaugoma. Versijos – tai jūsų saugumo tinklas."
+      ],
+      "items": [
+        "<strong>Save version</strong> išsaugo pavadintą versiją, prie kurios galite grįžti.",
+        "Nessie pati sukuria versiją prieš bet ką, kas negrįžtamai pakeičia, pavyzdžiui, prieš eilučių ištrynimą, po kelių minučių ramybės ir kas 200 pakeitimų. Juostoje nurodoma, kas įvyko ir kas tai padarė, o šalia yra <strong>Restore</strong>.",
+        "<strong>History</strong> išvardija versijas. Bet kurią iš jų galite atsisiųsti kaip .xlsx arba atkurti; dabartinė būsena prieš tai išsaugoma kaip versija, todėl atkūrimas niekada nieko nepraranda."
+      ]
+    },
+    "export": {
+      "title": "Atsisiųskite",
+      "steps": [
+        "Spustelėkite <strong>Export</strong>.",
+        "Pasirinkite <strong>Excel workbook (.xlsx) — every sheet</strong> arba <strong>CSV (.csv) — one sheet, values as displayed</strong> ir lapą.",
+        "Spustelėkite <strong>Download</strong>."
+      ],
+      "after": [
+        "Eilutės, kurias filtras paslepia, faile lieka paslėptos, bet pats filtras neišsaugomas."
+      ]
+    },
+    "agents": {
+      "title": "Agentai skaičiuoklėse",
+      "text": [
+        "Pokalbyje paprašykite agento užpildyti, sutvarkyti ar patikrinti skaičiuoklę. Jis dirba toje pačioje gyvoje skaičiuoklėje, kurią atidarėte, todėl matote, kaip keičiasi ląstelės. Agento pakeitimams nereikia patvirtinimo: automatinės versijos leidžia juos atšaukti, o juostoje nurodoma, kuris agentas ką padarė."
+      ]
+    },
+    "good": {
+      "title": "Verta žinoti",
+      "items": [
+        "Importuotose iš failo sujungtos ląstelės išsaugomos faile, bet nerodomos kaip sujungtos. Duomenų tikrinimas, ląstelių komentarai, diagramos, paveikslėliai ir sukamosios lentelės dar nepalaikomi.",
+        "Skaičiuoklė laikosi to aplanko prieigos, kuriame ji yra, kaip ir bet kuris kitas dokumentas. Žr. <documents>Kas ką mato</documents>.",
+        "Pakeitimas skaičiuoklėje nepabudina agento, kuris stebi aplanką dėl pakeitimų."
+      ]
+    }
+  },
+  "figures": {
+    "grid": {
+      "alt": "Skaičiuoklė su filtru stulpelyje Owner, automatinės versijos juosta, formatavimo juosta ir veiksmų juosta.",
+      "caption": "Naudojamas filtras ir juosta versijai, kurią Nessie išsaugojo prieš agentui ištrinant eilutes."
+    },
+    "phone": {
+      "alt": "Ta pati skaičiuoklė telefone.",
+      "caption": "Skaičiuoklės veikia ir telefonuose."
+    }
+  }
+}

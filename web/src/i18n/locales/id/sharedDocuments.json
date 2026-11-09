@@ -1,0 +1,71 @@
+{
+  "intro": "Sebagian besar tim menyimpan pengetahuannya di empat tempat sekaligus: drive bersama, wiki yang tidak pernah diperbarui siapa pun, lembar kerja yang dikirim-kirim lewat email, dan kotak masuk orang yang menulis versi terakhir. Agen tidak bisa membantu dengan dokumen yang tidak dapat mereka temukan. Di Nessie, rencana, catatan, lembar kerja, dan berkas yang menjadi dasar kerja tim Anda berada di satu tempat, dan agen Anda bekerja di dalamnya di samping Anda — dengan akses yang sama seperti semua orang.",
+  "figures": {
+    "tree": {
+      "alt": "Nessie Documents dengan pohon folder di sebelah kiri dan dokumen Launch plan terbuka di sebelah kanan.",
+      "caption": "Peluncuran musim semi sebuah jaringan kafe: rencana, resep, penawaran pemasok, biaya menu, dan foto dalam satu folder."
+    },
+    "spreadsheet": {
+      "alt": "Lembar kerja di Nessie dengan filter aktif dan spanduk untuk versi yang disimpan sebelum agen menghapus baris.",
+      "caption": "Sebuah agen menghapus tiga baris. Nessie menyimpan versi terlebih dahulu, dan memberi tahu Anda."
+    },
+    "share": {
+      "alt": "Dialog Share untuk sebuah dokumen, dengan satu orang yang dapat menyuntingnya.",
+      "caption": "Bagikan dari dokumen Anda sendiri, sebagai dapat dilihat atau dapat disunting, hanya dalam dua klik."
+    }
+  },
+  "sections": {
+    "one": {
+      "title": "Satu tempat untuk apa yang ditulis tim Anda",
+      "text": [
+        "Setiap orang punya <strong>My Documents</strong>. Setiap proyek punya folder sendiri, di dalam proyek dan di Dokumen. Ruang bersama menyimpan apa yang dipakai sekelompok orang, seperti kebijakan seluruh perusahaan. Unggah apa saja — PDF, berkas Office, foto, arsip — atau tulis langsung di Nessie: dokumen, lembar kerja yang disunting beberapa orang sekaligus, dan wireframe yang bisa diklik. Telusuri semuanya dalam kolom, pohon, atau daftar, di komputer maupun ponsel Anda."
+      ]
+    },
+    "agents": {
+      "title": "Agen membaca dan menulis di tempat Anda bekerja",
+      "items": [
+        "<strong>Tanya, dan agen menemukan dokumennya.</strong> Agen mencari dokumen yang boleh dibacanya, lalu menjawab dari situ.",
+        "<strong>Saksikan ia menulis.</strong> Saat agen menulis laporan, Anda melihat teksnya muncul seiring ia menulis. Hentikan kapan saja dan tidak ada yang disimpan.",
+        "<strong>Asisten di samping setiap dokumen.</strong> Tekan <strong>Assistant</strong> pada dokumen mana pun yang terbuka dan minta perubahan; agen menyunting halaman yang sedang Anda lihat.",
+        "<strong>Lembar kerja langsung.</strong> Agen mengisi atau merapikan lembar kerja sementara Anda melihat sel-selnya berubah, dan Anda melihat siapa yang sedang ada di dalamnya."
+      ]
+    },
+    "control": {
+      "title": "Anda memutuskan siapa yang melihat apa",
+      "text": [
+        "Lokasi dokumen menentukan siapa yang dapat melihatnya: dokumen pribadi Anda milik Anda, dokumen proyek milik proyek, dan ruang bersama terbuka bagi orang yang Anda tambahkan. Agen mengikuti aturan yang sama persis — agen yang tidak diizinkan masuk ke sebuah ruang bersama tidak dapat membacanya, siapa pun yang memintanya. Get Info menjelaskan dengan kata-kata sederhana siapa yang dapat melihat dokumen mana pun."
+      ],
+      "items": [
+        "<strong>Draf agen menunggu Anda.</strong> Apa yang dibuat konsepnya oleh agen ditandai untuk ditinjau. Anda melihat perubahannya, meminta perubahan lain lewat komentar, atau menerbitkannya.",
+        "<strong>Setiap perubahan adalah sebuah versi.</strong> Kembali ke versi lama mana pun, dibuat oleh orang atau agen. Lembar kerja menyimpan satu versi sendiri sebelum tindakan yang merusak.",
+        "<strong>Menghapus meminta konfirmasi dua kali</strong> jika akan menghilangkan folder yang penuh pekerjaan untuk semua orang."
+      ]
+    },
+    "watch": {
+      "title": "Agen yang terus memantau",
+      "text": [
+        "Minta agen meninjau folder proyek setiap kali seseorang menyimpan di dalamnya. Agen menunggu sampai suntingan berhenti, membaca persis apa yang berubah, dan melapor di kanal yang Anda pilih — memeriksa kontrak terhadap aturan Anda, menjaga ringkasan tetap mutakhir, atau memberi tahu tim bahwa daftar harga berubah."
+      ]
+    },
+    "anywhere": {
+      "title": "Di ponsel, di komputer, dan di ChatGPT",
+      "text": [
+        "Unggah foto langsung dari ponsel ke sebuah folder dan kirim dokumen lewat lembar berbagi ponsel. Dengan aplikasi Nessie Computer, sebuah folder di komputer Anda sendiri menyimpan salinan dokumen tim Anda yang tetap sinkron dua arah. Dan ChatGPT, Claude, serta aplikasi AI lain yang Anda hubungkan dapat membaca dan menyunting dokumen yang sama atas nama Anda."
+      ]
+    },
+    "try": {
+      "title": "Coba dalam lima menit",
+      "steps": [
+        "Buka <strong>Docs</strong> dan pilih <strong>New</strong> → <strong>Folder</strong>. Beri nama sesuai sesuatu yang sedang Anda kerjakan.",
+        "Seret beberapa berkas ke dalamnya: daftar harga, sebuah kontrak, catatan bulan lalu.",
+        "Dalam percakapan, minta Personal Assistant Anda membaca berkas-berkas itu dan menulis ringkasan satu halaman ke folder yang sama. Saksikan ia menulis.",
+        "Buka ringkasannya, tekan <strong>Edit</strong> dan ubah satu baris. Lalu buka <strong>Version history</strong> untuk melihat kedua versinya.",
+        "Klik kanan ringkasannya, pilih <strong>Sharing…</strong> dan bagikan kepada rekan kerja."
+      ],
+      "after": [
+        "Setiap langkah dijelaskan dalam panduan: <documents>Dokumen</documents>, <spreadsheets>Lembar kerja</spreadsheets>, dan <folderSync>Sinkronkan dokumen ke komputer Anda</folderSync>."
+      ]
+    }
+  },
+  "cta": "Hubungi kami tentang dokumen Anda"
+}

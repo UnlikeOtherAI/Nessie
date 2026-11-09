@@ -1,0 +1,87 @@
+{
+  "intro": "Folder sync iżomm kopja tad-dokumenti tat-tim tiegħek f’folder fuq il-kompjuter tiegħek. Ibdel fajl hemm u Nessie jirċievi l-bidla; ibdlu f’Nessie u l-folder isegwi. Uża dan biex taħdem fl-app li tuża s-soltu, jew biex iżżomm id-dokumenti tiegħek lesti mingħajr konnessjoni.",
+  "sections": {
+    "where": {
+      "title": "Fejn issibha",
+      "items": [
+        "Fuq il-kompjuter tiegħek: l-app <strong>Nessie Computer</strong> → <strong>Documents</strong>.",
+        "F’Nessie: <strong>Admin</strong> → <strong>Computers</strong> → il-kompjuter tiegħek → <strong>Sync</strong>.",
+        "F’Documents, nota fil-qiegħ tal-iskrin tgħid <strong>Synced to</strong> il-kompjuter tiegħek, jew li s-sync jeħtieġ lilek. Agħfasha biex tiftaħ il-paġna Sync."
+      ]
+    },
+    "before": {
+      "title": "Qabel tibda",
+      "items": [
+        "Installa Nessie Computer fuq il-kompjuter u konnettih mal-kont tiegħek. Ara <computers>Issettja Nessie Computer</computers>.",
+        "Il-kompjuter irid ikun tiegħek biss. Is-sync ma jingħatax f’kompjuter maqsum ma’ tim."
+      ]
+    },
+    "turnOn": {
+      "title": "Ixgħelha",
+      "steps": [
+        "F’Nessie Computer, iftaħ <strong>Documents</strong>.",
+        "Agħfas <strong>Choose folder…</strong> u agħżel fejn għandhom jmorru d-dokumenti. Nessie jissuġġerixxi folder Nessie fil-folder Documents tiegħek.",
+        "Ixgħel <strong>Keep a copy of</strong> id-dokumenti tat-tim tiegħek <strong>on this computer</strong>. Jekk il-folder diġà għandu fajls, l-app tistaqsi jekk għandhomx jiżdiedu ma’ Nessie.",
+        "Agħfas <strong>Allow in Nessie</strong>. Nessie jiftaħ il-paġna <strong>Sync</strong> tal-kompjuter tiegħek, li tgħid <strong>Waiting for you</strong>.",
+        "Aqra x’tfisser il-permess, imbagħad agħfas <strong>Allow sync on this computer</strong>. L-ewwel kopja tibda; il-paġna turi <strong>Starting</strong>, imbagħad <strong>Syncing</strong>, imbagħad <strong>Up to date</strong>."
+      ],
+      "after": [
+        "Il-permess jippermetti lis-sync jaġixxi bħalek: jikopja kull dokument li tista’ taqra f’dan it-tim, inklużi dawk sensittivi u ristretti, u jerġa’ jikteb il-bidliet tiegħek bl-aċċess tiegħek. Il-kopji fuq il-kompjuter mhumiex kriptati, allura kull min jista’ juża dak il-kont tal-kompjuter jista’ jaqrahom."
+      ]
+    },
+    "what": {
+      "title": "X’hemm fil-folder",
+      "items": [
+        "<strong>Folders</strong> jidhru bħala folders, wieħed għal kull spazju u proġett li tista’ taqra, bid-dokumenti tiegħek taħt My Documents.",
+        "<strong>Fajls mgħobbija</strong> jibqgħu bil-format oriġinali tagħhom, u jiġu sinkronizzati fiż-żewġ direzzjonijiet meta tista’ teditjahom.",
+        "<strong>Dokumenti</strong> isiru fajls Markdown (.md) u jiġu sinkronizzati fiż-żewġ direzzjonijiet. Dokument b’formattjar li fajl Markdown ma jistax iżommu jkun read-only fuq il-kompjuter.",
+        "<strong>Fuljetti</strong> isiru fajls .xlsx tal-aħħar verżjoni salvata, u huma read-only fuq il-kompjuter. Editjahom f’Nessie."
+      ],
+      "after": [
+        "Mhux ikkopjati: id-dokumenti proprji tal-aġenti, dokumenti maqsuma miegħek wieħed wieħed, dokumenti arkivjati, links u shortcuts, u fajls akbar minn 5 GB. Fuljett ġdid jidher ladarba l-ewwel verżjoni tiegħu tkun salvata."
+      ]
+    },
+    "decide": {
+      "title": "Meta s-sync jeħtieġ lilek",
+      "text": [
+        "Is-sync jsolvi l-biċċa l-kbira waħdu. Meta ma jistax, il-paġna Sync tgħid <strong>Needs you</strong>, u n-nota f’Documents tgħid li s-sync jeħtieġ lilek."
+      ],
+      "items": [
+        "<strong>Needs your decision</strong> — fajl inbidel f’żewġ postijiet f’daqqa. Iż-żewġ verżjonijiet jinżammu. Agħfas <strong>Keep mine</strong>, <strong>Keep Nessie’s</strong> jew <strong>Open document</strong> biex tħares l-ewwel.",
+        "<strong>Deletions waiting for you</strong> — ħafna fajls intħassru fuq il-kompjuter f’daqqa. Nessie jżommhom sakemm tagħżel <strong>Put the files back</strong> jew <strong>Delete in Nessie too</strong>.",
+        "<strong>Notes from sync</strong> — dak li s-sync solva waħdu, bħal editjar ta’ fajl read-only miżmum ħdejh. Agħfas <strong>Dismiss</strong> ladarba taqra waħda."
+      ],
+      "after": [
+        "Nessie Computer għandu l-lista tiegħu <strong>Files to check</strong> għall-istess deċiżjonijiet, u jżomm il-fajls li s-sync neħħa taħt <strong>Deleted files</strong> għal 30 jum."
+      ]
+    },
+    "stop": {
+      "title": "Waqqafha jew itfiha",
+      "items": [
+        "<strong>Pause</strong> iwaqqaf kollox li jiċċaqlaq bejn Nessie u l-kompjuter sakemm tagħfas <strong>Resume</strong>.",
+        "<strong>Turn off</strong> iwaqqaf is-sync. Il-fajls diġà fuq il-kompjuter jibqgħu hemm; xejn ma jitħassar."
+      ]
+    },
+    "words": {
+      "title": "X’tfisser il-kliem",
+      "items": [
+        "<strong>Up to date</strong> — il-folder jaqbel ma’ Nessie.",
+        "<strong>Syncing</strong> — il-fajls qed jinġiebu aġġornati.",
+        "<strong>Needs you</strong> — xi ħaġa qed tistenna d-deċiżjoni tiegħek.",
+        "<strong>Paused</strong> — int waqqaftu.",
+        "<strong>Stopped</strong> — is-sync m’għadux jista’ jaġixxi għalik, pereżempju għax l-aċċess tiegħek inbidel. Agħfas <strong>Allow again</strong>.",
+        "<strong>Offline</strong> — il-kompjuter mhux konness. Il-bidliet jistennew fuq iż-żewġ naħat.",
+        "<strong>Folder missing</strong> jew <strong>Disk full</strong> — issewwaħ fuq il-kompjuter u s-sync jkompli."
+      ]
+    },
+    "good": {
+      "title": "Xi affarijiet utli",
+      "items": [
+        "Is-sync jkopri tim wieħed kull darba, u kull ħaġa li tista’ taqra fih. Ma tistax tagħżel folders individwali.",
+        "Fajls ma jistgħux jiċċaqilqu bejn spazji fil-folder sinkronizzat. Iċċaqilqhom f’Nessie minflok.",
+        "Proprjetarji u amministraturi tal-organizzazzjoni jistgħu jaraw li kompjuter qed isinkronizza u jitfih, imma qatt ma jaraw l-ismijiet tal-fajls.",
+        "Għal kull ħaġa oħra dwar id-dokumenti, ara <documents>Documents</documents>."
+      ]
+    }
+  }
+}
