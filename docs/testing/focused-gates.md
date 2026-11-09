@@ -417,10 +417,8 @@ Contact forms follow [contact forms](../standards/contact-forms.md#verification)
   `two-browsers` and `agent-presence` cases. See
   [collaboration presence verification](collab-presence.md).
 
-- Floating spreadsheet controls use local headless `@nessie/admin test:e2e:spreadsheet-shell`
-  and local UI `node scripts/run-tests.mjs ui test/spreadsheet-pane.test.tsx` from `admin/`.
-  `SPREADSHEET_EVIDENCE_DIR` keeps screenshots outside the checkout. The folder welcome
-  journey also checks all three creation doorways and their absence for readers.
+- Spreadsheet opening, large snapshots, Retry recovery and floating controls use
+  the focused gates in [spreadsheet browser verification](spreadsheet-browser.md).
 
 - Selected-folder guidance, illustrated empty states and uploads use the local headless `@nessie/admin test:e2e:docs-folder-welcome` journey. Set `DOCS_FOLDER_EVIDENCE_DIR` outside the checkout; see [folder welcome](../plans/2026-09-16-documents-finder-ui/uploads-and-indexing.md#selected-folder-welcome). Shared `EmptyState` composition also uses local-only `node scripts/run-tests.mjs ui test/content-kit.test.ts` from `admin/`.
 

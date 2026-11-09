@@ -1,0 +1,41 @@
+# Spreadsheet browser verification
+
+The browser opens the same validated binary snapshot used by the spreadsheet
+API and journal. Large-payload validation and grid rendering are separate
+checks; a successful import alone proves neither. The wire contract is in
+[large binary snapshots](../standards/spreadsheets.md#large-binary-snapshots-and-diffs).
+
+## Large snapshots and Retry
+
+Run `test:collab-presence` on `@nessie/schemas` through Turbo with
+`DATABASE_URL` exported. This includes multi-megabyte snapshots and diffs,
+accepted padding and alphabet cases, malformed payloads and unchanged base64
+validation issues. These schema tests do not require a database connection.
+
+Run the local headless admin `test:e2e:spreadsheet-bootstrap` journey. It opens
+a real synthetic workbook with over 8.7 million base64 characters through the
+existing shell fixture's Open spreadsheet button. Desktop (1280 px) and phone
+(390 px) must render a selectable grid. A malformed first response must show
+the existing error; Retry must then open the valid large workbook.
+
+Use `SPREADSHEET_E2E_ENGINE=webkit` for WebKit, or omit it for Chromium. WebKit
+must be installed for the current Playwright version; Chromium can use the
+existing browser named by `CHROMIUM_PATH`. Verify both engines for transport
+changes, since they fail differently on oversized regexp payloads.
+
+Set `SPREADSHEET_EVIDENCE_DIR` to a durable directory outside the checkout.
+`--baseline` captures the error state against the base revision for the same
+workbook, theme and viewports. The fixture contains no uploaded customer data.
+
+The browser journey needs no API or database. Prepare its workspace dependencies
+through Turbo; generate Prisma once before that dependency build, as described
+in [testing](../standards/testing.md). Use this worktree's fixed port pair from
+[local dev ports](../standards/dev-ports.md), and never adopt another server.
+
+## Floating controls and other entry points
+
+Floating spreadsheet controls use local headless `@nessie/admin
+test:e2e:spreadsheet-shell` and local UI `node scripts/run-tests.mjs ui
+test/spreadsheet-pane.test.tsx` from `admin/`. `SPREADSHEET_EVIDENCE_DIR` keeps
+their screenshots outside the checkout. The folder welcome journey also checks
+all three creation doorways and their absence for readers.
