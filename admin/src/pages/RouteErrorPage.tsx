@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useRouteError } from 'react-router-dom'
+import { reportError } from '../lib/error-reporting'
 
 import {
   isStaleBuildError, isStaleBuildReloadPending, reloadForStaleBuild,
@@ -17,6 +18,7 @@ import {
 export const RouteErrorPage = () => {
   const { t } = useTranslation('shell')
   const error = useRouteError()
+  useEffect(() => { reportError(error, 'navigation') }, [error])
   const staleBuild = isStaleBuildError(error)
   const [reloading, setReloading] = useState(() => staleBuild && isStaleBuildReloadPending())
 

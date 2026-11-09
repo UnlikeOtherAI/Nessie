@@ -20,6 +20,8 @@ concurrency:
 # checks on every pull request, under the same names, and still skip with a
 # success when their inputs did not change (scripts/ci-scope.mjs).
 env:
+  NESSIE_COMPUTER_SENTRY_DSN: ${{ secrets.NESSIE_COMPUTER_SENTRY_DSN }}
+  NESSIE_DESKTOP_SENTRY_DSN: ${{ secrets.NESSIE_DESKTOP_SENTRY_DSN }}
   TURBO_CACHE_DIR: .turbo/cache
   TURBO_SCM_BASE: origin/main
   TURBO_TELEMETRY_DISABLED: 1

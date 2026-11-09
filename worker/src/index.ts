@@ -1,3 +1,4 @@
+import './instrument.js'
 import { createDatabaseOperationObserver, createUoaAssuranceResolver, createUoaHumanAdmission } from '@nessie/runtime'
 import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 import { randomUUID } from 'node:crypto'

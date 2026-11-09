@@ -187,6 +187,8 @@ before changing a port, a resolver or a dev script.
   the workflow has no push trigger. Runbook:
   [docs/deployment/gcloud.md](docs/deployment/gcloud.md).
 
+Standard Sentry/Firebase error reporting, build identifiers and focused verification follow [error reporting](docs/standards/error-reporting.md).
+
 ## Linting
 
 - **TypeScript**: strict mode (`strict: true` in tsconfig), ESLint with `max-len`, `noImplicitAny`, `noUnusedLocals`

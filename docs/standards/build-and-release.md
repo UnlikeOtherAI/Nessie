@@ -64,7 +64,7 @@ the same error-reporting destination. A manual Compose build reads
 reporting is off. The DSN is a public ingestion key, never an API access token.
 The admin nginx `connect-src` allows only the UnlikeOtherAI project's exact EU
 Sentry ingestion origin. Keep it aligned with the DSN when rotating the project;
-after deployment, send a synthetic sanitized browser error and confirm Sentry
+after deployment, send a synthetic browser error and confirm Sentry
 accepted it, since a successful bundle build does not prove CSP delivery.
 
 ## Hosted admin across a deploy

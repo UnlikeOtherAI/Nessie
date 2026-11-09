@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 
+import { flushErrors } from './error-reporting.js'
+
 import {
   instanceBrandHelpLines,
   isInstanceBrandCommand,
@@ -49,4 +51,4 @@ const main = async (): Promise<void> => {
 await main().catch((error) => {
   console.error(error instanceof Error ? error.message : String(error))
   process.exitCode = 1
-})
+}).finally(flushErrors)
