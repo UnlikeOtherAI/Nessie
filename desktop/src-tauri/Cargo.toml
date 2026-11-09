@@ -20,7 +20,11 @@ app-store = []
 [build-dependencies]
 tauri-build = { version = "2.6.2", features = [] }
 
+[profile.release]
+debug = 1
+
 [dependencies]
+sentry = "=0.49.5"
 base64 = "0.22"
 ed25519-dalek = { version = "2.2.0", features = ["rand_core"] }
 keyring = "4.2.0"

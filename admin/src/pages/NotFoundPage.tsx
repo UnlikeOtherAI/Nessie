@@ -1,7 +1,11 @@
-import { Link } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import { reportPageNotFound } from '../lib/error-reporting'
 import { useTranslation } from 'react-i18next'
 
 export const NotFoundPage = () => {
+  const { pathname } = useLocation()
+  useEffect(() => { reportPageNotFound() }, [pathname])
   const { t } = useTranslation('shell')
   return (
     <main

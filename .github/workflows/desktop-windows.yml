@@ -58,6 +58,8 @@ permissions:
   id-token: write
 
 env:
+  NESSIE_COMPUTER_SENTRY_DSN: ${{ secrets.NESSIE_COMPUTER_SENTRY_DSN }}
+  NESSIE_DESKTOP_SENTRY_DSN: ${{ secrets.NESSIE_DESKTOP_SENTRY_DSN }}
   # The WiX major this repository's authoring targets. Both its schema and its
   # CLI change between majors, so it is pinned rather than "whatever installs".
   # WiX 7 additionally requires accepting its OSMF EULA; changing that legal
@@ -481,6 +483,19 @@ jobs:
             Invoke-Expression $command
             if ($LASTEXITCODE -ne 0) { throw "signing $($_.Name) failed" }
           }
+
+      - name: Upload native debug symbols
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.NESSIE_SENTRY_AUTH_TOKEN }}
+        run: |
+          if (-not $env:SENTRY_AUTH_TOKEN) {
+            Write-Output 'Native symbol upload is not configured.'
+            exit 0
+          }
+          pnpm exec sentry-cli debug-files upload --org unlikeotherai --project nessie-desktop desktop/src-tauri/target/release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          pnpm exec sentry-cli debug-files upload --org unlikeotherai --project nessie-computer executor/service-windows/target/release executor/tray-windows/src-tauri/target/release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Collect artifacts
         shell: pwsh
