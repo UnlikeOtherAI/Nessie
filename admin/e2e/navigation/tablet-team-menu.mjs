@@ -38,14 +38,20 @@ const createFixture = () => {
 
 try {
   await warmAdmin(browser, '/admin/agents')
-  for (const [state, width, height] of [
+  const viewports = [
     ['portrait', 768, 1024], ['landscape', 1024, 768], ['narrow', 480, 800], ['keyboard', 768, 400],
-  ]) {
+  ]
+  const cases = ['ios', 'android'].flatMap((platform) => viewports.map(([state, width, height]) =>
+    ({ platform, state, width, height })))
+  for (const { platform, state, width, height } of cases) {
+    const anchorLeft = platform === 'ios' ? 56 : 16
+    const reopenedAnchorLeft = platform === 'ios' ? 72 : 16
     const { context, page } = await createCommsPage(browser, createFixture(), width, height, false, true)
-    await context.addInitScript(() => {
-      window.__nessieNativeShell = { platform: 'ios', formFactor: 'ipad', navigation: 'sidebar', tabletToolbar: true }
+    await context.addInitScript((platform) => {
+      window.__nessieNativeShell = { platform, formFactor: platform === 'ios' ? 'ipad' : 'tablet',
+        navigation: 'sidebar', tabletToolbar: true }
       window.ReactNativeWebView = { postMessage: () => {} }
-    })
+    }, platform)
     const errors = []
     page.on('pageerror', (error) => errors.push(String(error)))
     try {
@@ -53,25 +59,27 @@ try {
       await page.locator('.admin-sidebar-rail').waitFor()
       await page.waitForFunction(() => typeof window.__nessieScreenBarAction === 'function'
         && typeof window.__nessieToggleTeamMenu === 'function')
-      // The iPad's real team button sends its WebView-relative left coordinate
-      // through the shell screen-bar action, rather than opening a separate UI.
-      await page.evaluate(() => window.__nessieScreenBarAction('shell', 'team', '56'))
+      // Match each native button: iPad supplies its calculated offset, while
+      // Android's NativeScreenBarRow sends a fixed 16-pixel leading inset.
+      await page.evaluate((left) => window.__nessieScreenBarAction('shell', 'team', String(left)), anchorLeft)
       const menu = page.getByRole('menu', { name: 'Teams', exact: true })
       await menu.waitFor()
       await menu.evaluate((element) => Promise.all(element.getAnimations().map((animation) => animation.finished)))
-      await page.screenshot({ path: join(output, `${baseline ? 'before' : 'after'}-${state}.png`) })
+      await page.screenshot({ path: join(output, `${platform}-${baseline ? 'before' : 'after'}-${state}.png`) })
       if (!baseline) {
         const rect = await menu.boundingBox()
-        assert.ok(rect && Math.abs(rect.x - 56) <= 1, `${state}: team menu must follow the left-hand native trigger`)
+        assert.ok(rect && Math.abs(rect.x - anchorLeft) <= 1,
+          `${platform} ${state}: team menu must follow the left-hand native trigger`)
         assert.ok(rect.y >= 8 && rect.y < 20, `${state}: team menu must open below the native toolbar`)
         assert.ok(rect.x + rect.width <= width - 8 && rect.y + rect.height <= height - 8,
           `${state}: team choices must stay inside the viewport`)
         await menu.getByRole('button', { name: 'Design, Fixture organisation', exact: true }).waitFor()
         await page.touchscreen.tap(width - 20, height - 20)
         await menu.waitFor({ state: 'hidden' })
-        await page.evaluate(() => window.__nessieScreenBarAction('shell', 'team', '72'))
+        await page.evaluate((left) => window.__nessieScreenBarAction('shell', 'team', String(left)), reopenedAnchorLeft)
         await menu.waitFor()
-        assert.ok(Math.abs((await menu.boundingBox()).x - 72) <= 1, 'Reopening must use the latest native anchor')
+        assert.ok(Math.abs((await menu.boundingBox()).x - reopenedAnchorLeft) <= 1,
+          'Reopening must use the latest native anchor')
         await menu.getByRole('button', { name: 'Delivery, Fixture organisation', exact: true }).tap()
         await menu.waitFor({ state: 'hidden' })
         await page.evaluate(() => window.__nessieScreenBarAction('shell', 'account'))
