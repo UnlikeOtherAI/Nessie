@@ -1,14 +1,8 @@
 {
   "intro": "Scríobhann bhur gcustaiméirí chugaibh i ngach áit: comhrá ar bhur suíomh gréasáin, Facebook, Instagram, an bosca comhroinnte, teachtaireacht ghearr. Caithfidh duine éigin é sin go léir a léamh, freagairt do na ceisteanna éasca, na cinn dheacra a leanúint agus cuimhneamh cé a dúirt cad. In Nessie is bosca isteach amháin é sin a roinneann bhur bhfoireann agus bhur ngníomhairí, le taifead amháin do gach custaiméir taobh thiar de.",
-  "demo": {
-    "from": "Ola Nowak",
-    "ask": "Gdzie jest moje zamówienie #2210?",
-    "working": "Ag léamh an ordaithe agus rian an chúiréara…",
-    "checked": "Tá ordú #2210 ag bogadh chun seachadta inniu",
-    "agent": "Support",
-    "subject": "Zamówienie #2210",
-    "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
-    "chip": "Freagraithe sa Pholainnis i 2 nóiméad"
+  "video": {
+    "label": "An Outbox in Clients: osclaíonn duine teachtaireacht a d'ullmhaigh gníomhaire, léann sé cén fáth ar roghnaigh an gníomhaire an teach tábhairne sin, seolann sé é, agus seolann sé an chéad cheann eile ar ais chuig an ngníomhaire le nóta.",
+    "caption": "D'ullmhaigh gníomhaire réamhrá do gach teach tábhairne sa cheantar. Fanann gach ceann san Outbox lena chuid cúiseanna go dtí go seolann, go sceidealaíonn nó go gcuireann duine ar ais é."
   },
   "people": {
     "title": "Daoine agus gníomhairí sa bhosca isteach céanna",

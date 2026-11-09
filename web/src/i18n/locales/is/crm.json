@@ -1,14 +1,8 @@
 {
   "intro": "Viðskiptavinir skrifa þér alls staðar: spjallið á vefsíðunni þinni, Facebook, Instagram, sameiginlega pósthólfið, textaskilaboð. Einhver þarf að lesa allt, svara einföldu spurningunum, fylgja hinum erfiðu eftir og muna hver sagði hvað. Í Nessie er það eitt pósthólf sem teymið þitt og umboðsmenn deila, með einni skrá fyrir hvern viðskiptavin á bak við það.",
-  "demo": {
-    "from": "Ola Nowak",
-    "ask": "Gdzie jest moje zamówienie #2210?",
-    "working": "Les pöntunina og rakningu sendilsins…",
-    "checked": "Pöntun #2210 er á leið í afhendingu í dag",
-    "agent": "Þjónustuver",
-    "subject": "Zamówienie #2210",
-    "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
-    "chip": "Svarað á pólsku á 2 mínútum"
+  "video": {
+    "label": "Outbox í Clients: manneskja opnar skilaboð sem umboðsmaður útbjó, les hvers vegna umboðsmaðurinn valdi þennan pöbb, sendir þau og sendir næstu skilaboð til baka til umboðsmannsins með athugasemd.",
+    "caption": "Umboðsmaður útbjó kynningu fyrir hvern pöbb í nágrenninu. Hver bíður í Outbox með rökum sínum þar til manneskja sendir hana, tímasetur hana eða sendir hana til baka."
   },
   "people": {
     "title": "Fólk og umboðsmenn í sama pósthólfi",

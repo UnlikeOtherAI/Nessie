@@ -11,7 +11,7 @@
       "Agħfsu <strong>Clients</strong> fin-navigazzjoni ewlenija. Jiftaħ fuq <strong>Dashboard</strong>.",
       "Il-menu Clients għandu <strong>Inbox</strong> b'<strong>All</strong>, <strong>Mine</strong> u <strong>Unassigned</strong>, imbagħad ringiela għal kull kanal taħt <strong>Accounts</strong> u waħda għal kull stadju taħt <strong>Lifecycle</strong>.",
       "<strong>Tasks</strong>, fil-quċċata tal-menu, jelenka l-segwiti li t-tim tagħkom irid jagħmel.",
-      "L-issettjar għat-tim kollu jinsab taħt <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> u <strong>Languages &amp; translation</strong>."
+      "L-issettjar għat-tim kollu jinsab taħt <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> u <strong>Languages & translation</strong>."
     ]
   },
   "before": {
@@ -53,7 +53,7 @@
   "translate": {
     "title": "Aqra u wieġeb f'kull lingwa",
     "text": [
-      "Issettjaw il-lingwi li titkellmu taħt <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages &amp; translation</strong>, u jekk il-konverżazzjonijiet il-ġodda jitradux awtomatikament jew meta titolbu. Fi ħdan konverżazzjoni, <strong>Translate message</strong> juri messaġġ fil-lingwa tagħkom u <strong>Show original</strong> jerġa' lura għall-oriġinal. Ikteb it-tweġiba fil-lingwa tagħkom: il-kaxxa tat-tweġiba tgħidkom f'liema lingwa jirċievieha l-klijent, u Nessie jittraduċiha qabel jintbagħtha."
+      "Issettjaw il-lingwi li titkellmu taħt <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages & translation</strong>, u jekk il-konverżazzjonijiet il-ġodda jitradux awtomatikament jew meta titolbu. Fi ħdan konverżazzjoni, <strong>Translate message</strong> juri messaġġ fil-lingwa tagħkom u <strong>Show original</strong> jerġa' lura għall-oriġinal. Ikteb it-tweġiba fil-lingwa tagħkom: il-kaxxa tat-tweġiba tgħidkom f'liema lingwa jirċievieha l-klijent, u Nessie jittraduċiha qabel jintbagħtha."
     ]
   },
   "savedReplies": {

@@ -1,14 +1,8 @@
 {
   "intro": "Els clients t'escriuen a tot arreu: el xat del teu lloc web, Facebook, Instagram, la safata compartida, un missatge de text. Algú ha de llegir-ho tot, respondre les preguntes fàcils, perseguir les difícils i recordar qui va dir què. A Nessie això és una safata que comparteixen el teu equip i els teus agents, amb un registre per a cada client al darrere.",
-  "demo": {
-    "from": "Ola Nowak",
-    "ask": "Gdzie jest moje zamówienie #2210?",
-    "working": "Llegint la comanda i el seguiment del transportista…",
-    "checked": "La comanda #2210 surt avui per al repartiment",
-    "agent": "Support",
-    "subject": "Zamówienie #2210",
-    "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
-    "chip": "Respost en polonès en 2 minuts"
+  "video": {
+    "label": "L'Outbox de Clients: una persona obre un missatge preparat per un agent, llegeix per què l'agent ha triat aquell pub, l'envia i retorna el següent a l'agent amb una nota.",
+    "caption": "Un agent ha preparat una presentació per a cada pub dels voltants. Cadascuna espera a l'Outbox amb els seus motius fins que una persona l'envia, la programa o la retorna."
   },
   "people": {
     "title": "Persones i agents a la mateixa safata",

@@ -11,7 +11,7 @@
       "Vajutage peamenüüs <strong>Clients</strong>. See avaneb lehel <strong>Dashboard</strong>.",
       "Menüüs Clients on <strong>Inbox</strong> valikutega <strong>All</strong>, <strong>Mine</strong> ja <strong>Unassigned</strong>, seejärel üks rida iga kanali kohta jaotises <strong>Accounts</strong> ja üks iga etapi kohta jaotises <strong>Lifecycle</strong>.",
       "<strong>Tasks</strong> menüü ülaosas loetleb järelkontaktid, mida teie meeskond peab tegema.",
-      "Kogu meeskonna seaded on jaotises <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> ja <strong>Languages &amp; translation</strong>."
+      "Kogu meeskonna seaded on jaotises <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> ja <strong>Languages & translation</strong>."
     ]
   },
   "before": {
@@ -53,7 +53,7 @@
   "translate": {
     "title": "Lugege ja vastake igas keeles",
     "text": [
-      "Määrake keeled, mida räägite, jaotises <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages &amp; translation</strong>, ning see, kas uued vestlused tõlgitakse automaatselt või siis, kui palute. Vestluses näitab <strong>Translate message</strong> sõnumit teie keeles ja <strong>Show original</strong> viib tagasi. Kirjutage vastus oma keeles: vastuskast ütleb, mis keeles klient selle saab, ja Nessie tõlgib selle enne saatmist."
+      "Määrake keeled, mida räägite, jaotises <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages & translation</strong>, ning see, kas uued vestlused tõlgitakse automaatselt või siis, kui palute. Vestluses näitab <strong>Translate message</strong> sõnumit teie keeles ja <strong>Show original</strong> viib tagasi. Kirjutage vastus oma keeles: vastuskast ütleb, mis keeles klient selle saab, ja Nessie tõlgib selle enne saatmist."
     ]
   },
   "savedReplies": {

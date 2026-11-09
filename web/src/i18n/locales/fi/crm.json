@@ -1,14 +1,8 @@
 {
   "intro": "Asiakkaat kirjoittavat sinulle kaikkialla: verkkosivusi chatiin, Facebookiin, Instagramiin, jaettuun postilaatikkoon, tekstiviestillä. Joku täytyy lukea kaikki, vastata helppoihin kysymyksiin, seurata vaikeita ja muistaa, kuka sanoi mitä. Nessiessä se on yksi postilaatikko, jonka tiimisi ja agenttisi jakavat, ja sen takana yksi tietue jokaisesta asiakkaasta.",
-  "demo": {
-    "from": "Ola Nowak",
-    "ask": "Gdzie jest moje zamówienie #2210?",
-    "working": "Luetaan tilausta ja kuljettajan seurantatietoja…",
-    "checked": "Tilaus #2210 on tänään toimituksessa",
-    "agent": "Tuki",
-    "subject": "Zamówienie #2210",
-    "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
-    "chip": "Vastattu puolaksi 2 minuutissa"
+  "video": {
+    "label": "Clients-osion Outbox: ihminen avaa agentin valmistelemaan viestin, lukee, miksi agentti valitsi kyseisen pubin, lähettää sen ja palauttaa seuraavan agentille huomautuksen kanssa.",
+    "caption": "Agentti valmisteli esittelyn jokaiselle lähistön pubille. Jokainen odottaa Outbox-osiossa perusteluineen, kunnes ihminen lähettää, ajastaa tai palauttaa sen."
   },
   "people": {
     "title": "Ihmiset ja agentit samassa postilaatikossa",

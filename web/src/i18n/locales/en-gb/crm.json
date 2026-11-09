@@ -1,14 +1,8 @@
 {
   "intro": "Customers write to you everywhere: the chat on your website, Facebook, Instagram, the shared inbox, a text. Somebody has to read all of it, answer the easy questions, chase the hard ones and remember who said what. In Nessie that is one inbox your team and your agents share, with one record for every customer behind it.",
-  "demo": {
-    "from": "Ola Nowak",
-    "ask": "Gdzie jest moje zamówienie #2210?",
-    "working": "Reading the order and the courier’s tracking…",
-    "checked": "Order #2210 is out for delivery today",
-    "agent": "Support",
-    "subject": "Zamówienie #2210",
-    "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
-    "chip": "Answered in Polish in 2 minutes"
+  "video": {
+    "label": "The Clients Outbox: a person opens a message an agent prepared, reads why the agent chose that pub, sends it, and sends the next one back to the agent with a note.",
+    "caption": "An agent prepared an introduction to every pub nearby. Each one waits in the Outbox with its reasons until a person sends it, schedules it or sends it back."
   },
   "people": {
     "title": "People and agents in the same inbox",

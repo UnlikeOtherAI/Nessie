@@ -11,7 +11,7 @@
       "Apăsați <strong>Clients</strong> în navigația principală. Se deschide la <strong>Dashboard</strong>.",
       "Meniul Clients are <strong>Inbox</strong> cu <strong>All</strong>, <strong>Mine</strong> și <strong>Unassigned</strong>, apoi câte un rând pentru fiecare canal sub <strong>Accounts</strong> și câte unul pentru fiecare etapă sub <strong>Lifecycle</strong>.",
       "<strong>Tasks</strong>, în partea de sus a meniului, listează urmăririle pe care trebuie să le facă echipa dumneavoastră.",
-      "Setările pentru toată echipa se află la <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> și <strong>Languages &amp; translation</strong>."
+      "Setările pentru toată echipa se află la <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> și <strong>Languages & translation</strong>."
     ]
   },
   "before": {
@@ -53,7 +53,7 @@
   "translate": {
     "title": "Citiți și răspundeți în orice limbă",
     "text": [
-      "Setați limbile pe care le vorbiți la <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages &amp; translation</strong>, și dacă conversațiile noi se traduc automat sau la cerere. Într-o conversație, <strong>Translate message</strong> afișează un mesaj în limba dumneavoastră, iar <strong>Show original</strong> revine la original. Scrieți răspunsul în limba dumneavoastră: caseta de răspuns vă spune în ce limbă îl primește clientul, iar Nessie îl traduce înainte de trimitere."
+      "Setați limbile pe care le vorbiți la <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages & translation</strong>, și dacă conversațiile noi se traduc automat sau la cerere. Într-o conversație, <strong>Translate message</strong> afișează un mesaj în limba dumneavoastră, iar <strong>Show original</strong> revine la original. Scrieți răspunsul în limba dumneavoastră: caseta de răspuns vă spune în ce limbă îl primește clientul, iar Nessie îl traduce înainte de trimitere."
     ]
   },
   "savedReplies": {

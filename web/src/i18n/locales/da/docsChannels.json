@@ -41,7 +41,7 @@
   "meta": {
     "title": "Forbind Facebook og Instagram",
     "steps": [
-      "Under <strong>Add channel</strong> trykker du på <strong>Connect</strong> ved <strong>Facebook &amp; Instagram</strong> og logger ind med Facebook.",
+      "Under <strong>Add channel</strong> trykker du på <strong>Connect</strong> ved <strong>Facebook & Instagram</strong> og logger ind med Facebook.",
       "Tilbage i Nessie sætter du flueben ved <strong>Facebook messages</strong> og <strong>Instagram messages</strong> for hver side, du vil have.",
       "Lad <strong>Send replies from Nessie</strong> være slået til for at svare fra Inbox. Slå det fra for kun at læse foreløbigt — og hvis et andet værktøj allerede svarer på disse konti, så slå det fra først, så kunder ikke får to svar.",
       "Tryk på knappen, der tæller de kanaler, du har markeret, fx <strong>Connect 2 channels</strong>. Den første kanals side åbner."

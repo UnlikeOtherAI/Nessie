@@ -41,7 +41,7 @@
   "meta": {
     "title": "Facebook と Instagram を接続する",
     "steps": [
-      "<strong>Add channel</strong> で <strong>Facebook &amp; Instagram</strong> の <strong>Connect</strong> を押し、Facebook でサインインします。",
+      "<strong>Add channel</strong> で <strong>Facebook & Instagram</strong> の <strong>Connect</strong> を押し、Facebook でサインインします。",
       "Nessie に戻ったら、接続したい各ページの <strong>Facebook messages</strong> と <strong>Instagram messages</strong> にチェックを入れます。",
       "受信トレイから返信するには、<strong>Send replies from Nessie</strong> をオンのままにします。今は読むだけにするならオフにします。ただし、別のツールが既にこれらのアカウントに返信している場合は、先にそちらをオフにして、お客様に二重に返信が届かないようにしてください。",
       "選んだチャネルの数を示すボタン（例: <strong>Connect 2 channels</strong>）を押します。最初のチャネルのページが開きます。"

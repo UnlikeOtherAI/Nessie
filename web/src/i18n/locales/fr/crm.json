@@ -1,14 +1,8 @@
 {
   "intro": "Vos clients vous écrivent partout : le chat de votre site web, Facebook, Instagram, la boîte partagée, un SMS. Quelqu’un doit tout lire, répondre aux questions simples, relancer les difficiles et se souvenir de qui a dit quoi. Dans Nessie, tout cela tient dans une seule boîte de réception que partagent votre équipe et vos agents, avec derrière elle une fiche unique pour chaque client.",
-  "demo": {
-    "from": "Ola Nowak",
-    "ask": "Gdzie jest moje zamówienie #2210?",
-    "working": "Lecture de la commande et du suivi du transporteur…",
-    "checked": "La commande n° 2210 est en cours de livraison aujourd’hui",
-    "agent": "Support",
-    "subject": "Zamówienie #2210",
-    "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
-    "chip": "Réponse en polonais en 2 minutes"
+  "video": {
+    "label": "La Boîte d'envoi de Clients : une personne ouvre un message préparé par un agent, lit pourquoi l'agent a choisi ce pub, l'envoie, puis renvoie le suivant à l'agent avec une note.",
+    "caption": "Un agent a préparé une présentation pour chaque pub des environs. Chacune attend dans la Boîte d'envoi avec ses raisons, jusqu'à ce qu'une personne l'envoie, la programme ou la renvoie."
   },
   "people": {
     "title": "Personnes et agents dans la même boîte de réception",

@@ -11,7 +11,7 @@
       "मुख्य नेविगेशन में <strong>Clients</strong> दबाएँ। यह <strong>Dashboard</strong> पर खुलता है।",
       "Clients मेनू में <strong>Inbox</strong> है, जिसमें <strong>All</strong>, <strong>Mine</strong> और <strong>Unassigned</strong> हैं; फिर <strong>Accounts</strong> के नीचे हर चैनल की एक पंक्ति, और <strong>Lifecycle</strong> के नीचे हर चरण की एक पंक्ति।",
       "मेनू के सबसे ऊपर <strong>Tasks</strong> उन फ़ॉलो-अप की सूची देता है जो आपकी टीम को करने हैं।",
-      "पूरी टीम की सेटिंग्स <strong>Admin</strong> › <strong>Clients</strong> के अंतर्गत हैं: <strong>Channels</strong>, <strong>Saved replies</strong> और <strong>Languages &amp; translation</strong>।"
+      "पूरी टीम की सेटिंग्स <strong>Admin</strong> › <strong>Clients</strong> के अंतर्गत हैं: <strong>Channels</strong>, <strong>Saved replies</strong> और <strong>Languages & translation</strong>।"
     ]
   },
   "before": {
@@ -53,7 +53,7 @@
   "translate": {
     "title": "किसी भी भाषा में पढ़ें और जवाब दें",
     "text": [
-      "अपनी बोली जाने वाली भाषाएँ <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages &amp; translation</strong> के अंतर्गत चुनें, और तय करें कि नई बातचीत अपने आप अनुवाद हो या आपके कहने पर। किसी बातचीत में <strong>Translate message</strong> संदेश को आपकी भाषा में दिखाता है, और <strong>Show original</strong> मूल पर वापस ले जाता है। अपना जवाब अपनी भाषा में लिखें: जवाब वाला बॉक्स बताता है कि ग्राहक उसे किस भाषा में पाएगा, और Nessie भेजने से पहले उसका अनुवाद कर देता है।"
+      "अपनी बोली जाने वाली भाषाएँ <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages & translation</strong> के अंतर्गत चुनें, और तय करें कि नई बातचीत अपने आप अनुवाद हो या आपके कहने पर। किसी बातचीत में <strong>Translate message</strong> संदेश को आपकी भाषा में दिखाता है, और <strong>Show original</strong> मूल पर वापस ले जाता है। अपना जवाब अपनी भाषा में लिखें: जवाब वाला बॉक्स बताता है कि ग्राहक उसे किस भाषा में पाएगा, और Nessie भेजने से पहले उसका अनुवाद कर देता है।"
     ]
   },
   "savedReplies": {

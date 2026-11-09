@@ -1,14 +1,8 @@
 {
   "intro": "客户会在各处给您留言：您网站上的聊天、Facebook、Instagram、共享收件箱、短信。总得有人阅读所有这些消息，回答简单的问题，跟进棘手的问题，并记住谁说过什么。在 Nessie 中，这就是您和智能体共享的一个收件箱，其背后是每位客户一份记录。",
-  "demo": {
-    "from": "Ola Nowak",
-    "ask": "Gdzie jest moje zamówienie #2210?",
-    "working": "正在读取订单和快递追踪信息…",
-    "checked": "订单 #2210 今天已发出派送",
-    "agent": "Support",
-    "subject": "Zamówienie #2210",
-    "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
-    "chip": "2 分钟内用波兰语回复"
+  "video": {
+    "label": "Clients 里的 Outbox：有人打开智能体准备好的消息，查看智能体为什么选了这家酒吧，发送出去，再把下一条加上备注退回给智能体。",
+    "caption": "智能体为附近每家酒吧准备了一封自我介绍。每一封都连同理由留在 Outbox 中，等有人发送、定时发送或退回。"
   },
   "people": {
     "title": "人员和智能体在同一收件箱中",

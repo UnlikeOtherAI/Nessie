@@ -41,7 +41,7 @@
   "meta": {
     "title": "连接 Facebook 和 Instagram",
     "steps": [
-      "在 <strong>Add channel</strong> 中，点击 <strong>Facebook &amp; Instagram</strong> 下的 <strong>Connect</strong>，并使用 Facebook 登录。",
+      "在 <strong>Add channel</strong> 中，点击 <strong>Facebook & Instagram</strong> 下的 <strong>Connect</strong>，并使用 Facebook 登录。",
       "返回 Nessie 后，为您想要的每个主页勾选 <strong>Facebook messages</strong> 和 <strong>Instagram messages</strong>。",
       "保持 <strong>Send replies from Nessie</strong> 开启，以便从收件箱回复。如果暂时只想阅读，请将其关闭。如果其他工具已经在回复这些账号，请先将其关闭，以免客户收到两条回复。",
       "点击显示所选渠道数量的按钮，例如 <strong>Connect 2 channels</strong>。第一个渠道的页面会打开。"

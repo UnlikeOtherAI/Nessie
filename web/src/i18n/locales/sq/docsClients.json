@@ -11,7 +11,7 @@
       "Klikoni <strong>Clients</strong> në navigimin kryesor. Hapet te <strong>Dashboard</strong>.",
       "Menyja Clients ka <strong>Inbox</strong> me <strong>All</strong>, <strong>Mine</strong> dhe <strong>Unassigned</strong>, pastaj një rresht për çdo kanal nën <strong>Accounts</strong> dhe një për çdo fazë nën <strong>Lifecycle</strong>.",
       "<strong>Tasks</strong>, në krye të menysë, liston ndjekjet që duhet të bëjë ekipi juaj.",
-      "Cilësimet për gjithë ekipin janë nën <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> dhe <strong>Languages &amp; translation</strong>."
+      "Cilësimet për gjithë ekipin janë nën <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> dhe <strong>Languages & translation</strong>."
     ]
   },
   "before": {
@@ -53,7 +53,7 @@
   "translate": {
     "title": "Lexoni dhe përgjigjuni në çdo gjuhë",
     "text": [
-      "Vendosni gjuhët që flisni te <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages &amp; translation</strong>, dhe nëse bisedat e reja përkthehen automatikisht ose kur e kërkoni. Brenda një bisede, <strong>Translate message</strong> shfaq një mesazh në gjuhën tuaj dhe <strong>Show original</strong> kthen origjinalin. Shkruani përgjigjen në gjuhën tuaj: kutia e përgjigjes tregon në cilën gjuhë e merr klienti, dhe Nessie e përkthen para se të dërgohet."
+      "Vendosni gjuhët që flisni te <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages & translation</strong>, dhe nëse bisedat e reja përkthehen automatikisht ose kur e kërkoni. Brenda një bisede, <strong>Translate message</strong> shfaq një mesazh në gjuhën tuaj dhe <strong>Show original</strong> kthen origjinalin. Shkruani përgjigjen në gjuhën tuaj: kutia e përgjigjes tregon në cilën gjuhë e merr klienti, dhe Nessie e përkthen para se të dërgohet."
     ]
   },
   "savedReplies": {

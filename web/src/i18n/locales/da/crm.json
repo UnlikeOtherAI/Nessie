@@ -1,14 +1,8 @@
 {
   "intro": "Kunder skriver til dig overalt: chatten på din hjemmeside, Facebook, Instagram, den fælles indbakke, en sms. Nogen skal læse det hele, besvare de nemme spørgsmål, følge op på de svære og huske, hvem der sagde hvad. I Nessie er det én indbakke, som dit team og dine agenter deler, med ét record for hver kunde bag den.",
-  "demo": {
-    "from": "Ola Nowak",
-    "ask": "Gdzie jest moje zamówienie #2210?",
-    "working": "Læser ordren og kurerens sporing…",
-    "checked": "Ordre #2210 er ude til levering i dag",
-    "agent": "Kundeservice",
-    "subject": "Zamówienie #2210",
-    "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
-    "chip": "Besvaret på polsk på 2 minutter"
+  "video": {
+    "label": "Outbox i Clients: en person åbner en besked, som en agent har forberedt, læser hvorfor agenten valgte den pub, sender den og sender den næste tilbage til agenten med en note.",
+    "caption": "En agent har forberedt en præsentation til hver pub i nærheden. Hver besked venter i Outbox med sine begrundelser, til en person sender den, planlægger den eller sender den tilbage."
   },
   "people": {
     "title": "Personer og agenter i samme indbakke",

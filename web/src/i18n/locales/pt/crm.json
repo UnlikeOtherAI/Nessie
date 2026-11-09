@@ -1,14 +1,8 @@
 {
   "intro": "Os clientes escrevem-lhe em todo o lado: no chat do seu site, no Facebook, no Instagram, na caixa partilhada, numa mensagem de texto. Alguém tem de ler tudo, responder às perguntas fáceis, perseguir as difíceis e lembrar-se de quem disse o quê. Na Nessie isso é uma só caixa de entrada que a sua equipa e os seus agentes partilham, com um registo para cada cliente por trás.",
-  "demo": {
-    "from": "Ola Nowak",
-    "ask": "Gdzie jest moje zamówienie #2210?",
-    "working": "A ler a encomenda e o seguimento da transportadora…",
-    "checked": "A encomenda #2210 sai hoje para entrega",
-    "agent": "Support",
-    "subject": "Zamówienie #2210",
-    "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
-    "chip": "Respondido em polaco em 2 minutos"
+  "video": {
+    "label": "A Outbox em Clients: uma pessoa abre uma mensagem preparada por um agente, lê por que razão o agente escolheu aquele pub, envia-a e devolve a seguinte ao agente com uma nota.",
+    "caption": "Um agente preparou uma apresentação para cada pub da zona. Cada uma aguarda na Outbox com os seus motivos até que uma pessoa a envie, a agende ou a devolva."
   },
   "people": {
     "title": "Pessoas e agentes na mesma caixa de entrada",

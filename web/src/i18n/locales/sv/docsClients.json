@@ -11,7 +11,7 @@
       "Tryck på <strong>Clients</strong> i huvudnavigeringen. Det öppnas på <strong>Dashboard</strong>.",
       "Clients-menyn har <strong>Inbox</strong> med <strong>All</strong>, <strong>Mine</strong> och <strong>Unassigned</strong>, sedan en rad per kanal under <strong>Accounts</strong> och en per steg under <strong>Lifecycle</strong>.",
       "<strong>Tasks</strong>, överst i menyn, visar de uppföljningar ditt team ska göra.",
-      "Inställningar för hela teamet finns under <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> och <strong>Languages &amp; translation</strong>."
+      "Inställningar för hela teamet finns under <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> och <strong>Languages & translation</strong>."
     ]
   },
   "before": {
@@ -53,7 +53,7 @@
   "translate": {
     "title": "Läs och svara på alla språk",
     "text": [
-      "Ange språken du talar under <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages &amp; translation</strong>, och om nya samtal översätts automatiskt eller när du begär det. I ett samtal visar <strong>Translate message</strong> ett meddelande på ditt språk, och <strong>Show original</strong> går tillbaka. Skriv ditt svar på ditt eget språk: svarsrutan visar vilket språk kunden får det på, och Nessie översätter innan det skickas."
+      "Ange språken du talar under <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages & translation</strong>, och om nya samtal översätts automatiskt eller när du begär det. I ett samtal visar <strong>Translate message</strong> ett meddelande på ditt språk, och <strong>Show original</strong> går tillbaka. Skriv ditt svar på ditt eget språk: svarsrutan visar vilket språk kunden får det på, och Nessie översätter innan det skickas."
     ]
   },
   "savedReplies": {

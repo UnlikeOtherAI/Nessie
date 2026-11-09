@@ -11,7 +11,7 @@
       "メインのナビゲーションで <strong>Clients</strong> を押します。開くと <strong>Dashboard</strong> が表示されます。",
       "Clients メニューには <strong>Inbox</strong> があり、その中に <strong>All</strong>、<strong>Mine</strong>、<strong>Unassigned</strong> があります。その下の <strong>Accounts</strong> にはチャネルごとの行があり、<strong>Lifecycle</strong> には段階ごとの行があります。",
       "メニューの上部にある <strong>Tasks</strong> には、チームが対応すべきフォローアップが一覧表示されます。",
-      "チーム全体の設定は <strong>Admin</strong> › <strong>Clients</strong> にあります: <strong>Channels</strong>、<strong>Saved replies</strong>、<strong>Languages &amp; translation</strong>。"
+      "チーム全体の設定は <strong>Admin</strong> › <strong>Clients</strong> にあります: <strong>Channels</strong>、<strong>Saved replies</strong>、<strong>Languages & translation</strong>。"
     ]
   },
   "before": {
@@ -53,7 +53,7 @@
   "translate": {
     "title": "どの言語でも読んで返信する",
     "text": [
-      "話せる言語を <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages &amp; translation</strong> で設定します。新しい会話を自動で翻訳するか、依頼されたときだけ翻訳するかも選べます。会話では、<strong>Translate message</strong> でメッセージをあなたの言語で表示し、<strong>Show original</strong> で元に戻せます。返信はあなたの言語で書いてください。返信欄には、お客様がどの言語で受け取るかが表示され、送信前に Nessie が翻訳します。"
+      "話せる言語を <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages & translation</strong> で設定します。新しい会話を自動で翻訳するか、依頼されたときだけ翻訳するかも選べます。会話では、<strong>Translate message</strong> でメッセージをあなたの言語で表示し、<strong>Show original</strong> で元に戻せます。返信はあなたの言語で書いてください。返信欄には、お客様がどの言語で受け取るかが表示され、送信前に Nessie が翻訳します。"
     ]
   },
   "savedReplies": {

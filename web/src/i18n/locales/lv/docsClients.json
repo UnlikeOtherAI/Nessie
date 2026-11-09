@@ -11,7 +11,7 @@
       "Galvenajā navigācijā nospiediet <strong>Clients</strong>. Tas atveras lapā <strong>Dashboard</strong>.",
       "Izvēlnē Clients ir <strong>Inbox</strong> ar <strong>All</strong>, <strong>Mine</strong> un <strong>Unassigned</strong>, pēc tam katram kanālam sava rinda zem <strong>Accounts</strong> un katram posmam sava rinda zem <strong>Lifecycle</strong>.",
       "<strong>Tasks</strong> izvēlnes augšdaļā uzskaita nākamos soļus, kas jāveic jūsu komandai.",
-      "Visas komandas iestatījumi atrodas sadaļā <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> un <strong>Languages &amp; translation</strong>."
+      "Visas komandas iestatījumi atrodas sadaļā <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> un <strong>Languages & translation</strong>."
     ]
   },
   "before": {
@@ -53,7 +53,7 @@
   "translate": {
     "title": "Lasiet un atbildiet jebkurā valodā",
     "text": [
-      "Valodas, ko runājat, iestatiet sadaļā <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages &amp; translation</strong>, kā arī to, vai jaunas sarunas tiek tulkotas automātiski vai pēc pieprasījuma. Sarunā <strong>Translate message</strong> parāda ziņojumu jūsu valodā, bet <strong>Show original</strong> atgriež oriģinālu. Rakstiet atbildi savā valodā: atbildes lodziņš norāda, kurā valodā klients to saņems, un Nessie pirms nosūtīšanas to pārtulko."
+      "Valodas, ko runājat, iestatiet sadaļā <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages & translation</strong>, kā arī to, vai jaunas sarunas tiek tulkotas automātiski vai pēc pieprasījuma. Sarunā <strong>Translate message</strong> parāda ziņojumu jūsu valodā, bet <strong>Show original</strong> atgriež oriģinālu. Rakstiet atbildi savā valodā: atbildes lodziņš norāda, kurā valodā klients to saņems, un Nessie pirms nosūtīšanas to pārtulko."
     ]
   },
   "savedReplies": {

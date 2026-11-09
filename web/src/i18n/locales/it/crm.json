@@ -1,14 +1,8 @@
 {
   "intro": "I clienti ti scrivono dappertutto: la chat del tuo sito web, Facebook, Instagram, la casella condivisa, un SMS. Qualcuno deve leggere tutto, rispondere alle domande facili, inseguire quelle difficili e ricordare chi ha detto cosa. In Nessie è un’unica casella condivisa dal tuo team e dai tuoi agenti, con dietro una scheda unica per ogni cliente.",
-  "demo": {
-    "from": "Ola Nowak",
-    "ask": "Gdzie jest moje zamówienie #2210?",
-    "working": "Leggo l’ordine e il tracking del corriere…",
-    "checked": "L’ordine n. 2210 è in consegna oggi",
-    "agent": "Assistenza",
-    "subject": "Zamówienie #2210",
-    "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
-    "chip": "Risposto in polacco in 2 minuti"
+  "video": {
+    "label": "La Posta in uscita di Clienti: una persona apre un messaggio preparato da un agente, legge perché l'agente ha scelto quel pub, lo invia e rimanda il successivo all'agente con una nota.",
+    "caption": "Un agente ha preparato una presentazione per ogni pub della zona. Ognuna attende nella Posta in uscita con le sue motivazioni finché una persona la invia, la programma o la rimanda indietro."
   },
   "people": {
     "title": "Persone e agenti nella stessa casella",

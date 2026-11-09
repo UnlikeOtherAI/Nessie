@@ -11,7 +11,7 @@
       "Ýttu á <strong>Clients</strong> í aðalvalmyndinni. Það opnast á <strong>Dashboard</strong>.",
       "Clients-valmyndin hefur <strong>Inbox</strong> með <strong>All</strong>, <strong>Mine</strong> og <strong>Unassigned</strong>, og síðan eina línu fyrir hverja rás undir <strong>Accounts</strong> og eina fyrir hvert stig undir <strong>Lifecycle</strong>.",
       "<strong>Tasks</strong>, efst í valmyndinni, sýnir eftirfylgni sem teymið þitt þarf að sinna.",
-      "Stillingar fyrir allt teymið eru undir <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> og <strong>Languages &amp; translation</strong>."
+      "Stillingar fyrir allt teymið eru undir <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> og <strong>Languages & translation</strong>."
     ]
   },
   "before": {
@@ -53,7 +53,7 @@
   "translate": {
     "title": "Lestu og svaraðu á hvaða tungumáli sem er",
     "text": [
-      "Stilltu tungumálin sem þú talar undir <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages &amp; translation</strong>, og hvort ný samtöl eru þýdd sjálfkrafa eða þegar þú biður um það. Í samtali sýnir <strong>Translate message</strong> skilaboð á þínu tungumáli og <strong>Show original</strong> fer til baka. Skrifaðu svarið á þínu eigin tungumáli: svarreiturinn segir hvaða tungumál viðskiptavinurinn fær það á, og Nessie þýðir það áður en það er sent."
+      "Stilltu tungumálin sem þú talar undir <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages & translation</strong>, og hvort ný samtöl eru þýdd sjálfkrafa eða þegar þú biður um það. Í samtali sýnir <strong>Translate message</strong> skilaboð á þínu tungumáli og <strong>Show original</strong> fer til baka. Skrifaðu svarið á þínu eigin tungumáli: svarreiturinn segir hvaða tungumál viðskiptavinurinn fær það á, og Nessie þýðir það áður en það er sent."
     ]
   },
   "savedReplies": {

@@ -11,7 +11,7 @@
       "기본 메뉴에서 <strong>Clients</strong>를 누릅니다. <strong>Dashboard</strong>가 열립니다.",
       "Clients 메뉴에는 <strong>Inbox</strong>가 있고, 그 안에 <strong>All</strong>, <strong>Mine</strong>, <strong>Unassigned</strong>가 있습니다. 그 아래 <strong>Accounts</strong>에는 채널마다 한 줄씩, <strong>Lifecycle</strong>에는 단계마다 한 줄씩 있습니다.",
       "메뉴 맨 위의 <strong>Tasks</strong>에는 팀이 처리해야 할 후속 작업이 나열됩니다.",
-      "팀 전체 설정은 <strong>Admin</strong> › <strong>Clients</strong>에 있습니다: <strong>Channels</strong>, <strong>Saved replies</strong>, <strong>Languages &amp; translation</strong>."
+      "팀 전체 설정은 <strong>Admin</strong> › <strong>Clients</strong>에 있습니다: <strong>Channels</strong>, <strong>Saved replies</strong>, <strong>Languages & translation</strong>."
     ]
   },
   "before": {
@@ -53,7 +53,7 @@
   "translate": {
     "title": "어떤 언어로든 읽고 답하기",
     "text": [
-      "사용하는 언어는 <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages &amp; translation</strong>에서 설정합니다. 새 대화를 자동으로 번역할지, 요청할 때만 번역할지도 여기서 정합니다. 대화에서 <strong>Translate message</strong>를 누르면 메시지가 내 언어로 표시되고, <strong>Show original</strong>을 누르면 원문으로 돌아갑니다. 답장은 내 언어로 쓰세요. 답장 상자에는 고객이 어떤 언어로 받게 되는지 표시되며, Nessie가 보내기 전에 번역합니다."
+      "사용하는 언어는 <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages & translation</strong>에서 설정합니다. 새 대화를 자동으로 번역할지, 요청할 때만 번역할지도 여기서 정합니다. 대화에서 <strong>Translate message</strong>를 누르면 메시지가 내 언어로 표시되고, <strong>Show original</strong>을 누르면 원문으로 돌아갑니다. 답장은 내 언어로 쓰세요. 답장 상자에는 고객이 어떤 언어로 받게 되는지 표시되며, Nessie가 보내기 전에 번역합니다."
     ]
   },
   "savedReplies": {

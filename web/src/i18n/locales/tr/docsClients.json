@@ -11,7 +11,7 @@
       "Ana gezinmedeki <strong>Clients</strong> bölümüne basın. <strong>Dashboard</strong> üzerinde açılır.",
       "Clients menüsünde <strong>Accounts</strong> altında her kanal için bir satır, <strong>Lifecycle</strong> altında her aşama için bir satır ve <strong>Inbox</strong> içinde <strong>All</strong>, <strong>Mine</strong> ve <strong>Unassigned</strong> bulunur.",
       "Menünün üstündeki <strong>Tasks</strong>, ekibinizin yapması gereken takip işlerini listeler.",
-      "Tüm ekibin ayarları <strong>Admin</strong> › <strong>Clients</strong> altındadır: <strong>Channels</strong>, <strong>Saved replies</strong> ve <strong>Languages &amp; translation</strong>."
+      "Tüm ekibin ayarları <strong>Admin</strong> › <strong>Clients</strong> altındadır: <strong>Channels</strong>, <strong>Saved replies</strong> ve <strong>Languages & translation</strong>."
     ]
   },
   "before": {
@@ -53,7 +53,7 @@
   "translate": {
     "title": "Herhangi bir dilde okuyun ve yanıtlayın",
     "text": [
-      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages &amp; translation</strong> altında konuştuğunuz dilleri, yeni konuşmaların otomatik mi yoksa siz istediğinizde mi çevrileceğini ayarlayın. Bir konuşmada, <strong>Translate message</strong> bir mesajı kendi dilinizde gösterir, <strong>Show original</strong> ise orijinaline döndürür. Yanıtınızı kendi dilinizde yazın: yanıt kutusu müşterinin hangi dilde alacağını söyler ve Nessie göndermeden önce çevirir."
+      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages & translation</strong> altında konuştuğunuz dilleri, yeni konuşmaların otomatik mi yoksa siz istediğinizde mi çevrileceğini ayarlayın. Bir konuşmada, <strong>Translate message</strong> bir mesajı kendi dilinizde gösterir, <strong>Show original</strong> ise orijinaline döndürür. Yanıtınızı kendi dilinizde yazın: yanıt kutusu müşterinin hangi dilde alacağını söyler ve Nessie göndermeden önce çevirir."
     ]
   },
   "savedReplies": {

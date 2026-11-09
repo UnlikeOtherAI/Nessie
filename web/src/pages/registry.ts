@@ -99,7 +99,7 @@ export const pages: Page[] = [
     Component: CrmPage,
     copy: commonCopy('crm'),
     group: 'solutions',
-    namespaces: ['crm', 'demos'],
+    namespaces: ['crm'],
     path: '/crm',
   },
   {

@@ -1,14 +1,8 @@
 {
   "intro": "Klientët tuaj ju shkruajnë kudo: biseda në faqen tuaj të internetit, Facebook, Instagram, kutia e përbashkët, një mesazh tekst. Dikush duhet ta lexojë të gjithë, t'u përgjigjet pyetjeve të lehta, të ndjekë ato të vështirat dhe të mbajë mend kush tha çfarë. Në Nessie kjo është një kuti hyrëse e përbashkët nga ekipi dhe agjentët tuaj, me një regjistrim për çdo klient pas saj.",
-  "demo": {
-    "from": "Ola Nowak",
-    "ask": "Gdzie jest moje zamówienie #2210?",
-    "working": "Lexon porosinë dhe gjurmimin e kurierit…",
-    "checked": "Porosia #2210 del sot për dorëzim",
-    "agent": "Support",
-    "subject": "Zamówienie #2210",
-    "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
-    "chip": "U përgjigj në polonisht brenda 2 minutash"
+  "video": {
+    "label": "Outbox te Clients: një person hap një mesazh të përgatitur nga një agjent, lexon pse agjenti e zgjodhi atë pub, e dërgon dhe tjetrin ia kthen agjentit me një shënim.",
+    "caption": "Një agjent përgatiti një prezantim për çdo pub aty pranë. Secili pret te Outbox me arsyet e veta derisa një person ta dërgojë, ta planifikojë ose ta kthejë."
   },
   "people": {
     "title": "Persona dhe agjentë në të njëjtën kuti hyrëse",

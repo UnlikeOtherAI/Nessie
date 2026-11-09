@@ -1,14 +1,8 @@
 {
   "intro": "Klienti jums raksta visur: tīmekļa vietnes tērzēšanā, Facebook, Instagram, kopīgā iesūtnē, īsziņā. Kādam tas viss jāizlasa, jāatbild uz vieglajiem jautājumiem, jāpaspiež grūtie un jāatceras, kas ko teica. Nessie tā ir viena iesūtne, ko kopīgi lieto jūsu komanda un aģenti, un aiz tās — viens ieraksts katram klientam.",
-  "demo": {
-    "from": "Ola Nowak",
-    "ask": "Gdzie jest moje zamówienie #2210?",
-    "working": "Lasa pasūtījumu un kurjera izsekošanas datus…",
-    "checked": "Pasūtījums #2210 šodien ir ceļā uz piegādi",
-    "agent": "Atbalsts",
-    "subject": "Zamówienie #2210",
-    "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
-    "chip": "Atbildēts poļu valodā 2 minūtēs"
+  "video": {
+    "label": "Outbox sadaļā Clients: cilvēks atver aģenta sagatavotu ziņu, izlasa, kāpēc aģents izvēlējās šo krogu, nosūta to, bet nākamo ar piezīmi atdod atpakaļ aģentam.",
+    "caption": "Aģents sagatavoja iepazīstināšanu katram tuvumā esošajam krogam. Katra gaida sadaļā Outbox kopā ar saviem iemesliem, līdz cilvēks to nosūta, ieplāno vai atdod atpakaļ."
   },
   "people": {
     "title": "Cilvēki un aģenti vienā iesūtnē",

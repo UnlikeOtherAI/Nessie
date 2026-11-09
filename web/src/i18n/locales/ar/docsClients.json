@@ -11,7 +11,7 @@
       "اضغط على <strong>Clients</strong> في القائمة الرئيسية. تفتح الصفحة على <strong>Dashboard</strong>.",
       "تضم قائمة Clients العنصر <strong>Inbox</strong> مع <strong>All</strong> و<strong>Mine</strong> و<strong>Unassigned</strong>، ثم صفاً لكل قناة تحت <strong>Accounts</strong> وصفاً لكل مرحلة تحت <strong>Lifecycle</strong>.",
       "يعرض <strong>Tasks</strong>، في أعلى القائمة، المتابعات التي على فريقك إنجازها.",
-      "إعدادات الفريق كله موجودة تحت <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong> و<strong>Saved replies</strong> و<strong>Languages &amp; translation</strong>."
+      "إعدادات الفريق كله موجودة تحت <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong> و<strong>Saved replies</strong> و<strong>Languages & translation</strong>."
     ]
   },
   "before": {
@@ -53,7 +53,7 @@
   "translate": {
     "title": "القراءة والرد بأي لغة",
     "text": [
-      "اختر اللغات التي تتحدثها من <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages &amp; translation</strong>، واختر هل تُترجم المحادثات الجديدة تلقائياً أم عند طلبك. داخل المحادثة، يعرض <strong>Translate message</strong> الرسالة بلغتك، ويعيدك <strong>Show original</strong> إلى النص الأصلي. اكتب ردك بلغتك: يوضح مربع الرد باللغة التي سيصل بها الرد إلى العميل، ويترجمه Nessie قبل إرساله."
+      "اختر اللغات التي تتحدثها من <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages & translation</strong>، واختر هل تُترجم المحادثات الجديدة تلقائياً أم عند طلبك. داخل المحادثة، يعرض <strong>Translate message</strong> الرسالة بلغتك، ويعيدك <strong>Show original</strong> إلى النص الأصلي. اكتب ردك بلغتك: يوضح مربع الرد باللغة التي سيصل بها الرد إلى العميل، ويترجمه Nessie قبل إرساله."
     ]
   },
   "savedReplies": {

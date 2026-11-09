@@ -1,14 +1,8 @@
 {
   "intro": "Kupci vam pišu svuda: chat na vašoj web-stranici, Facebook, Instagram, zajednički sandučić, tekstualna poruka. Netko to sve mora pročitati, odgovoriti na jednostavna pitanja, pratiti teška i pamtiti tko je što rekao. U Nessieju je to jedan inbox koji dijele vaš tim i vaši agenti, s jednim zapisom za svakog kupca iza njega.",
-  "demo": {
-    "from": "Ola Nowak",
-    "ask": "Gdzie jest moje zamówienie #2210?",
-    "working": "Čitam narudžbu i praćenje kurirove pošiljke…",
-    "checked": "Narudžba #2210 danas je u dostavi",
-    "agent": "Support",
-    "subject": "Zamówienie #2210",
-    "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
-    "chip": "Odgovoreno na poljskom za 2 minute"
+  "video": {
+    "label": "Outbox u Clients: osoba otvara poruku koju je pripremio agent, čita zašto je agent odabrao taj pub, šalje je, a sljedeću vraća agentu s bilješkom.",
+    "caption": "Agent je pripremio predstavljanje za svaki obližnji pub. Svaka poruka čeka u odjeljku Outbox sa svojim razlozima dok je osoba ne pošalje, zakaže ili vrati."
   },
   "people": {
     "title": "Osobe i agenti u istom inboxu",

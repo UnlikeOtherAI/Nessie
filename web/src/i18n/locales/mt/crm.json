@@ -1,14 +1,8 @@
 {
   "intro": "Il-klijenti tagħkom jikitbu lilkom kullimkien: il-kompjuta fuq il-websajt tagħkom, Facebook, Instagram, il-kaxxa postali kondiviża, messaġġ tat-test. Xi ħadd irid jaqra kollox, iwieġeb għall-mistoqsijiet faċli, isegwi dawk diffiċli u jiftakar min qal x'. F'Nessie dan hu kaxxa tad-dħul waħda li jaqsmuha t-tim u l-aġenti tagħkom, b'reġistrazzjoni waħda għal kull klijent warajha.",
-  "demo": {
-    "from": "Ola Nowak",
-    "ask": "Gdzie jest moje zamówienie #2210?",
-    "working": "Qed taqra l-ordni u t-traċċar tal-kurrier…",
-    "checked": "L-ordni #2210 qed tintbagħat illum għall-kunsinna",
-    "agent": "Support",
-    "subject": "Zamówienie #2210",
-    "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
-    "chip": "Wieġeb bil-Pollakk f'2 minuti"
+  "video": {
+    "label": "L-Outbox f'Clients: persuna tiftaħ messaġġ li aġent ħejja, taqra għaliex l-aġent għażel dak il-pub, tibgħatu, u tibgħat lura l-ieħor lill-aġent b'nota.",
+    "caption": "Aġent ħejja introduzzjoni għal kull pub fil-qrib. Kull waħda tistenna fl-Outbox bir-raġunijiet tagħha sakemm persuna tibgħatha, tippjanaha jew terġa' tibgħatha lura."
   },
   "people": {
     "title": "Persuni u aġenti fl-istess kaxxa tad-dħul",
