@@ -333,6 +333,22 @@ housekeeping bounds is replay cost and index staleness, never history.
   restore path publishes it, and the event schema throws after the restore has
   already landed otherwise.
 
+## Large binary snapshots and diffs
+
+The shared spreadsheet schemas validate base64 with a single alphabet/padding
+scan and a separate four-character length check. Do not replace this with
+Zod's grouped `.base64()` expression: valid multi-megabyte snapshots exhaust
+WebKit's regexp limit or V8's regexp stack before the grid can open. Empty
+payloads and both padding lengths retain the existing wire contract; invalid
+characters, misplaced padding and truncated quartets remain rejected.
+
+`test:collab-presence` on `@nessie/schemas` covers large snapshots, journal diffs
+and malformed payloads. The local headless admin
+`test:e2e:spreadsheet-bootstrap` journey opens a real workbook with a snapshot
+over 8.7 million base64 characters at desktop and phone widths, and exercises
+Retry after an invalid response. It uses synthetic records, needs no database,
+and writes comparison screenshots to `SPREADSHEET_EVIDENCE_DIR`.
+
 ## Serving it: the admin CSP must carry `'wasm-unsafe-eval'`
 
 The browser engine is WebAssembly, so the policy that serves the admin decides

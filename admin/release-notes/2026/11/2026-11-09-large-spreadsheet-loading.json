@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Open large imported spreadsheets",
+  "changes": [
+    "Fixed a validation error that prevented large imported spreadsheets from opening after their upload had finished."
+  ]
+}
