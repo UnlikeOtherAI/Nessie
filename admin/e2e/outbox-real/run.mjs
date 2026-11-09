@@ -85,7 +85,7 @@ try {
   await page.goto(`${ADMIN_URL}/channels/${room.id}`, { waitUntil: 'domcontentloaded' })
   const join = page.getByRole('button', { exact: true, name: 'Join' })
   if (await join.isVisible().catch(() => false)) await join.click()
-  await submitMentionedRequest(page, agent.id, 'Rush Sales', ASK)
+  await submitMentionedRequest(page, agent.id, 'Rush', ASK)
   const items = await eventually(async () => {
     const rows = await prisma.outboxItem.findMany({ where: { organizationId: scope.organizationId },
       orderBy: { createdAt: 'asc' } })
