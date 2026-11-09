@@ -53,7 +53,7 @@ const ResolvedOutboxRequestCard = ({ requestId }: { requestId: string }) => {
     <ChatCardShell testId="outbox-request-card">
       <div className="flex items-start gap-3">
         <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[color:var(--overlay)] text-[color:var(--tx2)]">
-          <Icon name="send" />
+          <Icon name="message" />
         </span>
         <div className="min-w-0 flex-1">
           <div className="text-sm font-semibold text-[color:var(--tx)]">

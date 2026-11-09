@@ -1,0 +1,239 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import test from 'node:test'
+
+import {
+  restoreOutboxItem,
+  sendBackOutboxItems,
+  skipOutboxItem,
+  unscheduleOutboxItem,
+  updateOutboxItemMessage,
+} from '../src/outbox/answers.js'
+import {
+  claimOutboxItemForSend,
+  claimScheduledOutboxSend,
+  outboxFailureFor,
+  settleOutboxSend,
+  settleStaleOutboxClaims,
+} from '../src/outbox/deliver.js'
+import { OutboxError } from '../src/outbox/errors.js'
+import { readAgentOutbox, reviseOutboxItems } from '../src/outbox/prepare.js'
+import { listOutboxItems, outboxRequestView, outboxSummary } from '../src/outbox/reads.js'
+import { loadOutboxItem } from '../src/outbox/rows.js'
+import { scheduleOutboxItem } from '../src/outbox/schedule.js'
+import { outboxFixture } from './outbox-fixture.js'
+
+type Fixture = Awaited<ReturnType<typeof outboxFixture>>
+
+const refusal = (code: string) => (error: unknown) => error instanceof OutboxError && error.code === code
+
+/** A conversation and the message a sender would have written under the key, in the given delivery state. */
+const messageUnder = async (f: Fixture, sendKey: string, deliveryState: 'sent' | 'failed' | 'delivery_unknown') => {
+  const conversation = await f.prisma.commsConversation.create({ data: { organizationId: f.organization.id,
+    topic: 'sarah@crown.example' } })
+  return f.prisma.commsMessage.create({ data: { body: 'Hi', clientRequestId: sendKey,
+    conversationId: conversation.id, deliveryState, kind: 'outbound', occurredAt: new Date() } })
+}
+
+test('an agent prepares one message per address; a second call adds to the same request without repeats',
+  async (t) => {
+    const f = await outboxFixture(t)
+    const runId = randomUUID()
+    const first = await f.prepare([f.message('Sarah@Crown.example'), f.message('sarah@crown.example'),
+      f.message('jo@bell.example')], { runId })
+    assert.equal(first.request.created, true)
+    assert.deepEqual(first.created.map((row) => row.address).sort(), ['jo@bell.example', 'sarah@crown.example'])
+    assert.deepEqual(first.duplicates, ['sarah@crown.example'], 'the same address twice in one call is one message')
+    const again = await f.prepare([f.message('jo@bell.example'), f.message('priya@redlion.example')], { runId })
+    assert.equal(again.request.id, first.request.id, 'the same run and title add to one request')
+    assert.equal(again.request.created, false)
+    assert.deepEqual(again.duplicates, ['jo@bell.example'])
+    const added = await f.prepare([f.message('mark@ship.example')], { requestId: first.request.id })
+    assert.equal(added.created.length, 1)
+    const items = await f.prisma.outboxItem.findMany({ where: { requestId: first.request.id } })
+    assert.equal(items.length, 4)
+    assert.ok(items.every((item) => item.status === 'to_review' && item.body === item.agentBody))
+  })
+
+test('what cannot be sent is refused with a reason, and the rest is still prepared', async (t) => {
+  const f = await outboxFixture(t)
+  const texts = await f.prepare([
+    f.message('07700 900877'),
+    f.message('+44 (0)7700-900877', { subject: undefined }),
+    f.message('+447700900412', { body: 'x'.repeat(1_601), subject: undefined }),
+    f.message('+447700900413', { findings: [{ evidenceId: 'missing', text: 'Has a guest line' }] }),
+    f.message('+447700900414', { sendAt: new Date(Date.now() - 60_000).toISOString() }),
+  ], { channel: 'sms' })
+  assert.deepEqual(texts.created.map((row) => row.address), ['+447700900877'], 'one number, written two ways')
+  assert.equal(texts.refused.length, 4)
+  assert.match(texts.refused[0]!.reason, /international form/u)
+  assert.match(texts.refused.map((row) => row.reason).join('|'), /1600 characters/u)
+  assert.match(texts.refused.map((row) => row.reason).join('|'), /evidence "missing"/u)
+  assert.match(texts.refused.map((row) => row.reason).join('|'), /sendAt has passed/u)
+  const mail = await f.prepare([f.message('not an address'), f.message('jo@bell.example', { subject: ' ' })])
+  assert.equal(mail.created.length, 0)
+  assert.match(mail.refused.map((row) => row.reason).join('|'), /not an email address.*subject/su)
+  const sms = await f.prisma.outboxItem.findFirstOrThrow({ where: { requestId: texts.request.id } })
+  assert.equal(sms.subject, null, 'a text carries no subject')
+})
+
+test('a reader is anyone answering on the channel and the person who asked, inside the selected team only',
+  async (t) => {
+    const f = await outboxFixture(t)
+    const prepared = await f.prepare([f.message('sarah@crown.example')])
+    const id = prepared.created[0]!.id
+    await loadOutboxItem(f.prisma, f.scope(), id)
+    await loadOutboxItem(f.prisma, f.scope(f.requester.id), id)
+    await assert.rejects(loadOutboxItem(f.prisma, f.scope(f.teammate.id), id), refusal('OUTBOX_ITEM_NOT_FOUND'))
+    await assert.rejects(loadOutboxItem(f.prisma, f.scope(f.reviewer.id, f.otherTeam.id), id),
+      refusal('OUTBOX_ITEM_NOT_FOUND'), 'another team answers as a missing item')
+    assert.equal((await outboxSummary(f.prisma, f.scope(f.teammate.id))).counts.to_review, 0)
+    const summary = await outboxSummary(f.prisma, f.scope())
+    assert.equal(summary.counts.to_review, 1)
+    assert.deepEqual(summary.requests.map((request) => request.waiting), [1])
+    await assert.rejects(outboxRequestView(f.prisma, f.scope(f.teammate.id), prepared.request.id),
+      refusal('OUTBOX_REQUEST_NOT_FOUND'))
+  })
+
+test('every answer names the revision it saw and moves the item one step', async (t) => {
+  const f = await outboxFixture(t)
+  const prepared = await f.prepare([f.message('sarah@crown.example'), f.message('jo@bell.example')])
+  const [first, second] = prepared.created.map((row) => row.id)
+  await f.prisma.$transaction((tx) => updateOutboxItemMessage(tx, f.scope(), first!, { expectedRevision: 0,
+    message: { body: 'Ahoj Sarah, ochutnávka?', subject: 'Pivo z Mill Lane' } }))
+  await assert.rejects(f.prisma.$transaction((tx) => updateOutboxItemMessage(tx, f.scope(), first!, {
+    expectedRevision: 0, message: { body: 'stale', subject: 'stale' } })), refusal('OUTBOX_REVISION_CONFLICT'))
+  const edited = await loadOutboxItem(f.prisma, f.scope(), first!)
+  assert.equal(edited.subject, 'Pivo z Mill Lane')
+  assert.equal(edited.agentSubject, 'A guest ale from up the road', 'the agent’s version is kept')
+  await f.prisma.$transaction((tx) => skipOutboxItem(tx, f.scope(), second!, 0))
+  await assert.rejects(f.prisma.$transaction((tx) => skipOutboxItem(tx, f.scope(), second!, 1)),
+    refusal('OUTBOX_NOT_ANSWERABLE'))
+  await f.prisma.$transaction((tx) => restoreOutboxItem(tx, f.scope(), second!, 1))
+  assert.equal((await loadOutboxItem(f.prisma, f.scope(), second!)).status, 'to_review')
+})
+
+test('a note sent back with every waiting message reaches the agent, and its rewrite returns for review',
+  async (t) => {
+    const f = await outboxFixture(t)
+    const prepared = await f.prepare([f.message('sarah@crown.example'), f.message('jo@bell.example'),
+      f.message('priya@redlion.example')])
+    const [first, second, third] = prepared.created.map((row) => row.id)
+    await f.prisma.$transaction((tx) => skipOutboxItem(tx, f.scope(), third!, 0))
+    const sent = await f.prisma.$transaction((tx) => sendBackOutboxItems(tx, f.scope(), first!, {
+      everyWaiting: true, expectedRevision: 0, note: "Don't quote the price — invite them to a tasting." }))
+    assert.deepEqual([...sent.itemIds].sort(), [first!, second!].sort(), 'a skipped message is not sent back')
+    const scope = { agentId: f.agent.id, organizationId: f.organization.id, teamId: f.team.id }
+    const waiting = await readAgentOutbox(f.prisma, scope, {})
+    assert.equal(waiting.length, 2)
+    assert.ok(waiting.every((row) => row.sentBackNote?.startsWith("Don't quote")))
+    const other = await f.prisma.agent.create({ data: { name: 'Someone else', organizationId: f.organization.id } })
+    const stranger = await f.prisma.$transaction((tx) => reviseOutboxItems(tx, { ...scope, agentId: other.id },
+      [{ body: 'Hijacked', itemId: first!, subject: 'x' }], new Date()))
+    assert.deepEqual(stranger.revised, [], 'another agent cannot rewrite these')
+    const revised = await f.prisma.$transaction((tx) => reviseOutboxItems(tx, scope, [
+      { body: 'Hi Sarah, could we bring a few for a tasting?', itemId: first!, subject: 'A tasting at the Crown' },
+      { body: 'No subject', itemId: second! },
+      { body: 'Again', itemId: third!, subject: 'Skipped one' },
+    ], new Date()))
+    assert.deepEqual(revised.revised, [first!])
+    assert.deepEqual(revised.refused.map((row) => row.itemId).sort(), [second!, third!].sort())
+    const back = await loadOutboxItem(f.prisma, f.scope(), first!)
+    assert.equal(back.status, 'to_review')
+    assert.ok(back.rewrittenAt)
+    assert.equal(back.agentSubject, 'A tasting at the Crown')
+    assert.ok(back.sentBackNote, 'the note stays beside the rewrite')
+  })
+
+test('scheduling fixes the words, captures the sender and queues one job for that moment', async (t) => {
+  const f = await outboxFixture(t)
+  const prepared = await f.prepare([f.message('sarah@crown.example')])
+  const id = prepared.created[0]!.id
+  const now = new Date()
+  const schedule = (sendAt: Date, expectedRevision: number, scope = f.scope()) =>
+    f.prisma.$transaction((tx) => scheduleOutboxItem(tx, scope, id, { actor: f.actor, expectedRevision,
+      message: { body: 'Hi Sarah', subject: 'Tuesday tasting' }, now, sendAt }, f.capture))
+  await assert.rejects(schedule(new Date(now.getTime() - 1_000), 0), refusal('OUTBOX_SCHEDULE_IN_PAST'))
+  await assert.rejects(schedule(new Date(now.getTime() + 91 * 86_400_000), 0), refusal('OUTBOX_SCHEDULE_TOO_FAR'))
+  await assert.rejects(schedule(new Date(now.getTime() + 3_600_000), 0, f.scope(f.requester.id)),
+    refusal('OUTBOX_SENDER_UNAVAILABLE'), 'the requester reads it but holds no grant to send')
+  const sendAt = new Date(now.getTime() + 3_600_000)
+  const { scheduleId } = await schedule(sendAt, 0)
+  const row = await loadOutboxItem(f.prisma, f.scope(), id)
+  assert.equal(row.status, 'scheduled')
+  assert.equal(row.subject, 'Tuesday tasting')
+  assert.deepEqual(row.scheduleAuthority, { fixture: 'origin' })
+  const job = await f.prisma.queueJob.findUniqueOrThrow({ where: { idempotencyKey:
+    `outbox-send:${id}:${scheduleId}:scheduled` } })
+  assert.equal(job.enqueuedAt.getTime(), sendAt.getTime())
+  assert.equal(await f.prisma.$transaction((tx) => claimScheduledOutboxSend(tx, { itemId: id, now, scheduleId })),
+    null, 'not before its time')
+  await f.prisma.$transaction((tx) => unscheduleOutboxItem(tx, f.scope(), id, row.revision))
+  const back = await loadOutboxItem(f.prisma, f.scope(), id)
+  assert.equal(back.status, 'to_review')
+  assert.equal(back.scheduleAuthority, null, 'a cancelled schedule keeps no authority')
+  assert.equal(await f.prisma.$transaction((tx) => claimScheduledOutboxSend(tx, { itemId: id,
+    now: new Date(sendAt.getTime() + 1), scheduleId })), null, 'the old job finds nothing to send')
+})
+
+test('a send settles from the message its key left: one that may have left is sent, none goes back to review',
+  async (t) => {
+    const f = await outboxFixture(t)
+    const prepared = await f.prepare([f.message('sarah@crown.example'), f.message('jo@bell.example'),
+      f.message('priya@redlion.example')])
+    const [left, refused, failed] = prepared.created.map((row) => row.id)
+    const claim = (id: string) => f.prisma.$transaction((tx) => claimOutboxItemForSend(tx, f.scope(), id, {
+      expectedRevision: 0, message: { body: 'Hi', subject: 'Hello' } }))
+
+    const first = await claim(left!)
+    await assert.rejects(claim(left!), refusal('OUTBOX_NOT_ANSWERABLE'), 'a message is claimed once')
+    const message = await messageUnder(f, first.sendKey, 'delivery_unknown')
+    const sent = await settleOutboxSend(f.prisma, first, { code: 'DELIVERY_UNKNOWN', kind: 'refused' })
+    assert.deepEqual(sent, { conversationId: message.conversationId, status: 'sent' },
+      'an uncertain delivery is never offered again')
+    assert.equal((await loadOutboxItem(f.prisma, f.scope(), left!)).messageId, message.id)
+
+    const second = await claim(refused!)
+    const back = await settleOutboxSend(f.prisma, second, { code: 'BILLING_SMS_INSUFFICIENT_CREDITS', kind: 'refused' })
+    assert.deepEqual(back, { failure: 'credits', status: 'to_review' })
+    const row = await loadOutboxItem(f.prisma, f.scope(), refused!)
+    assert.equal(row.sendKey, null, 'the next attempt gets a fresh key')
+    assert.equal(row.failureCode, 'credits')
+
+    const third = await claim(failed!)
+    await messageUnder(f, third.sendKey, 'failed')
+    assert.deepEqual(await settleOutboxSend(f.prisma, third, { code: 'PROVIDER_REJECTED', kind: 'refused' }),
+      { failure: 'rejected', status: 'to_review' })
+    assert.deepEqual(await settleOutboxSend(f.prisma, third, { kind: 'sent' }), { status: 'stale' },
+      'a second settlement writes nothing')
+    assert.equal(outboxFailureFor({ kind: 'held' }), 'held')
+  })
+
+test('a scheduled send with a passing fault waits; a stopped process’s claim is settled as interrupted',
+  async (t) => {
+    const f = await outboxFixture(t)
+    const prepared = await f.prepare([f.message('sarah@crown.example'), f.message('jo@bell.example')])
+    const [passing, stopped] = prepared.created.map((row) => row.id)
+    const now = new Date()
+    const schedule = (id: string) => f.prisma.$transaction((tx) => scheduleOutboxItem(tx, f.scope(), id, {
+      actor: f.actor, expectedRevision: 0, message: { body: 'Hi', subject: 'Hello' }, now,
+      sendAt: new Date(now.getTime() + 60_000) }, f.capture))
+    const { scheduleId } = await schedule(passing!)
+    const due = new Date(now.getTime() + 120_000)
+    const claim = await f.prisma.$transaction((tx) => claimScheduledOutboxSend(tx, { itemId: passing!, now: due,
+      scheduleId }))
+    assert.ok(claim)
+    assert.deepEqual(await settleOutboxSend(f.prisma, claim, { code: 'PREPAID_UNAVAILABLE', kind: 'refused' }, due),
+      { failure: 'sender', status: 'scheduled' })
+    assert.equal((await loadOutboxItem(f.prisma, f.scope(), passing!)).scheduleId, scheduleId)
+
+    await f.prisma.$transaction((tx) => claimOutboxItemForSend(tx, f.scope(), stopped!, { expectedRevision: 0,
+      message: { body: 'Hi', subject: 'Hello' } }))
+    await f.prisma.outboxItem.update({ where: { id: stopped! }, data: { claimedAt: new Date(now.getTime() - 300_000) } })
+    assert.ok(await settleStaleOutboxClaims(f.prisma, now) >= 1)
+    const row = await loadOutboxItem(f.prisma, f.scope(), stopped!)
+    assert.equal(row.status, 'to_review')
+    assert.equal(row.failureCode, 'interrupted')
+    const list = await listOutboxItems(f.prisma, f.scope(), { view: 'scheduled' })
+    assert.deepEqual(list.rows.map((item) => item.id), [passing!])
+  })

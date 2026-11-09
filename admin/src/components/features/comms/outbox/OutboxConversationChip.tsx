@@ -18,7 +18,7 @@ export const OutboxConversationChip = ({ conversationId }: { conversationId: str
   if (!sent) return null
   return (
     <p className="flex min-w-0 items-center gap-1.5 pb-2 text-xs text-[color:var(--tx3)]">
-      <Icon name="send" size="xs" />
+      <Icon name="message" size="xs" />
       <span className="min-w-0 truncate">{t('doorway.sentFrom', { request: sent.requestTitle })}</span>
       <Link className="shrink-0 text-[color:var(--lnk)] hover:underline" to={outboxItemPath(sent.id, { view: 'sent' })}>
         {t('doorway.why')}
