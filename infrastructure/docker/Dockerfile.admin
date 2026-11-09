@@ -37,6 +37,7 @@ COPY executor/tsconfig.base.json executor/tsconfig.base.json
 # Contracts and engine share the frozen producer and ordered source patch families.
 COPY executor/packaging/session-engine/ executor/packaging/session-engine/
 COPY executor/patches/t3-session/ executor/patches/t3-session/
+COPY executor/src/t3-session/requests/ executor/src/t3-session/requests/
 COPY executor/LICENSE executor/LICENSE
 COPY admin/ admin/
 COPY api/package.json api/package.json
