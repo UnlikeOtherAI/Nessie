@@ -115,6 +115,21 @@ try {
     const refusal = await page.evaluate(() => window.formsFixture.calls.filter((call) => call.path === '/api/mcp/agent-access/decide'))
     assert.equal(refusal.at(-1).body.approve, false)
     assert.deepEqual(refusal.at(-1).body.scopes, [])
+    await dialog.getByRole('button', { name: 'Done', exact: true }).click()
+    // An ordinary input has no code-input click handler: native pointer focus
+    // must work through the shared dialog's focus recovery on its own.
+    await page.goto(`${ADMIN_URL}/e2e/navigation-forms/index.html?surface=security`)
+    await page.getByRole('button', { name: 'Change password', exact: true }).click()
+    const passwords = page.getByRole('dialog').locator('input[type="password"]')
+    await passwords.first().click()
+    await page.keyboard.type('fixture-old')
+    assert.equal(await passwords.first().inputValue(), 'fixture-old', 'ordinary modal fields accept pointer focus and typing')
+    await passwords.nth(1).click()
+    await page.keyboard.type('fixture-next')
+    assert.equal(await passwords.nth(1).inputValue(), 'fixture-next', 'focus recovery does not steal a pointer move between fields')
+    await passwords.nth(1).evaluate((input) => { input.disabled = true })
+    await page.waitForFunction(() => document.activeElement?.matches('[role="dialog"]'),
+      undefined, { timeout: 2000 })
     assert.deepEqual(errors, [])
     await context.close()
   }

@@ -1,5 +1,11 @@
 # Focused verification gates
 
+Agent pairing: local headless `pnpm --filter @nessie/admin test:e2e:agent-pairing`
+exercises the Security doorway, code entry/correction and decision recovery at
+desktop, tablet and phone sizes. Add `--webkit` for WebKit. The fixture enables
+`NESSIE_AGENT_PAIRING_E2E_FIXTURE=1` source aliases only in its own dev server;
+it does not add a production entry point. See [the dialog contract](../standards/paired-agents.md#personal-security-navigation).
+
 Shared UOA team archive: [authority, source withdrawal and signed-out recovery checks](team-archives.md#focused-checks).
 
 Public executor extraction: [source pins, portable builds and consumer checks](executor-public-source.md).

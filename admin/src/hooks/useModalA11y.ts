@@ -94,8 +94,14 @@ export const useModalA11y = (
     // Keep that loss inside the dialog without stealing focus from a newer
     // overlay, whose control will already be the document's active element.
     let active = true
+    let recoveryFrame: number | undefined
+    const ownerWindow = panel.ownerDocument.defaultView
     const onFocusOut = () => {
-      queueMicrotask(() => {
+      if (recoveryFrame !== undefined) ownerWindow?.cancelAnimationFrame(recoveryFrame)
+      // Native pointer focus dispatches blur before focus. A microtask can run
+      // between them, see the temporary body focus and steal the input's turn.
+      recoveryFrame = ownerWindow?.requestAnimationFrame(() => {
+        recoveryFrame = undefined
         if (active && panel.isConnected && document.activeElement === document.body) {
           panel.focus({ preventScroll: true })
         }
@@ -106,6 +112,7 @@ export const useModalA11y = (
     panel.addEventListener('keydown', onKeyDown)
     return () => {
       active = false
+      if (recoveryFrame !== undefined) ownerWindow?.cancelAnimationFrame(recoveryFrame)
       panel.removeEventListener('focusout', onFocusOut)
       panel.removeEventListener('keydown', onKeyDown)
       start.remove()

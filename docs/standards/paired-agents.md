@@ -468,6 +468,8 @@ WebKit. `NESSIE_PAIRING_ARTIFACTS_DIR` selects a durable screenshot directory;
 uses the real Security entry point and controlled API responses; live client
 redemption remains a separate check. A device request appears in Programs only
 after its originating client redeems the approved device code before expiry.
+The runner enables `NESSIE_AGENT_PAIRING_E2E_FIXTURE=1` for source aliases in
+its own hot-reload server; ordinary production bundles keep their normal inputs.
 
 The personal Security page owns Devices and Programs tabs, including its
 `/admin/personal` mirror. Programs retains the self-only list and pairing

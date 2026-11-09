@@ -46,6 +46,12 @@ wide-screen rail: ending overlay ownership there must not leave a closing
 transform on the still-visible panel. Back and focus ownership follow `open`
 through the same hook.
 
+The shared modal focus guard recovers focus only after the browser finishes
+the native blur/focus sequence, on the next animation frame. A microtask can
+observe the temporary body focus between those events and steal a clicked
+field's focus. Recovery is cancelled when the dialog closes and never moves
+focus away from another active control or a newer overlay.
+
 The scale only decides who wins **inside one stacking context**. An overlay
 left where it is declared — a task dialog inside the project board, a popover
 inside a sidebar row — inherits every ancestor between it and the document, and
