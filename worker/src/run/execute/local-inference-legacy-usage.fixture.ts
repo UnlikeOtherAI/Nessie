@@ -34,8 +34,8 @@ export const closedLocalExecutionFixture = (options: { runId?: string } = {}) =>
       personalDelegationSnapshot: null, personalInputAuthority: null, personalTransportReleasedAt: null,
       personalProviderTerminatedAt: null, pollRequestId: null, resourceAdmissionId: null,
       state: 'completed', acceptedAt: createdAt, terminalAt: new Date(createdAt.getTime() + 100 + index),
-      encryptedRequest: sealLocalInferenceAttempt(keyRing, request),
-      encryptedResult: sealLocalInferenceAttempt(keyRing, result), resultDigest: String(index).repeat(64),
+      encryptedRequest: Uint8Array.from(sealLocalInferenceAttempt(keyRing, request)),
+      encryptedResult: Uint8Array.from(sealLocalInferenceAttempt(keyRing, result)), resultDigest: String(index).repeat(64),
       personalAuthority: null, rootReservationRunId: null, rootReservationInvocationId: null,
     })
     const reservationId = `inference:${runId}:${randomUUID()}`
