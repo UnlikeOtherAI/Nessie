@@ -122,7 +122,11 @@ export const virtualRows = <TRow>(
 
 // ── Get Info ────────────────────────────────────────────────────────────────
 
-export const usePageInfo = (pageId?: string) => {
+/**
+ * Get Info's read. `fresh` reads again however recent the cached answer is —
+ * for a decision, such as how many times a delete asks, rather than a glance.
+ */
+export const usePageInfo = (pageId?: string, { fresh = false }: { fresh?: boolean } = {}) => {
   const apiClient = useApiClient()
 
   return useQuery<KnowledgeItemInfo>({
@@ -130,6 +134,7 @@ export const usePageInfo = (pageId?: string) => {
     placeholderData: keepPreviousData,
     queryFn: () => apiClient.get(`${BASE}/pages/${pageId}/info`),
     queryKey: knowledgeKeys.pageInfo(pageId),
+    ...(fresh ? { staleTime: 0 } : {}),
   })
 }
 

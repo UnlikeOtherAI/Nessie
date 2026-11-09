@@ -3,7 +3,7 @@ import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import type { useKnowledge } from '../KnowledgeProvider'
 import type { FinderFolderLevel } from './FinderFolderColumn'
 import { sortFinderRows, type FinderSort } from './finder-sort'
-import { agentDocumentsSpaceDisplayName } from './agent-space-name'
+import { agentDocumentsSpaceDisplayName } from '../../../../lib/document-name'
 import { finderText } from './finder-text'
 
 /**
@@ -56,7 +56,7 @@ export const useFinderLevels = ({
   const levels: FinderFolderLevel[] = useMemo(() => {
     if (!selectedSpaceId || virtualKind) return []
     // An agent's Documents home is named `${agent} — Documents`; in the
-    // column's own header the suffix is furniture (agent-space-name.ts).
+    // column's own header the suffix is furniture (lib/document-name.ts).
     const spaceName = spaceDisplayName ?? selectedSpace?.name ?? finderText('documents', 'Documents')
     return [
       {

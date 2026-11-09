@@ -11,7 +11,8 @@ selected count. Download ZIP works for readers. Move and Delete require write
 access; published-only selections cannot mutate. Items already transferring
 cannot be selected. All operations retain server access checks. The existing
 Move to destination picker and Delete confirmation are shared with context
-menus. Deletion stops on failure and offers only the uncompleted remainder
+menus; deleting two or more items asks twice, as
+[documents context menu](documents-context-menu.md) describes. Deletion stops on failure and offers only the uncompleted remainder
 for retry; successful deletions are not repeated. Same-space moves retain their
 successful receipts and retry only the uncompleted remainder, with current
 revisions. Both actions leave the current folder open. Cancelling a confirmation
