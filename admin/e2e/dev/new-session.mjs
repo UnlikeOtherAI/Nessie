@@ -27,7 +27,9 @@ const open = async (page, query) => {
   await page.locator('main').getByText('Top processes', { exact: false }).first().waitFor({ timeout: 60_000 })
 }
 
-const fillForm = async (page, { folder = 'web', path = 'apps/admin', prompt = 'Fix the failing pricing test.' } = {}) => {
+const fillForm = async (page, {
+  folder = 'web', path = 'apps/admin', prompt = 'Fix the failing pricing test.',
+} = {}) => {
   await headerAction(page, 'New session')
   const dialog = page.getByRole('dialog', { name: 'New Codex session' })
   await dialog.waitFor()
