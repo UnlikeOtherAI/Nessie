@@ -76,4 +76,4 @@ LABEL works.nessie.server-codex-retired="1" works.nessie.uoa-authority="1"
 
 EXPOSE 5554
 
-CMD ["node", "api/dist/index.js"]
+CMD ["node", "--import", "./api/dist/instrument.js", "api/dist/index.js"]

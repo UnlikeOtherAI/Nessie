@@ -1,3 +1,4 @@
+import { reportShellFailure } from './src/lib/error-reporting'
 import { createNativeLinkSharer, linkShareRequestId, linkShareResultScript, nativeLinkShareContent, parseLinkShareMessage } from './src/lib/native-link-share'
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import {
@@ -429,9 +430,13 @@ const Shell = (): React.JSX.Element => {
           onCacheFailure={bootRecovery.noteLoadFailure}
           onCachePreparing={bootRecovery.noteDocumentPreparing}
           onError={(event) => {
-            if (!isCancelledNativeLoad(event.nativeEvent.code)) bootRecovery.noteLoadFailure()
+            if (!isCancelledNativeLoad(event.nativeEvent.code)) {
+              reportShellFailure(new Error(event.nativeEvent.description), 'webview.load')
+              bootRecovery.noteLoadFailure()
+            }
           }}
           onHttpError={(event) => {
+            reportShellFailure(new Error(`WebView HTTP ${event.nativeEvent.statusCode}`), 'webview.http')
             if (isMainDocumentHttpError(event.nativeEvent.url, loadingUrl.current)) bootRecovery.noteLoadFailure()
           }}
           onLoadEnd={() => {
@@ -448,7 +453,10 @@ const Shell = (): React.JSX.Element => {
             bootRecovery.noteLoadStart()
           }}
           onMessage={onMessage}
-          onRenderProcessGone={() => { kelpie.retire(); bootRecovery.remountWebView() }}
+          onRenderProcessGone={() => {
+            reportShellFailure(new Error('WebView process terminated'), 'webview.process')
+            kelpie.retire(); bootRecovery.remountWebView()
+          }}
           onShouldStartLoadWithRequest={onShouldStartLoadWithRequest}
           pendingPushPath={pendingPushPath}
           platform={Platform.OS}

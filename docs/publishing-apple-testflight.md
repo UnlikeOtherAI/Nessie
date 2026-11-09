@@ -369,6 +369,10 @@ release workflow. It always runs the source preflight first. With **Publish**
 left false, it performs only that safe validation. With **Publish** enabled, it
 builds the selected platform and submits it to App Store Connect.
 
+The macOS job takes `NESSIE_DESKTOP_SENTRY_DSN` from Actions Secrets and uploads
+its debug symbols with `NESSIE_SENTRY_AUTH_TOKEN`. iOS uses the preview/production
+EAS environment settings described in [error reporting](standards/error-reporting.md).
+
 The macOS job builds a signed installer package and uploads it with `altool`.
 Apple documents `altool` and Transporter as supported Mac App Store upload
 tools in its [macOS packaging guide](https://developer.apple.com/documentation/xcode/packaging-mac-software-for-distribution).

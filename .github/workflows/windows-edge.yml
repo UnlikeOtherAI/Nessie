@@ -48,6 +48,10 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  NESSIE_COMPUTER_SENTRY_DSN: ${{ secrets.NESSIE_COMPUTER_SENTRY_DSN }}
+  NESSIE_DESKTOP_SENTRY_DSN: ${{ secrets.NESSIE_DESKTOP_SENTRY_DSN }}
+
 jobs:
   scope:
     name: What changed

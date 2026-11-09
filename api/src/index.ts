@@ -1,6 +1,6 @@
-import { redactRequestLogUrl } from './lib/request-log-url.js'
+import './instrument.js'
+import { createApiLoggerOptions, registerApiErrorReporting } from './lib/error-reporting.js'
 import { createSubscriptionSecretStoreFromEnv, reconcileRetiredServerCodex } from '@nessie/model-subscriptions'
-import { loadRootEnvFile } from './lib/api-environment.js'
 import { pathToFileURL } from 'node:url'
 import cookie from '@fastify/cookie'
 import cors from '@fastify/cors'
@@ -42,7 +42,7 @@ import { recordModelUsage } from './services/model-usage-recorder.js'
 import {
   createApiCorsOptions,
   createFastifyTrustProxyConfig,
-  createServerContext,
+  createDefaultServerContext,
   ServerConfigurationError,
   type ServerContext,
 } from './lib/server-context.js'
@@ -60,15 +60,6 @@ import { registerToolBundleRoutes } from './routes/tools-bundles.js'
 
 export { createCorsOriginChecker } from './lib/server-context.js'
 
-/**
- * The composition root: `.env`, then config, then the Prisma pool and every
- * auth helper built over it. Nothing here happens at import time — an importer
- * of this module gets functions, not a database connection.
- */
-const createDefaultServerContext = (): ServerContext => {
-  loadRootEnvFile()
-  return createServerContext()
-}
 
 export const buildApp = async (
   options: { serverContext?: ServerContext;
@@ -100,19 +91,10 @@ export const buildApp = async (
   let ledgerIdentity: import('@nessie/runtime').LedgerIdentityService | null = null
   const app = Fastify({
     trustProxy: createFastifyTrustProxyConfig(config.api.trustedProxyHops),
-    logger: {
-      // Redact the `token` query param (used by the WebSocket upgrade path
-      // because the browser WS API cannot set headers) from access logs.
-      redact: {
-        paths: ['req.url'],
-        censor: (value: unknown) =>
-          typeof value === 'string'
-            ? redactRequestLogUrl(value)
-            : value,
-      },
-    },
+    logger: createApiLoggerOptions(),
   })
   registerApiErrorHandler(app)
+  registerApiErrorReporting(app)
   registerRawBodyJsonParser(app)
 
   // Create a single shared model client for all LLM calls (orchestrator, designer, memory)

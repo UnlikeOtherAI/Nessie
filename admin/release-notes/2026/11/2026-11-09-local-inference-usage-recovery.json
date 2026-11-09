@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Recover completed local model work after a worker restart",
+  "changes": [
+    "Local model requests keep their usage records with the saved response, so a worker restart can recover the original work. Previously blocked work recovers automatically when its complete stored responses establish the usage."
+  ]
+}
