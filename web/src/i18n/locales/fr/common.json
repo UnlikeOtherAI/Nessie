@@ -50,6 +50,10 @@
           "label": "Documents partagés",
           "summary": "Documents, feuilles de calcul et fichiers dans lesquels personnes et agents travaillent ensemble."
         },
+        "development": {
+          "label": "Développement logiciel",
+          "summary": "Un agent CTO rédige les tickets et les réalise sur vos propres ordinateurs."
+        },
         "agents": {
           "label": "Agents IA",
           "summary": "Décrivez un agent dans une conversation ; gardez la main pendant qu’il travaille."
@@ -108,6 +112,7 @@
       "employees": "Employés numériques",
       "browsers": "Agents avec navigateurs",
       "sharedDocuments": "Documents partagés",
+      "development": "Développement logiciel",
       "agents": "Agents IA",
       "projectManagement": "Gestion de projet",
       "industries": "Secteurs"

@@ -50,6 +50,10 @@
           "label": "Sdílené dokumenty",
           "summary": "Dokumenty, tabulky a soubory, ve kterých pracují lidé i agenti společně."
         },
+        "development": {
+          "label": "Vývoj softwaru",
+          "summary": "Agent CTO napíše tikety a vyvine je na vašich vlastních počítačích."
+        },
         "agents": {
           "label": "AI agenti",
           "summary": "Popište agenta v konverzaci; za běhu mějte vše pod kontrolou."
@@ -108,6 +112,7 @@
       "employees": "Digitální zaměstnanci",
       "browsers": "Agenti s prohlížeči",
       "sharedDocuments": "Sdílené dokumenty",
+      "development": "Vývoj softwaru",
       "agents": "AI agenti",
       "projectManagement": "Řízení projektů",
       "industries": "Odvětví"

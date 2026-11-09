@@ -50,6 +50,10 @@
           "label": "Dokumenti kondiviżi",
           "summary": "Dokumenti, fuljetti u fajls li n-nies u l-aġenti jaħdmu fihom flimkien."
         },
+        "development": {
+          "label": "Żvilupp tas-softwer",
+          "summary": "Aġent CTO jikteb it-tickets u jibnihom fuq il-kompjuters tiegħek stess."
+        },
         "agents": {
           "label": "Aġenti tal-IA",
           "summary": "Iddeskrivi aġent f’konversazzjoni; tibqa’ inti li tmexxi waqt li jaħdem."
@@ -108,6 +112,7 @@
       "employees": "Impjegati diġitali",
       "browsers": "Aġenti bil-browsers",
       "sharedDocuments": "Dokumenti kondiviżi",
+      "development": "Żvilupp tas-softwer",
       "agents": "Aġenti tal-IA",
       "projectManagement": "Ġestjoni tal-proġetti",
       "industries": "Setturi"

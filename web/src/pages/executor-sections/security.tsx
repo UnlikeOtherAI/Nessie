@@ -7,28 +7,28 @@ export const ExecutorSecurity = () => {
   const { credentials, grants, guest, root, writes } = security
   return (
     <>
-      <h2>{security.heading}</h2>
+      <h2 id="security">{security.heading}</h2>
 
-      <h3>{root.heading}</h3>
+      <h3 id="workspace-root">{root.heading}</h3>
       <p>{root.selection}</p>
       <p>{root.paths}</p>
 
-      <h3>{writes.heading}</h3>
+      <h3 id="drafts-and-promotion">{writes.heading}</h3>
       <Para text={writes.draft} />
       <Para text={writes.promote} />
       <p>{writes.apply}</p>
 
-      <h3>{guest.heading}</h3>
+      <h3 id="guest-isolation">{guest.heading}</h3>
       <p>{guest.isolation}</p>
       <p>{guest.noNetwork}</p>
       <p>{guest.origins}</p>
 
-      <h3>{credentials.heading}</h3>
+      <h3 id="credentials">{credentials.heading}</h3>
       <Para text={credentials.store} />
       <p>{credentials.browser}</p>
       <p>{credentials.persisted}</p>
 
-      <h3>{grants.heading}</h3>
+      <h3 id="grants-and-lifecycle">{grants.heading}</h3>
       <Para text={grants.exact} />
       <Para text={grants.immediate} />
       <p>{grants.password}</p>

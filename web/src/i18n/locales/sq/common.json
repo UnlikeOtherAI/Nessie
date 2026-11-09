@@ -50,6 +50,10 @@
           "label": "Dokumentet e përbashkëta",
           "summary": "Dokumente, fletë llogaritëse dhe skedarë me të cilët punojnë njerëzit dhe agjentët bashkë."
         },
+        "development": {
+          "label": "Zhvillim softueri",
+          "summary": "Një agjent CTO shkruan biletat dhe i ndërton në kompjuterët tuaj."
+        },
         "agents": {
           "label": "Agjentë AI",
           "summary": "Përshkruani një agjent në një bisedë; mbeteni në drejtim ndërsa punon."
@@ -108,6 +112,7 @@
       "employees": "Punonjësit digjitalë",
       "browsers": "Agjentë me shfletues",
       "sharedDocuments": "Dokumentet e përbashkëta",
+      "development": "Zhvillim softueri",
       "agents": "Agjentë AI",
       "projectManagement": "Menaxhimi i projekteve",
       "industries": "Industritë"

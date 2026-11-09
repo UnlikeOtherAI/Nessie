@@ -50,6 +50,10 @@
           "label": "Documente partajate",
           "summary": "Documente, foi de calcul și fișiere cu care lucrează persoanele și agenții împreună."
         },
+        "development": {
+          "label": "Dezvoltare software",
+          "summary": "Un agent CTO scrie tichetele și le realizează pe propriile calculatoare."
+        },
         "agents": {
           "label": "Agenți AI",
           "summary": "Descrieți un agent într-o conversație; rămâneți la comandă cât timp lucrează."
@@ -108,6 +112,7 @@
       "employees": "Angajați digitali",
       "browsers": "Agenți cu browsere",
       "sharedDocuments": "Documente partajate",
+      "development": "Dezvoltare software",
       "agents": "Agenți AI",
       "projectManagement": "Managementul proiectelor",
       "industries": "Industrii"

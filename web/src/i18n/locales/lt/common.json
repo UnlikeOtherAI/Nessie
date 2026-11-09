@@ -50,6 +50,10 @@
           "label": "Bendri dokumentai",
           "summary": "Dokumentai, skaičiuoklės ir failai, su kuriais žmonės ir agentai dirba kartu."
         },
+        "development": {
+          "label": "Programinės įrangos kūrimas",
+          "summary": "CTO agentas parašo užduotis ir jas įgyvendina jūsų pačių kompiuteriuose."
+        },
         "agents": {
           "label": "DI agentai",
           "summary": "Aprašykite agentą pokalbyje; jam dirbant likite vadovu."
@@ -108,6 +112,7 @@
       "employees": "Skaitmeniniai darbuotojai",
       "browsers": "Agentai su naršyklėmis",
       "sharedDocuments": "Bendri dokumentai",
+      "development": "Programinės įrangos kūrimas",
       "agents": "DI agentai",
       "projectManagement": "Projektų valdymas",
       "industries": "Sektoriai"

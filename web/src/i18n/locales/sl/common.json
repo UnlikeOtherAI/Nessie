@@ -50,6 +50,10 @@
           "label": "Skupni dokumenti",
           "summary": "Dokumenti, preglednice in datoteke, na katerih skupaj delajo ljudje in agenti."
         },
+        "development": {
+          "label": "Razvoj programske opreme",
+          "summary": "Agent CTO napiše zahtevke in jih izdela na vaših lastnih računalnikih."
+        },
         "agents": {
           "label": "AI agenti",
           "summary": "Agenta opišite v pogovoru; ostanite na čelu, medtem ko dela."
@@ -108,6 +112,7 @@
       "employees": "Digitalni zaposleni",
       "browsers": "Agenti z brskalnikom",
       "sharedDocuments": "Skupni dokumenti",
+      "development": "Razvoj programske opreme",
       "agents": "AI agenti",
       "projectManagement": "Vodenje projektov",
       "industries": "Panoge"

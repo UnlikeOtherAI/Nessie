@@ -50,6 +50,10 @@
           "label": "Wspólne dokumenty",
           "summary": "Dokumenty, arkusze i pliki, nad którymi ludzie i agenci pracują razem."
         },
+        "development": {
+          "label": "Tworzenie oprogramowania",
+          "summary": "Agent CTO pisze zgłoszenia i realizuje je na Twoich własnych komputerach."
+        },
         "agents": {
           "label": "Agenci AI",
           "summary": "Opisz agenta w rozmowie; zachowaj kontrolę, gdy pracuje."
@@ -108,6 +112,7 @@
       "employees": "Cyfrowi pracownicy",
       "browsers": "Agenci z przeglądarkami",
       "sharedDocuments": "Wspólne dokumenty",
+      "development": "Tworzenie oprogramowania",
       "agents": "Agenci AI",
       "projectManagement": "Zarządzanie projektami",
       "industries": "Branże"

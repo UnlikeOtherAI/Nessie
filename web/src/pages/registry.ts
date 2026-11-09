@@ -29,6 +29,8 @@ import { CrmPage } from './crm'
 import {
   ChannelsGuidePage, ClientsGuidePage, CrmGuidePage, NewslettersGuidePage, OutreachGuidePage,
 } from './crm-guides'
+import { DevelopmentPage } from './development'
+import { DevelopmentGuidePage } from './development-guide'
 import { DocsHomePage } from './docs-home'
 import { DocumentsPage } from './documents'
 import { EmployeesPage } from './employees'
@@ -168,6 +170,13 @@ export const pages: Page[] = [
     group: 'solutions',
     namespaces: ['sharedDocuments'],
     path: '/shared-documents',
+  },
+  {
+    Component: DevelopmentPage,
+    copy: englishCopy('development'),
+    group: 'solutions',
+    namespaces: ['development'],
+    path: '/development',
   },
   ...industryStructures.map((industry): Page => ({
     Component: industryComponent(industry),
@@ -314,6 +323,14 @@ export const pages: Page[] = [
     group: 'resources',
     namespaces: ['browsersGuide'],
     path: '/docs/browsers',
+  },
+  {
+    Component: DevelopmentGuidePage,
+    copy: englishCopy('developmentGuide'),
+    docsSection: 'guides',
+    group: 'resources',
+    namespaces: ['developmentGuide'],
+    path: '/docs/development',
   },
   {
     Component: InstallationPage,

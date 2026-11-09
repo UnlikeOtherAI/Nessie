@@ -50,6 +50,10 @@
           "label": "Kopīgie dokumenti",
           "summary": "Dokumenti, izklājlapas un faili, ko cilvēki un aģenti kopīgi apstrādā."
         },
+        "development": {
+          "label": "Programmatūras izstrāde",
+          "summary": "CTO aģents uzraksta biļetes un izstrādā tās jūsu pašu datoros."
+        },
         "agents": {
           "label": "MI aģenti",
           "summary": "Aprakstiet aģentu sarunā; darba laikā paliekiet vadībā."
@@ -108,6 +112,7 @@
       "employees": "Digitālie darbinieki",
       "browsers": "Aģenti ar pārlūkprogrammu",
       "sharedDocuments": "Kopīgie dokumenti",
+      "development": "Programmatūras izstrāde",
       "agents": "MI aģenti",
       "projectManagement": "Projektu vadība",
       "industries": "Nozares"
