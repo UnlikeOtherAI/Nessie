@@ -370,12 +370,14 @@ const Fixture = () => {
   // A phone shows one of the two, as the real shell does: the column is the
   // section's root screen there, and a watched task is pushed over it.
   const watching = pathname !== '/dev'
+  const ciPage = pathname === '/dev/failing-ci'
   return (
-    <div className="flex min-h-screen flex-col bg-[color:var(--bg)] text-[color:var(--tx)] md:flex-row">
+    <div className={`flex flex-col bg-[color:var(--bg)] text-[color:var(--tx)] md:flex-row ${ciPage
+      ? 'h-dvh overflow-hidden' : 'min-h-screen'}`}>
       <div className={`${watching ? 'hidden md:block' : 'block'} w-full shrink-0 md:w-72 md:min-h-screen md:self-stretch`}>
         <DevSidebarNav pathname={pathname} />
       </div>
-      <main data-fixture-path={pathname} data-fixture-search={search} className={`${watching ? 'flex' : 'hidden md:flex'} min-h-screen min-w-0 flex-1 flex-col`}>
+      <main data-fixture-path={pathname} data-fixture-search={search} className={`${watching ? 'flex' : 'hidden md:flex'} ${ciPage ? 'min-h-0' : 'min-h-screen'} min-w-0 flex-1 flex-col`}>
         <Routes>
           <Route element={<OverlayLayerProvider element={monitorLayer}><DevCiPage /></OverlayLayerProvider>} path="/dev/failing-ci" />
           <Route element={<OverlayLayerProvider element={monitorLayer}><DevDashboardPage /></OverlayLayerProvider>}

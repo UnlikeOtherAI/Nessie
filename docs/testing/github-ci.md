@@ -17,7 +17,8 @@ An unsupported app reports that state; no computer or alternate account is used
 as a fallback. A failed read is never presented as passing CI.
 
 A connected person explicitly chooses repositories in the repository picker.
-Until then, no CI search runs. Search finds accessible GitHub repositories; an
+The initial empty state contains the repository action; limit and sorting
+controls appear with the followed list. Until then, no CI search runs. Search finds accessible GitHub repositories; an
 empty selection never broadens the search. The default is at most three open
 pull requests with failing checks per followed repository. The limit accepts
 1–20 items per repository. Recently updated first and oldest updates first sort
@@ -45,14 +46,15 @@ With an isolated migrated DATABASE_URL exported, run:
 
 The gate covers explicit repository scope, independent limits, upstream sorting,
 malformed replies and foreign links, partial failures, device preference
-validation and ordering. Existing Apps selected-team and credential-resolution
-checks own the shared authorization seams. Run the computer-data focused gate
+validation and ordering. PostgreSQL cases verify owner access stays inside the selected team and
+discard in-flight results when membership, connection state or credentials change.
+Existing Apps checks cover the shared authorization seams. Run the computer-data focused gate
 for the collector and server monitor projection as described in
 [computer data](../../executor/docs/computer-data.md).
 
 Run `pnpm --filter @nessie/admin test:e2e:failing-ci` locally and headless.
 The fixture uses the production page and facade over recorded GitHub responses,
-with desktop and phone states, the actual menu doorway, connection recovery,
+with desktop and coarse-pointer phone states, 44 px Retry targets, the actual menu doorway, connection recovery,
 repository selection, three-item default, changed limits, each sort, reload
 persistence, team isolation, empty selection, failed reads and retry. It asserts
 that entering CI starts no computer monitor requests. Browser checks never run

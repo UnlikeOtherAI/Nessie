@@ -25,7 +25,8 @@ export const CiRepositoryPicker = ({ open, selected, onChange, onClose }: {
           placeholder={t('ciPage.searchPlaceholder')} type="search" value={search} />
       </label>
       <p className="text-sm text-[color:var(--tx2)]">{t('ciPage.repositoryHint')}</p>
-      {query.length >= 2 ? <QueryState query={results} errorLabel={t('ciPage.searchError')}
+      {query.length >= 2 ? <QueryState className="github-ci-query py-8" query={results}
+        errorLabel={t('ciPage.searchError')}
         loadingLabel={t('ciPage.searching')} isEmpty={!found.length} emptyLabel={t('ciPage.noRepositories')}>
         {() => results.data?.incomplete ? <p className="text-sm">{t('ciPage.searchIncomplete')}</p> : null}
       </QueryState> : null}

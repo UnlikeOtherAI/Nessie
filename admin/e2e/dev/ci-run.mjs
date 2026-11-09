@@ -7,7 +7,8 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 
 const baseline = process.env.CI_PAGE_BASELINE === '1'
-const output = process.env.CI_PAGE_EVIDENCE_DIR ?? join(homedir(), '.nessie/testing/github-ci', baseline ? 'before' : 'after')
+const output = process.env.CI_PAGE_EVIDENCE_DIR
+  ?? join(homedir(), '.nessie/testing/github-ci', baseline ? 'before' : 'after')
 await mkdir(output, { recursive: true })
 const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
@@ -16,6 +17,15 @@ const captures = []
 const capture = async (page, name) => {
   await page.screenshot({ path: join(output, name + '.png'), fullPage: true, animations: 'disabled' })
   captures.push(name)
+}
+const assertConnectionCentered = async page => {
+  const card = await page.getByTestId('github-ci-connect').boundingBox()
+  const body = await page.locator('.admin-page-body').boundingBox()
+  assert(card && body && Math.abs(card.y + card.height / 2 - body.y - body.height / 2) < 2)
+}
+const assertRetryTarget = async page => {
+  const button = await page.getByRole('button', { name: 'Retry', exact: true }).boundingBox()
+  assert(button && button.width >= 44 && button.height >= 44)
 }
 const fixture = query => ADMIN_URL + '/e2e/dev/index.html?dashboard=full&page=ci&' + query
 const follow = async (page, names) => {
@@ -28,7 +38,8 @@ const follow = async (page, names) => {
 try {
   assert((await (await fetch(ADMIN_URL)).text()).includes('@vite/client'))
   for (const width of [1280, 390]) {
-    const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'en-GB' })
+    const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'en-GB',
+      isMobile: width === 390, hasTouch: width === 390 })
     const page = await context.newPage()
     page.on('pageerror', error => errors.push(error.message))
     if (baseline) {
@@ -47,6 +58,7 @@ try {
     await page.getByRole('button', { name: 'Just connect to GitHub', exact: true }).waitFor()
     assert.equal(await page.evaluate(() => window.devFixture.monitorReads), 0)
     assert.equal(await page.getByTestId('dev-failing-ci').getAttribute('aria-current'), 'page')
+    await assertConnectionCentered(page)
     await capture(page, 'ci-disconnected-' + width)
     await page.getByRole('button', { name: 'Just connect to GitHub', exact: true }).click()
     await page.waitForFunction(() => document.querySelector('main')?.dataset.fixturePath === '/admin/apps/github')
@@ -54,18 +66,19 @@ try {
     await page.goto(fixture('ci=ready'))
     await page.getByText('Choose repositories to follow', { exact: true }).waitFor()
     await capture(page, 'ci-choose-' + width)
-    assert.equal(await page.evaluate(() => window.githubCiFixture.reads.filter(read => read.path.endsWith('/pull-requests')).length), 0)
+    assert.equal(await page.evaluate(() => window.githubCiFixture.reads
+      .filter(read => read.path.endsWith('/pull-requests')).length), 0)
     const dialog = await follow(page, ['UnlikeOtherAI/Nessie', 'UnlikeOtherAI/nessie-executor'])
     await capture(page, 'ci-picker-' + width)
     await dialog.getByRole('button', { name: 'Done', exact: true }).click()
     await page.waitForFunction(() => document.querySelectorAll('.ci-pull-link').length === 6)
-    assert.equal(await page.getByLabel('Items per repository', { exact: true }).inputValue(), '3')
+    assert.equal(await page.getByLabel('Pull requests per repository', { exact: true }).inputValue(), '3')
     assert((await page.locator('.ci-pull-link').allTextContents()).every(text =>
       text.includes('UnlikeOtherAI/Nessie') || text.includes('UnlikeOtherAI/nessie-executor')))
     assert.equal(await page.evaluate(() => window.devFixture.monitorReads), 0)
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     await capture(page, 'ci-connected-' + width)
-    await page.getByLabel('Items per repository', { exact: true }).selectOption('1')
+    await page.getByLabel('Pull requests per repository', { exact: true }).selectOption('1')
     await page.waitForFunction(() => document.querySelectorAll('.ci-pull-link').length === 2)
     for (const sort of ['oldest', 'repository', 'newest']) {
       await page.getByLabel('Sort by', { exact: true }).selectOption(sort)
@@ -75,16 +88,17 @@ try {
     }
     await page.reload()
     await page.waitForFunction(() => document.querySelectorAll('.ci-pull-link').length === 2)
-    assert.equal(await page.getByLabel('Items per repository', { exact: true }).inputValue(), '1')
+    assert.equal(await page.getByLabel('Pull requests per repository', { exact: true }).inputValue(), '1')
     await page.goto(fixture('ci=ready&ciTeam=team-b'))
     await page.getByText('Choose repositories to follow', { exact: true }).waitFor()
-    assert.equal(await page.getByLabel('Items per repository', { exact: true }).inputValue(), '3')
+    assert.equal(await page.getByLabel('Pull requests per repository', { exact: true }).count(), 0)
     await page.goto(fixture('ci=ready'))
     await page.waitForFunction(() => document.querySelectorAll('.ci-pull-link').length === 2)
     await page.evaluate(() => { window.githubCiFixture.error = 503 })
     await page.getByRole('button', { name: 'Refresh', exact: true }).click()
     await page.getByText('Could not read GitHub checks.', { exact: false }).waitFor()
     assert.equal(await page.locator('.ci-pull-link').count(), 0)
+    if (width === 390) await assertRetryTarget(page)
     await capture(page, 'ci-read-error-' + width)
     await page.evaluate(() => { window.githubCiFixture.error = 0 })
     await page.getByRole('button', { name: 'Retry', exact: true }).click()
@@ -92,7 +106,8 @@ try {
     await page.getByRole('button', { name: /Choose repositories/ }).click()
     const picker = page.getByRole('dialog', { name: 'Repositories', exact: true })
     for (const name of ['UnlikeOtherAI/Nessie', 'UnlikeOtherAI/nessie-executor']) {
-      await picker.getByRole('checkbox', { name, exact: true }).uncheck()
+      await picker.getByRole('checkbox', { name, exact: true }).click()
+      assert.equal(await picker.getByRole('checkbox', { name, exact: true }).count(), 0)
     }
     await picker.getByRole('button', { name: 'Done', exact: true }).click()
     await page.getByText('Choose repositories to follow', { exact: true }).waitFor()
@@ -100,8 +115,11 @@ try {
     await page.getByText('Choose repositories to follow', { exact: true }).waitFor()
     await context.close()
   }
-  if (!baseline) for (const state of ['reconnect', 'unsupported', 'error', 'clear', 'partial']) {
-    const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'en-GB' })
+  if (!baseline) for (const width of [1280, 390]) for (const state of [
+    'reconnect', 'unsupported', 'error', 'clear', 'partial',
+  ]) {
+    const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'en-GB',
+      isMobile: width === 390, hasTouch: width === 390 })
     const page = await context.newPage()
     page.on('pageerror', error => errors.push(error.message))
     await page.goto(fixture('ci=' + state))
@@ -109,12 +127,16 @@ try {
       const picker = await follow(page, ['UnlikeOtherAI/Nessie'])
       await picker.getByRole('button', { name: 'Done', exact: true }).click()
       await page.getByText(state === 'clear' ? 'No failing checks in your selected repositories.'
-        : 'Some repositories could not be checked. Refresh to try again.', { exact: true }).waitFor()
+        : 'Some GitHub results could not be loaded. This list may be incomplete. Refresh to try again.', { exact: true }).waitFor()
     } else await page.getByText(state === 'error' ? 'Could not read this team’s GitHub connection.'
-      : state === 'reconnect' ? 'Reconnect your GitHub account to read its checks.'
-        : 'This GitHub connection does not offer repository and pull request search. Open Apps to choose a supported GitHub connection.',
+      : state === 'reconnect' ? 'Reconnect GitHub for this team to see pull requests with failing checks.'
+        : 'This GitHub connection does not offer repository and pull request search. '
+          + 'Open Apps to choose a supported GitHub connection.',
     { exact: false }).waitFor()
-    await capture(page, 'ci-' + state + '-1280')
+    if (state === 'error' && width === 390) await assertRetryTarget(page)
+    if (state === 'reconnect' || state === 'unsupported') await assertConnectionCentered(page)
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    await capture(page, 'ci-' + state + '-' + width)
     await context.close()
   }
   assert.deepEqual(errors, [])

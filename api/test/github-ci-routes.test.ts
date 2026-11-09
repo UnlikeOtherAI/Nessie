@@ -29,7 +29,7 @@ test('the real API entry reports a missing GitHub app without touching a credent
     const connection = response.json().data
     assert.equal(connection.status, 'disconnected')
     assert.equal(connection.preferenceScope, 'org:team:person')
-    assert.equal(connection.appPath, '/admin/apps?query=GitHub')
+    assert.equal(connection.appPath, '/admin/apps?tier=all&filter=all')
     const report = await app.inject({ method: 'POST', url: '/api/dev/github-ci/pull-requests',
       payload: { repositories: ['owner/repo'] } })
     assert.equal(report.statusCode, 409, report.body)
