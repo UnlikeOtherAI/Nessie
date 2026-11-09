@@ -8,7 +8,7 @@ import { QueryState } from '../../../shared/QueryState'
 import { RowList } from '../../../shared/RowList'
 import { Skeleton } from '../../../primitives/Skeleton'
 import { FinderRow } from './FinderRow'
-import { agentDocumentsSpaceDisplayName } from './agent-space-name'
+import { agentDocumentsSpaceDisplayName } from '../../../../lib/document-name'
 
 type FinderAgentsColumnProps = {
   activeAgentId?: string

@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Dialog } from './Dialog'
 
 /**
@@ -18,6 +18,9 @@ import { Dialog } from './Dialog'
  * in `onConfirm` — never on the click that opens the dialog.
  */
 
+// Long enough to outlast a double-click; short enough not to be noticed.
+const FOLLOW_UP_ARM_MS = 500
+
 type ConfirmDialogProps = {
   /**
    * The consequence sentence under the question. Optional because one of the
@@ -35,10 +38,17 @@ type ConfirmDialogProps = {
    */
   blocking?: boolean
   confirmLabel: string
-  /** Keeps a newly opened follow-up confirmation from accepting the opening gesture. */
+  /** The confirm control waits: the dialog is still finding out what confirming would do. */
   confirmDisabled?: boolean
   /** Renders the confirm control as the danger action rather than the primary one. */
   destructive?: boolean
+  /**
+   * The second of two confirmations in a row ("Are you really sure?"). Its
+   * confirm control waits a moment after opening, so the press that answered
+   * the first question — a double-click, a held Enter — cannot also answer
+   * this one. Give each step its own `key` so the wait starts again.
+   */
+  followUp?: boolean
   /** Escape, the scrim and the close cross all land here, as does Cancel. */
   onCancel: () => void
   onConfirm: () => void
@@ -62,6 +72,7 @@ export const ConfirmDialog = ({
   confirmDisabled = false,
   confirmLabel,
   destructive = false,
+  followUp = false,
   onCancel,
   onConfirm,
   open,
@@ -72,6 +83,13 @@ export const ConfirmDialog = ({
   // Focus opens on Cancel, not on the destructive control: a confirm reached by
   // keyboard must not be completable by pressing Enter on arrival.
   const cancelRef = useRef<HTMLButtonElement>(null)
+  const [armed, setArmed] = useState(!followUp)
+  useEffect(() => {
+    if (!open || !followUp) return
+    setArmed(false)
+    const timer = window.setTimeout(() => setArmed(true), FOLLOW_UP_ARM_MS)
+    return () => window.clearTimeout(timer)
+  }, [followUp, open])
 
   return (
     <Dialog
@@ -103,7 +121,7 @@ export const ConfirmDialog = ({
             destructive ? 'admin-button-danger' : 'admin-button-primary',
           ].join(' ')}
           data-testid="confirm-dialog-confirm"
-          disabled={pending || confirmDisabled}
+          disabled={pending || confirmDisabled || (followUp && !armed)}
           onClick={onConfirm}
           type="button"
         >

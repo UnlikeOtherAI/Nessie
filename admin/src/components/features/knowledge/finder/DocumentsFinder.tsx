@@ -212,6 +212,7 @@ export const DocumentsFinder = ({
   const menus = useFinderMenus({
     onConvertToSpreadsheet: spaceCanWrite ? spreadsheets.convert : undefined,
     onOpenArchive: openArchive, onUnarchive: unarchiveById,
+    onOpenRoot: (row) => (row.kind === 'space' && row.role === 'agent' ? openAgentHome(row.space) : openRootRow(row)),
     onCreateRootFolder,
     onCreateWireframe: spaceCanWrite ? wireframes.openCreate : undefined,
     onCreateSpreadsheet: spaceCanWrite ? spreadsheets.openCreate : undefined,
