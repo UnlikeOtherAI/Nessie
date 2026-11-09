@@ -1,6 +1,10 @@
 {
   "sales": "営業",
   "crm": "crm",
+  "clients": "顧客",
+  "customer-channels": "顧客-チャネル",
+  "newsletters": "ニュースレター",
+  "outreach": "アウトリーチ",
   "employees": "社員",
   "browsers": "ブラウザ",
   "industries": "業種",

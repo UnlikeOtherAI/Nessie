@@ -1,6 +1,10 @@
 {
   "sales": "vertrieb",
   "crm": "crm",
+  "clients": "klienten-posteingang",
+  "customer-channels": "kundenkanaele",
+  "newsletters": "newsletter-und-formulare",
+  "outreach": "outreach-und-postausgang",
   "employees": "mitarbeitende",
   "browsers": "browser",
   "industries": "branchen",

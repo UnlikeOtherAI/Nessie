@@ -1,0 +1,105 @@
+{
+  "purpose": {
+    "title": "What it is for",
+    "text": [
+      "A channel is an address your customers write to: a chat bubble on your website, your Facebook Page or Instagram account, a shared email address or a mobile number. Connect it once and its messages arrive in the Clients inbox, where your team and the agents you put on the channel answer them."
+    ]
+  },
+  "where": {
+    "title": "Where to find it",
+    "items": [
+      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong> lists every channel, with <strong>Add channel</strong> at the top.",
+      "In the Clients menu, each channel has its own row under <strong>Inbox</strong> › <strong>Accounts</strong>.",
+      "Mobile numbers are under <strong>Admin</strong> › <strong>Phone numbers</strong>, and shared email addresses under <strong>Admin</strong> › <strong>Email addresses</strong>."
+    ]
+  },
+  "before": {
+    "title": "Before you start",
+    "items": [
+      "Adding a channel takes an organisation owner or admin.",
+      "For Facebook and Instagram: a Facebook Page you manage with the Messaging task, and, for Instagram, a professional account linked to that Page.",
+      "For email: a shared team address connected under <strong>Admin</strong> › <strong>Email addresses</strong>."
+    ]
+  },
+  "websiteChat": {
+    "title": "Put a chat on your website",
+    "steps": [
+      "Go to <strong>Channels</strong>, press <strong>Add channel</strong> and choose <strong>Add website chat</strong>.",
+      "Give it a <strong>Name</strong>, add your website if you like, and press <strong>Create</strong>. The design page opens with a live preview.",
+      "In <strong>Make it yours</strong>, choose the colour, icon, corner, button text and welcome message.",
+      "In <strong>Before they write</strong>, decide whether to ask for a name and email, and whether visitors must agree to your terms.",
+      "In <strong>Who answers</strong>, add the people who reply and, under <strong>Answers from these folders</strong>, the Documents folders the agent may answer from. Without a folder, every chat goes to your team.",
+      "In <strong>Keep it safe</strong>, add your site under <strong>Allowed websites</strong> and set how many automatic replies a day it may send.",
+      "In <strong>Put it on your website</strong>, press <strong>Copy code</strong> and paste the line into your site, just before the closing body tag."
+    ],
+    "after": "The page shows <strong>Live on …</strong> once the bubble loads on your site. Messages arrive in the Clients inbox.",
+    "figure": {
+      "alt": "The website chat design page, with the steps on the left and a live preview of the chat bubble and panel on the right.",
+      "caption": "Design the bubble and see it as visitors will, then copy one line of code."
+    }
+  },
+  "meta": {
+    "title": "Connect Facebook and Instagram",
+    "steps": [
+      "In <strong>Add channel</strong>, press <strong>Connect</strong> on <strong>Facebook & Instagram</strong> and sign in with Facebook.",
+      "Back in Nessie, tick <strong>Facebook messages</strong> and <strong>Instagram messages</strong> for each Page you want.",
+      "Leave <strong>Send replies from Nessie</strong> on to answer from the Inbox. Turn it off to only read for now — and if another tool already answers these accounts, switch that one off first, so customers do not get two replies.",
+      "Press the button that counts the channels you ticked, such as <strong>Connect 2 channels</strong>. The first channel's page opens."
+    ],
+    "after": "For Instagram, turn on <strong>Allow access to messages</strong> in the Instagram app, under Message controls, or no messages arrive. Nessie handles private messages only, not posts or comments."
+  },
+  "email": {
+    "title": "Answer a shared email address",
+    "steps": [
+      "In <strong>Add channel</strong>, press <strong>Choose mailbox</strong> on <strong>Email</strong>, pick the team's mailbox and press <strong>Add mailbox</strong>. Everyone on the team can then read its shared messages.",
+      "The channel starts as <strong>Read only</strong>. When nothing else answers from that address any more, fill in <strong>Start sending from Nessie</strong> and press <strong>Activate sending</strong>.",
+      "Under <strong>Reads incoming mail as</strong>, choose someone who stays on the team; Nessie reads the mailbox with their access."
+    ],
+    "after": "On email, an agent prepares replies and a person always presses Send."
+  },
+  "sms": {
+    "title": "Add a mobile number",
+    "text": [
+      "An organisation owner or admin adds a number under <strong>Admin</strong> › <strong>Phone numbers</strong> › <strong>Add number</strong>: choose the business and country, send the country's application and wait for approval, then choose a number and pay for it monthly. Choose the team that uses it, and under <strong>Where should incoming texts go?</strong> pick <strong>Clients inbox</strong> or an agent.",
+      "Texts are paid from the team's prepaid credits. Your server must have text messaging set up; if it does not, the page says so."
+    ]
+  },
+  "agents": {
+    "title": "Choose who answers",
+    "text": [
+      "On a channel's page, <strong>Who can answer</strong> lists the people: a <strong>Responder</strong> reads and answers, a <strong>Manager</strong> also decides who has access and how the channel is set up. Press <strong>Add a person</strong>, choose a <strong>Role</strong> and press <strong>Add access</strong>.",
+      "Under <strong>Agents</strong>, press <strong>Choose an agent</strong>, pick its role and press <strong>Add agent</strong>. One agent per channel drafts or replies. Anyone on the team can take a conversation over from it at any time."
+    ],
+    "figure": {
+      "alt": "The Agents section of a channel's page, with an agent set to reply automatically and the three roles to choose from.",
+      "caption": "Each agent on a channel has one role, from helping when asked to replying automatically."
+    }
+  },
+  "services": {
+    "title": "Let customers ask for things",
+    "text": [
+      "A service is something a customer may ask the channel's agent to do, such as book a table or look up an order. Under <strong>Services</strong>, press <strong>Add service</strong>, name it, write its <strong>Steps</strong>, list the <strong>Details the customer gives</strong>, and choose what it may use and whether it only looks something up or changes something. Tick <strong>A person approves each request</strong> to see every request before it runs. The channel needs an agent first."
+    ]
+  },
+  "words": {
+    "title": "What the words mean",
+    "terms": [
+      { "term": "Helps when asked", "meaning": "The agent reads and drafts when somebody asks it. A person approves anything it sends." },
+      { "term": "Drafts for approval", "meaning": "The agent drafts a reply to every new message. A person approves each one." },
+      { "term": "Replies automatically", "meaning": "The agent answers new messages on its own." },
+      { "term": "On request · Draft", "meaning": "The two roles on email. The agent prepares replies; a person reviews and presses Send." },
+      { "term": "Read only", "meaning": "Messages arrive, but nobody can reply from Nessie yet." },
+      { "term": "Needs reconnecting", "meaning": "The service stopped accepting Nessie's access. Press <strong>Reconnect</strong>." }
+    ]
+  },
+  "good": {
+    "title": "Good to know",
+    "items": [
+      "WhatsApp is not available as a Clients channel yet.",
+      "Facebook and Instagram allow a reply within 24 hours of the customer's last message.",
+      "A website chat agent reads only the folders you chose, whatever else it may see elsewhere.",
+      "An agent sends at most 8 automatic replies an hour and 30 a day to one conversation.",
+      "Mailboxes you connect as yourself, with <strong>Connect a mailbox</strong> under <strong>Mailboxes</strong>, are your own mail. They are not a team channel."
+    ]
+  }
+}

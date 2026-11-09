@@ -36,7 +36,7 @@
         },
         "crm": {
           "label": "CRM ir klientų kanalai",
-          "summary": "Telefono numeriai, WhatsApp, SMS, bendros pašto dėžutės, naujienlaiškiai, socialiniai tinklai."
+          "summary": "Pokalbių langas svetainėje, SMS, bendros pašto dėžutės, naujienlaiškiai, socialiniai tinklai."
         },
         "employees": {
           "label": "Skaitmeniniai darbuotojai",

@@ -1,6 +1,10 @@
 {
   "sales": "المبيعات",
   "crm": "crm",
+  "clients": "العملاء",
+  "customer-channels": "قنوات-العملاء",
+  "newsletters": "النشرات-البريدية",
+  "outreach": "التواصل-الجماعي",
   "employees": "الموظفون",
   "browsers": "المتصفحات",
   "industries": "القطاعات",

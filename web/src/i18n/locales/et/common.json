@@ -36,7 +36,7 @@
         },
         "crm": {
           "label": "CRM ja kliendikanalid",
-          "summary": "Telefoninumbrid, WhatsApp, tekstsõnumid, jagatud postkastid, uudiskirjad ja sotsiaalmeedia."
+          "summary": "Veebivestlus, tekstisõnumid, jagatud postkastid, uudiskirjad, sotsiaalmeedia."
         },
         "employees": {
           "label": "Digitaalsed töötajad",

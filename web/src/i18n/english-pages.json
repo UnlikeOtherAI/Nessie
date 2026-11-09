@@ -19,8 +19,8 @@
     },
     "crm": {
       "navLabel": "CRM and customer channels",
-      "title": "CRM, phone numbers and every customer channel",
-      "summary": "One CRM for people and agents, with phone numbers, WhatsApp, text, shared mailboxes, newsletters and social media."
+      "title": "A CRM and every customer channel, shared with your agents",
+      "summary": "One CRM for people and agents, with website chat, text messages, Facebook, Instagram, shared mailboxes, newsletters and social media."
     },
     "employees": {
       "navLabel": "Digital employees",
@@ -71,6 +71,31 @@
       "navLabel": "Browsers",
       "title": "Work alongside an agent’s browser",
       "summary": "Watch an agent’s browser from the conversation, keep it in a window of its own, and take over whenever you need to."
+    },
+    "docsClients": {
+      "navLabel": "Clients inbox",
+      "title": "Answer customers in the Clients inbox",
+      "summary": "Reply, assign and resolve customer conversations from every channel, with your agents beside you."
+    },
+    "docsCrm": {
+      "navLabel": "Contacts and the CRM",
+      "title": "Contacts and the CRM",
+      "summary": "Add and import contacts, keep lists, and work on the records of the people and businesses you serve."
+    },
+    "docsChannels": {
+      "navLabel": "Customer channels",
+      "title": "Connect customer channels",
+      "summary": "Bring website chat, Facebook, Instagram, shared email and text messages into Clients, and choose who answers."
+    },
+    "docsNewsletters": {
+      "navLabel": "Newsletters and forms",
+      "title": "Newsletters, signup forms and contact forms",
+      "summary": "Build and send a newsletter to a contact list, see how it did, and collect signups and messages on your website."
+    },
+    "docsOutreach": {
+      "navLabel": "Outreach and the Outbox",
+      "title": "Outreach and the Outbox",
+      "summary": "Send one message to a whole list by text or email, and check the messages agents prepared before they go."
     }
   }
 }

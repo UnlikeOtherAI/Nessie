@@ -1,6 +1,10 @@
 {
   "sales": "muuk",
   "crm": "crm",
+  "clients": "kliendid",
+  "customer-channels": "kliendikanalid",
+  "newsletters": "uudiskirjad",
+  "outreach": "valjaminevad-sonumid",
   "employees": "tootajad",
   "browsers": "brauserid",
   "industries": "tegevusalad",

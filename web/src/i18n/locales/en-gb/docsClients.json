@@ -1,0 +1,93 @@
+{
+  "purpose": {
+    "title": "What it is for",
+    "text": [
+      "Clients is where every conversation with a customer lives, whichever channel it came in on: email, text message, Facebook, Instagram or the chat on your website. Your team and your agents work in the same inbox, so a person can see what an agent said, take a conversation over and hand it back."
+    ]
+  },
+  "where": {
+    "title": "Where to find it",
+    "items": [
+      "Press <strong>Clients</strong> in the main navigation. It opens on the <strong>Dashboard</strong>.",
+      "The Clients menu has <strong>Inbox</strong> with <strong>All</strong>, <strong>Mine</strong> and <strong>Unassigned</strong>, then one row per channel under <strong>Accounts</strong> and one per stage under <strong>Lifecycle</strong>.",
+      "<strong>Tasks</strong>, at the top of the menu, lists the follow-ups your team has to do.",
+      "Settings for the whole team are under <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> and <strong>Languages & translation</strong>."
+    ]
+  },
+  "before": {
+    "title": "Before you start",
+    "items": [
+      "The first time you open Clients, it offers <strong>Try Clients free for a month</strong>. Nothing is charged until you choose a plan.",
+      "Conversations arrive once a channel is connected. An administrator does that once; see <channels>Customer channels</channels>."
+    ]
+  },
+  "dashboard": {
+    "title": "Start the day on the Dashboard",
+    "text": [
+      "The <strong>Dashboard</strong> shows how many customers are at each lifecycle stage, contacts that may be the same person, the open conversations, who in the team is online, and how many conversations opened and closed lately. Each number opens the list behind it. A new team sees a short setup guide here instead: <strong>Connect a channel</strong>, then <strong>Decide who answers</strong>."
+    ]
+  },
+  "reply": {
+    "title": "Answer a conversation",
+    "steps": [
+      "Open <strong>Inbox</strong> › <strong>Unassigned</strong> to see what nobody has taken, or <strong>Mine</strong> for your own. Use <strong>Show</strong> to sort by <strong>Waiting longest</strong>.",
+      "Open a conversation. The customer's details are beside it: their record, their other channels and their emails and numbers.",
+      "Press the assignee button and choose <strong>Assign to me</strong>, so the team knows it is yours.",
+      "Write in the box under <strong>Reply</strong> and press <strong>Send</strong>. Type / to insert a saved reply. On email, <strong>Draft with AI</strong> writes a first version for you to edit.",
+      "Switch to <strong>Note</strong> to leave something only your team sees, and press <strong>Add note</strong>.",
+      "When it is done, press <strong>Resolve</strong>. If you are waiting for the customer, choose <strong>Waiting on customer</strong> from the arrow beside it."
+    ],
+    "after": "A message that needs no answer, such as a thank you, can be marked <strong>No reply needed</strong> from its menu, so the conversation stops counting as waiting.",
+    "figure": {
+      "alt": "A Facebook conversation in the Clients inbox after Take over, with Resume auto replies above the messages and the reply box underneath.",
+      "caption": "After Take over you answer yourself; Resume auto replies hands the conversation back to the agent."
+    }
+  },
+  "agents": {
+    "title": "Work with the agent on a conversation",
+    "text": [
+      "A line above the reply box says what the channel's agent is doing: replying automatically, drafting replies for approval, or waiting until asked. When the agent is unsure, it says so there — <em>asked for help</em> — and the conversation shows up in the Inbox.",
+      "Press <strong>Take over</strong> to answer yourself; the agent stops replying in that conversation. Press <strong>Resume auto replies</strong> to hand it back, or <strong>Resume drafting</strong> on email. A draft waiting for you has <strong>Review</strong>. <strong>Agent activity</strong> shows everything the agent did on the channel."
+    ]
+  },
+  "translate": {
+    "title": "Read and reply in any language",
+    "text": [
+      "Set the languages you speak under <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages & translation</strong>, and whether new conversations are translated automatically or when you ask. In a conversation, <strong>Translate message</strong> shows a message in your language and <strong>Show original</strong> goes back. Write your reply in your own language: the reply box says which language the customer gets it in, and Nessie translates it before it is sent."
+    ]
+  },
+  "savedReplies": {
+    "title": "Reuse answers with saved replies",
+    "text": [
+      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Saved replies</strong> holds short answers your team gives often. In any reply, type / or press the saved replies button to insert one. Anything you have written can be kept with <strong>Save what you wrote as a reply…</strong>; it is saved as a draft and appears in the list once it is published."
+    ]
+  },
+  "tasks": {
+    "title": "Keep track of follow-ups in Tasks",
+    "text": [
+      "<strong>Tasks</strong> lists the actions your team promised a customer: call back on Friday, send the quote. Add one from a person's or business's record with <strong>Next steps</strong> or <strong>Add follow-up</strong>. Filter by <strong>Assigned to</strong> and <strong>Show</strong> — <strong>Open</strong>, <strong>Overdue</strong> or <strong>History</strong> — and open a task to <strong>Mark done</strong>, choose a new date or set a reminder."
+    ]
+  },
+  "words": {
+    "title": "What the words mean",
+    "terms": [
+      { "term": "Mine", "meaning": "Conversations assigned to you." },
+      { "term": "Unassigned", "meaning": "Conversations nobody has taken yet." },
+      { "term": "Needs reply", "meaning": "The customer wrote last and is waiting for an answer." },
+      { "term": "Waiting on customer", "meaning": "You answered and are waiting for them." },
+      { "term": "Resolved", "meaning": "Someone on the team marked it done." },
+      { "term": "Closed after inactivity", "meaning": "It closed by itself after a time with no messages." },
+      { "term": "Lifecycle", "meaning": "The stage a customer is at, from prospect to client, as your CRM names it." },
+      { "term": "Delivery unconfirmed", "meaning": "The channel took your reply but never said whether it arrived." }
+    ]
+  },
+  "good": {
+    "title": "Good to know",
+    "items": [
+      "Administrators connect channels; everyone on the team can answer, assign and resolve.",
+      "An agent sends only a limited number of automatic replies an hour and a day to one conversation, then pauses and says so.",
+      "Facebook and Instagram allow a reply only within 24 hours of the customer's last message. The reply box tells you when that window has closed.",
+      "Mailboxes connected as yourself are under <strong>Mailboxes</strong> in the same menu. They are your own mail, not the team's inbox."
+    ]
+  }
+}
