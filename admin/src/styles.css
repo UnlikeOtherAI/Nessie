@@ -3214,6 +3214,18 @@ form.fb-address {
   --tab-menu-item-height: 56px;
 }
 
+.tab-navigation-menu-ios {
+  --tab-menu-label-size: 10px;
+}
+
+.tab-navigation-menu-ios .admin-page-menu-row {
+  font-weight: 700;
+}
+
+.tab-navigation-menu-android .admin-page-menu-row {
+  font-weight: 600;
+}
+
 .tab-navigation-menu .admin-page-menu-row {
   min-height: var(--tab-menu-item-height);
   gap: 12px;
@@ -3238,6 +3250,10 @@ form.fb-address {
   .tab-navigation-menu-android {
     --tab-menu-icon-size: 20px;
     --tab-menu-item-height: 44px;
+  }
+
+  .tab-navigation-menu-android .tab-navigation-menu-icon > span {
+    transform: scale(0.833333);
   }
 }
 

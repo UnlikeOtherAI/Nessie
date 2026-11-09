@@ -42,7 +42,8 @@ export const TabNavigationMenu = ({ anchorRef, id, onClose, open, native = false
   }, [onClose])
   const actions = published.bar.items.map((action, index) => ({ ...action,
     leading: <span className="tab-navigation-menu-icon">
-      <NavigationItemIcon item={sections[index]} size={24} />
+      {sections[index]?.project ? <NavigationItemIcon item={sections[index]} size={native ? 24 : 22} />
+        : sections[index]?.icon({ className: 'h-full w-full' })}
     </span> }))
   return <PageHeaderActionMenu actions={actions} anchorRef={anchorRef} id={id}
     className={`tab-navigation-menu tab-navigation-menu-${platform}`}
