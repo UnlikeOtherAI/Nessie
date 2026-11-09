@@ -39,3 +39,16 @@ test:e2e:spreadsheet-shell` and local UI `node scripts/run-tests.mjs ui
 test/spreadsheet-pane.test.tsx` from `admin/`. `SPREADSHEET_EVIDENCE_DIR` keeps
 their screenshots outside the checkout. The folder welcome journey also checks
 all three creation doorways and their absence for readers.
+
+## Classic white workbook
+
+The same local headless `test:e2e:spreadsheet-shell` journey checks that the
+workbook keeps white cells, dark text and light native controls across built-in,
+uploaded and organisation themes on desktop and phone. It samples an empty cell
+on the real canvas and switches themes while a cell edit is open. The edit must
+remain open with its text intact. Fullscreen uses the same white workbook;
+Nessie's surrounding page and dialogs retain the selected theme.
+
+Capture matching Before/After screenshots at 1280 and 390 px under a dark theme,
+a tinted light theme and an uploaded palette. Keep them in
+`SPREADSHEET_EVIDENCE_DIR` outside the checkout and embed the pairs in the PR.

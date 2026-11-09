@@ -478,9 +478,13 @@ in a render loop.
   root.
 - **An empty send queue flushes as one `0x00` byte**, so a naive flush loop
   burns a `seq` per microtask. `isEmptyDiffPayload` is the guard.
-- `darkThemeVariables` does not exist in the published package; one token
-  mapping covers all eleven admin themes, plus four CSS rules iOS needs because
-  it answers a long press with its own text selection.
+- **The workbook stays classic white in every app theme.** The grid wrapper
+  scopes the existing Daylight palette to the canvas, row/column headers,
+  formula bar, formatting controls, sheet tabs and column filter buttons.
+  `WorkbookHost` resolves IronCalc's variables from that local surface rather
+  than the document root. The surrounding page and Nessie dialogs keep the
+  selected theme, including uploaded and organisation palettes. Theme changes
+  with identical workbook variables preserve an in-progress cell edit.
   `--palette-common-black` is a **foreground** token — mapping it to a surface
   erased the toolbar, and only a screenshot caught it.
 - The grid chunk is lazy: 667 kB JS (173 kB gzipped) + 72 kB CSS + 1.97 MB wasm
