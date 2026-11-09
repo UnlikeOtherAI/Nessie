@@ -16,9 +16,9 @@ const browser = await chromium.launch({ headless: true, executablePath: process.
 const evidence = []
 let activePage
 const headerAction = async (page, name) => {
-  const direct = page.getByRole('button', { name, exact: true })
+  const direct = page.getByRole('button', { name, exact: true }).or(page.getByRole('link', { name, exact: true }))
   if (!await direct.isVisible()) {
-    await page.getByRole('button', { name: 'More', exact: true }).click()
+    await page.getByRole('button', { name: 'More page actions', exact: true }).click()
     const option = page.getByRole('menuitem', { name, exact: true })
     if (await option.isVisible()) return option.click()
   }
@@ -46,6 +46,10 @@ try {
     await page.goto(`${person}?section=timeline`)
     await page.getByRole('heading', { name: 'A useful introduction', exact: true }).waitFor()
     await take('timeline')
+    if (!before) {
+      await page.getByRole('link', { name: 'Open record', exact: true }).click()
+      await page.getByRole('heading', { name: 'A useful introduction', exact: true }).waitFor()
+    }
     await page.goto(directory)
     await page.getByRole('link', { name: /Casey Morgan/ }).first().waitFor()
     await take('directory')
@@ -77,7 +81,7 @@ try {
     await page.getByText('This record is deleted. Restore it to edit it or use its other actions.', { exact: true }).waitFor()
     await take('deleted-detail')
     await page.goto(`${directory}?state=active`)
-    await page.getByText('No records yet.', { exact: true }).waitFor()
+    await page.getByText('No records found.', { exact: true }).waitFor()
     await page.getByRole('combobox', { name: 'Show records', exact: true }).selectOption('deleted')
     await page.getByRole('link', { name: /Casey Morgan/ }).first().waitFor()
     await page.reload()
@@ -117,8 +121,31 @@ try {
     await page.getByText('This record is deleted. Restore it to edit it or use its other actions.', { exact: true }).waitFor()
     assert.ok(fixture.lifecycleRecords['note-1'].deletedAt)
     await take('deleted-note')
+    const mutations = fixture.calls.length
+    await page.goto(person.replace(fixture.ids.team, '99999999-9999-4999-8999-999999999999'))
+    await page.getByText('Customer record is unavailable.', { exact: true }).waitFor()
+    assert.equal(fixture.calls.length, mutations, 'another team offers no lifecycle mutation')
     assert.deepEqual(errors, [])
     await context.close()
+    for (const mode of ['approval', 'unknown-no-change']) {
+      const pendingFixture = createRecoveryFixture()
+      pendingFixture.setMode(mode)
+      const fresh = await createCommsPage(browser, pendingFixture, width, 900)
+      activePage = fresh.page
+      await fresh.page.goto(person)
+      await headerAction(fresh.page, 'Delete')
+      await fresh.page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click()
+      await fresh.page.getByRole('button', { name: 'Check record', exact: true }).waitFor()
+      await fresh.page.reload()
+      await fresh.page.getByRole('button', { name: 'Review pending action', exact: true }).click()
+      await fresh.page.getByRole('button', { name: 'Check record', exact: true }).click()
+      await fresh.page.getByText('The requested change is not visible yet. Its outcome is still unknown. You can check again; do not start another action.',
+        { exact: true }).waitFor()
+      assert.equal(pendingFixture.calls.length, 1, `${mode} never replays an uncertain or approved mutation`)
+      await fresh.page.screenshot({ path: resolve(output, `after-${width}-${mode}.png`), fullPage: true })
+      evidence.push({ width, state: mode, url: fresh.page.url() })
+      await fresh.context.close()
+    }
   }
   await writeFile(resolve(output, 'evidence.json'), JSON.stringify({ revision: process.env.CRM_RECOVERY_REVISION,
     before, evidence }, null, 2))

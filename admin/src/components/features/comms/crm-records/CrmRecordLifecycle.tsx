@@ -1,11 +1,9 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
 import { CrmMutationResultSchema, CrmRecordDetailSchema, type CrmObject, type CrmRecord } from '@nessie/schemas'
 import { useApiClient } from '../../../../providers/ApiClientProvider'
 import { crmScopeBase, useCrmAction, useCrmIdentity } from '../../../../facades/comms-crm/records'
-import { commsCrmKeys } from '../../../../facades/comms-crm/keys'
 import { Dialog } from '../../../shared/Dialog'
 import { Notice } from '../../../primitives/Notice'
 import { CrmMutationFeedback } from './CrmMutationFeedback'
@@ -24,7 +22,6 @@ export const CrmRecordLifecycle = ({ schema, record, open, onClose }: {
   const { t } = useTranslation('commsCrm')
   const identity = useCrmIdentity()
   const api = useApiClient()
-  const client = useQueryClient()
   const key = `crm-lifecycle:${identity}:${schema.provider}:${schema.teamId}:${schema.authorityId}:${schema.objectId}:${record.id}`
   const [pending, setPending] = useState(() => load(key))
   const [resuming, setResuming] = useState(false)
@@ -69,9 +66,8 @@ export const CrmRecordLifecycle = ({ schema, record, open, onClose }: {
         throw new Error('Different record')
       if (Boolean(current.record.deletedAt) === (operation === 'delete')) {
         save(null); action.dismiss(); close()
-        await client.invalidateQueries()
       } else setNotice('stillUnknown')
-      await client.invalidateQueries({ queryKey: commsCrmKeys.all })
+      await action.refresh()
     } catch { setNotice('readFailed') }
     finally { setChecking(false) }
   }

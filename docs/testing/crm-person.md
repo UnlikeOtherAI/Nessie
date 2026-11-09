@@ -13,7 +13,8 @@ and switch teams to check isolation. Capture the changed desktop and phone
 states against the base revision; CI does not run this browser journey.
 
 
-Record lifecycle coverage uses `test:crm-profiles` with an isolated
+Record lifecycle coverage uses `pnpm exec turbo run test:crm-recovery
+--filter=@nessie/api --filter=@nessie/schemas --filter=@nessie/admin --concurrency=1` with an isolated
 `DATABASE_URL`, including native state contract/refusal tests and the PostgreSQL
 human-route test. Run `pnpm --filter @nessie/admin test:e2e:crm-recovery` headless
 for desktop/phone Delete, Cancel, Deleted directory, reload, Restore, retained

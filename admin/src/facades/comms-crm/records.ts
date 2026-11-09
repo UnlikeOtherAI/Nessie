@@ -221,6 +221,7 @@ export const useCrmAction = (
       : (options?.recovered ?? null)
   return {
     run,
+    refresh,
     result: visibleResult,
     error: resultFence.current === fence ? error : '',
     pending: mutation.isPending || processing,
