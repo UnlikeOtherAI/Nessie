@@ -148,26 +148,6 @@
       "title": "Agents die een browser gebruiken zoals ieder ander",
       "summary": "Log één keer in op een account en agents werken in elke website die je bedrijf gebruikt, met of zonder connector."
     },
-    "sharedDocuments": {
-      "navLabel": "Gedeelde documenten",
-      "title": "Gedeelde documenten waarin je agents kunnen werken",
-      "summary": "Eén plek voor de documenten, spreadsheets en bestanden van je team, waar agents naast jou lezen en schrijven, onder dezelfde toegangsregels."
-    },
-    "documents": {
-      "navLabel": "Documenten",
-      "title": "Documenten",
-      "summary": "Documenten en bestanden ordenen, schrijven, delen en nakijken, met mensen en agents die er samen in werken."
-    },
-    "spreadsheets": {
-      "navLabel": "Spreadsheets",
-      "title": "Spreadsheets",
-      "summary": "Maak, importeer, bewerk en exporteer spreadsheets waarin mensen en agents tegelijk werken."
-    },
-    "folderSync": {
-      "navLabel": "Documenten synchroniseren met je computer",
-      "title": "Documenten synchroniseren met je computer",
-      "summary": "Houd een kopie van de documenten van je team bij in een map op je eigen computer, in beide richtingen gelijk."
-    },
     "siteAgents": {
       "navLabel": "Instellen van siteagent",
       "title": "Site Agent Toolbox",

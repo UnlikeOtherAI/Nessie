@@ -148,26 +148,6 @@
       "title": "Agenti koji koriste preglednik kao i bilo ko drugi",
       "summary": "Jednom prijavite nalog, a agenti rade na svakoj web stranici koju vaša firma koristi, s konektorom ili bez njega."
     },
-    "sharedDocuments": {
-      "navLabel": "Zajednički dokumenti",
-      "title": "Zajednički dokumenti u kojima vaši agenti mogu raditi",
-      "summary": "Jedno mjesto za dokumente, tabele i datoteke vašeg tima, gdje agenti čitaju i pišu pored vas, uz ista pravila pristupa."
-    },
-    "documents": {
-      "navLabel": "Dokumenti",
-      "title": "Dokumenti",
-      "summary": "Organizujte, pišite, dijelite i pregledajte dokumente i datoteke, uz to da ljudi i agenti zajedno rade u njima."
-    },
-    "spreadsheets": {
-      "navLabel": "Tabele",
-      "title": "Tabele",
-      "summary": "Kreirajte, uvezite, uređujte i izvezite tabele u kojima ljudi i agenti rade istovremeno."
-    },
-    "folderSync": {
-      "navLabel": "Sinhronizacija dokumenata s vašim računarom",
-      "title": "Sinhronizacija dokumenata s vašim računarom",
-      "summary": "Čuvajte kopiju dokumenata vašeg tima u fascikli na vašem računaru, usklađenu u oba smjera."
-    },
     "siteAgents": {
       "navLabel": "Postavljanje agenta za stranicu",
       "title": "Site Agent Toolbox",

@@ -148,26 +148,6 @@
       "title": "Agjentë që përdorin një shfletues si kushdo tjetër",
       "summary": "Hyni një herë në një llogari, dhe agjentët punojnë në çdo faqe interneti që përdor biznesi juaj, me lidhës ose pa lidhës."
     },
-    "sharedDocuments": {
-      "navLabel": "Dokumentet e përbashkëta",
-      "title": "Dokumentet e përbashkëta ku mund të punojnë agjentët tuaj",
-      "summary": "Një vend për dokumentet, fletët e llogaritjes dhe skedarët e ekipit tuaj, ku agjentët lexojnë dhe shkruajnë pranë jush me të njëjtat rregulla aksesi."
-    },
-    "documents": {
-      "navLabel": "Dokumentet",
-      "title": "Dokumentet",
-      "summary": "Organizoni, shkruani, ndani dhe shqyrtoni dokumente dhe skedarë me të cilët punojnë njerëzit dhe agjentët bashkë."
-    },
-    "spreadsheets": {
-      "navLabel": "Fletët e llogaritjes",
-      "title": "Fletët e llogaritjes",
-      "summary": "Krijoni, importoni, redaktoni dhe eksportoni fletë llogaritëse me të cilat njerëzit dhe agjentët punojnë njëkohësisht."
-    },
-    "folderSync": {
-      "navLabel": "Sinkronizoni dokumentet në kompjuterin tuaj",
-      "title": "Sinkronizoni dokumentet në kompjuterin tuaj",
-      "summary": "Mbani një kopje të dokumenteve të ekipit tuaj në një dosje në kompjuterin tuaj, në sinkron në të dy drejtimet."
-    },
     "siteAgents": {
       "navLabel": "Konfigurimi i agjentit të faqes",
       "title": "Site Agent Toolbox",

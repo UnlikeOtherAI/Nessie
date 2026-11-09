@@ -148,26 +148,6 @@
       "title": "Agenci, którzy używają przeglądarki jak każdy inny",
       "summary": "Zaloguj konto raz, a agenci będą pracować w każdej witrynie, z której korzysta twoja firma, z konektorem lub bez."
     },
-    "sharedDocuments": {
-      "navLabel": "Wspólne dokumenty",
-      "title": "Wspólne dokumenty, w których mogą pracować twoi agenci",
-      "summary": "Jedno miejsce na dokumenty, arkusze i pliki twojego zespołu, w których agenci czytają i piszą obok ciebie, według tych samych zasad dostępu."
-    },
-    "documents": {
-      "navLabel": "Dokumenty",
-      "title": "Dokumenty",
-      "summary": "Porządkuj, pisz, udostępniaj i przeglądaj dokumenty i pliki, w których ludzie i agenci pracują razem."
-    },
-    "spreadsheets": {
-      "navLabel": "Arkusze kalkulacyjne",
-      "title": "Arkusze kalkulacyjne",
-      "summary": "Twórz, importuj, edytuj i eksportuj arkusze, nad którymi ludzie i agenci pracują w tym samym czasie."
-    },
-    "folderSync": {
-      "navLabel": "Synchronizacja dokumentów z komputerem",
-      "title": "Synchronizacja dokumentów z komputerem",
-      "summary": "Trzymaj kopię dokumentów zespołu w folderze na własnym komputerze, na bieżąco w obu kierunkach."
-    },
     "siteAgents": {
       "navLabel": "Konfiguracja agenta witryny",
       "title": "Site Agent Toolbox",

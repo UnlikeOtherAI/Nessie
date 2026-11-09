@@ -148,26 +148,6 @@
       "title": "Agenți care folosesc un browser ca oricine altcineva",
       "summary": "Autentificați un cont o singură dată, iar agenții lucrează în orice site pe care îl folosește afacerea dvs., cu sau fără conector."
     },
-    "sharedDocuments": {
-      "navLabel": "Documente partajate",
-      "title": "Documente partajate în care pot lucra agenții dvs.",
-      "summary": "Un singur loc pentru documentele, foile de calcul și fișierele echipei dvs., în care agenții citesc și scriu alături de dvs., după aceleași reguli de acces."
-    },
-    "documents": {
-      "navLabel": "Documente",
-      "title": "Documente",
-      "summary": "Organizați, scrieți, partajați și verificați documente și fișiere, în care persoanele și agenții lucrează împreună."
-    },
-    "spreadsheets": {
-      "navLabel": "Foi de calcul",
-      "title": "Foi de calcul",
-      "summary": "Creați, importați, editați și exportați foi de calcul în care persoanele și agenții lucrează în același timp."
-    },
-    "folderSync": {
-      "navLabel": "Sincronizați documentele pe computer",
-      "title": "Sincronizați documentele pe computer",
-      "summary": "Păstrați o copie a documentelor echipei într-un dosar de pe propriul computer, sincronizată în ambele sensuri."
-    },
     "siteAgents": {
       "navLabel": "Configurarea agentului de site",
       "title": "Site Agent Toolbox",

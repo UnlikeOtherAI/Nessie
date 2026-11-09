@@ -148,26 +148,6 @@
       "title": "Agenti, ktorí používajú prehliadač ako každý iný",
       "summary": "Raz prihláste účet a agenti pracujú na ktoromkoľvek webe, ktorý vaša firma používa, s konektorom alebo bez."
     },
-    "sharedDocuments": {
-      "navLabel": "Zdieľané dokumenty",
-      "title": "Zdieľané dokumenty, v ktorých môžu pracovať vaši agenti",
-      "summary": "Jedno miesto pre dokumenty, tabuľky a súbory vášho tímu, kde agenti čítajú a píšu vedľa vás podľa rovnakých pravidiel prístupu."
-    },
-    "documents": {
-      "navLabel": "Dokumenty",
-      "title": "Dokumenty",
-      "summary": "Organizujte, pište, zdieľajte a kontrolujte dokumenty a súbory, na ktorých spolupracujú ľudia a agenti."
-    },
-    "spreadsheets": {
-      "navLabel": "Tabuľky",
-      "title": "Tabuľky",
-      "summary": "Vytvárajte, importujte, upravujte a exportujte tabuľky, na ktorých pracujú ľudia a agenti súčasne."
-    },
-    "folderSync": {
-      "navLabel": "Synchronizácia dokumentov do počítača",
-      "title": "Synchronizácia dokumentov do počítača",
-      "summary": "Uchovávajte kópiu dokumentov vášho tímu v priečinku na vašom počítači, v súlade v oboch smeroch."
-    },
     "siteAgents": {
       "navLabel": "Nastavenie agenta pre web",
       "title": "Site Agent Toolbox",

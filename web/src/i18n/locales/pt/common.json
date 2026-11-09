@@ -148,26 +148,6 @@
       "title": "Agentes que usam um navegador como qualquer pessoa",
       "summary": "Inicie sessão numa conta uma só vez e os agentes trabalham em qualquer site que a sua empresa utilize, haja ou não conector."
     },
-    "sharedDocuments": {
-      "navLabel": "Documentos partilhados",
-      "title": "Documentos partilhados em que os seus agentes podem trabalhar",
-      "summary": "Um só lugar para os documentos, as folhas de cálculo e os ficheiros da sua equipa, onde os agentes leem e escrevem ao seu lado, sob as mesmas regras de acesso."
-    },
-    "documents": {
-      "navLabel": "Documentos",
-      "title": "Documentos",
-      "summary": "Organize, escreva, partilhe e reveja documentos e ficheiros, com pessoas e agentes a trabalhar neles em conjunto."
-    },
-    "spreadsheets": {
-      "navLabel": "Folhas de cálculo",
-      "title": "Folhas de cálculo",
-      "summary": "Crie, importe, edite e exporte folhas de cálculo em que pessoas e agentes trabalham ao mesmo tempo."
-    },
-    "folderSync": {
-      "navLabel": "Sincronizar documentos com o seu computador",
-      "title": "Sincronizar documentos com o seu computador",
-      "summary": "Mantenha uma cópia dos documentos da sua equipa numa pasta do seu próprio computador, em sincronia nos dois sentidos."
-    },
     "siteAgents": {
       "navLabel": "Configuração do agente de site",
       "title": "Site Agent Toolbox",

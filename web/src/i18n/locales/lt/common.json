@@ -148,26 +148,6 @@
       "title": "Agentai, kurie naršyklę naudoja kaip ir kiti",
       "summary": "Prisijunkite prie paskyros vieną kartą, ir agentai dirbs bet kurioje jūsų įmonės naudojamoje svetainėje, ar yra jungtis, ar ne."
     },
-    "sharedDocuments": {
-      "navLabel": "Bendri dokumentai",
-      "title": "Bendri dokumentai, su kuriais gali dirbti jūsų agentai",
-      "summary": "Viena vieta jūsų komandos dokumentams, skaičiuoklėms ir failams, kur agentai skaito ir rašo šalia jūsų pagal tas pačias prieigos taisykles."
-    },
-    "documents": {
-      "navLabel": "Dokumentai",
-      "title": "Dokumentai",
-      "summary": "Tvarkykite, rašykite, bendrinkite ir peržiūrėkite dokumentus bei failus, kuriuose kartu dirba žmonės ir agentai."
-    },
-    "spreadsheets": {
-      "navLabel": "Skaičiuoklės",
-      "title": "Skaičiuoklės",
-      "summary": "Kurkite, importuokite, redaguokite ir eksportuokite skaičiuokles, kuriose vienu metu dirba žmonės ir agentai."
-    },
-    "folderSync": {
-      "navLabel": "Sinchronizuoti dokumentus su kompiuteriu",
-      "title": "Sinchronizuoti dokumentus su kompiuteriu",
-      "summary": "Laikykite savo komandos dokumentų kopiją aplanke savo kompiuteryje, abiem kryptimis suderintą."
-    },
     "siteAgents": {
       "navLabel": "Svetainės agento diegimas",
       "title": "Svetainės agentų įrankių rinkinys",

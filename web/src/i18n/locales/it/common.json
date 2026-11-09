@@ -148,26 +148,6 @@
       "title": "Agenti che usano un browser come chiunque altro",
       "summary": "Accedi a un account una volta, e gli agenti lavorano su qualsiasi sito web che la tua azienda usa, con o senza connettore."
     },
-    "sharedDocuments": {
-      "navLabel": "Documenti condivisi",
-      "title": "Documenti condivisi in cui i tuoi agenti possono lavorare",
-      "summary": "Un unico posto per i documenti, i fogli di calcolo e i file del tuo team, dove gli agenti leggono e scrivono accanto a te con le stesse regole di accesso."
-    },
-    "documents": {
-      "navLabel": "Documenti",
-      "title": "Documenti",
-      "summary": "Organizza, scrivi, condividi e rivedi documenti e file, con persone e agenti che ci lavorano insieme."
-    },
-    "spreadsheets": {
-      "navLabel": "Fogli di calcolo",
-      "title": "Fogli di calcolo",
-      "summary": "Crea, importa, modifica ed esporta fogli di calcolo in cui persone e agenti lavorano nello stesso momento."
-    },
-    "folderSync": {
-      "navLabel": "Sincronizza i documenti con il tuo computer",
-      "title": "Sincronizza i documenti con il tuo computer",
-      "summary": "Tieni una copia dei documenti del tuo team in una cartella sul tuo computer, allineata nei due sensi."
-    },
     "siteAgents": {
       "navLabel": "Configurazione degli agenti del sito",
       "title": "Site Agent Toolbox",
