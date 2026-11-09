@@ -12,7 +12,7 @@ import type { BuiltinToolRuntimeContext } from '../tool-types.js'
  * only (`outboxRequestRef`); every reader's card reads the request back
  * through their own access, so its counts are never a snapshot. The text is
  * the same thing in words, for search, notifications and the agent's own
- * transcript — and the id a sent-back note is answered against.
+ * transcript; the agent knows the request by the id its tool returned.
  */
 export const postOutboxRequestCard = async (
   context: BuiltinToolRuntimeContext,
@@ -22,8 +22,7 @@ export const postOutboxRequestCard = async (
   if (!runContext) return null
   const message = await createAgentMessage(context.prisma, runContext, {
     agentId: context.agentId,
-    content: `Prepared messages for “${request.title}” wait in Clients › Outbox for a person to review and send `
-      + `(request ${request.id}).`,
+    content: `Prepared messages for “${request.title}” wait in Clients › Outbox for a person to review and send.`,
     metadata: OutboxRequestRefMessageMetadataSchema.parse({
       outboxRequestRef: { requestId: request.id, schemaVersion: 1 },
     }) as unknown as Prisma.InputJsonValue,

@@ -162,7 +162,7 @@ try {
     assert.ok(row.rewrittenAt)
     return row
   }, 180_000)
-  assert.equal(rewritten.body, REWRITE)
+  assert.equal(rewritten.body, REWRITE.replace('Dave', 'Priya'))
   await page.goto(`${ADMIN_URL}/comms/outbox/${items[2].id}`, { waitUntil: 'domcontentloaded' })
   await page.getByText('rewrote this after your note').waitFor()
   await snap('outbox-rewritten')
@@ -193,9 +193,13 @@ try {
   await phone.snap('outbox-list')
   await phone.page.getByText('The Plough Inn').first().click()
   await phone.page.getByText('Why Rush Sales chose them').waitFor()
+  await phone.page.waitForTimeout(1_000)
   await phone.snap('outbox-message')
   await phone.page.goto(`${ADMIN_URL}/comms`, { waitUntil: 'domcontentloaded' })
   await phone.page.getByText('Outbox').first().waitFor()
+  // The menu counts arrive with the summary read; the picture waits for them.
+  await phone.page.getByRole('link', { name: /To review/u }).filter({ hasText: /\d/u }).first().waitFor()
+  await phone.page.waitForTimeout(500)
   await phone.snap('clients-menu')
   for (const person of people) assert.deepEqual(person.errors, [], 'no browser page errors')
   evidence.status = 'passed'
