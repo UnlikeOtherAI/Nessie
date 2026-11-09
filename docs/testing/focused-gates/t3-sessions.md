@@ -3,6 +3,12 @@
 Root's observed compiler, migration and focused test results, with their exact
 limits, are recorded in [combined qualification](../t3-integration-qualification.md).
 
+`test:t3-session-claude-sdk` on `@nessie/t3-session-source` builds the source
+package, then exercises the pinned original SDK through a real Node echo
+subprocess. It covers encoder capture, ACK ordering, token bounds and joined
+cancellation; it does not run Claude or prove native/provider authority. See
+[the capture boundary](../../../executor/docs/claude-sdk-capture.md).
+
 API and worker dependency declaration boundaries use `turbo run
 test:build-declarations --filter=@nessie/api --concurrency=1`, with the isolated
 `DATABASE_URL` exported. The shared map covers every exported workspace subpath;

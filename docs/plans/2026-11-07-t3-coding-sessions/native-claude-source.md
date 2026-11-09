@@ -1,5 +1,13 @@
 # Claude source and native home consumer checkpoint
 
+The integrated public `/claude-sdk` export now captures the pinned original SDK
+encoder before queues and joins asynchronous native transport lifetime. Its
+[consumer contract](../../../executor/docs/claude-sdk-capture.md) and
+[qualification](../../testing/t3-integration-qualification.md#original-claude-sdk-consumer-9-november-2026)
+remain separate from native history and launch authority. The actual original
+`ClaudeAgentSdkQueryRunner.open` queue, command context and admitted launch/frame
+owner are not wired; production execution stays refused.
+
 The public executor's [Claude source contract](../../../executor/docs/native-claude-history.md)
 records the canonical finite catalog/history methods and their admitted-resource
 dependencies. The implementation preserves old, empty, nested and overlay
