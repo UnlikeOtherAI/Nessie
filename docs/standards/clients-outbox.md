@@ -229,7 +229,11 @@ seconds while an item is being sent. Every answer refreshes them all.
 - **Page:** `/comms/outbox` and `/comms/outbox/:itemId` (`CommsOutboxPage`,
   surfaces in `clients-surfaces.ts`). The list sits beside the open message
   as the Inbox lays out, and one of them at a time on a phone. Edits are saved
-  a moment after typing stops and always before an answer (`useOutboxDrafts`).
+  a moment after typing stops, before every answer and when the page goes
+  away (`useOutboxDrafts`). A draft keeps the revision it started from: a
+  version somebody else saved meanwhile refuses the save, and the draft gives
+  way to that version with a notice, never saved over it. A save that fails
+  for any other reason stops the answer and keeps the draft.
   Answering opens the next message in the same list, which says what just
   went. A refused answer stays on the message and says why.
 - **Doorways:** the request card in the conversation the request came from,

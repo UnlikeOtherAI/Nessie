@@ -60,7 +60,6 @@ export const CommsOutboxPage = () => {
   const summary = useOutboxSummary()
   const listed = list.data?.items ?? []
   const opened = useOutboxItem(itemId && !listed.some((item) => item.id === itemId) ? itemId : undefined)
-  const drafts = useOutboxDrafts()
   const send = useSendOutboxItem()
   const schedule = useScheduleOutboxItem()
   const unschedule = useUnscheduleOutboxItem()
@@ -70,6 +69,14 @@ export const CommsOutboxPage = () => {
   const [justSent, setJustSent] = useState<{ forId: string; name: string } | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [problem, setProblem] = useState<{ id: string; key: string } | null>(null)
+  /** A refused save or answer stays on its message, saying why. */
+  const refuse = (id: string, error: unknown) => {
+    const key = problemKey(error)
+    // Somebody else changed it: the draft gives way to their version, never merged over it.
+    if (key === 'problem.conflict') drafts.forget(id)
+    setProblem({ id, key })
+  }
+  const drafts = useOutboxDrafts(refuse)
   const items = [...listed, ...(opened.data && !listed.some((item) => item.id === opened.data.id)
     ? [opened.data] : [])].map(drafts.withDraft)
 
@@ -89,7 +96,7 @@ export const CommsOutboxPage = () => {
       after()
       return true
     } catch (error) {
-      setProblem({ id: item.id, key: problemKey(error) })
+      refuse(item.id, error)
       return false
     } finally {
       setBusy(null)

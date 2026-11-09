@@ -10,8 +10,10 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
  * (scheduled included), a list narrowed to one request, the first-time
  * Outbox, the request card and the Inbox doorway, and the send-back and
  * schedule dialogs; then the journeys a reviewer makes: change a word, send,
- * and land on the next message told what just went; schedule one; and a send
- * the channel refuses. Each screen must render its headline without a page
+ * and land on the next message told what just went; schedule one; a send
+ * the channel refuses; an edit somebody else's change refuses; an edit the
+ * server cannot save, which stops the answer; and an edit made just before
+ * leaving the Outbox. Each screen must render its headline without a page
  * error. Run with `pnpm --filter @nessie/admin test:e2e:outbox`.
  */
 const output = resolve(process.env.OUTBOX_SHOTS_DIR ?? resolve(REPO_ROOT, 'e2e/screenshots/outbox'))
@@ -49,6 +51,7 @@ const widths = (process.env.OUTBOX_WIDTHS ?? '1280,390').split(',').map(Number)
 const admin = await startAdmin({ reuseExisting: true })
 const browser = await launchBrowser()
 const errors = []
+const OTHER_SUBJECT = 'A word from another reviewer' // e2e/outbox/mock-api.ts → OTHER_SUBJECT
 const see = (tab, text) =>
   tab.locator('main').getByText(text, { exact: false }).locator('visible=true').first().waitFor({ timeout: 300_000 })
 const shoot = async (tab, name, fullPage = true) => {
@@ -110,10 +113,41 @@ try {
     await tab.getByRole('button', { name: 'Send text', exact: true }).click()
     await see(tab, 'already has a conversation that is not yours to answer')
     await shoot(tab, `send-refused-${width}.png`, false)
+
+    // Somebody else's change wins: the edit is refused, not saved over theirs, and their words show at once.
+    await tab.goto(`${FIXTURE}?${page(item('crown-and-anchor'), 'state=changed')}`)
+    await see(tab, 'Why Rush Sales chose them')
+    await subject.fill('Our own subject line')
+    await see(tab, 'This message changed since you opened it.')
+    await tab.waitForFunction((expected) => [...document.querySelectorAll('input')]
+      .some((field) => field.value === expected), OTHER_SUBJECT)
+    await shoot(tab, `edit-conflict-${width}.png`, false)
+
+    // An edit the server cannot save stops the answer, and the edit stays.
+    await tab.goto(`${FIXTURE}?${page(item('crown-and-anchor'), 'state=unsaved')}`)
+    await see(tab, 'Why Rush Sales chose them')
+    await subject.fill('Kept while the save fails')
+    await tab.getByRole('button', { name: 'Skip', exact: true }).click()
+    await see(tab, 'That did not work. Try again.')
+    await tab.getByRole('button', { name: 'Skip', exact: true }).waitFor()
+    if (await subject.inputValue() !== 'Kept while the save fails') throw new Error(`${width}px: the edit was lost`)
+
+    // An edit made just before leaving the Outbox is saved on the way out.
+    if (width >= 768) {
+      await tab.goto(`${FIXTURE}?${page(item('crown-and-anchor'))}`)
+      await see(tab, 'Why Rush Sales chose them')
+      await subject.fill('Saved on the way out')
+      await tab.getByRole('link', { name: 'Contact forms' }).click()
+      await see(tab, 'A page outside the Outbox.')
+      await tab.getByRole('link', { name: /^To review/u }).click()
+      await tab.locator('main').getByText('The Crown & Anchor').first().click()
+      await see(tab, 'Why Rush Sales chose them')
+      if (await subject.inputValue() !== 'Saved on the way out') throw new Error('The edit made before leaving was lost')
+    }
     await context.close()
   }
   if (errors.length > 0) throw new Error(`Page errors:\n${errors.join('\n')}`)
-  console.log(`outbox e2e: ${widths.length * (SCREENS.length + 5)} screenshots in ${output}`)
+  console.log(`outbox e2e: ${widths.length * (SCREENS.length + 6)} screenshots in ${output}`)
 } finally {
   await browser.close()
   await stopProcess(admin)
