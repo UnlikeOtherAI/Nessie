@@ -50,7 +50,7 @@ const fixture = () => {
       pairingOwnerUserId: ownerId, pairingTeamId: teamId }) },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     user: { findUnique: async () => ({ uoaSub: null, tokenVersion: 0 }) },
-    team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null }) },
+    team: { findFirst: async () => ({ id: teamId, externalOrgId: null, externalTeamId: null }) },
     teamMember: { findFirst: async () => member ? { userId: ownerId } : null },
   } as unknown as PrismaClient
   return { prisma, setEpoch: (epoch: bigint) => { parentEpoch = epoch },
