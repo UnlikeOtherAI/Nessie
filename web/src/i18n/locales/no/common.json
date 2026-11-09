@@ -46,6 +46,10 @@
           "label": "Agenter med nettleser",
           "summary": "Logg inn på en konto én gang; agentene jobber på alle nettsteder, med eller uten kobling."
         },
+        "agents": {
+          "label": "AI-agenter",
+          "summary": "Beskriv en agent i en samtale. Ha styringen mens den jobber."
+        },
         "projectManagement": {
           "label": "Prosjektstyring",
           "summary": "Tavler og saker der mennesker og agenter jobber side om side."
@@ -99,6 +103,7 @@
       "crm": "CRM og kundekanaler",
       "employees": "Digitale ansatte",
       "browsers": "Agenter med nettleser",
+      "agents": "AI-agenter",
       "projectManagement": "Prosjektstyring",
       "industries": "Bransjer"
     },

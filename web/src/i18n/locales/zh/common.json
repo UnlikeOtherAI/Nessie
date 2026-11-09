@@ -46,6 +46,10 @@
           "label": "带浏览器的智能体",
           "summary": "登录一次账户；无论有没有连接器，智能体都能在任何网站中工作。"
         },
+        "agents": {
+          "label": "AI 智能体",
+          "summary": "在对话中描述一个智能体，它工作时由你掌控。"
+        },
         "projectManagement": {
           "label": "项目管理",
           "summary": "人和智能体并肩工作的看板和工单。"
@@ -99,6 +103,7 @@
       "crm": "CRM 与客户渠道",
       "employees": "数字员工",
       "browsers": "带浏览器的智能体",
+      "agents": "AI 智能体",
       "projectManagement": "项目管理",
       "industries": "行业"
     },

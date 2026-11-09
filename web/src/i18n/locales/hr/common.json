@@ -46,6 +46,10 @@
           "label": "Agenti s preglednicima",
           "summary": "Prijavite račun jednom; agenti rade na bilo kojoj web-stranici, s konektorom ili bez njega."
         },
+        "agents": {
+          "label": "AI agenti",
+          "summary": "Opišite agenta u razgovoru; ostanite glavni dok radi."
+        },
         "projectManagement": {
           "label": "Upravljanje projektima",
           "summary": "Ploče i tiketi na kojima ljudi i agenti rade jedni uz druge."
@@ -99,6 +103,7 @@
       "crm": "CRM i kanali za kupce",
       "employees": "Digitalni zaposlenici",
       "browsers": "Agenti s preglednicima",
+      "agents": "AI agenti",
       "projectManagement": "Upravljanje projektima",
       "industries": "Djelatnosti"
     },

@@ -116,6 +116,26 @@
       "navLabel": "Connected sources",
       "title": "Connect GitHub, Jira, Linear or Trello",
       "summary": "Bring work from GitHub, Jira, Linear or Trello onto a project board, and choose whether Nessie can change it."
+    },
+    "agents": {
+      "navLabel": "AI agents",
+      "title": "Agents that work like colleagues and answer to you",
+      "summary": "Describe an agent in a conversation, give it only the access it needs, and stay in charge while it works."
+    },
+    "agentsGuide": {
+      "navLabel": "Agents",
+      "title": "Agents",
+      "summary": "Create an agent, tell it what to do, and choose what it may use and who can work with it."
+    },
+    "agentConversations": {
+      "navLabel": "Working with an agent",
+      "title": "Working with an agent",
+      "summary": "Talk to agents in conversations and channels, steer or stop their work, and answer what they ask."
+    },
+    "agentAutomations": {
+      "navLabel": "Triggers and automations",
+      "title": "Triggers and automations",
+      "summary": "Put an agent on a schedule, or wake it when an email arrives, a ticket moves or a document is saved."
     }
   }
 }

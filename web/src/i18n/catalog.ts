@@ -16,6 +16,10 @@
 
 import { use } from 'react'
 
+import type agentAutomations from './locales/en-gb/agentAutomations.json'
+import type agentConversations from './locales/en-gb/agentConversations.json'
+import type agents from './locales/en-gb/agents.json'
+import type agentsGuide from './locales/en-gb/agentsGuide.json'
 import type api from './locales/en-gb/api.json'
 import type boardSourcesGuide from './locales/en-gb/boardSourcesGuide.json'
 import type boardsGuide from './locales/en-gb/boardsGuide.json'
@@ -55,6 +59,10 @@ import { useCopyLocale } from './locale-context'
 import { DEFAULT_LOCALE, type LocaleCode } from './locales'
 
 export type Catalogs = {
+  agentAutomations: typeof agentAutomations
+  agentConversations: typeof agentConversations
+  agents: typeof agents
+  agentsGuide: typeof agentsGuide
   api: typeof api
   boardSourcesGuide: typeof boardSourcesGuide
   boardsGuide: typeof boardsGuide

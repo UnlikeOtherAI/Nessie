@@ -46,6 +46,10 @@
           "label": "Agenti z brskalnikom",
           "summary": "Račun enkrat prijavite, agenti pa delajo v vsakem spletnem mestu, s povezavo ali brez nje."
         },
+        "agents": {
+          "label": "AI agenti",
+          "summary": "Agenta opišite v pogovoru; ostanite na čelu, medtem ko dela."
+        },
         "projectManagement": {
           "label": "Vodenje projektov",
           "summary": "Table in zahtevki, na katerih ljudje in agenti delajo drug ob drugem."
@@ -99,6 +103,7 @@
       "crm": "CRM in komunikacijski kanali",
       "employees": "Digitalni zaposleni",
       "browsers": "Agenti z brskalnikom",
+      "agents": "AI agenti",
       "projectManagement": "Vodenje projektov",
       "industries": "Panoge"
     },

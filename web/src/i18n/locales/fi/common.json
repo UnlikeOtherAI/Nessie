@@ -46,6 +46,10 @@
           "label": "Selaimia käyttävät agentit",
           "summary": "Kirjaa tili sisään kerran; agentit työskentelevät missä tahansa verkkosivustolla, liittimellä tai ilman."
         },
+        "agents": {
+          "label": "Tekoälyagentit",
+          "summary": "Kuvaile agentti keskustelussa; pysy ohjaksissa sen työskennellessä."
+        },
         "projectManagement": {
           "label": "Projektinhallinta",
           "summary": "Taulut ja tiketit, joilla ihmiset ja agentit työskentelevät rinnakkain."
@@ -99,6 +103,7 @@
       "crm": "CRM ja asiakaskanavat",
       "employees": "Digitaaliset työntekijät",
       "browsers": "Selaimia käyttävät agentit",
+      "agents": "Tekoälyagentit",
       "projectManagement": "Projektinhallinta",
       "industries": "Toimialat"
     },

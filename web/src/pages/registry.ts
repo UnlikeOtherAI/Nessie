@@ -14,6 +14,10 @@ import englishPages from '../i18n/english-pages.json'
 
 import { industryPath, industryStructures } from '../industries'
 import { industryComponent } from '../industries/UseCasePage'
+import { AgentAutomationsPage } from './agent-automations'
+import { AgentConversationsPage } from './agent-conversations'
+import { AgentsPage } from './agents'
+import { AgentsGuidePage } from './agents-guide'
 import { ApiPage } from './api'
 import { BoardSourcesGuidePage } from './board-sources-guide'
 import { BoardsGuidePage } from './boards-guide'
@@ -141,6 +145,13 @@ export const pages: Page[] = [
     path: '/browsers',
   },
   {
+    Component: AgentsPage,
+    copy: englishCopy('agents'),
+    group: 'solutions',
+    namespaces: ['agents', 'demos'],
+    path: '/agents',
+  },
+  {
     Component: ProjectManagementPage,
     copy: englishCopy('projectManagement'),
     group: 'solutions',
@@ -172,6 +183,30 @@ export const pages: Page[] = [
     group: 'resources',
     namespaces: [],
     path: '/docs',
+  },
+  {
+    Component: AgentsGuidePage,
+    copy: englishCopy('agentsGuide'),
+    docsSection: 'guides',
+    group: 'resources',
+    namespaces: ['agentsGuide'],
+    path: '/docs/agents',
+  },
+  {
+    Component: AgentConversationsPage,
+    copy: englishCopy('agentConversations'),
+    docsSection: 'guides',
+    group: 'resources',
+    namespaces: ['agentConversations'],
+    path: '/docs/agent-conversations',
+  },
+  {
+    Component: AgentAutomationsPage,
+    copy: englishCopy('agentAutomations'),
+    docsSection: 'guides',
+    group: 'resources',
+    namespaces: ['agentAutomations'],
+    path: '/docs/agent-automations',
   },
   {
     Component: ProjectsGuidePage,

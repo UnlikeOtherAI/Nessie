@@ -46,6 +46,10 @@
           "label": "Aģenti ar pārlūkprogrammu",
           "summary": "Vienreiz pieteiciet kontu, un aģenti strādā jebkurā vietnē, vai tai ir savienotājs vai nav."
         },
+        "agents": {
+          "label": "MI aģenti",
+          "summary": "Aprakstiet aģentu sarunā; darba laikā paliekiet vadībā."
+        },
         "projectManagement": {
           "label": "Projektu vadība",
           "summary": "Dēļi un uzdevumi, kuros cilvēki un aģenti strādā līdzās."
@@ -99,6 +103,7 @@
       "crm": "CRM un klientu kanāli",
       "employees": "Digitālie darbinieki",
       "browsers": "Aģenti ar pārlūkprogrammu",
+      "agents": "MI aģenti",
       "projectManagement": "Projektu vadība",
       "industries": "Nozares"
     },

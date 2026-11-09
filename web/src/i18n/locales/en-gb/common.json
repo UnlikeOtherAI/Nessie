@@ -46,6 +46,10 @@
           "label": "Agents with browsers",
           "summary": "Sign an account in once; agents work in any website, connector or not."
         },
+        "agents": {
+          "label": "AI agents",
+          "summary": "Describe an agent in a conversation; stay in charge while it works."
+        },
         "projectManagement": {
           "label": "Project management",
           "summary": "Boards and tickets where people and agents work side by side."
@@ -99,6 +103,7 @@
       "crm": "CRM and customer channels",
       "employees": "Digital employees",
       "browsers": "Agents with browsers",
+      "agents": "AI agents",
       "projectManagement": "Project management",
       "industries": "Industries"
     },

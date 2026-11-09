@@ -46,6 +46,10 @@
           "label": "Agen dengan browser",
           "summary": "Masukkan akun sekali; agen bekerja di situs web mana pun, ada konektor atau tidak."
         },
+        "agents": {
+          "label": "Agen AI",
+          "summary": "Jelaskan agen dalam percakapan; tetap pegang kendali selama ia bekerja."
+        },
         "projectManagement": {
           "label": "Manajemen proyek",
           "summary": "Papan dan tiket tempat orang dan agen bekerja berdampingan."
@@ -99,6 +103,7 @@
       "crm": "CRM dan kanal pelanggan",
       "employees": "Karyawan digital",
       "browsers": "Agen dengan browser",
+      "agents": "Agen AI",
       "projectManagement": "Manajemen proyek",
       "industries": "Industri"
     },

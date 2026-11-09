@@ -46,6 +46,10 @@
           "label": "Agentai su naršyklėmis",
           "summary": "Prisijunkite prie paskyros vieną kartą — agentai dirba bet kurioje svetainėje, ar yra jungtis, ar ne."
         },
+        "agents": {
+          "label": "DI agentai",
+          "summary": "Aprašykite agentą pokalbyje; jam dirbant likite vadovu."
+        },
         "projectManagement": {
           "label": "Projektų valdymas",
           "summary": "Lentos ir užduotys, kuriose žmonės ir agentai dirba greta."
@@ -99,6 +103,7 @@
       "crm": "CRM ir klientų kanalai",
       "employees": "Skaitmeniniai darbuotojai",
       "browsers": "Agentai su naršyklėmis",
+      "agents": "DI agentai",
       "projectManagement": "Projektų valdymas",
       "industries": "Sektoriai"
     },

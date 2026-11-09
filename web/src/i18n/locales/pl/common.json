@@ -46,6 +46,10 @@
           "label": "Agenci z przeglądarkami",
           "summary": "Zaloguj konto raz, a agenci będą pracować w dowolnej witrynie, z konektorem lub bez."
         },
+        "agents": {
+          "label": "Agenci AI",
+          "summary": "Opisz agenta w rozmowie; zachowaj kontrolę, gdy pracuje."
+        },
         "projectManagement": {
           "label": "Zarządzanie projektami",
           "summary": "Tablice i zgłoszenia, na których ludzie i agenci pracują ramię w ramię."
@@ -99,6 +103,7 @@
       "crm": "CRM i kanały kontaktu z klientami",
       "employees": "Cyfrowi pracownicy",
       "browsers": "Agenci z przeglądarkami",
+      "agents": "Agenci AI",
       "projectManagement": "Zarządzanie projektami",
       "industries": "Branże"
     },
