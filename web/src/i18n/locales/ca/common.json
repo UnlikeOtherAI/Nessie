@@ -46,6 +46,10 @@
           "label": "Agents amb navegadors",
           "summary": "Inicia la sessió d’un compte una vegada; els agents treballen en qualsevol web, tingui connector o no."
         },
+        "sharedDocuments": {
+          "label": "Documents compartits",
+          "summary": "Documents, fulls de càlcul i fitxers on treballen junts les persones i els agents."
+        },
         "agents": {
           "label": "Agents d’IA",
           "summary": "Descriu un agent en una conversa; segueix al capdavant mentre treballa."
@@ -103,6 +107,7 @@
       "crm": "CRM i canals de clients",
       "employees": "Empleats digitals",
       "browsers": "Agents amb navegadors",
+      "sharedDocuments": "Documents compartits",
       "agents": "Agents d’IA",
       "projectManagement": "Gestió de projectes",
       "industries": "Sectors"

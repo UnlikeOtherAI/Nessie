@@ -46,6 +46,10 @@
           "label": "Selaimia käyttävät agentit",
           "summary": "Kirjaa tili sisään kerran; agentit työskentelevät missä tahansa verkkosivustolla, liittimellä tai ilman."
         },
+        "sharedDocuments": {
+          "label": "Jaetut dokumentit",
+          "summary": "Dokumentit, taulukot ja tiedostot, joissa ihmiset ja agentit työskentelevät yhdessä."
+        },
         "agents": {
           "label": "Tekoälyagentit",
           "summary": "Kuvaile agentti keskustelussa; pysy ohjaksissa sen työskennellessä."
@@ -103,6 +107,7 @@
       "crm": "CRM ja asiakaskanavat",
       "employees": "Digitaaliset työntekijät",
       "browsers": "Selaimia käyttävät agentit",
+      "sharedDocuments": "Jaetut dokumentit",
       "agents": "Tekoälyagentit",
       "projectManagement": "Projektinhallinta",
       "industries": "Toimialat"

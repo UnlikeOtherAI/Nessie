@@ -46,6 +46,10 @@
           "label": "Agenți cu browsere",
           "summary": "Autentificați un cont o singură dată; agenții lucrează în orice site, cu sau fără conector."
         },
+        "sharedDocuments": {
+          "label": "Documente partajate",
+          "summary": "Documente, foi de calcul și fișiere cu care lucrează persoanele și agenții împreună."
+        },
         "agents": {
           "label": "Agenți AI",
           "summary": "Descrieți un agent într-o conversație; rămâneți la comandă cât timp lucrează."
@@ -103,6 +107,7 @@
       "crm": "CRM și canale de comunicare cu clienții",
       "employees": "Angajați digitali",
       "browsers": "Agenți cu browsere",
+      "sharedDocuments": "Documente partajate",
       "agents": "Agenți AI",
       "projectManagement": "Managementul proiectelor",
       "industries": "Industrii"

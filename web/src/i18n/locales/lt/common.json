@@ -46,6 +46,10 @@
           "label": "Agentai su naršyklėmis",
           "summary": "Prisijunkite prie paskyros vieną kartą — agentai dirba bet kurioje svetainėje, ar yra jungtis, ar ne."
         },
+        "sharedDocuments": {
+          "label": "Bendri dokumentai",
+          "summary": "Dokumentai, skaičiuoklės ir failai, su kuriais žmonės ir agentai dirba kartu."
+        },
         "agents": {
           "label": "DI agentai",
           "summary": "Aprašykite agentą pokalbyje; jam dirbant likite vadovu."
@@ -103,6 +107,7 @@
       "crm": "CRM ir klientų kanalai",
       "employees": "Skaitmeniniai darbuotojai",
       "browsers": "Agentai su naršyklėmis",
+      "sharedDocuments": "Bendri dokumentai",
       "agents": "DI agentai",
       "projectManagement": "Projektų valdymas",
       "industries": "Sektoriai"

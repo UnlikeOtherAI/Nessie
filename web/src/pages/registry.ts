@@ -30,17 +30,21 @@ import {
   ChannelsGuidePage, ClientsGuidePage, CrmGuidePage, NewslettersGuidePage, OutreachGuidePage,
 } from './crm-guides'
 import { DocsHomePage } from './docs-home'
+import { DocumentsPage } from './documents'
 import { EmployeesPage } from './employees'
 import { EuPage } from './eu'
 import { ExecutorsPage } from './executors'
 import { ExecutorSetupPage } from './executor-setup'
+import { FolderSyncPage } from './folder-sync'
 import { InstallationPage } from './installation'
 import { McpPage } from './mcp'
 import { PrivacyPage } from './privacy'
 import { ProjectManagementPage } from './project-management'
 import { ProjectsGuidePage } from './projects-guide'
 import { SalesPage } from './sales'
+import { SharedDocumentsPage } from './shared-documents'
 import { SiteAgentsPage } from './site-agents'
+import { SpreadsheetsPage } from './spreadsheets'
 import { TermsPage } from './terms'
 
 /**
@@ -158,6 +162,13 @@ export const pages: Page[] = [
     namespaces: ['projectManagement'],
     path: '/project-management',
   },
+  {
+    Component: SharedDocumentsPage,
+    copy: englishCopy('sharedDocuments'),
+    group: 'solutions',
+    namespaces: ['sharedDocuments'],
+    path: '/shared-documents',
+  },
   ...industryStructures.map((industry): Page => ({
     Component: industryComponent(industry),
     copy: (get) => {
@@ -231,6 +242,30 @@ export const pages: Page[] = [
     group: 'resources',
     namespaces: ['boardSourcesGuide'],
     path: '/docs/board-sources',
+  },
+  {
+    Component: DocumentsPage,
+    copy: englishCopy('documents'),
+    docsSection: 'guides',
+    group: 'resources',
+    namespaces: ['documents'],
+    path: '/docs/documents',
+  },
+  {
+    Component: SpreadsheetsPage,
+    copy: englishCopy('spreadsheets'),
+    docsSection: 'guides',
+    group: 'resources',
+    namespaces: ['spreadsheets'],
+    path: '/docs/spreadsheets',
+  },
+  {
+    Component: FolderSyncPage,
+    copy: englishCopy('folderSync'),
+    docsSection: 'guides',
+    group: 'resources',
+    namespaces: ['folderSync'],
+    path: '/docs/folder-sync',
   },
   {
     Component: ClientsGuidePage,

@@ -16,13 +16,17 @@
     "docsCrm",
     "docsNewsletters",
     "docsOutreach",
+    "documents",
     "employees",
     "executors",
     "executorSetup",
+    "folderSync",
     "installation",
     "mcp",
     "projectManagement",
     "projectsGuide",
-    "sales"
+    "sales",
+    "sharedDocuments",
+    "spreadsheets"
   ]
 }

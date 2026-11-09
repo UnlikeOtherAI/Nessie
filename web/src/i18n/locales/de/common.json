@@ -46,6 +46,10 @@
           "label": "Agenten mit Browser",
           "summary": "Ein Konto einmal anmelden; Agenten arbeiten auf jeder Website, mit oder ohne Connector."
         },
+        "sharedDocuments": {
+          "label": "Geteilte Dokumente",
+          "summary": "Dokumente, Tabellen und Dateien, in denen Menschen und Agenten gemeinsam arbeiten."
+        },
         "agents": {
           "label": "KI-Agenten",
           "summary": "Einen Agenten in einer Unterhaltung beschreiben; die Kontrolle behalten, während er arbeitet."
@@ -103,6 +107,7 @@
       "crm": "CRM und Kundenkanäle",
       "employees": "Digitale Mitarbeitende",
       "browsers": "Agenten mit Browser",
+      "sharedDocuments": "Geteilte Dokumente",
       "agents": "KI-Agenten",
       "projectManagement": "Projektmanagement",
       "industries": "Branchen"

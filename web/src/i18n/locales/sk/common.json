@@ -46,6 +46,10 @@
           "label": "Agenti s prehliadačmi",
           "summary": "Raz prihláste účet; agenti pracujú na ktoromkoľvek webe, s konektorom alebo bez."
         },
+        "sharedDocuments": {
+          "label": "Zdieľané dokumenty",
+          "summary": "Dokumenty, tabuľky a súbory, na ktorých spolupracujú ľudia a agenti."
+        },
         "agents": {
           "label": "AI agenti",
           "summary": "Opíšte agenta v konverzácii; kým pracuje, riaďte vy."
@@ -103,6 +107,7 @@
       "crm": "CRM a zákaznícke kanály",
       "employees": "Digitálni zamestnanci",
       "browsers": "Agenti s prehliadačmi",
+      "sharedDocuments": "Zdieľané dokumenty",
       "agents": "AI agenti",
       "projectManagement": "Riadenie projektov",
       "industries": "Odvetvia"

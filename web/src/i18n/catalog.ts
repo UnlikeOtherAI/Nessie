@@ -36,9 +36,11 @@ import type docsCrm from './locales/en-gb/docsCrm.json'
 import type docsNewsletters from './locales/en-gb/docsNewsletters.json'
 import type docsOutreach from './locales/en-gb/docsOutreach.json'
 import type employees from './locales/en-gb/employees.json'
+import type documents from './locales/en-gb/documents.json'
 import type eu from './locales/en-gb/eu.json'
 import type executors from './locales/en-gb/executors.json'
 import type executorSetup from './locales/en-gb/executorSetup.json'
+import type folderSync from './locales/en-gb/folderSync.json'
 import type hero from './locales/en-gb/hero.json'
 import type home from './locales/en-gb/home.json'
 import type industries from './locales/en-gb/industries.json'
@@ -51,8 +53,10 @@ import type projectManagement from './locales/en-gb/projectManagement.json'
 import type projectsGuide from './locales/en-gb/projectsGuide.json'
 import type sales from './locales/en-gb/sales.json'
 import type scenes from './locales/en-gb/scenes.json'
+import type sharedDocuments from './locales/en-gb/sharedDocuments.json'
 import type signedInTeams from './locales/en-gb/signedInTeams.json'
 import type siteAgents from './locales/en-gb/siteAgents.json'
+import type spreadsheets from './locales/en-gb/spreadsheets.json'
 import type terms from './locales/en-gb/terms.json'
 import englishOnly from './english-only.json'
 import { useCopyLocale } from './locale-context'
@@ -78,10 +82,12 @@ export type Catalogs = {
   docsCrm: typeof docsCrm
   docsNewsletters: typeof docsNewsletters
   docsOutreach: typeof docsOutreach
+  documents: typeof documents
   employees: typeof employees
   eu: typeof eu
   executors: typeof executors
   executorSetup: typeof executorSetup
+  folderSync: typeof folderSync
   hero: typeof hero
   home: typeof home
   industries: typeof industries
@@ -94,8 +100,10 @@ export type Catalogs = {
   projectsGuide: typeof projectsGuide
   sales: typeof sales
   scenes: typeof scenes
+  sharedDocuments: typeof sharedDocuments
   signedInTeams: typeof signedInTeams
   siteAgents: typeof siteAgents
+  spreadsheets: typeof spreadsheets
   terms: typeof terms
 }
 

@@ -136,6 +136,26 @@
       "navLabel": "Triggers and automations",
       "title": "Triggers and automations",
       "summary": "Put an agent on a schedule, or wake it when an email arrives, a ticket moves or a document is saved."
+    },
+    "documents": {
+      "navLabel": "Documents",
+      "title": "Documents",
+      "summary": "Organise, write, share and review documents and files, with people and agents working in them together."
+    },
+    "spreadsheets": {
+      "navLabel": "Spreadsheets",
+      "title": "Spreadsheets",
+      "summary": "Create, import, edit and export spreadsheets that people and agents work in at the same time."
+    },
+    "folderSync": {
+      "navLabel": "Sync documents to your computer",
+      "title": "Sync documents to your computer",
+      "summary": "Keep a copy of your team’s documents in a folder on your own computer, in step both ways."
+    },
+    "sharedDocuments": {
+      "navLabel": "Shared documents",
+      "title": "Shared documents your agents can work in",
+      "summary": "One place for your team’s documents, spreadsheets and files, where agents read and write beside you under the same access rules."
     }
   }
 }

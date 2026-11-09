@@ -46,6 +46,10 @@
           "label": "Gníomhairí le brabhsálaithe",
           "summary": "Logáil isteach i gcuntas uair amháin; oibríonn gníomhairí in aon suíomh gréasáin, le nascóir nó gan nascóir."
         },
+        "sharedDocuments": {
+          "label": "Cáipéisí roinnte",
+          "summary": "Cáipéisí, scarbhileoga agus comhaid a oibríonn daoine agus gníomhairí iontu le chéile."
+        },
         "agents": {
           "label": "Gníomhairí AI",
           "summary": "Déan cur síos ar ghníomhaire i gcomhrá; fan i gceannas agus é ag obair."
@@ -103,6 +107,7 @@
       "crm": "CRM agus cainéil custaiméirí",
       "employees": "Fostaithe digiteacha",
       "browsers": "Gníomhairí le brabhsálaithe",
+      "sharedDocuments": "Cáipéisí roinnte",
       "agents": "Gníomhairí AI",
       "projectManagement": "Bainistíocht tionscadail",
       "industries": "Tionscail"

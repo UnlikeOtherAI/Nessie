@@ -46,6 +46,10 @@
           "label": "Agenci z przeglądarkami",
           "summary": "Zaloguj konto raz, a agenci będą pracować w dowolnej witrynie, z konektorem lub bez."
         },
+        "sharedDocuments": {
+          "label": "Wspólne dokumenty",
+          "summary": "Dokumenty, arkusze i pliki, nad którymi ludzie i agenci pracują razem."
+        },
         "agents": {
           "label": "Agenci AI",
           "summary": "Opisz agenta w rozmowie; zachowaj kontrolę, gdy pracuje."
@@ -103,6 +107,7 @@
       "crm": "CRM i kanały kontaktu z klientami",
       "employees": "Cyfrowi pracownicy",
       "browsers": "Agenci z przeglądarkami",
+      "sharedDocuments": "Wspólne dokumenty",
       "agents": "Agenci AI",
       "projectManagement": "Zarządzanie projektami",
       "industries": "Branże"
