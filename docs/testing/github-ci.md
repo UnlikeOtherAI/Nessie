@@ -1,7 +1,8 @@
 # GitHub CI
 
 Failing CI owns `/dev/failing-ci`. The Computers menu is its doorway on desktop
-and phone, and Back returns to Computers. It uses the selected team's entitled
+and phone. The shared Back returns to Computers on single-column layouts;
+split layouts show peer destinations beside the pinned menu. It uses the selected team's entitled
 GitHub app connections, never computer inventory, monitor demand or a computer's
 GitHub CLI. With no connection, the shared illustrated empty state opens GitHub's
 existing Apps connect flow. Missing sign-in and unsupported connector contracts
@@ -31,7 +32,9 @@ They survive reloads and never grant access. A browser that refuses storage
 still applies the choices and explains that they could not be saved. Provider
 failures and incomplete search results remain visible as incomplete. Refresh
 retries the current explicit selection. Changed queries do not display rows
-from a previous selection while waiting for the new response.
+from a previous selection while waiting for the new response. Initial connection
+reads use the shared page skeleton; initial report reads use DataTable loading
+rows, retaining the shared loading behavior from Computers navigation.
 
 Computer monitoring no longer invokes GitHub. Older computer snapshots can
 still carry the optional legacy wire field, preserving signed-protocol

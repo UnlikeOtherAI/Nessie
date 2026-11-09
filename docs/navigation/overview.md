@@ -149,7 +149,10 @@ The rail entry formerly labelled Dev is Computers (the stable root remains
 SESSIONS fold independently; live sessions have no additional status headings,
 and IDLE and FINISHED remain folded shelves. There is no truncation footer.
 Computer rows open `/dev/computers/:executorId`, owned by the Computers
-section, rather than the Admin configuration page. Switching computers replaces
+section, rather than the Admin configuration page. On split layouts, the dashboard menu opens `/dev` itself; dashboard, Failing CI
+and computer monitors are peer destinations and request no page Back beside the
+pinned menu. Single-column layouts retain the shared Back to the Computers menu.
+Switching computers replaces
 the selected monitor and its readings; session addresses remain unchanged.
 Failing CI opens `/dev/failing-ci` from its own Computers menu row on every
 viewport. It has the same section gate and Back parent as the dashboard, and

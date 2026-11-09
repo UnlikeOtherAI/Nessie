@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { checkMonitorNavigationLoading } from './navigation-loading.mjs'
 
 const output = process.env.DASHBOARD_EVIDENCE_DIR ?? join(homedir(), '.nessie/testing/computers-dashboard/after')
 await mkdir(output, { recursive: true })
@@ -45,6 +46,7 @@ const open = async (width, query = '') => {
 }
 try {
   assert((await (await fetch(ADMIN_URL)).text()).includes('@vite/client'), 'Own Vite server is healthy')
+  await checkMonitorNavigationLoading({ browser, url: ADMIN_URL, output })
   for (const width of [1280, 390, 1920]) {
     const page = await open(width, 'dashboard=full')
     await page.getByTestId('dev-dashboard').click()

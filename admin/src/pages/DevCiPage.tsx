@@ -8,6 +8,7 @@ import { EmptyState } from '../components/shared/EmptyState'
 import { QueryState } from '../components/shared/QueryState'
 import { PageBody } from '../components/shared/PageBody'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
+import { Skeleton } from '../components/primitives/Skeleton'
 import { Icon } from '../components/primitives/icons'
 
 /** GitHub apps own CI. This surface never requests computer monitor reports. */
@@ -21,10 +22,10 @@ export const DevCiPage = () => {
   return <div className={['flex h-full min-h-0 flex-col',
     emptyLayout ? '[&_.page-arrival]:h-full [&_.page-arrival-content]:h-full' : '',
   ].join(' ')} data-testid="failing-ci-page">
-    <ScreenHeader title={t('dashboard.ci')} leading={<Icon name="code" />}
-      backLabel={t('dashboard.back')} onBack={() => openRoute('/dev')} />
+    <ScreenHeader title={t('dashboard.ci')} leading={<Icon name="code" />} />
     <PageBody className={emptyLayout ? 'h-full' : undefined}>
-      <QueryState className="github-ci-query py-8" query={source}
+      {source.isLoading ? <div data-testid="github-ci-connection-loading"><Skeleton variant="detail" /></div>
+        : <QueryState className="github-ci-query py-8" query={source}
         errorLabel={t('ciPage.connectionError')} loadingLabel={t('ciPage.loading')}>
         {() => connection?.status === 'ready'
           ? <CiConnectedPanel key={connection.preferenceScope} connection={connection} />
@@ -42,7 +43,7 @@ export const DevCiPage = () => {
                 : connection?.status === 'unsupported' ? 'ciPage.unsupported' : 'ciPage.connectDescription')}
             </EmptyState>
           </div>}
-      </QueryState>
+      </QueryState>}
     </PageBody>
   </div>
 }
