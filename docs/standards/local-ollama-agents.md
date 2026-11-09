@@ -442,3 +442,40 @@ precedence, local/cloud discrimination, cancellation during a blocked stream,
 receipt replay/expiry, malicious tool output, no cloud provider lookup and a
 real bounded product-path prompt against an already installed model. Never
 pull, delete, update or stop a person's Ollama installation for verification.
+
+## Usage recovery after a worker restart
+
+A local-weights request reserves technical usage in the same transaction that
+publishes its durable attempt. The attempt records the original root and
+deterministic inference reservation. Before takeover admission, the worker
+settles completed encrypted receipts against those original reservations. An
+active attempt remains a queue wait; it is never generated again to obtain
+usage. Missing or incomplete usage stays unknown. Personal ChatGPT custody
+and its authenticated receipt settlement retain their separate existing path.
+
+Older local-weights executions have random worker-promise reservation IDs.
+Recovery cannot pair them with nearby responses. A closed execution is
+recoverable only when all its model attempts completed under one original
+executor fence, their count covers every inference reservation, and every
+previously accounted response and token total agrees with the canonical
+ledger. Each remaining reservation keeps the greater of its captured liability
+and the maximum observed usage among the unaccounted responses, with the
+whole execution duration as a conservative time bound. The invocation records
+retain their original closure reason and gain the receipt-set evidence hash.
+Unknown external tool effects, mixed lanes, incomplete evidence and bounded
+legacy reservations remain blocked. Pure inline orchestration records can
+close at their known one call and zero nested usage.
+
+The existing worker progress sweep requeues the same failed physical run only
+for its typed usage notice and complete proof. The original job, notice,
+authority, model/root pins and durable working views remain. Thread admission,
+Stop/Pause and newer work take precedence. Normal run admission rechecks all
+current human, team, source and local binding permissions before it resumes.
+This is machine-only recovery for the existing conversation capability; it
+adds no page, button, trigger or cloud fallback.
+
+Export an exclusive migrated DATABASE_URL and the hosted test encryption ring,
+then run `pnpm exec turbo run test:local-usage-recovery --filter=@nessie/worker
+--concurrency=1`. The gate checks atomic publication, completed-response replay,
+receipt-only takeover, concurrent progress sweeps and refusals for missing,
+foreign, inconsistent or superseded work.
