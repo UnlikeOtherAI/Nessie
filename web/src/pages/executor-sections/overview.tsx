@@ -21,13 +21,13 @@ export const ExecutorOverview = () => {
   const { owner } = what
   return (
     <>
-      <h2>{what.heading}</h2>
+      <h2 id="what-it-is">{what.heading}</h2>
       <Para text={what.agentHasNoComputer} />
       <Para text={what.daemon} />
       <Para text={what.isNot} />
       <Para text={what.development} />
 
-      <h3>{owner.heading}</h3>
+      <h3 id="who-can-use-it">{owner.heading}</h3>
       <p>{owner.intro}</p>
       <Table
         headers={[owner.headers.scope, owner.headers.invoke, owner.headers.manage]}
@@ -35,7 +35,7 @@ export const ExecutorOverview = () => {
       />
       <p>{owner.lastAdmin}</p>
 
-      <h2>{ops.heading}</h2>
+      <h2 id="operations">{ops.heading}</h2>
       <p>{ops.intro}</p>
       <Table
         headers={[ops.headers.operation, ops.headers.does, ops.headers.guest]}
