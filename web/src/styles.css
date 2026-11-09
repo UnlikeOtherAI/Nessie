@@ -4658,6 +4658,12 @@ button {
 }
 
 /* "What the words mean": each status as the app shows it, then what it means. */
+/* A phone capture on a wide screen stays phone-sized. */
+.n-doc-figure-phone {
+  max-width: 320px;
+  margin-inline: auto;
+}
+
 .n-doc-terms {
   display: grid;
   gap: 0;

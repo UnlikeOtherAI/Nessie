@@ -46,6 +46,10 @@
           "label": "Agentes con navegador",
           "summary": "Inicia sesión en una cuenta una vez; los agentes trabajan en cualquier web, tenga conector o no."
         },
+        "projectManagement": {
+          "label": "Gestión de proyectos",
+          "summary": "Tableros y tareas en los que personas y agentes trabajan codo con codo."
+        },
         "industries": {
           "label": "Sectores",
           "summary": "Salas de escape, restaurantes, arquitectos, constructoras, cervecerías y más."
@@ -95,6 +99,7 @@
       "crm": "CRM y canales de clientes",
       "employees": "Empleados digitales",
       "browsers": "Agentes con navegador",
+      "projectManagement": "Gestión de proyectos",
       "industries": "Sectores"
     },
     "documentation": {

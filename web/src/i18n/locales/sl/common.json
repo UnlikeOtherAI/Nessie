@@ -46,6 +46,10 @@
           "label": "Agenti z brskalnikom",
           "summary": "Račun enkrat prijavite, agenti pa delajo v vsakem spletnem mestu, s povezavo ali brez nje."
         },
+        "projectManagement": {
+          "label": "Vodenje projektov",
+          "summary": "Table in zahtevki, na katerih ljudje in agenti delajo drug ob drugem."
+        },
         "industries": {
           "label": "Panoge",
           "summary": "Sobe za pobeg, restavracije, arhitekti, gradbeniki, pivovarne in še več."
@@ -95,6 +99,7 @@
       "crm": "CRM in komunikacijski kanali",
       "employees": "Digitalni zaposleni",
       "browsers": "Agenti z brskalnikom",
+      "projectManagement": "Vodenje projektov",
       "industries": "Panoge"
     },
     "documentation": {

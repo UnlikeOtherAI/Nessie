@@ -46,6 +46,10 @@
           "label": "Agenți cu browsere",
           "summary": "Autentificați un cont o singură dată; agenții lucrează în orice site, cu sau fără conector."
         },
+        "projectManagement": {
+          "label": "Managementul proiectelor",
+          "summary": "Panouri și tichete pe care oamenii și agenții lucrează unii lângă alții."
+        },
         "industries": {
           "label": "Industrii",
           "summary": "Camere de evadare, restaurante, arhitecți, constructori, berării și multe altele."
@@ -95,6 +99,7 @@
       "crm": "CRM și canale de comunicare cu clienții",
       "employees": "Angajați digitali",
       "browsers": "Agenți cu browsere",
+      "projectManagement": "Managementul proiectelor",
       "industries": "Industrii"
     },
     "documentation": {

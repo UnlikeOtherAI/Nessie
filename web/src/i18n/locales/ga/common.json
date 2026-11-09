@@ -46,6 +46,10 @@
           "label": "Gníomhairí le brabhsálaithe",
           "summary": "Logáil isteach i gcuntas uair amháin; oibríonn gníomhairí in aon suíomh gréasáin, le nascóir nó gan nascóir."
         },
+        "projectManagement": {
+          "label": "Bainistíocht tionscadail",
+          "summary": "Cláir agus ticéid ina n-oibríonn daoine agus gníomhairí taobh le taobh."
+        },
         "industries": {
           "label": "Tionscail",
           "summary": "Seomraí éalaithe, bialanna, ailtirí, tógálaithe, grúdlanna agus go leor eile."
@@ -95,6 +99,7 @@
       "crm": "CRM agus cainéil custaiméirí",
       "employees": "Fostaithe digiteacha",
       "browsers": "Gníomhairí le brabhsálaithe",
+      "projectManagement": "Bainistíocht tionscadail",
       "industries": "Tionscail"
     },
     "documentation": {

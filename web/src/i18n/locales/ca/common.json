@@ -46,6 +46,10 @@
           "label": "Agents amb navegadors",
           "summary": "Inicia la sessió d’un compte una vegada; els agents treballen en qualsevol web, tingui connector o no."
         },
+        "projectManagement": {
+          "label": "Gestió de projectes",
+          "summary": "Taulers i tiquets on persones i agents treballen colze a colze."
+        },
         "industries": {
           "label": "Sectors",
           "summary": "Escape rooms, restaurants, arquitectes, constructors, cerveseries i molts més."
@@ -95,6 +99,7 @@
       "crm": "CRM i canals de clients",
       "employees": "Empleats digitals",
       "browsers": "Agents amb navegadors",
+      "projectManagement": "Gestió de projectes",
       "industries": "Sectors"
     },
     "documentation": {

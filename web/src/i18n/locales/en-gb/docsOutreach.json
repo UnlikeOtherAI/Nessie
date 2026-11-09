@@ -37,7 +37,9 @@
       "Press <strong>Review…</strong>. Nessie reads the list and shows who gets it, who does not and why, one sample in each language, and the estimated cost.",
       "Press <strong>Send to … people</strong>, or <strong>Schedule for … people</strong> if you chose a time."
     ],
-    "after": "Messages go out a few a minute, and you can leave the page. Each one is an ordinary conversation, so a reply lands in the Clients inbox, marked with the batch it came from.",
+    "after": [
+      "Messages go out a few a minute, and you can leave the page. Each one is an ordinary conversation, so a reply lands in the Clients inbox, marked with the batch it came from."
+    ],
     "figure": {
       "alt": "The Review and send dialog for a batch, with its channel, recipients, the people left out and a sample message in each language.",
       "caption": "Review shows exactly what each language will say, and who is left out, before anything goes."
@@ -59,7 +61,9 @@
       "Press <strong>Add a language</strong>, or use <strong>Translate…</strong> on the first language, to add the others.",
       "For WhatsApp, open the wording's menu and choose <strong>Submit for approval</strong>. Meta checks every WhatsApp wording before it can open a conversation."
     ],
-    "after": "A template can also be put into a reply in the Inbox with <strong>Insert template</strong>."
+    "after": [
+      "A template can also be put into a reply in the Inbox with <strong>Insert template</strong>."
+    ]
   },
   "outbox": {
     "title": "Check what an agent prepared",
@@ -70,7 +74,9 @@
       "Edit the subject or text if you like. <strong>Undo my edits</strong> puts the agent's version back.",
       "Press <strong>Send email</strong> or <strong>Send text</strong>, or <strong>Schedule…</strong> to send it later. The next message opens."
     ],
-    "after": "Not right? <strong>Send back to agent…</strong> asks for a rewrite with your note, which can apply to every message from the same request. <strong>Skip</strong> sets one aside; <strong>Review again</strong> brings it back.",
+    "after": [
+      "Not right? <strong>Send back to agent…</strong> asks for a rewrite with your note, which can apply to every message from the same request. <strong>Skip</strong> sets one aside; <strong>Review again</strong> brings it back."
+    ],
     "figure": {
       "alt": "The Outbox, with a list of prepared emails to review and one open beside it, showing why the agent chose that person.",
       "caption": "Every prepared message carries the agent's reasons and evidence, so you can decide quickly."
@@ -79,15 +85,42 @@
   "words": {
     "title": "What the words mean",
     "terms": [
-      { "term": "Draft", "meaning": "A batch being set up. Nothing is sent." },
-      { "term": "Proposed", "meaning": "An agent wrote the batch and is waiting for a person to approve it." },
-      { "term": "Scheduled", "meaning": "The batch goes out at the time shown. Cancel it to change anything." },
-      { "term": "Sending", "meaning": "Messages are going out a few a minute." },
-      { "term": "Paused", "meaning": "Sending stopped. The page says whether it waits for you or carries on by itself." },
-      { "term": "Not sent", "meaning": "A person on the list was left out, with the reason: replied STOP, no consent, no number, or a batch in the last 24 hours." },
-      { "term": "Unconfirmed", "meaning": "The provider took the message but never said whether it arrived. It is not sent again, so nobody gets it twice." },
-      { "term": "To review", "meaning": "A prepared message waiting for a person in the Outbox." },
-      { "term": "With the agent", "meaning": "A message you sent back with a note, waiting for the agent's rewrite." }
+      {
+        "term": "Draft",
+        "meaning": "A batch being set up. Nothing is sent."
+      },
+      {
+        "term": "Proposed",
+        "meaning": "An agent wrote the batch and is waiting for a person to approve it."
+      },
+      {
+        "term": "Scheduled",
+        "meaning": "The batch goes out at the time shown. Cancel it to change anything."
+      },
+      {
+        "term": "Sending",
+        "meaning": "Messages are going out a few a minute."
+      },
+      {
+        "term": "Paused",
+        "meaning": "Sending stopped. The page says whether it waits for you or carries on by itself."
+      },
+      {
+        "term": "Not sent",
+        "meaning": "A person on the list was left out, with the reason: replied STOP, no consent, no number, or a batch in the last 24 hours."
+      },
+      {
+        "term": "Unconfirmed",
+        "meaning": "The provider took the message but never said whether it arrived. It is not sent again, so nobody gets it twice."
+      },
+      {
+        "term": "To review",
+        "meaning": "A prepared message waiting for a person in the Outbox."
+      },
+      {
+        "term": "With the agent",
+        "meaning": "A message you sent back with a note, waiting for the agent's rewrite."
+      }
     ]
   },
   "good": {

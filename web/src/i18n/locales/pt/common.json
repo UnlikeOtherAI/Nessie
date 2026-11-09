@@ -46,6 +46,10 @@
           "label": "Agentes com navegador",
           "summary": "Inicie sessão numa conta uma só vez; os agentes trabalham em qualquer site, haja ou não conector."
         },
+        "projectManagement": {
+          "label": "Gestão de projetos",
+          "summary": "Quadros e tickets onde pessoas e agentes trabalham lado a lado."
+        },
         "industries": {
           "label": "Setores",
           "summary": "Salas de escape, restaurantes, arquitetos, construtores, cervejarias e muito mais."
@@ -95,6 +99,7 @@
       "crm": "CRM e canais de clientes",
       "employees": "Colaboradores digitais",
       "browsers": "Agentes com navegador",
+      "projectManagement": "Gestão de projetos",
       "industries": "Setores"
     },
     "documentation": {

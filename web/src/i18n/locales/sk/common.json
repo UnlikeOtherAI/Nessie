@@ -46,6 +46,10 @@
           "label": "Agenti s prehliadačmi",
           "summary": "Raz prihláste účet; agenti pracujú na ktoromkoľvek webe, s konektorom alebo bez."
         },
+        "projectManagement": {
+          "label": "Riadenie projektov",
+          "summary": "Nástenky a tikety, na ktorých ľudia a agenti pracujú bok po boku."
+        },
         "industries": {
           "label": "Odvetvia",
           "summary": "Únikové miestnosti, reštaurácie, architekti, stavbári, pivovary a ďalšie."
@@ -95,6 +99,7 @@
       "crm": "CRM a zákaznícke kanály",
       "employees": "Digitálni zamestnanci",
       "browsers": "Agenti s prehliadačmi",
+      "projectManagement": "Riadenie projektov",
       "industries": "Odvetvia"
     },
     "documentation": {

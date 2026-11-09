@@ -46,6 +46,10 @@
           "label": "ブラウザを使うエージェント",
           "summary": "アカウントに一度サインインすれば、コネクタの有無にかかわらず、エージェントがどのWebサイトでも作業します。"
         },
+        "projectManagement": {
+          "label": "プロジェクト管理",
+          "summary": "人とエージェントが並んで作業するボードとチケット。"
+        },
         "industries": {
           "label": "業種別",
           "summary": "脱出ゲーム、飲食店、建築設計、建設業、醸造所など。"
@@ -95,6 +99,7 @@
       "crm": "CRMと顧客チャンネル",
       "employees": "デジタル社員",
       "browsers": "ブラウザを使うエージェント",
+      "projectManagement": "プロジェクト管理",
       "industries": "業種別"
     },
     "documentation": {

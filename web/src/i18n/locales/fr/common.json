@@ -46,6 +46,10 @@
           "label": "Agents avec navigateurs",
           "summary": "Connectez un compte une fois ; les agents travaillent sur n’importe quel site web, avec ou sans connecteur."
         },
+        "projectManagement": {
+          "label": "Gestion de projet",
+          "summary": "Des tableaux et des tickets où personnes et agents travaillent côte à côte."
+        },
         "industries": {
           "label": "Secteurs",
           "summary": "Salles d’évasion, restaurants, architectes, entrepreneurs du bâtiment, brasseries et bien d’autres."
@@ -95,6 +99,7 @@
       "crm": "CRM et canaux clients",
       "employees": "Employés numériques",
       "browsers": "Agents avec navigateurs",
+      "projectManagement": "Gestion de projet",
       "industries": "Secteurs"
     },
     "documentation": {

@@ -46,6 +46,10 @@
           "label": "Agenter med nettleser",
           "summary": "Logg inn på en konto én gang; agentene jobber på alle nettsteder, med eller uten kobling."
         },
+        "projectManagement": {
+          "label": "Prosjektstyring",
+          "summary": "Tavler og saker der mennesker og agenter jobber side om side."
+        },
         "industries": {
           "label": "Bransjer",
           "summary": "Escape rooms, restauranter, arkitekter, byggmestere, bryggerier og mer."
@@ -95,6 +99,7 @@
       "crm": "CRM og kundekanaler",
       "employees": "Digitale ansatte",
       "browsers": "Agenter med nettleser",
+      "projectManagement": "Prosjektstyring",
       "industries": "Bransjer"
     },
     "documentation": {

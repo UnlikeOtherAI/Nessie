@@ -46,6 +46,10 @@
           "label": "Agents with browsers",
           "summary": "Sign an account in once; agents work in any website, connector or not."
         },
+        "projectManagement": {
+          "label": "Project management",
+          "summary": "Boards and tickets where people and agents work side by side."
+        },
         "industries": {
           "label": "Industries",
           "summary": "Escape rooms, restaurants, architects, builders, breweries and more."
@@ -95,6 +99,7 @@
       "crm": "CRM and customer channels",
       "employees": "Digital employees",
       "browsers": "Agents with browsers",
+      "projectManagement": "Project management",
       "industries": "Industries"
     },
     "documentation": {
