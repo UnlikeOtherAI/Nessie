@@ -188,8 +188,6 @@ before changing a port, a resolver or a dev script.
   the workflow has no push trigger. Runbook:
   [docs/deployment/gcloud.md](docs/deployment/gcloud.md).
 
-Standard Sentry/Firebase error reporting, build identifiers and focused verification follow [error reporting](docs/standards/error-reporting.md).
-
 ## Linting
 
 - **TypeScript**: strict mode (`strict: true` in tsconfig), ESLint with `max-len`, `noImplicitAny`, `noUnusedLocals`
@@ -242,6 +240,8 @@ Every change must keep documentation and stated goals in sync with the code. Thi
 Explicit goal ownership, root technical admission and criterion-linked completion follow [the goals standard](docs/standards/goals.md). Goal tools never grant authority or enable ordinary-chat continuation.
 
 ## Verification
+
+Failing CI uses the selected team’s GitHub app, with device-local repository choices and limits; routes and focused checks follow [GitHub CI](docs/testing/github-ci.md). Computers never collect GitHub checks.
 
 The per-feature focused Turbo gates and headless journeys are catalogued in
 [docs/testing/focused-gates.md](docs/testing/focused-gates.md) (including [popover dismissal](docs/testing/popover-dismiss.md) and the opt-in [UI catalog](docs/design-system/catalog.md)); find every

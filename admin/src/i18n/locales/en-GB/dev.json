@@ -304,13 +304,7 @@
     "resetIn": "Reset in",
     "accountStale": "Last account reading: {{time}}",
     "ci": "Failing CI",
-    "ciNoComputers": "No computers connected. Connect a computer to see its GitHub checks here.",
-    "ciLoadFailed": "Couldn’t load GitHub checks.",
-    "ciPullRequests": "Pull requests",
-    "ciWaiting": "Waiting for GitHub readings.",
-    "ciClear": "No failing checks reported.",
-    "ciIncomplete": "Some GitHub readings are unavailable.",
-    "ciTruncated": "Only the newest 30 pull requests were checked.",
+    "ciPullRequests": "Failing pull requests",
     "ciChecked": "GitHub checked {{time}}",
     "layouts": {
       "1a": "Gauges",
@@ -324,11 +318,6 @@
       "unavailable": "Waiting for system readings",
       "stale": "Last reading",
       "error": "Couldn’t load readings"
-    },
-    "ciState": {
-      "signed_out": "Sign in to GitHub on the computer to see failing checks.",
-      "not_installed": "GitHub CLI is not installed on this computer.",
-      "unavailable": "GitHub readings are unavailable."
     },
     "duration": {
       "days": "{{days}}d {{hours}}h",
@@ -362,5 +351,42 @@
     "windowResetsIn": "{{window}} · reset in",
     "accountReadFailed": "{{program}} limits couldn’t be read on {{computer}}. Sign in there to try again.",
     "connectTitle": "Connect a computer to see its readings"
+  },
+  "ciPage": {
+    "connectTitle": "Follow your GitHub checks",
+    "connect": "Just connect to GitHub",
+    "connectDescription": "Connect GitHub for this team, then choose the repositories you want to follow.",
+    "manageConnection": "Manage GitHub connection",
+    "reconnect": "Reconnect GitHub for this team to see pull requests with failing checks.",
+    "unsupported": "This GitHub connection does not offer repository and pull request search. Open Apps to choose a supported GitHub connection.",
+    "connectionError": "Could not read this team’s GitHub connection.",
+    "repositories": "Repositories",
+    "chooseRepositories": "Choose repositories ({{count}})",
+    "searchRepositories": "Search GitHub repositories",
+    "searchPlaceholder": "Organisation or repository name",
+    "repositoryHint": "Select the repositories you want to follow. Only selected repositories are checked.",
+    "searchError": "Could not search GitHub repositories.",
+    "searching": "Searching repositories…",
+    "noRepositories": "No repositories found. Try an owner/repository name.",
+    "searchIncomplete": "More repositories match. Narrow your search to find yours.",
+    "done": "Done",
+    "perRepository": "Pull requests per repository",
+    "sort": "Sort by",
+    "sortBy": {
+      "newest": "Recently updated first",
+      "oldest": "Oldest updates first",
+      "repository": "Repository name"
+    },
+    "refresh": "Refresh",
+    "savedOnDevice": "Repository choices, limits and sorting are saved in this browser on this device.",
+    "notSaved": "Your choices apply now, but this browser could not save them for next time.",
+    "chooseTitle": "Choose repositories to follow",
+    "chooseDescription": "Choose repositories to see pull requests with failing checks.",
+    "loading": "Reading GitHub checks…",
+    "loadError": "Could not read GitHub checks.",
+    "incomplete": "Some GitHub results could not be loaded. This list may be incomplete. Refresh to try again.",
+    "unconfirmed": "No failures found in the repositories that could be checked.",
+    "clear": "No failing checks in your selected repositories.",
+    "updated": "Updated {{time}}"
   }
 }
