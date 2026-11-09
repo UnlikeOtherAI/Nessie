@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { webkit } from 'playwright-core'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
@@ -10,7 +11,7 @@ const artifacts = process.env.NESSIE_PAIRING_ARTIFACTS_DIR ?? resolve('e2e/scree
 await mkdir(artifacts, { recursive: true })
 await assertFreshServersAvailable()
 const admin = await startAdmin({ reuseExisting: false })
-const browser = await launchBrowser()
+const browser = process.argv.includes('--webkit') ? await webkit.launch({ headless: true }) : await launchBrowser()
 const results = []
 try {
   for (const width of [1280, 768, 390]) {
@@ -25,6 +26,12 @@ try {
     const dialog = page.getByRole('dialog', { name: 'Pair an agent', exact: true })
     const fields = dialog.getByRole('textbox')
     await fields.first().waitFor()
+    if (before) await page.evaluate(() => {
+      window.pairingFocusEvents = []
+      for (const name of ['focusin', 'focusout', 'keydown', 'input']) document.addEventListener(name, (event) => {
+        window.pairingFocusEvents.push({ name, target: event.target.outerHTML?.slice(0, 160), key: event.key })
+      }, true)
+    })
     const capture = (state) => page.screenshot({ path: resolve(artifacts, `${state}-${before ? 'before' : 'after'}-${width}.png`) })
     await capture('empty')
     await fields.first().click()
@@ -35,7 +42,9 @@ try {
       const rect = input.getBoundingClientRect()
       return { width: rect.width, height: rect.height, type: input.type, focused: document.activeElement === input }
     }))
-    results.push({ width, typed, geometry, errors })
+    results.push({ width, typed, geometry, errors, focus: before ? await page.evaluate(() => ({
+      active: document.activeElement.outerHTML.slice(0, 200), events: window.pairingFocusEvents,
+    })) : undefined })
     if (before) {
       console.log(JSON.stringify(results.at(-1)))
       await capture('typed')
@@ -73,6 +82,10 @@ try {
       input.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData }))
     })
     assert.deepEqual(await values(), [...'WXYZ2345'], 'pasting a formatted code from any position fills all boxes')
+    await dialog.getByRole('button', { name: 'Allow', exact: true }).click()
+    await dialog.getByRole('alert').waitFor()
+    assert.deepEqual(await values(), [...'WXYZ2345'], 'failed decisions keep the code for retry')
+    await capture('failed')
     await page.evaluate(() => window.formsFixture.allowWrite())
     await dialog.getByRole('button', { name: 'Allow', exact: true }).click()
     await dialog.getByRole('button', { name: 'Done', exact: true }).waitFor()
