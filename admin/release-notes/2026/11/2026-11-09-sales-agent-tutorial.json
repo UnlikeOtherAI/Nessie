@@ -1,8 +1,9 @@
 {
   "schema": 1,
-  "title": "Sales agent configuration tutorial",
+  "title": "Sales agent setup and computer AI policy access",
   "pullRequest": 1680,
   "changes": [
-    "Added a repository tutorial covering a sales agent's document access, Computer access, local inference setup and preparation of messages for the Client Outbox. It records verified steps and remaining setup. This documentation does not change application behavior."
+    "Added a repository tutorial covering a sales agent's document access, Computer access, local inference setup and preparation of messages for the Client Outbox. It records verified steps and remaining setup.",
+    "Fixed organisation policy access for AI on people's own computers by passing the signed-in person's assurance to the live UnlikeOtherAI administrator check. Live members remain denied, and unavailable assurance does not fall back to a local role."
   ]
 }

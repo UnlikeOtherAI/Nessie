@@ -118,7 +118,13 @@ uses for the rest: `AGENTS.md` carries the one-line invariant and points here;
   and written only with organisation-administration standing:
   `resolveOrganizationAdministrationAccess` answers from the sign-in
   provider's live capability on a bound organisation, and from the local
-  owner or admin role on an unbound local install. `/api/organizations/current`
+  owner or admin role on an unbound local install. Scoped-settings registration
+  passes the API instance's `uoaAssuranceResolver` through `rosterDeps`, just as
+  organisation routes do. The live UOA request must use the signed-in person's
+  original assurance; when that assurance cannot be recovered, the route returns
+  503 without making an upstream request or granting access from a stale local role. A live
+  UOA member receives 403 even when the local role still says owner.
+  `/api/organizations/current`
   answers with that same resolver, so the admin reads the one status through
   `useOrganizationAdministration` (`admin/src/facades/organization/hooks.ts`)
   and never re-derives it from roles — a second derivation is how a local
