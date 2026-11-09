@@ -18,7 +18,8 @@ import { reconcileLocalInferenceUsage } from './local-inference-accounting.js'
 // notification or a frame.
 const listener: PgListener = { subscribe: () => () => undefined, close: async () => undefined }
 
-const fixture = (accounted = false) => {
+const fixture = (accounted = false,
+  usage: LocalInferenceResult['usage'] = { inputTokens: 2, outputTokens: 4 }) => {
   const runId = randomUUID()
   const root = { id: runId, status: 'running', goalOwnerKind: null, goalOwnerId: null,
     goalBudgetState: initialGoalBudget(), cancelRequestedAt: null, pauseRequestedAt: null }
@@ -42,7 +43,7 @@ const fixture = (accounted = false) => {
       },
     },
     content: 'saved before the deadline', finishReason: 'stop', modelDigest: binding.manifestDigest, generationMs: 25,
-    remoteHost: null, remoteModel: null, toolCalls: [], usage: { inputTokens: 2, outputTokens: 4 },
+    remoteHost: null, remoteModel: null, toolCalls: [], usage,
   }
   const state = { epoch: 1, enabled: true, ownerUserId, creates: 0, expired: 0, online: true, revoked: false }
   let attempt: {
@@ -155,6 +156,15 @@ test('a durable local attempt owns one reservation across replay and receipt-onl
   assert.equal(item.state.creates, 1, 'a completed model request is never generated again')
   item.changeAttempt({ rootReservationRunId: randomUUID() })
   await assert.rejects(item.reconcile(), /does not match its original reservation/)
+})
+
+test('a published local response without usage retains its original liability', async () => {
+  const item = fixture(true, { inputTokens: null, outputTokens: null })
+  await item.dispatch()
+  assert.equal(item.root.goalBudgetState.reservations[0]?.state, 'unknown')
+  await item.reconcile()
+  assert.equal(item.root.goalBudgetState.reservations[0]?.state, 'unknown')
+  assert.equal(item.state.creates, 1, 'missing usage never causes another generation')
 })
 
 test('an unfinished old-epoch call cannot be dispatched under a newly connected host', async () => {
