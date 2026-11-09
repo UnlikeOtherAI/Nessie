@@ -41,6 +41,13 @@ requires the machine's attestation and the companion's Ed25519 possession proof,
 and atomically consumes the challenge. Unknown, expired, reused or mismatched
 proofs fail. Hosted mode categorically refuses these operations.
 
+The computer accepts a challenge only while its expiry is at most 60 seconds
+ahead of its own clock, and a delegated context at most 15 minutes ahead. The
+server therefore issues a challenge for 40 seconds and a context for 14 minutes
+(`api/src/services/executor-personal-lifetimes.ts`): issued at the bounds
+themselves, every computer whose clock ran behind the server by more than one
+round trip refused the answer and could not add a plan.
+
 The existing local-weights host remains separate. Delegated hosts have explicit
 `chatgpt` role, exact profile/team association and their own public key. They do
 not masquerade as Desktop, use the service machine key, or replace the existing
