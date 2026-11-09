@@ -36,7 +36,7 @@
         },
         "crm": {
           "label": "CRM ja asiakaskanavat",
-          "summary": "Puhelinnumerot, WhatsApp, tekstiviestit, jaetut postilaatikot, uutiskirjeet ja some."
+          "summary": "Verkkosivun chat, tekstiviestit, jaetut postilaatikot, uutiskirjeet, sosiaalinen media."
         },
         "employees": {
           "label": "Digitaaliset työntekijät",
@@ -45,6 +45,22 @@
         "browsers": {
           "label": "Selaimia käyttävät agentit",
           "summary": "Kirjaa tili sisään kerran; agentit työskentelevät missä tahansa verkkosivustolla, liittimellä tai ilman."
+        },
+        "sharedDocuments": {
+          "label": "Jaetut dokumentit",
+          "summary": "Dokumentit, taulukot ja tiedostot, joissa ihmiset ja agentit työskentelevät yhdessä."
+        },
+        "development": {
+          "label": "Ohjelmistokehitys",
+          "summary": "CTO-agentti kirjoittaa tiketit ja toteuttaa ne omilla tietokoneillanne."
+        },
+        "agents": {
+          "label": "Tekoälyagentit",
+          "summary": "Kuvaile agentti keskustelussa; pysy ohjaksissa sen työskennellessä."
+        },
+        "projectManagement": {
+          "label": "Projektinhallinta",
+          "summary": "Taulut ja tiketit, joilla ihmiset ja agentit työskentelevät rinnakkain."
         },
         "industries": {
           "label": "Toimialat",
@@ -95,14 +111,14 @@
       "crm": "CRM ja asiakaskanavat",
       "employees": "Digitaaliset työntekijät",
       "browsers": "Selaimia käyttävät agentit",
+      "sharedDocuments": "Jaetut dokumentit",
+      "development": "Ohjelmistokehitys",
+      "agents": "Tekoälyagentit",
+      "projectManagement": "Projektinhallinta",
       "industries": "Toimialat"
     },
     "documentation": {
-      "title": "Dokumentaatio",
-      "installation": "Asennus",
-      "api": "API",
-      "mcp": "MCP",
-      "executors": "Nessie Computer"
+      "title": "Dokumentaatio"
     },
     "why": {
       "title": "Miksi Nessie",
@@ -114,64 +130,11 @@
     "cookiePreferences": "Evästeasetukset",
     "copyright": "© {{year}} UnlikeOtherAI."
   },
-  "docs": {
-    "sidebar": "Dokumentaatio"
-  },
   "pages": {
-    "sales": {
-      "navLabel": "Myyntiosasto",
-      "title": "Myyntiosastosi, jossa agentit tekevät alkutyön",
-      "summary": "Agentit tekevät liidilistat, ensiyhteydenoton ja jokaisen seurannan. Myyjäsi puhuvat lämpimille liideille."
-    },
-    "crm": {
-      "navLabel": "CRM ja asiakaskanavat",
-      "title": "CRM, puhelinnumerot ja kaikki asiakaskanavat",
-      "summary": "Yksi CRM ihmisille ja agenteille, jossa ovat puhelinnumerot, WhatsApp, tekstiviestit, jaetut postilaatikot, uutiskirjeet ja sosiaalinen media."
-    },
-    "employees": {
-      "navLabel": "Digitaaliset työntekijät",
-      "title": "Digitaaliset työntekijät omassa ohjelmistossasi",
-      "summary": "Yksi koodinpätkä tuo Nessie-agentin web-sovellukseen tai hallintapaneeliin, jota tiimisi jo käyttää."
-    },
-    "browsers": {
-      "navLabel": "Selaimia käyttävät agentit",
-      "title": "Agentit, jotka käyttävät selainta kuten kuka tahansa",
-      "summary": "Kirjaa tili sisään kerran, ja agentit työskentelevät missä tahansa yrityksesi käyttämällä verkkosivustolla, liittimellä tai ilman."
-    },
     "siteAgents": {
       "navLabel": "Sivuagentin asennus",
       "title": "Site Agent Toolbox",
       "summary": "Miten digitaalinen työntekijä asennetaan: sivuston osoite, skripti, mitä se saa tehdä ja kuka maksaa sen tekoälyn käytöstä."
-    },
-    "installation": {
-      "navLabel": "Asennus",
-      "title": "Nessien asentaminen",
-      "summary": "Aja Nessietä valitsemassasi infrastruktuurissa, yksittäisestä koneesta hallittuun pilveen."
-    },
-    "api": {
-      "navLabel": "API",
-      "title": "API",
-      "summary": "HTTP-rajapinta, jonka kautta jokainen Nessie-asiakas toimii, ja ohje sen käyttöön kirjautumiseen."
-    },
-    "connect": {
-      "navLabel": "Yhdistä ChatGPT ja Claude",
-      "title": "Yhdistä ChatGPT, Claude ja muut tekoälysovellukset",
-      "summary": "Lisää Nessie ChatGPT:hen, Claudeen, Claude Codeen tai mihin tahansa MCP-asiakkaaseen ja valitse, mitä se saa tehdä puolestasi."
-    },
-    "mcp": {
-      "navLabel": "MCP",
-      "title": "MCP ja yhdistetyt työkalut",
-      "summary": "Yhdistä Nessie MCP-palvelimiin ja liitä ulkopuolinen agentti, jotta se voi työskennellä Nessiessä puolestasi."
-    },
-    "executors": {
-      "navLabel": "Nessie Computer",
-      "title": "Nessie Computer",
-      "summary": "Anna agentille oikea tietokone työskentelyyn: Linuxissa, macOS:ssä tai Windowsissa."
-    },
-    "executorSetup": {
-      "navLabel": "Asenna Nessie Computer",
-      "title": "Ota Nessie Computer käyttöön",
-      "summary": "Asenna, liitä ja hallitse tietokone, joka toimii Nessie-agenttien kanssa."
     },
     "eu": {
       "navLabel": "Tehty EU:ssa ja datan sijainti",

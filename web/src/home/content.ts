@@ -70,13 +70,17 @@ export const navItems = [
       { href: '/crm', key: 'crm' },
       { href: '/employees', key: 'employees' },
       { href: '/browsers', key: 'browsers' },
+      { href: '/agents', key: 'agents' },
+      { href: '/project-management', key: 'projectManagement' },
+      { href: '/shared-documents', key: 'sharedDocuments' },
+      { href: '/development', key: 'development' },
       { href: '#industries', key: 'industries' },
     ],
     key: 'solutions',
     menu: 'solutions',
   },
   { href: '#pricing', key: 'pricing', menu: 'none' },
-  { href: '/docs/installation', key: 'docs', menu: 'resources' },
+  { href: '/docs', key: 'docs', menu: 'resources' },
   { href: '/eu', key: 'why', menu: 'why' },
 ] as const
 
@@ -283,18 +287,15 @@ export const footerColumns = [
       { href: '/crm', key: 'crm' },
       { href: '/employees', key: 'employees' },
       { href: '/browsers', key: 'browsers' },
+      { href: '/agents', key: 'agents' },
+      { href: '/project-management', key: 'projectManagement' },
+      { href: '/shared-documents', key: 'sharedDocuments' },
+      { href: '/development', key: 'development' },
       { href: '#industries', key: 'industries' },
     ],
   },
-  {
-    key: 'documentation',
-    links: [
-      { href: '/docs/installation', key: 'installation' },
-      { href: '/docs/api', key: 'api' },
-      { href: '/docs/mcp', key: 'mcp' },
-      { href: '/docs/executors', key: 'executors' },
-    ],
-  },
+  // Its links are every docs page, read from the page registry by the footer.
+  { key: 'documentation', links: [] },
   {
     key: 'why',
     links: [

@@ -1,8 +1,17 @@
 {
   "sales": "ertekesites",
   "crm": "crm",
+  "clients": "ugyfelek",
+  "customer-channels": "ugyfelcsatornak",
+  "newsletters": "hirlevelek",
+  "outreach": "megkereses",
   "employees": "munkatarsak",
   "browsers": "bongeszok",
+  "shared-documents": "megosztott-dokumentumok",
+  "agents": "ugynokok",
+  "agent-conversations": "munka-egy-ugynokkel",
+  "agent-automations": "esemenyindito-es-automatizalas",
+  "project-management": "projektmenedzsment",
   "industries": "iparagak",
   "escape-rooms": "szabaduloszobak",
   "restaurants": "ettermek",
@@ -18,6 +27,12 @@
   "charities": "jotekonysag",
   "site-agents": "weboldali-ugynokok",
   "docs": "dokumentacio",
+  "documents": "dokumentumok",
+  "spreadsheets": "tablazatok",
+  "folder-sync": "szinkronizalas",
+  "projects": "projektek",
+  "boards": "tablak",
+  "board-sources": "kapcsolt-forrasok",
   "installation": "telepites",
   "api": "api",
   "connect": "csatlakozas",
@@ -27,5 +42,6 @@
   "eu": "eu",
   "contact": "kapcsolat",
   "terms": "feltetelek",
-  "privacy": "adatvedelem"
+  "privacy": "adatvedelem",
+  "development": "development"
 }

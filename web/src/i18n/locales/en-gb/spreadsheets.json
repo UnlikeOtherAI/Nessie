@@ -1,0 +1,94 @@
+{
+  "intro": "Spreadsheets in Nessie live in Documents, next to everything else your team writes. Several people and agents can work in the same spreadsheet at once, every change is live, and versions are taken for you so a mistake is never final.",
+  "sections": {
+    "find": {
+      "title": "Where to find it",
+      "items": [
+        "Open <strong>Docs</strong> in the left-hand rail, go to a folder and open a spreadsheet. Spreadsheets have a grid icon.",
+        "In a project, open <strong>Docs</strong> in the project menu.",
+        "The bar at the bottom of an open spreadsheet holds its actions: sort, filter, find, <strong>Save version</strong>, <strong>History</strong>, <strong>Export</strong> and <strong>Fullscreen</strong>."
+      ]
+    },
+    "create": {
+      "title": "Create a spreadsheet",
+      "steps": [
+        "Open the folder where it should go.",
+        "Press <strong>New</strong> → <strong>Spreadsheet</strong>.",
+        "Type a <strong>Title</strong> and press <strong>Create</strong>. The empty grid opens."
+      ]
+    },
+    "import": {
+      "title": "Bring in an Excel or CSV file",
+      "steps": [
+        "Open the folder and choose <strong>New</strong> → <strong>Upload…</strong>, or drag the file onto the folder.",
+        "Choose an .xlsx, .csv or .tsv file. It becomes a spreadsheet you can edit here.",
+        "Read the note when the import finishes: <strong>Imported with nothing dropped.</strong>, or a list of anything this version cannot carry."
+      ],
+      "after": [
+        "Old .xls files cannot be imported. Open them in Excel, save them as .xlsx and upload that."
+      ]
+    },
+    "edit": {
+      "title": "Work in the grid",
+      "items": [
+        "<strong>Formulas and formatting.</strong> Formulas, number formats, fonts, colours, borders, frozen rows and columns, and several sheets in one spreadsheet all work. <strong>Format</strong> shows or hides the formatting toolbar.",
+        "<strong>Sort.</strong> Select a range and press <strong>Sort…</strong>. Sort by one or more columns, and tick <strong>Data has header row</strong> to keep the headings at the top.",
+        "<strong>Filter.</strong> <strong>Filter</strong> adds a filter to each column. Filter by the values you tick, or by a condition such as <strong>Greater than</strong> or <strong>Text contains</strong>. The strip above the grid lists the filters in use; <strong>Clear all</strong> removes them.",
+        "<strong>Find &amp; replace.</strong> Search this sheet, all sheets or a range, with options to match case, match whole cells, search inside formulas or use regular expressions.",
+        "<strong>Fullscreen.</strong> Fills the window with the grid."
+      ]
+    },
+    "together": {
+      "title": "Work in it together",
+      "text": [
+        "Everyone with the spreadsheet open sees each other’s changes as they happen, and sees who is in it at the top. If your connection drops, you can keep typing: your edits wait and are sent when you are back online."
+      ]
+    },
+    "versions": {
+      "title": "Versions and going back",
+      "text": [
+        "A spreadsheet has no draft and no Publish: what you type is saved straight away. Versions are your safety net."
+      ],
+      "items": [
+        "<strong>Save version</strong> saves a named version you can come back to.",
+        "Nessie also takes a version by itself before anything destructive, such as deleting rows, after a few quiet minutes, and every 200 edits. A banner names what happened and who did it, with <strong>Restore</strong> beside it.",
+        "<strong>History</strong> lists the versions. Download any of them as .xlsx, or restore one; the current state is saved as a version first, so restoring never loses anything."
+      ]
+    },
+    "export": {
+      "title": "Download it",
+      "steps": [
+        "Press <strong>Export</strong>.",
+        "Choose <strong>Excel workbook (.xlsx) — every sheet</strong>, or <strong>CSV (.csv) — one sheet, values as displayed</strong> and the sheet.",
+        "Press <strong>Download</strong>."
+      ],
+      "after": [
+        "Rows a filter hides stay hidden in the file, but the filter itself is not saved."
+      ]
+    },
+    "agents": {
+      "title": "Agents in spreadsheets",
+      "text": [
+        "Ask an agent in a conversation to fill in, tidy or check a spreadsheet. It works in the same live spreadsheet you have open, so you watch the cells change. An agent’s edits are not held for approval: the automatic versions are what let you undo them, and the banner tells you which agent did what."
+      ]
+    },
+    "good": {
+      "title": "Good to know",
+      "items": [
+        "Merged cells from an imported file are kept in the file but not shown as merged. Data validation, cell comments, charts, images and pivot tables are not supported yet.",
+        "A spreadsheet follows the access of the folder it is in, like any other document. See <documents>Who can see what</documents>.",
+        "A change to a spreadsheet does not wake an agent that watches the folder for changes."
+      ]
+    }
+  },
+  "figures": {
+    "grid": {
+      "alt": "A spreadsheet with a filter on the Owner column, an automatic version banner, the formatting toolbar and the action bar.",
+      "caption": "A filter in use, and the banner for a version Nessie took before an agent deleted rows."
+    },
+    "phone": {
+      "alt": "The same spreadsheet on a phone.",
+      "caption": "Spreadsheets work on phones too."
+    }
+  }
+}

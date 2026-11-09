@@ -63,7 +63,8 @@ test('only sign-in, recipient pages, not-found and standalone windows live outsi
     // The unsubscribe page is a recipient's, reached from an email's footer, so it is unauthenticated too. So
     // is a signup form's hosted page and its outcomes: a visitor reaches them from a link or a QR code.
     [
-      '*', '/bootstrap', '/contact/:formId', '/contact/:formId/:outcome', '/documents/:spaceId/:pageId', '/login',
+      '*', '/bootstrap', '/browser-window/:sessionId', '/contact/:formId', '/contact/:formId/:outcome',
+      '/documents/:spaceId/:pageId', '/login',
       '/newsletter/subscribe/:formId', '/newsletter/subscribe/:formId/:outcome', '/newsletter/unsubscribe/:token',
       '/site-agent/embed/:publicId', '/site-agent/sign-in/:publicId', '/team-archived',
     ],

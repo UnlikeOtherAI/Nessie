@@ -1,8 +1,17 @@
 {
   "sales": "vendas",
   "crm": "crm",
+  "clients": "clientes",
+  "customer-channels": "canais-de-clientes",
+  "newsletters": "newsletters-e-formularios",
+  "outreach": "envios-em-massa",
   "employees": "colaboradores",
   "browsers": "navegadores",
+  "shared-documents": "documentos-partilhados",
+  "agents": "agentes",
+  "agent-conversations": "conversas-com-agentes",
+  "agent-automations": "automatizacoes-de-agentes",
+  "project-management": "gestao-de-projetos",
   "industries": "setores",
   "escape-rooms": "salas-de-escape",
   "restaurants": "restaurantes",
@@ -18,6 +27,12 @@
   "charities": "instituicoes-de-caridade",
   "site-agents": "agentes-do-site",
   "docs": "documentacao",
+  "documents": "documentos",
+  "spreadsheets": "folhas-de-calculo",
+  "folder-sync": "sincronizacao-de-pastas",
+  "projects": "projetos",
+  "boards": "quadros",
+  "board-sources": "fontes-dos-quadros",
   "installation": "instalacao",
   "api": "api",
   "connect": "ligar",
@@ -27,5 +42,6 @@
   "eu": "ue",
   "contact": "contacto",
   "terms": "termos",
-  "privacy": "privacidade"
+  "privacy": "privacidade",
+  "development": "development"
 }

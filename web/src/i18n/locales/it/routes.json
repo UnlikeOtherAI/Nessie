@@ -1,8 +1,17 @@
 {
   "sales": "vendite",
   "crm": "crm",
+  "clients": "casella-clienti",
+  "customer-channels": "canali-clienti",
+  "newsletters": "newsletter-moduli",
+  "outreach": "invii-massivi",
   "employees": "dipendenti",
   "browsers": "browser",
+  "shared-documents": "documenti-condivisi",
+  "agents": "agenti-ia",
+  "agent-conversations": "conversazioni-agente",
+  "agent-automations": "automazioni-agente",
+  "project-management": "gestione-progetti",
   "industries": "settori",
   "escape-rooms": "escape-room",
   "restaurants": "ristoranti",
@@ -18,6 +27,12 @@
   "charities": "enti-benefici",
   "site-agents": "agenti-sito",
   "docs": "documentazione",
+  "documents": "documenti",
+  "spreadsheets": "fogli-di-calcolo",
+  "folder-sync": "sincronizzazione-cartella",
+  "projects": "progetti",
+  "boards": "bacheche",
+  "board-sources": "fonti-bacheche",
   "installation": "installazione",
   "api": "api",
   "connect": "collega",
@@ -27,5 +42,6 @@
   "eu": "eu",
   "contact": "contatti",
   "terms": "termini",
-  "privacy": "privacy"
+  "privacy": "privacy",
+  "development": "development"
 }

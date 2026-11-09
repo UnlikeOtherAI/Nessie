@@ -1,8 +1,17 @@
 {
   "sales": "prodaja",
   "crm": "crm",
+  "clients": "klijenti",
+  "customer-channels": "kanali-za-klijente",
+  "newsletters": "newsletteri",
+  "outreach": "outreach",
   "employees": "zaposlenici",
   "browsers": "preglednici",
+  "shared-documents": "zajednicki-dokumenti",
+  "agents": "agenti",
+  "agent-conversations": "rad-s-agentom",
+  "agent-automations": "okidaci-i-automatizacije",
+  "project-management": "upravljanje-projektima",
   "industries": "djelatnosti",
   "escape-rooms": "escape-roomovi",
   "restaurants": "restorani",
@@ -18,6 +27,12 @@
   "charities": "humanitarne-organizacije",
   "site-agents": "agenti-na-stranici",
   "docs": "dokumentacija",
+  "documents": "dokumenti",
+  "spreadsheets": "tablice",
+  "folder-sync": "sinkronizacija",
+  "projects": "projekti",
+  "boards": "ploce",
+  "board-sources": "izvori-ploca",
   "installation": "instalacija",
   "api": "api",
   "connect": "povezivanje",
@@ -27,5 +42,6 @@
   "eu": "eu",
   "contact": "kontakt",
   "terms": "uvjeti",
-  "privacy": "privatnost"
+  "privacy": "privatnost",
+  "development": "development"
 }

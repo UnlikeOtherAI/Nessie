@@ -1,0 +1,44 @@
+import { useCopy } from '../i18n/catalog'
+import { linkTags } from '../i18n/link-tags'
+import { GuideFigure, GuideSection } from './guide-section'
+
+// /docs/projects: creating a project, its overview, people and visibility,
+// its Docs, conversations and dashboards, shortcuts, archiving and deleting.
+// Boards and tickets have their own guide (/docs/boards). The pictures are the
+// real admin rendered over demo data (admin/e2e/projects-docs).
+
+const media = '/media/projects'
+const tags = linkTags({ boards: '/docs/boards', development: '/docs/development' })
+
+export const ProjectsGuidePage = () => {
+  const copy = useCopy('projectsGuide')
+  const { figures } = copy
+  return (
+    <>
+      <GuideSection copy={copy.purpose} id="what-projects-are-for" tags={tags} />
+      <GuideSection copy={copy.where} id="where-to-find-them" tags={tags} />
+      <GuideSection copy={copy.before} id="before-you-start" tags={tags} />
+      <GuideSection copy={copy.create} id="create-a-project" tags={tags}>
+        <GuideFigure copy={figures.create} picture={{ height: 746, src: `${media}/create-project.webp`, width: 1000 }} />
+      </GuideSection>
+      <GuideSection copy={copy.overview} id="the-overview" tags={tags}>
+        <GuideFigure copy={figures.overview} picture={{ height: 1000, src: `${media}/overview.webp`, width: 1600 }} />
+      </GuideSection>
+      <GuideSection copy={copy.people} id="people-and-visibility" tags={tags} />
+      <GuideSection copy={copy.addPeople} id="add-or-remove-people" level={3} tags={tags}>
+        <GuideFigure copy={figures.people} picture={{ height: 700, src: `${media}/people.webp`, width: 1600 }} />
+      </GuideSection>
+      <GuideSection copy={copy.visibility} id="public-or-protected" level={3} tags={tags} />
+      <GuideSection copy={copy.agents} id="agents-in-a-project" tags={tags} />
+      <GuideSection copy={copy.docs} id="docs-conversations-and-dashboards" tags={tags} />
+      <GuideSection copy={copy.general} id="name-description-and-picture" tags={tags} />
+      <GuideSection copy={copy.shortcut} id="add-a-shortcut" tags={tags} />
+      <GuideSection copy={copy.archive} id="archive-a-project" tags={tags}>
+        <GuideFigure copy={figures.archive} picture={{ height: 552, src: `${media}/archive-project.webp`, width: 1000 }} />
+      </GuideSection>
+      <GuideSection copy={copy.delete} id="delete-a-project" tags={tags} />
+      <GuideSection copy={copy.words} id="what-the-words-mean" tags={tags} />
+      <GuideSection copy={copy.good} id="good-to-know" tags={tags} />
+    </>
+  )
+}

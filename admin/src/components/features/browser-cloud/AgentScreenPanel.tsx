@@ -32,6 +32,16 @@ const directSessionOf = (value: string | null): DirectBrowserSession | null =>
 type AgentScreenPanelProps = {
   allowCookieImport?: boolean
   embedded?: boolean
+  /**
+   * The conversation's miniature asked for this browser in full screen —
+   * opening it while the column is crowded out, or Take control, which also
+   * claims the controls once it is there.
+   */
+  fullscreenRequest?: { claim: boolean; sessionId: string } | null
+  /** The requested browser closed before it could be shown. */
+  onFullscreenRequestHandled?: () => void
+  /** Full screen covers the page, so the owner can hold the panel up for it. */
+  onFullscreenChange?: (fullscreen: boolean) => void
   /** The live session to watch. `null` is the honest, common case: idle. */
   sessionId: string | null
   onClose: () => void
@@ -64,6 +74,7 @@ type AgentScreenPanelProps = {
  */
 export const AgentScreenPanel = ({
   agent, sessionId, onClose, threadId, embedded = false, allowCookieImport = true,
+  fullscreenRequest = null, onFullscreenChange, onFullscreenRequestHandled,
 }: AgentScreenPanelProps) => {
   const { t } = useTranslation('browserCloud')
   // The reply thread stands immediately to this panel's left, and the handle
@@ -99,6 +110,10 @@ export const AgentScreenPanel = ({
   // set directly, because full screen with no session yet is an empty layer.
   const [awaitingSessionId, setAwaitingSessionId] = useState<string | null>(null)
   const [claimForPerson, setClaimForPerson] = useState(false)
+  // Take control pressed on the conversation's miniature: one claim, made
+  // once full screen is up, whoever's run the browser is in.
+  const [takeRequested, setTakeRequested] = useState(false)
+  const takeRequestHandled = useCallback(() => setTakeRequested(false), [])
   useEffect(() => {
     if (awaitingSessionId !== null && sessionId === awaitingSessionId) {
       setFullscreen(true)
@@ -106,6 +121,16 @@ export const AgentScreenPanel = ({
       setAwaitingSessionId(null)
     }
   }, [awaitingSessionId, sessionId])
+  // The miniature's request is applied once its session is the one on screen,
+  // as a resume is; a request for a browser that has since closed is dropped.
+  // The owner retires the request once full screen is up (`onFullscreenChange`).
+  useEffect(() => {
+    if (!fullscreenRequest) return
+    if (fullscreenRequest.sessionId === sessionId) {
+      setFullscreen(true)
+      if (fullscreenRequest.claim) setTakeRequested(true)
+    } else if (sessionId === null) onFullscreenRequestHandled?.()
+  }, [fullscreenRequest, onFullscreenRequestHandled, sessionId])
   // A sign-in card's "Open computer" lands here: the agent's browser comes
   // back without a second press, and the same intent opens and claims it.
   const handoff = useBrowserHandoff({
@@ -165,6 +190,10 @@ export const AgentScreenPanel = ({
     onClose: exitFullscreen,
     open: fullscreen,
   })
+  useEffect(() => {
+    onFullscreenChange?.(overlay.mounted)
+  }, [onFullscreenChange, overlay.mounted])
+  useEffect(() => () => onFullscreenChange?.(false), [onFullscreenChange])
   const finishHandover = () => {
     setClaimForPerson(false)
     overlay.requestClose()
@@ -220,6 +249,8 @@ export const AgentScreenPanel = ({
             <AgentScreenViewer
               agent={agent}
               claimOnLive={claimForPerson}
+              onTakeRequestHandled={takeRequestHandled}
+              takeRequested={takeRequested}
               control={control}
               doneLabel={handBackLabel}
               onDone={finishHandover}

@@ -1,8 +1,17 @@
 {
   "sales": "bejgh",
   "crm": "crm",
+  "clients": "klijenti",
+  "customer-channels": "kanali-tal-klijenti",
+  "newsletters": "bullettini",
+  "outreach": "kuntatt-bil-medda",
   "employees": "impjegati",
   "browsers": "browsers",
+  "shared-documents": "dokumenti-kondivizi",
+  "agents": "agenti",
+  "agent-conversations": "konversazzjonijiet-ta-agenti",
+  "agent-automations": "awtomazzjoni-ta-agenti",
+  "project-management": "gestjoni-tal-progetti",
   "industries": "industriji",
   "escape-rooms": "kmamar-tal-harba",
   "restaurants": "ristoranti",
@@ -18,6 +27,12 @@
   "charities": "ghaqdiet-karitattivi",
   "site-agents": "agenti-tas-sit",
   "docs": "dokumenti",
+  "documents": "dokumenti-tat-tim",
+  "spreadsheets": "fuljetti",
+  "folder-sync": "sinkronizzazzjoni-tad-dokumenti",
+  "projects": "progetti",
+  "boards": "bordijiet",
+  "board-sources": "sorsi-konnessi",
   "installation": "installazzjoni",
   "api": "api",
   "connect": "konnettja",
@@ -27,5 +42,6 @@
   "eu": "ue",
   "contact": "kuntatt",
   "terms": "termini",
-  "privacy": "privatezza"
+  "privacy": "privatezza",
+  "development": "development"
 }

@@ -1,0 +1,48 @@
+import { useCopy } from '../i18n/catalog'
+import { linkTags } from '../i18n/link-tags'
+import { agentMedia, Narrow, RichItems, RichSteps } from './agent-docs'
+import { DocFigure } from './doc-media'
+
+// /docs/agent-automations: what wakes an agent without anybody asking — the
+// trigger types in the editor (admin triggers catalog), scheduling from a
+// conversation (docs/standards/personal-assistant-tools.md → "Exact scheduled
+// messages for every agent"), and running, pausing and reauthorising.
+
+const tags = linkTags({ conversations: '/docs/agent-conversations' })
+
+export const AgentAutomationsPage = () => {
+  const copy = useCopy('agentAutomations')
+  return (
+    <>
+      <p>{copy.intro}</p>
+
+      <h2 id="where">{copy.where.title}</h2>
+      <RichItems items={copy.where.items} />
+
+      <h2 id="before">{copy.before.title}</h2>
+      <RichItems items={copy.before.items} />
+
+      <h2 id="types">{copy.types.title}</h2>
+      <RichItems items={copy.types.items} />
+
+      <h2 id="schedule">{copy.schedule.title}</h2>
+      <RichSteps items={copy.schedule.steps} />
+      <Narrow width={agentMedia.schedule.width}>
+        <DocFigure alt={copy.schedule.figureAlt} caption={copy.schedule.figureCaption} {...agentMedia.schedule} />
+      </Narrow>
+      <p>{copy.schedule.instructions}</p>
+
+      <h2 id="from-a-conversation">{copy.chat.title}</h2>
+      <RichItems items={copy.chat.items} />
+
+      <h2 id="manage">{copy.manage.title}</h2>
+      <RichItems items={copy.manage.items} />
+
+      <h2 id="words">{copy.words.title}</h2>
+      <RichItems items={copy.words.items} />
+
+      <h2 id="good-to-know">{copy.good.title}</h2>
+      <RichItems items={copy.good.items} tags={tags} />
+    </>
+  )
+}

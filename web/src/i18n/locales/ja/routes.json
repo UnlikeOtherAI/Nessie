@@ -1,8 +1,17 @@
 {
   "sales": "営業",
   "crm": "crm",
+  "clients": "顧客",
+  "customer-channels": "顧客-チャネル",
+  "newsletters": "ニュースレター",
+  "outreach": "アウトリーチ",
   "employees": "社員",
   "browsers": "ブラウザ",
+  "shared-documents": "共有ドキュメント",
+  "agents": "エージェント",
+  "agent-conversations": "エージェント-会話",
+  "agent-automations": "エージェント-自動化",
+  "project-management": "プロジェクト管理",
   "industries": "業種",
   "escape-rooms": "脱出ゲーム",
   "restaurants": "飲食店",
@@ -18,6 +27,12 @@
   "charities": "非営利団体",
   "site-agents": "サイトエージェント",
   "docs": "ドキュメント",
+  "documents": "文書",
+  "spreadsheets": "スプレッドシート",
+  "folder-sync": "フォルダー同期",
+  "projects": "プロジェクト",
+  "boards": "ボード",
+  "board-sources": "接続ソース",
   "installation": "インストール",
   "api": "api",
   "connect": "接続",
@@ -27,5 +42,6 @@
   "eu": "欧州",
   "contact": "問い合わせ",
   "terms": "利用規約",
-  "privacy": "プライバシー"
+  "privacy": "プライバシー",
+  "development": "development"
 }

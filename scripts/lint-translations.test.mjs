@@ -238,9 +238,11 @@ test('pins generic Windows release assets to en-US and validates every MSI cultu
   assert.match(desktopCi, /wix msi validate \$package\.FullName/);
 });
 
-async function webFixture(t, catalogs) {
-  const root = await mkdtemp(join(tmpdir(), 'nessie-web-i18n-'));
-  t.after(() => rm(root, { recursive: true, force: true }));
+async function webFixture(t, catalogs, englishOnly = []) {
+  const base = await mkdtemp(join(tmpdir(), 'nessie-web-i18n-'));
+  t.after(() => rm(base, { recursive: true, force: true }));
+  await writeFile(join(base, 'english-only.json'), JSON.stringify({ namespaces: englishOnly }));
+  const root = join(base, 'locales');
   for (const [code, files] of Object.entries(catalogs)) {
     await mkdir(join(root, code), { recursive: true });
     for (const [file, value] of Object.entries(files)) await writeFile(join(root, code, file), JSON.stringify(value));
@@ -301,6 +303,18 @@ test('flags English left in a website translation only in the advanced audit, ne
   const advanced = await checkWebCatalogs(root, ['en-gb', 'en-us', 'fr'], { advanced: true });
   assert.ok(advanced.includes('web/fr/common.json: list[0] is still the English sentence'));
   assert.ok(!advanced.some((error) => error.startsWith('web/en-us/')));
+});
+
+test('keeps English-only website catalogs in British English alone', async (t) => {
+  const guide = { 'guide.json': { intro: 'Watch the agent work.' } };
+  const accepted = await webFixture(t, { 'en-gb': { ...webSource, ...guide }, cs: { 'common.json': { title: 'Viz <link>zásady</link>, {{name}}', list: ['Jeden', 'Dva'] }, 'routes.json': { sales: 'prodej', docs: 'dokumentace' } } }, ['guide']);
+  assert.deepEqual(await checkWebCatalogs(accepted, ['en-gb', 'cs']), []);
+
+  const translated = await webFixture(t, { 'en-gb': { ...webSource, ...guide }, de: { ...webSource, 'guide.json': { intro: 'Sieh zu.' } } }, ['guide', 'missing']);
+  assert.deepEqual(await checkWebCatalogs(translated, ['en-gb', 'de']), [
+    'web/en-gb: english-only.json names missing.json, which does not exist',
+    'web/de/guide.json: written in English only; delete this translation',
+  ]);
 });
 
 test('reads the website language list from its registry', async () => {

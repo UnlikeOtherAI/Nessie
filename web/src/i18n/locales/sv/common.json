@@ -36,7 +36,7 @@
         },
         "crm": {
           "label": "CRM och kundkanaler",
-          "summary": "Telefonnummer, WhatsApp, sms, delade brevlådor, nyhetsbrev, sociala medier."
+          "summary": "Webbplatschatt, sms, delade postlådor, nyhetsbrev, sociala medier."
         },
         "employees": {
           "label": "Digitala medarbetare",
@@ -45,6 +45,22 @@
         "browsers": {
           "label": "Agenter med webbläsare",
           "summary": "Logga in på ett konto en gång; agenterna arbetar på vilken webbplats som helst, med eller utan koppling."
+        },
+        "sharedDocuments": {
+          "label": "Delade dokument",
+          "summary": "Dokument, kalkylblad och filer som personer och agenter arbetar i tillsammans."
+        },
+        "development": {
+          "label": "Mjukvaruutveckling",
+          "summary": "En CTO-agent skriver ärendena och bygger dem på era egna datorer."
+        },
+        "agents": {
+          "label": "AI-agenter",
+          "summary": "Beskriv en agent i en konversation och behåll kontrollen medan den arbetar."
+        },
+        "projectManagement": {
+          "label": "Projektledning",
+          "summary": "Tavlor och ärenden där människor och agenter arbetar sida vid sida."
         },
         "industries": {
           "label": "Branscher",
@@ -95,14 +111,14 @@
       "crm": "CRM och kundkanaler",
       "employees": "Digitala medarbetare",
       "browsers": "Agenter med webbläsare",
+      "sharedDocuments": "Delade dokument",
+      "development": "Mjukvaruutveckling",
+      "agents": "AI-agenter",
+      "projectManagement": "Projektledning",
       "industries": "Branscher"
     },
     "documentation": {
-      "title": "Dokumentation",
-      "installation": "Installation",
-      "api": "API",
-      "mcp": "MCP",
-      "executors": "Nessie Computer"
+      "title": "Dokumentation"
     },
     "why": {
       "title": "Varför Nessie",
@@ -114,64 +130,11 @@
     "cookiePreferences": "Cookieinställningar",
     "copyright": "© {{year}} UnlikeOtherAI."
   },
-  "docs": {
-    "sidebar": "Dokumentation"
-  },
   "pages": {
-    "sales": {
-      "navLabel": "Säljavdelning",
-      "title": "Din säljavdelning, där agenter gör grovjobbet",
-      "summary": "Agenterna tar fram kundlistorna, sköter första kontakten och varje uppföljning. Dina säljare pratar med de varma kontakterna."
-    },
-    "crm": {
-      "navLabel": "CRM och kundkanaler",
-      "title": "CRM, telefonnummer och alla kundkanaler",
-      "summary": "Ett CRM för människor och agenter, med telefonnummer, WhatsApp, sms, delade brevlådor, nyhetsbrev och sociala medier."
-    },
-    "employees": {
-      "navLabel": "Digitala medarbetare",
-      "title": "Digitala medarbetare, inuti din egen programvara",
-      "summary": "En kodsnutt placerar en Nessie-agent i webbappen eller adminpanelen som ditt team redan använder."
-    },
-    "browsers": {
-      "navLabel": "Agenter med webbläsare",
-      "title": "Agenter som använder en webbläsare som alla andra",
-      "summary": "Logga in på ett konto en gång, så arbetar agenterna på vilken webbplats ditt företag använder, med eller utan koppling."
-    },
     "siteAgents": {
       "navLabel": "Installation av webbplatsagent",
       "title": "Site Agent Toolbox",
       "summary": "Så installeras en digital medarbetare: ursprunget, skriptet, vad den får göra och vem som betalar för dess AI-användning."
-    },
-    "installation": {
-      "navLabel": "Installation",
-      "title": "Installera Nessie",
-      "summary": "Kör Nessie på den infrastruktur du väljer, från en enda maskin till en hanterad molntjänst."
-    },
-    "api": {
-      "navLabel": "API",
-      "title": "API",
-      "summary": "HTTP-API:et bakom varje Nessie-klient och hur du autentiserar mot det."
-    },
-    "connect": {
-      "navLabel": "Anslut ChatGPT och Claude",
-      "title": "Anslut ChatGPT, Claude och andra AI-appar",
-      "summary": "Lägg till Nessie i ChatGPT, Claude, Claude Code eller valfri MCP-klient och välj vad den får göra åt dig."
-    },
-    "mcp": {
-      "navLabel": "MCP",
-      "title": "MCP och kopplade verktyg",
-      "summary": "Koppla Nessie till MCP-servrar och para ihop en extern agent så att den kan arbeta i Nessie åt dig."
-    },
-    "executors": {
-      "navLabel": "Nessie Computer",
-      "title": "Nessie Computer",
-      "summary": "Ge en agent en riktig dator att arbeta på, med Linux, macOS eller Windows."
-    },
-    "executorSetup": {
-      "navLabel": "Installera Nessie Computer",
-      "title": "Konfigurera Nessie Computer",
-      "summary": "Installera, para ihop och hantera en dator som fungerar med Nessie-agenter."
     },
     "eu": {
       "navLabel": "Byggt i EU och datalagring",

@@ -1,8 +1,17 @@
 {
   "sales": "shitjet",
   "crm": "crm",
+  "clients": "klientet",
+  "customer-channels": "kanalet-e-klienteve",
+  "newsletters": "buletinet",
+  "outreach": "kontaktim-masiv",
   "employees": "punonjesit",
   "browsers": "shfletuesit",
+  "shared-documents": "dokumentet-e-perbashkete",
+  "agents": "agjente-ai",
+  "agent-conversations": "puna-me-agjentin",
+  "agent-automations": "shkaktaret-dhe-automatizimet",
+  "project-management": "menaxhimi-i-projekteve",
   "industries": "industrite",
   "escape-rooms": "dhoma-arratisjes",
   "restaurants": "restorantet",
@@ -18,6 +27,12 @@
   "charities": "organizatat-bamirese",
   "site-agents": "agjentet-e-faqes",
   "docs": "dokumentacioni",
+  "documents": "dokumentet",
+  "spreadsheets": "fletet-e-llogaritjes",
+  "folder-sync": "sinkronizimi-i-dosjeve",
+  "projects": "projektet",
+  "boards": "tabelat",
+  "board-sources": "burimet-e-lidhura",
   "installation": "instalimi",
   "api": "api",
   "connect": "lidhja",
@@ -27,5 +42,6 @@
   "eu": "eu",
   "contact": "kontakti",
   "terms": "kushtet",
-  "privacy": "privatesia"
+  "privacy": "privatesia",
+  "development": "development"
 }

@@ -50,7 +50,7 @@ looks optional and is not.
 ### The product's own hosts carry a stanza
 
 Every site block for a one-label hostname of ours — `nessie.works, www`, `app`,
-`api` — carries:
+`api`, `docs` — carries:
 
 ```caddyfile
 api.nessie.works {
@@ -66,6 +66,23 @@ api.nessie.works {
 2026-09-06 outage. With only `tls force_automate` they survive the reload and
 fail at Caddy's next restart. The standard has the measurements under
 "The product's own hosts must carry `tls force_automate { key_type p256 }`".
+
+### docs.nessie.works redirects to the website's docs
+
+`docs` is a product label (`PRODUCT_RESERVED_LABELS`), so it is never a
+tenant. Its block carries the stanza and sends every path to the docs home and
+pages on the public website:
+
+```caddyfile
+docs.nessie.works {
+	tls force_automate {
+		key_type p256
+	}
+	@home path /
+	redir @home https://nessie.works/docs permanent
+	redir https://nessie.works/docs{uri} permanent
+}
+```
 
 ### Organisations and teams are two wildcard blocks
 
@@ -137,7 +154,7 @@ Check the product's own hosts first, straight after the reload, and put the
 backup back if any of them fails:
 
 ```bash
-for h in api.nessie.works app.nessie.works www.nessie.works nessie.works; do
+for h in api.nessie.works app.nessie.works www.nessie.works nessie.works docs.nessie.works; do
   curl -sS -o /dev/null -w "$h %{http_code}\n" --max-time 10 "https://$h/"
 done
 ```

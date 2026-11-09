@@ -36,7 +36,7 @@
         },
         "crm": {
           "label": "CRM i kanali sa kupcima",
-          "summary": "Telefonski brojevi, WhatsApp, SMS, zajednička poštanska sandučad, newsletteri, društvene mreže."
+          "summary": "Razgovori na sajtu, tekstualne poruke, deljena poštanska sandučad, bilteni, društvene mreže."
         },
         "employees": {
           "label": "Digitalni zaposleni",
@@ -45,6 +45,22 @@
         "browsers": {
           "label": "Agenti sa pregledačima",
           "summary": "Jednom prijavite nalog; agenti rade na svakom sajtu, bilo da ima konektor ili ne."
+        },
+        "sharedDocuments": {
+          "label": "Zajednički dokumenti",
+          "summary": "Dokumenti, tabele i fajlovi u kojima zajedno rade ljudi i agenti."
+        },
+        "development": {
+          "label": "Razvoj softvera",
+          "summary": "CTO agent piše zadatke i izrađuje ih na vašim sopstvenim računarima."
+        },
+        "agents": {
+          "label": "AI agenti",
+          "summary": "Opišite agenta u razgovoru; ostanite glavni dok radi."
+        },
+        "projectManagement": {
+          "label": "Upravljanje projektima",
+          "summary": "Table i zadaci na kojima ljudi i agenti rade jedni pored drugih."
         },
         "industries": {
           "label": "Delatnosti",
@@ -95,14 +111,14 @@
       "crm": "CRM i kanali sa kupcima",
       "employees": "Digitalni zaposleni",
       "browsers": "Agenti sa pregledačima",
+      "sharedDocuments": "Zajednički dokumenti",
+      "development": "Razvoj softvera",
+      "agents": "AI agenti",
+      "projectManagement": "Upravljanje projektima",
       "industries": "Delatnosti"
     },
     "documentation": {
-      "title": "Dokumentacija",
-      "installation": "Instalacija",
-      "api": "API",
-      "mcp": "MCP",
-      "executors": "Nessie Computer"
+      "title": "Dokumentacija"
     },
     "why": {
       "title": "Zašto Nessie",
@@ -114,64 +130,11 @@
     "cookiePreferences": "Podešavanja kolačića",
     "copyright": "© {{year}} UnlikeOtherAI."
   },
-  "docs": {
-    "sidebar": "Dokumentacija"
-  },
   "pages": {
-    "sales": {
-      "navLabel": "Prodajno odeljenje",
-      "title": "Vaše prodajno odeljenje, sa agentima koji obavljaju pripremni posao",
-      "summary": "Agenti pripremaju liste kontakata, prvi kontakt i svako praćenje. Vaši prodavci razgovaraju sa toplim kontaktima."
-    },
-    "crm": {
-      "navLabel": "CRM i kanali sa kupcima",
-      "title": "CRM, telefonski brojevi i svi kanali sa kupcima",
-      "summary": "Jedan CRM za ljude i agente, sa telefonskim brojevima, WhatsApp-om, SMS-om, zajedničkim poštanskim sandučadima, newsletterima i društvenim mrežama."
-    },
-    "employees": {
-      "navLabel": "Digitalni zaposleni",
-      "title": "Digitalni zaposleni, unutar vašeg sopstvenog softvera",
-      "summary": "Jedan isečak koda stavlja Nessie agenta unutar veb aplikacije ili administratorskog panela koji vaš tim već koristi."
-    },
-    "browsers": {
-      "navLabel": "Agenti sa pregledačima",
-      "title": "Agenti koji koriste pregledač kao i svako drugi",
-      "summary": "Jednom prijavite nalog, a agenti rade na svakom sajtu koji vaša firma koristi, bilo da ima konektor ili ne."
-    },
     "siteAgents": {
       "navLabel": "Podešavanje agenta za sajt",
       "title": "Site Agent Toolbox",
       "summary": "Kako se instalira digitalni zaposleni: dozvoljeni domen, skripta, šta sme da radi i ko plaća njegovu upotrebu AI-ja."
-    },
-    "installation": {
-      "navLabel": "Instalacija",
-      "title": "Instaliranje Nessie-ja",
-      "summary": "Pokrenite Nessie na infrastrukturi koju birate, od jedne mašine do upravljanog oblaka."
-    },
-    "api": {
-      "navLabel": "API",
-      "title": "API",
-      "summary": "HTTP API iza svakog Nessie klijenta i način na koji se autentifikujete prema njemu."
-    },
-    "connect": {
-      "navLabel": "Povežite ChatGPT i Claude",
-      "title": "Povežite ChatGPT, Claude i druge AI aplikacije",
-      "summary": "Dodajte Nessie u ChatGPT, Claude, Claude Code ili bilo koji MCP klijent i izaberite šta sme da radi u vaše ime."
-    },
-    "mcp": {
-      "navLabel": "MCP",
-      "title": "MCP i povezani alati",
-      "summary": "Povežite Nessie sa MCP serverima i uparite spoljašnjeg agenta da radi u Nessie-ju u vaše ime."
-    },
-    "executors": {
-      "navLabel": "Nessie Computer",
-      "title": "Nessie Computer",
-      "summary": "Dajte agentu pravi računar na kome će raditi — na Linuxu, macOS-u ili Windowsu."
-    },
-    "executorSetup": {
-      "navLabel": "Instalirajte Nessie Computer",
-      "title": "Podesite Nessie Computer",
-      "summary": "Instalirajte, uparite i upravljajte računarom koji radi sa Nessie agentima."
     },
     "eu": {
       "navLabel": "Napravljeno u EU i lokacija podataka",

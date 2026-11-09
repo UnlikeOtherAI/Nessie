@@ -1,8 +1,17 @@
 {
   "sales": "영업",
   "crm": "crm",
+  "clients": "고객",
+  "customer-channels": "고객-채널",
+  "newsletters": "뉴스레터",
+  "outreach": "아웃리치",
   "employees": "직원",
   "browsers": "브라우저",
+  "shared-documents": "공유-문서",
+  "agents": "에이전트",
+  "agent-conversations": "에이전트-대화",
+  "agent-automations": "에이전트-자동화",
+  "project-management": "프로젝트-관리",
   "industries": "업종",
   "escape-rooms": "방탈출",
   "restaurants": "음식점",
@@ -18,6 +27,12 @@
   "charities": "비영리",
   "site-agents": "사이트-에이전트",
   "docs": "문서",
+  "documents": "문서-보관함",
+  "spreadsheets": "스프레드시트",
+  "folder-sync": "폴더-동기화",
+  "projects": "프로젝트",
+  "boards": "보드",
+  "board-sources": "연결된-소스",
   "installation": "설치",
   "api": "api",
   "connect": "연결",
@@ -27,5 +42,6 @@
   "eu": "eu",
   "contact": "문의",
   "terms": "약관",
-  "privacy": "개인정보"
+  "privacy": "개인정보",
+  "development": "development"
 }

@@ -20,6 +20,25 @@ export const CanonicalPath = ({ children, path }: { children: ReactNode; path: s
   <CanonicalPathContext.Provider value={path}>{children}</CanonicalPathContext.Provider>
 )
 
+/**
+ * The language a subtree's words are read in, when it differs from the
+ * page's. The docs and the Solutions articles are written in English only
+ * (`english-only.json`); under `/cs` they keep the Czech header, footer and
+ * addresses, and their own words — demos included — come from British English.
+ */
+const CopyLocaleContext = createContext<LocaleCode | null>(null)
+
+/** Everything inside reads British English copy; links keep the reader's language. */
+export const EnglishCopy = ({ children }: { children: ReactNode }) => (
+  <CopyLocaleContext.Provider value={DEFAULT_LOCALE}>{children}</CopyLocaleContext.Provider>
+)
+
 export const useLocale = (): Locale => useContext(LocaleContext)
+
+/** The language `useCopy` reads: the page's, unless an `EnglishCopy` says otherwise. */
+export const useCopyLocale = (): LocaleCode => {
+  const page = useContext(LocaleContext)
+  return useContext(CopyLocaleContext) ?? page.code
+}
 
 export const useCanonicalPath = (): string | null => useContext(CanonicalPathContext)

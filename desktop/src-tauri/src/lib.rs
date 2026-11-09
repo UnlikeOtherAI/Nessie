@@ -5,12 +5,14 @@ use tauri::WebviewWindowBuilder;
 
 #[cfg(feature = "direct-updater")]
 mod direct_updater;
+mod browser_window;
 mod document_window;
 mod executor_companion;
 #[cfg(any(target_os = "macos", windows))]
 mod kelpie;
 mod local_inference;
 mod native_i18n;
+mod owned_window;
 mod shell;
 #[cfg(windows)]
 mod window_icons;
@@ -108,6 +110,7 @@ pub fn run() {
             kelpie::desktop_kelpie,
             shell::desktop_set_badge,
             shell::desktop_set_chrome,
+            browser_window::desktop_open_browser_window,
             document_window::desktop_open_document_window,
             #[cfg(feature = "direct-updater")]
             direct_updater::desktop_direct_update_check,
@@ -334,6 +337,27 @@ mod tests {
                 label.starts_with(document_glob.trim_end_matches('*')),
                 "the shell builds `{label}`, which `{document_glob}` does not cover",
             );
+        }
+    }
+
+    /// A popped-out browser wears the same frame, so on Windows and Linux its
+    /// lights are only reachable inside the capability that grants them.
+    #[test]
+    fn browser_windows_are_inside_the_capability_that_grants_that_frame() {
+        let label = super::browser_window::browser_window_label("9f8c1d2e-4b5a-4c6d-8e9f-0a1b2c3d4e5f")
+            .expect("a session id must produce a label");
+        for capabilities in [
+            DEFAULT_DESKTOP_CAPABILITIES,
+            DEVELOPMENT_DESKTOP_CAPABILITIES,
+        ] {
+            let windows: serde_json::Value = serde_json::from_str(capabilities).unwrap();
+            let covered = windows["windows"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter_map(serde_json::Value::as_str)
+                .any(|glob| glob.ends_with('*') && label.starts_with(glob.trim_end_matches('*')));
+            assert!(covered, "the shell builds `{label}`, which no capability glob covers");
         }
     }
 

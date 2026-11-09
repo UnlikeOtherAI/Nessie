@@ -1,8 +1,17 @@
 {
   "sales": "pardosana",
   "crm": "crm",
+  "clients": "klienti",
+  "customer-channels": "klientu-kanali",
+  "newsletters": "jaunumi",
+  "outreach": "izsutijumi",
   "employees": "darbinieki",
   "browsers": "parlukprogrammas",
+  "shared-documents": "kopigie-dokumenti",
+  "agents": "agenti",
+  "agent-conversations": "agentu-sarunas",
+  "agent-automations": "agentu-automatizacija",
+  "project-management": "projektu-vadiba",
   "industries": "nozares",
   "escape-rooms": "izbegsanas-istabas",
   "restaurants": "restorani",
@@ -18,6 +27,12 @@
   "charities": "labdariba",
   "site-agents": "vietnu-agenti",
   "docs": "dokumentacija",
+  "documents": "dokumenti",
+  "spreadsheets": "izklajlapas",
+  "folder-sync": "mapju-sinhronizacija",
+  "projects": "projekti",
+  "boards": "deli",
+  "board-sources": "pievienotie-avoti",
   "installation": "uzstadisana",
   "api": "api",
   "connect": "savienot",
@@ -27,5 +42,6 @@
   "eu": "es",
   "contact": "kontakti",
   "terms": "noteikumi",
-  "privacy": "privatums"
+  "privacy": "privatums",
+  "development": "development"
 }
