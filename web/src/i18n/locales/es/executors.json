@@ -4,32 +4,38 @@
     "agentHasNoComputer": "Un agente en Nessie no tiene ordenador. Puede leer lo que hay en Nessie, hablar con personas y llamar a herramientas conectadas por red, pero no puede abrir un archivo de un portátil, ejecutar un comando ni ver una página que solo existe detrás del inicio de sesión de alguien. Nessie Computer es la forma de darle una máquina en la que trabajar.",
     "daemon": "Nessie Computer es una pequeña aplicación que instalas en un ordenador que controlas. Se conecta hacia fuera con tu instancia de Nessie, demuestra qué máquina es con una clave que nunca sale del equipo y, a continuación, ofrece un conjunto fijo y con nombre de operaciones, y nada más. El trabajo llega como comandos firmados individuales; los resultados vuelven como recibos estructurados y acotados. La máquina nunca acepta una conexión entrante desde Nessie.",
     "isNot": "Conviene ser precisos sobre lo que Nessie Computer <strong>no</strong> es, porque la mayoría de las herramientas de acceso remoto son una de estas cosas y Nessie Computer deliberadamente no es ninguna. No hay SSH, ni shell remota general, ni enganche a un multiplexor de terminal que ya tengas abierto, ni entrada desde la nube, ni proxy general de red local. No es un servidor MCP, ni un contenedor, ni un entorno de ejecución en la nube: Nessie ya tiene eso, y es otra cosa. Un ordenador es un punto final con capacidades y una lista cerrada de operaciones, y esa lista es toda su superficie.",
+    "development": "Para dar trabajo de programación a un ordenador —tickets que recoge un agente y sesiones de Claude Code y Codex que sigues y respondes en Dev—, consulta <development>Desarrollo</development>.",
     "owner": {
-      "heading": "A quién pertenece un ordenador",
-      "intro": "Cada ordenador se conecta con exactamente un ámbito, y ese ámbito no se puede cambiar después. Decide quién puede usar el ordenador y quién puede gestionarlo.",
+      "heading": "Quién puede usar un ordenador",
+      "intro": "Un ordenador pertenece a la persona que lo conectó y, al principio, solo a ella. Ella —o quien nombre administrador— decide en la pestaña <strong>Personas</strong> del ordenador quién más puede usarlo, y en la pestaña <strong>Agentes</strong>, qué agentes.",
       "headers": {
-        "scope": "Ámbito",
-        "invoke": "Quién puede invocarlo",
-        "manage": "Quién gestiona el acceso"
+        "scope": "Quién",
+        "invoke": "Qué puede hacer",
+        "manage": "Cómo lo consigue"
       },
       "rows": [
         {
-          "scope": "Privado",
-          "invoke": "La persona que hace la solicitud y el agente invocado exacto deben estar <em>ambos</em> nombrados como asignados. Uno solo no basta.",
-          "manage": "Un administrador humano asignado. Los agentes solo pueden usar un ordenador privado, nunca gestionarlo."
+          "scope": "Propietario",
+          "invoke": "Lo usa, lo gestiona y responde y cierra sus sesiones de programación. Cada sesión en él se ejecuta como esta persona.",
+          "manage": "Conectando el ordenador. La propiedad no pasa a nadie más."
         },
         {
-          "scope": "Proyecto",
-          "invoke": "Una persona con derecho a ese proyecto exacto, y solo desde una ejecución dentro de ese proyecto.",
-          "manage": "Un gestor de la organización, o un propietario o administrador del proyecto."
+          "scope": "Una persona con nombre",
+          "invoke": "<strong>Puede usar</strong>: arranca cualquier agente permitido en él, para su propio trabajo. <strong>Administrador</strong>: además gestiona sus agentes, su uso compartido y su ciclo de vida.",
+          "manage": "<strong>Añadir personas</strong> en la pestaña Personas."
         },
         {
-          "scope": "Organización",
-          "invoke": "Una persona con derecho de organización.",
-          "manage": "Un gestor de la organización."
+          "scope": "Un proyecto",
+          "invoke": "Sus miembros lo usan para el trabajo de ese proyecto.",
+          "manage": "<strong>Añadir un proyecto</strong> en la pestaña Personas."
+        },
+        {
+          "scope": "Todo el equipo",
+          "invoke": "Todo el equipo, ahora o más adelante, puede usarlo.",
+          "manage": "El interruptor <strong>Todo el equipo</strong> en la pestaña Personas."
         }
       ],
-      "lastAdmin": "Un ordenador privado debe tener siempre al menos un administrador humano activo. Quitar directamente al último falla; si una transacción de baja dejaría a ninguno, el ordenador deja de aceptar trabajo nuevo, termina lo que tiene y se desconecta solo. Un propietario de la organización tiene una vía de emergencia (break-glass), solo para revocar, que pone fin a un ordenador que no gestiona de otro modo, sin mostrarle su lista privada de personas, sus sesiones ni su contenido. El acceso privado nunca se transfiere en silencio a otra persona."
+      "lastAdmin": "Compartirlo con un proyecto o con todo el equipo también permite a los administradores del equipo gestionar el ordenador. Ser propietario de la organización no da por sí solo acceso al ordenador personal de nadie, y un ordenador conectado a un equipo nunca aparece en otro. Usar un ordenador no abre las conversaciones de otras personas en él."
     }
   },
   "operations": {
@@ -73,7 +79,7 @@
     "descriptor": {
       "heading": "El descriptor es la declaración firmada de la máquina sobre sí misma",
       "claim": "Un ordenador conectado publica un <strong>descriptor</strong>: una declaración firmada y revisada de forma monótona, solo con hechos estructurales — qué esquemas de operación soporta, sus límites de recursos y de red, su plataforma y un resumen de su política local. No contiene rutas del host y no crea autoridad en la nube.",
-      "review": "Una nueva revisión nunca se activa al llegar. Se guarda como pendiente de revisión, y una persona con derecho debe verla y confirmarla antes de que pueda afectar a lo que está disponible. Eso evita que una actualización de capacidades conceda poder en silencio: una operación recién anunciada empieza denegada.",
+      "review": "Una revisión firmada correctamente se aplica en cuanto llega; no hay un paso de revisión aparte. Lo que ofrece el ordenador lo siguen decidiendo sus propios ajustes locales, y las revisiones solo avanzan, así que una declaración más antigua no puede reproducirse.",
       "signature": "Sé claro sobre lo que demuestra la firma. Un descriptor firmado con la clave de un ordenador conectado demuestra que esa clave hizo la afirmación. No demuestra que el host no esté comprometido, y la interfaz debe decirlo."
     },
     "dispatch": {
@@ -157,11 +163,11 @@
     },
     "grants": {
       "heading": "Qué concede un operador y cómo lo retira",
-      "exact": "El permiso para usar un ordenador no es un interruptor. Un agente solo puede invocar una operación si tiene una concesión para ese <em>mismo</em> ordenador y esa <em>misma</em> operación, <em>y</em> la política lógica ordinaria de herramientas lo permite, <em>y</em> el ámbito de la ejecución coincide, <em>y</em> la política local de la máquina lo permite. Conceder una operación a un ordenador, por tanto, no autoriza nada en otro, y una actualización de capacidades no puede ampliar nada, porque las operaciones nuevas llegan denegadas.",
+      "exact": "El permiso para usar un ordenador no es un solo interruptor. Un agente solo puede invocar una operación cuando tiene un permiso para <em>exactamente</em> ese ordenador y <em>exactamente</em> esa operación, <em>y</em> la política lógica normal de herramientas lo permite, <em>y</em> el ámbito de la ejecución coincide, <em>y</em> la política local de la máquina lo autoriza. Por tanto, permitir una operación en un ordenador no autoriza nada en otro, y nada llega más lejos de lo que el propietario de la máquina permite en ella.",
       "immediate": "El acceso de los agentes y el compartir surten efecto al instante en la propia página, sin continuación de aprobación, petición de contraseña ni paso de nueva autenticación. En la pestaña <strong>Agentes</strong> del ordenador, un gestor activa o desactiva directamente el acceso de un agente a la máquina; en <strong>People</strong> da a una persona Can use o Admin, o amplía el uso a un proyecto o a todos en el equipo actual, del mismo modo. Solo en tu propia conversación con el asistente — nunca en un canal compartido, en un trabajo programado ni en la ejecución de otro agente — el asistente puede preparar en su lugar un cambio de acceso de agente o de asignación, que publica una tarjeta de confirmación en esa conversación; no cambia nada hasta que pulses Allow access en ella, y el texto del chat nunca es una confirmación.",
-      "password": "Tres cambios siguen exigiendo que vuelvas a introducir tu contraseña actual en el momento de confirmar: activar una revisión de descriptor; una asignación preparada por el asistente que da a una persona, y no a un agente, la máquina; y una política permanente que permite a los compañeros iniciar comandos en ella como su propietario, la política de trabajo desatendido en tickets. Desconectar o eliminar una máquina deliberadamente no pide ninguna de las dos cosas, porque un interruptor de emergencia nunca debe ser más difícil de alcanzar que aquello que detiene. La promoción de un borrador revisado siempre lo pide. El registro de auditoría recoge por separado a la persona que actúa y la intervención del asistente.",
+      "password": "Dos cambios siguen exigiendo que vuelvas a escribir tu contraseña actual al confirmar: una asignación preparada por el asistente que da la máquina a una persona en lugar de a un agente, y una política permanente que permite a compañeros lanzar comandos en ella como su propietario, la política de trabajo en tickets sin supervisión. Desconectar o quitar una máquina no exige ninguna de las dos a propósito, porque un interruptor de emergencia nunca debe ser más difícil de alcanzar que lo que detiene. Aplicar un borrador revisado la exige siempre. El registro de auditoría anota por separado a la persona que actúa y la participación del asistente.",
       "states": "Un ordenador pasa por un conjunto pequeño y explícito de estados:",
-      "lifecycle": "El menú <strong>Computer</strong> del encabezado es donde un gestor prepara cada cambio de ciclo de vida: apagarlo, volver a encenderlo, desconectarlo o eliminarlo. Apagarlo deja el ordenador en línea, pero deja de aceptar órdenes. Su propietario también puede ponerlo en pausa en el propio Nessie Computer; entonces Nessie lo muestra como <strong>En pausa en el ordenador</strong> y no le envía nada hasta que se reanude allí. Desconectar invalida sus credenciales y cada referencia de candidato pendiente, y no se puede deshacer: un ordenador desconectado se vuelve a conectar como uno nuevo. Eliminar hace lo mismo y además quita el ordenador de la lista; a diferencia de desconectar, se ofrece sea cual sea el estado del ordenador, incluidos los inacabados y los ya desconectados, porque es la única forma de salir de la lista. El drenaje — terminar el trabajo que ya tiene antes de dejar de aceptar más — es un tercer estado real en el protocolo, y la interfaz puede mostrar un ordenador en ese estado, pero aquí nada lo inicia: solo lo hace una llamada directa a la API. Cada cambio de acceso confirmado, cada revisión de descriptor y cada transición de ciclo de vida, también un drenaje, avanza además la época de conexión del ordenador, de modo que su siguiente sondeo de control — como máximo un segundo después — falla en cerrado y detiene todos los invitados activos antes de que puedan reconectarse. La revocación no es una petición que la máquina pueda ignorar."
+      "lifecycle": "El menú <strong>Apagar o quitar</strong> de la página del ordenador reúne cada cambio de su ciclo de vida: <strong>Apagar por ahora</strong>, <strong>Encender</strong>, <strong>Desconectar</strong> y <strong>Quitar de Nessie</strong>. Un ordenador apagado sigue en línea pero deja de aceptar comandos; Nessie lo muestra como <strong>Desactivado</strong>. Su propietario también puede pausarlo en el propio Nessie Computer; Nessie lo muestra entonces como <strong>En pausa en el ordenador</strong> y no le envía nada hasta que se reanude allí. Desconectar invalida sus credenciales y todos los identificadores de candidato pendientes, y no se puede deshacer: un ordenador desconectado se vuelve a conectar como uno nuevo. Quitar hace lo mismo y además lo saca de la lista; a diferencia de desconectar, se ofrece en cualquier estado, incluidos sin terminar y ya desconectado, porque es la única forma de que salga de la lista. El vaciado —terminar el trabajo que ya tiene sin aceptar más— es un tercer estado real del protocolo, y la interfaz puede mostrar un ordenador en él, pero nada aquí lo inicia: solo una llamada directa a la API. Cada cambio de acceso confirmado y cada transición del ciclo de vida, vaciado incluido, hace avanzar además la época de conexión del ordenador, de modo que su siguiente consulta de control —como mucho un segundo después— falla de forma segura y detiene cada invitado en marcha antes de que pueda reconectarse. Una revocación no es una petición que la máquina pueda ignorar."
     }
   },
   "operating": {

@@ -46,6 +46,10 @@
           "label": "Agents avec navigateurs",
           "summary": "Connectez un compte une fois ; les agents travaillent sur n’importe quel site web, avec ou sans connecteur."
         },
+        "development": {
+          "label": "Développement logiciel",
+          "summary": "Un agent CTO rédige les tickets et les réalise sur vos propres ordinateurs."
+        },
         "industries": {
           "label": "Secteurs",
           "summary": "Salles d’évasion, restaurants, architectes, entrepreneurs du bâtiment, brasseries et bien d’autres."
@@ -95,6 +99,7 @@
       "crm": "CRM et canaux clients",
       "employees": "Employés numériques",
       "browsers": "Agents avec navigateurs",
+      "development": "Développement logiciel",
       "industries": "Secteurs"
     },
     "documentation": {
@@ -143,6 +148,11 @@
       "title": "Des agents qui utilisent un navigateur comme n’importe qui",
       "summary": "Connectez un compte une fois, et les agents travaillent sur tous les sites web que votre entreprise utilise, avec ou sans connecteur."
     },
+    "development": {
+      "navLabel": "Développement logiciel",
+      "title": "Le développement logiciel avec un agent CTO et vos propres ordinateurs",
+      "summary": "Un agent rédige les tickets et les réalise sur vos ordinateurs avec Claude Code ou Codex, et vous répondez à chaque session de programmation depuis Dev."
+    },
     "siteAgents": {
       "navLabel": "Configuration de l’agent de site",
       "title": "Site Agent Toolbox",
@@ -167,6 +177,11 @@
       "navLabel": "MCP",
       "title": "MCP et outils connectés",
       "summary": "Connectez Nessie à des serveurs MCP, et appairez un agent externe pour qu’il puisse travailler dans Nessie en votre nom."
+    },
+    "developmentGuide": {
+      "navLabel": "Développement",
+      "title": "Développement",
+      "summary": "Configurer l’agent CTO, envoyer des tickets à vos ordinateurs, suivre les sessions de programmation dans Dev et y répondre."
     },
     "executors": {
       "navLabel": "Nessie Computer",
