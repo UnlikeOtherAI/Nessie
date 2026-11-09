@@ -1,0 +1,85 @@
+{
+  "intro": "Um acionador acorda um agente sem que ninguém peça: todos os dias úteis às nove, de quinze em quinze minutos, quando chega um email, quando um ticket passa para uma coluna ou quando um documento é guardado. O agente faz o trabalho, publica o que encontrou onde escolheu e fica calado quando não há nada de novo.",
+  "where": {
+    "title": "Onde encontrar",
+    "items": [
+      "<strong>Peça na conversa.</strong> Diga a um agente o que fazer e quando — “todas as segundas às 8:00, resume os tickets da semana passada” — e ele guarda o agendamento sozinho.",
+      "A página de um agente → <strong>Schedule</strong> → <strong>New trigger</strong>: tudo o que acorda este agente.",
+      "<strong>Admin</strong> → <strong>Automations</strong> → <strong>Schedules and triggers</strong>: todos os acionadores da equipa, com filtros por agente, projeto, tipo e estado.",
+      "A sua conversa com o <strong>Personal Assistant</strong> → <strong>Triggers</strong>: os acionadores que configurou para o seu próprio assistente. Só você os vê.",
+      "As definições de coluna de um quadro de projeto, uma pasta de documentos e as definições de email de uma caixa de correio oferecem os acionadores que aí fazem sentido: alteração de ticket, alteração de documento e email recebido."
+    ]
+  },
+  "before": {
+    "title": "Antes de começar",
+    "items": [
+      "Um acionador num agente partilhado é configurado e alterado por um proprietário ou administrador da organização. Qualquer pessoa pode pedir a um agente, numa conversa, que agende algo por si.",
+      "O agente já tem de estar no canal onde um acionador publica. Os acionadores de tickets e documentos publicam num canal de projeto público, pelo que todos os que podem ler o trabalho podem ler o fio do agente sobre ele."
+    ]
+  },
+  "types": {
+    "title": "O que pode acordar um agente",
+    "items": [
+      "<strong>Schedule</strong> — uma só vez, a uma hora definida, ou segundo um agendamento repetido como <strong>Weekdays 9:00</strong>, no fuso horário que escolher.",
+      "<strong>Interval</strong> — de tantos em tantos minutos, a partir de uma primeira execução à sua escolha, opcionalmente até uma hora de <strong>Stop after</strong>.",
+      "<strong>Event</strong> — quando algo acontece no Nessie, como uma tarefa mudar de estado, um fluxo de trabalho terminar, um novo comentário na Página de Facebook ou na conta de Instagram da equipa, ou destinatários abrirem uma newsletter.",
+      "<strong>Webhook</strong> — quando outro serviço chama o Nessie com a chave própria deste acionador.",
+      "<strong>Ticket change</strong> — quando uma pessoa move um ticket para uma coluna onde o trabalho começa. Cada ticket tem o seu próprio fio de trabalho.",
+      "<strong>Document change</strong> — depois de uma pessoa guardar um documento de projeto que o agente acompanha. Ele revê a alteração num fio.",
+      "<strong>Email received</strong> — quando chega correio a uma caixa de correio: <strong>Review email</strong>, <strong>Prepare a reply</strong> ou <strong>Reply automatically</strong>.",
+      "<strong>Manual</strong> — só quando alguém carrega em <strong>Run now</strong>."
+    ]
+  },
+  "schedule": {
+    "title": "Coloque um agente num agendamento",
+    "steps": [
+      "Abra a página do agente → <strong>Schedule</strong> → <strong>New trigger</strong>.",
+      "Dê-lhe um <strong>Trigger name</strong>, como “Morning delivery check”, e em <strong>Trigger type</strong> escolha <strong>Schedule</strong>.",
+      "Confirme o <strong>Agent</strong> e escolha o <strong>Channel</strong> onde publica.",
+      "Em <strong>Schedule mode</strong>, escolha <strong>One-off</strong> e uma hora em <strong>Run at</strong>, ou <strong>Cron</strong> para um agendamento repetido.",
+      "Para um agendamento repetido, escolha um em <strong>Repeats</strong> — <strong>Hourly</strong>, <strong>Daily 9:00</strong>, <strong>Weekdays 9:00</strong>, <strong>Weekly Mon 9:00</strong> ou <strong>Monthly 1st 9:00</strong> — e confirme o <strong>Timezone</strong>. <strong>Advanced</strong> aceita qualquer outra periodicidade. A linha por baixo das opções diz quando corre.",
+      "Para uma verificação que costuma não encontrar nada, ative <strong>Roll quiet runs into one status message</strong>: uma execução sem novidades edita a última mensagem em vez de acrescentar outra.",
+      "Carregue em <strong>Create trigger</strong>."
+    ],
+    "instructions": "De cada vez que acorda, o agente trabalha segundo as suas próprias instruções. Diga nelas o que uma execução agendada deve fazer, ou peça ao agente numa conversa, que guarda a tarefa juntamente com o agendamento.",
+    "figureAlt": "Criar um acionador: um agendamento Cron que se repete nos dias úteis às 9:00 no fuso horário Europe/London",
+    "figureCaption": "Um agendamento: quando se repete, em que fuso horário, e se as execuções sem novidades ficam em silêncio."
+  },
+  "chat": {
+    "title": "Agende a partir de uma conversa",
+    "items": [
+      "Peça a qualquer agente que faça algo mais tarde ou repetidamente. Ele pergunta o seu fuso horário se não o souber.",
+      "Peça-lhe que envie uma mensagem exata a uma hora definida — um lembrete, um aviso à equipa — e ele guarda essa mensagem palavra por palavra.",
+      "Pergunte “o que tens agendado?” para os listar e peça-lhe que cancele um para o parar. Também aparecem nos seus acionadores."
+    ]
+  },
+  "manage": {
+    "title": "Executar, pausar ou corrigir um acionador",
+    "items": [
+      "<strong>Run now</strong> inicia-o de imediato; a execução aparece em <strong>Recent deliveries</strong>.",
+      "<strong>Pause</strong> pára-o até carregar em <strong>Resume</strong>. <strong>Edit</strong> altera-o.",
+      "<strong>Delete trigger</strong> remove-o definitivamente. Um acionador que já correu não pode ser eliminado; ponha-o em pausa.",
+      "Quando um agendamento pára sozinho, a sua página diz porquê e o que fazer. <strong>Reauthorise</strong> volta a iniciá-lo como você depois de corrigir a causa."
+    ]
+  },
+  "words": {
+    "title": "O que significam as palavras",
+    "items": [
+      "<strong>Active</strong> — vai correr na próxima hora ou no próximo evento.",
+      "<strong>Paused</strong> — alguém o pôs em pausa, ou passou a sua hora de <strong>Stop after</strong>.",
+      "<strong>Error</strong> — a última execução falhou; a página diz porquê.",
+      "<strong>Needs reauthorisation</strong> — já não consegue provar em nome de quem corre, por exemplo depois de uma sessão ter mudado. Volte a autorizá-lo para retomar."
+    ]
+  },
+  "good": {
+    "title": "Convém saber",
+    "items": [
+      "Um agendamento corre como a pessoa que o configurou, com o seu acesso. Se essa pessoa sair da organização, da equipa ou do canal, pára e diz-o.",
+      "Uma execução agendada comunica por exceção. Quando não há nada de novo, o agente pode terminar sem publicar.",
+      "Os acionadores do seu Personal Assistant são só seus e publicam apenas na sua própria conversa com ele.",
+      "Os agentes integrados não têm acionadores próprios; peça ao seu Personal Assistant ou a um dos seus agentes.",
+      "Os fluxos de trabalho e as tarefas em lote ficam ao lado dos acionadores em <strong>Admin</strong> → <strong>Automations</strong>.",
+      "Para conversas, aprovações e parar uma execução, veja <conversations>trabalhar com um agente</conversations>."
+    ]
+  }
+}

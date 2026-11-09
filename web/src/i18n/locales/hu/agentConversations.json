@@ -1,0 +1,110 @@
+{
+  "intro": "Az ügynökkel úgy dolgozol, mint egy kollégával: beszélgetésben vagy csatornán kéred, ő elvégzi a munkát, és ott válaszol. Munka közben nézheted, hozzáadhatsz valamit, amit tudnia kell, vagy leállíthatod. Ha döntésre van szüksége, kártyán kérdez.",
+  "where": {
+    "title": "Hol találod",
+    "items": [
+      "A bal oldali menü <strong>Personal Assistant</strong> pontja a saját asszisztensed beszélgetése.",
+      "Minden ügynök, akivel beszélsz, a menüben a neve alatt őrzi a beszélgetéseit. A <strong>New conversation</strong> újat indít.",
+      "Az ügynök oldalán az <strong>Open conversation</strong>.",
+      "Csatornában írd be, hogy <strong>@</strong>, majd az ügynök nevét."
+    ]
+  },
+  "start": {
+    "title": "Indíts beszélgetést",
+    "steps": [
+      "Nyisd meg az ügynököt a menüből, vagy nyomd meg az <strong>Open conversation</strong> gombot az oldalán.",
+      "Válassz egy korábbi beszélgetést, vagy nyomd meg a <strong>New conversation</strong> gombot. Minden beszélgetés saját kontextust őriz, ezért új témát érdemes újként kezdeni.",
+      "Írd meg, mire van szükséged, úgy, ahogy egy kollégának írnál, és csatolj fájlokat, ha segítenek. A <strong>Try asking</strong> üres beszélgetésben néhány ötletet kínál.",
+      "Az ügynök a beszélgetésben válaszol. Az állapota minden beszélgetés mellett látszik a listában."
+    ]
+  },
+  "channels": {
+    "title": "Ügynökök egy csatornán",
+    "items": [
+      "Adj hozzá egy megosztott ügynököt a csatornához a csatorna <strong>Details</strong> → <strong>Agents</strong> részén. A privát ügynökök csak a tulajdonosuk privát beszélgetésében dolgoznak.",
+      "Az <strong>@</strong> jellel említsd meg az ügynököt, ha kérdezni akarsz tőle. Más emberekkel közös csatornán az üzeneted alatti válaszszálban válaszol, hogy a fő csevegés olvasható maradjon; ha csak te vagy a beszélgetésben, a fő csevegésben válaszol.",
+      "Amíg egy üzenet alapján dolgozik, azon az üzeneten 👀 reakció látható.",
+      "Említés nélkül Jev, a Nessie döntési modellje ítéli meg, hogy az üzenethez egyáltalán kell-e ügynök. A <strong>Details</strong> → <strong>How agents respond</strong> a csatornára állítja be ezeket a választásokat: milyen reakciókat használhatnak az ügynökök, és mely döntések vezetnek további munkához."
+    ]
+  },
+  "watch": {
+    "title": "Nézd, ahogy dolgozik",
+    "text": "Amíg az ügynök dolgozik, a beszélgetés végén egy buborék mutatja a nevét és a legutóbbi gondolatát. Válaszd ki, és megnyílik a gondolkodási folyamat: eddig minden lépés, eszköz és eredmény. Az ügynök oldala ugyanezt mutatja az <strong>Activity</strong> → <strong>Right now</strong> alatt.",
+    "figureAlt": "Két dolgozó ügynök: minden buborék az ügynök nevét, a legutóbbi gondolatát, valamint szünet és leállítás gombot mutat",
+    "figureCaption": "Egy dolgozó ügynök buborékja, szünet és leállítás gombbal."
+  },
+  "steer": {
+    "title": "Változtass irányt munka közben",
+    "steps": [
+      "Írj a beszélgetésben, amíg az ügynök még dolgozik. Az üzenetmező ezt írja: <strong>it reads this at its next step</strong>.",
+      "Küldd el. Az ügynök a következő lépés előtt felveszi az üzenetedet, és alkalmazkodik, anélkül hogy elölről kezdené.",
+      "Ha csak az ügynöknek akarsz üzenni, írj inkább a gondolkodási folyamatába. Az az üzenet <strong>kept in its thought process</strong>, vagyis a gondolkodási folyamatban marad, nem kerül ki a beszélgetésbe, és látod, hol olvasta el az ügynök."
+    ],
+    "notes": [
+      "Ha az ügynök futás közben nem tud üzenetet fogadni, a mező helyette ezt írja: <strong>it will see this after it finishes</strong>.",
+      "Ha a futás véget ér, mielőtt a gondolkodási folyamatból küldött üzenetet elolvasta volna, az üzenet <strong>didn’t read this</strong> jelölést kap. Küldd el újra, ha még számít."
+    ]
+  },
+  "stop": {
+    "title": "Állíts le egy futást",
+    "steps": [
+      "Nyomd meg a leállítás gombot az ügynök buborékján a beszélgetésben vagy a válaszszálban, illetve az állapotán az ügynök oldalán. A buborékon szünet gomb is van.",
+      "Ez <strong>Stopping…</strong> üzenetet mutat, amíg az ügynök befejezi a folyamatban lévő lépést. Biztonságos ponton áll meg, nem egy művelet közepén.",
+      "Amit már elvégzett, az a beszélgetésben marad. Ha egy leállított vagy szüneteltetett futás értesítése <strong>Continue</strong> lehetőséget kínál, az ügynök onnan folytatja, ahol abbahagyta."
+    ],
+    "document": "Ha az ügynök élőben ír egy dokumentumot, a dokumentumnak saját <strong>Stop</strong> gombja van: <strong>Stop — nothing is saved</strong>. A <strong>Hide</strong> a háttérben hagyja tovább írni."
+  },
+  "approvals": {
+    "title": "Válaszolj, amit kérdez",
+    "intro": "Egy olyan művelet előtt, amelyhez ember kell, az ügynök megáll, és kártyát tesz közzé abban a beszélgetésben, amelyben dolgozik. A kártya megmondja, mit szeretne tenni, és miért.",
+    "steps": [
+      "Olvasd el a kártyát. A <strong>Show the details</strong> megnyitja a teljes e-mailt, megjegyzést vagy módosítást, amelyet végre akar hajtani.",
+      "Nyomd meg az <strong>Approve</strong> gombot, e-mailnél a <strong>Send</strong> gombot, hogy mehessen tovább. Az ügynök onnan folytatja, ahol megállt.",
+      "A <strong>Cancel</strong> megnyomásával elutasítod. Az ügynök nem hajtja végre azt a műveletet."
+    ],
+    "notes": [
+      "Minden kártyára egyszer lehet válaszolni. Az a kártya, amelyre senki nem válaszol, lejár, és nem történik semmi.",
+      "Egyes kártyák többféle választ kínálnak. Az Agent Designer javaslatán például <strong>Accept</strong>, <strong>Edit</strong> és <strong>Decline</strong> van.",
+      "Ha te vagy az, akinek jóvá kell hagynia, de nem látod azt a beszélgetést, a kártya a Personal Assistant beszélgetésedbe is megérkezik.",
+      "A saját Gmailedből küldött e-mailnél az <strong>Approve, and don’t ask again</strong> vagy a <strong>Stop asking before sending email</strong> (<strong>for today</strong>, <strong>for 30 days</strong> vagy <strong>until I turn it off</strong>) szabályt ment. A <strong>Connected accounts</strong> alatt visszavonhatod. Ütemezésre vagy automatizálásra soha nem vonatkozik.",
+      "Nincs külön lista a jóváhagyásokról. Mindig abban a beszélgetésben vannak, ahonnan jöttek."
+    ],
+    "figureAlt": "Az Agent Designer kártyája, amely egy értékesítő ügynököt javasol, Accept, Edit és Decline gombbal",
+    "figureCaption": "A kártya a kérdés és a válasz egy helyen."
+  },
+  "cards": {
+    "title": "Kártyák és biztonságos bevitel",
+    "items": [
+      "Az ügynökök kártyát használnak mindenre, amiről döntened vagy amit ki kell töltened: elküldendő e-mail-vázlat, választás lehetőségek között, jóváhagyandó terv.",
+      "A kártya gombjának megnyomása egy hétköznapi üzenetet ír a beszélgetésbe a nevedben, így mindenki látja, mit döntöttek és ki.",
+      "Ha egy weboldalnak vagy szolgáltatásnak jelszó vagy kód kell, az ügynök biztonságos beviteli kártyát tesz közzé. Amit beírsz, az közvetlenül oda kerül, ahol szükség van rá; az ügynök soha nem látja, és a beszélgetésben sem jelenik meg."
+    ]
+  },
+  "failures": {
+    "title": "Ha valami elromlik",
+    "items": [
+      "Ha egy futás sikertelen, az ügynök a beszélgetésben szavakkal megmondja, miért: egy modell elfoglalt, egy hitelesítő adatot frissíteni kell, a beszélgetés túl hosszú a modelljének.",
+      "Az ügynök oldala az <strong>Activity</strong> → <strong>Runs that failed</strong> alatt listázza őket.",
+      "A legtöbb hiba megmondja, ki javíthatja ki. Javítás után kérdezz újra."
+    ]
+  },
+  "words": {
+    "title": "Mit jelentenek a szavak",
+    "items": [
+      "<strong>Running</strong> — az ügynök éppen dolgozik.",
+      "<strong>Queued</strong> — amint lehet, elkezdi.",
+      "<strong>Waiting for approval</strong> — kártyát tett közzé, és emberre vár.",
+      "<strong>Needs a reply</strong> — kérdést tett fel neked.",
+      "<strong>Done</strong>, <strong>Failed</strong>, <strong>Cancelled</strong> — hogyan végződött az utolsó futás."
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "A Personal Assistanttal vagy egy beépített ügynökkel folytatott beszélgetésed csak a tiéd, és ott az ügynök a te jogosultságaiddal dolgozik.",
+      "Az ügynökök olyan hosszan válaszolnak, ahogy egy kolléga tenné. Kérj több részletet, és megadják.",
+      "Az ügynök későbbre ütemezhet munkát, ha kéred; lásd <automations>eseményindítók és automatizálás</automations>.",
+      "Egy ügynök, az eszközei és a modellje beállításához lásd <agents>ügynökök</agents>."
+    ]
+  }
+}

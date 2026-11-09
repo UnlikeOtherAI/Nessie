@@ -46,6 +46,10 @@
           "label": "Agenti s prehliadačmi",
           "summary": "Raz prihláste účet; agenti pracujú na ktoromkoľvek webe, s konektorom alebo bez."
         },
+        "agents": {
+          "label": "AI agenti",
+          "summary": "Opíšte agenta v konverzácii; kým pracuje, riaďte vy."
+        },
         "industries": {
           "label": "Odvetvia",
           "summary": "Únikové miestnosti, reštaurácie, architekti, stavbári, pivovary a ďalšie."
@@ -95,6 +99,7 @@
       "crm": "CRM a zákaznícke kanály",
       "employees": "Digitálni zamestnanci",
       "browsers": "Agenti s prehliadačmi",
+      "agents": "AI agenti",
       "industries": "Odvetvia"
     },
     "documentation": {
@@ -142,6 +147,26 @@
       "navLabel": "Agenti s prehliadačmi",
       "title": "Agenti, ktorí používajú prehliadač ako každý iný",
       "summary": "Raz prihláste účet a agenti pracujú na ktoromkoľvek webe, ktorý vaša firma používa, s konektorom alebo bez."
+    },
+    "agents": {
+      "navLabel": "AI agenti",
+      "title": "Agenti, ktorí pracujú ako kolegovia a zodpovedajú sa vám",
+      "summary": "Opíšte agenta v konverzácii, dajte mu len prístup, ktorý potrebuje, a kým pracuje, riaďte vy."
+    },
+    "agentsGuide": {
+      "navLabel": "Agenti",
+      "title": "Agenti",
+      "summary": "Vytvorte agenta, povedzte mu, čo má robiť, a vyberte, čo môže používať a kto s ním môže pracovať."
+    },
+    "agentConversations": {
+      "navLabel": "Práca s agentom",
+      "title": "Práca s agentom",
+      "summary": "Hovorte s agentmi v konverzáciách a kanáloch, usmerňujte alebo zastavujte ich prácu a odpovedajte na ich otázky."
+    },
+    "agentAutomations": {
+      "navLabel": "Spúšťače a automatizácie",
+      "title": "Spúšťače a automatizácie",
+      "summary": "Dajte agenta na plán alebo ho zobuďte, keď príde e-mail, presunie sa tiket alebo sa uloží dokument."
     },
     "siteAgents": {
       "navLabel": "Nastavenie agenta pre web",

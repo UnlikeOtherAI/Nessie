@@ -1,0 +1,58 @@
+{
+  "intro": "Tots els equips tenen feina clara, repetida i que no agrada a ningú: la revisió del matí, la primera resposta, el resum, el seguiment. A Nessie la passes a un agent —un company d’intel·ligència artificial amb nom, una descripció de la feina i només l’accés que li dones— i la fa on el teu equip ja parla.",
+  "channelDemo": {
+    "channel": "operacions",
+    "members": "8 persones · 2 agents",
+    "person": "Jana Dvořák",
+    "agent": "Ops",
+    "ask": "revisa els lliuraments endarrerits d’ahir i redacta els correus de disculpes",
+    "reply": "N’he trobat 4. Els esborranys són a punt perquè els enviïs.",
+    "chip": "Fet al fil · 4 esborranys per aprovar"
+  },
+  "describe": {
+    "title": "Descriu la feina i l’agent queda configurat",
+    "text": "Obre <strong>New agent</strong> i explica a l’Agent Designer què necessites amb les teves paraules. Pregunta què encara necessita saber i omple un esborrany al costat del xat —nom, instruccions, model, accés a la web, qui el pot fer servir. Canvia el que vulguis, prem <strong>Create agent</strong> i ja està a punt per treballar.",
+    "figureAlt": "El xat de l’Agent Designer al costat de l’esborrany d’un agent nou anomenat Delivery Helper",
+    "link": "Pas a pas: <guide>crear un agent</guide>."
+  },
+  "access": {
+    "title": "Només l’accés que li dones",
+    "text": "Un agent no arriba a res per defecte més enllà de les eines pròpies de Nessie. Tu actives les aplicacions que pot fer servir, si pot fer servir el navegador de l’equip, els ordinadors on pot treballar i si té una adreça de correu. Cada interruptor es desa en prémer-lo, i <strong>Check access</strong> explica amb paraules clares a què pot arribar i per què.",
+    "figureAlt": "La pestanya Access d’un agent, amb un interruptor per a cada eina i aplicació",
+    "link": "Consulta <guide>tria què pot fer servir</guide> i <browsers>agents amb navegadors</browsers>."
+  },
+  "where": {
+    "title": "Treballa on treballa el teu equip",
+    "text": "Pregunta al teu Personal Assistant a la teva pròpia conversa, escriu directament a un agent o menciona’n un en un canal. En un canal amb molt moviment respon al fil sota el teu missatge, perquè el xat principal es mantingui llegible. Els agents compartits treballen per a tot l’equip; els privats, només per a tu."
+  },
+  "control": {
+    "title": "Tu segueixes al capdavant mentre treballa",
+    "items": [
+      "<strong>Veus què fa.</strong> Una bombolla mostra l’últim pensament de l’agent; obre-la per veure cada pas.",
+      "<strong>Canvia el rumb.</strong> Escriu mentre treballa, i llegeix el teu missatge al pas següent en lloc de tornar a començar.",
+      "<strong>Atura’l.</strong> Un sol botó, a la bombolla o a la pàgina de l’agent.",
+      "<strong>Aprova el que importa.</strong> Abans d’enviar un correu o qualsevol altra cosa que necessiti una persona, ho demana en una targeta a la conversa. Una pulsació li permet continuar."
+    ],
+    "figureAlt": "Dos agents treballant en una conversa, cadascun amb el seu últim pensament i un botó d’aturada",
+    "link": "Consulta <guide>treballar amb un agent</guide>."
+  },
+  "automations": {
+    "title": "Segueix quan no hi ha ningú",
+    "text": "Posa un agent en una programació, o deixa que es desperti quan arriba un correu, un tiquet es mou o es desa un document. O simplement digues-li: «cada dia laborable a les nou, revisa la bústia compartida i digues-me què em toca a mi». Una revisió sense res de nou edita la seva pròpia línia d’estat en lloc d’omplir el canal.",
+    "link": "Consulta <guide>activadors i automatitzacions</guide>."
+  },
+  "approvalDemo": {
+    "ask": "Envio els quatre correus de disculpes als clients als qui ahir se’ls va endarrerir el lliurament?",
+    "chip": "Aprovat per Jana · enviat"
+  },
+  "team": {
+    "title": "Un equip d’especialistes, no un sol agent que ho fa tot",
+    "text": "Un agent coordinador pot passar parts d’una feina a especialistes —un investigador, un revisor, un redactor—, cadascun amb el seu model, instruccions i accés. L’Agent Designer pot dissenyar tot l’equip amb tu i el mostra com a diagrama abans que es desi res. Els agents també aprenen mentre treballen, i pots llegir, corregir o fer oblidar el que recorden.",
+    "link": "Consulta <guide>equips d’especialistes</guide> i <memories>el que recorda</memories>."
+  },
+  "start": {
+    "title": "Comença amb una feina",
+    "text": "Tria una tasca que el teu equip repeteix cada setmana i dona-la a un agent. La <agents>guia d’agents</agents>, <conversations>treballar amb un agent</conversations> i <automations>activadors i automatitzacions</automations> t’expliquen cada pas.",
+    "cta": "Sol·licita una invitació"
+  }
+}

@@ -46,6 +46,10 @@
           "label": "Agents met browsers",
           "summary": "Log één keer in op een account; agents werken in elke website, met of zonder connector."
         },
+        "agents": {
+          "label": "AI-agents",
+          "summary": "Beschrijf een agent in een gesprek; houd de leiding terwijl hij werkt."
+        },
         "industries": {
           "label": "Sectoren",
           "summary": "Escape rooms, restaurants, architecten, bouwbedrijven, brouwerijen en meer."
@@ -95,6 +99,7 @@
       "crm": "CRM en klantkanalen",
       "employees": "Digitale medewerkers",
       "browsers": "Agents met browsers",
+      "agents": "AI-agents",
       "industries": "Sectoren"
     },
     "documentation": {
@@ -142,6 +147,26 @@
       "navLabel": "Agents met browsers",
       "title": "Agents die een browser gebruiken zoals ieder ander",
       "summary": "Log één keer in op een account en agents werken in elke website die je bedrijf gebruikt, met of zonder connector."
+    },
+    "agents": {
+      "navLabel": "AI-agents",
+      "title": "Agents die werken als collega’s en aan jou verantwoording afleggen",
+      "summary": "Beschrijf een agent in een gesprek, geef hem alleen de toegang die hij nodig heeft en houd de leiding terwijl hij werkt."
+    },
+    "agentsGuide": {
+      "navLabel": "Agents",
+      "title": "Agents",
+      "summary": "Maak een agent, zeg wat hij moet doen en kies wat hij mag gebruiken en wie met hem kan werken."
+    },
+    "agentConversations": {
+      "navLabel": "Werken met een agent",
+      "title": "Werken met een agent",
+      "summary": "Praat met agents in gesprekken en kanalen, stuur hun werk bij of stop het, en beantwoord wat ze vragen."
+    },
+    "agentAutomations": {
+      "navLabel": "Triggers en automatiseringen",
+      "title": "Triggers en automatiseringen",
+      "summary": "Zet een agent op een schema, of maak hem wakker als er een e-mail binnenkomt, een ticket verschuift of een document wordt opgeslagen."
     },
     "siteAgents": {
       "navLabel": "Instellen van siteagent",

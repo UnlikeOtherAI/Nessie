@@ -46,6 +46,10 @@
           "label": "Gníomhairí le brabhsálaithe",
           "summary": "Logáil isteach i gcuntas uair amháin; oibríonn gníomhairí in aon suíomh gréasáin, le nascóir nó gan nascóir."
         },
+        "agents": {
+          "label": "Gníomhairí AI",
+          "summary": "Déan cur síos ar ghníomhaire i gcomhrá; fan i gceannas agus é ag obair."
+        },
         "industries": {
           "label": "Tionscail",
           "summary": "Seomraí éalaithe, bialanna, ailtirí, tógálaithe, grúdlanna agus go leor eile."
@@ -95,6 +99,7 @@
       "crm": "CRM agus cainéil custaiméirí",
       "employees": "Fostaithe digiteacha",
       "browsers": "Gníomhairí le brabhsálaithe",
+      "agents": "Gníomhairí AI",
       "industries": "Tionscail"
     },
     "documentation": {
@@ -142,6 +147,26 @@
       "navLabel": "Gníomhairí le brabhsálaithe",
       "title": "Gníomhairí a úsáideann brabhsálaí mar aon duine eile",
       "summary": "Logáil isteach i gcuntas uair amháin, agus oibríonn gníomhairí in aon suíomh gréasáin a úsáideann do ghnó, le nascóir nó gan nascóir."
+    },
+    "agents": {
+      "navLabel": "Gníomhairí AI",
+      "title": "Gníomhairí a oibríonn mar chomhghleacaithe agus atá freagrach duitse",
+      "summary": "Déan cur síos ar ghníomhaire i gcomhrá, tabhair dó an rochtain a theastaíonn uaidh amháin, agus fan i gceannas agus é ag obair."
+    },
+    "agentsGuide": {
+      "navLabel": "Gníomhairí",
+      "title": "Gníomhairí",
+      "summary": "Cruthaigh gníomhaire, inis dó cad atá le déanamh, agus roghnaigh cad a fhéadfaidh sé a úsáid agus cé a fhéadfaidh oibriú leis."
+    },
+    "agentConversations": {
+      "navLabel": "Oibriú le gníomhaire",
+      "title": "Oibriú le gníomhaire",
+      "summary": "Labhair le gníomhairí i gcomhráite agus i gcainéil, treoraigh nó stop a gcuid oibre, agus freagair a gceisteanna."
+    },
+    "agentAutomations": {
+      "navLabel": "Truicir agus uathoibriú",
+      "title": "Truicir agus uathoibriú",
+      "summary": "Cuir gníomhaire ar sceideal, nó dúisigh é nuair a thagann ríomhphost, nuair a bhogann tasc nó nuair a shábháiltear doiciméad."
     },
     "siteAgents": {
       "navLabel": "Socrú gníomhaire suímh",

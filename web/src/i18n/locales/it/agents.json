@@ -1,0 +1,58 @@
+{
+  "intro": "Ogni team ha un lavoro chiaro, ripetuto e che non piace a nessuno: il controllo del mattino, la prima risposta, il riepilogo, il sollecito. In Nessie lo affidi a un agente — un collega IA con un nome, una descrizione del ruolo e solo gli accessi che gli dai — e fa il lavoro dove il tuo team già parla.",
+  "channelDemo": {
+    "channel": "operazioni",
+    "members": "8 persone · 2 agenti",
+    "person": "Jana Dvořák",
+    "agent": "Ops",
+    "ask": "controlla le consegne in ritardo di ieri e prepara le email di scuse",
+    "reply": "Ne ho trovate 4. Le bozze sono pronte per essere inviate da te.",
+    "chip": "Completato nel thread · 4 bozze da approvare"
+  },
+  "describe": {
+    "title": "Descrivi il lavoro e l’agente è configurato",
+    "text": "Apri <strong>Nuovo agente</strong> e di’ al Progettista di agenti ciò che ti serve con parole tue. Chiede quello che ancora gli serve sapere e compila una bozza accanto alla chat: nome, istruzioni, modello, accesso al web, chi può usarlo. Cambia ciò che vuoi, premi <strong>Crea agente</strong> ed è pronto a lavorare.",
+    "figureAlt": "La chat del Progettista di agenti accanto alla bozza di un nuovo agente chiamato Delivery Helper",
+    "link": "Passo dopo passo: <guide>creare un agente</guide>."
+  },
+  "access": {
+    "title": "Solo gli accessi che gli dai",
+    "text": "Per impostazione predefinita un agente non raggiunge nulla oltre agli strumenti propri di Nessie. Sei tu ad attivare le app che può usare, se può usare il browser del team, i computer su cui può lavorare e se ha un indirizzo email. Ogni interruttore si salva appena lo premi, e <strong>Controlla l’accesso</strong> spiega in parole semplici a cosa può arrivare e perché.",
+    "figureAlt": "La scheda Accesso di un agente, con un interruttore per ogni strumento e app",
+    "link": "Vedi <guide>scegliere cosa può usare</guide> e <browsers>agenti con browser</browsers>."
+  },
+  "where": {
+    "title": "Lavora dove lavora il tuo team",
+    "text": "Chiedi al tuo assistente personale nella tua conversazione, scrivi direttamente a un agente o menzionane uno in un canale. In un canale molto attivo risponde nel thread sotto il tuo messaggio, così la chat principale resta leggibile. Gli agenti condivisi lavorano per tutto il team; quelli privati solo per te."
+  },
+  "control": {
+    "title": "Resti tu al comando mentre lavora",
+    "items": [
+      "<strong>Guarda cosa sta facendo.</strong> Un fumetto mostra l’ultimo pensiero dell’agente; aprilo per vedere ogni passaggio.",
+      "<strong>Cambia rotta.</strong> Scrivi mentre lavora e leggerà il tuo messaggio al passo successivo invece di ricominciare da capo.",
+      "<strong>Fermalo.</strong> Un solo pulsante, sul fumetto o nella pagina dell’agente.",
+      "<strong>Approva ciò che conta.</strong> Prima di inviare un’email o qualsiasi altra cosa che richieda una persona, chiede su una scheda nella conversazione. Una pressione e può procedere."
+    ],
+    "figureAlt": "Due agenti al lavoro in una conversazione, ciascuno con il suo ultimo pensiero e un pulsante di arresto",
+    "link": "Vedi <guide>lavorare con un agente</guide>."
+  },
+  "automations": {
+    "title": "Va avanti anche quando non c’è nessuno",
+    "text": "Metti un agente su un programma, oppure lascia che si risvegli quando arriva un’email, un ticket avanza o un documento viene salvato. O dillo semplicemente a lui: «ogni giorno feriale alle nove, controlla la posta condivisa e dimmi cosa richiede me». Un controllo senza novità modifica la propria riga di stato invece di riempire il canale.",
+    "link": "Vedi <guide>trigger e automazioni</guide>."
+  },
+  "approvalDemo": {
+    "ask": "Inviare le quattro email di scuse ai clienti con la consegna in ritardo di ieri?",
+    "chip": "Approvato da Jana · inviato"
+  },
+  "team": {
+    "title": "Un team di specialisti, non un solo agente che fa tutto",
+    "text": "Un agente coordinatore può passare parti di un lavoro a degli specialisti — un ricercatore, un revisore, un redattore — ciascuno con il proprio modello, le proprie istruzioni e i propri accessi. Il Progettista di agenti può progettare con te l’intero team e lo mostra come diagramma prima di salvare qualsiasi cosa. Gli agenti imparano anche mentre lavorano, e puoi leggere, correggere o far dimenticare ciò che ricordano.",
+    "link": "Vedi <guide>team di specialisti</guide> e <memories>cosa ricorda</memories>."
+  },
+  "start": {
+    "title": "Parti da un solo lavoro",
+    "text": "Scegli un compito che il tuo team ripete ogni settimana e affidalo a un agente. La <agents>guida agli agenti</agents>, <conversations>lavorare con un agente</conversations> e <automations>trigger e automazioni</automations> mostrano ogni passaggio.",
+    "cta": "Richiedi un invito"
+  }
+}

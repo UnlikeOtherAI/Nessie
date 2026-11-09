@@ -46,6 +46,10 @@
           "label": "Agenți cu browsere",
           "summary": "Autentificați un cont o singură dată; agenții lucrează în orice site, cu sau fără conector."
         },
+        "agents": {
+          "label": "Agenți AI",
+          "summary": "Descrieți un agent într-o conversație; rămâneți la comandă cât timp lucrează."
+        },
         "industries": {
           "label": "Industrii",
           "summary": "Camere de evadare, restaurante, arhitecți, constructori, berării și multe altele."
@@ -95,6 +99,7 @@
       "crm": "CRM și canale de comunicare cu clienții",
       "employees": "Angajați digitali",
       "browsers": "Agenți cu browsere",
+      "agents": "Agenți AI",
       "industries": "Industrii"
     },
     "documentation": {
@@ -142,6 +147,26 @@
       "navLabel": "Agenți cu browsere",
       "title": "Agenți care folosesc un browser ca oricine altcineva",
       "summary": "Autentificați un cont o singură dată, iar agenții lucrează în orice site pe care îl folosește afacerea dvs., cu sau fără conector."
+    },
+    "agents": {
+      "navLabel": "Agenți AI",
+      "title": "Agenți care lucrează ca niște colegi și răspund în fața dvs.",
+      "summary": "Descrieți un agent într-o conversație, dați-i doar accesul de care are nevoie și rămâneți la comandă cât timp lucrează."
+    },
+    "agentsGuide": {
+      "navLabel": "Agenți",
+      "title": "Agenți",
+      "summary": "Creați un agent, spuneți-i ce să facă și alegeți ce poate folosi și cine poate lucra cu el."
+    },
+    "agentConversations": {
+      "navLabel": "Lucrul cu un agent",
+      "title": "Lucrul cu un agent",
+      "summary": "Vorbiți cu agenții în conversații și canale, dirijați sau opriți-le munca și răspundeți la ce întreabă."
+    },
+    "agentAutomations": {
+      "navLabel": "Declanșatoare și automatizări",
+      "title": "Declanșatoare și automatizări",
+      "summary": "Puneți un agent pe un program sau treziți-l când sosește un e-mail, când se mută un tichet ori se salvează un document."
     },
     "siteAgents": {
       "navLabel": "Configurarea agentului de site",

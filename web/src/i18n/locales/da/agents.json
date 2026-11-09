@@ -1,0 +1,58 @@
+{
+  "intro": "Alle teams har arbejde, der er klart, gentages og ikke er nogens yndlingsopgave: morgentjekket, det første svar, opsummeringen, opfølgningen. I Nessie giver du det til en agent – en AI-kollega med et navn, en stillingsbeskrivelse og kun den adgang, du giver den – og den udfører det, hvor dit team allerede taler sammen.",
+  "channelDemo": {
+    "channel": "drift",
+    "members": "8 personer · 2 agenter",
+    "person": "Jana Dvořák",
+    "agent": "Ops",
+    "ask": "tjek gårsdagens forsinkede leverancer og skriv udkast til undskyldningsmails",
+    "reply": "Fandt 4. Udkastene er klar til, at du kan sende dem.",
+    "chip": "Færdig i tråden · 4 udkast til godkendelse"
+  },
+  "describe": {
+    "title": "Beskriv jobbet, så er agenten sat op",
+    "text": "Åbn <strong>New agent</strong> og fortæl Agent Designer med dine egne ord, hvad du har brug for. Den spørger, hvad den stadig mangler at vide, og udfylder en kladde ved siden af chatten – navn, instruktioner, model, webadgang, hvem der kan bruge den. Ret, hvad du vil, tryk på <strong>Create agent</strong>, så er den klar til at arbejde.",
+    "figureAlt": "Agent Designers chat ved siden af kladden til en ny agent ved navn Delivery Helper",
+    "link": "Trin for trin: <guide>opret en agent</guide>."
+  },
+  "access": {
+    "title": "Kun den adgang, du giver den",
+    "text": "En agent kan som standard ikke nå andet end Nessies egne værktøjer. Du slår de apps til, den må bruge, om den må bruge teamets browser, de computere, den må arbejde på, og om den har en mailadresse. Hver kontakt gemmes, når du trykker på den, og <strong>Check access</strong> forklarer i almindeligt sprog, hvad den kan nå, og hvorfor.",
+    "figureAlt": "En agents fane Access med en kontakt for hvert værktøj og hver app",
+    "link": "Se <guide>vælg, hvad den må bruge</guide> og <browsers>agenter med browsere</browsers>."
+  },
+  "where": {
+    "title": "Den arbejder, hvor dit team arbejder",
+    "text": "Spørg din Personal Assistant i din egen samtale, skriv direkte til en agent, eller nævn en i en kanal. I en travl kanal svarer den i tråden under din besked, så hovedchatten forbliver læsbar. Delte agenter arbejder for hele teamet, private kun for dig."
+  },
+  "control": {
+    "title": "Du bestemmer, mens den arbejder",
+    "items": [
+      "<strong>Se, hvad den laver.</strong> En boble viser agentens seneste tanke; åbn den for at se hvert trin.",
+      "<strong>Skift kurs.</strong> Skriv, mens den arbejder, så læser den din besked i sit næste trin i stedet for at starte forfra.",
+      "<strong>Stop den.</strong> Én knap, på boblen eller på agentens side.",
+      "<strong>Godkend det, der betyder noget.</strong> Før den sender en mail eller andet, der kræver et menneske, spørger den på et kort i samtalen. Ét tryk lader den fortsætte."
+    ],
+    "figureAlt": "To agenter i arbejde i en samtale, hver med sin seneste tanke og en stopknap",
+    "link": "Se <guide>arbejdet med en agent</guide>."
+  },
+  "automations": {
+    "title": "Den kører videre, når ingen er der",
+    "text": "Sæt en agent på en plan, eller lad den vågne, når en mail ankommer, en opgave flytter, eller et dokument gemmes. Eller sig det bare til den: »hver hverdag klokken ni skal du tjekke den fælles indbakke og fortælle mig, hvad der kræver mig.« Et tjek uden noget nyt redigerer sin egen statuslinje i stedet for at fylde kanalen.",
+    "link": "Se <guide>triggere og automatiseringer</guide>."
+  },
+  "approvalDemo": {
+    "ask": "Skal jeg sende de fire undskyldningsmails til gårsdagens kunder med forsinket levering?",
+    "chip": "Godkendt af Jana · sendt"
+  },
+  "team": {
+    "title": "Et team af specialister, ikke én agent, der gør alt",
+    "text": "En koordinerende agent kan give dele af et job videre til specialister – en researcher, en reviewer, en skribent – hver med sin egen model, sine egne instruktioner og sin egen adgang. Agent Designer kan designe hele teamet sammen med dig og viser det som et diagram, før noget gemmes. Agenter lærer også, mens de arbejder, og du kan læse, rette eller få dem til at glemme det, de husker.",
+    "link": "Se <guide>specialistteams</guide> og <memories>hvad den husker</memories>."
+  },
+  "start": {
+    "title": "Start med ét job",
+    "text": "Vælg én opgave, dit team gentager hver uge, og giv den til en agent. <agents>Guiden til agenter</agents>, <conversations>arbejdet med en agent</conversations> og <automations>triggere og automatiseringer</automations> viser hvert trin.",
+    "cta": "Anmod om en invitation"
+  }
+}

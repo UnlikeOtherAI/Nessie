@@ -1,0 +1,85 @@
+{
+  "intro": "触发器无需任何人开口就能唤醒智能体：每个工作日九点、每十五分钟、邮件到达时、工单移入某一列时，或文档被保存时。智能体完成工作，把发现的内容发到你选定的地方，没有新情况时则保持安静。",
+  "where": {
+    "title": "在哪里找到",
+    "items": [
+      "<strong>在对话中说。</strong>告诉智能体做什么、什么时候做——“每周一 8:00，总结上周的工单”——它会自己保存日程。",
+      "智能体的页面 → <strong>Schedule</strong> → <strong>New trigger</strong>：唤醒这个智能体的所有设置。",
+      "<strong>Admin</strong> → <strong>Automations</strong> → <strong>Schedules and triggers</strong>：团队中的所有触发器，可按智能体、项目、类型和状态筛选。",
+      "你与 <strong>Personal Assistant</strong> 的对话 → <strong>Triggers</strong>：你为自己的助理设置的触发器。只有你能看到。",
+      "项目看板的列设置、文档文件夹以及邮箱的邮件设置，会提供属于它们的触发器：工单变更、文档变更和收到邮件。"
+    ]
+  },
+  "before": {
+    "title": "开始之前",
+    "items": [
+      "共享智能体上的触发器由组织所有者或管理员设置和修改。任何人都可以在对话中请智能体为自己安排事项。",
+      "智能体必须已在触发器发帖的频道中。工单和文档触发器发到公开的项目频道，所以任何能读到这项工作的人都能读到智能体关于它的讨论串。"
+    ]
+  },
+  "types": {
+    "title": "什么可以唤醒智能体",
+    "items": [
+      "<strong>Schedule</strong> — 在指定时间运行一次，或按 <strong>Weekdays 9:00</strong> 这样的重复日程运行，使用你选择的时区。",
+      "<strong>Interval</strong> — 每隔若干分钟运行一次，从你选定的首次运行开始，也可以设置到某个 <strong>Stop after</strong> 时间为止。",
+      "<strong>Event</strong> — Nessie 中发生某件事时，例如任务状态变化、工作流完成、团队的 Facebook 主页或 Instagram 账号出现新评论，或收件人打开了简报。",
+      "<strong>Webhook</strong> — 其他服务使用该触发器专属的密钥调用 Nessie 时。",
+      "<strong>Ticket change</strong> — 有人把工单移入开始工作的列时。每张工单有自己的工作讨论串。",
+      "<strong>Document change</strong> — 有人保存了智能体关注的项目文档之后。智能体在讨论串中审阅这项更改。",
+      "<strong>Email received</strong> — 邮件到达邮箱时：<strong>Review email</strong>、<strong>Prepare a reply</strong> 或 <strong>Reply automatically</strong>。",
+      "<strong>Manual</strong> — 只有当有人点击 <strong>Run now</strong> 时。"
+    ]
+  },
+  "schedule": {
+    "title": "让智能体按日程工作",
+    "steps": [
+      "打开智能体的页面 → <strong>Schedule</strong> → <strong>New trigger</strong>。",
+      "为它取一个 <strong>Trigger name</strong>，例如“晨间配送检查”，并在 <strong>Trigger type</strong> 下选择 <strong>Schedule</strong>。",
+      "检查 <strong>Agent</strong>，并选择它发帖的 <strong>Channel</strong>。",
+      "在 <strong>Schedule mode</strong> 下，选择 <strong>One-off</strong> 并在 <strong>Run at</strong> 下设定时间，或选择 <strong>Cron</strong> 来设置重复日程。",
+      "对于重复日程，在 <strong>Repeats</strong> 下选择一项——<strong>Hourly</strong>、<strong>Daily 9:00</strong>、<strong>Weekdays 9:00</strong>、<strong>Weekly Mon 9:00</strong> 或 <strong>Monthly 1st 9:00</strong>——并检查 <strong>Timezone</strong>。<strong>Advanced</strong> 接受任何其他时间安排。选项下方的那一行会说明它何时运行。",
+      "对于通常什么也查不到的检查，打开 <strong>Roll quiet runs into one status message</strong>：没有新情况的运行会修改它最近的那条消息，而不是新增一条。",
+      "点击 <strong>Create trigger</strong>。"
+    ],
+    "instructions": "每次被唤醒时，智能体按自己的指令工作。请在指令中写明定时运行应该做什么，或者在对话中向智能体提出，这样任务会连同日程一起保存。",
+    "figureAlt": "创建触发器：Cron 日程，在 Europe/London 时区每个工作日 9:00 重复",
+    "figureCaption": "一个日程：何时重复、使用哪个时区，以及没有新情况的运行是否保持安静。"
+  },
+  "chat": {
+    "title": "在对话中安排",
+    "items": [
+      "让任何智能体稍后或重复地做某件事。如果它不知道你的时区，会问你。",
+      "让它在指定时间发送一条准确的消息——提醒、给团队的通知——它会逐字保存这条消息。",
+      "问“你安排了什么？”即可列出，让它取消其中一项就能停止。它们也会出现在它的触发器中。"
+    ]
+  },
+  "manage": {
+    "title": "运行、暂停或修复触发器",
+    "items": [
+      "<strong>Run now</strong> 立即启动它；这次运行显示在 <strong>Recent deliveries</strong> 下。",
+      "<strong>Pause</strong> 会让它停止，直到你点击 <strong>Resume</strong>。<strong>Edit</strong> 用于修改。",
+      "<strong>Delete trigger</strong> 会永久删除它。已经运行过的触发器无法删除，请改为暂停。",
+      "当日程自行停止时，它的页面会说明原因和该怎么做。排除原因后，<strong>Reauthorise</strong> 会以你的身份重新启动它。"
+    ]
+  },
+  "words": {
+    "title": "这些词是什么意思",
+    "items": [
+      "<strong>Active</strong> — 将在下一个时间或事件发生时运行。",
+      "<strong>Paused</strong> — 有人暂停了它，或它已超过 <strong>Stop after</strong> 时间。",
+      "<strong>Error</strong> — 它上一次运行失败；页面会说明原因。",
+      "<strong>Needs reauthorisation</strong> — 它已无法证明自己以谁的身份运行，例如登录发生变化之后。重新授权后才能恢复。"
+    ]
+  },
+  "good": {
+    "title": "值得了解",
+    "items": [
+      "日程以设置它的人的身份、使用此人的访问权限运行。如果此人离开了组织、团队或频道，日程会停止并说明这一点。",
+      "定时运行只报告例外情况。没有新情况时，智能体可以不发任何内容就结束。",
+      "你的个人助理上的触发器只属于你，并且只在你与它的专属对话中发帖。",
+      "内置智能体没有自己的触发器；请改为向你的个人助理或你的某个智能体提出。",
+      "工作流和批处理任务与触发器一起，位于 <strong>Admin</strong> → <strong>Automations</strong>。",
+      "关于对话、审批和停止运行，参见<conversations>与智能体协作</conversations>。"
+    ]
+  }
+}

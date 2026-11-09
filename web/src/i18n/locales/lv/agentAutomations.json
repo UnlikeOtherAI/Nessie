@@ -1,0 +1,85 @@
+{
+  "intro": "Trigeris pamodina aģentu, kad neviens to nelūdz: katru darbdienu deviņos, ik pēc piecpadsmit minūtēm, kad ienāk e-pasts, kad uzdevums pārvietots uz kolonnu vai dokuments saglabāts. Aģents paveic darbu, publicē atrasto jūsu izvēlētajā vietā un klusē, ja nekā jauna nav.",
+  "where": {
+    "title": "Kur to atrast",
+    "items": [
+      "<strong>Palūdziet sarunā.</strong> Pasakiet aģentam, ko darīt un kad – „katru pirmdienu plkst. 8:00 apkopo pagājušās nedēļas uzdevumus” – un tas pats saglabās grafiku.",
+      "Aģenta lapa → <strong>Schedule</strong> → <strong>New trigger</strong>: viss, kas pamodina šo aģentu.",
+      "<strong>Admin</strong> → <strong>Automations</strong> → <strong>Schedules and triggers</strong>: visi komandas trigeri ar filtriem pēc aģenta, projekta, veida un statusa.",
+      "Jūsu saruna ar <strong>Personal Assistant</strong> → <strong>Triggers</strong>: trigeri, ko iestatījāt savam asistentam. Tos redzat tikai jūs.",
+      "Projekta dēļa kolonnu iestatījumi, dokumentu mape un pastkastītes e-pasta iestatījumi piedāvā tur piemērotos trigerus: uzdevuma izmaiņu, dokumenta izmaiņu un saņemtu e-pastu."
+    ]
+  },
+  "before": {
+    "title": "Pirms sākat",
+    "items": [
+      "Kopīga aģenta trigeri iestata un maina organizācijas īpašnieks vai administrators. Ikviens var sarunā palūgt aģentam kaut ko ieplānot sev.",
+      "Aģentam jau jābūt kanālā, kurā trigeris publicē. Uzdevumu un dokumentu trigeri publicē publiskā projekta kanālā, tāpēc visi, kas var lasīt darbu, var lasīt arī aģenta pavedienu par to."
+    ]
+  },
+  "types": {
+    "title": "Kas var pamodināt aģentu",
+    "items": [
+      "<strong>Schedule</strong> — vienreiz noteiktā laikā vai pēc atkārtota grafika, piemēram, <strong>Weekdays 9:00</strong>, jūsu izvēlētajā laika joslā.",
+      "<strong>Interval</strong> — ik pēc noteikta minūšu skaita, sākot no jūsu izvēlētās pirmās izpildes, un, ja vēlaties, līdz <strong>Stop after</strong> laikam.",
+      "<strong>Event</strong> — kad Nessie kaut kas notiek, piemēram, uzdevums maina statusu, darbplūsma beidzas, komandas Facebook lapā vai Instagram kontā parādās jauns komentārs vai saņēmēji atver jaunumu vēstuli.",
+      "<strong>Webhook</strong> — kad cits pakalpojums izsauc Nessie ar šī trigera atslēgu.",
+      "<strong>Ticket change</strong> — kad cilvēks pārvieto uzdevumu uz darba sākšanas kolonnu. Katrs uzdevums iegūst savu darba pavedienu.",
+      "<strong>Document change</strong> — pēc tam, kad cilvēks saglabā projekta dokumentu, ko aģents vēro. Tas izskata izmaiņu pavedienā.",
+      "<strong>Email received</strong> — kad pastkastītē ienāk vēstule: <strong>Review email</strong>, <strong>Prepare a reply</strong> vai <strong>Reply automatically</strong>.",
+      "<strong>Manual</strong> — tikai tad, kad kāds nospiež <strong>Run now</strong>."
+    ]
+  },
+  "schedule": {
+    "title": "Aģenta ieplānošana",
+    "steps": [
+      "Atveriet aģenta lapu → <strong>Schedule</strong> → <strong>New trigger</strong>.",
+      "Ievadiet <strong>Trigger name</strong>, piemēram, „Morning delivery check”, un sadaļā <strong>Trigger type</strong> izvēlieties <strong>Schedule</strong>.",
+      "Pārbaudiet <strong>Agent</strong> un izvēlieties <strong>Channel</strong>, kurā tas publicē.",
+      "Sadaļā <strong>Schedule mode</strong> izvēlieties <strong>One-off</strong> un laiku sadaļā <strong>Run at</strong> vai <strong>Cron</strong> atkārtotam grafikam.",
+      "Atkārtotam grafikam sadaļā <strong>Repeats</strong> izvēlieties vienu – <strong>Hourly</strong>, <strong>Daily 9:00</strong>, <strong>Weekdays 9:00</strong>, <strong>Weekly Mon 9:00</strong> vai <strong>Monthly 1st 9:00</strong> – un pārbaudiet <strong>Timezone</strong>. <strong>Advanced</strong> pieņem jebkuru citu laiku. Rinda zem izvēlēm norāda, kad tas darbojas.",
+      "Pārbaudei, kas parasti neko neatrod, ieslēdziet <strong>Roll quiet runs into one status message</strong>: izpilde bez jaunumiem labo pēdējo ziņu, nevis pievieno jaunu.",
+      "Nospiediet <strong>Create trigger</strong>."
+    ],
+    "instructions": "Katru reizi, kad aģents pamostas, tas strādā pēc saviem norādījumiem. Uzrakstiet tajos, kas jādara ieplānotajai izpildei, vai palūdziet aģentam sarunā – tad uzdevums tiek saglabāts kopā ar grafiku.",
+    "figureAlt": "Trigera izveide: Cron grafiks, kas atkārtojas darbdienās plkst. 9:00 laika joslā Europe/London",
+    "figureCaption": "Grafiks: kad tas atkārtojas, kurā laika joslā un vai izpildes bez jaunumiem paliek klusas."
+  },
+  "chat": {
+    "title": "Plānošana no sarunas",
+    "items": [
+      "Palūdziet jebkuram aģentam kaut ko izdarīt vēlāk vai atkārtoti. Ja tas nezina jūsu laika joslu, tas pajautās.",
+      "Palūdziet noteiktā laikā nosūtīt precīzu ziņu – atgādinājumu, piezīmi komandai – un tas to saglabās vārds vārdā.",
+      "Pajautājiet „ko tu esi ieplānojis?”, lai iegūtu sarakstu, un palūdziet vienu atcelt, lai to apturētu. Tie parādās arī starp tā trigeriem."
+    ]
+  },
+  "manage": {
+    "title": "Trigera palaišana, pauzēšana vai labošana",
+    "items": [
+      "<strong>Run now</strong> palaiž to nekavējoties; izpilde parādās sadaļā <strong>Recent deliveries</strong>.",
+      "<strong>Pause</strong> to aptur, līdz nospiežat <strong>Resume</strong>. <strong>Edit</strong> to maina.",
+      "<strong>Delete trigger</strong> to dzēš pavisam. Trigeri, kas jau darbojies, dzēst nevar; tā vietā to pauzējiet.",
+      "Kad grafiks apstājas pats, tā lapa norāda kāpēc un ko darīt. <strong>Reauthorise</strong> to atkal palaiž jūsu vārdā, kad esat novērsis cēloni."
+    ]
+  },
+  "words": {
+    "title": "Ko nozīmē šie vārdi",
+    "items": [
+      "<strong>Active</strong> — darbosies nākamajā laikā vai notikumā.",
+      "<strong>Paused</strong> — kāds to ir pauzējis, vai pagājis tā <strong>Stop after</strong> laiks.",
+      "<strong>Error</strong> — pēdējā izpilde neizdevās; lapa norāda kāpēc.",
+      "<strong>Needs reauthorisation</strong> — tas vairs nevar pierādīt, kā vārdā darbojas, piemēram, pēc pieteikšanās maiņas. Autorizējiet no jauna, lai turpinātu."
+    ]
+  },
+  "good": {
+    "title": "Der zināt",
+    "items": [
+      "Grafiks darbojas tā cilvēka vārdā, kas to iestatīja, ar viņa piekļuvi. Ja viņš pamet organizāciju, komandu vai kanālu, grafiks apstājas un to norāda.",
+      "Ieplānota izpilde ziņo tikai par izņēmumiem. Ja nekā jauna nav, aģents var beigt, neko nepublicējot.",
+      "Jūsu Personal Assistant trigeri ir tikai jūsu un publicē tikai jūsu sarunā ar to.",
+      "Iebūvētajiem aģentiem nav savu trigeru; tā vietā palūdziet savam Personal Assistant vai kādam no saviem aģentiem.",
+      "Darbplūsmas un pakešdarbi atrodas blakus trigeriem sadaļā <strong>Admin</strong> → <strong>Automations</strong>.",
+      "Par sarunām, apstiprinājumiem un izpildes apturēšanu skatiet <conversations>darbu ar aģentu</conversations>."
+    ]
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "intro": "Okidač budi agenta a da ga niko ne traži: svakog radnog dana u devet, na svakih petnaest minuta, kada stigne imejl, kada se tiket pomeri u kolonu ili kada se sačuva dokument. Agent odradi posao, objavi šta je našao tamo gde ste odabrali i ćuti kada nema ničeg novog.",
+  "where": {
+    "title": "Gde ga naći",
+    "items": [
+      "<strong>Zatražite u razgovoru.</strong> Recite agentu šta da radi i kada — „svakog ponedeljka u 8:00 sumiraj tikete iz prošle nedelje“ — i on sam čuva raspored.",
+      "Stranica agenta → <strong>Schedule</strong> → <strong>New trigger</strong>: sve što budi ovog agenta.",
+      "<strong>Admin</strong> → <strong>Automations</strong> → <strong>Schedules and triggers</strong>: svaki okidač u timu, sa filterima po agentu, projektu, tipu i statusu.",
+      "Vaš razgovor sa <strong>Personal Assistant</strong> → <strong>Triggers</strong>: okidači koje podešavate za svog asistenta. Vidite ih samo vi.",
+      "Podešavanja kolona projektne table, fascikla dokumenata i imejl podešavanja sandučeta nude okidače koji tamo pripadaju: ticket change, document change i email received."
+    ]
+  },
+  "before": {
+    "title": "Pre nego što počnete",
+    "items": [
+      "Okidač na deljenom agentu podešava i menja vlasnik ili administrator organizacije. Svako može u razgovoru da zamoli agenta da mu nešto zakaže.",
+      "Agent već mora biti u kanalu u koji okidač objavljuje. Okidači za tikete i dokumente objavljuju u javni kanal projekta, pa svako ko može da čita rad može da čita i agentovu nit o njemu."
+    ]
+  },
+  "types": {
+    "title": "Šta može da probudi agenta",
+    "items": [
+      "<strong>Schedule</strong> — jednom u određeno vreme ili po rasporedu koji se ponavlja, kao <strong>Weekdays 9:00</strong>, u vremenskoj zoni koju izaberete.",
+      "<strong>Interval</strong> — na svakih nekoliko minuta, od prvog izvršavanja koje izaberete, opciono do vremena <strong>Stop after</strong>.",
+      "<strong>Event</strong> — kada se u Nessie nešto desi, na primer zadatak promeni stanje, završi se tok rada, na Facebook stranici ili Instagram nalogu tima stigne novi komentar ili primaoci otvore bilten.",
+      "<strong>Webhook</strong> — kada drugi servis pozove Nessie sa sopstvenim ključem ovog okidača.",
+      "<strong>Ticket change</strong> — kada osoba pomeri tiket u kolonu početka rada. Svaki tiket dobija sopstvenu radnu nit.",
+      "<strong>Document change</strong> — kada osoba sačuva projektni dokument koji agent prati. Agent razmatra izmenu u niti.",
+      "<strong>Email received</strong> — kada pošta stigne u sanduče: <strong>Review email</strong>, <strong>Prepare a reply</strong> ili <strong>Reply automatically</strong>.",
+      "<strong>Manual</strong> — samo kada neko pritisne <strong>Run now</strong>."
+    ]
+  },
+  "schedule": {
+    "title": "Stavite agenta na raspored",
+    "steps": [
+      "Otvorite stranicu agenta → <strong>Schedule</strong> → <strong>New trigger</strong>.",
+      "Dajte mu <strong>Trigger name</strong>, na primer „Jutarnja provera isporuka“, i pod <strong>Trigger type</strong> izaberite <strong>Schedule</strong>.",
+      "Proverite <strong>Agent</strong> i izaberite <strong>Channel</strong> u koji objavljuje.",
+      "Pod <strong>Schedule mode</strong> izaberite <strong>One-off</strong> i vreme pod <strong>Run at</strong>, ili <strong>Cron</strong> za raspored koji se ponavlja.",
+      "Za raspored koji se ponavlja izaberite jedan pod <strong>Repeats</strong> — <strong>Hourly</strong>, <strong>Daily 9:00</strong>, <strong>Weekdays 9:00</strong>, <strong>Weekly Mon 9:00</strong> ili <strong>Monthly 1st 9:00</strong> — i proverite <strong>Timezone</strong>. <strong>Advanced</strong> prima bilo koje drugo vreme. Red ispod izbora kaže kada se izvršava.",
+      "Za proveru koja obično ništa ne nađe uključite <strong>Roll quiet runs into one status message</strong>: izvršavanje bez novosti menja svoju poslednju poruku umesto da doda novu.",
+      "Pritisnite <strong>Create trigger</strong>."
+    ],
+    "instructions": "Svaki put kada se probudi, agent radi po sopstvenim uputstvima. Napišite u njima šta zakazano izvršavanje treba da radi ili zamolite agenta u razgovoru, čime se zadatak čuva zajedno sa rasporedom.",
+    "figureAlt": "Pravljenje okidača: Cron raspored koji se ponavlja radnim danima u 9:00 u vremenskoj zoni Europe/London",
+    "figureCaption": "Raspored: kada se ponavlja, u kojoj vremenskoj zoni i da li tiha izvršavanja ostaju tiha."
+  },
+  "chat": {
+    "title": "Zakazujte iz razgovora",
+    "items": [
+      "Zamolite bilo kog agenta da nešto uradi kasnije ili ponavljano. Pita za vašu vremensku zonu ako je ne zna.",
+      "Zamolite ga da u zadato vreme pošalje tačnu poruku — podsetnik, belešku timu — i sačuvaće je od reči do reči.",
+      "Pitajte „šta si zakazao?“ da ih izlistate i zamolite ga da otkaže jedan da ga zaustavite. Prikazuju se i među njegovim okidačima."
+    ]
+  },
+  "manage": {
+    "title": "Pokrenite, pauzirajte ili popravite okidač",
+    "items": [
+      "<strong>Run now</strong> ga pokreće odmah; izvršavanje se pojavljuje pod <strong>Recent deliveries</strong>.",
+      "<strong>Pause</strong> ga zaustavlja dok ne pritisnete <strong>Resume</strong>. <strong>Edit</strong> ga menja.",
+      "<strong>Delete trigger</strong> ga trajno uklanja. Okidač koji se već izvršavao ne može se obrisati; pauzirajte ga.",
+      "Kada se raspored sam zaustavi, njegova stranica kaže zašto i šta da radite. <strong>Reauthorise</strong> ga ponovo pokreće kao vas, kada otklonite uzrok."
+    ]
+  },
+  "words": {
+    "title": "Šta reči znače",
+    "items": [
+      "<strong>Active</strong> — izvršiće se u sledeće vreme ili na sledeći događaj.",
+      "<strong>Paused</strong> — neko ga je pauzirao ili je prošlo njegovo vreme <strong>Stop after</strong>.",
+      "<strong>Error</strong> — njegovo poslednje izvršavanje nije uspelo; stranica kaže zašto.",
+      "<strong>Needs reauthorisation</strong> — više ne može da dokaže kao ko radi, na primer posle promene prijave. Ponovo ga ovlastite da nastavi."
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Raspored radi kao osoba koja ga je podesila, sa njenim pristupom. Ako napusti organizaciju, tim ili kanal, raspored se zaustavlja i to kaže.",
+      "Zakazano izvršavanje izveštava po izuzecima. Kada nema ničeg novog, agent može da završi bez objave.",
+      "Okidači na vašem Personal Assistant su samo vaši i objavljuju samo u vašem sopstvenom razgovoru sa njim.",
+      "Ugrađeni agenti nemaju sopstvene okidače; zamolite umesto toga svog Personal Assistant ili nekog od svojih agenata.",
+      "Tokovi rada i grupni poslovi nalaze se pored okidača u <strong>Admin</strong> → <strong>Automations</strong>.",
+      "O razgovorima, odobrenjima i zaustavljanju izvršavanja pogledajte <conversations>rad sa agentom</conversations>."
+    ]
+  }
+}

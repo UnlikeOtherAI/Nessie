@@ -1,0 +1,58 @@
+{
+  "intro": "Kull tim għandu xogħol li huwa ċar, jirrepeti u mhuwiex il-favorit ta’ ħadd: il-kontroll tal-għodwa, l-ewwel tweġiba, is-sommarju, is-segwitu. F’Nessie tgħaddih lil aġent — kollega tal-IA b’isem, deskrizzjoni tax-xogħol u biss l-aċċess li tagħtih — u jagħmel ix-xogħol fejn it-tim tiegħek diġà jitkellem.",
+  "channelDemo": {
+    "channel": "operazzjonijiet",
+    "members": "8 persuni · 2 aġenti",
+    "person": "Jana Dvořák",
+    "agent": "Ops",
+    "ask": "iċċekkja l-kunsinni tard ta’ ilbieraħ u ħejji l-emails tal-iskuża",
+    "reply": "Sibt 4. L-abbozzi huma lesti biex tibgħathom.",
+    "chip": "Magħmul fit-thread · 4 abbozzi biex jiġu approvati"
+  },
+  "describe": {
+    "title": "Iddeskrivi x-xogħol, u l-aġent jiġi mwaqqaf",
+    "text": "Iftaħ <strong>New agent</strong> u għid lill-Agent Designer bi kliemek x’għandek bżonn. Jistaqsi x’għad irid jaf u jimla abbozz ħdejn iċ-chat — isem, struzzjonijiet, mudell, aċċess għall-web, min jista’ jużah. Biddel dak li trid, agħfas <strong>Create agent</strong>, u jkun lest biex jaħdem.",
+    "figureAlt": "Iċ-chat tal-Agent Designer ħdejn l-abbozz ta’ aġent ġdid jismu Delivery Helper",
+    "link": "Pass pass: <guide>oħloq aġent</guide>."
+  },
+  "access": {
+    "title": "Biss l-aċċess li tagħtih",
+    "text": "Aġent ma jilħaq xejn awtomatikament lil hinn mill-għodod proprji ta’ Nessie. Int tixgħel l-apps li jista’ juża, jekk jistax juża l-browser tat-tim, il-kompjuters li jista’ jaħdem fuqhom u jekk għandux indirizz tal-email. Kull swiċċ jinħażen hekk kif tagħfsu, u <strong>Check access</strong> tispjega bi kliem sempliċi x’jista’ jilħaq u għaliex.",
+    "figureAlt": "It-tab Access ta’ aġent b’swiċċ għal kull għodda u app",
+    "link": "Ara <guide>agħżel x’jista’ juża</guide> u <browsers>aġenti bil-browsers</browsers>."
+  },
+  "where": {
+    "title": "Jaħdem fejn jaħdem it-tim tiegħek",
+    "text": "Staqsi lill-Personal Assistant tiegħek fil-konversazzjoni tiegħek stess, ibgħat messaġġ direttament lil aġent, jew semmi wieħed f’kanal. F’kanal ħieni, iwieġeb fit-thread taħt il-messaġġ tiegħek, biex iċ-chat prinċipali jibqa’ jinqara. L-aġenti maqsuma jaħdmu għat-tim kollu; dawk privati biss għalik."
+  },
+  "control": {
+    "title": "Tibqa’ inti li tmexxi waqt li jaħdem",
+    "items": [
+      "<strong>Ara x’qed jagħmel.</strong> Bużżieqa turi l-aħħar ħsieb tal-aġent; iftaħha biex tara kull pass.",
+      "<strong>Biddel direzzjoni.</strong> Ikteb waqt li jaħdem, u jaqra l-messaġġ tiegħek fil-pass li jmiss minflok ma jibda mill-ġdid.",
+      "<strong>Waqqfu.</strong> Buttuna waħda, fuq il-bużżieqa jew fil-paġna tal-aġent.",
+      "<strong>Approva dak li jimporta.</strong> Qabel ma jibgħat email jew jagħmel xi ħaġa oħra li teħtieġ persuna, jistaqsi fuq kard fil-konversazzjoni. Daqqa waħda u jipproċedi."
+    ],
+    "figureAlt": "Żewġ aġenti jaħdmu f’konversazzjoni, kull wieħed bl-aħħar ħsieb tiegħu u buttuna tal-waqfien",
+    "link": "Ara <guide>naħdmu ma’ aġent</guide>."
+  },
+  "automations": {
+    "title": "Ikompli meta ma jkun hemm ħadd",
+    "text": "Poġġi aġent fuq skeda, jew ħallih iqum meta tasal email, ticket jimxi jew dokument jinħażen. Jew sempliċement għidlu: “kull jum tax-xogħol fid-disgħa, iċċekkja l-inbox maqsuma u għidli x’jeħtieġni.” Kontroll mingħajr aħbarijiet jedita l-linja tal-istat tiegħu stess minflok ma jimla l-kanal.",
+    "link": "Ara <guide>trigġers u awtomazzjonijiet</guide>."
+  },
+  "approvalDemo": {
+    "ask": "Nibgħat l-erba’ emails tal-iskuża lill-klijenti tal-kunsinni tard ta’ ilbieraħ?",
+    "chip": "Approvat minn Jana · mibgħut"
+  },
+  "team": {
+    "title": "Tim ta’ speċjalisti, mhux aġent wieħed li jagħmel kollox",
+    "text": "Aġent koordinatur jista’ jgħaddi partijiet minn xogħol lil speċjalisti — riċerkatur, reviżur, kittieb — kull wieħed bil-mudell, l-istruzzjonijiet u l-aċċess tiegħu stess. L-Agent Designer jista’ jiddisinja t-tim kollu miegħek u juru bħala dijagramma qabel jinħażen xi ħaġa. L-aġenti jitgħallmu wkoll waqt li jaħdmu, u tista’ taqra, tikkoreġi jew iġġiegħelhom jinsew dak li jiftakru.",
+    "link": "Ara <guide>timijiet ta’ speċjalisti</guide> u <memories>x’jiftakar</memories>."
+  },
+  "start": {
+    "title": "Ibda b’xogħol wieħed",
+    "text": "Agħżel kompitu wieħed li t-tim tiegħek jirrepeti kull ġimgħa u agħtih lil aġent. Il-<agents>gwida tal-aġenti</agents>, <conversations>naħdmu ma’ aġent</conversations> u <automations>trigġers u awtomazzjonijiet</automations> juru kull pass.",
+    "cta": "Itlob stedina"
+  }
+}

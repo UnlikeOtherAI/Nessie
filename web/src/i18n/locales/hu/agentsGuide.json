@@ -1,0 +1,194 @@
+{
+  "intro": "Az ügynök egy MI-kolléga, akinek neve, utasításai, modellje és olyan eszközei vannak, amelyeket te engedélyezel neki. Te döntöd el, mit csinál, mit használhat, és kik dolgozhatnak vele. Ezután a beszélgetéseidben, csatornáidon és projektjeidben dolgozik, és minden olyan lépés előtt megkérdez egy embert, amihez az kell.",
+  "where": {
+    "title": "Hol találod",
+    "items": [
+      "<strong>Admin</strong> a bal oldali sávban → <strong>Agents</strong>. A listának három füle van: <strong>Mine</strong>, <strong>Shared</strong> és <strong>Built-in</strong>.",
+      "A lista tetején lévő <strong>New agent</strong>, vagy a <strong>Create</strong> menü → <strong>Agent</strong> újat indít.",
+      "Válassz ki egy ügynököt a listában, és megnyílik az oldala. Az oldalon az <strong>Open conversation</strong> megnyitja a vele folytatott beszélgetést."
+    ]
+  },
+  "kinds": {
+    "title": "Az ügynökök három fajtája",
+    "items": [
+      "<strong>A személyes asszisztensed.</strong> Mindenkinek van egy. A beszélgetése csak a tiéd, és ott a te jogosultságaiddal dolgozik: a te dokumentumaiddal, fiókjaiddal, projektjeiddel.",
+      "<strong>Beépített ügynökök.</strong> <strong>Provided by Nessie</strong> jelölést viselnek, és minden csapatban ugyanazok. Mindegyiknek van veled egy privát beszélgetése, ahol a te jogosultságaiddal dolgozik, és csak a Nessie frissítésekor változik.",
+      "<strong>Saját ügynökeid.</strong> Azok, amelyeket a csapatod hoz létre. A privát ügynök a <strong>Mine</strong> alatt jelenik meg, a megosztott a <strong>Shared</strong> alatt."
+    ],
+    "builtInIntro": "A beépített ügynökök:",
+    "builtIn": [
+      "<strong>Agent Designer</strong> — veled együtt tervezi meg és állítja be az ügynököket és az ügynökcsapatokat.",
+      "<strong>Delivery Manager</strong> — a kért eredményt végigvezeti a tervezésen, a szakmai munkán, az ellenőrzésen és az átadáson.",
+      "<strong>Project Manager</strong> — rendezi a projekttáblákat, és eldönti, mely ügynökök dolgoznak a feladatokon és hogyan.",
+      "<strong>Dashboard Designer</strong> — irányítópultokat épít az adataidból.",
+      "<strong>CFO</strong> — egy cég könyvelését a valódi bizonylataiból újraépíti és vezeti, vázlatként vagy teljesen.",
+      "<strong>Wireframe Designer</strong> — kattintható drótvázakat szerkeszt."
+    ]
+  },
+  "designer": {
+    "title": "Hozz létre ügynököt az Agent Designerrel",
+    "intro": "A leggyorsabb módszer, ha leírod az ügynököt, és az Agent Designerre bízod a beállítását.",
+    "steps": [
+      "Nyisd meg az <strong>Admin</strong> → <strong>Agents</strong> → <strong>New agent</strong> elemet. A <strong>Create</strong> fül van nyitva.",
+      "A csevegésben saját szavaiddal írd le az ügynököt: mire való, kikkel dolgozik, és mit nem tehet meg soha.",
+      "Az Agent Designer megkérdezi, mit kell még tudnia, és a csevegés mellett kitölti a <strong>Draft</strong> részt: név, szerep, utasítások, modell, webelérés és az, hogy ki használhatja.",
+      "A vázlatban bármit módosíthatsz az <strong>Edit details</strong> gombbal, vagy beszélgess tovább. A <strong>Start over</strong> törli.",
+      "Nyomd meg a <strong>Create agent</strong> gombot. Megnyílik az oldala, és kész a munkára."
+    ],
+    "continue": "A <strong>Continue in chat</strong> áthelyezi a beszélgetést a saját beszélgetésedbe az Agent Designerrel, a vázlattal együtt. Ott több együtt dolgozó ügynököt is be tud állítani, és mielőtt bármi mentésre kerülne, megmutatja a tervet.",
+    "figureAlt": "A New agent a Create fülön: az egyik oldalon az Agent Designer csevegése, a másikon a vázlat-ügynök",
+    "figureCaption": "New agent → Create. A vázlat kitöltődik, ahogy leírod az ügynököt.",
+    "phoneAlt": "A New agent telefonon, az Agent Designer csevegésével"
+  },
+  "advanced": {
+    "title": "Állíts be mindent magad",
+    "steps": [
+      "Nyisd meg a <strong>New agent</strong> elemet, és válaszd az <strong>Advanced</strong> fület.",
+      "Az <strong>Identity</strong> alatt adj neki <strong>Name</strong> nevet és <strong>Short description</strong> rövid leírást, amely a neve mellett jelenik meg.",
+      "A <strong>What it does</strong> alatt írd meg az <strong>Instructions</strong> utasításait: mire való, és hogyan járjon el.",
+      "A <strong>Model</strong> alatt válaszd ki, mennyire legyen képes.",
+      "Az <strong>Access</strong> alatt kapcsold be a <strong>Shared with the team</strong> opciót, ha a csapatod használhassa csatornákban, vagy hagyd kikapcsolva, hogy csak te használhasd.",
+      "A <strong>Tools and apps</strong> alatt kapcsolj ki mindent, amit nem szabad használnia, majd nyomd meg a <strong>Create agent</strong> gombot."
+    ],
+    "note": "A beépített eszközök bekapcsolva indulnak, amíg ki nem kapcsolod őket; a csatlakoztatott alkalmazások és a védett eszközök kikapcsolva indulnak."
+  },
+  "page": {
+    "title": "Az ügynök oldala",
+    "intro": "Egy ügynökről minden az oldalán van, füleken. Az ügynököt kezelő személy helyben szerkeszt, és minden módosítás azonnal mentődik; mindenki más ugyanezeket a füleket csak olvasásra látja.",
+    "items": [
+      "<strong>About</strong> — mi ő, hol dolgozik, ki kezeli, és mi igényel figyelmet.",
+      "<strong>Instructions</strong> — az utasításai, az, hogyan beszél az emberekkel, az ellenőrzőlistái és a dokumentumai.",
+      "<strong>Memories</strong> — amit megtanult, és amit javíthatsz vagy elfelejtethetsz.",
+      "<strong>Skills</strong> — a készségek, amelyek a munkáját irányítják.",
+      "<strong>Access</strong> — az eszközök, alkalmazások, böngésző és e-mail-cím, amelyeket használhat.",
+      "<strong>To-dos</strong> — újrahasználható ellenőrzőlisták, amelyeket végigvisz, ha a teendők be vannak kapcsolva.",
+      "<strong>Sub-agents</strong> — a szakértők, akiknek munkát adhat át.",
+      "<strong>Schedule</strong> — minden, ami magától felébreszti. Lásd <automations>eseményindítók és automatizálás</automations>.",
+      "<strong>Activity</strong> — a beszélgetései, az, hogy éppen mit csinál, a sikertelen futások és a postaládája.",
+      "<strong>Settings</strong> — név, modell, telefonos hang, tulajdonjog és a törlése."
+    ],
+    "header": "Az oldal tetején az <strong>Open conversation</strong> beszélget az ügynökkel, a <strong>Publish to the Agent Store</strong> pedig másolatot kínál belőle másoknak. Olyan ügynöknél, amelyet nem módosíthatsz, a <strong>Create a copy you own</strong> saját másolatot készít, amelyet finomhangolhatsz.",
+    "figureAlt": "Egy ügynök oldala az About fülön, az About-tól a Settingsig tartó fülsorral",
+    "figureCaption": "Egy ügynök oldala. Minden fül a beállítás egy-egy része."
+  },
+  "instructions": {
+    "title": "Mondd meg neki, mit csináljon",
+    "items": [
+      "Az <strong>Instructions</strong> az a hely, ahonnan minden futás indul. Írd le, mire való az ügynök, hogyan dolgozzon, és mikor kérdezzen. Az ügynök <code>AGENTS.md</code> dokumentumaként mentődnek.",
+      "Az utasítások alatti <strong>More options</strong> tartalmazza a <strong>Voice and manner</strong> részt: hogyan beszél az ügynök az emberekkel (válassz stílust, például <strong>Brief and direct</strong>, majd szerkeszd a megfogalmazást), és milyen hangon beszél hívás közben. A munkastílusa a <code>personality.md</code> fájlban van.",
+      "Az <strong>Its documents</strong> az ügynök saját dokumentumtere. Tegyél oda háttéranyagot, és munka közben elolvassa. A dokumentum szűkebb körben is megosztható, mint maga az ügynök.",
+      "Ne tarts titkokat az utasításokban és a dokumentumokban: bárki elolvashatja őket, aki az ügynök dokumentumait olvashatja."
+    ]
+  },
+  "access": {
+    "title": "Válaszd ki, mit használhat",
+    "intro": "Nyisd meg az ügynök <strong>Access</strong> fülét. Minden kapcsoló megnyomáskor mentődik, egy szakasz saját kapcsolója pedig az egész szakaszt be- vagy kikapcsolja.",
+    "items": [
+      "<strong>Tools and apps</strong> — a Nessie saját eszközei, például a webes keresés, a dokumentumok és a feladatok, valamint a csapatod által csatlakoztatott alkalmazások.",
+      "<strong>Cloud browser</strong> — lehetővé teszi, hogy az ügynök weboldalakat használjon a csapat böngészőjében. A szervezet tulajdonosa vagy adminisztrátora kapcsolja be. Lásd <browsers>böngészőt használó ügynökök</browsers>.",
+      "<strong>Email</strong> — saját e-mail-címet ad az ügynöknek.",
+      "<strong>Computers, apps and research</strong> — hogy mely számítógépeken dolgozhat, azt az egyes számítógépek <strong>Agents</strong> fülén kell kiválasztani, hogy mely csatlakoztatott alkalmazásokat használhatja, azt az egyes alkalmazások <strong>Agents with access</strong> részén, a kutatást pedig a kutatási szolgáltatás oldalán. Minden sor ide mutat."
+    ],
+    "check": "A <strong>Check access</strong> egyszerű szavakkal elmagyarázza, mit ér el az ügynök, és miért.",
+    "protected": "A Cloud browser, a projekt- és más védett eszközök megadása a szervezet tulajdonosának vagy adminisztrátorának feladata.",
+    "figureAlt": "Egy ügynök Access füle, kapcsolókkal az eszközeihez és a csatlakoztatott alkalmazásokhoz",
+    "figureCaption": "Access: minden kapcsoló megnyomáskor mentődik."
+  },
+  "email": {
+    "title": "Adj neki e-mail-címet",
+    "steps": [
+      "Az ügynök <strong>Access</strong> fülén menj az <strong>Email</strong> részhez.",
+      "Írd be a <strong>Name before the @</strong> mezőt. A Nessie megmondja, hogy <strong>Available</strong> vagy <strong>Taken</strong>.",
+      "Kapcsold be a <strong>Can write emails for you to send</strong> opciót, ha válaszvázlatokat készíthet. Mindegyiknél te nyomod meg a <strong>Send</strong> gombot.",
+      "A leveleit az <strong>Activity</strong> → <strong>Open its mail</strong> vagy <strong>Open inbox</strong> alatt olvashatod. A <strong>Spam</strong> mappába került levelek hét nap után törlődnek; a <strong>Restore to Inbox</strong> visszahozza őket."
+    ],
+    "note": "Az e-mail attól függ, hogyan van beállítva a Nessie-d. Ahol nem érhető el, a fül ezt írja: <strong>Email is not available here yet.</strong>"
+  },
+  "phone": {
+    "title": "A hangja telefonon",
+    "text": "A <strong>Settings</strong> → <strong>Telephone voice</strong> kiválasztja azt a modellt és hangot, amellyel az ügynök telefonhíváson beszél. A csapat telefonszámait maguk a Clients részben kell beállítani; lásd <crm>telefonszámok és ügyfélcsatornák</crm>."
+  },
+  "model": {
+    "title": "Válaszd ki a modelljét",
+    "steps": [
+      "Nyisd meg az ügynök <strong>Settings</strong> fülét, és menj a <strong>Model</strong> részhez.",
+      "A <strong>How capable should it be?</strong> alatt válassz szintet. Mindegyik nagyjából megmutatja, hány válaszra vagy hosszabb feladatra elég adott számú kredit; a képesebb szint többet gondolkodik, és ugyanarra a munkára többe kerül.",
+      "A <strong>More options</strong> megnyitásával megtalálod a pontos modellt, az <strong>Effort</strong> beállítást (mennyire gondolkodik a modell) és a <strong>Working context</strong> részt, amely hosszú feladatoknál megengedheti az ügynöknek, hogy maga döntse el, mit tartson észben."
+    ],
+    "notes": [
+      "Hogy a szervezeted mely modelleket kínálja, azt az <strong>Admin</strong> → <strong>AI models</strong> alatt lehet kiválasztani. Az a modell, amelyet nem találsz, nincs ott bekapcsolva.",
+      "Ha olyan MI-csomagon akarsz ügynököt futtatni, amelyet már fizetsz, kösd be a <strong>Connected accounts</strong> alatt. Az ügynök a saját számítógépeden futó modellen is dolgozhat; lásd <computers>Nessie Computer</computers>.",
+      "Ha az ügynök modellje már nem elérhető, az About fül ezt jelzi, és új munkába nem kezd, amíg másikat nem választasz."
+    ]
+  },
+  "sharing": {
+    "title": "Ki használhatja és ki módosíthatja",
+    "items": [
+      "<strong>Private</strong> — csak te látod az ügynököt és írhatsz neki, és csak a veled folytatott privát beszélgetésben dolgozik.",
+      "<strong>Shared</strong> — az ügynök megosztott csatornákban dolgozhat. Aki látja ezeket a csatornákat, megtalálja; aki ott hozzászólhat, megszólíthatja. Add hozzá egy csatornához a csatorna <strong>Details</strong> → <strong>Agents</strong> részén.",
+      "Az, hogy az ügynök privát vagy megosztott, létrehozáskor dől el, és utólag nem módosítható."
+    ],
+    "ownershipIntro": "A <strong>Settings</strong> → <strong>Ownership</strong> megmondja, ki kezeli az ügynököt:",
+    "ownership": [
+      "<strong>Owned by you</strong> — te, valamint a szervezet tulajdonosai és adminisztrátorai módosíthatjátok.",
+      "<strong>Transfer ownership to team</strong> — ezután mindenki szerkesztheti az utasításait, modelljét, eszközeit és korlátait, aki csatornán keresztül eléri az ügynököt. <strong>Team-owned</strong> jelzéssel jelenik meg.",
+      "<strong>Take ownership</strong> — a csapat tulajdonában lévő ügynököt újra a tiéddé teszi, így csak te, valamint a szervezet tulajdonosai és adminisztrátorai szerkeszthetitek."
+    ],
+    "store": "Hogy másolatot adj más csapatoknak, tedd közzé az <strong>Agent Store</strong> áruházban (<strong>Admin</strong> → <strong>Agent Store</strong>). A közzététel előkészített másolatot készít: aki telepíti, független saját ügynököt kap, a te ügynököd és annak hozzáférései pedig a tieid maradnak.",
+    "figureAlt": "Egy ügynök Settings füle: a neve, rövid leírása, a modell szintje és a telefonos hang",
+    "figureCaption": "Settings: ki ő, és mi működteti."
+  },
+  "memories": {
+    "title": "Mire emlékszik",
+    "intro": "Az ügynökök munka közben tanulnak: hogyan szeretnéd, hogy megszólítsanak, egy jól elvégzett munka lépései, tények a munkádról. A <strong>Memories</strong> fül megmutatja, mit tanult az ügynök.",
+    "items": [
+      "A <strong>Yours</strong> azt tartalmazza, hogyan szeretnéd, hogy bánjanak veled, és mit tanult az ügynök veled. A <strong>Shared with the team</strong> azt, amit mindenki számára megőriz.",
+      "Válassz egy emléket, hogy lásd, hol tanulta meg. A <strong>Correct</strong> vázlatként menti a javításodat, és a használatban lévő változat addig használatban marad. A <strong>Forget</strong> mindenki számára eltávolítja, akinek megőrizte.",
+      "A <strong>Keep memories for this agent</strong> kapcsoló megállítja a tanulást. A meglévő emlékek olvashatók maradnak, így továbbra is elfeledtetheted őket."
+    ],
+    "note": "Csak azokat az emlékeket látod, amelyeket olyan helyeken tanult, amelyeket megnyithatsz. Az emlékekhez memóriaszolgáltatás kell, amelyet a szervezet tulajdonosa csatlakoztat.",
+    "figureAlt": "Egy ügynök Memories füle, egy megnyitott emlékkel a lista mellett",
+    "figureCaption": "Memories: olvasd, javítsd vagy felejtesd el, amit az ügynök tanult."
+  },
+  "specialists": {
+    "title": "Adj neki szakértői csapatot",
+    "intro": "Az ügynök egy munka részeit átadhatja más ügynököknek: kutatónak, ellenőrnek, írónak. Minden szakértő egy hétköznapi ügynök, saját modellel, utasításokkal és hozzáféréssel.",
+    "steps": [
+      "Nyisd meg a koordináló ügynök <strong>Sub-agents</strong> fülét.",
+      "Nyomd meg az <strong>Add specialist</strong> gombot, és a <strong>Choose an agent</strong> alatt válaszd ki az ügynököt.",
+      "A <strong>Responsibility</strong> alatt mondd meg, mikor kérje ezt a szakértőt, mit adjon vissza, és hogyan ellenőrzi a koordinátor.",
+      "Nyomd meg az <strong>Add specialist</strong> gombot. Később kapcsold ki az <strong>Available for delegation</strong> opciót, hogy ne kapjon több munkát, vagy <strong>Remove</strong> a csapatból."
+    ],
+    "notes": [
+      "Az Agent Designer a saját beszélgetésében veled együtt megtervezheti az egész csapatot, és mentés előtt megmutatja az ábrát.",
+      "A koordinátor soha nem kölcsönzi a saját hozzáférését. Minden szakértő a saját beállításaival és a kérdező személy hozzáférésével dolgozik.",
+      "Egyetlen munkához az ügynök ideiglenes segédet is indíthat. A segédek az <strong>Activity</strong> → <strong>Helpers it started</strong> alatt jelennek meg, és soha nem kerülnek be a csapatba.",
+      "Amikor egy munka fut, válaszd ki az ábrán, hogy lásd az ágait; a <strong>Stop job</strong> leállítja."
+    ],
+    "figureAlt": "Egy szakértői csapat ábrán: egy koordináló ügynök projektmenedzserrel, kutatóval és ellenőrrel",
+    "figureCaption": "A csapat mentés előtt ábraként jelenik meg."
+  },
+  "delete": {
+    "title": "Ügynök törlése",
+    "text": "<strong>Settings</strong> → <strong>Delete this agent</strong> → <strong>Delete agent</strong>. Minden csatornából eltávolítódik, az ütemezései törlődnek, és minden folyamatban lévő futás megszakad. A korábbi munkája megmarad a naplóban."
+  },
+  "words": {
+    "title": "Mit jelentenek a szavak",
+    "items": [
+      "<strong>Provided by Nessie</strong> — beépített ügynök. Az oldalát elolvashatod, de a beállításai csak a Nessie frissítésekor változnak.",
+      "<strong>Private</strong> / <strong>Shared</strong> — ki láthatja és használhatja az ügynököt.",
+      "<strong>Owned by you</strong> / <strong>Team-owned</strong> — ki módosíthatja.",
+      "<strong>Helper</strong> — ideiglenes ügynök, amelyet egy másik ügynök indított a munkája egy részére.",
+      "<strong>Needs attention</strong> — az About fülön: valami megakadályozza, hogy az ügynök megfelelően dolgozzon, például egy már nem kínált modell vagy egy leállt ütemezés. A megoldásra mutat."
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "Egy ügynök egy csapathoz tartozik. A szervezeted többi csapata soha nem látja sem őt, sem a beszélgetéseit, sem a dokumentumait.",
+      "A privát ügynökeidet senki más nem látja, a szervezet tulajdonosai és adminisztrátorai sem.",
+      "Minden e-mail, amelyet egy ügynök megír, arra vár, hogy egy ember megnyomja a <strong>Send</strong> gombot.",
+      "Az ügynökökkel való beszélgetésről, a munkájuk irányításáról és a kérdéseikre adott válaszokról lásd <conversations>munka egy ügynökkel</conversations>."
+    ]
+  }
+}

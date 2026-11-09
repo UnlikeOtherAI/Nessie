@@ -1,0 +1,85 @@
+{
+  "intro": "Një shkaktar e zgjon një agjent pa e kërkuar askush: çdo ditë pune në nëntë, çdo pesëmbëdhjetë minuta, kur mbërrin një email, kur një tiketë kalon në një kolonë ose kur ruhet një dokument. Agjenti e bën punën, poston çfarë gjeti atje ku keni zgjedhur dhe hesht kur nuk ka asgjë të re.",
+  "where": {
+    "title": "Ku ta gjeni",
+    "items": [
+      "<strong>Kërkojeni në bisedë.</strong> Thojini një agjenti çfarë të bëjë dhe kur — “çdo të hënë në 8:00, përmblidh tiketat e javës së shkuar” — dhe ai e ruan vetë orarin.",
+      "Faqja e një agjenti → <strong>Schedule</strong> → <strong>New trigger</strong>: gjithçka që e zgjon këtë agjent.",
+      "<strong>Admin</strong> → <strong>Automations</strong> → <strong>Schedules and triggers</strong>: çdo shkaktar në ekip, me filtra sipas agjentit, projektit, llojit dhe gjendjes.",
+      "Biseda juaj me <strong>Personal Assistant</strong> → <strong>Triggers</strong>: shkaktarët që konfiguroni për asistentin tuaj. I shihni vetëm ju.",
+      "Cilësimet e kolonave të një tabele projekti, një dosje dokumentesh dhe cilësimet e emailit të një kutie postare ofrojnë shkaktarët që u takojnë: ticket change, document change dhe email received."
+    ]
+  },
+  "before": {
+    "title": "Para se të filloni",
+    "items": [
+      "Një shkaktar në një agjent të ndarë konfigurohet dhe ndryshohet nga një pronar ose administrator i organizatës. Kushdo mund t’i kërkojë një agjenti në bisedë të planifikojë diçka për të.",
+      "Agjenti duhet të jetë tashmë në kanalin ku poston një shkaktar. Shkaktarët e tiketave dhe të dokumenteve postojnë në një kanal publik të projektit, kështu që kushdo që mund ta lexojë punën mund të lexojë edhe fillin e agjentit për të."
+    ]
+  },
+  "types": {
+    "title": "Çfarë mund ta zgjojë një agjent",
+    "items": [
+      "<strong>Schedule</strong> — një herë në një kohë të caktuar, ose sipas një orari që përsëritet si <strong>Weekdays 9:00</strong>, në zonën kohore që zgjidhni.",
+      "<strong>Interval</strong> — çdo disa minuta, nga një ekzekutim i parë që zgjidhni, opsionalisht deri në një kohë <strong>Stop after</strong>.",
+      "<strong>Event</strong> — kur ndodh diçka në Nessie, si një detyrë që ndryshon gjendje, një rrjedhë pune që mbaron, një koment i ri në faqen e ekipit në Facebook ose në llogarinë në Instagram, ose marrësit që hapin një buletin.",
+      "<strong>Webhook</strong> — kur një shërbim tjetër thërret Nessie me çelësin e vetë të këtij shkaktari.",
+      "<strong>Ticket change</strong> — kur një person e zhvendos një tiketë në një kolonë nisjeje pune. Çdo tiketë merr fillin e vet të punës.",
+      "<strong>Document change</strong> — pasi një person ruan një dokument projekti që agjenti e ndjek. Agjenti e shqyrton ndryshimin në një fill.",
+      "<strong>Email received</strong> — kur mbërrin postë në një kuti postare: <strong>Review email</strong>, <strong>Prepare a reply</strong> ose <strong>Reply automatically</strong>.",
+      "<strong>Manual</strong> — vetëm kur dikush shtyp <strong>Run now</strong>."
+    ]
+  },
+  "schedule": {
+    "title": "Vendoseni një agjent në një orar",
+    "steps": [
+      "Hapni faqen e agjentit → <strong>Schedule</strong> → <strong>New trigger</strong>.",
+      "Jepini një <strong>Trigger name</strong>, si “Kontrolli i mëngjesit për dorëzimet”, dhe nën <strong>Trigger type</strong> zgjidhni <strong>Schedule</strong>.",
+      "Kontrolloni <strong>Agent</strong> dhe zgjidhni <strong>Channel</strong> ku poston.",
+      "Nën <strong>Schedule mode</strong>, zgjidhni <strong>One-off</strong> dhe një kohë nën <strong>Run at</strong>, ose <strong>Cron</strong> për një orar që përsëritet.",
+      "Për një orar që përsëritet, zgjidhni një nën <strong>Repeats</strong> — <strong>Hourly</strong>, <strong>Daily 9:00</strong>, <strong>Weekdays 9:00</strong>, <strong>Weekly Mon 9:00</strong> ose <strong>Monthly 1st 9:00</strong> — dhe kontrolloni <strong>Timezone</strong>. <strong>Advanced</strong> pranon çdo kohë tjetër. Rreshti poshtë zgjedhjeve tregon kur ekzekutohet.",
+      "Për një kontroll që zakonisht nuk gjen asgjë, ndizni <strong>Roll quiet runs into one status message</strong>: një ekzekutim pa asgjë të re ndryshon mesazhin e fundit në vend që të shtojë një tjetër.",
+      "Shtypni <strong>Create trigger</strong>."
+    ],
+    "instructions": "Sa herë që zgjohet, agjenti punon sipas udhëzimeve të veta. Thoni në to çfarë duhet të bëjë një ekzekutim i planifikuar, ose kërkojani agjentit në bisedë, çka e ruan detyrën bashkë me orarin.",
+    "figureAlt": "Krijimi i një shkaktari: një orar Cron që përsëritet ditëve të punës në 9:00 në zonën kohore Europe/London",
+    "figureCaption": "Një orar: kur përsëritet, në cilën zonë kohore dhe nëse ekzekutimet pa lajme mbeten të heshtura."
+  },
+  "chat": {
+    "title": "Planifikoni nga një bisedë",
+    "items": [
+      "Kërkojini çdo agjenti të bëjë diçka më vonë ose në mënyrë të përsëritur. Ai pyet për zonën tuaj kohore nëse nuk e di.",
+      "Kërkojini të dërgojë një mesazh të saktë në një kohë të caktuar — një kujtesë, një shënim për ekipin — dhe e ruan fjalë për fjalë.",
+      "Pyetni “çfarë ke planifikuar?” për t’i parë të listuara dhe kërkojini të anulojë një për ta ndaluar. Ato shfaqen edhe mes shkaktarëve të tij."
+    ]
+  },
+  "manage": {
+    "title": "Ekzekutoni, pezulloni ose rregulloni një shkaktar",
+    "items": [
+      "<strong>Run now</strong> e nis menjëherë; ekzekutimi shfaqet te <strong>Recent deliveries</strong>.",
+      "<strong>Pause</strong> e ndalon derisa të shtypni <strong>Resume</strong>. <strong>Edit</strong> e ndryshon.",
+      "<strong>Delete trigger</strong> e heq përgjithmonë. Një shkaktar që ka ekzekutuar tashmë nuk mund të fshihet; pezullojeni.",
+      "Kur një orar ndalet vetë, faqja e tij thotë pse dhe çfarë të bëni. <strong>Reauthorise</strong> e nis sërish si ju, pasi të keni rregulluar shkakun."
+    ]
+  },
+  "words": {
+    "title": "Çfarë kuptojnë fjalët",
+    "items": [
+      "<strong>Active</strong> — do të ekzekutohet në kohën ose ngjarjen e radhës.",
+      "<strong>Paused</strong> — dikush e pezulloi ose kaloi kohën e tij <strong>Stop after</strong>.",
+      "<strong>Error</strong> — ekzekutimi i fundit dështoi; faqja thotë pse.",
+      "<strong>Needs reauthorisation</strong> — nuk mund të provojë më si kush ekzekutohet, për shembull pas një ndryshimi hyrjeje. Riautorizojeni që të rifillojë."
+    ]
+  },
+  "good": {
+    "title": "Mirë është ta dini",
+    "items": [
+      "Një orar ekzekutohet si personi që e konfiguroi, me qasjen e tij. Nëse ai largohet nga organizata, ekipi ose kanali, orari ndalet dhe e thotë këtë.",
+      "Një ekzekutim i planifikuar raporton sipas përjashtimeve. Kur nuk ka asgjë të re, agjenti mund të mbarojë pa postuar.",
+      "Shkaktarët në Personal Assistant janë vetëm tuajt dhe postojnë vetëm në bisedën tuaj me të.",
+      "Agjentët e integruar nuk mbajnë shkaktarë të vetët; kërkojini në vend të kësaj Personal Assistant ose një prej agjentëve tuaj.",
+      "Rrjedhat e punës dhe punët me grupe jetojnë pranë shkaktarëve te <strong>Admin</strong> → <strong>Automations</strong>.",
+      "Për bisedat, miratimet dhe ndalimin e një ekzekutimi, shihni <conversations>punën me një agjent</conversations>."
+    ]
+  }
+}

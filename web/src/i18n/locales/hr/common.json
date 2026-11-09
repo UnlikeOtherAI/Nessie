@@ -46,6 +46,10 @@
           "label": "Agenti s preglednicima",
           "summary": "Prijavite račun jednom; agenti rade na bilo kojoj web-stranici, s konektorom ili bez njega."
         },
+        "agents": {
+          "label": "AI agenti",
+          "summary": "Opišite agenta u razgovoru; ostanite glavni dok radi."
+        },
         "industries": {
           "label": "Djelatnosti",
           "summary": "Escape roomovi, restorani, arhitekti, graditelji, pivovare i ostali."
@@ -95,6 +99,7 @@
       "crm": "CRM i kanali za kupce",
       "employees": "Digitalni zaposlenici",
       "browsers": "Agenti s preglednicima",
+      "agents": "AI agenti",
       "industries": "Djelatnosti"
     },
     "documentation": {
@@ -142,6 +147,26 @@
       "navLabel": "Agenti s preglednicima",
       "title": "Agenti koji koriste preglednik kao i svatko drugi",
       "summary": "Prijavite račun jednom i agenti rade na bilo kojoj web-stranici koju vaša tvrtka koristi, s konektorom ili bez njega."
+    },
+    "agents": {
+      "navLabel": "AI agenti",
+      "title": "Agenti koji rade kao kolege i odgovaraju vama",
+      "summary": "Opišite agenta u razgovoru, dajte mu samo potreban pristup i ostanite glavni dok radi."
+    },
+    "agentsGuide": {
+      "navLabel": "Agenti",
+      "title": "Agenti",
+      "summary": "Izradite agenta, recite mu što da radi i odaberite što smije koristiti i tko može raditi s njim."
+    },
+    "agentConversations": {
+      "navLabel": "Rad s agentom",
+      "title": "Rad s agentom",
+      "summary": "Razgovarajte s agentima u razgovorima i kanalima, usmjeravajte ili zaustavljajte njihov rad i odgovarajte na njihova pitanja."
+    },
+    "agentAutomations": {
+      "navLabel": "Okidači i automatizacije",
+      "title": "Okidači i automatizacije",
+      "summary": "Stavite agenta na raspored ili ga probudite kad stigne e-poruka, zadatak se premjesti ili se dokument spremi."
     },
     "siteAgents": {
       "navLabel": "Postavljanje agenta za stranicu",

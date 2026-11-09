@@ -46,6 +46,10 @@
           "label": "Agentes com navegador",
           "summary": "Inicie sessão numa conta uma só vez; os agentes trabalham em qualquer site, haja ou não conector."
         },
+        "agents": {
+          "label": "Agentes de IA",
+          "summary": "Descreva um agente numa conversa; continue no comando enquanto ele trabalha."
+        },
         "industries": {
           "label": "Setores",
           "summary": "Salas de escape, restaurantes, arquitetos, construtores, cervejarias e muito mais."
@@ -95,6 +99,7 @@
       "crm": "CRM e canais de clientes",
       "employees": "Colaboradores digitais",
       "browsers": "Agentes com navegador",
+      "agents": "Agentes de IA",
       "industries": "Setores"
     },
     "documentation": {
@@ -142,6 +147,26 @@
       "navLabel": "Agentes com navegador",
       "title": "Agentes que usam um navegador como qualquer pessoa",
       "summary": "Inicie sessão numa conta uma só vez e os agentes trabalham em qualquer site que a sua empresa utilize, haja ou não conector."
+    },
+    "agents": {
+      "navLabel": "Agentes de IA",
+      "title": "Agentes que trabalham como colegas e respondem perante si",
+      "summary": "Descreva um agente numa conversa, dê-lhe apenas o acesso de que precisa e continue no comando enquanto ele trabalha."
+    },
+    "agentsGuide": {
+      "navLabel": "Agentes",
+      "title": "Agentes",
+      "summary": "Crie um agente, diga-lhe o que fazer e escolha o que pode usar e quem pode trabalhar com ele."
+    },
+    "agentConversations": {
+      "navLabel": "Trabalhar com um agente",
+      "title": "Trabalhar com um agente",
+      "summary": "Fale com os agentes em conversas e canais, oriente ou pare o seu trabalho e responda ao que perguntam."
+    },
+    "agentAutomations": {
+      "navLabel": "Acionadores e automatizações",
+      "title": "Acionadores e automatizações",
+      "summary": "Ponha um agente num agendamento ou acorde-o quando chega um email, um ticket avança ou um documento é guardado."
     },
     "siteAgents": {
       "navLabel": "Configuração do agente de site",

@@ -1,0 +1,110 @@
+{
+  "intro": "Oibríonn tú le gníomhaire mar a oibríonn tú le comhghleacaí: iarrann tú i gcomhrá nó i gcainéal, déanann sé an obair agus freagraíonn sé ansin. Agus é ag obair, is féidir leat breathnú air, rud a chur leis ar chóir dó a bheith ar eolas aige, nó é a stopadh. Nuair a theastaíonn cinneadh uaidh, fiafraíonn sé díot ar chárta.",
+  "where": {
+    "title": "Cá bhfaighidh tú é",
+    "items": [
+      "Is é <strong>Personal Assistant</strong> sa roghchlár ar chlé comhrá do chúntóra féin.",
+      "Tá comhráite gach gníomhaire a labhraíonn tú leis faoina ainm sa roghchlár. Cuireann <strong>New conversation</strong> tús le ceann eile.",
+      "Ar leathanach gníomhaire, <strong>Open conversation</strong>.",
+      "I gcainéal, clóscríobh <strong>@</strong> agus ainm an ghníomhaire."
+    ]
+  },
+  "start": {
+    "title": "Cuir tús le comhrá",
+    "steps": [
+      "Oscail an gníomhaire ón roghchlár, nó brúigh <strong>Open conversation</strong> ar a leathanach.",
+      "Roghnaigh comhrá níos luaithe, nó brúigh <strong>New conversation</strong>. Coinníonn gach comhrá a chomhthéacs féin, mar sin is fearr téama nua a thosú ó bhonn.",
+      "Scríobh cad atá uait, mar a dhéanfá le comhghleacaí, agus ceangail comhaid más cabhair iad. Tairgeann <strong>Try asking</strong> cúpla smaoineamh i gcomhrá folamh.",
+      "Freagraíonn an gníomhaire sa chomhrá. Taispeántar a stádas sa liosta cois gach comhrá."
+    ]
+  },
+  "channels": {
+    "title": "Gníomhairí i gcainéal",
+    "items": [
+      "Cuir gníomhaire comhroinnte le cainéal ó <strong>Details</strong> → <strong>Agents</strong> an chainéil. Ní oibríonn gníomhairí príobháideacha ach i gcomhrá príobháideach a n-úinéara.",
+      "Luaigh an gníomhaire le <strong>@</strong> chun rud a iarraidh air. I gcainéal ina bhfuil daoine eile, freagraíonn sé sa snáithe freagra faoi do theachtaireacht, ionas go bhfanann an príomhchomhrá inléite; i gcomhrá nach bhfuil ann ach tusa, freagraíonn sé sa phríomhchomhrá.",
+      "Agus é ag obair ó theachtaireacht, bíonn imoibriú 👀 ar an teachtaireacht sin.",
+      "Gan lua, déanann Jev, samhail chinnteoireachta Nessie, breithniú ar an gcaoi a bhfuil gníomhaire ag teastáil ón teachtaireacht ar chor ar bith. Socraíonn <strong>Details</strong> → <strong>How agents respond</strong> na roghanna sin don chainéal: cé na himoibrithe a fhéadfaidh gníomhairí a úsáid, agus cé na cinntí a threoraíonn go hobair leantach."
+    ]
+  },
+  "watch": {
+    "title": "Breathnaigh air ag obair",
+    "text": "Agus gníomhaire ag obair, taispeánann builgín ag deireadh an chomhrá a ainm agus a smaoineamh is déanaí. Roghnaigh é chun próiseas smaointeoireachta a oscailt: gach céim, uirlis agus toradh go dtí seo. Taispeánann leathanach an ghníomhaire an rud céanna faoi <strong>Activity</strong> → <strong>Right now</strong>.",
+    "figureAlt": "Dhá ghníomhaire ag obair: taispeánann gach builgín ainm an ghníomhaire, a smaoineamh is déanaí, agus cnaipí sosa agus stoptha",
+    "figureCaption": "Builgín gníomhaire atá ag obair, le sos agus stop."
+  },
+  "steer": {
+    "title": "Athraigh cúrsa agus é ag obair",
+    "steps": [
+      "Clóscríobh sa chomhrá agus an gníomhaire fós ag obair. Deir an bosca teachtaireachta <strong>it reads this at its next step</strong>.",
+      "Seol é. Piocann an gníomhaire do theachtaireacht suas roimh a chéad chéim eile agus coigeartaíonn sé, gan tosú as an nua.",
+      "Chun rud a rá leis an ngníomhaire amháin, scríobh ina phróiseas smaointeoireachta ina ionad. Tá an teachtaireacht sin <strong>kept in its thought process</strong> seachas a postáil sa chomhrá, agus feiceann tú cá léigh an gníomhaire í."
+    ],
+    "notes": [
+      "Nuair nach féidir leis an ngníomhaire teachtaireacht a ghlacadh i lár ruda, deir an bosca <strong>it will see this after it finishes</strong> ina áit.",
+      "Má chríochnaíonn an rith sular léigh sé teachtaireacht ón bpróiseas smaointeoireachta, marcáiltear an teachtaireacht <strong>didn’t read this</strong>. Seol arís í má tá tábhacht léi fós."
+    ]
+  },
+  "stop": {
+    "title": "Stop rith",
+    "steps": [
+      "Brúigh an cnaipe stoptha ar bhuilgín an ghníomhaire sa chomhrá nó sa snáithe freagra, nó ar a stádas ar leathanach an ghníomhaire. Tá cnaipe sosa ar an mbuilgín freisin.",
+      "Taispeánann sé <strong>Stopping…</strong> agus an gníomhaire ag críochnú na céime ina bhfuil sé. Stopann sé ag pointe sábháilte seachas i lár gnímh.",
+      "Fanann an méid a rinne sé cheana sa chomhrá. Nuair a thairgeann fógra rith stoptha nó ar sos <strong>Continue</strong>, tagann an gníomhaire ar ais san áit ar stop sé."
+    ],
+    "document": "Nuair a bhíonn gníomhaire ag scríobh doiciméid beo, tá <strong>Stop</strong> dá chuid féin ag an doiciméad: <strong>Stop — nothing is saved</strong>. Coinníonn <strong>Hide</strong> ag scríobh sa chúlra é."
+  },
+  "approvals": {
+    "title": "Freagair a bhfiafraíonn sé",
+    "intro": "Roimh ghníomh a theastaíonn duine uaidh, stopann an gníomhaire agus postálann sé cárta sa chomhrá ina bhfuil sé ag obair. Deir an cárta cad ba mhaith leis a dhéanamh agus cén fáth.",
+    "steps": [
+      "Léigh an cárta. Osclaíonn <strong>Show the details</strong> an ríomhphost, an nóta tráchta nó an t-athrú iomlán ba mhaith leis a dhéanamh.",
+      "Brúigh <strong>Approve</strong>, nó <strong>Send</strong> le haghaidh ríomhphoist, chun ligean dó dul ar aghaidh. Leanann an gníomhaire san áit ar stop sé.",
+      "Brúigh <strong>Cancel</strong> chun diúltú. Ní dhéanann an gníomhaire an gníomh sin."
+    ],
+    "notes": [
+      "Freagraítear gach cárta uair amháin. Rachaidh cárta nach bhfreagraíonn aon duine é in éag, agus ní tharlaíonn aon rud.",
+      "Tairgeann roinnt cártaí níos mó ná freagra amháin. Tá <strong>Accept</strong>, <strong>Edit</strong> agus <strong>Decline</strong> ag togra an Agent Designer, mar shampla.",
+      "Más tusa an duine a chaithfidh formheas a thabhairt ach nach bhfeiceann an comhrá sin, tagann an cárta chuig do chomhrá Personal Assistant freisin.",
+      "I gcás ríomhphoist ó do Gmail féin, sábhálann <strong>Approve, and don’t ask again</strong> nó <strong>Stop asking before sending email</strong> (<strong>for today</strong>, <strong>for 30 days</strong> nó <strong>until I turn it off</strong>) riail. Is féidir leat é a chur ar ceal in <strong>Connected accounts</strong>. Ní bhaineann sé le sceideal ná le huathoibriú choíche.",
+      "Níl liosta ar leith d’fhormheasanna ann. Bíonn siad i gcónaí sa chomhrá as ar tháinig siad."
+    ],
+    "figureAlt": "Cárta ón Agent Designer ag moladh gníomhaire díolacháin, le Accept, Edit agus Decline",
+    "figureCaption": "Is é cárta an cheist agus an freagra in aon áit amháin."
+  },
+  "cards": {
+    "title": "Cártaí agus iontráil shlán",
+    "items": [
+      "Úsáideann gníomhairí cártaí le haghaidh aon rud ar chóir duit cinneadh a dhéanamh air nó a líonadh isteach: dréacht ríomhphoist le seoladh, rogha idir roghanna, plean le formheas.",
+      "Scríobhann brú cnaipe ar chárta gnáth-theachtaireacht uait isteach sa chomhrá, ionas go bhfeiceann gach duine cad a socraíodh agus cé leis.",
+      "Nuair a theastaíonn pasfhocal nó cód ó shuíomh gréasáin nó ó sheirbhís, postálann an gníomhaire cárta iontrála slán. Téann an méid a chlóscríobhann tú díreach go dtí an áit a bhfuil sé de dhíth; ní fheiceann an gníomhaire é choíche agus ní bhíonn sé le feiceáil sa chomhrá."
+    ]
+  },
+  "failures": {
+    "title": "Nuair a théann rud éigin cearr",
+    "items": [
+      "Má theipeann ar rith, insíonn an gníomhaire sa chomhrá cén fáth, i bhfocail: samhail atá gnóthach, dintiúr a theastaíonn nuashonrú uaidh, comhrá atá rófhada dá shamhail.",
+      "Liostaíonn leathanach an ghníomhaire iad faoi <strong>Activity</strong> → <strong>Runs that failed</strong>.",
+      "Insíonn formhór na dteipeanna cé a fhéadfaidh iad a réiteach. Fiafraigh arís nuair a bheidh sé socraithe."
+    ]
+  },
+  "words": {
+    "title": "Cad is ciall leis na focail",
+    "items": [
+      "<strong>Running</strong> — tá an gníomhaire ag obair anois.",
+      "<strong>Queued</strong> — tosóidh sé chomh luath agus is féidir.",
+      "<strong>Waiting for approval</strong> — phostáil sé cárta agus tá sé ag fanacht le duine.",
+      "<strong>Needs a reply</strong> — chuir sé ceist ort.",
+      "<strong>Done</strong>, <strong>Failed</strong>, <strong>Cancelled</strong> — conas a chríochnaigh an rith is déanaí."
+    ]
+  },
+  "good": {
+    "title": "Is fiú a bheith ar an eolas",
+    "items": [
+      "Tá do chomhrá le do Personal Assistant, nó le gníomhaire ionsuite, príobháideach duit, agus ansin oibríonn an gníomhaire le do chuid ceadanna.",
+      "Freagraíonn gníomhairí ar fhad a bheadh ag comhghleacaí. Iarr tuilleadh sonraí agus tabharfaidh siad iad.",
+      "Is féidir le gníomhaire obair a sceidealú le haghaidh níos déanaí nuair a iarrann tú air; féach <automations>truicir agus uathoibriú</automations>.",
+      "Chun gníomhaire, a uirlisí agus a shamhail a shocrú, féach <agents>gníomhairí</agents>."
+    ]
+  }
+}

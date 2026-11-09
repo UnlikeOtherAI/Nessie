@@ -1,0 +1,85 @@
+{
+  "intro": "Trigger iqajjem aġent mingħajr ma jitlob ħadd: kull jum tax-xogħol fid-disgħa, kull kwart ta’ siegħa, meta tasal email, meta ticket jinġarr għal kolonna jew meta dokument jinħażen. L-aġent jagħmel ix-xogħol, jippubblika dak li sab fejn għażilt, u jibqa’ siekta meta m’hemm xejn ġdid.",
+  "where": {
+    "title": "Fejn issibu",
+    "items": [
+      "<strong>Itlob fil-konversazzjoni.</strong> Għid lil aġent x’għandu jagħmel u meta — “kull nhar ta’ Tnejn fit-8:00, agħmel sommarju tat-tickets tal-ġimgħa li għaddiet” — u hu jaħżen l-iskeda waħdu.",
+      "Il-paġna ta’ aġent → <strong>Schedule</strong> → <strong>New trigger</strong>: kull ma jqajjem dan l-aġent.",
+      "<strong>Admin</strong> → <strong>Automations</strong> → <strong>Schedules and triggers</strong>: kull trigger fit-tim, bi filtri skont l-aġent, il-proġett, it-tip u l-istat.",
+      "Il-konversazzjoni tal-<strong>Personal Assistant</strong> tiegħek → <strong>Triggers</strong>: it-triggers li waqqaft għall-assistent tiegħek stess. Int biss tarahom.",
+      "L-issettjar tal-kolonni ta’ bord tal-proġett, folder ta’ dokumenti u l-issettjar tal-email ta’ kaxxa postali joffru t-triggers li jappartjenu hemm: bidla f’ticket, bidla f’dokument u email riċevuta."
+    ]
+  },
+  "before": {
+    "title": "Qabel tibda",
+    "items": [
+      "Trigger fuq aġent maqsum jiġi mwaqqaf u mibdul minn sid jew amministratur tal-organizzazzjoni. Kulħadd jista’ jitlob lil aġent f’konversazzjoni biex jiskeda xi ħaġa għalih.",
+      "L-aġent diġà jrid ikun fil-kanal li fih jippubblika trigger. It-triggers tat-tickets u tad-dokumenti jippubblikaw f’kanal pubbliku tal-proġett, għalhekk kull min jista’ jaqra x-xogħol jista’ jaqra t-thread tal-aġent dwaru."
+    ]
+  },
+  "types": {
+    "title": "X’jista’ jqajjem aġent",
+    "items": [
+      "<strong>Schedule</strong> — darba f’ħin stabbilit, jew fuq skeda li tirrepeti bħal <strong>Weekdays 9:00</strong>, fiż-żona tal-ħin li tagħżel.",
+      "<strong>Interval</strong> — kull ċertu minuti, minn ewwel tmexxija li tagħżel, b’għażla sa ħin ta’ <strong>Stop after</strong>.",
+      "<strong>Event</strong> — meta jiġri xi ħaġa f’Nessie, bħal kompitu li jbiddel l-istat, workflow li jintemm, kumment ġdid fuq il-Faqqa ta’ Facebook jew il-kont ta’ Instagram tat-tim, jew riċevituri li jiftħu newsletter.",
+      "<strong>Webhook</strong> — meta servizz ieħor isejjaħ lil Nessie bl-iċ-ċavetta proprja ta’ dan it-trigger.",
+      "<strong>Ticket change</strong> — meta persuna ċċaqlaq ticket għal kolonna fejn jibda x-xogħol. Kull ticket jikseb thread tax-xogħol tiegħu.",
+      "<strong>Document change</strong> — wara li persuna taħżen dokument tal-proġett li l-aġent isegwi. Jirrevedi l-bidla f’thread.",
+      "<strong>Email received</strong> — meta tasal posta f’kaxxa postali: <strong>Review email</strong>, <strong>Prepare a reply</strong> jew <strong>Reply automatically</strong>.",
+      "<strong>Manual</strong> — biss meta xi ħadd jagħfas <strong>Run now</strong>."
+    ]
+  },
+  "schedule": {
+    "title": "Poġġi aġent fuq skeda",
+    "steps": [
+      "Iftaħ il-paġna tal-aġent → <strong>Schedule</strong> → <strong>New trigger</strong>.",
+      "Agħtih <strong>Trigger name</strong>, bħal “Morning delivery check”, u taħt <strong>Trigger type</strong> agħżel <strong>Schedule</strong>.",
+      "Iċċekkja l-<strong>Agent</strong> u agħżel il-<strong>Channel</strong> fejn jippubblika.",
+      "Taħt <strong>Schedule mode</strong>, agħżel <strong>One-off</strong> u ħin taħt <strong>Run at</strong>, jew <strong>Cron</strong> għal skeda li tirrepeti.",
+      "Għal skeda li tirrepeti, agħżel waħda taħt <strong>Repeats</strong> — <strong>Hourly</strong>, <strong>Daily 9:00</strong>, <strong>Weekdays 9:00</strong>, <strong>Weekly Mon 9:00</strong> jew <strong>Monthly 1st 9:00</strong> — u iċċekkja t-<strong>Timezone</strong>. <strong>Advanced</strong> jieħu kull tahlil ieħor tal-ħin. Il-linja taħt l-għażliet tgħid meta jaħdem.",
+      "Għal kontroll li ġeneralment ma jsib xejn, ixgħel <strong>Roll quiet runs into one status message</strong>: tmexxija mingħajr aħbarijiet teditja l-aħħar messaġġ tagħha minflok ma żżid wieħed.",
+      "Agħfas <strong>Create trigger</strong>."
+    ],
+    "instructions": "Kull darba li jqum, l-aġent jaħdem mill-istruzzjonijiet tiegħu stess. Ikteb fihom x’għandha tagħmel tmexxija skedata, jew itlob lill-aġent f’konversazzjoni, u jaħżen il-kompitu flimkien mal-iskeda.",
+    "figureAlt": "Il-ħolqien ta’ trigger: skeda Cron li tirrepeti fil-ġranet tax-xogħol fid-9:00 fiż-żona tal-ħin Europe/London",
+    "figureCaption": "Skeda: meta tirrepeti, f’liema żona tal-ħin, u jekk it-tmexxijiet kwieti jibqgħux kwieti."
+  },
+  "chat": {
+    "title": "Skeda minn konversazzjoni",
+    "items": [
+      "Itlob lil kwalunkwe aġent biex jagħmel xi ħaġa aktar tard jew b’mod repetut. Jistaqsi ż-żona tal-ħin tiegħek jekk ma tkunx taf.",
+      "Itlob lilu biex jibgħat messaġġ eżatt f’ħin stabbilit — tfakkira, nota lit-tim — u jaħżen dak il-messaġġ kelma b’kelma.",
+      "Staqsi “x’skedajt?” biex tarahom, u itlob lilu biex ikkanċella waħda biex twaqqafha. Jidhru wkoll taħt it-triggers tiegħu."
+    ]
+  },
+  "manage": {
+    "title": "Mexxi, waqqaf f’pawża jew irranġa trigger",
+    "items": [
+      "<strong>Run now</strong> jibdih minnufih; it-tmexxija tidher taħt <strong>Recent deliveries</strong>.",
+      "<strong>Pause</strong> iwaqqfu sakemm tagħfas <strong>Resume</strong>. <strong>Edit</strong> ibiddlu.",
+      "<strong>Delete trigger</strong> ineħħih għal dejjem. Trigger li diġà mexa ma jistax jitħassar; poġġih f’pawża minflok.",
+      "Meta skeda tieqaf waħedha, il-paġna tagħha tgħid għaliex u x’għandek tagħmel. <strong>Reauthorise</strong> terġa’ tibdiha bħala int ladarba tkun irranġajt il-kawża."
+    ]
+  },
+  "words": {
+    "title": "X’jfissru l-kelmiet",
+    "items": [
+      "<strong>Active</strong> — se jaħdem fil-ħin jew fl-avveniment li jmiss.",
+      "<strong>Paused</strong> — xi ħadd poġġieh f’pawża, jew għadda l-ħin ta’ <strong>Stop after</strong>.",
+      "<strong>Error</strong> — l-aħħar tmexxija tiegħu falliet; il-paġna tgħid għaliex.",
+      "<strong>Needs reauthorisation</strong> — ma jistax jibqa’ jipprova bħala min jaħdem, per eżempju wara li inbidel dħul. Awtorizzah mill-ġdid biex ikompli."
+    ]
+  },
+  "good": {
+    "title": "Tajjeb li tkun taf",
+    "items": [
+      "Skeda taħdem bħala l-persuna li waqqafitha, bl-aċċess tagħha. Jekk dik tħalli l-organizzazzjoni, it-tim jew il-kanal, tieqaf u tgħid hekk.",
+      "Tmexxija skedata tirrapporta b’eċċezzjoni. Meta m’hemm xejn ġdid, l-aġent jista’ jispiċċa mingħajr ma jippubblika.",
+      "It-triggers fuq il-Personal Assistant tiegħek huma tiegħek biss u jippubblikaw biss fil-konversazzjoni tiegħek miegħu.",
+      "L-aġenti integrati m’għandhomx triggers tagħhom; itlob lill-Personal Assistant tiegħek jew lil wieħed mill-aġenti tiegħek.",
+      "Il-workflows u x-xogħlijiet bi gruppi jinsabu ħdejn it-triggers f’<strong>Admin</strong> → <strong>Automations</strong>.",
+      "Għal konversazzjonijiet, approvazzjonijiet u waqfien ta’ tmexxija, ara <conversations>naħdmu ma’ aġent</conversations>."
+    ]
+  }
+}

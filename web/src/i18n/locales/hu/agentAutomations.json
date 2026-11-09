@@ -1,0 +1,85 @@
+{
+  "intro": "Az eseményindító anélkül ébreszt fel egy ügynököt, hogy bárki kérné: minden hétköznap kilenckor, tizenöt percenként, amikor levél érkezik, amikor egy feladat átkerül egy oszlopba, vagy amikor egy dokumentumot mentenek. Az ügynök elvégzi a munkát, közzéteszi, amit talált, ahol te kiválasztottad, és csendben marad, ha nincs semmi új.",
+  "where": {
+    "title": "Hol találod",
+    "items": [
+      "<strong>Ask in the conversation.</strong> Mondd meg egy ügynöknek, mit és mikor tegyen — „minden hétfőn 8:00-kor foglald össze a múlt heti feladatokat” —, és az ütemezést ő maga menti.",
+      "Egy ügynök oldala → <strong>Schedule</strong> → <strong>New trigger</strong>: minden, ami ezt az ügynököt felébreszti.",
+      "<strong>Admin</strong> → <strong>Automations</strong> → <strong>Schedules and triggers</strong>: a csapat összes eseményindítója, ügynök, projekt, típus és állapot szerinti szűrőkkel.",
+      "A <strong>Personal Assistant</strong> beszélgetésed → <strong>Triggers</strong>: az általad a saját asszisztensedhez beállított eseményindítók. Csak te látod őket.",
+      "Egy projekttábla oszlopbeállításai, egy dokumentummappa és egy postaláda e-mail-beállításai az oda tartozó eseményindítókat kínálják: feladatváltozás, dokumentumváltozás és beérkezett e-mail."
+    ]
+  },
+  "before": {
+    "title": "Mielőtt elkezdesz",
+    "items": [
+      "Egy megosztott ügynök eseményindítóját a szervezet tulajdonosa vagy adminisztrátora állítja be és módosítja. Bárki kérheti az ügynököt beszélgetésben, hogy ütemezzen neki valamit.",
+      "Az ügynöknek már a csatornán kell lennie, ahová az eseményindító posztol. A feladat- és dokumentum-eseményindítók nyilvános projektcsatornára posztolnak, így mindenki olvashatja az ügynök szálát az ügyről, aki a munkát olvashatja."
+    ]
+  },
+  "types": {
+    "title": "Mi ébreszthet fel egy ügynököt",
+    "items": [
+      "<strong>Schedule</strong> — egyszer egy megadott időpontban, vagy ismétlődő ütemezés szerint, például <strong>Weekdays 9:00</strong>, az általad választott időzónában.",
+      "<strong>Interval</strong> — néhány percenként, egy általad választott első futástól kezdve, igény szerint egy <strong>Stop after</strong> időpontig.",
+      "<strong>Event</strong> — amikor a Nessie-ben történik valami, például egy feladat állapotot vált, egy munkafolyamat befejeződik, új hozzászólás érkezik a csapat Facebook-oldalára vagy Instagram-fiókjára, vagy a címzettek megnyitnak egy hírlevelet.",
+      "<strong>Webhook</strong> — amikor egy másik szolgáltatás az eseményindító saját kulcsával hívja a Nessie-t.",
+      "<strong>Ticket change</strong> — amikor egy ember egy feladatot a munkát indító oszlopba tesz. Minden feladat saját munkaszálat kap.",
+      "<strong>Document change</strong> — miután egy ember elment egy projektdokumentumot, amelyet az ügynök figyel. A változást egy szálban nézi át.",
+      "<strong>Email received</strong> — amikor levél érkezik egy postaládába: <strong>Review email</strong>, <strong>Prepare a reply</strong> vagy <strong>Reply automatically</strong>.",
+      "<strong>Manual</strong> — csak akkor, ha valaki megnyomja a <strong>Run now</strong> gombot."
+    ]
+  },
+  "schedule": {
+    "title": "Állíts egy ügynököt ütemezésre",
+    "steps": [
+      "Nyisd meg az ügynök oldalát → <strong>Schedule</strong> → <strong>New trigger</strong>.",
+      "Adj neki <strong>Trigger name</strong> nevet, például „Reggeli szállításellenőrzés”, és a <strong>Trigger type</strong> alatt válaszd a <strong>Schedule</strong> lehetőséget.",
+      "Ellenőrizd az <strong>Agent</strong> mezőt, és válaszd ki a <strong>Channel</strong> csatornát, ahová posztol.",
+      "A <strong>Schedule mode</strong> alatt válaszd a <strong>One-off</strong> lehetőséget és egy időpontot a <strong>Run at</strong> alatt, vagy a <strong>Cron</strong> lehetőséget ismétlődő ütemezéshez.",
+      "Ismétlődő ütemezésnél válassz egyet a <strong>Repeats</strong> alatt — <strong>Hourly</strong>, <strong>Daily 9:00</strong>, <strong>Weekdays 9:00</strong>, <strong>Weekly Mon 9:00</strong> vagy <strong>Monthly 1st 9:00</strong> —, és ellenőrizd a <strong>Timezone</strong> mezőt. Az <strong>Advanced</strong> bármilyen más időzítést elfogad. A választások alatti sor megmondja, mikor fut.",
+      "Olyan ellenőrzéshez, amely általában nem talál semmit, kapcsold be a <strong>Roll quiet runs into one status message</strong> opciót: az a futás, amelyben nincs semmi új, a legutóbbi üzenetét szerkeszti új hozzáadása helyett.",
+      "Nyomd meg a <strong>Create trigger</strong> gombot."
+    ],
+    "instructions": "Minden felébredéskor az ügynök a saját utasításai szerint dolgozik. Írd le bennük, mit tegyen egy ütemezett futás, vagy kérd meg az ügynököt beszélgetésben, ami a feladatot az ütemezéssel együtt menti.",
+    "figureAlt": "Eseményindító létrehozása: hétköznaponként 9:00-kor ismétlődő Cron-ütemezés az Europe/London időzónában",
+    "figureCaption": "Egy ütemezés: mikor ismétlődik, melyik időzónában, és csendben maradnak-e a csendes futások."
+  },
+  "chat": {
+    "title": "Ütemezés beszélgetésből",
+    "items": [
+      "Kérd meg bármelyik ügynököt, hogy csináljon valamit később vagy ismétlődően. Megkérdezi az időzónádat, ha nem tudja.",
+      "Kérd meg, hogy egy megadott időpontban küldjön egy pontos üzenetet — emlékeztetőt, jegyzetet a csapatnak —, és szó szerint elmenti.",
+      "Kérdezd meg: „mit ütemeztél?”, hogy listázza őket, és kérd, hogy töröljön egyet, ha le akarod állítani. Az eseményindítói között is megjelennek."
+    ]
+  },
+  "manage": {
+    "title": "Futtass, szüneteltess vagy javíts egy eseményindítót",
+    "items": [
+      "A <strong>Run now</strong> azonnal elindítja; a futás a <strong>Recent deliveries</strong> alatt jelenik meg.",
+      "A <strong>Pause</strong> leállítja, amíg meg nem nyomod a <strong>Resume</strong> gombot. Az <strong>Edit</strong> módosítja.",
+      "A <strong>Delete trigger</strong> véglegesen eltávolítja. Egy már lefutott eseményindító nem törölhető; szüneteltesd helyette.",
+      "Ha egy ütemezés magától leáll, az oldala megmondja, miért és mit kell tenni. A <strong>Reauthorise</strong> újra elindítja téged képviselve, miután megoldottad az okot."
+    ]
+  },
+  "words": {
+    "title": "Mit jelentenek a szavak",
+    "items": [
+      "<strong>Active</strong> — a következő időpontjában vagy eseménykor lefut.",
+      "<strong>Paused</strong> — valaki szüneteltette, vagy túllépte a <strong>Stop after</strong> időpontját.",
+      "<strong>Error</strong> — az utolsó futása sikertelen volt; az oldal megmondja, miért.",
+      "<strong>Needs reauthorisation</strong> — már nem tudja igazolni, kinek a nevében fut, például egy bejelentkezés megváltozása után. A folytatáshoz engedélyezd újra."
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "Az ütemezés annak a személynek a nevében, az ő hozzáférésével fut, aki beállította. Ha elhagyja a szervezetet, a csapatot vagy a csatornát, leáll, és ezt jelzi.",
+      "Az ütemezett futás kivétel alapján jelent. Ha nincs semmi új, az ügynök poszt nélkül is befejezheti.",
+      "A Personal Assistanton lévő eseményindítók csak a tieid, és csak a vele folytatott saját beszélgetésedbe posztolnak.",
+      "A beépített ügynököknek nincsenek saját eseményindítóik; kérd inkább a Personal Assistantodat vagy egy saját ügynöködet.",
+      "A munkafolyamatok és kötegelt feladatok az eseményindítók mellett vannak az <strong>Admin</strong> → <strong>Automations</strong> alatt.",
+      "A beszélgetésekről, jóváhagyásokról és egy futás leállításáról lásd <conversations>munka egy ügynökkel</conversations>."
+    ]
+  }
+}

@@ -46,6 +46,10 @@
           "label": "Agents amb navegadors",
           "summary": "Inicia la sessió d’un compte una vegada; els agents treballen en qualsevol web, tingui connector o no."
         },
+        "agents": {
+          "label": "Agents d’IA",
+          "summary": "Descriu un agent en una conversa; segueix al capdavant mentre treballa."
+        },
         "industries": {
           "label": "Sectors",
           "summary": "Escape rooms, restaurants, arquitectes, constructors, cerveseries i molts més."
@@ -95,6 +99,7 @@
       "crm": "CRM i canals de clients",
       "employees": "Empleats digitals",
       "browsers": "Agents amb navegadors",
+      "agents": "Agents d’IA",
       "industries": "Sectors"
     },
     "documentation": {
@@ -142,6 +147,26 @@
       "navLabel": "Agents amb navegadors",
       "title": "Agents que fan servir un navegador com qualsevol persona",
       "summary": "Inicia la sessió d’un compte una vegada, i els agents treballen en qualsevol web que faci servir el teu negoci, tingui connector o no."
+    },
+    "agents": {
+      "navLabel": "Agents d’IA",
+      "title": "Agents que treballen com a companys i responen davant teu",
+      "summary": "Descriu un agent en una conversa, dona-li només l’accés que necessita i segueix al capdavant mentre treballa."
+    },
+    "agentsGuide": {
+      "navLabel": "Agents",
+      "title": "Agents",
+      "summary": "Crea un agent, digues-li què ha de fer i tria què pot fer servir i qui hi pot treballar."
+    },
+    "agentConversations": {
+      "navLabel": "Treballar amb un agent",
+      "title": "Treballar amb un agent",
+      "summary": "Parla amb els agents en converses i canals, orienta o atura la seva feina i respon el que et pregunten."
+    },
+    "agentAutomations": {
+      "navLabel": "Activadors i automatitzacions",
+      "title": "Activadors i automatitzacions",
+      "summary": "Posa un agent en una programació, o desperta’l quan arriba un correu, un tiquet es mou o es desa un document."
     },
     "siteAgents": {
       "navLabel": "Configuració de l’agent de lloc",

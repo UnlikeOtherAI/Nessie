@@ -1,0 +1,194 @@
+{
+  "intro": "Is comhghleacaí AI é gníomhaire a bhfuil ainm, treoracha, samhail agus na huirlisí a cheadaíonn tú dó aige. Is tusa a shocraíonn cad a dhéanann sé, cad a fhéadfaidh sé a úsáid agus cé a fhéadfaidh oibriú leis. Ansin oibríonn sé i do chomhráite, i do chainéil agus i do thionscadail, agus fiafraíonn sé de dhuine roimh aon rud a theastaíonn uaidh.",
+  "where": {
+    "title": "Cá bhfaighidh tú é",
+    "items": [
+      "<strong>Admin</strong> sa bharra ar chlé → <strong>Agents</strong>. Tá trí chluaisín sa liosta: <strong>Mine</strong>, <strong>Shared</strong> agus <strong>Built-in</strong>.",
+      "Cuireann <strong>New agent</strong> ag barr an liosta sin, nó an roghchlár <strong>Create</strong> → <strong>Agent</strong>, tús le gníomhaire nua.",
+      "Roghnaigh gníomhaire sa liosta chun a leathanach a oscailt. Labhraíonn <strong>Open conversation</strong> ar an leathanach sin leis."
+    ]
+  },
+  "kinds": {
+    "title": "Na trí chineál gníomhaire",
+    "items": [
+      "<strong>Do Chúntóir Pearsanta.</strong> Tá ceann ag gach duine. Tá a chomhrá príobháideach duit, agus ansin oibríonn sé le do chuid ceadanna: do dhoiciméid, do chuntais, do thionscadail.",
+      "<strong>Gníomhairí ionsuite.</strong> Marcáilte <strong>Provided by Nessie</strong> agus mar a chéile i ngach foireann. Tá comhrá príobháideach ag gach ceann leat, ina n-oibríonn sé le do chuid ceadanna, agus ní athraíonn sé ach nuair a nuashonraítear Nessie.",
+      "<strong>Do ghníomhairí féin.</strong> Iad siúd a chruthaíonn d’fhoireann. Feictear gníomhaire príobháideach faoi <strong>Mine</strong>; feictear ceann comhroinnte faoi <strong>Shared</strong>."
+    ],
+    "builtInIntro": "Seo iad na gníomhairí ionsuite:",
+    "builtIn": [
+      "<strong>Agent Designer</strong> — dearann agus socraíonn sé gníomhairí agus foirne gníomhairí leat.",
+      "<strong>Delivery Manager</strong> — treoraíonn sé toradh iarrtha tríd an phleanáil, an obair speisialtóra, an seiceáil agus an seachadadh.",
+      "<strong>Project Manager</strong> — eagraíonn sé boird tionscadail agus socraíonn sé cé na gníomhairí a oibríonn ar thascanna agus conas.",
+      "<strong>Dashboard Designer</strong> — tógann sé deais as do chuid sonraí.",
+      "<strong>CFO</strong> — athchruthaíonn sé agus coinníonn sé leabhair chuideachta óna taifid fhíorúla, mar dhréachtaí nó go hiomlán.",
+      "<strong>Wireframe Designer</strong> — cuireann sé eagar ar shreabhchláir inchliceáilte."
+    ]
+  },
+  "designer": {
+    "title": "Cruthaigh gníomhaire leis an Agent Designer",
+    "intro": "Is é an bealach is tapúla ná cur síos a dhéanamh ar an ngníomhaire agus ligean don Agent Designer é a shocrú.",
+    "steps": [
+      "Oscail <strong>Admin</strong> → <strong>Agents</strong> → <strong>New agent</strong>. Tá an cluaisín <strong>Create</strong> oscailte.",
+      "Sa chomhrá, déan cur síos ar an ngníomhaire i d’fhocail féin: cad chuige a bhfuil sé, cé leis a n-oibríonn sé, agus cad nach mór dó a dhéanamh choíche.",
+      "Fiafraíonn an Agent Designer cad atá fós le fios aige agus líonann sé an <strong>Draft</strong> cois an chomhrá: ainm, ról, treoracha, samhail, rochtain ghréasáin agus cé a fhéadfaidh é a úsáid.",
+      "Athraigh aon rud sa dréacht le <strong>Edit details</strong>, nó lean ort ag caint. Glanann <strong>Start over</strong> é.",
+      "Brúigh <strong>Create agent</strong>. Osclaítear a leathanach, agus tá sé réidh le hobair."
+    ],
+    "continue": "Aistríonn <strong>Continue in chat</strong> an comhrá isteach i do chomhrá féin leis an Agent Designer, agus an dréacht leis. Ansin is féidir leis roinnt gníomhairí a oibríonn le chéile a shocrú freisin agus an plean a thaispeáint duit sula sábháiltear aon rud.",
+    "figureAlt": "New agent ar an gcluaisín Create: comhrá an Agent Designer ar thaobh amháin agus an gníomhaire dréachta ar an taobh eile",
+    "figureCaption": "New agent → Create. Líontar an dréacht de réir mar a dhéanann tú cur síos ar an ngníomhaire.",
+    "phoneAlt": "New agent ar ghuthán, le comhrá an Agent Designer"
+  },
+  "advanced": {
+    "title": "Socraigh gach rogha tú féin",
+    "steps": [
+      "Oscail <strong>New agent</strong> agus roghnaigh an cluaisín <strong>Advanced</strong>.",
+      "Faoi <strong>Identity</strong>, tabhair <strong>Name</strong> agus <strong>Short description</strong> dó, a thaispeántar cois a ainm.",
+      "Faoi <strong>What it does</strong>, scríobh a chuid <strong>Instructions</strong>: cad chuige a bhfuil sé agus conas ba cheart dó dul i mbun na hoibre.",
+      "Faoi <strong>Model</strong>, roghnaigh cé chomh cumasach is ba cheart dó a bheith.",
+      "Faoi <strong>Access</strong>, cas <strong>Shared with the team</strong> air le haghaidh gníomhaire a fhéadfaidh d’fhoireann a úsáid i gcainéil, nó fág as é ionas nach bhféadfaidh ach tusa é a úsáid.",
+      "Faoi <strong>Tools and apps</strong>, cas as aon rud nár cheart dó a úsáid, ansin brúigh <strong>Create agent</strong>."
+    ],
+    "note": "Tosaíonn uirlisí ionsuite ar siúl mura gcasann tú as iad; tosaíonn aipeanna ceangailte agus uirlisí cosanta as."
+  },
+  "page": {
+    "title": "Leathanach an ghníomhaire",
+    "intro": "Tá gach rud faoi ghníomhaire amháin ar a leathanach, i gcluaisíní. Cuireann duine a bhainistíonn an gníomhaire eagar air ina áit, agus sábháiltear gach athrú ar an toirt; feiceann duine ar bith eile na cluaisíní céanna le léamh amháin.",
+    "items": [
+      "<strong>About</strong> — cad é, cá n-oibríonn sé, cé a bhainistíonn é agus aon rud a theastaíonn aird.",
+      "<strong>Instructions</strong> — a threoracha, conas a labhraíonn sé le daoine, a liostaí seiceála agus a dhoiciméid.",
+      "<strong>Memories</strong> — cad atá foghlamtha aige, ar féidir leat é a cheartú nó a dhéanamh dearmad air.",
+      "<strong>Skills</strong> — na scileanna a threoraíonn a chuid oibre.",
+      "<strong>Access</strong> — na huirlisí, aipeanna, brabhsálaí agus seoladh ríomhphoist a fhéadfaidh sé a úsáid.",
+      "<strong>To-dos</strong> — liostaí seiceála in-athúsáidte a oibríonn sé tríd, nuair a bhíonn liostaí le déanamh ar siúl.",
+      "<strong>Sub-agents</strong> — na speisialtóirí ar féidir leis obair a thabhairt dóibh.",
+      "<strong>Schedule</strong> — gach rud a dhúisíonn é leis féin. Féach <automations>truicir agus uathoibriú</automations>.",
+      "<strong>Activity</strong> — a chomhráite, cad atá á dhéanamh aige faoi láthair, rithe a theip agus a bhosca poist.",
+      "<strong>Settings</strong> — ainm, samhail, guth teileafóin, úinéireacht agus é a scriosadh."
+    ],
+    "header": "Ag barr an leathanaigh, labhraíonn <strong>Open conversation</strong> leis an ngníomhaire agus tairgeann <strong>Publish to the Agent Store</strong> cóip de do dhaoine eile. Ar ghníomhaire nach féidir leat a athrú, déanann <strong>Create a copy you own</strong> cóip de do chuid féin le coigeartú.",
+    "figureAlt": "Leathanach gníomhaire ar an gcluaisín About, leis an ró cluaisíní ó About go Settings",
+    "figureCaption": "Leathanach gníomhaire. Is cuid amháin dá shocrú gach cluaisín."
+  },
+  "instructions": {
+    "title": "Inis dó cad atá le déanamh",
+    "items": [
+      "Is í <strong>Instructions</strong> an pointe tosaigh do gach rith. Abair cad chuige a bhfuil an gníomhaire, conas ba cheart dó oibriú agus cathain ba cheart dó fiafraí. Sábháiltear iad mar dhoiciméad <code>AGENTS.md</code> an ghníomhaire.",
+      "Tá <strong>Voice and manner</strong> faoi <strong>More options</strong> faoi na treoracha: conas a labhraíonn an gníomhaire le daoine (roghnaigh stíl ar nós <strong>Brief and direct</strong>, ansin cuir eagar ar an bhfoclaíocht) agus an guth a labhraíonn sé leis ar ghlao. Coinnítear a stíl oibre i <code>personality.md</code>.",
+      "Is é <strong>Its documents</strong> spás doiciméad an ghníomhaire féin. Cuir ábhar tagartha ann, agus léann sé é nuair a oibríonn sé. Is féidir doiciméad a roinnt níos cúinge ná an gníomhaire.",
+      "Coinnigh rúin amach as treoracha agus as doiciméid: is féidir le duine ar bith atá in ann doiciméid an ghníomhaire a léamh iad a léamh."
+    ]
+  },
+  "access": {
+    "title": "Roghnaigh cad a fhéadfaidh sé a úsáid",
+    "intro": "Oscail cluaisín <strong>Access</strong> an ghníomhaire. Sábháiltear gach lasc nuair a bhrúnn tú é, agus casann lasc an chuid féin an chuid ar fad air nó as.",
+    "items": [
+      "<strong>Tools and apps</strong> — uirlisí Nessie féin, ar nós cuardach gréasáin, doiciméid agus tascanna, agus na haipeanna a cheangail d’fhoireann.",
+      "<strong>Cloud browser</strong> — ligeann sé don ghníomhaire suíomhanna gréasáin a úsáid i mbrabhsálaí na foirne. Casann úinéir nó riarthóir eagraíochta air é. Féach <browsers>gníomhairí le brabhsálaithe</browsers>.",
+      "<strong>Email</strong> — tugann sé seoladh ríomhphoist dá chuid féin don ghníomhaire.",
+      "<strong>Computers, apps and research</strong> — roghnaítear na ríomhairí ar féidir leis oibriú orthu ar chluaisín <strong>Agents</strong> gach ríomhaire, na haipeanna ceangailte ar <strong>Agents with access</strong> gach aipe, agus an taighde ar leathanach na seirbhíse taighde. Nascann gach líne ansin."
+    ],
+    "check": "Míníonn <strong>Check access</strong> i bhfocail shimplí cad is féidir leis an ngníomhaire a shroicheadh agus cén fáth.",
+    "protected": "Tugann úinéir nó riarthóir eagraíochta Cloud browser, uirlisí tionscadail agus uirlisí cosanta eile.",
+    "figureAlt": "Cluaisín Access gníomhaire, le lasca dá uirlisí agus dá aipeanna ceangailte",
+    "figureCaption": "Access: sábháiltear gach lasc nuair a bhrúnn tú é."
+  },
+  "email": {
+    "title": "Tabhair seoladh ríomhphoist dó",
+    "steps": [
+      "Ar chluaisín <strong>Access</strong> an ghníomhaire, téigh go <strong>Email</strong>.",
+      "Clóscríobh an <strong>Name before the @</strong>. Insíonn Nessie an bhfuil sé <strong>Available</strong> nó <strong>Taken</strong>.",
+      "Cas <strong>Can write emails for you to send</strong> air má cheart dó freagraí a dhréachtú. Brúann tú féin <strong>Send</strong> ar gach ceann.",
+      "Léigh a phost ó <strong>Activity</strong> → <strong>Open its mail</strong>, nó <strong>Open inbox</strong>. Scriostar post a aistrítear go <strong>Spam</strong> tar éis seacht lá; tugann <strong>Restore to Inbox</strong> ceann ar ais."
+    ],
+    "note": "Braitheann ríomhphost ar an gcaoi ar socraíodh do Nessie. Nuair nach bhfuil sé ar fáil, deir an cluaisín <strong>Email is not available here yet.</strong>"
+  },
+  "phone": {
+    "title": "A ghuth ar an teileafón",
+    "text": "Roghnaíonn <strong>Settings</strong> → <strong>Telephone voice</strong> an tsamhail agus an guth a labhraíonn an gníomhaire leo ar ghlao teileafóin. Socraítear uimhreacha teileafóin na foirne féin i Clients; féach <crm>uimhreacha teileafóin agus cainéil chustaiméirí</crm>."
+  },
+  "model": {
+    "title": "Roghnaigh a shamhail",
+    "steps": [
+      "Oscail cluaisín <strong>Settings</strong> an ghníomhaire agus téigh go <strong>Model</strong>.",
+      "Faoi <strong>How capable should it be?</strong>, roghnaigh leibhéal. Taispeánann gach ceann thart ar cé mhéad freagra nó tasc fada a cheannaíonn líon creidmheasanna; smaoiníonn leibhéal níos cumasaí níos deacra agus cosnaíonn sé níos mó don obair chéanna.",
+      "Oscail <strong>More options</strong> don tsamhail cheart, a <strong>Effort</strong> (cé chomh crua is a smaoiníonn an tsamhail) agus <strong>Working context</strong>, a ligeann don ghníomhaire cinneadh a dhéanamh faoin méid atá le coinneáil ina cheann ar thascanna fada."
+    ],
+    "notes": [
+      "Roghnaítear na samhlacha a thairgeann d’eagraíocht in <strong>Admin</strong> → <strong>AI models</strong>. Mura bhfaigheann tú samhail, níl sí curtha ar siúl ansin.",
+      "Chun gníomhaire a rith ar phlean AI a íocann tú as cheana, ceangail é in <strong>Connected accounts</strong>. Is féidir le gníomhaire rith ar shamhail ar do ríomhaire féin freisin; féach <computers>Nessie Computer</computers>.",
+      "Mura bhfuil samhail an ghníomhaire ar fáil a thuilleadh, deir a chluaisín About amhlaidh, agus ní thosaíonn sé aon obair nua go dtí go roghnaíonn tú ceann eile."
+    ]
+  },
+  "sharing": {
+    "title": "Cé a fhéadfaidh é a úsáid agus cé a fhéadfaidh é a athrú",
+    "items": [
+      "<strong>Private</strong> — ní fheiceann ná ní chuireann teachtaireacht chuig an ngníomhaire ach tusa, agus ní oibríonn sé ach i do chomhrá príobháideach leis.",
+      "<strong>Shared</strong> — is féidir leis an ngníomhaire oibriú i gcainéil chomhroinnte. Aimsíonn daoine atá in ann na cainéil sin a fheiceáil é; is féidir leo siúd atá in ann postáil ann labhairt leis. Cuir le cainéal é ó <strong>Details</strong> → <strong>Agents</strong> an chainéil.",
+      "Roghnaítear nuair a chruthaítear é an príobháideach nó comhroinnte an gníomhaire agus ní féidir é a athrú ina dhiaidh sin."
+    ],
+    "ownershipIntro": "Insíonn <strong>Settings</strong> → <strong>Ownership</strong> cé a bhainistíonn an gníomhaire:",
+    "ownership": [
+      "<strong>Owned by you</strong> — is féidir leatsa, agus le húinéirí agus riarthóirí eagraíochta, é a athrú.",
+      "<strong>Transfer ownership to team</strong> — ansin is féidir le gach duine a bhaineann an gníomhaire amach trí chainéal a threoracha, a shamhail, a uirlisí agus a theorainneacha a chur in eagar. Taispeántar mar <strong>Team-owned</strong> é.",
+      "<strong>Take ownership</strong> — déanann sé gníomhaire atá faoi úinéireacht na foirne ina chuid duitse arís, ionas nach bhféadfaidh ach tusa agus úinéirí agus riarthóirí eagraíochta é a chur in eagar."
+    ],
+    "store": "Chun cóip a thabhairt d’fhoirne eile, foilsigh san <strong>Agent Store</strong> é (<strong>Admin</strong> → <strong>Agent Store</strong>). Déanann foilsiú cóip ullmhaithe: faigheann an té a shuiteálann é gníomhaire neamhspleách dá chuid féin, agus fanann do ghníomhaire agus a rochtain leatsa.",
+    "figureAlt": "Cluaisín Settings gníomhaire: a ainm, a chur síos gearr, leibhéal na samhla agus guth an teileafóin",
+    "figureCaption": "Settings: cé hé agus cad a ritheann é."
+  },
+  "memories": {
+    "title": "Cad a chuimhníonn sé",
+    "intro": "Foghlaimíonn gníomhairí agus iad ag obair: conas is maith leat go labhrófaí leat, céimeanna jab a rinne siad go maith, fíricí faoi d’obair. Taispeánann an cluaisín <strong>Memories</strong> cad atá foghlamtha ag gníomhaire.",
+    "items": [
+      "Coinníonn <strong>Yours</strong> conas is maith leat go gcaithfí leat agus cad a d’fhoghlaim an gníomhaire leat. Coinníonn <strong>Shared with the team</strong> an méid a choinníonn sé do gach duine.",
+      "Roghnaigh cuimhne chun a fheiceáil cá bhfoghlaimíodh í. Sábhálann <strong>Correct</strong> do cheartúchán mar dhréacht, agus fanann an leagan atá in úsáid in úsáid go dtí sin. Baineann <strong>Forget</strong> di do gach duine dar coinníodh í.",
+      "Stopann an lasc <strong>Keep memories for this agent</strong> é ó fhoghlaim. Fanann cuimhní atá ann cheana inléite, mar sin is féidir leat dearmad a dhéanamh orthu fós."
+    ],
+    "note": "Ní fheiceann tú ach cuimhní a foghlamaíodh in áiteanna is féidir leat a oscailt. Teastaíonn an tseirbhís chuimhne ó chuimhní, a cheanglaíonn úinéir eagraíochta.",
+    "figureAlt": "Cluaisín Memories gníomhaire, le cuimhne oscailte cois an liosta",
+    "figureCaption": "Memories: léigh, ceartaigh nó déan dearmad ar a bhfuil foghlamtha ag an ngníomhaire."
+  },
+  "specialists": {
+    "title": "Tabhair foireann speisialtóirí dó",
+    "intro": "Is féidir le gníomhaire codanna de jab a thabhairt do ghníomhairí eile: taighdeoir, athbhreithneoir, scríbhneoir. Is gníomhaire gnáth é gach speisialtóir lena shamhail, a threoracha agus a rochtain féin.",
+    "steps": [
+      "Oscail cluaisín <strong>Sub-agents</strong> an ghníomhaire comhordaithe.",
+      "Brúigh <strong>Add specialist</strong> agus roghnaigh an gníomhaire faoi <strong>Choose an agent</strong>.",
+      "Faoi <strong>Responsibility</strong>, abair cathain a iarrfar ar an speisialtóir seo, cad ba cheart dó a thabhairt ar ais agus conas a sheiceálann an comhordaitheoir é.",
+      "Brúigh <strong>Add specialist</strong>. Níos déanaí, cas <strong>Available for delegation</strong> as chun éirí as obair a thabhairt dó, nó <strong>Remove</strong> ón bhfoireann é."
+    ],
+    "notes": [
+      "Is féidir leis an Agent Designer an fhoireann iomlán a dhearadh leat ina chomhrá, agus taispeánann sé an léaráid sula sábháiltear í.",
+      "Ní thugann comhordaitheoir a rochtain féin ar iasacht riamh. Oibríonn gach speisialtóir lena shocrú féin agus le rochtain an duine a d’fhiafraigh.",
+      "Le haghaidh jab amháin, is féidir le gníomhaire cúntóir sealadach a thosú freisin. Feictear cúntóirí faoi <strong>Activity</strong> → <strong>Helpers it started</strong> agus ní shábháiltear iad leis an bhfoireann riamh.",
+      "Nuair a bhíonn jab ag rith, roghnaigh ar an léaráid é chun a bhrainsí a fheiceáil; stopann <strong>Stop job</strong> é."
+    ],
+    "figureAlt": "Foireann speisialtóirí mar léaráid: gníomhaire comhordaithe le bainisteoir tionscadail, taighdeoir agus athbhreithneoir",
+    "figureCaption": "Taispeántar foireann mar léaráid sula sábháiltear í."
+  },
+  "delete": {
+    "title": "Scrios gníomhaire",
+    "text": "<strong>Settings</strong> → <strong>Delete this agent</strong> → <strong>Delete agent</strong>. Baintear de gach cainéal é, scriostar a sceidil agus cuirtear aon rith atá ar siúl ar ceal. Fanann a chuid oibre roimhe seo sa taifead."
+  },
+  "words": {
+    "title": "Cad is ciall leis na focail",
+    "items": [
+      "<strong>Provided by Nessie</strong> — gníomhaire ionsuite. Is féidir leat a leathanach a léamh, ach ní athraíonn a shocrú ach nuair a nuashonraítear Nessie.",
+      "<strong>Private</strong> / <strong>Shared</strong> — cé a fheiceann agus a úsáideann an gníomhaire.",
+      "<strong>Owned by you</strong> / <strong>Team-owned</strong> — cé a fhéadfaidh é a athrú.",
+      "<strong>Helper</strong> — gníomhaire sealadach a thosaigh gníomhaire eile le haghaidh cuid dá chuid oibre.",
+      "<strong>Needs attention</strong> — ar an gcluaisín About: tá rud éigin ag cur isteach ar an ngníomhaire ó oibriú mar is ceart, mar shampla samhail nach dtairgtear a thuilleadh nó sceideal a stop. Nascann sé leis an réiteach."
+    ]
+  },
+  "good": {
+    "title": "Is fiú a bheith ar an eolas",
+    "items": [
+      "Baineann gníomhaire le foireann amháin. Ní fheiceann foirne eile i d’eagraíocht é, a chomhráite ná a dhoiciméid choíche.",
+      "Ní fheiceann aon duine eile do ghníomhairí príobháideacha, úinéirí agus riarthóirí eagraíochta san áireamh.",
+      "Fanann gach ríomhphost a scríobhann gníomhaire go mbrúnn duine <strong>Send</strong>.",
+      "Chun labhairt le gníomhairí, a gcuid oibre a threorú agus freagra a thabhairt ar a gcuid ceisteanna, féach <conversations>oibriú le gníomhaire</conversations>."
+    ]
+  }
+}

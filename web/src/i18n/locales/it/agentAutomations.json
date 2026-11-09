@@ -1,0 +1,85 @@
+{
+  "intro": "Un trigger risveglia un agente senza che nessuno lo chieda: ogni giorno feriale alle nove, ogni quindici minuti, quando arriva un’email, quando un ticket passa in una colonna o un documento viene salvato. L’agente fa il lavoro, pubblica ciò che ha trovato dove hai scelto e resta in silenzio quando non c’è nulla di nuovo.",
+  "where": {
+    "title": "Dove trovarlo",
+    "items": [
+      "<strong>Chiedilo nella conversazione.</strong> Di’ a un agente cosa fare e quando — «ogni lunedì alle 8:00, riassumi i ticket della settimana scorsa» — e salva lui stesso la pianificazione.",
+      "La pagina di un agente → <strong>Programma</strong> → <strong>Nuovo trigger</strong>: tutto ciò che risveglia questo agente.",
+      "<strong>Amministrazione</strong> → <strong>Automazioni</strong> → <strong>Pianificazioni e trigger</strong>: tutti i trigger del team, con filtri per agente, progetto, tipo e stato.",
+      "La tua conversazione con l’<strong>Assistente personale</strong> → <strong>Trigger</strong>: i trigger che imposti per il tuo assistente. Solo tu li vedi.",
+      "Le impostazioni di colonna di una bacheca di progetto, una cartella di documenti e le impostazioni email di una casella offrono i trigger che le riguardano: modifica ticket, modifica documento ed email ricevuta."
+    ]
+  },
+  "before": {
+    "title": "Prima di iniziare",
+    "items": [
+      "Un trigger su un agente condiviso viene impostato e modificato da un proprietario o amministratore dell’organizzazione. Chiunque può chiedere a un agente, in conversazione, di pianificare qualcosa per sé.",
+      "L’agente deve già essere nel canale in cui pubblica un trigger. I trigger di ticket e documenti pubblicano in un canale di progetto pubblico, così chiunque possa leggere il lavoro può leggere il thread dell’agente al riguardo."
+    ]
+  },
+  "types": {
+    "title": "Cosa può risvegliare un agente",
+    "items": [
+      "<strong>Programmazione</strong> — una volta a un’ora stabilita, oppure con una cadenza ripetuta come <strong>Nei giorni feriali alle 9:00</strong>, nel fuso orario che scegli.",
+      "<strong>Intervallo</strong> — ogni tot minuti, a partire da una prima esecuzione che scegli, eventualmente fino a un orario di <strong>Interrompi dopo</strong>.",
+      "<strong>Evento</strong> — quando succede qualcosa in Nessie, come il cambio di stato di un’attività, la conclusione di un workflow, un nuovo commento sulla Pagina Facebook o sull’account Instagram del team, o destinatari che aprono una newsletter.",
+      "<strong>Webhook</strong> — quando un altro servizio chiama Nessie con la chiave propria di questo trigger.",
+      "<strong>Modifica ticket</strong> — quando una persona sposta un ticket in una colonna di avvio del lavoro. Ogni ticket ha un proprio thread di lavoro.",
+      "<strong>Modifica documento</strong> — dopo che una persona salva un documento di progetto che l’agente segue. Esamina la modifica in un thread.",
+      "<strong>E-mail ricevuta</strong> — quando arriva posta in una casella: <strong>Esaminare l’e-mail</strong>, <strong>Preparare una risposta</strong> o <strong>Rispondere automaticamente</strong>.",
+      "<strong>Manuale</strong> — solo quando qualcuno preme <strong>Esegui ora</strong>."
+    ]
+  },
+  "schedule": {
+    "title": "Mettere un agente su un programma",
+    "steps": [
+      "Apri la pagina dell’agente → <strong>Programma</strong> → <strong>Nuovo trigger</strong>.",
+      "Dagli un <strong>Nome del trigger</strong>, per esempio «Controllo consegne del mattino», e in <strong>Tipo di trigger</strong> scegli <strong>Programmazione</strong>.",
+      "Controlla l’<strong>Agente</strong> e scegli il <strong>Canale</strong> in cui pubblica.",
+      "In <strong>Modalità di pianificazione</strong>, scegli <strong>Una sola volta</strong> e un orario in <strong>Esegui alle</strong>, oppure <strong>Cron</strong> per una pianificazione ripetuta.",
+      "Per una pianificazione ripetuta, scegline una in <strong>Ripetizioni</strong> — <strong>Ogni ora</strong>, <strong>Ogni giorno alle 9:00</strong>, <strong>Nei giorni feriali alle 9:00</strong>, <strong>Ogni lunedì alle 9:00</strong> o <strong>Il 1° del mese alle 9:00</strong> — e controlla il <strong>Fuso orario</strong>. <strong>Avanzate</strong> accetta qualsiasi altra tempistica. La riga sotto le scelte dice quando viene eseguito.",
+      "Per un controllo che di solito non trova nulla, attiva <strong>Raggruppa le esecuzioni silenziose in un messaggio di stato</strong>: un’esecuzione senza novità modifica il suo ultimo messaggio invece di aggiungerne uno.",
+      "Premi <strong>Crea trigger</strong>."
+    ],
+    "instructions": "Ogni volta che si risveglia, l’agente lavora partendo dalle proprie istruzioni. Scrivi lì cosa deve fare un’esecuzione pianificata, oppure chiedilo all’agente in conversazione, che salva l’attività insieme alla pianificazione.",
+    "figureAlt": "Creazione di un trigger: una pianificazione Cron che si ripete nei giorni feriali alle 9:00 nel fuso orario Europe/London",
+    "figureCaption": "Una pianificazione: quando si ripete, in quale fuso orario e se le esecuzioni silenziose restano silenziose."
+  },
+  "chat": {
+    "title": "Pianificare da una conversazione",
+    "items": [
+      "Chiedi a qualsiasi agente di fare qualcosa più tardi o a ripetizione. Ti chiede il fuso orario se non lo conosce.",
+      "Chiedigli di inviare un messaggio esatto a un’ora stabilita — un promemoria, una nota al team — e lo salva parola per parola.",
+      "Chiedi «cosa hai pianificato?» per elencarle, e chiedigli di annullarne una per fermarla. Compaiono anche tra i suoi trigger."
+    ]
+  },
+  "manage": {
+    "title": "Eseguire, mettere in pausa o riparare un trigger",
+    "items": [
+      "<strong>Esegui ora</strong> lo avvia subito; l’esecuzione compare in <strong>Consegne recenti</strong>.",
+      "<strong>Metti in pausa</strong> lo ferma finché non premi <strong>Riprendi</strong>. <strong>Modifica</strong> lo cambia.",
+      "<strong>Elimina trigger</strong> lo rimuove per sempre. Un trigger già eseguito non può essere eliminato; mettilo in pausa.",
+      "Quando una pianificazione si ferma da sola, la sua pagina dice perché e cosa fare. <strong>Autorizza di nuovo</strong> la riavvia a tuo nome una volta risolta la causa."
+    ]
+  },
+  "words": {
+    "title": "Cosa significano le parole",
+    "items": [
+      "<strong>Attivo</strong> — verrà eseguito alla prossima ora o al prossimo evento.",
+      "<strong>In pausa</strong> — qualcuno lo ha messo in pausa, oppure ha superato l’orario di <strong>Interrompi dopo</strong>.",
+      "<strong>Errore</strong> — la sua ultima esecuzione è fallita; la pagina dice perché.",
+      "<strong>Nuova autorizzazione necessaria</strong> — non può più dimostrare a nome di chi viene eseguito, per esempio dopo un cambio di accesso. Autorizzalo di nuovo per riprendere."
+    ]
+  },
+  "good": {
+    "title": "Da sapere",
+    "items": [
+      "Una pianificazione viene eseguita come la persona che l’ha impostata, con i suoi accessi. Se quella persona lascia l’organizzazione, il team o il canale, si ferma e lo dice.",
+      "Un’esecuzione pianificata riporta solo le eccezioni. Quando non c’è nulla di nuovo, l’agente può finire senza pubblicare nulla.",
+      "I trigger sul tuo assistente personale sono solo tuoi e pubblicano solo nella tua conversazione con lui.",
+      "Gli agenti integrati non hanno trigger propri; rivolgiti al tuo assistente personale o a uno dei tuoi agenti.",
+      "I workflow e i lavori batch stanno accanto ai trigger in <strong>Amministrazione</strong> → <strong>Automazioni</strong>.",
+      "Per conversazioni, approvazioni e fermare un’esecuzione, vedi <conversations>lavorare con un agente</conversations>."
+    ]
+  }
+}

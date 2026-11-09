@@ -1,0 +1,110 @@
+{
+  "intro": "与智能体合作，就像与同事合作：你在对话或频道中提出需求，它完成工作并在原处回复。它工作时，你可以观看、补充它应当知道的信息，或让它停下。需要你做决定时，它会在卡片上询问你。",
+  "where": {
+    "title": "在哪里找到",
+    "items": [
+      "左侧菜单中的 <strong>Personal Assistant</strong> 是你自己的助理的对话。",
+      "你交谈过的每个智能体，其对话都列在菜单中它的名称下。<strong>New conversation</strong> 会再开始一个。",
+      "在智能体的页面上，点击 <strong>Open conversation</strong>。",
+      "在频道中，输入 <strong>@</strong> 和智能体的名称。"
+    ]
+  },
+  "start": {
+    "title": "开始一次对话",
+    "steps": [
+      "从菜单中打开智能体，或点击它页面上的 <strong>Open conversation</strong>。",
+      "选择之前的某次对话，或点击 <strong>New conversation</strong>。每次对话都有自己的上下文，所以新话题最好新开一次对话。",
+      "像对同事那样写下你的需求，需要时附上文件。在空白对话中，<strong>Try asking</strong> 会给出几个思路。",
+      "智能体在对话中回复。它的状态显示在每个对话旁边的列表里。"
+    ]
+  },
+  "channels": {
+    "title": "频道中的智能体",
+    "items": [
+      "在频道的 <strong>Details</strong> → <strong>Agents</strong> 中，把共享智能体添加到频道。私有智能体只在其所有者的私人对话中工作。",
+      "用 <strong>@</strong> 提及智能体即可向它提问。在有其他人的频道里，它会在你消息下方的回复串中作答，使主聊天保持清晰；在只有你的对话中，它在主聊天中作答。",
+      "它根据某条消息工作时，该消息上会带有 👀 表情回应。",
+      "没有提及时，Nessie 的决策模型 Jev 会判断一条消息是否需要智能体。<strong>Details</strong> → <strong>How agents respond</strong> 为该频道设定这些选择：智能体可以使用哪些表情回应，以及哪些决定会引出后续工作。"
+    ]
+  },
+  "watch": {
+    "title": "观看它工作",
+    "text": "智能体工作时，对话末尾的气泡会显示它的名称和最新的想法。选择气泡即可打开思考过程：到目前为止的每一步、每个工具和每个结果。智能体的页面在 <strong>Activity</strong> → <strong>Right now</strong> 下显示同样的内容。",
+    "figureAlt": "两个正在工作的智能体：每个气泡显示智能体的名称、最新想法，以及暂停和停止按钮",
+    "figureCaption": "工作中智能体的气泡，带有暂停和停止按钮。"
+  },
+  "steer": {
+    "title": "它工作时调整方向",
+    "steps": [
+      "智能体仍在工作时，在对话中输入内容。消息框会显示 <strong>it reads this at its next step</strong>。",
+      "发送。智能体会在下一步之前读到你的消息并作出调整，而不必从头开始。",
+      "如果只想对智能体一个人说，就改为写在它的思考过程中。这条消息会标记为 <strong>kept in its thought process</strong>，而不会发布到对话中，你还可以看到智能体是在哪里读到它的。"
+    ],
+    "notes": [
+      "当智能体无法在运行中途接收消息时，消息框会改为显示 <strong>it will see this after it finishes</strong>。",
+      "如果运行在智能体读到思考过程中的消息之前就结束了，这条消息会标记为 <strong>didn’t read this</strong>。如果仍然重要，请再发一次。"
+    ]
+  },
+  "stop": {
+    "title": "停止一次运行",
+    "steps": [
+      "点击对话或回复串中智能体气泡上的停止按钮，或智能体页面上它状态旁的停止按钮。气泡上还有一个暂停按钮。",
+      "智能体完成当前这一步时，会显示 <strong>Stopping…</strong>。它会在安全的节点停下，而不是在动作中途。",
+      "它已经做完的内容会保留在对话中。当已停止或已暂停运行的通知提供 <strong>Continue</strong> 时，智能体会从停下的地方继续。"
+    ],
+    "document": "当智能体正在实时撰写文档时，文档有自己的 <strong>Stop</strong>：<strong>Stop — nothing is saved</strong>。<strong>Hide</strong> 则让它在后台继续写。"
+  },
+  "approvals": {
+    "title": "回答它的提问",
+    "intro": "在执行需要人来决定的操作之前，智能体会停下，并在它工作的对话中发布一张卡片。卡片会说明它想做什么以及原因。",
+    "steps": [
+      "阅读卡片。<strong>Show the details</strong> 会展开它想发出的整封邮件、评论或更改。",
+      "点击 <strong>Approve</strong>（邮件则点击 <strong>Send</strong>）让它继续。智能体会从停下的地方继续。",
+      "点击 <strong>Cancel</strong> 表示拒绝。智能体不会执行该操作。"
+    ],
+    "notes": [
+      "每张卡片只回答一次。无人回答的卡片会过期，什么也不会发生。",
+      "有些卡片提供不止一种回答。例如，Agent Designer 的方案卡片有 <strong>Accept</strong>、<strong>Edit</strong> 和 <strong>Decline</strong>。",
+      "如果你是需要批准的人，但看不到那段对话，卡片也会发到你与个人助理的对话中。",
+      "对于来自你自己 Gmail 的邮件，<strong>Approve, and don’t ask again</strong> 或 <strong>Stop asking before sending email</strong>（<strong>for today</strong>、<strong>for 30 days</strong> 或 <strong>until I turn it off</strong>）会保存一条规则。你可以在 <strong>Connected accounts</strong> 中撤销它。它绝不适用于日程或自动化。",
+      "没有单独的审批列表。审批始终在它们产生的那段对话中。"
+    ],
+    "figureAlt": "Agent Designer 的一张卡片，提议创建销售智能体，带有 Accept、Edit 和 Decline",
+    "figureCaption": "卡片把问题和回答放在同一处。"
+  },
+  "cards": {
+    "title": "卡片与安全输入",
+    "items": [
+      "智能体用卡片处理所有需要你决定或填写的事项：待发送的邮件草稿、几个选项之间的选择、待批准的方案。",
+      "点击卡片上的按钮，会在对话中写入一条以你名义发出的普通消息，因此每个人都能看到做了什么决定、由谁决定。",
+      "当网站或服务需要密码或验证码时，智能体会发布安全输入卡片。你输入的内容直接送到需要它的地方；智能体永远看不到，它也不会出现在对话中。"
+    ]
+  },
+  "failures": {
+    "title": "出问题时",
+    "items": [
+      "如果一次运行失败，智能体会在对话中用文字说明原因：模型繁忙、凭据需要更新、对话对它的模型来说太长。",
+      "智能体的页面在 <strong>Activity</strong> → <strong>Runs that failed</strong> 下列出这些情况。",
+      "大多数故障会说明谁可以修复。修复后再问一次即可。"
+    ]
+  },
+  "words": {
+    "title": "这些词是什么意思",
+    "items": [
+      "<strong>Running</strong> — 智能体正在工作。",
+      "<strong>Queued</strong> — 一有可能就会开始。",
+      "<strong>Waiting for approval</strong> — 它发布了卡片，正在等人处理。",
+      "<strong>Needs a reply</strong> — 它向你提了一个问题。",
+      "<strong>Done</strong>、<strong>Failed</strong>、<strong>Cancelled</strong> — 上一次运行的结束方式。"
+    ]
+  },
+  "good": {
+    "title": "值得了解",
+    "items": [
+      "你与个人助理或内置智能体的对话只对你可见，在其中智能体使用你的权限工作。",
+      "智能体的回复长度像同事一样适中。要更多细节，只需开口，它们就会给出。",
+      "你提出要求时，智能体可以安排之后的工作；参见<automations>触发器与自动化</automations>。",
+      "要设置智能体、它的工具和模型，参见<agents>智能体</agents>。"
+    ]
+  }
+}

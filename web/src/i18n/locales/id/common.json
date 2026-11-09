@@ -46,6 +46,10 @@
           "label": "Agen dengan browser",
           "summary": "Masukkan akun sekali; agen bekerja di situs web mana pun, ada konektor atau tidak."
         },
+        "agents": {
+          "label": "Agen AI",
+          "summary": "Jelaskan agen dalam percakapan; tetap pegang kendali selama ia bekerja."
+        },
         "industries": {
           "label": "Industri",
           "summary": "Ruang escape, restoran, arsitek, kontraktor, pabrik bir, dan lainnya."
@@ -95,6 +99,7 @@
       "crm": "CRM dan kanal pelanggan",
       "employees": "Karyawan digital",
       "browsers": "Agen dengan browser",
+      "agents": "Agen AI",
       "industries": "Industri"
     },
     "documentation": {
@@ -142,6 +147,26 @@
       "navLabel": "Agen dengan browser",
       "title": "Agen yang memakai browser seperti orang lain",
       "summary": "Masukkan akun sekali, dan agen bekerja di situs web mana pun yang dipakai bisnis Anda, ada konektor atau tidak."
+    },
+    "agents": {
+      "navLabel": "Agen AI",
+      "title": "Agen yang bekerja seperti rekan kerja dan bertanggung jawab kepada Anda",
+      "summary": "Jelaskan agen dalam sebuah percakapan, beri hanya akses yang dibutuhkannya, dan tetap pegang kendali selama ia bekerja."
+    },
+    "agentsGuide": {
+      "navLabel": "Agen",
+      "title": "Agen",
+      "summary": "Buat agen, beri tahu apa yang harus dikerjakannya, dan pilih apa yang boleh dipakainya serta siapa yang boleh bekerja dengannya."
+    },
+    "agentConversations": {
+      "navLabel": "Bekerja dengan agen",
+      "title": "Bekerja dengan agen",
+      "summary": "Berbicara dengan agen di percakapan dan kanal, arahkan atau hentikan pekerjaannya, dan jawab pertanyaannya."
+    },
+    "agentAutomations": {
+      "navLabel": "Pemicu dan otomatisasi",
+      "title": "Pemicu dan otomatisasi",
+      "summary": "Jadwalkan agen, atau bangunkan saat email masuk, tiket berpindah, atau dokumen disimpan."
     },
     "siteAgents": {
       "navLabel": "Pengaturan agen situs",

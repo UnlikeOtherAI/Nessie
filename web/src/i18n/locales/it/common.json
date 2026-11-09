@@ -46,6 +46,10 @@
           "label": "Agenti con browser",
           "summary": "Accedi a un account una volta; gli agenti lavorano su qualsiasi sito web, con o senza connettore."
         },
+        "agents": {
+          "label": "Agenti IA",
+          "summary": "Descrivi un agente in una conversazione; resta al comando mentre lavora."
+        },
         "industries": {
           "label": "Settori",
           "summary": "Escape room, ristoranti, architetti, edili, birrifici e altro."
@@ -95,6 +99,7 @@
       "crm": "CRM e canali con i clienti",
       "employees": "Dipendenti digitali",
       "browsers": "Agenti con browser",
+      "agents": "Agenti IA",
       "industries": "Settori"
     },
     "documentation": {
@@ -142,6 +147,26 @@
       "navLabel": "Agenti con browser",
       "title": "Agenti che usano un browser come chiunque altro",
       "summary": "Accedi a un account una volta, e gli agenti lavorano su qualsiasi sito web che la tua azienda usa, con o senza connettore."
+    },
+    "agents": {
+      "navLabel": "Agenti IA",
+      "title": "Agenti che lavorano come colleghi e rispondono a te",
+      "summary": "Descrivi un agente in una conversazione, dagli solo l’accesso che gli serve e resta al comando mentre lavora."
+    },
+    "agentsGuide": {
+      "navLabel": "Agenti",
+      "title": "Agenti",
+      "summary": "Crea un agente, digli cosa fare e scegli cosa può usare e chi può lavorare con lui."
+    },
+    "agentConversations": {
+      "navLabel": "Lavorare con un agente",
+      "title": "Lavorare con un agente",
+      "summary": "Parla con gli agenti in conversazioni e canali, guida o ferma il loro lavoro e rispondi a ciò che chiedono."
+    },
+    "agentAutomations": {
+      "navLabel": "Trigger e automazioni",
+      "title": "Trigger e automazioni",
+      "summary": "Metti un agente su un programma, oppure risvegliala quando arriva un’email, un ticket avanza o un documento viene salvato."
     },
     "siteAgents": {
       "navLabel": "Configurazione degli agenti del sito",

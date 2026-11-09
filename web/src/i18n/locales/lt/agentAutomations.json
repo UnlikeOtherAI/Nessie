@@ -1,0 +1,85 @@
+{
+  "intro": "Trigeris prižadina agentą, kai niekas neprašo: kiekvieną darbo dieną devintą valandą, kas penkiolika minučių, kai ateina el. laiškas, kai užduotis perkeliama į stulpelį ar dokumentas išsaugomas. Agentas atlieka darbą, paskelbia tai, ką rado, jūsų pasirinktoje vietoje ir tyli, kai nieko naujo nėra.",
+  "where": {
+    "title": "Kur tai rasti",
+    "items": [
+      "<strong>Paprašykite pokalbyje.</strong> Pasakykite agentui, ką daryti ir kada – „kiekvieną pirmadienį 8:00 apibendrink praėjusios savaitės užduotis“ – ir jis pats išsaugos tvarkaraštį.",
+      "Agento puslapis → <strong>Schedule</strong> → <strong>New trigger</strong>: viskas, kas prižadina šį agentą.",
+      "<strong>Admin</strong> → <strong>Automations</strong> → <strong>Schedules and triggers</strong>: visi komandos trigeriai su filtrais pagal agentą, projektą, tipą ir būseną.",
+      "Jūsų pokalbis su <strong>Personal Assistant</strong> → <strong>Triggers</strong>: trigeriai, kuriuos nustatėte savo asistentui. Matote tik jūs.",
+      "Projekto lentos stulpelių nustatymai, dokumentų aplankas ir pašto dėžutės el. pašto nustatymai siūlo ten tinkamus trigerius: užduoties pakeitimą, dokumento pakeitimą ir gautą el. laišką."
+    ]
+  },
+  "before": {
+    "title": "Prieš pradedant",
+    "items": [
+      "Bendro agento trigerį nustato ir keičia organizacijos savininkas arba administratorius. Bet kas gali pokalbyje paprašyti agento ką nors jam suplanuoti.",
+      "Agentas jau turi būti kanale, į kurį trigeris skelbia. Užduočių ir dokumentų trigeriai skelbia į viešą projekto kanalą, todėl visi, galintys skaityti darbą, gali skaityti ir agento giją apie jį."
+    ]
+  },
+  "types": {
+    "title": "Kas gali prižadinti agentą",
+    "items": [
+      "<strong>Schedule</strong> — vieną kartą nustatytu laiku arba pagal pasikartojantį tvarkaraštį, pavyzdžiui, <strong>Weekdays 9:00</strong>, jūsų pasirinktu laiko juostos laiku.",
+      "<strong>Interval</strong> — kas tam tikrą minučių skaičių, nuo jūsų pasirinkto pirmojo vykdymo, ir, jei norite, iki <strong>Stop after</strong> laiko.",
+      "<strong>Event</strong> — kai Nessie kas nors įvyksta, pavyzdžiui, pasikeičia užduoties būsena, baigiasi darbo eiga, atsiranda naujas komentaras komandos Facebook puslapyje ar Instagram paskyroje arba gavėjai atidaro naujienlaiškį.",
+      "<strong>Webhook</strong> — kai kita paslauga iškviečia Nessie su šio trigerio raktu.",
+      "<strong>Ticket change</strong> — kai žmogus perkelia užduotį į darbo pradžios stulpelį. Kiekviena užduotis gauna savo darbo giją.",
+      "<strong>Document change</strong> — kai žmogus išsaugo projekto dokumentą, kurį agentas stebi. Jis peržiūri pakeitimą gijoje.",
+      "<strong>Email received</strong> — kai į pašto dėžutę ateina laiškas: <strong>Review email</strong>, <strong>Prepare a reply</strong> arba <strong>Reply automatically</strong>.",
+      "<strong>Manual</strong> — tik kai kas nors paspaudžia <strong>Run now</strong>."
+    ]
+  },
+  "schedule": {
+    "title": "Agento paleidimas pagal tvarkaraštį",
+    "steps": [
+      "Atidarykite agento puslapį → <strong>Schedule</strong> → <strong>New trigger</strong>.",
+      "Įrašykite <strong>Trigger name</strong>, pavyzdžiui, „Morning delivery check“, o skiltyje <strong>Trigger type</strong> pasirinkite <strong>Schedule</strong>.",
+      "Patikrinkite <strong>Agent</strong> ir pasirinkite <strong>Channel</strong>, į kurį jis skelbia.",
+      "Skiltyje <strong>Schedule mode</strong> pasirinkite <strong>One-off</strong> ir laiką skiltyje <strong>Run at</strong> arba <strong>Cron</strong> pasikartojančiam tvarkaraščiui.",
+      "Pasikartojančiam tvarkaraščiui skiltyje <strong>Repeats</strong> pasirinkite vieną – <strong>Hourly</strong>, <strong>Daily 9:00</strong>, <strong>Weekdays 9:00</strong>, <strong>Weekly Mon 9:00</strong> arba <strong>Monthly 1st 9:00</strong> – ir patikrinkite <strong>Timezone</strong>. <strong>Advanced</strong> priima bet kokį kitą laiką. Eilutė po pasirinkimais nurodo, kada jis vykdomas.",
+      "Patikrai, kuri dažniausiai nieko neranda, įjunkite <strong>Roll quiet runs into one status message</strong>: vykdymas be naujienų redaguoja paskutinę žinutę, o ne prideda naują.",
+      "Paspauskite <strong>Create trigger</strong>."
+    ],
+    "instructions": "Kaskart prisikėlęs agentas dirba pagal savo nurodymus. Parašykite juose, ką turi daryti suplanuotas vykdymas, arba paprašykite agento pokalbyje – tada užduotis išsaugoma kartu su tvarkaraščiu.",
+    "figureAlt": "Trigerio kūrimas: Cron tvarkaraštis, kartojamas darbo dienomis 9:00 Europe/London laiko juostoje",
+    "figureCaption": "Tvarkaraštis: kada kartojasi, kurioje laiko juostoje ir ar vykdymai be naujienų lieka tylūs."
+  },
+  "chat": {
+    "title": "Planavimas iš pokalbio",
+    "items": [
+      "Paprašykite bet kurio agento ką nors padaryti vėliau ar kartoti. Jei jis nežino jūsų laiko juostos, paklaus.",
+      "Paprašykite, kad nustatytu laiku išsiųstų tikslią žinutę – priminimą, pastabą komandai – ir jis ją išsaugos žodis žodin.",
+      "Paklauskite „ką esi suplanavęs?“, kad gautumėte sąrašą, ir paprašykite vieną atšaukti, kad ji būtų sustabdyta. Jie rodomi ir tarp jo trigerių."
+    ]
+  },
+  "manage": {
+    "title": "Trigerio paleidimas, pristabdymas ar taisymas",
+    "items": [
+      "<strong>Run now</strong> paleidžia jį iškart; vykdymas rodomas skiltyje <strong>Recent deliveries</strong>.",
+      "<strong>Pause</strong> jį sustabdo, kol paspausite <strong>Resume</strong>. <strong>Edit</strong> jį pakeičia.",
+      "<strong>Delete trigger</strong> pašalina jį visam laikui. Jau vykdyto trigerio ištrinti negalima; vietoj to jį pristabdykite.",
+      "Kai tvarkaraštis sustoja pats, jo puslapis nurodo kodėl ir ką daryti. <strong>Reauthorise</strong> vėl paleidžia jį jūsų vardu, kai pašalinate priežastį."
+    ]
+  },
+  "words": {
+    "title": "Ką reiškia šie žodžiai",
+    "items": [
+      "<strong>Active</strong> — bus vykdomas kitu laiku ar įvykus kitam įvykiui.",
+      "<strong>Paused</strong> — kas nors jį pristabdė arba praėjo jo <strong>Stop after</strong> laikas.",
+      "<strong>Error</strong> — paskutinis vykdymas nepavyko; puslapis nurodo kodėl.",
+      "<strong>Needs reauthorisation</strong> — jis nebegali įrodyti, kieno vardu veikia, pavyzdžiui, pasikeitus prisijungimui. Iš naujo suteikite įgaliojimą, kad tęstų."
+    ]
+  },
+  "good": {
+    "title": "Verta žinoti",
+    "items": [
+      "Tvarkaraštis vykdomas jį nustačiusio žmogaus vardu ir su jo prieiga. Jei jis palieka organizaciją, komandą ar kanalą, tvarkaraštis sustoja ir tai nurodo.",
+      "Suplanuotas vykdymas praneša tik apie išimtis. Kai nieko naujo nėra, agentas gali baigti nieko neskelbdamas.",
+      "Jūsų Personal Assistant trigeriai yra tik jūsų ir skelbia tik jūsų pokalbyje su juo.",
+      "Integruoti agentai savo trigerių neturi; vietoj to paprašykite savo Personal Assistant arba vieno iš savo agentų.",
+      "Darbo eigos ir paketiniai darbai yra šalia trigerių skiltyje <strong>Admin</strong> → <strong>Automations</strong>.",
+      "Apie pokalbius, patvirtinimus ir vykdymo sustabdymą žr. <conversations>darbą su agentu</conversations>."
+    ]
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "intro": "Treballes amb un agent com ho fas amb un company: demanes en una conversa o en un canal, ell fa la feina i respon allà. Mentre treballa pots mirar-lo, afegir alguna cosa que hauria de saber o aturar-lo. Quan necessita una decisió, te la demana en una targeta.",
+  "where": {
+    "title": "On trobar-ho",
+    "items": [
+      "<strong>Personal Assistant</strong> al menú de l’esquerra és la conversa del teu propi assistent.",
+      "Cada agent amb qui parles té les seves converses sota el seu nom al menú. <strong>New conversation</strong> en comença una altra.",
+      "A la pàgina d’un agent, <strong>Open conversation</strong>.",
+      "En un canal, escriu <strong>@</strong> i el nom de l’agent."
+    ]
+  },
+  "start": {
+    "title": "Comença una conversa",
+    "steps": [
+      "Obre l’agent des del menú, o prem <strong>Open conversation</strong> a la seva pàgina.",
+      "Tria una conversa anterior o prem <strong>New conversation</strong>. Cada conversa té el seu propi context, de manera que un tema nou és millor començar-lo de zero.",
+      "Escriu el que necessites, com ho faries a un company, i adjunta fitxers si ajuden. <strong>Try asking</strong> ofereix unes quantes idees en una conversa buida.",
+      "L’agent respon a la conversa. L’estat es mostra a la llista, al costat de cada conversa."
+    ]
+  },
+  "channels": {
+    "title": "Agents en un canal",
+    "items": [
+      "Afegeix un agent compartit a un canal des de <strong>Details</strong> → <strong>Agents</strong> del canal. Els agents privats només treballen a la conversa privada del seu propietari.",
+      "Menciona l’agent amb <strong>@</strong> per demanar-li alguna cosa. En un canal amb altra gent, respon al fil de respostes sota el teu missatge, perquè el xat principal es mantingui llegible; en una conversa només amb tu, respon al xat principal.",
+      "Mentre treballa a partir d’un missatge, aquest missatge porta una reacció 👀.",
+      "Sense menció, Jev, el model de decisió de Nessie, jutja si un missatge necessita un agent. <strong>Details</strong> → <strong>How agents respond</strong> defineix aquestes opcions per al canal: quines reaccions poden fer servir els agents i quines decisions porten a feina de seguiment."
+    ]
+  },
+  "watch": {
+    "title": "Mira’l treballar",
+    "text": "Mentre un agent treballa, una bombolla al final de la conversa en mostra el nom i l’últim pensament. Selecciona-la per obrir el procés de pensament: cada pas, eina i resultat fins ara. La pàgina de l’agent mostra el mateix a <strong>Activity</strong> → <strong>Right now</strong>.",
+    "figureAlt": "Dos agents treballant: cada bombolla mostra el nom de l’agent, el seu últim pensament i els botons de pausa i d’aturada",
+    "figureCaption": "La bombolla d’un agent que treballa, amb pausa i aturada."
+  },
+  "steer": {
+    "title": "Canvia el rumb mentre treballa",
+    "steps": [
+      "Escriu a la conversa mentre l’agent encara treballa. El quadre de missatge diu <strong>it reads this at its next step</strong>.",
+      "Envia’l. L’agent recull el teu missatge abans del pas següent i s’hi adapta, sense tornar a començar.",
+      "Per dir alguna cosa només a l’agent, escriu al seu procés de pensament. Aquest missatge es queda <strong>kept in its thought process</strong> en lloc de publicar-se a la conversa, i pots veure on l’ha llegit l’agent."
+    ],
+    "notes": [
+      "Quan l’agent no pot rebre un missatge enmig d’una execució, el quadre diu <strong>it will see this after it finishes</strong>.",
+      "Si l’execució acaba abans que hagi llegit un missatge del procés de pensament, el missatge es marca com <strong>didn’t read this</strong>. Torna a enviar-lo si encara importa."
+    ]
+  },
+  "stop": {
+    "title": "Atura una execució",
+    "steps": [
+      "Prem el botó d’aturada a la bombolla de l’agent, a la conversa o al fil de respostes, o al seu estat a la pàgina de l’agent. La bombolla també té un botó de pausa.",
+      "Mostra <strong>Stopping…</strong> mentre l’agent acaba el pas en què és. S’atura en un punt segur, no enmig d’una acció.",
+      "El que ja ha fet es queda a la conversa. Quan l’avís d’una execució aturada o en pausa ofereix <strong>Continue</strong>, l’agent continua per on ho havia deixat."
+    ],
+    "document": "Quan un agent escriu un document en directe, el document té el seu propi <strong>Stop</strong>: <strong>Stop — nothing is saved</strong>. <strong>Hide</strong> fa que continuï escrivint en segon pla."
+  },
+  "approvals": {
+    "title": "Respon el que et demana",
+    "intro": "Abans d’una acció que necessita una persona, l’agent s’atura i publica una targeta a la conversa on treballa. La targeta diu què vol fer i per què.",
+    "steps": [
+      "Llegeix la targeta. <strong>Show the details</strong> obre el correu, el comentari o el canvi sencer que vol fer.",
+      "Prem <strong>Approve</strong>, o <strong>Send</strong> per a un correu, perquè continuï. L’agent segueix per on s’havia aturat.",
+      "Prem <strong>Cancel</strong> per rebutjar. L’agent no fa aquesta acció."
+    ],
+    "notes": [
+      "Cada targeta es respon una sola vegada. Una targeta que ningú respon caduca i no passa res.",
+      "Algunes targetes ofereixen més d’una resposta. La proposta de l’Agent Designer, per exemple, té <strong>Accept</strong>, <strong>Edit</strong> i <strong>Decline</strong>.",
+      "Si ets la persona que ha d’aprovar però no pots veure aquesta conversa, la targeta també arriba a la teva conversa amb el Personal Assistant.",
+      "Per al correu del teu propi Gmail, <strong>Approve, and don’t ask again</strong> o <strong>Stop asking before sending email</strong> (<strong>for today</strong>, <strong>for 30 days</strong> o <strong>until I turn it off</strong>) desa una regla. La pots retirar a <strong>Connected accounts</strong>. Mai no s’aplica a una programació ni a una automatització.",
+      "No hi ha cap llista separada d’aprovacions. Sempre són a la conversa d’on provenen."
+    ],
+    "figureAlt": "Una targeta de l’Agent Designer que proposa un agent de vendes, amb Accept, Edit i Decline",
+    "figureCaption": "Una targeta és la pregunta i la resposta en un sol lloc."
+  },
+  "cards": {
+    "title": "Targetes i entrada segura",
+    "items": [
+      "Els agents fan servir targetes per a tot el que has de decidir o omplir: un esborrany de correu per enviar, una tria entre opcions, un pla per aprovar.",
+      "Prémer un botó d’una targeta escriu un missatge normal teu a la conversa, de manera que tothom veu què s’ha decidit i qui ho ha decidit.",
+      "Quan un lloc web o un servei necessita una contrasenya o un codi, l’agent publica una targeta d’entrada segura. El que escriguis va directament on cal; l’agent mai no ho veu i no apareix a la conversa."
+    ]
+  },
+  "failures": {
+    "title": "Quan alguna cosa va malament",
+    "items": [
+      "Si una execució falla, l’agent diu per què a la conversa, amb paraules: un model ocupat, una credencial que cal actualitzar, una conversa massa llarga per al seu model.",
+      "La pàgina de l’agent les llista a <strong>Activity</strong> → <strong>Runs that failed</strong>.",
+      "La majoria de fallades diuen qui les pot arreglar. Torna a demanar-ho quan estigui resolt."
+    ]
+  },
+  "words": {
+    "title": "Què volen dir les paraules",
+    "items": [
+      "<strong>Running</strong> — l’agent està treballant ara.",
+      "<strong>Queued</strong> — començarà tan aviat com pugui.",
+      "<strong>Waiting for approval</strong> — ha publicat una targeta i espera una persona.",
+      "<strong>Needs a reply</strong> — t’ha fet una pregunta.",
+      "<strong>Done</strong>, <strong>Failed</strong>, <strong>Cancelled</strong> — com ha acabat l’última execució."
+    ]
+  },
+  "good": {
+    "title": "Convé saber",
+    "items": [
+      "La teva conversa amb el Personal Assistant, o amb un agent integrat, és privada i hi treballa amb els teus permisos.",
+      "Els agents responen amb la llargada que ho faria un company. Demana més detall i te’l donen.",
+      "Un agent pot programar feina per a més tard quan li ho demanes; consulta <automations>activadors i automatitzacions</automations>.",
+      "Per configurar un agent, les seves eines i el seu model, consulta <agents>agents</agents>."
+    ]
+  }
+}

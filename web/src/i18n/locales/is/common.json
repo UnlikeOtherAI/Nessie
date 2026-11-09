@@ -46,6 +46,10 @@
           "label": "Fulltrúar með vafra",
           "summary": "Skráðu reikning inn einu sinni; fulltrúar vinna á hvaða vefsíðu sem er, með tengingu eða án."
         },
+        "agents": {
+          "label": "Gervigreindarfulltrúar",
+          "summary": "Lýstu fulltrúa í samtali; ráddu áfram meðan hann vinnur."
+        },
         "industries": {
           "label": "Atvinnugreinar",
           "summary": "Flóttaherbergi, veitingastaðir, arkitektar, byggingaverktakar, brugghús og fleira."
@@ -95,6 +99,7 @@
       "crm": "CRM og samskiptarásir viðskiptavina",
       "employees": "Stafrænt starfsfólk",
       "browsers": "Fulltrúar með vafra",
+      "agents": "Gervigreindarfulltrúar",
       "industries": "Atvinnugreinar"
     },
     "documentation": {
@@ -142,6 +147,26 @@
       "navLabel": "Fulltrúar með vafra",
       "title": "Fulltrúar sem nota vafra eins og hver annar",
       "summary": "Skráðu reikning inn einu sinni og fulltrúar vinna á hvaða vefsíðu sem fyrirtækið þitt notar, með tengingu eða án."
+    },
+    "agents": {
+      "navLabel": "Gervigreindarfulltrúar",
+      "title": "Fulltrúar sem vinna eins og samstarfsmenn og svara til þín",
+      "summary": "Lýstu fulltrúa í samtali, gefðu honum aðeins þann aðgang sem hann þarf og ráddu áfram meðan hann vinnur."
+    },
+    "agentsGuide": {
+      "navLabel": "Fulltrúar",
+      "title": "Fulltrúar",
+      "summary": "Búðu til fulltrúa, segðu honum hvað hann á að gera og veldu hvað hann má nota og hverjir mega vinna með honum."
+    },
+    "agentConversations": {
+      "navLabel": "Að vinna með fulltrúa",
+      "title": "Að vinna með fulltrúa",
+      "summary": "Ræddu við fulltrúa í samtölum og rásum, stýrðu eða stöðvaðu vinnu þeirra og svaraðu spurningum þeirra."
+    },
+    "agentAutomations": {
+      "navLabel": "Kveikjur og sjálfvirkni",
+      "title": "Kveikjur og sjálfvirkni",
+      "summary": "Settu fulltrúa á tímasetningu eða vektu hann þegar tölvupóstur berst, verkbeiðni færist eða skjal er vistað."
     },
     "siteAgents": {
       "navLabel": "Uppsetning vefsíðufulltrúa",

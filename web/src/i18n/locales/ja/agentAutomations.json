@@ -1,0 +1,85 @@
+{
+  "intro": "トリガーは、誰も頼まなくてもエージェントを起動します。毎営業日の9時、15分ごと、メールが届いたとき、チケットがあるカラムに移ったとき、ドキュメントが保存されたときなどです。エージェントは仕事をこなし、結果を選んだ場所に投稿し、新しいことがなければ何も言いません。",
+  "where": {
+    "title": "どこにあるか",
+    "items": [
+      "<strong>会話で頼む。</strong>エージェントに、何をいつするかを伝えます。たとえば「毎週月曜の8:00に、先週のチケットを要約して」と頼めば、スケジュールはエージェント自身が保存します。",
+      "エージェントのページ → <strong>Schedule</strong> → <strong>New trigger</strong>：そのエージェントを起動するものすべて。",
+      "<strong>Admin</strong> → <strong>Automations</strong> → <strong>Schedules and triggers</strong>：チームのすべてのトリガー。エージェント、プロジェクト、種類、状態で絞り込めます。",
+      "<strong>Personal Assistant</strong> の会話 → <strong>Triggers</strong>：ご自身のアシスタント用に設定したトリガー。ご本人だけに見えます。",
+      "プロジェクトボードのカラム設定、ドキュメントのフォルダ、メールボックスのメール設定には、そこに合ったトリガーがあります。チケットの変更、ドキュメントの変更、メール受信です。"
+    ]
+  },
+  "before": {
+    "title": "始める前に",
+    "items": [
+      "共有エージェントのトリガーは、組織のオーナーまたは管理者が設定・変更します。自分のために何かをスケジュールしてほしいときは、誰でも会話でエージェントに頼めます。",
+      "トリガーの投稿先のチャンネルに、エージェントがすでに参加している必要があります。チケットとドキュメントのトリガーは公開のプロジェクトチャンネルに投稿するので、その作業を読める人は、エージェントのスレッドも読めます。"
+    ]
+  },
+  "types": {
+    "title": "エージェントを起動できるもの",
+    "items": [
+      "<strong>Schedule</strong> — 決めた時刻に1回、または <strong>Weekdays 9:00</strong> のような繰り返しで、選んだタイムゾーンで実行します。",
+      "<strong>Interval</strong> — 選んだ最初の実行から、数分ごとに実行します。<strong>Stop after</strong> の時刻まで、と指定することもできます。",
+      "<strong>Event</strong> — Nessieで何かが起きたとき。タスクの状態が変わった、ワークフローが終わった、チームのFacebookページやInstagramアカウントに新しいコメントが付いた、受信者がニュースレターを開いた、などです。",
+      "<strong>Webhook</strong> — 別のサービスが、このトリガー専用のキーでNessieを呼び出したとき。",
+      "<strong>Ticket change</strong> — 人がチケットを作業開始のカラムに移したとき。チケットごとに専用の作業スレッドができます。",
+      "<strong>Document change</strong> — エージェントが監視しているプロジェクトのドキュメントを、人が保存したあと。エージェントはスレッドで変更をレビューします。",
+      "<strong>Email received</strong> — メールボックスにメールが届いたとき。<strong>Review email</strong>、<strong>Prepare a reply</strong>、<strong>Reply automatically</strong> から選びます。",
+      "<strong>Manual</strong> — 誰かが <strong>Run now</strong> を押したときだけ。"
+    ]
+  },
+  "schedule": {
+    "title": "エージェントをスケジュールに載せる",
+    "steps": [
+      "エージェントのページ → <strong>Schedule</strong> → <strong>New trigger</strong> を開きます。",
+      "<strong>Trigger name</strong> に「Morning delivery check」などの名前を付け、<strong>Trigger type</strong> で <strong>Schedule</strong> を選びます。",
+      "<strong>Agent</strong> を確認し、投稿先の <strong>Channel</strong> を選びます。",
+      "<strong>Schedule mode</strong> で、<strong>One-off</strong> を選んで <strong>Run at</strong> で時刻を指定するか、繰り返しなら <strong>Cron</strong> を選びます。",
+      "繰り返しの場合は、<strong>Repeats</strong> から <strong>Hourly</strong>、<strong>Daily 9:00</strong>、<strong>Weekdays 9:00</strong>、<strong>Weekly Mon 9:00</strong>、<strong>Monthly 1st 9:00</strong> のいずれかを選び、<strong>Timezone</strong> を確認します。それ以外のタイミングは <strong>Advanced</strong> で指定できます。選択肢の下の行に、実行される時刻が表示されます。",
+      "たいてい何も見つからない確認作業には、<strong>Roll quiet runs into one status message</strong> をオンにします。新しいことがない実行は、メッセージを増やさずに直前のメッセージを書き換えます。",
+      "<strong>Create trigger</strong> を押します。"
+    ],
+    "instructions": "エージェントは、起動するたびに自分の指示に従って作業します。スケジュールされた実行で何をするかを指示に書いておくか、会話でエージェントに頼んでください。会話で頼むと、作業内容がスケジュールと一緒に保存されます。",
+    "figureAlt": "トリガーの作成画面。平日の9:00にEurope/Londonのタイムゾーンで繰り返すCronスケジュール",
+    "figureCaption": "スケジュール：いつ繰り返すか、どのタイムゾーンか、何もない実行を静かにするか。"
+  },
+  "chat": {
+    "title": "会話からスケジュールする",
+    "items": [
+      "どのエージェントにも、後で、または繰り返しで何かを頼めます。タイムゾーンがわからないときは、エージェントが尋ねます。",
+      "決まった時刻に、リマインダーやチームへのメモなど、一字一句そのままのメッセージを送るよう頼むこともできます。メッセージはそのまま保存されます。",
+      "「何をスケジュールしている？」と聞くと一覧が表示され、1件を取り消すよう頼めば止められます。それらはトリガーにも表示されます。"
+    ]
+  },
+  "manage": {
+    "title": "トリガーの実行、一時停止、修正",
+    "items": [
+      "<strong>Run now</strong> はすぐに実行します。実行結果は <strong>Recent deliveries</strong> に表示されます。",
+      "<strong>Pause</strong> は <strong>Resume</strong> を押すまで止めます。<strong>Edit</strong> で内容を変更します。",
+      "<strong>Delete trigger</strong> は完全に削除します。すでに実行されたトリガーは削除できないので、代わりに一時停止してください。",
+      "スケジュールが自動的に止まったときは、そのページに理由と対処が表示されます。原因を直したら、<strong>Reauthorise</strong> でご自身の権限で再開します。"
+    ]
+  },
+  "words": {
+    "title": "用語の意味",
+    "items": [
+      "<strong>Active</strong> — 次の時刻またはイベントで実行されます。",
+      "<strong>Paused</strong> — 誰かが一時停止したか、<strong>Stop after</strong> の時刻を過ぎました。",
+      "<strong>Error</strong> — 直近の実行が失敗しました。理由はページに表示されます。",
+      "<strong>Needs reauthorisation</strong> — サインインの変更などで、誰の権限で実行するかを確認できなくなりました。再承認すると再開します。"
+    ]
+  },
+  "good": {
+    "title": "知っておくと便利なこと",
+    "items": [
+      "スケジュールは、設定した人の権限でその人として実行されます。その人が組織、チーム、チャンネルから外れると停止し、その旨が表示されます。",
+      "スケジュールされた実行は、例外だけを報告します。新しいことがなければ、エージェントは何も投稿せずに終わることがあります。",
+      "Personal Assistantのトリガーはご本人だけのもので、投稿先もご自身との会話だけです。",
+      "組み込みのエージェントは自分のトリガーを持ちません。代わりに、Personal Assistantかご自身のエージェントに頼んでください。",
+      "ワークフローとバッチジョブは、<strong>Admin</strong> → <strong>Automations</strong> でトリガーと並んでいます。",
+      "会話、承認、実行の停止については、<conversations>エージェントと働く</conversations>を参照してください。"
+    ]
+  }
+}

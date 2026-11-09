@@ -1,0 +1,58 @@
+{
+  "intro": "Svaki tim ima posao koji je jasan, ponavlja se i niko ga ne voli: jutarnju proveru, prvi odgovor, rezime, podsećanje. U Nessie ga poverite agentu — AI kolegi sa imenom, opisom posla i samo pristupom koji mu date — a on ga obavlja tamo gde vaš tim već razgovara.",
+  "channelDemo": {
+    "channel": "operacije",
+    "members": "8 ljudi · 2 agenta",
+    "person": "Jana Dvořák",
+    "agent": "Ops",
+    "ask": "proveri jučerašnje zakasnele isporuke i pripremi imejlove sa izvinjenjem",
+    "reply": "Našao sam 4. Nacrti su spremni za slanje.",
+    "chip": "Gotovo u niti · 4 nacrta za odobrenje"
+  },
+  "describe": {
+    "title": "Opišite posao i agent je podešen",
+    "text": "Otvorite <strong>New agent</strong> i recite Agent Designer svojim rečima šta vam treba. Pita šta mu još treba i popunjava nacrt pored četa — ime, uputstva, model, pristup vebu, ko ga može koristiti. Promenite bilo šta, pritisnite <strong>Create agent</strong> i spreman je za rad.",
+    "figureAlt": "Čet Agent Designer pored nacrta novog agenta po imenu Delivery Helper",
+    "link": "Korak po korak: <guide>napravite agenta</guide>."
+  },
+  "access": {
+    "title": "Samo pristup koji mu date",
+    "text": "Agent podrazumevano ne dopire ni do čega osim do Nessie sopstvenih alata. Vi uključujete aplikacije koje sme da koristi, da li sme da koristi pregledač tima, računare na kojima sme da radi i da li ima imejl adresu. Svaki prekidač se čuva kada ga pritisnete, a <strong>Check access</strong> jednostavnim rečima objašnjava do čega može da dopre i zašto.",
+    "figureAlt": "Kartica Access agenta sa prekidačem za svaki alat i aplikaciju",
+    "link": "Pogledajte <guide>izaberite šta sme da koristi</guide> i <browsers>agente sa pregledačima</browsers>."
+  },
+  "where": {
+    "title": "Radi tamo gde radi vaš tim",
+    "text": "Zamolite Personal Assistant u svom razgovoru, pišite agentu direktno ili ga pomenite u kanalu. U užurbanom kanalu odgovara u niti ispod vaše poruke, da glavni čet ostane čitljiv. Deljeni agenti rade za ceo tim, privatni samo za vas."
+  },
+  "control": {
+    "title": "Vi ostajete glavni dok radi",
+    "items": [
+      "<strong>Vidite šta radi.</strong> Balon pokazuje poslednju misao agenta; otvorite ga da vidite svaki korak.",
+      "<strong>Promenite pravac.</strong> Pišite dok radi i on čita vašu poruku u sledećem koraku umesto da počne iznova.",
+      "<strong>Zaustavite ga.</strong> Jedno dugme, na balonu ili na stranici agenta.",
+      "<strong>Odobrite ono što je važno.</strong> Pre slanja imejla ili bilo čega drugog što zahteva čoveka, pita na kartici u razgovoru. Jedan pritisak ga pušta dalje."
+    ],
+    "figureAlt": "Dva agenta na poslu u razgovoru, svaki sa poslednjom mišlju i dugmetom za zaustavljanje",
+    "link": "Pogledajte <guide>rad sa agentom</guide>."
+  },
+  "automations": {
+    "title": "Nastavlja i kada nikoga nema",
+    "text": "Stavite agenta na raspored ili neka se probudi kada stigne imejl, pomeri se tiket ili sačuva dokument. Ili mu jednostavno recite: „svakog radnog dana u devet proveri zajedničko sanduče i reci mi šta treba meni.“ Provera bez novosti menja sopstveni red statusa umesto da puni kanal.",
+    "link": "Pogledajte <guide>okidače i automatizaciju</guide>."
+  },
+  "approvalDemo": {
+    "ask": "Da pošaljem četiri imejla sa izvinjenjem klijentima čije su isporuke juče kasnile?",
+    "chip": "Odobrila Jana · poslato"
+  },
+  "team": {
+    "title": "Tim specijalista, a ne jedan agent za sve",
+    "text": "Agent koordinator može da prepusti delove posla specijalistima — istraživaču, recenzentu, piscu — svaki sa sopstvenim modelom, uputstvima i pristupom. Agent Designer može sa vama da projektuje ceo tim i pokazuje ga kao dijagram pre nego što se bilo šta sačuva. Agenti uče i dok rade, a ono što pamte možete čitati, ispravljati ili ih naterati da zaborave.",
+    "link": "Pogledajte <guide>timove specijalista</guide> i <memories>šta pamti</memories>."
+  },
+  "start": {
+    "title": "Počnite sa jednim poslom",
+    "text": "Izaberite jedan zadatak koji vaš tim ponavlja svake nedelje i poverite ga agentu. <agents>Vodič kroz agente</agents>, <conversations>rad sa agentom</conversations> i <automations>okidači i automatizacija</automations> pokazuju svaki korak.",
+    "cta": "Zatražite poziv"
+  }
+}

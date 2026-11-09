@@ -46,6 +46,10 @@
           "label": "Agenci z przeglądarkami",
           "summary": "Zaloguj konto raz, a agenci będą pracować w dowolnej witrynie, z konektorem lub bez."
         },
+        "agents": {
+          "label": "Agenci AI",
+          "summary": "Opisz agenta w rozmowie; zachowaj kontrolę, gdy pracuje."
+        },
         "industries": {
           "label": "Branże",
           "summary": "Escape roomy, restauracje, architekci, budowlańcy, browary i nie tylko."
@@ -95,6 +99,7 @@
       "crm": "CRM i kanały kontaktu z klientami",
       "employees": "Cyfrowi pracownicy",
       "browsers": "Agenci z przeglądarkami",
+      "agents": "Agenci AI",
       "industries": "Branże"
     },
     "documentation": {
@@ -142,6 +147,26 @@
       "navLabel": "Agenci z przeglądarkami",
       "title": "Agenci, którzy używają przeglądarki jak każdy inny",
       "summary": "Zaloguj konto raz, a agenci będą pracować w każdej witrynie, z której korzysta twoja firma, z konektorem lub bez."
+    },
+    "agents": {
+      "navLabel": "Agenci AI",
+      "title": "Agenci, którzy pracują jak współpracownicy i odpowiadają przed tobą",
+      "summary": "Opisz agenta w rozmowie, daj mu tylko potrzebny dostęp i zachowaj kontrolę, gdy pracuje."
+    },
+    "agentsGuide": {
+      "navLabel": "Agenci",
+      "title": "Agenci",
+      "summary": "Utwórz agenta, powiedz mu, co ma robić, i wybierz, z czego może korzystać i kto może z nim pracować."
+    },
+    "agentConversations": {
+      "navLabel": "Praca z agentem",
+      "title": "Praca z agentem",
+      "summary": "Rozmawiaj z agentami w rozmowach i na kanałach, kieruj ich pracą lub ją zatrzymuj i odpowiadaj na ich pytania."
+    },
+    "agentAutomations": {
+      "navLabel": "Wyzwalacze i automatyzacje",
+      "title": "Wyzwalacze i automatyzacje",
+      "summary": "Ustaw agenta na harmonogramie albo obudź go, gdy przyjdzie e-mail, zgłoszenie się przesunie lub dokument zostanie zapisany."
     },
     "siteAgents": {
       "navLabel": "Konfiguracja agenta witryny",
