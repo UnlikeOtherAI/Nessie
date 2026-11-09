@@ -148,26 +148,6 @@
       "title": "Agents que fan servir un navegador com qualsevol persona",
       "summary": "Inicia la sessió d’un compte una vegada, i els agents treballen en qualsevol web que faci servir el teu negoci, tingui connector o no."
     },
-    "sharedDocuments": {
-      "navLabel": "Documents compartits",
-      "title": "Documents compartits on poden treballar els teus agents",
-      "summary": "Un lloc per als documents, fulls de càlcul i fitxers del teu equip, on els agents llegeixen i escriuen al teu costat amb les mateixes regles d’accés."
-    },
-    "documents": {
-      "navLabel": "Documents",
-      "title": "Documents",
-      "summary": "Organitza, escriu, comparteix i revisa documents i fitxers, amb persones i agents que hi treballen junts."
-    },
-    "spreadsheets": {
-      "navLabel": "Fulls de càlcul",
-      "title": "Fulls de càlcul",
-      "summary": "Crea, importa, edita i exporta fulls de càlcul en què treballen persones i agents al mateix temps."
-    },
-    "folderSync": {
-      "navLabel": "Sincronitza documents amb el teu ordinador",
-      "title": "Sincronitza documents amb el teu ordinador",
-      "summary": "Guarda una còpia dels documents del teu equip en una carpeta del teu ordinador, sincronitzada en els dos sentits."
-    },
     "siteAgents": {
       "navLabel": "Configuració de l’agent de lloc",
       "title": "Caixa d’eines de l’agent de lloc",

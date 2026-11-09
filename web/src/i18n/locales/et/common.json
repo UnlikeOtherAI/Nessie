@@ -148,26 +148,6 @@
       "title": "Agendid, kes kasutavad brauserit nagu igaüks teine",
       "summary": "Logige konto korra sisse ja agendid töötavad igal veebisaidil, mida teie ettevõte kasutab, olgu ühendust või mitte."
     },
-    "sharedDocuments": {
-      "navLabel": "Jagatud dokumendid",
-      "title": "Jagatud dokumendid, millega teie agendid saavad töötada",
-      "summary": "Üks koht teie meeskonna dokumentide, tabelite ja failide jaoks, kus agendid loevad ja kirjutavad teie kõrval samade juurdepääsureeglite järgi."
-    },
-    "documents": {
-      "navLabel": "Dokumendid",
-      "title": "Dokumendid",
-      "summary": "Korraldage, kirjutage, jagage ja vaadake üle dokumente ja faile, millega inimesed ja agendid koos töötavad."
-    },
-    "spreadsheets": {
-      "navLabel": "Tabelid",
-      "title": "Tabelid",
-      "summary": "Looge, importige, muutke ja eksportige tabeleid, millega inimesed ja agendid töötavad samal ajal."
-    },
-    "folderSync": {
-      "navLabel": "Sünkroonige dokumendid oma arvutiga",
-      "title": "Sünkroonige dokumendid oma arvutiga",
-      "summary": "Hoidke koopiat meeskonna dokumentidest oma arvuti kaustas, mis jääb mõlemas suunas sammu."
-    },
     "siteAgents": {
       "navLabel": "Saidiagendi seadistus",
       "title": "Saidiagendi tööriistakast",

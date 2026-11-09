@@ -148,26 +148,6 @@
       "title": "Aġenti li jużaw browser bħal kull persuna oħra",
       "summary": "Idħol f’kont darba biss, u l-aġenti jaħdmu f’kull sit li juża n-negozju tiegħek, ikollu konnettur jew le."
     },
-    "sharedDocuments": {
-      "navLabel": "Dokumenti kondiviżi",
-      "title": "Dokumenti kondiviżi li l-aġenti tiegħek jistgħu jaħdmu fihom",
-      "summary": "Post wieħed għad-dokumenti, il-fuljetti u l-fajls tat-tim tiegħek, fejn l-aġenti jaqraw u jiktbu miegħek taħt l-istess regoli ta’ aċċess."
-    },
-    "documents": {
-      "navLabel": "Dokumenti",
-      "title": "Dokumenti",
-      "summary": "Organizza, ikteb, aqsam u iħares dokumenti u fajls, b’nies u aġenti li jaħdmu fihom flimkien."
-    },
-    "spreadsheets": {
-      "navLabel": "Fuljetti",
-      "title": "Fuljetti",
-      "summary": "Oħloq, iġib, editja u esporta fuljetti li n-nies u l-aġenti jaħdmu fihom fl-istess ħin."
-    },
-    "folderSync": {
-      "navLabel": "Sinkronizza dokumenti mal-kompjuter",
-      "title": "Sinkronizza dokumenti mal-kompjuter",
-      "summary": "Żomm kopja tad-dokumenti tat-tim tiegħek f’folder fuq il-kompjuter tiegħek, sinkronizzata fiż-żewġ direzzjonijiet."
-    },
     "siteAgents": {
       "navLabel": "Setup tal-aġent tas-sit",
       "title": "Kaxxa tal-għodod tal-aġent tas-sit",
