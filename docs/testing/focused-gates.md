@@ -1237,3 +1237,19 @@ function and declaration changes. Use the preceding locked Windows Cargo gates
 for the shared Unicode claim identity and native/service consumers. The
 [preclaim contract](../../executor/docs/t3-execution-preclaims.md) records the
 remaining signed installed positive journey and reconciliation requirements.
+
+### T3 original lifecycle mutations
+
+Run `pnpm exec turbo run test:t3-session-engine test:t3-session-runtime
+--filter=@nessie/t3-session-source --filter=@nessie/executor --concurrency=1`.
+Export the dedicated `DATABASE_URL`, `TZ=UTC` and external
+`T3_RUNTIME_FIXTURE_ROOT`, and retain the actual build prerequisites. The new
+cases wrap original SQLite/outbox methods with explicitly synthetic owners:
+refusal leaves all physical fields unchanged; skipped/repeated/escaped actions
+and promoted errors refuse; detached transactions roll back and join cleanup;
+startup refusal still invokes provider shutdown while refusing shutdown SQL.
+Strict NodeNext/Bundler consumers require `SessionLifecycleAuthority` for
+executing composition and prove passive reads do not require it. An ordinary
+package-interface activation probe must refuse that missing owner before SQL or
+provider construction. These tests establish no enrolled positive recovery
+authority; see the [lifecycle contract](../../executor/docs/t3-lifecycle-authority.md).

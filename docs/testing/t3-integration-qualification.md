@@ -539,6 +539,43 @@ holds interrupted cleanup open and confirms registry closure waits. Logs are
 `.artifacts/qualification/preclaim-retirement-{build,runtime,eslint}.log`.
 This TypeScript lifetime change did not repeat unchanged native Cargo checks.
 
+## Original lifecycle mutation consumer, 9 November 2026
+
+Public `77733797403c5b8f8a93a65c37620681b4999cb8` requires a separate current
+lifecycle owner before executing host construction and before each of the five
+original startup/shutdown mutation calls. Original provider shutdown still runs
+after refused shutdown SQL. The finite wrapper rejects skipped/repeated/escaped
+actions and substituted results, retains original errors and joins the actual
+action's interrupted transaction cleanup. It supplies no positive grant producer.
+
+On Maxis/Windows 11, Node 24.19.0, all six public build and 13 backend prerequisite
+tasks passed. Worker/API compilation against the new declarations passed two
+serial tasks, one cached. All 133 runtime and 13 engine tests passed with zero
+skips; strict NodeNext/Bundler consumers require the lifecycle owner only for
+execution. The ordinary composite consumer still reached 77 shared contract
+declarations and zero dependency implementations. Focused source/test lint,
+500-line caps and whitespace passed. The shared actual-SQL fixture was refactored
+before reuse by preclaim and lifecycle cases.
+
+The new runtime cases use original SQLite/outbox methods with explicitly
+synthetic owners and host services. Refusal leaves all physical row fields
+unchanged; a permitted component call preserves the actual one-use original
+result; retained or detached actions cannot escape closure; a real interrupted
+transaction rolls back and joins held cleanup; startup refusal still invokes
+provider shutdown while refusing shutdown SQL. None of these services supplies
+enrolled production recovery authority or native positive clearance.
+
+An ordinary package-interface `makeSessionEngineGraph().activate` probe outside
+the test runner refused `nessie/t3-session/SessionLifecycleAuthority` before SQL
+or provider construction. Its base was public `2f2c3f3b2f65f51c2f7eaa4c6d74ee3b70c14e04`
+with staged patch SHA-256 `83079117c498f977effd4b87b83d3a7707b0c452d25dd34bb44eec3d4d662b2f`.
+Logs use `.artifacts/qualification/lifecycle-authority-*`; the direct result is
+`lifecycle-package-probe.{json,log}` in that directory. Original source-family
+manifests, database schema and Rust/native sources were unchanged, so their
+already recorded component tests were not repeated. No signed install or
+positive startup/recovery/provider journey ran. Production `open` remains refused,
+and indexed executor `7bfc7da24ecc5908004c367e6f21121ad3c83bd8` is preserved.
+
 ## Isolated database
 
 The verification cluster listens only on `127.0.0.1:57832` under
