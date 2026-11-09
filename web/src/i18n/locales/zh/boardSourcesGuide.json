@@ -1,0 +1,92 @@
+{
+  "purpose": {
+    "title": "已连接来源的用途",
+    "text": [
+      "如果你的工作已经在 GitHub、Jira、Linear 或 Trello 中进行，就不必迁移。把它连接到看板，其中的 issue 就会作为工单出现在看板上，与 Nessie 自己的工单并列，人和智能体就能在同一个看板上工作。看板是只读取它们，还是也可以修改它们，由你决定。"
+    ]
+  },
+  "where": {
+    "title": "在哪里找到",
+    "items": [
+      "在看板上：<strong>Configure</strong> → <strong>Board settings…</strong> → <strong>Connected sources</strong>。",
+      "在有来源的看板上，<strong>Configure</strong> 还会列出每个来源及其 <strong>Sync</strong>，并显示最近一次更新的时间。"
+    ]
+  },
+  "before": {
+    "title": "开始之前",
+    "items": [
+      "你需要是项目成员，或者是组织的所有者或管理员。",
+      "你需要在服务商那里有一个能看到这些工作的账号。同步以你的身份运行，因此看板显示的是你的账号能看到的内容。",
+      "对于 GitHub，请创建一个具有 <code>repo</code>、<code>read:project</code> 和 <code>read:org</code> 权限范围的经典个人访问令牌。如需实时更新，请加上 <code>admin:repo_hook</code>；没有它，Nessie 会定期检查是否有变化。"
+    ]
+  },
+  "connect": {
+    "title": "连接来源",
+    "steps": [
+      "打开 <strong>Board settings…</strong> → <strong>Connected sources</strong>，选择 <strong>Connect a source</strong>。",
+      "在 <strong>Account</strong> 下，选择你已经连接过的账号，或者连接一个新账号：通过 <strong>Sign in to</strong> 登录服务商，粘贴密钥，或者对于 GitHub 粘贴你的 <strong>Personal access token</strong>。",
+      "在 <strong>What to bring in</strong> 下，选择仓库、项目、看板或团队。",
+      "选择 <strong>Add source</strong>。首次同步随即开始，工作会出现在看板上。"
+    ],
+    "after": [
+      "一个看板可以有多个来源，看板上 Nessie 自己的工单会与它们并列保留。"
+    ]
+  },
+  "mapping": {
+    "title": "匹配状态、字段和人员",
+    "text": [
+      "首次同步后，来源的设置会显示 Nessie 找到了什么，由你决定每一部分归到哪里："
+    ],
+    "items": [
+      "<strong>States</strong>：服务商的每个状态归属哪个列阶段。为每一列选择一个 <strong>Default</strong>，这样在 Nessie 中移动卡片时就知道该使用哪个状态。",
+      "<strong>Fields</strong>：服务商的每个字段是否导入（例如作为标签导入），或者设为 <strong>Not imported</strong>。",
+      "<strong>People</strong>：服务商中的谁对应 Nessie 中的谁。服务商提供电子邮件地址时，人员会显示为 <strong>Matched by email</strong>；其余的由你选择。保持 <strong>Not linked</strong> 的人，在卡片上沿用其在服务商中的名字。",
+      "<strong>Write mode</strong>：<strong>Read only</strong> 由服务商掌控，因此会改变工单阶段的移动会被拒绝。<strong>Read & write</strong> 让看板上的移动同时在服务商中移动对应的 issue，使用的是连接它的账号。"
+    ]
+  },
+  "sync": {
+    "title": "保持最新",
+    "text": [
+      "每个来源都会显示它如何保持最新：<strong>Live updates</strong>、每隔几分钟一次的 <strong>Checks every</strong>，或 <strong>Manual sync only</strong>。<strong>Sync now</strong> 会立即获取变更。如果出了问题，来源会说明原因，并在旁边给出解决办法：<strong>Reconnect</strong>、<strong>Connect as me</strong>、<strong>Edit the mapping below</strong> 或 <strong>Retry now</strong>。<strong>Pause</strong> 和 <strong>Resume</strong> 用于停止和重新开始同步。"
+    ]
+  },
+  "watchers": {
+    "title": "已连接的工作发生变化时通知相关人员",
+    "text": [
+      "<strong>Board settings…</strong> → <strong>Watchers</strong> 指定在首次导入后，已连接的工单在服务商中被移动或重新分配时会收到提醒的人。在 Nessie 中所做的更改，以及 Nessie 自己的工单，不会向他们发送提醒。"
+    ]
+  },
+  "linear": {
+    "title": "跨多个看板的 Linear 团队",
+    "text": [
+      "一个 Linear 连接可以导入整个团队或选定的 Linear 项目，并把每个项目分别发送到各自的看板，可以在本项目中，也可以在其他项目中。只有连接该 Linear 账号的人才能进行这项设置。在这些看板上，列由 Linear 管理：列的名称、顺序和新状态都跟随 Linear，移动时使用的也是 Linear 中确切的状态。"
+    ]
+  },
+  "remove": {
+    "title": "移除来源",
+    "text": [
+      "在来源上选择 <strong>Remove</strong>。它的工单会作为普通工单留在看板上，并停止更新。服务商中的任何内容都不会被删除。"
+    ]
+  },
+  "words": {
+    "title": "术语说明",
+    "items": [
+      "<strong>Ready</strong>：正常同步中。",
+      "<strong>Paused</strong>：同步已停止，直到有人恢复。",
+      "<strong>The provider stopped accepting this connection</strong>：通过 <strong>Reconnect</strong> 重新登录。",
+      "<strong>Its account owner is no longer an active member</strong>：由其他人通过 <strong>Connect as me</strong> 重新连接。",
+      "<strong>Something in its mapping needs a decision</strong>：有新的状态或字段需要安排位置。",
+      "<strong>Syncing keeps failing</strong>：请尝试 <strong>Retry now</strong>；如果仍然失败，请检查该账号在服务商中的访问权限。"
+    ]
+  },
+  "good": {
+    "title": "须知",
+    "items": [
+      "已连接的工单会显示服务商中的编号，以及返回该 issue 的链接。",
+      "在只读模式下，工单的状态、负责人和标题由服务商掌控。在 Nessie 中写的评论只留在 Nessie 中。",
+      "优先级和自定义字段不会写回服务商。",
+      "GitHub Projects 看板为只读。",
+      "移除看板时，系统会提供把它的来源连同工单一起移到另一个看板的选项；参见<boards>看板和工单</boards>。"
+    ]
+  }
+}

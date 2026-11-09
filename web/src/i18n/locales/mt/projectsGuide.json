@@ -1,0 +1,154 @@
+{
+  "purpose": {
+    "title": "Għalxiex huma l-proġetti",
+    "text": [
+      "Proġett iżomm biċċa xogħol waħda mill-bidu sal-aħħar: il-bordijiet u l-biljetti tagħha, id-dokumenti, il-konversazzjonijiet u d-dashboards. In-nies u l-aġenti jaħdmu fih ħdejn xulxin, u kull min jiftħu jara l-istess stampa ta' x'inhu lest, x'inhu tard u min qed jieħu ħsieb xiex."
+    ]
+  },
+  "where": {
+    "title": "Fejn issibhom",
+    "items": [
+      "<strong>Projects</strong> fin-navigazzjoni ewlenija juri l-proġetti tat-tim tiegħek. Espandi wieħed biex tasal għal <strong>Overview</strong>, <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong> u <strong>Settings</strong>.",
+      "<strong>Browse all projects</strong>, taħt il-lista, juri kull proġett fl-organizzazzjoni tiegħek, inklużi dawk li m'intix fihom.",
+      "<strong>New project</strong>, taħt il-lista, u <strong>Create new</strong> → <strong>Project</strong> it-tnejn jibdew proġett ġdid.",
+      "Fuq il-mowbajl, meta tagħfas fuq proġett jinfetaħ il-bord tiegħu; il-partijiet l-oħra jinsabu fl-istess lista."
+    ]
+  },
+  "before": {
+    "title": "Qabel ma tibda",
+    "text": [
+      "Trid tkun dħalt f'tim. Proġett jappartjeni għat-tim li qed taħdem fih, u xejn minnu ma jintwera lil timijiet oħra."
+    ]
+  },
+  "create": {
+    "title": "Oħloq proġett",
+    "steps": [
+      "F'<strong>Projects</strong>, agħżel <strong>New project</strong>.",
+      "Agħtih <strong>Name</strong>.",
+      "Agħżel il-<strong>Visibility</strong> tiegħu: <strong>Public</strong> jew <strong>Protected</strong>. Tista' tibdel dan aktar tard.",
+      "Agħżel <strong>Create project</strong>."
+    ],
+    "after": [
+      "Il-proġett il-ġdid għandu bord wieħed, <strong>Main board</strong>, bil-kolonni To do, In progress, Review u Done, u t-tipi ta' biljetti Bug, Feature u Epic. Tista' tibdel l-isem jew tibdel kwalunkwe wieħed minnhom; ara <boards>Bordijiet u biljetti</boards>."
+    ]
+  },
+  "overview": {
+    "title": "Il-ħarsa ġenerali",
+    "text": [
+      "<strong>Overview</strong> hija l-paġna ta' quddiem tal-proġett. Il-madumiet tagħha jiftħu <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Channels</strong>, <strong>People</strong> u <strong>Settings</strong>, kull wieħed b'għadd qasir: biljetti miftuħa, meta nbidlu l-aħħar id-dokumenti, kemm hemm kanali u nies.",
+      "Taħt il-madumiet, <strong>Your work</strong> juri l-biljetti miftuħa assenjati lilek, b'għaddiedi għal <strong>Overdue</strong>, <strong>Urgent</strong>, <strong>Failed</strong> u <strong>Awaiting approval</strong>. <strong>Latest documents</strong> juri x'inkiteb jew inbidel l-aktar riċentement."
+    ]
+  },
+  "people": {
+    "title": "Nies u viżibbiltà",
+    "text": [
+      "Il-membri huma n-nies li jaħdmu fil-proġett. Kwalunkwe membru, u kwalunkwe sid jew amministratur tal-organizzazzjoni, jista' jibdel il-proġett: is-settings, in-nies, il-bordijiet, il-kolonni u l-oqsma tiegħu."
+    ]
+  },
+  "addPeople": {
+    "title": "Żid jew neħħi nies",
+    "steps": [
+      "Iftaħ is-<strong>Settings</strong> tal-proġett u agħżel <strong>People</strong>. <strong>Members</strong>, fil-quċċata tal-biċċa l-kbira tal-paġni tal-proġett, jiftaħ l-istess lista.",
+      "Taħt <strong>Add to this project</strong>, sib il-persuna u agħżel <strong>Add</strong>.",
+      "Biex toħroġ lil xi ħadd, agħżel <strong>Remove from project</strong> ħdejn ismu."
+    ],
+    "after": [
+      "Jekk il-proġett jirrifletti tim mill-fornitur tad-dħul tiegħek, in-nies tiegħu jiġu ġestiti hemm, u l-lista tgħid hekk."
+    ]
+  },
+  "visibility": {
+    "title": "Pubbliku jew protett",
+    "items": [
+      "<strong>Public</strong>: kulħadd fl-organizzazzjoni jista' jsib il-proġett u jiftħu.",
+      "<strong>Protected</strong>: il-membri u l-amministraturi biss jistgħu jiftħuh. Kulħadd ieħor jarah b'katnazz f'<strong>Browse all projects</strong>, bl-isem, id-deskrizzjoni u l-membri tiegħu, biex ikunu jafu lil min għandhom jistaqsu."
+    ],
+    "after": [
+      "Ibdlu f'<strong>Settings</strong> → <strong>General</strong> → <strong>Visibility</strong>. Il-paġna tgħid xi tfisser il-bidla hekk kif tagħmilha."
+    ]
+  },
+  "agents": {
+    "title": "Aġenti fi proġett",
+    "text": [
+      "L-aġenti mhumiex membri; jaħdmu fi proġett permezz ta' dak li tagħtihom. Assenja biljett lil aġent, żid aġent ma' wieħed mill-kanali tal-proġett, jew ħalli lill-Project Manager iwaqqaf bord sabiex l-aġenti jieħdu x-xogħol waħedhom. <boards>Bordijiet u biljetti</boards> jispjega kull wieħed.",
+      "Ix-xogħol tal-ikkowdjar li l-aġenti jagħmlu fuq il-kompjuters tiegħek huwa spjegat f'<development>Żvilupp</development>. Il-kompjuters maqsuma mal-proġett jidhru f'<strong>Settings</strong> → <strong>Computers</strong>."
+    ]
+  },
+  "docs": {
+    "title": "Dokumenti, konversazzjonijiet u dashboards",
+    "items": [
+      "<strong>Docs</strong> huwa l-ispazju tad-dokumenti tal-proġett innifsu: noti, spreadsheets, fajls u folders. Kull min jista' jiftaħ il-proġett jista' jaqrahom, u l-aġenti li jaħdmu fuq il-biljetti tal-proġett jistgħu jużawhom.",
+      "<strong>Channels</strong> fil-ħarsa ġenerali jiftaħ l-aktar konversazzjoni attiva tal-proġett. Biex iżżid waħda, mur f'<strong>Channels</strong> fin-navigazzjoni ewlenija, iftaħ il-menu fir-ringiela tal-proġett u agħżel <strong>Add channel to project</strong>.",
+      "<strong>Dashboards</strong> juri numri ħajjin mis-servizzi li l-proġett jgħaqqad. Ibda minn <strong>Blank dashboard</strong>, jew iddeskrivi x'trid b'<strong>Ask Dashboard Designer</strong>."
+    ]
+  },
+  "general": {
+    "title": "Isem, deskrizzjoni u stampa",
+    "text": [
+      "<strong>Settings</strong> → <strong>General</strong> fih il-<strong>Name</strong>, id-<strong>Description</strong> u l-<strong>Project picture</strong> tal-proġett: emoji jew ritratt imtella'. Il-bidliet jiġu ssejvjati hekk kif tagħmilhom. Kulħadd fl-organizzazzjoni jista' jaqra l-isem, id-deskrizzjoni u l-membri, anki ta' proġett protett."
+    ]
+  },
+  "shortcut": {
+    "title": "Żid shortcut",
+    "steps": [
+      "Iftaħ <strong>Settings</strong> → <strong>General</strong> tal-proġett.",
+      "Ixgħel <strong>Add to sidebar/tab bar</strong>."
+    ],
+    "after": [
+      "Issa l-proġett għandu post tiegħu fis-sidebar tiegħek, jew fit-tab bar fuq il-mowbajl, bl-istampa tiegħu. Ix-shortcut huwa tiegħek biss: ma jibdel in-navigazzjoni ta' ħadd ieħor, u m'għandekx bżonn tkun tista' teditja l-proġett biex iżżidu. Proġett li jiġi arkivjat, jew li ma tistax tiftħu aktar, jisparixxi minn hemm."
+    ]
+  },
+  "archive": {
+    "title": "Arkivja proġett",
+    "steps": [
+      "F'<strong>Projects</strong>, iftaħ il-menu fir-ringiela tal-proġett.",
+      "Agħżel <strong>Archive project</strong>, imbagħad ikkonferma b'<strong>Archive project</strong>."
+    ],
+    "after": [
+      "Proġett arkivjat jgħaddi għal <strong>Archived projects</strong> fil-qiegħ tal-lista. Kollox fih xorta jista' jinqara, iżda ħadd ma jista' jeditjah jew iżid dokumenti, bordijiet jew dashboards, u d-dashboards iżommu d-data li kellhom. Biex terġa' ġġibu, iftaħ il-menu fir-ringiela tiegħu hemmhekk u agħżel <strong>Restore</strong>."
+    ]
+  },
+  "delete": {
+    "title": "Ħassar proġett",
+    "steps": [
+      "Iftaħ <strong>Settings</strong> → <strong>General</strong> tal-proġett.",
+      "Taħt <strong>Delete project</strong>, agħżel <strong>Delete project</strong>, imbagħad <strong>Delete</strong>."
+    ],
+    "after": [
+      "It-tħassir ma jistax jitreġġa' lura. Nessie jirrifjuta sakemm il-proġett ikun għad fih dokumenti jew ikollu kompjuters maqsuma miegħu, u jagħtik link għal kull wieħed, biex xejn ma jintilef bi żball. Proġett li jirrifletti tim ma jistax jitħassar. Jekk trid biss li ma jkunx fit-triq, arkivjah minflok."
+    ]
+  },
+  "words": {
+    "title": "Xi jfissru l-kliem",
+    "items": [
+      "<strong>Membru</strong>: persuna miżjuda mal-proġett. Il-membri jistgħu jibdluh.",
+      "<strong>Public</strong> u <strong>Protected</strong>: min jista' jiftaħ il-proġett, kif spjegat hawn fuq.",
+      "<strong>Starred</strong>: proġetti li immarkajt bi stilla, miżmuma fil-quċċata tal-lista tiegħek.",
+      "<strong>Archived</strong>: għall-qari biss sakemm xi ħadd jirrestawrah."
+    ]
+  },
+  "good": {
+    "title": "Tajjeb li tkun taf",
+    "items": [
+      "Proġett jappartjeni għal tim wieħed. It-timijiet f'organizzazzjoni huma separati: tim ieħor qatt ma jara l-proġetti tiegħek, lanqas l-amministraturi tiegħu.",
+      "Il-membri biss, u s-sidien u l-amministraturi tal-organizzazzjoni, jistgħu jibdlu proġett. Kulħadd ieħor li jista' jiftħu jista' jaqrah u jaħdem fuq il-biljetti li jingħataw."
+    ]
+  },
+  "figures": {
+    "overview": {
+      "alt": "Il-ħarsa ġenerali ta' proġett: fuq ix-xellug il-lista Projects bil-proġett espandut f'Overview, Boards, Docs, Dashboards u Settings, u fuq il-lemin madum għal Boards, Docs, Dashboards, Channels, People u Settings fuq ix-xogħol tal-persuna u l-aħħar dokumenti.",
+      "caption": "Il-ħarsa ġenerali ta' proġett, bil-partijiet tiegħu fil-lista Projects."
+    },
+    "create": {
+      "alt": "Id-djalogu Create a project b'qasam Name, għażla Visibility issettjata fuq Public u buttuna Create project.",
+      "caption": "Toħloq proġett."
+    },
+    "people": {
+      "alt": "Is-settings People tal-proġett: tliet membri bl-indirizzi tal-email tagħhom u buttuna biex jitneħħew, u taħthom Add to this project b'buttuna Add.",
+      "caption": "Settings → People."
+    },
+    "archive": {
+      "alt": "Djalogu bit-titlu Archive Spring menu launch? li jispjega li kollox xorta jista' jiġi mfittex iżda ħadd ma jista' jeditja, bil-buttuni Cancel u Archive project.",
+      "caption": "L-arkivjar iżomm kollox jinqara."
+    }
+  }
+}

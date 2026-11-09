@@ -46,6 +46,10 @@
           "label": "Agenter med nettleser",
           "summary": "Logg inn på en konto én gang; agentene jobber på alle nettsteder, med eller uten kobling."
         },
+        "projectManagement": {
+          "label": "Prosjektstyring",
+          "summary": "Tavler og saker der mennesker og agenter jobber side om side."
+        },
         "industries": {
           "label": "Bransjer",
           "summary": "Escape rooms, restauranter, arkitekter, byggmestere, bryggerier og mer."
@@ -95,6 +99,7 @@
       "crm": "CRM og kundekanaler",
       "employees": "Digitale ansatte",
       "browsers": "Agenter med nettleser",
+      "projectManagement": "Prosjektstyring",
       "industries": "Bransjer"
     },
     "documentation": {
@@ -143,10 +148,30 @@
       "title": "Agenter som bruker en nettleser som alle andre",
       "summary": "Logg inn på en konto én gang, så jobber agentene på alle nettsteder bedriften din bruker, med eller uten kobling."
     },
+    "projectManagement": {
+      "navLabel": "Prosjektstyring",
+      "title": "Prosjektstyring med agenter på tavlen",
+      "summary": "Tavler og saker der mennesker og agenter jobber side om side, med hver oppgave synlig og hver regel satt med vanlige ord."
+    },
     "siteAgents": {
       "navLabel": "Oppsett av nettstedsagent",
       "title": "Site Agent Toolbox",
       "summary": "Slik installeres en digital ansatt: domenet den kjører på, skriptet, hva den får gjøre, og hvem som betaler for AI-bruken."
+    },
+    "projectsGuide": {
+      "navLabel": "Prosjekter",
+      "title": "Prosjekter",
+      "summary": "Opprett et prosjekt, velg hvem som kan se det, og samle arbeidet, dokumentene og samtalene på ett sted."
+    },
+    "boardsGuide": {
+      "navLabel": "Tavler og saker",
+      "title": "Tavler og saker",
+      "summary": "Organiser arbeidet i et prosjekt i tavler, kolonner og saker, og gi saker til mennesker eller agenter."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "Tilkoblede kilder",
+      "title": "Koble til GitHub, Jira, Linear eller Trello",
+      "summary": "Hent arbeid fra GitHub, Jira, Linear eller Trello inn på en prosjekttavle, og velg om Nessie kan endre det."
     },
     "installation": {
       "navLabel": "Installasjon",

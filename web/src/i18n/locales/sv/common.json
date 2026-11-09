@@ -46,6 +46,10 @@
           "label": "Agenter med webbläsare",
           "summary": "Logga in på ett konto en gång; agenterna arbetar på vilken webbplats som helst, med eller utan koppling."
         },
+        "projectManagement": {
+          "label": "Projektledning",
+          "summary": "Tavlor och ärenden där människor och agenter arbetar sida vid sida."
+        },
         "industries": {
           "label": "Branscher",
           "summary": "Escape rooms, restauranger, arkitekter, byggare, bryggerier och fler."
@@ -95,6 +99,7 @@
       "crm": "CRM och kundkanaler",
       "employees": "Digitala medarbetare",
       "browsers": "Agenter med webbläsare",
+      "projectManagement": "Projektledning",
       "industries": "Branscher"
     },
     "documentation": {
@@ -143,10 +148,30 @@
       "title": "Agenter som använder en webbläsare som alla andra",
       "summary": "Logga in på ett konto en gång, så arbetar agenterna på vilken webbplats ditt företag använder, med eller utan koppling."
     },
+    "projectManagement": {
+      "navLabel": "Projektledning",
+      "title": "Projektledning med agenter på tavlan",
+      "summary": "Tavlor och ärenden där människor och agenter arbetar sida vid sida, där varje jobb syns och varje regel skrivs med vanliga ord."
+    },
     "siteAgents": {
       "navLabel": "Installation av webbplatsagent",
       "title": "Site Agent Toolbox",
       "summary": "Så installeras en digital medarbetare: ursprunget, skriptet, vad den får göra och vem som betalar för dess AI-användning."
+    },
+    "projectsGuide": {
+      "navLabel": "Projekt",
+      "title": "Projekt",
+      "summary": "Skapa ett projekt, välj vem som kan se det och samla dess arbete, dokument och konversationer på ett ställe."
+    },
+    "boardsGuide": {
+      "navLabel": "Tavlor och ärenden",
+      "title": "Tavlor och ärenden",
+      "summary": "Organisera ett projekts arbete i tavlor, kolumner och ärenden, och lämna över ärenden till personer eller agenter."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "Anslutna källor",
+      "title": "Anslut GitHub, Jira, Linear eller Trello",
+      "summary": "Hämta in arbete från GitHub, Jira, Linear eller Trello till en projekttavla, och välj om Nessie får ändra det."
     },
     "installation": {
       "navLabel": "Installation",

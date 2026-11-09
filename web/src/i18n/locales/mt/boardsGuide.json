@@ -1,0 +1,254 @@
+{
+  "purpose": {
+    "title": "Għalxiex huma l-bordijiet",
+    "text": [
+      "Bord juri x-xogħol ta' proġett bħala biljetti f'kolonni, biex kulħadd jara x'qed jistenna, x'qed jimxi u x'inhu mwaħħal. Biljett huwa biċċa xogħol waħda b'persuna jew aġent wieħed responsabbli għaliha, u kollox dwar dak ix-xogħol jinsab fuq il-biljett: id-deskrizzjoni, il-fajls, il-kummenti, il-lista ta' kontroll."
+    ]
+  },
+  "where": {
+    "title": "Fejn issibhom",
+    "items": [
+      "F'<strong>Projects</strong>, espandi proġett u agħżel <strong>Boards</strong>. Kull bord jidher taħtu; l-ewwel jinfetaħ il-bord default tal-proġett.",
+      "Fuq il-mowbajl, iftaħ il-proġett; il-bordijiet jidhru fi strixxa fil-quċċata tal-bord.",
+      "<strong>Create new</strong> → <strong>Ticket</strong> iżid biljett ma' kwalunkwe proġett u bord minn kullimkien fl-app.",
+      "Jekk tfittex biljett bit-titlu tiegħu, jinfetaħ fuq il-bord tiegħu."
+    ]
+  },
+  "before": {
+    "title": "Qabel ma tibda",
+    "text": [
+      "Għandek bżonn proġett; ara <projects>Proġetti</projects>. Kull min jista' jiftaħ proġett jista' jaqra l-bordijiet tiegħu. Il-bidla tal-bordijiet, il-kolonni, it-tipi, it-tikketti u l-oqsma hija għall-membri tal-proġett u għas-sidien u l-amministraturi tal-organizzazzjoni."
+    ]
+  },
+  "boards": {
+    "title": "Bordijiet",
+    "text": [
+      "Proġett jista' jkollu diversi bordijiet, pereżempju wieħed għal kull tim jew wieħed għal kull tip ta' xogħol. Kull bord għandu l-kolonni, it-tipi ta' biljetti u t-tikketti tiegħu, u l-biljetti li jitqiegħdu fuqu biss."
+    ]
+  },
+  "createBoard": {
+    "title": "Oħloq bord",
+    "steps": [
+      "Fil-lista Projects, agħżel <strong>+</strong> ħdejn <strong>Boards</strong>. Tista' tuża wkoll <strong>Configure</strong> → <strong>New board…</strong> fuq kwalunkwe bord, jew <strong>New board</strong> f'<strong>Settings</strong> → <strong>Boards</strong> tal-proġett.",
+      "Agħtih <strong>Name</strong> u, jekk trid, ikona. L-ikona hija kif il-bord jidher fil-lista Projects.",
+      "Taħt <strong>Columns</strong>, ibda bil-kolonni default jew ikkopja l-kolonni ta' bord ieħor.",
+      "Agħżel <strong>Create board</strong>. Il-bord il-ġdid jinfetaħ."
+    ]
+  },
+  "boardSettings": {
+    "title": "Is-settings tal-bord",
+    "text": [
+      "Iftaħ bord u agħżel <strong>Configure</strong> → <strong>Board settings…</strong>. It-tabs tiegħu huma <strong>General</strong>, <strong>Columns</strong>, <strong>Watchers</strong>, <strong>Labels</strong>, <strong>Types</strong> u <strong>Connected sources</strong>. F'<strong>General</strong> tibdel l-isem tal-bord, tibdel l-ikona tiegħu, u tagħżel <strong>Make default</strong> biex isir il-bord li bih jiftaħ il-proġett."
+    ]
+  },
+  "columns": {
+    "title": "Kolonni",
+    "text": [
+      "Kull kolonna tappartjeni għal stadju: <strong>To do</strong>, <strong>In progress</strong>, <strong>Review</strong> jew <strong>Done</strong>. L-istatus ta' biljett isegwi l-istadju, għalhekk l-aġenti u l-approvazzjonijiet jibqgħu jaħdmu tkun xi tkun semmejt il-kolonna."
+    ],
+    "steps": [
+      "Iftaħ <strong>Board settings…</strong> → <strong>Columns</strong>.",
+      "Biex iżżid waħda, ikteb isem ħdejn <strong>Add column</strong>, agħżel l-istadju tagħha, u agħżel <strong>Add column</strong>. L-emoji mhuwiex obbligatorju.",
+      "Ibdel l-isem ta' kolonna billi teditja isimha; ċaqlaqha bil-vleġeġ; ibdel l-istadju tagħha bil-menu ħdejha.",
+      "<strong>Delete</strong> ineħħi kolonna. Il-biljetti tagħha jgħaddu għall-ewwel kolonna tal-istess stadju; l-ebda xogħol ma jitħassar."
+    ]
+  },
+  "removeBoard": {
+    "title": "Arkivja, ċaqlaq jew ħassar bord",
+    "text": [
+      "F'<strong>Board settings…</strong> → <strong>General</strong>, agħżel <strong>Delete board</strong> u iddeċiedi x'jiġri mill-biljetti:"
+    ],
+    "items": [
+      "<strong>Archive board</strong> iżomm il-bord u l-biljetti tiegħu bħala arkivju għall-qari biss taħt <strong>Settings</strong> → <strong>Boards</strong> → <strong>Archived boards</strong>, u jwaqqaf is-sinkronizzazzjoni u x-xogħol skedat tiegħu.",
+      "<strong>Move to another board</strong> iċaqlaq kull biljett u sors konness lejn il-bord li tagħżel, filwaqt li jżomm l-istatus tagħhom, imbagħad iħassar dan il-bord.",
+      "<strong>Delete all tickets</strong> iħassar il-bord u l-biljetti kollha tiegħu, inklużi l-kummenti, wara t-tieni konferma. L-issues f'GitHub, Jira, Linear jew Trello ma jintmessux."
+    ],
+    "after": [
+      "Proġett dejjem iżomm mill-inqas bord wieħed. Meta tneħħi l-bord default, tagħżel id-default il-ġdid fl-istess ħin."
+    ]
+  },
+  "views": {
+    "title": "Veduti u filtri",
+    "text": [
+      "Il-kontrolli fil-quċċata ta' bord jibdlu dak li tara, qatt ix-xogħol innifsu. Jibqgħu mfakkra fl-indirizz, għalhekk link li taqsam jiftaħ l-istess veduta."
+    ],
+    "items": [
+      "<strong>Configure</strong> → <strong>Cards</strong>, <strong>Lines</strong> jew <strong>List</strong>. Cards juri l-biljetti fil-kolonni tagħhom. Lines juri linja waħda għal kull karta. List juri l-biljetti kollha f'lista waħda, bil-biljetti ta' kull epic taħtu; <strong>Collapse all</strong> u <strong>Expand all</strong> jagħlqu u jiftħu l-epics.",
+      "Il-filtru tat-tip (<strong>All types</strong>) juri tip wieħed ta' biljett, jew biljetti b'<strong>No type</strong>.",
+      "Il-filtru tal-persuna assenjata (<strong>All assignees</strong>) juri <strong>My issues</strong>, <strong>Unassigned</strong> jew il-biljetti ta' persuna jew aġent wieħed.",
+      "<strong>Configure</strong> → <strong>Show archived</strong> iżid kolonna finali bix-xogħol ikkanċellat, falut u arkivjat."
+    ]
+  },
+  "tickets": {
+    "title": "Biljetti"
+  },
+  "createTicket": {
+    "title": "Oħloq biljett",
+    "steps": [
+      "Fuq il-bord, agħżel <strong>New task</strong>. Minn post ieħor, uża <strong>Create new</strong> → <strong>Ticket</strong> u agħżel il-proġett u l-bord.",
+      "Ikteb <strong>Title</strong>. Kull ħaġa oħra hija fakultattiva: <strong>Excerpt</strong>, <strong>Description</strong> (tista' tippejstja jew twaqqa' stampi fiha), it-<strong>Type</strong>, <strong>Epic</strong>, <strong>Priority</strong>, <strong>Assignee</strong>, <strong>Deadline</strong>, <strong>Labels</strong> u kwalunkwe qasam personalizzat.",
+      "Agħżel <strong>Create task</strong>. Il-biljett jidher fl-ewwel kolonna tal-bord."
+    ],
+    "after": [
+      "Jekk tagħlaq id-djalogu qabel toħloq il-biljett, l-abbozz tiegħek jinżamm għall-darba li jmiss."
+    ]
+  },
+  "assign": {
+    "title": "Assenjah lil persuna jew lil aġent",
+    "text": [
+      "Iftaħ il-biljett u agħżel l-<strong>Assignee</strong>. Il-lista fiha kemm nies kif ukoll aġenti. Persuna tara l-biljett f'<strong>Your work</strong> fil-ħarsa ġenerali tal-proġett, u l-entrata <strong>Boards</strong> tgħoddu. Aġent jibda jaħdem fuq biljett meta l-bord ikollu workflow għalih; ara <agents>Aġenti fuq il-bord</agents>."
+    ]
+  },
+  "moveTicket": {
+    "title": "Ċaqlaq biljett",
+    "text": [
+      "Kaxkar karta għal kolonna oħra, jew ibdel <strong>Column</strong> fil-biljett. L-istatus tal-biljett isegwi l-istadju tal-kolonna. Kaxkar karta fuq karta oħra biex tpoġġi t-tnejn f'epic wieħed."
+    ]
+  },
+  "ticketDetails": {
+    "title": "Kummenti, fajls, dokumenti u tikketti",
+    "text": [
+      "Ikklikkja fuq karta biex tiftaħha. Kull qasam jiġi ssejvjat hekk kif tibdlu."
+    ],
+    "items": [
+      "<strong>Comments</strong>: ikteb fil-kaxxa fil-qiegħ u agħżel <strong>Post</strong>. <strong>Attach</strong> iżid fajl, jew bħala dokument jew bħala attachment. Il-kummenti tiegħek tista' teditjahom jew tħassarhom mill-menu tagħhom.",
+      "<strong>Attachments</strong>: <strong>Upload file</strong>, jew waqqa' l-fajls fuq il-lista. Meta tneħħi fajl dan jiġi mmarkat bħala mneħħi, b'ismek u raġuni fakultattiva; xorta jista' jitniżżel.",
+      "<strong>Documents</strong>: orbot dokument jew folder mid-Docs tal-proġett, tella' fajl, jew ibda <strong>New note</strong> jew <strong>New spreadsheet</strong> li jappartjeni għall-biljett.",
+      "<strong>Labels</strong>: agħżel dawk eżistenti, jew ikteb isem ġdid u oħolqu. <strong>Manage labels…</strong> jiftaħ is-settings tat-tikketti tal-bord."
+    ]
+  },
+  "checklist": {
+    "title": "Listi ta' kontroll",
+    "text": [
+      "Lista ta' kontroll taqsam biljett f'passi, kull wieħed bi spazju għal dak li nstab. In-nies u l-aġenti li jaħdmu fuq il-biljett jimmarkaw il-passi hekk kif jimxu."
+    ],
+    "steps": [
+      "Iftaħ il-biljett u agħżel it-tab <strong>Checklist</strong>.",
+      "Agħti titlu lil-lista u agħżel <strong>Create checklist</strong>.",
+      "Ikteb kull pass u agħżel <strong>Add step</strong>. <strong>Edit step</strong> iżid struzzjonijiet; il-vleġeġ jibdlu l-ordni; <strong>Remove</strong> iħassar pass.",
+      "Immarka pass meta jkun lest, u ikteb ir-riżultat taħtu."
+    ]
+  },
+  "finish": {
+    "title": "Lesti, arkivja jew ikkanċella",
+    "items": [
+      "Biljett ikun lest meta jasal f'kolonna <strong>Done</strong>.",
+      "<strong>Configure</strong> → <strong>Archive all done</strong> jew <strong>Archive older than a week</strong> inaddaf il-biljetti lesti minn Done. Jibqgħu lesti u jerġgħu jidhru b'<strong>Show archived</strong>, fejn <strong>Unarchive</strong> iġib wieħed lura.",
+      "<strong>Cancel task</strong>, fil-qiegħ ta' biljett, ineħħih mill-bord. Biljett ikkanċellat jew falut jista' jitpoġġa lura b'<strong>Restore</strong>."
+    ]
+  },
+  "types": {
+    "title": "Tipi ta' biljetti u epics",
+    "text": [
+      "Tip ta' biljett jgħid x'inhu biljett: bug, feature, xogħol ta' disinn. Kull bord għandu t-tipi tiegħu; bord ġdid jibda b'Bug, Feature u Epic. Immaniġġjahom f'<strong>Board settings…</strong> → <strong>Types</strong>: <strong>New type</strong> iżid wieħed b'isem, kulur u simbolu, u kull tip jista' jinbidillu isem, kulur, ordni jew jitħassar. Meta tħassar tip, tiġi mistoqsi liema tip għandhom jieħdu l-biljetti tiegħu minflok."
+    ]
+  },
+  "epics": {
+    "title": "Epics",
+    "text": [
+      "Epic huwa biljett li jżomm biljetti oħra fuq l-istess bord, biex biċċa xogħol akbar tkun tista' tiġi segwita bħala ħaġa waħda. Tip huwa jew biljett standard jew epic, magħżul meta jinħoloq it-tip."
+    ],
+    "items": [
+      "Biex tpoġġi biljett f'epic, agħżel l-<strong>Epic</strong> fil-biljett, jew kaxkar il-karta tiegħu fuq il-karta tal-epic.",
+      "Epic juri <strong>Tickets in this epic</strong> u kemm minnhom huma lesti. <strong>Add ticket</strong> joħloq wieħed ġdid ġewwa fih; <strong>Add existing…</strong> idaħħal biljett li diġà jinsab fuq il-bord.",
+      "Epic ma jistax ikun ġewwa epic ieħor."
+    ]
+  },
+  "labels": {
+    "title": "Tikketti",
+    "text": [
+      "It-tikketti huma tags biex tissortja l-biljetti: ħanut, klijent, tim. Jappartjenu għall-bord. Żidhom minn biljett, jew f'<strong>Board settings…</strong> → <strong>Labels</strong> b'<strong>New label</strong>, fejn kull waħda tista' jinbidlilha l-isem, il-kulur jew titħassar."
+    ]
+  },
+  "fields": {
+    "title": "Oqsma personalizzati",
+    "text": [
+      "L-oqsma personalizzati jirreġistraw kull ħaġa li biljett għandu bżonn lil hinn mit-titlu, il-prijorità u l-iskadenza tiegħu, bħal baġit, ħanut jew link. Jappartjenu għall-proġett, għalhekk biljett iġorr l-istess oqsma fuq kull bord."
+    ],
+    "steps": [
+      "Iftaħ <strong>Settings</strong> → <strong>Fields</strong> tal-proġett, jew <strong>Manage fields…</strong> fi kwalunkwe biljett.",
+      "Ikteb isem ħdejn <strong>Add field</strong>, agħżel it-tip tiegħu — <strong>Text</strong>, <strong>Number</strong>, <strong>Date</strong>, <strong>Link</strong>, <strong>Choice</strong>, <strong>Multiple choice</strong> jew <strong>Person</strong> — u agħżel <strong>Add field</strong>.",
+      "Għal qasam ta' għażla, żid l-għażliet. Ixgħel <strong>Show on card</strong> biex tara l-valur fuq il-bord."
+    ],
+    "after": [
+      "It-tip ta' qasam ma jistax jinbidel ladarba jeżisti; żid qasam ġdid minflok. Meta tħassar qasam, il-valur tiegħu jitneħħa minn kull biljett fil-proġett."
+    ]
+  },
+  "agents": {
+    "title": "Aġenti fuq il-bord",
+    "text": [
+      "L-aġenti jaħdmu fuq il-biljetti bħalma jagħmlu n-nies: jaqraw il-biljett u d-dokumenti tal-proġett, jikkummentaw, jehmżu dak li jagħmlu, jimmarkaw il-lista ta' kontroll u jċaqilqu l-karta. Dak li jibdihom huwa workflow fuq il-bord, miktub darba bi kliem sempliċi.",
+      "Ix-xogħol fuq biljetti li jsir fuq il-kompjuters tiegħek, bħall-ikkowdjar, huwa spjegat f'<development>Żvilupp</development>."
+    ]
+  },
+  "projectManager": {
+    "title": "Waqqaf workflow mal-Project Manager",
+    "steps": [
+      "Iftaħ il-bord u agħżel <strong>Configure</strong> → <strong>Board settings…</strong>.",
+      "F'<strong>General</strong>, taħt <strong>Project Manager</strong>, agħżel <strong>Set up with Project Manager</strong>. Tinfetaħ il-konversazzjoni privata tiegħek mal-Project Manager, li diġà jaf il-bord.",
+      "Għidlu liema biljetti għandhom jieħdu l-aġenti u kif: pereżempju, \"meta biljett Design jiġi assenjat lill-Copywriter, ikteb it-test u ċaqilqu għal Review\", jew \"kull biljett li jasal f'To do fuq dan il-bord imur għand is-Supplier scout\".",
+      "Il-Project Manager iwaqqaf il-workflow u jgħidlek x'issejvja."
+    ],
+    "after": [
+      "Kolonna li l-biljetti tagħha jieħodhom aġent turi <strong>Agent workflow</strong> u l-isem tal-aġent. Karta li qed jaħdem fuqha aġent turi dan, u l-biljett juri l-progress tal-aġent. Meta tċaqlaq il-biljett għal Done, jew tassenjah lil xi ħadd ieħor, jintemm ix-xogħol tal-aġent fuqu. Azzjoni ta' persuna fuq il-bord biss tibda xogħol ġdid; aġent qatt ma jibda waħdu."
+    ]
+  },
+  "words": {
+    "title": "Xi jfissru l-kliem",
+    "items": [
+      "<strong>To do</strong>, <strong>In progress</strong>, <strong>Review</strong>, <strong>Done</strong>: l-erba' stadji li kolonna tista' tappartjeni għalihom.",
+      "<strong>Priority</strong>: <strong>Low</strong>, <strong>Medium</strong>, <strong>High</strong> jew <strong>Urgent</strong>.",
+      "Bord <strong>Default</strong>: il-bord li bih jiftaħ il-proġett, u fejn jaslu l-biljetti maħluqa mingħajr bord.",
+      "<strong>Archived</strong>: xogħol lest imneħħi minn Done, jew bord miżmum għall-qari biss.",
+      "<strong>Awaiting approval</strong>: aġent talab lil persuna tapprova pass qabel ma jkompli."
+    ]
+  },
+  "good": {
+    "title": "Tajjeb li tkun taf",
+    "items": [
+      "Bord juri sa 500 biljett, l-aktar aġġornati riċentement l-ewwel, u jgħid hekk meta jkun hemm aktar.",
+      "Il-biljetti jiġu kkanċellati jew arkivjati, mhux imħassra wieħed wieħed. It-tħassir tal-biljetti kollha ta' bord huwa għażla f'<strong>Delete board</strong>.",
+      "Biljett jibqa' fuq il-bord tiegħu. Biex iċċaqlaq kull biljett għal bord ieħor, uża <strong>Move to another board</strong> meta tneħħi bord.",
+      "It-tikketti u t-tipi jappartjenu għal bord; l-oqsma personalizzati jappartjenu għall-proġett kollu.",
+      "Xogħol minn GitHub, Jira, Linear jew Trello jista' jidher ukoll fuq bord; ara <sources>Għaqqad GitHub, Jira, Linear jew Trello</sources>."
+    ]
+  },
+  "figures": {
+    "board": {
+      "alt": "Bord jismu Launch board b'erba' kolonni, To do, In progress, Review u Done. Il-karti juru t-tip, it-tikketti, baġit, il-persuna assenjata — persuna jew aġent bħal Copywriter — l-għadd ta' kummenti u l-iskadenzi. Epics bħal Menu photography jiġbru l-biljetti tagħhom f'kull kolonna.",
+      "caption": "Bord fil-veduta Cards. L-epics jiġbru l-biljetti tagħhom f'kull kolonna."
+    },
+    "phone": {
+      "alt": "L-istess bord fuq mowbajl: l-isem tal-bord, New task, strixxa biż-żewġ bordijiet, u l-karti tal-kolonna To do.",
+      "caption": "Fuq il-mowbajl, il-bordijiet huma fi strixxa fil-quċċata."
+    },
+    "newBoard": {
+      "alt": "Id-djalogu New board b'qasam Name u ikona, għażla Columns issettjata fuq Start with the default columns, u buttuna Create board.",
+      "caption": "Toħloq bord."
+    },
+    "columns": {
+      "alt": "It-tab Columns tas-settings tal-bord: To do, In progress, Review u Done, kull waħda b'emoji, isem, stadju u Delete, u ringiela biex iżżid kolonna.",
+      "caption": "Board settings → Columns."
+    },
+    "list": {
+      "alt": "Il-veduta List: kull biljett fuq linja waħda bit-tip, il-kolonna, il-persuna assenjata, il-prijorità u l-iskadenza tiegħu; il-biljetti tal-epics Allergen labels u Menu photography huma indentati taħthom.",
+      "caption": "Il-veduta List tpoġġi l-biljetti ta' kull epic taħtu."
+    },
+    "ticket": {
+      "alt": "Biljett miftuħ, Write the menu descriptions: titlu, sommarju, deskrizzjoni, dokumenti, PDF mehmuż u kummenti minn Maya, l-aġent Copywriter u Tom; fuq il-lemin it-tip, l-epic, il-prijorità, il-persuna assenjata Copywriter, l-iskadenza, il-kolonna, it-tikketti u l-oqsma personalizzati.",
+      "caption": "Biljett assenjat lil aġent, bil-konversazzjoni dwaru."
+    },
+    "checklist": {
+      "alt": "It-tab Checklist tal-biljett bit-titlu Menu copy, b'erba' passi; l-ewwel tnejn huma mmarkati u għandhom noti dwar dak li nstab.",
+      "caption": "Lista ta' kontroll, b'żewġ passi lesti."
+    },
+    "fields": {
+      "alt": "L-oqsma personalizzati tal-proġett: Budget (€) bħala numru, Shop bħala għażla b'Harbour Street, Old Town u Both shops, u Recipe sheet bħala link, kull wieħed b'swiċċ Show on card.",
+      "caption": "Settings → Fields."
+    },
+    "projectManager": {
+      "alt": "It-tab General tas-settings tal-bord bl-isem tal-bord, l-ikona, nota li dan huwa l-bord default, it-taqsima Project Manager b'buttuna Set up with Project Manager, u Delete board.",
+      "caption": "Board settings → General, fejn jinsab il-Project Manager."
+    }
+  }
+}

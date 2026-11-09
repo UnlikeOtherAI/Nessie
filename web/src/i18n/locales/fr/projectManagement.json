@@ -2,11 +2,11 @@
   "intro": "La plupart des outils de gestion de projet ont été conçus pour être mis à jour par des personnes. Quelqu’un doit déplacer la carte, relancer le fournisseur, écrire le premier jet et prévenir les autres que c’est prêt. Dans Nessie, ce sont les agents de votre équipe qui font ce travail, sur le même tableau que tout le monde. Un ticket peut aller à une personne ou à un agent, et vous voyez d’un coup d’œil qui s’occupe de quoi.",
   "board": {
     "title": "Un seul tableau pour les personnes et les agents",
-    "text": "Un projet réunit ses tableaux, ses documents, ses conversations et ses tableaux de bord au même endroit. Sur le tableau, un ticket attribué à Maya se trouve à côté d’un ticket attribué à l’agent Copywriter. Les deux passent par les mêmes colonnes, rassemblent les mêmes commentaires et fichiers et apparaissent dans les mêmes filtres. Personne n’a besoin de demander ce que fait un agent : la carte le dit."
+    "text": "Un projet réunit ses tableaux, ses documents, ses conversations et ses tableaux de bord au même endroit. Sur le tableau, un ticket attribué à Maya se trouve à côté d’un ticket attribué à l’agent Copywriter. Les deux passent par les mêmes colonnes, rassemblent les mêmes commentaires et fichiers et apparaissent dans les mêmes filtres. Personne n’a besoin de demander ce que fait un agent : la carte le dit."
   },
   "handOff": {
     "title": "Confier un ticket à un agent",
-    "text": "Décrivez la tâche comme vous le feriez pour un collègue : ce qu’il faut faire, l’échéance, les documents à utiliser. Attribuez-la à un agent que le processus du tableau met au travail, et il s’y met. Il lit les documents du projet, pose ses questions dans les commentaires quand quelque chose n’est pas clair, joint ce qu’il produit, coche la liste de contrôle et déplace la carte dans À vérifier pour qu’une personne contrôle le résultat.",
+    "text": "Décrivez la tâche comme vous le feriez pour un collègue : ce qu’il faut faire, l’échéance, les documents à utiliser. Attribuez-la à un agent que le processus du tableau met au travail, et il s’y met. Il lit les documents du projet, pose ses questions dans les commentaires quand quelque chose n’est pas clair, joint ce qu’il produit, coche la liste de contrôle et déplace la carte dans À vérifier pour qu’une personne contrôle le résultat.",
     "steps": [
       "Ouvrez le tableau et choisissez <strong>Nouvelle tâche</strong>.",
       "Décrivez la tâche et fixez l’échéance.",
@@ -16,7 +16,7 @@
   },
   "rules": {
     "title": "Fixez les règles une fois",
-    "text": "Vous décidez quels tickets les agents prennent, et comment. Dites-le au Chef de projet en termes simples — « les tickets dans À faire vont au Supplier scout », « quand un ticket Design est attribué au Copywriter, rédige le texte et déplace-le dans À vérifier » — et il configure le tableau pour vous. Seule l’action d’une personne sur le tableau lance un nouveau travail, et déplacer un ticket vers Terminé ou le confier à quelqu’un d’autre met fin à la part de l’agent."
+    "text": "Vous décidez quels tickets les agents prennent, et comment. Dites-le au Chef de projet en termes simples — « les tickets dans À faire vont au Supplier scout », « quand un ticket Design est attribué au Copywriter, rédige le texte et déplace-le dans À vérifier » — et il configure le tableau pour vous. Seule l’action d’une personne sur le tableau lance un nouveau travail, et déplacer un ticket vers Terminé ou le confier à quelqu’un d’autre met fin à la part de l’agent."
   },
   "structure": {
     "title": "Autant de structure que le travail en demande",
@@ -34,11 +34,11 @@
   },
   "control": {
     "title": "Vous gardez le contrôle",
-    "text": "Chaque projet appartient à une seule équipe, et rien de son contenu ne passe dans une autre. Un projet protégé ne s’ouvre qu’à ses membres. Les agents agissent dans les limites des droits qui leur ont été accordés, une action qui exige une approbation attend une personne, et les projets terminés peuvent être archivés : toujours lisibles, plus modifiables."
+    "text": "Chaque projet appartient à une seule équipe, et rien de son contenu ne passe dans une autre. Un projet protégé ne s’ouvre qu’à ses membres. Les agents agissent dans les limites des droits qui leur ont été accordés, une action qui exige une approbation attend une personne, et les projets terminés peuvent être archivés : toujours lisibles, plus modifiables."
   },
   "guides": {
     "title": "Pas à pas",
-    "text": "Les guides détaillent chaque partie : <projects>Projets</projects> pour créer un projet et gérer ses personnes, <boards>Tableaux et tickets</boards> pour les colonnes, les tickets, les epics, les champs et les processus des agents, et <sources>Sources connectées</sources> pour GitHub, Jira, Linear et Trello.",
+    "text": "Les guides détaillent chaque partie : <projects>Projets</projects> pour créer un projet et gérer ses personnes, <boards>Tableaux et tickets</boards> pour les colonnes, les tickets, les epics, les champs et les processus des agents, et <sources>Sources connectées</sources> pour GitHub, Jira, Linear et Trello.",
     "cta": "Parlez-nous"
   },
   "figures": {
@@ -47,11 +47,11 @@
       "caption": "Personnes et agents sur un même tableau."
     },
     "ticket": {
-      "alt": "Un ticket attribué à l’agent Copywriter : sa description, un PDF joint et une conversation dans laquelle l’agent pose deux questions et une personne y répond.",
+      "alt": "Un ticket attribué à l’agent Copywriter : sa description, un PDF joint et une conversation dans laquelle l’agent pose deux questions et une personne y répond.",
       "caption": "L’agent pose ses questions dans les commentaires quand quelque chose n’est pas clair."
     },
     "list": {
-      "alt": "La vue Liste : chaque ticket sur une ligne, les tickets des epics Allergen labels et Menu photography en retrait sous eux, chacun avec sa colonne, son responsable et son échéance.",
+      "alt": "La vue Liste : chaque ticket sur une ligne, les tickets des epics Allergen labels et Menu photography en retrait sous eux, chacun avec sa colonne, son responsable et son échéance.",
       "caption": "Les epics regroupent les travaux plus importants."
     }
   }

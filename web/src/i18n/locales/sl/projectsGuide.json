@@ -1,0 +1,154 @@
+{
+  "purpose": {
+    "title": "Čemu so namenjeni projekti",
+    "text": [
+      "Projekt zajame eno delo od začetka do konca: njegove table in zahtevke, dokumente, pogovore in nadzorne plošče. Ljudje in agenti v njem delajo drug ob drugem, in vsak, ki ga odpre, vidi isto sliko: kaj je narejeno, kaj zamuja in kdo je za kaj zadolžen."
+    ]
+  },
+  "where": {
+    "title": "Kje jih najdete",
+    "items": [
+      "<strong>Projects</strong> v glavni navigaciji prikaže projekte vaše ekipe. Razširite projekt, da pridete do <strong>Overview</strong>, <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong> in <strong>Settings</strong>.",
+      "<strong>Browse all projects</strong> pod seznamom prikaže vse projekte v organizaciji, tudi tiste, v katerih niste.",
+      "Nov projekt ustvarite z gumbom <strong>New project</strong> pod seznamom ali prek <strong>Create new</strong> → <strong>Project</strong>.",
+      "Na telefonu se ob dotiku projekta odpre njegova tabla; drugi razdelki so na istem seznamu."
+    ]
+  },
+  "before": {
+    "title": "Preden začnete",
+    "text": [
+      "Prijavljeni morate biti v ekipo. Projekt pripada ekipi, v kateri delate, in nič od njegove vsebine ni prikazano drugim ekipam."
+    ]
+  },
+  "create": {
+    "title": "Ustvarjanje projekta",
+    "steps": [
+      "V razdelku <strong>Projects</strong> izberite <strong>New project</strong>.",
+      "Vnesite ime v polje <strong>Name</strong>.",
+      "Izberite vidnost v polju <strong>Visibility</strong>: <strong>Public</strong> ali <strong>Protected</strong>. To lahko pozneje spremenite.",
+      "Izberite <strong>Create project</strong>."
+    ],
+    "after": [
+      "Nov projekt ima eno tablo, <strong>Main board</strong>, s stolpci To do, In progress, Review in Done ter vrstami zahtevkov Bug, Feature in Epic. Katerega koli od njih lahko preimenujete ali spremenite; glejte <boards>Table in zahtevki</boards>."
+    ]
+  },
+  "overview": {
+    "title": "Pregled",
+    "text": [
+      "<strong>Overview</strong> je naslovna stran projekta. Njene ploščice odprejo <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Channels</strong>, <strong>People</strong> in <strong>Settings</strong>, vsaka s kratkim podatkom: odprti zahtevki, kdaj so se dokumenti nazadnje spremenili, koliko je kanalov in ljudi.",
+      "Pod ploščicami <strong>Your work</strong> prikaže odprte zahtevke, dodeljene vam, s števci <strong>Overdue</strong>, <strong>Urgent</strong>, <strong>Failed</strong> in <strong>Awaiting approval</strong>. <strong>Latest documents</strong> prikaže, kaj je bilo nazadnje napisano ali spremenjeno."
+    ]
+  },
+  "people": {
+    "title": "Ljudje in vidnost",
+    "text": [
+      "Člani so ljudje, ki delajo v projektu. Vsak član in vsak lastnik ali skrbnik organizacije lahko spreminja projekt: njegove nastavitve, ljudi, table, stolpce in polja."
+    ]
+  },
+  "addPeople": {
+    "title": "Dodajanje ali odstranjevanje ljudi",
+    "steps": [
+      "Odprite <strong>Settings</strong> projekta in izberite <strong>People</strong>. Isti seznam odpre tudi <strong>Members</strong> na vrhu večine strani projekta.",
+      "V razdelku <strong>Add to this project</strong> poiščite osebo in izberite <strong>Add</strong>.",
+      "Če želite koga odstraniti, izberite <strong>Remove from project</strong> ob njegovem imenu."
+    ],
+    "after": [
+      "Če projekt zrcali ekipo pri vašem ponudniku prijave, se ljudje upravljajo tam, seznam pa vas na to opozori."
+    ]
+  },
+  "visibility": {
+    "title": "Javen ali zaščiten",
+    "items": [
+      "<strong>Public</strong>: kdor koli v organizaciji lahko projekt najde in odpre.",
+      "<strong>Protected</strong>: odprejo ga lahko samo člani in skrbniki. Vsi drugi ga v <strong>Browse all projects</strong> vidijo s ključavnico, skupaj z imenom, opisom in člani, da vedo, koga vprašati."
+    ],
+    "after": [
+      "To spremenite v <strong>Settings</strong> → <strong>General</strong> → <strong>Visibility</strong>. Stran takoj pojasni, kaj sprememba pomeni."
+    ]
+  },
+  "agents": {
+    "title": "Agenti v projektu",
+    "text": [
+      "Agenti niso člani; v projektu delajo prek tega, kar jim zaupate. Dodelite zahtevek agentu, dodajte agenta v enega od kanalov projekta ali pa naj Project Manager nastavi tablo tako, da agenti delo prevzemajo sami. Vsako od teh možnosti pojasnjuje <boards>Table in zahtevki</boards>.",
+      "Programersko delo, ki ga agenti opravljajo na vaših računalnikih, opisuje <development>Razvoj</development>. Računalniki, deljeni s projektom, so navedeni v <strong>Settings</strong> → <strong>Computers</strong>."
+    ]
+  },
+  "docs": {
+    "title": "Dokumenti, pogovori in nadzorne plošče",
+    "items": [
+      "<strong>Docs</strong> je lasten prostor za dokumente projekta: zapiski, preglednice, datoteke in mape. Bere jih lahko vsak, ki lahko odpre projekt, agenti, ki delajo na zahtevkih projekta, pa jih lahko uporabljajo.",
+      "<strong>Channels</strong> v pregledu odpre najbolj dejaven pogovor projekta. Če želite dodati kanal, pojdite v <strong>Channels</strong> v glavni navigaciji, odprite meni v vrstici projekta in izberite <strong>Add channel to project</strong>.",
+      "<strong>Dashboards</strong> prikazuje sprotne številke iz storitev, ki jih projekt povezuje. Začnite z <strong>Blank dashboard</strong> ali opišite, kaj želite, z <strong>Ask Dashboard Designer</strong>."
+    ]
+  },
+  "general": {
+    "title": "Ime, opis in slika",
+    "text": [
+      "<strong>Settings</strong> → <strong>General</strong> vsebuje <strong>Name</strong>, <strong>Description</strong> in <strong>Project picture</strong> projekta: emoji ali naloženo fotografijo. Spremembe se shranjujejo sproti. Ime, opis in člane lahko vidi vsak v organizaciji, tudi pri zaščitenem projektu."
+    ]
+  },
+  "shortcut": {
+    "title": "Dodajanje bližnjice",
+    "steps": [
+      "Odprite <strong>Settings</strong> → <strong>General</strong> projekta.",
+      "Vklopite <strong>Add to sidebar/tab bar</strong>."
+    ],
+    "after": [
+      "Projekt ima zdaj svoje mesto v vaši stranski vrstici, na telefonu pa v vrstici zavihkov, skupaj s svojo sliko. Bližnjica je samo vaša: nikomur drugemu ne spremeni navigacije, za njeno dodajanje pa vam ni treba imeti pravice do urejanja projekta. Projekt, ki je arhiviran ali ga ne morete več odpreti, iz nje izgine."
+    ]
+  },
+  "archive": {
+    "title": "Arhiviranje projekta",
+    "steps": [
+      "V razdelku <strong>Projects</strong> odprite meni v vrstici projekta.",
+      "Izberite <strong>Archive project</strong> in potrdite z <strong>Archive project</strong>."
+    ],
+    "after": [
+      "Arhiviran projekt se premakne v <strong>Archived projects</strong> na dnu seznama. Vse v njem je še vedno mogoče brati, vendar ga nihče ne more urejati ali vanj dodajati dokumentov, tabel ali nadzornih plošč, nadzorne plošče pa obdržijo podatke, ki so jih imele. Če ga želite vrniti, tam odprite meni v njegovi vrstici in izberite <strong>Restore</strong>."
+    ]
+  },
+  "delete": {
+    "title": "Brisanje projekta",
+    "steps": [
+      "Odprite <strong>Settings</strong> → <strong>General</strong> projekta.",
+      "V razdelku <strong>Delete project</strong> izberite <strong>Delete project</strong> in nato <strong>Delete</strong>."
+    ],
+    "after": [
+      "Brisanja ni mogoče razveljaviti. Nessie ga zavrne, dokler projekt še vsebuje dokumente ali ima z njim deljene računalnike, in vam do vsakega da povezavo, da se nič ne izgubi po pomoti. Projekta, ki zrcali ekipo, ni mogoče izbrisati. Če ga želite le umakniti s poti, ga arhivirajte."
+    ]
+  },
+  "words": {
+    "title": "Kaj pomenijo izrazi",
+    "items": [
+      "<strong>Član</strong>: oseba, dodana v projekt. Člani ga lahko spreminjajo.",
+      "<strong>Public</strong> in <strong>Protected</strong>: kdo lahko odpre projekt, kot je opisano zgoraj.",
+      "<strong>Starred</strong>: projekti, ki ste jih označili z zvezdico, ostanejo na vrhu vašega seznama.",
+      "<strong>Archived</strong>: samo za branje, dokler ga kdo ne obnovi."
+    ]
+  },
+  "good": {
+    "title": "Dobro je vedeti",
+    "items": [
+      "Projekt pripada eni ekipi. Ekipe v organizaciji so ločene: druga ekipa vaših projektov nikoli ne vidi, niti njeni skrbniki.",
+      "Projekt lahko spreminjajo samo člani ter lastniki in skrbniki organizacije. Vsi drugi, ki ga lahko odprejo, ga lahko berejo in delajo na zahtevkih, ki so jim dodeljeni."
+    ]
+  },
+  "figures": {
+    "overview": {
+      "alt": "Pregled projekta: levo seznam Projects s projektom, razširjenim v Overview, Boards, Docs, Dashboards in Settings, desno ploščice Boards, Docs, Dashboards, Channels, People in Settings nad delom osebe in najnovejšimi dokumenti.",
+      "caption": "Pregled projekta z njegovimi razdelki na seznamu Projects."
+    },
+    "create": {
+      "alt": "Pogovorno okno za ustvarjanje projekta s poljem Name, izbiro Visibility, nastavljeno na Public, in gumbom Create project.",
+      "caption": "Ustvarjanje projekta."
+    },
+    "people": {
+      "alt": "Nastavitve People projekta: trije člani z e-poštnimi naslovi in gumbom za odstranitev, pod njimi pa Add to this project z gumbom Add.",
+      "caption": "Settings → People."
+    },
+    "archive": {
+      "alt": "Pogovorno okno z naslovom Archive Spring menu launch?, ki pojasnjuje, da je vse še vedno mogoče pregledovati, urejati pa ne more nihče, z gumboma Cancel in Archive project.",
+      "caption": "Ob arhiviranju ostane vse berljivo."
+    }
+  }
+}

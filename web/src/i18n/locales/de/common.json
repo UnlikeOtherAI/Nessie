@@ -46,6 +46,10 @@
           "label": "Agenten mit Browser",
           "summary": "Ein Konto einmal anmelden; Agenten arbeiten auf jeder Website, mit oder ohne Connector."
         },
+        "projectManagement": {
+          "label": "Projektmanagement",
+          "summary": "Boards und Tickets, auf denen Menschen und Agenten Seite an Seite arbeiten."
+        },
         "industries": {
           "label": "Branchen",
           "summary": "Escape Rooms, Restaurants, Architekturbüros, Bauunternehmen, Brauereien und mehr."
@@ -95,6 +99,7 @@
       "crm": "CRM und Kundenkanäle",
       "employees": "Digitale Mitarbeitende",
       "browsers": "Agenten mit Browser",
+      "projectManagement": "Projektmanagement",
       "industries": "Branchen"
     },
     "documentation": {
@@ -143,10 +148,30 @@
       "title": "Agenten, die einen Browser nutzen wie jeder andere auch",
       "summary": "Ein Konto einmal anmelden, und Agenten arbeiten auf jeder Website, die Ihr Unternehmen nutzt, mit oder ohne Connector."
     },
+    "projectManagement": {
+      "navLabel": "Projektmanagement",
+      "title": "Projektmanagement mit Agenten auf dem Board",
+      "summary": "Boards und Tickets, auf denen Menschen und Agenten Seite an Seite arbeiten, jede Aufgabe sichtbar und jede Regel in einfachen Worten festgelegt."
+    },
     "siteAgents": {
       "navLabel": "Einrichtung der Site-Agenten",
       "title": "Site Agent Toolbox",
       "summary": "So wird ein digitaler Mitarbeiter installiert: die erlaubte Website-Adresse, das Skript, was er tun darf und wer seine KI-Nutzung bezahlt."
+    },
+    "projectsGuide": {
+      "navLabel": "Projekte",
+      "title": "Projekte",
+      "summary": "Ein Projekt erstellen, festlegen, wer es sehen kann, und seine Arbeit, Dokumente und Unterhaltungen an einem Ort halten."
+    },
+    "boardsGuide": {
+      "navLabel": "Boards und Tickets",
+      "title": "Boards und Tickets",
+      "summary": "Die Arbeit eines Projekts in Boards, Spalten und Tickets ordnen und Tickets an Menschen oder Agenten übergeben."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "Verbundene Quellen",
+      "title": "GitHub, Jira, Linear oder Trello verbinden",
+      "summary": "Arbeit aus GitHub, Jira, Linear oder Trello auf ein Projekt-Board holen und festlegen, ob Nessie sie ändern darf."
     },
     "installation": {
       "navLabel": "Installation",

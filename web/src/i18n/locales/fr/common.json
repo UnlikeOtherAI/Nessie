@@ -46,6 +46,10 @@
           "label": "Agents avec navigateurs",
           "summary": "Connectez un compte une fois ; les agents travaillent sur n’importe quel site web, avec ou sans connecteur."
         },
+        "projectManagement": {
+          "label": "Gestion de projet",
+          "summary": "Des tableaux et des tickets où personnes et agents travaillent côte à côte."
+        },
         "industries": {
           "label": "Secteurs",
           "summary": "Salles d’évasion, restaurants, architectes, entrepreneurs du bâtiment, brasseries et bien d’autres."
@@ -95,6 +99,7 @@
       "crm": "CRM et canaux clients",
       "employees": "Employés numériques",
       "browsers": "Agents avec navigateurs",
+      "projectManagement": "Gestion de projet",
       "industries": "Secteurs"
     },
     "documentation": {
@@ -143,10 +148,30 @@
       "title": "Des agents qui utilisent un navigateur comme n’importe qui",
       "summary": "Connectez un compte une fois, et les agents travaillent sur tous les sites web que votre entreprise utilise, avec ou sans connecteur."
     },
+    "projectManagement": {
+      "navLabel": "Gestion de projet",
+      "title": "La gestion de projet avec des agents sur le tableau",
+      "summary": "Des tableaux et des tickets où personnes et agents travaillent côte à côte, chaque tâche visible et chaque règle fixée en termes simples."
+    },
     "siteAgents": {
       "navLabel": "Configuration de l’agent de site",
       "title": "Site Agent Toolbox",
       "summary": "Comment installer un employé numérique : l’origine, le script, ce qu’il peut faire et qui paie son usage de l’IA."
+    },
+    "projectsGuide": {
+      "navLabel": "Projets",
+      "title": "Projets",
+      "summary": "Créez un projet, choisissez qui peut le voir, et réunissez son travail, ses documents et ses conversations au même endroit."
+    },
+    "boardsGuide": {
+      "navLabel": "Tableaux et tickets",
+      "title": "Tableaux et tickets",
+      "summary": "Organisez le travail d’un projet en tableaux, colonnes et tickets, et confiez des tickets à des personnes ou à des agents."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "Sources connectées",
+      "title": "Connecter GitHub, Jira, Linear ou Trello",
+      "summary": "Amenez le travail de GitHub, Jira, Linear ou Trello sur un tableau de projet, et choisissez si Nessie peut le modifier."
     },
     "installation": {
       "navLabel": "Installation",

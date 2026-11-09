@@ -46,6 +46,10 @@
           "label": "Agentes com navegador",
           "summary": "Inicie sessão numa conta uma só vez; os agentes trabalham em qualquer site, haja ou não conector."
         },
+        "projectManagement": {
+          "label": "Gestão de projetos",
+          "summary": "Quadros e tickets onde pessoas e agentes trabalham lado a lado."
+        },
         "industries": {
           "label": "Setores",
           "summary": "Salas de escape, restaurantes, arquitetos, construtores, cervejarias e muito mais."
@@ -95,6 +99,7 @@
       "crm": "CRM e canais de clientes",
       "employees": "Colaboradores digitais",
       "browsers": "Agentes com navegador",
+      "projectManagement": "Gestão de projetos",
       "industries": "Setores"
     },
     "documentation": {
@@ -143,10 +148,30 @@
       "title": "Agentes que usam um navegador como qualquer pessoa",
       "summary": "Inicie sessão numa conta uma só vez e os agentes trabalham em qualquer site que a sua empresa utilize, haja ou não conector."
     },
+    "projectManagement": {
+      "navLabel": "Gestão de projetos",
+      "title": "Gestão de projetos com agentes no quadro",
+      "summary": "Quadros e tickets onde pessoas e agentes trabalham lado a lado, com cada tarefa à vista e cada regra definida em palavras simples."
+    },
     "siteAgents": {
       "navLabel": "Configuração do agente de site",
       "title": "Site Agent Toolbox",
       "summary": "Como se instala um colaborador digital: a origem, o script, o que pode fazer e quem paga a utilização de IA."
+    },
+    "projectsGuide": {
+      "navLabel": "Projetos",
+      "title": "Projetos",
+      "summary": "Crie um projeto, escolha quem o pode ver e mantenha o trabalho, os documentos e as conversas num só lugar."
+    },
+    "boardsGuide": {
+      "navLabel": "Quadros e tickets",
+      "title": "Quadros e tickets",
+      "summary": "Organize o trabalho de um projeto em quadros, colunas e tickets, e entregue tickets a pessoas ou agentes."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "Fontes ligadas",
+      "title": "Ligar GitHub, Jira, Linear ou Trello",
+      "summary": "Traga trabalho do GitHub, Jira, Linear ou Trello para um quadro de projeto e escolha se o Nessie o pode alterar."
     },
     "installation": {
       "navLabel": "Instalação",

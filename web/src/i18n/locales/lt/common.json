@@ -46,6 +46,10 @@
           "label": "Agentai su naršyklėmis",
           "summary": "Prisijunkite prie paskyros vieną kartą — agentai dirba bet kurioje svetainėje, ar yra jungtis, ar ne."
         },
+        "projectManagement": {
+          "label": "Projektų valdymas",
+          "summary": "Lentos ir užduotys, kuriose žmonės ir agentai dirba greta."
+        },
         "industries": {
           "label": "Sektoriai",
           "summary": "Pabėgimo kambariai, restoranai, architektai, statybininkai, alaus daryklos ir kt."
@@ -95,6 +99,7 @@
       "crm": "CRM ir klientų kanalai",
       "employees": "Skaitmeniniai darbuotojai",
       "browsers": "Agentai su naršyklėmis",
+      "projectManagement": "Projektų valdymas",
       "industries": "Sektoriai"
     },
     "documentation": {
@@ -143,10 +148,30 @@
       "title": "Agentai, kurie naršyklę naudoja kaip ir kiti",
       "summary": "Prisijunkite prie paskyros vieną kartą, ir agentai dirbs bet kurioje jūsų įmonės naudojamoje svetainėje, ar yra jungtis, ar ne."
     },
+    "projectManagement": {
+      "navLabel": "Projektų valdymas",
+      "title": "Projektų valdymas su agentais lentoje",
+      "summary": "Lentos ir užduotys, kuriose žmonės ir agentai dirba greta: kiekvienas darbas matomas, o kiekviena taisyklė nustatyta paprastais žodžiais."
+    },
     "siteAgents": {
       "navLabel": "Svetainės agento diegimas",
       "title": "Svetainės agentų įrankių rinkinys",
       "summary": "Kaip įdiegiamas skaitmeninis darbuotojas: leidžiamas svetainės adresas, skriptas, ką jam leidžiama daryti ir kas moka už jo DI naudojimą."
+    },
+    "projectsGuide": {
+      "navLabel": "Projektai",
+      "title": "Projektai",
+      "summary": "Sukurkite projektą, pasirinkite, kas jį mato, ir laikykite jo darbą, dokumentus bei pokalbius vienoje vietoje."
+    },
+    "boardsGuide": {
+      "navLabel": "Lentos ir užduotys",
+      "title": "Lentos ir užduotys",
+      "summary": "Suskirstykite projekto darbą į lentas, stulpelius ir užduotis, o užduotis perduokite žmonėms ar agentams."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "Prijungti šaltiniai",
+      "title": "GitHub, Jira, Linear ar Trello prijungimas",
+      "summary": "Perkelkite darbą iš GitHub, Jira, Linear ar Trello į projekto lentą ir pasirinkite, ar Nessie gali jį keisti."
     },
     "installation": {
       "navLabel": "Diegimas",

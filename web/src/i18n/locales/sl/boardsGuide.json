@@ -1,0 +1,254 @@
+{
+  "purpose": {
+    "title": "Čemu so namenjene table",
+    "text": [
+      "Tabla prikazuje delo projekta kot zahtevke v stolpcih, da vsak vidi, kaj čaka, kaj napreduje in kaj se je zataknilo. Zahtevek je eno opravilo z eno odgovorno osebo ali enim agentom, vse o opravilu pa je na zahtevku: opis, datoteke, komentarji in kontrolni seznam."
+    ]
+  },
+  "where": {
+    "title": "Kje jih najdete",
+    "items": [
+      "V razdelku <strong>Projects</strong> razširite projekt in izberite <strong>Boards</strong>. Pod njim je navedena vsaka tabla; najprej se odpre privzeta tabla projekta.",
+      "Na telefonu odprite projekt; table so prikazane kot trak na vrhu table.",
+      "<strong>Create new</strong> → <strong>Ticket</strong> doda zahtevek v kateri koli projekt in na katero koli tablo, od koder koli v aplikaciji.",
+      "Iskanje zahtevka po naslovu ga odpre na njegovi tabli."
+    ]
+  },
+  "before": {
+    "title": "Preden začnete",
+    "text": [
+      "Potrebujete projekt; glejte <projects>Projekti</projects>. Table projekta lahko bere vsak, ki lahko odpre projekt. Spreminjanje tabel, stolpcev, vrst, oznak in polj je pridržano članom projekta ter lastnikom in skrbnikom organizacije."
+    ]
+  },
+  "boards": {
+    "title": "Table",
+    "text": [
+      "Projekt ima lahko več tabel, na primer po eno za vsako ekipo ali za vsako vrsto dela. Vsaka tabla ima svoje stolpce, vrste zahtevkov in oznake ter samo zahtevke, ki so bili postavljeni nanjo."
+    ]
+  },
+  "createBoard": {
+    "title": "Ustvarjanje table",
+    "steps": [
+      "Na seznamu Projects izberite <strong>+</strong> ob <strong>Boards</strong>. Uporabite lahko tudi <strong>Configure</strong> → <strong>New board…</strong> na kateri koli tabli ali <strong>New board</strong> v <strong>Settings</strong> → <strong>Boards</strong> projekta.",
+      "Vnesite ime v polje <strong>Name</strong> in po želji izberite ikono. Z njo je tabla prikazana na seznamu Projects.",
+      "V razdelku <strong>Columns</strong> začnite s privzetimi stolpci ali kopirajte stolpce druge table.",
+      "Izberite <strong>Create board</strong>. Odpre se nova tabla."
+    ]
+  },
+  "boardSettings": {
+    "title": "Nastavitve table",
+    "text": [
+      "Odprite tablo in izberite <strong>Configure</strong> → <strong>Board settings…</strong>. Zavihki so <strong>General</strong>, <strong>Columns</strong>, <strong>Watchers</strong>, <strong>Labels</strong>, <strong>Types</strong> in <strong>Connected sources</strong>. Na zavihku <strong>General</strong> tablo preimenujete, ji zamenjate ikono in z <strong>Make default</strong> določite, da se projekt odpre na njej."
+    ]
+  },
+  "columns": {
+    "title": "Stolpci",
+    "text": [
+      "Vsak stolpec pripada eni fazi: <strong>To do</strong>, <strong>In progress</strong>, <strong>Review</strong> ali <strong>Done</strong>. Stanje zahtevka sledi fazi, zato agenti in odobritve delujejo ne glede na to, kako stolpec poimenujete."
+    ],
+    "steps": [
+      "Odprite <strong>Board settings…</strong> → <strong>Columns</strong>.",
+      "Če želite dodati stolpec, vnesite ime ob <strong>Add column</strong>, izberite njegovo fazo in izberite <strong>Add column</strong>. Emoji ni obvezen.",
+      "Stolpec preimenujete tako, da uredite njegovo ime; premaknete ga s puščicami; fazo spremenite v meniju ob njem.",
+      "<strong>Delete</strong> odstrani stolpec. Njegovi zahtevki se premaknejo v prvi stolpec iste faze; nobeno delo se ne izbriše."
+    ]
+  },
+  "removeBoard": {
+    "title": "Arhiviranje, premikanje ali brisanje table",
+    "text": [
+      "V <strong>Board settings…</strong> → <strong>General</strong> izberite <strong>Delete board</strong> in se odločite, kaj se zgodi z zahtevki:"
+    ],
+    "items": [
+      "<strong>Archive board</strong> ohrani tablo in njene zahtevke kot arhiv samo za branje v <strong>Settings</strong> → <strong>Boards</strong> → <strong>Archived boards</strong> ter ustavi njeno sinhronizacijo in načrtovano delo.",
+      "<strong>Move to another board</strong> premakne vse zahtevke in povezane vire na tablo, ki jo izberete, z ohranjenimi stanji, nato pa to tablo izbriše.",
+      "<strong>Delete all tickets</strong> po drugi potrditvi izbriše tablo in vse njene zahtevke, tudi komentarje. Elementi v GitHub, Jira, Linear ali Trello ostanejo nedotaknjeni."
+    ],
+    "after": [
+      "Projekt ima vedno vsaj eno tablo. Ko odstranite privzeto tablo, hkrati izberete novo privzeto."
+    ]
+  },
+  "views": {
+    "title": "Pogledi in filtri",
+    "text": [
+      "Kontrolniki na vrhu table spremenijo, kaj vidite, nikoli pa samega dela. Shranijo se v naslovu, zato povezava, ki jo delite, odpre isti pogled."
+    ],
+    "items": [
+      "<strong>Configure</strong> → <strong>Cards</strong>, <strong>Lines</strong> ali <strong>List</strong>. Cards prikaže zahtevke v njihovih stolpcih. Lines prikaže eno vrstico na kartico. List prikaže vse zahtevke na enem seznamu, z zahtevki vsakega epika pod njim; <strong>Collapse all</strong> in <strong>Expand all</strong> epike strneta in razpreta.",
+      "Filter vrste (<strong>All types</strong>) prikaže eno vrsto zahtevkov ali zahtevke z <strong>No type</strong>.",
+      "Filter izvajalca (<strong>All assignees</strong>) prikaže <strong>My issues</strong>, <strong>Unassigned</strong> ali zahtevke ene osebe ali enega agenta.",
+      "<strong>Configure</strong> → <strong>Show archived</strong> doda zadnji stolpec s preklicanim, neuspelim in arhiviranim delom."
+    ]
+  },
+  "tickets": {
+    "title": "Zahtevki"
+  },
+  "createTicket": {
+    "title": "Ustvarjanje zahtevka",
+    "steps": [
+      "Na tabli izberite <strong>New task</strong>. Od drugod uporabite <strong>Create new</strong> → <strong>Ticket</strong> in izberite projekt in tablo.",
+      "Napišite <strong>Title</strong>. Vse drugo ni obvezno: <strong>Excerpt</strong>, <strong>Description</strong> (vanj lahko prilepite ali povlečete slike), <strong>Type</strong>, <strong>Epic</strong>, <strong>Priority</strong>, <strong>Assignee</strong>, <strong>Deadline</strong>, <strong>Labels</strong> in morebitna polja po meri.",
+      "Izberite <strong>Create task</strong>. Zahtevek se prikaže v prvem stolpcu table."
+    ],
+    "after": [
+      "Če pogovorno okno zaprete, preden ustvarite zahtevek, se osnutek ohrani za naslednjič."
+    ]
+  },
+  "assign": {
+    "title": "Dodelitev osebi ali agentu",
+    "text": [
+      "Odprite zahtevek in izberite <strong>Assignee</strong>. Na seznamu so ljudje in agenti. Oseba vidi zahtevek v <strong>Your work</strong> v pregledu projekta, vnos <strong>Boards</strong> pa ga upošteva. Agent začne delati na zahtevku, ko ima tabla zanj potek dela; glejte <agents>Agenti na tabli</agents>."
+    ]
+  },
+  "moveTicket": {
+    "title": "Premikanje zahtevka",
+    "text": [
+      "Povlecite kartico v drug stolpec ali spremenite <strong>Column</strong> v zahtevku. Stanje zahtevka sledi fazi stolpca. Če kartico povlečete na drugo kartico, obe postavite v isti epik."
+    ]
+  },
+  "ticketDetails": {
+    "title": "Komentarji, datoteke, dokumenti in oznake",
+    "text": [
+      "Kartico odprete s klikom. Vsako polje se shrani, ko ga spremenite."
+    ],
+    "items": [
+      "<strong>Comments</strong>: pišite v polje na dnu in izberite <strong>Post</strong>. <strong>Attach</strong> doda datoteko kot dokument ali kot prilogo. Svoje komentarje lahko urejate ali brišete iz njihovega menija.",
+      "<strong>Attachments</strong>: <strong>Upload file</strong> ali povlecite datoteke na seznam. Odstranjena datoteka je označena kot odstranjena, z vašim imenom in neobveznim razlogom; še vedno jo je mogoče prenesti.",
+      "<strong>Documents</strong>: povežite dokument ali mapo iz Docs projekta, naložite datoteko ali začnite <strong>New note</strong> oziroma <strong>New spreadsheet</strong>, ki pripada zahtevku.",
+      "<strong>Labels</strong>: izberite obstoječe ali vnesite novo ime in jo ustvarite. <strong>Manage labels…</strong> odpre nastavitve oznak table."
+    ]
+  },
+  "checklist": {
+    "title": "Kontrolni seznami",
+    "text": [
+      "Kontrolni seznam razdeli zahtevek na korake, vsak s prostorom za ugotovitve. Ljudje in agenti, ki delajo na zahtevku, sproti odkljukajo korake."
+    ],
+    "steps": [
+      "Odprite zahtevek in izberite zavihek <strong>Checklist</strong>.",
+      "Seznamu dajte naslov in izberite <strong>Create checklist</strong>.",
+      "Vnesite vsak korak in izberite <strong>Add step</strong>. <strong>Edit step</strong> doda navodila; puščice spremenijo vrstni red; <strong>Remove</strong> izbriše korak.",
+      "Ko je korak opravljen, ga odkljukajte in pod njim zapišite rezultat."
+    ]
+  },
+  "finish": {
+    "title": "Zaključevanje, arhiviranje in preklic",
+    "items": [
+      "Zahtevek je zaključen, ko pride v stolpec <strong>Done</strong>.",
+      "<strong>Configure</strong> → <strong>Archive all done</strong> ali <strong>Archive older than a week</strong> odstrani zaključene zahtevke iz Done. Ostanejo zaključeni in se vrnejo s <strong>Show archived</strong>, kjer <strong>Unarchive</strong> vrne posamezen zahtevek.",
+      "<strong>Cancel task</strong> na dnu zahtevka ga umakne s table. Preklican ali neuspel zahtevek lahko vrnete z <strong>Restore</strong>."
+    ]
+  },
+  "types": {
+    "title": "Vrste zahtevkov in epiki",
+    "text": [
+      "Vrsta zahtevka pove, kaj zahtevek je: napaka, funkcija, oblikovalsko delo. Vsaka tabla ima svoje vrste; nova tabla se začne z Bug, Feature in Epic. Upravljate jih v <strong>Board settings…</strong> → <strong>Types</strong>: <strong>New type</strong> doda vrsto z imenom, barvo in znakom, vsako vrsto pa lahko preimenujete, prebarvate, prerazporedite ali izbrišete. Ko vrsto brišete, vas vpraša, katero vrsto naj namesto nje dobijo njeni zahtevki."
+    ]
+  },
+  "epics": {
+    "title": "Epiki",
+    "text": [
+      "Epik je zahtevek, ki združuje druge zahtevke na isti tabli, da je mogoče večje delo spremljati kot celoto. Vrsta je bodisi navaden zahtevek bodisi epik; to izberete ob ustvarjanju vrste."
+    ],
+    "items": [
+      "Če želite zahtevek postaviti v epik, izberite <strong>Epic</strong> v zahtevku ali povlecite njegovo kartico na kartico epika.",
+      "Epik prikazuje <strong>Tickets in this epic</strong> in koliko jih je zaključenih. <strong>Add ticket</strong> v njem ustvari nov zahtevek; <strong>Add existing…</strong> vanj doda zahtevek, ki je že na tabli.",
+      "Epik ne more biti znotraj drugega epika."
+    ]
+  },
+  "labels": {
+    "title": "Oznake",
+    "text": [
+      "Oznake so za razvrščanje zahtevkov: trgovina, stranka, ekipa. Pripadajo tabli. Dodate jih iz zahtevka ali v <strong>Board settings…</strong> → <strong>Labels</strong> z <strong>New label</strong>, kjer lahko vsako preimenujete, prebarvate ali izbrišete."
+    ]
+  },
+  "fields": {
+    "title": "Polja po meri",
+    "text": [
+      "Polja po meri beležijo vse, kar zahtevek potrebuje poleg naslova, prioritete in roka, na primer proračun, trgovino ali povezavo. Pripadajo projektu, zato ima zahtevek na vsaki tabli enaka polja."
+    ],
+    "steps": [
+      "Odprite <strong>Settings</strong> → <strong>Fields</strong> projekta ali <strong>Manage fields…</strong> v katerem koli zahtevku.",
+      "Vnesite ime ob <strong>Add field</strong>, izberite vrsto — <strong>Text</strong>, <strong>Number</strong>, <strong>Date</strong>, <strong>Link</strong>, <strong>Choice</strong>, <strong>Multiple choice</strong> ali <strong>Person</strong> — in izberite <strong>Add field</strong>.",
+      "Pri polju z izbiro dodajte možnosti. Vklopite <strong>Show on card</strong>, če želite vrednost videti na tabli."
+    ],
+    "after": [
+      "Vrste polja ni mogoče spremeniti, ko polje že obstaja; namesto tega dodajte novo polje. Z brisanjem polja se njegova vrednost odstrani iz vseh zahtevkov v projektu."
+    ]
+  },
+  "agents": {
+    "title": "Agenti na tabli",
+    "text": [
+      "Agenti delajo na zahtevkih tako kot ljudje: preberejo zahtevek in dokumente projekta, komentirajo, priložijo, kar naredijo, odkljukajo kontrolni seznam in premaknejo kartico. Zažene jih potek dela na tabli, enkrat zapisan z navadnimi besedami.",
+      "Delo na zahtevkih, ki poteka na vaših računalnikih, na primer programiranje, opisuje <development>Razvoj</development>."
+    ]
+  },
+  "projectManager": {
+    "title": "Nastavitev poteka dela s Project Manager",
+    "steps": [
+      "Odprite tablo in izberite <strong>Configure</strong> → <strong>Board settings…</strong>.",
+      "Na zavihku <strong>General</strong> v razdelku <strong>Project Manager</strong> izberite <strong>Set up with Project Manager</strong>. Odpre se vaš zasebni pogovor s Project Manager, ki tablo že pozna.",
+      "Povejte mu, katere zahtevke naj prevzemajo agenti in kako: na primer »ko je zahtevek Design dodeljen agentu Copywriter, napiši besedilo in ga premakni v Review« ali »vsak zahtevek, ki na tej tabli pristane v To do, gre agentu Supplier scout«.",
+      "Project Manager nastavi potek dela in vam pove, kaj je shranil."
+    ],
+    "after": [
+      "Stolpec, iz katerega agent prevzema zahtevke, prikazuje <strong>Agent workflow</strong> in ime agenta. Kartica, na kateri dela agent, to pokaže, zahtevek pa prikazuje napredek agenta. Premik zahtevka v Done ali njegova dodelitev komu drugemu konča agentovo delo na njem. Novo delo sproži samo dejanje osebe na tabli; agent se nikoli ne zažene sam."
+    ]
+  },
+  "words": {
+    "title": "Kaj pomenijo izrazi",
+    "items": [
+      "<strong>To do</strong>, <strong>In progress</strong>, <strong>Review</strong>, <strong>Done</strong>: štiri faze, ki jim lahko pripada stolpec.",
+      "<strong>Priority</strong>: <strong>Low</strong>, <strong>Medium</strong>, <strong>High</strong> ali <strong>Urgent</strong>.",
+      "Tabla <strong>Default</strong>: tabla, na kateri se projekt odpre in kamor pridejo zahtevki, ustvarjeni brez table.",
+      "<strong>Archived</strong>: zaključeno delo, umaknjeno iz Done, ali tabla, ohranjena samo za branje.",
+      "<strong>Awaiting approval</strong>: agent je osebo prosil, naj odobri korak, preden nadaljuje."
+    ]
+  },
+  "good": {
+    "title": "Dobro je vedeti",
+    "items": [
+      "Tabla prikaže do 500 zahtevkov, najprej nazadnje posodobljene, in vas opozori, če jih je več.",
+      "Zahtevke prekličete ali arhivirate, ne brišete pa jih posamično. Brisanje vseh zahtevkov table je možnost v <strong>Delete board</strong>.",
+      "Zahtevek ostane na svoji tabli. Če želite vse zahtevke premakniti na drugo tablo, ob odstranjevanju table uporabite <strong>Move to another board</strong>.",
+      "Oznake in vrste pripadajo tabli; polja po meri pripadajo celotnemu projektu.",
+      "Na tabli se lahko prikaže tudi delo iz GitHub, Jira, Linear ali Trello; glejte <sources>Povezovanje GitHub, Jira, Linear ali Trello</sources>."
+    ]
+  },
+  "figures": {
+    "board": {
+      "alt": "Tabla z imenom Launch board s štirimi stolpci: To do, In progress, Review in Done. Kartice prikazujejo vrsto, oznake, proračun, izvajalca — osebo ali agenta, na primer Copywriter —, število komentarjev in roke. Epiki, kot je Menu photography, združujejo svoje zahtevke v vsakem stolpcu.",
+      "caption": "Tabla v pogledu Cards. Epiki združujejo svoje zahtevke v vsakem stolpcu."
+    },
+    "phone": {
+      "alt": "Ista tabla na telefonu: ime table, New task, trak z obema tablama in kartice stolpca To do.",
+      "caption": "Na telefonu so table prikazane kot trak na vrhu."
+    },
+    "newBoard": {
+      "alt": "Pogovorno okno New board s poljem Name in ikono, izbiro Columns, nastavljeno na Start with the default columns, in gumbom Create board.",
+      "caption": "Ustvarjanje table."
+    },
+    "columns": {
+      "alt": "Zavihek Columns v nastavitvah table: To do, In progress, Review in Done, vsak z emojijem, imenom, fazo in Delete, ter vrstica za dodajanje stolpca.",
+      "caption": "Nastavitve table → Columns."
+    },
+    "list": {
+      "alt": "Pogled List: vsak zahtevek v eni vrstici z vrsto, stolpcem, izvajalcem, prioriteto in rokom; zahtevki epikov Allergen labels in Menu photography so zamaknjeni pod njimi.",
+      "caption": "Pogled List postavi zahtevke vsakega epika pod njega."
+    },
+    "ticket": {
+      "alt": "Odprt zahtevek Write the menu descriptions: naslov, povzetek, opis, dokumenti, priložen PDF in komentarji, ki so jih dodali Maya, agent Copywriter in Tom; desno vrsta, epik, prioriteta, izvajalec Copywriter, rok, stolpec, oznake in polja po meri.",
+      "caption": "Zahtevek, dodeljen agentu, skupaj s pogovorom o njem."
+    },
+    "checklist": {
+      "alt": "Zavihek Checklist zahtevka z naslovom Menu copy in štirimi koraki; prva dva sta odkljukana in imata zapiske o ugotovitvah.",
+      "caption": "Kontrolni seznam z dvema opravljenima korakoma."
+    },
+    "fields": {
+      "alt": "Polja po meri projekta: Budget (€) kot število, Shop kot izbira z možnostmi Harbour Street, Old Town in Both shops ter Recipe sheet kot povezava, vsako s stikalom Show on card.",
+      "caption": "Settings → Fields."
+    },
+    "projectManager": {
+      "alt": "Zavihek General v nastavitvah table z imenom table, ikono, opombo, da je to privzeta tabla, razdelkom Project Manager z gumbom Set up with Project Manager in Delete board.",
+      "caption": "Nastavitve table → General, kjer je Project Manager."
+    }
+  }
+}

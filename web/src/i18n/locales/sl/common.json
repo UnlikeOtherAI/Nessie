@@ -46,6 +46,10 @@
           "label": "Agenti z brskalnikom",
           "summary": "Račun enkrat prijavite, agenti pa delajo v vsakem spletnem mestu, s povezavo ali brez nje."
         },
+        "projectManagement": {
+          "label": "Vodenje projektov",
+          "summary": "Table in zahtevki, na katerih ljudje in agenti delajo drug ob drugem."
+        },
         "industries": {
           "label": "Panoge",
           "summary": "Sobe za pobeg, restavracije, arhitekti, gradbeniki, pivovarne in še več."
@@ -95,6 +99,7 @@
       "crm": "CRM in komunikacijski kanali",
       "employees": "Digitalni zaposleni",
       "browsers": "Agenti z brskalnikom",
+      "projectManagement": "Vodenje projektov",
       "industries": "Panoge"
     },
     "documentation": {
@@ -143,10 +148,30 @@
       "title": "Agenti, ki brskalnik uporabljajo kot vsak drug",
       "summary": "Račun enkrat prijavite, agenti pa delajo v vsakem spletnem mestu, ki ga vaše podjetje uporablja, s povezavo ali brez nje."
     },
+    "projectManagement": {
+      "navLabel": "Vodenje projektov",
+      "title": "Vodenje projektov z agenti na tabli",
+      "summary": "Table in zahtevki, na katerih ljudje in agenti delajo drug ob drugem: vsako opravilo je na očeh, vsako pravilo pa določeno z navadnimi besedami."
+    },
     "siteAgents": {
       "navLabel": "Namestitev spletnega agenta",
       "title": "Site Agent Toolbox",
       "summary": "Kako se namesti digitalni zaposleni: izvor, skripta, kaj sme početi in kdo plačuje njegovo uporabo AI."
+    },
+    "projectsGuide": {
+      "navLabel": "Projekti",
+      "title": "Projekti",
+      "summary": "Ustvarite projekt, izberite, kdo ga lahko vidi, ter imejte njegovo delo, dokumente in pogovore na enem mestu."
+    },
+    "boardsGuide": {
+      "navLabel": "Table in zahtevki",
+      "title": "Table in zahtevki",
+      "summary": "Organizirajte delo projekta v table, stolpce in zahtevke ter predajajte zahtevke ljudem ali agentom."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "Povezani viri",
+      "title": "Povezovanje GitHub, Jira, Linear ali Trello",
+      "summary": "Prenesite delo iz GitHub, Jira, Linear ali Trello na projektno tablo in izberite, ali ga Nessie lahko spreminja."
     },
     "installation": {
       "navLabel": "Namestitev",

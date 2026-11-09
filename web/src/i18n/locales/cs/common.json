@@ -46,6 +46,10 @@
           "label": "Agenti s prohlížeči",
           "summary": "Přihlaste účet jednou; agenti pracují na jakémkoli webu, s konektorem i bez něj."
         },
+        "projectManagement": {
+          "label": "Řízení projektů",
+          "summary": "Nástěnky a úkoly, kde lidé a agenti pracují bok po boku."
+        },
         "industries": {
           "label": "Odvětví",
           "summary": "Únikové hry, restaurace, architekti, stavitelé, pivovary a další."
@@ -95,6 +99,7 @@
       "crm": "CRM a kanály pro zákazníky",
       "employees": "Digitální zaměstnanci",
       "browsers": "Agenti s prohlížeči",
+      "projectManagement": "Řízení projektů",
       "industries": "Odvětví"
     },
     "documentation": {
@@ -143,10 +148,30 @@
       "title": "Agenti, kteří používají prohlížeč jako kdokoli jiný",
       "summary": "Přihlaste účet jednou a agenti pracují na jakémkoli webu, který vaše firma používá, s konektorem i bez něj."
     },
+    "projectManagement": {
+      "navLabel": "Řízení projektů",
+      "title": "Řízení projektů s agenty na nástěnce",
+      "summary": "Nástěnky a úkoly, kde lidé a agenti pracují bok po boku, každá práce je vidět a každé pravidlo je nastavené obyčejnými slovy."
+    },
     "siteAgents": {
       "navLabel": "Nastavení agenta na webu",
       "title": "Site Agent Toolbox",
       "summary": "Jak se digitální zaměstnanec instaluje: adresa webu, skript, co smí dělat a kdo platí za jeho využití AI."
+    },
+    "projectsGuide": {
+      "navLabel": "Projekty",
+      "title": "Projekty",
+      "summary": "Vytvořte projekt, určete, kdo ho uvidí, a mějte jeho práci, dokumenty a konverzace na jednom místě."
+    },
+    "boardsGuide": {
+      "navLabel": "Nástěnky a úkoly",
+      "title": "Nástěnky a úkoly",
+      "summary": "Uspořádejte práci projektu do nástěnek, sloupců a úkolů a předávejte úkoly lidem nebo agentům."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "Připojené zdroje",
+      "title": "Připojení GitHubu, Jiry, Linearu nebo Trella",
+      "summary": "Přeneste práci z GitHubu, Jiry, Linearu nebo Trella na nástěnku projektu a zvolte, zda ji Nessie může měnit."
     },
     "installation": {
       "navLabel": "Instalace",

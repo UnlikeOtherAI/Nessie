@@ -1,0 +1,92 @@
+{
+  "purpose": {
+    "title": "A cosa servono le fonti collegate",
+    "text": [
+      "Se il tuo lavoro è già in GitHub, Jira, Linear o Trello, non devi spostarlo. Collegalo a una bacheca e le sue issue compariranno lì come ticket accanto a quelli di Nessie, così persone e agenti lavorano da un’unica bacheca. Decidi tu se la bacheca si limita a leggerle o può anche modificarle."
+    ]
+  },
+  "where": {
+    "title": "Dove trovarle",
+    "items": [
+      "Sulla bacheca: <strong>Configura</strong> → <strong>Impostazioni bacheca…</strong> → <strong>Fonti collegate</strong>.",
+      "Su una bacheca con fonti, <strong>Configura</strong> elenca anche ogni fonte con <strong>Sincronizza</strong> e indica quando è stata aggiornata l’ultima volta."
+    ]
+  },
+  "before": {
+    "title": "Prima di iniziare",
+    "items": [
+      "Devi essere membro del progetto, oppure proprietario o amministratore dell’organizzazione.",
+      "Ti serve un account presso il provider che possa vedere il lavoro. La sincronizzazione avviene a tuo nome, quindi la bacheca mostra ciò che il tuo account può vedere.",
+      "Per GitHub, crea un token di accesso personale classico con gli ambiti <code>repo</code>, <code>read:project</code> e <code>read:org</code>. Aggiungi <code>admin:repo_hook</code> per gli aggiornamenti in tempo reale; senza, Nessie controlla le modifiche a intervalli regolari."
+    ]
+  },
+  "connect": {
+    "title": "Collegare una fonte",
+    "steps": [
+      "Apri <strong>Impostazioni bacheca…</strong> → <strong>Fonti collegate</strong> e scegli <strong>Collega una fonte</strong>.",
+      "In <strong>Account</strong>, scegli un account già collegato oppure collegane uno: usa <strong>Accedi a</strong> per il provider, incolla una chiave o, per GitHub, incolla il tuo <strong>Token di accesso personale</strong>.",
+      "In <strong>Cosa importare</strong>, scegli il repository, il progetto, la bacheca o il team.",
+      "Scegli <strong>Aggiungi fonte</strong>. Parte la prima sincronizzazione e il lavoro compare sulla bacheca."
+    ],
+    "after": [
+      "Una bacheca può avere più fonti, e i suoi ticket Nessie restano lì accanto a esse."
+    ]
+  },
+  "mapping": {
+    "title": "Abbinare stati, campi e persone",
+    "text": [
+      "Dopo la prima sincronizzazione, le impostazioni della fonte mostrano ciò che Nessie ha trovato, e tu decidi dove va ogni parte:"
+    ],
+    "items": [
+      "<strong>Stati</strong>: a quale fase di colonna appartiene ciascuno stato del provider. Scegli uno stato <strong>Predefinito</strong> per colonna, così spostando una scheda in Nessie si sa quale stato usare.",
+      "<strong>Campi</strong>: se ciascun campo del provider viene importato, per esempio come etichette, oppure impostato su <strong>Non importare</strong>.",
+      "<strong>Persone</strong>: chi è chi tra il provider e Nessie. Ogni persona risulta <strong>Abbinato tramite e-mail</strong> quando il provider condivide un indirizzo; per le altre scegli tu. Chi resta <strong>Non collegato</strong> conserva sulla scheda il nome che ha presso il provider.",
+      "<strong>Modalità di scrittura</strong>: <strong>Sola lettura</strong> lascia il controllo al provider, quindi uno spostamento che cambierebbe la fase di un ticket viene rifiutato. <strong>Lettura e scrittura</strong> fa sì che uno spostamento sulla bacheca sposti anche la issue presso il provider, con l’account che ha collegato la fonte."
+    ]
+  },
+  "sync": {
+    "title": "Restare aggiornati",
+    "text": [
+      "Ogni fonte indica come resta aggiornata: <strong>Aggiornamenti in tempo reale</strong>, <strong>Controlla ogni</strong> pochi minuti oppure <strong>Solo sincronizzazione manuale</strong>. <strong>Sincronizza ora</strong> recupera subito le modifiche. Se qualcosa va storto, la fonte dice cosa e propone accanto la soluzione: <strong>Riconnetti</strong>, <strong>Collega come me</strong>, <strong>Modifica la mappatura qui sotto</strong> o <strong>Riprova ora</strong>. <strong>Metti in pausa</strong> e <strong>Riprendi</strong> fermano e riavviano la sincronizzazione."
+    ]
+  },
+  "watchers": {
+    "title": "Avvisare le persone quando il lavoro collegato cambia",
+    "text": [
+      "<strong>Impostazioni bacheca…</strong> → <strong>Osservatori</strong> indica le persone che ricevono un avviso quando un ticket collegato viene spostato o riassegnato presso il provider dopo la prima importazione. Le modifiche fatte in Nessie, e i ticket di Nessie, non generano avvisi."
+    ]
+  },
+  "linear": {
+    "title": "Team Linear su più bacheche",
+    "text": [
+      "Una connessione a Linear può importare un intero team o alcuni progetti Linear selezionati, e mandare ogni progetto su una bacheca propria, in questo progetto o in un altro. Solo chi ha collegato l’account Linear può configurarlo. Su quelle bacheche è Linear a gestire le colonne: nomi, ordine e nuovi stati seguono Linear, e gli spostamenti usano lo stato Linear esatto."
+    ]
+  },
+  "remove": {
+    "title": "Rimuovere una fonte",
+    "text": [
+      "Scegli <strong>Rimuovi</strong> sulla fonte. I suoi ticket restano sulla bacheca come ticket normali e smettono di aggiornarsi. Presso il provider non viene eliminato nulla."
+    ]
+  },
+  "words": {
+    "title": "Cosa significano i termini",
+    "items": [
+      "<strong>Pronta</strong>: la sincronizzazione funziona normalmente.",
+      "<strong>In pausa</strong>: la sincronizzazione è ferma finché qualcuno non la riprende.",
+      "<strong>Il provider non accetta più questa connessione</strong>: accedi di nuovo con <strong>Riconnetti</strong>.",
+      "<strong>Il proprietario dell’account non è più un membro attivo</strong>: un’altra persona la collega con <strong>Collega come me</strong>.",
+      "<strong>La mappatura richiede una decisione</strong>: un nuovo stato o campo ha bisogno di una collocazione.",
+      "<strong>La sincronizzazione continua a non riuscire</strong>: scegli <strong>Riprova ora</strong>; se continua a non riuscire, controlla l’accesso dell’account presso il provider."
+    ]
+  },
+  "good": {
+    "title": "Buono a sapersi",
+    "items": [
+      "Un ticket collegato mostra la chiave del provider e un link alla issue originale.",
+      "In sola lettura, stato, assegnatario e titolo di un ticket li decide il provider. I commenti scritti in Nessie restano in Nessie.",
+      "Priorità e campi personalizzati non vengono riscritti presso il provider.",
+      "Le bacheche di GitHub Projects sono in sola lettura.",
+      "Quando rimuovi una bacheca, puoi spostarne le fonti in un’altra bacheca insieme ai ticket; vedi <boards>Bacheche e ticket</boards>."
+    ]
+  }
+}

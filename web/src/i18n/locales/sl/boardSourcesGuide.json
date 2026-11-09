@@ -1,0 +1,92 @@
+{
+  "purpose": {
+    "title": "Čemu so namenjeni povezani viri",
+    "text": [
+      "Če je vaše delo že v GitHub, Jira, Linear ali Trello, ga ni treba seliti. Povežite ga s tablo in njegovi elementi se tam prikažejo kot zahtevki ob Nessiejevih lastnih, tako da ljudje in agenti delajo na eni tabli. Vi odločite, ali jih tabla samo bere ali jih lahko tudi spreminja."
+    ]
+  },
+  "where": {
+    "title": "Kje jih najdete",
+    "items": [
+      "Na tabli: <strong>Configure</strong> → <strong>Board settings…</strong> → <strong>Connected sources</strong>.",
+      "Na tabli z viri <strong>Configure</strong> navede tudi vsak vir z gumbom <strong>Sync</strong> in pove, kdaj se je nazadnje posodobil."
+    ]
+  },
+  "before": {
+    "title": "Preden začnete",
+    "items": [
+      "Biti morate član projekta ali lastnik oziroma skrbnik organizacije.",
+      "Potrebujete račun pri ponudniku, ki to delo vidi. Sinhronizacija teče v vašem imenu, zato tabla prikazuje, kar vidi vaš račun.",
+      "Za GitHub ustvarite klasični osebni žeton za dostop z obsegi <code>repo</code>, <code>read:project</code> in <code>read:org</code>. Za sprotne posodobitve dodajte <code>admin:repo_hook</code>; brez njega Nessie redno preverja spremembe."
+    ]
+  },
+  "connect": {
+    "title": "Povezovanje vira",
+    "steps": [
+      "Odprite <strong>Board settings…</strong> → <strong>Connected sources</strong> in izberite <strong>Connect a source</strong>.",
+      "V razdelku <strong>Account</strong> izberite račun, ki ste ga že povezali, ali povežite novega: <strong>Sign in to</strong> pri ponudniku, prilepite ključ ali za GitHub prilepite svoj <strong>Personal access token</strong>.",
+      "V razdelku <strong>What to bring in</strong> izberite repozitorij, projekt, tablo ali ekipo.",
+      "Izberite <strong>Add source</strong>. Začne se prva sinhronizacija in delo se prikaže na tabli."
+    ],
+    "after": [
+      "Tabla ima lahko več virov, njeni lastni zahtevki Nessie pa ostanejo na njej ob njih."
+    ]
+  },
+  "mapping": {
+    "title": "Usklajevanje stanj, polj in ljudi",
+    "text": [
+      "Po prvi sinhronizaciji nastavitve vira pokažejo, kaj je Nessie našel, vi pa odločite, kam gre kateri del:"
+    ],
+    "items": [
+      "<strong>States</strong>: kateri fazi stolpca pripada vsako stanje ponudnika. Za vsak stolpec izberite en <strong>Default</strong>, da premik kartice v Nessieju ve, katero stanje uporabiti.",
+      "<strong>Fields</strong>: ali se vsako polje ponudnika uvozi, na primer kot oznake, ali ostane <strong>Not imported</strong>.",
+      "<strong>People</strong>: kdo pri ponudniku je kdo v Nessieju. Ljudje so <strong>Matched by email</strong>, kjer ponudnik deli naslov; preostale izberete sami. Kdor ostane <strong>Not linked</strong>, na kartici obdrži ime od ponudnika.",
+      "<strong>Write mode</strong>: <strong>Read only</strong> pusti nadzor ponudniku, zato je premik, ki bi spremenil fazo zahtevka, zavrnjen. <strong>Read & write</strong> omogoči, da premik na tabli premakne element tudi pri ponudniku, z računom, ki ga je povezal."
+    ]
+  },
+  "sync": {
+    "title": "Sprotno posodabljanje",
+    "text": [
+      "Vsak vir pove, kako ostaja posodobljen: <strong>Live updates</strong>, <strong>Checks every</strong> nekaj minut ali <strong>Manual sync only</strong>. <strong>Sync now</strong> takoj pridobi spremembe. Če gre kaj narobe, vir pove, kaj, in ob tem ponudi rešitev: <strong>Reconnect</strong>, <strong>Connect as me</strong>, <strong>Edit the mapping below</strong> ali <strong>Retry now</strong>. <strong>Pause</strong> in <strong>Resume</strong> ustavita in znova zaženeta sinhronizacijo."
+    ]
+  },
+  "watchers": {
+    "title": "Obveščanje ljudi o spremembah povezanega dela",
+    "text": [
+      "<strong>Board settings…</strong> → <strong>Watchers</strong> določa ljudi, ki prejmejo opozorilo, ko je povezan zahtevek po prvem uvozu premaknjen ali dodeljen komu drugemu pri ponudniku. Spremembe v Nessieju in Nessiejevi lastni zahtevki opozoril ne sprožijo."
+    ]
+  },
+  "linear": {
+    "title": "Ekipe Linear na več tablah",
+    "text": [
+      "Povezava z Linear lahko uvozi celotno ekipo ali izbrane projekte Linear in vsak projekt pošlje na svojo tablo, v tem ali drugem projektu. To lahko nastavi samo oseba, ki je povezala račun Linear. Na teh tablah stolpce upravlja Linear: njihova imena, vrstni red in nova stanja sledijo Linear, premiki pa uporabljajo natančno stanje Linear."
+    ]
+  },
+  "remove": {
+    "title": "Odstranjevanje vira",
+    "text": [
+      "Pri viru izberite <strong>Remove</strong>. Njegovi zahtevki ostanejo na tabli kot navadni zahtevki in se nehajo posodabljati. Pri ponudniku se nič ne izbriše."
+    ]
+  },
+  "words": {
+    "title": "Kaj pomenijo izrazi",
+    "items": [
+      "<strong>Ready</strong>: sinhronizacija poteka normalno.",
+      "<strong>Paused</strong>: sinhronizacija je ustavljena, dokler je kdo ne nadaljuje.",
+      "<strong>The provider stopped accepting this connection</strong>: znova se prijavite z <strong>Reconnect</strong>.",
+      "<strong>Its account owner is no longer an active member</strong>: nekdo drug ga poveže z <strong>Connect as me</strong>.",
+      "<strong>Something in its mapping needs a decision</strong>: novo stanje ali polje potrebuje mesto.",
+      "<strong>Syncing keeps failing</strong>: poskusite <strong>Retry now</strong>; če še vedno ne uspe, preverite dostop računa pri ponudniku."
+    ]
+  },
+  "good": {
+    "title": "Dobro je vedeti",
+    "items": [
+      "Povezan zahtevek prikazuje ključ ponudnika in povezavo nazaj na izvirni element.",
+      "V načinu samo za branje so stanje, izvajalec in naslov zahtevka v rokah ponudnika. Komentarji, napisani v Nessieju, ostanejo v Nessieju.",
+      "Prioriteta in polja po meri se ne zapisujejo nazaj k ponudniku.",
+      "Table GitHub Projects so samo za branje.",
+      "Ob odstranjevanju table lahko njene vire skupaj z zahtevki premaknete na drugo tablo; glejte <boards>Table in zahtevki</boards>."
+    ]
+  }
+}

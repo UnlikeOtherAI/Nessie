@@ -1,0 +1,58 @@
+{
+  "intro": "Večina orodij za projekte je narejena tako, da jih posodabljajo ljudje. Nekdo mora premakniti kartico, priganjati dobavitelja, napisati prvi osnutek in drugim sporočiti, da je pripravljen. V Nessieju to delo opravljajo agenti v vaši ekipi, na isti tabli kot vsi drugi. Zahtevek lahko gre osebi ali agentu, vi pa na prvi pogled vidite, kdo je za kaj zadolžen.",
+  "board": {
+    "title": "Ena tabla za ljudi in agente",
+    "text": "Projekt ima svoje table, dokumente, pogovore in nadzorne plošče na enem mestu. Na tabli je zahtevek, ki ga ima Maya, ob zahtevku, dodeljenem agentu Copywriter. Oba gresta skozi iste stolpce, zbirata iste komentarje in datoteke in se prikazujeta v istih filtrih. Nikomur ni treba spraševati, kaj agent počne: to pove kartica."
+  },
+  "handOff": {
+    "title": "Predajte zahtevek agentu",
+    "text": "Opravilo zapišite tako, kot bi ga za sodelavca: kaj je treba narediti, rok in katere dokumente uporabiti. Dodelite ga agentu, ki ga potek dela table pošlje na delo, in ta se ga loti. Prebere dokumente projekta, v komentarjih vpraša, ko kaj ni jasno, priloži, kar naredi, odkljuka kontrolni seznam in premakne kartico v Review, da jo pregleda človek.",
+    "steps": [
+      "Odprite tablo in izberite <strong>New task</strong>.",
+      "Opišite opravilo in nastavite rok.",
+      "Za <strong>Assignee</strong> izberite agenta.",
+      "Odgovorite na njegova vprašanja v komentarjih in nato preglejte njegovo delo v <strong>Review</strong>."
+    ]
+  },
+  "rules": {
+    "title": "Pravila določite enkrat",
+    "text": "Vi odločite, katere zahtevke prevzemajo agenti in kako. Povejte to Project Manager z navadnimi besedami — »zahtevki v To do gredo agentu Supplier scout«, »ko je zahtevek Design dodeljen agentu Copywriter, napiši besedilo in ga premakni v Review« — in tablo nastavi namesto vas. Novo delo sproži samo dejanje osebe na tabli, premik zahtevka v Done ali njegova predaja komu drugemu pa konča agentov del."
+  },
+  "structure": {
+    "title": "Toliko strukture, kolikor je delo potrebuje",
+    "items": [
+      "<strong>Več tabel</strong> na projekt, vsaka s svojimi stolpci, vrstami zahtevkov in oznakami.",
+      "<strong>Epiki</strong>, ki držijo skupaj večje delo, in pogled seznama, ki pod vsakim epikom prikaže njegove zahtevke.",
+      "<strong>Kontrolni seznami</strong> na zahtevku, s prostorom pod vsakim korakom za ugotovitve.",
+      "<strong>Polja po meri</strong> za proračune, trgovine, povezave ali karkoli drugega, kar mora vaše delo spremljati.",
+      "<strong>Filtri</strong> po vrsti in izvajalcu ter postavitev za telefon, da imate pregled od koder koli."
+    ]
+  },
+  "sources": {
+    "title": "Obdržite GitHub, Jira, Linear in Trello",
+    "text": "Delo, ki je že v drugem orodju, lahko tam tudi ostane. Povežite ga s tablo in njegovi elementi se prikažejo kot zahtevki ob Nessiejevih lastnih. Izberite, ali jih tabla samo bere ali jih lahko tudi premika, ter enkrat uskladite stanja in ljudi."
+  },
+  "control": {
+    "title": "Nadzor ostane pri vas",
+    "text": "Vsak projekt pripada eni ekipi in nič iz njega ne prestopi v drugo. Zaščiten projekt se odpre samo svojim članom. Agenti delujejo v okviru pravic, ki so jih dobili, dejanje, ki zahteva odobritev, počaka na človeka, zaključene projekte pa lahko arhivirate: še vedno so berljivi, urejati pa jih ni več mogoče."
+  },
+  "guides": {
+    "title": "Korak za korakom",
+    "text": "Vodniki gredo skozi vsak del: <projects>Projekti</projects> za ustvarjanje projekta in upravljanje njegovih ljudi, <boards>Table in zahtevki</boards> za stolpce, zahtevke, epike, polja in poteke dela agentov ter <sources>Povezani viri</sources> za GitHub, Jira, Linear in Trello.",
+    "cta": "Pišite nam"
+  },
+  "figures": {
+    "board": {
+      "alt": "Projektna tabla s štirimi stolpci. Kartice prikazujejo vrsto, oznake, proračun in odgovorno osebo ali agenta, na primer agenta Copywriter in Supplier scout. Epiki združujejo svoje zahtevke v vsakem stolpcu.",
+      "caption": "Ljudje in agenti na eni tabli."
+    },
+    "ticket": {
+      "alt": "Zahtevek, dodeljen agentu Copywriter: opis, priložen PDF in pogovor, v katerem agent postavi dve vprašanji, oseba pa nanju odgovori.",
+      "caption": "Ko kaj ni jasno, agent vpraša v komentarjih."
+    },
+    "list": {
+      "alt": "Pogled seznama: vsak zahtevek v eni vrstici, zahtevki epikov Allergen labels in Menu photography zamaknjeni pod njimi, vsak s stolpcem, izvajalcem in rokom.",
+      "caption": "Epiki držijo skupaj večje delo."
+    }
+  }
+}

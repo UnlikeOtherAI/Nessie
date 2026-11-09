@@ -46,6 +46,10 @@
           "label": "Aģenti ar pārlūkprogrammu",
           "summary": "Vienreiz pieteiciet kontu, un aģenti strādā jebkurā vietnē, vai tai ir savienotājs vai nav."
         },
+        "projectManagement": {
+          "label": "Projektu vadība",
+          "summary": "Dēļi un uzdevumi, kuros cilvēki un aģenti strādā līdzās."
+        },
         "industries": {
           "label": "Nozares",
           "summary": "Izbēgšanas istabas, restorāni, arhitekti, būvnieki, alus darītavas un citi."
@@ -95,6 +99,7 @@
       "crm": "CRM un klientu kanāli",
       "employees": "Digitālie darbinieki",
       "browsers": "Aģenti ar pārlūkprogrammu",
+      "projectManagement": "Projektu vadība",
       "industries": "Nozares"
     },
     "documentation": {
@@ -143,10 +148,30 @@
       "title": "Aģenti, kas lieto pārlūkprogrammu kā ikviens cits",
       "summary": "Vienreiz pieteiciet kontu, un aģenti strādā jebkurā vietnē, ko jūsu uzņēmums izmanto, vai tai ir savienotājs vai nav."
     },
+    "projectManagement": {
+      "navLabel": "Projektu vadība",
+      "title": "Projektu vadība ar aģentiem dēlī",
+      "summary": "Dēļi un uzdevumi, kuros cilvēki un aģenti strādā līdzās: katrs darbs ir redzams, un katrs noteikums iestatīts vienkāršiem vārdiem."
+    },
     "siteAgents": {
       "navLabel": "Vietnes aģenta uzstādīšana",
       "title": "Site Agent Toolbox",
       "summary": "Kā tiek uzstādīts digitālais darbinieks: vietnes adrese, skripts, ko tas drīkst darīt, un kas maksā par tā MI izmantošanu."
+    },
+    "projectsGuide": {
+      "navLabel": "Projekti",
+      "title": "Projekti",
+      "summary": "Izveidojiet projektu, izvēlieties, kas to var redzēt, un turiet tā darbu, dokumentus un sarunas vienuviet."
+    },
+    "boardsGuide": {
+      "navLabel": "Dēļi un uzdevumi",
+      "title": "Dēļi un uzdevumi",
+      "summary": "Sakārtojiet projekta darbu dēļos, kolonnās un uzdevumos un nododiet uzdevumus cilvēkiem vai aģentiem."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "Pievienotie avoti",
+      "title": "GitHub, Jira, Linear vai Trello pievienošana",
+      "summary": "Ienesiet darbu no GitHub, Jira, Linear vai Trello projekta dēlī un izvēlieties, vai Nessie drīkst to mainīt."
     },
     "installation": {
       "navLabel": "Uzstādīšana",

@@ -46,6 +46,10 @@
           "label": "Tarayıcılı ajanlar",
           "summary": "Bir hesaba bir kez giriş yapın; ajanlar bağlayıcı olsun olmasın her web sitesinde çalışır."
         },
+        "projectManagement": {
+          "label": "Proje yönetimi",
+          "summary": "İnsanların ve ajanların yan yana çalıştığı panolar ve ticket’lar."
+        },
         "industries": {
           "label": "Sektörler",
           "summary": "Kaçış odaları, restoranlar, mimarlar, inşaatçılar, bira fabrikaları ve daha fazlası."
@@ -95,6 +99,7 @@
       "crm": "CRM ve müşteri kanalları",
       "employees": "Dijital çalışanlar",
       "browsers": "Tarayıcılı ajanlar",
+      "projectManagement": "Proje yönetimi",
       "industries": "Sektörler"
     },
     "documentation": {
@@ -143,10 +148,30 @@
       "title": "Herkes gibi tarayıcı kullanan ajanlar",
       "summary": "Bir hesaba bir kez giriş yapın; ajanlar işletmenizin kullandığı her web sitesinde, bağlayıcı olsun olmasın çalışır."
     },
+    "projectManagement": {
+      "navLabel": "Proje yönetimi",
+      "title": "Panoda ajanlarla proje yönetimi",
+      "summary": "İnsanların ve ajanların yan yana çalıştığı, her işin görünür olduğu ve her kuralın sade bir dille belirlendiği panolar ve ticket’lar."
+    },
     "siteAgents": {
       "navLabel": "Site ajanı kurulumu",
       "title": "Site Ajanı Araç Kutusu",
       "summary": "Bir dijital çalışan nasıl kurulur: kaynak, betik, neler yapabileceği ve yapay zekâ kullanımının bedelini kimin ödediği."
+    },
+    "projectsGuide": {
+      "navLabel": "Projeler",
+      "title": "Projeler",
+      "summary": "Bir proje oluşturun, onu kimin görebileceğini seçin ve işini, belgelerini ve konuşmalarını tek bir yerde tutun."
+    },
+    "boardsGuide": {
+      "navLabel": "Panolar ve ticket’lar",
+      "title": "Panolar ve ticket’lar",
+      "summary": "Bir projenin işini panolar, sütunlar ve ticket’lar halinde düzenleyin ve ticket’ları kişilere veya ajanlara verin."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "Bağlı kaynaklar",
+      "title": "GitHub, Jira, Linear veya Trello bağlama",
+      "summary": "GitHub, Jira, Linear veya Trello’daki işi bir proje panosuna getirin ve Nessie’nin onu değiştirip değiştiremeyeceğini seçin."
     },
     "installation": {
       "navLabel": "Kurulum",
