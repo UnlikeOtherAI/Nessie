@@ -304,13 +304,7 @@
     "resetIn": "Restablecimiento en",
     "accountStale": "Últimos datos de la cuenta: {{time}}",
     "ci": "Comprobaciones CI fallidas",
-    "ciNoComputers": "No hay ordenadores conectados. Conecta un ordenador para ver aquí sus comprobaciones de GitHub.",
-    "ciLoadFailed": "No se pudieron cargar las comprobaciones de GitHub.",
-    "ciPullRequests": "Pull requests",
-    "ciWaiting": "Esperando datos de GitHub.",
-    "ciClear": "No se han notificado comprobaciones fallidas.",
-    "ciIncomplete": "Algunos datos de GitHub no están disponibles.",
-    "ciTruncated": "Solo se comprobaron las 30 pull requests más recientes.",
+    "ciPullRequests": "Pull requests con comprobaciones fallidas",
     "ciChecked": "GitHub comprobado {{time}}",
     "layouts": {
       "1a": "Indicadores",
@@ -324,11 +318,6 @@
       "unavailable": "Esperando datos del sistema",
       "stale": "Últimos datos",
       "error": "No se pudieron cargar los datos"
-    },
-    "ciState": {
-      "signed_out": "Inicia sesión en GitHub en el ordenador para ver las comprobaciones fallidas.",
-      "not_installed": "GitHub CLI no está instalado en este ordenador.",
-      "unavailable": "Los datos de GitHub no están disponibles."
     },
     "duration": {
       "days": "{{days}} d {{hours}} h",
@@ -362,5 +351,42 @@
     "windowResetsIn": "{{window}} · se restablece en",
     "accountReadFailed": "No se pudieron leer los límites de {{program}} en {{computer}}. Inicia sesión allí e inténtalo de nuevo.",
     "connectTitle": "Conecta un ordenador para ver sus lecturas"
+  },
+  "ciPage": {
+    "connectTitle": "Sigue tus comprobaciones de GitHub",
+    "connect": "Solo tienes que conectar GitHub",
+    "connectDescription": "Conecta GitHub para este equipo y elige los repositorios que quieres seguir.",
+    "manageConnection": "Gestionar conexión de GitHub",
+    "reconnect": "Vuelve a conectar GitHub para este equipo para ver las pull requests con comprobaciones fallidas.",
+    "unsupported": "Esta conexión de GitHub no permite buscar repositorios ni pull requests. Abre Aplicaciones para elegir una conexión compatible.",
+    "connectionError": "No se pudo leer la conexión de GitHub de este equipo.",
+    "repositories": "Repositorios",
+    "chooseRepositories": "Elegir repositorios ({{count}})",
+    "searchRepositories": "Buscar repositorios de GitHub",
+    "searchPlaceholder": "Nombre de la organización o del repositorio",
+    "repositoryHint": "Selecciona los repositorios que quieres seguir. Solo se comprobarán los seleccionados.",
+    "searchError": "No se pudieron buscar repositorios de GitHub.",
+    "searching": "Buscando repositorios…",
+    "noRepositories": "No se encontraron repositorios. Prueba con propietario/repositorio.",
+    "searchIncomplete": "Hay más repositorios que coinciden. Acota la búsqueda.",
+    "done": "Listo",
+    "perRepository": "Pull requests por repositorio",
+    "sort": "Ordenar por",
+    "sortBy": {
+      "newest": "Actualizados recientemente primero",
+      "oldest": "Actualizaciones más antiguas primero",
+      "repository": "Nombre del repositorio"
+    },
+    "refresh": "Actualizar",
+    "savedOnDevice": "La selección de repositorios, los límites y el orden se guardan en este navegador de este dispositivo.",
+    "notSaved": "Tu selección se aplica ahora, pero el navegador no pudo guardarla para la próxima vez.",
+    "chooseTitle": "Elige los repositorios que quieres seguir",
+    "chooseDescription": "Elige repositorios para ver las pull requests con comprobaciones fallidas.",
+    "loading": "Leyendo comprobaciones de GitHub…",
+    "loadError": "No se pudieron leer las comprobaciones de GitHub.",
+    "incomplete": "No se pudieron cargar algunos resultados de GitHub. Esta lista puede estar incompleta. Actualiza para volver a intentarlo.",
+    "unconfirmed": "No se encontraron fallos en los repositorios que se pudieron comprobar.",
+    "clear": "No hay comprobaciones fallidas en los repositorios seleccionados.",
+    "updated": "Actualizado {{time}}"
   }
 }
