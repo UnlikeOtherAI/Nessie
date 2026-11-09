@@ -3,6 +3,7 @@ import { ApiClientError } from '@nessie/client-core'
 import { AgentAvailabilityProjectionSchema, AgentRecordSchema, AgentConversationSuggestionsSchema } from '@nessie/schemas'
 import {
   infiniteQueryOptions,
+  queryOptions,
   keepPreviousData,
   useInfiniteQuery,
   useQuery,
@@ -27,7 +28,7 @@ import { usePagedList } from '../pagination/usePagedList'
 import { agentKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useTeamContentContext } from '../../providers/useTeamContentContext'
-import { runInAdmittedTeamContent } from '../../lib/team-content-context'
+import { type TeamContentContext, runInAdmittedTeamContent } from '../../lib/team-content-context'
 
 export type AgentListScope = 'all' | 'visible'
 
@@ -56,11 +57,9 @@ export const useAgents = (options?: { enabled?: boolean; scope?: AgentListScope 
   })
 }
 
-/** One entitled agent for its detail page, scoped to the selected team. */
-export const useAgentDetail = (agentId?: string) => {
-  const apiClient = useApiClient()
-  const content = useTeamContentContext()
-  const query = useQuery<AgentRecord>({
+/** The detail page and its navigation preload share one admitted read. */
+export const agentDetailQueryOptions = (apiClient: ApiClient, content: TeamContentContext, agentId?: string) =>
+  queryOptions<AgentRecord>({
     queryKey: agentKeys.detail(agentId, content.generation),
     queryFn: () => runInAdmittedTeamContent(content, () => apiClient.get(
       `/api/agents/${encodeURIComponent(agentId ?? '')}`,
@@ -73,6 +72,12 @@ export const useAgentDetail = (agentId?: string) => {
       ? 15_000 : false,
     staleTime: 30_000,
   })
+
+/** One entitled agent for its detail page, scoped to the selected team. */
+export const useAgentDetail = (agentId?: string) => {
+  const apiClient = useApiClient()
+  const content = useTeamContentContext()
+  const query = useQuery(agentDetailQueryOptions(apiClient, content, agentId))
   return { ...query, data: content.key === null ? undefined : query.data }
 }
 

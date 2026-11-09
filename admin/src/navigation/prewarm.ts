@@ -32,7 +32,7 @@ import { executorKeys } from '../facades/executors/keys'
 import { knowledgeKeys } from '../facades/knowledge/keys'
 import { projectKeys } from '../facades/projects/keys'
 import { useApiClient } from '../providers/ApiClientProvider'
-import { fetchAgentDocuments, fetchAgentStatus } from '../facades/agents/queries'
+import { agentDetailQueryOptions, fetchAgentDocuments } from '../facades/agents/queries'
 import { fetchAgentListing } from '../facades/agent-store/hooks'
 import { fetchApp } from '../facades/apps/hooks'
 import { fetchBoardTasks, fetchProjectBoards } from '../facades/boards/hooks'
@@ -44,6 +44,8 @@ import {
   fetchKnowledgeSpacePages,
 } from '../facades/knowledge/hooks'
 import { threadMessagesInfiniteQueryOptions } from '../facades/threads/queries'
+import { readTeamContentContext } from '../lib/team-content-context'
+import { useTeamContentContext } from '../providers/useTeamContentContext'
 import { normalizeNavigationPathname } from './surfaces'
 
 /**
@@ -159,8 +161,12 @@ export const PREWARM_REGISTRY: PrewarmEntry[] = [
     // `new` is the creation flow, never an agent id.
     pattern: /^\/admin\/agents\/(?!new$)([^/]+)$/,
     run: (agentId, context) => {
-      prefetch(context, agentKeys.status(agentId), () =>
-        fetchAgentStatus(context.apiClient, agentId))
+      // Status is an activity read that deliberately refuses built-in agents.
+      // Its 404 used to retire the detail record as the Settings page opened.
+      const content = readTeamContentContext()
+      if (content.key === null) return
+      void context.queryClient.prefetchQuery(agentDetailQueryOptions(context.apiClient, content, agentId))
+        .catch(() => undefined)
     },
   },
   {
@@ -224,6 +230,7 @@ export const matchPrewarm = (
 export const usePrewarm = (): ((to: string) => void) => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
+  const content = useTeamContentContext()
   // Per-hook rather than module-global: the map is cleared with the component
   // tree, so a signed-out session leaves nothing behind.
   const recent = useRef(new Map<string, number>())
@@ -233,15 +240,16 @@ export const usePrewarm = (): ((to: string) => void) => {
     if (!matched) return
 
     const now = Date.now()
-    const seen = recent.current.get(to)
+    const destination = `${content.generation}:${to}`
+    const seen = recent.current.get(destination)
     if (seen !== undefined && now - seen < PREWARM_TTL_MS) return
     for (const [path, at] of recent.current) {
       if (now - at >= PREWARM_TTL_MS) recent.current.delete(path)
     }
-    recent.current.set(to, now)
+    recent.current.set(destination, now)
 
     matched.entry.run(matched.id, { apiClient, queryClient }, to)
-  }, [apiClient, queryClient])
+  }, [apiClient, content.generation, queryClient])
 }
 
 export type PrewarmRowHandlers = {
