@@ -4,30 +4,55 @@ import type { OutboxItem, OutboxRequest } from '../../src/components/features/co
  * A sales agent at Rush, a local brewery, asked to find the pubs nearby and
  * prepare an introduction to each — every one written for that pub — plus a
  * smaller request for bottle shops. Every name, address and link is invented.
+ * The items are the API's own shape (`OutboxItemSchema`), so the mock API can
+ * answer with them as the server would.
  */
-// The page's relative times read the real clock, so the invented ones count back from it.
+// The page's relative times read the real clock, so the invented ones count back (and forward) from it.
 export const NOW = Date.now()
 const ago = (minutes: number): string => new Date(NOW - minutes * 60_000).toISOString()
+const ahead = (minutes: number): string => new Date(NOW + minutes * 60_000).toISOString()
+
+/** Stable ids: the journey opens items by these. */
+export const ID = {
+  bell: '00000000-0000-4000-8000-0000000000b1',
+  'bottle-shops': '00000000-0000-4000-8000-0000000000e2',
+  'crown-and-anchor': '00000000-0000-4000-8000-0000000000c1',
+  george: '00000000-0000-4000-8000-0000000000c7',
+  'hop-and-bottle': '00000000-0000-4000-8000-0000000000c8',
+  'old-forge': '00000000-0000-4000-8000-0000000000c2',
+  plough: '00000000-0000-4000-8000-0000000000c4',
+  pubs: '00000000-0000-4000-8000-0000000000e1',
+  railway: '00000000-0000-4000-8000-0000000000c6',
+  'red-lion': '00000000-0000-4000-8000-0000000000c3',
+  ship: '00000000-0000-4000-8000-0000000000c5',
+} as const
+export const CONVERSATION_ID = '00000000-0000-4000-8000-0000000000d1'
+const ENDPOINT_ID = '00000000-0000-4000-8000-0000000000f1'
 
 const AGENT = { id: '00000000-0000-4000-8000-0000000000a1', name: 'Rush Sales' }
 export const REVIEWER = 'Alex Example'
 
 export const REQUESTS: OutboxRequest[] = [
-  { agentName: AGENT.name, id: 'pubs', title: 'Pubs within ten miles' },
-  { agentName: AGENT.name, id: 'bottle-shops', title: 'Bottle shops in town' },
+  { agentName: AGENT.name, id: ID.pubs, title: 'Pubs within ten miles' },
+  { agentName: AGENT.name, id: ID['bottle-shops'], title: 'Bottle shops in town' },
 ]
+const TITLES = new Map(REQUESTS.map((request) => [request.id, request.title]))
 
 const DASHBOARD = {
   detail: 'Built by Rush Sales · 486 pubs, taps and guest beers', href: '/dashboards/pubs-within-ten-miles',
   id: 'dashboard', kind: 'dashboard' as const, title: 'Pub map: taps and guest beers',
 }
 
-type Draft = Omit<OutboxItem, 'agent' | 'agentMessage' | 'from' | 'status'> & Partial<Pick<OutboxItem, 'status'>>
+type Draft = Omit<OutboxItem, 'agent' | 'agentMessage' | 'canSend' | 'endpointId' | 'from' | 'id' | 'requestId'
+  | 'requestTitle' | 'revision' | 'rewritten' | 'status'>
+  & Partial<Pick<OutboxItem, 'rewritten' | 'status'>> & { id: keyof typeof ID; requestId: keyof typeof ID }
 
-const FROM = { email: 'sales@rush.example', sms: '+44 7700 900100 · Rush Brewery', whatsapp: '+44 7700 900100 · Rush Brewery' }
+const FROM = { email: 'sales@rush.example', sms: '+44 7700 900100 · Rush Brewery' }
 
-const item = (draft: Draft): OutboxItem => ({
-  status: 'to_review', ...draft, agent: AGENT, agentMessage: draft.message, from: FROM[draft.channel],
+const item = ({ id, requestId, ...draft }: Draft): OutboxItem => ({
+  rewritten: false, status: 'to_review', ...draft, agent: AGENT, agentMessage: draft.message, canSend: true,
+  endpointId: ENDPOINT_ID, from: FROM[draft.channel], id: ID[id], requestId: ID[requestId],
+  requestTitle: TITLES.get(ID[requestId]) ?? '', revision: 0,
 })
 
 export const ITEMS: OutboxItem[] = [
@@ -37,9 +62,9 @@ export const ITEMS: OutboxItem[] = [
       { detail: 'Docs › Rush sales › Pubs', href: '/documents/crown-and-anchor', id: 'notes', kind: 'document',
         title: 'The Crown & Anchor — research notes' },
       DASHBOARD,
-      { detail: 'Photos of the bar, October', external: true, href: 'https://maps.example/crown-and-anchor/photos',
+      { detail: 'Photos of the bar, October', href: 'https://maps.example/crown-and-anchor/photos',
         id: 'photos', kind: 'link', title: 'Google Maps photos' },
-      { detail: 'Check-ins since August', external: true, href: 'https://untappd.example/v/crown-and-anchor',
+      { detail: 'Check-ins since August', href: 'https://untappd.example/v/crown-and-anchor',
         id: 'checkins', kind: 'link', title: 'Untappd venue page' },
       { detail: 'In Clients', href: '/comms/customers/sarah-mills', id: 'contact', kind: 'record', title: 'Sarah Mills' },
     ],
@@ -76,17 +101,17 @@ export const ITEMS: OutboxItem[] = [
     requestId: 'pubs',
   }),
   item({
-    channel: 'whatsapp',
+    channel: 'sms',
     evidence: [
       { detail: 'Docs › Rush sales › Pubs', href: '/documents/old-forge', id: 'notes', kind: 'document',
         title: 'The Old Forge — research notes' },
-      { detail: 'Tap list, updated daily', external: true, href: 'https://oldforge.example/taps', id: 'taps',
+      { detail: 'Tap list, updated daily', href: 'https://oldforge.example/taps', id: 'taps',
         kind: 'link', title: 'The Old Forge tap list' },
       DASHBOARD,
     ],
     findings: [
       { evidenceId: 'taps', text: 'Fifteen keg lines and four cask; nothing from within twenty miles on today.' },
-      { evidenceId: 'notes', text: 'Tom answers WhatsApp messages listed on their website for trade enquiries.' },
+      { evidenceId: 'notes', text: 'Tom answers the trade number listed on their website himself.' },
     ],
     id: 'old-forge',
     message: {
@@ -95,8 +120,8 @@ export const ITEMS: OutboxItem[] = [
         'accounts. Happy to drop a sample round this week.',
     },
     preparedAt: ago(118),
-    reason: 'A craft beer bar with nineteen lines and nothing local on them. They list WhatsApp for trade ' +
-      'enquiries, so a short message suits them better than an email.',
+    reason: 'A craft beer bar with nineteen lines and nothing local on them. They list a mobile for trade ' +
+      'enquiries, so a short text suits them better than an email.',
     recipient: { address: '+44 7700 900412', business: 'The Old Forge', name: 'Tom Hale', role: 'Bar manager',
       seed: 'old-forge' },
     requestId: 'pubs',
@@ -137,6 +162,7 @@ export const ITEMS: OutboxItem[] = [
     recipient: { address: 'priya@redlion.example', business: 'The Red Lion', name: 'Priya Shah', role: 'Owner',
       seed: 'red-lion' },
     requestId: 'pubs',
+    rewritten: true,
     sentBack: { at: ago(40), by: REVIEWER, note: "Don't quote the price — invite them to a tasting instead." },
   }),
   item({
@@ -160,6 +186,7 @@ export const ITEMS: OutboxItem[] = [
     recipient: { address: '+44 7700 900877', business: 'The Plough Inn', name: 'Dave Corbett', role: 'Landlord',
       seed: 'plough' },
     requestId: 'pubs',
+    suggestedSendAt: ahead(18 * 60),
   }),
   item({
     channel: 'email',
@@ -191,7 +218,7 @@ export const ITEMS: OutboxItem[] = [
     reason: 'Six cask lines and a beer club on Thursdays.',
     recipient: { address: 'jo@thebell.example', business: 'The Bell', name: 'Jo Barnes', role: 'Landlady', seed: 'bell' },
     requestId: 'pubs',
-    sent: { at: ago(90), by: REVIEWER, conversationHref: '/comms/conversations/bell' },
+    sent: { at: ago(90), by: REVIEWER, conversationId: CONVERSATION_ID },
     status: 'sent',
   }),
   item({
@@ -206,6 +233,21 @@ export const ITEMS: OutboxItem[] = [
     requestId: 'pubs',
     skipped: { at: ago(80), by: REVIEWER },
     status: 'skipped',
+  }),
+  item({
+    channel: 'email',
+    evidence: [DASHBOARD],
+    findings: [{ evidenceId: 'dashboard', text: 'Quiz night on Tuesdays; four cask lines.' }],
+    id: 'george',
+    message: { body: 'Hi Sam,\n\nAlex from Rush Brewery here — we would love to sponsor a round of your quiz…',
+      subject: 'A round on us at the quiz' },
+    preparedAt: ago(200),
+    reason: 'Their Tuesday quiz is full every week; a sponsored round puts our beer in front of regulars.',
+    recipient: { address: 'sam@thegeorge.example', business: 'The George', name: 'Sam Price', role: 'Landlord',
+      seed: 'george' },
+    requestId: 'pubs',
+    scheduled: { at: ahead(20 * 60), by: REVIEWER },
+    status: 'scheduled',
   }),
   item({
     channel: 'email',
