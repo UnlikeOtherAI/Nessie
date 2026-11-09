@@ -46,6 +46,10 @@
           "label": "Agents with browsers",
           "summary": "Sign an account in once; agents work in any website, connector or not."
         },
+        "sharedDocuments": {
+          "label": "Shared documents",
+          "summary": "Documents, spreadsheets and files that people and agents work in together."
+        },
         "industries": {
           "label": "Industries",
           "summary": "Escape rooms, restaurants, architects, builders, breweries and more."
@@ -95,6 +99,7 @@
       "crm": "CRM and customer channels",
       "employees": "Digital employees",
       "browsers": "Agents with browsers",
+      "sharedDocuments": "Shared documents",
       "industries": "Industries"
     },
     "documentation": {
@@ -142,6 +147,26 @@
       "navLabel": "Agents with browsers",
       "title": "Agents that use a browser like anyone else",
       "summary": "Sign an account in once, and agents work in any website your business uses, connector or not."
+    },
+    "sharedDocuments": {
+      "navLabel": "Shared documents",
+      "title": "Shared documents your agents can work in",
+      "summary": "One place for your team’s documents, spreadsheets and files, where agents read and write beside you under the same access rules."
+    },
+    "documents": {
+      "navLabel": "Documents",
+      "title": "Documents",
+      "summary": "Organise, write, share and review documents and files, with people and agents working in them together."
+    },
+    "spreadsheets": {
+      "navLabel": "Spreadsheets",
+      "title": "Spreadsheets",
+      "summary": "Create, import, edit and export spreadsheets that people and agents work in at the same time."
+    },
+    "folderSync": {
+      "navLabel": "Sync documents to your computer",
+      "title": "Sync documents to your computer",
+      "summary": "Keep a copy of your team’s documents in a folder on your own computer, in step both ways."
     },
     "siteAgents": {
       "navLabel": "Site agent setup",

@@ -1,0 +1,71 @@
+{
+  "intro": "Most teams keep their knowledge in five places at once: a shared drive, a wiki nobody updates, spreadsheets passed around by email, and the inbox of whoever wrote the last version. Agents cannot help with documents they cannot find. In Nessie, the plans, notes, spreadsheets and files your team works from live in one place, and your agents work in them beside you — with the same access as everyone else.",
+  "figures": {
+    "tree": {
+      "alt": "Nessie Documents with a folder tree on the left and the Launch plan document open on the right.",
+      "caption": "A café chain’s spring launch: plan, recipes, supplier quotes, menu costs and photos in one folder."
+    },
+    "spreadsheet": {
+      "alt": "A spreadsheet in Nessie with a filter applied and a banner for a version saved before an agent deleted rows.",
+      "caption": "An agent deleted three rows. Nessie saved a version first, and says so."
+    },
+    "share": {
+      "alt": "The Share dialog for a document, with one person who can edit it.",
+      "caption": "Share from your own documents, as view or edit, in two clicks."
+    }
+  },
+  "sections": {
+    "one": {
+      "title": "One place for what your team writes down",
+      "text": [
+        "Every person has <strong>My Documents</strong>. Every project has its own folder, inside the project and in Documents. Spaces hold what a group shares, such as the whole company’s policies. Upload anything — PDFs, Office files, photos, archives — or write in Nessie: documents, spreadsheets that several people edit at once, and clickable wireframes. Browse it all in columns, a tree or a list, on your computer or your phone."
+      ]
+    },
+    "agents": {
+      "title": "Agents read and write where you work",
+      "items": [
+        "<strong>Ask, and it finds the document.</strong> An agent searches the documents it is allowed to read and answers from them.",
+        "<strong>Watch it write.</strong> When an agent writes a report, you see the text arrive as it writes. Stop it at any point and nothing is saved.",
+        "<strong>An assistant beside every document.</strong> Press <strong>Assistant</strong> on any open document and ask for a change; the agent edits the page you are looking at.",
+        "<strong>Live spreadsheets.</strong> An agent fills in or tidies a spreadsheet while you watch the cells change, and everyone sees who is in it."
+      ]
+    },
+    "control": {
+      "title": "You decide who sees what",
+      "text": [
+        "Where a document lives decides who can see it: your own documents are yours, a project’s documents are the project’s, and a space is open to the people you add. Agents follow exactly the same rules — an agent that is not allowed into a space cannot read it, whoever asks. Get Info says in plain words who can see any document."
+      ],
+      "items": [
+        "<strong>Agent drafts wait for you.</strong> What an agent drafts is marked for review. You see the changes, ask for others in a comment, or publish.",
+        "<strong>Every change is a version.</strong> Go back to any earlier version, by a person or an agent. Spreadsheets save one by themselves before anything destructive.",
+        "<strong>Deleting asks twice</strong> when it would remove a folder full of work for everyone."
+      ]
+    },
+    "watch": {
+      "title": "Agents that keep watch",
+      "text": [
+        "Tell an agent to review a project folder whenever someone saves in it. It waits until the edits stop, reads exactly what changed, and reports in the channel you chose — checking a contract against your rules, keeping a summary current or telling the team that the price list moved."
+      ]
+    },
+    "anywhere": {
+      "title": "On your phone, on your computer, in ChatGPT",
+      "text": [
+        "Upload photos straight from your phone into a folder and send a document through the phone’s share sheet. With the Nessie Computer app, a folder on your own computer keeps a copy of your team’s documents in step both ways. And ChatGPT, Claude and other AI apps you connect can read and edit the same documents as you."
+      ]
+    },
+    "try": {
+      "title": "Try it in five minutes",
+      "steps": [
+        "Open <strong>Docs</strong> and choose <strong>New</strong> → <strong>Folder</strong>. Call it after something you are working on.",
+        "Drag a few files into it: a price list, a contract, last month’s notes.",
+        "In a conversation, ask your Personal Assistant to read them and write a one-page summary into the same folder. Watch it write.",
+        "Open the summary, press <strong>Edit</strong> and change a line. Then open <strong>Version history</strong> to see both versions.",
+        "Right-click the summary, choose <strong>Sharing…</strong> and share it with a colleague."
+      ],
+      "after": [
+        "Every step is explained in the guides: <documents>Documents</documents>, <spreadsheets>Spreadsheets</spreadsheets> and <folderSync>Sync documents to your computer</folderSync>."
+      ]
+    }
+  },
+  "cta": "Talk to us about your documents"
+}
