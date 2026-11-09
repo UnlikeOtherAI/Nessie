@@ -786,16 +786,8 @@ The focused Turbo gates and desktop/phone journeys are in [document agent gates]
 
 ## Page Help and chat
 
-The local-only `@nessie/admin test:e2e:help-header` journey audits Dashboard,
-Inbox, connected mail, newsletter pages, models/choices/profiles, Computers,
-platform Skills, Website chat, Email addresses and SMS at 1280 and 390 px.
-Set `HELP_HEADER_EVIDENCE_DIR` outside the checkout and enable the existing
-newsletter/models/computers/platform-skills fixture flags for its Vite server.
-It checks one trailing header action or one existing More item, no body Help
-buttons, help-present versus chat-only panels, closing/reopening, and browser
-errors. `HELP_HEADER_PHASE=before` captures matching base-revision evidence;
-`HELP_HEADER_CASES` can narrow a debugging run. Its API and inference answers
-are controlled; this does not establish live model inference or native builds.
+See [Page Help and chat gates](focused-gates/page-help.md) for the header, drawer
+and Clients trial popup journeys.
 
 Organisation-scoped tenant sign-in uses `test:tenant-organization` through Turbo
 for `@nessie/api`, `@nessie/admin` and `@nessie/client-core`, with `DATABASE_URL`

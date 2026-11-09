@@ -933,7 +933,9 @@ content as a drawer with a scrim. Closing it is remembered per page
 (`nessie.help.<page>` in `localStorage`). `HelpRailLayout.onOpen` contributes
 the local doorway to `ScreenHeader`, which owns exactly one Help/chat action
 at the far right of its title row. The measured overflow can move it into More
-on narrow bars. Never render another Help button in the body or tabs.
+on narrow bars. Pressing the same action again dismisses the open Help or Chat
+rail without losing the conversation or its draft. Never render another Help
+button in the body or tabs.
 Every admitted application screen offers Chat, including while its helper is
 connecting or needs a retry; availability must never remove the doorway. The shared rail shows
 the Help/Chat switch only when that page supplies written guidance. Pages
