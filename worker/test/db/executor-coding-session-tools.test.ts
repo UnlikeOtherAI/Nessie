@@ -7,6 +7,7 @@ import { AuthorizedActionContextSchema, type ExecutorCodingSessionsFacts } from 
 import { createCodingHarness, type CodingHarness } from '../../../executor/test/coding-session-harness.js'
 import { CODING_SESSIONS_CONFIG_DIGEST_ENV } from '../../../executor/src/coding-session/config.js'
 import { createCodingSessionsDaemon } from '../../../executor/src/coding-sessions-daemon.js'
+import { newLocalCommandPolicy } from '../../../executor/src/command-policy.js'
 import { createExecutorToolExecution } from '../../src/run/execute/executor-tool-execution.js'
 import type { ExecutionDependencies, RunContext } from '../../src/run/execute/types.js'
 import { buildExecutorToolset } from '../../src/run/executor-toolset.js'
@@ -56,7 +57,8 @@ runDatabaseTest('start, wait, review and close drive a real bridge, and a wait g
       rootNames: ['work'], serverName: 'coding-sessions',
     }
     const codingBridge = createCodingSessionsDaemon({
-      executorId, facts, servers: [harness.server], sessions: harness.manager, log: () => undefined,
+      executorId, commandRules: newLocalCommandPolicy, facts, servers: [harness.server], sessions: harness.manager,
+      log: () => undefined,
     })
 
     await prisma.organization.create({ data: { id: organizationId, name: 'Coding session tools test' } })
