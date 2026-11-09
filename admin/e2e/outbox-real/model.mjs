@@ -84,8 +84,28 @@ export const openModel = async () => {
     calls.push({ path: request.url, body })
     response.setHeader('content-type', 'application/json')
     if (request.url.endsWith('/models')) {
+      // A chat/completions service, as production's default model route is; Ledger's `openai` speaks Responses.
       response.end(JSON.stringify({ data: [{ display_name: 'outbox-agent', endpoints: ['chat/completions'],
-        id: 'outbox-agent', kind: 'service', object: 'model', service: { id: 'openai', name: 'OpenAI' } }] }))
+        id: 'outbox-agent', kind: 'service', object: 'model', service: { id: 'deepseek', name: 'DeepSeek' } }] }))
+      return
+    }
+    if (request.url.endsWith('/responses')) {
+      // A decision or helper call through Ledger's Responses route: a short text answer.
+      const answer = body.text?.format?.type === 'json_schema' || body.text?.format?.type === 'json_object'
+        ? '{}' : 'Noted.'
+      const done = { id: `outbox-response-${calls.length}`, model: body.model, object: 'response', status: 'completed',
+        output: [{ content: [{ annotations: [], text: answer, type: 'output_text' }], id: `msg-${calls.length}`,
+          role: 'assistant', status: 'completed', type: 'message' }],
+        usage: { input_tokens: 40, output_tokens: 5, total_tokens: 45 } }
+      if (!body.stream) {
+        response.end(JSON.stringify(done))
+        return
+      }
+      response.setHeader('content-type', 'text/event-stream')
+      response.write(`event: response.output_text.delta\ndata: ${JSON.stringify({ content_index: 0, delta: answer,
+        item_id: `msg-${calls.length}`, output_index: 0, type: 'response.output_text.delta' })}\n\n`)
+      response.end(`event: response.completed\ndata: ${JSON.stringify({ response: done,
+        type: 'response.completed' })}\n\n`)
       return
     }
     if (request.url.endsWith('/embeddings')) {
