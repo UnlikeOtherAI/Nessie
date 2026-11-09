@@ -1,3 +1,6 @@
+import { reserveLocalInferenceUsage, settleLocalInferenceUsage } from './local-inference-accounting.js'
+import { LocalInferenceResultSchema } from '@nessie/schemas'
+import { openLocalInferenceAttempt } from '@nessie/runtime'
 import { currentContextSourceReceipt } from './context-source-authority.js'
 import {
   personalInferenceRequestAuthority, reservePersonalInferenceAttempt, retainPersonalInferenceAttemptUnknown,
@@ -230,7 +233,9 @@ export const dispatchLocalInference = async (input: {
     if (existing) watch.watchFrames(existing.dispatchFence)
     const dispatchFence = existing ? existing.dispatchFence : await input.deps.prisma.$transaction(async tx => {
       await current.binding.lockSourceAuthority?.(tx)
-      const personalPublication = personal ? await reservePersonalInferenceAttempt(tx, request, personal) : {}
+      const personalPublication = personal ? await reservePersonalInferenceAttempt(tx, request, personal)
+        : input.context.run.goalBudgetRootRunId ? await reserveLocalInferenceUsage(tx, request,
+          input.context.run.goalBudgetRootRunId) : {}
       if (current.binding.sourceStillAuthorized && !await current.binding.sourceStillAuthorized(tx)) {
         throw new LocalInferenceDispatchError('The original local inference source was withdrawn.')
       }
@@ -259,7 +264,7 @@ export const dispatchLocalInference = async (input: {
       await notifyLocalInferenceAttempt(tx, { attemptId: request.attemptId, event: 'queued', hostId: input.binding.hostId })
       return created.dispatchFence
     })
-    return await awaitLocalInferenceReceipt({
+    const result = await awaitLocalInferenceReceipt({
       atRestEncryptionKeyRing, binding: input.binding, deadlineAt: existing?.deadlineAt ?? proposedDeadline,
       deps: input.deps, dispatchFence, invocationId, attemptId: request.attemptId, watch,
       idleLimitMs: input.idleLimitMs, pickupBy: Date.now() + LOCAL_PICKUP_DEADLINE_MS,
@@ -267,6 +272,15 @@ export const dispatchLocalInference = async (input: {
       ...(input.onTextDelta ? { onTextDelta: input.onTextDelta } : {}),
       ...(input.signal ? { signal: input.signal } : {}),
     })
+    if (!personal && input.context.run.goalBudgetRootRunId) {
+      await input.deps.prisma.$transaction(async tx => {
+        const attempt = await tx.localInferenceAttempt.findUniqueOrThrow({ where: { id: request.attemptId } })
+        if (!attempt.encryptedResult) throw new Error('The completed local receipt is unavailable')
+        await settleLocalInferenceUsage(tx, attempt, LocalInferenceResultSchema.parse(
+          openLocalInferenceAttempt(atRestEncryptionKeyRing, attempt.encryptedResult)))
+      })
+    }
+    return result
   } catch (error) {
     if (personal && await retainPersonalInferenceAttemptUnknown(input.deps.prisma, request.attemptId)
       && error instanceof Error) Object.assign(error, { rootInferenceUsageUnknown: true })

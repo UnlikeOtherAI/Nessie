@@ -997,3 +997,7 @@ for public executor, shared console and API owner-recovery verification.
 
 See [embedded Browser verification](focused-gates/embedded-browser.md)
 for native sessions, API gates, browser journeys and iOS cache probes.
+
+Local inference usage reconciliation and automatic recovery use worker
+`test:local-usage-recovery` through Turbo with an exclusive migrated
+`DATABASE_URL`; see [local model recovery](../standards/local-ollama-agents.md#usage-recovery-after-a-worker-restart).
