@@ -2,26 +2,28 @@
 //
 // Phase 3b owns `admin/e2e/spreadsheets/**` and the real two-browser suite;
 // this one only has to answer the three questions 3a is accountable for:
-// does the grid render, does it follow the org theme, and does a phone get an
+// does the grid render, does it stay classic white, and does a phone get an
 // editable one. It also asserts the lazy boundary from the network log, which
 // is the acceptance criterion the bundle numbers alone cannot prove.
 //
 //   NAV_E2E_ADMIN_PORT=5561 node admin/e2e/spreadsheet-shell/run.mjs
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
+import { homedir } from 'node:os'
 import { resolve } from 'node:path'
 
 import { launchBrowser } from '../navigation/lib/browser.mjs'
-import { ADMIN_URL, REPO_ROOT, VIEWPORTS } from '../navigation/lib/config.mjs'
+import { ADMIN_URL, VIEWPORTS } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import {
+  assertClassicWorkbook, assertThemeSwitchKeepsEdit, setAppTheme, WORKBOOK_APP_THEMES,
+} from './classic-theme.mjs'
 
-const output = process.env.SPREADSHEET_EVIDENCE_DIR ?? resolve(REPO_ROOT, 'e2e/screenshots/spreadsheets')
+const output = process.env.SPREADSHEET_EVIDENCE_DIR
+  ?? resolve(homedir(), '.nessie/testing/spreadsheets/shell')
 const url = `${ADMIN_URL}/e2e/spreadsheet-shell/index.html`
 
-const setTheme = (page, theme) =>
-  page.evaluate((next) => { document.documentElement.dataset.theme = next }, theme)
-
-const admin = await startAdmin()
+const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 const failures = []
 
@@ -214,6 +216,8 @@ try {
     // Fullscreen is an overlay, and Escape closes it.
     await page.locator('[data-page-header-action="fullscreen"]').filter({ visible: true }).click()
     await page.getByTestId('spreadsheet-fullscreen').waitFor()
+    await page.locator('.ic-worksheet-sheet-canvas').waitFor()
+    await assertClassicWorkbook(page, 'fullscreen')
     await page.keyboard.press('Escape')
     await page.getByTestId('spreadsheet-fullscreen').waitFor({ state: 'detached' })
 
@@ -233,11 +237,11 @@ try {
     await page.goto(`${url}?open=1`)
     await page.locator('.ic-worksheet-sheet-canvas').waitFor()
 
-    for (const [theme, file] of [['daylight', 'theme-light.png'], ['midnight', 'theme-dark.png']]) {
-      await setTheme(page, theme)
-      // The canvas repaints from the model's own effect, so give the redraw a
-      // frame before the shutter.
+    for (const theme of WORKBOOK_APP_THEMES) {
+      await setAppTheme(page, theme)
+      // Let the surrounding app settle before checking the fixed workbook.
       await page.waitForTimeout(250)
+      await assertClassicWorkbook(page, `desktop/${theme}`)
       const sampled = await page.evaluate(() => {
         const root = document.querySelector('.ic-root')
         if (!root) return null
@@ -255,9 +259,10 @@ try {
       // token is a surface. Assert the icons are painted, then look.
       const iconVisible = await page.locator('.ic-toolbar-container svg').first().isVisible()
       assert.ok(iconVisible, `${theme}: the toolbar icons are not painted`)
-      await page.screenshot({ path: resolve(output, file) })
+      await page.screenshot({ path: resolve(output, `theme-${theme.replace(':', '-')}.png`) })
       console.log(`  ${theme}: black=${sampled.black} white=${sampled.white} grid=${sampled.grid}`)
     }
+    await assertThemeSwitchKeepsEdit(page)
     assert.equal(errors.length, 0, `Theme errors: ${errors.join(' | ')}`)
     await context.close()
   }
@@ -313,6 +318,13 @@ try {
     assert.ok(editable, 'a phone gets an editable workbook')
 
     await page.screenshot({ path: resolve(output, 'phone.png') })
+    for (const theme of WORKBOOK_APP_THEMES) {
+      await setAppTheme(page, theme)
+      await page.waitForTimeout(100)
+      await assertClassicWorkbook(page, `phone/${theme}`)
+    }
+    await assertThemeSwitchKeepsEdit(page)
+    await page.screenshot({ path: resolve(output, 'phone-dark.png') })
     assert.equal(errors.length, 0, `Phone errors: ${errors.join(' | ')}`)
     await context.close()
   }
