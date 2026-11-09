@@ -4,32 +4,38 @@
     "agentHasNoComputer": "Ein Agent in Nessie hat keinen Computer. Er kann lesen, was in Nessie steht, mit Personen sprechen und verbundene Tools über das Netzwerk aufrufen – er kann aber keine Datei auf einem Laptop öffnen, keinen Befehl ausführen und keine Seite aufrufen, die nur hinter der Anmeldung einer Person existiert. Mit Nessie Computer geben Sie einem Agenten einen Computer, an dem er arbeiten kann.",
     "daemon": "Nessie Computer ist eine kleine App, die Sie auf einem Computer installieren, den Sie kontrollieren. Sie verbindet sich nach außen mit Ihrer Nessie-Instanz, weist nach, welcher Computer sie ist – mit einem Schlüssel, der den Computer nie verlässt – und bietet danach eine feste, benannte Menge an Operationen an, sonst nichts. Aufgaben kommen als einzelne signierte Befehle an; Ergebnisse gehen als begrenzte, strukturierte Quittungen zurück. Der Computer nimmt nie eine eingehende Verbindung von Nessie an.",
     "isNot": "Es lohnt sich, genau zu wissen, was Nessie Computer <strong>nicht</strong> ist, denn die meisten Werkzeuge für den Fernzugriff sind eines dieser Dinge, und Nessie Computer ist bewusst keines davon. Es gibt kein SSH, keine allgemeine Remote-Shell, kein Anhängen an einen bereits geöffneten Terminal-Multiplexer, keine Standardeingabe aus der Cloud und keinen allgemeinen Netzwerk-Proxy. Es ist kein MCP-Server und keine Container- oder Cloud-Ausführungsumgebung – Nessie hat solche bereits, und sie sind etwas anderes. Ein Computer ist ein Endpunkt mit eigener Berechtigung und einer geschlossenen Liste von Operationen, und diese Liste ist die gesamte Schnittstelle.",
+    "development": "Wie Sie einem Computer Programmierarbeit geben — Tickets, die ein Agent übernimmt, und Sitzungen von Claude Code und Codex, die Sie in Dev verfolgen und beantworten —, steht unter <development>Entwicklung</development>.",
     "owner": {
-      "heading": "Wem ein Computer gehört",
-      "intro": "Jeder Computer wird mit genau einem Geltungsbereich verbunden, der danach nicht mehr geändert werden kann. Er bestimmt, wer den Computer nutzen und wer ihn verwalten darf.",
+      "heading": "Wer einen Computer nutzen darf",
+      "intro": "Ein Computer gehört der Person, die ihn verbunden hat, und anfangs nur ihr. Sie – oder wen sie zum Administrator macht – entscheidet auf dem Tab <strong>Personen</strong> des Computers, wer ihn sonst noch nutzen darf, und auf dem Tab <strong>Agenten</strong>, welche Agenten.",
       "headers": {
-        "scope": "Geltungsbereich",
-        "invoke": "Wer ihn aufrufen darf",
-        "manage": "Wer den Zugriff verwaltet"
+        "scope": "Wer",
+        "invoke": "Was sie tun können",
+        "manage": "Wie sie Zugang bekommen"
       },
       "rows": [
         {
-          "scope": "Privat",
-          "invoke": "Die anfragende Person und der genau aufgerufene Agent müssen <em>beide</em> als Beauftragte benannt sein. Eines allein genügt nicht.",
-          "manage": "Ein zugewiesener menschlicher Administrator. Agenten können einen privaten Computer nur nutzen, nie verwalten."
+          "scope": "Eigentümer",
+          "invoke": "Nutzt ihn, verwaltet ihn und beantwortet und beendet seine Programmiersitzungen. Jede Sitzung darauf läuft als diese Person.",
+          "manage": "Durch das Verbinden des Computers. Das Eigentum geht nicht auf andere über."
         },
         {
-          "scope": "Projekt",
-          "invoke": "Eine Person, die genau für dieses Projekt berechtigt ist, und nur aus einem Lauf in diesem Projekt heraus.",
-          "manage": "Ein Organisationsverwalter oder ein Inhaber bzw. Administrator des Projekts."
+          "scope": "Eine benannte Person",
+          "invoke": "<strong>Darf nutzen</strong>: startet jeden dort erlaubten Agenten für die eigene Arbeit. <strong>Administrator</strong>: verwaltet außerdem Agenten, Freigaben und Lebenszyklus.",
+          "manage": "<strong>Personen hinzufügen</strong> auf dem Tab Personen."
         },
         {
-          "scope": "Organisation",
-          "invoke": "Eine Person mit Berechtigung innerhalb der Organisation.",
-          "manage": "Ein Organisationsverwalter."
+          "scope": "Ein Projekt",
+          "invoke": "Seine Mitglieder nutzen ihn für die Arbeit in diesem Projekt.",
+          "manage": "<strong>Projekt hinzufügen</strong> auf dem Tab Personen."
+        },
+        {
+          "scope": "Alle im Team",
+          "invoke": "Alle im Team, jetzt oder später, können ihn nutzen.",
+          "manage": "Der Schalter <strong>Alle im Team</strong> auf dem Tab Personen."
         }
       ],
-      "lastAdmin": "Ein privater Computer braucht immer mindestens einen aktiven menschlichen Administrator. Wer den letzten entfernt, scheitert direkt; würde eine Offboarding-Transaktion keinen mehr übrig lassen, nimmt der Computer keine neuen Aufgaben mehr an, arbeitet die vorhandenen ab und trennt sich selbst. Ein Inhaber der Organisation hat einen Notfallweg, der nur widerrufen kann: Damit beendet er einen Computer, den er sonst nicht verwaltet, ohne dessen private Liste, Sitzungen oder Inhalte zu sehen. Privater Zugriff wird nie stillschweigend an jemand anderen übertragen."
+      "lastAdmin": "Wird ein Computer mit einem Projekt oder dem ganzen Team geteilt, dürfen ihn auch die Administratoren des Teams verwalten. Wem die Organisation gehört, der hat dadurch allein keinen Zugang zum persönlichen Computer einer anderen Person, und ein Computer, der mit einem Team verbunden ist, erscheint nie in einem anderen. Wer einen Computer nutzt, sieht dadurch nicht die Unterhaltungen anderer darauf."
     }
   },
   "operations": {
@@ -73,7 +79,7 @@
     "descriptor": {
       "heading": "Der Deskriptor ist die signierte Aussage des Rechners über sich selbst",
       "claim": "Ein verbundener Computer veröffentlicht einen <strong>Deskriptor</strong>: eine signierte, fortlaufend überarbeitete Aussage nur über strukturelle Fakten – welche Operationsschemata er unterstützt, seine Ressourcen- und Netzwerkgrenzen, seine Plattform und einen Digest seiner lokalen Richtlinie. Er enthält keine Host-Pfade und begründet in der Cloud keine Berechtigung.",
-      "review": "Eine neue Revision wird bei Eingang nie sofort aktiviert. Sie wird als ausstehend gespeichert, und eine berechtigte Person muss sie sehen und bestätigen, bevor sie wirken kann, was verfügbar ist. Dadurch kann eine Aktualisierung der Fähigkeiten nicht stillschweigend neue Befugnisse gewähren: Eine neu angekündigte Operation beginnt verweigert.",
+      "review": "Eine korrekt signierte Revision gilt, sobald sie eintrifft; einen eigenen Prüfschritt gibt es nicht. Was der Computer anbietet, entscheiden weiterhin seine lokalen Einstellungen, und Revisionen zählen nur vorwärts, sodass eine ältere Angabe nicht wieder eingespielt werden kann.",
       "signature": "Seien Sie klar darüber, was die Signatur beweist. Ein Deskriptor, der mit dem Schlüssel eines verbundenen Computers signiert ist, belegt nur, dass dieser Schlüssel die Aussage gemacht hat. Er belegt nicht, dass der Computer unversehrt ist, und die Oberfläche muss genau das sagen."
     },
     "dispatch": {
@@ -157,11 +163,11 @@
     },
     "grants": {
       "heading": "Was ein Betreiber gewährt und wie er es wieder entzieht",
-      "exact": "Die Berechtigung, einen Computer zu nutzen, ist kein einzelner Schalter. Ein Agent darf eine Operation nur aufrufen, wenn er eine Berechtigung für <em>genau diesen</em> Computer und <em>genau diese</em> Operation hält, <em>und</em> die gewöhnliche logische Werkzeugrichtlinie es erlaubt, <em>und</em> der Geltungsbereich des Laufs passt, <em>und</em> die eigene lokale Richtlinie des Computers es zulässt. Eine Operation auf einem Computer zu gewähren, erlaubt also nichts auf einem anderen. Eine Aktualisierung der Fähigkeiten kann ebenfalls nichts erweitern, weil neu hinzugekommene Operationen verweigert beginnen.",
+      "exact": "Die Erlaubnis, einen Computer zu nutzen, ist kein einzelner Schalter. Ein Agent kann eine Operation nur ausführen, wenn er eine Berechtigung für <em>genau</em> diesen Computer und <em>genau</em> diese Operation hat, <em>und</em> die normale logische Werkzeugrichtlinie es zulässt, <em>und</em> der Bereich des Laufs passt, <em>und</em> die lokale Richtlinie der Maschine es erlaubt. Eine Operation auf einem Computer zu erlauben, erlaubt also nichts auf einem anderen, und nichts reicht weiter, als der Eigentümer der Maschine es dort zulässt.",
       "immediate": "Agentenzugriff und Freigabe wirken beide sofort auf der Seite selbst, ohne Genehmigungsschritt, Passwortabfrage oder erneute Authentifizierung. Auf dem Tab <strong>Agents</strong> des Computers schaltet eine Verwaltung den Zugriff eines Agenten auf den Computer direkt ein oder aus; unter <strong>Freigabe</strong> geben sie einer Person Nutzen oder Admin oder erweitern die Nutzung auf ein Projekt oder auf alle im aktuellen Team, auf dieselbe Weise. In Ihrer eigenen Assistenten-Unterhaltung – nur dort, nie in einem gemeinsamen Kanal, einem geplanten Auftrag oder dem Lauf eines anderen Agenten – kann der Assistent stattdessen eine Änderung des Agentenzugriffs oder der Zuweisung vorbereiten, die eine Bestätigungskarte in dieser Unterhaltung einstellt. Nichts ändert sich, bis Sie auf dieser Karte Zugriff erlauben drücken; Chat-Text gilt nie als Bestätigung.",
-      "password": "Drei Änderungen verlangen weiterhin, dass Sie im Moment der Bestätigung Ihr aktuelles Passwort erneut eingeben: das Aktivieren einer Deskriptor-Revision; eine vom Assistenten vorbereitete Zuweisung, die einer Person statt einem Agenten den Rechner gibt; und eine dauerhafte Richtlinie, die Kolleginnen und Kollegen erlaubt, als Eigentümer Befehle auf dem Rechner zu starten – die Richtlinie für unbeaufsichtigte Ticketarbeit. Das Trennen oder Löschen eines Rechners verlangt bewusst keines davon, denn ein Not-Aus darf nie schwerer zu erreichen sein als das, was er stoppt. Die Übernahme eines geprüften Entwurfs verlangt es immer. Das Audit-Protokoll erfasst die handelnde Person und die Beteiligung des Assistenten getrennt.",
+      "password": "Zwei Änderungen verlangen weiterhin, dass Sie im Moment der Bestätigung Ihr aktuelles Passwort eingeben: eine vom Assistenten vorbereitete Zuweisung, die einer Person statt einem Agenten die Maschine gibt, und eine dauerhafte Richtlinie, mit der Kollegen dort Befehle als ihr Eigentümer starten – die Richtlinie für unbeaufsichtigte Ticketarbeit. Trennen oder Entfernen einer Maschine verlangt bewusst keines von beiden, denn ein Notschalter darf nie schwerer erreichbar sein als das, was er stoppt. Das Übernehmen eines geprüften Entwurfs verlangt es immer. Das Prüfprotokoll hält die handelnde Person und die Beteiligung des Assistenten getrennt fest.",
       "states": "Ein Computer durchläuft eine kleine, klar festgelegte Menge an Zuständen:",
-      "lifecycle": "Das Menü <strong>Computer</strong> in der Kopfzeile ist der Ort, an dem eine Verwaltung jede Lebenszyklus-Änderung vorbereitet: ausschalten, wieder einschalten, trennen oder löschen. Ausschalten lässt einen Computer online, doch er nimmt keine Befehle mehr an. Sein Eigentümer kann ihn auch in Nessie Computer selbst pausieren; Nessie zeigt ihn dann als <strong>Auf dem Computer pausiert</strong> an und sendet ihm nichts, bis er dort fortgesetzt wird. Trennen macht seine Zugangsdaten und jedes offene Kandidaten-Handle ungültig und lässt sich nicht rückgängig machen – ein getrennter Computer wird als neuer erneut verbunden. Löschen bewirkt dasselbe und entfernt den Computer außerdem aus der Liste. Anders als beim Trennen ist es unabhängig vom Zustand des Computers verfügbar, auch wenn die Kopplung noch aussteht oder er bereits getrennt ist, weil es der einzige Weg ist, ihn aus der Liste zu entfernen. Auslaufen lassen – die vorhandene Arbeit fertig abschließen, bevor keine weitere mehr angenommen wird – ist im Protokoll ein echter dritter Zustand, und die Oberfläche kann einen Computer darin anzeigen. Gestartet wird er hier aber nicht; das geht nur über einen direkten Aufruf der API. Jede bestätigte Zugriffsänderung, Deskriptor-Prüfung und jeder Lebenszyklus-Übergang, einschließlich des Auslaufens, erhöht außerdem die Verbindungsepoche des Computers. Dessen nächste Steuerabfrage – höchstens eine Sekunde später – schlägt dann fehl und stoppt jeden laufenden Gast, bevor er sich wieder verbinden kann. Ein Widerruf ist keine Anfrage, die der Computer ignorieren darf."
+      "lifecycle": "Das Menü <strong>Ausschalten oder entfernen</strong> auf der Seite des Computers enthält jede Änderung seines Lebenszyklus: <strong>Vorerst ausschalten</strong>, <strong>Einschalten</strong>, <strong>Trennen</strong> und <strong>Aus Nessie entfernen</strong>. Ein ausgeschalteter Computer bleibt online, nimmt aber keine Befehle mehr an; Nessie zeigt ihn als <strong>Ausgeschaltet</strong>. Sein Eigentümer kann ihn auch in Nessie Computer selbst pausieren; Nessie zeigt ihn dann als <strong>Auf dem Computer pausiert</strong> und schickt ihm nichts, bis er dort fortgesetzt wird. Trennen macht seine Zugangsdaten und alle offenen Kandidaten-Handles ungültig und lässt sich nicht rückgängig machen – ein getrennter Computer wird als neuer wieder verbunden. Entfernen tut dasselbe und nimmt den Computer zusätzlich aus der Liste; anders als Trennen wird es in jedem Zustand angeboten, auch unvollständig verbunden und bereits getrennt, weil ein Computer nur so die Liste verlässt. Das Auslaufen – die vorhandene Arbeit beenden und keine neue annehmen – ist ein echter dritter Zustand im Protokoll, und die Oberfläche kann einen Computer darin zeigen, aber nichts hier startet ihn: Das tut nur ein direkter Aufruf der API. Jede bestätigte Zugangsänderung und jeder Übergang im Lebenszyklus, auch ein Auslaufen, erhöht außerdem die Verbindungsepoche des Computers, sodass seine nächste Steuerabfrage – höchstens eine Sekunde später – sicher fehlschlägt und jeden laufenden Gast stoppt, bevor er sich neu verbinden kann. Ein Widerruf ist keine Bitte, die die Maschine ignorieren dürfte."
     }
   },
   "operating": {
