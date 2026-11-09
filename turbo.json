@@ -960,6 +960,12 @@
       "outputs": [],
       "env": ["DATABASE_URL", "TZ"]
     },
+    "test:clients-channel-access": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL", "TZ"]
+    },
     "test:outbox": {
       "dependsOn": ["^build"],
       "cache": false,

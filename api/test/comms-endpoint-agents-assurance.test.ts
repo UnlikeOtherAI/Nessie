@@ -79,7 +79,7 @@ for (const scenario of ['member', 'unavailable', 'revoked', 'no-live-team', 'oth
     if (scenario === 'non-manager') await f.prisma.commsEndpointGrant.deleteMany({ where: {
       endpointId: f.endpoint.id, userId: f.manager.id } })
     if (scenario === 'disconnected-mailbox') await f.prisma.mailboxConnection.update({ where: { id: f.mailbox.id },
-      data: { status: 'disconnected' } })
+      data: { status: 'disabled' } })
     const response = await f.save()
     assert.equal(response.statusCode, scenario === 'unavailable' || scenario === 'revoked' ? 503 : 404,
       response.body)
