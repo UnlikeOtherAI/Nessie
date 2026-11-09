@@ -128,20 +128,24 @@ export const FloatingBrowser = ({ frame, onEnded, sessionId, visibilityDocument 
       style={style}
     >
       <header className="fb-chrome">
-        <div className="fb-row fb-row--top" data-tauri-drag-region={frame.kind === 'desktop' ? true : undefined}>
-          <div className="fb-row-inner fb-top" data-tauri-drag-region={frame.kind === 'desktop' ? true : undefined}>
-            <span className="fb-title" data-tauri-drag-region={frame.kind === 'desktop' ? true : undefined}>
-              {t('pip.region', { agent: owner })}
-            </span>
-            <div className="fb-top-tabs">
-              <FloatingBrowserTabs canDrive={canDrive} pageUrl={canvas.pageUrl} send={canvas.send} tabs={canvas.tabs} />
+        <div className="fb-row fb-row--top">
+          <div className="fb-row-inner">
+            <div className="fb-top" data-tauri-drag-region={frame.kind === 'desktop' ? true : undefined}>
+              <span className="fb-title" data-tauri-drag-region={frame.kind === 'desktop' ? true : undefined}>
+                {t('pip.region', { agent: owner })}
+              </span>
+              <div className="fb-top-tabs">
+                <FloatingBrowserTabs canDrive={canDrive} pageUrl={canvas.pageUrl} send={canvas.send} tabs={canvas.tabs} />
+              </div>
             </div>
           </div>
         </div>
         <div className="fb-row fb-row--toolbar">
-          <div className="fb-row-inner fb-toolbar-row">
-            <FloatingBrowserToolbar canDrive={canDrive} pageUrl={canvas.pageUrl} send={canvas.send} />
-            {controlBar('fb-control')}
+          <div className="fb-row-inner">
+            <div className="fb-toolbar-row">
+              <FloatingBrowserToolbar canDrive={canDrive} pageUrl={canvas.pageUrl} send={canvas.send} />
+              {controlBar('fb-control')}
+            </div>
           </div>
         </div>
       </header>
