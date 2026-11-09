@@ -1,3 +1,6 @@
 [submodule "executor"]
 	path = executor
 	url = https://github.com/UnlikeOtherAI/nessie-executor.git
+[submodule "vendor/kelpie"]
+	path = vendor/kelpie
+	url = https://github.com/UnlikeOtherAI/kelpie.git

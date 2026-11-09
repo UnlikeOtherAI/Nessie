@@ -1,0 +1,4 @@
+#include <winresrc.h>
+#include "resource.h"
+IDI_KELPIE ICON "@NESSIE_ICON@"
+1 RT_MANIFEST "@NESSIE_MANIFEST@"
