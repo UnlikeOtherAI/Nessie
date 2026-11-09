@@ -7,6 +7,7 @@ import { UoaSessionIdentitySchema } from '@nessie/schemas'
 import { canonicalExecutorJson, canonicalExecutorPayload, ExecutorChatgptDelegationChallengeSchema,
   ExecutorChatgptContextSchema, type ExecutorChatgptDelegationChallenge } from '@nessie/schemas'
 import { personalCompanionKeyFingerprint } from './executor-personal-key.js'
+import { PERSONAL_CHALLENGE_LIFETIME_MS, PERSONAL_CONTEXT_LIFETIME_MS } from './executor-personal-lifetimes.js'
 import { assertExecutorPersonalOrigin } from './executor-personal-origin.js'
 
 type Database = PrismaClient | Prisma.TransactionClient
@@ -52,7 +53,7 @@ export const issueExecutorPersonalChallenge = async (
   const principal = await consumeExecutorPersonalPrincipal(tx,
     { ...input, config, capturedIdentity: { value: capturedIdentity } }, deps.prepared)
   const keyFingerprint = personalCompanionKeyFingerprint(input.publicKey)
-  const expiresAt = new Date(Date.now() + 60_000)
+  const expiresAt = new Date(Date.now() + PERSONAL_CHALLENGE_LIFETIME_MS)
   const challengeId = randomUUID()
   const authority = { challengeId, nonce: randomBytes(32).toString('base64url'), executorId: input.executorId,
     profileId: input.profileId, connectionEpoch: input.connectionEpoch, role: 'chatgpt' as const,
@@ -118,7 +119,8 @@ export const consumeExecutorPersonalChallenge = async (
   if (source.success && (!proof || proof.revokedAt || proof.expiresAt.getTime() <= Date.now())) {
     return fail('CHATGPT_OWNER_UNAVAILABLE')
   }
-  const expiresAt = new Date(Math.min(Date.now() + 15 * 60_000, proof?.expiresAt.getTime() ?? Infinity))
+  const expiresAt = new Date(Math.min(Date.now() + PERSONAL_CONTEXT_LIFETIME_MS,
+    proof?.expiresAt.getTime() ?? Infinity))
   const delegated = await tx.executorPersonalInferenceDelegation.upsert({ where: {
     executorId_profileId: { executorId: input.executorId, profileId: challenge.profileId },
   }, create: { executorId: input.executorId, profileId: challenge.profileId, teamId: principal.teamId,
