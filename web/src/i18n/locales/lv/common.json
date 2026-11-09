@@ -46,6 +46,10 @@
           "label": "Aģenti ar pārlūkprogrammu",
           "summary": "Vienreiz pieteiciet kontu, un aģenti strādā jebkurā vietnē, vai tai ir savienotājs vai nav."
         },
+        "agents": {
+          "label": "MI aģenti",
+          "summary": "Aprakstiet aģentu sarunā; darba laikā paliekiet vadībā."
+        },
         "industries": {
           "label": "Nozares",
           "summary": "Izbēgšanas istabas, restorāni, arhitekti, būvnieki, alus darītavas un citi."
@@ -95,6 +99,7 @@
       "crm": "CRM un klientu kanāli",
       "employees": "Digitālie darbinieki",
       "browsers": "Aģenti ar pārlūkprogrammu",
+      "agents": "MI aģenti",
       "industries": "Nozares"
     },
     "documentation": {
@@ -142,6 +147,26 @@
       "navLabel": "Aģenti ar pārlūkprogrammu",
       "title": "Aģenti, kas lieto pārlūkprogrammu kā ikviens cits",
       "summary": "Vienreiz pieteiciet kontu, un aģenti strādā jebkurā vietnē, ko jūsu uzņēmums izmanto, vai tai ir savienotājs vai nav."
+    },
+    "agents": {
+      "navLabel": "MI aģenti",
+      "title": "Aģenti, kas strādā kā kolēģi un atbild jums",
+      "summary": "Aprakstiet aģentu sarunā, dodiet tam tikai nepieciešamo piekļuvi un darba laikā paliekiet vadībā."
+    },
+    "agentsGuide": {
+      "navLabel": "Aģenti",
+      "title": "Aģenti",
+      "summary": "Izveidojiet aģentu, pasakiet, kas jādara, un izvēlieties, ko tas drīkst lietot un kas drīkst ar to strādāt."
+    },
+    "agentConversations": {
+      "navLabel": "Darbs ar aģentu",
+      "title": "Darbs ar aģentu",
+      "summary": "Runājiet ar aģentiem sarunās un kanālos, virziet vai apturiet to darbu un atbildiet uz to jautājumiem."
+    },
+    "agentAutomations": {
+      "navLabel": "Trigeri un automatizācija",
+      "title": "Trigeri un automatizācija",
+      "summary": "Ieplānojiet aģentu vai pamodiniet to, kad ienāk e-pasts, uzdevums tiek pārvietots vai dokuments saglabāts."
     },
     "siteAgents": {
       "navLabel": "Vietnes aģenta uzstādīšana",

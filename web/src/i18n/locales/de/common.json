@@ -46,6 +46,10 @@
           "label": "Agenten mit Browser",
           "summary": "Ein Konto einmal anmelden; Agenten arbeiten auf jeder Website, mit oder ohne Connector."
         },
+        "agents": {
+          "label": "KI-Agenten",
+          "summary": "Einen Agenten in einer Unterhaltung beschreiben; die Kontrolle behalten, während er arbeitet."
+        },
         "industries": {
           "label": "Branchen",
           "summary": "Escape Rooms, Restaurants, Architekturbüros, Bauunternehmen, Brauereien und mehr."
@@ -95,6 +99,7 @@
       "crm": "CRM und Kundenkanäle",
       "employees": "Digitale Mitarbeitende",
       "browsers": "Agenten mit Browser",
+      "agents": "KI-Agenten",
       "industries": "Branchen"
     },
     "documentation": {
@@ -142,6 +147,26 @@
       "navLabel": "Agenten mit Browser",
       "title": "Agenten, die einen Browser nutzen wie jeder andere auch",
       "summary": "Ein Konto einmal anmelden, und Agenten arbeiten auf jeder Website, die Ihr Unternehmen nutzt, mit oder ohne Connector."
+    },
+    "agents": {
+      "navLabel": "KI-Agenten",
+      "title": "Agenten, die wie Kollegen arbeiten und Ihnen Rede und Antwort stehen",
+      "summary": "Beschreiben Sie einen Agenten in einer Unterhaltung, geben Sie ihm nur den Zugriff, den er braucht, und behalten Sie die Kontrolle, während er arbeitet."
+    },
+    "agentsGuide": {
+      "navLabel": "Agenten",
+      "title": "Agenten",
+      "summary": "Einen Agenten erstellen, ihm sagen, was er tun soll, und festlegen, was er nutzen darf und wer mit ihm arbeiten kann."
+    },
+    "agentConversations": {
+      "navLabel": "Arbeiten mit einem Agenten",
+      "title": "Arbeiten mit einem Agenten",
+      "summary": "Mit Agenten in Unterhaltungen und Kanälen sprechen, ihre Arbeit lenken oder stoppen und ihre Fragen beantworten."
+    },
+    "agentAutomations": {
+      "navLabel": "Auslöser und Automatisierungen",
+      "title": "Auslöser und Automatisierungen",
+      "summary": "Einen Agenten auf einen Zeitplan setzen oder wecken, wenn eine E-Mail eingeht, ein Ticket wandert oder ein Dokument gespeichert wird."
     },
     "siteAgents": {
       "navLabel": "Einrichtung der Site-Agenten",

@@ -46,6 +46,10 @@
           "label": "Agenter med browsere",
           "summary": "Log en konto ind én gang; agenter arbejder på ethvert websted, med eller uden connector."
         },
+        "agents": {
+          "label": "AI-agenter",
+          "summary": "Beskriv en agent i en samtale; bestem, mens den arbejder."
+        },
         "industries": {
           "label": "Brancher",
           "summary": "Escape rooms, restauranter, arkitekter, håndværkere, bryggerier og mange flere."
@@ -95,6 +99,7 @@
       "crm": "CRM og kundekanaler",
       "employees": "Digitale medarbejdere",
       "browsers": "Agenter med browsere",
+      "agents": "AI-agenter",
       "industries": "Brancher"
     },
     "documentation": {
@@ -142,6 +147,26 @@
       "navLabel": "Agenter med browsere",
       "title": "Agenter, der bruger en browser som alle andre",
       "summary": "Log en konto ind én gang, og agenter arbejder på ethvert websted, din virksomhed bruger, med eller uden connector."
+    },
+    "agents": {
+      "navLabel": "AI-agenter",
+      "title": "Agenter, der arbejder som kolleger og svarer til dig",
+      "summary": "Beskriv en agent i en samtale, giv den kun den adgang, den skal bruge, og bestem, mens den arbejder."
+    },
+    "agentsGuide": {
+      "navLabel": "Agenter",
+      "title": "Agenter",
+      "summary": "Opret en agent, fortæl den, hvad den skal gøre, og vælg, hvad den må bruge, og hvem der kan arbejde med den."
+    },
+    "agentConversations": {
+      "navLabel": "Arbejde med en agent",
+      "title": "Arbejde med en agent",
+      "summary": "Tal med agenter i samtaler og kanaler, styr eller stop deres arbejde, og svar på det, de spørger om."
+    },
+    "agentAutomations": {
+      "navLabel": "Triggere og automatiseringer",
+      "title": "Triggere og automatiseringer",
+      "summary": "Sæt en agent på en plan, eller væk den, når en mail ankommer, en opgave flytter, eller et dokument gemmes."
     },
     "siteAgents": {
       "navLabel": "Opsætning af site-agent",

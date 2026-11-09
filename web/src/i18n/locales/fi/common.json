@@ -46,6 +46,10 @@
           "label": "Selaimia käyttävät agentit",
           "summary": "Kirjaa tili sisään kerran; agentit työskentelevät missä tahansa verkkosivustolla, liittimellä tai ilman."
         },
+        "agents": {
+          "label": "Tekoälyagentit",
+          "summary": "Kuvaile agentti keskustelussa; pysy ohjaksissa sen työskennellessä."
+        },
         "industries": {
           "label": "Toimialat",
           "summary": "Pakohuoneet, ravintolat, arkkitehdit, rakentajat, panimot ja muut."
@@ -95,6 +99,7 @@
       "crm": "CRM ja asiakaskanavat",
       "employees": "Digitaaliset työntekijät",
       "browsers": "Selaimia käyttävät agentit",
+      "agents": "Tekoälyagentit",
       "industries": "Toimialat"
     },
     "documentation": {
@@ -142,6 +147,26 @@
       "navLabel": "Selaimia käyttävät agentit",
       "title": "Agentit, jotka käyttävät selainta kuten kuka tahansa",
       "summary": "Kirjaa tili sisään kerran, ja agentit työskentelevät missä tahansa yrityksesi käyttämällä verkkosivustolla, liittimellä tai ilman."
+    },
+    "agents": {
+      "navLabel": "Tekoälyagentit",
+      "title": "Agentit, jotka työskentelevät kuin kollegat ja vastaavat sinulle",
+      "summary": "Kuvaile agentti keskustelussa, anna sille vain tarvittavat oikeudet ja pysy ohjaksissa sen työskennellessä."
+    },
+    "agentsGuide": {
+      "navLabel": "Agentit",
+      "title": "Agentit",
+      "summary": "Luo agentti, kerro sille, mitä tehdä, ja valitse, mitä se saa käyttää ja ketkä voivat työskennellä sen kanssa."
+    },
+    "agentConversations": {
+      "navLabel": "Työskentely agentin kanssa",
+      "title": "Työskentely agentin kanssa",
+      "summary": "Puhu agenteille keskusteluissa ja kanavilla, ohjaa tai pysäytä niiden työ ja vastaa niiden kysymyksiin."
+    },
+    "agentAutomations": {
+      "navLabel": "Liipaisimet ja automaatiot",
+      "title": "Liipaisimet ja automaatiot",
+      "summary": "Aseta agentti aikataululle tai herätä se, kun sähköposti saapuu, tehtävä siirtyy tai dokumentti tallennetaan."
     },
     "siteAgents": {
       "navLabel": "Sivuagentin asennus",

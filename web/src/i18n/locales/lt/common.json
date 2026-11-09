@@ -46,6 +46,10 @@
           "label": "Agentai su naršyklėmis",
           "summary": "Prisijunkite prie paskyros vieną kartą — agentai dirba bet kurioje svetainėje, ar yra jungtis, ar ne."
         },
+        "agents": {
+          "label": "DI agentai",
+          "summary": "Aprašykite agentą pokalbyje; jam dirbant likite vadovu."
+        },
         "industries": {
           "label": "Sektoriai",
           "summary": "Pabėgimo kambariai, restoranai, architektai, statybininkai, alaus daryklos ir kt."
@@ -95,6 +99,7 @@
       "crm": "CRM ir klientų kanalai",
       "employees": "Skaitmeniniai darbuotojai",
       "browsers": "Agentai su naršyklėmis",
+      "agents": "DI agentai",
       "industries": "Sektoriai"
     },
     "documentation": {
@@ -142,6 +147,26 @@
       "navLabel": "Agentai su naršyklėmis",
       "title": "Agentai, kurie naršyklę naudoja kaip ir kiti",
       "summary": "Prisijunkite prie paskyros vieną kartą, ir agentai dirbs bet kurioje jūsų įmonės naudojamoje svetainėje, ar yra jungtis, ar ne."
+    },
+    "agents": {
+      "navLabel": "DI agentai",
+      "title": "Agentai, kurie dirba kaip kolegos ir atsiskaito jums",
+      "summary": "Aprašykite agentą pokalbyje, suteikite jam tik reikalingą prieigą ir jam dirbant likite vadovu."
+    },
+    "agentsGuide": {
+      "navLabel": "Agentai",
+      "title": "Agentai",
+      "summary": "Sukurkite agentą, pasakykite jam, ką daryti, ir pasirinkite, ką jis gali naudoti ir kas gali su juo dirbti."
+    },
+    "agentConversations": {
+      "navLabel": "Darbas su agentu",
+      "title": "Darbas su agentu",
+      "summary": "Kalbėkitės su agentais pokalbiuose ir kanaluose, nukreipkite ar sustabdykite jų darbą ir atsakykite į jų klausimus."
+    },
+    "agentAutomations": {
+      "navLabel": "Trigeriai ir automatizavimas",
+      "title": "Trigeriai ir automatizavimas",
+      "summary": "Paleiskite agentą pagal tvarkaraštį arba prižadinkite jį, kai ateina el. laiškas, perkeliama užduotis ar išsaugomas dokumentas."
     },
     "siteAgents": {
       "navLabel": "Svetainės agento diegimas",

@@ -1,0 +1,85 @@
+{
+  "intro": "트리거는 아무도 요청하지 않아도 에이전트를 깨웁니다. 평일 매일 아침 9시, 15분마다, 이메일이 도착했을 때, 티켓이 어떤 열로 옮겨졌을 때, 문서가 저장되었을 때 같은 경우입니다. 에이전트는 일을 처리하고, 찾아낸 내용을 여러분이 고른 곳에 게시하며, 새로운 것이 없으면 조용히 있습니다.",
+  "where": {
+    "title": "어디에서 찾나요",
+    "items": [
+      "<strong>대화에서 요청하기.</strong> 에이전트에게 무엇을 언제 할지 말하면 됩니다. 예를 들어 “매주 월요일 8:00에 지난주 티켓을 요약해 줘”라고 하면 일정은 에이전트가 직접 저장합니다.",
+      "에이전트 페이지 → <strong>Schedule</strong> → <strong>New trigger</strong>: 이 에이전트를 깨우는 모든 것.",
+      "<strong>Admin</strong> → <strong>Automations</strong> → <strong>Schedules and triggers</strong>: 팀의 모든 트리거. 에이전트, 프로젝트, 유형, 상태로 걸러 볼 수 있습니다.",
+      "<strong>Personal Assistant</strong> 대화 → <strong>Triggers</strong>: 내 어시스턴트를 위해 설정한 트리거. 나만 볼 수 있습니다.",
+      "프로젝트 보드의 열 설정, 문서 폴더, 메일함의 이메일 설정에는 그곳에 맞는 트리거가 있습니다. 티켓 변경, 문서 변경, 이메일 수신입니다."
+    ]
+  },
+  "before": {
+    "title": "시작하기 전에",
+    "items": [
+      "공유 에이전트의 트리거는 조직 소유자나 관리자가 설정하고 변경합니다. 누구든 대화에서 에이전트에게 자신을 위한 일정을 잡아 달라고 요청할 수 있습니다.",
+      "트리거가 게시하는 채널에 에이전트가 이미 들어가 있어야 합니다. 티켓과 문서 트리거는 공개 프로젝트 채널에 게시하므로, 그 작업을 읽을 수 있는 사람은 에이전트의 스레드도 읽을 수 있습니다."
+    ]
+  },
+  "types": {
+    "title": "에이전트를 깨우는 것",
+    "items": [
+      "<strong>Schedule</strong> — 정해진 시각에 한 번, 또는 <strong>Weekdays 9:00</strong> 같은 반복 일정으로, 고른 시간대에 맞춰 실행합니다.",
+      "<strong>Interval</strong> — 고른 첫 실행부터 몇 분마다 실행하며, 원하면 <strong>Stop after</strong> 시각까지만 실행합니다.",
+      "<strong>Event</strong> — 태스크 상태가 바뀌거나, 워크플로가 끝나거나, 팀의 Facebook 페이지나 Instagram 계정에 새 댓글이 달리거나, 수신자가 뉴스레터를 여는 등 Nessie에서 무언가 일어났을 때.",
+      "<strong>Webhook</strong> — 다른 서비스가 이 트리거 전용 키로 Nessie를 호출했을 때.",
+      "<strong>Ticket change</strong> — 사람이 티켓을 작업 시작 열로 옮겼을 때. 티켓마다 자체 작업 스레드가 생깁니다.",
+      "<strong>Document change</strong> — 에이전트가 지켜보는 프로젝트 문서를 사람이 저장한 뒤. 에이전트가 스레드에서 변경 사항을 검토합니다.",
+      "<strong>Email received</strong> — 메일함에 메일이 도착했을 때. <strong>Review email</strong>, <strong>Prepare a reply</strong>, <strong>Reply automatically</strong> 중에서 고릅니다.",
+      "<strong>Manual</strong> — 누군가 <strong>Run now</strong>를 누를 때만."
+    ]
+  },
+  "schedule": {
+    "title": "에이전트에 일정 지정하기",
+    "steps": [
+      "에이전트 페이지 → <strong>Schedule</strong> → <strong>New trigger</strong>를 엽니다.",
+      "<strong>Trigger name</strong>에 “Morning delivery check” 같은 이름을 붙이고, <strong>Trigger type</strong>에서 <strong>Schedule</strong>을 선택합니다.",
+      "<strong>Agent</strong>를 확인하고 게시할 <strong>Channel</strong>을 선택합니다.",
+      "<strong>Schedule mode</strong>에서 <strong>One-off</strong>를 고르고 <strong>Run at</strong>에서 시각을 정하거나, 반복 일정이면 <strong>Cron</strong>을 고릅니다.",
+      "반복 일정이면 <strong>Repeats</strong>에서 <strong>Hourly</strong>, <strong>Daily 9:00</strong>, <strong>Weekdays 9:00</strong>, <strong>Weekly Mon 9:00</strong>, <strong>Monthly 1st 9:00</strong> 중 하나를 고르고 <strong>Timezone</strong>을 확인합니다. 그 밖의 시각은 <strong>Advanced</strong>에서 지정합니다. 선택지 아래의 줄에 실행 시각이 표시됩니다.",
+      "대개 아무것도 찾지 못하는 점검이라면 <strong>Roll quiet runs into one status message</strong>를 켭니다. 새로운 것이 없는 실행은 메시지를 새로 추가하지 않고 마지막 메시지를 수정합니다.",
+      "<strong>Create trigger</strong>를 누릅니다."
+    ],
+    "instructions": "에이전트는 깨어날 때마다 자신의 지침에 따라 일합니다. 일정에 따른 실행에서 무엇을 할지 지침에 적어 두거나, 대화에서 에이전트에게 요청하세요. 대화로 요청하면 작업 내용이 일정과 함께 저장됩니다.",
+    "figureAlt": "트리거 만들기: Europe/London 시간대에서 평일 9:00에 반복되는 Cron 일정",
+    "figureCaption": "일정: 언제 반복되는지, 어느 시간대인지, 새로운 것이 없는 실행을 조용히 둘지."
+  },
+  "chat": {
+    "title": "대화에서 일정 잡기",
+    "items": [
+      "어떤 에이전트에게든 나중에, 또는 반복해서 할 일을 부탁할 수 있습니다. 시간대를 모르면 에이전트가 물어봅니다.",
+      "정해진 시각에 미리 알림이나 팀에 보내는 메모 같은 정확한 메시지를 보내 달라고 하면, 그 메시지를 한 글자도 바꾸지 않고 저장합니다.",
+      "“어떤 일정을 잡아 두었어?”라고 물으면 목록을 보여 주고, 하나를 취소해 달라고 하면 중단됩니다. 그 일정은 트리거에도 표시됩니다."
+    ]
+  },
+  "manage": {
+    "title": "트리거 실행, 일시중지, 수정",
+    "items": [
+      "<strong>Run now</strong>는 즉시 실행합니다. 실행 결과는 <strong>Recent deliveries</strong>에 표시됩니다.",
+      "<strong>Pause</strong>는 <strong>Resume</strong>을 누를 때까지 멈춥니다. <strong>Edit</strong>은 내용을 바꿉니다.",
+      "<strong>Delete trigger</strong>는 영구히 삭제합니다. 이미 실행된 트리거는 삭제할 수 없으니 대신 일시중지하세요.",
+      "일정이 스스로 멈추면 해당 페이지에 이유와 해야 할 일이 표시됩니다. 원인을 해결한 뒤 <strong>Reauthorise</strong>를 누르면 내 권한으로 다시 시작합니다."
+    ]
+  },
+  "words": {
+    "title": "용어 설명",
+    "items": [
+      "<strong>Active</strong> — 다음 시각이나 이벤트에 실행됩니다.",
+      "<strong>Paused</strong> — 누군가 일시중지했거나 <strong>Stop after</strong> 시각을 지났습니다.",
+      "<strong>Error</strong> — 마지막 실행이 실패했습니다. 이유는 페이지에 표시됩니다.",
+      "<strong>Needs reauthorisation</strong> — 로그인이 바뀌는 등의 이유로 누구의 권한으로 실행되는지 더 이상 증명할 수 없습니다. 다시 승인하면 재개됩니다."
+    ]
+  },
+  "good": {
+    "title": "알아 두면 좋은 점",
+    "items": [
+      "일정은 설정한 사람의 권한으로, 그 사람으로서 실행됩니다. 그 사람이 조직, 팀, 채널을 떠나면 일정이 멈추고 그 사실이 표시됩니다.",
+      "일정에 따른 실행은 예외만 보고합니다. 새로운 것이 없으면 에이전트는 아무것도 게시하지 않고 끝날 수 있습니다.",
+      "Personal Assistant의 트리거는 나만의 것이며, 나와 Personal Assistant의 대화에만 게시됩니다.",
+      "기본 제공 에이전트에는 자체 트리거가 없습니다. 대신 Personal Assistant나 내 에이전트에게 요청하세요.",
+      "워크플로와 일괄 작업은 <strong>Admin</strong> → <strong>Automations</strong>에서 트리거 옆에 있습니다.",
+      "대화, 승인, 실행 중지에 관해서는 <conversations>에이전트와 함께 일하기</conversations>를 참고하세요."
+    ]
+  }
+}

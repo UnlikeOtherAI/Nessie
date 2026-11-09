@@ -1,0 +1,194 @@
+{
+  "intro": "Agent je kolega s umělou inteligencí, který má jméno, pokyny, model a nástroje, které mu povolíte. Rozhodujete, co dělá, co smí používat a kdo s ním může pracovat. Pak pracuje ve vašich konverzacích, kanálech a projektech a před vším, co vyžaduje souhlas člověka, se zeptá.",
+  "where": {
+    "title": "Kde ho najdete",
+    "items": [
+      "<strong>Správa</strong> v levém panelu → <strong>Agenti</strong>. Seznam má tři záložky: <strong>Moji</strong>, <strong>Sdílení</strong> a <strong>Vestavění</strong>.",
+      "<strong>Nový agent</strong> nahoře v tomto seznamu, nebo nabídka <strong>Vytvořit</strong> → <strong>Agent</strong>, založí nového.",
+      "Vyberte agenta v seznamu a otevře se jeho stránka. Tlačítkem <strong>Otevřete konverzaci</strong> na této stránce s ním začnete mluvit."
+    ]
+  },
+  "kinds": {
+    "title": "Tři druhy agentů",
+    "items": [
+      "<strong>Váš Osobní asistent.</strong> Má ho každý. Jeho konverzace je soukromá, vidíte ji jen vy, a pracuje v ní s vašimi oprávněními: s vašimi dokumenty, účty a projekty.",
+      "<strong>Vestavění agenti.</strong> Označení <strong>Poskytuje Nessie</strong> a v každém týmu stejní. Každý z nich s vámi vede soukromou konverzaci, pracuje v ní s vašimi oprávněními a mění se jen při aktualizaci Nessie.",
+      "<strong>Vaši vlastní agenti.</strong> Ti, které vytvoří váš tým. Soukromý agent je v záložce <strong>Moji</strong>, sdílený v záložce <strong>Sdílení</strong>."
+    ],
+    "builtInIntro": "Vestavění agenti jsou:",
+    "builtIn": [
+      "<strong>Návrhář agentů</strong> – spolu s vámi navrhuje a nastavuje agenty a týmy agentů.",
+      "<strong>Manažer realizace</strong> – vede požadovaný výsledek přes plánování, odbornou práci, kontrolu a dodání.",
+      "<strong>Projektový manažer</strong> – organizuje projektové nástěnky a rozhoduje, kteří agenti pracují na úkolech a jak.",
+      "<strong>Návrhář řídicích panelů</strong> – sestavuje řídicí panely z vašich dat.",
+      "<strong>CFO</strong> – znovu sestaví a vede účetnictví firmy ze skutečných dokladů, buď jako návrhy, nebo celé.",
+      "<strong>Návrhář wireframů</strong> – upravuje proklikávací wireframy."
+    ]
+  },
+  "designer": {
+    "title": "Vytvoření agenta s Návrhářem agentů",
+    "intro": "Nejrychlejší je agenta popsat a nechat ho nastavit Návrhářem agentů.",
+    "steps": [
+      "Otevřete <strong>Správa</strong> → <strong>Agenti</strong> → <strong>Nový agent</strong>. Je otevřená záložka <strong>Vytvořit</strong>.",
+      "V chatu popište agenta vlastními slovy: k čemu je, s kým pracuje a co nesmí nikdy dělat.",
+      "Návrhář agentů se zeptá na to, co ještě potřebuje vědět, a vedle chatu vyplní <strong>Návrh</strong>: název, roli, pokyny, model, přístup k webu a kdo ho smí používat.",
+      "Cokoli v návrhu změníte přes <strong>Upravit podrobnosti</strong>, nebo prostě pokračujte v rozhovoru. <strong>Začít znovu</strong> návrh vymaže.",
+      "Stiskněte <strong>Vytvořit agenta</strong>. Otevře se jeho stránka a je připravený pracovat."
+    ],
+    "continue": "<strong>Pokračovat v chatu</strong> přesune rozhovor do vaší vlastní konverzace s Návrhářem agentů a převezme návrh. Tam může také nastavit několik agentů, kteří spolupracují, a než se cokoli uloží, ukáže vám plán.",
+    "figureAlt": "Nový agent v záložce Vytvořit: chat Návrháře agentů na jedné straně a návrh agenta na druhé",
+    "figureCaption": "Nový agent → Vytvořit. Návrh se vyplňuje, jak agenta popisujete.",
+    "phoneAlt": "Nový agent v telefonu s chatem Návrháře agentů"
+  },
+  "advanced": {
+    "title": "Každou volbu nastavit sami",
+    "steps": [
+      "Otevřete <strong>Nový agent</strong> a vyberte záložku <strong>Pokročilé</strong>.",
+      "V části <strong>Identita</strong> mu zadejte <strong>Název</strong> a <strong>Krátký popis</strong>, který se zobrazuje vedle názvu.",
+      "V části <strong>Co dělá</strong> napište jeho <strong>Pokyny</strong>: k čemu je a jak má postupovat.",
+      "V části <strong>Model</strong> vyberte, jak výkonný má být.",
+      "V části <strong>Přístup</strong> zapněte <strong>Sdílený s týmem</strong>, pokud má agenta používat váš tým v kanálech, nebo to nechte vypnuté, aby ho mohli používat jen vy.",
+      "V části <strong>Nástroje a aplikace</strong> vypněte vše, co používat nemá, a stiskněte <strong>Vytvořit agenta</strong>."
+    ],
+    "note": "Vestavěné nástroje jsou zapnuté, dokud je nevypnete. Připojené aplikace a chráněné nástroje jsou zpočátku vypnuté."
+  },
+  "page": {
+    "title": "Stránka agenta",
+    "intro": "Vše o jednom agentovi je na jeho stránce, rozdělené do záložek. Kdo agenta spravuje, upravuje přímo tam a každá změna se uloží hned. Ostatní vidí stejné záložky jen pro čtení.",
+    "items": [
+      "<strong>O</strong> – co to je, kde pracuje, kdo ho spravuje a co vyžaduje pozornost.",
+      "<strong>Pokyny</strong> – jeho pokyny, jak mluví s lidmi, jeho kontrolní seznamy a dokumenty.",
+      "<strong>Vzpomínky</strong> – co se naučil; můžete to opravit nebo nechat zapomenout.",
+      "<strong>Dovednosti</strong> – dovednosti, které řídí jeho práci.",
+      "<strong>Přístup</strong> – nástroje, aplikace, prohlížeč a e-mailová adresa, které smí používat.",
+      "<strong>Úkoly</strong> – opakovaně použitelné kontrolní seznamy, které odpracovává, když jsou úkoly zapnuté.",
+      "<strong>Podřízení agenti</strong> – specialisté, kterým může předat práci.",
+      "<strong>Naplánovat</strong> – vše, co ho samo probouzí. Viz <automations>spouštěče a automatizace</automations>.",
+      "<strong>Aktivita</strong> – jeho konverzace, co dělá právě teď, neúspěšné běhy a jeho schránka.",
+      "<strong>Nastavení</strong> – název, model, hlas pro telefonní hovory, vlastnictví a smazání."
+    ],
+    "header": "Nahoře na stránce <strong>Otevřete konverzaci</strong> začne rozhovor s agentem a <strong>Publikovat v obchodě s agenty</strong> nabídne jeho kopii ostatním. U agenta, kterého nemůžete měnit, <strong>Vytvořte si vlastní kopii</strong> vytvoří vaši vlastní kopii k úpravám.",
+    "figureAlt": "Stránka agenta v záložce O, s řadou záložek od O po Nastavení",
+    "figureCaption": "Stránka agenta. Každá záložka je jedna část jeho nastavení."
+  },
+  "instructions": {
+    "title": "Řekněte mu, co má dělat",
+    "items": [
+      "<strong>Pokyny</strong> jsou místo, odkud začíná každý běh. Napište, k čemu agent je, jak má pracovat a kdy se má zeptat. Ukládají se jako dokument agenta <code>AGENTS.md</code>.",
+      "<strong>Další možnosti</strong> pod pokyny obsahují <strong>Hlas a styl</strong>: jak agent mluví s lidmi (vyberte styl, třeba <strong>Stručný a přímý</strong>, a pak upravte znění) a jakým hlasem mluví při hovoru. Jeho pracovní styl je uložen v <code>personality.md</code>.",
+      "<strong>Jeho dokumenty</strong> jsou vlastní dokumentový prostor agenta. Dejte tam podklady, které si při práci přečte. Dokument lze sdílet užším okruhem než samotného agenta.",
+      "Nedávejte do pokynů ani do dokumentů žádná tajemství: kdokoli, kdo může číst dokumenty agenta, je přečte."
+    ]
+  },
+  "access": {
+    "title": "Výběr toho, co smí používat",
+    "intro": "Otevřete záložku <strong>Přístup</strong> agenta. Každý přepínač se uloží hned po stisknutí a přepínač celé části zapne nebo vypne celou část.",
+    "items": [
+      "<strong>Nástroje a aplikace</strong> – vlastní nástroje Nessie, například webové vyhledávání, dokumenty a úkoly, a aplikace, které váš tým připojil.",
+      "<strong>Cloudový prohlížeč</strong> – umožní agentovi používat weby v týmovém prohlížeči. Zapíná ho vlastník nebo správce organizace. Viz <browsers>agenti s prohlížečem</browsers>.",
+      "<strong>E-mail</strong> – dá agentovi vlastní e-mailovou adresu.",
+      "<strong>Počítače, aplikace a výzkum</strong> – na kterých počítačích smí pracovat, se vybírá v záložce <strong>Agenti</strong> u každého počítače, které připojené aplikace v části <strong>Agenti s přístupem</strong> u každé aplikace a výzkum na stránce výzkumné služby. Každý řádek tam odkazuje."
+    ],
+    "check": "<strong>Zkontrolujte přístup</strong> jednoduše vysvětlí, k čemu agent může přistupovat a proč.",
+    "protected": "Cloudový prohlížeč, projekty a další chráněné nástroje smí přidělit jen vlastník nebo správce organizace.",
+    "figureAlt": "Záložka Přístup agenta s přepínači pro jeho nástroje a připojené aplikace",
+    "figureCaption": "Přístup: každý přepínač se uloží hned po stisknutí."
+  },
+  "email": {
+    "title": "Vlastní e-mailová adresa",
+    "steps": [
+      "V záložce <strong>Přístup</strong> agenta přejděte na <strong>E-mail</strong>.",
+      "Zadejte <strong>Název před @</strong>. Nessie ukáže, zda je <strong>Volná</strong>, nebo <strong>Obsazená</strong>.",
+      "Zapněte <strong>Může psát e-maily, které odešlete vy</strong>, pokud má připravovat návrhy odpovědí. Každou z nich odešlete vy tlačítkem <strong>Odeslat</strong>.",
+      "Jeho poštu si přečtete přes <strong>Aktivita</strong> → <strong>Otevřete jeho poštu</strong>, nebo <strong>Otevřít doručenou poštu</strong>. Pošta přesunutá do složky <strong>Spam</strong> se po sedmi dnech smaže; <strong>Obnovit do doručené pošty</strong> ji vrátí zpět."
+    ],
+    "note": "E-mail závisí na tom, jak je vaše Nessie nastavená. Tam, kde není k dispozici, záložka uvádí <strong>E-mail zde zatím není dostupný.</strong>"
+  },
+  "phone": {
+    "title": "Jeho hlas v telefonu",
+    "text": "<strong>Nastavení</strong> → <strong>Hlas pro telefonní hovory</strong> určuje model a hlas, kterým agent mluví při telefonním hovoru. Samotná telefonní čísla týmu se nastavují v části Klienti; viz <crm>telefonní čísla a zákaznické kanály</crm>."
+  },
+  "model": {
+    "title": "Výběr modelu",
+    "steps": [
+      "Otevřete záložku <strong>Nastavení</strong> agenta a přejděte na <strong>Model</strong>.",
+      "V části <strong>Jak výkonný má být?</strong> vyberte úroveň. U každé je zhruba vidět, kolik odpovědí nebo delších úkolů vystačí určitý počet kreditů; výkonnější úroveň přemýšlí důkladněji a za stejnou práci stojí víc.",
+      "V části <strong>Další možnosti</strong> najdete přesný model, jeho <strong>Úsilí</strong> (jak důkladně model přemýšlí) a <strong>Pracovní kontext</strong>, díky kterému může agent při dlouhých úkolech sám rozhodnout, co si má pamatovat."
+    ],
+    "notes": [
+      "Které modely vaše organizace nabízí, se vybírá v části <strong>Správa</strong> → <strong>AI modely</strong>. Model, který nenajdete, tam nebyl zapnutý.",
+      "Chcete-li agenta provozovat na tarifu AI, který už platíte, propojte ho v části <strong>Propojené účty</strong>. Agent může také běžet na modelu ve vašem vlastním počítači; viz <computers>Nessie Computer</computers>.",
+      "Pokud model agenta už není dostupný, uvádí to jeho záložka O a agent nezačne žádnou novou práci, dokud nevyberete jiný."
+    ]
+  },
+  "sharing": {
+    "title": "Kdo ho smí používat a kdo ho smí měnit",
+    "items": [
+      "<strong>Soukromý</strong> – agenta vidíte a píšete mu jen vy a pracuje jen ve vaší soukromé konverzaci s ním.",
+      "<strong>Sdílený</strong> – agent může pracovat ve sdílených kanálech. Kdo ty kanály vidí, najde ho; kdo tam smí psát, může ho oslovit. Do kanálu ho přidáte v části <strong>Podrobnosti</strong> → <strong>Agenti</strong> daného kanálu.",
+      "Zda je agent soukromý, nebo sdílený, se určuje při vytvoření a později to nelze změnit."
+    ],
+    "ownershipIntro": "<strong>Nastavení</strong> → <strong>Vlastnictví</strong> říká, kdo agenta spravuje:",
+    "ownership": [
+      "<strong>Vlastníte vy</strong> – změnit ho můžete vy a také vlastníci a správci organizace.",
+      "<strong>Převést vlastnictví na tým</strong> – pak může jeho pokyny, model, nástroje a limity upravovat každý, kdo se k agentovi dostane přes kanál. Zobrazí se jako <strong>Ve vlastnictví týmu</strong>.",
+      "<strong>Převzít vlastnictví</strong> – vrátí agenta vlastněného týmem zase vám, takže ho mohou upravovat jen vy a vlastníci a správci organizace."
+    ],
+    "store": "Chcete-li dát kopii jiným týmům, publikujte agenta v <strong>Obchodě s agenty</strong> (<strong>Správa</strong> → <strong>Obchod s agenty</strong>). Publikováním vznikne připravená kopie: kdo ji nainstaluje, získá vlastního nezávislého agenta, a váš agent i jeho přístupy zůstávají vaše.",
+    "figureAlt": "Záložka Nastavení agenta: jeho název, krátký popis, úroveň modelu a hlas pro telefonní hovory",
+    "figureCaption": "Nastavení: kdo to je a co ho pohání."
+  },
+  "memories": {
+    "title": "Co si pamatuje",
+    "intro": "Agenti se učí při práci: jak chcete být oslovováni, kroky úlohy, kterou zvládli dobře, fakta o vaší práci. Záložka <strong>Vzpomínky</strong> ukazuje, co se agent naučil.",
+    "items": [
+      "<strong>Vaše</strong> obsahuje, jak s vámi má agent jednat a co se naučil s vámi. <strong>Sdílené s týmem</strong> obsahuje to, co si uchovává pro všechny.",
+      "Vyberte vzpomínku a uvidíte, kde se naučil. <strong>Opravit</strong> uloží vaši opravu jako koncept a dosud používaná verze se do té doby dál používá. <strong>Zapomenout</strong> ji odstraní pro všechny, pro které byla uložená.",
+      "Přepínač <strong>Uchovávat vzpomínky tohoto agenta</strong> zastaví jeho učení. Stávající vzpomínky zůstanou čitelné, takže je stále můžete nechat zapomenout."
+    ],
+    "note": "Vidíte jen vzpomínky z míst, která můžete otevřít. Vzpomínky potřebují službu pro paměť, kterou připojuje vlastník organizace.",
+    "figureAlt": "Záložka Vzpomínky agenta s otevřenou vzpomínkou vedle seznamu",
+    "figureCaption": "Vzpomínky: čtěte, opravujte nebo nechte zapomenout, co se agent naučil."
+  },
+  "specialists": {
+    "title": "Tým specialistů",
+    "intro": "Agent může předat části úkolu jiným agentům: výzkumníkovi, kontrolorovi, textaři. Každý specialista je běžný agent s vlastním modelem, pokyny a přístupem.",
+    "steps": [
+      "Otevřete záložku <strong>Podřízení agenti</strong> koordinujícího agenta.",
+      "Stiskněte <strong>Přidat specialistu</strong> a v části <strong>Vyberte agenta</strong> vyberte agenta.",
+      "V části <strong>Odpovědnost</strong> napište, kdy se tohoto specialisty ptát, co má vrátit a jak to koordinátor zkontroluje.",
+      "Stiskněte <strong>Přidat specialistu</strong>. Později můžete vypnout <strong>Dostupný pro delegování</strong>, aby mu práce přestala přibývat, nebo ho z týmu <strong>Odebrat</strong>."
+    ],
+    "notes": [
+      "Návrhář agentů s vámi může navrhnout celý tým ve své konverzaci a před uložením ukáže schéma.",
+      "Koordinátor nikdy nepůjčuje svůj vlastní přístup. Každý specialista pracuje se svým nastavením a s přístupem toho, kdo o práci požádal.",
+      "Pro jeden úkol může agent také spustit dočasného pomocníka. Pomocníci se zobrazují v části <strong>Aktivita</strong> → <strong>Pomocníci to začalo</strong> a nikdy se neukládají do týmu.",
+      "Když úloha běží, vyberte ji ve schématu a uvidíte její větve; <strong>Zastavit úlohu</strong> ji zastaví."
+    ],
+    "figureAlt": "Tým specialistů nakreslený jako schéma: koordinující agent s projektovým manažerem, výzkumníkem a kontrolorem",
+    "figureCaption": "Tým se před uložením zobrazuje jako schéma."
+  },
+  "delete": {
+    "title": "Smazání agenta",
+    "text": "<strong>Nastavení</strong> → <strong>Smazat tohoto agenta</strong> → <strong>Smazat agenta</strong>. Agent se odebere ze všech kanálů, jeho plány se smažou a každý probíhající běh se zruší. Jeho dosavadní práce zůstává v historii."
+  },
+  "words": {
+    "title": "Co znamenají jednotlivé pojmy",
+    "items": [
+      "<strong>Poskytuje Nessie</strong> – vestavěný agent. Jeho stránku si můžete přečíst, ale jeho nastavení se mění jen při aktualizaci Nessie.",
+      "<strong>Soukromý</strong> / <strong>Sdílený</strong> – kdo agenta vidí a může používat.",
+      "<strong>Vlastníte vy</strong> / <strong>Ve vlastnictví týmu</strong> – kdo ho může měnit.",
+      "<strong>Pomocník</strong> – dočasný agent, kterého jiný agent spustil pro část své práce.",
+      "<strong>Vyžaduje pozornost</strong> – v záložce O: něco agentovi brání pracovat tak, jak má, například model, který už se nenabízí, nebo plán, který se zastavil. Odkaz vede k řešení."
+    ]
+  },
+  "good": {
+    "title": "Dobré vědět",
+    "items": [
+      "Agent patří jednomu týmu. Ostatní týmy ve vaší organizaci ho, jeho konverzace ani dokumenty nikdy neuvidí.",
+      "Vaše soukromé agenty nevidí nikdo jiný, ani vlastníci a správci organizace.",
+      "Každý e-mail, který agent napíše, čeká, až člověk stiskne <strong>Odeslat</strong>.",
+      "Jak s agenty mluvit, řídit jejich práci a odpovídat na jejich otázky, najdete v části <conversations>práce s agentem</conversations>."
+    ]
+  }
+}

@@ -1,12 +1,12 @@
 {
-  "intro": "Wyzwalacz budzi agenta bez niczyjej prośby: w każdy dzień roboczy o dziewiątej, co piętnaście minut, gdy przyjdzie e-mail, gdy zgłoszenie trafi do kolumny albo gdy zostanie zapisany dokument. Agent wykonuje zadanie, publikuje to, co znalazł, tam gdzie wybrałeś, i milczy, gdy nie ma nic nowego.",
+  "intro": "Wyzwalacz budzi agenta bez niczyjej prośby: w każdy dzień roboczy o dziewiątej, co piętnaście minut, gdy przyjdzie e-mail, gdy zgłoszenie trafi do kolumny albo gdy zostanie zapisany dokument. Agent wykonuje zadanie, publikuje to, co znalazł, tam, gdzie wskażesz, i milczy, gdy nie ma nic nowego.",
   "where": {
     "title": "Gdzie to znaleźć",
     "items": [
       "<strong>Poproś w rozmowie.</strong> Powiedz agentowi, co ma robić i kiedy — „w każdy poniedziałek o 8:00 podsumuj zgłoszenia z zeszłego tygodnia” — a on sam zapisze harmonogram.",
       "Strona agenta → <strong>Schedule</strong> → <strong>New trigger</strong>: wszystko, co budzi tego agenta.",
       "<strong>Admin</strong> → <strong>Automations</strong> → <strong>Schedules and triggers</strong>: wszystkie wyzwalacze w zespole, z filtrami według agenta, projektu, typu i statusu.",
-      "Twoja rozmowa z <strong>Personal Assistant</strong> → <strong>Triggers</strong>: wyzwalacze, które ustawiłeś dla własnego asystenta. Widzisz je tylko ty.",
+      "Twoja rozmowa z <strong>Personal Assistant</strong> → <strong>Triggers</strong>: wyzwalacze ustawione dla własnego asystenta. Widzisz je tylko ty.",
       "Ustawienia kolumn tablicy projektu, folder dokumentów i ustawienia e-mail skrzynki pocztowej oferują wyzwalacze, które tam pasują: zmianę zgłoszenia, zmianę dokumentu i odebrany e-mail."
     ]
   },
@@ -50,7 +50,7 @@
     "items": [
       "Poproś dowolnego agenta, żeby coś zrobił później lub cyklicznie. Jeśli nie zna twojej strefy czasowej, zapyta o nią.",
       "Poproś, żeby w określonym czasie wysłał dokładnie podaną wiadomość — przypomnienie, notatkę dla zespołu — a zapisze ją słowo w słowo.",
-      "Zapytaj „co zaplanowałeś?”, żeby zobaczyć listę, i poproś o anulowanie jednego, żeby go zatrzymać. Pojawiają się też wśród jego wyzwalaczy."
+      "Zapytaj „co masz zaplanowane?”, żeby zobaczyć listę, i poproś o anulowanie jednego, żeby go zatrzymać. Pojawiają się też wśród jego wyzwalaczy."
     ]
   },
   "manage": {

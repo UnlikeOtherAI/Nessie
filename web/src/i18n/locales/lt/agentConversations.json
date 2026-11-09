@@ -1,0 +1,110 @@
+{
+  "intro": "Su agentu dirbate kaip su kolega: paprašote pokalbyje ar kanale, jis atlieka darbą ir ten pat atsako. Kol jis dirba, galite stebėti, pridėti, ką jis turėtų žinoti, arba jį sustabdyti. Kai jam reikia sprendimo, jis paklausia jūsų kortele.",
+  "where": {
+    "title": "Kur tai rasti",
+    "items": [
+      "<strong>Personal Assistant</strong> kairiajame meniu – tai jūsų paties asistento pokalbis.",
+      "Kiekvieno agento, su kuriuo kalbatės, pokalbiai yra po jo vardu meniu. <strong>New conversation</strong> pradeda kitą pokalbį.",
+      "Agento puslapyje – <strong>Open conversation</strong>.",
+      "Kanale įveskite <strong>@</strong> ir agento vardą."
+    ]
+  },
+  "start": {
+    "title": "Pokalbio pradžia",
+    "steps": [
+      "Atidarykite agentą iš meniu arba jo puslapyje paspauskite <strong>Open conversation</strong>.",
+      "Pasirinkite ankstesnį pokalbį arba paspauskite <strong>New conversation</strong>. Kiekvienas pokalbis turi savo kontekstą, todėl naują temą geriausia pradėti iš naujo.",
+      "Parašykite, ko reikia, kaip rašytumėte kolegai, ir, jei padeda, pridėkite failų. Tuščiame pokalbyje <strong>Try asking</strong> pasiūlo keletą idėjų.",
+      "Agentas atsako pokalbyje. Jo būsena rodoma sąraše prie kiekvieno pokalbio."
+    ]
+  },
+  "channels": {
+    "title": "Agentai kanale",
+    "items": [
+      "Bendrą agentą pridėkite prie kanalo per kanalo <strong>Details</strong> → <strong>Agents</strong>. Privatūs agentai dirba tik savo savininko privačiame pokalbyje.",
+      "Pažymėkite agentą su <strong>@</strong>, kad ko nors paklaustumėte. Kanale su kitais žmonėmis jis atsako atsakymų gijoje po jūsų žinute, kad pagrindinis pokalbis išliktų skaitomas; pokalbyje tik su jumis jis atsako pagrindiniame pokalbyje.",
+      "Kol jis dirba pagal žinutę, ji pažymima 👀 reakcija.",
+      "Be pažymėjimo Jev, Nessie sprendimų modelis, nusprendžia, ar žinutei apskritai reikia agento. <strong>Details</strong> → <strong>How agents respond</strong> nustato tuos pasirinkimus kanalui: kokias reakcijas agentai gali naudoti ir kurie sprendimai veda į tolesnį darbą."
+    ]
+  },
+  "watch": {
+    "title": "Stebėkite, kaip jis dirba",
+    "text": "Kol agentas dirba, pokalbio gale esantis debesėlis rodo jo vardą ir naujausią mintį. Pasirinkite jį, kad atsivertų mąstymo eiga: kiekvienas žingsnis, įrankis ir rezultatas iki šiol. Agento puslapis tą patį rodo skiltyje <strong>Activity</strong> → <strong>Right now</strong>.",
+    "figureAlt": "Du dirbantys agentai: kiekviename debesėlyje rodomas agento vardas, naujausia mintis ir pauzės bei sustabdymo mygtukai",
+    "figureCaption": "Dirbančio agento debesėlis su pauze ir sustabdymu."
+  },
+  "steer": {
+    "title": "Pakeiskite kryptį jam dirbant",
+    "steps": [
+      "Rašykite pokalbyje, kol agentas dar dirba. Žinutės laukelyje rodoma <strong>it reads this at its next step</strong>.",
+      "Išsiųskite. Agentas jūsų žinutę pasiima prieš kitą žingsnį ir prisitaiko neprasidėdamas iš naujo.",
+      "Jei norite ką nors pasakyti tik agentui, parašykite jo mąstymo eigoje. Ta žinutė <strong>kept in its thought process</strong> ir nepaskelbiama pokalbyje, o jūs matote, kur agentas ją perskaitė."
+    ],
+    "notes": [
+      "Kai agentas vykdymo viduryje žinutės priimti negali, laukelyje rodoma <strong>it will see this after it finishes</strong>.",
+      "Jei vykdymas baigiasi, kol agentas neperskaitė žinutės iš mąstymo eigos, ji pažymima <strong>didn’t read this</strong>. Jei dar svarbu, išsiųskite iš naujo."
+    ]
+  },
+  "stop": {
+    "title": "Vykdymo sustabdymas",
+    "steps": [
+      "Paspauskite sustabdymo mygtuką ant agento debesėlio pokalbyje ar atsakymų gijoje arba prie jo būsenos agento puslapyje. Debesėlyje yra ir pauzės mygtukas.",
+      "Rodoma <strong>Stopping…</strong>, kol agentas baigia dabartinį žingsnį. Jis sustoja saugiame taške, o ne veiksmo viduryje.",
+      "Tai, ką jis jau padarė, lieka pokalbyje. Kai sustabdyto ar pristabdyto vykdymo pranešime siūloma <strong>Continue</strong>, agentas tęsia nuo vietos, kurioje sustojo."
+    ],
+    "document": "Kai agentas dokumentą rašo tiesiogiai, dokumentas turi savo <strong>Stop</strong>: <strong>Stop — nothing is saved</strong>. <strong>Hide</strong> leidžia jam toliau rašyti fone."
+  },
+  "approvals": {
+    "title": "Atsakykite į jo klausimus",
+    "intro": "Prieš veiksmą, kuriam reikia žmogaus, agentas sustoja ir pokalbyje, kuriame dirba, paskelbia kortelę. Kortelė nurodo, ką jis nori daryti ir kodėl.",
+    "steps": [
+      "Perskaitykite kortelę. <strong>Show the details</strong> atveria visą laišką, komentarą ar pakeitimą, kurį jis nori atlikti.",
+      "Paspauskite <strong>Approve</strong> arba el. laiškui <strong>Send</strong>, kad leistumėte jam tęsti. Agentas tęsia nuo vietos, kurioje sustojo.",
+      "Paspauskite <strong>Cancel</strong>, kad atsisakytumėte. Agentas to veiksmo neatlieka."
+    ],
+    "notes": [
+      "Į kiekvieną kortelę atsakoma vieną kartą. Kortelė, į kurią niekas neatsako, nustoja galioti, ir nieko nevyksta.",
+      "Kai kurios kortelės siūlo daugiau nei vieną atsakymą. Pavyzdžiui, Agent Designer pasiūlymas turi <strong>Accept</strong>, <strong>Edit</strong> ir <strong>Decline</strong>.",
+      "Jei turite patvirtinti jūs, bet to pokalbio nematote, kortelė atkeliauja ir į jūsų pokalbį su Personal Assistant.",
+      "El. laiškams iš jūsų paties Gmail <strong>Approve, and don’t ask again</strong> arba <strong>Stop asking before sending email</strong> (<strong>for today</strong>, <strong>for 30 days</strong> arba <strong>until I turn it off</strong>) išsaugo taisyklę. Ją galite atšaukti skiltyje <strong>Connected accounts</strong>. Ji niekada netaikoma tvarkaraščiui ar automatizavimui.",
+      "Atskiro patvirtinimų sąrašo nėra. Jie visada yra pokalbyje, iš kurio atėjo."
+    ],
+    "figureAlt": "Agent Designer kortelė, siūlanti pardavimų agentą, su Accept, Edit ir Decline",
+    "figureCaption": "Kortelė – tai klausimas ir atsakymas vienoje vietoje."
+  },
+  "cards": {
+    "title": "Kortelės ir saugus įvedimas",
+    "items": [
+      "Agentai kortelėmis naudojasi visam, ką turėtumėte nuspręsti ar užpildyti: el. laiško juodraščiui išsiųsti, pasirinkimui tarp variantų, planui patvirtinti.",
+      "Paspaudus kortelės mygtuką į pokalbį įrašoma įprasta žinutė nuo jūsų, todėl visi mato, kas buvo nuspręsta ir kas tai nusprendė.",
+      "Kai svetainei ar paslaugai reikia slaptažodžio ar kodo, agentas paskelbia saugaus įvedimo kortelę. Tai, ką įvedate, keliauja tiesiai ten, kur reikia; agentas to niekada nemato, ir tai niekada neatsiranda pokalbyje."
+    ]
+  },
+  "failures": {
+    "title": "Kai kas nors nepavyksta",
+    "items": [
+      "Jei vykdymas nepavyksta, agentas pokalbyje žodžiais paaiškina, kodėl: modelis užimtas, reikia atnaujinti prisijungimo duomenis, pokalbis per ilgas jo modeliui.",
+      "Agento puslapis juos išvardija skiltyje <strong>Activity</strong> → <strong>Runs that failed</strong>.",
+      "Dauguma gedimų nurodo, kas gali juos ištaisyti. Paprašykite iš naujo, kai bus sutvarkyta."
+    ]
+  },
+  "words": {
+    "title": "Ką reiškia šie žodžiai",
+    "items": [
+      "<strong>Running</strong> — agentas dirba dabar.",
+      "<strong>Queued</strong> — pradės, kai tik galės.",
+      "<strong>Waiting for approval</strong> — paskelbė kortelę ir laukia žmogaus.",
+      "<strong>Needs a reply</strong> — uždavė jums klausimą.",
+      "<strong>Done</strong>, <strong>Failed</strong>, <strong>Cancelled</strong> — kaip baigėsi paskutinis vykdymas."
+    ]
+  },
+  "good": {
+    "title": "Verta žinoti",
+    "items": [
+      "Jūsų pokalbis su Personal Assistant arba su integruotu agentu yra tik jūsų, ir jame agentas dirba su jūsų teisėmis.",
+      "Agentai atsako tokio ilgio, kokio atsakytų kolega. Paprašykite daugiau detalių, ir jie jų pateiks.",
+      "Agentas gali suplanuoti darbą vėlesniam laikui, jei to paprašysite; žr. <automations>trigerius ir automatizavimą</automations>.",
+      "Kaip nustatyti agentą, jo įrankius ir modelį, žr. <agents>agentus</agents>."
+    ]
+  }
+}

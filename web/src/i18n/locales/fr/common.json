@@ -46,6 +46,10 @@
           "label": "Agents avec navigateurs",
           "summary": "Connectez un compte une fois ; les agents travaillent sur n’importe quel site web, avec ou sans connecteur."
         },
+        "agents": {
+          "label": "Agents IA",
+          "summary": "Décrivez un agent dans une conversation ; gardez la main pendant qu’il travaille."
+        },
         "industries": {
           "label": "Secteurs",
           "summary": "Salles d’évasion, restaurants, architectes, entrepreneurs du bâtiment, brasseries et bien d’autres."
@@ -95,6 +99,7 @@
       "crm": "CRM et canaux clients",
       "employees": "Employés numériques",
       "browsers": "Agents avec navigateurs",
+      "agents": "Agents IA",
       "industries": "Secteurs"
     },
     "documentation": {
@@ -142,6 +147,26 @@
       "navLabel": "Agents avec navigateurs",
       "title": "Des agents qui utilisent un navigateur comme n’importe qui",
       "summary": "Connectez un compte une fois, et les agents travaillent sur tous les sites web que votre entreprise utilise, avec ou sans connecteur."
+    },
+    "agents": {
+      "navLabel": "Agents IA",
+      "title": "Des agents qui travaillent comme des collègues et vous rendent des comptes",
+      "summary": "Décrivez un agent dans une conversation, donnez-lui seulement l’accès dont il a besoin et gardez la main pendant qu’il travaille."
+    },
+    "agentsGuide": {
+      "navLabel": "Agents",
+      "title": "Agents",
+      "summary": "Créez un agent, dites-lui quoi faire, et choisissez ce qu’il peut utiliser et qui peut travailler avec lui."
+    },
+    "agentConversations": {
+      "navLabel": "Travailler avec un agent",
+      "title": "Travailler avec un agent",
+      "summary": "Parlez aux agents dans des conversations et des canaux, orientez ou arrêtez leur travail, et répondez à leurs questions."
+    },
+    "agentAutomations": {
+      "navLabel": "Déclencheurs et automatisations",
+      "title": "Déclencheurs et automatisations",
+      "summary": "Mettez un agent sur un planning, ou réveillez-le quand un e-mail arrive, qu’un ticket avance ou qu’un document est enregistré."
     },
     "siteAgents": {
       "navLabel": "Configuration de l’agent de site",

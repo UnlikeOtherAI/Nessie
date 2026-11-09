@@ -46,6 +46,10 @@
           "label": "Agenter med webbläsare",
           "summary": "Logga in på ett konto en gång; agenterna arbetar på vilken webbplats som helst, med eller utan koppling."
         },
+        "agents": {
+          "label": "AI-agenter",
+          "summary": "Beskriv en agent i en konversation och behåll kontrollen medan den arbetar."
+        },
         "industries": {
           "label": "Branscher",
           "summary": "Escape rooms, restauranger, arkitekter, byggare, bryggerier och fler."
@@ -95,6 +99,7 @@
       "crm": "CRM och kundkanaler",
       "employees": "Digitala medarbetare",
       "browsers": "Agenter med webbläsare",
+      "agents": "AI-agenter",
       "industries": "Branscher"
     },
     "documentation": {
@@ -142,6 +147,26 @@
       "navLabel": "Agenter med webbläsare",
       "title": "Agenter som använder en webbläsare som alla andra",
       "summary": "Logga in på ett konto en gång, så arbetar agenterna på vilken webbplats ditt företag använder, med eller utan koppling."
+    },
+    "agents": {
+      "navLabel": "AI-agenter",
+      "title": "Agenter som arbetar som kollegor och svarar inför dig",
+      "summary": "Beskriv en agent i en konversation, ge den bara den åtkomst den behöver och behåll kontrollen medan den arbetar."
+    },
+    "agentsGuide": {
+      "navLabel": "Agenter",
+      "title": "Agenter",
+      "summary": "Skapa en agent, berätta vad den ska göra och välj vad den får använda och vem som får arbeta med den."
+    },
+    "agentConversations": {
+      "navLabel": "Att arbeta med en agent",
+      "title": "Att arbeta med en agent",
+      "summary": "Prata med agenter i konversationer och kanaler, styr eller stoppa deras arbete och svara på det de frågar."
+    },
+    "agentAutomations": {
+      "navLabel": "Triggers och automationer",
+      "title": "Triggers och automationer",
+      "summary": "Sätt en agent på ett schema, eller väck den när ett mejl kommer in, ett ärende flyttas eller ett dokument sparas."
     },
     "siteAgents": {
       "navLabel": "Installation av webbplatsagent",

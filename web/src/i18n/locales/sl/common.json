@@ -46,6 +46,10 @@
           "label": "Agenti z brskalnikom",
           "summary": "Račun enkrat prijavite, agenti pa delajo v vsakem spletnem mestu, s povezavo ali brez nje."
         },
+        "agents": {
+          "label": "AI agenti",
+          "summary": "Agenta opišite v pogovoru; ostanite na čelu, medtem ko dela."
+        },
         "industries": {
           "label": "Panoge",
           "summary": "Sobe za pobeg, restavracije, arhitekti, gradbeniki, pivovarne in še več."
@@ -95,6 +99,7 @@
       "crm": "CRM in komunikacijski kanali",
       "employees": "Digitalni zaposleni",
       "browsers": "Agenti z brskalnikom",
+      "agents": "AI agenti",
       "industries": "Panoge"
     },
     "documentation": {
@@ -142,6 +147,26 @@
       "navLabel": "Agenti z brskalnikom",
       "title": "Agenti, ki brskalnik uporabljajo kot vsak drug",
       "summary": "Račun enkrat prijavite, agenti pa delajo v vsakem spletnem mestu, ki ga vaše podjetje uporablja, s povezavo ali brez nje."
+    },
+    "agents": {
+      "navLabel": "AI agenti",
+      "title": "Agenti, ki delajo kot kolegi in odgovarjajo vam",
+      "summary": "Agenta opišite v pogovoru, dajte mu samo dostop, ki ga potrebuje, in ostanite na čelu, medtem ko dela."
+    },
+    "agentsGuide": {
+      "navLabel": "Agenti",
+      "title": "Agenti",
+      "summary": "Ustvarite agenta, povejte mu, kaj naj dela, in izberite, kaj lahko uporablja in kdo lahko dela z njim."
+    },
+    "agentConversations": {
+      "navLabel": "Delo z agentom",
+      "title": "Delo z agentom",
+      "summary": "Govorite z agenti v pogovorih in kanalih, usmerjajte ali ustavljajte njihovo delo in odgovarjajte na njihova vprašanja."
+    },
+    "agentAutomations": {
+      "navLabel": "Sprožilci in avtomatizacije",
+      "title": "Sprožilci in avtomatizacije",
+      "summary": "Agenta postavite na urnik ali ga zbudite, ko pride e-pošta, se premakne tiket ali shrani dokument."
     },
     "siteAgents": {
       "navLabel": "Namestitev spletnega agenta",

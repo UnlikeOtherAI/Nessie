@@ -1,0 +1,194 @@
+{
+  "intro": "Një agjent është një koleg me AI me emër, udhëzime, një model dhe mjetet që i lejoni. Ju vendosni çfarë bën, çfarë mund të përdorë dhe kush mund të punojë me të. Pastaj ai punon në bisedat, kanalet dhe projektet tuaja dhe pyet një njeri përpara çdo hapi që e kërkon.",
+  "where": {
+    "title": "Ku ta gjeni",
+    "items": [
+      "<strong>Admin</strong> në shiritin e majtë → <strong>Agents</strong>. Lista ka tri skeda: <strong>Mine</strong>, <strong>Shared</strong> dhe <strong>Built-in</strong>.",
+      "<strong>New agent</strong> në krye të listës, ose menyja <strong>Create</strong> → <strong>Agent</strong>, nis një agjent të ri.",
+      "Zgjidhni një agjent në listë për të hapur faqen e tij. <strong>Open conversation</strong> në atë faqe hap një bisedë me të."
+    ]
+  },
+  "kinds": {
+    "title": "Tri llojet e agjentëve",
+    "items": [
+      "<strong>Asistenti juaj personal.</strong> E ka çdokush. Biseda e tij është private, vetëm për ju, dhe aty ai punon me lejet tuaja: dokumentet, llogaritë dhe projektet tuaja.",
+      "<strong>Agjentët e integruar.</strong> Shënohen <strong>Provided by Nessie</strong> dhe janë të njëjtë në çdo ekip. Secili ka me ju një bisedë private, punon aty me lejet tuaja dhe ndryshon vetëm kur përditësohet Nessie.",
+      "<strong>Agjentët tuaj.</strong> Ata që krijon ekipi juaj. Një agjent privat shfaqet te <strong>Mine</strong>, një i ndarë te <strong>Shared</strong>."
+    ],
+    "builtInIntro": "Agjentët e integruar janë:",
+    "builtIn": [
+      "<strong>Agent Designer</strong> — së bashku me ju projekton dhe konfiguron agjentë dhe ekipe agjentësh.",
+      "<strong>Delivery Manager</strong> — e çon një rezultat të kërkuar përmes planifikimit, punës së specialistëve, kontrollit dhe dorëzimit.",
+      "<strong>Project Manager</strong> — organizon tabelat e projekteve dhe vendos cilët agjentë punojnë në tiketa dhe si.",
+      "<strong>Dashboard Designer</strong> — ndërton panele nga të dhënat tuaja.",
+      "<strong>CFO</strong> — rindërton dhe mban librat e një kompanie nga regjistrimet e saj të vërteta, si drafte ose plotësisht.",
+      "<strong>Wireframe Designer</strong> — redakton wireframe-e që mund të klikohen."
+    ]
+  },
+  "designer": {
+    "title": "Krijoni një agjent me Agent Designer",
+    "intro": "Mënyra më e shpejtë është ta përshkruani agjentin dhe t’ia lini Agent Designer ta konfigurojë.",
+    "steps": [
+      "Hapni <strong>Admin</strong> → <strong>Agents</strong> → <strong>New agent</strong>. Skeda <strong>Create</strong> është e hapur.",
+      "Në bisedë, përshkruajeni agjentin me fjalët tuaja: për çfarë shërben, me kë punon dhe çfarë nuk duhet të bëjë kurrë.",
+      "Agent Designer pyet çfarë i mungon ende dhe plotëson <strong>Draft</strong> pranë bisedës: emrin, rolin, udhëzimet, modelin, qasjen në web dhe kush mund ta përdorë.",
+      "Ndryshoni çdo gjë në draft me <strong>Edit details</strong>, ose vazhdoni të flisni. <strong>Start over</strong> e pastron.",
+      "Shtypni <strong>Create agent</strong>. Hapet faqja e tij dhe agjenti është gati për punë."
+    ],
+    "continue": "<strong>Continue in chat</strong> e kalon bisedën në bisedën tuaj me Agent Designer, me draftin të bartur. Aty ai mund të konfigurojë edhe disa agjentë që punojnë bashkë dhe t’ju tregojë planin përpara se të ruhet diçka.",
+    "figureAlt": "New agent te skeda Create: biseda e Agent Designer nga njëra anë dhe agjenti draft nga tjetra",
+    "figureCaption": "New agent → Create. Drafti plotësohet ndërsa e përshkruani agjentin.",
+    "phoneAlt": "New agent në telefon, me bisedën e Agent Designer"
+  },
+  "advanced": {
+    "title": "Caktoni vetë çdo opsion",
+    "steps": [
+      "Hapni <strong>New agent</strong> dhe zgjidhni skedën <strong>Advanced</strong>.",
+      "Te <strong>Identity</strong>, jepini një <strong>Name</strong> dhe një <strong>Short description</strong>, që shfaqet pranë emrit të tij.",
+      "Te <strong>What it does</strong>, shkruani <strong>Instructions</strong>: për çfarë shërben dhe si duhet të veprojë.",
+      "Te <strong>Model</strong>, zgjidhni sa i aftë duhet të jetë.",
+      "Te <strong>Access</strong>, ndizni <strong>Shared with the team</strong> për një agjent që ekipi juaj mund ta përdorë në kanale, ose lëreni të fikur që ta përdorni vetëm ju.",
+      "Te <strong>Tools and apps</strong>, fikni çdo gjë që nuk duhet të përdorë, pastaj shtypni <strong>Create agent</strong>."
+    ],
+    "note": "Mjetet e integruara nisin të ndezura derisa t’i fikni; aplikacionet e lidhura dhe mjetet e mbrojtura nisin të fikura."
+  },
+  "page": {
+    "title": "Faqja e agjentit",
+    "intro": "Gjithçka për një agjent është në faqen e tij, në skeda. Kush e administron agjentin redakton drejtpërdrejt dhe çdo ndryshim ruhet menjëherë; të tjerët i shohin të njëjtat skeda vetëm për lexim.",
+    "items": [
+      "<strong>About</strong> — çfarë është, ku punon, kush e administron dhe çdo gjë që kërkon vëmendje.",
+      "<strong>Instructions</strong> — udhëzimet e tij, mënyra si flet me njerëzit, listat e tij kontrolli dhe dokumentet.",
+      "<strong>Memories</strong> — çfarë ka mësuar, që mund ta korrigjoni ose ta harrojë.",
+      "<strong>Skills</strong> — aftësitë që udhëheqin punën e tij.",
+      "<strong>Access</strong> — mjetet, aplikacionet, shfletuesi dhe adresa e emailit që mund të përdorë.",
+      "<strong>To-dos</strong> — listat e ripërdorshme të kontrollit që ai ndjek, kur detyrat janë të ndezura.",
+      "<strong>Sub-agents</strong> — specialistët të cilëve mund t’u japë punë.",
+      "<strong>Schedule</strong> — gjithçka që e zgjon vetvetiu. Shihni <automations>shkaktarët dhe automatizimet</automations>.",
+      "<strong>Activity</strong> — bisedat e tij, çfarë bën pikërisht tani, ekzekutimet e dështuara dhe kutia e tij postare.",
+      "<strong>Settings</strong> — emri, modeli, zëri në telefon, pronësia dhe fshirja."
+    ],
+    "header": "Në krye të faqes, <strong>Open conversation</strong> flet me agjentin dhe <strong>Publish to the Agent Store</strong> u ofron të tjerëve një kopje të tij. Te një agjent që nuk mund ta ndryshoni, <strong>Create a copy you own</strong> bën kopjen tuaj për ta përshtatur.",
+    "figureAlt": "Faqja e një agjenti te skeda About, me rreshtin e skedave nga About te Settings",
+    "figureCaption": "Faqja e një agjenti. Çdo skedë është një pjesë e konfigurimit të tij."
+  },
+  "instructions": {
+    "title": "Tregojini çfarë të bëjë",
+    "items": [
+      "<strong>Instructions</strong> janë pika e nisjes e çdo ekzekutimi. Thoni për çfarë shërben agjenti, si duhet të punojë dhe kur duhet të pyesë. Ruhen si dokumenti i agjentit <code>AGENTS.md</code>.",
+      "<strong>More options</strong> poshtë udhëzimeve përmban <strong>Voice and manner</strong>: si u flet agjenti njerëzve (zgjidhni një stil si <strong>Brief and direct</strong>, pastaj redaktoni formulimin) dhe zërin me të cilin flet në një telefonatë. Stili i tij i punës ruhet te <code>personality.md</code>.",
+      "<strong>Its documents</strong> është hapësira e dokumenteve e vetë agjentit. Vendosni aty material referimi dhe ai e lexon kur punon. Një dokument mund të ndahet më ngushtë se vetë agjenti.",
+      "Mos vendosni sekrete në udhëzime dhe dokumente: kushdo që mund të lexojë dokumentet e agjentit mund t’i lexojë edhe ato."
+    ]
+  },
+  "access": {
+    "title": "Zgjidhni çfarë mund të përdorë",
+    "intro": "Hapni skedën <strong>Access</strong> të agjentit. Çdo çelës ruhet sapo ta shtypni dhe çelësi i vetë një seksioni e ndez ose e fik gjithë seksionin.",
+    "items": [
+      "<strong>Tools and apps</strong> — mjetet e vetë Nessie, si kërkimi në web, dokumentet dhe tiketat, dhe aplikacionet që ka lidhur ekipi juaj.",
+      "<strong>Cloud browser</strong> — i lejon agjentit të përdorë faqe interneti në shfletuesin e ekipit. E ndez një pronar ose administrator i organizatës. Shihni <browsers>agjentët me shfletues</browsers>.",
+      "<strong>Email</strong> — i jep agjentit një adresë emaili të vetën.",
+      "<strong>Computers, apps and research</strong> — në cilët kompjutera mund të punojë zgjidhet te skeda <strong>Agents</strong> e çdo kompjuteri, cilat aplikacione të lidhura te <strong>Agents with access</strong> i çdo aplikacioni, dhe kërkimi te faqja e shërbimit të kërkimit. Çdo rresht çon aty."
+    ],
+    "check": "<strong>Check access</strong> shpjegon me fjalë të thjeshta çfarë mund të arrijë agjenti dhe pse.",
+    "protected": "Cloud browser, projektet dhe mjetet e tjera të mbrojtura i jep vetëm një pronar ose administrator i organizatës.",
+    "figureAlt": "Skeda Access e një agjenti, me çelësa për mjetet dhe aplikacionet e lidhura",
+    "figureCaption": "Access: çdo çelës ruhet kur e shtypni."
+  },
+  "email": {
+    "title": "Jepini një adresë emaili",
+    "steps": [
+      "Te skeda <strong>Access</strong> e agjentit, shkoni te <strong>Email</strong>.",
+      "Shkruani <strong>Name before the @</strong>. Nessie thotë nëse është <strong>Available</strong> apo <strong>Taken</strong>.",
+      "Ndizni <strong>Can write emails for you to send</strong> nëse duhet të hartojë përgjigje. Ju shtypni <strong>Send</strong> për secilën.",
+      "Lexojeni postën e tij nga <strong>Activity</strong> → <strong>Open its mail</strong> ose <strong>Open inbox</strong>. Posta e zhvendosur te <strong>Spam</strong> fshihet pas shtatë ditësh; <strong>Restore to Inbox</strong> e kthen një mesazh."
+    ],
+    "note": "Emaili varet nga mënyra si është konfiguruar Nessie juaj. Aty ku nuk ofrohet, skeda thotë <strong>Email is not available here yet.</strong>"
+  },
+  "phone": {
+    "title": "Zëri i tij në telefon",
+    "text": "<strong>Settings</strong> → <strong>Telephone voice</strong> zgjedh modelin dhe zërin me të cilin flet agjenti në një telefonatë. Numrat e telefonit të ekipit konfigurohen te Clients; shihni <crm>numrat e telefonit dhe kanalet e klientëve</crm>."
+  },
+  "model": {
+    "title": "Zgjidhni modelin e tij",
+    "steps": [
+      "Hapni skedën <strong>Settings</strong> të agjentit dhe shkoni te <strong>Model</strong>.",
+      "Nën <strong>How capable should it be?</strong>, zgjidhni një nivel. Secili tregon afërsisht sa përgjigje ose detyra më të gjata blen një numër kreditesh; një nivel më i aftë mendon më shumë dhe kushton më shumë për të njëjtën punë.",
+      "Hapni <strong>More options</strong> për modelin e saktë, <strong>Effort</strong> (sa fort mendon modeli) dhe <strong>Working context</strong>, që mund ta lejojë agjentin të vendosë çfarë të mbajë mend në detyra të gjata."
+    ],
+    "notes": [
+      "Cilat modele ofron organizata juaj zgjidhet te <strong>Admin</strong> → <strong>AI models</strong>. Një model që nuk e gjeni nuk është ndezur aty.",
+      "Për ta ekzekutuar një agjent në një plan AI që e paguani tashmë, lidheni te <strong>Connected accounts</strong>. Një agjent mund të punojë edhe në një model në kompjuterin tuaj; shihni <computers>Nessie Computer</computers>.",
+      "Nëse modeli i një agjenti nuk është më i disponueshëm, skeda About e tij e thotë këtë dhe ai nuk nis punë të re derisa të zgjidhni një tjetër."
+    ]
+  },
+  "sharing": {
+    "title": "Kush mund ta përdorë dhe kush mund ta ndryshojë",
+    "items": [
+      "<strong>Private</strong> — vetëm ju mund ta shihni agjentin dhe t’i shkruani, dhe ai punon vetëm në bisedën tuaj private me të.",
+      "<strong>Shared</strong> — agjenti mund të punojë në kanale të përbashkëta. Njerëzit që i shohin ato kanale mund ta gjejnë; ata që mund të shkruajnë aty mund t’i drejtohen. Shtojeni në një kanal nga <strong>Details</strong> → <strong>Agents</strong> i kanalit.",
+      "Nëse një agjent është privat apo i ndarë zgjidhet kur krijohet dhe nuk ndryshohet më pas."
+    ],
+    "ownershipIntro": "<strong>Settings</strong> → <strong>Ownership</strong> tregon kush e administron agjentin:",
+    "ownership": [
+      "<strong>Owned by you</strong> — mund ta ndryshoni ju, si dhe pronarët dhe administratorët e organizatës.",
+      "<strong>Transfer ownership to team</strong> — atëherë kushdo që e arrin agjentin përmes një kanali mund të redaktojë udhëzimet, modelin, mjetet dhe kufijtë e tij. Shfaqet si <strong>Team-owned</strong>.",
+      "<strong>Take ownership</strong> — e kthen një agjent të ekipit përsëri tuajin, kështu që mund ta redaktoni vetëm ju dhe pronarët e administratorët e organizatës."
+    ],
+    "store": "Për t’u dhënë ekipeve të tjera një kopje, botojeni te <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). Botimi bën një kopje të përgatitur: kush e instalon merr një agjent të pavarur të vetin, ndërsa agjenti juaj dhe qasja e tij mbeten tuaja.",
+    "figureAlt": "Skeda Settings e një agjenti: emri, përshkrimi i shkurtër, niveli i modelit dhe zëri në telefon",
+    "figureCaption": "Settings: kush është dhe çfarë e drejton."
+  },
+  "memories": {
+    "title": "Çfarë mban mend",
+    "intro": "Agjentët mësojnë ndërsa punojnë: si ju pëlqen t’ju drejtohen, hapat e një pune që e bënë mirë, fakte për punën tuaj. Skeda <strong>Memories</strong> tregon çfarë ka mësuar një agjent.",
+    "items": [
+      "<strong>Yours</strong> përmban si ju pëlqen të trajtoheni dhe çfarë mësoi agjenti me ju. <strong>Shared with the team</strong> përmban çfarë mban për të gjithë.",
+      "Zgjidhni një kujtim për të parë ku është mësuar. <strong>Correct</strong> e ruan korrigjimin tuaj si draft dhe versioni në përdorim mbetet në fuqi deri atëherë. <strong>Forget</strong> e heq për të gjithë ata për të cilët mbahej.",
+      "Çelësi <strong>Keep memories for this agent</strong> ndalon mësimin. Kujtimet ekzistuese mbeten të lexueshme, kështu që mund t’i harroni prapë."
+    ],
+    "note": "Shihni vetëm kujtimet e mësuara në vende që mund t’i hapni. Kujtimet kërkojnë shërbimin e kujtesës, që e lidh një pronar i organizatës.",
+    "figureAlt": "Skeda Memories e një agjenti, me një kujtim të hapur pranë listës",
+    "figureCaption": "Memories: lexoni, korrigjoni ose harroni çfarë ka mësuar agjenti."
+  },
+  "specialists": {
+    "title": "Jepini një ekip specialistësh",
+    "intro": "Një agjent mund t’u japë pjesë të punës agjentëve të tjerë: një studiuesi, një rishikuesi, një shkruesi. Çdo specialist është një agjent i zakonshëm me modelin, udhëzimet dhe qasjen e vet.",
+    "steps": [
+      "Hapni skedën <strong>Sub-agents</strong> të agjentit koordinues.",
+      "Shtypni <strong>Add specialist</strong> dhe zgjidhni agjentin nën <strong>Choose an agent</strong>.",
+      "Nën <strong>Responsibility</strong>, thoni kur t’i drejtohet këtij specialisti, çfarë duhet të kthejë dhe si e kontrollon koordinuesi.",
+      "Shtypni <strong>Add specialist</strong>. Më vonë, fikni <strong>Available for delegation</strong> që të mos i jepet më punë, ose hiqeni nga ekipi me <strong>Remove</strong>."
+    ],
+    "notes": [
+      "Agent Designer mund ta projektojë me ju gjithë ekipin në bisedën e tij dhe e tregon diagramin përpara se ta ruajë.",
+      "Një koordinues nuk huazon kurrë qasjen e vet. Çdo specialist punon me konfigurimin e vet dhe me qasjen e personit që kërkoi.",
+      "Për një punë të vetme, një agjent mund të nisë edhe një ndihmës të përkohshëm. Ndihmësit shfaqen te <strong>Activity</strong> → <strong>Helpers it started</strong> dhe nuk ruhen kurrë në ekip.",
+      "Kur një punë po ekzekutohet, zgjidhni atë në diagram për të parë degët e saj; <strong>Stop job</strong> e ndalon."
+    ],
+    "figureAlt": "Një ekip specialistësh i vizatuar si diagram: një agjent koordinues me një menaxher projekti, një studiues dhe një rishikues",
+    "figureCaption": "Një ekip shfaqet si diagram përpara se të ruhet."
+  },
+  "delete": {
+    "title": "Fshini një agjent",
+    "text": "<strong>Settings</strong> → <strong>Delete this agent</strong> → <strong>Delete agent</strong>. Hiqet nga çdo kanal, orarët e tij fshihen dhe çdo ekzekutim në vazhdim anulohet. Puna e tij e kaluar mbetet në regjistër."
+  },
+  "words": {
+    "title": "Çfarë kuptojnë fjalët",
+    "items": [
+      "<strong>Provided by Nessie</strong> — një agjent i integruar. Faqen e tij mund ta lexoni, por konfigurimi i tij ndryshon vetëm kur përditësohet Nessie.",
+      "<strong>Private</strong> / <strong>Shared</strong> — kush mund ta shohë dhe ta përdorë agjentin.",
+      "<strong>Owned by you</strong> / <strong>Team-owned</strong> — kush mund ta ndryshojë.",
+      "<strong>Helper</strong> — një agjent i përkohshëm që një agjent tjetër e nisi për një pjesë të punës së tij.",
+      "<strong>Needs attention</strong> — te skeda About: diçka e pengon agjentin të punojë siç duhet, si një model që nuk ofrohet më ose një orar që u ndal. Lidhet me zgjidhjen."
+    ]
+  },
+  "good": {
+    "title": "Mirë është ta dini",
+    "items": [
+      "Një agjent i përket një ekipi. Ekipet e tjera të organizatës suaj nuk e shohin kurrë, as bisedat apo dokumentet e tij.",
+      "Askush tjetër nuk i sheh agjentët tuaj privatë, as pronarët dhe administratorët e organizatës.",
+      "Çdo email që shkruan një agjent pret që një njeri të shtypë <strong>Send</strong>.",
+      "Për të folur me agjentët, për të drejtuar punën e tyre dhe për t’u përgjigjur pyetjeve të tyre, shihni <conversations>punën me një agjent</conversations>."
+    ]
+  }
+}

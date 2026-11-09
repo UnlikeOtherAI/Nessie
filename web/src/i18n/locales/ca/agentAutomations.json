@@ -1,0 +1,85 @@
+{
+  "intro": "Un activador desperta un agent sense que ningú ho demani: cada dia laborable a les nou, cada quart d’hora, quan arriba un correu, quan un tiquet passa a una columna o quan es desa un document. L’agent fa la feina, publica el que ha trobat on has triat i calla quan no hi ha res de nou.",
+  "where": {
+    "title": "On trobar-ho",
+    "items": [
+      "<strong>Demana-ho a la conversa.</strong> Digues a un agent què ha de fer i quan —«cada dilluns a les 8:00, resumeix els tiquets de la setmana passada»— i desa la programació ell mateix.",
+      "La pàgina d’un agent → <strong>Schedule</strong> → <strong>New trigger</strong>: tot el que desperta aquest agent.",
+      "<strong>Admin</strong> → <strong>Automations</strong> → <strong>Schedules and triggers</strong>: cada activador de l’equip, amb filtres per agent, projecte, tipus i estat.",
+      "La teva conversa amb el <strong>Personal Assistant</strong> → <strong>Triggers</strong>: els activadors que has configurat per al teu propi assistent. Només els veus tu.",
+      "La configuració de columna d’un tauler de projecte, una carpeta de documents i la configuració de correu d’una bústia ofereixen els activadors que hi corresponen: canvi de tiquet, canvi de document i correu rebut."
+    ]
+  },
+  "before": {
+    "title": "Abans de començar",
+    "items": [
+      "Un activador d’un agent compartit el configura i el canvia un propietari o administrador de l’organització. Qualsevol persona pot demanar a un agent, en una conversa, que li programi alguna cosa.",
+      "L’agent ja ha de ser al canal on publica l’activador. Els activadors de tiquets i de documents publiquen en un canal públic del projecte, de manera que tothom que pot llegir la feina pot llegir el fil de l’agent sobre aquesta feina."
+    ]
+  },
+  "types": {
+    "title": "Què pot despertar un agent",
+    "items": [
+      "<strong>Schedule</strong> — una vegada a una hora fixada, o amb una programació que es repeteix com <strong>Weekdays 9:00</strong>, a la zona horària que triïs.",
+      "<strong>Interval</strong> — cada tants minuts, des d’una primera execució que triïs, opcionalment fins a una hora de <strong>Stop after</strong>.",
+      "<strong>Event</strong> — quan passa alguna cosa a Nessie, com un canvi d’estat d’una tasca, un flux de treball que acaba, un comentari nou a la pàgina de Facebook o al compte d’Instagram de l’equip, o destinataris que obren un butlletí.",
+      "<strong>Webhook</strong> — quan un altre servei crida Nessie amb la clau pròpia d’aquest activador.",
+      "<strong>Ticket change</strong> — quan una persona mou un tiquet a una columna d’inici de feina. Cada tiquet té el seu propi fil de treball.",
+      "<strong>Document change</strong> — després que una persona desi un document de projecte que l’agent vigila. L’agent revisa el canvi en un fil.",
+      "<strong>Email received</strong> — quan arriba correu a una bústia: <strong>Review email</strong>, <strong>Prepare a reply</strong> o <strong>Reply automatically</strong>.",
+      "<strong>Manual</strong> — només quan algú prem <strong>Run now</strong>."
+    ]
+  },
+  "schedule": {
+    "title": "Posa un agent en una programació",
+    "steps": [
+      "Obre la pàgina de l’agent → <strong>Schedule</strong> → <strong>New trigger</strong>.",
+      "Posa-li un <strong>Trigger name</strong>, com «Revisió matinal de lliuraments», i a <strong>Trigger type</strong> tria <strong>Schedule</strong>.",
+      "Comprova l’<strong>Agent</strong> i tria el <strong>Channel</strong> on publica.",
+      "A <strong>Schedule mode</strong>, tria <strong>One-off</strong> i una hora a <strong>Run at</strong>, o <strong>Cron</strong> per a una programació que es repeteix.",
+      "Per a una programació que es repeteix, tria’n una a <strong>Repeats</strong> — <strong>Hourly</strong>, <strong>Daily 9:00</strong>, <strong>Weekdays 9:00</strong>, <strong>Weekly Mon 9:00</strong> o <strong>Monthly 1st 9:00</strong> — i comprova la <strong>Timezone</strong>. <strong>Advanced</strong> accepta qualsevol altre horari. La línia sota les opcions diu quan s’executa.",
+      "Per a una comprovació que normalment no troba res, activa <strong>Roll quiet runs into one status message</strong>: una execució sense res de nou edita l’últim missatge en lloc d’afegir-ne un.",
+      "Prem <strong>Create trigger</strong>."
+    ],
+    "instructions": "Cada vegada que es desperta, l’agent treballa a partir de les seves pròpies instruccions. Digues-hi què ha de fer una execució programada, o demana-ho a l’agent en una conversa, que desa la tasca juntament amb la programació.",
+    "figureAlt": "Creació d’un activador: una programació Cron que es repeteix els dies laborables a les 9:00 a la zona horària Europe/London",
+    "figureCaption": "Una programació: quan es repeteix, en quina zona horària i si les execucions tranquil·les continuen tranquil·les."
+  },
+  "chat": {
+    "title": "Programa des d’una conversa",
+    "items": [
+      "Demana a qualsevol agent que faci alguna cosa més tard o de manera repetida. Et pregunta la zona horària si no la sap.",
+      "Demana-li que enviï un missatge exacte a una hora fixada —un recordatori, una nota a l’equip— i el desa paraula per paraula.",
+      "Pregunta «què has programat?» per llistar-ho, i demana-li que en cancel·li una per aturar-la. També apareixen entre els seus activadors."
+    ]
+  },
+  "manage": {
+    "title": "Executa, pausa o arregla un activador",
+    "items": [
+      "<strong>Run now</strong> l’inicia a l’instant; l’execució apareix a <strong>Recent deliveries</strong>.",
+      "<strong>Pause</strong> l’atura fins que premis <strong>Resume</strong>. <strong>Edit</strong> el canvia.",
+      "<strong>Delete trigger</strong> l’elimina definitivament. Un activador que ja s’ha executat no es pot eliminar; pausa’l.",
+      "Quan una programació s’atura per si sola, la seva pàgina diu per què i què cal fer. <strong>Reauthorise</strong> la torna a posar en marxa com a tu un cop has arreglat la causa."
+    ]
+  },
+  "words": {
+    "title": "Què volen dir les paraules",
+    "items": [
+      "<strong>Active</strong> — s’executarà a la propera hora o esdeveniment.",
+      "<strong>Paused</strong> — algú l’ha posat en pausa, o ha passat l’hora de <strong>Stop after</strong>.",
+      "<strong>Error</strong> — l’última execució ha fallat; la pàgina diu per què.",
+      "<strong>Needs reauthorisation</strong> — ja no pot demostrar com a qui s’executa, per exemple després d’un canvi d’inici de sessió. Reautoritza’l perquè continuï."
+    ]
+  },
+  "good": {
+    "title": "Convé saber",
+    "items": [
+      "Una programació s’executa com la persona que la va configurar, amb el seu accés. Si aquesta persona deixa l’organització, l’equip o el canal, s’atura i ho diu.",
+      "Una execució programada informa per excepció. Quan no hi ha res de nou, l’agent pot acabar sense publicar res.",
+      "Els activadors del teu Personal Assistant són només teus i només publiquen a la teva pròpia conversa amb ell.",
+      "Els agents integrats no tenen activadors propis; demana-ho al teu Personal Assistant o a algun dels teus agents.",
+      "Els fluxos de treball i les tasques per lots són al costat dels activadors a <strong>Admin</strong> → <strong>Automations</strong>.",
+      "Per a converses, aprovacions i aturar una execució, consulta <conversations>treballar amb un agent</conversations>."
+    ]
+  }
+}

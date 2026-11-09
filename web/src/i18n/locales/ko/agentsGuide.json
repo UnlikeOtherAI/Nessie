@@ -1,0 +1,194 @@
+{
+  "intro": "에이전트는 이름, 지침, 모델, 그리고 여러분이 허용한 도구를 갖춘 AI 동료입니다. 무엇을 할지, 무엇을 쓸 수 있는지, 누가 함께 일할 수 있는지는 모두 여러분이 정합니다. 에이전트는 대화, 채널, 프로젝트에서 일하며, 사람의 확인이 필요한 일은 먼저 사람에게 묻습니다.",
+  "where": {
+    "title": "어디에서 찾나요",
+    "items": [
+      "왼쪽 레일의 <strong>Admin</strong> → <strong>Agents</strong>. 목록에는 <strong>Mine</strong>, <strong>Shared</strong>, <strong>Built-in</strong> 세 개의 탭이 있습니다.",
+      "목록 상단의 <strong>New agent</strong>, 또는 <strong>Create</strong> 메뉴 → <strong>Agent</strong>로 새 에이전트를 만듭니다.",
+      "목록에서 에이전트를 선택하면 해당 페이지가 열립니다. 그 페이지의 <strong>Open conversation</strong>으로 에이전트와 대화합니다."
+    ]
+  },
+  "kinds": {
+    "title": "에이전트의 세 가지 종류",
+    "items": [
+      "<strong>내 Personal Assistant.</strong> 모든 사용자에게 하나씩 있습니다. 대화는 나만 볼 수 있고, 그 안에서는 내 권한, 즉 내 문서, 계정, 프로젝트로 일합니다.",
+      "<strong>기본 제공 에이전트.</strong> <strong>Provided by Nessie</strong>로 표시되며 모든 팀에서 같습니다. 각 에이전트는 나와의 비공개 대화가 있고, 거기서는 내 권한으로 일하며, Nessie가 업데이트될 때만 바뀝니다.",
+      "<strong>직접 만든 에이전트.</strong> 팀이 만든 에이전트입니다. 비공개 에이전트는 <strong>Mine</strong>에, 공유 에이전트는 <strong>Shared</strong>에 표시됩니다."
+    ],
+    "builtInIntro": "기본 제공 에이전트는 다음과 같습니다.",
+    "builtIn": [
+      "<strong>Agent Designer</strong> — 여러분과 함께 에이전트와 에이전트 팀을 설계하고 설정합니다.",
+      "<strong>Delivery Manager</strong> — 요청받은 결과물을 계획, 전문가 작업, 검토, 전달까지 이끕니다.",
+      "<strong>Project Manager</strong> — 프로젝트 보드를 정리하고, 어떤 에이전트가 티켓을 어떻게 처리할지 정합니다.",
+      "<strong>Dashboard Designer</strong> — 여러분의 데이터로 대시보드를 만듭니다.",
+      "<strong>CFO</strong> — 회사의 실제 기록으로 장부를 다시 만들고 유지합니다. 초안으로도, 전체로도 가능합니다.",
+      "<strong>Wireframe Designer</strong> — 클릭해 볼 수 있는 와이어프레임을 편집합니다."
+    ]
+  },
+  "designer": {
+    "title": "Agent Designer로 에이전트 만들기",
+    "intro": "가장 빠른 방법은 에이전트를 설명하고 Agent Designer가 설정하게 하는 것입니다.",
+    "steps": [
+      "<strong>Admin</strong> → <strong>Agents</strong> → <strong>New agent</strong>를 엽니다. <strong>Create</strong> 탭이 열려 있습니다.",
+      "채팅에서 에이전트가 무엇을 위한 것인지, 누구와 일하는지, 절대 해서는 안 될 일이 무엇인지 자신의 말로 설명합니다.",
+      "Agent Designer가 더 필요한 정보를 묻고, 채팅 옆의 <strong>Draft</strong>에 이름, 역할, 지침, 모델, 웹 접근, 사용할 수 있는 사람을 채워 넣습니다.",
+      "초안은 <strong>Edit details</strong>로 바꾸거나 대화를 계속해서 바꿀 수 있습니다. <strong>Start over</strong>는 초안을 비웁니다.",
+      "<strong>Create agent</strong>를 누르면 에이전트 페이지가 열리고, 바로 일할 준비가 됩니다."
+    ],
+    "continue": "<strong>Continue in chat</strong>은 초안을 그대로 가져가서 Agent Designer와의 내 대화로 옮겨 줍니다. 거기서는 함께 일하는 여러 에이전트도 설정할 수 있고, 저장하기 전에 계획을 보여 줍니다.",
+    "figureAlt": "Create 탭의 New agent: 한쪽에는 Agent Designer와의 채팅, 다른 쪽에는 에이전트 초안",
+    "figureCaption": "New agent → Create. 에이전트를 설명하는 대로 초안이 채워집니다.",
+    "phoneAlt": "휴대폰에서 본 New agent와 Agent Designer의 채팅"
+  },
+  "advanced": {
+    "title": "모든 옵션을 직접 설정하기",
+    "steps": [
+      "<strong>New agent</strong>를 열고 <strong>Advanced</strong> 탭을 선택합니다.",
+      "<strong>Identity</strong>에서 <strong>Name</strong>과 <strong>Short description</strong>을 입력합니다. 짧은 설명은 이름 옆에 표시됩니다.",
+      "<strong>What it does</strong>에서 <strong>Instructions</strong>를 작성합니다. 에이전트가 무엇을 위한 것인지, 어떻게 일해야 하는지를 적습니다.",
+      "<strong>Model</strong>에서 에이전트의 성능 수준을 고릅니다.",
+      "<strong>Access</strong>에서 팀이 채널에서 쓸 수 있는 에이전트라면 <strong>Shared with the team</strong>을 켜고, 끄면 나만 사용할 수 있습니다.",
+      "<strong>Tools and apps</strong>에서 쓰지 않게 할 항목을 끈 다음 <strong>Create agent</strong>를 누릅니다."
+    ],
+    "note": "기본 제공 도구는 끄지 않는 한 켜진 상태로 시작하고, 연결된 앱과 보호된 도구는 꺼진 상태로 시작합니다."
+  },
+  "page": {
+    "title": "에이전트 페이지",
+    "intro": "한 에이전트에 관한 모든 것은 탭으로 나뉜 페이지에 있습니다. 에이전트를 관리하는 사람은 그 자리에서 편집하고, 변경 사항은 바로 저장됩니다. 그 외의 사람은 같은 탭을 읽기 전용으로 봅니다.",
+    "items": [
+      "<strong>About</strong> — 에이전트가 무엇인지, 어디에서 일하는지, 누가 관리하는지, 확인이 필요한 사항.",
+      "<strong>Instructions</strong> — 지침, 사람에게 말하는 방식, 체크리스트, 문서.",
+      "<strong>Memories</strong> — 에이전트가 배운 것. 수정하거나 잊게 할 수 있습니다.",
+      "<strong>Skills</strong> — 일하는 방식을 안내하는 스킬.",
+      "<strong>Access</strong> — 사용할 수 있는 도구, 앱, 브라우저, 이메일 주소.",
+      "<strong>To-dos</strong> — 할 일을 켜 둔 경우, 에이전트가 차례로 처리하는 재사용 가능한 체크리스트.",
+      "<strong>Sub-agents</strong> — 일을 넘길 수 있는 전문 에이전트.",
+      "<strong>Schedule</strong> — 에이전트를 저절로 깨우는 모든 것. <automations>트리거와 자동화</automations>를 참고하세요.",
+      "<strong>Activity</strong> — 대화, 지금 하고 있는 일, 실패한 실행, 메일함.",
+      "<strong>Settings</strong> — 이름, 모델, 전화 음성, 소유권, 삭제."
+    ],
+    "header": "페이지 상단에서 <strong>Open conversation</strong>으로 에이전트와 대화하고, <strong>Publish to the Agent Store</strong>로 사본을 다른 사람에게 제공합니다. 변경할 수 없는 에이전트에서는 <strong>Create a copy you own</strong>으로 내 사본을 만들어 조정할 수 있습니다.",
+    "figureAlt": "About 탭이 열린 에이전트 페이지. About부터 Settings까지 탭이 줄지어 있음",
+    "figureCaption": "에이전트 페이지. 각 탭이 설정의 한 부분입니다."
+  },
+  "instructions": {
+    "title": "할 일 알려 주기",
+    "items": [
+      "<strong>Instructions</strong>는 모든 실행의 출발점입니다. 에이전트가 무엇을 위한 것인지, 어떻게 일해야 하는지, 언제 물어봐야 하는지 적습니다. 이 내용은 에이전트의 <code>AGENTS.md</code> 문서로 저장됩니다.",
+      "지침 아래의 <strong>More options</strong>에는 <strong>Voice and manner</strong>가 있습니다. 사람에게 말하는 방식(<strong>Brief and direct</strong> 같은 스타일을 고른 다음 문구를 편집)과 통화에서 쓰는 목소리를 정합니다. 일하는 스타일은 <code>personality.md</code>에 저장됩니다.",
+      "<strong>Its documents</strong>는 에이전트 전용 문서 공간입니다. 참고 자료를 넣어 두면 일할 때 읽습니다. 문서는 에이전트보다 더 좁은 범위로 공유할 수 있습니다.",
+      "지침과 문서에는 비밀 정보를 넣지 마세요. 에이전트의 문서를 읽을 수 있는 사람은 누구나 읽을 수 있습니다."
+    ]
+  },
+  "access": {
+    "title": "쓸 수 있는 것 정하기",
+    "intro": "에이전트의 <strong>Access</strong> 탭을 엽니다. 각 스위치는 누르는 즉시 저장되며, 섹션 자체의 스위치는 그 섹션 전체를 켜거나 끕니다.",
+    "items": [
+      "<strong>Tools and apps</strong> — 웹 검색, 문서, 티켓 같은 Nessie 자체 도구와 팀이 연결한 앱.",
+      "<strong>Cloud browser</strong> — 에이전트가 팀의 브라우저로 웹사이트를 이용할 수 있게 합니다. 조직 소유자나 관리자가 켭니다. <browsers>브라우저를 쓰는 에이전트</browsers>를 참고하세요.",
+      "<strong>Email</strong> — 에이전트에게 전용 이메일 주소를 줍니다.",
+      "<strong>Computers, apps and research</strong> — 작업할 수 있는 컴퓨터는 각 컴퓨터의 <strong>Agents</strong> 탭에서, 연결된 앱은 각 앱의 <strong>Agents with access</strong>에서, 리서치는 리서치 서비스 페이지에서 고릅니다. 각 줄이 해당 위치로 연결됩니다."
+    ],
+    "check": "<strong>Check access</strong>는 에이전트가 무엇에 접근할 수 있고 그 이유가 무엇인지 쉬운 말로 설명합니다.",
+    "protected": "Cloud browser, 프로젝트 및 기타 보호된 도구는 조직 소유자나 관리자가 부여합니다.",
+    "figureAlt": "에이전트의 Access 탭. 도구와 연결된 앱의 스위치가 있음",
+    "figureCaption": "Access: 각 스위치는 누르는 즉시 저장됩니다."
+  },
+  "email": {
+    "title": "이메일 주소 주기",
+    "steps": [
+      "에이전트의 <strong>Access</strong> 탭에서 <strong>Email</strong>로 이동합니다.",
+      "<strong>Name before the @</strong>를 입력합니다. Nessie가 <strong>Available</strong>인지 <strong>Taken</strong>인지 알려 줍니다.",
+      "답장 초안을 쓰게 하려면 <strong>Can write emails for you to send</strong>를 켭니다. 보내는 일은 메일마다 여러분이 <strong>Send</strong>를 눌러 합니다.",
+      "받은 메일은 <strong>Activity</strong> → <strong>Open its mail</strong> 또는 <strong>Open inbox</strong>에서 읽습니다. <strong>Spam</strong>으로 옮겨진 메일은 7일 뒤에 삭제되며, <strong>Restore to Inbox</strong>로 되살릴 수 있습니다."
+    ],
+    "note": "이메일은 Nessie가 어떻게 설정되어 있는지에 따라 달라집니다. 사용할 수 없는 환경에서는 탭에 <strong>Email is not available here yet.</strong>라고 표시됩니다."
+  },
+  "phone": {
+    "title": "전화에서의 목소리",
+    "text": "<strong>Settings</strong> → <strong>Telephone voice</strong>에서 에이전트가 전화 통화에서 쓸 모델과 목소리를 고릅니다. 팀의 전화번호 자체는 Clients에서 설정합니다. <crm>전화번호와 고객 채널</crm>을 참고하세요."
+  },
+  "model": {
+    "title": "모델 고르기",
+    "steps": [
+      "에이전트의 <strong>Settings</strong> 탭을 열고 <strong>Model</strong>로 이동합니다.",
+      "<strong>How capable should it be?</strong>에서 수준을 고릅니다. 각 수준에는 일정량의 크레딧으로 대략 몇 건의 답장이나 긴 작업을 처리할 수 있는지 표시됩니다. 성능이 높은 수준일수록 더 깊이 생각하고, 같은 일에도 비용이 더 듭니다.",
+      "<strong>More options</strong>를 열면 정확한 모델, <strong>Effort</strong>(모델이 얼마나 깊이 생각하는지), <strong>Working context</strong>를 설정할 수 있습니다. Working context는 긴 작업에서 무엇을 기억할지 에이전트가 직접 정하게 할 수 있습니다."
+    ],
+    "notes": [
+      "조직에서 제공하는 모델은 <strong>Admin</strong> → <strong>AI models</strong>에서 고릅니다. 찾을 수 없는 모델은 그곳에서 켜지지 않은 것입니다.",
+      "이미 결제 중인 AI 요금제로 에이전트를 실행하려면 <strong>Connected accounts</strong>에서 연결합니다. 에이전트는 내 컴퓨터에 있는 모델로도 실행할 수 있습니다. <computers>Nessie Computer</computers>를 참고하세요.",
+      "에이전트의 모델이 더 이상 제공되지 않으면 About 탭에 그렇게 표시되며, 다른 모델을 고를 때까지 새 작업을 시작하지 않습니다."
+    ]
+  },
+  "sharing": {
+    "title": "누가 쓰고 누가 바꿀 수 있나요",
+    "items": [
+      "<strong>Private</strong> — 나만 에이전트를 보고 메시지를 보낼 수 있고, 에이전트는 나와의 비공개 대화에서만 일합니다.",
+      "<strong>Shared</strong> — 에이전트가 공유 채널에서 일할 수 있습니다. 그 채널을 볼 수 있는 사람은 에이전트를 찾을 수 있고, 거기에 글을 쓸 수 있는 사람은 에이전트를 부를 수 있습니다. 채널의 <strong>Details</strong> → <strong>Agents</strong>에서 채널에 추가합니다.",
+      "비공개인지 공유인지는 만들 때 정하며, 나중에 바꿀 수 없습니다."
+    ],
+    "ownershipIntro": "<strong>Settings</strong> → <strong>Ownership</strong>에 누가 에이전트를 관리하는지 표시됩니다.",
+    "ownership": [
+      "<strong>Owned by you</strong> — 나와 조직 소유자 및 관리자가 변경할 수 있습니다.",
+      "<strong>Transfer ownership to team</strong> — 채널을 통해 에이전트에 접근할 수 있는 모든 사람이 지침, 모델, 도구, 한도를 편집할 수 있게 됩니다. 표시는 <strong>Team-owned</strong>가 됩니다.",
+      "<strong>Take ownership</strong> — 팀 소유 에이전트를 다시 내 것으로 되돌립니다. 이후에는 나와 조직 소유자 및 관리자만 편집할 수 있습니다."
+    ],
+    "store": "다른 팀에 사본을 주려면 <strong>Agent Store</strong>(<strong>Admin</strong> → <strong>Agent Store</strong>)에 게시합니다. 게시하면 준비된 사본이 만들어지고, 설치한 사람은 독립된 자기만의 에이전트를 갖게 됩니다. 원래 에이전트와 그 접근 권한은 그대로 내 것입니다.",
+    "figureAlt": "에이전트의 Settings 탭: 이름, 짧은 설명, 모델 수준, 전화 음성",
+    "figureCaption": "Settings: 에이전트가 누구이고 무엇으로 움직이는지."
+  },
+  "memories": {
+    "title": "에이전트가 기억하는 것",
+    "intro": "에이전트는 일하면서 배웁니다. 여러분을 어떻게 부르면 좋은지, 잘 해낸 일의 단계, 업무에 관한 사실 같은 것들입니다. <strong>Memories</strong> 탭에 에이전트가 배운 내용이 표시됩니다.",
+    "items": [
+      "<strong>Yours</strong>에는 내가 선호하는 대우 방식과 에이전트가 나와 함께 배운 내용이 들어 있습니다. <strong>Shared with the team</strong>에는 모두를 위해 기억하는 내용이 들어 있습니다.",
+      "기억을 선택하면 어디서 배웠는지 볼 수 있습니다. <strong>Correct</strong>는 수정 내용을 초안으로 저장하며, 그때까지는 사용 중인 버전이 계속 쓰입니다. <strong>Forget</strong>은 그 기억이 보관된 모든 사람에게서 지웁니다.",
+      "<strong>Keep memories for this agent</strong> 스위치로 학습을 멈출 수 있습니다. 기존 기억은 계속 읽을 수 있으므로 나중에 잊게 할 수도 있습니다."
+    ],
+    "note": "열어 볼 수 있는 곳에서 배운 기억만 보입니다. 기억 기능에는 메모리 서비스가 필요하며, 조직 소유자가 연결합니다.",
+    "figureAlt": "에이전트의 Memories 탭. 목록 옆에 기억 하나가 열려 있음",
+    "figureCaption": "Memories: 에이전트가 배운 것을 읽고, 수정하고, 잊게 합니다."
+  },
+  "specialists": {
+    "title": "전문가 팀 꾸리기",
+    "intro": "에이전트는 일의 일부를 리서처, 검토자, 작성자 같은 다른 에이전트에게 넘길 수 있습니다. 각 전문가는 자체 모델, 지침, 접근 권한을 가진 일반 에이전트입니다.",
+    "steps": [
+      "조율을 맡은 에이전트의 <strong>Sub-agents</strong> 탭을 엽니다.",
+      "<strong>Add specialist</strong>를 누르고 <strong>Choose an agent</strong>에서 에이전트를 고릅니다.",
+      "<strong>Responsibility</strong>에 이 전문가에게 언제 요청하는지, 무엇을 돌려줘야 하는지, 조율자가 어떻게 확인하는지 적습니다.",
+      "<strong>Add specialist</strong>를 누릅니다. 나중에 <strong>Available for delegation</strong>을 끄면 더 이상 일을 넘기지 않고, <strong>Remove</strong>로 팀에서 뺄 수 있습니다."
+    ],
+    "notes": [
+      "Agent Designer는 자신의 대화에서 팀 전체를 여러분과 함께 설계하고, 저장하기 전에 다이어그램을 보여 줍니다.",
+      "조율자는 자신의 접근 권한을 빌려주지 않습니다. 각 전문가는 자신의 설정과 요청한 사람의 접근 권한으로 일합니다.",
+      "한 가지 일을 위해 에이전트가 임시 도우미를 시작할 수도 있습니다. 도우미는 <strong>Activity</strong> → <strong>Helpers it started</strong>에 표시되며 팀에는 저장되지 않습니다.",
+      "일이 실행 중일 때는 다이어그램에서 그 일을 선택하면 갈래를 볼 수 있고, <strong>Stop job</strong>으로 멈춥니다."
+    ],
+    "figureAlt": "다이어그램으로 그린 전문가 팀: 프로젝트 매니저, 리서처, 검토자를 둔 조율 에이전트",
+    "figureCaption": "팀은 저장하기 전에 다이어그램으로 표시됩니다."
+  },
+  "delete": {
+    "title": "에이전트 삭제하기",
+    "text": "<strong>Settings</strong> → <strong>Delete this agent</strong> → <strong>Delete agent</strong>. 에이전트는 모든 채널에서 제거되고, 일정은 삭제되며, 진행 중인 실행은 취소됩니다. 과거에 한 작업은 기록에 남습니다."
+  },
+  "words": {
+    "title": "용어 설명",
+    "items": [
+      "<strong>Provided by Nessie</strong> — 기본 제공 에이전트. 페이지는 읽을 수 있지만, 설정은 Nessie가 업데이트될 때만 바뀝니다.",
+      "<strong>Private</strong> / <strong>Shared</strong> — 누가 에이전트를 보고 사용할 수 있는지.",
+      "<strong>Owned by you</strong> / <strong>Team-owned</strong> — 누가 변경할 수 있는지.",
+      "<strong>Helper</strong> — 다른 에이전트가 작업 일부를 위해 시작한 임시 에이전트.",
+      "<strong>Needs attention</strong> — About 탭에 표시됩니다. 더 이상 제공되지 않는 모델이나 멈춘 일정처럼 에이전트가 제대로 일하지 못하게 하는 문제가 있다는 뜻이며, 해결 방법으로 연결되는 링크가 있습니다."
+    ]
+  },
+  "good": {
+    "title": "알아 두면 좋은 점",
+    "items": [
+      "에이전트는 하나의 팀에 속합니다. 조직 내 다른 팀에는 에이전트도, 그 대화도, 문서도 보이지 않습니다.",
+      "비공개 에이전트는 조직 소유자와 관리자를 포함해 아무도 볼 수 없습니다.",
+      "에이전트가 쓴 모든 이메일은 사람이 <strong>Send</strong>를 누를 때까지 대기합니다.",
+      "에이전트와 대화하고, 작업을 이끌고, 질문에 답하는 방법은 <conversations>에이전트와 함께 일하기</conversations>를 참고하세요."
+    ]
+  }
+}

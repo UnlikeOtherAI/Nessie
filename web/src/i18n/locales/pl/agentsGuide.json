@@ -47,7 +47,7 @@
       "W sekcji <strong>Identity</strong> nadaj mu <strong>Name</strong> i <strong>Short description</strong>, która wyświetla się obok nazwy.",
       "W sekcji <strong>What it does</strong> napisz jego <strong>Instructions</strong>: do czego służy i jak ma postępować.",
       "W sekcji <strong>Model</strong> wybierz, jak zaawansowany ma być.",
-      "W sekcji <strong>Access</strong> włącz <strong>Shared with the team</strong>, jeśli to agent, z którego zespół może korzystać na kanałach, albo zostaw wyłączone, żeby tylko ty mógł go używać.",
+      "W sekcji <strong>Access</strong> włącz <strong>Shared with the team</strong>, jeśli to agent, z którego zespół może korzystać na kanałach, albo zostaw wyłączone, żeby agent był tylko dla ciebie.",
       "W sekcji <strong>Tools and apps</strong> wyłącz wszystko, czego nie powinien używać, a potem wybierz <strong>Create agent</strong>."
     ],
     "note": "Wbudowane narzędzia są włączone, dopóki ich nie wyłączysz; połączone aplikacje i chronione narzędzia są domyślnie wyłączone."

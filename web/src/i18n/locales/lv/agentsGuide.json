@@ -1,0 +1,194 @@
+{
+  "intro": "Aģents ir mākslīgā intelekta kolēģis ar vārdu, norādījumiem, modeli un rīkiem, ko jūs tam atļaujat. Jūs izlemjat, ko tas dara, ko drīkst izmantot un kas drīkst ar to strādāt. Pēc tam tas strādā jūsu sarunās, kanālos un projektos un pirms darbībām, kurām vajadzīgs cilvēks, pajautā cilvēkam.",
+  "where": {
+    "title": "Kur to atrast",
+    "items": [
+      "<strong>Admin</strong> kreisajā joslā → <strong>Agents</strong>. Sarakstā ir trīs cilnes: <strong>Mine</strong>, <strong>Shared</strong> un <strong>Built-in</strong>.",
+      "<strong>New agent</strong> saraksta augšdaļā vai izvēlne <strong>Create</strong> → <strong>Agent</strong> izveido jaunu aģentu.",
+      "Atlasiet aģentu sarakstā, lai atvērtu tā lapu. <strong>Open conversation</strong> šajā lapā atver sarunu ar to."
+    ]
+  },
+  "kinds": {
+    "title": "Trīs aģentu veidi",
+    "items": [
+      "<strong>Jūsu Personal Assistant.</strong> Tas ir katram. Tā saruna ir tikai jūsu, un tajā tas strādā ar jūsu tiesībām: jūsu dokumentiem, kontiem un projektiem.",
+      "<strong>Iebūvētie aģenti.</strong> Atzīmēti ar <strong>Provided by Nessie</strong>, un visās komandās tie ir vienādi. Katram ir privāta saruna ar jums, tajā tas strādā ar jūsu tiesībām un mainās tikai tad, kad tiek atjaunināta Nessie.",
+      "<strong>Jūsu pašu aģenti.</strong> Tie, ko izveido jūsu komanda. Privāts aģents parādās sadaļā <strong>Mine</strong>, kopīgs – sadaļā <strong>Shared</strong>."
+    ],
+    "builtInIntro": "Iebūvētie aģenti ir šādi:",
+    "builtIn": [
+      "<strong>Agent Designer</strong> — kopā ar jums veido un iestata aģentus un aģentu komandas.",
+      "<strong>Delivery Manager</strong> — vada pieprasīto rezultātu cauri plānošanai, speciālistu darbam, pārbaudei un nodošanai.",
+      "<strong>Project Manager</strong> — kārto projektu dēļus un izlemj, kuri aģenti strādā ar uzdevumiem un kā.",
+      "<strong>Dashboard Designer</strong> — veido informācijas paneļus no jūsu datiem.",
+      "<strong>CFO</strong> — no īstiem ierakstiem atjauno un uztur uzņēmuma grāmatvedību, kā melnrakstus vai pilnībā.",
+      "<strong>Wireframe Designer</strong> — rediģē noklikšķināmus skicējumus (wireframe)."
+    ]
+  },
+  "designer": {
+    "title": "Izveidojiet aģentu ar Agent Designer",
+    "intro": "Ātrākais veids ir aprakstīt aģentu un ļaut Agent Designer to iestatīt.",
+    "steps": [
+      "Atveriet <strong>Admin</strong> → <strong>Agents</strong> → <strong>New agent</strong>. Cilne <strong>Create</strong> ir atvērta.",
+      "Tērzēšanā ar saviem vārdiem aprakstiet aģentu: kam tas paredzēts, ar ko strādā un ko tam nekad nedrīkst darīt.",
+      "Agent Designer pajautā, ko vēl vajag zināt, un blakus tērzēšanai aizpilda <strong>Draft</strong>: vārdu, lomu, norādījumus, modeli, piekļuvi tīmeklim un to, kas to drīkst lietot.",
+      "Jebko melnrakstā mainiet ar <strong>Edit details</strong> vai vienkārši turpiniet sarunu. <strong>Start over</strong> to notīra.",
+      "Nospiediet <strong>Create agent</strong>. Atveras aģenta lapa, un tas ir gatavs darbam."
+    ],
+    "continue": "<strong>Continue in chat</strong> pārnes sarunu uz jūsu pašu sarunu ar Agent Designer, līdzi ņemot melnrakstu. Tur tas var iestatīt arī vairākus kopā strādājošus aģentus un parāda plānu, pirms kaut kas tiek saglabāts.",
+    "figureAlt": "New agent cilnē Create: Agent Designer tērzēšana vienā pusē un aģenta melnraksts otrā",
+    "figureCaption": "New agent → Create. Melnraksts aizpildās, kamēr aprakstāt aģentu.",
+    "phoneAlt": "New agent tālrunī ar Agent Designer tērzēšanu"
+  },
+  "advanced": {
+    "title": "Iestatiet visas opcijas paši",
+    "steps": [
+      "Atveriet <strong>New agent</strong> un izvēlieties cilni <strong>Advanced</strong>.",
+      "Sadaļā <strong>Identity</strong> ievadiet <strong>Name</strong> un <strong>Short description</strong>, ko rāda blakus vārdam.",
+      "Sadaļā <strong>What it does</strong> uzrakstiet <strong>Instructions</strong>: kam aģents paredzēts un kā tam jārīkojas.",
+      "Sadaļā <strong>Model</strong> izvēlieties, cik spējīgam tam jābūt.",
+      "Sadaļā <strong>Access</strong> ieslēdziet <strong>Shared with the team</strong>, ja komandai jāvar lietot aģentu kanālos, vai atstājiet izslēgtu, lai to varētu lietot tikai jūs.",
+      "Sadaļā <strong>Tools and apps</strong> izslēdziet visu, ko tam nevajadzētu lietot, un nospiediet <strong>Create agent</strong>."
+    ],
+    "note": "Iebūvētie rīki sākumā ir ieslēgti, ja vien tos neizslēdzat; pievienotās lietotnes un aizsargātie rīki sākumā ir izslēgti."
+  },
+  "page": {
+    "title": "Aģenta lapa",
+    "intro": "Viss par vienu aģentu ir tā lapā, cilnēs. Cilvēks, kas aģentu pārvalda, rediģē uz vietas, un katra izmaiņa tiek saglabāta uzreiz; pārējie redz tās pašas cilnes tikai lasīšanai.",
+    "items": [
+      "<strong>About</strong> — kas tas ir, kur strādā, kas to pārvalda un kam vajadzīga uzmanība.",
+      "<strong>Instructions</strong> — norādījumi, kā tas runā ar cilvēkiem, tā kontrolsaraksti un dokumenti.",
+      "<strong>Memories</strong> — ko tas ir iemācījies; to varat labot vai likt aizmirst.",
+      "<strong>Skills</strong> — prasmes, kas vada tā darbu.",
+      "<strong>Access</strong> — rīki, lietotnes, pārlūkprogramma un e-pasta adrese, ko tas drīkst lietot.",
+      "<strong>To-dos</strong> — atkārtoti lietojami kontrolsaraksti, pēc kuriem tas strādā, kad uzdevumi ir ieslēgti.",
+      "<strong>Sub-agents</strong> — speciālisti, kuriem tas var nodot darbu.",
+      "<strong>Schedule</strong> — viss, kas to pamodina pats. Skatiet <automations>trigerus un automatizāciju</automations>.",
+      "<strong>Activity</strong> — tā sarunas, ko tas dara tieši tagad, neizdevušās izpildes un pastkastīte.",
+      "<strong>Settings</strong> — nosaukums, modelis, balss pa tālruni, piederība un dzēšana."
+    ],
+    "header": "Lapas augšdaļā <strong>Open conversation</strong> atver sarunu ar aģentu, bet <strong>Publish to the Agent Store</strong> piedāvā tā kopiju citiem. Aģentam, ko nevarat mainīt, <strong>Create a copy you own</strong> izveido jūsu pašu kopiju, ko pielāgot.",
+    "figureAlt": "Aģenta lapa cilnē About ar cilņu rindu no About līdz Settings",
+    "figureCaption": "Aģenta lapa. Katra cilne ir viena tā iestatījumu daļa."
+  },
+  "instructions": {
+    "title": "Pasakiet, kas jādara",
+    "items": [
+      "<strong>Instructions</strong> ir vieta, no kuras sākas katra izpilde. Uzrakstiet, kam aģents paredzēts, kā tam jāstrādā un kad jājautā. Tie tiek saglabāti kā aģenta dokuments <code>AGENTS.md</code>.",
+      "<strong>More options</strong> zem norādījumiem satur <strong>Voice and manner</strong>: kā aģents runā ar cilvēkiem (izvēlieties stilu, piemēram, <strong>Brief and direct</strong>, un pēc tam rediģējiet formulējumu) un ar kādu balsi tas runā zvanā. Tā darba stils tiek glabāts failā <code>personality.md</code>.",
+      "<strong>Its documents</strong> ir paša aģenta dokumentu telpa. Ievietojiet tur atsauces materiālus, un strādājot tas tos izlasīs. Dokumentu var kopīgot šaurākam lokam nekā pašu aģentu.",
+      "Nerakstiet noslēpumus norādījumos un dokumentos: tos var izlasīt ikviens, kas var lasīt aģenta dokumentus."
+    ]
+  },
+  "access": {
+    "title": "Izvēlieties, ko tas drīkst lietot",
+    "intro": "Atveriet aģenta cilni <strong>Access</strong>. Katrs slēdzis tiek saglabāts, tiklīdz to nospiežat, un sadaļas slēdzis ieslēdz vai izslēdz visu sadaļu.",
+    "items": [
+      "<strong>Tools and apps</strong> — paša Nessie rīki, piemēram, tīmekļa meklēšana, dokumenti un uzdevumi, kā arī lietotnes, ko jūsu komanda ir pievienojusi.",
+      "<strong>Cloud browser</strong> — ļauj aģentam izmantot vietnes komandas pārlūkprogrammā. To ieslēdz organizācijas īpašnieks vai administrators. Skatiet <browsers>aģentus ar pārlūkprogrammām</browsers>.",
+      "<strong>Email</strong> — piešķir aģentam savu e-pasta adresi.",
+      "<strong>Computers, apps and research</strong> — kuros datoros tas drīkst strādāt, izvēlas katra datora cilnē <strong>Agents</strong>, kuras pievienotās lietotnes – katras lietotnes sadaļā <strong>Agents with access</strong>, bet pētījumus – pētījumu pakalpojuma lapā. Katra rinda ved uz turieni."
+    ],
+    "check": "<strong>Check access</strong> vienkāršiem vārdiem paskaidro, kam aģents var piekļūt un kāpēc.",
+    "protected": "Cloud browser, projektus un citus aizsargātos rīkus piešķir organizācijas īpašnieks vai administrators.",
+    "figureAlt": "Aģenta cilne Access ar slēdžiem tā rīkiem un pievienotajām lietotnēm",
+    "figureCaption": "Access: katrs slēdzis tiek saglabāts, tiklīdz to nospiežat."
+  },
+  "email": {
+    "title": "Piešķiriet e-pasta adresi",
+    "steps": [
+      "Aģenta cilnē <strong>Access</strong> atveriet <strong>Email</strong>.",
+      "Ievadiet <strong>Name before the @</strong>. Nessie parāda, vai tas ir <strong>Available</strong> vai <strong>Taken</strong>.",
+      "Ieslēdziet <strong>Can write emails for you to send</strong>, ja tam jāsagatavo atbilžu melnraksti. Katru vēstuli nosūtāt jūs, nospiežot <strong>Send</strong>.",
+      "Tā pastu lasiet sadaļā <strong>Activity</strong> → <strong>Open its mail</strong> vai <strong>Open inbox</strong>. Uz <strong>Spam</strong> pārvietotās vēstules pēc septiņām dienām tiek dzēstas; <strong>Restore to Inbox</strong> atgriež vēstuli."
+    ],
+    "note": "E-pasts ir atkarīgs no tā, kā iestatīta jūsu Nessie. Ja tas nav pieejams, cilnē redzams <strong>Email is not available here yet.</strong>"
+  },
+  "phone": {
+    "title": "Tā balss pa tālruni",
+    "text": "<strong>Settings</strong> → <strong>Telephone voice</strong> izvēlas modeli un balsi, ar kuru aģents runā tālruņa zvanā. Pašus komandas tālruņa numurus iestata sadaļā Clients; skatiet <crm>tālruņa numurus un klientu kanālus</crm>."
+  },
+  "model": {
+    "title": "Izvēlieties tā modeli",
+    "steps": [
+      "Atveriet aģenta cilni <strong>Settings</strong> un dodieties uz <strong>Model</strong>.",
+      "Sadaļā <strong>How capable should it be?</strong> izvēlieties līmeni. Katrs parāda, aptuveni cik atbilžu vai garāku uzdevumu var iegūt par noteiktu kredītu skaitu; spējīgāks līmenis domā vairāk un tam pašam darbam izmaksā vairāk.",
+      "Atveriet <strong>More options</strong>, lai izvēlētos precīzu modeli, <strong>Effort</strong> (cik cītīgi modelis domā) un <strong>Working context</strong>, kas var ļaut aģentam pašam izlemt, ko paturēt prātā garos uzdevumos."
+    ],
+    "notes": [
+      "Kurus modeļus piedāvā jūsu organizācija, izvēlas sadaļā <strong>Admin</strong> → <strong>AI models</strong>. Modelis, ko neatrodat, tur nav ieslēgts.",
+      "Lai aģentu darbinātu ar MI plānu, ko jau apmaksājat, saistiet to sadaļā <strong>Connected accounts</strong>. Aģents var darboties arī ar modeli jūsu pašu datorā; skatiet <computers>Nessie Computer</computers>.",
+      "Ja aģenta modelis vairs nav pieejams, tā cilne About to norāda, un jaunu darbu tas nesāk, kamēr neizvēlaties citu."
+    ]
+  },
+  "sharing": {
+    "title": "Kas to var lietot un kas var mainīt",
+    "items": [
+      "<strong>Private</strong> — aģentu redz un tam var rakstīt tikai jūs, un tas strādā tikai jūsu privātajā sarunā ar to.",
+      "<strong>Shared</strong> — aģents var strādāt kopīgos kanālos. Cilvēki, kas redz šos kanālus, var to atrast; cilvēki, kas tur var rakstīt, var to uzrunāt. Pievienojiet to kanālam sadaļā <strong>Details</strong> → <strong>Agents</strong>.",
+      "Vai aģents ir privāts vai kopīgs, izvēlas, to izveidojot, un vēlāk to mainīt nevar."
+    ],
+    "ownershipIntro": "<strong>Settings</strong> → <strong>Ownership</strong> norāda, kas pārvalda aģentu:",
+    "ownership": [
+      "<strong>Owned by you</strong> — to varat mainīt jūs, kā arī organizācijas īpašnieki un administratori.",
+      "<strong>Transfer ownership to team</strong> — tad visi, kas caur kanālu var piekļūt aģentam, var rediģēt tā norādījumus, modeli, rīkus un ierobežojumus. Tas tiek rādīts kā <strong>Team-owned</strong>.",
+      "<strong>Take ownership</strong> — komandas aģentu atkal padara par jūsējo, tāpēc to var rediģēt tikai jūs un organizācijas īpašnieki un administratori."
+    ],
+    "store": "Lai citām komandām dotu kopiju, publicējiet to <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). Publicējot tiek izveidota sagatavota kopija: kas to instalē, iegūst neatkarīgu savu aģentu, bet jūsu aģents un tā piekļuve paliek jūsu.",
+    "figureAlt": "Aģenta cilne Settings: tā vārds, īss apraksts, modeļa līmenis un balss pa tālruni",
+    "figureCaption": "Settings: kas tas ir un kas to darbina."
+  },
+  "memories": {
+    "title": "Ko tas atceras",
+    "intro": "Aģenti mācās, strādājot: kā vēlaties, lai jūs uzrunā, labi paveikta darba soļus, faktus par jūsu darbu. Cilne <strong>Memories</strong> rāda, ko aģents ir iemācījies.",
+    "items": [
+      "<strong>Yours</strong> glabā, kā vēlaties, lai ar jums izturas, un ko aģents ir iemācījies kopā ar jums. <strong>Shared with the team</strong> glabā to, ko tas paturējis visiem.",
+      "Izvēlieties atmiņu, lai redzētu, kur tā iemācīta. <strong>Correct</strong> saglabā jūsu labojumu kā melnrakstu, un lietotā versija tiek lietota, līdz tas ir izdarīts. <strong>Forget</strong> noņem to visiem, kam tā bija paturēta.",
+      "Slēdzis <strong>Keep memories for this agent</strong> aptur mācīšanos. Esošās atmiņas paliek lasāmas, tāpēc tās joprojām varat likt aizmirst."
+    ],
+    "note": "Jūs redzat tikai atmiņas, kas iemācītas vietās, kuras varat atvērt. Atmiņām vajadzīgs atmiņas pakalpojums, ko pievieno organizācijas īpašnieks.",
+    "figureAlt": "Aģenta cilne Memories ar vienu atmiņu atvērtu blakus sarakstam",
+    "figureCaption": "Memories: lasiet, labojiet vai liekiet aizmirst to, ko aģents iemācījies."
+  },
+  "specialists": {
+    "title": "Piešķiriet tam speciālistu komandu",
+    "intro": "Aģents var nodot darba daļas citiem aģentiem: pētniekam, recenzentam, rakstniekam. Katrs speciālists ir parasts aģents ar savu modeli, norādījumiem un piekļuvi.",
+    "steps": [
+      "Atveriet koordinējošā aģenta cilni <strong>Sub-agents</strong>.",
+      "Nospiediet <strong>Add specialist</strong> un sadaļā <strong>Choose an agent</strong> izvēlieties aģentu.",
+      "Sadaļā <strong>Responsibility</strong> uzrakstiet, kad lūgt šo speciālistu, ko tam jāatgriež un kā koordinators to pārbauda.",
+      "Nospiediet <strong>Add specialist</strong>. Vēlāk izslēdziet <strong>Available for delegation</strong>, lai tam vairs nenodotu darbu, vai izmantojiet <strong>Remove</strong>, lai to izņemtu no komandas."
+    ],
+    "notes": [
+      "Agent Designer var kopā ar jums savā sarunā izveidot visu komandu un pirms saglabāšanas parāda shēmu.",
+      "Koordinators nekad neaizdod savu piekļuvi. Katrs speciālists strādā ar savu iestatījumu un pieprasītāja piekļuvi.",
+      "Vienam darbam aģents var sākt arī pagaidu palīgu. Palīgi parādās sadaļā <strong>Activity</strong> → <strong>Helpers it started</strong> un nekad netiek saglabāti komandā.",
+      "Kad darbs tiek izpildīts, atlasiet to shēmā, lai redzētu tā zarus; <strong>Stop job</strong> to aptur."
+    ],
+    "figureAlt": "Speciālistu komanda, uzzīmēta kā shēma: koordinējošs aģents ar projektu vadītāju, pētnieku un recenzentu",
+    "figureCaption": "Komanda pirms saglabāšanas tiek rādīta kā shēma."
+  },
+  "delete": {
+    "title": "Aģenta dzēšana",
+    "text": "<strong>Settings</strong> → <strong>Delete this agent</strong> → <strong>Delete agent</strong>. Tas tiek noņemts no visiem kanāliem, tā grafiki tiek dzēsti un visas notiekošās izpildes tiek atceltas. Tā iepriekšējais darbs paliek ierakstā."
+  },
+  "words": {
+    "title": "Ko nozīmē šie vārdi",
+    "items": [
+      "<strong>Provided by Nessie</strong> — iebūvēts aģents. Tā lapu varat lasīt, bet tā iestatījumi mainās tikai tad, kad tiek atjaunināta Nessie.",
+      "<strong>Private</strong> / <strong>Shared</strong> — kas var redzēt un lietot aģentu.",
+      "<strong>Owned by you</strong> / <strong>Team-owned</strong> — kas to var mainīt.",
+      "<strong>Helper</strong> — pagaidu aģents, ko cits aģents sācis savam darbam.",
+      "<strong>Needs attention</strong> — cilnē About: kaut kas liedz aģentam strādāt, kā vajag, piemēram, modelis, kas vairs netiek piedāvāts, vai apstājies grafiks. Ir saite uz risinājumu."
+    ]
+  },
+  "good": {
+    "title": "Der zināt",
+    "items": [
+      "Aģents pieder vienai komandai. Citas jūsu organizācijas komandas to, tā sarunas vai dokumentus nekad neredz.",
+      "Jūsu privātos aģentus neredz neviens cits, arī organizācijas īpašnieki un administratori.",
+      "Katra aģenta uzrakstīta e-pasta vēstule gaida, kamēr cilvēks nospiedīs <strong>Send</strong>.",
+      "Par sarunām ar aģentiem, to darba virzīšanu un atbildēm uz jautājumiem skatiet <conversations>darbu ar aģentu</conversations>."
+    ]
+  }
+}

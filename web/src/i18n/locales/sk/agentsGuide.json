@@ -35,7 +35,7 @@
       "Čokoľvek v návrhu zmeňte cez <strong>Edit details</strong> alebo pokračujte v rozhovore. <strong>Start over</strong> návrh vymaže.",
       "Stlačte <strong>Create agent</strong>. Otvorí sa jeho stránka a agent je pripravený pracovať."
     ],
-    "continue": "<strong>Continue in chat</strong> presunie rozhovor do vašej vlastnej konverzácie s Agent Designer aj s prenesným návrhom. Tam vie nastaviť aj viacerých agentov, ktorí pracujú spolu, a pred uložením čohokoľvek vám ukáže plán.",
+    "continue": "<strong>Continue in chat</strong> presunie rozhovor do vašej vlastnej konverzácie s Agent Designer aj s prevzatým návrhom. Tam vie nastaviť aj viacerých agentov, ktorí pracujú spolu, a pred uložením čohokoľvek vám ukáže plán.",
     "figureAlt": "New agent na karte Create: chat Agent Designer na jednej strane a návrh agenta na druhej",
     "figureCaption": "New agent → Create. Návrh sa dopĺňa, ako agenta opisujete.",
     "phoneAlt": "New agent na telefóne, s chatom Agent Designer"

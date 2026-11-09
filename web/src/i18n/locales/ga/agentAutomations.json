@@ -1,0 +1,85 @@
+{
+  "intro": "Dúisíonn truicear gníomhaire gan duine ar bith a iarraidh: gach lá seachtaine ag a naoi, gach cúig nóiméad déag, nuair a thagann ríomhphost, nuair a bhogann tasc go colún nó nuair a shábháiltear doiciméad. Déanann an gníomhaire an obair, postálann sé a bhfuil aimsithe aige san áit a roghnaigh tú, agus fanann sé ina thost nuair nach bhfuil aon rud nua ann.",
+  "where": {
+    "title": "Cá bhfaighidh tú é",
+    "items": [
+      "<strong>Ask in the conversation.</strong> Inis do ghníomhaire cad atá le déanamh agus cathain — “gach Luan ag 8:00, déan achoimre ar thascanna na seachtaine seo caite” — agus sábhálann sé an sceideal é féin.",
+      "Leathanach gníomhaire → <strong>Schedule</strong> → <strong>New trigger</strong>: gach rud a dhúisíonn an gníomhaire seo.",
+      "<strong>Admin</strong> → <strong>Automations</strong> → <strong>Schedules and triggers</strong>: gach truicear san fhoireann, le scagairí de réir gníomhaire, tionscadail, cineáil agus stádais.",
+      "Do chomhrá <strong>Personal Assistant</strong> → <strong>Triggers</strong>: na truicir a shocraigh tú do do chúntóir féin. Ní fheiceann ach tusa iad.",
+      "Tairgeann socruithe colúin boird tionscadail, fillteán doiciméad agus socruithe ríomhphoist bosca poist na truicir a bhaineann leo: athrú tasc, athrú doiciméid agus ríomhphost faighte."
+    ]
+  },
+  "before": {
+    "title": "Sula dtosaíonn tú",
+    "items": [
+      "Socraíonn agus athraíonn úinéir nó riarthóir eagraíochta truicear ar ghníomhaire comhroinnte. Is féidir le duine ar bith iarraidh ar ghníomhaire i gcomhrá rud a sceidealú dóibh.",
+      "Caithfidh an gníomhaire a bheith sa chainéal cheana a bpostálann an truicear chuige. Postálann truicir tascanna agus doiciméad chuig cainéal tionscadail poiblí, mar sin is féidir le gach duine atá in ann an obair a léamh snáithe an ghníomhaire fúithi a léamh."
+    ]
+  },
+  "types": {
+    "title": "Cad a fhéadfaidh gníomhaire a dhúiseacht",
+    "items": [
+      "<strong>Schedule</strong> — uair amháin ag am socraithe, nó ar sceideal athfhillteach ar nós <strong>Weekdays 9:00</strong>, sa chrios ama a roghnaíonn tú.",
+      "<strong>Interval</strong> — gach roinnt nóiméad, ó chéad rith a roghnaíonn tú, go dtí am <strong>Stop after</strong> más mian leat.",
+      "<strong>Event</strong> — nuair a tharlaíonn rud éigin in Nessie, ar nós tasc ag athrú staid, sreabhadh oibre ag críochnú, nóta tráchta nua ar leathanach Facebook nó cuntas Instagram na foirne, nó faighteoirí ag oscailt nuachtlitir.",
+      "<strong>Webhook</strong> — nuair a ghlaonn seirbhís eile ar Nessie le heochair an truicir seo féin.",
+      "<strong>Ticket change</strong> — nuair a bhogann duine tasc isteach i gcolún tosaithe oibre. Faigheann gach tasc a shnáithe oibre féin.",
+      "<strong>Document change</strong> — tar éis do dhuine doiciméad tionscadail a bhfuil an gníomhaire ag faire air a shábháil. Déanann sé athbhreithniú ar an athrú i snáithe.",
+      "<strong>Email received</strong> — nuair a thagann post isteach i mbosca poist: <strong>Review email</strong>, <strong>Prepare a reply</strong> nó <strong>Reply automatically</strong>.",
+      "<strong>Manual</strong> — nuair a bhrúnn duine <strong>Run now</strong> amháin."
+    ]
+  },
+  "schedule": {
+    "title": "Cuir gníomhaire ar sceideal",
+    "steps": [
+      "Oscail leathanach an ghníomhaire → <strong>Schedule</strong> → <strong>New trigger</strong>.",
+      "Tabhair <strong>Trigger name</strong> dó, ar nós “Seiceáil seachadta maidine”, agus faoi <strong>Trigger type</strong> roghnaigh <strong>Schedule</strong>.",
+      "Seiceáil an <strong>Agent</strong> agus roghnaigh an <strong>Channel</strong> a bpostálann sé chuige.",
+      "Faoi <strong>Schedule mode</strong>, roghnaigh <strong>One-off</strong> agus am faoi <strong>Run at</strong>, nó <strong>Cron</strong> do sceideal athfhillteach.",
+      "Do sceideal athfhillteach, roghnaigh ceann faoi <strong>Repeats</strong> — <strong>Hourly</strong>, <strong>Daily 9:00</strong>, <strong>Weekdays 9:00</strong>, <strong>Weekly Mon 9:00</strong> nó <strong>Monthly 1st 9:00</strong> — agus seiceáil an <strong>Timezone</strong>. Glacann <strong>Advanced</strong> le haon uainiú eile. Insíonn an líne faoi na roghanna cathain a ritheann sé.",
+      "Do sheiceáil nach n-aimsíonn aon rud de ghnáth, cas air <strong>Roll quiet runs into one status message</strong>: cuireann rith nach bhfuil aon rud nua ann eagar ar a theachtaireacht dheireanach in ionad ceann nua a chur leis.",
+      "Brúigh <strong>Create trigger</strong>."
+    ],
+    "instructions": "Gach uair a dhúisíonn sé, oibríonn an gníomhaire óna threoracha féin. Abair iontu cad ba cheart do rith sceidealaithe a dhéanamh, nó iarr ar an ngníomhaire i gcomhrá é, a shábhálann an tasc leis an sceideal.",
+    "figureAlt": "Truicear á chruthú: sceideal Cron ag athdhéanamh ar laethanta seachtaine ag 9:00 sa chrios ama Europe/London",
+    "figureCaption": "Sceideal: cathain a athdhéanann sé, i gcén crios ama, agus an bhfanann rithe ciúine ciúin."
+  },
+  "chat": {
+    "title": "Sceidealaigh ó chomhrá",
+    "items": [
+      "Iarr ar aon ghníomhaire rud a dhéanamh níos déanaí nó ar athrá. Fiafraíonn sé de do chrios ama mura bhfuil sé ar eolas aige.",
+      "Iarr air teachtaireacht chruinn a sheoladh ag am socraithe — meabhrúchán, nóta don fhoireann — agus sábhálann sé an teachtaireacht sin focal ar fhocal.",
+      "Fiafraigh “cad atá sceidealaithe agat?” chun iad a liostú, agus iarr air ceann a chur ar ceal chun é a stopadh. Feictear iad faoina thruicir freisin."
+    ]
+  },
+  "manage": {
+    "title": "Rith, cuir ar sos nó deisigh truicear",
+    "items": [
+      "Tosaíonn <strong>Run now</strong> láithreach é; feictear an rith faoi <strong>Recent deliveries</strong>.",
+      "Stopann <strong>Pause</strong> é go dtí go mbrúnn tú <strong>Resume</strong>. Athraíonn <strong>Edit</strong> é.",
+      "Bainann <strong>Delete trigger</strong> go buan é. Ní féidir truicear atá rite cheana a scriosadh; cuir ar sos é ina ionad.",
+      "Nuair a stopann sceideal leis féin, insíonn a leathanach cén fáth agus cad atá le déanamh. Tosaíonn <strong>Reauthorise</strong> arís é mar thusa tar éis duit an chúis a réiteach."
+    ]
+  },
+  "words": {
+    "title": "Cad is ciall leis na focail",
+    "items": [
+      "<strong>Active</strong> — rithfidh sé ag a chéad am nó imeacht eile.",
+      "<strong>Paused</strong> — chuir duine éigin ar sos é, nó chuaigh sé thar a am <strong>Stop after</strong>.",
+      "<strong>Error</strong> — theip ar a rith deireanach; insíonn an leathanach cén fáth.",
+      "<strong>Needs reauthorisation</strong> — ní féidir leis a chruthú a thuilleadh cé mar a ritheann sé, mar shampla tar éis athrú ar logáil isteach. Athúdaraigh é chun leanúint."
+    ]
+  },
+  "good": {
+    "title": "Is fiú a bheith ar an eolas",
+    "items": [
+      "Ritheann sceideal mar an duine a shocraigh é, lena rochtain. Má fhágann sé an eagraíocht, an fhoireann nó an cainéal, stopann sé agus insíonn sé é.",
+      "Tuairiscíonn rith sceidealaithe de réir eisceachta. Nuair nach bhfuil aon rud nua ann, féadfaidh an gníomhaire críochnú gan aon rud a phostáil.",
+      "Is leatsa amháin truicir ar do Personal Assistant agus ní phostálann siad ach i do chomhrá féin leis.",
+      "Níl truicir dá gcuid féin ag gníomhairí ionsuite; iarr ar do Personal Assistant nó ar cheann de do ghníomhairí ina ionad.",
+      "Tá sreafaí oibre agus jabanna baisce cois truicear in <strong>Admin</strong> → <strong>Automations</strong>.",
+      "Maidir le comhráite, formheasanna agus rith a stopadh, féach <conversations>oibriú le gníomhaire</conversations>."
+    ]
+  }
+}

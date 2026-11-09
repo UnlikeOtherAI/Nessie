@@ -1,0 +1,85 @@
+{
+  "intro": "Sprožilec zbudi agenta, ne da bi ga kdo prosil: vsak delovni dan ob devetih, vsakih petnajst minut, ko pride e-pošta, ko se tiket premakne v stolpec ali ko se shrani dokument. Agent opravi delo, objavi, kar je našel, tja, kamor ste določili, in molči, kadar ni nič novega.",
+  "where": {
+    "title": "Kje ga najdete",
+    "items": [
+      "<strong>Prosite v pogovoru.</strong> Agentu povejte, kaj naj naredi in kdaj — „vsak ponedeljek ob 8:00 povzemi tikete prejšnjega tedna“ — in urnik si shrani sam.",
+      "Stran agenta → <strong>Schedule</strong> → <strong>New trigger</strong>: vse, kar zbudi tega agenta.",
+      "<strong>Admin</strong> → <strong>Automations</strong> → <strong>Schedules and triggers</strong>: vsak sprožilec v ekipi, s filtri po agentu, projektu, vrsti in stanju.",
+      "Vaš pogovor s <strong>Personal Assistant</strong> → <strong>Triggers</strong>: sprožilci, ki jih nastavite za svojega asistenta. Vidite jih samo vi.",
+      "Nastavitve stolpcev projektne table, mapa dokumentov in e-poštne nastavitve nabiralnika ponujajo sprožilce, ki tja sodijo: ticket change, document change in email received."
+    ]
+  },
+  "before": {
+    "title": "Preden začnete",
+    "items": [
+      "Sprožilec deljenega agenta nastavi in spreminja lastnik ali skrbnik organizacije. Vsakdo lahko agenta v pogovoru prosi, naj mu kaj načrtuje.",
+      "Agent mora biti že v kanalu, v katerega sprožilec objavlja. Sprožilci tiketov in dokumentov objavljajo v javni projektni kanal, zato lahko vsi, ki lahko berejo delo, berejo tudi agentovo nit o njem."
+    ]
+  },
+  "types": {
+    "title": "Kaj lahko zbudi agenta",
+    "items": [
+      "<strong>Schedule</strong> — enkrat ob določenem času ali po ponavljajočem se urniku, na primer <strong>Weekdays 9:00</strong>, v časovnem pasu, ki ga izberete.",
+      "<strong>Interval</strong> — vsakih toliko minut, od prvega zagona, ki ga izberete, po želji do časa <strong>Stop after</strong>.",
+      "<strong>Event</strong> — ko se v Nessie kaj zgodi, na primer naloga spremeni stanje, konča se potek dela, na Facebook strani ali Instagram računu ekipe se pojavi nov komentar ali prejemniki odprejo novičnik.",
+      "<strong>Webhook</strong> — ko druga storitev pokliče Nessie z ključem tega sprožilca.",
+      "<strong>Ticket change</strong> — ko oseba premakne tiket v stolpec, kjer se delo začne. Vsak tiket dobi svojo delovno nit.",
+      "<strong>Document change</strong> — ko oseba shrani projektni dokument, ki ga agent spremlja. Agent spremembo pregleda v niti.",
+      "<strong>Email received</strong> — ko v nabiralnik pride pošta: <strong>Review email</strong>, <strong>Prepare a reply</strong> ali <strong>Reply automatically</strong>.",
+      "<strong>Manual</strong> — samo ko nekdo pritisne <strong>Run now</strong>."
+    ]
+  },
+  "schedule": {
+    "title": "Agenta postavite na urnik",
+    "steps": [
+      "Odprite stran agenta → <strong>Schedule</strong> → <strong>New trigger</strong>.",
+      "Dajte mu <strong>Trigger name</strong>, na primer „Jutranji pregled dostav“, in pod <strong>Trigger type</strong> izberite <strong>Schedule</strong>.",
+      "Preverite <strong>Agent</strong> in izberite <strong>Channel</strong>, v katerega objavlja.",
+      "Pod <strong>Schedule mode</strong> izberite <strong>One-off</strong> in čas pod <strong>Run at</strong> ali <strong>Cron</strong> za ponavljajoč se urnik.",
+      "Pri ponavljajočem se urniku izberite enega pod <strong>Repeats</strong> — <strong>Hourly</strong>, <strong>Daily 9:00</strong>, <strong>Weekdays 9:00</strong>, <strong>Weekly Mon 9:00</strong> ali <strong>Monthly 1st 9:00</strong> — in preverite <strong>Timezone</strong>. <strong>Advanced</strong> sprejme poljuben drug čas. Vrstica pod izbirami pove, kdaj se zažene.",
+      "Pri pregledu, ki običajno ničesar ne najde, vklopite <strong>Roll quiet runs into one status message</strong>: zagon brez novosti uredi svoje zadnje sporočilo, namesto da doda novo.",
+      "Pritisnite <strong>Create trigger</strong>."
+    ],
+    "instructions": "Vsakič, ko se zbudi, agent dela po svojih navodilih. V njih napišite, kaj naj naredi načrtovani zagon, ali prosite agenta v pogovoru, kar shrani nalogo skupaj z urnikom.",
+    "figureAlt": "Ustvarjanje sprožilca: urnik Cron, ki se ponavlja ob delavnikih ob 9:00 v časovnem pasu Europe/London",
+    "figureCaption": "Urnik: kdaj se ponavlja, v katerem časovnem pasu in ali tihi zagoni ostanejo tihi."
+  },
+  "chat": {
+    "title": "Načrtujte iz pogovora",
+    "items": [
+      "Katerega koli agenta prosite, naj nekaj naredi pozneje ali ponavljajoče. Če ne pozna vašega časovnega pasu, vpraša.",
+      "Prosite ga, naj ob določenem času pošlje natančno sporočilo — opomnik, sporočilo ekipi — in ga bo shranil besedo za besedo.",
+      "Vprašajte „kaj si načrtoval?“, da dobite seznam, in ga prosite, naj kaj prekliče, če želite to ustaviti. Prikažejo se tudi med njegovimi sprožilci."
+    ]
+  },
+  "manage": {
+    "title": "Zaženite, začasno ustavite ali popravite sprožilec",
+    "items": [
+      "<strong>Run now</strong> ga zažene takoj; zagon se prikaže pod <strong>Recent deliveries</strong>.",
+      "<strong>Pause</strong> ga ustavi, dokler ne pritisnete <strong>Resume</strong>. <strong>Edit</strong> ga spremeni.",
+      "<strong>Delete trigger</strong> ga odstrani za vedno. Sprožilca, ki je že tekel, ni mogoče izbrisati; raje ga začasno ustavite.",
+      "Kadar se urnik ustavi sam, njegova stran pove, zakaj in kaj storiti. <strong>Reauthorise</strong> ga znova zažene kot vas, ko odpravite vzrok."
+    ]
+  },
+  "words": {
+    "title": "Kaj pomenijo besede",
+    "items": [
+      "<strong>Active</strong> — zagnal se bo ob naslednjem času ali dogodku.",
+      "<strong>Paused</strong> — nekdo ga je začasno ustavil ali je minil njegov čas <strong>Stop after</strong>.",
+      "<strong>Error</strong> — njegov zadnji zagon je spodletel; stran pove, zakaj.",
+      "<strong>Needs reauthorisation</strong> — ne more več dokazati, kot kdo teče, na primer po spremembi prijave. Ponovno ga odobrite, da se nadaljuje."
+    ]
+  },
+  "good": {
+    "title": "Dobro je vedeti",
+    "items": [
+      "Urnik teče kot oseba, ki ga je nastavila, in z njenim dostopom. Če ta zapusti organizacijo, ekipo ali kanal, se urnik ustavi in to sporoči.",
+      "Načrtovani zagon poroča po izjemah. Kadar ni nič novega, lahko agent konča brez objave.",
+      "Sprožilci na vašem Personal Assistant so samo vaši in objavljajo samo v vašem lastnem pogovoru z njim.",
+      "Vgrajeni agenti nimajo lastnih sprožilcev; raje prosite svojega Personal Assistant ali enega od svojih agentov.",
+      "Poteki dela in paketna opravila so ob sprožilcih v <strong>Admin</strong> → <strong>Automations</strong>.",
+      "O pogovorih, odobritvah in ustavitvi zagona glejte <conversations>delo z agentom</conversations>."
+    ]
+  }
+}

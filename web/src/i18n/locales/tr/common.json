@@ -46,6 +46,10 @@
           "label": "Tarayıcılı ajanlar",
           "summary": "Bir hesaba bir kez giriş yapın; ajanlar bağlayıcı olsun olmasın her web sitesinde çalışır."
         },
+        "agents": {
+          "label": "Yapay zekâ ajanları",
+          "summary": "Bir ajanı konuşarak tarif edin; o çalışırken kontrol sizde kalsın."
+        },
         "industries": {
           "label": "Sektörler",
           "summary": "Kaçış odaları, restoranlar, mimarlar, inşaatçılar, bira fabrikaları ve daha fazlası."
@@ -95,6 +99,7 @@
       "crm": "CRM ve müşteri kanalları",
       "employees": "Dijital çalışanlar",
       "browsers": "Tarayıcılı ajanlar",
+      "agents": "Yapay zekâ ajanları",
       "industries": "Sektörler"
     },
     "documentation": {
@@ -142,6 +147,26 @@
       "navLabel": "Tarayıcılı ajanlar",
       "title": "Herkes gibi tarayıcı kullanan ajanlar",
       "summary": "Bir hesaba bir kez giriş yapın; ajanlar işletmenizin kullandığı her web sitesinde, bağlayıcı olsun olmasın çalışır."
+    },
+    "agents": {
+      "navLabel": "Yapay zekâ ajanları",
+      "title": "Meslektaş gibi çalışan ve size hesap veren ajanlar",
+      "summary": "Bir ajanı konuşarak tarif edin, ona yalnızca ihtiyacı olan erişimi verin ve o çalışırken kontrolü elinizde tutun."
+    },
+    "agentsGuide": {
+      "navLabel": "Ajanlar",
+      "title": "Ajanlar",
+      "summary": "Bir ajan oluşturun, ne yapacağını söyleyin; neleri kullanabileceğini ve kimlerin onunla çalışabileceğini seçin."
+    },
+    "agentConversations": {
+      "navLabel": "Ajanla çalışmak",
+      "title": "Ajanla çalışmak",
+      "summary": "Ajanlarla konuşmalarda ve kanallarda konuşun, çalışmalarını yönlendirin ya da durdurun, sorduklarını yanıtlayın."
+    },
+    "agentAutomations": {
+      "navLabel": "Tetikleyiciler ve otomasyonlar",
+      "title": "Tetikleyiciler ve otomasyonlar",
+      "summary": "Bir ajanı zamanlamaya alın ya da bir e-posta geldiğinde, bir talep taşındığında veya bir belge kaydedildiğinde uyandırın."
     },
     "siteAgents": {
       "navLabel": "Site ajanı kurulumu",

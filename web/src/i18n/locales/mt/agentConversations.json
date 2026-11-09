@@ -1,0 +1,110 @@
+{
+  "intro": "Taħdem ma’ aġent kif taħdem ma’ kollega: titlob f’konversazzjoni jew f’kanal, jagħmel ix-xogħol u jwieġeb hemmhekk. Waqt li jaħdem tista’ tħares, iżżid xi ħaġa li għandu jkun jaf, jew twaqqfu. Meta jkollu bżonn deċiżjoni, jistaqsik fuq kard.",
+  "where": {
+    "title": "Fejn issibu",
+    "items": [
+      "<strong>Personal Assistant</strong> fil-menu tax-xellug hija l-konversazzjoni mal-assistent tiegħek stess.",
+      "Kull aġent li titkellem miegħu għandu l-konversazzjonijiet tiegħu taħt ismu fil-menu. <strong>New conversation</strong> tibda oħra.",
+      "Fil-paġna ta’ aġent, <strong>Open conversation</strong>.",
+      "F’kanal, ikteb <strong>@</strong> u isem l-aġent."
+    ]
+  },
+  "start": {
+    "title": "Ibda konversazzjoni",
+    "steps": [
+      "Iftaħ l-aġent mill-menu, jew agħfas <strong>Open conversation</strong> fil-paġna tiegħu.",
+      "Agħżel konversazzjoni preċedenti, jew agħfas <strong>New conversation</strong>. Kull konversazzjoni żżomm il-kuntest tagħha stess, għalhekk is-suġġett il-ġdid aħjar jinbeda mill-ġdid.",
+      "Ikteb dak li għandek bżonn, kif tagħmel ma’ kollega, u waħħal fajls jekk jgħinu. <strong>Try asking</strong> toffri xi ideat f’konversazzjoni vojta.",
+      "L-aġent iwieġeb fil-konversazzjoni. L-istat tiegħu jidher fil-lista ħdejn kull konversazzjoni."
+    ]
+  },
+  "channels": {
+    "title": "Aġenti f’kanal",
+    "items": [
+      "Żid aġent maqsum ma’ kanal minn <strong>Details</strong> → <strong>Agents</strong> tal-kanal. L-aġenti privati jaħdmu biss fil-konversazzjoni privata tas-sid tagħhom.",
+      "Semmi l-aġent b’<strong>@</strong> biex tistaqsih xi ħaġa. F’kanal ma’ nies oħra, iwieġeb fit-thread tat-tweġibiet taħt il-messaġġ tiegħek, biex iċ-chat prinċipali jibqa’ jinqara; f’konversazzjoni miegħek biss, iwieġeb fiċ-chat prinċipali.",
+      "Waqt li jaħdem minn messaġġ, dak il-messaġġ għandu reazzjoni 👀.",
+      "Mingħajr semmija, Jev, il-mudell tad-deċiżjonijiet ta’ Nessie, jagħti ġudizzju jekk messaġġ għandux bżonn aġent xejn. <strong>Details</strong> → <strong>How agents respond</strong> jissettja dawk l-għażliet għall-kanal: liema reazzjonijiet jistgħu jużaw l-aġenti, u liema deċiżjonijiet iwasslu għal xogħol ta’ segwitu."
+    ]
+  },
+  "watch": {
+    "title": "Ħares lejh jaħdem",
+    "text": "Waqt li aġent jaħdem, bużżieqa fl-aħħar tal-konversazzjoni turi ismu u l-aħħar ħsieb tiegħu. Agħżilha biex tiftaħ il-proċess tal-ħsieb: kull pass, għodda u riżultat s’issa. Il-paġna tal-aġent turi l-istess taħt <strong>Activity</strong> → <strong>Right now</strong>.",
+    "figureAlt": "Żewġ aġenti jaħdmu: kull bużżieqa turi l-isem tal-aġent, l-aħħar ħsieb tiegħu u buttuni ta’ pawża u waqfien",
+    "figureCaption": "Il-bużżieqa ta’ aġent li jaħdem, b’pawża u waqfien."
+  },
+  "steer": {
+    "title": "Biddel direzzjoni waqt li jaħdem",
+    "steps": [
+      "Ikteb fil-konversazzjoni waqt li l-aġent għadu jaħdem. Il-kaxxa tal-messaġġ tgħid <strong>it reads this at its next step</strong>.",
+      "Ibgħatu. L-aġent jilqa’ l-messaġġ tiegħek qabel il-pass li jmiss u jaġġusta, mingħajr ma jibda mill-ġdid.",
+      "Biex tgħid xi ħaġa lill-aġent biss, ikteb fil-proċess tal-ħsieb tiegħu minflok. Dak il-messaġġ jibqa’ <strong>kept in its thought process</strong> minflok ma jiġi ppubblikat fil-konversazzjoni, u tara fejn l-aġent qrah."
+    ],
+    "notes": [
+      "Meta l-aġent ma jistax jaċċetta messaġġ f’nofs tmexxija, il-kaxxa tgħid minflok <strong>it will see this after it finishes</strong>.",
+      "Jekk it-tmexxija tintemm qabel ma qara messaġġ mill-proċess tal-ħsieb, il-messaġġ jiġi mmarkat <strong>didn’t read this</strong>. Ibgħatu mill-ġdid jekk għadu jimporta."
+    ]
+  },
+  "stop": {
+    "title": "Waqqaf tmexxija",
+    "steps": [
+      "Agħfas il-buttuna tal-waqfien fuq il-bużżieqa tal-aġent fil-konversazzjoni jew fit-thread tat-tweġibiet, jew fuq l-istat tiegħu fil-paġna tal-aġent. Il-bużżieqa għandha wkoll buttuna tal-pawża.",
+      "Turi <strong>Stopping…</strong> waqt li l-aġent jispiċċa l-pass li qiegħed fih. Jieqaf f’punt sigur, mhux f’nofs azzjoni.",
+      "Dak li diġà għamel jibqa’ fil-konversazzjoni. Meta l-avviż ta’ tmexxija mwaqqfa jew f’pawża joffri <strong>Continue</strong>, l-aġent ikompli minn fejn waqaf."
+    ],
+    "document": "Meta aġent ikun qed jikteb dokument dirett, id-dokument għandu <strong>Stop</strong> tiegħu stess: <strong>Stop — nothing is saved</strong>. <strong>Hide</strong> iħallih ikompli jikteb fl-isfond."
+  },
+  "approvals": {
+    "title": "Wieġeb dak li jistaqsi",
+    "intro": "Qabel azzjoni li teħtieġ persuna, l-aġent jieqaf u jippubblika kard fil-konversazzjoni li fiha jaħdem. Il-kard tgħid x’irid jagħmel u għaliex.",
+    "steps": [
+      "Aqra l-kard. <strong>Show the details</strong> tiftaħ l-email, il-kumment jew il-bidla sħaħ li jrid jagħmel.",
+      "Agħfas <strong>Approve</strong>, jew <strong>Send</strong> għal email, biex iħallih jipproċedi. L-aġent ikompli minn fejn waqaf.",
+      "Agħfas <strong>Cancel</strong> biex tirrifjuta. L-aġent ma jagħmilx dik l-azzjoni."
+    ],
+    "notes": [
+      "Kull kard titwieġeb darba. Kard li ħadd ma jwieġeb tiskadi u ma jiġri xejn.",
+      "Xi karti joffru aktar minn tweġiba waħda. Il-proposta tal-Agent Designer, per eżempju, għandha <strong>Accept</strong>, <strong>Edit</strong> u <strong>Decline</strong>.",
+      "Jekk int il-persuna li jrid japprova imma ma tarax dik il-konversazzjoni, il-kard tasal ukoll fil-konversazzjoni tal-Personal Assistant tiegħek.",
+      "Għal email mill-Gmail tiegħek stess, <strong>Approve, and don’t ask again</strong> jew <strong>Stop asking before sending email</strong> (<strong>for today</strong>, <strong>for 30 days</strong> jew <strong>until I turn it off</strong>) jaħżen regola. Tista’ tirtirha f’<strong>Connected accounts</strong>. Qatt ma tapplika għal skeda jew awtomazzjoni.",
+      "M’hemmx lista separata ta’ approvazzjonijiet. Dejjem jinsabu fil-konversazzjoni li minnha ġew."
+    ],
+    "figureAlt": "Kard mill-Agent Designer li tipproponi aġent tal-bejgħ, b’Accept, Edit u Decline",
+    "figureCaption": "Kard hija l-mistoqsija u t-tweġiba f’post wieħed."
+  },
+  "cards": {
+    "title": "Karti u dħul sigur",
+    "items": [
+      "L-aġenti jużaw karti għal kull ħaġa li għandek tiddeċiedi jew timla: abbozz ta’ email biex tintbagħat, għażla bejn għażliet, pjan biex jiġi approvat.",
+      "Meta tagħfas buttuna fuq kard jinkteb fil-konversazzjoni messaġġ ordinarju minnek, biex kulħadd jara x’ġie deċiż u minn min.",
+      "Meta sit jew servizz ikollu bżonn password jew kodiċi, l-aġent jippubblika kard ta’ dħul sigur. Dak li tikteb imur direttament fejn jinħtieġ; l-aġent qatt ma jarah u qatt ma jidher fil-konversazzjoni."
+    ]
+  },
+  "failures": {
+    "title": "Meta xi ħaġa tmur ħażin",
+    "items": [
+      "Jekk tmexxija tfalli, l-aġent jgħid għaliex fil-konversazzjoni, bi kliem sempliċi: mudell okkupat, kredenzjali li teħtieġ aġġornament, konversazzjoni twila wisq għall-mudell tiegħu.",
+      "Il-paġna tal-aġent telenkahom taħt <strong>Activity</strong> → <strong>Runs that failed</strong>.",
+      "Il-biċċa l-kbira tal-fallimenti jgħidu min jista’ jirranġahom. Itlob mill-ġdid meta jkunu rranġati."
+    ]
+  },
+  "words": {
+    "title": "X’jfissru l-kelmiet",
+    "items": [
+      "<strong>Running</strong> — l-aġent qed jaħdem issa.",
+      "<strong>Queued</strong> — jibda hekk kif jista’.",
+      "<strong>Waiting for approval</strong> — ippubblika kard u jistenna persuna.",
+      "<strong>Needs a reply</strong> — staqsiek mistoqsija.",
+      "<strong>Done</strong>, <strong>Failed</strong>, <strong>Cancelled</strong> — kif intemmet l-aħħar tmexxija."
+    ]
+  },
+  "good": {
+    "title": "Tajjeb li tkun taf",
+    "items": [
+      "Il-konversazzjoni tiegħek mal-Personal Assistant, jew ma’ aġent integrat, hija privata għalik, u hemmhekk l-aġent jaħdem bil-permessi tiegħek.",
+      "L-aġenti jwieġbu b’tul li kollega jużah. Itlob aktar dettall u jagħtuk.",
+      "Aġent jista’ jiskeda xogħol għal aktar tard meta titlob; ara <automations>trigġers u awtomazzjonijiet</automations>.",
+      "Biex twaqqaf aġent, l-għodod u l-mudell tiegħu, ara <agents>aġenti</agents>."
+    ]
+  }
+}

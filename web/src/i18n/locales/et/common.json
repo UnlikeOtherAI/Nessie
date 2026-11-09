@@ -46,6 +46,10 @@
           "label": "Brauseritega agendid",
           "summary": "Logige konto korra sisse; agendid töötavad igal veebisaidil, olgu ühendust või mitte."
         },
+        "agents": {
+          "label": "AI-agendid",
+          "summary": "Kirjeldage agent vestluses; jääge juhtima, kuni ta töötab."
+        },
         "industries": {
           "label": "Tegevusalad",
           "summary": "Põgenemistoad, restoranid, arhitektid, ehitajad, pruulikojad ja palju muud."
@@ -95,6 +99,7 @@
       "crm": "CRM ja kliendikanalid",
       "employees": "Digitaalsed töötajad",
       "browsers": "Brauseritega agendid",
+      "agents": "AI-agendid",
       "industries": "Tegevusalad"
     },
     "documentation": {
@@ -142,6 +147,26 @@
       "navLabel": "Brauseritega agendid",
       "title": "Agendid, kes kasutavad brauserit nagu igaüks teine",
       "summary": "Logige konto korra sisse ja agendid töötavad igal veebisaidil, mida teie ettevõte kasutab, olgu ühendust või mitte."
+    },
+    "agents": {
+      "navLabel": "AI-agendid",
+      "title": "Agendid, kes töötavad nagu kolleegid ja vastutavad teie ees",
+      "summary": "Kirjeldage agent vestluses, andke talle ainult vajalik juurdepääs ja jääge juhtima, kuni ta töötab."
+    },
+    "agentsGuide": {
+      "navLabel": "Agendid",
+      "title": "Agendid",
+      "summary": "Looge agent, öelge talle, mida teha, ja valige, mida ta kasutada võib ning kes temaga töötada saab."
+    },
+    "agentConversations": {
+      "navLabel": "Agendiga töötamine",
+      "title": "Agendiga töötamine",
+      "summary": "Rääkige agentidega vestlustes ja kanalites, suunake või peatage nende tööd ja vastake nende küsimustele."
+    },
+    "agentAutomations": {
+      "navLabel": "Päästikud ja automatiseerimine",
+      "title": "Päästikud ja automatiseerimine",
+      "summary": "Pange agent ajakavale või äratage ta, kui saabub e-kiri, tööülesanne liigub või dokument salvestatakse."
     },
     "siteAgents": {
       "navLabel": "Saidiagendi seadistus",

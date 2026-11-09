@@ -1,0 +1,110 @@
+{
+  "intro": "Trabalha com um agente como trabalha com um colega: pede numa conversa ou num canal, ele faz o trabalho e responde aí. Enquanto trabalha, pode acompanhar, acrescentar algo que ele deva saber ou pará-lo. Quando precisa de uma decisão, pergunta-lhe num cartão.",
+  "where": {
+    "title": "Onde encontrar",
+    "items": [
+      "<strong>Personal Assistant</strong>, no menu da esquerda, é a conversa com o seu próprio assistente.",
+      "Cada agente com quem fala tem as suas conversas sob o seu nome no menu. <strong>New conversation</strong> inicia outra.",
+      "Na página de um agente, <strong>Open conversation</strong>.",
+      "Num canal, escreva <strong>@</strong> e o nome do agente."
+    ]
+  },
+  "start": {
+    "title": "Iniciar uma conversa",
+    "steps": [
+      "Abra o agente a partir do menu, ou carregue em <strong>Open conversation</strong> na sua página.",
+      "Escolha uma conversa anterior ou carregue em <strong>New conversation</strong>. Cada conversa mantém o seu próprio contexto, por isso é melhor começar uma nova para um assunto novo.",
+      "Escreva o que precisa, como faria a um colega, e anexe ficheiros se ajudarem. <strong>Try asking</strong> sugere algumas ideias numa conversa vazia.",
+      "O agente responde na conversa. O seu estado aparece na lista, ao lado de cada conversa."
+    ]
+  },
+  "channels": {
+    "title": "Agentes num canal",
+    "items": [
+      "Adicione um agente partilhado a um canal em <strong>Details</strong> → <strong>Agents</strong> do canal. Os agentes privados só trabalham na conversa privada do seu proprietário.",
+      "Mencione o agente com <strong>@</strong> para lhe pedir algo. Num canal com outras pessoas, responde no fio de respostas por baixo da sua mensagem, para que o chat principal continue legível; numa conversa só consigo, responde no chat principal.",
+      "Enquanto trabalha a partir de uma mensagem, essa mensagem tem uma reação 👀.",
+      "Sem menção, o Jev, o modelo de decisão do Nessie, avalia se uma mensagem precisa sequer de um agente. <strong>Details</strong> → <strong>How agents respond</strong> define essas escolhas para o canal: que reações os agentes podem usar e que decisões levam a trabalho de seguimento."
+    ]
+  },
+  "watch": {
+    "title": "Veja-o a trabalhar",
+    "text": "Enquanto um agente trabalha, um balão no fim da conversa mostra o seu nome e o último pensamento. Selecione-o para abrir o processo de raciocínio: cada passo, ferramenta e resultado até agora. A página do agente mostra o mesmo em <strong>Activity</strong> → <strong>Right now</strong>.",
+    "figureAlt": "Dois agentes a trabalhar: cada balão mostra o nome do agente, o seu último pensamento e botões de pausa e de paragem",
+    "figureCaption": "O balão de um agente a trabalhar, com pausa e paragem."
+  },
+  "steer": {
+    "title": "Mude de rumo enquanto trabalha",
+    "steps": [
+      "Escreva na conversa enquanto o agente ainda trabalha. A caixa de mensagem diz <strong>it reads this at its next step</strong>.",
+      "Envie. O agente recolhe a mensagem antes do passo seguinte e ajusta-se, sem recomeçar.",
+      "Para dizer algo só ao agente, escreva no seu processo de raciocínio. Essa mensagem fica <strong>kept in its thought process</strong> em vez de ser publicada na conversa, e vê onde o agente a leu."
+    ],
+    "notes": [
+      "Quando o agente não consegue receber uma mensagem a meio de uma execução, a caixa diz antes <strong>it will see this after it finishes</strong>.",
+      "Se a execução terminar antes de ele ler uma mensagem do processo de raciocínio, a mensagem fica marcada com <strong>didn’t read this</strong>. Envie-a de novo se ainda for relevante."
+    ]
+  },
+  "stop": {
+    "title": "Parar uma execução",
+    "steps": [
+      "Carregue no botão de paragem no balão do agente, na conversa ou no fio de respostas, ou no estado dele na página do agente. O balão também tem um botão de pausa.",
+      "Mostra <strong>Stopping…</strong> enquanto o agente termina o passo em que está. Pára num ponto seguro, não a meio de uma ação.",
+      "O que já fez fica na conversa. Quando o aviso de uma execução parada ou em pausa oferece <strong>Continue</strong>, o agente retoma onde parou."
+    ],
+    "document": "Quando um agente está a escrever um documento em direto, o documento tem o seu próprio <strong>Stop</strong>: <strong>Stop — nothing is saved</strong>. <strong>Hide</strong> deixa-o continuar a escrever em segundo plano."
+  },
+  "approvals": {
+    "title": "Responda ao que ele pergunta",
+    "intro": "Antes de uma ação que exija uma pessoa, o agente pára e publica um cartão na conversa em que trabalha. O cartão diz o que quer fazer e porquê.",
+    "steps": [
+      "Leia o cartão. <strong>Show the details</strong> abre o email, comentário ou alteração completos que ele quer fazer.",
+      "Carregue em <strong>Approve</strong>, ou em <strong>Send</strong> num email, para o deixar avançar. O agente continua onde parou.",
+      "Carregue em <strong>Cancel</strong> para recusar. O agente não executa essa ação."
+    ],
+    "notes": [
+      "Cada cartão é respondido uma só vez. Um cartão a que ninguém responde expira e nada acontece.",
+      "Alguns cartões oferecem mais do que uma resposta. A proposta do Agent Designer, por exemplo, tem <strong>Accept</strong>, <strong>Edit</strong> e <strong>Decline</strong>.",
+      "Se for a pessoa que tem de aprovar mas não vir essa conversa, o cartão chega também à sua conversa com o Personal Assistant.",
+      "Para email do seu próprio Gmail, <strong>Approve, and don’t ask again</strong> ou <strong>Stop asking before sending email</strong> (<strong>for today</strong>, <strong>for 30 days</strong> ou <strong>until I turn it off</strong>) guarda uma regra. Pode revogá-la em <strong>Connected accounts</strong>. Nunca se aplica a um agendamento ou a uma automatização.",
+      "Não há uma lista separada de aprovações. Estão sempre na conversa de onde vieram."
+    ],
+    "figureAlt": "Um cartão do Agent Designer a propor um agente de vendas, com Accept, Edit e Decline",
+    "figureCaption": "Um cartão é a pergunta e a resposta no mesmo sítio."
+  },
+  "cards": {
+    "title": "Cartões e introdução segura",
+    "items": [
+      "Os agentes usam cartões para tudo o que deve decidir ou preencher: um rascunho de email para enviar, uma escolha entre opções, um plano para aprovar.",
+      "Carregar num botão de um cartão escreve na conversa uma mensagem normal sua, para que todos vejam o que foi decidido e por quem.",
+      "Quando um site ou serviço precisa de uma palavra-passe ou de um código, o agente publica um cartão de introdução segura. O que escrever vai diretamente para onde é preciso; o agente nunca o vê e nunca aparece na conversa."
+    ]
+  },
+  "failures": {
+    "title": "Quando algo corre mal",
+    "items": [
+      "Se uma execução falhar, o agente diz na conversa porquê, por palavras simples: um modelo ocupado, uma credencial que precisa de ser atualizada, uma conversa demasiado longa para o seu modelo.",
+      "A página do agente lista-as em <strong>Activity</strong> → <strong>Runs that failed</strong>.",
+      "A maioria das falhas indica quem as pode resolver. Volte a pedir quando estiver resolvido."
+    ]
+  },
+  "words": {
+    "title": "O que significam as palavras",
+    "items": [
+      "<strong>Running</strong> — o agente está a trabalhar agora.",
+      "<strong>Queued</strong> — começa assim que puder.",
+      "<strong>Waiting for approval</strong> — publicou um cartão e aguarda uma pessoa.",
+      "<strong>Needs a reply</strong> — fez-lhe uma pergunta.",
+      "<strong>Done</strong>, <strong>Failed</strong>, <strong>Cancelled</strong> — como terminou a última execução."
+    ]
+  },
+  "good": {
+    "title": "Convém saber",
+    "items": [
+      "A sua conversa com o Personal Assistant, ou com um agente integrado, é privada para si e, nela, o agente trabalha com as suas permissões.",
+      "Os agentes respondem com a extensão que um colega teria. Peça mais pormenor e eles dão-no.",
+      "Um agente pode agendar trabalho para mais tarde quando lho pedir; veja <automations>acionadores e automatizações</automations>.",
+      "Para configurar um agente, as suas ferramentas e o seu modelo, veja <agents>agentes</agents>."
+    ]
+  }
+}

@@ -1,0 +1,194 @@
+{
+  "intro": "智能体是一位 AI 同事，有名字、指令、模型，以及你允许它使用的工具。你决定它做什么、可以使用什么、谁可以与它合作。之后它会在你的对话、频道和项目中工作，遇到需要人来决定的事，会先问人。",
+  "where": {
+    "title": "在哪里找到",
+    "items": [
+      "左侧栏中的 <strong>Admin</strong> → <strong>Agents</strong>。列表有三个标签页：<strong>Mine</strong>、<strong>Shared</strong> 和 <strong>Built-in</strong>。",
+      "列表顶部的 <strong>New agent</strong>，或 <strong>Create</strong> 菜单 → <strong>Agent</strong>，可新建智能体。",
+      "在列表中选择一个智能体即可打开它的页面。该页面上的 <strong>Open conversation</strong> 用于与它对话。"
+    ]
+  },
+  "kinds": {
+    "title": "三种智能体",
+    "items": [
+      "<strong>你的个人助理。</strong>每个人都有一个。它的对话只对你可见，在其中它使用你的权限工作：你的文档、你的账户、你的项目。",
+      "<strong>内置智能体。</strong>标有 <strong>Provided by Nessie</strong>，在每个团队中都一样。每个内置智能体都与你有一个私人对话，在其中使用你的权限工作，只有在 Nessie 更新时才会改变。",
+      "<strong>你自己的智能体。</strong>由团队创建的智能体。私有智能体显示在 <strong>Mine</strong> 下，共享智能体显示在 <strong>Shared</strong> 下。"
+    ],
+    "builtInIntro": "内置智能体有：",
+    "builtIn": [
+      "<strong>Agent Designer</strong> — 与你一起设计并配置智能体及智能体团队。",
+      "<strong>Delivery Manager</strong> — 带领一项被提出的成果走完规划、专家工作、检查和交付。",
+      "<strong>Project Manager</strong> — 整理项目看板，并决定由哪些智能体处理工单、如何处理。",
+      "<strong>Dashboard Designer</strong> — 用你的数据构建仪表板。",
+      "<strong>CFO</strong> — 根据公司的真实记录重建并维护账目，可以只出草稿，也可以完整处理。",
+      "<strong>Wireframe Designer</strong> — 编辑可点击的线框图。"
+    ]
+  },
+  "designer": {
+    "title": "用 Agent Designer 创建智能体",
+    "intro": "最快的方法是描述这个智能体，让 Agent Designer 来配置。",
+    "steps": [
+      "打开 <strong>Admin</strong> → <strong>Agents</strong> → <strong>New agent</strong>。<strong>Create</strong> 标签页已打开。",
+      "在聊天中用你自己的话描述这个智能体：它用来做什么、与谁一起工作、绝不能做什么。",
+      "Agent Designer 会询问它还需要知道什么，并在聊天旁边填写 <strong>Draft</strong>：名称、角色、指令、模型、网页访问权限，以及谁可以使用它。",
+      "用 <strong>Edit details</strong> 修改草稿中的任何内容，或继续对话。<strong>Start over</strong> 会清空草稿。",
+      "点击 <strong>Create agent</strong>。它的页面随即打开，智能体已可开始工作。"
+    ],
+    "continue": "<strong>Continue in chat</strong> 会把对话连同草稿一起转到你与 Agent Designer 的专属对话中。在那里它还可以配置多个协同工作的智能体，并在保存任何内容之前向你展示方案。",
+    "figureAlt": "Create 标签页上的 New agent：一侧是 Agent Designer 的聊天，另一侧是智能体草稿",
+    "figureCaption": "New agent → Create。随着你描述智能体，草稿会逐步填好。",
+    "phoneAlt": "手机上的 New agent，带有 Agent Designer 的聊天"
+  },
+  "advanced": {
+    "title": "自己设置每个选项",
+    "steps": [
+      "打开 <strong>New agent</strong>，选择 <strong>Advanced</strong> 标签页。",
+      "在 <strong>Identity</strong> 下，填写 <strong>Name</strong> 和 <strong>Short description</strong>，后者会显示在名称旁边。",
+      "在 <strong>What it does</strong> 下，写下它的 <strong>Instructions</strong>：它用来做什么，以及该怎么做。",
+      "在 <strong>Model</strong> 下，选择它应具备的能力水平。",
+      "在 <strong>Access</strong> 下，如果希望团队能在频道中使用它，就打开 <strong>Shared with the team</strong>；保持关闭则只有你能使用。",
+      "在 <strong>Tools and apps</strong> 下，关闭它不应使用的内容，然后点击 <strong>Create agent</strong>。"
+    ],
+    "note": "内置工具默认开启，除非你把它们关掉；已连接的应用和受保护的工具默认关闭。"
+  },
+  "page": {
+    "title": "智能体的页面",
+    "intro": "关于一个智能体的一切都在它的页面上，分成多个标签页。管理该智能体的人可以直接在页面上编辑，每次更改都会即时保存；其他人看到的是同样的标签页，但只能查看。",
+    "items": [
+      "<strong>About</strong> — 它是什么、在哪里工作、由谁管理，以及任何需要处理的事项。",
+      "<strong>Instructions</strong> — 它的指令、它与人交流的方式、它的检查清单和文档。",
+      "<strong>Memories</strong> — 它学到的内容，你可以更正或让它忘记。",
+      "<strong>Skills</strong> — 指导它工作方式的技能。",
+      "<strong>Access</strong> — 它可以使用的工具、应用、浏览器和电子邮箱地址。",
+      "<strong>To-dos</strong> — 开启待办事项后，它逐项处理的可复用检查清单。",
+      "<strong>Sub-agents</strong> — 它可以把工作交给的专家。",
+      "<strong>Schedule</strong> — 所有会自动唤醒它的设置。参见<automations>触发器与自动化</automations>。",
+      "<strong>Activity</strong> — 它的对话、它此刻正在做什么、失败的运行，以及它的邮箱。",
+      "<strong>Settings</strong> — 名称、模型、电话语音、所有权和删除。"
+    ],
+    "header": "在页面顶部，<strong>Open conversation</strong> 用于与智能体对话，<strong>Publish to the Agent Store</strong> 会把它的一个副本提供给他人。对于你无法修改的智能体，<strong>Create a copy you own</strong> 会生成一份归你所有的副本供你调整。",
+    "figureAlt": "智能体页面的 About 标签页，下方是从 About 到 Settings 的一排标签页",
+    "figureCaption": "智能体的页面。每个标签页是它设置的一部分。"
+  },
+  "instructions": {
+    "title": "告诉它做什么",
+    "items": [
+      "<strong>Instructions</strong> 是每次运行的起点。写明智能体的用途、工作方式以及何时应该询问。它们会保存为智能体的 <code>AGENTS.md</code> 文档。",
+      "指令下方的 <strong>More options</strong> 包含 <strong>Voice and manner</strong>：智能体与人交流的方式（选择 <strong>Brief and direct</strong> 之类的风格，再修改措辞），以及它在通话中使用的声音。它的工作风格保存在 <code>personality.md</code> 中。",
+      "<strong>Its documents</strong> 是智能体自己的文档空间。把参考资料放在那里，它工作时会去读。文档的共享范围可以比智能体本身更窄。",
+      "不要把机密写进指令和文档：能读到智能体文档的人都能读到它们。"
+    ]
+  },
+  "access": {
+    "title": "选择它可以使用什么",
+    "intro": "打开智能体的 <strong>Access</strong> 标签页。每个开关在你点击时就会保存，某个分区自己的开关会开启或关闭整个分区。",
+    "items": [
+      "<strong>Tools and apps</strong> — Nessie 自带的工具，例如网页搜索、文档和工单，以及你的团队已连接的应用。",
+      "<strong>Cloud browser</strong> — 让智能体在团队的浏览器中使用网站。由组织所有者或管理员开启。参见<browsers>带浏览器的智能体</browsers>。",
+      "<strong>Email</strong> — 为智能体提供一个属于它自己的电子邮箱地址。",
+      "<strong>Computers, apps and research</strong> — 它可以在哪些电脑上工作，在每台电脑的 <strong>Agents</strong> 标签页中选择；可以使用哪些已连接的应用，在每个应用的 <strong>Agents with access</strong> 中选择；研究功能则在研究服务的页面中设置。每一行都链接到对应位置。"
+    ],
+    "check": "<strong>Check access</strong> 用通俗的话解释智能体能访问什么，以及原因。",
+    "protected": "Cloud browser、项目及其他受保护的工具由组织所有者或管理员授予。",
+    "figureAlt": "智能体的 Access 标签页，其工具和已连接应用各有一个开关",
+    "figureCaption": "Access：每个开关在你点击时就会保存。"
+  },
+  "email": {
+    "title": "给它一个电子邮箱地址",
+    "steps": [
+      "在智能体的 <strong>Access</strong> 标签页中，进入 <strong>Email</strong>。",
+      "输入 <strong>Name before the @</strong>。Nessie 会告诉你该名称是 <strong>Available</strong> 还是 <strong>Taken</strong>。",
+      "如果希望它起草回复，就打开 <strong>Can write emails for you to send</strong>。每封邮件都由你点击 <strong>Send</strong> 发出。",
+      "通过 <strong>Activity</strong> → <strong>Open its mail</strong> 或 <strong>Open inbox</strong> 阅读它的邮件。移入 <strong>Spam</strong> 的邮件会在七天后删除；<strong>Restore to Inbox</strong> 可以把邮件找回来。"
+    ],
+    "note": "电子邮件取决于你的 Nessie 如何部署。如果当前不可用，该标签页会显示 <strong>Email is not available here yet.</strong>"
+  },
+  "phone": {
+    "title": "它在电话中的声音",
+    "text": "<strong>Settings</strong> → <strong>Telephone voice</strong> 用于选择智能体在电话通话中使用的模型和声音。团队的电话号码本身在 Clients 中设置；参见<crm>电话号码与客户渠道</crm>。"
+  },
+  "model": {
+    "title": "选择它的模型",
+    "steps": [
+      "打开智能体的 <strong>Settings</strong> 标签页，进入 <strong>Model</strong>。",
+      "在 <strong>How capable should it be?</strong> 下选择一个级别。每个级别都会大致显示一定数量的额度可以换来多少次回复或较长的任务；能力更强的级别思考得更深，同样的工作花费也更多。",
+      "打开 <strong>More options</strong> 可查看具体模型、它的 <strong>Effort</strong>（模型思考的力度）和 <strong>Working context</strong>，后者可以让智能体在长任务中自行决定要记住什么。"
+    ],
+    "notes": [
+      "你的组织提供哪些模型，在 <strong>Admin</strong> → <strong>AI models</strong> 中选择。找不到的模型是因为尚未在那里开启。",
+      "若要让智能体使用你已经付费的 AI 套餐，请在 <strong>Connected accounts</strong> 中关联。智能体也可以运行在你自己电脑上的模型上；参见<computers>Nessie Computer</computers>。",
+      "如果智能体的模型不再可用，About 标签页会提示，在你选择其他模型之前，它不会开始新的工作。"
+    ]
+  },
+  "sharing": {
+    "title": "谁可以使用它、谁可以修改它",
+    "items": [
+      "<strong>Private</strong> — 只有你能看到并向该智能体发消息，它只在你与它的私人对话中工作。",
+      "<strong>Shared</strong> — 智能体可以在共享频道中工作。能看到这些频道的人可以找到它，能在频道里发言的人可以呼叫它。在频道的 <strong>Details</strong> → <strong>Agents</strong> 中把它添加到频道。",
+      "智能体是私有还是共享，在创建时决定，之后无法更改。"
+    ],
+    "ownershipIntro": "<strong>Settings</strong> → <strong>Ownership</strong> 说明谁在管理该智能体：",
+    "ownership": [
+      "<strong>Owned by you</strong> — 你以及组织所有者和管理员可以修改它。",
+      "<strong>Transfer ownership to team</strong> — 之后，凡是能通过频道访问该智能体的人，都可以编辑它的指令、模型、工具和限制。它会显示为 <strong>Team-owned</strong>。",
+      "<strong>Take ownership</strong> — 把团队所有的智能体重新变回你的，这样只有你以及组织所有者和管理员可以编辑它。"
+    ],
+    "store": "若要给其他团队一个副本，请在 <strong>Agent Store</strong> 中发布（<strong>Admin</strong> → <strong>Agent Store</strong>）。发布会生成一份准备好的副本：安装它的人得到的是属于自己的独立智能体，而你的智能体及其访问权限仍归你所有。",
+    "figureAlt": "智能体的 Settings 标签页：名称、简短描述、模型级别和电话语音",
+    "figureCaption": "Settings：它是谁，以及由什么驱动。"
+  },
+  "memories": {
+    "title": "它记得什么",
+    "intro": "智能体在工作中学习：你希望怎样被称呼、做得好的任务的步骤、关于你工作的事实。<strong>Memories</strong> 标签页显示智能体学到了什么。",
+    "items": [
+      "<strong>Yours</strong> 记录你希望被如何对待，以及智能体与你相处中学到的内容。<strong>Shared with the team</strong> 记录它为所有人保存的内容。",
+      "选择一条记忆即可查看它是在哪里学到的。<strong>Correct</strong> 会把你的更正保存为草稿，在此之前仍使用现行版本。<strong>Forget</strong> 会为所有保存了它的人删除这条记忆。",
+      "<strong>Keep memories for this agent</strong> 开关可以让它停止学习。已有的记忆仍可阅读，因此你依然可以让它忘记。"
+    ],
+    "note": "你只能看到在自己有权打开的地方学到的记忆。记忆功能需要记忆服务，由组织所有者连接。",
+    "figureAlt": "智能体的 Memories 标签页，列表旁边打开了一条记忆",
+    "figureCaption": "Memories：阅读、更正或让智能体忘记它学到的内容。"
+  },
+  "specialists": {
+    "title": "给它一个专家团队",
+    "intro": "智能体可以把工作的一部分交给其他智能体：研究员、审阅者、撰稿人。每位专家都是普通的智能体，有自己的模型、指令和访问权限。",
+    "steps": [
+      "打开协调者智能体的 <strong>Sub-agents</strong> 标签页。",
+      "点击 <strong>Add specialist</strong>，在 <strong>Choose an agent</strong> 下选择智能体。",
+      "在 <strong>Responsibility</strong> 下，说明何时向这位专家求助、它应返回什么，以及协调者如何检查。",
+      "点击 <strong>Add specialist</strong>。之后，关闭 <strong>Available for delegation</strong> 可以不再给它分配工作，或将它从团队中 <strong>Remove</strong>。"
+    ],
+    "notes": [
+      "Agent Designer 可以在它的对话中与你一起设计整个团队，并在保存前展示示意图。",
+      "协调者从不出借自己的访问权限。每位专家使用自己的设置和提出请求者的访问权限工作。",
+      "对于单次任务，智能体还可以启动临时助手。助手显示在 <strong>Activity</strong> → <strong>Helpers it started</strong> 下，永远不会保存到团队中。",
+      "任务运行时，在示意图上选择它即可查看其分支；<strong>Stop job</strong> 会停止它。"
+    ],
+    "figureAlt": "以示意图画出的专家团队：一个协调者智能体，以及项目经理、研究员和审阅者",
+    "figureCaption": "团队在保存前以示意图的形式展示。"
+  },
+  "delete": {
+    "title": "删除智能体",
+    "text": "<strong>Settings</strong> → <strong>Delete this agent</strong> → <strong>Delete agent</strong>。它会从所有频道中移除，它的日程会被删除，正在进行的运行会被取消。它过去的工作仍保留在记录中。"
+  },
+  "words": {
+    "title": "这些词是什么意思",
+    "items": [
+      "<strong>Provided by Nessie</strong> — 内置智能体。你可以查看它的页面，但它的设置只有在 Nessie 更新时才会改变。",
+      "<strong>Private</strong> / <strong>Shared</strong> — 谁可以看到并使用该智能体。",
+      "<strong>Owned by you</strong> / <strong>Team-owned</strong> — 谁可以修改它。",
+      "<strong>Helper</strong> — 另一个智能体为完成部分工作而启动的临时智能体。",
+      "<strong>Needs attention</strong> — 出现在 About 标签页：有些问题让智能体无法正常工作，例如模型不再提供，或某个日程已停止。它会链接到解决办法。"
+    ]
+  },
+  "good": {
+    "title": "值得了解",
+    "items": [
+      "一个智能体只属于一个团队。你组织中的其他团队永远看不到它、它的对话或它的文档。",
+      "其他人看不到你的私有智能体，组织所有者和管理员也不例外。",
+      "智能体写的每封邮件都要等人点击 <strong>Send</strong> 才会发出。",
+      "关于与智能体对话、引导它们的工作以及回答它们的提问，参见<conversations>与智能体协作</conversations>。"
+    ]
+  }
+}

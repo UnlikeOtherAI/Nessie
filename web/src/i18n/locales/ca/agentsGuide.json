@@ -1,0 +1,194 @@
+{
+  "intro": "Un agent és un company d’intel·ligència artificial amb nom, instruccions, un model i les eines que li permetis. Tu decideixes què fa, què pot fer servir i qui hi pot treballar. Després treballa a les teves converses, canals i projectes, i pregunta a una persona abans de qualsevol cosa que ho requereixi.",
+  "where": {
+    "title": "On trobar-lo",
+    "items": [
+      "<strong>Admin</strong> a la barra de l’esquerra → <strong>Agents</strong>. La llista té tres pestanyes: <strong>Mine</strong>, <strong>Shared</strong> i <strong>Built-in</strong>.",
+      "<strong>New agent</strong> a dalt de la llista, o el menú <strong>Create</strong> → <strong>Agent</strong>, en comença un de nou.",
+      "Selecciona un agent de la llista per obrir-ne la pàgina. <strong>Open conversation</strong> en aquesta pàgina hi parla."
+    ]
+  },
+  "kinds": {
+    "title": "Els tres tipus d’agent",
+    "items": [
+      "<strong>El teu Personal Assistant.</strong> Tothom en té un. La seva conversa és privada i hi treballa amb els teus permisos: els teus documents, els teus comptes, els teus projectes.",
+      "<strong>Agents integrats.</strong> Marcats com a <strong>Provided by Nessie</strong> i iguals a tots els equips. Cadascun té una conversa privada amb tu, hi treballa amb els teus permisos i només canvia quan s’actualitza Nessie.",
+      "<strong>Els teus propis agents.</strong> Els que crea el teu equip. Un agent privat apareix sota <strong>Mine</strong>; un de compartit, sota <strong>Shared</strong>."
+    ],
+    "builtInIntro": "Els agents integrats són:",
+    "builtIn": [
+      "<strong>Agent Designer</strong> — dissenya i configura amb tu agents i equips d’agents.",
+      "<strong>Delivery Manager</strong> — porta un resultat demanat a través de la planificació, el treball d’especialistes, la comprovació i el lliurament.",
+      "<strong>Project Manager</strong> — organitza els taulers dels projectes i decideix quins agents treballen els tiquets i com.",
+      "<strong>Dashboard Designer</strong> — construeix quadres de comandament a partir de les teves dades.",
+      "<strong>CFO</strong> — reconstrueix i manté la comptabilitat d’una empresa a partir dels seus registres reals, com a esborranys o de manera completa.",
+      "<strong>Wireframe Designer</strong> — edita esquemes de pantalla clicables."
+    ]
+  },
+  "designer": {
+    "title": "Crea un agent amb l’Agent Designer",
+    "intro": "La manera més ràpida és descriure l’agent i deixar que l’Agent Designer el configuri.",
+    "steps": [
+      "Obre <strong>Admin</strong> → <strong>Agents</strong> → <strong>New agent</strong>. La pestanya <strong>Create</strong> és oberta.",
+      "Al xat, descriu l’agent amb les teves paraules: per a què serveix, amb qui treballa i què no ha de fer mai.",
+      "L’Agent Designer pregunta què encara necessita saber i omple el <strong>Draft</strong> al costat del xat: nom, rol, instruccions, model, accés a la web i qui el pot fer servir.",
+      "Canvia qualsevol cosa de l’esborrany amb <strong>Edit details</strong>, o segueix parlant. <strong>Start over</strong> l’esborra.",
+      "Prem <strong>Create agent</strong>. S’obre la seva pàgina, i ja està a punt per treballar."
+    ],
+    "continue": "<strong>Continue in chat</strong> porta la conversa a la teva pròpia conversa amb l’Agent Designer, amb l’esborrany traslladat. Allà també pot configurar diversos agents que treballen junts i et mostra el pla abans que es desi res.",
+    "figureAlt": "New agent a la pestanya Create: el xat de l’Agent Designer a un costat i l’agent en esborrany a l’altre",
+    "figureCaption": "New agent → Create. L’esborrany s’omple a mesura que descrius l’agent.",
+    "phoneAlt": "New agent en un telèfon, amb el xat de l’Agent Designer"
+  },
+  "advanced": {
+    "title": "Defineix tu mateix cada opció",
+    "steps": [
+      "Obre <strong>New agent</strong> i tria la pestanya <strong>Advanced</strong>.",
+      "A <strong>Identity</strong>, posa-li un <strong>Name</strong> i una <strong>Short description</strong>, que es mostra al costat del nom.",
+      "A <strong>What it does</strong>, escriu-ne les <strong>Instructions</strong>: per a què serveix i com ha d’encarar la feina.",
+      "A <strong>Model</strong>, tria com de capaç ha de ser.",
+      "A <strong>Access</strong>, activa <strong>Shared with the team</strong> si vols un agent que el teu equip pugui fer servir als canals, o deixa-ho desactivat perquè només el facis servir tu.",
+      "A <strong>Tools and apps</strong>, desactiva tot el que no hagi de fer servir i prem <strong>Create agent</strong>."
+    ],
+    "note": "Les eines integrades comencen activades llevat que les desactivis; les aplicacions connectades i les eines protegides comencen desactivades."
+  },
+  "page": {
+    "title": "La pàgina de l’agent",
+    "intro": "Tot sobre un agent és a la seva pàgina, en pestanyes. Qui gestiona l’agent edita al mateix lloc, i cada canvi es desa tal com es fa; qualsevol altra persona veu les mateixes pestanyes només de lectura.",
+    "items": [
+      "<strong>About</strong> — què és, on treballa, qui el gestiona i què necessita atenció.",
+      "<strong>Instructions</strong> — les seves instruccions, com parla amb la gent, les llistes de comprovació i els documents.",
+      "<strong>Memories</strong> — el que ha après, que pots corregir o fer-li oblidar.",
+      "<strong>Skills</strong> — les habilitats que guien com treballa.",
+      "<strong>Access</strong> — les eines, aplicacions, navegador i adreça de correu que pot fer servir.",
+      "<strong>To-dos</strong> — llistes de comprovació reutilitzables que va seguint, quan les tasques estan activades.",
+      "<strong>Sub-agents</strong> — els especialistes a qui pot passar feina.",
+      "<strong>Schedule</strong> — tot el que el desperta per si sol. Consulta <automations>activadors i automatitzacions</automations>.",
+      "<strong>Activity</strong> — les seves converses, què està fent ara mateix, les execucions fallides i la seva bústia.",
+      "<strong>Settings</strong> — nom, model, veu de telèfon, propietat i eliminació."
+    ],
+    "header": "A dalt de la pàgina, <strong>Open conversation</strong> parla amb l’agent i <strong>Publish to the Agent Store</strong> n’ofereix una còpia a altres persones. En un agent que no pots canviar, <strong>Create a copy you own</strong> en fa una còpia teva per ajustar-la.",
+    "figureAlt": "La pàgina d’un agent a la pestanya About, amb la fila de pestanyes d’About a Settings",
+    "figureCaption": "La pàgina d’un agent. Cada pestanya és una part de la seva configuració."
+  },
+  "instructions": {
+    "title": "Digues-li què ha de fer",
+    "items": [
+      "Les <strong>Instructions</strong> són el punt de partida de cada execució. Digues per a què serveix l’agent, com ha de treballar i quan ha de preguntar. Es desen com a document <code>AGENTS.md</code> de l’agent.",
+      "<strong>More options</strong>, sota les instruccions, conté <strong>Voice and manner</strong>: com parla l’agent amb la gent (tria un estil com <strong>Brief and direct</strong> i després edita-ne el redactat) i la veu amb què parla en una trucada. El seu estil de treball es guarda a <code>personality.md</code>.",
+      "<strong>Its documents</strong> és l’espai de documents propi de l’agent. Hi pots posar material de referència, i el llegeix quan treballa. Un document es pot compartir de manera més restringida que l’agent.",
+      "Deixa els secrets fora de les instruccions i dels documents: qualsevol persona que pugui llegir els documents de l’agent els pot llegir."
+    ]
+  },
+  "access": {
+    "title": "Tria què pot fer servir",
+    "intro": "Obre la pestanya <strong>Access</strong> de l’agent. Cada interruptor es desa en prémer-lo, i l’interruptor d’una secció activa o desactiva tota la secció.",
+    "items": [
+      "<strong>Tools and apps</strong> — les eines pròpies de Nessie, com la cerca web, els documents i els tiquets, i les aplicacions que el teu equip ha connectat.",
+      "<strong>Cloud browser</strong> — permet que l’agent faci servir llocs web al navegador de l’equip. L’activa un propietari o administrador de l’organització. Consulta <browsers>agents amb navegadors</browsers>.",
+      "<strong>Email</strong> — dona a l’agent una adreça de correu pròpia.",
+      "<strong>Computers, apps and research</strong> — en quins ordinadors pot treballar es tria a la pestanya <strong>Agents</strong> de cada ordinador, quines aplicacions connectades a <strong>Agents with access</strong> de cada aplicació, i la recerca a la pàgina del servei de recerca. Cada línia hi enllaça."
+    ],
+    "check": "<strong>Check access</strong> explica amb paraules clares a què pot arribar l’agent i per què.",
+    "protected": "El Cloud browser, els projectes i altres eines protegides els concedeix un propietari o administrador de l’organització.",
+    "figureAlt": "La pestanya Access d’un agent, amb interruptors per a les seves eines i aplicacions connectades",
+    "figureCaption": "Access: cada interruptor es desa en prémer-lo."
+  },
+  "email": {
+    "title": "Dona-li una adreça de correu",
+    "steps": [
+      "A la pestanya <strong>Access</strong> de l’agent, ves a <strong>Email</strong>.",
+      "Escriu el <strong>Name before the @</strong>. Nessie diu si és <strong>Available</strong> o <strong>Taken</strong>.",
+      "Activa <strong>Can write emails for you to send</strong> si ha d’escriure esborranys de respostes. Tu prems <strong>Send</strong> a cadascun.",
+      "Llegeix-ne el correu des de <strong>Activity</strong> → <strong>Open its mail</strong>, o <strong>Open inbox</strong>. El correu mogut a <strong>Spam</strong> s’elimina al cap de set dies; <strong>Restore to Inbox</strong> en recupera un."
+    ],
+    "note": "El correu depèn de com està configurat el teu Nessie. Quan no hi és, la pestanya diu <strong>Email is not available here yet.</strong>"
+  },
+  "phone": {
+    "title": "La seva veu al telèfon",
+    "text": "<strong>Settings</strong> → <strong>Telephone voice</strong> tria el model i la veu amb què l’agent parla en una trucada. Els números de telèfon de l’equip es configuren a Clients; consulta <crm>números de telèfon i canals de clients</crm>."
+  },
+  "model": {
+    "title": "Tria el seu model",
+    "steps": [
+      "Obre la pestanya <strong>Settings</strong> de l’agent i ves a <strong>Model</strong>.",
+      "A <strong>How capable should it be?</strong>, tria un nivell. Cadascun mostra aproximadament quantes respostes o tasques més llargues es compren amb un nombre de crèdits; un nivell més capaç pensa més a fons i costa més per a la mateixa feina.",
+      "Obre <strong>More options</strong> per veure el model exacte, el seu <strong>Effort</strong> (com a fons pensa el model) i el <strong>Working context</strong>, que pot deixar que l’agent decideixi què té present en tasques llargues."
+    ],
+    "notes": [
+      "Quins models ofereix la teva organització es tria a <strong>Admin</strong> → <strong>AI models</strong>. Un model que no trobes no s’hi ha activat.",
+      "Per fer que un agent funcioni amb un pla d’IA que ja pagues, enllaça’l a <strong>Connected accounts</strong>. Un agent també pot funcionar amb un model del teu propi ordinador; consulta <computers>Nessie Computer</computers>.",
+      "Si el model d’un agent ja no està disponible, la pestanya About ho diu, i l’agent no comença cap feina nova fins que en triïs un altre."
+    ]
+  },
+  "sharing": {
+    "title": "Qui el pot fer servir i qui el pot canviar",
+    "items": [
+      "<strong>Private</strong> — només tu pots veure l’agent i enviar-li missatges, i només treballa a la teva conversa privada amb ell.",
+      "<strong>Shared</strong> — l’agent pot treballar en canals compartits. Qui veu aquests canals el pot trobar; qui hi pot publicar s’hi pot adreçar. Afegeix-lo a un canal des de <strong>Details</strong> → <strong>Agents</strong> del canal.",
+      "Si un agent és privat o compartit es tria en crear-lo i no es pot canviar després."
+    ],
+    "ownershipIntro": "<strong>Settings</strong> → <strong>Ownership</strong> diu qui gestiona l’agent:",
+    "ownership": [
+      "<strong>Owned by you</strong> — tu, i els propietaris i administradors de l’organització, el podeu canviar.",
+      "<strong>Transfer ownership to team</strong> — tothom qui pugui arribar a l’agent a través d’un canal en pot editar les instruccions, el model, les eines i els límits. Es mostra com a <strong>Team-owned</strong>.",
+      "<strong>Take ownership</strong> — fa que un agent de l’equip torni a ser teu, de manera que només tu i els propietaris i administradors de l’organització el pugueu editar."
+    ],
+    "store": "Per donar una còpia a altres equips, publica’l a l’<strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). Publicar fa una còpia preparada: qui la instal·la obté un agent independent propi, i el teu agent i el seu accés continuen sent teus.",
+    "figureAlt": "La pestanya Settings d’un agent: nom, descripció breu, nivell del model i veu de telèfon",
+    "figureCaption": "Settings: qui és i què el fa funcionar."
+  },
+  "memories": {
+    "title": "El que recorda",
+    "intro": "Els agents aprenen mentre treballen: com t’agrada que t’hi adrecin, els passos d’una feina que van fer bé, dades sobre la teva feina. La pestanya <strong>Memories</strong> mostra el que ha après un agent.",
+    "items": [
+      "<strong>Yours</strong> conté com t’agrada que et tractin i el que l’agent ha après amb tu. <strong>Shared with the team</strong> conté el que guarda per a tothom.",
+      "Tria un record per veure on es va aprendre. <strong>Correct</strong> desa la teva correcció com a esborrany, i la versió en ús continua en ús fins aleshores. <strong>Forget</strong> l’elimina per a tothom per a qui es guardava.",
+      "L’interruptor <strong>Keep memories for this agent</strong> atura que aprengui. Els records existents continuen sent llegibles, de manera que encara els pots fer oblidar."
+    ],
+    "note": "Només veus els records après en llocs que pots obrir. Els records necessiten el servei de memòria, que connecta un propietari de l’organització.",
+    "figureAlt": "La pestanya Memories d’un agent, amb un record obert al costat de la llista",
+    "figureCaption": "Memories: llegeix, corregeix o fes oblidar el que l’agent ha après."
+  },
+  "specialists": {
+    "title": "Dona-li un equip d’especialistes",
+    "intro": "Un agent pot passar parts d’una feina a altres agents: un investigador, un revisor, un redactor. Cada especialista és un agent normal amb el seu propi model, instruccions i accés.",
+    "steps": [
+      "Obre la pestanya <strong>Sub-agents</strong> de l’agent coordinador.",
+      "Prem <strong>Add specialist</strong> i tria l’agent a <strong>Choose an agent</strong>.",
+      "A <strong>Responsibility</strong>, digues quan cal demanar res a aquest especialista, què ha de retornar i com ho comprova el coordinador.",
+      "Prem <strong>Add specialist</strong>. Més endavant, desactiva <strong>Available for delegation</strong> per deixar de passar-li feina, o treu-lo de l’equip amb <strong>Remove</strong>."
+    ],
+    "notes": [
+      "L’Agent Designer pot dissenyar tot l’equip amb tu a la seva conversa, i en mostra el diagrama abans de desar-lo.",
+      "Un coordinador mai no deixa el seu propi accés. Cada especialista treballa amb la seva pròpia configuració i l’accés de la persona que ho ha demanat.",
+      "Per a una feina concreta, un agent també pot iniciar un ajudant temporal. Els ajudants apareixen a <strong>Activity</strong> → <strong>Helpers it started</strong> i mai no es desen a l’equip.",
+      "Mentre una feina s’executa, selecciona-la al diagrama per veure’n les branques; <strong>Stop job</strong> l’atura."
+    ],
+    "figureAlt": "Un equip d’especialistes dibuixat com a diagrama: un agent coordinador amb un cap de projecte, un investigador i un revisor",
+    "figureCaption": "Un equip es mostra com a diagrama abans de desar-lo."
+  },
+  "delete": {
+    "title": "Elimina un agent",
+    "text": "<strong>Settings</strong> → <strong>Delete this agent</strong> → <strong>Delete agent</strong>. S’elimina de tots els canals, se n’esborren les programacions i es cancel·la qualsevol execució en curs. La feina feta continua al registre."
+  },
+  "words": {
+    "title": "Què volen dir les paraules",
+    "items": [
+      "<strong>Provided by Nessie</strong> — un agent integrat. Pots llegir-ne la pàgina, però la seva configuració només canvia quan s’actualitza Nessie.",
+      "<strong>Private</strong> / <strong>Shared</strong> — qui pot veure i fer servir l’agent.",
+      "<strong>Owned by you</strong> / <strong>Team-owned</strong> — qui el pot canviar.",
+      "<strong>Helper</strong> — un agent temporal que un altre agent ha iniciat per a una part de la seva feina.",
+      "<strong>Needs attention</strong> — a la pestanya About: alguna cosa impedeix que l’agent funcioni com cal, com ara un model que ja no s’ofereix o una programació que s’ha aturat. Enllaça amb la solució."
+    ]
+  },
+  "good": {
+    "title": "Convé saber",
+    "items": [
+      "Un agent pertany a un sol equip. Els altres equips de la teva organització mai no veuen ni l’agent, ni les seves converses, ni els seus documents.",
+      "Ningú més no veu els teus agents privats, ni tan sols els propietaris i administradors de l’organització.",
+      "Cada correu que escriu un agent espera que una persona premi <strong>Send</strong>.",
+      "Per parlar amb agents, orientar-ne la feina i respondre el que pregunten, consulta <conversations>treballar amb un agent</conversations>."
+    ]
+  }
+}

@@ -46,6 +46,10 @@
           "label": "Böngészőt használó ügynökök",
           "summary": "Jelentkezz be egyszer egy fiókba; az ügynökök bármely weboldalon dolgoznak, akár van csatlakozó, akár nincs."
         },
+        "agents": {
+          "label": "MI-ügynökök",
+          "summary": "Írj le egy ügynököt egy beszélgetésben; maradj az irányító, amíg dolgozik."
+        },
         "industries": {
           "label": "Iparágak",
           "summary": "Szabadulószobák, éttermek, építészek, kivitelezők, sörfőzdék és még sok más."
@@ -95,6 +99,7 @@
       "crm": "CRM és ügyfélcsatornák",
       "employees": "Digitális munkatársak",
       "browsers": "Böngészőt használó ügynökök",
+      "agents": "MI-ügynökök",
       "industries": "Iparágak"
     },
     "documentation": {
@@ -142,6 +147,26 @@
       "navLabel": "Böngészőt használó ügynökök",
       "title": "Ügynökök, akik úgy használnak böngészőt, mint bárki más",
       "summary": "Jelentkezz be egyszer egy fiókba, és az ügynökök a céged bármely weboldalán dolgoznak, akár van hozzá csatlakozó, akár nincs."
+    },
+    "agents": {
+      "navLabel": "MI-ügynökök",
+      "title": "Ügynökök, akik kollégaként dolgoznak, és neked felelnek",
+      "summary": "Írj le egy ügynököt egy beszélgetésben, add meg neki a szükséges hozzáférést, és maradj az irányító, amíg dolgozik."
+    },
+    "agentsGuide": {
+      "navLabel": "Ügynökök",
+      "title": "Ügynökök",
+      "summary": "Hozz létre egy ügynököt, mondd meg neki, mit tegyen, és válaszd ki, mit használhat, és kik dolgozhatnak vele."
+    },
+    "agentConversations": {
+      "navLabel": "Munka egy ügynökkel",
+      "title": "Munka egy ügynökkel",
+      "summary": "Beszélgess az ügynökökkel beszélgetésekben és csatornákon, irányítsd vagy állítsd le a munkájukat, és válaszolj a kérdéseikre."
+    },
+    "agentAutomations": {
+      "navLabel": "Eseményindítók és automatizálás",
+      "title": "Eseményindítók és automatizálás",
+      "summary": "Állíts egy ügynököt ütemezésre, vagy ébreszd fel, amikor levél érkezik, egy feladat továbblép vagy egy dokumentumot mentenek."
     },
     "siteAgents": {
       "navLabel": "Weboldali ügynök beállítása",

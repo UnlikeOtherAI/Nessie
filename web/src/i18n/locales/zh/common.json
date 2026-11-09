@@ -46,6 +46,10 @@
           "label": "带浏览器的智能体",
           "summary": "登录一次账户；无论有没有连接器，智能体都能在任何网站中工作。"
         },
+        "agents": {
+          "label": "AI 智能体",
+          "summary": "在对话中描述一个智能体，它工作时由你掌控。"
+        },
         "industries": {
           "label": "行业",
           "summary": "密室逃脱、餐厅、建筑师、建筑商、啤酒厂等。"
@@ -95,6 +99,7 @@
       "crm": "CRM 与客户渠道",
       "employees": "数字员工",
       "browsers": "带浏览器的智能体",
+      "agents": "AI 智能体",
       "industries": "行业"
     },
     "documentation": {
@@ -142,6 +147,26 @@
       "navLabel": "带浏览器的智能体",
       "title": "像任何人一样使用浏览器的智能体",
       "summary": "登录一次账户，智能体就能在你的企业使用的任何网站中工作，无论有没有连接器。"
+    },
+    "agents": {
+      "navLabel": "AI 智能体",
+      "title": "像同事一样工作、向你负责的智能体",
+      "summary": "在对话中描述一个智能体，只给它所需的访问权限，并在它工作时始终由你掌控。"
+    },
+    "agentsGuide": {
+      "navLabel": "智能体",
+      "title": "智能体",
+      "summary": "创建智能体，告诉它做什么，并选择它可以使用什么、谁可以与它合作。"
+    },
+    "agentConversations": {
+      "navLabel": "与智能体协作",
+      "title": "与智能体协作",
+      "summary": "在对话和频道中与智能体交谈，引导或停止它们的工作，并回答它们的提问。"
+    },
+    "agentAutomations": {
+      "navLabel": "触发器与自动化",
+      "title": "触发器与自动化",
+      "summary": "让智能体按日程工作，或在邮件到达、工单移动、文档保存时唤醒它。"
     },
     "siteAgents": {
       "navLabel": "网站智能体设置",

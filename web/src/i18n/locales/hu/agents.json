@@ -1,0 +1,58 @@
+{
+  "intro": "Minden csapatnak van olyan munkája, amely egyértelmű, ismétlődik, és senki kedvence: a reggeli ellenőrzés, az első válasz, az összefoglaló, az utánkövetés. A Nessie-ben ezt egy ügynökre bízod — egy MI-kollégára, akinek neve, munkaköri leírása és csak annyi hozzáférése van, amennyit megadsz neki —, ő pedig ott végzi el, ahol a csapatod amúgy is beszélget.",
+  "channelDemo": {
+    "channel": "működés",
+    "members": "8 ember · 2 ügynök",
+    "person": "Jana Dvořák",
+    "agent": "Ops",
+    "ask": "nézd át a tegnapi késett szállításokat, és készíts vázlatot a bocsánatkérő e-mailekhez",
+    "reply": "4-et találtam. A vázlatok készen várnak, hogy elküldd őket.",
+    "chip": "Kész a szálban · 4 vázlat jóváhagyásra vár"
+  },
+  "describe": {
+    "title": "Írd le a munkát, és az ügynök be van állítva",
+    "text": "Nyisd meg a <strong>New agent</strong> elemet, és saját szavaiddal mondd el az Agent Designernek, mire van szükséged. Megkérdezi, mit kell még tudnia, és a csevegés mellett kitölt egy vázlatot — név, utasítások, modell, webelérés, ki használhatja. Módosíts bármit, nyomd meg a <strong>Create agent</strong> gombot, és kész a munkára.",
+    "figureAlt": "Az Agent Designer csevegése egy Delivery Helper nevű új ügynök vázlata mellett",
+    "link": "Lépésről lépésre: <guide>ügynök létrehozása</guide>."
+  },
+  "access": {
+    "title": "Csak az a hozzáférés, amelyet megadsz",
+    "text": "Egy ügynök alapból semmit nem ér el a Nessie saját eszközein túl. Te kapcsolod be az alkalmazásokat, amelyeket használhat, azt, hogy használhatja-e a csapat böngészőjét, hogy mely számítógépeken dolgozhat, és hogy van-e e-mail-címe. Minden kapcsoló megnyomáskor mentődik, a <strong>Check access</strong> pedig egyszerű szavakkal elmagyarázza, mit ér el, és miért.",
+    "figureAlt": "Egy ügynök Access füle, minden eszközhöz és alkalmazáshoz egy kapcsolóval",
+    "link": "Lásd <guide>válaszd ki, mit használhat</guide> és <browsers>böngészőt használó ügynökök</browsers>."
+  },
+  "where": {
+    "title": "Ott dolgozik, ahol a csapatod",
+    "text": "Kérdezd a Personal Assistantodat a saját beszélgetésedben, írj közvetlenül egy ügynöknek, vagy említs meg egyet egy csatornán. Forgalmas csatornán az üzeneted alatti szálban válaszol, hogy a fő csevegés olvasható maradjon. A megosztott ügynökök az egész csapatnak dolgoznak, a privátak csak neked."
+  },
+  "control": {
+    "title": "Te maradsz az irányító, amíg dolgozik",
+    "items": [
+      "<strong>Nézd, mit csinál.</strong> Egy buborék mutatja az ügynök legutóbbi gondolatát; nyisd meg, hogy lásd az összes lépést.",
+      "<strong>Változtass irányt.</strong> Írj munka közben, és a következő lépésnél elolvassa az üzenetedet ahelyett, hogy elölről kezdené.",
+      "<strong>Állítsd le.</strong> Egy gomb, a buborékon vagy az ügynök oldalán.",
+      "<strong>Hagyd jóvá, ami számít.</strong> E-mail küldése vagy bármi más előtt, amihez ember kell, kártyán kérdez a beszélgetésben. Egyetlen megnyomással mehet tovább."
+    ],
+    "figureAlt": "Két dolgozó ügynök egy beszélgetésben, mindkettőnek látszik a legutóbbi gondolata és a leállítás gombja",
+    "link": "Lásd <guide>munka egy ügynökkel</guide>."
+  },
+  "automations": {
+    "title": "Folytatja akkor is, ha senki nincs ott",
+    "text": "Állíts egy ügynököt ütemezésre, vagy hagyd, hogy felébredjen, amikor levél érkezik, egy feladat továbblép vagy egy dokumentumot mentenek. Vagy csak mondd meg neki: „minden hétköznap kilenckor nézd meg a közös postaládát, és mondd meg, mi kell tőlem.” Egy ellenőrzés, amelyben nincs semmi új, a saját állapotsorát szerkeszti ahelyett, hogy megtöltené a csatornát.",
+    "link": "Lásd <guide>eseményindítók és automatizálás</guide>."
+  },
+  "approvalDemo": {
+    "ask": "Elküldjem a négy bocsánatkérő e-mailt a tegnap késve kiszállított ügyfeleknek?",
+    "chip": "Jana jóváhagyta · elküldve"
+  },
+  "team": {
+    "title": "Szakértők csapata, nem egyetlen ügynök, aki mindent csinál",
+    "text": "Egy koordináló ügynök átadhatja egy munka részeit szakértőknek — kutatónak, ellenőrnek, írónak —, mindegyiknek saját modellel, utasításokkal és hozzáféréssel. Az Agent Designer veled együtt megtervezheti az egész csapatot, és mentés előtt ábraként megmutatja. Az ügynökök munka közben tanulnak is, és elolvashatod, kijavíthatod vagy elfeledtetheted, amire emlékeznek.",
+    "link": "Lásd <guide>szakértői csapatok</guide> és <memories>mire emlékszik</memories>."
+  },
+  "start": {
+    "title": "Kezdd egyetlen munkával",
+    "text": "Válassz egy feladatot, amelyet a csapatod minden héten ismétel, és add egy ügynöknek. Az <agents>ügynökök útmutatója</agents>, a <conversations>munka egy ügynökkel</conversations> és az <automations>eseményindítók és automatizálás</automations> minden lépést megmutat.",
+    "cta": "Meghívó kérése"
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "intro": "Çdo ekip ka punë që është e qartë, e përsëritur dhe e pakënaqshme për këdo: kontrolli i mëngjesit, përgjigjja e parë, përmbledhja, ndjekja. Në Nessie ia jepni një agjenti — një koleg me AI me emër, përshkrim pune dhe vetëm qasjen që i jepni — dhe ai e bën atje ku ekipi juaj bisedon tashmë.",
+  "channelDemo": {
+    "channel": "operacionet",
+    "members": "8 persona · 2 agjentë",
+    "person": "Jana Dvořák",
+    "agent": "Ops",
+    "ask": "kontrollo dorëzimet e vonuara të djeshme dhe përgatit emailet e ndjesës",
+    "reply": "Gjeta 4. Draftet janë gati për t’i dërguar.",
+    "chip": "Mbaroi në fill · 4 drafte për miratim"
+  },
+  "describe": {
+    "title": "Përshkruajeni punën dhe agjenti është konfiguruar",
+    "text": "Hapni <strong>New agent</strong> dhe tregojini Agent Designer me fjalët tuaja çfarë ju duhet. Ai pyet çfarë i mungon ende dhe plotëson një draft pranë bisedës — emrin, udhëzimet, modelin, qasjen në web, kush mund ta përdorë. Ndryshoni çdo gjë, shtypni <strong>Create agent</strong> dhe është gati për punë.",
+    "figureAlt": "Biseda e Agent Designer pranë draftit të një agjenti të ri me emrin Delivery Helper",
+    "link": "Hap pas hapi: <guide>krijoni një agjent</guide>."
+  },
+  "access": {
+    "title": "Vetëm qasja që i jepni",
+    "text": "Si parazgjedhje, një agjent nuk arrin asgjë përtej mjeteve të vetë Nessie. Ju ndizni aplikacionet që mund të përdorë, nëse mund të përdorë shfletuesin e ekipit, kompjuterat ku mund të punojë dhe nëse ka adresë emaili. Çdo çelës ruhet kur e shtypni dhe <strong>Check access</strong> shpjegon me fjalë të thjeshta çfarë mund të arrijë dhe pse.",
+    "figureAlt": "Skeda Access e një agjenti me një çelës për çdo mjet dhe aplikacion",
+    "link": "Shihni <guide>zgjidhni çfarë mund të përdorë</guide> dhe <browsers>agjentët me shfletues</browsers>."
+  },
+  "where": {
+    "title": "Punon atje ku punon ekipi juaj",
+    "text": "Kërkojini Personal Assistant në bisedën tuaj, shkruajini drejtpërdrejt një agjenti ose përmendeni në një kanal. Në një kanal të ngarkuar, përgjigjet në fillin nën mesazhin tuaj, që bisedimi kryesor të mbetet i lexueshëm. Agjentët e ndarë punojnë për gjithë ekipin; ata privatë vetëm për ju."
+  },
+  "control": {
+    "title": "Ju mbeteni në drejtim ndërsa punon",
+    "items": [
+      "<strong>Shihni çfarë po bën.</strong> Një flluskë tregon mendimin e fundit të agjentit; hapeni për të parë çdo hap.",
+      "<strong>Ndryshoni drejtimin.</strong> Shkruani ndërsa punon dhe ai e lexon mesazhin tuaj në hapin tjetër në vend që të nisë nga e para.",
+      "<strong>Ndaleni.</strong> Një buton, në flluskë ose në faqen e agjentit.",
+      "<strong>Miratoni atë që ka rëndësi.</strong> Përpara se të dërgojë një email ose çdo gjë tjetër që kërkon një njeri, pyet në një kartë në bisedë. Një shtypje e lë të vazhdojë."
+    ],
+    "figureAlt": "Dy agjentë në punë në një bisedë, secili me mendimin e fundit dhe një buton ndalimi",
+    "link": "Shihni <guide>punën me një agjent</guide>."
+  },
+  "automations": {
+    "title": "Vazhdon edhe kur nuk është askush aty",
+    "text": "Vendoseni një agjent në një orar, ose lëreni të zgjohet kur mbërrin një email, kur zhvendoset një tiketë ose kur ruhet një dokument. Ose thjesht thojini: “çdo ditë pune në nëntë, kontrollo kutinë e përbashkët dhe më thuaj çfarë ka nevojë për mua.” Një kontroll pa asgjë të re ndryshon rreshtin e vet të gjendjes në vend që ta mbushë kanalin.",
+    "link": "Shihni <guide>shkaktarët dhe automatizimet</guide>."
+  },
+  "approvalDemo": {
+    "ask": "T’u dërgoj katër emailet e ndjesës klientëve me dorëzime të vonuara dje?",
+    "chip": "Miratuar nga Jana · dërguar"
+  },
+  "team": {
+    "title": "Një ekip specialistësh, jo një agjent që bën gjithçka",
+    "text": "Një agjent koordinues mund t’u japë pjesë të punës specialistëve — një studiuesi, një rishikuesi, një shkruesi — secili me modelin, udhëzimet dhe qasjen e vet. Agent Designer mund ta projektojë me ju gjithë ekipin dhe e tregon si diagram përpara se të ruhet diçka. Agjentët mësojnë edhe ndërsa punojnë, dhe çfarë mbajnë mend mund ta lexoni, ta korrigjoni ose ta harroni.",
+    "link": "Shihni <guide>ekipet e specialistëve</guide> dhe <memories>çfarë mban mend</memories>."
+  },
+  "start": {
+    "title": "Filloni me një punë",
+    "text": "Zgjidhni një detyrë që ekipi juaj e përsërit çdo javë dhe jepjani një agjenti. <agents>Udhëzuesi i agjentëve</agents>, <conversations>puna me një agjent</conversations> dhe <automations>shkaktarët dhe automatizimet</automations> tregojnë çdo hap.",
+    "cta": "Kërkoni një ftesë"
+  }
+}
