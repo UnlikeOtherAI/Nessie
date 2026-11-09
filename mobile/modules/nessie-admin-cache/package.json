@@ -1,0 +1,9 @@
+{
+  "name": "nessie-admin-cache",
+  "version": "1.0.0",
+  "description": "The accepted Nessie admin document on iOS",
+  "main": "index.ts",
+  "license": "UNLICENSED",
+  "author": "UnlikeOtherAI",
+  "homepage": "https://nessie.works"
+}

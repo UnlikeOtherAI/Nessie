@@ -1,3 +1,4 @@
+import { registerKelpieHostRoutes } from './kelpie-host.js'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { KelpieAccountDeviceSchema, KelpieJobSchema, KelpieJobSummarySchema } from '@nessie/schemas'
@@ -21,6 +22,7 @@ const sendKelpieError = (reply: Parameters<typeof sendApiError>[0], error: unkno
 export const registerKelpieRoutes = (app: FastifyInstance, deps: RouteDeps,
   onTerminal: KelpieTerminalHook, policyAllows: KelpieToolPolicyGate,
   entitlementDeps: ResolveLiveEntitlementsDeps = {}): void => {
+  registerKelpieHostRoutes(app, deps)
   const sockets = new Set<Parameters<typeof attachKelpieSocket>[0]>()
   app.get('/api/kelpie/connect', { websocket: true, config: { public: true } }, (socket, request) => {
     if (request.url.includes('?') || !process.env.KELPIE_CONNECT_RESOURCE?.trim() || sockets.size >= 256) {

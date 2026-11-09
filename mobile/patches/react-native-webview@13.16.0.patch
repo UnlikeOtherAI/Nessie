@@ -1,0 +1,97 @@
+diff --git a/apple/RNCWebViewImpl.m b/apple/RNCWebViewImpl.m
+index 7f5c24d6e2..b8285c434d 100644
+--- a/apple/RNCWebViewImpl.m
++++ b/apple/RNCWebViewImpl.m
+@@ -126,6 +126,7 @@ RCTAutoInsetsProtocol>
+ @property (nonatomic, strong) WKUserScript *injectedObjectJsonScript;
+ @property (nonatomic, strong) WKUserScript *atStartScript;
+ @property (nonatomic, strong) WKUserScript *atEndScript;
++@property (nonatomic, copy) NSString * _Nullable nessieCacheNavigationToken;
+ @end
+ 
+ @implementation RNCWebViewImpl
+@@ -833,6 +834,36 @@ RCTAutoInsetsProtocol>
+ }
+ 
+ 
++// Nessie's packaged document preserves the HTTPS origin without App-Bound Domains.
++- (NSString *)nessieAdminHTMLForURL:(NSURL *)url
++{
++#if TARGET_OS_IOS
++  NSString *html = [RCTConvert NSString:_source[@"html"]];
++  NSURL *base = [RCTConvert NSURL:_source[@"baseUrl"]];
++  NSString *path = url.path ?: @"/";
++  if ([html containsString:@"name=\"nessie-native-admin-document\""]
++      && [base.scheme isEqualToString:@"https"] && [url.scheme isEqualToString:@"https"]
++      && [url.host isEqualToString:base.host] && [(url.port ?: @443) isEqual:(base.port ?: @443)]
++      && !url.user.length && !url.password.length
++      && ![path hasPrefix:@"/api/"] && ![path hasPrefix:@"/site-agent/"]
++      && ![path hasPrefix:@"/newsletter/"] && ![path hasPrefix:@"/contact/"]
++      && ([path isEqualToString:@"/index.html"] || !path.lastPathComponent.pathExtension.length)) return html;
++#endif
++  return nil;
++}
++
++- (BOOL)nessieLoadAdminAtURL:(NSURL *)url
++{
++  NSString *html = [self nessieAdminHTMLForURL:url];
++  if (!html) return NO;
++  NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:url];
++  request.mainDocumentURL = url;
++  self.nessieCacheNavigationToken = NSUUID.UUID.UUIDString;
++  [request setValue:self.nessieCacheNavigationToken forHTTPHeaderField:@"X-Nessie-Simulated-Admin"];
++  [_webView loadSimulatedRequest:request responseHTMLString:html];
++  return YES;
++}
++
+ - (void)visitSource
+ {
+   // Check for a static html source first
+@@ -842,6 +873,13 @@ RCTAutoInsetsProtocol>
+     if (!baseURL) {
+       baseURL = [NSURL URLWithString:@"about:blank"];
+     }
++    if ([self nessieAdminHTMLForURL:baseURL]) {
++      [self syncCookiesToWebView:^{
++        [self->_webView.configuration.websiteDataStore.httpCookieStore addObserver:self];
++        [self nessieLoadAdminAtURL:baseURL];
++      }];
++      return;
++    }
+     [_webView loadHTMLString:html baseURL:baseURL];
+     return;
+   }
+@@ -1381,6 +1419,17 @@ RCTAutoInsetsProtocol>
+                     }
+                 }
+ 
++                if (isTopFrame && [request.HTTPMethod isEqualToString:@"GET"]
++                    && [self nessieAdminHTMLForURL:request.URL]) {
++                    NSString *token = [request valueForHTTPHeaderField:@"X-Nessie-Simulated-Admin"];
++                    if (![token isEqualToString:self.nessieCacheNavigationToken]) {
++                        decisionHandler(WKNavigationActionPolicyCancel);
++                        // A late synthetic navigation cannot replace a newer document.
++                        if (!token || navigationType != WKNavigationTypeOther) [self nessieLoadAdminAtURL:request.URL];
++                        return;
++                    }
++                }
++
+                 // Allow all navigation by default
+                 decisionHandler(WKNavigationActionPolicyAllow);
+             });
+@@ -1568,6 +1617,7 @@ RCTAutoInsetsProtocol>
+ - (void)webView:(WKWebView *)webView
+ didFinishNavigation:(WKNavigation *)navigation
+ {
++  self.nessieCacheNavigationToken = nil;
+   if (_ignoreSilentHardwareSwitch) {
+     [self forceIgnoreSilentHardwareSwitch:true];
+   }
+@@ -1608,6 +1658,7 @@ didFinishNavigation:(WKNavigation *)navigation
+ 
+ - (void)reload
+ {
++  if ([self nessieLoadAdminAtURL:_webView.URL ?: [RCTConvert NSURL:_source[@"baseUrl"]]]) return;
+   /**
+    * When the initial load fails due to network connectivity issues,
+    * [_webView reload] doesn't reload the webpage. Therefore, we must

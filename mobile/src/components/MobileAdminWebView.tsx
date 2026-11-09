@@ -1,4 +1,5 @@
-import type { RefObject } from 'react'
+import { useRef, type RefObject } from 'react'
+import { nativeAdminCacheMessage, nativeAdminDocumentSource } from '../../modules/nessie-admin-cache'
 import WebView from 'react-native-webview'
 import type {
   ShouldStartLoadRequest,
@@ -24,6 +25,8 @@ type Props = {
   formFactor: NativeShellInfo['formFactor']
   initialPushPathResolved: boolean
   nativeAppForeground: RefObject<boolean>
+  onCacheFailure: () => void
+  onCachePreparing: () => void
   onError: (event: WebViewErrorEvent) => void
   onHttpError: (event: WebViewHttpErrorEvent) => void
   onLoadEnd: () => void
@@ -48,6 +51,8 @@ export const MobileAdminWebView = ({
   formFactor,
   initialPushPathResolved,
   nativeAppForeground,
+  onCacheFailure,
+  onCachePreparing,
   onError,
   onHttpError,
   onLoadEnd,
@@ -63,6 +68,8 @@ export const MobileAdminWebView = ({
   webRef,
   webviewKey,
 }: Props): React.JSX.Element | null => {
+  const cachePhase = useRef<'loading' | 'ready' | 'failed'>('loading')
+  const loadCompleted = useRef(false)
   if (!initialPushPathResolved) return null
   const shellInfo = {
     appIcon,
@@ -78,17 +85,27 @@ export const MobileAdminWebView = ({
   const bootstrapScript = `window.__nessieNativeAdminOrigin = ${JSON.stringify(new URL(sourceUri).origin)};\n`
     + nativeShellInfoScript(shellInfo)
 
+  const cachedDocument = platform === 'ios' ? nativeAdminDocumentSource(sourceUri) : null
+  const endLoad = (): void => {
+    if (cachedDocument && (cachePhase.current !== 'ready' || loadCompleted.current)) return
+    loadCompleted.current = true
+    runScript(nativeAppForegroundScript(nativeAppForeground.current))
+    onLoadEnd()
+  }
+  const installShell = `${bootstrapScript}\n${INJECTED}`
+  const beforeLoad = bootstrapScript + (cachedDocument
+    ? `\nwindow.__nessieNativeAdminDocumentReady = function () { ${installShell} };` : '')
+
   return (
     <WebView
       allowsBackForwardNavigationGestures={NATIVE_BACK_FORWARD_GESTURES}
       domStorageEnabled
       cacheEnabled
-      limitsNavigationsToAppBoundDomains={platform === 'ios'}
       // WebKit sizes the up/down/done bar over the keyboard for form pages; a
       // chat composer has no fields to step between, so it is only a band of
       // lost height on the iPhone and the iPad.
       hideKeyboardAccessoryView
-      injectedJavaScriptBeforeContentLoaded={wrapNativeWebViewScript(bootstrapScript)}
+      injectedJavaScriptBeforeContentLoaded={wrapNativeWebViewScript(beforeLoad)}
       injectedJavaScript={wrapNativeWebViewScript(`${bootstrapScript}\n${INJECTED}`)}
       key={webviewKey}
       // Calling the Personal Assistant captures audio in the WebView. Without
@@ -101,12 +118,21 @@ export const MobileAdminWebView = ({
       onContentProcessDidTerminate={() => webRef.current?.reload()}
       onError={onError}
       onHttpError={onHttpError}
-      onLoadEnd={() => {
-        runScript(nativeAppForegroundScript(nativeAppForeground.current))
-        onLoadEnd()
+      onLoadEnd={endLoad}
+      onLoadStart={(event) => {
+        cachePhase.current = 'loading'; loadCompleted.current = false
+        onLoadStart(event.nativeEvent.url)
       }}
-      onLoadStart={(event) => onLoadStart(event.nativeEvent.url)}
-      onMessage={onMessage}
+      onMessage={(event) => {
+        const phase = cachedDocument && nativeAdminCacheMessage(
+          event.nativeEvent.data, event.nativeEvent.url, sourceUri,
+        )
+        if (!phase) { onMessage(event); return }
+        if (cachePhase.current !== 'loading') return
+        if (phase === 'preparing') onCachePreparing()
+        else if (phase === 'failed') { cachePhase.current = 'failed'; onCacheFailure() }
+        else { cachePhase.current = 'ready'; endLoad() }
+      }}
       onRenderProcessGone={onRenderProcessGone}
       onShouldStartLoadWithRequest={onShouldStartLoadWithRequest}
       originWhitelist={['*']}
@@ -130,7 +156,7 @@ export const MobileAdminWebView = ({
       // views and keep scrolling. iOS only: Android resizes the page instead.
       scrollEnabled={platform !== 'ios'}
       sharedCookiesEnabled
-      source={{ uri: sourceUri }}
+      source={cachedDocument ?? { uri: sourceUri }}
       style={{ flex: 1, backgroundColor }}
     />
   )

@@ -6,11 +6,15 @@ import { EXECUTOR_DEVELOPMENT_ONLY_DEPENDENCIES, lockDependencySnapshot }
 
 export const EXECUTOR_PACKAGE_INPUTS = ['executor/packages/protocol/', 'executor/packages/local-inference-host/',
   'executor/packages/support/'];
+export const KELPIE_WINDOWS_INPUTS = ['vendor/kelpie', 'native/kelpie/windows/',
+  'scripts/prepare-kelpie-windows.ps1'];
 export const NATIVE_CONFIG_FILES = ['package.json', 'pnpm-workspace.yaml',
   'pnpm-lock.yaml', 'tsconfig.json', 'tsconfig.base.json'];
 const OTHER_PLATFORM_INPUTS = ['executor/menubar-macos/', 'executor/packaging/macos/',
   'executor/packaging/linux/', 'desktop/src-tauri/tauri.macos.conf.json',
-  'desktop/src-tauri/PrivacyInfo.xcprivacy'];
+  'desktop/src-tauri/PrivacyInfo.xcprivacy', 'native/kelpie/apple/',
+  'native/kelpie/.swiftlint.yml', 'scripts/prepare-kelpie-apple.sh',
+  'desktop/src-tauri/src/kelpie/apple.rs', '.github/actions/setup-kelpie-apple/'];
 const ROOT_BUILD_TOOLS = ['@types/node', 'typescript', 'tsx', 'turbo'];
 // These browser contracts are consumed by web/admin and API, never by the
 // executor or desktop runtime. The regression gate checks that boundary.
@@ -36,8 +40,11 @@ export function isNativeDocumentation(file) {
   return file.endsWith('.md') || /(^|\/)(docs|archive|memory)\//.test(file);
 }
 
-export function isOtherPlatformInput(file) {
-  return OTHER_PLATFORM_INPUTS.some((prefix) => file.startsWith(prefix));
+export function isOtherPlatformInput(file, platform = 'windows') {
+  return OTHER_PLATFORM_INPUTS.some((prefix) => file.startsWith(prefix))
+    || (platform === 'linux' && (KELPIE_WINDOWS_INPUTS.some(input => file.startsWith(input))
+      || file === 'desktop/src-tauri/src/kelpie.rs' || file.startsWith('desktop/src-tauri/src/kelpie/')
+      || file === 'desktop/scripts/sign-kelpie-windows.mjs'));
 }
 
 export function isTestInput(file) {
@@ -121,7 +128,7 @@ function nativeSchemaIndexChanged(before, after) {
 // becomes a native input only when its native build meaning actually changed.
 export function filterNativeInputs(files, readBefore, readAfter, platform = 'windows', release = false) {
   return files.filter((file) => {
-    if (isTurboConfiguration(file) || isNativeDocumentation(file) || isOtherPlatformInput(file)) return false;
+    if (isTurboConfiguration(file) || isNativeDocumentation(file) || isOtherPlatformInput(file, platform)) return false;
     if (['executor/scripts/native-lockfile.mjs', 'executor/scripts/native-ci-inputs.mjs'].includes(file)) return false;
     if (SERVER_ADMIN_SCHEMA_FILES.includes(file)) return false;
     if (file === 'packages/schemas/src/index.ts') return nativeSchemaIndexChanged(readBefore(file), readAfter(file));

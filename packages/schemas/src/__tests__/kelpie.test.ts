@@ -75,3 +75,18 @@ test('canonical control requests use explicit v1 framing and separate tab pins',
     input: { request: { version: 1, method: 'tabs.list' } } })
   assert.deepEqual(omittedDefaults.input, { request: { version: 1, method: 'tabs.list', params: {} } })
 })
+
+
+test('local profile references and verified grants remain separate native messages', async () => {
+  const { NativeKelpieMessageSchema, NativeKelpieCapabilitySchema } = await import('../kelpie-host.js')
+  const base = { type: 'nessie:kelpie', protocolVersion: 1, nonce: randomUUID(), requestId: randomUUID() }
+  const local = { ...base, action: 'openLocal', profile: { subject: 'upstream-reference', session: 'b'.repeat(64) } }
+  assert.equal(NativeKelpieMessageSchema.safeParse(local).success, true)
+  assert.equal(NativeKelpieMessageSchema.safeParse({ ...local, grant: { accessToken: 'unverified' } }).success, false)
+  assert.equal(NativeKelpieMessageSchema.safeParse({ ...local, profile: { ...local.profile, accessToken: 'unverified' } }).success, false)
+  assert.equal(NativeKelpieMessageSchema.safeParse({ ...local, action: 'authorize' }).success, false)
+  assert.equal(NativeKelpieMessageSchema.safeParse({ ...base, action: 'deauthorize' }).success, true)
+  assert.equal(NativeKelpieCapabilitySchema.safeParse({ protocolVersion: 1, nonce: base.nonce }).success, true)
+  const extendedCapability = { protocolVersion: 1, nonce: base.nonce, localBrowser: true }
+  assert.equal(NativeKelpieCapabilitySchema.safeParse(extendedCapability).success, false)
+})

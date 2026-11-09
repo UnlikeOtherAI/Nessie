@@ -15,6 +15,8 @@ macos/**/xcshareddata/
 # EAS uses this ignore file when creating its upload archive. The mobile icons
 # are release inputs and must reach Expo Prebuild.
 !mobile/assets/*.png
+# The embedded browser source Pod compiles the SDK asset catalog during EAS builds.
+!vendor/kelpie/assets/**/*.png
 # The public site ships these as build inputs (Dockerfile.web copies web/) and
 # the README embeds the same files, so they are release artifacts, not scratch.
 !web/public/**/*.png
@@ -75,3 +77,6 @@ infrastructure/terraform/*.tfstate.*
 infrastructure/terraform/*.tfplan
 
 __pycache__/
+
+# Generated framework from the pinned Kelpie SDK
+desktop/src-tauri/resources/kelpie/

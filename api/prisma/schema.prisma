@@ -7494,6 +7494,7 @@ model ToolCall {
   run               Run              @relation(fields: [runId], references: [id], onDelete: Cascade)
   executorBinding   ExecutorBinding? @relation(fields: [executorBindingId], references: [id], onDelete: SetNull)
   executorCommand   ExecutorCommand?
+  kelpiePresentation KelpiePresentation?
 
   // The only reader (agents.ts buildToolCallTimeline) always filters by runId
   // (plus agentId) and orders by startedAt — served by [runId, startedAt]. The
@@ -16525,4 +16526,23 @@ model ExecutorSessionAction {
 
   @@index([executorId, state, expiresAt])
   @@map("executor_session_actions")
+}
+
+model KelpiePresentation {
+  id String @id @map("tool_call_id") @db.Uuid
+  runId String @map("run_id") @db.Uuid
+  threadId String @map("thread_id") @db.Uuid
+  teamId String @map("team_id") @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  requesterUserId String @map("requester_user_id") @db.Uuid
+  ownerIssuer String @map("owner_issuer")
+  ownerSubject String @map("owner_subject")
+  clientId String @map("client_id") @db.Uuid
+  deviceId String? @map("device_id") @db.Uuid
+  status String @default("pending")
+  expiresAt DateTime @map("expires_at")
+  toolCall ToolCall @relation(fields: [id], references: [id], onDelete: Cascade)
+
+  @@index([requesterUserId, teamId, threadId, clientId, expiresAt], map: "kelpie_presentation_client_expiry")
+  @@map("kelpie_presentations")
 }

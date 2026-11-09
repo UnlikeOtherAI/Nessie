@@ -155,6 +155,8 @@ jobs:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
           remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
 
+      - uses: ./.github/actions/setup-kelpie-apple
+
       - name: Install App Store signing assets
         run: |
           set -euo pipefail

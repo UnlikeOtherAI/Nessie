@@ -993,3 +993,8 @@ See [Executor AI connection and owner-confirmation checks](focused-gates/executo
 for public executor, shared console and API owner-recovery verification.
 
 [Popover outside-press checks](popover-dismiss.md) cover mouse and touch dismissal, nested menus, search, history and dialog ownership.
+
+## Embedded Kelpie host session
+
+See [embedded Browser verification](focused-gates/embedded-browser.md)
+for native sessions, API gates, browser journeys and iOS cache probes.
