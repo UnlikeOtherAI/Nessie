@@ -56,7 +56,7 @@ const fixture = (t: import('node:test').TestContext) => {
       pairingTeamId: team, pairingOwnerUserId: owner }) },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     user: { findUnique: async () => ({ uoaSub: null, tokenVersion: 0 }) },
-    team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null }) },
+    team: { findFirst: async () => ({ id: team, externalOrgId: null, externalTeamId: null }) },
     teamMember: { findFirst: async () => ({ userId: owner }) },
     localInferencePolicyVersion: { findUnique: async () => ({ version: policyVersion }) },
     organizationMember: { findFirst: async () => membership ? { id: owner } : null },
