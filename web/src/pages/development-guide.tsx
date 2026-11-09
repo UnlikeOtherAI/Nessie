@@ -10,7 +10,7 @@ import { DocFigure } from './doc-media'
 // Codex sessions, sharing and pausing. Every label is the admin's own
 // (admin/src/i18n/locales/en-GB/{dev,computerPage,computersHome,projects}.json)
 // or Nessie Computer's (executor/docs/wiki). Each claim is checked against
-// docs/standards/{dev-section,ticket-work,executor-sharing}.md,
+// docs/standards/{dev-section,ticket-work,executor-sharing}.md (New session: dev-section.md → Starting a session),
 // docs/executor-protocol/owner-pause.md and
 // docs/plans/2026-09-26-existing-coding-sessions/overview.md.
 
@@ -71,6 +71,12 @@ export const DevelopmentGuidePage = () => {
       <Para text={copy.dev.intro} />
       <Para text={copy.dev.sections} />
       <Para text={copy.dev.rollout} />
+
+      <h3 id="start-a-session">{copy.start.title}</h3>
+      <p>{copy.start.intro}</p>
+      <Items items={copy.start.steps} ordered />
+      <Para text={copy.start.assistant} />
+      <Para text={copy.start.before} />
 
       <h3 id="answer-requests">{answer.title}</h3>
       <p>{answer.intro}</p>
