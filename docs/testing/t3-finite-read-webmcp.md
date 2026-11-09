@@ -1,6 +1,6 @@
 # T3 finite-read page consumer
 
-`admin/src/lib/t3-finite-read-site-agent.ts` exports
+`admin/src/facades/executors/t3-session/finite-read-site-agent.ts` exports
 `createT3FiniteReadSiteAgentCapabilities(transport, page)` for the canonical
 `T3FiniteReadTransport`. The existing `T3SessionDetail` now mounts this adapter
 through `useT3ThreadPageTools` and `useSiteAgentCapabilities`, using only its

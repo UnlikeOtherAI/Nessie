@@ -8,6 +8,7 @@
   // and would otherwise select nothing.
   "globalDependencies": ["tsconfig.base.json", "eslint.config.js"],
   "tasks": {
+    "@nessie/executor#test:session-local-pairing": { "dependsOn": ["build"], "cache": false },
     "@nessie/executor#test:t3-session-control-source": { "dependsOn": [], "cache": false, "env": ["T3_SESSION_CONTROL_REFERENCE"] },
     "@nessie/executor#test:t3-session-control": { "dependsOn": ["build"], "cache": false },
     "@nessie/executor#test:t3-session-workspace-source": { "dependsOn": [], "cache": false, "env": ["T3_WORKSPACE_SOURCE_REPOSITORY"] },
@@ -728,6 +729,18 @@
     "@nessie/worker#typecheck": {
       "dependsOn": ["^typecheck", "^build"],
       "outputs": []
+    },
+    "@nessie/team-admin#typecheck": {
+      "dependsOn": ["^typecheck", "^build"], "outputs": []
+    },
+    "@nessie/mcp-manage#typecheck": {
+      "dependsOn": ["^typecheck", "^build"], "outputs": []
+    },
+    "@nessie/dashboard#typecheck": {
+      "dependsOn": ["^typecheck", "^build"], "outputs": []
+    },
+    "@nessie/admin#typecheck": {
+      "dependsOn": ["^typecheck", "^build"], "outputs": []
     },
     "typecheck": {
       "dependsOn": ["^typecheck"],

@@ -33,6 +33,10 @@ Every producer Git invocation disables replacement objects; a populated
 `refs/replace` cache cannot substitute source, compiler inputs or lock metadata
 while retaining the pinned commit's name. No global Git configuration changes.
 
+The learning recipe follows the existing consumer pin `f5f4fa2`. Its compiler
+wrapper blob and package source are unchanged from `90aca94`; the intervening
+change adds the upstream installation fixture and its package metadata only.
+
 Bare Git objects and isolated producer directories stay under this worktree's
 ignored `.artifacts/private-package-preparation` and `.artifacts/private-git-builds`.
 Only the selected sources, compiler configuration, package manifest and audited

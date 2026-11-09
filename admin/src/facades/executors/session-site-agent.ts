@@ -1,9 +1,9 @@
 import { ExecutorSessionActionBodySchema, type ExecutorSessionActionBody } from '@nessie/schemas'
 import { ApiClientError } from '@nessie/client-core'
 import { validateSiteAgentCapabilityInput, type SiteAgentCapabilityDefinition } from '@nessie/site-agent-browser'
-import type { ExecutorSessionToolView, ExecutorSessionTransport } from '../facades/executors/session-transport'
+import type { ExecutorSessionToolView, ExecutorSessionTransport } from './session-transport'
 import { sessionToolIdentity, sessionToolSummary, sessionToolWriteProblem } from './session-tool-policy'
-import { SESSION_TOOL_SCHEMAS } from './session-tool-schemas'
+import { SESSION_TOOL_SCHEMAS } from '../../lib/session-tool-schemas'
 
 export type SessionPageToolOwner = {
   executorId: string; sessionId: string

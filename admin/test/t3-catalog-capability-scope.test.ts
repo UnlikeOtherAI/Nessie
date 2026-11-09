@@ -4,7 +4,7 @@ import { JSDOM } from 'jsdom'
 import { act, createElement as h, useRef } from 'react'
 import { MemoryRouter, useNavigate } from 'react-router-dom'
 import { ApiClientProvider, createApiClient } from '@nessie/client-core'
-import { useT3CatalogSiteAgent } from '../src/hooks/useT3CatalogSiteAgent'
+import { useT3CatalogSiteAgent } from '../src/facades/executors/useT3CatalogSiteAgent'
 import { siteAgentCapabilities } from '../../packages/site-agent-browser/src/capability-registry'
 import { activateTeamContent, retireTeamContent } from '../src/lib/team-content-context'
 import { catalogTarget } from './support/t3-catalog-tool-fixture'
@@ -32,7 +32,9 @@ test('actual catalog hook retires route/source/team leases and refuses private, 
       h('section', { 'data-t3-executor': catalogTarget.executorId, 'data-t3-environment': environmentId }))
   }
   const render = async (environmentId = catalogTarget.environmentId) => {
-    await act(async () => root.render(h(MemoryRouter, {}, h(ApiClientProvider, { client }, h(Owner, { environmentId })))))
+    await act(async () => root.render(
+      h(MemoryRouter, {}, h(ApiClientProvider, { client }, h(Owner, { environmentId }))),
+    ))
     for (const element of dom.window.document.querySelectorAll('div,section')) {
       Object.defineProperty(element, 'getClientRects', { configurable: true, value: () => [{ width: 100, height: 40 }] })
     }

@@ -16,7 +16,7 @@ export const privateGitPackageRecipes = [
     commit: 'f0d8d1fc6f2cc8b92f81b3cabc17797b4034a7e2' },
   {
     name: '@remember-ninja/learning', path: 'packages/learning',
-    commit: '90aca940e34ba6701c3837c641870a26649c8d66',
+    commit: 'f5f4fa260799b1c6ac45246ca1b15ef5251ca1ce',
     repository: 'git@github.com:UnlikeOtherAI/remember.ninja.git', cache: 'remember.git',
     builder: 'packages/learning/build.mjs',
     builderBlob: '3dd3e7d1b0013a2f17f6435345906a178191f63d', configuration: {},

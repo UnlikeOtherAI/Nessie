@@ -18,7 +18,9 @@ export function registerT3SessionBrokerIntake(app: FastifyInstance, deps: RouteD
   registerT3ExecutionIssuerRoutes(app, deps)
   const broker = (publicOrigin: string) => ({ prisma: deps.prisma, encryptionKeyRing: deps.encryptionKeyRing,
     executionSigner: loadUoaSettings(),
-    authorization: createT3BrokerAuthorization({ prisma: deps.prisma, humanAuthority: deps.humanAuthority, publicOrigin }) })
+    authorization: createT3BrokerAuthorization({
+      prisma: deps.prisma, humanAuthority: deps.humanAuthority, publicOrigin,
+    }) })
   // Same daemon registrar and admission producer for browser/tool-driven work.
   const lane = [
     { path: '/api/executor-daemon/t3/catalog', limit: 2 * 1024 * 1024,
@@ -26,7 +28,8 @@ export function registerT3SessionBrokerIntake(app: FastifyInstance, deps: RouteD
     { path: '/api/executor-daemon/t3/operations', limit: 8 * 1024 * 1024 + 512 * 1024,
       run: (body: unknown, publicOrigin: string) => exchangeExecutorT3Operations(broker(publicOrigin), body) },
     { path: '/api/executor-daemon/t3/effect-authority', limit: 16_384,
-      run: (body: unknown, publicOrigin: string) => checkT3EffectAuthority(broker(publicOrigin), loadUoaSettings(), body) },
+      run: (body: unknown, publicOrigin: string) =>
+        checkT3EffectAuthority(broker(publicOrigin), loadUoaSettings(), body) },
     { path: '/api/executor-daemon/t3/native-execution', limit: 64 * 1024,
       run: (body: unknown, publicOrigin: string) => exchangeT3NativeExecution(
         { ...broker(publicOrigin), publicOrigin }, loadUoaSettings(), body) },

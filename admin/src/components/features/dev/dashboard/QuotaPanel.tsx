@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { formatDateTime, formatRelativeTime } from '../../../../i18n/formatters'
 import { dashboardAccounts, headlineWindow, metricColor, type DashboardLayout, type DashboardReading } from './dashboard-model'
 import { MonitorBar, MonitorRing } from './MonitorVisuals'
+import { QuotaSkeleton } from './ComputerDashboardSkeleton'
 
 const PROVIDER_GLYPHS = { claude: faClaude, codex: faOpenai, kimi: faK, grok: faXTwitter,
   grok_build: faXTwitter, cursor: faArrowPointer, antigravity: faGoogle, opencode: faTerminal }
@@ -48,7 +49,8 @@ export const QuotaPanel = ({ readings, layout, now }: {
       <h2 className="monitor-section-title">{t('dashboard.accounts')}</h2>
       {readings.some(reading => reading.subscriptionsVisible && reading.snapshot?.subscriptionsIncomplete)
         ? <p className="monitor-empty" role="status">{t('dashboard.accountsIncomplete')}</p> : null}
-      {!accounts.length ? <p className="monitor-empty">{t(emptyKey, { computer: computerNames })}</p> : accounts.map(account => {
+      {!accounts.length && readings.some(reading => reading.loading && !reading.snapshot) ? <QuotaSkeleton />
+        : !accounts.length ? <p className="monitor-empty">{t(emptyKey, { computer: computerNames })}</p> : accounts.map(account => {
         const { subscription } = account
         const primary = headlineWindow(subscription)
         const creditExpiry = subscription.resetCredits?.nextExpiresAt

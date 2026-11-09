@@ -5,6 +5,7 @@ import { devComputers, groupDevTasks } from '../../lib/dev-work'
 import { type SidebarMenuExpansionController } from '../../components/shared/sidebar-menu'
 import { ExecutorSessionCatalog, useSessionSourceFilter } from '../../components/features/executors/ExecutorSessionCatalog'
 import { useDevTasks } from '../../facades/executors/dev-tasks'
+import { useNavigationLayout } from '../../navigation/mobile-shell'
 import { useComputerNavigation } from '../../facades/executors/navigation'
 import { formatRelativeTime } from '../../i18n/formatters'
 import { useCookieBackedSidebarSections } from './useCookieBackedSidebarSections'
@@ -13,6 +14,7 @@ import { useCookieBackedSidebarSections } from './useCookieBackedSidebarSections
 export const DevSidebarNav = ({ pathname }: { pathname: string }) => {
   const { i18n, t } = useTranslation('dev')
   const locale = i18n.resolvedLanguage ?? i18n.language
+  const layout = useNavigationLayout()
   const [source] = useSessionSourceFilter()
   const { tasks } = useDevTasks(source)
   const executors = useComputerNavigation()
@@ -31,6 +33,7 @@ export const DevSidebarNav = ({ pathname }: { pathname: string }) => {
     currentTaskId: null,
     ciCurrent: pathname === '/dev/failing-ci',
     dashboardCurrent: pathname === '/dev' || pathname === '/dev/dashboard',
+    dashboardPath: layout === 'split' ? '/dev' : '/dev/dashboard',
     currentComputerId: /^\/dev\/computers\/([^/]+)/.exec(pathname)?.[1] ?? null,
     since: updatedAt => formatRelativeTime(updatedAt, locale),
     state: { status: 'ready' }, t, tasks: groupDevTasks([]),

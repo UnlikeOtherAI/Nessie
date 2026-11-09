@@ -5,7 +5,7 @@ import type { ExecutorSessionRequest } from '@nessie/schemas'
 import {
   answeredHere, answerRefusalKey, approvalDecisions, approvalDeclinedByMessage, draftValues, orderSessionRequests,
   questionAnswer, questionAnswered, settledOutcomeKey,
-} from '../src/components/features/executors/executor-session-requests'
+} from '../src/lib/executor-session-requests'
 import { actionRefusal } from '../src/facades/executors/session-actions'
 import { ApiClientError } from '@nessie/client-core'
 

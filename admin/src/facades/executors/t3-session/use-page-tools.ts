@@ -2,7 +2,7 @@ import { useLayoutEffect, useMemo, type RefObject } from 'react'
 import { useApiClient } from '../../../providers/ApiClientProvider'
 import { useTeamContentContext } from '../../../providers/useTeamContentContext'
 import { useSiteAgentCapabilities } from '../../../hooks/useSiteAgentCapabilities'
-import { createT3FiniteReadSiteAgentCapabilities } from '../../../lib/t3-finite-read-site-agent'
+import { createT3FiniteReadSiteAgentCapabilities } from './finite-read-site-agent'
 import { createT3FiniteReadTransport } from './finite-read'
 import { hasLiveT3ThreadState, type T3ThreadPort } from './thread-port'
 

@@ -5,7 +5,7 @@ import { registerSiteAgentCapabilities } from '@nessie/site-agent-browser'
 import { T3_CATALOG_TOOL_OPERATIONS, T3_CATALOG_TOOL_MAX_BYTES } from '@nessie/schemas/t3-session/catalog'
 import { siteAgentCapabilities } from '../../packages/site-agent-browser/src/capability-registry'
 import { createT3CatalogTransport } from '../src/facades/executors/t3-session/catalog'
-import { createT3CatalogSiteAgentCapabilities } from '../src/lib/t3-catalog-site-agent'
+import { createT3CatalogSiteAgentCapabilities } from '../src/facades/executors/t3-session/catalog-site-agent'
 import { activateTeamContent, retireTeamContent } from '../src/lib/team-content-context'
 import { catalogTarget, catalogToolInput, catalogToolPage } from './support/t3-catalog-tool-fixture'
 
@@ -17,11 +17,14 @@ const fixture = () => {
     { targets: [catalogTarget], current: () => mounted })
   const document = new EventTarget() as Document
   const dispose = registerSiteAgentCapabilities({ ownerDocument: document } as HTMLElement, definitions)
-  const invoke = async (operation = T3_CATALOG_TOOL_OPERATIONS[0]!, raw: Record<string, unknown> = catalogToolInput(operation),
+  const invoke = async (operation = T3_CATALOG_TOOL_OPERATIONS[0]!,
+    raw: Record<string, unknown> = catalogToolInput(operation),
     caller = new AbortController().signal) => {
     const registration = siteAgentCapabilities(document)[0]!
     const registered = registration.definitions.find(item => item.name === operation.name)!
-    return await registered.execute(raw, { signal: AbortSignal.any([caller, registration.signal]) }) as Record<string, unknown>
+    return await registered.execute(raw, {
+      signal: AbortSignal.any([caller, registration.signal]),
+    }) as Record<string, unknown>
   }
   return { transport, definitions, document, dispose, invoke, retirePage: () => { mounted = false } }
 }
@@ -31,7 +34,9 @@ test('registered inventory is the shared finite read table, without execution or
   try {
     assert.deepEqual(f.definitions.map(item => item.name), T3_CATALOG_TOOL_OPERATIONS.map(item => item.name))
     for (const definition of f.definitions) {
-      assert.deepEqual(definition.annotations, { readOnlyHint: true, consequentialHint: false, untrustedContentHint: true })
+      assert.deepEqual(definition.annotations, {
+        readOnlyHint: true, consequentialHint: false, untrustedContentHint: true,
+      })
       assert.ok(definition.description.length <= 500)
       assert.ok(new TextEncoder().encode(JSON.stringify(definition.inputSchema)).length <= 8_000)
     }

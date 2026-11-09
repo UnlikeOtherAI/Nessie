@@ -15,7 +15,7 @@ import { EXECUTOR_CODING_AGENT_LABELS } from './executor-presentation'
 import { ExecutorSessionSharing } from './ExecutorSessionSharing'
 import { ExecutorConversation } from './ExecutorConversation'
 import { ExecutorTerminalScreen } from './ExecutorTerminalScreen'
-import { useSessionSiteAgent } from '../../../hooks/useSessionSiteAgent'
+import { useSessionSiteAgent } from '../../../facades/executors/useSessionSiteAgent'
 import { useSessionDetail } from '../../../facades/executors/t3-session/use-detail'
 import { T3SessionDetail } from './session/T3SessionDetail'
 

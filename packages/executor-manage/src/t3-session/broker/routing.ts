@@ -45,6 +45,8 @@ export async function resolveT3BrokerRouting(tx: Prisma.TransactionClient,
     sourceRevision: runtime.sourceRevision, executorId: runtime.executorId, environmentId: runtime.environmentId,
     connectionEpoch: runtime.connectionEpoch.toString(), runtimeGeneration: runtime.runtimeGeneration,
     correlationId: 'routing-validation', relayOrdinal: 0 })
-  const { correlationId: _correlationId, relayOrdinal: _ordinal, ...routing } = decoded
-  return routing
+  const { transportVersion, protocolVersion, sourceRevision, executorId, environmentId,
+    connectionEpoch, runtimeGeneration } = decoded
+  return { transportVersion, protocolVersion, sourceRevision, executorId, environmentId,
+    connectionEpoch, runtimeGeneration }
 }

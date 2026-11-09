@@ -43,7 +43,9 @@ export async function issueRetainedImportLease(tx: Prisma.TransactionClient, act
 }
 
 /** Reconstruct only from canonical stored rows; the token is checked by its hash. */
-export function retainedImportLeaseDescriptor(grant: ExecutorT3ImportGrant, stored: ExecutorT3ImportReadLease, token: string) {
+export function retainedImportLeaseDescriptor(
+  grant: ExecutorT3ImportGrant, stored: ExecutorT3ImportReadLease, token: string,
+) {
   if (stored.grantId !== grant.id || stored.tokenDigest !== importDigest(token)
     || stored.revokedAt || stored.expiresAt.getTime() <= Date.now()) importRefused()
   const selection = grantSelection(grant)

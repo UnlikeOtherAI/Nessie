@@ -12,7 +12,7 @@ import { QueryState } from '../../shared/QueryState'
 import { Section } from '../../shared/PageBody'
 import { SessionCatalogSidebar, type SessionCatalogSidebarHost } from './SessionCatalogSidebar'
 import { RetainedImportDoorway } from './RetainedImportDoorway'
-import { useRetainedImportSiteAgent } from '../../../hooks/useRetainedImportSiteAgent'
+import { useRetainedImportSiteAgent } from '../../../facades/executors/useRetainedImportSiteAgent'
 
 const SOURCES = ['all', 't3', 'codex', 'claude'] as const
 const T3CatalogDirectory = lazy(() => import('./T3CatalogDirectory'))

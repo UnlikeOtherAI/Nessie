@@ -12,6 +12,10 @@ Mounted catalog views refresh every 15 seconds while the browser is focused.
 Covered views pause reads, and closing a source unmounts its query. Refreshes
 use the same current selected-team and source admission as an explicit read.
 
+Session page-tool registrations and transport-dependent definitions live in
+`admin/src/facades/executors/`. Shared rendering-free session-request rules
+remain in `admin/src/lib/`; neither layer imports a feature component.
+
 `createT3CatalogTransport(api, context?)` extracts the existing GET from the UI;
 the infinite query and tools both call `read(query, {signal})`. It uses shared
 `T3CatalogQuerySchema` / `T3CatalogResultSchema` and the ordinary authenticated

@@ -64,8 +64,10 @@ export const privateAssignmentFixture = async () => {
       teams: userId && allowed.has(userId) ? [externalTeamId] : [], team_roles: { [externalTeamId]: 'member' },
     } }), { status: 200 })
     assert.equal(requestUrl.pathname, `/org/organisations/${externalOrgId}/teams/${externalTeamId}/members`)
-    const rows = rosterOverride ?? [...allowed].map(id => ({ subject: subjects.get(id), status: 'ACTIVE',
-      orgRole: roles.get(id), teamRole: 'member', identity: { displayName: `Live ${id}`, email: `${id}@uoa.test` } }))
+    const requested = requestUrl.searchParams.get('subject_ids')?.split(',')
+    const rows = rosterOverride ?? [...allowed].filter(id => !requested || requested.includes(subjects.get(id)!))
+      .map(id => ({ subject: subjects.get(id), status: 'ACTIVE',
+        orgRole: roles.get(id), teamRole: 'member', identity: { displayName: `Live ${id}`, email: `${id}@uoa.test` } }))
     return new Response(JSON.stringify({ data: rows, meta: { hasMore: false, total: rows.length } }), { status: 200 })
   }
   const transport = { fetchImpl, resolveHost: async () => ['93.184.216.34'] }

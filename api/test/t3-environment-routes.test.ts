@@ -26,6 +26,7 @@ test('registered routes expose offline discovery and fail closed without current
   registerT3EnvironmentAuthRoutes(app, deps)
   try {
     const list = await app.inject({ method: 'GET', url: '/api/t3/environments', headers: {
+      // eslint-disable-next-line no-restricted-syntax -- Spoofed headers must not replace the configured public origin.
       host: 'attacker.test', 'x-forwarded-host': 'attacker.test', 'x-forwarded-proto': 'http',
     } })
     assert.equal(list.statusCode, 200)
@@ -53,9 +54,9 @@ test('registered routes expose offline discovery and fail closed without current
       ownerKey: 'synthetic-native', title: 'Native fixture', agent: 'claude', root: 'synthetic',
       status: 'idle', reportedAt: new Date(), requestedUntil: new Date(0) } })
     const native = await app.inject(`/api/executors/${world.executorId}/coding-sessions/${nativeId}/detail?sourceHint=claude`)
-    assert.equal(native.statusCode, 200)
-    assert.deepEqual(native.json(), { data: { state: 'native', identity: { executorId: world.executorId,
-      sessionId: nativeId, source: 'claude' } } })
+    // An inventory row is not accepted original session ownership in a bound tenant.
+    assert.equal(native.statusCode, 404)
+    assert.equal(native.json().error.code, 'T3_ENVIRONMENT_NOT_FOUND')
     const mount = `/t3/environments/${world.routeKey}`
     const session = await app.inject(`${mount}/api/auth/session`)
     assert.equal(session.statusCode, 200)

@@ -1,17 +1,22 @@
 # Codex executor MVP handover
 
-Deliver one working flow in Nessie: select an executor, start a Codex session,
-send a prompt, receive streamed inference, send a follow-up, and cancel/close.
+Deliver only Codex inference and interactive Codex sessions through executors.
+Verify that a Nessie agent receives a real Codex response through its selected
+paired executor. Then finish the user flow: select an executor, start a Codex
+session, send a prompt, receive streamed inference, send a follow-up, and
+cancel/close.
 
 Production `open` currently refuses. The MVP is unfinished; component test
 passes do not establish a working installed session.
 
-Start at `executor/src/t3-session/runtime/protected-runtime.ts` and
-`protected-entry.ts`. Reuse the held graph in `inspection-runtime.ts`, original
-`EngineGraph.activate`, and existing `codex-factory.ts`, `codex-client.ts`,
-`native-launch.ts` and `codex-serialization.ts` in that runtime directory.
-Finish the actual activation and entry wiring with real host services. Remove
-the refusal only when the real Codex path works.
+Start with the existing inference path in `executor/src/local-cli-engine-manager.ts`
+and `local-inference-supervisor.ts`, and the existing managed Codex session path
+in `executor/src/coding-session/codex-driver.ts` and `managed-bridge.ts`.
+Trace the supported Nessie entry point through the paired daemon and fix only
+the wiring or bugs that prevent these two outcomes. The protected T3 entry lives
+in `executor/src/t3-session/runtime/protected-runtime.ts` and `protected-entry.ts`;
+its original activation remains unfinished. Establish which path the MVP needs
+before extending that engine. Use real host services and existing authorization.
 
 Keep current authentication, selected-team isolation and execution authorization.
 Use the existing Codex authentication path. Defer Claude, 1Password integration,

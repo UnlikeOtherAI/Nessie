@@ -63,6 +63,7 @@ export const useRetainedImport = (executorId: string, enrollmentId?: string, gra
     }
     return transport.readIssuer(input.enrollmentId)
   } })
-  return { issuers, grants, issuer, grant, requestIssuer, revokeIssuer, requestImport, revokeGrant, verification, approve }
+  return { issuers, grants, issuer, grant, requestIssuer, revokeIssuer,
+    requestImport, revokeGrant, verification, approve }
 }
 export type RetainedImportFacade = ReturnType<typeof useRetainedImport>

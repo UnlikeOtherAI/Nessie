@@ -8,7 +8,6 @@ import { PageBody } from '../components/shared/PageBody'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { useExecutors } from '../facades/executors/hooks'
 import { useExecutorMonitor } from '../facades/executors/monitor'
-import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useTabParam } from '../navigation/useTabParam'
 import { TabBar } from '../components/primitives/TabBar'
 import { ExecutorSessionCatalog } from '../components/features/executors/ExecutorSessionCatalog'
@@ -21,7 +20,6 @@ export const DevComputerPage = () => {
   const { t } = useTranslation('dev')
   const { t: executorT } = useTranslation('executors')
   const [view, setView] = useTabParam('view', COMPUTER_VIEWS, 'monitor')
-  const openRoute = useOpenRoute()
   const computers = useExecutors()
   const computer = computers.data?.find((record) => record.id === executorId)
   // The dashboard owns demand. This passive observer only supplies the header's OS mark.
@@ -29,18 +27,18 @@ export const DevComputerPage = () => {
   const snapshot = monitor.data?.snapshot
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <ScreenHeader backLabel={t('dashboard.back')} leading={computer
+      <ScreenHeader leading={computer
         ? <ComputerStatusIcon status={monitor.isError ? 'unknown' : monitor.data && !monitor.data.online ? 'offline' : computer.status}
           variant="header"><OsGlyph os={snapshot?.os} /></ComputerStatusIcon>
         : <OsGlyph os={snapshot?.os} />}
-        onBack={() => openRoute('/dev')} title={computer?.label ?? t('sections.computers')} />
+        title={computer?.label ?? t('sections.computers')} />
       <PageBody>
         <TabBar ariaLabel={executorT('catalog.computerView')} items={[
           { value: 'monitor', label: executorT('catalog.monitor') },
           { value: 'sessions', label: executorT('sessions.list') },
         ]} onChange={setView} value={view} />
         {view === 'sessions' ? <ExecutorSessionCatalog executorId={executorId} home="dev" />
-          : computers.isPending ? <p role="status">{t('list.loading')}</p>
+          : computers.isPending ? <ComputersDashboard computerId={executorId} />
           : !computers.isError && !computer ? <p>{t('monitor.notFound')}</p>
           : computers.isError ? (
             <div role="alert">

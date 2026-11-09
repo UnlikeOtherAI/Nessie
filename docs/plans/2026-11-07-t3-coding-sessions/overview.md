@@ -62,6 +62,8 @@ reconnect cases. Tool registration alone is not delivery. Follow the existing
 
 ## Table of Contents
 
+- [Codex MVP handover](codex-mvp-handover.md)
+
 - [Protocol and ownership](protocol.md)
 - [Parity criteria and platform boundaries](parity.md)
 - [Delivery and ownership](delivery.md)

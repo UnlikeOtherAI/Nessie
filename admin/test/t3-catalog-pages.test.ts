@@ -36,7 +36,8 @@ const page = (ids: string[], overrides: Record<string, unknown>[] = []): T3Catal
 
 test('more than 5000 original rows and timestamp ties remain independently reachable', () => {
   const ids = Array.from({ length: 5101 }, (_, index) => `original/${String(index).padStart(6, '0')}`)
-  const pages = Array.from({ length: Math.ceil(ids.length / 50) }, (_, index) => page(ids.slice(index * 50, index * 50 + 50)))
+  const pages = Array.from({ length: Math.ceil(ids.length / 50) },
+    (_, index) => page(ids.slice(index * 50, index * 50 + 50)))
   const joined = joinT3CatalogPages(pages)
   assert.equal(joined.state, 'available')
   if (joined.state !== 'available') return

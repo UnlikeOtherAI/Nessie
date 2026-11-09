@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { relative, resolve } from 'node:path'
 import test from 'node:test'
@@ -48,7 +49,7 @@ const workspaceDependencies = (manifest: Manifest): string[] =>
     .filter(([, version]) => version.startsWith('workspace:'))
     .map(([name]) => name)
 
-const checkConsumer = (consumer: 'api' | 'worker') => {
+const checkConsumer = (consumer: string, configName = 'tsconfig.build.json') => {
   const consumerRoot = resolve(repoRoot, consumer)
   const closure = new Set<string>()
   const pending = workspaceDependencies(readManifest(consumerRoot))
@@ -62,11 +63,11 @@ const checkConsumer = (consumer: 'api' | 'worker') => {
   }
 
   const config = ts.getParsedCommandLineOfConfigFile(
-    resolve(consumerRoot, 'tsconfig.build.json'),
+    resolve(consumerRoot, configName),
     undefined,
     { ...ts.sys, onUnRecoverableConfigFileDiagnostic: (diagnostic) => assert.fail(String(diagnostic.messageText)) },
   )
-  assert.ok(config, `${consumer}/tsconfig.build.json parses`)
+  assert.ok(config, `${consumer}/${configName} parses`)
   const importer = resolve(consumerRoot, 'src/index.ts')
   const normalize = (path: string) => path.split('\\').join('/').toLowerCase()
   const owners = [...workspaceDirectories.values()].sort((left, right) => right.length - left.length)
@@ -96,9 +97,10 @@ const checkConsumer = (consumer: 'api' | 'worker') => {
   }
 
   test(`the ${consumer} build depends on workspace packages`, () => {
-    assert.ok(closure.has('@nessie/executor-manage'))
+    assert.ok(closure.has('@nessie/schemas'))
+    if (consumer === 'api' || consumer === 'worker') assert.ok(closure.has('@nessie/executor-manage'))
     if (consumer === 'api') assert.ok(closure.has('@nessie/worker'))
-    assert.ok(closure.has('@nessie/db'))
+    if (consumer !== 'admin') assert.ok(closure.has('@nessie/db'))
   })
 
   for (const name of [...closure].sort()) {
@@ -143,3 +145,19 @@ const checkConsumer = (consumer: 'api' | 'worker') => {
 
 checkConsumer('api')
 checkConsumer('worker')
+checkConsumer('packages/team-admin')
+checkConsumer('packages/mcp-manage')
+checkConsumer('packages/dashboard')
+
+for (const consumer of ['admin', 'packages/team-admin', 'packages/mcp-manage', 'packages/dashboard']) {
+  test(`the ${consumer} runtime imports workspace values rather than declarations`, () => {
+    const result = spawnSync(process.execPath, ['--max-old-space-size=512', '--import', 'tsx',
+      '--input-type=module', '-e', `
+        import assert from 'node:assert/strict';
+        import { ExecutorCodingSessionSummarySchema } from '@nessie/schemas';
+        assert.equal(typeof ExecutorCodingSessionSummarySchema.safeParse, 'function');
+      `], { cwd: resolve(repoRoot, consumer), encoding: 'utf8', timeout: 30_000, windowsHide: true })
+    assert.ifError(result.error)
+    assert.equal(result.status, 0, result.stderr || result.stdout)
+  })
+}

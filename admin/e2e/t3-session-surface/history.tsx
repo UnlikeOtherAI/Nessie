@@ -32,7 +32,8 @@ const Fixture = () => {
         return { item: fullItem }
       }} />
     <button type="button" className="admin-button admin-button-secondary mt-4" onClick={() => {
-      setState((current) => OrchestrationV2Projection.applyOrchestrationV2ProjectionEvent(current, liveEvent) ?? current)
+      setState((current) =>
+        OrchestrationV2Projection.applyOrchestrationV2ProjectionEvent(current, liveEvent) ?? current)
     }}>Apply synthetic original event</button>
   </main>
 }

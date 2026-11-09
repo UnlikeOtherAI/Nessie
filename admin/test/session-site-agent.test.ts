@@ -4,7 +4,7 @@ import type { ExecutorSessionRequest } from '@nessie/schemas'
 import { registerSiteAgentCapabilities } from '@nessie/site-agent-browser'
 import { siteAgentCapabilities } from '../../packages/site-agent-browser/src/capability-registry'
 import { createExecutorSessionTransport, type ExecutorSessionToolView } from '../src/facades/executors/session-transport'
-import { createSessionSiteAgentCapabilities } from '../src/lib/session-site-agent'
+import { createSessionSiteAgentCapabilities } from '../src/facades/executors/session-site-agent'
 
 const executorId = '10000000-0000-4000-8000-000000000001'
 const sessionId = '20000000-0000-4000-8000-000000000001'

@@ -34,8 +34,10 @@ export const T3SessionDetail = ({ detail }: { detail: ReturnType<typeof useSessi
         {failed ? <><Notice tone="danger" role="alert">{executors('session.error')}</Notice>{retry}</> : null}
         {projection && port ? <>
           <h2 className="break-words text-base font-semibold">{projection.thread.title}</h2>
-          <T3SessionHistory key={port.scopeKey} source={port.identity} projection={projection} history={port.state.history}
-            loading={port.state.history.loading} failed={port.state.history.error !== null || thread?.historyFailed === true}
+          <T3SessionHistory key={port.scopeKey} source={port.identity}
+            projection={projection} history={port.state.history}
+            loading={port.state.history.loading}
+            failed={port.state.history.error !== null || thread?.historyFailed === true}
             loadEarlier={() => { void port.loadEarlier().catch(() => undefined) }} readItem={port.readItem}
             loadWork={async (anchor) => { await port.loadEarlier(undefined, anchor) }}
             itemReadThreadId={port.identity.threadId} />

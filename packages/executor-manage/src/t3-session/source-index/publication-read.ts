@@ -34,7 +34,8 @@ export async function readT3CatalogPageInTransaction(tx: Prisma.TransactionClien
       && root.captureGeneration === publication.captureGeneration && publication.state === 'complete'
       ? 'current' as const : 'stale' as const,
     entries: entries.map(entry => ({ threadId: entry.threadId, sessionId: entry.source.sessionId,
-      ordinal: entry.ordinal, groupPath: entry.groupPath, groupOrdinal: entry.groupOrdinal, rowOrdinal: entry.rowOrdinal,
+      ordinal: entry.ordinal, groupPath: entry.groupPath,
+      groupOrdinal: entry.groupOrdinal, rowOrdinal: entry.rowOrdinal,
       sourceState: entry.source.sourceState === 'deleted' ? 'deleted' : entry.sourceState })),
     next: last + 1 < publication.totalEntries ? { publicationId: publication.id, afterOrdinal: last } : null }
 }

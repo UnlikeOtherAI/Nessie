@@ -6,7 +6,7 @@ import {
 import { ApiClientError } from '@nessie/client-core'
 import { zodToJsonSchema } from 'zod-to-json-schema'
 import type { SiteAgentCapabilityDefinition } from '@nessie/site-agent-browser'
-import type { RetainedImportTransport } from '../facades/executors/retained-import-transport'
+import type { RetainedImportTransport } from './retained-import-transport'
 
 type Owner = {
   executorId: string

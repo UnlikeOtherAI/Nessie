@@ -1,13 +1,13 @@
 import { useLayoutEffect, useMemo, type RefObject } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { isSiteAgentVisible } from '@nessie/site-agent-browser'
-import { useApiClient } from '../providers/ApiClientProvider'
-import { useTeamContentContext } from '../providers/useTeamContentContext'
-import { isCurrentTeamContent } from '../lib/team-content-context'
-import { createRetainedImportSiteAgentCapabilities } from '../lib/retained-import-site-agent'
-import { createRetainedImportTransport } from '../facades/executors/retained-import-transport'
-import { executorKeys } from '../facades/executors/keys'
-import { useSiteAgentCapabilities } from './useSiteAgentCapabilities'
+import { useApiClient } from '../../providers/ApiClientProvider'
+import { useTeamContentContext } from '../../providers/useTeamContentContext'
+import { isCurrentTeamContent } from '../../lib/team-content-context'
+import { createRetainedImportSiteAgentCapabilities } from './retained-import-site-agent'
+import { createRetainedImportTransport } from './retained-import-transport'
+import { executorKeys } from './keys'
+import { useSiteAgentCapabilities } from '../../hooks/useSiteAgentCapabilities'
 
 /** The shared Computer Sessions surface owns these tools; human approval stays in its private UI. */
 export const useRetainedImportSiteAgent = (

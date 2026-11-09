@@ -76,9 +76,8 @@ export const confirmExecutorOwner = async (
     await prisma.$transaction(tx => renewExecutorOwnerInTransaction(tx, actor, executorId))
     return { confirmed: true }
   }
-  if (!await executorOwnerConfirmationNeeded(prisma, executor, actor.actionContext.uoaIdentity)) {
-    return { confirmed: true }
-  }
+  // Even a no-op confirmation must prove continuity with the original custody.
+  // The transaction preserves a live current carrier after checking that family.
   const identity = actor.actionContext.uoaIdentity
   if (!identity || !await liveProof(prisma, identity)) signInAgain()
   // The same live UOA read a pairing claim makes, scoped to the selected team.
