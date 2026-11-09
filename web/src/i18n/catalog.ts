@@ -21,9 +21,11 @@ import type contact from './locales/en-gb/contact.json'
 import type crm from './locales/en-gb/crm.json'
 import type demos from './locales/en-gb/demos.json'
 import type employees from './locales/en-gb/employees.json'
+import type documents from './locales/en-gb/documents.json'
 import type eu from './locales/en-gb/eu.json'
 import type executors from './locales/en-gb/executors.json'
 import type executorSetup from './locales/en-gb/executorSetup.json'
+import type folderSync from './locales/en-gb/folderSync.json'
 import type hero from './locales/en-gb/hero.json'
 import type home from './locales/en-gb/home.json'
 import type industries from './locales/en-gb/industries.json'
@@ -34,8 +36,10 @@ import type newsletter from './locales/en-gb/newsletter.json'
 import type privacy from './locales/en-gb/privacy.json'
 import type sales from './locales/en-gb/sales.json'
 import type scenes from './locales/en-gb/scenes.json'
+import type sharedDocuments from './locales/en-gb/sharedDocuments.json'
 import type signedInTeams from './locales/en-gb/signedInTeams.json'
 import type siteAgents from './locales/en-gb/siteAgents.json'
+import type spreadsheets from './locales/en-gb/spreadsheets.json'
 import type terms from './locales/en-gb/terms.json'
 import { useLocale } from './locale-context'
 import type { LocaleCode } from './locales'
@@ -48,10 +52,12 @@ export type Catalogs = {
   contact: typeof contact
   crm: typeof crm
   demos: typeof demos
+  documents: typeof documents
   employees: typeof employees
   eu: typeof eu
   executors: typeof executors
   executorSetup: typeof executorSetup
+  folderSync: typeof folderSync
   hero: typeof hero
   home: typeof home
   industries: typeof industries
@@ -62,8 +68,10 @@ export type Catalogs = {
   privacy: typeof privacy
   sales: typeof sales
   scenes: typeof scenes
+  sharedDocuments: typeof sharedDocuments
   signedInTeams: typeof signedInTeams
   siteAgents: typeof siteAgents
+  spreadsheets: typeof spreadsheets
   terms: typeof terms
 }
 

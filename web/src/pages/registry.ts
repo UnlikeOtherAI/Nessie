@@ -18,15 +18,19 @@ import { BrowsersPage } from './browsers'
 import { ConnectPage } from './connect'
 import { ContactPage } from './contact'
 import { CrmPage } from './crm'
+import { DocumentsPage } from './documents'
 import { EmployeesPage } from './employees'
 import { EuPage } from './eu'
 import { ExecutorsPage } from './executors'
 import { ExecutorSetupPage } from './executor-setup'
+import { FolderSyncPage } from './folder-sync'
 import { InstallationPage } from './installation'
 import { McpPage } from './mcp'
 import { PrivacyPage } from './privacy'
 import { SalesPage } from './sales'
+import { SharedDocumentsPage } from './shared-documents'
 import { SiteAgentsPage } from './site-agents'
+import { SpreadsheetsPage } from './spreadsheets'
 import { TermsPage } from './terms'
 
 /**
@@ -113,6 +117,13 @@ export const pages: Page[] = [
     namespaces: ['browsers', 'demos'],
     path: '/browsers',
   },
+  {
+    Component: SharedDocumentsPage,
+    copy: commonCopy('sharedDocuments'),
+    group: 'solutions',
+    namespaces: ['sharedDocuments'],
+    path: '/shared-documents',
+  },
   ...industryStructures.map((industry): Page => ({
     Component: industryComponent(industry),
     copy: (get) => {
@@ -130,6 +141,30 @@ export const pages: Page[] = [
     group: 'why',
     namespaces: ['siteAgents'],
     path: '/site-agents',
+  },
+  {
+    Component: DocumentsPage,
+    copy: commonCopy('documents'),
+    docsSection: 'guides',
+    group: 'resources',
+    namespaces: ['documents'],
+    path: '/docs/documents',
+  },
+  {
+    Component: SpreadsheetsPage,
+    copy: commonCopy('spreadsheets'),
+    docsSection: 'guides',
+    group: 'resources',
+    namespaces: ['spreadsheets'],
+    path: '/docs/spreadsheets',
+  },
+  {
+    Component: FolderSyncPage,
+    copy: commonCopy('folderSync'),
+    docsSection: 'guides',
+    group: 'resources',
+    namespaces: ['folderSync'],
+    path: '/docs/folder-sync',
   },
   {
     Component: InstallationPage,
