@@ -17,15 +17,20 @@ const codex = {
 }
 
 test('a CLI engine is named for the computer it runs on and the provider its prompts go to', async () => {
-  await i18n.changeLanguage('en-US')
-  await i18n.loadNamespaces('settingsConnections')
-  assert.equal(modelOptionLabel(codex), 'Codex on Mac mini')
-  assert.equal(modelOptionSubtitle(codex), 'Your own plan · prompts go to OpenAI')
-  assert.equal(modelOptionSubtitle({ ...codex, displayName: 'Claude Code', localCliEngine: 'claude-code' }),
-    'Your own plan · prompts go to Anthropic')
-  await i18n.changeLanguage('cs')
-  await i18n.loadNamespaces('settingsConnections')
-  assert.equal(modelOptionLabel(codex), 'Codex na počítači Mac mini')
-  // A local-weights model keeps its own name.
-  assert.equal(modelOptionLabel({ ...codex, localCliEngine: undefined, displayName: 'qwen3', model: 'qwen3' }), 'qwen3')
+  // The suite shares one i18n instance: a language left behind turns every later file's English into Czech.
+  const previous = i18n.language
+  try {
+    await i18n.changeLanguage('en-US')
+    await i18n.loadNamespaces('settingsConnections')
+    assert.equal(modelOptionLabel(codex), 'Codex on Mac mini')
+    assert.equal(modelOptionSubtitle(codex), 'Your own plan · prompts go to OpenAI')
+    assert.equal(modelOptionSubtitle({ ...codex, displayName: 'Claude Code', localCliEngine: 'claude-code' }),
+      'Your own plan · prompts go to Anthropic')
+    await i18n.changeLanguage('cs')
+    await i18n.loadNamespaces('settingsConnections')
+    assert.equal(modelOptionLabel(codex), 'Codex na počítači Mac mini')
+    // A local-weights model keeps its own name.
+    const weights = { ...codex, localCliEngine: undefined, displayName: 'qwen3', model: 'qwen3' }
+    assert.equal(modelOptionLabel(weights), 'qwen3')
+  } finally { await i18n.changeLanguage(previous) }
 })
