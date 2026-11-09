@@ -32,8 +32,11 @@ it never stands in for the user docs.
 | Words | `web/src/i18n/locales/<code>/<namespace>.json`, `en-gb` the source |
 | Published screenshots and videos | `web/public/media/<page>/` |
 
-Pages are declared once in `web/src/pages/registry.ts`; the header, sidebar
-and footer read from it, in registry order. Prefer a new section on an
+Pages are declared once in `web/src/pages/registry.ts`; the header, sidebar,
+footer and the docs home (`/docs`, also docs.nessie.works) read from it, in
+registry order. A top-level path the website's nginx sends to the app
+(`infrastructure/docker/web-nginx.conf`: `/documents`, `/projects`, `/search`,
+`/contact`, …) can never be a website page; check that list first. Prefer a new section on an
 existing page to a new page. One guide page per area a person works in, one
 section per job in it. Every `h2` and `h3` on a docs page carries a stable
 English `id`: docs search and deep links land on it. Screenshots and videos

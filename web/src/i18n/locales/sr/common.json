@@ -148,6 +148,11 @@
       "title": "Site Agent Toolbox",
       "summary": "Kako se instalira digitalni zaposleni: dozvoljeni domen, skripta, šta sme da radi i ko plaća njegovu upotrebu AI-ja."
     },
+    "docs": {
+      "navLabel": "Pregled",
+      "title": "Dokumentacija za Nessie",
+      "summary": "Kako da radite sa Nessiejem i njegovim agentima i kako da ga podesite i povežete sa alatima koje već koristite."
+    },
     "installation": {
       "navLabel": "Instalacija",
       "title": "Instaliranje Nessie-ja",

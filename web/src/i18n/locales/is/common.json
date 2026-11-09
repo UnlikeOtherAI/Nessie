@@ -148,6 +148,11 @@
       "title": "Verkfærakista vefsíðufulltrúa",
       "summary": "Hvernig stafrænt starfsfólk er sett upp: upprunann, handritið, hvað það má gera og hver borgar fyrir gervigreindarnotkun þess."
     },
+    "docs": {
+      "navLabel": "Yfirlit",
+      "title": "Skjölun Nessie",
+      "summary": "Hvernig þú vinnur með Nessie og fulltrúum þess, og hvernig þú setur það upp og tengir við verkfærin sem þú notar nú þegar."
+    },
     "installation": {
       "navLabel": "Uppsetning",
       "title": "Uppsetning Nessie",

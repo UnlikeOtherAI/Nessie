@@ -148,6 +148,11 @@
       "title": "Site Agent Toolbox",
       "summary": "Hogyan telepítünk digitális munkatársat: az oldal címét (origin), a szkriptet, azt, mit tehet, és azt, ki fizeti az AI-használatát."
     },
+    "docs": {
+      "navLabel": "Áttekintés",
+      "title": "A Nessie dokumentációja",
+      "summary": "Hogyan dolgozz a Nessie-vel és az ügynökeivel, és hogyan állítsd be és kösd össze a már használt eszközeiddel."
+    },
     "installation": {
       "navLabel": "Telepítés",
       "title": "Nessie telepítése",

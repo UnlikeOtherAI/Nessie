@@ -83,6 +83,10 @@ api.nessie.works {
 	$OWN_TLS
 	respond "api"
 }
+docs.nessie.works {
+	$OWN_TLS
+	respond "docs"
+}
 
 *.nessie.works {
 	tls {
@@ -120,6 +124,7 @@ probe() {
   expect www.nessie.works          "serves landing"
   expect app.nessie.works          "serves app"
   expect api.nessie.works          "serves api"
+  expect docs.nessie.works         "serves docs"
   expect "$REAL_ORG"               "serves organisation"
   expect made-up.nessie.works      "refused"
   expect "$REAL_TEAM"              "serves team"
@@ -157,7 +162,7 @@ probe
 # The gate decides tenants only. Being asked about one of the product's own
 # hosts means that host is being issued on demand, which is the defect.
 asked=$(docker logs "$NAME" 2>&1 | grep -o 'tls-ask?domain=[a-z0-9.-]*' | sed 's/.*=//' | sort -u)
-for own in nessie.works www.nessie.works app.nessie.works api.nessie.works; do
+for own in nessie.works www.nessie.works app.nessie.works api.nessie.works docs.nessie.works; do
   if echo "$asked" | grep -qx "$own"; then
     echo "  FAIL  the gate was asked about $own, which must be managed, never on demand"
     failures=$((failures + 1))

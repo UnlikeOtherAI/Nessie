@@ -18,6 +18,7 @@ import { BrowsersPage } from './browsers'
 import { ConnectPage } from './connect'
 import { ContactPage } from './contact'
 import { CrmPage } from './crm'
+import { DocsHomePage } from './docs-home'
 import { EmployeesPage } from './employees'
 import { EuPage } from './eu'
 import { ExecutorsPage } from './executors'
@@ -132,6 +133,14 @@ export const pages: Page[] = [
     path: '/site-agents',
   },
   {
+    // Where the documentation starts; docs.nessie.works redirects here.
+    Component: DocsHomePage,
+    copy: commonCopy('docs'),
+    group: 'resources',
+    namespaces: [],
+    path: '/docs',
+  },
+  {
     Component: InstallationPage,
     copy: commonCopy('installation'),
     docsSection: 'setup',
@@ -216,6 +225,13 @@ export const docsSectionOf = (page: Page): DocsSection => page.docsSection ?? 's
 /** The documentation set, in reading order — guides, then setup — and so the docs sidebar. */
 export const docsPages = DOCS_SECTIONS.flatMap((section) =>
   pages.filter((page) => page.path.startsWith('/docs/') && docsSectionOf(page) === section))
+
+/** What docs search indexes: every docs page and every Solutions article. */
+export type SearchablePage = { kind: 'docs' | 'article'; path: string }
+export const searchablePages = (): SearchablePage[] =>
+  pages.flatMap((page): SearchablePage[] => page.path.startsWith('/docs/')
+    ? [{ kind: 'docs', path: page.path }]
+    : page.group === 'solutions' ? [{ kind: 'article', path: page.path }] : [])
 
 export const pagesInGroup = (group: PageGroup): Page[] =>
   pages.filter((page) => page.group === group)

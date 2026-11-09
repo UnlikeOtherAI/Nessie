@@ -148,6 +148,11 @@
       "title": "Site Agent Toolbox",
       "summary": "Conas a shuiteáiltear fostaí digiteach: an bunadh, an script, cad is féidir leis a dhéanamh agus cé a íocann as a úsáid intleachta shaorga."
     },
+    "docs": {
+      "navLabel": "Forbhreathnú",
+      "title": "Doiciméadú Nessie",
+      "summary": "Conas oibriú le Nessie agus lena ghníomhairí, agus conas é a shocrú agus a nascadh leis na huirlisí a úsáideann tú cheana."
+    },
     "installation": {
       "navLabel": "Suiteáil",
       "title": "Nessie a shuiteáil",

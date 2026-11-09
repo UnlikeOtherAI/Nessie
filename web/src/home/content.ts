@@ -76,7 +76,7 @@ export const navItems = [
     menu: 'solutions',
   },
   { href: '#pricing', key: 'pricing', menu: 'none' },
-  { href: '/docs/installation', key: 'docs', menu: 'resources' },
+  { href: '/docs', key: 'docs', menu: 'resources' },
   { href: '/eu', key: 'why', menu: 'why' },
 ] as const
 

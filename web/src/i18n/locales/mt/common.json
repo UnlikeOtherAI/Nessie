@@ -148,6 +148,11 @@
       "title": "Kaxxa tal-għodod tal-aġent tas-sit",
       "summary": "Kif jiġi installat impjegat diġitali: l-oriġini, l-iskript, x’jista’ jagħmel u min iħallas għall-użu tal-AI tiegħu."
     },
+    "docs": {
+      "navLabel": "Ħarsa ġenerali",
+      "title": "Dokumentazzjoni ta’ Nessie",
+      "summary": "Kif taħdem ma’ Nessie u l-aġenti tiegħu, u kif twaqqfu u tqabbdu mal-għodod li diġà tuża."
+    },
     "installation": {
       "navLabel": "Installazzjoni",
       "title": "L-installazzjoni ta’ Nessie",

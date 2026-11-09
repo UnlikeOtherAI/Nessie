@@ -148,6 +148,11 @@
       "title": "Site Agent Toolbox",
       "summary": "Si instalohet një punonjës digjital: origjina, skripti, çfarë mund të bëjë dhe kush paguan për përdorimin e tij të AI."
     },
+    "docs": {
+      "navLabel": "Përmbledhje",
+      "title": "Dokumentacioni i Nessie",
+      "summary": "Si të punoni me Nessie dhe agjentët e tij, dhe si ta konfiguroni e ta lidhni me mjetet që përdorni tashmë."
+    },
     "installation": {
       "navLabel": "Instalimi",
       "title": "Instalimi i Nessie",

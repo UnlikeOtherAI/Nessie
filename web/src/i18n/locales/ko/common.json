@@ -148,6 +148,11 @@
       "title": "Site Agent Toolbox",
       "summary": "디지털 직원을 설치하는 방법을 설명합니다. 출처, 스크립트, 허용되는 작업 범위, 그리고 AI 사용 비용을 누가 부담하는지 다룹니다."
     },
+    "docs": {
+      "navLabel": "개요",
+      "title": "Nessie 문서",
+      "summary": "Nessie와 에이전트로 일하는 방법, 그리고 Nessie를 설정하고 이미 쓰고 있는 도구와 연결하는 방법."
+    },
     "installation": {
       "navLabel": "설치",
       "title": "Nessie 설치하기",

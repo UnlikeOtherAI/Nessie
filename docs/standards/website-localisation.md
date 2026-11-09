@@ -19,6 +19,14 @@ Chinese in Simplified characters (`zh-Hans`), Norwegian as Bokmål (`nb`, URL
 Adding a language is one entry there, one country mapping in
 `web/src/i18n/suggest.ts` and a full catalog directory.
 
+## Docs search
+
+The build writes one search index per language, `docs-search/<code>.json`,
+from the prerendered docs pages and Solutions articles themselves
+(`web/scripts/prerender.mjs`), so search covers exactly what each language
+publishes. Headings with an `id` are linked to directly; a heading without one
+gets a positional anchor (`s-<n>`) in the index and in the browser alike.
+
 ## Catalogs
 
 Every word on the site lives in `web/src/i18n/locales/<code>/<namespace>.json`.

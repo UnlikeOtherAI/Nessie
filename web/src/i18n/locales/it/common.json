@@ -148,6 +148,11 @@
       "title": "Site Agent Toolbox",
       "summary": "Come si installa un dipendente digitale: l’origine, lo script, cosa può fare e chi paga il suo utilizzo di AI."
     },
+    "docs": {
+      "navLabel": "Panoramica",
+      "title": "Documentazione di Nessie",
+      "summary": "Come lavorare con Nessie e i suoi agenti, e come configurarlo e collegarlo agli strumenti che usi già."
+    },
     "installation": {
       "navLabel": "Installazione",
       "title": "Installare Nessie",

@@ -148,6 +148,11 @@
       "title": "Site Agent Toolbox",
       "summary": "Comment installer un employé numérique : l’origine, le script, ce qu’il peut faire et qui paie son usage de l’IA."
     },
+    "docs": {
+      "navLabel": "Vue d’ensemble",
+      "title": "Documentation de Nessie",
+      "summary": "Comment travailler avec Nessie et ses agents, et comment l’installer et le connecter aux outils que vous utilisez déjà."
+    },
     "installation": {
       "navLabel": "Installation",
       "title": "Installer Nessie",

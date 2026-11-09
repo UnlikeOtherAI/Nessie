@@ -148,6 +148,11 @@
       "title": "Site Ajanı Araç Kutusu",
       "summary": "Bir dijital çalışan nasıl kurulur: kaynak, betik, neler yapabileceği ve yapay zekâ kullanımının bedelini kimin ödediği."
     },
+    "docs": {
+      "navLabel": "Genel bakış",
+      "title": "Nessie belgeleri",
+      "summary": "Nessie ve ajanlarıyla nasıl çalışılır; Nessie nasıl kurulur ve zaten kullandığınız araçlara nasıl bağlanır."
+    },
     "installation": {
       "navLabel": "Kurulum",
       "title": "Nessie’yi kurma",

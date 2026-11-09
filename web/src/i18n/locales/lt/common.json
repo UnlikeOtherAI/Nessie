@@ -148,6 +148,11 @@
       "title": "Svetainės agentų įrankių rinkinys",
       "summary": "Kaip įdiegiamas skaitmeninis darbuotojas: leidžiamas svetainės adresas, skriptas, ką jam leidžiama daryti ir kas moka už jo DI naudojimą."
     },
+    "docs": {
+      "navLabel": "Apžvalga",
+      "title": "Nessie dokumentacija",
+      "summary": "Kaip dirbti su Nessie ir jo agentais, kaip jį nustatyti ir prijungti prie jau naudojamų įrankių."
+    },
     "installation": {
       "navLabel": "Diegimas",
       "title": "Nessie diegimas",

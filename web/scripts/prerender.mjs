@@ -7,8 +7,10 @@
 // language, its canonical address, and where the same page lives in every
 // other language (`hreflang`). nginx then serves each file as it is.
 //
-// Also writes `sitemap.xml`, listing every page with its alternates, and
-// `404.html` for addresses no page claims.
+// Also writes `sitemap.xml`, listing every page with its alternates,
+// `404.html` for addresses no page claims, and `docs-search/<language>.json`, the
+// docs search index (`src/pages/docs-search.tsx`): every docs page and article
+// split at its headings, read from the very markup written here.
 
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
@@ -63,6 +65,49 @@ const page = (rendered, code) => {
     .replace('<div id="root"></div>', `<div id="root">${rendered.html}</div>`)
 }
 
+const ENTITIES = { amp: '&', apos: "'", gt: '>', lt: '<', nbsp: ' ', quot: '"' }
+const textOf = (html) => html
+  .replace(/<(script|style)[\s\S]*?<\/\1>/g, ' ')
+  .replace(/<[^>]+>/g, ' ')
+  .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (entity, name) => name.startsWith('#x')
+    ? String.fromCodePoint(Number.parseInt(name.slice(2), 16))
+    : name.startsWith('#') ? String.fromCodePoint(Number(name.slice(1))) : ENTITIES[name.toLowerCase()] ?? entity)
+  .replace(/\s+/g, ' ')
+  .trim()
+
+/** Longest stretch of a section's text the index keeps: enough to find it and to quote it. */
+const SECTION_TEXT = 900
+
+/**
+ * A rendered page's article as search sections: what comes before the first
+ * heading, then one section per `h2`/`h3` with the anchor its `id` gives.
+ */
+const searchSections = (html) => {
+  const article = html.match(/<article class="n-prose">([\s\S]*?)<\/article>/)?.[1]
+  if (!article) return null
+  const title = textOf(article.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? '')
+  const body = article.replace(/<h1[^>]*>[\s\S]*?<\/h1>/, '')
+  const headings = [...body.matchAll(/<h([23])([^>]*)>([\s\S]*?)<\/h\1>/g)]
+  const sections = [{ heading: title, id: null, text: textOf(body.slice(0, headings[0]?.index ?? body.length)) }]
+  headings.forEach((heading, position) => {
+    const start = heading.index + heading[0].length
+    const end = headings[position + 1]?.index ?? body.length
+    sections.push({
+      heading: textOf(heading[3]),
+      // A heading without an id is reached by its place on the page, the
+      // anchor `PageShell` gives it in the browser (`fallbackHeadingId`).
+      id: heading[2].match(/\bid="([^"]+)"/)?.[1] ?? `s-${position + 1}`,
+      text: textOf(body.slice(start, end)),
+    })
+  })
+  return {
+    sections: sections
+      .filter((section) => section.heading || section.text)
+      .map((section) => ({ ...section, text: section.text.slice(0, SECTION_TEXT) })),
+    title,
+  }
+}
+
 const write = async (file, contents) => {
   await mkdir(dirname(file), { recursive: true })
   await writeFile(file, contents)
@@ -74,11 +119,16 @@ const only = process.env.NESSIE_PRERENDER_LOCALES?.split(',').filter(Boolean)
 const locales = only ? server.LOCALES.filter((locale) => only.includes(locale.code)) : server.LOCALES
 
 const sitemap = []
+const searchable = new Map(server.searchablePages().map((entry) => [entry.path, entry.kind]))
 let count = 0
 for (const locale of locales) {
+  const searchPages = []
   for (const canonical of server.canonicalPaths()) {
     const rendered = await server.render(locale.code, canonical)
     const html = page(rendered, locale.code)
+    const kind = canonical === null ? undefined : searchable.get(canonical)
+    const indexed = kind ? searchSections(rendered.html) : null
+    if (kind && indexed) searchPages.push({ kind, path: canonical, ...indexed })
     if (canonical === null) {
       // One not-found page for every address, in the default language.
       if (locale.code === server.DEFAULT_LOCALE) await write(join(dist, '404.html'), html)
@@ -94,6 +144,7 @@ for (const locale of locales) {
       '  </url>',
     ].join('\n'))
   }
+  await write(join(dist, 'docs-search', `${locale.code}.json`), JSON.stringify({ pages: searchPages }))
 }
 
 await write(join(dist, 'sitemap.xml'), [

@@ -148,6 +148,11 @@
       "title": "Site Agent Toolbox",
       "summary": "Ako sa inštaluje digitálny zamestnanec: povolená doména, skript, čo smie robiť a kto platí za jeho používanie AI."
     },
+    "docs": {
+      "navLabel": "Prehľad",
+      "title": "Dokumentácia Nessie",
+      "summary": "Ako pracovať s Nessie a jeho agentmi a ako ho nastaviť a prepojiť s nástrojmi, ktoré už používate."
+    },
     "installation": {
       "navLabel": "Inštalácia",
       "title": "Inštalácia Nessie",
