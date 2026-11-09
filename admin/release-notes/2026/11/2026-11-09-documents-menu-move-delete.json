@@ -7,5 +7,6 @@
     "Move to… shows My Documents, Projects, Agents and Spaces under the same headings and pictures as the Docs menu, with folders that open and close. The folder the item is in now starts open and is marked.",
     "Right-click, long press or “⋯” on an agent’s documents in the Docs menu now opens its menu, and Open on any top-level folder in that menu opens it.",
     "Moving one item names it in the title instead of saying “1 items”."
-  ]
+  ],
+  "pullRequest": 1669
 }
