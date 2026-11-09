@@ -286,15 +286,8 @@ export const footerColumns = [
       { href: '#industries', key: 'industries' },
     ],
   },
-  {
-    key: 'documentation',
-    links: [
-      { href: '/docs/installation', key: 'installation' },
-      { href: '/docs/api', key: 'api' },
-      { href: '/docs/mcp', key: 'mcp' },
-      { href: '/docs/executors', key: 'executors' },
-    ],
-  },
+  // Its links are every docs page, read from the page registry by the footer.
+  { key: 'documentation', links: [] },
   {
     key: 'why',
     links: [

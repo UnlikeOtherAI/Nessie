@@ -98,11 +98,7 @@
       "industries": "Tionscail"
     },
     "documentation": {
-      "title": "Doiciméadú",
-      "installation": "Suiteáil",
-      "api": "API",
-      "mcp": "MCP",
-      "executors": "Nessie Computer"
+      "title": "Doiciméadú"
     },
     "why": {
       "title": "Cén fáth Nessie",
@@ -115,7 +111,16 @@
     "copyright": "© {{year}} UnlikeOtherAI."
   },
   "docs": {
-    "sidebar": "Doiciméadú"
+    "sidebar": "Doiciméadú",
+    "sections": {
+      "guides": "Ag úsáid Nessie",
+      "setup": "Socrú agus nascadh"
+    },
+    "search": {
+      "label": "Cuardaigh an doiciméadú",
+      "placeholder": "Cuardaigh an doiciméadú",
+      "noResults": "Níl aon rud sa doiciméadú a mheaitseálann “{{query}}”."
+    }
   },
   "pages": {
     "sales": {

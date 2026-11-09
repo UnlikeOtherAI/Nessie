@@ -98,11 +98,7 @@
       "industries": "القطاعات"
     },
     "documentation": {
-      "title": "الوثائق",
-      "installation": "التثبيت",
-      "api": "API",
-      "mcp": "MCP",
-      "executors": "Nessie Computer"
+      "title": "الوثائق"
     },
     "why": {
       "title": "لماذا Nessie",
@@ -115,7 +111,16 @@
     "copyright": "© {{year}} UnlikeOtherAI."
   },
   "docs": {
-    "sidebar": "الوثائق"
+    "sidebar": "الوثائق",
+    "sections": {
+      "guides": "استخدام Nessie",
+      "setup": "الإعداد والربط"
+    },
+    "search": {
+      "label": "البحث في الوثائق",
+      "placeholder": "ابحث في الوثائق",
+      "noResults": "لا شيء في الوثائق يطابق «{{query}}»."
+    }
   },
   "pages": {
     "sales": {

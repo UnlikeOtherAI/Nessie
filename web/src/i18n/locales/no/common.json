@@ -98,11 +98,7 @@
       "industries": "Bransjer"
     },
     "documentation": {
-      "title": "Dokumentasjon",
-      "installation": "Installasjon",
-      "api": "API",
-      "mcp": "MCP",
-      "executors": "Nessie Computer"
+      "title": "Dokumentasjon"
     },
     "why": {
       "title": "Hvorfor Nessie",
@@ -115,7 +111,16 @@
     "copyright": "© {{year}} UnlikeOtherAI."
   },
   "docs": {
-    "sidebar": "Dokumentasjon"
+    "sidebar": "Dokumentasjon",
+    "sections": {
+      "guides": "Bruke Nessie",
+      "setup": "Oppsett og tilkobling"
+    },
+    "search": {
+      "label": "Søk i dokumentasjonen",
+      "placeholder": "Søk i dokumentasjonen",
+      "noResults": "Ingenting i dokumentasjonen samsvarer med «{{query}}»."
+    }
   },
   "pages": {
     "sales": {

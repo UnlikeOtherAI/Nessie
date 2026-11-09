@@ -98,11 +98,7 @@
       "industries": "Industritë"
     },
     "documentation": {
-      "title": "Dokumentacioni",
-      "installation": "Instalimi",
-      "api": "API",
-      "mcp": "MCP",
-      "executors": "Nessie Computer"
+      "title": "Dokumentacioni"
     },
     "why": {
       "title": "Pse Nessie",
@@ -115,7 +111,16 @@
     "copyright": "© {{year}} UnlikeOtherAI."
   },
   "docs": {
-    "sidebar": "Dokumentacioni"
+    "sidebar": "Dokumentacioni",
+    "sections": {
+      "guides": "Përdorimi i Nessie",
+      "setup": "Konfigurimi dhe lidhja"
+    },
+    "search": {
+      "label": "Kërko në dokumentacion",
+      "placeholder": "Kërko në dokumentacion",
+      "noResults": "Asgjë në dokumentacion nuk përputhet me “{{query}}”."
+    }
   },
   "pages": {
     "sales": {

@@ -57,6 +57,13 @@ A new server capability ships with its surface in the same change, or with a
 deliberate, written decision that it is machine-only. "The API exists" is not a
 delivery.
 
+## User documentation — every change, for people
+
+- A change a person can see or do ships its nessie.works/docs section in the same PR, written per [the product docs skill](skills/product-docs/SKILL.md): structured, how to get there in the app, never a dump. The PR says what the docs changed.
+- Catch up where you touch: an undocumented area you change gets its section, and so does a neighbouring section the change reaches — nothing beyond what you touched.
+- A major feature: ask whether it gets a rich website article (the biggest get one by default). Articles link to the docs.
+- Screenshots and videos show nothing private; UnlikeOtherAI's own team and demo data are fine.
+
 ## Navigation — one framework
 
 Navigation, overlays and Back use one framework, including Admin's Agents tabs
@@ -896,17 +903,7 @@ before writing code here.
 
 ## Message reply threads (#233)
 
-Slack-style reply threads live one level deep on `Message.rootMessageId`;
-where a run's reply lands is decided before the run starts, and **where a run
-replies and what it reads are separate questions**. A room whose only person is
-the one talking answers in its main chat, and with one agent in it Jev decides
-each reply's shape and whether it goes back to an earlier message. Thinking bubbles and the
-client-only liveness hint are part of the same standard. A container `Thread`
-with an `agent_id` is a **conversation with that agent** — one agent, many
-isolated contexts in the same room — and a top-level `user` turn inside one
-addresses it structurally, never by a content judgement.
-Read [`docs/standards/reply-threads.md`](docs/standards/reply-threads.md)
-before writing code here.
+Reply threads, where a run replies versus what it reads, one-on-one rooms, conversations with an agent and liveness follow [reply threads](docs/standards/reply-threads.md); read it before writing code here.
 
 ## Web Push & user alerts
 

@@ -37,6 +37,16 @@ import { TermsPage } from './terms'
  */
 export type PageGroup = 'solutions' | 'industries' | 'resources' | 'why' | 'none'
 
+/**
+ * Where a `/docs/` page sits in the docs sidebar: guides to working in Nessie
+ * first, then setting it up and connecting it to other things
+ * (skills/product-docs/SKILL.md).
+ */
+export type DocsSection = 'guides' | 'setup'
+
+/** The sidebar's sections, in reading order. */
+export const DOCS_SECTIONS: readonly DocsSection[] = ['guides', 'setup']
+
 /** A page's words about itself, in the reader's language. */
 export type PageCopy = {
   /** Rendered as the `<h1>` and the browser tab title. */
@@ -55,6 +65,8 @@ export type Page = {
    */
   path: string
   group: PageGroup
+  /** A `/docs/` page's sidebar section; `setup` when absent. */
+  docsSection?: DocsSection
   /** Catalogs the page reads beyond `common`, loaded before it renders. */
   namespaces: Namespace[]
   copy: (get: CopyGetter) => PageCopy
@@ -122,6 +134,7 @@ export const pages: Page[] = [
   {
     Component: InstallationPage,
     copy: commonCopy('installation'),
+    docsSection: 'setup',
     group: 'resources',
     namespaces: ['installation'],
     path: '/docs/installation',
@@ -129,6 +142,7 @@ export const pages: Page[] = [
   {
     Component: ApiPage,
     copy: commonCopy('api'),
+    docsSection: 'setup',
     group: 'resources',
     namespaces: ['api'],
     path: '/docs/api',
@@ -136,6 +150,7 @@ export const pages: Page[] = [
   {
     Component: ConnectPage,
     copy: commonCopy('connect'),
+    docsSection: 'setup',
     group: 'resources',
     namespaces: ['connect'],
     path: '/docs/connect',
@@ -143,6 +158,7 @@ export const pages: Page[] = [
   {
     Component: McpPage,
     copy: commonCopy('mcp'),
+    docsSection: 'setup',
     group: 'resources',
     namespaces: ['mcp'],
     path: '/docs/mcp',
@@ -150,6 +166,7 @@ export const pages: Page[] = [
   {
     Component: ExecutorsPage,
     copy: commonCopy('executors'),
+    docsSection: 'setup',
     group: 'resources',
     namespaces: ['executors'],
     path: '/docs/executors',
@@ -157,6 +174,7 @@ export const pages: Page[] = [
   {
     Component: ExecutorSetupPage,
     copy: commonCopy('executorSetup'),
+    docsSection: 'setup',
     group: 'resources',
     namespaces: ['executorSetup'],
     path: '/docs/executor-setup',
@@ -193,8 +211,11 @@ export const pages: Page[] = [
   },
 ]
 
-/** The documentation set, in reading order — also the docs sidebar. */
-export const docsPages = pages.filter((page) => page.path.startsWith('/docs/'))
+export const docsSectionOf = (page: Page): DocsSection => page.docsSection ?? 'setup'
+
+/** The documentation set, in reading order — guides, then setup — and so the docs sidebar. */
+export const docsPages = DOCS_SECTIONS.flatMap((section) =>
+  pages.filter((page) => page.path.startsWith('/docs/') && docsSectionOf(page) === section))
 
 export const pagesInGroup = (group: PageGroup): Page[] =>
   pages.filter((page) => page.group === group)

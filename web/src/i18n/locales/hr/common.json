@@ -98,11 +98,7 @@
       "industries": "Djelatnosti"
     },
     "documentation": {
-      "title": "Dokumentacija",
-      "installation": "Instalacija",
-      "api": "API",
-      "mcp": "MCP",
-      "executors": "Nessie Computer"
+      "title": "Dokumentacija"
     },
     "why": {
       "title": "Zašto Nessie",
@@ -115,7 +111,16 @@
     "copyright": "© {{year}} UnlikeOtherAI."
   },
   "docs": {
-    "sidebar": "Dokumentacija"
+    "sidebar": "Dokumentacija",
+    "sections": {
+      "guides": "Korištenje Nessieja",
+      "setup": "Postavljanje i povezivanje"
+    },
+    "search": {
+      "label": "Pretraži dokumentaciju",
+      "placeholder": "Pretraži dokumentaciju",
+      "noResults": "Ništa u dokumentaciji ne odgovara pojmu „{{query}}”."
+    }
   },
   "pages": {
     "sales": {

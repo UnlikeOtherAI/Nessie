@@ -4337,6 +4337,30 @@ button {
   margin: 24px 0 36px;
 }
 
+/* A screenshot or a short video of the real product in a prose page
+   (pages/doc-media.tsx). */
+.n-doc-figure {
+  margin: 24px 0 32px;
+}
+
+.n-doc-figure img,
+.n-doc-figure video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--n-line);
+  border-radius: var(--n-radius);
+  background: var(--n-foam);
+  box-shadow: 0 18px 48px rgb(11 23 42 / 0.12);
+}
+
+.n-doc-figure figcaption {
+  margin-top: 10px;
+  color: var(--n-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
 .n-prose-demo .n-demo {
   font-size: 12.5px;
 }

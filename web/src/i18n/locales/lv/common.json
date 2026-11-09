@@ -98,11 +98,7 @@
       "industries": "Nozares"
     },
     "documentation": {
-      "title": "Dokumentācija",
-      "installation": "Uzstādīšana",
-      "api": "API",
-      "mcp": "MCP",
-      "executors": "Nessie Computer"
+      "title": "Dokumentācija"
     },
     "why": {
       "title": "Kāpēc Nessie",
@@ -115,7 +111,16 @@
     "copyright": "© {{year}} UnlikeOtherAI."
   },
   "docs": {
-    "sidebar": "Dokumentācija"
+    "sidebar": "Dokumentācija",
+    "sections": {
+      "guides": "Nessie lietošana",
+      "setup": "Iestatīšana un savienošana"
+    },
+    "search": {
+      "label": "Meklēt dokumentācijā",
+      "placeholder": "Meklēt dokumentācijā",
+      "noResults": "Dokumentācijā nekas neatbilst “{{query}}”."
+    }
   },
   "pages": {
     "sales": {

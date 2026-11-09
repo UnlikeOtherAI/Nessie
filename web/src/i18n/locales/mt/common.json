@@ -98,11 +98,7 @@
       "industries": "Setturi"
     },
     "documentation": {
-      "title": "Dokumentazzjoni",
-      "installation": "Installazzjoni",
-      "api": "API",
-      "mcp": "MCP",
-      "executors": "Nessie Computer"
+      "title": "Dokumentazzjoni"
     },
     "why": {
       "title": "Għaliex Nessie",
@@ -115,7 +111,16 @@
     "copyright": "© {{year}} UnlikeOtherAI."
   },
   "docs": {
-    "sidebar": "Dokumentazzjoni"
+    "sidebar": "Dokumentazzjoni",
+    "sections": {
+      "guides": "Kif tuża Nessie",
+      "setup": "Twaqqif u konnessjoni"
+    },
+    "search": {
+      "label": "Fittex fid-dokumentazzjoni",
+      "placeholder": "Fittex fid-dokumentazzjoni",
+      "noResults": "Xejn fid-dokumentazzjoni ma jaqbel ma’ “{{query}}”."
+    }
   },
   "pages": {
     "sales": {

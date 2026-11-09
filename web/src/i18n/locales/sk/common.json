@@ -98,11 +98,7 @@
       "industries": "Odvetvia"
     },
     "documentation": {
-      "title": "Dokumentácia",
-      "installation": "Inštalácia",
-      "api": "API",
-      "mcp": "MCP",
-      "executors": "Nessie Computer"
+      "title": "Dokumentácia"
     },
     "why": {
       "title": "Prečo Nessie",
@@ -115,7 +111,16 @@
     "copyright": "© {{year}} UnlikeOtherAI."
   },
   "docs": {
-    "sidebar": "Dokumentácia"
+    "sidebar": "Dokumentácia",
+    "sections": {
+      "guides": "Práca s Nessie",
+      "setup": "Nastavenie a prepojenie"
+    },
+    "search": {
+      "label": "Hľadať v dokumentácii",
+      "placeholder": "Hľadať v dokumentácii",
+      "noResults": "V dokumentácii nič nezodpovedá „{{query}}“."
+    }
   },
   "pages": {
     "sales": {

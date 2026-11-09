@@ -98,11 +98,7 @@
       "industries": "업종"
     },
     "documentation": {
-      "title": "문서",
-      "installation": "설치",
-      "api": "API",
-      "mcp": "MCP",
-      "executors": "Nessie Computer"
+      "title": "문서"
     },
     "why": {
       "title": "Nessie를 선택하는 이유",
@@ -115,7 +111,16 @@
     "copyright": "© {{year}} UnlikeOtherAI."
   },
   "docs": {
-    "sidebar": "문서"
+    "sidebar": "문서",
+    "sections": {
+      "guides": "Nessie 사용하기",
+      "setup": "설정 및 연결"
+    },
+    "search": {
+      "label": "문서 검색",
+      "placeholder": "문서 검색",
+      "noResults": "문서에서 “{{query}}”와(과) 일치하는 내용이 없습니다."
+    }
   },
   "pages": {
     "sales": {

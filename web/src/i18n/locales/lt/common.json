@@ -98,11 +98,7 @@
       "industries": "Sektoriai"
     },
     "documentation": {
-      "title": "Dokumentacija",
-      "installation": "Diegimas",
-      "api": "API",
-      "mcp": "MCP",
-      "executors": "Nessie Computer"
+      "title": "Dokumentacija"
     },
     "why": {
       "title": "Kodėl Nessie",
@@ -115,7 +111,16 @@
     "copyright": "© {{year}} UnlikeOtherAI."
   },
   "docs": {
-    "sidebar": "Dokumentacija"
+    "sidebar": "Dokumentacija",
+    "sections": {
+      "guides": "Kaip naudotis Nessie",
+      "setup": "Nustatymas ir prijungimas"
+    },
+    "search": {
+      "label": "Ieškoti dokumentacijoje",
+      "placeholder": "Ieškoti dokumentacijoje",
+      "noResults": "Dokumentacijoje nieko neatitinka „{{query}}“."
+    }
   },
   "pages": {
     "sales": {

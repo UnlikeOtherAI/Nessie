@@ -98,11 +98,7 @@
       "industries": "Sektörler"
     },
     "documentation": {
-      "title": "Dokümantasyon",
-      "installation": "Kurulum",
-      "api": "API",
-      "mcp": "MCP",
-      "executors": "Nessie Computer"
+      "title": "Dokümantasyon"
     },
     "why": {
       "title": "Neden Nessie",
@@ -115,7 +111,16 @@
     "copyright": "© {{year}} UnlikeOtherAI."
   },
   "docs": {
-    "sidebar": "Dokümantasyon"
+    "sidebar": "Dokümantasyon",
+    "sections": {
+      "guides": "Nessie'yi kullanma",
+      "setup": "Kurulum ve bağlantı"
+    },
+    "search": {
+      "label": "Belgelerde ara",
+      "placeholder": "Belgelerde ara",
+      "noResults": "Belgelerde “{{query}}” ile eşleşen bir şey yok."
+    }
   },
   "pages": {
     "sales": {

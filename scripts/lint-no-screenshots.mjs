@@ -18,6 +18,8 @@ const PRODUCT_ASSETS = [
   /^macos\/[^/]+\/Assets\.xcassets\//,
   /^mobile\/assets\//,
   /^web\/public\/[^/]+$/,
+  // Screenshots and demo videos the website publishes on its docs and articles.
+  /^web\/public\/media\//,
 ]
 
 const tracked = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })

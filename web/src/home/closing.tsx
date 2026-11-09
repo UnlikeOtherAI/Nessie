@@ -8,8 +8,9 @@ import {
   contactUrl,
   stories,
 } from './content'
-import { fill, useCopy } from '../i18n/catalog'
+import { fill, useCopy, useNamespaces } from '../i18n/catalog'
 import { LocalLink } from '../i18n/paths'
+import { docsPages } from '../pages/registry'
 import { Button, openCookieEvent } from './ui'
 
 export function Stories() {
@@ -66,7 +67,11 @@ export function FinalCta() {
 }
 
 export function Footer() {
-  const copy = useCopy('common').footer
+  const get = useNamespaces(['common'])
+  const copy = get('common').footer
+  // The documentation column is the docs sidebar's list, so a new docs page
+  // reaches the footer the moment it is registered.
+  const docsLinks = docsPages.map((page) => ({ href: page.path, key: page.path, label: page.copy(get).navLabel }))
   return (
     <footer className="n-footer">
       <div className="n-container">
@@ -77,13 +82,16 @@ export function Footer() {
           </LocalLink>
           {footerColumns.map((column) => {
             const labels: Record<string, string> = copy[column.key]
+            const links = column.key === 'documentation'
+              ? docsLinks
+              : column.links.map((link) => ({ href: link.href, key: link.key, label: labels[link.key] }))
             return (
               <div key={column.key}>
                 <h4>{labels.title}</h4>
                 <ul>
-                  {column.links.map((link) => (
+                  {links.map((link) => (
                     <li key={link.key}>
-                      <LocalLink newTab to={link.href}>{labels[link.key]}</LocalLink>
+                      <LocalLink newTab to={link.href}>{link.label}</LocalLink>
                     </li>
                   ))}
                 </ul>

@@ -98,11 +98,7 @@
       "industries": "行业"
     },
     "documentation": {
-      "title": "文档",
-      "installation": "安装",
-      "api": "API",
-      "mcp": "MCP",
-      "executors": "Nessie Computer"
+      "title": "文档"
     },
     "why": {
       "title": "为什么选择 Nessie",
@@ -115,7 +111,16 @@
     "copyright": "© {{year}} UnlikeOtherAI."
   },
   "docs": {
-    "sidebar": "文档"
+    "sidebar": "文档",
+    "sections": {
+      "guides": "使用 Nessie",
+      "setup": "设置与连接"
+    },
+    "search": {
+      "label": "搜索文档",
+      "placeholder": "搜索文档",
+      "noResults": "文档中没有与“{{query}}”匹配的内容。"
+    }
   },
   "pages": {
     "sales": {
