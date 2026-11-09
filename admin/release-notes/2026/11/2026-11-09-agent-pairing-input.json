@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Enter and correct agent pairing codes",
+  "changes": [
+    "Pair an agent uses larger code fields. Lowercase letters become uppercase, typing advances to the next position, and deleting or replacing a character preserves the rest of the code.",
+    "Allow and Don't allow appear after a complete, valid code loads the program's request. Failed decisions keep the code for retry."
+  ]
+}
