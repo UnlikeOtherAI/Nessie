@@ -8,24 +8,23 @@ export const checkMonitorNavigationLoading = async ({ browser, url, output, base
     await page.clock.setFixedTime(new Date('2026-11-09T12:00:00Z'))
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
-    for (const surface of ['dashboard', 'computer', 'ci']) {
+    for (const surface of ['dashboard', 'computer']) {
       const query = 'dashboard=full&page=' + surface
       await page.goto(url + '/e2e/dev/index.html?' + query, { timeout: 120_000 })
       const main = page.locator('main')
       await main.getByRole('heading', { level: 1 }).waitFor()
-      await page.waitForFunction(() => document.querySelector('.ci-pull-link, [data-testid="dashboard-account"]'))
+      await page.waitForFunction(() => document.querySelector('[data-testid="dashboard-account"]'))
       if (!baseline) assert.equal(await main.getByRole('button', { name: /Back/ }).count(), width === 390 ? 1 : 0,
         surface + ' only needs Back when the menu is hidden')
       await page.screenshot({ path: join(output, surface + '-ready-' + width + '.png'),
         animations: 'disabled', fullPage: true })
-      const layouts = surface === 'ci' ? ['1a'] : ['1a', '1b', '1c']
+      const layouts = ['1a', '1b', '1c']
       for (const loading of ['inventory', 'monitor']) for (const layout of layouts) {
         await page.goto(url + '/e2e/dev/index.html?' + query + '&loading=' + loading + '&layout=' + layout,
           { timeout: 120_000 })
         await main.getByRole('heading', { level: 1 }).waitFor()
         if (!baseline) {
-          const skeleton = surface === 'ci' ? main.locator('tbody [aria-hidden="true"]').first()
-            : main.locator('[data-skeleton]').first()
+          const skeleton = main.locator('[data-skeleton]').first()
           await skeleton.waitFor()
           assert(await main.locator('.animate-pulse').count() > 0, 'Uses shared skeleton animation')
           const pulse = main.locator('.animate-pulse').first()
@@ -40,7 +39,7 @@ export const checkMonitorNavigationLoading = async ({ browser, url, output, base
         await page.screenshot({ path: join(output, surface + '-' + loading + '-' + layout + '-' + width + '.png'),
           animations: 'disabled', fullPage: true })
         await page.evaluate(() => window.releaseDevReads())
-        await page.waitForFunction(() => document.querySelector('.ci-pull-link, [data-testid="dashboard-account"]'))
+        await page.waitForFunction(() => document.querySelector('[data-testid="dashboard-account"]'))
         if (!baseline) assert.equal(await main.locator('[data-skeleton]').count(), 0,
           'Real readings replace the skeleton')
       }
@@ -50,7 +49,7 @@ export const checkMonitorNavigationLoading = async ({ browser, url, output, base
         assert.equal(await main.locator('.animate-pulse').count(), 0, 'Failures leave loading and offer recovery')
         await page.evaluate(() => { window.devFixture.monitorError = 0 })
         await main.getByRole('button', { name: 'Try again', exact: true }).first().click()
-        await page.waitForFunction(() => document.querySelector('.ci-pull-link, [data-testid="dashboard-account"]'))
+        await page.waitForFunction(() => document.querySelector('[data-testid="dashboard-account"]'))
       }
       if (width === 390 && !baseline) {
         await main.getByRole('button', { name: /Back/ }).click()
@@ -64,7 +63,7 @@ export const checkMonitorNavigationLoading = async ({ browser, url, output, base
       width === 390 ? '/dev/dashboard' : '/dev', 'Dashboard reuses the wide-layout home')
     if (width === 1280 && !baseline) {
       await page.getByTestId('dev-failing-ci').click()
-      await page.locator('.ci-pull-link').waitFor()
+      await page.locator('main').getByRole('heading', { name: 'Failing CI', exact: true }).waitFor()
       await page.getByTestId('dev-computer-11111111-0000-4000-8000-000000000002').click()
       await page.getByRole('heading', { name: 'Top processes', exact: true }).waitFor()
       assert.equal(await page.locator('main').getByRole('button', { name: /Back/ }).count(), 0)

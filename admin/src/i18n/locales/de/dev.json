@@ -304,13 +304,7 @@
     "resetIn": "Zurücksetzung in",
     "accountStale": "Letzte Kontodaten: {{time}}",
     "ci": "Fehlgeschlagene CI-Prüfungen",
-    "ciNoComputers": "Keine Computer verbunden. Verbinde einen Computer, um hier seine GitHub-Prüfungen zu sehen.",
-    "ciLoadFailed": "GitHub-Prüfungen konnten nicht geladen werden.",
-    "ciPullRequests": "Pull Requests",
-    "ciWaiting": "Warten auf GitHub-Daten.",
-    "ciClear": "Keine fehlgeschlagenen Prüfungen gemeldet.",
-    "ciIncomplete": "Einige GitHub-Daten sind nicht verfügbar.",
-    "ciTruncated": "Nur die neuesten 30 Pull Requests wurden geprüft.",
+    "ciPullRequests": "Pull Requests mit fehlgeschlagenen Prüfungen",
     "ciChecked": "GitHub geprüft {{time}}",
     "layouts": {
       "1a": "Anzeigen",
@@ -324,11 +318,6 @@
       "unavailable": "Warten auf Systemdaten",
       "stale": "Letzte Daten",
       "error": "Daten konnten nicht geladen werden"
-    },
-    "ciState": {
-      "signed_out": "Melde dich auf dem Computer bei GitHub an, um fehlgeschlagene Prüfungen zu sehen.",
-      "not_installed": "GitHub CLI ist auf diesem Computer nicht installiert.",
-      "unavailable": "GitHub-Daten sind nicht verfügbar."
     },
     "duration": {
       "days": "{{days}} T {{hours}} Std",
@@ -362,5 +351,42 @@
     "windowResetsIn": "{{window}} · Zurücksetzung in",
     "accountReadFailed": "Die Limits von {{program}} auf {{computer}} konnten nicht gelesen werden. Melden Sie sich dort an und versuchen Sie es erneut.",
     "connectTitle": "Verbinden Sie einen Computer, um seine Messwerte zu sehen"
+  },
+  "ciPage": {
+    "connectTitle": "GitHub-Prüfungen im Blick behalten",
+    "connect": "Einfach GitHub verbinden",
+    "connectDescription": "Verbinde GitHub für dieses Team und wähle die Repositorys aus, denen du folgen möchtest.",
+    "manageConnection": "GitHub-Verbindung verwalten",
+    "reconnect": "Verbinden Sie GitHub für dieses Team erneut, um Pull Requests mit fehlgeschlagenen Prüfungen zu sehen.",
+    "unsupported": "Diese GitHub-Verbindung bietet keine Suche nach Repositorys und Pull Requests. Wähle unter Apps eine unterstützte GitHub-Verbindung.",
+    "connectionError": "Die GitHub-Verbindung dieses Teams konnte nicht gelesen werden.",
+    "repositories": "Repositorys",
+    "chooseRepositories": "Repositorys auswählen ({{count}})",
+    "searchRepositories": "GitHub-Repositorys suchen",
+    "searchPlaceholder": "Name der Organisation oder des Repositorys",
+    "repositoryHint": "Wähle die Repositorys aus, denen du folgen möchtest. Nur ausgewählte Repositorys werden geprüft.",
+    "searchError": "GitHub-Repositorys konnten nicht gesucht werden.",
+    "searching": "Repositorys werden gesucht…",
+    "noRepositories": "Keine Repositorys gefunden. Versuche es mit Inhaber/Repository.",
+    "searchIncomplete": "Es gibt weitere Treffer. Grenze die Suche ein.",
+    "done": "Fertig",
+    "perRepository": "Pull Requests pro Repository",
+    "sort": "Sortieren nach",
+    "sortBy": {
+      "newest": "Zuletzt aktualisiert zuerst",
+      "oldest": "Älteste Aktualisierungen zuerst",
+      "repository": "Repository-Name"
+    },
+    "refresh": "Aktualisieren",
+    "savedOnDevice": "Repository-Auswahl, Limits und Sortierung werden in diesem Browser auf diesem Gerät gespeichert.",
+    "notSaved": "Deine Auswahl gilt jetzt, konnte aber für das nächste Mal nicht gespeichert werden.",
+    "chooseTitle": "Repositorys zum Folgen auswählen",
+    "chooseDescription": "Wählen Sie Repositorys aus, um Pull Requests mit fehlgeschlagenen Prüfungen zu sehen.",
+    "loading": "GitHub-Prüfungen werden gelesen…",
+    "loadError": "GitHub-Prüfungen konnten nicht gelesen werden.",
+    "incomplete": "Einige GitHub-Ergebnisse konnten nicht geladen werden. Diese Liste ist möglicherweise unvollständig. Aktualisieren Sie sie, um es erneut zu versuchen.",
+    "unconfirmed": "In den prüfbaren Repositorys wurden keine fehlgeschlagenen Prüfungen gefunden.",
+    "clear": "Keine fehlgeschlagenen Prüfungen in deinen ausgewählten Repositorys.",
+    "updated": "Aktualisiert {{time}}"
   }
 }

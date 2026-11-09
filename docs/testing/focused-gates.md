@@ -934,7 +934,7 @@ For shared source changes also run Turbo lint/typecheck for
 
 ### Team rename from General settings
 
-Team rename uses the focused Turbo gate with an isolated `DATABASE_URL`;
+Independent project/team rename uses the focused Turbo gate with an isolated `DATABASE_URL`;
 [profile forms](team-organization-profile.md) lists the backend and rendered checks.
 
 The knowledge `test:live-directory` gate also covers spreadsheet inference

@@ -304,13 +304,7 @@
     "resetIn": "Réinitialisation dans",
     "accountStale": "Dernier relevé du compte : {{time}}",
     "ci": "Échecs CI",
-    "ciNoComputers": "Aucun ordinateur connecté. Connectez un ordinateur pour voir ses vérifications GitHub ici.",
-    "ciLoadFailed": "Impossible de charger les vérifications GitHub.",
-    "ciPullRequests": "Pull requests",
-    "ciWaiting": "En attente des données GitHub.",
-    "ciClear": "Aucun contrôle en échec signalé.",
-    "ciIncomplete": "Certaines données GitHub sont indisponibles.",
-    "ciTruncated": "Seules les 30 dernières pull requests ont été vérifiées.",
+    "ciPullRequests": "Pull requests avec des vérifications en échec",
     "ciChecked": "GitHub vérifié {{time}}",
     "layouts": {
       "1a": "Jauges",
@@ -324,11 +318,6 @@
       "unavailable": "En attente des données système",
       "stale": "Dernier relevé",
       "error": "Impossible de charger les relevés"
-    },
-    "ciState": {
-      "signed_out": "Connectez-vous à GitHub sur l’ordinateur pour voir les contrôles en échec.",
-      "not_installed": "GitHub CLI n’est pas installé sur cet ordinateur.",
-      "unavailable": "Les données GitHub sont indisponibles."
     },
     "duration": {
       "days": "{{days}} j {{hours}} h",
@@ -362,5 +351,42 @@
     "windowResetsIn": "{{window}} · réinitialisation dans",
     "accountReadFailed": "Impossible de lire les limites de {{program}} sur {{computer}}. Connectez-vous sur cet ordinateur et réessayez.",
     "connectTitle": "Connectez un ordinateur pour voir ses mesures"
+  },
+  "ciPage": {
+    "connectTitle": "Suivez vos vérifications GitHub",
+    "connect": "Connectez simplement GitHub",
+    "connectDescription": "Connectez GitHub pour cette équipe, puis choisissez les dépôts à suivre.",
+    "manageConnection": "Gérer la connexion GitHub",
+    "reconnect": "Reconnectez GitHub pour cette équipe afin de voir les pull requests dont les vérifications ont échoué.",
+    "unsupported": "Cette connexion GitHub ne propose pas la recherche de dépôts et de pull requests. Ouvrez Applications pour choisir une connexion compatible.",
+    "connectionError": "Impossible de lire la connexion GitHub de cette équipe.",
+    "repositories": "Dépôts",
+    "chooseRepositories": "Choisir les dépôts ({{count}})",
+    "searchRepositories": "Rechercher des dépôts GitHub",
+    "searchPlaceholder": "Nom de l’organisation ou du dépôt",
+    "repositoryHint": "Sélectionnez les dépôts à suivre. Seuls les dépôts sélectionnés seront vérifiés.",
+    "searchError": "Impossible de rechercher les dépôts GitHub.",
+    "searching": "Recherche de dépôts…",
+    "noRepositories": "Aucun dépôt trouvé. Essayez propriétaire/dépôt.",
+    "searchIncomplete": "D’autres dépôts correspondent. Précisez votre recherche.",
+    "done": "Terminé",
+    "perRepository": "Pull requests par dépôt",
+    "sort": "Trier par",
+    "sortBy": {
+      "newest": "Mises à jour récentes en premier",
+      "oldest": "Mises à jour anciennes en premier",
+      "repository": "Nom du dépôt"
+    },
+    "refresh": "Actualiser",
+    "savedOnDevice": "Le choix des dépôts, les limites et le tri sont enregistrés dans ce navigateur sur cet appareil.",
+    "notSaved": "Vos choix s’appliquent maintenant, mais le navigateur n’a pas pu les enregistrer pour la prochaine fois.",
+    "chooseTitle": "Choisissez les dépôts à suivre",
+    "chooseDescription": "Choisissez des dépôts pour voir les pull requests dont les vérifications ont échoué.",
+    "loading": "Lecture des vérifications GitHub…",
+    "loadError": "Impossible de lire les vérifications GitHub.",
+    "incomplete": "Certains résultats GitHub n’ont pas pu être chargés. Cette liste peut être incomplète. Actualisez pour réessayer.",
+    "unconfirmed": "Aucun échec trouvé dans les dépôts qui ont pu être vérifiés.",
+    "clear": "Aucune vérification en échec dans les dépôts sélectionnés.",
+    "updated": "Mis à jour {{time}}"
   }
 }
