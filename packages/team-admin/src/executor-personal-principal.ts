@@ -18,7 +18,11 @@ const preparedSources = new WeakMap<PreparedExecutorPersonalPrincipal, { source:
 export const personalChatgptDeploymentAvailable = (config: Pick<NessieConfig, 'mode'>): boolean =>
   ['local', 'selfHosted'].includes(config.mode)
 
-/** No email/profile or persisted UOA membership is an authority for this projection. */
+/**
+ * No email/profile or persisted UOA membership is an authority for this projection.
+ * `pairingTeamId` holds a local or a UOA team id; the principal always names the
+ * local `Team.id`, which is what agents, runs and the selected team carry.
+ */
 const loadExecutorPersonalPrincipal = async (
   prisma: PrismaClient | Prisma.TransactionClient,
   input: ExecutorPersonalPrincipalInput,
@@ -56,7 +60,7 @@ const loadExecutorPersonalPrincipal = async (
       key: executor.machinePublicKey, userEpoch: user.tokenVersion, identity: original.data }),
         principal: { serverOrigin: input.serverOrigin,
       identityIssuer: (process.env.UOA_BASE_URL ?? 'https://authentication.unlikeotherai.com').replace(/\/$/u, ''),
-      organizationId: executor.organizationId, teamId: executor.pairingTeamId,
+      organizationId: executor.organizationId, teamId: team.id,
       ownerUserId: executor.pairingOwnerUserId, ownerSubject: user.uoaSub } }
   }
   // UOA-bound people/teams cannot be relabelled as locally authoritative when
@@ -64,10 +68,10 @@ const loadExecutorPersonalPrincipal = async (
   const localTeamId = TeamIdSchema.safeParse(executor.pairingTeamId)
   const team = await prisma.team.findFirst({ where: { OR: [
     ...(localTeamId.success ? [{ id: localTeamId.data }] : []), { externalTeamId: executor.pairingTeamId },
-  ] }, select: { externalOrgId: true, externalTeamId: true } })
+  ] }, select: { id: true, externalOrgId: true, externalTeamId: true } })
   if (!team || team.externalOrgId || team.externalTeamId) throw new Error('CHATGPT_OWNER_UNAVAILABLE')
   // Only a genuinely unbound install owns local membership.
-  const membership = await prisma.teamMember.findFirst({ where: { teamId: executor.pairingTeamId,
+  const membership = await prisma.teamMember.findFirst({ where: { teamId: team.id,
     userId: executor.pairingOwnerUserId, user: { organizationMembers: { some: {
       organizationId: executor.organizationId, deactivatedAt: null,
     } } } }, select: { userId: true } })
@@ -77,7 +81,7 @@ const loadExecutorPersonalPrincipal = async (
     owner: executor.pairingOwnerUserId, team: executor.pairingTeamId, key: executor.machinePublicKey,
       userEpoch: user.tokenVersion }),
     principal: { serverOrigin: input.serverOrigin, identityIssuer: `${input.serverOrigin}/.well-known/nessie-local-identity`,
-    organizationId: executor.organizationId, teamId: executor.pairingTeamId,
+    organizationId: executor.organizationId, teamId: team.id,
     ownerUserId: executor.pairingOwnerUserId, ownerSubject: `local:${executor.pairingOwnerUserId}` } }
 }
 

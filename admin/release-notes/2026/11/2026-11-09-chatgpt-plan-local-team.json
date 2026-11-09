@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "ChatGPT plans on a computer work for teams that sign in through UnlikeOtherAI",
+  "changes": [
+    "A ChatGPT plan signed in on a computer now names the team the way Nessie's agents do, so the computer can check the plan and its models appear for agents in that team. Before, a computer paired to a team that signs in through UnlikeOtherAI could not use a ChatGPT plan at all."
+  ]
+}

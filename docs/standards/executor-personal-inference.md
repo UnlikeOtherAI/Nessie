@@ -35,6 +35,11 @@ sole-reader built-in overlay, original run root, and initiating person. An owned
 team agent is insufficient. A background origin additionally names its durable
 automation authorization and exact local background consent revision.
 
+The team in a computer's principal is always the local `Team.id`. A computer's
+`pairingTeamId` may hold a UOA team id instead; the principal resolves it, as
+every other executor feature does, because agents, runs and the selected team
+carry the local id.
+
 The predicate validates the projection; it does not look up live membership or
 prove an automation exists. Control-plane admission must derive these fields from
 live records and validated lineage, never model arguments or a caller's visibility
