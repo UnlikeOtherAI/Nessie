@@ -50,6 +50,10 @@
           "label": "Megosztott dokumentumok",
           "summary": "Dokumentumok, táblázatok és fájlok, amelyeken az emberek és az ügynökök együtt dolgoznak."
         },
+        "development": {
+          "label": "Szoftverfejlesztés",
+          "summary": "Egy CTO-ügynök megírja a jegyeket, és a saját gépeiden valósítja meg őket."
+        },
         "agents": {
           "label": "MI-ügynökök",
           "summary": "Írj le egy ügynököt egy beszélgetésben; maradj az irányító, amíg dolgozik."
@@ -108,6 +112,7 @@
       "employees": "Digitális munkatársak",
       "browsers": "Böngészőt használó ügynökök",
       "sharedDocuments": "Megosztott dokumentumok",
+      "development": "Szoftverfejlesztés",
       "agents": "MI-ügynökök",
       "projectManagement": "Projektmenedzsment",
       "industries": "Iparágak"

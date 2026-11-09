@@ -50,6 +50,10 @@
           "label": "Paylaşılan belgeler",
           "summary": "İnsanların ve ajanların birlikte çalıştığı belgeler, elektronik tablolar ve dosyalar."
         },
+        "development": {
+          "label": "Yazılım geliştirme",
+          "summary": "Bir CTO ajanı biletleri yazar ve kendi bilgisayarlarınızda geliştirir."
+        },
         "agents": {
           "label": "Yapay zekâ ajanları",
           "summary": "Bir ajanı konuşarak tarif edin; o çalışırken kontrol sizde kalsın."
@@ -108,6 +112,7 @@
       "employees": "Dijital çalışanlar",
       "browsers": "Tarayıcılı ajanlar",
       "sharedDocuments": "Paylaşılan belgeler",
+      "development": "Yazılım geliştirme",
       "agents": "Yapay zekâ ajanları",
       "projectManagement": "Proje yönetimi",
       "industries": "Sektörler"

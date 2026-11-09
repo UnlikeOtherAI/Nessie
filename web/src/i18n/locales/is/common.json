@@ -50,6 +50,10 @@
           "label": "Sameiginleg skjöl",
           "summary": "Skjöl, töflureiknar og skrár sem fólk og fulltrúar vinna í saman."
         },
+        "development": {
+          "label": "Hugbúnaðarþróun",
+          "summary": "CTO-umboðsmaður skrifar verkefnin og smíðar þau á ykkar eigin tölvum."
+        },
         "agents": {
           "label": "Gervigreindarfulltrúar",
           "summary": "Lýstu fulltrúa í samtali; ráddu áfram meðan hann vinnur."
@@ -108,6 +112,7 @@
       "employees": "Stafrænt starfsfólk",
       "browsers": "Fulltrúar með vafra",
       "sharedDocuments": "Sameiginleg skjöl",
+      "development": "Hugbúnaðarþróun",
       "agents": "Gervigreindarfulltrúar",
       "projectManagement": "Verkefnastjórnun",
       "industries": "Atvinnugreinar"

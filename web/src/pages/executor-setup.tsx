@@ -10,6 +10,7 @@ import { Rich } from '../i18n/rich'
 const literal = (text: string) => () => <code>{text}</code>
 
 const tags: Record<string, (children: ReactNode) => ReactNode> = {
+  development: (children) => <LocalLink to="/docs/development">{children}</LocalLink>,
   daemonCommand: literal('nessie-executor daemon --executor <executor-id>'),
   executors: (children) => <LocalLink to="/docs/executors">{children}</LocalLink>,
   linuxLog: literal('journalctl --user -u nessie-executor@<executor-id>'),
@@ -32,7 +33,7 @@ export const ExecutorSetupPage = () => {
     <>
       <Prose text={copy.intro} />
 
-      <h2>{copy.macos.heading}</h2>
+      <h2 id="macos">{copy.macos.heading}</h2>
       <Prose text={copy.macos.cli} />
       <Command>brew install unlikeotherai/tap/nessie-executor</Command>
       <Prose text={copy.macos.apps} />
@@ -40,7 +41,7 @@ export const ExecutorSetupPage = () => {
 brew install --cask unlikeotherai/tap/nessie-executor-app`}</Command>
       <Prose text={copy.macos.choose} />
 
-      <h2>{copy.debian.heading}</h2>
+      <h2 id="debian-ubuntu">{copy.debian.heading}</h2>
       <Prose text={copy.debian.intro} />
       <Command>{`sudo apt-get update
 sudo apt-get install -y curl ca-certificates
@@ -50,18 +51,18 @@ echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/nessie-executor.asc] https://p
 sudo apt-get update
 sudo apt-get install nessie-executor`}</Command>
 
-      <h2>{copy.fedora.heading}</h2>
+      <h2 id="fedora-rocky-alma">{copy.fedora.heading}</h2>
       <Prose text={copy.fedora.intro} />
       <Command>{`sudo curl -fsSL https://packages.nessie.works/nessie-executor.repo -o /etc/yum.repos.d/nessie-executor.repo
 sudo dnf install nessie-executor`}</Command>
       <Prose text={copy.fedora.services} />
 
-      <h2>{copy.windows.heading}</h2>
+      <h2 id="windows">{copy.windows.heading}</h2>
       <Prose text={copy.windows.intro} />
       <Command>winget install --exact --id UnlikeOtherAI.NessieExecutor</Command>
       <Prose text={copy.windows.open} />
 
-      <h2>{copy.pair.heading}</h2>
+      <h2 id="connect-a-team">{copy.pair.heading}</h2>
       <Prose text={copy.pair.intro} />
       <Command>nessie-executor login --api nessie --workspace "/path/to/work"</Command>
       <Prose text={copy.pair.ownServer} />
@@ -70,6 +71,7 @@ sudo dnf install nessie-executor`}</Command>
           <li key={step}><Rich tags={tags} text={step} /></li>
         ))}
       </ol>
+      <Prose text={copy.pair.next} />
       <Prose text={copy.pair.another} />
       <Command>{`nessie-executor teams
 nessie-executor permissions --executor <executor-id>
@@ -78,7 +80,7 @@ nessie-executor permissions --executor <executor-id> --allow "git *,pnpm *"`}</C
       <Prose text={copy.pair.permissions} />
       <Prose text={copy.pair.terminal} />
 
-      <h2>{copy.startup.heading}</h2>
+      <h2 id="startup-status-updates">{copy.startup.heading}</h2>
       <Prose text={copy.startup.autostart} />
       <Command>{`nessie-executor status
 nessie-executor enable <executor-id>

@@ -50,6 +50,10 @@
           "label": "Shared documents",
           "summary": "Documents, spreadsheets and files that people and agents work in together."
         },
+        "development": {
+          "label": "Software development",
+          "summary": "A CTO agent writes the tickets and builds them on your own computers."
+        },
         "agents": {
           "label": "AI agents",
           "summary": "Describe an agent in a conversation; stay in charge while it works."
@@ -108,6 +112,7 @@
       "employees": "Digital employees",
       "browsers": "Agents with browsers",
       "sharedDocuments": "Shared documents",
+      "development": "Software development",
       "agents": "AI agents",
       "projectManagement": "Project management",
       "industries": "Industries"

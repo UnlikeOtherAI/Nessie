@@ -46,6 +46,10 @@
           "label": "Agents with browsers",
           "summary": "Sign an account in once; agents work in any website, connector or not."
         },
+        "development": {
+          "label": "Software development",
+          "summary": "A CTO agent writes the tickets and builds them on your own computers."
+        },
         "sharedDocuments": {
           "label": "Shared documents",
           "summary": "Documents, spreadsheets and files that people and agents work in together."
@@ -107,6 +111,7 @@
       "crm": "CRM and customer channels",
       "employees": "Digital employees",
       "browsers": "Agents with browsers",
+      "development": "Software development",
       "sharedDocuments": "Shared documents",
       "agents": "AI agents",
       "projectManagement": "Project management",

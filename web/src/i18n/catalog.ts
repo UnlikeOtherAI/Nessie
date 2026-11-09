@@ -30,6 +30,8 @@ import type connect from './locales/en-gb/connect.json'
 import type contact from './locales/en-gb/contact.json'
 import type crm from './locales/en-gb/crm.json'
 import type demos from './locales/en-gb/demos.json'
+import type development from './locales/en-gb/development.json'
+import type developmentGuide from './locales/en-gb/developmentGuide.json'
 import type docsChannels from './locales/en-gb/docsChannels.json'
 import type docsClients from './locales/en-gb/docsClients.json'
 import type docsCrm from './locales/en-gb/docsCrm.json'
@@ -77,6 +79,8 @@ export type Catalogs = {
   contact: typeof contact
   crm: typeof crm
   demos: typeof demos
+  development: typeof development
+  developmentGuide: typeof developmentGuide
   docsChannels: typeof docsChannels
   docsClients: typeof docsClients
   docsCrm: typeof docsCrm

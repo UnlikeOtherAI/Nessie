@@ -156,6 +156,16 @@
       "navLabel": "Shared documents",
       "title": "Shared documents your agents can work in",
       "summary": "One place for your team’s documents, spreadsheets and files, where agents read and write beside you under the same access rules."
+    },
+    "development": {
+      "navLabel": "Software development",
+      "title": "Software development with a CTO agent and your own computers",
+      "summary": "An agent writes the tickets and builds them on your computers with Claude Code or Codex, and you answer every coding session from Dev."
+    },
+    "developmentGuide": {
+      "navLabel": "Development",
+      "title": "Development",
+      "summary": "Set up the CTO agent, send tickets to your computers, and watch and answer coding sessions in Dev."
     }
   }
 }

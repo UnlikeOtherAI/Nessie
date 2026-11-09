@@ -50,6 +50,10 @@
           "label": "Delte dokumenter",
           "summary": "Dokumenter, regneark og filer, som personer og agenter arbejder i sammen."
         },
+        "development": {
+          "label": "Softwareudvikling",
+          "summary": "En CTO-agent skriver opgaverne og bygger dem på jeres egne computere."
+        },
         "agents": {
           "label": "AI-agenter",
           "summary": "Beskriv en agent i en samtale; bestem, mens den arbejder."
@@ -108,6 +112,7 @@
       "employees": "Digitale medarbejdere",
       "browsers": "Agenter med browsere",
       "sharedDocuments": "Delte dokumenter",
+      "development": "Softwareudvikling",
       "agents": "AI-agenter",
       "projectManagement": "Projektstyring",
       "industries": "Brancher"

@@ -16,24 +16,24 @@ export const ExecutorMechanism = () => {
   const { dispatch, trust } = how
   return (
     <>
-      <h2>{how.heading}</h2>
+      <h2 id="how-it-works">{how.heading}</h2>
 
-      <h3>{how.outbound.heading}</h3>
+      <h3 id="outbound-connection">{how.outbound.heading}</h3>
       <p>{how.outbound.body}</p>
       <p>{how.outbound.https}</p>
 
-      <h3>{how.pairing.heading}</h3>
+      <h3 id="pairing">{how.pairing.heading}</h3>
       <p>{how.pairing.twoSided}</p>
       <Para text={how.pairing.machine} />
       <p>{how.pairing.confirm}</p>
       <p>{how.pairing.lostKey}</p>
 
-      <h3>{how.descriptor.heading}</h3>
+      <h3 id="descriptor">{how.descriptor.heading}</h3>
       <Para text={how.descriptor.claim} />
       <p>{how.descriptor.review}</p>
       <p>{how.descriptor.signature}</p>
 
-      <h3>{dispatch.heading}</h3>
+      <h3 id="dispatch">{dispatch.heading}</h3>
       <Para text={dispatch.candidate} />
       <p>{dispatch.resolver}</p>
       <Code>{availabilityFormula}</Code>
@@ -43,17 +43,17 @@ export const ExecutorMechanism = () => {
       <p>{dispatch.frames}</p>
       <Para text={dispatch.unknown} />
 
-      <h3>{trust.heading}</h3>
+      <h3 id="trust-boundary">{trust.heading}</h3>
       <Table
         headers={[trust.headers.principal, trust.headers.can, trust.headers.cannot]}
         rows={trust.rows.map((row) => [row.principal, row.can, row.cannot])}
       />
 
-      <h2>{install.heading}</h2>
+      <h2 id="install">{install.heading}</h2>
       <p>{install.summary}</p>
       <Para text={install.guide} />
 
-      <h3>{install.proven.heading}</h3>
+      <h3 id="platform-proof">{install.proven.heading}</h3>
       <p>{install.proven.body}</p>
     </>
   )
