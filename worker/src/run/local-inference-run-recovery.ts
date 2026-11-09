@@ -27,11 +27,16 @@ const reconcileClosedExecution = async (tx: Prisma.TransactionClient, run: Run, 
       rootRunId: run.id, state: 'closed_unknown', closedReason: 'owner_lease_expired' }, data: {
       state: 'confirmed', actualTokens: receipt.tokens, actualCalls: receipt.calls,
       actualToolCalls: receipt.toolCalls, actualActiveMs: receipt.activeMs,
-      evidenceKind: 'closed_local_execution', evidenceKey: proof.evidenceKey,
+      closedReason: null, evidenceKind: 'closed_local_execution', evidenceKey: proof.evidenceKey,
     } })
     if (changed.count !== 1) throw new Error('Local receipt evidence changed during reconciliation')
   }
   await tx.run.update({ where: { id: run.id }, data: { goalBudgetState: proof.budget as Prisma.InputJsonValue } })
+  const task = await tx.task.findFirstOrThrow({ where: { runId: run.id }, select: { id: true } })
+  await tx.taskEvent.create({ data: { taskId: task.id, eventType: 'run.local_usage_reconciled', payload: {
+    runId: run.id, evidenceKey: proof.evidenceKey, accounting: 'conservative_closed_execution',
+    previousClosure: 'owner_lease_expired', reservationIds: proof.settlements.map(receipt => receipt.id),
+  } } })
   return proof.evidenceKey
 }
 
@@ -86,8 +91,6 @@ export const recoverClosedLocalRuns = async (prisma: PrismaClient, keyRing: Encr
         status: 'running', finishedAt: null, executorToken: null, executorHeartbeatAt: null,
       } })
       await tx.task.update({ where: { id: parsed.data.taskId }, data: { status: 'in_progress' } })
-      await tx.taskEvent.create({ data: { taskId: parsed.data.taskId, eventType: 'run.local_usage_reconciled',
-        payload: { runId: run.id, evidenceKey, accounting: 'conservative_closed_execution' } } })
       return true
     })
     if (inserted) recovered++
