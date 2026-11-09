@@ -1,6 +1,7 @@
 {
   "schema": 1,
   "title": "Sales agent configuration tutorial",
+  "pullRequest": 1680,
   "changes": [
     "Added a repository tutorial covering a sales agent's document access, Computer access and preparation of messages for the Client Outbox. This documentation does not change application behavior."
   ]
