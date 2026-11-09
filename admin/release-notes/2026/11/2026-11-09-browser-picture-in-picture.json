@@ -3,7 +3,7 @@
   "title": "Watch an agent's browser from the corner of the conversation, pop it out, and take over",
   "changes": [
     "While an agent is using its cloud browser, a live miniature of it stands in the bottom-right corner of the conversation, above the composer. Press the picture to open the Browser column.",
-    "The dot in the miniature's corner opens three window controls: close it until the agent opens another browser, minimise it to a small pill, or pop it out into a window of its own.",
+    "The dot in the miniature's corner opens three window controls: hide it until the agent opens another browser, minimise it to a small pill, or pop it out into a window of its own.",
     "A popped-out browser stays above other windows. In Nessie Desktop it is a native window; in Chrome and Edge it is the browser's picture-in-picture window. Small, it shows the page alone. Larger, Back, Forward, Reload and the address appear, then the agent's tabs along the top, with the chrome taking the colour of the page.",
     "Every view of a live browser now says who has control — the agent, you, someone else or no one — beside one button: Take control, Hand back or Reconnect. While you have control the agent waits; Hand back lets it continue.",
     "The conversation's miniature watches without controlling: it updates less often than the Browser column and can never keep your control of the browser alive after you close the window you were driving it from."
