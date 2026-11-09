@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Open an agent's documents in Docs without a sliding screen",
+  "changes": [
+    "On desktop and tablet, choosing an agent in Docs now opens its files in place in the tree or columns. It no longer slides a second copy of Docs over the first.",
+    "On phones, an agent's documents still open as their own screen over Agents."
+  ]
+}
