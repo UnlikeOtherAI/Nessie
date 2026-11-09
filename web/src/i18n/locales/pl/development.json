@@ -1,0 +1,46 @@
+{
+  "intro": "Zespoły programistów tracą całe dni między planem a działającym kodem: rozpisanie planu na zgłoszenia, przygotowanie każdego zadania i czekanie na asystenta programowania, który dwie godziny temu zatrzymał się z pytaniem, którego nikt nie zauważył. W Nessie agent, którego nazywasz CTO, pisze zgłoszenia, realizuje je na Twoich własnych komputerach w Claude Code lub Codex, a każde jego pytanie dociera do Ciebie, gdziekolwiek jesteś.",
+  "plan": {
+    "title": "CTO zamienia plan w zgłoszenia",
+    "text": "Powiedz CTO, co chcesz zbudować, w jego rozmowie lub na kanale projektu. Dopyta o to, co musi wiedzieć, a potem napisze zgłoszenia na tablicy projektu — opisy, listy kontrolne, etykiety i właściwą kolumnę — żebyś je przeczytał, zanim cokolwiek się zacznie. Z uprawnieniem project operator konfiguruje z Tobą także nowe tablice, kolumny i przepływy pracy dla zgłoszeń — dokładnie z Twoimi uprawnieniami i niczym więcej."
+  },
+  "machines": {
+    "title": "Zgłoszenia trafiają na Twoje maszyny",
+    "text": "Praca zaczyna się, kiedy powiesz. Przypisz zgłoszenie do CTO albo przenieś je do kolumny, z której jego przepływ pracy pobiera zgłoszenia, a on otworzy Claude Code, Codex lub inne zainstalowane narzędzie na jednym z komputerów, z których może korzystać: na Macu do budowania w biurze, na maszynie z Linuksem, na Twoim laptopie. Pracuje w Twoim repozytorium z narzędziami i zalogowanymi kontami tego komputera, trzyma się przepływu pracy, który Project Manager napisał razem z Tobą, a po skończeniu przesuwa zgłoszenie dalej.",
+    "steps": [
+      "<strong>Plan.</strong> Opisujesz pracę, CTO pisze zgłoszenia.",
+      "<strong>Przypisanie.</strong> Przypisujesz zgłoszenie albo przeciągasz je do kolumny pobierania.",
+      "<strong>Budowanie.</strong> CTO otwiera sesję programowania na komputerze, z którego może korzystać.",
+      "<strong>Odpowiedź.</strong> Pyta, zanim uruchomi polecenie lub zmieni pliki; zatwierdzasz w Dev.",
+      "<strong>Przegląd.</strong> Zgłoszenie trafia do Review, a Ty sprawdzasz wynik."
+    ]
+  },
+  "dev": {
+    "title": "Każda sesja na żywo, a odpowiadasz Ty",
+    "text": "Dev to okno na to wszystko. Pokazuje każdą sesję programowania na komputerach, do których masz dostęp, najpierw te, które czekają na Ciebie. Otwórz dowolną, aby widzieć rozmowę, polecenia i zmiany na bieżąco. Gdy Claude Code chce uruchomić polecenie, zmienić pliki, zadać pytanie albo potrzebuje klucza API, karta jest właśnie tam: zatwierdź, odrzuć, odpowiedz lub napisz, co ma zrobić zamiast tego. Wklejony klucz trafia prosto na komputer i nigdy do rozmowy. Dostajesz powiadomienie, gdy sesja Cię potrzebuje, kończy się lub kończy błędem — na komputerze i na telefonie."
+  },
+  "computers": {
+    "title": "Nessie Computer: Twoja maszyna, Twoje zasady",
+    "text": "Nessie Computer to mała aplikacja, która zamienia Maca, PC lub maszynę z Linuksem w komputer, na którym może pracować CTO. Łączy się z Nessie na zewnątrz, więc nic nie wchodzi do Twojej sieci, a o wszystkim, na co pozwala, decyduje się na samym komputerze.",
+    "items": [
+      "<strong>Ty decydujesz, czego może dotykać.</strong> Foldery, programy i strony ustawia się na komputerze. Claude Code i Codex mogą działać od razu; każdy inny program najpierw pyta Ciebie.",
+      "<strong>Ty decydujesz, kto może z niego korzystać.</strong> Zatrzymaj go dla siebie, wskaż osoby, udostępnij projektowi lub całemu zespołowi. Każdego agenta włączasz lub wyłączasz osobno.",
+      "<strong>Możesz go zatrzymać w każdej chwili.</strong> Wstrzymaj go na komputerze albo wyłącz w Nessie, a agenty nie zaczną tam nic nowego.",
+      "<strong>Sesje, które zacząłeś sam, też są widoczne.</strong> Rozmowy Claude Code i Codex otwarte już na komputerze pojawiają się w Dev, a agenty mogą je czytać i do nich pisać, jeśli na to pozwolisz."
+    ]
+  },
+  "today": {
+    "title": "Co działa dziś, a co dopiero nadejdzie",
+    "now": "<strong>Dziś:</strong> CTO, który pisze zgłoszenia i nad nimi pracuje, przepływy pracy dla zgłoszeń konfigurowane z Project Manager, sesje programowania na komputerach z Mac, Windows i Linux, odpowiadanie na zatwierdzenia, pytania i sekrety, udostępnianie komputerów i ich wstrzymywanie. Każdą sesję można obserwować i odpowiadać na nią ze strony komputera w Admin › Computers.",
+    "coming": "<strong>Wkrótce:</strong> Dev jako osobna sekcja paska bocznego trafia do zespołów stopniowo i nie ma go jeszcze na każdym koncie. Dopóki nie dotrze do Twojego, ta sama strona sesji otwiera się z Admin › Computers. CTO to agent, którego tworzysz i opisujesz sam; gotowego jeszcze nie ma."
+  },
+  "start": {
+    "title": "Zacznij",
+    "text": "Zainstaluj Nessie Computer na maszynie, na której ma działać praca, utwórz swojego CTO i skonfiguruj przepływ pracy na tablicy. <guide>Przewodnik po programowaniu</guide> prowadzi przez każdy krok, a <setup>Konfiguracja Nessie Computer</setup> opisuje instalację.",
+    "cta": "Poproś o zaproszenie"
+  },
+  "figure": {
+    "alt": "Sesja programowania w sekcji Dev w Nessie: Claude Code na Macu do budowania prosi o uruchomienie testów projektu, z przyciskami do zatwierdzenia lub odrzucenia.",
+    "caption": "Claude Code pyta, zanim uruchomi polecenie. Właściciel odpowiada z Dev."
+  }
+}

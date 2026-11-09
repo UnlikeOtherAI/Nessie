@@ -4,32 +4,38 @@
     "agentHasNoComputer": "Agent w Nessie nie ma komputera. Może odczytać to, co znajduje się w Nessie, rozmawiać z ludźmi i wywoływać podłączone narzędzia przez sieć, ale nie może otworzyć pliku na laptopie, uruchomić polecenia ani zajrzeć na stronę, która istnieje tylko za czyimś logowaniem. Nessie Computer to sposób, w jaki dajesz mu maszynę do pracy.",
     "daemon": "Nessie Computer to mała aplikacja, którą instalujesz na komputerze, nad którym masz kontrolę. Łączy się na zewnątrz z twoją instancją Nessie, potwierdza, która to maszyna, kluczem, który nigdy nie opuszcza komputera, a potem oferuje stały, nazwany zestaw operacji — i nic poza tym. Zadania przychodzą jako pojedyncze podpisane polecenia; wyniki wracają jako ograniczone, ustrukturyzowane potwierdzenia. Maszyna nigdy nie przyjmuje połączeń przychodzących z Nessie.",
     "isNot": "Warto precyzyjnie określić, czym Nessie Computer <strong>nie</strong> jest, bo większość narzędzi do zdalnego dostępu to jedna z tych rzeczy, a Nessie Computer celowo nie jest żadną z nich. Nie ma tu SSH, nie ma zdalnej powłoki działającej w tle, nie ma podłączania się do multipleksera terminala, który już masz otwarty, nie ma standardowego wejścia po stronie chmury ani ogólnego proxy sieci lokalnej. Nie jest serwerem MCP ani kontenerem czy chmurowym środowiskiem wykonawczym — Nessie ma już takie rzeczy, a to coś innego. Komputer to punkt końcowy z własnymi uprawnieniami i zamkniętą listą operacji, a ta lista stanowi całą jego powierzchnię.",
+    "development": "Jak dać komputerowi pracę programistyczną — zgłoszenia, które przejmuje agent, oraz sesje Claude Code i Codex, które obserwujesz i na które odpowiadasz w Dev — opisuje strona <development>Programowanie</development>.",
     "owner": {
-      "heading": "Do kogo należy komputer",
-      "intro": "Każdy komputer łączy się z dokładnie jednym zakresem, którego nie da się później zmienić. Zakres decyduje, kto może z niego korzystać, a kto może nim zarządzać.",
+      "heading": "Kto może korzystać z komputera",
+      "intro": "Komputer należy do osoby, która go połączyła, i na początku tylko do niej. Ta osoba — lub ktoś, kogo uczyni administratorem — decyduje na karcie <strong>People</strong>, kto jeszcze może z niego korzystać, a na karcie <strong>Agents</strong>, które agenty.",
       "headers": {
-        "scope": "Zakres",
-        "invoke": "Kto może go uruchamiać",
-        "manage": "Kto zarządza dostępem"
+        "scope": "Kto",
+        "invoke": "Co może robić",
+        "manage": "Jak to uzyskuje"
       },
       "rows": [
         {
-          "scope": "Prywatny",
-          "invoke": "Osoba składająca żądanie i dokładnie ten agent, który jest uruchamiany, muszą <em>oboje</em> być wskazani jako przypisani. Samo jedno z nich nie wystarcza.",
-          "manage": "Przypisany administrator-człowiek. Agenci mogą jedynie korzystać z prywatnego komputera, nigdy nim nie zarządzać."
+          "scope": "Właściciel",
+          "invoke": "Korzysta z niego, zarządza nim, odpowiada na jego sesje programowania i je zamyka. Każda sesja na nim działa jako ta osoba.",
+          "manage": "Łącząc komputer. Własność nie przechodzi na nikogo innego."
         },
         {
-          "scope": "Projektowy",
-          "invoke": "Osoba uprawniona do tego konkretnego projektu, i to wyłącznie z uruchomienia w tym projekcie.",
-          "manage": "Menedżer organizacji albo właściciel lub administrator projektu."
+          "scope": "Wskazana osoba",
+          "invoke": "<strong>Can use</strong>: uruchamia dowolnego dozwolonego na nim agenta do własnej pracy. <strong>Admin</strong>: dodatkowo zarządza jego agentami, udostępnianiem i cyklem życia.",
+          "manage": "<strong>Add people</strong> na karcie People."
         },
         {
-          "scope": "Organizacyjny",
-          "invoke": "Osoba z uprawnieniami w organizacji.",
-          "manage": "Menedżer organizacji."
+          "scope": "Projekt",
+          "invoke": "Jego członkowie używają go do pracy nad tym projektem.",
+          "manage": "<strong>Add a project</strong> na karcie People."
+        },
+        {
+          "scope": "Cały zespół",
+          "invoke": "Może z niego korzystać cały zespół, teraz i w przyszłości.",
+          "manage": "Przełącznik <strong>Everyone in</strong> na karcie People."
         }
       ],
-      "lastAdmin": "Prywatny komputer musi zawsze mieć co najmniej jednego aktywnego administratora-człowieka. Usunięcie ostatniego wprost się nie powiedzie; jeśli transakcja odłączenia pracownika zostawiłaby zero administratorów, komputer przestaje przyjmować nowe zadania, dokańcza to, co ma w toku, i sam się odłącza. Właściciel organizacji ma awaryjną ścieżkę break-glass, która wyłącznie odwołuje dostęp i kończy działanie komputera, którym inaczej nie zarządza — bez pokazywania mu prywatnej listy osób, sesji ani treści. Dostęp prywatny nigdy po cichu nie przechodzi na kogoś innego."
+      "lastAdmin": "Udostępnienie projektowi lub całemu zespołowi pozwala też administratorom zespołu zarządzać komputerem. Samo bycie właścicielem organizacji nie daje dostępu do niczyjego osobistego komputera, a komputer połączony z jednym zespołem nigdy nie pojawia się w innym. Korzystanie z komputera nie otwiera cudzych rozmów na nim."
     }
   },
   "operations": {
@@ -73,7 +79,7 @@
     "descriptor": {
       "heading": "Deskryptor to podpisane oświadczenie maszyny o samej sobie",
       "claim": "Połączony komputer publikuje <strong>deskryptor</strong>: podpisane, monotonicznie rewidowane oświadczenie wyłącznie o faktach strukturalnych — jakie schematy operacji obsługuje, jakie ma limity zasobów i sieci, na jakiej platformie działa oraz jaki jest skrót jego lokalnej polityki. Nie zawiera ścieżek hosta i nie tworzy żadnych uprawnień w chmurze.",
-      "review": "Nowa rewizja nigdy nie jest aktywowana od razu po dotarciu. Zapisuje się jako oczekująca na przegląd, a uprawniona osoba musi ją zobaczyć i potwierdzić, zanim zacznie wpływać na to, co jest dostępne. Dzięki temu odświeżenie możliwości nie nada po cichu nowych uprawnień: nowo ogłoszona operacja zaczyna jako odmówiona.",
+      "review": "Poprawnie podpisana rewizja obowiązuje, gdy tylko dotrze; nie ma osobnego kroku zatwierdzania. O tym, co komputer oferuje, nadal decydują jego własne ustawienia lokalne, a rewizje posuwają się tylko naprzód, więc starszej deklaracji nie da się odtworzyć.",
       "signature": "Warto wiedzieć, co dowodzi podpis. Deskryptor podpisany kluczem połączonego komputera dowodzi, że to ten klucz złożył oświadczenie. Nie dowodzi, że host jest nienaruszony, a interfejs musi to mówić wprost."
     },
     "dispatch": {
@@ -157,11 +163,11 @@
     },
     "grants": {
       "heading": "Co operator przyznaje i jak to cofa",
-      "exact": "Uprawnienie do korzystania z komputera nie jest jednym przełącznikiem. Agent może wywołać operację tylko wtedy, gdy ma przyznanie dla <em>dokładnie</em> tego komputera i <em>dokładnie</em> tej operacji, <em>oraz</em> pozwala na to ogólna polityka narzędzi, <em>oraz</em> zakres uruchomienia pasuje, <em>oraz</em> własna lokalna polityka maszyny na to zezwala. Przyznanie jednemu komputerowi operacji nie daje więc nic na innym, a odświeżenie możliwości niczego nie poszerza, bo nowe operacje przychodzą jako odmówione.",
+      "exact": "Pozwolenie na korzystanie z komputera to nie jeden przełącznik. Agent może wywołać operację tylko wtedy, gdy ma uprawnienie do <em>dokładnie</em> tego komputera i <em>dokładnie</em> tej operacji, <em>oraz</em> zwykła logiczna polityka narzędzi na to pozwala, <em>oraz</em> zakres uruchomienia się zgadza, <em>oraz</em> lokalna polityka maszyny to dopuszcza. Zezwolenie na operację na jednym komputerze nie zezwala więc na nic na innym, a nic nie sięga dalej, niż pozwala na nim właściciel maszyny.",
       "immediate": "Dostęp agenta i udostępnianie działają od razu na samej stronie, bez kroku zatwierdzenia, monitu o hasło i ponownego uwierzytelniania. Na zakładce <strong>Agents</strong> komputera menedżer włącza lub wyłącza dostęp agenta do maszyny bezpośrednio; na <strong>People</strong> nadaje osobie uprawnienie Can use albo Admin, albo rozszerza korzystanie na projekt lub na wszystkich w bieżącym zespole, w ten sam sposób. Tylko w twojej własnej rozmowie z asystentem — nigdy we wspólnym kanale, w zaplanowanym zadaniu ani w uruchomieniu innego agenta — asystent może zamiast tego przygotować zmianę dostępu agenta lub przypisania; publikuje ona kartę potwierdzenia w tej rozmowie. Nic się nie zmienia, dopóki nie naciśniesz na niej Allow access, a tekst czatu nigdy nie jest potwierdzeniem.",
-      "password": "Trzy zmiany nadal wymagają ponownego wpisania aktualnego hasła w chwili potwierdzenia: aktywacja rewizji deskryptora; przypisanie przygotowane przez asystenta, które daje maszynę osobie, a nie agentowi; oraz stała polityka pozwalająca współpracownikom uruchamiać na niej polecenia w imieniu jej właściciela — polityka pracy nad zgłoszeniami bez nadzoru. Odłączenie lub usunięcie maszyny celowo o nic nie pyta, bo wyłącznik awaryjny nigdy nie może być trudniejszy do uruchomienia niż to, co zatrzymuje. Zastosowanie sprawdzonej wersji roboczej zawsze wymaga hasła. Dziennik audytu zapisuje osobno osobę działającą i udział asystenta.",
+      "password": "Dwie zmiany nadal wymagają ponownego wpisania bieżącego hasła w chwili potwierdzenia: przygotowane przez asystenta przypisanie, które daje maszynę osobie, a nie agentowi, oraz stała polityka pozwalająca współpracownikom uruchamiać na niej polecenia jako jej właściciel — polityka pracy nad zgłoszeniami bez nadzoru. Odłączenie lub usunięcie maszyny celowo nie wymaga żadnego z nich, bo wyłącznik awaryjny nigdy nie może być trudniej dostępny niż to, co zatrzymuje. Zastosowanie przejrzanego szkicu wymaga go zawsze. Dziennik audytu zapisuje osobno działającą osobę i udział asystenta.",
       "states": "Komputer przechodzi przez niewielki, jawny zestaw stanów:",
-      "lifecycle": "W menu <strong>Computer</strong> w nagłówku menedżer przygotowuje każdą zmianę cyklu życia: wyłączenie, ponowne włączenie, odłączenie albo usunięcie. Wyłączenie zostawia komputer online, ale zatrzymuje przyjmowanie poleceń. Jego właściciel może go też wstrzymać w samym Nessie Computer; Nessie pokazuje go wtedy jako <strong>Paused on the computer</strong> i nie wysyła mu nic, dopóki nie zostanie wznowiony na miejscu. Odłączenie unieważnia jego dane uwierzytelniające i każdy wydany uchwyt kandydata oraz nie da się go cofnąć — odłączony komputer łączy się ponownie jako nowy. Usunięcie robi to samo i dodatkowo usuwa komputer z listy; w przeciwieństwie do odłączenia jest dostępne niezależnie od stanu komputera, także gdy parowanie nie zostało dokończone lub komputer jest już odłączony, bo to jedyny sposób, by zniknął z listy. Opróżnianie — dokończenie pracy, którą już ma, zanim przestanie przyjmować kolejną — jest w protokole prawdziwym trzecim stanem, a interfejs może pokazać w nim komputer, ale nic tutaj go nie uruchamia: robi to wyłącznie bezpośrednie wywołanie API. Każda potwierdzona zmiana dostępu, przegląd deskryptora i przejście cyklu życia, łącznie z opróżnianiem, podnosi też epokę połączenia komputera. Jego następne odpytanie o sterowanie, najpóźniej po upływie sekundy, kończy się więc w trybie odmowy i zatrzymuje każdego działającego gościa, zanim komputer zdąży połączyć się ponownie. Odwołanie to nie jest prośba, którą maszyna może zignorować."
+      "lifecycle": "Menu <strong>Turn off or remove</strong> na stronie komputera zawiera każdą zmianę jego cyklu życia: <strong>Turn off for now</strong>, <strong>Turn on</strong>, <strong>Disconnect</strong> i <strong>Remove from Nessie</strong>. Wyłączony komputer pozostaje online, ale przestaje przyjmować polecenia; Nessie pokazuje go jako <strong>Turned off</strong>. Właściciel może też wstrzymać go w samym Nessie Computer; Nessie pokazuje go wtedy jako <strong>Paused on the computer</strong> i nic mu nie wysyła, dopóki praca nie zostanie tam wznowiona. Odłączenie unieważnia jego dane uwierzytelniające i wszystkie oczekujące uchwyty kandydatów i nie da się go cofnąć — odłączony komputer łączy się ponownie jako nowy. Usunięcie robi to samo i dodatkowo zdejmuje komputer z listy; w odróżnieniu od odłączenia jest dostępne w każdym stanie, także niedokończonym i już odłączonym, bo tylko tak komputer może opuścić listę. Opróżnianie — kończenie pracy, którą już ma, bez przyjmowania nowej — to prawdziwy trzeci stan protokołu i interfejs może pokazać w nim komputer, ale nic tutaj go nie uruchamia: robi to tylko bezpośrednie wywołanie API. Każda potwierdzona zmiana dostępu i każde przejście cyklu życia, w tym opróżnianie, przesuwa też epokę połączenia komputera, więc jego następne zapytanie kontrolne — najpóźniej sekundę później — bezpiecznie kończy się błędem i zatrzymuje każdego działającego gościa, zanim ten zdąży się ponownie połączyć. Odwołanie nie jest prośbą, którą maszyna mogłaby zignorować."
     }
   },
   "operating": {
