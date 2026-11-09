@@ -1,0 +1,85 @@
+{
+  "intro": "Een trigger maakt een agent wakker zonder dat iemand het vraagt: elke werkdag om negen uur, elk kwartier, als er een e-mail binnenkomt, een ticket naar een kolom gaat of een document wordt opgeslagen. De agent doet het werk, plaatst wat hij vond waar jij hebt gekozen en zwijgt als er niets nieuws is.",
+  "where": {
+    "title": "Waar je het vindt",
+    "items": [
+      "<strong>Vraag het in het gesprek.</strong> Zeg een agent wat hij moet doen en wanneer — “elke maandag om 8:00 een samenvatting van de tickets van vorige week” — en hij slaat het schema zelf op.",
+      "De pagina van een agent → <strong>Schedule</strong> → <strong>New trigger</strong>: alles wat deze agent wakker maakt.",
+      "<strong>Admin</strong> → <strong>Automations</strong> → <strong>Schedules and triggers</strong>: elke trigger in het team, met filters op agent, project, type en status.",
+      "Je gesprek met de <strong>Personal Assistant</strong> → <strong>Triggers</strong>: de triggers die je voor je eigen assistent hebt ingesteld. Alleen jij ziet ze.",
+      "De kolominstellingen van een projectbord, een documentmap en de e-mailinstellingen van een mailbox bieden de triggers die daar horen: ticketwijziging, documentwijziging en ontvangen e-mail."
+    ]
+  },
+  "before": {
+    "title": "Voordat je begint",
+    "items": [
+      "Een trigger op een gedeelde agent wordt ingesteld en gewijzigd door een eigenaar of beheerder van de organisatie. Iedereen kan een agent in een gesprek vragen om iets voor hem in te plannen.",
+      "De agent moet al in het kanaal zitten waarin een trigger post. Ticket- en documenttriggers posten in een openbaar projectkanaal, zodat iedereen die het werk kan lezen ook de thread van de agent erover kan lezen."
+    ]
+  },
+  "types": {
+    "title": "Wat een agent wakker kan maken",
+    "items": [
+      "<strong>Schedule</strong> — eenmalig op een vast moment, of volgens een terugkerend schema zoals <strong>Weekdays 9:00</strong>, in de tijdzone die je kiest.",
+      "<strong>Interval</strong> — om de zoveel minuten, vanaf een eerste uitvoering die je kiest, desgewenst tot een <strong>Stop after</strong>-tijdstip.",
+      "<strong>Event</strong> — als er iets gebeurt in Nessie, zoals een taak die van status verandert, een workflow die klaar is, een nieuwe reactie op de Facebook-pagina of het Instagramaccount van het team, of ontvangers die een nieuwsbrief openen.",
+      "<strong>Webhook</strong> — als een andere dienst Nessie aanroept met de eigen sleutel van deze trigger.",
+      "<strong>Ticket change</strong> — als iemand een ticket naar een kolom verplaatst waar het werk begint. Elk ticket krijgt een eigen werkthread.",
+      "<strong>Document change</strong> — nadat iemand een projectdocument opslaat dat de agent in de gaten houdt. Hij beoordeelt de wijziging in een thread.",
+      "<strong>Email received</strong> — als er post binnenkomt in een mailbox: <strong>Review email</strong>, <strong>Prepare a reply</strong> of <strong>Reply automatically</strong>.",
+      "<strong>Manual</strong> — alleen als iemand op <strong>Run now</strong> drukt."
+    ]
+  },
+  "schedule": {
+    "title": "Een agent op een schema zetten",
+    "steps": [
+      "Open de pagina van de agent → <strong>Schedule</strong> → <strong>New trigger</strong>.",
+      "Geef hem een <strong>Trigger name</strong>, zoals “Morning delivery check”, en kies onder <strong>Trigger type</strong> de optie <strong>Schedule</strong>.",
+      "Controleer de <strong>Agent</strong> en kies het <strong>Channel</strong> waarin hij post.",
+      "Kies onder <strong>Schedule mode</strong> voor <strong>One-off</strong> en een tijdstip onder <strong>Run at</strong>, of voor <strong>Cron</strong> bij een terugkerend schema.",
+      "Kies bij een terugkerend schema er een onder <strong>Repeats</strong> — <strong>Hourly</strong>, <strong>Daily 9:00</strong>, <strong>Weekdays 9:00</strong>, <strong>Weekly Mon 9:00</strong> of <strong>Monthly 1st 9:00</strong> — en controleer de <strong>Timezone</strong>. <strong>Advanced</strong> accepteert elke andere timing. De regel onder de keuzes zegt wanneer het draait.",
+      "Zet voor een controle die meestal niets vindt <strong>Roll quiet runs into one status message</strong> aan: een uitvoering zonder nieuws bewerkt zijn laatste bericht in plaats van er een toe te voegen.",
+      "Kies <strong>Create trigger</strong>."
+    ],
+    "instructions": "Elke keer dat hij wakker wordt, werkt de agent volgens zijn eigen instructies. Schrijf daarin wat een geplande uitvoering moet doen, of vraag het de agent in een gesprek; dan wordt de taak samen met het schema opgeslagen.",
+    "figureAlt": "Een trigger maken: een Cron-schema dat op werkdagen om 9:00 terugkeert in de tijdzone Europe/London",
+    "figureCaption": "Een schema: wanneer het terugkeert, in welke tijdzone, en of rustige uitvoeringen stil blijven."
+  },
+  "chat": {
+    "title": "Plannen vanuit een gesprek",
+    "items": [
+      "Vraag een agent om iets later of herhaald te doen. Hij vraagt naar je tijdzone als hij die niet kent.",
+      "Vraag hem om op een vast moment een exact bericht te sturen — een herinnering, een bericht aan het team — en hij slaat dat bericht woord voor woord op.",
+      "Vraag “wat heb je ingepland?” voor een overzicht, en vraag hem er een te annuleren om die te stoppen. Ze staan ook bij zijn triggers."
+    ]
+  },
+  "manage": {
+    "title": "Een trigger uitvoeren, pauzeren of herstellen",
+    "items": [
+      "<strong>Run now</strong> start hem meteen; de uitvoering verschijnt onder <strong>Recent deliveries</strong>.",
+      "<strong>Pause</strong> stopt hem tot je op <strong>Resume</strong> drukt. <strong>Edit</strong> wijzigt hem.",
+      "<strong>Delete trigger</strong> verwijdert hem definitief. Een trigger die al is uitgevoerd, kan niet worden verwijderd; pauzeer hem dan.",
+      "Stopt een schema uit zichzelf, dan zegt zijn pagina waarom en wat je moet doen. <strong>Reauthorise</strong> start hem weer als jou zodra je de oorzaak hebt verholpen."
+    ]
+  },
+  "words": {
+    "title": "Wat de woorden betekenen",
+    "items": [
+      "<strong>Active</strong> — hij draait op zijn volgende tijdstip of gebeurtenis.",
+      "<strong>Paused</strong> — iemand heeft hem gepauzeerd, of hij is voorbij zijn <strong>Stop after</strong>-tijdstip.",
+      "<strong>Error</strong> — zijn laatste uitvoering is mislukt; de pagina zegt waarom.",
+      "<strong>Needs reauthorisation</strong> — hij kan niet meer aantonen als wie hij draait, bijvoorbeeld nadat een inlog is veranderd. Autoriseer hem opnieuw om te hervatten."
+    ]
+  },
+  "good": {
+    "title": "Goed om te weten",
+    "items": [
+      "Een schema draait als de persoon die het heeft ingesteld, met diens toegang. Verlaat die persoon de organisatie, het team of het kanaal, dan stopt het en zegt het dat.",
+      "Een geplande uitvoering rapporteert bij uitzondering. Is er niets nieuws, dan kan de agent klaar zijn zonder te posten.",
+      "Triggers op je Personal Assistant zijn alleen van jou en posten alleen in je eigen gesprek met hem.",
+      "Ingebouwde agents hebben geen eigen triggers; vraag het je Personal Assistant of een van je eigen agents.",
+      "Workflows en batchtaken staan naast triggers in <strong>Admin</strong> → <strong>Automations</strong>.",
+      "Voor gesprekken, goedkeuringen en het stoppen van een uitvoering, zie <conversations>werken met een agent</conversations>."
+    ]
+  }
+}

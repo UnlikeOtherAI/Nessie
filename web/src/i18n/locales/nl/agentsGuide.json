@@ -1,0 +1,194 @@
+{
+  "intro": "Een agent is een AI-collega met een naam, instructies, een model en de tools die jij toestaat. Jij bepaalt wat hij doet, wat hij mag gebruiken en wie met hem kan werken. Hij werkt vervolgens in je gesprekken, kanalen en projecten en vraagt het aan een mens vóór alles waarvoor dat nodig is.",
+  "where": {
+    "title": "Waar je het vindt",
+    "items": [
+      "<strong>Admin</strong> in de linkerbalk → <strong>Agents</strong>. De lijst heeft drie tabbladen: <strong>Mine</strong>, <strong>Shared</strong> en <strong>Built-in</strong>.",
+      "<strong>New agent</strong> bovenaan die lijst, of het menu <strong>Create</strong> → <strong>Agent</strong>, start een nieuwe agent.",
+      "Selecteer een agent in de lijst om zijn pagina te openen. Met <strong>Open conversation</strong> op die pagina praat je met hem."
+    ]
+  },
+  "kinds": {
+    "title": "De drie soorten agents",
+    "items": [
+      "<strong>Je Personal Assistant.</strong> Iedereen heeft er een. Het gesprek is privé voor jou en daar werkt hij met jouw rechten: je documenten, je accounts, je projecten.",
+      "<strong>Ingebouwde agents.</strong> Gemarkeerd met <strong>Provided by Nessie</strong> en in elk team hetzelfde. Elk heeft een privégesprek met jou, werkt daar met jouw rechten en verandert alleen als Nessie wordt bijgewerkt.",
+      "<strong>Je eigen agents.</strong> Die je team zelf maakt. Een privéagent staat onder <strong>Mine</strong>, een gedeelde onder <strong>Shared</strong>."
+    ],
+    "builtInIntro": "De ingebouwde agents zijn:",
+    "builtIn": [
+      "<strong>Agent Designer</strong> — ontwerpt en configureert samen met jou agents en teams van agents.",
+      "<strong>Delivery Manager</strong> — leidt een gevraagd resultaat door planning, specialistisch werk, controle en oplevering.",
+      "<strong>Project Manager</strong> — organiseert projectborden en bepaalt welke agents tickets oppakken en hoe.",
+      "<strong>Dashboard Designer</strong> — bouwt dashboards op basis van je data.",
+      "<strong>CFO</strong> — herbouwt en onderhoudt de boekhouding van een bedrijf aan de hand van de echte stukken, als concept of volledig.",
+      "<strong>Wireframe Designer</strong> — bewerkt klikbare wireframes."
+    ]
+  },
+  "designer": {
+    "title": "Maak een agent met de Agent Designer",
+    "intro": "De snelste weg is de agent te beschrijven en de Agent Designer hem te laten inrichten.",
+    "steps": [
+      "Open <strong>Admin</strong> → <strong>Agents</strong> → <strong>New agent</strong>. Het tabblad <strong>Create</strong> staat open.",
+      "Beschrijf de agent in de chat in je eigen woorden: waarvoor hij dient, met wie hij werkt en wat hij nooit mag doen.",
+      "De Agent Designer vraagt wat hij nog moet weten en vult naast de chat het <strong>Draft</strong> in: naam, rol, instructies, model, webtoegang en wie hem mag gebruiken.",
+      "Pas alles in het concept aan met <strong>Edit details</strong>, of praat gewoon door. <strong>Start over</strong> wist het concept.",
+      "Kies <strong>Create agent</strong>. De pagina van de agent opent en hij is klaar om te werken."
+    ],
+    "continue": "<strong>Continue in chat</strong> verplaatst het gesprek naar je eigen gesprek met de Agent Designer, met het concept erin. Daar kan hij ook meerdere agents inrichten die samenwerken en laat hij je het plan zien voordat er iets wordt opgeslagen.",
+    "figureAlt": "New agent op het tabblad Create: links de chat met de Agent Designer, rechts de conceptagent",
+    "figureCaption": "New agent → Create. Het concept vult zich terwijl je de agent beschrijft.",
+    "phoneAlt": "New agent op een telefoon, met de chat van de Agent Designer"
+  },
+  "advanced": {
+    "title": "Stel zelf elke optie in",
+    "steps": [
+      "Open <strong>New agent</strong> en kies het tabblad <strong>Advanced</strong>.",
+      "Geef hem onder <strong>Identity</strong> een <strong>Name</strong> en een <strong>Short description</strong>, die naast zijn naam wordt getoond.",
+      "Schrijf onder <strong>What it does</strong> zijn <strong>Instructions</strong>: waarvoor hij dient en hoe hij te werk moet gaan.",
+      "Kies onder <strong>Model</strong> hoe capabel hij moet zijn.",
+      "Zet onder <strong>Access</strong> <strong>Shared with the team</strong> aan voor een agent die je team in kanalen kan gebruiken, of laat het uit zodat alleen jij hem kunt gebruiken.",
+      "Zet onder <strong>Tools and apps</strong> uit wat hij niet mag gebruiken en kies dan <strong>Create agent</strong>."
+    ],
+    "note": "Ingebouwde tools staan aan tenzij je ze uitzet; gekoppelde apps en beschermde tools staan uit."
+  },
+  "page": {
+    "title": "De pagina van de agent",
+    "intro": "Alles over één agent staat op zijn pagina, in tabbladen. Wie de agent beheert, bewerkt ter plekke en elke wijziging wordt direct opgeslagen; iedereen anders ziet dezelfde tabbladen alleen-lezen.",
+    "items": [
+      "<strong>About</strong> — wat hij is, waar hij werkt, wie hem beheert en alles wat aandacht nodig heeft.",
+      "<strong>Instructions</strong> — zijn instructies, hoe hij met mensen praat, zijn checklists en zijn documenten.",
+      "<strong>Memories</strong> — wat hij heeft geleerd, en dat kun je corrigeren of laten vergeten.",
+      "<strong>Skills</strong> — de vaardigheden die sturen hoe hij werkt.",
+      "<strong>Access</strong> — de tools, apps, browser en het e-mailadres die hij mag gebruiken.",
+      "<strong>To-dos</strong> — herbruikbare checklists die hij afwerkt, als to-do’s aan staan.",
+      "<strong>Sub-agents</strong> — de specialisten aan wie hij werk kan overdragen.",
+      "<strong>Schedule</strong> — alles wat hem uit zichzelf wakker maakt. Zie <automations>triggers en automatiseringen</automations>.",
+      "<strong>Activity</strong> — zijn gesprekken, waar hij nu mee bezig is, mislukte uitvoeringen en zijn mailbox.",
+      "<strong>Settings</strong> — naam, model, telefoonstem, eigendom en verwijderen."
+    ],
+    "header": "Bovenaan de pagina praat je met <strong>Open conversation</strong> met de agent, en met <strong>Publish to the Agent Store</strong> bied je anderen een kopie aan. Bij een agent die je niet kunt wijzigen maakt <strong>Create a copy you own</strong> een eigen kopie die je kunt aanpassen.",
+    "figureAlt": "De pagina van een agent op het tabblad About, met de rij tabbladen van About tot Settings",
+    "figureCaption": "De pagina van een agent. Elk tabblad is één onderdeel van zijn inrichting."
+  },
+  "instructions": {
+    "title": "Zeg wat hij moet doen",
+    "items": [
+      "<strong>Instructions</strong> zijn waar elke uitvoering begint. Zeg waarvoor de agent dient, hoe hij moet werken en wanneer hij moet vragen. Ze worden opgeslagen als het document <code>AGENTS.md</code> van de agent.",
+      "<strong>More options</strong> onder de instructies bevat <strong>Voice and manner</strong>: hoe de agent met mensen praat (kies een stijl zoals <strong>Brief and direct</strong> en pas de formulering aan) en de stem waarmee hij aan de telefoon praat. Zijn werkstijl staat in <code>personality.md</code>.",
+      "<strong>Its documents</strong> is de eigen documentruimte van de agent. Zet er achtergrondmateriaal in en hij leest het als hij werkt. Een document kan met een kleinere kring worden gedeeld dan de agent zelf.",
+      "Houd geheimen buiten instructies en documenten: iedereen die de documenten van de agent kan lezen, kan ze lezen."
+    ]
+  },
+  "access": {
+    "title": "Kies wat hij mag gebruiken",
+    "intro": "Open het tabblad <strong>Access</strong> van de agent. Elke schakelaar wordt opgeslagen zodra je erop drukt, en de schakelaar van een sectie zet de hele sectie aan of uit.",
+    "items": [
+      "<strong>Tools and apps</strong> — de eigen tools van Nessie, zoals webzoeken, documenten en tickets, en de apps die je team heeft gekoppeld.",
+      "<strong>Cloud browser</strong> — laat de agent websites gebruiken in de browser van het team. Een eigenaar of beheerder van de organisatie zet dit aan. Zie <browsers>agents met browsers</browsers>.",
+      "<strong>Email</strong> — geeft de agent een eigen e-mailadres.",
+      "<strong>Computers, apps and research</strong> — op welke computers hij mag werken kies je op het tabblad <strong>Agents</strong> van elke computer, welke gekoppelde apps op <strong>Agents with access</strong> van elke app, en onderzoek op de pagina van de onderzoeksdienst. Elke regel linkt ernaartoe."
+    ],
+    "check": "<strong>Check access</strong> legt in gewone taal uit waar de agent bij kan en waarom.",
+    "protected": "Cloud browser, project- en andere beschermde tools worden toegekend door een eigenaar of beheerder van de organisatie.",
+    "figureAlt": "Het tabblad Access van een agent, met schakelaars voor zijn tools en gekoppelde apps",
+    "figureCaption": "Access: elke schakelaar wordt opgeslagen zodra je erop drukt."
+  },
+  "email": {
+    "title": "Geef hem een e-mailadres",
+    "steps": [
+      "Ga op het tabblad <strong>Access</strong> van de agent naar <strong>Email</strong>.",
+      "Typ de <strong>Name before the @</strong>. Nessie meldt of die <strong>Available</strong> of <strong>Taken</strong> is.",
+      "Zet <strong>Can write emails for you to send</strong> aan als hij antwoorden mag voorbereiden. Jij kiest bij elk bericht <strong>Send</strong>.",
+      "Lees zijn mail via <strong>Activity</strong> → <strong>Open its mail</strong>, of <strong>Open inbox</strong>. Mail die naar <strong>Spam</strong> is verplaatst, wordt na zeven dagen verwijderd; met <strong>Restore to Inbox</strong> haal je een bericht terug."
+    ],
+    "note": "E-mail hangt af van hoe jouw Nessie is ingericht. Waar dat niet kan, staat op het tabblad <strong>Email is not available here yet.</strong>"
+  },
+  "phone": {
+    "title": "Zijn stem aan de telefoon",
+    "text": "<strong>Settings</strong> → <strong>Telephone voice</strong> bepaalt het model en de stem waarmee de agent tijdens een telefoongesprek praat. De telefoonnummers van het team zelf stel je in bij Clients; zie <crm>telefoonnummers en klantkanalen</crm>."
+  },
+  "model": {
+    "title": "Kies zijn model",
+    "steps": [
+      "Open het tabblad <strong>Settings</strong> van de agent en ga naar <strong>Model</strong>.",
+      "Kies onder <strong>How capable should it be?</strong> een niveau. Elk niveau toont ongeveer hoeveel antwoorden of langere taken een aantal credits oplevert; een capabeler niveau denkt harder en kost meer voor hetzelfde werk.",
+      "Open <strong>More options</strong> voor het exacte model, zijn <strong>Effort</strong> (hoe hard het model nadenkt) en <strong>Working context</strong>, waarmee de agent bij lange taken zelf kan bepalen wat hij onthoudt."
+    ],
+    "notes": [
+      "Welke modellen je organisatie aanbiedt, kies je in <strong>Admin</strong> → <strong>AI models</strong>. Een model dat je niet vindt, is daar niet aangezet.",
+      "Om een agent te laten draaien op een AI-abonnement dat je al betaalt, koppel je dat in <strong>Connected accounts</strong>. Een agent kan ook draaien op een model op je eigen computer; zie <computers>Nessie Computer</computers>.",
+      "Als het model van een agent niet meer beschikbaar is, staat dat op zijn tabblad About en start hij geen nieuw werk totdat je een ander kiest."
+    ]
+  },
+  "sharing": {
+    "title": "Wie hem kan gebruiken en wie hem kan wijzigen",
+    "items": [
+      "<strong>Private</strong> — alleen jij kunt de agent zien en berichten, en hij werkt alleen in jouw privégesprek met hem.",
+      "<strong>Shared</strong> — de agent kan werken in gedeelde kanalen. Wie die kanalen kan zien, kan hem vinden; wie er kan posten, kan hem aanspreken. Voeg hem toe aan een kanaal via <strong>Details</strong> → <strong>Agents</strong> van het kanaal.",
+      "Of een agent privé of gedeeld is, kies je bij het aanmaken en kan daarna niet meer worden gewijzigd."
+    ],
+    "ownershipIntro": "<strong>Settings</strong> → <strong>Ownership</strong> laat zien wie de agent beheert:",
+    "ownership": [
+      "<strong>Owned by you</strong> — jij, en eigenaren en beheerders van de organisatie, kunnen hem wijzigen.",
+      "<strong>Transfer ownership to team</strong> — iedereen die de agent via een kanaal kan bereiken, kan dan zijn instructies, model, tools en limieten bewerken. Hij staat dan als <strong>Team-owned</strong>.",
+      "<strong>Take ownership</strong> — maakt een agent van het team weer van jou, zodat alleen jij en eigenaren en beheerders van de organisatie hem kunnen bewerken."
+    ],
+    "store": "Om andere teams een kopie te geven, publiceer je hem in de <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). Publiceren maakt een kant-en-klare kopie: wie hem installeert, krijgt een zelfstandige eigen agent, en jouw agent en zijn toegang blijven van jou.",
+    "figureAlt": "Het tabblad Settings van een agent: zijn naam, korte beschrijving, modelniveau en telefoonstem",
+    "figureCaption": "Settings: wie hij is en waarop hij draait."
+  },
+  "memories": {
+    "title": "Wat hij onthoudt",
+    "intro": "Agents leren terwijl ze werken: hoe je aangesproken wilt worden, de stappen van een klus die goed ging, feiten over je werk. Het tabblad <strong>Memories</strong> toont wat een agent heeft geleerd.",
+    "items": [
+      "<strong>Yours</strong> bevat hoe je behandeld wilt worden en wat de agent met jou heeft geleerd. <strong>Shared with the team</strong> bevat wat hij voor iedereen bewaart.",
+      "Kies een herinnering om te zien waar die is geleerd. <strong>Correct</strong> slaat je correctie op als concept; tot dan blijft de versie die in gebruik is gewoon in gebruik. <strong>Forget</strong> verwijdert haar voor iedereen voor wie ze werd bewaard.",
+      "De schakelaar <strong>Keep memories for this agent</strong> stopt het leren. Bestaande herinneringen blijven leesbaar, zodat je ze nog kunt laten vergeten."
+    ],
+    "note": "Je ziet alleen herinneringen die zijn geleerd op plekken die je kunt openen. Herinneringen vereisen de geheugendienst, die een eigenaar van de organisatie koppelt.",
+    "figureAlt": "Het tabblad Memories van een agent, met een geopende herinnering naast de lijst",
+    "figureCaption": "Memories: lees, corrigeer of vergeet wat de agent heeft geleerd."
+  },
+  "specialists": {
+    "title": "Geef hem een team van specialisten",
+    "intro": "Een agent kan delen van een klus overdragen aan andere agents: een onderzoeker, een beoordelaar, een schrijver. Elke specialist is een gewone agent met een eigen model, eigen instructies en eigen toegang.",
+    "steps": [
+      "Open het tabblad <strong>Sub-agents</strong> van de coördinerende agent.",
+      "Kies <strong>Add specialist</strong> en selecteer de agent onder <strong>Choose an agent</strong>.",
+      "Zeg onder <strong>Responsibility</strong> wanneer deze specialist moet worden gevraagd, wat hij moet teruggeven en hoe de coördinator het controleert.",
+      "Kies <strong>Add specialist</strong>. Zet later <strong>Available for delegation</strong> uit om hem geen werk meer te geven, of <strong>Remove</strong> hem uit het team."
+    ],
+    "notes": [
+      "De Agent Designer kan het hele team samen met jou ontwerpen in zijn gesprek en toont het diagram voordat hij het opslaat.",
+      "Een coördinator leent nooit zijn eigen toegang uit. Elke specialist werkt met zijn eigen inrichting en de toegang van de persoon die het vroeg.",
+      "Voor één klus kan een agent ook een tijdelijke helper starten. Helpers staan onder <strong>Activity</strong> → <strong>Helpers it started</strong> en worden nooit aan het team toegevoegd.",
+      "Terwijl een klus loopt, selecteer je hem in het diagram om zijn vertakkingen te zien; met <strong>Stop job</strong> stop je hem."
+    ],
+    "figureAlt": "Een specialistenteam getekend als diagram: een coördinerende agent met een projectmanager, een onderzoeker en een beoordelaar",
+    "figureCaption": "Een team wordt als diagram getoond voordat het wordt opgeslagen."
+  },
+  "delete": {
+    "title": "Een agent verwijderen",
+    "text": "<strong>Settings</strong> → <strong>Delete this agent</strong> → <strong>Delete agent</strong>. Hij verdwijnt uit elk kanaal, zijn schema’s worden verwijderd en elke lopende uitvoering wordt geannuleerd. Zijn eerdere werk blijft in het dossier."
+  },
+  "words": {
+    "title": "Wat de woorden betekenen",
+    "items": [
+      "<strong>Provided by Nessie</strong> — een ingebouwde agent. Je kunt zijn pagina lezen, maar zijn inrichting verandert alleen als Nessie wordt bijgewerkt.",
+      "<strong>Private</strong> / <strong>Shared</strong> — wie de agent kan zien en gebruiken.",
+      "<strong>Owned by you</strong> / <strong>Team-owned</strong> — wie hem kan wijzigen.",
+      "<strong>Helper</strong> — een tijdelijke agent die een andere agent voor een deel van zijn werk heeft gestart.",
+      "<strong>Needs attention</strong> — op het tabblad About: iets belet de agent goed te werken, zoals een model dat niet meer wordt aangeboden of een schema dat is gestopt. Het linkt naar de oplossing."
+    ]
+  },
+  "good": {
+    "title": "Goed om te weten",
+    "items": [
+      "Een agent hoort bij één team. Andere teams in je organisatie zien hem, zijn gesprekken of zijn documenten nooit.",
+      "Niemand anders ziet je privéagents, ook eigenaren en beheerders van de organisatie niet.",
+      "Elke e-mail die een agent schrijft, wacht tot een mens op <strong>Send</strong> drukt.",
+      "Om met agents te praten, hun werk bij te sturen en te beantwoorden wat ze vragen, zie <conversations>werken met een agent</conversations>."
+    ]
+  }
+}

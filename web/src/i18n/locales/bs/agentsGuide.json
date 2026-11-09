@@ -1,0 +1,194 @@
+{
+  "intro": "Agent je kolega s vještačkom inteligencijom koji ima ime, upute, model i alate koje mu dozvolite. Vi odlučujete šta radi, šta smije koristiti i ko može raditi s njim. Zatim radi u vašim razgovorima, kanalima i projektima, a prije svega što zahtijeva osobu pita nekoga.",
+  "where": {
+    "title": "Gdje ga naći",
+    "items": [
+      "<strong>Admin</strong> u lijevoj traci → <strong>Agents</strong>. Lista ima tri kartice: <strong>Mine</strong>, <strong>Shared</strong> i <strong>Built-in</strong>.",
+      "<strong>New agent</strong> na vrhu te liste ili meni <strong>Create</strong> → <strong>Agent</strong> pokreće novog agenta.",
+      "Odaberite agenta s liste da otvorite njegovu stranicu. <strong>Open conversation</strong> na toj stranici otvara razgovor s njim."
+    ]
+  },
+  "kinds": {
+    "title": "Tri vrste agenata",
+    "items": [
+      "<strong>Vaš lični asistent.</strong> Svako ga ima. Njegov razgovor je privatan i u njemu radi s vašim ovlaštenjima: vašim dokumentima, nalozima i projektima.",
+      "<strong>Ugrađeni agenti.</strong> Označeni su s <strong>Provided by Nessie</strong> i isti su u svakom timu. Svaki ima privatan razgovor s vama, u njemu radi s vašim ovlaštenjima i mijenja se samo kad se Nessie ažurira.",
+      "<strong>Vaši vlastiti agenti.</strong> Oni koje pravi vaš tim. Privatni agent se prikazuje pod <strong>Mine</strong>, a dijeljeni pod <strong>Shared</strong>."
+    ],
+    "builtInIntro": "Ugrađeni agenti su:",
+    "builtIn": [
+      "<strong>Agent Designer</strong> — s vama osmišljava i postavlja agente i timove agenata.",
+      "<strong>Delivery Manager</strong> — vodi traženi ishod kroz planiranje, rad specijalista, provjeru i isporuku.",
+      "<strong>Project Manager</strong> — organizuje ploče projekata i odlučuje koji agenti rade na zadacima i kako.",
+      "<strong>Dashboard Designer</strong> — pravi kontrolne table od vaših podataka.",
+      "<strong>CFO</strong> — iz stvarnih evidencija obnavlja i vodi knjige firme, kao nacrte ili u cijelosti.",
+      "<strong>Wireframe Designer</strong> — uređuje klikabilne skice ekrana."
+    ]
+  },
+  "designer": {
+    "title": "Napravite agenta s Agent Designerom",
+    "intro": "Najbrži način je da opišete agenta i prepustite Agent Designeru da ga postavi.",
+    "steps": [
+      "Otvorite <strong>Admin</strong> → <strong>Agents</strong> → <strong>New agent</strong>. Kartica <strong>Create</strong> je otvorena.",
+      "U razgovoru opišite agenta svojim riječima: čemu služi, s kim radi i šta nikada ne smije raditi.",
+      "Agent Designer pita šta još treba znati i popunjava <strong>Draft</strong> pored razgovora: ime, ulogu, upute, model, pristup webu i ko ga može koristiti.",
+      "Bilo šta u nacrtu promijenite pomoću <strong>Edit details</strong> ili nastavite razgovor. <strong>Start over</strong> ga briše.",
+      "Pritisnite <strong>Create agent</strong>. Otvara se njegova stranica i spreman je za rad."
+    ],
+    "continue": "<strong>Continue in chat</strong> prebacuje razgovor u vaš vlastiti razgovor s Agent Designerom, s prenesenim nacrtom. Tamo može postaviti i više agenata koji rade zajedno te vam pokazati plan prije nego se bilo šta sačuva.",
+    "figureAlt": "New agent na kartici Create: razgovor s Agent Designerom s jedne strane i nacrt agenta s druge",
+    "figureCaption": "New agent → Create. Nacrt se popunjava dok opisujete agenta.",
+    "phoneAlt": "New agent na telefonu, s razgovorom s Agent Designerom"
+  },
+  "advanced": {
+    "title": "Sami podesite svaku opciju",
+    "steps": [
+      "Otvorite <strong>New agent</strong> i odaberite karticu <strong>Advanced</strong>.",
+      "Pod <strong>Identity</strong> unesite <strong>Name</strong> i <strong>Short description</strong>, koji se prikazuje pored imena.",
+      "Pod <strong>What it does</strong> napišite <strong>Instructions</strong>: čemu služi i kako treba pristupiti poslu.",
+      "Pod <strong>Model</strong> odaberite koliko sposoban treba biti.",
+      "Pod <strong>Access</strong> uključite <strong>Shared with the team</strong> za agenta kojeg vaš tim može koristiti u kanalima ili ga ostavite isključenim da ga koristite samo vi.",
+      "Pod <strong>Tools and apps</strong> isključite sve što ne smije koristiti, zatim pritisnite <strong>Create agent</strong>."
+    ],
+    "note": "Ugrađeni alati su uključeni dok ih ne isključite; povezane aplikacije i zaštićeni alati su isključeni."
+  },
+  "page": {
+    "title": "Stranica agenta",
+    "intro": "Sve o jednom agentu nalazi se na njegovoj stranici, u karticama. Ko upravlja agentom, uređuje direktno, a svaka promjena se sačuva čim se napravi; svi ostali vide iste kartice samo za čitanje.",
+    "items": [
+      "<strong>About</strong> — šta je, gdje radi, ko njime upravlja i šta traži pažnju.",
+      "<strong>Instructions</strong> — njegove upute, kako razgovara s ljudima, kontrolne liste i dokumenti.",
+      "<strong>Memories</strong> — šta je naučio; to možete ispraviti ili natjerati da zaboravi.",
+      "<strong>Skills</strong> — vještine koje usmjeravaju način njegovog rada.",
+      "<strong>Access</strong> — alati, aplikacije, preglednik i adresa e-pošte koje smije koristiti.",
+      "<strong>To-dos</strong> — kontrolne liste za višekratnu upotrebu koje obrađuje, kad su zadaci uključeni.",
+      "<strong>Sub-agents</strong> — specijalisti kojima može prepustiti posao.",
+      "<strong>Schedule</strong> — sve što ga budi samo od sebe. Pogledajte <automations>okidače i automatizacije</automations>.",
+      "<strong>Activity</strong> — njegovi razgovori, šta radi upravo sada, neuspjela izvršavanja i poštansko sanduče.",
+      "<strong>Settings</strong> — ime, model, telefonski glas, vlasništvo i brisanje."
+    ],
+    "header": "Na vrhu stranice <strong>Open conversation</strong> otvara razgovor s agentom, a <strong>Publish to the Agent Store</strong> nudi njegovu kopiju drugima. Kod agenta kojeg ne možete mijenjati, <strong>Create a copy you own</strong> pravi vašu vlastitu kopiju koju možete podešavati.",
+    "figureAlt": "Stranica agenta na kartici About, s nizom kartica od About do Settings",
+    "figureCaption": "Stranica agenta. Svaka kartica je jedan dio njegovog podešavanja."
+  },
+  "instructions": {
+    "title": "Recite mu šta da radi",
+    "items": [
+      "<strong>Instructions</strong> su mjesto odakle počinje svako izvršavanje. Recite čemu agent služi, kako treba raditi i kada treba pitati. Čuvaju se kao agentov dokument <code>AGENTS.md</code>.",
+      "<strong>More options</strong> ispod uputa sadrži <strong>Voice and manner</strong>: kako agent razgovara s ljudima (odaberite stil poput <strong>Brief and direct</strong>, pa uredite formulaciju) i glas kojim govori u pozivu. Njegov stil rada čuva se u <code>personality.md</code>.",
+      "<strong>Its documents</strong> je agentov vlastiti prostor za dokumente. Stavite tamo referentni materijal i čitat će ga dok radi. Dokument se može dijeliti uže nego sâm agent.",
+      "Tajne ne stavljajte u upute i dokumente: svako ko može čitati agentove dokumente može ih pročitati."
+    ]
+  },
+  "access": {
+    "title": "Odaberite šta smije koristiti",
+    "intro": "Otvorite karticu <strong>Access</strong> agenta. Svaki prekidač se sačuva čim ga pritisnete, a prekidač same sekcije uključuje ili isključuje cijelu sekciju.",
+    "items": [
+      "<strong>Tools and apps</strong> — Nessieovi vlastiti alati, poput web pretrage, dokumenata i zadataka, te aplikacije koje je vaš tim povezao.",
+      "<strong>Cloud browser</strong> — omogućava agentu da koristi web stranice u timskom pregledniku. Uključuje ga vlasnik ili administrator organizacije. Pogledajte <browsers>agente s preglednicima</browsers>.",
+      "<strong>Email</strong> — daje agentu vlastitu adresu e-pošte.",
+      "<strong>Computers, apps and research</strong> — na kojim računarima smije raditi bira se na kartici <strong>Agents</strong> svakog računara, koje povezane aplikacije na <strong>Agents with access</strong> svake aplikacije, a istraživanje na stranici usluge istraživanja. Svaka stavka vodi tamo."
+    ],
+    "check": "<strong>Check access</strong> običnim riječima objašnjava do čega agent može doći i zašto.",
+    "protected": "Cloud browser, projekte i druge zaštićene alate odobrava vlasnik ili administrator organizacije.",
+    "figureAlt": "Kartica Access agenta, s prekidačima za njegove alate i povezane aplikacije",
+    "figureCaption": "Access: svaki prekidač se sačuva čim ga pritisnete."
+  },
+  "email": {
+    "title": "Dajte mu adresu e-pošte",
+    "steps": [
+      "Na kartici <strong>Access</strong> agenta idite na <strong>Email</strong>.",
+      "Upišite <strong>Name before the @</strong>. Nessie kaže je li <strong>Available</strong> ili <strong>Taken</strong>.",
+      "Uključite <strong>Can write emails for you to send</strong> ako treba pripremati odgovore. Vi pritisnete <strong>Send</strong> za svaki.",
+      "Njegovu poštu čitajte iz <strong>Activity</strong> → <strong>Open its mail</strong> ili <strong>Open inbox</strong>. Pošta premještena u <strong>Spam</strong> briše se nakon sedam dana; <strong>Restore to Inbox</strong> vraća poruku."
+    ],
+    "note": "E-pošta zavisi od toga kako je vaš Nessie postavljen. Gdje je nema, kartica kaže <strong>Email is not available here yet.</strong>"
+  },
+  "phone": {
+    "title": "Njegov glas na telefonu",
+    "text": "<strong>Settings</strong> → <strong>Telephone voice</strong> bira model i glas kojim agent govori u telefonskom pozivu. Sami telefonski brojevi tima postavljaju se u Clients; pogledajte <crm>telefonske brojeve i kanale za klijente</crm>."
+  },
+  "model": {
+    "title": "Odaberite njegov model",
+    "steps": [
+      "Otvorite karticu <strong>Settings</strong> agenta i idite na <strong>Model</strong>.",
+      "Pod <strong>How capable should it be?</strong> odaberite nivo. Svaki otprilike pokazuje koliko odgovora ili dužih zadataka se dobije za određeni broj kredita; sposobniji nivo razmišlja temeljitije i košta više za isti posao.",
+      "Otvorite <strong>More options</strong> za tačan model, njegov <strong>Effort</strong> (koliko se model trudi razmišljati) i <strong>Working context</strong>, koji može dopustiti agentu da sâm odlučuje šta će zadržati na umu u dugim zadacima."
+    ],
+    "notes": [
+      "Koje modele nudi vaša organizacija bira se u <strong>Admin</strong> → <strong>AI models</strong>. Model koji ne možete naći nije tamo uključen.",
+      "Da bi agent radio na AI planu koji već plaćate, povežite ga u <strong>Connected accounts</strong>. Agent može raditi i na modelu na vašem vlastitom računaru; pogledajte <computers>Nessie Computer</computers>.",
+      "Ako agentov model više nije dostupan, kartica About to kaže, a agent ne počinje novi posao dok ne odaberete drugi."
+    ]
+  },
+  "sharing": {
+    "title": "Ko ga može koristiti i ko ga može mijenjati",
+    "items": [
+      "<strong>Private</strong> — samo vi možete vidjeti agenta i pisati mu, a on radi samo u vašem privatnom razgovoru s njim.",
+      "<strong>Shared</strong> — agent može raditi u zajedničkim kanalima. Ljudi koji vide te kanale mogu ga naći; ljudi koji tamo mogu pisati mogu mu se obratiti. Dodajte ga u kanal iz <strong>Details</strong> → <strong>Agents</strong> tog kanala.",
+      "Je li agent privatan ili dijeljeni bira se pri pravljenju i poslije se ne može mijenjati."
+    ],
+    "ownershipIntro": "<strong>Settings</strong> → <strong>Ownership</strong> kaže ko upravlja agentom:",
+    "ownership": [
+      "<strong>Owned by you</strong> — vi, kao i vlasnici i administratori organizacije, možete ga mijenjati.",
+      "<strong>Transfer ownership to team</strong> — tada svako ko do agenta dolazi preko kanala može uređivati njegove upute, model, alate i ograničenja. Prikazuje se kao <strong>Team-owned</strong>.",
+      "<strong>Take ownership</strong> — timskog agenta ponovo čini vašim, tako da ga samo vi te vlasnici i administratori organizacije možete uređivati."
+    ],
+    "store": "Da drugim timovima date kopiju, objavite je u <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). Objavljivanje pravi pripremljenu kopiju: ko je instalira dobija samostalnog vlastitog agenta, a vaš agent i njegov pristup ostaju vaši.",
+    "figureAlt": "Kartica Settings agenta: ime, kratak opis, nivo modela i telefonski glas",
+    "figureCaption": "Settings: ko je on i šta ga pokreće."
+  },
+  "memories": {
+    "title": "Šta pamti",
+    "intro": "Agenti uče dok rade: kako volite da im se obraća, korake posla koji su dobro obavili, činjenice o vašem poslu. Kartica <strong>Memories</strong> prikazuje šta je agent naučio.",
+    "items": [
+      "<strong>Yours</strong> sadrži kako volite da se prema vama odnosi i šta je agent naučio s vama. <strong>Shared with the team</strong> sadrži ono što čuva za sve.",
+      "Odaberite sjećanje da vidite gdje je naučeno. <strong>Correct</strong> sprema vašu ispravku kao nacrt, a verzija u upotrebi ostaje u upotrebi do tada. <strong>Forget</strong> ga uklanja za sve za koje je čuvano.",
+      "Prekidač <strong>Keep memories for this agent</strong> zaustavlja učenje. Postojeća sjećanja ostaju čitljiva, pa ih i dalje možete natjerati da se zaborave."
+    ],
+    "note": "Vidite samo sjećanja naučena na mjestima koja možete otvoriti. Sjećanja traže uslugu pamćenja, koju povezuje vlasnik organizacije.",
+    "figureAlt": "Kartica Memories agenta, s otvorenim sjećanjem pored liste",
+    "figureCaption": "Memories: pročitajte, ispravite ili zaboravite ono što je agent naučio."
+  },
+  "specialists": {
+    "title": "Dajte mu tim specijalista",
+    "intro": "Agent može dijelove posla prepustiti drugim agentima: istraživaču, recenzentu, piscu. Svaki specijalista je običan agent s vlastitim modelom, uputama i pristupom.",
+    "steps": [
+      "Otvorite karticu <strong>Sub-agents</strong> agenta koordinatora.",
+      "Pritisnite <strong>Add specialist</strong> i pod <strong>Choose an agent</strong> odaberite agenta.",
+      "Pod <strong>Responsibility</strong> recite kada treba pitati tog specijalistu, šta treba vratiti i kako koordinator to provjerava.",
+      "Pritisnite <strong>Add specialist</strong>. Kasnije isključite <strong>Available for delegation</strong> da mu prestanete davati posao ili ga uklonite iz tima pomoću <strong>Remove</strong>."
+    ],
+    "notes": [
+      "Agent Designer može s vama u svom razgovoru osmisliti cijeli tim i prikazuje dijagram prije nego ga sačuva.",
+      "Koordinator nikada ne posuđuje vlastiti pristup. Svaki specijalista radi sa svojim podešavanjem i pristupom osobe koja je tražila posao.",
+      "Za jedan posao agent može pokrenuti i privremenog pomoćnika. Pomoćnici se prikazuju pod <strong>Activity</strong> → <strong>Helpers it started</strong> i nikada se ne spremaju u tim.",
+      "Dok se posao izvršava, odaberite ga na dijagramu da vidite njegove grane; <strong>Stop job</strong> ga zaustavlja."
+    ],
+    "figureAlt": "Tim specijalista nacrtan kao dijagram: agent koordinator s voditeljem projekta, istraživačem i recenzentom",
+    "figureCaption": "Tim se prikazuje kao dijagram prije nego se sačuva."
+  },
+  "delete": {
+    "title": "Obrišite agenta",
+    "text": "<strong>Settings</strong> → <strong>Delete this agent</strong> → <strong>Delete agent</strong>. Uklanja se iz svih kanala, njegovi rasporedi se brišu, a svako izvršavanje u toku se otkazuje. Njegov raniji rad ostaje u evidenciji."
+  },
+  "words": {
+    "title": "Šta riječi znače",
+    "items": [
+      "<strong>Provided by Nessie</strong> — ugrađeni agent. Možete čitati njegovu stranicu, ali se njegovo podešavanje mijenja samo kad se Nessie ažurira.",
+      "<strong>Private</strong> / <strong>Shared</strong> — ko može vidjeti i koristiti agenta.",
+      "<strong>Owned by you</strong> / <strong>Team-owned</strong> — ko ga može mijenjati.",
+      "<strong>Helper</strong> — privremeni agent koji je drugi agent pokrenuo za dio svog posla.",
+      "<strong>Needs attention</strong> — na kartici About: nešto sprečava agenta da radi kako treba, na primjer model koji se više ne nudi ili raspored koji je stao. Vodi do rješenja."
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Agent pripada jednom timu. Drugi timovi u vašoj organizaciji nikada ne vide njega, njegove razgovore ni dokumente.",
+      "Vaše privatne agente niko drugi ne vidi, uključujući vlasnike i administratore organizacije.",
+      "Svaka e-poruka koju agent napiše čeka da osoba pritisne <strong>Send</strong>.",
+      "O razgovoru s agentima, usmjeravanju njihovog rada i odgovaranju na njihova pitanja pogledajte <conversations>rad s agentom</conversations>."
+    ]
+  }
+}

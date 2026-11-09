@@ -1,0 +1,85 @@
+{
+  "intro": "Liipaisin herättää agentin ilman, että kukaan pyytää: joka arkipäivä yhdeksältä, viidentoista minuutin välein, kun sähköposti saapuu, kun tehtävä siirtyy sarakkeeseen tai dokumentti tallennetaan. Agentti tekee työn, julkaisee löytämänsä valitsemaasi paikkaan ja pysyy hiljaa, kun mitään uutta ei ole.",
+  "where": {
+    "title": "Mistä sen löytää",
+    "items": [
+      "<strong>Ask in the conversation.</strong> Kerro agentille, mitä tehdä ja milloin — ”joka maanantai kello 8:00 tee yhteenveto viime viikon tehtävistä” — ja se tallentaa aikataulun itse.",
+      "Agentin sivu → <strong>Schedule</strong> → <strong>New trigger</strong>: kaikki, mikä herättää tämän agentin.",
+      "<strong>Admin</strong> → <strong>Automations</strong> → <strong>Schedules and triggers</strong>: kaikki tiimin liipaisimet, suodattimina agentti, projekti, tyyppi ja tila.",
+      "<strong>Personal Assistant</strong> -keskustelusi → <strong>Triggers</strong>: liipaisimet, jotka asetit omalle avustajallesi. Vain sinä näet ne.",
+      "Projektitaulun sarakeasetukset, dokumenttikansio ja postilaatikon sähköpostiasetukset tarjoavat sinne kuuluvat liipaisimet: tehtävän muutos, dokumentin muutos ja saapunut sähköposti."
+    ]
+  },
+  "before": {
+    "title": "Ennen aloittamista",
+    "items": [
+      "Jaetun agentin liipaisimen asettaa ja muuttaa organisaation omistaja tai ylläpitäjä. Kuka tahansa voi pyytää agenttia keskustelussa ajastamaan jotain itselleen.",
+      "Agentin täytyy jo olla kanavalla, jolle liipaisin julkaisee. Tehtävä- ja dokumenttiliipaisimet julkaisevat julkiselle projektikanavalle, joten jokainen, joka voi lukea työn, voi lukea myös agentin ketjun siitä."
+    ]
+  },
+  "types": {
+    "title": "Mikä voi herättää agentin",
+    "items": [
+      "<strong>Schedule</strong> — kerran tiettynä aikana tai toistuvalla aikataululla, kuten <strong>Weekdays 9:00</strong>, valitsemassasi aikavyöhykkeessä.",
+      "<strong>Interval</strong> — tietyin minuuttivälein, valitsemastasi ensimmäisestä ajosta alkaen, halutessasi kunnes <strong>Stop after</strong> -aika tulee.",
+      "<strong>Event</strong> — kun Nessiessä tapahtuu jotain, kuten tehtävän tila muuttuu, työnkulku päättyy, tiimin Facebook-sivulle tai Instagram-tilille tulee uusi kommentti tai vastaanottajat avaavat uutiskirjeen.",
+      "<strong>Webhook</strong> — kun toinen palvelu kutsuu Nessietä tämän liipaisimen omalla avaimella.",
+      "<strong>Ticket change</strong> — kun ihminen siirtää tehtävän työn aloittavaan sarakkeeseen. Jokainen tehtävä saa oman työketjunsa.",
+      "<strong>Document change</strong> — kun ihminen tallentaa projektin dokumentin, jota agentti seuraa. Se tarkistaa muutoksen ketjussa.",
+      "<strong>Email received</strong> — kun postilaatikkoon saapuu sähköposti: <strong>Review email</strong>, <strong>Prepare a reply</strong> tai <strong>Reply automatically</strong>.",
+      "<strong>Manual</strong> — vain kun joku painaa <strong>Run now</strong>."
+    ]
+  },
+  "schedule": {
+    "title": "Aseta agentti aikataululle",
+    "steps": [
+      "Avaa agentin sivu → <strong>Schedule</strong> → <strong>New trigger</strong>.",
+      "Anna sille <strong>Trigger name</strong>, esimerkiksi ”Aamun toimitustarkistus”, ja valitse kohdasta <strong>Trigger type</strong> <strong>Schedule</strong>.",
+      "Tarkista <strong>Agent</strong> ja valitse <strong>Channel</strong>, jolle se julkaisee.",
+      "Valitse kohdassa <strong>Schedule mode</strong> <strong>One-off</strong> ja aika kohdasta <strong>Run at</strong> tai toistuvaa aikataulua varten <strong>Cron</strong>.",
+      "Valitse toistuvaa aikataulua varten kohdasta <strong>Repeats</strong> yksi — <strong>Hourly</strong>, <strong>Daily 9:00</strong>, <strong>Weekdays 9:00</strong>, <strong>Weekly Mon 9:00</strong> tai <strong>Monthly 1st 9:00</strong> — ja tarkista <strong>Timezone</strong>. <strong>Advanced</strong> hyväksyy minkä tahansa muun ajoituksen. Valintojen alla oleva rivi kertoo, milloin se ajetaan.",
+      "Tarkistukselle, joka yleensä ei löydä mitään, kytke päälle <strong>Roll quiet runs into one status message</strong>: ajo, jossa ei ole mitään uutta, muokkaa viimeisintä viestiään eikä lisää uutta.",
+      "Paina <strong>Create trigger</strong>."
+    ],
+    "instructions": "Joka kerta herätessään agentti toimii omien ohjeidensa mukaan. Kirjoita niihin, mitä ajastetun ajon pitäisi tehdä, tai pyydä agenttia keskustelussa, jolloin tehtävä tallennetaan aikataulun kanssa.",
+    "figureAlt": "Liipaisimen luominen: Cron-aikataulu, joka toistuu arkisin kello 9:00 aikavyöhykkeessä Europe/London",
+    "figureCaption": "Aikataulu: milloin se toistuu, missä aikavyöhykkeessä ja pysyvätkö hiljaiset ajot hiljaisina."
+  },
+  "chat": {
+    "title": "Ajasta keskustelusta",
+    "items": [
+      "Pyydä mitä tahansa agenttia tekemään jotain myöhemmin tai toistuvasti. Se kysyy aikavyöhykettäsi, jos ei tiedä sitä.",
+      "Pyydä sitä lähettämään täsmällinen viesti tiettynä aikana — muistutus, viesti tiimille — ja se tallentaa viestin sanasta sanaan.",
+      "Kysy ”mitä olet ajastanut?” nähdäksesi ne ja pyydä peruuttamaan yksi pysäyttääksesi sen. Ne näkyvät myös sen liipaisimissa."
+    ]
+  },
+  "manage": {
+    "title": "Aja, keskeytä tai korjaa liipaisin",
+    "items": [
+      "<strong>Run now</strong> käynnistää sen heti; ajo näkyy kohdassa <strong>Recent deliveries</strong>.",
+      "<strong>Pause</strong> pysäyttää sen, kunnes painat <strong>Resume</strong>. <strong>Edit</strong> muuttaa sitä.",
+      "<strong>Delete trigger</strong> poistaa sen pysyvästi. Liipaisinta, joka on jo ajettu, ei voi poistaa; keskeytä se sen sijaan.",
+      "Kun aikataulu pysähtyy itsestään, sen sivu kertoo miksi ja mitä tehdä. <strong>Reauthorise</strong> käynnistää sen uudelleen sinuna, kun olet korjannut syyn."
+    ]
+  },
+  "words": {
+    "title": "Mitä sanat tarkoittavat",
+    "items": [
+      "<strong>Active</strong> — se ajetaan seuraavalla ajallaan tai tapahtumalla.",
+      "<strong>Paused</strong> — joku keskeytti sen tai se ohitti <strong>Stop after</strong> -aikansa.",
+      "<strong>Error</strong> — sen viimeisin ajo epäonnistui; sivu kertoo miksi.",
+      "<strong>Needs reauthorisation</strong> — se ei enää pysty todistamaan, kenenä se toimii, esimerkiksi kirjautumisen muututtua. Valtuuta se uudelleen jatkaaksesi."
+    ]
+  },
+  "good": {
+    "title": "Hyvä tietää",
+    "items": [
+      "Aikataulu ajetaan sen asettaneena henkilönä hänen oikeuksillaan. Jos hän poistuu organisaatiosta, tiimistä tai kanavalta, se pysähtyy ja kertoo siitä.",
+      "Ajastettu ajo raportoi poikkeuksista. Kun mitään uutta ei ole, agentti voi päättää ilman julkaisua.",
+      "Personal Assistantisi liipaisimet ovat vain sinun ja julkaisevat vain omaan keskusteluusi sen kanssa.",
+      "Sisäänrakennetuilla agenteilla ei ole omia liipaisimia; pyydä sen sijaan Personal Assistantiasi tai jotakin omaa agenttiasi.",
+      "Työnkulut ja eräajot ovat liipaisimien vieressä kohdassa <strong>Admin</strong> → <strong>Automations</strong>.",
+      "Keskusteluista, hyväksynnöistä ja ajon pysäyttämisestä katso <conversations>työskentely agentin kanssa</conversations>."
+    ]
+  }
+}

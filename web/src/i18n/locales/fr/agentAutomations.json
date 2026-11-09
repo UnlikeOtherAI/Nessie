@@ -1,0 +1,85 @@
+{
+  "intro": "Un déclencheur réveille un agent sans que personne le demande : chaque jour de semaine à neuf heures, toutes les quinze minutes, à l’arrivée d’un e-mail, quand un ticket passe dans une colonne ou qu’un document est enregistré. L’agent fait le travail, publie ce qu’il a trouvé à l’endroit que vous avez choisi, et reste silencieux quand il n’y a rien de neuf.",
+  "where": {
+    "title": "Où le trouver",
+    "items": [
+      "<strong>Demandez dans la conversation.</strong> Dites à un agent quoi faire et quand — « chaque lundi à 8 h 00, résume les tickets de la semaine dernière » — et il enregistre lui-même la planification.",
+      "La page d’un agent → <strong>Calendrier</strong> → <strong>Nouveau déclencheur</strong> : tout ce qui réveille cet agent.",
+      "<strong>Administration</strong> → <strong>Automatisations</strong> → <strong>Planifications et déclencheurs</strong> : tous les déclencheurs de l’équipe, avec des filtres par agent, projet, type et état.",
+      "Votre conversation <strong>Assistant personnel</strong> → <strong>Déclencheurs</strong> : les déclencheurs que vous configurez pour votre propre assistant. Vous seul les voyez.",
+      "Les réglages de colonne d’un tableau de projet, un dossier de documents et les réglages e-mail d’une boîte mail proposent les déclencheurs qui s’y rattachent : modification de ticket, modification de document et e-mail reçu."
+    ]
+  },
+  "before": {
+    "title": "Avant de commencer",
+    "items": [
+      "Un déclencheur sur un agent partagé est configuré et modifié par un propriétaire ou un administrateur de l’organisation. Chacun peut demander à un agent, en conversation, de planifier quelque chose pour lui.",
+      "L’agent doit déjà être dans le canal où un déclencheur publie. Les déclencheurs de tickets et de documents publient dans un canal de projet public, de sorte que toute personne qui peut lire le travail peut lire le fil de l’agent à ce sujet."
+    ]
+  },
+  "types": {
+    "title": "Ce qui peut réveiller un agent",
+    "items": [
+      "<strong>Planification</strong> — une fois à une heure précise, ou selon un rythme répété comme <strong>En semaine à 9 h</strong>, dans le fuseau horaire de votre choix.",
+      "<strong>Intervalle</strong> — toutes les tant de minutes, à partir d’une première exécution que vous choisissez, éventuellement jusqu’à une heure <strong>Arrêter après</strong>.",
+      "<strong>Événement</strong> — quand il se passe quelque chose dans Nessie, comme le changement d’état d’une tâche, la fin d’un workflow, un nouveau commentaire sur la page Facebook ou le compte Instagram de l’équipe, ou des destinataires qui ouvrent une newsletter.",
+      "<strong>Webhook</strong> — quand un autre service appelle Nessie avec la clé propre à ce déclencheur.",
+      "<strong>Modification de ticket</strong> — quand une personne déplace un ticket dans une colonne de démarrage. Chaque ticket a son propre fil de travail.",
+      "<strong>Modification de document</strong> — après qu’une personne a enregistré un document de projet que l’agent surveille. Il examine la modification dans un fil.",
+      "<strong>E-mail reçu</strong> — quand un message arrive dans une boîte mail : <strong>Examiner l’e-mail</strong>, <strong>Préparer une réponse</strong> ou <strong>Répondre automatiquement</strong>.",
+      "<strong>Manuel</strong> — seulement quand quelqu’un appuie sur <strong>Exécuter maintenant</strong>."
+    ]
+  },
+  "schedule": {
+    "title": "Mettre un agent sur un planning",
+    "steps": [
+      "Ouvrez la page de l’agent → <strong>Calendrier</strong> → <strong>Nouveau déclencheur</strong>.",
+      "Donnez-lui un <strong>Nom du déclencheur</strong>, par exemple « Contrôle des livraisons du matin », et sous <strong>Type de déclencheur</strong> choisissez <strong>Planification</strong>.",
+      "Vérifiez l’<strong>Agent</strong> et choisissez le <strong>Canal</strong> où il publie.",
+      "Sous <strong>Mode de planification</strong>, choisissez <strong>Une seule fois</strong> et une heure sous <strong>Exécuter le</strong>, ou <strong>Cron</strong> pour une planification répétée.",
+      "Pour une planification répétée, choisissez un rythme sous <strong>Répétitions</strong> — <strong>Toutes les heures</strong>, <strong>Chaque jour à 9 h</strong>, <strong>En semaine à 9 h</strong>, <strong>Chaque lundi à 9 h</strong> ou <strong>Le 1er du mois à 9 h</strong> — et vérifiez le <strong>Fuseau horaire</strong>. <strong>Avancé</strong> accepte tout autre horaire. La ligne sous les choix indique quand il s’exécute.",
+      "Pour un contrôle qui ne trouve généralement rien, activez <strong>Regrouper les exécutions silencieuses dans un seul message d’état</strong> : une exécution sans nouveauté modifie son dernier message au lieu d’en ajouter un.",
+      "Appuyez sur <strong>Créer le déclencheur</strong>."
+    ],
+    "instructions": "À chaque réveil, l’agent travaille à partir de ses propres instructions. Dites-y ce que doit faire une exécution planifiée, ou demandez-le à l’agent en conversation, ce qui enregistre la tâche avec sa planification.",
+    "figureAlt": "Création d’un déclencheur : une planification Cron répétée en semaine à 9 h 00 dans le fuseau horaire Europe/London",
+    "figureCaption": "Une planification : quand elle se répète, dans quel fuseau horaire, et si les exécutions silencieuses restent silencieuses."
+  },
+  "chat": {
+    "title": "Planifier depuis une conversation",
+    "items": [
+      "Demandez à n’importe quel agent de faire quelque chose plus tard ou de façon répétée. Il demande votre fuseau horaire s’il ne le connaît pas.",
+      "Demandez-lui d’envoyer un message exact à une heure précise — un rappel, une note à l’équipe — et il l’enregistre mot pour mot.",
+      "Demandez « qu’as-tu planifié ? » pour les lister, et demandez-lui d’en annuler une pour l’arrêter. Elles apparaissent aussi dans ses déclencheurs."
+    ]
+  },
+  "manage": {
+    "title": "Exécuter, mettre en pause ou réparer un déclencheur",
+    "items": [
+      "<strong>Exécuter maintenant</strong> le lance aussitôt ; l’exécution apparaît sous <strong>Livraisons récentes</strong>.",
+      "<strong>Mettre en pause</strong> l’arrête jusqu’à ce que vous appuyiez sur <strong>Reprendre</strong>. <strong>Modifier</strong> le change.",
+      "<strong>Supprimer le déclencheur</strong> le retire définitivement. Un déclencheur qui s’est déjà exécuté ne peut pas être supprimé ; mettez-le plutôt en pause.",
+      "Quand une planification s’arrête d’elle-même, sa page dit pourquoi et quoi faire. <strong>Réautoriser</strong> la relance en votre nom une fois la cause corrigée."
+    ]
+  },
+  "words": {
+    "title": "Le sens des mots",
+    "items": [
+      "<strong>Actif</strong> — il s’exécutera à sa prochaine heure ou au prochain événement.",
+      "<strong>En pause</strong> — quelqu’un l’a mis en pause, ou il a dépassé son heure <strong>Arrêter après</strong>.",
+      "<strong>Erreur</strong> — sa dernière exécution a échoué ; la page dit pourquoi.",
+      "<strong>Nouvelle autorisation requise</strong> — il ne peut plus prouver au nom de qui il s’exécute, par exemple après un changement de connexion. Réautorisez-le pour qu’il reprenne."
+    ]
+  },
+  "good": {
+    "title": "Bon à savoir",
+    "items": [
+      "Une planification s’exécute au nom de la personne qui l’a configurée, avec ses accès. Si cette personne quitte l’organisation, l’équipe ou le canal, elle s’arrête et le dit.",
+      "Une exécution planifiée ne rapporte que les exceptions. Quand il n’y a rien de neuf, l’agent peut terminer sans rien publier.",
+      "Les déclencheurs de votre assistant personnel sont à vous seul et ne publient que dans votre propre conversation avec lui.",
+      "Les agents intégrés n’ont pas de déclencheurs propres ; passez plutôt par votre assistant personnel ou l’un de vos agents.",
+      "Les workflows et les tâches par lot se trouvent à côté des déclencheurs dans <strong>Administration</strong> → <strong>Automatisations</strong>.",
+      "Pour les conversations, les approbations et l’arrêt d’une exécution, voir <conversations>travailler avec un agent</conversations>."
+    ]
+  }
+}

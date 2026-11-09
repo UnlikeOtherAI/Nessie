@@ -1,0 +1,110 @@
+{
+  "intro": "Z agentem pracujesz tak jak ze współpracownikiem: prosisz o coś w rozmowie albo na kanale, on wykonuje pracę i tam odpowiada. Gdy pracuje, możesz patrzeć, dodać coś, co powinien wiedzieć, albo go zatrzymać. Gdy potrzebuje decyzji, pyta cię na karcie.",
+  "where": {
+    "title": "Gdzie to znaleźć",
+    "items": [
+      "<strong>Personal Assistant</strong> w lewym menu to rozmowa z twoim własnym asystentem.",
+      "Każdy agent, z którym rozmawiasz, ma swoje rozmowy pod nazwą w menu. <strong>New conversation</strong> zaczyna kolejną.",
+      "Na stronie agenta: <strong>Open conversation</strong>.",
+      "Na kanale wpisz <strong>@</strong> i nazwę agenta."
+    ]
+  },
+  "start": {
+    "title": "Rozpocznij rozmowę",
+    "steps": [
+      "Otwórz agenta z menu albo wybierz <strong>Open conversation</strong> na jego stronie.",
+      "Wybierz wcześniejszą rozmowę albo <strong>New conversation</strong>. Każda rozmowa ma własny kontekst, więc nowy temat najlepiej zacząć od nowa.",
+      "Napisz, czego potrzebujesz, tak jak do współpracownika, i dołącz pliki, jeśli pomogą. <strong>Try asking</strong> podpowiada kilka pomysłów w pustej rozmowie.",
+      "Agent odpowiada w rozmowie. Jego status widać na liście obok każdej rozmowy."
+    ]
+  },
+  "channels": {
+    "title": "Agenci na kanale",
+    "items": [
+      "Dodaj udostępnionego agenta do kanału w <strong>Details</strong> → <strong>Agents</strong> tego kanału. Agenci prywatni pracują tylko w prywatnej rozmowie swojego właściciela.",
+      "Wspomnij agenta przez <strong>@</strong>, żeby o coś go zapytać. Na kanale z innymi osobami odpowiada w wątku pod twoją wiadomością, żeby główny czat pozostał czytelny; w rozmowie tylko z tobą odpowiada na głównym czacie.",
+      "Gdy pracuje na podstawie wiadomości, ta wiadomość ma reakcję 👀.",
+      "Bez wzmianki Jev, model decyzyjny Nessie, ocenia, czy wiadomość w ogóle wymaga agenta. <strong>Details</strong> → <strong>How agents respond</strong> ustawia te wybory dla kanału: jakich reakcji agenci mogą używać i które decyzje prowadzą do dalszej pracy."
+    ]
+  },
+  "watch": {
+    "title": "Patrz, jak pracuje",
+    "text": "Gdy agent pracuje, bąbelek na końcu rozmowy pokazuje jego nazwę i ostatnią myśl. Wybierz go, żeby otworzyć tok rozumowania: każdy dotychczasowy krok, narzędzie i wynik. Strona agenta pokazuje to samo w <strong>Activity</strong> → <strong>Right now</strong>.",
+    "figureAlt": "Dwóch agentów przy pracy: każdy bąbelek pokazuje nazwę agenta, jego ostatnią myśl oraz przyciski pauzy i zatrzymania",
+    "figureCaption": "Bąbelek pracującego agenta, z pauzą i zatrzymaniem."
+  },
+  "steer": {
+    "title": "Zmień kierunek w trakcie pracy",
+    "steps": [
+      "Pisz w rozmowie, gdy agent jeszcze pracuje. Pole wiadomości mówi <strong>it reads this at its next step</strong>.",
+      "Wyślij. Agent odbiera twoją wiadomość przed następnym krokiem i dostosowuje się, bez zaczynania od nowa.",
+      "Żeby powiedzieć coś tylko agentowi, napisz w jego toku rozumowania. Ta wiadomość jest <strong>kept in its thought process</strong>, zamiast trafić do rozmowy, a ty widzisz, gdzie agent ją przeczytał."
+    ],
+    "notes": [
+      "Gdy agent nie może przyjąć wiadomości w trakcie uruchomienia, pole mówi zamiast tego <strong>it will see this after it finishes</strong>.",
+      "Jeśli uruchomienie zakończy się, zanim przeczytał wiadomość z toku rozumowania, wiadomość dostaje oznaczenie <strong>didn’t read this</strong>. Wyślij ją ponownie, jeśli nadal jest ważna."
+    ]
+  },
+  "stop": {
+    "title": "Zatrzymaj uruchomienie",
+    "steps": [
+      "Naciśnij przycisk zatrzymania na bąbelku agenta w rozmowie lub wątku odpowiedzi albo na jego statusie na stronie agenta. Bąbelek ma też przycisk pauzy.",
+      "Pokazuje <strong>Stopping…</strong>, gdy agent kończy bieżący krok. Zatrzymuje się w bezpiecznym miejscu, nie w połowie działania.",
+      "To, co już zrobił, zostaje w rozmowie. Gdy komunikat o zatrzymanym lub wstrzymanym uruchomieniu oferuje <strong>Continue</strong>, agent podejmuje pracę tam, gdzie przerwał."
+    ],
+    "document": "Gdy agent pisze dokument na żywo, dokument ma własny przycisk <strong>Stop</strong>: <strong>Stop — nothing is saved</strong>. <strong>Hide</strong> pozwala mu pisać dalej w tle."
+  },
+  "approvals": {
+    "title": "Odpowiadaj na jego pytania",
+    "intro": "Przed działaniem, które wymaga człowieka, agent zatrzymuje się i wstawia kartę do rozmowy, w której pracuje. Karta mówi, co chce zrobić i dlaczego.",
+    "steps": [
+      "Przeczytaj kartę. <strong>Show the details</strong> otwiera cały e-mail, komentarz lub zmianę, którą chce wprowadzić.",
+      "Naciśnij <strong>Approve</strong>, a przy e-mailu <strong>Send</strong>, żeby pozwolić mu działać. Agent kontynuuje od miejsca, w którym przerwał.",
+      "Naciśnij <strong>Cancel</strong>, żeby odmówić. Agent nie wykona tego działania."
+    ],
+    "notes": [
+      "Na każdą kartę odpowiada się raz. Karta, na którą nikt nie odpowie, wygasa i nic się nie dzieje.",
+      "Niektóre karty oferują więcej niż jedną odpowiedź. Propozycja Agent Designer ma na przykład <strong>Accept</strong>, <strong>Edit</strong> i <strong>Decline</strong>.",
+      "Jeśli to ty masz zatwierdzić, ale nie widzisz tej rozmowy, karta trafia też do twojej rozmowy z Personal Assistant.",
+      "Przy e-mailach z twojego własnego Gmaila <strong>Approve, and don’t ask again</strong> lub <strong>Stop asking before sending email</strong> (<strong>for today</strong>, <strong>for 30 days</strong> albo <strong>until I turn it off</strong>) zapisuje regułę. Możesz ją cofnąć w <strong>Connected accounts</strong>. Nigdy nie dotyczy harmonogramu ani automatyzacji.",
+      "Nie ma osobnej listy zatwierdzeń. Zawsze są w rozmowie, z której pochodzą."
+    ],
+    "figureAlt": "Karta od Agent Designer proponująca agenta sprzedaży, z przyciskami Accept, Edit i Decline",
+    "figureCaption": "Karta to pytanie i odpowiedź w jednym miejscu."
+  },
+  "cards": {
+    "title": "Karty i bezpieczne wpisywanie",
+    "items": [
+      "Agenci używają kart do wszystkiego, co masz zdecydować lub wypełnić: szkicu e-maila do wysłania, wyboru między opcjami, planu do zatwierdzenia.",
+      "Naciśnięcie przycisku na karcie wpisuje do rozmowy zwykłą wiadomość od ciebie, więc każdy widzi, co postanowiono i kto to zrobił.",
+      "Gdy strona lub usługa potrzebuje hasła albo kodu, agent wstawia kartę bezpiecznego wpisywania. To, co wpiszesz, trafia prosto tam, gdzie jest potrzebne; agent tego nie widzi i nigdy nie pojawia się to w rozmowie."
+    ]
+  },
+  "failures": {
+    "title": "Gdy coś pójdzie nie tak",
+    "items": [
+      "Jeśli uruchomienie się nie powiedzie, agent mówi w rozmowie dlaczego, zwykłymi słowami: model jest zajęty, poświadczenie wymaga aktualizacji, rozmowa jest za długa dla jego modelu.",
+      "Strona agenta wymienia je w <strong>Activity</strong> → <strong>Runs that failed</strong>.",
+      "Większość błędów mówi, kto może je naprawić. Zapytaj ponownie, gdy będzie naprawione."
+    ]
+  },
+  "words": {
+    "title": "Co znaczą te słowa",
+    "items": [
+      "<strong>Running</strong> — agent właśnie pracuje.",
+      "<strong>Queued</strong> — zacznie, gdy tylko będzie mógł.",
+      "<strong>Waiting for approval</strong> — wstawił kartę i czeka na człowieka.",
+      "<strong>Needs a reply</strong> — zadał ci pytanie.",
+      "<strong>Done</strong>, <strong>Failed</strong>, <strong>Cancelled</strong> — jak zakończyło się ostatnie uruchomienie."
+    ]
+  },
+  "good": {
+    "title": "Warto wiedzieć",
+    "items": [
+      "Twoja rozmowa z Personal Assistant albo z agentem wbudowanym jest prywatna i tam agent pracuje z twoimi uprawnieniami.",
+      "Agenci odpowiadają tak długo, jak odpowiedziałby współpracownik. Poproś o więcej szczegółów, a je dostaniesz.",
+      "Agent może zaplanować pracę na później, gdy o to poprosisz; zobacz <automations>wyzwalacze i automatyzacje</automations>.",
+      "Jak skonfigurować agenta, jego narzędzia i model, przeczytasz w <agents>agentach</agents>."
+    ]
+  }
+}

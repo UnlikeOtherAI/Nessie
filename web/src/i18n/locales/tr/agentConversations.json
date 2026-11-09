@@ -1,0 +1,110 @@
+{
+  "intro": "Bir ajanla, bir meslektaşınızla çalışır gibi çalışırsınız: bir konuşmada ya da kanalda istersiniz, işi o yapar ve orada yanıtlar. Çalışırken izleyebilir, bilmesi gereken bir şey ekleyebilir ya da onu durdurabilirsiniz. Bir karara ihtiyaç duyduğunda size bir kartla sorar.",
+  "where": {
+    "title": "Nerede bulunur",
+    "items": [
+      "Sol menüdeki <strong>Personal Assistant</strong>, kendi asistanınızın konuşmasıdır.",
+      "Konuştuğunuz her ajanın konuşmaları menüde adının altındadır. <strong>New conversation</strong> bir yenisini başlatır.",
+      "Bir ajanın sayfasında <strong>Open conversation</strong>.",
+      "Bir kanalda <strong>@</strong> yazıp ajanın adını yazın."
+    ]
+  },
+  "start": {
+    "title": "Konuşma başlatın",
+    "steps": [
+      "Ajanı menüden açın ya da sayfasındaki <strong>Open conversation</strong> düğmesine basın.",
+      "Önceki bir konuşmayı seçin ya da <strong>New conversation</strong> düğmesine basın. Her konuşma kendi bağlamını tutar; bu yüzden yeni bir konuya temiz bir konuşmayla başlamak en iyisidir.",
+      "İhtiyacınızı bir meslektaşınıza yazar gibi yazın, işe yarayacaksa dosya ekleyin. Boş bir konuşmada <strong>Try asking</strong> birkaç fikir sunar.",
+      "Ajan konuşmada yanıt verir. Durumu, her konuşmanın yanındaki listede görünür."
+    ]
+  },
+  "channels": {
+    "title": "Kanaldaki ajanlar",
+    "items": [
+      "Paylaşılan bir ajanı kanalın <strong>Details</strong> → <strong>Agents</strong> bölümünden kanala ekleyin. Özel ajanlar yalnızca sahiplerinin özel konuşmasında çalışır.",
+      "Ona bir şey sormak için ajandan <strong>@</strong> ile söz edin. Başka kişilerin de bulunduğu bir kanalda, ana sohbet okunaklı kalsın diye mesajınızın altındaki yanıt dizisinde yanıtlar; yalnızca sizin olduğunuz bir konuşmada ana sohbette yanıtlar.",
+      "Bir mesajdan yola çıkarak çalıştığı sürece o mesajda 👀 tepkisi durur.",
+      "@ ile anmadığınızda, Nessie’nin karar modeli Jev bir mesajın hiç ajan gerektirip gerektirmediğini değerlendirir. <strong>Details</strong> → <strong>How agents respond</strong> bu seçimleri kanal için belirler: ajanların hangi tepkileri kullanabileceği ve hangi kararların takip işine yol açacağı."
+    ]
+  },
+  "watch": {
+    "title": "Çalışmasını izleyin",
+    "text": "Bir ajan çalışırken konuşmanın sonundaki bir balon adını ve son düşüncesini gösterir. Düşünce sürecini açmak için balonu seçin: şimdiye kadarki her adım, araç ve sonuç. Ajanın sayfası aynısını <strong>Activity</strong> → <strong>Right now</strong> altında gösterir.",
+    "figureAlt": "Çalışan iki ajan: her balon ajanın adını, son düşüncesini ve duraklat ile durdur düğmelerini gösterir",
+    "figureCaption": "Çalışan bir ajanın balonu; duraklat ve durdur düğmeleriyle."
+  },
+  "steer": {
+    "title": "Ajan çalışırken yön değiştirin",
+    "steps": [
+      "Ajan hâlâ çalışırken konuşmaya yazın. Mesaj kutusunda <strong>it reads this at its next step</strong> yazar.",
+      "Gönderin. Ajan mesajınızı bir sonraki adımından önce alır ve baştan başlamadan buna göre ayarlanır.",
+      "Yalnızca ajana bir şey söylemek için bunun yerine düşünce sürecine yazın. Bu mesaj konuşmada yayımlanmak yerine <strong>kept in its thought process</strong> olarak işaretlenir ve ajanın onu nerede okuduğunu görebilirsiniz."
+    ],
+    "notes": [
+      "Ajan çalışma sırasında mesaj alamıyorsa kutuda bunun yerine <strong>it will see this after it finishes</strong> yazar.",
+      "Çalıştırma, ajan düşünce sürecinden gelen bir mesajı okumadan biterse mesaj <strong>didn’t read this</strong> olarak işaretlenir. Hâlâ önemliyse yeniden gönderin."
+    ]
+  },
+  "stop": {
+    "title": "Bir çalıştırmayı durdurun",
+    "steps": [
+      "Konuşmadaki ya da yanıt dizisindeki ajan balonunda, ya da ajanın sayfasındaki durumunda durdur düğmesine basın. Balonda bir de duraklat düğmesi vardır.",
+      "Ajan içinde bulunduğu adımı bitirirken <strong>Stopping…</strong> görünür. Bir eylemin ortasında değil, güvenli bir noktada durur.",
+      "Daha önce yaptıkları konuşmada kalır. Durdurulan ya da duraklatılan bir çalıştırmanın bildirimi <strong>Continue</strong> sunduğunda ajan kaldığı yerden devam eder."
+    ],
+    "document": "Bir ajan canlı olarak bir belge yazarken belgenin kendi <strong>Stop</strong> düğmesi vardır: <strong>Stop — nothing is saved</strong>. <strong>Hide</strong> yazmayı arka planda sürdürür."
+  },
+  "approvals": {
+    "title": "Sorduklarını yanıtlayın",
+    "intro": "Bir kişinin onayını gerektiren bir eylemden önce ajan durur ve çalıştığı konuşmaya bir kart gönderir. Kart ne yapmak istediğini ve nedenini söyler.",
+    "steps": [
+      "Kartı okuyun. <strong>Show the details</strong>, yapmak istediği e-postanın, yorumun ya da değişikliğin tamamını açar.",
+      "İlerlemesine izin vermek için <strong>Approve</strong> düğmesine, e-posta için <strong>Send</strong> düğmesine basın. Ajan kaldığı yerden sürdürür.",
+      "Reddetmek için <strong>Cancel</strong> düğmesine basın. Ajan o eylemi yapmaz."
+    ],
+    "notes": [
+      "Her kart bir kez yanıtlanır. Kimsenin yanıtlamadığı bir kartın süresi dolar ve hiçbir şey olmaz.",
+      "Bazı kartlar birden fazla yanıt sunar. Örneğin Agent Designer’ın önerisinde <strong>Accept</strong>, <strong>Edit</strong> ve <strong>Decline</strong> vardır.",
+      "Onaylaması gereken kişi sizseniz ama o konuşmayı göremiyorsanız kart Kişisel Asistan konuşmanıza da gelir.",
+      "Kendi Gmail’inizden giden e-postalarda <strong>Approve, and don’t ask again</strong> ya da <strong>Stop asking before sending email</strong> (<strong>for today</strong>, <strong>for 30 days</strong> veya <strong>until I turn it off</strong>) bir kural kaydeder. Kuralı <strong>Connected accounts</strong> içinde geri alabilirsiniz. Bu kural bir zamanlama ya da otomasyon için asla geçerli olmaz.",
+      "Onayların ayrı bir listesi yoktur. Her zaman geldikleri konuşmadadırlar."
+    ],
+    "figureAlt": "Agent Designer’dan bir satış ajanı öneren kart; Accept, Edit ve Decline ile",
+    "figureCaption": "Kart, soru ve yanıtın tek yerde buluşmasıdır."
+  },
+  "cards": {
+    "title": "Kartlar ve güvenli giriş",
+    "items": [
+      "Ajanlar, sizin karar vereceğiniz ya da dolduracağınız her şey için kart kullanır: gönderilecek bir e-posta taslağı, seçenekler arasında bir seçim, onaylanacak bir plan.",
+      "Bir kartın düğmesine basmak konuşmaya sizden gelen sıradan bir mesaj yazar; böylece neye ve kim tarafından karar verildiğini herkes görebilir.",
+      "Bir web sitesi ya da hizmet parola ya da kod istediğinde ajan güvenli giriş kartı gönderir. Yazdığınız şey doğrudan gerektiği yere gider; ajan onu hiç görmez ve konuşmada asla görünmez."
+    ]
+  },
+  "failures": {
+    "title": "Bir şey ters gittiğinde",
+    "items": [
+      "Bir çalıştırma başarısız olursa ajan nedenini konuşmada sözcüklerle söyler: meşgul bir model, güncellenmesi gereken bir kimlik bilgisi, modeli için fazla uzun bir konuşma.",
+      "Ajanın sayfası bunları <strong>Activity</strong> → <strong>Runs that failed</strong> altında listeler.",
+      "Çoğu hata, kimin düzeltebileceğini söyler. Düzeldikten sonra yeniden isteyin."
+    ]
+  },
+  "words": {
+    "title": "Sözcükler ne anlama gelir",
+    "items": [
+      "<strong>Running</strong> — ajan şu anda çalışıyor.",
+      "<strong>Queued</strong> — elinden geldiği an başlayacak.",
+      "<strong>Waiting for approval</strong> — bir kart gönderdi ve bir kişiyi bekliyor.",
+      "<strong>Needs a reply</strong> — size bir soru sordu.",
+      "<strong>Done</strong>, <strong>Failed</strong>, <strong>Cancelled</strong> — son çalıştırmanın nasıl bittiği."
+    ]
+  },
+  "good": {
+    "title": "Bilmekte fayda var",
+    "items": [
+      "Kişisel Asistanınızla ya da yerleşik bir ajanla konuşmanız yalnızca size özeldir ve orada ajan sizin izinlerinizle çalışır.",
+      "Ajanlar bir meslektaşın yazacağı uzunlukta yanıt verir. Daha fazla ayrıntı isterseniz verirler.",
+      "Siz isterseniz bir ajan işi sonrasına zamanlayabilir; bkz. <automations>tetikleyiciler ve otomasyonlar</automations>.",
+      "Bir ajanı, araçlarını ve modelini kurmak için bkz. <agents>ajanlar</agents>."
+    ]
+  }
+}

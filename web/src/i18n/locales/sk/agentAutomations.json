@@ -1,0 +1,85 @@
+{
+  "intro": "Spúšťač prebudí agenta bez toho, aby ho niekto o to žiadal: každý pracovný deň o deviatej, každých pätnásť minút, keď príde e-mail, keď sa tiket presunie do stĺpca alebo keď sa uloží dokument. Agent urobí prácu, zverejní, čo našiel, tam, kde ste určili, a mlčí, keď nie je nič nové.",
+  "where": {
+    "title": "Kde to nájdete",
+    "items": [
+      "<strong>Požiadajte v konverzácii.</strong> Povedzte agentovi, čo má robiť a kedy — „každý pondelok o 8:00 zhrň tikety z minulého týždňa“ — a plán si uloží sám.",
+      "Stránka agenta → <strong>Schedule</strong> → <strong>New trigger</strong>: všetko, čo tohto agenta budí.",
+      "<strong>Admin</strong> → <strong>Automations</strong> → <strong>Schedules and triggers</strong>: každý spúšťač v tíme, s filtrami podľa agenta, projektu, typu a stavu.",
+      "Vaša konverzácia s <strong>Personal Assistant</strong> → <strong>Triggers</strong>: spúšťače, ktoré nastavíte pre vlastného asistenta. Vidíte ich len vy.",
+      "Nastavenia stĺpcov projektovej tabule, priečinok dokumentov a e-mailové nastavenia schránky ponúkajú spúšťače, ktoré tam patria: ticket change, document change a email received."
+    ]
+  },
+  "before": {
+    "title": "Skôr než začnete",
+    "items": [
+      "Spúšťač zdieľaného agenta nastavuje a mení vlastník alebo administrátor organizácie. Kto chce, môže agenta v konverzácii požiadať, aby mu niečo naplánoval.",
+      "Agent musí byť už v kanáli, do ktorého spúšťač zverejňuje. Spúšťače tiketov a dokumentov zverejňujú vo verejnom kanáli projektu, takže všetci, ktorí môžu čítať prácu, môžu čítať aj vlákno agenta o nej."
+    ]
+  },
+  "types": {
+    "title": "Čo môže agenta prebudiť",
+    "items": [
+      "<strong>Schedule</strong> — raz vo vybranom čase alebo podľa opakovaného plánu, napríklad <strong>Weekdays 9:00</strong>, vo vami zvolenom časovom pásme.",
+      "<strong>Interval</strong> — každých pár minút od prvého behu, ktorý určíte, prípadne do času <strong>Stop after</strong>.",
+      "<strong>Event</strong> — keď sa v Nessie niečo stane, napríklad úloha zmení stav, skončí pracovný postup, na Facebooku alebo Instagrame tímu pribudne nový komentár alebo príjemcovia otvoria newsletter.",
+      "<strong>Webhook</strong> — keď iná služba zavolá Nessie s vlastným kľúčom tohto spúšťača.",
+      "<strong>Ticket change</strong> — keď človek presunie tiket do stĺpca, v ktorom sa začína pracovať. Každý tiket dostane vlastné pracovné vlákno.",
+      "<strong>Document change</strong> — keď človek uloží projektový dokument, ktorý agent sleduje. Agent zmenu posúdi vo vlákne.",
+      "<strong>Email received</strong> — keď do schránky príde pošta: <strong>Review email</strong>, <strong>Prepare a reply</strong> alebo <strong>Reply automatically</strong>.",
+      "<strong>Manual</strong> — len keď niekto stlačí <strong>Run now</strong>."
+    ]
+  },
+  "schedule": {
+    "title": "Dajte agenta na plán",
+    "steps": [
+      "Otvorte stránku agenta → <strong>Schedule</strong> → <strong>New trigger</strong>.",
+      "Dajte mu <strong>Trigger name</strong>, napríklad „Ranná kontrola dodávok“, a v <strong>Trigger type</strong> vyberte <strong>Schedule</strong>.",
+      "Skontrolujte <strong>Agent</strong> a vyberte <strong>Channel</strong>, do ktorého zverejňuje.",
+      "V <strong>Schedule mode</strong> vyberte <strong>One-off</strong> a čas v <strong>Run at</strong>, alebo <strong>Cron</strong> pre opakovaný plán.",
+      "Pri opakovanom pláne vyberte jeden v <strong>Repeats</strong> — <strong>Hourly</strong>, <strong>Daily 9:00</strong>, <strong>Weekdays 9:00</strong>, <strong>Weekly Mon 9:00</strong> alebo <strong>Monthly 1st 9:00</strong> — a skontrolujte <strong>Timezone</strong>. <strong>Advanced</strong> prijme akékoľvek iné načasovanie. Riadok pod voľbami hovorí, kedy sa spustí.",
+      "Pri kontrole, ktorá zvyčajne nič nenájde, zapnite <strong>Roll quiet runs into one status message</strong>: beh bez noviniek upraví svoju poslednú správu namiesto pridania novej.",
+      "Stlačte <strong>Create trigger</strong>."
+    ],
+    "instructions": "Pri každom prebudení agent pracuje podľa vlastných pokynov. Napíšte do nich, čo má plánovaný beh robiť, alebo požiadajte agenta v konverzácii, čím sa úloha uloží spolu s plánom.",
+    "figureAlt": "Vytvorenie spúšťača: plán Cron opakujúci sa v pracovné dni o 9:00 v časovom pásme Europe/London",
+    "figureCaption": "Plán: kedy sa opakuje, v ktorom časovom pásme a či tiché behy zostanú tiché."
+  },
+  "chat": {
+    "title": "Plánujte z konverzácie",
+    "items": [
+      "Požiadajte ktoréhokoľvek agenta, aby niečo urobil neskôr alebo opakovane. Ak nepozná vaše časové pásmo, opýta sa.",
+      "Požiadajte ho, aby v stanovený čas poslal presnú správu — pripomienku, odkaz tímu — a uloží ju slovo od slova.",
+      "Opýtajte sa „čo si naplánoval?“, aby ste videli zoznam, a požiadajte ho o zrušenie plánu, ak ho chcete zastaviť. Zobrazujú sa aj medzi jeho spúšťačmi."
+    ]
+  },
+  "manage": {
+    "title": "Spustite, pozastavte alebo opravte spúšťač",
+    "items": [
+      "<strong>Run now</strong> ho spustí hneď; beh sa zobrazí v <strong>Recent deliveries</strong>.",
+      "<strong>Pause</strong> ho zastaví, kým nestlačíte <strong>Resume</strong>. <strong>Edit</strong> ho zmení.",
+      "<strong>Delete trigger</strong> ho odstráni natrvalo. Spúšťač, ktorý už bežal, sa nedá zmazať; pozastavte ho.",
+      "Keď sa plán zastaví sám, jeho stránka povie prečo a čo robiť. <strong>Reauthorise</strong> ho znova spustí ako vás, keď odstránite príčinu."
+    ]
+  },
+  "words": {
+    "title": "Čo znamenajú slová",
+    "items": [
+      "<strong>Active</strong> — spustí sa v ďalšom čase alebo pri ďalšej udalosti.",
+      "<strong>Paused</strong> — niekto ho pozastavil alebo prešiel jeho čas <strong>Stop after</strong>.",
+      "<strong>Error</strong> — jeho posledný beh zlyhal; stránka povie prečo.",
+      "<strong>Needs reauthorisation</strong> — už nevie preukázať, ako kto beží, napríklad po zmene prihlásenia. Opätovným schválením sa obnoví."
+    ]
+  },
+  "good": {
+    "title": "Dobré vedieť",
+    "items": [
+      "Plán beží ako osoba, ktorá ho nastavila, a s jej prístupom. Ak opustí organizáciu, tím alebo kanál, plán sa zastaví a povie to.",
+      "Plánovaný beh hlási výnimky. Keď nie je nič nové, agent môže skončiť bez zverejnenia.",
+      "Spúšťače na vašom Personal Assistant sú len vaše a zverejňujú len vo vašej vlastnej konverzácii s ním.",
+      "Vstavaní agenti nemajú vlastné spúšťače; požiadajte radšej svojho Personal Assistant alebo jedného zo svojich agentov.",
+      "Pracovné postupy a dávkové úlohy sú vedľa spúšťačov v <strong>Admin</strong> → <strong>Automations</strong>.",
+      "O konverzáciách, schvaľovaní a zastavení behu pozrite <conversations>prácu s agentom</conversations>."
+    ]
+  }
+}

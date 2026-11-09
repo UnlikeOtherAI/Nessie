@@ -1,0 +1,85 @@
+{
+  "intro": "Ein Auslöser weckt einen Agenten, ohne dass jemand ihn bittet: jeden Werktag um neun, alle fünfzehn Minuten, wenn eine E-Mail eingeht, ein Ticket in eine Spalte wandert oder ein Dokument gespeichert wird. Der Agent erledigt die Aufgabe, postet das Ergebnis dorthin, wo Sie es festgelegt haben, und bleibt still, wenn es nichts Neues gibt.",
+  "where": {
+    "title": "Wo Sie es finden",
+    "items": [
+      "<strong>In der Unterhaltung fragen.</strong> Sagen Sie einem Agenten, was er wann tun soll – „jeden Montag um 8:00 die Tickets der letzten Woche zusammenfassen“ –, und er speichert den Zeitplan selbst.",
+      "Die Seite eines Agenten → <strong>Zeitplan</strong> → <strong>Neuer Auslöser</strong>: alles, was diesen Agenten weckt.",
+      "<strong>Admin</strong> → <strong>Automatisierungen</strong> → <strong>Zeitpläne und Auslöser</strong>: jeder Auslöser im Team, mit Filtern nach Agent, Projekt, Typ und Status.",
+      "Ihre Unterhaltung mit dem <strong>Persönlichen Assistenten</strong> → <strong>Trigger</strong>: die Auslöser, die Sie für Ihren eigenen Assistenten eingerichtet haben. Nur Sie sehen sie.",
+      "Die Spalteneinstellungen eines Projekt-Boards, ein Dokumentordner und die E-Mail-Einstellungen eines Postfachs bieten die Auslöser an, die dorthin gehören: Ticketänderung, Dokumentänderung und E-Mail eingegangen."
+    ]
+  },
+  "before": {
+    "title": "Bevor Sie anfangen",
+    "items": [
+      "Einen Auslöser für einen geteilten Agenten richten Organisationsinhaber oder Admins ein und ändern ihn. Jede Person kann einen Agenten in der Unterhaltung bitten, etwas für sie einzuplanen.",
+      "Der Agent muss bereits in dem Kanal sein, in den ein Auslöser postet. Ticket- und Dokumentauslöser posten in einen öffentlichen Projektkanal, sodass alle, die die Arbeit lesen können, auch den Thread des Agenten dazu lesen können."
+    ]
+  },
+  "types": {
+    "title": "Was einen Agenten wecken kann",
+    "items": [
+      "<strong>Zeitplan</strong> – einmal zu einer festgelegten Zeit oder nach einem wiederkehrenden Zeitplan wie <strong>Werktags 9:00</strong>, in der Zeitzone Ihrer Wahl.",
+      "<strong>Intervall</strong> – alle so und so viele Minuten, ab einem ersten Lauf Ihrer Wahl, optional bis zu einer Zeit unter <strong>Stoppen nach</strong>.",
+      "<strong>Ereignis</strong> – wenn in Nessie etwas passiert, etwa ein Task seinen Status ändert, ein Workflow endet, ein neuer Kommentar auf der Facebook-Seite oder dem Instagram-Konto des Teams eingeht oder Empfänger einen Newsletter öffnen.",
+      "<strong>Webhook</strong> – wenn ein anderer Dienst Nessie mit dem eigenen Schlüssel dieses Auslösers aufruft.",
+      "<strong>Ticketänderung</strong> – wenn eine Person ein Ticket in eine Spalte für den Arbeitsbeginn verschiebt. Jedes Ticket bekommt seinen eigenen Arbeits-Thread.",
+      "<strong>Dokumentänderung</strong> – nachdem eine Person ein Projektdokument speichert, das der Agent beobachtet. Er prüft die Änderung in einem Thread.",
+      "<strong>E-Mail eingegangen</strong> – wenn Post in einem Postfach ankommt: <strong>E-Mail prüfen</strong>, <strong>Antwort vorbereiten</strong> oder <strong>Automatisch antworten</strong>.",
+      "<strong>Manuell</strong> – nur, wenn jemand auf <strong>Jetzt ausführen</strong> klickt."
+    ]
+  },
+  "schedule": {
+    "title": "Einen Agenten auf einen Zeitplan setzen",
+    "steps": [
+      "Öffnen Sie die Seite des Agenten → <strong>Zeitplan</strong> → <strong>Neuer Auslöser</strong>.",
+      "Geben Sie ihm einen <strong>Name des Auslösers</strong>, etwa „Morgendliche Lieferungsprüfung“, und wählen Sie unter <strong>Auslösertyp</strong> den Eintrag <strong>Zeitplan</strong>.",
+      "Prüfen Sie den <strong>Agent</strong> und wählen Sie den <strong>Kanal</strong>, in den er postet.",
+      "Wählen Sie unter <strong>Zeitplanmodus</strong> entweder <strong>Einmalig</strong> mit einer Zeit unter <strong>Ausführen um</strong> oder <strong>Cron</strong> für einen wiederkehrenden Zeitplan.",
+      "Wählen Sie für einen wiederkehrenden Zeitplan unter <strong>Wiederholungen</strong> eine Vorgabe – <strong>Stündlich</strong>, <strong>Täglich 9:00</strong>, <strong>Werktags 9:00</strong>, <strong>Wöchentlich Mo 9:00</strong> oder <strong>Monatlich am 1. um 9:00</strong> – und prüfen Sie die <strong>Zeitzone</strong>. <strong>Erweitert</strong> nimmt jede andere Zeitangabe an. Die Zeile unter den Optionen sagt, wann er läuft.",
+      "Schalten Sie bei einer Prüfung, die meist nichts findet, <strong>Stille Läufe in einer Statusmeldung bündeln</strong> ein: Ein Lauf ohne Neuigkeiten bearbeitet seine letzte Nachricht, statt eine neue hinzuzufügen.",
+      "Klicken Sie auf <strong>Auslöser erstellen</strong>."
+    ],
+    "instructions": "Bei jedem Wecken arbeitet der Agent nach seinen eigenen Anweisungen. Legen Sie dort fest, was ein geplanter Lauf tun soll, oder bitten Sie den Agenten in der Unterhaltung darum; dabei wird die Aufgabe zusammen mit dem Zeitplan gespeichert.",
+    "figureAlt": "Einen Auslöser erstellen: ein Cron-Zeitplan, der werktags um 9:00 in der Zeitzone Europe/London wiederholt wird",
+    "figureCaption": "Ein Zeitplan: wann er sich wiederholt, in welcher Zeitzone und ob stille Läufe still bleiben."
+  },
+  "chat": {
+    "title": "Aus einer Unterhaltung einplanen",
+    "items": [
+      "Bitten Sie einen beliebigen Agenten, etwas später oder wiederholt zu tun. Er fragt nach Ihrer Zeitzone, wenn er sie nicht kennt.",
+      "Bitten Sie ihn, zu einer festgelegten Zeit eine genaue Nachricht zu senden – eine Erinnerung, eine Notiz ans Team –, und er speichert sie wortwörtlich.",
+      "Fragen Sie „Was hast du eingeplant?“, um sie aufzulisten, und bitten Sie ihn, eine abzubrechen, um sie zu beenden. Sie erscheinen auch unter seinen Auslösern."
+    ]
+  },
+  "manage": {
+    "title": "Einen Auslöser ausführen, pausieren oder reparieren",
+    "items": [
+      "<strong>Jetzt ausführen</strong> startet ihn sofort; der Lauf erscheint unter <strong>Letzte Zustellungen</strong>.",
+      "<strong>Pausieren</strong> hält ihn an, bis Sie auf <strong>Fortsetzen</strong> klicken. <strong>Bearbeiten</strong> ändert ihn.",
+      "<strong>Auslöser löschen</strong> entfernt ihn endgültig. Ein Auslöser, der bereits gelaufen ist, lässt sich nicht löschen; pausieren Sie ihn stattdessen.",
+      "Hält ein Zeitplan von selbst an, sagt seine Seite, warum und was zu tun ist. <strong>Erneut autorisieren</strong> startet ihn wieder als Sie, sobald die Ursache behoben ist."
+    ]
+  },
+  "words": {
+    "title": "Was die Begriffe bedeuten",
+    "items": [
+      "<strong>Aktiv</strong> – er läuft zur nächsten Zeit oder beim nächsten Ereignis.",
+      "<strong>Pausiert</strong> – jemand hat ihn pausiert, oder er hat seine Zeit unter <strong>Stoppen nach</strong> überschritten.",
+      "<strong>Fehler</strong> – sein letzter Lauf ist fehlgeschlagen; die Seite sagt, warum.",
+      "<strong>Erneute Autorisierung nötig</strong> – er kann nicht mehr nachweisen, als wer er läuft, zum Beispiel nach einer geänderten Anmeldung. Autorisieren Sie ihn erneut, damit er weiterläuft."
+    ]
+  },
+  "good": {
+    "title": "Gut zu wissen",
+    "items": [
+      "Ein Zeitplan läuft als die Person, die ihn eingerichtet hat, mit deren Zugriff. Verlässt sie die Organisation, das Team oder den Kanal, hält er an und sagt das.",
+      "Ein geplanter Lauf berichtet nur Ausnahmen. Gibt es nichts Neues, kann der Agent enden, ohne etwas zu posten.",
+      "Auslöser an Ihrem Persönlichen Assistenten gehören nur Ihnen und posten nur in Ihre eigene Unterhaltung mit ihm.",
+      "Integrierte Agenten haben keine eigenen Auslöser; bitten Sie stattdessen Ihren Persönlichen Assistenten oder einen Ihrer Agenten.",
+      "Workflows und Stapelaufträge stehen neben den Auslösern unter <strong>Admin</strong> → <strong>Automatisierungen</strong>.",
+      "Zu Unterhaltungen, Genehmigungen und dem Stoppen eines Laufs siehe <conversations>Arbeiten mit einem Agenten</conversations>."
+    ]
+  }
+}

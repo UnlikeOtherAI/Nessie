@@ -1,0 +1,85 @@
+{
+  "intro": "Un declanșator trezește un agent fără ca cineva să i-o ceară: în fiecare zi lucrătoare la nouă, la fiecare cincisprezece minute, când sosește un e-mail, când un tichet trece într-o coloană sau când se salvează un document. Agentul face treaba, postează ce a găsit unde ați ales și tace când nu e nimic nou.",
+  "where": {
+    "title": "Unde îl găsiți",
+    "items": [
+      "<strong>Cereți în conversație.</strong> Spuneți unui agent ce să facă și când — „în fiecare luni la 8:00, rezumă tichetele săptămânii trecute” — iar el salvează singur programarea.",
+      "Pagina unui agent → <strong>Schedule</strong> → <strong>New trigger</strong>: tot ce trezește acest agent.",
+      "<strong>Admin</strong> → <strong>Automations</strong> → <strong>Schedules and triggers</strong>: fiecare declanșator din echipă, cu filtre după agent, proiect, tip și stare.",
+      "Conversația cu <strong>Personal Assistant</strong> → <strong>Triggers</strong>: declanșatoarele pe care le configurați pentru propriul asistent. Le vedeți doar dvs.",
+      "Setările coloanelor unui tablou de proiect, un dosar de documente și setările de e-mail ale unei căsuțe oferă declanșatoarele care li se potrivesc: ticket change, document change și email received."
+    ]
+  },
+  "before": {
+    "title": "Înainte să începeți",
+    "items": [
+      "Un declanșator al unui agent partajat este configurat și modificat de un proprietar sau un administrator al organizației. Oricine poate cere unui agent, în conversație, să programeze ceva pentru el.",
+      "Agentul trebuie să fie deja în canalul în care postează un declanșator. Declanșatoarele pentru tichete și documente postează într-un canal public al proiectului, deci toți cei care pot citi lucrarea pot citi și firul agentului despre ea."
+    ]
+  },
+  "types": {
+    "title": "Ce poate trezi un agent",
+    "items": [
+      "<strong>Schedule</strong> — o dată, la un moment stabilit, sau după un program repetitiv precum <strong>Weekdays 9:00</strong>, în fusul orar ales de dvs.",
+      "<strong>Interval</strong> — la un anumit număr de minute, de la o primă rulare aleasă de dvs., opțional până la un moment <strong>Stop after</strong>.",
+      "<strong>Event</strong> — când se întâmplă ceva în Nessie, de pildă o sarcină își schimbă starea, un flux de lucru se termină, apare un comentariu nou pe pagina de Facebook sau contul de Instagram al echipei ori destinatarii deschid un buletin informativ.",
+      "<strong>Webhook</strong> — când un alt serviciu apelează Nessie cu cheia proprie a acestui declanșator.",
+      "<strong>Ticket change</strong> — când o persoană mută un tichet într-o coloană de început de lucru. Fiecare tichet primește propriul fir de lucru.",
+      "<strong>Document change</strong> — după ce o persoană salvează un document de proiect pe care agentul îl urmărește. Agentul examinează modificarea într-un fir.",
+      "<strong>Email received</strong> — când sosește un e-mail într-o căsuță: <strong>Review email</strong>, <strong>Prepare a reply</strong> sau <strong>Reply automatically</strong>.",
+      "<strong>Manual</strong> — doar când cineva apasă <strong>Run now</strong>."
+    ]
+  },
+  "schedule": {
+    "title": "Puneți un agent pe un program",
+    "steps": [
+      "Deschideți pagina agentului → <strong>Schedule</strong> → <strong>New trigger</strong>.",
+      "Dați-i un <strong>Trigger name</strong>, de pildă „Verificarea de dimineață a livrărilor”, iar la <strong>Trigger type</strong> alegeți <strong>Schedule</strong>.",
+      "Verificați <strong>Agent</strong> și alegeți <strong>Channel</strong> în care postează.",
+      "La <strong>Schedule mode</strong>, alegeți <strong>One-off</strong> și un moment la <strong>Run at</strong>, sau <strong>Cron</strong> pentru un program repetitiv.",
+      "Pentru un program repetitiv, alegeți unul la <strong>Repeats</strong> — <strong>Hourly</strong>, <strong>Daily 9:00</strong>, <strong>Weekdays 9:00</strong>, <strong>Weekly Mon 9:00</strong> sau <strong>Monthly 1st 9:00</strong> — și verificați <strong>Timezone</strong>. <strong>Advanced</strong> primește orice altă frecvență. Rândul de sub opțiuni spune când rulează.",
+      "Pentru o verificare care de obicei nu găsește nimic, activați <strong>Roll quiet runs into one status message</strong>: o rulare fără nimic nou își editează ultimul mesaj în loc să adauge unul.",
+      "Apăsați <strong>Create trigger</strong>."
+    ],
+    "instructions": "De fiecare dată când se trezește, agentul lucrează după propriile instrucțiuni. Spuneți în ele ce trebuie să facă o rulare programată sau cereți-i agentului în conversație, ceea ce salvează sarcina împreună cu programul.",
+    "figureAlt": "Crearea unui declanșator: un program Cron care se repetă în zilele lucrătoare la 9:00, în fusul orar Europe/London",
+    "figureCaption": "Un program: când se repetă, în ce fus orar și dacă rulările liniștite rămân liniștite."
+  },
+  "chat": {
+    "title": "Programați dintr-o conversație",
+    "items": [
+      "Cereți oricărui agent să facă ceva mai târziu sau în mod repetat. Vă întreabă fusul orar dacă nu îl știe.",
+      "Cereți-i să trimită un mesaj exact la o oră stabilită — un memento, o notă pentru echipă — și îl salvează cuvânt cu cuvânt.",
+      "Întrebați „ce ai programat?” ca să le vedeți lista și cereți-i să anuleze unul ca să-l opriți. Apar și printre declanșatoarele lui."
+    ]
+  },
+  "manage": {
+    "title": "Rulați, puneți pe pauză sau reparați un declanșator",
+    "items": [
+      "<strong>Run now</strong> îl pornește pe loc; rularea apare la <strong>Recent deliveries</strong>.",
+      "<strong>Pause</strong> îl oprește până apăsați <strong>Resume</strong>. <strong>Edit</strong> îl modifică.",
+      "<strong>Delete trigger</strong> îl șterge definitiv. Un declanșator care a rulat deja nu poate fi șters; puneți-l pe pauză.",
+      "Când un program se oprește de la sine, pagina lui spune de ce și ce e de făcut. <strong>Reauthorise</strong> îl pornește din nou ca dvs., după ce ați remediat cauza."
+    ]
+  },
+  "words": {
+    "title": "Ce înseamnă cuvintele",
+    "items": [
+      "<strong>Active</strong> — va rula la următorul moment sau eveniment.",
+      "<strong>Paused</strong> — cineva l-a pus pe pauză sau a depășit momentul <strong>Stop after</strong>.",
+      "<strong>Error</strong> — ultima lui rulare a eșuat; pagina spune de ce.",
+      "<strong>Needs reauthorisation</strong> — nu mai poate dovedi ca cine rulează, de pildă după ce s-a schimbat o autentificare. Reautorizați-l ca să reia."
+    ]
+  },
+  "good": {
+    "title": "Bine de știut",
+    "items": [
+      "Un program rulează ca persoana care l-a configurat, cu accesul ei. Dacă aceasta părăsește organizația, echipa sau canalul, programul se oprește și spune asta.",
+      "O rulare programată raportează prin excepție. Când nu e nimic nou, agentul poate termina fără să posteze.",
+      "Declanșatoarele de pe Personal Assistant sunt doar ale dvs. și postează numai în conversația dvs. cu el.",
+      "Agenții încorporați nu au declanșatoare proprii; cereți-le în schimb lui Personal Assistant sau unuia dintre agenții dvs.",
+      "Fluxurile de lucru și joburile în lot se află lângă declanșatoare, în <strong>Admin</strong> → <strong>Automations</strong>.",
+      "Pentru conversații, aprobări și oprirea unei rulări, vezi <conversations>lucrul cu un agent</conversations>."
+    ]
+  }
+}

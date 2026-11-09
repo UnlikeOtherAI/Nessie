@@ -1,0 +1,194 @@
+{
+  "intro": "En agent er en AI-kollega med navn, instruksjoner, en modell og verktøyene du gir den tilgang til. Du bestemmer hva den gjør, hva den får bruke og hvem som kan jobbe med den. Deretter jobber den i samtalene, kanalene og prosjektene dine, og spør et menneske før alt som krever det.",
+  "where": {
+    "title": "Her finner du det",
+    "items": [
+      "<strong>Admin</strong> i venstre kolonne → <strong>Agents</strong>. Listen har tre faner: <strong>Mine</strong>, <strong>Shared</strong> og <strong>Built-in</strong>.",
+      "<strong>New agent</strong> øverst i listen, eller menyen <strong>Create</strong> → <strong>Agent</strong>, starter en ny.",
+      "Velg en agent i listen for å åpne siden dens. <strong>Open conversation</strong> på den siden åpner samtalen med den."
+    ]
+  },
+  "kinds": {
+    "title": "De tre typene agenter",
+    "items": [
+      "<strong>Din Personal Assistant.</strong> Alle har en. Samtalen er privat for deg, og der jobber den med dine tillatelser: dokumentene, kontoene og prosjektene dine.",
+      "<strong>Innebygde agenter.</strong> Merket <strong>Provided by Nessie</strong> og like i alle team. Hver av dem har en privat samtale med deg, jobber med dine tillatelser der og endres bare når Nessie oppdateres.",
+      "<strong>Dine egne agenter.</strong> De som teamet ditt oppretter. En privat agent vises under <strong>Mine</strong>, en delt under <strong>Shared</strong>."
+    ],
+    "builtInIntro": "De innebygde agentene er:",
+    "builtIn": [
+      "<strong>Agent Designer</strong> — designer og setter opp agenter og team av agenter sammen med deg.",
+      "<strong>Delivery Manager</strong> — leder et ønsket resultat gjennom planlegging, spesialistarbeid, kontroll og levering.",
+      "<strong>Project Manager</strong> — organiserer prosjekttavler og bestemmer hvilke agenter som tar tickets og hvordan.",
+      "<strong>Dashboard Designer</strong> — bygger dashbord av dataene dine.",
+      "<strong>CFO</strong> — bygger opp og fører regnskapet til et selskap ut fra de faktiske bilagene, som utkast eller fullt ut.",
+      "<strong>Wireframe Designer</strong> — redigerer klikkbare wireframes."
+    ]
+  },
+  "designer": {
+    "title": "Lag en agent med Agent Designer",
+    "intro": "Den raskeste måten er å beskrive agenten og la Agent Designer sette den opp.",
+    "steps": [
+      "Åpne <strong>Admin</strong> → <strong>Agents</strong> → <strong>New agent</strong>. Fanen <strong>Create</strong> er åpen.",
+      "Beskriv agenten med egne ord i chatten: hva den skal brukes til, hvem den jobber med og hva den aldri må gjøre.",
+      "Agent Designer spør om det den ennå trenger å vite, og fyller ut <strong>Draft</strong> ved siden av chatten: navn, rolle, instruksjoner, modell, nettilgang og hvem som kan bruke den.",
+      "Endre hva som helst i utkastet med <strong>Edit details</strong>, eller bare fortsett å snakke. <strong>Start over</strong> tømmer det.",
+      "Velg <strong>Create agent</strong>. Siden til agenten åpnes, og den er klar til å jobbe."
+    ],
+    "continue": "<strong>Continue in chat</strong> flytter samtalen over til din egen samtale med Agent Designer, med utkastet med. Der kan den også sette opp flere agenter som jobber sammen, og vise deg planen før noe lagres.",
+    "figureAlt": "New agent i fanen Create: chatten med Agent Designer på den ene siden og utkastet til agenten på den andre",
+    "figureCaption": "New agent → Create. Utkastet fylles ut mens du beskriver agenten.",
+    "phoneAlt": "New agent på en telefon, med chatten til Agent Designer"
+  },
+  "advanced": {
+    "title": "Still inn alle valg selv",
+    "steps": [
+      "Åpne <strong>New agent</strong> og velg fanen <strong>Advanced</strong>.",
+      "Gi den et <strong>Name</strong> og en <strong>Short description</strong> under <strong>Identity</strong>. Beskrivelsen vises ved siden av navnet.",
+      "Skriv <strong>Instructions</strong> under <strong>What it does</strong>: hva den skal brukes til og hvordan den skal gå fram.",
+      "Velg hvor kapabel den skal være under <strong>Model</strong>.",
+      "Slå på <strong>Shared with the team</strong> under <strong>Access</strong> for en agent teamet kan bruke i kanaler, eller la den stå av så bare du kan bruke den.",
+      "Slå av alt den ikke skal bruke under <strong>Tools and apps</strong>, og velg deretter <strong>Create agent</strong>."
+    ],
+    "note": "Innebygde verktøy er på til du slår dem av. Tilkoblede apper og beskyttede verktøy er av til å begynne med."
+  },
+  "page": {
+    "title": "Agentens side",
+    "intro": "Alt om én agent ligger på siden dens, i faner. Den som administrerer agenten, redigerer direkte, og hver endring lagres med en gang. Alle andre ser de samme fanene skrivebeskyttet.",
+    "items": [
+      "<strong>About</strong> — hva den er, hvor den jobber, hvem som administrerer den og alt som trenger oppmerksomhet.",
+      "<strong>Instructions</strong> — instruksjonene, hvordan den snakker med folk, sjekklistene og dokumentene.",
+      "<strong>Memories</strong> — det den har lært, som du kan rette eller la den glemme.",
+      "<strong>Skills</strong> — ferdighetene som styrer hvordan den jobber.",
+      "<strong>Access</strong> — verktøyene, appene, nettleseren og e-postadressen den får bruke.",
+      "<strong>To-dos</strong> — gjenbrukbare sjekklister den går gjennom, når to-dos er på.",
+      "<strong>Sub-agents</strong> — spesialistene den kan gi arbeid videre til.",
+      "<strong>Schedule</strong> — alt som vekker den av seg selv. Se <automations>triggere og automatiseringer</automations>.",
+      "<strong>Activity</strong> — samtalene dens, hva den gjør akkurat nå, kjøringer som feilet og postkassen.",
+      "<strong>Settings</strong> — navn, modell, telefonstemme, eierskap og sletting."
+    ],
+    "header": "Øverst på siden åpner <strong>Open conversation</strong> samtalen med agenten, og <strong>Publish to the Agent Store</strong> tilbyr andre en kopi av den. På en agent du ikke kan endre, lager <strong>Create a copy you own</strong> en egen kopi du kan tilpasse.",
+    "figureAlt": "Siden til en agent i fanen About, med fanerekken fra About til Settings",
+    "figureCaption": "Agentens side. Hver fane er én del av oppsettet."
+  },
+  "instructions": {
+    "title": "Fortell den hva den skal gjøre",
+    "items": [
+      "<strong>Instructions</strong> er der hver kjøring starter. Skriv hva agenten skal brukes til, hvordan den skal jobbe og når den skal spørre. De lagres som agentens dokument <code>AGENTS.md</code>.",
+      "<strong>More options</strong> under instruksjonene har <strong>Voice and manner</strong>: hvordan agenten snakker med folk (velg en stil som <strong>Brief and direct</strong>, og rediger formuleringen) og stemmen den bruker i en samtale på telefon. Arbeidsstilen lagres i <code>personality.md</code>.",
+      "<strong>Its documents</strong> er agentens egen dokumentplass. Legg oppslagsmateriale der, så leser den det når den jobber. Et dokument kan deles trangere enn agenten.",
+      "Hold hemmeligheter utenfor instruksjoner og dokumenter: alle som kan lese agentens dokumenter, kan lese dem."
+    ]
+  },
+  "access": {
+    "title": "Velg hva den får bruke",
+    "intro": "Åpne fanen <strong>Access</strong> hos agenten. Hver bryter lagres så snart du trykker, og bryteren til en seksjon slår hele seksjonen av eller på.",
+    "items": [
+      "<strong>Tools and apps</strong> — Nessies egne verktøy, som nettsøk, dokumenter og tickets, og appene teamet har koblet til.",
+      "<strong>Cloud browser</strong> — lar agenten bruke nettsteder i teamets nettleser. En eier eller administrator i organisasjonen slår den på. Se <browsers>agenter med nettleser</browsers>.",
+      "<strong>Email</strong> — gir agenten en egen e-postadresse.",
+      "<strong>Computers, apps and research</strong> — hvilke datamaskiner den får jobbe på velger du i fanen <strong>Agents</strong> på hver datamaskin, hvilke tilkoblede apper under <strong>Agents with access</strong> på hver app, og research på siden til researchtjenesten. Hver linje lenker dit."
+    ],
+    "check": "<strong>Check access</strong> forklarer på vanlig språk hva agenten kommer til og hvorfor.",
+    "protected": "Cloud browser, prosjektverktøy og andre beskyttede verktøy gis av en eier eller administrator i organisasjonen.",
+    "figureAlt": "Fanen Access hos en agent, med brytere for verktøyene og de tilkoblede appene",
+    "figureCaption": "Access: hver bryter lagres så snart du trykker."
+  },
+  "email": {
+    "title": "Gi den en e-postadresse",
+    "steps": [
+      "Gå til <strong>Email</strong> i fanen <strong>Access</strong> hos agenten.",
+      "Skriv inn <strong>Name before the @</strong>. Nessie sier om den er <strong>Available</strong> eller <strong>Taken</strong>.",
+      "Slå på <strong>Can write emails for you to send</strong> hvis den skal skrive utkast til svar. Du trykker <strong>Send</strong> på hver enkelt.",
+      "Les e-posten dens fra <strong>Activity</strong> → <strong>Open its mail</strong>, eller <strong>Open inbox</strong>. E-post som er flyttet til <strong>Spam</strong>, slettes etter sju dager. <strong>Restore to Inbox</strong> henter en tilbake."
+    ],
+    "note": "E-post avhenger av hvordan Nessie er satt opp hos deg. Der den ikke er tilgjengelig, står det <strong>Email is not available here yet.</strong> i fanen."
+  },
+  "phone": {
+    "title": "Stemmen på telefon",
+    "text": "<strong>Settings</strong> → <strong>Telephone voice</strong> velger modellen og stemmen agenten snakker med i en telefonsamtale. Teamets telefonnumre settes opp i Clients. Se <crm>telefonnumre og kundekanaler</crm>."
+  },
+  "model": {
+    "title": "Velg modellen",
+    "steps": [
+      "Åpne fanen <strong>Settings</strong> hos agenten og gå til <strong>Model</strong>.",
+      "Velg et nivå under <strong>How capable should it be?</strong>. Hvert nivå viser omtrent hvor mange svar eller lengre oppgaver et antall kreditter gir. Et mer kapabelt nivå tenker hardere og koster mer for samme arbeid.",
+      "Åpne <strong>More options</strong> for den nøyaktige modellen, <strong>Effort</strong> (hvor hardt modellen tenker) og <strong>Working context</strong>, som kan la agenten bestemme hva den holder i hodet på lange oppgaver."
+    ],
+    "notes": [
+      "Hvilke modeller organisasjonen tilbyr, velges i <strong>Admin</strong> → <strong>AI models</strong>. En modell du ikke finner, er ikke slått på der.",
+      "For å kjøre en agent på et AI-abonnement du allerede betaler for, kobler du det til i <strong>Connected accounts</strong>. En agent kan også kjøre på en modell på din egen datamaskin. Se <computers>Nessie Computer</computers>.",
+      "Hvis modellen til en agent ikke lenger er tilgjengelig, står det i fanen About, og agenten starter ikke nytt arbeid før du velger en annen."
+    ]
+  },
+  "sharing": {
+    "title": "Hvem som kan bruke den og hvem som kan endre den",
+    "items": [
+      "<strong>Private</strong> — bare du kan se og skrive til agenten, og den jobber bare i din private samtale med den.",
+      "<strong>Shared</strong> — agenten kan jobbe i delte kanaler. Folk som ser disse kanalene, kan finne den, og folk som kan skrive der, kan henvende seg til den. Legg den til i en kanal fra kanalens <strong>Details</strong> → <strong>Agents</strong>.",
+      "Om en agent er privat eller delt, velges når den opprettes og kan ikke endres etterpå."
+    ],
+    "ownershipIntro": "<strong>Settings</strong> → <strong>Ownership</strong> viser hvem som administrerer agenten:",
+    "ownership": [
+      "<strong>Owned by you</strong> — du, og eiere og administratorer i organisasjonen, kan endre den.",
+      "<strong>Transfer ownership to team</strong> — alle som når agenten gjennom en kanal, kan da redigere instruksjonene, modellen, verktøyene og grensene. Den vises som <strong>Team-owned</strong>.",
+      "<strong>Take ownership</strong> — gjør en teameid agent til din igjen, slik at bare du og eiere og administratorer i organisasjonen kan redigere den."
+    ],
+    "store": "For å gi andre team en kopi publiserer du den i <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). Publisering lager en ferdig kopi: den som installerer den, får en selvstendig agent, og din agent og dens tilgang forblir dine.",
+    "figureAlt": "Fanen Settings hos en agent: navn, kort beskrivelse, modellnivå og telefonstemme",
+    "figureCaption": "Settings: hvem den er og hva den går på."
+  },
+  "memories": {
+    "title": "Hva den husker",
+    "intro": "Agenter lærer mens de jobber: hvordan du vil tiltales, trinnene i en jobb de gjorde bra, fakta om arbeidet ditt. Fanen <strong>Memories</strong> viser hva en agent har lært.",
+    "items": [
+      "<strong>Yours</strong> inneholder hvordan du vil behandles og det agenten lærte sammen med deg. <strong>Shared with the team</strong> inneholder det den husker for alle.",
+      "Velg et minne for å se hvor det ble lært. <strong>Correct</strong> lagrer rettelsen din som utkast, og versjonen som er i bruk, forblir i bruk til da. <strong>Forget</strong> fjerner det for alle det ble husket for.",
+      "Bryteren <strong>Keep memories for this agent</strong> stopper læringen. Eksisterende minner kan fortsatt leses, så du kan fortsatt få dem glemt."
+    ],
+    "note": "Du ser bare minner som er lært på steder du kan åpne. Minner krever minnetjenesten, som en eier i organisasjonen kobler til.",
+    "figureAlt": "Fanen Memories hos en agent, med et åpnet minne ved siden av listen",
+    "figureCaption": "Memories: les, rett eller glem det agenten har lært."
+  },
+  "specialists": {
+    "title": "Gi den et team av spesialister",
+    "intro": "En agent kan gi deler av en jobb videre til andre agenter: en researcher, en kontrollør, en skribent. Hver spesialist er en vanlig agent med egen modell, egne instruksjoner og egen tilgang.",
+    "steps": [
+      "Åpne fanen <strong>Sub-agents</strong> hos koordinerende agent.",
+      "Velg <strong>Add specialist</strong> og velg agenten under <strong>Choose an agent</strong>.",
+      "Under <strong>Responsibility</strong> skriver du når spesialisten skal spørres, hva den skal levere tilbake og hvordan koordinatoren kontrollerer det.",
+      "Velg <strong>Add specialist</strong>. Senere kan du slå av <strong>Available for delegation</strong> for å slutte å gi den arbeid, eller <strong>Remove</strong> den fra teamet."
+    ],
+    "notes": [
+      "Agent Designer kan designe hele teamet sammen med deg i samtalen sin, og viser diagrammet før det lagres.",
+      "En koordinator låner aldri bort sin egen tilgang. Hver spesialist jobber med sitt eget oppsett og tilgangen til personen som spurte.",
+      "Til én enkelt jobb kan en agent også starte en midlertidig hjelper. Hjelpere vises under <strong>Activity</strong> → <strong>Helpers it started</strong> og lagres aldri i teamet.",
+      "Mens en jobb kjører, velger du den i diagrammet for å se grenene. <strong>Stop job</strong> stopper den."
+    ],
+    "figureAlt": "Et spesialistteam tegnet som diagram: en koordinerende agent med en prosjektleder, en researcher og en kontrollør",
+    "figureCaption": "Et team vises som diagram før det lagres."
+  },
+  "delete": {
+    "title": "Slett en agent",
+    "text": "<strong>Settings</strong> → <strong>Delete this agent</strong> → <strong>Delete agent</strong>. Den fjernes fra alle kanaler, tidsplanene slettes, og alle kjøringer som pågår, avbrytes. Tidligere arbeid blir stående i historikken."
+  },
+  "words": {
+    "title": "Hva ordene betyr",
+    "items": [
+      "<strong>Provided by Nessie</strong> — en innebygd agent. Du kan lese siden dens, men oppsettet endres bare når Nessie oppdateres.",
+      "<strong>Private</strong> / <strong>Shared</strong> — hvem som kan se og bruke agenten.",
+      "<strong>Owned by you</strong> / <strong>Team-owned</strong> — hvem som kan endre den.",
+      "<strong>Helper</strong> — en midlertidig agent en annen agent startet for en del av arbeidet sitt.",
+      "<strong>Needs attention</strong> — i fanen About: noe hindrer agenten i å fungere som den skal, for eksempel en modell som ikke lenger tilbys eller en tidsplan som stoppet. Den lenker til løsningen."
+    ]
+  },
+  "good": {
+    "title": "Greit å vite",
+    "items": [
+      "En agent tilhører ett team. Andre team i organisasjonen ser aldri den, samtalene eller dokumentene dens.",
+      "Ingen andre ser de private agentene dine, heller ikke eiere og administratorer i organisasjonen.",
+      "Hver e-post en agent skriver, venter til et menneske trykker <strong>Send</strong>.",
+      "For å snakke med agenter, styre arbeidet deres og svare på det de spør om, se <conversations>å jobbe med en agent</conversations>."
+    ]
+  }
+}

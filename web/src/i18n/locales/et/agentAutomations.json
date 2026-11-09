@@ -1,0 +1,85 @@
+{
+  "intro": "Päästik äratab agendi ilma, et keegi seda paluks: igal tööpäeval üheksa ajal, iga viieteist minuti järel, kui saabub e-kiri, kui tööülesanne liigub veergu või dokument salvestatakse. Agent teeb töö, postitab leitu sinna, kuhu valisite, ja jääb vait, kui midagi uut pole.",
+  "where": {
+    "title": "Kust seda leida",
+    "items": [
+      "<strong>Ask in the conversation.</strong> Öelge agendile, mida teha ja millal, näiteks „igal esmaspäeval kell 8:00 võta kokku eelmise nädala tööülesanded“, ja ta salvestab ajakava ise.",
+      "Agendi leht → <strong>Schedule</strong> → <strong>New trigger</strong>: kõik, mis seda agenti äratab.",
+      "<strong>Admin</strong> → <strong>Automations</strong> → <strong>Schedules and triggers</strong>: kõik meeskonna päästikud, filtritega agendi, projekti, tüübi ja oleku järgi.",
+      "Teie <strong>Personal Assistant</strong> vestlus → <strong>Triggers</strong>: päästikud, mille seadsite oma assistendile. Neid näete ainult teie.",
+      "Projektitahvli veeru seaded, dokumendikaust ja postkasti e-posti seaded pakuvad sinna kuuluvaid päästikuid: tööülesande muutus, dokumendi muutus ja saabunud e-kiri."
+    ]
+  },
+  "before": {
+    "title": "Enne alustamist",
+    "items": [
+      "Jagatud agendi päästiku seadistab ja muudab organisatsiooni omanik või administraator. Igaüks võib paluda agendil vestluses endale midagi ajastada.",
+      "Agent peab juba olema kanalis, kuhu päästik postitab. Tööülesande- ja dokumendipäästikud postitavad avalikku projektikanalisse, nii et igaüks, kes tööd lugeda saab, saab lugeda ka agendi lõimet selle kohta."
+    ]
+  },
+  "types": {
+    "title": "Mis võib agendi äratada",
+    "items": [
+      "<strong>Schedule</strong> — üks kord kindlal ajal või kordub ajakava järgi, näiteks <strong>Weekdays 9:00</strong>, teie valitud ajavööndis.",
+      "<strong>Interval</strong> — iga mõne minuti järel, teie valitud esimesest käivitusest, soovi korral kuni ajani <strong>Stop after</strong>.",
+      "<strong>Event</strong> — kui Nessies midagi juhtub, näiteks tööülesande olek muutub, töövoog lõpeb, meeskonna Facebooki lehele või Instagrami kontole tuleb uus kommentaar või saajad avavad uudiskirja.",
+      "<strong>Webhook</strong> — kui mõni teine teenus kutsub Nessiet selle päästiku oma võtmega.",
+      "<strong>Ticket change</strong> — kui inimene viib tööülesande töö alustamise veergu. Iga tööülesanne saab oma tööliini.",
+      "<strong>Document change</strong> — pärast seda, kui inimene salvestab projekti dokumendi, mida agent jälgib. Ta vaatab muudatuse lõimes üle.",
+      "<strong>Email received</strong> — kui postkasti saabub e-kiri: <strong>Review email</strong>, <strong>Prepare a reply</strong> või <strong>Reply automatically</strong>.",
+      "<strong>Manual</strong> — ainult siis, kui keegi vajutab <strong>Run now</strong>."
+    ]
+  },
+  "schedule": {
+    "title": "Pange agent ajakavale",
+    "steps": [
+      "Avage agendi leht → <strong>Schedule</strong> → <strong>New trigger</strong>.",
+      "Andke sellele <strong>Trigger name</strong>, näiteks „Hommikune tarnekontroll“, ja valige <strong>Trigger type</strong> all <strong>Schedule</strong>.",
+      "Kontrollige väljal <strong>Agent</strong> agenti ja valige <strong>Channel</strong>, kuhu ta postitab.",
+      "Jaotises <strong>Schedule mode</strong> valige <strong>One-off</strong> ja aeg väljal <strong>Run at</strong> või korduva ajakava jaoks <strong>Cron</strong>.",
+      "Korduva ajakava jaoks valige jaotises <strong>Repeats</strong> üks — <strong>Hourly</strong>, <strong>Daily 9:00</strong>, <strong>Weekdays 9:00</strong>, <strong>Weekly Mon 9:00</strong> või <strong>Monthly 1st 9:00</strong> — ja kontrollige <strong>Timezone</strong>. <strong>Advanced</strong> võtab vastu mis tahes muu ajastuse. Valikute all olev rida ütleb, millal see käivitub.",
+      "Kontrolli jaoks, mis tavaliselt midagi ei leia, lülitage sisse <strong>Roll quiet runs into one status message</strong>: käivitus, millel pole midagi uut, muudab oma viimast sõnumit, selle asemel et lisada uue.",
+      "Vajutage <strong>Create trigger</strong>."
+    ],
+    "instructions": "Iga ärkamise ajal töötab agent oma juhiste järgi. Öelge neis, mida ajastatud käivitus tegema peab, või paluge agendil vestluses, mis salvestab ülesande koos ajakavaga.",
+    "figureAlt": "Päästiku loomine: Cron-ajakava, mis kordub tööpäevadel kell 9:00 ajavööndis Europe/London",
+    "figureCaption": "Ajakava: millal see kordub, mis ajavööndis ja kas vaiksed käivitused jäävad vaikseks."
+  },
+  "chat": {
+    "title": "Ajastage vestlusest",
+    "items": [
+      "Paluge mis tahes agendil midagi hiljem või kordumisega teha. Ta küsib teie ajavööndit, kui ta seda ei tea.",
+      "Paluge tal saata täpne sõnum kindlal ajal — meeldetuletus, märkus meeskonnale — ja ta salvestab selle sõna-sõnalt.",
+      "Küsige „mida sa oled ajastanud?“, et neid loetleda, ja paluge üks tühistada, et see peatada. Need ilmuvad ka tema päästikute all."
+    ]
+  },
+  "manage": {
+    "title": "Käivitage, peatage või parandage päästik",
+    "items": [
+      "<strong>Run now</strong> käivitab selle kohe; käivitus ilmub jaotisse <strong>Recent deliveries</strong>.",
+      "<strong>Pause</strong> peatab selle, kuni vajutate <strong>Resume</strong>. <strong>Edit</strong> muudab seda.",
+      "<strong>Delete trigger</strong> eemaldab selle jäädavalt. Päästikut, mis on juba käivitunud, kustutada ei saa; peatage see hoopis.",
+      "Kui ajakava peatub ise, ütleb tema leht, miks ja mida teha. <strong>Reauthorise</strong> käivitab selle uuesti teie nimel, kui olete põhjuse kõrvaldanud."
+    ]
+  },
+  "words": {
+    "title": "Mida sõnad tähendavad",
+    "items": [
+      "<strong>Active</strong> — see käivitub oma järgmisel ajal või sündmusel.",
+      "<strong>Paused</strong> — keegi peatas selle või see ületas oma aja <strong>Stop after</strong>.",
+      "<strong>Error</strong> — selle viimane käivitus ebaõnnestus; leht ütleb, miks.",
+      "<strong>Needs reauthorisation</strong> — see ei suuda enam tõendada, kelle nimel ta töötab, näiteks pärast sisselogimise muutumist. Jätkamiseks volitage see uuesti."
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "Ajakava käivitub selle inimesena, kes selle seadistas, tema õigustega. Kui ta lahkub organisatsioonist, meeskonnast või kanalist, see peatub ja ütleb seda.",
+      "Ajastatud käivitus annab aru erandite kaupa. Kui midagi uut pole, võib agent lõpetada midagi postitamata.",
+      "Teie Personal Assistanti päästikud on ainult teie omad ja postitavad ainult teie enda vestlusse temaga.",
+      "Sisseehitatud agentidel pole oma päästikuid; paluge hoopis oma Personal Assistantil või mõnel oma agendil.",
+      "Töövood ja pakktööd asuvad päästikute kõrval jaotises <strong>Admin</strong> → <strong>Automations</strong>.",
+      "Vestluste, kinnituste ja käivituse peatamise kohta vt <conversations>agendiga töötamine</conversations>."
+    ]
+  }
+}

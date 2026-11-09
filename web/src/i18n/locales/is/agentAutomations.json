@@ -1,0 +1,85 @@
+{
+  "intro": "Kveikja vekur fulltrúa án þess að nokkur biðji um það: alla virka daga klukkan níu, á fimmtán mínútna fresti, þegar tölvupóstur berst, þegar verkbeiðni færist í dálk eða skjal er vistað. Fulltrúinn vinnur verkið, birtir niðurstöðuna þar sem þú valdir og þegir þegar ekkert er nýtt.",
+  "where": {
+    "title": "Hvar það er að finna",
+    "items": [
+      "<strong>Biddu í samtali.</strong> Segðu fulltrúa hvað á að gera og hvenær — „alla mánudaga klukkan 8:00, taktu saman verkbeiðnir síðustu viku“ — og hann vistar tímasetninguna sjálfur.",
+      "Síða fulltrúa → <strong>Schedule</strong> → <strong>New trigger</strong>: allt sem vekur þennan fulltrúa.",
+      "<strong>Admin</strong> → <strong>Automations</strong> → <strong>Schedules and triggers</strong>: allar kveikjur teymisins, með síum eftir fulltrúa, verkefni, gerð og stöðu.",
+      "Samtalið við <strong>Personal Assistant</strong> → <strong>Triggers</strong>: kveikjurnar sem þú setur upp fyrir þinn eigin aðstoðarmann. Aðeins þú sérð þær.",
+      "Dálkastillingar verkefnatöflu, skjalamappa og tölvupóststillingar pósthólfs bjóða kveikjurnar sem eiga þar heima: breyting á verkbeiðni, breyting á skjali og tölvupóstur móttekinn."
+    ]
+  },
+  "before": {
+    "title": "Áður en þú byrjar",
+    "items": [
+      "Kveikju á sameiginlegum fulltrúa setur upp og breytir eigandi eða stjórnandi stofnunar. Hver sem er getur beðið fulltrúa í samtali að tímasetja eitthvað fyrir sig.",
+      "Fulltrúinn verður þegar að vera í rásinni sem kveikjan birtir í. Kveikjur á verkbeiðnum og skjölum birta í opinni verkefnarás, svo allir sem geta lesið verkið geta lesið þráð fulltrúans um það."
+    ]
+  },
+  "types": {
+    "title": "Hvað getur vakið fulltrúa",
+    "items": [
+      "<strong>Schedule</strong> — einu sinni á tilteknum tíma, eða á endurtekinni tímasetningu eins og <strong>Weekdays 9:00</strong>, í tímabeltinu sem þú velur.",
+      "<strong>Interval</strong> — á tiltekinna mínútna fresti, frá fyrstu keyrslu sem þú velur, og ef vill fram að tímanum <strong>Stop after</strong>.",
+      "<strong>Event</strong> — þegar eitthvað gerist í Nessie, svo sem verk breytir um stöðu, vinnuflæði lýkur, ný athugasemd kemur á Facebook-síðu eða Instagram-reikning teymisins, eða viðtakendur opna fréttabréf.",
+      "<strong>Webhook</strong> — þegar önnur þjónusta kallar í Nessie með eigin lykli kveikjunnar.",
+      "<strong>Ticket change</strong> — þegar manneskja færir verkbeiðni í dálk þar sem vinna hefst. Hver verkbeiðni fær sinn eigin vinnuþráð.",
+      "<strong>Document change</strong> — eftir að manneskja vistar verkefnaskjal sem fulltrúinn fylgist með. Hann yfirfer breytinguna í þræði.",
+      "<strong>Email received</strong> — þegar póstur berst í pósthólf: <strong>Review email</strong>, <strong>Prepare a reply</strong> eða <strong>Reply automatically</strong>.",
+      "<strong>Manual</strong> — aðeins þegar einhver ýtir á <strong>Run now</strong>."
+    ]
+  },
+  "schedule": {
+    "title": "Settu fulltrúa á tímasetningu",
+    "steps": [
+      "Opnaðu síðu fulltrúans → <strong>Schedule</strong> → <strong>New trigger</strong>.",
+      "Gefðu henni <strong>Trigger name</strong>, til dæmis „Morning delivery check“, og veldu <strong>Schedule</strong> undir <strong>Trigger type</strong>.",
+      "Athugaðu <strong>Agent</strong> og veldu <strong>Channel</strong> sem hann birtir í.",
+      "Undir <strong>Schedule mode</strong> velurðu <strong>One-off</strong> og tíma undir <strong>Run at</strong>, eða <strong>Cron</strong> fyrir endurtekna tímasetningu.",
+      "Fyrir endurtekna tímasetningu velurðu eina undir <strong>Repeats</strong> — <strong>Hourly</strong>, <strong>Daily 9:00</strong>, <strong>Weekdays 9:00</strong>, <strong>Weekly Mon 9:00</strong> eða <strong>Monthly 1st 9:00</strong> — og athugar <strong>Timezone</strong>. <strong>Advanced</strong> tekur við hvaða annarri tímasetningu sem er. Línan undir valkostunum segir hvenær hún keyrir.",
+      "Fyrir athugun sem finnur yfirleitt ekkert kveikirðu á <strong>Roll quiet runs into one status message</strong>: keyrsla án nýrra tíðinda breytir síðustu skilaboðum í stað þess að bæta við nýjum.",
+      "Ýttu á <strong>Create trigger</strong>."
+    ],
+    "instructions": "Í hvert sinn sem hann vaknar vinnur fulltrúinn eftir eigin leiðbeiningum. Segðu í þeim hvað tímasett keyrsla á að gera, eða biddu fulltrúann í samtali, sem vistar verkið ásamt tímasetningunni.",
+    "figureAlt": "Kveikja búin til: Cron-tímasetning sem endurtekur sig á virkum dögum klukkan 9:00 í tímabeltinu Europe/London",
+    "figureCaption": "Tímasetning: hvenær hún endurtekur sig, í hvaða tímabelti og hvort rólegar keyrslur haldist rólegar."
+  },
+  "chat": {
+    "title": "Tímasettu úr samtali",
+    "items": [
+      "Biddu hvaða fulltrúa sem er að gera eitthvað síðar eða reglulega. Hann spyr um tímabeltið þitt ef hann þekkir það ekki.",
+      "Biddu hann að senda nákvæm skilaboð á tilteknum tíma — áminningu, athugasemd til teymisins — og hann vistar þau orðrétt.",
+      "Spyrðu „hvað hefurðu tímasett?“ til að fá lista og biddu hann að fella eitt niður til að stöðva það. Þau birtast líka undir kveikjum hans."
+    ]
+  },
+  "manage": {
+    "title": "Keyra, gera hlé á eða laga kveikju",
+    "items": [
+      "<strong>Run now</strong> ræsir hana strax; keyrslan birtist undir <strong>Recent deliveries</strong>.",
+      "<strong>Pause</strong> stöðvar hana þar til þú ýtir á <strong>Resume</strong>. <strong>Edit</strong> breytir henni.",
+      "<strong>Delete trigger</strong> fjarlægir hana fyrir fullt og allt. Kveikju sem hefur þegar keyrt er ekki hægt að eyða; gerðu hlé á henni í staðinn.",
+      "Þegar tímasetning stöðvast sjálf segir síðan hvers vegna og hvað á að gera. <strong>Reauthorise</strong> ræsir hana aftur í þínu nafni þegar orsökin hefur verið lagfærð."
+    ]
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "items": [
+      "<strong>Active</strong> — hún keyrir næst þegar tíminn eða atburðurinn kemur.",
+      "<strong>Paused</strong> — einhver gerði hlé á henni, eða hún fór fram yfir tímann <strong>Stop after</strong>.",
+      "<strong>Error</strong> — síðasta keyrsla mistókst; síðan segir hvers vegna.",
+      "<strong>Needs reauthorisation</strong> — hún getur ekki lengur sannað í hvers nafni hún keyrir, til dæmis eftir að innskráning breyttist. Veittu heimild að nýju til að halda áfram."
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "Tímasetning keyrir í nafni þess sem setti hana upp, með aðgangi hans. Ef sá hættir í stofnuninni, teyminu eða rásinni stöðvast hún og segir frá því.",
+      "Tímasett keyrsla tilkynnir aðeins undantekningar. Þegar ekkert er nýtt má fulltrúinn ljúka án þess að birta neitt.",
+      "Kveikjur á Personal Assistant eru þínar einar og birta aðeins í þínu eigin samtali við hann.",
+      "Innbyggðir fulltrúar eiga engar kveikjur sjálfir; biddu Personal Assistant eða einn af þínum fulltrúum í staðinn.",
+      "Vinnuflæði og runuvinnsla eru við hlið kveikja í <strong>Admin</strong> → <strong>Automations</strong>.",
+      "Um samtöl, samþykktir og að stöðva keyrslu, sjá <conversations>að vinna með fulltrúa</conversations>."
+    ]
+  }
+}

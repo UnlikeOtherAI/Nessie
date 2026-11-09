@@ -1,0 +1,85 @@
+{
+  "intro": "En trigger väcker en agent utan att någon ber om det: varje vardag klockan nio, var femtonde minut, när ett mejl kommer in, när ett ärende flyttas till en kolumn eller ett dokument sparas. Agenten gör jobbet, postar det den hittade där du bestämt och håller tyst när det inte finns något nytt.",
+  "where": {
+    "title": "Så hittar du det",
+    "items": [
+      "<strong>Fråga i konversationen.</strong> Berätta för en agent vad den ska göra och när – ”varje måndag klockan 8:00, sammanfatta förra veckans ärenden” – så sparar den schemat själv.",
+      "En agents sida → <strong>Schedule</strong> → <strong>New trigger</strong>: allt som väcker just den agenten.",
+      "<strong>Admin</strong> → <strong>Automations</strong> → <strong>Schedules and triggers</strong>: varje trigger i teamet, med filter efter agent, projekt, typ och status.",
+      "Din konversation med <strong>Personal Assistant</strong> → <strong>Triggers</strong>: de triggers du satt upp för din egen assistent. Bara du ser dem.",
+      "En projekttavlas kolumninställningar, en dokumentmapp och en brevlådas e-postinställningar erbjuder de triggers som hör hemma där: ärendeändring, dokumentändring och mottaget mejl."
+    ]
+  },
+  "before": {
+    "title": "Innan du börjar",
+    "items": [
+      "En trigger på en delad agent sätts upp och ändras av en organisationsägare eller administratör. Alla kan be en agent i en konversation att schemalägga något åt dem.",
+      "Agenten måste redan finnas i den kanal en trigger postar i. Ärende- och dokumenttriggers postar i en publik projektkanal, så alla som kan läsa arbetet kan läsa agentens tråd om det."
+    ]
+  },
+  "types": {
+    "title": "Vad som kan väcka en agent",
+    "items": [
+      "<strong>Schedule</strong> – en gång vid en viss tidpunkt, eller enligt ett återkommande schema som <strong>Weekdays 9:00</strong>, i den tidszon du väljer.",
+      "<strong>Interval</strong> – med så många minuters mellanrum, från en första körning du väljer, om du vill till en tidpunkt för <strong>Stop after</strong>.",
+      "<strong>Event</strong> – när något händer i Nessie, till exempel att en uppgift byter tillstånd, ett arbetsflöde blir klart, en ny kommentar kommer på teamets Facebook-sida eller Instagram-konto eller mottagare öppnar ett nyhetsbrev.",
+      "<strong>Webhook</strong> – när en annan tjänst anropar Nessie med triggerns egen nyckel.",
+      "<strong>Ticket change</strong> – när en person flyttar ett ärende till en kolumn där arbetet startar. Varje ärende får sin egen arbetstråd.",
+      "<strong>Document change</strong> – när en person sparat ett projektdokument som agenten bevakar. Agenten granskar ändringen i en tråd.",
+      "<strong>Email received</strong> – när post kommer till en brevlåda: <strong>Review email</strong>, <strong>Prepare a reply</strong> eller <strong>Reply automatically</strong>.",
+      "<strong>Manual</strong> – bara när någon trycker på <strong>Run now</strong>."
+    ]
+  },
+  "schedule": {
+    "title": "Sätt en agent på ett schema",
+    "steps": [
+      "Öppna agentens sida → <strong>Schedule</strong> → <strong>New trigger</strong>.",
+      "Ge den ett <strong>Trigger name</strong>, till exempel ”Morgonkoll av leveranser”, och välj <strong>Schedule</strong> under <strong>Trigger type</strong>.",
+      "Kontrollera <strong>Agent</strong> och välj den <strong>Channel</strong> den postar i.",
+      "Under <strong>Schedule mode</strong> väljer du <strong>One-off</strong> och en tid under <strong>Run at</strong>, eller <strong>Cron</strong> för ett återkommande schema.",
+      "För ett återkommande schema väljer du ett under <strong>Repeats</strong> – <strong>Hourly</strong>, <strong>Daily 9:00</strong>, <strong>Weekdays 9:00</strong>, <strong>Weekly Mon 9:00</strong> eller <strong>Monthly 1st 9:00</strong> – och kontrollerar <strong>Timezone</strong>. <strong>Advanced</strong> tar valfri annan tidsangivelse. Raden under valen visar när den körs.",
+      "För en kontroll som oftast inte hittar något slår du på <strong>Roll quiet runs into one status message</strong>: en körning utan något nytt redigerar sitt senaste meddelande i stället för att lägga till ett.",
+      "Tryck på <strong>Create trigger</strong>."
+    ],
+    "instructions": "Varje gång agenten väcks arbetar den utifrån sina egna instruktioner. Beskriv i dem vad en schemalagd körning ska göra, eller be agenten i en konversation, så sparas uppgiften tillsammans med schemat.",
+    "figureAlt": "Skapa en trigger: ett Cron-schema som upprepas vardagar klockan 9:00 i tidszonen Europe/London",
+    "figureCaption": "Ett schema: när det upprepas, i vilken tidszon och om tysta körningar förblir tysta."
+  },
+  "chat": {
+    "title": "Schemalägg från en konversation",
+    "items": [
+      "Be vilken agent som helst göra något senare eller återkommande. Den frågar efter din tidszon om den inte känner till den.",
+      "Be den skicka ett exakt meddelande vid en viss tid – en påminnelse, en notis till teamet – så sparar den meddelandet ord för ord.",
+      "Fråga ”vad har du schemalagt?” för att lista dem, och be den avboka ett för att stoppa det. De visas också bland dess triggers."
+    ]
+  },
+  "manage": {
+    "title": "Kör, pausa eller åtgärda en trigger",
+    "items": [
+      "<strong>Run now</strong> startar den direkt. Körningen visas under <strong>Recent deliveries</strong>.",
+      "<strong>Pause</strong> stoppar den tills du trycker på <strong>Resume</strong>. <strong>Edit</strong> ändrar den.",
+      "<strong>Delete trigger</strong> tar bort den för gott. En trigger som redan har körts kan inte raderas; pausa den i stället.",
+      "När ett schema stoppar av sig självt säger dess sida varför och vad du ska göra. <strong>Reauthorise</strong> startar det igen som dig när du har åtgärdat orsaken."
+    ]
+  },
+  "words": {
+    "title": "Vad orden betyder",
+    "items": [
+      "<strong>Active</strong> – den körs vid nästa tidpunkt eller händelse.",
+      "<strong>Paused</strong> – någon har pausat den, eller så har den passerat sin tidpunkt för <strong>Stop after</strong>.",
+      "<strong>Error</strong> – dess senaste körning misslyckades. Sidan säger varför.",
+      "<strong>Needs reauthorisation</strong> – den kan inte längre styrka vem den körs som, till exempel efter att en inloggning ändrats. Godkänn den på nytt för att den ska fortsätta."
+    ]
+  },
+  "good": {
+    "title": "Bra att veta",
+    "items": [
+      "Ett schema körs som den som satte upp det, med deras åtkomst. Om personen lämnar organisationen, teamet eller kanalen stoppar det och säger så.",
+      "En schemalagd körning rapporterar bara undantag. När det inte finns något nytt kan agenten avsluta utan att posta något.",
+      "Triggers på din personliga assistent är bara dina och postar bara i din egen konversation med den.",
+      "Inbyggda agenter har inga egna triggers. Fråga din personliga assistent eller en av dina agenter i stället.",
+      "Arbetsflöden och batchjobb finns bredvid triggers i <strong>Admin</strong> → <strong>Automations</strong>.",
+      "Om konversationer, godkännanden och att stoppa en körning, se <conversations>att arbeta med en agent</conversations>."
+    ]
+  }
+}

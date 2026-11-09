@@ -1,0 +1,194 @@
+{
+  "intro": "Un agent este un coleg AI cu nume, instrucțiuni, un model și uneltele pe care i le permiteți. Dvs. hotărâți ce face, ce poate folosi și cine poate lucra cu el. Apoi lucrează în conversațiile, canalele și proiectele dvs. și întreabă un om înainte de orice pas care are nevoie de unul.",
+  "where": {
+    "title": "Unde îl găsiți",
+    "items": [
+      "<strong>Admin</strong> în bara din stânga → <strong>Agents</strong>. Lista are trei file: <strong>Mine</strong>, <strong>Shared</strong> și <strong>Built-in</strong>.",
+      "<strong>New agent</strong>, în partea de sus a listei, sau meniul <strong>Create</strong> → <strong>Agent</strong> începe un agent nou.",
+      "Selectați un agent din listă ca să-i deschideți pagina. <strong>Open conversation</strong> de pe pagina lui vă pune în discuție cu el."
+    ]
+  },
+  "kinds": {
+    "title": "Cele trei feluri de agenți",
+    "items": [
+      "<strong>Asistentul dvs. personal.</strong> Îl are fiecare. Conversația lui este privată, doar a dvs., și acolo lucrează cu permisiunile dvs.: documentele, conturile și proiectele dvs.",
+      "<strong>Agenți încorporați.</strong> Marcați <strong>Provided by Nessie</strong> și la fel în fiecare echipă. Fiecare are cu dvs. o conversație privată, lucrează acolo cu permisiunile dvs. și se schimbă doar când Nessie este actualizat.",
+      "<strong>Agenții dvs.</strong> Cei pe care îi creează echipa dvs. Un agent privat apare la <strong>Mine</strong>, unul partajat la <strong>Shared</strong>."
+    ],
+    "builtInIntro": "Agenții încorporați sunt:",
+    "builtIn": [
+      "<strong>Agent Designer</strong> — proiectează și configurează împreună cu dvs. agenți și echipe de agenți.",
+      "<strong>Delivery Manager</strong> — conduce un rezultat cerut prin planificare, muncă de specialitate, verificare și livrare.",
+      "<strong>Project Manager</strong> — organizează tablourile proiectelor și hotărăște ce agenți lucrează la tichete și cum.",
+      "<strong>Dashboard Designer</strong> — construiește tablouri de bord din datele dvs.",
+      "<strong>CFO</strong> — reconstruiește și ține evidența contabilă a unei companii pe baza înregistrărilor ei reale, ca ciorne sau complet.",
+      "<strong>Wireframe Designer</strong> — editează wireframe-uri pe care se poate da clic."
+    ]
+  },
+  "designer": {
+    "title": "Creați un agent cu Agent Designer",
+    "intro": "Cel mai rapid mod este să descrieți agentul și să lăsați Agent Designer să-l configureze.",
+    "steps": [
+      "Deschideți <strong>Admin</strong> → <strong>Agents</strong> → <strong>New agent</strong>. Fila <strong>Create</strong> este deschisă.",
+      "În chat, descrieți agentul cu cuvintele dvs.: pentru ce este, cu cine lucrează și ce nu are voie să facă niciodată.",
+      "Agent Designer întreabă ce mai trebuie să afle și completează <strong>Draft</strong>-ul de lângă chat: nume, rol, instrucțiuni, model, acces la web și cine îl poate folosi.",
+      "Schimbați orice din ciornă cu <strong>Edit details</strong> sau continuați discuția. <strong>Start over</strong> o șterge.",
+      "Apăsați <strong>Create agent</strong>. Se deschide pagina agentului, iar el este gata de lucru."
+    ],
+    "continue": "<strong>Continue in chat</strong> mută discuția în propria dvs. conversație cu Agent Designer, cu ciorna preluată. Acolo poate configura și mai mulți agenți care lucrează împreună și vă arată planul înainte să se salveze ceva.",
+    "figureAlt": "New agent, fila Create: chatul lui Agent Designer pe o parte și agentul în ciornă pe cealaltă",
+    "figureCaption": "New agent → Create. Ciorna se completează pe măsură ce descrieți agentul.",
+    "phoneAlt": "New agent pe telefon, cu chatul lui Agent Designer"
+  },
+  "advanced": {
+    "title": "Stabiliți singur fiecare opțiune",
+    "steps": [
+      "Deschideți <strong>New agent</strong> și alegeți fila <strong>Advanced</strong>.",
+      "La <strong>Identity</strong>, dați-i un <strong>Name</strong> și o <strong>Short description</strong>, care apare lângă numele lui.",
+      "La <strong>What it does</strong>, scrieți <strong>Instructions</strong>: pentru ce este și cum trebuie să procedeze.",
+      "La <strong>Model</strong>, alegeți cât de capabil să fie.",
+      "La <strong>Access</strong>, activați <strong>Shared with the team</strong> pentru un agent pe care echipa îl poate folosi în canale sau lăsați-l dezactivat, ca să-l poată folosi doar dvs.",
+      "La <strong>Tools and apps</strong>, dezactivați tot ce nu trebuie să folosească, apoi apăsați <strong>Create agent</strong>."
+    ],
+    "note": "Uneltele încorporate pornesc activate, dacă nu le dezactivați; aplicațiile conectate și uneltele protejate pornesc dezactivate."
+  },
+  "page": {
+    "title": "Pagina agentului",
+    "intro": "Tot ce ține de un agent se află pe pagina lui, în file. Cine administrează agentul editează direct, iar fiecare schimbare se salvează pe loc; ceilalți văd aceleași file, doar pentru citire.",
+    "items": [
+      "<strong>About</strong> — ce este, unde lucrează, cine îl administrează și tot ce cere atenție.",
+      "<strong>Instructions</strong> — instrucțiunile lui, felul în care vorbește cu oamenii, listele lui de verificare și documentele.",
+      "<strong>Memories</strong> — ce a învățat, lucruri pe care le puteți corecta sau uita.",
+      "<strong>Skills</strong> — abilitățile care îi ghidează munca.",
+      "<strong>Access</strong> — uneltele, aplicațiile, browserul și adresa de e-mail pe care le poate folosi.",
+      "<strong>To-dos</strong> — listele de verificare reutilizabile pe care le parcurge, când sunt activate to-do-urile.",
+      "<strong>Sub-agents</strong> — specialiștii cărora le poate da de lucru.",
+      "<strong>Schedule</strong> — tot ce îl trezește de la sine. Vezi <automations>declanșatoare și automatizări</automations>.",
+      "<strong>Activity</strong> — conversațiile lui, ce face chiar acum, rulările eșuate și căsuța lui de e-mail.",
+      "<strong>Settings</strong> — nume, model, voce la telefon, proprietate și ștergere."
+    ],
+    "header": "În partea de sus a paginii, <strong>Open conversation</strong> vă pune în discuție cu agentul, iar <strong>Publish to the Agent Store</strong> oferă altora o copie a lui. La un agent pe care nu îl puteți modifica, <strong>Create a copy you own</strong> face o copie a dvs., pe care o puteți ajusta.",
+    "figureAlt": "Pagina unui agent, fila About, cu rândul de file de la About la Settings",
+    "figureCaption": "Pagina unui agent. Fiecare filă este o parte a configurării lui."
+  },
+  "instructions": {
+    "title": "Spuneți-i ce să facă",
+    "items": [
+      "<strong>Instructions</strong> sunt punctul de pornire al fiecărei rulări. Spuneți pentru ce este agentul, cum să lucreze și când să întrebe. Se salvează ca document <code>AGENTS.md</code> al agentului.",
+      "<strong>More options</strong>, sub instrucțiuni, conține <strong>Voice and manner</strong>: cum vorbește agentul cu oamenii (alegeți un stil, de pildă <strong>Brief and direct</strong>, apoi editați formularea) și vocea cu care vorbește într-un apel. Stilul lui de lucru este păstrat în <code>personality.md</code>.",
+      "<strong>Its documents</strong> este spațiul de documente al agentului. Puneți acolo materiale de referință, iar el le citește când lucrează. Un document poate fi partajat mai restrâns decât agentul.",
+      "Nu puneți secrete în instrucțiuni și documente: oricine poate citi documentele agentului le poate citi și pe ele."
+    ]
+  },
+  "access": {
+    "title": "Alegeți ce poate folosi",
+    "intro": "Deschideți fila <strong>Access</strong> a agentului. Fiecare comutator se salvează când îl apăsați, iar comutatorul propriu al unei secțiuni pornește sau oprește întreaga secțiune.",
+    "items": [
+      "<strong>Tools and apps</strong> — uneltele proprii ale Nessie, precum căutarea pe web, documentele și tichetele, și aplicațiile pe care echipa dvs. le-a conectat.",
+      "<strong>Cloud browser</strong> — îi permite agentului să folosească site-uri în browserul echipei. Îl activează un proprietar sau un administrator al organizației. Vezi <browsers>agenți cu browsere</browsers>.",
+      "<strong>Email</strong> — îi dă agentului o adresă de e-mail proprie.",
+      "<strong>Computers, apps and research</strong> — computerele pe care poate lucra se aleg în fila <strong>Agents</strong> a fiecărui computer, aplicațiile conectate în <strong>Agents with access</strong> a fiecărei aplicații, iar cercetarea pe pagina serviciului de cercetare. Fiecare rând trimite acolo."
+    ],
+    "check": "<strong>Check access</strong> explică pe înțeles la ce are agentul acces și de ce.",
+    "protected": "Cloud browser, proiectele și alte unelte protejate pot fi acordate doar de un proprietar sau un administrator al organizației.",
+    "figureAlt": "Fila Access a unui agent, cu comutatoare pentru uneltele și aplicațiile conectate",
+    "figureCaption": "Access: fiecare comutator se salvează când îl apăsați."
+  },
+  "email": {
+    "title": "Dați-i o adresă de e-mail",
+    "steps": [
+      "În fila <strong>Access</strong> a agentului, mergeți la <strong>Email</strong>.",
+      "Scrieți <strong>Name before the @</strong>. Nessie spune dacă este <strong>Available</strong> sau <strong>Taken</strong>.",
+      "Activați <strong>Can write emails for you to send</strong> dacă trebuie să pregătească ciorne de răspuns. Dvs. apăsați <strong>Send</strong> pentru fiecare.",
+      "Citiți-i corespondența din <strong>Activity</strong> → <strong>Open its mail</strong> sau <strong>Open inbox</strong>. Mesajele mutate în <strong>Spam</strong> se șterg după șapte zile; <strong>Restore to Inbox</strong> readuce unul."
+    ],
+    "note": "E-mailul depinde de felul în care este configurat Nessie la dvs. Unde nu este disponibil, fila spune <strong>Email is not available here yet.</strong>"
+  },
+  "phone": {
+    "title": "Vocea lui la telefon",
+    "text": "<strong>Settings</strong> → <strong>Telephone voice</strong> alege modelul și vocea cu care vorbește agentul într-un apel telefonic. Numerele de telefon ale echipei se configurează în Clients; vezi <crm>numere de telefon și canale pentru clienți</crm>."
+  },
+  "model": {
+    "title": "Alegeți-i modelul",
+    "steps": [
+      "Deschideți fila <strong>Settings</strong> a agentului și mergeți la <strong>Model</strong>.",
+      "La <strong>How capable should it be?</strong>, alegeți un nivel. Fiecare arată aproximativ câte răspunsuri sau sarcini mai lungi cumpără un număr de credite; un nivel mai capabil gândește mai mult și costă mai mult pentru aceeași muncă.",
+      "Deschideți <strong>More options</strong> pentru modelul exact, pentru <strong>Effort</strong> (cât de mult gândește modelul) și pentru <strong>Working context</strong>, care poate lăsa agentul să decidă ce să țină minte la sarcinile lungi."
+    ],
+    "notes": [
+      "Ce modele oferă organizația dvs. se alege în <strong>Admin</strong> → <strong>AI models</strong>. Un model pe care nu îl găsiți nu a fost activat acolo.",
+      "Ca să rulați un agent pe un plan AI pe care îl plătiți deja, legați-l în <strong>Connected accounts</strong>. Un agent poate rula și pe un model de pe propriul computer; vezi <computers>Nessie Computer</computers>.",
+      "Dacă modelul unui agent nu mai este disponibil, fila lui About spune asta, iar agentul nu începe nicio lucrare nouă până nu alegeți altul."
+    ]
+  },
+  "sharing": {
+    "title": "Cine îl poate folosi și cine îl poate modifica",
+    "items": [
+      "<strong>Private</strong> — doar dvs. puteți vedea agentul și îi puteți scrie, iar el lucrează numai în conversația dvs. privată cu el.",
+      "<strong>Shared</strong> — agentul poate lucra în canale partajate. Cine vede acele canale îl poate găsi; cine poate scrie acolo i se poate adresa. Adăugați-l la un canal din <strong>Details</strong> → <strong>Agents</strong> al canalului.",
+      "Dacă un agent este privat sau partajat se alege la creare și nu se mai poate schimba ulterior."
+    ],
+    "ownershipIntro": "<strong>Settings</strong> → <strong>Ownership</strong> arată cine administrează agentul:",
+    "ownership": [
+      "<strong>Owned by you</strong> — dvs. și proprietarii și administratorii organizației îl puteți modifica.",
+      "<strong>Transfer ownership to team</strong> — toți cei care ajung la agent printr-un canal îi pot edita apoi instrucțiunile, modelul, uneltele și limitele. Apare ca <strong>Team-owned</strong>.",
+      "<strong>Take ownership</strong> — face din nou al dvs. un agent al echipei, astfel încât doar dvs. și proprietarii și administratorii organizației să-l puteți edita."
+    ],
+    "store": "Ca să dați altor echipe o copie, publicați-l în <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). Publicarea face o copie pregătită: cine o instalează primește un agent independent, al lui, iar agentul dvs. și accesul lui rămân ale dvs.",
+    "figureAlt": "Fila Settings a unui agent: numele, descrierea scurtă, nivelul modelului și vocea la telefon",
+    "figureCaption": "Settings: cine este și ce îl face să ruleze."
+  },
+  "memories": {
+    "title": "Ce își amintește",
+    "intro": "Agenții învață pe măsură ce lucrează: cum vă place să vi se adreseze, pașii unei sarcini pe care au făcut-o bine, fapte despre munca dvs. Fila <strong>Memories</strong> arată ce a învățat un agent.",
+    "items": [
+      "<strong>Yours</strong> cuprinde cum vă place să fiți tratat și ce a învățat agentul împreună cu dvs. <strong>Shared with the team</strong> cuprinde ce păstrează pentru toți.",
+      "Alegeți o amintire ca să vedeți unde a fost învățată. <strong>Correct</strong> salvează corectura dvs. ca ciornă, iar versiunea folosită rămâne în uz până atunci. <strong>Forget</strong> o șterge pentru toți cei pentru care era păstrată.",
+      "Comutatorul <strong>Keep memories for this agent</strong> oprește învățarea. Amintirile existente rămân lizibile, deci le puteți încă uita."
+    ],
+    "note": "Vedeți doar amintirile învățate în locuri pe care le puteți deschide. Amintirile cer serviciul de memorie, pe care îl conectează un proprietar al organizației.",
+    "figureAlt": "Fila Memories a unui agent, cu o amintire deschisă lângă listă",
+    "figureCaption": "Memories: citiți, corectați sau uitați ce a învățat agentul."
+  },
+  "specialists": {
+    "title": "Dați-i o echipă de specialiști",
+    "intro": "Un agent poate da părți dintr-o sarcină altor agenți: un cercetător, un revizor, un redactor. Fiecare specialist este un agent obișnuit, cu propriul model, propriile instrucțiuni și propriul acces.",
+    "steps": [
+      "Deschideți fila <strong>Sub-agents</strong> a agentului coordonator.",
+      "Apăsați <strong>Add specialist</strong> și alegeți agentul la <strong>Choose an agent</strong>.",
+      "La <strong>Responsibility</strong>, spuneți când să fie întrebat acest specialist, ce trebuie să returneze și cum îl verifică coordonatorul.",
+      "Apăsați <strong>Add specialist</strong>. Mai târziu, dezactivați <strong>Available for delegation</strong> ca să nu-i mai dați de lucru sau folosiți <strong>Remove</strong> ca să-l scoateți din echipă."
+    ],
+    "notes": [
+      "Agent Designer poate proiecta împreună cu dvs. întreaga echipă, în conversația lui, și arată diagrama înainte de salvare.",
+      "Un coordonator nu își împrumută niciodată propriul acces. Fiecare specialist lucrează cu propria configurare și cu accesul persoanei care a cerut.",
+      "Pentru o singură sarcină, un agent poate porni și un ajutor temporar. Ajutoarele apar în <strong>Activity</strong> → <strong>Helpers it started</strong> și nu se salvează niciodată în echipă.",
+      "Când o sarcină rulează, selectați-o în diagramă ca să-i vedeți ramurile; <strong>Stop job</strong> o oprește."
+    ],
+    "figureAlt": "O echipă de specialiști desenată ca diagramă: un agent coordonator cu un manager de proiect, un cercetător și un revizor",
+    "figureCaption": "O echipă este arătată ca diagramă înainte de a fi salvată."
+  },
+  "delete": {
+    "title": "Ștergeți un agent",
+    "text": "<strong>Settings</strong> → <strong>Delete this agent</strong> → <strong>Delete agent</strong>. Este scos din fiecare canal, programările lui se șterg, iar orice rulare în curs se anulează. Munca lui trecută rămâne în istoric."
+  },
+  "words": {
+    "title": "Ce înseamnă cuvintele",
+    "items": [
+      "<strong>Provided by Nessie</strong> — un agent încorporat. Îi puteți citi pagina, dar configurarea lui se schimbă doar când Nessie este actualizat.",
+      "<strong>Private</strong> / <strong>Shared</strong> — cine poate vedea și folosi agentul.",
+      "<strong>Owned by you</strong> / <strong>Team-owned</strong> — cine îl poate modifica.",
+      "<strong>Helper</strong> — un agent temporar pornit de alt agent pentru o parte din munca lui.",
+      "<strong>Needs attention</strong> — în fila About: ceva îl împiedică pe agent să lucreze cum trebuie, de pildă un model care nu mai este oferit sau o programare care s-a oprit. Trimite la remediere."
+    ]
+  },
+  "good": {
+    "title": "Bine de știut",
+    "items": [
+      "Un agent aparține unei singure echipe. Celelalte echipe din organizația dvs. nu îl văd niciodată, nici conversațiile sau documentele lui.",
+      "Nimeni altcineva nu vă vede agenții privați, nici proprietarii și administratorii organizației.",
+      "Fiecare e-mail scris de un agent așteaptă ca un om să apese <strong>Send</strong>.",
+      "Ca să vorbiți cu agenții, să le dirijați munca și să răspundeți la ce întreabă, vezi <conversations>lucrul cu un agent</conversations>."
+    ]
+  }
+}

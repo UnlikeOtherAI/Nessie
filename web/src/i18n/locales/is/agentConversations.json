@@ -1,0 +1,110 @@
+{
+  "intro": "Þú vinnur með fulltrúa eins og með samstarfsmanni: þú biður um eitthvað í samtali eða rás, hann vinnur verkið og svarar þar. Á meðan hann vinnur geturðu fylgst með, bætt við einhverju sem hann ætti að vita eða stöðvað hann. Þegar hann þarf ákvörðun spyr hann þig á korti.",
+  "where": {
+    "title": "Hvar það er að finna",
+    "items": [
+      "<strong>Personal Assistant</strong> í vinstri valmyndinni er samtal við þinn eigin aðstoðarmann.",
+      "Hver fulltrúi sem þú ræðir við á samtöl sín undir nafni sínu í valmyndinni. <strong>New conversation</strong> hefur nýtt samtal.",
+      "Á síðu fulltrúa: <strong>Open conversation</strong>.",
+      "Í rás: skrifaðu <strong>@</strong> og nafn fulltrúans."
+    ]
+  },
+  "start": {
+    "title": "Hefja samtal",
+    "steps": [
+      "Opnaðu fulltrúann úr valmyndinni, eða ýttu á <strong>Open conversation</strong> á síðu hans.",
+      "Veldu eldra samtal, eða ýttu á <strong>New conversation</strong>. Hvert samtal heldur sínu eigin samhengi, svo best er að hefja nýtt efni í nýju samtali.",
+      "Skrifaðu hvað þú þarft, eins og við samstarfsmann, og hengdu við skrár ef þær hjálpa. <strong>Try asking</strong> býður nokkrar hugmyndir í tómu samtali.",
+      "Fulltrúinn svarar í samtalinu. Staða hans sést á listanum við hlið hvers samtals."
+    ]
+  },
+  "channels": {
+    "title": "Fulltrúar í rás",
+    "items": [
+      "Bættu sameiginlegum fulltrúa í rás undir <strong>Details</strong> → <strong>Agents</strong> í rásinni. Einkafulltrúar vinna aðeins í einkasamtali eiganda síns.",
+      "Nefndu fulltrúann með <strong>@</strong> til að spyrja hann. Í rás með öðru fólki svarar hann í svarþræðinum undir skilaboðunum þínum, svo aðalspjallið haldist læsilegt; í samtali með þér einum svarar hann í aðalspjallinu.",
+      "Á meðan hann vinnur út frá skilaboðum fá þau skilaboð 👀-viðbragð.",
+      "Án nefningar metur Jev, ákvörðunarlíkan Nessie, hvort skilaboð þurfi yfirleitt fulltrúa. <strong>Details</strong> → <strong>How agents respond</strong> stillir þessi val fyrir rásina: hvaða viðbrögð fulltrúar mega nota og hvaða ákvarðanir leiða til eftirfylgni."
+    ]
+  },
+  "watch": {
+    "title": "Fylgstu með vinnunni",
+    "text": "Á meðan fulltrúi vinnur sýnir blaðra neðst í samtalinu nafn hans og nýjustu hugsun. Veldu hana til að opna hugsunarferlið: hvert skref, verkfæri og niðurstöðu til þessa. Síða fulltrúans sýnir það sama undir <strong>Activity</strong> → <strong>Right now</strong>.",
+    "figureAlt": "Tveir fulltrúar að störfum: hver blaðra sýnir nafn fulltrúans, nýjustu hugsun hans og hnappa til að gera hlé og stöðva",
+    "figureCaption": "Blaðra fulltrúa að störfum, með hlé og stöðvun."
+  },
+  "steer": {
+    "title": "Breyttu um stefnu meðan hann vinnur",
+    "steps": [
+      "Skrifaðu í samtalið meðan fulltrúinn er enn að vinna. Skilaboðareiturinn segir <strong>it reads this at its next step</strong>.",
+      "Sendu. Fulltrúinn tekur skilaboðin upp fyrir næsta skref og lagar sig að þeim án þess að byrja upp á nýtt.",
+      "Til að segja fulltrúanum eitthvað einslega skrifarðu í hugsunarferlið hans í staðinn. Þau skilaboð eru <strong>kept in its thought process</strong> í stað þess að birtast í samtalinu og þú sérð hvar fulltrúinn las þau."
+    ],
+    "notes": [
+      "Þegar fulltrúinn getur ekki tekið við skilaboðum í miðri keyrslu stendur í reitnum <strong>it will see this after it finishes</strong>.",
+      "Ef keyrslan endar áður en hann las skilaboð úr hugsunarferlinu eru skilaboðin merkt <strong>didn’t read this</strong>. Sendu þau aftur ef þau skipta enn máli."
+    ]
+  },
+  "stop": {
+    "title": "Stöðva keyrslu",
+    "steps": [
+      "Ýttu á stöðvunarhnappinn á blöðru fulltrúans í samtalinu eða svarþræðinum, eða á stöðu hans á síðu fulltrúans. Blaðran hefur líka hnapp til að gera hlé.",
+      "Hún sýnir <strong>Stopping…</strong> meðan fulltrúinn lýkur því skrefi sem hann er í. Hann stöðvast á öruggum stað, ekki í miðri aðgerð.",
+      "Það sem hann gerði áður helst í samtalinu. Þegar tilkynning um stöðvaða keyrslu eða keyrslu í hléi býður <strong>Continue</strong> heldur fulltrúinn áfram þar sem hann hætti."
+    ],
+    "document": "Þegar fulltrúi skrifar skjal í beinni hefur skjalið sinn eigin <strong>Stop</strong>: <strong>Stop — nothing is saved</strong>. <strong>Hide</strong> lætur hann halda áfram að skrifa í bakgrunni."
+  },
+  "approvals": {
+    "title": "Svaraðu því sem hann spyr um",
+    "intro": "Áður en aðgerð sem krefst manneskju stöðvar fulltrúinn sig og setur kort í samtalið sem hann vinnur í. Kortið segir hvað hann vill gera og hvers vegna.",
+    "steps": [
+      "Lestu kortið. <strong>Show the details</strong> opnar allan tölvupóstinn, athugasemdina eða breytinguna sem hann vill gera.",
+      "Ýttu á <strong>Approve</strong>, eða <strong>Send</strong> fyrir tölvupóst, til að leyfa honum að halda áfram. Fulltrúinn heldur áfram þar sem hann stoppaði.",
+      "Ýttu á <strong>Cancel</strong> til að hafna. Fulltrúinn grípur ekki til aðgerðarinnar."
+    ],
+    "notes": [
+      "Hverju korti er svarað einu sinni. Kort sem enginn svarar rennur út og ekkert gerist.",
+      "Sum kort bjóða fleiri en eitt svar. Tillaga Agent Designer hefur til dæmis <strong>Accept</strong>, <strong>Edit</strong> og <strong>Decline</strong>.",
+      "Ef þú ert sá sem á að samþykkja en sérð ekki samtalið kemur kortið líka í samtal þitt við Personal Assistant.",
+      "Fyrir tölvupóst úr þínu eigin Gmail vistar <strong>Approve, and don’t ask again</strong> eða <strong>Stop asking before sending email</strong> (<strong>for today</strong>, <strong>for 30 days</strong> eða <strong>until I turn it off</strong>) reglu. Þú getur afturkallað hana í <strong>Connected accounts</strong>. Hún gildir aldrei um tímasetningu eða sjálfvirkni.",
+      "Enginn sérstakur listi yfir samþykktir er til. Þær eru alltaf í samtalinu sem þær komu úr."
+    ],
+    "figureAlt": "Kort frá Agent Designer sem leggur til sölufulltrúa, með Accept, Edit og Decline",
+    "figureCaption": "Kort er spurningin og svarið á einum stað."
+  },
+  "cards": {
+    "title": "Kort og örugg innsláttur",
+    "items": [
+      "Fulltrúar nota kort fyrir allt sem þú átt að ákveða eða fylla út: tölvupóstdrög til að senda, val milli kosta, áætlun til að samþykkja.",
+      "Þegar ýtt er á hnapp á korti birtast venjuleg skilaboð frá þér í samtalinu, svo allir sjá hvað var ákveðið og af hverjum.",
+      "Þegar vefsíða eða þjónusta þarf lykilorð eða kóða setur fulltrúinn inn kort fyrir örugga innslátt. Það sem þú slærð inn fer beint þangað sem þess er þörf; fulltrúinn sér það aldrei og það birtist aldrei í samtalinu."
+    ]
+  },
+  "failures": {
+    "title": "Þegar eitthvað fer úrskeiðis",
+    "items": [
+      "Ef keyrsla mistekst segir fulltrúinn hvers vegna í samtalinu, í orðum: líkan er upptekið, skilríki þarf að uppfæra, samtal er of langt fyrir líkanið.",
+      "Síða fulltrúans listar þær undir <strong>Activity</strong> → <strong>Runs that failed</strong>.",
+      "Flest mistök segja hver getur lagað þau. Spyrðu aftur þegar búið er að laga."
+    ]
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "items": [
+      "<strong>Running</strong> — fulltrúinn er að vinna núna.",
+      "<strong>Queued</strong> — hann byrjar um leið og hann getur.",
+      "<strong>Waiting for approval</strong> — hann setti inn kort og bíður eftir manneskju.",
+      "<strong>Needs a reply</strong> — hann spurði þig spurningar.",
+      "<strong>Done</strong>, <strong>Failed</strong>, <strong>Cancelled</strong> — hvernig síðasta keyrsla endaði."
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "Samtal þitt við Personal Assistant, eða við innbyggðan fulltrúa, er einkamál þitt og þar vinnur fulltrúinn með þínum heimildum.",
+      "Fulltrúar svara í þeirri lengd sem samstarfsmaður myndi gera. Biddu um meiri smáatriði og þú færð þau.",
+      "Fulltrúi getur tímasett vinnu síðar ef þú biður hann um það; sjá <automations>kveikjur og sjálfvirkni</automations>.",
+      "Til að setja upp fulltrúa, verkfæri hans og líkan, sjá <agents>fulltrúa</agents>."
+    ]
+  }
+}

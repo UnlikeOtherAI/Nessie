@@ -1,0 +1,85 @@
+{
+  "intro": "Wyzwalacz budzi agenta bez niczyjej prośby: w każdy dzień roboczy o dziewiątej, co piętnaście minut, gdy przyjdzie e-mail, gdy zgłoszenie trafi do kolumny albo gdy zostanie zapisany dokument. Agent wykonuje zadanie, publikuje to, co znalazł, tam gdzie wybrałeś, i milczy, gdy nie ma nic nowego.",
+  "where": {
+    "title": "Gdzie to znaleźć",
+    "items": [
+      "<strong>Poproś w rozmowie.</strong> Powiedz agentowi, co ma robić i kiedy — „w każdy poniedziałek o 8:00 podsumuj zgłoszenia z zeszłego tygodnia” — a on sam zapisze harmonogram.",
+      "Strona agenta → <strong>Schedule</strong> → <strong>New trigger</strong>: wszystko, co budzi tego agenta.",
+      "<strong>Admin</strong> → <strong>Automations</strong> → <strong>Schedules and triggers</strong>: wszystkie wyzwalacze w zespole, z filtrami według agenta, projektu, typu i statusu.",
+      "Twoja rozmowa z <strong>Personal Assistant</strong> → <strong>Triggers</strong>: wyzwalacze, które ustawiłeś dla własnego asystenta. Widzisz je tylko ty.",
+      "Ustawienia kolumn tablicy projektu, folder dokumentów i ustawienia e-mail skrzynki pocztowej oferują wyzwalacze, które tam pasują: zmianę zgłoszenia, zmianę dokumentu i odebrany e-mail."
+    ]
+  },
+  "before": {
+    "title": "Zanim zaczniesz",
+    "items": [
+      "Wyzwalacz udostępnionego agenta ustawia i zmienia właściciel lub administrator organizacji. Każdy może poprosić agenta w rozmowie, żeby coś dla niego zaplanował.",
+      "Agent musi już być na kanale, na którym publikuje wyzwalacz. Wyzwalacze zgłoszeń i dokumentów publikują na publicznym kanale projektu, więc każdy, kto może czytać pracę, może czytać wątek agenta o niej."
+    ]
+  },
+  "types": {
+    "title": "Co może obudzić agenta",
+    "items": [
+      "<strong>Schedule</strong> — jednorazowo o ustalonej porze albo według powtarzającego się harmonogramu, takiego jak <strong>Weekdays 9:00</strong>, w wybranej strefie czasowej.",
+      "<strong>Interval</strong> — co kilka minut, od pierwszego uruchomienia, które wybierzesz, ewentualnie do czasu <strong>Stop after</strong>.",
+      "<strong>Event</strong> — gdy w Nessie coś się wydarzy, na przykład zadanie zmieni stan, zakończy się workflow, pojawi się nowy komentarz na stronie zespołu na Facebooku lub koncie na Instagramie albo odbiorcy otworzą newsletter.",
+      "<strong>Webhook</strong> — gdy inna usługa wywoła Nessie z kluczem tego wyzwalacza.",
+      "<strong>Ticket change</strong> — gdy osoba przeniesie zgłoszenie do kolumny, w której zaczyna się praca. Każde zgłoszenie dostaje własny wątek roboczy.",
+      "<strong>Document change</strong> — gdy osoba zapisze dokument projektu, który agent obserwuje. Agent sprawdza zmianę w wątku.",
+      "<strong>Email received</strong> — gdy do skrzynki przyjdzie poczta: <strong>Review email</strong>, <strong>Prepare a reply</strong> albo <strong>Reply automatically</strong>.",
+      "<strong>Manual</strong> — tylko wtedy, gdy ktoś naciśnie <strong>Run now</strong>."
+    ]
+  },
+  "schedule": {
+    "title": "Ustaw agenta na harmonogramie",
+    "steps": [
+      "Otwórz stronę agenta → <strong>Schedule</strong> → <strong>New trigger</strong>.",
+      "Nadaj mu <strong>Trigger name</strong>, na przykład „Morning delivery check”, a w <strong>Trigger type</strong> wybierz <strong>Schedule</strong>.",
+      "Sprawdź <strong>Agent</strong> i wybierz <strong>Channel</strong>, na którym publikuje.",
+      "W <strong>Schedule mode</strong> wybierz <strong>One-off</strong> i czas w <strong>Run at</strong> albo <strong>Cron</strong> dla harmonogramu powtarzalnego.",
+      "Dla harmonogramu powtarzalnego wybierz jeden w <strong>Repeats</strong> — <strong>Hourly</strong>, <strong>Daily 9:00</strong>, <strong>Weekdays 9:00</strong>, <strong>Weekly Mon 9:00</strong> lub <strong>Monthly 1st 9:00</strong> — i sprawdź <strong>Timezone</strong>. <strong>Advanced</strong> przyjmuje każdy inny termin. Linia pod wyborami mówi, kiedy uruchomi się wyzwalacz.",
+      "Przy kontroli, która zwykle niczego nie znajduje, włącz <strong>Roll quiet runs into one status message</strong>: uruchomienie bez nowości edytuje swoją ostatnią wiadomość zamiast dodawać nową.",
+      "Wybierz <strong>Create trigger</strong>."
+    ],
+    "instructions": "Za każdym razem, gdy się budzi, agent pracuje według własnych instrukcji. Napisz w nich, co ma robić zaplanowane uruchomienie, albo poproś agenta w rozmowie, a zapisze zadanie razem z harmonogramem.",
+    "figureAlt": "Tworzenie wyzwalacza: harmonogram Cron powtarzający się w dni robocze o 9:00 w strefie czasowej Europe/London",
+    "figureCaption": "Harmonogram: kiedy się powtarza, w jakiej strefie czasowej i czy ciche uruchomienia pozostają ciche."
+  },
+  "chat": {
+    "title": "Planuj z rozmowy",
+    "items": [
+      "Poproś dowolnego agenta, żeby coś zrobił później lub cyklicznie. Jeśli nie zna twojej strefy czasowej, zapyta o nią.",
+      "Poproś, żeby w określonym czasie wysłał dokładnie podaną wiadomość — przypomnienie, notatkę dla zespołu — a zapisze ją słowo w słowo.",
+      "Zapytaj „co zaplanowałeś?”, żeby zobaczyć listę, i poproś o anulowanie jednego, żeby go zatrzymać. Pojawiają się też wśród jego wyzwalaczy."
+    ]
+  },
+  "manage": {
+    "title": "Uruchom, wstrzymaj lub napraw wyzwalacz",
+    "items": [
+      "<strong>Run now</strong> uruchamia go od razu; uruchomienie pojawia się w <strong>Recent deliveries</strong>.",
+      "<strong>Pause</strong> zatrzymuje go, dopóki nie naciśniesz <strong>Resume</strong>. <strong>Edit</strong> go zmienia.",
+      "<strong>Delete trigger</strong> usuwa go na stałe. Wyzwalacza, który już się uruchomił, nie można usunąć; wstrzymaj go.",
+      "Gdy harmonogram zatrzyma się sam, jego strona mówi dlaczego i co zrobić. <strong>Reauthorise</strong> uruchamia go ponownie jako ty, gdy usuniesz przyczynę."
+    ]
+  },
+  "words": {
+    "title": "Co znaczą te słowa",
+    "items": [
+      "<strong>Active</strong> — uruchomi się w następnym terminie lub przy następnym zdarzeniu.",
+      "<strong>Paused</strong> — ktoś go wstrzymał albo minął jego czas <strong>Stop after</strong>.",
+      "<strong>Error</strong> — jego ostatnie uruchomienie się nie udało; strona mówi dlaczego.",
+      "<strong>Needs reauthorisation</strong> — nie może już udowodnić, kim jest, kiedy działa, na przykład po zmianie logowania. Autoryzuj go ponownie, żeby wznowić."
+    ]
+  },
+  "good": {
+    "title": "Warto wiedzieć",
+    "items": [
+      "Harmonogram działa jako osoba, która go ustawiła, z jej dostępem. Jeśli ta osoba opuści organizację, zespół lub kanał, harmonogram się zatrzyma i o tym poinformuje.",
+      "Zaplanowane uruchomienie raportuje wyjątki. Gdy nie ma nic nowego, agent może skończyć bez publikowania.",
+      "Wyzwalacze Personal Assistant są tylko twoje i publikują wyłącznie w twojej rozmowie z nim.",
+      "Agenci wbudowani nie mają własnych wyzwalaczy; poproś o to swojego Personal Assistant albo jednego ze swoich agentów.",
+      "Workflow i zadania wsadowe są obok wyzwalaczy w <strong>Admin</strong> → <strong>Automations</strong>.",
+      "O rozmowach, zatwierdzeniach i zatrzymywaniu uruchomienia przeczytasz w <conversations>pracy z agentem</conversations>."
+    ]
+  }
+}

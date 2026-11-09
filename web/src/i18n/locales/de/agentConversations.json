@@ -1,0 +1,110 @@
+{
+  "intro": "Mit einem Agenten arbeiten Sie wie mit einer Kollegin oder einem Kollegen: Sie fragen in einer Unterhaltung oder einem Kanal, er erledigt die Arbeit und antwortet dort. Während er arbeitet, können Sie zusehen, etwas ergänzen, das er wissen sollte, oder ihn stoppen. Braucht er eine Entscheidung, fragt er Sie auf einer Karte.",
+  "where": {
+    "title": "Wo Sie es finden",
+    "items": [
+      "<strong>Persönlicher Assistent</strong> im linken Menü ist die Unterhaltung Ihres eigenen Assistenten.",
+      "Jeder Agent, mit dem Sie sprechen, hat seine Unterhaltungen unter seinem Namen im Menü. <strong>Neue Unterhaltung</strong> beginnt eine weitere.",
+      "Auf der Seite eines Agenten: <strong>Offenes Gespräch</strong>.",
+      "In einem Kanal geben Sie <strong>@</strong> und den Namen des Agenten ein."
+    ]
+  },
+  "start": {
+    "title": "Eine Unterhaltung beginnen",
+    "steps": [
+      "Öffnen Sie den Agenten über das Menü oder klicken Sie auf seiner Seite auf <strong>Offenes Gespräch</strong>.",
+      "Wählen Sie eine frühere Unterhaltung oder klicken Sie auf <strong>Neue Unterhaltung</strong>. Jede Unterhaltung behält ihren eigenen Kontext, deshalb beginnen Sie ein neues Thema am besten frisch.",
+      "Schreiben Sie, was Sie brauchen, wie Sie es einer Kollegin schreiben würden, und hängen Sie Dateien an, wenn sie helfen. <strong>Frag zum Beispiel</strong> macht in einer leeren Unterhaltung ein paar Vorschläge.",
+      "Der Agent antwortet in der Unterhaltung. Sein Status steht in der Liste neben jeder Unterhaltung."
+    ]
+  },
+  "channels": {
+    "title": "Agenten in einem Kanal",
+    "items": [
+      "Fügen Sie einen geteilten Agenten über <strong>Details</strong> → <strong>Agents</strong> des Kanals hinzu. Private Agenten arbeiten nur in der privaten Unterhaltung ihrer Besitzerin oder ihres Besitzers.",
+      "Erwähnen Sie den Agenten mit <strong>@</strong>, um ihn etwas zu fragen. In einem Kanal mit anderen Personen antwortet er im Antwort-Thread unter Ihrer Nachricht, damit der Hauptchat lesbar bleibt. In einer Unterhaltung nur mit Ihnen antwortet er im Hauptchat.",
+      "Solange er an einer Nachricht arbeitet, trägt diese die Reaktion 👀.",
+      "Ohne Erwähnung beurteilt Jev, das Entscheidungsmodell von Nessie, ob eine Nachricht überhaupt einen Agenten braucht. <strong>Details</strong> → <strong>Antworten der Agents</strong> legt diese Entscheidungen für den Kanal fest: welche Reaktionen Agenten verwenden dürfen und welche Entscheidungen zu Folgearbeit führen."
+    ]
+  },
+  "watch": {
+    "title": "Bei der Arbeit zusehen",
+    "text": "Während ein Agent arbeitet, zeigt eine Blase am Ende der Unterhaltung seinen Namen und seinen letzten Gedanken. Wählen Sie sie aus, um den Gedankenprozess zu öffnen: jeden bisherigen Schritt, jedes Tool und jedes Ergebnis. Die Seite des Agenten zeigt dasselbe unter <strong>Aktivität</strong> → <strong>Im Augenblick</strong>.",
+    "figureAlt": "Zwei Agenten bei der Arbeit: Jede Blase zeigt den Namen des Agenten, seinen letzten Gedanken sowie Pause- und Stopp-Schaltflächen",
+    "figureCaption": "Die Blase eines arbeitenden Agenten, mit Pause und Stopp."
+  },
+  "steer": {
+    "title": "Den Kurs ändern, während er arbeitet",
+    "steps": [
+      "Schreiben Sie in die Unterhaltung, während der Agent noch arbeitet. Das Nachrichtenfeld zeigt <strong>liest das beim nächsten Schritt</strong>.",
+      "Senden Sie die Nachricht. Der Agent nimmt sie vor seinem nächsten Schritt auf und passt sich an, ohne von vorn zu beginnen.",
+      "Um dem Agenten allein etwas zu sagen, schreiben Sie stattdessen in seinen Gedankenprozess. Diese Nachricht <strong>bleibt im Gedankenprozess</strong>, statt in der Unterhaltung zu erscheinen, und Sie sehen, wo der Agent sie gelesen hat."
+    ],
+    "notes": [
+      "Kann der Agent mitten im Lauf keine Nachricht annehmen, zeigt das Feld stattdessen <strong>sieht das, sobald die Arbeit fertig ist</strong>.",
+      "Endet der Lauf, bevor er eine Nachricht aus dem Gedankenprozess gelesen hat, wird sie mit <strong>hat das nicht gelesen</strong> markiert. Senden Sie sie erneut, wenn sie noch wichtig ist."
+    ]
+  },
+  "stop": {
+    "title": "Einen Lauf stoppen",
+    "steps": [
+      "Klicken Sie auf die Stopp-Schaltfläche an der Blase des Agenten in der Unterhaltung oder im Antwort-Thread oder an seinem Status auf der Seite des Agenten. Die Blase hat auch eine Pause-Schaltfläche.",
+      "Es erscheint <strong>Wird gestoppt…</strong>, während der Agent den aktuellen Schritt beendet. Er hält an einem sicheren Punkt an, nicht mitten in einer Aktion.",
+      "Was er bereits getan hat, bleibt in der Unterhaltung. Bietet der Hinweis zu einem gestoppten oder pausierten Lauf <strong>Fortsetzen</strong> an, macht der Agent dort weiter, wo er aufgehört hat."
+    ],
+    "document": "Schreibt ein Agent live an einem Dokument, hat das Dokument ein eigenes <strong>Stoppen</strong>: <strong>Stoppen — nichts wird gespeichert</strong>. <strong>Ausblenden</strong> lässt ihn im Hintergrund weiterschreiben."
+  },
+  "approvals": {
+    "title": "Seine Fragen beantworten",
+    "intro": "Vor einer Aktion, die eine Person braucht, hält der Agent an und postet eine Karte in die Unterhaltung, in der er arbeitet. Die Karte sagt, was er tun möchte und warum.",
+    "steps": [
+      "Lesen Sie die Karte. <strong>Details anzeigen</strong> öffnet die ganze E-Mail, den Kommentar oder die Änderung, die er vornehmen möchte.",
+      "Klicken Sie auf <strong>Genehmigen</strong>, bei einer E-Mail auf <strong>Senden</strong>, damit er fortfährt. Der Agent macht dort weiter, wo er angehalten hat.",
+      "Klicken Sie auf <strong>Abbrechen</strong>, um abzulehnen. Der Agent führt diese Aktion nicht aus."
+    ],
+    "notes": [
+      "Jede Karte wird einmal beantwortet. Eine Karte, die niemand beantwortet, läuft ab, und nichts geschieht.",
+      "Manche Karten bieten mehr als eine Antwort an. Der Vorschlag des Agenten-Designers hat zum Beispiel <strong>Annehmen</strong>, <strong>Bearbeiten</strong> und <strong>Ablehnen</strong>.",
+      "Wenn Sie die Person sind, die genehmigen muss, die Unterhaltung aber nicht sehen können, kommt die Karte auch in die Unterhaltung mit Ihrem Persönlichen Assistenten.",
+      "Bei E-Mails aus Ihrem eigenen Gmail speichern <strong>Genehmigen und nicht mehr fragen</strong> oder <strong>Vor dem Senden nicht mehr fragen</strong> (<strong>für heute</strong>, <strong>für 30 Tage</strong> oder <strong>bis ich es deaktiviere</strong>) eine Regel. Sie können sie unter <strong>Verbundene Konten</strong> zurücknehmen. Sie gilt nie für einen Zeitplan oder eine Automatisierung.",
+      "Es gibt keine eigene Liste der Genehmigungen. Sie stehen immer in der Unterhaltung, aus der sie kommen."
+    ],
+    "figureAlt": "Eine Karte des Agenten-Designers, die einen Vertriebsagenten vorschlägt, mit Annehmen, Bearbeiten und Ablehnen",
+    "figureCaption": "Eine Karte ist Frage und Antwort an einem Ort."
+  },
+  "cards": {
+    "title": "Karten und geschützte Eingabe",
+    "items": [
+      "Agenten nutzen Karten für alles, was Sie entscheiden oder ausfüllen sollen: einen E-Mail-Entwurf zum Senden, die Wahl zwischen Optionen, einen Plan zur Genehmigung.",
+      "Ein Klick auf eine Schaltfläche der Karte schreibt eine gewöhnliche Nachricht von Ihnen in die Unterhaltung, sodass alle sehen, was von wem entschieden wurde.",
+      "Verlangt eine Website oder ein Dienst ein Passwort oder einen Code, postet der Agent eine Karte für geschützte Eingabe. Was Sie eintippen, geht direkt dorthin, wo es gebraucht wird. Der Agent sieht es nie, und es erscheint nie in der Unterhaltung."
+    ]
+  },
+  "failures": {
+    "title": "Wenn etwas schiefgeht",
+    "items": [
+      "Schlägt ein Lauf fehl, sagt der Agent in der Unterhaltung in Worten, warum: ein ausgelastetes Modell, ein Zugang, der erneuert werden muss, eine für sein Modell zu lange Unterhaltung.",
+      "Die Seite des Agenten listet sie unter <strong>Aktivität</strong> → <strong>Läufe, die fehlgeschlagen sind</strong>.",
+      "Bei den meisten Fehlern steht, wer sie beheben kann. Fragen Sie erneut, sobald das behoben ist."
+    ]
+  },
+  "words": {
+    "title": "Was die Begriffe bedeuten",
+    "items": [
+      "<strong>Läuft</strong> – der Agent arbeitet gerade.",
+      "<strong>In Warteschlange</strong> – er startet, sobald er kann.",
+      "<strong>Wartet auf Genehmigung</strong> – er hat eine Karte gepostet und wartet auf eine Person.",
+      "<strong>Antwort erforderlich</strong> – er hat Ihnen eine Frage gestellt.",
+      "<strong>Erledigt</strong>, <strong>Fehlgeschlagen</strong>, <strong>Abgebrochen</strong> – wie der letzte Lauf endete."
+    ]
+  },
+  "good": {
+    "title": "Gut zu wissen",
+    "items": [
+      "Ihre Unterhaltung mit Ihrem Persönlichen Assistenten oder mit einem integrierten Agenten ist nur für Sie sichtbar, und dort arbeitet der Agent mit Ihren Berechtigungen.",
+      "Agenten antworten in der Länge, die eine Kollegin wählen würde. Bitten Sie um mehr Details, bekommen Sie sie.",
+      "Ein Agent kann Arbeit für später einplanen, wenn Sie ihn darum bitten; siehe <automations>Auslöser und Automatisierungen</automations>.",
+      "Wie Sie einen Agenten, seine Tools und sein Modell einrichten, lesen Sie unter <agents>Agenten</agents>."
+    ]
+  }
+}

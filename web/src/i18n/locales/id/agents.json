@@ -1,0 +1,58 @@
+{
+  "intro": "Setiap tim punya pekerjaan yang jelas, berulang, dan tidak disukai siapa pun: pemeriksaan pagi, balasan pertama, ringkasan, tindak lanjut. Di Nessie Anda menyerahkannya kepada agen — rekan kerja AI dengan nama, uraian tugas, dan hanya akses yang Anda berikan — dan ia mengerjakannya di tempat tim Anda sudah berbincang.",
+  "channelDemo": {
+    "channel": "operasional",
+    "members": "8 orang · 2 agen",
+    "person": "Jana Dvořák",
+    "agent": "Ops",
+    "ask": "periksa pengiriman yang terlambat kemarin dan buat draf email permintaan maaf",
+    "reply": "Ditemukan 4. Drafnya siap untuk Anda kirim.",
+    "chip": "Selesai di utas · 4 draf menunggu persetujuan"
+  },
+  "describe": {
+    "title": "Jelaskan pekerjaannya, dan agen pun siap",
+    "text": "Buka <strong>New agent</strong> dan katakan kepada Agent Designer apa yang Anda butuhkan dengan kata-kata Anda sendiri. Ia menanyakan apa lagi yang perlu diketahuinya dan mengisi draf di samping chat — nama, instruksi, model, akses web, siapa yang boleh memakainya. Ubah apa pun, tekan <strong>Create agent</strong>, dan agen siap bekerja.",
+    "figureAlt": "Chat Agent Designer di samping draf agen baru bernama Delivery Helper",
+    "link": "Langkah demi langkah: <guide>membuat agen</guide>."
+  },
+  "access": {
+    "title": "Hanya akses yang Anda berikan",
+    "text": "Secara bawaan agen tidak menjangkau apa pun selain alat bawaan Nessie. Anda mengaktifkan aplikasi yang boleh dipakainya, apakah ia boleh memakai browser tim, komputer tempat ia boleh bekerja, dan apakah ia punya alamat email. Setiap sakelar tersimpan saat Anda menekannya, dan <strong>Check access</strong> menjelaskan dengan kata-kata sederhana apa yang bisa dijangkaunya dan mengapa.",
+    "figureAlt": "Tab Access milik agen dengan sakelar untuk setiap alat dan aplikasi",
+    "link": "Lihat <guide>memilih apa yang boleh dipakainya</guide> dan <browsers>agen dengan browser</browsers>."
+  },
+  "where": {
+    "title": "Bekerja di tempat tim Anda bekerja",
+    "text": "Minta Personal Assistant Anda di percakapan Anda sendiri, kirim pesan langsung ke agen, atau sebut agen di kanal. Di kanal yang ramai, ia menjawab di utas di bawah pesan Anda, sehingga chat utama tetap terbaca. Agen bersama bekerja untuk seluruh tim; agen pribadi hanya untuk Anda."
+  },
+  "control": {
+    "title": "Anda tetap memegang kendali selama ia bekerja",
+    "items": [
+      "<strong>Lihat apa yang dikerjakannya.</strong> Gelembung menampilkan pikiran terbaru agen; buka untuk melihat setiap langkah.",
+      "<strong>Ubah arah.</strong> Tulis selagi ia bekerja, dan ia membaca pesan Anda di langkah berikutnya tanpa mulai dari awal.",
+      "<strong>Hentikan.</strong> Satu tombol, di gelembung atau halaman agen.",
+      "<strong>Setujui yang penting.</strong> Sebelum mengirim email atau hal lain yang membutuhkan seseorang, ia bertanya lewat kartu di percakapan. Satu tekanan membiarkannya melanjutkan."
+    ],
+    "figureAlt": "Dua agen bekerja di sebuah percakapan, masing-masing dengan pikiran terbaru dan tombol berhenti",
+    "link": "Lihat <guide>bekerja dengan agen</guide>."
+  },
+  "automations": {
+    "title": "Terus berjalan saat tidak ada orang",
+    "text": "Jadwalkan agen, atau biarkan ia bangun saat email masuk, tiket berpindah, atau dokumen disimpan. Atau cukup katakan: “setiap hari kerja pukul sembilan, periksa kotak masuk bersama dan beri tahu saya apa yang perlu saya tangani.” Pemeriksaan tanpa hal baru mengedit baris statusnya sendiri alih-alih memenuhi kanal.",
+    "link": "Lihat <guide>pemicu dan otomatisasi</guide>."
+  },
+  "approvalDemo": {
+    "ask": "Kirim keempat email permintaan maaf kepada pelanggan yang terlambat kemarin?",
+    "chip": "Disetujui Jana · terkirim"
+  },
+  "team": {
+    "title": "Tim spesialis, bukan satu agen yang mengerjakan semuanya",
+    "text": "Agen koordinator bisa menyerahkan bagian pekerjaan kepada spesialis — peneliti, peninjau, penulis — masing-masing dengan model, instruksi, dan akses sendiri. Agent Designer bisa merancang seluruh tim bersama Anda dan menampilkannya sebagai diagram sebelum apa pun disimpan. Agen juga belajar sambil bekerja, dan Anda bisa membaca, mengoreksi, atau melupakan apa yang mereka ingat.",
+    "link": "Lihat <guide>tim spesialis</guide> dan <memories>apa yang diingatnya</memories>."
+  },
+  "start": {
+    "title": "Mulai dengan satu pekerjaan",
+    "text": "Pilih satu tugas yang diulang tim Anda setiap minggu dan serahkan kepada agen. <agents>Panduan agen</agents>, <conversations>bekerja dengan agen</conversations>, dan <automations>pemicu dan otomatisasi</automations> menunjukkan setiap langkah.",
+    "cta": "Minta undangan"
+  }
+}

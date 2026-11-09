@@ -1,0 +1,194 @@
+{
+  "intro": "Un agent est un collègue IA doté d’un nom, d’instructions, d’un modèle et des outils que vous lui autorisez. Vous décidez de ce qu’il fait, de ce qu’il peut utiliser et de qui peut travailler avec lui. Il travaille ensuite dans vos conversations, vos canaux et vos projets, et demande à une personne avant toute action qui l’exige.",
+  "where": {
+    "title": "Où le trouver",
+    "items": [
+      "<strong>Administration</strong> dans le menu de gauche → <strong>Agents</strong>. La liste comporte trois onglets : <strong>Les miens</strong>, <strong>Partagés</strong> et <strong>Intégrés</strong>.",
+      "<strong>Nouvel agent</strong> en haut de cette liste, ou le menu <strong>Créer</strong> → <strong>Agent</strong>, en crée un nouveau.",
+      "Sélectionnez un agent dans la liste pour ouvrir sa page. <strong>Conversation ouverte</strong> sur cette page permet de lui parler."
+    ]
+  },
+  "kinds": {
+    "title": "Les trois sortes d’agents",
+    "items": [
+      "<strong>Votre assistant personnel.</strong> Chacun a le sien. Sa conversation est privée, et il y travaille avec vos droits : vos documents, vos comptes, vos projets.",
+      "<strong>Les agents intégrés.</strong> Signalés par <strong>Fourni par Nessie</strong> et identiques dans toutes les équipes. Chacun a une conversation privée avec vous, y travaille avec vos droits, et ne change que lorsque Nessie est mis à jour.",
+      "<strong>Vos propres agents.</strong> Ceux que votre équipe crée. Un agent privé apparaît sous <strong>Les miens</strong> ; un agent partagé sous <strong>Partagés</strong>."
+    ],
+    "builtInIntro": "Les agents intégrés sont :",
+    "builtIn": [
+      "<strong>Concepteur d’agents</strong> — conçoit et configure avec vous des agents et des équipes d’agents.",
+      "<strong>Responsable de livraison</strong> — mène un résultat demandé de la planification à la livraison, en passant par le travail des spécialistes et la vérification.",
+      "<strong>Chef de projet</strong> — organise les tableaux de projet et décide quels agents traitent les tickets, et comment.",
+      "<strong>Concepteur de tableaux de bord</strong> — construit des tableaux de bord à partir de vos données.",
+      "<strong>CFO</strong> — reconstitue et tient la comptabilité d’une entreprise à partir de ses pièces réelles, en brouillons ou en version complète.",
+      "<strong>Concepteur de wireframes</strong> — modifie des wireframes cliquables."
+    ]
+  },
+  "designer": {
+    "title": "Créer un agent avec le Concepteur d’agents",
+    "intro": "Le plus rapide est de décrire l’agent et de laisser le Concepteur d’agents le configurer.",
+    "steps": [
+      "Ouvrez <strong>Administration</strong> → <strong>Agents</strong> → <strong>Nouvel agent</strong>. L’onglet <strong>Créer</strong> est ouvert.",
+      "Dans la conversation, décrivez l’agent avec vos mots : à quoi il sert, avec qui il travaille et ce qu’il ne doit jamais faire.",
+      "Le Concepteur d’agents demande ce qu’il lui reste à savoir et remplit le <strong>Brouillon</strong> à côté de la conversation : nom, rôle, instructions, modèle, accès au web et qui peut l’utiliser.",
+      "Modifiez ce que vous voulez dans le brouillon avec <strong>Modifier les détails</strong>, ou continuez à discuter. <strong>Recommencer</strong> l’efface.",
+      "Appuyez sur <strong>Créer un agent</strong>. Sa page s’ouvre, et il est prêt à travailler."
+    ],
+    "continue": "<strong>Continuer dans la conversation</strong> déplace l’échange dans votre propre conversation avec le Concepteur d’agents, brouillon compris. Il peut aussi y configurer plusieurs agents qui travaillent ensemble et vous montrer le plan avant d’enregistrer quoi que ce soit.",
+    "figureAlt": "Nouvel agent sur l’onglet Créer : la conversation avec le Concepteur d’agents d’un côté et le brouillon de l’agent de l’autre",
+    "figureCaption": "Nouvel agent → Créer. Le brouillon se remplit au fil de votre description.",
+    "phoneAlt": "Nouvel agent sur un téléphone, avec la conversation du Concepteur d’agents"
+  },
+  "advanced": {
+    "title": "Régler chaque option vous-même",
+    "steps": [
+      "Ouvrez <strong>Nouvel agent</strong> et choisissez l’onglet <strong>Avancé</strong>.",
+      "Sous <strong>Identité</strong>, donnez-lui un <strong>Nom</strong> et une <strong>Brève description</strong>, affichée à côté de son nom.",
+      "Sous <strong>Ce qu’il fait</strong>, rédigez ses <strong>Instructions</strong> : à quoi il sert et comment il doit s’y prendre.",
+      "Sous <strong>Modèle</strong>, choisissez son niveau de performance.",
+      "Sous <strong>Accès</strong>, activez <strong>Partagé avec l’équipe</strong> pour un agent que votre équipe peut utiliser dans les canaux, ou laissez-le désactivé pour que vous seul puissiez l’utiliser.",
+      "Sous <strong>Outils et applications</strong>, désactivez tout ce qu’il ne doit pas utiliser, puis appuyez sur <strong>Créer un agent</strong>."
+    ],
+    "note": "Les outils intégrés sont activés au départ, sauf si vous les désactivez ; les applications connectées et les outils protégés sont désactivés au départ."
+  },
+  "page": {
+    "title": "La page de l’agent",
+    "intro": "Tout ce qui concerne un agent se trouve sur sa page, en onglets. La personne qui gère l’agent modifie directement, et chaque changement s’enregistre au fur et à mesure ; les autres voient les mêmes onglets en lecture seule.",
+    "items": [
+      "<strong>À propos</strong> — ce qu’il est, où il travaille, qui le gère et tout ce qui demande de l’attention.",
+      "<strong>Instructions</strong> — ses instructions, sa façon de parler aux gens, ses listes de contrôle et ses documents.",
+      "<strong>Souvenirs</strong> — ce qu’il a appris, que vous pouvez corriger ou faire oublier.",
+      "<strong>Compétences</strong> — les compétences qui guident sa façon de travailler.",
+      "<strong>Accéder</strong> — les outils, applications, navigateur et adresse e-mail qu’il peut utiliser.",
+      "<strong>Tâches</strong> — les listes de contrôle réutilisables qu’il suit, lorsque les tâches sont activées.",
+      "<strong>Sous-agents</strong> — les spécialistes à qui il peut confier du travail.",
+      "<strong>Calendrier</strong> — tout ce qui le réveille de lui-même. Voir <automations>déclencheurs et automatisations</automations>.",
+      "<strong>Activité</strong> — ses conversations, ce qu’il fait en ce moment, les exécutions qui ont échoué et sa boîte mail.",
+      "<strong>Paramètres</strong> — nom, modèle, voix téléphonique, propriété et suppression."
+    ],
+    "header": "En haut de la page, <strong>Conversation ouverte</strong> permet de parler à l’agent et <strong>Publier dans la boutique d’agents</strong> en propose une copie à d’autres. Sur un agent que vous ne pouvez pas modifier, <strong>Créez une copie que vous possédez</strong> fabrique votre propre copie à ajuster.",
+    "figureAlt": "La page d’un agent sur l’onglet À propos, avec la rangée d’onglets de À propos à Paramètres",
+    "figureCaption": "La page d’un agent. Chaque onglet est une partie de sa configuration."
+  },
+  "instructions": {
+    "title": "Lui dire quoi faire",
+    "items": [
+      "<strong>Instructions</strong> est le point de départ de chaque exécution. Dites à quoi sert l’agent, comment il doit travailler et quand il doit demander. Elles sont enregistrées dans le document <code>AGENTS.md</code> de l’agent.",
+      "<strong>Plus d’options</strong>, sous les instructions, contient <strong>Voix et style</strong> : la façon dont l’agent parle aux gens (choisissez un style comme <strong>Bref et direct</strong>, puis modifiez la formulation) et la voix qu’il prend au téléphone. Son style de travail est conservé dans <code>personality.md</code>.",
+      "<strong>Ses documents</strong> est l’espace documentaire propre à l’agent. Déposez-y des documents de référence : il les lit quand il travaille. Un document peut être partagé plus étroitement que l’agent.",
+      "Ne mettez aucun secret dans les instructions ni dans les documents : toute personne qui peut lire les documents de l’agent peut les lire."
+    ]
+  },
+  "access": {
+    "title": "Choisir ce qu’il peut utiliser",
+    "intro": "Ouvrez l’onglet <strong>Accéder</strong> de l’agent. Chaque interrupteur s’enregistre dès que vous appuyez dessus, et l’interrupteur d’une section l’active ou la désactive en entier.",
+    "items": [
+      "<strong>Outils et applications</strong> — les outils propres à Nessie, comme la recherche web, les documents et les tickets, et les applications que votre équipe a connectées.",
+      "<strong>Navigateur cloud</strong> — permet à l’agent d’utiliser des sites web dans le navigateur de l’équipe. Un propriétaire ou un administrateur de l’organisation l’active. Voir <browsers>agents avec navigateurs</browsers>.",
+      "<strong>E-mail</strong> — donne à l’agent sa propre adresse e-mail.",
+      "<strong>Ordinateurs, applications et recherche</strong> — les ordinateurs sur lesquels il peut travailler se choisissent dans l’onglet <strong>Agents</strong> de chaque ordinateur, les applications connectées dans <strong>Agents autorisés</strong> de chaque application, et la recherche sur la page du service de recherche. Chaque ligne y renvoie."
+    ],
+    "check": "<strong>Vérifier l’accès</strong> explique en mots simples ce que l’agent peut atteindre et pourquoi.",
+    "protected": "Le navigateur cloud, les outils de projet et les autres outils protégés ne peuvent être accordés que par un propriétaire ou un administrateur de l’organisation.",
+    "figureAlt": "L’onglet Accéder d’un agent, avec des interrupteurs pour ses outils et ses applications connectées",
+    "figureCaption": "Accès : chaque interrupteur s’enregistre dès que vous appuyez dessus."
+  },
+  "email": {
+    "title": "Lui donner une adresse e-mail",
+    "steps": [
+      "Dans l’onglet <strong>Accéder</strong> de l’agent, allez à <strong>E-mail</strong>.",
+      "Saisissez le <strong>Nom avant le @</strong>. Nessie indique s’il est <strong>Disponible</strong> ou <strong>Déjà prise</strong>.",
+      "Activez <strong>Peut rédiger des e-mails que vous envoyez</strong> s’il doit préparer des réponses. C’est vous qui appuyez sur <strong>Envoyer</strong> pour chacune.",
+      "Lisez son courrier depuis <strong>Activité</strong> → <strong>Ouvrir son courrier</strong>, ou <strong>Ouvrir la boîte de réception</strong>. Les messages déplacés vers <strong>Spam</strong> sont supprimés au bout de sept jours ; <strong>Restaurer dans la boîte de réception</strong> en ramène un."
+    ],
+    "note": "L’e-mail dépend de la façon dont votre Nessie est configuré. Quand il n’est pas disponible, l’onglet indique <strong>L’e-mail n’est pas encore disponible ici.</strong>"
+  },
+  "phone": {
+    "title": "Sa voix au téléphone",
+    "text": "<strong>Paramètres</strong> → <strong>Voix téléphonique</strong> choisit le modèle et la voix que l’agent utilise lors d’un appel téléphonique. Les numéros de téléphone de l’équipe se configurent dans Clients ; voir <crm>numéros de téléphone et canaux clients</crm>."
+  },
+  "model": {
+    "title": "Choisir son modèle",
+    "steps": [
+      "Ouvrez l’onglet <strong>Paramètres</strong> de l’agent et allez à <strong>Modèle</strong>.",
+      "Sous <strong>Quel niveau de performance lui faut-il ?</strong>, choisissez un niveau. Chacun indique à peu près combien de réponses ou de tâches plus longues un nombre de crédits permet d’obtenir ; un niveau plus performant réfléchit davantage et coûte plus cher pour le même travail.",
+      "Ouvrez <strong>Plus d’options</strong> pour le modèle exact, son <strong>Effort</strong> (l’intensité de réflexion du modèle) et le <strong>Contexte de travail</strong>, qui peut laisser l’agent décider de ce qu’il garde en tête lors des longues tâches."
+    ],
+    "notes": [
+      "Les modèles que votre organisation propose se choisissent dans <strong>Administration</strong> → <strong>Modèles d’IA</strong>. Un modèle introuvable n’y a pas été activé.",
+      "Pour faire tourner un agent sur un abonnement d’IA que vous payez déjà, associez-le dans <strong>Comptes connectés</strong>. Un agent peut aussi fonctionner avec un modèle sur votre propre ordinateur ; voir <computers>Nessie Computer</computers>.",
+      "Si le modèle d’un agent n’est plus disponible, son onglet À propos l’indique, et il ne démarre aucun nouveau travail tant que vous n’en avez pas choisi un autre."
+    ]
+  },
+  "sharing": {
+    "title": "Qui peut l’utiliser et qui peut le modifier",
+    "items": [
+      "<strong>Privé</strong> — vous seul pouvez voir l’agent et lui écrire, et il ne travaille que dans votre conversation privée avec lui.",
+      "<strong>Partagé</strong> — l’agent peut travailler dans les canaux partagés. Les personnes qui voient ces canaux peuvent le trouver ; celles qui peuvent y publier peuvent s’adresser à lui. Ajoutez-le à un canal depuis <strong>Détails</strong> → <strong>Agents</strong> du canal.",
+      "Le choix entre privé et partagé se fait à la création et ne peut plus être modifié ensuite."
+    ],
+    "ownershipIntro": "<strong>Paramètres</strong> → <strong>Possession</strong> indique qui gère l’agent :",
+    "ownership": [
+      "<strong>Vous êtes propriétaire</strong> — vous, ainsi que les propriétaires et administrateurs de l’organisation, pouvez le modifier.",
+      "<strong>Transférer la propriété à l’équipe</strong> — toute personne qui peut atteindre l’agent par un canal peut alors modifier ses instructions, son modèle, ses outils et ses limites. Il s’affiche alors comme <strong>Appartenant à l’équipe</strong>.",
+      "<strong>Devenir propriétaire</strong> — vous redonne un agent d’équipe, de sorte que seuls vous et les propriétaires et administrateurs de l’organisation puissent le modifier."
+    ],
+    "store": "Pour donner une copie à d’autres équipes, publiez-le dans la <strong>Boutique d’agents</strong> (<strong>Administration</strong> → <strong>Boutique d’agents</strong>). La publication crée une copie préparée : la personne qui l’installe obtient un agent indépendant, et votre agent et ses accès restent les vôtres.",
+    "figureAlt": "L’onglet Paramètres d’un agent : son nom, sa brève description, son niveau de modèle et sa voix téléphonique",
+    "figureCaption": "Paramètres : qui il est et ce qui le fait tourner."
+  },
+  "memories": {
+    "title": "Ce dont il se souvient",
+    "intro": "Les agents apprennent en travaillant : comment vous aimez qu’on s’adresse à vous, les étapes d’une tâche bien menée, des faits sur votre activité. L’onglet <strong>Souvenirs</strong> montre ce qu’un agent a appris.",
+    "items": [
+      "<strong>Les vôtres</strong> regroupe votre façon d’être traité et ce que l’agent a appris avec vous. <strong>Partagés avec l’équipe</strong> regroupe ce qu’il garde pour tout le monde.",
+      "Choisissez un souvenir pour voir où il a été appris. <strong>Corriger</strong> enregistre votre correction comme brouillon, et la version en usage le reste jusque-là. <strong>Oublier</strong> le supprime pour tous ceux pour qui il était conservé.",
+      "L’interrupteur <strong>Conserver les souvenirs de cet agent</strong> l’empêche d’apprendre. Les souvenirs existants restent lisibles, vous pouvez donc toujours les faire oublier."
+    ],
+    "note": "Vous ne voyez que les souvenirs appris dans des lieux que vous pouvez ouvrir. Les souvenirs nécessitent le service de mémoire, que connecte un propriétaire de l’organisation.",
+    "figureAlt": "L’onglet Souvenirs d’un agent, avec un souvenir ouvert à côté de la liste",
+    "figureCaption": "Souvenirs : lire, corriger ou faire oublier ce que l’agent a appris."
+  },
+  "specialists": {
+    "title": "Lui donner une équipe de spécialistes",
+    "intro": "Un agent peut confier des parties d’une tâche à d’autres agents : un chercheur, un relecteur, un rédacteur. Chaque spécialiste est un agent ordinaire, avec son propre modèle, ses instructions et ses accès.",
+    "steps": [
+      "Ouvrez l’onglet <strong>Sous-agents</strong> de l’agent coordinateur.",
+      "Appuyez sur <strong>Ajouter un spécialiste</strong> et choisissez l’agent sous <strong>Choisir un agent</strong>.",
+      "Sous <strong>Responsabilité</strong>, indiquez quand solliciter ce spécialiste, ce qu’il doit rendre et comment le coordinateur le vérifie.",
+      "Appuyez sur <strong>Ajouter un spécialiste</strong>. Plus tard, désactivez <strong>Disponible pour la délégation</strong> pour cesser de lui confier du travail, ou <strong>Retirer</strong> le spécialiste de l’équipe."
+    ],
+    "notes": [
+      "Le Concepteur d’agents peut concevoir toute l’équipe avec vous dans sa conversation, et affiche le schéma avant de l’enregistrer.",
+      "Un coordinateur ne prête jamais ses propres accès. Chaque spécialiste travaille avec sa propre configuration et les accès de la personne qui a fait la demande.",
+      "Pour une tâche ponctuelle, un agent peut aussi lancer un assistant temporaire. Les assistants apparaissent sous <strong>Activité</strong> → <strong>Assistants lancés</strong> et ne sont jamais enregistrés dans l’équipe.",
+      "Quand une tâche est en cours, sélectionnez-la sur le schéma pour voir ses branches ; <strong>Arrêter la tâche</strong> l’interrompt."
+    ],
+    "figureAlt": "Une équipe de spécialistes dessinée sous forme de schéma : un agent coordinateur avec un chef de projet, un chercheur et un relecteur",
+    "figureCaption": "Une équipe s’affiche sous forme de schéma avant d’être enregistrée."
+  },
+  "delete": {
+    "title": "Supprimer un agent",
+    "text": "<strong>Paramètres</strong> → <strong>Supprimer cet agent</strong> → <strong>Supprimer l’agent</strong>. Il est retiré de tous les canaux, ses planifications sont supprimées et toute exécution en cours est annulée. Son travail passé reste dans l’historique."
+  },
+  "words": {
+    "title": "Le sens des mots",
+    "items": [
+      "<strong>Fourni par Nessie</strong> — un agent intégré. Vous pouvez lire sa page, mais sa configuration ne change que lorsque Nessie est mis à jour.",
+      "<strong>Privé</strong> / <strong>Partagé</strong> — qui peut voir et utiliser l’agent.",
+      "<strong>Vous êtes propriétaire</strong> / <strong>Appartenant à l’équipe</strong> — qui peut le modifier.",
+      "<strong>Assistant</strong> — un agent temporaire qu’un autre agent a lancé pour une partie de son travail.",
+      "<strong>À surveiller</strong> — dans l’onglet À propos : quelque chose empêche l’agent de bien travailler, comme un modèle qui n’est plus proposé ou un calendrier qui s’est arrêté. Un lien mène à la solution."
+    ]
+  },
+  "good": {
+    "title": "Bon à savoir",
+    "items": [
+      "Un agent appartient à une seule équipe. Les autres équipes de votre organisation ne voient jamais ni lui, ni ses conversations, ni ses documents.",
+      "Personne d’autre ne voit vos agents privés, pas même les propriétaires et administrateurs de l’organisation.",
+      "Chaque e-mail rédigé par un agent attend qu’une personne appuie sur <strong>Envoyer</strong>.",
+      "Pour parler aux agents, orienter leur travail et répondre à leurs questions, voir <conversations>travailler avec un agent</conversations>."
+    ]
+  }
+}

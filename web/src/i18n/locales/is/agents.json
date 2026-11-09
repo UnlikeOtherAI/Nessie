@@ -1,0 +1,58 @@
+{
+  "intro": "Hvert teymi á sér verk sem eru skýr, endurtekin og engum hjartfólgin: morgunathugunin, fyrsta svarið, samantektin, eftirfylgnin. Í Nessie felurðu fulltrúa það — gervigreindarsamstarfsmanni með nafn, starfslýsingu og aðeins þann aðgang sem þú gefur honum — og hann vinnur verkið þar sem teymið þitt talar saman nú þegar.",
+  "channelDemo": {
+    "channel": "rekstur",
+    "members": "8 manns · 2 fulltrúar",
+    "person": "Jana Dvořák",
+    "agent": "Ops",
+    "ask": "athugaðu seinar afhendingar gærdagsins og semdu drög að afsökunarpóstum",
+    "reply": "Fann 4. Drögin eru tilbúin til að senda.",
+    "chip": "Lokið í þræðinum · 4 drög bíða samþykkis"
+  },
+  "describe": {
+    "title": "Lýstu verkinu og fulltrúinn er settur upp",
+    "text": "Opnaðu <strong>New agent</strong> og segðu Agent Designer með eigin orðum hvað þú þarft. Hann spyr um það sem hann vantar og fyllir út drög við hlið spjallsins — nafn, leiðbeiningar, líkan, vefaðgang, hverjir mega nota hann. Breyttu hverju sem er, ýttu á <strong>Create agent</strong> og hann er tilbúinn til vinnu.",
+    "figureAlt": "Spjall Agent Designer við hlið draga að nýjum fulltrúa sem heitir Delivery Helper",
+    "link": "Skref fyrir skref: <guide>búa til fulltrúa</guide>."
+  },
+  "access": {
+    "title": "Aðeins sá aðgangur sem þú gefur",
+    "text": "Fulltrúi kemst sjálfgefið ekki í neitt umfram eigin verkfæri Nessie. Þú kveikir á forritunum sem hann má nota, hvort hann má nota vafra teymisins, á hvaða tölvum hann má vinna og hvort hann fær netfang. Hver rofi vistast um leið og þú ýtir á hann og <strong>Check access</strong> útskýrir á mannamáli hvað hann kemst í og hvers vegna.",
+    "figureAlt": "Flipinn Access hjá fulltrúa með rofa fyrir hvert verkfæri og forrit",
+    "link": "Sjá <guide>velja hvað hann má nota</guide> og <browsers>fulltrúa með vafra</browsers>."
+  },
+  "where": {
+    "title": "Hann vinnur þar sem teymið vinnur",
+    "text": "Biddu Personal Assistant í þínu eigin samtali, sendu fulltrúa skilaboð beint eða nefndu hann í rás. Í annasamri rás svarar hann í þræðinum undir skilaboðunum þínum, svo aðalspjallið haldist læsilegt. Sameiginlegir fulltrúar vinna fyrir allt teymið, einkafulltrúar aðeins fyrir þig."
+  },
+  "control": {
+    "title": "Þú ræður áfram meðan hann vinnur",
+    "items": [
+      "<strong>Sjáðu hvað hann er að gera.</strong> Blaðra sýnir nýjustu hugsun fulltrúans; opnaðu hana til að sjá hvert skref.",
+      "<strong>Breyttu um stefnu.</strong> Skrifaðu meðan hann vinnur og hann les skilaboðin þín í næsta skrefi í stað þess að byrja upp á nýtt.",
+      "<strong>Stöðvaðu hann.</strong> Einn hnappur, á blöðrunni eða síðu fulltrúans.",
+      "<strong>Samþykktu það sem skiptir máli.</strong> Áður en hann sendir tölvupóst eða gerir nokkuð annað sem krefst manneskju spyr hann á korti í samtalinu. Ein ýting og hann heldur áfram."
+    ],
+    "figureAlt": "Tveir fulltrúar að störfum í samtali, hvor með nýjustu hugsun sína og stöðvunarhnapp",
+    "link": "Sjá <guide>að vinna með fulltrúa</guide>."
+  },
+  "automations": {
+    "title": "Hann heldur áfram þegar enginn er við",
+    "text": "Settu fulltrúa á tímasetningu eða láttu hann vakna þegar tölvupóstur berst, verkbeiðni færist eða skjal er vistað. Eða segðu bara: „alla virka daga klukkan níu skaltu athuga sameiginlega pósthólfið og segja mér hvað þarfnast mín.“ Athugun án nýrra tíðinda breytir eigin stöðulínu í stað þess að fylla rásina.",
+    "link": "Sjá <guide>kveikjur og sjálfvirkni</guide>."
+  },
+  "approvalDemo": {
+    "ask": "Senda afsökunarpóstana fjóra til viðskiptavina sem fengu seint í gær?",
+    "chip": "Samþykkt af Jönu · sent"
+  },
+  "team": {
+    "title": "Teymi sérfræðinga, ekki einn fulltrúi sem gerir allt",
+    "text": "Samræmingarfulltrúi getur falið sérfræðingum hluta verks — rannsakanda, yfirlesara, rithöfundi — hverjum með eigið líkan, eigin leiðbeiningar og eigin aðgang. Agent Designer getur hannað allt teymið með þér og sýnir það sem myndrit áður en nokkuð er vistað. Fulltrúar læra líka við vinnuna og þú getur lesið, leiðrétt eða látið gleyma því sem þeir muna.",
+    "link": "Sjá <guide>sérfræðiteymi</guide> og <memories>hvað hann man</memories>."
+  },
+  "start": {
+    "title": "Byrjaðu á einu verki",
+    "text": "Veldu eitt verk sem teymið endurtekur í hverri viku og feldu fulltrúa það. <agents>Leiðarvísir um fulltrúa</agents>, <conversations>að vinna með fulltrúa</conversations> og <automations>kveikjur og sjálfvirkni</automations> sýna hvert skref.",
+    "cta": "Biðja um boð"
+  }
+}

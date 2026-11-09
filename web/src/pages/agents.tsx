@@ -5,12 +5,14 @@ import { useCopy } from '../i18n/catalog'
 import { linkTags } from '../i18n/link-tags'
 import { Rich } from '../i18n/rich'
 import { agentMedia, RichItems } from './agent-docs'
-import { DocFigure } from './doc-media'
+import { DocFigure, DocVideo } from './doc-media'
 
 // /agents: what an agent does for a team and how a person stays in charge of
 // it — part pitch, part tour of the real screens. Every section ends in the
 // guide that shows the steps (/docs/agents, /docs/agent-conversations,
-// /docs/agent-automations). The pictures are the real admin over demo data.
+// /docs/agent-automations). The pictures are the real admin over demo data; in
+// the video the Agent Designer's answer is the agent-setup fixture's scripted
+// stream.
 
 const guide = (path: string) => linkTags({ guide: path })
 
@@ -26,7 +28,13 @@ export const AgentsPage = () => {
 
       <h2 id="describe">{copy.describe.title}</h2>
       <p><Rich text={copy.describe.text} /></p>
-      <DocFigure alt={copy.describe.figureAlt} {...agentMedia.create} />
+      <DocVideo
+        height={720}
+        label={copy.describe.figureAlt}
+        poster="/media/agents/agent-designer-poster.webp"
+        src="/media/agents/agent-designer.mp4"
+        width={1280}
+      />
       <p><Rich tags={guide('/docs/agents#create')} text={copy.describe.link} /></p>
 
       <h2 id="access">{copy.access.title}</h2>
