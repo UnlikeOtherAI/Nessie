@@ -131,6 +131,11 @@ try {
       }, { height, width })
       await page.waitForTimeout(900)
     }
+    // Small, the window is the page; a pointer brings up who has control.
+    await frame.locator('.fb-stage').hover()
+    await frame.getByRole('button', { name: 'Take control' }).waitFor({ state: 'visible' })
+    await page.waitForTimeout(400)
+    await page.screenshot({ clip: { height: 280, width: 420, x: 0, y: 0 }, path: resolve(evidence, 'window-small-hover.png') })
     await context.close()
   }
 
