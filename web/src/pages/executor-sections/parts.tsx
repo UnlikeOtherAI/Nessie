@@ -9,6 +9,7 @@ import { Rich } from '../../i18n/rich'
 const literal = (text: string) => () => <code>{text}</code>
 
 export const tags: Record<string, (children: ReactNode) => ReactNode> = {
+  development: (children) => <LocalLink to="/docs/development">{children}</LocalLink>,
   linuxLog: literal('journalctl --user -u nessie-executor@<executorId>'),
   linuxState: literal('~/.local/state/nessie-executor/'),
   macLog: literal('~/Library/Logs/NessieExecutor/<executorId>.log'),

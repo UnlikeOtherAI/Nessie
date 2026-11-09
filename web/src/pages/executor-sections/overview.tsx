@@ -25,6 +25,7 @@ export const ExecutorOverview = () => {
       <Para text={what.agentHasNoComputer} />
       <Para text={what.daemon} />
       <Para text={what.isNot} />
+      <Para text={what.development} />
 
       <h3>{owner.heading}</h3>
       <p>{owner.intro}</p>
