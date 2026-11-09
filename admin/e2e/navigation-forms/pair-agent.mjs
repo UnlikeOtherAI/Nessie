@@ -38,7 +38,10 @@ try {
     const capture = (state) => page.screenshot({ path: resolve(artifacts, `${state}-${before ? 'before' : 'after'}-${width}.png`) })
     await capture('empty')
     await fields.first().click()
-    await page.keyboard.type('wxyz2345')
+    await page.keyboard.type('wxyz234')
+    if (!before) assert.equal(await page.evaluate(() => window.formsFixture.calls
+      .filter((call) => typeof call === 'string' && call.startsWith('/api/mcp/agent-access/pending?')).length), 0)
+    await page.keyboard.type('5')
     const values = () => fields.evaluateAll((inputs) => inputs.map((input) => input.value))
     const typed = await values()
     const geometry = await fields.evaluateAll((inputs) => inputs.map((input) => {
@@ -132,6 +135,23 @@ try {
     await passwords.nth(1).evaluate((input) => { input.disabled = true })
     await page.waitForFunction(() => document.activeElement?.matches('[role="dialog"]'),
       undefined, { timeout: 2000 })
+    await page.goto(`${ADMIN_URL}/e2e/computers-home/index.html?state=first&add=1&connect=online`)
+    const computer = page.getByRole('dialog')
+    await computer.getByRole('button', { name: 'Yes, it is installed', exact: true }).click()
+    await computer.getByRole('button', { name: 'I have the code', exact: true }).click()
+    const digits = computer.getByRole('textbox')
+    await digits.first().click()
+    await page.keyboard.type('a01234567')
+    assert.deepEqual(await digits.evaluateAll((inputs) => inputs.map((input) => input.value)), [...'01234567'])
+    assert.equal(await digits.first().getAttribute('inputmode'), 'numeric')
+    await digits.nth(3).click()
+    await page.keyboard.press('Backspace')
+    assert.deepEqual(await digits.evaluateAll((inputs) => inputs.map((input) => input.value)),
+      ['0', '1', '2', '', '4', '5', '6', '7'])
+    assert.equal(await computer.getByRole('button', { name: 'Continue', exact: true }).isEnabled(), false)
+    await page.keyboard.type('3')
+    await computer.getByRole('button', { name: 'Continue', exact: true }).click()
+    await computer.getByText('Studio Mac', { exact: true }).waitFor()
     assert.deepEqual(errors, [])
     await context.close()
   }
